@@ -5804,6 +5804,11 @@ class Screened:
     #: the RED (:func:`spared`): a YELLOW found here never hides a GREEN the
     #: alley's other plan, the strip read again or the building turned has.
     spare: "Screened | None" = None
+    #: Whether :func:`strip_drive_placed` stood this plan elsewhere to keep
+    #: the planted strip. :func:`foundation_checked` then also reads the plan
+    #: as first drawn, whole, where the moved one is not GREEN on its doors
+    #: (rel21b move read, finding 2).
+    strip_moved: bool = False
 
 
 def spared(got: Sequence[Screened]) -> list[Screened]:
@@ -10026,6 +10031,10 @@ def townhouse_checked(
             out[i] = dataclasses.replace(
                 land_division_flagged(twin), forms=forms_record(one, twin, kept=TOWNHOMES)
             )
+        elif _shows_red_elsewhere(lot, one, twin):
+            # RED both ways on the side-door search: the form that fits is
+            # the one whose RED is shown (:func:`_side_red_elsewhere`).
+            out[i] = dataclasses.replace(twin, forms=forms_record(one, twin, kept=TOWNHOMES))
         else:
             out[i] = dataclasses.replace(one, forms=forms_record(one, twin, kept=APARTMENT))
     return out
@@ -10473,6 +10482,22 @@ def _screen_lot_whole(
 #: strip is designed in) and :func:`stalls_assigned` may be tried. Switched
 #: off for :func:`_screen_lot_whole`'s second screen of a lot that took one.
 _STRIP_ALTERNATES: contextvars.ContextVar[bool] = contextvars.ContextVar("strip_alternates", default=True)
+
+#: Whether :func:`strip_drive_placed` may stand a plan elsewhere for its
+#: planted strip. Switched off for :func:`foundation_checked`'s reading of the
+#: plan as first drawn (rel21b move read, finding 2).
+_STRIP_PLACING: contextvars.ContextVar[bool] = contextvars.ContextVar("strip_placing", default=True)
+
+
+@contextlib.contextmanager
+def strip_placing_off() -> Iterator[None]:
+    """Screen with no plan stood elsewhere for its planted strip."""
+    token = _STRIP_PLACING.set(False)
+    try:
+        yield
+    finally:
+        _STRIP_PLACING.reset(token)
+
 
 #: The notes the strip's other readings leave on the answer they win.
 _ALTERNATE_FLAGS = frozenset({"PARKING-STRIP-DRAWN", "PARKING-STALLS-ASSIGNED"})
@@ -11338,9 +11363,27 @@ def narrow_lane_checked(
             and s.lot.facts.entrance_side_fit is not None
             and narrow.lot.facts.entrance_side_fit is None
         )
-        if better or faced:
+        if better or faced or _shows_red_elsewhere(lot, s, narrow):
             out[i] = narrow
     return out
+
+
+def _shows_red_elsewhere(lot: QuadfitLot, kept: Screened, other: Screened) -> bool:
+    """Whether, on the side-door search of ``lot`` (:func:`side_doors`),
+    ``other`` -- a second reading of the same plan, the other form or the
+    narrow drive -- is the RED shown in place of ``kept``: ``kept`` is RED on
+    its fit and ``other`` fits and is RED on another check
+    (:func:`_side_red_elsewhere`). The colour is RED either way; the reading
+    shown is the one that says why, so :func:`side_door_checked` can show it
+    (rel21b move read, finding 3: the Gateway lots' townhouse form, and
+    1S2E09BB-08902's narrow drive, fitted turned sideways and were RED on
+    the vehicle area and the fire route, but the reading kept was the one
+    that missed its fit). Only on the side-door search, which is never
+    searched again: elsewhere a RED fit miss is what asks for that search."""
+    if lot.facts.entrance_side_fit is None or kept.signed.colour is not flag_plan.Colour.red:
+        return False
+    fit_red = not kept.fit.fits or any(b.check in _FIT_CHECKS for b in (*kept.signed.binds, *kept.screening.binds))
+    return fit_red and _side_red_elsewhere(other)
 
 
 def _street_fit_missed(s: Screened, design: Design) -> tuple[float, float] | None:
@@ -11394,8 +11437,8 @@ def side_door_checked(
     whose bounds are the street-facing miss). That answer replaces the RED
     only where it is not RED itself: a lot that misses both ways keeps its
     street-facing answer, slack and binding unchanged -- except where the
-    sideways plan fits and only its drive's gap to a lot line fails
-    (:func:`_drive_line_red`): still RED, shown on the drive. A lot that fits
+    sideways plan fits and is RED on another check (:func:`_side_red_elsewhere`):
+    still RED, shown on that check. A lot that fits
     facing the street, or that is RED on anything but the fit, is never
     searched again. Nothing gains GREEN here.
     """
@@ -11418,22 +11461,32 @@ def side_door_checked(
                 side_doors(lot, missed), [design], rules=rules, policy=policy,
                 relief=relief, step_deg=step_deg, roads=roads, terrain=terrain,
             )
-        if side.signed.colour is flag_plan.Colour.yellow or _drive_line_red(side):
+        if side.signed.colour is flag_plan.Colour.yellow or _side_red_elsewhere(side):
             out[i] = side
     return out
 
 
-def _drive_line_red(side: Screened) -> bool:
-    """Whether the side-door reading ``side`` fits and is RED on the drive
-    lane's gap to a lot line (:func:`driveway_lot_line_checked`): RED either
-    way, but the reason the lot is lost is the drive, not the street-facing
-    fit (rel10 move read: 1S115CD10900, 1S115CD10901 and 1S128AB11200 showed
-    ``fit_ft`` where the side-door plan that fitted lost its drive), so that
-    reading is the one shown."""
+#: The checks that say a plan does not fit: the street-facing miss's own.
+_FIT_CHECKS = frozenset({"fit_ft", "fit_across_ft", STEEP_GROUND})
+
+
+def _side_red_elsewhere(side: Screened) -> bool:
+    """Whether the side-door reading ``side`` fits and is RED on a check that
+    is not the fit: RED either way, but the reason the lot is lost is that
+    check, not the street-facing fit, so that reading is the one shown, with
+    its own if-signed answer.
+
+    rel10 move read: 1S115CD10900, 1S115CD10901 and 1S128AB11200 showed
+    ``fit_ft`` where the side-door plan that fitted lost its drive's gap to a
+    lot line (:func:`driveway_lot_line_checked`). rel21b move read, finding 3:
+    the same on any check -- 1N2E34CC-05600, 1N2E34BC-04300, 1N2E34CC-06500
+    and 1N2E36CB-02300 (Gateway's vehicle area, PDX_PLAN_VEHICLE_AREA) and
+    1S2E09BB-08902 (its fire route) showed the street-facing miss, whose
+    variance path read the if-signed answer YELLOW."""
     return (
         side.signed.colour is flag_plan.Colour.red
-        and side.fit.fits
-        and DRIVEWAY_LOT_LINE in side.signed.reasons
+        and bool(side.fit.fits)
+        and not any(b.check in _FIT_CHECKS for b in (*side.signed.binds, *side.screening.binds))
     )
 
 
@@ -12451,11 +12504,17 @@ def foundation_checked(
     where it passes every check outright (:func:`flats.ingest.passing_plan.
     passing_spot`; FOLLOWUPS 267). A plan still RED for want of room for its
     steps carries the YELLOW the last tries found (:attr:`Screened.spare`).
+
+    A plan :func:`strip_drive_placed` stood elsewhere for its planted strip
+    (:attr:`Screened.strip_moved`) that is not GREEN after all of that is
+    read again as first drawn: screened whole with no strip move and put
+    through all of the above, and that answer kept where its colour is the
+    better (rel21b move read, finding 2). Each answer is one plan's own.
     """
     if terrain is None:
         return got
-    out: list[Screened] = []
-    for design, s in zip(designs, got):
+
+    def answered(design: Design, s: Screened) -> Screened:
         used: list[bool] = []
         stood: dict[Any, Screened] = {}
         spare: tuple[Screened, str, bool] | None = None
@@ -12533,6 +12592,28 @@ def foundation_checked(
         if spare is not None and _colour_rank(answer) < _GREEN_RANK:
             kept = passed(*spare)
             answer = kept if _colour_rank(kept) == _GREEN_RANK else dataclasses.replace(answer, spare=kept)
+        return answer
+
+    out: list[Screened] = []
+    for design, s in zip(designs, got):
+        answer = answered(design, s)
+        if getattr(s, "strip_moved", False) and _colour_rank(answer) < _GREEN_RANK:
+            # The plan stood elsewhere for its planted strip and not GREEN
+            # there: the plan as first drawn is read too, whole -- screened
+            # again with no strip move, every check and the doors' searches
+            # its own -- and kept where its colour is the better (rel21b move
+            # read, finding 2: 1S101AC01300, the first plan's steps search
+            # found a GREEN spot keeping the strip; Steph 2026-11-03,
+            # rulings.yaml 2026-11-03-green-plan-beats-yellow-preferred).
+            # Nothing of one plan is mixed into the other.
+            with strip_placing_off():
+                (first,) = _screen_lot_plain(
+                    lot, [design], rules=rules, policy=policy, relief=relief, step_deg=step_deg,
+                    roads=roads, terrain=terrain,
+                )
+                other = answered(design, first)
+            if _colour_rank(other) > _colour_rank(answer):
+                answer = other
         out.append(answer)
     return out
 
@@ -12962,6 +13043,9 @@ class StripDrawn:
     #: Whether :attr:`drive_ft` is a route found here, not the drive the
     #: rest of the screen draws.
     drive_routed: bool = False
+    #: That route's outline, as the drawing stores a ring, where it is one
+    #: (:func:`shown_drawing` stores it in the row's drawing).
+    drive_ring: tuple[tuple[float, float], ...] | None = dataclasses.field(default=None, compare=False)
 
     @property
     def least_ft(self) -> float:
@@ -13039,6 +13123,7 @@ def strip_drawn_reading(
     lane_ft = _least_ft([lane], lines) if lane is not None else None
     drive_ft: float | None = None
     was_routed = False
+    route: Any = None
     if reaches and not routes:
         # The quick reading: the straight run alone (one the screen's own
         # drives keep, :func:`flats.fit.front_drive.straight`), no route.
@@ -13055,7 +13140,7 @@ def strip_drawn_reading(
                 as it falls and shifted half a cell (a band narrower than a
                 cell one steps over, the other lands in); whether any was
                 found."""
-                nonlocal drive_ft, was_routed
+                nonlocal drive_ft, was_routed, route
                 found = False
                 for shift in (0.0, 0.5):
                     got = routed(plan, lot.lot_geom, keep_ft=keep, shift=shift, **how)
@@ -13064,7 +13149,7 @@ def strip_drawn_reading(
                     found = True
                     there = _least_ft([got], sides)
                     if drive_ft is None or there > drive_ft:
-                        drive_ft, was_routed = there, True
+                        drive_ft, was_routed, route = there, True, got
                 return found
 
             # The strip, then a foot or two more where the raster's route
@@ -13079,7 +13164,56 @@ def strip_drawn_reading(
                         break
             if drive_ft is None:
                 drive_ft = 0.0
-    return StripDrawn(strip, court_ft, lane_ft, drive_ft, was_routed)
+    return StripDrawn(strip, court_ft, lane_ft, drive_ft, was_routed, _ring_of_shape(route) if was_routed else None)
+
+
+def _ring_of_shape(shape: Any) -> tuple[tuple[float, float], ...] | None:
+    """``shape``'s outline as the drawing stores a ring (a tenth of a foot);
+    of a shape in parts, the largest part's. None where there is none."""
+    if shape is None or shape.is_empty:
+        return None
+    parts = list(getattr(shape, "geoms", None) or [shape])
+    part = max((g for g in parts if g.geom_type == "Polygon"), key=lambda g: g.area, default=None)
+    if part is None:
+        return None
+    return tuple((round(x, 1), round(y, 1)) for x, y in part.exterior.coords)
+
+
+#: The drawing's key for the drive :func:`strip_drawn_reading` routed over the
+#: lot to keep the planted strip, with the building it was routed past; the
+#: row stores it as the drive (:func:`shown_drawing`). No check reads it.
+STRIP_ROUTE_KEY = "strip_route"
+
+
+def _with_route(s: Screened, lot: QuadfitLot, got: StripDrawn | None, tol: float) -> Screened:
+    """``s`` whose drawing carries the route ``got`` measured, where the
+    strip's drive was routed (rel21b move read, finding 4: 1N127AC04100's
+    colour rests on the routed drive, the row drew the one inside the strip)."""
+    if got is None or not got.drive_routed or not got.drive_ring or not s.drawing:
+        return s
+    plan = s.drawing
+    route = {"building": plan.get("building"), "drive": [list(p) for p in got.drive_ring]}
+    if plan.get(STRIP_ROUTE_KEY) == route:
+        return s
+    out = dataclasses.replace(s, drawing={**plan, STRIP_ROUTE_KEY: route})
+    # The same plan's reading, kept for the next ask of the new drawing.
+    held = (out.drawing, lot, out.rules, out.design, getattr(out, "street_edges", None))
+    _STRIP_READ[:] = [(held, (None if out.fit is None else out.fit.angle_deg, tol), got)]
+    return out
+
+
+def shown_drawing(drawing: Mapping[str, Any] | None) -> Mapping[str, Any] | None:
+    """``drawing`` as the row stores it: where the strip's drive was routed
+    over the lot past this building (:data:`STRIP_ROUTE_KEY`), that route is
+    the drive drawn, not the one the rest of the screen drew. Display only:
+    every check has read the plan by then."""
+    if not drawing or STRIP_ROUTE_KEY not in drawing:
+        return drawing
+    route = drawing[STRIP_ROUTE_KEY] or {}
+    out = {k: v for k, v in drawing.items() if k != STRIP_ROUTE_KEY}
+    if route.get("drive") and route.get("building") == drawing.get("building"):
+        out["drive"] = route["drive"]
+    return out
 
 
 #: Steph's rulings the drawn strip rests on, by place (rulings.yaml).
@@ -13233,7 +13367,7 @@ def strip_drive_placed(
     is the one measured, and the one the row shows. Colours nothing:
     :func:`strip_drive_checked`, at the end of the chain, measures whatever
     plan stands then, so a plan no placement rescues is RED as before."""
-    if fitter is None or s.facts is None or s.fit is None:
+    if fitter is None or s.facts is None or s.fit is None or not _STRIP_PLACING.get():
         return s
     if s.rules.get("parking_lot_line_buffer_binds") is not True or lot_line_buffer_ft(s.rules) <= 0:
         return s
@@ -13295,7 +13429,7 @@ def strip_drive_placed(
 
     moved = elsewhere(exact)
     if moved is not None:
-        return moved
+        return dataclasses.replace(moved, strip_moved=True)
 
     # Then the ones whose drive has to be routed over the lot (the exact run
     # stands inside the strip, or there is none); a court or lane inside the
@@ -13326,7 +13460,7 @@ def strip_drive_placed(
 
         moved = elsewhere(keep)
         if moved is not None:
-            return moved
+            return dataclasses.replace(moved, strip_moved=True)
     return s
 
 
@@ -13388,6 +13522,8 @@ def strip_drive_checked(s: Screened, lot: QuadfitLot, policy: SlackPolicy | None
     layer = getattr(s.lot, "layer_id", None)
     tol = 0.0 if policy is None else policy.tolerance_for("fit_ft", layer)
     got = _strip_read(s, lot, tol)
+    s = _with_route(s, lot, got, tol)
+    plan = s.drawing
     if got is not None and got.short_ft < STRIP_PRINT_FT:
         return s
     ruled = ", ".join(STRIP_DESIGNED_IN_RULINGS)
@@ -17395,7 +17531,7 @@ def row_for(s: Screened) -> dict[str, Any]:
         "step_deg": s.step_deg,
         "envelope_sqft": s.envelope.sqft if s.envelope else None,
         "envelope_source": s.envelope.source if s.envelope else None,
-        "drawing": json.dumps(s.drawing, separators=(",", ":")) if s.drawing else None,
+        "drawing": json.dumps(shown_drawing(s.drawing), separators=(",", ":")) if s.drawing else None,
         "fire_route_ft": s.facts.fire_route_ft if s.facts is not None else None,
         "steep_sqft": s.facts.steep_sqft if s.facts is not None else None,
         "steep_source": s.facts.steep_source if s.facts is not None else None,

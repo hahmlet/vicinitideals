@@ -159,7 +159,11 @@ def test_a_comfortably_wide_gap_stays_green(corpus, policies) -> None:  # noqa: 
     lot, s = _washco(corpus, policies, width=110.0, building_x0=19.0)
     got = strip_drawn_reading(s, lot, s.rules, tol_ft=0.5)
     assert got.drive_ft >= 5.0 - 1e-6 and got.drive_routed
-    assert strip_drive_checked(s, lot, policies[0]) is s
+    out = strip_drive_checked(s, lot, policies[0])
+    # The colour stands; the drawing carries the routed drive the strip was
+    # measured on, for the row to draw (rel21b move read, finding 4).
+    assert out.signed == s.signed and out.screening == s.screening
+    assert set(out.drawing) - set(s.drawing) == {"strip_route"}
 
 
 def test_a_miss_inside_the_fits_tolerance_keeps_its_colour_with_a_note(corpus, policies) -> None:  # noqa: F811

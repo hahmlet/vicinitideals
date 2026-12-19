@@ -91,7 +91,9 @@ def test_a_strip_miss_inside_the_half_foot_keeps_its_green_with_a_note(corpus, p
     # The miss rides on the drawing, for the steps' room to share.
     assert out.drawing[STRIP_SHORT_KEY] == pytest.approx(got.short_ft, abs=0.01)
     assert fc.paved_miss_of(out) == pytest.approx(got.short_ft, abs=0.01)
-    assert {k: v for k, v in out.drawing.items() if k != STRIP_SHORT_KEY} == s.drawing
+    # ...and the routed drive it was measured on, for the row to draw
+    # (rel21b move read, finding 4); the plan itself is unchanged.
+    assert {k: v for k, v in out.drawing.items() if k not in (STRIP_SHORT_KEY, "strip_route")} == s.drawing
     # Asked again, nothing is added twice.
     again = strip_drive_checked(out, lot, policies[0])
     assert [f.code for f in again.signed.flags] == [DRIVE_STRIP_TIGHT_FLAG]
