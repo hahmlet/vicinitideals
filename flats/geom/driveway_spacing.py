@@ -1814,12 +1814,20 @@ def chain_private(chain: Sequence[Edge], cmap: ClassMap | None) -> bool:
     street the line abuts is a Metro private road or driveway (RLIS 1700 /
     1800, :data:`flats.geom.dedication.PRIVATE_TYPES`) on which the TSP map
     draws no line. Any point beside a public street, beside none, or beside
-    a line the map draws, and the chain is not read as private."""
+    a line the map draws, and the chain is not read as private.
+
+    A line the map draws only with no type (:attr:`ClassSpec.untyped`:
+    Oregon City's "Unclassified - In Area, but not a valid street", West
+    Linn's CITYCLASS 10, Milwaukie's blank) counts as no line, as
+    :func:`flats.geom.street_class._drawn_rank` reads it (Steph 2026-12-07,
+    2026-12-07-untyped-street-both-agree: such a line "is read as a street
+    the map omits"); a typed line beside it keeps it drawn (FOLLOWUPS 294)."""
     if cmap is None or cmap.by_name or not cmap.types:
         return False
     from flats.geom.dedication import PRIVATE_TYPES
     from flats.geom.street_class import _beside_each, _samples
 
+    untyped_read = bool(cmap.untyped) and cmap.unlisted is not None
     corner = corner_pieces(chain)
     read = False
     for k, e in enumerate(chain):
@@ -1830,6 +1838,8 @@ def chain_private(chain: Sequence[Edge], cmap: ClassMap | None) -> bool:
             return False
         points, own = got
         for s, lines in _beside_each(points, own, cmap):
+            if lines and untyped_read and all(cmap.untyped[i] for i in lines):
+                lines = []
             if s is None or lines or cmap.types[s] not in PRIVATE_TYPES:
                 return False
         read = True
