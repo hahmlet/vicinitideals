@@ -460,6 +460,10 @@ CLOSER_LOOK_PARALLEL_UNREAD = "CLOSER_LOOK_PARALLEL_UNREAD"
 #: A record below the yellow line: the plan kept parks its stalls parallel
 #: along the back of the court, sized to the code's parallel stall and aisle.
 PARALLEL_COURT_READ = "PARALLEL_COURT_READ"
+#: A record below the yellow line: the plan kept parks its stalls in two
+#: facing rows on one aisle behind the building, the screen's last try
+#: (:func:`flats.ingest.quadfit.two_rows_checked`, FOLLOWUPS 282).
+TWO_ROW_COURT = "TWO_ROW_COURT"
 #: Records beside the colour, below the yellow line, for a bound to name the
 #: lane a move came from (rel11 move read G1,
 #: :func:`flats.ingest.quadfit.marks_checked`): the lot's yard strips were
@@ -4632,10 +4636,13 @@ def seats(
     along the street (``street_deg``, :meth:`Fitter.fit_beside`). The same
     count, asked of that plan too.
 
-    Still one row, behind or beside. The county map also draws two rows
-    either side of one aisle where the room behind is deep enough, and
-    counts more on those lots than this does (FOLLOWUPS 4(a)); the colour
-    is charged at the floor and does not move on it.
+    One row, behind or beside -- or, for a plan the screen's last try
+    drew as TWO FACING ROWS (:mod:`flats.score.two_rows`, FOLLOWUPS 282),
+    two, each count split the narrowest way
+    (:meth:`flats.score.paper.Across.width_for`). The county map also draws
+    two rows where the room behind is deep enough on its own lots and
+    counts more on those than this does (FOLLOWUPS 4(a)); the colour is
+    charged at the floor and does not move on it.
 
     The row is counted with the room to turn the fit took (``fix``).
 
@@ -4680,7 +4687,8 @@ def seats(
         seated = 0
         held: tuple[float, float, float] | None = None
         for n in range(across.stalls, across.most + 1):
-            court_width = n * across.stall_ft
+            # One row side by side, or two facing rows (FOLLOWUPS 282).
+            court_width = across.width_for(n)
             lane_overlap = side_yard_lane_overlap_ft(rules, across.lane_ft, corner=corner)
             court_overlap = side_yard_court_overlap_ft(
                 rules, court_width, lane_ft=across.lane_ft, corner=corner

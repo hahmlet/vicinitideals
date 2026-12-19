@@ -40,6 +40,7 @@ from typing import TYPE_CHECKING
 from flats.designs.model import Design, Orientation, ParkingConfig, Plat
 from flats.geom.edges import bearing_delta
 from flats.score.turns import AS_DRAWN, Fix, Shape, Unsearched, fixes
+from flats.score import two_rows as _two_rows
 
 if TYPE_CHECKING:  # pragma: no cover - typing only
     from flats.fit.rectangle import Fit
@@ -1202,6 +1203,11 @@ def court_depth(
         aisle = stated
     if fix is None:
         fix = court_across(design, rules, alley, corner=corner).fix
+    if design.parking.rows == 2:
+        # TWO FACING ROWS (:mod:`flats.score.two_rows`): the near row's
+        # stall stands between the standoff and the aisle too. Never the
+        # alley as the aisle: the two rows face each other across their own.
+        return gap + 2 * stall + aisle + fix.aisle_ft, tuple(used)
     # THE ALLEY AS THE AISLE (FOLLOWUPS 4(b)). On a lot the code sends to its
     # rear alley, where the code also lets the alley serve as the aisle
     # (``parking_alley_backout_ft``), the row of stalls along the alley backs
@@ -1347,17 +1353,55 @@ class Across:
     #: (:func:`flats.score.screen.fit_for`). Empty where the court needs none.
     fixes: tuple[Fix, ...] = ()
     #: The lane-fed court as the car sees it; None where there is no lane.
-    turn_shape: "Shape | None" = None
+    #: A :class:`flats.score.two_rows.TwoShape` where it stands in two rows.
+    turn_shape: "Shape | _two_rows.TwoShape | None" = None
     #: False where no fix lets a car use every stall: the court is drawn but
     #: cannot be used. None where the ledger does not hold the shape
     #: (:data:`flats.score.turns.UNSEARCHED`): the car was not asked, so
     #: nothing is charged and nothing is passed.
     turns: bool | None = True
+    #: Rows of stalls: two where the court is TWO FACING ROWS on one aisle
+    #: (:mod:`flats.score.two_rows`, the screen's last try), else one.
+    rows: int = 1
+    #: Of ``stalls``, how many stand in the near row (two rows only).
+    near: int = 0
 
     @property
     def dead_end_ft(self) -> float:
         """How far the aisle runs past the row's far end, inside ``width_ft``."""
         return self.fix.dead_end_ft
+
+    def width_for(self, stalls: int) -> float:
+        """How wide a court of ``stalls`` stands across, this court's stall
+        width, rows and fix: the row side by side, or two facing rows split
+        the narrowest way (:func:`flats.score.two_rows.split`). Planted row
+        ends are not counted (the seat count never charged them)."""
+        if self.rows == 2:
+            far, near = _two_rows.split(stalls, self.stall_ft, self.lane_ft)
+            return _two_rows.width(far, near, self.stall_ft, self.lane_ft) + self.dead_end_ft
+        return stalls * self.stall_ft
+
+
+def two_rows_narrower(
+    design: Design, rules: "ZoneResolution", alley: Alley | None = None, *, corner: bool = False
+) -> bool:
+    """Whether TWO FACING ROWS (:mod:`flats.score.two_rows`) would stand
+    narrower across the lot than this design's one row here, and the one row
+    is wider than the building's narrow end and its lane -- the only lots
+    the last try could open. Only a lane-fed court of one row, as drawn
+    (before any room to turn): an alley's court, one fed at its end, a court
+    of no stalls, or a design already two-row, never."""
+    if design.parking.rows != 1:
+        return False
+    one = court_across(design, rules, alley, corner=corner, turning=False)
+    if not one.stalls or not one.lane_ft or one.turn_shape is None:
+        return False
+    far, near = _two_rows.split(one.stalls, one.stall_ft, one.lane_ft)
+    if not near:
+        return False
+    row = one.stalls * one.stall_ft
+    end = min(design.footprint.width_ft, design.footprint.depth_ft)
+    return _two_rows.width(far, near, one.stall_ft, one.lane_ft) < row and row > end + one.lane_ft
 
 
 def court_shape(design: Design, rules: "ZoneResolution") -> "Shape | None":
@@ -1505,11 +1549,21 @@ def court_across(
         end_fed = True
     else:
         lane = drive_width(rules, lane, used)
-    shape: Shape | None = None
+    shape: Shape | _two_rows.TwoShape | None = None
     chosen: Fix = AS_DRAWN
     offered: tuple[Fix, ...] = ()
     turns: bool | None = True
-    if (lane or end_fed) and stalls > 0:
+    two = design.parking.rows == 2
+    far, near = (stalls, 0)
+    if two and not lane:
+        # TWO FACING ROWS are fed only by a lane down the building's flank
+        # (:mod:`flats.score.two_rows`): an alley's court or one fed at its
+        # end is not drawn two-row, and is charged as one no car can use
+        # -- the last try never keeps it.
+        turns = False
+    elif two and stalls > 0:
+        far, near = _two_rows.split(stalls, stall, lane)
+    if (lane or end_fed) and stalls > 0 and not (two and not lane):
         deep = design.parking.stall_depth_ft
         if (stated := _number(rules, "parking_stall_depth_ft")) is not None:
             deep = max(deep, stated)
@@ -1525,8 +1579,10 @@ def court_across(
         # crosses it): the shape is held at gap 0, lane 0
         # (:attr:`flats.fit.turning.Court.end_fed`).
         shape = Shape(stalls, bare, deep, aisle, lane, gap if lane else 0.0)
+        if two:
+            shape = _two_rows.TwoShape(far, near, bare, deep, aisle, lane, gap)
         if turning:
-            found = fixes(shape)
+            found = _two_rows.fixes(shape) if two else fixes(shape)
             if isinstance(found, Unsearched):
                 turns = None
             elif not found:
@@ -1557,9 +1613,14 @@ def court_across(
         used.append("driveway_walkway_ft")
         lane += walk
     stall += chosen.stall_ft
+    row = stalls * stall
+    if two and near:
+        # The near row stands beside the lane: the lane as charged (its
+        # walkway too) is part of the court's width.
+        row = _two_rows.width(far, near, stall, lane)
     return Across(
         stalls=stalls,
-        width_ft=stalls * stall + chosen.dead_end_ft + ends_ft,
+        width_ft=row + chosen.dead_end_ft + ends_ft,
         lane_ft=lane,
         stall_ft=stall,
         island_ends_ft=ends_ft,
@@ -1569,6 +1630,8 @@ def court_across(
         fixes=offered,
         turn_shape=shape,
         turns=turns,
+        rows=2 if two else 1,
+        near=near,
     )
 
 
@@ -1903,11 +1966,17 @@ def paved(
     # The dead end past the row is aisle, not stalls.
     aisle += across.fix.aisle_ft
     court = (row - across.dead_end_ft) * stall + aisle * max(row, across.lane_ft)
+    lane_past = 0.0
+    if across.rows == 2:
+        # TWO FACING ROWS (:mod:`flats.score.two_rows`): the stalls, the
+        # aisle across both rows, and the lane run on beside the near row.
+        court = across.stalls * across.stall_ft * stall + aisle * max(row, across.lane_ft)
+        lane_past = max(parking.stall_depth_ft, stall)
     if across.lane_ft:
         front = _yard(rules, "setback_front_ft")
         if front is None:
             return None
-        return court + across.lane_ft * (front + deep_ft + gap)
+        return court + across.lane_ft * (front + deep_ft + gap + lane_past)
     if alley_fed(rules, alley):
         assert alley is not None
         if alley.at_rear:
