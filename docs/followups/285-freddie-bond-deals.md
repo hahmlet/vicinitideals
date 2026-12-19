@@ -552,7 +552,10 @@ AFTER THAT, in order:
    and its own financing costs chase each other; Calculate stops at five
    passes); no construction-fund interest earned (Found Money) in the
    template; the junior piece has no reserve fund of its own.
-4. Still open from the outline: tax flags and variable rate (slice 10).
+4. Tax flags and variable rate (slice 10, outline area 12): STEPH 12-18
+   (seventh question) picked it. In two releases: the tax warnings first,
+   then variable-rate bonds with a rate cap. IN PROGRESS 12-18 (mapping
+   what exists; nothing built yet).
 5. Parked: the escrow that is released back.
 6. The outline's second proof, the CDC of Oregon working structure
    (Steph's pick 12-18, third question): LIVE 12-18 (96ba12c12, merged 989e6a7f0).
