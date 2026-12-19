@@ -1846,6 +1846,166 @@ def chain_private(chain: Sequence[Edge], cmap: ClassMap | None) -> bool:
     return read
 
 
+#: The register entry the part-frontage reading rests on (:func:`partial_reading`).
+PARTIAL_RULING = "2026-12-19-driveway-spacing-part-frontage"
+
+
+def _cut(chain: Sequence[Edge], start: float, stop: float) -> tuple[Edge, ...]:
+    """The stretch of ``chain`` from ``start`` to ``stop`` feet along it,
+    as edges: a line cut where the stretch begins or ends inside it."""
+    out: list[Edge] = []
+    at = 0.0
+    for e in chain:
+        lo, hi = at, at + e.length_ft
+        at = hi
+        a, b = max(lo, start), min(hi, stop)
+        if b - a <= 1e-6:
+            continue
+        f0, f1 = (a - lo) / e.length_ft, (b - lo) / e.length_ft
+        x1, y1 = e.x1 + (e.x2 - e.x1) * f0, e.y1 + (e.y2 - e.y1) * f0
+        x2, y2 = e.x1 + (e.x2 - e.x1) * f1, e.y1 + (e.y2 - e.y1) * f1
+        out.append(replace(e, x1=x1, y1=y1, x2=x2, y2=y2, length_ft=b - a))
+    return tuple(out)
+
+
+def partial_reading(
+    chain: Sequence[Edge], cmap: ClassMap | None, rules: SpacingRules
+) -> tuple[tuple[Edge, ...], str, bool] | None:
+    """A frontage only part of which a street runs beside, read on that part
+    alone (FOLLOWUPS 297 (a) and (b); lane proposal :data:`PARTIAL_RULING`):
+    ``(stretch, class, private)``, or None where it is not so read.
+
+    Each line of the chain is read as :func:`chain_class` reads it; a line
+    that reads no class is read point by point (the same sample points
+    :func:`flats.geom.street_class.edge_rank` reads). A point beside no street
+    at all (a lot line past a street's end, a cul-de-sac bulb, a private drive
+    that stops short) reads nothing; every other point must read: a street's
+    class as :func:`flats.geom.street_class.edge_rank` reads it (OpenStreetMap's
+    agreement asked where the map's omitted-street reading needs it), or,
+    where the entry holds ``private_class``, a private road or drive no typed
+    map line is on (:func:`chain_private`). Any point beside a street that
+    reads no class, a private road mixed with a public street, or a stretch
+    beside no street BETWEEN two read stretches, and the frontage stays
+    unread. The class is the busiest read (as :func:`chain_class`), or the
+    private class.
+
+    The stretch is the chain cut from its first read point to its last
+    (a wholly read line counts to its ends; beside a sample point that reads
+    no street, the reading is followed foot by foot toward it, and the
+    stretch runs on only over points that read the same), so the driveway is placed only
+    where a street runs beside the lot; it must hold the full
+    :data:`PASS_APRON_FT` apron with :data:`PASS_INSET_FT` at each end, else
+    the frontage stays unread. It is then spaced as any frontage
+    (:func:`_chain_reading`): nothing is cleared that the code's figures
+    would not clear on a frontage of that length."""
+    if cmap is None or cmap.by_name or not cmap.types:
+        return None
+    from flats.geom.corridor import fronts_of
+    from flats.geom.dedication import PRIVATE_TYPES
+    from flats.geom.street_class import _beside_each, _drawn_rank, _osm_agrees, _samples
+
+    spec = spec_of(rules.map)
+    untyped_read = bool(cmap.untyped) and cmap.unlisted is not None
+    corner = corner_pieces(chain)
+    bad = ("bad",)
+
+    def read_point(s: int | None, lines: Sequence[int]) -> tuple[Any, ...] | None:
+        # None: beside no street; ``bad``: beside a street that reads no
+        # class (or a private road the entry does not read); else the
+        # reading, ``("private",)`` or ``("rank", rank, quiet)``.
+        if s is None:
+            return None
+        drawn = [] if lines and untyped_read and all(cmap.untyped[i] for i in lines) else list(lines)
+        if cmap.types[s] in PRIVATE_TYPES and not drawn:
+            return bad if rules.private_class is None else ("private",)
+        r, if_agreed = _drawn_rank(s, list(lines), cmap)
+        return bad if r is None else ("rank", r, if_agreed)
+
+    def edge_point(e: Edge, f: float) -> Any:
+        from shapely.geometry import Point
+
+        return Point(e.x1 + (e.x2 - e.x1) * f, e.y1 + (e.y2 - e.y1) * f)
+
+    ranks: list[int] = []
+    private = False
+    # Feet along the chain of every point read (a wholly read line, both its
+    # ends) and of every point beside no street.
+    read_at: list[float] = []
+    none_at: list[float] = []
+    at = 0.0
+    for k, e in enumerate(chain):
+        start, at = at, at + e.length_ft
+        if e.length_ft < MIN_READ_EDGE_FT:
+            continue
+        rank = line_rank((e.x1, e.y1, e.x2, e.y2), cmap)
+        if rank is not None:
+            ranks.append(rank)
+            read_at += [start, at]
+            continue
+        got = _samples((e.x1, e.y1, e.x2, e.y2))
+        if got is None:
+            return None
+        points, own = got
+        fronts = fronts_of((e.x1, e.y1, e.x2, e.y2), points, own, cmap.streets)
+        n = len(points)
+        reads = [read_point(s, lines) for s, lines in _beside_each(points, own, cmap, fronts)]
+        if bad in reads:
+            return None
+        quiet = [j for j, r in enumerate(reads) if r is not None and r[0] == "rank" and r[2]]
+        if quiet and not _osm_agrees(
+            [points[j] for j in quiet], own, [fronts[j] for j in quiet], cmap  # type: ignore[misc]
+        ):
+            return None
+        if k in corner and all(r is None for r in reads):
+            continue  # a rounded corner's chord beside no street
+        for j, r in enumerate(reads):
+            station = start + e.length_ft * (j + 1) / (n + 1)
+            if r is None:
+                none_at.append(station)
+                continue
+            if r[0] == "private":
+                private = True
+            else:
+                ranks.append(r[1])
+            read_at.append(station)
+            # Where the next sample along reads no street, the street's
+            # reach is found foot by foot toward it: the stretch runs on to
+            # the last point that reads the same, and stops at the first
+            # that does not (OpenStreetMap asked again where it must be).
+            for step in (-1, 1):
+                nb = j + step
+                if not 0 <= nb < n or reads[nb] is not None:
+                    continue
+                gap = e.length_ft / (n + 1)
+                foot = 1.0
+                while foot < gap:
+                    f = (j + 1 + step * foot / gap) / (n + 1)
+                    pt = edge_point(e, f)
+                    (s1, l1), = _beside_each([pt], own, cmap)
+                    if read_point(s1, l1) != r or (
+                        r[0] == "rank" and r[2] and not _osm_agrees([pt], own, [s1], cmap)  # type: ignore[list-item]
+                    ):
+                        break
+                    read_at.append(station + step * foot)
+                    foot += 1.0
+    if not read_at or not none_at:
+        return None  # wholly read (chain_class's) or wholly unread
+    if private and ranks:
+        return None
+    lo, hi = min(read_at), max(read_at)
+    if any(lo < st < hi for st in none_at):
+        return None
+    if hi - lo < PASS_APRON_FT + 2 * PASS_INSET_FT:
+        return None
+    if private:
+        cls = rules.private_class.word  # type: ignore[union-attr]
+    else:
+        cls = rules.class_of_rank(max(ranks), spec)
+        if cls is None:
+            return None
+    return _cut(chain, lo, hi), cls, private
+
+
 def cross_class(
     network: StreetNetwork, others: Sequence[int], point: tuple[float, float],
     cmap: ClassMap | None, rules: SpacingRules, industrial: IndustrialReach | None = None,
@@ -2360,6 +2520,29 @@ def read_lot(
             if got_end is not None:
                 classes[i] = got_end.cls
                 at_end[i] = got_end
+    # A frontage only part of which a street runs beside (a lot line past a
+    # street's end, a private drive stopping short): read on that stretch
+    # alone, the driveway placed only there (FOLLOWUPS 297; PARTIAL_RULING).
+    partial: dict[int, float] = {}
+    if None in classes:
+        chains = list(chains)
+        for i, (chain, cls) in enumerate(zip(chains, classes)):
+            if cls is not None or i in maybe_industrial or i in private:
+                continue
+            got_part = partial_reading(chain, cmap, rules)
+            if got_part is None:
+                continue
+            stretch, part_cls, on_private = got_part
+            if rules.industrial is not None and part_cls not in rules.frontage and (
+                industrial or NO_INDUSTRIAL_READ
+            ).may_be(network, frontage_lines(stretch, network)):
+                maybe_industrial.add(i)
+                continue
+            partial[i] = sum(e.length_ft for e in chain)
+            chains[i] = stretch
+            classes[i] = part_cls
+            if on_private:
+                private_read.add(i)
     if rules.applies is not None and rules.applies.when == "every_frontage_busy":
         if len(chains) < 2:
             return CLEAR, "one street frontage: the code's spacing does not reach the pod"
@@ -2409,6 +2592,12 @@ def read_lot(
                 said = f"divided street read off the line between its carriageways: {said}"
             if i in private_read:
                 said = f"private road or drive read as {cls} ({rules.private_class.ruling}): {said}"  # type: ignore[union-attr]
+            if i in partial:
+                part_ft = sum(e.length_ft for e in chain)
+                said = (
+                    f"read on the {part_ft:.0f} ft of a {partial[i]:.0f} ft frontage a street runs beside "
+                    f"({PARTIAL_RULING}): {said}"
+                )
         if rules.county_roads is not None:
             got, said = _with_county_road(
                 chain, got, said, network, county_map, county_rules, half_widths, fabric, needs=needs
