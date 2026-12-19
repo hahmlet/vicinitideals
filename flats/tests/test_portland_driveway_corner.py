@@ -181,7 +181,7 @@ CORNER = json.dumps(
 
 def _corner(monkeypatch, classes: list[str | None], answers: dict[str, str]) -> tuple[str, str]:
     it = iter(classes)
-    monkeypatch.setattr(ds, "chain_class", lambda chain, cmap, rules: next(it))
+    monkeypatch.setattr(ds, "chain_class", lambda chain, cmap, rules, *_: next(it))
     monkeypatch.setattr(ds, "chain_junctions", lambda *a, **k: [])
     monkeypatch.setattr(ds, "chain_answer", lambda length, junctions, on, rules: answers[on])
     return ds.read_lot(CORNER, [0.0, 90.0], object(), None, _rules())

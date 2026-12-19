@@ -191,7 +191,7 @@ from flats.geom.durham_apron import (
     chain_junctions,
     frontage_chains,
 )
-from flats.geom.edges import Edge, bearing_delta
+from flats.geom.edges import Edge, bearing_deg, bearing_delta
 from flats.geom.street_class import (
     CLASS_MAPS,
     ClassMap,
@@ -318,6 +318,52 @@ END_GAP_FT = 300.0
 #: The dead-end street is followed back from its end at most this far
 #: looking for its first intersection: past every reach the rules ask.
 END_WALK_FT = 1000.0
+
+#: The curve-aware "beside" reading (:func:`curve_rank`; FOLLOWUPS 247(c),
+#: lane drive-unread-3). A lot line no centreline runs beside point by point
+#: (a chord across a curving street, whose bearing differs from the street's
+#: at its ends by more than the parallel tolerance) is read off the one
+#: street that runs along the WHOLE of it: at every sample point (the middle
+#: 80 % of the line) within :data:`CURVE_REACH_FT`, its foot inside that
+#: street (never past an end), on the side away from the lot, with nothing
+#: else nearer. These are the screen's own figures, not a code's.
+#: The offset limit: the reach the point-by-point reading already uses.
+CURVE_REACH_FT = FRONT_REACH_FT
+#: The street's chord between the feet of the first and last sample points
+#: lies within this of the lot line's bearing (a curve concentric with the
+#: lot line gives 0).
+CURVE_CHORD_DEG = 20.0
+#: The street's own bearing at any foot within this of the lot line's: a
+#: curve, not a street meeting the line square on.
+CURVE_TURN_DEG = 45.0
+#: The offset from the lot line to the street varies by no more than this
+#: over the sample points (a chord's sag off a 100 ft radius over 100 ft is
+#: 12.5 ft).
+CURVE_SPREAD_FT = 15.0
+#: The stretch of street between the first and last feet is this share of
+#: the lot line between its first and last sample points, or more, and no
+#: more than :data:`CURVE_SPAN_MAX` of it: a street running along the line,
+#: not a stub whose end every point falls on.
+CURVE_SPAN_MIN = 0.5
+CURVE_SPAN_MAX = 2.0
+#: A foot this close to a street's drawn end is at the end.
+CURVE_END_FT = 1.0
+#: The line from a sample point to its foot may cross no more of the lot
+#: than this (the street is outside the lot, not across it).
+CURVE_LOT_CROSS_FT = 1.0
+#: Same-named centrelines this far beyond :data:`CURVE_REACH_FT` are merged
+#: with the ones in reach, so a street split at a node is read as one.
+CURVE_MERGE_FT = 60.0
+
+#: The divided-street reading (:func:`divided_reading`; lane drive-unread-3).
+#: Metro draws a divided street (a median, a MAX line between) as two
+#: one-way centrelines of one name; a city's TSP map may draw it as one line
+#: down the middle, beyond :data:`~flats.geom.corridor.COINCIDE_FT` of the
+#: near carriageway the lot line fronts. The middle line is read where, at
+#: every sample point, it lies strictly between that carriageway and the
+#: same-named far one, both running beside the point, the two no more than
+#: this apart. A screen figure, not a code's.
+DIVIDED_GAP_FT = 120.0
 
 BASES =frozenset({"centreline", "right_of_way_line", "curb_return"})
 
@@ -1482,7 +1528,237 @@ def corner_pieces(chain: Sequence[Edge]) -> frozenset[int]:
     return frozenset(out)
 
 
-def chain_class(chain: Sequence[Edge], cmap: ClassMap | None, rules: SpacingRules) -> str | None:
+def _curve_streets(segment: Any, cmap: ClassMap) -> list[tuple[Any, frozenset[int]]]:
+    """The streets in reach of one lot line, each as one merged line and the
+    Metro centrelines it is made of. Two centrelines that meet end to end
+    are one street where they carry the same name, or where they are the
+    only two lines meeting at that node (a street that bends or is renamed
+    with no other street there); otherwise each is a street of its own. A
+    street that branches gives each branch."""
+    import shapely
+    from shapely.ops import linemerge
+
+    lines = cmap.streets.lines
+    near = cmap.streets.near(segment, CURVE_REACH_FT + CURVE_MERGE_FT)
+    ends: dict[tuple[float, float], list[int]] = {}
+    for i in near:
+        line = lines[i]
+        if line.geom_type != "LineString" or line.length <= 0:
+            continue
+        for x, y in (line.coords[0], line.coords[-1]):
+            ends.setdefault((round(x, 1), round(y, 1)), []).append(i)
+    parent = {i: i for i in near}
+
+    def root(i: int) -> int:
+        while parent[i] != i:
+            parent[i] = parent[parent[i]]
+            i = parent[i]
+        return i
+
+    for (x, y), at in ends.items():
+        degree = len(cmap.streets.near(shapely.Point(x, y), 0.2))
+        for a in at:
+            for b in at:
+                if a < b and (
+                    (cmap.streets.names[a] and cmap.streets.names[a] == cmap.streets.names[b]) or degree == 2
+                ):
+                    parent[root(a)] = root(b)
+    groups: dict[int, list[int]] = {}
+    for i in near:
+        if lines[i].geom_type == "LineString" and lines[i].length > 0:
+            groups.setdefault(root(i), []).append(i)
+    out: list[tuple[Any, frozenset[int]]] = []
+    for idx in groups.values():
+        parts = [lines[i] for i in idx]
+        merged = linemerge(parts) if len(parts) > 1 else parts[0]
+        for line in [merged] if merged.geom_type == "LineString" else shapely.get_parts(merged).tolist():
+            if line.geom_type != "LineString" or line.distance(segment) > CURVE_REACH_FT:
+                continue
+            on = frozenset(i for i in idx if line.distance(lines[i].interpolate(0.5, normalized=True)) < 0.01)
+            if on:
+                out.append((line, on))
+    return out
+
+
+def curve_reading(edge: Sequence[float], cmap: ClassMap, lot: Any) -> tuple[int | None, str]:
+    """``(rank, why)`` of one street lot line read curve-aware: the class of
+    the one street that runs along the whole of it (:data:`CURVE_REACH_FT`
+    and the figures after it), read at each sample point's foot on that
+    street, with the street's own bearing there, as every lot line beside
+    the street is read (:func:`flats.geom.street_class._drawn_rank`); None
+    and the first test failed where no street, or more than one, runs along
+    it, or the feet read no single rank. Never reads without the lot."""
+    from shapely.geometry import LineString, Point
+
+    from flats.geom.corridor import _along, fronts_of
+    from flats.geom.street_class import _beside_each, _beside_named, _drawn_rank, _osm_agrees, _samples
+
+    if lot is None:
+        return None, "no lot polygon"
+    got = _samples(edge)
+    if got is None:
+        return None, "no line"
+    points, own = got
+    x1, y1, x2, y2 = (float(v) for v in edge[:4])
+    # Only a line some point of which no centreline runs beside: where one
+    # runs beside every point, the point-by-point reading stands.
+    fronts = fronts_of((x1, y1, x2, y2), points, own, cmap.streets)
+    if None not in fronts:
+        return None, "a street beside every point"
+    segment = LineString(((x1, y1), (x2, y2)))
+    first, last = points[0], points[-1]
+    lot_span = float(first.distance(last))
+    passing: list[tuple[Any, frozenset[int], list[Any]]] = []
+    why = "no street in reach"
+    why_at = math.inf
+    middle = segment.interpolate(0.5, normalized=True)
+    for line, on in _curve_streets(segment, cmap):
+        feet: list[Any] = []
+        stations: list[float] = []
+        offsets: list[float] = []
+        failed = ""
+        for p in points:
+            d = float(line.distance(p))
+            if d > CURVE_REACH_FT:
+                failed = "out of reach"
+                break
+            s = float(line.project(p))
+            if s <= CURVE_END_FT or s >= float(line.length) - CURVE_END_FT:
+                failed = "past the street's end"
+                break
+            foot = line.interpolate(s)
+            if bearing_delta(own, _along(line, foot)) > CURVE_TURN_DEG:
+                failed = "turned off the lot line"
+                break
+            if lot.intersection(LineString((p, foot))).length > CURVE_LOT_CROSS_FT:
+                failed = "across the lot"
+                break
+            feet.append(foot)
+            stations.append(s)
+            offsets.append(d)
+        if not failed:
+            steps = [b - a for a, b in zip(stations, stations[1:])]
+            span = abs(stations[-1] - stations[0])
+            if not (all(t > 0 for t in steps) or all(t < 0 for t in steps)):
+                failed = "feet out of order"
+            elif not (CURVE_SPAN_MIN * lot_span <= span <= CURVE_SPAN_MAX * lot_span):
+                failed = "street's stretch out of proportion"
+            elif max(offsets) - min(offsets) > CURVE_SPREAD_FT:
+                failed = "offset varies"
+            elif feet[0].distance(feet[-1]) <= 0 or bearing_delta(
+                own, bearing_deg(feet[0].x, feet[0].y, feet[-1].x, feet[-1].y)
+            ) > CURVE_CHORD_DEG:
+                failed = "street's chord off the lot line"
+        if failed:
+            # The account is the nearest street's.
+            if float(line.distance(middle)) < why_at:
+                why, why_at = failed, float(line.distance(middle))
+            continue
+        passing.append((line, on, feet))
+    if not passing:
+        return None, why
+    if len(passing) > 1:
+        return None, "more than one street along the line"
+    line, on, feet = passing[0]
+    if any(s is not None and s not in on for s in fronts):
+        return None, "another street beside a point"
+    # Nothing else nearer the lot line than the street it is read off.
+    for p, foot in zip(points, feet):
+        d = float(p.distance(foot))
+        for i in cmap.streets.near(p, d):
+            if i not in on and float(cmap.streets.lines[i].distance(p)) < d - 0.5:
+                return None, "another street nearer"
+    ranks: set[int | None] = set()
+    for foot in feet:
+        s = min(on, key=lambda i: float(cmap.streets.lines[i].distance(foot)))
+        along = _along(line, foot)
+        here = Point(foot.x, foot.y)
+        if cmap.by_name:
+            s_at, lines = _beside_named(here, along, cmap, s)
+        else:
+            s_at, lines = _beside_each([here], along, cmap, [s])[0]
+        rank, if_agreed = _drawn_rank(s_at, lines, cmap)
+        if rank is not None and if_agreed and not _osm_agrees([here], along, [s], cmap):
+            rank = None
+        ranks.add(rank)
+        if rank is None or len(ranks) > 1:
+            return None, "the street's class not read"
+    return ranks.pop(), "read along the curve"
+
+
+def curve_rank(edge: Sequence[float], cmap: ClassMap, lot: Any) -> int | None:
+    """:func:`curve_reading`'s rank alone."""
+    return curve_reading(edge, cmap, lot)[0]
+
+
+def divided_reading(edge: Sequence[float], cmap: ClassMap) -> tuple[int | None, str]:
+    """``(rank, why)`` of one street lot line on a divided street
+    (:data:`DIVIDED_GAP_FT`): the rank of the TSP lines running between the
+    carriageway the line fronts and the same-named far carriageway, read at
+    every sample point, all agreeing; None and why where any point does
+    not read so. Only on a map whose lines carry no names (a named map
+    reads by name, :func:`flats.geom.street_class._beside_named`), and only
+    where no TSP line already lies on the near carriageway (the
+    point-by-point reading stands there)."""
+    from shapely.geometry import LineString
+
+    from flats.geom.corridor import CORRIDOR_REACH_FT, abreast_of, fronts_of
+    from flats.geom.street_class import _beside_each, _samples
+
+    if cmap.by_name:
+        return None, "a map read by name"
+    got = _samples(edge)
+    if got is None:
+        return None, "no line"
+    points, own = got
+    x1, y1, x2, y2 = (float(v) for v in edge[:4])
+    fronts = fronts_of((x1, y1, x2, y2), points, own, cmap.streets)
+    if None in fronts:
+        return None, "no street beside a point"
+    if any(lines for _, lines in _beside_each(points, own, cmap, fronts)):
+        return None, "a TSP line on the near carriageway"
+    streets = abreast_of(points, own, cmap.streets, CORRIDOR_REACH_FT)
+    tsp = abreast_of(points, own, cmap.lines, CORRIDOR_REACH_FT)
+    ranks: set[int | None] = set()
+    for p, s, near_streets, near_tsp in zip(points, fronts, streets, tsp):
+        name = cmap.streets.names[s]  # type: ignore[index]
+        if not name:
+            return None, "the street carries no name"
+        street = cmap.streets.lines[s]  # type: ignore[index]
+        foot = street.interpolate(street.project(p))
+        own_gap = float(street.distance(p))
+        far = [
+            j for j, gap in near_streets
+            if j != s and cmap.streets.names[j] == name and gap > own_gap
+        ]
+        if len(far) != 1:
+            return None, "no single far carriageway"
+        other = cmap.streets.lines[far[0]]
+        far_foot = other.interpolate(other.project(p))
+        across = LineString((foot, far_foot))
+        if across.length > DIVIDED_GAP_FT or LineString((p, far_foot)).distance(foot) > 1.0:
+            return None, "the carriageways not side by side"
+        # Nothing else drawn between the carriageways but the middle line.
+        between_streets = [j for j, _ in near_streets if j not in (s, far[0]) and cmap.streets.lines[j].intersects(across)]
+        if between_streets:
+            return None, "another street between the carriageways"
+        middle = [i for i, gap in near_tsp if own_gap < gap and cmap.lines.lines[i].intersects(across)]
+        if not middle:
+            return None, "no TSP line between the carriageways"
+        found = {cmap.ranks[i] for i in middle}
+        ranks |= found
+        if None in ranks or len(ranks) > 1:
+            return None, "the middle line's class not read"
+    return ranks.pop(), "read between the carriageways"
+
+
+def chain_class(
+    chain: Sequence[Edge],
+    cmap: ClassMap | None,
+    rules: SpacingRules,
+    lot: Any | None = None,
+    how: set[str] | None = None,
+) -> str | None:
     """The code's class of the street one frontage chain is on; None unread.
 
     A line of a rounded corner at the frontage's end (:func:`corner_pieces`,
@@ -1490,7 +1766,14 @@ def chain_class(chain: Sequence[Edge], cmap: ClassMap | None, rules: SpacingRule
     out, and the frontage takes the class the rest of its line reads (rel16
     Multnomah read, finding 4: the corner's chord read no street and left the
     whole frontage unread). Any other line that reads nothing still leaves it
-    unread, and so does a frontage whose only read lines are its corner."""
+    unread, and so does a frontage whose only read lines are its corner.
+
+    With the ``lot`` polygon, a line no street runs beside point by point is
+    read curve-aware (:func:`curve_rank`): the one street running along the
+    whole of it; else, on a divided street, off the line drawn between its
+    carriageways (:func:`divided_reading`); or unread. ``how`` gathers
+    ``"curve"`` and ``"divided"`` for the readings that gave a line's
+    class."""
     if cmap is None:
         return None
     spec = spec_of(rules.map)
@@ -1502,6 +1785,14 @@ def chain_class(chain: Sequence[Edge], cmap: ClassMap | None, rules: SpacingRule
         if e.length_ft < MIN_READ_EDGE_FT:
             continue
         rank = line_rank((e.x1, e.y1, e.x2, e.y2), cmap)
+        if rank is None and lot is not None:
+            rank = curve_rank((e.x1, e.y1, e.x2, e.y2), cmap, lot)
+            if rank is not None and how is not None:
+                how.add("curve")
+            if rank is None:
+                rank = divided_reading((e.x1, e.y1, e.x2, e.y2), cmap)[0]
+                if rank is not None and how is not None:
+                    how.add("divided")
         if rank is None:
             if k in corner:
                 skipped = True
@@ -2013,7 +2304,13 @@ def read_lot(
     chains = frontage_chains(edges_json, bearings)
     if not chains:
         return UNREAD, "no street frontage read"
-    classes = [chain_class(c, cmap, rules) for c in chains]
+    lot = _lot_ring(edges_json)
+    hows: list[set[str]] = [set() for _ in chains]
+    classes = [chain_class(c, cmap, rules, lot, how) for c, how in zip(chains, hows)]
+    # The frontages a line of which only the curve-aware reading, or the
+    # divided-street one, gave a class.
+    curved = {i for i, cls in enumerate(classes) if cls is not None and "curve" in hows[i]}
+    divided = {i for i, cls in enumerate(classes) if cls is not None and "divided" in hows[i]}
     # A frontage on a private road or drive, read as the entry's lowest
     # class and spaced as any (``private_class``; 2026-09-30-private-roads:
     # a private road is a street for where the parking goes). Read before
@@ -2046,7 +2343,6 @@ def read_lot(
         ends is not None and fabric is not None and network is not None and cmap is not None
         and (rules.street_end is not None or rules.county_roads_only) and None in classes
     ):
-        lot = _lot_ring(edges_json)
         for i, (chain, cls) in enumerate(zip(chains, classes)):
             if cls is not None or i in maybe_industrial or i in private:
                 continue
@@ -2095,8 +2391,12 @@ def read_lot(
         else:
             got, said = _chain_reading(
                 chain, cls, network, cmap, rules, half_widths, industrial, signals, widths, fabric, ends,
-                needs=needs,
+                needs=needs, curved=i in curved,
             )
+            if i in curved:
+                said = f"street read along a curve: {said}"
+            if i in divided:
+                said = f"divided street read off the line between its carriageways: {said}"
             if i in private_read:
                 said = f"private road or drive read as {cls} ({rules.private_class.ruling}): {said}"  # type: ignore[union-attr]
         if rules.county_roads is not None:
@@ -2176,6 +2476,33 @@ def private_cross(others: Sequence[int], ends: StreetEnds | None) -> bool:
     return True
 
 
+def curve_junctions_missed(
+    chain: Sequence[Edge], network: StreetNetwork, found: Sequence[Any], reach: float
+) -> bool:
+    """Whether a street meeting lies within ``reach`` of a frontage read
+    along a curve (:func:`curve_rank`) that the frontage's junctions
+    (``found``, :func:`~flats.geom.durham_apron.chain_junctions`) leave
+    out. Those are read off the centrelines running parallel beside the
+    frontage, and round a bend the street runs on along a line that is not
+    parallel: every centreline within :data:`~flats.geom.corridor.
+    FRONT_REACH_FT` of the frontage is asked here for its meetings, and one
+    not found holds the frontage unread rather than spaced without it."""
+    if network.tree is None:
+        return False
+    from shapely.geometry import LineString
+
+    chain_line = LineString([(chain[0].x1, chain[0].y1), *((e.x2, e.y2) for e in chain)])
+    keys = [j.point for j in found]
+    for raw in network.tree.query(chain_line, predicate="dwithin", distance=FRONT_REACH_FT):
+        for points in network.meetings(int(raw)).values():
+            for point in points:
+                if point.distance(chain_line) > reach:
+                    continue
+                if not any(math.hypot(point.x - x, point.y - y) <= 1.0 for x, y in keys):
+                    return True
+    return False
+
+
 def _chain_reading(
     chain: Sequence[Edge],
     cls: str,
@@ -2189,9 +2516,13 @@ def _chain_reading(
     fabric: Fabric | None = None,
     ends: StreetEnds | None = None,
     needs: list[tuple[float, float]] | None = None,
+    curved: bool = False,
 ) -> tuple[str, str]:
     """``(answer, why)`` for one frontage chain whose street reads ``cls``;
     ``needs`` takes the distances a drive on it keeps (:func:`chain_needs`).
+    ``curved``: the class was read along a curve (:func:`curve_rank`), and
+    a street meeting near it that the junctions leave out holds it unread
+    (:func:`curve_junctions_missed`).
 
     Each cross street's half right-of-way is the row's measured one where it
     holds the street's name, else the taxlot fabric's reading
@@ -2217,6 +2548,11 @@ def _chain_reading(
     )
     if found is None:
         return UNREAD, f"{cls}: intersections not read"
+    if curved:
+        largest_half = max((DEFAULT_CROSS_STREET_HALF_ROW_FT, *(half_widths or {}).values()))
+        reach = FRONT_REACH_FT + rules.strictest_cross(cls) + CURB_RETURN_ALLOWANCE_FT + largest_half + PASS_APRON_FT
+        if curve_junctions_missed(chain, network, found, reach):
+            return UNREAD, f"{cls}: read along a curve, a street meeting near it not placed"
     junctions = []
     across = 0
     for j in found:
