@@ -596,10 +596,9 @@ AFTER THAT, in order:
    question): "Yes, new-construction only" - the new-construction
    template's junior bonds are now issued at closing and raise 24 months
    of their own interest (a placeholder); the existing-building template
-   is left as it is (it matches the Crenshaw closing). BUILT 12-18, not
-   yet released; the template must be re-seeded on the server with
-   --replace after the deploy. And "Add the fourth building": BUILT
-   12-18, not yet released - `12-cdco-v6-plus-p4.md` as the fourth test
+   is left as it is (it matches the Crenshaw closing). LIVE 12-18
+   (6e1ad6da9; template re-seeded on the server with --replace). And "Add the fourth building": LIVE
+   12-18 (5493b7a9f) - `12-cdco-v6-plus-p4.md` as the fourth test
    of `tests/engines/test_cdco_rebuild.py` (P4 from the rev24 workbook's
    own page, on a second forward). It matches the sketch: P4 senior
    $9,874,821 with 80% of value binding (sketch $9.9M; coverage would
