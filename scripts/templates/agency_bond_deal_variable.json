@@ -1,0 +1,277 @@
+{
+  "name": "Agency bond deal, variable rate (placeholder numbers)",
+  "description": "The agency bond deal with the senior bonds on a variable rate: they float on SIFMA under a rate cap, and the lender tests them at the rate plus 2%. Every number is a placeholder until a lender quotes.",
+  "project_type": "acquisition",
+  "template_json": {
+    "schema_version": "deal-json-v3",
+    "export_type": "scenario_template",
+    "project_type": "acquisition",
+    "operational_inputs": {
+      "debt_types": [
+        "permanent_debt"
+      ],
+      "debt_sizing_mode": "dual_constraint"
+    },
+    "income_streams": [],
+    "expense_lines": [],
+    "use_lines": [],
+    "unit_mix": [],
+    "milestones": [],
+    "capital_modules": [
+      {
+        "label": "Senior bonds (credit enhanced, variable rate)",
+        "vehicle_type": "debt",
+        "stack_position": 1,
+        "source": {
+          "hold_term_years": 10,
+          "auto_size": true,
+          "stands_in_for": "permanent_debt",
+          "interest_rate_pct": 3.1,
+          "amort_term_years": 30,
+          "dscr_min": 1.25,
+          "ltv_pct": 90,
+          "finance_cost_pct": 4.5,
+          "par_round_to": 5000,
+          "annual_fees": [
+            {
+              "label": "Credit enhancement and servicing",
+              "rate_pct": 0.67,
+              "basis": "outstanding",
+              "counts_in_coverage": true
+            },
+            {
+              "label": "Issuer and trustee",
+              "rate_pct": 0.08,
+              "basis": "outstanding",
+              "counts_in_coverage": true
+            },
+            {
+              "label": "Liquidity facility",
+              "rate_pct": 0.2,
+              "basis": "outstanding",
+              "counts_in_coverage": true
+            }
+          ],
+          "underwriting": {
+            "vacancy_floor_pct": 5,
+            "management_fee_floor_pct": 3,
+            "replacement_reserve_per_unit": 300
+          },
+          "sizing_tests": {
+            "payment": "amortizing",
+            "amort_years": 30,
+            "value_cap": "purchase_price",
+            "value_cap_addon_pct": 4,
+            "rate_addon_pct": 2.0
+          },
+          "refi_test": {
+            "at_year": 10,
+            "rate_pct": 6.5
+          },
+          "stack_tests": {
+            "taxable_share_max_pct": 25,
+            "combined_dscr_min": 1.1,
+            "combined_ltv_max_pct": 100
+          },
+          "tax_status": "tax_exempt",
+          "financing_group": "Senior lender",
+          "placeholder_note": "Every number here is a placeholder. The rate floats on SIFMA (assumed 3.00%, plus 0.10% for remarketing) under a 5-year rate cap at 5.00% that costs 1% of the loan, with 125% of the next cap's cost set aside over each cap's term (Freddie Mac Guide 28.12(k): cap term of at least 5 years, a cap escrow of about 125% of the renewal cost). The lender tests the loan at the rate plus the yearly fees plus 2% (Guide 28.2(a): 52-week SIFMA plus the fee stack plus 200 basis points). Yearly fees, the liquidity fee, the lender's NOI rules and the limits are placeholders from the 4252 Crenshaw precedent; Freddie does not publish its fee levels. Replace them when a lender quotes.",
+          "reserve_returned_at_payoff": true,
+          "variable_rate": {
+            "index_pct": 3.0,
+            "index_label": "SIFMA (52-week average)",
+            "spread_pct": 0.1,
+            "cap_strike_pct": 5.0,
+            "cap_term_years": 5,
+            "cap_cost_pct": 1.0,
+            "cap_escrow_pct": 125
+          }
+        },
+        "carry": {
+          "schedule": [
+            {
+              "label": "Interest only",
+              "carry_type": "io_only",
+              "duration": {
+                "type": "months",
+                "months": 84
+              },
+              "rate_pct": 3.1
+            },
+            {
+              "label": "Paying down",
+              "carry_type": "pi",
+              "duration": {
+                "type": "remainder"
+              },
+              "rate_pct": 3.1,
+              "amort_term_years": 30
+            }
+          ],
+          "payments": {
+            "interest_every_months": 1,
+            "principal_every_months": 1
+          }
+        },
+        "exit_terms": {
+          "exit_type": "full_payoff",
+          "trigger": "Sale",
+          "vehicle": "sale"
+        },
+        "active_phase_start": "acquisition",
+        "active_phase_end": "exit"
+      },
+      {
+        "label": "Taxable loan (senior lender)",
+        "vehicle_type": "debt",
+        "stack_position": 2,
+        "source": {
+          "hold_term_years": 10,
+          "auto_size": false,
+          "amount_pct_of_price": 3,
+          "interest_rate_pct": 6.5,
+          "amort_term_years": 30,
+          "finance_cost_pct": 0,
+          "par_round_to": 5000,
+          "tax_status": "taxable",
+          "financing_group": "Senior lender",
+          "placeholder_note": "The share of the purchase price and the rate are placeholders from the 4252 Crenshaw precedent. Replace them with the real terms."
+        },
+        "carry": {
+          "schedule": [
+            {
+              "label": "Paying down",
+              "carry_type": "pi",
+              "duration": {
+                "type": "remainder"
+              },
+              "rate_pct": 6.5,
+              "amort_term_years": 30
+            }
+          ]
+        },
+        "exit_terms": {
+          "exit_type": "full_payoff",
+          "trigger": "Sale",
+          "vehicle": "sale"
+        },
+        "active_phase_start": "acquisition",
+        "active_phase_end": "exit"
+      },
+      {
+        "label": "Mezzanine bonds A",
+        "vehicle_type": "debt",
+        "stack_position": 3,
+        "source": {
+          "hold_term_years": 10,
+          "auto_size": false,
+          "amount_pct_of_price": 16.5,
+          "interest_rate_pct": 7.5,
+          "finance_cost_pct": 0,
+          "par_round_to": 5000,
+          "tax_status": "tax_exempt",
+          "leftover_cash": {
+            "share_pct": 75,
+            "share_of": "pool",
+            "pays": "interest",
+            "fee_after": {
+              "label": "Administrator fee",
+              "annual_amount": 55000,
+              "growth_pct": 3,
+              "to_sponsor": true
+            }
+          },
+          "reserve_fund": {
+            "months": 12
+          },
+          "placeholder_note": "The share of the purchase price and the rate are placeholders from the 4252 Crenshaw precedent. Replace them with the real terms. The administrator fee ($55,000 a year, growing 3%) and the reserve fund (a year of interest, raised at closing and released at payoff) are the precedent's too."
+        },
+        "carry": {
+          "carry_type": "io_only"
+        },
+        "exit_terms": {
+          "exit_type": "full_payoff",
+          "trigger": "Sale",
+          "vehicle": "sale"
+        },
+        "active_phase_start": "acquisition",
+        "active_phase_end": "exit"
+      },
+      {
+        "label": "Mezzanine bonds B",
+        "vehicle_type": "debt",
+        "stack_position": 4,
+        "source": {
+          "hold_term_years": 10,
+          "auto_size": false,
+          "amount_pct_of_price": 6,
+          "interest_rate_pct": 9,
+          "finance_cost_pct": 0,
+          "par_round_to": 5000,
+          "tax_status": "tax_exempt",
+          "leftover_cash": {
+            "share_pct": 75,
+            "share_of": "pool",
+            "pays": "interest"
+          },
+          "reserve_fund": {
+            "months": 12
+          },
+          "placeholder_note": "The share of the purchase price and the rate are placeholders from the 4252 Crenshaw precedent. Replace them with the real terms. The reserve fund (a year of interest, raised at closing and released at payoff) is the precedent's too."
+        },
+        "carry": {
+          "carry_type": "io_only"
+        },
+        "exit_terms": {
+          "exit_type": "full_payoff",
+          "trigger": "Sale",
+          "vehicle": "sale"
+        },
+        "active_phase_start": "acquisition",
+        "active_phase_end": "exit"
+      },
+      {
+        "label": "Subordinate bonds (sponsor's affiliate)",
+        "vehicle_type": "debt",
+        "stack_position": 5,
+        "source": {
+          "hold_term_years": 10,
+          "auto_size": true,
+          "interest_rate_pct": 8,
+          "finance_cost_pct": 0,
+          "tax_status": "tax_exempt",
+          "leftover_cash": {
+            "share_pct": 75,
+            "share_of": "pool"
+          },
+          "placeholder_note": "The rate is a placeholder. The amount is whatever the costs still need after every other piece.",
+          "held_by_sponsor": true
+        },
+        "carry": {
+          "carry_type": "io_only"
+        },
+        "exit_terms": {
+          "exit_type": "full_payoff",
+          "trigger": "Sale",
+          "vehicle": "sale"
+        },
+        "active_phase_start": "acquisition",
+        "active_phase_end": "exit"
+      },
+      {
+        "label": "Owner Equity",
+        "vehicle_type": "equity",
+        "equity_role": "gp",
+        "stack_position": 90,
+        "source": {
+          "auto_size": true,
+          "is_residual": true
+        },
+        "active_phase_start": "acquisition",
+        "active_phase_end": "exit"
+      }
+    ],
+    "waterfall_tiers": [],
+    "draw_sources": []
+  }
+}

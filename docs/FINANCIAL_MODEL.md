@@ -1517,6 +1517,18 @@ own interest, which pays it while the building goes up and leases (2.28;
 Steph 12-18: the new-construction template only; the months are a
 placeholder to set to the deal's schedule). Tests:
 `tests/api/test_bond_construction_template.py`.
+`scripts/templates/agency_bond_deal_variable.json` is the third (Steph's
+pick 12-19): the first template with its senior bonds on a variable rate
+(2.31). They float on SIFMA (3.00% assumed, plus 0.10% for remarketing)
+under a five-year cap at 5.00% that costs 1% of the bonds, with 125% of the
+next cap's cost set aside over each cap's term; a 0.20% liquidity fee joins
+the yearly fees; the lender tests them at the rate plus the fees plus 2%
+(6.05%, which covers the capped rate with its fees); interest is paid
+monthly. The rest of the stack is the first template's, unchanged. Every
+figure is a placeholder (Freddie does not publish its fee levels). On the
+same OM the floating senior comes out smaller than the fixed one (tested at
+6.05% against 5.25%) and the sponsor piece fills the difference. Tests:
+`tests/api/test_bond_variable_template.py`.
 
 **A template on the New Deal form.** `POST /ui/deals/create` applies the
 picked template before the default GP/LP equity is added (a template with
@@ -2282,7 +2294,9 @@ full balance (typed as a yearly fee). All are settings, none is built in.
 
 **In the app:** debt drawer → "Variable rate with a rate cap" (the seven
 settings, and after a compute the result). The workbook's Financing Tables
-sheet states the same result.
+sheet states the same result. The ready-made template
+`scripts/templates/agency_bond_deal_variable.json` (2.23 "Ready-made
+templates") sets all of it on its senior bonds.
 
 ---
 
