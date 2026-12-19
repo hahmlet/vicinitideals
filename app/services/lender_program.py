@@ -30,6 +30,8 @@ _DEAL_ONLY_SOURCE = frozenset({
     "loan_cost", "underwriting_noi", "sizing_summary", "refi_test_result",
     "leftover_cash_fee_paid", "stack_test_result", "results_by_project", "issue_summary",
     "conversion_result", "tax_check_result", "variable_rate_result",
+    # Names one of the deal's own properties.
+    "pass_extra",
 })
 #: Dollar figures of one property inside ``source.underwriting``.
 _DEAL_ONLY_UNDERWRITING = frozenset({
@@ -59,6 +61,7 @@ PROPERTY_ONLY_SETTINGS = {
     "refi_test": _DEAL_ONLY_REFI_TEST,
     "reserve_fund": _DEAL_ONLY_RESERVE_FUND,
     "tax_checks": _DEAL_ONLY_TAX_CHECKS,
+    "pass_extra": frozenset({"from"}),
 }
 #: Engine-written keys inside ``carry.payments``.
 _DEAL_ONLY_PAYMENTS = frozenset({"linked_factor"})

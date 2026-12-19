@@ -1513,3 +1513,109 @@ async def test_debt_edit_form_renders_the_conversion_and_its_answer(
     assert 'data-testid="conversion-row"' in html and 'name="source_fee_applies_0"' in html
     assert 'data-testid="conversion-result"' not in html
     assert "Does this loan convert part-way (construction backing to permanent)?</summary>" in html
+
+
+async def test_debt_drawer_sets_a_loan_to_pass_on_what_one_property_does_not_need(
+    client: AsyncClient, session: AsyncSession
+) -> None:
+    """FOLLOWUPS 285: on a deal of several properties a set-amount loan can
+    pass on what one property does not need (`source.pass_extra`). The
+    choice names the property it starts from; a newly typed amount, or
+    switching it off, puts the whole amount back on that property."""
+    from app.models.capital import CapitalModuleProject
+
+    user, deal_model, first, _ = await _seed_scenario(session)
+    first.name = "Alder Court"
+    module = _debt_module(deal_model.id, label="Seller note", source={
+        "interest_rate_pct": 7.0, "amount": "400000"})
+    session.add(module)
+    session.add(CapitalModuleProject(
+        capital_module_id=module.id, project_id=first.id, amount=400000, auto_size=False))
+    await session.commit()
+    module_id, model_id, first_id, opp_id = module.id, deal_model.id, first.id, first.opportunity_id
+    await _auth(client, user.id)
+
+    async def drawer() -> str:
+        resp = await client.get(f"/ui/models/{model_id}/line-form",
+                                params={"type": "capital_modules", "id": str(module_id)})
+        assert resp.status_code == 200
+        return resp.text
+
+    async def save(**fields) -> dict:
+        resp = await client.put(
+            f"/ui/forms/{model_id}/capital-modules/{module_id}",
+            data=_debt_put_payload(label="Seller note", **fields),
+        )
+        assert resp.status_code in (200, 204), resp.text
+        session.expire_all()
+        return dict((await session.get(CapitalModule, module_id)).source)
+
+    async def parts() -> dict:
+        session.expire_all()
+        return {r.project_id: float(r.amount) for r in (await session.execute(select(CapitalModuleProject).where(
+            CapitalModuleProject.capital_module_id == module_id))).scalars()}
+
+    async def split(here: int, there: int) -> None:
+        for r in (await session.execute(select(CapitalModuleProject).where(
+                CapitalModuleProject.capital_module_id == module_id))).scalars():
+            r.amount = here if r.project_id == first_id else there
+        await session.commit()
+
+    as_opened = dict(payments_section="1", source_amount_mode="fixed", source_amount_mode_was="fixed",
+                     source_set_amount="400000", source_set_amount_was="400000")
+
+    # One property: there is nowhere to pass anything, so the choice is not offered.
+    assert 'data-testid="pass-extra-row"' not in await drawer()
+
+    second = Project(id=uuid4(), scenario_id=model_id, opportunity_id=opp_id, name="Birch Place")
+    session.add(second)
+    await session.flush()
+    session.add(CapitalModuleProject(
+        capital_module_id=module_id, project_id=second.id, amount=0, auto_size=False))
+    await session.commit()
+    second_id = second.id
+
+    html = await drawer()
+    row = html[html.index('data-testid="pass-extra-row"'):]
+    row = row[:row.index("</select>")]
+    assert '<option value="" selected>Leave it where it is</option>' in row
+    assert f'<option value="{first_id}" >Pass the rest to the other properties, Alder Court first</option>' in row
+    assert f'<option value="{second_id}" >Pass the rest to the other properties, Birch Place first</option>' in row
+
+    # A property of some other deal is not a choice: nothing is stored.
+    assert "pass_extra" not in await save(**as_opened, source_pass_extra_from=str(uuid4()))
+    assert "pass_extra" not in await save(**as_opened, source_pass_extra_from="not an id")
+
+    # Chosen: stored, shown, and the split is left for the engine.
+    src = await save(**as_opened, source_pass_extra_from=str(second_id))
+    assert src["pass_extra"] == {"from": str(second_id)}
+    assert await parts() == {first_id: 400000.0, second_id: 0.0}
+    html = await drawer()
+    assert f'<option value="{second_id}" selected>' in html
+    assert '<option value="" selected>Leave it where it is</option>' not in html
+
+    # A save from a form without this block keeps it.
+    assert (await save())["pass_extra"] == {"from": str(second_id)}
+
+    # A copied deal still names the original's property: the drawer shows
+    # the one the engine starts from instead, the property holding the most.
+    row = await session.get(CapitalModule, module_id)
+    row.source = {**row.source, "pass_extra": {"from": str(uuid4())}}
+    await session.commit()
+    assert f'<option value="{first_id}" selected>' in await drawer()
+    assert (await save(**as_opened, source_pass_extra_from=str(second_id)))["pass_extra"] == {
+        "from": str(second_id)}
+
+    # The engine has split the loan; a newly typed amount goes back on the
+    # property it starts from, whole, for the next Calculate to split.
+    await split(150000, 250000)
+    src = await save(**{**as_opened, "source_set_amount": "500000"}, source_pass_extra_from=str(second_id))
+    assert src["amount"] == 500000.0 and src["pass_extra"] == {"from": str(second_id)}
+    assert await parts() == {first_id: 0.0, second_id: 500000.0}
+
+    # Switched off: the whole amount is back on that property and stays there.
+    await split(200000, 300000)
+    src = await save(payments_section="1", source_amount_mode="fixed", source_amount_mode_was="fixed",
+                     source_set_amount="500000", source_set_amount_was="500000", source_pass_extra_from="")
+    assert "pass_extra" not in src
+    assert await parts() == {first_id: 0.0, second_id: 500000.0}

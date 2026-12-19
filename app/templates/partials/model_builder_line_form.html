@@ -1097,6 +1097,23 @@ function ulTimingChanged(val) {
         </span>
       </div>
       <div class="form-hint">Sized by the app: a loan with scheduled payments is sized by its lender's tests and the funding gap; a loan paid from leftover cash takes whatever the costs still need after every other source. A set amount or a percent of the purchase price is used as it stands.</div>
+      {# A set amount on a deal of several properties may pass on what one
+         property does not need (source.pass_extra, FOLLOWUPS 285). #}
+      {%- set _props = deal_properties if deal_properties is defined and deal_properties else [] -%}
+      {%- set _px = src.get('pass_extra') if src.get('pass_extra') is mapping else none -%}
+      {%- set _px_from = (pass_extra_from if pass_extra_from is defined else '') | string if _px is not none else '' -%}
+      {% if _props | length > 1 %}
+      <div class="amount-mode-fixed" data-testid="pass-extra-row" style="margin-top:8px{% if _amt_mode != 'fixed' %};display:none{% endif %}">
+        <label class="form-label">If one property does not need all of this loan</label>
+        <select class="form-select" name="source_pass_extra_from" data-testid="pass-extra-from" style="max-width:420px">
+          <option value="" {% if _px is none %}selected{% endif %}>Leave it where it is</option>
+          {% for _p in _props %}
+          <option value="{{ _p.id }}" {% if _px is not none and _px_from == _p.id %}selected{% endif %}>Pass the rest to the other properties, {{ _p.name }} first</option>
+          {% endfor %}
+        </select>
+        <div class="form-hint">Leave it where it is: the amount stays on the property it was entered for, and when that property has more money than it needs its app-sized loans come out smaller. Pass the rest: the property named keeps only what its costs still need after its other money (its app-sized loans counted at what their lenders allow), and the rest goes to the deal's other properties, where it cuts what their gap-filling loan or the owner has to put in. Each property's part shows after Calculate.</div>
+      </div>
+      {% endif %}
       <label style="display:flex;gap:8px;align-items:center;font-size:13px;margin-top:8px">
         <input type="checkbox" name="source_held_by_sponsor" value="1" data-testid="held-by-sponsor"
                {% if src.get('held_by_sponsor') %}checked{% endif %}>

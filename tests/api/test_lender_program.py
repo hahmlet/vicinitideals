@@ -93,7 +93,9 @@ def test_a_program_keeps_the_lenders_terms_and_drops_the_deals() -> None:
     # A loan whose only sizing setting was the appraisal leaves no block behind.
     only_value, _c, _e = program_from_loan(
         {"sizing_tests": {"appraised_value": 1.0}, "reserve_fund": {"amount": 428625.0},
-         "tax_checks": {"private_use_amount": 5.0}}, None, None)
+         "tax_checks": {"private_use_amount": 5.0},
+         # Passing on what one property does not need names a property of the deal.
+         "pass_extra": {"from": "5d0c0f6e-0000-0000-0000-000000000001"}}, None, None)
     assert only_value == {}
 
 

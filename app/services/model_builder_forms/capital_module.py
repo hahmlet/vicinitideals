@@ -558,6 +558,17 @@ async def save_capital_module(
         if _vr:
             source_d["variable_rate"] = _vr
         source_d.update(parse_stack_tests_form(form))
+        # A set amount that passes on what one property does not need
+        # (app/engines/cashflow._pass_extra_between_properties): the property
+        # it starts from. Not chosen = not stored.
+        _px_from = str(form.get("source_pass_extra_from") or "").strip()
+        if _px_from:
+            try:
+                _px_project = await session.get(Project, UUID(_px_from))
+            except ValueError:
+                _px_project = None
+            if _px_project is not None and _px_project.scenario_id == model_id:
+                source_d["pass_extra"] = {"from": str(_px_project.id)}
         # The sponsor or its affiliate holds this loan: its payments count in
         # the sponsor earnings table. Unticked = not stored.
         if form.get("source_held_by_sponsor") in ("1", "on", "true"):
@@ -750,7 +761,7 @@ async def save_capital_module(
                            "underwriting", "sizing_tests", "refi_test", "stack_tests",
                            "tax_status", "financing_group", "placeholder_note",
                            "held_by_sponsor", "reserve_returned_at_payoff", "reserve_fund",
-                           "conversion", "tax_checks", "variable_rate") + _COVERAGE_KEYS:
+                           "conversion", "tax_checks", "variable_rate", "pass_extra") + _COVERAGE_KEYS:
                     if (row.source or {}).get(_k) is not None:
                         source_d[_k] = (row.source or {})[_k]
             # Set when the loan came with a saved template, never by the form.
@@ -764,6 +775,7 @@ async def save_capital_module(
                        "tax_check_result", "variable_rate_result"):
                 if (row.source or {}).get(_k) is not None and _k not in source_d:
                     source_d[_k] = (row.source or {})[_k]
+            _px_was = (row.source or {}).get("pass_extra")
             # A variable-rate loan pays its index plus its spread: put that
             # rate on the loan now, as the next Calculate would.
             from app.engines.variable_rate import apply_rate as _vr_apply_rate
@@ -810,6 +822,27 @@ async def save_capital_module(
                     if _j_row is not None and _amount_mode is not None:
                         # The engine reads "sized by the app" off this row.
                         _j_row.auto_size = _auto_size_for_row
+            # A set amount that passes on what one property does not need is
+            # split between the properties by the engine. A newly typed
+            # amount, or switching the passing off, puts the whole amount
+            # back on the property it starts from (the next Calculate splits
+            # it again when the passing is on).
+            if data["vehicle_type"] == "debt" and _payments_section_present:
+                _px_now = source_d.get("pass_extra")
+                _px_home = (_px_now or _px_was or {}).get("from") if isinstance(_px_now or _px_was, dict) else None
+                _typed = _amount_mode is not None and "amount" in _amount_mode
+                if _px_home and ((_px_now and _typed) or (_px_was and not _px_now)):
+                    from app.models.capital import CapitalModuleProject as _CMP_px
+                    _px_rows = list((await session.execute(
+                        select(_CMP_px).where(_CMP_px.capital_module_id == row.id)
+                    )).scalars())
+                    if any(str(_r.project_id) == str(_px_home) for _r in _px_rows):
+                        _whole = (
+                            Decimal(str(source_d.get("amount") or 0)) if _typed
+                            else sum((Decimal(str(_r.amount or 0)) for _r in _px_rows), Decimal("0"))
+                        )
+                        for _r in _px_rows:
+                            _r.amount = _whole if str(_r.project_id) == str(_px_home) else Decimal("0")
             # Mirror perm-debt hold_term_years / dscr_min to wizard staging
             # so re-opening Deal Setup wizard shows the latest value.
             if data["vehicle_type"] == "debt" and (

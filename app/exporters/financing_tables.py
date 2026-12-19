@@ -245,6 +245,12 @@ def _by_property(w: _Writer, loan: Any) -> None:
         ], fmts=[ACCOUNTING, _PCT, None, ACCOUNTING, ACCOUNTING])
     w.line("All properties", [_num(issue.get("amount")), None, "", _num(issue.get("noi")), _num(issue.get("value"))],
            fmts=[ACCOUNTING, None, None, ACCOUNTING, ACCOUNTING], bold=True)
+    passing = (loan.source or {}).get("pass_extra")
+    if isinstance(passing, dict):
+        home = next((r.get("name") for r in rows if str(r.get("project_id")) == str(passing.get("from"))), None)
+        w.line(
+            f"A set amount: {home or 'the property it starts from'} keeps what its costs still need "
+            "and the rest is passed to the other properties.", [])
 
 
 def _verdict(ok: Any) -> str:

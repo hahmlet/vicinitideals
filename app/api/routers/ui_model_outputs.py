@@ -1755,7 +1755,34 @@ async def model_builder_line_form(
     # cheap. Editing module excludes itself from its own parent dropdown.
     _sibling_capital_modules: list[dict] = []
     _scenario_milestones: list[dict] = []
+    # The deal's properties, for a set-amount loan that passes on what one of
+    # them does not need (source.pass_extra).
+    _deal_properties: list[dict] = []
+    _pass_extra_from = ""
     if type in ("capital_modules", "sources", "capital-modules"):
+        _deal_properties = [
+            {"id": str(_p.id), "name": _p.name or "Property"}
+            for _p in (await session.execute(
+                select(Project).where(Project.scenario_id == model_id).order_by(Project.created_at.asc())
+            )).scalars()
+        ]
+        # The property a passing loan starts from, as the engine reads it: the
+        # one named, else (a copied deal names the original's property) the
+        # one holding the most of the loan.
+        _px_setting = (existing.source or {}).get("pass_extra") if existing is not None else None
+        if isinstance(_px_setting, dict) and _deal_properties:
+            _px_ids = [_p["id"] for _p in _deal_properties]
+            _pass_extra_from = str(_px_setting.get("from") or "")
+            if _pass_extra_from not in _px_ids:
+                from app.models.capital import CapitalModuleProject as _CMP_px
+
+                _px_held = {
+                    str(_r.project_id): _r.amount or 0
+                    for _r in (await session.execute(
+                        select(_CMP_px).where(_CMP_px.capital_module_id == existing.id)
+                    )).scalars()
+                }
+                _pass_extra_from = max(_px_ids, key=lambda _i: _px_held.get(_i, 0))
         _editing_cm_id_str = str(existing.id) if existing is not None else ""
         _cm_rows = (await session.execute(
             select(CapitalModule)
@@ -1913,6 +1940,8 @@ async def model_builder_line_form(
         "eligibility_uses": _eligibility_uses,
         "eligible_source_modules": _eligible_source_modules,
         "sibling_capital_modules": _sibling_capital_modules,
+        "deal_properties": _deal_properties,
+        "pass_extra_from": _pass_extra_from,
         "scenario_milestones": _scenario_milestones,
         "basis_buckets": BASIS_BUCKETS,
         "has_acquisition_costs": has_acquisition_costs,

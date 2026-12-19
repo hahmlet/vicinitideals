@@ -132,14 +132,21 @@ the waterfall repaid only the first one it found ($145,540 of the
 $1,124,200 here); and the tax warnings counted a deferred fee as other
 money that could pay closing costs over the 2% limit.
 
-HOW THE SITE TREATS FIXED MONEY ABOVE A PROPERTY'S NEED: with the whole
-$1,124,200 deferred on P4 alone, P4 has more typed money than it needs
-(the contractor's $3.4M, the deferred fee, the grant). The site then
-trims P4's own senior bonds (to $9.50M) and leaves the other buildings'
-junior as it was; the sketch instead passes the excess to the rest of
-the deal ("about $0.65M of the contractor's money would spill over").
-Each property stands on its own on the site; money does not move between
-properties unless a loan's split between them is typed.
+FIXED MONEY ABOVE A PROPERTY'S NEED: with the whole $1,124,200 deferred
+on P4 alone, P4 has more typed money than it needs (the contractor's
+$3.4M, the deferred fee, the grant). Left as it is, the site trims P4's
+own senior bonds (to $9.50M) and leaves the other buildings' junior as it
+was: each property stands on its own. The sketch instead passes the
+excess to the rest of the deal ("about $0.65M of the contractor's money
+would spill over"). Steph's pick 12-19: a set-amount loan can be marked
+to do that (`source.pass_extra`, FINANCIAL_MODEL 2.32).
+`test_what_p4_does_not_need_is_passed_to_the_other_buildings`: P4's
+senior stays at 80% of its value ($9,874,821), P4 keeps $3,049,715 of the
+contractor's bonds, $350,285 goes to Alcove Hollywood, and the junior
+still to be found is $3,728,215 (from $4,078,500): the same deal as the
+variant above. `test_a_loan_larger_than_every_building_needs_leaves_the_
+rest_at_home`: $8M carried, every other building takes what it needs and
+the rest stays on P4.
 """
 from __future__ import annotations
 
@@ -256,6 +263,7 @@ def _operations(project_id, p: dict) -> list:
 async def _seed(
     session: AsyncSession, budget_interest_until: str = "operation_lease_up", with_p4: bool = False,
     issued_at_closing: bool = True, contractor: bool = False, deferred: dict | None = None,
+    pass_extra: bool | str = False, carried: str = "3400000",
 ) -> dict:
     properties = {**PROPERTIES, **({P4: P4_PROPERTY} if with_p4 else {})}
     org, user = await seed_org(session)
@@ -339,10 +347,13 @@ async def _seed(
                   reserve_returned_at_payoff=issued_at_closing)
     # The contractor variant: the seller of the P4 sites takes junior bonds
     # for his $3.4M price in place of cash, on the same terms as the others.
-    carry_back = loan(CONTRACTOR, 5, {"carry_type": "io_only"}, auto_size=False, amount="3400000",
+    carry_back = loan(CONTRACTOR, 5, {"carry_type": "io_only"}, auto_size=False, amount=carried,
                       interest_rate_pct=7.0, finance_cost_pct=0, tax_status="tax_exempt",
                       leftover_cash=dict(POOL), reserve_fund={"months": 12, "pays_interest": True},
-                      reserve_returned_at_payoff=issued_at_closing) if contractor else None
+                      reserve_returned_at_payoff=issued_at_closing,
+                      **({"pass_extra": {"from": str(projects[P4].id) if pass_extra is True else pass_extra}}
+                         if pass_extra else {}),
+                      ) if contractor else None
     # A deferred fee source belongs to one property (as the site saves it).
     later = {name: CapitalModule(
         scenario_id=dm.id, label=DEFERRED + name, vehicle_type=VehicleType.deferred_developer_fee.value,
@@ -369,13 +380,15 @@ async def _seed(
     if with_p4:
         on.update({p4_senior.id: (P4,), p4_grant.id: (P4,)})
     if contractor:
-        on[carry_back.id] = (P4,)
+        # Passing on what P4 does not need: the loan is on every property,
+        # all of it on P4 until the engine splits it.
+        on[carry_back.id] = (P4, *(n for n in projects if n != P4)) if pass_extra else (P4,)
     on.update({m.id: (name,) for name, m in later.items()})
     for m in every:
         for name in on[m.id]:
             session.add(CapitalModuleProject(
                 capital_module_id=m.id, project_id=projects[name].id,
-                amount=D(str(m.source.get("amount") or 0)),
+                amount=D(0) if m is carry_back and name != P4 else D(str(m.source.get("amount") or 0)),
                 auto_size=bool(m.source.get("auto_size"))))
     await session.flush()
     dm_id = dm.id
@@ -385,7 +398,7 @@ async def _seed(
     for _ in range(4):
         await compute_cash_flows(dm_id, session)
         await session.commit()
-    await compute_cash_flows(dm_id, session)
+    again = (await compute_cash_flows(dm_id, session)).get("needs_recompute")
     await compute_waterfall(session=session, deal_model_id=dm_id)
     await session.commit()
     session.expire_all()
@@ -409,6 +422,7 @@ async def _seed(
     yearly = next(o.yearly_cash for o in (await session.execute(select(OperationalOutputs).where(
         OperationalOutputs.scenario_id == dm_id))).scalars() if o.yearly_cash)
     return {"mods": mods, "share": share, "uses": uses, "rows": rows, "items": items, "yearly": yearly,
+            "again": again,
             "amount": {label: D(str(m.source.get("amount") or 0)) for label, m in mods.items()}}
 
 
@@ -711,6 +725,101 @@ async def test_the_contractor_variant(session: AsyncSession) -> None:
     assert D(result["other_money"]) == 322_000
     costs = next(c for c in result["checks"] if c["key"] == "issuance_costs")
     assert costs["ok"] is False and D(costs["over"]) > 322_000
+
+
+@pytest.mark.asyncio
+@pytest.mark.integration
+async def test_what_p4_does_not_need_is_passed_to_the_other_buildings(session: AsyncSession) -> None:
+    """The contractor variant with the whole $1,124,200 deferred on P4: P4
+    then has more typed money than it needs. Left as it is (the default)
+    the site trims P4's own senior bonds. Marked to pass on what P4 does
+    not need (`source.pass_extra`), P4's senior stays at what its lender
+    allows and the rest of the contractor's $3.4M goes to the other
+    buildings, where it cuts the junior still to be found: the sketch's
+    "the contractor's money would spill over to the rest of the deal"."""
+    kept = await _seed(session, with_p4=True, contractor=True, deferred={P4: "1124200"})
+    was = dict(kept["mods"][P4_SENIOR].source["sizing_summary"])
+    b = await _seed(session, with_p4=True, contractor=True, deferred={P4: "1124200"}, pass_extra=True)
+    now = dict(b["mods"][P4_SENIOR].source["sizing_summary"])
+    parts = {p["name"]: D(p["amount"]) for p in b["mods"][CONTRACTOR].source["issue_summary"]["properties"]}
+    limit = D(now["ltv"])
+
+    # The default: all $3.4M stays on P4, whose senior comes out smaller
+    # than its lender allows; the other buildings' junior is untouched.
+    assert was["binding"] == "gap_fill" and kept["amount"][P4_SENIOR] < limit - 300_000
+    assert kept["share"][(CONTRACTOR, P4)] == 3_400_000
+    assert not [k for k in kept["share"] if k[0] == CONTRACTOR and k[1] != P4]
+
+    # Passing on: P4's senior is back at 80% of its value, and P4 keeps
+    # only what it still needs of the contractor's bonds.
+    amount, share = b["amount"], b["share"]
+    assert now["binding"] == "ltv"
+    assert amount[P4_SENIOR] == limit and amount[CONTRACTOR] == 3_400_000
+    at_home = share[(CONTRACTOR, P4)]
+    passed = share[(CONTRACTOR, "Alcove Hollywood")]
+    assert at_home + passed == 3_400_000 and D("300000") < passed < D("400000")
+    assert share[(CONTRACTOR, "Alcove Northwest")] == 0 == share[(CONTRACTOR, "Tower")]
+    assert share[(JUNIOR, P4)] == 0
+
+    # What was passed comes off the junior still to be found, dollar for
+    # dollar, on the building that received it.
+    assert abs((kept["amount"][JUNIOR] - amount[JUNIOR]) - passed) < 2
+    assert abs((kept["share"][(JUNIOR, "Alcove Hollywood")] - share[(JUNIOR, "Alcove Hollywood")]) - passed) < 2
+    for name in ("Alcove Northwest", "Tower"):
+        assert share[(JUNIOR, name)] == kept["share"][(JUNIOR, name)]
+
+    # Every building's money still equals its costs, the loan's own
+    # interest fund follows each part, and five passes settle it.
+    for name, u in b["uses"].items():
+        assert abs(sum(v for k, v in share.items() if k[1] == name) - sum(u.values())) < 2, name
+    fund = f"{CONTRACTOR} \u2014 Reserve Fund"
+    assert abs(b["uses"]["Alcove Hollywood"][fund] - passed * D("0.07")) < 1
+    assert abs(b["uses"][P4][fund] - at_home * D("0.07")) < 1
+    assert not b["again"]
+
+    # The drawer and the export read each property's part off the loan.
+    assert parts[P4] == at_home and parts["Alcove Hollywood"] == passed
+
+    # The deal comes out as it does with the deferred fee spread over the
+    # four buildings (the variant above): the same junior in all.
+    spread = await _seed(session, with_p4=True, contractor=True, deferred=DEFERRED_FEES)
+    assert abs(amount[JUNIOR] - spread["amount"][JUNIOR]) < 3
+    for ours, theirs in zip(_paid(b["yearly"], "Owner"), _paid(spread["yearly"], "Owner")):
+        assert abs(ours - theirs) < 3
+
+
+@pytest.mark.asyncio
+@pytest.mark.integration
+async def test_a_loan_larger_than_every_building_needs_leaves_the_rest_at_home(session: AsyncSession) -> None:
+    """$8M carried where the four buildings need about $7.1M of junior
+    money between them: each of the others takes what it needs, next to
+    nothing is left for the gap-filling junior to raise, and the rest stays
+    on P4 (whose own senior comes out smaller, as it would without the
+    setting). The property named is not one of the deal's: the loan starts
+    from the property holding the most of it.
+
+    "Next to nothing": a building given exactly what it needs has a senior
+    loan sitting right at its lender's limit, and where the site's sizing
+    of a loan against the gap is approximate (a building with
+    construction-period costs: the Tower, P4) that loan can come out a
+    little under the limit, with the gap-filling junior making it up
+    (about $30,000 here, under 1% of what it raised before)."""
+    kept = await _seed(session, with_p4=True, contractor=True, deferred={P4: "1124200"})
+    b = await _seed(session, with_p4=True, contractor=True, deferred={P4: "1124200"},
+                    pass_extra="not-a-property", carried="8000000")
+    binding = b["mods"][P4_SENIOR].source["sizing_summary"]["binding"]
+    amount, share = b["amount"], b["share"]
+    for name in ("Alcove Hollywood", "Alcove Northwest"):
+        assert abs(share[(CONTRACTOR, name)] - kept["share"][(JUNIOR, name)]) < 2
+        assert share[(JUNIOR, name)] == 0
+    tower = kept["share"][(JUNIOR, "Tower")]
+    assert _near(share[(CONTRACTOR, "Tower")], tower, "0.5") and share[(JUNIOR, "Tower")] < tower * D("0.03")
+    assert amount[JUNIOR] < kept["amount"][JUNIOR] * D("0.01") and amount[CONTRACTOR] == 8_000_000
+    assert sum(v for k, v in share.items() if k[0] == CONTRACTOR) == 8_000_000
+    assert share[(CONTRACTOR, P4)] > 3_900_000
+    assert binding == "gap_fill" and amount[P4_SENIOR] < kept["amount"][P4_SENIOR]
+    for name, u in b["uses"].items():
+        assert abs(sum(v for k, v in share.items() if k[1] == name) - sum(u.values())) < 2, name
 
 
 @pytest.mark.asyncio

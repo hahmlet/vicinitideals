@@ -25,6 +25,8 @@ def test_a_template_drops_the_source_deals_results_and_its_propertys_figures() -
             "tax_check_result": {"warnings": 2},
             "variable_rate": {"index_pct": 3.25, "cap_strike_pct": 4.5},
             "variable_rate_result": {"pay_rate_pct": 3.25},
+            # Names one of the source deal's own properties: cannot follow the template.
+            "pass_extra": {"from": "5d0c0f6e-0000-0000-0000-000000000001"},
             "leftover_cash": {"share_pct": 75, "share_of": "pool",
                               "fee_after": {"annual_amount": 55000, "growth_pct": 3}},
             "conversion": {"at": "operation_stabilized", "pay_down": True},

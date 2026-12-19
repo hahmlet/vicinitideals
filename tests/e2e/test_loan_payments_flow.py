@@ -674,3 +674,70 @@ def test_a_variable_rate_loan_shows_its_cap_after_calculate(
     by_year = page.locator(f'{_D} [data-testid="vr-rates-by-year"]').inner_text()
     assert "4.50%, 5.00%, 5.50%" in by_year and "year 3" in by_year
     assert float(page.locator(f'{_D} input[name="source_interest_rate"]').input_value()) == 4.5
+
+
+def test_a_set_amount_loan_passes_on_what_one_property_does_not_need(
+    logged_in_page: Page, base_url: str
+) -> None:
+    """FOLLOWUPS 285: on a deal of two properties, a loan of a set amount
+    larger than the first property costs is marked to pass the rest on. The
+    choice survives save and reopen; after Calculate the loan's drawer lists
+    the second property with part of the loan, and the parts add up."""
+    from tests.e2e.seed import click_compute, create_seeded_deal
+
+    page = logged_in_page
+    suffix = uuid.uuid4().hex[:6]
+    model_id, _first = create_seeded_deal(
+        page, deal_name=f"E2E Pass Extra {suffix}", deal_type="acquisition"
+    )
+    # A second property with no loan of its own (the add-project form is
+    # posted directly: its opportunity box is a search-as-you-type picker).
+    opps = page.request.get(f"{base_url}/api/models/{model_id}/project-opportunities").json()
+    opp_id = next(r["opportunity_id"] for r in opps if r["opportunity_id"])
+    added = page.request.post(
+        f"{base_url}/ui/deals/{model_id}/new-project",
+        form={"name": "Second Property", "deal_type": "acquisition", "opportunity_id": opp_id,
+              "acquisition_cost": "600000"},
+    )
+    assert added.ok, added.status
+
+    _open_sources_panel(page, base_url, model_id)
+    _add_debt(page, "Seller Carry")
+    mode = f'{_D} [data-testid="amount-mode"]'
+    choice = f'{_D} [data-testid="pass-extra-from"]'
+    _open_edit_drawer(page, "Seller Carry", mode)
+    assert not page.locator(choice).is_visible()          # offered for a set amount only
+    page.select_option(mode, "fixed")
+    page.locator(choice).wait_for(state="visible", timeout=3_000)
+    page.fill(f'{_D} [data-testid="amount-set"]', "1200000")
+    assert page.locator(choice).input_value() == ""       # left where it is until chosen
+    first = page.locator(f"{choice} option").nth(1)
+    home = first.get_attribute("value")
+    assert home and "first" in first.inner_text()
+    page.select_option(choice, home)
+    page.fill(f'{_D} input[name="hold_term_years"]', "10")
+    page.click(f'{_D} button[type="submit"]')
+    wait_for_htmx(page)
+
+    _open_edit_drawer(page, "Seller Carry", mode)
+    assert page.locator(mode).input_value() == "fixed"
+    assert page.locator(choice).input_value() == home
+    click_compute(page, model_id)
+
+    modules = page.request.get(f"{base_url}/api/models/{model_id}/capital-modules").json()
+    note = next(m for m in modules if m["label"] == "Seller Carry")
+    _open_sources_panel(page, base_url, model_id)
+    page.locator(f'tr[data-module-id="{note["id"]}"]').first.click()
+    table = f'{_D} [data-testid="issue-by-property"]'
+    page.wait_for_selector(table, state="visible", timeout=10_000)
+    rows = page.locator(f'{_D} [data-testid="issue-property-row"]')
+    assert rows.count() == 2
+
+    def part(row) -> float:
+        return float(row.locator("td").nth(1).inner_text().replace("$", "").replace(",", "").strip())
+
+    passed = part(rows.filter(has_text="Second Property"))
+    kept = part(rows.filter(has_not_text="Second Property"))
+    assert passed > 0 and kept > 0
+    assert abs(passed + kept - 1_200_000) < 2
+    assert page.locator(choice).input_value() == home

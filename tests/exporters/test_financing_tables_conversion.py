@@ -47,6 +47,24 @@ def test_the_sheet_states_the_conversion_test_and_the_pay_down() -> None:
 
 
 @pytest.mark.unit
+def test_the_sheet_says_a_set_amount_passes_on_what_one_property_does_not_need() -> None:
+    issue = {"properties": [
+        {"project_id": "p4", "name": "P4", "amount": "3049715", "share_pct": 89.7},
+        {"project_id": "ah", "name": "Alcove Hollywood", "amount": "350285", "share_pct": 10.3},
+    ], "amount": "3400000"}
+    note = ("A set amount: P4 keeps what its costs still need and the rest is passed "
+            "to the other properties.")
+    rows = _rows({"issue_summary": issue, "pass_extra": {"from": "p4"}})
+    assert rows["P4"][0] == 3049715 and rows["Alcove Hollywood"][0] == 350285
+    assert note in rows
+    # The property it starts from is no longer one of the loan's: still said.
+    gone = _rows({"issue_summary": issue, "pass_extra": {"from": "elsewhere"}})
+    assert ("A set amount: the property it starts from keeps what its costs still need and the "
+            "rest is passed to the other properties.") in gone
+    assert note not in _rows({"issue_summary": issue})
+
+
+@pytest.mark.unit
 def test_a_loan_with_only_the_setting_still_gets_the_sheet() -> None:
     ctx = {"capital_modules": [_loan({"conversion": {"at": "operation_stabilized"}})], "outputs": {}}
     assert financing_tables.has_tables(ctx)

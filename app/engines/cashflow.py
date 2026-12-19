@@ -579,6 +579,10 @@ async def compute_cash_flows(
     # projects, each project auto-sizes its own junction amount independently; the module-
     # level record should reflect the total rather than the last project's amount.
     if len(projects) > 1:
+        # A set-amount loan marked to pass on what its own property does not
+        # need: its split between the properties is set here, for the next pass.
+        if await _pass_extra_between_properties(session, deal_uuid, projects, issue_results):
+            last_summary["needs_recompute"] = True
         await _reconcile_module_amounts_from_junctions(session, deal_uuid)
     await _write_issue_results(session, deal_uuid, issue_results)
     # The session does not flush on its own (autoflush is off) and the
@@ -1903,6 +1907,138 @@ async def _reconcile_module_amounts_from_junctions(
             continue
         src["amount"] = str(total_dec)
         module.source = src
+
+
+_PASS_EXTRA_KEY = "pass_extra"
+#: Shares closer than this to what the last pass used are left alone, so a
+#: deal that has settled stays exactly as it was computed.
+_PASS_EXTRA_BAND = Decimal("10")
+
+
+class _OnProperty:
+    """A source as one property's pass sees it: the same source, with that
+    property's share as its amount and that property's "sized by the app"."""
+
+    def __init__(self, module, junction) -> None:
+        self._module = module
+        src = dict(getattr(module, "source", None) or {})
+        src["amount"] = str(_to_decimal(junction.amount or 0))
+        src["auto_size"] = bool(junction.auto_size)
+        self.source = src
+
+    def __getattr__(self, name: str):
+        return getattr(self._module, name)
+
+
+def _lender_limit(results: dict, module_id, project_id) -> Decimal | None:
+    """What the lender's own tests allow a loan on one property when the
+    loan came out smaller only because the property needed no more (the
+    funding gap bound it). None when a test bound it or it has no test."""
+    sizing = ((results.get(module_id) or {}).get(str(project_id)) or {}).get("sizing_summary")
+    if not isinstance(sizing, dict) or sizing.get("binding") != "gap_fill":
+        return None
+    limits = [_to_decimal(sizing[k]) for k in ("dscr", "ltv") if sizing.get(k) is not None]
+    return min(limits) if limits else None
+
+
+async def _pass_extra_between_properties(
+    session: AsyncSession, scenario_id: UUID, projects: list, results: dict[UUID, dict[str, dict]],
+) -> bool:
+    """Split a set-amount loan between the deal's properties by what each
+    still needs (``source.pass_extra = {"from": <project id>}``, FOLLOWUPS 285).
+
+    Without the setting a set amount stays where it was typed: a property
+    with more typed money than it needs gets smaller engine-sized loans of
+    its own, and nothing moves to the others. With it, the loan's home
+    property keeps only what its costs still need after its other sources,
+    its engine-sized loans counted at what their lender's tests allow (not
+    at the smaller amount the gap left them), and the rest goes to the
+    other properties in order, each up to what it still needs (what its
+    gap-filling loan or engine-sized equity would otherwise raise). Anything
+    no property needs stays at home.
+
+    Runs after every property's pass, on that pass's figures, and writes the
+    shares the next pass uses (the per-property rows of the loan; the loan's
+    amount is their sum, unchanged). Returns True when a share moved by
+    ``_PASS_EXTRA_BAND`` or more, so Calculate runs another pass."""
+    modules = list((await session.execute(
+        select(CapitalModule).where(CapitalModule.scenario_id == scenario_id)
+    )).scalars())
+    flexible = sorted(
+        (m for m in modules if _is_debt_cm(m) and isinstance((m.source or {}).get(_PASS_EXTRA_KEY), dict)),
+        key=lambda m: (getattr(m, "stack_position", 0) or 0, str(getattr(m, "label", "") or "").lower()),
+    )
+    if not flexible:
+        return False
+    project_ids = [p.id for p in projects]
+    rows = {
+        (j.capital_module_id, j.project_id): j
+        for j in (await session.execute(
+            select(CapitalModuleProject).where(
+                CapitalModuleProject.capital_module_id.in_([m.id for m in modules]),
+                CapitalModuleProject.project_id.in_(project_ids),
+            )
+        )).scalars()
+    }
+    costs: dict = {pid: ZERO for pid in project_ids}
+    for ul in (await session.execute(select(UseLine).where(UseLine.project_id.in_(project_ids)))).scalars():
+        if str(getattr(ul.phase, "value", ul.phase) or "") != "exit":
+            costs[ul.project_id] += _to_decimal(ul.amount)
+
+    moved = False
+    for loan in flexible:
+        own = {pid: rows.get((loan.id, pid)) for pid in project_ids}
+        held = {pid: _to_decimal(j.amount or 0) if j is not None else ZERO for pid, j in own.items()}
+        total = sum(held.values(), ZERO)
+        if (
+            total <= ZERO
+            or (loan.source or {}).get("amount_pct_of_price")
+            or any(j is not None and j.auto_size for j in own.values())
+        ):
+            continue  # not a set amount
+        named = str((loan.source or {})[_PASS_EXTRA_KEY].get("from") or "")
+        home = next((pid for pid in project_ids if str(pid) == named), None)
+        if home is None:
+            home = max(project_ids, key=lambda pid: held[pid])  # first of the largest
+        order = [home] + [pid for pid in project_ids if pid != home]
+
+        left, shares = total, {}
+        for pid in order:
+            here = [
+                _OnProperty(m, rows[(m.id, pid)]) for m in modules
+                if m is not loan and (m.id, pid) in rows
+            ]
+            has = ZERO
+            for view in here:
+                if _is_gap_junior(view) or not _counts_ahead_of_gap(view, here):
+                    continue
+                amount = _to_decimal(view.source.get("amount") or 0)
+                if _is_debt_cm(view) and view.source.get("auto_size"):
+                    amount = max(amount, _lender_limit(results, view.id, pid) or ZERO)
+                has += amount
+            shares[pid] = min(left, _whole_dollar(max(ZERO, costs[pid] - has)))
+            left -= shares[pid]
+        shares[home] += left
+
+        if max(abs(shares[pid] - held[pid]) for pid in project_ids) < _PASS_EXTRA_BAND:
+            continue
+        for pid in project_ids:
+            row = own[pid]
+            if row is None:
+                if shares[pid] <= ZERO:
+                    continue
+                at_home = own[home]
+                row = CapitalModuleProject(
+                    capital_module_id=loan.id, project_id=pid, auto_size=False,
+                    active_from=getattr(at_home, "active_from", None),
+                    active_to=getattr(at_home, "active_to", None) or loan.active_phase_end,
+                )
+                session.add(row)
+            row.amount = shares[pid]
+        moved = True
+    if moved:
+        await session.flush()
+    return moved
 
 
 def _vt(module) -> str:
@@ -3423,6 +3559,22 @@ def _resolve_price_pct_amounts(capital_modules: list, use_lines: list) -> None:
             m.source = new_src
 
 
+def _counts_ahead_of_gap(m, capital_modules: list) -> bool:
+    """Whether a source's amount is money the costs already have before the
+    loans that fill the gap: every source except engine-sized equity and
+    deferred fee (they come after debt), bridges and loans another loan
+    retires (their takeout is already counted), and float earnings."""
+    src = getattr(m, "source", None) or {}
+    vt = str(getattr(m, "vehicle_type", None) or "").replace("VehicleType.", "")
+    if vt == "float_earnings" or src.get("is_bridge"):
+        return False
+    if src.get("auto_size") and not _is_debt_cm(m):
+        return False  # engine-sized equity / deferred fee fill what is left after debt
+    if _is_debt_cm(m) and _resolve_vehicle(m, capital_modules)[0] == "source":
+        return False
+    return True
+
+
 def _size_gap_juniors(capital_modules: list, use_lines: list) -> None:
     """Size the engine-sized loans paid from leftover cash (FOLLOWUPS 285).
 
@@ -3446,17 +3598,9 @@ def _size_gap_juniors(capital_modules: list, use_lines: list) -> None:
     )
     others = ZERO
     for m in capital_modules:
-        if any(m is j for j in juniors):
+        if any(m is j for j in juniors) or not _counts_ahead_of_gap(m, capital_modules):
             continue
-        src = getattr(m, "source", None) or {}
-        vt = str(getattr(m, "vehicle_type", None) or "").replace("VehicleType.", "")
-        if vt == "float_earnings" or src.get("is_bridge"):
-            continue
-        if src.get("auto_size") and not _is_debt_cm(m):
-            continue  # engine-sized equity / deferred fee fill what is left after debt
-        if _is_debt_cm(m) and _resolve_vehicle(m, capital_modules)[0] == "source":
-            continue
-        others += _to_decimal(src.get("amount") or 0)
+        others += _to_decimal((getattr(m, "source", None) or {}).get("amount") or 0)
     gap = max(ZERO, uses - others)
     if gap < ONE:
         gap = ZERO  # the cents a rounded senior loan leaves are not a loan

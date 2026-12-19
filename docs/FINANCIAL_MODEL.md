@@ -2286,6 +2286,80 @@ sheet states the same result.
 
 ---
 
+### 2.32 A set amount that passes on what one property does not need (Dec 2026, FOLLOWUPS 285)
+
+**What it is:** on a deal of several properties, each property is sized on
+its own: its costs against its own sources. A loan of a set amount stays on
+the property it was entered for, so a property with more typed money than
+it needs gets smaller engine-sized loans of its own (its senior comes out
+under what its lender allows) and nothing moves to the other properties.
+`source.pass_extra = {"from": <project id>}` on a set-amount loan changes
+that for the loan: its home property keeps only what it still needs, and
+the rest goes to the deal's other properties, where it cuts what their
+gap-filling loan (or the owner) has to put in. Off by default; no existing
+deal moves. Engine `_pass_extra_between_properties` in
+`app/engines/cashflow.py`.
+
+**The rule**, run once after every property's pass, on that pass's figures:
+
+1. *What a property still needs* = its costs (every Use line that is not an
+   exit cost) less its other sources. Other sources are counted as the
+   gap-filling loan counts them (`_counts_ahead_of_gap`: not float earnings,
+   bridges, loans another loan retires, or engine-sized equity and deferred
+   fee), leaving out this loan and any gap-filling loan. An engine-sized
+   loan that the funding gap bound (its `sizing_summary.binding` is
+   `gap_fill`) is counted at what its lender's tests allow (the smaller of
+   its `dscr` and `ltv` figures), not at the smaller amount the gap left
+   it: the property is taken to borrow what its lender allows before it
+   keeps any of this loan. An engine-sized loan with no lender test
+   (pure gap-fill sizing) has no such figure and is counted as it stands.
+2. The home property (`from`; if that is not one of the deal's properties,
+   the one holding the most of the loan) takes what it needs first; the
+   other properties follow in the deal's order, each up to what it needs;
+   anything no property needs stays at home.
+3. The parts are written to the loan's per-property rows
+   (`capital_module_projects.amount`) for the next pass; a property the
+   loan was not attached to gets a row when it receives money. The loan's
+   amount (their sum) does not change. A change of $10 or more on any
+   property asks Calculate for another pass; smaller differences are left,
+   so a settled deal stays exactly as it was computed.
+
+Everything that follows a loan's share by property follows the new parts:
+its reserve fund measured in months, its cost lines, the by-property table
+on the loan (`issue_summary`), the workbook's "by property" block.
+
+**Example** (`tests/engines/test_cdco_rebuild.py`): the contractor's $3.4M
+junior on P4 with the whole $1,124,200 fee deferred on P4. Left as it is,
+P4's senior is trimmed from $9.87M to $9.50M and the junior still to be
+found stays $4.08M. Passing on, P4's senior stays at 80% of its value, P4
+keeps $3,049,715 of the contractor's bonds, $350,285 goes to Alcove
+Hollywood, and the junior still to be found is $3,728,215: the same deal
+as spreading the deferred fee over the four buildings.
+
+**Not applied to:** a loan sized by the app, a loan set as a percent of the
+purchase price, anything that is not debt, a deal of one property.
+
+**Form and outputs:** the loan drawer's Amount block, for a set amount on a
+deal of two or more properties: "If one property does not need all of this
+loan" (leave it where it is, or pass the rest on starting from a named
+property). Typing a new amount, or switching it off, puts the whole amount
+back on the home property. The setting names a property of the deal, so it
+does not travel into a lender preset or a saved template.
+
+**Limits:**
+- A property given exactly what it needs has its senior sitting at its
+  lender's limit. Where the engine's sizing of a loan against the gap is
+  approximate (a property with construction-period costs), that senior can
+  come out a little under the limit and the gap-filling loan makes up the
+  difference (about $30,000 of $7.1M in the test where the loan is larger
+  than every property needs). The property's money still equals its costs.
+- It settles over Calculate's passes (each pass corrects the last by the
+  loan's own cost load, about 7% in the example): five passes reach the
+  dollar there; a deal that also has other things settling may need
+  Calculate pressed again.
+- Money moves only through a loan marked this way. Grants, deferred fees
+  and typed equity stay on their own property.
+
 ## 3. Reserves
 
 > **2026-06 reserves-spec-align note.** This section was rewritten in
