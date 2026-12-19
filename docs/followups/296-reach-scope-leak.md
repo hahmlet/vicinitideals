@@ -24,3 +24,5 @@ To do:
   tolerance rule (e.g. red-only and reason-only control moves pass; any move
   touching green fails).
 - Do this before the next scoped scan after rel22.
+
+Status 12-19: BUILT on flats/reach-leak-296 50ee4b0ec (off rel22 cca631471; gate passed). Cause: the declaration merge script stripped spaces/dashes from Multnomah TLIDs; reach scope dropped 23,937 of 39,716 declared lots without a word. All 15 movers were declared-but-dropped. Fix: any-spelling match, unmatched lot = error. Hand-off: ../vicinitideals-worktrees/reach-leak-296.handoff.md. Merge into rel22 before release.
