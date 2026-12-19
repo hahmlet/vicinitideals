@@ -54,10 +54,10 @@ _BOLD = Font(name="Calibri", size=10, bold=True)
 #: Result keys on a loan that only a lender program or a bond structure writes.
 _LOAN_RESULT_KEYS = (
     "sizing_summary", "coverage_by_year", "stack_test_result", "refi_test_result", "issue_summary",
-    "conversion_result", "tax_check_result",
+    "conversion_result", "tax_check_result", "variable_rate_result",
 )
 _LOAN_SETTING_KEYS = (
-    "leftover_cash", "reserve_fund", "annual_fees", "stack_tests", "refi_test", "conversion",
+    "leftover_cash", "reserve_fund", "annual_fees", "stack_tests", "refi_test", "conversion", "variable_rate",
 )
 _BINDS = {
     "dscr": "Coverage", "ltv": "Loan to value", "gap_fill": "What the costs need",
@@ -270,6 +270,33 @@ def _tax_rules(w: _Writer, loan: Any) -> None:
         ])
 
 
+def _variable_rate(w: _Writer, loan: Any) -> None:
+    t = (loan.source or {}).get("variable_rate_result")
+    if not isinstance(t, dict):
+        return
+    w.section(f"{loan.label}: a variable rate", 3)
+    w.line("Index assumed", [_num(t.get("index_pct"))], fmt=_PCT)
+    if _num(t.get("spread_pct")):
+        w.line("Added to the index", [_num(t.get("spread_pct"))], fmt=_PCT)
+    w.line("The loan pays" + (" (held at the cap)" if t.get("at_the_cap") else ""),
+           [_num(t.get("pay_rate_pct"))], fmt=_PCT, bold=True)
+    if t.get("max_rate_pct") is None:
+        w.line("Rate cap", ["None: nothing limits the rate"])
+        return
+    w.line("Rate cap: the index counts no higher than", [_num(t.get("cap_strike_pct"))], fmt=_PCT)
+    if t.get("cap_term_years"):
+        w.line("One cap lasts (years)", [int(t.get("cap_term_years"))], fmt="0")
+    w.line("The most the loan can pay under the cap", [_num(t.get("max_rate_pct"))], fmt=_PCT)
+    w.line("A year's extra interest at that rate", [_num(t.get("extra_interest_at_cap"))])
+    w.line("The cap costs, at closing", [_num(t.get("cap_cost"))])
+    w.line("Set aside each year for the next cap", [_num(t.get("escrow_annual"))])
+    if t.get("test_rate_pct") is not None:
+        w.line("Rate the lender tested the loan at", [_num(t.get("test_rate_pct"))], fmt=_PCT)
+        w.line("The capped rate with the fees the lender counts", [_num(t.get("max_rate_with_fees_pct"))], fmt=_PCT)
+        w.line("Result", ["The lender's test covers the cap" if t.get("test_covers_cap")
+                          else "The lender's test does not cover the cap"], bold=True)
+
+
 def _limits(w: _Writer, loan: Any) -> None:
     t = (loan.source or {}).get("stack_test_result")
     if not isinstance(t, dict):
@@ -419,6 +446,7 @@ def build_financing_tables(ws: Worksheet, ctx: dict) -> None:
         _limits(w, loan)
         _tax_rules(w, loan)
         _refinance(w, loan)
+        _variable_rate(w, loan)
         _conversion(w, loan)
     if yearly:
         _yearly_cash(w, yearly)

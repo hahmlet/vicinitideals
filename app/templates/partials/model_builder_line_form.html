@@ -1417,6 +1417,53 @@ function ulTimingChanged(val) {
     </div>
   </div>
   {% endif %}
+  {# A rate that floats on an index, with a rate cap (FOLLOWUPS 285 slice 10).
+     It sets the loan's rate; the cap's cost and the escrow follow from it. #}
+  {%- set _vr = src.get('variable_rate') if src.get('variable_rate') is mapping else {} -%}
+  {%- set _vrr = src.get('variable_rate_result') if src.get('variable_rate_result') is mapping else none -%}
+  {%- macro _vr_in(key, lbl, hint, step='0.01', max='25') %}
+          <label style="font-size:13px">{{ lbl }}
+            <input class="form-input" type="number" name="source_vr_{{ key }}" step="{{ step }}" min="0" max="{{ max }}"
+                   data-testid="vr-{{ key }}" value="{{ _vr.get(key) if _vr.get(key) is not none else '' }}" placeholder="{{ hint }}">
+          </label>
+  {%- endmacro %}
+  <div class="form-row" data-testid="variable-rate-row">
+    <div class="form-field">
+      <details {% if _vr %}open{% endif %}>
+        <summary class="form-label" style="cursor:pointer">Variable rate with a rate cap{% if _vr %} (on){% endif %}</summary>
+        <div style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px 10px;margin-top:6px">
+          {{ _vr_in('index_pct', 'Index assumed (% a year)', 'blank = a fixed rate') }}
+          <label style="font-size:13px">Index name
+            <input class="form-input" type="text" name="source_vr_index_label" maxlength="40"
+                   data-testid="vr-index_label" value="{{ _vr.get('index_label') or '' }}" placeholder="e.g. SIFMA">
+          </label>
+          {{ _vr_in('spread_pct', 'Added to the index (%)', 'e.g. 0.10') }}
+          {{ _vr_in('cap_strike_pct', 'Rate cap: the index counts no higher than (%)', 'blank = no cap') }}
+          {{ _vr_in('cap_term_years', 'One cap lasts (years)', 'e.g. 5', '1', '40') }}
+          {{ _vr_in('cap_cost_pct', 'A cap costs (% of the loan)', 'e.g. 1.5', '0.01', '20') }}
+          {{ _vr_in('cap_escrow_pct', 'Set aside for the next cap (% of its cost)', 'e.g. 125', '1', '300') }}
+        </div>
+        <div class="form-hint">With an index typed here the loan pays the index (no higher than the cap) plus what is added to it: saving and Calculate write that over the loan's rate. The cap's cost becomes a cost line at closing. The money set aside for the next cap is paid each year over one cap's life, like a yearly fee on the original amount that the lender does not count in coverage. To test the loan at a higher rate than it pays, use "Rate added for that test" under "How the lender tests the loan's size". Leave the index blank for a fixed rate.</div>
+        {% if _vrr %}
+        <table data-testid="variable-rate-result" style="font-size:13px;margin-top:6px;border-collapse:collapse">
+          <tr><td style="padding:1px 16px 1px 0">The loan pays</td><td style="text-align:right">{{ '%.2f' | format(_vrr.get('pay_rate_pct') or 0) }}%</td><td style="padding-left:12px" class="text-muted">index {{ '%.2f' | format(_vrr.get('index_pct') or 0) }}%{% if _vrr.get('spread_pct') %} + {{ '%.2f' | format(_vrr.get('spread_pct')) }}%{% endif %}{% if _vrr.get('at_the_cap') %}, held at the cap{% endif %}</td></tr>
+          {% if _vrr.get('max_rate_pct') is not none %}
+          <tr><td style="padding:1px 16px 1px 0">The most it can pay under the cap</td><td style="text-align:right">{{ '%.2f' | format(_vrr.get('max_rate_pct')) }}%</td><td></td></tr>
+          <tr><td style="padding:1px 16px 1px 0">A year's extra interest at that rate</td><td style="text-align:right">{{ (_vrr.get('extra_interest_at_cap') or 0) | float | currency }}</td><td></td></tr>
+          <tr><td style="padding:1px 16px 1px 0">The cap costs, at closing</td><td style="text-align:right">{{ (_vrr.get('cap_cost') or 0) | float | currency }}</td><td></td></tr>
+          <tr><td style="padding:1px 16px 1px 0">Set aside each year for the next cap</td><td style="text-align:right">{{ (_vrr.get('escrow_annual') or 0) | float | currency }}</td><td></td></tr>
+          {% if _vrr.get('test_rate_pct') is not none %}
+          <tr data-testid="vr-test-covers"><td style="padding:1px 16px 1px 0">The lender tested the loan at</td><td style="text-align:right">{{ '%.2f' | format(_vrr.get('test_rate_pct')) }}%</td><td style="padding-left:12px">{% if _vrr.get('test_covers_cap') %}<span style="color:var(--success, #15803d)">covers the capped rate with its fees ({{ '%.2f' | format(_vrr.get('max_rate_with_fees_pct') or 0) }}%)</span>{% else %}<span style="color:var(--danger, #b91c1c);font-weight:600">below the capped rate with its fees ({{ '%.2f' | format(_vrr.get('max_rate_with_fees_pct') or 0) }}%)</span>{% endif %}</td></tr>
+          {% endif %}
+          {% else %}
+          <tr><td colspan="3" style="color:var(--danger, #b91c1c)">No rate cap: nothing limits the rate this loan can pay.</td></tr>
+          {% endif %}
+        </table>
+        <div class="form-hint">From the last compute, on the loan as sized.</div>
+        {% endif %}
+      </details>
+    </div>
+  </div>
   {# The lender's own sizing tests (FOLLOWUPS 285 slice 3): how coverage and
      loan-to-value are tested. They move the tests, never the payments. #}
   {%- set _st = src.get('sizing_tests') if src.get('sizing_tests') is mapping else {} -%}

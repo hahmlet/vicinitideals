@@ -196,6 +196,26 @@ def parse_sizing_tests_form(form) -> dict:
     return tests.as_dict() if tests is not None else {}
 
 
+_VARIABLE_RATE_FIELDS = (
+    "index_pct", "spread_pct", "cap_strike_pct", "cap_term_years", "cap_cost_pct", "cap_escrow_pct",
+)
+
+
+def parse_variable_rate_form(form) -> dict:
+    """``source.variable_rate`` from the drawer (FOLLOWUPS 285 slice 10): a
+    rate that floats on an index, with a rate cap. {} = a fixed rate (no index
+    typed). Normalised by the engine's own reader so the two never disagree."""
+    from app.engines.variable_rate import read_variable_rate
+
+    raw: dict = {"index_label": str(form.get("source_vr_index_label") or "").strip()}
+    for key in _VARIABLE_RATE_FIELDS:
+        value = _fd(str(form.get(f"source_vr_{key}") or "").replace(",", "").replace("%", "").strip())
+        if value is not None:
+            raw[key] = float(value)
+    terms = read_variable_rate({"variable_rate": raw})
+    return terms.as_dict() if terms is not None else {}
+
+
 _REFI_TEST_FIELDS = (
     "at_year", "rate_pct", "amort_years", "dscr_min", "ltv_pct", "cap_rate_pct",
     "added_tax_annual", "cost_pct",
@@ -530,6 +550,9 @@ async def save_capital_module(
         _cv = parse_conversion_form(form)
         if _cv:
             source_d["conversion"] = _cv
+        _vr = parse_variable_rate_form(form)
+        if _vr:
+            source_d["variable_rate"] = _vr
         source_d.update(parse_stack_tests_form(form))
         # The sponsor or its affiliate holds this loan: its payments count in
         # the sponsor earnings table. Unticked = not stored.
@@ -723,7 +746,7 @@ async def save_capital_module(
                            "underwriting", "sizing_tests", "refi_test", "stack_tests",
                            "tax_status", "financing_group", "placeholder_note",
                            "held_by_sponsor", "reserve_returned_at_payoff", "reserve_fund",
-                           "conversion", "tax_checks") + _COVERAGE_KEYS:
+                           "conversion", "tax_checks", "variable_rate") + _COVERAGE_KEYS:
                     if (row.source or {}).get(_k) is not None:
                         source_d[_k] = (row.source or {})[_k]
             # Set when the loan came with a saved template, never by the form.
@@ -734,9 +757,17 @@ async def save_capital_module(
                        "underwriting_noi", "sizing_summary", "refi_test_result",
                        "leftover_cash_fee_paid", "stack_test_result",
                        "results_by_project", "issue_summary", "conversion_result",
-                       "tax_check_result"):
+                       "tax_check_result", "variable_rate_result"):
                 if (row.source or {}).get(_k) is not None and _k not in source_d:
                     source_d[_k] = (row.source or {})[_k]
+            # A variable-rate loan pays its index plus its spread: put that
+            # rate on the loan now, as the next Calculate would.
+            from app.engines.variable_rate import apply_rate as _vr_apply_rate
+
+            _vr_applied = _vr_apply_rate(source_d, carry_d)
+            if _vr_applied is not None:
+                source_d, carry_d = _vr_applied
+                data["carry"] = carry_d
             data["source"] = source_d
             for k, v in data.items():
                 setattr(row, k, v)

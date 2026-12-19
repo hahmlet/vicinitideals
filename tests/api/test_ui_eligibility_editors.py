@@ -853,6 +853,77 @@ async def test_the_tax_warnings_show_in_the_drawer_and_on_the_sources_table(
     assert "tax_checks" not in (await session.get(CapitalModule, flagged_id)).source
 
 
+async def test_debt_drawer_sets_a_variable_rate_and_shows_what_the_cap_protects(
+    client: AsyncClient, session: AsyncSession
+) -> None:
+    """FOLLOWUPS 285 slice 10: an index, what is added to it and a rate cap
+    save and re-open; the loan's rate becomes the index plus the spread on
+    save; after a compute the drawer states the capped rate and its cost."""
+    user, deal_model, _project, _ = await _seed_scenario(session)
+    result = {
+        "index_pct": 3.25, "spread_pct": 0.1, "pay_rate_pct": 3.35, "at_the_cap": False,
+        "cap_strike_pct": 4.5, "cap_term_years": 5, "max_rate_pct": 4.6,
+        "extra_interest_at_cap": "125000", "cap_cost": "150000", "escrow_annual": "37500",
+        "test_rate_pct": 5.95, "max_rate_with_fees_pct": 5.2, "test_covers_cap": True,
+    }
+    shown = _debt_module(deal_model.id, label="Variable bonds", source={
+        "interest_rate_pct": 3.35, "variable_rate": {"index_pct": 3.25, "spread_pct": 0.1,
+                                                     "cap_strike_pct": 4.5},
+        "variable_rate_result": result})
+    plain = _debt_module(deal_model.id, label="Fixed loan", stack_position=2)
+    session.add_all([shown, plain])
+    await session.commit()
+    shown_id, plain_id, model_id = shown.id, plain.id, deal_model.id
+    await _auth(client, user.id)
+
+    async def drawer(module_id) -> str:
+        resp = await client.get(f"/ui/models/{model_id}/line-form",
+                                params={"type": "capital_modules", "id": str(module_id)})
+        assert resp.status_code == 200
+        return resp.text
+
+    html = await drawer(shown_id)
+    assert "Variable rate with a rate cap (on)" in html
+    assert 'data-testid="vr-index_pct" value="3.25"' in html
+    assert 'data-testid="variable-rate-result"' in html
+    assert "3.35%" in html and "index 3.25% + 0.10%" in html and "4.60%" in html
+    assert "$125,000" in html and "$150,000" in html and "$37,500" in html
+    assert "covers the capped rate with its fees (5.20%)" in html
+
+    html = await drawer(plain_id)
+    assert 'data-testid="variable-rate-row"' in html
+    assert "Variable rate with a rate cap</summary>" in html
+    assert 'data-testid="variable-rate-result"' not in html
+
+    async def save(**fields) -> CapitalModule:
+        resp = await client.put(f"/ui/forms/{model_id}/capital-modules/{plain_id}",
+                                data=_debt_put_payload(label="Fixed loan", stack_position="2", **fields))
+        assert resp.status_code in (200, 204), resp.text
+        session.expire_all()
+        return await session.get(CapitalModule, plain_id)
+
+    # Typed: stored as read, and the loan's rate is the index plus the spread at once.
+    row = await save(payments_section="1", source_vr_index_pct="4", source_vr_index_label="SIFMA",
+                     source_vr_spread_pct="0.5", source_vr_cap_strike_pct="5",
+                     source_vr_cap_term_years="5", source_vr_cap_cost_pct="1.5",
+                     source_vr_cap_escrow_pct="125")
+    assert row.source["variable_rate"] == {
+        "index_pct": 4.0, "index_label": "SIFMA", "spread_pct": 0.5, "cap_strike_pct": 5.0,
+        "cap_term_years": 5, "cap_cost_pct": 1.5, "cap_escrow_pct": 125.0}
+    assert row.source["interest_rate_pct"] == 4.5
+    rates = [p.get("io_rate_pct") or p.get("rate_pct")
+             for p in (row.carry.get("phases") or row.carry.get("schedule") or [])]
+    assert all(r in (None, 4.5) for r in rates), row.carry
+    html = await drawer(plain_id)
+    assert 'data-testid="vr-cap_strike_pct" value="5.0"' in html and 'value="SIFMA"' in html
+
+    # A save from a drawer without the section keeps it; a blank index removes it.
+    row = await save()
+    assert row.source["variable_rate"]["index_pct"] == 4.0 and row.source["interest_rate_pct"] == 4.5
+    row = await save(payments_section="1")
+    assert "variable_rate" not in row.source and row.source["interest_rate_pct"] == 6.5
+
+
 async def test_debt_edit_form_renders_junior_bond_terms(
     client: AsyncClient, session: AsyncSession
 ) -> None:

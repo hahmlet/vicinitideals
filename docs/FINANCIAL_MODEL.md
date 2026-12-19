@@ -2202,6 +2202,65 @@ of the checks with each property under the residential rental rule. The
 Sources table shows a red "N tax warnings" pill on that loan. The
 workbook's Financing Tables sheet states the same table.
 
+### 2.31 A variable rate with a rate cap (Dec 2026, FOLLOWUPS 285)
+
+**What it is:** a loan whose rate floats on an index (SIFMA for tax-exempt
+bonds, SOFR for a taxable loan), with the interest rate cap a lender asks
+for. Settings on the loan, `source.variable_rate`
+(`app/engines/variable_rate.py`); only the index is needed, and no block is
+a fixed-rate loan exactly as before:
+
+    {"index_pct": 3.25, "index_label": "SIFMA", "spread_pct": 0.10,
+     "cap_strike_pct": 4.5, "cap_term_years": 5,
+     "cap_cost_pct": 1.5, "cap_escrow_pct": 125}
+
+Each part runs through a piece the engine already had:
+
+| Part | How | Formula |
+|---|---|---|
+| The rate the loan pays | `cashflow._apply_variable_rates`, first thing in a compute (and the drawer on save), writes it over the loan's own rate fields: `source.interest_rate_pct`, and any rate held by `carry.io_rate_pct`, a `carry.schedule` phase or a legacy `carry.phases` row. A blank stays blank | `min(index, cap strike) + spread` |
+| The rate the lender tests | The loan's sizing tests (§2.19): a paying-down test payment with a rate add-on. Nothing new | paying rate + counted fees + add-on |
+| The cap's cost | A cost line at closing, "<loan> — Interest Rate Cap", written with the loan's other automatic cost lines (before sizing and again once the loans are sized) | `cap_cost_pct` × the loan's amount |
+| Money set aside for the next cap | A yearly fee (§2.17) the fee reader adds from this block: on the original amount, paid in the months the loan makes payments, **not** counted in the lender's coverage test | `cap_cost_pct × cap_escrow_pct ÷ cap_term_years` a year |
+| What the cap protects against | `source.variable_rate_result`, written for the whole deal after the tax warnings | below |
+
+**The stored result:** the paying rate, whether the index is held at the
+cap, the most the loan can pay under the cap (`cap strike + spread`), a
+year's extra interest at that rate (`amount × (max − paying)`), the cap's
+cost and the yearly escrow on the loan as sized, and, when the loan has a
+paying-down test payment, whether the rate the lender tested
+(`sizing_summary.test_rate_pct`, fees inside it) is at least the capped
+rate plus the fees the lender counts (`test_covers_cap`).
+
+**Why it is done this way:** one index figure is a flat rate over the hold,
+so every path that reads a loan's rate (sizing, the schedule, the pre-funded
+interest, the refinance check, the loan cost summary) keeps working with no
+second rate concept. The rate is stored, not held in memory, so the drawer
+shows what the model used.
+
+**Limits:** one index for the whole hold (no curve, no resets); the whole
+loan floats (a loan that floats while it is built and is fixed after is two
+rate steps typed by hand, §Appendix C); the cap's cost is a percent of the
+loan, not a typed dollar figure; the renewal cap is assumed to cost what the
+first did; all of the escrow is treated as spent (what an escrow still holds
+when the loan is paid off is not handed back); switching the block off
+leaves the loan at the rate the index last gave it; a loan paid from
+leftover cash takes the rate and the cap's cost but not the escrow, and
+when the engine sizes such a loan to fill the gap its cap line follows the
+amount one Calculate behind; the rate slider (Appendix E) does not move a
+variable-rate loan, because the next compute puts the index back. The
+unused `RateSeries` scaffold in `app/engines/interest.py` is not part of
+this.
+
+**Freddie's own numbers** (bible 02, 28.2(a) and 28.12(k)): tested at the
+52-week SIFMA average plus the fee stack plus 2.00%; a cap of at least five
+years; an escrow of about 125% of the renewal cost; a liquidity fee on the
+full balance (typed as a yearly fee). All are settings, none is built in.
+
+**In the app:** debt drawer → "Variable rate with a rate cap" (the seven
+settings, and after a compute the result). The workbook's Financing Tables
+sheet states the same result.
+
 ---
 
 ## 3. Reserves

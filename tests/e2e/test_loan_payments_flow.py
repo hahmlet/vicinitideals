@@ -431,6 +431,47 @@ def test_debt_drawer_sizing_tests_roundtrip(logged_in_page: Page, base_url: str)
     assert page.locator(f'{_D} [data-testid="sk-combined_ltv_max_pct"]').input_value() == ""
 
 
+def test_debt_drawer_variable_rate_roundtrip(logged_in_page: Page, base_url: str) -> None:
+    """FOLLOWUPS 285 slice 10: type an index, what is added to it and a rate
+    cap; save, reopen: the settings are still there, the section opens itself
+    and the loan's own rate is the index plus what is added to it."""
+    suffix = uuid.uuid4().hex[:6]
+    model_id = create_e2e_scenario(
+        logged_in_page, deal_name=f"E2E VariableRate {suffix}", deal_type="acquisition"
+    )
+    page = logged_in_page
+    _open_sources_panel(page, base_url, model_id)
+    _add_debt(page, "Variable Bonds")
+
+    row = f'{_D} [data-testid="variable-rate-row"]'
+    ready = f'{_D} input[name="source_fund_cap_pct"]'
+    _open_edit_drawer(page, "Variable Bonds", ready)
+    assert page.locator(f"{row} details").get_attribute("open") is None
+    page.click(f"{row} summary")
+    page.fill(f'{_D} [data-testid="vr-index_pct"]', "4")
+    page.fill(f'{_D} [data-testid="vr-index_label"]', "SIFMA")
+    page.fill(f'{_D} [data-testid="vr-spread_pct"]', "0.5")
+    page.fill(f'{_D} [data-testid="vr-cap_strike_pct"]', "5")
+    page.fill(f'{_D} [data-testid="vr-cap_term_years"]', "5")
+    page.fill(f'{_D} [data-testid="vr-cap_cost_pct"]', "1.5")
+    page.fill(f'{_D} [data-testid="vr-cap_escrow_pct"]', "125")
+    page.click(f'{_D} button[type="submit"]')
+    wait_for_htmx(page)
+
+    _open_edit_drawer(page, "Variable Bonds", ready)
+    assert "(on)" in page.locator(f"{row} summary").inner_text().lower()
+    assert page.locator(f"{row} details").get_attribute("open") is not None
+    assert float(page.locator(f'{_D} [data-testid="vr-index_pct"]').input_value()) == 4
+    assert page.locator(f'{_D} [data-testid="vr-index_label"]').input_value() == "SIFMA"
+    assert float(page.locator(f'{_D} [data-testid="vr-spread_pct"]').input_value()) == 0.5
+    assert float(page.locator(f'{_D} [data-testid="vr-cap_strike_pct"]').input_value()) == 5
+    assert float(page.locator(f'{_D} [data-testid="vr-cap_term_years"]').input_value()) == 5
+    assert float(page.locator(f'{_D} [data-testid="vr-cap_cost_pct"]').input_value()) == 1.5
+    assert float(page.locator(f'{_D} [data-testid="vr-cap_escrow_pct"]').input_value()) == 125
+    # The loan's own rate is now the index plus what is added to it.
+    assert float(page.locator(f'{_D} input[name="source_interest_rate"]').input_value()) == 4.5
+
+
 def test_debt_drawer_junior_bond_terms_roundtrip(logged_in_page: Page, base_url: str) -> None:
     """FOLLOWUPS 285 slice 5: a junior bond paid from a shared 75% of
     leftover cash, interest only, with an administration fee behind it.

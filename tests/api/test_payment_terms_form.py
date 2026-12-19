@@ -291,6 +291,29 @@ def test_stack_test_fields() -> None:
     ])) == {}
 
 
+def test_variable_rate_fields() -> None:
+    """FOLLOWUPS 285 slice 10: a rate that floats on an index, with a rate
+    cap. Set keys only; no index typed = a fixed rate."""
+    from app.services.model_builder_forms.capital_module import parse_variable_rate_form
+
+    form = FormData([
+        ("source_vr_index_pct", "3.25"), ("source_vr_index_label", " SIFMA "),
+        ("source_vr_spread_pct", "0.1"), ("source_vr_cap_strike_pct", "4.5%"),
+        ("source_vr_cap_term_years", "5"), ("source_vr_cap_cost_pct", "1.5"),
+        ("source_vr_cap_escrow_pct", "125"),
+    ])
+    assert parse_variable_rate_form(form) == {
+        "index_pct": 3.25, "index_label": "SIFMA", "spread_pct": 0.1, "cap_strike_pct": 4.5,
+        "cap_term_years": 5, "cap_cost_pct": 1.5, "cap_escrow_pct": 125.0,
+    }
+    assert parse_variable_rate_form(FormData([])) == {}
+    assert parse_variable_rate_form(FormData([("source_vr_cap_strike_pct", "4.5")])) == {}
+    # The cap's own settings need the cap.
+    assert parse_variable_rate_form(FormData([
+        ("source_vr_index_pct", "3"), ("source_vr_cap_cost_pct", "1.5"),
+    ])) == {"index_pct": 3.0}
+
+
 def test_amount_mode_fields() -> None:
     """FOLLOWUPS 285: how a loan's amount is set. No choice, or a form that
     still holds what the drawer opened with, changes nothing."""

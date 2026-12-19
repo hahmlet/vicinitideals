@@ -35,6 +35,8 @@ SOURCE = {
     "tax_status": "tax_exempt", "financing_group": "Agency",
     "tax_checks": {"private_use_amount": 250000.0, "set_aside": "40_60"},
     "tax_check_result": {"warnings": 1},
+    "variable_rate": {"index_pct": 3.25, "cap_strike_pct": 4.5, "cap_cost_pct": 1.5},
+    "variable_rate_result": {"pay_rate_pct": 3.25},
     "reserve_fund": {"months": 6.0, "amount": 428625.0},
     "conversion": {"at": "operation_stabilized", "dscr_min": 1.25, "pay_down": True},
     # Engine output from this deal's last compute:
@@ -71,6 +73,8 @@ def test_a_program_keeps_the_lenders_terms_and_drops_the_deals() -> None:
         "tax_status": "tax_exempt", "financing_group": "Agency",
         # The set-aside the program commits to travels; this deal's dollars and warnings do not.
         "tax_checks": {"set_aside": "40_60"},
+        # The index, the cap and its cost as a percent travel; the answer does not.
+        "variable_rate": {"index_pct": 3.25, "cap_strike_pct": 4.5, "cap_cost_pct": 1.5},
         # The loan's reserve fund rule travels; this deal's dollar figure does not.
         "reserve_fund": {"months": 6.0},
         # When the loan converts and how it is tested then travel; the answer does not.
@@ -83,7 +87,7 @@ def test_a_program_keeps_the_lenders_terms_and_drops_the_deals() -> None:
     assert SOURCE["amount"] == "9500000" and "linked_factor" in CARRY["payments"]  # inputs untouched
     assert program_summary(src) == [
         "2 yearly fees (0.67% a year)", "lender's own NOI rules", "lender's sizing tests",
-        "refinance check", "converts part-way", "limits across all the loans",
+        "refinance check", "converts part-way", "variable rate", "limits across all the loans",
         "coverage tested every year"]
     assert program_summary({"interest_rate_pct": 6}) == []
     # A loan whose only sizing setting was the appraisal leaves no block behind.

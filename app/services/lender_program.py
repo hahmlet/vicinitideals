@@ -29,7 +29,7 @@ _DEAL_ONLY_SOURCE = frozenset({
     "coverage_by_year", "dscr_binding_year", "binding_constraint", "fund_cap_excess",
     "loan_cost", "underwriting_noi", "sizing_summary", "refi_test_result",
     "leftover_cash_fee_paid", "stack_test_result", "results_by_project", "issue_summary",
-    "conversion_result", "tax_check_result",
+    "conversion_result", "tax_check_result", "variable_rate_result",
 })
 #: Dollar figures of one property inside ``source.underwriting``.
 _DEAL_ONLY_UNDERWRITING = frozenset({
@@ -50,7 +50,7 @@ ENGINE_OUTPUT_SOURCE_KEYS = frozenset({
     "coverage_by_year", "dscr_binding_year", "fund_cap_excess", "loan_cost",
     "underwriting_noi", "sizing_summary", "refi_test_result", "leftover_cash_fee_paid",
     "stack_test_result", "results_by_project", "issue_summary", "conversion_result",
-    "tax_check_result",
+    "tax_check_result", "variable_rate_result",
 })
 #: One property's dollar figures inside a loan's lender settings, by block.
 PROPERTY_ONLY_SETTINGS = {
@@ -69,7 +69,7 @@ PROGRAM_SOURCE_KEYS = (
     "dscr_test_to_year",
     "counts_in_coverage", "par_round_to", "issue_price_pct", "fund_caps", "leftover_cash",
     "stack_tests", "tax_status", "financing_group", "placeholder_note", "amount_pct_of_price", "held_by_sponsor",
-    "reserve_returned_at_payoff", "reserve_fund", "conversion", "tax_checks",
+    "reserve_returned_at_payoff", "reserve_fund", "conversion", "tax_checks", "variable_rate",
 )
 
 
@@ -147,6 +147,8 @@ def program_summary(source_config: dict | None) -> list[str]:
         notes.append("refinance check")
     if isinstance(src.get("conversion"), dict) and src["conversion"]:
         notes.append("converts part-way")
+    if isinstance(src.get("variable_rate"), dict) and src["variable_rate"]:
+        notes.append("variable rate")
     if isinstance(src.get("stack_tests"), dict) and src["stack_tests"]:
         notes.append("limits across all the loans")
     if src.get("dscr_test") == "every_year":

@@ -569,7 +569,21 @@ AFTER THAT, in order:
      other money, so the costs-of-issuance check warns; both Alcoves are
      bought as they stand with no homes shown set aside. Not tested: Rev.
      Proc. 96-32's safe harbor; no rebate is computed.
-   - Variable-rate bonds with a rate cap: NEXT.
+   - Variable-rate bonds with a rate cap: BUILT 12-18, release pending
+     (FINANCIAL_MODEL §2.31). `app/engines/variable_rate.py`: a loan's
+     `source.variable_rate` (index, what is added to it, cap strike, cap
+     term, cap cost as a percent of the loan, share of the next cap's cost
+     to set aside). Each part rides an existing piece: the paying rate is
+     written over the loan's own rate fields at each compute and on save;
+     the lender's test rate is the existing sizing-test add-on; the cap's
+     cost is an automatic cost line (the pre-funded fee line writer,
+     generalised); the escrow is a yearly fee the fee reader adds, outside
+     coverage. Output: the capped rate, a year's extra interest at it, and
+     whether the lender's test rate covers it. Drawer section, workbook
+     section, presets and templates carry it. Off unless an index is
+     typed. Not in a ready-made template (the precedents are fixed rate).
+     Limits: one flat index; the whole loan floats; the escrow is treated
+     as spent, nothing handed back at payoff.
 5. Parked: the escrow that is released back.
 6. The outline's second proof, the CDC of Oregon working structure
    (Steph's pick 12-18, third question): LIVE 12-18 (96ba12c12, merged 989e6a7f0).

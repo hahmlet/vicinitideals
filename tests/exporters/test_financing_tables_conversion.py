@@ -85,3 +85,32 @@ def test_the_sheet_states_the_tax_warnings() -> None:
     assert rows["   The Alcoves"][2] == "Warning" and rows["   The Tower"][2] == "Meets it"
     # No result: no section.
     assert not any("Tax rules" in label for label in _rows({"conversion": {"at": "operation_stabilized"}}))
+
+
+@pytest.mark.unit
+def test_the_sheet_states_a_variable_rate() -> None:
+    """FOLLOWUPS 285 slice 10: the rate the loan pays, the most it can pay
+    under its cap, what the cap costs and whether the lender's test covers it."""
+    result = {
+        "index_pct": 3.25, "spread_pct": 0.1, "pay_rate_pct": 3.35, "at_the_cap": False,
+        "cap_strike_pct": 4.5, "cap_term_years": 5, "max_rate_pct": 4.6,
+        "extra_interest_at_cap": "125000", "cap_cost": "150000", "escrow_annual": "37500",
+        "test_rate_pct": 5.95, "max_rate_with_fees_pct": 5.2, "test_covers_cap": True,
+    }
+    rows = _rows({"variable_rate": {"index_pct": 3.25}, "variable_rate_result": result})
+    assert "Tower bonds: a variable rate" in rows
+    assert rows["Index assumed"][0] == 3.25 and rows["The loan pays"][0] == 3.35
+    assert rows["The most the loan can pay under the cap"][0] == 4.6
+    assert rows["A year's extra interest at that rate"][0] == 125000
+    assert rows["The cap costs, at closing"][0] == 150000
+    assert rows["Set aside each year for the next cap"][0] == 37500
+    assert rows["Result"][0] == "The lender's test covers the cap"
+
+    bare = _rows({"variable_rate": {"index_pct": 3.25}, "variable_rate_result": {
+        **result, "cap_strike_pct": None, "max_rate_pct": None, "test_covers_cap": None}})
+    assert bare["Rate cap"][0] == "None: nothing limits the rate"
+    assert "The cap costs, at closing" not in bare
+    # The setting alone gets the loan onto the sheet; nothing variable, no section.
+    assert financing_tables.has_tables({"capital_modules": [_loan({"variable_rate": {"index_pct": 3}})],
+                                        "outputs": {}})
+    assert not any("a variable rate" in label for label in _rows({"conversion": {"at": "operation_stabilized"}}))

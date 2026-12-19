@@ -133,6 +133,13 @@ from app.engines.sizing_tests import (
     sizing_rate_pct as _st_sizing_rate_pct,
     read_sizing_tests as _st_from_source,
 )
+from app.engines.variable_rate import (
+    CAP_LINE_SUFFIX as _RATE_CAP_SUFFIX,
+    RESULT_KEY as _VR_RESULT_KEY,
+    apply_rate as _vr_apply_rate,
+    build_result as _vr_build_result,
+    read_variable_rate as _read_variable_rate,
+)
 from app.engines.loan_fees import (
     fees_by_loan_month as _fees_by_loan_month,
     fees_from_source as _fees_from_source,
@@ -507,6 +514,9 @@ async def compute_cash_flows(
     # collection and misses any use_lines / expense_lines written earlier in
     # the same request cycle.
     session.expire_all()
+    # A variable-rate loan pays its index (no higher than its cap) plus its
+    # spread: written over the loan's own rate fields before anything reads them.
+    await _apply_variable_rates(session, deal_uuid)
     deal_model = await _load_deal_model(session, deal_uuid)
     if deal_model is None:
         raise ValueError(f"Deal {deal_uuid} was not found")
@@ -580,6 +590,8 @@ async def compute_cash_flows(
     # Warnings for the tax rules on tax-exempt bonds, on the whole deal
     # (FOLLOWUPS 285 slice 10). An output only.
     await _write_tax_checks(session, deal_uuid, deal_model, projects)
+    # What a variable-rate loan's cap protects against. An output only.
+    await _write_variable_rate_results(session, deal_uuid)
     await session.flush()
 
     return last_summary
@@ -786,6 +798,9 @@ async def _compute_project_cashflow(
     # A converting loan's fees for its pre-funded months, a cost at closing
     # (FOLLOWUPS 285 area 10). Written again once the loans are sized.
     await _write_prefunded_fee_lines(session, capital_modules, use_lines, project.id, phases)
+    # The rate cap a variable-rate loan buys at closing (slice 10). Written
+    # again once the loans are sized.
+    await _write_rate_cap_lines(session, capital_modules, use_lines, project.id)
     session.info.pop(_RESERVE_FUND_MOVED_KEY, None)
     # The replacement reserve's opening deposit, a cost at closing.
     await _write_reserve_opening_line(session, inputs, use_lines, project.id)
@@ -1990,6 +2005,55 @@ async def _write_tax_checks(session: AsyncSession, deal_uuid, deal_model, projec
     holder.source = src
 
 
+async def _apply_variable_rates(session: AsyncSession, deal_uuid) -> None:
+    """Write each variable-rate loan's paying rate (its index, no higher than
+    its cap, plus its spread: app/engines/variable_rate.py) over the loan's
+    own rate fields, so every path that reads a loan's rate sees it. Stored,
+    not held in memory: the drawer then shows the rate the model used. A loan
+    with no ``source.variable_rate`` is not touched."""
+    changed = False
+    for m in (await session.execute(
+        select(CapitalModule).where(CapitalModule.scenario_id == deal_uuid)
+    )).scalars():
+        if not _is_debt_cm(m):
+            continue
+        new = _vr_apply_rate(m.source, m.carry)
+        if new is None:
+            continue
+        m.source, m.carry = new
+        session.add(m)
+        changed = True
+    if changed:
+        await session.flush()
+
+
+async def _write_variable_rate_results(session: AsyncSession, deal_uuid) -> None:
+    """``source.variable_rate_result`` on each variable-rate loan: the rate
+    it pays, the most it can pay under its cap, a year's extra interest at
+    that rate, the cap's cost and yearly escrow on the loan as sized, and
+    whether the rate the lender tested (``sizing_summary.test_rate_pct``,
+    fees inside it) is at least the capped rate with the counted fees.
+    Removed from a loan that is no longer variable. Changes nothing else."""
+    for m in (await session.execute(
+        select(CapitalModule).where(CapitalModule.scenario_id == deal_uuid)
+    )).scalars():
+        src = dict(m.source or {})
+        terms = _read_variable_rate(src) if _is_debt_cm(m) else None
+        if terms is None:
+            if _VR_RESULT_KEY in src:
+                src.pop(_VR_RESULT_KEY, None)
+                m.source = src
+            continue
+        test_rate = (src.get("sizing_summary") or {}).get("test_rate_pct")
+        counted = sum((f.rate_pct for f in _loan_fees(m, permanent=True) if f.counts_in_coverage), ZERO)
+        src[_VR_RESULT_KEY] = _vr_build_result(
+            terms, amount=_to_decimal(src.get("amount") or 0),
+            test_rate_pct=_to_decimal(test_rate) if test_rate is not None else None,
+            counted_fee_rate_pct=counted,
+        )
+        m.source = src
+
+
 async def _capture_issue_results(
     session: AsyncSession, scenario_id: UUID, project: Project, results: dict[UUID, dict[str, dict]],
 ) -> None:
@@ -3119,22 +3183,22 @@ def _prefunded_fee_amount(module, phases: list) -> Decimal:
     ))
 
 
-async def _write_prefunded_fee_lines(
-    session: AsyncSession, capital_modules: list, use_lines: list, project_id, phases: list,
+async def _write_loan_cost_lines(
+    session: AsyncSession, capital_modules: list, use_lines: list, project_id, *,
+    suffix: str, note: str, tail: str, bucket: str, amount_of,
 ) -> None:
-    """Create, update or remove each converting loan's "<loan> — Fees
-    During Construction" cost line: the yearly fees it owes in the months
-    its interest is pre-funded, paid at closing so the sources raise them.
-    Called before sizing (on the amounts as they stand) and again when every
-    scheduled loan is sized. A change of more than a dollar on that second
-    call asks Calculate for another pass (the reserve fund's own flag)."""
+    """Create, update or remove one automatic cost line per loan, "<loan>
+    <suffix>", paid at the loan's start so the sources raise it. It is told
+    from a typed line by its note. ``amount_of(module)`` gives the amount
+    (zero or less = no line). A change of more than a dollar asks Calculate
+    for another pass (the reserve fund's own flag)."""
     if not project_id:
         return
 
     def is_mine(ul, module_id=None) -> bool:
         return (
-            (getattr(ul, "label", "") or "").endswith(_PREFUNDED_FEES_SUFFIX)
-            and (getattr(ul, "notes", "") or "").startswith(_PREFUNDED_FEES_NOTE)
+            (getattr(ul, "label", "") or "").endswith(suffix)
+            and (getattr(ul, "notes", "") or "").startswith(note)
             and (module_id is None or getattr(ul, "source_capital_module_id", None) == module_id)
         )
 
@@ -3147,17 +3211,17 @@ async def _write_prefunded_fee_lines(
         if not _is_debt_cm(m):
             continue
         mid = getattr(m, "id", None)
-        amount = _prefunded_fee_amount(m, phases)
+        amount = amount_of(m)
         existing = next((ul for ul in use_lines if is_mine(ul, mid)), None)
         if amount <= ZERO:
             if existing is not None:
                 use_lines.remove(existing)
                 await session.delete(existing)
             continue
-        label = f"{getattr(m, 'label', '') or 'Loan'}{_PREFUNDED_FEES_SUFFIX}"
+        label = f"{getattr(m, 'label', '') or 'Loan'}{suffix}"
         phase = _APS_TO_USE_PHASE.get(str(getattr(m, "active_phase_start", None) or ""), "acquisition")
         from_ms = getattr(m, "active_from_milestone_id", None)
-        notes = f"{_PREFUNDED_FEES_NOTE}, paid at its start. Change the fees on the loan."
+        notes = f"{note}{tail}"
         if existing is not None:
             if abs(_to_decimal(existing.amount) - amount) > ONE:
                 session.info[_RESERVE_FUND_MOVED_KEY] = True
@@ -3176,11 +3240,54 @@ async def _write_prefunded_fee_lines(
             amount=amount,
             timing_type="first_day",
             cost_category="soft",
-            dev_fee_basis_bucket="interest_reserve",
+            dev_fee_basis_bucket=bucket,
             notes=notes,
         )
         session.add(row)
         use_lines.append(row)
+
+
+async def _write_prefunded_fee_lines(
+    session: AsyncSession, capital_modules: list, use_lines: list, project_id, phases: list,
+) -> None:
+    """Each converting loan's "<loan> — Fees During Construction" cost
+    line: the yearly fees it owes in the months its interest is pre-funded,
+    paid at closing so the sources raise them. Called before sizing (on the
+    amounts as they stand) and again when every scheduled loan is sized."""
+    await _write_loan_cost_lines(
+        session, capital_modules, use_lines, project_id,
+        suffix=_PREFUNDED_FEES_SUFFIX, note=_PREFUNDED_FEES_NOTE,
+        tail=", paid at its start. Change the fees on the loan.", bucket="interest_reserve",
+        amount_of=lambda m: _prefunded_fee_amount(m, phases),
+    )
+
+
+#: How the engine's own rate cap lines are told from a typed cost line.
+_RATE_CAP_NOTE = "Auto-computed: the interest rate cap this variable-rate loan buys"
+
+
+def _rate_cap_amount(module) -> Decimal:
+    """What a variable-rate loan's rate cap costs at closing, on the loan's
+    amount as it stands (``source.variable_rate.cap_cost_pct``). Zero for a
+    fixed-rate loan or a cap with no cost set."""
+    src = getattr(module, "source", None) or {}
+    terms = _read_variable_rate(src)
+    if terms is None:
+        return ZERO
+    return _whole_dollar(terms.cap_cost(_to_decimal(src.get("amount") or 0)))
+
+
+async def _write_rate_cap_lines(
+    session: AsyncSession, capital_modules: list, use_lines: list, project_id,
+) -> None:
+    """Each variable-rate loan's "<loan> — Interest Rate Cap" cost line
+    (FOLLOWUPS 285 slice 10). Same calls as the pre-funded fee lines."""
+    await _write_loan_cost_lines(
+        session, capital_modules, use_lines, project_id,
+        suffix=_RATE_CAP_SUFFIX, note=_RATE_CAP_NOTE,
+        tail=", paid at its start. Change it on the loan.", bucket="total_finance_costs",
+        amount_of=_rate_cap_amount,
+    )
 
 
 #: Set on the session when a reserve fund line changed during a pass.
@@ -4631,7 +4738,7 @@ def _loan_fees(module, *, permanent: bool = False) -> tuple:
     if not _is_debt_cm(module):
         return ()
     src = getattr(module, "source", None) or {}
-    if not src.get("annual_fees") or _leftover_cash_terms(src) is not None:
+    if not (src.get("annual_fees") or src.get("variable_rate")) or _leftover_cash_terms(src) is not None:
         return ()
     fees = _fees_from_source(src)
     if permanent and _conversion_for(module) is not None:
@@ -7115,6 +7222,8 @@ async def _auto_size_debt_modules(
     await _write_reserve_fund_lines(session, capital_modules, use_lines, project_id, phases)
     # And a converting loan's fees for its pre-funded months (area 10).
     await _write_prefunded_fee_lines(session, capital_modules, use_lines, project_id, phases)
+    # And the rate cap a variable-rate loan buys (slice 10).
+    await _write_rate_cap_lines(session, capital_modules, use_lines, project_id)
 
     # Bonds issued in full at closing (a loan marked reserve_returned_at_payoff):
     # the lease-up reserve also holds the loan payments rent cannot cover in
