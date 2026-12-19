@@ -1108,20 +1108,22 @@ async def _load_deal_context(session: AsyncSession, deal_model_id: UUID) -> Scen
 
 
 def _read_deferred_dev_fee_at_close(deal_model: Scenario) -> Decimal:
-    """Read the DDF opening balance from the deferred_developer_fee capital module's
-    source amount — i.e. what was actually contributed as a source and needs to be
+    """Read the DDF opening balance from the deferred_developer_fee capital modules'
+    source amounts — i.e. what was actually contributed as a source and needs to be
     repaid from operating cash flows.
 
-    Returns ZERO when no DDF module exists or its amount is zero (deal has no
+    A deferred fee source belongs to one property, so a deal with several
+    properties can hold several of them: the balance is all of them together.
+
+    Returns ZERO when no DDF module exists or their amounts are zero (deal has no
     deferred-fee capital contribution).
     """
+    total = ZERO
     for module in (deal_model.capital_modules or []):
         vt = (getattr(module, "vehicle_type", None) or "").replace("VehicleType.", "")
         if vt == "deferred_developer_fee":
-            amount = _to_decimal((module.source or {}).get("amount", 0))
-            if amount > ZERO:
-                return amount
-    return ZERO
+            total += max(ZERO, _to_decimal((module.source or {}).get("amount", 0)))
+    return total
 
 
 def _read_found_money_periods(

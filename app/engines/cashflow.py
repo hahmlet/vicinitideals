@@ -1961,9 +1961,11 @@ async def _write_tax_checks(session: AsyncSession, deal_uuid, deal_model, projec
         if bond_yield is not None and amount > ZERO:
             yield_weighted += _to_decimal(bond_yield) * amount
             yield_par += amount
+    # A deferred fee is a cost left unpaid, not money: it cannot pay a cost
+    # the tax-exempt bonds may not.
     other = sum(
         (_to_decimal((m.source or {}).get("amount") or 0) for m in modules
-         if m not in exempt and _vt(m) != "float_earnings"),
+         if m not in exempt and _vt(m) not in ("float_earnings", "deferred_developer_fee")),
         ZERO,
     )
 

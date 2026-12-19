@@ -2175,7 +2175,8 @@ by-property results are pooled). No tax-exempt loan: no result, on any loan.
 | Earnings on bond money | IRC 148 (arbitrage) | The highest rate anything held earns (an operating reserve's earnings rate, a Found Money source's yield) against the tax-exempt loans' yield (§2.16 arbitrage yield, weighted by amount) | Something earns more than the bonds' yield. Left out when nothing earns; no verdict when the yield is not worked out |
 
 **Other money** = every source that is not a tax-exempt loan (taxable
-loans, equity, grants), Found Money left out. Costs over a limit are
+loans, equity, grants), Found Money and deferred developer fees left out
+(a deferred fee is a cost left unpaid, not cash that can pay another cost). Costs over a limit are
 allowed when other money can pay them; the checks do not trace which dollar
 pays which cost.
 
@@ -5794,6 +5795,10 @@ shows the Found Money dollar amount without re-running the engine.
 
 `opening_at_close` = the DDF **capital module** `source["amount"]` (what was contributed
 as a source and needs to be repaid), not the total developer fee deferred.
+A deferred fee source belongs to one property, so a deal with several
+properties can hold several: the opening balance is all of them together
+(`_read_deferred_dev_fee_at_close`), repaid as one balance from the deal's
+cash.
 
 Both columns follow `bank_account_proof` (Appendix G.4) semantics: always written so
 stale data clears, None when no relevant source/module exists.

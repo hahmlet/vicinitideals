@@ -759,3 +759,24 @@ async def test_phase_b_no_deferred_balance_skips_tier_and_clears_series(
         )
     ).scalar_one()
     assert outputs.dev_fee_balance_series is None
+
+
+def test_the_deferred_fee_balance_is_every_deferred_fee_source_together() -> None:
+    """A deferred fee source belongs to one property, so a deal with several
+    properties can hold several: the waterfall repays all of them, not only
+    the first it finds (FOLLOWUPS 285, the contractor variant)."""
+    from types import SimpleNamespace
+
+    from app.engines.waterfall import _read_deferred_dev_fee_at_close  # noqa: PLC2701
+
+    def source(kind: str, amount) -> SimpleNamespace:
+        return SimpleNamespace(vehicle_type=kind, source={"amount": amount})
+
+    deal = SimpleNamespace(capital_modules=[
+        source("deferred_developer_fee", "145540"), source("debt", "9000000"),
+        source("deferred_developer_fee", 0), source("deferred_developer_fee", "608195.50"),
+        SimpleNamespace(vehicle_type="deferred_developer_fee", source=None),
+    ])
+    assert _read_deferred_dev_fee_at_close(deal) == Decimal("753735.50")
+    assert _read_deferred_dev_fee_at_close(SimpleNamespace(capital_modules=[])) == Decimal("0")
+    assert _read_deferred_dev_fee_at_close(SimpleNamespace(capital_modules=None)) == Decimal("0")

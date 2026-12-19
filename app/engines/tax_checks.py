@@ -190,7 +190,8 @@ def run_tax_checks(
 
     ``tax_exempt_proceeds`` = what the tax-exempt loans raise (their amounts
     less any issue discount); ``issuance_costs`` = their financing costs;
-    ``other_money`` = every other source (taxable loans, equity, grants);
+    ``other_money`` = every other source of cash (taxable loans, equity,
+    grants; not a deferred fee, which is a cost left unpaid);
     ``earning_rates`` = (what earns it, % a year) for bond money held;
     ``bond_yield_pct`` = the tax-exempt bonds' own yield, when known.
     """

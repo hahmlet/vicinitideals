@@ -94,6 +94,52 @@ costs, the junior bonds raise it, and those months draw on it. That is
 about $235,000 more junior (the reserve and the year of interest on it)
 and $161,317 more cash to the owner in year 2. P4 is sold six months
 after the others (a loan's term is in whole years).
+
+THE CONTRACTOR VARIANT (the same file, "Variant Stephen described
+(2026-12-16)"; `test_the_contractor_variant`): the seller of the P4 sites
+takes $3.4M of junior bonds for them in place of cash (a second junior,
+a typed amount, on P4, on the other junior's terms), and CDC of Oregon
+takes $1.0M of its $2,124,200 of fees at closing and the other $1,124,200
+later (a deferred fee source on each property, its fee's share of the
+whole). Read against the four buildings with every fee paid at closing:
+
+| | sketch | here |
+|---|---|---|
+| Senior, all three loans | $23.7M | $23,707,719 (unchanged) |
+| Junior, both | $6.85M | $7,128,214 |
+| of it the contractor's (no cash) | $3.4M | $3,400,000 |
+| of it still to be found | $3.45M | $3,728,214 |
+| Deferred fee owed to CDC of Oregon | $1.12M | $1,124,200 |
+| Fees in cash at closing | $1.0M | $1,000,000 |
+| A year of junior interest | $479,000 | $498,975 |
+| of it the contractor's | $238,000 | $238,000 |
+| Leftover cash, year 3 (fee coming back and owner) | $591K | $577,758 |
+| Leftover cash, year 2 | $218K | $331,706 |
+| Leftover cash, ten years | $7.2M | $7.32M |
+| Coverage on all the debt, year 3 | 1.34x | 1.33x |
+
+The junior is smaller than with every fee paid by the deferred fee and
+the year of interest no longer raised on it ($1,208,818, the sketch's
+$1.2M), and every year from year 2 has that much less interest to pay
+($84,617, the sketch's $85,000). The differences from the sketch are the
+four-building ones carried over (the lease-up reserve the sketch does not
+budget: about $0.28M more junior, and year 2). The deferred fee comes
+back out of what is left after the juniors' interest, ahead of the owner:
+$301,659, $331,706 and $490,835 in years 1 to 3.
+
+FOUND AND FIXED WITH IT: with a deferred fee on more than one property
+the waterfall repaid only the first one it found ($145,540 of the
+$1,124,200 here); and the tax warnings counted a deferred fee as other
+money that could pay closing costs over the 2% limit.
+
+HOW THE SITE TREATS FIXED MONEY ABOVE A PROPERTY'S NEED: with the whole
+$1,124,200 deferred on P4 alone, P4 has more typed money than it needs
+(the contractor's $3.4M, the deferred fee, the grant). The site then
+trims P4's own senior bonds (to $9.50M) and leaves the other buildings'
+junior as it was; the sketch instead passes the excess to the rest of
+the deal ("about $0.65M of the contractor's money would spill over").
+Each property stands on its own on the site; money does not move between
+properties unless a loan's split between them is typed.
 """
 from __future__ import annotations
 
@@ -118,6 +164,7 @@ from tests.conftest import (
 
 D = Decimal
 P4_SENIOR, P4_GRANT = "Senior bonds, P4 (forward)", "OR-MEP / Energy Trust grant, P4"
+CONTRACTOR, DEFERRED = "Junior bonds, the contractor (for the P4 sites)", "Deferred fee, "
 GROWTH = D("1.03")
 # The app raises rents and costs a little every month, so a year averages
 # this much above its starting level.
@@ -144,6 +191,9 @@ P4_PROPERTY = {"units": 68, "gross": "1134856.2302", "egi": "1081410.6958",
                "costs": "186505.0440", "noi": "894905.6519", "year": 3, "build": (12, 6),
                "reserve": "100000"}
 P4_CAP_RATE = D("0.0725")   # the sketch values the finished building at this
+# The contractor variant: $1,124,200 of the $2,124,200 of fees is deferred,
+# each property deferring its own share (its fee over all the fees).
+DEFERRED_FEES = {"Alcove Hollywood": "145540", "Alcove Northwest": "145540", "Tower": "224925", P4: "608195"}
 # v6 Sources & Uses.
 USES = {
     "Alcove Hollywood": [("Acquisition", "5500000", "acquisition", "acquisition"),
@@ -205,7 +255,7 @@ def _operations(project_id, p: dict) -> list:
 
 async def _seed(
     session: AsyncSession, budget_interest_until: str = "operation_lease_up", with_p4: bool = False,
-    issued_at_closing: bool = True,
+    issued_at_closing: bool = True, contractor: bool = False, deferred: dict | None = None,
 ) -> dict:
     properties = {**PROPERTIES, **({P4: P4_PROPERTY} if with_p4 else {})}
     org, user = await seed_org(session)
@@ -287,6 +337,17 @@ async def _seed(
                   finance_cost_pct=0, tax_status="tax_exempt", leftover_cash=dict(POOL),
                   reserve_fund={"months": 12, "pays_interest": True},
                   reserve_returned_at_payoff=issued_at_closing)
+    # The contractor variant: the seller of the P4 sites takes junior bonds
+    # for his $3.4M price in place of cash, on the same terms as the others.
+    carry_back = loan(CONTRACTOR, 5, {"carry_type": "io_only"}, auto_size=False, amount="3400000",
+                      interest_rate_pct=7.0, finance_cost_pct=0, tax_status="tax_exempt",
+                      leftover_cash=dict(POOL), reserve_fund={"months": 12, "pays_interest": True},
+                      reserve_returned_at_payoff=issued_at_closing) if contractor else None
+    # A deferred fee source belongs to one property (as the site saves it).
+    later = {name: CapitalModule(
+        scenario_id=dm.id, label=DEFERRED + name, vehicle_type=VehicleType.deferred_developer_fee.value,
+        stack_position=7, source={"amount": amount, "auto_size": False},
+        active_phase_start="acquisition", active_phase_end="exit") for name, amount in (deferred or {}).items()}
     grant = CapitalModule(
         scenario_id=dm.id, label="Energy Trust grant", vehicle_type=VehicleType.grant.value,
         stack_position=5, source={"amount": "72000", "auto_size": False},
@@ -299,13 +360,17 @@ async def _seed(
         scenario_id=dm.id, label="Owner", vehicle_type=VehicleType.equity.value, stack_position=90,
         source={"auto_size": True, "is_residual": True},
         active_phase_start="acquisition", active_phase_end="exit")
-    every = [m for m in (alcoves, tower, p4_senior, junior, grant, p4_grant, owner) if m is not None]
+    every = [m for m in (alcoves, tower, p4_senior, carry_back, junior, grant, p4_grant, *later.values(),
+                         owner) if m is not None]
     session.add_all(every)
     await session.flush()
     on = {alcoves.id: ("Alcove Hollywood", "Alcove Northwest"), tower.id: ("Tower",),
           junior.id: tuple(projects), grant.id: ("Tower",), owner.id: tuple(projects)}
     if with_p4:
         on.update({p4_senior.id: (P4,), p4_grant.id: (P4,)})
+    if contractor:
+        on[carry_back.id] = (P4,)
+    on.update({m.id: (name,) for name, m in later.items()})
     for m in every:
         for name in on[m.id]:
             session.add(CapitalModuleProject(
@@ -566,6 +631,86 @@ async def test_the_fourth_building_joins_the_same_issue(session: AsyncSession) -
     # P4 converts when its lease-up ends and passes the permanent lender's test.
     result = b["mods"][P4_SENIOR].source["conversion_result"]
     assert result["loan_month"] == 19 and result["passes"] is True
+
+
+@pytest.mark.asyncio
+@pytest.mark.integration
+async def test_the_contractor_variant(session: AsyncSession) -> None:
+    """`12-cdco-v6-plus-p4.md`, "Variant Stephen described (2026-12-16)": the
+    seller of the P4 sites takes $3.4M of junior bonds for them in place of
+    cash, and CDC of Oregon takes $1.0M of its fees at closing and the other
+    $1,124,200 later, out of leftover cash. Read against the same four
+    buildings with every fee paid at closing."""
+    base = await _seed(session, with_p4=True)
+    b = await _seed(session, with_p4=True, contractor=True, deferred=DEFERRED_FEES)
+    amount, uses, yearly = b["amount"], b["uses"], b["yearly"]
+    deferred = sum(D(v) for v in DEFERRED_FEES.values())
+    seven = D("0.07")
+
+    # The fees: $2,124,200 in the costs, $1,124,200 of it deferred, $1.0M in cash.
+    fees = sum(v for u in uses.values() for k, v in u.items() if k.startswith("Developer fee"))
+    later = sum(v for k, v in amount.items() if k.startswith(DEFERRED))
+    assert fees == 2_124_200 and later == deferred == 1_124_200 and fees - later == 1_000_000
+
+    # The senior bonds are the ones the four buildings had: about $23.7M.
+    for label in (ALCOVES, TOWER, P4_SENIOR):
+        assert amount[label] == base["amount"][label]
+    assert b["mods"][P4_SENIOR].source["sizing_summary"]["binding"] == "ltv"
+    assert _near(amount[ALCOVES] + amount[TOWER] + amount[P4_SENIOR], 23_700_000, "0.5")
+
+    # The junior: the contractor's $3.4M, all of it on P4, and the rest
+    # still to be found. Together they are smaller than before by the
+    # deferred fee and the year of interest that no longer has to be raised
+    # on it (the sketch: $8.05M down to $6.85M, $3.45M of it to be found).
+    assert amount[CONTRACTOR] == 3_400_000 == b["share"][(CONTRACTOR, P4)]
+    junior = amount[CONTRACTOR] + amount[JUNIOR]
+    assert abs((base["amount"][JUNIOR] - junior) - deferred / (1 - seven)) < 25
+    assert _near(junior, 6_850_000, 5) and _near(amount[JUNIOR], 3_450_000, 9)
+    assert amount["Owner"] == 0
+    all_uses = sum(sum(u.values()) for u in uses.values())
+    assert abs(sum(amount.values()) - all_uses) < 2
+
+    # A year of interest is raised with both juniors and pays their first
+    # year; from year 2 they are paid from leftover cash: about $479,000 a
+    # year in the sketch, $238,000 of it the contractor's.
+    funds = {k: v for u in uses.values() for k, v in u.items() if k.endswith("Reserve Fund")}
+    assert funds[f"{CONTRACTOR} \u2014 Reserve Fund"] == 238_000
+    fund = sum(v for u in uses.values() for k, v in u.items() if k.endswith("Reserve Fund"))
+    assert abs(fund - junior * seven) < 4 and _near(fund, 479_000, 5)
+    his, others = _paid(yearly, CONTRACTOR), _paid(yearly, JUNIOR)
+    assert his[0] == others[0] == 0
+    for year in range(1, 10):
+        assert abs(his[year] - 238_000) < 1 and abs(his[year] + others[year] - fund) < 4
+
+    # The deferred fee comes back out of what is left after the juniors'
+    # interest, ahead of the owner: all of it inside the first three years.
+    fee_back, owner = _paid(yearly, "Deferred developer fee"), _paid(yearly, "Owner")
+    assert abs(sum(fee_back) - deferred) < 1 and sum(fee_back[3:]) == 0
+    assert owner[0] == owner[1] == 0 and owner[2] > 0
+
+    # Leftover cash to CDC of Oregon (the fee coming back and the owner's
+    # cash: one pocket). Each year from year 2 it is higher than with every
+    # fee paid at closing by the interest saved on the smaller junior; the
+    # sketch has $591K in year 3 and about $7.2M over ten years.
+    ours = [f + o for f, o in zip(fee_back, owner)]
+    before = _paid(base["yearly"], "Owner")
+    saved = (base["amount"][JUNIOR] - junior) * seven
+    assert _near(saved, 85_000, 1)
+    for year in range(1, 10):
+        assert _near(ours[year] - before[year], saved, 1)
+    assert _near(ours[2], 591_000, 3) and _near(sum(ours[:10]), 7_200_000, 2)
+
+    # Coverage on all the debt in year 3: the sketch's 1.34x (1.28x before).
+    through = D(next(r for r in yearly["coverage"]["rows"]
+                     if r["label"] == f"Through {CONTRACTOR}")["by_year"][2])
+    assert D("1.32") <= through <= D("1.35")
+
+    # The tax warnings: a deferred fee is a cost left unpaid, not money, so
+    # the only other money to pay closing costs over the 2% is the grants.
+    result = b["mods"][ALCOVES].source["tax_check_result"]
+    assert D(result["other_money"]) == 322_000
+    costs = next(c for c in result["checks"] if c["key"] == "issuance_costs")
+    assert costs["ok"] is False and D(costs["over"]) > 322_000
 
 
 @pytest.mark.asyncio
