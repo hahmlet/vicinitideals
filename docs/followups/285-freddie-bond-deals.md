@@ -623,7 +623,8 @@ AFTER THAT, in order:
    from). Offered to Steph 12-18. STEPH 12-18 (sixth question, typed):
    "We should already have lease up reserve math. I want to make sure,
    you're looking for what pre-exists and you're enhancing it rather than
-   starting over, right?" - yes: BUILT 12-18, not yet released, as an
+   starting over, right?" - yes: LIVE 12-18 (cdb2b820d, merged
+   3b52d368e), as an
    extension of the existing Operating Deficit Reserve (`_odr_pool` gets
    the month's loan payments; same cost line, same curve math), only
    with a loan marked as issued at closing. Unused part held and handed
