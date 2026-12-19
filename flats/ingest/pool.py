@@ -103,6 +103,9 @@ MACHINE_RESERVE_GB = 2.0
 #: pool kills on the 14 GB laptops in the stretch they were dealt.
 HOG_GB = 3.5
 
+#: Stands for "no machine yet" among the hog takers while slots set up.
+NO_MACHINE = ""
+
 #: The keys of a stamp that must equal the driver's.
 STAMP_KEYS = ("code", "packages", "python", "inputs", "format")
 
@@ -463,8 +466,17 @@ def run_pool(
 
     def hog_nodes() -> set[str]:
         """The machines taking the hogs now: those named that have a slot
-        ready. None ready (left, or never joined), and every machine may."""
-        return {s.node for s in slots.values() if s.ready and s.machine in hogs} if hogs else set()
+        ready. While none is ready and a slot is still setting up (its machine
+        unknown until it reports), no machine may: rel22 (2026-12-19) gave a
+        4.8 GB chunk to a laptop in the minutes before 137's slots were ready,
+        and the laptop ran one worker for an hour beside it. None ready and
+        none setting up (left, or never joined), and every machine may."""
+        if not hogs:
+            return set()
+        ready = {s.node for s in slots.values() if s.ready and s.machine in hogs}
+        if ready:
+            return ready
+        return {NO_MACHINE} if any(not s.ready for s in slots.values()) else set()
 
     def may_take(node: str, chunk: Chunk, takers: set[str]) -> bool:
         return not takers or node in takers or not hog(chunk)
