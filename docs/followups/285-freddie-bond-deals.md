@@ -590,7 +590,8 @@ AFTER THAT, in order:
      number to round (a loan covering all but a few dollars of the costs).
      Not caused by variable rate; any such deal could hit it. The return is
      now left blank there.
-   - Sharpened (Steph's eighth pick 12-18): BUILT 12-18, release pending.
+   - Sharpened (Steph's eighth pick 12-18): LIVE 12-19 (3d223a50a, merged
+     17cde9d27; gate 3,358 app + 13,371 flats; prod E2E 14/14).
      (1) What the rate cap escrow still holds comes back the month the loan
      is paid off: paid in, less one cap each time a cap ran out before then
      (`cashflow._release_cap_escrows`, beside the reserve fund's release).
