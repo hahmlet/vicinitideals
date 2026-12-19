@@ -2135,6 +2135,11 @@ def _compute_xirr_pct(period_cashflows: dict[int, Decimal]) -> Decimal | None:
     # pyxirr return inf/nan, and _q() raises InvalidOperation on those.
     if not irr_fraction.is_finite():
         return None
+    # The size check comes before rounding: a figure past the decimal
+    # context's 28 digits (1e35 seen in Dec 2026, a few dollars of equity
+    # against a full sale) cannot be quantized at all.
+    if abs(irr_fraction) * HUNDRED >= _IRR_PCT_LIMIT:
+        return None
     pct = _q(irr_fraction * HUNDRED)
     if abs(pct) >= _IRR_PCT_LIMIT:
         return None

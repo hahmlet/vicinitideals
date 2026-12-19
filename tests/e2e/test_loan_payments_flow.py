@@ -455,6 +455,7 @@ def test_debt_drawer_variable_rate_roundtrip(logged_in_page: Page, base_url: str
     page.fill(f'{_D} [data-testid="vr-cap_term_years"]', "5")
     page.fill(f'{_D} [data-testid="vr-cap_cost_pct"]', "1.5")
     page.fill(f'{_D} [data-testid="vr-cap_escrow_pct"]', "125")
+    page.fill(f'{_D} input[name="hold_term_years"]', "35")
     page.click(f'{_D} button[type="submit"]')
     wait_for_htmx(page)
 
@@ -624,3 +625,46 @@ def test_a_loan_shared_by_two_properties_lists_them_in_its_drawer(
     shown = page.locator(table).inner_text()
     assert "Second Property" in shown and "All properties" in shown
     assert "One loan over 2 properties" in shown
+
+
+def test_a_variable_rate_loan_shows_its_cap_after_calculate(
+    logged_in_page: Page, base_url: str
+) -> None:
+    """FOLLOWUPS 285 slice 10: a computed deal's loan is switched to a
+    variable rate with a rate cap; after Calculate the cap is a cost line and
+    the loan's drawer states the most it can pay."""
+    from tests.e2e.seed import click_compute, create_seeded_deal
+
+    page = logged_in_page
+    suffix = uuid.uuid4().hex[:6]
+    model_id, _project = create_seeded_deal(
+        page, deal_name=f"E2E Variable Cap {suffix}", deal_type="acquisition"
+    )
+    modules = page.request.get(f"{base_url}/api/models/{model_id}/capital-modules").json()
+    loan = next(m for m in modules if m["vehicle_type"] == "debt")
+
+    row = f'{_D} [data-testid="variable-rate-row"]'
+    _open_sources_panel(page, base_url, model_id)
+    page.locator(f'tr[data-module-id="{loan["id"]}"]').first.click()
+    page.wait_for_selector(row, state="visible", timeout=10_000)
+    assert page.locator(f'{_D} [data-testid="variable-rate-result"]').count() == 0
+    page.click(f"{row} summary")
+    page.fill(f'{_D} [data-testid="vr-index_pct"]', "4")
+    page.fill(f'{_D} [data-testid="vr-spread_pct"]', "0.5")
+    page.fill(f'{_D} [data-testid="vr-cap_strike_pct"]', "5")
+    page.fill(f'{_D} [data-testid="vr-cap_term_years"]', "5")
+    page.fill(f'{_D} [data-testid="vr-cap_cost_pct"]', "1.5")
+    page.fill(f'{_D} [data-testid="vr-cap_escrow_pct"]', "125")
+    page.click(f'{_D} button[type="submit"]')
+    wait_for_htmx(page)
+    click_compute(page, model_id)
+
+    _open_sources_panel(page, base_url, model_id)
+    assert "Interest Rate Cap" in page.locator("#module-panel-content").inner_text()
+    page.locator(f'tr[data-module-id="{loan["id"]}"]').first.click()
+    result = f'{_D} [data-testid="variable-rate-result"]'
+    page.wait_for_selector(result, state="visible", timeout=10_000)
+    shown = page.locator(result).inner_text()
+    assert "4.50%" in shown and "5.50%" in shown          # pays 4% + 0.5%; capped at 5% + 0.5%
+    assert "The cap costs, at closing" in shown and "Set aside each year for the next cap" in shown
+    assert float(page.locator(f'{_D} input[name="source_interest_rate"]').input_value()) == 4.5
