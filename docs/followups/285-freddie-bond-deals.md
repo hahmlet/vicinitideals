@@ -590,7 +590,19 @@ AFTER THAT, in order:
      number to round (a loan covering all but a few dollars of the costs).
      Not caused by variable rate; any such deal could hit it. The return is
      now left blank there.
-   - STEPH 12-18 (eighth question) picked (d), IN PROGRESS. Offered after slice 10: (a) a
+   - Sharpened (Steph's eighth pick 12-18): BUILT 12-18, release pending.
+     (1) What the rate cap escrow still holds comes back the month the loan
+     is paid off: paid in, less one cap each time a cap ran out before then
+     (`cashflow._release_cap_escrows`, beside the reserve fund's release).
+     (2) An index typed by loan year (`index_later_years`): interest follows
+     it from year 2, never above the cap; the loan's size, the lender's
+     tests and money set aside at closing stay on the first year's rate; the
+     principal payments do not move. The loan is laid out month by month,
+     on the layout a replaced loan already used. Found while testing, NOT
+     fixed (not asked, rare): a deal held longer than its loan takes to pay
+     down (30+ years) keeps charging the level payment after the balance is
+     zero in the plain two-phase path; the month-by-month layout stops.
+   - STEPH 12-18 (eighth question) picked (d). Offered after slice 10: (a) a
      ready-made variable-rate bond template with Freddie's placeholder
      numbers; (b) the contractor variant of the four-building deal; (c) the
      OM broker email (item 268); (d) variable-rate refinements (the escrow

@@ -207,7 +207,11 @@ def parse_variable_rate_form(form) -> dict:
     typed). Normalised by the engine's own reader so the two never disagree."""
     from app.engines.variable_rate import read_variable_rate
 
-    raw: dict = {"index_label": str(form.get("source_vr_index_label") or "").strip()}
+    raw: dict = {
+        "index_label": str(form.get("source_vr_index_label") or "").strip(),
+        # Loan years 2 on, typed as figures separated by commas.
+        "index_later_years": str(form.get("source_vr_index_later_years") or ""),
+    }
     for key in _VARIABLE_RATE_FIELDS:
         value = _fd(str(form.get(f"source_vr_{key}") or "").replace(",", "").replace("%", "").strip())
         if value is not None:

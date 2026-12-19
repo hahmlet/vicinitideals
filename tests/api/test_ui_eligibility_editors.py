@@ -865,10 +865,12 @@ async def test_debt_drawer_sets_a_variable_rate_and_shows_what_the_cap_protects(
         "cap_strike_pct": 4.5, "cap_term_years": 5, "max_rate_pct": 4.6,
         "extra_interest_at_cap": "125000", "cap_cost": "150000", "escrow_annual": "37500",
         "test_rate_pct": 5.95, "max_rate_with_fees_pct": 5.2, "test_covers_cap": True,
+        "rates_by_year": [3.35, 3.6, 4.6], "highest_rate_pct": 4.6, "highest_year": 3,
     }
     shown = _debt_module(deal_model.id, label="Variable bonds", source={
         "interest_rate_pct": 3.35, "variable_rate": {"index_pct": 3.25, "spread_pct": 0.1,
-                                                     "cap_strike_pct": 4.5},
+                                                     "cap_strike_pct": 4.5,
+                                                     "index_later_years": [3.5, 6.0]},
         "variable_rate_result": result})
     plain = _debt_module(deal_model.id, label="Fixed loan", stack_position=2)
     session.add_all([shown, plain])
@@ -889,6 +891,9 @@ async def test_debt_drawer_sets_a_variable_rate_and_shows_what_the_cap_protects(
     assert "3.35%" in html and "index 3.25% + 0.10%" in html and "4.60%" in html
     assert "$125,000" in html and "$150,000" in html and "$37,500" in html
     assert "covers the capped rate with its fees (5.20%)" in html
+    assert 'data-testid="vr-index_later_years" value="3.5, 6.0"' in html
+    assert 'data-testid="vr-rates-by-year"' in html
+    assert "3.35%, 3.60%, 4.60%" in html and "highest 4.60% in year 3" in html
 
     html = await drawer(plain_id)
     assert 'data-testid="variable-rate-row"' in html
@@ -906,9 +911,10 @@ async def test_debt_drawer_sets_a_variable_rate_and_shows_what_the_cap_protects(
     row = await save(payments_section="1", source_vr_index_pct="4", source_vr_index_label="SIFMA",
                      source_vr_spread_pct="0.5", source_vr_cap_strike_pct="5",
                      source_vr_cap_term_years="5", source_vr_cap_cost_pct="1.5",
-                     source_vr_cap_escrow_pct="125")
+                     source_vr_cap_escrow_pct="125", source_vr_index_later_years="4.5, 5")
     assert row.source["variable_rate"] == {
-        "index_pct": 4.0, "index_label": "SIFMA", "spread_pct": 0.5, "cap_strike_pct": 5.0,
+        "index_pct": 4.0, "index_later_years": [4.5, 5.0],
+        "index_label": "SIFMA", "spread_pct": 0.5, "cap_strike_pct": 5.0,
         "cap_term_years": 5, "cap_cost_pct": 1.5, "cap_escrow_pct": 125.0}
     assert row.source["interest_rate_pct"] == 4.5
     rates = [p.get("io_rate_pct") or p.get("rate_pct")

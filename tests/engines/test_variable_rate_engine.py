@@ -26,8 +26,9 @@ CAP = {**INDEX, "cap_strike_pct": 5.0, "cap_term_years": 5, "cap_cost_pct": 1.5}
 CAP_LINE = f"Senior{CAP_LINE_SUFFIX}"
 
 
-async def _seed(session: AsyncSession, source_extra: dict, *, rate: float = 6.0):
-    """One coverage-sized loan paying down over 30 years, stored at ``rate``."""
+async def _seed(session: AsyncSession, source_extra: dict, *, rate: float = 6.0, legacy: bool = False):
+    """One coverage-sized loan paying down over 30 years, stored at ``rate``.
+    ``legacy`` = the older carry block with no typed schedule."""
     org, user = await seed_org(session)
     opp = await seed_opportunity(session, org, user, name="Variable rate")
     deal_model, inputs, _s, _o = await seed_deal_model_with_financials(session, opp, user)
@@ -42,8 +43,9 @@ async def _seed(session: AsyncSession, source_extra: dict, *, rate: float = 6.0)
         source={"amount": "3000000", "interest_rate_pct": rate, "amort_term_years": 30,
                 "hold_term_years": 30, "auto_size": True, "binding_constraint": "gap_fill",
                 "dscr_min": 1.20, **source_extra},
-        carry={"schedule": [{"label": "PI", "carry_type": "pi", "duration": {"type": "remainder"},
-                             "rate_pct": rate, "amort_term_years": 30}]},
+        carry=({"carry_type": "pi", "io_rate_pct": rate, "amort_term_years": 30} if legacy else
+               {"schedule": [{"label": "PI", "carry_type": "pi", "duration": {"type": "remainder"},
+                              "rate_pct": rate, "amort_term_years": 30}]}),
         exit_terms={"exit_type": "full_payoff", "trigger": "sale"},
         active_phase_start="acquisition", active_phase_end="exit",
     )
@@ -69,8 +71,8 @@ async def _compute(session: AsyncSession, deal_id, loan_id, project_id) -> dict:
             "amount": D(str(loan.source["amount"]))}
 
 
-async def _run(session: AsyncSession, source_extra: dict, *, rate: float = 6.0) -> dict:
-    ids = await _seed(session, source_extra, rate=rate)
+async def _run(session: AsyncSession, source_extra: dict, *, rate: float = 6.0, legacy: bool = False) -> dict:
+    ids = await _seed(session, source_extra, rate=rate, legacy=legacy)
     return {**await _compute(session, *ids), "ids": ids}
 
 
@@ -179,3 +181,104 @@ async def test_switching_it_off_keeps_the_rate_and_drops_the_rest(session: Async
         CashFlowLineItem.scenario_id == deal_id,
         CashFlowLineItem.label == f"Senior — {ESCROW_FEE_LABEL}",
     ))).scalars().all()
+
+
+async def _rows(session: AsyncSession, deal_id):
+    from app.models.cashflow import CashFlow
+
+    return list((await session.execute(
+        select(CashFlow).where(CashFlow.scenario_id == deal_id).order_by(CashFlow.period))).scalars())
+
+
+async def test_an_index_that_moves_changes_the_interest_and_nothing_else(session: AsyncSession) -> None:
+    """Year 1 at 4% + 0.5%; year 2 at 5% + 0.5%; year 3 on the index is 9%
+    but the cap holds it at 5% + 0.5%. The loan is the same size and pays
+    down the same way; from month 13 it pays one more point of interest."""
+    from app.engines.loan_schedule import PaymentTerms, build_loan_schedule
+
+    flat = await _run(session, {"variable_rate": CAP})
+    b = await _run(session, {"variable_rate": {**CAP, "index_later_years": [5.0, 9.0]}})
+    assert b["amount"] == flat["amount"]                      # sized on the first year's rate
+    assert b["source"]["interest_rate_pct"] == 4.5
+    result = b["source"]["variable_rate_result"]
+    assert result["rates_by_year"] == [4.5, 5.5, 5.5]
+    assert result["highest_rate_pct"] == 5.5 and result["highest_year"] == 2
+    assert "rates_by_year" not in flat["source"]["variable_rate_result"]
+
+    base, moved = await _rows(session, flat["ids"][0]), await _rows(session, b["ids"][0])
+    assert len(base) == len(moved)
+    paying = [i for i, r in enumerate(base) if D(str(r.debt_service)) > 0]
+    first = paying[0]
+    # The loan as planned on 4.5% over 30 years: its balance at the start of each month.
+    plan = build_loan_schedule(
+        principal=b["amount"], n_months=len(base), base_rate_pct=4.5, base_amort_years=30,
+        phases=[{"start_loan_month": 0, "end_loan_month": None, "carry_type": "pi",
+                 "rate_pct": 4.5, "amort_term_years": 30}], terms=PaymentTerms())
+    checked = 0
+    for i in paying:
+        loan_month = i - first
+        if loan_month >= 348:      # this deal is held as long as the loan pays down: stop before its last year
+            break
+        extra = D(str(moved[i].debt_service)) - D(str(base[i].debt_service))
+        if loan_month < 12:
+            assert abs(extra) < D("0.02"), (loan_month, extra)
+        else:
+            opening = plan.rows[loan_month - 1].balance_end
+            assert abs(extra - opening * D("0.01") / 12) < D("0.05"), (loan_month, extra)
+            checked += 1
+    assert checked >= 300
+
+
+async def test_what_the_cap_escrow_still_holds_comes_back_at_payoff(session: AsyncSession) -> None:
+    from app.models.cashflow import PeriodType
+
+    b = await _run(session, {"variable_rate": {**CAP, "cap_escrow_pct": 125}})
+    deal_id, amount = b["ids"][0], b["amount"]
+    rows = await _rows(session, deal_id)
+    sale = next(r for r in rows if r.period_type == PeriodType.exit)
+    items = list((await session.execute(select(CashFlowLineItem).where(
+        CashFlowLineItem.scenario_id == deal_id))).scalars())
+    paid_in = sum(D(str(i.net_amount)) for i in items
+                  if i.label == f"Senior — {ESCROW_FEE_LABEL}" and i.period <= sale.period)
+    back = [i for i in items if i.label == "Senior — Rate cap escrow handed back"]
+    assert len(back) == 1 and back[0].period == sale.period
+    # One cap bought each time five years ran out before the sale.
+    first = min(i.period for i in items if i.label == f"Senior — {ESCROW_FEE_LABEL}")
+    caps_bought = (sale.period - 1) // 60
+    assert first == 0 and back[0].adjustments["caps_bought"] == caps_bought
+    cap_cost = amount * D("0.015")
+    assert abs(D(str(back[0].net_amount)) - (paid_in - caps_bought * cap_cost)) < 1
+    assert D(str(back[0].net_amount)) > 0
+
+    # Set aside only half of each cap's cost: the escrow is spent, nothing comes back.
+    spent = await _run(session, {"variable_rate": {**CAP, "cap_escrow_pct": 50}})
+    none = (await session.execute(select(CashFlowLineItem).where(
+        CashFlowLineItem.scenario_id == spent["ids"][0],
+        CashFlowLineItem.label == "Senior — Rate cap escrow handed back"))).scalars().all()
+    assert caps_bought >= 1 and not none
+
+
+async def test_a_loan_with_no_typed_schedule_follows_a_moving_index_too(session: AsyncSession) -> None:
+    """The older carry block (no schedule): the same loan, the same first
+    year, one more point of interest from month 13."""
+    from app.engines.loan_schedule import PaymentTerms, build_loan_schedule
+
+    flat = await _run(session, {"variable_rate": CAP}, legacy=True)
+    b = await _run(session, {"variable_rate": {**CAP, "index_later_years": [5.0]}}, legacy=True)
+    assert b["amount"] == flat["amount"] and b["carry"]["io_rate_pct"] == 4.5
+    base, moved = await _rows(session, flat["ids"][0]), await _rows(session, b["ids"][0])
+    paying = [i for i, r in enumerate(base) if D(str(r.debt_service)) > 0]
+    plan = build_loan_schedule(
+        principal=b["amount"], n_months=len(base), base_rate_pct=4.5, base_amort_years=30,
+        phases=[{"start_loan_month": 0, "end_loan_month": None, "carry_type": "pi",
+                 "rate_pct": 4.5, "amort_term_years": 30}], terms=PaymentTerms())
+    checked = 0
+    for i in paying:
+        loan_month = i - paying[0]
+        if loan_month >= 120:
+            break
+        extra = D(str(moved[i].debt_service)) - D(str(base[i].debt_service))
+        want = D("0") if loan_month < 12 else plan.rows[loan_month - 1].balance_end * D("0.01") / 12
+        assert abs(extra - want) < D("0.05"), (loan_month, extra, want)
+        checked += 1
+    assert checked == 120

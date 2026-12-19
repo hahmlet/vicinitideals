@@ -117,3 +117,57 @@ def test_the_stored_result() -> None:
                         test_rate_pct=D("5.25"))
     assert bare["max_rate_pct"] is None and bare["extra_interest_at_cap"] is None
     assert bare["cap_cost"] == "0" and bare["escrow_annual"] == "0" and bare["test_covers_cap"] is None
+
+
+def test_an_index_that_moves_year_to_year() -> None:
+    terms = read_variable_rate({"variable_rate": {**FULL, "index_later_years": [3.5, 4.0, 9.0]}})
+    assert terms.as_dict()["index_later_years"] == [3.5, 4.0, 9.0]
+    # Year 1 on the first index; later years as typed, never above the cap; the last carries on.
+    assert [terms.pay_rate_for_year(y) for y in (1, 2, 3, 4, 5, 30)] == [
+        D("3.35"), D("3.6"), D("4.1"), D("4.6"), D("4.6"), D("4.6")]
+    assert terms.pay_rate_pct == D("3.35") and terms.moves
+    assert [terms.rate_shift(m) for m in (0, 11, 12, 24, 36, 400)] == [
+        D("0"), D("0"), D("0.25"), D("0.75"), D("1.25"), D("1.25")]
+    result = build_result(terms, amount=D("10000000"))
+    assert result["rates_by_year"] == [3.35, 3.6, 4.1, 4.6]
+    assert result["highest_rate_pct"] == 4.6 and result["highest_year"] == 4
+
+    # Typed as text; a figure that cannot be read drops the whole list.
+    typed = read_variable_rate({"variable_rate": {"index_pct": 3, "index_later_years": " 3.5, 4%; 4.5 "}})
+    assert typed.index_later_years == (D("3.5"), D("4"), D("4.5"))
+    assert read_variable_rate({"variable_rate": {"index_pct": 3, "index_later_years": "3.5, x"}}).index_later_years == ()
+    assert read_variable_rate({"variable_rate": {"index_pct": 3, "index_later_years": [3.5, 99]}}).index_later_years == ()
+    # The same index every year does not move the rate; nor does one held at the cap.
+    flat = read_variable_rate({"variable_rate": {"index_pct": 3, "index_later_years": [3, 3]}})
+    assert not flat.moves and "rates_by_year" not in build_result(flat, amount=D("1"))
+    held = read_variable_rate({"variable_rate": {"index_pct": 6, "cap_strike_pct": 4.5,
+                                                 "index_later_years": [7, 8]}})
+    assert not held.moves
+    assert not read_variable_rate({"variable_rate": FULL}).moves
+
+
+def test_caps_bought_before_the_loan_is_paid_off() -> None:
+    terms = read_variable_rate({"variable_rate": FULL})          # a cap lasts 5 years
+    assert [terms.renewals_before(m) for m in (0, 1, 60, 61, 120, 121, 180)] == [0, 0, 0, 1, 1, 2, 2]
+    assert read_variable_rate({"variable_rate": {"index_pct": 3}}).renewals_before(500) == 0
+
+
+def test_a_moving_rate_changes_the_interest_not_the_principal() -> None:
+    from app.engines.loan_schedule import PaymentTerms, build_loan_schedule
+
+    terms = read_variable_rate({"variable_rate": {"index_pct": 4, "index_later_years": [5, 3]}})
+    phases = [{"start_loan_month": 0, "end_loan_month": None, "carry_type": "pi",
+               "rate_pct": 4.0, "amort_term_years": 30}]
+
+    def lay_out(shift):
+        return build_loan_schedule(principal=D("1000000"), phases=phases, n_months=48,
+                                   base_rate_pct=4.0, base_amort_years=30, terms=PaymentTerms(),
+                                   rate_shift=shift)
+
+    flat, moved = lay_out(None), lay_out(terms.rate_shift)
+    assert [r.principal_paid for r in moved.rows] == [r.principal_paid for r in flat.rows]
+    assert [r.balance_end for r in moved.rows] == [r.balance_end for r in flat.rows]
+    for r_flat, r_moved in zip(flat.rows, moved.rows):
+        opening = r_flat.balance_end + r_flat.principal_paid
+        points = D("0") if r_flat.loan_month < 12 else D("1") if r_flat.loan_month < 24 else D("-1")
+        assert abs(r_moved.interest_paid - r_flat.interest_paid - opening * points / 1200) < D("0.01")
