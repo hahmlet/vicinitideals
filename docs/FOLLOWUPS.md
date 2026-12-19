@@ -106,6 +106,7 @@ the full one.)
 
 ### 1c. The rest, most urgent first (dated items first)
 294. [Claude] [Steph: two confirms] [scan: maybe] **Open tails carried from items closed at rel20b (257, 194, 260)** -- Gresham boundary confirm, ~40 street-class lost greens never read, Wilsonville C1 confirm. [file](followups/294-tails-from-closed-items.md)
+295. [Claude] [scan: NO] **Pool finish forecast undercounted rel21b (96 → 170 work-hours in one run)** -- OPEN 12-18: find why the total grew; fix or widen the range. [file](followups/295-pool-forecast-undercounts.md)
 
 86. [Claude] [Steph: (B) unattributed rulings] [scan: NO] **Agents could not recall a property ruling** -- A, B, C1, C2 merged and live (CI1 live in run 124); Hillsboro SCR now in the register (2026-11-09-hillsboro-scr-side-max-both); (B) leftovers (Tigard MUR, Portland total-turn, Milwaukie aisle) wait on Steph; RICAP MP5/MP4/TA9 ruled out (drive-street-ricap 68b1523f8, rel18); DLCD watch weekly. [file](followups/86-ruling-recall.md)
 2. [Claude] [scan: YES] **Neighbour zoning per lot line -- (a) LIVE (run 124); (c) RE-COUNTED 11-18: 3,666 lots lean on an unknown neighbour fact, 53 green and all 53 pass under both answers -- closed; (d) guard done, CI2 on hold; (e) parked. [file](followups/2-neighbour-zoning.md)
