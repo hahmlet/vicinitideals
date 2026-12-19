@@ -747,3 +747,5 @@ AFTER THAT, in order:
    Offered 12-19 after it: (a) the OM broker email (item 268); (b) a
    ready-made variable-rate bond template; (c) letting one building's
    extra money pass to the others in a pooled deal.
+   STEPH 12-19 (eleventh question) picked (c), "Pass extra money between
+   buildings": in progress.
