@@ -747,6 +747,13 @@ _F: tuple[FieldDef, ...] = (
         "GREEN, never failed, and a lot off the maps is read as `conditional`. "
         "Sandy reads it off its traced TSP Figure 13 and its bus routes, with "
         "no district (SDC 17.82.10; flats/geom/pdx_transit.py front_max_map). "
+        "`transit_or_district_settled`: `transit_or_district`, where the code "
+        "leaves no relief once its owed streets are settled (Portland RM1-RM4 "
+        "and RX, 33.120.220.C.1.b-c; the open porch it counts is one the pod "
+        "lacks): a building beyond the maximum on a street owed with no "
+        "choice left -- one transit street outside a district, two meeting "
+        "at a corner, every street of a corner or one-street lot in one -- "
+        "fails; every other lot reads as `transit_or_district`. "
         "`transit_else_one`: the lot's transit streets on the same map, or "
         "where it fronts none, one street of the applicant's choosing "
         "(Portland CE outside a Pedestrian District, 33.130.215.C.2.d): a "
@@ -764,6 +771,7 @@ _F: tuple[FieldDef, ...] = (
             "corner_every",
             "conditional",
             "transit_or_district",
+            "transit_or_district_settled",
             "transit_else_one",
         ),
     ),

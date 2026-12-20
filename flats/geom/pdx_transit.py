@@ -290,6 +290,23 @@ class Districts:
         """The districts ``geom`` lies in or touches, by name."""
         return tuple(n for n, g in zip(self.names, self.shapes, strict=True) if g.intersects(geom))
 
+    def inside(self, geom: Any) -> bool:
+        """Whether ``geom`` lies within the districts, short of a sliver
+        (:data:`INSIDE_SHARE` of its area) a boundary drawn a little off the
+        lot line leaves outside. A lot that only touches one may lie outside
+        it, where the code reads it otherwise (PCC 33.120.220.C.1.b-c)."""
+        from shapely.ops import unary_union
+
+        hit = [g for g in self.shapes if g.intersects(geom)]
+        if not hit or geom.is_empty or geom.area <= 0:
+            return False
+        return geom.difference(unary_union(hit)).area <= INSIDE_SHARE * geom.area
+
+
+#: The share of a lot's area that may lie outside a Pedestrian District for
+#: the lot still to be read as in it (:meth:`Districts.inside`).
+INSIDE_SHARE = 0.005
+
 
 @lru_cache(maxsize=None)
 def load_districts(file: str = PEDESTRIAN) -> Districts:
@@ -372,6 +389,23 @@ def front_max_reach(
         else:
             out.append(not (fronted and all(_behind_only(tm, e, fronted, lot) for e in chain)))
     return tuple(out), hidden
+
+
+#: A street read TRANSIT only on Regional Transitway segments is a transit
+#: street only where it is not also a Regional Trafficway (33.910.030,
+#: ``33.910/33.910.030.txt#L1014-L1017``), which the map does not say.
+RT_ALONE = "(Regional Transitway)"
+
+
+def certain_transit(tm: TransitMap, chain: Sequence[Any]) -> bool:
+    """Whether a street (``chain``) the map reads TRANSIT is a transit street
+    on every reading: one of its lines fronts a segment classed other than a
+    Regional Transitway alone (:data:`RT_ALONE`)."""
+    for e in chain:
+        reading, hits = tm.line(e)
+        if reading == TRANSIT and any(not tm.words[i].endswith(RT_ALONE) for i in hits):
+            return True
+    return False
 
 
 def front_max_classes(

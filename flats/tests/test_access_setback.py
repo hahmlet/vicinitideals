@@ -302,3 +302,143 @@ def test_no_lane_and_no_court_keeps_the_hold(corpus, policies) -> None:  # noqa:
     s = _beside(corpus, policies, _lot(corner=True, south_clear=True), _box(15, 10, 35, 70))
     s = dataclasses.replace(s, lot=dataclasses.replace(s.lot, lot_geom=None))
     assert drive_setback_checked(s, policy=policy, relief=relief) is s
+
+
+# --- the street's class and the transit-street exception (pdx-corner-reads) --
+#
+# 33.130.215.B.1.b reaches a line "across a local service street" and "The
+# setbacks do not apply ... on or within 100 feet of a transit street" (L19-L20).
+# 33.910.030: a Local Service Street is a Local Service Traffic Street in the
+# TSP (#L995-L996); a Street is a right-of-way (#L1010). The TSP traffic rank
+# (street_class_portland: LS 0, higher above) and the transit map read both.
+
+PLACE = access_setback.place_for(PDX, "CM2")
+
+
+def _p(ring):
+    from shapely.geometry import Polygon
+
+    return Polygon(ring)
+
+
+LANE_P = _p(LANE)
+
+
+def _ranked(*, south_rank=None, east_rank=None) -> LotEdges:
+    lot = _lot(corner=True)
+    south, east, *rest = lot.edges
+    return dataclasses.replace(
+        lot,
+        edges=(
+            dataclasses.replace(south, street_rank=south_rank),
+            dataclasses.replace(east, street_rank=east_rank),
+            *rest,
+        ),
+    )
+
+
+def _transit_east(monkeypatch, code: str = "TA") -> None:
+    """The east street (x = 100) is on the transit map as ``code``."""
+    from shapely.geometry import LineString
+
+    from flats.geom import pdx_transit as pt
+    from flats.tests.test_pdx_transit import _map
+
+    tm = _map((LineString([(120, -400), (120, 500)]), "NE TEST AVE", code))
+    monkeypatch.setattr(pt, "front_max_map", lambda j: (tm, pt.NO_DISTRICTS) if j == "portland" else None)
+
+
+def test_the_yaml_holds_the_two_readings() -> None:
+    assert PLACE is not None
+    assert PLACE.local_rank == 0
+    assert PLACE.transit_ft == 100
+    assert PLACE.transit_map == "portland"
+    from pathlib import Path
+
+    docs = Path(access_setback.__file__).resolve().parents[1] / "provenance" / "docs"
+    defs = (docs / "or/multnomah/portland/33.910/33.910.030.txt").read_text(encoding="utf-8").splitlines()
+    assert "A street that is a Local Service Traffic Street" in defs[995]
+    assert defs[1009].strip().startswith("•    Street. A right-of-way")
+    setbacks = (docs / "or/multnomah/portland/33.130/33.130.215.txt").read_text(encoding="utf-8").splitlines()
+    assert "or on or within 100 feet of a transit street" in setbacks[19]
+
+
+def test_a_street_ranked_above_local_service_carries_no_bar() -> None:
+    lot = _ranked(south_rank=1)
+    south = lot.edges[0]
+    assert access_setback.unbarred(south, PLACE)
+    assert not access_setback.barred_lines(lot, LANE_P, 5.0, PLACE)
+    # Local Service, or unranked, keeps it; and without the place, as before.
+    assert access_setback.barred_lines(_ranked(south_rank=0), LANE_P, 5.0, PLACE)
+    assert access_setback.barred_lines(_ranked(), LANE_P, 5.0, PLACE)
+    assert access_setback.barred_lines(lot, LANE_P, 5.0)
+
+
+def test_every_street_ranked_or_clear_lifts_the_screens_hold() -> None:
+    from flats.ingest.quadfit import streets_across_clear
+
+    assert streets_across_clear(_ranked(south_rank=1, east_rank=2), PDX, "CM2")
+    assert not streets_across_clear(_ranked(south_rank=1, east_rank=0), PDX, "CM2")
+    assert not streets_across_clear(_ranked(south_rank=1), PDX, "CM2")
+    # Another place reads no rank.
+    assert not streets_across_clear(_ranked(south_rank=1, east_rank=2), "or/multnomah/gresham", "CM2")
+
+
+def test_a_crossing_within_100_ft_of_the_lots_transit_street_is_free(monkeypatch) -> None:
+    _transit_east(monkeypatch)
+    lot = _lot(corner=True)
+    # The lane crosses the south line 78 to 90 ft from the east line.
+    assert not access_setback.barred_lines(lot, LANE_P, 5.0, PLACE)
+    # The east line itself is on the transit street: within 0 ft.
+    assert not access_setback.barred_lines(lot, _p(_box(80, 0, 97, 60)), 5.0, PLACE)
+    # The entry: the lane stops 5 ft short of the south line.
+    short = _box(10, 5, 22, 60)
+    assert access_setback.entry_clear(lot, _p(short), lot.edges[0], PLACE)
+
+
+def test_a_crossing_past_100_ft_of_the_transit_street_stays_barred(monkeypatch) -> None:
+    _transit_east(monkeypatch)
+    wide = LotEdges(
+        Tier.corner,
+        (
+            _edge(0, 0, 200, 0, EdgeClass.front),
+            _edge(200, 0, 200, 100, EdgeClass.front),
+            _edge(200, 100, 0, 100, EdgeClass.rear),
+            _edge(0, 100, 0, 0, EdgeClass.side),
+        ),
+        (90.0, 0.0),
+        300.0,
+        1.0,
+    )
+    # The transit street now runs along x = 200; the lane is 178-190 ft off it.
+    from shapely.geometry import LineString
+
+    from flats.geom import pdx_transit as pt
+    from flats.tests.test_pdx_transit import _map
+
+    tm = _map((LineString([(220, -400), (220, 500)]), "NE TEST AVE", "TA"))
+    monkeypatch.setattr(pt, "front_max_map", lambda j: (tm, pt.NO_DISTRICTS))
+    assert access_setback.barred_lines(wide, LANE_P, 5.0, PLACE)
+    assert not access_setback.entry_clear(wide, _p(_box(10, 5, 22, 60)), wide.edges[0], PLACE)
+    # A lane straddling the 100 ft line is barred too: every point must be in.
+    assert access_setback.barred_lines(wide, _p(_box(95, 0, 107, 60)), 5.0, PLACE)
+    assert not access_setback.barred_lines(wide, _p(_box(105, 0, 117, 60)), 5.0, PLACE)
+
+
+def test_a_regional_transitway_alone_frees_nothing(monkeypatch) -> None:
+    # 33.910.030 #L1017: a Regional Transitway counts only where it is not
+    # also a Regional Trafficway, which the map does not say.
+    _transit_east(monkeypatch, code="RT")
+    assert access_setback.barred_lines(_lot(corner=True), LANE_P, 5.0, PLACE)
+
+
+def test_the_hold_lifts_on_a_lane_near_the_transit_street(corpus, policies, monkeypatch) -> None:  # noqa: F811
+    from flats.ingest.quadfit import drive_setback_checked
+
+    _transit_east(monkeypatch)
+    policy, relief = policies
+    s = _held(corpus, policies, _lot(corner=True), lane=_box(10, 5, 22, 60))
+    got = drive_setback_checked(s, policy=policy, relief=relief)
+    assert got.facts.drive_setback_lane_clear is True
+    assert not _drive_flags(got)
+    assert not flags(access_setback.checked(got))

@@ -8808,12 +8808,20 @@ zones:
       # street frontages (C.1.b); in one, on all street frontages (C.1.c).
       # Where two or more transit streets reach, the code takes the
       # highest classification or the applicant's choice, which nothing
-      # here reads, so every such street is measured and a miss is never
-      # failed, only held out of GREEN: an open porch counted with the
-      # facade (C.1.a(3)) and the applicant's choice can both clear it.
-      # The flag-lot exemption (C.2.a, #L138-L139) is not taken: it would
-      # only lift a hold, and flag lots are held on their own facts.
-      value: transit_or_district
+      # here reads, so every such street is measured and a miss is held
+      # out of GREEN. `_settled` (pdx-corner-reads 2026-12-19): where the
+      # code leaves no choice -- one transit street outside a district
+      # (C.1.b(1), #L99-L100), two meeting at a corner (C.1.b(3),
+      # #L106-L107), every street of a one-street or corner lot inside one
+      # (C.1.c, #L109-L110), or the settled highest-classed streets of a
+      # through or three-street lot there (#L111-L117) -- a miss fails: the
+      # open porch C.1.a(3) counts with the facade (#L86-L96) is one the
+      # pod lacks (2026-11-08-no-porch-end-door; coordinator call
+      # 2026-12-19-pdx-front-max-settled-miss-red-coordinator-call).
+      # Flag lots are exempt (C.2.a, #L138-L139): a lot not read an
+      # ordinary lot (pdx_flag_lot False) is never settled, only held
+      # (flats/ingest/quadfit.py front_max_settled).
+      value: transit_or_district_settled
       quote: "or/multnomah/portland/33.120/33.120.220.txt#L76-L78,L97-L117"
       via: "or/multnomah/portland/33.120/33.120.206.txt#L25-L26,L58-L61"
     setback_front_ft:
@@ -9214,12 +9222,20 @@ zones:
       # street frontages (C.1.b); in one, on all street frontages (C.1.c).
       # Where two or more transit streets reach, the code takes the
       # highest classification or the applicant's choice, which nothing
-      # here reads, so every such street is measured and a miss is never
-      # failed, only held out of GREEN: an open porch counted with the
-      # facade (C.1.a(3)) and the applicant's choice can both clear it.
-      # The flag-lot exemption (C.2.a, #L138-L139) is not taken: it would
-      # only lift a hold, and flag lots are held on their own facts.
-      value: transit_or_district
+      # here reads, so every such street is measured and a miss is held
+      # out of GREEN. `_settled` (pdx-corner-reads 2026-12-19): where the
+      # code leaves no choice -- one transit street outside a district
+      # (C.1.b(1), #L99-L100), two meeting at a corner (C.1.b(3),
+      # #L106-L107), every street of a one-street or corner lot inside one
+      # (C.1.c, #L109-L110), or the settled highest-classed streets of a
+      # through or three-street lot there (#L111-L117) -- a miss fails: the
+      # open porch C.1.a(3) counts with the facade (#L86-L96) is one the
+      # pod lacks (2026-11-08-no-porch-end-door; coordinator call
+      # 2026-12-19-pdx-front-max-settled-miss-red-coordinator-call).
+      # Flag lots are exempt (C.2.a, #L138-L139): a lot not read an
+      # ordinary lot (pdx_flag_lot False) is never settled, only held
+      # (flats/ingest/quadfit.py front_max_settled).
+      value: transit_or_district_settled
       quote: "or/multnomah/portland/33.120/33.120.220.txt#L76-L78,L97-L117"
     setback_front_ft:
       value: 10
@@ -9639,12 +9655,20 @@ zones:
       # street frontages (C.1.b); in one, on all street frontages (C.1.c).
       # Where two or more transit streets reach, the code takes the
       # highest classification or the applicant's choice, which nothing
-      # here reads, so every such street is measured and a miss is never
-      # failed, only held out of GREEN: an open porch counted with the
-      # facade (C.1.a(3)) and the applicant's choice can both clear it.
-      # The flag-lot exemption (C.2.a, #L138-L139) is not taken: it would
-      # only lift a hold, and flag lots are held on their own facts.
-      value: transit_or_district
+      # here reads, so every such street is measured and a miss is held
+      # out of GREEN. `_settled` (pdx-corner-reads 2026-12-19): where the
+      # code leaves no choice -- one transit street outside a district
+      # (C.1.b(1), #L99-L100), two meeting at a corner (C.1.b(3),
+      # #L106-L107), every street of a one-street or corner lot inside one
+      # (C.1.c, #L109-L110), or the settled highest-classed streets of a
+      # through or three-street lot there (#L111-L117) -- a miss fails: the
+      # open porch C.1.a(3) counts with the facade (#L86-L96) is one the
+      # pod lacks (2026-11-08-no-porch-end-door; coordinator call
+      # 2026-12-19-pdx-front-max-settled-miss-red-coordinator-call).
+      # Flag lots are exempt (C.2.a, #L138-L139): a lot not read an
+      # ordinary lot (pdx_flag_lot False) is never settled, only held
+      # (flats/ingest/quadfit.py front_max_settled).
+      value: transit_or_district_settled
       quote: "or/multnomah/portland/33.120/33.120.220.txt#L76-L78,L97-L117"
       variants:
         # East Corridor 122nd Avenue subdistrict (33.521.300.C, reread-gaps
@@ -10031,12 +10055,20 @@ zones:
       # street frontages (C.1.b); in one, on all street frontages (C.1.c).
       # Where two or more transit streets reach, the code takes the
       # highest classification or the applicant's choice, which nothing
-      # here reads, so every such street is measured and a miss is never
-      # failed, only held out of GREEN: an open porch counted with the
-      # facade (C.1.a(3)) and the applicant's choice can both clear it.
-      # The flag-lot exemption (C.2.a, #L138-L139) is not taken: it would
-      # only lift a hold, and flag lots are held on their own facts.
-      value: transit_or_district
+      # here reads, so every such street is measured and a miss is held
+      # out of GREEN. `_settled` (pdx-corner-reads 2026-12-19): where the
+      # code leaves no choice -- one transit street outside a district
+      # (C.1.b(1), #L99-L100), two meeting at a corner (C.1.b(3),
+      # #L106-L107), every street of a one-street or corner lot inside one
+      # (C.1.c, #L109-L110), or the settled highest-classed streets of a
+      # through or three-street lot there (#L111-L117) -- a miss fails: the
+      # open porch C.1.a(3) counts with the facade (#L86-L96) is one the
+      # pod lacks (2026-11-08-no-porch-end-door; coordinator call
+      # 2026-12-19-pdx-front-max-settled-miss-red-coordinator-call).
+      # Flag lots are exempt (C.2.a, #L138-L139): a lot not read an
+      # ordinary lot (pdx_flag_lot False) is never settled, only held
+      # (flats/ingest/quadfit.py front_max_settled).
+      value: transit_or_district_settled
       quote: "or/multnomah/portland/33.120/33.120.220.txt#L76-L78,L97-L117"
     setback_front_ft:
       value: 5
@@ -10344,12 +10376,20 @@ zones:
       # street frontages (C.1.b); in one, on all street frontages (C.1.c).
       # Where two or more transit streets reach, the code takes the
       # highest classification or the applicant's choice, which nothing
-      # here reads, so every such street is measured and a miss is never
-      # failed, only held out of GREEN: an open porch counted with the
-      # facade (C.1.a(3)) and the applicant's choice can both clear it.
-      # The flag-lot exemption (C.2.a, #L138-L139) is not taken: it would
-      # only lift a hold, and flag lots are held on their own facts.
-      value: transit_or_district
+      # here reads, so every such street is measured and a miss is held
+      # out of GREEN. `_settled` (pdx-corner-reads 2026-12-19): where the
+      # code leaves no choice -- one transit street outside a district
+      # (C.1.b(1), #L99-L100), two meeting at a corner (C.1.b(3),
+      # #L106-L107), every street of a one-street or corner lot inside one
+      # (C.1.c, #L109-L110), or the settled highest-classed streets of a
+      # through or three-street lot there (#L111-L117) -- a miss fails: the
+      # open porch C.1.a(3) counts with the facade (#L86-L96) is one the
+      # pod lacks (2026-11-08-no-porch-end-door; coordinator call
+      # 2026-12-19-pdx-front-max-settled-miss-red-coordinator-call).
+      # Flag lots are exempt (C.2.a, #L138-L139): a lot not read an
+      # ordinary lot (pdx_flag_lot False) is never settled, only held
+      # (flats/ingest/quadfit.py front_max_settled).
+      value: transit_or_district_settled
       quote: "or/multnomah/portland/33.120/33.120.220.txt#L76-L78,L97-L117"
       via: "or/multnomah/portland/33.120/33.120.206.txt#L25-L26,L58-L61"
     setback_front_ft:
@@ -11366,8 +11406,11 @@ zones:
       # was read clear across (flats.score.screen.drive_setback_held). One
       # street and no corner is the exception's own case; an alley-fed
       # court crosses no street setback. The TSP class and the 100 ft
-      # transit-street exception are not read -- every street local, the
-      # tight side, as for the setback itself. FOLLOWUPS 222.
+      # transit-street exception are read where the city's maps answer
+      # them (pdx-corner-reads 2026-12-19; flats/config/access_setback.yaml
+      # local_rank, transit_ft): a street ranked above Local Service bars
+      # nothing, nor a crossing on or within 100 ft of the lot's own transit
+      # street line; an unread street is local, the tight side. FOLLOWUPS 222.
       value: true
       cite: PCC 33.130.215.B.1.b(1)-(2), vehicle access through the setback facing an RF-RM2 or RMP zone across a local service street
       quote: "or/multnomah/portland/33.130/33.130.215.txt#L19-L20,L23,L28"
@@ -11852,8 +11895,11 @@ zones:
       # was read clear across (flats.score.screen.drive_setback_held). One
       # street and no corner is the exception's own case; an alley-fed
       # court crosses no street setback. The TSP class and the 100 ft
-      # transit-street exception are not read -- every street local, the
-      # tight side, as for the setback itself. FOLLOWUPS 222.
+      # transit-street exception are read where the city's maps answer
+      # them (pdx-corner-reads 2026-12-19; flats/config/access_setback.yaml
+      # local_rank, transit_ft): a street ranked above Local Service bars
+      # nothing, nor a crossing on or within 100 ft of the lot's own transit
+      # street line; an unread street is local, the tight side. FOLLOWUPS 222.
       value: true
       cite: PCC 33.130.215.B.1.b(1)-(2), vehicle access through the setback facing an RF-RM2 or RMP zone across a local service street
       quote: "or/multnomah/portland/33.130/33.130.215.txt#L19-L20,L23,L28"
@@ -12307,8 +12353,11 @@ zones:
       # was read clear across (flats.score.screen.drive_setback_held). One
       # street and no corner is the exception's own case; an alley-fed
       # court crosses no street setback. The TSP class and the 100 ft
-      # transit-street exception are not read -- every street local, the
-      # tight side, as for the setback itself. FOLLOWUPS 222.
+      # transit-street exception are read where the city's maps answer
+      # them (pdx-corner-reads 2026-12-19; flats/config/access_setback.yaml
+      # local_rank, transit_ft): a street ranked above Local Service bars
+      # nothing, nor a crossing on or within 100 ft of the lot's own transit
+      # street line; an unread street is local, the tight side. FOLLOWUPS 222.
       value: true
       cite: PCC 33.130.215.B.1.b(1)-(2), vehicle access through the setback facing an RF-RM2 or RMP zone across a local service street
       quote: "or/multnomah/portland/33.130/33.130.215.txt#L19-L20,L23,L28"
@@ -12329,7 +12378,15 @@ zones:
       # clear is held, a lot whose every street it reads clear owes the
       # maximum on any one, and a lot in or touching a district is held on
       # every street. A building beyond it fails only where it misses on
-      # every street (FOLLOWUPS 58, 2026-11-29).
+      # every street (FOLLOWUPS 58, 2026-11-29) -- or, since pdx-corner-reads
+      # (2026-12-19), where the map settles the owed streets with no choice
+      # left and it misses on one of them: one or two transit streets
+      # outside a district, the rest read clear (C.2.d, #L88-L90), or every
+      # street of a one-street or corner lot inside one (C.2.c, #L84). The
+      # open porch C.2.e counts (#L93-L101) is one the pod lacks
+      # (2026-11-08-no-porch-end-door; coordinator call
+      # 2026-12-19-pdx-front-max-settled-miss-red-coordinator-call;
+      # flats/ingest/quadfit.py front_max_settled).
       value: transit_else_one
       quote: "or/multnomah/portland/33.130/33.130.215.txt#L84-L92"
       variants:
@@ -12653,8 +12710,11 @@ zones:
       # was read clear across (flats.score.screen.drive_setback_held). One
       # street and no corner is the exception's own case; an alley-fed
       # court crosses no street setback. The TSP class and the 100 ft
-      # transit-street exception are not read -- every street local, the
-      # tight side, as for the setback itself. FOLLOWUPS 222.
+      # transit-street exception are read where the city's maps answer
+      # them (pdx-corner-reads 2026-12-19; flats/config/access_setback.yaml
+      # local_rank, transit_ft): a street ranked above Local Service bars
+      # nothing, nor a crossing on or within 100 ft of the lot's own transit
+      # street line; an unread street is local, the tight side. FOLLOWUPS 222.
       value: true
       cite: PCC 33.130.215.B.1.b(1)-(2), vehicle access through the setback facing an RF-RM2 or RMP zone across a local service street
       quote: "or/multnomah/portland/33.130/33.130.215.txt#L19-L20,L23,L28"

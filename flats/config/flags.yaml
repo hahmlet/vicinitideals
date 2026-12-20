@@ -1037,7 +1037,7 @@ types:
     approved_on: null
     raised_from: [FACT_UNOBSERVED]
   MEASURE-DRIVE-SETBACK-STREET:
-    description: "The code bars a driveway through the street setback that faces a residential zone across the street unless that street is the lot's only frontage; this lot has more than one street (or its streets were not measured), not every one is read clear across, and the drawn drive lane and court were not measured clear of every street line not read clear across (no lane drawn, or one comes within the setback; holds-pdx 2026-12-05)"
+    description: "The code bars a driveway through the street setback that faces a residential zone across the street unless that street is the lot's only frontage; this lot has more than one street (or its streets were not measured), not every one is read clear across or ranked above a local service street, and the drawn drive lane and court were not measured clear of every street line still barred (no lane drawn, or one comes within the setback; a crossing on or within 100 ft of the lot's own transit street line is free; holds-pdx 2026-12-05, pdx-corner-reads 2026-12-19)"
     kind: categorical
     risk: possible
     severity: 6
@@ -1157,7 +1157,7 @@ types:
     approved_on: null
     raised_from: [FACT_UNOBSERVED]
   MEASURE-FRONT-MAX-STREET:
-    description: "The drawn building stands within the maximum front setback on one reading and beyond it on another: which of the lot's streets the code holds it to, how much of the facade must stand within it, or a sidewalk easement the distance may be measured from decides. Portland commercial lots on parallel streets (a through lot) or on three or more streets owe only the highest-classed street where the transit map settles it (33.130.215.C.2.c, holds-pdx 2026-12-05); a corner still owes both"
+    description: "The drawn building stands within the maximum front setback on one reading and beyond it on another: which of the lot's streets the code holds it to, how much of the facade must stand within it, or a sidewalk easement the distance may be measured from decides. Portland commercial lots on parallel streets (a through lot) or on three or more streets owe only the highest-classed street where the transit map settles it (33.130.215.C.2.c, holds-pdx 2026-12-05); a corner still owes both. Where the maps leave no choice of street (Portland RM, RX and CE), a miss fails rather than holds (pdx-corner-reads 2026-12-19)"
     kind: categorical
     risk: possible
     severity: 6

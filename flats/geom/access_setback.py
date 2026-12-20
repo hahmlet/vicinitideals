@@ -10,12 +10,16 @@ The 2026-11-27 green check could not tell on CM2 and CE corner lots, because
 nothing asked which street line the drawn lane crossed.
 
 A street line is reached unless the envelope's own reading of the same
-setback found it clear (:attr:`flats.geom.edges.Edge.across_clear`); the
-street's class and the transit-street exception are not read, so a lane in a
-reached setback on a lot with more than one frontage is YELLOW with
-:data:`FLAG`, never RED and never moved toward GREEN. A lot with one frontage,
-a lane fed from an alley, or a lot in a zone the place does not list is
-unchanged. The figures live in ``flats/config/access_setback.yaml``.
+setback found it clear (:attr:`flats.geom.edges.Edge.across_clear`), or the
+city's traffic map ranks its street above Local Service
+(:attr:`Place.local_rank`, :func:`unbarred`). Where the drive crosses a
+reached line, the crossing is clear when every point of it lies on or within
+the place's distance of a transit street the lot itself fronts
+(:attr:`Place.transit_ft`, :func:`free_zone`; pdx-corner-reads 2026-12-19).
+A lane in a reached setback on a lot with more than one frontage is YELLOW
+with :data:`FLAG`, never RED and never moved toward GREEN. A lot with one
+frontage, a lane fed from an alley, or a lot in a zone the place does not
+list is unchanged. The figures live in ``flats/config/access_setback.yaml``.
 """
 
 from __future__ import annotations
@@ -50,6 +54,13 @@ class Place:
     depth_ft: float
     quote: str
     unmeasured: str
+    #: A street line whose TSP traffic rank is known and above this is not on
+    #: a local service street: no setback, no bar (None: not read).
+    local_rank: int | None = None
+    #: The setback does not apply on or within this distance of a transit
+    #: street (None: not read), on the transit map of ``transit_map``.
+    transit_ft: float | None = None
+    transit_map: str | None = None
 
 
 @functools.lru_cache(maxsize=1)
@@ -65,6 +76,9 @@ def load(path: Path = CONFIG) -> dict[str, Place]:
             depth_ft=float(body["depth_ft"]),
             quote=str(body["quote"]),
             unmeasured=" ".join(str(body.get("unmeasured") or "").split()),
+            local_rank=None if body.get("local_rank") is None else int(body["local_rank"]),
+            transit_ft=None if body.get("transit_ft") is None else float(body["transit_ft"]),
+            transit_map=None if body.get("transit_map") is None else str(body["transit_map"]),
         )
     return out
 
@@ -82,23 +96,129 @@ def place_for(layer_id: str | None, zone: str | None) -> Place | None:
     return got
 
 
-def barred_lines(edges: LotEdges, lane: Any, depth_ft: float) -> tuple[Edge, ...]:
+def unbarred(e: Edge, place: Place | None) -> bool:
+    """Whether no part of street line ``e`` carries the setback: it is read
+    clear of the zones the setback names across the street
+    (:attr:`Edge.across_clear`), or the city's traffic map ranks its street
+    above Local Service (:attr:`Place.local_rank`; Portland 33.910.030, a
+    Local Service Street is a Local Service Traffic Street in the TSP).
+    An unranked street is not cleared: the tight side."""
+    if e.across_clear:
+        return True
+    if place is None or place.local_rank is None or e.street_rank is None:
+        return False
+    return e.street_rank > place.local_rank
+
+
+#: The word a Regional Transitway alone carries on Portland's transit map; it
+#: is a transit street only where it is not also a Regional Trafficway
+#: (33.910.030), which the map does not say, so it frees nothing.
+_RT_ALONE = "(Regional Transitway)"
+
+
+def transit_lines(edges: LotEdges, place: Place | None) -> tuple[Any, ...]:
+    """The lot's own street lines the place's transit map reads TRANSIT
+    (:meth:`flats.geom.pdx_transit.TransitMap.line`), each a LineString;
+    a line fronting only a Regional Transitway is left out. Empty where
+    the place reads no transit exception or no map serves it."""
+    if place is None or place.transit_ft is None or place.transit_map is None:
+        return ()
+    from shapely.geometry import LineString
+
+    from flats.geom import pdx_transit
+
+    got = pdx_transit.front_max_map(place.transit_map)
+    if got is None:
+        return ()
+    tm = got[0]
+    out = []
+    for e in edges.edges:
+        if e.cls not in _STREET or e.alley:
+            continue
+        reading, hits = tm.line(e)
+        if reading != pdx_transit.TRANSIT:
+            continue
+        if hits and all(tm.words[i].endswith(_RT_ALONE) for i in hits):
+            continue
+        out.append(LineString(((e.x1, e.y1), (e.x2, e.y2))))
+    return tuple(out)
+
+
+def free_zone(edges: LotEdges, place: Place | None) -> Any | None:
+    """The ground on or within :attr:`Place.transit_ft` of the lot's own
+    transit street lines (:func:`transit_lines`), where the setback does not
+    apply (Portland 33.130.215.B.1.b: "on or within 100 feet of a transit
+    street"); None where there is none."""
+    lines = transit_lines(edges, place)
+    if not lines:
+        return None
+    from shapely.ops import unary_union
+
+    assert place is not None and place.transit_ft is not None
+    return unary_union([g.buffer(place.transit_ft) for g in lines])
+
+
+def _freed(line: Any, reach: Any, free: Any | None) -> bool:
+    """Whether the stretch of street line ``line`` within ``reach`` (the
+    drive part, buffered) lies wholly in ``free``."""
+    if free is None:
+        return False
+    touched = line.intersection(reach)
+    if touched.is_empty:
+        return False
+    return touched.difference(free).length <= TOL_FT
+
+
+def barred_lines(
+    edges: LotEdges, lane: Any, depth_ft: float, place: Place | None = None
+) -> tuple[Edge, ...]:
     """The street lines ``lane`` comes within ``depth_ft`` of (crossing
-    included) that are not read clear of the zones the setback names; empty
-    where the lot has one frontage or fewer (the "only frontage" exception)."""
+    included) that carry the setback where it does (:func:`unbarred`), and
+    where the stretch it comes within ``depth_ft`` of is not wholly on or
+    within the transit distance of a transit street the lot fronts
+    (:func:`free_zone`); empty where the lot has one frontage or fewer (the
+    "only frontage" exception). ``place`` None reads the zone across alone,
+    as before 2026-12-19."""
     from shapely.geometry import LineString
 
     from flats.fit.frontage import street_chains
 
     if len(street_chains(edges)) < 2:
         return ()
+    free = free_zone(edges, place)
+    reach = None
     out = []
     for e in edges.edges:
-        if e.cls not in _STREET or e.alley or e.across_clear:
+        if e.cls not in _STREET or e.alley or unbarred(e, place):
             continue
-        if lane.distance(LineString(((e.x1, e.y1), (e.x2, e.y2)))) < depth_ft - TOL_FT:
-            out.append(e)
+        line = LineString(((e.x1, e.y1), (e.x2, e.y2)))
+        if lane.distance(line) >= depth_ft - TOL_FT:
+            continue
+        if free is not None:
+            if reach is None:
+                reach = lane.buffer(depth_ft - TOL_FT)
+            if _freed(line, reach, free):
+                continue
+        out.append(e)
     return tuple(out)
+
+
+def entry_clear(edges: LotEdges, lane: Any, entry: Edge, place: Place | None) -> bool:
+    """Whether the drive into ``lane`` crosses ``entry`` (its street line,
+    :func:`entry_line`) where no setback is barred: an alley, a line
+    :func:`unbarred`, or a stretch -- the lane's width widened by its gap to
+    the line on each side -- wholly on or within the transit distance of a
+    transit street the lot fronts (:func:`free_zone`)."""
+    if entry.alley or unbarred(entry, place):
+        return True
+    free = free_zone(edges, place)
+    if free is None:
+        return False
+    from shapely.geometry import LineString
+
+    line = LineString(((entry.x1, entry.y1), (entry.x2, entry.y2)))
+    gap = lane.distance(line)
+    return _freed(line, lane.buffer(gap + TOL_FT), free)
 
 
 def entry_line(edges: LotEdges, lane: Any) -> Edge | None:
@@ -134,7 +254,7 @@ def checked(s: Any) -> Any:
     lane = Polygon(ring)
     if not lane.is_valid:
         lane = lane.buffer(0)
-    hit = barred_lines(edges, lane, place.depth_ft)
+    hit = barred_lines(edges, lane, place.depth_ft, place)
     if not hit:
         return s
     from flats.score.screen import Triage
@@ -168,7 +288,11 @@ __all__ = [
     "Place",
     "barred_lines",
     "checked",
+    "entry_clear",
     "entry_line",
+    "free_zone",
     "load",
     "place_for",
+    "transit_lines",
+    "unbarred",
 ]

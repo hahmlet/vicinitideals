@@ -3527,7 +3527,7 @@ def lot_from_row(
         street_lines_ft=street_lines_ft(edges),
         # No street line faces an RF-RM2/RMP zone: Portland's bar on a drive
         # through that setback reaches none (33.130.215.B.1.b, FOLLOWUPS 222).
-        streets_across_clear=streets_across_clear(edges),
+        streets_across_clear=streets_across_clear(edges, _layer_id(row), row.get("zone")),
         # The same streets each measured only to where the rounded corner
         # begins: Gresham's corner frontage, "from the corner radius end
         # point to the property corner" (FOLLOWUPS 175).
@@ -14247,10 +14247,10 @@ def front_max_reach(s: Screened) -> tuple[tuple[bool, ...] | None, bool]:
     the zone does not read it that way or the city's maps do not reach the
     lot: every street is then held."""
     from flats.geom import pdx_transit
-    from flats.score.screen import FRONT_MAX_HIDDEN_HELD, TRANSIT_ELSE_ONE, TRANSIT_OR_DISTRICT
+    from flats.score.screen import FRONT_MAX_HIDDEN_HELD, TRANSIT_ELSE_ONE, TRANSIT_READINGS
 
     which = s.rules.get("setback_front_max_streets")
-    if which not in (TRANSIT_OR_DISTRICT, TRANSIT_ELSE_ONE) and which not in FRONT_MAX_HIDDEN_HELD:
+    if which not in (*TRANSIT_READINGS, TRANSIT_ELSE_ONE) and which not in FRONT_MAX_HIDDEN_HELD:
         return None, False
     maps = pdx_transit.front_max_map(getattr(s.lot, "jurisdiction", None))
     edges = _front_max_edges(s)
@@ -14262,7 +14262,7 @@ def front_max_reach(s: Screened) -> tuple[tuple[bool, ...] | None, bool]:
     lot_geom = getattr(s.lot, "lot_geom", None)
     chains = _front_max_chains(edges)
     reach, hidden = pdx_transit.front_max_reach(tm, districts, lot_geom, chains, edges)
-    if which not in (TRANSIT_OR_DISTRICT, TRANSIT_ELSE_ONE):
+    if which not in (*TRANSIT_READINGS, TRANSIT_ELSE_ONE):
         # ``corner_every`` and ``conditional`` read their streets their own
         # way; only the hidden line is theirs (:data:`FRONT_MAX_HIDDEN_HELD`).
         return None, hidden
@@ -14278,6 +14278,92 @@ def front_max_reach(s: Screened) -> tuple[tuple[bool, ...] | None, bool]:
         if owed is not None and any(owed):
             return owed, hidden
     return reach, hidden
+
+
+def front_max_settled(s: Screened) -> bool:
+    """Whether the streets :func:`front_max_reach` marks are the ones PCC
+    33.120.220.C.1 owes with no choice of street left to the applicant
+    (``setback_front_max_streets: transit_or_district_settled``,
+    :attr:`LotFacts.front_max_settled`), so that a building beyond the
+    maximum on one of them fails (``portland/33.120/33.120.220.txt``):
+
+    * in a Pedestrian District (the lot inside one,
+      :meth:`flats.geom.pdx_transit.Districts.inside`; touching is not
+      enough), "all street frontages" (#L109-L110): a lot on one street, or
+      on two meeting at a corner; a through lot or a site on three or more
+      streets only where the map settles its highest-classed streets
+      (C.1.c(1)-(2), #L111-L117; :func:`_highest_settled`);
+    * outside every district, on a lot every street of which the map reads
+      TRANSIT or CLEAR (no MAYBE): one transit street, "the standard must be
+      met on the transit street frontage" (C.1.b(1), #L99-L100); two
+      meeting at a corner, "the two streets with the highest transit
+      classifications" (C.1.b(3), #L106-L107) -- both. Two that do not meet
+      leave the highest class or the applicant's choice (C.1.b(2)), never
+      settled here.
+
+    Each owed street must be a transit street on every reading
+    (:func:`flats.geom.pdx_transit.certain_transit`: not a Regional
+    Transitway alone, which may also be a Regional Trafficway). Never
+    settled beside a lot line nothing calls a street line that may be a
+    transit street (``hidden``), off the maps, or where the lot is not read
+    an ordinary lot: flag lots are exempt (C.2.a, #L138-L139), and the
+    ``pdx_flag_lot`` fact must be False, not unknown.
+
+    Portland CE (``transit_else_one``, 33.130.215.C.2.c-d,
+    ``portland/33.130/33.130.215.txt#L84-L92``) is settled the same way: in
+    a district C.2.c, every street of a one-street or corner lot, the
+    highest-classed streets of a through or three-street lot where the map
+    settles them; outside every district C.2.d, "only ... transit streets"
+    (#L88): every one of one or two certain transit streets, the rest read
+    CLEAR. No flag-lot exemption is written there."""
+    from flats.geom import pdx_transit
+    from flats.score.screen import TRANSIT_ELSE_ONE, TRANSIT_OR_DISTRICT_SETTLED
+
+    which = s.rules.get("setback_front_max_streets")
+    if which not in (TRANSIT_OR_DISTRICT_SETTLED, TRANSIT_ELSE_ONE):
+        return False
+    flag = (getattr(s.lot, "observed", None) or {}).get("pdx_flag_lot")
+    if which == TRANSIT_OR_DISTRICT_SETTLED and flag is not False:
+        return False
+    maps = pdx_transit.front_max_map(getattr(s.lot, "jurisdiction", None))
+    edges = _front_max_edges(s)
+    lot_geom = getattr(s.lot, "lot_geom", None)
+    if maps is None or edges is None or lot_geom is None or lot_geom.is_empty:
+        return False
+    tm, districts = maps
+    if s.envelope is not None and s.envelope.source == "flats":
+        edges = dedicated(edges, s.rules, s.lot.zone)
+    chains, corner = _front_max_reading(edges)
+    if not chains:
+        return False
+    reach, hidden = front_max_reach(s)
+    if reach is None or hidden or len(reach) != len(chains) or not any(reach):
+        return False
+    corner = corner and len(chains) == 2
+    if districts.touching(lot_geom):
+        if not districts.inside(lot_geom):
+            return False
+        if len(chains) == 1 or corner:
+            return all(reach)
+        owed = _highest_settled(tm, lot_geom, chains)
+        return (
+            owed is not None
+            and tuple(owed) == tuple(reach)
+            and all(pdx_transit.certain_transit(tm, c) for c, o in zip(chains, owed, strict=True) if o)
+        )
+    classes = pdx_transit.front_max_classes(tm, lot_geom, chains)
+    if classes is None or len(classes) != len(chains) or pdx_transit.MAYBE in classes:
+        return False
+    owed_at = [i for i, c in enumerate(classes) if c == pdx_transit.TRANSIT]
+    if [bool(r) for r in reach] != [c == pdx_transit.TRANSIT for c in classes]:
+        return False
+    if which == TRANSIT_ELSE_ONE:
+        # C.2.d: every transit street, short of three (#L88, #L90).
+        if len(owed_at) not in (1, 2):
+            return False
+    elif not (len(owed_at) == 1 or (len(owed_at) == 2 and corner)):
+        return False
+    return all(pdx_transit.certain_transit(tm, chains[i]) for i in owed_at)
 
 
 def front_max_classes(s: Screened) -> tuple[str, ...] | None:
@@ -14396,6 +14482,7 @@ def _front_max_screened(s: Screened, *, policy: SlackPolicy, relief: ReliefPolic
         front_max_corner=front_max_corner(s),
         front_max_reach=reach,
         front_max_reach_hidden=hidden,
+        front_max_settled=front_max_settled(s),
         front_max_highest=front_max_highest(s),
         front_max_classes=front_max_classes(s),
     )
@@ -15092,7 +15179,7 @@ def drive_setback_checked(s: Screened, *, policy: SlackPolicy, relief: ReliefPol
         return s
     ring = plan.get("lane")
     if not ring or len(ring) < 4:
-        if not _drive_runs_clear(s, plan, edges, place.depth_ft):
+        if not _drive_runs_clear(s, plan, edges, place.depth_ft, place):
             return s
         return _drive_setback_lifted(s, policy=policy, relief=relief)
     from shapely.geometry import Polygon
@@ -15107,11 +15194,13 @@ def drive_setback_checked(s: Screened, *, policy: SlackPolicy, relief: ReliefPol
         if key == "lane":
             # The drive crosses the setback of the street the lane is fed
             # from, wherever the drawn lane stops short of it: that line must
-            # be an alley or read clear across (rel17 second pack 2026-12-05).
+            # be an alley or carry no barred setback where the drive crosses
+            # it (rel17 second pack 2026-12-05; pdx-corner-reads 2026-12-19,
+            # :func:`flats.geom.access_setback.entry_clear`).
             entry = access_setback.entry_line(edges, shape)
-            if entry is None or not (entry.alley or entry.across_clear):
+            if entry is None or not access_setback.entry_clear(edges, shape, entry, place):
                 return s
-        if access_setback.barred_lines(edges, shape, place.depth_ft):
+        if access_setback.barred_lines(edges, shape, place.depth_ft, place):
             return s
     return _drive_setback_lifted(s, policy=policy, relief=relief)
 
@@ -15127,7 +15216,13 @@ def _drive_setback_lifted(s: Screened, *, policy: SlackPolicy, relief: ReliefPol
     return dataclasses.replace(s, screening=result, signed=shadow, facts=facts)
 
 
-def _drive_runs_clear(s: Screened, plan: Mapping[str, Any], edges: LotEdges, depth_ft: float) -> bool:
+def _drive_runs_clear(
+    s: Screened,
+    plan: Mapping[str, Any],
+    edges: LotEdges,
+    depth_ft: float,
+    place: access_setback.Place | None = None,
+) -> bool:
     """Whether a plan with no lane drawn reaches its court by a drive that,
     with the court, comes within ``depth_ft`` of no barred street line
     (:func:`drive_setback_checked`). False wherever it cannot say: no court,
@@ -15152,7 +15247,7 @@ def _drive_runs_clear(s: Screened, plan: Mapping[str, Any], edges: LotEdges, dep
     for part in (*runs, shape):
         if part is None or part.is_empty:
             return False
-        if access_setback.barred_lines(edges, part, depth_ft):
+        if access_setback.barred_lines(edges, part, depth_ft, place):
             return False
     # Each run must meet a street or alley line (the line it enters by),
     # which the test above has then read clear across or an alley.
@@ -16580,17 +16675,25 @@ def stub_frontage_of(
     )
 
 
-def streets_across_clear(edges: LotEdges | None) -> bool:
+def streets_across_clear(
+    edges: LotEdges | None, layer_id: str | None = None, zone: str | None = None
+) -> bool:
     """True where the lot has a street and every edge of every street chain
-    is ``across_clear`` (:func:`_across_clear`): no street line faces a zone
-    the layer names for its across-the-street setback. False where nothing
-    measured the edges, there is no street, or any line is not surely clear
-    -- the side that keeps Portland's bar on a drive through that setback.
+    carries no barred setback: ``across_clear`` (:func:`_across_clear`, no
+    street line faces a zone the layer names for its across-the-street
+    setback), or, where the lot's place reads it, on a street the TSP ranks
+    above Local Service (:func:`flats.geom.access_setback.unbarred`;
+    pdx-corner-reads 2026-12-19). False where nothing measured the edges,
+    there is no street, or any line is not surely clear -- the side that
+    keeps Portland's bar on a drive through that setback.
     :attr:`flats.score.screen.LotFacts.streets_across_clear`."""
     if edges is None:
         return False
     chains = street_chains(edges)
-    return bool(chains) and all(edge.across_clear for chain in chains for edge in chain)
+    place = access_setback.place_for(layer_id, zone) if layer_id else None
+    return bool(chains) and all(
+        access_setback.unbarred(edge, place) for chain in chains for edge in chain
+    )
 
 
 def private_drive_lines_ft(edges: LotEdges | None) -> tuple[float, ...]:

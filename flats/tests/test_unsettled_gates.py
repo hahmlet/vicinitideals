@@ -238,7 +238,7 @@ def test_portland_ci1_homes_take_rm1s_setbacks(
     # -- no minimum setback where a maximum applies -- is a note to CI1's own
     # table, which a home does not take, so the minimum stays.
     assert values["setback_front_max_ft"].value == rm1["setback_front_max_ft"].value == 20
-    assert values["setback_front_max_streets"].value == "transit_or_district"
+    assert values["setback_front_max_streets"].value == "transit_or_district_settled"
 
 
 def test_portland_ci1_keeps_rm1s_lot_minimum(rules: RuleSet) -> None:
