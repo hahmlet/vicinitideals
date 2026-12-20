@@ -1400,6 +1400,19 @@ statement: sources and uses to the cent, the last junior piece sized by the
 engine to the document's amount, the senior bonds' payments by year, and
 the junior payment order. The statement does not disclose rents, Freddie's
 fee rates or the junior coupons; those are labelled assumptions in the test.
+`tests/engines/test_os_rebuilds.py` (FOLLOWUPS 308) does the same for the
+other three: Elliot Baymeadows (Jacksonville, 7/2025, 75% share, tender in
+year 10), Evergreen Heights (San Jose, 9/2026, 85% share, interest-only
+bullet) and Paddock Club & Fairways (Columbia SC, 3/2025, two properties
+entered as one). All three match to the cent: every use, the Class A
+discount, Class B sized to its par (part of it issued in kind for the
+purchase rights), the senior payments by bond year and the balance owed when
+the ten years end. Entering a long bond with a short sinking fund: give the
+amortizing phase a long term (the bond's), or the remaining balance falls due
+as a scheduled payment at the end of the phase. Not enterable: the property
+manager's 1% incentive fee paid from Available Cash Flow (Elliot, Paddock)
+and an issuer fee's yearly dollar cap (Paddock). Paddock's printed uses foot
+one dollar over its printed sources; the rebuild carries the dollar.
 
 ### 2.22 Limits across all the loans together (Dec 2026, FOLLOWUPS 285)
 
