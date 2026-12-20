@@ -5809,6 +5809,11 @@ class Screened:
     #: as first drawn, whole, where the moved one is not GREEN on its doors
     #: (rel21b move read, finding 2).
     strip_moved: bool = False
+    #: Whether :mod:`flats.ingest.door_spot` stood this plan elsewhere (its
+    #: doors toward a street, or its side-street court's end to the street).
+    #: :func:`foundation_checked` then also reads the plan as first drawn,
+    #: whole, where the moved one is not GREEN.
+    door_moved: bool = False
 
 
 def spared(got: Sequence[Screened]) -> list[Screened]:
@@ -12532,7 +12537,9 @@ def foundation_checked(
     (:attr:`Screened.strip_moved`) that is not GREEN after all of that is
     read again as first drawn: screened whole with no strip move and put
     through all of the above, and that answer kept where its colour is the
-    better (rel21b move read, finding 2). Each answer is one plan's own.
+    better (rel21b move read, finding 2). A plan :mod:`flats.ingest.door_spot`
+    stood elsewhere (:attr:`Screened.door_moved`) is read again as first
+    drawn the same way. Each answer is one plan's own.
     """
     if terrain is None:
         return got
@@ -12630,6 +12637,21 @@ def foundation_checked(
             # rulings.yaml 2026-11-03-green-plan-beats-yellow-preferred).
             # Nothing of one plan is mixed into the other.
             with strip_placing_off():
+                (first,) = _screen_lot_plain(
+                    lot, [design], rules=rules, policy=policy, relief=relief, step_deg=step_deg,
+                    roads=roads, terrain=terrain,
+                )
+                other = answered(design, first)
+            if _colour_rank(other) > _colour_rank(answer):
+                answer = other
+        if getattr(s, "door_moved", False) and _colour_rank(answer) < _GREEN_RANK:
+            # The plan stood elsewhere for its doors or its court's end
+            # (flats.ingest.door_spot) and not GREEN there: the plan as first
+            # drawn is read too, the same way, and kept where its colour is
+            # the better (doors-court-end trial: 1S122CD08900's door spot
+            # went RED on the six-step cap, its first plan YELLOW on the
+            # doors alone; rulings.yaml 2026-11-10-side-door-fit-yellow).
+            with door_spot.placing_off():
                 (first,) = _screen_lot_plain(
                     lot, [design], rules=rules, policy=policy, relief=relief, step_deg=step_deg,
                     roads=roads, terrain=terrain,

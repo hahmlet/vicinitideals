@@ -46,12 +46,39 @@ finally kept (:func:`flats.ingest.quadfit.entrance_drawn_checked`,
 plan elsewhere again brings the hold back with it. Nothing here moves a lot
 toward GREEN on a reading; only a drawing that shows the plan standing lifts
 a hold.
+
+A plan either step stood elsewhere is marked (:attr:`flats.ingest.quadfit.
+Screened.door_moved`): where it is not GREEN after the foundation's searches,
+:func:`flats.ingest.quadfit.foundation_checked` reads the plan as first drawn
+too, whole, with both steps off (:func:`placing_off`), and keeps the better
+colour. A spot no worse at this step can still read worse at the end (the
+doors' steps toward the street over the six-step cap: 1S122CD08900 went RED
+where its first plan was YELLOW on the doors alone), and a plan that fits
+turned is YELLOW (rulings.yaml ``2026-11-10-side-door-fit-yellow``), not RED.
 """
 
 from __future__ import annotations
 
+import contextlib
+import contextvars
 import dataclasses
+from collections.abc import Iterator
 from typing import Any
+
+#: Whether the two steps may stand a plan elsewhere. Switched off for
+#: :func:`flats.ingest.quadfit.foundation_checked`'s reading of the plan as
+#: first drawn.
+_PLACING: contextvars.ContextVar[bool] = contextvars.ContextVar("door_spot_placing", default=True)
+
+
+@contextlib.contextmanager
+def placing_off() -> Iterator[None]:
+    """Screen with neither step standing a plan elsewhere."""
+    token = _PLACING.set(False)
+    try:
+        yield
+    finally:
+        _PLACING.reset(token)
 
 
 def _at(at: Any, drawn: dict[str, Any]) -> Any:
@@ -104,7 +131,7 @@ def doors_placed(
     from flats.ingest import side_drive
     from flats.ingest.wall_openings import _red
 
-    if s.facts is None or fitter is None or _red(s) or not _doors_turned(s):
+    if not _PLACING.get() or s.facts is None or fitter is None or _red(s) or not _doors_turned(s):
         return s
     court_ok = _court_end_clear(s)
 
@@ -124,7 +151,7 @@ def doors_placed(
         s, lot, fitter, terrain, keep, rules=rules, policy=policy, relief=relief,
         step_deg=step_deg, roads=roads,
     )
-    return s if moved is None else moved
+    return s if moved is None else dataclasses.replace(moved, door_moved=True)
 
 
 def court_end_placed(
@@ -146,7 +173,7 @@ def court_end_placed(
     from flats.ingest import side_drive
     from flats.ingest.wall_openings import _red
 
-    if s.facts is None or fitter is None or _red(s):
+    if not _PLACING.get() or s.facts is None or fitter is None or _red(s):
         return s
     feed = q.court_end_feed(s)
     if feed is None or feed[0] != "street" or not side_drive.side_fed(s):
@@ -164,7 +191,7 @@ def court_end_placed(
         s, lot, fitter, terrain, keep, rules=rules, policy=policy, relief=relief,
         step_deg=step_deg, roads=roads,
     )
-    return s if moved is None else side_drive.marked(moved)
+    return s if moved is None else dataclasses.replace(side_drive.marked(moved), door_moved=True)
 
 
-__all__ = ["court_end_placed", "doors_placed"]
+__all__ = ["court_end_placed", "doors_placed", "placing_off"]

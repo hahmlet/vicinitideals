@@ -17,7 +17,11 @@ The contracts:
   the plan taken is marked moved, so the end of the chain proves its drive
   again;
 * a court that meets the side street, a court with a lane from the front, and
-  a court fed off an alley are never searched.
+  a court fed off an alley are never searched;
+* with the steps off (the foundation's reading of the plan as first drawn)
+  nothing is searched; a moved plan not GREEN at the end gives way to the
+  first plan where that reads better (1S122CD08900: the door spot RED on the
+  six-step cap, the first plan YELLOW on the doors alone).
 """
 
 from __future__ import annotations
@@ -42,6 +46,7 @@ from flats.tests.test_court_end import (
     policies,  # noqa: F401  (fixture)
 )
 from flats.tests.test_court_front_yard import X0, Y0
+from flats.tests.test_passing_plan import green  # noqa: F401  (fixture)
 from flats.tests.test_rel4_interactions import _plan, _with_building
 
 pytestmark = pytest.mark.unit
@@ -107,7 +112,7 @@ def test_a_turned_drawing_is_stood_where_its_doors_face_a_street(corpus, monkeyp
     good = _with_building(held, facing).drawing
     got, search = _run(door_spot.doors_placed, held, monkeypatch, [held.drawing, good])
     assert search.asked == [False, True]
-    assert got.drawing is good
+    assert got.drawing is good and got.door_moved is True
     # The hold read at the end of the chain finds nothing to hold.
     assert not drawn_door_turned(got)
     out = entrance_drawn_checked(got, policy=policy, relief=None)
@@ -187,7 +192,7 @@ def test_a_short_side_street_court_is_stood_where_it_meets_the_street(corpus, po
         door_spot.court_end_placed, s, monkeypatch, [_moved_court(0.0), undriven, met]
     )
     assert search.asked == [False, False, True]
-    assert got.drawing is met
+    assert got.drawing is met and got.door_moved is True
     assert got.facts.side_court_moved  # proven again at the chain's end
     assert court_end_source(got) is None
 
@@ -224,3 +229,65 @@ def test_a_court_spot_that_turns_the_doors_is_passed_over(corpus, policies, monk
     got, search = _run(door_spot.court_end_placed, s, monkeypatch, [bad, good])
     assert search.asked == [False, True]
     assert got.drawing is good
+
+
+# --- the plan as first drawn ------------------------------------------------
+
+
+def test_with_the_steps_off_nothing_is_searched(corpus, policies, monkeypatch) -> None:  # noqa: F811
+    s, _ = _required(corpus)
+    facing, turned = _buildings(s)
+    held = _with_building(s, turned)
+    court = _side_fed(corpus, policies, 60.0)
+    with door_spot.placing_off():
+        got, search = _run(door_spot.doors_placed, held, monkeypatch, [_with_building(held, facing).drawing])
+        assert search.calls == 0 and got is held
+        got, search = _run(door_spot.court_end_placed, court, monkeypatch, [_moved_court(-50.0)])
+        assert search.calls == 0 and got is court
+    assert door_spot._PLACING.get() is True
+
+
+def _first_plan_loop(monkeypatch, moved, first):
+    """``foundation_checked`` on ``moved`` with the doors' searches passed
+    straight through; the whole screen again answers ``first``, noting
+    whether the door spot was switched off for it."""
+    from flats.ingest import quadfit as q
+
+    asked: list[bool] = []
+
+    def plain(lot, designs, **kw):
+        asked.append(door_spot._PLACING.get())
+        return [first]
+
+    monkeypatch.setattr(q, "_screen_lot_plain", plain)
+    monkeypatch.setattr(q, "_foundation_one", lambda lot, design, s, **kw: s)
+    monkeypatch.setattr(q.passing_plan, "passing_spot", lambda x, **kw: x)
+    (out,) = q.foundation_checked(moved.lot, [moved.design], [moved], rules=None, policy=None, relief=None,
+                                  step_deg=30.0, roads=None, terrain=object())
+    return out, asked
+
+
+def test_a_moved_plan_red_at_the_end_gives_way_to_the_first_plan(green, monkeypatch) -> None:  # noqa: F811
+    """1S122CD08900: the door spot RED on the six-step cap, the first plan
+    YELLOW on its doors alone -- the first plan is kept, read with the door
+    spot off; a first plan no better leaves the moved one."""
+    from flats.score.flags import Colour
+    from flats.tests.test_rel21b_read_fixes import _yellow
+    from flats.tests.test_shown_green_gates import held_on_its_own
+
+    red = dataclasses.replace(held_on_its_own(green, Triage.red, "", ""), door_moved=True)
+    assert red.signed.colour is Colour.red
+    first = _yellow(green)
+    out, asked = _first_plan_loop(monkeypatch, red, first)
+    assert asked == [False] and out is first
+    out, asked = _first_plan_loop(monkeypatch, dataclasses.replace(_yellow(green), door_moved=True), first)
+    assert asked == [False] and out.signed.colour is Colour.yellow and out is not first
+
+
+def test_a_plan_not_moved_or_green_is_not_read_again(green, monkeypatch) -> None:  # noqa: F811
+    from flats.tests.test_rel21b_read_fixes import _yellow
+
+    out, asked = _first_plan_loop(monkeypatch, _yellow(green), green)
+    assert asked == []
+    out, asked = _first_plan_loop(monkeypatch, dataclasses.replace(green, door_moved=True), _yellow(green))
+    assert asked == [] and out.door_moved is True
