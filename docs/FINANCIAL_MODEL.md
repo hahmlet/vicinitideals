@@ -1528,9 +1528,21 @@ monthly. The rest of the stack is the first template's, unchanged. Every
 figure is a placeholder (Freddie does not publish its fee levels). On the
 same OM the floating senior comes out smaller than the fixed one (tested at
 6.05% against 5.25%) and the sponsor piece fills the difference. Both acquisition templates (the first and the third) hold six months of
-property tax at 1% of the price in a tax escrow on the senior bonds, handed
-back twelve months in (2.33; a placeholder). Tests:
-`tests/api/test_bond_variable_template.py`.
+property tax (the OM's own tax line, else 1% of the price) in a tax escrow
+on the senior bonds, handed back twelve months in, with the exemption taken
+to reach back to closing, so the deal pays no property tax (2.33; a
+placeholder). Tests: `tests/api/test_bond_variable_template.py`.
+
+**The template's own hold** (FOLLOWUPS 304). The engine models the deal over
+the term of its initial financing, not what happens after it (Steph
+12-20). A template may set `template_json.hold_years` (whole years, 1-40):
+"Build the deal" then lays the timeline so closing to the end of the hold is
+that many years (`app/services/om_build.timeline_specs`: the stabilized
+years take what the steps between closing and them leave, at least one
+year). Without it the organization's usual timeline is used (five years by
+default), as before. Both acquisition bond templates set 10, the bonds'
+term; the new-construction template sets none. A template saved from a deal
+does not carry it.
 
 **A template on the New Deal form.** `POST /ui/deals/create` applies the
 picked template before the default GP/LP equity is added (a template with
@@ -2396,8 +2408,22 @@ holds comes back to the borrower.
 - `amount`: a set dollar amount instead (wins when given).
 - `released_month`: months after the loan starts when the exemption is
   granted and the escrow comes back. Blank: when the loan is paid off.
+- `no_tax` (FOLLOWUPS 304): the exemption reaches back to closing, so the
+  property pays no property tax (Steph's ruling for these deals: $0).
 
-No block, or no months and no amount: no escrow, and nothing changes.
+No block, or no months, no amount and no `no_tax`: nothing changes.
+
+**The yearly tax, in order** (FOLLOWUPS 304): the lender's own figure, else
+the property's own property tax lines (what the OM says it pays today, a
+year, active when stabilized), else `tax_rate_pct` percent of the price.
+
+**No property tax** (`no_tax`, FOLLOWUPS 304). When any loan on a property
+holds a tax escrow with `no_tax`, `_compute_project_cashflow` leaves the
+property's property tax lines out of the expense lines it computes with, so
+they are charged in no month and in no NOI a loan is sized on (the lender's
+NOI included, unless its own tax figure is set). The lines stay on the deal,
+as what the property would pay, and still size the escrow. The legacy scalar
+`property_tax_annual` (set only through the API) is not affected.
 
 **Engine** (`app/engines/cashflow.py`): `_write_tax_escrow_lines` writes a
 cost line "<loan> — Tax Escrow" at the loan's start, before sizing, so the
@@ -2414,9 +2440,14 @@ of it (a change in the split asks Calculate for another pass).
 **Example** (`tests/engines/test_tax_escrow.py`): six months of tax at 1% of
 a $2.5M price is a $12,500 cost line; the senior, sized by its own tests,
 does not move, the gap-filling junior grows by $12,500, and $12,500 comes
-back twelve months in. The two acquisition bond templates (2.23) carry it
-on the senior bonds as a placeholder (six months at 1% of the price, back
-after twelve): $30,000 on a $6M OM.
+back twelve months in. With a $25,000 tax line and `no_tax`, the escrow is
+six months of that tax ($12,500), no tax is charged, and the senior grows
+on the larger NOI. The two acquisition bond templates (2.23) carry it on
+the senior bonds as a placeholder (six months of the OM's tax, else 1% of
+the price, back after twelve, `no_tax`): $15,600 on an OM showing $31,200
+of tax. Churchill Village (Eugene, $24.5M, tax $204,124; FOLLOWUPS 304):
+escrow $102,062, no tax charged, senior bonds $19,025,000 against
+$16,555,000 with the tax.
 
 **Form and outputs:** the loan drawer, "A tax escrow until the tax exemption
 is granted" (months, yearly tax as a percent of the price, or a set amount,
@@ -2426,9 +2457,8 @@ does not. The workbook's loans table gains an "Its tax escrow" column when
 any loan holds one.
 
 **Limits:**
-- The deal's own property tax is left as the deal carries it (Steph's
-  ruling: $0); the escrow pays no tax and comes back whole. A deal that
-  carries tax during the escrow months pays it from operations.
+- Without `no_tax` the deal's own property tax is left as the deal
+  carries it; either way the escrow pays no tax and comes back whole.
 - An exemption that never comes is not modelled: Freddie can then require a
   partial prepayment of the bonds (Guide 8.19), and a precedent turned the
   leftover escrow into replacement reserve deposits. Neither is applied.
@@ -3341,7 +3371,7 @@ All expense lines carry a `category` label drawn from `STANDARD_OPEX_CATEGORIES`
 - a "RAMP Water/Sewer Credit" negative expense line on operating months from the exemption start, grown with expense growth.
 The exemption starts July 1 after the first January 31 application deadline on or after period 0 (the first milestone date); acquisitions cap rents from then, new construction from the first lease-up month (lease up at the limit). Both end with the program (`program_end_year`, June 2033 per PHB): full tax and market rents after, with a warning.
 
-**Rules.** Built-in rule set `app/data/affordable_rules.py` (`portland_nplte`: PHB 2026 60% MFI gross limits, Home Forward 2026 utility allowances, RAMP tiers; sources in `docs/reference/`). The org overrides it in Settings → Organization → "Affordable Units" (org setting `affordable_rule_sets`, JSON of the same shape; empty = built-in), read through `app/settings/affordable.load_affordable_config`. Later places add rule sets; a deal picks one with `npl_rule_set`.
+**Rules.** Built-in rule set `app/data/affordable_rules.py` (`portland_nplte`: PHB 2026 60% MFI gross limits, Home Forward 2026 utility allowances, RAMP tiers; sources in `docs/reference/`). **Where a program runs** (FOLLOWUPS 304): a rule set may name its cities (`places`; Portland's: `["Portland"]`). A property whose opportunity records another city (`city`, else the city its address names before ", OR") is not judged by it: `affordable.outside_program` sets every type to verdict `outside_program` with 0 affordable units and nothing saved, `outside_program` = the city, a warning first, `applied` false, no plan even with the toggle on; so the bond tax check (2.30) sees no homes set aside and warns. An unknown city, or a rule set naming no places, is judged as before. An org's saved copy of a built-in rule set keeps the built-in `places` when it has none. The org overrides it in Settings → Organization → "Affordable Units" (org setting `affordable_rule_sets`, JSON of the same shape; empty = built-in), read through `app/settings/affordable.load_affordable_config`. Later places add rule sets; a deal picks one with `npl_rule_set`.
 
 **Not modelled.** Over-income households in acquisitions; the percentage management fee's small pull toward cutting; the "pick full compliance when close" check (Steph 12-13: best mix only).
 

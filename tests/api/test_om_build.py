@@ -20,7 +20,7 @@ from app.models.milestone import Milestone, MilestoneType
 from app.models.org import User
 from app.models.project import Project
 from app.models.scenario_template import ScenarioTemplate
-from app.services.om_build import timeline_specs
+from app.services.om_build import template_hold_years, timeline_specs
 from tests.api.test_email_om_review import TASK, _call, _seed
 from tests.conftest import seed_deal_model_with_financials, seed_opportunity, seed_org
 
@@ -213,6 +213,31 @@ def test_timeline_with_no_settings_uses_the_system_defaults():
     assert [s.milestone_type.value for s in specs] == [
         "offer_made", "under_contract", "close", "operation_stabilized", "divestment"]
     assert [s.duration_days for s in specs] == [14, 30, 45, 1825, 1]
+
+
+def test_a_templates_own_hold_sets_the_years_from_closing_to_the_sale():
+    """FOLLOWUPS 304: the bond templates sold a 10-year bond deal after five
+    years (the organization's usual hold). A template's ``hold_years`` sets
+    the time from closing to the sale."""
+    specs = timeline_specs({}, "acquisition", dt.date(2027, 3, 1), hold_years=10)
+    assert [s.duration_days for s in specs] == [14, 30, 45, 3650, 1]
+    # With work between closing and the stabilized years, those take the rest.
+    specs = timeline_specs({}, "value_add", dt.date(2027, 3, 1), hold_years=10)
+    by = {s.milestone_type.value: s.duration_days for s in specs}
+    assert by["operation_stabilized"] == 3650 - by["pre_development"] - by["construction"] - by[
+        "operation_lease_up"]
+    # No sale in the timeline: nothing to set.
+    defaults = {"offer_made": {"included": True}, "close": {"included": True},
+                "operation_stabilized": {"included": True}}
+    held = timeline_specs(defaults, "acquisition", dt.date(2027, 3, 1), hold_years=10)
+    assert held[-1].duration_days == timeline_specs(defaults, "acquisition", dt.date(2027, 3, 1))[-1].duration_days
+
+
+@pytest.mark.parametrize("value, years", [
+    (10, 10), (10.0, 10), (40, 40), ("10", None), (0, None), (41, None), (10.5, None), (None, None)])
+def test_a_templates_hold_is_whole_years_up_to_forty(value, years):
+    assert template_hold_years({"hold_years": value}) == years
+    assert template_hold_years({}) is None and template_hold_years(None) is None
 
 
 

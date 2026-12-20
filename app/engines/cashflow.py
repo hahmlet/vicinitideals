@@ -158,8 +158,11 @@ from app.engines.affordable import (
     UnitType as _AffUnitType,
     analyse as _aff_analyse,
     beds_for as _aff_beds_for,
+    covers as _aff_covers,
     exemption_start as _aff_exemption_start,
     is_property_tax_label,
+    outside_program as _aff_outside_program,
+    place_of as _aff_place_of,
     period_date as _aff_period_date,
     periods_between as _aff_periods_between,
     plan_from_analysis as _aff_plan_from_analysis,
@@ -637,6 +640,16 @@ async def _compute_project_cashflow(
         session, deal_uuid, project.id
     )
     _leftover_cash_carry_overlay(session, capital_modules)
+    # The property's property tax lines: what it would pay, which sizes a
+    # loan's tax escrow. When that escrow says the exemption reaches back to
+    # closing (FOLLOWUPS 304) they are charged nowhere: not in the cash flow,
+    # not in any NOI a loan is sized on.
+    _tax_lines = [ln for ln in expense_lines if is_property_tax_label(ln.label)]
+    _own_tax = sum((_to_decimal(ln.annual_amount) for ln in _tax_lines
+                    if _is_expense_line_active(ln, PeriodType.stabilized)), ZERO)
+    if _tax_lines and _pays_no_property_tax(capital_modules):
+        _left_out = {id(ln) for ln in _tax_lines}
+        expense_lines = [ln for ln in expense_lines if id(ln) not in _left_out]
 
     # Build milestone_dates from ORM Milestone records, overlaying any stored in inputs
     orm_milestones = list((await session.execute(
@@ -805,7 +818,7 @@ async def _compute_project_cashflow(
     await _write_reserve_fund_lines(session, capital_modules, use_lines, project.id, phases)
     # A tax escrow raised with a loan until the tax exemption is granted
     # (FOLLOWUPS 285). Its size does not follow the loan's, so once is enough.
-    await _write_tax_escrow_lines(session, capital_modules, use_lines, project.id)
+    await _write_tax_escrow_lines(session, capital_modules, use_lines, project.id, own_tax=_own_tax)
     # A converting loan's fees for its pre-funded months, a cost at closing
     # (FOLLOWUPS 285 area 10). Written again once the loans are sized.
     await _write_prefunded_fee_lines(session, capital_modules, use_lines, project.id, phases)
@@ -3320,14 +3333,15 @@ def _is_tax_escrow_row(ul, module_id) -> bool:
     )
 
 
-def _tax_escrow_amount(module, use_lines: list, share: Decimal = ONE) -> Decimal:
+def _tax_escrow_amount(module, use_lines: list, share: Decimal = ONE, own_tax: Decimal = ZERO) -> Decimal:
     """What a loan's tax escrow holds on this property (app/engines/
     reserve_fund.TaxEscrow): a set amount, else months of the yearly tax the
     property would pay without its exemption - the lender's own tax figure,
-    else a percent of this property's purchase price. ``share`` is this
+    else ``own_tax`` (this property's own property tax lines, a year), else
+    a percent of this property's purchase price. ``share`` is this
     property's part of a loan several properties share; it splits a set
     amount and the lender's figure (one figure for the loan), not the
-    percent of price, which is this property's own. Zero with no settings."""
+    property's own tax or percent of price. Zero with no settings."""
     src = getattr(module, "source", None) or {}
     escrow = _read_tax_escrow(src) if _is_debt_cm(module) else None
     if escrow is None:
@@ -3338,6 +3352,8 @@ def _tax_escrow_amount(module, use_lines: list, share: Decimal = ONE) -> Decimal
     lender_tax = _to_decimal(uw.get("property_tax_annual") or 0)
     if lender_tax > ZERO:
         yearly = lender_tax * share
+    elif own_tax > ZERO:
+        yearly = own_tax
     elif escrow.tax_rate_pct is not None:
         yearly = _purchase_price(use_lines) * _percent(escrow.tax_rate_pct)
     else:
@@ -3345,7 +3361,20 @@ def _tax_escrow_amount(module, use_lines: list, share: Decimal = ONE) -> Decimal
     return _whole_dollar(escrow.size(yearly_tax=yearly))
 
 
-async def _write_tax_escrow_lines(session: AsyncSession, capital_modules: list, use_lines: list, project_id) -> None:
+def _pays_no_property_tax(capital_modules: list) -> bool:
+    """True when a loan on this property holds a tax escrow saying the
+    exemption reaches back to closing (``tax_escrow.no_tax``)."""
+    for m in capital_modules:
+        if not _is_debt_cm(m):
+            continue
+        escrow = _read_tax_escrow(getattr(m, "source", None) or {})
+        if escrow is not None and escrow.no_tax:
+            return True
+    return False
+
+
+async def _write_tax_escrow_lines(session: AsyncSession, capital_modules: list, use_lines: list, project_id,
+                                  own_tax: Decimal = ZERO) -> None:
     """Create, update or remove each loan's "<loan> — Tax Escrow" cost line
     (paid in at the loan's start, so the financing is sized to raise it)."""
     if not project_id:
@@ -3371,7 +3400,7 @@ async def _write_tax_escrow_lines(session: AsyncSession, capital_modules: list, 
         if not _is_debt_cm(m):
             continue
         mid = getattr(m, "id", None)
-        amount = _tax_escrow_amount(m, use_lines, shares.get(mid, ONE))
+        amount = _tax_escrow_amount(m, use_lines, shares.get(mid, ONE), own_tax)
         existing = next((ul for ul in use_lines if _is_tax_escrow_row(ul, mid)), None)
         if amount <= ZERO:
             if existing is not None:
@@ -8757,6 +8786,21 @@ def _affordable_rent(plan: Any, stream: IncomeStream, period: int,
                     "rent_given_up": float(_q(escalated_amount - capped))}
 
 
+async def _property_place(session: AsyncSession, project: Project) -> str | None:
+    """The property's city, from its opportunity: the city recorded, else
+    the one its address names. None when unknown."""
+    from app.models.opportunity import Opportunity
+
+    opp_id = getattr(project, "opportunity_id", None)
+    if not opp_id:
+        return None
+    opp = await session.get(Opportunity, opp_id)
+    if opp is None:
+        return None
+    return _aff_place_of(getattr(opp, "city", None),
+                         getattr(opp, "address_normalized", None) or getattr(opp, "address_raw", None))
+
+
 async def _affordable_overlay(
     *, session: AsyncSession, deal_model: Scenario, inputs: OperationalInputs,
     project: Project, streams: list, expense_lines: list, phases: list,
@@ -8886,6 +8930,13 @@ async def _affordable_overlay(
         "tenant_utilities": facts.tenant_utilities,
         "fees_monthly": float(facts.fees_monthly),
     })
+    # Another place's program (FOLLOWUPS 304): its limits are not this
+    # property's, so nothing is applied and no home counts as set aside.
+    place = await _property_place(session, project)
+    if not _aff_covers(rule, place):
+        analysis = _aff_outside_program(analysis, rule, place)
+        analysis["applied"] = False
+        return analysis, None
     if not inputs.npl_enabled or not analysis.get("exempt_units"):
         return analysis, None
     plan = _aff_plan_from_analysis(

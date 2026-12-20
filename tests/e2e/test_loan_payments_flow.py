@@ -759,7 +759,8 @@ def test_a_tax_escrow_is_set_on_a_loan_and_shows_as_a_cost_after_calculate(
     """FOLLOWUPS 285 (Steph 12-19): property tax held with a loan until the
     tax exemption is granted. Set in the loan's drawer (closed until set),
     kept on reopening, and after Calculate it is a cost line named after the
-    loan."""
+    loan. FOLLOWUPS 304: the box saying the exemption reaches back to
+    closing (no property tax) is ticked and kept."""
     from tests.e2e.seed import click_compute, create_seeded_deal
 
     page = logged_in_page
@@ -783,6 +784,7 @@ def test_a_tax_escrow_is_set_on_a_loan_and_shows_as_a_cost_after_calculate(
     page.fill(f'{_D} [data-testid="te-months"]', "6")
     page.fill(f'{_D} [data-testid="te-tax-rate"]', "1")
     page.fill(f'{_D} [data-testid="te-released-month"]', "12")
+    page.check(f'{_D} [data-testid="te-no-tax"]')
     page.click(f'{_D} button[type="submit"]')
     wait_for_htmx(page)
 
@@ -793,6 +795,7 @@ def test_a_tax_escrow_is_set_on_a_loan_and_shows_as_a_cost_after_calculate(
     assert float(page.locator(f'{_D} [data-testid="te-tax-rate"]').input_value()) == 1
     assert page.locator(f'{_D} [data-testid="te-released-month"]').input_value() == "12"
     assert page.locator(f'{_D} [data-testid="te-amount"]').input_value() == ""
+    assert page.locator(f'{_D} [data-testid="te-no-tax"]').is_checked()
     # The open drawer covers the Compute button: close it as the × does.
     page.evaluate(
         "() => { const d = document.getElementById('line-item-drawer');"

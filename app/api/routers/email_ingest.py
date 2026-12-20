@@ -1614,11 +1614,12 @@ async def email_create_deals(
         await preload_equity_modules(session, scenario.id, org_id, project_id=dev_project.id)
 
         if build:
-            from app.services.om_build import build_rest  # noqa: PLC0415
+            from app.services.om_build import build_rest, template_hold_years  # noqa: PLC0415
 
             setup_error = await build_rest(
                 session, scenario=scenario, project=dev_project, user=user,
                 deal_type=deal_type.value, offer_date=offer_date, om_result=om_line_result,
+                hold_years=template_hold_years(template.template_json) if template is not None else None,
             )
             if setup_error:
                 await session.rollback()

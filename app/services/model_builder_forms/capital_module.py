@@ -291,8 +291,9 @@ def parse_reserve_fund_form(form) -> dict:
 def parse_tax_escrow_form(form) -> dict:
     """``source.tax_escrow`` from the drawer (FOLLOWUPS 285): property tax
     held with the loan until the tax exemption is granted, as months of the
-    yearly tax or a set amount, and when it comes back. {} = none.
-    Normalised by the engine's own reader."""
+    yearly tax or a set amount, when it comes back, and whether the
+    exemption reaches back to closing (no property tax, FOLLOWUPS 304).
+    {} = none. Normalised by the engine's own reader."""
     from app.engines.reserve_fund import read_tax_escrow
 
     raw = {}
@@ -300,6 +301,8 @@ def parse_tax_escrow_form(form) -> dict:
         value = _fd(str(form.get(f"source_te_{key}") or "").replace(",", "").replace("$", "").replace("%", "").strip())
         if value is not None:
             raw[key] = float(value)
+    if form.get("source_te_no_tax"):
+        raw["no_tax"] = True
     escrow = read_tax_escrow({"tax_escrow": raw})
     return escrow.as_dict() if escrow is not None else {}
 

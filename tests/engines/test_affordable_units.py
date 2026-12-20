@@ -23,9 +23,12 @@ from app.engines.affordable import (
     UnitType,
     analyse,
     beds_for,
+    covers,
     exemption_start,
     is_property_tax_label,
     max_rent,
+    outside_program,
+    place_of,
     stream_matches_row,
     utility_allowance,
 )
@@ -213,3 +216,69 @@ async def test_toggle_caps_rent_and_removes_exempt_tax(session: AsyncSession) ->
     assert rent["affordable"]["capped"] is True and rent["affordable"]["units"] == 8
     # The tax saved outweighs the rent given up.
     assert D(str(out.noi_stabilized)) >= noi_off or start > 0
+
+
+# ── Another place's program (FOLLOWUPS 304) ──────────────────────────────────
+
+@pytest.mark.unit
+@pytest.mark.parametrize("city, address, place", [
+    ("Eugene", None, "Eugene"),
+    (None, "5811 SE Boise St, Portland, OR 97206", "Portland"),
+    (None, "BAILEY HILL ROAD BETWEEN WEST 18TH AVENUE & VILLAGE AVENUE | EUGENE, OREGON 97402", "EUGENE"),
+    (None, "19109 SE Yamhill St, Portland (Rockwood), OR 97233", None),
+    (None, None, None),
+    ("  ", "", None),
+])
+def test_the_property_city_from_its_record_or_address(city, address, place) -> None:
+    assert place_of(city, address) == place
+
+
+@pytest.mark.unit
+def test_portlands_program_covers_portland_and_an_unknown_city_only() -> None:
+    assert RULE["places"] == ["Portland"]
+    assert covers(RULE, "Portland") and covers(RULE, "portland ") and covers(RULE, None)
+    assert not covers(RULE, "Eugene")
+    assert covers({**RULE, "places": []}, "Eugene")          # a program that names no places
+
+
+@pytest.mark.unit
+def test_outside_the_program_no_home_counts_and_nothing_is_saved() -> None:
+    a = analyse([_t("ok", 1, 650, 8, "1300")], _facts("40000"), RULE, D("25"))
+    assert a["exempt_units"] == 8
+    out = outside_program(a, RULE, "Eugene")
+    assert out["exempt_units"] == 0 and out["tax_saved"] == 0 and out["annual_gain"] == 0
+    assert out["outside_program"] == "Eugene"
+    assert out["types"][0]["exempt_units"] == 0 and out["types"][0]["verdict"] == "outside_program"
+    assert out["warnings"][0].startswith("This property is in Eugene.")
+
+
+@pytest.mark.asyncio
+@pytest.mark.integration
+async def test_a_property_outside_portland_is_not_judged_by_portlands_limits(session: AsyncSession) -> None:
+    """Churchill Village (Eugene) was scored against Portland's 60% limits,
+    and the bond tax check passed its set-aside on them. Recorded in another
+    city, the program is not applied, even with the toggle on."""
+    org, user = await seed_org(session)
+    opp = await seed_opportunity(session, org, user, name="Outside Portland")
+    opp.city = "Eugene"
+    dm, inputs, stream, _opex = await seed_deal_model_with_financials(session, opp, user)
+    project = (await session.execute(select(Project).where(Project.scenario_id == dm.id))).scalar_one()
+    project.unit_mix = [{"id": "u1", "label": "1BR Units", "beds": 1, "avg_sqft": 650,
+                         "unit_count": 8, "market_rent_per_unit": 1450}]
+    session.add(OperatingExpenseLine(
+        project_id=project.id, label="Real Estate Taxes", annual_amount=D("60000"),
+        escalation_rate_pct_annual=D("3"), active_in_phases=["lease_up", "stabilized", "exit"]))
+    inputs.npl_enabled = True
+    await session.flush()
+    dm_id = dm.id
+
+    await compute_cash_flows(dm_id, session)
+    await session.commit()
+    out = (await session.execute(select(OperationalOutputs).where(
+        OperationalOutputs.scenario_id == dm_id))).scalar_one()
+    a = out.affordable_analysis
+    assert a["outside_program"] == "Eugene" and a["applied"] is False and a["exempt_units"] == 0
+    assert "Eugene" in a["warnings"][0]
+    taxed = [D(str(t)) for t in (await session.execute(select(CashFlowLineItem.net_amount).where(
+        CashFlowLineItem.scenario_id == dm_id, CashFlowLineItem.label == "Real Estate Taxes"))).scalars()]
+    assert taxed and all(t > 0 for t in taxed[-12:])          # still pays its tax

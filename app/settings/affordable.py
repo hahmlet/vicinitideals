@@ -34,7 +34,11 @@ def merge_rule_sets(raw: str | None) -> dict[str, dict]:
         if isinstance(saved, dict):
             for key, rule in saved.items():
                 if isinstance(rule, dict):
-                    sets[key] = {**rule, "key": key}
+                    # The cities a built-in program runs in are a fact about
+                    # the program, kept when a saved copy predates them.
+                    keep = ({"places": sets[key]["places"]}
+                            if "places" not in rule and "places" in sets.get(key, {}) else {})
+                    sets[key] = {**keep, **rule, "key": key}
     return sets
 
 

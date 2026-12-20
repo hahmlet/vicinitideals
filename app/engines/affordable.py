@@ -431,6 +431,52 @@ def analyse(types: list[UnitType], facts: DealFacts, rule: dict, bar: Decimal) -
     }
 
 
+_PLACE_IN_ADDRESS = re.compile(r"([A-Za-z][A-Za-z .'-]*?)\s*,\s*(?:OR|Oregon)\b", re.IGNORECASE)
+
+
+def place_of(city: str | None, address: str | None) -> str | None:
+    """The property's city: the one recorded, else the one an address names
+    before its state ("..., Eugene, OR 97402"). None when neither says."""
+    if city and city.strip():
+        return city.strip()
+    found = _PLACE_IN_ADDRESS.findall(address or "")
+    return found[-1].strip() if found else None
+
+
+def covers(rule: dict, place: str | None) -> bool:
+    """False only when the rule set names the places its program runs in
+    (``places``) and the property's city is known and not one of them.
+    A rule set without places, or a property whose city is unknown, is
+    taken as covered (the behaviour before places were recorded)."""
+    places = [str(p).strip().lower() for p in (rule.get("places") or []) if str(p).strip()]
+    if not places or not place:
+        return True
+    return place.strip().lower() in places
+
+
+def outside_program(analysis: dict, rule: dict, place: str) -> dict:
+    """The analysis for a property outside the rule set's program (FOLLOWUPS
+    304): its rent limits are another place's, so no unit counts as
+    affordable under it and nothing is saved. The rents and limits stay
+    shown, for reference."""
+    where = ", ".join(str(p) for p in rule.get("places") or [])
+    note = f"Not in {where}: this program's limits do not apply"
+    for t in analysis.get("types") or []:
+        t.update({"exempt_units": 0, "verdict": "outside_program", "note": note})
+    analysis.update({
+        "exempt_units": 0, "annual_gain": 0.0, "tax_saved": 0.0, "ramp_credit": 0.0,
+        "rent_given_up": 0.0, "low_income_share_pct": 0.0, "tier": None,
+        "outside_program": place,
+    })
+    analysis["warnings"] = [
+        f"This property is in {place}. {rule.get('name') or 'This program'} runs in {where} only, so "
+        "its rent limits and exemption are not applied here, and no home counts as set aside "
+        "for low-income residents under it.",
+        *(analysis.get("warnings") or []),
+    ]
+    return analysis
+
+
 def plan_from_analysis(
     analysis: dict, rule: dict, *, anchor: date, cap_start_period: int,
     facts: DealFacts, stream_units: dict,

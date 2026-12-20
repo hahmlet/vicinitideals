@@ -1432,6 +1432,14 @@ async def test_debt_drawer_sets_a_tax_escrow_until_the_exemption(
     # A rate alone holds nothing: no escrow.
     assert "tax_escrow" not in await save(payments_section="1", source_te_tax_rate_pct="1.0")
 
+    # FOLLOWUPS 304: the box saying the exemption reaches back to closing
+    # (no property tax while held), with or without an escrow to hold.
+    src = await save(payments_section="1", source_te_months="6", source_te_no_tax="1")
+    assert src["tax_escrow"] == {"months": 6.0, "no_tax": True}
+    assert 'data-testid="te-no-tax" checked' in await drawer()
+    assert (await save(payments_section="1", source_te_no_tax="1"))["tax_escrow"] == {"no_tax": True}
+    assert "tax_escrow" not in await save(payments_section="1")
+
 
 async def test_debt_edit_form_shows_a_shared_loan_by_property(
     client: AsyncClient, session: AsyncSession

@@ -7,7 +7,8 @@ months of full taxes until it was granted (4252 Crenshaw: three months). The
 setting sits on the loan whose proceeds raise it (``source.tax_escrow``):
 a cost line named after the loan, paid in at closing, handed back whole in
 the month the exemption is expected, never later than the loan's payoff.
-The deal's own property tax is left as it is (Steph's ruling: $0).
+The deal's own property tax is left as it is, unless the escrow says the
+exemption reaches back to closing (FOLLOWUPS 304): then it is charged nowhere.
 """
 from __future__ import annotations
 
@@ -193,3 +194,48 @@ async def test_two_properties_on_one_loan(session: AsyncSession) -> None:
     assert fixed["more_passes"][-1] is False
     first, second = (lines["Senior — Tax Escrow"] for lines in _escrow_lines(fixed))
     assert _close(first + second, D("90000"), "2") and first < second
+
+
+# ── No property tax while it is held (FOLLOWUPS 304) ─────────────────────────
+
+@pytest.mark.unit
+def test_the_exemption_reaching_back_to_closing_is_a_setting_of_its_own() -> None:
+    alone = read_tax_escrow({"tax_escrow": {"no_tax": True}})
+    assert alone == TaxEscrow(no_tax=True) and not alone.sized
+    assert alone.as_dict() == {"no_tax": True}
+    both = read_tax_escrow({"tax_escrow": {"months": 6, "released_month": 12, "no_tax": "1"}})
+    assert both.as_dict() == {"months": 6.0, "released_month": 12, "no_tax": True}
+    assert read_tax_escrow({"tax_escrow": {"months": 6, "no_tax": False}}).no_tax is False
+
+
+async def _tax_paid(session: AsyncSession, deal) -> Decimal:
+    """Property tax charged over the hold."""
+    project = await session.get(Project, uuid.UUID(deal["projects"][0]))
+    return sum((D(str(i.net_amount)) for i in (await session.execute(select(CashFlowLineItem).where(
+        CashFlowLineItem.scenario_id == project.scenario_id,
+        CashFlowLineItem.label == "Real Estate Taxes"))).scalars()), D("0"))
+
+
+@pytest.mark.asyncio
+@pytest.mark.integration
+async def test_no_property_tax_while_held_and_the_escrow_sized_on_the_propertys_own_tax(
+    session: AsyncSession,
+) -> None:
+    """Churchill Village (FOLLOWUPS 304): the OM's tax line sizes the escrow
+    (six months of $25,000), and with the exemption reaching back to closing
+    the deal pays none of it: a larger NOI, so a larger senior loan."""
+    escrow = {"months": 6, "tax_rate_pct": 1.0, "released_month": 12}
+    taxed = await _deal(session, [FIRST], tax=D("25000"), senior={"tax_escrow": dict(escrow)})
+    free = await _deal(session, [FIRST], tax=D("25000"), senior={"tax_escrow": {**escrow, "no_tax": True}})
+
+    # The property's own tax wins over the percent of price (1% would be $12,500).
+    assert _escrow_lines(taxed) == [{"Senior — Tax Escrow": D("12500")}]
+    assert await _tax_paid(session, taxed) > D("25000")
+    assert _escrow_lines(free) == [{"Senior — Tax Escrow": D("12500")}]
+    assert await _tax_paid(session, free) == 0
+    assert free["amount"]["Senior"] > taxed["amount"]["Senior"]
+    assert await _releases(session, free) == [("Senior — Tax Escrow handed back", 12, D("12500"))]
+
+    # Without a tax line, the percent of price still sizes it.
+    priced = await _deal(session, [FIRST], senior={"tax_escrow": {"months": 6, "tax_rate_pct": 2.0}})
+    assert _escrow_lines(priced) == [{"Senior — Tax Escrow": D("25000")}]

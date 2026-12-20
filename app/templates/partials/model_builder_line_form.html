@@ -1168,7 +1168,11 @@ function ulTimingChanged(val) {
                    data-testid="te-released-month" value="{{ _te.get('released_month') if _te.get('released_month') is not none else '' }}" placeholder="blank = when the loan is paid off">
           </label>
         </div>
-        <div class="form-hint">Property tax set aside at closing because the property's tax exemption has not been granted yet, as in the Freddie bond deals. It shows as a cost line named after the loan, so the financing is sized to raise it, and all of it comes back in the month the exemption is expected (never later than when the loan is paid off). The yearly tax is the lender's own property tax figure when the lender settings below carry one, else the percent of the purchase price typed here. The deal's own property tax is left as it is. Leave the months and the amount blank for none.</div>
+        <label style="display:flex;gap:8px;align-items:flex-start;font-size:13px;margin-top:6px">
+          <input type="checkbox" name="source_te_no_tax" value="1" data-testid="te-no-tax" {% if _te.get('no_tax') %}checked{% endif %}>
+          <span>The exemption reaches back to closing: the property pays no property tax while it is held (its property tax lines stay on the deal, as what it would pay, but are not charged)</span>
+        </label>
+        <div class="form-hint">Property tax set aside at closing because the property's tax exemption has not been granted yet, as in the Freddie bond deals. It shows as a cost line named after the loan, so the financing is sized to raise it, and all of it comes back in the month the exemption is expected (never later than when the loan is paid off). The yearly tax is the lender's own property tax figure when the lender settings below carry one, else the property's own property tax lines, else the percent of the purchase price typed here. Leave the months, the amount and the box blank for none.</div>
       </details>
     </div>
   </div>

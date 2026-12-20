@@ -321,22 +321,39 @@ async def test_the_mezzanine_bonds_hold_a_year_of_interest_in_their_own_reserve_
 async def test_the_senior_bonds_hold_property_tax_until_the_exemption(session):
     """FOLLOWUPS 285 (Steph 12-19): all four precedents closed with the
     nonprofit tax exemption pending and a funded Tax Escrow. The template's
-    placeholder: six months of tax at 1% of the $6M price ($30,000), raised
-    at closing and handed back whole twelve months after the bonds start."""
+    placeholder: six months of the property tax the OM shows ($31,200 a
+    year: $15,600), raised at closing and handed back whole twelve months
+    after the bonds start. FOLLOWUPS 304: the exemption reaches back to
+    closing, so the deal pays no property tax over the bonds' term."""
     from app.models.cashflow import CashFlow, CashFlowLineItem
+    from app.models.deal import OperatingExpenseLine
 
     _org, _user, project = await _build(session)
     sid = project.scenario_id
     lines = {u.label: Decimal(str(u.amount)) for u in (await session.execute(
         select(UseLine).where(UseLine.project_id == project.id))).scalars()}
     assert {k: v for k, v in lines.items() if k.endswith(" — Tax Escrow")} == {
-        "Senior bonds (credit enhanced) — Tax Escrow": Decimal("30000")}
-    first = min(r.period for r in (await session.execute(
-        select(CashFlow).where(CashFlow.scenario_id == sid))).scalars())
+        "Senior bonds (credit enhanced) — Tax Escrow": Decimal("15600")}
+    rows = list((await session.execute(
+        select(CashFlow).where(CashFlow.scenario_id == sid).order_by(CashFlow.period))).scalars())
+    first = rows[0].period
     back = [(li.label, li.period - first, Decimal(str(li.net_amount))) for li in (await session.execute(
         select(CashFlowLineItem).where(CashFlowLineItem.scenario_id == sid,
                                        CashFlowLineItem.label.like("%Tax Escrow handed back")))).scalars()]
-    assert back == [("Senior bonds (credit enhanced) — Tax Escrow handed back", 12, Decimal("30000"))]
+    assert back == [("Senior bonds (credit enhanced) — Tax Escrow handed back", 12, Decimal("15600"))]
+
+    # The OM's tax line stays on the deal, as what the property would pay,
+    # but is charged in no month.
+    taxes = [e for e in (await session.execute(select(OperatingExpenseLine).where(
+        OperatingExpenseLine.project_id == project.id))).scalars() if e.label == "Real Estate Taxes"]
+    assert [Decimal(str(e.annual_amount)) for e in taxes] == [Decimal("31200")]
+    charged = [li for li in (await session.execute(select(CashFlowLineItem).where(
+        CashFlowLineItem.scenario_id == sid, CashFlowLineItem.label.in_(
+            ["Real Estate Taxes", "Property Tax"])))).scalars() if Decimal(str(li.net_amount)) != 0]
+    assert charged == []
+
+    # Modelled over the bonds' ten-year term (the template's own hold).
+    assert 120 < len(rows) < 126
 
 
 @pytest.mark.asyncio

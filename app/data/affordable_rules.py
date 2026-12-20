@@ -69,6 +69,9 @@ _HF_2026_UA: dict[str, dict] = {
 PORTLAND_NPLTE: dict = {
     "key": "portland_nplte",
     "name": "Portland -- Nonprofit Low-Income Housing Tax Exemption (NPLTE)",
+    # Cities the program runs in. A property recorded in another city is
+    # not judged by these limits (FOLLOWUPS 304); unknown city = judged.
+    "places": ["Portland"],
     "ami_pct": 60,
     # Maximum monthly GROSS rent (rent + required fees + utility allowance)
     # at 60% MFI, by bedroom count. PHB 2026, effective 2026-05-01.

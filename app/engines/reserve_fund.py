@@ -113,32 +113,40 @@ class TaxEscrow:
     Settings live on the loan whose proceeds raise it,
     ``CapitalModule.source["tax_escrow"]``::
 
-        {"months": 6, "tax_rate_pct": 1.0, "released_month": 12}
+        {"months": 6, "tax_rate_pct": 1.0, "released_month": 12, "no_tax": true}
         {"amount": 49517}          # a set dollar amount (wins when given)
 
     * ``months``: months of the yearly property tax the property would pay
       without the exemption. That yearly tax is the lender's own figure when
       the loan's lender settings carry one (``underwriting.
-      property_tax_annual``), else ``tax_rate_pct`` percent of the purchase
-      price.
+      property_tax_annual``), else the property's own property tax lines
+      (what the OM says it pays today), else ``tax_rate_pct`` percent of the
+      purchase price.
     * ``released_month``: months after the loan starts when the exemption is
       granted and the escrow comes back. Blank: when the loan is paid off
       (sale or refinance), which is also the latest it can come back.
+    * ``no_tax``: the exemption reaches back to closing, so the property
+      pays no property tax (Steph's ruling: these deals carry it at $0). Its
+      property tax lines stay on the deal, as what it would pay, but are
+      left out of the cash flow and every NOI the loans are sized on. Off
+      (the default): the tax stays as the deal carries it.
 
-    No block = no escrow. Property tax itself stays as the deal carries it
-    (Steph's ruling: $0); the escrow pays nothing out and comes back whole.
+    No block = no escrow. The escrow pays nothing out and comes back whole.
     """
     months: Decimal | None = None
     tax_rate_pct: Decimal | None = None
     amount: Decimal | None = None
     released_month: int | None = None
+    no_tax: bool = False
 
     def as_dict(self) -> dict:
         """The set keys only, as plain numbers (what the loan stores)."""
         out: dict = {k: float(v) for k in ("months", "tax_rate_pct", "amount")
                      if (v := getattr(self, k)) is not None}
-        if out and self.released_month is not None:
+        if (out or self.no_tax) and self.released_month is not None:
             out["released_month"] = self.released_month
+        if self.no_tax:
+            out["no_tax"] = True
         return out
 
     @property
@@ -168,8 +176,9 @@ def read_tax_escrow(source: dict | None) -> TaxEscrow | None:
         amount=amount if amount is not None and amount > ZERO else None,
         released_month=(int(released) if released is not None and released == released.to_integral_value()
                         and 0 < released <= MAX_RELEASE_MONTH else None),
+        no_tax=raw.get("no_tax") in (True, 1, "1", "true", "on", "yes"),
     )
-    return escrow if escrow.sized else None
+    return escrow if escrow.sized or escrow.no_tax else None
 
 
 def fund_paying_interest(source: dict | None, par: Decimal) -> Decimal:
