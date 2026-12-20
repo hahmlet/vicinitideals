@@ -33,3 +33,5 @@ Note from item 183 (closed 2026-11-12, ../vicinitideals-worktrees/side-wall-open
 Recount 2026-11-12 for the 25 ft end wall (pod stays 80x25), door ~20 sq ft counted, 36x48 = 12 sq ft: 15% rule -> 7 windows + door at 26 ft tall (650 sf), 5 + door at ~20 ft (500 sf, realistic per lift list); Gresham 17% -> 8 / 6; Wood Village 20% -> 10 / 7; Hillsboro 20% of ground floor -> 4 (12 ft storey) / 3 (~9.75 ft). Fewer windows: 48x60 (20 sf) -> 4 / 3 for the 15% rule; a 6 ft glass slider (~40 sf) counts as ~3 windows. Real height still open (185).
 
 Steph 2026-11-14: "We are working on it. First, we are perfecting doors on the long walls only. We can assess short wall doors as well later." Parked until the long-wall door work is done.
+
+- 2026-12-20: sizer (rel22 output) -- ENTRANCE-SIDE-DOOR is the sole YELLOW hold on 7,977 lots (Portland 5,992), the biggest single lever. Steph: the manufacturing app is being brought to where it can judge side-door buildability; Steph hopes to revisit. Re-size from the newest output when reopened.
