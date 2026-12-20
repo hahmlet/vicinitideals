@@ -1023,7 +1023,17 @@ TRACED: tuple[Traced, ...] = (
     # Gresham has no 1 m lidar on the scan host, so the 10 m DEM (3 ft
     # tolerance, 6 m cells, EDGE_FT 20) over a 3,000 ft band, in six clipped
     # pieces dissolved. 1S3E10CA-12200, 4.5 ft off an AE line on ground below
-    # its BFE of 304 ft, was GREEN.
+    # its BFE of 304 ft, was GREEN. The 3,000 ft band stopped short (FOLLOWUPS
+    # 202, flood-202 2026-12-19): nine Gresham GREENs past it stood on ground
+    # at or below the nearest boundary sample's BFE plus the tolerance, so a
+    # clip of Gresham zoning round them was traced again with a 6,500 ft band
+    # (same DEM, cells and tolerance) and the 111 features reaching past the
+    # first tracing appended whole (the file's source "extended" says so).
+    # Eight are reached, most by one Johnson Creek feature off the AH zone at
+    # 273 ft, and are the closer look; 1N3E32AB-07300 is not. Seeded from
+    # Gresham's own mapped area only: Portland's 24.50.050 extends only the
+    # area on Portland's FIRMs (24.50.040 B, 24.50.txt#L143), so the same
+    # water carried west over the city line is not Portland flood area.
     Traced(
         "gresham_flood_edge",
         "ground on this lot is at or below FEMA's 100-year flood elevation and runs, at that "
