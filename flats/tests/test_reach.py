@@ -650,3 +650,66 @@ def test_a_change_to_a_quadfit_test_alone_is_not_a_full_scan(world) -> None:
     coded = _git(repo, "rev-parse", "HEAD")
     got = reach.scope(repo, tested, coded, lots, store=store, prober=_probe, log=lambda *_: None)
     assert any("quadfit's own files changed" in why for why in got.everything)
+
+
+# --- a hand-made list names the lots in their own spelling (FOLLOWUPS 296) ------------------
+
+MULTNOMAH = "1N2E20AC  -13300"
+
+
+def _spelt() -> pd.DataFrame:
+    return pd.DataFrame([
+        {"TLID": MULTNOMAH, "place": "or/multnomah/portland", "zone": "RM2", "colour": "yellow", "screened": True},
+        {"TLID": "1S112BC01600", "place": "or/washington/beaverton", "zone": "RMC", "colour": "red", "screened": True},
+        {"TLID": "1S1E12BA  -16400", "place": "or/multnomah/portland", "zone": "R5", "colour": "green", "screened": True},
+    ])
+
+
+def test_a_hand_listed_tlid_is_matched_to_its_lot_in_any_spelling() -> None:
+    lots = _spelt()
+    got = reach.match_tlids(["1N2E20AC13300", "1n2e20ac-13300", "1S112BC01600 ", ""], lots, "test")
+    assert got == [MULTNOMAH, MULTNOMAH, "1S112BC01600"]
+
+
+def test_a_hand_listed_tlid_that_names_no_lot_fails_the_scope() -> None:
+    with pytest.raises(SystemExit, match="1 of its TLIDs name no lot"):
+        reach.match_tlids(["1N2E20AC13300", "1N2E99ZZ99999"], _spelt(), "--declared-lots rel21")
+
+
+def test_rel21b_a_declared_list_without_multnomahs_spaces_still_holds_those_lots(world) -> None:
+    """rel21b: the merged declaration wrote ``1N2E20AC13300``; the scope kept none of Multnomah's
+    23,937 declared lots, said nothing, and 15 of them moved in the control sample."""
+    repo, base, _, _, _ = world
+    new = _commit(repo, BASE.replace('return "yellow"', 'return "orange"'))
+    lots = _spelt()
+    got = reach.scope(repo, base, new, lots, prober=_probe, log=lambda *_: None,
+                      declared_lots={"rel21": ["1N2E20AC13300", "1S112BC01600"]})
+    assert not got.everything  # the declaration stands in for the untraced code
+    assert got.lots[MULTNOMAH] == ["declared:rel21"] and got.lots["1S112BC01600"] == ["declared:rel21"]
+    assert got.notes["declared"] == {"rel21": 2} and got.notes["declared_listed"] == {"rel21": 2}
+    with pytest.raises(SystemExit, match="name no lot"):
+        reach.scope(repo, base, new, lots, prober=_probe, log=lambda *_: None,
+                    declared_lots={"rel21": ["1N2E20AC13300", "NOT-A-LOT"]})
+
+
+def test_a_declared_rules_tlids_and_the_input_lots_match_in_any_spelling(world) -> None:
+    lots = _spelt()
+    r = Reach()
+    reach.declared_reach([{"name": "named", "where": {"tlids": ["1N2E20AC-13300"]}}], lots, r)
+    assert dict(r.lots) == {MULTNOMAH: ["declared:named"]}
+    with pytest.raises(SystemExit, match="declared rule 'typo'"):
+        reach.declared_reach([{"name": "typo", "where": {"tlids": ["1N2E20AC-1330"]}}], lots, Reach())
+    repo, base, _, _, _ = world
+    got = reach.scope(repo, base, base, lots, prober=_probe, log=lambda *_: None, inputs=["dem"],
+                      input_lots=["1N2E20AC13300"])
+    assert got.lots[MULTNOMAH] == ["input"]
+
+
+def test_a_reached_lot_the_table_does_not_hold_is_reported_not_dropped_unseen(tmp_path: Path) -> None:
+    lots = _spelt()
+    r = Reach()
+    r.add([MULTNOMAH, "1N2E20AC13300"], "row")
+    reach.write_scope(tmp_path, lots, r, [], base="a", new="b", declared=False)
+    notes = json.loads((tmp_path / "reach.json").read_text(encoding="utf-8"))["notes"]
+    assert notes["not_in_lots"] == {"lots": 1, "e.g.": ["1N2E20AC13300"]}
+    assert (tmp_path / "scope.txt").read_text(encoding="utf-8").split("\n")[0] == MULTNOMAH

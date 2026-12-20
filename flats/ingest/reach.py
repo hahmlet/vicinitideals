@@ -47,7 +47,13 @@ Whatever cannot be mapped reaches every lot, and the scope says why
 (``kind: full``). With no trace store the code cannot be mapped, so a code
 change is a full scan unless ``--declared`` names a hand-written reach
 (:func:`declared_reach`) or ``--declared-lots`` hands in a list a script made,
-which the control sample is then the only check on.
+which the control sample is then the only check on. Give each script's list
+its own ``--declared-lots`` (the file's stem names the reason in
+``scope.csv``) rather than merging them by hand. A listed TLID is matched to
+the assign's lots in any spelling (spaces and dashes aside), and one that
+names no lot fails the scope: rel21b's merged list wrote Multnomah's TLIDs
+without their spaces, the scope silently held 15,779 of its 39,716 lots, and
+the control sample caught 15 of the dropped lots moving (FOLLOWUPS 296).
 
 **The safety net.** Two parts. *Every GREEN lot is in every scoped scan*
 (about 6,600 lots, 1.5% of the county): a GREEN that should have fallen can
@@ -1065,6 +1071,40 @@ def _split(text: Any) -> set[str]:
     return set(text) if isinstance(text, (list, tuple, set)) else set()
 
 
+def tlid_key(tlid: Any) -> str:
+    """One spelling of a TLID: no spaces, no dashes, upper case. Multnomah's ``1N2E20AC  -13300``
+    and the ``1N2E20AC13300`` a script writes are the same lot (FOLLOWUPS 296)."""
+    return re.sub(r"[\s\-]+", "", str(tlid)).upper()
+
+
+def match_tlids(listed: Iterable[Any], lots: Any, what: str) -> list[str]:
+    """The lots' own TLIDs for a hand-made list, matched in any spelling (:func:`tlid_key`).
+
+    A TLID that names no lot of the table fails the scope. rel21b's declaration
+    wrote Multnomah's TLIDs without their spaces; nothing matched them, the
+    scope dropped 23,937 of its 39,716 lots without a word and 15 control lots
+    moved (FOLLOWUPS 296). A list is either the lots' own or it is refused."""
+    own: dict[str, list[str]] = defaultdict(list)
+    for t in lots["TLID"]:
+        own[tlid_key(t)].append(str(t))
+    got: list[str] = []
+    unknown: list[str] = []
+    for t in listed:
+        if not str(t).strip():
+            continue
+        hit = own.get(tlid_key(t))
+        if hit:
+            got += hit
+        else:
+            unknown.append(str(t))
+    if unknown:
+        raise SystemExit(
+            f"{what}: {len(unknown):,} of its TLIDs name no lot of the assign folder (e.g. "
+            f"{', '.join(repr(t) for t in unknown[:5])}). A lot the scope cannot name would be left out "
+            f"of the scan unseen: fix the list (or pass the assign folder it was read from).")
+    return got
+
+
 def declared_reach(rules: Sequence[Mapping[str, Any]], lots: Any, reach: Reach) -> None:
     """Lots named by hand-written rules over a finished assign folder's columns.
 
@@ -1073,16 +1113,16 @@ def declared_reach(rules: Sequence[Mapping[str, Any]], lots: Any, reach: Reach) 
     ``reasons_any`` / ``binds_any`` / ``flags_any`` (the lot carries one),
     ``binds_only`` (every bind is one of these, and there is one),
     ``observed_true`` (every fact) / ``observed_any_true`` (one of them) /
-    ``observed_not_false`` (facts), ``tlids``. What
-    ``rel21-scope.py`` wrote as code, as data; nothing checks it but the
-    control sample.
+    ``observed_not_false`` (facts), ``tlids`` (in any spelling; one that names
+    no lot fails, :func:`match_tlids`). What ``rel21-scope.py`` wrote as code,
+    as data; nothing checks it but the control sample.
     """
     rows = lots.to_dict("records")
     for rule in rules:
         w = rule.get("where", {})
         place = re.compile(w["place"], re.I) if "place" in w else None
         zone = re.compile(w["zone"], re.I) if "zone" in w else None
-        tlids = {str(t).replace(" ", "") for t in w.get("tlids", ())}
+        tlids = set(match_tlids(w.get("tlids", ()), lots, f"declared rule {rule.get('name')!r}"))
         hit = []
         for r in rows:
             if place and not place.search(str(r.get("place") or "")):
@@ -1091,7 +1131,7 @@ def declared_reach(rules: Sequence[Mapping[str, Any]], lots: Any, reach: Reach) 
                 continue
             if "colour" in w and str(r.get("colour") or "").lower() not in w["colour"]:
                 continue
-            if tlids and str(r["TLID"]).replace(" ", "") not in tlids:
+            if tlids and str(r["TLID"]) not in tlids:
                 continue
             binds = {b.get("check") for b in _json(r.get("binds"), []) if isinstance(b, dict)}
             if "binds_any" in w and not binds & set(w["binds_any"]):
@@ -1267,6 +1307,11 @@ def write_scope(out: Path, lots: Any, reach: Reach, control: Sequence[str], *, b
     out.mkdir(parents=True, exist_ok=True)
     skipped, slept = asleep if asleep is not None else ({}, None)
     every = set(lots.loc[lots["screened"], "TLID"])
+    named = set(lots["TLID"])
+    stray = sorted(t for t in reach.lots if t not in named)
+    if stray:
+        # A reached lot the table does not hold is in no scan: say so rather than drop it unseen.
+        reach.notes["not_in_lots"] = {"lots": len(stray), "e.g.": stray[:10]}
     known = every - set(skipped)
     full = bool(reach.everything)
     scope = sorted(known) if full else sorted(t for t in reach.lots if t in known)
@@ -1350,7 +1395,7 @@ def scope(
         if input_lots is None:
             reach.everything.append(f"the input '{name}' changed and no --input-lots says which lots it touches")
     if input_lots is not None:
-        reach.add(input_lots, "input")
+        reach.add(match_tlids(input_lots, lots, "--input-lots"), "input")
     if rows is not None:
         moved, gone = rows_changed(*rows)
         reach.add(sorted(moved), "row")
@@ -1401,8 +1446,10 @@ def scope(
         reach.everything = [w for w in reach.everything if "no trace store" not in w]
         declared_reach(declared, lots, reach)
         for name, tlids in (declared_lots or {}).items():
-            n = reach.add((str(t).rstrip() for t in tlids), f"declared:{name}")
+            listed = list(tlids)
+            n = reach.add(match_tlids(listed, lots, f"--declared-lots {name}"), f"declared:{name}")
             reach.notes.setdefault("declared", {})[name] = n
+            reach.notes.setdefault("declared_listed", {})[name] = len(listed)
     if runs is not None:
         untraced = lots[~lots["TLID"].isin(set(store.lots["TLID"]))]["TLID"]
         if (code or data) and len(untraced):
@@ -1616,6 +1663,9 @@ def main(argv: Sequence[str] | None = None) -> int:
         print(f"  {reason:<12}{n:>9,}")
     for why in summary["why_full"]:
         print(f"  FULL: {why}")
+    if reach.notes.get("not_in_lots"):
+        print(f"  WARNING: {reach.notes['not_in_lots']['lots']:,} reached lots are not in the assign folder "
+              f"(e.g. {reach.notes['not_in_lots']['e.g.'][:3]}): they are in no scan (reach.json notes.not_in_lots)")
     print(f"  asleep: {slept['slept']:,} sleeping reds left out ({slept['woke']:,} woken by the change), "
           f"{slept['on_hold_skipped']:,} on hold left out" + (" -- the sweep: none left out" if args.sweep else ""))
     if store is not None:
