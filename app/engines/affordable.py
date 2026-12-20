@@ -454,6 +454,20 @@ def covers(rule: dict, place: str | None) -> bool:
     return place.strip().lower() in places
 
 
+def pick_rule(rule_sets: dict[str, dict], chosen: str | None, place: str | None) -> dict:
+    """The rule set a property is judged by: the deal's choice when it covers
+    the property's city, else the first rule set that names that city among
+    its places, else the deal's choice (judged outside its program). The
+    deal's choice falls back to the first rule set."""
+    first = rule_sets.get(chosen or "") or next(iter(rule_sets.values()))
+    if covers(first, place):
+        return first
+    for rule in rule_sets.values():
+        if rule.get("places") and covers(rule, place):
+            return rule
+    return first
+
+
 def outside_program(analysis: dict, rule: dict, place: str) -> dict:
     """The analysis for a property outside the rule set's program (FOLLOWUPS
     304): its rent limits are another place's, so no unit counts as

@@ -28,6 +28,7 @@ from app.engines.affordable import (
     is_property_tax_label,
     max_rent,
     outside_program,
+    pick_rule,
     place_of,
     stream_matches_row,
     utility_allowance,
@@ -282,3 +283,14 @@ async def test_a_property_outside_portland_is_not_judged_by_portlands_limits(ses
     taxed = [D(str(t)) for t in (await session.execute(select(CashFlowLineItem.net_amount).where(
         CashFlowLineItem.scenario_id == dm_id, CashFlowLineItem.label == "Real Estate Taxes"))).scalars()]
     assert taxed and all(t > 0 for t in taxed[-12:])          # still pays its tax
+
+
+@pytest.mark.unit
+def test_a_property_is_judged_by_its_own_citys_program() -> None:
+    eugene = {**RULE, "key": "eugene_test", "name": "Eugene test program", "places": ["Eugene"]}
+    sets = {"portland_nplte": RULE, "eugene_test": eugene}
+    assert pick_rule(sets, "portland_nplte", "Portland") is RULE
+    assert pick_rule(sets, "portland_nplte", "Eugene") is eugene
+    assert pick_rule(sets, "portland_nplte", None) is RULE          # unknown city: the deal's choice
+    assert pick_rule(sets, "portland_nplte", "Salem") is RULE       # no program there: judged outside
+    assert pick_rule(sets, "", "Eugene") is eugene and pick_rule(sets, "missing", "Portland") is RULE

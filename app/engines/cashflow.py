@@ -162,6 +162,7 @@ from app.engines.affordable import (
     exemption_start as _aff_exemption_start,
     is_property_tax_label,
     outside_program as _aff_outside_program,
+    pick_rule as _aff_pick_rule,
     place_of as _aff_place_of,
     period_date as _aff_period_date,
     periods_between as _aff_periods_between,
@@ -8828,7 +8829,10 @@ async def _affordable_overlay(
     org_id = (await session.execute(
         select(Deal.org_id).where(Deal.id == deal_model.deal_id))).scalar_one_or_none()
     rule_sets, bar = await load_affordable_config(session, org_id)
-    rule = rule_sets.get(inputs.npl_rule_set or "") or next(iter(rule_sets.values()))
+    # The program of the property's own city when the deal's choice runs
+    # elsewhere (FOLLOWUPS 304).
+    place = await _property_place(session, project)
+    rule = _aff_pick_rule(rule_sets, inputs.npl_rule_set, place)
 
     warnings: list[str] = []
     anchor = _first_milestone_date(milestone_dates or {}, _AFF_ANCHOR_KEYS)
@@ -8932,7 +8936,6 @@ async def _affordable_overlay(
     })
     # Another place's program (FOLLOWUPS 304): its limits are not this
     # property's, so nothing is applied and no home counts as set aside.
-    place = await _property_place(session, project)
     if not _aff_covers(rule, place):
         analysis = _aff_outside_program(analysis, rule, place)
         analysis["applied"] = False
