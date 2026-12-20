@@ -239,3 +239,27 @@ async def test_no_property_tax_while_held_and_the_escrow_sized_on_the_propertys_
     # Without a tax line, the percent of price still sizes it.
     priced = await _deal(session, [FIRST], senior={"tax_escrow": {"months": 6, "tax_rate_pct": 2.0}})
     assert _escrow_lines(priced) == [{"Senior — Tax Escrow": D("25000")}]
+
+
+@pytest.mark.asyncio
+async def test_the_bond_rule_names_the_property_not_its_starting_name():
+    """FOLLOWUPS 306: every new deal's property starts as "Default Project";
+    messages use the property's own name instead."""
+    from types import SimpleNamespace
+
+    from app.engines.cashflow import _property_display_name
+
+    class _Session:
+        def __init__(self, opp):
+            self.opp = opp
+
+        async def get(self, _model, _id):
+            return self.opp
+
+    opp = SimpleNamespace(name=None, listing_name="Powell Heights")
+    assert await _property_display_name(
+        _Session(opp), SimpleNamespace(name="Default Project", opportunity_id=1)) == "Powell Heights"
+    assert await _property_display_name(
+        _Session(opp), SimpleNamespace(name="Building B", opportunity_id=1)) == "Building B"
+    assert await _property_display_name(
+        _Session(None), SimpleNamespace(name="Default Project", opportunity_id=None)) == "Default Project"

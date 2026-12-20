@@ -647,6 +647,9 @@ async def _compute_project_cashflow(
     # closing (FOLLOWUPS 304) they are charged nowhere: not in the cash flow,
     # not in any NOI a loan is sized on.
     _tax_lines = [ln for ln in expense_lines if is_property_tax_label(ln.label)]
+    # The exemption analysis values the tax the property would pay, so it
+    # reads the lines before a no-tax loan takes them out.
+    _expense_lines_with_tax = list(expense_lines)
     _own_tax = sum((_to_decimal(ln.annual_amount) for ln in _tax_lines
                     if _is_expense_line_active(ln, PeriodType.stabilized)), ZERO)
     if _tax_lines and _pays_no_property_tax(capital_modules):
@@ -720,7 +723,7 @@ async def _compute_project_cashflow(
     # the cash flow only when the project's toggle is on.
     _aff_analysis, _aff_plan = await _affordable_overlay(
         session=session, deal_model=deal_model, inputs=inputs, project=project,
-        streams=streams, expense_lines=expense_lines, phases=phases,
+        streams=streams, expense_lines=_expense_lines_with_tax, phases=phases,
         milestone_dates=milestone_dates,
     )
 
@@ -2140,7 +2143,7 @@ async def _write_tax_checks(session: AsyncSession, deal_uuid, deal_model, projec
         analysis = analyses.get(p.id) or {}
         rule = _BUILTIN_AFFORDABLE_RULES.get(str(analysis.get("rule_set") or "")) or {}
         inputs = p.operational_inputs
-        name = p.name or "Property"
+        name = await _property_display_name(session, p)
         properties.append(_TaxPropertyFacts(
             name=name,
             new_construction=new_build,
@@ -4372,6 +4375,27 @@ def _custom_ds_factor(module) -> Decimal | None:
     return ZERO
 
 
+def _current_payment_factor(module) -> Decimal | None:
+    """Monthly-equivalent payment per $1 a loan with custom payment terms
+    makes today: its first paying phase, interest-only (``rate / 12``) or
+    amortizing (``_custom_ds_factor``). None for default monthly P&I. The
+    operating reserve's months of payment use it (Steph 12-20: "today's
+    payment"); the coverage tests keep the largest year."""
+    carry = getattr(module, "carry", None) or {}
+    if not _has_custom_payments(carry):
+        return None
+    if (carry.get("payments") or {}).get("linked_factor"):
+        return _custom_ds_factor(module)
+    src = getattr(module, "source", None) or {}
+    first = next((p for p in _effective_carry_schedule(module)
+                  if p.get("carry_type") in ("io_only", "pi")), None)
+    if first is not None and first.get("carry_type") == "io_only":
+        rate = first.get("rate_pct") or src.get("interest_rate_pct") or carry.get("io_rate_pct")
+        if rate:
+            return Decimal(str(rate)) / HUNDRED / Decimal("12")
+    return _custom_ds_factor(module)
+
+
 def _replacement_for(module):
     """The new loan that takes this loan's place when its lender's commitment
     ends (``source.refi_test_result.replaced``, written after sizing by
@@ -5887,14 +5911,15 @@ def _avg_annual_ds_per_dollar(module, milestone_month_map: dict[str, int], phase
 _OR_ALL_LOANS_RULES = frozenset({"max_annual_ds", "tax_exempt_lesser_of"})
 
 
-def _reserve_ds_monthly(m, principal: Decimal) -> Decimal:
+def _reserve_ds_monthly(m, principal: Decimal, *, current: bool = False) -> Decimal:
     """Monthly-equivalent operating debt service of ``m`` at ``principal``,
-    the reserve basis (custom payment terms: the largest year / 12)."""
+    the reserve basis (custom payment terms: the largest year / 12, or with
+    ``current`` today's payment, as the months-of-payment reserve uses)."""
     src = m.source or {}
     carry = m.carry or {}
     ct = _carry_type_for_phase(carry, is_construction=False)
     rate, ay = _op_phase_rate_and_amort(carry, src)
-    cf = _custom_ds_factor(m)
+    cf = _current_payment_factor(m) if current else _custom_ds_factor(m)
     if ct in ("interest_reserve", "capitalized_interest"):
         return ZERO  # no periodic DS; reserve sized on zero DS for this module
     if cf is not None:
@@ -6757,7 +6782,9 @@ async def _auto_size_debt_modules(
             )
             # Non-"months" sizing rules: the reserve is a debt-service fund
             # sized per $ of principal (or a fixed amount), not OpEx months.
-            _or_coef = pmt_factor * _r_in_divisor
+            # Months of payment: today's payment (custom terms; Steph 12-20).
+            _or_factor = (_current_payment_factor(module) if _cust_factor is not None else None) or pmt_factor
+            _or_coef = _or_factor * _r_in_divisor
             if or_sizing != "months":
                 _or_opex_fixed = or_fixed_amount if or_sizing == "fixed" else ZERO
                 if or_sizing in _OR_ALL_LOANS_RULES:
@@ -6807,7 +6834,7 @@ async def _auto_size_debt_modules(
                 # Operating Reserve has a Source attribution.
                 if _reserve_source_module is None:
                     _reserve_source_module = module
-                ds_check = _q(principal * pmt_factor)
+                ds_check = _q(principal * _or_factor)
                 if ds_check < opex_monthly_pre and or_sizing == "months":
                     # OpEx is actually larger — fall back to opex-based reserve
                     reserve = _q(opex_monthly_pre * Decimal(reserve_months))
@@ -7168,7 +7195,7 @@ async def _auto_size_debt_modules(
         src2 = m.source or {}
         amt2 = src2.get("amount")
         if amt2:
-            ds_monthly += _reserve_ds_monthly(m, Decimal(str(amt2)))
+            ds_monthly += _reserve_ds_monthly(m, Decimal(str(amt2)), current=or_sizing == "months")
     # In NOI mode there is no separate OpEx figure — size reserve on DS only,
     # regardless of operating_reserve_basis.
     if income_mode == "noi":
@@ -8786,6 +8813,24 @@ def _affordable_rent(plan: Any, stream: IncomeStream, period: int,
     capped = _q(per_unit * Decimal(total - n) + m * Decimal(n))
     return capped, {"units": n, "max_rent": float(m), "capped": True,
                     "rent_given_up": float(_q(escalated_amount - capped))}
+
+
+async def _property_display_name(session: AsyncSession, project: Project) -> str:
+    """The property's name for messages: the project's own name, unless it
+    is still the name every new deal's property starts with, then the
+    property's own name (its opportunity), else "the property"."""
+    from app.models.opportunity import Opportunity
+
+    own = str(getattr(project, "name", "") or "").strip()
+    if own and own != "Default Project":
+        return own
+    opp_id = getattr(project, "opportunity_id", None)
+    opp = await session.get(Opportunity, opp_id) if opp_id else None
+    for attr in ("name", "listing_name"):
+        named = str(getattr(opp, attr, "") or "").strip() if opp is not None else ""
+        if named:
+            return named
+    return own or "the property"
 
 
 async def _property_place(session: AsyncSession, project: Project) -> str | None:

@@ -280,6 +280,13 @@ async def test_the_operating_reserve_is_borrowed_in_full_and_handed_back_at_the_
     put_in = sum((-Decimal(str(r.net_cash_flow)) for r in rows if r.net_cash_flow < 0), Decimal("0"))
     assert abs(put_in - uses) <= 1
     assert held <= reserve
+    # Six months of today's payment (Steph 12-20): the senior bonds pay
+    # interest only for their first seven years, so that is the basis, not
+    # the larger payment once principal starts.
+    senior = next(m for m in (await session.execute(select(CapitalModule).where(
+        CapitalModule.scenario_id == sid))).scalars() if m.label == "Senior bonds (credit enhanced)")
+    interest_monthly = Decimal(str(senior.source["amount"])) * Decimal(str(senior.source["interest_rate_pct"])) / 1200
+    assert abs(reserve - 6 * interest_monthly) <= 1
     # The cost total the deal reports is unchanged by the deposit.
     out = (await session.execute(
         select(OperationalOutputs).where(OperationalOutputs.scenario_id == sid))).scalars().first()
@@ -354,6 +361,18 @@ async def test_the_senior_bonds_hold_property_tax_until_the_exemption(session):
 
     # Modelled over the bonds' ten-year term (the template's own hold).
     assert 120 < len(rows) < 126
+
+    # The exemption check still values the tax the homes would pay, so the
+    # homes under the limits count as set aside and the bond rule passes
+    # (FOLLOWUPS 306: it saw $0 tax saved once the tax line was left out).
+    out = (await session.execute(
+        select(OperationalOutputs).where(OperationalOutputs.scenario_id == sid))).scalars().first()
+    analysis = out.affordable_analysis
+    assert analysis["tax_saved"] > 0 and analysis["exempt_units"] == 24
+    holder = next(m for m in (await session.execute(select(CapitalModule).where(
+        CapitalModule.scenario_id == sid))).scalars() if "tax_check_result" in (m.source or {}))
+    rental = next(c for c in holder.source["tax_check_result"]["checks"] if c["key"] == "residential_rental")
+    assert rental["ok"] is True
 
 
 @pytest.mark.asyncio

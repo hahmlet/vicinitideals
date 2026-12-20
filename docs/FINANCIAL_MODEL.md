@@ -2644,6 +2644,24 @@ line's note. The OpEx fallback (`ds_check < opex_monthly`) applies to
 the minimum on the totals, the sizer per loan — a small Sources/Uses residue
 is possible in that case.
 
+**Months of today's payment (Steph 12-20, FOLLOWUPS 306).** Under the
+`months` rule a loan with custom payment terms counts the payment it makes
+today, not its largest year: interest only (`rate / 12`) while its first
+paying phase is interest-only, else the amortizing factor
+(`_current_payment_factor`; sizer and write-back both). The coverage tests
+and the `max_annual_ds` / `tax_exempt_lesser_of` rules keep the largest
+year. Before, the fixed-rate bond template held six months of the payment
+that starts once principal does (year 8) while the variable one held six
+months of today's interest-only payment; on Powell Heights (29 units) the
+fixed reserve goes from $145,043 to $106,875 (six months of interest on
+$4,750,000 at 4.5%).
+
+**The exemption check on a no-tax loan.** When a loan's tax escrow says the
+deal pays no property tax (section 2.33) the tax lines are charged nowhere,
+but the exemption analysis (section 5.4) still reads them, as what the homes
+would pay, so its tax saved and its set-aside homes (which the bond rule
+check counts) are not zeroed by the setting.
+
 **Fixed-amount loans beside an engine-sized one (Dec 2026, 250 rebuild).**
 `max_annual_ds` and `tax_exempt_lesser_of` cover every scheduled loan of the
 deal, not only the auto-sized ones (a bond reserve covers the whole issue):
