@@ -10721,3 +10721,50 @@
     - flats/config/reason_cites.yaml
     - flats/config/jurisdictions/or/clackamas/gladstone.yaml
     - app/api/routers/ui_flats.py
+
+- id: 2026-12-19-private-drive-corner-read-lowest
+  kind: ruling
+  date: 2026-12-19
+  scope: {}
+  question: >-
+    Two driveway spacing readings left unread. (a) A private drive meeting the
+    street near a lot counts as a corner (Steph 2026-12-05-private-drive-is-a-corner),
+    but no class map gives the private drive a class, so the screen spaced the
+    driveway from it by the strictest class's figure and most such lots stayed
+    unread. (b) A lot line that runs on past the end of a dead-end street (or a
+    private lane) fronts that street for part of its length and nothing after
+    the street ends, so its class was unread. May (a) the private drive be read
+    as the lowest street class, and (b) such a line be read by the class of the
+    one street it fronts?
+  ruling: >-
+    COORDINATOR CALL 2026-12-19, not a Steph ruling; Steph may overrule. On
+    2026-12-05-private-drive-is-a-corner and 2026-12-13-private-road-frontage-read-local
+    (coordinator confirmed 2026-12-17): the lowest class is the only class a
+    street the map does not draw as a public street can take. (a) Yes: a
+    private drive corner takes the entry's private_class (Portland: the lowest
+    class of its D.6 order), still at the 10 ft half-width of an all-private
+    cross; an industrial entry whose drive may be an industrial street keeps
+    the strictest class, and so does an entry that holds no figure for a
+    drive on the frontage's class from an intersection of the lowest class
+    (unincorporated Clackamas County: Roadway Standards Table 2-1 spaces a
+    local access 25 ft from an existing roadway, roadway.220.txt#L29,L39, a
+    figure its entry does not hold). (b) Yes, only when the line fronts one street for at
+    least 5 of its 9 sample points in one run from one end, that street ends
+    (no other street line within 1 ft of its end) within 60 ft of both the last
+    fronted point and the first unfronted one, and no other street or
+    class-map line lies within 60 ft of the unfronted points; a private lane
+    read so takes the private road reading above, and its drive is placed
+    only on the part beside the street. A frontage read before at a public
+    dead end it faces keeps that reading. Anything else stays unread.
+  effect: >-
+    driveway_spacing.private_cross_class / _chain_reading (a);
+    driveway_spacing.end_run / chain_class / chain_private / read_lot (b).
+    Offline on rel22's driveway-spacing-unread lots (lane drive-spacing-unread),
+    20 lots held only by that flag and 17 held by it with other measurement
+    flags move from unread to clear: Portland 15, Clackamas unincorporated 10,
+    Washington County 4, Beaverton 2, Cornelius 2, Hillsboro 2, Canby 1,
+    Gresham 1. No lot moves to blocked; a measured miss stays YELLOW
+    (2026-11-09-busy-road-driveway-spacing-yellow).
+  source: coordinator call 2026-12-19 (lane drive-spacing-unread, sizer-greens lead 1); not a Steph ruling
+  encoded_in:
+    - flats/geom/driveway_spacing.py
