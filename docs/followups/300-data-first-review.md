@@ -13,3 +13,6 @@ Every scan recomputes a lot end to end. Storing per-lot intermediate results (ge
 quadfit.py and screen.py hold many interleaved last tries and place-specific branches; fixes in one corner break another (example: 298 A, rel21b F3 broke 17 lots). Split into stages with explicit inputs/outputs and move place-specific variation into config where possible. Behaviour must not change: prove with a full-scan fingerprint equal to the pre-refactor run. Large; risky; do in a worktree.
 
 Order if both: 2's stage boundaries are what 1 caches, so design them together.
+
+## Timing (proposed to Steph 12-20, awaiting yes)
+Steph: this is pause-other-development work. Proposal: plan the stage layout on paper now (no pause); freeze new screen features ~1 week before the full check sweep (~2027-01-18) and do option 2 then; the sweep's full scan doubles as the no-change proof (fingerprint must equal the pre-refactor answers, except what the sweep itself is meant to find -- compare the refactor on the old code's skipped-lot answers separately); then build option 1 on the new stages.
