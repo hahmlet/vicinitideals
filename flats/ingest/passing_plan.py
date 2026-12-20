@@ -235,8 +235,9 @@ def passing_spot(
 
     On a lot screened twice, with a doubtful private drive and without it
     (:func:`flats.ingest.quadfit.drive_reading`, the worse kept), ``again``
-    answers each reading on its own (a tuple), and each is capped before
-    ``worse`` keeps one. Comparing them before the cap let a reading that
+    answers a tuple -- the whole screen, then each reading on its own -- and
+    each is capped before ``worse`` keeps the worst, so the search is never
+    greener than the whole screen capped alone. Comparing them before the cap let a reading that
     stayed at the first spot, GREEN only until its doors were read, stand
     beside a moved reading whose drive needs the doubtful drive: the moved
     one was kept and capped, the other never met the cap (rel23 move read,

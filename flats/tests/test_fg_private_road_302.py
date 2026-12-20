@@ -125,6 +125,25 @@ def test_a_yellow_whose_other_reading_holds_at_the_first_spot_stays(green) -> No
     assert pp.passing_spot(first, again=_both(moved, stayed), cap=cap, worse=_worse) is first
 
 
+def test_a_reading_alone_never_makes_the_search_greener(red_search, green) -> None:
+    """1N128CD08400: each reading alone passed (a reading screened alone may
+    take another form than the two together), the whole screen held YELLOW
+    on the street's unread class. The whole screen's answer stays in the
+    comparison, so the YELLOW stands."""
+    from flats.ingest.quadfit import _worse
+
+    first = _red_on(green, fc.CHECK, fc.FOUNDATION_STEPS_CAP)
+    moved = dataclasses.replace(green, drawing=THERE)
+    whole = _held(moved, "ACCESS-STREET-RANK-UNKNOWN", reason="STREET_RANK_UNKNOWN")
+
+    def again(design):
+        pp._PASS.get().moved += 1
+        return whole, moved, moved
+
+    out = pp.passing_spot(first, again=again, cap=_capped_by_spot, worse=_worse)
+    assert out.signed.colour is not Colour.green
+
+
 def test_two_readings_with_no_way_to_keep_the_worse_take_nothing(red_search, green) -> None:
     first = _red_on(green, fc.CHECK, fc.FOUNDATION_STEPS_CAP)
     moved = dataclasses.replace(green, drawing=THERE)
@@ -133,9 +152,9 @@ def test_two_readings_with_no_way_to_keep_the_worse_take_nothing(red_search, gre
 
 def test_foundation_checked_screens_each_reading_on_its_own(green, monkeypatch) -> None:
     """:func:`flats.ingest.quadfit.foundation_checked`'s search screens a lot
-    with a doubtful drive once per reading (the lot without its second
-    reading, then the second reading), caps each, and keeps the worse: the
-    reading left at the first spot holds the lot YELLOW there."""
+    with a doubtful drive whole and once per reading (the lot without its
+    second reading, then the second reading), caps each, and keeps the worst:
+    the reading left at the first spot holds the lot YELLOW there."""
     from flats.ingest import quadfit
 
     without = dataclasses.replace(green.lot, tlid="second reading", second=None)
@@ -161,7 +180,7 @@ def test_foundation_checked_screens_each_reading_on_its_own(green, monkeypatch) 
     kw = dict(rules=None, policy=None, relief=None, step_deg=30.0, roads=None, terrain=object())
     start = dataclasses.replace(green, lot=lot)
     (out,) = quadfit.foundation_checked(lot, [green.design], [start], **kw)
-    assert seen == [(green.lot.tlid, True, True), ("second reading", True, True)]
+    assert seen == [(green.lot.tlid, False, True), (green.lot.tlid, True, True), ("second reading", True, True)]
     assert out.signed.colour is Colour.yellow and out.drawing == HERE
     assert pp.KEY not in (out.foundation or {})
 

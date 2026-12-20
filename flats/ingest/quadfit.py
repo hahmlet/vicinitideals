@@ -12650,15 +12650,19 @@ def foundation_checked(
             )
             return got
 
-        def again(d: Design) -> Screened | tuple[Screened, Screened]:
+        def again(d: Design) -> Screened | tuple[Screened, ...]:
             # A lot screened with a doubtful private drive and without it,
-            # the worse kept (drive_reading): each reading its own, so each
-            # meets the six-step cap before the worse is kept
-            # (passing_plan.passing_spot; rel23 move read, 32E04DC01100). An
-            # applicant's choice between the readings (second_better) keeps
-            # the better, which the cap on the kept one already answers.
+            # the worse kept (drive_reading): the whole screen as always AND
+            # each reading on its own, so each meets the six-step cap before
+            # the worse of all three is kept (passing_plan.passing_spot; rel23
+            # move read, 32E04DC01100). The whole screen stays in: a reading
+            # screened alone may take another form or door than the two
+            # screened together, and the search is never made greener by it
+            # (1N128CD08400 read YELLOW to GREEN without it). An applicant's
+            # choice between the readings (second_better) keeps the better,
+            # which the cap on the kept one already answers.
             if lot.second is not None and not lot.second_better:
-                return one(dataclasses.replace(lot, second=None), d), one(lot.second, d)
+                return one(lot, d), one(dataclasses.replace(lot, second=None), d), one(lot.second, d)
             return one(lot, d)
 
         # A plan YELLOW only on its doors' spot: another spot that passes
