@@ -257,7 +257,7 @@ from flats.ingest.flatter import (
     _no_worse,
     flatter_checked,
 )
-from flats.ingest import load_rows, passing_plan, porch, side_drive, stair_slide
+from flats.ingest import door_spot, load_rows, passing_plan, porch, side_drive, stair_slide
 from flats.ingest.normalize import zone_for
 from flats.ingest.turned import turned_checked
 from flats.ingest.wall_openings import wall_opening_gap, wall_openings_checked
@@ -9008,13 +9008,22 @@ def court_end_checked(s: Screened) -> Screened:
     or the court stood elsewhere may still answer it. A plan that shows no
     court to measure is held too -- nothing showed the court reaching
     anything. Never moves a lot toward GREEN."""
-    from shapely.geometry import Polygon
-
     if s.screening.triage is not Triage.green and s.signed.triage is not Triage.green:
         return s
+    source = court_end_source(s)
+    return s if source is None else court_end_held(s, source)
+
+
+def court_end_source(s: Screened) -> str | None:
+    """Why :func:`court_end_checked` holds ``s`` -- the hold's wording, on
+    the drawing ``s`` carries -- or None where its court's end meets what
+    feeds it (or it is fed no way this reads), whatever ``s``'s colour.
+    Read on a candidate drawing too (:mod:`flats.ingest.door_spot`)."""
+    from shapely.geometry import Polygon
+
     feed = court_end_feed(s)
     if feed is None:
-        return s
+        return None
     kind, lines = feed
     width = drive_width(s.rules, s.design.parking.lane_width_ft)
     narrow = s.rules.get("driveway_lane_narrow_ft")
@@ -9046,14 +9055,14 @@ def court_end_checked(s: Screened) -> Screened:
 
         opening = opening_on(lines)
         if lines and opening + COURT_END_TOL_FT >= width:
-            return s
+            return None
         if kind == "rear alley":
             # Straight out the court's far edge, over the lot's own ground.
             behind = AlleyStretch.of(_aisle_runs(s.lot), width, RUN_PROBE_FT, out_ft=ALLEY_OUT_FT)
             if behind is not None and court_on_stretch(
                 Polygon(ring), Polygon(court), behind, ground=ground
             ):
-                return s
+                return None
         source = (
             f"the court is fed off the {what}; its drawn aisle meets that line along "
             f"{opening:.1f} ft; the narrowest drive allowed here is {width:g} ft"
@@ -9070,9 +9079,9 @@ def court_end_checked(s: Screened) -> Screened:
             if fronts and via + COURT_END_TOL_FT >= width:
                 held = front_feed_yard_held(s, fronts, width)
                 if held is None:
-                    return s
+                    return None
                 source = held
-    return court_end_held(s, source)
+    return source
 
 
 def court_end_held(s: Screened, source: str) -> Screened:
@@ -12216,6 +12225,20 @@ def _screen_lot_once(
         )
         won = flatter_checked(
             won, lot, terrain, fitter, rules=rules, policy=policy, relief=relief,
+            step_deg=step_deg, roads=roads,
+        )
+        # The doors drawn toward a street, where the code makes them face
+        # one and the first drawing stood them off every street (sizer lead
+        # 3, ENTRANCE-DRAWN); and a side-street court stood where its drive
+        # is proven and its end meets the street (lead 5, ACCESS-COURT-END).
+        # Before anything below reads the drawing again; both holds are read
+        # once more at the end, on the drawing finally kept.
+        won = door_spot.doors_placed(
+            won, lot, fitter, terrain, rules=rules, policy=policy, relief=relief,
+            step_deg=step_deg, roads=roads,
+        )
+        won = door_spot.court_end_placed(
+            won, lot, fitter, terrain, rules=rules, policy=policy, relief=relief,
             step_deg=step_deg, roads=roads,
         )
         # Only on the second screen of a plan YELLOW on its doors' spot alone
