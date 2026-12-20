@@ -1,6 +1,14 @@
 # 304. Bond templates on a real OM: four gaps (Churchill Village test, 12-20)
 
-**Status:** found 12-20, offered to Steph (which to fix). Nothing built yet.
+**Status:** Steph 12-20 picked "All four". BUILT 12-20 (5c93b5fd5), release
+in progress (gate, deploy, re-seed both acquisition templates with --replace,
+live E2E). Steph 12-20 steer, mid-build: the engine models the term of the
+initial financing, not exits or what follows; so the "sale price still counts
+the tax" piece was taken out. Churchill after the fixes: senior $19,025,000,
+sponsor piece $1,204,422, escrow $102,062, no tax charged, 122 months, tax
+check now warns (no set-aside shown in Eugene). Not done: the new-construction
+template's hold (bonds 12 years) left as is; Eugene/Lane County exemption
+program not in the app.
 
 **What was done.** Steph 12-20 picked "Test bond deal on a real memo". Churchill
 Village Apartments (Eugene, 127 units, $24.5M asking; OM in
