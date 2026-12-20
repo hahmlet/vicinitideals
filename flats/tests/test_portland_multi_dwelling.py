@@ -120,7 +120,7 @@ def test_the_maximum_front_setback_reaches_only_transit_streets_and_districts(ru
     those maps reach (``transit_or_district``; FOLLOWUPS 205 item 1,
     flats/tests/test_front_max_transit.py)."""
     got = rules.resolve(PDX, zone)
-    assert got.get("setback_front_max_streets") == "transit_or_district"
+    assert got.get("setback_front_max_streets") == "transit_or_district_settled"
     assert got.get("setback_front_max_ft") == (20 if zone in ("RM1", "RM2", "RM3") else 10)
 
 

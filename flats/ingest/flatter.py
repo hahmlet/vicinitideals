@@ -136,10 +136,10 @@ def _max_front_ft(s: Any, street: tuple[tuple[float, float, float, float], ...])
     here = _ring(s.drawing, "building")
     if stated is None or here is None or not street:
         return None
-    from flats.score.screen import TRANSIT_OR_DISTRICT
+    from flats.score.screen import TRANSIT_READINGS
 
     reach, hidden = q.front_max_reach(s)
-    held_only_on_transit = s.rules.get("setback_front_max_streets") == TRANSIT_OR_DISTRICT
+    held_only_on_transit = s.rules.get("setback_front_max_streets") in TRANSIT_READINGS
     if held_only_on_transit and reach is not None and not any(reach) and not hidden:
         # A maximum held only on a transit street or in a Pedestrian District
         # that reaches none of this lot's streets (FOLLOWUPS 205 item 1).

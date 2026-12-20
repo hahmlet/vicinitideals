@@ -8,11 +8,12 @@
 # test is the one the envelope already reads for the same setback
 # (Edge.across_clear, flats.geom.neighbour.street_lines_clear): a street line
 # is barred unless every ray across the street found a zone the sentence does
-# not name. The street's class (Local Service) and the exception on or within
-# 100 ft of a transit street are not read, so every street line that is not
-# clear is taken as one the setback reaches -- the tight side. Because those
-# two facts could each lift the bar, a drawn lane in such a setback holds the
-# lot YELLOW (ACCESS-STREET-SETBACK), never RED.
+# not name. Since pdx-corner-reads (2026-12-19) the street's class (Local
+# Service, `local_rank`) and the exception on or within 100 ft of a transit
+# street (`transit_ft`) are read where the city's maps answer them; a line
+# they do not answer is still taken as one the setback reaches -- the tight
+# side. A drawn lane in such a setback holds the lot YELLOW
+# (ACCESS-STREET-SETBACK), never RED.
 #
 # `depth_ft`: the setback the lane may not run in. `zones`: the zones the
 # paragraph reaches. The bar is lifted where the facing street is "the only
@@ -45,5 +46,37 @@ places:
     quote_also: "or/multnomah/portland/33.910/33.910.030.txt#L929"
     unmeasured: >-
       whether the street is a Local Service Traffic Street in the
-      Transportation System Plan, and whether the line is on or within 100 ft
-      of a transit street; either lifts the bar
+      Transportation System Plan where the city's traffic map does not class
+      it, and whether the drive crosses on or within 100 ft of a transit
+      street the lot does not itself front; either lifts the bar
+    # pdx-corner-reads (2026-12-19, sizer lead 2, FOLLOWUPS 247(e)): the two
+    # facts B.1.b turns on beyond the zone across the street, read off maps
+    # the screen already holds.
+    #
+    # `local_rank`: B.1.b reaches a line "across a local service street"
+    # (L19), and 33.910.030 defines Local Service Street as "A street that is
+    # a Local Service Traffic Street according to the Transportation System
+    # Plan" (#L995-L996; an Arterial is "Any street that is not a Local
+    # Service Traffic Street", #L985). A street line the TSP traffic map
+    # (street_class_portland, flats/geom/street_class.py: LS 0, TA/NC 1, DC 2,
+    # MCT 3, RT 4) ranks above this is not on a local service street, so no
+    # setback, and no bar, lies along it. Unranked (no map line beside it)
+    # stays barred: the tight side.
+    local_rank: 0
+    local_quote: "or/multnomah/portland/33.910/33.910.030.txt#L985-L986,L995-L996"
+    # `transit_ft`: "The setbacks do not apply ... on or within 100 feet of a
+    # transit street" (L20). A Street is "A right-of-way" (33.910.030
+    # #L1010) and a distance is "the shortest distance between the two
+    # objects" (33.930.030.B, #L11-L12), so the 100 ft runs from the transit
+    # street's right-of-way line -- which, beside the lot, is the lot's own
+    # street lot line on it. Only the lot's own lines the city's transit map
+    # reads TRANSIT are measured from (flats/geom/pdx_transit.py; a
+    # Regional Transitway alone is left out, since 33.910 counts one only
+    # where it is not also a Regional Trafficway, #L1014-L1017), and every
+    # point of the setback the drive crosses must lie within the 100 ft. A
+    # transit street nearby that the lot does not front is not read: the
+    # tight side.
+    transit_ft: 100
+    transit_quote: "or/multnomah/portland/33.910/33.910.030.txt#L1010,L1014-L1017"
+    transit_also: "or/multnomah/portland/33.930/33.930.030.txt#L11-L12"
+    transit_map: portland

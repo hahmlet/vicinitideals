@@ -18,6 +18,7 @@ transit street.
 
 from __future__ import annotations
 
+import dataclasses as _dc
 from types import SimpleNamespace
 
 import pytest
@@ -28,7 +29,7 @@ from flats.ingest import quadfit
 from flats.rules.loader import AREAS_ROOT, load_rules
 from flats.rules.resolver import RuleSet
 from flats.score.flags import Colour
-from flats.score.screen import FRONT_MAX, TRANSIT_OR_DISTRICT, front_max_owed
+from flats.score.screen import FRONT_MAX, TRANSIT_OR_DISTRICT, TRANSIT_OR_DISTRICT_SETTLED, front_max_owed
 from flats.score.slack import Verdict
 from flats.tests.test_pdx_transit import _map
 from flats.tests.test_round2_rulings import SS, F, R, S, _edges, check, facts, rules, run
@@ -65,7 +66,8 @@ def test_table_120_4_maximum_is_held_on_transit_streets_and_districts(zone: str,
     got = RuleSet(load_rules()).resolve(PDX, zone)
     assert got.get("setback_front_max_ft") == cap
     assert got.get("setback_front_max_facade_pct") == 50
-    assert got.get("setback_front_max_streets") == TRANSIT_OR_DISTRICT
+    # A miss on a street the code settles fails (pdx-corner-reads 2026-12-19).
+    assert got.get("setback_front_max_streets") == TRANSIT_OR_DISTRICT_SETTLED
 
 
 @pytest.mark.parametrize("zone", ["EX", "CI2"])
@@ -378,3 +380,146 @@ def test_in_a_district_a_through_lot_owes_only_its_transit_street(monkeypatch) -
     monkeypatch.setattr(pt, "load_districts", lambda: NO_DISTRICT)
     got, _ = quadfit.front_max_reach(_cm_screened(THROUGH, rule=RULE))
     assert sorted(got) == [False, True]
+
+
+# --- a miss on a street the code settles fails (pdx-corner-reads 2026-12-19) ---
+#
+# 33.120.220.C.1 leaves no choice of street on a lot with one transit street
+# outside a Pedestrian District (b(1), #L99-L100), two meeting at a corner
+# (b(3), #L106-L107), or every street of a one-street or corner lot inside one
+# (c, #L109-L110); the open porch (a(3)) is one the pod lacks
+# (2026-11-08-no-porch-end-door). RM1-RM4 and RX read
+# ``transit_or_district_settled``: a miss there fails.
+
+SETTLED = {**RULE, "setback_front_max_streets": TRANSIT_OR_DISTRICT_SETTLED}
+INSIDE = pt.Districts(("Hollywood",), (box(-500, -500, 500, 500),))
+CROSS = (LineString([(110, -300), (110, 400)]), "NE CROSS AVE", "TA")
+
+
+#: The corner with its two streets named, as s4 names them: a corner is two
+#: named streets meeting in one run (``quadfit._front_max_reading``).
+NAMED_CORNER = _dc.replace(
+    CORNER,
+    edges=tuple(
+        _dc.replace(e, street_name={0: "SE DIVISION ST", 1: "NE CROSS AVE"}.get(i))
+        for i, e in enumerate(CORNER.edges)
+    ),
+)
+
+
+def _settled_run(rule: dict, settled: bool, near: float = 60.0):
+    lot = facts(
+        front_max_streets=((True, near, near, 0.0),),
+        front_max_tried=True,
+        front_max_reach=(True,),
+        front_max_settled=settled,
+    )
+    return run(lot, rules(**rule))
+
+
+def test_a_settled_miss_fails() -> None:
+    got = _settled_run(SETTLED, True)
+    assert check(got, FRONT_MAX).verdict is Verdict.fails
+    assert got.colour is Colour.red
+
+
+def test_an_unsettled_miss_is_still_held() -> None:
+    for rule, settled in ((SETTLED, False), (RULE, True)):
+        got = _settled_run(rule, settled)
+        assert check(got, FRONT_MAX) is None
+        assert "MEASURE-FRONT-MAX-STREET" in codes(got)
+        assert got.colour is Colour.yellow
+
+
+def test_a_settled_lot_within_the_maximum_passes() -> None:
+    got = _settled_run(SETTLED, True, near=10.0)
+    assert check(got, FRONT_MAX).verdict is Verdict.passes
+    assert got.colour is Colour.green
+
+
+def _rm(edges, rule=SETTLED, flag=False):
+    observed = {} if flag is None else {"pdx_flag_lot": flag}
+    return SimpleNamespace(
+        rules=rules(**rule),
+        lot=SimpleNamespace(jurisdiction="portland", lot_geom=LOT, edges=edges, zone="RM1", observed=observed),
+        street_edges=None,
+        envelope=None,
+    )
+
+
+def _maps(monkeypatch, *streets, districts=NO_DISTRICT, unclassified=()):
+    monkeypatch.setattr(quadfit.pdx, "transit_map", lambda j: _map(*streets, unclassified=list(unclassified)))
+    monkeypatch.setattr(pt, "load_districts", lambda: districts)
+
+
+def test_one_transit_street_outside_a_district_is_settled(monkeypatch) -> None:
+    _maps(monkeypatch, DIVISION)
+    assert quadfit.front_max_settled(_rm(INTERIOR)) is True
+    # A corner whose cross street the map reads clear: still the one.
+    assert quadfit.front_max_settled(_rm(NAMED_CORNER)) is True
+    # Two transit streets meeting at the corner: both owed (b(3)); two
+    # streets nothing names as meeting may not intersect (b(2)).
+    _maps(monkeypatch, DIVISION, CROSS)
+    assert quadfit.front_max_settled(_rm(NAMED_CORNER)) is True
+    assert quadfit.front_max_settled(_rm(CORNER)) is False
+
+
+def test_a_maybe_street_a_regional_transitway_alone_or_a_flag_lot_is_not_settled(monkeypatch) -> None:
+    # An unclassified segment along the cross street may be a transit street.
+    _maps(monkeypatch, DIVISION, unclassified=[LineString([(110, -300), (110, 400)])])
+    assert quadfit.front_max_settled(_rm(NAMED_CORNER)) is False
+    # A Regional Transitway may also be a Regional Trafficway (33.910.030).
+    _maps(monkeypatch, (DIVISION[0], DIVISION[1], "RT"))
+    assert quadfit.front_max_settled(_rm(INTERIOR)) is False
+    _maps(monkeypatch, DIVISION)
+    # A flag lot is exempt (C.2.a); a lot no one read is not settled either.
+    assert quadfit.front_max_settled(_rm(INTERIOR, flag=True)) is False
+    assert quadfit.front_max_settled(_rm(INTERIOR, flag=None)) is False
+    # The reading that never fails.
+    assert quadfit.front_max_settled(_rm(INTERIOR, rule=RULE)) is False
+
+
+def test_inside_a_district_every_street_of_a_corner_is_settled(monkeypatch) -> None:
+    _maps(monkeypatch, districts=INSIDE)
+    assert quadfit.front_max_settled(_rm(NAMED_CORNER)) is True
+    assert quadfit.front_max_settled(_rm(INTERIOR)) is True
+    # Touching a district is not lying in it: the lot may be outside.
+    _maps(monkeypatch, districts=DISTRICT)
+    assert quadfit.front_max_settled(_rm(NAMED_CORNER)) is False
+
+
+def test_the_district_reads_a_sliver_outside_as_inside() -> None:
+    assert INSIDE.inside(LOT)
+    assert not DISTRICT.inside(LOT)
+    edge = pt.Districts(("Hollywood",), (box(0, 0.4, 500, 500),))
+    assert edge.inside(LOT)
+
+
+# --- Portland CE: the same settled reading (33.130.215.C.2.c-d) ---------------
+
+CE = {**RULE, "setback_front_max_ft": 10, "setback_front_max_streets": "transit_else_one"}
+
+
+def test_ce_fails_a_miss_on_a_settled_transit_street_and_holds_it_otherwise() -> None:
+    streets = ((True, 30.0, 30.0, 0.0), (True, 5.0, 5.0, 0.0))
+    for settled, colour in ((True, Colour.red), (False, Colour.yellow)):
+        lot = facts(front_max_streets=streets, front_max_tried=True,
+                    front_max_reach=(True, False), front_max_settled=settled)
+        got = run(lot, rules(**CE))
+        assert got.colour is colour
+    lot = facts(front_max_streets=streets, front_max_tried=True,
+                front_max_reach=(True, False), front_max_settled=True)
+    c = check(run(lot, rules(**CE)), FRONT_MAX)
+    # The figure is the owed street's, not the clear one's.
+    assert c.verdict is Verdict.fails and c.observed > 10
+
+
+def test_ce_settles_one_or_two_transit_streets_outside_a_district(monkeypatch) -> None:
+    _maps(monkeypatch, DIVISION)
+    assert quadfit.front_max_settled(_rm(INTERIOR, rule=CE, flag=None)) is True
+    # Two transit streets: both owed on C.2.d, corner or not.
+    _maps(monkeypatch, DIVISION, CROSS)
+    assert quadfit.front_max_settled(_rm(CORNER, rule=CE, flag=None)) is True
+    # No transit street: one street of the applicant's choosing, never settled.
+    _maps(monkeypatch)
+    assert quadfit.front_max_settled(_rm(INTERIOR, rule=CE, flag=None)) is False

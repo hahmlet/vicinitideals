@@ -54,7 +54,7 @@ def test_the_area_copies_the_city_outline_for_the_zones_inside(portland) -> None
 
 
 @pytest.mark.parametrize(
-    ("zone", "base", "cap"), [("CM2", "corner_every", 10), ("CM3", "corner_every", 10), ("RM3", "transit_or_district", 20)]
+    ("zone", "base", "cap"), [("CM2", "corner_every", 10), ("CM3", "corner_every", 10), ("RM3", "transit_or_district_settled", 20)]
 )
 def test_the_maximum_reaches_every_street_inside_only(portland, zone, base, cap) -> None:
     values = portland.zones[zone].values

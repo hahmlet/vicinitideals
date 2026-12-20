@@ -1484,6 +1484,21 @@ FRONT_MAX = "front_setback_max_ft"
 #: or in a Pedestrian District, read off the city's maps per street
 #: (:attr:`LotFacts.front_max_reach`; Portland Table 120-4, 33.120.220.C.1).
 TRANSIT_OR_DISTRICT = "transit_or_district"
+#: :data:`TRANSIT_OR_DISTRICT` where the code leaves no relief once its owed
+#: streets are settled: Portland RM1-RM4 and RX (33.120.220.C.1). A building
+#: beyond the maximum on a street the code owes with no choice left
+#: (:attr:`LotFacts.front_max_settled`: one transit street outside a
+#: Pedestrian District, two meeting at a corner, or every street of a corner
+#: or one-street lot inside one, or the settled highest-classed streets of a
+#: through lot or three-street site there) fails. The open porch C.1.a(3)
+#: counts with the facade is no way out: the pod has none (Steph
+#: 2026-11-08, ``2026-11-08-no-porch-end-door``; the coordinator call
+#: ``2026-12-19-pdx-front-max-settled-miss-red-coordinator-call``).
+#: Every other lot reads as :data:`TRANSIT_OR_DISTRICT`: held, never failed.
+TRANSIT_OR_DISTRICT_SETTLED = "transit_or_district_settled"
+#: Both readings of a maximum held only on a transit street or in a
+#: Pedestrian District, read off the same map.
+TRANSIT_READINGS = frozenset({TRANSIT_OR_DISTRICT, TRANSIT_OR_DISTRICT_SETTLED})
 #: ``setback_front_max_streets`` for a maximum held on the lot's transit
 #: streets, or on one street of the applicant's choosing where it fronts none
 #: (Portland CE outside a Pedestrian District, 33.130.215.C.2.d), read off the
@@ -1493,6 +1508,12 @@ TRANSIT_OR_DISTRICT = "transit_or_district"
 #: may be no transit street, which leaves the applicant one street to pick,
 #: and inside a district (33.130.215.C.2.c) the map marks every street, so
 #: neither reading is ever wrongly passed or failed.
+#: Where the map settles the owed streets with no choice left
+#: (:attr:`LotFacts.front_max_settled`: one or two certain transit streets
+#: outside a district, every street of a one-street or corner lot inside
+#: one), a miss on any of them fails: the open porch C.2.e counts is one the
+#: pod lacks (coordinator call
+#: ``2026-12-19-pdx-front-max-settled-miss-red-coordinator-call``).
 TRANSIT_ELSE_ONE = "transit_else_one"
 #: ``setback_front_max_streets`` for a maximum held on the front lot line
 #: alone, where the front is the line the code NAMES on a corner lot
@@ -2036,6 +2057,13 @@ class LotFacts:
     #: of GREEN.
     front_max_reach: tuple[bool, ...] | None = None
     front_max_reach_hidden: bool = False
+    #: The streets ``front_max_reach`` marks are the ones the code owes with
+    #: no choice of street left to the applicant
+    #: (``setback_front_max_streets: transit_or_district_settled``, PCC
+    #: 33.120.220.C.1.b-c, and ``transit_else_one``, 33.130.215.C.2.c-d;
+    #: :func:`flats.ingest.quadfit.front_max_settled`): a miss there fails
+    #: rather than holds.
+    front_max_settled: bool = False
     #: The drawn building's nearest distance from each side lot line, one per
     #: unbroken run of side-class lot line, in the order the lot ring meets
     #: them (:func:`flats.ingest.quadfit.side_max_gaps`). Measured by the
@@ -5770,7 +5798,7 @@ def front_max_owed(
         if len(fronts) == 1:
             return "every", fronts
         return "unheld", fronts or streets
-    if which == TRANSIT_OR_DISTRICT:
+    if which in TRANSIT_READINGS:
         # Portland 33.120.220.C.1 (FOLLOWUPS 205 item 1): the streets the
         # city's transit map or a Pedestrian District holds; none, and the
         # maximum does not reach the lot. Never failed
@@ -5812,7 +5840,7 @@ def _front_max_conditional(rules: ZoneResolution) -> bool:
     (:data:`FRONT_MAX_LIFTED_BY`). A building within it passes on any reading;
     one beyond it may owe nothing more, so it is held out of GREEN and never
     failed."""
-    if rules.get("setback_front_max_streets") in ("conditional", TRANSIT_OR_DISTRICT):
+    if rules.get("setback_front_max_streets") in ("conditional", *TRANSIT_READINGS):
         return True
     value = rules.values.get("setback_front_max_ft")
     return value is not None and bool(FRONT_MAX_LIFTED_BY & set(value.unencoded))
@@ -5859,7 +5887,8 @@ def _front_max(
     cap = _pct(rules, "setback_front_max_ft")
     if cap is None or _pct(rules, "building_frontage_min_pct") is not None:
         return
-    transit = rules.get("setback_front_max_streets") == TRANSIT_OR_DISTRICT
+    which = rules.get("setback_front_max_streets")
+    transit = which in TRANSIT_READINGS
     if transit and lot.front_max_reach_hidden:
         # A lot line nothing calls a street line may be a transit street
         # nothing measured (:func:`flats.geom.pdx_transit.front_max_reach`).
@@ -5898,6 +5927,11 @@ def _front_max(
         # needs every street to miss (:data:`TRANSIT_ELSE_ONE`).
         owed_at = [i for i, r in enumerate(lot.front_max_reach or ()) if r]
         passed, failed = all(clears[i] for i in owed_at), all(misses)
+        if lot.front_max_settled:
+            # The map settles the owed streets with no choice left
+            # (:func:`flats.ingest.quadfit.front_max_settled`, 33.130.215.C.2.c-d):
+            # a miss on any of them fails.
+            failed = any(misses[i] for i in owed_at)
         strict = [strict[i] for i in owed_at] if passed else strict
     elif how == HIGHEST:
         # Only the highest-classed streets are owed (:data:`HIGHEST`).
@@ -5906,7 +5940,11 @@ def _front_max(
         strict = [strict[i] for i in owed_at] if passed else strict
     else:
         passed, failed = all(clears), all(misses)
-    if _front_max_conditional(rules):
+    if _front_max_conditional(rules) and not (
+        which == TRANSIT_OR_DISTRICT_SETTLED and lot.front_max_settled and how == "every"
+    ):
+        # A miss on a street the code settles fails
+        # (:data:`TRANSIT_OR_DISTRICT_SETTLED`); every other is held.
         failed = False
     if (
         passed
@@ -5922,6 +5960,9 @@ def _front_max(
         check(FRONT_MAX, min(observed, cap), cap, is_maximum=True)
     elif failed:
         observed = max(lenient) if how == "every" else min(lenient)
+        if how == TRANSIT_ELSE_ONE and lot.front_max_settled:
+            # The worst of the owed streets, every one of which is held.
+            observed = max(x for x, r in zip(lenient, lot.front_max_reach or (), strict=False) if r)
         check(
             FRONT_MAX, observed - FRONT_MAX_DRAWN_TOL_FT, cap, is_maximum=True, tolerance=raster_ft
         )
