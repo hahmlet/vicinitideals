@@ -7033,6 +7033,44 @@
     - flats/config/driveway_spacing.yaml
     - flats/ingest/quadfit.py
 
+- id: 2026-12-19-driveway-spacing-part-frontage
+  kind: ruling
+  date: 2026-12-19
+  scope: {}
+  question: >-
+    A frontage only part of which a street runs beside -- a lot line running
+    on past the end of the street it faces, or beside a private drive that
+    stops short of the lot's far corner -- left the whole frontage "street
+    class not read", because the points beside no street read nothing; the
+    lot stays YELLOW on driveway spacing alone (tails-294: 21E13CD02300 West
+    Linn, 22E21CD03200 Oregon City). May the frontage be read on the stretch
+    the street runs beside, the driveway placed only there?
+  ruling: >-
+    LANE PROPOSAL (leads-297, FOLLOWUPS 297 (a) and (b)), awaiting
+    coordinator confirmation; not a Steph ruling; Steph may overrule. By
+    measured geometry, extending 2026-12-13-private-road-frontage-read-local
+    and the street-end readings: every point of the frontage that reads must
+    read the same way (a street's class as every lot line is read, or, where
+    the entry reads private roads as its lowest class, a private road or
+    drive no typed map line is on; never the two mixed); the points beside no
+    street at all must lie only beyond the read stretch, never between two
+    read stretches; the stretch runs from the first read sample point to the
+    last (a wholly read line to its ends), so it never reaches past where
+    the street runs beside the lot; it must hold the full 20 ft apron with 5
+    ft at each end (30 ft), else the frontage stays unread. The stretch is
+    then spaced from every junction in reach by the code's figures for that
+    class, as any frontage, and the driveway's spot must lie on it. Anything
+    short stays unread, never BLOCKED. The 30 ft and the sample spacing
+    (one tenth of the line) are the screen's, not any code's.
+  effect: >-
+    driveway_spacing.partial_reading and read_lot. On the rel20b rows, of the
+    283 YELLOW lots held by driveway spacing alone with a frontage whose class
+    is not read, the lane's offline count is in its hand-off
+    (../vicinitideals-worktrees/leads-297.handoff.md).
+  source: lane proposal 2026-12-19 (leads-297, FOLLOWUPS 297 (a), (b)); not a Steph ruling
+  encoded_in:
+    - flats/geom/driveway_spacing.py
+
 # ---------------------------------------------------------------------------
 # Steph rulings 2026-12-05 (FOLLOWUPS 245 batch, question tool)
 # ---------------------------------------------------------------------------
