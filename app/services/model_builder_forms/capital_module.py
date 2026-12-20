@@ -288,6 +288,22 @@ def parse_reserve_fund_form(form) -> dict:
     return fund.as_dict() if fund is not None else {}
 
 
+def parse_tax_escrow_form(form) -> dict:
+    """``source.tax_escrow`` from the drawer (FOLLOWUPS 285): property tax
+    held with the loan until the tax exemption is granted, as months of the
+    yearly tax or a set amount, and when it comes back. {} = none.
+    Normalised by the engine's own reader."""
+    from app.engines.reserve_fund import read_tax_escrow
+
+    raw = {}
+    for key in ("months", "tax_rate_pct", "amount", "released_month"):
+        value = _fd(str(form.get(f"source_te_{key}") or "").replace(",", "").replace("$", "").replace("%", "").strip())
+        if value is not None:
+            raw[key] = float(value)
+    escrow = read_tax_escrow({"tax_escrow": raw})
+    return escrow.as_dict() if escrow is not None else {}
+
+
 def parse_amount_mode_form(form) -> dict | None:
     """How a loan's amount is set, from the drawer (FOLLOWUPS 285).
 
@@ -581,6 +597,10 @@ async def save_capital_module(
         _rf = parse_reserve_fund_form(form)
         if _rf:
             source_d["reserve_fund"] = _rf
+        # Property tax held until the exemption is granted (reserve_fund.TaxEscrow).
+        _te = parse_tax_escrow_form(form)
+        if _te:
+            source_d["tax_escrow"] = _te
     # Exit Vehicle: "maturity" | "sale" | "<module_uuid>" (retiring source).
     # Validate: must be one of the literals OR a UUID of another module on
     # the same scenario. Fall back to "maturity" if invalid.
@@ -760,7 +780,7 @@ async def save_capital_module(
                 for _k in ("issue_price_pct", "leftover_cash", "fund_caps", "annual_fees",
                            "underwriting", "sizing_tests", "refi_test", "stack_tests",
                            "tax_status", "financing_group", "placeholder_note",
-                           "held_by_sponsor", "reserve_returned_at_payoff", "reserve_fund",
+                           "held_by_sponsor", "reserve_returned_at_payoff", "reserve_fund", "tax_escrow",
                            "conversion", "tax_checks", "variable_rate", "pass_extra") + _COVERAGE_KEYS:
                     if (row.source or {}).get(_k) is not None:
                         source_d[_k] = (row.source or {})[_k]

@@ -1527,7 +1527,9 @@ the yearly fees; the lender tests them at the rate plus the fees plus 2%
 monthly. The rest of the stack is the first template's, unchanged. Every
 figure is a placeholder (Freddie does not publish its fee levels). On the
 same OM the floating senior comes out smaller than the fixed one (tested at
-6.05% against 5.25%) and the sponsor piece fills the difference. Tests:
+6.05% against 5.25%) and the sponsor piece fills the difference. Both acquisition templates (the first and the third) hold six months of
+property tax at 1% of the price in a tax escrow on the senior bonds, handed
+back twelve months in (2.33; a placeholder). Tests:
 `tests/api/test_bond_variable_template.py`.
 
 **A template on the New Deal form.** `POST /ui/deals/create` applies the
@@ -2373,6 +2375,63 @@ does not travel into a lender preset or a saved template.
   Calculate pressed again.
 - Money moves only through a loan marked this way. Grants, deferred fees
   and typed equity stay on their own property.
+
+### 2.33 A tax escrow held until the tax exemption is granted (Dec 2026, FOLLOWUPS 285)
+
+Steph's pick 12-19 (the item parked since 12-17). All four Freddie
+precedents closed with the nonprofit property tax exemption still pending,
+and the bonds raised a Tax Escrow covering a few months of full taxes until
+it was granted (4252 Crenshaw three months; Evergreen Heights eight). The
+exemption is expected to reach back to the closing date, so what the escrow
+holds comes back to the borrower.
+
+**Setting** (`source.tax_escrow` on the loan whose proceeds raise it; read by
+`app/engines/reserve_fund.read_tax_escrow`, beside the reserve fund of 2.28):
+
+- `months`: months of the yearly property tax the property would pay
+  without the exemption. That yearly tax is the lender's own figure when the
+  loan's lender settings carry one (`underwriting.property_tax_annual`,
+  2.18: Freddie sizes on full taxes), else `tax_rate_pct` percent of the
+  purchase price (the acquisition cost lines).
+- `amount`: a set dollar amount instead (wins when given).
+- `released_month`: months after the loan starts when the exemption is
+  granted and the escrow comes back. Blank: when the loan is paid off.
+
+No block, or no months and no amount: no escrow, and nothing changes.
+
+**Engine** (`app/engines/cashflow.py`): `_write_tax_escrow_lines` writes a
+cost line "<loan> — Tax Escrow" at the loan's start, before sizing, so the
+sources are sized to raise it (its size does not follow the loan's, so one
+write a pass is enough). `_release_tax_escrows` books it all coming back
+("<loan> — Tax Escrow handed back", detail `tax_escrow_released`) in the
+month the exemption is expected, never later than the month the loan is
+paid off (`_payoff_row`: replaced, refinanced, else the sale), which is also
+when it comes back with no month typed. On a loan several properties share,
+a percent of the price is each property's own; a set amount and the
+lender's figure are one figure for the loan, split by each property's share
+of it (a change in the split asks Calculate for another pass).
+
+**Example** (`tests/engines/test_tax_escrow.py`): six months of tax at 1% of
+a $2.5M price is a $12,500 cost line; the senior, sized by its own tests,
+does not move, the gap-filling junior grows by $12,500, and $12,500 comes
+back twelve months in. The two acquisition bond templates (2.23) carry it
+on the senior bonds as a placeholder (six months at 1% of the price, back
+after twelve): $30,000 on a $6M OM.
+
+**Form and outputs:** the loan drawer, "A tax escrow until the tax exemption
+is granted" (months, yearly tax as a percent of the price, or a set amount,
+and when it comes back). The months, the rate and the month travel into a
+lender preset or a saved template; a set amount is one deal's figure and
+does not. The workbook's loans table gains an "Its tax escrow" column when
+any loan holds one.
+
+**Limits:**
+- The deal's own property tax is left as the deal carries it (Steph's
+  ruling: $0); the escrow pays no tax and comes back whole. A deal that
+  carries tax during the escrow months pays it from operations.
+- An exemption that never comes is not modelled: Freddie can then require a
+  partial prepayment of the bonds (Guide 8.19), and a precedent turned the
+  leftover escrow into replacement reserve deposits. Neither is applied.
 
 ## 3. Reserves
 

@@ -751,3 +751,54 @@ def test_a_set_amount_loan_passes_on_what_one_property_does_not_need(
     assert passed >= 0 and kept > 0
     assert abs(passed + kept - 1_200_000) < 2
     assert page.locator(choice).input_value() == home
+
+
+def test_a_tax_escrow_is_set_on_a_loan_and_shows_as_a_cost_after_calculate(
+    logged_in_page: Page, base_url: str
+) -> None:
+    """FOLLOWUPS 285 (Steph 12-19): property tax held with a loan until the
+    tax exemption is granted. Set in the loan's drawer (closed until set),
+    kept on reopening, and after Calculate it is a cost line named after the
+    loan."""
+    from tests.e2e.seed import click_compute, create_seeded_deal
+
+    page = logged_in_page
+    suffix = uuid.uuid4().hex[:6]
+    model_id, _project = create_seeded_deal(
+        page, deal_name=f"E2E Tax Escrow {suffix}", deal_type="acquisition"
+    )
+    modules = page.request.get(f"{base_url}/api/models/{model_id}/capital-modules").json()
+    loan = next(m for m in modules if m["vehicle_type"] == "debt")
+
+    row = f'{_D} [data-testid="tax-escrow-row"]'
+
+    def open_drawer() -> None:
+        _open_sources_panel(page, base_url, model_id)
+        page.locator(f'tr[data-module-id="{loan["id"]}"]').first.click()
+        page.wait_for_selector(row, state="attached", timeout=10_000)
+
+    open_drawer()
+    assert page.locator(row).get_attribute("open") is None
+    page.click(f"{row} summary")
+    page.fill(f'{_D} [data-testid="te-months"]', "6")
+    page.fill(f'{_D} [data-testid="te-tax-rate"]', "1")
+    page.fill(f'{_D} [data-testid="te-released-month"]', "12")
+    page.click(f'{_D} button[type="submit"]')
+    wait_for_htmx(page)
+
+    open_drawer()
+    assert page.locator(row).get_attribute("open") is not None
+    assert "(on)" in page.locator(f"{row} summary").inner_text().lower()
+    assert float(page.locator(f'{_D} [data-testid="te-months"]').input_value()) == 6
+    assert float(page.locator(f'{_D} [data-testid="te-tax-rate"]').input_value()) == 1
+    assert page.locator(f'{_D} [data-testid="te-released-month"]').input_value() == "12"
+    assert page.locator(f'{_D} [data-testid="te-amount"]').input_value() == ""
+    # The open drawer covers the Compute button: close it as the × does.
+    page.evaluate(
+        "() => { const d = document.getElementById('line-item-drawer');"
+        " if (d) d.style.display = 'none'; }"
+    )
+    click_compute(page, model_id)
+
+    _open_sources_panel(page, base_url, model_id)
+    assert "tax escrow" in page.locator("#module-panel-content").inner_text().lower()

@@ -1381,6 +1381,58 @@ async def test_debt_drawer_sets_a_loans_own_reserve_fund(
     assert "reserve_fund" not in await save(payments_section="1", source_rf_months="", source_rf_amount="")
 
 
+async def test_debt_drawer_sets_a_tax_escrow_until_the_exemption(
+    client: AsyncClient, session: AsyncSession
+) -> None:
+    """FOLLOWUPS 285 (Steph 12-19): property tax held with the loan until the
+    tax exemption is granted: months of the yearly tax (a percent of the
+    price, or the lender's figure), or a set amount, and when it comes back.
+    Saved, shown again, kept by a save from a form that does not carry it,
+    and cleared by blanking the months and the amount."""
+    user, deal_model, _, _ = await _seed_scenario(session)
+    module = _debt_module(deal_model.id, label="Series A", source={"interest_rate_pct": 6.0})
+    session.add(module)
+    await session.commit()
+    module_id, model_id = module.id, deal_model.id
+    await _auth(client, user.id)
+
+    async def drawer() -> str:
+        return (await client.get(f"/ui/models/{model_id}/line-form",
+                                 params={"type": "capital_modules", "id": str(module_id)})).text
+
+    async def save(**fields) -> dict:
+        resp = await client.put(
+            f"/ui/forms/{model_id}/capital-modules/{module_id}",
+            data=_debt_put_payload(label="Series A", **fields),
+        )
+        assert resp.status_code in (200, 204), resp.text
+        session.expire_all()
+        return dict((await session.get(CapitalModule, module_id)).source)
+
+    html = await drawer()
+    assert 'data-testid="tax-escrow-row"' in html and "A tax escrow until the tax exemption is granted (on)" not in html
+
+    src = await save(payments_section="1", source_te_months="6", source_te_tax_rate_pct="1.1%",
+                     source_te_released_month="12")
+    assert src["tax_escrow"] == {"months": 6.0, "tax_rate_pct": 1.1, "released_month": 12}
+    html = await drawer()
+    assert "A tax escrow until the tax exemption is granted (on)" in html
+    assert 'data-testid="te-months" value="6.0"' in html
+    assert 'data-testid="te-tax-rate" value="1.1"' in html
+    assert 'data-testid="te-released-month" value="12"' in html
+
+    # A save from a form without the section leaves it alone.
+    assert (await save())["tax_escrow"] == {"months": 6.0, "tax_rate_pct": 1.1, "released_month": 12}
+
+    # A set amount, typed with a dollar sign and a comma; a part month is dropped.
+    src = await save(payments_section="1", source_te_amount="$49,517", source_te_released_month="2.5")
+    assert src["tax_escrow"] == {"amount": 49517.0}
+    assert 'data-testid="te-amount" value="49517"' in await drawer()
+
+    # A rate alone holds nothing: no escrow.
+    assert "tax_escrow" not in await save(payments_section="1", source_te_tax_rate_pct="1.0")
+
+
 async def test_debt_edit_form_shows_a_shared_loan_by_property(
     client: AsyncClient, session: AsyncSession
 ) -> None:

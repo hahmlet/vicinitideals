@@ -1146,6 +1146,30 @@ function ulTimingChanged(val) {
         </label>
         <div class="form-hint">Money raised with this loan at closing and set aside for it alone, such as a bond's debt service reserve fund. It shows as a cost line named after the loan, so the financing is sized to raise it, and it comes back when the loan is paid off (sale or refinance). Months are counted on the loan's largest year of payments; for a loan paid from leftover cash, on its interest. Leave both blank for none.</div>
       </details>
+      {# Property tax held with this loan until the tax exemption is granted (FOLLOWUPS 285). #}
+      {%- set _te = src.get('tax_escrow') if src.get('tax_escrow') is mapping else {} -%}
+      <details data-testid="tax-escrow-row" style="margin-top:8px" {% if _te %}open{% endif %}>
+        <summary class="form-label" style="cursor:pointer">A tax escrow until the tax exemption is granted{% if _te %} (on){% endif %}</summary>
+        <div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px 10px;margin-top:6px">
+          <label style="font-size:13px">Months of property tax to hold
+            <input class="form-input" type="number" name="source_te_months" step="0.5" min="0" max="60"
+                   data-testid="te-months" value="{{ _te.get('months') if _te.get('months') is not none else '' }}" placeholder="e.g. 6">
+          </label>
+          <label style="font-size:13px">Yearly tax without the exemption (% of price)
+            <input class="form-input" type="number" name="source_te_tax_rate_pct" step="0.01" min="0" max="10"
+                   data-testid="te-tax-rate" value="{{ _te.get('tax_rate_pct') if _te.get('tax_rate_pct') is not none else '' }}" placeholder="e.g. 1.0">
+          </label>
+          <label style="font-size:13px">Or a set amount ($)
+            <input class="form-input" type="number" name="source_te_amount" step="1" min="0"
+                   data-testid="te-amount" value="{{ _te.get('amount') | int if _te.get('amount') is not none else '' }}" placeholder="replaces the months">
+          </label>
+          <label style="font-size:13px">Handed back after (months from the loan's start)
+            <input class="form-input" type="number" name="source_te_released_month" step="1" min="1" max="600"
+                   data-testid="te-released-month" value="{{ _te.get('released_month') if _te.get('released_month') is not none else '' }}" placeholder="blank = when the loan is paid off">
+          </label>
+        </div>
+        <div class="form-hint">Property tax set aside at closing because the property's tax exemption has not been granted yet, as in the Freddie bond deals. It shows as a cost line named after the loan, so the financing is sized to raise it, and all of it comes back in the month the exemption is expected (never later than when the loan is paid off). The yearly tax is the lender's own property tax figure when the lender settings below carry one, else the percent of the purchase price typed here. The deal's own property tax is left as it is. Leave the months and the amount blank for none.</div>
+      </details>
     </div>
   </div>
   <div class="form-section-title">Payments</div>

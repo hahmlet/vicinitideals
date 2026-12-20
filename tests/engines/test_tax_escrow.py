@@ -1,0 +1,195 @@
+"""Property tax held with a loan until the tax exemption is granted
+(FOLLOWUPS 285, Steph's pick 2026-12-19: the tax escrow).
+
+In all four Freddie precedents the nonprofit property tax exemption was
+still pending at closing, and the bonds raised a Tax Escrow covering a few
+months of full taxes until it was granted (4252 Crenshaw: three months). The
+setting sits on the loan whose proceeds raise it (``source.tax_escrow``):
+a cost line named after the loan, paid in at closing, handed back whole in
+the month the exemption is expected, never later than the loan's payoff.
+The deal's own property tax is left as it is (Steph's ruling: $0).
+"""
+from __future__ import annotations
+
+import uuid
+from decimal import Decimal
+from types import SimpleNamespace
+
+import pytest
+from sqlalchemy import select
+from sqlalchemy.ext.asyncio import AsyncSession
+
+from app.engines.cashflow import _release_tax_escrows
+from app.engines.reserve_fund import (
+    TAX_ESCROW_RELEASE_SUFFIX, TAX_ESCROW_SUFFIX, TaxEscrow, read_tax_escrow,
+)
+from app.models.cashflow import CashFlow, CashFlowLineItem, PeriodType
+from app.models.project import Project
+from tests.engines.test_pooled_issue import FIRST, SECOND, _close, _deal
+
+D = Decimal
+
+
+# ── The settings ─────────────────────────────────────────────────────────────
+
+@pytest.mark.unit
+@pytest.mark.parametrize("source", [
+    None, {}, {"tax_escrow": None}, {"tax_escrow": "6"}, {"tax_escrow": {}},
+    {"tax_escrow": {"months": 0}}, {"tax_escrow": {"months": 61}}, {"tax_escrow": {"months": "soon"}},
+    {"tax_escrow": {"amount": 0}}, {"tax_escrow": {"amount": "nan"}},
+    # A rate or a month alone holds nothing.
+    {"tax_escrow": {"tax_rate_pct": 1.0}}, {"tax_escrow": {"released_month": 12}},
+])
+def test_no_usable_setting_is_no_escrow(source) -> None:
+    assert read_tax_escrow(source) is None
+
+
+@pytest.mark.unit
+def test_months_of_the_yearly_tax_and_a_set_amount() -> None:
+    escrow = read_tax_escrow({"tax_escrow": {"months": "6", "tax_rate_pct": "1.1", "released_month": "12"}})
+    assert escrow == TaxEscrow(months=D("6"), tax_rate_pct=D("1.1"), released_month=12)
+    assert escrow.as_dict() == {"months": 6.0, "tax_rate_pct": 1.1, "released_month": 12}
+    assert escrow.size(yearly_tax=D("60000")) == D("30000")
+    assert escrow.size(yearly_tax=D("0")) == D("0")
+    # A set amount wins over months.
+    fixed = read_tax_escrow({"tax_escrow": {"months": 3, "amount": 49517}})
+    assert fixed.size(yearly_tax=D("60000")) == D("49517")
+    # Bad parts next to good ones are dropped, not fatal: a month must be a
+    # whole number from 1 to 600, a rate above 0 and at most 10%.
+    odd = read_tax_escrow({"tax_escrow": {"months": 3, "tax_rate_pct": 25, "released_month": 6.5}})
+    assert odd == TaxEscrow(months=D("3"))
+
+
+# ── The month it comes back ──────────────────────────────────────────────────
+
+TYPES = [PeriodType.acquisition] * 2 + [PeriodType.lease_up] * 3 + [PeriodType.stabilized] * 4 + [PeriodType.exit]
+PHASES = [SimpleNamespace(period_type=PeriodType.acquisition, months=2),
+          SimpleNamespace(period_type=PeriodType.lease_up, months=3),
+          SimpleNamespace(period_type=PeriodType.stabilized, months=4),
+          SimpleNamespace(period_type=PeriodType.exit, months=1)]
+
+
+def _rows() -> list[SimpleNamespace]:
+    return [SimpleNamespace(period=i, period_type=t, net_cash_flow=D("100")) for i, t in enumerate(TYPES)]
+
+
+def _loan(label: str, start: str, vehicle: str, escrow: dict | None = None) -> SimpleNamespace:
+    return SimpleNamespace(
+        id=uuid.uuid4(), label=label, vehicle_type="debt", stack_position=1,
+        source={"tax_escrow": escrow} if escrow else {},
+        exit_terms={"vehicle": vehicle}, active_phase_start=start, active_phase_end="exit")
+
+
+def _released(loans: list, held: dict[str, str]) -> dict[str, tuple[int, Decimal]]:
+    lines = [SimpleNamespace(source_capital_module_id=m.id, label=f"{m.label}{TAX_ESCROW_SUFFIX}", amount=D(a))
+             for m in loans for label, a in held.items() if m.label == label]
+    rows, items = _rows(), []
+    series = [r.net_cash_flow for r in rows]
+    total = _release_tax_escrows(uuid.uuid4(), loans, lines, rows, series, items, PHASES)
+    assert total == sum((D(a) for a in held.values()), D("0"))
+    assert [r.net_cash_flow for r in rows] == series and sum(series) == D("1000") + total
+    assert all(i.adjustments["direction"] == "inflow" for i in items)
+    return {i.label: (i.period, D(str(i.net_amount))) for i in items}
+
+
+@pytest.mark.unit
+def test_it_comes_back_when_the_exemption_is_granted() -> None:
+    """Three months after the loan starts; with no month typed, when the loan
+    is paid off (the sale)."""
+    granted = _loan("Senior", "acquisition", "sale", {"amount": 30000, "released_month": 3})
+    unset = _loan("Junior", "acquisition", "sale", {"amount": 12000})
+    out = _released([granted, unset], {"Senior": "30000", "Junior": "12000"})
+    assert out == {f"Senior{TAX_ESCROW_RELEASE_SUFFIX}": (3, D("30000")),
+                   f"Junior{TAX_ESCROW_RELEASE_SUFFIX}": (9, D("12000"))}
+
+
+@pytest.mark.unit
+def test_never_later_than_the_loan_is_paid_off() -> None:
+    """A bridge refinanced at the start of stabilization (month 5) hands its
+    escrow back then, even with the exemption expected later."""
+    takeout = _loan("Takeout", "stabilized", "sale")
+    bridge = _loan("Bridge", "acquisition", str(takeout.id), {"amount": 20000, "released_month": 8})
+    assert _released([bridge, takeout], {"Bridge": "20000"}) == {
+        f"Bridge{TAX_ESCROW_RELEASE_SUFFIX}": (5, D("20000"))}
+
+
+@pytest.mark.unit
+def test_no_escrow_lines_no_release() -> None:
+    assert _released([_loan("Senior", "acquisition", "sale")], {}) == {}
+
+
+# ── End to end: the cost line, the sizing, the release ───────────────────────
+
+def _escrow_lines(deal) -> list[dict[str, Decimal]]:
+    """Each property's "<loan> — Tax Escrow" cost lines."""
+    return [{k: v for k, v in lines.items() if k.endswith(TAX_ESCROW_SUFFIX)} for lines in deal["lines"]]
+
+
+async def _releases(session: AsyncSession, deal, at_sale: bool = False) -> list[tuple]:
+    """(label, months after the first month, amount) of each escrow coming
+    back; with ``at_sale``, also whether it is the sale month."""
+    project = await session.get(Project, uuid.UUID(deal["projects"][0]))
+    dm_id = project.scenario_id
+    rows = list((await session.execute(select(CashFlow).where(CashFlow.scenario_id == dm_id))).scalars())
+    first = min(r.period for r in rows)
+    sale = {r.period for r in rows if r.period_type == PeriodType.exit}
+    items = (await session.execute(select(CashFlowLineItem).where(
+        CashFlowLineItem.scenario_id == dm_id).order_by(CashFlowLineItem.period))).scalars()
+    return [(i.label, i.period - first, D(str(i.net_amount))) + ((i.period in sale,) if at_sale else ())
+            for i in items if (i.adjustments or {}).get("detail") == "tax_escrow_released"]
+
+
+@pytest.mark.asyncio
+@pytest.mark.integration
+async def test_the_escrow_is_raised_at_closing_and_handed_back_when_the_exemption_arrives(
+    session: AsyncSession,
+) -> None:
+    """Six months of a yearly tax of 1% of the $2.5M price: $12,500. A real
+    cost the gap-filling loan raises; the senior loan, sized by its own
+    tests, does not move; all of it comes back twelve months in."""
+    plain = await _deal(session, [FIRST])
+    assert _escrow_lines(plain) == [{}] and await _releases(session, plain) == []
+
+    held = await _deal(session, [FIRST], senior={
+        "tax_escrow": {"months": 6, "tax_rate_pct": 1.0, "released_month": 12}})
+    assert _escrow_lines(held) == [{"Senior — Tax Escrow": D("12500")}]
+    assert held["amount"]["Senior"] == plain["amount"]["Senior"]
+    assert _close(held["uses"], plain["uses"] + D("12500"), "1")
+    assert _close(held["amount"]["Sponsor piece"], plain["amount"]["Sponsor piece"] + D("12500"), "2")
+    assert await _releases(session, held) == [("Senior — Tax Escrow handed back", 12, D("12500"))]
+
+    # No month typed: it comes back at the sale.
+    late = await _deal(session, [FIRST], senior={"tax_escrow": {"months": 6, "tax_rate_pct": 1.0}})
+    (label, month, amount, at_sale), = await _releases(session, late, at_sale=True)
+    assert (label, amount, at_sale) == ("Senior — Tax Escrow handed back", D("12500"), True) and month > 12
+
+
+@pytest.mark.asyncio
+@pytest.mark.integration
+async def test_the_lenders_tax_figure_wins_and_a_set_amount_wins_over_both(session: AsyncSession) -> None:
+    """The yearly tax is the lender's own property tax figure when its
+    settings carry one (Freddie sizes on full taxes), else the percent of
+    the price. A set amount replaces the months."""
+    lender = await _deal(session, [FIRST], senior={
+        "underwriting": {"property_tax_annual": 48000},
+        "tax_escrow": {"months": 3, "tax_rate_pct": 1.0}})
+    assert _escrow_lines(lender) == [{"Senior — Tax Escrow": D("12000")}]   # 3 months of $48,000
+
+    fixed = await _deal(session, [FIRST], senior={"tax_escrow": {"months": 3, "tax_rate_pct": 1.0, "amount": 49517}})
+    assert _escrow_lines(fixed) == [{"Senior — Tax Escrow": D("49517")}]
+
+
+@pytest.mark.asyncio
+@pytest.mark.integration
+async def test_two_properties_on_one_loan(session: AsyncSession) -> None:
+    """A percent of the price is each property's own; a set amount is one
+    escrow for the loan, split by each property's share, adding up to it."""
+    rate = {"tax_escrow": {"months": 6, "tax_rate_pct": 1.0, "released_month": 12}}
+    pooled = await _deal(session, [FIRST, SECOND], senior=rate)
+    assert _escrow_lines(pooled) == [{"Senior — Tax Escrow": D("12500")}, {"Senior — Tax Escrow": D("25000")}]
+    assert sorted(a for _l, _m, a in await _releases(session, pooled)) == [D("12500"), D("25000")]
+
+    fixed = await _deal(session, [FIRST, SECOND], senior={"tax_escrow": {"amount": 90000}}, computes=3)
+    assert fixed["more_passes"][-1] is False
+    first, second = (lines["Senior — Tax Escrow"] for lines in _escrow_lines(fixed))
+    assert _close(first + second, D("90000"), "2") and first < second

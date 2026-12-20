@@ -107,7 +107,10 @@ from app.engines.reserve_account import (
 from app.engines.reserve_fund import (
     LABEL_SUFFIX as _RESERVE_FUND_SUFFIX,
     RELEASE_SUFFIX as _RESERVE_FUND_RELEASE_SUFFIX,
+    TAX_ESCROW_RELEASE_SUFFIX as _TAX_ESCROW_RELEASE_SUFFIX,
+    TAX_ESCROW_SUFFIX as _TAX_ESCROW_SUFFIX,
     read_reserve_fund as _read_reserve_fund,
+    read_tax_escrow as _read_tax_escrow,
 )
 from app.data.affordable_rules import BUILTIN_RULE_SETS as _BUILTIN_AFFORDABLE_RULES
 from app.engines.tax_checks import (
@@ -800,6 +803,9 @@ async def _compute_project_cashflow(
     # (FOLLOWUPS 290). Written again inside the sizer once the loans are sized.
     session.info.pop(_RESERVE_FUND_MOVED_KEY, None)
     await _write_reserve_fund_lines(session, capital_modules, use_lines, project.id, phases)
+    # A tax escrow raised with a loan until the tax exemption is granted
+    # (FOLLOWUPS 285). Its size does not follow the loan's, so once is enough.
+    await _write_tax_escrow_lines(session, capital_modules, use_lines, project.id)
     # A converting loan's fees for its pre-funded months, a cost at closing
     # (FOLLOWUPS 285 area 10). Written again once the loans are sized.
     await _write_prefunded_fee_lines(session, capital_modules, use_lines, project.id, phases)
@@ -1365,6 +1371,12 @@ async def _compute_project_cashflow(
     # Each loan's own reserve fund comes back when that loan is paid off
     # (FOLLOWUPS 290). The deposit itself is the fund's cost line, above.
     _release_reserve_funds(
+        deal_uuid, capital_modules, use_lines, cash_flow_rows,
+        net_cash_flow_series, line_item_rows, phases,
+    )
+    # A tax escrow comes back when the exemption is granted, at the latest
+    # when its loan is paid off (FOLLOWUPS 285).
+    _release_tax_escrows(
         deal_uuid, capital_modules, use_lines, cash_flow_rows,
         net_cash_flow_series, line_item_rows, phases,
     )
@@ -3212,6 +3224,13 @@ async def _set_reserve_fund_shares(session: AsyncSession, capital_modules: list,
         fund = _read_reserve_fund(getattr(m, "source", None)) if _is_debt_cm(m) else None
         if fund is not None and fund.amount is not None:
             by_id[m.id] = m
+    return await _loan_shares(session, by_id, project_id)
+
+
+async def _loan_shares(session: AsyncSession, by_id: dict, project_id) -> dict:
+    """This property's share of each loan in ``by_id`` (id -> loan) that
+    other properties share too: its part of the loan's amount, evenly until
+    the loan has an amount. A loan only this property holds is left out."""
     if not by_id:
         return {}
     rows = (await session.execute(
@@ -3288,6 +3307,144 @@ async def _write_reserve_fund_lines(
         )
         session.add(row)
         use_lines.append(row)
+
+
+#: How the engine's own tax escrow lines are told from a typed cost line.
+_TAX_ESCROW_NOTE = "Auto-computed: the property tax held with this loan until the exemption is granted"
+
+
+def _is_tax_escrow_row(ul, module_id) -> bool:
+    return (
+        getattr(ul, "source_capital_module_id", None) == module_id
+        and (getattr(ul, "label", "") or "").endswith(_TAX_ESCROW_SUFFIX)
+    )
+
+
+def _tax_escrow_amount(module, use_lines: list, share: Decimal = ONE) -> Decimal:
+    """What a loan's tax escrow holds on this property (app/engines/
+    reserve_fund.TaxEscrow): a set amount, else months of the yearly tax the
+    property would pay without its exemption - the lender's own tax figure,
+    else a percent of this property's purchase price. ``share`` is this
+    property's part of a loan several properties share; it splits a set
+    amount and the lender's figure (one figure for the loan), not the
+    percent of price, which is this property's own. Zero with no settings."""
+    src = getattr(module, "source", None) or {}
+    escrow = _read_tax_escrow(src) if _is_debt_cm(module) else None
+    if escrow is None:
+        return ZERO
+    if escrow.amount is not None:
+        return _whole_dollar(escrow.amount * share)
+    uw = src.get("underwriting") if isinstance(src.get("underwriting"), dict) else {}
+    lender_tax = _to_decimal(uw.get("property_tax_annual") or 0)
+    if lender_tax > ZERO:
+        yearly = lender_tax * share
+    elif escrow.tax_rate_pct is not None:
+        yearly = _purchase_price(use_lines) * _percent(escrow.tax_rate_pct)
+    else:
+        yearly = ZERO
+    return _whole_dollar(escrow.size(yearly_tax=yearly))
+
+
+async def _write_tax_escrow_lines(session: AsyncSession, capital_modules: list, use_lines: list, project_id) -> None:
+    """Create, update or remove each loan's "<loan> — Tax Escrow" cost line
+    (paid in at the loan's start, so the financing is sized to raise it)."""
+    if not project_id:
+        return
+    live = {getattr(m, "id", None) for m in capital_modules if _is_debt_cm(m)}
+    for ul in list(use_lines):
+        if (
+            (getattr(ul, "label", "") or "").endswith(_TAX_ESCROW_SUFFIX)
+            and (getattr(ul, "notes", "") or "").startswith(_TAX_ESCROW_NOTE)
+            and getattr(ul, "source_capital_module_id", None) not in live
+        ):
+            use_lines.remove(ul)
+            await session.delete(ul)
+    split = {}
+    for m in capital_modules:
+        src = getattr(m, "source", None) or {}
+        escrow = _read_tax_escrow(src) if _is_debt_cm(m) else None
+        uw = src.get("underwriting") if isinstance(src.get("underwriting"), dict) else {}
+        if escrow is not None and (escrow.amount is not None or _to_decimal(uw.get("property_tax_annual") or 0) > ZERO):
+            split[m.id] = m
+    shares = await _loan_shares(session, split, project_id)
+    for m in capital_modules:
+        if not _is_debt_cm(m):
+            continue
+        mid = getattr(m, "id", None)
+        amount = _tax_escrow_amount(m, use_lines, shares.get(mid, ONE))
+        existing = next((ul for ul in use_lines if _is_tax_escrow_row(ul, mid)), None)
+        if amount <= ZERO:
+            if existing is not None:
+                use_lines.remove(existing)
+                await session.delete(existing)
+            continue
+        label = f"{getattr(m, 'label', '') or 'Loan'}{_TAX_ESCROW_SUFFIX}"
+        phase = _APS_TO_USE_PHASE.get(str(getattr(m, "active_phase_start", None) or ""), "acquisition")
+        from_ms = getattr(m, "active_from_milestone_id", None)
+        notes = (f"{_TAX_ESCROW_NOTE}: paid in at the loan's start and handed back when the exemption "
+                 "is granted (at the latest when the loan is paid off). Change it on the loan.")
+        if existing is not None:
+            # A split that followed the loan's shares as they moved asks for
+            # another pass (a new line is written before sizing: no need).
+            if abs(_to_decimal(existing.amount) - amount) > ONE:
+                session.info[_RESERVE_FUND_MOVED_KEY] = True
+            existing.label, existing.amount, existing.phase = label, amount, phase
+            existing.active_from_milestone_id = from_ms
+            existing.notes = notes
+            session.add(existing)
+            continue
+        row = UseLine(
+            project_id=project_id,
+            source_capital_module_id=mid,
+            label=label,
+            phase=phase,
+            active_from_milestone_id=from_ms,
+            amount=amount,
+            timing_type="first_day",
+            cost_category="soft",
+            dev_fee_basis_bucket="operating_reserve",
+            notes=notes,
+        )
+        session.add(row)
+        use_lines.append(row)
+
+
+def _release_tax_escrows(
+    deal_uuid, capital_modules: list, use_lines: list, cash_flow_rows: list,
+    net_cash_flow_series: list, line_item_rows: list, phases: list,
+) -> Decimal:
+    """Book each loan's tax escrow coming back: in the month its exemption
+    is granted (``released_month`` months after the loan starts), but never
+    later than the month the loan is paid off (``_payoff_row``), which is
+    also when it comes back with no month typed. Mutates the rows; returns
+    the total."""
+    total = ZERO
+    if not cash_flow_rows:
+        return total
+    for m in capital_modules:
+        mid = getattr(m, "id", None)
+        line = next((ul for ul in use_lines if _is_tax_escrow_row(ul, mid)), None)
+        held = _q(_to_decimal(line.amount)) if line is not None else ZERO
+        if held <= ZERO:
+            continue
+        escrow = _read_tax_escrow(getattr(m, "source", None))
+        row = _payoff_row(m, capital_modules, cash_flow_rows, phases)
+        if escrow is not None and escrow.released_month is not None:
+            at = _loan_start_abs_month(m, phases) + escrow.released_month
+            granted = next((r for r in cash_flow_rows if r.period >= at), row)
+            if granted.period < row.period:
+                row = granted
+        row.net_cash_flow = _q(_to_decimal(row.net_cash_flow) + held)
+        idx = cash_flow_rows.index(row)
+        net_cash_flow_series[idx] = _q(_to_decimal(net_cash_flow_series[idx]) + held)
+        line_item_rows.append(_expense_line_item(
+            deal_uuid, row.period, LineItemCategory.capital_event,
+            f"{getattr(m, 'label', '') or 'Loan'}{_TAX_ESCROW_RELEASE_SUFFIX}", held,
+            {"phase": row.period_type.value, "direction": "inflow", "detail": "tax_escrow_released",
+             "capital_module_id": str(mid)},
+        ))
+        total += held
+    return total
 
 
 #: A converting loan's fees for its pre-funded months, as a cost line.

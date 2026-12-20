@@ -318,6 +318,28 @@ async def test_the_mezzanine_bonds_hold_a_year_of_interest_in_their_own_reserve_
 
 
 @pytest.mark.asyncio
+async def test_the_senior_bonds_hold_property_tax_until_the_exemption(session):
+    """FOLLOWUPS 285 (Steph 12-19): all four precedents closed with the
+    nonprofit tax exemption pending and a funded Tax Escrow. The template's
+    placeholder: six months of tax at 1% of the $6M price ($30,000), raised
+    at closing and handed back whole twelve months after the bonds start."""
+    from app.models.cashflow import CashFlow, CashFlowLineItem
+
+    _org, _user, project = await _build(session)
+    sid = project.scenario_id
+    lines = {u.label: Decimal(str(u.amount)) for u in (await session.execute(
+        select(UseLine).where(UseLine.project_id == project.id))).scalars()}
+    assert {k: v for k, v in lines.items() if k.endswith(" — Tax Escrow")} == {
+        "Senior bonds (credit enhanced) — Tax Escrow": Decimal("30000")}
+    first = min(r.period for r in (await session.execute(
+        select(CashFlow).where(CashFlow.scenario_id == sid))).scalars())
+    back = [(li.label, li.period - first, Decimal(str(li.net_amount))) for li in (await session.execute(
+        select(CashFlowLineItem).where(CashFlowLineItem.scenario_id == sid,
+                                       CashFlowLineItem.label.like("%Tax Escrow handed back")))).scalars()]
+    assert back == [("Senior bonds (credit enhanced) — Tax Escrow handed back", 12, Decimal("30000"))]
+
+
+@pytest.mark.asyncio
 async def test_the_workbook_carries_the_financing_tables(session):
     """FOLLOWUPS 285, "Excel export of the bond tables": one sheet with the
     stored tables as plain numbers. A deal with none of them gets no sheet."""
