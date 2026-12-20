@@ -1097,6 +1097,23 @@ function ulTimingChanged(val) {
         </span>
       </div>
       <div class="form-hint">Sized by the app: a loan with scheduled payments is sized by its lender's tests and the funding gap; a loan paid from leftover cash takes whatever the costs still need after every other source. A set amount or a percent of the purchase price is used as it stands.</div>
+      {# A set amount on a deal of several properties may pass on what one
+         property does not need (source.pass_extra, FOLLOWUPS 285). #}
+      {%- set _props = deal_properties if deal_properties is defined and deal_properties else [] -%}
+      {%- set _px = src.get('pass_extra') if src.get('pass_extra') is mapping else none -%}
+      {%- set _px_from = (pass_extra_from if pass_extra_from is defined else '') | string if _px is not none else '' -%}
+      {% if _props | length > 1 %}
+      <div class="amount-mode-fixed" data-testid="pass-extra-row" style="margin-top:8px{% if _amt_mode != 'fixed' %};display:none{% endif %}">
+        <label class="form-label">If one property does not need all of this loan</label>
+        <select class="form-select" name="source_pass_extra_from" data-testid="pass-extra-from" style="max-width:420px">
+          <option value="" {% if _px is none %}selected{% endif %}>Leave it where it is</option>
+          {% for _p in _props %}
+          <option value="{{ _p.id }}" {% if _px is not none and _px_from == _p.id %}selected{% endif %}>Pass the rest to the other properties, {{ _p.name }} first</option>
+          {% endfor %}
+        </select>
+        <div class="form-hint">Leave it where it is: the amount stays on the property it was entered for, and when that property has more money than it needs its app-sized loans come out smaller. Pass the rest: the property named keeps only what its costs still need after its other money (its app-sized loans counted at what their lenders allow), and the rest goes to the deal's other properties, where it cuts what their gap-filling loan or the owner has to put in. Each property's part shows after Calculate.</div>
+      </div>
+      {% endif %}
       <label style="display:flex;gap:8px;align-items:center;font-size:13px;margin-top:8px">
         <input type="checkbox" name="source_held_by_sponsor" value="1" data-testid="held-by-sponsor"
                {% if src.get('held_by_sponsor') %}checked{% endif %}>
@@ -1105,8 +1122,9 @@ function ulTimingChanged(val) {
       <label style="display:flex;gap:8px;align-items:center;font-size:13px;margin-top:6px">
         <input type="checkbox" name="source_reserve_returned_at_payoff" value="1" data-testid="reserve-returned"
                {% if src.get('reserve_returned_at_payoff') %}checked{% endif %}>
-        This loan is issued in full at closing (bonds): the operating reserve is held with it and handed back when the loan is paid off (sale or refinance), interest paid from the budget is set aside in cash at closing, lease-up rent is not swept to principal, and a loan paid from leftover cash is charged interest on its whole amount from the start
+        This loan is issued in full at closing (bonds)
       </label>
+      <div class="form-hint">With this ticked on any loan of a property: the operating reserve is held and handed back when this loan is paid off (sale or refinance); interest paid from the budget is set aside in cash at closing; lease-up rent is not swept to principal; and the lease-up reserve also covers the loan payments rent cannot (what it does not use is handed back). On a loan paid from leftover cash, interest is charged on the whole amount from the start.</div>
       {# This loan's own reserve fund (FOLLOWUPS 290). #}
       {%- set _rf = src.get('reserve_fund') if src.get('reserve_fund') is mapping else {} -%}
       <details data-testid="reserve-fund-row" style="margin-top:8px" {% if _rf %}open{% endif %}>
@@ -1416,6 +1434,60 @@ function ulTimingChanged(val) {
     </div>
   </div>
   {% endif %}
+  {# A rate that floats on an index, with a rate cap (FOLLOWUPS 285 slice 10).
+     It sets the loan's rate; the cap's cost and the escrow follow from it. #}
+  {%- set _vr = src.get('variable_rate') if src.get('variable_rate') is mapping else {} -%}
+  {%- set _vrr = src.get('variable_rate_result') if src.get('variable_rate_result') is mapping else none -%}
+  {%- macro _vr_in(key, lbl, hint, step='0.01', max='25') %}
+          <label style="font-size:13px">{{ lbl }}
+            <input class="form-input" type="number" name="source_vr_{{ key }}" step="{{ step }}" min="0" max="{{ max }}"
+                   data-testid="vr-{{ key }}" value="{{ _vr.get(key) if _vr.get(key) is not none else '' }}" placeholder="{{ hint }}">
+          </label>
+  {%- endmacro %}
+  <div class="form-row" data-testid="variable-rate-row">
+    <div class="form-field">
+      <details {% if _vr %}open{% endif %}>
+        <summary class="form-label" style="cursor:pointer">Variable rate with a rate cap{% if _vr %} (on){% endif %}</summary>
+        <div style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px 10px;margin-top:6px">
+          {{ _vr_in('index_pct', 'Index assumed (% a year)', 'blank = a fixed rate') }}
+          <label style="font-size:13px">Index name
+            <input class="form-input" type="text" name="source_vr_index_label" maxlength="40"
+                   data-testid="vr-index_label" value="{{ _vr.get('index_label') or '' }}" placeholder="e.g. SIFMA">
+          </label>
+          {{ _vr_in('spread_pct', 'Added to the index (%)', 'e.g. 0.10') }}
+          <label style="font-size:13px;grid-column:1 / -1">Index in loan years 2, 3 and on (%), separated by commas
+            <input class="form-input" type="text" name="source_vr_index_later_years" maxlength="300"
+                   data-testid="vr-index_later_years" value="{{ (_vr.get('index_later_years') or []) | join(', ') }}" placeholder="blank = the same every year; e.g. 3.5, 4, 4.5 (the last carries on)">
+          </label>
+          {{ _vr_in('cap_strike_pct', 'Rate cap: the index counts no higher than (%)', 'blank = no cap') }}
+          {{ _vr_in('cap_term_years', 'One cap lasts (years)', 'e.g. 5', '1', '40') }}
+          {{ _vr_in('cap_cost_pct', 'A cap costs (% of the loan)', 'e.g. 1.5', '0.01', '20') }}
+          {{ _vr_in('cap_escrow_pct', 'Set aside for the next cap (% of its cost)', 'e.g. 125', '1', '300') }}
+        </div>
+        <div class="form-hint">With an index typed here the loan pays the index (no higher than the cap) plus what is added to it: saving and Calculate write that over the loan's rate. The cap's cost becomes a cost line at closing. The money set aside for the next cap is paid each year over one cap's life, like a yearly fee on the original amount that the lender does not count in coverage. To test the loan at a higher rate than it pays, use "Rate added for that test" under "How the lender tests the loan's size". An index typed for later years changes the interest paid from year 2 on, never above the cap; the loan's size, the lender's tests and the interest set aside at closing stay on the first year's rate. What the money set aside for the next cap still holds when the loan is paid off comes back that month. Leave the index blank for a fixed rate.</div>
+        {% if _vrr %}
+        <table data-testid="variable-rate-result" style="font-size:13px;margin-top:6px;border-collapse:collapse">
+          <tr><td style="padding:1px 16px 1px 0">The loan pays</td><td style="text-align:right">{{ '%.2f' | format(_vrr.get('pay_rate_pct') or 0) }}%</td><td style="padding-left:12px" class="text-muted">index {{ '%.2f' | format(_vrr.get('index_pct') or 0) }}%{% if _vrr.get('spread_pct') %} + {{ '%.2f' | format(_vrr.get('spread_pct')) }}%{% endif %}{% if _vrr.get('at_the_cap') %}, held at the cap{% endif %}</td></tr>
+          {% if _vrr.get('rates_by_year') %}
+          <tr data-testid="vr-rates-by-year"><td style="padding:1px 16px 1px 0">By loan year</td><td colspan="2">{% for r in _vrr.get('rates_by_year') %}{{ '%.2f' | format(r) }}%{% if not loop.last %}, {% endif %}{% endfor %} <span class="text-muted">(the last carries on; highest {{ '%.2f' | format(_vrr.get('highest_rate_pct') or 0) }}% in year {{ _vrr.get('highest_year') }})</span></td></tr>
+          {% endif %}
+          {% if _vrr.get('max_rate_pct') is not none %}
+          <tr><td style="padding:1px 16px 1px 0">The most it can pay under the cap</td><td style="text-align:right">{{ '%.2f' | format(_vrr.get('max_rate_pct')) }}%</td><td></td></tr>
+          <tr><td style="padding:1px 16px 1px 0">A year's extra interest at that rate</td><td style="text-align:right">{{ (_vrr.get('extra_interest_at_cap') or 0) | float | currency }}</td><td></td></tr>
+          <tr><td style="padding:1px 16px 1px 0">The cap costs, at closing</td><td style="text-align:right">{{ (_vrr.get('cap_cost') or 0) | float | currency }}</td><td></td></tr>
+          <tr><td style="padding:1px 16px 1px 0">Set aside each year for the next cap</td><td style="text-align:right">{{ (_vrr.get('escrow_annual') or 0) | float | currency }}</td><td></td></tr>
+          {% if _vrr.get('test_rate_pct') is not none %}
+          <tr data-testid="vr-test-covers"><td style="padding:1px 16px 1px 0">The lender tested the loan at</td><td style="text-align:right">{{ '%.2f' | format(_vrr.get('test_rate_pct')) }}%</td><td style="padding-left:12px">{% if _vrr.get('test_covers_cap') %}<span style="color:var(--success, #15803d)">covers the capped rate with its fees ({{ '%.2f' | format(_vrr.get('max_rate_with_fees_pct') or 0) }}%)</span>{% else %}<span style="color:var(--danger, #b91c1c);font-weight:600">below the capped rate with its fees ({{ '%.2f' | format(_vrr.get('max_rate_with_fees_pct') or 0) }}%)</span>{% endif %}</td></tr>
+          {% endif %}
+          {% else %}
+          <tr><td colspan="3" style="color:var(--danger, #b91c1c)">No rate cap: nothing limits the rate this loan can pay.</td></tr>
+          {% endif %}
+        </table>
+        <div class="form-hint">From the last compute, on the loan as sized.</div>
+        {% endif %}
+      </details>
+    </div>
+  </div>
   {# The lender's own sizing tests (FOLLOWUPS 285 slice 3): how coverage and
      loan-to-value are tested. They move the tests, never the payments. #}
   {%- set _st = src.get('sizing_tests') if src.get('sizing_tests') is mapping else {} -%}
@@ -1606,7 +1678,9 @@ function ulTimingChanged(val) {
   {# Checks across all the loans together (FOLLOWUPS 285 slice 6). An output only. #}
   {%- set _sk = src.get('stack_tests') if src.get('stack_tests') is mapping else {} -%}
   {%- set _skr = src.get('stack_test_result') if src.get('stack_test_result') is mapping else none -%}
-  {%- set _sk_on = _sk or src.get('tax_status') or src.get('financing_group') -%}
+  {%- set _sk_on = _sk or src.get('tax_status') or src.get('financing_group') or src.get('tax_checks') -%}
+  {%- set _tx = src.get('tax_checks') if src.get('tax_checks') is mapping else {} -%}
+  {%- set _txr = src.get('tax_check_result') if src.get('tax_check_result') is mapping else none -%}
   <div class="form-row" data-testid="stack-tests-row">
     <div class="form-field">
       <details {% if _sk_on %}open{% endif %}>
@@ -1635,6 +1709,19 @@ function ulTimingChanged(val) {
           {{ _sk_in('combined_dscr_min', 'Coverage counting every scheduled loan, at least', 'e.g. 1.10') }}
           {{ _sk_in('combined_ltv_max_pct', 'Every scheduled loan over the value, at most (%)', 'e.g. 100') }}
         </div>
+        <div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px 10px;margin-top:6px" data-testid="tax-facts">
+          <label style="font-size:13px">Costs that are not the charity's own use ($)
+            <input class="form-input" type="number" name="source_tx_private_use_amount" step="1" min="0"
+                   data-testid="tx-private-use" value="{{ _tx.get('private_use_amount') | int if _tx.get('private_use_amount') is not none else '' }}" placeholder="e.g. space let to a business">
+          </label>
+          <label style="font-size:13px">Homes set aside for low-income residents
+            <select class="form-select" name="source_tx_set_aside" data-testid="tx-set-aside">
+              <option value="" {% if not _tx.get('set_aside') %}selected{% endif %}>— not stated —</option>
+              <option value="20_50" {% if _tx.get('set_aside') == '20_50' %}selected{% endif %}>20% of the homes at 50% of area income</option>
+              <option value="40_60" {% if _tx.get('set_aside') == '40_60' %}selected{% endif %}>40% of the homes at 60% of area income</option>
+            </select>
+          </label>
+        </div>
         <div class="form-hint">Checks, not changes. Give the same financing name to the loans one lender makes together: the taxable share is measured inside that financing. Coverage and loan-to-value then count every loan with a scheduled payment. Loans paid from leftover cash are listed but not tested. Leave the three limits blank for no check.</div>
         {% if _skr %}
         {%- set _sk_roles = {'tested': 'this loan', 'group': 'same financing', 'scheduled': 'scheduled payment', 'leftover_cash': 'paid from leftover cash'} -%}
@@ -1659,6 +1746,23 @@ function ulTimingChanged(val) {
           {% endif %}
         </table>
         <div class="form-hint">From the last compute. A loan the lender tests on a paying-down payment is counted at that payment; any other at its highest yearly payment.</div>
+        {% endif %}
+        {% if _txr %}
+        {%- macro _tx_verdict(ok) %}{% if ok is sameas true %}<span style="color:var(--success, #15803d)">meets it</span>{% elif ok is sameas false %}<span style="color:var(--danger, #b91c1c);font-weight:600">warning</span>{% else %}<span style="color:var(--text-muted)">cannot be checked</span>{% endif %}{% endmacro -%}
+        <div class="form-label" style="margin-top:10px">Tax rules for the tax-exempt bonds{% if _txr.get('warnings') %} ({{ _txr.get('warnings') }} warning{{ 's' if _txr.get('warnings') != 1 else '' }}){% endif %}</div>
+        <table data-testid="tax-check-result" style="font-size:13px;margin-top:4px;border-collapse:collapse">
+          {% for c in _txr.get('checks') or [] %}
+          <tr data-testid="tax-check-{{ c.get('key') }}"><td style="padding:1px 16px 1px 0">{{ c.get('label') }}</td><td style="text-align:right;padding-right:16px;white-space:nowrap">{% if c.get('pct') is not none %}{{ '%.2f' | format(c.get('pct')) }}%{% if c.get('max_pct') is not none %} against {{ '%g' | format(c.get('max_pct')) }}%{% endif %}{% endif %}</td><td style="white-space:nowrap">{{ _tx_verdict(c.get('ok')) }}</td></tr>
+          <tr><td colspan="3" class="form-hint" style="padding:0 0 4px 0">{{ c.get('note') }}</td></tr>
+          {% if c.get('key') == 'residential_rental' %}
+          {% for pr in _txr.get('properties') or [] %}
+          <tr><td style="padding:1px 16px 1px 12px">{{ pr.get('property') }}</td><td></td><td style="white-space:nowrap">{{ _tx_verdict(pr.get('ok')) }}</td></tr>
+          <tr><td colspan="3" class="form-hint" style="padding:0 0 4px 12px">{{ pr.get('note') }}</td></tr>
+          {% endfor %}
+          {% endif %}
+          {% endfor %}
+        </table>
+        <div class="form-hint">From the last compute, for the whole deal: {{ (_txr.get('tax_exempt_proceeds') or 0) | float | currency }} of tax-exempt bonds and {{ (_txr.get('other_money') or 0) | float | currency }} of other money. Warnings only: nothing here changes a number, and bond counsel decides. A loan has one financing-cost figure here, so all of it is counted as costs of issuance.</div>
         {% endif %}
       </details>
     </div>

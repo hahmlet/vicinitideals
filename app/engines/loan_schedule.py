@@ -259,13 +259,18 @@ def build_loan_schedule(
     base_amort_years: object,
     terms: PaymentTerms,
     apply_rounding: bool = True,
+    rate_shift=None,
 ) -> LoanSchedule:
     """Month-by-month payments for one loan.
 
     ``phases`` is the resolved carry schedule (``start_loan_month``,
     ``end_loan_month`` (None = remainder), ``carry_type``, ``rate_pct``,
     ``amort_term_years``) as produced by ``cashflow._resolve_carry_schedule``.
-    ``n_months`` is how many loan months to lay out.
+    ``n_months`` is how many loan months to lay out. ``rate_shift(loan
+    month)`` gives points to add to the rate interest accrues at in that
+    month (a variable-rate loan whose index moves, app/engines/
+    variable_rate.py); the principal payments stay as planned on the
+    unshifted rate.
     """
     sched = LoanSchedule()
     n_months = min(int(n_months), MAX_AMORT_YEARS * 12 * 2)  # loan life is bounded
@@ -303,7 +308,8 @@ def build_loan_schedule(
                 balance = target
 
         if ct in _PAYING_CARRY and balance > ZERO and rate > ZERO:
-            _month_interest = balance * rate / HUNDRED / TWELVE
+            _accrual_rate = max(ZERO, rate + _dec(rate_shift(m))) if rate_shift is not None else rate
+            _month_interest = balance * _accrual_rate / HUNDRED / TWELVE
             accrued += _month_interest
             row.interest_accrued = _month_interest
 

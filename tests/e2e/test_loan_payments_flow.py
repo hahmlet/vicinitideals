@@ -431,6 +431,50 @@ def test_debt_drawer_sizing_tests_roundtrip(logged_in_page: Page, base_url: str)
     assert page.locator(f'{_D} [data-testid="sk-combined_ltv_max_pct"]').input_value() == ""
 
 
+def test_debt_drawer_variable_rate_roundtrip(logged_in_page: Page, base_url: str) -> None:
+    """FOLLOWUPS 285 slice 10: type an index, what is added to it and a rate
+    cap; save, reopen: the settings are still there, the section opens itself
+    and the loan's own rate is the index plus what is added to it."""
+    suffix = uuid.uuid4().hex[:6]
+    model_id = create_e2e_scenario(
+        logged_in_page, deal_name=f"E2E VariableRate {suffix}", deal_type="acquisition"
+    )
+    page = logged_in_page
+    _open_sources_panel(page, base_url, model_id)
+    _add_debt(page, "Variable Bonds")
+
+    row = f'{_D} [data-testid="variable-rate-row"]'
+    ready = f'{_D} input[name="source_fund_cap_pct"]'
+    _open_edit_drawer(page, "Variable Bonds", ready)
+    assert page.locator(f"{row} details").get_attribute("open") is None
+    page.click(f"{row} summary")
+    page.fill(f'{_D} [data-testid="vr-index_pct"]', "4")
+    page.fill(f'{_D} [data-testid="vr-index_label"]', "SIFMA")
+    page.fill(f'{_D} [data-testid="vr-spread_pct"]', "0.5")
+    page.fill(f'{_D} [data-testid="vr-cap_strike_pct"]', "5")
+    page.fill(f'{_D} [data-testid="vr-cap_term_years"]', "5")
+    page.fill(f'{_D} [data-testid="vr-cap_cost_pct"]', "1.5")
+    page.fill(f'{_D} [data-testid="vr-cap_escrow_pct"]', "125")
+    page.fill(f'{_D} [data-testid="vr-index_later_years"]', "4.5, 5")
+    page.fill(f'{_D} input[name="hold_term_years"]', "35")
+    page.click(f'{_D} button[type="submit"]')
+    wait_for_htmx(page)
+
+    _open_edit_drawer(page, "Variable Bonds", ready)
+    assert "(on)" in page.locator(f"{row} summary").inner_text().lower()
+    assert page.locator(f"{row} details").get_attribute("open") is not None
+    assert float(page.locator(f'{_D} [data-testid="vr-index_pct"]').input_value()) == 4
+    assert page.locator(f'{_D} [data-testid="vr-index_label"]').input_value() == "SIFMA"
+    assert float(page.locator(f'{_D} [data-testid="vr-spread_pct"]').input_value()) == 0.5
+    assert float(page.locator(f'{_D} [data-testid="vr-cap_strike_pct"]').input_value()) == 5
+    assert float(page.locator(f'{_D} [data-testid="vr-cap_term_years"]').input_value()) == 5
+    assert float(page.locator(f'{_D} [data-testid="vr-cap_cost_pct"]').input_value()) == 1.5
+    assert float(page.locator(f'{_D} [data-testid="vr-cap_escrow_pct"]').input_value()) == 125
+    assert page.locator(f'{_D} [data-testid="vr-index_later_years"]').input_value() == "4.5, 5.0"
+    # The loan's own rate is now the index plus what is added to it.
+    assert float(page.locator(f'{_D} input[name="source_interest_rate"]').input_value()) == 4.5
+
+
 def test_debt_drawer_junior_bond_terms_roundtrip(logged_in_page: Page, base_url: str) -> None:
     """FOLLOWUPS 285 slice 5: a junior bond paid from a shared 75% of
     leftover cash, interest only, with an administration fee behind it.
@@ -583,3 +627,127 @@ def test_a_loan_shared_by_two_properties_lists_them_in_its_drawer(
     shown = page.locator(table).inner_text()
     assert "Second Property" in shown and "All properties" in shown
     assert "One loan over 2 properties" in shown
+
+
+def test_a_variable_rate_loan_shows_its_cap_after_calculate(
+    logged_in_page: Page, base_url: str
+) -> None:
+    """FOLLOWUPS 285 slice 10: a computed deal's loan is switched to a
+    variable rate with a rate cap; after Calculate the cap is a cost line and
+    the loan's drawer states the most it can pay."""
+    from tests.e2e.seed import click_compute, create_seeded_deal
+
+    page = logged_in_page
+    suffix = uuid.uuid4().hex[:6]
+    model_id, _project = create_seeded_deal(
+        page, deal_name=f"E2E Variable Cap {suffix}", deal_type="acquisition"
+    )
+    modules = page.request.get(f"{base_url}/api/models/{model_id}/capital-modules").json()
+    loan = next(m for m in modules if m["vehicle_type"] == "debt")
+
+    row = f'{_D} [data-testid="variable-rate-row"]'
+    _open_sources_panel(page, base_url, model_id)
+    page.locator(f'tr[data-module-id="{loan["id"]}"]').first.click()
+    page.wait_for_selector(row, state="visible", timeout=10_000)
+    assert page.locator(f'{_D} [data-testid="variable-rate-result"]').count() == 0
+    page.click(f"{row} summary")
+    page.fill(f'{_D} [data-testid="vr-index_pct"]', "4")
+    page.fill(f'{_D} [data-testid="vr-spread_pct"]', "0.5")
+    page.fill(f'{_D} [data-testid="vr-cap_strike_pct"]', "5")
+    page.fill(f'{_D} [data-testid="vr-cap_term_years"]', "5")
+    page.fill(f'{_D} [data-testid="vr-cap_cost_pct"]', "1.5")
+    page.fill(f'{_D} [data-testid="vr-cap_escrow_pct"]', "125")
+    page.fill(f'{_D} [data-testid="vr-index_later_years"]', "4.5, 9")
+    page.click(f'{_D} button[type="submit"]')
+    wait_for_htmx(page)
+    click_compute(page, model_id)
+
+    _open_sources_panel(page, base_url, model_id)
+    assert "Interest Rate Cap" in page.locator("#module-panel-content").inner_text()
+    page.locator(f'tr[data-module-id="{loan["id"]}"]').first.click()
+    result = f'{_D} [data-testid="variable-rate-result"]'
+    page.wait_for_selector(result, state="visible", timeout=10_000)
+    shown = page.locator(result).inner_text()
+    assert "4.50%" in shown and "5.50%" in shown          # pays 4% + 0.5%; capped at 5% + 0.5%
+    assert "The cap costs, at closing" in shown and "Set aside each year for the next cap" in shown
+    # Year 2 on an index of 4.5%, year 3 held at the cap: 4.50%, 5.00%, 5.50%.
+    by_year = page.locator(f'{_D} [data-testid="vr-rates-by-year"]').inner_text()
+    assert "4.50%, 5.00%, 5.50%" in by_year and "year 3" in by_year
+    assert float(page.locator(f'{_D} input[name="source_interest_rate"]').input_value()) == 4.5
+
+
+def test_a_set_amount_loan_passes_on_what_one_property_does_not_need(
+    logged_in_page: Page, base_url: str
+) -> None:
+    """FOLLOWUPS 285: on a deal of two properties, a loan of a set amount
+    is marked to pass on what its first property does not need. The choice
+    survives save, reopen and Calculate, and the loan's drawer lists both
+    properties with parts that add up to the loan.
+
+    How much moves is proven in tests/engines/test_pass_extra.py and the
+    four-building rebuild: on this seeded deal each property's permanent
+    loan fills its own gap with no lender test, so neither property needs
+    money from the other and the whole amount rightly stays at home."""
+    from tests.e2e.seed import click_compute, create_seeded_deal
+
+    page = logged_in_page
+    suffix = uuid.uuid4().hex[:6]
+    model_id, _first = create_seeded_deal(
+        page, deal_name=f"E2E Pass Extra {suffix}", deal_type="acquisition"
+    )
+    # A second property with no loan of its own (the add-project form is
+    # posted directly: its opportunity box is a search-as-you-type picker).
+    opps = page.request.get(f"{base_url}/api/models/{model_id}/project-opportunities").json()
+    opp_id = next(r["opportunity_id"] for r in opps if r["opportunity_id"])
+    added = page.request.post(
+        f"{base_url}/ui/deals/{model_id}/new-project",
+        form={"name": "Second Property", "deal_type": "acquisition", "opportunity_id": opp_id,
+              "acquisition_cost": "600000"},
+    )
+    assert added.ok, added.status
+
+    _open_sources_panel(page, base_url, model_id)
+    _add_debt(page, "Seller Carry")
+    mode = f'{_D} [data-testid="amount-mode"]'
+    choice = f'{_D} [data-testid="pass-extra-from"]'
+    _open_edit_drawer(page, "Seller Carry", mode)
+    assert not page.locator(choice).is_visible()          # offered for a set amount only
+    page.select_option(mode, "fixed")
+    page.locator(choice).wait_for(state="visible", timeout=3_000)
+    page.fill(f'{_D} [data-testid="amount-set"]', "1200000")
+    assert page.locator(choice).input_value() == ""       # left where it is until chosen
+    first = page.locator(f"{choice} option").nth(1)
+    home = first.get_attribute("value")
+    assert home and "first" in first.inner_text()
+    page.select_option(choice, home)
+    page.fill(f'{_D} input[name="hold_term_years"]', "10")
+    page.click(f'{_D} button[type="submit"]')
+    wait_for_htmx(page)
+
+    _open_edit_drawer(page, "Seller Carry", mode)
+    assert page.locator(mode).input_value() == "fixed"
+    assert page.locator(choice).input_value() == home
+    # The open drawer covers the Compute button: close it as the × does.
+    page.evaluate(
+        "() => { const d = document.getElementById('line-item-drawer');"
+        " if (d) d.style.display = 'none'; }"
+    )
+    click_compute(page, model_id)
+
+    modules = page.request.get(f"{base_url}/api/models/{model_id}/capital-modules").json()
+    note = next(m for m in modules if m["label"] == "Seller Carry")
+    _open_sources_panel(page, base_url, model_id)
+    page.locator(f'tr[data-module-id="{note["id"]}"]').first.click()
+    table = f'{_D} [data-testid="issue-by-property"]'
+    page.wait_for_selector(table, state="visible", timeout=10_000)
+    rows = page.locator(f'{_D} [data-testid="issue-property-row"]')
+    assert rows.count() == 2
+
+    def part(row) -> float:
+        return float(row.locator("td").nth(1).inner_text().replace("$", "").replace(",", "").strip())
+
+    passed = part(rows.filter(has_text="Second Property"))
+    kept = part(rows.filter(has_not_text="Second Property"))
+    assert passed >= 0 and kept > 0
+    assert abs(passed + kept - 1_200_000) < 2
+    assert page.locator(choice).input_value() == home

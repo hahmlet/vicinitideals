@@ -196,6 +196,30 @@ def parse_sizing_tests_form(form) -> dict:
     return tests.as_dict() if tests is not None else {}
 
 
+_VARIABLE_RATE_FIELDS = (
+    "index_pct", "spread_pct", "cap_strike_pct", "cap_term_years", "cap_cost_pct", "cap_escrow_pct",
+)
+
+
+def parse_variable_rate_form(form) -> dict:
+    """``source.variable_rate`` from the drawer (FOLLOWUPS 285 slice 10): a
+    rate that floats on an index, with a rate cap. {} = a fixed rate (no index
+    typed). Normalised by the engine's own reader so the two never disagree."""
+    from app.engines.variable_rate import read_variable_rate
+
+    raw: dict = {
+        "index_label": str(form.get("source_vr_index_label") or "").strip(),
+        # Loan years 2 on, typed as figures separated by commas.
+        "index_later_years": str(form.get("source_vr_index_later_years") or ""),
+    }
+    for key in _VARIABLE_RATE_FIELDS:
+        value = _fd(str(form.get(f"source_vr_{key}") or "").replace(",", "").replace("%", "").strip())
+        if value is not None:
+            raw[key] = float(value)
+    terms = read_variable_rate({"variable_rate": raw})
+    return terms.as_dict() if terms is not None else {}
+
+
 _REFI_TEST_FIELDS = (
     "at_year", "rate_pct", "amort_years", "dscr_min", "ltv_pct", "cap_rate_pct",
     "added_tax_annual", "cost_pct",
@@ -316,6 +340,16 @@ def parse_stack_tests_form(form) -> dict:
     group = read_financing_group({"financing_group": form.get("source_financing_group")})
     if group:
         out["financing_group"] = group
+    # Typed facts for the tax-exempt bond warnings (app/engines/tax_checks.py).
+    from app.engines.tax_checks import read_tax_facts
+
+    facts = read_tax_facts({"tax_checks": {
+        "private_use_amount": _fd(
+            str(form.get("source_tx_private_use_amount") or "").replace(",", "").replace("$", "").strip()),
+        "set_aside": form.get("source_tx_set_aside"),
+    }}).as_dict()
+    if facts:
+        out["tax_checks"] = facts
     return out
 
 
@@ -520,7 +554,21 @@ async def save_capital_module(
         _cv = parse_conversion_form(form)
         if _cv:
             source_d["conversion"] = _cv
+        _vr = parse_variable_rate_form(form)
+        if _vr:
+            source_d["variable_rate"] = _vr
         source_d.update(parse_stack_tests_form(form))
+        # A set amount that passes on what one property does not need
+        # (app/engines/cashflow._pass_extra_between_properties): the property
+        # it starts from. Not chosen = not stored.
+        _px_from = str(form.get("source_pass_extra_from") or "").strip()
+        if _px_from:
+            try:
+                _px_project = await session.get(Project, UUID(_px_from))
+            except ValueError:
+                _px_project = None
+            if _px_project is not None and _px_project.scenario_id == model_id:
+                source_d["pass_extra"] = {"from": str(_px_project.id)}
         # The sponsor or its affiliate holds this loan: its payments count in
         # the sponsor earnings table. Unticked = not stored.
         if form.get("source_held_by_sponsor") in ("1", "on", "true"):
@@ -713,7 +761,7 @@ async def save_capital_module(
                            "underwriting", "sizing_tests", "refi_test", "stack_tests",
                            "tax_status", "financing_group", "placeholder_note",
                            "held_by_sponsor", "reserve_returned_at_payoff", "reserve_fund",
-                           "conversion") + _COVERAGE_KEYS:
+                           "conversion", "tax_checks", "variable_rate", "pass_extra") + _COVERAGE_KEYS:
                     if (row.source or {}).get(_k) is not None:
                         source_d[_k] = (row.source or {})[_k]
             # Set when the loan came with a saved template, never by the form.
@@ -723,9 +771,19 @@ async def save_capital_module(
             for _k in ("coverage_by_year", "dscr_binding_year", "fund_cap_excess", "loan_cost",
                        "underwriting_noi", "sizing_summary", "refi_test_result",
                        "leftover_cash_fee_paid", "stack_test_result",
-                       "results_by_project", "issue_summary", "conversion_result"):
+                       "results_by_project", "issue_summary", "conversion_result",
+                       "tax_check_result", "variable_rate_result"):
                 if (row.source or {}).get(_k) is not None and _k not in source_d:
                     source_d[_k] = (row.source or {})[_k]
+            _px_was = (row.source or {}).get("pass_extra")
+            # A variable-rate loan pays its index plus its spread: put that
+            # rate on the loan now, as the next Calculate would.
+            from app.engines.variable_rate import apply_rate as _vr_apply_rate
+
+            _vr_applied = _vr_apply_rate(source_d, carry_d)
+            if _vr_applied is not None:
+                source_d, carry_d = _vr_applied
+                data["carry"] = carry_d
             data["source"] = source_d
             for k, v in data.items():
                 setattr(row, k, v)
@@ -764,6 +822,27 @@ async def save_capital_module(
                     if _j_row is not None and _amount_mode is not None:
                         # The engine reads "sized by the app" off this row.
                         _j_row.auto_size = _auto_size_for_row
+            # A set amount that passes on what one property does not need is
+            # split between the properties by the engine. A newly typed
+            # amount, or switching the passing off, puts the whole amount
+            # back on the property it starts from (the next Calculate splits
+            # it again when the passing is on).
+            if data["vehicle_type"] == "debt" and _payments_section_present:
+                _px_now = source_d.get("pass_extra")
+                _px_home = (_px_now or _px_was or {}).get("from") if isinstance(_px_now or _px_was, dict) else None
+                _typed = _amount_mode is not None and "amount" in _amount_mode
+                if _px_home and ((_px_now and _typed) or (_px_was and not _px_now)):
+                    from app.models.capital import CapitalModuleProject as _CMP_px
+                    _px_rows = list((await session.execute(
+                        select(_CMP_px).where(_CMP_px.capital_module_id == row.id)
+                    )).scalars())
+                    if any(str(_r.project_id) == str(_px_home) for _r in _px_rows):
+                        _whole = (
+                            Decimal(str(source_d.get("amount") or 0)) if _typed
+                            else sum((Decimal(str(_r.amount or 0)) for _r in _px_rows), Decimal("0"))
+                        )
+                        for _r in _px_rows:
+                            _r.amount = _whole if str(_r.project_id) == str(_px_home) else Decimal("0")
             # Mirror perm-debt hold_term_years / dscr_min to wizard staging
             # so re-opening Deal Setup wizard shows the latest value.
             if data["vehicle_type"] == "debt" and (

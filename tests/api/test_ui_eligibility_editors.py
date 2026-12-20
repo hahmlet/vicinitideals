@@ -760,6 +760,176 @@ async def test_debt_edit_form_renders_the_limits_across_all_the_loans(
     assert 'data-testid="stack-test-result"' not in html
 
 
+async def test_the_tax_warnings_show_in_the_drawer_and_on_the_sources_table(
+    client: AsyncClient, session: AsyncSession
+) -> None:
+    """FOLLOWUPS 285 slice 10: the two typed facts save and re-open; after a
+    compute the drawer lists each tax check and the Sources table flags the
+    loan that carries a warning."""
+    from app.models.capital import CapitalModuleProject
+
+    user, deal_model, project, _ = await _seed_scenario(session)
+    result = {
+        "tax_exempt_proceeds": "10000000", "other_money": "50000", "warnings": 2, "passes": False,
+        "checks": [
+            {"key": "issuance_costs", "label": "Costs of issuance paid from tax-exempt bonds",
+             "amount": "450000", "pct": 4.5, "max_pct": 2.0, "allowed": "200000", "over": "250000",
+             "ok": False, "note": "$250,000 is over the 2% the tax-exempt bonds may pay."},
+            {"key": "good_use", "label": "Tax-exempt bond money not used for the charity's own purpose",
+             "amount": "450000", "pct": 4.5, "max_pct": 5.0, "ok": True,
+             "note": "Costs of issuance: within the 5% allowed."},
+            {"key": "residential_rental",
+             "label": "Existing rental housing is set aside for low-income residents",
+             "ok": False, "note": "Not shown for: The Alcoves."},
+            {"key": "earnings", "label": "Earnings on bond money held", "pct": 3.0, "max_pct": None,
+             "ok": None, "note": "The bonds' yield is not worked out for this deal."},
+        ],
+        "properties": [
+            {"property": "The Alcoves", "ok": False, "basis": None, "note": "the deal shows none."},
+            {"property": "The Tower", "ok": True, "basis": "substantial_rehabilitation",
+             "note": "The work on it costs more than the property did."},
+        ],
+    }
+    flagged = _debt_module(deal_model.id, label="Senior bonds", source={
+        "interest_rate_pct": 4.0, "tax_status": "tax_exempt", "tax_check_result": result})
+    clean = _debt_module(deal_model.id, label="Second bonds", stack_position=2, source={
+        "interest_rate_pct": 4.0, "tax_status": "tax_exempt",
+        "tax_check_result": {**result, "warnings": 0, "passes": True}})
+    session.add_all([flagged, clean])
+    session.add_all([CapitalModuleProject(capital_module_id=m.id, project_id=project.id,
+                                          amount=5000000, auto_size=False) for m in (flagged, clean)])
+    await session.commit()
+    flagged_id, model_id = flagged.id, deal_model.id
+    await _auth(client, user.id)
+
+    async def drawer() -> str:
+        resp = await client.get(f"/ui/models/{model_id}/line-form",
+                                params={"type": "capital_modules", "id": str(flagged_id)})
+        assert resp.status_code == 200
+        return resp.text
+
+    html = await drawer()
+    assert 'data-testid="tax-facts"' in html and 'name="source_tx_private_use_amount"' in html
+    assert 'data-testid="tax-check-result"' in html
+    assert "Tax rules for the tax-exempt bonds (2 warnings)" in html
+    for key in ("issuance_costs", "good_use", "residential_rental", "earnings"):
+        assert f'data-testid="tax-check-{key}"' in html
+    assert "4.50% against 2%" in html and "4.50% against 5%" in html
+    assert ">warning</span>" in html and ">meets it</span>" in html and ">cannot be checked</span>" in html
+    assert "The Alcoves" in html and "The Tower" in html
+    assert "$10,000,000 of tax-exempt bonds and $50,000 of other money" in html
+
+    # The Sources table: a pill on the loan with warnings, none on the clean one.
+    panel = (await client.get(f"/ui/panel/{model_id}?module=sources_uses")).text
+    assert panel.count('data-testid="tax-warning-tag"') >= 1
+    assert "2 tax warnings</span>" in panel and "0 tax warning" not in panel
+
+    # The typed facts save, re-open, and survive a save from a drawer without the section.
+    resp = await client.put(
+        f"/ui/forms/{model_id}/capital-modules/{flagged_id}",
+        data=_debt_put_payload(label="Senior bonds", payments_section="1", source_tax_status="tax_exempt",
+                               source_tx_private_use_amount="250000", source_tx_set_aside="40_60"),
+    )
+    assert resp.status_code in (200, 204), resp.text
+    session.expire_all()
+    src = dict((await session.get(CapitalModule, flagged_id)).source)
+    assert src["tax_checks"] == {"private_use_amount": 250000.0, "set_aside": "40_60"}
+    assert src["tax_check_result"]["warnings"] == 2          # kept until the next compute
+    html = await drawer()
+    assert 'value="250000"' in html and '<option value="40_60" selected>' in html
+    resp = await client.put(f"/ui/forms/{model_id}/capital-modules/{flagged_id}",
+                            data=_debt_put_payload(label="Senior bonds"))
+    assert resp.status_code in (200, 204), resp.text
+    session.expire_all()
+    assert (await session.get(CapitalModule, flagged_id)).source["tax_checks"] == {
+        "private_use_amount": 250000.0, "set_aside": "40_60"}
+    # Blanked in the section: gone.
+    resp = await client.put(
+        f"/ui/forms/{model_id}/capital-modules/{flagged_id}",
+        data=_debt_put_payload(label="Senior bonds", payments_section="1", source_tax_status="tax_exempt"),
+    )
+    assert resp.status_code in (200, 204), resp.text
+    session.expire_all()
+    assert "tax_checks" not in (await session.get(CapitalModule, flagged_id)).source
+
+
+async def test_debt_drawer_sets_a_variable_rate_and_shows_what_the_cap_protects(
+    client: AsyncClient, session: AsyncSession
+) -> None:
+    """FOLLOWUPS 285 slice 10: an index, what is added to it and a rate cap
+    save and re-open; the loan's rate becomes the index plus the spread on
+    save; after a compute the drawer states the capped rate and its cost."""
+    user, deal_model, _project, _ = await _seed_scenario(session)
+    result = {
+        "index_pct": 3.25, "spread_pct": 0.1, "pay_rate_pct": 3.35, "at_the_cap": False,
+        "cap_strike_pct": 4.5, "cap_term_years": 5, "max_rate_pct": 4.6,
+        "extra_interest_at_cap": "125000", "cap_cost": "150000", "escrow_annual": "37500",
+        "test_rate_pct": 5.95, "max_rate_with_fees_pct": 5.2, "test_covers_cap": True,
+        "rates_by_year": [3.35, 3.6, 4.6], "highest_rate_pct": 4.6, "highest_year": 3,
+    }
+    shown = _debt_module(deal_model.id, label="Variable bonds", source={
+        "interest_rate_pct": 3.35, "variable_rate": {"index_pct": 3.25, "spread_pct": 0.1,
+                                                     "cap_strike_pct": 4.5,
+                                                     "index_later_years": [3.5, 6.0]},
+        "variable_rate_result": result})
+    plain = _debt_module(deal_model.id, label="Fixed loan", stack_position=2)
+    session.add_all([shown, plain])
+    await session.commit()
+    shown_id, plain_id, model_id = shown.id, plain.id, deal_model.id
+    await _auth(client, user.id)
+
+    async def drawer(module_id) -> str:
+        resp = await client.get(f"/ui/models/{model_id}/line-form",
+                                params={"type": "capital_modules", "id": str(module_id)})
+        assert resp.status_code == 200
+        return resp.text
+
+    html = await drawer(shown_id)
+    assert "Variable rate with a rate cap (on)" in html
+    assert 'data-testid="vr-index_pct" value="3.25"' in html
+    assert 'data-testid="variable-rate-result"' in html
+    assert "3.35%" in html and "index 3.25% + 0.10%" in html and "4.60%" in html
+    assert "$125,000" in html and "$150,000" in html and "$37,500" in html
+    assert "covers the capped rate with its fees (5.20%)" in html
+    assert 'data-testid="vr-index_later_years" value="3.5, 6.0"' in html
+    assert 'data-testid="vr-rates-by-year"' in html
+    assert "3.35%, 3.60%, 4.60%" in html and "highest 4.60% in year 3" in html
+
+    html = await drawer(plain_id)
+    assert 'data-testid="variable-rate-row"' in html
+    assert "Variable rate with a rate cap</summary>" in html
+    assert 'data-testid="variable-rate-result"' not in html
+
+    async def save(**fields) -> CapitalModule:
+        resp = await client.put(f"/ui/forms/{model_id}/capital-modules/{plain_id}",
+                                data=_debt_put_payload(label="Fixed loan", stack_position="2", **fields))
+        assert resp.status_code in (200, 204), resp.text
+        session.expire_all()
+        return await session.get(CapitalModule, plain_id)
+
+    # Typed: stored as read, and the loan's rate is the index plus the spread at once.
+    row = await save(payments_section="1", source_vr_index_pct="4", source_vr_index_label="SIFMA",
+                     source_vr_spread_pct="0.5", source_vr_cap_strike_pct="5",
+                     source_vr_cap_term_years="5", source_vr_cap_cost_pct="1.5",
+                     source_vr_cap_escrow_pct="125", source_vr_index_later_years="4.5, 5")
+    assert row.source["variable_rate"] == {
+        "index_pct": 4.0, "index_later_years": [4.5, 5.0],
+        "index_label": "SIFMA", "spread_pct": 0.5, "cap_strike_pct": 5.0,
+        "cap_term_years": 5, "cap_cost_pct": 1.5, "cap_escrow_pct": 125.0}
+    assert row.source["interest_rate_pct"] == 4.5
+    rates = [p.get("io_rate_pct") or p.get("rate_pct")
+             for p in (row.carry.get("phases") or row.carry.get("schedule") or [])]
+    assert all(r in (None, 4.5) for r in rates), row.carry
+    html = await drawer(plain_id)
+    assert 'data-testid="vr-cap_strike_pct" value="5.0"' in html and 'value="SIFMA"' in html
+
+    # A save from a drawer without the section keeps it; a blank index removes it.
+    row = await save()
+    assert row.source["variable_rate"]["index_pct"] == 4.0 and row.source["interest_rate_pct"] == 4.5
+    row = await save(payments_section="1")
+    assert "variable_rate" not in row.source and row.source["interest_rate_pct"] == 6.5
+
+
 async def test_debt_edit_form_renders_junior_bond_terms(
     client: AsyncClient, session: AsyncSession
 ) -> None:
@@ -1343,3 +1513,109 @@ async def test_debt_edit_form_renders_the_conversion_and_its_answer(
     assert 'data-testid="conversion-row"' in html and 'name="source_fee_applies_0"' in html
     assert 'data-testid="conversion-result"' not in html
     assert "Does this loan convert part-way (construction backing to permanent)?</summary>" in html
+
+
+async def test_debt_drawer_sets_a_loan_to_pass_on_what_one_property_does_not_need(
+    client: AsyncClient, session: AsyncSession
+) -> None:
+    """FOLLOWUPS 285: on a deal of several properties a set-amount loan can
+    pass on what one property does not need (`source.pass_extra`). The
+    choice names the property it starts from; a newly typed amount, or
+    switching it off, puts the whole amount back on that property."""
+    from app.models.capital import CapitalModuleProject
+
+    user, deal_model, first, _ = await _seed_scenario(session)
+    first.name = "Alder Court"
+    module = _debt_module(deal_model.id, label="Seller note", source={
+        "interest_rate_pct": 7.0, "amount": "400000"})
+    session.add(module)
+    session.add(CapitalModuleProject(
+        capital_module_id=module.id, project_id=first.id, amount=400000, auto_size=False))
+    await session.commit()
+    module_id, model_id, first_id, opp_id = module.id, deal_model.id, first.id, first.opportunity_id
+    await _auth(client, user.id)
+
+    async def drawer() -> str:
+        resp = await client.get(f"/ui/models/{model_id}/line-form",
+                                params={"type": "capital_modules", "id": str(module_id)})
+        assert resp.status_code == 200
+        return resp.text
+
+    async def save(**fields) -> dict:
+        resp = await client.put(
+            f"/ui/forms/{model_id}/capital-modules/{module_id}",
+            data=_debt_put_payload(label="Seller note", **fields),
+        )
+        assert resp.status_code in (200, 204), resp.text
+        session.expire_all()
+        return dict((await session.get(CapitalModule, module_id)).source)
+
+    async def parts() -> dict:
+        session.expire_all()
+        return {r.project_id: float(r.amount) for r in (await session.execute(select(CapitalModuleProject).where(
+            CapitalModuleProject.capital_module_id == module_id))).scalars()}
+
+    async def split(here: int, there: int) -> None:
+        for r in (await session.execute(select(CapitalModuleProject).where(
+                CapitalModuleProject.capital_module_id == module_id))).scalars():
+            r.amount = here if r.project_id == first_id else there
+        await session.commit()
+
+    as_opened = dict(payments_section="1", source_amount_mode="fixed", source_amount_mode_was="fixed",
+                     source_set_amount="400000", source_set_amount_was="400000")
+
+    # One property: there is nowhere to pass anything, so the choice is not offered.
+    assert 'data-testid="pass-extra-row"' not in await drawer()
+
+    second = Project(id=uuid4(), scenario_id=model_id, opportunity_id=opp_id, name="Birch Place")
+    session.add(second)
+    await session.flush()
+    session.add(CapitalModuleProject(
+        capital_module_id=module_id, project_id=second.id, amount=0, auto_size=False))
+    await session.commit()
+    second_id = second.id
+
+    html = await drawer()
+    row = html[html.index('data-testid="pass-extra-row"'):]
+    row = row[:row.index("</select>")]
+    assert '<option value="" selected>Leave it where it is</option>' in row
+    assert f'<option value="{first_id}" >Pass the rest to the other properties, Alder Court first</option>' in row
+    assert f'<option value="{second_id}" >Pass the rest to the other properties, Birch Place first</option>' in row
+
+    # A property of some other deal is not a choice: nothing is stored.
+    assert "pass_extra" not in await save(**as_opened, source_pass_extra_from=str(uuid4()))
+    assert "pass_extra" not in await save(**as_opened, source_pass_extra_from="not an id")
+
+    # Chosen: stored, shown, and the split is left for the engine.
+    src = await save(**as_opened, source_pass_extra_from=str(second_id))
+    assert src["pass_extra"] == {"from": str(second_id)}
+    assert await parts() == {first_id: 400000.0, second_id: 0.0}
+    html = await drawer()
+    assert f'<option value="{second_id}" selected>' in html
+    assert '<option value="" selected>Leave it where it is</option>' not in html
+
+    # A save from a form without this block keeps it.
+    assert (await save())["pass_extra"] == {"from": str(second_id)}
+
+    # A copied deal still names the original's property: the drawer shows
+    # the one the engine starts from instead, the property holding the most.
+    row = await session.get(CapitalModule, module_id)
+    row.source = {**row.source, "pass_extra": {"from": str(uuid4())}}
+    await session.commit()
+    assert f'<option value="{first_id}" selected>' in await drawer()
+    assert (await save(**as_opened, source_pass_extra_from=str(second_id)))["pass_extra"] == {
+        "from": str(second_id)}
+
+    # The engine has split the loan; a newly typed amount goes back on the
+    # property it starts from, whole, for the next Calculate to split.
+    await split(150000, 250000)
+    src = await save(**{**as_opened, "source_set_amount": "500000"}, source_pass_extra_from=str(second_id))
+    assert src["amount"] == 500000.0 and src["pass_extra"] == {"from": str(second_id)}
+    assert await parts() == {first_id: 0.0, second_id: 500000.0}
+
+    # Switched off: the whole amount is back on that property and stays there.
+    await split(200000, 300000)
+    src = await save(payments_section="1", source_amount_mode="fixed", source_amount_mode_was="fixed",
+                     source_set_amount="500000", source_set_amount_was="500000", source_pass_extra_from="")
+    assert "pass_extra" not in src
+    assert await parts() == {first_id: 0.0, second_id: 500000.0}

@@ -552,7 +552,68 @@ AFTER THAT, in order:
    and its own financing costs chase each other; Calculate stops at five
    passes); no construction-fund interest earned (Found Money) in the
    template; the junior piece has no reserve fund of its own.
-4. Still open from the outline: tax flags and variable rate (slice 10).
+4. Tax flags and variable rate (slice 10, outline area 12): STEPH 12-18
+   (seventh question) picked it. In two releases: the tax warnings first,
+   then variable-rate bonds with a rate cap.
+   - Tax warnings: LIVE 12-18 (4773d989a; gate 3,333 app + 13,371 flats, prod E2E 12/12) (FINANCIAL_MODEL §2.30).
+     `app/engines/tax_checks.py` + `cashflow._write_tax_checks`: costs of
+     issuance against 2%, private use against 5%, each property against
+     the residential rental rule (new / substantially rehabilitated / set
+     aside 20-at-50 or 40-at-60), earnings on bond money against the
+     bonds' yield. Warnings only: stored on the first tax-exempt loan,
+     shown in its drawer (the "Limits across all the loans" section, an
+     extension of slice 6), as a red pill on the Sources table and in the
+     workbook. Two typed facts (private-use dollars, the set-aside).
+     Found on the CDC of Oregon rebuild (four buildings): every bond is
+     tax exempt and financing costs are over 2% of them with $322,000 of
+     other money, so the costs-of-issuance check warns; both Alcoves are
+     bought as they stand with no homes shown set aside. Not tested: Rev.
+     Proc. 96-32's safe harbor; no rebate is computed.
+   - Variable-rate bonds with a rate cap: LIVE 12-18 (2a234afce, merged
+     c54607d47; gate 3,349 app + 13,371 flats; prod E2E 14/14 after the fix
+     below) (FINANCIAL_MODEL §2.31). `app/engines/variable_rate.py`: a loan's
+     `source.variable_rate` (index, what is added to it, cap strike, cap
+     term, cap cost as a percent of the loan, share of the next cap's cost
+     to set aside). Each part rides an existing piece: the paying rate is
+     written over the loan's own rate fields at each compute and on save;
+     the lender's test rate is the existing sizing-test add-on; the cap's
+     cost is an automatic cost line (the pre-funded fee line writer,
+     generalised); the escrow is a yearly fee the fee reader adds, outside
+     coverage. Output: the capped rate, a year's extra interest at it, and
+     whether the lender's test rate covers it. Drawer section, workbook
+     section, presets and templates carry it. Off unless an index is
+     typed. Not in a ready-made template (the precedents are fixed rate).
+     Limits: one flat index; the whole loan floats; the escrow is treated
+     as spent, nothing handed back at payoff.
+   - Found by the live Calculate check and fixed, LIVE 12-18 (1725d854e):
+     Calculate returned an error when the investors' return was too large a
+     number to round (a loan covering all but a few dollars of the costs).
+     Not caused by variable rate; any such deal could hit it. The return is
+     now left blank there.
+   - Sharpened (Steph's eighth pick 12-18): LIVE 12-19 (3d223a50a, merged
+     17cde9d27; gate 3,358 app + 13,371 flats; prod E2E 14/14).
+     (1) What the rate cap escrow still holds comes back the month the loan
+     is paid off: paid in, less one cap each time a cap ran out before then
+     (`cashflow._release_cap_escrows`, beside the reserve fund's release).
+     (2) An index typed by loan year (`index_later_years`): interest follows
+     it from year 2, never above the cap; the loan's size, the lender's
+     tests and money set aside at closing stay on the first year's rate; the
+     principal payments do not move. The loan is laid out month by month,
+     on the layout a replaced loan already used. Found while testing: a
+     deal held longer than its loan takes to pay down kept charging the
+     level payment after the balance was zero (plain loans).
+   - That long-hold fault (Steph's ninth pick 12-19): LIVE 12-19
+     (949e9ebdb; gate 3,363 app + 13,371 flats; prod E2E 14/14). One live
+     deal is touched, 4853 Verda Lane (Base Case): its bond pays down over
+     30 years in a 35-year hold, so its last five years lose the bond
+     payment at its next Calculate (not pressed; Steph told 12-19). A loan repaid before the deal ends is laid out month by month
+     (`_paid_off_before_the_end`), so payments and fees stop when it is
+     repaid; a loan still owed at the sale is untouched.
+   - STEPH 12-18 (eighth question) picked (d). Offered after slice 10: (a) a
+     ready-made variable-rate bond template with Freddie's placeholder
+     numbers; (b) the contractor variant of the four-building deal; (c) the
+     OM broker email (item 268); (d) variable-rate refinements (the escrow
+     handed back at payoff, an index that moves year to year).
 5. Parked: the escrow that is released back.
 6. The outline's second proof, the CDC of Oregon working structure
    (Steph's pick 12-18, third question): LIVE 12-18 (96ba12c12, merged 989e6a7f0).
@@ -607,10 +668,10 @@ AFTER THAT, in order:
    a year of junior interest $567,177 ($565,000), year 3 leftover cash
    $509,556 ($506K), year 3 coverage on all debt 1.28x (1.28x), ten
    years $6.71M ($6.5M). No engine change was needed.
-   FOUND, NOT FIXED (f): year 2 leftover cash is $263,504 against the
+   FOUND (f), then FIXED (below): year 2 leftover cash is $263,504 against the
    sketch's $133K. In the months a property in lease-up cannot cover its
-   senior payment (P4 $161,317 in year 2; the Tower about $142,000 in
-   year 1) the engine meets the shortfall from bond money not yet drawn:
+   senior payment (P4 $161,317 in year 2; the Tower $101,596 in
+   year 1) the engine met the shortfall from bond money not yet drawn:
    `_set_aside_prefunded_interest` holds back that much of the interest
    raised (its `room`), so sources still equal uses, but no cost line is
    sized for those months (the Operating Deficit Reserve is operating
@@ -620,7 +681,23 @@ AFTER THAT, in order:
    include the loan payments rent cannot cover, and set the whole
    pre-funded interest aside. It applies to the live new-construction
    template too (one property: the shortfall has no other cash to come
-   from). Offered to Steph 12-18.
+   from). Offered to Steph 12-18. STEPH 12-18 (sixth question, typed):
+   "We should already have lease up reserve math. I want to make sure,
+   you're looking for what pre-exists and you're enhancing it rather than
+   starting over, right?" - yes: LIVE 12-18 (cdb2b820d, merged
+   3b52d368e), as an
+   extension of the existing Operating Deficit Reserve (`_odr_pool` gets
+   the month's loan payments; same cost line, same curve math), only
+   with a loan marked as issued at closing. Unused part held and handed
+   back. (The older `_lease_up_carry` heuristic, a third of stabilized
+   NOI against the gap-fill loan's payments, is untouched: it is skipped
+   for a loan whose interest is pre-funded and was slated for removal by
+   the reserves spec.) Rebuild after it: junior $4,078,500 / $8,337,032
+   (sketch $4.0M / $8.05M), all sources $17,983,398 / $32,366,751, the
+   Tower's first-year carry $260,055 (sketch $250,000), three-building
+   years 2 / 3 / 5 / 10 leftover cash $374K / $419K / $506K / $747K
+   (sketch $379K / $421K / $507K / $748K). FINANCIAL_MODEL 2.27 and
+   "Operating Deficit Reserve".
    STILL OPEN: (c) The
    site sizes on income at closing; the sketch sized the Alcoves on next
    year's (about 4% more senior): which year the lender uses is a lender
@@ -630,3 +707,72 @@ AFTER THAT, in order:
    handed out, not of collected income.
    NEXT, if wanted: `12-cdco-v6-plus-p4.md` (the 68-unit new building
    added); the template question above.
+
+7. The contractor variant of the four-building rebuild (Steph's tenth
+   pick 12-19): LIVE 12-19 (7d0e90985, merged 0ece04264; gate 3,365 app
+   + 13,372 flats; smoke; prod E2E 14/14).
+   `test_the_contractor_variant` in `tests/engines/test_cdco_rebuild.py`
+   enters `12-cdco-v6-plus-p4.md`, "Variant Stephen described
+   (2026-12-16)", from settings the site already had: a second junior of
+   a typed $3.4M on P4 (the seller's price taken as junior bonds, same
+   terms as the other junior) and a deferred fee source on each property
+   ($1,124,200 in all, each property's fee's share), leaving $1.0M of
+   fees in cash. Against the sketch: senior $23,707,719 unchanged
+   ($23.7M); junior $7,128,214 ($6.85M), $3,728,214 of it still to be
+   found ($3.45M); a year of junior interest $498,975 ($479,000), the
+   contractor's $238,000 ($238,000); year 3 leftover cash $577,758
+   ($591K); ten years $7.32M ($7.2M); year 3 coverage on all debt 1.33x
+   (1.34x). The gaps are the four-building ones carried over (the
+   lease-up reserve the sketch does not budget). Against the same deal
+   with every fee paid: junior $1,208,818 smaller and $84,617 a year
+   less interest (the sketch's $1.2M and $85,000). The deferred fee is
+   back inside three years ($301,659, $331,706, $490,835), ahead of the
+   owner.
+   FOUND AND FIXED WITH IT (both generic): (a) with a deferred fee on
+   more than one property the waterfall repaid only the first it found
+   (`_read_deferred_dev_fee_at_close` now adds them up); live check
+   12-19: two scenarios of "Unified Underwriting -- 8 Projects" hold two
+   deferred fee sources ($275,000 and a stray $0.29), both read $275,000
+   today, so they move by 29 cents; (b) the tax warnings counted a
+   deferred fee as other money that could pay closing costs over the 2%
+   limit (it is a cost left unpaid, not cash); with it left out the
+   variant is $128,000 short of other money, not covered.
+   FOUND, NOT CHANGED (a choice for Steph): when one property has more
+   typed money than it needs (the whole $1,124,200 deferred on P4 with
+   the contractor's $3.4M), the site trims that property's own senior
+   bonds (P4 to $9.50M) and leaves the other buildings' junior alone.
+   The sketch passes the excess to the rest of the deal and cuts the
+   junior still to be found. Each property stands on its own on the
+   site; passing money between properties would be a new capability.
+   Offered 12-19 after it: (a) the OM broker email (item 268); (b) a
+   ready-made variable-rate bond template; (c) letting one building's
+   extra money pass to the others in a pooled deal.
+   STEPH 12-19 (eleventh question) picked (c), "Pass extra money between
+   buildings": LIVE 12-19 (ff580b0bf, pushed c914a1d76; gate 3,374 app +
+   13,372 flats; smoke; prod E2E 15/15 after a test-only fix: the seeded
+   E2E deal's loans fill their own gaps with no lender test, so nothing
+   needs to move there; movement is proven by the engine tests).
+   STEPH 12-19 (twelfth question) picked "Variable-rate bond template":
+   LIVE 12-19 (82a178322, pushed 90138e224; installed in rockwood-cdc; prod E2E 15/15). Data only:
+   `scripts/templates/agency_bond_deal_variable.json` = the fixed agency
+   bond template with the senior floating (SIFMA 3.00% + 0.10%, 5-year cap
+   at 5.00% costing 1%, 125% escrow, 0.20% liquidity fee, tested at rate +
+   fees + 2% = 6.05%, monthly interest). On a $6M OM the floating senior is
+   $3.56M, smaller than the fixed one, and the sponsor piece fills the
+   difference. Seeded on the server with the seed script once live.
+   FINANCIAL_MODEL 2.32. A set-amount loan marked
+   `source.pass_extra = {"from": <property>}` keeps on its home property
+   only what that property still needs (its app-sized loans counted at
+   what their lenders allow) and passes the rest to the other properties
+   in order, up to what each needs; the rest stays home. Off by default.
+   Drawer: "If one property does not need all of this loan" under a set
+   amount, on deals of two or more properties. Four-building check: with
+   the whole deferred fee on P4, P4's senior is back at $9,874,821, P4
+   keeps $3,049,715 of the contractor's bonds, $350,285 goes to Alcove
+   Hollywood, junior still to be found $3,728,215 (was $4,078,500): the
+   same as spreading the fee. Limits: where the senior's sizing against
+   the gap is approximate (construction-period costs) a property given
+   exactly what it needs can leave a small remainder to the gap-filling
+   loan (about $30,000 of $7.1M in the $8M test); settles over
+   Calculate's passes; only loans move money (grants, deferred fees,
+   typed equity stay put).

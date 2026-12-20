@@ -791,6 +791,16 @@ Where `pmt = _monthly_pmt(principal, rate, amort_years)` and `r = rate / 12`.
 
 Used by: refi proceeds calculation (§2.10), prepay penalty at exit (§6.4).
 
+**A loan repaid before the deal ends (Dec 2026).** The operating payment is
+a level constant applied to every operating month; it knows nothing of loan
+months. A loan whose paydown ends before the deal's last month (a 15-year
+loan in a 20-year hold: last paying-down phase start + amortization × 12 <
+the loan's months in the deal, `cashflow._paid_off_before_the_end`) used to
+go on being charged that payment after its balance was zero. Such a loan is
+now laid out month by month (`_paid_schedule`, the layout §2.12 uses), where
+payments and yearly fees stop when it is repaid. A loan still owed at the
+sale is untouched. Tests: `tests/engines/test_loan_repaid_before_the_deal_ends.py`.
+
 ### 2.10 Cash-out refinance (bridge → perm takeout)
 
 **Exit Vehicle is the only input that defines when a loan ends.**
@@ -1102,7 +1112,8 @@ average life, duration (`app/engines/loan_cost.py`).
   issuance, so TIC = arbitrage yield there and all finance costs go to the
   all-in TIC; the issue discount is the loan's OID Use.
 - Not built: an earnings-yield cap on reserve earnings (arbitrage
-  restriction feeding §3 reserve earnings).
+  restriction feeding §3 reserve earnings). §2.30 warns when something
+  held earns more than the bonds' yield; it caps nothing.
 - With annual fees (§2.17) the summary adds `all_in_with_fees_pct` (every
   payment and every fee against the cash received) and `total_annual_fees`.
 
@@ -1506,6 +1517,18 @@ own interest, which pays it while the building goes up and leases (2.28;
 Steph 12-18: the new-construction template only; the months are a
 placeholder to set to the deal's schedule). Tests:
 `tests/api/test_bond_construction_template.py`.
+`scripts/templates/agency_bond_deal_variable.json` is the third (Steph's
+pick 12-19): the first template with its senior bonds on a variable rate
+(2.31). They float on SIFMA (3.00% assumed, plus 0.10% for remarketing)
+under a five-year cap at 5.00% that costs 1% of the bonds, with 125% of the
+next cap's cost set aside over each cap's term; a 0.20% liquidity fee joins
+the yearly fees; the lender tests them at the rate plus the fees plus 2%
+(6.05%, which covers the capped rate with its fees); interest is paid
+monthly. The rest of the stack is the first template's, unchanged. Every
+figure is a placeholder (Freddie does not publish its fee levels). On the
+same OM the floating senior comes out smaller than the fixed one (tested at
+6.05% against 5.25%) and the sponsor piece fills the difference. Tests:
+`tests/api/test_bond_variable_template.py`.
 
 **A template on the New Deal form.** `POST /ui/deals/create` applies the
 picked template before the default GP/LP equity is added (a template with
@@ -1815,16 +1838,21 @@ against the sketch. Its module note lists what matches and what differs.
 Its last test adds the fourth building of `12-cdco-v6-plus-p4.md` (68 new
 units on a second forward commitment) and matches that sketch too.
 
-**Known gap: lease-up months a loan payment is not covered.** When a loan's
+**Lease-up months a loan payment is not covered (Dec 2026).** When a loan's
 interest is paid from the budget only until lease-up starts, the first
-lease-up months can earn less than the payment. The cash flow shows the
-shortfall and the waterfall draws it from sources not yet drawn in full;
-`_set_aside_prefunded_interest` leaves that much of the pre-funded interest
-un-set-aside (its `room`) so the sources still equal the uses. No cost line
-is sized for those months (the Operating Deficit Reserve is operating costs
-less rent, without the loan payment), so the deal is short by the shortfall
-without saying so: about $142,000 on the Tower and $161,000 on P4 in the
-rebuild. Not fixed yet (FOLLOWUPS 285).
+lease-up months can earn less than the payment. With no loan marked,
+unchanged: the cash flow shows the shortfall, the waterfall draws it from
+sources not yet drawn in full, and no cost line is sized for those months
+(the Operating Deficit Reserve is operating costs less rent). With a loan
+marked on the property, the same reserve also holds the loan payments rent
+cannot cover (see "Operating Deficit Reserve", bond deals), the loans that
+fill the gap raise it, the short months draw on it, and all of the
+pre-funded interest is set aside. The rebuild: $101,532 on the Tower
+against $101,596 of short months, $163,082 on P4 against $161,317; the
+$1,764 P4 does not use is held and handed back ("Operating Deficit Reserve
+- unused part held / handed back", in the first month and the month the
+marked loan is paid off). Steph 12-18: enhance the lease-up reserve math
+that exists, do not start over.
 
 **In the app:** debt drawer → Amount → "This loan is issued in full at
 closing (bonds)...". Presets and templates keep it; the bond templates
@@ -2139,7 +2167,212 @@ backing to permanent)?" (when, the test's three settings, the pay-down
 tick, and after a compute the answer), and "Charged when" on each yearly
 fee. The workbook's Financing Tables sheet states the test.
 
+### 2.30 Tax warnings on tax-exempt bonds (Dec 2026, FOLLOWUPS 285)
+
+**What it is:** warnings, never changes. On a deal with at least one loan
+marked tax exempt (§2.22's mark), each compute measures the deal against
+four federal tax rules for 501(c)(3) housing bonds and stores the answer on
+the first tax-exempt loan in the stack, `source.tax_check_result`. Nothing
+here sizes a loan or moves a dollar: bond counsel decides whether bonds are
+tax exempt, and these checks keep a model from showing a structure counsel
+would reject without saying so. `app/engines/tax_checks.py` (settings and
+arithmetic), `cashflow._write_tax_checks` (reads the deal, runs after the
+by-property results are pooled). No tax-exempt loan: no result, on any loan.
+
+| Check | Rule | What is measured | Warns when |
+|---|---|---|---|
+| Costs of issuance | IRC 147(g): tax-exempt bonds may pay costs of issuance up to **2%** of their proceeds | The tax-exempt loans' "Total Finance Costs" lines over their amounts less any issue discount | What is over 2% is more than the deal's other money |
+| Good use | IRC 145(a): at least 95% of the proceeds go to the charity's own purpose (**5%** may not) | Costs of issuance plus any costs typed as private use, over the same proceeds | What is over 5% is more than the deal's other money |
+| Residential rental | IRC 145(d): bonds may not buy existing rental housing unless it is first used under the issue, substantially rehabilitated, or set aside under IRC 142(d) | Each property, see below | Any property meets none of the three |
+| Earnings on bond money | IRC 148 (arbitrage) | The highest rate anything held earns (an operating reserve's earnings rate, a Found Money source's yield) against the tax-exempt loans' yield (§2.16 arbitrage yield, weighted by amount) | Something earns more than the bonds' yield. Left out when nothing earns; no verdict when the yield is not worked out |
+
+**Other money** = every source that is not a tax-exempt loan (taxable
+loans, equity, grants), Found Money and deferred developer fees left out
+(a deferred fee is a cost left unpaid, not cash that can pay another cost). Costs over a limit are
+allowed when other money can pay them; the checks do not trace which dollar
+pays which cost.
+
+**Each property under the residential rental rule**, first that applies:
+
+1. The deal is new construction: first used under these bonds.
+2. Its construction costs (hard-cost lines) are more than what was paid for
+   it (acquisition lines): substantially rehabilitated, the way IRC
+   145(d)(4) borrows the test of 47(c)(1)(B). The two-year window for the
+   work is stated in the note, not tested.
+3. Nothing is paid for an existing building and there are construction
+   costs: first use.
+4. Its affordable plan (§4, the property tax exemption overlay) restricts
+   enough homes: **20% at 50%** of area median income or **40% at 60%**.
+5. A set-aside is typed on a tax-exempt loan (`source.tax_checks.set_aside`,
+   `"20_50"` or `"40_60"`): taken as stated, for every property.
+6. Otherwise a warning that names the property.
+
+**Typed facts** (`source.tax_checks` on a tax-exempt loan; the first loan
+that has any is read): `private_use_amount` (costs that are not the
+charity's own use, such as space let to a business) and `set_aside`. A
+lender preset and a saved template keep the set-aside and drop the dollar
+figure; neither keeps the result.
+
+**Limits:** a loan has one financing-cost figure (§2.16), so all of it is
+counted as costs of issuance; a taxable loan's own costs are not netted out
+of other money; Rev. Proc. 96-32's safe harbor (75% of homes at 80% of area
+median income) is not tested; the earnings check compares rates and does
+not compute a rebate.
+
+**In the app:** debt drawer → "Limits across all the loans together": the
+two typed facts on any loan, and on the loan that holds the result a table
+of the checks with each property under the residential rental rule. The
+Sources table shows a red "N tax warnings" pill on that loan. The
+workbook's Financing Tables sheet states the same table.
+
+### 2.31 A variable rate with a rate cap (Dec 2026, FOLLOWUPS 285)
+
+**What it is:** a loan whose rate floats on an index (SIFMA for tax-exempt
+bonds, SOFR for a taxable loan), with the interest rate cap a lender asks
+for. Settings on the loan, `source.variable_rate`
+(`app/engines/variable_rate.py`); only the index is needed, and no block is
+a fixed-rate loan exactly as before:
+
+    {"index_pct": 3.25, "index_later_years": [3.5, 4.0],
+     "index_label": "SIFMA", "spread_pct": 0.10,
+     "cap_strike_pct": 4.5, "cap_term_years": 5,
+     "cap_cost_pct": 1.5, "cap_escrow_pct": 125}
+
+Each part runs through a piece the engine already had:
+
+| Part | How | Formula |
+|---|---|---|
+| The rate the loan pays | `cashflow._apply_variable_rates`, first thing in a compute (and the drawer on save), writes it over the loan's own rate fields: `source.interest_rate_pct`, and any rate held by `carry.io_rate_pct`, a `carry.schedule` phase or a legacy `carry.phases` row. A blank stays blank | `min(index, cap strike) + spread` |
+| An index that moves (`index_later_years`: loan years 2, 3, …; the last carries on) | The cash flow lays the loan out month by month (the layout a loan replaced or paid down part-way already uses, `_paid_schedule`) and adds that year's rate less the first year's to the rate interest accrues at. Principal payments stay as planned on the first year's rate, as a bond's are fixed at issue. The loan cost summary (§2.16) follows the path too | year y pays `min(index_y, cap strike) + spread` |
+| The rate the lender tests | The loan's sizing tests (§2.19): a paying-down test payment with a rate add-on. Nothing new | paying rate + counted fees + add-on |
+| The cap's cost | A cost line at closing, "<loan> — Interest Rate Cap", written with the loan's other automatic cost lines (before sizing and again once the loans are sized) | `cap_cost_pct` × the loan's amount |
+| Money set aside for the next cap | A yearly fee (§2.17) the fee reader adds from this block: on the original amount, paid in the months the loan makes payments, **not** counted in the lender's coverage test | `cap_cost_pct × cap_escrow_pct ÷ cap_term_years` a year |
+| What the escrow still holds | `cashflow._release_cap_escrows`: an inflow in the month the loan is paid off (the month `_payoff_row` gives: replaced, refinanced, sold), "<loan> — Rate cap escrow handed back" | paid in (the fee to that month, plus its share of the fees raised at closing on a converting loan) − caps bought × the cap's cost. A cap is bought each time `cap_term_years` runs out before the payoff month |
+| What the cap protects against | `source.variable_rate_result`, written for the whole deal after the tax warnings | below |
+
+**The stored result:** the paying rate, whether the index is held at the
+cap, the most the loan can pay under the cap (`cap strike + spread`), a
+year's extra interest at that rate (`amount × (max − paying)`), the cap's
+cost and the yearly escrow on the loan as sized, the rate in each typed
+loan year with the highest (`rates_by_year`, when the index moves), and, when the loan has a
+paying-down test payment, whether the rate the lender tested
+(`sizing_summary.test_rate_pct`, fees inside it) is at least the capped
+rate plus the fees the lender counts (`test_covers_cap`).
+
+**Why it is done this way:** the first year's rate is the loan's own rate,
+so every path that reads a loan's rate (sizing, the schedule, the pre-funded
+interest, the refinance check) keeps working with no second rate concept.
+The rate is stored, not held in memory, so the drawer shows what the model
+used. A moving index touches one thing, the interest a month accrues, in the
+one place a loan is laid out month by month. A lender sizes on today's rate
+plus its add-on, not on a forecast, so the tests stay on the first year.
+
+**Limits:** the index is typed by loan year (no monthly resets, no curve
+from a data source); with an index that moves, the loan's size, the
+lender's tests, the yearly coverage table of an every-year-tested loan
+(§2.8) and anything set aside at closing (an interest reserve, a
+construction payment reserve) stay on the first year's rate, so a rising
+index in a pre-funded year is not budgeted; the whole
+loan floats (a loan that floats while it is built and is fixed after is two
+rate steps typed by hand, §Appendix C); the cap's cost is a percent of the
+loan, not a typed dollar figure; the renewal cap is assumed to cost what the
+first did; a cap with nothing set aside is bought once and its renewals are
+not costed; switching the block off
+leaves the loan at the rate the index last gave it; a loan paid from
+leftover cash takes the first year's rate and the cap's cost but not the
+escrow or a moving index, and
+when the engine sizes such a loan to fill the gap its cap line follows the
+amount one Calculate behind; the rate slider (Appendix E) does not move a
+variable-rate loan, because the next compute puts the index back. The
+unused `RateSeries` scaffold in `app/engines/interest.py` is not part of
+this.
+
+**Freddie's own numbers** (bible 02, 28.2(a) and 28.12(k)): tested at the
+52-week SIFMA average plus the fee stack plus 2.00%; a cap of at least five
+years; an escrow of about 125% of the renewal cost; a liquidity fee on the
+full balance (typed as a yearly fee). All are settings, none is built in.
+
+**In the app:** debt drawer → "Variable rate with a rate cap" (the seven
+settings, and after a compute the result). The workbook's Financing Tables
+sheet states the same result. The ready-made template
+`scripts/templates/agency_bond_deal_variable.json` (2.23 "Ready-made
+templates") sets all of it on its senior bonds.
+
 ---
+
+### 2.32 A set amount that passes on what one property does not need (Dec 2026, FOLLOWUPS 285)
+
+**What it is:** on a deal of several properties, each property is sized on
+its own: its costs against its own sources. A loan of a set amount stays on
+the property it was entered for, so a property with more typed money than
+it needs gets smaller engine-sized loans of its own (its senior comes out
+under what its lender allows) and nothing moves to the other properties.
+`source.pass_extra = {"from": <project id>}` on a set-amount loan changes
+that for the loan: its home property keeps only what it still needs, and
+the rest goes to the deal's other properties, where it cuts what their
+gap-filling loan (or the owner) has to put in. Off by default; no existing
+deal moves. Engine `_pass_extra_between_properties` in
+`app/engines/cashflow.py`.
+
+**The rule**, run once after every property's pass, on that pass's figures:
+
+1. *What a property still needs* = its costs (every Use line that is not an
+   exit cost) less its other sources. Other sources are counted as the
+   gap-filling loan counts them (`_counts_ahead_of_gap`: not float earnings,
+   bridges, loans another loan retires, or engine-sized equity and deferred
+   fee), leaving out this loan and any gap-filling loan. An engine-sized
+   loan that the funding gap bound (its `sizing_summary.binding` is
+   `gap_fill`) is counted at what its lender's tests allow (the smaller of
+   its `dscr` and `ltv` figures), not at the smaller amount the gap left
+   it: the property is taken to borrow what its lender allows before it
+   keeps any of this loan. An engine-sized loan with no lender test
+   (pure gap-fill sizing) has no such figure and is counted as it stands.
+2. The home property (`from`; if that is not one of the deal's properties,
+   the one holding the most of the loan) takes what it needs first; the
+   other properties follow in the deal's order, each up to what it needs;
+   anything no property needs stays at home.
+3. The parts are written to the loan's per-property rows
+   (`capital_module_projects.amount`) for the next pass; a property the
+   loan was not attached to gets a row when it receives money. The loan's
+   amount (their sum) does not change. A change of $10 or more on any
+   property asks Calculate for another pass; smaller differences are left,
+   so a settled deal stays exactly as it was computed.
+
+Everything that follows a loan's share by property follows the new parts:
+its reserve fund measured in months, its cost lines, the by-property table
+on the loan (`issue_summary`), the workbook's "by property" block.
+
+**Example** (`tests/engines/test_cdco_rebuild.py`): the contractor's $3.4M
+junior on P4 with the whole $1,124,200 fee deferred on P4. Left as it is,
+P4's senior is trimmed from $9.87M to $9.50M and the junior still to be
+found stays $4.08M. Passing on, P4's senior stays at 80% of its value, P4
+keeps $3,049,715 of the contractor's bonds, $350,285 goes to Alcove
+Hollywood, and the junior still to be found is $3,728,215: the same deal
+as spreading the deferred fee over the four buildings.
+
+**Not applied to:** a loan sized by the app, a loan set as a percent of the
+purchase price, anything that is not debt, a deal of one property.
+
+**Form and outputs:** the loan drawer's Amount block, for a set amount on a
+deal of two or more properties: "If one property does not need all of this
+loan" (leave it where it is, or pass the rest on starting from a named
+property). Typing a new amount, or switching it off, puts the whole amount
+back on the home property. The setting names a property of the deal, so it
+does not travel into a lender preset or a saved template.
+
+**Limits:**
+- A property given exactly what it needs has its senior sitting at its
+  lender's limit. Where the engine's sizing of a loan against the gap is
+  approximate (a property with construction-period costs), that senior can
+  come out a little under the limit and the gap-filling loan makes up the
+  difference (about $30,000 of $7.1M in the test where the loan is larger
+  than every property needs). The property's money still equals its costs.
+- It settles over Calculate's passes (each pass corrects the last by the
+  loan's own cost load, about 7% in the example): five passes reach the
+  dollar there; a deal that also has other things settling may need
+  Calculate pressed again.
+- Money moves only through a loan marked this way. Grants, deferred fees
+  and typed equity stay on their own property.
 
 ## 3. Reserves
 
@@ -2221,6 +2454,27 @@ both a **larger** ODR amount AND a **later** ODR end month. ODR is
 not a fixed `R × month` rectangle; it is a curve-driven integral.
 A scenario without a Lease-Up phase skips ODR entirely (acquisition
 deals, turnkey rentals).
+
+**Bond deals: loan payments too (Dec 2026, FOLLOWUPS 285).** With a loan
+on the property marked as issued in full at closing
+(`source.reserve_returned_at_payoff`, 2.27), the reserve is
+
+```
+ODR = Σ_m in lease_up_window  max(OpEx(m) + loan payments(m) − LUR(m), 0)
+```
+
+`loan payments(m)` = what the schedule-based loans are paid that month,
+payments and yearly fees (`_lease_up_loan_payments`, from the same
+`_schedule_ds_by_month` and `_loan_fee_items_by_month` the cash flow
+uses): zero in a month whose interest is paid from the budget. It is
+measured after the loans with payments are sized and before the loans
+that fill the gap, so those raise it in the same pass. The first sizing of
+the pass still uses the operating-costs-only figure, so a loan sized to
+fill the gap (not by its lender's tests) does not grow for it. No loan
+marked, or no payments in lease-up: the formula above, unchanged. The
+reserve is priced at today's rents and costs while the months carry
+growth, so it can differ from what the months draw by a percent or two;
+what is not drawn is held and handed back (2.27).
 
 **Excess at window end.** Any unused ODR balance at Stabilization
 sweeps to principal — same plumbing as the LUR sweep (§6.5).
@@ -5629,6 +5883,10 @@ shows the Found Money dollar amount without re-running the engine.
 
 `opening_at_close` = the DDF **capital module** `source["amount"]` (what was contributed
 as a source and needs to be repaid), not the total developer fee deferred.
+A deferred fee source belongs to one property, so a deal with several
+properties can hold several: the opening balance is all of them together
+(`_read_deferred_dev_fee_at_close`), repaid as one balance from the deal's
+cash.
 
 Both columns follow `bank_account_proof` (Appendix G.4) semantics: always written so
 stale data clears, None when no relevant source/module exists.

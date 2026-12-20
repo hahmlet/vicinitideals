@@ -47,6 +47,7 @@ from dataclasses import dataclass
 from decimal import Decimal
 
 from app.engines.loan_schedule import LoanSchedule
+from app.engines.variable_rate import ESCROW_FEE_LABEL, read_variable_rate
 
 ZERO = Decimal("0")
 TWELVE_HUNDRED = Decimal("1200")
@@ -90,13 +91,24 @@ def _dec(value: object) -> Decimal:
         return ZERO
 
 
+def _cap_escrow_fee(source: dict | None) -> LoanFee | None:
+    """The money a variable-rate loan sets aside each month for its next rate
+    cap (``source["variable_rate"]``, app/engines/variable_rate.py), as a
+    yearly fee on the loan's original amount the lender does not count in
+    coverage. None unless the block sets the cap's cost, term and escrow."""
+    terms = read_variable_rate(source)
+    if terms is None or terms.escrow_fee_rate_pct <= ZERO:
+        return None
+    return LoanFee(label=ESCROW_FEE_LABEL, rate_pct=min(terms.escrow_fee_rate_pct, MAX_RATE_PCT),
+                   basis="original", counts_in_coverage=False)
+
+
 def fees_from_source(source: dict | None) -> tuple[LoanFee, ...]:
-    """Read and normalise ``source["annual_fees"]``. Missing / invalid → ()."""
+    """Read and normalise ``source["annual_fees"]``, with the rate cap
+    escrow of a variable-rate loan last. Missing / invalid → ()."""
     raw = (source or {}).get("annual_fees")
-    if not isinstance(raw, list):
-        return ()
     out: list[LoanFee] = []
-    for item in raw[:MAX_FEES]:
+    for item in (raw if isinstance(raw, list) else [])[:MAX_FEES]:
         if not isinstance(item, dict):
             continue
         rate = _dec(item.get("rate_pct"))
@@ -111,6 +123,9 @@ def fees_from_source(source: dict | None) -> tuple[LoanFee, ...]:
             counts_in_coverage=item.get("counts_in_coverage") is not False,
             applies=applies if applies in APPLIES else "always",
         ))
+    escrow = _cap_escrow_fee(source)
+    if escrow is not None:
+        out.append(escrow)
     return tuple(out)
 
 

@@ -68,10 +68,14 @@ class FakePool:
     def events(self, timeout: float) -> list[Event]:
         self.now += timeout
         out: list[Event] = []
+        late = []
         for slot in self.fresh:
+            if self.now < self.machines[slot.node].get("ready_at", 0.0):
+                late.append(slot)  # still setting up
+                continue
             theirs = {**STAMP, **self.wrong.get(slot.node, {}), "machine": slot.node}
             out.append(Event("ready", slot, stamp=theirs, free_gb=self.machines[slot.node].get("free")))
-        self.fresh = []
+        self.fresh = late
         if self.lose and self.now >= self.lose[1] and self.lose[0] not in self.lost_machines:
             gone = self.lose[0]
             self.lost_machines.add(gone)
@@ -770,6 +774,20 @@ def test_memory_hogs_go_only_to_the_machines_named_for_them(tmp_path):
     assert any(node == "laptop" for node, _ in fake.given)
     # ... and the server joined them once its hogs were done
     assert any(node == "137" and not hog_lots & set(lots) for node, lots in fake.given)
+
+
+def test_hogs_wait_for_a_hog_machine_still_setting_up(tmp_path):
+    # rel22 (2026-12-19): a laptop was ready first and took a 4.8 GB chunk
+    # before 137's slots had reported.
+    rows = hogs_and_small(3, 20)
+    fake = WatchedPool({"137": {"slots": 1, "speed": 1.0, "ready_at": 30.0},
+                        "laptop": {"slots": 3, "speed": 1.0}})
+    _, order, _, _ = run(fake, rows, tmp_path, chunk_size=2, hogs=("137",))
+    assert sorted(order) == list(range(len(rows)))
+    hog_lots = {i for i, r in enumerate(rows) if r["TLID"].startswith("H")}
+    assert {node for node, lots in fake.given if hog_lots & set(lots)} == {"137"}
+    # the laptop screened small lots while 137 set up
+    assert fake.given[0][0] == "laptop"
 
 
 def test_without_a_hog_machine_in_the_pool_any_machine_takes_the_hogs(tmp_path):

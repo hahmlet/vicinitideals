@@ -155,6 +155,18 @@ async def test_new_deal_with_the_template_builds_a_forward_bond_deal(
     cash_out = sum(-D(str(r.net_cash_flow)) for r in rows if D(str(r.net_cash_flow)) < 0)
     assert abs(cash_out - sum(uses.values())) < 3, (cash_out, sum(uses.values()), aside, held)
 
+    # All of that interest is set aside: the months of lease-up the rent
+    # cannot cover the loan payment are in the lease-up reserve (with the
+    # operating costs it always held), which those months draw on. What
+    # they do not use is held and handed back.
+    assert abs(aside[0][1] - uses["Interest Reserve"]) < 3
+    short = sum(-D(str(r.net_cash_flow)) for r in rows[first["lease_up"]:first["stabilized"]]
+                if D(str(r.net_cash_flow)) < 0)
+    unused = sum(D(str(i.net_amount)) for i in b["items"]
+                 if i.label == "Operating Deficit Reserve \u2014 unused part held")
+    assert short > 100000 and abs(uses["Operating Deficit Reserve"] - unused - short) < 3
+    assert unused < uses["Operating Deficit Reserve"] * D("0.03")
+
     # The junior bonds are issued at closing too and raise two years of their
     # own interest, which pays it while the building goes up and leases:
     # they take no cash for interest in those months, and nothing comes back
@@ -180,6 +192,18 @@ async def test_new_deal_with_the_template_builds_a_forward_bond_deal(
     snaps = (await session.execute(select(ScenarioSnapshot).where(
         ScenarioSnapshot.scenario_id == b["model_id"]))).scalars().all()
     assert snaps
+
+    # Slice 10: every bond here is tax exempt and the owner puts in nothing,
+    # so the costs of issuance over 2% have no other money to pay them: one
+    # warning, on the first tax-exempt loan. A new building is first used
+    # under the bonds, so the residential rental rule is met.
+    tax = senior["tax_check_result"]
+    assert "tax_check_result" not in junior
+    by_key = {c["key"]: c for c in tax["checks"]}
+    assert by_key["issuance_costs"]["ok"] is False and by_key["issuance_costs"]["pct"] > 2
+    assert D(tax["other_money"]) == 0 and tax["warnings"] == 1 and tax["passes"] is False
+    assert by_key["residential_rental"]["ok"] is True
+    assert [p["basis"] for p in tax["properties"]] == ["first_use"]
 
 
 @pytest.mark.asyncio
@@ -216,6 +240,119 @@ async def test_a_second_calculate_settles_and_a_stricter_lender_is_paid_down(
         CashFlowLineItem.scenario_id == model_id,
         CashFlowLineItem.label == f"{SENIOR} \u2014 paid down when it converted"))).scalars()]
     assert events == [(result["loan_month"], D(result["paid_down"]))]
+
+
+@pytest.mark.asyncio
+async def test_the_senior_bonds_can_float_under_a_rate_cap(
+    client: AsyncClient, session: AsyncSession,
+) -> None:
+    """Slice 10: the template's senior bonds as variable-rate bonds with a
+    rate cap, tested by the lender 2 points over the rate they pay. The deal
+    still balances, the cap is a cost at closing and the next one is saved for."""
+    b = await _build(client, session)
+    model_id, project_id = b["model_id"], b["project_id"]
+    fixed = D(str(b["mods"][SENIOR].source["amount"]))
+
+    async def senior() -> CapitalModule:
+        session.expire_all()
+        return (await session.execute(select(CapitalModule).where(
+            CapitalModule.scenario_id == model_id, CapitalModule.label == SENIOR))).scalar_one()
+
+    loan = await senior()
+    loan.source = {
+        **loan.source,
+        "variable_rate": {"index_pct": 3.25, "index_label": "SIFMA", "spread_pct": 0.1,
+                          "cap_strike_pct": 4.5, "cap_term_years": 5, "cap_cost_pct": 1.5,
+                          "cap_escrow_pct": 125},
+        "sizing_tests": {**loan.source["sizing_tests"], "rate_addon_pct": 2.0},
+    }
+    await session.commit()
+    for _ in range(3):
+        assert (await client.post(f"/api/models/{model_id}/compute")).status_code == 200
+    loan = await senior()
+    src = loan.source
+    amount = D(str(src["amount"]))
+
+    # It pays the index plus what is added to it, in every phase of the loan.
+    assert src["interest_rate_pct"] == 3.35
+    assert [p["rate_pct"] for p in loan.carry["schedule"]] == [3.35, 3.35, 3.35]
+    # Tested at 3.35% + the 0.75% of fees it keeps after converting + 2 points;
+    # the most it can pay under the cap, with those fees, is 5.35%.
+    result = src["variable_rate_result"]
+    assert src["sizing_summary"]["test_rate_pct"] == 6.1
+    assert result["test_rate_pct"] == 6.1 and result["max_rate_with_fees_pct"] == 5.35
+    assert result["test_covers_cap"] is True and result["max_rate_pct"] == 4.6
+    # The harder test allows a smaller loan than the fixed 4.5% one (tested at 5.25%).
+    assert D("0") < amount < fixed and amount % 5000 == 0
+
+    session.expire_all()
+    mods = {m.label: D(str(m.source.get("amount") or 0)) for m in (await session.execute(
+        select(CapitalModule).where(CapitalModule.scenario_id == model_id))).scalars()}
+    uses = {u.label: D(str(u.amount or 0)) for u in (await session.execute(
+        select(UseLine).where(UseLine.project_id == project_id))).scalars()}
+    cap = uses[f"{SENIOR} \u2014 Interest Rate Cap"]
+    assert abs(cap - amount * D("0.015")) <= 1 and abs(D(result["cap_cost"]) - cap) <= 1
+    assert abs(sum(mods.values()) - sum(uses.values())) < 1
+
+    # 1.5% x 125% over 5 years = 0.375% of the bonds a year for the next cap:
+    # paid with the loan's payments once they start, and inside the fees
+    # raised at closing for the months before that.
+    escrow = [(i.period, D(str(i.net_amount))) for i in (await session.execute(select(CashFlowLineItem).where(
+        CashFlowLineItem.scenario_id == model_id,
+        CashFlowLineItem.label == f"{SENIOR} \u2014 Rate cap replacement escrow"))).scalars()]
+    assert escrow and all(abs(v - amount * D("0.375") / 1200) < D("0.01") for _p, v in escrow)
+    assert abs(D(result["escrow_annual"]) - amount * D("0.00375")) <= 1
+    assert uses[f"{SENIOR} \u2014 Fees During Construction"] > b["uses"][f"{SENIOR} \u2014 Fees During Construction"] * D("0.9")
+    # The tax warnings are still worked out beside it.
+    assert src["tax_check_result"]["warnings"] >= 1
+
+    # What the escrow still holds comes back the month the bonds are paid off
+    # (the sale): what was paid in, with its share of the fees raised at
+    # closing, less a cap for each five years that ran out before then.
+    async def cash() -> tuple[list, list]:
+        session.expire_all()
+        rows_ = list((await session.execute(select(CashFlow).where(
+            CashFlow.scenario_id == model_id).order_by(CashFlow.period))).scalars())
+        items_ = list((await session.execute(select(CashFlowLineItem).where(
+            CashFlowLineItem.scenario_id == model_id))).scalars())
+        return rows_, items_
+
+    rows, items = await cash()
+    sale_period = next(r.period for r in rows
+                       if str(getattr(r.period_type, "value", r.period_type)) == "exit")
+    back = [i for i in items if i.label == f"{SENIOR} \u2014 Rate cap escrow handed back"]
+    assert len(back) == 1 and back[0].period == sale_period
+    caps_bought = back[0].adjustments["caps_bought"]
+    assert caps_bought == (sale_period - 1) // 60 and caps_bought >= 1
+    paid_in = D(back[0].adjustments["paid_in"])
+    assert paid_in > sum(v for _p, v in escrow)                     # the months before payments began count
+    assert abs(D(str(back[0].net_amount)) - (paid_in - caps_bought * cap)) < 1
+
+    # The index rises a quarter point a year for three years and is then held
+    # by the cap: same bonds, same pay-down, more interest from the second year.
+    flat_ds = {r.period: D(str(r.debt_service)) for r in rows}
+    loan = await senior()
+    loan.source = {**loan.source, "variable_rate": {
+        **loan.source["variable_rate"], "index_later_years": [3.5, 3.75, 4.0, 9.0]}}
+    await session.commit()
+    for _ in range(2):
+        assert (await client.post(f"/api/models/{model_id}/compute")).status_code == 200
+    loan = await senior()
+    assert D(str(loan.source["amount"])) == amount and loan.source["interest_rate_pct"] == 3.35
+    assert loan.source["variable_rate_result"]["rates_by_year"] == [3.35, 3.6, 3.85, 4.1, 4.6]
+    rows, _items = await cash()
+    moved_ds = {r.period: D(str(r.debt_service)) for r in rows}
+    assert all(moved_ds[p] >= flat_ds[p] - D("0.01") for p in flat_ds)
+    assert all(abs(moved_ds[p] - flat_ds[p]) < D("0.01") for p in flat_ds if p < 12)
+    later = [p for p in flat_ds if 60 <= p < 84 and flat_ds[p] > 0 and p < sale_period]
+    # In years six and seven the bonds pay 1.25 points more than the first year's rate
+    # (on a balance a little under what was issued).
+    assert later and all(moved_ds[p] - flat_ds[p] > amount * D("0.0125") / 12 * D("0.8") for p in later)
+    mods = {m.label: D(str(m.source.get("amount") or 0)) for m in (await session.execute(
+        select(CapitalModule).where(CapitalModule.scenario_id == model_id))).scalars()}
+    uses = {u.label: D(str(u.amount or 0)) for u in (await session.execute(
+        select(UseLine).where(UseLine.project_id == project_id))).scalars()}
+    assert abs(sum(mods.values()) - sum(uses.values())) < 1
 
 
 @pytest.mark.asyncio

@@ -54,10 +54,10 @@ _BOLD = Font(name="Calibri", size=10, bold=True)
 #: Result keys on a loan that only a lender program or a bond structure writes.
 _LOAN_RESULT_KEYS = (
     "sizing_summary", "coverage_by_year", "stack_test_result", "refi_test_result", "issue_summary",
-    "conversion_result",
+    "conversion_result", "tax_check_result", "variable_rate_result",
 )
 _LOAN_SETTING_KEYS = (
-    "leftover_cash", "reserve_fund", "annual_fees", "stack_tests", "refi_test", "conversion",
+    "leftover_cash", "reserve_fund", "annual_fees", "stack_tests", "refi_test", "conversion", "variable_rate",
 )
 _BINDS = {
     "dscr": "Coverage", "ltv": "Loan to value", "gap_fill": "What the costs need",
@@ -245,10 +245,65 @@ def _by_property(w: _Writer, loan: Any) -> None:
         ], fmts=[ACCOUNTING, _PCT, None, ACCOUNTING, ACCOUNTING])
     w.line("All properties", [_num(issue.get("amount")), None, "", _num(issue.get("noi")), _num(issue.get("value"))],
            fmts=[ACCOUNTING, None, None, ACCOUNTING, ACCOUNTING], bold=True)
+    passing = (loan.source or {}).get("pass_extra")
+    if isinstance(passing, dict):
+        home = next((r.get("name") for r in rows if str(r.get("project_id")) == str(passing.get("from"))), None)
+        w.line(
+            f"A set amount: {home or 'the property it starts from'} keeps what its costs still need "
+            "and the rest is passed to the other properties.", [])
 
 
 def _verdict(ok: Any) -> str:
     return "" if ok is None else ("Meets it" if ok else "Does not meet it")
+
+
+def _tax_rules(w: _Writer, loan: Any) -> None:
+    t = (loan.source or {}).get("tax_check_result")
+    if not isinstance(t, dict):
+        return
+    w.section("Tax rules for the tax-exempt bonds (warnings; bond counsel decides)", 4)
+    w.line("Tax-exempt bond proceeds", [_num(t.get("tax_exempt_proceeds"))])
+    w.line("Other money in the deal (taxable loans, equity, grants)", [_num(t.get("other_money"))])
+    w.header(["Check", "The deal", "The limit", "", "What it means"])
+    for c in t.get("checks") or []:
+        w.line(c.get("label") or "", [
+            _num(c.get("pct")), _num(c.get("max_pct")),
+            "" if c.get("ok") is None else ("Meets it" if c.get("ok") else "Warning"), c.get("note") or "",
+        ], fmts=[_PCT, _PCT, None, None])
+    for p in t.get("properties") or []:
+        w.line(f"   {p.get('property')}", [
+            None, None, "" if p.get("ok") is None else ("Meets it" if p.get("ok") else "Warning"), p.get("note") or "",
+        ])
+
+
+def _variable_rate(w: _Writer, loan: Any) -> None:
+    t = (loan.source or {}).get("variable_rate_result")
+    if not isinstance(t, dict):
+        return
+    w.section(f"{loan.label}: a variable rate", 3)
+    w.line("Index assumed", [_num(t.get("index_pct"))], fmt=_PCT)
+    if _num(t.get("spread_pct")):
+        w.line("Added to the index", [_num(t.get("spread_pct"))], fmt=_PCT)
+    w.line("The loan pays" + (" (held at the cap)" if t.get("at_the_cap") else ""),
+           [_num(t.get("pay_rate_pct"))], fmt=_PCT, bold=True)
+    if t.get("rates_by_year"):
+        w.line("The rate by loan year, from year 1 (the last carries on)",
+               [_num(r) for r in t.get("rates_by_year")], fmt=_PCT)
+    if t.get("max_rate_pct") is None:
+        w.line("Rate cap", ["None: nothing limits the rate"])
+        return
+    w.line("Rate cap: the index counts no higher than", [_num(t.get("cap_strike_pct"))], fmt=_PCT)
+    if t.get("cap_term_years"):
+        w.line("One cap lasts (years)", [int(t.get("cap_term_years"))], fmt="0")
+    w.line("The most the loan can pay under the cap", [_num(t.get("max_rate_pct"))], fmt=_PCT)
+    w.line("A year's extra interest at that rate", [_num(t.get("extra_interest_at_cap"))])
+    w.line("The cap costs, at closing", [_num(t.get("cap_cost"))])
+    w.line("Set aside each year for the next cap", [_num(t.get("escrow_annual"))])
+    if t.get("test_rate_pct") is not None:
+        w.line("Rate the lender tested the loan at", [_num(t.get("test_rate_pct"))], fmt=_PCT)
+        w.line("The capped rate with the fees the lender counts", [_num(t.get("max_rate_with_fees_pct"))], fmt=_PCT)
+        w.line("Result", ["The lender's test covers the cap" if t.get("test_covers_cap")
+                          else "The lender's test does not cover the cap"], bold=True)
 
 
 def _limits(w: _Writer, loan: Any) -> None:
@@ -398,7 +453,9 @@ def build_financing_tables(ws: Worksheet, ctx: dict) -> None:
         _coverage_by_loan_year(w, loan)
         _by_property(w, loan)
         _limits(w, loan)
+        _tax_rules(w, loan)
         _refinance(w, loan)
+        _variable_rate(w, loan)
         _conversion(w, loan)
     if yearly:
         _yearly_cash(w, yearly)
