@@ -20,7 +20,7 @@ from app.models.milestone import Milestone, MilestoneType
 from app.models.org import User
 from app.models.project import Project
 from app.models.scenario_template import ScenarioTemplate
-from app.services.om_build import template_hold_years, timeline_specs
+from app.services.om_build import fit_seeded_hold, template_hold_years, timeline_specs
 from tests.api.test_email_om_review import TASK, _call, _seed
 from tests.conftest import seed_deal_model_with_financials, seed_opportunity, seed_org
 
@@ -231,6 +231,32 @@ def test_a_templates_own_hold_sets_the_years_from_closing_to_the_sale():
                 "operation_stabilized": {"included": True}}
     held = timeline_specs(defaults, "acquisition", dt.date(2027, 3, 1), hold_years=10)
     assert held[-1].duration_days == timeline_specs(defaults, "acquisition", dt.date(2027, 3, 1))[-1].duration_days
+
+
+def test_a_new_construction_hold_counts_from_closing():
+    """The new-construction bond template's 12-year bonds are issued at
+    closing: pre-development, building and lease-up come out of the 12 years."""
+    specs = timeline_specs({}, "new_construction", dt.date(2027, 3, 1), hold_years=12)
+    by = {s.milestone_type.value: s.duration_days for s in specs}
+    assert by["operation_stabilized"] == 4380 - 180 - 365 - 120 == 3715
+
+
+def test_a_new_deals_seeded_steps_take_the_templates_hold():
+    from types import SimpleNamespace
+
+    from app.models.milestone import DEFAULT_DURATIONS, MilestoneType
+
+    rows = [SimpleNamespace(milestone_type=MilestoneType(k), duration_days=d, sequence_order=i)
+            for i, (k, d) in enumerate(DEFAULT_DURATIONS["new_construction"].items(), start=1)]
+    fit_seeded_hold(rows, None)
+    assert rows[-2].duration_days == 1825
+    fit_seeded_hold(list(reversed(rows)), 12)
+    assert rows[-2].milestone_type == MilestoneType.operation_stabilized and rows[-2].duration_days == 3715
+    # No sale among the steps: nothing to set.
+    no_sale = [r for r in rows if r.milestone_type != MilestoneType.divestment]
+    no_sale[-1].duration_days = 1825
+    fit_seeded_hold(no_sale, 10)
+    assert no_sale[-1].duration_days == 1825
 
 
 @pytest.mark.parametrize("value, years", [

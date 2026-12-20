@@ -119,12 +119,41 @@ def timeline_specs(defaults: dict[str, dict], deal_type: str, offer_date: date,
             target_date=offer_date if mt == anchor else None,
         ))
     if hold_years and has_sale:
-        kinds = [s.milestone_type for s in specs]
-        if MilestoneType.close in kinds and MilestoneType.operation_stabilized in kinds:
-            start, stab = kinds.index(MilestoneType.close), kinds.index(MilestoneType.operation_stabilized)
-            between = sum(s.duration_days for s in specs[start + 1:stab])
-            specs[stab] = replace(specs[stab], duration_days=max(365, 365 * hold_years - between))
+        days = hold_stabilized_days([(s.milestone_type, s.duration_days) for s in specs], hold_years)
+        if days is not None:
+            stab = [s.milestone_type for s in specs].index(MilestoneType.operation_stabilized)
+            specs[stab] = replace(specs[stab], duration_days=days)
     return specs
+
+
+def hold_stabilized_days(steps: list[tuple[Any, int]], hold_years: int) -> int | None:
+    """How long stabilized runs so the sale lands ``hold_years`` after
+    closing: what the steps between closing and stabilized leave, at least
+    one year. None when the steps (in order) lack closing, stabilized or a sale."""
+    kinds = [MilestoneType(str(getattr(k, "value", k))) for k, _ in steps]
+    needed = (MilestoneType.close, MilestoneType.operation_stabilized, MilestoneType.divestment)
+    if not all(k in kinds for k in needed):
+        return None
+    start, stab = kinds.index(MilestoneType.close), kinds.index(MilestoneType.operation_stabilized)
+    if stab < start:
+        return None
+    between = sum(int(d or 0) for _, d in steps[start + 1:stab])
+    return max(365, 365 * hold_years - between)
+
+
+def fit_seeded_hold(milestones: list[Any], hold_years: int | None) -> None:
+    """Set a new deal's seeded stabilized step (FOLLOWUPS 304 follow-on) so
+    the sale lands a financing template's ``hold_years`` after closing, with
+    the deal type's default steps between. The timeline step keeps it."""
+    if not hold_years:
+        return
+    rows = sorted(milestones, key=lambda m: m.sequence_order or 0)
+    days = hold_stabilized_days([(m.milestone_type, m.duration_days) for m in rows], hold_years)
+    if days is None:
+        return
+    for m in rows:
+        if str(getattr(m.milestone_type, "value", m.milestone_type)) == MilestoneType.operation_stabilized.value:
+            m.duration_days = days
 
 
 async def lay_timeline(

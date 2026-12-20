@@ -1580,8 +1580,10 @@ async def email_create_deals(
         )
 
         await _auto_assign_opportunity_to_project(opportunity, dev_project, session)
+        _seeded = []
         if not build:  # a build lays its own timeline from the offer date
-            for milestone in _seed_milestones(dev_project, deal_type):
+            _seeded = _seed_milestones(dev_project, deal_type)
+            for milestone in _seeded:
                 session.add(milestone)
 
         session.add(UseLine(
@@ -1603,6 +1605,8 @@ async def email_create_deals(
             try:
                 async with session.begin_nested():
                     await apply_template_to_project(session, template.template_json, dev_project.id)
+                    from app.services.om_build import fit_seeded_hold, template_hold_years  # noqa: PLC0415
+                    fit_seeded_hold(_seeded, template_hold_years(template.template_json))
             except Exception as exc:
                 logger.warning("OM %s: template %s failed: %s", inbound_email_id, template.id, exc)
                 await session.rollback()

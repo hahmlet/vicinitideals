@@ -6,6 +6,7 @@
     "schema_version": "deal-json-v3",
     "export_type": "scenario_template",
     "project_type": "new_construction",
+    "hold_years": 12,
     "operational_inputs": {
       "debt_types": [
         "construction_to_perm"

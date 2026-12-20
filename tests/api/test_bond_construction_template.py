@@ -92,6 +92,51 @@ async def _build(client: AsyncClient, session: AsyncSession, *, rent: str = "190
 
 
 @pytest.mark.asyncio
+async def test_the_templates_hold_sells_twelve_years_after_closing(
+    client: AsyncClient, session: AsyncSession,
+) -> None:
+    """The template's 12-year hold (the bonds' term) reaches the timeline
+    step: with no stabilized length typed, the sale lands 12 years after
+    closing. A deal without a template keeps the usual five years."""
+    from app.models.milestone import Milestone
+
+    org, user = await seed_org(session)
+    template, _ = await upsert_template(session, org.id, load_definition(DEFINITION))
+    await session.commit()
+    org_id, template_id_str = str(org.id), str(template.id)
+    set_client_auth(client, user.id)
+
+    async def lay(template_id: str | None) -> dict[str, int]:
+        data = {"name": "Forty new homes", "deal_type": "new_construction",
+                "acquisition_cost": "600000", "org_id": org_id}
+        if template_id:
+            data["template_id"] = template_id
+        resp = await client.post("/ui/deals/create", data=data, follow_redirects=False)
+        assert resp.status_code == 303, resp.text
+        project_id = (await session.execute(
+            select(Project.id).order_by(Project.created_at.desc()).limit(1))).scalar_one()
+        resp = await client.post(f"/ui/projects/{project_id}/timeline-wizard", data={
+            "anchor_type": "close", "anchor_date": date(2027, 3, 1).isoformat(),
+            "anchor_duration_days": "30",
+            "milestone_types": ["close", "construction", "operation_lease_up",
+                                "operation_stabilized", "divestment"],
+            "duration_construction": "420", "duration_operation_lease_up": "240"})
+        assert resp.status_code == 303, resp.text
+        session.expire_all()
+        return {str(getattr(m.milestone_type, "value", m.milestone_type)): m.duration_days
+                for m in (await session.execute(
+                    select(Milestone).where(Milestone.project_id == project_id))).scalars()}
+
+    held = await lay(template_id_str)
+    # The deal type's own steps between closing and stabilized (pre-development
+    # 180, construction 365, lease-up 120) came out of the 12 years when the
+    # deal was made; the timeline step keeps that length.
+    assert held["operation_stabilized"] == 12 * 365 - 180 - 365 - 120
+    plain = await lay(None)
+    assert plain["operation_stabilized"] == 1825
+
+
+@pytest.mark.asyncio
 async def test_new_deal_with_the_template_builds_a_forward_bond_deal(
     client: AsyncClient, session: AsyncSession,
 ) -> None:

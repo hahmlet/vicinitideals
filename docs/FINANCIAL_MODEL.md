@@ -1541,8 +1541,15 @@ that many years (`app/services/om_build.timeline_specs`: the stabilized
 years take what the steps between closing and them leave, at least one
 year). Without it the organization's usual timeline is used (five years by
 default), as before. Both acquisition bond templates set 10, the bonds'
-term; the new-construction template sets none. A template saved from a deal
-does not carry it.
+term; the new-construction template sets 12, its bonds' term (issued at
+closing, so pre-development, building and lease-up come out of the 12
+years). A deal made on the New Deal form (or from an OM without the
+one-click build) with such a template gets the same length on its seeded
+stabilized step (`om_build.fit_seeded_hold`, with the deal type's default
+steps between), and the timeline step keeps it when a sale is picked and no
+stabilized length is typed; seeded without a template it is five years, as
+before. Changing the building or lease-up length afterwards moves the sale.
+A template saved from a deal does not carry it.
 
 **A template on the New Deal form.** `POST /ui/deals/create` applies the
 picked template before the default GP/LP equity is added (a template with
