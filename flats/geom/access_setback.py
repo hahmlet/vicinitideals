@@ -110,15 +110,10 @@ def unbarred(e: Edge, place: Place | None) -> bool:
     return e.street_rank > place.local_rank
 
 
-#: The word a Regional Transitway alone carries on Portland's transit map; it
-#: is a transit street only where it is not also a Regional Trafficway
-#: (33.910.030), which the map does not say, so it frees nothing.
-_RT_ALONE = "(Regional Transitway)"
-
-
 def transit_lines(edges: LotEdges, place: Place | None) -> tuple[Any, ...]:
     """The lot's own street lines the place's transit map reads TRANSIT
-    (:meth:`flats.geom.pdx_transit.TransitMap.line`), each a LineString;
+    (:meth:`flats.geom.pdx_transit.TransitMap.line`) on every reading
+    (:func:`flats.geom.pdx_transit.certain_transit`), each a LineString;
     a line fronting only a Regional Transitway is left out. Empty where
     the place reads no transit exception or no map serves it."""
     if place is None or place.transit_ft is None or place.transit_map is None:
@@ -135,10 +130,11 @@ def transit_lines(edges: LotEdges, place: Place | None) -> tuple[Any, ...]:
     for e in edges.edges:
         if e.cls not in _STREET or e.alley:
             continue
-        reading, hits = tm.line(e)
-        if reading != pdx_transit.TRANSIT:
-            continue
-        if hits and all(tm.words[i].endswith(_RT_ALONE) for i in hits):
+        # A transit street on every reading: a Regional Transitway alone is
+        # one only where it is not also a Regional Trafficway (33.910.030),
+        # which the map does not say, so it frees nothing
+        # (:func:`flats.geom.pdx_transit.certain_transit`).
+        if not pdx_transit.certain_transit(tm, (e,)):
             continue
         out.append(LineString(((e.x1, e.y1), (e.x2, e.y2))))
     return tuple(out)
