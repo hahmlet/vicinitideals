@@ -5809,6 +5809,13 @@ class Screened:
     #: as first drawn, whole, where the moved one is not GREEN on its doors
     #: (rel21b move read, finding 2).
     strip_moved: bool = False
+    #: Whether this is the side-door reading :func:`side_door_checked` shows
+    #: in place of a street-facing plan RED on its fit, and that plan missed
+    #: on its court with its building strip standing (:func:`court_short`).
+    #: The swap changes the reading shown, not what the last tries see: the
+    #: L court and the parallel court are still tried for that court's miss
+    #: (rel22 move read, finding A; FOLLOWUPS 298).
+    street_court_short: bool = False
 
 
 def spared(got: Sequence[Screened]) -> list[Screened]:
@@ -10952,7 +10959,15 @@ def _l_colour(x: Screening) -> int:
 def court_short(s: Screened) -> bool:
     """``s`` misses on its court's depth (the ``fit_ft`` check, outside its
     tolerance) on a lot whose building strip itself stands -- the plan an L
-    court (:meth:`flats.fit.rectangle.Fitter.fit_l`) might rescue."""
+    court (:meth:`flats.fit.rectangle.Fitter.fit_l`) might rescue.
+
+    A side-door reading shown in place of such a plan, RED on another check
+    (:func:`side_door_checked`, :attr:`Screened.street_court_short`), is
+    read as that plan's miss: the swap names the reason shown, and must not
+    hide the miss from the L and parallel courts (rel22 move read, finding
+    A: 17 lots lost their rel20b YELLOW L or parallel plan)."""
+    if getattr(s, "street_court_short", False):
+        return True
     return (
         s.fit is not None
         and s.fit.court_across_ft is None
@@ -11461,8 +11476,12 @@ def side_door_checked(
                 side_doors(lot, missed), [design], rules=rules, policy=policy,
                 relief=relief, step_deg=step_deg, roads=roads, terrain=terrain,
             )
-        if side.signed.colour is flag_plan.Colour.yellow or _side_red_elsewhere(side):
+        if side.signed.colour is flag_plan.Colour.yellow:
             out[i] = side
+        elif _side_red_elsewhere(side):
+            # Shown in place of the street-facing miss, which the L court
+            # and the parallel court still answer (:func:`court_short`).
+            out[i] = dataclasses.replace(side, street_court_short=court_short(s))
     return out
 
 
