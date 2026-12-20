@@ -111,15 +111,22 @@ def periods_between(anchor: date, d: date) -> int:
     return (d.year - anchor.year) * 12 + (d.month - anchor.month)
 
 
-def exemption_start(anchor: date, rule: dict) -> date:
-    """The first exempt day: July 1 after the first application deadline
-    (Jan 31) on or after the period-0 month."""
+def application_deadline(anchor: date, rule: dict) -> date:
+    """The first application deadline (Portland Jan 31, Eugene Nov 30) on or
+    after the period-0 month."""
     dl_month = int(rule.get("application_deadline_month") or 1)
     dl_day = int(rule.get("application_deadline_day") or 31)
-    start_month = int(rule.get("year_start_month") or 7)
     deadline = date(anchor.year, dl_month, dl_day)
-    year = anchor.year if anchor <= deadline else anchor.year + 1
-    return date(year, start_month, 1)
+    return deadline if anchor <= deadline else date(anchor.year + 1, dl_month, dl_day)
+
+
+def exemption_start(anchor: date, rule: dict) -> date:
+    """The first exempt day: the first program-year start (July 1) after
+    that application deadline (Portland: the same year; Eugene: the next)."""
+    deadline = application_deadline(anchor, rule)
+    start_month = int(rule.get("year_start_month") or 7)
+    start = date(deadline.year, start_month, 1)
+    return start if start > deadline else date(deadline.year + 1, start_month, 1)
 
 
 def gross_limit(rule: dict, beds: int, d: date) -> Decimal | None:
@@ -327,7 +334,7 @@ def analyse(types: list[UnitType], facts: DealFacts, rule: dict, bar: Decimal) -
     unit_by_key = {t.key: t for t in unit_types}
     fees_year = rent_year(facts.anchor, int(rule.get("year_start_month") or 7))
     ramp_ok = facts.water_annual is not None and facts.sewer_annual is not None
-    if not ramp_ok:
+    if not ramp_ok and rule.get("ramp"):
         warnings.append("Water and sewer costs not entered: the RAMP water/sewer "
                         "credit is left out.")
     if facts.tenant_utilities is None and not facts.ua_override:

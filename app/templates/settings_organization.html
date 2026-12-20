@@ -509,8 +509,8 @@
         <div class="aff-rule" data-rule="{{ rkey }}" style="border-top:1px solid var(--border);padding-top:12px">
           <div style="font-weight:600;font-size:13px">{{ rs.name }}</div>
           <div style="font-size:11px;color:var(--text-muted);margin-bottom:8px">
-            {% if affordable_rules_customized %}Your organization's values.{% else %}Built-in values (PHB {{ rs.rent_limits_year }} limits, Home Forward {{ rs.utility_allowance_year }} allowances).{% endif %}
-            Update once a year when PHB and Home Forward publish new tables.</div>
+            {% if affordable_rules_customized %}Your organization's values.{% else %}Built-in values ({{ rs.source_note or 'see the program\'s published tables' }}).{% endif %}
+            Update once a year when new tables are published.</div>
           <div style="font-size:11px;color:var(--text-muted);text-transform:uppercase;margin:6px 0 4px">Gross rent limit at {{ rs.ami_pct }}% MFI ($ / month, incl. utilities), table year
             <input class="filter-input aff-f" data-path="rent_limits_year" type="number" value="{{ rs.rent_limits_year }}" style="width:80px"></div>
           <div style="display:flex;gap:6px;flex-wrap:wrap">
@@ -534,6 +534,7 @@
               <input class="filter-input aff-f" data-path="{{ path }}" type="number" step="0.1" value="{{ rs.get(path, '') }}" style="width:100%"></label>
             {% endfor %}
           </div>
+          {% if rs.ramp %}
           <div style="font-size:11px;color:var(--text-muted);text-transform:uppercase;margin:10px 0 4px">Water/sewer discount (RAMP)</div>
           <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px">
             {% for path, label in [
@@ -549,6 +550,7 @@
               <input class="filter-input aff-f" data-path="{{ path }}" type="number" step="0.1" value="{{ _v }}" style="width:100%"></label>
             {% endfor %}
           </div>
+          {% endif %}
           <details style="margin-top:10px">
             <summary style="font-size:11px;cursor:pointer;color:var(--text-muted);text-transform:uppercase">Utility allowance schedule ($ / month by bedrooms)</summary>
             <table style="font-size:11px;margin-top:6px;border-collapse:collapse">

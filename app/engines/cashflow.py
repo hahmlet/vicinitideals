@@ -158,6 +158,7 @@ from app.engines.affordable import (
     UnitType as _AffUnitType,
     analyse as _aff_analyse,
     beds_for as _aff_beds_for,
+    application_deadline as _aff_application_deadline,
     covers as _aff_covers,
     exemption_start as _aff_exemption_start,
     is_property_tax_label,
@@ -8926,6 +8927,17 @@ async def _affordable_overlay(
             analysis["warnings"].append(
                 f"The program runs to June {int(end_year)}: after that the model charges "
                 "full property tax and lifts the rent caps. A renewal would extend it.")
+    until = rule.get("applications_until")
+    if until:
+        try:
+            closes = date.fromisoformat(str(until))
+        except ValueError:
+            closes = None
+        if closes is not None and _aff_application_deadline(anchor, rule) > closes:
+            analysis["warnings"].append(
+                f"The program takes applications only until {closes.strftime('%B')} {closes.day}, "
+                f"{closes.year}: this deal's first deadline is later, so the exemption may not "
+                "be available unless the program is extended. The model still applies it.")
     analysis.update({
         "applied": bool(inputs.npl_enabled), "test_period": test_period,
         "exempt_start": start.isoformat(), "exempt_start_period": exempt_start_period,
