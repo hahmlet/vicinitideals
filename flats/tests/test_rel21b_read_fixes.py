@@ -180,28 +180,14 @@ def test_the_strip_search_marks_the_plan_it_moves_and_stands_still_when_off(corp
 # --- 3. a sideways reading that fits and is RED elsewhere is the one shown ----------
 
 
-@dataclasses.dataclass(frozen=True)
-class _Reading:
-    """The parts of a :class:`~flats.ingest.quadfit.Screened` the side-door
-    search reads (a dataclass, so the swap can mark the reading it shows)."""
-
-    signed: SimpleNamespace
-    screening: SimpleNamespace
-    fit: SimpleNamespace
-    lot: SimpleNamespace
-    street_court_short: bool = False
-
-
-def _reading(colour: Colour, *, fits: bool, binds: tuple[str, ...], triage: Triage, side: bool = True,
-             slack_ft: float = 2.0):
-    checks = tuple(
-        SimpleNamespace(check=b, verdict=q.CheckVerdict.fails) for b in binds if b == "fit_ft"
-    )
-    view = SimpleNamespace(colour=colour, triage=triage, binds=tuple(SimpleNamespace(check=b) for b in binds),
-                           checks=checks)
+def _reading(colour: Colour, *, fits: bool, binds: tuple[str, ...], triage: Triage, side: bool = True):
+    view = SimpleNamespace(colour=colour, triage=triage, binds=tuple(SimpleNamespace(check=b) for b in binds))
     facts = SimpleNamespace(entrance_side_fit=(26.84, 29.84) if side else None, landlocked=False)
-    fit = SimpleNamespace(fits=fits, court_across_ft=None, slack_ft=slack_ft)
-    return _Reading(signed=view, screening=view, fit=fit, lot=SimpleNamespace(facts=facts))
+    # No building strip stands (slack below zero): no court miss for the L and
+    # parallel courts to answer, so the swap is the reason shown and nothing
+    # else (the court miss's mark: test_rel22_read_fixes).
+    fit = SimpleNamespace(fits=fits, court_across_ft=None, slack_ft=-1.0)
+    return SimpleNamespace(signed=view, screening=view, fit=fit, lot=SimpleNamespace(facts=facts))
 
 
 #: The street-facing miss: RED on the fit, if signed YELLOW on its variance.
@@ -227,9 +213,7 @@ def _side_door(monkeypatch, side):
 @pytest.mark.parametrize("side", [VEHICLE_AREA, FIRE_ROUTE], ids=["vehicle-area", "fire-route"])
 def test_a_sideways_plan_red_on_another_check_is_the_reason_shown(monkeypatch, side) -> None:
     out = _side_door(monkeypatch, side)
-    # The sideways reading is the one shown (marked, for the last tries, as
-    # standing in for a court miss: rel22 move read, finding A).
-    assert dataclasses.replace(out, street_court_short=False) == side
+    assert out is side
     # The if-signed answer is the true one: RED, not the fit miss's YELLOW.
     assert out.signed.colour is Colour.red and out.signed.triage is Triage.red
 

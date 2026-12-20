@@ -1970,6 +1970,14 @@ class QuadfitLot:
     #: ``alt_ground_class``; :func:`flats.ingest.foundation_cap.with_classes`);
     #: None where the run gave none -- unread, the conservative case.
     foundation_classes: tuple[str | None, str | None] | None = None
+    #: Whether this is the side-door lot (:func:`side_doors`) of a sideways
+    #: reading :func:`side_door_checked` shows in place of a street-facing
+    #: plan RED on its fit, that plan having missed on its court with its
+    #: building strip standing (:func:`court_short`). It rides on the lot, so
+    #: every later re-screen of that reading keeps it: the swap changes the
+    #: reason shown, not what the L and parallel courts are asked (rel22 move
+    #: read, finding A; FOLLOWUPS 298). False on every other lot.
+    side_court_short: bool = False
     #: The lot's code's clear-vision areas (``Layer.clear_vision``,
     #: FOLLOWUPS 161; :mod:`flats.geom.sight_triangle`); None where no layer
     #: was in hand or the layer declares none -- nothing is then checked.
@@ -5809,13 +5817,6 @@ class Screened:
     #: as first drawn, whole, where the moved one is not GREEN on its doors
     #: (rel21b move read, finding 2).
     strip_moved: bool = False
-    #: Whether this is the side-door reading :func:`side_door_checked` shows
-    #: in place of a street-facing plan RED on its fit, and that plan missed
-    #: on its court with its building strip standing (:func:`court_short`).
-    #: The swap changes the reading shown, not what the last tries see: the
-    #: L court and the parallel court are still tried for that court's miss
-    #: (rel22 move read, finding A; FOLLOWUPS 298).
-    street_court_short: bool = False
 
 
 def spared(got: Sequence[Screened]) -> list[Screened]:
@@ -10961,13 +10962,15 @@ def court_short(s: Screened) -> bool:
     tolerance) on a lot whose building strip itself stands -- the plan an L
     court (:meth:`flats.fit.rectangle.Fitter.fit_l`) might rescue.
 
-    A side-door reading shown in place of such a plan, RED on another check
-    (:func:`side_door_checked`, :attr:`Screened.street_court_short`), is
-    read as that plan's miss: the swap names the reason shown, and must not
-    hide the miss from the L and parallel courts (rel22 move read, finding
-    A: 17 lots lost their rel20b YELLOW L or parallel plan)."""
-    if getattr(s, "street_court_short", False):
-        return True
+    A side-door reading shown in place of such a plan, still RED on a check
+    that is not its fit (:func:`side_door_checked`, :func:`_side_red_elsewhere`,
+    :attr:`QuadfitLot.side_court_short`), is read as that plan's miss: the
+    swap names the reason shown, and must not hide the miss from the L and
+    parallel courts (rel22 move read, finding A: 17 lots lost their rel20b
+    YELLOW L or parallel plan)."""
+    if any(getattr(x, "side_court_short", False) for x in (s.lot, getattr(s, "screened_on", None))):
+        if _side_red_elsewhere(s):
+            return True
     return (
         s.fit is not None
         and s.fit.court_across_ft is None
@@ -11481,8 +11484,21 @@ def side_door_checked(
         elif _side_red_elsewhere(side):
             # Shown in place of the street-facing miss, which the L court
             # and the parallel court still answer (:func:`court_short`).
-            out[i] = dataclasses.replace(side, street_court_short=court_short(s))
+            out[i] = _court_marked(side) if court_short(s) else side
     return out
+
+
+def _court_marked(side: Screened) -> Screened:
+    """``side`` with its side-door lot marked as standing in for a
+    street-facing court miss (:attr:`QuadfitLot.side_court_short`): on the
+    lot it was screened on and the lot it carries, and their second
+    readings, so a later re-screen of the plan keeps the mark."""
+    def marked(lot: QuadfitLot | None) -> QuadfitLot | None:
+        if lot is None:
+            return None
+        return dataclasses.replace(lot, side_court_short=True, second=marked(lot.second))
+
+    return dataclasses.replace(side, lot=marked(side.lot), screened_on=marked(side.screened_on))
 
 
 #: The checks that say a plan does not fit: the street-facing miss's own.
