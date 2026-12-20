@@ -242,6 +242,31 @@ async def test_no_property_tax_while_held_and_the_escrow_sized_on_the_propertys_
 
 
 @pytest.mark.asyncio
+@pytest.mark.integration
+async def test_no_tax_only_where_a_known_program_runs(session: AsyncSession) -> None:
+    """Steph 12-20 (FOLLOWUPS 307, Willamette Pointe in Woodburn): in a city
+    where no exemption program is known the deal pays its property tax, the
+    loan's "no tax" box notwithstanding, and says why. Portland's program
+    runs in Portland, so there it pays none."""
+    from app.models.deal import UseLine
+
+    escrow = {"months": 6, "tax_rate_pct": 1.0, "released_month": 12, "no_tax": True}
+    portland = await _deal(session, [FIRST], tax=D("25000"), senior={"tax_escrow": dict(escrow)},
+                           city="Portland")
+    assert await _tax_paid(session, portland) == 0
+    woodburn = await _deal(session, [FIRST], tax=D("25000"), senior={"tax_escrow": dict(escrow)},
+                           city="Woodburn")
+    assert await _tax_paid(session, woodburn) > D("25000")
+    assert woodburn["amount"]["Senior"] < portland["amount"]["Senior"]
+    # The escrow line says why (and the exemption panel does, when shown).
+    line = next(u for u in (await session.execute(select(UseLine).where(
+        UseLine.project_id == uuid.UUID(woodburn["projects"][0])))).scalars()
+        if u.label.endswith(" \u2014 Tax Escrow"))
+    assert "No property tax exemption program is known in Woodburn" in line.notes
+    assert "programs known: Portland, Eugene" in line.notes
+
+
+@pytest.mark.asyncio
 async def test_the_bond_rule_names_the_property_not_its_starting_name():
     """FOLLOWUPS 306: every new deal's property starts as "Default Project";
     messages use the property's own name instead."""

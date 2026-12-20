@@ -103,11 +103,13 @@ async def _deal(session: AsyncSession, properties: list[tuple[int, Decimal]],
                 found_money: dict[int, str] | None = None, reserve_back: bool = False,
                 senior: dict | None = None, funds: dict | None = None, computes: int = 2,
                 reserve_per_unit: int = 0, plan: dict | None = None,
-                tax: Decimal | None = None) -> dict:
+                tax: Decimal | None = None, city: str | None = None) -> dict:
     """A deal with the given properties under one set of loans, computed
     twice and run through the waterfall. Returns what the loans came to."""
     org, user = await seed_org(session)
     opp = await seed_opportunity(session, org, user, name=f"Issue {uuid.uuid4().hex[:6]}")
+    if city:
+        opp.city = city  # the property's city (FOLLOWUPS 307)
     dm, inputs, income, opex = await seed_deal_model_with_financials(session, opp, user)
     first = (await session.execute(select(Project).where(Project.scenario_id == dm.id))).scalar_one()
     _plain_costs(inputs)

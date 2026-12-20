@@ -652,9 +652,20 @@ async def _compute_project_cashflow(
     _expense_lines_with_tax = list(expense_lines)
     _own_tax = sum((_to_decimal(ln.annual_amount) for ln in _tax_lines
                     if _is_expense_line_active(ln, PeriodType.stabilized)), ZERO)
+    # Only where a known exemption program runs in the property's city
+    # (Steph 12-20, FOLLOWUPS 307): elsewhere the deal pays its tax.
+    _no_tax_warning: str | None = None
     if _tax_lines and _pays_no_property_tax(capital_modules):
-        _left_out = {id(ln) for ln in _tax_lines}
-        expense_lines = [ln for ln in expense_lines if id(ln) not in _left_out]
+        _covered, _place, _known = await _known_program_covers(session, deal_model, project)
+        if _covered:
+            _left_out = {id(ln) for ln in _tax_lines}
+            expense_lines = [ln for ln in expense_lines if id(ln) not in _left_out]
+        else:
+            _no_tax_warning = (
+                f"No property tax exemption program is known in {_place}, so the deal pays its "
+                "property tax even though a loan says the exemption reaches back to closing"
+                + (f" (programs known: {', '.join(_known)})." if _known else ".")
+            )
 
     # Build milestone_dates from ORM Milestone records, overlaying any stored in inputs
     orm_milestones = list((await session.execute(
@@ -726,6 +737,8 @@ async def _compute_project_cashflow(
         streams=streams, expense_lines=_expense_lines_with_tax, phases=phases,
         milestone_dates=milestone_dates,
     )
+    if _no_tax_warning and _aff_analysis is not None:
+        _aff_analysis.setdefault("warnings", []).insert(0, _no_tax_warning)
 
     # Look up previously computed NOI so auto-sizing uses the accurate value.
     # The estimate from _estimate_stabilized_noi_monthly misses escalation
@@ -823,7 +836,8 @@ async def _compute_project_cashflow(
     await _write_reserve_fund_lines(session, capital_modules, use_lines, project.id, phases)
     # A tax escrow raised with a loan until the tax exemption is granted
     # (FOLLOWUPS 285). Its size does not follow the loan's, so once is enough.
-    await _write_tax_escrow_lines(session, capital_modules, use_lines, project.id, own_tax=_own_tax)
+    await _write_tax_escrow_lines(session, capital_modules, use_lines, project.id, own_tax=_own_tax,
+                                  warning=_no_tax_warning)
     # A converting loan's fees for its pre-funded months, a cost at closing
     # (FOLLOWUPS 285 area 10). Written again once the loans are sized.
     await _write_prefunded_fee_lines(session, capital_modules, use_lines, project.id, phases)
@@ -3366,6 +3380,24 @@ def _tax_escrow_amount(module, use_lines: list, share: Decimal = ONE, own_tax: D
     return _whole_dollar(escrow.size(yearly_tax=yearly))
 
 
+async def _known_program_covers(session: AsyncSession, deal_model: Scenario,
+                                project: Project) -> tuple[bool, str | None, list[str]]:
+    """(covered, city, cities with a known program): whether one of the
+    organization's exemption programs runs in the property's city. A
+    property whose city is unknown is taken as covered (nothing to judge by)."""
+    from app.models.deal import Deal
+    from app.settings.affordable import load_affordable_config
+
+    place = await _property_place(session, project)
+    if not place:
+        return True, None, []
+    org_id = (await session.execute(
+        select(Deal.org_id).where(Deal.id == deal_model.deal_id))).scalar_one_or_none()
+    rule_sets, _bar = await load_affordable_config(session, org_id)
+    known = [str(p) for rule in rule_sets.values() for p in (rule.get("places") or [])]
+    return any(_aff_covers(rule, place) for rule in rule_sets.values()), place, known
+
+
 def _pays_no_property_tax(capital_modules: list) -> bool:
     """True when a loan on this property holds a tax escrow saying the
     exemption reaches back to closing (``tax_escrow.no_tax``)."""
@@ -3379,7 +3411,7 @@ def _pays_no_property_tax(capital_modules: list) -> bool:
 
 
 async def _write_tax_escrow_lines(session: AsyncSession, capital_modules: list, use_lines: list, project_id,
-                                  own_tax: Decimal = ZERO) -> None:
+                                  own_tax: Decimal = ZERO, warning: str | None = None) -> None:
     """Create, update or remove each loan's "<loan> — Tax Escrow" cost line
     (paid in at the loan's start, so the financing is sized to raise it)."""
     if not project_id:
@@ -3416,7 +3448,8 @@ async def _write_tax_escrow_lines(session: AsyncSession, capital_modules: list, 
         phase = _APS_TO_USE_PHASE.get(str(getattr(m, "active_phase_start", None) or ""), "acquisition")
         from_ms = getattr(m, "active_from_milestone_id", None)
         notes = (f"{_TAX_ESCROW_NOTE}: paid in at the loan's start and handed back when the exemption "
-                 "is granted (at the latest when the loan is paid off). Change it on the loan.")
+                 "is granted (at the latest when the loan is paid off). Change it on the loan."
+                 + (f" {warning}" if warning else ""))
         if existing is not None:
             # A split that followed the loan's shares as they moved asks for
             # another pass (a new line is written before sizing: no need).

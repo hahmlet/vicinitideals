@@ -2432,6 +2432,17 @@ NOI included, unless its own tax figure is set). The lines stay on the deal,
 as what the property would pay, and still size the escrow. The legacy scalar
 `property_tax_annual` (set only through the API) is not affected.
 
+*Only where a program is known* (Steph 12-20, FOLLOWUPS 307). The lines come
+out only when one of the organization's exemption programs (section 5.4)
+covers the property's city (`_known_program_covers`: the city recorded on
+its opportunity, else the one its address names; a program without
+`places` covers everywhere). In a known city no program covers (Willamette
+Pointe in Woodburn) the deal pays its tax and says why, naming the cities
+with a program, in the escrow line's note and first among the exemption
+panel's warnings. A property whose city is unknown is taken as covered, as
+before. On Willamette Pointe ($28,125 tax) the fixed-rate senior bonds go
+from $3,945,000 to $3,605,000.
+
 **Engine** (`app/engines/cashflow.py`): `_write_tax_escrow_lines` writes a
 cost line "<loan> — Tax Escrow" at the loan's start, before sizing, so the
 sources are sized to raise it (its size does not follow the loan's, so one
