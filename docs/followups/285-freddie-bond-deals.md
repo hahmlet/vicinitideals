@@ -615,7 +615,8 @@ AFTER THAT, in order:
      OM broker email (item 268); (d) variable-rate refinements (the escrow
      handed back at payoff, an index that moves year to year).
 5. The tax escrow (parked 12-17; STEPH 12-19, thirteenth question, picked
-   "Tax escrow"): BUILT 12-19 (d0d4e979e), release in progress.
+   "Tax escrow"): LIVE 12-19 (d0d4e979e, pushed 3e775a546): gate PASSED,
+   deployed, both acquisition templates re-seeded with it, live E2E 16/16.
    `source.tax_escrow` on a loan: months of the yearly tax the property
    would pay without its exemption (the lender's own tax figure, else a
    percent of the purchase price), or a set amount, and the month the
@@ -625,8 +626,7 @@ AFTER THAT, in order:
    `_write_tax_escrow_lines`, `_release_tax_escrows`). Drawer section,
    presets (amount stays with the deal), workbook column, FINANCIAL_MODEL
    2.33. Both acquisition templates carry it as a placeholder (6 months at
-   1% of price, back after 12; $30,000 on a $6M OM); they need re-seeding
-   with --replace after deploy. Limits: the escrow pays no tax (deal tax
+   1% of price, back after 12; $30,000 on a $6M OM); re-seeded 12-19. Limits: the escrow pays no tax (deal tax
    stays $0); an exemption that never comes (Freddie's partial
    prepayment, Guide 8.19) is not modelled.
 6. The outline's second proof, the CDC of Oregon working structure
