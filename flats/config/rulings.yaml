@@ -7022,7 +7022,11 @@
     (without a doubtful drive's or a freeway's lines) now takes its own
     driveway spacing answer (quadfit.with_driveway_spacing / _sans_row), so
     a frontage that clears on a line one reading drops never clears that
-    reading.
+    reading. 2026-12-19 (FOLLOWUPS 294): on the Oregon City, West Linn and
+    Milwaukie maps a private road drawn only with a line of no type counts
+    as having no line on it (2026-12-07-untyped-street-both-agree reads such
+    a line as a street the map omits), so it takes this reading too
+    (driveway_spacing.chain_private).
   source: lane proposal 2026-12-13 (unread-drive-2, FOLLOWUPS 247 (c)), coordinator confirmed 2026-12-17; not a Steph ruling
   encoded_in:
     - flats/geom/driveway_spacing.py

@@ -148,6 +148,49 @@ def test_a_public_street_the_map_leaves_out_is_not_read_as_private() -> None:
     assert "private" not in why
 
 
+OREGON_CITY = "or/clackamas/oregon-city"
+
+
+def _untyped_map(typed: bool = False, unlisted: int | None = 0):
+    # Oregon City's map draws the private road with "Unclassified - In Area,
+    # but not a valid street" (no type), or with a typed Local line.
+    return build(
+        [OREGON_CITY],
+        [FAR, SOUTH_ST],
+        ["other", ""],
+        ["", ""],
+        [SOUTH_ST],
+        [""],
+        [1700],
+        [0, 0 if typed else None],
+        unlisted=unlisted,
+        key="street_class_test",
+        untyped=[False, not typed],
+    )
+
+
+def test_a_private_road_the_map_draws_with_no_type_reads_as_private() -> None:
+    # FOLLOWUPS 294: 2026-12-07-untyped-street-both-agree reads a line drawn
+    # with no type as one the map omits, so the private-road reading takes it.
+    network = StreetNetwork.build([SOUTH_ST], ["AMES ST"])
+    answer, why = ds.read_lot(_edges(), [0.0], network, _untyped_map(), ds.rules_for(OREGON_CITY))
+    assert answer == ds.CLEAR, why
+    assert f"private road or drive read as local ({RULING})" in why
+
+
+def test_a_private_road_with_a_typed_line_keeps_the_map_reading() -> None:
+    chain = ds.frontage_chains(_edges(), (0.0,))[0]
+    assert not ds.chain_private(chain, _untyped_map(typed=True))
+    assert ds.chain_private(chain, _untyped_map())
+
+
+def test_a_map_read_as_drawn_keeps_an_untyped_line() -> None:
+    # A zone that reads its map as drawn (no omitted-street reading) keeps
+    # the untyped line as a line: not private, unread.
+    chain = ds.frontage_chains(_edges(), (0.0,))[0]
+    assert not ds.chain_private(chain, _untyped_map(unlisted=None))
+
+
 def test_washington_county_a_private_frontage_is_not_a_collector_or_arterial() -> None:
     # CDC 430-84.3 B(4)(c)(ii) reaches only a lot whose frontages are all
     # collectors or arterials; a private road is a road (ORS 368.001(6))
