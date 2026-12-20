@@ -1,7 +1,9 @@
 # 305. Eugene's property tax exemption for nonprofit-owned low-income rentals
 
 **Status:** BUILT 12-20 (589a0401e city pick + 719e015ab Eugene rule set),
-release in progress. Steph 12-20: "Like Portland" (capped homes pay no tax,
+LIVE 12-20 (deployed with 32c6be146; live E2E green; the settings-page
+E2E skips because the test user is not an org admin, the API test checks it).
+Steph 12-20: "Like Portland" (capped homes pay no tax,
 deal keeps the saving less rent given up; the city's "rent reflects the full
 value of the exemption" rule is not modelled) and utilities: use the Homes for
 Good schedule (found: 2026 Eugene multi-family + water/sewer/trash, effective
