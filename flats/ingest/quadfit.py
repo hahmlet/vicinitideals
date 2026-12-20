@@ -10229,6 +10229,7 @@ def _settled_once(
     """:func:`court_setback_settled`'s answer for one choice of front, and
     the answer with the hold off it was capped by."""
     off = _with_court_setback(False, lambda: run(designs))
+    off = spot_redrawn(designs, run, off)
     if not any(setback_held(p) for p in off):
         return off, off
     on = _with_court_setback(True, lambda: run(designs))
@@ -10241,6 +10242,81 @@ def _settled_once(
         r = by_key.get(p.design.key)
         out.append(r if r is not None and _shown_both(r) == _shown_both(p) else _court_held(p))
     return out, off
+
+
+#: Whether :func:`spot_redrawn` runs: off only for a test that wants the
+#: screen without it.
+SPOT_REDRAWN = True
+
+
+def spot_redraw_worth(p: Screened) -> bool:
+    """Whether ``p`` -- a plan's answer with the court-setback hold off --
+    might give way to the plan the hold-on screen draws (:func:`spot_redrawn`):
+    its map colour (the signed reading) YELLOW with the ground grade under its
+    spot among what holds it (CLOSER_LOOK_SLOPE), drawn, with no bind and
+    neither reading RED, in a place whose code keeps parking back from this
+    plan's street lines (:func:`court_setback_lines`, the hold on): only
+    there does the hold-on screen draw the plan anywhere else."""
+    views = (p.screening, p.signed)
+    if p.signed.colour is not flag_plan.Colour.yellow or "CLOSER_LOOK_SLOPE" not in getattr(p.signed, "reasons", ()):
+        return False
+    if not (p.drawing or {}).get("fits") or any(foundation_cap._red(x) or x.binds for x in views):
+        return False
+    return bool(_with_court_setback(True, lambda: court_setback_lines(p)))
+
+
+def spot_redraw_kept(p: Screened, r: Screened | None) -> Screened:
+    """``p``, or ``r`` -- the same plan from the screen with the court-setback
+    hold on -- where ``r`` passes everything ``p`` does and is GREEN: drawn,
+    its court clear of the setback, the signed reading GREEN, the other
+    reading no worse, no bind, no failed check ``p`` lacks, its steps with
+    room, nothing held that ``p`` did not hold, and what ``p`` held that ``r``
+    does not only what the spot reads (:data:`flats.ingest.passing_plan.
+    SPOT_HELD`: the ground grade, the doors' readings). The court-setback
+    redraw is then the other spot the passing-plan search would have taken
+    (Steph 2026-11-03, rulings.yaml 2026-11-03-green-plan-beats-yellow-preferred:
+    "If any layout passes every check, show green with that layout")."""
+    if r is None or not (r.drawing or {}).get("fits") or setback_held(r):
+        return p
+    if r.signed.colour is not flag_plan.Colour.green or _COLOUR[r.screening.colour] > _COLOUR[p.screening.colour]:
+        return p
+    if any(foundation_cap._red(x) or x.binds for x in (r.screening, r.signed)) or foundation_cap.stair_hits(r):
+        return p
+    if _fails(r) - _fails(p):
+        return p
+    held = passing_plan.held
+    if held(r.signed) - held(p.signed) or held(r.screening) - held(p.screening):
+        return p
+    if not (held(p.signed) - held(r.signed)) <= passing_plan.SPOT_HELD:
+        return p
+    return r
+
+
+def spot_redrawn(
+    designs: Sequence[Design], run: Callable[[Sequence[Design]], list[Screened]], off: list[Screened]
+) -> list[Screened]:
+    """``off`` -- the screen's answers with the court-setback hold off -- with
+    each plan YELLOW on the ground grade under its spot (:func:`spot_redraw_worth`)
+    screened again with the hold on, and that answer kept where it passes
+    every check ``off``'s does and is GREEN (:func:`spot_redraw_kept`).
+
+    The hold-on screen ranks the court's windows by the setback and may
+    stand the building elsewhere; a spot that reads flatter there is a
+    layout that passes every check, which the hold-off answer's own spot
+    searches (:mod:`flats.ingest.flatter`, :mod:`flats.ingest.passing_plan`)
+    did not list (rel22 move read, finding C: 1S2E15DD-02700, 5.29% on the
+    first spot, 4.71% on the redrawn one, against the 5% line). Before this,
+    a redraw that raised a colour was never taken (court-setback-2 finding
+    5); it is still not, but for this: a YELLOW only on its spot's grade to
+    the GREEN of a plan whose court the hold has cleared."""
+    if not SPOT_REDRAWN:
+        return off
+    keys = {p.design.key for p in off if spot_redraw_worth(p)}
+    if not keys:
+        return off
+    on = _with_court_setback(True, lambda: run([d for d in designs if d.key in keys]))
+    by_key = {r.design.key: r for r in on}
+    return [spot_redraw_kept(p, by_key.get(p.design.key)) if p.design.key in keys else p for p in off]
 
 
 def _fronts_on_offer(lot: QuadfitLot, s: Screened) -> tuple[float, ...]:
@@ -10282,7 +10358,9 @@ def court_setback_settled(
     a redraw that turns a plan RED on another check (findings 3 and 4: the
     searches with every window excluded) leaves it the YELLOW of the hold,
     and a redraw that would raise a colour (finding 5: 1S2E07DD-06900,
-    1S2E15DD-02700) is not taken.
+    1S2E15DD-02700) is not taken -- but for a plan YELLOW only on its spot's
+    grade whose redraw passes every check (:func:`spot_redrawn`, the rel22
+    move read's finding C: 1S2E15DD-02700 is GREEN on the redrawn spot).
 
     On a corner whose owner may name either street the front (Portland
     33.910, ``or/multnomah/portland/33.910/33.910.030.txt#L543-L544``: "If

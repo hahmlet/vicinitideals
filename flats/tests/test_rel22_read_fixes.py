@@ -194,3 +194,88 @@ def test_the_parallel_court_is_tried_for_the_red_reading_shown(monkeypatch) -> N
     asked.clear()
     assert q.parallel_court_checked([design], [FIRE_ROUTE], [FIRE_ROUTE], again=again) == [FIRE_ROUTE]
     assert asked == []
+
+
+# --- C. a YELLOW only on its spot's grade takes the hold-on redraw that passes ------
+#
+# 1S2E15DD-02700 (Portland CM2): with the court-setback hold off the plan
+# stands where the grade reads 5.29% against the 5% line (YELLOW,
+# CLOSER_LOOK_SLOPE); the hold-on screen draws the court clear of the setback
+# and the building about 17 ft east, at 4.71%, passing every check. A layout
+# that passes every check shows GREEN (Steph 2026-11-03).
+
+from flats.ingest import passing_plan as pp  # noqa: E402
+from flats.score import flags as flag_plan  # noqa: E402
+from flats.tests.test_passing_plan import THERE, _held, green  # noqa: E402, F401
+
+SLOPE = "CLOSER_LOOK_SLOPE"
+
+
+def _sloped(s):
+    return _held(s, "SLOPE-GRADE", reason=SLOPE)
+
+
+@pytest.fixture
+def lined(monkeypatch):
+    """A place whose code keeps parking back from the plan's street line."""
+    monkeypatch.setattr(q, "court_setback_lines", lambda s: ((0.0, 0.0, 80.0, 0.0, 10.0),))
+    monkeypatch.setattr(q, "setback_held", lambda s: False)
+
+
+def test_only_a_yellow_held_on_its_spots_grade_is_redrawn(green, lined, monkeypatch) -> None:  # noqa: F811
+    p = _sloped(green)
+    assert p.signed.colour is Colour.yellow and SLOPE in p.signed.reasons
+    assert q.spot_redraw_worth(p)
+    assert not q.spot_redraw_worth(green)
+    assert not q.spot_redraw_worth(_held(green, "DENSITY-MIN", reason="CLOSER_LOOK_MIN_DENSITY"))
+    undrawn = dataclasses.replace(p, drawing=None)
+    assert not q.spot_redraw_worth(undrawn)
+    # Where the place keeps no parking back from a street line, the hold-on
+    # screen is the hold-off one: nothing to redraw.
+    monkeypatch.setattr(q, "court_setback_lines", lambda s: ())
+    assert not q.spot_redraw_worth(p)
+
+
+def test_the_redraw_that_passes_every_check_is_kept(green, lined) -> None:  # noqa: F811
+    p = _sloped(green)
+    r = dataclasses.replace(green, drawing=THERE)
+    assert q.spot_redraw_kept(p, r) is r
+    # Still on the grade, or held on anything the first spot was not: kept out.
+    assert q.spot_redraw_kept(p, _sloped(r)) is p
+    assert q.spot_redraw_kept(p, _held(r, "DENSITY-MIN", reason="CLOSER_LOOK_MIN_DENSITY")) is p
+    assert q.spot_redraw_kept(p, None) is p
+    assert q.spot_redraw_kept(p, dataclasses.replace(r, drawing=None)) is p
+
+
+def test_a_first_spot_held_on_more_than_its_spot_keeps_its_yellow(green, lined) -> None:  # noqa: F811
+    """What the redraw sheds must be only what the spot reads
+    (passing_plan.SPOT_HELD): a YELLOW also held on a reading of the lot is
+    not lifted by a redraw that, somehow, does not carry it."""
+    p = _held(_sloped(green), "ACCESS-DRIVEWAY-SPACING-UNREAD", reason="DRIVEWAY_SPACING_UNREAD")
+    r = dataclasses.replace(green, drawing=THERE)
+    assert not ({"DRIVEWAY_SPACING_UNREAD"} <= pp.SPOT_HELD)
+    assert q.spot_redraw_kept(p, r) is p
+
+
+def test_a_redraw_whose_court_the_hold_still_catches_is_not_kept(green, lined, monkeypatch) -> None:  # noqa: F811
+    p = _sloped(green)
+    r = dataclasses.replace(green, drawing=THERE)
+    monkeypatch.setattr(q, "setback_held", lambda s: True)
+    assert q.spot_redraw_kept(p, r) is p
+
+
+def test_only_the_spot_held_plans_are_screened_again_with_the_hold_on(green, lined) -> None:  # noqa: F811
+    p = _sloped(green)
+    r = dataclasses.replace(green, drawing=THERE)
+    asked: list = []
+
+    def run(some):
+        asked.append((q._COURT_SETBACK.get(), [d.key for d in some]))
+        return [r]
+
+    assert q.spot_redrawn([p.design], run, [p]) == [r]
+    assert asked == [(True, [p.design.key])]
+    asked.clear()
+    assert q.spot_redrawn([green.design], run, [green]) == [green]
+    assert asked == []
+    assert flag_plan.Colour.green is r.signed.colour
