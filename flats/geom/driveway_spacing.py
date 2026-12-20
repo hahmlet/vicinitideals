@@ -2923,10 +2923,9 @@ def private_cross_class(
     (Cornelius: every local reading there is held). With ``on``, the
     frontage's class: None too where the entry holds no figure for a drive
     on it from an intersection of that class, since the screen cannot tell
-    a code that sets none from a figure not held (unincorporated Clackamas
-    County: Roadway Standards Table 2-1 spaces a local access 25 ft from an
-    existing roadway, a figure its entry does not hold), and the strictest
-    class is kept."""
+    a code that sets none from a figure not held, and the strictest class
+    is kept. (Unincorporated Clackamas County was held so until its entry
+    took Table 2-1's 25 ft from an existing roadway, FOLLOWUPS 303.)"""
     if not private_cross(others, ends):
         return None
     if rules.private_class is not None:

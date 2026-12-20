@@ -32,6 +32,7 @@ pytestmark = pytest.mark.unit
 HILLSBORO = "or/washington/hillsboro"
 PORTLAND = "or/multnomah/portland"
 CLACKAMAS = "or/clackamas/_unincorporated"
+TUALATIN = "or/clackamas/tualatin"
 RULING = "2026-12-19-private-drive-corner-read-lowest"
 RUN_WORDS = "lot line running past the street's end read by that street"
 
@@ -246,16 +247,19 @@ def test_an_industrial_entry_keeps_the_strictest_class_where_the_drive_may_be_in
 
 
 def test_an_entry_holding_no_figure_from_that_class_keeps_the_strictest() -> None:
-    # Unincorporated Clackamas County spaces a local access 25 ft from an
-    # existing roadway (Roadway Standards Table 2-1), a figure its entry
-    # does not hold: a private drive read as local would clear the frontage
-    # of every corner, so the strictest class is kept.
-    rules = ds.rules_for(CLACKAMAS)
-    network, ends = _cross_case(CLACKAMAS, 1800)
+    # Tualatin's Table 75-1 holds a local drive from arterial and collector
+    # intersections only: a private drive read as local would clear the
+    # frontage of every corner, so the strictest class is kept.
+    # (Unincorporated Clackamas County was held so until its entry took
+    # Table 2-1's 25 ft from an existing roadway, FOLLOWUPS 303.)
+    rules = ds.rules_for(TUALATIN)
+    network, ends = _cross_case(TUALATIN, 1800)
     assert ds.private_cross_class(network, [1], rules, ends) == "local"
     assert ds.private_cross_class(network, [1], rules, ends, on="local") is None
     hills = ds.rules_for(HILLSBORO)
     assert ds.private_cross_class(network, [1], hills, ends, on="local") == "local"
+    clack = ds.rules_for(CLACKAMAS)
+    assert ds.private_cross_class(network, [1], clack, ends, on="local") == "local"
 
 
 def test_chain_private_before_the_lane_reads_no_line_past_the_end() -> None:

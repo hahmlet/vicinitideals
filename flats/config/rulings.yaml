@@ -10802,7 +10802,11 @@
     flags move from unread to clear: Portland 15, Clackamas unincorporated 10,
     Washington County 4, Beaverton 2, Cornelius 2, Hillsboro 2, Canby 1,
     Gresham 1. No lot moves to blocked; a measured miss stays YELLOW
-    (2026-11-09-busy-road-driveway-spacing-yellow).
+    (2026-11-09-busy-road-driveway-spacing-yellow). 2026-12-20 (FOLLOWUPS 303,
+    lane clack-drive-25): the unincorporated Clackamas County entry now holds
+    Table 2-1's 25 ft from an existing access or roadway (roadway.220.txt#L28-L29,
+    L38-L39) for a local or connector drive, so a private drive corner there
+    reads local and holds the drive 25 ft, as every other street does.
   source: coordinator call 2026-12-19 (lane drive-spacing-unread, sizer-greens lead 1); not a Steph ruling
   encoded_in:
     - flats/geom/driveway_spacing.py
