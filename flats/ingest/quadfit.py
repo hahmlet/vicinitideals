@@ -257,7 +257,7 @@ from flats.ingest.flatter import (
     _no_worse,
     flatter_checked,
 )
-from flats.ingest import load_rows, passing_plan, porch, side_drive, stair_slide
+from flats.ingest import door_spot, load_rows, passing_plan, porch, side_drive, stair_slide
 from flats.ingest.normalize import zone_for
 from flats.ingest.turned import turned_checked
 from flats.ingest.wall_openings import wall_opening_gap, wall_openings_checked
@@ -5817,6 +5817,11 @@ class Screened:
     #: as first drawn, whole, where the moved one is not GREEN on its doors
     #: (rel21b move read, finding 2).
     strip_moved: bool = False
+    #: Whether :mod:`flats.ingest.door_spot` stood this plan elsewhere (its
+    #: doors toward a street, or its side-street court's end to the street).
+    #: :func:`foundation_checked` then also reads the plan as first drawn,
+    #: whole, where the moved one is not GREEN.
+    door_moved: bool = False
 
 
 def spared(got: Sequence[Screened]) -> list[Screened]:
@@ -9016,13 +9021,22 @@ def court_end_checked(s: Screened) -> Screened:
     or the court stood elsewhere may still answer it. A plan that shows no
     court to measure is held too -- nothing showed the court reaching
     anything. Never moves a lot toward GREEN."""
-    from shapely.geometry import Polygon
-
     if s.screening.triage is not Triage.green and s.signed.triage is not Triage.green:
         return s
+    source = court_end_source(s)
+    return s if source is None else court_end_held(s, source)
+
+
+def court_end_source(s: Screened) -> str | None:
+    """Why :func:`court_end_checked` holds ``s`` -- the hold's wording, on
+    the drawing ``s`` carries -- or None where its court's end meets what
+    feeds it (or it is fed no way this reads), whatever ``s``'s colour.
+    Read on a candidate drawing too (:mod:`flats.ingest.door_spot`)."""
+    from shapely.geometry import Polygon
+
     feed = court_end_feed(s)
     if feed is None:
-        return s
+        return None
     kind, lines = feed
     width = drive_width(s.rules, s.design.parking.lane_width_ft)
     narrow = s.rules.get("driveway_lane_narrow_ft")
@@ -9054,14 +9068,14 @@ def court_end_checked(s: Screened) -> Screened:
 
         opening = opening_on(lines)
         if lines and opening + COURT_END_TOL_FT >= width:
-            return s
+            return None
         if kind == "rear alley":
             # Straight out the court's far edge, over the lot's own ground.
             behind = AlleyStretch.of(_aisle_runs(s.lot), width, RUN_PROBE_FT, out_ft=ALLEY_OUT_FT)
             if behind is not None and court_on_stretch(
                 Polygon(ring), Polygon(court), behind, ground=ground
             ):
-                return s
+                return None
         source = (
             f"the court is fed off the {what}; its drawn aisle meets that line along "
             f"{opening:.1f} ft; the narrowest drive allowed here is {width:g} ft"
@@ -9078,9 +9092,9 @@ def court_end_checked(s: Screened) -> Screened:
             if fronts and via + COURT_END_TOL_FT >= width:
                 held = front_feed_yard_held(s, fronts, width)
                 if held is None:
-                    return s
+                    return None
                 source = held
-    return court_end_held(s, source)
+    return source
 
 
 def court_end_held(s: Screened, source: str) -> Screened:
@@ -12366,6 +12380,20 @@ def _screen_lot_once(
             won, lot, terrain, fitter, rules=rules, policy=policy, relief=relief,
             step_deg=step_deg, roads=roads,
         )
+        # The doors drawn toward a street, where the code makes them face
+        # one and the first drawing stood them off every street (sizer lead
+        # 3, ENTRANCE-DRAWN); and a side-street court stood where its drive
+        # is proven and its end meets the street (lead 5, ACCESS-COURT-END).
+        # Before anything below reads the drawing again; both holds are read
+        # once more at the end, on the drawing finally kept.
+        won = door_spot.doors_placed(
+            won, lot, fitter, terrain, rules=rules, policy=policy, relief=relief,
+            step_deg=step_deg, roads=roads,
+        )
+        won = door_spot.court_end_placed(
+            won, lot, fitter, terrain, rules=rules, policy=policy, relief=relief,
+            step_deg=step_deg, roads=roads,
+        )
         # Only on the second screen of a plan YELLOW on its doors' spot alone
         # (FOLLOWUPS 267, :func:`foundation_checked`): stood where they read
         # clear, if the fit lists such a spot.
@@ -12657,7 +12685,9 @@ def foundation_checked(
     (:attr:`Screened.strip_moved`) that is not GREEN after all of that is
     read again as first drawn: screened whole with no strip move and put
     through all of the above, and that answer kept where its colour is the
-    better (rel21b move read, finding 2). Each answer is one plan's own.
+    better (rel21b move read, finding 2). A plan :mod:`flats.ingest.door_spot`
+    stood elsewhere (:attr:`Screened.door_moved`) is read again as first
+    drawn the same way. Each answer is one plan's own.
     """
     if terrain is None:
         return got
@@ -12772,6 +12802,21 @@ def foundation_checked(
             # rulings.yaml 2026-11-03-green-plan-beats-yellow-preferred).
             # Nothing of one plan is mixed into the other.
             with strip_placing_off():
+                (first,) = _screen_lot_plain(
+                    lot, [design], rules=rules, policy=policy, relief=relief, step_deg=step_deg,
+                    roads=roads, terrain=terrain,
+                )
+                other = answered(design, first)
+            if _colour_rank(other) > _colour_rank(answer):
+                answer = other
+        if getattr(s, "door_moved", False) and _colour_rank(answer) < _GREEN_RANK:
+            # The plan stood elsewhere for its doors or its court's end
+            # (flats.ingest.door_spot) and not GREEN there: the plan as first
+            # drawn is read too, the same way, and kept where its colour is
+            # the better (doors-court-end trial: 1S122CD08900's door spot
+            # went RED on the six-step cap, its first plan YELLOW on the
+            # doors alone; rulings.yaml 2026-11-10-side-door-fit-yellow).
+            with door_spot.placing_off():
                 (first,) = _screen_lot_plain(
                     lot, [design], rules=rules, policy=policy, relief=relief, step_deg=step_deg,
                     roads=roads, terrain=terrain,
