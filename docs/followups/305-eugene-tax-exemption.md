@@ -1,11 +1,13 @@
 # 305. Eugene's property tax exemption for nonprofit-owned low-income rentals
 
-**Status:** Steph 12-20 picked "Eugene's tax exemption" (after 304 went live).
-Waiting on public data (Duet errands G1-G3 queued 12-20; the Duet session was
-offline, message queued). Code part built on branch finance/freddie-juniors,
-not yet released: `affordable.pick_rule` gives each property the rule set
-naming its own city (FOLLOWUPS 304 added `places`; Portland NPLTE =
-["Portland"]).
+**Status:** BUILT 12-20 (589a0401e city pick + 719e015ab Eugene rule set),
+release in progress. Steph 12-20: "Like Portland" (capped homes pay no tax,
+deal keeps the saving less rent given up; the city's "rent reflects the full
+value of the exemption" rule is not modelled) and utilities: use the Homes for
+Good schedule (found: 2026 Eugene multi-family + water/sewer/trash, effective
+2026-01-01). Steph supplied the Eugene FAQ (2026-06-12) and Resolution 5459;
+Duet G1-G3 cancelled. Sources in docs/reference/. Bond templates still carry
+$0 tax (no_tax) in Eugene as in Portland.
 
 **Why.** Churchill Village (Eugene) now gets "not judged by Portland's limits"
 and the bond tax check warns that no homes are shown set aside. A Eugene rule
