@@ -10721,3 +10721,111 @@
     - flats/config/reason_cites.yaml
     - flats/config/jurisdictions/or/clackamas/gladstone.yaml
     - app/api/routers/ui_flats.py
+
+- id: 2026-12-19-pdx-front-max-settled-miss-red-coordinator-call
+  kind: ruling
+  date: 2026-12-19
+  scope:
+    county: multnomah
+    city: portland
+    zones: [RM1, RM2, RM3, RM4, RX, CI1, CE]
+  question: >-
+    Portland's maximum front setback in the multi-dwelling zones (Table 120-4,
+    held only on a transit street or in a Pedestrian District, PCC
+    33.120.220.C.1, or/multnomah/portland/33.120/33.120.220.txt#L76-L117) and
+    in CE (33.130.215.C.2.c-d, 33.130/33.130.215.txt#L84-L92) was held YELLOW
+    on every miss, never failed (holds-pdx 2026-12-05), because an open porch
+    counts with the facade (120: #L86-L96; 130: C.2.e, #L93-L101) and the
+    code sometimes lets the applicant pick the street. Where the city's maps
+    leave the applicant no choice of street, and the drawn building (after
+    the slide and window search) stands beyond the maximum on an owed
+    street, is the lot RED?
+  ruling: >-
+    COORDINATOR CALL (worker pdx-corner-reads), not a Steph ruling; Steph may
+    overrule. RED. The pod has no porch (Steph 2026-11-08,
+    2026-11-08-no-porch-end-door; Oregon City, Tigard and Sandy's porch reds
+    rest on the same fact), so the porch is no way out, and where the code's
+    own words fix the owed street nothing is left to the applicant. Settled
+    means: in a Pedestrian District (the lot inside one, not just touching),
+    every street of a one-street or corner lot, or the highest-classed
+    streets of a through or three-street lot where the map ranks them
+    TRANSIT over CLEAR; outside every district, on a lot whose every street
+    the map reads TRANSIT or CLEAR, the one transit street, or two meeting at
+    a corner (RM; CE: one or two transit streets, corner or not). An owed
+    street must be a transit street on every reading (not a Regional
+    Transitway alone, which may be a Regional Trafficway, 33.910.030). Never
+    settled beside a lot line that may be an unmeasured transit street, and
+    in RM never on a lot not read an ordinary lot (flag lots are exempt,
+    C.2.a, #L138-L139). Every other miss stays held (YELLOW). Two limits
+    the coordinator should weigh: the combined-facade credit for existing
+    buildings (33.120.220.C.1.a(2)) is not given, because FLATS ignores
+    existing buildings by design (Steph 2026-10-14); and the RED rests on
+    the drawn plan after the screen's own search (slide, pull, and the
+    window search within the maximum, quadfit.front_max_checked), which is
+    not exhaustive, so a placement the search did not try could still meet
+    the maximum (a false RED, never a false GREEN). The same drawn-plan
+    rule already fails CM2/CM3 corner misses.
+  effect: >-
+    Trial on the rel23 inputs (1 process on LXC 137, 2026-12-19) of the
+    112 lead lots carrying MEASURE-FRONT-MAX-STREET (79 alone, 33 with the
+    drive flag): 21 turn RED on the maximum front setback (RM1 9, RM2 4,
+    RM3 1, RM4 1, CE 6; misses of 6.7 to 594 ft past the cap, one of
+    0.55 ft at 1S2E09BD  -03800 RM1); one more turns RED on foundation
+    steps, a check the lot reached for the first time (1S1E12CA  -00400
+    CE); 8 turn GREEN, where the settled fail let the window search find a
+    placement within the maximum on the owed street; 73 stay held by
+    MEASURE-FRONT-MAX-STREET (choice of street left open, a MAYBE line,
+    a Regional Transitway, a flag lot, a lot only touching a district) and
+    5 by MEASURE-TOLERANCE.
+  source: worker call 2026-12-19 (lane pdx-corner-reads, FOLLOWUPS 247(e)), for the coordinator to confirm
+  encoded_in:
+    - flats/config/jurisdictions/or/multnomah/portland.yaml
+    - flats/rules/fields.py
+    - flats/score/screen.py
+    - flats/ingest/quadfit.py
+    - flats/geom/pdx_transit.py
+
+- id: 2026-12-19-pdx-drive-setback-street-class-and-transit-coordinator-call
+  kind: ruling
+  date: 2026-12-19
+  scope:
+    county: multnomah
+    city: portland
+    zones: [CM2, CM3, CE, CX]
+  question: >-
+    PCC 33.130.215.B.1.b sets a street setback, and bars vehicle access
+    through it, "on the portion of the site that is across a local service
+    street from an RF through RM2 or RMP zone", and says "The setbacks do not
+    apply ... on or within 100 feet of a transit street"
+    (or/multnomah/portland/33.130/33.130.215.txt#L19-L30). Until now every
+    street was taken as a local service street and the 100 ft was not read.
+    May the screen read the street's class off the city's Transportation
+    System Plan traffic classes (a street ranked above Local Service bars
+    nothing; 33.910.030, 33.910/33.910.030.txt#L985-L986,L995-L996), and
+    free a drive crossing that lies on or within 100 ft of the lot's own
+    transit street line (the TSP transit map; 33.910/33.910.030.txt#L1014-L1017)?
+  ruling: >-
+    COORDINATOR CALL (worker pdx-corner-reads), not a Steph ruling; Steph may
+    overrule. Yes, on the tight side: an unread street class is Local
+    Service; the 100 ft is measured from the lot's own street lot line on
+    the transit street (the street's edge, so never further than the code's
+    distance, 33.930.030.B, 33.930/33.930.030.txt#L11-L12); a transit street
+    the lot does not front frees nothing, nor does a Regional Transitway
+    alone (it may be a Regional Trafficway). A crossing is freed only where
+    the whole stretch of barred street line it meets lies within the 100 ft.
+  effect: >-
+    Trial on the rel23 inputs (1 process on LXC 137, 2026-12-19) of the
+    144 lead lots carrying MEASURE-DRIVE-SETBACK-STREET (111 alone, 33 with
+    MEASURE-FRONT-MAX-STREET): the drive flag lifts on 103 of them; 80 of
+    the 111 turn GREEN (CM2 57, CE 20, CM3 3), almost all with the court
+    or drive entering a local street within 100 ft of the corner transit
+    street, the rest entering a street ranked above Local Service or read
+    clear across. 30 stay held (a drive crossing that is not freed, an
+    unranked street, or nothing drawn). The bar is still never failed:
+    a drive wholly barred stays YELLOW (one lead lot, 1N2E32DA  -00400 CE,
+    would qualify; not worth a RED rule).
+  source: worker call 2026-12-19 (lane pdx-corner-reads, FOLLOWUPS 247(e)), for the coordinator to confirm
+  encoded_in:
+    - flats/config/access_setback.yaml
+    - flats/geom/access_setback.py
+    - flats/ingest/quadfit.py
