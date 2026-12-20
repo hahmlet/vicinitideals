@@ -39,7 +39,9 @@
 # County 25 ft, Tualatin 40 ft on one property, Washington County 10 ft from
 # Point B for separated approaches; Fairview 50 ft, FMC 19.162.020(G)(1);
 # West Linn's Local Commercial Street 50 ft, TSP Table 15): the pod has one
-# driveway, and the neighbours' driveways are not mapped. On every class
+# driveway, and the neighbours' driveways are not mapped (Clackamas County's
+# same 25 ft from an existing ROADWAY is held, as a rule from intersections:
+# FOLLOWUPS 303). On every class
 # above a local street a printed driveway-to-driveway figure bars the
 # frontage. Steph 2026-12-10 (rulings.yaml
 # 2026-12-10-neighbour-driveway-gap-flag): a gap to a NEIGHBOUR's driveway
@@ -265,6 +267,29 @@ jurisdictions:
         cite: Roadway Standards 220.3 Table 2-1 note **, access placed a minimum of 100 feet from any intersection with an arterial roadway, measured centerline to centerline
         quote: or/clackamas/_unincorporated/roadway.220.txt#L52
         quote_also: or/clackamas/_unincorporated/roadway.220.txt#L29
+      # FOLLOWUPS 303 (lane clack-drive-25, 2026-12-20). Table 2-1's Local and
+      # Connector rows print "25**" (#L38-L39), "measured from the proposed
+      # centerline to the centerline of an existing access or roadway"
+      # (#L28-L29): every street meeting the frontage street, whatever its
+      # class, holds the drive 25 ft (an arterial's 100 ft above is the
+      # larger). A private road or drive is an "existing access" in the
+      # code's own words and a corner by Steph's
+      # 2026-12-05-private-drive-is-a-corner, so it reads as local here
+      # (2026-12-19-private-drive-corner-read-lowest), 25 ft too. Before this
+      # row the screen spaced a local drive from arterials only. Table 2-2
+      # (outside the UGB, #L41-L48) is not read: those lots are red on the
+      # UGB ruling before spacing is asked. A drive that cannot get 25 ft
+      # anywhere on the frontage is a measured miss: YELLOW with the access
+      # flag (2026-11-09-busy-road-driveway-spacing-yellow; 220.4(c), #L70-L74,
+      # lets a parcel's only access comply "to the extent feasible", the
+      # engineer's call the flag names).
+      - driveway_on: [local, connector]
+        cross: [local, connector, collector]
+        figure_ft: 25
+        basis: centreline
+        cite: Roadway Standards 220.3 Table 2-1, minimum access spacing inside the UGB, Connector and Local 25 feet, measured from the proposed centerline to the centerline of an existing access or roadway
+        quote: or/clackamas/_unincorporated/roadway.220.txt#L38-L39
+        quote_also: or/clackamas/_unincorporated/roadway.220.txt#L28-L29
     street_end:
       cite: Roadway Standards 220.3 Table 2-1, spacing measured from the proposed centerline to the centerline of an existing access or roadway; note **, access a minimum of 100 feet from any intersection with an arterial roadway
       quote: or/clackamas/_unincorporated/roadway.220.txt#L52
