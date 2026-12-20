@@ -30,6 +30,7 @@ pytestmark = pytest.mark.unit
 HILLSBORO = "or/washington/hillsboro"
 PORTLAND = "or/multnomah/portland"
 RULING = ds.PARTIAL_RULING
+END_RUN = "street's end read by that street"  # drive-spacing-unread wording
 PRIVATE_RULING = "2026-12-13-private-road-frontage-read-local"
 
 FAR = LineString(((X0 - 3000, Y0 + 3000), (X0 - 2000, Y0 + 3000)))
@@ -85,7 +86,9 @@ def test_a_private_drive_stopping_short_reads_on_its_stretch() -> None:
     # the first 60 ft of a 100 ft frontage and stops. Before: unread.
     answer, why = _read(HILLSBORO, _street(60.0), 1700)
     assert answer == ds.CLEAR, why
-    assert RULING in why and PRIVATE_RULING in why
+    # rel25: drive-spacing-unread's end-run reading (same stretch, same
+    # answer) can now name the reading instead of this ruling.
+    assert PRIVATE_RULING in why or (RULING in why and END_RUN in why)
 
 
 def test_a_classed_street_ending_partway_reads_on_its_stretch() -> None:
@@ -93,7 +96,7 @@ def test_a_classed_street_ending_partway_reads_on_its_stretch() -> None:
     # the street, a Local Road on the map, runs beside 60 of the 100 ft.
     answer, why = _read(HILLSBORO, _street(60.0), 1500, tsp_rank=0)
     assert answer == ds.CLEAR, why
-    assert RULING in why and "local" in why
+    assert (RULING in why or END_RUN in why) and "local" in why
 
 
 def test_the_same_frontage_wholly_beside_the_street_is_the_ordinary_reading() -> None:
