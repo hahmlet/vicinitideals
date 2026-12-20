@@ -1,8 +1,8 @@
 # 304. Bond templates on a real OM: four gaps (Churchill Village test, 12-20)
 
-**Status:** Steph 12-20 picked "All four". BUILT 12-20 (5c93b5fd5), release
-in progress (gate, deploy, re-seed both acquisition templates with --replace,
-live E2E). Steph 12-20 steer, mid-build: the engine models the term of the
+**Status:** Steph 12-20 picked "All four". LIVE 12-20 (5c93b5fd5, pushed 97a28e4f4): gate
+PASSED, deployed, both acquisition templates re-seeded (no_tax, hold 10),
+live E2E 16/16. Steph 12-20 steer, mid-build: the engine models the term of the
 initial financing, not exits or what follows; so the "sale price still counts
 the tax" piece was taken out. Churchill after the fixes: senior $19,025,000,
 sponsor piece $1,204,422, escrow $102,062, no tax charged, 122 months, tax
