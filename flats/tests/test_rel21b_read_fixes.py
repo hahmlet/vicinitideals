@@ -183,8 +183,11 @@ def test_the_strip_search_marks_the_plan_it_moves_and_stands_still_when_off(corp
 def _reading(colour: Colour, *, fits: bool, binds: tuple[str, ...], triage: Triage, side: bool = True):
     view = SimpleNamespace(colour=colour, triage=triage, binds=tuple(SimpleNamespace(check=b) for b in binds))
     facts = SimpleNamespace(entrance_side_fit=(26.84, 29.84) if side else None, landlocked=False)
-    return SimpleNamespace(signed=view, screening=view, fit=SimpleNamespace(fits=fits),
-                           lot=SimpleNamespace(facts=facts))
+    # No building strip stands (slack below zero): no court miss for the L and
+    # parallel courts to answer, so the swap is the reason shown and nothing
+    # else (the court miss's mark: test_rel22_read_fixes).
+    fit = SimpleNamespace(fits=fits, court_across_ft=None, slack_ft=-1.0)
+    return SimpleNamespace(signed=view, screening=view, fit=fit, lot=SimpleNamespace(facts=facts))
 
 
 #: The street-facing miss: RED on the fit, if signed YELLOW on its variance.
