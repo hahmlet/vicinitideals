@@ -10258,7 +10258,7 @@ def spot_redraw_worth(p: Screened) -> bool:
     plan's street lines (:func:`court_setback_lines`, the hold on): only
     there does the hold-on screen draw the plan anywhere else."""
     views = (p.screening, p.signed)
-    if p.signed.colour is not flag_plan.Colour.yellow or "CLOSER_LOOK_SLOPE" not in p.signed.reasons:
+    if p.signed.colour is not flag_plan.Colour.yellow or "CLOSER_LOOK_SLOPE" not in getattr(p.signed, "reasons", ()):
         return False
     if not (p.drawing or {}).get("fits") or any(foundation_cap._red(x) or x.binds for x in views):
         return False
