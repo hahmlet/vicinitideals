@@ -753,7 +753,7 @@ AFTER THAT, in order:
    E2E deal's loans fill their own gaps with no lender test, so nothing
    needs to move there; movement is proven by the engine tests).
    STEPH 12-19 (twelfth question) picked "Variable-rate bond template":
-   BUILT 12-19 (82a178322), release in progress. Data only:
+   LIVE 12-19 (82a178322, pushed 90138e224; installed in rockwood-cdc; prod E2E 15/15). Data only:
    `scripts/templates/agency_bond_deal_variable.json` = the fixed agency
    bond template with the senior floating (SIFMA 3.00% + 0.10%, 5-year cap
    at 5.00% costing 1%, 125% escrow, 0.20% liquidity fee, tested at rate +
