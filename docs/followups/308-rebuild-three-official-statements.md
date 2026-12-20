@@ -1,7 +1,6 @@
 # 308. Rebuild the other three Freddie official statements
 
-**Status:** offered 12-20 after Steph asked how many fully documented Freddie
-deals had been tested. Waits on Steph's pick.
+**Status:** Steph 12-20 picked "All three". In progress: answer keys being extracted from the three statements.
 
 **What.** Of the four official statements in
 `C:\Users\Steph\Downloads\Credit Enhanced\` (each with sources and uses to the
