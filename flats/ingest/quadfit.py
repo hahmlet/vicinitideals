@@ -12643,12 +12643,23 @@ def foundation_checked(
             if _colour_rank(judged) > _colour_rank(answer):
                 answer, rows, street = judged, "judged", True
 
-        def again(d: Design) -> Screened:
+        def one(here: QuadfitLot, d: Design) -> Screened:
             (got,) = _screen_lot_plain(
-                lot, [d], rules=rules, policy=policy, relief=relief, step_deg=step_deg,
+                here, [d], rules=rules, policy=policy, relief=relief, step_deg=step_deg,
                 roads=roads, terrain=terrain,
             )
             return got
+
+        def again(d: Design) -> Screened | tuple[Screened, Screened]:
+            # A lot screened with a doubtful private drive and without it,
+            # the worse kept (drive_reading): each reading its own, so each
+            # meets the six-step cap before the worse is kept
+            # (passing_plan.passing_spot; rel23 move read, 32E04DC01100). An
+            # applicant's choice between the readings (second_better) keeps
+            # the better, which the cap on the kept one already answers.
+            if lot.second is not None and not lot.second_better:
+                return one(dataclasses.replace(lot, second=None), d), one(lot.second, d)
+            return one(lot, d)
 
         # A plan YELLOW only on its doors' spot: another spot that passes
         # every check wins (FOLLOWUPS 267; Steph 2026-11-03, rulings.yaml
@@ -12656,7 +12667,9 @@ def foundation_checked(
         # the rows the answer was read by.
         def passed(x: Screened, rows: str, street: bool) -> Screened:
             with reading(rows, street):
-                return passing_plan.passing_spot(x, again=again, cap=lambda y: _capped(y, terrain))
+                return passing_plan.passing_spot(
+                    x, again=again, cap=lambda y: _capped(y, terrain), worse=_worse,
+                )
 
         answer = passed(answer, rows, street)
         if spare is not None and _colour_rank(answer) < _GREEN_RANK:

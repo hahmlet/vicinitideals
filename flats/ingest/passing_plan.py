@@ -218,14 +218,29 @@ def _ring(s: Any) -> Any:
     return (s.drawing or {}).get("building")
 
 
-def passing_spot(s: Any, *, again: Callable[[Any], Any], cap: Callable[[Any], Any]) -> Any:
+def passing_spot(
+    s: Any,
+    *,
+    again: Callable[[Any], Any],
+    cap: Callable[[Any], Any],
+    worse: Callable[[Any, Any], Any] | None = None,
+) -> Any:
     """``s`` -- :func:`flats.ingest.quadfit.foundation_checked`'s answer --
     or, where it is YELLOW only on its spot (:func:`may_clear`) or RED only
     on its doors (:func:`red_on_doors`), the plan screened again
     (``again(design)``, the whole screen with :func:`spot_pass` on) and
     capped (``cap``), where that passes every check outright
     (:func:`passes_outright`) at another spot -- or, for a RED first
-    answer, fails nothing there (:func:`opens_yellow`): YELLOW."""
+    answer, fails nothing there (:func:`opens_yellow`): YELLOW.
+
+    On a lot screened twice, with a doubtful private drive and without it
+    (:func:`flats.ingest.quadfit.drive_reading`, the worse kept), ``again``
+    answers each reading on its own (a tuple), and each is capped before
+    ``worse`` keeps one. Comparing them before the cap let a reading that
+    stayed at the first spot, GREEN only until its doors were read, stand
+    beside a moved reading whose drive needs the doubtful drive: the moved
+    one was kept and capped, the other never met the cap (rel23 move read,
+    32E04DC01100, a false GREEN; fg-private-road-302)."""
     if s.design.stairs is not None and s.design.stairs.spot:
         return s  # stood on one spot read door by door (stair_slide): no other is open to it
     red = red_on_doors(s)
@@ -233,9 +248,15 @@ def passing_spot(s: Any, *, again: Callable[[Any], Any], cap: Callable[[Any], An
         return s
     with spot_pass(red=red) as searched:
         alt = again(s.design)
-    if not searched.moved or alt is None:
+    readings = tuple(alt) if isinstance(alt, (tuple, list)) else (alt,)
+    if not searched.moved or not readings or any(a is None for a in readings):
         return s
-    cur = cap(alt)
+    if len(readings) > 1 and worse is None:
+        return s  # two readings and no way to keep the worse: nothing is taken
+    cur = cap(readings[0])
+    for other in readings[1:]:
+        assert worse is not None
+        cur = worse(cur, cap(other))
     if _ring(cur) == _ring(s):
         return s
     if not passes_outright(cur, s) and not (red and opens_yellow(cur, s)):
@@ -247,6 +268,7 @@ def passing_spot(s: Any, *, again: Callable[[Any], Any], cap: Callable[[Any], An
         "first_colour": s.signed.colour.value,
         "first_held": sorted(held(s.signed)),
         "first_building": _ring(s),
+        "readings": len(readings),
         "ruling": RULING,
     }
     return dataclasses.replace(cur, foundation=facts)
