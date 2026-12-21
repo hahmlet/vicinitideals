@@ -2505,9 +2505,17 @@ def _allowance(basis: str, half_width: float) -> float:
 #: ``each``): its street lines in order, its answer, and the intersections a
 #: driveway there keeps off -- ``(station along those lines, feet from it the
 #: driveway's near side stands at least)`` -- or None where they were not
-#: read, so no spot on it is known to clear.
+#: read, so no spot on it is known to clear -- and, where the frontage was
+#: read on a stretch of itself alone (:func:`partial_reading`, a line past a
+#: street's end :func:`trim_end_runs` cut back), the frontage's whole lines,
+#: else None: a drive meeting those lines off the stretch stands where the
+#: spacing is not read (:func:`span_clear`; rel24 read, finding 1). A row
+#: written before that fourth item (three items) reads as None.
 FrontageAt = tuple[
-    tuple[tuple[float, float, float, float], ...], str, "tuple[tuple[float, float], ...] | None"
+    tuple[tuple[float, float, float, float], ...],
+    str,
+    "tuple[tuple[float, float], ...] | None",
+    "tuple[tuple[float, float, float, float], ...] | None",
 ]
 
 
@@ -2557,11 +2565,102 @@ def spot_clear(each: Sequence[FrontageAt], at: tuple[float, float], width_ft: fl
             best = (off, got, path)
     if best is None or best[0] > SPOT_LINE_FT:
         return False
-    _, (_, answer, needs), path = best
+    _, got, path = best
+    answer, needs = got[1], got[2]
     if answer != CLEAR or needs is None:
         return False
     here = path.project(Point(at))
     return all(abs(here - station) - width_ft / 2.0 >= feet - 1e-6 for station, feet in needs)
+
+
+#: Drafting slack on a drive's width where its mouth must lie on a read
+#: stretch (:func:`span_clear`), feet: not a code figure. The stretch's ends
+#: are found foot by foot (:func:`partial_reading`), so half a foot parts
+#: them from a drawn line by drafting alone.
+SPAN_SLACK_FT = 0.5
+
+
+def _path(lines: Sequence[tuple[float, float, float, float]]) -> Any:
+    from shapely.geometry import LineString
+
+    return LineString([(lines[0][0], lines[0][1]), *((x2, y2) for _, _, x2, y2 in lines)])
+
+
+def cut_frontages(each: Sequence[FrontageAt]) -> bool:
+    """Whether any frontage of ``each`` answers :data:`CLEAR` on a stretch of
+    itself alone (:data:`FrontageAt`'s fourth item): the lot's clear then
+    holds only for a drive whose mouth lies on that stretch
+    (:func:`span_clear`)."""
+    return any(len(got) > 3 and got[3] and got[1] == CLEAR for got in each)
+
+
+def span_clear(each: Sequence[FrontageAt], mouth: Any, width_ft: float) -> bool | None:
+    """Whether a drive whose mouth is ``mouth`` (a shapely line along the lot
+    line where the drawn drive meets it) stands where a clear spacing reading
+    holds it (rel24 read, finding 1):
+
+    * True on a whole frontage (not cut to a stretch) that answers
+      :data:`CLEAR`, as every such frontage has been read: some spot on it
+      clears, and the drive's own spot is not asked there;
+    * on a frontage read on a stretch of itself alone (:func:`partial_reading`,
+      :func:`trim_end_runs`), True only where ``width_ft`` of the mouth (all
+      of it where shorter; :data:`SPAN_SLACK_FT` less) lies on the stretch,
+      within :data:`SPOT_LINE_FT` of its line and never past its ends, and
+      that span keeps every distance the frontage's spacing asks (its near
+      side that far from each intersection's station, as :func:`spot_clear`);
+    * False on a frontage that does not answer clear, or whose distances were
+      not read, or off the stretch of a cut one;
+    * None where the mouth lies on no frontage at all (an alley, a private
+      road's access line): nothing here reads it.
+
+    Stricter than :func:`spot_clear`, whose centre may stand
+    :data:`SPOT_LINE_FT` past a stretch's end; the relief at the top of a "T"
+    is not taken."""
+    from shapely.geometry import Point
+
+    if mouth is None or mouth.is_empty or mouth.length <= 0:
+        return None
+    best: tuple[float, FrontageAt] | None = None
+    for got in each:
+        whole = got[3] if len(got) > 3 and got[3] else got[0]
+        if not whole:
+            continue
+        off = _path(whole).distance(mouth)
+        if best is None or off < best[0]:
+            best = (off, got)
+    if best is None or best[0] > SPOT_LINE_FT:
+        return None
+    got = best[1]
+    lines, answer, needs = got[0], got[1], got[2]
+    if answer != CLEAR:
+        return False
+    if not (len(got) > 3 and got[3]):
+        return True
+    if needs is None or not lines:
+        return False
+    path = _path(lines)
+    on = mouth.intersection(path.buffer(SPOT_LINE_FT, cap_style="flat"))
+    if on.is_empty or on.length <= 0:
+        return False
+    want = min(width_ft, mouth.length) - SPAN_SLACK_FT
+    if want <= 0:
+        return False
+    for piece in getattr(on, "geoms", [on]):
+        stations = [path.project(Point(c)) for c in piece.coords]
+        lo, hi = min(stations), max(stations)
+        if hi - lo < want - 1e-6:
+            continue
+        # The drive's near edge ``x`` along the stretch: inside the mouth's
+        # span, and clear of every station by its distance on its side.
+        tries = {lo, hi - want}
+        for station, feet in needs:
+            tries.update({station + feet, station - feet - want})
+        for x in sorted(tries):
+            if x < lo - 1e-6 or x + want > hi + 1e-6:
+                continue
+            if all(x >= station + feet - 1e-6 or x + want <= station - feet + 1e-6 for station, feet in needs):
+                return True
+    return False
 
 
 def chain_answer(
@@ -2701,6 +2800,13 @@ def read_lot(
                 private_read.add(i)
     # A frontage read past the street's end (by its class, or as a private
     # road): its drive is placed only on the part beside the street.
+    # ``whole_of`` keeps each frontage so cut, whole: a drive drawn onto it
+    # off the part is not cleared (:func:`span_clear`).
+    whole_of: dict[int, tuple[tuple[float, float, float, float], ...]] = {}
+
+    def lines_of(chain: Sequence[Edge]) -> tuple[tuple[float, float, float, float], ...]:
+        return tuple((e.x1, e.y1, e.x2, e.y2) for e in chain)
+
     for i in sorted(run_on | private_read):
         cut = trim_end_runs(chains[i], cmap)
         if cut is None:
@@ -2708,6 +2814,8 @@ def read_lot(
             run_on.discard(i)
             private_read.discard(i)
         else:
+            if lines_of(cut) != lines_of(chains[i]):
+                whole_of[i] = lines_of(chains[i])
             chains[i] = cut
     maybe_industrial: set[int] = set()
     if rules.industrial is not None:
@@ -2754,6 +2862,7 @@ def read_lot(
                 maybe_industrial.add(i)
                 continue
             partial[i] = sum(e.length_ft for e in chain)
+            whole_of[i] = lines_of(chain)
             chains[i] = stretch
             classes[i] = part_cls
             if on_private:
@@ -2770,11 +2879,12 @@ def read_lot(
             if each is not None:
                 each.extend(
                     (
-                        tuple((e.x1, e.y1, e.x2, e.y2) for e in chain),
+                        lines_of(chain),
                         UNREAD if c is None else BLOCKED if c in rules.applies.busy else CLEAR,
                         (),
+                        whole_of.get(i),
                     )
-                    for chain, c in zip(chains, classes)
+                    for i, (chain, c) in enumerate(zip(chains, classes))
                 )
             if not any(
                 c is not None and c not in rules.applies.busy
@@ -2848,9 +2958,10 @@ def read_lot(
             answer = UNREAD if held else finals[i] if i in kept else BLOCKED
             found = needs_of[i]
             each.append((
-                tuple((e.x1, e.y1, e.x2, e.y2) for e in chain),
+                lines_of(chain),
                 answer,
                 None if found is None else tuple(found),
+                whole_of.get(i),
             ))
 
     finals = list(answers)

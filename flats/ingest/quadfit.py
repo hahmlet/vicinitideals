@@ -8693,6 +8693,107 @@ def drive_street_checked(s: Screened, lot: QuadfitLot) -> Screened:
     return dataclasses.replace(s, screening=red(s.screening), signed=red(s.signed))
 
 
+DRIVE_SPOT = "ACCESS-DRIVEWAY-SPACING-UNREAD"
+
+
+def drive_spot_checked(s: Screened, lot: QuadfitLot) -> Screened:
+    """``s`` held out of GREEN where the lot's driveway spacing clears only
+    on a stretch of a frontage and the drawn drive meets the lot line off
+    that stretch (rel24 move read, finding 1; fg-drive-spot-313).
+
+    A frontage a street runs beside for only part of its length is read on
+    that stretch alone (:func:`flats.geom.driveway_spacing.partial_reading`,
+    lane proposal 2026-12-19-driveway-spacing-part-frontage: "the driveway's
+    spot must lie on it"), and a lot line running past a street's end is cut
+    back to the part beside the street
+    (:func:`flats.geom.driveway_spacing.trim_end_runs`). The lot's spacing
+    then reads clear, but only for a drive placed there: off the stretch no
+    street line runs beside the lot and the spacing is not read. So where any
+    frontage clears on such a stretch, every drive the drawn plan needs from
+    a street to its parking -- the moved corner plan's ``drive``, else the
+    lane or the court run out to the street (:func:`_front_drives`) -- is read
+    where it meets the street line
+    (:func:`flats.geom.driveway_spacing.span_clear`): on a whole frontage that
+    reads clear it stands as before; on a cut one its width must lie on the
+    stretch and keep the stretch's distances. A drive meeting no frontage the
+    spacing read (an alley) stands only where a whole frontage reads clear.
+    Any other drive, or none drawn, and the lot is YELLOW on
+    DRIVEWAY_SPACING_UNREAD, never RED on this alone, never moved toward
+    GREEN. The mirrored plan is not tried: there is no such search, and
+    YELLOW is the cautious answer. A lot with no frontage so cut, or not
+    shown GREEN, is not asked."""
+    import shapely
+    from shapely.geometry import Polygon
+
+    if not _shown_green(s):
+        return s
+    each = tuple(lot.driveway_spacing_at or ())
+    if not driveway_spacing.cut_frontages(each):
+        return s
+    whole_clear = any(got[1] == driveway_spacing.CLEAR and not (len(got) > 3 and got[3]) for got in each)
+    plan = s.drawing
+    lines = _drive_lines(s, lot)
+    off: list[str] = []
+    runs: tuple[Any, ...] = ()
+    if plan and plan.get("fits"):
+        ring = plan.get(side_drive.KEY)
+        if ring and len(ring) >= 4:
+            shape = Polygon(ring)
+            runs = (shape if shape.is_valid else shape.buffer(0),)
+        else:
+            runs = _front_drives(s, lot, plan)
+    if not plan or not plan.get("fits"):
+        off.append("no fitting plan drawn")
+    elif not runs or not lines["streets"]:
+        off.append("no drive drawn from the parking to a street line")
+    else:
+        from shapely.geometry import LineString
+
+        from flats.fit.front_drive import DRIVE_FT, LINE_FT, _poly, _width
+
+        street = shapely.union_all([LineString(((a, b), (c, d))) for a, b, c, d in lines["streets"]])
+        building = _poly(plan.get("building"))
+        lane_w = _width(_poly(plan.get("lane")), building) if building is not None else None
+        wide = max(lane_w or lines["width_ft"] or DRIVE_FT, driveway_spacing.PASS_APRON_FT)
+        for run in runs:
+            mouth = shapely.line_merge(street.intersection(run.buffer(LINE_FT)))
+            parts = [g for g in shapely.get_parts(mouth) if g.geom_type == "LineString" and g.length >= 1.0]
+            if not parts:
+                off.append("a drive meets no street line")
+                continue
+            for part in parts:
+                got = driveway_spacing.span_clear(each, part, wide)
+                if got is None and whole_clear:
+                    continue
+                if got is not True:
+                    c = part.interpolate(0.5, normalized=True)
+                    off.append(
+                        f"the drive meets the lot line {part.length:.0f} ft wide at ({c.x:.0f}, {c.y:.0f}) "
+                        + ("on no frontage the spacing read" if got is None else "off the stretch the spacing cleared")
+                    )
+    if not off:
+        return s
+    flag = flag_plan.Flag(
+        DRIVE_SPOT,
+        flag_plan.LOT,
+        screen_mod.DRIVEWAY_SPACING_UNREAD,
+        source=(
+            "the driveway spacing clears only on a stretch of a frontage (a street beside part of it, "
+            f"{driveway_spacing.PARTIAL_RULING}, or a lot line past a street's end), and the drawn plan's "
+            "drive does not stand on that stretch: " + "; ".join(dict.fromkeys(off))
+        ),
+    )
+
+    def ask(x: Screening) -> Screening:
+        code = screen_mod.DRIVEWAY_SPACING_UNREAD
+        reasons = x.reasons if code in x.reasons else (*x.reasons, code)
+        triage = Triage.yellow if x.triage is Triage.green else x.triage
+        flags = x.flags if any(f.code == flag.code for f in x.flags) else (*x.flags, flag)
+        return dataclasses.replace(x, triage=triage, reasons=reasons, flags=flags)
+
+    return dataclasses.replace(s, screening=ask(s.screening), signed=ask(s.signed))
+
+
 STREET_THROUGH = "MEASURE-STREET-THROUGH-LOT"
 
 
@@ -12609,6 +12710,9 @@ def _screen_lot_once(
         won = court_end_checked(won)
         # Parking no drive reaches from any street line (drive-to-side-line).
         won = drive_street_checked(won, lot)
+        # A spacing cleared on a stretch of a frontage holds only for a drive
+        # drawn on it (rel24 read, finding 1).
+        won = drive_spot_checked(won, lot)
         # A court held only as an L must stand drawn as one (FOLLOWUPS 4(a)).
         won = l_court_checked(won)
         # A lane through a street setback the code bars access through
