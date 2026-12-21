@@ -1416,7 +1416,17 @@ the property manager's 1% incentive fee paid from Available Cash Flow
 behind the Subordinate Bonds, which at the assumed rents take the whole
 share) and Paddock's issuer fee floor and cap (1.5 bp of $67M is $10,050; it
 pays $10,000). Not entered: the incentive fee's $2,500 a month floor with the
-management fee, which never binds at these rents. Paddock's printed uses foot
+management fee, which never binds at these rents.
+
+A fifth rebuild (`tests/engines/test_os_rebuild_nyc_pact.py`) checks the first
+closing with a large taxable series: NYC HDC Housing Impact Bonds 2025 C/D
+(PACT Metro North and Ocean Hill/Stuyvesant Gardens, Freddie Mac standby
+enhancement on about 90% of each property's loans). Each loan entered at its
+printed all-in rate with the 0.20% servicing fee on original principal as a
+yearly fee: five years of interest, then the forty-year level payment, the
+flat fee, the balance at the sale, and the $2,943,589 Revenue Account deposit
+(one month's interest plus one level payment) all match. The statement
+discloses no budget, rents or tax credit equity, so only the loans are checked. Paddock's printed uses foot
 one dollar over its printed sources; the rebuild carries the dollar.
 
 ### 2.22 Limits across all the loans together (Dec 2026, FOLLOWUPS 285)
