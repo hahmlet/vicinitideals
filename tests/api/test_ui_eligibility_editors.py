@@ -479,7 +479,7 @@ async def test_debt_edit_form_renders_annual_fee_rows(
             {"label": "Credit enhancement fee", "rate_pct": 0.45, "basis": "outstanding",
              "counts_in_coverage": True},
             {"label": "Servicing fee", "rate_pct": 0.22, "basis": "original",
-             "counts_in_coverage": False},
+             "counts_in_coverage": False, "min_annual": 500.0, "max_annual": 10000.0},
         ],
         "loan_cost": {"all_in_tic_pct": 6.61, "all_in_with_fees_pct": 7.28,
                       "arbitrage_yield_pct": 6.5, "nic_pct": 6.5, "average_coupon_pct": 6.5,
@@ -500,6 +500,10 @@ async def test_debt_edit_form_renders_annual_fee_rows(
     assert 'name="source_fee_label_0"' in html and 'value="Credit enhancement fee"' in html
     assert 'name="source_fee_rate_1"' in html and 'value="0.22"' in html
     assert 'name="source_fee_rate_4"' in html  # five rows offered
+    # FOLLOWUPS 309: the yearly dollar floor and cap come back; none is blank.
+    assert 'data-testid="fee-min-1" value="500"' in html
+    assert 'data-testid="fee-max-1" value="10000"' in html
+    assert 'data-testid="fee-min-0" value=""' in html
     assert "All-in with yearly fees" in html and "7.280%" in html
 
     resp = await client.get(
@@ -941,7 +945,7 @@ async def test_debt_edit_form_renders_junior_bond_terms(
         "leftover_cash": {
             "share_pct": 75, "share_of": "pool", "pays": "interest",
             "fee_after": {"label": "Administrator fee", "annual_amount": 55000.0,
-                          "growth_pct": 3.0, "cumulative": True},
+                          "growth_pct": 3.0, "cumulative": True, "revenue_pct": 1.0},
         },
         "leftover_cash_fee_paid": {"label": "Administrator fee", "total": "111650",
                                    "by_year": ["55000", "56650"]},
@@ -973,6 +977,8 @@ async def test_debt_edit_form_renders_junior_bond_terms(
     assert "checked" not in box[:box.index(">")]
     assert 'name="source_leftover_fee_label"' in html and 'value="Administrator fee"' in html
     assert 'name="source_leftover_fee_amount"' in html and 'value="55000"' in html
+    box = html[html.index('data-testid="lc-fee-revenue-pct"'):]
+    assert 'value="1.0"' in box[:box.index(">")]  # FOLLOWUPS 309
     box = html[html.index('data-testid="lc-fee-cumulative"'):]
     assert "checked" in box[:box.index(">")]
     paid = html[html.index('data-testid="lc-fee-paid"'):]

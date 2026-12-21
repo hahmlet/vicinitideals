@@ -1554,6 +1554,7 @@ async def _compute_project_cashflow(
             _exit_series_idx,
             equity_first=_q(equity_required),
             extra=_found_money_by_idx,
+            revenue=[_to_decimal(r.effective_gross_income) for r in cash_flow_rows],
         )
     )
 

@@ -289,6 +289,9 @@ class EquityInputs:
     fracs_by_period: dict = field(default_factory=lambda: defaultdict(dict))
     equity_first: dict = field(default_factory=dict)
     found_money: dict = field(default_factory=lambda: defaultdict(dict))
+    #: {project id: {period: effective gross income}}, for a fee behind a
+    #: leftover-cash loan that is a percent of income.
+    revenue: dict = field(default_factory=lambda: defaultdict(dict))
 
 
 async def load_equity_inputs(scenario_id: UUID, session: AsyncSession) -> EquityInputs | None:
@@ -297,7 +300,8 @@ async def load_equity_inputs(scenario_id: UUID, session: AsyncSession) -> Equity
     rows = (
         await session.execute(
             select(CashFlow.project_id, CashFlow.period, CashFlow.net_cash_flow,
-                   CashFlow.period_type, CashFlow.debt_service)
+                   CashFlow.period_type, CashFlow.debt_service,
+                   CashFlow.effective_gross_income)
             .where(CashFlow.scenario_id == scenario_id)
             .order_by(CashFlow.project_id, CashFlow.period)
         )
@@ -312,8 +316,9 @@ async def load_equity_inputs(scenario_id: UUID, session: AsyncSession) -> Equity
         ).scalars()
     )
     inp = EquityInputs(modules=modules)
-    for pid, period, ncf, ptype, ds in rows:
+    for pid, period, ncf, ptype, ds, egi in rows:
         inp.ncf.setdefault(pid, []).append((period, Decimal(str(ncf or 0))))
+        inp.revenue[pid][period] = Decimal(str(egi or 0))
         inp.debt_service[pid][period] = Decimal(str(ds or 0))
         if str(getattr(ptype, "value", ptype)) == "exit":
             inp.exit_period.setdefault(pid, period)
@@ -434,6 +439,7 @@ def project_equity(
     eq = equity_series(
         [v for _, v in series], funders_in_stack_order(mods, fracs, caps), exit_idx,
         equity_first=inp.equity_first.get(pid, _ZERO), parts=parts, extra=extra,
+        revenue=[inp.revenue.get(pid, {}).get(p, _ZERO) for p in periods],
     )
     return list(zip(periods, eq, strict=True))
 

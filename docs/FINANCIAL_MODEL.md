@@ -1133,6 +1133,7 @@ lender, and the rates are settings. Engine `app/engines/loan_fees.py`.
 | `basis` | `outstanding` (balance at the start of the month), `original` (face amount) | `outstanding` |
 | `counts_in_coverage` | true / false | true |
 | `applies` | `always`, `until_conversion`, `from_conversion`: read only on a loan that converts (§2.31) | `always` |
+| `min_annual` / `max_annual` | dollars a year (FOLLOWUPS 309): the month's charge is held between a twelfth of each, e.g. an issuer fee of 1.5 bp, at least $500, never over $10,000. A floor above the cap drops the floor. The loan's sizing keeps the plain rate | none |
 
 **Defaults change nothing.** No list, or an empty one, charges nothing and
 never enters the fee math; the DBC rebuild and every engine test pass
@@ -1364,7 +1365,7 @@ All default to today's behaviour: a loan without them is paid exactly as
 | `share_of: "pool"` | `share_pct` is a share of the month's WHOLE leftover cash, shared with the other pool loans: this loan may take up to `pool × share − what was already paid ahead of it this month`. Default: a share of the cash reaching the loan |
 | `pays: "interest"` | only interest is paid from cash; principal is repaid at sale. Default: interest, then principal |
 | `cumulative: false` | interest not paid in its month lapses. Default true: it builds up and is caught up |
-| `fee_after` | `{label, annual_amount, growth_pct, growth_years, cumulative}`: a yearly fee paid right behind this loan and ahead of the next one. A twelfth of the year's amount is due each month from the month the loan funds; it grows `growth_pct` a year (for `growth_years` years; blank = every year). An unpaid month lapses unless `cumulative` |
+| `fee_after` | `{label, annual_amount, growth_pct, growth_years, cumulative, revenue_pct}`: a yearly fee paid right behind this loan and ahead of the next one. A twelfth of the year's amount is due each month from the month the loan funds; it grows `growth_pct` a year (for `growth_years` years; blank = every year). `revenue_pct` (FOLLOWUPS 309, at most 25) adds that percent of the month's effective gross income, e.g. a property manager's 1% incentive fee; with no amount the fee is only that percent. An unpaid month lapses unless `cumulative` |
 
 **The pool.** The month's leftover cash (after scheduled debt service and,
 in the waterfall, found money) is fixed before any junior is paid. Each pool
@@ -1409,9 +1410,13 @@ discount, Class B sized to its par (part of it issued in kind for the
 purchase rights), the senior payments by bond year and the balance owed when
 the ten years end. Entering a long bond with a short sinking fund: give the
 amortizing phase a long term (the bond's), or the remaining balance falls due
-as a scheduled payment at the end of the phase. Not enterable: the property
-manager's 1% incentive fee paid from Available Cash Flow (Elliot, Paddock)
-and an issuer fee's yearly dollar cap (Paddock). Paddock's printed uses foot
+as a scheduled payment at the end of the phase. Entered since FOLLOWUPS 309:
+the property manager's 1% incentive fee paid from Available Cash Flow
+(Elliot, behind Class A, paid in full; Paddock, with the asset manager fee
+behind the Subordinate Bonds, which at the assumed rents take the whole
+share) and Paddock's issuer fee floor and cap (1.5 bp of $67M is $10,050; it
+pays $10,000). Not entered: the incentive fee's $2,500 a month floor with the
+management fee, which never binds at these rents. Paddock's printed uses foot
 one dollar over its printed sources; the rebuild carries the dollar.
 
 ### 2.22 Limits across all the loans together (Dec 2026, FOLLOWUPS 285)

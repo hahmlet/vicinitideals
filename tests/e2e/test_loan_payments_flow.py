@@ -229,6 +229,9 @@ def test_debt_drawer_annual_fees_roundtrip(logged_in_page: Page, base_url: str) 
     page.fill(f'{_D} input[name="source_fee_rate_1"]', "0.22")
     page.select_option(f'{_D} select[name="source_fee_basis_1"]', "original")
     page.uncheck(f'{_D} input[name="source_fee_counts_1"]')
+    # FOLLOWUPS 309: a yearly dollar floor and cap on the first fee.
+    page.fill(f'{_D} [data-testid="fee-min-0"]', "500")
+    page.fill(f'{_D} [data-testid="fee-max-0"]', "10000")
     page.fill(f'{_D} input[name="hold_term_years"]', "35")
     page.click(f'{_D} button[type="submit"]')
     wait_for_htmx(page)
@@ -241,6 +244,9 @@ def test_debt_drawer_annual_fees_roundtrip(logged_in_page: Page, base_url: str) 
     assert page.locator(f'{_D} select[name="source_fee_basis_1"]').input_value() == "original"
     assert page.locator(f'{_D} input[name="source_fee_counts_0"]').is_checked()
     assert not page.locator(f'{_D} input[name="source_fee_counts_1"]').is_checked()
+    assert page.locator(f'{_D} [data-testid="fee-min-0"]').input_value() == "500"
+    assert page.locator(f'{_D} [data-testid="fee-max-0"]').input_value() == "10000"
+    assert page.locator(f'{_D} [data-testid="fee-min-1"]').input_value() == ""
 
     page.fill(f'{_D} input[name="source_fee_rate_1"]', "")
     page.click(f'{_D} button[type="submit"]')
@@ -501,6 +507,7 @@ def test_debt_drawer_junior_bond_terms_roundtrip(logged_in_page: Page, base_url:
     page.fill(f'{_D} [data-testid="lc-fee-label"]', "Administrator fee")
     page.fill(f'{_D} [data-testid="lc-fee-amount"]', "55000")
     page.fill(f'{_D} [data-testid="lc-fee-growth"]', "3")
+    page.fill(f'{_D} [data-testid="lc-fee-revenue-pct"]', "1")  # FOLLOWUPS 309
     # The two marks behind the sponsor earnings table.
     assert not page.locator(f'{_D} [data-testid="lc-fee-to-sponsor"]').is_checked()
     assert not page.locator(f'{_D} [data-testid="held-by-sponsor"]').is_checked()
@@ -532,6 +539,7 @@ def test_debt_drawer_junior_bond_terms_roundtrip(logged_in_page: Page, base_url:
     amount = page.locator(f'{_D} [data-testid="lc-fee-amount"]').input_value()
     assert amount.replace(",", "") == "55000"
     assert float(page.locator(f'{_D} [data-testid="lc-fee-growth"]').input_value()) == 3
+    assert float(page.locator(f'{_D} [data-testid="lc-fee-revenue-pct"]').input_value()) == 1
     assert not page.locator(f'{_D} [data-testid="lc-fee-cumulative"]').is_checked()
     assert page.locator(f'{_D} [data-testid="lc-fee-to-sponsor"]').is_checked()
     assert page.locator(f'{_D} [data-testid="held-by-sponsor"]').is_checked()

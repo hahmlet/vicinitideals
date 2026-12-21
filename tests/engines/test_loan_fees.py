@@ -83,7 +83,35 @@ def test_fee_follows_the_balance_or_the_face_and_skips_prefunded_months() -> Non
     assert last["Servicing fee"] == first["Servicing fee"] == D("1000000") * D("0.22") / 1200
 
 
-class _Phase:
+@pytest.mark.unit
+def test_a_fee_can_have_a_yearly_dollar_floor_and_cap() -> None:
+    """FOLLOWUPS 309: an issuer fee of 1.5 bp of the bonds, at least $500
+    and at most $10,000 a year, charged a twelfth a month."""
+    issuer = {"label": "Issuer fee", "rate_pct": 0.015, "basis": "original"}
+    fee, = fees_from_source({"annual_fees": [{**issuer, "min_annual": 500, "max_annual": "10000"}]})
+    assert (fee.min_annual, fee.max_annual) == (D("500"), D("10000"))
+    # $100M of bonds: $15,000 a year at the rate, held to $10,000.
+    assert fee.bounded(D("100000000") * fee.monthly_rate) == D("10000") / 12
+    # $2M: $300 a year, raised to $500.
+    assert fee.bounded(D("2000000") * fee.monthly_rate) == D("500") / 12
+    # $40M: $6,000, inside both.
+    assert fee.bounded(D("40000000") * fee.monthly_rate) == D("40000000") * fee.monthly_rate
+    # No bounds, blank, zero or a floor above the cap: today's fee.
+    plain, = fees_from_source({"annual_fees": [{**issuer, "min_annual": "", "max_annual": 0}]})
+    assert (plain.min_annual, plain.max_annual) == (None, None)
+    crossed, = fees_from_source({"annual_fees": [{**issuer, "min_annual": 20000, "max_annual": 10000}]})
+    assert (crossed.min_annual, crossed.max_annual) == (None, D("10000"))
+
+    sched = build_loan_schedule(
+        principal=D("100000000"), phases=[{"start_loan_month": 0, "end_loan_month": None,
+                                           "carry_type": "pi", "rate_pct": 6, "amort_term_years": 30}],
+        n_months=24, base_rate_pct=6, base_amort_years=30, terms=PaymentTerms(),
+    )
+    charges = fees_by_loan_month(sched, lambda m: "pi", D("100000000"), (fee,))
+    assert sum(a for m in range(12) for _, a in charges[m]) == pytest.approx(D("10000"))
+
+
+class _Phase:
     def __init__(self, period_type, months):
         self.period_type = period_type
         self.months = months

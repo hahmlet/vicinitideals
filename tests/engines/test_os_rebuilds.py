@@ -26,10 +26,12 @@ servicing fee (0.67%, as in the Crenshaw rebuild); the Conventional Loan's
 rate and term; the Class B coupon. Each Class A coupon is inferred from its
 debt service reserve, exactly one year of interest.
 
-Not entered (the app has no setting for it): the property manager's 1%
-incentive fee paid from Available Cash Flow (Elliot and Paddock), and the
-Paddock issuer fee's $10,000 yearly cap. Paddock's two properties are one
-property here: the statement splits no source or use by property except the
+Entered since FOLLOWUPS 309 (Steph 12-20: "Add both"): the property
+manager's 1% incentive fee paid from Available Cash Flow (Elliot, behind
+Class A; Paddock, with the asset manager fee behind the Subordinate Bonds),
+and the Paddock issuer fee's $500 floor and $10,000 yearly cap. Not entered:
+the incentive fee's $2,500 a month floor with the management fee, which
+never binds at these rents. Paddock's two properties are one property here: the statement splits no source or use by property except the
 capital work, and pools the cash under one definition.
 """
 from __future__ import annotations
@@ -83,6 +85,9 @@ class Closing:
     fee_growth: int
     fee_after: str               # "a" (behind Class A interest) or "b" (behind Class B)
     in_kind: str = field(default="")   # use label of the Class B issued in kind
+    incentive_after: str = ""    # where the manager's 1% incentive fee sits, if apart
+    fee_revenue_pct: int = 0     # the incentive fee folded into the fee above
+    issuer_fee_bounds: tuple[int, int] | None = None   # ($ floor, $ cap) a year
 
 
 ELLIOT = Closing(
@@ -108,6 +113,8 @@ ELLIOT = Closing(
     # Page 25: $75,000 growing 3%, after the Bonds and BOTH subordinate classes.
     fee_label="Project Administrator fee", fee_annual=75000, fee_growth=3, fee_after="b",
     in_kind="Project Administrator Fee (Class B Bonds)",
+    # Page 25: 1% of Project Revenues, after the Bonds and Class A.
+    incentive_after="a",
 )
 
 EVERGREEN = Closing(
@@ -156,9 +163,13 @@ PADDOCK = Closing(
     conventional="1800000", class_a="17770000", class_a_rate="6.875",
     class_a_discount="324658", class_a_reserve="Series 2025 Class A Debt Service Reserve Fund",
     class_b="13585000", share_pct=75, issuer_fee_pct=0.015,
-    # Page 24: $75,000 a project, fixed, after the Bonds and the Subordinate Bonds.
-    fee_label="Asset Manager fee", fee_annual=150000, fee_growth=0, fee_after="b",
+    # Page 24: $75,000 a project, fixed, and the manager's 1% of Project
+    # Revenues, both after the Bonds and the Subordinate Bonds.
+    fee_label="Asset manager and incentive fees", fee_annual=150000, fee_growth=0,
+    fee_after="b", fee_revenue_pct=1,
     in_kind="Asset Manager Fee (Subordinate Bonds)",
+    # Indenture definitions: the greater of $500 and 1.5 bp, never over $10,000.
+    issuer_fee_bounds=(500, 10000),
 )
 
 
@@ -215,7 +226,9 @@ async def _seed(session: AsyncSession, c: Closing) -> dict:
             {"label": "Credit enhancement and servicing", "rate_pct": CE_FEE_PCT,
              "basis": "outstanding", "counts_in_coverage": True},
             {"label": "Issuer fee", "rate_pct": c.issuer_fee_pct, "basis": "outstanding",
-             "counts_in_coverage": True},
+             "counts_in_coverage": True,
+             **({"min_annual": c.issuer_fee_bounds[0], "max_annual": c.issuer_fee_bounds[1]}
+                if c.issuer_fee_bounds else {})},
         ],
         carry=_senior_carry(c),
     )
@@ -229,16 +242,22 @@ async def _seed(session: AsyncSession, c: Closing) -> dict:
     fee = {"label": c.fee_label, "annual_amount": c.fee_annual, "growth_pct": c.fee_growth}
     if c.fee_growth:
         fee["growth_years"] = 10
+    if c.fee_revenue_pct:
+        fee["revenue_pct"] = c.fee_revenue_pct
+    incentive = {"label": "Incentive management fee", "revenue_pct": 1}
+    behind = {k: ({"fee_after": fee} if c.fee_after == k
+                  else {"fee_after": incentive} if c.incentive_after == k else {})
+              for k in ("a", "b")}
     par_a = D(c.class_a)
     class_a = _loan(
         dm.id, "Subordinate Class A", 3, par_a, D(c.class_a_rate), carry={"carry_type": "pi"},
         issue_price_pct=float(100 - D(c.class_a_discount) / par_a * 100),
-        leftover_cash={**pool, "pays": "interest", **({"fee_after": fee} if c.fee_after == "a" else {})},
+        leftover_cash={**pool, "pays": "interest", **behind["a"]},
     )
     # The sponsor's class is left for the app to size: whatever the costs
     # still need once the other pieces are in.
     class_b = _loan(dm.id, "Subordinate Class B", 4, 0, CLASS_B_RATE, carry={"carry_type": "pi"},
-                    leftover_cash={**pool, **({"fee_after": fee} if c.fee_after == "b" else {})})
+                    leftover_cash={**pool, **behind["b"]})
     class_b.source.pop("amount")
     class_b.source.update({"auto_size": True, "binding_constraint": "gap_fill"})
     equity = CapitalModule(
@@ -362,8 +381,15 @@ async def _check(session: AsyncSession, c: Closing) -> None:
 
     # ── "Available Cash Flow": the share, and who is paid from it ───────────
     paid = {k: await _paid(session, dm_id, ids[k]) for k in ("a", "b", "equity")}
-    holder = await session.get(CapitalModule, ids[c.fee_after])
-    fee_years = [D(x) for x in (holder.source.get("leftover_cash_fee_paid") or {}).get("by_year", [])]
+
+    async def _fees_by_year(key: str) -> list[Decimal]:
+        holder = await session.get(CapitalModule, ids[key])
+        return [D(x) for x in (holder.source.get("leftover_cash_fee_paid") or {}).get("by_year", [])]
+
+    fee_years = await _fees_by_year(c.fee_after)
+    other = await _fees_by_year(c.incentive_after) if c.incentive_after else []
+    income = {y: sum((D(str(by_p.effective_gross_income)) for by_p in rows
+                      if 12 * (y - 1) <= by_p.period < 12 * y), D("0")) for y in range(1, 11)}
     a_month = (D(c.class_a) * D(c.class_a_rate) / 100 / 12).quantize(CENT, rounding=ROUND_HALF_UP)
     by_period = {r.period: r for r in rows}
     share = D(c.share_pct) / 100
@@ -372,6 +398,7 @@ async def _check(session: AsyncSession, c: Closing) -> None:
         left = sum((D(str(by_period[p].net_cash_flow)) for p in months), D("0"))
         juniors = sum((paid["a"].get(p, 0) + paid["b"].get(p, 0) for p in months), D("0"))
         fee = fee_years[year - 1] if year - 1 < len(fee_years) else D("0")
+        fee += other[year - 1] if year - 1 < len(other) else D("0")
         # Never more than the share of what is left; the owner keeps the rest.
         assert abs(juniors + fee - left * share) < 1, (c.name, year)
         assert abs(sum((paid["equity"].get(p, 0) for p in months), D("0")) - left * (1 - share)) < 1
@@ -383,6 +410,22 @@ async def _check(session: AsyncSession, c: Closing) -> None:
         for year in range(2, 11):
             want_fee = (D(c.fee_annual) * (1 + D(c.fee_growth) / 100) ** (year - 1)).quantize(D("1"))
             assert abs(fee_years[year - 1] - want_fee) <= 1, (c.name, year)
+    if c.incentive_after:
+        # The manager's 1% of each month's income, right behind Class A, is
+        # paid in full (the record is in whole dollars) in years 2 to 10.
+        for year in range(2, 11):
+            assert abs(other[year - 1] - income[year] / 100) <= 1, (c.name, year)
+    if c.fee_revenue_pct:
+        # Behind the Subordinate Bonds the two fees get what the share has
+        # left, never more than $150,000 plus 1% of the year's income.
+        # (At the ASSUMED rents Class B takes the whole share: the fees get
+        # nothing until the sale, as the statement's order allows.)
+        for year in range(1, 11):
+            assert D(0) <= fee_years[year - 1] <= D(c.fee_annual) + income[year] / 100 + 1
+    if c.issuer_fee_bounds:
+        # 1.5 bp of $67,000,000 is $10,050 a year: the cap holds it to $10,000.
+        issuer = _series("Senior Credit Enhanced Bonds — Issuer fee")
+        assert abs(abs(sum((issuer.get(p, D(0)) for p in range(12)), D("0"))) - 10000) < CENT
     # At the sale Class A gets its par back with that month's interest.
     assert paid["a"][121] == D(c.class_a) + a_month
 

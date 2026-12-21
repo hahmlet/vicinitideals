@@ -92,11 +92,14 @@ def _parse_leftover_fee(form) -> dict:
         "growth_pct": number("source_leftover_fee_growth_pct"),
         "growth_years": number("source_leftover_fee_growth_years"),
         "cumulative": form.get("source_leftover_fee_cumulative") in ("1", "on", "true"),
+        "revenue_pct": number("source_leftover_fee_revenue_pct"),
     }
     fee = leftover_fee(raw)
     if fee is None:
         return {}
     out: dict = {"label": fee.label, "annual_amount": float(fee.annual_amount)}
+    if fee.revenue_share > 0:
+        out["revenue_pct"] = float(fee.revenue_share * 100)
     if fee.growth > 0:
         out["growth_pct"] = float(fee.growth * 100)
     if fee.growth_years is not None:
@@ -144,12 +147,17 @@ def parse_annual_fees_form(form) -> list[dict]:
             "basis": (form.get(f"source_fee_basis_{i}") or "outstanding").strip(),
             "counts_in_coverage": form.get(f"source_fee_counts_{i}") in ("1", "on", "true"),
             "applies": (form.get(f"source_fee_applies_{i}") or "always").strip(),
+            "min_annual": _fd(str(form.get(f"source_fee_min_{i}") or "").replace("$", "")),
+            "max_annual": _fd(str(form.get(f"source_fee_max_{i}") or "").replace("$", "")),
         })
     return [
         {"label": f.label, "rate_pct": float(f.rate_pct), "basis": f.basis,
          "counts_in_coverage": f.counts_in_coverage,
          # Stored only when the fee has its own start or end (a loan that converts).
-         **({"applies": f.applies} if f.applies != "always" else {})}
+         **({"applies": f.applies} if f.applies != "always" else {}),
+         # And only when it has a yearly dollar floor or cap (FOLLOWUPS 309).
+         **({"min_annual": float(f.min_annual)} if f.min_annual is not None else {}),
+         **({"max_annual": float(f.max_annual)} if f.max_annual is not None else {})}
         for f in fees_from_source({"annual_fees": rows})
     ]
 

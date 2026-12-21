@@ -9,9 +9,15 @@ trustee or issuer annual fee, a letter-of-credit fee. They live on
       {"label": "Credit enhancement fee", "rate_pct": 0.45,
        "basis": "outstanding",            # or "original" (the face amount)
        "counts_in_coverage": true,        # default true
-       "applies": "always"},              # or "until_conversion" /
-      ...                                 #    "from_conversion" (below)
+       "applies": "always",               # or "until_conversion" /
+                                          #    "from_conversion" (below)
+       "min_annual": 500, "max_annual": 10000},   # optional $ a year
+      ...
     ]
+
+``min_annual`` / ``max_annual`` (FOLLOWUPS 309) bound the fee in dollars a
+year, a twelfth a month (an issuer fee of 1.5 bp, at least $500, at most
+$10,000). The loan's sizing keeps the plain rate.
 
 No list (or an empty one) is today's behaviour: nothing is charged and the
 cash-flow engine never calls into this module's math.
@@ -68,6 +74,16 @@ class LoanFee:
     basis: str = "outstanding"
     counts_in_coverage: bool = True
     applies: str = "always"
+    min_annual: Decimal | None = None
+    max_annual: Decimal | None = None
+
+    def bounded(self, monthly: Decimal) -> Decimal:
+        """A month's charge within the fee's yearly dollar floor and cap."""
+        if self.max_annual is not None:
+            monthly = min(monthly, self.max_annual / 12)
+        if self.min_annual is not None:
+            monthly = max(monthly, self.min_annual / 12)
+        return monthly
 
     @property
     def monthly_rate(self) -> Decimal:
@@ -116,12 +132,20 @@ def fees_from_source(source: dict | None) -> tuple[LoanFee, ...]:
             continue
         basis = str(item.get("basis") or "outstanding")
         applies = str(item.get("applies") or "always")
+        bounds = {}
+        for key in ("min_annual", "max_annual"):
+            value = _dec(item.get(key)) if item.get(key) not in (None, "") else ZERO
+            if value.is_finite() and value > ZERO:
+                bounds[key] = value
+        if "min_annual" in bounds and "max_annual" in bounds and bounds["min_annual"] > bounds["max_annual"]:
+            bounds.pop("min_annual")
         out.append(LoanFee(
             label=(str(item.get("label") or "").strip() or "Annual fee")[:80],
             rate_pct=min(rate, MAX_RATE_PCT),
             basis=basis if basis in BASES else "outstanding",
             counts_in_coverage=item.get("counts_in_coverage") is not False,
             applies=applies if applies in APPLIES else "always",
+            **bounds,
         ))
     escrow = _cap_escrow_fee(source)
     if escrow is not None:
@@ -171,7 +195,7 @@ def fees_by_loan_month(
         balance = max(ZERO, balance - row.paid_down)
         if str(carry_type_for_month(row.loan_month)) in carry_types and balance > ZERO:
             charges = [
-                (f, (principal if f.basis == "original" else balance) * f.monthly_rate)
+                (f, f.bounded((principal if f.basis == "original" else balance) * f.monthly_rate))
                 for f in fees if f.charged_in(row.loan_month, conversion_month)
             ]
             charges = [(f, amt) for f, amt in charges if amt > ZERO]
