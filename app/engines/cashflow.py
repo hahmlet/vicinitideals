@@ -2502,7 +2502,7 @@ def _write_loan_costs(capital_modules: list, use_lines: list, phases: list) -> N
                 _conv_m = _conversion_month(m, phases, mm)
                 for month in range(payments[-1][0] + 1):
                     charge = sum(
-                        (fee.bounded((m_par if fee.basis == "original" else balance)
+                        (fee.bounded((balance if fee.basis == "outstanding" else m_par)
                                      * fee.monthly_rate)
                          for fee in fees if fee.charged_in(month, _conv_m)), ZERO,
                     )
@@ -5319,11 +5319,14 @@ def _fee_factor(module, *, counted_only: bool = True) -> Decimal:
 def _loan_fee_charges(
     module, phases: list, mm: dict, *, principal: Decimal | None = None,
     counted_only: bool = False, apply_rounding: bool = True, as_paid: bool = False,
+    all_loans_face=None,
 ) -> tuple[int, dict[int, list]]:
     """``(loan start month, {loan month: [(fee, amount), ...]})`` for a loan's
     annual fees over the projection, on the same balance path the cash flow
     pays (its payment terms, or the default monthly P&I). ``as_paid`` follows
-    a pay-down at conversion too, so a fee on the balance falls with it."""
+    a pay-down at conversion too, so a fee on the balance falls with it.
+    ``all_loans_face(abs month)`` is every loan's original amount outstanding
+    that month, for a fee on every loan (FOLLOWUPS 316)."""
     start_abs = _loan_start_abs_month(module, phases)
     fees = tuple(f for f in _loan_fees(module) if f.counts_in_coverage or not counted_only)
     if not fees:
@@ -5353,7 +5356,35 @@ def _loan_fee_charges(
     return start_abs, _fees_by_loan_month(
         sched, _carry_type, principal, fees,
         conversion_month=_conversion_month(module, phases, mm),
+        all_loans_face=(
+            (lambda loan_month: all_loans_face(start_abs + loan_month))
+            if all_loans_face is not None else None
+        ),
     )
+
+
+def _all_loans_face(capital_modules: list, phases: list):
+    """``face(abs month)``: the original amount of every loan in the deal
+    outstanding that month and not marked taxable, from its start to its
+    payoff (the sale, its maturity, or the loan that takes it out). What an
+    issuer fee on all the bonds is charged on (FOLLOWUPS 316)."""
+    windows: list[tuple[int, int, Decimal]] = []
+    for m in capital_modules:
+        if not _is_debt_cm(m) or _tax_status(getattr(m, "source", None)) == "taxable":
+            continue
+        amount = _to_decimal((getattr(m, "source", None) or {}).get("amount") or 0)
+        if amount <= ZERO:
+            continue
+        end_rank = _resolve_active_end_rank(m, capital_modules)
+        end_abs = sum(
+            p.months for p in phases if _PERIOD_TYPE_RANK.get(p.period_type, 99) < end_rank
+        )
+        windows.append((_loan_start_abs_month(m, phases), end_abs, amount))
+
+    def face(abs_month: int) -> Decimal:
+        return sum((a for s, e, a in windows if s <= abs_month < e), ZERO)
+
+    return face
 
 
 def _loan_fee_items_by_month(capital_modules: list, phases: list, mm: dict) -> dict[int, list[tuple[str, Decimal]]]:
@@ -5363,7 +5394,11 @@ def _loan_fee_items_by_month(capital_modules: list, phases: list, mm: dict) -> d
     for m in capital_modules:
         if not _loan_fees(m):
             continue
-        start_abs, charges = _loan_fee_charges(m, phases, mm, as_paid=True)
+        face = (
+            _all_loans_face(capital_modules, phases)
+            if any(f.basis == "all_bonds" for f in _loan_fees(m)) else None
+        )
+        start_abs, charges = _loan_fee_charges(m, phases, mm, as_paid=True, all_loans_face=face)
         loan = getattr(m, "label", None) or "Loan"
         rep = _replacement_for(m)
         for loan_month, items in charges.items():

@@ -154,6 +154,30 @@ def test_a_fee_floor_does_not_reach_the_per_dollar_coverage_layout() -> None:
             == _loan_year_ds_per_dollar(_loan(annual_fees=[CE]), phases))
 
 
+@pytest.mark.unit
+def test_a_fee_on_all_the_bonds_reads_every_loans_face() -> None:
+    """FOLLOWUPS 316: an issuer fee of 5 bp of all the bonds, at least
+    $5,000, entered on the senior loan (4252 Crenshaw OS p.179)."""
+    fee, = fees_from_source({"annual_fees": [
+        {"label": "Issuer fee", "rate_pct": 0.05, "basis": "all_bonds", "min_annual": 5000}]})
+    assert fee.basis == "all_bonds"
+    sched = build_loan_schedule(
+        principal=D("21700000"), phases=[{"start_loan_month": 0, "end_loan_month": None,
+                                          "carry_type": "io_only", "rate_pct": 3.75}],
+        n_months=24, base_rate_pct=3.75, base_amort_years=30, terms=PaymentTerms(),
+    )
+    # $36,025,000 of bonds for the first year, then (say) only $2M left.
+    face = lambda m: D("36025000") if m < 12 else D("2000000")  # noqa: E731
+    charges = fees_by_loan_month(sched, lambda m: "io_only", D("21700000"), (fee,),
+                                 all_loans_face=face)
+    assert sum(a for m in range(12) for _, a in charges[m]) == pytest.approx(D("18012.50"))
+    # 5 bp of $2M is $1,000: the $5,000 floor holds.
+    assert sum(a for m in range(12, 24) for _, a in charges[m]) == pytest.approx(D("5000"))
+    # Without the deal's other loans it reads this loan's own face.
+    alone = fees_by_loan_month(sched, lambda m: "io_only", D("21700000"), (fee,))
+    assert sum(a for m in range(12) for _, a in alone[m]) == pytest.approx(D("10850"))
+
+
 def _loan(**source):
     class _M:
         id = uuid.uuid4()

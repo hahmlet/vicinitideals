@@ -480,6 +480,11 @@ async def test_debt_edit_form_renders_annual_fee_rows(
              "counts_in_coverage": True},
             {"label": "Servicing fee", "rate_pct": 0.22, "basis": "original",
              "counts_in_coverage": False, "min_annual": 500.0, "max_annual": 10000.0},
+            # FOLLOWUPS 316: a fee on all the bonds, and a flat yearly fee.
+            {"label": "Issuer fee", "rate_pct": 0.05, "basis": "all_bonds",
+             "counts_in_coverage": True, "min_annual": 5000.0},
+            {"label": "Trustee fee", "rate_pct": 0.0, "basis": "outstanding",
+             "counts_in_coverage": True, "min_annual": 4500.0},
         ],
         "loan_cost": {"all_in_tic_pct": 6.61, "all_in_with_fees_pct": 7.28,
                       "arbitrage_yield_pct": 6.5, "nic_pct": 6.5, "average_coupon_pct": 6.5,
@@ -496,7 +501,7 @@ async def test_debt_edit_form_renders_annual_fee_rows(
     )
     assert resp.status_code == 200
     html = resp.text
-    assert "Yearly fees charged on the loan (2)" in html
+    assert "Yearly fees charged on the loan (4)" in html
     assert 'name="source_fee_label_0"' in html and 'value="Credit enhancement fee"' in html
     assert 'name="source_fee_rate_1"' in html and 'value="0.22"' in html
     assert 'name="source_fee_rate_4"' in html  # five rows offered
@@ -504,6 +509,8 @@ async def test_debt_edit_form_renders_annual_fee_rows(
     assert 'data-testid="fee-min-1" value="500"' in html
     assert 'data-testid="fee-max-1" value="10000"' in html
     assert 'data-testid="fee-min-0" value=""' in html
+    assert 'value="all_bonds" selected' in html
+    assert 'data-testid="fee-rate-3" value=""' in html and 'data-testid="fee-min-3" value="4500"' in html
     assert "All-in with yearly fees" in html and "7.280%" in html
 
     resp = await client.get(

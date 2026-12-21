@@ -7,7 +7,8 @@ trustee or issuer annual fee, a letter-of-credit fee. They live on
 
     [
       {"label": "Credit enhancement fee", "rate_pct": 0.45,
-       "basis": "outstanding",            # or "original" (the face amount)
+       "basis": "outstanding",            # or "original" (the face amount),
+                                          #    or "all_bonds" (below)
        "counts_in_coverage": true,        # default true
        "applies": "always",               # or "until_conversion" /
                                           #    "from_conversion" (below)
@@ -18,6 +19,15 @@ trustee or issuer annual fee, a letter-of-credit fee. They live on
 ``min_annual`` / ``max_annual`` (FOLLOWUPS 309) bound the fee in dollars a
 year, a twelfth a month (an issuer fee of 1.5 bp, at least $500, at most
 $10,000). The loan's sizing keeps the plain rate.
+
+**A fee on all the bonds** (FOLLOWUPS 316): ``basis`` ``all_bonds`` charges
+the fee on the original amount of every loan in the deal still outstanding
+that month and not marked taxable (``source.tax_status``), not this loan's
+alone: an issuer fee of 5 bp of the par of all series, at least $5,000, where
+the taxable conventional loan is Freddie's, not the issuer's (4252 Crenshaw
+OS p.179: $18,012.50 = 5 bp of $36,025,000). It is entered on one loan and
+paid with that loan's payments; the floor and cap bound the total. Sizing and the coverage outputs read it as a fee on this loan's own
+original amount.
 
 No list (or an empty one) is today's behaviour: nothing is charged and the
 cash-flow engine never calls into this module's math.
@@ -57,7 +67,7 @@ from app.engines.variable_rate import ESCROW_FEE_LABEL, read_variable_rate
 
 ZERO = Decimal("0")
 TWELVE_HUNDRED = Decimal("1200")
-BASES = ("outstanding", "original")
+BASES = ("outstanding", "original", "all_bonds")
 APPLIES = ("always", "until_conversion", "from_conversion")
 #: Guard rails on user-entered fees.
 MAX_FEES = 12
@@ -196,6 +206,7 @@ def fees_by_loan_month(
     *,
     conversion_month: int | None = None,
     carry_types: tuple[str, ...] = PAYING_CARRY,
+    all_loans_face=None,
 ) -> dict[int, list[tuple[LoanFee, Decimal]]]:
     """Each fee's charge per loan month, on the loan's own balance path.
 
@@ -203,7 +214,9 @@ def fees_by_loan_month(
     only months of ``carry_types`` are charged (the paying months, unless the
     caller asks for others). ``conversion_month`` is the loan month a
     converting loan converts in: a fee with its own start or end follows it.
-    Amounts are unrounded.
+    ``all_loans_face(m)`` is the original amount of all the deal's bonds
+    outstanding in loan month ``m``, for an ``all_bonds`` fee; without it
+    such a fee reads this loan's own original amount. Amounts are unrounded.
     """
     out: dict[int, list[tuple[LoanFee, Decimal]]] = {}
     if not fees or principal <= ZERO:
@@ -215,7 +228,8 @@ def fees_by_loan_month(
         balance = max(ZERO, balance - row.paid_down)
         if str(carry_type_for_month(row.loan_month)) in carry_types and balance > ZERO:
             charges = [
-                (f, f.bounded((principal if f.basis == "original" else balance) * f.monthly_rate))
+                (f, f.bounded(_basis_amount(f, row.loan_month, principal, balance, all_loans_face)
+                              * f.monthly_rate))
                 for f in fees if f.charged_in(row.loan_month, conversion_month)
             ]
             charges = [(f, amt) for f, amt in charges if amt > ZERO]
@@ -223,6 +237,16 @@ def fees_by_loan_month(
                 out[row.loan_month] = charges
         balance = row.balance_end
     return out
+
+
+def _basis_amount(fee: LoanFee, loan_month: int, principal: Decimal, balance: Decimal,
+                  all_loans_face) -> Decimal:
+    """What a fee is a percent of in one loan month."""
+    if fee.basis == "outstanding":
+        return balance
+    if fee.basis == "all_bonds" and all_loans_face is not None:
+        return all_loans_face(loan_month)
+    return principal
 
 
 def prefunded_fees(

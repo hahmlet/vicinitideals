@@ -235,6 +235,8 @@ def test_debt_drawer_annual_fees_roundtrip(logged_in_page: Page, base_url: str) 
     # FOLLOWUPS 316: a flat yearly fee, no rate, only "at least".
     page.fill(f'{_D} input[name="source_fee_label_2"]', "Trustee fee")
     page.fill(f'{_D} [data-testid="fee-min-2"]', "4500")
+    # ...and the first fee charged on all the bonds, not this loan alone.
+    page.select_option(f'{_D} select[name="source_fee_basis_0"]', "all_bonds")
     page.fill(f'{_D} input[name="hold_term_years"]', "35")
     page.click(f'{_D} button[type="submit"]')
     wait_for_htmx(page)
@@ -244,6 +246,7 @@ def test_debt_drawer_annual_fees_roundtrip(logged_in_page: Page, base_url: str) 
     assert "(3)" in page.locator(f"{row} summary").inner_text()
     assert page.locator(f'{_D} input[name="source_fee_label_2"]').input_value() == "Trustee fee"
     assert page.locator(f'{_D} [data-testid="fee-min-2"]').input_value() == "4500"
+    assert page.locator(f'{_D} select[name="source_fee_basis_0"]').input_value() == "all_bonds"
     assert float(page.locator(rate0).input_value()) == 0.45
     assert page.locator(f'{_D} input[name="source_fee_label_1"]').input_value() == "Servicing fee"
     assert page.locator(f'{_D} select[name="source_fee_basis_1"]').input_value() == "original"

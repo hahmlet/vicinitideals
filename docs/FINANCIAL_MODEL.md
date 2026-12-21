@@ -1131,8 +1131,8 @@ lender, and the rates are settings. Engine `app/engines/loan_fees.py`.
 | Key | Values | Default |
 |---|---|---|
 | `label` | text | "Annual fee" |
-| `rate_pct` | percent a year, > 0 (capped at 25) | — (no rate = no fee) |
-| `basis` | `outstanding` (balance at the start of the month), `original` (face amount) | `outstanding` |
+| `rate_pct` | percent a year, ≥ 0 (capped at 25); 0 only with `min_annual` (a flat fee) | — (no rate = no fee) |
+| `basis` | `outstanding` (balance at the start of the month), `original` (face amount), `all_bonds` (FOLLOWUPS 316: the face of every loan in the deal outstanding that month and not marked taxable, e.g. an issuer fee of 5 bp of all series, at least $5,000, 4252 Crenshaw OS p.179; enter it on one loan; sizing and the coverage outputs read it as `original`) | `outstanding` |
 | `counts_in_coverage` | true / false | true |
 | `applies` | `always`, `until_conversion`, `from_conversion`: read only on a loan that converts (§2.31) | `always` |
 | `min_annual` / `max_annual` | dollars a year (FOLLOWUPS 309): the month's charge is held between a twelfth of each, e.g. an issuer fee of 1.5 bp, at least $500, never over $10,000. A floor above the cap drops the floor. The loan's sizing keeps the plain rate, and so does the every-year coverage layout (it is drawn on a stand-in $1M, where a dollar bound has no meaning). A rate of 0 with a floor is a **flat yearly fee** (FOLLOWUPS 316: a trustee's $4,500 a year): paid a twelfth a month, whatever the balance; it does not change the loan's size; a cap on it is dropped | none |
