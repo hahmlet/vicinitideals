@@ -475,11 +475,13 @@ def pick_rule(rule_sets: dict[str, dict], chosen: str | None, place: str | None)
     return first
 
 
-def outside_program(analysis: dict, rule: dict, place: str) -> dict:
+def outside_program(analysis: dict, rule: dict, place: str, keep: list[str] | tuple = ()) -> dict:
     """The analysis for a property outside the rule set's program (FOLLOWUPS
     304): its rent limits are another place's, so no unit counts as
     affordable under it and nothing is saved. The rents and limits stay
-    shown, for reference."""
+    shown, for reference. The program's own warnings (its water and sewer
+    credit, utility allowance, end date, deadline) are dropped: they say
+    nothing about this property. ``keep`` are the deal's general warnings."""
     where = ", ".join(str(p) for p in rule.get("places") or [])
     note = f"Not in {where}: this program's limits do not apply"
     for t in analysis.get("types") or []:
@@ -493,7 +495,7 @@ def outside_program(analysis: dict, rule: dict, place: str) -> dict:
         f"This property is in {place}. {rule.get('name') or 'This program'} runs in {where} only, so "
         "its rent limits and exemption are not applied here, and no home counts as set aside "
         "for low-income residents under it.",
-        *(analysis.get("warnings") or []),
+        *keep,
     ]
     return analysis
 

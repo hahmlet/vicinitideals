@@ -253,6 +253,12 @@ def test_outside_the_program_no_home_counts_and_nothing_is_saved() -> None:
     assert out["outside_program"] == "Eugene"
     assert out["types"][0]["exempt_units"] == 0 and out["types"][0]["verdict"] == "outside_program"
     assert out["warnings"][0].startswith("This property is in Eugene.")
+    # Trymax (Gresham) memo 12-20: the program's own notes (its end date, its
+    # water and sewer credit, its utility allowance) say nothing here.
+    assert len(out["warnings"]) == 1
+    kept = outside_program(analyse([_t("ok", 1, 650, 8, "1300")], _facts("40000"), RULE, D("25")),
+                           RULE, "Eugene", keep=["No start date on the deal's milestones."])
+    assert kept["warnings"][1:] == ["No start date on the deal's milestones."]
 
 
 @pytest.mark.asyncio
@@ -283,6 +289,8 @@ async def test_a_property_outside_portland_is_not_judged_by_portlands_limits(ses
     a = out.affordable_analysis
     assert a["outside_program"] == "Salem" and a["applied"] is False and a["exempt_units"] == 0
     assert "Salem" in a["warnings"][0]
+    assert not any("program runs to" in w or "RAMP" in w or "utility allowance" in w
+                   for w in a["warnings"])
     taxed = [D(str(t)) for t in (await session.execute(select(CashFlowLineItem.net_amount).where(
         CashFlowLineItem.scenario_id == dm_id, CashFlowLineItem.label == "Real Estate Taxes"))).scalars()]
     assert taxed and all(t > 0 for t in taxed[-12:])          # still pays its tax

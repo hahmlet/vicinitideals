@@ -9028,7 +9028,7 @@ async def _affordable_overlay(
     # Another place's program (FOLLOWUPS 304): its limits are not this
     # property's, so nothing is applied and no home counts as set aside.
     if not _aff_covers(rule, place):
-        analysis = _aff_outside_program(analysis, rule, place)
+        analysis = _aff_outside_program(analysis, rule, place, keep=warnings)
         analysis["applied"] = False
         return analysis, None
     if not inputs.npl_enabled or not analysis.get("exempt_units"):
