@@ -657,6 +657,41 @@ WIDTH_BOUNDS: dict[str, dict[str, tuple[str, str]]] = {
 }
 
 
+def _rectangle_width(
+    row: Mapping[str, Any],
+    layers: Mapping[str, Layer] | None,
+    lot_geom: Any,
+    edges: LotEdges | None,
+    observed: Mapping[str, bool],
+) -> tuple[float, float] | None:
+    """Bounds on the lot width by the rectangle test where the code measures
+    width so (:mod:`flats.geom.width_rectangle`; Portland's single-dwelling
+    zones, PCC 33.930.100.A), on a lot s4 left unmeasured: every street line
+    tried as the front, every front setback the zone block states (base and
+    variants). Only on a lot read plainly not a flag lot (``pdx_flag_lot``
+    False): a flag lot's width is measured on the flag (Table 110-3 note
+    [5]). None everywhere else (holds-batch-6, 2026-12-19)."""
+    from flats.geom import width_rectangle
+
+    layer_id = _layer_id(row)
+    if layer_id not in width_rectangle.PLACES or layers is None or edges is None:
+        return None
+    if lot_widths(row)[0] is not None or observed.get("pdx_flag_lot") is not False:
+        return None
+    home = layers.get(layer_id)
+    block = home.zones.get(screened_zone(row, layers)) if home is not None else None
+    front = block.values.get("setback_front_ft") if block is not None else None
+    if front is None:
+        return None
+    figures = [front.value, *(v.value for v in front.variants)]
+    setbacks = [float(f) for f in figures if isinstance(f, (int, float)) and not isinstance(f, bool)]
+    if len(setbacks) != len(figures):
+        return None
+    return width_rectangle.rectangle_bounds(
+        layer_id, screened_zone(row, layers), lot_geom, edges.edges, setbacks
+    )
+
+
 def lot_dim_bounds(
     row: Mapping[str, Any],
 ) -> tuple[tuple[float, float] | None, tuple[float, float] | None, tuple[float, float] | None]:
@@ -1823,6 +1858,56 @@ def _neighbour_lines(
     )
 
 
+#: The neighbour condition whose relaxing side lets the planted strip off a
+#: lot line, per layer, where the code owes the strip line by line by the
+#: zone across it. Portland's commercial and employment zones: "There is no
+#: minimum setback required from a lot line that abuts an OS, RX, C, E or CI
+#: zone", and the 10 ft setback "from a lot line that abuts an RF through
+#: RM4, RMP, or IR zone ... must be landscaped to the L3 standard"
+#: (33.130.215.B.2.a-b, ``or/multnomah/portland/33.130/33.130.215.txt#L42,L44-L46``;
+#: 33.140.210 the same for EX). The zone file states the strip with a 0 ft
+#: variant on ``abuts_nonresidential_zone``, which as a lot-level fact needs
+#: EVERY line clear, so one residential or unread line kept the strip on all
+#: of them; :func:`strip_free_edges` reads it per line (holds-batch-6,
+#: rulings.yaml 2026-12-19-portland-strip-owed-per-line).
+STRIP_BY_LINE: dict[str, str] = {"or/multnomah/portland": "abuts_nonresidential_zone"}
+
+
+def strip_free_edges(
+    lines: Sequence[NeighbourLine | None],
+    home: Layer | None,
+    jurisdiction: str,
+    zone: str | None,
+    n_edges: int,
+) -> tuple[bool, ...]:
+    """Per edge, whether the planted strip is not owed along it: the layer
+    owes its strip line by line (:data:`STRIP_BY_LINE`), the zone's
+    ``parking_lot_line_buffer_ft`` drops to 0 on exactly that condition, and
+    every sample across the line found a lot of the lot's own jurisdiction
+    in a zone on the condition's ``true_for`` list. A street edge, an
+    unread or split line, a neighbour in another city or a zone on neither
+    list owes the strip (False). Empty -- every line owes -- where the
+    readings do not line up with the edges or the layer reads nothing so."""
+    if home is None or zone is None or not lines or len(lines) != n_edges:
+        return ()
+    cond = STRIP_BY_LINE.get(home.layer)
+    rule = home.neighbours.get(cond) if cond else None
+    block = home.zones.get(zone)
+    held = block.values.get(STRIP_FIELD) if block is not None else None
+    if rule is None or held is None:
+        return ()
+    if not any(v.value == 0 and tuple(v.when) == (cond,) for v in held.variants):
+        return ()
+    clear = frozenset(rule.true_for)
+    return tuple(
+        line is not None
+        and not line.unresolved
+        and bool(line.zones)
+        and all(j == jurisdiction and z in clear for j, z in line.zones)
+        for line in lines
+    )
+
+
 def _park_facts(row: Mapping[str, Any], edges: Sequence[Any], layers: Mapping[str, Layer]) -> dict[str, bool]:
     """``abuts_park`` for one s4 row, or nothing.
 
@@ -1905,6 +1990,11 @@ class QuadfitLot:
     #: The zones quadfit read across each line; None marks a street edge.
     #: Empty where no line-by-line zoning record was available.
     neighbour_lines: tuple[NeighbourLine | None, ...] = ()
+    #: Per edge of :attr:`edges`, whether the planted strip is read as NOT
+    #: owed along it (:func:`strip_free_edges`): a line read wholly across
+    #: zones the code owes no strip beside. Empty where the strip is not
+    #: owed line by line, or nothing read the lines -- every line owes.
+    strip_free: tuple[bool, ...] = ()
     #: The outlines of the public or institutional lots beside the lot
     #: (:func:`with_public_beside`), an empty geometry where none is; None
     #: where nothing measured them. :func:`flats.geom.lot_line_buffer.checked`
@@ -3483,7 +3573,7 @@ def lot_from_row(
         lot_width_ft=lot_widths(row)[0],
         avg_lot_width_ft=lot_widths(row)[1],
         lot_depth_ft=_finite(row.get("lot_depth_ft")),
-        lot_width_bounds=lot_dim_bounds(row)[0],
+        lot_width_bounds=lot_dim_bounds(row)[0] or _rectangle_width(row, layers, lot_geom, edges, observed),
         avg_lot_width_bounds=lot_dim_bounds(row)[1],
         lot_depth_bounds=lot_dim_bounds(row)[2],
         geometry=tier,
@@ -3612,6 +3702,10 @@ def lot_from_row(
         lot_geom=lot_geom,
         edges=edges,
         neighbour_lines=_neighbour_lines(row, layers),
+        strip_free=strip_free_edges(
+            _neighbour_lines(row, layers), _home_layer(row, layers) if layers is not None else None,
+            juris, screened_zone(row, layers), len(edges.edges) if edges is not None else 0,
+        ),
         public_beside=_public_beside(row),
         carve=shapely.from_wkb(carve_wkb) if carve_wkb else None,
         carved_by=crossings_on(row, juris),
@@ -13111,7 +13205,12 @@ def strip_waived(
     hold it out of GREEN. Kept only where that reading binds nothing; a
     plan that misses either way keeps the strip's answer. Only a plan with a
     miss the strip could move is read again (:data:`STRIP_MOVES`,
-    :data:`STRIP_REACH`).
+    :data:`STRIP_REACH`). Before it is held as a question, the same reading
+    is measured as drawn: where its court (and lane, where the strip reaches
+    it) stands the strip's width off every line the strip is owed along
+    (:func:`strip_drawn_clear`; per line in Portland, :func:`strip_free_edges`)
+    it keeps the strip whether or not the strip is owed, and carries
+    PARKING-STRIP-DRAWN, a note, instead (holds-batch-6, 2026-12-19).
 
     Where the zone states ``parking_lot_line_buffer_binds`` the strip
     stands: the OAR cannot reach (no new detached house, or zoned primarily
@@ -13141,16 +13240,29 @@ def strip_waived(
             return s
         if b.check in ("fit_ft", "fit_across_ft", STEEP_GROUND) and (b.shortfall or 0.0) > STRIP_REACH * strip:
             return s
-    marked = {"strip_drawn": True} if designed_in else {"strip_waived": True}
-    waived = dataclasses.replace(lot, facts=dataclasses.replace(lot.facts, **marked))
-    (alt,) = _screen_lot_once(
-        waived, [s.design], rules=_Waived(rules, (STRIP_FIELD,)),  # type: ignore[arg-type]
-        policy=policy, relief=relief, step_deg=step_deg, roads=roads, bound=bound,
-        terrain=terrain,
-    )
+    def again(marked: dict[str, bool]) -> Screened:
+        waived = dataclasses.replace(lot, facts=dataclasses.replace(lot.facts, **marked))
+        (got,) = _screen_lot_once(
+            waived, [s.design], rules=_Waived(rules, (STRIP_FIELD,)),  # type: ignore[arg-type]
+            policy=policy, relief=relief, step_deg=step_deg, roads=roads, bound=bound,
+            terrain=terrain,
+        )
+        return got
+
+    # The plan drawn without the strip, kept where its DRAWN paving stands
+    # the strip's width off every line the strip is owed along: whether the
+    # strip is owed or not, that plan keeps it, so it is no question
+    # (holds-batch-6, 2026-12-19; until then a zone that holds the strip as
+    # a question re-read the plan only as waived, and never measured it).
+    alt = again({"strip_drawn": True})
     if alt.signed.binds:
         return s
-    if designed_in and not strip_drawn_clear(alt, lot, s.rules):
+    if strip_drawn_clear(alt, lot, s.rules):
+        return alt
+    if designed_in:
+        return s
+    alt = again({"strip_waived": True})
+    if alt.signed.binds:
         return s
     return alt
 
@@ -13212,10 +13324,13 @@ def _strip_lines(s: Screened, lot: QuadfitLot) -> tuple[list[Any], list[Any]]:
 
     if lot.edges is None:
         return [], []
+    free = getattr(lot, "strip_free", ())
+    free = free if len(free) == len(lot.edges.edges) else ()
     lines = [
         shapely.LineString(((e.x1, e.y1), (e.x2, e.y2)))
-        for e in lot.edges.edges
+        for i, e in enumerate(lot.edges.edges)
         if e.cls not in (EdgeClass.front, EdgeClass.street_side) and e.street_rank is None
+        and not (free and free[i])
     ]
     edges = getattr(s, "street_edges", None) or lot.edges
     entry = [

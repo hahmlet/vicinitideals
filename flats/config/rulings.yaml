@@ -10917,3 +10917,53 @@
     - flats/config/access_setback.yaml
     - flats/geom/access_setback.py
     - flats/ingest/quadfit.py
+- id: 2026-12-19-portland-strip-owed-per-line
+  kind: ruling
+  date: 2026-12-19
+  scope:
+    county: multnomah
+    city: portland
+  question: >-
+    Portland's commercial and employment zones (CR, CM1, CM2, CM3, CE, CX,
+    EX) require a 10 ft setback landscaped to L3 from a lot line that abuts
+    an RF through RM4, RMP or IR zone, and none from a lot line that abuts an
+    OS, RX, C, E or CI zone (PCC 33.130.215.B.2.a-b,
+    or/multnomah/portland/33.130/33.130.215.txt#L44-L46). The screen holds
+    the strip as a question (PARKING-STRIP-UNCONFIRMED) on a plan that fits
+    only without it, and drops it only where EVERY line of the lot abuts a
+    non-residential zone. Is the strip owed on a fourplex, and is it owed on
+    each line separately?
+  ruling: >-
+    COORDINATOR CALL 2026-12-19, not a Steph ruling; Steph may overrule.
+    Owed, and owed line by line. The setback is the base zone's own rule for
+    every building, a house included, so OAR 660-046-0220(2)(e)(E) asks
+    nothing of it that it does not ask of a house (the pattern of
+    2026-12-05-oar-strip-same-as-house). Its words run per lot line ("from a
+    lot line that abuts"), so a line abutting only zones of B.2.a owes none
+    and a line abutting a residential zone owes 10 ft, whatever the other
+    lines abut. It is not designed in (parking_lot_line_buffer_binds stays
+    unset): a plan that misses it is held, never RED, because the abutting
+    zone is read from the neighbour layer and an unread line is taken as
+    owing it.
+  effect: >-
+    flats.ingest.quadfit.strip_free_edges marks a lot line free of the strip
+    where every neighbour across it is read and lies in the zone's
+    abuts_nonresidential_zone list (portland.yaml neighbours block); an
+    unread, mixed or residential line owes it. Before the strip is held as a
+    question (strip_waived), the plan drawn without it is measured: where its
+    court and lane stand the strip's width off every owed line
+    (strip_drawn_clear) the lot keeps that plan with the note
+    PARKING-STRIP-DRAWN (severity 1); otherwise it stays YELLOW
+    (PARKING-STRIP-UNCONFIRMED) as before. The same drawn-first measure now
+    runs in every zone that holds the strip as a question (Beaverton's 6 ft
+    curb included: 2026-12-10-beaverton-parking-curb-owed, kept as owed, is
+    met where the drawn paving stands 6 ft off the line). IR and CI2 strips,
+    which name no non-residential exception, owe the strip on every line. Can
+    open a held lot to GREEN only where the drawn plan keeps the strip; never
+    drops a strip that is owed. If Steph rules the strip not owed on a
+    fourplex, drop it in those zones; if owed on every line once any line
+    is residential, empty STRIP_BY_LINE.
+  source: coordinator call 2026-12-19 (lane holds-batch-6, sizer-greens lead 6a)
+  encoded_in:
+    - flats/ingest/quadfit.py
+    - flats/config/flags.yaml
