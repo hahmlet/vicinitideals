@@ -793,6 +793,7 @@ def test_a_tax_escrow_is_set_on_a_loan_and_shows_as_a_cost_after_calculate(
     page.fill(f'{_D} [data-testid="te-tax-rate"]', "1")
     page.fill(f'{_D} [data-testid="te-released-month"]', "12")
     page.check(f'{_D} [data-testid="te-no-tax"]')
+    page.fill(f'{_D} [data-testid="te-exempt-share"]', "71.2")   # Steph 12-20
     page.click(f'{_D} button[type="submit"]')
     wait_for_htmx(page)
 
@@ -804,6 +805,7 @@ def test_a_tax_escrow_is_set_on_a_loan_and_shows_as_a_cost_after_calculate(
     assert page.locator(f'{_D} [data-testid="te-released-month"]').input_value() == "12"
     assert page.locator(f'{_D} [data-testid="te-amount"]').input_value() == ""
     assert page.locator(f'{_D} [data-testid="te-no-tax"]').is_checked()
+    assert float(page.locator(f'{_D} [data-testid="te-exempt-share"]').input_value()) == 71.2
     # The open drawer covers the Compute button: close it as the × does.
     page.evaluate(
         "() => { const d = document.getElementById('line-item-drawer');"

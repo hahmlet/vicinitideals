@@ -75,7 +75,7 @@
             "released_month": 12,
             "no_tax": true
           },
-          "placeholder_note": "Rate, yearly fees, the lender's NOI rules, the sizing tests and the limits are placeholders from the 4252 Crenshaw precedent and the Freddie Mac Guide. Replace them when a lender quotes. The tax escrow (six months of the property tax the OM shows, else of 1% of the price, handed back twelve months in, when the nonprofit exemption is expected) is a placeholder too: the precedents held three to eight months of full taxes until the exemption was granted. The exemption is taken to reach back to closing, so the deal pays no property tax.",
+          "placeholder_note": "The property pays the senior bonds monthly, as the borrower pays the servicer in the Freddie precedents (the bondholders are paid twice a year from those deposits). Rate, yearly fees, the lender's NOI rules, the sizing tests and the limits are placeholders from the 4252 Crenshaw precedent and the Freddie Mac Guide. Replace them when a lender quotes. The tax escrow (six months of the property tax the OM shows, else of 1% of the price, handed back twelve months in, when the nonprofit exemption is expected) is a placeholder too: the precedents held three to eight months of full taxes until the exemption was granted. The exemption is taken to reach back to closing, so the deal pays no property tax.",
           "reserve_returned_at_payoff": true
         },
         "carry": {
@@ -100,8 +100,8 @@
             }
           ],
           "payments": {
-            "interest_every_months": 6,
-            "principal_every_months": 6
+            "interest_every_months": 1,
+            "principal_every_months": 1
           }
         },
         "exit_terms": {

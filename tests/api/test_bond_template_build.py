@@ -519,3 +519,21 @@ async def test_the_senior_bonds_can_be_replaced_when_the_lenders_commitment_ends
     sheet = {str(r[0].value): r[1].value for r in ws.iter_rows() if r[0].value}
     assert sheet["In the cash flow the loan is replaced that year by a new loan of"] == float(par)
     assert sheet["Cost of the new loan"] == float(replaced["cost"])
+
+
+@pytest.mark.parametrize("name", ["agency_bond_deal", "agency_bond_deal_variable",
+                                  "agency_bond_new_construction"])
+def test_the_bond_templates_pay_the_senior_bonds_monthly(name) -> None:
+    """Steph 12-20: the default is monthly, as the borrower pays the servicer
+    in the Freddie precedents (Crenshaw OS p.92 s.4.07, p.98); twice a year
+    stays an option on the loan. Twice-yearly months left the junior pool
+    short in those months on a tight deal."""
+    import json
+    from pathlib import Path
+
+    tpl = json.loads((Path(__file__).resolve().parents[2] / "scripts" / "templates" / f"{name}.json")
+                     .read_text(encoding="utf-8"))
+    pays = [m["carry"]["payments"] for m in tpl["template_json"]["capital_modules"]
+            if (m.get("carry") or {}).get("payments")]
+    assert pays and all(p["interest_every_months"] == 1 and p["principal_every_months"] == 1
+                        for p in pays)

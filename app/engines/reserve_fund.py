@@ -130,6 +130,11 @@ class TaxEscrow:
       property tax lines stay on the deal, as what it would pay, but are
       left out of the cash flow and every NOI the loans are sized on. Off
       (the default): the tax stays as the deal carries it.
+    * ``exempt_share_pct`` (with ``no_tax``; Steph 12-20): the exemption covers
+      only this percent of the tax, the share of homes rented to qualifying
+      households (Crenshaw OS p.32: pro rata to tenants at or below 80% of
+      area median income; 71.2% at closing). The rest is charged. Blank or
+      100: the whole tax is exempt (today's behaviour).
 
     No block = no escrow. The escrow pays nothing out and comes back whole.
     """
@@ -138,6 +143,14 @@ class TaxEscrow:
     amount: Decimal | None = None
     released_month: int | None = None
     no_tax: bool = False
+    exempt_share_pct: Decimal | None = None
+
+    @property
+    def exempt_share(self) -> Decimal:
+        """The fraction of the property tax the exemption covers (1 = all)."""
+        if not self.no_tax:
+            return ZERO
+        return self.exempt_share_pct / Decimal("100") if self.exempt_share_pct is not None else Decimal("1")
 
     def as_dict(self) -> dict:
         """The set keys only, as plain numbers (what the loan stores)."""
@@ -147,6 +160,8 @@ class TaxEscrow:
             out["released_month"] = self.released_month
         if self.no_tax:
             out["no_tax"] = True
+            if self.exempt_share_pct is not None:
+                out["exempt_share_pct"] = float(self.exempt_share_pct)
         return out
 
     @property
@@ -170,6 +185,7 @@ def read_tax_escrow(source: dict | None) -> TaxEscrow | None:
         return None
     months, rate, amount = _dec(raw.get("months")), _dec(raw.get("tax_rate_pct")), _dec(raw.get("amount"))
     released = _dec(raw.get("released_month"))
+    share = _dec(raw.get("exempt_share_pct"))
     escrow = TaxEscrow(
         months=months if months is not None and ZERO < months <= MAX_MONTHS else None,
         tax_rate_pct=rate if rate is not None and ZERO < rate <= MAX_TAX_RATE_PCT else None,
@@ -177,6 +193,7 @@ def read_tax_escrow(source: dict | None) -> TaxEscrow | None:
         released_month=(int(released) if released is not None and released == released.to_integral_value()
                         and 0 < released <= MAX_RELEASE_MONTH else None),
         no_tax=raw.get("no_tax") in (True, 1, "1", "true", "on", "yes"),
+        exempt_share_pct=share if share is not None and ZERO <= share < Decimal("100") else None,
     )
     return escrow if escrow.sized or escrow.no_tax else None
 

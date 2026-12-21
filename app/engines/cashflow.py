@@ -659,7 +659,13 @@ async def _compute_project_cashflow(
         _covered, _place, _known = await _known_program_covers(session, deal_model, project)
         if _covered:
             _left_out = {id(ln) for ln in _tax_lines}
-            expense_lines = [ln for ln in expense_lines if id(ln) not in _left_out]
+            _share = _no_tax_exempt_share(capital_modules)
+            if _share >= Decimal("1"):
+                expense_lines = [ln for ln in expense_lines if id(ln) not in _left_out]
+            else:
+                # Only part of the tax is exempt (Steph 12-20): the rest is charged.
+                expense_lines = [_ScaledTaxLine(ln, Decimal("1") - _share) if id(ln) in _left_out else ln
+                                 for ln in expense_lines]
         else:
             _no_tax_warning = (
                 f"No property tax exemption program is known in {_place}, so the deal pays its "
@@ -3397,6 +3403,33 @@ async def _known_program_covers(session: AsyncSession, deal_model: Scenario,
     rule_sets, _bar = await load_affordable_config(session, org_id)
     known = [str(p) for rule in rule_sets.values() for p in (rule.get("places") or [])]
     return any(_aff_covers(rule, place) for rule in rule_sets.values()), place, known
+
+
+class _ScaledTaxLine:
+    """A property tax line charged at a share of itself, for an exemption that
+    covers only part of the tax. Reads through to the line; never written."""
+
+    def __init__(self, line, factor: Decimal) -> None:
+        self._line = line
+        self.annual_amount = _to_decimal(line.annual_amount) * factor
+        per = getattr(line, "per_value", None)
+        self.per_value = _to_decimal(per) * factor if per is not None else None
+
+    def __getattr__(self, name: str):
+        return getattr(self._line, name)
+
+
+def _no_tax_exempt_share(capital_modules: list) -> Decimal:
+    """The share of the property tax a no-tax escrow exempts (1 = all): the
+    largest any loan on the property states."""
+    best = ZERO
+    for m in capital_modules:
+        if not _is_debt_cm(m):
+            continue
+        escrow = _read_tax_escrow(getattr(m, "source", None) or {})
+        if escrow is not None and escrow.no_tax:
+            best = max(best, escrow.exempt_share)
+    return best
 
 
 def _pays_no_property_tax(capital_modules: list) -> bool:

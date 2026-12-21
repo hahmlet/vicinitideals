@@ -288,3 +288,40 @@ async def test_the_bond_rule_names_the_property_not_its_starting_name():
         _Session(opp), SimpleNamespace(name="Building B", opportunity_id=1)) == "Building B"
     assert await _property_display_name(
         _Session(None), SimpleNamespace(name="Default Project", opportunity_id=None)) == "Default Project"
+
+
+@pytest.mark.unit
+def test_the_exempt_share_is_read_only_with_no_tax() -> None:
+    """Steph 12-20: Crenshaw's exemption is pro rata to tenants at or below
+    80% of area median income (OS p.32); 71.2% of its homes at closing."""
+    part = read_tax_escrow({"tax_escrow": {"no_tax": True, "exempt_share_pct": "71.2"}})
+    assert part.exempt_share == D("0.712")
+    assert part.as_dict() == {"no_tax": True, "exempt_share_pct": 71.2}
+    assert read_tax_escrow({"tax_escrow": {"no_tax": True}}).exempt_share == 1
+    assert read_tax_escrow({"tax_escrow": {"no_tax": True, "exempt_share_pct": 100}}).exempt_share_pct is None
+    assert read_tax_escrow({"tax_escrow": {"no_tax": True, "exempt_share_pct": -5}}).exempt_share == 1
+    # Without "no tax" the share means nothing.
+    assert read_tax_escrow({"tax_escrow": {"months": 6, "exempt_share_pct": 50}}).exempt_share == 0
+
+
+@pytest.mark.asyncio
+@pytest.mark.integration
+async def test_a_partial_exemption_charges_the_rest_of_the_tax(session: AsyncSession) -> None:
+    """With the share set the property pays the part the exemption does not
+    cover; the tax lines themselves are not changed."""
+    from app.models.deal import OperatingExpenseLine
+
+    escrow = {"months": 6, "tax_rate_pct": 1.0, "released_month": 12, "no_tax": True}
+    full = await _deal(session, [FIRST], tax=D("25000"), senior={"tax_escrow": dict(escrow)},
+                       city="Portland")
+    part = await _deal(session, [FIRST], tax=D("25000"),
+                       senior={"tax_escrow": {**escrow, "exempt_share_pct": 71.2}}, city="Portland")
+    plain = await _deal(session, [FIRST], tax=D("25000"), senior={}, city="Portland")
+    assert await _tax_paid(session, full) == 0
+    paid, whole = await _tax_paid(session, part), await _tax_paid(session, plain)
+    assert whole > 0 and abs(paid - whole * D("0.288")) < 1
+    assert part["amount"]["Senior"] < full["amount"]["Senior"]
+    stored = (await session.execute(select(OperatingExpenseLine.annual_amount).where(
+        OperatingExpenseLine.project_id == uuid.UUID(part["projects"][0]),
+        OperatingExpenseLine.label == "Real Estate Taxes"))).scalars().all()
+    assert stored and all(D(str(a)) == D("25000") for a in stored)

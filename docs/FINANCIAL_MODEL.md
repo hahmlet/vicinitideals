@@ -1416,7 +1416,14 @@ the property manager's 1% incentive fee paid from Available Cash Flow
 behind the Subordinate Bonds, which at the assumed rents take the whole
 share) and Paddock's issuer fee floor and cap (1.5 bp of $67M is $10,050; it
 pays $10,000). Not entered: the incentive fee's $2,500 a month floor with the
-management fee, which never binds at these rents. A sixth Freddie closing,
+management fee, which never binds at these rents. The ready-made bond
+templates pay the senior bonds monthly (Steph 12-20: in the precedents the
+borrower pays the servicer monthly and the holders are paid twice a year from
+those deposits; twice a year stays an option on the loan). Twice-yearly
+payments left the junior pool short in those months: a month whose leftover
+cash is negative gives the pool nothing rather than netting against the
+other months. The rebuilds keep the holders' twice-yearly schedule because
+they check it by bond year. A sixth Freddie closing,
 Clipper Cove (Boynton Beach FL, 5/2026, from Steph's EMMA download 12-20),
 joins the same test and matches the same way: interest only until its first
 of three sinking fund dates, a $52,035,000 balloon, Class B sized to its par
@@ -2451,6 +2458,13 @@ holds comes back to the borrower.
   granted and the escrow comes back. Blank: when the loan is paid off.
 - `no_tax` (FOLLOWUPS 304): the exemption reaches back to closing, so the
   property pays no property tax (Steph's ruling for these deals: $0).
+- `exempt_share_pct` (with `no_tax`; Steph 12-20, from the EMMA documents):
+  the exemption covers only this percent of the tax, the share of homes
+  rented to qualifying households (Crenshaw OS p.32: pro rata to tenants at or
+  below 80% of area median income, 71.2% at closing; Evergreen p.31). The rest
+  is charged: each property tax line is computed at (100 - share)% of itself,
+  in the cash flow and in every NOI a loan is sized on; the stored lines are
+  unchanged. Blank or 100: none is charged (as before).
 
 No block, or no months, no amount and no `no_tax`: nothing changes.
 

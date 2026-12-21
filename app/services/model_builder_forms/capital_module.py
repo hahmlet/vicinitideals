@@ -305,7 +305,7 @@ def parse_tax_escrow_form(form) -> dict:
     from app.engines.reserve_fund import read_tax_escrow
 
     raw = {}
-    for key in ("months", "tax_rate_pct", "amount", "released_month"):
+    for key in ("months", "tax_rate_pct", "amount", "released_month", "exempt_share_pct"):
         value = _fd(str(form.get(f"source_te_{key}") or "").replace(",", "").replace("$", "").replace("%", "").strip())
         if value is not None:
             raw[key] = float(value)
