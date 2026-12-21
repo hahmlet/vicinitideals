@@ -1,6 +1,9 @@
 # 314. Freddie validation: junior bond papers for the four rebuilt deals (waiting on Steph)
 
-**Status:** OPEN 12-20. Waiting on Steph's EMMA downloads.
+**Status:** OPEN 12-20. Steph's first EMMA download (12-20 evening) held OTHER deals (Clipper Cove,
+Forest View, Palmera, two NYC HDC 2026 issues), not the four deals' junior papers; those are still
+needed. Clipper Cove rebuilt 879c57ca5; validation log in the session scratchpad
+(`emma/FINDINGS_LOG.md`; decisions in 316).
 
 **What.** Steph 12-20 picked "You download from EMMA" and "Junior bond papers" first,
 from the cloud session's list (`freddie-ce-bible/13-document-pull-list.md` on branch
