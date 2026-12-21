@@ -2594,6 +2594,35 @@ def cut_frontages(each: Sequence[FrontageAt]) -> bool:
     return any(len(got) > 3 and got[3] and got[1] == CLEAR for got in each)
 
 
+def spot_asked(each: Sequence[FrontageAt]) -> bool:
+    """Whether a lot read frontage by frontage as ``each`` clears in a way
+    that holds only for a drive on the right line: some frontage answers
+    :data:`CLEAR`, and either one clears on a stretch alone
+    (:func:`cut_frontages`) or another does not answer clear (a drive meeting
+    that one stands where the spacing is unread or not met; rel24 read,
+    1N1E25CC  -19200). A lot whose every frontage clears whole is not asked:
+    some spot on each clears, and the drive's own spot is not asked there."""
+    if not any(got[1] == CLEAR for got in each):
+        return False
+    return cut_frontages(each) or any(got[1] != CLEAR for got in each)
+
+
+def frontage_of(each: Sequence[FrontageAt], mouth: Any) -> FrontageAt | None:
+    """The frontage of ``each`` whose whole lines ``mouth`` lies within
+    :data:`SPOT_LINE_FT` of (the nearest), or None: it meets none."""
+    best: tuple[float, FrontageAt] | None = None
+    for got in each:
+        whole = got[3] if len(got) > 3 and got[3] else got[0]
+        if not whole:
+            continue
+        off = _path(whole).distance(mouth)
+        if best is None or off < best[0]:
+            best = (off, got)
+    if best is None or best[0] > SPOT_LINE_FT:
+        return None
+    return best[1]
+
+
 def span_clear(each: Sequence[FrontageAt], mouth: Any, width_ft: float) -> bool | None:
     """Whether a drive whose mouth is ``mouth`` (a shapely line along the lot
     line where the drawn drive meets it) stands where a clear spacing reading
@@ -2620,17 +2649,9 @@ def span_clear(each: Sequence[FrontageAt], mouth: Any, width_ft: float) -> bool 
 
     if mouth is None or mouth.is_empty or mouth.length <= 0:
         return None
-    best: tuple[float, FrontageAt] | None = None
-    for got in each:
-        whole = got[3] if len(got) > 3 and got[3] else got[0]
-        if not whole:
-            continue
-        off = _path(whole).distance(mouth)
-        if best is None or off < best[0]:
-            best = (off, got)
-    if best is None or best[0] > SPOT_LINE_FT:
+    got = frontage_of(each, mouth)
+    if got is None:
         return None
-    got = best[1]
     lines, answer, needs = got[0], got[1], got[2]
     if answer != CLEAR:
         return False

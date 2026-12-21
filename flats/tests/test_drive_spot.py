@@ -191,7 +191,7 @@ def test_a_lane_off_the_stretch_is_held_yellow(corpus, policies) -> None:  # noq
     got = quadfit.drive_spot_checked(s, s.lot)
     assert _held(got)
     assert got.screening.triage is Triage.yellow
-    assert "off the stretch" in next(f.source for f in got.signed.flags if f.code == quadfit.DRIVE_SPOT)
+    assert "does not hold it" in next(f.source for f in got.signed.flags if f.code == quadfit.DRIVE_SPOT)
 
 
 def test_no_plan_drawn_is_held(corpus, policies) -> None:  # noqa: F811
@@ -216,3 +216,35 @@ def test_a_yellow_or_red_lot_is_left_as_it_is(corpus, policies) -> None:  # noqa
         if quadfit._shown_green(x):
             continue
         assert quadfit.drive_spot_checked(x, x.lot) is x
+
+
+def test_a_drive_onto_a_frontage_not_read_clear_is_held(corpus, policies) -> None:  # noqa: F811
+    # 1N1E25CC  -19200's shape: the lot clears on its whole side frontage, and
+    # the drawn drive opens onto the front, whose spacing is unread.
+    at = (((FRONT,), ds.UNREAD, None, None), ((SIDE,), ds.CLEAR, (), None))
+    s = _plan(corpus, policies, lane_x=40, at=at)
+    got = quadfit.drive_spot_checked(s, s.lot)
+    assert _held(got)
+    assert "reads unread" in next(f.source for f in got.signed.flags if f.code == quadfit.DRIVE_SPOT)
+    # The same lane onto a whole front that reads clear stands, the side unread.
+    at = (((FRONT,), ds.CLEAR, (), None), ((SIDE,), ds.UNREAD, None, None))
+    s = _plan(corpus, policies, lane_x=40, at=at)
+    assert quadfit.drive_spot_checked(s, s.lot) is s
+
+
+def test_one_drive_the_plan_may_mean_is_enough(corpus, policies, monkeypatch) -> None:  # noqa: F811
+    # A court fed out either side: one run on the stretch serves.
+    s = _plan(corpus, policies, lane_x=10)
+    good = shapely.box(10, 0, 22, 20)
+    bad = shapely.box(78, 0, 90, 20)
+    monkeypatch.setattr(quadfit, "_front_drives", lambda *a: (bad, good))
+    assert quadfit.drive_spot_checked(s, s.lot) is s
+    monkeypatch.setattr(quadfit, "_front_drives", lambda *a: (bad,))
+    assert _held(quadfit.drive_spot_checked(s, s.lot))
+
+
+def test_spot_asked_only_where_a_clear_rests_on_a_line() -> None:
+    assert not ds.spot_asked((((FRONT,), ds.CLEAR, (), None),))
+    assert not ds.spot_asked((((FRONT,), ds.UNREAD, None, None),))
+    assert ds.spot_asked((((STRETCH,), ds.CLEAR, (), (FRONT,)),))
+    assert ds.spot_asked((((FRONT,), ds.CLEAR, (), None), ((SIDE,), ds.BLOCKED, ())))
