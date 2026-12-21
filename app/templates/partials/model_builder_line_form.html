@@ -1386,7 +1386,7 @@ function ulTimingChanged(val) {
                  data-testid="fee-label-{{ i }}" value="{{ _f.get('label', '') }}"
                  placeholder="{{ ['Credit enhancement fee', 'Servicing fee', 'Trustee fee', 'Issuer fee', 'Other yearly fee'][i] }}">
           <input class="form-input" type="number" name="source_fee_rate_{{ i }}" step="0.001" min="0" max="25"
-                 data-testid="fee-rate-{{ i }}" value="{{ _f.get('rate_pct') if _f.get('rate_pct') is not none else '' }}" placeholder="—">
+                 data-testid="fee-rate-{{ i }}" value="{{ _f.get('rate_pct') if _f.get('rate_pct') else '' }}" placeholder="—">
           <select class="form-select" name="source_fee_basis_{{ i }}" data-testid="fee-basis-{{ i }}">
             <option value="outstanding" {% if _f.get('basis') != 'original' %}selected{% endif %}>Balance still owed</option>
             <option value="original" {% if _f.get('basis') == 'original' %}selected{% endif %}>Original loan amount</option>
@@ -1406,7 +1406,7 @@ function ulTimingChanged(val) {
           </label>
           {% endfor %}
         </div>
-        <div class="form-hint">Paid every month the loan makes payments, on top of interest and principal. A fee that counts in coverage is treated as debt service when the loan is sized and tested, so it makes the loan smaller. Leave the rate blank for no fee. "Charged when" matters only on a loan that converts part-way (set that further down): a letter of credit fee stops when it converts, the permanent lender's fee can start then. "At least" and "At most" bound a fee in dollars a year (an issuer fee of a small percent with a minimum and a cap); sizing still uses the percent.</div>
+        <div class="form-hint">Paid every month the loan makes payments, on top of interest and principal. A fee that counts in coverage is treated as debt service when the loan is sized and tested, so it makes the loan smaller. Leave the rate blank for no fee. For a flat fee (a trustee's $4,500 a year), leave the rate blank and put the amount in "At least". "Charged when" matters only on a loan that converts part-way (set that further down): a letter of credit fee stops when it converts, the permanent lender's fee can start then. "At least" and "At most" bound a fee in dollars a year (an issuer fee of a small percent with a minimum and a cap); sizing still uses the percent.</div>
       </details>
     </div>
   </div>

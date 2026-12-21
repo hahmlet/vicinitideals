@@ -232,13 +232,18 @@ def test_debt_drawer_annual_fees_roundtrip(logged_in_page: Page, base_url: str) 
     # FOLLOWUPS 309: a yearly dollar floor and cap on the first fee.
     page.fill(f'{_D} [data-testid="fee-min-0"]', "500")
     page.fill(f'{_D} [data-testid="fee-max-0"]', "10000")
+    # FOLLOWUPS 316: a flat yearly fee, no rate, only "at least".
+    page.fill(f'{_D} input[name="source_fee_label_2"]', "Trustee fee")
+    page.fill(f'{_D} [data-testid="fee-min-2"]', "4500")
     page.fill(f'{_D} input[name="hold_term_years"]', "35")
     page.click(f'{_D} button[type="submit"]')
     wait_for_htmx(page)
 
     _open_edit_drawer(page, "Enhanced Bond", ready)
     assert page.locator(f"{row} details").get_attribute("open") is not None
-    assert "(2)" in page.locator(f"{row} summary").inner_text()
+    assert "(3)" in page.locator(f"{row} summary").inner_text()
+    assert page.locator(f'{_D} input[name="source_fee_label_2"]').input_value() == "Trustee fee"
+    assert page.locator(f'{_D} [data-testid="fee-min-2"]').input_value() == "4500"
     assert float(page.locator(rate0).input_value()) == 0.45
     assert page.locator(f'{_D} input[name="source_fee_label_1"]').input_value() == "Servicing fee"
     assert page.locator(f'{_D} select[name="source_fee_basis_1"]').input_value() == "original"
@@ -252,7 +257,9 @@ def test_debt_drawer_annual_fees_roundtrip(logged_in_page: Page, base_url: str) 
     page.click(f'{_D} button[type="submit"]')
     wait_for_htmx(page)
     _open_edit_drawer(page, "Enhanced Bond", ready)
-    assert "(1)" in page.locator(f"{row} summary").inner_text()
+    assert "(2)" in page.locator(f"{row} summary").inner_text()
+    # The flat fee moves up a row and shows no rate.
+    assert page.locator(f'{_D} input[name="source_fee_label_1"]').input_value() == "Trustee fee"
     assert page.locator(f'{_D} input[name="source_fee_rate_1"]').input_value() == ""
 
 

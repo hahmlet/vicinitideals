@@ -167,6 +167,20 @@ def test_annual_fee_dollar_floor_and_cap() -> None:
     assert "min_annual" not in fees[1] and "max_annual" not in fees[1]
 
 
+def test_annual_fee_flat_dollars() -> None:
+    """FOLLOWUPS 316: a blank rate with an "at least" amount is a flat yearly
+    fee (a trustee's $4,500); a blank rate alone is still no fee."""
+    from app.services.model_builder_forms.capital_module import parse_annual_fees_form
+
+    fees = parse_annual_fees_form(FormData([
+        ("source_fee_label_0", "Trustee fee"), ("source_fee_rate_0", ""),
+        ("source_fee_counts_0", "1"), ("source_fee_min_0", "$4,500"), ("source_fee_max_0", ""),
+        ("source_fee_label_1", "Nothing"), ("source_fee_rate_1", ""), ("source_fee_min_1", ""),
+    ]))
+    assert fees == [{"label": "Trustee fee", "rate_pct": 0.0, "basis": "outstanding",
+                     "counts_in_coverage": True, "min_annual": 4500.0}]
+
+
 def test_junior_bond_terms_on_a_leftover_cash_loan() -> None:
     """FOLLOWUPS 285 slice 5: the shared slice, interest only, lapsing
     interest and the fee behind the loan; untouched boxes store nothing."""

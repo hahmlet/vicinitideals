@@ -147,6 +147,7 @@ from app.engines.variable_rate import (
 from app.engines.loan_fees import (
     fees_by_loan_month as _fees_by_loan_month,
     fees_from_source as _fees_from_source,
+    percent_only as _fees_percent_only,
     monthly_rate_per_dollar as _fee_rate_per_dollar,
     permanent as _permanent_fees,
     prefunded_fees as _prefunded_fees,
@@ -2501,7 +2502,8 @@ def _write_loan_costs(capital_modules: list, use_lines: list, phases: list) -> N
                 _conv_m = _conversion_month(m, phases, mm)
                 for month in range(payments[-1][0] + 1):
                     charge = sum(
-                        ((m_par if fee.basis == "original" else balance) * fee.monthly_rate
+                        (fee.bounded((m_par if fee.basis == "original" else balance)
+                                     * fee.monthly_rate)
                          for fee in fees if fee.charged_in(month, _conv_m)), ZERO,
                     )
                     if charge > ZERO:
@@ -5526,7 +5528,9 @@ def _loan_ds_by_month(module, phases: list) -> tuple[dict[int, Decimal], int, De
         apply_rounding=False,
     )
     by_month = sched.set_aside_by_month()
-    counted = tuple(f for f in _loan_fees(module) if f.counts_in_coverage)
+    # Laid out on a stand-in $1M, so the fees' dollar floors and caps cannot
+    # apply: their percent alone (FOLLOWUPS 316).
+    counted = _fees_percent_only(tuple(f for f in _loan_fees(module) if f.counts_in_coverage))
     if counted:
         # Fees the lender counts are debt service for the test (FOLLOWUPS 285).
         charges = _fees_by_loan_month(

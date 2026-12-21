@@ -49,7 +49,7 @@ settings say.
 
 from __future__ import annotations
 
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from decimal import Decimal
 
 from app.engines.loan_schedule import LoanSchedule
@@ -69,6 +69,9 @@ PREFUNDED_CARRY = ("interest_reserve", "capitalized_interest")
 
 @dataclass(frozen=True)
 class LoanFee:
+    """A yearly fee on a loan. ``rate_pct`` 0 with ``min_annual`` set is a
+    flat dollar fee: the same amount every year, whatever the balance."""
+
     label: str
     rate_pct: Decimal
     basis: str = "outstanding"
@@ -128,7 +131,7 @@ def fees_from_source(source: dict | None) -> tuple[LoanFee, ...]:
         if not isinstance(item, dict):
             continue
         rate = _dec(item.get("rate_pct"))
-        if not rate.is_finite() or rate <= ZERO:
+        if not rate.is_finite() or rate < ZERO:
             continue
         basis = str(item.get("basis") or "outstanding")
         applies = str(item.get("applies") or "always")
@@ -139,6 +142,12 @@ def fees_from_source(source: dict | None) -> tuple[LoanFee, ...]:
                 bounds[key] = value
         if "min_annual" in bounds and "max_annual" in bounds and bounds["min_annual"] > bounds["max_annual"]:
             bounds.pop("min_annual")
+        if rate == ZERO:
+            # A flat yearly fee (a trustee's $4,500, FOLLOWUPS 316): no
+            # percent, only its "at least" amount. Without one, no fee.
+            if "min_annual" not in bounds:
+                continue
+            bounds.pop("max_annual", None)
         out.append(LoanFee(
             label=(str(item.get("label") or "").strip() or "Annual fee")[:80],
             rate_pct=min(rate, MAX_RATE_PCT),
@@ -151,6 +160,17 @@ def fees_from_source(source: dict | None) -> tuple[LoanFee, ...]:
     if escrow is not None:
         out.append(escrow)
     return tuple(out)
+
+
+def percent_only(fees: tuple[LoanFee, ...]) -> tuple[LoanFee, ...]:
+    """The fees without their yearly dollar floor and cap, for anything laid
+    out per dollar of loan (sizing): a dollar bound has no meaning on a
+    stand-in principal. A flat fee (rate 0) then counts as nothing."""
+    return tuple(
+        replace(f, min_annual=None, max_annual=None)
+        if f.min_annual is not None or f.max_annual is not None else f
+        for f in fees
+    )
 
 
 def permanent(fees: tuple[LoanFee, ...]) -> tuple[LoanFee, ...]:

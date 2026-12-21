@@ -132,13 +132,17 @@ ANNUAL_FEE_ROWS = 5
 
 def parse_annual_fees_form(form) -> list[dict]:
     """``source.annual_fees`` from the drawer (FOLLOWUPS 285): yearly fees
-    charged on the loan's balance. A row without a rate is dropped; [] = none.
+    charged on the loan's balance. A row without a rate is dropped, unless it
+    has an "at least" amount: then it is a flat yearly fee (rate 0). [] = none.
     Normalised by the engine's own reader so the two never disagree."""
     from app.engines.loan_fees import fees_from_source
 
     rows = []
     for i in range(ANNUAL_FEE_ROWS):
         rate = _fd(form.get(f"source_fee_rate_{i}"))
+        floor = _fd(str(form.get(f"source_fee_min_{i}") or "").replace("$", ""))
+        if rate is None and floor is not None:
+            rate = Decimal("0")  # a flat yearly fee (FOLLOWUPS 316)
         if rate is None:
             continue
         rows.append({
@@ -147,7 +151,7 @@ def parse_annual_fees_form(form) -> list[dict]:
             "basis": (form.get(f"source_fee_basis_{i}") or "outstanding").strip(),
             "counts_in_coverage": form.get(f"source_fee_counts_{i}") in ("1", "on", "true"),
             "applies": (form.get(f"source_fee_applies_{i}") or "always").strip(),
-            "min_annual": _fd(str(form.get(f"source_fee_min_{i}") or "").replace("$", "")),
+            "min_annual": floor,
             "max_annual": _fd(str(form.get(f"source_fee_max_{i}") or "").replace("$", "")),
         })
     return [
