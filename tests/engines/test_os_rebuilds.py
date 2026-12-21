@@ -12,6 +12,9 @@ computed by the real engine and read back against its official statement
   9/11/2026 (13079PC68). Sources and uses page 20.
 - Paddock Club & Fairways, Columbia SC, 336 + 240 units, SC JEDA, delivered
   3/12/2025 (837031H63). Sources and uses page 22.
+- Clipper Cove, Boynton Beach FL, 384 units, Public Finance Authority,
+  delivered 5/15/2026 (74441XJR1; Steph's EMMA download 12-20). Sources and
+  uses pdf p.26. Its Available Cash Flow share is not printed (75% ASSUMED).
 
 What every statement shows, and is checked here: each use to the cent; the
 senior bonds' par, coupon, semiannual dates and sinking fund (pages 11 / 11 /
@@ -85,7 +88,8 @@ class Closing:
     fee_growth: int
     fee_after: str               # "a" (behind Class A interest) or "b" (behind Class B)
     in_kind: str = field(default="")   # use label of the Class B issued in kind
-    incentive_after: str = ""    # where the manager's 1% incentive fee sits, if apart
+    incentive_after: str = ""    # where the manager's incentive fee sits, if apart
+    incentive_pct: str = "1"     # its percent of income
     fee_revenue_pct: int = 0     # the incentive fee folded into the fee above
     issuer_fee_bounds: tuple[int, int] | None = None   # ($ floor, $ cap) a year
 
@@ -172,6 +176,38 @@ PADDOCK = Closing(
     issuer_fee_bounds=(500, 10000),
 )
 
+CLIPPER = Closing(
+    # EMMA download 12-20 (Steph): Clipper Cove, Boynton Beach FL, 384 units,
+    # Public Finance Authority, delivered 5/15/2026 (senior 74441XJR1).
+    # Sources and uses pdf p.26; sinking fund p.17.
+    name="Clipper Cove", units=384, rent="1900", opex_per_unit=7000, mgmt_pct="2.5",
+    uses={
+        # Project Account $46,346,297.50 + 2026 Project Account $18,653,702.50
+        "Acquisition (Senior + Subordinate Project Accounts)": "65000000.00",
+        "Capital Expenditures": "5241600.00",
+        "Working Capital Account": "1224651.75",
+        "PILOT Escrow": "53599.78",
+        "Class A Debt Service Reserve Fund": "1143750.00",
+        "Operating Reserve Fund": "627208.25",
+        "Project Administrator Fee": "1500000.00",
+        "Project Administrator Fee Subordinate Series 2026 Class B Bonds": "7000000.00",
+        "Financing Costs": "3221502.72",
+    },
+    os_total="85012312.50", senior="53250000", senior_rate="4.00",
+    # 11/1/2034 to 11/1/2035; the rest is the balloon at maturity 5/1/2036.
+    sinking=[395000, 405000, 415000], end_payoff="52035000",
+    conventional="1813000", class_a="15250000", class_a_rate="7.5",
+    class_a_discount="270687.50", class_a_reserve="Class A Debt Service Reserve Fund",
+    # The Available Cash Flow share is not printed (the subordinate indenture
+    # is not attached): ASSUMED 75%, as Elliot's from the same issuer.
+    class_b="14970000", share_pct=75, issuer_fee_pct=0.03,
+    # Page 28: $200,000 growing 3%, after both junior classes.
+    fee_label="Project Administrator fee", fee_annual=200000, fee_growth=3, fee_after="b",
+    in_kind="Project Administrator Fee Subordinate Series 2026 Class B Bonds",
+    # Page 28: 0.5% of gross receipts, after the Bonds and Class A.
+    incentive_after="a", incentive_pct="0.5",
+)
+
 
 def _senior_carry(c: Closing) -> dict:
     rate = float(c.senior_rate)
@@ -183,7 +219,10 @@ def _senior_carry(c: Closing) -> dict:
     return {
         "schedule": [
             {"label": "Interest only", "carry_type": "io_only",
-             "duration": {"type": "months", "months": 84}, "rate_pct": rate},
+             # Until the first sinking fund date: the last payments are half a
+             # year apart and end with the ten years.
+             "duration": {"type": "months", "months": 120 - 6 * len(c.sinking)},
+             "rate_pct": rate},
             {"label": "Sinking fund", "carry_type": "pi", "duration": {"type": "remainder"},
              # The bonds run to 2067 / 2062: the schedule ends long after the
              # ten years, so what is left is paid off when they end.
@@ -244,7 +283,7 @@ async def _seed(session: AsyncSession, c: Closing) -> dict:
         fee["growth_years"] = 10
     if c.fee_revenue_pct:
         fee["revenue_pct"] = c.fee_revenue_pct
-    incentive = {"label": "Incentive management fee", "revenue_pct": 1}
+    incentive = {"label": "Incentive management fee", "revenue_pct": float(c.incentive_pct)}
     behind = {k: ({"fee_after": fee} if c.fee_after == k
                   else {"fee_after": incentive} if c.incentive_after == k else {})
               for k in ("a", "b")}
@@ -414,7 +453,7 @@ async def _check(session: AsyncSession, c: Closing) -> None:
         # The manager's 1% of each month's income, right behind Class A, is
         # paid in full (the record is in whole dollars) in years 2 to 10.
         for year in range(2, 11):
-            assert abs(other[year - 1] - income[year] / 100) <= 1, (c.name, year)
+            assert abs(other[year - 1] - income[year] * D(c.incentive_pct) / 100) <= 1, (c.name, year)
     if c.fee_revenue_pct:
         # Behind the Subordinate Bonds the two fees get what the share has
         # left, never more than $150,000 plus 1% of the year's income.
@@ -446,3 +485,9 @@ async def test_evergreen_heights_rebuilt_in_the_app(session: AsyncSession) -> No
 @pytest.mark.integration
 async def test_paddock_club_and_fairways_rebuilt_in_the_app(session: AsyncSession) -> None:
     await _check(session, PADDOCK)
+
+
+@pytest.mark.asyncio
+@pytest.mark.integration
+async def test_clipper_cove_rebuilt_in_the_app(session: AsyncSession) -> None:
+    await _check(session, CLIPPER)

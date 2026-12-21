@@ -1416,7 +1416,13 @@ the property manager's 1% incentive fee paid from Available Cash Flow
 behind the Subordinate Bonds, which at the assumed rents take the whole
 share) and Paddock's issuer fee floor and cap (1.5 bp of $67M is $10,050; it
 pays $10,000). Not entered: the incentive fee's $2,500 a month floor with the
-management fee, which never binds at these rents.
+management fee, which never binds at these rents. A sixth Freddie closing,
+Clipper Cove (Boynton Beach FL, 5/2026, from Steph's EMMA download 12-20),
+joins the same test and matches the same way: interest only until its first
+of three sinking fund dates, a $52,035,000 balloon, Class B sized to its par
+with $7,000,000 issued in kind, the 0.5% incentive fee behind Class A and
+the $200,000 administrator fee behind Class B. Its share of Available Cash
+Flow is not printed (75% assumed).
 
 A fifth rebuild (`tests/engines/test_os_rebuild_nyc_pact.py`) checks the first
 closing with a large taxable series: NYC HDC Housing Impact Bonds 2025 C/D
