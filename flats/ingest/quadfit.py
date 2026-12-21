@@ -8697,36 +8697,34 @@ DRIVE_SPOT = "ACCESS-DRIVEWAY-SPACING-UNREAD"
 
 
 def drive_spot_checked(s: Screened, lot: QuadfitLot) -> Screened:
-    """``s`` held out of GREEN where the lot's driveway spacing clears only
-    for a drive on a line the drawn drive does not meet (rel24 move read,
-    finding 1; fg-drive-spot-313).
+    """``s`` held out of GREEN where the lot's driveway spacing clears, but
+    not where the drawn drive meets the street line (rel24 move read,
+    finding 1; rel25 read; fg-drive-spot-313).
 
-    The spacing reading clears a lot where some frontage clears
-    (:func:`flats.geom.driveway_spacing.read_lot`), and a frontage a street
-    runs beside for only part of its length is read on that stretch alone
-    (:func:`flats.geom.driveway_spacing.partial_reading`, lane proposal
-    2026-12-19-driveway-spacing-part-frontage: "the driveway's spot must lie
-    on it"), as a lot line running past a street's end is cut back to the
-    part beside the street (:func:`flats.geom.driveway_spacing.trim_end_runs`).
-    Such a clear holds only for a drive placed there; and a clear frontage
-    says nothing of a drive drawn onto another frontage, whose spacing is
-    unread or not met. So where the reading clears that way
-    (:func:`flats.geom.driveway_spacing.spot_asked`), the drives the drawn
-    plan may mean from a street to its parking -- the moved corner plan's
-    ``drive``, else the lane or the court run out to a street line
-    (:func:`_front_drives`) -- are read where they meet the street line
-    (:func:`flats.geom.driveway_spacing.span_clear`): on a whole frontage that
-    reads clear a drive stands as before; on a cut one its width must lie on
-    the stretch and keep the stretch's distances; on a frontage that does not
-    read clear it does not stand. A drive meeting no frontage the spacing
-    read (an alley) stands only where a whole frontage reads clear. The lot
-    stands where one drive does at every line it meets (a court behind the
-    building may be fed out either side: either serves). Else, or with no
-    drive drawn, it is YELLOW on DRIVEWAY_SPACING_UNREAD, never RED on this
-    alone, never moved toward GREEN. No mirrored plan is tried here (the
-    searches that stand a plan elsewhere run this pass on each spot they
-    try); YELLOW is the cautious answer. A lot whose every frontage clears
-    whole, or not shown GREEN, is not asked."""
+    The spacing reading clears a lot where some spot on some frontage keeps
+    the code's distances (:func:`flats.geom.driveway_spacing.read_lot`); a
+    frontage a street runs beside for only part of its length is read on
+    that stretch alone (:func:`flats.geom.driveway_spacing.partial_reading`,
+    lane proposal 2026-12-19-driveway-spacing-part-frontage: "the driveway's
+    spot must lie on it"), as a lot line running past a street's end is cut
+    back to the part beside the street (:func:`flats.geom.driveway_spacing.trim_end_runs`).
+    That clear holds only for a drive placed where it clears. So on a lot
+    whose reading clears, the drives the drawn plan may mean from a street to
+    its parking -- the moved corner plan's ``drive``, else the lane or the
+    court run out to a street line (:func:`_front_drives`) -- are read where
+    they meet the street line (:func:`flats.geom.driveway_spacing.span_clear`):
+    on a frontage that reads clear, the drive's width must lie on the lines
+    (or the stretch) it was read on and keep every distance recorded there;
+    on a frontage that does not read clear it does not stand. A drive meeting
+    no frontage the spacing read (an alley) stands only where a whole
+    frontage reads clear. The lot stands where one drive does at every line
+    it meets (a court behind the building may be fed out either side: either
+    serves). Else, or with no drive drawn, it is YELLOW on
+    DRIVEWAY_SPACING_UNREAD, never RED on this alone, never moved toward
+    GREEN. No mirrored plan is tried here (the searches that stand a plan
+    elsewhere run this pass on each spot they try); YELLOW is the cautious
+    answer. A lot whose reading does not clear, or not shown GREEN, is not
+    asked."""
     import shapely
     from shapely.geometry import LineString, Polygon
 
@@ -8774,7 +8772,7 @@ def drive_spot_checked(s: Screened, lot: QuadfitLot) -> Screened:
                 where = (
                     "on no frontage the spacing read" if front is None
                     else f"on a frontage whose spacing reads {front[1]}" if front[1] != driveway_spacing.CLEAR
-                    else "where the stretch read clear does not hold it with its distances"
+                    else "where the frontage read clear does not hold it with its distances"
                 )
                 missed.append(f"a drive meets the lot line {part.length:.0f} ft wide at ({c.x:.0f}, {c.y:.0f}) {where}")
             if not missed:
@@ -8785,9 +8783,10 @@ def drive_spot_checked(s: Screened, lot: QuadfitLot) -> Screened:
         flag_plan.LOT,
         screen_mod.DRIVEWAY_SPACING_UNREAD,
         source=(
-            "the driveway spacing clears on a stretch of a frontage (a street beside part of it, "
-            f"{driveway_spacing.PARTIAL_RULING}, or a lot line past a street's end) or on another frontage "
-            "than the drawn plan's drive meets, and no drive the plan may mean stands where it clears: "
+            "the driveway spacing clears only at spots the drawn plan's drive does not stand on (another "
+            "frontage, another stretch of the frontage -- a street beside part of it, "
+            f"{driveway_spacing.PARTIAL_RULING}, or a lot line past a street's end -- or too near an "
+            "intersection): "
             + "; ".join(dict.fromkeys(off))
         ),
     )

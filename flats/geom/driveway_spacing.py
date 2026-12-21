@@ -2595,16 +2595,11 @@ def cut_frontages(each: Sequence[FrontageAt]) -> bool:
 
 
 def spot_asked(each: Sequence[FrontageAt]) -> bool:
-    """Whether a lot read frontage by frontage as ``each`` clears in a way
-    that holds only for a drive on the right line: some frontage answers
-    :data:`CLEAR`, and either one clears on a stretch alone
-    (:func:`cut_frontages`) or another does not answer clear (a drive meeting
-    that one stands where the spacing is unread or not met; rel24 read,
-    1N1E25CC  -19200). A lot whose every frontage clears whole is not asked:
-    some spot on each clears, and the drive's own spot is not asked there."""
-    if not any(got[1] == CLEAR for got in each):
-        return False
-    return cut_frontages(each) or any(got[1] != CLEAR for got in each)
+    """Whether a lot read frontage by frontage as ``each`` clears on some
+    frontage: its clear then holds only for a drive drawn where it clears
+    (:func:`span_clear`) -- on that frontage, on the stretch it was read on,
+    at a spot keeping its distances (rel24 read finding 1; rel25 read)."""
+    return any(got[1] == CLEAR for got in each)
 
 
 def frontage_of(each: Sequence[FrontageAt], mouth: Any) -> FrontageAt | None:
@@ -2628,17 +2623,19 @@ def span_clear(each: Sequence[FrontageAt], mouth: Any, width_ft: float) -> bool 
     line where the drawn drive meets it) stands where a clear spacing reading
     holds it (rel24 read, finding 1):
 
-    * True on a whole frontage (not cut to a stretch) that answers
-      :data:`CLEAR`, as every such frontage has been read: some spot on it
-      clears, and the drive's own spot is not asked there;
-    * on a frontage read on a stretch of itself alone (:func:`partial_reading`,
-      :func:`trim_end_runs`), True only where ``width_ft`` of the mouth (all
-      of it where shorter; :data:`SPAN_SLACK_FT` less) lies on the stretch,
-      within :data:`SPOT_LINE_FT` of its line and never past its ends, and
+    * on a frontage that answers :data:`CLEAR`, True only where ``width_ft``
+      of the mouth (all of it where shorter; :data:`SPAN_SLACK_FT` less) lies
+      on the lines the frontage was read on -- a frontage read on a stretch
+      of itself alone (:func:`partial_reading`, :func:`trim_end_runs`) on that
+      stretch, never past its ends -- within :data:`SPOT_LINE_FT` of them, and
       that span keeps every distance the frontage's spacing asks (its near
-      side that far from each intersection's station, as :func:`spot_clear`);
+      side that far from each intersection's station, as :func:`spot_clear`).
+      A whole frontage is held to its distances too (rel25 read,
+      1N2E22BB  -03600: a lane 38 ft from a corner needing 85 ft, on a
+      frontage clear only further along);
     * False on a frontage that does not answer clear, or whose distances were
-      not read, or off the stretch of a cut one;
+      not read (a frontage read at a street's dead end), or off the stretch
+      of a cut one;
     * None where the mouth lies on no frontage at all (an alley, a private
       road's access line): nothing here reads it.
 
@@ -2655,8 +2652,6 @@ def span_clear(each: Sequence[FrontageAt], mouth: Any, width_ft: float) -> bool 
     lines, answer, needs = got[0], got[1], got[2]
     if answer != CLEAR:
         return False
-    if not (len(got) > 3 and got[3]):
-        return True
     if needs is None or not lines:
         return False
     path = _path(lines)
@@ -2830,6 +2825,12 @@ def read_lot(
 
     for i in sorted(run_on | private_read):
         cut = trim_end_runs(chains[i], cmap)
+        if cut is not None and lines_of(cut) != lines_of(chains[i]) and (
+            sum(e.length_ft for e in cut) < PASS_APRON_FT + 2 * PASS_INSET_FT - 1e-6
+        ):
+            # Too short a part beside the street for the apron and its insets,
+            # as :func:`partial_reading` asks (rel25 read, 21E12CD04600: 15 ft).
+            cut = None
         if cut is None:
             classes[i] = None
             run_on.discard(i)

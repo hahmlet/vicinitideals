@@ -124,13 +124,19 @@ def test_the_stretch_distances_are_kept() -> None:
     assert ds.span_clear((((STRETCH,), ds.CLEAR, None, (FRONT,)),), _mouth(31, 43), 12.0) is False
 
 
-def test_a_whole_clear_frontage_stands_and_an_unread_one_does_not() -> None:
+def test_a_whole_clear_frontage_is_held_to_its_distances_and_an_unread_one_does_not_stand() -> None:
     each = (
         ((STRETCH,), ds.CLEAR, (), (FRONT,)),
-        ((SIDE,), ds.CLEAR, ((0.0, 500.0),)),  # a row written before the fourth item
+        ((SIDE,), ds.CLEAR, ((0.0, 50.0),)),  # a row written before the fourth item
     )
-    # On the whole side frontage: read as every whole frontage is, spot not asked.
+    # The side frontage runs from (0, 150) south: the mouth stands 58 to 70 ft
+    # along it, past the 50 ft its corner needs.
     assert ds.span_clear(each, LineString(((0, 80), (0, 92))), 12.0) is True
+    # 1N2E22BB  -03600's shape: the drive 38 ft from a corner needing 85 ft.
+    near = (((SIDE,), ds.CLEAR, ((0.0, 85.0),), None),)
+    assert ds.span_clear(near, LineString(((0, 100), (0, 112))), 12.0) is False
+    # A whole frontage whose distances were not read (a street's dead end).
+    assert ds.span_clear((((SIDE,), ds.CLEAR, None, None),), LineString(((0, 80), (0, 92))), 12.0) is False
     unread = (((STRETCH,), ds.CLEAR, (), (FRONT,)), ((SIDE,), ds.UNREAD, None, None))
     assert ds.span_clear(unread, LineString(((0, 80), (0, 92))), 12.0) is False
     # On no frontage at all (an alley at the rear): not read here.
@@ -199,9 +205,18 @@ def test_no_plan_drawn_is_held(corpus, policies) -> None:  # noqa: F811
     assert _held(quadfit.drive_spot_checked(s, s.lot))
 
 
-def test_a_lot_with_no_cut_frontage_is_not_asked(corpus, policies) -> None:  # noqa: F811
-    # The same lane off [0, 60], but the whole front reads clear: as before.
-    s = _plan(corpus, policies, lane_x=78, at=(((FRONT,), ds.CLEAR, (), None),))
+def test_a_whole_frontage_holds_the_drive_to_its_distances(corpus, policies) -> None:  # noqa: F811
+    # The whole front reads clear, an intersection at its west end needing
+    # 60 ft (1S2E11AC  -00800's shape, mirrored): the lane at 78 stands, at 10 not.
+    at = (((FRONT,), ds.CLEAR, ((0.0, 60.0),), None),)
+    s = _plan(corpus, policies, lane_x=78, at=at)
+    assert quadfit.drive_spot_checked(s, s.lot) is s
+    s = _plan(corpus, policies, lane_x=10, at=at)
+    assert _held(quadfit.drive_spot_checked(s, s.lot))
+
+
+def test_a_lot_whose_spacing_does_not_clear_is_not_asked(corpus, policies) -> None:  # noqa: F811
+    s = _plan(corpus, policies, lane_x=78, at=(((FRONT,), ds.UNREAD, None, None),))
     assert quadfit.drive_spot_checked(s, s.lot) is s
 
 
@@ -243,8 +258,37 @@ def test_one_drive_the_plan_may_mean_is_enough(corpus, policies, monkeypatch) ->
     assert _held(quadfit.drive_spot_checked(s, s.lot))
 
 
-def test_spot_asked_only_where_a_clear_rests_on_a_line() -> None:
-    assert not ds.spot_asked((((FRONT,), ds.CLEAR, (), None),))
+def test_spot_asked_wherever_the_spacing_clears() -> None:
+    assert ds.spot_asked((((FRONT,), ds.CLEAR, (), None),))
     assert not ds.spot_asked((((FRONT,), ds.UNREAD, None, None),))
     assert ds.spot_asked((((STRETCH,), ds.CLEAR, (), (FRONT,)),))
     assert ds.spot_asked((((FRONT,), ds.CLEAR, (), None), ((SIDE,), ds.BLOCKED, ())))
+
+
+def test_a_part_past_a_streets_end_too_short_for_the_apron_stays_unread() -> None:
+    # 21E12CD04600's shape (rel25 read): a 40 ft frontage, the street beside
+    # its first 25 ft. The part beside the street is under the apron and its
+    # two insets (30 ft), so it is not read clear, as partial_reading asks.
+    import json
+
+    from flats.geom.durham_apron import StreetNetwork
+    from flats.tests.test_driveway_spacing_end_run import _map as end_map
+
+    edges = json.dumps(
+        [
+            [X0, Y0, X0 + 40, Y0, "F"],
+            [X0 + 40, Y0, X0 + 40, Y0 + 150, "S"],
+            [X0 + 40, Y0 + 150, X0, Y0 + 150, "R"],
+            [X0, Y0 + 150, X0, Y0, "S"],
+        ]
+    )
+    street = LineString(((X0 - 300, Y0 - 15), (X0 + 25, Y0 - 15)))
+    cmap = end_map(HILLSBORO, [(street, 1500)], [(street, 0)])
+    chain = ds.frontage_chains(edges, (0.0,))[0]
+    cut = ds.trim_end_runs(chain, cmap)
+    assert cut is not None and sum(e.length_ft for e in cut) < 30.0
+    network = StreetNetwork.build([street], ["ST 0"])
+    each: list = []
+    answer, why = ds.read_lot(edges, [0.0], network, cmap, ds.rules_for(HILLSBORO), each=each)
+    assert answer != ds.CLEAR, why
+    assert not ds.cut_frontages(each)
