@@ -518,6 +518,8 @@ Let:
 
 The gap-fill invariant is: **perm principal + fixed sources = TPC + construction IO + lease-up DS shortfall + operating reserve**.
 
+**Two or more gap-fill loans** (FOLLOWUPS 315). The loans size in stack order, and `fixed` for each one includes the gap-fill loans already sized ahead of it in the same pass (`_earlier_gap_fillers`). The first fills what it can (all of the gap, unless its DSCR or LTV test binds); the next fills only what is left, often nothing. Before, `fixed` skipped every auto-sized source, so each loan filled the whole gap and sources came out at twice the uses.
+
 Writing each term as a fraction of `P`:
 > `P + fixed = TPC + P·f_c + (P·f_m·L − I_lu·L) + P·f_m·R`
 > `P − P·f_c − P·f_m·(L + R) = TPC − fixed − I_lu·L`

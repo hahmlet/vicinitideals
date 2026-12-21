@@ -6232,6 +6232,11 @@ async def _auto_size_debt_modules(
     if total_uses <= ZERO:
         return
 
+    # Gap-fill loans already sized earlier in this pass (FOLLOWUPS 315): a
+    # second "size it for me" loan fills only what the first one left, so two
+    # of them never each fill the whole gap.
+    _earlier_gap_fillers: set[int] = set()
+
     # Sum fixed (non-auto) sources
     def _fixed_sources(exclude_module: object) -> Decimal:
         total = ZERO
@@ -6239,7 +6244,7 @@ async def _auto_size_debt_modules(
             if cm is exclude_module:
                 continue
             src = cm.source or {}
-            if src.get("auto_size"):
+            if src.get("auto_size") and id(cm) not in _earlier_gap_fillers:
                 continue
             amt = src.get("amount")
             if amt:
@@ -6725,6 +6730,7 @@ async def _auto_size_debt_modules(
                 constr_io_factor = _c_monthly_rate * _n_factor
 
         fixed = _fixed_sources(module)
+        _earlier_gap_fillers.add(id(module))
         divisor = ONE - constr_io_factor
 
         # Fold perm closing-cost % into divisor so the gap-fill principal covers its own

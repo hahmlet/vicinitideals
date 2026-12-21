@@ -62,7 +62,8 @@ def _level_payment(amount: Decimal, rate: Decimal) -> Decimal:
     return amount * i / (1 - (1 + i) ** (-AMORT_YEARS * 12))
 
 
-async def _seed(session: AsyncSession, name: str, units: int, loans: list) -> dict:
+async def _seed(session: AsyncSession, name: str, units: int, loans: list,
+                auto: bool = False) -> dict:
     org, user = await seed_org(session)
     opp = await seed_opportunity(session, org, user, name=f"{name} rebuild")
     dm, inputs, income, _o = await seed_deal_model_with_financials(session, opp, user)
@@ -104,11 +105,11 @@ async def _seed(session: AsyncSession, name: str, units: int, loans: list) -> di
     await session.flush()
     for m in modules:
         session.add(CapitalModuleProject(capital_module_id=m.id, project_id=project.id,
-                                         amount=D(str(m.source["amount"])), auto_size=False))
+                                         amount=D(str(m.source["amount"])), auto_size=auto))
     session.add(CapitalModuleProject(capital_module_id=equity.id, project_id=project.id,
                                      amount=D("0"), auto_size=True))
     await session.flush()
-    dm_id = dm.id
+    dm_id, project_id, loan_ids = dm.id, project.id, [m.id for m in modules]
     await compute_cash_flows(dm_id, session)
     await session.commit()
     session.expire_all()
@@ -117,6 +118,14 @@ async def _seed(session: AsyncSession, name: str, units: int, loans: list) -> di
     by_label: dict[str, dict[int, Decimal]] = {}
     for it in items:
         by_label.setdefault(it.label, {})[it.period] = D(str(it.net_amount))
+    if auto:
+        loans_now = (await session.execute(select(CapitalModuleProject.amount).where(
+            CapitalModuleProject.project_id == project_id,
+            CapitalModuleProject.capital_module_id.in_(loan_ids)))).scalars().all()
+        uses_now = (await session.execute(select(UseLine).where(
+            UseLine.project_id == project_id))).scalars().all()
+        return {"loans": [D(str(a)) for a in loans_now],
+                "uses": {u.label: D(str(u.amount)) for u in uses_now}}
     return by_label
 
 
@@ -159,3 +168,20 @@ async def test_nyc_pact_metro_north_and_ocean_hill_rebuilt_in_the_app(session: A
     total = first_interest + first_payment
     assert total.quantize(D("1"), rounding=ROUND_HALF_UP) == DEPOSIT
     assert abs(total - DEPOSIT) < D("0.50")
+
+
+@pytest.mark.asyncio
+@pytest.mark.integration
+async def test_two_size_it_for_me_loans_share_the_gap(session: AsyncSession) -> None:
+    """FOLLOWUPS 315: with both loans set to size themselves, the second fills
+    only what the first left. Before, each filled the whole gap: $89.07M of
+    costs got $178.14M of loans."""
+    name, units, loans = PROPERTIES[0]
+    got = await _seed(session, name, units, loans, auto=True)
+    cost = sum((D(a) for _, a, _ in loans), D("0"))
+    total_loans = sum(got["loans"], D("0"))
+    total_uses = sum(got["uses"].values(), D("0"))
+    assert len(got["loans"]) == 2
+    assert total_loans < cost * D("1.1"), (total_loans, cost)
+    assert abs(total_loans - total_uses) < D("10"), (total_loans, total_uses)
+
