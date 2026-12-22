@@ -72,11 +72,30 @@ def test_the_front_yards_paving_is_a_share_of_its_land() -> None:
     lot, building = shapely.box(0, 0, 100, 150), shapely.box(5, 20, 85, 45)
     lane = shapely.box(88, 0, 100, 45)
     front = [(0.0, 0.0, 100.0, 0.0)]
-    assert kept_plan.front_paved_pct(lot, front, building, [lane, None]) == pytest.approx(12.0)
+    assert kept_plan.yard_paved_pct(lot, front, building, [lane, None]) == pytest.approx((12.0, 12.0))
     # The front drawn in two pieces, one of them a 4 ft turn of a curb.
     broken = [(0.0, 0.0, 97.0, 0.0), (97.0, 0.0, 100.0, 3.0)]
-    assert kept_plan.front_paved_pct(lot, broken, building, [lane]) == pytest.approx(12.0)
-    assert kept_plan.front_paved_pct(lot, front, shapely.box(5, 0, 85, 25), [lane]) is None
+    least, most = kept_plan.yard_paved_pct(lot, broken, building, [lane])
+    assert most == pytest.approx(12.0) and least == pytest.approx(100.0 * 9 / 97)
+    # The drive on to the street counts at the most only.
+    run = shapely.box(50, 0, 80, 20)
+    assert kept_plan.yard_paved_pct(lot, front, building, [lane], run) == pytest.approx((12.0, 42.0))
+    assert kept_plan.yard_paved_pct(lot, front, shapely.box(5, 0, 85, 25), [lane]) is None
+
+
+def test_a_yard_over_the_cap_only_at_the_most_is_held_not_passed() -> None:
+    from flats.tests.test_round2_rulings import facts, rules, run
+
+    cap = rules(parking_front_yard_max_pct=40)
+    for least, most, verdict in ((12.0, 30.0, Verdict.passes), (12.0, 45.0, Verdict.tolerated), (45.0, 45.0, None)):
+        got = check(
+            run(facts(front_yard_paved_pct=least, front_yard_paved_most_pct=most), cap),
+            "front_yard_vehicle_share",
+        )
+        if verdict is None:
+            assert got.verdict not in (Verdict.passes, Verdict.tolerated)
+        else:
+            assert got.verdict is verdict, (least, most)
 
 
 # --- the parking a street frontage faces ----------------------------------------

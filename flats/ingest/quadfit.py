@@ -12692,6 +12692,11 @@ def _screen_lot_once(
             won, lot, fitter, terrain, rules=rules, policy=policy, relief=relief,
             step_deg=step_deg, roads=roads,
         )
+        # The front yard's paving, the same way.
+        won = paving_placed(
+            won, lot, fitter, terrain, rules=rules, policy=policy, relief=relief,
+            step_deg=step_deg, roads=roads,
+        )
         # Glass on every non-street wall (Gresham 7.0420(I)(2)) and no window
         # within 3 ft of a side or rear line (ORSC R302.1): stood elsewhere if
         # the drawn spot is that near and another is not (FOLLOWUPS 186).
@@ -17520,14 +17525,15 @@ def kept_facts(s: Screened) -> LotFacts:
 
 def _kept_ground(s: Screened, lot: QuadfitLot) -> LotFacts:
     """``s``'s facts with the outdoor square its plan leaves (where the zone
-    asks one, :func:`outdoor_square`'s measure) and the share of the front
-    yard its plan paves (where the zone caps it, PCC 33.266.120.C.1.b,
-    ``portland/33.266/33.266.120.txt#L20``) measured on ``s``'s own drawing
-    (FOLLOWUPS 319)."""
+    asks one, :func:`outdoor_square`'s measure) and the share of its street
+    yards its plan paves (where the zone caps it, PCC 33.266.120.C.1.b,
+    ``portland/33.266/33.266.120.txt#L20-L22``) measured on ``s``'s own
+    drawing (FOLLOWUPS 319)."""
     facts = s.facts
     side = s.rules.get("open_space_min_dimension_ft")
-    cap = s.rules.get("parking_front_yard_max_pct")
-    if facts is None or (side is None and cap is None):
+    front_cap = s.rules.get("parking_front_yard_max_pct")
+    side_cap = s.rules.get("parking_side_street_yard_max_pct") if s.lot.facts.corner else None
+    if facts is None or (side is None and front_cap is None and side_cap is None):
         return facts
     here = s.lot
     street = _street_lines(here)
@@ -17551,18 +17557,102 @@ def _kept_ground(s: Screened, lot: QuadfitLot) -> LotFacts:
                 dataclasses.replace(s.fit, angle_deg=plan.angle_deg), taken,
             ),
         )
-    if cap is not None:
-        # Any one of the drives the plan may mean serves; none drawn, the
-        # paving alone.
-        runs = (plan.drive,) if plan.drive is not None else (_front_drives(s, lot, s.drawing or {}) or (None,))
-        shares = [
-            kept_plan.front_paved_pct(here.lot_geom, street, plan.building, (row, plan.lane, run))
-            for row in rows for run in runs
-        ]
-        held = [v for v in shares if v is not None]
-        if held:
-            facts = dataclasses.replace(facts, front_yard_paved_pct=min(held))
+    if front_cap is not None or side_cap is not None:
+        facts = _paved_facts(dataclasses.replace(s, facts=facts), lot, got)
     return facts
+
+
+def _paved_facts(
+    s: Screened, lot: QuadfitLot, got: tuple[kept_plan.KeptPlan, tuple[Any, ...], bool]
+) -> LotFacts:
+    """``s``'s facts with the shares of its front yard and of a corner's
+    street-side yard its own drawing paves (:func:`flats.fit.kept_plan.
+    yard_paved_pct`): the row of stalls, the lane and the drive drawn, and at
+    the most the drive on to the street too. A plan drawn with no lane is
+    read on its row alone: its drive is no wider than the one the check
+    counts already. Of the ways to stand the row the least paving serves."""
+    import shapely
+
+    assert s.facts is not None
+    plan, rows, _ = got
+    edges = s.lot.edges
+    run = plan.drive
+    if run is None and plan.lane is not None:
+        run = shapely.union_all(list(_front_drives(s, lot, s.drawing or {})) or [plan.lane])
+
+    def share(cls: EdgeClass) -> tuple[float | None, float | None]:
+        lines = [] if edges is None else [
+            (e.x1, e.y1, e.x2, e.y2) for e in edges.of_class(cls) if not e.alley
+        ]
+        read = [
+            v for row in rows
+            if (v := kept_plan.yard_paved_pct(s.lot.lot_geom, lines, plan.building, (row, plan.lane, plan.drive), run))
+        ]
+        return min(read, key=lambda v: v[1]) if read else (None, None)
+
+    front, side = share(EdgeClass.front), share(EdgeClass.street_side)
+    return dataclasses.replace(
+        s.facts, front_yard_paved_pct=front[0], front_yard_paved_most_pct=front[1],
+        side_yard_paved_pct=side[0], side_yard_paved_most_pct=side[1],
+    )
+
+
+def _paving_clear(s: Screened, lot: QuadfitLot, drawn: Mapping[str, Any] | None) -> bool | None:
+    """Whether ``s``'s plan drawn as ``drawn`` paves no more of its front yard
+    and its street-side yard than the zone lets it, at the most
+    (:func:`_paved_facts`); None where nothing measures it."""
+    at = dataclasses.replace(s, drawing=drawn)
+    got = _kept_rows(at)
+    if got is None or s.lot.lot_geom is None:
+        return None
+    facts = _paved_facts(at, lot, got)
+    return all(
+        cap is None or most is None or most <= float(cap)
+        for cap, most in (
+            (s.rules.get("parking_front_yard_max_pct"), facts.front_yard_paved_most_pct),
+            (s.rules.get("parking_side_street_yard_max_pct") if s.lot.facts.corner else None,
+             facts.side_yard_paved_most_pct),
+        )
+    )
+
+
+def paving_placed(
+    s: Screened,
+    lot: QuadfitLot,
+    fitter: Fitter | None,
+    terrain: Any,
+    *,
+    rules: RuleSet,
+    policy: SlackPolicy,
+    relief: ReliefPolicy,
+    step_deg: float,
+    roads: Any,
+) -> Screened:
+    """``s`` stood elsewhere where its drawing paves more of a street yard
+    than the zone lets vehicle area take (Portland 33.266.120.C.1.b, 40
+    percent of the front and 20 of a corner's side; Milwaukie 19.607.1.D) and
+    another placement the fit lists does not, as :func:`frontage_placed` does
+    for the parking's width. Asked only of a plan GREEN but for that, which
+    the cap read on the driveway's width alone (FOLLOWUPS 319). Colours
+    nothing itself: :func:`kept_checked` reads the plan that stands."""
+    if (
+        fitter is None
+        or (
+            s.rules.get("parking_front_yard_max_pct") is None
+            and s.rules.get("parking_side_street_yard_max_pct") is None
+        )
+        or not _green_once_bounded(s)
+        or _paving_clear(s, lot, s.drawing) is not False
+    ):
+        return s
+    from flats.ingest.passing_plan import KEEP_MAX
+    from flats.ingest.wall_openings import stood_elsewhere
+
+    moved = stood_elsewhere(
+        s, lot, fitter, terrain, lambda at, drawn: _paving_clear(at, lot, drawn), rules=rules, policy=policy,
+        relief=relief, step_deg=step_deg, roads=roads, keep_max=KEEP_MAX,
+    )
+    return s if moved is None else moved
 
 
 def _frontage_clear(s: Screened, drawn: dict[str, Any]) -> bool:

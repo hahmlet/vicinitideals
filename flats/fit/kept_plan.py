@@ -37,7 +37,7 @@ BEHIND_TOL_FT = 0.6
 #: a yard is measured along.
 LINE_MIN_FT = 1.0
 #: The shortest piece of a front line whose bearing is read as the street's
-#: (:func:`front_paved_pct`), feet.
+#: (:func:`yard_paved_pct`), feet.
 FRONTAGE_MIN_FT = 15.0
 
 Line = tuple[float, float, float, float]
@@ -158,50 +158,54 @@ def paved(plan: KeptPlan, rows: Sequence[Any], *, whole_band: bool = False) -> l
     return out
 
 
-def front_paved_pct(
-    lot: Any, front_lines: Iterable[Line], building: Any, taken: Sequence[Any | None]
-) -> float | None:
-    """The share, in percent, of the land between the front lot line and the
-    front building line that ``taken`` paves; None where there is no such
-    land (a building on its front line) or nothing to measure.
+def yard_paved_pct(
+    lot: Any, lines: Iterable[Line], building: Any, taken: Sequence[Any | None], run: Any | None = None
+) -> tuple[float, float] | None:
+    """The share, in percent, of a street yard that ``taken`` paves -- the
+    land between the lot line and the building line, which runs parallel to
+    the lot line as far off it as the nearest part of the building (PCC
+    33.910.030 "Building Line", ``portland/33.910/33.910.030.txt#L61``) -- at
+    the least and at the most:
 
-    The front building line runs parallel to the front lot line, as far off
-    it as the nearest part of the building, across the whole lot. Of several
-    front lines each is read against its own building line, and the largest
-    share is answered."""
-    paving = [g for g in taken if g is not None and not g.is_empty]
+    * the least: the land straight in from the line itself, and what the plan
+      draws on it;
+    * the most: every part of the lot between the two lines, each run on past
+      its ends (a lot wider than its frontage has ground beside the line too),
+      with ``run``, the way the plan's drive may take on to the street.
+
+    None where there is no such land (a building on the line). Of several
+    lines each is read against its own building line, and the largest of
+    each is answered."""
     if lot is None or building is None or building.is_empty:
         return None
-    covered = shapely.union_all(paving) if paving else None
-    worst: float | None = None
-    lines = [(math.hypot(x2 - x1, y2 - y1), (x1, y1, x2, y2)) for x1, y1, x2, y2 in front_lines]
+    drawn = [g for g in taken if g is not None and not g.is_empty]
+    shown = shapely.union_all(drawn) if drawn else Polygon()
+    every = shown if run is None else shapely.union_all([shown, run])
+    pieces = [(math.hypot(x2 - x1, y2 - y1), (x1, y1, x2, y2)) for x1, y1, x2, y2 in lines]
     # A curve is drawn in short pieces, and a piece's own bearing says nothing
     # of the street's: only frontages are read, or the longest piece there is.
-    floor = min(FRONTAGE_MIN_FT, max((length for length, _ in lines), default=0.0))
-    for length, (x1, y1, x2, y2) in lines:
-        if length < max(floor, LINE_MIN_FT):
+    floor = max(LINE_MIN_FT, min(FRONTAGE_MIN_FT, max((length for length, _ in pieces), default=0.0)))
+    worst: tuple[float, float] | None = None
+    for length, (x1, y1, x2, y2) in pieces:
+        if length < floor:
             continue
-        depth = building.distance(LineString([(x1, y1), (x2, y2)]))
         ux, uy = (x2 - x1) / length, (y2 - y1) / length
         nx, ny = -uy, ux
         at = building.centroid
         if (at.x - x1) * nx + (at.y - y1) * ny < 0:
             nx, ny = -nx, -ny
-        corners = shapely.get_coordinates(building)
-        depth = min(depth, float(min((px - x1) * nx + (py - y1) * ny for px, py in corners)))
+        depth = min((px - x1) * nx + (py - y1) * ny for px, py in shapely.get_coordinates(building).tolist())
         if depth <= LINE_MIN_FT:
             continue
-        strip = Polygon([
-            (x1 - ux * REACH_FT, y1 - uy * REACH_FT),
-            (x2 + ux * REACH_FT, y2 + uy * REACH_FT),
-            (x2 + ux * REACH_FT + nx * depth, y2 + uy * REACH_FT + ny * depth),
-            (x1 - ux * REACH_FT + nx * depth, y1 - uy * REACH_FT + ny * depth),
-        ])
-        land = strip.intersection(lot)
-        if land.area <= 0:
-            continue
-        share = 0.0 if covered is None else 100.0 * land.intersection(covered).area / land.area
-        worst = share if worst is None else max(worst, share)
+        shares = []
+        for past, paving in ((0.0, shown), (REACH_FT, every)):
+            ax, ay, bx, by = x1 - ux * past, y1 - uy * past, x2 + ux * past, y2 + uy * past
+            land = Polygon([
+                (ax, ay), (bx, by), (bx + nx * depth, by + ny * depth), (ax + nx * depth, ay + ny * depth)
+            ]).intersection(lot)
+            shares.append(100.0 * land.intersection(paving).area / land.area if land.area > 0 else 0.0)
+        least, most = shares[0], max(shares)
+        worst = (least, most) if worst is None else (max(worst[0], least), max(worst[1], most))
     return worst
 
 
@@ -215,5 +219,5 @@ def moved_ft(ring: Any, other: Any) -> float:
 
 
 __all__ = [
-    "KeptPlan", "approach", "front_paved_pct", "moved_ft", "paved", "parking_rows", "polygon", "read",
+    "KeptPlan", "approach", "moved_ft", "paved", "parking_rows", "polygon", "read", "yard_paved_pct",
 ]
