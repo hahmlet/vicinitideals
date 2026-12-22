@@ -10830,7 +10830,13 @@
     street, is the lot RED?
   ruling: >-
     COORDINATOR CALL (worker pdx-corner-reads), not a Steph ruling; Steph may
-    overrule. RED. The pod has no porch (Steph 2026-11-08,
+    overrule. AMENDED 2026-12-22 (coordinator call, FOLLOWUPS 323): RED only
+    where the miss is proven, that is where the search stood the building at
+    the owed street and every place it tried failed another check, or where
+    the lot's shape alone leaves no place for the building within the maximum
+    with room for its parking (flats.ingest.front_max_place). Every other
+    settled miss is YELLOW, MEASURE-FRONT-MAX-UNTRIED: a person sketches the
+    building at that street. As first written: RED. The pod has no porch (Steph 2026-11-08,
     2026-11-08-no-porch-end-door; Oregon City, Tigard and Sandy's porch reds
     rest on the same fact), so the porch is no way out, and where the code's
     own words fix the owed street nothing is left to the applicant. Settled
@@ -10847,12 +10853,13 @@
     C.2.a, #L138-L139). Every other miss stays held (YELLOW). Two limits
     the coordinator should weigh: the combined-facade credit for existing
     buildings (33.120.220.C.1.a(2)) is not given, because FLATS ignores
-    existing buildings by design (Steph 2026-10-14); and the RED rests on
-    the drawn plan after the screen's own search (slide, pull, and the
-    window search within the maximum, quadfit.front_max_checked), which is
-    not exhaustive, so a placement the search did not try could still meet
-    the maximum (a false RED, never a false GREEN). The same drawn-plan
-    rule already fails CM2/CM3 corner misses.
+    existing buildings by design (Steph 2026-10-14); and the RED, as
+    first written, rested on the drawn plan after the screen's own search
+    (slide, pull, and the window search within the maximum,
+    quadfit.front_max_checked), which is not exhaustive: the rel26 move read
+    found a place at the owed street on 38 of the lots it had turned RED, none
+    of them tried, which is why it is amended. The same drawn-plan rule still
+    fails CM2/CM3 corner misses, which this entry does not cover.
   effect: >-
     Trial on the rel23 inputs (1 process on LXC 137, 2026-12-19) of the
     112 lead lots carrying MEASURE-FRONT-MAX-STREET (79 alone, 33 with the
@@ -10865,12 +10872,19 @@
     MEASURE-FRONT-MAX-STREET (choice of street left open, a MAYBE line,
     a Regional Transitway, a flag lot, a lot only touching a district) and
     5 by MEASURE-TOLERANCE.
+    Amendment, trial 2026-12-22 on the 120 lots rel26 moved YELLOW to RED
+    (one process on LXC 137): 88 turn YELLOW, 32 stay RED, none turns GREEN.
+    YELLOW: the 38 the move read found a place on; 27 more where the building
+    and its parking have room at the owed street and no drive was tried; 17
+    whose plan at the owed street fails its steps or the fire hose, and whose
+    other plan misses the maximum untried; 6 the move read could not test.
   source: worker call 2026-12-19 (lane pdx-corner-reads, FOLLOWUPS 247(e)), for the coordinator to confirm
   encoded_in:
     - flats/config/jurisdictions/or/multnomah/portland.yaml
     - flats/rules/fields.py
     - flats/score/screen.py
     - flats/ingest/quadfit.py
+    - flats/ingest/front_max_place.py
     - flats/geom/pdx_transit.py
 
 - id: 2026-12-19-pdx-drive-setback-street-class-and-transit-coordinator-call
