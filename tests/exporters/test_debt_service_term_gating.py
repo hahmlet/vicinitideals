@@ -6,8 +6,9 @@ Contract:
 
   1. Debt Service formula in each Y2+ column wraps every loan in
      ``IF(s_loan_{i}_term_months>={year_end_months}, s_loan_{i}_annual_pi, 0)``.
-  2. The threshold scales with the column's year — Y2's check is 24, Y3
-     is 36, etc.
+  2. The threshold scales with the column's year — on the stabilized-year
+     basis (Steph 12-21) stabilized year Y ends ``12*Y + s_pf_stab_month``
+     months after close: Y2's check is ``(24+s_pf_stab_month)``, etc.
   3. ``s_loan_{n}_term_months`` defined name is registered on the
      workbook for every loan.
 """
@@ -120,23 +121,23 @@ async def test_debt_service_formula_gates_by_term_months(
     assert ds_row is not None, f"profile={profile}: debt service row missing"
 
     # UW Pro Forma columns (layout-aware): Y0 = engine value, Y1 = first
-    # formula (threshold=12), Y2 threshold=24, Y3 threshold=36, etc.
+    # formula (threshold 12 months past the stabilized month), Y2 24, etc.
     _, y0_col = proforma_layout(ws)
     y1 = ws.cell(row=ds_row, column=y0_col + 1).value
     assert isinstance(y1, str) and y1.startswith("="), (
         f"profile={profile}: Y1 DS not a formula; got {y1!r}"
     )
-    assert "s_loan_1_term_months>=12" in y1, (
+    assert "s_loan_1_term_months>=(12+s_pf_stab_month)" in y1, (
         f"profile={profile}: Y1 DS missing 12-month gate; got {y1!r}"
     )
 
     y2 = ws.cell(row=ds_row, column=y0_col + 2).value
-    assert isinstance(y2, str) and "s_loan_1_term_months>=24" in y2, (
+    assert isinstance(y2, str) and "s_loan_1_term_months>=(24+s_pf_stab_month)" in y2, (
         f"profile={profile}: Y2 DS missing 24-month gate; got {y2!r}"
     )
 
     y3 = ws.cell(row=ds_row, column=y0_col + 3).value
-    assert isinstance(y3, str) and "s_loan_1_term_months>=36" in y3, (
+    assert isinstance(y3, str) and "s_loan_1_term_months>=(36+s_pf_stab_month)" in y3, (
         f"profile={profile}: Y3 DS missing 36-month gate; got {y3!r}"
     )
 

@@ -18,10 +18,8 @@ The parity loop:
   2. Formula references the GrossRev/Vacancy cells (EGI) or EGI/OpEx
      cells (NOI) on the same column
   3. After Excel recalc (on a COMPUTED deal), the cell value equals the
-     Pro Forma's documented basis every year, and tracks the engine's
-     effective_gross_income / noi within 3% in every full stabilized
-     year -- see the block comment above the value tests for why the
-     Pro Forma and the engine differ by design in Y1 and the exit year.
+     engine's stabilized years (Steph 12-21: the Pro Forma is the
+     stabilized year) -- see the block comment above the value tests.
 """
 from __future__ import annotations
 
@@ -37,7 +35,10 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from app.exporters.investor_export import (
     _aggregate_scenario_annual,
     _load_all,
-    _period_to_year,
+    _stab_year_exact,
+    _stabilized_annual,
+    _stabilized_periods,
+    _stabilized_year_count,
     export_investor_workbook,
 )
 from tests.conftest import (
@@ -131,34 +132,29 @@ async def test_noi_row_is_formula_each_year(session: AsyncSession):
 
 # ── Recalc'd values vs the Pro Forma's documented basis + the engine ────────
 #
-# The Pro Forma is NOT the engine's calendar-year cash flow, by design
-# (see the test_proforma_engine_parity docstring and the Revenue Y1 Sum /
-# OpEx Y1 Sum entries in docs/FINANCIAL_MODEL.md):
+# The Pro Forma is on the stabilized-year basis (Steph 2026-12-21; the
+# "Stabilized Year Basis" entry in docs/FINANCIAL_MODEL.md Appendix F):
+# Stabilized Y1 is the first stabilized year, priced as the engine prices
+# Stabilized NOI (its first stabilized month x 12), and each later year is
+# the month 12 later x 12:
 #
-#   Gross Revenue  Y0 = 0; Y1 = sum of stabilized monthly GPR x 12
-#                  (s_rev_<slug>_y1_monthly * 12); Yn = Yn-1 x (1 + esc).
-#   Vacancy Loss   engine's per-year vacancy_loss, signed negative.
-#   OpEx           Y0 = 0; Y1 = sum of OperatingExpenseLine annual
-#                  amounts; Yn = Yn-1 x (1 + line esc).
-#   CapEx Reserve  engine's per-year capex_reserve.
+#   Gross Revenue  Y0 = 0; Y1 = stabilized monthly GPR x 12 grown to the
+#                  first stabilized month; Yn = Yn-1 x (1 + esc).
+#   Vacancy Loss   -Gross x the engine's stabilized vacancy share.
+#   OpEx           Y0 = 0; Y1 = line annual amounts grown to the first
+#                  stabilized month; Yn = Yn-1 x (1 + line esc).
+#   CapEx Reserve  the engine's priced month x 12.
 #   EGI = GR + Vacancy;  NOI = EGI - OpEx - CapEx.
 #
-# So the value tests make two checks:
-#   1. every year's recalc'd cell equals that documented basis ($1), built
-#      from the seeded inputs + the COMPUTED engine vacancy/capex; and
-#   2. in every FULL stabilized year (12 revenue months in the engine's
-#      bucket -- not Y0, not the lease-up year, not the partial exit year)
-#      the cell is within 3% of the engine's own year total. The residual
-#      gap is escalation timing: the engine compounds monthly from period
-#      0, the Pro Forma steps once a year from Y1 (~1.6% at 3%/yr).
+# So the recalc'd cell equals the engine's priced month x 12
+# (``_stabilized_annual``) to the dollar in every year the deal is still
+# stabilized; the last column (the year after the sale) is a projection.
 #
 # The seed zeroes the legacy OperationalInputs OpEx scalars (property
 # tax, insurance, opex/unit, mgmt fee %). The engine still honours them
 # but calls them superseded by OperatingExpenseLine rows, and the Pro
 # Forma OpEx row reads only the lines -- a deal still carrying them would
-# show a lower OpEx on the Pro Forma than in the engine.
-
-ENGINE_TOLERANCE = 0.03
+# show a lower OpEx on the Pro Forma than in the engine (FOLLOWUPS 19 d).
 
 
 async def _seed_computed_scenario(session: AsyncSession):
@@ -181,53 +177,6 @@ async def _seed_computed_scenario(session: AsyncSession):
     return deal_model
 
 
-def _esc(pct) -> Decimal:
-    return Decimal(1) + Decimal(str(pct or 0)) / Decimal(100)
-
-
-def _documented_basis(ctx: dict, year_cols: list[int]) -> dict[str, dict[int, float]]:
-    """Per-year EGI / NOI the Pro Forma is documented to show."""
-    annual = _aggregate_scenario_annual(ctx["cash_flows"])
-    gr = {y: Decimal(0) for y in year_cols}
-    opex = {y: Decimal(0) for y in year_cols}
-    for streams in (ctx.get("income_streams") or {}).values():
-        for s in streams:
-            if s.amount_fixed_monthly is not None:
-                monthly = Decimal(s.amount_fixed_monthly)
-            else:
-                monthly = Decimal(s.unit_count or 0) * Decimal(
-                    s.amount_per_unit_monthly or 0
-                )
-            for y in year_cols[1:]:
-                gr[y] += monthly * 12 * _esc(s.escalation_rate_pct_annual) ** (y - 1)
-    for lines in (ctx.get("expense_lines") or {}).values():
-        for ln in lines:
-            for y in year_cols[1:]:
-                opex[y] += Decimal(ln.annual_amount or 0) * _esc(
-                    ln.escalation_rate_pct_annual
-                ) ** (y - 1)
-    egi, noi = {}, {}
-    for y in year_cols:
-        eng = annual.get(y, {})
-        egi[y] = gr[y] - eng.get("vacancy_loss", Decimal(0))
-        noi[y] = egi[y] - opex[y] - eng.get("capex_reserve", Decimal(0))
-    return {
-        "egi": {y: float(v) for y, v in egi.items()},
-        "noi": {y: float(v) for y, v in noi.items()},
-    }
-
-
-def _full_operating_years(ctx: dict) -> set[int]:
-    """Years whose engine bucket holds 12 revenue-earning months."""
-    months: dict[int, int] = {}
-    for cfs in ctx["cash_flows"].values():
-        for cf in cfs:
-            if (cf.gross_revenue or 0) > 0:
-                y = _period_to_year(cf.period)
-                months[y] = months.get(y, 0) + 1
-    return {y for y, n in months.items() if n == 12}
-
-
 async def _check_row_parity(
     session: AsyncSession, tmp_path: Path, *, label: str, field: str, key: str,
 ) -> None:
@@ -237,12 +186,15 @@ async def _check_row_parity(
     assert any(v.get(field, 0) for v in annual.values()), (
         "engine produced no cash flows -- compute_cash_flows did not run"
     )
-    max_year = min(max(annual) if annual else 0, 10)
-    year_cols = list(range(0, max(max_year, 1) + 1))
-    expected = _documented_basis(ctx, year_cols)[key]
-    full_years = _full_operating_years(ctx) & set(year_cols)
-    assert len(full_years) >= 2, (
-        f"seed should have several full stabilized years; got {sorted(full_years)}"
+    year_cols = list(range(0, (_stabilized_year_count(ctx["cash_flows"]) or 1) + 1))
+    expected = _stabilized_annual(ctx["cash_flows"], year_cols)
+    periods = _stabilized_periods(ctx["cash_flows"])
+    in_hold = {
+        y for y in year_cols
+        if y and all(_stab_year_exact(p, y) for p in periods.values())
+    }
+    assert len(in_hold) >= 2, (
+        f"seed should have several stabilized years; got {sorted(in_hold)}"
     )
 
     blob = await export_investor_workbook(scenario.id, session)
@@ -262,25 +214,23 @@ async def _check_row_parity(
         assert isinstance(excel_value, (int, float)), (
             f"{label} Y{year} did not evaluate to a number: {excel_value!r}"
         )
-        diff = abs(float(excel_value) - expected[year])
+        if year and year not in in_hold:
+            continue
+        want = float(expected[year][field])
+        diff = abs(float(excel_value) - want)
         assert diff < 1.0, (
-            f"{label} Y{year} off its documented basis: "
-            f"expected={expected[year]:.2f}, excel={excel_value}, diff={diff:.2f}"
+            f"{label} Y{year} off its stabilized-year basis: "
+            f"expected={want:.2f}, excel={excel_value}, diff={diff:.2f}"
         )
-        if year in full_years:
-            engine_value = float(annual[year][field])
-            rel = abs(float(excel_value) - engine_value) / abs(engine_value)
-            assert rel < ENGINE_TOLERANCE, (
-                f"{label} Y{year} (full stabilized year) drifts {rel:.2%} from "
-                f"the engine: engine={engine_value:.2f}, excel={excel_value}"
-            )
+    noi_y1 = float(next(iter(ctx["outputs"].values())).noi_stabilized)
+    if key == "noi":
+        assert abs(float(ws.cell(row=row, column=y0_col + 1).value) - noi_y1) < 1.0
 
 
 async def test_egi_evaluates_to_documented_basis_and_tracks_engine(
     session: AsyncSession, tmp_path: Path
 ):
-    """Recalc'd EGI == documented Pro Forma basis each year, and within 3%
-    of engine effective_gross_income in every full stabilized year."""
+    """Recalc'd EGI == the engine's stabilized years, to the dollar."""
     await _check_row_parity(
         session, tmp_path, label="Effective Gross Income",
         field="effective_gross_income", key="egi",
@@ -290,8 +240,8 @@ async def test_egi_evaluates_to_documented_basis_and_tracks_engine(
 async def test_noi_evaluates_to_documented_basis_and_tracks_engine(
     session: AsyncSession, tmp_path: Path
 ):
-    """Recalc'd NOI == documented Pro Forma basis each year, and within 3%
-    of engine noi in every full stabilized year."""
+    """Recalc'd NOI == the engine's stabilized years, to the dollar
+    (Stabilized Y1 = the app's Stabilized NOI)."""
     await _check_row_parity(
         session, tmp_path, label="NOI", field="noi", key="noi",
     )

@@ -9,17 +9,14 @@ Pro Forma Y1 number ends up wrong while every formula-structure test
 still passes.
 
 This test seeds a scenario whose revenue mixes both paths, recalcs the
-exported workbook, and asserts the Pro Forma Y1 Gross Revenue cell
-equals the expected ``Σ(stream stabilized monthly) × 12`` within $1.
+exported workbook, and asserts the Pro Forma Stabilized Y1 Gross Revenue
+cell equals ``Σ(stream monthly, grown to the first stabilized month) × 12``
+within $1.
 
-We compare to the stabilized × 12 input total (not the engine's
-``cash_flows[year=1].gross_revenue`` aggregate), because the engine
-buckets revenue by calendar year and Y1 typically includes only the
-operation-phase months of that year — so engine[Y1] is a partial-year
-number while Excel Y1 is "stabilized monthly × 12" by design. They
-diverge for any scenario with pre-op months, even though both are
-correct under their own convention. Stabilized × 12 is the right
-reference for this Y1 cell.
+The Pro Forma is on the stabilized-year basis (Steph 12-21): Y1 is the
+first stabilized year, priced as the engine prices Stabilized NOI (its
+first stabilized month × 12), not the engine's calendar Y1, which for any
+scenario with pre-operating months is a partial year.
 """
 from __future__ import annotations
 
@@ -34,6 +31,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.engines.cashflow import compute_cash_flows
 from app.exporters.investor_export import export_investor_workbook
+from app.models.cashflow import CashFlow
 from app.models.deal import IncomeStream, IncomeStreamType
 from app.models.project import Project
 from tests.conftest import (
@@ -71,18 +69,21 @@ def _find_year_col(ws, header: str) -> int | None:
     return None
 
 
-def _expected_y1_gross_revenue(streams: list[IncomeStream]) -> Decimal:
-    """Mirror of engine ``_stream_base_amount`` for the Y1 stabilized
+def _expected_y1_gross_revenue(streams: list[IncomeStream], stab_month: int) -> Decimal:
+    """Mirror of engine ``_stream_base_amount`` for the stabilized Y1
     annualization: prefer ``amount_fixed_monthly`` when set, else
-    ``unit_count * amount_per_unit_monthly``."""
+    ``unit_count * amount_per_unit_monthly``; each grown at its own rate to
+    the first stabilized month, as the engine earns it."""
     total = Decimal(0)
     for s in streams:
         if s.amount_fixed_monthly is not None:
-            total += Decimal(s.amount_fixed_monthly)
+            monthly = Decimal(s.amount_fixed_monthly)
         else:
             count = Decimal(s.unit_count if s.unit_count is not None else 1)
             rent = Decimal(s.amount_per_unit_monthly or 0)
-            total += count * rent
+            monthly = count * rent
+        growth = (1 + float(s.escalation_rate_pct_annual or 0) / 100) ** (stab_month / 12)
+        total += monthly * Decimal(str(growth))
     return total * Decimal(12)
 
 
@@ -141,7 +142,12 @@ async def test_y1_gross_revenue_excel_matches_stabilized_annualized(
     fixed-amount stream's named cell was 0, so Excel under-reported Y1
     Gross Revenue by ``amount_fixed_monthly × 12``."""
     _scenario, streams = await _seed_mixed_revenue_streams(session)
-    expected = float(_expected_y1_gross_revenue(streams))
+    stab_month = min(
+        cf.period for cf in (await session.execute(
+            select(CashFlow).where(CashFlow.scenario_id == _scenario.id))).scalars()
+        if str(getattr(cf.period_type, "value", cf.period_type)) == "stabilized"
+    )
+    expected = float(_expected_y1_gross_revenue(streams, stab_month))
     assert expected > 0
 
     blob = await export_investor_workbook(_scenario.id, session)
@@ -156,7 +162,7 @@ async def test_y1_gross_revenue_excel_matches_stabilized_annualized(
     ws = wb["Underwriting Pro Forma"]
     gr_row = _find_row(ws, "Gross Revenue")
     assert gr_row is not None
-    y1_col = _find_year_col(ws, "Y1")
+    y1_col = _find_year_col(ws, "Stabilized Y1")
     assert y1_col is not None, "Pro Forma has no Y1 column header"
     excel_y1 = ws.cell(row=gr_row, column=y1_col).value
     assert isinstance(excel_y1, (int, float)), (
