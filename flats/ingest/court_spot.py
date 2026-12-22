@@ -24,6 +24,17 @@ fronts is not read here: the hold's own lines are used, as the city's code
 names them (:func:`flats.ingest.quadfit.court_yard_lines`). Where none is
 found the plan keeps its drawing and its hold.
 
+A spot taken here is held to the whole front yard, which the hold is not.
+The hold reads "between" over the stretch of a front line the building and
+the court both face, so a court beside the building and nearer the street
+than it reads clear. The codes draw the front yard across the full width of
+the lot, back to the building's nearest point (Washington County CDC
+106-221.1, Forest Grove 17.12.210, West Linn 02.030), and that court stands
+in it: 1N128CC02200, a court 43 ft from its south front beside a building at
+55 ft. :func:`ahead_of_building` passes such a spot over. Where the code
+says building lines (Portland, the pockets) the hold already reads every
+street line whole, with the 3 ft Steph set, and that reading stands.
+
 A through lot is left alone: whether a court facing its back street is YELLOW
 or RED waits on Steph (FOLLOWUPS 142).
 
@@ -37,12 +48,64 @@ not end GREEN the plan as first drawn is read too, and the better colour kept.
 from __future__ import annotations
 
 import dataclasses
+import math
+from collections.abc import Sequence
 from typing import Any
+
+#: Feet a court may stand nearer a front line than the building does before
+#: it is read as standing in the front yard: the drawing's rounding, as
+#: :data:`flats.fit.draw.COURT_BETWEEN_TOL_FT`.
+AHEAD_TOL_FT = 1.0
 
 
 def through_lot(lot: Any) -> bool:
     """Whether the lot runs street to street, or was not read as not doing so."""
     return lot.observed.get("through_lot") is not False
+
+
+def ahead_of_building(
+    building: Any, court: Any, lines: Sequence[tuple[float, float, float, float]]
+) -> bool:
+    """Whether ``court`` comes nearer one of ``lines`` than ``building`` does,
+    wherever along it either stands: the full-width front yard (module
+    docstring). Read to the line and to the line carried on past its ends,
+    the worse kept, so a front that stops short of the court still counts."""
+    from shapely.geometry import LineString
+
+    for x1, y1, x2, y2 in lines:
+        length = math.hypot(x2 - x1, y2 - y1)
+        if length <= AHEAD_TOL_FT:
+            continue
+        line = LineString([(x1, y1), (x2, y2)])
+        ux, uy = (x2 - x1) / length, (y2 - y1) / length
+        if (building.centroid.y - y1) * ux - (building.centroid.x - x1) * uy < 0:
+            ux, uy = -ux, -uy
+
+        def out(shape: Any, x1: float = x1, y1: float = y1, ux: float = ux, uy: float = uy) -> float:
+            return min((y - y1) * ux - (x - x1) * uy for x, y in shape.exterior.coords)
+
+        if court.distance(line) < building.distance(line) - AHEAD_TOL_FT:
+            return True
+        if out(court) < out(building) - AHEAD_TOL_FT:
+            return True
+    return False
+
+
+def _in_front_yard(s: Any, drawn: dict[str, Any]) -> bool:
+    """The hold's own reading, or the full-width front yard of a front line
+    the code does not read by building lines."""
+    from shapely.geometry import Polygon
+
+    from flats.ingest import quadfit as q
+
+    if q.court_in_front_yard(s, drawn):
+        return True
+    ring, court = drawn.get("building"), drawn.get("court")
+    if not (ring and court):
+        return True
+    ruled = set(q.court_behind_lines(s))
+    lines = [line for line in q.court_yard_lines(s) if line not in ruled]
+    return ahead_of_building(Polygon(ring), Polygon(court), lines)
 
 
 def court_yard_placed(
@@ -72,7 +135,7 @@ def court_yard_placed(
     end_ok = door_spot._court_end_clear(s)
 
     def keep(at: Any, drawn: dict[str, Any]) -> bool:
-        if q.court_in_front_yard(at, drawn):
+        if _in_front_yard(at, drawn):
             return False
         if doors_ok and door_spot._doors_turned(at, drawn):
             return False
@@ -85,4 +148,4 @@ def court_yard_placed(
     return s if moved is None else dataclasses.replace(moved, door_moved=True)
 
 
-__all__ = ["court_yard_placed", "through_lot"]
+__all__ = ["ahead_of_building", "court_yard_placed", "through_lot"]
