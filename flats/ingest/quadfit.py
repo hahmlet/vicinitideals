@@ -75,10 +75,11 @@ from typing import Any
 
 from flats.designs.model import Design, Plat, StairRoom
 from flats.encode.port_quadfit import COUNTY, layer_id_for
-from flats.fit import easement, kept_plan
+from flats.fit import building_line, easement, kept_plan
 from flats.fit.angles import DEFAULT_STEP_DEG, angles_for, normalize
 from flats.fit.draw import (
     COURT_BETWEEN_TOL_FT,
+    COURT_BUILDING_LINE_SLIVER_FT,
     AlleyStretch,
     StairLot,
     court_end_opening_ft,
@@ -3987,9 +3988,13 @@ PARKING_FRONT_BAN = "parking_front_prohibited"
 PARKING_BEHIND_LINES = "parking_behind_building_lines"
 #: The field naming the one street :data:`PARKING_BEHIND_LINES` holds the
 #: court behind, where the code names one (Estacada NCR, Eagle Creek Rd);
-#: absent or ``every`` is every street line.
+#: absent or ``every`` is every street line, :data:`BEHIND_FRONT` the front
+#: lot lines only.
 PARKING_BEHIND_STREET = "parking_behind_building_lines_street"
-
+#: The :data:`PARKING_BEHIND_STREET` value of a code silent on front-yard
+#: parking whose front yard runs the lot's full width back to the building
+#: (FOLLOWUPS 322).
+BEHIND_FRONT = "front"
 
 
 def court_yard_lines(s: "Screened") -> tuple[tuple[float, float, float, float], ...]:
@@ -4066,12 +4071,24 @@ def court_behind_lines(s: "Screened") -> tuple[tuple[float, float, float, float]
     court standing the room's whole width, so what C.1.b's 20 percent still
     measures in the side street yard is the drive in off the side street
     (``parking_side_street_yard_max_pct``, :func:`flats.score.paper.
-    drive_in_side_street_yard`)."""
+    drive_in_side_street_yard`).
+
+    A code that names one street, or the front lot lines alone
+    (``parking_behind_building_lines_street``), holds only those."""
     if s.rules.get(PARKING_BEHIND_LINES) is not True or PARKING_BEHIND_LINES in set(
         s.rules.exempted
     ):
         return ()
     named = s.rules.get(PARKING_BEHIND_STREET)
+    if named == BEHIND_FRONT:
+        # Steph's answer for a silent code, over the front yard that code
+        # draws. A zone that says where parking stands is not silent: its own
+        # words (PARKING_FRONT_BAN) are read as they are.
+        if s.rules.get(PARKING_FRONT_BAN) is True and PARKING_FRONT_BAN not in set(
+            s.rules.exempted
+        ):
+            return ()
+        return building_line.front_lines(s.lot.edges)
     only = None if named in (None, "every") else str(named)
     lines: list[tuple[float, float, float, float]] = []
     every = (EdgeClass.front, EdgeClass.street_side)
@@ -4280,6 +4297,17 @@ def court_in_street_setback(s: "Screened", parked: Any) -> bool:
     )
 
 
+def _building_line_tol(s: "Screened") -> float:
+    """Feet a court may stand past a street's building line read whole: the 3
+    ft Steph lets a corner's skewed street leave (rulings.yaml
+    ``2026-11-28-corner-court-sliver-3ft``), and only the drawing's own
+    rounding on a lot with no corner whose code keeps the front yard alone
+    clear (``2026-12-22-front-yard-full-width-silent-codes``)."""
+    if s.rules.get(PARKING_BEHIND_STREET) == BEHIND_FRONT and not s.lot.facts.corner:
+        return building_line.AHEAD_TOL_FT
+    return COURT_BUILDING_LINE_SLIVER_FT
+
+
 def court_in_front_yard(s: "Screened", drawing: Mapping[str, Any] | None = None) -> bool:
     """Whether ``drawing`` (``s``'s own where omitted) stands its parking
     court between its building and one of :func:`court_yard_lines`, or in
@@ -4303,7 +4331,13 @@ def court_in_front_yard(s: "Screened", drawing: Mapping[str, Any] | None = None)
     building, parked = Polygon(ring), Polygon(court)
     if court_in_street_setback(s, parked):
         return True
-    if court_between(building, parked, court_behind_lines(s), building_line=True):
+    behind = court_behind_lines(s)
+    if court_between(building, parked, behind, building_line=True):
+        return True
+    if building_line.court_ahead(
+        building, parked, (s.lot.edges, getattr(s, "street_edges", None)), behind,
+        _building_line_tol(s),
+    ):
         return True
     lines = court_yard_lines(s)
     if not court_between(building, parked, lines):
@@ -18201,7 +18235,10 @@ def drawing_for(
     """
     alley, corner = s.lot.facts.alley, s.lot.facts.corner
     yard = () if court_anywhere else court_yard_lines(s)
-    behind = () if court_anywhere else court_behind_lines(s)
+    # A silent code's front yard (FOLLOWUPS 322) is left to the checks on the
+    # drawing: it holds a plan and never picks another window for one.
+    front_yard = s.rules.get(PARKING_BEHIND_STREET) == BEHIND_FRONT
+    behind = () if court_anywhere or front_yard else court_behind_lines(s)
     setback = () if court_anywhere else court_setback_lines(s)
     rear = s.envelope.rear_cut_ft if s.envelope else None
     # A partial rear alley as the aisle: the court against its stretch

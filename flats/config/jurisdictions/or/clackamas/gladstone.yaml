@@ -2043,6 +2043,26 @@ code:
     extraction: plain
     allow_thin: true
 defaults:
+  # FRONT-YARD PARKING (FOLLOWUPS 322, read 2026-12-22; rulings.yaml
+  # 2026-12-22-front-yard-full-width-silent-codes). 17.48 keeps parking 5
+  # ft off the lot line and says nothing else on a front yard; the code never
+  # uses the term. Steph 2026-11-08 keeps parking off the ground between the
+  # building and the front lot line in a silent code. 17.06.060 runs the front
+  # building line from side lot line to side lot line, and 17.06.492 measures
+  # the front setback to the structure, so that ground is read as the full
+  # width (a judgement; Steph may overrule).
+  parking_behind_building_lines:
+    value: true
+    cite: "Gladstone GMC 17.06.060, Front building line, side lot line to side lot line at the structure's front; no parking ahead of it (Steph 2026-11-08, code silent)"
+    url: https://ecode360.com/51431771
+    retrieved: '2026-08-27'
+    quote: "or/clackamas/gladstone/17.06/17.06.060.txt#L5-L7"
+  parking_behind_building_lines_street:
+    value: front
+    cite: "the front lot lines only: Gladstone GMC 17.06.060, Front building line, side lot line to side lot line at the structure's front; no parking ahead of it (Steph 2026-11-08, code silent)"
+    url: https://ecode360.com/51431771
+    retrieved: '2026-08-27'
+    quote: "or/clackamas/gladstone/17.06/17.06.060.txt#L5-L7"
   entrance_faces_street:
     value: not_required
     cite: "Gladstone GMC 17.10 R-7.2 entrance standard reaches single-household dwellings only (FOLLOWUPS 153)"

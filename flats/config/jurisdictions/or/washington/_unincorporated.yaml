@@ -3988,6 +3988,25 @@ freeways:
   connectors_says: "means the entire right of way of any public or private way that provides ingress to or egress from property by means of vehicles or other means or that provides travel between places by means of vehicles"
 
 defaults:
+  # FRONT-YARD PARKING (FOLLOWUPS 322, read 2026-12-22; rulings.yaml
+  # 2026-12-22-front-yard-full-width-silent-codes). The CDC says nothing on
+  # where a quadplex's parking stands: 430-84.3 and Section 413 were read whole.
+  # Steph 2026-11-08 keeps it out of the front yard of a silent code, and
+  # 106-221.1 runs that yard the lot's full width back to the building's
+  # nearest point. A zone with its own parking ban (parking_front_prohibited)
+  # is not silent and is read as it says.
+  parking_behind_building_lines:
+    value: true
+    cite: "Washington County CDC 106-221.1, Yard, Front, the full width of the lot back to the nearest point of a building; no parking there (Steph 2026-11-08, code silent)"
+    url: https://api.municode.com/PublicationPdfDownload/3090
+    retrieved: '2026-09-28'
+    quote: "or/washington/_unincorporated/cdc.106.definitions.txt#L1172-L1174"
+  parking_behind_building_lines_street:
+    value: front
+    cite: "the front lot lines only: Washington County CDC 106-221.1, Yard, Front, the full width of the lot back to the nearest point of a building; no parking there (Steph 2026-11-08, code silent)"
+    url: https://api.municode.com/PublicationPdfDownload/3090
+    retrieved: '2026-09-28'
+    quote: "or/washington/_unincorporated/cdc.106.definitions.txt#L1172-L1174"
   parking_lot_line_buffer_binds:
     # DESIGNED IN (Steph 2026-12-05, rulings.yaml
     # 2026-12-05-planted-strip-designed-in-unincorporated): "Can we not design

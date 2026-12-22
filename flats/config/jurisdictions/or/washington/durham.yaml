@@ -635,6 +635,26 @@ private_drives:
     (L223), and it does not reach the residential districts.
 
 defaults:
+  # FRONT-YARD PARKING (FOLLOWUPS 322, read 2026-12-22; rulings.yaml
+  # 2026-12-22-front-yard-full-width-silent-codes). The code states no rule
+  # for a quadplex's parking in a front yard (7.12.9 is the townhouse's) and
+  # defines no yard (whole-document grep). Steph 2026-11-08 keeps parking off
+  # the ground between the building and the front lot line in a silent code.
+  # 3.1.3 measures the front setback from the street, so that ground is read
+  # across the lot's full width, as every neighbouring code draws it (a
+  # judgement; Steph may overrule).
+  parking_behind_building_lines:
+    value: true
+    cite: "Durham Development Code 3.1.3, the front setback runs from the edge of the street right of way; no parking ahead of the building (Steph 2026-11-08, code silent)"
+    url: https://durham-oregon.us/wp-content/uploads/2025/11/Development-Code-Revised-11.13.2025.pdf
+    retrieved: '2026-09-29'
+    quote: "or/washington/durham/3/3.1.txt#L12"
+  parking_behind_building_lines_street:
+    value: front
+    cite: "the front lot lines only: Durham Development Code 3.1.3, the front setback runs from the edge of the street right of way; no parking ahead of the building (Steph 2026-11-08, code silent)"
+    url: https://durham-oregon.us/wp-content/uploads/2025/11/Development-Code-Revised-11.13.2025.pdf
+    retrieved: '2026-09-29'
+    quote: "or/washington/durham/3/3.1.txt#L12"
   entrance_faces_street:
     value: not_required
     cite: "Durham DDC 3.4.2.2 and 3.5.1.7 principal-entrance rules reach the OP and IP districts only (whole-document grep) (FOLLOWUPS 153)"
