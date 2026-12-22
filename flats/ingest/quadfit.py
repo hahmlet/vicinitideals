@@ -692,6 +692,43 @@ def _rectangle_width(
     )
 
 
+def _rectangle_cap(
+    row: Mapping[str, Any],
+    layers: Mapping[str, Layer] | None,
+    lot_geom: Any,
+    edges: LotEdges | None,
+    observed: Mapping[str, bool],
+) -> float | None:
+    """The rectangle's width on a lot s4 measured at its midpoints
+    (:func:`flats.geom.width_rectangle.measured_cap`; FOLLOWUPS 311), or None.
+    Read at every front setback the zone may take here, the narrowest kept: the
+    base figure and each variant no condition of which is read False. Not on a
+    lot read as a flag lot, whose width is measured on the flag (Table 110-3
+    note [5])."""
+    from flats.geom import width_rectangle
+
+    layer_id = _layer_id(row)
+    if layer_id not in width_rectangle.CAPPED or layers is None or edges is None:
+        return None
+    if lot_widths(row)[0] is None or observed.get("pdx_flag_lot") is True:
+        return None
+    home = layers.get(layer_id)
+    zone = screened_zone(row, layers)
+    block = home.zones.get(zone) if home is not None else None
+    front = block.values.get("setback_front_ft") if block is not None else None
+    if front is None:
+        return None
+    figures = [front.value] + [
+        v.value for v in front.variants if all(observed.get(c) is not False for c in v.when)
+    ]
+    got = [
+        width_rectangle.measured_cap(layer_id, zone, lot_geom, edges.edges, float(f))
+        for f in figures
+        if isinstance(f, (int, float)) and not isinstance(f, bool)
+    ]
+    return min((w for w in got if w is not None), default=None)
+
+
 def lot_dim_bounds(
     row: Mapping[str, Any],
 ) -> tuple[tuple[float, float] | None, tuple[float, float] | None, tuple[float, float] | None]:
@@ -3574,6 +3611,7 @@ def lot_from_row(
         avg_lot_width_ft=lot_widths(row)[1],
         lot_depth_ft=_finite(row.get("lot_depth_ft")),
         lot_width_bounds=lot_dim_bounds(row)[0] or _rectangle_width(row, layers, lot_geom, edges, observed),
+        lot_width_cap_ft=_rectangle_cap(row, layers, lot_geom, edges, observed),
         avg_lot_width_bounds=lot_dim_bounds(row)[1],
         lot_depth_bounds=lot_dim_bounds(row)[2],
         geometry=tier,
