@@ -17726,7 +17726,10 @@ def drawing_for(
     """
     alley, corner = s.lot.facts.alley, s.lot.facts.corner
     yard = () if court_anywhere else court_yard_lines(s)
-    behind = () if court_anywhere else court_behind_lines(s)
+    # A silent code's front yard (FOLLOWUPS 322) is left to the checks on the
+    # drawing: it holds a plan and never picks another window for one.
+    front_yard = s.rules.get(PARKING_BEHIND_STREET) == BEHIND_FRONT
+    behind = () if court_anywhere or front_yard else court_behind_lines(s)
     setback = () if court_anywhere else court_setback_lines(s)
     rear = s.envelope.rear_cut_ft if s.envelope else None
     # A partial rear alley as the aisle: the court against its stretch
