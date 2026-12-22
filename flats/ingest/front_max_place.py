@@ -21,8 +21,8 @@ fails only where it is proven, one of two ways:
   out (the drive, the yards, the doors, the steps) could only take places
   away, so "none" is certain and "some" is only a question.
 
-Any other miss is held (:data:`flats.score.screen.FRONT_MAX_UNTRIED`):
-YELLOW, never GREEN. The rule is the coordinator's call, not Steph's
+Any other miss is held (:func:`held`, MEASURE-FRONT-MAX-UNTRIED) once every
+other try of the screen has run: YELLOW, never GREEN. The rule is the coordinator's call, not Steph's
 (rulings.yaml ``2026-12-19-pdx-front-max-settled-miss-red-coordinator-call``,
 amended 2026-12-22).
 """
@@ -38,6 +38,7 @@ import numpy as np
 import shapely
 from shapely import affinity
 
+from flats.score import flags as flag_plan
 from flats.score.paper import court_across
 from flats.score.screen import (
     FRONT_MAX_DRAWN_TOL_FT,
@@ -45,9 +46,13 @@ from flats.score.screen import (
     NAMED_FRONT,
     TRANSIT_ELSE_ONE,
     TRANSIT_READINGS,
+    Triage,
     front_max_owed,
 )
 
+#: What a miss nothing proves is held with.
+UNTRIED = "MEASURE-FRONT-MAX-UNTRIED"
+REASON = "FACT_UNOBSERVED"
 #: The sweep's cell, feet, and the most cells a side of the lot is cut into:
 #: a bigger lot takes bigger cells.
 CELL_FT = 1.0
@@ -216,6 +221,39 @@ def _beside_court(
     return ok
 
 
+def held(s: Any, check: str) -> Any:
+    """``s`` with a RED reading whose one fail is ``check`` held YELLOW
+    instead, with MEASURE-FRONT-MAX-UNTRIED. A reading RED on anything else
+    is left RED, and then the other is left too. Not screened again: what
+    the later steps added to the answer stays."""
+    if not any(r.binds for r in (s.screening, s.signed)):
+        return s
+    if any({b.check for b in r.binds} - {check} for r in (s.screening, s.signed)):
+        return s
+    flag = flag_plan.make(
+        UNTRIED, REASON, {"lot": flag_plan.LOT, "design": s.design.key},
+        source="the drawn building stands past the maximum front setback, and no place tried or shape of the lot rules it out",
+    )
+
+    def ask(x: Any) -> Any:
+        if not x.binds:
+            return x
+        return dataclasses.replace(
+            x,
+            triage=Triage.unknown,
+            checks=tuple(c for c in x.checks if c.check != check),
+            binding=tuple(c for c in x.binding if c.check != check),
+            dominant=None if x.dominant == check else x.dominant,
+            relief=tuple(r for r in x.relief if r.check != check),
+            binds=(),
+            unchecked=x.unchecked if check in x.unchecked else (*x.unchecked, check),
+            reasons=x.reasons if REASON in x.reasons else (*x.reasons, REASON),
+            flags=(*x.flags, flag),
+        )
+
+    return dataclasses.replace(s, screening=ask(s.screening), signed=ask(s.signed))
+
+
 def parked(s: Any) -> tuple[float, float] | None:
     """The smallest plain piece of any court the pod parks in here, feet:
     two of its stalls side by side, and the stall and aisle deep. Every
@@ -286,4 +324,4 @@ def no_place(s: Any, owed: Owed | None, ground: Any = None) -> bool:
     return True
 
 
-__all__ = ["Owed", "Tried", "no_place", "owed_streets", "parked"]
+__all__ = ["Owed", "Tried", "held", "no_place", "owed_streets", "parked"]
