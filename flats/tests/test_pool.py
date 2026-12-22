@@ -962,7 +962,7 @@ def test_idle_slots_hand_their_memory_back_and_are_made_again(tmp_path):
 
 
 def test_idle_slots_make_room_for_the_one_lot_left(tmp_path):
-    fake, report = roomy(tmp_path, 8, 21.0, [(6.0, 900.0), (6.0, 900.0)])
+    fake, report = roomy(tmp_path, 8, 24.0, [(6.0, 900.0), (6.0, 900.0)])
     assert report.retired >= 1
     assert max(t for t, _, _ in fake.starts) < 100.0  # beside the other, not after its 900 s
 
@@ -976,7 +976,7 @@ def test_slots_sent_home_are_not_started_again_at_once(tmp_path, monkeypatch):
         return grow(self, refused, held_back)
 
     monkeypatch.setattr(RoomyPool, "grow", watched)
-    fake, report = roomy(tmp_path, 8, 21.0, [(6.0, 600.0), (6.0, 600.0), (6.0, 600.0)])
+    fake, report = roomy(tmp_path, 8, 24.0, [(6.0, 600.0), (6.0, 600.0), (6.0, 600.0)])
     assert report.retired >= 1
     # Only the 6 GB lots are left to run: the regular look for new machines (every 30 s) must not undo it.
     assert any(held for _, held in seen)
@@ -990,6 +990,13 @@ def test_hogs_side_by_side_keep_room_for_what_they_may_outgrow(tmp_path):
     first = [names[0] for t, _, names in fake.starts if t < 90.0]
     assert sum(name in {f"L{k}" for k in range(6)} for name in first) == 2
     assert len(first) > 6
+
+
+@pytest.mark.parametrize(("total", "beside"), [(24.0, False), (30.0, True)])
+def test_a_hog_starts_only_with_its_own_spare_free(tmp_path, total, beside):
+    # An 8 GB lot fits 24 GB beside a 6 GB one as booked; if it outgrows that, the machine is full.
+    fake, _ = roomy(tmp_path, 2, total, [(6.0, 100.0), (8.0, 100.0)])
+    assert (max(t for t, _, _ in fake.starts) < 100.0) is beside
 
 
 def test_a_machine_of_small_lots_works_every_slot(tmp_path):
