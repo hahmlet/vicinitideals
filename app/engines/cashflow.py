@@ -6128,6 +6128,71 @@ def _or_coef_per_dollar(rule: str, pmt_factor: Decimal, avg_annual_per_dollar: D
     return ZERO  # "fixed": not principal-dependent
 
 
+def _held_below_gap_fill(module, gap_fill_before_caps: dict) -> bool:
+    """True when an engine-sized loan ended below its own gap-fill amount —
+    a coverage or loan-to-value test held it back (par rounding aside)."""
+    gf = gap_fill_before_caps.get(id(module))
+    if gf is None:
+        return False
+    src = getattr(module, "source", None) or {}
+    step = max(_to_decimal(src.get("par_round_to") or 0), ONE)
+    return _to_decimal(src.get("amount") or 0) + step < gf
+
+
+def _issue_reserve_terms(
+    rule: str, pmt_factor: Decimal, own_avg_per_dollar: Decimal,
+    fixed_terms: dict, held_back: list, cc_data: dict,
+    milestone_month_map: dict, phases: list,
+    effective_uses: Decimal, base_divisor: Decimal,
+) -> tuple[Decimal, Decimal] | None:
+    """A gap-fill loan's share of a bond-style reserve over the whole issue
+    (FOLLOWUPS 250 leftover 5): ``(coefficient per $ of this loan, dollars
+    already fixed)`` for the solve ``P·(base_divisor − coef) = uses + fixed``.
+
+    The write-back books the least of the issue's totals
+    (``_or_amount_for_rule``): 10% of every loan, their largest year's debt
+    service, 125% of their average year's. Each term is linear in this
+    loan's principal (``a + b·P``), so the solve that funds the least of
+    them is the least of the per-term solves. ``fixed_terms`` = the terms'
+    dollars for the fixed-amount loans beside. ``held_back`` = engine-sized
+    loans sized ahead of this one and held below their own gap-fill amount
+    by a cap: their part of the reserve and their own %-of-principal
+    finance costs (and issue discount) — which they could not fund — are
+    funded here, the next gap-fill loan. None = nothing solvable (the caller
+    keeps the per-loan rule)."""
+    ahead = dict(fixed_terms)
+    carried = ZERO
+    for m in held_back:
+        amt = _to_decimal((getattr(m, "source", None) or {}).get("amount") or 0)
+        if amt <= ZERO:
+            continue
+        carried += _q(amt * _to_decimal((cc_data.get(id(m)) or {}).get("pct")))
+        ahead["ten"] += amt * _TE_DSRF_PCT_OF_LOAN
+        ahead["max"] += _reserve_ds_monthly(m, amt) * Decimal("12")
+        if rule == "tax_exempt_lesser_of":
+            ahead["avg"] += amt * _avg_annual_ds_per_dollar(m, milestone_month_map, phases) * _TE_DSRF_AVG_MULT
+    own = {
+        "ten": _TE_DSRF_PCT_OF_LOAN,
+        "max": pmt_factor * Decimal("12"),
+        "avg": own_avg_per_dollar * _TE_DSRF_AVG_MULT,
+    }
+    if rule == "max_annual_ds":
+        keys = ["max"]
+    else:
+        keys = ["ten", "max"] + (["avg"] if own["avg"] > ZERO or ahead["avg"] > ZERO else [])
+    best: tuple[Decimal, str] | None = None
+    for k in keys:
+        d = base_divisor - own[k]
+        if d <= ZERO:
+            continue
+        p = (effective_uses + carried + ahead[k]) / d
+        if best is None or p < best[0]:
+            best = (p, k)
+    if best is None:
+        return None
+    return own[best[1]], carried + ahead[best[1]]
+
+
 def _or_amount_for_rule(
     rule: str, modules: list, ds_monthly: Decimal, fixed_amount: Decimal,
     milestone_month_map: dict[str, int], phases: list,
@@ -6719,6 +6784,12 @@ async def _auto_size_debt_modules(
     _fixed_debts = _fixed_debts_beside(capital_modules, auto_modules)
     _fixed_debts_prefunded: dict = {}
     _fixed_debts_reserve = ZERO
+    # The bond-style reserve covers the whole issue (250 leftover 5): each
+    # of its terms in dollars for the fixed loans — 10% of the loans, the
+    # largest year's debt service, 125% of the average year's — so a sized
+    # loan funds the least of the issue's totals, as the write-back books it
+    # (_or_amount_for_rule), not the sum of each loan's own least.
+    _fixed_debts_terms = {"ten": ZERO, "max": ZERO, "avg": ZERO}
     for _fd in _fixed_debts:
         _fd_src = _fd.source or {}
         _fd_par = _to_decimal(_fd_src.get("amount"))
@@ -6739,11 +6810,15 @@ async def _auto_size_debt_modules(
                     total_uses += _fd_cost
         if or_sizing in _OR_ALL_LOANS_RULES:
             _fd_f = _reserve_ds_monthly(_fd, ONE)
-            _fixed_debts_reserve += _q(_fd_par * _or_coef_per_dollar(
-                or_sizing, _fd_f,
-                _avg_annual_ds_per_dollar(_fd, _milestone_month_map, phases)
-                if or_sizing == "tax_exempt_lesser_of" else ZERO,
-            ))
+            _fd_g = (_avg_annual_ds_per_dollar(_fd, _milestone_month_map, phases)
+                     if or_sizing == "tax_exempt_lesser_of" else ZERO)
+            _fixed_debts_reserve += _q(_fd_par * _or_coef_per_dollar(or_sizing, _fd_f, _fd_g))
+            _fixed_debts_terms["ten"] += _fd_par * _TE_DSRF_PCT_OF_LOAN
+            _fixed_debts_terms["max"] += _reserve_ds_monthly(_fd, _fd_par) * Decimal("12")
+            _fixed_debts_terms["avg"] += _fd_par * _fd_g * _TE_DSRF_AVG_MULT
+    # Each engine-sized loan's gap-fill amount before any cap, so a later one
+    # can tell whether an earlier one was held below it (250 leftover 5).
+    _gap_fill_before_caps: dict[int, Decimal] = {}
 
     # Lease-Up Reserve = perm debt service during lease-up minus ~1/3 stabilized NOI (phantom CF avg).
     # Computed inside the loop when the gap-fill DS path is active; written as a use
@@ -6831,6 +6906,7 @@ async def _auto_size_debt_modules(
                 constr_io_factor = _c_monthly_rate * _n_factor
 
         fixed = _fixed_sources(module)
+        _sized_ahead = [m for m in auto_modules if id(m) in _earlier_gap_fillers]
         _earlier_gap_fillers.add(id(module))
         divisor = ONE - constr_io_factor
 
@@ -6961,13 +7037,22 @@ async def _auto_size_debt_modules(
             _or_coef = _or_factor * _r_in_divisor
             if or_sizing != "months":
                 _or_opex_fixed = or_fixed_amount if or_sizing == "fixed" else ZERO
+                _own_g = (_avg_annual_ds_per_dollar(module, _milestone_month_map, phases)
+                          if or_sizing == "tax_exempt_lesser_of" else ZERO)
+                _or_coef = _or_coef_per_dollar(or_sizing, pmt_factor, _own_g)
                 if or_sizing in _OR_ALL_LOANS_RULES:
-                    _or_opex_fixed += _fixed_debts_reserve
-                _or_coef = _or_coef_per_dollar(
-                    or_sizing, pmt_factor,
-                    _avg_annual_ds_per_dollar(module, _milestone_month_map, phases)
-                    if or_sizing == "tax_exempt_lesser_of" else ZERO,
-                )
+                    _issue = _issue_reserve_terms(
+                        or_sizing, pmt_factor, _own_g, _fixed_debts_terms,
+                        [m for m in _sized_ahead
+                         if _held_below_gap_fill(m, _gap_fill_before_caps)],
+                        _cc_data, _milestone_month_map, phases,
+                        effective_uses, divisor - pmt_factor * Decimal(lease_up_months),
+                    )
+                    if _issue is None:
+                        _or_opex_fixed += _fixed_debts_reserve
+                    else:
+                        _or_coef, _issue_fixed = _issue
+                        _or_opex_fixed += _issue_fixed
 
             # Try closed-form simultaneous solve. `pmt_factor · lease_up_months`
             # still represents PI-loan DS during lease-up (Slice 5 cleans this
@@ -7021,6 +7106,8 @@ async def _auto_size_debt_modules(
             # No-interest debt (soft loan, grant): no DS, use opex-based reserve
             reserve = _q(opex_monthly_pre * Decimal(reserve_months))
             principal = _q((total_uses - fixed + reserve) / divisor) if divisor > ZERO else total_uses - fixed + reserve
+
+        _gap_fill_before_caps[id(module)] = principal
 
         # The lender's own NOI (FOLLOWUPS 285 slice 2): with underwriting
         # settings on the loan, the coverage and loan-to-value tests below

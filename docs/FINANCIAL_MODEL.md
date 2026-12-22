@@ -518,7 +518,7 @@ Let:
 
 The gap-fill invariant is: **perm principal + fixed sources = TPC + construction IO + lease-up DS shortfall + operating reserve**.
 
-**Two or more gap-fill loans** (FOLLOWUPS 315). The loans size in stack order, and `fixed` for each one includes the gap-fill loans already sized ahead of it in the same pass (`_earlier_gap_fillers`). The first fills what it can (all of the gap, unless its DSCR or LTV test binds); the next fills only what is left, often nothing. Before, `fixed` skipped every auto-sized source, so each loan filled the whole gap and sources came out at twice the uses.
+**Two or more gap-fill loans** (FOLLOWUPS 315). The loans size in stack order, and `fixed` for each one includes the gap-fill loans already sized ahead of it in the same pass (`_earlier_gap_fillers`). The first fills what it can (all of the gap, unless its DSCR or LTV test binds); the next fills only what is left, often nothing. Before, `fixed` skipped every auto-sized source, so each loan filled the whole gap and sources came out at twice the uses. Under a bond-style reserve rule, the next loan also funds an earlier held-back loan's reserve share and finance costs (§3 Operating Reserve, FOLLOWUPS 250 leftover 5); under `months` it does not (they fall to equity).
 
 Writing each term as a fraction of `P`:
 > `P + fixed = TPC + P·f_c + (P·f_m·L − I_lu·L) + P·f_m·R`
@@ -2730,9 +2730,28 @@ years + amortization; pre-funded IR/CI months excluded) —
 `_avg_annual_ds_per_dollar`. The write-back mirrors the rule on the final
 principals (`_or_amount_for_rule`) and records which term bound in the Use
 line's note. The OpEx fallback (`ds_check < opex_monthly`) applies to
-`months` only. With several auto-sized loans the tax-exempt write-back takes
-the minimum on the totals, the sizer per loan — a small Sources/Uses residue
-is possible in that case.
+`months` only.
+
+**Several loans under a bond-style rule (FOLLOWUPS 250 leftover 5).** The
+`max_annual_ds` / `tax_exempt_lesser_of` reserve covers the whole issue, and
+the write-back takes the least of the issue's *totals*. The sizer used to
+fund each loan's *own* least term (summed), and a gap-fill loan sized after
+an earlier engine-sized loan that a coverage or loan-to-value test held back
+funded none of that loan's reserve share or its own %-of-principal finance
+costs — the earlier loan's divisor carried them, and its cap cut them off.
+Both left Sources < Uses (tens of thousands of dollars on a $4M test deal,
+not cents). Cause: the order the loans are sized in plus a per-loan least
+term. Now (`_issue_reserve_terms`) each term is written as `a + b·P` for the
+loan being sized — `a` from the fixed-amount loans beside and from any
+earlier engine-sized loan held below its gap-fill amount (`_held_below_gap_fill`,
+which also adds that loan's finance costs and issue discount), `b` per $ of
+this loan — and the loan takes the least of the per-term solves, which is
+the solve that funds the least of the totals. Sources = Uses within a dollar
+(`tests/engines/test_reserve_several_loans.py`). One loan alone, or an
+earlier loan that was not held back, sizes exactly as before. Not covered:
+an earlier held-back loan's pre-funded construction interest; the same
+sizing-order gap under the `months` rule (its finance costs and reserve
+share; unchanged, a question for Steph).
 
 **Months of today's payment (Steph 12-20, FOLLOWUPS 306).** Under the
 `months` rule a loan with custom payment terms counts the payment it makes
