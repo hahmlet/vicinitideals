@@ -1445,6 +1445,22 @@ def _bounded(
     return None
 
 
+#: How little a width read by the code's rectangle may miss the minimum by and
+#: still not lower the answer: an inch (Steph 2026-12-14, rulings.yaml
+#: 2026-12-14-steps-inch-not-a-failure, "missing by about an inch is not a
+#: failure").
+CAP_NOISE_FT = 1.0 / 12.0
+
+
+def _capped(seen: float | None, cap: float | None, threshold: float | None) -> float | None:
+    """``seen``, or the lesser ``cap`` where the code's own measure misses the
+    minimum by more than an inch (:attr:`LotFacts.lot_width_cap_ft`). An
+    unmeasured width stays unmeasured, and a cap that clears changes nothing."""
+    if seen is None or cap is None or threshold is None:
+        return seen
+    return min(seen, cap) if cap < threshold - CAP_NOISE_FT else seen
+
+
 def _lifted_by_relief(
     name: str,
     relieved: frozenset[str],
@@ -1736,6 +1752,11 @@ class LotFacts:
     #: street of a corner lot whose city names no front. Read only where the
     #: point value above is ``None``; ``None`` here too leaves the lot held.
     lot_width_bounds: tuple[float, float] | None = None
+    #: The width by the code's own rectangle test on a lot whose
+    #: ``lot_width_ft`` was read at the side midpoints instead (Portland's
+    #: single-dwelling zones, PCC 33.930.100.A; :func:`_capped`). It can fail
+    #: the minimum width, never pass it. ``None``: not taken.
+    lot_width_cap_ft: float | None = None
     #: The same for an "average lot width" the code never defines.
     avg_lot_width_bounds: tuple[float, float] | None = None
     #: The same for the depth, over every street of such a corner lot.
@@ -3250,7 +3271,9 @@ def _checks(
         rules, "min_lot_width_ft", per_unit=per_unit, lots=design.units
     )
     min_width = _row_of_home_lots(rules, design, "min_lot_width_ft", min_width, lot=lot)
-    seen_width = _bounded(lot.lot_width_ft, lot.lot_width_bounds, min_width)
+    seen_width = _capped(
+        _bounded(lot.lot_width_ft, lot.lot_width_bounds, min_width), lot.lot_width_cap_ft, min_width
+    )
     if seen_width is not None and width_answered:
         lot_check("min_lot_width_ft", seen_width, min_width)
     else:

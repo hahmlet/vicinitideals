@@ -41,6 +41,14 @@ How it stays on the cautious side:
   the code then lets the rectangle stop at the rear line.
 * A pass is never bought with noise: the lot is grown by only
   :data:`TOL_FT` before the rectangle is fitted in it.
+
+Lots s4 DID measure (FOLLOWUPS 311, 2026-12-21). The midpoint width can read
+wider than the rectangle (a lot that is wide behind a narrow front) or
+narrower (one that tapers to the back). :func:`measured_cap` takes the
+rectangle on the front the code names, and the screen lowers the measured
+width to it where it misses the minimum (:attr:`LotFacts.lot_width_cap_ft`):
+it can hold a lot, never open one (rulings.yaml
+2026-12-21-portland-width-rectangle-measured-lots).
 """
 
 from __future__ import annotations
@@ -69,6 +77,15 @@ PLACES: dict[str, Place] = {
     ),
 }
 
+#: Layers whose measured lots are capped by the rectangle as well: Portland,
+#: and the county's urban pockets, whose copy of Title 33 states the same 36 ft
+#: (``or/multnomah/_unincorporated/33.110.txt#L372-L376``) and measures by the
+#: same Chapter 33.930 (their unmeasured lots stay held, not opened here).
+CAPPED: dict[str, Place] = {
+    "or/multnomah/portland": PLACES["or/multnomah/portland"],
+    "or/multnomah/_unincorporated": PLACES["or/multnomah/portland"],
+}
+
 #: How far the lot is grown before the rectangle is fitted in it, feet: the
 #: float error of a transformed polygon, never a pass on a measurable gap.
 TOL_FT = 0.01
@@ -77,6 +94,17 @@ TOL_FT = 0.01
 #: the line joining the run's ends.
 TURN_DEG = 3.0
 LINE_DEV_FT = 0.5
+#: A curved street line: consecutive pieces each turning by less than
+#: :data:`CURVE_TURN_DEG` and by less than :data:`CURVE_SWEEP_DEG` in all. "A
+#: street that curves with angles that are 120 degrees or less ... is considered
+#: two intersecting streets" (33.910.definitions.txt#L716-L719), so a line
+#: sweeping 60 degrees or more is never one front.
+CURVE_TURN_DEG = 30.0
+CURVE_SWEEP_DEG = 60.0
+#: A street line shorter than this is a corner clip, a jog or a stub, not the
+#: front (rulings.yaml 2026-12-06-regular-lot-width-faults, the same floor),
+#: unless the lot has no longer one.
+FRONT_FLOOR_FT = 23.5
 #: A rectangle sliver narrower than this is not a measurable width.
 MIN_FT = 1.0
 
@@ -150,9 +178,12 @@ def street_runs(edges: Sequence[Any]) -> list[Run]:
     return out
 
 
-def _local(lot: Any, a: tuple[float, float], b: tuple[float, float]) -> tuple[Any, float] | None:
+def _local(
+    lot: Any, a: tuple[float, float], b: tuple[float, float], reach_ft: float = 1.0
+) -> tuple[Any, float] | None:
     """``lot`` in the street line's frame -- u along a->b from a, v into the
-    lot -- and the line's length; None where the lot lies on neither side."""
+    lot -- and the line's length; None where the lot lies on neither side.
+    ``reach_ft`` is how far off the line's middle the lot is looked for."""
     from shapely import affinity
     from shapely.geometry import Point
 
@@ -163,8 +194,8 @@ def _local(lot: Any, a: tuple[float, float], b: tuple[float, float]) -> tuple[An
     ux, uy = (bx - ax) / length, (by - ay) / length
     # Which side is the lot: a point a foot off the line's middle.
     mx, my = (ax + bx) / 2, (ay + by) / 2
-    left = lot.contains(Point(mx - uy, my + ux))
-    right = lot.contains(Point(mx + uy, my - ux))
+    left = lot.contains(Point(mx - uy * reach_ft, my + ux * reach_ft))
+    right = lot.contains(Point(mx + uy * reach_ft, my - ux * reach_ft))
     if left == right:
         return None
     vx, vy = (-uy, ux) if left else (uy, -ux)
@@ -249,7 +280,125 @@ def rectangle_bounds(
     return least, most
 
 
+def frontages(edges: Sequence[Any]) -> list[list[Run]]:
+    """The lot's street lines as the code's fronts, by frontage: each maximal
+    chain of consecutive street edges is one frontage (two on a through lot),
+    split into lines where it turns a corner. A gently curved line is one line,
+    end to end; one that sweeps too far for that is given piece by piece."""
+    from flats.geom.edges import EdgeClass
+
+    street = [e.cls in (EdgeClass.front, EdgeClass.street_side) and not e.alley for e in edges]
+    n = len(edges)
+    if not any(street):
+        return []
+    start = next((i + 1 for i in range(n) if not street[i]), 0) % n
+    chains: list[list[Any]] = []
+    fresh = True
+    for k in range(n):
+        e = edges[(start + k) % n]
+        if not street[(start + k) % n]:
+            fresh = True
+            continue
+        if fresh or math.hypot(chains[-1][-1].x2 - e.x1, chains[-1][-1].y2 - e.y1) > 0.1:
+            chains.append([])
+        chains[-1].append(e)
+        fresh = False
+
+    def heading(e: Any) -> float:
+        return _bearing(e.x1, e.y1, e.x2, e.y2)
+
+    def as_run(pieces: Sequence[Any]) -> Run:
+        pts = [(pieces[0].x1, pieces[0].y1)] + [(e.x2, e.y2) for e in pieces]
+        ded = max(float(getattr(e, "dedication_ft", 0.0) or 0.0) for e in pieces)
+        return Run(points=tuple(pts), straight=len(pieces) == 1, dedication_ft=ded)
+
+    out: list[list[Run]] = []
+    for chain in chains:
+        lines: list[list[Any]] = [[chain[0]]]
+        for e in chain[1:]:
+            if _turn(heading(lines[-1][-1]), heading(e)) < CURVE_TURN_DEG:
+                lines[-1].append(e)
+            else:
+                lines.append([e])
+        got: list[Run] = []
+        for line in lines:
+            sweep = max(_turn(heading(a), heading(b)) for a in line for b in line)
+            if sweep < CURVE_SWEEP_DEG:
+                got.append(as_run(line))
+            else:
+                got.extend(as_run([e]) for e in line)
+        out.append(got)
+    return out
+
+
+def _length(run: Run) -> float:
+    (ax, ay), (bx, by) = run.points[0], run.points[-1]
+    return math.hypot(bx - ax, by - ay)
+
+
+def line_width(lot: Any, run: Run, setback_ft: float, depth_ft: float) -> float | None:
+    """The widest rectangle ``depth_ft`` deep that stands in the lot on the
+    setback line of ``run``; the setback line of a curved front is "the line
+    between the intersection points of the setback line with the side lot
+    lines" (33.930.100.txt#L4), drawn parallel to the line's chord. None where
+    the lot ends less than ``depth_ft`` behind it (the code then stops the
+    rectangle at the rear line, which this does not measure) or lies on
+    neither side of the line."""
+    (ax, ay), (bx, by) = run.points[0], run.points[-1]
+    length = _length(run)
+    if length <= 0:
+        return None
+    bow = max(
+        (abs((bx - ax) * (ay - y) - (ax - x) * (by - ay)) / length for x, y in run.points[1:-1]),
+        default=0.0,
+    )
+    got = _local(lot, run.points[0], run.points[-1], reach_ft=bow + 1.0)
+    if got is None:
+        return None
+    local, _ = got
+    s = setback_ft + run.dedication_ft
+    umin, _, umax, vmax = local.bounds
+    if vmax < s + depth_ft:
+        return None
+    return _longest_clear(local, umin - 1.0, umax + 1.0, s, s + depth_ft)
+
+
+def measured_cap(
+    layer_id: str | None,
+    zone: str | None,
+    lot: Any,
+    edges: Sequence[Any] | None,
+    setback_ft: float,
+) -> float | None:
+    """The rectangle's width on a lot s4 measured at its midpoints, or None
+    where the place does not measure so or the rectangle was not taken.
+
+    The front is the code's: on a corner "the shortest of the lot lines that
+    abut a street" (33.910.definitions.txt#L768-L769). A through lot has two,
+    and "the minimum front lot line and minimum width standards apply to one
+    frontage of the through lot" (33.610/33.610.300.txt), so the wider
+    counts. Where the shortest line on a frontage was not measured, that
+    frontage says nothing."""
+    place = CAPPED.get(layer_id or "")
+    if place is None or zone not in place.zones or lot is None or not edges:
+        return None
+    if lot.is_empty or not lot.is_valid:
+        return None
+    sides = frontages(edges)
+    if any(_length(r) >= FRONT_FLOOR_FT for side in sides for r in side):
+        sides = [[r for r in side if _length(r) >= FRONT_FLOOR_FT] for side in sides]
+    widths = [
+        line_width(lot, min(side, key=_length), setback_ft, place.depth_ft) for side in sides if side
+    ]
+    got = [w for w in widths if w is not None]
+    return max(got) if got else None
+
+
 __all__ = [
+    "CAPPED",
+    "CURVE_SWEEP_DEG",
+    "CURVE_TURN_DEG",
+    "FRONT_FLOOR_FT",
     "LINE_DEV_FT",
     "MIN_FT",
     "PLACES",
@@ -257,6 +406,9 @@ __all__ = [
     "Run",
     "TOL_FT",
     "TURN_DEG",
+    "frontages",
+    "line_width",
+    "measured_cap",
     "rectangle_bounds",
     "run_bounds",
     "street_runs",

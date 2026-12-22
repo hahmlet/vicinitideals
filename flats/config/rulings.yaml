@@ -10967,3 +10967,42 @@
   encoded_in:
     - flats/ingest/quadfit.py
     - flats/config/flags.yaml
+
+- id: 2026-12-21-portland-width-rectangle-measured-lots
+  kind: ruling
+  date: 2026-12-21
+  scope:
+    county: multnomah
+  question: >-
+    Portland's house zones (and the county pockets under the same Title 33) ask
+    a lot 36 ft wide for a new building (PCC 33.110.202 Table 110-3), and
+    33.930.100.A measures that width with a rectangle on the front setback
+    line, 40 ft deep. The screen measured most lots between the midpoints of
+    their side lines instead. Which answer counts, from which street on a lot
+    with more than one, and how small a miss matters?
+  ruling: >-
+    COORDINATOR CALL 2026-12-21, not a Steph ruling; Steph may overrule. The
+    rectangle counts wherever it misses the 36 ft: the lot is then held YELLOW
+    (MEASURE-LOT-OF-RECORD), as any narrower lot is. It never opens a lot. On a
+    corner lot it stands on the shortest street line, the code's front
+    (33.910.definitions.txt#L768-L769), even where that line is a short end of
+    a lot that is wide on its other street. A line under 23.5 ft is a clip or a
+    jog, not a front (2026-12-06-regular-lot-width-faults). On a through lot
+    one of the two fronts is enough: "The minimum front lot line and minimum
+    width standards apply to one frontage of the through lot"
+    (33.610/33.610.300.txt#L5, the chapter 33.930.100.A takes its widths
+    from). A miss of an inch or less is not a failure, by analogy to
+    2026-12-14-steps-inch-not-a-failure. A street line that turns 30 degrees or
+    more at one point is read as two lines, the cautious side of the 120 degree
+    curve rule (33.910.definitions.txt#L716-L719).
+  effect: >-
+    flats.geom.width_rectangle.measured_cap gives LotFacts.lot_width_cap_ft,
+    which the minimum-width check alone reads (flats.score.screen._capped).
+    Lots the midpoint line never measured keep 2026-12-19's bounds in Portland
+    and stay held in the county pockets.
+  source: coordinator brief pdx-width-311 2026-12-21 (FOLLOWUPS 311)
+  encoded_in:
+    - flats/geom/width_rectangle.py
+    - flats/ingest/quadfit.py
+    - flats/score/screen.py
+    - flats/config/jurisdictions/or/multnomah/portland.yaml

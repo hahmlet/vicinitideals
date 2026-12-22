@@ -7480,8 +7480,8 @@ zones:
       # 2026-12-04): a primary structure needs a lot "36 feet wide and" meeting
       # Table 610-2's area, by C.4 and C.5. The pod's own area rows are Table
       # 110-7's (min_lot_sqft above), so only the width is new here. Measured
-      # at the midpoints the screen reads; 33.930.100.A's rectangle test for
-      # single-dwelling zones is not built (it can only read narrower).
+      # at the midpoints, lowered to 33.930.100.A's rectangle where that misses
+      # (rulings.yaml 2026-12-21-portland-width-rectangle-measured-lots).
       value: 36
       quote: "or/multnomah/portland/33.110/33.110.202.txt#L25,L28-L32"
     lot_of_record_relief:
@@ -7696,8 +7696,8 @@ zones:
       # 2026-12-04): a primary structure needs a lot "36 feet wide and" meeting
       # Table 610-2's area, by C.4 and C.5. The pod's own area rows are Table
       # 110-7's (min_lot_sqft above), so only the width is new here. Measured
-      # at the midpoints the screen reads; 33.930.100.A's rectangle test for
-      # single-dwelling zones is not built (it can only read narrower).
+      # at the midpoints, lowered to 33.930.100.A's rectangle where that misses
+      # (rulings.yaml 2026-12-21-portland-width-rectangle-measured-lots).
       value: 36
       quote: "or/multnomah/portland/33.110/33.110.202.txt#L25,L28-L32"
     lot_of_record_relief:
@@ -7977,8 +7977,8 @@ zones:
       # 2026-12-04): a primary structure needs a lot "36 feet wide and" meeting
       # Table 610-2's area, by C.4 and C.5. The pod's own area rows are Table
       # 110-7's (min_lot_sqft above), so only the width is new here. Measured
-      # at the midpoints the screen reads; 33.930.100.A's rectangle test for
-      # single-dwelling zones is not built (it can only read narrower).
+      # at the midpoints, lowered to 33.930.100.A's rectangle where that misses
+      # (rulings.yaml 2026-12-21-portland-width-rectangle-measured-lots).
       value: 36
       quote: "or/multnomah/portland/33.110/33.110.202.txt#L25,L28-L32"
     lot_of_record_relief:
@@ -8266,8 +8266,8 @@ zones:
       # 2026-12-04): a primary structure needs a lot "36 feet wide and" meeting
       # Table 610-2's area, by C.4 and C.5. The pod's own area rows are Table
       # 110-7's (min_lot_sqft above), so only the width is new here. Measured
-      # at the midpoints the screen reads; 33.930.100.A's rectangle test for
-      # single-dwelling zones is not built (it can only read narrower).
+      # at the midpoints, lowered to 33.930.100.A's rectangle where that misses
+      # (rulings.yaml 2026-12-21-portland-width-rectangle-measured-lots).
       value: 36
       quote: "or/multnomah/portland/33.110/33.110.202.txt#L25,L28-L32"
     lot_of_record_relief:
