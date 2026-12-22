@@ -5,9 +5,9 @@ read on the drive the row shows.
 Covered: the shown drive (the planted strip's route) held to the spacing too;
 which streets a drive may use, an unread class never taken for a quiet one;
 which answers are searched, what a new answer must be to win and on which
-readings; that nothing is moved where the lot does not ask; and the screen
-itself, a lot with room beside the clear stretch won back with the plan
-mirrored, and one with none left as it was.
+readings; that nothing is moved where the lot does not ask, and what the
+search asks of a placement where it does. The search over real lots is the
+137 trial's (hand-off drive-mirror-318).
 """
 
 from __future__ import annotations
@@ -262,3 +262,47 @@ def test_the_side_frontage_counts_only_where_the_code_sends_the_drive(corpus, po
     for code, want in (("any", True), ("lowest_class", False), ("side", True)):
         here = dataclasses.replace(s, lot=lot, rules=_access(s, code))
         assert de.worth_trying(here, lot, BY) is want
+
+
+def test_the_search_asks_the_drive_then_the_doors_then_the_drive_alone(corpus, policies, monkeypatch) -> None:  # noqa: F811
+    from flats.ingest import wall_openings
+
+    s = _plan(corpus, policies, lane_x=10, at=AT)
+    good = _plan(corpus, policies, lane_x=78, at=AT)
+    how = dict(rules=None, policy=None, relief=None, step_deg=5.0, roads=None)
+    tried = []
+
+    def search(at, lot, fitter, terrain, keep, **k):
+        assert k["court_anywhere"] and k["side_fed"]
+        keep = de.keeping(keep, at, lot)
+        for spot in (s, good):
+            tried.append(spot is good)
+            if keep(at, spot.drawing):
+                return spot
+        return None
+
+    monkeypatch.setattr(wall_openings, "stood_elsewhere", search)
+    read = []
+
+    def doors(clear):
+        def of(first, terrain):
+            def test(at):
+                read.append(at.drawing)
+                return clear
+
+            return test
+
+        return of
+
+    lot = de.asked(s.lot, dataclasses.replace(BY, doors=doors(True)))
+    assert de.spot_checked(s, lot, object(), object(), **how) is good
+    # The doors are read only where the drive stands.
+    assert read == [good.drawing] and tried == [False, True]
+    # No spot whose doors read clear: any whose drive stands.
+    lot = de.asked(s.lot, dataclasses.replace(BY, doors=doors(False)))
+    assert de.spot_checked(s, lot, object(), object(), **how) is good
+    # A plan whose drive stands is not moved.
+    assert de.spot_checked(good, lot, object(), object(), **how) is good
+    # None found: the plan as it came.
+    monkeypatch.setattr(wall_openings, "stood_elsewhere", lambda *a, **k: None)
+    assert de.spot_checked(s, lot, object(), object(), **how) is s

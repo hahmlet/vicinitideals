@@ -140,6 +140,11 @@ def _streets(s: Any, by: DriveTry) -> list[tuple[tuple[Any, ...], bool]]:
         ranks = by.ranks(edges)
         read = [r for r in ranks if r is not None]
         lets = [len(read) == len(ranks) and r == min(read) for r in ranks]
+        # The screen's own reading of the class off every line of both streets
+        # (:func:`flats.geom.street_class.measured_access`): the front, lower.
+        lines = [e.street_rank for c in chains for e in c]
+        if s.rules.values["corner_access_street"].value == FRONT_ACCESS and None not in lines:
+            lets = [ok or all(e.cls is EdgeClass.front for e in c) for ok, c in zip(lets, chains)]
     else:
         lets = [False] * len(chains)
     return [(tuple((e.x1, e.y1, e.x2, e.y2) for e in c), ok) for c, ok in zip(chains, lets)]
@@ -236,16 +241,18 @@ def worth_trying(s: Any, lot: Any, by: DriveTry) -> bool:
 
 def may_clear(s: Any) -> bool:
     """Whether ``s`` -- a lot's finished answer the drive check held a plan of
-    on the way (:attr:`flats.ingest.quadfit.Screened.drive_held`, a record,
-    not the colour) -- could pass with its drive elsewhere: nothing red or
+    on the way (:attr:`flats.ingest.quadfit.Screened.drive_held`, or the
+    check's own flag: records, not the colour) -- could pass with its drive elsewhere: nothing red or
     bound on either reading, and nothing holding it but the drive's spot and
     the readings of the building's spot
     (:data:`flats.ingest.passing_plan.SPOT_HELD`). The kept plan may be held
     on its spot alone, its drive standing: the steps' room moved it
     (2S105BA01001)."""
-    if not getattr(s, "drive_held", False) or not s.drawing or any(fc._red(x) or x.binds for x in (s.screening, s.signed)):
+    if not s.drawing or any(fc._red(x) or x.binds for x in (s.screening, s.signed)):
         return False
     on = _colouring(s.signed)
+    if not getattr(s, "drive_held", False) and DRIVE_FLAG not in on:
+        return False
     return bool(on) and on <= DRIVE_HELD | passing_plan.SPOT_HELD
 
 
