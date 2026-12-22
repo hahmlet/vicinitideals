@@ -3042,7 +3042,7 @@ def _parse_parity(
     if not isinstance(raw, list):
         problems.append(f"{where}.parity: expected a list")
         return ()
-    keys = {"field", "ceiling", "large_city_only", "residential_use_only", "kinds", "unless"}
+    keys = {"field", "ceiling", "large_city_only", "residential_use_only", "kinds", "unless", "effective"}
     out = []
     for n, item in enumerate(raw):
         here = f"{where}.parity[{n}]"
@@ -3070,6 +3070,10 @@ def _parse_parity(
         except Exception as exc:  # pydantic's message names the missing key
             problems.append(f"{here}: {_terse(exc)}")
             continue
+        effective = item.get("effective")
+        if effective is not None and (isinstance(effective, datetime) or not isinstance(effective, date)):
+            problems.append(f"{here}: effective must be a date, got {effective!r}")
+            continue
         out.append(
             Parity(
                 field=a.name,
@@ -3078,6 +3082,7 @@ def _parse_parity(
                 residential_use_only=bool(item.get("residential_use_only", False)),
                 kinds=tuple(str(k) for k in item.get("kinds") or ()),
                 unless=tuple(str(k) for k in item.get("unless") or ()),
+                effective=effective,
                 prov=prov,
             )
         )
@@ -3221,7 +3226,8 @@ def law_in_force(layers: Mapping[str, Layer], on: date) -> dict[str, Layer]:
 
     The latest amendment in force wins; the replaced block keeps the whole
     ``amended`` list (so a page can still say what changed and when) and
-    names the one it is in ``in_force``. A layer with nothing in force is
+    names the one it is in ``in_force``. A state parity rule not yet in force
+    is dropped (:class:`Parity`). A layer the date changes nothing on is
     returned as it was.
     """
     out: dict[str, Layer] = {}
@@ -3237,21 +3243,34 @@ def law_in_force(layers: Mapping[str, Layer], on: date) -> dict[str, Layer]:
                 update={"amended": zone.amended, "in_force": latest.id}
             )
             changed = True
-        out[layer_id] = layer.model_copy(update={"zones": zones}) if changed else layer
+        update: dict[str, Any] = {"zones": zones} if changed else {}
+        parity = tuple(p for p in layer.parity if p.in_force(on))
+        if parity != layer.parity:
+            update["parity"] = parity
+        out[layer_id] = layer.model_copy(update=update) if update else layer
     return out
 
 
 def amendments_in_force(layers: Mapping[str, Layer]) -> list[str]:
-    """``layer:zone:id`` for every amendment the loaded corpus applies.
+    """``layer:zone:id`` for every amendment the loaded corpus applies, and
+    ``layer:parity:field:date`` for every dated state parity rule.
 
     What a run key needs: two runs on different dates screen the same lots
     differently exactly when this list differs, and not otherwise.
     """
     return sorted(
-        f"{layer_id}:{code}:{zone.in_force}"
-        for layer_id, layer in layers.items()
-        for code, zone in layer.zones.items()
-        if zone.in_force
+        [
+            f"{layer_id}:{code}:{zone.in_force}"
+            for layer_id, layer in layers.items()
+            for code, zone in layer.zones.items()
+            if zone.in_force
+        ]
+        + [
+            f"{layer_id}:parity:{rule.field}:{rule.effective.isoformat()}"
+            for layer_id, layer in layers.items()
+            for rule in layer.parity
+            if rule.effective
+        ]
     )
 
 

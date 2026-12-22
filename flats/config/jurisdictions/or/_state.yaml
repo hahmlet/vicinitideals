@@ -1416,6 +1416,8 @@ parity:
     residential_use_only: true
     kinds: [city]
     unless: [unit_lots]
+    # A screen of an earlier day drops the rule; FLATS_LAW_ON=2027-01-01 reads it early.
+    effective: 2027-01-01
     cite: "OAR 660-046-0220(2)(a)(B) (in force 2027-01-01)"
     url: "https://oregon.public.law/rules/oar_660-046-0220"
     retrieved: 2026-12-12

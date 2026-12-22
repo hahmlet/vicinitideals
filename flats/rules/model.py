@@ -461,7 +461,14 @@ class Parity(BaseModel):
     kinds: tuple[str, ...] = ()
     #: Conditions under which the rule is silent (the split-plat path).
     unless: tuple[str, ...] = ()
+    #: The day the sentence takes effect. A corpus loaded for an earlier date
+    #: drops the rule (:func:`flats.rules.loader.law_in_force`), so a screen
+    #: run before that day answers under the law of its own day.
+    effective: date | None = None
     prov: Provenance
+
+    def in_force(self, on: date) -> bool:
+        return self.effective is None or on >= self.effective
 
 
 class PrivateDriveRuling(BaseModel):

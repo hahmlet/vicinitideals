@@ -17,9 +17,10 @@ What must hold:
 
 from __future__ import annotations
 
+from datetime import date
 from functools import lru_cache
 
-from flats.rules.loader import _parse_parity, load_rules
+from flats.rules.loader import _parse_parity, amendments_in_force, law_in_force, load_rules
 from flats.rules.resolver import RuleSet
 
 OC = "or/clackamas/oregon-city"
@@ -51,6 +52,19 @@ def test_a_large_city_zone_is_clipped_to_its_detached_row() -> None:
     # The figure is the zone's detached row, so it cites that row.
     assert r.prov.quote == "or/clackamas/oregon-city/17.zoning.txt#L4112-L4117"
     assert r.layer == OC
+
+
+def test_the_rule_waits_for_new_years_day() -> None:
+    """Merged early or not, a screen of 2026 keeps the city's own 7,000."""
+    before = law_in_force(_layers(), date(2026, 12, 31))
+    after = law_in_force(_layers(), date(2027, 1, 1))
+    assert before[STATE].parity == ()
+    assert _rs(before).resolve(OC, "R-6").values["min_lot_sqft"].value == 7000
+    assert _rs(after).resolve(OC, "R-6").values["min_lot_sqft"].value == 6000
+    # The run key tells the two runs apart, so a cache is not replayed.
+    label = "or:parity:min_lot_sqft:2027-01-01"
+    assert label in amendments_in_force(after)
+    assert label not in amendments_in_force(before)
 
 
 def test_the_split_plat_path_is_not_clipped() -> None:
