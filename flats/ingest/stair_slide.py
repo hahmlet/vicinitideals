@@ -52,9 +52,11 @@ READ_MAX = 60
 #: How far the plan stood may be from the spot asked for, each way: half a
 #: cell of the fit's grid, and the drawing's rounding.
 SPOT_TOL_FT = 0.3
-#: How far off square to the spot an angle may be and still be the spot's: the
-#: drawing's rounding.
-SPOT_TURN_DEG = 0.1
+#: How far off square to the spot an angle may be and still be tried for it:
+#: a drawing's corners are stored to a tenth of a foot (31E12DB08400, 0.11 off
+#: at the plan's own angle). Whether the plan stands on the spot is read on
+#: the ground.
+SPOT_TURN_DEG = 0.5
 #: How far off another reading's spot its plan may stand, where none stands
 #: nearer: two of the fit's cells. Its yards start its grid elsewhere, and a
 #: big lot's cells are a foot. Only where to look: every check reads the plan
@@ -87,10 +89,12 @@ def on_spot(s: Any, fitter: Any, first: dict[str, Any] | None, draw: Callable[..
     room = s.design.stairs
     if room is None or not room.spot_any_angle or not room.spot or s.fit is None or fitter is None:
         return first
-    side = np.diff(np.asarray(room.spot, dtype=float), axis=0)[0]
+    sides = np.diff(np.asarray(room.spot, dtype=float), axis=0)
+    side = sides[int(np.argmax(np.hypot(*sides.T)))]
     way = float(np.degrees(np.arctan2(side[1], side[0])))
-    off = {g.angle_deg: abs(g.angle_deg - way) % 90.0 for g in fitter.grids}
-    angles = sorted(a for a, d in off.items() if min(d, 90.0 - d) <= SPOT_TURN_DEG)
+    turns = {g.angle_deg: abs(g.angle_deg - way) % 90.0 for g in fitter.grids}
+    off = {a: min(d, 90.0 - d) for a, d in turns.items()}
+    angles = sorted((a for a, d in off.items() if d <= SPOT_TURN_DEG), key=lambda a: (off[a], a))
     for near in (0.0, SPOT_NEAR_FT - SPOT_TOL_FT):
         ring = shapely.Polygon(room.spot).buffer(near, join_style="mitre") if near else shapely.Polygon(room.spot)
         spot = ring.buffer(SPOT_TOL_FT + STAIR_TOL_FT, join_style="mitre")

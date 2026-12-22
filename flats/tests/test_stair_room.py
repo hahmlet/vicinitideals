@@ -805,6 +805,11 @@ def test_a_spot_asked_for_at_any_angle_is_drawn_at_its_own(green) -> None:
         return stair_slide.on_spot(s, fitter, first, lambda x, f: asked.append(x.fit.angle_deg) or square)
 
     assert at(room) is there and asked == [0.0]
+    # The spot's corners are stored to a tenth of a foot, so its angle reads a
+    # little off the fit's (31E12DB08400).
+    turned = tuple(shapely.affinity.rotate(shapely.Polygon(ring), 0.3).exterior.coords)
+    assert at(StairRoom(spot=turned, spot_any_angle=True)) is there
+    asked[:] = [0.0]
     # A cell or two off, where none stands nearer; no further.
     off = [{"fits": True, "building": [[x + d, y] for x, y in ring]} for d in (0.9, 1.6)]
     assert at(room, square=off[0]) is off[0] and asked == [0.0] * 3
