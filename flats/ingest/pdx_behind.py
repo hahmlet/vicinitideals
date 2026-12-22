@@ -94,8 +94,9 @@ BACK_FT = (0.0, 2.0, 4.0, 8.0, 12.0, 18.0, 24.0, 32.0, 40.0)
 #: How far past the building's end, feet; less than nothing is the sliver the
 #: screen ignores everywhere (:data:`flats.geom.pdx_plan_parking.SIDE_SLIVER_FT`).
 END_FT = (-2.0, 0.0, 4.0, 8.0, 12.0, 18.0, 24.0, 32.0, 40.0)
-#: Placements whose drive is asked, whose doors are read, and that are
-#: screened whole, at most, per screen of a lot.
+#: Placements looked at, whose way in is asked, whose doors are read, and that
+#: are screened whole, at most, per screen of a lot.
+PLACED_MAX = 1600
 DRIVES_MAX = 400
 DOORS_MAX = 24
 SCREENED_MAX = 6
@@ -404,9 +405,12 @@ def candidates(s: Any, lot: Any) -> list[Place]:
             x1, y1, x2, y2 = ln
             return c * x1 - n * y1, n * x1 + c * y1, c * x2 - n * y2, n * x2 + c * y2
 
-        land = affinity.rotate(env, -turn, origin=(0.0, 0.0)).buffer(TOL_FT, join_style="mitre")
+        # The places run to the ground's own edges; the hair past them takes up
+        # an edge a fraction of a degree off the frame.
+        flush = affinity.rotate(env, -turn, origin=(0.0, 0.0))
+        x_lo, y_lo, x_hi, y_hi = flush.bounds
+        land = flush.buffer(TOL_FT, join_style="mitre")
         shapely.prepare(land)
-        x_lo, y_lo, x_hi, y_hi = land.bounds
         framed = [seg(ln) for ln in lines if math.hypot(ln[2] - ln[0], ln[3] - ln[1]) > 1.0]
         front = MultiLineString([[(p[0], p[1]), (p[2], p[3])] for p in (seg(ln) for ln in fronts)])
         for wide, deep in ((a, b), (b, a)):
@@ -463,7 +467,8 @@ def candidates(s: Any, lot: Any) -> list[Place]:
                                     x0 = gx + wide + dx if sx > 0 else gx - dx - cw
                                     y0 = gy + deep + dy if sy > 0 else gy - dy - ch
                                     cxs, cys = _corners(x0, y0, x0 + cw, y0 + ch)
-                                    ok = (off >= max(end_ft + 1.0, 0.0)) & (x0 >= x_lo) & (y0 >= y_lo) & (x0 + cw <= x_hi) & (y0 + ch <= y_hi)
+                                    ok = (off >= max(end_ft + 1.0, 0.0)) & (x0 >= x_lo - TOL_FT) & (y0 >= y_lo - TOL_FT)
+                                    ok &= (x0 + cw <= x_hi + TOL_FT) & (y0 + ch <= y_hi + TOL_FT)
                                     for x1, y1, nx, ny, way, far in faces:
                                         nearest = (((cxs - x1) * nx + (cys - y1) * ny) * way[:, None]).min(-1)
                                         ok &= nearest >= far - districts.SIDE_SLIVER_FT
@@ -512,20 +517,15 @@ def plans(s: Any, lot: Any) -> Iterator[tuple[Any, dict[str, Any], tuple[Any, ..
         return  # a street of no class read: the lot keeps its YELLOW
     lines = street_lines(s, lot)
     doors_ok = not q.drawn_door_turned(s)
-    faced: dict[Any, bool] = {}
-
-    def turned(p: Place) -> bool:
-        """Whether the building there turns its doors from the street the
-        first plan's face: read once for each way it stands."""
-        x0, y0, x1, y1 = p.building
-        way = (round(p.turn, 3), x1 - x0 > y1 - y0)
-        if way not in faced:
-            faced[way] = q.drawn_door_turned(s, {**s.drawing, "building": _ring(p.shapes()[0])})
-        return faced[way]
-
     base = {k: v for k, v in s.drawing.items() if k not in ("lane", side_drive.KEY, "tight", "court_shape")}
-    for place in _spread([p for p in candidates(s, lot) if not doors_ok or not turned(p)], DRIVES_MAX):
+    asked = 0
+    for place in _spread(candidates(s, lot), PLACED_MAX):
         (building, court), fix = place.shapes(), place.fix
+        if doors_ok and q.drawn_door_turned(s, {**s.drawing, "building": _ring(building)}):
+            continue
+        asked += 1
+        if asked > DRIVES_MAX:
+            return
         ring = _ring(building)
         drawn: dict[str, Any] = {**base, "fits": True, "room": ring, "building": ring, "lane": None, "court": _ring(court)}
         fit = s.fit if alley else dataclasses.replace(s.fit, court_fix=tuple(fix) if any(fix) else None)
@@ -543,7 +543,7 @@ def plans(s: Any, lot: Any) -> Iterator[tuple[Any, dict[str, Any], tuple[Any, ..
             parts.append(("drive", Polygon(drawn[side_drive.KEY])))
         if districts.misses(lot.plan_parking, lot.lot_geom, building, parts, lines):
             continue
-        if q.court_in_front_yard(at, drawn) or (doors_ok and q.drawn_door_turned(at, drawn)):
+        if q.court_in_front_yard(at, drawn):
             continue
         vehicles = shapely.union_all([g for _, g in parts])
         if not ground_left(at, building, vehicles):
