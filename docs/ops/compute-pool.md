@@ -53,7 +53,11 @@ is refused for the run and named in the log and `meta.json` (`batch.pool.refused
      pass if it is not expected to put the big one off. Once the chunks that were in
      flight when it was first held have ended, nothing more is started there until it
      fits, so it gets its turn however wrong the booked times are.
-   - `meta.json` `batch.pool.busy_slots_by_machine` says how many slots worked on average.
+   - **Idle slots hand their memory back.** A slot idle for a minute is sent home if
+     what it holds (about 1 GB) lets a waiting chunk start; one slot always stays. It is
+     made again (15 to 35 s) when every slot works and another chunk would fit.
+     `meta.json` `batch.pool` has `slots_retired`, `slots_made_again` and
+     `busy_slots_by_machine`.
    - **Do not lend the 14 GB laptops more than 8 slots**: replays with 10 were no faster,
      as each slot holds about 1 GB before its first lot.
 6. **Tail copies are cross-checks.** At the end of a run a chunk running 3x its

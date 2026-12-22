@@ -49,13 +49,13 @@ class FakePool:
     def clock(self) -> float:
         return self.now
 
-    def grow(self, refused: set[str]) -> list[Slot]:
+    def grow(self, refused: set[str], held_back: dict[str, int]) -> list[Slot]:
         out = []
         for name, spec in self.machines.items():
             if name in refused or name in self.lost_machines:
                 continue
             have = sum(1 for s in self.slots.values() if s.node == name)
-            for _ in range(spec["slots"] - have):
+            for _ in range(spec["slots"] - have - held_back.get(name, 0)):
                 self.count += 1
                 slot = Slot(f"{name}#{self.count}", machine=name, node=name)
                 self.slots[slot.key] = slot
@@ -311,10 +311,10 @@ def test_two_copies_that_disagree_fail_the_run(tmp_path):
     fake.machines["odd"]["slots"] = 0  # joins late, after the queue is empty
     rows = rows_of(1)
 
-    def late_join(refused, orig=fake.grow):
+    def late_join(refused, held_back, orig=fake.grow):
         if fake.now > 10:
             fake.machines["odd"]["slots"] = 1
-        return orig(refused)
+        return orig(refused, held_back)
 
     fake.grow = late_join
     with pytest.raises(RuntimeError, match="not identical"):
@@ -696,7 +696,8 @@ def test_a_screener_says_how_far_its_chunk_has_got(monkeypatch):
     rows = rows_of(3)
     done, _, held = screener.screen(7, list(enumerate(rows)))
     assert len(done) == 3
-    assert held >= 0.0
+    resident, own = held
+    assert resident >= own >= 0.0
     assert screener.meter()[2:] == (7, 3)
 
 
@@ -815,7 +816,7 @@ def test_a_slow_hog_is_not_copied_to_a_machine_that_may_not_take_it(tmp_path):
     assert [node for node, _ in fake.given] == ["137"]
 
 
-# --- busy slots: what waits, and what may pass it (FOLLOWUPS 320) ------------------------
+# --- busy slots: what waits, and idle memory handed back (FOLLOWUPS 320, 299) ------------
 
 
 class RoomyPool(FakePool):
@@ -867,7 +868,7 @@ class RoomyPool(FakePool):
             self.most_used[name] = max(self.most_used.get(name, 0.0), self.used(name))
         for ev in out:
             if ev.kind == "done":
-                ev.rss = self.base
+                ev.rss = ev.own = self.base
         for slot in asked:
             if slot.key not in self.slots:
                 continue
@@ -875,7 +876,7 @@ class RoomyPool(FakePool):
             held = max(self.base, self.rows[lot]["gb"]) if lot is not None else self.base
             chunk = self.work[slot.key][1] if lot is not None else None
             done = [i for i, _ in chunk.items].index(lot) if chunk is not None else 0
-            out.append(Event("memory", slot, rss=held, chunk_n=chunk.n if chunk else None, finished=done))
+            out.append(Event("memory", slot, rss=held, own=held, chunk_n=chunk.n if chunk else None, finished=done))
         for ev in out:
             if ev.slot.node in self.machines:
                 ev.free_gb = self.machines[ev.slot.node]["total"] - self.used(ev.slot.node)
@@ -932,10 +933,73 @@ def test_a_big_chunk_gets_its_turn_when_what_it_waited_for_ends(tmp_path, gb, bo
     assert max(started.values()) > 1500.0
 
 
+def test_idle_slots_hand_their_memory_back_and_are_made_again(tmp_path):
+    # Beside a 6 GB lot the idle slots hold what the next lots need (FOLLOWUPS 299): some go, others
+    # work, and with the 6 GB lots done they are made again.
+    fake, report = roomy(tmp_path, 8, 18.0, [(6.0, 300.0), (6.0, 300.0), *[(1.5, 100.0)] * 60])
+    assert report.retired >= 1 and report.made_again >= 1
+    assert len(fake.homes) >= report.retired
+    assert (report.meta()["slots_retired"], report.meta()["slots_made_again"]) == (report.retired, report.made_again)
+
+
+def test_idle_slots_make_room_for_the_one_lot_left(tmp_path):
+    fake, report = roomy(tmp_path, 8, 18.0, [(6.0, 900.0), (6.0, 900.0)])
+    assert report.retired >= 1
+    assert max(t for t, _, _ in fake.starts) < 100.0  # beside the other, not after its 900 s
+
+
+def test_slots_sent_home_are_not_started_again_at_once(tmp_path, monkeypatch):
+    seen: list[tuple[float, dict]] = []
+    grow = RoomyPool.grow
+
+    def watched(self, refused, held_back):
+        seen.append((self.now, dict(held_back)))
+        return grow(self, refused, held_back)
+
+    monkeypatch.setattr(RoomyPool, "grow", watched)
+    fake, report = roomy(tmp_path, 8, 18.0, [(6.0, 600.0), (6.0, 600.0), (6.0, 600.0)])
+    assert report.retired >= 1
+    # Only the 6 GB lots are left to run: the regular look for new machines (every 30 s) must not undo it.
+    assert any(held for _, held in seen)
+    assert fake.count == 8 + report.made_again
+
+
 def test_a_machine_of_small_lots_works_every_slot(tmp_path):
     # A laptop at 8 slots: 14 GB, each slot 1 GB idle and at most 1.1 busy. FOLLOWUPS 299: 1.0 to 3.7 worked.
     fake, report = roomy(tmp_path, 8, 13.0, [(1.05, 50.0)] * 160)
     assert report.busy["m"] > 7.0
+    assert report.retired == 0
+
+
+def test_the_ray_backend_leaves_the_slots_held_back_unstarted(monkeypatch):
+    backend, slot, _, ray = _ray_backend(monkeypatch)
+    backend._count = 1
+    ray.nodes = lambda: [{"NodeID": "n1", "Alive": True, "NodeManagerHostname": "laptop", "Resources": {"CPU": 4.0}}]
+    started: list[str] = []
+
+    class Handle:
+        class hello:
+            @staticmethod
+            def remote():
+                started.append("x")
+                return f"ref{len(started)}"
+
+    class Actor:
+        @staticmethod
+        def options(**kw):
+            return Actor
+
+        @staticmethod
+        def remote(*args):
+            return Handle
+
+    backend._actor = Actor
+    strategies = types.SimpleNamespace(NodeAffinitySchedulingStrategy=lambda node, soft: node)
+    monkeypatch.setitem(sys.modules, "ray.util", types.SimpleNamespace(scheduling_strategies=strategies))
+    monkeypatch.setitem(sys.modules, "ray.util.scheduling_strategies", strategies)
+    assert len(backend.grow(set(), {"n1": 2})) == 1  # 4 CPUs, one slot up, two sent home
+    assert len(backend.grow(set(), {"n1": 2})) == 0
+    assert len(backend.grow(set(), {})) == 2
 
 
 def test_screen_rows_cuts_the_chunks_for_the_slots_the_pool_offers(tmp_path):
