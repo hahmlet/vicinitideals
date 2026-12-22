@@ -69,6 +69,33 @@ def test_a_court_beside_the_building_is_not_read() -> None:
     assert kept_plan.read({**_drawing(shapely.box(0, 0, 80, 25), shapely.box(0, 25, 80, 72)), "fits": False}) is None
 
 
+@pytest.mark.parametrize("turn", [0.0, 57.0, 180.0])
+def test_a_court_fed_off_a_side_street_paves_its_row_and_not_the_room_it_stands_in(turn: float) -> None:
+    """1S2E07DB -04600 (Portland R5): an 80 ft court drawn for a 36 ft row
+    leaves the 12 ft square of 33.110.240 in the rest of it. The row stands
+    at the street's end; with no street or alley at either, the whole band
+    from lot line to lot line is taken."""
+    from shapely import affinity
+
+    def at(shape):
+        return affinity.rotate(shape, turn, origin=(0.0, 0.0))
+
+    lot = at(shapely.box(-10, -10, 90, 73))
+    plan = kept_plan.read(_drawing(at(shapely.box(0, 0, 80, 25)), at(shapely.box(0, 25, 80, 68))))
+    assert plan is not None
+    rows = kept_plan.parking_rows(plan, paved_ft=36.0, gap_ft=0.0, whole_band=True)
+    (ax, ay), (bx, by) = at(shapely.LineString([(90, -10), (90, 73)])).coords
+    ends = kept_plan.fed_ends(plan, rows, lot, [(ax, ay, bx, by)], 36.0)
+    assert len(ends) == 1
+    assert ends[0].intersection(lot).area == pytest.approx((36 + 10) * 43, abs=1.0)
+    assert ends[0].intersection(at(shapely.box(-10, 25, 43, 68))).area == pytest.approx(0.0, abs=0.5)
+    ((_, band),) = kept_plan.paved(plan, rows, whole_band=True, ends=ends)
+    assert band is ends[0]
+    assert kept_plan.fed_ends(plan, rows, lot, [], 36.0) == []
+    ((_, band),) = kept_plan.paved(plan, rows, whole_band=True)
+    assert band.intersection(lot).area == pytest.approx(100 * 43, abs=1.0)
+
+
 def test_the_front_yards_paving_is_a_share_of_its_land() -> None:
     lot, building = shapely.box(0, 0, 100, 150), shapely.box(5, 20, 85, 45)
     lane = shapely.box(88, 0, 100, 45)

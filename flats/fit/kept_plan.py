@@ -23,6 +23,7 @@ from typing import Any
 import shapely
 from shapely import affinity
 from shapely.geometry import LineString, Polygon
+from shapely.ops import nearest_points
 
 #: How far a lane's run to the street, or a band of parking whose drive is
 #: not drawn, is carried: past any lot line (the lot clips it).
@@ -163,12 +164,45 @@ def run_in(plan: KeptPlan, lot: Any, lines: Iterable[Line], *, tol_ft: float) ->
     return max(pieces, key=lambda g: g.area, default=Polygon()) if len(pieces) else Polygon()
 
 
-def paved(plan: KeptPlan, rows: Sequence[Any], *, whole_band: bool = False) -> list[tuple[Any, ...]]:
+def fed_ends(plan: KeptPlan, rows: Sequence[Any], lot: Any, fed_from: Iterable[Line], row_ft: float) -> list[Any]:
+    """For a court fed across a side yard with no drive drawn: the ground its
+    stalls and aisle take, ``row_ft`` wide at an end of the court drawn, with
+    the way straight out of that end, for each end whose way out meets one of
+    ``fed_from`` (the streets and alleys) before any other lot line. The court
+    drawn is the whole room the row may stand in, not pavement: the rest of
+    it is open ground (FOLLOWUPS 319, 1S2E07DB  -04600: an 80 ft court for a
+    36 ft row)."""
+    lines = [LineString([(x1, y1), (x2, y2)]) for x1, y1, x2, y2 in fed_from]
+    if not lines or lot is None:
+        return []
+    feeds = shapely.union_all(lines)
+    x0, _, x1, _ = plan.court_up.bounds
+    out = []
+    for row in rows:
+        _, y0, _, y1 = affinity.rotate(row, plan.turn_deg, origin=(0.0, 0.0)).bounds
+        wide, mid = min(row_ft, x1 - x0), (y0 + y1) / 2
+        for inner, end, far in ((x0 + wide, x0, x0 - REACH_FT), (x1 - wide, x1, x1 + REACH_FT)):
+            way = plan.world(LineString([((inner + end) / 2, mid), (far, mid)]))
+            first = shapely.Point(way.coords[0])
+            met = way.intersection(lot.boundary)
+            if met.is_empty or not lot.covers(first):
+                continue
+            if nearest_points(met, first)[0].distance(feeds) <= LINE_MIN_FT:
+                out.append(plan.world(shapely.box(min(inner, far), y0, max(inner, far), y1)))
+    return out
+
+
+def paved(
+    plan: KeptPlan, rows: Sequence[Any], *, whole_band: bool = False, ends: Sequence[Any] = ()
+) -> list[tuple[Any, ...]]:
     """What each way of standing the row takes off the lot, the building with
     it: the row, the lane on to the row past the standoff, and the drive
     where the plan draws one. A court fed across a side yard with no drive
-    drawn paves its whole depth band from lot line to lot line, as
-    :func:`flats.fit.draw.draw` reads it."""
+    drawn paves the row at either of its ``ends`` (:func:`fed_ends`), or,
+    where neither is known to meet a street or an alley, its whole depth band
+    from lot line to lot line, as :func:`flats.fit.draw.draw` reads it."""
+    if whole_band and ends and plan.lane_up is None and plan.drive is None:
+        return [(plan.building, end) for end in ends]
     out: list[tuple[Any, ...]] = []
     for row in rows:
         if plan.lane_up is not None:

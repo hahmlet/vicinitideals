@@ -17608,7 +17608,7 @@ def _kept_ground(s: Screened, lot: QuadfitLot) -> LotFacts:
     if got is None or not street or here.lot_geom is None:
         return facts
     plan, rows, band = got
-    plans = kept_plan.paved(plan, rows, whole_band=band)
+    plans = kept_plan.paved(plan, rows, whole_band=band, ends=_fed_ends(s, plan, rows) if band else ())
     front_ft = _yard(s.rules, "setback_front_ft")
     if side is not None and front_ft is not None:
         taken: list[tuple[Any, ...]] = list(plans)
@@ -17627,6 +17627,22 @@ def _kept_ground(s: Screened, lot: QuadfitLot) -> LotFacts:
     if front_cap is not None or side_cap is not None:
         facts = _paved_facts(dataclasses.replace(s, facts=facts), lot, got)
     return facts
+
+
+def _fed_ends(s: Screened, plan: kept_plan.KeptPlan, rows: Sequence[Any]) -> list[Any]:
+    """The ground ``s``'s row takes standing at an end of a court fed across a
+    side yard, the way out to its side street or alley with it, for each end
+    that meets one (:func:`flats.fit.kept_plan.fed_ends`)."""
+    if s.lot.edges is None:
+        return []
+    across = court_across(s.design, s.rules, s.lot.facts.alley, corner=s.lot.facts.corner, fix=_fix(s.fit))
+    fed_from = [
+        (e.x1, e.y1, e.x2, e.y2) for e in s.lot.edges.edges
+        if e.alley or e.cls in (EdgeClass.front, EdgeClass.street_side)
+    ]
+    return kept_plan.fed_ends(
+        plan, rows, s.lot.lot_geom, fed_from, max(across.width_ft, across.lane_ft)
+    )
 
 
 def _paved_facts(
