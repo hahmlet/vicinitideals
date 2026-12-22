@@ -71,3 +71,39 @@ def test_without_a_unit_count_or_an_noi_it_says_what_it_can() -> None:
     assert b.text == ("The OM shows no replacement reserve, so its NOI is before one. "
                       "The deal sets aside $250 a unit a year; with no unit count the yearly "
                       "figure cannot be worked out.")
+
+
+@pytest.mark.parametrize(("case", "kw", "want"), [
+    # Real bond offering documents from EMMA (12-20), read as an OM would be.
+    # Forest View, Gainesville, appraisal (Class A LOM, pdf p.326): reserves
+    # $300 a unit inside $1,762,991 of expenses, NOI $4,461,818 after them.
+    ("forest view appraisal",
+     dict(noi=D("4461818"), income=D("6224809"), expenses=D("1762991"),
+          reserve_in_expenses=D("93600"), stated=None, stated_per_unit=None, units=312),
+     ("in_expenses", True, D("300.00"), D("4461818.00"))),
+    # Forest View, borrower's year-1 pro forma (pdf p.90-92): no reserve at
+    # all, NOI $4,507,564 before one; the deal takes the $250 standard.
+    ("forest view pro forma",
+     dict(noi=D("4507564"), income=D("6081368"), expenses=D("1573804"),
+          reserve_in_expenses=None, stated=None, stated_per_unit=None, units=312),
+     ("none", False, D("250"), D("4429564"))),
+    # Palmera, Columbia SC, year-1 pro forma (LOM pdf p.239): the $72,000
+    # Repair and Replacement Fund ($300 a unit) sits below an NOI of
+    # $2,839,774 "before replacement reserves".
+    ("palmera pro forma",
+     dict(noi=D("2839774"), income=D("4052487"), expenses=D("1212713"),
+          reserve_in_expenses=None, stated=D("72000"), stated_per_unit=None, units=240),
+     ("apart", False, D("300.00"), D("2767774.00"))),
+    # Palmera appraisal, as is (LOM pdf p.666): $350 a unit inside
+    # $1,395,181 of expenses, NOI $2,589,347 after them.
+    ("palmera appraisal",
+     dict(noi=D("2589347"), income=D("3984528"), expenses=D("1395181"),
+          reserve_in_expenses=D("84000"), stated=None, stated_per_unit=None, units=240),
+     ("in_expenses", True, D("350.00"), D("2589347.00"))),
+])
+def test_real_offering_documents_put_the_noi_on_the_deals_footing(case, kw, want) -> None:
+    """Appraisals take the reserve inside the expenses (NOI after it);
+    borrowers' pro formas leave it out or below the NOI (NOI before it). The
+    deal's NOI is after the larger of the document's reserve and the standard."""
+    b = om_basis(standard_per_unit=D("250"), **kw)
+    assert (b.where, b.noi_after_reserve, b.deal_per_unit, b.deal_noi) == want, case

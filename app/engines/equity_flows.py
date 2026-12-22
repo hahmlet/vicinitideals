@@ -35,7 +35,9 @@ kind of loan with four more settings, each off by default:
 * **unpaid interest lapses** (``cumulative: false``) instead of building up;
 * **a yearly fee paid right behind the loan** (``fee_after``): a fixed
   amount growing each year, paid monthly from the same share, e.g. a
-  sponsor's administration fee payable after the first junior class.
+  sponsor's administration fee payable after the first junior class; and/or
+  a percent of the month's income (``revenue_pct``), e.g. a property
+  manager's incentive fee paid from the surplus (FOLLOWUPS 309).
 
 Pure functions, no ORM: ``cashflow.py`` builds the inputs.
 """
@@ -74,12 +76,15 @@ class LeftoverFee:
     growth_years: int | None = None
     cumulative: bool = False
     label: str = "Fee"
+    #: A fraction of the month's income (effective gross income) due on top.
+    revenue_share: Decimal = ZERO
 
-    def due_in_month(self, months_since_funded: int) -> Decimal:
+    def due_in_month(self, months_since_funded: int, revenue: Decimal = ZERO) -> Decimal:
         year = max(0, months_since_funded) // 12
         if self.growth_years is not None:
             year = min(year, self.growth_years)
-        return _cents(self.annual_amount * (Decimal("1") + self.growth) ** year / _TWELVE)
+        fixed = _cents(self.annual_amount * (Decimal("1") + self.growth) ** year / _TWELVE)
+        return fixed + _cents(max(revenue, ZERO) * self.revenue_share)
 
 
 @dataclass(frozen=True)
@@ -107,7 +112,8 @@ def _cents(value: Decimal) -> Decimal:
 
 def leftover_fee(raw: object) -> LeftoverFee | None:
     """Read ``leftover_cash.fee_after`` = ``{"annual_amount", "growth_pct",
-    "growth_years", "cumulative", "label"}``; None without a positive amount."""
+    "growth_years", "cumulative", "label", "revenue_pct"}``; None without a
+    positive amount or percent of income."""
     if not isinstance(raw, dict):
         return None
     try:
@@ -115,15 +121,20 @@ def leftover_fee(raw: object) -> LeftoverFee | None:
         growth = Decimal(str(raw.get("growth_pct") or 0)) / _HUNDRED
         years_raw = raw.get("growth_years")
         years = int(Decimal(str(years_raw))) if years_raw not in (None, "") else None
+        share = Decimal(str(raw.get("revenue_pct") or 0)) / _HUNDRED
     except (ArithmeticError, ValueError):
         return None
-    if not amount.is_finite() or amount <= ZERO or not growth.is_finite():
+    if not (amount.is_finite() and growth.is_finite() and share.is_finite()):
+        return None
+    amount, share = max(amount, ZERO), min(max(share, ZERO), Decimal("0.25"))
+    if amount <= ZERO and share <= ZERO:
         return None
     return LeftoverFee(
         annual_amount=amount, growth=min(max(growth, ZERO), Decimal("1")),
         growth_years=years if years is not None and years >= 0 else None,
         cumulative=bool(raw.get("cumulative")),
         label=str(raw.get("label") or "").strip()[:120] or "Fee",
+        revenue_share=share,
     )
 
 
@@ -258,6 +269,7 @@ def equity_series(
     parts: list[tuple[Decimal, Decimal]] | None = None,
     extra: dict[int, Decimal] | None = None,
     fees: list[Decimal] | None = None,
+    revenue: list[Decimal] | None = None,
 ) -> list[Decimal]:
     """Equity's cash flow by period (negative = equity puts money in).
 
@@ -273,7 +285,8 @@ def equity_series(
     loans take out (leftover-cash payments and the fees behind them, payoffs
     at sale), so equity = NCF + extra + drawn − repaid. ``fees``, when
     given, receives each period's fees paid from leftover cash (part of
-    ``repaid``)."""
+    ``repaid``). ``revenue``, when given, is each period's income, for a fee
+    that is a percent of it (none: that part is 0)."""
     out: list[Decimal] = []
     quota = max(ZERO, equity_first)
     for idx, amount in enumerate(ncf):
@@ -309,7 +322,8 @@ def equity_series(
                     interest_base(f.issued_in_full, f.cap, f.funded, f.principal_owed),
                     f.interest_owed, f.leftover)
                 if f.leftover.fee is not None and f.funded > ZERO:
-                    f.fee_owed += f.leftover.fee.due_in_month(f.fee_months)
+                    f.fee_owed += f.leftover.fee.due_in_month(
+                        f.fee_months, revenue[idx] if revenue and idx < len(revenue) else ZERO)
                     f.fee_months += 1
                 # Its own fund pays the interest first, without touching cash.
                 from_fund = fund_pays(f.fund_left, f.interest_owed)

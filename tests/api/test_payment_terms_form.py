@@ -150,6 +150,37 @@ def test_annual_fee_rows() -> None:
     assert parse_annual_fees_form(FormData([])) == []
 
 
+def test_annual_fee_dollar_floor_and_cap() -> None:
+    """FOLLOWUPS 309: an issuer fee's yearly floor and cap in dollars;
+    blank boxes store nothing, so an old fee reads back unchanged."""
+    from app.services.model_builder_forms.capital_module import parse_annual_fees_form
+
+    fees = parse_annual_fees_form(FormData([
+        ("source_fee_label_0", "Issuer fee"), ("source_fee_rate_0", "0.015"),
+        ("source_fee_basis_0", "original"), ("source_fee_counts_0", "1"),
+        ("source_fee_min_0", "$500"), ("source_fee_max_0", "10,000"),
+        ("source_fee_label_1", "Servicing"), ("source_fee_rate_1", "0.22"),
+        ("source_fee_min_1", ""), ("source_fee_max_1", ""),
+    ]))
+    assert fees[0] == {"label": "Issuer fee", "rate_pct": 0.015, "basis": "original",
+                       "counts_in_coverage": True, "min_annual": 500.0, "max_annual": 10000.0}
+    assert "min_annual" not in fees[1] and "max_annual" not in fees[1]
+
+
+def test_annual_fee_flat_dollars() -> None:
+    """FOLLOWUPS 316: a blank rate with an "at least" amount is a flat yearly
+    fee (a trustee's $4,500); a blank rate alone is still no fee."""
+    from app.services.model_builder_forms.capital_module import parse_annual_fees_form
+
+    fees = parse_annual_fees_form(FormData([
+        ("source_fee_label_0", "Trustee fee"), ("source_fee_rate_0", ""),
+        ("source_fee_counts_0", "1"), ("source_fee_min_0", "$4,500"), ("source_fee_max_0", ""),
+        ("source_fee_label_1", "Nothing"), ("source_fee_rate_1", ""), ("source_fee_min_1", ""),
+    ]))
+    assert fees == [{"label": "Trustee fee", "rate_pct": 0.0, "basis": "outstanding",
+                     "counts_in_coverage": True, "min_annual": 4500.0}]
+
+
 def test_junior_bond_terms_on_a_leftover_cash_loan() -> None:
     """FOLLOWUPS 285 slice 5: the shared slice, interest only, lapsing
     interest and the fee behind the loan; untouched boxes store nothing."""
@@ -183,6 +214,15 @@ def test_junior_bond_terms_on_a_leftover_cash_loan() -> None:
         annual_amount=Decimal("55000"), growth=Decimal("0.03"), growth_years=10,
         cumulative=True, label="Administrator fee",
     )
+    # A fee that is only a share of income (FOLLOWUPS 309): an incentive fee.
+    incentive = parse_leftover_cash_form(FormData([
+        ("source_payment_type", "leftover_cash"), ("source_leftover_share_pct", "100"),
+        ("source_leftover_fee_label", "Incentive fee"), ("source_leftover_fee_amount", ""),
+        ("source_leftover_fee_revenue_pct", "1"),
+    ]))
+    assert incentive["fee_after"] == {"label": "Incentive fee", "annual_amount": 0.0,
+                                      "revenue_pct": 1.0}
+    assert leftover_cash_terms({"leftover_cash": incentive}).fee.revenue_share == Decimal("0.01")
     # On a schedule: none of it is kept.
     assert parse_leftover_cash_form(FormData([
         ("source_payment_type", "scheduled"), ("source_leftover_share_of", "pool"),

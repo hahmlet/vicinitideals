@@ -88,12 +88,12 @@ async def test_build_with_the_variable_template_makes_a_balanced_floating_bond_d
     assert abs(lines[f"{SENIOR} — Interest Rate Cap"] - amount / 100) <= 1
 
     # Each month 0.25% a year of the bonds goes into the cap escrow. The
-    # built deal is held five years and two months, so the first cap runs
-    # out before the sale: the escrow buys the second, and what it still
-    # holds comes back at the sale.
+    # template holds the deal ten years (FOLLOWUPS 304), so the five-year
+    # cap runs out twice before the sale: the escrow buys the second and
+    # the third, and what it still holds comes back at the sale.
     months = len(list((await session.execute(
         select(CashFlow).where(CashFlow.scenario_id == sid))).scalars()))
-    assert months > 60
+    assert 120 < months < 126
     items: dict[str, Decimal] = {}
     for i in (await session.execute(
             select(CashFlowLineItem).where(CashFlowLineItem.scenario_id == sid))).scalars():
@@ -102,8 +102,12 @@ async def test_build_with_the_variable_template_makes_a_balanced_floating_bond_d
     back = items[f"{SENIOR} — Rate cap escrow handed back"]
     assert Decimal(result["escrow_annual"]) == amount * Decimal("0.0025")
     assert abs(escrow - amount * Decimal("0.0025") / 12 * months) < 1
-    assert abs(back - (escrow - amount / 100)) < 1
-    assert abs(items[f"{SENIOR} — Liquidity facility"] - amount * Decimal("0.002") / 12 * months) < 1
+    assert abs(back - (escrow - 2 * amount / 100)) < 1
+    # The liquidity fee is 0.20% a year of the bonds outstanding: the full
+    # amount while they pay interest only, a little less once they pay down
+    # (the ten-year hold reaches into those years).
+    flat = amount * Decimal("0.002") / 12 * months
+    assert flat * Decimal("0.97") < items[f"{SENIOR} — Liquidity facility"] <= flat + 1
 
     # Sources equal uses; the sponsor piece takes what is left; placeholders stay.
     uses = sum(lines.values(), Decimal("0"))

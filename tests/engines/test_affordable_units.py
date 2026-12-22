@@ -22,10 +22,16 @@ from app.engines.affordable import (
     DealFacts,
     UnitType,
     analyse,
+    application_deadline,
     beds_for,
+    covers,
     exemption_start,
+    gross_limit,
     is_property_tax_label,
     max_rent,
+    outside_program,
+    pick_rule,
+    place_of,
     stream_matches_row,
     utility_allowance,
 )
@@ -213,3 +219,158 @@ async def test_toggle_caps_rent_and_removes_exempt_tax(session: AsyncSession) ->
     assert rent["affordable"]["capped"] is True and rent["affordable"]["units"] == 8
     # The tax saved outweighs the rent given up.
     assert D(str(out.noi_stabilized)) >= noi_off or start > 0
+
+
+# ── Another place's program (FOLLOWUPS 304) ──────────────────────────────────
+
+@pytest.mark.unit
+@pytest.mark.parametrize("city, address, place", [
+    ("Eugene", None, "Eugene"),
+    (None, "5811 SE Boise St, Portland, OR 97206", "Portland"),
+    (None, "BAILEY HILL ROAD BETWEEN WEST 18TH AVENUE & VILLAGE AVENUE | EUGENE, OREGON 97402", "EUGENE"),
+    (None, "19109 SE Yamhill St, Portland (Rockwood), OR 97233", None),
+    (None, None, None),
+    ("  ", "", None),
+])
+def test_the_property_city_from_its_record_or_address(city, address, place) -> None:
+    assert place_of(city, address) == place
+
+
+@pytest.mark.unit
+def test_portlands_program_covers_portland_and_an_unknown_city_only() -> None:
+    assert RULE["places"] == ["Portland"]
+    assert covers(RULE, "Portland") and covers(RULE, "portland ") and covers(RULE, None)
+    assert not covers(RULE, "Eugene")
+    assert covers({**RULE, "places": []}, "Eugene")          # a program that names no places
+
+
+@pytest.mark.unit
+def test_outside_the_program_no_home_counts_and_nothing_is_saved() -> None:
+    a = analyse([_t("ok", 1, 650, 8, "1300")], _facts("40000"), RULE, D("25"))
+    assert a["exempt_units"] == 8
+    out = outside_program(a, RULE, "Eugene")
+    assert out["exempt_units"] == 0 and out["tax_saved"] == 0 and out["annual_gain"] == 0
+    assert out["outside_program"] == "Eugene"
+    assert out["types"][0]["exempt_units"] == 0 and out["types"][0]["verdict"] == "outside_program"
+    assert out["warnings"][0].startswith("This property is in Eugene.")
+    # Trymax (Gresham) memo 12-20: the program's own notes (its end date, its
+    # water and sewer credit, its utility allowance) say nothing here.
+    assert len(out["warnings"]) == 1
+    kept = outside_program(analyse([_t("ok", 1, 650, 8, "1300")], _facts("40000"), RULE, D("25")),
+                           RULE, "Eugene", keep=["No start date on the deal's milestones."])
+    assert kept["warnings"][1:] == ["No start date on the deal's milestones."]
+
+
+@pytest.mark.asyncio
+@pytest.mark.integration
+async def test_a_property_outside_portland_is_not_judged_by_portlands_limits(session: AsyncSession) -> None:
+    """Churchill Village (Eugene) was scored against Portland's 60% limits,
+    and the bond tax check passed its set-aside on them. Recorded in a city
+    with no program in the app (Salem), the program is not applied, even
+    with the toggle on."""
+    org, user = await seed_org(session)
+    opp = await seed_opportunity(session, org, user, name="Outside Portland")
+    opp.city = "Salem"
+    dm, inputs, stream, _opex = await seed_deal_model_with_financials(session, opp, user)
+    project = (await session.execute(select(Project).where(Project.scenario_id == dm.id))).scalar_one()
+    project.unit_mix = [{"id": "u1", "label": "1BR Units", "beds": 1, "avg_sqft": 650,
+                         "unit_count": 8, "market_rent_per_unit": 1450}]
+    session.add(OperatingExpenseLine(
+        project_id=project.id, label="Real Estate Taxes", annual_amount=D("60000"),
+        escalation_rate_pct_annual=D("3"), active_in_phases=["lease_up", "stabilized", "exit"]))
+    inputs.npl_enabled = True
+    await session.flush()
+    dm_id = dm.id
+
+    await compute_cash_flows(dm_id, session)
+    await session.commit()
+    out = (await session.execute(select(OperationalOutputs).where(
+        OperationalOutputs.scenario_id == dm_id))).scalar_one()
+    a = out.affordable_analysis
+    assert a["outside_program"] == "Salem" and a["applied"] is False and a["exempt_units"] == 0
+    assert "Salem" in a["warnings"][0]
+    assert not any("program runs to" in w or "RAMP" in w or "utility allowance" in w
+                   for w in a["warnings"])
+    taxed = [D(str(t)) for t in (await session.execute(select(CashFlowLineItem.net_amount).where(
+        CashFlowLineItem.scenario_id == dm_id, CashFlowLineItem.label == "Real Estate Taxes"))).scalars()]
+    assert taxed and all(t > 0 for t in taxed[-12:])          # still pays its tax
+
+
+@pytest.mark.unit
+def test_a_property_is_judged_by_its_own_citys_program() -> None:
+    eugene = {**RULE, "key": "eugene_test", "name": "Eugene test program", "places": ["Eugene"]}
+    sets = {"portland_nplte": RULE, "eugene_test": eugene}
+    assert pick_rule(sets, "portland_nplte", "Portland") is RULE
+    assert pick_rule(sets, "portland_nplte", "Eugene") is eugene
+    assert pick_rule(sets, "portland_nplte", None) is RULE          # unknown city: the deal's choice
+    assert pick_rule(sets, "portland_nplte", "Salem") is RULE       # no program there: judged outside
+    assert pick_rule(sets, "", "Eugene") is eugene and pick_rule(sets, "missing", "Portland") is RULE
+
+
+# ── Eugene's program (FOLLOWUPS 305) ────────────────────────────────────────
+
+EUGENE = builtin_rule_sets()["eugene_lirhpte"]
+
+
+@pytest.mark.unit
+def test_eugenes_limits_allowances_and_timing() -> None:
+    """City of Eugene FAQ 2026 (60% AMI rent limits), Homes for Good 2026
+    allowances (Eugene, multi-family), apply before December 1, exempt from
+    the next July 1."""
+    july = date(2026, 7, 1)
+    assert gross_limit(EUGENE, 2, july) == D("1329") and gross_limit(EUGENE, 3, july) == D("1535")
+    assert gross_limit(EUGENE, 5, july) == D("1713")        # the misprinted 5-bedroom: the 4-bedroom limit
+    all_electric = ["electric_service", "lights_refrig", "electric_heat", "electric_hot_water", "electric_cooking"]
+    assert utility_allowance(EUGENE, 2, july, all_electric) == D("30") + 27 + 25 + 17 + 8
+    assert utility_allowance(EUGENE, 2, july, ["water_eugene", "sewer_multifamily", "garbage"]) == 35 + 68 + 29
+    assert application_deadline(date(2027, 1, 15), EUGENE) == date(2027, 11, 30)
+    assert exemption_start(date(2027, 1, 15), EUGENE) == date(2028, 7, 1)
+    assert exemption_start(date(2027, 12, 15), EUGENE) == date(2029, 7, 1)
+    # Portland's timing is unchanged: the July after the January deadline.
+    assert exemption_start(date(2027, 1, 1), RULE) == date(2027, 7, 1)
+
+
+@pytest.mark.unit
+def test_a_eugene_property_gets_eugenes_program() -> None:
+    sets = builtin_rule_sets()
+    assert pick_rule(sets, "portland_nplte", "Eugene")["key"] == "eugene_lirhpte"
+    assert pick_rule(sets, "portland_nplte", "EUGENE")["key"] == "eugene_lirhpte"
+    assert pick_rule(sets, "portland_nplte", "Portland")["key"] == "portland_nplte"
+
+
+@pytest.mark.asyncio
+@pytest.mark.integration
+async def test_a_eugene_property_is_judged_by_eugenes_limits_and_its_capped_homes_pay_no_tax(
+    session: AsyncSession,
+) -> None:
+    """Steph 12-20 ("Like Portland"): a Eugene property's homes at or under
+    Eugene's limits are exempt, and the deal keeps the tax saved."""
+    org, user = await seed_org(session)
+    opp = await seed_opportunity(session, org, user, name="Eugene property")
+    opp.address_raw = "1 Main St, Eugene, OR 97402"
+    dm, inputs, stream, _opex = await seed_deal_model_with_financials(session, opp, user)
+    project = (await session.execute(select(Project).where(Project.scenario_id == dm.id))).scalar_one()
+    project.unit_mix = [{"id": "u1", "label": "1BR Units", "beds": 1, "avg_sqft": 650,
+                         "unit_count": 8, "market_rent_per_unit": 1000}]
+    stream.amount_per_unit_monthly = D("1000")   # under Eugene's 1-bedroom $1,107
+    session.add(OperatingExpenseLine(
+        project_id=project.id, label="Real Estate Taxes", annual_amount=D("60000"),
+        escalation_rate_pct_annual=D("3"), active_in_phases=["lease_up", "stabilized", "exit"]))
+    inputs.npl_enabled = True
+    await session.flush()
+    dm_id = dm.id
+
+    await compute_cash_flows(dm_id, session)
+    await session.commit()
+    out = (await session.execute(select(OperationalOutputs).where(
+        OperationalOutputs.scenario_id == dm_id))).scalar_one()
+    a = out.affordable_analysis
+    assert a["rule_set"] == "eugene_lirhpte" and "outside_program" not in a
+    assert a["applied"] is True and a["exempt_units"] == 8
+    assert a["types"][0]["verdict"] == "exempt_as_is"
+    assert not any("RAMP" in w for w in a["warnings"])        # no water discount in Eugene
+    late = a["exempt_start_period"] + 6
+    tax = (await session.execute(select(CashFlowLineItem.net_amount).where(
+        CashFlowLineItem.scenario_id == dm_id, CashFlowLineItem.period == late,
+        CashFlowLineItem.label == "Real Estate Taxes"))).scalar_one()
+    assert D(str(tax)) == 0

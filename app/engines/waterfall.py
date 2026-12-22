@@ -276,7 +276,11 @@ async def compute_waterfall(
                         _append_period_cashflow(gp_cashflows, cash_flow.period, -amount)
                     elif _is_equity_module(state.module):
                         _append_period_cashflow(lp_cashflows, cash_flow.period, -amount)
-            _accrue_current_period_obligations(cash_flow.period, phase_name, module_states)
+            _accrue_current_period_obligations(
+                cash_flow.period, phase_name, module_states,
+                revenue=sum((_to_decimal(getattr(_r, "effective_gross_income", None) or 0)
+                             for _r in _rows_by_period[cash_flow.period]), ZERO),
+            )
 
         if net_cash < ZERO:
             available_cash = ZERO
@@ -1480,7 +1484,8 @@ def _allocate_capital_calls(
 
 
 def _accrue_current_period_obligations(
-    period: int, phase_name: str, module_states: list[ModuleState]
+    period: int, phase_name: str, module_states: list[ModuleState],
+    revenue: Decimal = ZERO,
 ) -> None:
     for state in module_states:
         if state.leftover is not None:
@@ -1509,7 +1514,7 @@ def _accrue_current_period_obligations(
             fee = state.leftover.fee
             if fee is not None and state.cumulative_contributed > ZERO:
                 # A twelfth of the year's fee, from the month the loan funds.
-                state.fee_due = _q(state.fee_due + fee.due_in_month(state.fee_months))
+                state.fee_due = _q(state.fee_due + fee.due_in_month(state.fee_months, revenue))
                 state.fee_months += 1
             continue
         if state.outstanding_principal <= ZERO:

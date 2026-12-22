@@ -182,6 +182,37 @@ def test_a_fee_that_builds_up_is_caught_up_and_settled_at_the_sale() -> None:
     assert eq_b == [D("0"), D("0"), D("280"), D("5000") - D("1000") - D("100")]
 
 
+
+@pytest.mark.unit
+def test_a_fee_can_be_a_share_of_each_months_income() -> None:
+    """FOLLOWUPS 309: a property manager's incentive fee of 1% of income,
+    paid from the surplus behind the loan, alone or on top of a fixed fee."""
+    share = leftover_cash_terms({"leftover_cash": {"fee_after": {
+        "label": "Incentive fee", "revenue_pct": 1}}}).fee
+    assert share is not None and share.annual_amount == 0
+    assert share.revenue_share == D("0.01")
+    assert share.due_in_month(0) == 0  # no income given: nothing
+    assert share.due_in_month(0, D("123456.78")) == D("1234.57")
+    both = leftover_cash_terms({"leftover_cash": {"fee_after": {
+        "annual_amount": 150000, "revenue_pct": 1}}}).fee
+    assert both.due_in_month(5, D("100000")) == D("12500") + D("1000")
+    # Nonsense is held in: never above a quarter of income, never negative.
+    assert leftover_cash_terms({"leftover_cash": {"fee_after": {
+        "revenue_pct": 90}}}).fee.revenue_share == D("0.25")
+    assert leftover_cash_terms({"leftover_cash": {"fee_after": {"revenue_pct": -2}}}).fee is None
+
+    # In the series: month by month, what is owed follows that month's income.
+    note = Funder(
+        kind="capped", cap=D("1000"), funded=D("1000"), principal_owed=D("1000"),
+        payoff_fraction=D("1"),
+        leftover=LeftoverCashTerms(annual_rate=D("0"), interest_only=True, fee=share),
+    )
+    fees: list = []
+    equity_series([D("500"), D("500"), D("5000")], [note, Funder(kind="equity")], 2,
+                  fees=fees, revenue=[D("10000"), D("20000"), D("30000")])
+    assert fees == [D("100"), D("200"), D("300")]
+
+
 # ── Full compute: the waterfall pays what the levered series takes ───────────
 
 def _debt(dm_id, label, pos, amount, **source):

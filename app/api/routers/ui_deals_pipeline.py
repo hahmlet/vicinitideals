@@ -713,7 +713,8 @@ async def create_deal(
     )
 
     await _auto_assign_opportunity_to_project(opportunity, dev_project, session)
-    for milestone in _seed_milestones(dev_project, deal_type):
+    _seeded = _seed_milestones(dev_project, deal_type)
+    for milestone in _seeded:
         session.add(milestone)
 
     # Seed the Acquisition UseLine with the user-confirmed cost. Pre-fill
@@ -744,6 +745,9 @@ async def create_deal(
                 async with session.begin_nested():
                     await apply_template_to_project(session, _tmpl.template_json, dev_project.id)
                 _template_applied = True
+                # The template's own hold sets when the sale lands.
+                from app.services.om_build import fit_seeded_hold, template_hold_years
+                fit_seeded_hold(_seeded, template_hold_years(_tmpl.template_json))
         except Exception:
             pass
 

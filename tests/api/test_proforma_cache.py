@@ -120,10 +120,13 @@ def _pass_org_guard(monkeypatch):
 # Local ASGI client — does NOT create DB tables (the routes under test
 # don't touch the DB, and the conftest-provided client fixture is currently
 # broken on SQLite for the global Base.metadata.create_all path).
+# It does ask for ``_rebind_app_db``: the onboarding guard opens its own
+# session, which reached the test database only when some earlier test in the
+# same process had pointed it there (FOLLOWUPS 321).
 # ---------------------------------------------------------------------------
 
 @pytest.fixture
-async def client() -> AsyncIterator[AsyncClient]:  # type: ignore[override]
+async def client(_rebind_app_db) -> AsyncIterator[AsyncClient]:  # type: ignore[override]
     from app.api.auth import COOKIE_NAME, create_session_token
     from app.api.csrf import make_csrf_token
     from app.api.main import create_app

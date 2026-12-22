@@ -603,15 +603,15 @@ function ulTimingChanged(val) {
              value="{{ existing.amount_fixed_monthly if existing else '' }}" placeholder="0.00">
       <div class="form-hint">Total monthly amount, no unit multiplication</div>
     </div>
+  </div>
+
+  {# ── Occupancy and loss adjustments — shown for per-unit and flat streams ── #}
+  <div class="form-row">
     <div class="form-field">
       <label class="form-label">Occupancy (%)</label>
       <input class="form-input" type="number" name="stabilized_occupancy_pct" step="0.1" min="0" max="100"
              value="{{ existing.stabilized_occupancy_pct | round(1) if existing else 95 }}" placeholder="95">
     </div>
-  </div>
-
-  {# ── Loss adjustments (defaults to 0 — show current values or 0) ── #}
-  <div class="form-row">
     <div class="form-field">
       <label class="form-label">Bad Debt (%)</label>
       <input class="form-input" type="number" name="bad_debt_pct" step="0.1" min="0" max="100"
@@ -1146,6 +1146,39 @@ function ulTimingChanged(val) {
         </label>
         <div class="form-hint">Money raised with this loan at closing and set aside for it alone, such as a bond's debt service reserve fund. It shows as a cost line named after the loan, so the financing is sized to raise it, and it comes back when the loan is paid off (sale or refinance). Months are counted on the loan's largest year of payments; for a loan paid from leftover cash, on its interest. Leave both blank for none.</div>
       </details>
+      {# Property tax held with this loan until the tax exemption is granted (FOLLOWUPS 285). #}
+      {%- set _te = src.get('tax_escrow') if src.get('tax_escrow') is mapping else {} -%}
+      <details data-testid="tax-escrow-row" style="margin-top:8px" {% if _te %}open{% endif %}>
+        <summary class="form-label" style="cursor:pointer">A tax escrow until the tax exemption is granted{% if _te %} (on){% endif %}</summary>
+        <div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px 10px;margin-top:6px">
+          <label style="font-size:13px">Months of property tax to hold
+            <input class="form-input" type="number" name="source_te_months" step="0.5" min="0" max="60"
+                   data-testid="te-months" value="{{ _te.get('months') if _te.get('months') is not none else '' }}" placeholder="e.g. 6">
+          </label>
+          <label style="font-size:13px">Yearly tax without the exemption (% of price)
+            <input class="form-input" type="number" name="source_te_tax_rate_pct" step="0.01" min="0" max="10"
+                   data-testid="te-tax-rate" value="{{ _te.get('tax_rate_pct') if _te.get('tax_rate_pct') is not none else '' }}" placeholder="e.g. 1.0">
+          </label>
+          <label style="font-size:13px">Or a set amount ($)
+            <input class="form-input" type="number" name="source_te_amount" step="1" min="0"
+                   data-testid="te-amount" value="{{ _te.get('amount') | int if _te.get('amount') is not none else '' }}" placeholder="replaces the months">
+          </label>
+          <label style="font-size:13px">Handed back after (months from the loan's start)
+            <input class="form-input" type="number" name="source_te_released_month" step="1" min="1" max="600"
+                   data-testid="te-released-month" value="{{ _te.get('released_month') if _te.get('released_month') is not none else '' }}" placeholder="blank = when the loan is paid off">
+          </label>
+        </div>
+        <label style="display:flex;gap:8px;align-items:flex-start;font-size:13px;margin-top:6px">
+          <input type="checkbox" name="source_te_no_tax" value="1" data-testid="te-no-tax" {% if _te.get('no_tax') %}checked{% endif %}>
+          <span>The exemption reaches back to closing: the property pays no property tax while it is held (its property tax lines stay on the deal, as what it would pay, but are not charged). Only where the site knows an exemption program in the property's city; elsewhere the tax is charged</span>
+        </label>
+        <label style="font-size:13px;display:block;margin-top:6px;max-width:360px">Share of the tax the exemption covers (%)
+          <input class="form-input" type="number" name="source_te_exempt_share_pct" step="0.1" min="0" max="100"
+                 data-testid="te-exempt-share" value="{{ _te.get('exempt_share_pct') if _te.get('exempt_share_pct') is not none else '' }}" placeholder="100 (all of it)">
+          <span class="form-hint" style="display:block">Some exemptions cover only the homes rented to qualifying households (e.g. at or below 80% of area median income): enter that share and the rest of the tax is charged. Blank = all of it.</span>
+        </label>
+        <div class="form-hint">Property tax set aside at closing because the property's tax exemption has not been granted yet, as in the Freddie bond deals. It shows as a cost line named after the loan, so the financing is sized to raise it, and all of it comes back in the month the exemption is expected (never later than when the loan is paid off). The yearly tax is the lender's own property tax figure when the lender settings below carry one, else the property's own property tax lines, else the percent of the purchase price typed here. Leave the months, the amount and the box blank for none.</div>
+      </details>
     </div>
   </div>
   <div class="form-section-title">Payments</div>
@@ -1224,6 +1257,11 @@ function ulTimingChanged(val) {
                    value="{{ _lcf.get('growth_years') if _lcf.get('growth_years') is not none else '' }}" placeholder="every year">
           </label>
         </div>
+        <label style="font-size:13px;display:block;margin-top:6px;max-width:320px">Plus a share of each month's income (%)
+          <input class="form-input" type="number" name="source_leftover_fee_revenue_pct" step="0.01" min="0" max="25" data-testid="lc-fee-revenue-pct"
+                 value="{{ _lcf.get('revenue_pct') if _lcf.get('revenue_pct') is not none else '' }}" placeholder="none">
+          <span class="form-hint" style="display:block">e.g. a property manager's 1% incentive fee paid from the surplus. Leave the first-year amount blank for a percent-only fee.</span>
+        </label>
         <label style="display:flex;gap:8px;align-items:center;font-size:13px;margin-top:6px">
           <input type="checkbox" name="source_leftover_fee_cumulative" value="1" data-testid="lc-fee-cumulative"
                  {% if _lcf.get('cumulative') %}checked{% endif %}>
@@ -1337,9 +1375,10 @@ function ulTimingChanged(val) {
     <div class="form-field">
       <details {% if _fees %}open{% endif %}>
         <summary class="form-label" style="cursor:pointer">Yearly fees charged on the loan{% if _fees %} ({{ _fees | length }}){% endif %}</summary>
-        <div style="display:grid;grid-template-columns:minmax(0,2fr) 80px minmax(0,1.2fr) minmax(0,1.2fr) auto;gap:4px 8px;align-items:center;font-size:13px;margin-top:6px">
+        <div style="display:grid;grid-template-columns:minmax(0,2fr) 80px minmax(0,1.2fr) minmax(0,1.2fr) 90px 90px auto;gap:4px 8px;align-items:center;font-size:13px;margin-top:6px">
           <div class="form-hint" style="margin:0">Fee</div><div class="form-hint" style="margin:0">% a year</div>
           <div class="form-hint" style="margin:0">Charged on</div><div class="form-hint" style="margin:0">Charged when</div>
+          <div class="form-hint" style="margin:0">At least ($ a year)</div><div class="form-hint" style="margin:0">At most ($ a year)</div>
           <div class="form-hint" style="margin:0">Counts in coverage</div>
           {% for i in range(5) %}
           {%- set _f = _fees[i] if i < (_fees | length) else {} -%}
@@ -1347,23 +1386,28 @@ function ulTimingChanged(val) {
                  data-testid="fee-label-{{ i }}" value="{{ _f.get('label', '') }}"
                  placeholder="{{ ['Credit enhancement fee', 'Servicing fee', 'Trustee fee', 'Issuer fee', 'Other yearly fee'][i] }}">
           <input class="form-input" type="number" name="source_fee_rate_{{ i }}" step="0.001" min="0" max="25"
-                 data-testid="fee-rate-{{ i }}" value="{{ _f.get('rate_pct') if _f.get('rate_pct') is not none else '' }}" placeholder="—">
+                 data-testid="fee-rate-{{ i }}" value="{{ _f.get('rate_pct') if _f.get('rate_pct') else '' }}" placeholder="—">
           <select class="form-select" name="source_fee_basis_{{ i }}" data-testid="fee-basis-{{ i }}">
-            <option value="outstanding" {% if _f.get('basis') != 'original' %}selected{% endif %}>Balance still owed</option>
+            <option value="outstanding" {% if _f.get('basis') not in ('original', 'all_bonds') %}selected{% endif %}>Balance still owed</option>
             <option value="original" {% if _f.get('basis') == 'original' %}selected{% endif %}>Original loan amount</option>
+            <option value="all_bonds" {% if _f.get('basis') == 'all_bonds' %}selected{% endif %}>All the bonds' original amount</option>
           </select>
           <select class="form-select" name="source_fee_applies_{{ i }}" data-testid="fee-applies-{{ i }}">
             <option value="always" {% if _f.get('applies') not in ('until_conversion', 'from_conversion') %}selected{% endif %}>The whole loan</option>
             <option value="until_conversion" {% if _f.get('applies') == 'until_conversion' %}selected{% endif %}>Until it converts</option>
             <option value="from_conversion" {% if _f.get('applies') == 'from_conversion' %}selected{% endif %}>Once it has converted</option>
           </select>
+          <input class="form-input" type="number" name="source_fee_min_{{ i }}" step="1" min="0"
+                 data-testid="fee-min-{{ i }}" value="{{ _f.get('min_annual') | int if _f.get('min_annual') is not none else '' }}" placeholder="—">
+          <input class="form-input" type="number" name="source_fee_max_{{ i }}" step="1" min="0"
+                 data-testid="fee-max-{{ i }}" value="{{ _f.get('max_annual') | int if _f.get('max_annual') is not none else '' }}" placeholder="—">
           <label style="display:flex;align-items:center;gap:4px;white-space:nowrap">
             <input type="checkbox" name="source_fee_counts_{{ i }}" value="1" data-testid="fee-counts-{{ i }}"
                    {% if not _f or _f.get('counts_in_coverage') is not false %}checked{% endif %}> yes
           </label>
           {% endfor %}
         </div>
-        <div class="form-hint">Paid every month the loan makes payments, on top of interest and principal. A fee that counts in coverage is treated as debt service when the loan is sized and tested, so it makes the loan smaller. Leave the rate blank for no fee. "Charged when" matters only on a loan that converts part-way (set that further down): a letter of credit fee stops when it converts, the permanent lender's fee can start then.</div>
+        <div class="form-hint">Paid every month the loan makes payments, on top of interest and principal. A fee that counts in coverage is treated as debt service when the loan is sized and tested, so it makes the loan smaller. Leave the rate blank for no fee. For a flat fee (a trustee's $4,500 a year), leave the rate blank and put the amount in "At least". "All the bonds' original amount" charges the fee on every loan in the deal not marked taxable, together, while each is owed (an issuer fee of 5 bp of all the bonds, at least $5,000); enter it on one loan only. "Charged when" matters only on a loan that converts part-way (set that further down): a letter of credit fee stops when it converts, the permanent lender's fee can start then. "At least" and "At most" bound a fee in dollars a year (an issuer fee of a small percent with a minimum and a cap); sizing still uses the percent.</div>
       </details>
     </div>
   </div>

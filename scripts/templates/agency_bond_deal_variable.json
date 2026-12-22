@@ -6,6 +6,7 @@
     "schema_version": "deal-json-v3",
     "export_type": "scenario_template",
     "project_type": "acquisition",
+    "hold_years": 10,
     "operational_inputs": {
       "debt_types": [
         "permanent_debt"
@@ -75,7 +76,13 @@
           },
           "tax_status": "tax_exempt",
           "financing_group": "Senior lender",
-          "placeholder_note": "Every number here is a placeholder. The rate floats on SIFMA (assumed 3.00%, plus 0.10% for remarketing) under a 5-year rate cap at 5.00% that costs 1% of the loan, with 125% of the next cap's cost set aside over each cap's term (Freddie Mac Guide 28.12(k): cap term of at least 5 years, a cap escrow of about 125% of the renewal cost). The lender tests the loan at the rate plus the yearly fees plus 2% (Guide 28.2(a): 52-week SIFMA plus the fee stack plus 200 basis points). Yearly fees, the liquidity fee, the lender's NOI rules and the limits are placeholders from the 4252 Crenshaw precedent; Freddie does not publish its fee levels. Replace them when a lender quotes.",
+          "tax_escrow": {
+            "months": 6,
+            "tax_rate_pct": 1.0,
+            "released_month": 12,
+            "no_tax": true
+          },
+          "placeholder_note": "Every number here is a placeholder. The rate floats on SIFMA (assumed 3.00%, plus 0.10% for remarketing) under a 5-year rate cap at 5.00% that costs 1% of the loan, with 125% of the next cap's cost set aside over each cap's term (Freddie Mac Guide 28.12(k): cap term of at least 5 years, a cap escrow of about 125% of the renewal cost). The lender tests the loan at the rate plus the yearly fees plus 2% (Guide 28.2(a): 52-week SIFMA plus the fee stack plus 200 basis points). Yearly fees, the liquidity fee, the lender's NOI rules and the limits are placeholders from the 4252 Crenshaw precedent; Freddie does not publish its fee levels. Replace them when a lender quotes. The tax escrow (six months of the property tax the OM shows, else of 1% of the price, handed back twelve months in, when the nonprofit exemption is expected) is a placeholder too: the precedents held three to eight months of full taxes until the exemption was granted. The exemption is taken to reach back to closing, so the deal pays no property tax.",
           "reserve_returned_at_payoff": true,
           "variable_rate": {
             "index_pct": 3.0,

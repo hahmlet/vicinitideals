@@ -111,15 +111,22 @@ def periods_between(anchor: date, d: date) -> int:
     return (d.year - anchor.year) * 12 + (d.month - anchor.month)
 
 
-def exemption_start(anchor: date, rule: dict) -> date:
-    """The first exempt day: July 1 after the first application deadline
-    (Jan 31) on or after the period-0 month."""
+def application_deadline(anchor: date, rule: dict) -> date:
+    """The first application deadline (Portland Jan 31, Eugene Nov 30) on or
+    after the period-0 month."""
     dl_month = int(rule.get("application_deadline_month") or 1)
     dl_day = int(rule.get("application_deadline_day") or 31)
-    start_month = int(rule.get("year_start_month") or 7)
     deadline = date(anchor.year, dl_month, dl_day)
-    year = anchor.year if anchor <= deadline else anchor.year + 1
-    return date(year, start_month, 1)
+    return deadline if anchor <= deadline else date(anchor.year + 1, dl_month, dl_day)
+
+
+def exemption_start(anchor: date, rule: dict) -> date:
+    """The first exempt day: the first program-year start (July 1) after
+    that application deadline (Portland: the same year; Eugene: the next)."""
+    deadline = application_deadline(anchor, rule)
+    start_month = int(rule.get("year_start_month") or 7)
+    start = date(deadline.year, start_month, 1)
+    return start if start > deadline else date(deadline.year + 1, start_month, 1)
 
 
 def gross_limit(rule: dict, beds: int, d: date) -> Decimal | None:
@@ -327,7 +334,7 @@ def analyse(types: list[UnitType], facts: DealFacts, rule: dict, bar: Decimal) -
     unit_by_key = {t.key: t for t in unit_types}
     fees_year = rent_year(facts.anchor, int(rule.get("year_start_month") or 7))
     ramp_ok = facts.water_annual is not None and facts.sewer_annual is not None
-    if not ramp_ok:
+    if not ramp_ok and rule.get("ramp"):
         warnings.append("Water and sewer costs not entered: the RAMP water/sewer "
                         "credit is left out.")
     if facts.tenant_utilities is None and not facts.ua_override:
@@ -429,6 +436,68 @@ def analyse(types: list[UnitType], facts: DealFacts, rule: dict, bar: Decimal) -
         "rent_given_up": float(_money(rent_lost)),
         "types": out_types, "warnings": warnings,
     }
+
+
+_PLACE_IN_ADDRESS = re.compile(r"([A-Za-z][A-Za-z .'-]*?)\s*,\s*(?:OR|Oregon)\b", re.IGNORECASE)
+
+
+def place_of(city: str | None, address: str | None) -> str | None:
+    """The property's city: the one recorded, else the one an address names
+    before its state ("..., Eugene, OR 97402"). None when neither says."""
+    if city and city.strip():
+        return city.strip()
+    found = _PLACE_IN_ADDRESS.findall(address or "")
+    return found[-1].strip() if found else None
+
+
+def covers(rule: dict, place: str | None) -> bool:
+    """False only when the rule set names the places its program runs in
+    (``places``) and the property's city is known and not one of them.
+    A rule set without places, or a property whose city is unknown, is
+    taken as covered (the behaviour before places were recorded)."""
+    places = [str(p).strip().lower() for p in (rule.get("places") or []) if str(p).strip()]
+    if not places or not place:
+        return True
+    return place.strip().lower() in places
+
+
+def pick_rule(rule_sets: dict[str, dict], chosen: str | None, place: str | None) -> dict:
+    """The rule set a property is judged by: the deal's choice when it covers
+    the property's city, else the first rule set that names that city among
+    its places, else the deal's choice (judged outside its program). The
+    deal's choice falls back to the first rule set."""
+    first = rule_sets.get(chosen or "") or next(iter(rule_sets.values()))
+    if covers(first, place):
+        return first
+    for rule in rule_sets.values():
+        if rule.get("places") and covers(rule, place):
+            return rule
+    return first
+
+
+def outside_program(analysis: dict, rule: dict, place: str, keep: list[str] | tuple = ()) -> dict:
+    """The analysis for a property outside the rule set's program (FOLLOWUPS
+    304): its rent limits are another place's, so no unit counts as
+    affordable under it and nothing is saved. The rents and limits stay
+    shown, for reference. The program's own warnings (its water and sewer
+    credit, utility allowance, end date, deadline) are dropped: they say
+    nothing about this property. ``keep`` are the deal's general warnings."""
+    where = ", ".join(str(p) for p in rule.get("places") or [])
+    note = f"Not in {where}: this program's limits do not apply"
+    for t in analysis.get("types") or []:
+        t.update({"exempt_units": 0, "verdict": "outside_program", "note": note})
+    analysis.update({
+        "exempt_units": 0, "annual_gain": 0.0, "tax_saved": 0.0, "ramp_credit": 0.0,
+        "rent_given_up": 0.0, "low_income_share_pct": 0.0, "tier": None,
+        "outside_program": place,
+    })
+    analysis["warnings"] = [
+        f"This property is in {place}. {rule.get('name') or 'This program'} runs in {where} only, so "
+        "its rent limits and exemption are not applied here, and no home counts as set aside "
+        "for low-income residents under it.",
+        *keep,
+    ]
+    return analysis
 
 
 def plan_from_analysis(

@@ -14,35 +14,30 @@ charges the real room, from the real ledger.
 from __future__ import annotations
 
 from pathlib import Path
-from typing import Callable
+from typing import Callable, Iterator
 
 import pytest
 
 from flats.encode.qualified import Qualified, qualified
+from flats.provenance.store import STORE_ROOT, frozen
 from flats.score import paper
 from flats.score.turns import AS_DRAWN
+from flats.tests import corpus_memo
 
-_FLATS_ROOT = Path(__file__).resolve().parents[1]
-_QUALIFIED_INPUT_ROOTS = (
-    _FLATS_ROOT / "corpus",
-    _FLATS_ROOT / "config" / "footnotes",
-    _FLATS_ROOT / "config" / "jurisdictions",
-)
+corpus_memo.install()
+corpus_memo.install_batches()
+
+_CONFIG = Path(__file__).resolve().parents[1] / "config"
 
 
-def _qualified_inputs_signature() -> tuple[int, int, int]:
-    latest_mtime_ns = 0
-    files = 0
-    total_size = 0
-    for root in _QUALIFIED_INPUT_ROOTS:
-        for path in root.rglob("*"):
-            if not path.is_file():
-                continue
-            stat = path.stat()
-            latest_mtime_ns = max(latest_mtime_ns, stat.st_mtime_ns)
-            files += 1
-            total_size += stat.st_size
-    return latest_mtime_ns, files, total_size
+def pytest_configure(config: pytest.Config) -> None:
+    corpus_memo.open_shared(config)
+
+
+@pytest.fixture(scope="session", autouse=True)
+def _census_remembered() -> Iterator[None]:
+    with corpus_memo.census_remembered():
+        yield
 
 
 @pytest.fixture(autouse=True)
@@ -60,17 +55,19 @@ def _courts_as_drawn(request: pytest.FixtureRequest, monkeypatch: pytest.MonkeyP
 
 
 @pytest.fixture(scope="session")
-def qualified_rows() -> Callable[[], tuple[Qualified, ...]]:
-    """Cache census rows for this pytest session, and invalidate on corpus writes."""
-    cache_signature: tuple[int, int, int] | None = None
-    cache_rows: tuple[Qualified, ...] = ()
+def qualified_rows(_census_remembered: None) -> Callable[[], tuple[Qualified, ...]]:
+    """The corpus-wide footnote census, taken once per test run.
+
+    Asked for again after any file it reads has changed (the store, the rulings, the rule
+    files, how documents are cut): its key is the state of all of them on disk at the call.
+    """
+
+    def census() -> tuple[Qualified, ...]:
+        with frozen():
+            return tuple(qualified())
 
     def read() -> tuple[Qualified, ...]:
-        nonlocal cache_signature, cache_rows
-        signature = _qualified_inputs_signature()
-        if signature != cache_signature:
-            cache_rows = tuple(qualified())
-            cache_signature = signature
-        return cache_rows
+        inputs = corpus_memo.tree(STORE_ROOT, _CONFIG)
+        return corpus_memo.shared("qualified", (inputs,), census)
 
     return read

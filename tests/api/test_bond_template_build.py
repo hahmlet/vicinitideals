@@ -280,6 +280,13 @@ async def test_the_operating_reserve_is_borrowed_in_full_and_handed_back_at_the_
     put_in = sum((-Decimal(str(r.net_cash_flow)) for r in rows if r.net_cash_flow < 0), Decimal("0"))
     assert abs(put_in - uses) <= 1
     assert held <= reserve
+    # Six months of today's payment (Steph 12-20): the senior bonds pay
+    # interest only for their first seven years, so that is the basis, not
+    # the larger payment once principal starts.
+    senior = next(m for m in (await session.execute(select(CapitalModule).where(
+        CapitalModule.scenario_id == sid))).scalars() if m.label == "Senior bonds (credit enhanced)")
+    interest_monthly = Decimal(str(senior.source["amount"])) * Decimal(str(senior.source["interest_rate_pct"])) / 1200
+    assert abs(reserve - 6 * interest_monthly) <= 1
     # The cost total the deal reports is unchanged by the deposit.
     out = (await session.execute(
         select(OperationalOutputs).where(OperationalOutputs.scenario_id == sid))).scalars().first()
@@ -315,6 +322,57 @@ async def test_the_mezzanine_bonds_hold_a_year_of_interest_in_their_own_reserve_
         "Mezzanine bonds A — Reserve Fund released": (sale.period, Decimal("74250")),
         "Mezzanine bonds B — Reserve Fund released": (sale.period, Decimal("32400")),
     }
+
+
+@pytest.mark.asyncio
+async def test_the_senior_bonds_hold_property_tax_until_the_exemption(session):
+    """FOLLOWUPS 285 (Steph 12-19): all four precedents closed with the
+    nonprofit tax exemption pending and a funded Tax Escrow. The template's
+    placeholder: six months of the property tax the OM shows ($31,200 a
+    year: $15,600), raised at closing and handed back whole twelve months
+    after the bonds start. FOLLOWUPS 304: the exemption reaches back to
+    closing, so the deal pays no property tax over the bonds' term."""
+    from app.models.cashflow import CashFlow, CashFlowLineItem
+    from app.models.deal import OperatingExpenseLine
+
+    _org, _user, project = await _build(session)
+    sid = project.scenario_id
+    lines = {u.label: Decimal(str(u.amount)) for u in (await session.execute(
+        select(UseLine).where(UseLine.project_id == project.id))).scalars()}
+    assert {k: v for k, v in lines.items() if k.endswith(" — Tax Escrow")} == {
+        "Senior bonds (credit enhanced) — Tax Escrow": Decimal("15600")}
+    rows = list((await session.execute(
+        select(CashFlow).where(CashFlow.scenario_id == sid).order_by(CashFlow.period))).scalars())
+    first = rows[0].period
+    back = [(li.label, li.period - first, Decimal(str(li.net_amount))) for li in (await session.execute(
+        select(CashFlowLineItem).where(CashFlowLineItem.scenario_id == sid,
+                                       CashFlowLineItem.label.like("%Tax Escrow handed back")))).scalars()]
+    assert back == [("Senior bonds (credit enhanced) — Tax Escrow handed back", 12, Decimal("15600"))]
+
+    # The OM's tax line stays on the deal, as what the property would pay,
+    # but is charged in no month.
+    taxes = [e for e in (await session.execute(select(OperatingExpenseLine).where(
+        OperatingExpenseLine.project_id == project.id))).scalars() if e.label == "Real Estate Taxes"]
+    assert [Decimal(str(e.annual_amount)) for e in taxes] == [Decimal("31200")]
+    charged = [li for li in (await session.execute(select(CashFlowLineItem).where(
+        CashFlowLineItem.scenario_id == sid, CashFlowLineItem.label.in_(
+            ["Real Estate Taxes", "Property Tax"])))).scalars() if Decimal(str(li.net_amount)) != 0]
+    assert charged == []
+
+    # Modelled over the bonds' ten-year term (the template's own hold).
+    assert 120 < len(rows) < 126
+
+    # The exemption check still values the tax the homes would pay, so the
+    # homes under the limits count as set aside and the bond rule passes
+    # (FOLLOWUPS 306: it saw $0 tax saved once the tax line was left out).
+    out = (await session.execute(
+        select(OperationalOutputs).where(OperationalOutputs.scenario_id == sid))).scalars().first()
+    analysis = out.affordable_analysis
+    assert analysis["tax_saved"] > 0 and analysis["exempt_units"] == 24
+    holder = next(m for m in (await session.execute(select(CapitalModule).where(
+        CapitalModule.scenario_id == sid))).scalars() if "tax_check_result" in (m.source or {}))
+    rental = next(c for c in holder.source["tax_check_result"]["checks"] if c["key"] == "residential_rental")
+    assert rental["ok"] is True
 
 
 @pytest.mark.asyncio
@@ -461,3 +519,21 @@ async def test_the_senior_bonds_can_be_replaced_when_the_lenders_commitment_ends
     sheet = {str(r[0].value): r[1].value for r in ws.iter_rows() if r[0].value}
     assert sheet["In the cash flow the loan is replaced that year by a new loan of"] == float(par)
     assert sheet["Cost of the new loan"] == float(replaced["cost"])
+
+
+@pytest.mark.parametrize("name", ["agency_bond_deal", "agency_bond_deal_variable",
+                                  "agency_bond_new_construction"])
+def test_the_bond_templates_pay_the_senior_bonds_monthly(name) -> None:
+    """Steph 12-20: the default is monthly, as the borrower pays the servicer
+    in the Freddie precedents (Crenshaw OS p.92 s.4.07, p.98); twice a year
+    stays an option on the loan. Twice-yearly months left the junior pool
+    short in those months on a tight deal."""
+    import json
+    from pathlib import Path
+
+    tpl = json.loads((Path(__file__).resolve().parents[2] / "scripts" / "templates" / f"{name}.json")
+                     .read_text(encoding="utf-8"))
+    pays = [m["carry"]["payments"] for m in tpl["template_json"]["capital_modules"]
+            if (m.get("carry") or {}).get("payments")]
+    assert pays and all(p["interest_every_months"] == 1 and p["principal_every_months"] == 1
+                        for p in pays)

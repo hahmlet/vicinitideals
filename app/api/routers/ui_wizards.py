@@ -119,6 +119,19 @@ async def timeline_wizard_submit(
     # Trigger chain (Pass 2 below) wires these in submitted order.
     _ACQUISITION_DEFAULT_DAYS: dict[str, int] = DEFAULT_DURATIONS["acquisition"]
 
+    # A new deal's seeded steps (no dates, no chain yet) may carry a
+    # financing template's hold in the stabilized step (FOLLOWUPS 304
+    # follow-on): with a sale picked, the stabilized step keeps that length.
+    # Seeded without a template it is the usual five years, as before.
+    from app.models.milestone import Milestone as _Milestone
+    _existing = list((await session.execute(
+        select(_Milestone).where(_Milestone.project_id == project_id))).scalars())
+    _seeded_stabilized: int | None = None
+    if _existing and all(m.target_date is None and m.trigger_milestone_id is None for m in _existing):
+        _kinds = {str(getattr(m.milestone_type, "value", m.milestone_type)): m for m in _existing}
+        if "divestment" in _kinds and "operation_stabilized" in _kinds:
+            _seeded_stabilized = int(_kinds["operation_stabilized"].duration_days or 0) or None
+
     # Clear existing milestones and detach any ProjectAnchor — user is setting
     # a manual start date; they can re-anchor later via Timeline Anchors panel.
     await clear_project_timeline(session, project_id)
@@ -165,6 +178,8 @@ async def timeline_wizard_submit(
             dur = 1
         elif is_anchor:
             dur = anchor_duration
+        elif mt == MilestoneType.operation_stabilized and _seeded_stabilized:
+            dur = _seeded_stabilized
         elif mt_str in _ACQUISITION_DEFAULT_DAYS:
             dur = _ACQUISITION_DEFAULT_DAYS[mt_str]
         else:

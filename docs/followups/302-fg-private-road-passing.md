@@ -1,0 +1,8 @@
+# 302. False GREEN in rel23: the passing search escapes the six-step check via a private road
+
+Found 12-20 by Reader-23 (../vicinitideals-worktrees/rel23.read.md). 32E04DC01100 (Oregon City R-3.5) RED in rel22 (door needs > 6 steps) -> GREEN in rel23: passing_plan moves the building north and runs its drive onto Ira Ln, a private drive on other land, made possible by tails-294 (private road read as local street; coordinator call C6, open with Steph). The second reading (without Ira Ln) is never checked against the six-step cap inside the passing search.
+
+Status: 12-20 Fixer-302 building flats/fg-private-road-302 off flats/rel24; hunt other checks the passing search escapes. rel23 NOT released; release waits for this fix, scanned after rel24 (rel24 contains rel23).
+- 12-20 BUILT flats/fg-private-road-302 2d7fa6f7b (passing search caps each private-drive reading alone, keeps the worst; down-only). 32E04DC01100 back to RED; 10-lot trial: only it moves. Merged into flats/rel25 d0114664a (scan queued behind rel24). Hand-off ../vicinitideals-worktrees/fg-private-road-302.handoff.md.
+- OPEN (b): the unmoved plan has the same gap -- foundation_checked runs the six-step cap / steps room / stand only on the reading _worse kept before the cap; where the two readings stand the building in different spots, the other spot never meets the cap. No live false GREEN known; fix reaches ~30,000 lots (own scan). Next: count current GREENs with a worse-mode second reading whose spots differ (cheap, from assign rows) before building.
+- Minor, no colour effect: a moved townhouse answer loses its form record.

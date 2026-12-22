@@ -25,6 +25,7 @@ from app.engines.loan_fees import (
     fees_by_loan_month,
     fees_from_source,
     monthly_rate_per_dollar,
+    percent_only,
 )
 from app.engines.loan_schedule import PaymentTerms, build_loan_schedule
 from app.models.capital import CapitalModule, CapitalModuleProject, VehicleType
@@ -83,10 +84,98 @@ def test_fee_follows_the_balance_or_the_face_and_skips_prefunded_months() -> Non
     assert last["Servicing fee"] == first["Servicing fee"] == D("1000000") * D("0.22") / 1200
 
 
-class _Phase:
+@pytest.mark.unit
+def test_a_fee_can_have_a_yearly_dollar_floor_and_cap() -> None:
+    """FOLLOWUPS 309: an issuer fee of 1.5 bp of the bonds, at least $500
+    and at most $10,000 a year, charged a twelfth a month."""
+    issuer = {"label": "Issuer fee", "rate_pct": 0.015, "basis": "original"}
+    fee, = fees_from_source({"annual_fees": [{**issuer, "min_annual": 500, "max_annual": "10000"}]})
+    assert (fee.min_annual, fee.max_annual) == (D("500"), D("10000"))
+    # $100M of bonds: $15,000 a year at the rate, held to $10,000.
+    assert fee.bounded(D("100000000") * fee.monthly_rate) == D("10000") / 12
+    # $2M: $300 a year, raised to $500.
+    assert fee.bounded(D("2000000") * fee.monthly_rate) == D("500") / 12
+    # $40M: $6,000, inside both.
+    assert fee.bounded(D("40000000") * fee.monthly_rate) == D("40000000") * fee.monthly_rate
+    # No bounds, blank, zero or a floor above the cap: today's fee.
+    plain, = fees_from_source({"annual_fees": [{**issuer, "min_annual": "", "max_annual": 0}]})
+    assert (plain.min_annual, plain.max_annual) == (None, None)
+    crossed, = fees_from_source({"annual_fees": [{**issuer, "min_annual": 20000, "max_annual": 10000}]})
+    assert (crossed.min_annual, crossed.max_annual) == (None, D("10000"))
+
+    sched = build_loan_schedule(
+        principal=D("100000000"), phases=[{"start_loan_month": 0, "end_loan_month": None,
+                                           "carry_type": "pi", "rate_pct": 6, "amort_term_years": 30}],
+        n_months=24, base_rate_pct=6, base_amort_years=30, terms=PaymentTerms(),
+    )
+    charges = fees_by_loan_month(sched, lambda m: "pi", D("100000000"), (fee,))
+    assert sum(a for m in range(12) for _, a in charges[m]) == pytest.approx(D("10000"))
+
+
+class _Phase:
     def __init__(self, period_type, months):
         self.period_type = period_type
         self.months = months
+
+
+TRUSTEE = {"label": "Trustee fee", "rate_pct": 0, "min_annual": 4500}
+
+
+@pytest.mark.unit
+def test_a_flat_yearly_fee_is_a_floor_with_no_percent() -> None:
+    """FOLLOWUPS 316: a trustee's $4,500 a year (Evergreen OS p.63) is the
+    same amount every month the loan pays, whatever the balance."""
+    fee, = fees_from_source({"annual_fees": [{**TRUSTEE, "max_annual": 9000}]})
+    assert (fee.rate_pct, fee.min_annual, fee.max_annual) == (D("0"), D("4500"), None)
+    # No percent and no floor is still no fee.
+    assert fees_from_source({"annual_fees": [{"label": "Zero", "rate_pct": 0}]}) == ()
+    sched = build_loan_schedule(
+        principal=D("50000000"), phases=[{"start_loan_month": 0, "end_loan_month": None,
+                                          "carry_type": "pi", "rate_pct": 6, "amort_term_years": 30}],
+        n_months=36, base_rate_pct=6, base_amort_years=30, terms=PaymentTerms(),
+    )
+    charges = fees_by_loan_month(sched, lambda m: "pi", D("50000000"), (fee,))
+    assert all(a == D("375") for m in range(36) for _, a in charges[m])
+    # Sizing reads the percent alone, so the flat fee leaves the loan as it is.
+    assert monthly_rate_per_dollar((fee,), counted_only=True) == 0
+    assert percent_only((fee,))[0].min_annual is None
+
+
+@pytest.mark.unit
+def test_a_fee_floor_does_not_reach_the_per_dollar_coverage_layout() -> None:
+    """The every-year coverage test lays a loan out on a stand-in $1M: a
+    dollar floor there would read as a share of the loan (a $4,500 fee as
+    0.45% of every loan, whatever its size). It reads the percent alone."""
+    phases = [_Phase(PeriodType.stabilized, 36)]
+    plain = _loan_year_ds_per_dollar(_loan(), phases)
+    assert _loan_year_ds_per_dollar(_loan(annual_fees=[TRUSTEE]), phases) == plain
+    floored = {**CE, "min_annual": 20000, "max_annual": 30000}
+    assert (_loan_year_ds_per_dollar(_loan(annual_fees=[floored]), phases)
+            == _loan_year_ds_per_dollar(_loan(annual_fees=[CE]), phases))
+
+
+@pytest.mark.unit
+def test_a_fee_on_all_the_bonds_reads_every_loans_face() -> None:
+    """FOLLOWUPS 316: an issuer fee of 5 bp of all the bonds, at least
+    $5,000, entered on the senior loan (4252 Crenshaw OS p.179)."""
+    fee, = fees_from_source({"annual_fees": [
+        {"label": "Issuer fee", "rate_pct": 0.05, "basis": "all_bonds", "min_annual": 5000}]})
+    assert fee.basis == "all_bonds"
+    sched = build_loan_schedule(
+        principal=D("21700000"), phases=[{"start_loan_month": 0, "end_loan_month": None,
+                                          "carry_type": "io_only", "rate_pct": 3.75}],
+        n_months=24, base_rate_pct=3.75, base_amort_years=30, terms=PaymentTerms(),
+    )
+    # $36,025,000 of bonds for the first year, then (say) only $2M left.
+    face = lambda m: D("36025000") if m < 12 else D("2000000")  # noqa: E731
+    charges = fees_by_loan_month(sched, lambda m: "io_only", D("21700000"), (fee,),
+                                 all_loans_face=face)
+    assert sum(a for m in range(12) for _, a in charges[m]) == pytest.approx(D("18012.50"))
+    # 5 bp of $2M is $1,000: the $5,000 floor holds.
+    assert sum(a for m in range(12, 24) for _, a in charges[m]) == pytest.approx(D("5000"))
+    # Without the deal's other loans it reads this loan's own face.
+    alone = fees_by_loan_month(sched, lambda m: "io_only", D("21700000"), (fee,))
+    assert sum(a for m in range(12) for _, a in alone[m]) == pytest.approx(D("10850"))
 
 
 def _loan(**source):
@@ -283,3 +372,24 @@ async def test_loan_cost_summary_reports_the_rate_with_fees(session: AsyncSessio
     assert D("0.40") < lift < D("0.50"), cost
     assert cost["total_annual_fees"] > 0
     assert cost["all_in_tic_pct"] == plain["loan_cost"]["all_in_tic_pct"]
+
+
+@pytest.mark.asyncio
+@pytest.mark.integration
+async def test_a_flat_fee_is_paid_but_leaves_the_loan_alone(session: AsyncSession) -> None:
+    _plain_id, plain = await _seed(session, {})
+    deal_id, loan = await _seed(session, {"annual_fees": [TRUSTEE]})
+    assert loan["amount"] == plain["amount"]
+    fee_lines = list((await session.execute(
+        select(CashFlowLineItem).where(
+            CashFlowLineItem.scenario_id == deal_id,
+            CashFlowLineItem.label == "Senior — Trustee fee",
+        )
+    )).scalars())
+    assert fee_lines and all(abs(abs(D(str(li.net_amount))) - D("375")) < D("0.01")
+                             for li in fee_lines)
+    # The loan's cost summary counts it too: $4,500 a year.
+    total = D(str(loan["loan_cost"]["total_annual_fees"]))
+    years = D(len(fee_lines)) / 12
+    assert abs(total / years - D("4500")) < D("5"), (total, years)
+
