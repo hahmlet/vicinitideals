@@ -302,7 +302,12 @@ def spot_checked(
         return s
     if fc._red(s.screening) and fc._red(s.signed):
         return s
-    inputs = q.cap_inputs(s)
+    # Read on the lot this pass was handed, as the cap at the end reads it
+    # (:func:`flats.ingest.quadfit.cap_inputs`). ``s`` stands on its own lot
+    # until the pass ends, a corner's with a front named, whose yards are
+    # smaller: doors read clear there were red at the end, and the plan was
+    # left where it stood (FOLLOWUPS 310, 1N128CD08400).
+    inputs = q.cap_inputs(dataclasses.replace(s, screened_on=lot))
 
     def keep(at: Any, drawn: dict[str, Any]) -> bool:
         # The plan as it would be kept there: on ``s``'s own fit (the shared
@@ -311,14 +316,14 @@ def spot_checked(
         # moved plan's own key (the key holds the drawing and what the drive
         # reads, not which plan's drive it was), so the moved plan's steps
         # were never read against its own drive (lost-green-fix 2026-12-17).
-        stood = dataclasses.replace(at, fit=s.fit, drawing=drawn)
+        stood = dataclasses.replace(at, fit=s.fit, drawing=drawn, screened_on=lot)
         use = {**inputs, **q.drive_inputs(stood)}
         if not drawn.get("lane") and drawn.get(side_drive.KEY):
             # The drive proven at this spot, not one routed for the first.
             use = {
                 **inputs,
-                "drive": q.steps_drive_of(stood, s.screened_on or s.lot),
-                "drive_key": (side_drive.KEY, tuple(map(tuple, drawn[side_drive.KEY]))),
+                "drive": q.steps_drive_of(stood, lot),
+                "drive_key": (side_drive.KEY, tuple(map(tuple, drawn[side_drive.KEY])), use["drive_key"]),
             }
         return fc.clear_of(fc.facts_of(stood, terrain=terrain, **use))
 

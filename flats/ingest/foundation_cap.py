@@ -213,6 +213,10 @@ ROW_CLASS = "foundation_ground_class"
 ROW_ALT_CLASS = "foundation_alt_ground_class"
 UNMEASURED = "unmeasured"
 
+#: This lot's facts by everything :func:`facts_for` reads. One lot's only
+#: (:func:`forget`), and an entry must never answer for another reading of the
+#: ground: 1N128CD08400 read YELLOW or RED by how many lots its worker had
+#: screened before it (FOLLOWUPS 310).
 _CACHE: dict[Any, dict[str, Any]] = {}
 _CACHE_MAX = 512
 _DEMS: dict[int, tuple[Any, Any]] = {}
@@ -488,6 +492,13 @@ def _terrain_key(terrain: Any) -> Any:
     return (tiles, coarse) if tiles or coarse is not None else id(terrain)
 
 
+def forget() -> None:
+    """Empty the facts kept so far: called before each lot, so nothing a lot
+    reads can turn on which lots its worker screened first (FOLLOWUPS 310).
+    The key holds the lot, so no answer was ever shared between lots."""
+    _CACHE.clear()
+
+
 def facts_for(
     drawing: Mapping[str, Any] | None,
     *,
@@ -516,9 +527,9 @@ def facts_for(
     """The cap on one drawn building, as plain facts; None where nothing is drawn.
     ``standoff_ft`` is the clear ground the drawn court keeps off the rear
     wall and ``beside`` a court drawn beside the building; ``yards`` the
-    ground the steps may use by riser count, ``yards_key`` what it was cut
-    with (the cache key) and ``yard_rule`` the rows read, for the facts
-    (:func:`stair_room_of`), ``strict_yards`` that ground with no row that
+    ground the steps may use by riser count, ``yards_key`` the grounds
+    themselves and what they were cut with (the cache key) and ``yard_rule``
+    the rows read, for the facts (:func:`stair_room_of`), ``strict_yards`` that ground with no row that
     turns on a judgement, ``street_yards`` and ``street_lines`` its ground
     for a unit at a door on a street-facing facade and the street lot lines
     that decides on. ``entrance`` -- the zone's grade rule, the
@@ -537,9 +548,9 @@ def facts_for(
     court, lane = (drawing or {}).get("court"), (drawing or {}).get("lane")
     key = (tlid, json.dumps(ring), required, json.dumps(court), json.dumps(lane), classes, tuple(streets),
            round(standoff_ft, 3), beside, None if lot is None else lot.wkb, _terrain_key(terrain), yards_key,
-           None if entrance is None else (entrance[0].section, entrance[1], entrance[2]),
+           yard_rule, county, entrance,
            None if drive is None else ("drive", drive_key),
-           None if exposure is None else exposure.section,
+           exposure,
            None if street_yards is None else tuple(street_lines),
            round(fit_miss_ft, 3), round(paved_miss_ft, 3))
     if key in _CACHE:

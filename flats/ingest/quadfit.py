@@ -12833,6 +12833,9 @@ def drive_inputs(s: Screened) -> dict[str, Any]:
             how["lines"], how["streets"], how["width_ft"], s.fit.angle_deg, lot_line_buffer_ft(s.rules),
             s.rules.get("parking_lot_line_buffer_binds") is True, strip_reaches_lane(s.rules),
             tuple(map(tuple, (s.drawing or {}).get("drive") or ())),
+            # What the planted strip's lines are read off (:func:`_strip_lines`).
+            here.edges, tuple(getattr(here, "strip_free", ()) or ()), getattr(s, "street_edges", None),
+            tuple(map(tuple, here.access or ())),
         )
     return dict(drive=drive, drive_key=drive_key)
 
@@ -17830,8 +17833,11 @@ def stair_yards_of(s: Screened, here: QuadfitLot | None = None) -> StairYards | 
         names = [*names, *more]
     rule = ", ".join(dict.fromkeys(names)) or "none"
     # Which setbacks each count keeps in each reading: two readings cutting
-    # the same set of grounds for different counts are two keys.
-    key = (s.rules.jurisdiction, s.rules.zone, wide_key, strict_key, street_key)
+    # the same set of grounds for different counts are two keys. And the
+    # grounds themselves: the same setbacks cut a corner lot otherwise with
+    # each street a front than under a named one (FOLLOWUPS 310).
+    key = (s.rules.jurisdiction, s.rules.zone, wide_key, strict_key, street_key,
+           tuple((k, g.wkb) for k, g in cut.items()))
     return StairYards(ground, key, rule, strict, street)
 
 
@@ -18335,6 +18341,7 @@ def terrain_at(raw: Path) -> Any:
 def _work_chunk(rows: list[dict[str, Any]]) -> list[dict[str, Any]]:
     out: list[dict[str, Any]] = []
     for row in rows:
+        foundation_cap.forget()
         lot = lot_from_row(row, _WORKER["rules"].layers, _WORKER["corridors"])
         lot = with_steep(lot, _WORKER.get("terrain"))
         for s in screen_lot(
