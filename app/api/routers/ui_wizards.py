@@ -10,6 +10,7 @@ from __future__ import annotations
 
 import io
 import json
+import logging
 import uuid as _uuid_mod
 from decimal import Decimal
 from typing import Any
@@ -54,6 +55,8 @@ from app.services.milestones import (
     clear_project_timeline,
     create_milestone_chain,
 )
+
+logger = logging.getLogger(__name__)
 
 router = APIRouter(include_in_schema=False, dependencies=[Depends(require_own_deal)])
 
@@ -1608,6 +1611,23 @@ async def finish_deal_setup(
     return None
 
 
+async def _om_alternates_after_setup(session: AsyncSession, model: Scenario, user: User | None) -> None:
+    """A deal made step by step from an OM that prints several sets of
+    numbers (FOLLOWUPS 268 slice 3): the sets not picked become alternate
+    scenarios now that setup is done. Redis down or nothing parked: nothing."""
+    try:
+        import redis as _redis_sync  # type: ignore
+
+        r = _redis_sync.from_url(settings.redis_url, decode_responses=True)
+        from app.services.om_build import make_parked_alternates  # noqa: PLC0415
+
+        await session.flush()
+        async with session.begin_nested():  # a half-made copy is rolled back
+            await make_parked_alternates(session, model, user, r)
+    except Exception as exc:  # the deal itself is set up; the alternates are extra
+        logger.warning("OM alternates for %s not made: %s", model.id, exc)
+
+
 @router.post("/ui/models/{model_id}/setup/complete")
 async def deal_setup_wizard_complete(
     request: Request,
@@ -1619,11 +1639,11 @@ async def deal_setup_wizard_complete(
     if model is None or not await _model_in_user_org(session, request, model_id):
         return HTMLResponse("Not found", status_code=404)
     form = await request.form()
-    err = await finish_deal_setup(
-        session, model, await _get_user(session, request), health_thresholds(form),
-    )
+    user = await _get_user(session, request)
+    err = await finish_deal_setup(session, model, user, health_thresholds(form))
     if err:
         return HTMLResponse(err, status_code=400)
+    await _om_alternates_after_setup(session, model, user)
 
     await session.commit()
 

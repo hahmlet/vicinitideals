@@ -1788,7 +1788,6 @@ async def create_deal_copy(
     copied row (milestone trigger chains, module windows, junction windows,
     use-line source module + eligibility whitelist, float-earnings parent +
     routing milestones, fee-basis rows) is remapped onto the clone's rows."""
-    import copy as _copy
     source = await session.get(Scenario, deal_id)
     if source is None:
         return HTMLResponse("<p class='text-muted'>Deal not found.</p>", status_code=404)
@@ -1796,7 +1795,37 @@ async def create_deal_copy(
     user = await _get_user(session, request)
     form = await request.form()
     variant_name = str(form.get("name", "")).strip() or f"{source.name} (Copy)"
-    selected_project_ids = set(form.getlist("project_ids"))
+    new_deal = await copy_scenario(
+        session, source, name=variant_name, user=user,
+        selected_project_ids=set(form.getlist("project_ids")),
+    )
+    await session.commit()
+    # Phase 3e: land on the Underwriting tab of the new variant so the user
+    # sees the rolled-up view (with every project's staleness dot lit) and
+    # knows to click Compute before any per-project edits.
+    return RedirectResponse(
+        url=f"/models/{new_deal.id}/builder?view=underwriting",
+        status_code=303,
+    )
+
+
+async def copy_scenario(
+    session: AsyncSession,
+    source: Scenario,
+    *,
+    name: str,
+    user: Any,
+    selected_project_ids: set[str] | None = None,
+) -> Scenario:
+    """The variant copy itself (see ``create_deal_copy``), without committing:
+    a new Scenario under the same Deal, every row remapped onto the clone's.
+    Also used by the OM build for its alternate scenarios (FOLLOWUPS 268
+    slice 3). ``selected_project_ids`` (str ids) copies only those projects."""
+    import copy as _copy
+
+    deal_id = source.id
+    variant_name = name
+    selected_project_ids = selected_project_ids or set()
 
     # New Scenario under same top-level Deal. Factory in Scenario-only mode;
     # Project + OperationalInputs creation happens in the clone loop below.
@@ -1979,14 +2008,8 @@ async def create_deal_copy(
             capital_module_id=_remap_id(t.capital_module_id, module_id_map),
         ))
 
-    await session.commit()
-    # Phase 3e: land on the Underwriting tab of the new variant so the user
-    # sees the rolled-up view (with every project's staleness dot lit) and
-    # knows to click Compute before any per-project edits.
-    return RedirectResponse(
-        url=f"/models/{new_deal.id}/builder?view=underwriting",
-        status_code=303,
-    )
+    await session.flush()
+    return new_deal
 
 
 @router.post("/ui/deals/{deal_id}/new-project", response_class=HTMLResponse)
