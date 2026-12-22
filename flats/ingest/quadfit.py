@@ -258,7 +258,7 @@ from flats.ingest.flatter import (
     _no_worse,
     flatter_checked,
 )
-from flats.ingest import door_spot, load_rows, passing_plan, porch, side_drive, stair_slide
+from flats.ingest import door_spot, load_rows, passing_plan, pdx_behind, porch, side_drive, stair_slide
 from flats.ingest.normalize import zone_for
 from flats.ingest.turned import turned_checked
 from flats.ingest.wall_openings import wall_opening_gap, wall_openings_checked
@@ -8654,6 +8654,11 @@ def _front_drives(s: Screened, lot: QuadfitLot, plan: Mapping[str, Any]) -> tupl
     where none is drawn the drive :func:`flats.score.paper.drive_width` asks."""
     from flats.fit.front_drive import corridors
 
+    own = pdx_behind.drives_of(plan)
+    if own is not None:
+        # The court stood behind the building from every street: its one
+        # drive, proven (:mod:`flats.ingest.pdx_behind`).
+        return own
     return corridors(plan, lot.lot_geom, angle_deg=s.fit.angle_deg, **_drive_lines(s, lot))
 
 
@@ -12486,7 +12491,7 @@ def _screen_lot_once(
                 )
             # A lowest-class driveway off a corner lot whose named front is
             # the quieter street comes off the front (Steph 2026-10-05).
-            plan_got = measured_access(got, plan_edges, front)
+            plan_got = pdx_behind.access(got, measured_access(got, plan_edges, front))
             # A street class nobody measured: the driveway is tried off each
             # street and the worse answer kept (FOLLOWUPS 49(c)).
             other_got = unknown_access(got, plan_edges, front)
@@ -12666,6 +12671,12 @@ def _screen_lot_once(
         # clear, if the fit lists such a spot.
         won = passing_plan.spot_checked(
             won, lot, fitter, terrain, rules=rules, policy=policy, relief=relief,
+            step_deg=step_deg, roads=roads,
+        )
+        # Only on the second screen of a Gateway or East Corridor plan YELLOW
+        # on where its parking stands (FOLLOWUPS 312).
+        won = pdx_behind.checked(
+            won, lot, terrain, rules=rules, policy=policy, relief=relief,
             step_deg=step_deg, roads=roads,
         )
         # The drive lane kept off the lot lines that are not streets
@@ -13060,7 +13071,10 @@ def foundation_checked(
         if spare is not None and _colour_rank(answer) < _GREEN_RANK:
             kept = passed(*spare)
             answer = kept if _colour_rank(kept) == _GREEN_RANK else dataclasses.replace(answer, spare=kept)
-        return answer
+        # Gateway and East Corridor: the court behind the building from every
+        # street (FOLLOWUPS 312; :mod:`flats.ingest.pdx_behind`).
+        with reading(rows, street):
+            return pdx_behind.placed(answer, again=again, cap=lambda y: _capped(y, terrain), worse=_worse)
 
     out: list[Screened] = []
     for design, s in zip(designs, got):
