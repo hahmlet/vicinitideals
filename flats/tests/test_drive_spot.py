@@ -292,3 +292,34 @@ def test_a_part_past_a_streets_end_too_short_for_the_apron_stays_unread() -> Non
     answer, why = ds.read_lot(edges, [0.0], network, cmap, ds.rules_for(HILLSBORO), each=each)
     assert answer != ds.CLEAR, why
     assert not ds.cut_frontages(each)
+
+
+# --- the drive shown (FOLLOWUPS 318) ------------------------------------------
+
+#: The whole front clear, an intersection at its west end needing 60 ft.
+AT = (((FRONT,), ds.CLEAR, ((0.0, 60.0),), None),)
+
+
+def test_the_drive_the_row_shows_is_held_to_the_spacing(corpus, policies) -> None:  # noqa: F811
+    # The lane at 78 stands; the strip's route, the drive the row draws, runs
+    # out at 10, inside the 60 ft.
+    s = _plan(corpus, policies, lane_x=78, at=AT)
+    assert quadfit.drive_spot_checked(s, s.lot) is s
+    def routed(x: float, building=None):
+        route = {"building": building or s.drawing["building"], "drive": _box(shapely.box(x, 0, x + 12, 20))}
+        return dataclasses.replace(s, drawing={**s.drawing, quadfit.STRIP_ROUTE_KEY: route})
+
+    assert _held(quadfit.drive_spot_checked(routed(10), s.lot))
+    stands = routed(70)
+    assert quadfit.drive_spot_checked(stands, s.lot) is stands
+    # A route past a building since moved is not shown, and not read.
+    old = routed(10, building=[[0, 0], [1, 0], [1, 1], [0, 0]])
+    assert quadfit.drive_spot_checked(old, s.lot) is old
+
+
+def test_a_route_that_stands_does_not_clear_a_drive_that_does_not(corpus, policies) -> None:  # noqa: F811
+    # Down only: the drive the other checks read still has to stand.
+    s = _plan(corpus, policies, lane_x=10, at=AT)
+    route = {"building": s.drawing["building"], "drive": _box(shapely.box(70, 0, 82, 20))}
+    s = dataclasses.replace(s, drawing={**s.drawing, quadfit.STRIP_ROUTE_KEY: route})
+    assert _held(quadfit.drive_spot_checked(s, s.lot))
