@@ -30,6 +30,7 @@ from flats.tests.test_drive_strip_firsttry import COURT, RING, _door, _routed_pa
 from flats.tests.test_driveway_lot_line import _drawn_gap, _screened
 from flats.tests.test_frontage_caps import OREGON_CITY, _screen
 from flats.tests.test_quadfit_bridge import corpus  # noqa: F401  (fixture)
+from flats.tests.test_rel21b_read_fixes import _loop, _yellow, green  # noqa: F401  (fixture)
 from flats.tests.test_round2_rulings import check
 
 pytestmark = pytest.mark.unit
@@ -81,6 +82,20 @@ def test_the_front_yards_paving_is_a_share_of_its_land() -> None:
     run = shapely.box(50, 0, 80, 20)
     assert kept_plan.yard_paved_pct(lot, front, building, [lane], run) == pytest.approx((12.0, 42.0))
     assert kept_plan.yard_paved_pct(lot, front, shapely.box(5, 0, 85, 25), [lane]) is None
+
+
+def test_the_run_to_a_street_a_hair_off_square_is_the_lanes_own() -> None:
+    """22E17CC01000 (Gladstone): a street a tenth of a degree off the lane's
+    end is nearest at the lane's corner, and the run was read half a lane to
+    one side, over the building; no slide of the plan was ever sound."""
+    lot, building = shapely.box(0, 0, 60, 150), shapely.box(20, 10, 45, 90)
+    lane = shapely.box(8, 10, 20, 90)
+    plan = kept_plan.read(_drawing(building, shapely.box(8, 90, 45, 137), lane))
+    run = kept_plan.run_in(plan, lot, [(0.0, 0.1, 60.0, 0.0)], tol_ft=0.5)
+    assert run.bounds[0] == pytest.approx(8.0) and run.bounds[2] == pytest.approx(20.0)
+    assert run.intersection(building).area < 0.1
+    # The street stops short of the lane: the run leaves the lot beside it.
+    assert kept_plan.run_in(plan, lot, [(30.0, 0.0, 60.0, 0.0)], tol_ft=0.5) is None
 
 
 def test_a_yard_over_the_cap_only_at_the_most_is_held_not_passed() -> None:
@@ -208,3 +223,33 @@ def test_with_no_way_round_the_steps_the_drawing_is_left() -> None:
     room, _ = _over_the_steps(14.0)
     assert fc.DRIVE_RING not in room
     assert any(h["hits"] == fc.DRIVE for h in room["hits"])
+
+
+# --- a picture moved never costs the colour -----------------------------------------
+
+
+def test_a_slid_plan_not_green_gives_way_to_the_plan_as_first_drawn(green, monkeypatch) -> None:  # noqa: F811
+    moved = dataclasses.replace(_yellow(green), slid=True)
+    out, asked = _loop(monkeypatch, moved, green)
+    assert asked == [False] and out is green
+    out, asked = _loop(monkeypatch, dataclasses.replace(green, slid=True), _yellow(green))
+    assert asked == [] and out.signed.colour.value == "green"
+
+
+def test_a_placement_slid_while_the_steps_were_tried_counts_too(green, monkeypatch) -> None:  # noqa: F811
+    """1S128AB05000 (Beaverton): the first plan's drive needed no slide; the
+    spot its steps passed at did, and slid the steps found no room."""
+    first = _yellow(green)
+    out, asked = _loop(monkeypatch, first, green)
+    assert asked == [] and out is first
+
+    def tried(lot, design, s, *, stood, **kw):
+        stood["a spot"] = dataclasses.replace(s, slid=True)
+        return s
+
+    asked = []
+    monkeypatch.setattr(q, "_screen_lot_plain", lambda *a, **k: asked.append(q._STRIP_PLACING.get()) or [green])
+    monkeypatch.setattr(q, "_foundation_one", tried)
+    (out,) = q.foundation_checked(first.lot, [first.design], [first], rules=None, policy=None, relief=None,
+                                  step_deg=30.0, roads=None, terrain=object())
+    assert asked and out.signed.colour.value == "green"
