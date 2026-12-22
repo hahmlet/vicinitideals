@@ -17629,20 +17629,27 @@ def _kept_ground(s: Screened, lot: QuadfitLot) -> LotFacts:
     return facts
 
 
+def _row_ft(s: Screened) -> float:
+    """The width across the court ``s``'s row of stalls paves."""
+    across = court_across(s.design, s.rules, s.lot.facts.alley, corner=s.lot.facts.corner, fix=_fix(s.fit))
+    return max(across.width_ft, across.lane_ft)
+
+
 def _fed_ends(s: Screened, plan: kept_plan.KeptPlan, rows: Sequence[Any]) -> list[Any]:
     """The ground ``s``'s row takes standing at an end of a court fed across a
     side yard, the way out to its side street or alley with it, for each end
-    that meets one (:func:`flats.fit.kept_plan.fed_ends`)."""
+    that meets one (:func:`flats.fit.kept_plan.fed_ends`); where the plan
+    draws its drive, the row at each end of the places that drive reaches."""
     if s.lot.edges is None:
         return []
-    across = court_across(s.design, s.rules, s.lot.facts.alley, corner=s.lot.facts.corner, fix=_fix(s.fit))
+    if plan.drive is not None:
+        met = [r for r in kept_plan.row_spots(plan, rows, _row_ft(s)) if r.distance(plan.drive) <= 1.0]
+        return [met[0], met[-1]] if met else []
     fed_from = [
         (e.x1, e.y1, e.x2, e.y2) for e in s.lot.edges.edges
         if e.alley or e.cls in (EdgeClass.front, EdgeClass.street_side)
     ]
-    return kept_plan.fed_ends(
-        plan, rows, s.lot.lot_geom, fed_from, max(across.width_ft, across.lane_ft)
-    )
+    return kept_plan.fed_ends(plan, rows, s.lot.lot_geom, fed_from, _row_ft(s))
 
 
 def _paved_facts(
@@ -17653,11 +17660,15 @@ def _paved_facts(
     yard_paved_pct`): the row of stalls, the lane and the drive drawn, and at
     the most the drive on to the street too. A plan drawn with no lane is
     read on its row alone: its drive is no wider than the one the check
-    counts already. Of the ways to stand the row the least paving serves."""
+    counts already. Of the ways to stand the row the least paving serves,
+    anywhere across a court fed over a side yard, whose drawn width is only
+    the room it may stand in."""
     import shapely
 
     assert s.facts is not None
-    plan, rows, _ = got
+    plan, rows, band = got
+    if band and plan.lane is None:
+        rows = tuple(kept_plan.row_spots(plan, rows, _row_ft(s)))
     edges = s.lot.edges
     run = plan.drive
     if run is None and plan.lane is not None:

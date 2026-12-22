@@ -89,11 +89,17 @@ def test_a_court_fed_off_a_side_street_paves_its_row_and_not_the_room_it_stands_
     assert len(ends) == 1
     assert ends[0].intersection(lot).area == pytest.approx((36 + 10) * 43, abs=1.0)
     assert ends[0].intersection(at(shapely.box(-10, 25, 43, 68))).area == pytest.approx(0.0, abs=0.5)
-    ((_, band),) = kept_plan.paved(plan, rows, whole_band=True, ends=ends)
+    ((_, band, _),) = kept_plan.paved(plan, rows, whole_band=True, ends=ends)
     assert band is ends[0]
     assert kept_plan.fed_ends(plan, rows, lot, [], 36.0) == []
     ((_, band),) = kept_plan.paved(plan, rows, whole_band=True)
     assert band.intersection(lot).area == pytest.approx(100 * 43, abs=1.0)
+    # Nor is the room paving in a street yard: PCC 33.266.120.C.1.b's share is
+    # the row's where it stands clear of the yard, not the court's drawn there.
+    spots = kept_plan.row_spots(plan, rows, 36.0)
+    assert len(spots) == 45 and all(s.area == pytest.approx(36 * 43, abs=1.0) for s in spots)
+    clear = at(shapely.box(0, 25, 60, 68))
+    assert any(clear.buffer(0.1).covers(s) for s in spots)
 
 
 def test_the_front_yards_paving_is_a_share_of_its_land() -> None:

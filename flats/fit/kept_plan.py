@@ -40,6 +40,8 @@ LINE_MIN_FT = 1.0
 #: The shortest piece of a front line whose bearing is read as the street's
 #: (:func:`yard_paved_pct`), feet.
 FRONTAGE_MIN_FT = 15.0
+#: How far apart the places of :func:`row_spots` are, feet.
+SPOT_FT = 1.0
 
 Line = tuple[float, float, float, float]
 
@@ -164,6 +166,21 @@ def run_in(plan: KeptPlan, lot: Any, lines: Iterable[Line], *, tol_ft: float) ->
     return max(pieces, key=lambda g: g.area, default=Polygon()) if len(pieces) else Polygon()
 
 
+def row_spots(plan: KeptPlan, rows: Sequence[Any], row_ft: float) -> list[Any]:
+    """The places a row ``row_ft`` wide may stand across a court fed over a
+    side yard, whose drawn width is the room it may stand in (:func:`fed_ends`),
+    :data:`SPOT_FT` apart, both ends included."""
+    x0, _, x1, _ = plan.court_up.bounds
+    wide = min(row_ft, x1 - x0)
+    spare = x1 - x0 - wide
+    lefts = [x0 + i * SPOT_FT for i in range(math.ceil(spare / SPOT_FT))] + [x1 - wide]
+    out = []
+    for row in rows:
+        _, y0, _, y1 = affinity.rotate(row, plan.turn_deg, origin=(0.0, 0.0)).bounds
+        out += [plan.world(shapely.box(left, y0, left + wide, y1)) for left in lefts]
+    return out
+
+
 def fed_ends(plan: KeptPlan, rows: Sequence[Any], lot: Any, fed_from: Iterable[Line], row_ft: float) -> list[Any]:
     """For a court fed across a side yard with no drive drawn: the ground its
     stalls and aisle take, ``row_ft`` wide at an end of the court drawn, with
@@ -197,12 +214,12 @@ def paved(
 ) -> list[tuple[Any, ...]]:
     """What each way of standing the row takes off the lot, the building with
     it: the row, the lane on to the row past the standoff, and the drive
-    where the plan draws one. A court fed across a side yard with no drive
-    drawn paves the row at either of its ``ends`` (:func:`fed_ends`), or,
-    where neither is known to meet a street or an alley, its whole depth band
+    where the plan draws one. A court fed across a side yard paves the row
+    at either of its ``ends`` (:func:`fed_ends`), or, where none is given and
+    no drive is drawn, so that neither is known to meet a street or an alley, its whole depth band
     from lot line to lot line, as :func:`flats.fit.draw.draw` reads it."""
-    if whole_band and ends and plan.lane_up is None and plan.drive is None:
-        return [(plan.building, end) for end in ends]
+    if whole_band and ends and plan.lane_up is None:
+        return [(plan.building, end, plan.drive) for end in ends]
     out: list[tuple[Any, ...]] = []
     for row in rows:
         if plan.lane_up is not None:
