@@ -312,3 +312,117 @@ def test_the_search_asks_the_drive_then_the_doors_then_the_drive_alone(corpus, p
     # None found: the plan as it came.
     monkeypatch.setattr(wall_openings, "stood_elsewhere", lambda *a, **k: None)
     assert de.spot_checked(s, lot, object(), object(), **how) is s
+
+
+# --- the plan mirrored --------------------------------------------------------
+
+
+def test_the_ground_read_half_a_turn_round_is_the_same_ground() -> None:
+    import numpy as np
+    import shapely
+
+    from flats.fit.rectangle import Fitter
+
+    ground = shapely.Polygon([(0, 0), (100, 3), (90, 60), (20, 80)])
+    fitter = Fitter(ground, (17.0, 60.0), res=1.0)
+    turned = fitter.turned()
+    assert [g.angle_deg for g in turned.grids] == [197.0, 240.0]
+    for was, now in zip(fitter.grids, turned.grids):
+        cells = np.diff(np.diff(was.integral, axis=0), axis=1)
+        assert np.array_equal(np.diff(np.diff(now.integral, axis=0), axis=1), cells[::-1, ::-1])
+        back = now.turned()
+        assert (back.minx, back.miny) == pytest.approx((was.minx, was.miny))
+
+
+def test_a_lane_in_the_side_yard_is_drawn_on_the_other_flank_too() -> None:
+    import shapely
+
+    from flats.designs.model import Orientation
+    from flats.fit.draw import draw
+    from flats.fit.rectangle import Fit, Fitter
+
+    # 87 ft of buildable ground, five more of side yard on either side: the
+    # building's 80 and the lane's 12 need the lane in one of them.
+    fitter = Fitter(shapely.box(5, 10, 92, 140), (0.0,), res=1.0)
+    fit = Fit(
+        fits=True, width_ft=80.0, depth_ft=25.0, best_depth_ft=130.0, slack_ft=65.0, angle_deg=0.0,
+        orientation=Orientation.width_facing, across_ft=87.0,
+    )
+
+    def lanes(on, angle):
+        how = dict(
+            width_ft=80.0, depth_ft=25.0, lane_ft=12.0, court_depth_ft=40.0, court_beyond_ft=40.0,
+            street=((0.0, 0.0, 97.0, 0.0),), lane_overlap_ft=5.0,
+        )
+        at = dataclasses.replace(fit, angle_deg=angle)
+        listing: list = []
+        draw(on, at, listing=listing, **how)
+        got = [draw(on, at, where=w, **how) for w in listing]
+        return {(round(d.lane.bounds[0]), round(d.lane.bounds[2])) for d in got}
+
+    one, other = lanes(fitter, 0.0), lanes(fitter.turned(), 180.0)
+    assert one == {(0, 12)}
+    assert other == {(85, 97)}
+
+
+def test_the_mirror_is_asked_only_where_the_lane_overlaps_a_side_yard(corpus, policies) -> None:  # noqa: F811
+    from flats.tests.test_court_end import _rules_with
+
+    class Turns:
+        def turned(self):
+            return "turned"
+
+    s = _plan(corpus, policies, lane_x=10, at=AT)
+    let = dataclasses.replace(s, rules=_rules_with(
+        s, parking_side_yard_allowed="lane", parking_side_prohibited=False, setback_side_ft=5.0,
+        parking_lot_line_buffer_ft=0.0,
+    ))
+    assert de.mirrored(let, Turns()) == "turned"
+    assert de.mirrored(let, None) is None
+    kept = dataclasses.replace(let, rules=_rules_with(let, parking_side_prohibited=True))
+    assert de.mirrored(kept, Turns()) is None
+    corner = dataclasses.replace(let.lot, facts=dataclasses.replace(let.lot.facts, corner=True))
+    assert de.mirrored(dataclasses.replace(let, lot=corner), Turns()) is None
+
+
+def test_a_mirrored_lane_keeps_on_the_lot_and_off_its_strip(corpus, policies) -> None:  # noqa: F811
+    import shapely
+
+    from flats.tests.test_court_end import _rules_with
+
+    s = _plan(corpus, policies, lane_x=10, at=AT)
+    x1 = max(e.x1 for e in s.lot.edges.edges if e.cls is EdgeClass.side)
+
+    def at(lane_right, **rules):
+        here = dataclasses.replace(s, rules=_rules_with(s, **rules))
+        lane = _box(shapely.box(lane_right - 12, 20, lane_right, 60))
+        return de.clear_of_side(here, s.lot, {**s.drawing, "lane": lane, "court": None})
+
+    assert at(x1, parking_lot_line_buffer_ft=0.0)
+    assert not at(x1 + 3, parking_lot_line_buffer_ft=0.0)
+    assert not at(x1 - 2, parking_lot_line_buffer_ft=5.0)
+    assert at(x1 - 5, parking_lot_line_buffer_ft=5.0)
+    # A strip that names the parking spaces only does not reach the lane.
+    assert at(x1 - 2, parking_lot_line_buffer_ft=5.0, parking_lot_line_buffer_lane=False)
+
+
+def test_one_search_routes_so_many_drives_and_none_twice(corpus, policies) -> None:  # noqa: F811
+    s = _plan(corpus, policies, lane_x=10, at=AT)
+    good = _plan(corpus, policies, lane_x=78, at=AT)
+    read = []
+
+    def missed(at, lot, lets):
+        read.append(at.drawing)
+        return quadfit.drive_spot_missed(at, lot, lets)
+
+    lot = de.asked(s.lot, dataclasses.replace(BY, missed=missed, routed=lambda at, lot: True))
+    ask = de.keeping(lambda at, drawn: True, s, lot)
+    assert not ask(s, s.drawing) and not ask(s, s.drawing)
+    assert len(read) == 1
+    for i in range(de.ROUTED_MAX - 1):
+        assert ask(s, {**good.drawing, "lane": good.drawing["lane"], "n": i})
+    # Past the cap a routed drive is not taken, though it would stand.
+    assert not ask(s, good.drawing)
+    straight = de.asked(s.lot, dataclasses.replace(BY, missed=missed, routed=lambda at, lot: False))
+    ask = de.keeping(lambda at, drawn: True, s, straight)
+    assert all(ask(s, good.drawing) for _ in range(de.ROUTED_MAX + 5))

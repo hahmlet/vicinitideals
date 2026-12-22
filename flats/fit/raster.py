@@ -72,6 +72,21 @@ class Grid:
     def cols(self) -> int:
         return int(self.integral.shape[1] - 1)
 
+    def turned(self) -> "Grid":
+        """The same cells read half a turn round: this grid at
+        ``angle_deg + 180``, its low column the other flank."""
+        s = self.integral
+        whole = s[-1, -1] - s[::-1, -1:] - s[-1:, ::-1] + s[::-1, ::-1]
+        ox, oy = self.origin
+        return Grid(
+            integral=whole,
+            minx=2.0 * ox - (self.minx + self.cols * self.res),
+            miny=2.0 * oy - (self.miny + self.rows * self.res),
+            res=self.res,
+            angle_deg=self.angle_deg + 180.0,
+            origin=self.origin,
+        )
+
     def _windows(self, d_cells: int, w_cells: int) -> np.ndarray | None:
         if d_cells < 1 or w_cells < 1 or d_cells > self.rows or w_cells > self.cols:
             return None

@@ -15,10 +15,12 @@ screened again, the whole way (:func:`replaced`), with this search asked for on
 the lot itself (:class:`DriveTry`, :func:`asked`). There a plan whose drive does not stand
 (:func:`stands`) is stood at another placement the fit lists, through the
 search every other re-placement shares (:func:`flats.ingest.wall_openings.
-stood_elsewhere`): the same building and court, the lane on either flank (the
-plan mirrored), slid along and back from the street, at each angle listed (so
+stood_elsewhere`): the same building and court, slid along and back from the street, at each angle listed (so
 facing the other street too), a side-street court only on a proven drive
-(:mod:`flats.ingest.side_drive`). Every later step that may stand the plan
+(:mod:`flats.ingest.side_drive`). Where none stands, the same is listed with
+the lane on the lot's other flank, the plan mirrored (:func:`mirrored`): an
+interior lot's lane overlaps a side yard, and the drawing puts it on one flank
+only. Every later step that may stand the plan
 again is held to the same drive (:func:`keeping`), and every check runs on the
 new spot as on any other.
 
@@ -48,7 +50,7 @@ The row's ``foundation_cap`` facts name the way taken (``drive_elsewhere``).
 Bounded: only a lot the check holds is searched; at most :data:`WAYS_MAX`
 more screens (three times that where a doubtful drive is read), each standing
 a plan elsewhere from the shared search's own capped listing, with the doors
-read at :data:`DOORS_MAX` placements at most; and none at all where no
+read at :data:`DOORS_MAX` placements at most and :data:`ROUTED_MAX` routed drives; and none at all where no
 frontage the code lets the drive use reads clear with room for one
 (:func:`worth_trying`).
 """
@@ -64,7 +66,7 @@ from flats.geom import driveway_spacing
 from flats.geom.edges import BEARING_CLUSTER_TOL_DEG, EdgeClass, bearing_delta
 from flats.geom.street_class import FRONT_ACCESS
 from flats.ingest import foundation_cap as fc
-from flats.ingest import passing_plan
+from flats.ingest import passing_plan, side_drive
 from flats.score import flags as flag_plan
 
 RULING = "Steph 2026-11-03, rulings.yaml 2026-11-03-green-plan-beats-yellow-preferred"
@@ -77,6 +79,14 @@ DRIVE_HELD = frozenset({DRIVE_FLAG, "DRIVEWAY_SPACING_UNREAD"})
 WAYS_MAX = 4
 #: Placements whose doors are read, at most, in one search.
 DOORS_MAX = 24
+#: Placements whose drive has to be routed over the lot (no straight run
+#: reaches a street: a raster search, a tenth of a second or more each)
+#: asked in one search, nearest the street first; past it such a placement is
+#: not taken. Straight drives are all asked.
+ROUTED_MAX = 40
+#: How far a mirrored lane or court may read past its line: the raster's cell
+#: and the drawing's one-decimal corners.
+SIDE_TOL_FT = 0.5
 
 
 @dataclasses.dataclass(frozen=True)
@@ -95,6 +105,9 @@ class DriveTry:
     #: Given a plan and the terrain, the test of whether the plan stood at
     #: another spot has its doors' steps clear there.
     doors: Callable[[Any, Any], Callable[[Any], bool]] | None = None
+    #: Whether a plan's drive has to be routed on a lot, no straight run
+    #: reaching a street (:func:`flats.ingest.quadfit.drive_needs_route`).
+    routed: Callable[[Any, Any], bool] | None = None
     #: The drive charged as a lane off the named front (:func:`fronted`).
     front: bool = False
 
@@ -201,6 +214,9 @@ def access(rules: Any, lot: Any, edges: Any, front: float | None) -> Any:
 
 # --- the plan ----------------------------------------------------------------
 
+#: What a drawing's drive is read from, but for the lot.
+_SPOT = ("building", "lane", "court", side_drive.KEY)
+
 
 def stands(s: Any, lot: Any, by: DriveTry) -> bool:
     """Whether ``s``'s drive -- the one drawn and the one shown -- stands
@@ -213,13 +229,33 @@ def stands(s: Any, lot: Any, by: DriveTry) -> bool:
 
 def keeping(keep: Callable[[Any, dict[str, Any]], bool], s: Any, lot: Any) -> Callable[[Any, dict[str, Any]], bool]:
     """``keep`` (a re-placement's own test of a spot), the drive's test asked
-    first where ``lot`` asks for a drive that stands; else ``keep`` itself."""
+    first where ``lot`` asks for a drive that stands; else ``keep`` itself.
+    A placement whose drive did not stand is not measured again in the same
+    search (its listings overlap), and at most :data:`ROUTED_MAX` routed
+    drives are measured in one."""
     by = getattr(lot, "drive_try", None)
     if by is None:
         return keep
+    missed: set[str] = set()
+    routes = 0
+
+    def drive_stands(at: Any, drawn: dict[str, Any]) -> bool:
+        nonlocal routes
+        here = dataclasses.replace(at, fit=s.fit, drawing=drawn)
+        spot = repr([drawn.get(k) for k in _SPOT])
+        if spot in missed:
+            return False
+        if by.routed is not None and by.routed(here, lot):
+            routes += 1
+            if routes > ROUTED_MAX:
+                return False
+        if stands(here, lot, by):
+            return True
+        missed.add(spot)
+        return False
 
     def both(at: Any, drawn: dict[str, Any]) -> bool:
-        return stands(dataclasses.replace(at, fit=s.fit, drawing=drawn), lot, by) and keep(at, drawn)
+        return drive_stands(at, drawn) and keep(at, drawn)
 
     return both
 
@@ -360,6 +396,52 @@ def _ways(s: Any, fronts: Sequence[float]) -> list[tuple[str, bool, float | None
     return ways[:WAYS_MAX]
 
 
+def mirrored(s: Any, fitter: Any) -> Any | None:
+    """``fitter`` turned so its listing stands the lane on the flank the
+    drawing never tries (:meth:`flats.fit.rectangle.Fitter.turned`); None
+    where both flanks are listed already: a corner lot's lane, and any lane
+    the code keeps out of the side yard, stands inside the buildable room."""
+    from flats.score import paper
+
+    plan, facts = s.drawing or {}, s.lot.facts
+    if fitter is None or facts.corner or not plan.get("lane"):
+        return None
+    if paper.side_yard_lane_overlap_ft(s.rules, paper.drive_width(s.rules, s.design.parking.lane_width_ft) or 0.0) <= 0:
+        return None
+    return fitter.turned()
+
+
+def clear_of_side(s: Any, lot: Any, drawn: dict[str, Any]) -> bool:
+    """Whether the lane and court ``drawn`` stand on the lot, and off its
+    side lines by the strip the code keeps there
+    (:func:`flats.score.paper.lot_line_buffer_ft`; the lane's only where the
+    strip reaches it). The fit charged one side yard for the lane's overlap;
+    the other flank's is read here, not taken as the same."""
+    from shapely.geometry import MultiLineString, Polygon
+
+    from flats.fit.front_drive import ground
+    from flats.score import paper
+
+    edges = s.lot.edges
+    if edges is None or lot.lot_geom is None:
+        return False
+    land = ground(lot.lot_geom, tuple((e.x1, e.y1, e.x2, e.y2) for e in edges.edges))
+    sides = [((e.x1, e.y1), (e.x2, e.y2)) for e in edges.edges if e.cls is EdgeClass.side and not e.alley]
+    if land is None:
+        return False
+    for key in ("lane", "court"):
+        ring = drawn.get(key)
+        if not ring:
+            continue
+        shape = Polygon(ring)
+        if shape.difference(land.buffer(SIDE_TOL_FT)).area > SIDE_TOL_FT:
+            return False
+        strip = paper.lot_line_buffer_ft(s.rules) if key == "court" or paper.strip_reaches_lane(s.rules) else 0.0
+        if sides and shape.distance(MultiLineString(sides)) < strip - SIDE_TOL_FT:
+            return False
+    return True
+
+
 def spot_checked(
     s: Any,
     lot: Any,
@@ -389,16 +471,18 @@ def spot_checked(
     if stands(s, lot, by) or not worth_trying(s, lot, by):
         return s
 
-    def stood(keep: Callable[[Any, dict[str, Any]], bool]) -> Any | None:
+    def stood(keep: Callable[[Any, dict[str, Any]], bool], on: Any = fitter) -> Any | None:
         # (:func:`keeping`, inside the search, asks the drive first.)
         return stood_elsewhere(
-            s, lot, fitter, terrain, keep, rules=rules, policy=policy, relief=relief,
+            s, lot, on, terrain, keep, rules=rules, policy=policy, relief=relief,
             step_deg=step_deg, roads=roads, court_anywhere=True, side_fed=True,
         )
 
-    moved = None
+    moved, read = None, None
     if terrain is not None and by.doors is not None:
         clear = by.doors(s, terrain)
+        # How many placements the drive stands at, counted as their doors are
+        # asked: with none, the same listing holds none the second time.
         read = 0
 
         def doors_clear(at: Any, drawn: dict[str, Any]) -> bool:
@@ -407,12 +491,16 @@ def spot_checked(
             return read <= DOORS_MAX and clear(dataclasses.replace(at, fit=s.fit, drawing=drawn))
 
         moved = stood(doors_clear)
-    if moved is None:
+    if moved is None and read != 0:
         moved = stood(lambda at, drawn: True)
+    if moved is None:
+        other = mirrored(s, fitter)
+        if other is not None:
+            moved = stood(lambda at, drawn: clear_of_side(s, lot, drawn), other)
     return s if moved is None else moved
 
 
 __all__ = [
-    "DRIVE_HELD", "DriveTry", "KEY", "RULING", "access", "asked", "fronted", "keeping", "may_clear", "passes",
-    "replaced", "spot_checked", "stands", "street_lets", "worth_trying",
+    "DRIVE_HELD", "DriveTry", "KEY", "RULING", "access", "asked", "clear_of_side", "fronted", "keeping", "may_clear",
+    "mirrored", "passes", "replaced", "spot_checked", "stands", "street_lets", "worth_trying",
 ]

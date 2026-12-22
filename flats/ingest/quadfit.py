@@ -8623,6 +8623,18 @@ def _front_drives(s: Screened, lot: QuadfitLot, plan: Mapping[str, Any]) -> tupl
     return corridors(plan, lot.lot_geom, angle_deg=s.fit.angle_deg, **_drive_lines(s, lot))
 
 
+def drive_needs_route(s: Screened, lot: QuadfitLot) -> bool:
+    """Whether ``s``'s drive has to be routed over the lot: its way in is not
+    drawn, and no straight run of it meets a street line across its width
+    (:func:`flats.fit.front_drive.straight`)."""
+    from flats.fit.front_drive import straight
+
+    plan = s.drawing or {}
+    if plan.get(side_drive.KEY) or not plan.get("fits"):
+        return False
+    return not straight(plan, lot.lot_geom, angle_deg=s.fit.angle_deg, **_drive_lines(s, lot))
+
+
 def _drive_lines(s: Screened, lot: QuadfitLot) -> dict[str, Any]:
     """What :func:`flats.fit.front_drive.corridors` reads of the lot: all
     its classified lines, the ones a car may come in from (street lines,
@@ -10376,7 +10388,9 @@ def screen_lot(
     # check passes (FOLLOWUPS 318).
     got = drive_elsewhere.replaced(
         lot, got,
-        by=drive_elsewhere.DriveTry(missed=drive_spot_missed, ranks=street_line_ranks, doors=_doors_clear),
+        by=drive_elsewhere.DriveTry(
+            missed=drive_spot_missed, ranks=street_line_ranks, doors=_doors_clear, routed=drive_needs_route,
+        ),
         run=lambda here, design: next(
             (
                 s for s in screen_lot(
