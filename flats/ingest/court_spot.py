@@ -44,6 +44,10 @@ or colour moves. Where that finds none, the building is screened the other way
 round, broadside for end-on, on the same terms
 (:func:`flats.ingest.turned.turned_checked`).
 
+A court off a rear alley has no drive to draw; a spot for it is taken only
+where the screen's own checks read the court as reached from the alley there
+(:func:`on_rear_alley`).
+
 A through lot is left alone: whether a court facing its back street is YELLOW
 or RED waits on Steph (FOLLOWUPS 142).
 
@@ -83,6 +87,32 @@ def searching() -> Iterator[None]:
         yield
     finally:
         _SEARCHING.reset(token)
+
+
+def off_rear_alley(s: Any) -> bool:
+    """Whether ``s``'s court is reached from its rear alley: no lane drawn,
+    the court behind the building."""
+    if not s.lot.facts.alley_at_rear or s.fit.beside or s.fit.column:
+        return False
+    return not (s.drawing or {}).get("lane")
+
+
+def on_rear_alley(s: Any, drawn: dict[str, Any]) -> bool:
+    """Whether the court of ``drawn`` is reached from the rear alley, as the
+    screen's own two checks read it: the alley its aisle, the court against
+    the alley's stretch (:func:`flats.ingest.quadfit.court_off_stretch`), or
+    a court with its own aisle whose aisle meets the alley
+    (:func:`flats.ingest.quadfit.court_end_source`). False where neither
+    applies: nothing then read how a car gets in."""
+    from flats.ingest import quadfit as q
+
+    if drawn.get("lane"):
+        return False
+    here = dataclasses.replace(s, drawing=drawn)
+    if q.alley_stretch(s.lot, s.design, s.rules, s.envelope, s.fit) is not None:
+        return not q.court_off_stretch(here)
+    feed = q.court_end_feed(here)
+    return feed is not None and feed[0] == "rear alley" and q.court_end_source(here) is None
 
 
 def through_lot(lot: Any) -> bool:
@@ -196,7 +226,8 @@ def court_yard_placed(
 
     moved = stood_elsewhere(
         s, lot, fitter, terrain, keep, rules=rules, policy=policy, relief=relief,
-        step_deg=step_deg, roads=roads, side_fed=True,
+        step_deg=step_deg, roads=roads, side_fed=True, across=True,
+        way_in=on_rear_alley if off_rear_alley(s) else None,
     )
     return s if moved is None else dataclasses.replace(moved, door_moved=True)
 
@@ -234,5 +265,7 @@ __all__ = [
     "court_spot_checked",
     "court_yard_placed",
     "held_on_court_alone",
+    "off_rear_alley",
+    "on_rear_alley",
     "through_lot",
 ]

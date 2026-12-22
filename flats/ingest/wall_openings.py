@@ -281,6 +281,8 @@ def stood_elsewhere(
     court_anywhere: bool = False,
     keep_max: int | None = None,
     side_fed: bool = False,
+    across: bool = False,
+    way_in: Callable[[Any, dict[str, Any]], bool] | None = None,
 ) -> Any | None:
     """The plan stood at another placement the fit lists, one ``keep`` takes
     (``keep(at, drawn)``: ``s`` at the listed angle, and the drawing there),
@@ -305,17 +307,25 @@ def stood_elsewhere(
     step over the band a few feet off a side line), and then with the
     placements whose court stands in a yard too. The court finally drawn is
     read by :func:`flats.ingest.quadfit.court_yard_checked` either way.
+    ``across`` asks for the second of those listings, never the third.
+
+    ``way_in`` is the caller's own proof that a court no lane and no side
+    street feeds is reached where it is drawn (a court off a rear alley:
+    :mod:`flats.ingest.court_spot`); where given it takes the place of the
+    drive's.
 
     ``keep`` is asked nearest the street first, only as far down the listing
     as the verifying needs; ``keep_max`` bounds how many placements it is
     asked of in a listing, for a ``keep`` that reads the ground
     (:mod:`flats.ingest.passing_plan`). None asks every one."""
     passes = ((False, False), (False, True), (True, True)) if court_anywhere else ((False, False),)
+    if across and not court_anywhere:
+        passes = ((False, False), (False, True))
     for anywhere, sweep in passes:
         got = _stood_listed(
             s, lot, fitter, terrain, keep, rules=rules, policy=policy, relief=relief,
             step_deg=step_deg, roads=roads, court_anywhere=anywhere, across_sweep=sweep,
-            keep_max=keep_max, side_fed=side_fed,
+            keep_max=keep_max, side_fed=side_fed, way_in=way_in,
         )
         if got is not None:
             return got
@@ -338,6 +348,7 @@ def _stood_listed(
     across_sweep: bool,
     keep_max: int | None = None,
     side_fed: bool = False,
+    way_in: Callable[[Any, dict[str, Any]], bool] | None = None,
 ) -> Any | None:
     """:func:`stood_elsewhere` over one listing: the clear courts only, or
     (``court_anywhere``) every court; the lattice, or (``across_sweep``) it
@@ -351,7 +362,7 @@ def _stood_listed(
     drawing = s.drawing or {}
     if not (drawing.get("fits") and not drawing.get("tight")):
         return None
-    if not (drawing.get("lane") or side_fed) or not side_drive.moves(s):
+    if way_in is None and (not (drawing.get("lane") or side_fed) or not side_drive.moves(s)):
         return None
     street = q._street_lines(lot)
     if not street:
@@ -393,7 +404,10 @@ def _stood_listed(
             break
         # A side street's drive is proven first: quick next to ``keep``, which
         # then reads the plan with its drive.
-        if not drawn.get("lane"):
+        if way_in is not None:
+            if not way_in(at, drawn):
+                continue
+        elif not drawn.get("lane"):
             proven = side_drive.with_way_in(drawn, at, street)
             if proven is None:
                 continue
