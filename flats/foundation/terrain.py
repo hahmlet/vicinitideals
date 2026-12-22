@@ -22,6 +22,8 @@ from collections.abc import Callable
 from pathlib import Path
 from typing import Any
 
+from flats.fit.dem_window import elevations
+
 CRS_WORKING = "EPSG:2913"
 FT_PER_M = 3.28084
 PAD_FT = 120.0  # _z_reader's window round the footprint
@@ -68,7 +70,7 @@ class Dem:
         win = from_bounds(*bounds, transform=ds.transform).round_offsets().round_lengths()
         if win.width < 1 or win.height < 1:
             return None
-        a = ds.read(1, window=win, boundless=True, fill_value=np.nan, masked=False).astype(np.float64)
+        a = elevations(ds, win)
         nodata = ds.nodata
         if nodata is not None and not (isinstance(nodata, float) and math.isnan(nodata)):
             a[a == nodata] = np.nan
