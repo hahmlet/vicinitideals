@@ -159,10 +159,13 @@ class Slot:
     started: float = 0.0
     #: A tail copy of a chunk another slot is running.
     copy: bool = False
-    #: What its worker holds of its own, in GB, when it last said (0 until it has).
+    #: What its worker holds resident, in GB, when it last said (0 until it has),
+    #: on the footing a lot's peak is booked on: what is shared counts in both.
     rss: float = 0.0
-    #: The lots of its chunk it had finished when it last said.
+    #: The lots of its chunk it had finished when it last said ...
     finished: int = 0
+    #: ... and when the one it is screening was first seen running.
+    lot_since: float = 0.0
     #: Asked what it holds; the answer has not come back yet.
     metering: bool = False
     #: Another chunk ran on its machine during any part of its chunk.
@@ -184,7 +187,7 @@ class Event:
     - ``failed``: setting it up raised; ``text`` says why.
     - ``error``: screening a lot raised; ``text`` says why.
     - ``memory``: the answer to :meth:`Backend.meter`; ``free_gb``, ``rss``
-      (what the worker holds of its own), ``chunk_n`` and ``finished`` (how
+      (what the worker holds resident), ``chunk_n`` and ``finished`` (how
       many lots of that chunk it has done) filled in where it could read them.
     """
 
@@ -232,6 +235,8 @@ class PoolReport:
     tail_copies: int = 0
     cross_checked: int = 0
     mismatches: list[int] = field(default_factory=list)
+    #: Machine -> slots working on a chunk, on average over the run.
+    busy: dict[str, float] = field(default_factory=dict)
 
     def meta(self) -> dict[str, Any]:
         return {
@@ -242,6 +247,7 @@ class PoolReport:
             "tail_copies": self.tail_copies,
             "tail_copies_cross_checked": self.cross_checked,
             "tail_copy_mismatches": self.mismatches,
+            "busy_slots_by_machine": {m: round(n, 2) for m, n in sorted(self.busy.items())},
         }
 
 
@@ -291,6 +297,9 @@ def run_pool(
     #: The most memory each machine of the pool has reported free.
     most_free: dict[str, float] = {}
     refused_nodes: set[str] = set()
+    #: (node, chunk number) -> the chunks in flight there when that chunk was
+    #: first held: once they have ended, no chunk behind it is started there.
+    let_by: dict[tuple[str, int], frozenset[int]] = {}
     deaths: dict[int, int] = {}
     #: Lots whose worker died twice, the second time beside other chunks: each
     #: runs again with a machine to itself.
@@ -354,8 +363,8 @@ def run_pool(
             slot.metering = False
             if ev.rss is not None:
                 slot.rss = ev.rss
-            if slot.chunk is not None and ev.chunk_n == slot.chunk.n:
-                slot.finished = max(slot.finished, ev.finished)
+            if slot.chunk is not None and ev.chunk_n == slot.chunk.n and ev.finished > slot.finished:
+                slot.finished, slot.lot_since = ev.finished, clock()
             return
         if ev.kind == "ready":
             theirs = ev.stamp or {}
@@ -499,6 +508,35 @@ def run_pool(
             return []
         return [k for k, c in enumerate(waiting) if node == roomiest or not (c.solo or lone(c))]
 
+    def look(node: str, idle_gb: float) -> int | None:
+        """The waiting chunk a slot on ``node`` holding ``idle_gb`` may start
+        now, as a position in ``waiting``.
+
+        Chunks behind a heavy one that does not fit yet are started only
+        until the chunks that were in flight there when it was first held
+        have ended. Then the machine empties until it fits: its turn comes
+        however wrong the booked times are (FOLLOWUPS 320)."""
+        # A running chunk is weighed by what its unfinished lots may still
+        # reach less what its worker already holds: the machine's free
+        # memory has that taken off already (FOLLOWUPS 265). The idle
+        # slot's own holding counts toward the chunk it takes.
+        here = [x for x in slots.values() if x.node == node and x.chunk is not None]
+        now = clock()
+        busy = [replace(x.chunk.left(x.finished), rss=x.rss,
+                        left_s=x.chunk.seconds_left(x.finished, now - x.lot_since)) for x in here]
+        # A slot still setting up has yet to take its own baseline.
+        setting_up = sum(1 for x in slots.values() if x.node == node and not x.ready)
+        reserve = batch_mod.reserve_for(busy) + MACHINE_RESERVE_GB + setting_up * batch_mod.NEED_BASE_GB
+        offer = offered(node, [x.chunk for x in here])
+        heavy = next((k for k, i in enumerate(offer) if waiting[i].heavy), None)
+        turn = None if heavy is None else (node, waiting[offer[heavy]].n)
+        if turn in let_by and let_by[turn].isdisjoint(x.chunk.n for x in here):
+            offer = offer[: heavy + 1]
+        k = choose([waiting[i] for i in offer], busy, free_gb=free.get(node), idle_gb=idle_gb, reserve_gb=reserve)
+        if turn is not None and (k is None or k > heavy):
+            let_by.setdefault(turn, frozenset(x.chunk.n for x in here))
+        return None if k is None else offer[k]
+
     def dispatch() -> None:
         while waiting:
             idle = [s for s in slots.values() if s.ready and s.chunk is None]
@@ -506,22 +544,12 @@ def run_pool(
                 return
             started = False
             for s in sorted(idle, key=lambda x: x.rss):
-                # A running chunk is weighed by what its unfinished lots may still
-                # reach less what its worker already holds: the machine's free
-                # memory has that taken off already (FOLLOWUPS 265). The idle
-                # slot's own holding counts toward the chunk it takes.
-                here = [x for x in slots.values() if x.node == s.node and x.chunk is not None]
-                busy = [replace(x.chunk.left(x.finished), rss=x.rss) for x in here]
-                # A slot still setting up has yet to take its own baseline.
-                setting_up = sum(1 for x in slots.values() if x.node == s.node and not x.ready)
-                reserve = batch_mod.reserve_for(busy) + MACHINE_RESERVE_GB + setting_up * batch_mod.NEED_BASE_GB
-                offer = offered(s.node, [x.chunk for x in here])
-                k = choose([waiting[i] for i in offer], busy, free_gb=free.get(s.node), idle_gb=s.rss,
-                           reserve_gb=reserve)
+                k = look(s.node, s.rss)
                 if k is None:
                     continue
-                chunk = waiting.pop(offer[k])
-                s.chunk, s.started, s.copy, s.finished = chunk, clock(), False, 0
+                here = [x for x in slots.values() if x.node == s.node and x.chunk is not None]
+                chunk = waiting.pop(k)
+                s.chunk, s.started, s.copy, s.finished, s.lot_since = chunk, clock(), False, 0, clock()
                 s.shared = bool(here)
                 for x in here:
                     x.shared = True
@@ -558,7 +586,7 @@ def run_pool(
             idle.remove(target)
             chunk = s.chunk
             copied.add(chunk.n)
-            target.chunk, target.started, target.copy = chunk, now, True
+            target.chunk, target.started, target.copy, target.finished, target.lot_since = chunk, now, True, 0, now
             here = [x for x in slots.values() if x.node == target.node and x.chunk is not None and x is not target]
             target.shared = bool(here)
             for x in here:
@@ -575,6 +603,8 @@ def run_pool(
         last_grow = clock()
         last_ready = clock()
         last_meter = clock()
+        began = last_look = clock()
+        busy_for: dict[str, float] = {}
         meter = getattr(backend, "meter", None)
         while waiting or running:
             if meter is not None and clock() - last_meter >= meter_every:
@@ -585,6 +615,10 @@ def run_pool(
                 last_meter = clock()
             dispatch()
             tail()
+            for s in slots.values():
+                if s.chunk is not None:
+                    busy_for[s.machine] = busy_for.get(s.machine, 0.0) + clock() - last_look
+            last_look = clock()
             for ev in backend.events(poll):
                 on_event(ev)
             if any(s.ready for s in slots.values()):
@@ -598,6 +632,7 @@ def run_pool(
                 grow()
                 last_grow = clock()
         clean = True
+        report.busy = {m: t / max(clock() - began, 1e-9) for m, t in busy_for.items()}
     finally:
         for s in list(slots.values()):
             backend.kill(s)
@@ -624,13 +659,15 @@ def _import(path: str) -> Callable[..., Any]:
 
 
 def held_gb(pid: int | str = "self") -> float:
-    """What a process holds of its own, in GB: its resident set less the pages
-    it shares (libraries, Ray's object store). 0 where it cannot be read, which
-    weighs its chunk as still to come, the cautious side."""
+    """What a process holds resident, in GB. 0 where it cannot be read, which
+    weighs its chunk as still to come, the cautious side.
+
+    A lot's peak on the pool is its worker's whole resident set, so what a
+    running chunk may still grow into is read off the whole of what its worker
+    holds. Until FOLLOWUPS 320 it was read off the worker's own part, which
+    booked the 0.16 GB of shared libraries to every chunk a second time."""
     rss = batch_mod._rss_mb(pid)
-    if rss is None:
-        return 0.0
-    return max(0.0, (rss - batch_mod._shared_mb(pid)) / 1024)
+    return 0.0 if rss is None else rss / 1024
 
 
 class _Screener:
