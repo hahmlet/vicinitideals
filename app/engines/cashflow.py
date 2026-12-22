@@ -3788,8 +3788,10 @@ def _release_cap_escrows(
     in the month the loan is paid off (``_payoff_row``): what was paid in
     (the escrow's yearly fee up to that month, and its share of the fees
     raised at closing on a converting loan) less the caps it bought, one each
-    time a cap ran out before then (app/engines/variable_rate.py). Nothing
-    when the escrow was spent. Mutates the rows; returns the total."""
+    time a cap ran out before then, a cap bought for less than a full term
+    at its share of a full cap (``replacement_cost``,
+    app/engines/variable_rate.py). Nothing when the escrow was spent.
+    Mutates the rows; returns the total."""
     total = ZERO
     if not cash_flow_rows:
         return total
@@ -3808,8 +3810,10 @@ def _release_cap_escrows(
             (_to_decimal(li.net_amount) for li in line_item_rows
              if li.label == label and li.period <= row.period), ZERO,
         ) + _prefunded_fee_amount(m, phases, only_label=_VR_ESCROW_LABEL)
-        renewals = terms.renewals_before(row.period - _loan_start_abs_month(m, phases))
-        left = _q(paid_in - Decimal(renewals) * terms.cap_cost(principal))
+        loan_months = row.period - _loan_start_abs_month(m, phases)
+        renewals = terms.renewals_before(loan_months)
+        caps_cost = _q(terms.replacement_cost(principal, loan_months))
+        left = _q(paid_in - caps_cost)
         if left < ONE:
             continue
         row.net_cash_flow = _q(_to_decimal(row.net_cash_flow) + left)
@@ -3820,7 +3824,7 @@ def _release_cap_escrows(
             f"{loan}{_CAP_ESCROW_RELEASE_SUFFIX}", left,
             {"phase": row.period_type.value, "direction": "inflow", "detail": "cap_escrow_released",
              "capital_module_id": str(getattr(m, "id", "")), "paid_in": str(_q(paid_in)),
-             "caps_bought": renewals},
+             "caps_bought": renewals, "caps_cost": str(caps_cost)},
         ))
         total += left
     return total

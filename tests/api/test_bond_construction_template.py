@@ -371,7 +371,10 @@ async def test_the_senior_bonds_can_float_under_a_rate_cap(
     assert caps_bought == (sale_period - 1) // 60 and caps_bought >= 1
     paid_in = D(back[0].adjustments["paid_in"])
     assert paid_in > sum(v for _p, v in escrow)                     # the months before payments began count
-    assert abs(D(str(back[0].net_amount)) - (paid_in - caps_bought * cap)) < 1
+    # A cap bought for less than five years costs its share (FOLLOWUPS 321).
+    caps_cost = D(back[0].adjustments["caps_cost"])
+    assert (caps_bought - 1) * cap < caps_cost <= caps_bought * cap + 1
+    assert abs(D(str(back[0].net_amount)) - (paid_in - caps_cost)) < 1
 
     # The index rises a quarter point a year for three years and is then held
     # by the cap: same bonds, same pay-down, more interest from the second year.
