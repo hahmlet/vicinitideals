@@ -5907,12 +5907,15 @@ class Screened:
     #: alley's other plan, the strip read again or the building turned has.
     spare: "Screened | None" = None
     #: Whether :func:`strip_drive_placed` stood this plan elsewhere to keep
-    #: the planted strip, or :func:`driveway_lot_line_placed` slid it, or
-    #: :func:`paving_placed` stood it elsewhere (FOLLOWUPS 319).
-    #: :func:`foundation_checked` then also reads the plan as first drawn,
-    #: whole, where the moved one is not GREEN on its doors (rel21b move
-    #: read, finding 2).
+    #: the planted strip. :func:`foundation_checked` then also reads the plan
+    #: as first drawn, whole, where the moved one is not GREEN on its doors
+    #: (rel21b move read, finding 2).
     strip_moved: bool = False
+    #: Whether :func:`driveway_lot_line_placed` slid this plan to draw the gap
+    #: it is credited with, or :func:`paving_placed` stood it elsewhere
+    #: (FOLLOWUPS 319). Read again as first drawn the same way, and where a
+    #: placement tried for the steps' room was slid too.
+    slid: bool = False
     #: Whether :mod:`flats.ingest.door_spot` stood this plan elsewhere (its
     #: doors toward a street, or its side-street court's end to the street).
     #: :func:`foundation_checked` then also reads the plan as first drawn,
@@ -9520,8 +9523,8 @@ def driveway_lot_line_placed(
     drawn slid (FOLLOWUPS 319: 156 GREENs showed a drive nearer the side line
     than the code allows): the placement nearest the one drawn, at the same
     angle, whose drawn lane clears it (:func:`_stood_nearby`), marked
-    (:attr:`Screened.strip_moved`) so a plan not GREEN there is read again as
-    first drawn; where there is none it is left as it is. Never colours
+    (:attr:`Screened.slid`) so a plan not GREEN there is read again as first
+    drawn; where there is none it is left as it is. Never colours
     anything itself: the check at the end of the chain
     (:func:`driveway_lot_line_checked`) reads whatever plan stands then.
     Called before the glass check, so the walls it measures stand where the
@@ -9546,7 +9549,7 @@ def driveway_lot_line_placed(
             s, lot, fitter, terrain, drive_gap_kept, rules=rules, policy=policy, relief=relief,
             step_deg=step_deg, roads=roads,
         )
-        return s if near is None else dataclasses.replace(near, strip_moved=True)
+        return s if near is None else dataclasses.replace(near, slid=True)
     from flats.ingest.wall_openings import stood_elsewhere
 
     for floor in floors:
@@ -10876,7 +10879,7 @@ _STRIP_PLACING: contextvars.ContextVar[bool] = contextvars.ContextVar("strip_pla
 def strip_placing_off() -> Iterator[None]:
     """Screen with no plan stood elsewhere for its planted strip, slid off a
     lot line it is credited with clearing, or stood elsewhere for its paving
-    (:attr:`Screened.strip_moved`)."""
+    (:attr:`Screened.strip_moved`, :attr:`Screened.slid`)."""
     token = _STRIP_PLACING.set(False)
     try:
         yield
@@ -13012,12 +13015,15 @@ def foundation_checked(
     (:attr:`Screened.strip_moved`) that is not GREEN after all of that is
     read again as first drawn: screened whole with no strip move and put
     through all of the above, and that answer kept where its colour is the
-    better (rel21b move read, finding 2). A plan :mod:`flats.ingest.door_spot`
+    better (rel21b move read, finding 2); so is one slid to draw its drive's
+    gap, here or at a placement tried above (:attr:`Screened.slid`). A plan :mod:`flats.ingest.door_spot`
     stood elsewhere (:attr:`Screened.door_moved`) is read again as first
     drawn the same way. Each answer is one plan's own.
     """
     if terrain is None:
         return got
+
+    slid: list[bool] = []
 
     def answered(design: Design, s: Screened) -> Screened:
         used: list[bool] = []
@@ -13110,6 +13116,7 @@ def foundation_checked(
                     x, again=again, cap=lambda y: _capped(y, terrain), worse=_worse,
                 )
 
+        slid.extend(True for x in (s, *stood.values()) if getattr(x, "slid", False))
         answer = passed(answer, rows, street)
         if spare is not None and _colour_rank(answer) < _GREEN_RANK:
             kept = passed(*spare)
@@ -13118,8 +13125,9 @@ def foundation_checked(
 
     out: list[Screened] = []
     for design, s in zip(designs, got):
+        slid.clear()
         answer = answered(design, s)
-        if getattr(s, "strip_moved", False) and _colour_rank(answer) < _GREEN_RANK:
+        if (getattr(s, "strip_moved", False) or slid) and _colour_rank(answer) < _GREEN_RANK:
             # The plan stood elsewhere for its planted strip and not GREEN
             # there: the plan as first drawn is read too, whole -- screened
             # again with no strip move, every check and the doors' searches
@@ -17712,7 +17720,7 @@ def paving_placed(
         s, lot, fitter, terrain, lambda at, drawn: _paving_clear(at, lot, drawn), rules=rules, policy=policy,
         relief=relief, step_deg=step_deg, roads=roads, keep_max=KEEP_MAX,
     )
-    return s if moved is None else dataclasses.replace(moved, strip_moved=True)
+    return s if moved is None else dataclasses.replace(moved, slid=True)
 
 
 def _frontage_clear(s: Screened, drawn: dict[str, Any]) -> bool:
