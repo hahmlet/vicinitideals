@@ -8763,16 +8763,58 @@ def drive_spot_checked(s: Screened, lot: QuadfitLot) -> Screened:
     elsewhere run this pass on each spot they try); YELLOW is the cautious
     answer. A lot whose reading does not clear, or not shown GREEN, is not
     asked."""
+    if not _shown_green(s) or not driveway_spacing.spot_asked(tuple(lot.driveway_spacing_at or ())):
+        return s
+    off = drive_spot_missed(s, lot)
+    if not off:
+        return s
+    flag = flag_plan.Flag(
+        DRIVE_SPOT,
+        flag_plan.LOT,
+        screen_mod.DRIVEWAY_SPACING_UNREAD,
+        source=(
+            "the driveway spacing clears only at spots the drawn plan's drive does not stand on (another "
+            "frontage, another stretch of the frontage -- a street beside part of it, "
+            f"{driveway_spacing.PARTIAL_RULING}, or a lot line past a street's end -- or too near an "
+            "intersection): "
+            + "; ".join(dict.fromkeys(off))
+        ),
+    )
+
+    def ask(x: Screening) -> Screening:
+        code = screen_mod.DRIVEWAY_SPACING_UNREAD
+        reasons = x.reasons if code in x.reasons else (*x.reasons, code)
+        triage = Triage.yellow if x.triage is Triage.green else x.triage
+        flags = x.flags if any(f.code == flag.code for f in x.flags) else (*x.flags, flag)
+        return dataclasses.replace(x, triage=triage, reasons=reasons, flags=flags)
+
+    return dataclasses.replace(s, screening=ask(s.screening), signed=ask(s.signed))
+
+
+def drive_spot_missed(s: Screened, lot: QuadfitLot) -> tuple[str, ...]:
+    """Why no drive of ``s``'s plan stands where ``lot``'s driveway spacing
+    clears (:func:`drive_spot_checked`), in words; empty where one does.
+
+    The drive the row shows must stand as well as the one the checks read:
+    where the planted strip's drive was routed over the lot
+    (:data:`STRIP_ROUTE_KEY`), :func:`shown_drawing` puts that route in the
+    drive's place, and it may meet the street somewhere else (FOLLOWUPS
+    318)."""
+    off = _drive_spot_missed_on(s, lot, s.drawing)
+    if not off and s.drawing and STRIP_ROUTE_KEY in s.drawing:
+        off = _drive_spot_missed_on(s, lot, shown_drawing(s.drawing))
+    return off
+
+
+def _drive_spot_missed_on(
+    s: Screened, lot: QuadfitLot, plan: Mapping[str, Any] | None
+) -> tuple[str, ...]:
+    """:func:`drive_spot_missed` of one drawing."""
     import shapely
     from shapely.geometry import LineString, Polygon
 
-    if not _shown_green(s):
-        return s
     each = tuple(lot.driveway_spacing_at or ())
-    if not driveway_spacing.spot_asked(each):
-        return s
     whole_clear = any(got[1] == driveway_spacing.CLEAR and not (len(got) > 3 and got[3]) for got in each)
-    plan = s.drawing
     lines = _drive_lines(s, lot)
     off: list[str] = []
     runs: tuple[Any, ...] = ()
@@ -8814,29 +8856,9 @@ def drive_spot_checked(s: Screened, lot: QuadfitLot) -> Screened:
                 )
                 missed.append(f"a drive meets the lot line {part.length:.0f} ft wide at ({c.x:.0f}, {c.y:.0f}) {where}")
             if not missed:
-                return s
+                return ()
             off.extend(missed)
-    flag = flag_plan.Flag(
-        DRIVE_SPOT,
-        flag_plan.LOT,
-        screen_mod.DRIVEWAY_SPACING_UNREAD,
-        source=(
-            "the driveway spacing clears only at spots the drawn plan's drive does not stand on (another "
-            "frontage, another stretch of the frontage -- a street beside part of it, "
-            f"{driveway_spacing.PARTIAL_RULING}, or a lot line past a street's end -- or too near an "
-            "intersection): "
-            + "; ".join(dict.fromkeys(off))
-        ),
-    )
-
-    def ask(x: Screening) -> Screening:
-        code = screen_mod.DRIVEWAY_SPACING_UNREAD
-        reasons = x.reasons if code in x.reasons else (*x.reasons, code)
-        triage = Triage.yellow if x.triage is Triage.green else x.triage
-        flags = x.flags if any(f.code == flag.code for f in x.flags) else (*x.flags, flag)
-        return dataclasses.replace(x, triage=triage, reasons=reasons, flags=flags)
-
-    return dataclasses.replace(s, screening=ask(s.screening), signed=ask(s.signed))
+    return tuple(off)
 
 
 STREET_THROUGH = "MEASURE-STREET-THROUGH-LOT"
@@ -13658,7 +13680,8 @@ def _ring_of_shape(shape: Any) -> tuple[tuple[float, float], ...] | None:
 
 #: The drawing's key for the drive :func:`strip_drawn_reading` routed over the
 #: lot to keep the planted strip, with the building it was routed past; the
-#: row stores it as the drive (:func:`shown_drawing`). No check reads it.
+#: row stores it as the drive (:func:`shown_drawing`), and the drive's spot is
+#: read there too (:func:`drive_spot_missed`).
 STRIP_ROUTE_KEY = "strip_route"
 
 
@@ -13682,8 +13705,8 @@ def _with_route(s: Screened, lot: QuadfitLot, got: StripDrawn | None, tol: float
 def shown_drawing(drawing: Mapping[str, Any] | None) -> Mapping[str, Any] | None:
     """``drawing`` as the row stores it: where the strip's drive was routed
     over the lot past this building (:data:`STRIP_ROUTE_KEY`), that route is
-    the drive drawn, not the one the rest of the screen drew. Display only:
-    every check has read the plan by then."""
+    the drive drawn, not the one the rest of the screen drew. For the row, and
+    for :func:`drive_spot_missed`, which reads the drive shown too."""
     if not drawing or STRIP_ROUTE_KEY not in drawing:
         return drawing
     route = drawing[STRIP_ROUTE_KEY] or {}
