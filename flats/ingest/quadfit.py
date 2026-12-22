@@ -17629,7 +17629,7 @@ def _kept_ground(s: Screened, lot: QuadfitLot) -> LotFacts:
     return facts
 
 
-def _row_ft(s: Screened) -> float:
+def _drawn_row_ft(s: Screened) -> float:
     """The width across the court ``s``'s row of stalls paves."""
     across = court_across(s.design, s.rules, s.lot.facts.alley, corner=s.lot.facts.corner, fix=_fix(s.fit))
     return max(across.width_ft, across.lane_ft)
@@ -17643,13 +17643,13 @@ def _fed_ends(s: Screened, plan: kept_plan.KeptPlan, rows: Sequence[Any]) -> lis
     if s.lot.edges is None:
         return []
     if plan.drive is not None:
-        met = [r for r in kept_plan.row_spots(plan, rows, _row_ft(s)) if r.distance(plan.drive) <= 1.0]
+        met = [r for r in kept_plan.row_spots(plan, rows, _drawn_row_ft(s)) if r.distance(plan.drive) <= 1.0]
         return [met[0], met[-1]] if met else []
     fed_from = [
         (e.x1, e.y1, e.x2, e.y2) for e in s.lot.edges.edges
         if e.alley or e.cls in (EdgeClass.front, EdgeClass.street_side)
     ]
-    return kept_plan.fed_ends(plan, rows, s.lot.lot_geom, fed_from, _row_ft(s))
+    return kept_plan.fed_ends(plan, rows, s.lot.lot_geom, fed_from, _drawn_row_ft(s))
 
 
 def _paved_facts(
@@ -17668,7 +17668,7 @@ def _paved_facts(
     assert s.facts is not None
     plan, rows, band = got
     if band and plan.lane is None:
-        rows = tuple(kept_plan.row_spots(plan, rows, _row_ft(s)))
+        rows = tuple(kept_plan.row_spots(plan, rows, _drawn_row_ft(s)))
     edges = s.lot.edges
     run = plan.drive
     if run is None and plan.lane is not None:
