@@ -12426,7 +12426,7 @@ def _screen_lot_once(
                 )
             # A lowest-class driveway off a corner lot whose named front is
             # the quieter street comes off the front (Steph 2026-10-05).
-            plan_got = measured_access(got, plan_edges, front)
+            plan_got = pdx_behind.access(got, measured_access(got, plan_edges, front))
             # A street class nobody measured: the driveway is tried off each
             # street and the worse answer kept (FOLLOWUPS 49(c)).
             other_got = unknown_access(got, plan_edges, front)

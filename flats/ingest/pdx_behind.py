@@ -83,8 +83,10 @@ REASON = "FACT_UNOBSERVED"
 KEY = "pdx_behind"
 RULING = passing_plan.RULING
 
-#: Steps the building and the court are slid in, feet.
+#: Steps the building is slid in, feet, and the most places tried along each
+#: frame before the steps are widened (a lot of an acre or more).
 STEP_FT = 4.0
+PLACES_MAX = 900
 #: How far off the building's back the court may stand, feet past the
 #: standoff its own depth already holds.
 BACK_FT = (0.0, 4.0, 8.0, 12.0, 18.0, 24.0, 32.0, 40.0)
@@ -107,6 +109,24 @@ class BehindPass:
     stood: dict[Any, tuple[Any, ...]] = dataclasses.field(default_factory=dict)
 
 
+@dataclasses.dataclass(frozen=True)
+class Place:
+    """One placement: the two rectangles ``(x0, y0, x1, y1)`` in a frame
+    turned ``turn`` degrees, and the way the car turns in the court."""
+
+    rank: float
+    turn: float
+    building: tuple[float, float, float, float]
+    court: tuple[float, float, float, float]
+    fix: Any
+
+    def shapes(self) -> tuple[Any, Any]:
+        """The building and the court, on the ground."""
+        return tuple(  # type: ignore[return-value]
+            affinity.rotate(shapely.box(*b), self.turn, origin=(0.0, 0.0)) for b in (self.building, self.court)
+        )
+
+
 _PASS: contextvars.ContextVar[BehindPass | None] = contextvars.ContextVar("pdx_behind", default=None)
 
 
@@ -119,6 +139,17 @@ def behind_pass() -> Iterator[BehindPass]:
         yield got
     finally:
         _PASS.reset(token)
+
+
+def access(rules: Any, measured: Any) -> Any:
+    """The reading of ``corner_access_street`` the lot is screened with:
+    ``measured`` (:func:`flats.geom.street_class.measured_access`), but inside
+    the search the code's own ``rules``. ``measured`` reads a corner whose
+    front is the lower-classed street as fed by a lane down the building's
+    flank; here the court is fed off its end by a drive to whichever street is
+    the lowest-classed (:func:`flats.ingest.side_drive.named_lines` reads the
+    front's lines, its yard's paving cap asked), and no lane is drawn."""
+    return measured if _PASS.get() is None else rules
 
 
 def _key(drawn: Any) -> Any:
@@ -328,24 +359,25 @@ def _bearings(s: Any, lines: Sequence[Line]) -> list[float]:
     return out
 
 
-def _spots(lo: float, hi: float) -> np.ndarray:
+def _spots(lo: float, hi: float, step: float) -> np.ndarray:
     """Places from ``lo`` to ``hi``, each end taken."""
     if hi < lo:
         return np.array([])
-    return np.unique(np.append(np.arange(lo, hi, STEP_FT), hi))
+    return np.unique(np.append(np.arange(lo, hi, step), hi))
 
 
 def _corners(x0: np.ndarray, y0: np.ndarray, x1: np.ndarray, y1: np.ndarray) -> tuple[np.ndarray, np.ndarray]:
     return np.stack([x0, x1, x1, x0], -1), np.stack([y0, y0, y1, y1], -1)
 
 
-def candidates(s: Any, lot: Any) -> list[tuple[float, Any, Any, Any]]:
+def candidates(s: Any, lot: Any) -> list[Place]:
     """The placements whose court stands past the building's far face from
-    every street, ``(rank, building, court, fix)``, each building on the
-    ground the envelope leaves and each court on it too, at the frames
-    :func:`_bearings` names: the building nearest its front first, then the
-    court nearest it. Nothing here is a plan yet: the drive, the plan
-    district's own reading and every check are still to be asked."""
+    every street, each building on the ground the envelope leaves and each
+    court on it too, at the frames :func:`_bearings` names: the building
+    nearest its front first (never past the zone's maximum front setback,
+    :func:`flats.ingest.flatter._max_front_ft`), then the court nearest it.
+    Nothing here is a plan yet: the drive, the plan district's own reading and
+    every check are still to be asked."""
     lines = street_lines(s, lot)
     env = None if s.envelope is None else s.envelope.geom
     if env is None or env.is_empty or not lines or not s.drawing.get("building"):
@@ -356,14 +388,13 @@ def candidates(s: Any, lot: Any) -> list[tuple[float, Any, Any, Any]]:
     a, b = math.hypot(bx - ax, by - ay), math.hypot(cx - bx, cy - by)
     alley = bool(s.lot.facts.alley_at_rear)
     courts = _courts(s, alley)
+    from flats.ingest import flatter
     from flats.ingest import quadfit as q
 
     fronts = q._street_lines(s.lot) or lines
-    out: list[tuple[float, Any, Any, Any]] = []
+    most = flatter._max_front_ft(s, q._street_lines(s.lot))
+    out: list[Place] = []
     for turn in _bearings(s, lines):
-        def back(g: Any, turn: float = turn) -> Any:
-            return affinity.rotate(g, turn, origin=(0.0, 0.0))
-
         c, n = math.cos(math.radians(-turn)), math.sin(math.radians(-turn))
 
         def seg(ln: Line, c: float = c, n: float = n) -> Line:
@@ -376,7 +407,9 @@ def candidates(s: Any, lot: Any) -> list[tuple[float, Any, Any, Any]]:
         framed = [seg(ln) for ln in lines if math.hypot(ln[2] - ln[0], ln[3] - ln[1]) > 1.0]
         front = MultiLineString([[(p[0], p[1]), (p[2], p[3])] for p in (seg(ln) for ln in fronts)])
         for wide, deep in ((a, b), (b, a)):
-            xs, ys = _spots(x_lo, x_hi - wide), _spots(y_lo, y_hi - deep)
+            span = max(x_hi - x_lo - wide, 0.0) * max(y_hi - y_lo - deep, 0.0)
+            step = max(STEP_FT, math.sqrt(span / PLACES_MAX))
+            xs, ys = _spots(x_lo, x_hi - wide, step), _spots(y_lo, y_hi - deep, step)
             if not len(xs) or not len(ys):
                 continue
             gx, gy = (g.ravel() for g in np.meshgrid(xs, ys))
@@ -385,6 +418,11 @@ def candidates(s: Any, lot: Any) -> list[tuple[float, Any, Any, Any]]:
             if not len(gx):
                 continue
             near = shapely.distance(front, shapely.box(gx, gy, gx + wide, gy + deep))
+            if most is not None:
+                reach = near <= most + flatter.FRONT_TOL_FT
+                gx, gy, near = gx[reach], gy[reach], near[reach]
+                if not len(gx):
+                    continue
             # Each street's own direction into the lot, and how far off its
             # line the building's far face stands.
             bxs, bys = _corners(gx, gy, gx + wide, gy + deep)
@@ -422,13 +460,12 @@ def candidates(s: Any, lot: Any) -> list[tuple[float, Any, Any, Any]]:
                                         land, shapely.box(x0[at], y0[at], x0[at] + cw, y0[at] + ch)
                                     )]
                                     for i in at:
-                                        out.append((
-                                            float(near[i]) + (back_ft + max(end_ft, 0.0)) / 10.0,
-                                            back(shapely.box(gx[i], gy[i], gx[i] + wide, gy[i] + deep)),
-                                            back(shapely.box(x0[i], y0[i], x0[i] + cw, y0[i] + ch)),
-                                            fix,
+                                        gx0, gy0, cx0, cy0 = (float(v[i]) for v in (gx, gy, x0, y0))
+                                        out.append(Place(
+                                            float(near[i]) + (back_ft + max(end_ft, 0.0)) / 10.0, turn,
+                                            (gx0, gy0, gx0 + wide, gy0 + deep), (cx0, cy0, cx0 + cw, cy0 + ch), fix,
                                         ))
-    out.sort(key=lambda r: r[0])
+    out.sort(key=lambda p: p.rank)
     return out
 
 
@@ -437,11 +474,13 @@ def _ring(geom: Any) -> list[list[float]]:
 
 
 def _spread(found: list[Any], most: int) -> list[Any]:
-    """At most ``most`` of ``found``, spread over it, the first kept."""
+    """At most ``most`` of ``found``, in its order: the first half of them,
+    and as many again spread over the rest."""
     if len(found) <= most:
         return found
-    step = (len(found) - 1) / (most - 1)
-    return [found[round(i * step)] for i in range(most)]
+    first = most // 2
+    rest, step = found[first:], (len(found) - first - 1) / (most - first - 1)
+    return found[:first] + [rest[round(i * step)] for i in range(most - first)]
 
 
 def plans(s: Any, lot: Any) -> Iterator[tuple[Any, dict[str, Any], tuple[Any, ...], dict[str, Any]]]:
@@ -459,15 +498,20 @@ def plans(s: Any, lot: Any) -> Iterator[tuple[Any, dict[str, Any], tuple[Any, ..
         return  # a street of no class read: the lot keeps its YELLOW
     lines = street_lines(s, lot)
     doors_ok = not q.drawn_door_turned(s)
-    base = {k: v for k, v in s.drawing.items() if k not in ("lane", side_drive.KEY, "tight", "court_shape")}
-    from flats.ingest import flatter
+    faced: dict[Any, bool] = {}
 
-    front = q._street_lines(s.lot)
-    most = flatter._max_front_ft(s, front)
-    near = MultiLineString([[(x1, y1), (x2, y2)] for x1, y1, x2, y2 in front]) if front else None
-    for _, building, court, fix in _spread(candidates(s, lot), DRIVES_MAX):
-        if most is not None and near is not None and building.distance(near) > most + flatter.FRONT_TOL_FT:
-            continue
+    def turned(p: Place) -> bool:
+        """Whether the building there turns its doors from the street the
+        first plan's face: read once for each way it stands."""
+        x0, y0, x1, y1 = p.building
+        way = (round(p.turn, 3), x1 - x0 > y1 - y0)
+        if way not in faced:
+            faced[way] = q.drawn_door_turned(s, {**s.drawing, "building": _ring(p.shapes()[0])})
+        return faced[way]
+
+    base = {k: v for k, v in s.drawing.items() if k not in ("lane", side_drive.KEY, "tight", "court_shape")}
+    for place in _spread([p for p in candidates(s, lot) if not doors_ok or not turned(p)], DRIVES_MAX):
+        (building, court), fix = place.shapes(), place.fix
         ring = _ring(building)
         drawn: dict[str, Any] = {**base, "fits": True, "room": ring, "building": ring, "lane": None, "court": _ring(court)}
         fit = s.fit if alley else dataclasses.replace(s.fit, court_fix=tuple(fix) if any(fix) else None)
