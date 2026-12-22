@@ -12,6 +12,9 @@ sha=$1 base=$2 suites=$3
 export PATH=/root/.local/bin:$PATH UV_PYTHON=3.12 PYTHONUNBUFFERED=1
 # The container's own throwaway Postgres (fsync off); see lxc-apps/138-ci-runner.
 export TEST_DATABASE_URL=postgresql+asyncpg://test:test@localhost:5432/re_modeling_test
+# It is on this machine: encrypting each test's connections to it cost about a tenth
+# of the app suite (FOLLOWUPS 321). Both database drivers read this.
+export PGSSLMODE=disable
 export CI_LOCAL_APP_WORKERS=${CI_LOCAL_APP_WORKERS:-8}
 repo=/root/ci/repo
 wt=/root/ci/wt/${sha:0:12}

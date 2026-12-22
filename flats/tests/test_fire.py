@@ -48,6 +48,7 @@ from flats.score.screen import (  # noqa: E402
     screen,
 )
 from flats.score.slack import Verdict  # noqa: E402
+from flats.tests import corpus_memo  # noqa: E402
 
 # Portland holds a driveway-spacing rule (TRN-10.40 Table 1, FOLLOWUPS 227,
 # 2026-11-29): the fixture lots in this file are read clear of the corner.
@@ -777,8 +778,18 @@ def test_a_probe_that_reads_only_the_fit_draws_nothing_and_walks_no_hose(corpus,
 
 
 def _placement_retry_case(corpus, policies):
+    """The retry fixture. Screened once per run (FOLLOWUPS 321), each test getting its own
+    copy: call it before patching anything the screen reads."""
     from flats.fit.rectangle import Fitter
 
+    lot, s = corpus_memo.fresh(
+        "placement retry case", (), lambda: _placement_retry_screened(corpus, policies)
+    )
+    fitter = Fitter(s.envelope.geom, (s.fit.angle_deg,), ground=s.envelope.ground)
+    return lot, s, fitter
+
+
+def _placement_retry_screened(corpus, policies):
     row = _deep_lot(200.0, 240.0)
     row.update(jurisdiction="portland", zone="CE")
     lot = lot_from_row(row, corpus.layers)
@@ -787,8 +798,7 @@ def _placement_retry_case(corpus, policies):
     )
     assert s.drawing and s.drawing["fits"] and s.fit.angle_deg is not None
     assert s.envelope is not None
-    fitter = Fitter(s.envelope.geom, (s.fit.angle_deg,), ground=s.envelope.ground)
-    return lot, s, fitter
+    return lot, s
 
 
 @pytest.mark.parametrize("square", [True, False])

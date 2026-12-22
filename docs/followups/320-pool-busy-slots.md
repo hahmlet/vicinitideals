@@ -17,4 +17,6 @@ Steph 2026-12-21: optimise the scan so usage can be spent. Widens 299.
 Stopgap: laptops at 5 slots from rel27.
 
 ## Lanes
-pool-busy-320 (memory sharing, admission, giant lots); gate-speed-321 (test runner).
+pool-busy-320 (memory sharing, admission, giant lots); gate-speed-321 (test runner): DONE 48e2039f6, 52 -> 21 min; a pass now survives a bookkeeping rebase. Tests may run
+in any order now, so a failure seen only in the gate may be an order dependency. Not done: runner memory 12 -> 16 GB,
+`flats/fit/draw.py:_box_distance` speed-up (production, needs a bound).

@@ -33,6 +33,7 @@ Usage::
     python scripts/ci_local.py --local      # this PC even if the runner is up
     python scripts/ci_local.py --remote     # the runner or fail
     python scripts/ci_local.py --all        # every suite regardless of scope
+    python scripts/ci_local.py --rerun      # test again although this content has a pass
     python scripts/ci_local.py daily        # last daily GitHub run, red is loud
     python scripts/ci_local.py nightly      # FLATS nightly jobs: ok / STALE / unknown
     python scripts/ci_local.py check-push   # git pre-push hook (reads stdin)
@@ -44,6 +45,7 @@ worktree sees them. Stdlib only: the hook runs with whatever ``python`` is on PA
 from __future__ import annotations
 
 import argparse
+import hashlib
 import json
 import os
 import shutil
@@ -159,11 +161,67 @@ def covers(have: set[str], need: set[str]) -> bool:
     return need <= have
 
 
+def _diff_names(*revs: str) -> list[str] | None:
+    """Paths ``git diff`` names for these revisions; None when git could not answer.
+
+    ``--no-renames``: a code file moved under ``docs/`` must show its old path too, or
+    the move reads as bookkeeping.
+    """
+    got = subprocess.run(["git", "diff", "--name-only", "--no-renames", "-z", *revs],
+                         capture_output=True)
+    if got.returncode != 0:
+        return None
+    return [_norm(x) for x in got.stdout.decode("utf-8", "surrogateescape").split("\0") if x.strip()]
+
+
 def changed(base: str, head: str = "HEAD") -> list[str]:
-    out = git("diff", "--name-only", f"{base}...{head}", check=False)
-    if not out:
-        out = git("diff", "--name-only", base, head, check=False)
-    return [_norm(x) for x in out.splitlines() if x.strip()]
+    files = _diff_names(f"{base}...{head}") or _diff_names(base, head)
+    if files is None:
+        # Never "no files changed": an unanswered diff would read as nothing to test.
+        raise SystemExit(f"ci_local: git cannot compare {base} with {head} -- run git fetch, then try again.")
+    return files
+
+
+def tested_content(rev: str) -> str:
+    """One hash over every file of ``rev`` that is not bookkeeping: path, mode and blob.
+
+    Two commits with the same hash give every suite the same input, whatever their
+    history (a branch rebased over docs-only commits keeps its hash).
+    """
+    out = subprocess.run(["git", "ls-tree", "-r", "-z", "--full-tree", rev],
+                         capture_output=True, check=True).stdout
+    h = hashlib.sha256()
+    for entry in out.split(b"\0"):
+        if entry and side(entry.partition(b"\t")[2].decode("utf-8", "surrogateescape")) != "book":
+            h.update(entry + b"\0")
+    return h.hexdigest()
+
+
+def code_files(files: list[str]) -> list[str]:
+    return sorted({f for f in files if side(f) != "book"})
+
+
+def carried(content: str, files: list[str], need: set[str]) -> dict | None:
+    """The newest pass that already covers this exact content, or None.
+
+    ``files`` is what the push changes. The suites see only the content, but the firewall
+    also reads the list of changed files, so the pass must have checked every one of them
+    (more is fine: a breach is two files together, and fewer files hold fewer pairs).
+    Stamps older than FOLLOWUPS 321 hold neither field and never carry.
+    """
+    best = None
+    for path in stamp_dir().glob("*.json"):
+        st = load_stamp(path.stem)
+        if (
+            st is not None
+            and st.get("content") == content
+            and isinstance(st.get("code_files"), list)
+            and set(code_files(files)) <= set(st["code_files"])
+            and covers(set(st.get("suites", [])), need)
+            and (best is None or st.get("at", "") > best.get("at", ""))
+        ):
+            best = st
+    return best
 
 
 def flats_test_files(root: Path) -> list[str]:
@@ -178,14 +236,20 @@ def flats_test_files(root: Path) -> list[str]:
     return hits
 
 
+#: An idle worker takes tests off a busy one. xdist's default hands each worker long
+#: runs of neighbouring tests up front, so one that drew a file of slow tests kept the
+#: whole suite waiting on it for 9 minutes (FOLLOWUPS 321).
+SPREAD = ["--dist", "worksteal"]
+
+
 def commands(root: Path, base: str, need: set[str]) -> dict[str, list[str]]:
     uv = ["uv", "run", "--no-sync"]
     cmds = {
         "ruff": uv + ["ruff", "check", "app/", "tests/", "flats/", "scripts/"],
         "firewall": uv + ["python", "scripts/check_flats_firewall.py", "--base", base],
-        "flats": uv + ["pytest", "flats/tests", "-q", "-n", "auto", "-p", "no:cacheprovider"],
+        "flats": uv + ["pytest", "flats/tests", "-q", "-n", "auto", *SPREAD, "-p", "no:cacheprovider"],
         "quadfit": uv + ["pytest", "Lot Analysis/quadfit/tests", "-q", "-n", "auto",
-                         "-p", "no:cacheprovider"],
+                         *SPREAD, "-p", "no:cacheprovider"],
         "app_all": uv + ["pytest", "tests/", "-q", "-rs", "--timeout=300",
                          "--ignore=tests/e2e", "-p", "no:cacheprovider"],
     }
@@ -199,7 +263,7 @@ def commands(root: Path, base: str, need: set[str]) -> dict[str, list[str]]:
     if workers:
         for name in ("app_all", "app_flats"):
             if name in cmds:
-                cmds[name] += ["-n", workers]
+                cmds[name] += ["-n", workers, *SPREAD]
     return {k: v for k, v in cmds.items() if k in need}
 
 
@@ -267,6 +331,15 @@ def run_gate(args: argparse.Namespace) -> int:
         print(f"ci_local: {len(files)} changed file(s) vs {base}, all bookkeeping -- nothing to run.")
         write_stamp(head, need, {}, base, files)
         return 0
+    if not args.rerun:
+        st = carried(tested_content(head), files, need)
+        if st is not None:
+            if st["sha"] != head:
+                write_stamp(head, set(st["suites"]), {}, base, files, where=st.get("where", "pc"),
+                            carried_from=st.get("carried_from") or st["sha"])
+            print(f"ci_local: {head[:8]} is covered by the pass on {st['sha'][:8]} (identical outside "
+                  "bookkeeping) -- nothing to run; safe to push. (--rerun tests it again.)")
+            return 0
     runner = os.environ.get("CI_RUNNER", "ci-runner")
     if not args.local and runner_reachable(runner):
         print(f"ci_local: {head[:8]} vs {base} -- {len(files)} file(s); testing on {runner}: "
@@ -349,7 +422,7 @@ def report(name: str, rc: int, secs: float, log: Path) -> dict:
 
 
 def write_stamp(head: str, suites: set[str], secs: dict, base: str, files: list[str],
-                where: str = "pc") -> None:
+                where: str = "pc", carried_from: str | None = None) -> None:
     rec = {
         "sha": head,
         "where": where,
@@ -358,8 +431,13 @@ def write_stamp(head: str, suites: set[str], secs: dict, base: str, files: list[
         "base": base,
         "base_sha": git("rev-parse", base, check=False),
         "files": len(files),
+        # What a rebased twin of this commit is matched on (see carried()).
+        "content": tested_content(head),
+        "code_files": code_files(files),
         "at": datetime.now(timezone.utc).isoformat(timespec="seconds"),
     }
+    if carried_from:
+        rec["carried_from"] = carried_from
     (stamp_dir() / f"{head}.json").write_text(json.dumps(rec, indent=1), encoding="utf-8")
 
 
@@ -384,7 +462,8 @@ def check_push(_: argparse.Namespace) -> int:
         if remote_ref != "refs/heads/main" or local_sha == ZERO:
             continue
         base = remote_sha if remote_sha != ZERO else "origin/main"
-        need = suites_for(changed(base, local_sha))
+        pushed = changed(base, local_sha)
+        need = suites_for(pushed)
         if not need:
             print("ci_local: push is bookkeeping only -- no tests needed.")
             continue
@@ -397,9 +476,15 @@ def check_push(_: argparse.Namespace) -> int:
                 break
         ok = False
         if stamped is not None:
-            after = suites_for(changed(stamped["sha"], local_sha))
+            after = code_files(changed(stamped["sha"], local_sha))
             before = suites_for(changed(base, stamped["sha"]))
             ok = not after and covers(set(stamped["suites"]), before)
+        if not ok:
+            # A rebase over bookkeeping-only commits leaves the pass on the old commit,
+            # off this line: take it only for exactly the same tested content.
+            twin = carried(tested_content(local_sha), pushed, need)
+            if twin is not None:
+                stamped, ok = twin, True
         if ok:
             print(f"ci_local: push covered by the local pass on {stamped['sha'][:8]} "
                   f"({', '.join(stamped['suites']) or 'bookkeeping'}).")
@@ -559,6 +644,8 @@ def parser() -> argparse.ArgumentParser:
     ap.add_argument("--all", action="store_true", help="Run every suite regardless of scope.")
     ap.add_argument("--local", action="store_true", help="Test on this PC even if the runner is up.")
     ap.add_argument("--remote", action="store_true", help="Test on the runner or fail.")
+    ap.add_argument("--rerun", action="store_true",
+                    help="Test again even if this exact content already has a pass.")
     ap.add_argument("--here", action="store_true",
                     help="(runner side) run --suites in this checkout; no stamp.")
     ap.add_argument("--suites", default="", help="(with --here) comma-separated suites.")
