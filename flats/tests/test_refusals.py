@@ -571,7 +571,10 @@ pytestmark = pytest.mark.unit
 # "NOT ENCODED: 9.095(A)" comment is gone (-1, already encoded) and Sherwood's "READ AND NOT
 # ENCODED" comment over 16.92 Landscaping is new (+1): 322 -> 321 -> 322.
 # 2026-12-13 (rel20 pack): parallel-read-92 (+1) with parking-strips-36/-36b (-1 +1): 323.
-EXPECTED ={"notes": 162, "comments": 323, "tests": 21}
+# 323 -> 324 comments on 2026-12-21 (state-cutover-r27, FOLLOWUPS 249): the state layer's parity
+# note records that the townhouse-row parity on the split-plat path is not encoded; the city's own
+# figure stands there, the cautious side.
+EXPECTED ={"notes": 162, "comments": 324, "tests": 21}
 # 312 -> 314 comments on 2026-11-29 (rel14 pack): rel14-a's +2 and rel14-c's +2 summed.
 # 311 -> 312 comments on 2026-11-29 (rel14-a): Fairview RM/TOZ's comment records Table
 # 19.30.030.A row 2's overlay maximum lot size (4,500 sq ft) as not encoded -- no field holds it.
