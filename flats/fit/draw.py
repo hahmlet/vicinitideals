@@ -646,8 +646,8 @@ def _ways(
     if fitter is not None:
         masks = fitter.court_masks(grid, d_cells, w_cells, over_ft)
     else:
-        w = grid._windows(d_cells, w_cells)
-        masks = None if w is None else (w == d_cells * w_cells,) * 2
+        inside = grid.windows(d_cells, w_cells)
+        masks = None if inside is None else (inside, inside)
     if masks is None:
         return None
     return {(low, left): masks[0 if low else 1] for low in (True, False) for left in (True, False)}

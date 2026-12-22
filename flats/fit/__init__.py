@@ -1,7 +1,7 @@
 """Geometric fitment: can the pod's rectangle sit inside the buildable area.
 
 :mod:`angles` decides which rotations to try, :mod:`raster` turns an envelope
-into integral images, :mod:`rectangle` answers fit-and-by-how-much for a design.
+into rows of cells, :mod:`rectangle` answers fit-and-by-how-much for a design.
 Pure geometry — no zoning judgement, no verdict. Coverage caps, frontage
 minimums and orientation policy are applied downstream against these numbers.
 """
