@@ -2296,6 +2296,13 @@ pays which cost.
    costs: first use.
 4. Its affordable plan (§4, the property tax exemption overlay) restricts
    enough homes: **20% at 50%** of area median income or **40% at 60%**.
+   With the plan off, homes the analysis counts only after a rent cut
+   (verdict `exempt_cut`) are still rented at today's rents; when the homes
+   already under the limits would not meet the set-aside alone, the check
+   still passes but its notes say it rests on rent cuts the cash flow does
+   not make (`rents_not_cut` on the property; `PropertyFacts.uncut_units`;
+   FOLLOWUPS 321 P1, Churchill Village: 109 of its 126 homes). A soft flag:
+   no verdict and no number changes.
 5. A set-aside is typed on a tax-exempt loan (`source.tax_checks.set_aside`,
    `"20_50"` or `"40_60"`): taken as stated, for every property.
 6. Otherwise a warning that names the property.

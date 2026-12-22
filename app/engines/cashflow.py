@@ -2189,6 +2189,11 @@ async def _write_tax_checks(session: AsyncSession, deal_uuid, deal_model, projec
             units=int(analysis.get("total_units") or getattr(inputs, "unit_count_new", None) or 0),
             restricted_units=int(analysis.get("exempt_units") or 0),
             restricted_ami_pct=_to_decimal(rule["ami_pct"]) if rule.get("ami_pct") is not None else None,
+            # Homes the analysis counts only after a rent cut the cash flow
+            # does not make, the plan being off (FOLLOWUPS 321, P1).
+            uncut_units=0 if analysis.get("applied") else sum(
+                int(t.get("exempt_units") or 0) for t in analysis.get("types") or []
+                if isinstance(t, dict) and t.get("verdict") == "exempt_cut"),
         ))
         rate = _to_decimal(getattr(inputs, "operation_reserve_earnings_rate_pct", None) or 0)
         if rate > ZERO and getattr(inputs, "operation_reserve_earnings_yield_capped", False):

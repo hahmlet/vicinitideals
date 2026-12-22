@@ -84,6 +84,28 @@ def test_each_property_against_the_residential_rental_rule() -> None:
     assert {p["property"]: p["basis"] for p in stated["properties"]}["Market"] == "typed_20_50"
 
 
+def test_a_set_aside_resting_on_rent_cuts_the_cash_flow_does_not_make_says_so() -> None:
+    """FOLLOWUPS 321 (P1, Churchill Village in Eugene): 126 of 127 homes
+    counted as set aside, 109 of them only after rent cuts the cash flow
+    never makes (the exemption plan is off). The check still passes (a soft
+    flag, no verdict changes) and its notes say so plainly."""
+    cut = PropertyFacts(name="Churchill", acquisition=D("24500000"), units=127, restricted_units=126,
+                        restricted_ami_pct=D("60"), uncut_units=109)
+    r = _run(properties=[cut])
+    prop = r["properties"][0]
+    assert prop["ok"] is True and prop["basis"] == "set_aside_40_60" and prop["rents_not_cut"] == 109
+    assert "109 of them count only once their rents are cut" in prop["note"]
+    assert "keeps their current rents" in prop["note"]
+    rental = _check(r, "residential_rental")
+    assert rental["ok"] is True and "rent cuts the cash flow does not make" in rental["note"]
+    assert r["warnings"] == 0
+    # Enough homes already under the limits on their own: no caveat.
+    enough = PropertyFacts(name="Fine", acquisition=D("5000000"), units=50, restricted_units=30,
+                           restricted_ami_pct=D("60"), uncut_units=5)
+    fine = _run(properties=[enough])["properties"][0]
+    assert "rents_not_cut" not in fine and fine["note"].startswith("30 of 50 homes are restricted")
+
+
 def test_bond_money_held_should_not_earn_more_than_the_bonds_yield() -> None:
     assert not [c for c in _run()["checks"] if c["key"] == "earnings"]   # nothing earns: no check
     rates = [("the operating reserve of Tower", D("5.0")), ("Construction fund", D("3.0"))]
