@@ -404,49 +404,79 @@ def _stood_listed(
         kept += 1
         if drawn.get("lane") and side_drive.with_way_in(drawn, at, street) is None:
             continue
-        facts = dataclasses.replace(
-            s.facts,
-            side_court_moved=s.facts.side_court_moved or side_drive.KEY in drawn,
-            fire_route_ft=None,
-            fire_route_tried=False,
-            fire_route_curb_ft=None,
-            fire_route_freed_ft=None,
-            fire_route_row_ft=None,
-            fire_route_wide_ft=None,
-            fire_wide_gap_ft=None,
-            fire_on_state_road=False,
-            fire_road_unclear=False,
-            fire_route_unclear_ft=None,
-            site_grade_pct=None,
-            site_grade_source=None,
-            site_grade_tried=False,
-            drive_grade_pct=None,
-            drive_grade_tried=False,
-            drive_profile=None,
-            drive_cross_pct=None,
+        cand = restood(
+            s, at, drawn, lot, terrain, rules=rules, policy=policy, relief=relief,
+            step_deg=step_deg, roads=roads,
         )
-        if facts.front_max_tried:
-            facts = dataclasses.replace(
-                facts,
-                front_max_streets=q.front_max_streets(dataclasses.replace(at, drawing=drawn)),
-            )
-        result = q.screen(
-            s.rules, facts, s.design, s.fit, policy=policy, relief=relief, config=s.config
-        )
-        shadow = q._if_signed(
-            s.rules, facts, s.design, s.fit, result, policy=policy, relief=relief, config=s.config
-        )
-        cand = dataclasses.replace(
-            at, fit=s.fit, drawing=drawn, facts=facts, screening=result, signed=shadow
-        )
-        cand = q.fire_checked(cand, lot, roads, policy=policy, relief=relief, fitter=None)
-        cand = q.slope_checked(
-            cand, lot, terrain, rules=rules, policy=policy, relief=relief, step_deg=step_deg,
-            roads=roads,
-        )
-        if flatter._no_worse(s, cand):
-            return dataclasses.replace(cand, room=s.room)
+        if cand is not None:
+            return cand
     return None
+
+
+def restood(
+    s: Any,
+    at: Any,
+    drawn: dict[str, Any],
+    lot: Any,
+    terrain: Any,
+    *,
+    rules: Any,
+    policy: Any,
+    relief: Any,
+    step_deg: float,
+    roads: Any,
+    also: dict[str, Any] | None = None,
+) -> Any | None:
+    """``s``'s plan stood as ``drawn`` (``at``: ``s`` at that placement's
+    angle), through the whole chain again: screened, its fire route and its
+    ground measured where it now stands. None where it is worse than ``s`` in
+    anything (:func:`flats.ingest.flatter._no_worse`). ``also`` is what else
+    the caller measured on the drawing."""
+    from flats.ingest import flatter, side_drive
+    from flats.ingest import quadfit as q
+
+    facts = dataclasses.replace(
+        s.facts,
+        side_court_moved=s.facts.side_court_moved or side_drive.KEY in drawn,
+        fire_route_ft=None,
+        fire_route_tried=False,
+        fire_route_curb_ft=None,
+        fire_route_freed_ft=None,
+        fire_route_row_ft=None,
+        fire_route_wide_ft=None,
+        fire_wide_gap_ft=None,
+        fire_on_state_road=False,
+        fire_road_unclear=False,
+        fire_route_unclear_ft=None,
+        site_grade_pct=None,
+        site_grade_source=None,
+        site_grade_tried=False,
+        drive_grade_pct=None,
+        drive_grade_tried=False,
+        drive_profile=None,
+        drive_cross_pct=None,
+        **(also or {}),
+    )
+    if facts.front_max_tried:
+        facts = dataclasses.replace(
+            facts,
+            front_max_streets=q.front_max_streets(dataclasses.replace(at, drawing=drawn)),
+        )
+    result = q.screen(
+        s.rules, facts, s.design, s.fit, policy=policy, relief=relief, config=s.config
+    )
+    shadow = q._if_signed(
+        s.rules, facts, s.design, s.fit, result, policy=policy, relief=relief, config=s.config
+    )
+    cand = dataclasses.replace(
+        at, fit=s.fit, drawing=drawn, facts=facts, screening=result, signed=shadow
+    )
+    cand = q.fire_checked(cand, lot, roads, policy=policy, relief=relief, fitter=None)
+    cand = q.slope_checked(
+        cand, lot, terrain, rules=rules, policy=policy, relief=relief, step_deg=step_deg,
+        roads=roads,
+    )
+    return dataclasses.replace(cand, room=s.room) if flatter._no_worse(s, cand) else None
 
 
 def wall_openings_checked(
