@@ -41,7 +41,7 @@ def _edges(*spec, bearings: tuple[float, ...] = (0.0,)) -> LotEdges:
         )
         for x1, y1, x2, y2, cls in spec
     )
-    return LotEdges(Tier.corner if len(bearings) > 1 else Tier.interior, edges, bearings, 50.0, 1.0)
+    return LotEdges(Tier.corner if len(bearings) > 1 else Tier.clean, edges, bearings, 50.0, 1.0)
 
 
 class _Rules(dict):
