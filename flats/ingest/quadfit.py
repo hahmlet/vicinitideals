@@ -5964,6 +5964,10 @@ class Screened:
     #: :func:`foundation_checked` then also reads the plan as first drawn,
     #: whole, where the moved one is not GREEN.
     door_moved: bool = False
+    #: Whether this plan's miss of the maximum front setback is one drawing's
+    #: alone, with nothing to show the lot cannot meet it
+    #: (:func:`_front_max_open`); :func:`front_max_held` reads it last.
+    front_max_open: bool = False
     #: The other readings of the lot's lines and its driveway's street this
     #: answer was kept over as the worse (:func:`flats.ingest.each_reading.
     #: lost_to`), each compared on its fit before anything was drawn. Empty
@@ -10409,7 +10413,7 @@ def screen_lot(
 
     if _COURT_SETBACK.get() is not None:
         return once(designs)
-    settled = [planner_tie_noted(lot, s) for s in court_setback_settled(lot, designs, once)]
+    settled = [front_max_held(planner_tie_noted(lot, s)) for s in court_setback_settled(lot, designs, once)]
 
     def alone(here: QuadfitLot, design: Design, yards: Mapping[str, float] | None = None) -> Screened:
         (one,) = screen_lot(
@@ -15328,35 +15332,45 @@ def front_max_checked(
     fails, and, a plan with no lane, pulled whole toward that street as far
     as its court keeps its way in (``pull``, FOLLOWUPS 194 item 1). ``fitter`` None measures and searches
     nothing further. Where nothing is drawn the plan is held out of GREEN
-    (``front_max_drawn``), never passed. A settled miss stays a fail only
-    where it is proven (:func:`_front_max_held`, FOLLOWUPS 323)."""
+    (``front_max_drawn``), never passed. A settled miss nothing proves is
+    marked (:attr:`Screened.front_max_open`) and held at the end of the whole
+    screen (:func:`front_max_held`, FOLLOWUPS 323)."""
     tried = front_max_place.Tried()
     out = _front_max_searched(s, fitter, tried, policy=policy, relief=relief)
-    return _front_max_held(out, fitter, tried, policy=policy, relief=relief)
+    return dataclasses.replace(out, front_max_open=_front_max_open(out, fitter, tried))
 
 
-def _front_max_held(
-    s: Screened,
-    fitter: Fitter | None,
-    tried: front_max_place.Tried,
-    *,
-    policy: SlackPolicy,
-    relief: ReliefPolicy,
-) -> Screened:
-    """``s``, its miss of a settled maximum front setback held rather than
-    failed (:attr:`LotFacts.front_max_unproven`) where neither the places
-    tried nor the lot's own shape proves it (:mod:`flats.ingest.front_max_place`)."""
+def _front_max_open(s: Screened, fitter: Fitter | None, tried: front_max_place.Tried) -> bool:
+    """Whether ``s``'s miss of a settled maximum front setback is one
+    drawing's alone: neither the places tried nor the lot's own shape proves
+    it (:mod:`flats.ingest.front_max_place`)."""
     if s.facts is None or not s.facts.front_max_settled or not _front_max_failed(s) or tried.proven:
-        return s
+        return False
     edges = _front_max_edges(s)
-    if edges is not None:
-        cut = s.envelope is not None and s.envelope.source == "flats"
-        chains = _front_max_chains(dedicated(edges, s.rules, s.lot.zone) if cut else edges)
-        owed = front_max_place.owed_streets(s.rules, s.facts, chains, strips=cut)
-        if front_max_place.no_place(s, owed, None if fitter is None else fitter.ground):
-            return s
-    s = dataclasses.replace(s, facts=dataclasses.replace(s.facts, front_max_unproven=True))
-    return _front_max_screened(s, policy=policy, relief=relief)
+    if edges is None:
+        return True
+    cut = s.envelope is not None and s.envelope.source == "flats"
+    chains = _front_max_chains(dedicated(edges, s.rules, s.lot.zone) if cut else edges)
+    owed = front_max_place.owed_streets(s.rules, s.facts, chains, strips=cut)
+    return not front_max_place.no_place(s, owed, None if fitter is None else fitter.ground)
+
+
+def front_max_held(s: Screened) -> Screened:
+    """``s``, or, where it is RED on a miss of the maximum front setback
+    nothing proves (:attr:`Screened.front_max_open`), held YELLOW
+    (:func:`flats.ingest.front_max_place.held`). Asked last of all: every
+    second try of the screen (the building turned, the court in two rows)
+    asks a RED plan alone, and one held sooner would never be given it."""
+    if not s.front_max_open:
+        return s
+    out = front_max_place.held(s, FRONT_MAX)
+    if out is s or not s.forms:
+        return out
+    # The form the lot wears reads as the lot does.
+    kept = s.forms.get("kept")
+    forms = {k: form_record(out, screened=v.get("screened", True)) if k == kept or (
+        isinstance(v, dict) and v.get("screened") is False) else v for k, v in s.forms.items()}
+    return dataclasses.replace(out, forms=forms)
 
 
 def _front_max_searched(
@@ -15489,7 +15503,7 @@ def _no_worse_but_front(base: Screened, cand: Screened, *, question: bool = Fals
                 binds=tuple(c for c in r.binds if c.check != FRONT_MAX),
                 flags=tuple(
                     f for f in r.flags
-                    if f.code not in ("MEASURE-FRONT-MAX-STREET", "MEASURE-FRONT-MAX-DRAWN", "MEASURE-FRONT-MAX-UNTRIED")
+                    if f.code not in ("MEASURE-FRONT-MAX-STREET", "MEASURE-FRONT-MAX-DRAWN")
                     and not (f.code == "MEASURE-TOLERANCE" and f.key.endswith(flag_plan.SEP + FRONT_MAX))
                 ),
             )

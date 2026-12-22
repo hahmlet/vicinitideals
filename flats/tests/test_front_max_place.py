@@ -14,7 +14,7 @@ from shapely.geometry import box
 from flats.ingest import front_max_place as fp
 from flats.ingest import quadfit
 from flats.score.flags import Colour
-from flats.score.screen import FRONT_MAX, TRANSIT_ELSE_ONE, TRANSIT_OR_DISTRICT_SETTLED
+from flats.score.screen import FRONT_MAX, TRANSIT_ELSE_ONE, TRANSIT_OR_DISTRICT_SETTLED, Triage
 from flats.score.slack import Verdict
 from flats.tests.test_round2_rulings import check, facts, rules, run
 
@@ -114,32 +114,20 @@ def test_only_the_settled_streets_are_owed() -> None:
     assert fp.owed_streets(rules(**RM), _facts(front_max_reach=(True, True)), chains[:1], strips=True) is None
 
 
-# --- the screen -----------------------------------------------------------------
-
-
-@pytest.mark.parametrize("rule", [RM, CE])
-def test_an_unproven_miss_is_held_and_a_proven_one_fails(rule) -> None:
-    def go(unproven: bool, near: float = 60.0):
-        lot = facts(
-            front_max_streets=((True, near, near, 0.0),), front_max_tried=True, front_max_reach=(True,),
-            front_max_settled=True, front_max_unproven=unproven,
-        )
-        return run(lot, rules(**rule))
-
-    red, held, near = go(False), go(True), go(True, 8.0)
-    assert check(red, FRONT_MAX).verdict is Verdict.fails and red.colour is Colour.red
-    assert check(held, FRONT_MAX) is None and held.colour is Colour.yellow
-    assert "MEASURE-FRONT-MAX-UNTRIED" in {f.code for f in held.flags}
-    # A building that meets it passes, whatever was held before it moved.
-    assert check(near, FRONT_MAX).verdict is Verdict.passes and near.colour is Colour.green
+# --- the answer -----------------------------------------------------------------
 
 
 @dataclasses.dataclass(frozen=True)
 class _S:
-    facts: object
+    facts: object = None
     rules: object = None
     envelope: object = None
     lot: object = None
+    screening: object = None
+    signed: object = None
+    design: object = dataclasses.field(default_factory=lambda: SimpleNamespace(key="pod"))
+    forms: object = None
+    front_max_open: bool = True
 
 
 @pytest.mark.parametrize(
@@ -151,18 +139,53 @@ class _S:
         (fp.Tried(failed=3, stood=1), False, False),  # one held only by a question
     ],
 )
-def test_the_miss_stays_red_only_where_proven(monkeypatch, tried, none, red) -> None:
+def test_a_miss_is_open_unless_proven(monkeypatch, tried, none, red) -> None:
     monkeypatch.setattr(quadfit, "_front_max_failed", lambda s: True)
     monkeypatch.setattr(quadfit, "_front_max_edges", lambda s: "edges")
     monkeypatch.setattr(quadfit, "_front_max_chains", lambda e: ())
-    monkeypatch.setattr(quadfit, "_front_max_screened", lambda s, **k: s)
     monkeypatch.setattr(fp, "owed_streets", lambda *a, **k: None)
     monkeypatch.setattr(fp, "no_place", lambda *a, **k: none)
-    s = _S(facts(front_max_settled=True))
-    got = quadfit._front_max_held(s, None, tried, policy=None, relief=None)
-    assert got.facts.front_max_unproven is not red
+    assert quadfit._front_max_open(_S(facts(front_max_settled=True)), None, tried) is not red
+    # A street the code leaves in doubt is not this rule's.
+    assert not quadfit._front_max_open(_S(facts(front_max_settled=False)), None, tried)
 
 
-def test_a_miss_the_code_does_not_settle_is_left_as_it_was() -> None:
-    s = _S(facts(front_max_settled=False))
-    assert quadfit._front_max_held(s, None, fp.Tried(), policy=None, relief=None) is s
+def _missed(rule, **kw):
+    lot = facts(
+        front_max_streets=((True, 60.0, 60.0, 0.0),), front_max_tried=True, front_max_reach=(True,),
+        front_max_settled=True, **kw,
+    )
+    got = run(lot, rules(**rule))
+    assert check(got, FRONT_MAX).verdict is Verdict.fails and got.colour is Colour.red
+    return got
+
+
+@pytest.mark.parametrize("rule", [RM, CE])
+def test_an_open_miss_is_yellow_never_green(rule) -> None:
+    red = _missed(rule)
+    got = quadfit.front_max_held(_S(screening=red, signed=red))
+    for x in (got.screening, got.signed):
+        assert x.colour is Colour.yellow and x.triage is Triage.unknown and not x.binds
+        assert check(x, FRONT_MAX) is None and FRONT_MAX in x.unchecked
+        assert fp.UNTRIED in {f.code for f in x.flags} and fp.REASON in x.reasons
+    # A proven miss, and a plan that failed something else too, stay RED.
+    proven = _S(screening=red, signed=red, front_max_open=False)
+    assert quadfit.front_max_held(proven) is proven
+    other = dataclasses.replace(red, binds=(*red.binds, dataclasses.replace(red.binds[0], check="fit_ft")))
+    both = _S(screening=red, signed=other)
+    assert quadfit.front_max_held(both) is both
+
+
+def test_the_miss_is_held_only_after_every_other_try() -> None:
+    """The tries that ask a RED plan alone (the building turned) see it RED."""
+    from flats.designs.model import Orientation
+    from flats.ingest.turned import worth_turning
+
+    red = _missed(RM)
+    size = SimpleNamespace(width_ft=80.0, depth_ft=25.0)
+    s = SimpleNamespace(
+        screening=red, signed=red, rules=rules(**RM),
+        fit=SimpleNamespace(orientation=Orientation.width_facing, slack_ft=5.0),
+        design=SimpleNamespace(key="pod", footprint=size, entrance=None),
+    )
+    assert worth_turning(s) is Orientation.depth_facing

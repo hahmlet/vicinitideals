@@ -1561,11 +1561,6 @@ FRONT_MAX_HIDDEN_HELD = frozenset({"corner_every", TRANSIT_ELSE_ONE, "conditiona
 HIGHEST = "highest"
 FRONT_MAX_DRAWN = "front_max_drawn"
 FRONT_MAX_STREET = "front_max_street"
-#: The drawn building stands past the maximum on a street the code settles,
-#: and nothing proves that no other place would meet it
-#: (:attr:`LotFacts.front_max_unproven`, FOLLOWUPS 323): held out of GREEN,
-#: never failed.
-FRONT_MAX_UNTRIED = "front_max_untried"
 
 #: The drawn building against a stated maximum side setback
 #: (``setback_side_max_ft``), read as holding every side wall (Hillsboro
@@ -2090,10 +2085,6 @@ class LotFacts:
     #: :func:`flats.ingest.quadfit.front_max_settled`): a miss there fails
     #: rather than holds.
     front_max_settled: bool = False
-    #: A miss on those settled streets is not proven: the search stood the
-    #: building at none of them and the lot's shape leaves a place it could
-    #: stand (:mod:`flats.ingest.front_max_place`). Held, never failed.
-    front_max_unproven: bool = False
     #: The drawn building's nearest distance from each side lot line, one per
     #: unbroken run of side-class lot line, in the order the lot ring meets
     #: them (:func:`flats.ingest.quadfit.side_max_gaps`). Measured by the
@@ -5986,11 +5977,6 @@ def _front_max(
         # A lot line nothing calls a street line may be a street the maximum
         # is held on, and nothing measured it (:data:`FRONT_MAX_HIDDEN_HELD`).
         passed = False
-    if failed and lot.front_max_unproven:
-        # One drawing's miss, no proof about the lot (:data:`FRONT_MAX_UNTRIED`).
-        unchecked.append(FRONT_MAX)
-        unmeasured.add(FRONT_MAX_UNTRIED)
-        return
     if passed:
         observed = min(strict) if how == "one" else max(strict)
         # Within the raster's allowance reads as on the line.
@@ -7093,7 +7079,6 @@ _MEASURED_FLAG: dict[str, str] = {
     MORE_BUILDINGS: "FRONTAGE-MORE-BUILDINGS",
     FRONT_MAX_DRAWN: "MEASURE-FRONT-MAX-DRAWN",
     FRONT_MAX_STREET: "MEASURE-FRONT-MAX-STREET",
-    FRONT_MAX_UNTRIED: "MEASURE-FRONT-MAX-UNTRIED",
     SIDE_MAX_BOTH: "MEASURE-SIDE-MAX-BOTH",
     STREET_SIDE_MAX_HELD: "MEASURE-STREET-SIDE-MAX",
     DRIVE_GRADE_HELD: "MEASURE-DRIVE-GRADE",

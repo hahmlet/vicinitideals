@@ -10835,8 +10835,8 @@
     the owed street and every place it tried failed another check, or where
     the lot's shape alone leaves no place for the building within the maximum
     with room for its parking (flats.ingest.front_max_place). Every other
-    settled miss is YELLOW, MEASURE-FRONT-MAX-UNTRIED: a person sketches the
-    building at that street. As first written: RED. The pod has no porch (Steph 2026-11-08,
+    settled miss is YELLOW, MEASURE-FRONT-MAX-UNTRIED, once every other try
+    of the screen has run: a person sketches the building at that street. As first written: RED. The pod has no porch (Steph 2026-11-08,
     2026-11-08-no-porch-end-door; Oregon City, Tigard and Sandy's porch reds
     rest on the same fact), so the porch is no way out, and where the code's
     own words fix the owed street nothing is left to the applicant. Settled
