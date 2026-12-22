@@ -29,7 +29,8 @@ from flats.fit import (  # noqa: E402
     rasterize,
     sweep,
 )
-from flats.fit.raster import Grid, _integral  # noqa: E402
+from flats.fit.raster import Grid  # noqa: E402
+from flats.fit.spans import Bits  # noqa: E402
 from flats.score.slack import SlackPolicy, Verdict  # noqa: E402
 
 pytestmark = pytest.mark.unit
@@ -150,16 +151,16 @@ def test_the_scanline_reads_the_lattice_the_point_queries_did(shape, angle: floa
 
     import numpy as np
 
-    from flats.fit.raster import _corners_inside
-
     part = affinity.rotate(shape, -angle, origin=shape.centroid)
+    [grid] = rasterize(part, 0.0)
     minx, miny, maxx, maxy = part.bounds
     xs = minx + np.arange(math.ceil((maxx - minx) / 0.5) + 1) * 0.5
     ys = miny + np.arange(math.ceil((maxy - miny) / 0.5) + 1) * 0.5
     x, y = np.meshgrid(xs, ys)
     probe = shapely.buffer(part, 0.5e-6)
-    old = shapely.contains_xy(probe, x.ravel(), y.ravel()).reshape(x.shape)
-    new = _corners_inside(part, xs, ys, 0.5e-6)
+    corners = shapely.contains_xy(probe, x.ravel(), y.ravel()).reshape(x.shape)
+    old = corners[:-1, :-1] & corners[1:, :-1] & corners[:-1, 1:] & corners[1:, 1:]
+    new = grid.windows(1, 1)
     assert not (new & ~old).any()
     assert (new == old).all()
 
@@ -177,7 +178,7 @@ def test_the_deepest_window_matches_brute_force_on_small_rasters() -> None:
     rng = np.random.default_rng(37)
     for _ in range(40):
         cells = rng.random((rng.integers(1, 12), rng.integers(1, 12))) < 0.75
-        grid = Grid(_integral(cells), 0.0, 0.0, 1.0, 0.0, (0.0, 0.0))
+        grid = Grid(Bits.of(cells), 0.0, 0.0, 1.0, 0.0, (0.0, 0.0))
         for w in range(0, grid.cols + 2):
             brute = max((d for d in range(1, grid.rows + 1) if grid.has_window(d, w)), default=0)
             assert grid.max_depth_cells(w) == brute, (cells.astype(int), w)
@@ -392,7 +393,7 @@ def test_a_farm_sized_envelope_is_searched_on_a_coarser_grid_not_skipped() -> No
     f = Fitter(farm, (0.0, 30.0))
 
     assert f.res > 0.5 and f.res % 0.5 == 0
-    assert all(g.integral.size <= 4_000_000 * 1.1 for g in f.grids)
+    assert all(g.rows * g.cols <= 4_000_000 * 1.1 for g in f.grids)
     assert f.fit(56, 36).fits
     # A coarser grid only ever shrinks the lot.
     assert 990 <= Fitter(farm, (0.0,)).fit(56, 36).best_depth_ft <= 1000

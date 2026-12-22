@@ -16,7 +16,8 @@ import pytest
 import shapely
 
 from flats.designs.model import Orientation
-from flats.fit.raster import GRID_FT, Grid, _integral
+from flats.fit.raster import GRID_FT, Grid
+from flats.fit.spans import Bits
 from flats.fit.rectangle import Fitter
 from flats.score.paper import court_across, side_court
 from flats.score.room import ROOM_CAP_FT, Room, room_for
@@ -42,7 +43,7 @@ RUN_FT = 36.0 + COURT_FT
 
 
 def _grid(cells: np.ndarray) -> Grid:
-    return Grid(integral=_integral(cells), minx=0.0, miny=0.0, res=1.0, angle_deg=0.0, origin=(0.0, 0.0))
+    return Grid(cells=Bits.of(cells), minx=0.0, miny=0.0, res=1.0, angle_deg=0.0, origin=(0.0, 0.0))
 
 
 def test_the_widest_window_is_the_longest_run_of_deep_enough_columns() -> None:

@@ -648,6 +648,28 @@ def test_box_distance_in_blocks_gives_the_same_answer(monkeypatch):
     assert np.array_equal(draw._box_distance(x0, y0, x1, y1, pts), whole)
 
 
+def test_box_distance_is_the_least_hypot_to_the_last_bit():
+    """``hypot`` is worked out only where the squares say it can be the least
+    (FOLLOWUPS 289): the answer is still the least of them all, on state-plane
+    coordinates and where a flush box is as near to many points."""
+    import numpy as np
+
+    from flats.fit import draw
+
+    rng = np.random.default_rng(289)
+    x0 = 7_654_321.0 + 0.5 * rng.integers(0, 300, 4000)
+    y0 = 654_321.0 + 0.5 * rng.integers(0, 300, 4000)
+    x1, y1 = x0 + 76.33, y0 + 35.0
+    t = np.linspace(0.0, 1.0, 90)
+    flush = np.column_stack((7_654_300.0 + 200.0 * t, np.full(90, 654_318.0)))
+    skewed = np.column_stack((7_654_300.0 + 200.0 * t, 654_310.0 + 41.0 * t))
+    for pts in (flush, skewed, np.concatenate([flush, skewed]), flush[:1]):
+        dx = np.maximum(np.maximum(x0[:, None] - pts[:, 0], 0.0), pts[:, 0] - x1[:, None])
+        dy = np.maximum(np.maximum(y0[:, None] - pts[:, 1], 0.0), pts[:, 1] - y1[:, None])
+        assert np.array_equal(draw._box_distance(x0, y0, x1, y1, pts), np.hypot(dx, dy).min(axis=1))
+    assert len(draw._box_distance(x0[:0], y0[:0], x1[:0], y1[:0], flush)) == 0
+
+
 # --- the raster's slack, taken back (finding 4 of the round 3 read) -----------
 
 

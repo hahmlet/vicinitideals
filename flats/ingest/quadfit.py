@@ -100,6 +100,7 @@ from flats.fit.frontage import (
 )
 from flats.fit.outdoor import largest_square, open_ground
 from flats.fit.rectangle import Fit, Fitter
+from flats.fit.searches import Searches
 from flats.fit.slope import ONE_M, TEN_M, load_rules as slope_rules
 from flats.geom.alley import (
     ALLEY_CLASS,
@@ -2125,6 +2126,10 @@ class QuadfitLot:
     #: (land a city annexed that keeps the county's zoning) measured under
     #: the other layer's district (:func:`map_pocket_home`); None otherwise.
     map_pocket: str | None = None
+    #: The searches already built on this lot's ground, each handed back only
+    #: for the exact ground and angles it was built on. Every ``replace`` of
+    #: the lot carries the same ones; no other lot does.
+    searches: Searches = dataclasses.field(default_factory=Searches, compare=False, repr=False)
 
 
 def carved_rear_ft(row: Mapping[str, Any], observed: Mapping[str, bool]) -> float | None:
@@ -7345,7 +7350,7 @@ def _screen_aisle(
         env = dataclasses.replace(env, ground=env.side_ground)
     key = _search_key(env)
     if key not in fitters:
-        fitters[key] = Fitter(env.geom, angles, ground=env.ground)
+        fitters[key] = here.searches.fitter(env.geom, angles, env.ground)
     fitter = fitters[key]
     limit = door_limit(got, design)
     tied = front_doors(here, got, design, front, streets)

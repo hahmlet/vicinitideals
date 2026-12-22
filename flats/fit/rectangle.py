@@ -38,11 +38,13 @@ from flats.fit.raster import (
     MAX_CELLS,
     Grid,
     Ground,
+    Sweep,
     cells_for,
-    court_windows,
-    ground_for,
-    l_windows,
-    rasterize,
+    court_starts,
+    found,
+    l_starts,
+    masks,
+    rasterize_all,
 )
 
 #: The one way round a fit may stand the building, while a plan is screened
@@ -222,13 +224,14 @@ class Fitter:
         ground: BaseGeometry | None = None,
     ) -> None:
         self.angles: tuple[float, ...] = tuple(angles) if angles is not None else angles_for()
-        self.grids: list[Grid] = []
+        self._sweep = Sweep(())
         self.res = res
         self.ground = ground
-        self._grounds: dict[int, Ground] = {}
         #: The street directions the doors must face, and how far off them
         #: (:meth:`facing`); None where nothing binds the doors.
         self.doors: tuple[tuple[float, ...], float] | None = None
+        #: :meth:`door_angles`, by what it was asked.
+        self._doors_at: dict[tuple[Orientation, tuple[float, ...]], tuple[float, ...]] = {}
         if envelope is None or envelope.is_empty:
             return
         self.res = res_for(envelope, res)
@@ -236,8 +239,12 @@ class Fitter:
         # angles are expressed in the same frame.
         c = envelope.centroid
         origin = (c.x, c.y)
-        for angle in self.angles:
-            self.grids.extend(rasterize(envelope, angle, res=self.res, origin=origin))
+        self._sweep = Sweep(rasterize_all(envelope, self.angles, res=self.res, origin=origin), ground)
+
+    @property
+    def grids(self) -> list[Grid]:
+        """Every angle's grids, in angle order."""
+        return self._sweep.grids
 
     @property
     def empty(self) -> bool:
@@ -250,11 +257,11 @@ class Fitter:
         street directions the free sweep already rasterized."""
         out = object.__new__(Fitter)
         out.angles = tuple(normalize(a) for a in angles)
-        out.grids = self._grids(out.angles)
+        out._sweep = self._sweep.at(out.angles)
         out.res = self.res
         out.ground = self.ground
-        out._grounds = self._grounds
         out.doors = self.doors
+        out._doors_at = {}
         return out
 
     def facing(self, bearings: Iterable[float], tol_deg: float) -> "Fitter":
@@ -270,8 +277,12 @@ class Fitter:
         faced the street before rel4 (rel4 move-read finding 2: 2,187 lots
         lost). An orientation no grid angle stands that way is not
         searched. The same rasters and ground, no new work."""
-        out = self.only(self.angles)
-        out.grids = self.grids
+        out = object.__new__(Fitter)
+        out.angles = tuple(normalize(a) for a in self.angles)
+        out._sweep = self._sweep
+        out.res = self.res
+        out.ground = self.ground
+        out._doors_at = {}
         out.doors = (tuple(normalize(b) for b in bearings), max(0.0, float(tol_deg)))
         return out
 
@@ -290,24 +301,16 @@ class Fitter:
         def near(x: float) -> bool:
             return any(bearing_delta(x, b) <= tol + 1e-6 for b in bearings)
 
-        return tuple(a for a in pool if near(a + turn))
+        if (orientation, pool) not in self._doors_at:
+            self._doors_at[orientation, pool] = tuple(a for a in pool if near(a + turn))
+        return self._doors_at[orientation, pool]
 
-    def _grids(self, angles: Iterable[float] | None) -> list[Grid]:
+    def _at(self, angles: Iterable[float] | None) -> Sweep:
         """The grids at these angles (folded into [0, 180)); all where None."""
-        if angles is None:
-            return self.grids
-        wanted = [normalize(a) for a in angles]
-        return [
-            g
-            for g in self.grids
-            if any(abs(normalize(g.angle_deg) - a) < 1e-6 for a in wanted)
-        ]
+        return self._sweep if angles is None else self._sweep.at(angles)
 
     def _ground(self, grid: Grid) -> Ground:
-        key = id(grid)
-        if key not in self._grounds:
-            self._grounds[key] = ground_for(grid, self.ground)
-        return self._grounds[key]
+        return self._sweep.ground(grid)
 
     def _over_cells(self, over_ft: float) -> int:
         """The court's run past the window, in whole cells (rounded up: a
@@ -319,10 +322,11 @@ class Fitter:
     def court_masks(
         self, grid: Grid, d_cells: int, w_cells: int, over_ft: float
     ) -> tuple[np.ndarray, np.ndarray] | None:
-        """:func:`flats.fit.raster.court_windows` on one of this Fitter's
-        grids: the windows whose court runs ``over_ft`` onto the ground past
-        the high-row end, and past the low-row end."""
-        return court_windows(grid, self._ground(grid), d_cells, w_cells, self._over_cells(over_ft))
+        """:func:`flats.fit.raster.court_starts` on one of this Fitter's
+        grids, as masks: the windows whose court runs ``over_ft`` onto the
+        ground past the high-row end, and past the low-row end."""
+        got = court_starts(grid, self._ground(grid), d_cells, w_cells, self._over_cells(over_ft))
+        return masks(got, grid, d_cells, w_cells)
 
     def _has(self, grid: Grid, d_cells: int, w_cells: int, over: int) -> bool:
         # The plain window first: without it there is no court to look for,
@@ -331,34 +335,7 @@ class Fitter:
             return grid.has_window(d_cells, w_cells)
         if not grid.has_window(d_cells, w_cells):
             return False
-        got = court_windows(grid, self._ground(grid), d_cells, w_cells, over)
-        return got is not None and bool(got[0].any() or got[1].any())
-
-    def _depth_cells(
-        self, grid: Grid, w_cells: int, over: int, *, top: int | None = None, floor: int = 1
-    ) -> int:
-        """:meth:`Grid.max_depth_cells` with the court's run past the window
-        asked too. Still monotone: a window one row shallower at the street
-        end keeps its run past the far end.
-
-        ``top`` is the plain window's depth where already known -- the run
-        only takes depth away. Below ``floor`` the answer is only "less":
-        ``floor - 1``, the search spared every probe down there.
-        """
-        if top is None:
-            top = grid.max_depth_cells(w_cells)
-        if over <= 0 or top == 0:
-            return top
-        if self._has(grid, top, w_cells, over):
-            return top
-        lo, hi = min(floor, top) - 1, top - 1
-        while lo < hi:
-            mid = (lo + hi + 1) // 2
-            if self._has(grid, mid, w_cells, over):
-                lo = mid
-            else:
-                hi = mid - 1
-        return lo
+        return found(court_starts(grid, self._ground(grid), d_cells, w_cells, over))
 
     def _best(
         self, w_ft: float, angles: Iterable[float] | None = None, *, over_ft: float = 0.0
@@ -371,35 +348,8 @@ class Fitter:
         to the grids at those angles. ``over_ft`` asks the court's run past
         the window's far end too (see the class).
         """
-        w_cells = cells_for(w_ft, self.res)
-        over = self._over_cells(over_ft)
-        grids = [g for g in self._grids(angles) if g.cols >= w_cells]
-        best_cells, best_grid = 0, None
-        if over <= 0:
-            for grid in grids:
-                got = grid.max_depth_cells(w_cells)
-                if got > best_cells:
-                    best_cells, best_grid = got, grid
-            return best_cells * self.res, best_grid
-        # With a run to hold, the plain depth bounds each grid's answer from
-        # above: grids are tried deepest-plain first and the scan stops where
-        # none left can win, so only a few ever build their ground. The
-        # winner is the one the plain scan's rule picks -- the deepest, the
-        # first in angle order among equals.
-        plain = sorted(
-            ((g.max_depth_cells(w_cells), i, g) for i, g in enumerate(grids)),
-            key=lambda t: (-t[0], t[1]),
-        )
-        best_i = len(grids)
-        for top, i, grid in plain:
-            if top < best_cells:
-                break
-            if top == best_cells and i > best_i:
-                continue
-            got = self._depth_cells(grid, w_cells, over, top=top, floor=max(best_cells, 1))
-            if got > best_cells or (got == best_cells > 0 and i < best_i):
-                best_cells, best_grid, best_i = got, grid, i
-        return best_cells * self.res, best_grid
+        got, grid = self._at(angles).deepest(cells_for(w_ft, self.res), self._over_cells(over_ft))
+        return got * self.res, grid
 
     def holds(
         self,
@@ -412,10 +362,8 @@ class Fitter:
     ) -> bool:
         """Whether a rectangle this wide and this deep fits at any angle.
 
-        A yes/no, not a margin: one window test per grid and the first hit
-        ends it, where :meth:`fit` binary-searches every grid for the deepest
-        run. That is what makes it cheap enough to ask several times per lot
-        -- the screen asks it once per stall it counts beyond the floor.
+        A yes/no, not a margin: the screen asks it once per stall it counts
+        beyond the floor.
         ``angles`` confines it to the grids at those angles; ``over_ft`` asks
         the court's run past the far end too. ``orientation`` names the way
         the building stands, which confines it further where the doors are
@@ -424,8 +372,7 @@ class Fitter:
         if orientation is not None:
             angles = self.door_angles(orientation, angles)
         w_cells, d_cells = cells_for(across_ft, self.res), cells_for(depth_ft, self.res)
-        over = self._over_cells(over_ft)
-        return any(self._has(grid, d_cells, w_cells, over) for grid in self._grids(angles))
+        return self._at(angles).deepest(w_cells, self._over_cells(over_ft))[0] >= d_cells
 
     def widest(
         self,
@@ -438,39 +385,8 @@ class Fitter:
         feet: :meth:`_best` with the two sides swapped. How much wider the
         building and its parking could be at the run they need (FOLLOWUPS
         37(ii)). ``angles`` and ``over_ft`` as for :meth:`holds`.
-
-        With a run to hold, a narrower window keeps the run of a wider one
-        (the same ground, less of it across), so each grid's answer is a
-        binary search below its plain widest; grids are tried widest-plain
-        first and the scan stops where none left can win.
         """
-        d_cells = cells_for(depth_ft, self.res)
-        over = self._over_cells(over_ft)
-        grids = [g for g in self._grids(angles) if g.rows >= d_cells]
-        best = 0
-        if over <= 0:
-            for grid in grids:
-                best = max(best, grid.max_width_cells(d_cells))
-            return best * self.res
-        tops = sorted(
-            ((g.max_width_cells(d_cells), i, g) for i, g in enumerate(grids)),
-            key=lambda t: (-t[0], t[1]),
-        )
-        for top, _i, grid in tops:
-            if top <= best:
-                break
-            if self._has(grid, d_cells, top, over):
-                best = top
-                continue
-            lo, hi = best, top - 1
-            while lo < hi:
-                mid = (lo + hi + 1) // 2
-                if self._has(grid, d_cells, mid, over):
-                    lo = mid
-                else:
-                    hi = mid - 1
-            best = lo
-        return best * self.res
+        return self._at(angles).widest(cells_for(depth_ft, self.res), self._over_cells(over_ft))[0] * self.res
 
     def _width_short_and_depth(
         self,
@@ -576,8 +492,8 @@ class Fitter:
         assert best.across_ft is not None
         d_ft = depth_ft if best.orientation is Orientation.width_facing else width_ft
         w_cells, d_cells = cells_for(best.across_ft, self.res), cells_for(d_ft, self.res)
-        masks = self.court_masks(best_grid, d_cells, w_cells, over_ft)
-        hits = None if masks is None else np.argwhere(masks[0] | masks[1])
+        stands = self.court_masks(best_grid, d_cells, w_cells, over_ft)
+        hits = None if stands is None else np.argwhere(stands[0] | stands[1])
         if hits is None or not len(hits):
             return best
         row, col = int(hits[0][0]), int(hits[0][1])
@@ -688,8 +604,8 @@ class Fitter:
         if self._over_cells(run) > 0:
             # The window the court's run was found from, not the building's.
             need = cells_for(deep + extra, self.res)
-            masks = self.court_masks(grid, need, w_cells, run)
-            hits = None if masks is None else np.argwhere(masks[0] | masks[1])
+            stands = self.court_masks(grid, need, w_cells, run)
+            hits = None if stands is None else np.argwhere(stands[0] | stands[1])
             hit = None if hits is None or not len(hits) else (int(hits[0][0]), int(hits[0][1]))
         else:
             hit = grid.first_window(d_cells, w_cells)
@@ -708,16 +624,15 @@ class Fitter:
         *,
         lane_high: bool,
     ) -> tuple[np.ndarray, np.ndarray] | None:
-        """:func:`flats.fit.raster.l_windows` on one of this Fitter's grids:
-        the building strip's windows (``b_d`` x ``b_w`` cells) whose court,
+        """:func:`flats.fit.raster.l_starts` on one of this Fitter's grids, as
+        masks: the building strip's windows (``b_d`` x ``b_w`` cells) whose court,
         ``c_w`` cells wide against the lane's edge (the strip's high-``x``
         side where ``lane_high``, else its low side), holds ``c_d`` more
         rows of envelope and then its run ``over_ft`` onto the court's
         ground, past the high-row end and past the low-row end."""
         off = b_w - c_w if lane_high else 0
-        return l_windows(
-            grid, self._ground(grid), b_d, b_w, c_d, c_w, self._over_cells(over_ft), off
-        )
+        got = l_starts(grid, self._ground(grid), b_d, b_w, c_d, c_w, self._over_cells(over_ft), off)
+        return masks(got, grid, b_d, b_w)
 
     def _l_has(
         self,
@@ -729,11 +644,11 @@ class Fitter:
         over_ft: float,
         sides: tuple[bool, ...],
     ) -> bool:
-        for lane_high in sides:
-            got = self.l_masks(grid, b_d, b_w, c_d, c_w, over_ft, lane_high=lane_high)
-            if got is not None and bool(got[0].any() or got[1].any()):
-                return True
-        return False
+        ground, over = self._ground(grid), self._over_cells(over_ft)
+        return any(
+            found(l_starts(grid, ground, b_d, b_w, c_d, c_w, over, b_w - c_w if lane_high else 0))
+            for lane_high in sides
+        )
 
     def fit_l(
         self,
@@ -808,8 +723,7 @@ class Fitter:
             if c_d == 0 and self._over_cells(over_ft) == 0:
                 # No court behind the strip at all: not an L.
                 continue
-            angles = self.door_angles(orientation)
-            for grid in self._grids(angles):
+            for grid in self._at(self.door_angles(orientation)).grids:
                 if grid.cols < b_w or grid.rows < b_d + c_d:
                     continue
                 if not grid.has_window(b_d, b_w):
@@ -818,9 +732,10 @@ class Fitter:
                     continue
                 # The deepest court run this grid holds: monotone in the
                 # run (a shallower court keeps its ground), so a binary
-                # search up from the run that held.
+                # search up from the run that held -- left off once the grid
+                # can no longer beat the best one found.
                 lo, hi = c_d, grid.rows - b_d
-                while lo < hi:
+                while lo < hi and (best is None or hi > best[0]):
                     mid = (lo + hi + 1) // 2
                     if self._l_has(grid, b_d, b_w, mid, c_w, over_ft, sides):
                         lo = mid
@@ -847,10 +762,10 @@ class Fitter:
         if not placement:
             return fit
         for lane_high in sides:
-            masks = self.l_masks(grid, b_d, b_w, c_d, c_w, over_ft, lane_high=lane_high)
-            if masks is None:
+            stands = self.l_masks(grid, b_d, b_w, c_d, c_w, over_ft, lane_high=lane_high)
+            if stands is None:
                 continue
-            hits = np.argwhere(masks[0] | masks[1])
+            hits = np.argwhere(stands[0] | stands[1])
             if len(hits):
                 row, col = int(hits[0][0]), int(hits[0][1])
                 return dataclasses.replace(fit, placement=grid.to_world(row, col, b_d, b_w))

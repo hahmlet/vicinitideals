@@ -1,10 +1,10 @@
 """Turn a buildable envelope into something a rectangle query can run against.
 
 The envelope is an arbitrary polygon; the question is whether an axis-aligned
-W×D rectangle fits inside it. Rasterizing to a grid turns that into a
-constant-time query per candidate size, via an integral image: the sum over any
-rectangular window equals four array lookups, and the window is buildable
-exactly when that sum equals its cell count.
+W×D rectangle fits inside it. Rasterizing to a grid turns that into a question
+about rows of cells: a W×D window is buildable exactly when D rows running each
+hold the same W cells. :mod:`flats.fit.spans` holds the rows, reads them off
+the envelope at every angle of the sweep together, and answers for them.
 
 **Every approximation here errs toward the lot being smaller than it is.** A
 cell counts as buildable only when all four of its corners are inside the
@@ -20,11 +20,16 @@ from __future__ import annotations
 
 import math
 from dataclasses import dataclass, field
+from typing import Iterable, Sequence
 
 import numpy as np
 import shapely
 from shapely import affinity
 from shapely.geometry.base import BaseGeometry
+
+from flats.fit import spans
+from flats.fit.angles import normalize
+from flats.fit.spans import Bits, Runs, Starts
 
 #: Grid cell size in feet. Half a foot is finer than any setback is written and
 #: matches the ``fit_ft`` tolerance in the slack policy.
@@ -39,20 +44,22 @@ MAX_CELLS = 4_000_000
 MIN_PART_SQFT = 100.0
 
 #: How far outside the envelope's edge a cell corner may stand and still count,
-#: in cells: a millionth, to settle the boundary against floating-point noise
-#: (:func:`_corners_inside`).
+#: in cells: a millionth, to settle the boundary against floating-point noise.
+#: Each row of corners is read twice, half of this above and below its line,
+#: and a corner counts where either reading puts it inside or within half of
+#: this of an edge crossing. So no reading ever falls on a vertex or along an
+#: edge (the cases a crossing count gets wrong), a corner ON the boundary
+#: counts, and every corner counted lies within this of the polygon. Without
+#: it a rectangular envelope would lose its outermost ring of cells to noise on
+#: its own edge -- a foot in each dimension, invented out of arithmetic.
 EDGE_EPS = 1e-6
-
-#: Most corner points × crossings :func:`_corners_inside` compares at once: a
-#: farm-sized part is answered a band of rows at a time.
-SCAN_BLOCK = 4_000_000
 
 
 @dataclass(frozen=True, slots=True)
 class Grid:
-    """One rotated envelope part, as an integral image of buildable cells."""
+    """One rotated envelope part, as its rows of buildable cells."""
 
-    integral: np.ndarray
+    cells: Runs | Bits
     minx: float
     miny: float
     res: float
@@ -66,27 +73,26 @@ class Grid:
 
     @property
     def rows(self) -> int:
-        return int(self.integral.shape[0] - 1)
+        return self.cells.rows
 
     @property
     def cols(self) -> int:
-        return int(self.integral.shape[1] - 1)
+        return self.cells.cols
 
-    def _windows(self, d_cells: int, w_cells: int) -> np.ndarray | None:
-        if d_cells < 1 or w_cells < 1 or d_cells > self.rows or w_cells > self.cols:
-            return None
-        s = self.integral
-        return (
-            s[d_cells:, w_cells:]
-            - s[:-d_cells, w_cells:]
-            - s[d_cells:, :-w_cells]
-            + s[:-d_cells, :-w_cells]
-        )
+    def windows(self, d_cells: int, w_cells: int) -> np.ndarray | None:
+        """Which windows of this size are all buildable, by the row and column
+        they start on; None where the grid is smaller than the window."""
+        got = self.cells.starts(d_cells, w_cells)
+        return None if got is None else got.mask(self.cols - w_cells + 1)
 
     def has_window(self, d_cells: int, w_cells: int) -> bool:
         """Does an all-buildable window of this size exist anywhere?"""
-        w = self._windows(d_cells, w_cells)
-        return bool(w is not None and (w == d_cells * w_cells).any())
+        deep = self._depths.get(w_cells)
+        if deep is not None:
+            # A window stands inside every deeper one of its width.
+            return 1 <= d_cells <= deep
+        got = self.cells.starts(d_cells, w_cells)
+        return got is not None and got.any()
 
     def first_window(self, d_cells: int, w_cells: int) -> tuple[int, int] | None:
         """Row/column of one fitting window, or None.
@@ -96,60 +102,24 @@ class Grid:
         (best solar, shortest driveway) is a site-planning question, not a
         screening one.
         """
-        w = self._windows(d_cells, w_cells)
-        if w is None:
-            return None
-        hits = np.argwhere(w == d_cells * w_cells)
-        return (int(hits[0][0]), int(hits[0][1])) if len(hits) else None
+        got = self.cells.starts(d_cells, w_cells)
+        return None if got is None else got.first()
 
     def max_depth_cells(self, w_cells: int) -> int:
-        """Deepest window of the given width that fits.
-
-        A window ``d`` deep and ``w_cells`` wide is all buildable exactly where
-        ``d`` rows running down one column each hold ``w_cells`` buildable
-        cells in a row from there: the answer is the longest such run, read
-        in one pass (it was a binary search over :meth:`has_window`, the same
-        answer at a ninth of the work).
-        """
+        """Deepest window of the given width that fits."""
         got = self._depths.get(w_cells)
         if got is None:
-            got = self._depths[w_cells] = self._longest_run(w_cells)
+            got = self._depths[w_cells] = self.cells.deepest(w_cells)[0]
         return got
-
-    def _longest_run(self, w_cells: int) -> int:
-        if w_cells < 1 or w_cells > self.cols:
-            return 0
-        s = self.integral
-        ok = (s[1:, w_cells:] - s[:-1, w_cells:] - s[1:, :-w_cells] + s[:-1, :-w_cells]) == w_cells
-        if ok.size == 0:
-            return 0
-        rows = np.arange(ok.shape[0], dtype=np.int32)[:, None]
-        # The last failed row for each column, carried down the column.
-        broke = np.where(ok, -1, rows)
-        np.maximum.accumulate(broke, axis=0, out=broke)
-        return int((rows - broke).max())
 
     def max_width_cells(self, d_cells: int) -> int:
         """Widest window of the given depth that fits: :meth:`max_depth_cells`
-        turned a quarter -- the longest run, along one row, of columns that
-        each hold ``d_cells`` buildable cells down from there. How much wider
-        a pod could be at the run it needs (FOLLOWUPS 37(ii))."""
+        turned a quarter. How much wider a pod could be at the run it needs
+        (FOLLOWUPS 37(ii))."""
         got = self._widths.get(d_cells)
         if got is None:
-            got = self._widths[d_cells] = self._widest_run(d_cells)
+            got = self._widths[d_cells] = self.cells.widest(d_cells)[0]
         return got
-
-    def _widest_run(self, d_cells: int) -> int:
-        if d_cells < 1 or d_cells > self.rows:
-            return 0
-        s = self.integral
-        ok = (s[d_cells:, 1:] - s[:-d_cells, 1:] - s[d_cells:, :-1] + s[:-d_cells, :-1]) == d_cells
-        if ok.size == 0:
-            return 0
-        cols = np.arange(ok.shape[1], dtype=np.int32)[None, :]
-        broke = np.where(ok, -1, cols)
-        np.maximum.accumulate(broke, axis=1, out=broke)
-        return int((cols - broke).max())
 
     def to_world(self, row: int, col: int, d_cells: int, w_cells: int):
         """The window as a polygon back in the lot's own coordinates."""
@@ -168,102 +138,6 @@ def cells_for(length_ft: float, res: float = GRID_FT) -> int:
     return max(1, math.ceil(length_ft / res - 1e-9))
 
 
-def _cell_grid(
-    part: BaseGeometry,
-    res: float,
-    lattice: tuple[float, float, int, int] | None = None,
-) -> np.ndarray | None:
-    """Boolean buildable-cell array for one polygon, by corner containment.
-
-    Corners are tested against the envelope grown by a hair. Containment
-    excludes the boundary, so without that nudge a rectangular envelope would
-    lose its outermost ring of cells to floating-point noise on its own edge —
-    a foot in each dimension, invented out of arithmetic. The epsilon is a
-    millionth of a cell: enough to settle the boundary, far too small to admit
-    a placement that does not exist.
-
-    ``lattice`` is ``(minx, miny, ncols, nrows)`` where the cells must sit on
-    another grid's lines (:func:`ground_for`); the part's own bounds otherwise.
-    """
-    if lattice is None:
-        minx, miny, maxx, maxy = part.bounds
-        ncols = max(1, math.ceil((maxx - minx) / res))
-        nrows = max(1, math.ceil((maxy - miny) / res))
-    else:
-        minx, miny, ncols, nrows = lattice
-    if ncols * nrows > MAX_CELLS:
-        return None
-    xs = minx + np.arange(ncols + 1) * res
-    ys = miny + np.arange(nrows + 1) * res
-    inside = _corners_inside(part, xs, ys, res * EDGE_EPS)
-    # All four corners, so a cell the boundary crosses is discarded. On a
-    # concave envelope four inside corners do not strictly prove the cell is
-    # inside; that residual error runs toward REVIEW, never toward a silent RED.
-    return inside[:-1, :-1] & inside[1:, :-1] & inside[:-1, 1:] & inside[1:, 1:]
-
-
-def _corners_inside(part: BaseGeometry, xs: np.ndarray, ys: np.ndarray, eps: float) -> np.ndarray:
-    """Which lattice points ``(xs[c], ys[r])`` stand in ``part``, as a
-    ``(len(ys), len(xs))`` array -- by scanline, not a point query each.
-
-    Each row is read twice, ``eps / 2`` above and below its line, and a point
-    counts where either reading puts it inside or within ``eps / 2`` of an
-    edge crossing. So no reading ever falls on a vertex or along an edge
-    (the cases a crossing count gets wrong), a point ON the boundary counts,
-    and every point counted lies within ``eps`` of the polygon: inside the
-    polygon grown by ``eps``, the probe the point queries asked
-    (2026-10-04; they were half the county run). Holes count by the same
-    crossings: a point is in where the crossings to its left are odd.
-    """
-    h = eps / 2
-    edges = []
-    for ring in (part.exterior, *part.interiors):
-        c = np.asarray(ring.coords)[:, :2]
-        edges.append(np.column_stack([c[:-1], c[1:]]))
-    x0, y0, x1, y1 = np.concatenate(edges).T
-    keep = y0 != y1  # a level edge crosses no reading: none sits on a vertex's line
-    x0, y0, x1, y1 = x0[keep], y0[keep], x1[keep], y1[keep]
-    lo, hi = np.minimum(y0, y1), np.maximum(y0, y1)
-    slope = (x1 - x0) / (y1 - y0)
-    nx = len(xs)
-    res = float(xs[1] - xs[0]) if nx > 1 else 1.0
-    out = np.zeros((len(ys), nx), dtype=bool)
-    step = max(1, SCAN_BLOCK // max(1, nx + len(x0)))
-    for r0 in range(0, len(ys), step):
-        band = ys[r0 : r0 + step]
-        marks = np.zeros(len(band) * (nx + 1) + 1, dtype=np.int32)
-        for dy in (-h, h):
-            yy = band[:, None] + dy
-            hit = (lo <= yy) & (yy < hi)
-            if not hit.any():
-                continue
-            # Each row's crossings, sorted along the row; a closed ring
-            # crosses a line it does not touch an even number of times, so
-            # they pair off into the runs the row spends inside.
-            rr, ee = np.nonzero(hit)
-            at = x0[ee] + (yy[rr, 0] - y0[ee]) * slope[ee]
-            order = np.lexsort((at, rr))
-            rr, at = rr[order], at[order]
-            row, a, b = rr[0::2], at[0::2], at[1::2]
-            # The points from a - h to b + h, as column numbers.
-            first = np.clip(np.ceil((a - h - xs[0]) / res), 0, nx).astype(np.int64)
-            last = np.clip(np.floor((b + h - xs[0]) / res) + 1, 0, nx).astype(np.int64)
-            ok = first < last
-            base = row[ok] * (nx + 1)
-            np.add.at(marks, base + first[ok], 1)
-            np.add.at(marks, base + last[ok], -1)
-        runs = np.cumsum(marks[:-1].reshape(len(band), nx + 1), axis=1)[:, :nx]
-        out[r0 : r0 + step] = runs > 0
-    return out
-
-
-def _integral(cell_ok: np.ndarray) -> np.ndarray:
-    rows, cols = cell_ok.shape
-    s = np.zeros((rows + 1, cols + 1), dtype=np.int32)
-    np.cumsum(np.cumsum(cell_ok, axis=0), axis=1, out=s[1:, 1:])
-    return s
-
-
 def rasterize(
     envelope: BaseGeometry,
     angle_deg: float,
@@ -278,6 +152,17 @@ def rasterize(
     separate rather than rasterized together: a rectangle spanning the gap
     between two disjoint fragments would score as fitting when it does not.
     """
+    return rasterize_all(envelope, (angle_deg,), res=res, origin=origin)
+
+
+def rasterize_all(
+    envelope: BaseGeometry,
+    angles: Sequence[float],
+    *,
+    res: float = GRID_FT,
+    origin: tuple[float, float] | None = None,
+) -> list[Grid]:
+    """:func:`rasterize` at each of ``angles`` in turn, as one list."""
     if envelope is None or envelope.is_empty:
         return []
     if res <= 0:
@@ -286,26 +171,22 @@ def rasterize(
     if origin is None:
         c = envelope.centroid
         origin = (c.x, c.y)
-    rotated = affinity.rotate(envelope, -angle_deg, origin=origin)
-
-    grids: list[Grid] = []
-    for part in shapely.get_parts(rotated):
-        if part.geom_type != "Polygon" or part.area < MIN_PART_SQFT:
+    angles = tuple(angles)
+    by_part: list[list[Grid | None]] = []
+    for part in shapely.get_parts(envelope):
+        # Turning a part moves its area by rounding alone, so only one standing
+        # on the line itself is measured again at each angle.
+        if part.geom_type != "Polygon" or part.area < MIN_PART_SQFT - 0.01 or not angles:
             continue
-        cell_ok = _cell_grid(part, res)
-        if cell_ok is None or not cell_ok.any():
-            continue
-        grids.append(
-            Grid(
-                integral=_integral(cell_ok),
-                minx=part.bounds[0],
-                miny=part.bounds[1],
-                res=res,
-                angle_deg=angle_deg,
-                origin=origin,
-            )
-        )
-    return grids
+        near = part.area < MIN_PART_SQFT + 0.01
+        by_part.append([
+            None
+            if got is None
+            or (near and affinity.rotate(part, -angle, origin=origin).area < MIN_PART_SQFT)
+            else Grid(*got, res, angle, origin)
+            for angle, got in zip(angles, spans.sweep(part, angles, res, origin, res * EDGE_EPS, MAX_CELLS))
+        ])
+    return [grid for at in zip(*by_part) for grid in at if grid is not None]
 
 
 @dataclass(frozen=True, slots=True)
@@ -315,21 +196,20 @@ class Ground:
     one's ``(r + row0, c + col0)``. Holds the grid's envelope and more --
     the strip the envelope lost at the rear."""
 
-    integral: np.ndarray
+    cells: Runs | Bits
     row0: int
     col0: int
 
-    @property
-    def rows(self) -> int:
-        return int(self.integral.shape[0] - 1)
-
-    @property
-    def cols(self) -> int:
-        return int(self.integral.shape[1] - 1)
+    def starts(self, grid: Grid, d_cells: int, w_cells: int, dr: int, dc: int) -> Starts | None:
+        """Windows of this ground by ``grid``'s own rows and columns, moved
+        ``dr`` rows and ``dc`` columns on."""
+        got = self.cells.starts(d_cells, w_cells)
+        return None if got is None else got.moved(grid.rows, grid.cols, self.row0 + dr, self.col0 + dc)
 
 
-def ground_for(grid: Grid, ground: BaseGeometry | None) -> Ground:
-    """``ground`` rasterized on ``grid``'s lattice, at its angle.
+def grounds_for(grids: Sequence[Grid], ground: BaseGeometry | None) -> list[Ground]:
+    """``ground`` rasterized on each grid's own lattice, at its angle; the
+    grids share one envelope, so one origin and one cell size.
 
     Only the part of ``ground`` the grid's envelope stands in: a court may
     not leap a gap the envelope's part does not span either. Every way this
@@ -337,78 +217,172 @@ def ground_for(grid: Grid, ground: BaseGeometry | None) -> Ground:
     :data:`MAX_CELLS` -- answers the grid's own envelope, the court then
     held to the ground the building stands on: smaller, never larger.
     """
-    own = Ground(grid.integral, 0, 0)
-    if ground is None or ground.is_empty:
-        return own
-    cells = np.argwhere(np.diff(np.diff(grid.integral, axis=0), axis=1) > 0)
-    if not len(cells):
-        return own
-    r, c = cells[len(cells) // 2]
-    probe = shapely.Point(grid.minx + (c + 0.5) * grid.res, grid.miny + (r + 0.5) * grid.res)
-    rotated = affinity.rotate(ground, -grid.angle_deg, origin=grid.origin)
-    part = next((p for p in shapely.get_parts(rotated) if p.geom_type == "Polygon" and p.covers(probe)), None)
-    if part is None:
-        return own
-    res = grid.res
-    minx, miny, maxx, maxy = part.bounds
-    kx0 = math.floor((minx - grid.minx) / res)
-    ky0 = math.floor((miny - grid.miny) / res)
-    ncols = max(1, math.ceil((maxx - grid.minx) / res) - kx0)
-    nrows = max(1, math.ceil((maxy - grid.miny) / res) - ky0)
-    cell_ok = _cell_grid(
-        part, res, (grid.minx + kx0 * res, grid.miny + ky0 * res, ncols, nrows)
-    )
-    if cell_ok is None:
-        return own
-    return Ground(_integral(cell_ok), -ky0, -kx0)
-
-
-def _sums(integral: np.ndarray, d_cells: int, w_cells: int) -> np.ndarray | None:
-    rows, cols = integral.shape[0] - 1, integral.shape[1] - 1
-    if d_cells < 1 or w_cells < 1 or d_cells > rows or w_cells > cols:
-        return None
-    s = integral
-    return (
-        s[d_cells:, w_cells:]
-        - s[:-d_cells, w_cells:]
-        - s[d_cells:, :-w_cells]
-        + s[:-d_cells, :-w_cells]
-    ) == d_cells * w_cells
-
-
-def _shifted(full: np.ndarray | None, shape: tuple[int, int], dr: int, dc: int) -> np.ndarray:
-    """``out[r, c] = full[r + dr, c + dc]``, False where that falls outside."""
-    out = np.zeros(shape, dtype=bool)
-    if full is None:
+    out = [Ground(grid.cells, 0, 0) for grid in grids]
+    if ground is None or ground.is_empty or not grids:
         return out
-    r0, r1 = max(0, -dr), min(shape[0], full.shape[0] - dr)
-    c0, c1 = max(0, -dc), min(shape[1], full.shape[1] - dc)
-    if r0 < r1 and c0 < c1:
-        out[r0:r1, c0:c1] = full[r0 + dr : r1 + dr, c0 + dc : c1 + dc]
+    res = grids[0].res
+    middles = [spans.middle(grid.cells) for grid in grids]
+    left = [i for i, middle in enumerate(middles) if middle is not None]
+    for part in shapely.get_parts(ground):
+        if part.geom_type != "Polygon" or not left:
+            continue
+        turned = spans.Turned(part, [grids[i].angle_deg for i in left], grids[0].origin)
+        probes = shapely.points(
+            [grids[i].minx + (middles[i][1] + 0.5) * res for i in left],
+            [grids[i].miny + (middles[i][0] + 0.5) * res for i in left],
+        )
+        holds = shapely.covers(turned.polygons(), probes)
+        minx, miny, maxx, maxy = turned.bounds()
+        x0 = np.array([grids[i].minx for i in left])
+        y0 = np.array([grids[i].miny for i in left])
+        kx0 = np.floor((minx - x0) / res).astype(np.int64)
+        ky0 = np.floor((miny - y0) / res).astype(np.int64)
+        ncols = np.maximum(1, np.ceil((maxx - x0) / res).astype(np.int64) - kx0)
+        nrows = np.maximum(1, np.ceil((maxy - y0) / res).astype(np.int64) - ky0)
+        at = np.nonzero(holds & (ncols * nrows <= MAX_CELLS))[0]
+        on = (x0[at] + kx0[at] * res, y0[at] + ky0[at] * res, ncols[at], nrows[at])
+        for k, cells in zip(at.tolist(), turned.cells(at, on, res, res * EDGE_EPS)):
+            out[left[k]] = Ground(cells, -int(ky0[k]), -int(kx0[k]))
+        left = [i for i, held in zip(left, holds.tolist()) if not held]
     return out
 
 
-def court_windows(
+#: Stacks of rows a :class:`Sweep` keeps at once: a lot asks one run of its
+#: court, at many widths, before it asks another, and a big lot's are big.
+STACKS_KEPT = 3
+
+
+class Sweep:
+    """Grids of one envelope asked one question together, and the ground a
+    court may run onto under each of them. A sweep remembers what it was
+    asked, so a grid's cells must never change once it is in one."""
+
+    def __init__(
+        self,
+        grids: Sequence[Grid],
+        ground: BaseGeometry | None = None,
+        _grounds: dict[int, Ground] | None = None,
+    ) -> None:
+        self.grids = list(grids)
+        self._onto = ground
+        #: Under each grid, by its ``id``: shared with every :meth:`at`.
+        self._grounds: dict[int, Ground] = {} if _grounds is None else _grounds
+        self._at: dict[tuple[float, ...], Sweep] = {}
+        #: By how far the court runs on: the grids answered together, by their
+        #: place in :attr:`grids`, and the rows that answer.
+        self._stacks: dict[int, list[tuple[np.ndarray, Runs | Bits]]] = {}
+        self._best: dict[tuple[str, int, int], tuple[int, Grid | None]] = {}
+
+    def at(self, angles: Iterable[float]) -> "Sweep":
+        """The grids at these angles, folded into [0, 180)."""
+        key = tuple(angles)
+        got = self._at.get(key)
+        if got is None:
+            wanted = np.array([normalize(a) for a in key], dtype=float)
+            have = np.array([normalize(g.angle_deg) for g in self.grids], dtype=float)
+            near = (np.abs(have[:, None] - wanted[None, :]) < 1e-6).any(axis=1)
+            grids = [g for g, yes in zip(self.grids, near.tolist()) if yes]
+            got = self._at[key] = Sweep(grids, self._onto, self._grounds)
+        return got
+
+    def ground(self, grid: Grid) -> Ground:
+        got = self._grounds.get(id(grid))
+        if got is None:
+            [got] = grounds_for([grid], self._onto)
+            self._grounds[id(grid)] = got
+        return got
+
+    def _stacked(self, over: int) -> list[tuple[np.ndarray, Runs | Bits]]:
+        got = self._stacks.get(over)
+        if got is not None:
+            return got
+        if over:
+            left = [g for g in self.grids if id(g) not in self._grounds]
+            self._grounds.update(zip(map(id, left), grounds_for(left, self._onto)))
+        # Alike in kind and near in size, so little of a stack is padding;
+        # bits no more at once than the processor's cache holds.
+        alike: dict[tuple[bool, int], list[list[int]]] = {}
+        for i, g in enumerate(self.grids):
+            runs = isinstance(g.cells, Runs) and (not over or isinstance(self._grounds[id(g)].cells, Runs))
+            many = len(self.grids) if runs else max(1, spans.BLOCK_WORDS * 64 // (g.rows * g.cols))
+            blocks = alike.setdefault((runs, g.rows.bit_length()), [[]])
+            if len(blocks[-1]) >= many:
+                blocks.append([])
+            blocks[-1].append(i)
+        got = []
+        for runs, places in ((runs, block) for (runs, _size), blocks in alike.items() for block in blocks):
+            grids = [self.grids[i] for i in places]
+            cells = [g.cells if runs else g.cells.bits() for g in grids]
+            if not over:
+                got.append((np.array(places), spans.stack(cells)))
+                continue
+            under = [self._grounds[id(g)] for g in grids]
+            held = [(u.cells if runs else u.cells.bits(), u.row0, u.col0) for u in under]
+            got.append((np.array(places * 2), spans.with_run(cells, held, over)))
+        if len(self._stacks) >= STACKS_KEPT:
+            del self._stacks[next(iter(self._stacks))]
+        self._stacks[over] = got
+        return got
+
+    def _ask(self, what: str, cells: int, over: int) -> tuple[int, Grid | None]:
+        key = (what, cells, over)
+        got = self._best.get(key)
+        if got is None:
+            best, place = 0, len(self.grids)
+            for places, rows in self._stacked(over):
+                # As many as the best is enough only for an earlier grid.
+                most, who = getattr(rows, what)(cells, best - int(best > 0 and places[0] < place))
+                if most:
+                    first = int(places[who].min())
+                    place = min(place, first) if most == best else first
+                    best = most
+            got = self._best[key] = (best, self.grids[place] if best else None)
+        return got
+
+    def deepest(self, w_cells: int, over: int = 0) -> tuple[int, Grid | None]:
+        """The deepest window ``w_cells`` wide any grid holds, and the first
+        grid that holds it. ``over`` asks a court's run too: ``over`` more rows
+        of the ground past one end of the window, the same width."""
+        return self._ask("deepest", w_cells, over)
+
+    def widest(self, d_cells: int, over: int = 0) -> tuple[int, Grid | None]:
+        """:meth:`deepest` turned a quarter: the widest ``d_cells`` deep."""
+        return self._ask("widest", d_cells, over)
+
+
+def _met(inside: Starts, *others: Starts | None) -> Starts | None:
+    """The windows of ``inside`` every other also holds; None where one of
+    them has none at all."""
+    rows = inside.x.shape[1]
+    for other in others:
+        if other is None:
+            return None
+        inside = inside.meet(Starts(other.x[:, :rows], other.bits))
+    return inside
+
+
+def court_starts(
     grid: Grid, ground: Ground, d_cells: int, w_cells: int, over_cells: int
-) -> tuple[np.ndarray, np.ndarray] | None:
+) -> tuple[Starts | None, Starts | None] | None:
     """Which ``d_cells`` x ``w_cells`` windows of the envelope also have
     ``over_cells`` more of ``ground`` past one end, the same width: the
-    court's run past the room (FOLLOWUPS 33). Two masks over the grid's
+    court's run past the room (FOLLOWUPS 33). Two answers over the grid's
     windows: the run past the high-row end (the street at the low end), and
-    past the low-row end. None where no window of that size fits at all."""
-    inside = grid._windows(d_cells, w_cells)
+    past the low-row end; each None where there are none. None alone where no
+    window of that size fits at all."""
+    inside = grid.cells.starts(d_cells, w_cells)
     if inside is None:
         return None
-    inside = inside == d_cells * w_cells
     if over_cells <= 0:
         return inside, inside
-    run = _sums(ground.integral, d_cells + over_cells, w_cells)
-    high = _shifted(run, inside.shape, ground.row0, ground.col0)
-    low = _shifted(run, inside.shape, ground.row0 - over_cells, ground.col0)
-    return inside & high, inside & low
+    deep = d_cells + over_cells
+    return (
+        _met(inside, ground.starts(grid, deep, w_cells, 0, 0)),
+        _met(inside, ground.starts(grid, deep, w_cells, -over_cells, 0)),
+    )
 
 
-def l_windows(
+def l_starts(
     grid: Grid,
     ground: Ground,
     b_d: int,
@@ -417,29 +391,41 @@ def l_windows(
     c_w: int,
     over_cells: int,
     off: int,
-) -> tuple[np.ndarray, np.ndarray] | None:
+) -> tuple[Starts | None, Starts | None] | None:
     """The L court (FOLLOWUPS 4(a)): which ``b_d`` x ``b_w`` windows of the
     envelope (the building and its lane) have, behind one end, a court
     ``c_w`` cells wide starting ``off`` cells in from the window's low-``x``
     side -- ``c_d`` rows of envelope and then ``over_cells`` more of
-    ``ground`` (the run :func:`court_windows` asks of the rectangle).
-    Two masks over the strip's windows, as :func:`court_windows`: the court
+    ``ground`` (the run :func:`court_starts` asks of the rectangle).
+    Two answers over the strip's windows, as :func:`court_starts`: the court
     past the high-row end (the street at the low end), and past the low-row
     end. None where no strip window of that size fits at all, or there is
     no court to stand."""
-    inside = grid._windows(b_d, b_w)
+    inside = grid.cells.starts(b_d, b_w)
     if inside is None or c_w < 1 or c_d + over_cells < 1 or off < 0 or off + c_w > b_w:
         return None
-    inside = inside == b_d * b_w
-    shape = inside.shape
-    high = inside.copy()
-    low = inside.copy()
-    if c_d > 0:
-        court = grid._windows(c_d, c_w)
-        court = None if court is None else court == c_d * c_w
-        high &= _shifted(court, shape, b_d, off)
-        low &= _shifted(court, shape, -c_d, off)
-    run = _sums(ground.integral, c_d + over_cells, c_w)
-    high &= _shifted(run, shape, b_d + ground.row0, off + ground.col0)
-    low &= _shifted(run, shape, ground.row0 - c_d - over_cells, off + ground.col0)
+    ends = []
+    for court_at, run_at in ((b_d, b_d), (-c_d, -c_d - over_cells)):
+        asked = [ground.starts(grid, c_d + over_cells, c_w, run_at, off)]
+        if c_d > 0:
+            court = grid.cells.starts(c_d, c_w)
+            asked.append(None if court is None else court.moved(grid.rows, grid.cols, court_at, off))
+        ends.append(_met(inside, *asked))
+    return ends[0], ends[1]
+
+
+def found(got: tuple[Starts | None, Starts | None] | None) -> bool:
+    """Whether :func:`court_starts` or :func:`l_starts` found any window."""
+    return got is not None and any(end is not None and end.any() for end in got)
+
+
+def masks(
+    got: tuple[Starts | None, Starts | None] | None, grid: Grid, d_cells: int, w_cells: int
+) -> tuple[np.ndarray, np.ndarray] | None:
+    """:func:`court_starts` or :func:`l_starts` as two masks over the grid's
+    ``d_cells`` x ``w_cells`` windows."""
+    if got is None:
+        return None
+    shape = (grid.rows - d_cells + 1, grid.cols - w_cells + 1)
+    high, low = (np.zeros(shape, dtype=bool) if end is None else end.mask(shape[1]) for end in got)
     return high, low
