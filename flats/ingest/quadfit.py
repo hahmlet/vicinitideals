@@ -259,7 +259,7 @@ from flats.ingest.flatter import (
     _no_worse,
     flatter_checked,
 )
-from flats.ingest import door_spot, each_reading, load_rows, passing_plan, porch, side_drive, stair_slide
+from flats.ingest import door_spot, each_reading, front_max_place, load_rows, passing_plan, porch, side_drive, stair_slide
 from flats.ingest.normalize import zone_for
 from flats.ingest.turned import turned_checked
 from flats.ingest.wall_openings import wall_opening_gap, wall_openings_checked
@@ -15328,7 +15328,47 @@ def front_max_checked(
     fails, and, a plan with no lane, pulled whole toward that street as far
     as its court keeps its way in (``pull``, FOLLOWUPS 194 item 1). ``fitter`` None measures and searches
     nothing further. Where nothing is drawn the plan is held out of GREEN
-    (``front_max_drawn``), never passed."""
+    (``front_max_drawn``), never passed. A settled miss stays a fail only
+    where it is proven (:func:`_front_max_held`, FOLLOWUPS 323)."""
+    tried = front_max_place.Tried()
+    out = _front_max_searched(s, fitter, tried, policy=policy, relief=relief)
+    return _front_max_held(out, fitter, tried, policy=policy, relief=relief)
+
+
+def _front_max_held(
+    s: Screened,
+    fitter: Fitter | None,
+    tried: front_max_place.Tried,
+    *,
+    policy: SlackPolicy,
+    relief: ReliefPolicy,
+) -> Screened:
+    """``s``, its miss of a settled maximum front setback held rather than
+    failed (:attr:`LotFacts.front_max_unproven`) where neither the places
+    tried nor the lot's own shape proves it (:mod:`flats.ingest.front_max_place`)."""
+    if s.facts is None or not s.facts.front_max_settled or not _front_max_failed(s) or tried.proven:
+        return s
+    edges = _front_max_edges(s)
+    if edges is not None:
+        cut = s.envelope is not None and s.envelope.source == "flats"
+        chains = _front_max_chains(dedicated(edges, s.rules, s.lot.zone) if cut else edges)
+        owed = front_max_place.owed_streets(s.rules, s.facts, chains, strips=cut)
+        if front_max_place.no_place(s, owed, None if fitter is None else fitter.ground):
+            return s
+    s = dataclasses.replace(s, facts=dataclasses.replace(s.facts, front_max_unproven=True))
+    return _front_max_screened(s, policy=policy, relief=relief)
+
+
+def _front_max_searched(
+    s: Screened,
+    fitter: Fitter | None,
+    tried: front_max_place.Tried,
+    *,
+    policy: SlackPolicy,
+    relief: ReliefPolicy,
+) -> Screened:
+    """:func:`front_max_checked`'s measure, slide and window search;
+    ``tried`` counts the places it stood the building at the owed streets."""
     if s.facts is None or s.rules.get("setback_front_max_ft") is None:
         return s
     if (
@@ -15422,6 +15462,11 @@ def front_max_checked(
             cand = _redrawn(s, sound, policy=policy, relief=relief)
             if _front_max_clear(cand) and _no_worse_but_front(out, cand):
                 return side_drive.marked(cand) if side_drive.KEY in sound else cand
+            if _front_max_clear(cand):
+                if any(r.binds for r in (cand.screening, cand.signed)):
+                    tried.failed += 1
+                else:
+                    tried.stood += 1
     return fallback
 
 
@@ -15444,7 +15489,7 @@ def _no_worse_but_front(base: Screened, cand: Screened, *, question: bool = Fals
                 binds=tuple(c for c in r.binds if c.check != FRONT_MAX),
                 flags=tuple(
                     f for f in r.flags
-                    if f.code not in ("MEASURE-FRONT-MAX-STREET", "MEASURE-FRONT-MAX-DRAWN")
+                    if f.code not in ("MEASURE-FRONT-MAX-STREET", "MEASURE-FRONT-MAX-DRAWN", "MEASURE-FRONT-MAX-UNTRIED")
                     and not (f.code == "MEASURE-TOLERANCE" and f.key.endswith(flag_plan.SEP + FRONT_MAX))
                 ),
             )

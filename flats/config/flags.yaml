@@ -1171,6 +1171,21 @@ types:
     approved_by: null
     approved_on: null
     raised_from: [FACT_UNOBSERVED]
+  MEASURE-FRONT-MAX-UNTRIED:
+    description: "The code caps how far back the building may stand from this street (a transit street, or one in a Pedestrian District), and the drawn building stands farther back than that. The lot has ground where the building could stand close enough, but our program has not drawn a full plan there, so this is not a proven fail. To settle it: sketch the building at that street, with the parking behind it and the driveway from whichever street allows one"
+    kind: categorical
+    risk: possible
+    severity: 6
+    absorbs: null
+    resolution: measurement
+    scope: per_lot
+    key: [lot, design]
+    path: "Draw the pod at the street the maximum is owed on, its court behind and its drive off either street, and run every check on that plan (FOLLOWUPS 323)"
+    priority: next
+    status: pending
+    approved_by: null
+    approved_on: null
+    raised_from: [FACT_UNOBSERVED]
   MEASURE-SIDE-MAX-BOTH:
     description: "Hillsboro's 5 ft side limit read as both sides; ask the city (15 ft in SCR-DNC). The zone's maximum side setback is read as holding every side wall, and the drawn building stands farther than that from at least one side lot line (or nothing was drawn to measure): the plan fits only on the one-wall reading"
     kind: categorical
