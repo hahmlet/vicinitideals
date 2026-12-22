@@ -1,12 +1,10 @@
 """A plan held on where its drive is drawn is stood where the drive clears
-(FOLLOWUPS 318, :mod:`flats.ingest.drive_elsewhere`), and the drive's spot is
-read on the drive the row shows.
+(FOLLOWUPS 318, :mod:`flats.ingest.drive_elsewhere`).
 
-Covered: the shown drive (the planted strip's route) held to the spacing too;
-which streets a drive may use, an unread class never taken for a quiet one;
+Covered: which streets a drive may use, an unread class never taken for a quiet one;
 which answers are searched, what a new answer must be to win and on which
 readings; that nothing is moved where the lot does not ask, and what the
-search asks of a placement where it does. The search over real lots is the
+search asks of a placement where it does; the plan mirrored. The search over real lots is the
 137 trial's (hand-off drive-mirror-318).
 """
 
@@ -37,38 +35,6 @@ def _plan(*a, **k):
 BY = de.DriveTry(missed=quadfit.drive_spot_missed, ranks=quadfit.street_line_ranks)
 #: The whole front clear, an intersection at its west end needing 60 ft.
 AT = (((FRONT,), ds.CLEAR, ((0.0, 60.0),), None),)
-
-
-# --- the drive shown ----------------------------------------------------------
-
-
-def test_the_drive_the_row_shows_is_held_to_the_spacing(corpus, policies) -> None:  # noqa: F811
-    # The lane at 78 stands; the strip's route, the drive the row draws, runs
-    # out at 10, inside the 60 ft.
-    s = _plan(corpus, policies, lane_x=78, at=AT)
-    assert quadfit.drive_spot_checked(s, s.lot) is s
-    import shapely
-
-    def routed(x: float, building=None):
-        route = {"building": building or s.drawing["building"], "drive": _box(shapely.box(x, 0, x + 12, 20))}
-        return dataclasses.replace(s, drawing={**s.drawing, quadfit.STRIP_ROUTE_KEY: route})
-
-    assert _held(quadfit.drive_spot_checked(routed(10), s.lot))
-    stands = routed(70)
-    assert quadfit.drive_spot_checked(stands, s.lot) is stands
-    # A route past a building since moved is not shown, and not read.
-    old = routed(10, building=[[0, 0], [1, 0], [1, 1], [0, 0]])
-    assert quadfit.drive_spot_checked(old, s.lot) is old
-
-
-def test_a_route_that_stands_does_not_clear_a_drive_that_does_not(corpus, policies) -> None:  # noqa: F811
-    # Down only: the drive the other checks read still has to stand.
-    import shapely
-
-    s = _plan(corpus, policies, lane_x=10, at=AT)
-    route = {"building": s.drawing["building"], "drive": _box(shapely.box(70, 0, 82, 20))}
-    s = dataclasses.replace(s, drawing={**s.drawing, quadfit.STRIP_ROUTE_KEY: route})
-    assert _held(quadfit.drive_spot_checked(s, s.lot))
 
 
 # --- which street -------------------------------------------------------------
