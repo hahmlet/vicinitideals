@@ -470,6 +470,16 @@ async def _read_om_for_email(
             debug_log.append(f"    {c.key}: {c.outcome}{' (fixed)' if c.fixed else ''} -- {c.detail}")
         email_row.om_checks = checks.as_dict()
     email_row.reader_notes = [n.as_dict() for n in reading.notes]
+    # Every set of numbers the OM prints (268 slice 3); NULL for one set.
+    models = reading.models_dict() if hasattr(reading, "models_dict") else None
+    email_row.om_models = models
+    for m in getattr(reading, "models", None) or []:
+        if m.n == 1:
+            continue
+        debug_log.append(f"  model {m.n}: {m.name!r} ({m.kind}) fields={len(m.fields)} lines={len(m.lines)}"
+                         + (f" checks {m.checks.tied}/{m.checks.run} tie" if m.checks is not None else ""))
+    if models:
+        debug_log.append(f"  recommended: model {models['recommended']} -- {models['reason']}")
     return reading
 
 
@@ -539,7 +549,20 @@ def _info_from_reading(reading: Any) -> ExtractedDealInfo:
     )
 
 
-def _persist_om_fields(session: Any, email_row: Any, reading: Any) -> int:
+def _persist_om_models(session: Any, email_row: Any, reading: Any) -> int:
+    """Each other set's own fields and lines (268 slice 3), as suggestions
+    whose path carries the set's prefix (``m2.noi``, ``m2.om_expense_1``)."""
+    n = 0
+    for m in getattr(reading, "models", None) or []:
+        if m.n == 1:
+            continue
+        n += _persist_om_fields(session, email_row, reading, fields=m.fields, prefix=m.prefix)
+        n += _persist_om_lines(session, email_row, reading, lines=[*m.units, *m.lines], prefix=m.prefix)
+    return n
+
+
+def _persist_om_fields(session: Any, email_row: Any, reading: Any, *,
+                       fields: Any = None, prefix: str = "") -> int:
     """One suggestion per field the reader returned, with where it sits.
 
     ``suggested_value`` is set only for a value whose source was found (boxed
@@ -550,11 +573,11 @@ def _persist_om_fields(session: Any, email_row: Any, reading: Any) -> int:
     from app.models.email_ingest import EmailDealSuggestion, SuggestionSourceType
 
     n = 0
-    for f in reading.fields:
+    for f in reading.fields if fields is None else fields:
         session.add(EmailDealSuggestion(
             inbound_email_id=email_row.id,
             opportunity_id=None,
-            field_path=_OM_FIELD_PATH.get(f.key, f.key),
+            field_path=prefix + _OM_FIELD_PATH.get(f.key, f.key),
             suggested_value=f.normalized if f.prefill else None,
             confidence=_STATE_CONFIDENCE.get(f.state, 0.0),
             source_type=SuggestionSourceType.om_reader.value,
@@ -569,7 +592,8 @@ def _persist_om_fields(session: Any, email_row: Any, reading: Any) -> int:
     return n
 
 
-def _persist_om_lines(session: Any, email_row: Any, reading: Any) -> int:
+def _persist_om_lines(session: Any, email_row: Any, reading: Any, *,
+                      lines: Any = None, prefix: str = "") -> int:
     """One suggestion per unit-mix or expense line (FOLLOWUPS 264).
 
     ``field_path`` is ``om_unit_<n>`` / ``om_expense_<n>``; ``printed_value``
@@ -583,7 +607,7 @@ def _persist_om_lines(session: Any, email_row: Any, reading: Any) -> int:
 
     n = 0
     counters = {"unit": 0, "expense": 0, "income": 0}
-    for item in getattr(reading, "lines", None) or []:
+    for item in (getattr(reading, "lines", None) or []) if lines is None else lines:
         values = item.values()
         if values is None:
             continue
@@ -592,7 +616,7 @@ def _persist_om_lines(session: Any, email_row: Any, reading: Any) -> int:
         session.add(EmailDealSuggestion(
             inbound_email_id=email_row.id,
             opportunity_id=None,
-            field_path=f"om_{item.kind}_{counters[item.kind]}",
+            field_path=f"{prefix}om_{item.kind}_{counters[item.kind]}",
             suggested_value=as_json if item.prefill else None,
             confidence=_STATE_CONFIDENCE.get(item.state, 0.0),
             source_type=SuggestionSourceType.om_reader.value,
@@ -899,6 +923,7 @@ async def _read_job(
     if om_reading is not None:
         n_suggestions = _persist_om_fields(session, email_row, om_reading)
         n_suggestions += _persist_om_lines(session, email_row, om_reading)
+        n_suggestions += _persist_om_models(session, email_row, om_reading)
     else:
         n_suggestions = await _persist_suggestions(session, email_row.id, info)
     debug_log.append(f"Suggestions persisted: {n_suggestions}")
@@ -1215,6 +1240,19 @@ def _message_id(raw_mime_b64: str | None) -> str | None:
         return None
 
 
+def models_line(stored: dict | None) -> str:
+    """One line naming the sets of numbers the OM prints and the one Claude
+    recommends (268 slice 3); empty for a one-set OM."""
+    models = list((stored or {}).get("models") or [])
+    if len(models) < 2:
+        return ""
+    names = [str(m.get("name") or f"Set {m.get('n')}") for m in models]
+    pick = next((m for m in models if m.get("n") == stored.get("recommended")), models[0])
+    reason = str(stored.get("reason") or "").strip().rstrip(".")
+    return (f"The OM prints {len(models)} sets of numbers: {', '.join(names)}. "
+            f"Claude recommends {pick.get('name') or 'the first'}" + (f": {reason}." if reason else "."))
+
+
 def ready_email(email_row: Any, info: "ExtractedDealInfo") -> tuple[str, str]:
     """Subject and body of the ready email: complete, or what is missing or off.
 
@@ -1237,6 +1275,9 @@ def ready_email(email_row: Any, info: "ExtractedDealInfo") -> tuple[str, str]:
     if preset:
         head.append(f"Deal type: {preset}.")
     lines = [" ".join(head), ""]
+    sets = models_line(getattr(email_row, "om_models", None))
+    if sets:
+        lines = [" ".join(head), sets, ""]
     if getattr(email_row, "status", None) == "failed":
         lines = [f"Status: could not be read ({email_row.error_message or 'unknown error'}).",
                  "Open it to see what came in, or forward it again."]
