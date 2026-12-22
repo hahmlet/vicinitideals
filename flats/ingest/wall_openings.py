@@ -310,6 +310,11 @@ def stood_elsewhere(
     as the verifying needs; ``keep_max`` bounds how many placements it is
     asked of in a listing, for a ``keep`` that reads the ground
     (:mod:`flats.ingest.passing_plan`). None asks every one."""
+    from flats.ingest import drive_elsewhere
+
+    # Inside the drive's own search, no step stands the plan where its drive
+    # does not stand (FOLLOWUPS 318); elsewhere ``keep`` as it came.
+    keep = drive_elsewhere.keeping(keep, s, lot)
     passes = ((False, False), (False, True), (True, True)) if court_anywhere else ((False, False),)
     for anywhere, sweep in passes:
         got = _stood_listed(

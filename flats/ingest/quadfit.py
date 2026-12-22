@@ -257,7 +257,7 @@ from flats.ingest.flatter import (
     _no_worse,
     flatter_checked,
 )
-from flats.ingest import door_spot, load_rows, passing_plan, porch, side_drive, stair_slide
+from flats.ingest import door_spot, drive_elsewhere, load_rows, passing_plan, porch, side_drive, stair_slide
 from flats.ingest.normalize import zone_for
 from flats.ingest.turned import turned_checked
 from flats.ingest.wall_openings import wall_opening_gap, wall_openings_checked
@@ -8723,16 +8723,50 @@ def drive_spot_checked(s: Screened, lot: QuadfitLot) -> Screened:
     DRIVEWAY_SPACING_UNREAD, never RED on this alone, never moved toward
     GREEN. No mirrored plan is tried here (the searches that stand a plan
     elsewhere run this pass on each spot they try); YELLOW is the cautious
-    answer. A lot whose reading does not clear, or not shown GREEN, is not
-    asked."""
+    answer, and :mod:`flats.ingest.drive_elsewhere` looks for another plan
+    once the whole screen is done. A lot whose reading does not clear, or not
+    shown GREEN, is not asked."""
+    if not _shown_green(s) or not driveway_spacing.spot_asked(tuple(lot.driveway_spacing_at or ())):
+        return s
+    off = drive_spot_missed(s, lot)
+    if not off:
+        return s
+    drive_elsewhere.note_held()
+    flag = flag_plan.Flag(
+        DRIVE_SPOT,
+        flag_plan.LOT,
+        screen_mod.DRIVEWAY_SPACING_UNREAD,
+        source=(
+            "the driveway spacing clears only at spots the drawn plan's drive does not stand on (another "
+            "frontage, another stretch of the frontage -- a street beside part of it, "
+            f"{driveway_spacing.PARTIAL_RULING}, or a lot line past a street's end -- or too near an "
+            "intersection): "
+            + "; ".join(dict.fromkeys(off))
+        ),
+    )
+
+    def ask(x: Screening) -> Screening:
+        code = screen_mod.DRIVEWAY_SPACING_UNREAD
+        reasons = x.reasons if code in x.reasons else (*x.reasons, code)
+        triage = Triage.yellow if x.triage is Triage.green else x.triage
+        flags = x.flags if any(f.code == flag.code for f in x.flags) else (*x.flags, flag)
+        return dataclasses.replace(x, triage=triage, reasons=reasons, flags=flags)
+
+    return dataclasses.replace(s, screening=ask(s.screening), signed=ask(s.signed))
+
+
+def drive_spot_missed(
+    s: Screened, lot: QuadfitLot, lets: Callable[[Any], bool] | None = None
+) -> tuple[str, ...]:
+    """Why no drive of ``s``'s drawn plan stands where ``lot``'s driveway
+    spacing clears (:func:`drive_spot_checked`), in words; empty where one
+    does. ``lets`` is asked of each place a drive meets a street line too:
+    False where the code sends the drive to another street
+    (:func:`flats.ingest.drive_elsewhere.street_lets`)."""
     import shapely
     from shapely.geometry import LineString, Polygon
 
-    if not _shown_green(s):
-        return s
     each = tuple(lot.driveway_spacing_at or ())
-    if not driveway_spacing.spot_asked(each):
-        return s
     whole_clear = any(got[1] == driveway_spacing.CLEAR and not (len(got) > 3 and got[3]) for got in each)
     plan = s.drawing
     lines = _drive_lines(s, lot)
@@ -8765,6 +8799,9 @@ def drive_spot_checked(s: Screened, lot: QuadfitLot) -> Screened:
             missed: list[str] = []
             for part in parts:
                 got = driveway_spacing.span_clear(each, part, wide)
+                if lets is not None and not lets(part):
+                    missed.append("a drive meets a street the code does not send it to")
+                    continue
                 if got is True or (got is None and whole_clear):
                     continue
                 front = driveway_spacing.frontage_of(each, part)
@@ -8776,29 +8813,9 @@ def drive_spot_checked(s: Screened, lot: QuadfitLot) -> Screened:
                 )
                 missed.append(f"a drive meets the lot line {part.length:.0f} ft wide at ({c.x:.0f}, {c.y:.0f}) {where}")
             if not missed:
-                return s
+                return ()
             off.extend(missed)
-    flag = flag_plan.Flag(
-        DRIVE_SPOT,
-        flag_plan.LOT,
-        screen_mod.DRIVEWAY_SPACING_UNREAD,
-        source=(
-            "the driveway spacing clears only at spots the drawn plan's drive does not stand on (another "
-            "frontage, another stretch of the frontage -- a street beside part of it, "
-            f"{driveway_spacing.PARTIAL_RULING}, or a lot line past a street's end -- or too near an "
-            "intersection): "
-            + "; ".join(dict.fromkeys(off))
-        ),
-    )
-
-    def ask(x: Screening) -> Screening:
-        code = screen_mod.DRIVEWAY_SPACING_UNREAD
-        reasons = x.reasons if code in x.reasons else (*x.reasons, code)
-        triage = Triage.yellow if x.triage is Triage.green else x.triage
-        flags = x.flags if any(f.code == flag.code for f in x.flags) else (*x.flags, flag)
-        return dataclasses.replace(x, triage=triage, reasons=reasons, flags=flags)
-
-    return dataclasses.replace(s, screening=ask(s.screening), signed=ask(s.signed))
+    return tuple(off)
 
 
 STREET_THROUGH = "MEASURE-STREET-THROUGH-LOT"
@@ -10330,7 +10347,36 @@ def screen_lot(
 
     if _COURT_SETBACK.get() is not None:
         return once(designs)
-    return [planner_tie_noted(lot, s) for s in court_setback_settled(lot, designs, once)]
+    with drive_elsewhere.watched() as held:
+        got = court_setback_settled(lot, designs, once)
+    # A plan YELLOW on the spot its drive was drawn at: the whole of that once
+    # more with the plan stood where the drive clears, kept only where every
+    # check passes (FOLLOWUPS 318).
+    got = drive_elsewhere.replaced(
+        lot, got,
+        run=lambda here, design: _settled_screen(
+            here, design, rules=rules, policy=policy, relief=relief, step_deg=step_deg, roads=roads,
+            terrain=terrain,
+        ),
+        fronts=lambda s: _fronts_on_offer(lot, s), fronting=_front_taken, held=bool(held),
+    )
+    return [planner_tie_noted(lot, s) for s in got]
+
+
+def _settled_screen(lot: QuadfitLot, design: Design, **how: Any) -> Screened | None:
+    """The whole screen (:func:`screen_lot`) of one design on ``lot``."""
+    return next((s for s in screen_lot(lot, [design], **how) if s.design.key == design.key), None)
+
+
+@contextlib.contextmanager
+def _front_taken(front: float) -> Iterator[None]:
+    """Screen with ``front`` the one street the owner names the front
+    (:data:`_FRONT_TAKEN`)."""
+    token = _FRONT_TAKEN.set(front)
+    try:
+        yield
+    finally:
+        _FRONT_TAKEN.reset(token)
 
 
 def _with_court_setback(on: bool, run: Callable[[], Any]) -> Any:
@@ -12425,6 +12471,9 @@ def _screen_lot_once(
             # A street class nobody measured: the driveway is tried off each
             # street and the worse answer kept (FOLLOWUPS 49(c)).
             other_got = unknown_access(got, plan_edges, front)
+            # The drive off the front instead, where the code lets it, on the
+            # drive's own further screens only (FOLLOWUPS 318).
+            plan_got = drive_elsewhere.access(plan_got, plan_edges, front) or plan_got
             row_angles = _townhouse_row_angles(
                 here, design, got, front, angles
             )
@@ -12600,6 +12649,13 @@ def _screen_lot_once(
         # (FOLLOWUPS 267, :func:`foundation_checked`): stood where they read
         # clear, if the fit lists such a spot.
         won = passing_plan.spot_checked(
+            won, lot, fitter, terrain, rules=rules, policy=policy, relief=relief,
+            step_deg=step_deg, roads=roads,
+        )
+        # Only on the further screens of a plan YELLOW on its drive's spot
+        # (FOLLOWUPS 318, :func:`flats.ingest.drive_elsewhere.replaced`):
+        # stood where the drive meets the street clear of its spacing.
+        won = drive_elsewhere.spot_checked(
             won, lot, fitter, terrain, rules=rules, policy=policy, relief=relief,
             step_deg=step_deg, roads=roads,
         )
