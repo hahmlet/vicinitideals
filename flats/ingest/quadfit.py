@@ -208,6 +208,7 @@ from flats.geom.street_class import (
     forget_maps,
     load_class_maps,
     access_record,
+    access_settled,
     measured_access,
     observed_local_street,
     street_ranks,
@@ -12550,6 +12551,8 @@ def _screen_lot_once(
             # (and the flags that drawing owes) stands.
             used, shot, asked = _pick_access(by_access)
             streets = tuple(v is other_got for v in variants)
+            if other_got is not None and access_settled(plan_edges, front):
+                streets = (used is other_got,)  # no class could send it to the other street
             lines_read.append((shot[0], plan_key, front, streets, used is other_got))
             unranked.append(asked)
             held.append(

@@ -21,7 +21,9 @@ OTHER reading as the lot's only one:
   (:attr:`flats.ingest.quadfit.QuadfitLot.second`, the worse kept);
 * ``line`` -- the front, far-end and rear-line readings the worse of which is
   kept, on the front the answer stands on where the owner names it;
-* ``access`` -- the driveway off each street where a street has no class;
+* ``access`` -- the driveway off each street where a street has no class, and
+  one it could have would send the driveway there
+  (:func:`flats.geom.street_class.access_settled`);
 * ``depth`` -- each depth the lot may have, where nobody measured it;
 * ``fact`` -- each answer to an unobserved fact the plan was called clear of
   (:func:`flats.ingest.quadfit._bounded`), where it changes the standards;

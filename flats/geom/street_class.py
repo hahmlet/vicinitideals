@@ -1639,6 +1639,24 @@ def unknown_access(
     return dataclasses.replace(rules, values=values)
 
 
+def access_settled(edges: LotEdges, front: float) -> bool:
+    """Whether the side street serves a ``lowest_class`` corner plan whatever
+    class the unranked lines turn out to have: a line of the named front
+    already ranks no lower than a line of the side street. A missing rank can
+    only raise the front's highest and lower the side's lowest, which is all
+    :func:`measured_access` compares, so :func:`unknown_access`'s reading
+    cannot come true (six-step-302b)."""
+    here = [
+        e.street_rank
+        for e in edges.edges
+        if e.cls is EdgeClass.front
+        and e.street_rank is not None
+        and bearing_delta(e.bearing_deg, front) <= BEARING_CLUSTER_TOL_DEG
+    ]
+    side = [e.street_rank for e in edges.edges if e.cls is EdgeClass.street_side and e.street_rank is not None]
+    return bool(here) and bool(side) and max(here) >= min(side)
+
+
 def access_record(
     rules: "ZoneResolution", plan_rules: "ZoneResolution", edges: LotEdges | None, front: float | None
 ) -> dict[str, object]:
