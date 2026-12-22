@@ -259,7 +259,7 @@ from flats.ingest.flatter import (
     _no_worse,
     flatter_checked,
 )
-from flats.ingest import door_spot, each_reading, load_rows, passing_plan, pdx_behind, porch, side_drive, stair_slide
+from flats.ingest import court_spot, door_spot, each_reading, load_rows, passing_plan, pdx_behind, porch, side_drive, stair_slide
 from flats.ingest.normalize import zone_for
 from flats.ingest.turned import turned_checked
 from flats.ingest.wall_openings import wall_opening_gap, wall_openings_checked
@@ -10402,9 +10402,14 @@ def screen_lot(
             roads=roads, terrain=terrain,
         )
 
+    # A plan held only on its court drawn in a front yard is screened again
+    # with other spots tried for it (sizer lead 4, PARKING-COURT-FRONT-YARD).
+    def placed(some: Sequence[Design]) -> list[Screened]:
+        return court_spot.court_spot_checked(lot, some, full(some), again=full)
+
     def whole(some: Sequence[Design]) -> list[Screened]:
         return spared(
-            turned_checked(lot, some, full(some), again=lambda more: spared(full(more)), first=plain)
+            turned_checked(lot, some, placed(some), again=lambda more: spared(placed(more)), first=plain)
         )
 
     # The two-row court (FOLLOWUPS 282) is the whole screen's last try, so it
@@ -10568,7 +10573,8 @@ def _settled_once(
             out.append(p)
             continue
         r = by_key.get(p.design.key)
-        out.append(r if r is not None and _shown_both(r) == _shown_both(p) else _court_held(p))
+        kept = r is not None and (_shown_both(r) == _shown_both(p) or court_spot.opens(p, r))
+        out.append(r if kept else _court_held(p))
     return out, off
 
 
@@ -10688,7 +10694,9 @@ def court_setback_settled(
     and a redraw that would raise a colour (finding 5: 1S2E07DD-06900,
     1S2E15DD-02700) is not taken -- but for a plan YELLOW only on its spot's
     grade whose redraw passes every check (:func:`spot_redrawn`, the rel22
-    move read's finding C: 1S2E15DD-02700 is GREEN on the redrawn spot).
+    move read's finding C: 1S2E15DD-02700 is GREEN on the redrawn spot), and
+    a plan YELLOW only on where its court and drive are drawn, stood at a spot
+    that passes every check (:func:`flats.ingest.court_spot.opens`).
 
     On a corner whose owner may name either street the front (Portland
     33.910, ``or/multnomah/portland/33.910/33.910.030.txt#L543-L544``: "If
@@ -12715,6 +12723,14 @@ def _screen_lot_once(
             step_deg=step_deg, roads=roads,
         )
         won = door_spot.court_end_placed(
+            won, lot, fitter, terrain, rules=rules, policy=policy, relief=relief,
+            step_deg=step_deg, roads=roads,
+        )
+        # Only on the second screen of a plan held on its court alone
+        # (:func:`flats.ingest.court_spot.court_spot_checked`): the court
+        # stood clear of every front yard where the drawing stands it in one.
+        # The hold is read again at the end, on the drawing finally kept.
+        won = court_spot.court_yard_placed(
             won, lot, fitter, terrain, rules=rules, policy=policy, relief=relief,
             step_deg=step_deg, roads=roads,
         )
