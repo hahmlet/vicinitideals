@@ -35,6 +35,12 @@ in it: 1N128CC02200, a court 43 ft from its south front beside a building at
 says building lines (Portland, the pockets) the hold already reads every
 street line whole, with the 3 ft Steph set, and that reading stands.
 
+Where no spot is found and the hold is all that keeps the plan out of GREEN,
+the building is screened the other way round, broadside for end-on
+(:func:`flats.ingest.turned.turned_checked`, :func:`held_on_court_alone`),
+the whole way, and kept only where it is GREEN with its court clear of the
+same full-width front yard.
+
 A through lot is left alone: whether a court facing its back street is YELLOW
 or RED waits on Steph (FOLLOWUPS 142).
 
@@ -56,6 +62,8 @@ from typing import Any
 #: it is read as standing in the front yard: the drawing's rounding, as
 #: :data:`flats.fit.draw.COURT_BETWEEN_TOL_FT`.
 AHEAD_TOL_FT = 1.0
+#: The flag of the hold (:func:`flats.ingest.quadfit.court_yard_checked`).
+COURT_FLAG = "PARKING-COURT-FRONT-YARD"
 
 
 def through_lot(lot: Any) -> bool:
@@ -89,6 +97,30 @@ def ahead_of_building(
         if out(court) < out(building) - AHEAD_TOL_FT:
             return True
     return False
+
+
+def held_on_court_alone(s: Any, lot: Any) -> bool:
+    """Whether ``s`` is YELLOW on the map only because its court is drawn in
+    a front yard, on a lot that is not a through lot: no bind, no other flag
+    that makes a plan YELLOW."""
+    from flats.ingest import door_spot
+    from flats.ingest import quadfit as q
+    from flats.score import flags as flag_plan
+
+    if not door_spot._PLACING.get() or s.facts is None or through_lot(lot):
+        return False
+    if s.signed.colour is not flag_plan.Colour.yellow or s.signed.binds or s.screening.binds:
+        return False
+    reg, at = flag_plan.registry(), flag_plan.colour_rules().yellow_at_severity
+    held = {f.code for f in s.signed.flags if flag_plan.severity_of(f, reg) >= at}
+    return held == {COURT_FLAG} and q.court_in_front_yard(s)
+
+
+def clear_of_front_yard(s: Any) -> bool:
+    """Whether ``s`` draws a fitting plan whose court stands wholly out of
+    the front yard (:func:`_in_front_yard`)."""
+    drawing = s.drawing or {}
+    return bool(drawing.get("fits")) and not _in_front_yard(s, drawing)
 
 
 def _in_front_yard(s: Any, drawn: dict[str, Any]) -> bool:
@@ -148,4 +180,10 @@ def court_yard_placed(
     return s if moved is None else dataclasses.replace(moved, door_moved=True)
 
 
-__all__ = ["ahead_of_building", "court_yard_placed", "through_lot"]
+__all__ = [
+    "ahead_of_building",
+    "clear_of_front_yard",
+    "court_yard_placed",
+    "held_on_court_alone",
+    "through_lot",
+]

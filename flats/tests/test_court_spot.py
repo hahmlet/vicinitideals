@@ -13,6 +13,9 @@ The contracts:
 * a spot that turns the doors, or takes the court's end off its street, where
   the first drawing did neither, is passed over;
 * no spot found leaves the plan as it came, so the hold stays;
+* a plan YELLOW on this hold alone is screened the other way round, and that
+  plan kept only where it is GREEN with its court clear of the whole front
+  yard; a plan another flag holds too is not;
 * a through lot, a lot whose through reading is missing, a plan already clear
   and a RED plan are never searched.
 """
@@ -24,11 +27,19 @@ import dataclasses
 import pytest
 import shapely
 
+from flats.fit.rectangle import orientation_held
 from flats.ingest import court_spot, door_spot, wall_openings
+from flats.ingest import turned as tn
 from flats.ingest.quadfit import court_in_front_yard
+from flats.score.flags import Colour
+from flats.score.screen import Triage
+from flats.tests.test_court_end import _box
 from flats.tests.test_court_front_yard import X0, Y0, _green_plan
 from flats.tests.test_court_front_yard import corpus  # noqa: F401  (fixture)
 from flats.tests.test_door_spot import _run
+from flats.tests.test_turned import DEEP, _stood
+from flats.tests.test_turned import green  # noqa: F401  (fixture)
+from flats.tests.test_turned import policies  # noqa: F401  (fixture)
 
 pytestmark = pytest.mark.unit
 
@@ -133,3 +144,48 @@ def test_through_lots_clear_plans_and_red_plans_are_not_searched(corpus, monkeyp
     with door_spot.placing_off():
         got, search = _run(court_spot.court_yard_placed, held, monkeypatch, [_at(held, BEHIND)])
     assert got is held and search.calls == 0
+
+
+# --- the other way round ----------------------------------------------------
+
+
+def _yellow(s, *codes, through=False):
+    """``s`` YELLOW on ``codes``, its court drawn ahead of its building."""
+    from flats.score import flags as flag_plan
+
+    flags = tuple(flag_plan.Flag(c, "", "") for c in codes)
+    v = dataclasses.replace(s.signed, triage=Triage.unknown, flags=flags)
+    ahead = {**_stood(s, 60.0).drawing, "court": _box(shapely.box(10, 10, 57, 55))}
+    lot = dataclasses.replace(s.lot, observed={**s.lot.observed, "through_lot": through})
+    return dataclasses.replace(s, lot=lot, signed=v, screening=v, drawing=ahead)
+
+
+def test_a_plan_held_on_its_court_alone_is_screened_the_other_way_round(green) -> None:  # noqa: F811
+    held = _yellow(green, court_spot.COURT_FLAG)
+    assert held.signed.colour is Colour.yellow and court_in_front_yard(held)
+    good, asked = _stood(green, 10.0), []
+
+    def again(designs):
+        asked.append(orientation_held())
+        return [good]
+
+    (out,) = tn.turned_checked(held.lot, [held.design], [held], again=again)
+    assert asked == [DEEP] and out.signed.colour is Colour.green
+    # Still in the full-width front yard the other way round: not kept.
+    beside = {**good.drawing, "court": _box(shapely.box(50, 4, 98, 86)), "lane": None}
+    good = dataclasses.replace(good, drawing=beside)
+    assert not court_in_front_yard(good)
+    (out,) = tn.turned_checked(held.lot, [held.design], [held], again=again)
+    assert out is held
+
+
+def test_a_plan_held_on_more_or_a_through_lot_is_not_turned_for_its_court(green) -> None:  # noqa: F811
+    def never(designs):
+        raise AssertionError("screened again")
+
+    for s in (
+        _yellow(green, court_spot.COURT_FLAG, "ENTRANCE-DRAWN"),
+        _yellow(green, court_spot.COURT_FLAG, through=True),
+        _yellow(green, "ENTRANCE-DRAWN"),
+    ):
+        assert tn.turned_checked(s.lot, [s.design], [s], again=never) == [s]

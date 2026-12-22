@@ -99,17 +99,26 @@ _OTHER = {
 def worth_turning(s: Any) -> Orientation | None:
     """The other way round, where ``s`` is RED on :data:`PLACED` checks alone
     and its footprint may stand that way; else None."""
+    if s.signed.colour is not flag_plan.Colour.red:
+        return None
+    way = other_way(s)
+    missed = {b.check for x in (s.screening, s.signed) for b in x.binds}
+    return way if missed and missed <= PLACED else None
+
+
+def other_way(s: Any) -> Orientation | None:
+    """The way round ``s`` does not stand, where its plan fits and the code
+    lets its footprint stand that way too; else None."""
     from flats.score.screen import faces_the_street
 
-    if s.signed.colour is not flag_plan.Colour.red or s.fit is None or s.rules is None:
+    if s.fit is None or s.rules is None:
         return None
     if s.fit.orientation is None or s.fit.slack_ft is None or s.fit.slack_ft < -TIGHT_FT:
         return None
     size = s.design.footprint
     if size.width_ft == size.depth_ft or faces_the_street(s.rules, s.design):
         return None
-    missed = {b.check for x in (s.screening, s.signed) for b in x.binds}
-    return _OTHER[s.fit.orientation] if missed and missed <= PLACED else None
+    return _OTHER[s.fit.orientation]
 
 
 def turned_checked(
@@ -126,13 +135,23 @@ def turned_checked(
     ``first`` is the one pass of the screen before the steps at the doors and
     every second try (the court as an L or parallel, the street strips read
     again): a plan still RED turned there is left, for the whole of it costs
-    about ten times as much and seldom answers otherwise."""
+    about ten times as much and seldom answers otherwise.
+
+    A plan YELLOW only because its court is drawn in a front yard is turned
+    too, and kept so only where the turned court stands clear of the whole
+    front yard (:mod:`flats.ingest.court_spot`)."""
+    from flats.ingest import court_spot
+
     if not TURNED or orientation_held() is not None:
         return got
     by_id = {d.id: d for d in designs}
     ways: dict[Orientation, list[int]] = {}
+    for_court: set[int] = set()
     for i, s in enumerate(got):
         way = worth_turning(s) if s.design.id in by_id else None
+        if way is None and s.design.id in by_id and court_spot.held_on_court_alone(s, lot):
+            way = other_way(s)
+            for_court.add(i)
         if way is not None:
             ways.setdefault(way, []).append(i)
     out = list(got)
@@ -145,6 +164,8 @@ def turned_checked(
                     continue
             alt = again([by_id[got[i].design.id] for i in at])
         for i, a in zip(at, alt):
+            if i in for_court and (a is None or not court_spot.clear_of_front_yard(a)):
+                continue
             out[i] = turned_kept(got[i], a, way, lot)
     return out
 
