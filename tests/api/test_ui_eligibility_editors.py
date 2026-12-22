@@ -18,6 +18,7 @@ Also covers the Source Vehicle settings form persisting
 from __future__ import annotations
 
 from decimal import Decimal
+from html.parser import HTMLParser
 from uuid import uuid4
 
 import pytest
@@ -1696,3 +1697,41 @@ async def test_debt_drawer_sets_a_loan_to_pass_on_what_one_property_does_not_nee
                      source_set_amount="500000", source_set_amount_was="500000", source_pass_extra_from="")
     assert "pass_extra" not in src
     assert await parts() == {first_id: 0.0, second_id: 500000.0}
+
+
+async def test_rent_drawer_shows_occupancy_for_per_unit_and_flat_streams(
+    client: AsyncClient, session: AsyncSession
+) -> None:
+    """FOLLOWUPS 274: Occupancy must not sit inside a row that only one amount type shows."""
+    user, deal_model, _, _ = await _seed_scenario(session)
+    model_id = deal_model.id
+    await _auth(client, user.id)
+
+    resp = await client.get(f"/ui/models/{model_id}/line-form",
+                            params={"type": "income_streams"})
+    assert resp.status_code == 200
+
+    class _Ancestors(HTMLParser):
+        """Ids of the divs that enclose each named input."""
+
+        def __init__(self) -> None:
+            super().__init__()
+            self.stack: list[str] = []
+            self.found: dict[str, list[str]] = {}
+
+        def handle_starttag(self, tag, attrs):
+            a = dict(attrs)
+            if tag == "div":
+                self.stack.append(a.get("id") or "")
+            elif tag == "input" and a.get("name"):
+                self.found[a["name"]] = list(self.stack)
+
+        def handle_endtag(self, tag):
+            if tag == "div" and self.stack:
+                self.stack.pop()
+
+    parsed = _Ancestors()
+    parsed.feed(resp.text)
+    assert "rev-perunit-row" in parsed.found["amount_per_unit_monthly"]
+    assert "rev-flat-row" in parsed.found["amount_fixed_monthly"]
+    assert not {"rev-flat-row", "rev-perunit-row"} & set(parsed.found["stabilized_occupancy_pct"])
