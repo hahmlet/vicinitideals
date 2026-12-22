@@ -9,7 +9,7 @@
 Email-ingest tables only; no flats.* tables.
 
 Revision ID: 0169
-Revises: 0167
+Revises: 0168
 """
 
 from __future__ import annotations
