@@ -269,10 +269,14 @@ def test_codes_outside_portland_that_say_the_same_ground(corpus) -> None:
         ("or/multnomah/fairview", "R-6"),
         ("or/washington/cornelius", "R-7"),
         ("or/washington/king-city", "R-9"),
-        ("or/clackamas/gladstone", "C2"),
     ):
         got = corpus.resolve(juris, zone)
         assert got.get("parking_behind_building_lines") is None, (juris, zone)
+    # Gladstone's silent zones keep the front yard clear (FOLLOWUPS 322); C2
+    # states its own ban, and only that is read.
+    c2 = corpus.resolve("or/clackamas/gladstone", "C2")
+    assert c2.get("parking_front_prohibited") is True
+    assert court_behind_lines(_screened(c2, shapely.box(0, 55, 40, 90))) == ()
 
 
 def test_a_corner_rear_court_that_crossed_the_side_street_building_line_now_does_not() -> None:
