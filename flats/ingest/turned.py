@@ -101,7 +101,10 @@ def worth_turning(s: Any) -> Orientation | None:
     and its footprint may stand that way; else None."""
     from flats.score.screen import faces_the_street
 
-    if s.signed.colour is not flag_plan.Colour.red or s.fit is None or s.rules is None:
+    # A plan stood at the street its front maximum is owed on, YELLOW there,
+    # was RED where it was first drawn, and is asked what that one was.
+    moved = getattr(s, "front_moved", False) and s.signed.colour is flag_plan.Colour.yellow
+    if s.signed.colour is not flag_plan.Colour.red and not moved or s.fit is None or s.rules is None:
         return None
     if s.fit.orientation is None or s.fit.slack_ft is None or s.fit.slack_ft < -TIGHT_FT:
         return None
@@ -109,7 +112,7 @@ def worth_turning(s: Any) -> Orientation | None:
     if size.width_ft == size.depth_ft or faces_the_street(s.rules, s.design):
         return None
     missed = {b.check for x in (s.screening, s.signed) for b in x.binds}
-    return _OTHER[s.fit.orientation] if missed and missed <= PLACED else None
+    return _OTHER[s.fit.orientation] if (missed or moved) and missed <= PLACED else None
 
 
 def turned_checked(

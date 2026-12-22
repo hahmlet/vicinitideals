@@ -189,3 +189,98 @@ def test_the_miss_is_held_only_after_every_other_try() -> None:
         design=SimpleNamespace(key="pod", footprint=size, entrance=None, plat=Plat.one_lot),
     )
     assert worth_turning(s) is Orientation.depth_facing
+    # Stood at the owed street and YELLOW there, it is still asked: it was RED
+    # as first drawn.
+    s.screening = s.signed = quadfit.front_max_held(_S(screening=red, signed=red)).signed
+    assert worth_turning(s) is None
+    s.front_moved = True
+    assert worth_turning(s) is Orientation.depth_facing
+
+
+# --- standing the building at the owed street (part B) ----------------------------
+
+
+def test_each_owed_street_is_named_by_itself() -> None:
+    got = fp.Owed((np.array([[*SOUTH, 5.0]]), np.array([[*EAST, 0.0]])), True, (0.0, 1.0)).each(20.0)
+    assert [lines for lines, _ in got] == [(SOUTH,), (EAST,)]
+    # The strip the street takes and the reading's own slack are added.
+    assert got[0][1] - got[1][1] == pytest.approx(4.0)
+    assert got[1][1] >= 20.0 + 1.0 + fp.LISTED_FT
+
+
+def test_a_listing_left_unfinished_proves_nothing() -> None:
+    assert fp.Tried(failed=5).proven
+    assert not fp.Tried(failed=5, short=True).proven
+
+
+@pytest.fixture
+def _place(monkeypatch):
+    """:func:`quadfit.front_max_placed` on a RED miss, its search ``find``."""
+    red = _missed(RM)
+
+    def go(find, **screens):
+        monkeypatch.setattr(quadfit, "_front_max_failed", lambda s: True)
+        monkeypatch.setattr(quadfit, "_front_max_edges", lambda s: "edges")
+        monkeypatch.setattr(quadfit, "_front_max_chains", lambda e: ())
+        monkeypatch.setattr(quadfit, "cap_inputs", lambda s: {})
+        monkeypatch.setattr(fp, "owed_streets", lambda *a, **k: _owed(SOUTH, EAST))
+        monkeypatch.setattr(quadfit, "stood_elsewhere", find)
+        s = _P(facts=facts(), rules=rules(**RM), screening=screens.get("screening", red),
+               signed=screens.get("signed", red))
+        return s, quadfit.front_max_placed(
+            s, "lot", "fitter", None, rules=s.rules, policy=None, relief=None, step_deg=1.0, roads=None
+        )
+
+    return go
+
+
+@dataclasses.dataclass(frozen=True)
+class _P(_S):
+    fit: object = "fit"
+    drawing: object = dataclasses.field(default_factory=lambda: {"building": "first"})
+    screened_on: object = None
+    front_moved: bool = False
+
+
+def test_a_place_that_passes_at_the_owed_street_is_taken(_place) -> None:
+    asked = []
+
+    def find(s, *a, toward, court_anywhere, **k):
+        asked.append(toward[0])
+        # The court is listed wherever it stands: its yard is read on the plan.
+        assert court_anywhere
+        return dataclasses.replace(s, drawing={"building": "second"}) if toward[0] == (EAST,) else None
+
+    s, got = _place(find)
+    assert asked == [(SOUTH,), (EAST,)]
+    assert got.drawing == {"building": "second"} and got.front_moved and not got.front_max_open
+
+
+def test_a_place_held_only_on_a_question_is_kept_yellow(_place) -> None:
+    seen_at = SimpleNamespace(binds=(), colour=Colour.yellow)
+
+    def find(s, *a, seen, **k):
+        seen.append(dataclasses.replace(s, drawing={"building": "asked"}, screening=seen_at, signed=seen_at))
+
+    _, got = _place(find)
+    assert got.drawing == {"building": "asked"} and got.front_moved
+
+
+@pytest.mark.parametrize("many", [1, quadfit.VERIFY_MAX])
+def test_every_place_failing_proves_the_miss(_place, many) -> None:
+    bad = SimpleNamespace(binds=(SimpleNamespace(check="wall_opening_gap_ft"),), colour=Colour.red)
+
+    def find(s, *a, seen, **k):
+        seen.extend([dataclasses.replace(s, screening=bad, signed=bad)] * many)
+
+    s, got = _place(find)
+    # Kept as first drawn; still open where the listing was cut short.
+    assert got.drawing == s.drawing and not got.front_moved
+    assert got.front_max_open is (many >= quadfit.VERIFY_MAX)
+
+
+def test_a_plan_that_failed_something_else_is_not_moved(_place) -> None:
+    red = _missed(RM)
+    other = dataclasses.replace(red, binds=(*red.binds, dataclasses.replace(red.binds[0], check="fit_ft")))
+    s, got = _place(lambda *a, **k: pytest.fail("searched"), signed=other)
+    assert got is s

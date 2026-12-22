@@ -5968,6 +5968,10 @@ class Screened:
     #: alone, with nothing to show the lot cannot meet it
     #: (:func:`_front_max_open`); :func:`front_max_held` reads it last.
     front_max_open: bool = False
+    #: Whether :func:`front_max_placed` stood this plan at the street the
+    #: maximum is owed on. Not GREEN there, the building is still tried the
+    #: other way round (:func:`flats.ingest.turned.worth_turning`).
+    front_moved: bool = False
     #: The other readings of the lot's lines and its driveway's street this
     #: answer was kept over as the worse (:func:`flats.ingest.each_reading.
     #: lost_to`), each compared on its fit before anything was drawn. Empty
@@ -11552,8 +11556,10 @@ def two_rows_wanted(s: Screened, design: Design) -> bool:
     wider than the building's end and its lane
     (:func:`flats.score.paper.two_rows_narrower`). Every other plan -- a
     GREEN, a YELLOW, a court fed from an alley or at its end -- is left as
-    it is."""
-    if s.signed.colour is not flag_plan.Colour.red or s.rules is None:
+    it is; but a YELLOW stood at the street its front maximum is owed on was
+    RED as first drawn, and is asked (:func:`front_max_placed`)."""
+    moved = s.front_moved and s.signed.colour is flag_plan.Colour.yellow
+    if s.signed.colour is not flag_plan.Colour.red and not moved or s.rules is None:
         return False
     facts = s.facts
     alley = facts.alley if facts is not None else None
@@ -15411,7 +15417,7 @@ def front_max_placed(
     proven and stays a fail."""
     if fitter is None or s.facts is None or not s.drawing or s.fit is None:
         return s
-    if not (_front_max_failed(s) or s.facts.front_max_unproven):
+    if not _front_max_failed(s):
         return s
     if {c.check for r in (s.screening, s.signed) for c in r.binds} - {FRONT_MAX, "fire_access_ft"}:
         return s
@@ -15462,6 +15468,10 @@ def front_max_placed(
         there = stands(at, drawn)
         return there is not None and not foundation_cap.fails_of(steps_of(there))
 
+    def at_street(there: Screened) -> Screened:
+        there = side_drive.marked(there) if side_drive.KEY in (there.drawing or {}) else there
+        return dataclasses.replace(there, front_max_open=False, front_moved=True)
+
     held: Screened | None = None
     for keep in (clear, open_steps):
         if keep is open_steps and not tried.stood:
@@ -15471,11 +15481,11 @@ def front_max_placed(
             tried.asked = 0
             moved = stood_elsewhere(
                 s, lot, fitter, terrain, keep, rules=rules, policy=policy, relief=relief,
-                step_deg=step_deg, roads=roads, keep_max=FRONT_MAX_PLACES, side_fed=True,
+                step_deg=step_deg, roads=roads, keep_max=FRONT_MAX_PLACES, side_fed=True, court_anywhere=True,
                 toward=(lines, near_ft), seen=seen,
             )
             if moved is not None:
-                return side_drive.marked(moved) if side_drive.KEY in (moved.drawing or {}) else moved
+                return at_street(moved)
             if keep is clear:
                 # A listing left with places unasked proves nothing.
                 tried.short |= tried.asked >= FRONT_MAX_PLACES or len(seen) >= VERIFY_MAX
@@ -15487,11 +15497,8 @@ def front_max_placed(
                         held = held or x
         if held is not None:
             # Nothing failed there; what it asks that ``s`` does not holds it.
-            return side_drive.marked(held) if side_drive.KEY in (held.drawing or {}) else held
-    if not s.facts.front_max_unproven or not tried.proven:
-        return s
-    s = dataclasses.replace(s, facts=dataclasses.replace(s.facts, front_max_unproven=False))
-    return _front_max_screened(s, policy=policy, relief=relief)
+            return at_street(held)
+    return dataclasses.replace(s, front_max_open=False) if tried.proven else s
 
 
 def _front_max_searched(
