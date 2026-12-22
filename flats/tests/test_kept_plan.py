@@ -152,7 +152,7 @@ def test_a_one_street_lot_is_measured_on_the_plan_it_shows(corpus) -> None:  # n
     # facing the street, 47 ft of it, as 32E08BC00602 stood.
     x0, y0 = OREGON_CITY
     turned = _drawing(
-        shapely.box(x0 + 10, y0 + 30, x0 + 35, y0 + 110), shapely.box(x0 + 35, y0 + 17, x0 + 82, y0 + 78)
+        shapely.box(x0 + 10, y0 + 30, x0 + 35, y0 + 110), shapely.box(x0 + 35, y0 + 17, x0 + 82, y0 + 57)
     )
     moved = q.kept_facts(dataclasses.replace(s, drawing=turned))
     assert moved.parking_frontage_run_ft == pytest.approx(42.0, abs=1.5)
@@ -160,7 +160,7 @@ def test_a_one_street_lot_is_measured_on_the_plan_it_shows(corpus) -> None:  # n
     # Beside the building and no nearer the street, it is in no front yard
     # (17.04.1515: the yard ends at the main building; 31E12AD03600).
     level = _drawing(
-        shapely.box(x0 + 10, y0 + 30, x0 + 35, y0 + 110), shapely.box(x0 + 35, y0 + 30, x0 + 82, y0 + 91)
+        shapely.box(x0 + 10, y0 + 30, x0 + 35, y0 + 110), shapely.box(x0 + 35, y0 + 30, x0 + 82, y0 + 70)
     )
     assert q.kept_facts(dataclasses.replace(s, drawing=level)).parking_frontage_run_ft == 0.0
     assert q._frontage_clear(s, level)
