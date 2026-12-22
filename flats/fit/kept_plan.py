@@ -137,6 +137,32 @@ def approach(plan: KeptPlan) -> Any | None:
     return plan.world(shapely.box(x0, y0 - REACH_FT, x1, y0 + OVERLAP_FT))
 
 
+def run_in(plan: KeptPlan, lot: Any, lines: Iterable[Line], *, tol_ft: float) -> Any | None:
+    """The ground the lane runs straight on over to the street, on the lot;
+    None where no lane is drawn, or where either edge or the middle of the run
+    leaves the lot anywhere but at one of the street ``lines`` (within
+    ``tol_ft``)."""
+    run = approach(plan)
+    if run is None or lot is None or lot.is_empty:
+        return None
+    street = shapely.MultiLineString([[(x1, y1), (x2, y2)] for x1, y1, x2, y2 in lines])
+    if street.is_empty:
+        return None
+    x0, y0, x1, _ = plan.lane_up.bounds
+    inset = min(tol_ft, (x1 - x0) / 4)
+    ground = lot.buffer(tol_ft)
+    for x in (x0 + inset, (x0 + x1) / 2, x1 - inset):
+        start = plan.world(shapely.Point(x, y0))
+        if start.distance(street) <= tol_ft:
+            continue
+        ray = plan.world(LineString([(x, y0), (x, y0 - REACH_FT)]))
+        first = [g for g in shapely.get_parts(ray.intersection(ground)) if g.distance(start) <= tol_ft]
+        if not first or shapely.Point(first[0].coords[-1]).distance(street) > 3 * tol_ft:
+            return None
+    pieces = shapely.get_parts(run.intersection(lot))
+    return max(pieces, key=lambda g: g.area, default=Polygon()) if len(pieces) else Polygon()
+
+
 def paved(plan: KeptPlan, rows: Sequence[Any], *, whole_band: bool = False) -> list[tuple[Any, ...]]:
     """What each way of standing the row takes off the lot, the building with
     it: the row, the lane on to the row past the standoff, and the drive
@@ -243,5 +269,6 @@ def moved_ft(ring: Any, other: Any) -> float:
 
 
 __all__ = [
-    "KeptPlan", "approach", "in_street_yards", "moved_ft", "paved", "parking_rows", "polygon", "read", "yard_paved_pct",
+    "KeptPlan", "approach", "in_street_yards", "moved_ft", "paved", "parking_rows", "polygon", "read", "run_in",
+    "yard_paved_pct",
 ]

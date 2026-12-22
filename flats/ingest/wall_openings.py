@@ -318,19 +318,54 @@ def stood_elsewhere(
 
     A placement that gives up a drive gap ``s``'s drawing keeps
     (:func:`flats.ingest.quadfit.drive_gap_kept`, a check only the end of the
-    chain colours) is not taken, whatever ``keep`` asks (FOLLOWUPS 319)."""
+    chain colours) is taken only where no other is, whatever ``keep`` asks
+    (FOLLOWUPS 319)."""
     passes = ((False, False), (False, True), (True, True)) if court_anywhere else ((False, False),)
     if given is not None:
         passes = passes[:1]
-    for anywhere, sweep in passes:
-        got = _stood_listed(
-            s, lot, fitter, terrain, keep, rules=rules, policy=policy, relief=relief,
-            step_deg=step_deg, roads=roads, court_anywhere=anywhere, across_sweep=sweep,
-            keep_max=keep_max, side_fed=side_fed, given=given,
-        )
-        if got is not None:
-            return got
+    from flats.ingest import quadfit as q
+
+    refused = False
+
+    def holds(at: Any, drawn: dict[str, Any]) -> bool:
+        nonlocal refused
+        ok = bool(keep(at, drawn))
+        if ok and q.drive_gap_kept(at, drawn) is False:
+            refused, ok = True, False
+        return ok
+
+    held = q.drive_gap_kept(s, s.drawing) is True
+    for ask in (holds, keep) if held else (keep,):
+        if held and ask is keep and not refused:
+            break  # the same placements again: none was refused for its gap
+        for anywhere, sweep in passes:
+            got = _stood_listed(
+                s, lot, fitter, terrain, ask, rules=rules, policy=policy, relief=relief,
+                step_deg=step_deg, roads=roads, court_anywhere=anywhere, across_sweep=sweep,
+                keep_max=keep_max, side_fed=side_fed, given=given,
+            )
+            if got is not None:
+                return got
     return None
+
+
+def _runs_in(drawn: dict[str, Any], s: Any, street: Sequence[Any]) -> bool:
+    """Whether the lane ``drawn`` runs straight on to the street over the
+    lot, clear of the building and of the ground the plan may not use.
+    :func:`flats.ingest.flatter._drive_clear` carries it on from the lane's
+    nearest point, which for a lane a hair off square to the street is a
+    corner, half a lane to one side of the drive (FOLLOWUPS 319)."""
+    from flats.fit import kept_plan
+    from flats.ingest import flatter
+
+    plan = kept_plan.read(drawn)
+    run = None if plan is None else kept_plan.run_in(plan, s.lot.lot_geom, street, tol_ft=flatter.DRIVE_TOL_FT)
+    if plan is None or run is None:
+        return False
+    return all(
+        bar is None or bar.is_empty or run.intersection(bar).area <= flatter.DRIVE_OVERLAP_SQFT
+        for bar in (plan.building, s.lot.carve, s.lot.steep)
+    )
 
 
 def _stood_listed(
@@ -398,8 +433,6 @@ def _stood_listed(
     found.sort(key=lambda r: (r[0], r[1]))
     if given is not None:
         found = [(0.0, 0.0, at, drawn) for at, drawn in given]
-    holds_gap = q.drive_gap_kept(s, drawing) is True
-
     # ``keep`` asked in the listing's order, only until VERIFY_MAX are kept:
     # the same placements, in the same order, as asking it of every one.
     asked = kept = 0
@@ -414,10 +447,14 @@ def _stood_listed(
                 continue
             drawn = proven
         asked += 1
-        if not keep(at, drawn) or (holds_gap and q.drive_gap_kept(at, drawn) is False):
+        if not keep(at, drawn):
             continue
         kept += 1
-        if drawn.get("lane") and side_drive.with_way_in(drawn, at, street) is None:
+        if (
+            drawn.get("lane")
+            and side_drive.with_way_in(drawn, at, street) is None
+            and not (given is not None and _runs_in(drawn, at, street))
+        ):
             continue
         facts = dataclasses.replace(
             s.facts,

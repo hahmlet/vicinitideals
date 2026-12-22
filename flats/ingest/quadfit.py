@@ -5907,9 +5907,11 @@ class Screened:
     #: alley's other plan, the strip read again or the building turned has.
     spare: "Screened | None" = None
     #: Whether :func:`strip_drive_placed` stood this plan elsewhere to keep
-    #: the planted strip. :func:`foundation_checked` then also reads the plan
-    #: as first drawn, whole, where the moved one is not GREEN on its doors
-    #: (rel21b move read, finding 2).
+    #: the planted strip, or :func:`driveway_lot_line_placed` slid it, or
+    #: :func:`paving_placed` stood it elsewhere (FOLLOWUPS 319).
+    #: :func:`foundation_checked` then also reads the plan as first drawn,
+    #: whole, where the moved one is not GREEN on its doors (rel21b move
+    #: read, finding 2).
     strip_moved: bool = False
     #: Whether :mod:`flats.ingest.door_spot` stood this plan elsewhere (its
     #: doors toward a street, or its side-street court's end to the street).
@@ -9453,7 +9455,7 @@ def _stood_nearby(
     stood_elsewhere`); None where there is none. The listing is one angle's, swept across the lot
     a cell at a time, so a plan only a slide away from what the code asks is
     drawn slid rather than stood somewhere new (FOLLOWUPS 319)."""
-    from flats.ingest.wall_openings import stood_elsewhere
+    from flats.ingest import wall_openings
 
     drawing = s.drawing or {}
     if not (drawing.get("fits") and not drawing.get("tight") and drawing.get("lane")):
@@ -9464,15 +9466,21 @@ def _stood_nearby(
     at = s if angle is None else dataclasses.replace(s, fit=dataclasses.replace(s.fit, angle_deg=angle))
     listing: list[Any] = []
     drawing_for(at, fitter, listing=listing, include_frontmost=True, across_sweep=True)
-    found: list[tuple[float, dict[str, Any]]] = []
+    # A spot whose walls stand too near the lot line for their openings only
+    # after every one whose walls do not: that check comes later in the chain,
+    # and moves a plan off such a spot, its drive with it.
+    floor = wall_openings._applies(s) or 0.0
+    found: list[tuple[bool, float, dict[str, Any]]] = []
     for where in listing:
         drawn = drawing_for(at, fitter, where=where)
         if drawn and drawn.get("fits") and not drawn.get("tight") and keep(at, drawn):
-            found.append((kept_plan.moved_ft(drawing["building"], drawn["building"]), drawn))
-    found.sort(key=lambda r: r[0])
-    return stood_elsewhere(
+            wall = wall_openings.wall_opening_gap(dataclasses.replace(at, drawing=drawn)) if floor else None
+            near = wall is not None and wall < floor
+            found.append((near, kept_plan.moved_ft(drawing["building"], drawn["building"]), drawn))
+    found.sort(key=lambda r: r[:2])
+    return wall_openings.stood_elsewhere(
         s, lot, fitter, terrain, lambda at, drawn: True, rules=rules, policy=policy, relief=relief,
-        step_deg=step_deg, roads=roads, given=[(at, drawn) for _, drawn in found],
+        step_deg=step_deg, roads=roads, given=[(at, drawn) for _, _, drawn in found],
     )
 
 
@@ -9506,11 +9514,13 @@ def driveway_lot_line_placed(
     (:func:`_green_once_bounded`) that keeps the larger figure only slid is
     drawn slid (FOLLOWUPS 319: 156 GREENs showed a drive nearer the side line
     than the code allows): the placement nearest the one drawn, at the same
-    angle, whose drawn lane clears it (:func:`_stood_nearby`), else any the
-    fit lists. Never colours anything itself: the check at the end of
-    the chain (:func:`driveway_lot_line_checked`) reads whatever plan stands
-    then. Called before the glass check, so the walls it measures stand where
-    the drive left them."""
+    angle, whose drawn lane clears it (:func:`_stood_nearby`), marked
+    (:attr:`Screened.strip_moved`) so a plan not GREEN there is read again as
+    first drawn; where there is none it is left as it is. Never colours
+    anything itself: the check at the end of the chain
+    (:func:`driveway_lot_line_checked`) reads whatever plan stands then.
+    Called before the glass check, so the walls it measures stand where the
+    drive left them."""
     if fitter is None or s.facts is None:
         return s
     if s.screening.colour is flag_plan.Colour.red and s.signed.colour is flag_plan.Colour.red:
@@ -9525,14 +9535,13 @@ def driveway_lot_line_placed(
         return s
     floors = (most, least) if best + DRIVEWAY_GAP_TOL_FT < least else (most,)
     if best + DRIVEWAY_GAP_TOL_FT >= most:
-        if not _green_once_bounded(s):
+        if not _STRIP_PLACING.get() or not _green_once_bounded(s):
             return s
         near = _stood_nearby(
             s, lot, fitter, terrain, drive_gap_kept, rules=rules, policy=policy, relief=relief,
             step_deg=step_deg, roads=roads,
         )
-        if near is not None:
-            return near
+        return s if near is None else dataclasses.replace(near, strip_moved=True)
     from flats.ingest.wall_openings import stood_elsewhere
 
     for floor in floors:
@@ -10860,7 +10869,9 @@ _STRIP_PLACING: contextvars.ContextVar[bool] = contextvars.ContextVar("strip_pla
 
 @contextlib.contextmanager
 def strip_placing_off() -> Iterator[None]:
-    """Screen with no plan stood elsewhere for its planted strip."""
+    """Screen with no plan stood elsewhere for its planted strip, slid off a
+    lot line it is credited with clearing, or stood elsewhere for its paving
+    (:attr:`Screened.strip_moved`)."""
     token = _STRIP_PLACING.set(False)
     try:
         yield
@@ -17662,6 +17673,7 @@ def paving_placed(
             s.rules.get("parking_front_yard_max_pct") is None
             and s.rules.get("parking_side_street_yard_max_pct") is None
         )
+        or not _STRIP_PLACING.get()
         or not _green_once_bounded(s)
         or _paving_clear(s, lot, s.drawing) is not False
     ):
@@ -17673,7 +17685,7 @@ def paving_placed(
         s, lot, fitter, terrain, lambda at, drawn: _paving_clear(at, lot, drawn), rules=rules, policy=policy,
         relief=relief, step_deg=step_deg, roads=roads, keep_max=KEEP_MAX,
     )
-    return s if moved is None else moved
+    return s if moved is None else dataclasses.replace(moved, strip_moved=True)
 
 
 def _frontage_clear(s: Screened, drawn: dict[str, Any]) -> bool:
