@@ -61,13 +61,14 @@ def _ask(answer, *, asked=None, **over):
     asked: a design held to a spot is the plan shown, read the other way."""
     from flats.ingest import quadfit as qf
 
-    def run(lot, design):
+    def run(lot, design, yards=None):
         if asked is not None:
             asked.append((lot, bool(design.stairs and design.stairs.spot)))
         return answer(lot, design)
 
     kept = dict(run=run, depths=lambda lot: (), standards=lambda *a: None, same=lambda a, b: a is b,
-                rank_unknown=qf._rank_unknown, boundable=qf._BOUNDABLE)
+                rank_unknown=qf._rank_unknown, boundable=qf._BOUNDABLE,
+                yards=lambda s: {}, yards_held=qf._single_house_held)
     return er.Screen(**{**kept, **over})
 
 
@@ -235,6 +236,27 @@ def test_a_fact_one_answer_fails_on_keeps_its_flag(green) -> None:
     assert out.foundation[er.KEY]["kind"] == "fact"
     # The answer whose standards are the plan's own is the plan's own screen.
     assert {here.observed[name] for here, _ in asked} == {True}
+
+
+def test_a_plan_that_fails_the_stricter_yards_is_held_for_them(green) -> None:
+    """Troutdale's single-house yards (Steph 2026-11-30): the second plan
+    meets the cap too."""
+    from flats.ingest.quadfit import SINGLE_HOUSE_SETBACKS
+
+    rules = dataclasses.replace(green.rules)
+    s = dataclasses.replace(green, rules=rules)
+    got = []
+
+    def run(lot, design, yards=None):
+        got.append(yards)
+        return _red(s) if yards else s
+
+    ask = _ask(None, yards=lambda s: {"setback_rear_ft": 20.0})._replace(run=run)
+    out = _checked(green.lot, s, ask)
+    assert out.signed.colour is Colour.yellow
+    assert SINGLE_HOUSE_SETBACKS in {f.code for f in out.signed.flags}
+    assert out.foundation[er.KEY]["kind"] == "yards"
+    assert got == [{"setback_rear_ft": 20.0}] * 2
 
 
 # --- the screen --------------------------------------------------------------------

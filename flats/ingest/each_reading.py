@@ -24,7 +24,9 @@ OTHER reading as the lot's only one:
 * ``access`` -- the driveway off each street where a street has no class;
 * ``depth`` -- each depth the lot may have, where nobody measured it;
 * ``fact`` -- each answer to an unobserved fact the plan was called clear of
-  (:func:`flats.ingest.quadfit._bounded`), where it changes the standards.
+  (:func:`flats.ingest.quadfit._bounded`), where it changes the standards;
+* ``yards`` -- the stricter single-house yards the code may also owe
+  (:func:`flats.ingest.quadfit.single_house_checked`).
 
 A reading that finds a GREEN plan of its own is proven: the lot passes read
 that way. So is one whose own search ends short of GREEN where the plan the
@@ -35,9 +37,11 @@ passes on both readings is enough (Steph 2026-11-03, rulings.yaml
 it, exactly as it would have had it lost before the cap: its own answer is
 shown (``drive``, ``line``, ``depth``); a RED only the unclassed street brings
 is YELLOW, then measured (:func:`flats.ingest.quadfit._pick_access`, Steph
-2026-10-09); and a fact that one answer fails on keeps its flag, YELLOW. The reading the answer itself
-stands on is not screened again: its plan met every check. Where an applicant
-may choose between readings nothing is asked, for one passing plan is enough.
+2026-10-09); and a fact that one answer fails on keeps its flag, YELLOW, as a
+plan that fails the stricter yards is held for them. The reading the answer
+itself stands on is not screened again: its plan met every check. Where an
+applicant may choose between readings nothing is asked, for one passing plan
+is enough.
 
 Down only: a colour is never raised, and a lot that is not GREEN, or has one
 reading, is left as it came. The reading that moved a lot is kept in its row's
@@ -48,7 +52,7 @@ from __future__ import annotations
 
 import dataclasses
 import itertools
-from collections.abc import Callable, Iterable, Sequence
+from collections.abc import Callable, Iterable, Mapping, Sequence
 from typing import Any, NamedTuple
 
 from flats.designs.model import StairRoom
@@ -75,7 +79,7 @@ class Screen(NamedTuple):
 
     #: ``(lot, design)`` screened the whole way, this pass included, so a
     #: reading's own doubts are asked too.
-    run: Callable[[Any, Any], Any]
+    run: Callable[..., Any]
     #: Every depth a lot nobody measured may have, one a band.
     depths: Callable[[Any], Iterable[float]]
     #: ``(lot, design, answers)``: the standards with those facts answered,
@@ -87,6 +91,11 @@ class Screen(NamedTuple):
     rank_unknown: Callable[[Any], Any]
     #: The sources of the flags a bounded fact may clear.
     boundable: frozenset[str]
+    #: The stricter yards an answer may also owe, empty where none; ``run``
+    #: takes them third.
+    yards: Callable[[Any], Mapping[str, float]]
+    #: ``(answer, its plan on those yards)``: the answer held for them.
+    yards_held: Callable[[Any, Any], Any]
 
 
 def plans_held(plans: list[Any], held: LineReading | None) -> list[Any]:
@@ -224,15 +233,15 @@ def _as_shown(design: Any, s: Any) -> Any | None:
     ))
 
 
-def _fails(here: Any, design: Any, s: Any, ask: Screen) -> Any | None:
+def _fails(here: Any, design: Any, s: Any, run: Callable[[Any, Any], Any]) -> Any | None:
     """What the lot reads as ``here``, one of its readings, or None where it
     is GREEN read that way: on a plan of its own, or on the one ``s`` stands
     on."""
-    alt = ask.run(here, design)
+    alt = run(here, design)
     if _green(alt):
         return None
     shown = _as_shown(design, s)
-    if shown is not None and _green(ask.run(here, shown)):
+    if shown is not None and _green(run(here, shown)):
         return None
     return alt
 
@@ -240,13 +249,13 @@ def _fails(here: Any, design: Any, s: Any, ask: Screen) -> Any | None:
 def _one(lot: Any, design: Any, s: Any, ask: Screen) -> Any:
     here, others = _drive(lot, s)
     for other in others:
-        alt = _fails(other, design, s, ask)
+        alt = _fails(other, design, s, ask.run)
         if alt is not None:
             return _noted(alt, "drive", alt)
     held = None
     # Never asked again on a lot held to one line reading.
     for reading in s.other_lines if lot.only_line is None else ():
-        alt = _fails(dataclasses.replace(here, only_line=reading), design, s, ask)
+        alt = _fails(dataclasses.replace(here, only_line=reading), design, s, ask.run)
         if alt is None:
             continue
         if reading.other_street and alt.signed.colour is flag_plan.Colour.red:
@@ -258,14 +267,19 @@ def _one(lot: Any, design: Any, s: Any, ask: Screen) -> Any:
     if held is not None:
         return held
     for other in _depths(here, s, ask):
-        alt = _fails(other, design, s, ask)
+        alt = _fails(other, design, s, ask.run)
         if alt is not None:
             return _noted(dataclasses.replace(alt, lot=here), "depth", alt)
     cleared = _cleared(s, ask.boundable)
     for other in _worlds(here, s, sorted(set(cleared.values())), ask) if cleared else ():
-        alt = _fails(other, design, s, ask)
+        alt = _fails(other, design, s, ask.run)
         if alt is not None:
             return _noted(_held_on(s, tuple(cleared)), "fact", alt)
+    yards = ask.yards(s)
+    if yards:
+        alt = _fails(here, design, s, lambda lot, d: ask.run(lot, d, yards))
+        if alt is not None:
+            return _noted(ask.yards_held(s, alt), "yards", alt)
     return s
 
 

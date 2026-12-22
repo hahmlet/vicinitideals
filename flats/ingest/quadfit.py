@@ -10345,10 +10345,10 @@ def screen_lot(
         return once(designs)
     settled = [planner_tie_noted(lot, s) for s in court_setback_settled(lot, designs, once)]
 
-    def alone(here: QuadfitLot, design: Design) -> Screened:
+    def alone(here: QuadfitLot, design: Design, yards: Mapping[str, float] | None = None) -> Screened:
         (one,) = screen_lot(
-            here, [design], rules=rules, policy=policy, relief=relief, step_deg=step_deg,
-            roads=roads, terrain=terrain,
+            here, [design], rules=_Raised(rules, yards) if yards else rules,  # type: ignore[arg-type]
+            policy=policy, relief=relief, step_deg=step_deg, roads=roads, terrain=terrain,
         )
         return one
 
@@ -10370,6 +10370,7 @@ def screen_lot(
     return each_reading.checked(lot, designs, settled, each_reading.Screen(
         run=alone, depths=depths, standards=standards, same=_same_numbers,
         rank_unknown=_rank_unknown, boundable=_BOUNDABLE,
+        yards=lambda s: setback_doubts(s.rules), yards_held=_single_house_held,
     ))
 
 
@@ -14379,6 +14380,14 @@ def single_house_checked(
         and alt.signed.colour is flag_plan.Colour.green
     ):
         return s
+    return _single_house_held(s, alt)
+
+
+def _single_house_held(s: Screened, alt: Screened) -> Screened:
+    """``s`` held YELLOW for ``alt``, the design on the single-house yards
+    (:func:`single_house_checked`)."""
+    yards = setback_doubts(s.rules)
+    measured = alt.envelope is not None and alt.envelope.source == "flats"
     named = {"setback_front_ft": "front", "setback_rear_ft": "rear", "min_frontage_ft": "frontage"}
     raised = ", ".join(f"{named.get(k, k)} {v:g} ft" for k, v in sorted(yards.items()))
     where = (
