@@ -205,8 +205,14 @@ def test_an_answer_not_held_on_the_drive_is_not_searched(corpus, policies) -> No
     more = flag_plan.Flag("PARKING-STRIP-DRIVE", flag_plan.LOT, "CLOSER_LOOK_DRIVE_STRIP")
     other = dataclasses.replace(first, signed=dataclasses.replace(first.signed, flags=(*first.signed.flags, more)))
     assert _replaced(other, no) is other
-    unheld = dataclasses.replace(first, drive_held=False)
-    assert _replaced(unheld, no) is unheld
+    # On its doors alone, the drive check never having held a plan of it.
+    moved = flag_plan.Flag("FOUNDATION-STAIR-MOVED", flag_plan.LOT, "FOUNDATION_STAIR_MOVED")
+    doors = dataclasses.replace(first.signed, flags=(moved,), reasons=())
+    unheld = dataclasses.replace(first, signed=doors, screening=doors, drive_held=False)
+    assert not de.may_clear(unheld) and _replaced(unheld, no) is unheld
+    assert de.may_clear(dataclasses.replace(unheld, drive_held=True))
+    # The check's own flag says so too, whoever copied the answer.
+    assert de.may_clear(dataclasses.replace(first, drive_held=False))
     # No frontage reads clear with room for a drive.
     tight = dataclasses.replace(s.lot, driveway_spacing_at=(((FRONT,), ds.CLEAR, ((0.0, 95.0),), None),))
     held = dataclasses.replace(first, lot=tight)
