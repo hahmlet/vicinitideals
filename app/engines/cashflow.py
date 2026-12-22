@@ -2194,6 +2194,7 @@ async def _write_tax_checks(session: AsyncSession, deal_uuid, deal_model, projec
             uncut_units=0 if analysis.get("applied") else sum(
                 int(t.get("exempt_units") or 0) for t in analysis.get("types") or []
                 if isinstance(t, dict) and t.get("verdict") == "exempt_cut"),
+            outside_program=analysis.get("outside_program") or None,
         ))
         rate = _to_decimal(getattr(inputs, "operation_reserve_earnings_rate_pct", None) or 0)
         if rate > ZERO and getattr(inputs, "operation_reserve_earnings_yield_capped", False):

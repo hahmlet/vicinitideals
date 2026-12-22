@@ -2305,7 +2305,13 @@ pays which cost.
    no verdict and no number changes.
 5. A set-aside is typed on a tax-exempt loan (`source.tax_checks.set_aside`,
    `"20_50"` or `"40_60"`): taken as stated, for every property.
-6. Otherwise a warning that names the property.
+6. Otherwise a warning that names the property and says, in plain words,
+   what would clear it: substantially rehabilitated, or homes set aside
+   (20% at 50% or 40% at 60%), stated on the loan under "Homes set aside for
+   low-income residents" if the regulatory agreement commits to it. Where no
+   exemption program is known in the property's city the property's note
+   says that is why no home counts (FOLLOWUPS 321 S7; it said only "Not
+   shown for: <name>.").
 
 **Typed facts** (`source.tax_checks` on a tax-exempt loan; the first loan
 that has any is read): `private_use_amount` (costs that are not the

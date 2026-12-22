@@ -76,7 +76,9 @@ def test_each_property_against_the_residential_rental_rule() -> None:
     assert by["Too few"]["ok"] is False and "15 of 50 at 60%" in by["Too few"]["note"]
     assert by["Market"]["ok"] is False and "shows none" in by["Market"]["note"]
     rental = _check(r, "residential_rental")
-    assert rental["ok"] is False and rental["note"] == "Not shown for: Too few, Market."
+    # In plain words, with what would clear it (FOLLOWUPS 321, S7: "Not shown for: Too few, Market.").
+    assert rental["ok"] is False and rental["note"].startswith("Not met for Too few, Market: ")
+    assert "substantially rehabilitated" in rental["note"] and "Homes set aside" in rental["note"]
 
     # A set-aside stated on the loan clears the properties the app cannot see into.
     stated = _run(properties=props, facts=TaxFacts(set_aside="20_50"))
@@ -104,6 +106,10 @@ def test_a_set_aside_resting_on_rent_cuts_the_cash_flow_does_not_make_says_so() 
                            restricted_ami_pct=D("60"), uncut_units=5)
     fine = _run(properties=[enough])["properties"][0]
     assert "rents_not_cut" not in fine and fine["note"].startswith("30 of 50 homes are restricted")
+    # Outside every known program the failing note says why no home counts.
+    out = _run(properties=[PropertyFacts(name="Driftwood", acquisition=D("4850000"), units=33,
+                                         outside_program="Milwaukie")])["properties"][0]
+    assert out["ok"] is False and "no tax exemption program is known in Milwaukie" in out["note"]
 
 
 def test_bond_money_held_should_not_earn_more_than_the_bonds_yield() -> None:

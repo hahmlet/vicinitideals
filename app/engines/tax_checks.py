@@ -135,6 +135,8 @@ class PropertyFacts:
     #: program's limits, which the cash flow does not do (the exemption plan
     #: is off): a soft flag in the note, the verdict is unchanged (FOLLOWUPS 321).
     uncut_units: int = 0
+    #: The city when no exemption program is known there (no home can count).
+    outside_program: str | None = None
 
 
 def _set_aside_met(units: int, restricted: int, ami_pct: Decimal | None) -> str | None:
@@ -186,6 +188,9 @@ def _property_check(p: PropertyFacts, typed_set_aside: str | None) -> dict:
         if p.units > 0 and p.restricted_units > 0 and p.restricted_ami_pct is not None
         else "the deal shows none"
     )
+    if p.outside_program and p.restricted_units <= 0:
+        shown += (f" (no tax exemption program is known in {p.outside_program}, so no home "
+                  "counts as set aside under one)")
     return {**out, "ok": False, "basis": None, "note": (
         "Existing rental housing bought with tax-exempt bonds must be set aside for low-income "
         f"residents: {SET_ASIDE_WORDS['20_50']} or {SET_ASIDE_WORDS['40_60']}; {shown}.")}
@@ -260,7 +265,14 @@ def run_tax_checks(
         failing = [p["property"] for p in by_property if p["ok"] is False]
         uncut = [p["property"] for p in by_property if p.get("rents_not_cut")]
         if failing:
-            note = "Not shown for: " + ", ".join(failing) + "."
+            # FOLLOWUPS 321 (S7): it said only "Not shown for: <name>."
+            note = (
+                f"Not met for {', '.join(failing)}: tax-exempt bonds may buy existing rental "
+                "housing only when it is substantially rehabilitated (the work costs more than "
+                "the property did) or set aside for low-income residents "
+                f"({SET_ASIDE_WORDS['20_50']}, or {SET_ASIDE_WORDS['40_60']}), and the deal shows "
+                "neither. If the regulatory agreement sets homes aside, choose it under \"Homes set "
+                "aside for low-income residents\" on this loan.")
         else:
             note = "Every property is new, substantially rehabilitated or set aside."
             if uncut:
