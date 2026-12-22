@@ -139,7 +139,9 @@ def test_no_green_shows_more_parking_in_the_front_yard_than_the_cap(corpus) -> N
 
 def test_a_lane_that_clears_the_line_only_slid_is_drawn_slid(corpus, monkeypatch) -> None:  # noqa: F811
     # 108 ft wide: 5 ft of side yard, the 80 ft pod, a 12 ft lane and 6 ft
-    # off the line all fit, so the plan is drawn with the 6 ft.
+    # off the line all fit, so the plan is drawn with the 6 ft. (The bare row
+    # is held on two unread facts; only a plan else GREEN is moved.)
+    monkeypatch.setattr(q, "_green_once_bounded", lambda s: not s.signed.binds)
     lot = [(0, 0), (108, 0), (108, 220), (0, 220)]
     s = _screened(corpus, lot, ["F", "S", "R", "S"])
     assert _drawn_gap(s) + 0.1 >= 6.0
