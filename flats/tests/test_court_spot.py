@@ -60,6 +60,11 @@ def _held(corpus, court=AHEAD, through=False):  # noqa: F811
     return dataclasses.replace(s, lot=dataclasses.replace(s.lot, observed=observed))
 
 
+def _search(s, monkeypatch, offers):
+    with court_spot.searching():
+        return _run(court_spot.court_yard_placed, s, monkeypatch, offers)
+
+
 def _at(s, court, **extra):
     return {**s.drawing, "court": [list(p) for p in court.exterior.coords], **extra}
 
@@ -68,7 +73,7 @@ def test_a_court_in_the_front_yard_is_stood_where_it_is_clear(corpus, monkeypatc
     s = _held(corpus)
     assert court_in_front_yard(s)
     clear = _at(s, BEHIND)
-    got, search = _run(court_spot.court_yard_placed, s, monkeypatch, [_at(s, AHEAD), clear])
+    got, search = _search(s, monkeypatch, [_at(s, AHEAD), clear])
     assert search.asked == [False, True]
     assert got.drawing is clear and got.door_moved is True
     assert not court_in_front_yard(got)
@@ -80,10 +85,10 @@ def test_a_court_beside_the_building_nearer_the_street_is_in_the_front_yard(corp
     s = _held(corpus)
     nearer = _at(s, BESIDE_AHEAD)
     assert not court_in_front_yard(s, nearer)
-    got, search = _run(court_spot.court_yard_placed, s, monkeypatch, [nearer])
+    got, search = _search(s, monkeypatch, [nearer])
     assert search.asked == [False] and got is s
     level = _at(s, BESIDE)
-    got, search = _run(court_spot.court_yard_placed, s, monkeypatch, [nearer, level])
+    got, search = _search(s, monkeypatch, [nearer, level])
     assert search.asked == [False, True] and got.drawing is level
 
 
@@ -103,19 +108,19 @@ def test_a_building_line_code_keeps_its_own_reading(corpus, monkeypatch) -> None
 
     s = _held(corpus)
     sliver = _at(s, shapely.box(X0 + 45, Y0 + 13, X0 + 90, Y0 + 60))
-    got, _ = _run(court_spot.court_yard_placed, s, monkeypatch, [sliver])
+    got, _ = _search(s, monkeypatch, [sliver])
     assert got is s
     monkeypatch.setattr(q, "court_behind_lines", q.court_yard_lines)
-    got, _ = _run(court_spot.court_yard_placed, s, monkeypatch, [sliver])
+    got, _ = _search(s, monkeypatch, [sliver])
     assert got.drawing is sliver
     past = _at(s, BESIDE_AHEAD)
-    got, _ = _run(court_spot.court_yard_placed, s, monkeypatch, [past])
+    got, _ = _search(s, monkeypatch, [past])
     assert got is s
 
 
 def test_no_clear_spot_leaves_the_plan_held(corpus, monkeypatch) -> None:  # noqa: F811
     s = _held(corpus)
-    got, search = _run(court_spot.court_yard_placed, s, monkeypatch, [])
+    got, search = _search(s, monkeypatch, [])
     assert search.calls == 1 and got is s and court_in_front_yard(got)
 
 
@@ -125,7 +130,7 @@ def test_a_spot_that_trades_one_fault_for_another_is_passed_over(corpus, monkeyp
     monkeypatch.setattr(door_spot, "_court_end_clear", lambda at, d=None: not (d and d.get("off_end")))
     good = _at(s, BEHIND)
     offers = [_at(s, BEHIND, turned=True), _at(s, BEHIND, off_end=True), good]
-    got, search = _run(court_spot.court_yard_placed, s, monkeypatch, offers)
+    got, search = _search(s, monkeypatch, offers)
     assert search.asked == [False, False, True] and got.drawing is good
 
 
@@ -138,15 +143,18 @@ def test_through_lots_clear_plans_and_red_plans_are_not_searched(corpus, monkeyp
         _held(corpus, court=BEHIND),
         red,
     ):
-        got, search = _run(court_spot.court_yard_placed, s, monkeypatch, [_at(s, BEHIND)])
+        got, search = _search(s, monkeypatch, [_at(s, BEHIND)])
         assert got is s and search.calls == 0
     held = _held(corpus)
     with door_spot.placing_off():
-        got, search = _run(court_spot.court_yard_placed, held, monkeypatch, [_at(held, BEHIND)])
+        got, search = _search(held, monkeypatch, [_at(held, BEHIND)])
+    assert got is held and search.calls == 0
+    # Off outside the second screen (court_spot_checked).
+    got, search = _run(court_spot.court_yard_placed, held, monkeypatch, [_at(held, BEHIND)])
     assert got is held and search.calls == 0
 
 
-# --- the other way round ----------------------------------------------------
+# --- the second screen, and the other way round ----------------------------------------------------
 
 
 def _yellow(s, *codes, through=False):
@@ -158,6 +166,37 @@ def _yellow(s, *codes, through=False):
     ahead = {**_stood(s, 60.0).drawing, "court": _box(shapely.box(10, 10, 57, 55))}
     lot = dataclasses.replace(s.lot, observed={**s.lot.observed, "through_lot": through})
     return dataclasses.replace(s, lot=lot, signed=v, screening=v, drawing=ahead)
+
+
+def test_only_a_green_with_its_court_clear_replaces_a_held_plan(green) -> None:  # noqa: F811
+    held, good = _yellow(green, court_spot.COURT_FLAG), _stood(green, 10.0)
+    asked: list[bool] = []
+
+    def ran(plan):
+        def again(designs):
+            asked.append(court_spot._SEARCHING.get())
+            return [plan]
+
+        (out,) = court_spot.court_spot_checked(held.lot, [held.design], [held], again=again)
+        return out
+
+    assert ran(good) is good and asked == [True] and court_spot._SEARCHING.get() is False
+    assert ran(None) is held
+    assert ran(dataclasses.replace(held, drawing=good.drawing)) is held  # clear, still YELLOW
+    beside = {**good.drawing, "court": _box(shapely.box(50, 4, 98, 86)), "lane": None}
+    assert ran(dataclasses.replace(good, drawing=beside)) is held
+
+
+def test_a_plan_not_held_on_its_court_alone_is_not_screened_again(green) -> None:  # noqa: F811
+    def never(designs):
+        raise AssertionError("screened again")
+
+    for s in (
+        green,
+        _yellow(green, court_spot.COURT_FLAG, "ENTRANCE-DRAWN"),
+        _yellow(green, court_spot.COURT_FLAG, through=True),
+    ):
+        assert court_spot.court_spot_checked(s.lot, [s.design], [s], again=never) == [s]
 
 
 def test_a_plan_held_on_its_court_alone_is_screened_the_other_way_round(green) -> None:  # noqa: F811

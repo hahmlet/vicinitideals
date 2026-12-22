@@ -35,11 +35,14 @@ in it: 1N128CC02200, a court 43 ft from its south front beside a building at
 says building lines (Portland, the pockets) the hold already reads every
 street line whole, with the 3 ft Steph set, and that reading stands.
 
-Where no spot is found and the hold is all that keeps the plan out of GREEN,
-the building is screened the other way round, broadside for end-on
-(:func:`flats.ingest.turned.turned_checked`, :func:`held_on_court_alone`),
-the whole way, and kept only where it is GREEN with its court clear of the
-same full-width front yard.
+It runs only for a plan the whole screen has ended on YELLOW with this hold
+the only thing keeping it out of GREEN (:func:`held_on_court_alone`):
+:func:`court_spot_checked` screens it once more, the whole way, with the
+search on (:data:`_SEARCHING`), and keeps that answer only where it is GREEN
+with its court clear of the full-width front yard. So no other plan's drawing
+or colour moves. Where that finds none, the building is screened the other way
+round, broadside for end-on, on the same terms
+(:func:`flats.ingest.turned.turned_checked`).
 
 A through lot is left alone: whether a court facing its back street is YELLOW
 or RED waits on Steph (FOLLOWUPS 142).
@@ -53,9 +56,11 @@ not end GREEN the plan as first drawn is read too, and the better colour kept.
 
 from __future__ import annotations
 
+import contextlib
+import contextvars
 import dataclasses
 import math
-from collections.abc import Sequence
+from collections.abc import Callable, Iterator, Sequence
 from typing import Any
 
 #: Feet a court may stand nearer a front line than the building does before
@@ -64,6 +69,20 @@ from typing import Any
 AHEAD_TOL_FT = 1.0
 #: The flag of the hold (:func:`flats.ingest.quadfit.court_yard_checked`).
 COURT_FLAG = "PARKING-COURT-FRONT-YARD"
+
+#: Whether :func:`court_yard_placed` may stand a plan elsewhere: on only
+#: inside :func:`court_spot_checked`'s second screen.
+_SEARCHING: contextvars.ContextVar[bool] = contextvars.ContextVar("court_spot_searching", default=False)
+
+
+@contextlib.contextmanager
+def searching() -> Iterator[None]:
+    """Screen with a court drawn in a front yard stood elsewhere."""
+    token = _SEARCHING.set(True)
+    try:
+        yield
+    finally:
+        _SEARCHING.reset(token)
 
 
 def through_lot(lot: Any) -> bool:
@@ -159,7 +178,9 @@ def court_yard_placed(
     from flats.ingest import quadfit as q
     from flats.ingest.wall_openings import _red, stood_elsewhere
 
-    if not door_spot._PLACING.get() or s.facts is None or fitter is None or _red(s):
+    if not _SEARCHING.get() or not door_spot._PLACING.get():
+        return s
+    if s.facts is None or fitter is None or _red(s):
         return s
     if not q.court_in_front_yard(s) or through_lot(lot):
         return s
@@ -180,9 +201,37 @@ def court_yard_placed(
     return s if moved is None else dataclasses.replace(moved, door_moved=True)
 
 
+def court_spot_checked(
+    lot: Any, designs: Sequence[Any], got: list[Any], *, again: Callable[[Sequence[Any]], list[Any]]
+) -> list[Any]:
+    """``got`` with each plan held on its court alone screened once more with
+    the search on, and that answer kept only where it is GREEN, the other
+    reading no worse, its court clear of the whole front yard (module
+    docstring)."""
+    from flats.score.flags import Colour
+
+    if _SEARCHING.get():
+        return got
+    by_id = {d.id: d for d in designs}
+    at = [i for i, s in enumerate(got) if s.design.id in by_id and held_on_court_alone(s, lot)]
+    if not at:
+        return got
+    with searching():
+        alt = again([by_id[got[i].design.id] for i in at])
+    out = list(got)
+    rank = (Colour.green, Colour.yellow, Colour.red)
+    for i, a in zip(at, alt):
+        if a is None or a.signed.colour is not Colour.green or not clear_of_front_yard(a):
+            continue
+        if rank.index(a.screening.colour) <= rank.index(got[i].screening.colour):
+            out[i] = a
+    return out
+
+
 __all__ = [
     "ahead_of_building",
     "clear_of_front_yard",
+    "court_spot_checked",
     "court_yard_placed",
     "held_on_court_alone",
     "through_lot",

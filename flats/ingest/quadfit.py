@@ -10318,9 +10318,14 @@ def screen_lot(
             roads=roads, terrain=terrain,
         )
 
+    # A plan held only on its court drawn in a front yard is screened again
+    # with other spots tried for it (sizer lead 4, PARKING-COURT-FRONT-YARD).
+    def placed(some: Sequence[Design]) -> list[Screened]:
+        return court_spot.court_spot_checked(lot, some, full(some), again=full)
+
     def whole(some: Sequence[Design]) -> list[Screened]:
         return spared(
-            turned_checked(lot, some, full(some), again=lambda more: spared(full(more)), first=plain)
+            turned_checked(lot, some, placed(some), again=lambda more: spared(placed(more)), first=plain)
         )
 
     # The two-row court (FOLLOWUPS 282) is the whole screen's last try, so it
@@ -12596,9 +12601,10 @@ def _screen_lot_once(
             won, lot, fitter, terrain, rules=rules, policy=policy, relief=relief,
             step_deg=step_deg, roads=roads,
         )
-        # The court stood clear of every front yard where the drawing stands
-        # it in one (sizer lead 4, PARKING-COURT-FRONT-YARD); the hold is
-        # read again at the end, on the drawing finally kept.
+        # Only on the second screen of a plan held on its court alone
+        # (:func:`flats.ingest.court_spot.court_spot_checked`): the court
+        # stood clear of every front yard where the drawing stands it in one.
+        # The hold is read again at the end, on the drawing finally kept.
         won = court_spot.court_yard_placed(
             won, lot, fitter, terrain, rules=rules, policy=policy, relief=relief,
             step_deg=step_deg, roads=roads,
