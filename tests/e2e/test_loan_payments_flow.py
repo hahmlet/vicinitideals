@@ -855,3 +855,29 @@ def test_debt_drawer_issue_price_premium_roundtrip(logged_in_page: Page, base_ur
     wait_for_htmx(page)
     _open_edit_drawer(page, "Premium Bond", price)
     assert page.locator(price).input_value() == ""
+
+
+def test_debt_drawer_has_one_payment_frequency_control(logged_in_page: Page, base_url: str) -> None:
+    """250 leftover 2: how often a loan pays is set once, in the Payments
+    block; the carry phases no longer show their own (unread) "Payment
+    Frequency" selects, only a pointer to Payments, and saving keeps working."""
+    suffix = uuid.uuid4().hex[:6]
+    model_id = create_e2e_scenario(
+        logged_in_page, deal_name=f"E2E OnePayFreq {suffix}", deal_type="acquisition"
+    )
+    page = logged_in_page
+    _open_sources_panel(page, base_url, model_id)
+    _add_debt(page, "Timing Loan")
+
+    ready = f'{_D} select[name="payments_interest_every_months"]'
+    _open_edit_drawer(page, "Timing Loan", ready)
+    assert page.locator(f'{_D} select[name="construction_payment_frequency"]').count() == 0
+    assert page.locator(f'{_D} select[name="operation_payment_frequency"]').count() == 0
+    assert page.locator(f'{_D} [data-testid="operation_payment_frequency-hint"]').is_visible()
+
+    page.select_option(ready, "3")
+    page.fill(f'{_D} input[name="hold_term_years"]', "35")
+    page.click(f'{_D} button[type="submit"]')
+    wait_for_htmx(page)
+    _open_edit_drawer(page, "Timing Loan", ready)
+    assert page.locator(ready).input_value() == "3"

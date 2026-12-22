@@ -133,6 +133,7 @@ exact. FINANCIAL_MODEL 2.16.
 
 **Leftovers (Steph 2026-12-21: build all five; branch finance/bond-leftovers-250, one commit each, not yet released):**
 1. Issue-price premium -- BUILT: a price above 100 (up to 150) writes a negative "{label} — Original Issue Premium" Use (the OID row with the sign flipped); the loan is sized smaller, stays at par, Sources = Uses. FINANCIAL_MODEL 2.12; tests/engines/test_bond_payments_compute.py, E2E test_debt_drawer_issue_price_premium_roundtrip.
+2. Per-phase payment-frequency selects -- UI TIDIED, storage kept: the Payments block is the one control; the simple-carry phases' unread selects are hidden inputs carrying the stored value, with a note on a loan saved non-monthly. Folding old values into the Payments block would move those loans' numbers, so not done (prod not checked for non-monthly values; read-only query if wanted). FINANCIAL_MODEL 2.12; tests/api/test_phase_payment_timing.py, E2E test_debt_drawer_has_one_payment_frequency_control.
 
 **Pending:** one slice per branch, worktree ../vicinitideals-worktrees/<slug>/. Nice-to-have: a second, different quote (bank loan,
 quarterly pay) to prove the settings are general.

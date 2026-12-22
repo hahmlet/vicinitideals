@@ -965,6 +965,19 @@ export's balloon read the schedule's balance.
 translated from their two-phase carry (construction carry until lease-up,
 operation carry after).
 
+**One payment-frequency control (FOLLOWUPS 250 leftover 2).** How often a
+loan pays is set once, by `interest_every_months` / `principal_every_months`
+("Interest paid" / "Principal paid" in the debt drawer). The simple-carry
+phases also store `carry.phases[].payment_frequency`
+(monthly/quarterly/annual/at_exit); nothing in the engine reads that per-phase
+key (the waterfall reads only a flat carry's top-level `payment_frequency`,
+which imported deals may set and the drawer never wrote). The drawer no
+longer shows the per-phase selects: the stored value rides along unchanged in
+a hidden input, and a loan saved with a non-monthly value is told it never
+changed the numbers and pointed to the Payments block. Stored data and every
+deal's numbers are unchanged; folding the old values into `payments` would
+have changed the numbers of any loan that holds one.
+
 **Issue price → Original Issue Discount.** `source.issue_price_pct` is the
 price per $100 of face value (e.g. 94). `source.amount` stays the face (par)
 amount — owed, and interest-bearing. The discount `par × (100 − price)/100`
