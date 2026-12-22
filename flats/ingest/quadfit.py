@@ -174,7 +174,7 @@ from flats.geom.edges import (
     bearing_deg,
     bearing_delta,
 )
-from flats.geom.envelope import Setbacks, buildable, side_lines
+from flats.geom.envelope import Setbacks, side_lines
 from flats.geom.frontage_curve import BAND_DEG, angle_of, is_unbroken, makes_corner
 from flats.geom.neighbour import (
     NEIGHBOUR_FACTS,
@@ -2968,7 +2968,7 @@ def envelope_for(
         # Steep ground in the setbacks is left to the grader (Steph
         # 2026-10-04): only what lies where the building may stand comes
         # off, the court's ground included.
-        taken = _taken(lot, _within(lot.steep, buildable(lot.lot_geom, edges, setbacks)))
+        taken = _taken(lot, _within(lot.steep, lot.searches.ground(lot.lot_geom, edges, setbacks)))
     if setbacks.by_bearing:
         # Both norths, grid and true (:mod:`flats.geom.bearing`).
         at = lot.lot_geom.centroid
@@ -2978,10 +2978,10 @@ def envelope_for(
         # it is cut from the front and side yards these rules do resolve
         # (FOLLOWUPS 33(c)), not the whole lot.
         return dataclasses.replace(
-            quadfit, ground=buildable(lot.lot_geom, edges, _open_rear(setbacks, strip), less=taken),
+            quadfit, ground=lot.searches.ground(lot.lot_geom, edges, _open_rear(setbacks, strip), less=taken),
             yards_read=True,
         )
-    geom = buildable(lot.lot_geom, edges, setbacks, less=taken)
+    geom = lot.searches.ground(lot.lot_geom, edges, setbacks, less=taken)
     cut = None if strips else setbacks.largest_ft
     if part and setbacks.alley_rear_ft is not None and setbacks.alley_rear_ft < setbacks.rear_ft:
         cut = setbacks.alley_rear_ft
@@ -3001,7 +3001,7 @@ def envelope_for(
     # (`depth_rear_ft`): the share of it the court may use is charged in
     # `behind_wall_ft`, so cutting it off the ground too charged the overlap
     # twice (held bound pdx_map_120c, 1S2E21CB -00600, 2026-11-05).
-    ground = buildable(lot.lot_geom, edges, _open_rear(setbacks, strip), less=taken)
+    ground = lot.searches.ground(lot.lot_geom, edges, _open_rear(setbacks, strip), less=taken)
     side_ground = None
     if (
         strips
@@ -3012,7 +3012,7 @@ def envelope_for(
         opened = dataclasses.replace(
             _open_rear(setbacks, strip), side_ft=strip, side_larger_ft=None, larger_side=None
         )
-        side_ground = buildable(lot.lot_geom, edges, opened, less=taken)
+        side_ground = lot.searches.ground(lot.lot_geom, edges, opened, less=taken)
     return Envelope(geom, cut, "flats", setbacks, ground, side_ground=side_ground)
 
 
@@ -17898,7 +17898,7 @@ def _stair_ground(s: Screened, here: QuadfitLot, setbacks: Setbacks) -> Any:
     edges = sidewalk_in_strip(
         dedicated(here.edges, s.rules, here.zone), setbacks, s.rules, here.sidewalk_easement_ft
     )
-    return buildable(here.lot_geom, edges, setbacks, min_part_sqft=0.0)
+    return here.searches.ground(here.lot_geom, edges, setbacks, min_part_sqft=0.0)
 
 
 def stair_yards_of(s: Screened, here: QuadfitLot | None = None) -> StairYards | None:
