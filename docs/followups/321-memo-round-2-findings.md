@@ -1,32 +1,84 @@
 # 321. Real-OM round 2 (12-21): engine findings to verify and fix
 
-**Status:** OPEN 12-21. Five real OMs (027 Driftwood Terrace Milwaukie, 094 Rivercrest Sheridan,
-020 Churchill Village Eugene, 001 Roseland Portland, 086 Pembrook Salem) built through both agency
-bond templates with the scratch memo runner (specs and reports in the session scratchpad
-`memos/round2/`, not committed; OMs in data/om_corpus, never committed). In-place income and NOI
-matched every OM. Findings, as the round-2 agent classified them (not yet verified):
+**Status:** VERIFIED 12-21 (lane memo-fixes-321, branch `finance/bond-leftovers-250`, not pushed).
+Five fixes committed; seven questions wait on Steph (below). Five real OMs (027 Driftwood Terrace
+Milwaukie, 094 Rivercrest Sheridan, 020 Churchill Village Eugene, 001 Roseland Portland, 086
+Pembrook Salem) built through both agency bond templates with the scratch memo runner (specs and
+reports in the session scratchpad `memos/round2/`, not committed; OMs in data/om_corpus, never
+committed). In-place income and NOI matched every OM.
 
-- **P1 (engine, overstates NOI and loan size):** Eugene: the bond template's "no property tax"
-  setting removes the tax from month 1 for all years although the Eugene exemption analysis says
-  the exemption is NOT applied (109 units qualify only after rent cuts the cash flow never makes:
-  2BR $1,507 -> $1,410, 3BR $1,700 -> $1,628, $108,123 a year). NOI ~$108k/yr high, ~$1.3M of
-  extra senior bonds at 1.25x. The residential-rental tax check passes on notional set-aside units.
-- **P2 (engine):** Portland: the program-end warning says "The program runs to June 2033: after that
-  the model charges full property tax and lifts the rent caps", but the cash flow has no tax line in
-  any year (~$57k/yr missing after 2033 and from the exit NOI).
-- **S1 (engine?):** a loan payment is charged in the closing month (month 0, no income): the
-  Operating Reserve held is short by exactly that payment, and year 1 pairs 11 months of NOI with 12
-  payments (year-1 DSCR 1.45 vs 1.62 in year 2, in all five deals).
-- **S2 (engine):** the hold runs 121 operating months; the sale month carries operations and a
-  payment; a variable-rate deal buys a second 5-year rate cap at month 120 for one month
-  (Driftwood 2 x $32,950, $17,848 back; Churchill second cap $174,300).
-- **S3 (engine?):** total project cost includes the sale-month selling costs and leaves out the
-  operating reserve deposit (Driftwood $5,285,433.53 vs uses $5,234,036); cap rate on cost low.
-- **S4 (unsure, small):** month 1 already grown by one month of 3% (NOI ~0.25% above in-place).
-- **S5 (unsure):** the operating reserve's "debt service" basis uses senior bond interest only,
-  not the yearly fees or the taxable loan (Churchill $71,344/mo vs $87,880 paid).
-- **S7 (template/wording):** outside Portland/Eugene (Milwaukie, Sheridan, Salem) the
-  residential-rental tax check fails with the cryptic note "Not shown for: <name>."; a six-month tax
-  escrow is raised and handed back at month 12 although no exemption is expected.
-- **S8 (cosmetic):** a cash flow line is labelled "Debt Service (Stage 1A placeholder)".
-- S6 (template, expected): default exit cap 5% is below going-in caps.
+## Verdicts
+
+- **P1 (Eugene untaxed without rent cuts): RULED.** Steph: "Rent caps on no-tax bond deals: leave
+  as is." Only the soft flag was added: the residential-rental check still passes, but its notes
+  say it rests on rent cuts the cash flow does not make (Churchill: 109 of 126 homes). `d3f6bac30`,
+  wording `03059c417`.
+- **P2 (Portland program-end warning vs. cash flow): CONFIRMED, fixed in words.** The no-tax loan
+  takes the tax out of every month (the gate is "a known program covers the city": in Portland
+  that is only NPLTE, which ends June 2033), so the tax never returns; the warning said it did.
+  The warning now says what the cash flow does. No number changes. `74f2ad012`, `03059c417`.
+  Whether the tax *should* return after 2033 is question 7.
+- **S1 (payment in the closing month): CONFIRMED, convention.** Month 0 (closing, no income)
+  carries a full payment; the reserve held is short by exactly it (Driftwood $116,336 - $99,669.50 =
+  $16,666.50; Churchill $428,062.50 - $340,182.43 = $87,880.07) and year 1 pairs 11 months of NOI
+  with 12 payments. The Crenshaw / OS rebuild tests line bond years up from month 0. Question 1.
+- **S2 (121 operating months; second cap at month 120): CONFIRMED.** The cap bought for one month
+  at the whole price was a bug: a cap bought for less than a full term now costs its share
+  (Churchill handback $94,412.50 -> $265,807.50; Driftwood $17,848 -> about $50,250). `02c06abd1`.
+  The sale month carrying a full month of rent and a payment is the timeline's design (acquisition
+  1 month + 120 stabilized + 1 exit month that operates; FINANCIAL_MODEL B.4 and Hold Period):
+  convention, question 2.
+- **S3 (what total project cost includes): CONFIRMED, convention.** The engine sums every outflow
+  capital event, so it counts the sale-month selling costs (Driftwood $167,733.53) and leaves out
+  the operating reserve (a "balance-only" line, by design). The written definition (FINANCIAL_MODEL
+  section 1) says exit-phase costs are not project cost, so the engine and its doc disagree on the
+  selling costs. Question 3.
+- **S4 (month 1 grown by a month): CONFIRMED, convention.** Growth is by calendar month from
+  closing (period 0 = OM prices), so month 1 is one month of 3% above the OM (~0.25%). Question 4.
+- **S5 (operating reserve basis): CONFIRMED, convention.** Under the "months" rule the basis is the
+  engine-sized loans' current payment only: no yearly fees, no fixed taxable loan (Churchill
+  $71,344/mo counted vs $87,880 paid). Question 5.
+- **S7 (cryptic "Not shown for: <name>."): CONFIRMED, fixed.** Plain words: why it fails and where
+  to state a set-aside; the property note adds when no program is known in its city.
+  `99f394200`. The six-month tax escrow raised and handed back at month 12 where no exemption is
+  expected: question 6 (changes numbers; not ruled).
+- **S8 ("Debt Service (Stage 1A placeholder)"): CONFIRMED, renamed "Debt Service".** Only three
+  tests read the name (no exporter, template or query). `258c0963a`.
+- **S6 (default exit cap 5% below going-in caps): NOT A BUG** (template default, expected).
+
+## Questions for Steph (recommended first)
+
+1. **The first loan payment.** The model charges a full loan payment in the month the deal closes,
+   before any rent comes in. Real loans usually make their first payment a month later.
+   (A) First payment one month after closing: the first year's coverage and the reserve read true;
+   every deal's numbers move a little and the precedent rebuilds are re-lined up.
+   (B) Keep it: nothing moves, but year 1 keeps pairing 11 months of rent with 12 payments.
+2. **The sale month.** A ten-year deal collects 121 months of rent: the sale month gets a full
+   month of rent and a loan payment on top of 120 months.
+   (A) The sale happens at the end of month 120, with no extra month: a ten-year hold is exactly
+   ten years; every deal loses one month of rent and payment and its sale is priced a month earlier.
+   (B) Keep it: nothing moves; every deal keeps one bonus month.
+3. **Total project cost.** It counts the selling costs paid at the sale ten years later and leaves
+   out the operating reserve; the written definition says sale costs are not a project cost. The
+   return on cost reads low because of it.
+   (A) Leave the selling costs out, as written: cost reflects only buying and setting up; only the
+   cost figure and return on cost move. (B) Leave them out and count the reserve in: more cautious
+   return on cost, though the reserve comes back at the sale. (C) Keep as is.
+4. **The first month's growth.** Month 1's rent and costs are already grown by a month of yearly
+   growth (about 0.25% above the OM). (A) Month 1 equals the OM, growth starts after: matches the OM
+   and is slightly more cautious; every deal moves down about 0.25%. (B) Keep: the OM is taken as
+   of closing day and the first month is a month later.
+5. **What the operating reserve covers.** "Six months of the payment the loan makes now" counts only
+   the senior bonds' interest today, not their yearly fees or the small taxable loan.
+   (A) Six months of everything the property pays its lenders each month: covers what really goes
+   out; more to raise (Churchill about $428k -> $527k). (B) The senior bonds' payment and their
+   yearly fees only (Churchill about $500k). (C) Keep as is.
+6. **The tax escrow where no exemption is expected.** In Milwaukie, Sheridan and Salem the deal now
+   pays its tax, as ruled, but still raises six months of tax at closing and gets it back after a
+   year, as if an exemption were coming. (A) Drop that escrow there: less to raise, no made-up refund.
+   (B) Keep it but hold it until the sale, like a lender's tax deposit: more cautious on cash, more
+   to raise. (C) Keep as is.
+7. **Portland's program ends June 2033.** A no-tax bond deal in Portland is charged no tax for the
+   whole ten years (the warning now says so). (A) Keep it untaxed for the whole hold, as ruled for
+   Portland: assumes the program is renewed or another exemption applies. (B) Charge full tax from
+   July 2033: more cautious; Roseland loses about $57k a year in its last years and in its sale price.
