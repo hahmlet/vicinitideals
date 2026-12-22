@@ -3,7 +3,8 @@ kind: city
 eligible: false
 # Inside Metro but 1,000 people or fewer (PSU certified 2025 estimate; see the
 # 660-046-0020 note in _state.yaml), so not a Large City under OAR 660-046-0020(8)
-# (or/660/660-046-0020.txt#L56): no state middle-housing relief reaches it.
+# ("a city with a population over 1,000 within Metro", or/660/660-046-0020.txt#L69,
+# text in force 2027-01-01): no state middle-housing relief reaches it.
 large_city: false
 notes: Ported from quadfit rules.yaml. Every value is `draft` — quadfit's verification was against a coarser
   standard (one citation per row) and does not carry over.

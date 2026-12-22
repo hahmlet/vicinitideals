@@ -2676,7 +2676,7 @@ zones:
       cite: OAR 660-046-0220(2)(e)(E), a Large City applies to a quadplex the parking landscaping standards of a detached house in the same zone; OCMC 17.52.010, the parking chapter does not apply to single-family detached dwellings; OCMC 17.08.020, single-family detached a permitted use
       url: https://oregon.public.law/rules/oar_660-046-0220
       retrieved: '2026-12-05'
-      quote: "or/660/660-046-0220.txt#L8,L44,L79-L80"
+      quote: "or/660/660-046-0220.txt#L8,L29,L64-L65"
       via: "or/clackamas/oregon-city/17.zoning.txt#L4047-L4049,L14791-L14797"
     cite_default:
       cite: OCMC 17.08.020 (quadplex a permitted use) and Table 17.08.040 (dimensional
@@ -2898,7 +2898,7 @@ zones:
       cite: OAR 660-046-0220(2)(e)(E), a Large City applies to a quadplex the parking landscaping standards of a detached house in the same zone; OCMC 17.52.010, the parking chapter does not apply to single-family detached dwellings; OCMC 17.08.020, single-family detached a permitted use
       url: https://oregon.public.law/rules/oar_660-046-0220
       retrieved: '2026-12-05'
-      quote: "or/660/660-046-0220.txt#L8,L44,L79-L80"
+      quote: "or/660/660-046-0220.txt#L8,L29,L64-L65"
       via: "or/clackamas/oregon-city/17.zoning.txt#L4047-L4049,L14791-L14797"
     cite_default:
       cite: OCMC 17.08.020 (quadplex a permitted use) and Table 17.08.040 (dimensional
@@ -3113,7 +3113,7 @@ zones:
       cite: OAR 660-046-0220(2)(e)(E), a Large City applies to a quadplex the parking landscaping standards of a detached house in the same zone; OCMC 17.52.010, the parking chapter does not apply to single-family detached dwellings; OCMC 17.08.020, single-family detached a permitted use
       url: https://oregon.public.law/rules/oar_660-046-0220
       retrieved: '2026-12-05'
-      quote: "or/660/660-046-0220.txt#L8,L44,L79-L80"
+      quote: "or/660/660-046-0220.txt#L8,L29,L64-L65"
       via: "or/clackamas/oregon-city/17.zoning.txt#L4047-L4049,L14791-L14797"
     cite_default:
       cite: OCMC 17.08.020 (quadplex a permitted use) and Table 17.08.040 (dimensional
@@ -3224,6 +3224,11 @@ zones:
     setback_street_side_ft:
       value: 10
       quote: "or/clackamas/oregon-city/17.zoning.txt#L4148"
+    # OAR 660-046-0220(2)(a)(B) (2027) ceiling on this zone's quadplex minimum lot: the zone's own detached-house row (state parity; lane state-cutover-249, read 2026-12-12).
+    detached_min_lot_sqft:
+      value: 6000
+      cite: "Oregon City Table 17.08.040, minimum lot size, single-family detached, duplex and triplex"
+      quote: "or/clackamas/oregon-city/17.zoning.txt#L4112-L4117"
     min_lot_sqft:
       value: 7000
       quote: "or/clackamas/oregon-city/17.zoning.txt#L4118"
@@ -3328,7 +3333,7 @@ zones:
       cite: OAR 660-046-0220(2)(e)(E), a Large City applies to a quadplex the parking landscaping standards of a detached house in the same zone; OCMC 17.52.010, the parking chapter does not apply to single-family detached dwellings; OCMC 17.10.020, single-family detached a permitted use
       url: https://oregon.public.law/rules/oar_660-046-0220
       retrieved: '2026-12-05'
-      quote: "or/660/660-046-0220.txt#L8,L44,L79-L80"
+      quote: "or/660/660-046-0220.txt#L8,L29,L64-L65"
       via: "or/clackamas/oregon-city/17.zoning.txt#L4240-L4242,L14791-L14797"
     cite_default:
       cite: OCMC 17.10.020 (quadplex a permitted use) and Table 17.10.040 (dimensional
@@ -3446,6 +3451,11 @@ zones:
     setback_street_side_ft:
       value: 7
       quote: "or/clackamas/oregon-city/17.zoning.txt#L4338"
+    # OAR 660-046-0220(2)(a)(B) (2027) ceiling on this zone's quadplex minimum lot: the zone's own detached-house row (state parity; lane state-cutover-249, read 2026-12-12).
+    detached_min_lot_sqft:
+      value: 5000
+      cite: "Oregon City Table 17.10.040, minimum lot size, single-family detached and duplex"
+      quote: "or/clackamas/oregon-city/17.zoning.txt#L4306-L4311"
     min_lot_sqft:
       value: 7000
       quote: "or/clackamas/oregon-city/17.zoning.txt#L4313"
@@ -3937,7 +3947,7 @@ zones:
       cite: OAR 660-046-0220(2)(e)(E), a Large City applies to a quadplex the parking landscaping standards of a detached house in the same zone; OCMC 17.52.010, the parking chapter does not apply to single-family detached dwellings; OCMC 17.10.020, single-family detached a permitted use
       url: https://oregon.public.law/rules/oar_660-046-0220
       retrieved: '2026-12-05'
-      quote: "or/660/660-046-0220.txt#L8,L44,L79-L80"
+      quote: "or/660/660-046-0220.txt#L8,L29,L64-L65"
       via: "or/clackamas/oregon-city/17.zoning.txt#L4240-L4242,L14791-L14797"
     cite_default:
       cite: OCMC 17.10.020 (quadplex a permitted use) and Table 17.10.040 (dimensional
@@ -4048,6 +4058,11 @@ zones:
     setback_street_side_ft:
       value: 7
       quote: "or/clackamas/oregon-city/17.zoning.txt#L4338"
+    # OAR 660-046-0220(2)(a)(B) (2027) ceiling on this zone's quadplex minimum lot: the zone's own detached-house row (state parity; lane state-cutover-249, read 2026-12-12).
+    detached_min_lot_sqft:
+      value: 3500
+      cite: "Oregon City Table 17.10.040, minimum lot size, single-family detached and duplex"
+      quote: "or/clackamas/oregon-city/17.zoning.txt#L4306-L4311"
     min_lot_sqft:
       value: 7000
       quote: "or/clackamas/oregon-city/17.zoning.txt#L4313"
@@ -4225,7 +4240,7 @@ zones:
   #     is the thing to read first at signing.
   MUC-1:
     # Lane state-gaps 2026-12-08 (FOLLOWUPS 249, finding 3).
-    # Not "Zoned for Residential Use" (660-046-0020, or/660/660-046-0020.txt#L118):
+    # Not "Zoned for Residential Use" (660-046-0020(20) and ORS 197A.420(1)(j), or/660/660-046-0020.txt#L134):
     # or/clackamas/oregon-city/17.zoning.txt#L6948 "The mixed-use corridor (MUC) district is designed to apply along selected sections of transportation corridors". 660-046-0010(2)(a): state relief stops here.
     residential_use: false
     section: ["17.29.", "17.16."]
@@ -4397,7 +4412,7 @@ zones:
       clause somebody did not carry across.
   MUC-2:
     # Lane state-gaps 2026-12-08 (FOLLOWUPS 249, finding 3).
-    # Not "Zoned for Residential Use" (660-046-0020, or/660/660-046-0020.txt#L118):
+    # Not "Zoned for Residential Use" (660-046-0020(20) and ORS 197A.420(1)(j), or/660/660-046-0020.txt#L134):
     # or/clackamas/oregon-city/17.zoning.txt#L6948 "The mixed-use corridor (MUC) district is designed to apply along selected sections of transportation corridors". 660-046-0010(2)(a): state relief stops here.
     residential_use: false
     section: ["17.29.", "17.16."]
@@ -4591,7 +4606,7 @@ zones:
       (until then there was no field for it).
   MUD:
     # Lane state-gaps 2026-12-08 (FOLLOWUPS 249, finding 3).
-    # Not "Zoned for Residential Use" (660-046-0020, or/660/660-046-0020.txt#L118):
+    # Not "Zoned for Residential Use" (660-046-0020(20) and ORS 197A.420(1)(j), or/660/660-046-0020.txt#L134):
     # or/clackamas/oregon-city/17.zoning.txt#L7675 "The mixed-use downtown (MUD) district is designed to apply within the traditional downtown core". 660-046-0010(2)(a): state relief stops here.
     residential_use: false
     section: ["17.34.", "17.16."]
@@ -4797,7 +4812,7 @@ zones:
       MUD would be offering something the code forbids.
   C:
     # Lane state-gaps 2026-12-08 (FOLLOWUPS 249, finding 3).
-    # Not "Zoned for Residential Use" (660-046-0020, or/660/660-046-0020.txt#L118):
+    # Not "Zoned for Residential Use" (660-046-0020(20) and ORS 197A.420(1)(j), or/660/660-046-0020.txt#L134):
     # or/clackamas/oregon-city/17.zoning.txt#L7482 "Uses in the general commercial district are designed to serve the city and the surrounding area". 660-046-0010(2)(a): state relief stops here.
     residential_use: false
     section: ["17.32.", "17.16."]
@@ -4927,7 +4942,7 @@ zones:
       17.32.050 the way they are in 17.29.050 and 17.34.060.
   WFDD:
     # Lane state-gaps 2026-12-08 (FOLLOWUPS 249, finding 3).
-    # Not "Zoned for Residential Use" (660-046-0020, or/660/660-046-0020.txt#L118):
+    # Not "Zoned for Residential Use" (660-046-0020(20) and ORS 197A.420(1)(j), or/660/660-046-0020.txt#L134):
     # or/clackamas/oregon-city/17.zoning.txt#L7995 "The Willamette Falls Downtown (WFD) District applies to the historic Willamette Falls site". 660-046-0010(2)(a): state relief stops here.
     residential_use: false
     section: ["17.35.", "17.16."]

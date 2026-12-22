@@ -8380,7 +8380,7 @@ zones:
       40 ft by neighbour).
   TO:BUS:
     # Lane state-gaps 2026-12-08 (FOLLOWUPS 249, finding 3).
-    # Not "Zoned for Residential Use" (660-046-0020, or/660/660-046-0020.txt#L118):
+    # Not "Zoned for Residential Use" (660-046-0020(20) and ORS 197A.420(1)(j), or/660/660-046-0020.txt#L134):
     # or/washington/_unincorporated/cdc.375.transit-oriented.txt#L24 "Transit Oriented Business District (TO:BUS)". 660-046-0010(2)(a): state relief stops here.
     residential_use: false
     cite_default:
@@ -8855,7 +8855,7 @@ zones:
   # `review_discretion`, so it buys no GREEN; listed in the lane hand-off.
   NMU:
     # Lane state-gaps 2026-12-08 (FOLLOWUPS 249, finding 3).
-    # Not "Zoned for Residential Use" (660-046-0020, or/660/660-046-0020.txt#L118):
+    # Not "Zoned for Residential Use" (660-046-0020(20) and ORS 197A.420(1)(j), or/660/660-046-0020.txt#L134):
     # or/washington/_unincorporated/cdc.392.mixed-use.txt#L27 "Neighborhood Mixed-Use District (NMU)". 660-046-0010(2)(a): state relief stops here.
     residential_use: false
     entrance_faces_street:
@@ -9100,7 +9100,7 @@ zones:
       held.
   CCMU:
     # Lane state-gaps 2026-12-08 (FOLLOWUPS 249, finding 3).
-    # Not "Zoned for Residential Use" (660-046-0020, or/660/660-046-0020.txt#L118):
+    # Not "Zoned for Residential Use" (660-046-0020(20) and ORS 197A.420(1)(j), or/660/660-046-0020.txt#L134):
     # or/washington/_unincorporated/cdc.392.mixed-use.txt#L26 "Community Core Mixed-Use District (CCMU)". 660-046-0010(2)(a): state relief stops here.
     residential_use: false
     entrance_faces_street:

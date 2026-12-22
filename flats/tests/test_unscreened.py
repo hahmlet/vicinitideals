@@ -48,12 +48,15 @@ def test_a_lot_outside_the_ugb_is_red_with_outside_ugb() -> None:
     assert "urban growth boundary" in f["source"] and "2026-12-05-outside-ugb-red" in f["source"]
     assert "ors.197a.420.txt#L84" in f["source"]
     # Coordinator call 12-05: county land in a small town's own growth area
-    # is still red, worded as the county not being required (#L63).
+    # is still red. Re-cited 2026-12-12 to the text in force 2027-01-01:
+    # county land is reached only as "urban unincorporated land" ((1)(j)(E),
+    # #L99), which no held map draws.
     assert "county land in a small town's growth area" in f["source"]
-    assert "do not require the county to allow fourplexes" in f["source"]
-    assert "ors.197a.420.txt#L63" in f["source"]
+    assert "urban unincorporated land" in f["source"]
+    assert "(1)(j)(E), #L99" in f["source"]
     held = (DOCS / "or/clackamas/johnson-city/ors.197a.420.txt").read_text(encoding="utf-8").splitlines()
-    assert "each county or city within a metropolitan service district" in held[62]
+    assert "Is within an urban growth boundary" in held[86]
+    assert "Is incorporated or urban unincorporated land." in held[98]
     (b,) = json.loads(row["binds"])
     assert b["check"] == "outside_ugb"
     assert row["reasons"] == "OUTSIDE_UGB"
@@ -205,7 +208,7 @@ def test_every_answer_names_a_registered_flag_a_ruling_that_exists_and_a_held_li
             doc, line = plan.cite.split("#L")
             text = (DOCS / doc).read_text(encoding="utf-8").splitlines()
             assert text[int(line) - 1].strip(), f"{where}: {plan.cite} is a blank line"
-    assert "Lands not within an urban growth boundary" in (DOCS / "or/clackamas/johnson-city/ors.197a.420.txt").read_text(encoding="utf-8").splitlines()[83]
+    assert "Is within an urban growth boundary" in (DOCS / "or/clackamas/johnson-city/ors.197a.420.txt").read_text(encoding="utf-8").splitlines()[86]
 
 
 def test_every_switched_off_layer_has_its_reason() -> None:

@@ -30,18 +30,18 @@ from flats.tests.test_screen import LOT, run
 
 ROOT = Path(__file__).resolve().parents[2]
 OVERLAYS = ROOT / "Lot Analysis" / "quadfit" / "config" / "overlays.yaml"
-RULE = "or/660/660-046-0010.txt#L38-L39"
+RULE = "or/660/660-046-0010.txt#L30"
 MULT = ["portland", "gresham", "fairview", "wood_village", "multnomah_unincorporated"]
 CLACK = ["oregon_city", "wilsonville", "tualatin"]
 BOX = (-122.845, 45.42, -122.36, 45.655)
 #: Every place the state setback reaches but whose lakes and reservoirs no flag
-#: held at 100 ft or more (nhd-streams-207): the ten stream-row places but
+#: held at 100 ft or more (nhd-streams-207): the eleven stream-row places but
 #: Tualatin (cws_offmap_nhd_lake, 200 ft, reservoirs too) and West Linn, plus the
 #: Metro places whose own lake flag is LakePond only.
 LAKE = [
     "portland", "gresham", "fairview", "wood_village", "troutdale", "multnomah_unincorporated",
     "oregon_city", "wilsonville", "west_linn", "gladstone", "happy_valley", "milwaukie",
-    "clackamas_unincorporated", "canby", "sandy", "molalla",
+    "clackamas_unincorporated", "canby", "sandy", "molalla", "estacada",
 ]
 LAKE_BOX = (-122.845, 45.13, -122.22, 45.655)
 WATER_AREA = "or/660/660-023-0090.txt#L29"
@@ -55,7 +55,8 @@ ROWS = {
     "state_riparian_canby": ("nhd_flowline_canby", 125, ["canby"]),
     "state_riparian_sandy": ("nhd_flowline_sandy", 125, ["sandy"]),
     "state_riparian_molalla": ("nhd_flowline_molalla", 125, ["molalla"]),
-    "state_riparian_medium_area": ("nhd_river_area", 100, ["canby", "sandy"]),
+    "state_riparian_estacada": ("nhd_flowline_estacada", 125, ["estacada"]),
+    "state_riparian_medium_area": ("nhd_river_area", 100, ["canby", "sandy", "estacada"]),
     "state_riparian_nhd_lake": (None, 100, LAKE),
 }
 

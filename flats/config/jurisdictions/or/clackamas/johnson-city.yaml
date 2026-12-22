@@ -3,7 +3,8 @@ kind: city
 eligible: false
 # Inside Metro but 1,000 people or fewer (PSU certified 2025 estimate; see the
 # 660-046-0020 note in _state.yaml), so not a Large City under OAR 660-046-0020(8)
-# (or/660/660-046-0020.txt#L56): no state middle-housing relief reaches it.
+# ("a city with a population over 1,000 within Metro", or/660/660-046-0020.txt#L69,
+# text in force 2027-01-01): no state middle-housing relief reaches it.
 large_city: false
 notes: 'Ported from quadfit rules.yaml. Every value is `draft` — quadfit''s verification was against a
   coarser standard (one citation per row) and does not carry over. UNPORTED: orientation_constraint=''entrance_only''.
@@ -22,7 +23,7 @@ code:
 # law: ORS 197A.420's middle-housing mandate stops at cities of 1,000 or
 # fewer outside Tillamook County, and no local allowance exists to override.
 - id: ors.197a.420
-  url: https://oregon.public.law/statutes/ors_197a.420  # HOLD 2026-12-07 (FOLLOWUPS 218): this URL now serves ORS 197A.420 as amended by 2025 c.476 (HB 2138; cities conform by 2027-01-01), definitions renumbered and the mandate's reach rewritten; the 2026-12-05 outside-UGB and small-city rulings and unscreened.yaml cite the held words -- do not --refresh in a drift pass, re-citing them is a reading of its own
+  url: https://oregon.public.law/statutes/ors_197a.420
   title: ORS 197A.420 Duplexes; middle housing (mandate + small-city exemption)
   # Statute prose: few dimensioned standards per line. Read 2026-08-13.
   allow_thin: true
@@ -34,8 +35,9 @@ zones:
       retrieved: '2026-07-28'
     notes: 'NOTHING IS ENCODED HERE, and that is the finding. The zone carried
       quadplex_allowed=false until 2026-08-19 on an argument rather than a citation: ORS
-      197A.420(4)(a)(A) exempts cities of 1,000 or fewer outside Tillamook County from the
-      middle housing mandate (or/clackamas/johnson-city/ors.197a.420.txt#L77-L81), so nothing
+      197A.420(2) asks all middle housing types only of a Metro city of 1,000 or more
+      (or/clackamas/johnson-city/ors.197a.420.txt#L102, the text in force 2027-01-01; the
+      (4)(a)(A) of the 2026 text exempted cities of 1,000 or fewer by name), so nothing
       obliges Johnson City to allow a quadplex — which is not the same sentence as Johnson
       City prohibiting one, and no municipal ordinance has been found saying either. A lot
       here screens UNKNOWN, which is our queue, rather than RED, which would be a decision

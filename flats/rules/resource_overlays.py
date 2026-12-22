@@ -816,6 +816,7 @@ PERMITS: tuple[Permit, ...] = (
             ("state_riparian_canby", "a stream"),
             ("state_riparian_sandy", "a stream"),
             ("state_riparian_molalla", "a stream"),
+            ("state_riparian_estacada", "a stream"),
             ("state_riparian_medium_area", "a river's area"),
         )
     ),

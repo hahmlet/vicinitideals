@@ -219,10 +219,10 @@ flags:
   LOT-NOT-MEASURED: {measure: "the lot passed every gate, but the measuring pipeline dropped it before a fit"}
   # The unscreened gates' flags (unscreened-colours, Steph 2026-12-05; added in the rel17 coverage pack).
   # ORS 197A.420, which their words name, is held under Johnson City (johnson-city/ors.197a.420.txt).
-  OUTSIDE-UGB: {ruling: ["2026-12-05-outside-ugb-red"], doc: ["or/clackamas/johnson-city/ors.197a.420.txt#L62-L63,L77-L84"], measure: "the lot lies outside the urban growth boundary that governs it (Metro's, except in the cities outside the Metro district); not screened"}
+  OUTSIDE-UGB: {ruling: ["2026-12-05-outside-ugb-red"], doc: ["or/clackamas/johnson-city/ors.197a.420.txt#L84-L87,L99,L102"], measure: "the lot lies outside the urban growth boundary that governs it (Metro's, except in the cities outside the Metro district); not screened"}
   LAKE-OSWEGO-SWITCHED-OFF: {ruling: ["2026-12-05-lake-oswego-red", "2026-07-24-lake-oswego-excluded"], measure: "the lot is in Lake Oswego, which is switched off; not screened"}
   CITY-CODE-NOT-HELD: {ruling: ["2026-12-05-small-cities-yellow"], measure: "the lot's city has no rules file because chapters of its code are not held yet; not screened"}
-  CITY-FOURPLEX-NOT-REQUIRED: {ruling: ["2026-12-05-small-cities-yellow"], doc: ["or/clackamas/johnson-city/ors.197a.420.txt#L62-L63,L71-L72"], measure: "the lot's city has no rules file: a small city outside Metro the state does not require to allow a fourplex; not screened"}
+  CITY-FOURPLEX-NOT-REQUIRED: {ruling: ["2026-12-05-small-cities-yellow"], doc: ["or/clackamas/johnson-city/ors.197a.420.txt#L102,L105"], measure: "the lot's city has no rules file: a small city outside Metro the state does not require to allow a fourplex; not screened"}
 
 # Bind checks that read no single zone field (a check in
 # flats.score.screen.CHECK_FIELD takes its field's quote per lot instead).
@@ -255,7 +255,7 @@ binds:
   DRIVE_STRIP: {ruling: ["2026-12-05-planted-strip-designed-in-unincorporated", "2026-12-05-planted-strip-designed-in-hillsboro", "2026-12-05-planted-strip-designed-in-tualatin", "2026-12-05-planted-strip-designed-in-gladstone"], fields: [parking_lot_line_buffer_ft], measure: "the kept plan's drawn court, lane and drive to the street (re-routed over the lot to keep the strip where it can be), each against the strip's width off every lot line that is not a street, short by more than the fit's tolerance"}
   DRIVEWAY_LOT_LINE: {config: driveway_lot_line, measure: "the drive lane's gap to a side lot line, with the plan slid as far as its building and court allow, against the code's least gap"}
   # The unscreened gates' red binds (flats/config/unscreened.yaml, written by ingest/assign.py _gate_plan).
-  outside_ugb: {ruling: ["2026-12-05-outside-ugb-red"], doc: ["or/clackamas/johnson-city/ors.197a.420.txt#L62-L63,L77-L84"], measure: "the lot lies outside the urban growth boundary that governs it"}
+  outside_ugb: {ruling: ["2026-12-05-outside-ugb-red"], doc: ["or/clackamas/johnson-city/ors.197a.420.txt#L84-L87,L99,L102"], measure: "the lot lies outside the urban growth boundary that governs it"}
   jurisdiction_off: {ruling: ["2026-12-05-lake-oswego-red", "2026-07-24-lake-oswego-excluded"], measure: "the lot's jurisdiction is switched off (eligible: false)"}
 
 # Mapped resource areas a RESOURCE-PERMIT flag names by its fact
@@ -344,15 +344,16 @@ areas:
   cws_offmap_nwi: {quote: ["or/cws.dc-standards.ch1.txt#L297-L307,L667-L674", "or/cws.dc-standards.ch3.txt#L132-L138,L186-L188,L237-L251"], status: verified}
   cws_offmap_lwi: {quote: ["or/cws.dc-standards.ch1.txt#L297-L307,L667-L674", "or/cws.dc-standards.ch3.txt#L186-L188,L237-L251"], status: verified}
   cws_offmap_nhd_lake: {quote: ["or/cws.dc-standards.ch1.txt#L667-L674,L677-L683", "or/cws.dc-standards.ch3.txt#L132-L138,L186-L188,L237-L251"], status: verified}
-  state_riparian_nhd: {quote: ["or/660/660-046-0010.txt#L38-L39"], status: verified}
-  state_riparian_nhd_area: {quote: ["or/660/660-046-0010.txt#L38-L39"], status: verified}
-  state_riparian_clackamas: {quote: ["or/660/660-046-0010.txt#L38-L39"], status: verified}
-  state_riparian_clackamas_area: {quote: ["or/660/660-046-0010.txt#L38-L39"], status: verified}
-  state_riparian_canby: {quote: ["or/660/660-046-0010.txt#L38-L39"], status: verified}
-  state_riparian_sandy: {quote: ["or/660/660-046-0010.txt#L38-L39"], status: verified}
-  state_riparian_molalla: {quote: ["or/660/660-046-0010.txt#L38-L39", "or/clackamas/molalla/17-2.4/17-2.4.030.txt#L45,L239"], status: verified}
-  state_riparian_medium_area: {quote: ["or/660/660-046-0010.txt#L38-L39"], status: verified}
-  state_riparian_nhd_lake: {quote: ["or/660/660-046-0010.txt#L38-L39", "or/660/660-023-0090.txt#L11,L14,L29"], status: verified}
+  state_riparian_nhd: {quote: ["or/660/660-046-0010.txt#L30"], status: verified}
+  state_riparian_nhd_area: {quote: ["or/660/660-046-0010.txt#L30"], status: verified}
+  state_riparian_clackamas: {quote: ["or/660/660-046-0010.txt#L30"], status: verified}
+  state_riparian_clackamas_area: {quote: ["or/660/660-046-0010.txt#L30"], status: verified}
+  state_riparian_canby: {quote: ["or/660/660-046-0010.txt#L30"], status: verified}
+  state_riparian_sandy: {quote: ["or/660/660-046-0010.txt#L30"], status: verified}
+  state_riparian_molalla: {quote: ["or/660/660-046-0010.txt#L30", "or/clackamas/molalla/17-2.4/17-2.4.030.txt#L45,L239"], status: verified}
+  state_riparian_medium_area: {quote: ["or/660/660-046-0010.txt#L30"], status: verified}
+  state_riparian_nhd_lake: {quote: ["or/660/660-046-0010.txt#L30", "or/660/660-023-0090.txt#L11,L14,L29"], status: verified}
+  state_riparian_estacada: {quote: ["or/660/660-046-0010.txt#L30", "or/660/660-046-0020.txt#L94"], status: verified}
   nhd_flowline_canby: {quote: ["or/clackamas/canby/cmc.16.130.030.txt#L5", "or/clackamas/canby/cmc.16.130.040.txt#L3", "or/clackamas/canby/cmc.16.130.020.txt#L39"], status: verified}
   canby_molalla_river_area: {quote: ["or/clackamas/canby/cmc.16.130.030.txt#L5", "or/clackamas/canby/cmc.16.130.040.txt#L3"], status: verified}
   canby_wetland_reach: {quote: ["or/clackamas/canby/cmc.16.140.030.txt#L3", "or/clackamas/canby/cmc.16.140.050.txt#L3-L5"], status: verified}

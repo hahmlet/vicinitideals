@@ -27,105 +27,173 @@ middle housing
 
 Text
 
-Annotations 2
+Annotations 3
 
 (1)
-As used in this section:
+As used in this section and ORS 197A.421 (Additional accessible or affordable middle housing units):
 
 (a)
-“City” or “city with a population of 25,000 or greater” includes, regardless of size, any city within Tillamook County and the communities of Barview/Twin Rocks/Watseco, Cloverdale, Hebo, Neahkahnie, Neskowin, Netarts, Oceanside and Pacific City/Woods.
+“City” includes a local government with jurisdiction over unincorporated lands within an urban growth boundary.
 
 (b)
-“Cottage clusters” means groupings of no fewer than four detached housing units per acre with a footprint of less than 900 square feet each and that include a common courtyard.
+“City with a population of 25,000 or greater” includes, regardless of size, any city within Tillamook County and the communities of Barview/Twin Rocks/Watseco, Cloverdale, Hebo, Neahkahnie, Neskowin, Netarts, Oceanside and Pacific City/Woods.
 
 (c)
-“Middle housing” means:
+“Cottage cluster” means a grouping of dwelling units:
 
 (A)
-Duplexes;
+That are detached or attached in subgroupings of up to four units in any configuration;
 
 (B)
-Triplexes;
+That have a common courtyard; and
 
 (C)
-Quadplexes;
-
-(D)
-Cottage clusters; and
-
-(E)
-Townhouses.
+That each have a small footprint or floor area.
 
 (d)
-“Townhouses” means a dwelling unit constructed in a row of two or more attached units, where each dwelling unit is located on an individual lot or parcel and shares at least one common wall with an adjacent unit.
+“Duplex” means two attached or detached dwellings in any configuration on a lot or parcel, other than a lot or parcel created by a middle housing land division.
+
+(e)
+Intentionally left blank —Ed.
+
+(A)
+“Middle housing” means housing that consists of duplexes, triplexes, quadplexes, cottage clusters or townhouses.
+
+(B)
+“Middle housing” includes dwelling units that are:
+
+(i)
+Additional units allowed under ORS 197A.421 (Additional accessible or affordable middle housing units); and
+
+(ii)
+Existing dwelling units to which additional units are added under subsection (4) of this section.
+
+(f)
+“Middle housing land division” has the meaning given that term in ORS 92.031 (Middle housing land division).
+
+(g)
+“Quadplex” means four attached or detached dwellings in any configuration on a lot or parcel, other than a lot or parcel created by a middle housing land division.
+
+(h)
+“Townhouse” means a dwelling unit constructed in a row of two or more attached units, where each dwelling unit is located on an individual lot or parcel and shares at least one common wall with an adjacent unit.
+
+(i)
+“Triplex” means three attached or detached dwellings in any configuration on a lot or parcel, other than a lot or parcel created by a middle housing land division.
+
+(j)
+“Zoned for residential use” means land that:
+
+(A)
+Is within an urban growth boundary;
+
+(B)
+Has base zoning for, or is designated to allow, residential uses;
+
+(C)
+Allows the development of a detached single-unit dwelling;
+
+(D)
+Is not zoned primarily for commercial, industrial, agricultural or public uses; and
+
+(E)
+Is incorporated or urban unincorporated land.
 
 (2)
-Except as provided in subsection (4) of this section, each city with a population of 25,000 or greater and each county or city within a metropolitan service district shall allow the development of:
-
-(a)
-All middle housing types in areas zoned for residential use that allow for the development of detached single-family dwellings; and
-
-(b)
-A duplex on each lot or parcel zoned for residential use that allows for the development of detached single-family dwellings.
+Except as provided in subsection (4) of this section, each county, each city with a population of 25,000 or greater, and each city with a population of 1,000 or greater within Metro, shall allow the development of all middle housing types on each lot or parcel zoned for residential use.
 
 (3)
-Except as provided in subsection (4) of this section, each city not within a metropolitan service district with a population of 2,500 or greater and less than 25,000 shall allow the development of a duplex on each lot or parcel zoned for residential use that allows for the development of detached single-family dwellings. Nothing in this subsection prohibits a local government from allowing middle housing types in addition to duplexes.
+Each city not within Metro with a population of 2,500 or greater and less than 25,000 shall allow the development of a duplex on each lot or parcel zoned for residential use.
 
 (4)
 Intentionally left blank —Ed.
 
 (a)
-Except within Tillamook County, this section does not apply to:
+Each city required to allow middle housing under subsection (2) or (3) of this section, excluding urban unincorporated land not within Metro, shall allow the lot or parcel to include existing housing consisting of:
 
 (A)
-Cities with a population of 1,000 or fewer, except inside of Tillamook County;
+One single-unit dwelling;
 
 (B)
-Lands not within an urban growth boundary;
+One single-unit dwelling plus one accessory dwelling unit; or
 
 (C)
-Lands that are not incorporated and also lack sufficient urban services, as defined in ORS 195.065 (Agreements required); or
-
-(D)
-Lands that are not incorporated and are zoned under an interim zoning designation that maintains the land’s potential for planned urban development.
+One duplex.
 
 (b)
-This section does not apply to lands that are not zoned for residential use, including lands zoned primarily for commercial, industrial, agricultural or public uses.
+The city may require only the new units, and not the existing units, to comply with siting and design standards adopted under subsection (5) of this section.
+
+(c)
+Existing units on the lot or parcel may be separated from the new units by a middle housing land division and are considered a single unit for the purposes of such division.
 
 (5)
-Local governments may regulate siting and design of middle housing required to be permitted under this section, provided that the regulations do not, individually or cumulatively, discourage the development of all middle housing types permitted in the area through unreasonable costs or delay. Local governments may regulate middle housing to comply with protective measures adopted pursuant to statewide land use planning goals.
+Local governments:
+
+(a)
+May regulate siting and design of middle housing required to be permitted under this section, provided that the regulations do not individually or cumulatively discourage, through unreasonable costs or delay, the development of all middle housing types permitted in the area.
+
+(b)
+May regulate middle housing to comply with protective measures adopted pursuant to statewide land use planning goals.
 
 (6)
+Intentionally left blank —Ed.
+
+(a)
+A local government may not, based on traffic impacts from any individual middle housing development allowed under this section or ORS 197A.421 (Additional accessible or affordable middle housing units):
+
+(A)
+Require a traffic impact analysis; or
+
+(B)
+Attribute an exaction other than a generally applicable system development charge or fee-in-lieu variance charge or a development requirement specific to the lot or parcel or its frontage.
+
+(b)
+This subsection does not apply to:
+
+(A)
+Developments of townhouses or cottage clusters with more than 12 units.
+
+(B)
+Lots or parcels created by a division of land, other than a middle housing land division, that occurred within the previous five years.
+
+(7)
 This section does not prohibit local governments from permitting:
 
 (a)
-Single-family dwellings in areas zoned to allow for single-family dwellings; or
+Single-unit dwellings in areas zoned to allow for single-unit dwellings; or
 
 (b)
 Middle housing in areas not required under this section.
 
-(7)
-A local government that amends its comprehensive plan or land use regulations relating to allowing additional middle housing is not required to consider whether the amendments significantly affect an existing or planned transportation facility. [Formerly 197.758]
+(8)
+A local government that amends its comprehensive plan or land use regulations relating to allowing additional middle housing is not required to consider whether the amendments significantly affect an existing or planned transportation facility. [Formerly 197.758; 2025 c.38 §24; 2025 c.476 §1]
 
 Note: Sections 3 and 4, chapter 639, Oregon Laws 2019, provide:
 
+Sec. 3. (1) Notwithstanding ORS 197.646 (Implementation of new requirement in goal, rule or statute), a local government shall adopt land use regulations or amend its comprehensive plan to implement ORS 197A.420 (Duplexes) or section 3 of this 2025 Act [197A.421 (Additional accessible or affordable middle housing units)] no later than:
+
 (a)
-June 30, 2021, for each city subject to ORS 197.758 (3) (2021 Edition);
+June 30, 2021, for each city subject to ORS 197.758 (3) (2021 Edition) as in effect on January 1, 2023;
 
 (b)
-June 30, 2022, for each local government subject to ORS 197.758 (2) except as provided in paragraph (d) of this subsection;
+June 30, 2022, for each local government subject to ORS 197A.420 (Duplexes) (2), except as provided in paragraphs (d) to (f) of this subsection;
 
 (c)
-June 30, 2025, for each city subject to ORS 197.758 (3), as amended by section 20 of this 2023 Act; or
+June 30, 2025, for each city subject to ORS 197A.420 (Duplexes) (3) but not included in paragraph (a) of this subsection;
 
 (d)
-July 1, 2025, for each city, as defined in ORS 197.758, in Tillamook County.
+July 1, 2025, for each city, as defined in ORS 197A.420 (Duplexes), in Tillamook County;
+
+(e)
+Except as provided in paragraph (f) of this subsection, January 1, 2027, for cities to conform with section 3 of this 2025 Act or the amendments to ORS 197A.420 (Duplexes) by section 1 of this 2025 Act; or
+
+(f)
+January 1, 2028, for cities to conform with amendments to ORS 197A.420 (Duplexes) by section 1 of this 2025 Act pertaining to changes relating to cottage clusters.
 
 (2)
 The Land Conservation and Development Commission, with the assistance of the Building Codes Division of the Department of Consumer and Business Services, shall develop a model middle housing ordinance no later than December 31, 2020.
 
 (3)
-A local government that has not acted within the time provided under subsection (1) of this section shall directly apply the model ordinance developed by the commission under subsection (2) of this section under ORS 197.646 (Implementation of new requirement in goal, rule or statute) (3) until the local government acts as described in subsection (1) of this section.
+A local government that has not acted within the time provided under subsection (1) of this section shall directly apply the model ordinance developed by the commission under subsection (2) of this section as provided by ORS 197.646 (Implementation of new requirement in goal, rule or statute) (3) until the local government acts as described in subsection (1) of this section.
 
 (4)
 In adopting regulations or amending a comprehensive plan under this section, a local government shall consider ways to increase the affordability of middle housing by considering ordinances and policies that include but are not limited to:
@@ -137,7 +205,9 @@ Waiving or deferring system development charges;
 Adopting or amending criteria for property tax exemptions under ORS 307.515 (Definitions for ORS 307.515 to 307.523) to 307.523 (Application deadlines), 307.540 (Definitions for ORS 307.540 to 307.548) to 307.548 (Termination of exemption) or 307.651 (Definitions for ORS 307.651 to 307.687) to 307.687 (Review of denial of application) or property tax freezes under ORS 308.450 (Definitions for ORS 308.450 to 308.481) to 308.481 (Extending deadline for completion of rehabilitation project); and
 
 (c)
-Assessing a construction tax under ORS 320.192 (City or county ordinance or resolution to impose tax) and 320.195 (Deposit of revenues). [2019 c.639 §3; 2023 c.223 §21; 2023 c.283 §3]
+Assessing a construction tax under ORS 320.192 (City or county ordinance or resolution to impose tax) and 320.195 (Deposit of revenues). [2019 c.639 §3; 2023 c.223 §21; 2023 c.283 §3; 2025 c.476 §4]
+
+Sec. 4. (1) The Department of Land Conservation and Development may grant to a local government that is subject to ORS 197A.420 (Duplexes) an extension of the time allowed to adopt land use regulations or amend its comprehensive plan under section 3, chapter 639, Oregon Laws 2019.
 
 (2)
 An extension under this section may be applied only to specific areas where the local government has identified water, sewer, storm drainage or transportation services that are significantly deficient and for which the local government has established a plan of actions that will remedy the deficiency in those services that is approved by the department. The extension may not extend beyond the date that the local government intends to correct the deficiency under the plan.
@@ -149,22 +219,25 @@ In areas where the extension under this section does not apply, the local govern
 A request for an extension by a local government must be filed with the department no later than:
 
 (a)
-December 31, 2020, for a city subject to ORS 197.758 (3) (2021 Edition).
+December 31, 2020, for a city subject to ORS 197.758 (3) (2021 Edition), as in effect on January 1, 2023.
 
 (b)
-June 30, 2021, for a local government subject to ORS 197.758 (2).
+June 30, 2021, for a local government subject to ORS 197A.420 (Duplexes) (2).
 
 (c)
-June 30, 2024, for each city subject to ORS 197.758 (3), as amended by section 20 of this 2023 Act.
+June 30, 2024, for each city subject to ORS 197A.420 (Duplexes) (3).
+
+(d)
+June 30, 2026, only for unincorporated urban lands.
 
 (5)
 The department shall grant or deny a request for an extension under this section:
 
 (a)
-Within 90 days of receipt of a complete request from a city subject to ORS 197.758 (3).
+Within 90 days of receipt of a complete request from a city subject to ORS 197A.420 (Duplexes) (3).
 
 (b)
-Within 120 days of receipt of a complete request from a local government subject to ORS 197.758 (2).
+Within 120 days of receipt of a complete request from a local government subject to ORS 197A.420 (Duplexes) (2).
 
 (6)
 The department shall adopt rules regarding the form and substance of a local government’s application for an extension under this section. The department may include rules regarding:
@@ -185,9 +258,11 @@ The components and timing of a remediation plan necessary to qualify for an exte
 Standards for evaluating applications; and
 
 (f)
-Establishing deadlines and components for the approval of a plan of action. [2019 c.639 §4; 2023 c.223 §22]
+Establishing deadlines and components for the approval of a plan of action. [2019 c.639 §4; 2023 c.223 §22; 2025 c.476 §5]
 
 Source: Section 197A.420 – Duplexes; middle housing, https://www.­oregonlegislature.­gov/bills_laws/ors/ors197A.­html (accessed May 26, 2025).
+
+(formerly 197.758)
 
 Notes of Decisions
 
@@ -198,20 +273,28 @@ Law Review Citations
 57 WLR 171 (2021)
 
 197A.015
-Definitions for ORS 197.475 to 197.493 and ORS chapter 197A 197A.018
+Definitions 197A.018
 Definition of “needed housing.” 197A.020
 Limitations on requiring contribution for government assisted housing 197A.025
 Policy 197A.030
-Department support to local governments to incentivize needed housing 197A.100
+Department support to local governments and tribes to incentivize needed housing 197A.100
 Housing production strategy 197A.103
 Review of housing production strategy 197A.110
 City report on housing permitting and production 197A.115
 City report on implementation of housing production strategy 197A.130
-Identification of cities with unmet housing needs 197A.200
+Cities with unmet housing needs 197A.140
+Expedited land division 197A.142
+Eligibility for expedited land division 197A.146
+Expedited process for certain residential development applications 197A.200
 Local government planning for needed housing 197A.205
-Housing and Community Services Department review of certain local housing measures 197A.210
-Development-ready lands 197A.215
-Application to remove property from within urban growth boundary 197A.230
+Housing and Community Services Department review of certain local housing measures 197A.207
+Zoning for urban services 197A.208
+Disqualification of farm use assessment upon sale for land zoned for urban services 197A.210
+Development-ready lands 197A.212
+Refinement plan 197A.215
+Application to remove property from within urban growth boundary 197A.216
+Removal of open spaces from buildable lands inventory 197A.218
+Availability of urban facilities and services 197A.230
 Definitions for ORS 197A.230 to 197A.250 197A.232
 Findings regarding long-range planning 197A.235
 Designation of rural and urban reserves pursuant to intergovernmental agreement 197A.242
@@ -229,7 +312,8 @@ Cities with population of less than 10,000 197A.312
 Cities with population of 10,000 or greater 197A.315
 Expansion study areas 197A.325
 Review of final decision of city 197A.335
-Determination of housing capacity and accommodation of needed housing by Metro cities 197A.348
+Determination of housing capacity and accommodation of needed housing by Metro cities 197A.340
+Metro urbanizable lands 197A.348
 Definition of “needed housing.” 197A.350
 Determination of housing capacity and accommodation of needed housing by Metro 197A.355
 Priority of land to be included within Metro urban growth boundary 197A.358
@@ -237,13 +321,27 @@ Metro urban growth boundary designation 197A.362
 Timing of Metro accommodation of needed housing 197A.365
 Metro housing coordination strategy 197A.370
 Metro report of performance measures 197A.372
-Metro evaluation of accommodation of needed housing 197A.395
+Metro evaluation of accommodation of needed housing 197A.385
+Residential treatment facilities 197A.386
+Crisis stabilization centers 197A.395
 Limits on local government prohibitions 197A.400
-Clear and objective approval criteria required 197A.420
-Duplexes 197A.425
+Clear and objective approval criteria required 197A.402
+Local approval of land division or construction of housing 197A.408
+Adoption of preapproved residential development types 197A.420
+Duplexes 197A.421
+Additional accessible or affordable middle housing units 197A.425
 Accessory dwelling units 197A.430
-Single room occupancies 197A.445
-Affordable housing allowed outright 197A.460
+Single room occupancies 197A.431
+Policy 197A.432
+Siting of manufactured home or prefabricated structure 197A.434
+Prohibition of restrictions on manufactured dwelling or prefabricated structure 197A.436
+Planning for parks 197A.438
+Restriction on parks in commercial or industrial zones 197A.440
+Replacement of park destroyed by natural disaster 197A.445
+Affordable housing allowed outright 197A.447
+Planning and uses of home start lands for affordable housing 197A.449
+Conversion of hotel or motel to emergency shelter or affordable housing 197A.452
+Transitional housing accommodations 197A.460
 Residential use of commercial lands for affordable housing 197A.465
 Local requirements to develop affordable housing 197A.470
 Final action on affordable housing application 197A.500
@@ -258,9 +356,13 @@ Plan amendments 197A.515
 Land Use Board of Appeals review of land use final order 197A.517
 Supreme Court review of Land Use Board of Appeals opinion on land use final order 197A.519
 Amendments to land use final order 197A.521
-Failure to meet timeline
+Failure to meet timeline 197A.800
+Establishment of Housing Accountability and Production Office 197A.805
+Office responses to violations of housing laws 197A.810
+Office enforcement orders 197A.820
+Housing Accountability and Production Office Fund
 
-Current through early 2026
+2025 Edition
 
 § 197A.420. Duplexes's source at oregon​.gov
 
@@ -290,8 +392,6 @@ API
 
 Contact Us
 
-Reports
-
 Secondary Sources
 
 Privacy Policy
@@ -307,7 +407,7 @@ World:       Rome Statute, International Dictionary
 
 Location: https://oregon.public.law/statutes/ors_197a.420
 
-Original Source: Section 197A.420 – Duplexes; middle housing, https://www.­oregonlegislature.­gov/bills_laws/ors/ors197A.­html (last ac­cessed May 10, 2025).
+Original Source: Section 197A.420 – Duplexes; middle housing, https://www.­oregonlegislature.­gov/bills_laws/ors/ors197A.­html (last ac­cessed Dec. 2, 2026).
 
 Blank Outline Levels
 ×
@@ -321,23 +421,5 @@ In this example, (3), (4), and (4)(a) are all outline levels, but (4) was omitte
 Trust but verify. Here is the original source for section 197A.420
 
 Do you have an opinion about this solution? Drop us a line.
-
-Close
-
-ORS Timeline
-
-This online publication of the ORS is up to date through early 2026. It consists of;
-
-the 2023 edition of the ORS, and
-
-changes from the 2024 regular session.
-
-Here's how the legislature describes the process
-
-The ORS is published every two years. Each edition incorporates all laws, and changes to laws, enacted by the Legislative Assembly through the odd-numbered year regular session referenced in the volume titles for that edition.
-
-The 2023 Edition does not include changes to the law enacted during the 2024 regular session of the Eighty-second Legislative Assembly. Changes to the law by the 2024 regular session will be reflected in the 2025 Edition of Oregon Revised Statutes.…
-
-The 2025 Edition will be available online in early 2026.
 
 Close

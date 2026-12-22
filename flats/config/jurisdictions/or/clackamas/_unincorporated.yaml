@@ -3228,8 +3228,10 @@ defaults:
   # (coordinator, 2026-11-29: settle it from the text): a fourplex is middle
   # housing, and urban unincorporated Clackamas is a Large City under OAR
   # 660-046 ("unincorporated areas of counties within a metropolitan service
-  # district that are provided with sufficient urban services",
-  # or/660/660-046-0020.txt#L56-L58). Division 46 as LCDC adopted it on
+  # district that are provided with sufficient urban services", the 2026
+  # text; from 2027-01-01 "Urban unincorporated lands as defined in ORS
+  # 197A.015 (Definitions)(12) of a county", or/660/660-046-0020.txt#L75-L76).
+  # Division 46 as LCDC adopted it on
   # 2026-08-27, 660-046-0205(5): "A Large City may require applicants of
   # Middle Housing to provide the same right-of-way dedications, frontage
   # improvements, and connectivity standards that would apply to detached
@@ -6855,13 +6857,23 @@ zones:
   #   and -0020's definition of Large City reaches county land only where it
   #   is "provided with sufficient urban services as defined in ORS 195.065.
   #   Sufficient urban services means areas that are within an urban service
-  #   district boundary" (oar.660-046-0020.txt#L72). Rural residential land
-  #   outside an urban service district is the definition's own exclusion.
+  #   district boundary" (2026 text). From 2027-01-01 it reaches "Urban
+  #   unincorporated lands as defined in ORS 197A.015 (Definitions)(12) of a
+  #   county" (oar.660-046-0020.txt#L93; section file
+  #   or/660/660-046-0020.txt#L76): land the county identifies inside a UGB,
+  #   zoned for urban development, in a sewer district and a water
+  #   provider's boundary (or/hb.2138.2025.txt#L203-L214). Rural residential
+  #   land is the definition's own exclusion.
   #
-  #   -0010(2)(c) excuses, separately and by name, "Lots or Parcels that are
+  #   -0010(2)(c) excused, separately and by name, "Lots or Parcels that are
   #   not incorporated and that are zoned under an interim zoning designation
-  #   that maintains the land's potential for planned urban development"
-  #   (#L36-L37). That sentence was written for a district like FU-10.
+  #   that maintains the land's potential for planned urban development" (2026
+  #   text). That limb is gone from the 2027 text, and the same land now falls
+  #   outside the definition instead: urban unincorporated land must be "Not
+  #   zoned with a designation that maintains the land's potential for future
+  #   urbanization" (ORS 197A.015(12)(e), or/hb.2138.2025.txt#L212-L213).
+  #   That sentence fits a district like FU-10 (re-read 2026-12-12, lane
+  #   state-cutover-249).
   #
   # The second reason matters because the first is weakest exactly where the
   # lots are: some of this land IS inside the Portland Metropolitan Urban
@@ -7389,7 +7401,7 @@ zones:
       admits and it is accessory to a park.
   SCMU:
     # Lane state-gaps 2026-12-08 (FOLLOWUPS 249, finding 3).
-    # Not "Zoned for Residential Use" (660-046-0020, or/660/660-046-0020.txt#L118):
+    # Not "Zoned for Residential Use" (660-046-0020(20) and ORS 197A.420(1)(j), or/660/660-046-0020.txt#L134):
     # or/clackamas/_unincorporated/zdo.510.txt#L7 "Station Community Mixed Use (SCMU) ... the urban commercial and mixed-use zoning districts". 660-046-0010(2)(a): state relief stops here.
     residential_use: false
     parking_building_buffer_ft:
@@ -7751,7 +7763,7 @@ zones:
       differs.
   RTL:
     # Lane state-gaps 2026-12-08 (FOLLOWUPS 249, finding 3).
-    # Not "Zoned for Residential Use" (660-046-0020, or/660/660-046-0020.txt#L118):
+    # Not "Zoned for Residential Use" (660-046-0020(20) and ORS 197A.420(1)(j), or/660/660-046-0020.txt#L134):
     # or/clackamas/_unincorporated/zdo.510.txt#L7 "Retail Commercial (RTL) ... the urban commercial and mixed-use zoning districts". 660-046-0010(2)(a): state relief stops here.
     residential_use: false
     parking_building_buffer_ft:
@@ -7866,7 +7878,7 @@ zones:
       15 ft front, 845.01's 7,000 sq ft. Table 510-2's residential density, which note 15 keeps, is not encoded: the minimum (20 dwelling units per net acre for residential development, 510.05.txt#L1481) is measured on net acreage this layer does not define, and the maximum (60 a acre) is one OAR 660-046-0220(2)(b) forbids applying to a quadplex.
   CC:
     # Lane state-gaps 2026-12-08 (FOLLOWUPS 249, finding 3).
-    # Not "Zoned for Residential Use" (660-046-0020, or/660/660-046-0020.txt#L118):
+    # Not "Zoned for Residential Use" (660-046-0020(20) and ORS 197A.420(1)(j), or/660/660-046-0020.txt#L134):
     # or/clackamas/_unincorporated/zdo.510.txt#L7 "Corridor Commercial (CC) ... the urban commercial and mixed-use zoning districts". 660-046-0010(2)(a): state relief stops here.
     residential_use: false
     parking_building_buffer_ft:
@@ -8004,7 +8016,7 @@ zones:
       15 ft front, 845.01's 7,000 sq ft. Table 510-2's residential density, which note 15 keeps, is not encoded: the minimum (20 dwelling units per net acre for residential development, 510.05.txt#L1481) is measured on net acreage this layer does not define, and the maximum (60 a acre) is one OAR 660-046-0220(2)(b) forbids applying to a quadplex.
   C3:
     # Lane state-gaps 2026-12-08 (FOLLOWUPS 249, finding 3).
-    # Not "Zoned for Residential Use" (660-046-0020, or/660/660-046-0020.txt#L118):
+    # Not "Zoned for Residential Use" (660-046-0020(20) and ORS 197A.420(1)(j), or/660/660-046-0020.txt#L134):
     # or/clackamas/_unincorporated/zdo.510.txt#L7 "General Commercial (C-3) ... the urban commercial and mixed-use zoning districts". 660-046-0010(2)(a): state relief stops here.
     residential_use: false
     parking_building_buffer_ft:
@@ -8147,7 +8159,7 @@ zones:
       15 ft front, 845.01's 7,000 sq ft. Table 510-2's residential density, which note 15 keeps, is not encoded: the minimum (20 dwelling units per net acre for residential development, 510.05.txt#L1481) is measured on net acreage this layer does not define, and the maximum (60 a acre) is one OAR 660-046-0220(2)(b) forbids applying to a quadplex.
   OC:
     # Lane state-gaps 2026-12-08 (FOLLOWUPS 249, finding 3).
-    # Not "Zoned for Residential Use" (660-046-0020, or/660/660-046-0020.txt#L118):
+    # Not "Zoned for Residential Use" (660-046-0020(20) and ORS 197A.420(1)(j), or/660/660-046-0020.txt#L134):
     # or/clackamas/_unincorporated/zdo.510.txt#L7 "Office Commercial ... the urban commercial and mixed-use zoning districts". 660-046-0010(2)(a): state relief stops here.
     residential_use: false
     parking_building_buffer_ft:
@@ -8274,7 +8286,7 @@ zones:
       15 ft front, 845.01's 7,000 sq ft. Table 510-2's residential density, which note 15 keeps, is not encoded: the minimum (20 dwelling units per net acre for residential development, 510.05.txt#L1481) is measured on net acreage this layer does not define, and the maximum (60 a acre) is one OAR 660-046-0220(2)(b) forbids applying to a quadplex.
   RCC:
     # Lane state-gaps 2026-12-08 (FOLLOWUPS 249, finding 3).
-    # Not "Zoned for Residential Use" (660-046-0020, or/660/660-046-0020.txt#L118):
+    # Not "Zoned for Residential Use" (660-046-0020(20) and ORS 197A.420(1)(j), or/660/660-046-0020.txt#L134):
     # or/clackamas/_unincorporated/zdo.510.txt#L7 "Regional Center Commercial (RCC) ... the urban commercial and mixed-use zoning districts". 660-046-0010(2)(a): state relief stops here.
     residential_use: false
     parking_building_buffer_ft:
@@ -8404,7 +8416,7 @@ zones:
       15 ft front, 845.01's 7,000 sq ft. Note 13 keeps no Table 510-2 standard, so the minimum lot size that table prints for this district does not reach the building -- and Table 510-2 note 2 limits it to land divisions in any case (510.05.txt#L1511-L1512).
   RCO:
     # Lane state-gaps 2026-12-08 (FOLLOWUPS 249, finding 3).
-    # Not "Zoned for Residential Use" (660-046-0020, or/660/660-046-0020.txt#L118):
+    # Not "Zoned for Residential Use" (660-046-0020(20) and ORS 197A.420(1)(j), or/660/660-046-0020.txt#L134):
     # or/clackamas/_unincorporated/zdo.510.txt#L7 "Regional Center Office (RCO) ... the urban commercial and mixed-use zoning districts". 660-046-0010(2)(a): state relief stops here.
     residential_use: false
     parking_building_buffer_ft:

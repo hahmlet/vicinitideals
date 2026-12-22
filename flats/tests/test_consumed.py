@@ -142,6 +142,11 @@ SILENTLY_UNREAD = frozenset(
         # Portland 33.266.120.C.2 and Canby 16.41.050 state the parking
         # setback of the front lot line only), not by a flats/score module.
         "parking_street_setback_front_only",
+        # 2026-12-12 (state-cutover-249, OAR 660-046-0220(2)(a)(B) in force
+        # 2027-01-01): the zone's detached-house minimum is read by the
+        # resolver's state parity rule (`Parity`, named from _state.yaml),
+        # which clips `min_lot_sqft` to it; no flats/score module names it.
+        "detached_min_lot_sqft",
     }
 )
 

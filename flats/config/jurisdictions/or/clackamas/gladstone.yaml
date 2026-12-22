@@ -2715,6 +2715,11 @@ zones:
           cite: GMC 17.12.050, Street side setback, 10 ft within Gladstone Town Center (Ordinance 1539)
           retrieved: '2026-10-29'
           quote: "or/clackamas/gladstone/17.12/17.12.050.txt#L42,L44"
+    # OAR 660-046-0220(2)(a)(B) (2027) ceiling on this zone's quadplex minimum lot: the zone's own detached-house row (state parity; lane state-cutover-249, read 2026-12-12).
+    detached_min_lot_sqft:
+      value: 5000
+      cite: "Gladstone GMC 17.12.050, minimum lot area, detached single household"
+      quote: "or/clackamas/gladstone/17.12/17.12.050.txt#L5,L7-L9"
     min_lot_sqft:
       # GMC 17.12.050, Minimum Lot Area. The rows are by housing type and the
       # quadplex has one of its own — 7,000, against 5,000 for a detached
@@ -3107,7 +3112,7 @@ zones:
       other deductions are ones nothing here measures and stay assumed absent.
   C2:
     # Lane state-gaps 2026-12-08 (FOLLOWUPS 249, finding 3).
-    # Not "Zoned for Residential Use" (660-046-0020, or/660/660-046-0020.txt#L118):
+    # Not "Zoned for Residential Use" (660-046-0020(20) and ORS 197A.420(1)(j), or/660/660-046-0020.txt#L134):
     # or/clackamas/gladstone/17.18.c-2.txt#L13 "C-2 - COMMUNITY COMMERCIAL DISTRICT". 660-046-0010(2)(a): state relief stops here.
     residential_use: false
     # Gladstone TSP (2017) Table 16's "Commercial Zones" right-of-way:

@@ -1373,14 +1373,22 @@
     Metro's boundary is RED too. The cities outside the Metro district (Banks,
     Barlow, Canby, Estacada, Gaston, Molalla, North Plains, Sandy) keep their
     own boundaries, which the Metro layer does not draw, so their city lots
-    are never called outside on its word. Cited to ORS 197A.420(4)(a)(B)
-    (or/clackamas/johnson-city/ors.197a.420.txt#L84). Applied by the assign
+    are never called outside on its word. Cited to ORS 197A.420(4)(a)(B) in
+    the 2026 text; re-cited 2026-12-12 to the text in force 2027-01-01 (lane
+    state-cutover-249): land "zoned for residential use" is land that "Is
+    within an urban growth boundary" (ORS 197A.420(1)(j)(A),
+    or/clackamas/johnson-city/ors.197a.420.txt#L84-L87). Applied by the assign
     stage from the lot table's inside_ugb (and by normalize's gate at the
     next lot table). Coordinator call 12-05: small-town UGB county land
     worded separately, still RED -- county land outside Canby, Sandy, Molalla
     or Estacada's city limits but inside that town's own growth boundary is
     not reached by ORS 197A.420(2), which binds a county only within the
-    Metro district (ors.197a.420.txt#L63). No small-town boundary map is
+    Metro district (2026 text). [2027 text: (2) binds "each county"
+    (ors.197a.420.txt#L102), but county land is "zoned for residential use"
+    only where it is "incorporated or urban unincorporated land" ((1)(j)(E),
+    #L99), and urban unincorporated land is what the county identifies under
+    ORS 197A.015(12) (or/hb.2138.2025.txt#L203-L214), which no held map
+    draws. The RED stands as the cautious side.] No small-town boundary map is
     held, so the OUTSIDE-UGB words name both cases in one generic sentence
     rather than per lot.
   source: Steph 2026-12-05 (chat)
@@ -1520,7 +1528,10 @@
     North Plains, Banks and Gaston (outside Metro and under 25,000 people,
     HUMAN_TODO 25D, ORS 197A.420(3)) and for Barlow (coordinator call by the
     same rule: 133 people at the 2020 census, a city of 1,000 or fewer, ORS
-    197A.420(4)(a)(A)). A Forest Grove lot outside Metro's growth boundary
+    197A.420(4)(a)(A) in the 2026 text; from 2027-01-01 Barlow, Banks and
+    Gaston are under 2,500 and reached by neither ORS 197A.420(2) nor (3), and
+    North Plains by (3)'s duplex alone,
+    or/clackamas/johnson-city/ors.197a.420.txt#L102,L105). A Forest Grove lot outside Metro's growth boundary
     is RED by 2026-12-05-outside-ugb-red. A city no entry names keeps the
     plain JURISDICTION-NOT-ENCODED flag.
   source: Steph 2026-12-05 (chat)
@@ -8589,9 +8600,9 @@
     unit_lots. Note on the basis: the held state text does NOT bar a
     townhouse density maximum. OAR 660-046-0220 (Large Cities) lets a city
     apply one at four times the detached maximum or 25 units an acre,
-    whichever is less (or/660/660-046-0220.txt#L105), and bars density
-    maximums only for triplexes, quadplexes (#L35) and cottage clusters
-    (#L152); Canby is not a Large City and the Medium City rule is not held.
+    whichever is less (or/660/660-046-0220.txt#L91), and bars density
+    maximums only for triplexes, quadplexes (#L20) and cottage clusters
+    (#L132) [lines re-cited 2026-12-12 to the 2027 text]; Canby is not a Large City and the Medium City rule is not held.
     The exemption rests on this ruling and on (A)(3) naming only two-, three-
     and four-family dwellings. R-1.5 townhouse-path lots of about 12,000 to
     13,400 sq ft: YELLOW/RED -> GREEN where nothing else holds them.
@@ -9010,7 +9021,7 @@
   question: >-
     Does a Metro-area city that protects streams through Metro's regional
     functional plan (Title 3 / Title 13) count as having "adopted land use
-    regulations pursuant to OAR 660-023-0090" (or/660/660-046-0010.txt#L38-L39),
+    regulations pursuant to OAR 660-023-0090" (or/660/660-046-0010.txt#L30),
     so the state's 100 ft riparian hold lifts there? And does Canby's Molalla
     River rule count?
   ruling: >-
@@ -9470,9 +9481,10 @@
     zones: [LR5, LR7, MR4]
   question: >-
     OAR 660-046-0220 caps a quadplex's minimum lot size at the detached
-    house's (or/660/660-046-0220.txt#L26-L29), but reaches unincorporated
+    house's (2026 text; from 2027-01-01 or/660/660-046-0220.txt#L17), but reaches unincorporated
     county land only where it is "within an urban service district boundary"
-    (or/660/660-046-0020.txt#L57-L58). In Multnomah County LR5, LR7 and MR4
+    (2026 text; from 2027-01-01 "Urban unincorporated lands as defined in ORS
+    197A.015 (Definitions)(12) of a county", or/660/660-046-0020.txt#L76). In Multnomah County LR5, LR7 and MR4
     the county asks 4,500, 5,000 and 4,000 sq ft per unit for a multiplex
     (or/multnomah/_unincorporated/39/39.4830.txt, 39.4862.txt, 39.4990.txt,
     each (C)) against a detached minimum of 5,000, 7,000 and 4,500. No held
@@ -9490,7 +9502,13 @@
     state's 7,000 sq ft applies only to a lot at least 90% inside the
     traced line, drawn on the inside edge of the printed line; anything
     else keeps the county's figure (min_lot_sqft variants in LR5, LR7, MR4;
-    drawn_areas urban_service_district).
+    drawn_areas urban_service_district). ENDED 2027-01-01 (coordinator call,
+    lane state-cutover-r27, 2026-12-21): the text in force then drops both the
+    7,000 tier and "urban service district boundary"; county land counts only
+    as urban unincorporated land the county identified, in a sewer district
+    and a water provider's area (or/hb.2138.2025.txt#L203-L214), which the
+    traced line does not answer. The variants are gone and the county's
+    per-unit figure stands in all three zones until that map is held.
   encoded_in:
     - flats/config/jurisdictions/or/multnomah/_unincorporated.yaml
     - flats/config/areas/or/multnomah/gresham/urban-services-boundary.geojson

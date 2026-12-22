@@ -7,7 +7,12 @@ eligible: true
 # estimated population of 25,000 or more or a city with a population over 1,000
 # within a metropolitan service district." Estacada is outside Metro and under
 # 25,000 (recorded in the state layer's OAR 660-046-0225 applicability note).
-# Stored text: oar.660-046-0010.txt#L25 and oar.660-046-0020.txt#L72.
+# Stored text: oar.660-046-0010.txt#L25 and oar.660-046-0020.txt#L87.
+# From 2027-01-01 a Medium City is "more than 2,500 and less than 25,000 and
+# not within Metro" (oar.660-046-0020.txt#L111), and Estacada (6,232, PSU 2025)
+# is one: still not Large, so no Large City relief reaches it, but the state's
+# 100 ft riparian setback for a Medium City with no OAR 660-023-0090 programme
+# now does (overlays.yaml state_riparian_estacada; lane state-cutover-249).
 large_city: false
 notes: >-
   DRAFT, 2026-10-07. Estacada Municipal Code Title 16 (Development), stored from the city's

@@ -1919,6 +1919,12 @@ zones:
       value: true
       cite: Sherwood SZCDC 16.12.020 A, Allowed Residential Land Uses (Triplex and Quadplex P)
       quote: "or/washington/sherwood/sdc.16.12.residential.txt#L104-L112"
+    # OAR 660-046-0220(2)(a)(B) (2027) ceiling on this zone's quadplex minimum lot: the zone's own detached-house row (state parity; lane state-cutover-249, read 2026-12-12).
+    detached_min_lot_sqft:
+      value: 5000
+      cite: "Sherwood Ord. 2022-004, SZCDC 16.12.030 C, minimum lot areas, single family detached (MDRL column)"
+      url: https://www.sherwoodoregon.gov/wp-content/uploads/2025/03/ordinance-2022-004-amending-code-housing-choices.pdf
+      quote: "or/washington/sherwood/ord.2022-004.16.12.030-c.txt#L1-L3"
     min_lot_sqft:
       value: 7000
       cite: Sherwood SZCDC 16.12.030 C, Minimum lot areas, Quadplex (Ordinance 2022-004 Exhibit 1)
@@ -2001,6 +2007,12 @@ zones:
       value: true
       cite: Sherwood SZCDC 16.12.020 A, Allowed Residential Land Uses (Triplex and Quadplex P)
       quote: "or/washington/sherwood/sdc.16.12.residential.txt#L104-L112"
+    # OAR 660-046-0220(2)(a)(B) (2027) ceiling on this zone's quadplex minimum lot: the zone's own detached-house row (state parity; lane state-cutover-249, read 2026-12-12).
+    detached_min_lot_sqft:
+      value: 5000
+      cite: "Sherwood Ord. 2022-004, SZCDC 16.12.030 C, minimum lot areas, single family detached (MDRH column)"
+      url: https://www.sherwoodoregon.gov/wp-content/uploads/2025/03/ordinance-2022-004-amending-code-housing-choices.pdf
+      quote: "or/washington/sherwood/ord.2022-004.16.12.030-c.txt#L1-L3"
     min_lot_sqft:
       value: 7000
       cite: Sherwood SZCDC 16.12.030 C, Minimum lot areas, Quadplex (Ordinance 2022-004 Exhibit 1)
@@ -2082,6 +2094,12 @@ zones:
       value: true
       cite: Sherwood SZCDC 16.12.020 A, Allowed Residential Land Uses (Triplex and Quadplex P)
       quote: "or/washington/sherwood/sdc.16.12.residential.txt#L104-L112"
+    # OAR 660-046-0220(2)(a)(B) (2027) ceiling on this zone's quadplex minimum lot: the zone's own detached-house row (state parity; lane state-cutover-249, read 2026-12-12).
+    detached_min_lot_sqft:
+      value: 5000
+      cite: "Sherwood Ord. 2022-004, SZCDC 16.12.030 C, minimum lot areas, single family detached (HDR column)"
+      url: https://www.sherwoodoregon.gov/wp-content/uploads/2025/03/ordinance-2022-004-amending-code-housing-choices.pdf
+      quote: "or/washington/sherwood/ord.2022-004.16.12.030-c.txt#L1-L3"
     min_lot_sqft:
       value: 7000
       cite: Sherwood SZCDC 16.12.030 C, Minimum lot areas, Quadplex (Ordinance 2022-004 Exhibit 1)

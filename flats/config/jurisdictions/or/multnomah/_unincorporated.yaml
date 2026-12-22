@@ -4344,21 +4344,17 @@ zones:
       cite: MCC 39.4990(C)
       quote: "or/multnomah/_unincorporated/39/39.4990.txt#L6"
       via: "or/multnomah/_unincorporated/39.mr-4.txt#L8-L11"
-      variants:
-        # FOLLOWUPS 257 (2026-12-13): inside an urban service district boundary
-        # the county is a Large City (OAR 660-046-0020(8)), and 660-046-0220
-        # (2)(a)(B)(i) holds a quadplex to no more than 7,000 sq ft where the
-        # detached house's minimum is 7,000 or less -- 4,500 here, MCC
-        # 39.4990(A) (39/39.4990.txt#L3-L4). Steph 2026-12-11 (rulings.yaml
-        # 2026-12-11-multnomah-urban-service-district-map-first): find the map
-        # first. Held: drawn_areas.urban_service_district (Gresham's Appendix B
-        # map, traced to the inside edge of its line). Unknown or outside keeps
-        # the county's per-unit figure above.
-        - value: 7000
-          when: [inside_urban_service_district]
-          cite: OAR 660-046-0220(2)(a)(B)(i), reaching unincorporated county land inside an urban service district boundary by OAR 660-046-0020(8); MCC 39.4990(A) detached minimum 4,500 sq ft
-          quote: "or/660/660-046-0220.txt#L22-L26"
-          via: "or/660/660-046-0020.txt#L56-L58"
+      # NO STATE CAP HERE FROM 2027-01-01 (lane state-cutover-r27, 2026-12-21).
+      # FOLLOWUPS 257 (2026-12-13) held a 7,000 sq ft variant inside Gresham's
+      # Urban Services Boundary on the 2026 rule's two sentences: the 7,000 tier
+      # and county land "within an urban service district boundary". Neither is
+      # in the text in force 2027-01-01. The cap is now the detached house's own
+      # minimum (or/660/660-046-0220.txt#L17) and county land counts only as
+      # "Urban unincorporated lands as defined in ORS 197A.015 (Definitions)(12)"
+      # (or/660/660-046-0020.txt#L76): identified by the county, inside a sewer
+      # district and a water provider's area (or/hb.2138.2025.txt#L203-L214).
+      # The traced line answers neither limb, so the county's per-unit figure
+      # stands (rulings.yaml 2026-12-11-multnomah-urban-service-district-map-first).
     lot_of_record_relief:
       # MCC 39.3140: a Lot of Record here is one recorded before July 26, 1979 (A),
       # and may have less area, down to 3,000 sq ft, for a house or approved use
@@ -4713,21 +4709,17 @@ zones:
       cite: MCC 39.4830(C)
       quote: "or/multnomah/_unincorporated/39/39.4830.txt#L8"
       via: "or/multnomah/_unincorporated/39.lr-5.txt#L9-L12"
-      variants:
-        # FOLLOWUPS 257 (2026-12-13): inside an urban service district boundary
-        # the county is a Large City (OAR 660-046-0020(8)), and 660-046-0220
-        # (2)(a)(B)(i) holds a quadplex to no more than 7,000 sq ft where the
-        # detached house's minimum is 7,000 or less -- 5,000 here, MCC
-        # 39.4830(A) (39/39.4830.txt#L5-L6). Steph 2026-12-11 (rulings.yaml
-        # 2026-12-11-multnomah-urban-service-district-map-first): find the map
-        # first. Held: drawn_areas.urban_service_district (Gresham's Appendix B
-        # map, traced to the inside edge of its line). Unknown or outside keeps
-        # the county's per-unit figure above.
-        - value: 7000
-          when: [inside_urban_service_district]
-          cite: OAR 660-046-0220(2)(a)(B)(i), reaching unincorporated county land inside an urban service district boundary by OAR 660-046-0020(8); MCC 39.4830(A) detached minimum 5,000 sq ft
-          quote: "or/660/660-046-0220.txt#L22-L26"
-          via: "or/660/660-046-0020.txt#L56-L58"
+      # NO STATE CAP HERE FROM 2027-01-01 (lane state-cutover-r27, 2026-12-21).
+      # FOLLOWUPS 257 (2026-12-13) held a 7,000 sq ft variant inside Gresham's
+      # Urban Services Boundary on the 2026 rule's two sentences: the 7,000 tier
+      # and county land "within an urban service district boundary". Neither is
+      # in the text in force 2027-01-01. The cap is now the detached house's own
+      # minimum (or/660/660-046-0220.txt#L17) and county land counts only as
+      # "Urban unincorporated lands as defined in ORS 197A.015 (Definitions)(12)"
+      # (or/660/660-046-0020.txt#L76): identified by the county, inside a sewer
+      # district and a water provider's area (or/hb.2138.2025.txt#L203-L214).
+      # The traced line answers neither limb, so the county's per-unit figure
+      # stands (rulings.yaml 2026-12-11-multnomah-urban-service-district-map-first).
     lot_of_record_relief:
       # MCC 39.3140: a Lot of Record here is one recorded before July 26, 1979 (A),
       # and may have less area, down to 3,000 sq ft, for a house or approved use
@@ -7645,21 +7637,17 @@ zones:
       per_dwelling: 5000
       quote: "or/multnomah/_unincorporated/39/39.4862.txt#L7"
       via: "or/multnomah/_unincorporated/39.lr-7.txt#L9-L12"
-      variants:
-        # FOLLOWUPS 257 (2026-12-13): inside an urban service district boundary
-        # the county is a Large City (OAR 660-046-0020(8)), and 660-046-0220
-        # (2)(a)(B)(i) holds a quadplex to no more than 7,000 sq ft where the
-        # detached house's minimum is 7,000 or less -- 7,000 here, MCC
-        # 39.4862(A) (39/39.4862.txt#L4-L5). Steph 2026-12-11 (rulings.yaml
-        # 2026-12-11-multnomah-urban-service-district-map-first): find the map
-        # first. Held: drawn_areas.urban_service_district (Gresham's Appendix B
-        # map, traced to the inside edge of its line). Unknown or outside keeps
-        # the county's per-unit figure above.
-        - value: 7000
-          when: [inside_urban_service_district]
-          cite: OAR 660-046-0220(2)(a)(B)(i), reaching unincorporated county land inside an urban service district boundary by OAR 660-046-0020(8); MCC 39.4862(A) detached minimum 7,000 sq ft
-          quote: "or/660/660-046-0220.txt#L22-L26"
-          via: "or/660/660-046-0020.txt#L56-L58"
+      # NO STATE CAP HERE FROM 2027-01-01 (lane state-cutover-r27, 2026-12-21).
+      # FOLLOWUPS 257 (2026-12-13) held a 7,000 sq ft variant inside Gresham's
+      # Urban Services Boundary on the 2026 rule's two sentences: the 7,000 tier
+      # and county land "within an urban service district boundary". Neither is
+      # in the text in force 2027-01-01. The cap is now the detached house's own
+      # minimum (or/660/660-046-0220.txt#L17) and county land counts only as
+      # "Urban unincorporated lands as defined in ORS 197A.015 (Definitions)(12)"
+      # (or/660/660-046-0020.txt#L76): identified by the county, inside a sewer
+      # district and a water provider's area (or/hb.2138.2025.txt#L203-L214).
+      # The traced line answers neither limb, so the county's per-unit figure
+      # stands (rulings.yaml 2026-12-11-multnomah-urban-service-district-map-first).
     lot_of_record_relief:
       # MCC 39.3140: a Lot of Record here is one recorded before July 26, 1979 (A),
       # and may have less area, down to 3,000 sq ft, for a house or approved use
@@ -8060,9 +8048,12 @@ drawn_areas:
       outline reaches is held: at least nine tenths inside is held, one the
       line cuts is unanswered and held, and only a lot at most a tenth inside
       is answered out. Pleasant Valley's chapter is not in this corpus at all.
-  # The urban service district boundary OAR 660-046-0020(8) turns on, for the
-  # state's quadplex lot-size cap in LR5, LR7 and MR4 (FOLLOWUPS 257, Steph
-  # 2026-12-11 "find the map first"; traced 2026-12-13).
+  # The urban service district boundary the 2026 text of OAR 660-046-0020(8)
+  # turned on, for the state's quadplex lot-size cap in LR5, LR7 and MR4
+  # (FOLLOWUPS 257, Steph 2026-12-11 "find the map first"; traced 2026-12-13).
+  # Read by no standard from 2027-01-01 (state-cutover-r27, 2026-12-21): the
+  # text in force then asks for "urban unincorporated" land instead, a
+  # different test. Kept because it is the held map of where Gresham serves.
   urban_service_district:
     condition: inside_urban_service_district
     zones: [LR5, LR7, MR4]
@@ -8077,12 +8068,16 @@ drawn_areas:
       the drawn red line; plus Appendix B Table 1's two MR4 tax lots, added
       to the boundary in 1983, held whole from their printed numbers.
     quote: "or/multnomah/gresham/cp.vol2.appendices-a-i.txt#L50-L55,L60-L68"
-    cite: Gresham Community Development Plan Vol. 2 Appendix B (Map AB-1 and Table 1); OAR 660-046-0020(8)
+    cite: Gresham Community Development Plan Vol. 2 Appendix B (Map AB-1 and Table 1)
     note: >-
-      OAR 660-046-0020(8) counts unincorporated county land inside a
-      metropolitan service district as part of a Large City only where it is
+      THE RELIEF THIS AREA GAVE ENDED WITH THE 2026 TEXT: from 2027-01-01 OAR
+      660-046-0020(8)(b) counts county land only as "Urban unincorporated lands
+      as defined in ORS 197A.015 (Definitions)(12)" (or/660/660-046-0020.txt#L76),
+      which this line does not answer, so no standard reads it. As read for the
+      2026 text: OAR 660-046-0020(8) counted unincorporated county land inside a
+      metropolitan service district as part of a Large City only where it was
       "provided with sufficient urban services", which "means areas that are
-      within an urban service district boundary" (or/660/660-046-0020.txt#L57-L58).
+      within an urban service district boundary".
       No layer is named an urban service district; the one boundary drawn
       over the county's own urban zones is Gresham's Urban Services Boundary
       (Portland's Urban Services Boundary does not reach the county's LR or

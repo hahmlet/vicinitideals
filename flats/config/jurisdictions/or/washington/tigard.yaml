@@ -3425,7 +3425,7 @@ zones:
   # ------------------------------------------------------------------
   MUC:
     # Lane state-gaps 2026-12-08 (FOLLOWUPS 249, finding 3).
-    # Not "Zoned for Residential Use" (660-046-0020, or/660/660-046-0020.txt#L118):
+    # Not "Zoned for Residential Use" (660-046-0020(20) and ORS 197A.420(1)(j), or/660/660-046-0020.txt#L134):
     # or/washington/tigard/tdc.18.120.commercial-zones.txt#L49 "MUC: Mixed-Use Commercial zone". 660-046-0010(2)(a): state relief stops here.
     residential_use: false
     cite_default:
@@ -3744,7 +3744,7 @@ zones:
   # ------------------------------------------------------------------
   MU-CBD:
     # Lane state-gaps 2026-12-08 (FOLLOWUPS 249, finding 3).
-    # Not "Zoned for Residential Use" (660-046-0020, or/660/660-046-0020.txt#L118):
+    # Not "Zoned for Residential Use" (660-046-0020(20) and ORS 197A.420(1)(j), or/660/660-046-0020.txt#L134):
     # or/washington/tigard/tdc.18.120.commercial-zones.txt#L41 "MU-CBD: Mixed-Use Central Business District zone". 660-046-0010(2)(a): state relief stops here.
     residential_use: false
     cite_default:
@@ -3960,7 +3960,7 @@ zones:
   # ------------------------------------------------------------------
   TMU:
     # Lane state-gaps 2026-12-08 (FOLLOWUPS 249, finding 3).
-    # Not "Zoned for Residential Use" (660-046-0020, or/660/660-046-0020.txt#L118):
+    # Not "Zoned for Residential Use" (660-046-0020(20) and ORS 197A.420(1)(j), or/660/660-046-0020.txt#L134):
     # or/washington/tigard/tdc.18.120.commercial-zones.txt#L57 "TMU: Triangle Mixed-Use zone". 660-046-0010(2)(a): state relief stops here.
     residential_use: false
     entrance_faces_street:

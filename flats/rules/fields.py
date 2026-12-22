@@ -145,6 +145,7 @@ _LABELS: dict[str, str] = {
     "min_lot_depth_ft": "min. lot depth",
     "min_average_lot_width_ft": "min. average lot width",
     "min_lot_sqft": "min. lot area",
+    "detached_min_lot_sqft": "detached-house min. lot area",
     "min_lot_width_ft": "min. lot width",
     "min_units_at_trigger": "min. units once triggered",
     "open_space_min_pct": "min. open space %",
@@ -806,6 +807,17 @@ _F: tuple[FieldDef, ...] = (
     ),
     # --- lot dimensions -------------------------------------------------
     FieldDef("min_lot_sqft", "area_sqft", "Minimum lot area for a fourplex.", False, "min_lot_size"),
+    FieldDef(
+        "detached_min_lot_sqft",
+        "area_sqft",
+        "Minimum lot area the zone sets for a detached single-unit dwelling. "
+        "Not a standard the pod meets: it is the ceiling OAR 660-046-0220(2)(a)(B) "
+        "(2027) puts on a Large City's quadplex minimum lot, read from the same "
+        "zone's own row and applied by the state layer's `parity` rule. Encoded "
+        "only where the zone's code prints the figure; where it is absent the "
+        "city's quadplex minimum stands, the cautious answer.",
+        False,
+    ),
     FieldDef("min_lot_width_ft", "length_ft", "Minimum lot width.", False, "min_lot_width"),
     FieldDef(
         "min_average_lot_width_ft",
@@ -3435,6 +3447,10 @@ OPTIONAL_FIELDS: frozenset[str] = frozenset(
         # A statute's reach, stated once on the state layer (Steph
         # 2026-10-15), not a dimension a zone owes.
         "clear_objective_housing",
+        # Not a standard the building is held to: the ceiling the state's
+        # parity rule clips the quadplex minimum to (OAR 660-046-0220(2)(a)(B),
+        # 2027). Unread, nothing is clipped and the city's own figure stands.
+        "detached_min_lot_sqft",
     }
 )
 

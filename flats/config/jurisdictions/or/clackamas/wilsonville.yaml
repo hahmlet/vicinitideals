@@ -2509,6 +2509,11 @@ zones:
           when: [abuts_alley]
           quote: "or/clackamas/wilsonville/4/4.113.txt#L64-L65"
           via: "or/clackamas/wilsonville/4/4.113.txt#L1"
+    # OAR 660-046-0220(2)(a)(B) (2027) ceiling on this zone's quadplex minimum lot: the zone's own detached-house row (state parity; lane state-cutover-249, read 2026-12-12).
+    detached_min_lot_sqft:
+      value: 5000
+      cite: "Wilsonville 4.122(.05)C.1, minimum lot size for single-family dwelling units"
+      quote: "or/clackamas/wilsonville/4/4.122.txt#L50-L51"
     min_lot_sqft:
       value: 7000
       quote: "or/clackamas/wilsonville/4/4.122.txt#L50-L52"
@@ -2718,6 +2723,11 @@ zones:
     # (old-town-residential-design-standards.txt L503-L508). The street
     # figure is measured from the building, not a lot line, so no field holds
     # it as printed, and the pod has no garage (as Milwaukie's D.4.c is read).
+    # OAR 660-046-0220(2)(a)(B) (2027) ceiling on this zone's quadplex minimum lot: the zone's own detached-house row (state parity; lane state-cutover-249, read 2026-12-12).
+    detached_min_lot_sqft:
+      value: 3000
+      cite: "Wilsonville 4.123 C.1, minimum lot size for single-family dwelling units"
+      quote: "or/clackamas/wilsonville/4/4.123.txt#L25-L26"
     min_lot_sqft:
       value: 7000
       quote: "or/clackamas/wilsonville/4/4.123.txt#L25-L28"
@@ -3396,6 +3406,11 @@ zones:
           when: [abuts_alley]
           quote: "or/clackamas/wilsonville/4/4.113.txt#L64-L65"
           via: "or/clackamas/wilsonville/4/4.124.txt#L101-L103"
+    # OAR 660-046-0220(2)(a)(B) (2027) ceiling on this zone's quadplex minimum lot: the zone's own detached-house row (state parity; lane state-cutover-249, read 2026-12-12).
+    detached_min_lot_sqft:
+      value: 4500
+      cite: "Wilsonville 4.124 Table 2, minimum lot size, PDR-3"
+      quote: "or/clackamas/wilsonville/4/4.124.txt#L80-L86,L110"
     min_lot_sqft:
       value: 7000
       quote: "or/clackamas/wilsonville/4/4.124.txt#L117"
@@ -3620,6 +3635,11 @@ zones:
           when: [abuts_alley]
           quote: "or/clackamas/wilsonville/4/4.113.txt#L64-L65"
           via: "or/clackamas/wilsonville/4/4.124.txt#L101-L103"
+    # OAR 660-046-0220(2)(a)(B) (2027) ceiling on this zone's quadplex minimum lot: the zone's own detached-house row (state parity; lane state-cutover-249, read 2026-12-12).
+    detached_min_lot_sqft:
+      value: 3000
+      cite: "Wilsonville 4.124 Table 2, minimum lot size, PDR-4"
+      quote: "or/clackamas/wilsonville/4/4.124.txt#L80-L86,L112"
     min_lot_sqft:
       value: 7000
       quote: "or/clackamas/wilsonville/4/4.124.txt#L117"
@@ -3844,6 +3864,11 @@ zones:
           when: [abuts_alley]
           quote: "or/clackamas/wilsonville/4/4.113.txt#L64-L65"
           via: "or/clackamas/wilsonville/4/4.124.txt#L101-L103"
+    # OAR 660-046-0220(2)(a)(B) (2027) ceiling on this zone's quadplex minimum lot: the zone's own detached-house row (state parity; lane state-cutover-249, read 2026-12-12).
+    detached_min_lot_sqft:
+      value: 2000
+      cite: "Wilsonville 4.124 Table 2, minimum lot size, PDR-5"
+      quote: "or/clackamas/wilsonville/4/4.124.txt#L80-L86,L113"
     min_lot_sqft:
       value: 7000
       quote: "or/clackamas/wilsonville/4/4.124.txt#L117"
