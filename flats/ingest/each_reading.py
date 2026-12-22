@@ -36,7 +36,7 @@ reading lets it, and somewhere else only on a plan that passes all the same.
 One passing plan a reading is enough (Steph 2026-11-03, rulings.yaml
 2026-11-03-green-plan-beats-yellow-preferred). Any other takes the GREEN with
 it, exactly as it would have had it lost before the cap: its own answer is
-shown (``drive``, ``line``, ``depth``); a RED only the unclassed street brings
+shown (``drive``, ``line``, ``access``, ``depth``); a RED only the unclassed street brings
 is YELLOW, then measured (:func:`flats.ingest.quadfit._pick_access`, Steph
 2026-10-09); and a fact that one answer fails on keeps its flag, YELLOW, as a
 plan that fails the stricter yards is held for them. The reading the answer
@@ -278,7 +278,7 @@ def _one(lot: Any, design: Any, s: Any, ask: Screen) -> Any:
             # unless another reading does worse.
             held = held or _noted(ask.rank_unknown(s), "access", alt)
             continue
-        return _noted(dataclasses.replace(alt, lot=here), "line", alt)
+        return _noted(dataclasses.replace(alt, lot=here), "access" if reading.other_street else "line", alt)
     if held is not None:
         return held
     for other in _depths(here, s, ask):

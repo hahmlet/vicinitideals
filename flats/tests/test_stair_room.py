@@ -805,13 +805,20 @@ def test_a_spot_asked_for_at_any_angle_is_drawn_at_its_own(green) -> None:
         return stair_slide.on_spot(s, fitter, first, lambda x, f: asked.append(x.fit.angle_deg) or square)
 
     assert at(room) is there and asked == [0.0]
+    # A cell or two off, where none stands nearer; no further.
+    off = [{"fits": True, "building": [[x + d, y] for x, y in ring]} for d in (0.9, 1.6)]
+    assert at(room, square=off[0]) is off[0] and asked == [0.0] * 3
+    assert at(room, square=off[1]) is away and asked == [0.0] * 5
+    assert at(room, first=off[0]) is there  # the spot itself before a plan near it
     # Left as it came: on the spot already, no plan standing there, one short
     # of its room, or a spot asked for at the fit's own angle alone.
-    assert at(room, first=there) is there and asked == [0.0]
+    asked.clear()
+    assert at(room, first=there) is there and asked == []
     assert at(room, square=None) is away
     assert at(room, square={**there, "tight": True}) is away
+    asked.clear()
     assert at(StairRoom(spot=ring)) is away and at(StairRoom()) is away
-    assert asked == [0.0] * 3
+    assert asked == []
 
 
 @pytest.mark.parametrize("holds", [True, False])

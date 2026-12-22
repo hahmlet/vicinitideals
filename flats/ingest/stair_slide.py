@@ -55,6 +55,11 @@ SPOT_TOL_FT = 0.3
 #: How far off square to the spot an angle may be and still be the spot's: the
 #: drawing's rounding.
 SPOT_TURN_DEG = 0.1
+#: How far off another reading's spot its plan may stand, where none stands
+#: nearer: two of the fit's cells. Its yards start its grid elsewhere, and a
+#: big lot's cells are a foot. Only where to look: every check reads the plan
+#: where it is then drawn.
+SPOT_NEAR_FT = 1.0
 
 #: The drawing's shapes that move with the building.
 _SHAPES = ("building", "court", "lane", "room")
@@ -77,22 +82,26 @@ def on_spot(s: Any, fitter: Any, first: dict[str, Any] | None, draw: Callable[..
     drawing that stands on it: ``draw`` (:func:`flats.ingest.quadfit.
     drawing_for`) at the angles square to the spot, the fit untouched, as a
     plan stood off its windows' limits is (:func:`flats.ingest.wall_openings.
-    stood_elsewhere`). ``first`` where none does."""
+    stood_elsewhere`); on the spot itself first, then within
+    :data:`SPOT_NEAR_FT` of it. ``first`` where none does."""
     room = s.design.stairs
     if room is None or not room.spot_any_angle or not room.spot or s.fit is None or fitter is None:
         return first
-    spot = shapely.Polygon(room.spot).buffer(SPOT_TOL_FT + STAIR_TOL_FT, join_style="mitre")
-    if _stands(first, spot):
-        return first
     side = np.diff(np.asarray(room.spot, dtype=float), axis=0)[0]
     way = float(np.degrees(np.arctan2(side[1], side[0])))
-    for angle in sorted({g.angle_deg for g in fitter.grids}):
-        off = abs(angle - way) % 90.0
-        if min(off, 90.0 - off) > SPOT_TURN_DEG:
-            continue
-        got = draw(dataclasses.replace(s, fit=dataclasses.replace(s.fit, angle_deg=angle)), fitter)
-        if _stands(got, spot) and not got.get("tight"):
-            return got
+    off = {g.angle_deg: abs(g.angle_deg - way) % 90.0 for g in fitter.grids}
+    angles = sorted(a for a, d in off.items() if min(d, 90.0 - d) <= SPOT_TURN_DEG)
+    for near in (0.0, SPOT_NEAR_FT - SPOT_TOL_FT):
+        ring = shapely.Polygon(room.spot).buffer(near, join_style="mitre") if near else shapely.Polygon(room.spot)
+        spot = ring.buffer(SPOT_TOL_FT + STAIR_TOL_FT, join_style="mitre")
+        if _stands(first, spot):
+            return first
+        asked = room.model_copy(update={"spot": tuple((float(x), float(y)) for x, y in ring.exterior.coords)})
+        at = dataclasses.replace(s, design=s.design.model_copy(update={"stairs": asked}))
+        for angle in angles:
+            got = draw(dataclasses.replace(at, fit=dataclasses.replace(s.fit, angle_deg=angle)), fitter)
+            if _stands(got, spot) and not got.get("tight"):
+                return got
     return first
 
 

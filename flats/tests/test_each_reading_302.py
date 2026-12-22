@@ -196,6 +196,10 @@ def test_red_only_on_the_unclassed_street_is_yellow_then_measured(green) -> None
     assert STREET_RANK_UNKNOWN in out.signed.reasons
     assert out.drawing is s.drawing
     assert out.foundation[er.KEY]["kind"] == "access"
+    # Short of RED the worse answer itself is shown, as _pick_access keeps it.
+    out = _checked(green.lot, s, _ask(lambda here, d: _held(green, fc.NEAR_FLAG)))
+    assert out.signed.colour is Colour.yellow and STREET_RANK_UNKNOWN not in out.signed.reasons
+    assert out.foundation[er.KEY]["kind"] == "access"
     s = dataclasses.replace(green, other_lines=(street, er.LineReading(0.0)))
     assert _checked(green.lot, s, _ask(lambda here, d: _red(green))).signed.colour is Colour.red
 
