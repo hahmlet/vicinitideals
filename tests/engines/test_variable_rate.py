@@ -153,7 +153,7 @@ def test_caps_bought_before_the_loan_is_paid_off() -> None:
 
 
 def test_a_cap_bought_for_less_than_its_term_costs_its_share() -> None:
-    """FOLLOWUPS 322 (S2): a ten-year hold whose loan is paid off 121
+    """FOLLOWUPS 324 (S2): a ten-year hold whose loan is paid off 121
     months in bought a second five-year cap at month 120 for one month, at
     the whole cap's price. A cap bought for less than a full term costs the
     months it covers over the cap's term."""

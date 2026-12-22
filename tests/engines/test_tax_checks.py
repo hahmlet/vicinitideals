@@ -76,7 +76,7 @@ def test_each_property_against_the_residential_rental_rule() -> None:
     assert by["Too few"]["ok"] is False and "15 of 50 at 60%" in by["Too few"]["note"]
     assert by["Market"]["ok"] is False and "shows none" in by["Market"]["note"]
     rental = _check(r, "residential_rental")
-    # In plain words, with what would clear it (FOLLOWUPS 322, S7: "Not shown for: Too few, Market.").
+    # In plain words, with what would clear it (FOLLOWUPS 324, S7: "Not shown for: Too few, Market.").
     assert rental["ok"] is False and rental["note"].startswith("Not met for Too few, Market: ")
     assert "substantially rehabilitated" in rental["note"] and "Homes set aside" in rental["note"]
 
@@ -87,7 +87,7 @@ def test_each_property_against_the_residential_rental_rule() -> None:
 
 
 def test_a_set_aside_resting_on_rent_cuts_the_cash_flow_does_not_make_says_so() -> None:
-    """FOLLOWUPS 322 (P1, Churchill Village in Eugene): 126 of 127 homes
+    """FOLLOWUPS 324 (P1, Churchill Village in Eugene): 126 of 127 homes
     counted as set aside, 109 of them only after rent cuts the cash flow
     never makes (the exemption plan is off). The check still passes (a soft
     flag, no verdict changes) and its notes say so plainly."""

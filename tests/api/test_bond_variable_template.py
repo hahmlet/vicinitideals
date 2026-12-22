@@ -91,7 +91,7 @@ async def test_build_with_the_variable_template_makes_a_balanced_floating_bond_d
     # template holds the deal ten years (FOLLOWUPS 304), so the five-year
     # cap runs out twice before the sale: the escrow buys the second, and a
     # third for the month left before the sale at that month's share of a
-    # cap (FOLLOWUPS 322: it cost a whole cap), and what it still holds
+    # cap (FOLLOWUPS 324: it cost a whole cap), and what it still holds
     # comes back at the sale.
     months = len(list((await session.execute(
         select(CashFlow).where(CashFlow.scenario_id == sid))).scalars()))

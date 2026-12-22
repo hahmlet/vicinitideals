@@ -1,4 +1,4 @@
-# 322. Real-OM round 2 (12-21): engine findings to verify and fix
+# 324. Real-OM round 2 (12-21): engine findings to verify and fix
 
 **Status:** VERIFIED 12-21 (lane memo-fixes-321, branch `finance/bond-leftovers-250`, not pushed).
 Five fixes committed; seven questions wait on Steph (below). Five real OMs (027 Driftwood Terrace
@@ -82,3 +82,16 @@ committed). In-place income and NOI matched every OM.
    whole ten years (the warning now says so). (A) Keep it untaxed for the whole hold, as ruled for
    Portland: assumes the program is renewed or another exemption applies. (B) Charge full tax from
    July 2033: more cautious; Roseland loses about $57k a year in its last years and in its sale price.
+
+## Steph's answers (12-21/12-22) -- build next, every deal moves at its next Calculate
+
+1. First loan payment: one month after closing (not in the closing month).
+2. Sale month: the sale happens at the end of month 120 (a ten-year hold is exactly ten years).
+3. Total project cost: leave the sale's selling costs out (as FINANCIAL_MODEL defines it).
+4. Month 1 equals the OM (growth starts after month 1).
+5. Operating reserve "six months of today's payment" covers everything paid to lenders each month
+   (all loans' payments and their yearly fees).
+6. Tax escrow on a deal charged tax ("Charge the tax" cities): drop it.
+7. Portland after June 2033: ruled already (Portland stays untaxed for the hold).
+8. (from 250 leftover 5) Two auto-sized loans where a lender limit holds the first back: fix for every
+   reserve rule, not only the bond-style ones.
