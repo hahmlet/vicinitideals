@@ -178,7 +178,7 @@ def test_an_open_miss_is_yellow_never_green(rule) -> None:
 
 def test_the_miss_is_held_only_after_every_other_try() -> None:
     """The tries that ask a RED plan alone (the building turned) see it RED."""
-    from flats.designs.model import Orientation
+    from flats.designs.model import Orientation, Plat
     from flats.ingest.turned import worth_turning
 
     red = _missed(RM)
@@ -186,6 +186,6 @@ def test_the_miss_is_held_only_after_every_other_try() -> None:
     s = SimpleNamespace(
         screening=red, signed=red, rules=rules(**RM),
         fit=SimpleNamespace(orientation=Orientation.width_facing, slack_ft=5.0),
-        design=SimpleNamespace(key="pod", footprint=size, entrance=None),
+        design=SimpleNamespace(key="pod", footprint=size, entrance=None, plat=Plat.one_lot),
     )
     assert worth_turning(s) is Orientation.depth_facing
