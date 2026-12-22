@@ -53,6 +53,7 @@ import hashlib
 import json
 import os
 import platform
+import re
 import socket
 import sys
 import tempfile
@@ -118,6 +119,12 @@ HOG_GB = 3.5
 #: times last run's, rel23 and rel25 lost 4 and 3 workers without this and
 #: none with it, for 1 to 2% more time.
 HOG_SPARE = 0.45
+
+#: How Ray says that a worker went with its machine. Its words for any worker
+#: that died alone name nodes, dying and being dead as well ("The actor is dead
+#: ... to prevent node deaths by resource contention"), so until FOLLOWUPS 320
+#: a worker the kernel killed counted as a machine that left.
+NODE_GONE = re.compile(r"\bnode (?:it was running on )?(?:has died|died|(?:is|was) (?:dead|terminated|preempted))")
 
 #: Stands for "no machine yet" among the hog takers while slots set up.
 NO_MACHINE = ""
@@ -914,7 +921,7 @@ class RayBackend:
         # does not tell: only asking does.
         if isinstance(exc, self._ray.exceptions.OutOfMemoryError):
             text = ""
-        if "node" in text and ("died" in text or "dead" in text or "failed" in text):
+        if NODE_GONE.search(text):
             return "lost"
         time.sleep(0.5)
         return "died" if slot.node in self._alive_nodes() else "lost"

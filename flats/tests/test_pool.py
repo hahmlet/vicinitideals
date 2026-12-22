@@ -273,6 +273,25 @@ def test_a_worker_ray_kills_for_memory_died_on_a_live_machine_once(monkeypatch, 
     assert backend.events(0.0) == []
 
 
+#: Ray 2's own words for an actor whose process was killed, on 137 2026-12-22.
+KILLED = (
+    "The actor died unexpectedly before finishing this task. class_name: _Screener ip: 1.2.3.4 The actor is dead "
+    "because its worker process has died. Worker exit type: SYSTEM_ERROR Worker exit detail: Worker unexpectedly "
+    "exits with a connection error code 2. End of file. If the process was killed by the kernel OOM killer (verifiable "
+    "by checking for OOM in dmesg of the OOMing node), consider enabling resource isolation via "
+    "--enable-resource-isolation to prevent node deaths by resource contention and significant loss of progress by "
+    "uninformed kernel OOM killing.")
+
+
+@pytest.mark.parametrize("text, kind", [
+    (KILLED, "died"), ("The actor died because its node has died. Node Id: ab12", "lost")])
+def test_a_worker_the_kernel_killed_died_and_one_whose_node_died_is_lost(monkeypatch, text, kind):
+    backend, slot, values, ray = _ray_backend(monkeypatch)
+    backend._pending["screen"] = (slot.key, "screen")
+    values["screen"] = ray.exceptions.RayActorError(text)
+    assert [(e.kind, e.slot) for e in backend.events(0.0)] == [(kind, slot)]
+
+
 def test_a_worker_killed_for_memory_on_a_machine_that_left_is_lost(monkeypatch):
     backend, slot, values, ray = _ray_backend(monkeypatch)
     ray.nodes = lambda: []
