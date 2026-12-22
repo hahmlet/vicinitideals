@@ -59,12 +59,13 @@ import sys
 import tempfile
 import time
 import traceback
+import uuid
 from collections.abc import Callable, Collection, Iterable, Mapping, Sequence
 from dataclasses import dataclass, field, replace
 from pathlib import Path
 from typing import Any, Protocol
 
-from flats.ingest import batch as batch_mod
+from flats.ingest import batch as batch_mod, nest as nest_mod
 from flats.ingest.batch import Chunk, InFlight, choose
 
 #: How long :meth:`Backend.events` waits for something to report, in seconds.
@@ -781,11 +782,21 @@ class _Screener:
     """A slot's worker, as a Ray actor (decorated in :class:`RayBackend`)."""
 
     def __init__(self, init: str, initargs: tuple[Any, ...], shipped: Mapping[int, tuple[str, bytes, str]],
-                 inputs: Mapping[str, str | None], screen: str = "flats.ingest.batch:screen_one") -> None:
+                 inputs: Mapping[str, str | None], screen: str = "flats.ingest.batch:screen_one",
+                 nest: Mapping[str, Any] | None = None) -> None:
         self._setup_error: str | None = None
         self._screen_one = _import(screen)
         self._stamp: dict[str, Any] = {}
         try:
+            if nest is not None:
+                batch_mod._volunteer()
+                spec = {"init": init, "initargs": initargs, "own": nest["own"], "screen": screen, "inputs": inputs}
+                self._worker, said = nest_mod.join(nest["token"], spec, shipped)
+                self._worker_pid = said["pid"]
+                self._stamp = stamp({k: Path(v) if v is not None else None for k, v in inputs.items()})
+                for key in stamp_mismatch(self._stamp, said["stamp"]):  # loaded from what is no longer there
+                    self._stamp[key] = {"now": self._stamp.get(key), "loaded": said["stamp"].get(key)}
+                return
             args = list(initargs)
             here = Path(tempfile.mkdtemp(prefix="flats-pool-"))
             shipped_ok = {}
@@ -804,6 +815,10 @@ class _Screener:
 
     _chunk: int | None = None
     _finished: int = 0
+    #: With a nest (:mod:`flats.ingest.nest`): the connection to the worker
+    #: forked for this slot, which does the screening, and its process id.
+    _worker: Any = None
+    _worker_pid: int | None = None
 
     def hello(self) -> tuple[str | None, dict[str, Any], float | None, str]:
         import ray
@@ -815,16 +830,37 @@ class _Screener:
     ) -> tuple[list[Any], float | None, tuple[float, float]]:
         self._chunk, self._finished = n, 0
         done = []
-        for i, row in items:
-            done.append((i, *self._screen_one(i, row)))
+        for lot in self._answers(items):
+            done.append(lot)
             self._finished += 1
-        return done, batch_mod.available_gb(), held_gb()
+        return done, batch_mod.available_gb(), self._held()
+
+    def _answers(self, items: Sequence[tuple[int, Mapping[str, Any]]]) -> Iterable[tuple[Any, ...]]:
+        if self._worker is None:
+            for i, row in items:
+                yield (i, *self._screen_one(i, row))
+            return
+        try:
+            self._worker.send(items)
+            for _ in items:
+                kind, lot = self._worker.recv()
+                if kind != "lot":
+                    raise RuntimeError(lot)
+                yield lot
+        except (EOFError, OSError):
+            os._exit(1)  # its worker died, most likely for memory: so has the slot
+
+    def _held(self) -> tuple[float, float]:
+        if self._worker is None:
+            return held_gb()
+        rss, own = held_gb(self._worker_pid)
+        return rss, own + held_gb()[1]
 
     def meter(self) -> tuple[float | None, tuple[float, float], int | None, int]:
         """What this worker holds, what its machine has free, and how far its
         chunk has got -- answered beside a running ``screen`` (its own
         concurrency group), so the driver need not wait for the chunk."""
-        return batch_mod.available_gb(), held_gb(), self._chunk, self._finished
+        return batch_mod.available_gb(), self._held(), self._chunk, self._finished
 
 
 class RayBackend:
@@ -836,12 +872,15 @@ class RayBackend:
     work rather than mirrored ahead of it. ``slots_per_node`` caps the slots
     on a machine by hostname; otherwise a machine offers the CPUs it joined
     the pool with (``ray start --num-cpus``: the low setting or the spike).
+    With ``own`` the slots of a machine share one loaded copy of the inputs
+    (:mod:`flats.ingest.nest`): ``init`` then runs once a machine and must
+    leave no file open, and ``own``, given the same arguments, in each slot.
     """
 
     def __init__(self, address: str, init: str, initargs: tuple[Any, ...], inputs: Mapping[str, Path | None], *,
                  shipped: Sequence[int] = (), slots_per_node: Mapping[str, int] | None = None,
                  max_slots: int | None = None, screen: str = "flats.ingest.batch:screen_one",
-                 ray_init: Mapping[str, Any] | None = None) -> None:
+                 ray_init: Mapping[str, Any] | None = None, own: str | None = None) -> None:
         import ray
 
         self._ray = ray
@@ -862,6 +901,7 @@ class RayBackend:
         self._inputs = {k: str(v) if v is not None else None for k, v in inputs.items()}
         self._caps = dict(slots_per_node or {})
         self._max = max_slots
+        self._nest = {"token": uuid.uuid4().hex[:16], "own": own} if own is not None else None
         self._handles: dict[str, Any] = {}
         #: object ref -> (slot key, "hello" | "screen")
         self._pending: dict[Any, tuple[str, str]] = {}
@@ -903,7 +943,7 @@ class RayBackend:
                 handle = self._actor.options(
                     scheduling_strategy=NodeAffinitySchedulingStrategy(node, soft=False),
                     name=None,
-                ).remote(self._init, self._initargs, self._shipped_ref, self._inputs, self._screen)
+                ).remote(self._init, self._initargs, self._shipped_ref, self._inputs, self._screen, self._nest)
                 slot = Slot(key, machine=host, node=node)
                 self._handles[key] = handle
                 self._slots[key] = slot

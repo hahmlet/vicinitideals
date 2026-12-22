@@ -61,8 +61,16 @@ is refused for the run and named in the log and `meta.json` (`batch.pool.refused
      made again (15 to 35 s) when every slot works and another chunk would fit.
      `meta.json` `batch.pool` has `slots_retired`, `slots_made_again` and
      `busy_slots_by_machine`.
-   - **Do not lend the 14 GB laptops more than 8 slots**: replays with 10 were no faster,
-     as each slot holds about 1 GB before its first lot.
+   - **Do not lend the 14 GB laptops more than 8 slots** without `--pool-share`: replays
+     with 10 were no faster, as each slot holds about 1 GB before its first lot.
+   - **`--pool-share` (off unless given)**: each machine loads the inputs once, in a
+     process of its own (`flats/ingest/nest.py`), and forks a worker from it for each
+     slot, which then holds about 0.4 GB less (0.45 against 0.87 measured on 137). The
+     elevation files are opened by each worker after its fork, never shared; the shared
+     copy is stamped like a slot; a worker ends with its slot. In replays a scan is 5 to
+     8% shorter on the same slots and about 10% with the laptops at 10; 12 gained no
+     more. How much a laptop slows past 8 slots is assumed there, not measured. Proven
+     on 137 only: prove each machine with `proof.py` before its first use (rule 7).
 6. **Tail copies are cross-checks.** At the end of a run a chunk running 3x its
    booked cost (and 2+ minutes) is started again on an idle machine; the first
    copy is kept, the second compared, and any difference fails the run.
