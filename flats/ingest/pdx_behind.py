@@ -89,7 +89,7 @@ STEP_FT = 4.0
 PLACES_MAX = 900
 #: How far off the building's back the court may stand, feet past the
 #: standoff its own depth already holds.
-BACK_FT = (0.0, 4.0, 8.0, 12.0, 18.0, 24.0, 32.0, 40.0)
+BACK_FT = (0.0, 2.0, 4.0, 8.0, 12.0, 18.0, 24.0, 32.0, 40.0)
 #: How far past the building's end, feet; less than nothing is the sliver the
 #: screen ignores everywhere (:data:`flats.geom.pdx_plan_parking.SIDE_SLIVER_FT`).
 END_FT = (-2.0, 0.0, 4.0, 8.0, 12.0, 18.0, 24.0, 32.0, 40.0)
@@ -438,10 +438,11 @@ def candidates(s: Any, lot: Any) -> list[Place]:
                     cw, ch = (along, depth) if flat else (depth, along)
                     for back_ft in BACK_FT:
                         for end_ft in END_FT:
-                            # Past the building's back by at least as much as
-                            # past its end: the readers of a drawn court take
-                            # the axis that parts the two as its depth.
-                            if end_ft > back_ft:
+                            # Further past the building's back than past its
+                            # end: the readers of a drawn court take the axis
+                            # that parts the two the more as its depth
+                            # (:func:`flats.ingest.side_drive._frame`).
+                            if end_ft >= back_ft:
                                 continue
                             dx, dy = (end_ft, back_ft) if flat else (back_ft, end_ft)
                             for sx in (1, -1):

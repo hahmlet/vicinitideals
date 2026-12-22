@@ -117,6 +117,15 @@ def test_the_usual_plan_misses_and_every_placement_looked_at_stands_behind(plan)
         assert ground.covers(building) and ground.covers(court)
         assert building.intersection(court).area < 1.0
         assert districts.misses(lot.plan_parking, LOT, building, [("court", court)], LINES) == []
+        # The court's depth is read off the axis that parts it from the
+        # building: it must be the one the court was laid out along.
+        _, c, b = side_drive._frame(Polygon(_box(court)), Polygon(_box(building)))
+        gap = max(c.bounds[1] - b.bounds[3], b.bounds[1] - c.bounds[3])
+        side = max(c.bounds[0] - b.bounds[2], b.bounds[0] - c.bounds[2])
+        assert gap > side + 0.5
+        assert (round(c.bounds[2] - c.bounds[0]), round(c.bounds[3] - c.bounds[1])) in {
+            (round(along), round(deep)) for along, deep, _ in pb._courts(s, False)
+        }
 
 
 def test_east_corridors_plan_has_one_straight_drive_proven_and_clear(plan) -> None:
