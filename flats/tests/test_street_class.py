@@ -402,6 +402,39 @@ def test_a_street_class_nobody_measured_is_tried_both_ways() -> None:
         assert unknown_access(access(value), name_front(edges, front), front) is None
 
 
+def test_a_settled_access_is_the_same_whatever_the_missing_class() -> None:
+    """Where the ranks held already send the driveway to the side street, no
+    class of the unranked lines sends it to the front (1S2E15DA  -02700: front
+    3 and none, side 0)."""
+    import itertools
+    from types import SimpleNamespace
+
+    from flats.geom.edges import EdgeClass
+    from flats.geom.street_class import PRIVATE_RANK, access_settled, measured_access
+
+    classes = range(PRIVATE_RANK, 6)
+    rules = access()
+
+    def lot(front, side):
+        lines = [(EdgeClass.front, r) for r in front] + [(EdgeClass.street_side, r) for r in side]
+        return SimpleNamespace(edges=[SimpleNamespace(cls=c, street_rank=r, bearing_deg=0.0) for c, r in lines])
+
+    def filled(ranks):
+        return itertools.product(*[(r,) if r is not None else classes for r in ranks])
+
+    held = (None, PRIVATE_RANK, 0, 2, 5)
+    for front in itertools.product(held, repeat=2):
+        for side in itertools.product(held, repeat=2):
+            served = {
+                measured_access(rules, lot(f, s), 0.0) is rules for f in filled(front) for s in filled(side)
+            }
+            settled = access_settled(lot(front, side), 0.0)
+            assert not settled or served == {True}, (front, side)
+    assert access_settled(lot((3, None), (0,)), 0.0)
+    assert not access_settled(lot((None,), (0,)), 0.0)  # a private street ranks below a local one
+    assert not access_settled(lot((3,), (None,)), 0.0)
+
+
 def test_the_bridge_carries_the_ranks_onto_the_lot_lines(monkeypatch, tmp_path) -> None:
     import flats.ingest.quadfit as bridge
 
