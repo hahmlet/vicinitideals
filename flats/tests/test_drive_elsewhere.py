@@ -23,9 +23,16 @@ from flats.ingest import drive_elsewhere as de
 from flats.ingest import quadfit
 from flats.score import flags as flag_plan
 from flats.score.screen import Triage
-from flats.tests.test_drive_spot import FRONT, SIDE, _box, _edge, _held, _plan, corpus, policies  # noqa: F401
+from flats.tests.test_drive_spot import _plan as drive_spot_plan
+from flats.tests.test_drive_spot import FRONT, SIDE, _box, _edge, _held, corpus, policies  # noqa: F401
 
 pytestmark = pytest.mark.unit
+
+
+def _plan(*a, **k):
+    """:func:`flats.tests.test_drive_spot._plan`, screened on the lot it stands on."""
+    return dataclasses.replace(drive_spot_plan(*a, **k), screened_on=None)
+
 
 BY = de.DriveTry(missed=quadfit.drive_spot_missed, ranks=quadfit.street_line_ranks)
 #: The whole front clear, an intersection at its west end needing 60 ft.
@@ -74,7 +81,7 @@ def _corner(front_rank, side_rank) -> LotEdges:
         _edge(100, 150, 0, 150, EdgeClass.rear),
         dataclasses.replace(_edge(0, 150, 0, 0, EdgeClass.street_side), street_rank=side_rank),
     )
-    return LotEdges(Tier.clean, edges, (90.0,), 100.0, 1.0)
+    return LotEdges(Tier.clean, edges, (90.0, 0.0), 100.0, 1.0)
 
 
 def _access(s, value):
