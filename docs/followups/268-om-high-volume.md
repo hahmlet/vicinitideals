@@ -173,7 +173,7 @@ import step now use (they used a market estimate / a fixed 95%).
   one-line reason, Steph picks on the review page, the others become alternate
   scenarios on the deal (her 12-13 rule). Next on this item.
 
-## 12-21 slice 3 design (finance/om-models; waits on the coordinator's go)
+## 12-21 slice 3 design (finance/om-models; approved 12-21)
 
 What the corpus shows (60 of `om-test-batch-2026-12`, text only): about half
 print more than one set, nearly always side by side on one page: Current vs
@@ -210,7 +210,7 @@ run once per model, so each model's unit rents add up to ITS statement's rent
 pro forma rents) and each has its own ticks. The default (model 1) keeps
 today's second look; see question 2 for the others.
 
-**Storage (migration 0168, `inbound_emails.om_models` JSONB, NULL = one set /
+**Storage (migration 0169, `inbound_emails.om_models` JSONB, NULL = one set /
 read before this).** `{"recommended": n, "reason": "...", "picked": n|null,
 "models": [{"n", "name", "kind", "totals": {gross_rent, other_income,
 vacancy_loss, effective_gross_income, operating_expenses, noi, cap_rate},
@@ -264,7 +264,7 @@ alternate with its own lines; step-by-step parks the alternates and the wizard
 finish makes them; an old reading unchanged. E2E (collect only): the switch
 and columns on a stored OM with several models, skipped when none exists.
 
-**Questions for Steph (asked 12-21).**
+**Questions for Steph (12-21; the coordinator answered all three A, consistent with Steph's rules, and is telling Steph).**
 1. Which set should Claude lean to when recommending? (A, recommended) what
    the property earns today -- the actual trailing year or the current rents --
    with the broker's projection only when it is all there is; (B) whichever set
@@ -277,3 +277,31 @@ and columns on a stored OM with several models, skipped when none exists.
    the other sets cannot become their own versions without copying the whole
    existing deal. (A, recommended) use only the set picked and list the others
    in the deal's notes; (B) copy the whole deal once per other set.
+
+## 12-21 slice 3 as built (finance/om-models, not yet released)
+
+- Reader (`om_reader.py`): `MODEL_INSTRUCTIONS` appended to the prompt;
+  `parse_all` returns the other sets (`OmModel`: name, kind, own fields and
+  income / expense lines) and `recommend`; `parse_reply` is unchanged for
+  model 1. Each other set is boxed, checked on its own statement
+  (`om_checks.report(statement_only=True)`: expenses, NOI, EGI, cap rate; the
+  rent roll checks stay model 1's) and joins the one second look; its copy of
+  the rent roll is fitted to its own rent (`om_rent.fit_to_rent`).
+- Storage: migration 0169 `inbound_emails.om_models` (NULL for one set);
+  other sets' rows stored with the `m<n>.` prefix (`_persist_om_models`, also
+  in `scripts/om_reread_email.py`); `om_derived` works out each set's other
+  income; `om_merge` skips the prefixed rows.
+- Review page: "Sets of numbers in the OM" box (totals, checks, Claude's pick
+  preselected with its reason), each set's own boxes and lines behind the
+  switch; the inbox board marks "N sets".
+- Deal: built on the picked set; every other set becomes an alternate scenario
+  named "<set> (OM)" via the builder's variant copy (now `copy_scenario` in
+  `ui_model_builder.py`, shared with the Copy button) with its own lines, all
+  calculated. Step by step: parked in Redis, made when Deal Setup finishes.
+  Joining an existing deal: only the picked set; the others listed in the
+  property's notes. The "OM read" email has one line naming the sets and the pick.
+- Tests: tests/services/test_om_models.py, tests/tasks/test_email_ingest_om_models.py,
+  tests/api/test_om_models.py; E2E `test_an_om_with_several_sets_of_numbers_lets_steph_pick_one`
+  (skips when no OM on the board has several sets).
+- After release: OMs already read have one set stored; re-read one with
+  `scripts/om_reread_email.py` (an API call: Steph's say) to see its sets.
