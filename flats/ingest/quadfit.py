@@ -17426,10 +17426,14 @@ def parking_frontage(
     street. The plan is drawn as :func:`outdoor_square` draws it. A court
     behind the building faces no street of a one-street lot and reads 0; a
     plan turned along that street stands its court beside the building, facing
-    it, and reads what it faces (in front of the building line only, where the
-    cap is the front yard's: :func:`_frontage_share`; FOLLOWUPS 319: before it one street
-    was answered 0 unmeasured, and 32E08BC00602, 32E06CD00700, 32E07BC06800
-    and 32E06DC04400 stood GREEN on 46 to 48 ft of parking in the front yard).
+    it, and reads what it faces (FOLLOWUPS 319: before it one street was
+    answered 0 unmeasured, and 32E08BC00602, 32E06CD00700, 32E07BC06800 and
+    32E06DC04400 stood GREEN on 46 to 48 ft of parking in the front yard).
+    Where the cap is the front yard's, that is what stands in front of the
+    building line (:func:`_frontage_share`), and all it faces at the most: a
+    later step may stand the plan on, court first, so a plan whose court is
+    behind its building is taken before it. The drawing kept is read by the
+    building line alone (:func:`kept_facts`).
     A court beside the building is held to the cap on the way in
     (:func:`flats.score.paper.side_court`); a column along a side alley is
     not measured. None where there is no lot polygon or no drawing.
@@ -17450,7 +17454,18 @@ def parking_frontage(
     drawn = _court_drawn(here, design, got, fit, fitter, env, street)
     if drawn is None or not drawn.rows:
         return None
-    return _frontage_share(here.lot_geom, streets, drawn.rows, drawn.building, got, front)
+    share = _frontage_share(here.lot_geom, streets, drawn.rows, drawn.building, got, front)
+    faced = parking_share_bounded(
+        here.lot_geom, streets, drawn.rows, drawn.building, front_deg=_cap_front(streets, got, front)
+    )
+    if share is None or faced is None:
+        return faced
+    return share[0], share[1], max(share[2], faced[2]), max(share[3], faced[3])
+
+
+#: Parking no deeper than this in front of the building line, feet, is level
+#: with it: the stored rings and the fit's half-foot tolerance.
+FRONT_SLIVER_FT = 0.5
 
 
 def _frontage_share(
@@ -17467,7 +17482,9 @@ def _frontage_share(
     if _front_yard_cap(got) and len(street_chains(streets)) < 2:
         lines = [(e.x1, e.y1, e.x2, e.y2) for chain in street_chains(streets) for e in chain]
         rows = [kept_plan.in_street_yards(row, lines, building) for row in rows]
-        if any(row.is_empty for row in rows):
+        # A sliver as deep as the rings' rounding is a court level with the
+        # building, not one in front of it.
+        if any(row.buffer(-FRONT_SLIVER_FT / 2).is_empty for row in rows):
             return 0.0, 0.0, 0.0, 0.0
     return parking_share_bounded(lot_geom, streets, rows, building, front_deg=front_deg)
 
