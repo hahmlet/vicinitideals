@@ -10,7 +10,10 @@ two copies must agree; pool-only packages stay out of the answer cache key.
 from __future__ import annotations
 
 import os
+import sys
 import tomllib
+import types
+from collections.abc import Sequence
 from pathlib import Path
 
 import pytest
@@ -46,13 +49,13 @@ class FakePool:
     def clock(self) -> float:
         return self.now
 
-    def grow(self, refused: set[str]) -> list[Slot]:
+    def grow(self, refused: set[str], held_back: dict[str, int]) -> list[Slot]:
         out = []
         for name, spec in self.machines.items():
             if name in refused or name in self.lost_machines:
                 continue
             have = sum(1 for s in self.slots.values() if s.node == name)
-            for _ in range(spec["slots"] - have):
+            for _ in range(spec["slots"] - have - held_back.get(name, 0)):
                 self.count += 1
                 slot = Slot(f"{name}#{self.count}", machine=name, node=name)
                 self.slots[slot.key] = slot
@@ -225,8 +228,6 @@ def test_a_lot_that_dies_with_a_machine_to_itself_stops_the_run(tmp_path):
 
 def _ray_backend(monkeypatch):
     """A RayBackend over a Ray that is only its exceptions, with one busy slot."""
-    import sys
-    import types
 
     class Ray(types.SimpleNamespace):
         pass
@@ -272,6 +273,25 @@ def test_a_worker_ray_kills_for_memory_died_on_a_live_machine_once(monkeypatch, 
     assert backend.events(0.0) == []
 
 
+#: Ray 2's own words for an actor whose process was killed, on 137 2026-12-22.
+KILLED = (
+    "The actor died unexpectedly before finishing this task. class_name: _Screener ip: 1.2.3.4 The actor is dead "
+    "because its worker process has died. Worker exit type: SYSTEM_ERROR Worker exit detail: Worker unexpectedly "
+    "exits with a connection error code 2. End of file. If the process was killed by the kernel OOM killer (verifiable "
+    "by checking for OOM in dmesg of the OOMing node), consider enabling resource isolation via "
+    "--enable-resource-isolation to prevent node deaths by resource contention and significant loss of progress by "
+    "uninformed kernel OOM killing.")
+
+
+@pytest.mark.parametrize("text, kind", [
+    (KILLED, "died"), ("The actor died because its node has died. Node Id: ab12", "lost")])
+def test_a_worker_the_kernel_killed_died_and_one_whose_node_died_is_lost(monkeypatch, text, kind):
+    backend, slot, values, ray = _ray_backend(monkeypatch)
+    backend._pending["screen"] = (slot.key, "screen")
+    values["screen"] = ray.exceptions.RayActorError(text)
+    assert [(e.kind, e.slot) for e in backend.events(0.0)] == [(kind, slot)]
+
+
 def test_a_worker_killed_for_memory_on_a_machine_that_left_is_lost(monkeypatch):
     backend, slot, values, ray = _ray_backend(monkeypatch)
     ray.nodes = lambda: []
@@ -310,10 +330,10 @@ def test_two_copies_that_disagree_fail_the_run(tmp_path):
     fake.machines["odd"]["slots"] = 0  # joins late, after the queue is empty
     rows = rows_of(1)
 
-    def late_join(refused, orig=fake.grow):
+    def late_join(refused, held_back, orig=fake.grow):
         if fake.now > 10:
             fake.machines["odd"]["slots"] = 1
-        return orig(refused)
+        return orig(refused, held_back)
 
     fake.grow = late_join
     with pytest.raises(RuntimeError, match="not identical"):
@@ -694,7 +714,9 @@ def test_a_screener_says_how_far_its_chunk_has_got(monkeypatch):
     assert screener.meter()[2:] == (None, 0)
     rows = rows_of(3)
     done, _, held = screener.screen(7, list(enumerate(rows)))
-    assert len(done) == 3 and held >= 0.0
+    assert len(done) == 3
+    resident, own = held
+    assert resident >= own >= 0.0
     assert screener.meter()[2:] == (7, 3)
 
 
@@ -811,6 +833,201 @@ def test_a_slow_hog_is_not_copied_to_a_machine_that_may_not_take_it(tmp_path):
     assert order == [0]
     assert report.tail_copies == 0
     assert [node for node, _ in fake.given] == ["137"]
+
+
+# --- busy slots: what waits, and idle memory handed back (FOLLOWUPS 320, 299) ------------
+
+
+class RoomyPool(FakePool):
+    """Machines of ``total`` GB whose every slot holds ``base`` GB from set-up
+    and grows to its running lot's ``gb``; each lot takes its ``secs``. Counts
+    the most memory a machine ever used, and says what each slot holds."""
+
+    base = 1.0
+
+    def __init__(self, machines: dict, rows: list[dict]):
+        super().__init__(machines)
+        self.rows = rows
+        self.asked: list[Slot] = []
+        self.homes: list[str] = []
+        self.starts: list[tuple[float, str, list[str]]] = []
+        self.most_used: dict[str, float] = {}
+
+    def used(self, node: str) -> float:
+        got = 0.0
+        for key, slot in self.slots.items():
+            if slot.node == node:
+                lot = self.lot(key)
+                got += max(self.base, self.rows[lot]["gb"] if lot is not None else 0.0)
+        return got
+
+    def lot(self, key: str) -> int | None:
+        if key not in self.work:
+            return None
+        finish, chunk = self.work[key]
+        left = finish - self.now
+        for i, row in reversed(chunk.items):
+            left -= row["secs"]
+            if left <= 0:
+                return i
+        return chunk.items[0][0]
+
+    def submit(self, slot: Slot, chunk) -> None:
+        self.work[slot.key] = (self.now + sum(r["secs"] for _, r in chunk.items), chunk)
+        self.submitted.append((slot.node, chunk.n))
+        self.starts.append((self.now, slot.node, [r["TLID"] for _, r in chunk.items]))
+
+    def meter(self, slot: Slot) -> None:
+        self.asked.append(slot)
+
+    def events(self, timeout: float) -> list[Event]:
+        asked, self.asked = self.asked, []
+        out = super().events(timeout)
+        for name in self.machines:
+            self.most_used[name] = max(self.most_used.get(name, 0.0), self.used(name))
+        for ev in out:
+            if ev.kind == "done":
+                ev.rss = ev.own = self.base
+        for slot in asked:
+            if slot.key not in self.slots:
+                continue
+            lot = self.lot(slot.key)
+            held = max(self.base, self.rows[lot]["gb"]) if lot is not None else self.base
+            chunk = self.work[slot.key][1] if lot is not None else None
+            done = [i for i, _ in chunk.items].index(lot) if chunk is not None else 0
+            out.append(Event("memory", slot, rss=held, own=held, chunk_n=chunk.n if chunk else None, finished=done))
+        for ev in out:
+            if ev.slot.node in self.machines:
+                ev.free_gb = self.machines[ev.slot.node]["total"] - self.used(ev.slot.node)
+        return out
+
+    def kill(self, slot: Slot) -> None:
+        if slot.key in self.slots:
+            self.homes.append(slot.node)
+        super().kill(slot)
+
+
+def roomy(tmp_path: Path, slots: int, total: float, lots: Sequence[tuple[float, float]], *, chunk_size: int = 1,
+          booked: float = 1.0):
+    """Run lots of ``(GB, seconds)`` on one RoomyPool machine, their memory
+    booked right and the seconds of all but the first two ``booked`` times
+    what they take."""
+    rows = [{"TLID": f"L{k}", "area_sqft": 4356.0, "gb": gb, "secs": secs} for k, (gb, secs) in enumerate(lots)]
+    book = batch.LotBook(None, {r["TLID"]: (0.1, r["secs"] * (booked if k > 1 else 1.0), r["gb"] * 1024)
+                                for k, r in enumerate(rows)})
+    fake = RoomyPool({"m": {"slots": slots, "speed": 1.0, "total": total}}, rows)
+    kept: list[int] = []
+
+    def chunk_of(n, indices, solo=False):
+        return batch.make_chunk(n, indices, rows, book, solo)
+
+    planned = batch.plan(rows, processes=slots, chunk_size=chunk_size, book=book, by_need=True)
+    chunks = [chunk_of(n, c) for n, c in enumerate(planned)]
+    report = pool.run_pool(chunks, rows, fake, STAMP, lambda n, need, done: kept.extend(i for i, _, _ in done), chunk_of,
+                           iter(range(len(chunks), 10**6)), batch.Batch(lots=len(rows)), where=tmp_path,
+                           clock=fake.clock, poll=1.0, log=lambda *_: None)
+    assert sorted(kept) == list(range(len(rows)))
+    assert fake.most_used["m"] <= total - pool.MACHINE_RESERVE_GB  # nothing was let past the reserve
+    return fake, report
+
+
+def test_a_big_chunk_that_must_wait_no_longer_empties_the_machine_beside_a_giant(tmp_path):
+    # rel26, 2026-12-21: 137 ran a 14-hour lot and nothing else for hours, 15 GB free, because the
+    # 12.6 GB chunk next in line did not fit beside it and held back every chunk of 2 GB or more.
+    fake, report = roomy(tmp_path, 4, 20.0, [(6.0, 5000.0), (14.0, 60.0), *[(2.4, 100.0)] * 20])
+    started = {name: t for t, _, names in fake.starts for name in names}
+    assert max(started[f"L{k}"] for k in range(2, 22)) < 5000.0  # all done beside the giant ...
+    assert started["L1"] >= 5000.0  # ... and the one that did not fit there followed it
+
+
+@pytest.mark.parametrize("gb", [2.4, 1.5])
+@pytest.mark.parametrize("booked", [0.05, 1.0, 2.0])
+def test_a_big_chunk_gets_its_turn_when_what_it_waited_for_ends(tmp_path, gb, booked):
+    # The 12 GB lot waits for the giant. Whatever passes it meanwhile, and however wrong the smaller
+    # lots' booked times are, only what is in flight when the giant ends may still be in its way.
+    fake, _ = roomy(tmp_path, 4, 20.0, [(6.0, 1000.0), (12.0, 60.0), *[(gb, 100.0)] * 150], booked=booked)
+    started = {name: t for t, _, names in fake.starts for name in names}
+    assert sum(t < 1000.0 for t in started.values()) > 15  # it was passed ...
+    assert 1000.0 <= started["L1"] <= 1000.0 + 100.0 + 30.0  # ... but not left to the end
+    assert max(started.values()) > 1500.0
+
+
+def test_idle_slots_hand_their_memory_back_and_are_made_again(tmp_path):
+    # Beside a 6 GB lot the idle slots hold what the next lots need (FOLLOWUPS 299): some go, others
+    # work, and with the 6 GB lots done they are made again.
+    fake, report = roomy(tmp_path, 8, 18.0, [(6.0, 300.0), (6.0, 300.0), *[(1.5, 100.0)] * 60])
+    assert report.retired >= 1 and report.made_again >= 1
+    assert len(fake.homes) >= report.retired
+    assert (report.meta()["slots_retired"], report.meta()["slots_made_again"]) == (report.retired, report.made_again)
+
+
+def test_idle_slots_make_room_for_the_one_lot_left(tmp_path):
+    fake, report = roomy(tmp_path, 8, 21.0, [(6.0, 900.0), (6.0, 900.0)])
+    assert report.retired >= 1
+    assert max(t for t, _, _ in fake.starts) < 100.0  # beside the other, not after its 900 s
+
+
+def test_slots_sent_home_are_not_started_again_at_once(tmp_path, monkeypatch):
+    seen: list[tuple[float, dict]] = []
+    grow = RoomyPool.grow
+
+    def watched(self, refused, held_back):
+        seen.append((self.now, dict(held_back)))
+        return grow(self, refused, held_back)
+
+    monkeypatch.setattr(RoomyPool, "grow", watched)
+    fake, report = roomy(tmp_path, 8, 21.0, [(6.0, 600.0), (6.0, 600.0), (6.0, 600.0)])
+    assert report.retired >= 1
+    # Only the 6 GB lots are left to run: the regular look for new machines (every 30 s) must not undo it.
+    assert any(held for _, held in seen)
+    assert fake.count == 8 + report.made_again
+
+
+def test_hogs_side_by_side_keep_room_for_what_they_may_outgrow(tmp_path):
+    # Three 5 GB lots fit 25 GB by the reserves alone; with a share of each hog
+    # kept beside them two run at a time, and the small lots still fill in round them.
+    fake, _ = roomy(tmp_path, 4, 25.0, [*[(5.0, 100.0)] * 6, *[(1.05, 20.0)] * 60])
+    first = [names[0] for t, _, names in fake.starts if t < 90.0]
+    assert sum(name in {f"L{k}" for k in range(6)} for name in first) == 2
+    assert len(first) > 6
+
+
+def test_a_machine_of_small_lots_works_every_slot(tmp_path):
+    # A laptop at 8 slots: 14 GB, each slot 1 GB idle and at most 1.1 busy. FOLLOWUPS 299: 1.0 to 3.7 worked.
+    fake, report = roomy(tmp_path, 8, 13.0, [(1.05, 50.0)] * 160)
+    assert report.busy["m"] > 7.0
+    assert report.retired == 0
+
+
+def test_the_ray_backend_leaves_the_slots_held_back_unstarted(monkeypatch):
+    backend, slot, _, ray = _ray_backend(monkeypatch)
+    backend._count = 1
+    ray.nodes = lambda: [{"NodeID": "n1", "Alive": True, "NodeManagerHostname": "laptop", "Resources": {"CPU": 4.0}}]
+    started: list[str] = []
+
+    class Handle:
+        class hello:
+            @staticmethod
+            def remote():
+                started.append("x")
+                return f"ref{len(started)}"
+
+    class Actor:
+        @staticmethod
+        def options(**kw):
+            return Actor
+
+        @staticmethod
+        def remote(*args):
+            return Handle
+
+    backend._actor = Actor
+    strategies = types.SimpleNamespace(NodeAffinitySchedulingStrategy=lambda node, soft: node)
+    monkeypatch.setitem(sys.modules, "ray.util", types.SimpleNamespace(scheduling_strategies=strategies))
+    monkeypatch.setitem(sys.modules, "ray.util.scheduling_strategies", strategies)
+    assert len(backend.grow(set(), {"n1": 2})) == 1  # 4 CPUs, one slot up, two sent home
+    assert len(backend.grow(set(), {"n1": 2})) == 0
+    assert len(backend.grow(set(), {})) == 2
 
 
 def test_screen_rows_cuts_the_chunks_for_the_slots_the_pool_offers(tmp_path):

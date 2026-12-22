@@ -117,6 +117,7 @@ import sys
 import time
 import traceback
 import uuid
+from bisect import bisect_right
 from collections.abc import Callable, Iterable, Iterator, Mapping, Sequence
 from contextlib import contextmanager
 from dataclasses import dataclass, field, replace
@@ -166,6 +167,13 @@ LOT_TIMES_ENV = "FLATS_LOT_TIMES"
 #: A chunk that may reach this much is heavy: a heavy chunk that cannot
 #: start yet holds back the heavy chunks behind it.
 SMALL_GB = 2.0
+
+#: Where a run on the machine pool parts its lots by what they may reach
+#: (:func:`need_gb`, GB) before it deals them into chunks (FOLLOWUPS 320). A
+#: chunk is admitted at its hungriest lot, so one 2.5 GB lot among fifty booked
+#: its whole chunk at 2.5 GB: rel25's 347 such lots of 40,038 put 211 of its
+#: 860 chunks and 68% of its work at 2 GB or more; dealt apart, 23 and 17%.
+NEED_TIERS_GB = (1.6, 2.0, 2.5, 3.5, 5.0, 8.0)
 
 #: Memory kept free beside everything in flight and what it may grow into:
 #: at most this (:func:`reserve_for`) ...
@@ -478,7 +486,8 @@ def need_gb(row: Mapping[str, Any], book: LotBook | None = None) -> float:
 
 
 def plan(
-    rows: Sequence[Mapping[str, Any]], *, processes: int, chunk_size: int, book: LotBook | None = None
+    rows: Sequence[Mapping[str, Any]], *, processes: int, chunk_size: int, book: LotBook | None = None,
+    by_need: bool = False,
 ) -> list[list[int]]:
     """The rows' indices dealt into chunks, the costliest first.
 
@@ -487,17 +496,31 @@ def plan(
     (``CHUNKS_PER_WORKER`` per worker), whichever comes first -- so a lot
     worth a share alone is a chunk alone, and the run ends on chunks of its
     cheapest lots. Equal costs keep the order they were read in.
+
+    ``by_need`` (a run on the machine pool, FOLLOWUPS 320) deals lots only
+    with lots that may reach about as much memory (:data:`NEED_TIERS_GB`), so
+    no chunk of small lots is booked at one big lot's memory. First come the
+    lots worth a chunk alone, then the hungriest tier's chunks down to the
+    lightest's, each tier costliest first: the chunks that are hard to place
+    start while the machines are empty, and the small lots fill in round them.
     """
     if not rows:
         return []
     costs = [cost(r, book) for r in rows]
-    order = sorted(range(len(rows)), key=lambda i: (-costs[i], i))
     share = sum(costs) / (max(processes, 1) * CHUNKS_PER_WORKER)
+    tier = [0] * len(rows)
+    if by_need:
+        tier = [len(NEED_TIERS_GB) + 1 if costs[i] >= share else bisect_right(NEED_TIERS_GB, need_gb(r, book))
+                for i, r in enumerate(rows)]
+    order = sorted(range(len(rows)), key=lambda i: (-tier[i], -costs[i], i))
     size = max(chunk_size, 1)
     chunks: list[list[int]] = []
     current: list[int] = []
     spent = 0.0
     for i in order:
+        if current and tier[i] != tier[current[-1]]:
+            chunks.append(current)
+            current, spent = [], 0.0
         current.append(i)
         spent += costs[i]
         if len(current) >= size or spent >= share:
@@ -525,10 +548,22 @@ class Chunk:
     #: What each lot may reach, in GB, in the order they run -- the
     #: hungriest first (:func:`make_chunk`); empty when each is ``need``.
     needs: list[float] = field(default_factory=list)
+    #: What each lot costs, in seconds, in the order they run (:func:`cost`);
+    #: empty when it is not known.
+    costs: list[float] = field(default_factory=list)
 
     @property
     def heavy(self) -> bool:
         return self.solo or self.need >= SMALL_GB
+
+    def seconds_left(self, finished: int = 0, since: float = 0.0) -> float | None:
+        """How long the chunk is expected to run yet: the cost of its lots
+        after the first ``finished``, less the ``since`` seconds the one
+        running has had. One that has outrun its booking is taken to need a
+        quarter as long again as it has had. None when costs are not known."""
+        if not self.costs:
+            return None
+        return max(sum(self.costs[finished:]) - since, since / 4)
 
     def left(self, finished: int) -> InFlight:
         """The chunk on a worker that has finished ``finished`` of its lots:
@@ -552,7 +587,8 @@ def make_chunk(
     worker may still reach falls as the chunk goes on."""
     needs = [need_gb(rows[i], book) for i in indices]
     order = sorted(range(len(indices)), key=lambda k: -needs[k])
-    return Chunk(n, [(indices[k], rows[indices[k]]) for k in order], needs[order[0]], solo, [needs[k] for k in order])
+    return Chunk(n, [(indices[k], rows[indices[k]]) for k in order], needs[order[0]], solo, [needs[k] for k in order],
+                 [cost(rows[indices[k]], book) for k in order])
 
 
 @dataclass
@@ -564,6 +600,8 @@ class InFlight:
     rss: float
     heavy: bool = False
     solo: bool = False
+    #: How long it is expected to run yet, in seconds; None when not known.
+    left_s: float | None = None
 
 
 def reserve_for(running: Sequence[InFlight]) -> float:
@@ -615,6 +653,44 @@ class Hold:
                 f"{self.reserve:.1f} GB reserve)")
 
 
+def _growth(running: Iterable[InFlight]) -> float:
+    return sum(max(0.0, r.need - r.rss) for r in running)
+
+
+def _delays(
+    held: Chunk, chunk: Chunk, running: Sequence[InFlight], *, free_gb: float | None, idle_gb: float, reserve_gb: float
+) -> bool:
+    """Whether starting ``chunk`` now would put off ``held``, a chunk ahead
+    of it that does not fit yet (FOLLOWUPS 320).
+
+    ``held`` is expected to start when enough of the chunks in flight have
+    ended (each at its ``left_s``) for it to fit, at the latest when they all
+    have. A chunk expected to end by then, or one ``held`` still fits beside
+    then, does not put it off. Where a chunk's time is not known it is taken
+    to (the rule a run on one machine keeps)."""
+    seconds = chunk.seconds_left()
+    if free_gb is None or seconds is None or any(r.left_s is None for r in running):
+        return True
+    own_reserve = reserve_gb - reserve_for(running)
+    by_end = sorted(running, key=lambda r: r.left_s or 0.0)
+    mine = replace(chunk.left(0), rss=idle_gb)
+
+    def fits(beside: Sequence[InFlight], back: float) -> bool:
+        if held.solo and any(r.heavy for r in beside):
+            return False
+        room = free_gb + back - _growth(beside) - reserve_for(beside) - own_reserve
+        return room >= max(0.0, held.need - idle_gb)
+
+    back = 0.0
+    for k, ended in enumerate(by_end, 1):
+        # It keeps about an idle worker's holding once its chunk is done.
+        back += max(0.0, ended.rss - idle_gb)
+        rest = by_end[k:]
+        if not rest or fits(rest, back):
+            return seconds > (ended.left_s or 0.0) and not fits([*rest, mine], back)
+    return True
+
+
 def _pick(
     waiting: Sequence[Chunk],
     running: Sequence[InFlight],
@@ -631,9 +707,9 @@ def _pick(
     solo_running = any(r.solo for r in running)
     heavy_running = any(r.heavy for r in running)
     reserve = reserve_for(running) if reserve_gb is None else reserve_gb
-    growth = sum(max(0.0, r.need - r.rss) for r in running)
+    growth = _growth(running)
     room = None if free_gb is None else free_gb - growth - reserve
-    blocked = False
+    first: Chunk | None = None  # the first heavy chunk held
     hold: Hold | None = None
 
     def held(chunk: Chunk, why: str, add: float) -> None:
@@ -648,15 +724,16 @@ def _pick(
             if solo_running:
                 held(chunk, "alone", add)
                 continue
-            if blocked:
+            if first is not None and (not fits or chunk.solo or _delays(
+                    first, chunk, running, free_gb=free_gb, idle_gb=idle_gb, reserve_gb=reserve)):
                 continue
             if chunk.solo and heavy_running:
                 held(chunk, "solo", add)
-                blocked = True
+                first = chunk
                 continue
             if not fits:
                 held(chunk, "memory", add)
-                blocked = True
+                first = chunk
                 continue
             return k, None
         if fits:
@@ -685,10 +762,12 @@ def choose(
     (``reserve_gb``, or :func:`reserve_for` the chunks in flight); or when
     nothing is in flight, so a chunk bigger than the machine still runs,
     alone. A heavy chunk that cannot start yet holds back the heavy chunks
-    behind it, so the biggest is not starved to the end of the run, while
-    light chunks pass it. A solo chunk starts only when no other heavy
-    chunk is in flight, and while one runs no heavy chunk starts. When
-    ``free_gb`` is unknown, only the number of workers limits the run.
+    behind it that would put it off (:func:`_delays`: all of them, where how
+    long the chunks in flight will run is not known), so the biggest is not
+    starved to the end of the run, while light chunks pass it. A solo chunk
+    starts only when no other heavy chunk is in flight, and while one runs no
+    heavy chunk starts. When ``free_gb`` is unknown, only the number of
+    workers limits the run.
     """
     return _pick(waiting, running, free_gb=free_gb, idle_gb=idle_gb, reserve_gb=reserve_gb)[0]
 
@@ -1385,7 +1464,8 @@ def screen_rows(
     offered = getattr(pool, "slots", None) if pool is not None else None
     if callable(offered) and todo:
         processes = max(processes, int(offered() or 0))
-    planned = plan([rows[i] for i in todo], processes=processes, chunk_size=chunk_size, book=book)
+    planned = plan([rows[i] for i in todo], processes=processes, chunk_size=chunk_size, book=book,
+                   by_need=pool is not None)
     chunks = [chunk_of(n, [todo[j] for j in c]) for n, c in enumerate(planned)]
     del planned
     batch.chunks = len(chunks)
