@@ -109,6 +109,11 @@ def test_two_streets_read_as_one_bend_keep_their_own_classes(corpus, policies, c
     lets = de.street_lets(s, BY)
     assert lets(LineString(((40, 0), (52, 0)))) is quiet
     assert lets(LineString(((136, 16), (154, 24)))) is busy
+    # The search is worth it only for room on the lines the drive may use.
+    frontage = tuple((e.x1, e.y1, e.x2, e.y2) for e in here.edges if e.cls is EdgeClass.front)
+    for needs, worth in (((), True), (((0.0, 90.0),), quiet and busy), (((190.0, 95.0),), True)):
+        lot = dataclasses.replace(s.lot, driveway_spacing_at=((frontage, "clear", needs),))
+        assert de.worth_trying(s, lot, BY) is worth
 
 
 @pytest.mark.parametrize(

@@ -61,6 +61,7 @@ from __future__ import annotations
 
 import contextlib
 import dataclasses
+import itertools
 from collections.abc import Callable, Sequence
 from typing import Any
 
@@ -297,9 +298,12 @@ def worth_trying(s: Any, lot: Any, by: DriveTry) -> bool:
         lines, answer, needs = got[0], got[1], got[2]
         if answer != driveway_spacing.CLEAR or needs is None or not lines:
             continue
-        path = driveway_spacing.path_of(lines)
-        if lets(path) and driveway_spacing.span_clear((got,), path, driveway_spacing.PASS_APRON_FT):
-            return True
+        # Each stretch of the frontage on a street the drive may use: a bend
+        # between two streets' classes is one frontage, but not all of it is.
+        for may, run in itertools.groupby(lines, key=lambda line: lets(driveway_spacing.path_of((line,)))):
+            path = driveway_spacing.path_of(tuple(run))
+            if may and driveway_spacing.span_clear((got,), path, driveway_spacing.PASS_APRON_FT):
+                return True
     return False
 
 
