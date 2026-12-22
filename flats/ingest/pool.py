@@ -111,6 +111,14 @@ REGROW_SPARE_GB = 0.5
 #: pool kills on the 14 GB laptops in the stretch they were dealt.
 HOG_GB = 3.5
 
+#: Kept free beside each hog in flight, as a share of what it may still reach.
+#: With chunks dealt by memory (:data:`batch.NEED_TIERS_GB`) the hogs run side
+#: by side on one machine, where each used to run beside small lots, and what
+#: they outgrow their booked peaks by adds up. Replayed with every peak 1.6
+#: times last run's, rel23 and rel25 lost 4 and 3 workers without this and
+#: none with it, for 1 to 2% more time.
+HOG_SPARE = 0.45
+
 #: Stands for "no machine yet" among the hog takers while slots set up.
 NO_MACHINE = ""
 
@@ -566,6 +574,7 @@ def run_pool(
         # A slot still setting up has yet to take its own baseline.
         setting_up = sum(1 for x in slots.values() if x.node == node and not x.ready)
         reserve = batch_mod.reserve_for(busy) + MACHINE_RESERVE_GB + setting_up * batch_mod.NEED_BASE_GB + spare_gb
+        reserve += HOG_SPARE * sum(b.need for b in busy if b.need >= HOG_GB)
         offer = offered(node, [x.chunk for x in here])
         heavy = next((k for k, i in enumerate(offer) if waiting[i].heavy), None)
         turn = None if heavy is None else (node, waiting[offer[heavy]].n)
