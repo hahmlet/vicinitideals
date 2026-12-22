@@ -1,4 +1,4 @@
-# 314. Drive spot check: try the mirrored plan before holding a lot YELLOW
+# 318. Drive spot check: try the mirrored plan before holding a lot YELLOW
 
 [Claude] [scan: YES -- toward green; part of the ~430 greens 313 is projected to hold]
 
@@ -15,3 +15,5 @@ After the rel27 read confirms the 313 holds are right, add a re-placement try: m
 (and/or slide the drive along the frontage) and re-check the spot. Down-only safety: a lot
 goes GREEN again only on a plan whose drawn drive passes the spot check.
 Hand-off: ../vicinitideals-worktrees/fg-drive-spot-313.handoff.md.
+
+12-21: lane drive-mirror-318 started off rel27 (renumbered from 314, which the Freddie papers item holds).
