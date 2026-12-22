@@ -111,6 +111,28 @@ def test_the_drive_off_the_front_only_where_the_code_lets_it(corpus, policies, c
         assert de.access(rules, off, edges, front).values["corner_access_street"].value == FRONT_ACCESS
 
 
+def test_the_court_opened_on_the_front_only_where_it_measures_the_quieter(corpus, policies) -> None:  # noqa: F811
+    from flats.geom.street_class import measured_access
+
+    s = _plan(corpus, policies, lane_x=78, at=AT)
+    for ranks, opened in (((1, 2), True), ((2, 1), False), ((1, 1), False), ((None, 1), False)):
+        edges = _corner(*ranks)
+        front = next(e.bearing_deg for e in edges.edges if e.cls is EdgeClass.front)
+        rules = measured_access(_access(s, "lowest_class"), edges, front)
+        got = de.court_on_front(rules)
+        assert (got is not None) is opened
+        if opened:
+            assert got.values["corner_access_street"].value == "lowest_class"
+            assert de.access(rules, de.asked(s.lot, dataclasses.replace(BY, court=True)), edges, front).values == got.values
+            assert de.access(rules, de.asked(s.lot, BY), edges, front) is rules
+            # The busier side street stays shut to the drive.
+            here = dataclasses.replace(s, lot=dataclasses.replace(s.lot, edges=edges), rules=got)
+            assert [ok for _, ok in de._streets(here, BY)].count(True) == 1
+            tried = [w[:2] for w in de._ways(dataclasses.replace(here, rules=rules), ())]
+            assert tried == [("stood elsewhere", ""), ("the court opened on the front street", "court")]
+    assert de.court_on_front(_access(s, "any")) is None
+
+
 # --- which answers, and what wins ---------------------------------------------
 
 
@@ -254,6 +276,8 @@ def test_the_search_asks_the_drive_then_the_doors_then_the_drive_alone(corpus, p
         return None
 
     monkeypatch.setattr(wall_openings, "stood_elsewhere", search)
+    # (The mirrored plan's own turn is tested below.)
+    monkeypatch.setattr(de, "mirrored", lambda s, fitter: None)
     read = []
 
     def doors(clear):

@@ -24,8 +24,10 @@ only. Every later step that may stand the plan
 again is held to the same drive (:func:`keeping`), and every check runs on the
 new spot as on any other.
 
-On a corner lot two more whole screens may follow, each with the search on:
+On a corner lot further whole screens may follow, each with the search on:
 
+* where the front is the quieter street, the court opened straight on it with
+  no lane, the building along the side street (:func:`court_on_front`);
 * the drive charged as a lane off the named front instead of the side street
   (:func:`fronted`), where the code names no street, or names the lowest
   class and the front, its class read, is no busier than the side street
@@ -110,6 +112,8 @@ class DriveTry:
     routed: Callable[[Any, Any], bool] | None = None
     #: The drive charged as a lane off the named front (:func:`fronted`).
     front: bool = False
+    #: The court opened straight on the quieter front (:func:`court_on_front`).
+    court: bool = False
 
 
 def asked(lot: Any, by: DriveTry | None) -> Any:
@@ -205,11 +209,29 @@ def fronted(rules: Any, edges: Any, front: float | None) -> Any | None:
     return dataclasses.replace(rules, values=values)
 
 
+def court_on_front(rules: Any) -> Any | None:
+    """``rules`` with the code's own ``lowest_class`` back, where the front is
+    the quieter street and :func:`flats.geom.street_class.measured_access`
+    sent the drive there as a lane; None elsewhere. The court is then drawn
+    with no lane, its end on a street: the front, the lowest class, by
+    :func:`flats.ingest.quadfit.court_front_feed_lines` (the building along
+    the side street), never the busier side street, which
+    :func:`street_lets` refuses."""
+    held = rules.values.get("corner_access_street")
+    if held is None or held.value != FRONT_ACCESS or getattr(held, "shadowed", None) != "lowest_class":
+        return None
+    values = dict(rules.values)
+    values["corner_access_street"] = dataclasses.replace(held, value="lowest_class", shadowed=None)
+    return dataclasses.replace(rules, values=values)
+
+
 def access(rules: Any, lot: Any, edges: Any, front: float | None) -> Any:
-    """``rules``, or :func:`fronted` of them where ``lot`` asks for the drive
-    off the front and the code lets it."""
+    """``rules``, or :func:`fronted` or :func:`court_on_front` of them where
+    ``lot`` asks for it and the code lets it."""
     by = getattr(lot, "drive_try", None)
-    return (fronted(rules, edges, front) if by is not None and by.front else None) or rules
+    if by is None:
+        return rules
+    return (fronted(rules, edges, front) if by.front else court_on_front(rules) if by.court else None) or rules
 
 
 # --- the plan ----------------------------------------------------------------
@@ -346,8 +368,8 @@ def replaced(
     for i, s in enumerate(out):
         if not may_clear(s) or not worth_trying(s, lot, by):
             continue
-        for way, front, named in _ways(s, fronts(s)):
-            how = dataclasses.replace(by, front=front)
+        for way, off, named in _ways(s, fronts(s)):
+            how = dataclasses.replace(by, front=off == "front", court=off == "court")
 
             def once(here: Any) -> Any | None:
                 with contextlib.nullcontext() if named is None else fronting(named):
@@ -379,20 +401,23 @@ def replaced(
     return out
 
 
-def _ways(s: Any, fronts: Sequence[float]) -> list[tuple[str, bool, float | None]]:
-    """The ways tried, in order: the plan stood elsewhere; its drive a lane
-    off the named front; the owner's other front, each of those again."""
+def _ways(s: Any, fronts: Sequence[float]) -> list[tuple[str, str, float | None]]:
+    """The ways tried, in order: the plan stood elsewhere; the court opened
+    on the quieter front; the drive a lane off the named front; the owner's
+    other front, stood elsewhere and with the lane off it."""
     held = s.rules.values.get("corner_access_street")
     off_front = (
         held is not None and held.value != FRONT_ACCESS
         and fronted(s.rules, s.lot.edges, s.front_deg) is not None
     )
-    ways: list[tuple[str, bool, float | None]] = [("stood elsewhere", False, None)]
+    ways: list[tuple[str, str, float | None]] = [("stood elsewhere", "", None)]
+    if court_on_front(s.rules) is not None:
+        ways.append(("the court opened on the front street", "court", None))
     if off_front:
-        ways.append(("drive off the front street", True, None))
+        ways.append(("drive off the front street", "front", None))
     for f in fronts:
-        ways.append(("the other street named the front", False, float(f)))
-        ways.append(("the other street named the front, drive off it", True, float(f)))
+        ways.append(("the other street named the front", "", float(f)))
+        ways.append(("the other street named the front, drive off it", "front", float(f)))
     return ways[:WAYS_MAX]
 
 
@@ -501,6 +526,6 @@ def spot_checked(
 
 
 __all__ = [
-    "DRIVE_HELD", "DriveTry", "KEY", "RULING", "access", "asked", "clear_of_side", "fronted", "keeping", "may_clear",
+    "DRIVE_HELD", "DriveTry", "KEY", "RULING", "access", "asked", "clear_of_side", "court_on_front", "fronted", "keeping", "may_clear",
     "mirrored", "passes", "replaced", "spot_checked", "stands", "street_lets", "worth_trying",
 ]
