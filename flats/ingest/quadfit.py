@@ -17768,8 +17768,9 @@ def frontage_placed(
 ) -> Screened:
     """``s`` with the parking a street frontage faces measured on its own
     drawing (:func:`kept_facts`), stood elsewhere first where the drawing
-    takes more of a frontage than the code allows and another placement the
-    fit lists does not (:func:`flats.ingest.wall_openings.stood_elsewhere`,
+    takes more of a frontage than the code allows, a later step having moved
+    it there, and another placement the fit lists does not
+    (:func:`flats.ingest.wall_openings.stood_elsewhere`,
     nearest the street first, no worse in anything; rulings.yaml
     ``2026-12-17-judged-at-a-legal-position``; FOLLOWUPS 319).
 
@@ -17782,9 +17783,17 @@ def frontage_placed(
     if s.facts is None or s.facts.parking_frontage_share_pct is None:
         return s
     facts = kept_facts(s)
+    missed = _frontage_missed(s.signed) or (
+        _frontage_missed(s.signed, CheckVerdict.tolerated)
+        and not _one_front_yard(getattr(s, "street_edges", None) or s.lot.edges, s.rules)
+    )
     if facts != s.facts:
         s = _rescreened(s, facts, policy=policy, relief=relief)
-    if fitter is None or _frontage_clear(s, s.drawing or {}):
+    # A plan already over the cap where the fit first put it, or unanswered
+    # there, had its tries (:func:`_screen_aisle`): no search is run for it
+    # again. Of a one-street front yard's, unanswered is only what a later
+    # step might have done (:func:`parking_frontage`).
+    if fitter is None or missed or _frontage_clear(s, s.drawing or {}):
         return s
     # Only a plan the cap alone holds: another spot opens nothing else.
     if any(b.check not in FRONTAGE_CAPS for b in s.signed.binds):
