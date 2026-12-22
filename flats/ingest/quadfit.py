@@ -257,7 +257,7 @@ from flats.ingest.flatter import (
     _no_worse,
     flatter_checked,
 )
-from flats.ingest import door_spot, load_rows, passing_plan, porch, side_drive, stair_slide
+from flats.ingest import court_spot, door_spot, load_rows, passing_plan, porch, side_drive, stair_slide
 from flats.ingest.normalize import zone_for
 from flats.ingest.turned import turned_checked
 from flats.ingest.wall_openings import wall_opening_gap, wall_openings_checked
@@ -12593,6 +12593,13 @@ def _screen_lot_once(
             step_deg=step_deg, roads=roads,
         )
         won = door_spot.court_end_placed(
+            won, lot, fitter, terrain, rules=rules, policy=policy, relief=relief,
+            step_deg=step_deg, roads=roads,
+        )
+        # The court stood clear of every front yard where the drawing stands
+        # it in one (sizer lead 4, PARKING-COURT-FRONT-YARD); the hold is
+        # read again at the end, on the drawing finally kept.
+        won = court_spot.court_yard_placed(
             won, lot, fitter, terrain, rules=rules, policy=policy, relief=relief,
             step_deg=step_deg, roads=roads,
         )
