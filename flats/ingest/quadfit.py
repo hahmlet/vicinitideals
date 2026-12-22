@@ -14206,16 +14206,16 @@ def steps_drive_of(s: Screened, lot: QuadfitLot) -> Callable[[Any], Any] | None:
         def misses(shapes: Sequence[Any]) -> bool:
             return outside(shapes).intersection(avoid).area <= 1e-3
 
-        def shown(shape: Any) -> Any:
+        def shown(shape: Any) -> tuple[Any, ...]:
             route = plan.get(STRIP_ROUTE_KEY) or {}
             ring = _ring_poly(route.get("drive")) if route.get("building") == plan.get("building") else None
-            return None if ring is None or misses((ring,)) else _ring_of_shape(shape)
+            return () if ring is None or misses((ring,)) else (_ring_of_shape(shape),)
 
         if kept(drives) and misses(drives):
-            return outside(drives), wide, shown(drives[0])
+            return outside(drives), wide, *shown(drives[0])
         clear = routed(plan, lot.lot_geom, keep_ft=strip, avoid=avoid.buffer(1.0), **how)
         if clear is not None and kept((clear,)) and misses((clear,)):
-            return outside((clear,)), wide, shown(clear)
+            return outside((clear,)), wide, *shown(clear)
         if kept(drives):
             return outside(drives), wide
         if strip > 0:

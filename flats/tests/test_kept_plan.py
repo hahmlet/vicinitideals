@@ -1,0 +1,182 @@
+"""A fact is read on the plan a lot shows, and the drive shown is the one the
+checks passed (FOLLOWUPS 319).
+
+The audit of 6,857 GREENs (2026-12-21) found facts measured on the fit's first
+placement and never again after a later step stood the plan elsewhere:
+
+* the parking's width along the front, answered 0 unmeasured on a one-street
+  lot: 32E08BC00602 and three more Oregon City lots stood GREEN with 46 to
+  48 ft of parking in the front yard against the 40 ft of 17.16.060.D.1;
+* a lane passed on a slide nobody drew: 156 GREENs;
+* a drive drawn over an end home's front steps where another misses them.
+"""
+
+from __future__ import annotations
+
+import dataclasses
+import json
+from types import SimpleNamespace
+
+import pytest
+import shapely
+
+from flats.fit import kept_plan
+from flats.foundation import settings as foundation_settings
+from flats.foundation.frame import frame
+from flats.ingest import foundation_cap as fc
+from flats.ingest import quadfit as q
+from flats.score.slack import Verdict
+from flats.tests.test_drive_strip_firsttry import COURT, RING, _door, _routed_past_the_doors
+from flats.tests.test_driveway_lot_line import _drawn_gap, _screened
+from flats.tests.test_frontage_caps import OREGON_CITY, _screen
+from flats.tests.test_quadfit_bridge import corpus  # noqa: F401  (fixture)
+from flats.tests.test_round2_rulings import check
+
+pytestmark = pytest.mark.unit
+
+
+def _ring(shape) -> list[list[float]]:
+    return [list(p) for p in shape.exterior.coords]
+
+
+def _drawing(building, court, lane=None) -> dict:
+    return {"fits": True, "building": _ring(building), "court": _ring(court), "lane": lane and _ring(lane)}
+
+
+# --- the shapes a stored drawing gives back ------------------------------------
+
+
+@pytest.mark.parametrize("turn", [0.0, 33.0, 90.0, 200.0])
+def test_the_rows_stand_in_the_court_past_the_standoff(turn: float) -> None:
+    from shapely import affinity
+
+    def at(shape):
+        return affinity.rotate(shape, turn, origin=(0.0, 0.0))
+
+    building, lane = at(shapely.box(0, 0, 80, 25)), at(shapely.box(82, 0, 94, 25))
+    plan = kept_plan.read(_drawing(building, at(shapely.box(20, 25, 94, 72)), lane))
+    assert plan is not None
+    (row,) = kept_plan.parking_rows(plan, paved_ft=60.0, gap_ft=5.0)
+    # Against the lane's outer edge, 60 ft wide, 5 ft off the rear wall.
+    assert row.symmetric_difference(at(shapely.box(34, 30, 94, 72))).area < 1.0
+    approach = kept_plan.approach(plan)
+    assert approach.contains(at(shapely.box(83, -50, 93, 0)))
+
+
+def test_a_court_beside_the_building_is_not_read() -> None:
+    assert kept_plan.read(_drawing(shapely.box(0, 0, 80, 25), shapely.box(60, 0, 120, 40))) is None
+    assert kept_plan.read({**_drawing(shapely.box(0, 0, 80, 25), shapely.box(0, 25, 80, 72)), "fits": False}) is None
+
+
+def test_the_front_yards_paving_is_a_share_of_its_land() -> None:
+    lot, building = shapely.box(0, 0, 100, 150), shapely.box(5, 20, 85, 45)
+    lane = shapely.box(88, 0, 100, 45)
+    front = [(0.0, 0.0, 100.0, 0.0)]
+    assert kept_plan.front_paved_pct(lot, front, building, [lane, None]) == pytest.approx(12.0)
+    # The front drawn in two pieces, one of them a 4 ft turn of a curb.
+    broken = [(0.0, 0.0, 97.0, 0.0), (97.0, 0.0, 100.0, 3.0)]
+    assert kept_plan.front_paved_pct(lot, broken, building, [lane]) == pytest.approx(12.0)
+    assert kept_plan.front_paved_pct(lot, front, shapely.box(5, 0, 85, 25), [lane]) is None
+
+
+# --- the parking a street frontage faces ----------------------------------------
+
+
+def test_a_plan_left_where_it_was_first_put_reads_the_same_again(corpus) -> None:  # noqa: F811
+    s = _screen(corpus, "oregon_city", "R-5", OREGON_CITY, 140.0, 200.0, "through")
+    again = q.kept_facts(s)
+    assert again.parking_frontage_run_ft == pytest.approx(s.facts.parking_frontage_run_ft, abs=0.3)
+    assert again.parking_frontage_share_pct == pytest.approx(s.facts.parking_frontage_share_pct, abs=0.3)
+
+
+def _one_street(corpus, width: float, depth: float):  # noqa: F811
+    from flats.designs.model import load_catalog
+    from flats.ingest.quadfit import lot_from_row, screen_lot
+    from flats.score import relief, slack
+    from flats.tests.test_fire import bridge_row
+
+    x0, y0 = OREGON_CITY
+    edges = [[x0, y0, x0 + width, y0, "F"], [x0 + width, y0, x0 + width, y0 + depth, "S"],
+             [x0 + width, y0 + depth, x0, y0 + depth, "R"], [x0, y0 + depth, x0, y0, "S"]]
+    whole = shapely.box(x0, y0, x0 + width, y0 + depth)
+    row = bridge_row(
+        jurisdiction="oregon_city", zone="R-5", edges_json=json.dumps(edges), front_bearings_json="[0.0]",
+        frontage_ft=width, lot_width_ft=width, lot_depth_ft=depth, area_sqft=width * depth,
+        wkb=shapely.to_wkb(whole.buffer(-0.01)), lot_wkb=shapely.to_wkb(whole), driveway_spacing="clear",
+    )
+    (s,) = screen_lot(
+        lot_from_row(row, corpus.layers), load_catalog().active(), rules=corpus, policy=slack.load_policy(),
+        relief=relief.load_policy(), step_deg=30.0,
+    )
+    return s
+
+
+def test_a_one_street_lot_is_measured_on_the_plan_it_shows(corpus) -> None:  # noqa: F811
+    s = _one_street(corpus, 140.0, 200.0)
+    assert s.fit.fits and s.facts.parking_frontage_run_ft == pytest.approx(0.0)
+    # The same plan turned along the street, its court beside the building and
+    # facing the street, 47 ft of it, as 32E08BC00602 stood.
+    x0, y0 = OREGON_CITY
+    turned = _drawing(
+        shapely.box(x0 + 10, y0 + 30, x0 + 35, y0 + 110), shapely.box(x0 + 35, y0 + 17, x0 + 82, y0 + 91)
+    )
+    moved = q.kept_facts(dataclasses.replace(s, drawing=turned))
+    assert moved.parking_frontage_run_ft == pytest.approx(42.0, abs=1.5)
+    assert not q._frontage_clear(s, turned)
+
+
+def test_no_green_shows_more_parking_in_the_front_yard_than_the_cap(corpus) -> None:  # noqa: F811
+    for width in (75.0, 95.0, 120.0):
+        s = _one_street(corpus, width, 220.0)
+        if s.signed.colour.value != "green":
+            continue
+        assert q._frontage_clear(s, s.drawing), width
+        assert check(s.signed, "parking_frontage_width").verdict is Verdict.passes, width
+
+
+# --- the drive drawn where it was passed -----------------------------------------
+
+
+def test_a_lane_that_clears_the_line_only_slid_is_drawn_slid(corpus, monkeypatch) -> None:  # noqa: F811
+    # 108 ft wide: 5 ft of side yard, the 80 ft pod, a 12 ft lane and 6 ft
+    # off the line all fit, so the plan is drawn with the 6 ft.
+    lot = [(0, 0), (108, 0), (108, 220), (0, 220)]
+    s = _screened(corpus, lot, ["F", "S", "R", "S"])
+    assert _drawn_gap(s) + 0.1 >= 6.0
+    monkeypatch.setattr(q, "driveway_lot_line_placed", lambda s, *a, **k: s)
+    first = _screened(corpus, lot, ["F", "S", "R", "S"])
+    # The picture alone moved.
+    assert first.signed.colour is s.signed.colour
+
+
+# --- the drive drawn clear of the steps ------------------------------------------
+
+
+def _over_the_steps(front_ft: float):
+    s, lot_, lot = _routed_past_the_doors(front_ft)
+    # A strip route along the door faces, as the strip's own search drew it.
+    along = shapely.box(-10.0, -12.0, 100.0, 0.0)
+    s.drawing[q.STRIP_ROUTE_KEY] = {"building": s.drawing["building"], "drive": _ring(along)}
+    st = foundation_settings.load()
+    fr = frame(RING, ((-50.0, -front_ft, 150.0, -front_ft),))
+    doors = SimpleNamespace(doors=[_door("front", 20.0, 2), _door("front", 60.0, 2)])
+    room = fc.stair_room_of(
+        fr, doors, st, lot=lot, court=_ring(COURT), lane=None, standoff_ft=5.0, beside=False,
+        drive=q.steps_drive_of(s, lot_),
+    )
+    return room, along
+
+
+def test_the_drive_shown_is_the_one_that_misses_the_steps() -> None:
+    room, along = _over_the_steps(24.0)
+    assert [h for h in room["hits"] if h["hits"] == fc.DRIVE] == []
+    ring = shapely.Polygon(room[fc.DRIVE_RING])
+    steps = shapely.union_all([shapely.box(x - 3.0, -4.4, x + 3.0, 0.0) for x in (20.0, 60.0)])
+    assert along.intersection(steps).area > 1.0
+    assert ring.intersection(steps).area <= 1e-3
+
+
+def test_with_no_way_round_the_steps_the_drawing_is_left() -> None:
+    room, _ = _over_the_steps(14.0)
+    assert fc.DRIVE_RING not in room
+    assert any(h["hits"] == fc.DRIVE for h in room["hits"])
