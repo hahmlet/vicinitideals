@@ -101,3 +101,23 @@ def test_affordable_units_suggest_then_apply(logged_in_page: Page, base_url: str
     assert page.locator(f'{_PANEL} [data-testid="affordable-toggle"]').is_checked()
     assert page.locator(f'{_PANEL} [data-testid="affordable-water"]').input_value() == "12000"
     assert "Applied" in page.locator(f'{_PANEL} [data-testid="affordable-status"]').inner_text()
+
+
+def test_settings_show_eugenes_program_beside_portlands(logged_in_page: Page, base_url: str) -> None:
+    """FOLLOWUPS 305: Settings → Organization → Affordable Units lists
+    Eugene's program (its own sources, no Portland water/sewer discount)
+    beside Portland's. Look only; nothing is saved."""
+    page = logged_in_page
+    page.goto(f"{base_url}/settings/organization", wait_until="domcontentloaded")
+    if page.locator("#affordable-settings").count() == 0:
+        # The program tables are shown to organization admins only; the
+        # API test checks them as an admin.
+        pytest.skip("affordable settings are admin-only; test user is not an org admin")
+    eugene = page.locator('.aff-rule[data-rule="eugene_lirhpte"]')
+    portland = page.locator('.aff-rule[data-rule="portland_nplte"]')
+    eugene.wait_for(state="attached", timeout=10_000)
+    text = eugene.text_content() or ""
+    assert "Eugene" in text and "RAMP" not in text
+    assert eugene.locator('[data-testid="aff-limit-2"]').input_value() in ("1329", "1329.0") or (
+        "Your organization's values" in text)
+    assert "RAMP" in (portland.text_content() or "")

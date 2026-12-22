@@ -42,7 +42,27 @@ is refused for the run and named in the log and `meta.json` (`batch.pool.refused
    Every 5 s each slot says, beside its running chunk (its `meter` concurrency group),
    what it holds of its own, what its machine has free and how many lots of its chunk
    are done. A running chunk counts only what it may still grow into, so a laptop is
-   not held to half its memory by counting its running chunks twice.
+   not held to half its memory by counting its running chunks twice. Booked peaks and
+   what a slot holds are both the whole resident set (until 2026-12-22 the second left
+   out the shared libraries, 0.16 GB a slot booked twice). What is kept free did not
+   change: 2 GB a machine, 1 to 3 GB for its chunks, 1.15x on last run's peaks; beside
+   hogs in flight, and for one about to start beside other work, 45% of what each may
+   reach is now kept as well (`pool.HOG_SPARE`),
+   since hogs run side by side.
+   How the slots are kept busy (FOLLOWUPS 320; rel22 to rel25 worked 14 to 20 of 29):
+   - **Lots are dealt with lots of about their own memory** (`batch.NEED_TIERS_GB`), so
+     one big lot no longer books the 49 small ones beside it at its own peak.
+   - **A big chunk that does not fit yet no longer stops the ones behind it.** One may
+     pass if it is not expected to put the big one off. Once the chunks that were in
+     flight when it was first held have ended, nothing more is started there until it
+     fits, so it gets its turn however wrong the booked times are.
+   - **Idle slots hand their memory back.** A slot idle for a minute is sent home if
+     what it holds (about 1 GB) lets a waiting chunk start; one slot always stays. It is
+     made again (15 to 35 s) when every slot works and another chunk would fit.
+     `meta.json` `batch.pool` has `slots_retired`, `slots_made_again` and
+     `busy_slots_by_machine`.
+   - **Do not lend the 14 GB laptops more than 8 slots**: replays with 10 were no faster,
+     as each slot holds about 1 GB before its first lot.
 6. **Tail copies are cross-checks.** At the end of a run a chunk running 3x its
    booked cost (and 2+ minutes) is started again on an idle machine; the first
    copy is kept, the second compared, and any difference fails the run.

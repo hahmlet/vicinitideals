@@ -308,6 +308,56 @@ def test_a_heavy_chunk_that_must_wait_holds_back_the_heavy_chunks_behind_it() ->
     assert started == [0, 1, 2]
 
 
+def _timed(n: int, need: float, seconds: float, solo: bool = False) -> batch.Chunk:
+    return batch.Chunk(n, [(n, {})], need, solo, [need], [seconds])
+
+
+def test_a_heavy_chunk_that_does_not_put_off_the_one_that_waits_passes_it() -> None:
+    # FOLLOWUPS 320: 20 GB free, a giant 1,000 s from its end and a short chunk 100 s from its own,
+    # each at its peak; 18 GB waits for the short one.
+    giant = batch.InFlight(6.0, 6.0, True, left_s=1000.0)
+    short = batch.InFlight(3.0, 3.0, True, left_s=100.0)
+    waits = _timed(0, 21.0, 300.0)
+    at = dict(free_gb=22.0, idle_gb=1.0)
+    assert batch.choose([waits, _timed(1, 3.0, 90.0)], [giant, short], **at) == 1  # done by then
+    assert batch.choose([waits, _timed(1, 3.0, 900.0)], [giant, short], **at) is None  # in its way then
+    # one that never fits beside the giant waits for it, whatever runs meanwhile
+    assert batch.choose([_timed(0, 26.0, 300.0), _timed(1, 3.0, 900.0)], [giant, short], **at) == 1
+    # a chunk whose time is not known, waiting or in flight, holds back as before
+    assert batch.choose([waits, _chunk(1, 3.0)], [giant, short], **at) is None
+    assert batch.choose([waits, _timed(1, 3.0, 90.0)], [giant, replace(short, left_s=None)], **at) is None
+
+
+def test_a_lot_to_run_alone_holds_back_only_the_chunks_that_outlast_the_heavy_ones() -> None:
+    giant = batch.InFlight(6.0, 6.0, True, left_s=1000.0)
+    alone = _timed(0, 3.0, 300.0, solo=True)
+    assert batch.choose([alone, _timed(1, 3.0, 900.0)], [giant], free_gb=60.0) == 1
+    assert batch.choose([alone, _timed(1, 3.0, 1100.0)], [giant], free_gb=60.0) is None
+
+
+def test_how_long_a_chunk_has_left() -> None:
+    chunk = batch.Chunk(0, [(i, {}) for i in range(3)], 1.0, costs=[100.0, 20.0, 5.0])
+    assert chunk.seconds_left() == 125.0
+    assert chunk.seconds_left(1, since=10.0) == 15.0
+    assert chunk.seconds_left(2, since=400.0) == 100.0  # outran its booking: a quarter as long again
+    assert _chunk(0, 1.0).seconds_left() is None
+
+
+def test_lots_are_dealt_with_lots_of_their_own_memory() -> None:
+    rows = [_row(f"s{k}", 0.1) for k in range(60)] + [_row("big", 0.1), _row("mid", 0.1), _row("giant", 0.1)]
+    book = batch.LotBook(None, {r["TLID"]: (0.1, 10.0, 1024.0) for r in rows})
+    book.entries["big"] = (0.1, 30.0, 6 * 1024.0)
+    book.entries["mid"] = (0.1, 40.0, 2.2 * 1024)
+    book.entries["giant"] = (0.1, 5000.0, 1024.0)
+    dealt = [[rows[i]["TLID"] for i in c] for c in batch.plan(rows, processes=1, chunk_size=50, book=book, by_need=True)]
+    assert dealt[:3] == [["giant"], ["big"], ["mid"]]
+    assert sorted(sum(dealt, [])) == sorted(r["TLID"] for r in rows)
+    assert [len(c) for c in dealt[3:]] == [50, 10]
+    # a run on one machine deals them as it did, costliest first
+    plain = batch.plan(rows, processes=1, chunk_size=50, book=book)
+    assert [rows[i]["TLID"] for i in sum(plain, [])][:3] == ["giant", "mid", "big"]
+
+
 def test_light_chunks_pass_a_heavy_chunk_that_waits_for_memory() -> None:
     started, _, _ = _simulate([6.0, 6.0, 0.8, 0.8, 0.8], slots=3, total=12.0, ticks=[4, 4, 1, 1, 1])
     assert started.index(1) > started.index(2)

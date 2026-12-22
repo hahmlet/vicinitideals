@@ -32,6 +32,10 @@ fund then counts against what the loan is owed. The waterfall and the
 equity series apply it (``fund_paying_interest``); the cash flow engine
 books no release for such a fund.
 
+A tax escrow held with a loan (FOLLOWUPS 285, Steph 2026-12-19) sits in
+the same family: ``CapitalModule.source["tax_escrow"]``, read by
+``read_tax_escrow`` below.
+
 Pure: settings and arithmetic only. The cash flow engine does the writing.
 """
 from __future__ import annotations
@@ -89,6 +93,109 @@ def read_reserve_fund(source: dict | None) -> ReserveFund | None:
         pays_interest=raw.get("pays_interest") in (True, 1, "1", "true", "on"),
     )
     return fund if fund.as_dict() else None
+
+
+TAX_ESCROW_SUFFIX = " — Tax Escrow"
+TAX_ESCROW_RELEASE_SUFFIX = " — Tax Escrow handed back"
+MAX_TAX_RATE_PCT = Decimal("10")
+MAX_RELEASE_MONTH = 600
+
+
+@dataclass(frozen=True)
+class TaxEscrow:
+    """Property tax set aside at closing until the property's tax exemption
+    is granted (FOLLOWUPS 285; Steph 2026-12-19). In all four Freddie
+    precedents the nonprofit exemption was still pending at closing and the
+    bonds raised a Tax Escrow covering a few months of full taxes; what it
+    holds comes back to the borrower once the exemption is granted (it is
+    expected to reach back to the closing date).
+
+    Settings live on the loan whose proceeds raise it,
+    ``CapitalModule.source["tax_escrow"]``::
+
+        {"months": 6, "tax_rate_pct": 1.0, "released_month": 12, "no_tax": true}
+        {"amount": 49517}          # a set dollar amount (wins when given)
+
+    * ``months``: months of the yearly property tax the property would pay
+      without the exemption. That yearly tax is the lender's own figure when
+      the loan's lender settings carry one (``underwriting.
+      property_tax_annual``), else the property's own property tax lines
+      (what the OM says it pays today), else ``tax_rate_pct`` percent of the
+      purchase price.
+    * ``released_month``: months after the loan starts when the exemption is
+      granted and the escrow comes back. Blank: when the loan is paid off
+      (sale or refinance), which is also the latest it can come back.
+    * ``no_tax``: the exemption reaches back to closing, so the property
+      pays no property tax (Steph's ruling: these deals carry it at $0). Its
+      property tax lines stay on the deal, as what it would pay, but are
+      left out of the cash flow and every NOI the loans are sized on. Off
+      (the default): the tax stays as the deal carries it.
+    * ``exempt_share_pct`` (with ``no_tax``; Steph 12-20): the exemption covers
+      only this percent of the tax, the share of homes rented to qualifying
+      households (Crenshaw OS p.32: pro rata to tenants at or below 80% of
+      area median income; 71.2% at closing). The rest is charged. Blank or
+      100: the whole tax is exempt (today's behaviour).
+
+    No block = no escrow. The escrow pays nothing out and comes back whole.
+    """
+    months: Decimal | None = None
+    tax_rate_pct: Decimal | None = None
+    amount: Decimal | None = None
+    released_month: int | None = None
+    no_tax: bool = False
+    exempt_share_pct: Decimal | None = None
+
+    @property
+    def exempt_share(self) -> Decimal:
+        """The fraction of the property tax the exemption covers (1 = all)."""
+        if not self.no_tax:
+            return ZERO
+        return self.exempt_share_pct / Decimal("100") if self.exempt_share_pct is not None else Decimal("1")
+
+    def as_dict(self) -> dict:
+        """The set keys only, as plain numbers (what the loan stores)."""
+        out: dict = {k: float(v) for k in ("months", "tax_rate_pct", "amount")
+                     if (v := getattr(self, k)) is not None}
+        if (out or self.no_tax) and self.released_month is not None:
+            out["released_month"] = self.released_month
+        if self.no_tax:
+            out["no_tax"] = True
+            if self.exempt_share_pct is not None:
+                out["exempt_share_pct"] = float(self.exempt_share_pct)
+        return out
+
+    @property
+    def sized(self) -> bool:
+        """True when it can hold something: a set amount, or months."""
+        return self.amount is not None or self.months is not None
+
+    def size(self, *, yearly_tax: Decimal) -> Decimal:
+        """Dollars to hold: the set amount, else months of the yearly tax."""
+        if self.amount is not None:
+            return self.amount
+        if self.months is None or yearly_tax <= ZERO:
+            return ZERO
+        return yearly_tax * self.months / Decimal("12")
+
+
+def read_tax_escrow(source: dict | None) -> TaxEscrow | None:
+    """Read ``source["tax_escrow"]``; None when nothing usable is set."""
+    raw = (source or {}).get("tax_escrow")
+    if not isinstance(raw, dict):
+        return None
+    months, rate, amount = _dec(raw.get("months")), _dec(raw.get("tax_rate_pct")), _dec(raw.get("amount"))
+    released = _dec(raw.get("released_month"))
+    share = _dec(raw.get("exempt_share_pct"))
+    escrow = TaxEscrow(
+        months=months if months is not None and ZERO < months <= MAX_MONTHS else None,
+        tax_rate_pct=rate if rate is not None and ZERO < rate <= MAX_TAX_RATE_PCT else None,
+        amount=amount if amount is not None and amount > ZERO else None,
+        released_month=(int(released) if released is not None and released == released.to_integral_value()
+                        and 0 < released <= MAX_RELEASE_MONTH else None),
+        no_tax=raw.get("no_tax") in (True, 1, "1", "true", "on", "yes"),
+        exempt_share_pct=share if share is not None and ZERO <= share < Decimal("100") else None,
+    )
+    return escrow if escrow.sized or escrow.no_tax else None
 
 
 def fund_paying_interest(source: dict | None, par: Decimal) -> Decimal:

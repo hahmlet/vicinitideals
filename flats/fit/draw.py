@@ -287,9 +287,9 @@ def _farthest(
     return out
 
 
-#: Largest box-by-point array :func:`_box_distance` builds at once (about
-#: 16 MB of float64 per temporary).
-BOX_DISTANCE_BLOCK_CELLS = 2_000_000
+#: Largest box-by-point array :func:`_box_distance` builds at once: what a
+#: processor's cache holds (2,000,000 until 2026-12-21, FOLLOWUPS 289).
+BOX_DISTANCE_BLOCK_CELLS = 1 << 15
 
 
 def _box_distance(
@@ -301,6 +301,10 @@ def _box_distance(
     :data:`BOX_DISTANCE_BLOCK_CELLS` elements: the frontmost search hands in
     every hit on a big lot, and one array for all of them killed a 6.5 acre
     lot's worker for memory (2S102BD00100, FOLLOWUPS 147). Same answer.
+
+    ``np.hypot`` is slow, so it is asked only of the points whose squared
+    distance is the least, or so near the least (a million millionth, far
+    more than either arithmetic rounds by) that it might be the nearest.
     """
     px, py = pts[None, :, 0], pts[None, :, 1]
     out = np.empty(len(x0), dtype=float)
@@ -309,7 +313,10 @@ def _box_distance(
         e = s + step
         dx = np.maximum(np.maximum(x0[s:e, None] - px, 0.0), px - x1[s:e, None])
         dy = np.maximum(np.maximum(y0[s:e, None] - py, 0.0), py - y1[s:e, None])
-        out[s:e] = np.hypot(dx, dy).min(axis=1)
+        square = dx * dx + dy * dy
+        box, near = np.nonzero(square <= square.min(axis=1)[:, None] * (1 + 1e-12))
+        first = np.searchsorted(box, np.arange(len(square)))
+        out[s:e] = np.minimum.reduceat(np.hypot(dx[box, near], dy[box, near]), first)
     return out
 
 
@@ -646,8 +653,8 @@ def _ways(
     if fitter is not None:
         masks = fitter.court_masks(grid, d_cells, w_cells, over_ft)
     else:
-        w = grid._windows(d_cells, w_cells)
-        masks = None if w is None else (w == d_cells * w_cells,) * 2
+        inside = grid.windows(d_cells, w_cells)
+        masks = None if inside is None else (inside, inside)
     if masks is None:
         return None
     return {(low, left): masks[0 if low else 1] for low in (True, False) for left in (True, False)}

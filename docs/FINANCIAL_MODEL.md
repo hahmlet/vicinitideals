@@ -518,6 +518,8 @@ Let:
 
 The gap-fill invariant is: **perm principal + fixed sources = TPC + construction IO + lease-up DS shortfall + operating reserve**.
 
+**Two or more gap-fill loans** (FOLLOWUPS 315). The loans size in stack order, and `fixed` for each one includes the gap-fill loans already sized ahead of it in the same pass (`_earlier_gap_fillers`). The first fills what it can (all of the gap, unless its DSCR or LTV test binds); the next fills only what is left, often nothing. Before, `fixed` skipped every auto-sized source, so each loan filled the whole gap and sources came out at twice the uses.
+
 Writing each term as a fraction of `P`:
 > `P + fixed = TPC + P·f_c + (P·f_m·L − I_lu·L) + P·f_m·R`
 > `P − P·f_c − P·f_m·(L + R) = TPC − fixed − I_lu·L`
@@ -1129,10 +1131,11 @@ lender, and the rates are settings. Engine `app/engines/loan_fees.py`.
 | Key | Values | Default |
 |---|---|---|
 | `label` | text | "Annual fee" |
-| `rate_pct` | percent a year, > 0 (capped at 25) | — (no rate = no fee) |
-| `basis` | `outstanding` (balance at the start of the month), `original` (face amount) | `outstanding` |
+| `rate_pct` | percent a year, ≥ 0 (capped at 25); 0 only with `min_annual` (a flat fee) | — (no rate = no fee) |
+| `basis` | `outstanding` (balance at the start of the month), `original` (face amount), `all_bonds` (FOLLOWUPS 316: the face of every loan in the deal outstanding that month and not marked taxable, e.g. an issuer fee of 5 bp of all series, at least $5,000, 4252 Crenshaw OS p.179; enter it on one loan; sizing and the coverage outputs read it as `original`) | `outstanding` |
 | `counts_in_coverage` | true / false | true |
 | `applies` | `always`, `until_conversion`, `from_conversion`: read only on a loan that converts (§2.31) | `always` |
+| `min_annual` / `max_annual` | dollars a year (FOLLOWUPS 309): the month's charge is held between a twelfth of each, e.g. an issuer fee of 1.5 bp, at least $500, never over $10,000. A floor above the cap drops the floor. The loan's sizing keeps the plain rate, and so does the every-year coverage layout (it is drawn on a stand-in $1M, where a dollar bound has no meaning). A rate of 0 with a floor is a **flat yearly fee** (FOLLOWUPS 316: a trustee's $4,500 a year): paid a twelfth a month, whatever the balance; it does not change the loan's size; a cap on it is dropped | none |
 
 **Defaults change nothing.** No list, or an empty one, charges nothing and
 never enters the fee math; the DBC rebuild and every engine test pass
@@ -1364,7 +1367,7 @@ All default to today's behaviour: a loan without them is paid exactly as
 | `share_of: "pool"` | `share_pct` is a share of the month's WHOLE leftover cash, shared with the other pool loans: this loan may take up to `pool × share − what was already paid ahead of it this month`. Default: a share of the cash reaching the loan |
 | `pays: "interest"` | only interest is paid from cash; principal is repaid at sale. Default: interest, then principal |
 | `cumulative: false` | interest not paid in its month lapses. Default true: it builds up and is caught up |
-| `fee_after` | `{label, annual_amount, growth_pct, growth_years, cumulative}`: a yearly fee paid right behind this loan and ahead of the next one. A twelfth of the year's amount is due each month from the month the loan funds; it grows `growth_pct` a year (for `growth_years` years; blank = every year). An unpaid month lapses unless `cumulative` |
+| `fee_after` | `{label, annual_amount, growth_pct, growth_years, cumulative, revenue_pct}`: a yearly fee paid right behind this loan and ahead of the next one. A twelfth of the year's amount is due each month from the month the loan funds; it grows `growth_pct` a year (for `growth_years` years; blank = every year). `revenue_pct` (FOLLOWUPS 309, at most 25) adds that percent of the month's effective gross income, e.g. a property manager's 1% incentive fee; with no amount the fee is only that percent. An unpaid month lapses unless `cumulative` |
 
 **The pool.** The month's leftover cash (after scheduled debt service and,
 in the waterfall, found money) is fixed before any junior is paid. Each pool
@@ -1400,6 +1403,46 @@ statement: sources and uses to the cent, the last junior piece sized by the
 engine to the document's amount, the senior bonds' payments by year, and
 the junior payment order. The statement does not disclose rents, Freddie's
 fee rates or the junior coupons; those are labelled assumptions in the test.
+`tests/engines/test_os_rebuilds.py` (FOLLOWUPS 308) does the same for the
+other three: Elliot Baymeadows (Jacksonville, 7/2025, 75% share, tender in
+year 10), Evergreen Heights (San Jose, 9/2026, 85% share, interest-only
+bullet) and Paddock Club & Fairways (Columbia SC, 3/2025, two properties
+entered as one). All three match to the cent: every use, the Class A
+discount, Class B sized to its par (part of it issued in kind for the
+purchase rights), the senior payments by bond year and the balance owed when
+the ten years end. Entering a long bond with a short sinking fund: give the
+amortizing phase a long term (the bond's), or the remaining balance falls due
+as a scheduled payment at the end of the phase. Entered since FOLLOWUPS 309:
+the property manager's 1% incentive fee paid from Available Cash Flow
+(Elliot, behind Class A, paid in full; Paddock, with the asset manager fee
+behind the Subordinate Bonds, which at the assumed rents take the whole
+share) and Paddock's issuer fee floor and cap (1.5 bp of $67M is $10,050; it
+pays $10,000). Not entered: the incentive fee's $2,500 a month floor with the
+management fee, which never binds at these rents. The ready-made bond
+templates pay the senior bonds monthly (Steph 12-20: in the precedents the
+borrower pays the servicer monthly and the holders are paid twice a year from
+those deposits; twice a year stays an option on the loan). Twice-yearly
+payments left the junior pool short in those months: a month whose leftover
+cash is negative gives the pool nothing rather than netting against the
+other months. The rebuilds keep the holders' twice-yearly schedule because
+they check it by bond year. A sixth Freddie closing,
+Clipper Cove (Boynton Beach FL, 5/2026, from Steph's EMMA download 12-20),
+joins the same test and matches the same way: interest only until its first
+of three sinking fund dates, a $52,035,000 balloon, Class B sized to its par
+with $7,000,000 issued in kind, the 0.5% incentive fee behind Class A and
+the $200,000 administrator fee behind Class B. Its share of Available Cash
+Flow is not printed (75% assumed).
+
+A fifth rebuild (`tests/engines/test_os_rebuild_nyc_pact.py`) checks the first
+closing with a large taxable series: NYC HDC Housing Impact Bonds 2025 C/D
+(PACT Metro North and Ocean Hill/Stuyvesant Gardens, Freddie Mac standby
+enhancement on about 90% of each property's loans). Each loan entered at its
+printed all-in rate with the 0.20% servicing fee on original principal as a
+yearly fee: five years of interest, then the forty-year level payment, the
+flat fee, the balance at the sale, and the $2,943,589 Revenue Account deposit
+(one month's interest plus one level payment) all match. The statement
+discloses no budget, rents or tax credit equity, so only the loans are checked. Paddock's printed uses foot
+one dollar over its printed sources; the rebuild carries the dollar.
 
 ### 2.22 Limits across all the loans together (Dec 2026, FOLLOWUPS 285)
 
@@ -1527,8 +1570,29 @@ the yearly fees; the lender tests them at the rate plus the fees plus 2%
 monthly. The rest of the stack is the first template's, unchanged. Every
 figure is a placeholder (Freddie does not publish its fee levels). On the
 same OM the floating senior comes out smaller than the fixed one (tested at
-6.05% against 5.25%) and the sponsor piece fills the difference. Tests:
-`tests/api/test_bond_variable_template.py`.
+6.05% against 5.25%) and the sponsor piece fills the difference. Both acquisition templates (the first and the third) hold six months of
+property tax (the OM's own tax line, else 1% of the price) in a tax escrow
+on the senior bonds, handed back twelve months in, with the exemption taken
+to reach back to closing, so the deal pays no property tax (2.33; a
+placeholder). Tests: `tests/api/test_bond_variable_template.py`.
+
+**The template's own hold** (FOLLOWUPS 304). The engine models the deal over
+the term of its initial financing, not what happens after it (Steph
+12-20). A template may set `template_json.hold_years` (whole years, 1-40):
+"Build the deal" then lays the timeline so closing to the end of the hold is
+that many years (`app/services/om_build.timeline_specs`: the stabilized
+years take what the steps between closing and them leave, at least one
+year). Without it the organization's usual timeline is used (five years by
+default), as before. Both acquisition bond templates set 10, the bonds'
+term; the new-construction template sets 12, its bonds' term (issued at
+closing, so pre-development, building and lease-up come out of the 12
+years). A deal made on the New Deal form (or from an OM without the
+one-click build) with such a template gets the same length on its seeded
+stabilized step (`om_build.fit_seeded_hold`, with the deal type's default
+steps between), and the timeline step keeps it when a sale is picked and no
+stabilized length is typed; seeded without a template it is five years, as
+before. Changing the building or lease-up length afterwards moves the sale.
+A template saved from a deal does not carry it.
 
 **A template on the New Deal form.** `POST /ui/deals/create` applies the
 picked template before the default GP/LP equity is added (a template with
@@ -2374,6 +2438,99 @@ does not travel into a lender preset or a saved template.
 - Money moves only through a loan marked this way. Grants, deferred fees
   and typed equity stay on their own property.
 
+### 2.33 A tax escrow held until the tax exemption is granted (Dec 2026, FOLLOWUPS 285)
+
+Steph's pick 12-19 (the item parked since 12-17). All four Freddie
+precedents closed with the nonprofit property tax exemption still pending,
+and the bonds raised a Tax Escrow covering a few months of full taxes until
+it was granted (4252 Crenshaw three months; Evergreen Heights eight). The
+exemption is expected to reach back to the closing date, so what the escrow
+holds comes back to the borrower.
+
+**Setting** (`source.tax_escrow` on the loan whose proceeds raise it; read by
+`app/engines/reserve_fund.read_tax_escrow`, beside the reserve fund of 2.28):
+
+- `months`: months of the yearly property tax the property would pay
+  without the exemption. That yearly tax is the lender's own figure when the
+  loan's lender settings carry one (`underwriting.property_tax_annual`,
+  2.18: Freddie sizes on full taxes), else `tax_rate_pct` percent of the
+  purchase price (the acquisition cost lines).
+- `amount`: a set dollar amount instead (wins when given).
+- `released_month`: months after the loan starts when the exemption is
+  granted and the escrow comes back. Blank: when the loan is paid off.
+- `no_tax` (FOLLOWUPS 304): the exemption reaches back to closing, so the
+  property pays no property tax (Steph's ruling for these deals: $0).
+- `exempt_share_pct` (with `no_tax`; Steph 12-20, from the EMMA documents):
+  the exemption covers only this percent of the tax, the share of homes
+  rented to qualifying households (Crenshaw OS p.32: pro rata to tenants at or
+  below 80% of area median income, 71.2% at closing; Evergreen p.31). The rest
+  is charged: each property tax line is computed at (100 - share)% of itself,
+  in the cash flow and in every NOI a loan is sized on; the stored lines are
+  unchanged. Blank or 100: none is charged (as before).
+
+No block, or no months, no amount and no `no_tax`: nothing changes.
+
+**The yearly tax, in order** (FOLLOWUPS 304): the lender's own figure, else
+the property's own property tax lines (what the OM says it pays today, a
+year, active when stabilized), else `tax_rate_pct` percent of the price.
+
+**No property tax** (`no_tax`, FOLLOWUPS 304). When any loan on a property
+holds a tax escrow with `no_tax`, `_compute_project_cashflow` leaves the
+property's property tax lines out of the expense lines it computes with, so
+they are charged in no month and in no NOI a loan is sized on (the lender's
+NOI included, unless its own tax figure is set). The lines stay on the deal,
+as what the property would pay, and still size the escrow. The legacy scalar
+`property_tax_annual` (set only through the API) is not affected.
+
+*Only where a program is known* (Steph 12-20, FOLLOWUPS 307). The lines come
+out only when one of the organization's exemption programs (section 5.4)
+covers the property's city (`_known_program_covers`: the city recorded on
+its opportunity, else the one its address names; a program without
+`places` covers everywhere). In a known city no program covers (Willamette
+Pointe in Woodburn) the deal pays its tax and says why, naming the cities
+with a program, in the escrow line's note and first among the exemption
+panel's warnings. A property whose city is unknown is taken as covered, as
+before. On Willamette Pointe ($28,125 tax) the fixed-rate senior bonds go
+from $3,945,000 to $3,605,000.
+
+**Engine** (`app/engines/cashflow.py`): `_write_tax_escrow_lines` writes a
+cost line "<loan> — Tax Escrow" at the loan's start, before sizing, so the
+sources are sized to raise it (its size does not follow the loan's, so one
+write a pass is enough). `_release_tax_escrows` books it all coming back
+("<loan> — Tax Escrow handed back", detail `tax_escrow_released`) in the
+month the exemption is expected, never later than the month the loan is
+paid off (`_payoff_row`: replaced, refinanced, else the sale), which is also
+when it comes back with no month typed. On a loan several properties share,
+a percent of the price is each property's own; a set amount and the
+lender's figure are one figure for the loan, split by each property's share
+of it (a change in the split asks Calculate for another pass).
+
+**Example** (`tests/engines/test_tax_escrow.py`): six months of tax at 1% of
+a $2.5M price is a $12,500 cost line; the senior, sized by its own tests,
+does not move, the gap-filling junior grows by $12,500, and $12,500 comes
+back twelve months in. With a $25,000 tax line and `no_tax`, the escrow is
+six months of that tax ($12,500), no tax is charged, and the senior grows
+on the larger NOI. The two acquisition bond templates (2.23) carry it on
+the senior bonds as a placeholder (six months of the OM's tax, else 1% of
+the price, back after twelve, `no_tax`): $15,600 on an OM showing $31,200
+of tax. Churchill Village (Eugene, $24.5M, tax $204,124; FOLLOWUPS 304):
+escrow $102,062, no tax charged, senior bonds $19,025,000 against
+$16,555,000 with the tax.
+
+**Form and outputs:** the loan drawer, "A tax escrow until the tax exemption
+is granted" (months, yearly tax as a percent of the price, or a set amount,
+and when it comes back). The months, the rate and the month travel into a
+lender preset or a saved template; a set amount is one deal's figure and
+does not. The workbook's loans table gains an "Its tax escrow" column when
+any loan holds one.
+
+**Limits:**
+- Without `no_tax` the deal's own property tax is left as the deal
+  carries it; either way the escrow pays no tax and comes back whole.
+- An exemption that never comes is not modelled: Freddie can then require a
+  partial prepayment of the bonds (Guide 8.19), and a precedent turned the
+  leftover escrow into replacement reserve deposits. Neither is applied.
+
 ## 3. Reserves
 
 > **2026-06 reserves-spec-align note.** This section was rewritten in
@@ -2547,6 +2704,24 @@ line's note. The OpEx fallback (`ds_check < opex_monthly`) applies to
 `months` only. With several auto-sized loans the tax-exempt write-back takes
 the minimum on the totals, the sizer per loan — a small Sources/Uses residue
 is possible in that case.
+
+**Months of today's payment (Steph 12-20, FOLLOWUPS 306).** Under the
+`months` rule a loan with custom payment terms counts the payment it makes
+today, not its largest year: interest only (`rate / 12`) while its first
+paying phase is interest-only, else the amortizing factor
+(`_current_payment_factor`; sizer and write-back both). The coverage tests
+and the `max_annual_ds` / `tax_exempt_lesser_of` rules keep the largest
+year. Before, the fixed-rate bond template held six months of the payment
+that starts once principal does (year 8) while the variable one held six
+months of today's interest-only payment; on Powell Heights (29 units) the
+fixed reserve goes from $145,043 to $106,875 (six months of interest on
+$4,750,000 at 4.5%).
+
+**The exemption check on a no-tax loan.** When a loan's tax escrow says the
+deal pays no property tax (section 2.33) the tax lines are charged nowhere,
+but the exemption analysis (section 5.4) still reads them, as what the homes
+would pay, so its tax saved and its set-aside homes (which the bond rule
+check counts) are not zeroed by the setting.
 
 **Fixed-amount loans beside an engine-sized one (Dec 2026, 250 rebuild).**
 `max_annual_ds` and `tax_exempt_lesser_of` cover every scheduled loan of the
@@ -3282,7 +3457,7 @@ All expense lines carry a `category` label drawn from `STANDARD_OPEX_CATEGORIES`
 - a "RAMP Water/Sewer Credit" negative expense line on operating months from the exemption start, grown with expense growth.
 The exemption starts July 1 after the first January 31 application deadline on or after period 0 (the first milestone date); acquisitions cap rents from then, new construction from the first lease-up month (lease up at the limit). Both end with the program (`program_end_year`, June 2033 per PHB): full tax and market rents after, with a warning.
 
-**Rules.** Built-in rule set `app/data/affordable_rules.py` (`portland_nplte`: PHB 2026 60% MFI gross limits, Home Forward 2026 utility allowances, RAMP tiers; sources in `docs/reference/`). The org overrides it in Settings → Organization → "Affordable Units" (org setting `affordable_rule_sets`, JSON of the same shape; empty = built-in), read through `app/settings/affordable.load_affordable_config`. Later places add rule sets; a deal picks one with `npl_rule_set`.
+**Rules.** Built-in rule set `app/data/affordable_rules.py` (`portland_nplte`: PHB 2026 60% MFI gross limits, Home Forward 2026 utility allowances, RAMP tiers; sources in `docs/reference/`). **Where a program runs** (FOLLOWUPS 304): a rule set may name its cities (`places`; Portland's: `["Portland"]`). A property whose opportunity records another city (`city`, else the city its address names before ", OR") is not judged by it: `affordable.outside_program` sets every type to verdict `outside_program` with 0 affordable units and nothing saved, `outside_program` = the city, a warning first, `applied` false, no plan even with the toggle on; so the bond tax check (2.30) sees no homes set aside and warns. An unknown city, or a rule set naming no places, is judged as before. An org's saved copy of a built-in rule set keeps the built-in `places` when it has none. **Which program** (FOLLOWUPS 305, `affordable.pick_rule`): the deal's `npl_rule_set` when it covers the property's city, else the first rule set naming that city, else the deal's choice (judged outside it). **Eugene** (`eugene_lirhpte`, built in 12-20; Steph: "Like Portland"): Low-Income Rental Housing Property Tax Exemption, ORS 307.515-.523 / Eugene Code 2.937-2.940 / Resolution 5459; 60% AMI gross limits from the City's 2026 FAQ (studio $1,033, 1 BR $1,107, 2 BR $1,329, 3 BR $1,535, 4 BR $1,713; the FAQ's 5-bedroom figure is a misprint, so a 5-bedroom takes the 4-bedroom limit); Homes for Good 2026 multi-family allowances for Eugene (EWEB electric, gas, EWEB water, City of Eugene sewer, Sanipac trash); no water/sewer discount (no RAMP block, no RAMP warning); apply before December 1 (`application_deadline_month` 11, day 30), exempt from the next July 1 (`exemption_start` = the first program-year start after the deadline, which keeps Portland's January-deadline timing); `applications_until` 2030-06-30 (a later first deadline is warned, the exemption still applied); 20-year exemption, renewable, so no program end. The city's rule that the rent "reflect the full value of the property tax exemption" is not modelled: as in Portland, the deal keeps the tax saved less the rent given up (Steph 12-20). Sources in `docs/reference/` (eugene-lirhpte-faq-2026-06-12.pdf, eugene-resolution-5459-2025-10-27.pdf, homes-for-good-2026-*.pdf). The org overrides it in Settings → Organization → "Affordable Units" (org setting `affordable_rule_sets`, JSON of the same shape; empty = built-in), read through `app/settings/affordable.load_affordable_config`. Later places add rule sets; a deal picks one with `npl_rule_set`.
 
 **Not modelled.** Over-income households in acquisitions; the percentage management fee's small pull toward cutting; the "pick full compliance when close" check (Steph 12-13: best mix only).
 

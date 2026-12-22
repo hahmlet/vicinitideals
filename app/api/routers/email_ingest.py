@@ -897,9 +897,19 @@ async def email_deal_review(
 
     from app.services.om_build import deals_to_join  # noqa: PLC0415
 
+    om_checks = summarize_checks(email_row.om_checks)
+    from app.services.om_broker_note import broker_note  # noqa: PLC0415
+
+    values = {f["path"]: f["value"] or f["printed"] for f in all_fields}
     ctx = _base_ctx(user, dedup_count, "email_inbox", conflicts_count=conflicts_count)
     ctx.update({
         "email": email_row,
+        # What the OM leaves out, as a note to copy to the broker (268 slice 5).
+        "om_broker_note": broker_note(
+            (om_checks or {}).get("missing") or [],
+            property_name=values.get("property_name", ""), address=values.get("address", ""),
+            broker_name=values.get("broker_name", ""), broker_email=values.get("broker_email", ""),
+        ) if om_checks else None,
         "join_deals": await deals_to_join(session, user),
         "financing_templates": financing_templates,
         "financing_pick": financing_pick,
@@ -908,7 +918,7 @@ async def email_deal_review(
         "om_fields": om_fields,
         "om_brokers": om_brokers,
         "om_notes": om_notes,
-        "om_checks": summarize_checks(email_row.om_checks),
+        "om_checks": om_checks,
         "om_units": om_lines["unit"],
         "om_expenses": om_lines["expense"],
         "om_reserve_basis": await _om_reserve_basis(session, user, om_fields, om_lines),
@@ -1580,8 +1590,10 @@ async def email_create_deals(
         )
 
         await _auto_assign_opportunity_to_project(opportunity, dev_project, session)
+        _seeded = []
         if not build:  # a build lays its own timeline from the offer date
-            for milestone in _seed_milestones(dev_project, deal_type):
+            _seeded = _seed_milestones(dev_project, deal_type)
+            for milestone in _seeded:
                 session.add(milestone)
 
         session.add(UseLine(
@@ -1603,6 +1615,8 @@ async def email_create_deals(
             try:
                 async with session.begin_nested():
                     await apply_template_to_project(session, template.template_json, dev_project.id)
+                    from app.services.om_build import fit_seeded_hold, template_hold_years  # noqa: PLC0415
+                    fit_seeded_hold(_seeded, template_hold_years(template.template_json))
             except Exception as exc:
                 logger.warning("OM %s: template %s failed: %s", inbound_email_id, template.id, exc)
                 await session.rollback()
@@ -1614,11 +1628,12 @@ async def email_create_deals(
         await preload_equity_modules(session, scenario.id, org_id, project_id=dev_project.id)
 
         if build:
-            from app.services.om_build import build_rest  # noqa: PLC0415
+            from app.services.om_build import build_rest, template_hold_years  # noqa: PLC0415
 
             setup_error = await build_rest(
                 session, scenario=scenario, project=dev_project, user=user,
                 deal_type=deal_type.value, offer_date=offer_date, om_result=om_line_result,
+                hold_years=template_hold_years(template.template_json) if template is not None else None,
             )
             if setup_error:
                 await session.rollback()

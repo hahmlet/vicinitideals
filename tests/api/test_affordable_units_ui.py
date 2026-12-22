@@ -70,6 +70,12 @@ async def test_org_rule_tables_reach_the_engine(client: AsyncClient, session: As
     page = await client.get("/settings/organization")
     assert page.status_code == 200
     assert 'data-testid="affordable-settings"' in page.text
+    # Eugene's program shows beside Portland's, under its own sources,
+    # with no Portland-only RAMP block.
+    html = page.text
+    assert 'data-rule="eugene_lirhpte"' in html and 'data-rule="portland_nplte"' in html
+    eugene_block = html.split('data-rule="eugene_lirhpte"', 1)[1].split('class="aff-rule', 1)[0]
+    assert "Homes for Good" in eugene_block and "RAMP" not in eugene_block
     sets, bar = await load_affordable_config(session, org.id)
     assert bar == Decimal("25") and sets["portland_nplte"]["rent_limits"]["1"] == 1444
     sets["portland_nplte"]["rent_limits"]["1"] = 1500

@@ -229,24 +229,40 @@ def test_debt_drawer_annual_fees_roundtrip(logged_in_page: Page, base_url: str) 
     page.fill(f'{_D} input[name="source_fee_rate_1"]', "0.22")
     page.select_option(f'{_D} select[name="source_fee_basis_1"]', "original")
     page.uncheck(f'{_D} input[name="source_fee_counts_1"]')
+    # FOLLOWUPS 309: a yearly dollar floor and cap on the first fee.
+    page.fill(f'{_D} [data-testid="fee-min-0"]', "500")
+    page.fill(f'{_D} [data-testid="fee-max-0"]', "10000")
+    # FOLLOWUPS 316: a flat yearly fee, no rate, only "at least".
+    page.fill(f'{_D} input[name="source_fee_label_2"]', "Trustee fee")
+    page.fill(f'{_D} [data-testid="fee-min-2"]', "4500")
+    # ...and the first fee charged on all the bonds, not this loan alone.
+    page.select_option(f'{_D} select[name="source_fee_basis_0"]', "all_bonds")
     page.fill(f'{_D} input[name="hold_term_years"]', "35")
     page.click(f'{_D} button[type="submit"]')
     wait_for_htmx(page)
 
     _open_edit_drawer(page, "Enhanced Bond", ready)
     assert page.locator(f"{row} details").get_attribute("open") is not None
-    assert "(2)" in page.locator(f"{row} summary").inner_text()
+    assert "(3)" in page.locator(f"{row} summary").inner_text()
+    assert page.locator(f'{_D} input[name="source_fee_label_2"]').input_value() == "Trustee fee"
+    assert page.locator(f'{_D} [data-testid="fee-min-2"]').input_value() == "4500"
+    assert page.locator(f'{_D} select[name="source_fee_basis_0"]').input_value() == "all_bonds"
     assert float(page.locator(rate0).input_value()) == 0.45
     assert page.locator(f'{_D} input[name="source_fee_label_1"]').input_value() == "Servicing fee"
     assert page.locator(f'{_D} select[name="source_fee_basis_1"]').input_value() == "original"
     assert page.locator(f'{_D} input[name="source_fee_counts_0"]').is_checked()
     assert not page.locator(f'{_D} input[name="source_fee_counts_1"]').is_checked()
+    assert page.locator(f'{_D} [data-testid="fee-min-0"]').input_value() == "500"
+    assert page.locator(f'{_D} [data-testid="fee-max-0"]').input_value() == "10000"
+    assert page.locator(f'{_D} [data-testid="fee-min-1"]').input_value() == ""
 
     page.fill(f'{_D} input[name="source_fee_rate_1"]', "")
     page.click(f'{_D} button[type="submit"]')
     wait_for_htmx(page)
     _open_edit_drawer(page, "Enhanced Bond", ready)
-    assert "(1)" in page.locator(f"{row} summary").inner_text()
+    assert "(2)" in page.locator(f"{row} summary").inner_text()
+    # The flat fee moves up a row and shows no rate.
+    assert page.locator(f'{_D} input[name="source_fee_label_1"]').input_value() == "Trustee fee"
     assert page.locator(f'{_D} input[name="source_fee_rate_1"]').input_value() == ""
 
 
@@ -501,6 +517,7 @@ def test_debt_drawer_junior_bond_terms_roundtrip(logged_in_page: Page, base_url:
     page.fill(f'{_D} [data-testid="lc-fee-label"]', "Administrator fee")
     page.fill(f'{_D} [data-testid="lc-fee-amount"]', "55000")
     page.fill(f'{_D} [data-testid="lc-fee-growth"]', "3")
+    page.fill(f'{_D} [data-testid="lc-fee-revenue-pct"]', "1")  # FOLLOWUPS 309
     # The two marks behind the sponsor earnings table.
     assert not page.locator(f'{_D} [data-testid="lc-fee-to-sponsor"]').is_checked()
     assert not page.locator(f'{_D} [data-testid="held-by-sponsor"]').is_checked()
@@ -532,6 +549,7 @@ def test_debt_drawer_junior_bond_terms_roundtrip(logged_in_page: Page, base_url:
     amount = page.locator(f'{_D} [data-testid="lc-fee-amount"]').input_value()
     assert amount.replace(",", "") == "55000"
     assert float(page.locator(f'{_D} [data-testid="lc-fee-growth"]').input_value()) == 3
+    assert float(page.locator(f'{_D} [data-testid="lc-fee-revenue-pct"]').input_value()) == 1
     assert not page.locator(f'{_D} [data-testid="lc-fee-cumulative"]').is_checked()
     assert page.locator(f'{_D} [data-testid="lc-fee-to-sponsor"]').is_checked()
     assert page.locator(f'{_D} [data-testid="held-by-sponsor"]').is_checked()
@@ -751,3 +769,59 @@ def test_a_set_amount_loan_passes_on_what_one_property_does_not_need(
     assert passed >= 0 and kept > 0
     assert abs(passed + kept - 1_200_000) < 2
     assert page.locator(choice).input_value() == home
+
+
+def test_a_tax_escrow_is_set_on_a_loan_and_shows_as_a_cost_after_calculate(
+    logged_in_page: Page, base_url: str
+) -> None:
+    """FOLLOWUPS 285 (Steph 12-19): property tax held with a loan until the
+    tax exemption is granted. Set in the loan's drawer (closed until set),
+    kept on reopening, and after Calculate it is a cost line named after the
+    loan. FOLLOWUPS 304: the box saying the exemption reaches back to
+    closing (no property tax) is ticked and kept."""
+    from tests.e2e.seed import click_compute, create_seeded_deal
+
+    page = logged_in_page
+    suffix = uuid.uuid4().hex[:6]
+    model_id, _project = create_seeded_deal(
+        page, deal_name=f"E2E Tax Escrow {suffix}", deal_type="acquisition"
+    )
+    modules = page.request.get(f"{base_url}/api/models/{model_id}/capital-modules").json()
+    loan = next(m for m in modules if m["vehicle_type"] == "debt")
+
+    row = f'{_D} [data-testid="tax-escrow-row"]'
+
+    def open_drawer() -> None:
+        _open_sources_panel(page, base_url, model_id)
+        page.locator(f'tr[data-module-id="{loan["id"]}"]').first.click()
+        page.wait_for_selector(row, state="attached", timeout=10_000)
+
+    open_drawer()
+    assert page.locator(row).get_attribute("open") is None
+    page.click(f"{row} summary")
+    page.fill(f'{_D} [data-testid="te-months"]', "6")
+    page.fill(f'{_D} [data-testid="te-tax-rate"]', "1")
+    page.fill(f'{_D} [data-testid="te-released-month"]', "12")
+    page.check(f'{_D} [data-testid="te-no-tax"]')
+    page.fill(f'{_D} [data-testid="te-exempt-share"]', "71.2")   # Steph 12-20
+    page.click(f'{_D} button[type="submit"]')
+    wait_for_htmx(page)
+
+    open_drawer()
+    assert page.locator(row).get_attribute("open") is not None
+    assert "(on)" in page.locator(f"{row} summary").inner_text().lower()
+    assert float(page.locator(f'{_D} [data-testid="te-months"]').input_value()) == 6
+    assert float(page.locator(f'{_D} [data-testid="te-tax-rate"]').input_value()) == 1
+    assert page.locator(f'{_D} [data-testid="te-released-month"]').input_value() == "12"
+    assert page.locator(f'{_D} [data-testid="te-amount"]').input_value() == ""
+    assert page.locator(f'{_D} [data-testid="te-no-tax"]').is_checked()
+    assert float(page.locator(f'{_D} [data-testid="te-exempt-share"]').input_value()) == 71.2
+    # The open drawer covers the Compute button: close it as the × does.
+    page.evaluate(
+        "() => { const d = document.getElementById('line-item-drawer');"
+        " if (d) d.style.display = 'none'; }"
+    )
+    click_compute(page, model_id)
+
+    _open_sources_panel(page, base_url, model_id)
+    assert "tax escrow" in page.locator("#module-panel-content").inner_text().lower()

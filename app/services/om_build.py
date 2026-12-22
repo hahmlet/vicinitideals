@@ -23,6 +23,8 @@ Nothing here commits; the caller commits, then runs Calculate.
 """
 from __future__ import annotations
 
+from dataclasses import replace
+
 from datetime import date
 from typing import Any
 from uuid import UUID
@@ -71,11 +73,30 @@ async def org_template(session: AsyncSession, user: Any, raw: str) -> ScenarioTe
     return template
 
 
-def timeline_specs(defaults: dict[str, dict], deal_type: str, offer_date: date) -> list[MilestoneSpec]:
+#: The longest hold a financing template may set, years.
+MAX_HOLD_YEARS = 40
+
+
+def template_hold_years(template_json: dict | None) -> int | None:
+    """A financing template's own hold (``template_json["hold_years"]``,
+    whole years from closing to the sale), or None when it sets none."""
+    raw = (template_json or {}).get("hold_years")
+    try:
+        years = int(raw)
+    except (TypeError, ValueError):
+        return None
+    return years if 0 < years <= MAX_HOLD_YEARS and years == raw else None
+
+
+def timeline_specs(defaults: dict[str, dict], deal_type: str, offer_date: date,
+                   hold_years: int | None = None) -> list[MilestoneSpec]:
     """The deal type's included steps, in order, anchored on the offer date.
 
     ``defaults`` is one deal type's slice of ``resolve_timeline_defaults``.
     The offer is the anchor when it is included, else the first step.
+    ``hold_years`` (a financing template's, FOLLOWUPS 304) sets the time
+    from closing to the sale: the stabilized years take what the steps
+    between closing and them leave, at least one year.
     """
     system = DEFAULT_DURATIONS.get(deal_type) or DEFAULT_DURATIONS["acquisition"]
     types = [mt for mt in MilestoneType if (defaults.get(mt.value) or {}).get("included")]
@@ -97,11 +118,47 @@ def timeline_specs(defaults: dict[str, dict], deal_type: str, offer_date: date) 
             duration_days=max(0, int(days or 0)),
             target_date=offer_date if mt == anchor else None,
         ))
+    if hold_years and has_sale:
+        days = hold_stabilized_days([(s.milestone_type, s.duration_days) for s in specs], hold_years)
+        if days is not None:
+            stab = [s.milestone_type for s in specs].index(MilestoneType.operation_stabilized)
+            specs[stab] = replace(specs[stab], duration_days=days)
     return specs
+
+
+def hold_stabilized_days(steps: list[tuple[Any, int]], hold_years: int) -> int | None:
+    """How long stabilized runs so the sale lands ``hold_years`` after
+    closing: what the steps between closing and stabilized leave, at least
+    one year. None when the steps (in order) lack closing, stabilized or a sale."""
+    kinds = [MilestoneType(str(getattr(k, "value", k))) for k, _ in steps]
+    needed = (MilestoneType.close, MilestoneType.operation_stabilized, MilestoneType.divestment)
+    if not all(k in kinds for k in needed):
+        return None
+    start, stab = kinds.index(MilestoneType.close), kinds.index(MilestoneType.operation_stabilized)
+    if stab < start:
+        return None
+    between = sum(int(d or 0) for _, d in steps[start + 1:stab])
+    return max(365, 365 * hold_years - between)
+
+
+def fit_seeded_hold(milestones: list[Any], hold_years: int | None) -> None:
+    """Set a new deal's seeded stabilized step (FOLLOWUPS 304 follow-on) so
+    the sale lands a financing template's ``hold_years`` after closing, with
+    the deal type's default steps between. The timeline step keeps it."""
+    if not hold_years:
+        return
+    rows = sorted(milestones, key=lambda m: m.sequence_order or 0)
+    days = hold_stabilized_days([(m.milestone_type, m.duration_days) for m in rows], hold_years)
+    if days is None:
+        return
+    for m in rows:
+        if str(getattr(m.milestone_type, "value", m.milestone_type)) == MilestoneType.operation_stabilized.value:
+            m.duration_days = days
 
 
 async def lay_timeline(
     session: AsyncSession, project: Project, user: Any, deal_type: str, offer_date: date,
+    hold_years: int | None = None,
 ) -> None:
     """Replace the project's timeline with the default one from the offer date, approved."""
     from app.settings.resolver import resolve_timeline_defaults  # noqa: PLC0415
@@ -110,7 +167,7 @@ async def lay_timeline(
     if user is not None and user.org_id is not None:
         defaults = (await resolve_timeline_defaults(user.id, user.org_id, session)).get(deal_type, {})
     await clear_project_timeline(session, project.id)
-    await create_milestone_chain(session, project.id, timeline_specs(defaults, deal_type, offer_date))
+    await create_milestone_chain(session, project.id, timeline_specs(defaults, deal_type, offer_date, hold_years))
     project.timeline_approved = True
     session.add(project)
 
@@ -230,13 +287,15 @@ async def build_rest(
     deal_type: str,
     offer_date: date,
     om_result: dict | None,
+    hold_years: int | None = None,
 ) -> str | None:
     """Steps 2-4 above, after the template (applied before the equity preload).
+    ``hold_years`` is the template's own hold, if it sets one.
     Returns an error text from Deal Setup, or None."""
     from app.api.routers.ui_wizards import finish_deal_setup  # noqa: PLC0415
     from app.services.proforma_lines import write_proforma_lines  # noqa: PLC0415
 
-    await lay_timeline(session, project, user, deal_type, offer_date)
+    await lay_timeline(session, project, user, deal_type, offer_date, hold_years)
     units, expenses = om_rows(om_result)
     if units or expenses is not None:
         await write_proforma_lines(

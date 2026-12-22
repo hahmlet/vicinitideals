@@ -43,6 +43,9 @@ _DEAL_ONLY_SIZING_TESTS = frozenset({"appraised_value"})
 _DEAL_ONLY_REFI_TEST = frozenset({"added_tax_annual"})
 #: Dollar figures of one deal inside ``source.reserve_fund``.
 _DEAL_ONLY_RESERVE_FUND = frozenset({"amount"})
+#: Dollar figures of one deal inside ``source.tax_escrow`` (the months, the
+#: tax rate and when the exemption arrives travel).
+_DEAL_ONLY_TAX_ESCROW = frozenset({"amount"})
 #: Dollar figures of one deal inside ``source.tax_checks`` (the set-aside the
 #: program commits to travels).
 _DEAL_ONLY_TAX_CHECKS = frozenset({"private_use_amount"})
@@ -60,6 +63,7 @@ PROPERTY_ONLY_SETTINGS = {
     "sizing_tests": _DEAL_ONLY_SIZING_TESTS,
     "refi_test": _DEAL_ONLY_REFI_TEST,
     "reserve_fund": _DEAL_ONLY_RESERVE_FUND,
+    "tax_escrow": _DEAL_ONLY_TAX_ESCROW,
     "tax_checks": _DEAL_ONLY_TAX_CHECKS,
     "pass_extra": frozenset({"from"}),
 }
@@ -72,7 +76,7 @@ PROGRAM_SOURCE_KEYS = (
     "dscr_test_to_year",
     "counts_in_coverage", "par_round_to", "issue_price_pct", "fund_caps", "leftover_cash",
     "stack_tests", "tax_status", "financing_group", "placeholder_note", "amount_pct_of_price", "held_by_sponsor",
-    "reserve_returned_at_payoff", "reserve_fund", "conversion", "tax_checks", "variable_rate",
+    "reserve_returned_at_payoff", "reserve_fund", "tax_escrow", "conversion", "tax_checks", "variable_rate",
 )
 
 
@@ -103,6 +107,13 @@ def program_from_loan(source: dict | None, carry: dict | None, exit_terms: dict 
             src["reserve_fund"] = fund
         else:
             src.pop("reserve_fund", None)
+    escrow = src.get("tax_escrow")
+    if isinstance(escrow, dict):
+        escrow = {k: v for k, v in escrow.items() if k not in _DEAL_ONLY_TAX_ESCROW}
+        if escrow:
+            src["tax_escrow"] = escrow
+        else:
+            src.pop("tax_escrow", None)
     facts = src.get("tax_checks")
     if isinstance(facts, dict):
         facts = {k: v for k, v in facts.items() if k not in _DEAL_ONLY_TAX_CHECKS}
@@ -152,6 +163,8 @@ def program_summary(source_config: dict | None) -> list[str]:
         notes.append("converts part-way")
     if isinstance(src.get("variable_rate"), dict) and src["variable_rate"]:
         notes.append("variable rate")
+    if isinstance(src.get("tax_escrow"), dict) and src["tax_escrow"]:
+        notes.append("tax escrow until the exemption")
     if isinstance(src.get("stack_tests"), dict) and src["stack_tests"]:
         notes.append("limits across all the loans")
     if src.get("dscr_test") == "every_year":

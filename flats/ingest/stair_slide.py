@@ -52,6 +52,16 @@ READ_MAX = 60
 #: How far the plan stood may be from the spot asked for, each way: half a
 #: cell of the fit's grid, and the drawing's rounding.
 SPOT_TOL_FT = 0.3
+#: How far off square to the spot an angle may be and still be tried for it:
+#: a drawing's corners are stored to a tenth of a foot (31E12DB08400, 0.11 off
+#: at the plan's own angle). Whether the plan stands on the spot is read on
+#: the ground.
+SPOT_TURN_DEG = 0.5
+#: How far off another reading's spot its plan may stand, where none stands
+#: nearer: two of the fit's cells. Its yards start its grid elsewhere, and a
+#: big lot's cells are a foot. Only where to look: every check reads the plan
+#: where it is then drawn.
+SPOT_NEAR_FT = 1.0
 
 #: The drawing's shapes that move with the building.
 _SHAPES = ("building", "court", "lane", "room")
@@ -61,6 +71,42 @@ def stand_at(ring: tuple[tuple[float, float], ...]) -> StairLot:
     """The steps' room that only a plan standing on ``ring`` leaves: the
     drawing's own strip test, on a hair of strip and the ring itself."""
     return StairLot(shapely.Polygon(ring).buffer(SPOT_TOL_FT + STAIR_TOL_FT, join_style="mitre"), 2 * STAIR_TOL_FT)
+
+
+def _stands(drawing: Mapping[str, Any] | None, spot: Any) -> bool:
+    ring = (drawing or {}).get("building")
+    return bool(ring) and bool(drawing.get("fits")) and bool(spot.covers(shapely.Polygon(ring)))
+
+
+def on_spot(s: Any, fitter: Any, first: dict[str, Any] | None, draw: Callable[..., Any]) -> dict[str, Any] | None:
+    """``first``, ``s``'s own drawing, or where it stands off a spot asked for
+    at any angle (:attr:`flats.designs.model.StairRoom.spot_any_angle`) the
+    drawing that stands on it: ``draw`` (:func:`flats.ingest.quadfit.
+    drawing_for`) at the angles square to the spot, the fit untouched, as a
+    plan stood off its windows' limits is (:func:`flats.ingest.wall_openings.
+    stood_elsewhere`); on the spot itself first, then within
+    :data:`SPOT_NEAR_FT` of it. ``first`` where none does."""
+    room = s.design.stairs
+    if room is None or not room.spot_any_angle or not room.spot or s.fit is None or fitter is None:
+        return first
+    sides = np.diff(np.asarray(room.spot, dtype=float), axis=0)
+    side = sides[int(np.argmax(np.hypot(*sides.T)))]
+    way = float(np.degrees(np.arctan2(side[1], side[0])))
+    turns = {g.angle_deg: abs(g.angle_deg - way) % 90.0 for g in fitter.grids}
+    off = {a: min(d, 90.0 - d) for a, d in turns.items()}
+    angles = sorted((a for a, d in off.items() if d <= SPOT_TURN_DEG), key=lambda a: (off[a], a))
+    for near in (0.0, SPOT_NEAR_FT - SPOT_TOL_FT):
+        ring = shapely.Polygon(room.spot).buffer(near, join_style="mitre") if near else shapely.Polygon(room.spot)
+        spot = ring.buffer(SPOT_TOL_FT + STAIR_TOL_FT, join_style="mitre")
+        if _stands(first, spot):
+            return first
+        asked = room.model_copy(update={"spot": tuple((float(x), float(y)) for x, y in ring.exterior.coords)})
+        at = dataclasses.replace(s, design=s.design.model_copy(update={"stairs": asked}))
+        for angle in angles:
+            got = draw(dataclasses.replace(at, fit=dataclasses.replace(s.fit, angle_deg=angle)), fitter)
+            if _stands(got, spot) and not got.get("tight"):
+                return got
+    return first
 
 
 def _moved(drawing: dict[str, Any], dx: float, dy: float) -> dict[str, Any]:
@@ -132,4 +178,4 @@ def slid_room(plans: Sequence[Any], read: Callable[[Any], Mapping[str, Any] | No
     return None
 
 
-__all__ = ["READ_MAX", "SPOT_TOL_FT", "STEP_FT", "slid_room", "stand_at"]
+__all__ = ["READ_MAX", "SPOT_TOL_FT", "STEP_FT", "on_spot", "slid_room", "stand_at"]

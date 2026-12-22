@@ -92,11 +92,14 @@ def _parse_leftover_fee(form) -> dict:
         "growth_pct": number("source_leftover_fee_growth_pct"),
         "growth_years": number("source_leftover_fee_growth_years"),
         "cumulative": form.get("source_leftover_fee_cumulative") in ("1", "on", "true"),
+        "revenue_pct": number("source_leftover_fee_revenue_pct"),
     }
     fee = leftover_fee(raw)
     if fee is None:
         return {}
     out: dict = {"label": fee.label, "annual_amount": float(fee.annual_amount)}
+    if fee.revenue_share > 0:
+        out["revenue_pct"] = float(fee.revenue_share * 100)
     if fee.growth > 0:
         out["growth_pct"] = float(fee.growth * 100)
     if fee.growth_years is not None:
@@ -129,13 +132,17 @@ ANNUAL_FEE_ROWS = 5
 
 def parse_annual_fees_form(form) -> list[dict]:
     """``source.annual_fees`` from the drawer (FOLLOWUPS 285): yearly fees
-    charged on the loan's balance. A row without a rate is dropped; [] = none.
+    charged on the loan's balance. A row without a rate is dropped, unless it
+    has an "at least" amount: then it is a flat yearly fee (rate 0). [] = none.
     Normalised by the engine's own reader so the two never disagree."""
     from app.engines.loan_fees import fees_from_source
 
     rows = []
     for i in range(ANNUAL_FEE_ROWS):
         rate = _fd(form.get(f"source_fee_rate_{i}"))
+        floor = _fd(str(form.get(f"source_fee_min_{i}") or "").replace("$", ""))
+        if rate is None and floor is not None:
+            rate = Decimal("0")  # a flat yearly fee (FOLLOWUPS 316)
         if rate is None:
             continue
         rows.append({
@@ -144,12 +151,17 @@ def parse_annual_fees_form(form) -> list[dict]:
             "basis": (form.get(f"source_fee_basis_{i}") or "outstanding").strip(),
             "counts_in_coverage": form.get(f"source_fee_counts_{i}") in ("1", "on", "true"),
             "applies": (form.get(f"source_fee_applies_{i}") or "always").strip(),
+            "min_annual": floor,
+            "max_annual": _fd(str(form.get(f"source_fee_max_{i}") or "").replace("$", "")),
         })
     return [
         {"label": f.label, "rate_pct": float(f.rate_pct), "basis": f.basis,
          "counts_in_coverage": f.counts_in_coverage,
          # Stored only when the fee has its own start or end (a loan that converts).
-         **({"applies": f.applies} if f.applies != "always" else {})}
+         **({"applies": f.applies} if f.applies != "always" else {}),
+         # And only when it has a yearly dollar floor or cap (FOLLOWUPS 309).
+         **({"min_annual": float(f.min_annual)} if f.min_annual is not None else {}),
+         **({"max_annual": float(f.max_annual)} if f.max_annual is not None else {})}
         for f in fees_from_source({"annual_fees": rows})
     ]
 
@@ -286,6 +298,25 @@ def parse_reserve_fund_form(form) -> dict:
         raw["pays_interest"] = True
     fund = read_reserve_fund({"reserve_fund": raw})
     return fund.as_dict() if fund is not None else {}
+
+
+def parse_tax_escrow_form(form) -> dict:
+    """``source.tax_escrow`` from the drawer (FOLLOWUPS 285): property tax
+    held with the loan until the tax exemption is granted, as months of the
+    yearly tax or a set amount, when it comes back, and whether the
+    exemption reaches back to closing (no property tax, FOLLOWUPS 304).
+    {} = none. Normalised by the engine's own reader."""
+    from app.engines.reserve_fund import read_tax_escrow
+
+    raw = {}
+    for key in ("months", "tax_rate_pct", "amount", "released_month", "exempt_share_pct"):
+        value = _fd(str(form.get(f"source_te_{key}") or "").replace(",", "").replace("$", "").replace("%", "").strip())
+        if value is not None:
+            raw[key] = float(value)
+    if form.get("source_te_no_tax"):
+        raw["no_tax"] = True
+    escrow = read_tax_escrow({"tax_escrow": raw})
+    return escrow.as_dict() if escrow is not None else {}
 
 
 def parse_amount_mode_form(form) -> dict | None:
@@ -581,6 +612,10 @@ async def save_capital_module(
         _rf = parse_reserve_fund_form(form)
         if _rf:
             source_d["reserve_fund"] = _rf
+        # Property tax held until the exemption is granted (reserve_fund.TaxEscrow).
+        _te = parse_tax_escrow_form(form)
+        if _te:
+            source_d["tax_escrow"] = _te
     # Exit Vehicle: "maturity" | "sale" | "<module_uuid>" (retiring source).
     # Validate: must be one of the literals OR a UUID of another module on
     # the same scenario. Fall back to "maturity" if invalid.
@@ -760,7 +795,7 @@ async def save_capital_module(
                 for _k in ("issue_price_pct", "leftover_cash", "fund_caps", "annual_fees",
                            "underwriting", "sizing_tests", "refi_test", "stack_tests",
                            "tax_status", "financing_group", "placeholder_note",
-                           "held_by_sponsor", "reserve_returned_at_payoff", "reserve_fund",
+                           "held_by_sponsor", "reserve_returned_at_payoff", "reserve_fund", "tax_escrow",
                            "conversion", "tax_checks", "variable_rate", "pass_extra") + _COVERAGE_KEYS:
                     if (row.source or {}).get(_k) is not None:
                         source_d[_k] = (row.source or {})[_k]

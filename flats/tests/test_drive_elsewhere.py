@@ -343,21 +343,32 @@ def test_the_search_asks_the_drive_then_the_doors_then_the_drive_alone(corpus, p
 # --- the plan mirrored --------------------------------------------------------
 
 
-def test_the_ground_read_half_a_turn_round_is_the_same_ground() -> None:
+@pytest.mark.parametrize(
+    "ring",
+    [
+        [(0, 0), (100, 3), (90, 60), (20, 80)],
+        # A notch: some rows of cells are crossed twice.
+        [(0, 0), (100, 3), (90, 60), (60, 70), (50, 20), (40, 70), (20, 80)],
+    ],
+)
+def test_the_ground_read_half_a_turn_round_is_the_same_ground(ring) -> None:
     import numpy as np
     import shapely
 
     from flats.fit.rectangle import Fitter
 
-    ground = shapely.Polygon([(0, 0), (100, 3), (90, 60), (20, 80)])
-    fitter = Fitter(ground, (17.0, 60.0), res=1.0)
+    fitter = Fitter(shapely.Polygon(ring), (17.0, 60.0), res=1.0)
     turned = fitter.turned()
     assert [g.angle_deg for g in turned.grids] == [197.0, 240.0]
     for was, now in zip(fitter.grids, turned.grids):
-        cells = np.diff(np.diff(was.integral, axis=0), axis=1)
-        assert np.array_equal(np.diff(np.diff(now.integral, axis=0), axis=1), cells[::-1, ::-1])
+        cells = was.windows(1, 1)
+        assert cells.any() and not cells.all()
+        assert np.array_equal(now.windows(1, 1), cells[::-1, ::-1])
+        assert np.array_equal(now.windows(9, 14), was.windows(9, 14)[::-1, ::-1])
+        assert now.max_depth_cells(14) == was.max_depth_cells(14)
         back = now.turned()
         assert (back.minx, back.miny) == pytest.approx((was.minx, was.miny))
+        assert np.array_equal(back.windows(1, 1), cells)
 
 
 def test_a_lane_in_the_side_yard_is_drawn_on_the_other_flank_too() -> None:

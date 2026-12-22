@@ -1256,6 +1256,13 @@ def ready_email(email_row: Any, info: "ExtractedDealInfo") -> tuple[str, str]:
             lines += ["", "Not in the OM: " + ", ".join(view["missing"]) + "."]
         if not view["run"]:
             lines.append("Nothing could be checked against a total.")
+        from app.services.om_broker_note import broker_note  # noqa: PLC0415
+
+        note = broker_note(view["missing"], address=info.address or "",
+                           broker_name=info.broker_name or "", broker_email=info.broker_email or "")
+        if note is not None:
+            to = f" (to {note.to})" if note.to else ""
+            lines += ["", f"Note for the broker{to}, ready to copy:", "", note.body]
     from app.services.om_batch import older_note  # noqa: PLC0415
 
     older = older_note(email_row)

@@ -94,10 +94,22 @@ correct. `-n auto` hides the cost. It does not remove it.
    YAML have to opt out of it or clear it, or they will assert against a census
    taken before their own edit.
 
-Not fixing this is a live decision, re-taken every time the suite is touched.
-Corpus I/O is *not* the cause and caching reads will not help: all 181
-documents (13.3 MB) load in 0.26s and `load_rules()` in 0.19s. The cost is
-processing.
+**How it stands since 2026-12-21 (FOLLOWUPS 321).** The figures above are from
+September. By December the census took a minute or more, and repeated reads of the
+grown corpus were three quarters of the suite's processor time. Now:
+
+- `qualified_rows` (`flats/tests/conftest.py`) is the census as a session fixture. It
+  is taken again when any file under the store or `flats/config` has changed, which is
+  rule 3. A new census test asks for this fixture and costs nothing.
+- `flats/tests/corpus_memo.py` remembers, for one test run only, what a rule file or a
+  long YAML text parses to, the store's integrity check and each document's footnotes.
+  Every answer is looked up by the content it was made from (or by the date and size of
+  every file read, for the whole store), so an edited file is read again. A test's own
+  tree under `tmp_path` always runs the real code. Nothing under `flats/` imports it, so
+  no ledger or review screen can be handed a remembered answer (rule 2).
+- The whole-corpus ledgers it names in `BATCHES` run inside `store.frozen()`, as their
+  own commands do: one call opens each document once, and nothing outlives the call.
+  A new ledger that walks the corpus belongs in that list.
 
 ## Test creation requirement
 
@@ -162,12 +174,20 @@ same suites took ~1.5 h on a shared runner.
     `tests/` suite;
   - anything else runs everything. `--all` forces everything.
 - The integration tests use the VM 114 test database, alongside the FLATS suites.
+- The parallel suites run with `--dist worksteal`: a worker that runs out of tests takes
+  some from a busy one. So a test may follow any other in its process. One that fails
+  only in the gate usually leans on something an earlier test set up; ask for that
+  fixture by name.
 - On the ci-runner (LXC 138) at most 2 runs test at once (slot locks `/root/ci/slot.1`,
   `/root/ci/slot.2`); a third prints "ci_runner: waiting for a free slot" and waits. A
   run exits 3 with "ci_runner: test Postgres is down" if the test database will not start.
 - The `pre-push` hook (`python scripts/ci_local.py install-hook`, in `.git/hooks`)
   blocks a push to `main` unless a stamp covers it. Commits after the stamp may only
   be bookkeeping. Never bypass it with `--no-verify`.
+- A pass also carries to a rebased twin (FOLLOWUPS 321): the hook and the gate accept a
+  stamp from another commit when every non-bookkeeping file is identical (path, mode and
+  content), its suites cover the push, and its firewall check saw every changed file.
+  Anything else is tested again. `--rerun` forces a fresh run.
 - E2E is not run locally: each change runs its E2E files against production after
   deploy, and the daily GitHub run covers the full E2E suite.
 

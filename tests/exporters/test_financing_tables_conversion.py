@@ -136,3 +136,23 @@ def test_the_sheet_states_a_variable_rate() -> None:
     assert financing_tables.has_tables({"capital_modules": [_loan({"variable_rate": {"index_pct": 3}})],
                                         "outputs": {}})
     assert not any("a variable rate" in label for label in _rows({"conversion": {"at": "operation_stabilized"}}))
+
+
+@pytest.mark.unit
+def test_the_loans_table_shows_each_loans_tax_escrow() -> None:
+    """FOLLOWUPS 285 (Steph 12-19): the tax escrow held until the exemption
+    is granted, added up over the properties, in its own column; no column
+    when no loan holds one."""
+    def table(lines: list) -> dict[str, list]:
+        ws = Workbook().active
+        ctx = {"capital_modules": [_loan({"amount": 1000000, "tax_escrow": {"months": 6, "tax_rate_pct": 1.0}})],
+               "outputs": {}, "use_lines": {"p1": lines[:1], "p2": lines[1:]}, "projects": []}
+        assert financing_tables.has_tables(ctx)
+        financing_tables.build_financing_tables(ws, ctx)
+        return {str(r[0]): list(r[1:]) for r in ws.iter_rows(values_only=True) if r[0]}
+
+    rows = table([SimpleNamespace(label="Tower bonds — Tax Escrow", amount=12500, source_capital_module_id="m1"),
+                  SimpleNamespace(label="Tower bonds — Tax Escrow", amount=25000, source_capital_module_id="m1")])
+    assert rows["Loan"][-1] == "Its tax escrow"
+    assert rows["Tower bonds"][6] == 37500
+    assert "Its tax escrow" not in table([])["Loan"]

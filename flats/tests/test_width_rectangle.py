@@ -28,7 +28,7 @@ from flats.geom import width_rectangle as wr  # noqa: E402
 from flats.geom.edges import Edge, EdgeClass, LotEdges, Tier  # noqa: E402
 from flats.geom.neighbour import Line  # noqa: E402
 from flats.ingest.quadfit import _strip_lines, lot_from_row, strip_free_edges  # noqa: E402
-from flats.score.screen import _bounded  # noqa: E402
+from flats.score.screen import _bounded, _capped  # noqa: E402
 
 pytestmark = pytest.mark.unit
 
@@ -144,6 +144,85 @@ def test_only_the_places_and_zones_named() -> None:
     assert wr.rectangle_bounds(PORTLAND, "R5", lot, edges, []) is None
 
 
+# --- lots s4 measured at the midpoints (FOLLOWUPS 311) ------------------------
+
+
+POCKETS = "or/multnomah/_unincorporated"
+
+
+def cap(pts, classes, setback: float = 10.0, zone: str = "R5", layer: str = PORTLAND):
+    return wr.measured_cap(layer, zone, Polygon(pts), ring(pts, classes), setback)
+
+
+def test_the_cap_can_fail_a_lot_and_never_pass_one() -> None:
+    assert _capped(67.8, 34.0, 36.0) == 34.0
+    assert _capped(60.0, 58.0, 36.0) == 60.0
+    assert _capped(34.0, 60.0, 36.0) == 34.0
+    assert _capped(None, 60.0, 36.0) is None
+    assert _capped(60.0, None, 36.0) == 60.0
+    # An inch short is not a failure (Steph 2026-12-14); two inches is.
+    assert _capped(60.0, 36.0 - 1 / 12, 36.0) == 60.0
+    assert _capped(60.0, 36.0 - 2 / 12, 36.0) == pytest.approx(36.0 - 2 / 12)
+
+
+def test_a_corner_lot_is_measured_on_its_shortest_street_line() -> None:
+    """A 27 ft end on one street, 170 ft on the other (1S2E12DB -03900): the
+    front is the 27 ft line, whatever the lot measures across its middle."""
+    pts = [(0, 0), (170, 0), (170, 27), (0, 100)]
+    assert cap(pts, [F, F, R, S]) < 45.0
+    square = [(0, 0), (170, 0), (170, 27), (0, 27)]
+    assert cap(square, [F, F, R, S]) == pytest.approx(27.0, abs=0.05)
+
+
+def test_a_through_lot_needs_the_width_on_one_front_only() -> None:
+    """200 ft on one street, a 30 ft arm to the next (1N1E13DC -06400):
+    33.610.300.B applies the width to one frontage."""
+    pts = [(0, 0), (120, 0), (120, 200), (0, 200), (0, 115), (-60, 115), (-60, 85), (0, 85)]
+    classes = [S, F, S, R, S, F, S, R]
+    assert cap(pts, classes) == pytest.approx(200.0, abs=0.1)
+
+
+def test_a_corner_clip_is_not_the_front() -> None:
+    pts = [(0, 0), (50, 0), (60, 10), (60, 120), (0, 120)]
+    assert cap(pts, [F, F, F, R, S]) == pytest.approx(60.0, abs=0.1)
+
+
+def test_a_gently_curved_front_is_measured_on_its_chord() -> None:
+    pts = [(0, 0), (20, -2), (40, 0), (40, 100), (0, 100)]
+    assert cap(pts, [F, F, S, R, S]) == pytest.approx(40.0, abs=0.1)
+
+
+def test_a_street_line_that_sweeps_round_is_not_one_front() -> None:
+    """Three 25-degree bends (75 in all) name no one chord."""
+    pts, x, y = [(0.0, 0.0)], 0.0, 0.0
+    for deg in (0, 25, 50, 75):
+        x, y = x + 30 * math.cos(math.radians(deg)), y + 30 * math.sin(math.radians(deg))
+        pts.append((x, y))
+    pts.append((0.0, 150.0))
+    got = wr.frontages(ring(pts, [F, F, F, F, R, S]))
+    assert [len(side) for side in got] == [4]
+
+
+def test_a_skewed_lot_loses_the_lean_over_40_ft() -> None:
+    """Parallel sides leaning 45 degrees: 70 ft on the street, 50 ft square
+    across, and a rectangle 40 ft deep only 30 ft wide."""
+    pts = [(0, 0), (70, 0), (170, 100), (100, 100)]
+    assert cap(pts, [F, S, R, S]) == pytest.approx(30.0, abs=0.1)
+
+
+def test_a_lot_too_shallow_for_the_rectangle_is_not_capped() -> None:
+    assert cap([(0, 0), (60, 0), (60, 45), (0, 45)], [F, S, R, S]) is None
+
+
+def test_the_county_pockets_are_capped_and_other_places_not() -> None:
+    pts, classes = [(0, 0), (30, 0), (30, 100), (0, 100)], [F, S, R, S]
+    assert cap(pts, classes, layer=POCKETS) == pytest.approx(30.0, abs=0.05)
+    assert cap(pts, classes, zone="RM1") is None
+    assert cap(pts, classes, layer="or/clackamas/west-linn") is None
+    # Their unmeasured lots are not opened.
+    assert wr.rectangle_bounds(POCKETS, "R5", Polygon(pts), ring(pts, classes), [10.0]) is None
+
+
 # --- the bridge -------------------------------------------------------------
 
 
@@ -179,10 +258,18 @@ def test_the_bridge_measures_an_unmeasured_r5_lot(trusted) -> None:
     assert lo == pytest.approx(60.0, abs=0.1)
 
 
-def test_the_bridge_leaves_a_measured_lot_alone(trusted) -> None:
+def test_the_bridge_caps_a_measured_lot_and_keeps_its_width(trusted) -> None:
     lot = lot_from_row(_row("R5", 60, 110, 58.0), trusted.rules.layers)
     assert lot.facts.lot_width_ft == pytest.approx(58.0)
     assert lot.facts.lot_width_bounds is None
+    assert lot.facts.lot_width_cap_ft == pytest.approx(60.0, abs=0.1)
+
+
+def test_the_bridge_caps_no_other_zone_and_no_unmeasured_lot(trusted) -> None:
+    rm = lot_from_row(_row("RM1", 60, 110, 58.0), trusted.rules.layers)
+    assert rm.facts.lot_width_cap_ft is None
+    blank = lot_from_row(_row("R5", 60, 110, float("nan")), trusted.rules.layers)
+    assert blank.facts.lot_width_cap_ft is None
 
 
 def test_the_bridge_does_not_measure_rm_lots_so(trusted) -> None:

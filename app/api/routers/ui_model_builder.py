@@ -1007,8 +1007,11 @@ async def _load_builder_data(session: AsyncSession, model_id: UUID, project_id: 
             select(Deal.org_id).where(Deal.id == _scenario.deal_id)
         )).scalar_one_or_none() if _scenario is not None else None
         _aff_sets, _aff_bar = await _load_aff_cfg(session, _aff_org)
+        # The rule set the engine judged by (it follows the property's
+        # city, FOLLOWUPS 304), else the deal's choice.
         affordable_rule = dict(
-            _aff_sets.get(getattr(inputs, "npl_rule_set", None) or "")
+            _aff_sets.get(str((affordable_analysis or {}).get("rule_set") or ""))
+            or _aff_sets.get(getattr(inputs, "npl_rule_set", None) or "")
             or next(iter(_aff_sets.values())))
         affordable_rule["_bar"] = float(_aff_bar)
 

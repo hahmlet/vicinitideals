@@ -18,6 +18,7 @@ Also covers the Source Vehicle settings form persisting
 from __future__ import annotations
 
 from decimal import Decimal
+from html.parser import HTMLParser
 from uuid import uuid4
 
 import pytest
@@ -479,7 +480,12 @@ async def test_debt_edit_form_renders_annual_fee_rows(
             {"label": "Credit enhancement fee", "rate_pct": 0.45, "basis": "outstanding",
              "counts_in_coverage": True},
             {"label": "Servicing fee", "rate_pct": 0.22, "basis": "original",
-             "counts_in_coverage": False},
+             "counts_in_coverage": False, "min_annual": 500.0, "max_annual": 10000.0},
+            # FOLLOWUPS 316: a fee on all the bonds, and a flat yearly fee.
+            {"label": "Issuer fee", "rate_pct": 0.05, "basis": "all_bonds",
+             "counts_in_coverage": True, "min_annual": 5000.0},
+            {"label": "Trustee fee", "rate_pct": 0.0, "basis": "outstanding",
+             "counts_in_coverage": True, "min_annual": 4500.0},
         ],
         "loan_cost": {"all_in_tic_pct": 6.61, "all_in_with_fees_pct": 7.28,
                       "arbitrage_yield_pct": 6.5, "nic_pct": 6.5, "average_coupon_pct": 6.5,
@@ -496,10 +502,16 @@ async def test_debt_edit_form_renders_annual_fee_rows(
     )
     assert resp.status_code == 200
     html = resp.text
-    assert "Yearly fees charged on the loan (2)" in html
+    assert "Yearly fees charged on the loan (4)" in html
     assert 'name="source_fee_label_0"' in html and 'value="Credit enhancement fee"' in html
     assert 'name="source_fee_rate_1"' in html and 'value="0.22"' in html
     assert 'name="source_fee_rate_4"' in html  # five rows offered
+    # FOLLOWUPS 309: the yearly dollar floor and cap come back; none is blank.
+    assert 'data-testid="fee-min-1" value="500"' in html
+    assert 'data-testid="fee-max-1" value="10000"' in html
+    assert 'data-testid="fee-min-0" value=""' in html
+    assert 'value="all_bonds" selected' in html
+    assert 'data-testid="fee-rate-3" value=""' in html and 'data-testid="fee-min-3" value="4500"' in html
     assert "All-in with yearly fees" in html and "7.280%" in html
 
     resp = await client.get(
@@ -941,7 +953,7 @@ async def test_debt_edit_form_renders_junior_bond_terms(
         "leftover_cash": {
             "share_pct": 75, "share_of": "pool", "pays": "interest",
             "fee_after": {"label": "Administrator fee", "annual_amount": 55000.0,
-                          "growth_pct": 3.0, "cumulative": True},
+                          "growth_pct": 3.0, "cumulative": True, "revenue_pct": 1.0},
         },
         "leftover_cash_fee_paid": {"label": "Administrator fee", "total": "111650",
                                    "by_year": ["55000", "56650"]},
@@ -973,6 +985,8 @@ async def test_debt_edit_form_renders_junior_bond_terms(
     assert "checked" not in box[:box.index(">")]
     assert 'name="source_leftover_fee_label"' in html and 'value="Administrator fee"' in html
     assert 'name="source_leftover_fee_amount"' in html and 'value="55000"' in html
+    box = html[html.index('data-testid="lc-fee-revenue-pct"'):]
+    assert 'value="1.0"' in box[:box.index(">")]  # FOLLOWUPS 309
     box = html[html.index('data-testid="lc-fee-cumulative"'):]
     assert "checked" in box[:box.index(">")]
     paid = html[html.index('data-testid="lc-fee-paid"'):]
@@ -1381,6 +1395,70 @@ async def test_debt_drawer_sets_a_loans_own_reserve_fund(
     assert "reserve_fund" not in await save(payments_section="1", source_rf_months="", source_rf_amount="")
 
 
+async def test_debt_drawer_sets_a_tax_escrow_until_the_exemption(
+    client: AsyncClient, session: AsyncSession
+) -> None:
+    """FOLLOWUPS 285 (Steph 12-19): property tax held with the loan until the
+    tax exemption is granted: months of the yearly tax (a percent of the
+    price, or the lender's figure), or a set amount, and when it comes back.
+    Saved, shown again, kept by a save from a form that does not carry it,
+    and cleared by blanking the months and the amount."""
+    user, deal_model, _, _ = await _seed_scenario(session)
+    module = _debt_module(deal_model.id, label="Series A", source={"interest_rate_pct": 6.0})
+    session.add(module)
+    await session.commit()
+    module_id, model_id = module.id, deal_model.id
+    await _auth(client, user.id)
+
+    async def drawer() -> str:
+        return (await client.get(f"/ui/models/{model_id}/line-form",
+                                 params={"type": "capital_modules", "id": str(module_id)})).text
+
+    async def save(**fields) -> dict:
+        resp = await client.put(
+            f"/ui/forms/{model_id}/capital-modules/{module_id}",
+            data=_debt_put_payload(label="Series A", **fields),
+        )
+        assert resp.status_code in (200, 204), resp.text
+        session.expire_all()
+        return dict((await session.get(CapitalModule, module_id)).source)
+
+    html = await drawer()
+    assert 'data-testid="tax-escrow-row"' in html and "A tax escrow until the tax exemption is granted (on)" not in html
+
+    src = await save(payments_section="1", source_te_months="6", source_te_tax_rate_pct="1.1%",
+                     source_te_released_month="12")
+    assert src["tax_escrow"] == {"months": 6.0, "tax_rate_pct": 1.1, "released_month": 12}
+    html = await drawer()
+    assert "A tax escrow until the tax exemption is granted (on)" in html
+    assert 'data-testid="te-months" value="6.0"' in html
+    assert 'data-testid="te-tax-rate" value="1.1"' in html
+    assert 'data-testid="te-released-month" value="12"' in html
+
+    # A save from a form without the section leaves it alone.
+    assert (await save())["tax_escrow"] == {"months": 6.0, "tax_rate_pct": 1.1, "released_month": 12}
+
+    # A set amount, typed with a dollar sign and a comma; a part month is dropped.
+    src = await save(payments_section="1", source_te_amount="$49,517", source_te_released_month="2.5")
+    assert src["tax_escrow"] == {"amount": 49517.0}
+    assert 'data-testid="te-amount" value="49517"' in await drawer()
+
+    # A rate alone holds nothing: no escrow.
+    assert "tax_escrow" not in await save(payments_section="1", source_te_tax_rate_pct="1.0")
+
+    # FOLLOWUPS 304: the box saying the exemption reaches back to closing
+    # (no property tax while held), with or without an escrow to hold.
+    src = await save(payments_section="1", source_te_months="6", source_te_no_tax="1")
+    assert src["tax_escrow"] == {"months": 6.0, "no_tax": True}
+    assert 'data-testid="te-no-tax" checked' in await drawer()
+    assert (await save(payments_section="1", source_te_no_tax="1"))["tax_escrow"] == {"no_tax": True}
+    # Steph 12-20: the share of the tax the exemption covers (Crenshaw 71.2%).
+    src = await save(payments_section="1", source_te_no_tax="1", source_te_exempt_share_pct="71.2")
+    assert src["tax_escrow"] == {"no_tax": True, "exempt_share_pct": 71.2}
+    assert 'data-testid="te-exempt-share" value="71.2"' in await drawer()
+    assert "tax_escrow" not in await save(payments_section="1")
+
+
 async def test_debt_edit_form_shows_a_shared_loan_by_property(
     client: AsyncClient, session: AsyncSession
 ) -> None:
@@ -1619,3 +1697,41 @@ async def test_debt_drawer_sets_a_loan_to_pass_on_what_one_property_does_not_nee
                      source_set_amount="500000", source_set_amount_was="500000", source_pass_extra_from="")
     assert "pass_extra" not in src
     assert await parts() == {first_id: 0.0, second_id: 500000.0}
+
+
+async def test_rent_drawer_shows_occupancy_for_per_unit_and_flat_streams(
+    client: AsyncClient, session: AsyncSession
+) -> None:
+    """FOLLOWUPS 274: Occupancy must not sit inside a row that only one amount type shows."""
+    user, deal_model, _, _ = await _seed_scenario(session)
+    model_id = deal_model.id
+    await _auth(client, user.id)
+
+    resp = await client.get(f"/ui/models/{model_id}/line-form",
+                            params={"type": "income_streams"})
+    assert resp.status_code == 200
+
+    class _Ancestors(HTMLParser):
+        """Ids of the divs that enclose each named input."""
+
+        def __init__(self) -> None:
+            super().__init__()
+            self.stack: list[str] = []
+            self.found: dict[str, list[str]] = {}
+
+        def handle_starttag(self, tag, attrs):
+            a = dict(attrs)
+            if tag == "div":
+                self.stack.append(a.get("id") or "")
+            elif tag == "input" and a.get("name"):
+                self.found[a["name"]] = list(self.stack)
+
+        def handle_endtag(self, tag):
+            if tag == "div" and self.stack:
+                self.stack.pop()
+
+    parsed = _Ancestors()
+    parsed.feed(resp.text)
+    assert "rev-perunit-row" in parsed.found["amount_per_unit_monthly"]
+    assert "rev-flat-row" in parsed.found["amount_fixed_monthly"]
+    assert not {"rev-flat-row", "rev-perunit-row"} & set(parsed.found["stabilized_occupancy_pct"])

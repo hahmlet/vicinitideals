@@ -120,12 +120,14 @@ async def _seed(session: AsyncSession) -> dict:
         tax_status="tax_exempt", financing_group="Freddie Mac",
         stack_tests={"taxable_share_max_pct": 25, "combined_dscr_min": 1.10,
                      "combined_ltv_max_pct": 100},
-        # ASSUMED: Freddie's credit enhancement + servicing 0.67%, issuer 0.05%.
+        # ASSUMED: Freddie's credit enhancement + servicing 0.67%. The issuer
+        # fee is the document's (p.179, p.210): the greater of 5 bp of the
+        # par of all the bonds, or $5,000 a year.
         annual_fees=[
             {"label": "Credit enhancement and servicing", "rate_pct": 0.67,
              "basis": "outstanding", "counts_in_coverage": True},
-            {"label": "Issuer fee", "rate_pct": 0.05, "basis": "outstanding",
-             "counts_in_coverage": True},
+            {"label": "Issuer fee", "rate_pct": 0.05, "basis": "all_bonds",
+             "min_annual": 5000, "counts_in_coverage": True},
         ],
         carry={
             "schedule": [
@@ -294,6 +296,12 @@ async def test_4252_crenshaw_rebuilt_in_the_app(session: AsyncSession) -> None:
     # The lender's yearly fees ride beside the payments (assumed rates).
     fee = _series("Senior Credit Enhanced Bonds — Credit enhancement and servicing")
     assert abs(sum(fee[p] for p in range(12)) - SENIOR * D("0.0067")) < D("0.05")
+    # The issuer's fee is on all the bonds, not the senior alone, and not on
+    # Freddie's taxable loan: 5 bp of $36,025,000 = $18,012.50 a year (p.179).
+    issuer = _series("Senior Credit Enhanced Bonds — Issuer fee")
+    assert bonds == D("36025000")
+    for year in range(10):
+        assert abs(sum(issuer[p] for p in range(12 * year, 12 * year + 12)) - D("18012.50")) < D("0.05")
 
     # ── Page 23: who is paid from "Available Cash Flow", and in what order ──
     paid = {k: await _paid(session, dm_id, ids[k]) for k in ("b1", "b2", "c", "equity")}

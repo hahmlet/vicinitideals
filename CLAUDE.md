@@ -91,6 +91,9 @@ config changes go straight on `main`. New features, refactors and risky changes
 go in a worktree under `../vicinitideals-worktrees/<slug>/`; confirm with the
 user before creating one. One branch = one shippable slice = one
 worktree. Setup and cleanup commands: [docs/ops/worktrees.md](docs/ops/worktrees.md).
+Worktrees use the primary checkout's `.venv` (no `uv sync` in a worktree), and
+are removed once pushed and merged; run `scripts/worktree_sweep.py --apply` at
+session start (clean, pushed, 3 days idle only) so the folder never piles up.
 
 ### Follow-up queue
 

@@ -18,12 +18,16 @@ From the primary checkout:
 
 ```bash
 git worktree add ../vicinitideals-worktrees/<slug> -b feature/<slug> main
-cp .env ../vicinitideals-worktrees/<slug>/.env
-( cd ../vicinitideals-worktrees/<slug> && uv sync )
+cp .env ../vicinitideals-worktrees/<slug>/.env   # only if the work needs the app's settings
 ```
 
-`.gitignore` excludes `.env`, `.venv/`, `.claude/` — each worktree gets its own.
-The shared `.git` object DB makes worktrees cheap.
+**No `uv sync` in a worktree.** Run Python from the primary checkout's
+environment (`../vicinitideals/.venv/Scripts/python.exe -m pytest ...` from the
+worktree). A private `.venv` is about 900 MB per worktree; 513 worktrees reached
+~500 GB on 2026-12-21. Make one only when the branch changes dependencies
+(`pyproject.toml` / `uv.lock`), and the sweep removes it with the worktree.
+
+The shared `.git` object DB makes the checkout itself cheap (~100-250 MB).
 
 ## Granularity
 
@@ -34,7 +38,23 @@ feature flags rather than delaying merges.
 
 ## Cleanup
 
-Remove a finished worktree:
+**Policy:** a worktree is removed once its branch is pushed and its work is
+merged or handed off; the coordinator removes a lane's worktree when it merges
+the lane. A sweep catches the rest. At the start of each working session (and
+at least weekly) run:
+
+```bash
+uv run python scripts/worktree_sweep.py            # report
+uv run python scripts/worktree_sweep.py --apply    # remove
+```
+
+It removes only worktrees that are clean (nothing changed beyond `.venv/`),
+pushed (HEAD on an `origin/*` branch) and idle for 3 days (`--days`).
+`--archive-dirty` also takes idle, pushed worktrees with leftover edits, after
+saving them as a patch and a tarball in `_archived-dirty/<name>/`. Unpushed or
+recent worktrees are never touched.
+
+Remove a finished worktree by hand:
 
 ```bash
 git worktree remove <path> && git branch -d <branch>

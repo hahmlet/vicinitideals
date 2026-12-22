@@ -32,6 +32,7 @@ from openpyxl.styles import Font
 from openpyxl.worksheet.worksheet import Worksheet
 
 from app.engines.reserve_fund import LABEL_SUFFIX as RESERVE_FUND_SUFFIX
+from app.engines.reserve_fund import TAX_ESCROW_SUFFIX
 from app.exporters._workbook_helpers import (
     ACCOUNTING,
     ALIGN_LEFT,
@@ -57,7 +58,8 @@ _LOAN_RESULT_KEYS = (
     "conversion_result", "tax_check_result", "variable_rate_result",
 )
 _LOAN_SETTING_KEYS = (
-    "leftover_cash", "reserve_fund", "annual_fees", "stack_tests", "refi_test", "conversion", "variable_rate",
+    "leftover_cash", "reserve_fund", "tax_escrow", "annual_fees", "stack_tests", "refi_test", "conversion",
+    "variable_rate",
 )
 _BINDS = {
     "dscr": "Coverage", "ltv": "Loan to value", "gap_fill": "What the costs need",
@@ -147,12 +149,13 @@ class _Writer:
         self.row += 1
 
 
-def _reserve_funds(ctx: dict) -> dict:
-    """Each loan's reserve fund, added up over the properties."""
+def _reserve_funds(ctx: dict, suffix: str = RESERVE_FUND_SUFFIX) -> dict:
+    """Each loan's reserve fund (or, with ``suffix``, its tax escrow),
+    added up over the properties."""
     out: dict = {}
     for lines in (ctx.get("use_lines") or {}).values():
         for ul in lines:
-            if (ul.label or "").endswith(RESERVE_FUND_SUFFIX) and ul.source_capital_module_id:
+            if (ul.label or "").endswith(suffix) and ul.source_capital_module_id:
                 out[ul.source_capital_module_id] = out.get(ul.source_capital_module_id, 0.0) + (
                     _num(ul.amount) or 0.0)
     return out
@@ -176,9 +179,11 @@ def _loans(w: _Writer, ctx: dict) -> None:
     if not loans:
         return
     funds = _reserve_funds(ctx)
+    escrows = _reserve_funds(ctx, TAX_ESCROW_SUFFIX)
     total = sum((_num((m.source or {}).get("amount")) or 0.0) for m in loans)
-    w.section("The loans", 7)
-    w.header(["Loan", "Amount", "Share of all debt", "Rate", "How it is paid", "Tax status", "Its reserve fund"])
+    w.section("The loans", 8 if escrows else 7)
+    w.header(["Loan", "Amount", "Share of all debt", "Rate", "How it is paid", "Tax status", "Its reserve fund"]
+             + (["Its tax escrow"] if escrows else []))
     for m in loans:
         src = m.source or {}
         amount = _num(src.get("amount")) or 0.0
@@ -186,7 +191,8 @@ def _loans(w: _Writer, ctx: dict) -> None:
         w.line(m.label or "Loan", [
             amount, amount * 100 / total if total else None, _num(src.get("interest_rate_pct")),
             _how_paid(src), tax, funds.get(m.id),
-        ], fmts=[ACCOUNTING, _PCT, _PCT, None, None, ACCOUNTING])
+        ] + ([escrows.get(m.id)] if escrows else []),
+            fmts=[ACCOUNTING, _PCT, _PCT, None, None, ACCOUNTING] + ([ACCOUNTING] if escrows else []))
     w.line("All debt", [total], bold=True)
 
 

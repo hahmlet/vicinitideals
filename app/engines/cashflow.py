@@ -107,7 +107,10 @@ from app.engines.reserve_account import (
 from app.engines.reserve_fund import (
     LABEL_SUFFIX as _RESERVE_FUND_SUFFIX,
     RELEASE_SUFFIX as _RESERVE_FUND_RELEASE_SUFFIX,
+    TAX_ESCROW_RELEASE_SUFFIX as _TAX_ESCROW_RELEASE_SUFFIX,
+    TAX_ESCROW_SUFFIX as _TAX_ESCROW_SUFFIX,
     read_reserve_fund as _read_reserve_fund,
+    read_tax_escrow as _read_tax_escrow,
 )
 from app.data.affordable_rules import BUILTIN_RULE_SETS as _BUILTIN_AFFORDABLE_RULES
 from app.engines.tax_checks import (
@@ -144,6 +147,7 @@ from app.engines.variable_rate import (
 from app.engines.loan_fees import (
     fees_by_loan_month as _fees_by_loan_month,
     fees_from_source as _fees_from_source,
+    percent_only as _fees_percent_only,
     monthly_rate_per_dollar as _fee_rate_per_dollar,
     permanent as _permanent_fees,
     prefunded_fees as _prefunded_fees,
@@ -155,8 +159,13 @@ from app.engines.affordable import (
     UnitType as _AffUnitType,
     analyse as _aff_analyse,
     beds_for as _aff_beds_for,
+    application_deadline as _aff_application_deadline,
+    covers as _aff_covers,
     exemption_start as _aff_exemption_start,
     is_property_tax_label,
+    outside_program as _aff_outside_program,
+    pick_rule as _aff_pick_rule,
+    place_of as _aff_place_of,
     period_date as _aff_period_date,
     periods_between as _aff_periods_between,
     plan_from_analysis as _aff_plan_from_analysis,
@@ -634,6 +643,36 @@ async def _compute_project_cashflow(
         session, deal_uuid, project.id
     )
     _leftover_cash_carry_overlay(session, capital_modules)
+    # The property's property tax lines: what it would pay, which sizes a
+    # loan's tax escrow. When that escrow says the exemption reaches back to
+    # closing (FOLLOWUPS 304) they are charged nowhere: not in the cash flow,
+    # not in any NOI a loan is sized on.
+    _tax_lines = [ln for ln in expense_lines if is_property_tax_label(ln.label)]
+    # The exemption analysis values the tax the property would pay, so it
+    # reads the lines before a no-tax loan takes them out.
+    _expense_lines_with_tax = list(expense_lines)
+    _own_tax = sum((_to_decimal(ln.annual_amount) for ln in _tax_lines
+                    if _is_expense_line_active(ln, PeriodType.stabilized)), ZERO)
+    # Only where a known exemption program runs in the property's city
+    # (Steph 12-20, FOLLOWUPS 307): elsewhere the deal pays its tax.
+    _no_tax_warning: str | None = None
+    if _tax_lines and _pays_no_property_tax(capital_modules):
+        _covered, _place, _known = await _known_program_covers(session, deal_model, project)
+        if _covered:
+            _left_out = {id(ln) for ln in _tax_lines}
+            _share = _no_tax_exempt_share(capital_modules)
+            if _share >= Decimal("1"):
+                expense_lines = [ln for ln in expense_lines if id(ln) not in _left_out]
+            else:
+                # Only part of the tax is exempt (Steph 12-20): the rest is charged.
+                expense_lines = [_ScaledTaxLine(ln, Decimal("1") - _share) if id(ln) in _left_out else ln
+                                 for ln in expense_lines]
+        else:
+            _no_tax_warning = (
+                f"No property tax exemption program is known in {_place}, so the deal pays its "
+                "property tax even though a loan says the exemption reaches back to closing"
+                + (f" (programs known: {', '.join(_known)})." if _known else ".")
+            )
 
     # Build milestone_dates from ORM Milestone records, overlaying any stored in inputs
     orm_milestones = list((await session.execute(
@@ -702,9 +741,11 @@ async def _compute_project_cashflow(
     # the cash flow only when the project's toggle is on.
     _aff_analysis, _aff_plan = await _affordable_overlay(
         session=session, deal_model=deal_model, inputs=inputs, project=project,
-        streams=streams, expense_lines=expense_lines, phases=phases,
+        streams=streams, expense_lines=_expense_lines_with_tax, phases=phases,
         milestone_dates=milestone_dates,
     )
+    if _no_tax_warning and _aff_analysis is not None:
+        _aff_analysis.setdefault("warnings", []).insert(0, _no_tax_warning)
 
     # Look up previously computed NOI so auto-sizing uses the accurate value.
     # The estimate from _estimate_stabilized_noi_monthly misses escalation
@@ -800,6 +841,10 @@ async def _compute_project_cashflow(
     # (FOLLOWUPS 290). Written again inside the sizer once the loans are sized.
     session.info.pop(_RESERVE_FUND_MOVED_KEY, None)
     await _write_reserve_fund_lines(session, capital_modules, use_lines, project.id, phases)
+    # A tax escrow raised with a loan until the tax exemption is granted
+    # (FOLLOWUPS 285). Its size does not follow the loan's, so once is enough.
+    await _write_tax_escrow_lines(session, capital_modules, use_lines, project.id, own_tax=_own_tax,
+                                  warning=_no_tax_warning)
     # A converting loan's fees for its pre-funded months, a cost at closing
     # (FOLLOWUPS 285 area 10). Written again once the loans are sized.
     await _write_prefunded_fee_lines(session, capital_modules, use_lines, project.id, phases)
@@ -1368,6 +1413,12 @@ async def _compute_project_cashflow(
         deal_uuid, capital_modules, use_lines, cash_flow_rows,
         net_cash_flow_series, line_item_rows, phases,
     )
+    # A tax escrow comes back when the exemption is granted, at the latest
+    # when its loan is paid off (FOLLOWUPS 285).
+    _release_tax_escrows(
+        deal_uuid, capital_modules, use_lines, cash_flow_rows,
+        net_cash_flow_series, line_item_rows, phases,
+    )
     # What a variable-rate loan's rate cap escrow still holds comes back
     # when the loan is paid off (FOLLOWUPS 285 slice 10).
     _release_cap_escrows(
@@ -1510,6 +1561,7 @@ async def _compute_project_cashflow(
             _exit_series_idx,
             equity_first=_q(equity_required),
             extra=_found_money_by_idx,
+            revenue=[_to_decimal(r.effective_gross_income) for r in cash_flow_rows],
         )
     )
 
@@ -2113,7 +2165,7 @@ async def _write_tax_checks(session: AsyncSession, deal_uuid, deal_model, projec
         analysis = analyses.get(p.id) or {}
         rule = _BUILTIN_AFFORDABLE_RULES.get(str(analysis.get("rule_set") or "")) or {}
         inputs = p.operational_inputs
-        name = p.name or "Property"
+        name = await _property_display_name(session, p)
         properties.append(_TaxPropertyFacts(
             name=name,
             new_construction=new_build,
@@ -2450,7 +2502,8 @@ def _write_loan_costs(capital_modules: list, use_lines: list, phases: list) -> N
                 _conv_m = _conversion_month(m, phases, mm)
                 for month in range(payments[-1][0] + 1):
                     charge = sum(
-                        ((m_par if fee.basis == "original" else balance) * fee.monthly_rate
+                        (fee.bounded((balance if fee.basis == "outstanding" else m_par)
+                                     * fee.monthly_rate)
                          for fee in fees if fee.charged_in(month, _conv_m)), ZERO,
                     )
                     if charge > ZERO:
@@ -3212,6 +3265,13 @@ async def _set_reserve_fund_shares(session: AsyncSession, capital_modules: list,
         fund = _read_reserve_fund(getattr(m, "source", None)) if _is_debt_cm(m) else None
         if fund is not None and fund.amount is not None:
             by_id[m.id] = m
+    return await _loan_shares(session, by_id, project_id)
+
+
+async def _loan_shares(session: AsyncSession, by_id: dict, project_id) -> dict:
+    """This property's share of each loan in ``by_id`` (id -> loan) that
+    other properties share too: its part of the loan's amount, evenly until
+    the loan has an amount. A loan only this property holds is left out."""
     if not by_id:
         return {}
     rows = (await session.execute(
@@ -3288,6 +3348,206 @@ async def _write_reserve_fund_lines(
         )
         session.add(row)
         use_lines.append(row)
+
+
+#: How the engine's own tax escrow lines are told from a typed cost line.
+_TAX_ESCROW_NOTE = "Auto-computed: the property tax held with this loan until the exemption is granted"
+
+
+def _is_tax_escrow_row(ul, module_id) -> bool:
+    return (
+        getattr(ul, "source_capital_module_id", None) == module_id
+        and (getattr(ul, "label", "") or "").endswith(_TAX_ESCROW_SUFFIX)
+    )
+
+
+def _tax_escrow_amount(module, use_lines: list, share: Decimal = ONE, own_tax: Decimal = ZERO) -> Decimal:
+    """What a loan's tax escrow holds on this property (app/engines/
+    reserve_fund.TaxEscrow): a set amount, else months of the yearly tax the
+    property would pay without its exemption - the lender's own tax figure,
+    else ``own_tax`` (this property's own property tax lines, a year), else
+    a percent of this property's purchase price. ``share`` is this
+    property's part of a loan several properties share; it splits a set
+    amount and the lender's figure (one figure for the loan), not the
+    property's own tax or percent of price. Zero with no settings."""
+    src = getattr(module, "source", None) or {}
+    escrow = _read_tax_escrow(src) if _is_debt_cm(module) else None
+    if escrow is None:
+        return ZERO
+    if escrow.amount is not None:
+        return _whole_dollar(escrow.amount * share)
+    uw = src.get("underwriting") if isinstance(src.get("underwriting"), dict) else {}
+    lender_tax = _to_decimal(uw.get("property_tax_annual") or 0)
+    if lender_tax > ZERO:
+        yearly = lender_tax * share
+    elif own_tax > ZERO:
+        yearly = own_tax
+    elif escrow.tax_rate_pct is not None:
+        yearly = _purchase_price(use_lines) * _percent(escrow.tax_rate_pct)
+    else:
+        yearly = ZERO
+    return _whole_dollar(escrow.size(yearly_tax=yearly))
+
+
+async def _known_program_covers(session: AsyncSession, deal_model: Scenario,
+                                project: Project) -> tuple[bool, str | None, list[str]]:
+    """(covered, city, cities with a known program): whether one of the
+    organization's exemption programs runs in the property's city. A
+    property whose city is unknown is taken as covered (nothing to judge by)."""
+    from app.models.deal import Deal
+    from app.settings.affordable import load_affordable_config
+
+    place = await _property_place(session, project)
+    if not place:
+        return True, None, []
+    org_id = (await session.execute(
+        select(Deal.org_id).where(Deal.id == deal_model.deal_id))).scalar_one_or_none()
+    rule_sets, _bar = await load_affordable_config(session, org_id)
+    known = [str(p) for rule in rule_sets.values() for p in (rule.get("places") or [])]
+    return any(_aff_covers(rule, place) for rule in rule_sets.values()), place, known
+
+
+class _ScaledTaxLine:
+    """A property tax line charged at a share of itself, for an exemption that
+    covers only part of the tax. Reads through to the line; never written."""
+
+    def __init__(self, line, factor: Decimal) -> None:
+        self._line = line
+        self.annual_amount = _to_decimal(line.annual_amount) * factor
+        per = getattr(line, "per_value", None)
+        self.per_value = _to_decimal(per) * factor if per is not None else None
+
+    def __getattr__(self, name: str):
+        return getattr(self._line, name)
+
+
+def _no_tax_exempt_share(capital_modules: list) -> Decimal:
+    """The share of the property tax a no-tax escrow exempts (1 = all): the
+    largest any loan on the property states."""
+    best = ZERO
+    for m in capital_modules:
+        if not _is_debt_cm(m):
+            continue
+        escrow = _read_tax_escrow(getattr(m, "source", None) or {})
+        if escrow is not None and escrow.no_tax:
+            best = max(best, escrow.exempt_share)
+    return best
+
+
+def _pays_no_property_tax(capital_modules: list) -> bool:
+    """True when a loan on this property holds a tax escrow saying the
+    exemption reaches back to closing (``tax_escrow.no_tax``)."""
+    for m in capital_modules:
+        if not _is_debt_cm(m):
+            continue
+        escrow = _read_tax_escrow(getattr(m, "source", None) or {})
+        if escrow is not None and escrow.no_tax:
+            return True
+    return False
+
+
+async def _write_tax_escrow_lines(session: AsyncSession, capital_modules: list, use_lines: list, project_id,
+                                  own_tax: Decimal = ZERO, warning: str | None = None) -> None:
+    """Create, update or remove each loan's "<loan> — Tax Escrow" cost line
+    (paid in at the loan's start, so the financing is sized to raise it)."""
+    if not project_id:
+        return
+    live = {getattr(m, "id", None) for m in capital_modules if _is_debt_cm(m)}
+    for ul in list(use_lines):
+        if (
+            (getattr(ul, "label", "") or "").endswith(_TAX_ESCROW_SUFFIX)
+            and (getattr(ul, "notes", "") or "").startswith(_TAX_ESCROW_NOTE)
+            and getattr(ul, "source_capital_module_id", None) not in live
+        ):
+            use_lines.remove(ul)
+            await session.delete(ul)
+    split = {}
+    for m in capital_modules:
+        src = getattr(m, "source", None) or {}
+        escrow = _read_tax_escrow(src) if _is_debt_cm(m) else None
+        uw = src.get("underwriting") if isinstance(src.get("underwriting"), dict) else {}
+        if escrow is not None and (escrow.amount is not None or _to_decimal(uw.get("property_tax_annual") or 0) > ZERO):
+            split[m.id] = m
+    shares = await _loan_shares(session, split, project_id)
+    for m in capital_modules:
+        if not _is_debt_cm(m):
+            continue
+        mid = getattr(m, "id", None)
+        amount = _tax_escrow_amount(m, use_lines, shares.get(mid, ONE), own_tax)
+        existing = next((ul for ul in use_lines if _is_tax_escrow_row(ul, mid)), None)
+        if amount <= ZERO:
+            if existing is not None:
+                use_lines.remove(existing)
+                await session.delete(existing)
+            continue
+        label = f"{getattr(m, 'label', '') or 'Loan'}{_TAX_ESCROW_SUFFIX}"
+        phase = _APS_TO_USE_PHASE.get(str(getattr(m, "active_phase_start", None) or ""), "acquisition")
+        from_ms = getattr(m, "active_from_milestone_id", None)
+        notes = (f"{_TAX_ESCROW_NOTE}: paid in at the loan's start and handed back when the exemption "
+                 "is granted (at the latest when the loan is paid off). Change it on the loan."
+                 + (f" {warning}" if warning else ""))
+        if existing is not None:
+            # A split that followed the loan's shares as they moved asks for
+            # another pass (a new line is written before sizing: no need).
+            if abs(_to_decimal(existing.amount) - amount) > ONE:
+                session.info[_RESERVE_FUND_MOVED_KEY] = True
+            existing.label, existing.amount, existing.phase = label, amount, phase
+            existing.active_from_milestone_id = from_ms
+            existing.notes = notes
+            session.add(existing)
+            continue
+        row = UseLine(
+            project_id=project_id,
+            source_capital_module_id=mid,
+            label=label,
+            phase=phase,
+            active_from_milestone_id=from_ms,
+            amount=amount,
+            timing_type="first_day",
+            cost_category="soft",
+            dev_fee_basis_bucket="operating_reserve",
+            notes=notes,
+        )
+        session.add(row)
+        use_lines.append(row)
+
+
+def _release_tax_escrows(
+    deal_uuid, capital_modules: list, use_lines: list, cash_flow_rows: list,
+    net_cash_flow_series: list, line_item_rows: list, phases: list,
+) -> Decimal:
+    """Book each loan's tax escrow coming back: in the month its exemption
+    is granted (``released_month`` months after the loan starts), but never
+    later than the month the loan is paid off (``_payoff_row``), which is
+    also when it comes back with no month typed. Mutates the rows; returns
+    the total."""
+    total = ZERO
+    if not cash_flow_rows:
+        return total
+    for m in capital_modules:
+        mid = getattr(m, "id", None)
+        line = next((ul for ul in use_lines if _is_tax_escrow_row(ul, mid)), None)
+        held = _q(_to_decimal(line.amount)) if line is not None else ZERO
+        if held <= ZERO:
+            continue
+        escrow = _read_tax_escrow(getattr(m, "source", None))
+        row = _payoff_row(m, capital_modules, cash_flow_rows, phases)
+        if escrow is not None and escrow.released_month is not None:
+            at = _loan_start_abs_month(m, phases) + escrow.released_month
+            granted = next((r for r in cash_flow_rows if r.period >= at), row)
+            if granted.period < row.period:
+                row = granted
+        row.net_cash_flow = _q(_to_decimal(row.net_cash_flow) + held)
+        idx = cash_flow_rows.index(row)
+        net_cash_flow_series[idx] = _q(_to_decimal(net_cash_flow_series[idx]) + held)
+        line_item_rows.append(_expense_line_item(
+            deal_uuid, row.period, LineItemCategory.capital_event,
+            f"{getattr(m, 'label', '') or 'Loan'}{_TAX_ESCROW_RELEASE_SUFFIX}", held,
+            {"phase": row.period_type.value, "direction": "inflow", "detail": "tax_escrow_released",
+             "capital_module_id": str(mid)},
+        ))
+        total += held
+    return total
 
 
 #: A converting loan's fees for its pre-funded months, as a cost line.
@@ -4184,6 +4444,27 @@ def _custom_ds_factor(module) -> Decimal | None:
     return ZERO
 
 
+def _current_payment_factor(module) -> Decimal | None:
+    """Monthly-equivalent payment per $1 a loan with custom payment terms
+    makes today: its first paying phase, interest-only (``rate / 12``) or
+    amortizing (``_custom_ds_factor``). None for default monthly P&I. The
+    operating reserve's months of payment use it (Steph 12-20: "today's
+    payment"); the coverage tests keep the largest year."""
+    carry = getattr(module, "carry", None) or {}
+    if not _has_custom_payments(carry):
+        return None
+    if (carry.get("payments") or {}).get("linked_factor"):
+        return _custom_ds_factor(module)
+    src = getattr(module, "source", None) or {}
+    first = next((p for p in _effective_carry_schedule(module)
+                  if p.get("carry_type") in ("io_only", "pi")), None)
+    if first is not None and first.get("carry_type") == "io_only":
+        rate = first.get("rate_pct") or src.get("interest_rate_pct") or carry.get("io_rate_pct")
+        if rate:
+            return Decimal(str(rate)) / HUNDRED / Decimal("12")
+    return _custom_ds_factor(module)
+
+
 def _replacement_for(module):
     """The new loan that takes this loan's place when its lender's commitment
     ends (``source.refi_test_result.replaced``, written after sizing by
@@ -5038,11 +5319,14 @@ def _fee_factor(module, *, counted_only: bool = True) -> Decimal:
 def _loan_fee_charges(
     module, phases: list, mm: dict, *, principal: Decimal | None = None,
     counted_only: bool = False, apply_rounding: bool = True, as_paid: bool = False,
+    all_loans_face=None,
 ) -> tuple[int, dict[int, list]]:
     """``(loan start month, {loan month: [(fee, amount), ...]})`` for a loan's
     annual fees over the projection, on the same balance path the cash flow
     pays (its payment terms, or the default monthly P&I). ``as_paid`` follows
-    a pay-down at conversion too, so a fee on the balance falls with it."""
+    a pay-down at conversion too, so a fee on the balance falls with it.
+    ``all_loans_face(abs month)`` is every loan's original amount outstanding
+    that month, for a fee on every loan (FOLLOWUPS 316)."""
     start_abs = _loan_start_abs_month(module, phases)
     fees = tuple(f for f in _loan_fees(module) if f.counts_in_coverage or not counted_only)
     if not fees:
@@ -5072,7 +5356,35 @@ def _loan_fee_charges(
     return start_abs, _fees_by_loan_month(
         sched, _carry_type, principal, fees,
         conversion_month=_conversion_month(module, phases, mm),
+        all_loans_face=(
+            (lambda loan_month: all_loans_face(start_abs + loan_month))
+            if all_loans_face is not None else None
+        ),
     )
+
+
+def _all_loans_face(capital_modules: list, phases: list):
+    """``face(abs month)``: the original amount of every loan in the deal
+    outstanding that month and not marked taxable, from its start to its
+    payoff (the sale, its maturity, or the loan that takes it out). What an
+    issuer fee on all the bonds is charged on (FOLLOWUPS 316)."""
+    windows: list[tuple[int, int, Decimal]] = []
+    for m in capital_modules:
+        if not _is_debt_cm(m) or _tax_status(getattr(m, "source", None)) == "taxable":
+            continue
+        amount = _to_decimal((getattr(m, "source", None) or {}).get("amount") or 0)
+        if amount <= ZERO:
+            continue
+        end_rank = _resolve_active_end_rank(m, capital_modules)
+        end_abs = sum(
+            p.months for p in phases if _PERIOD_TYPE_RANK.get(p.period_type, 99) < end_rank
+        )
+        windows.append((_loan_start_abs_month(m, phases), end_abs, amount))
+
+    def face(abs_month: int) -> Decimal:
+        return sum((a for s, e, a in windows if s <= abs_month < e), ZERO)
+
+    return face
 
 
 def _loan_fee_items_by_month(capital_modules: list, phases: list, mm: dict) -> dict[int, list[tuple[str, Decimal]]]:
@@ -5082,7 +5394,11 @@ def _loan_fee_items_by_month(capital_modules: list, phases: list, mm: dict) -> d
     for m in capital_modules:
         if not _loan_fees(m):
             continue
-        start_abs, charges = _loan_fee_charges(m, phases, mm, as_paid=True)
+        face = (
+            _all_loans_face(capital_modules, phases)
+            if any(f.basis == "all_bonds" for f in _loan_fees(m)) else None
+        )
+        start_abs, charges = _loan_fee_charges(m, phases, mm, as_paid=True, all_loans_face=face)
         loan = getattr(m, "label", None) or "Loan"
         rep = _replacement_for(m)
         for loan_month, items in charges.items():
@@ -5247,7 +5563,9 @@ def _loan_ds_by_month(module, phases: list) -> tuple[dict[int, Decimal], int, De
         apply_rounding=False,
     )
     by_month = sched.set_aside_by_month()
-    counted = tuple(f for f in _loan_fees(module) if f.counts_in_coverage)
+    # Laid out on a stand-in $1M, so the fees' dollar floors and caps cannot
+    # apply: their percent alone (FOLLOWUPS 316).
+    counted = _fees_percent_only(tuple(f for f in _loan_fees(module) if f.counts_in_coverage))
     if counted:
         # Fees the lender counts are debt service for the test (FOLLOWUPS 285).
         charges = _fees_by_loan_month(
@@ -5699,14 +6017,15 @@ def _avg_annual_ds_per_dollar(module, milestone_month_map: dict[str, int], phase
 _OR_ALL_LOANS_RULES = frozenset({"max_annual_ds", "tax_exempt_lesser_of"})
 
 
-def _reserve_ds_monthly(m, principal: Decimal) -> Decimal:
+def _reserve_ds_monthly(m, principal: Decimal, *, current: bool = False) -> Decimal:
     """Monthly-equivalent operating debt service of ``m`` at ``principal``,
-    the reserve basis (custom payment terms: the largest year / 12)."""
+    the reserve basis (custom payment terms: the largest year / 12, or with
+    ``current`` today's payment, as the months-of-payment reserve uses)."""
     src = m.source or {}
     carry = m.carry or {}
     ct = _carry_type_for_phase(carry, is_construction=False)
     rate, ay = _op_phase_rate_and_amort(carry, src)
-    cf = _custom_ds_factor(m)
+    cf = _current_payment_factor(m) if current else _custom_ds_factor(m)
     if ct in ("interest_reserve", "capitalized_interest"):
         return ZERO  # no periodic DS; reserve sized on zero DS for this module
     if cf is not None:
@@ -5952,6 +6271,11 @@ async def _auto_size_debt_modules(
     if total_uses <= ZERO:
         return
 
+    # Gap-fill loans already sized earlier in this pass (FOLLOWUPS 315): a
+    # second "size it for me" loan fills only what the first one left, so two
+    # of them never each fill the whole gap.
+    _earlier_gap_fillers: set[int] = set()
+
     # Sum fixed (non-auto) sources
     def _fixed_sources(exclude_module: object) -> Decimal:
         total = ZERO
@@ -5959,7 +6283,7 @@ async def _auto_size_debt_modules(
             if cm is exclude_module:
                 continue
             src = cm.source or {}
-            if src.get("auto_size"):
+            if src.get("auto_size") and id(cm) not in _earlier_gap_fillers:
                 continue
             amt = src.get("amount")
             if amt:
@@ -6445,6 +6769,7 @@ async def _auto_size_debt_modules(
                 constr_io_factor = _c_monthly_rate * _n_factor
 
         fixed = _fixed_sources(module)
+        _earlier_gap_fillers.add(id(module))
         divisor = ONE - constr_io_factor
 
         # Fold perm closing-cost % into divisor so the gap-fill principal covers its own
@@ -6569,7 +6894,9 @@ async def _auto_size_debt_modules(
             )
             # Non-"months" sizing rules: the reserve is a debt-service fund
             # sized per $ of principal (or a fixed amount), not OpEx months.
-            _or_coef = pmt_factor * _r_in_divisor
+            # Months of payment: today's payment (custom terms; Steph 12-20).
+            _or_factor = (_current_payment_factor(module) if _cust_factor is not None else None) or pmt_factor
+            _or_coef = _or_factor * _r_in_divisor
             if or_sizing != "months":
                 _or_opex_fixed = or_fixed_amount if or_sizing == "fixed" else ZERO
                 if or_sizing in _OR_ALL_LOANS_RULES:
@@ -6619,7 +6946,7 @@ async def _auto_size_debt_modules(
                 # Operating Reserve has a Source attribution.
                 if _reserve_source_module is None:
                     _reserve_source_module = module
-                ds_check = _q(principal * pmt_factor)
+                ds_check = _q(principal * _or_factor)
                 if ds_check < opex_monthly_pre and or_sizing == "months":
                     # OpEx is actually larger — fall back to opex-based reserve
                     reserve = _q(opex_monthly_pre * Decimal(reserve_months))
@@ -6980,7 +7307,7 @@ async def _auto_size_debt_modules(
         src2 = m.source or {}
         amt2 = src2.get("amount")
         if amt2:
-            ds_monthly += _reserve_ds_monthly(m, Decimal(str(amt2)))
+            ds_monthly += _reserve_ds_monthly(m, Decimal(str(amt2)), current=or_sizing == "months")
     # In NOI mode there is no separate OpEx figure — size reserve on DS only,
     # regardless of operating_reserve_basis.
     if income_mode == "noi":
@@ -8600,6 +8927,39 @@ def _affordable_rent(plan: Any, stream: IncomeStream, period: int,
                     "rent_given_up": float(_q(escalated_amount - capped))}
 
 
+async def _property_display_name(session: AsyncSession, project: Project) -> str:
+    """The property's name for messages: the project's own name, unless it
+    is still the name every new deal's property starts with, then the
+    property's own name (its opportunity), else "the property"."""
+    from app.models.opportunity import Opportunity
+
+    own = str(getattr(project, "name", "") or "").strip()
+    if own and own != "Default Project":
+        return own
+    opp_id = getattr(project, "opportunity_id", None)
+    opp = await session.get(Opportunity, opp_id) if opp_id else None
+    for attr in ("name", "listing_name"):
+        named = str(getattr(opp, attr, "") or "").strip() if opp is not None else ""
+        if named:
+            return named
+    return own or "the property"
+
+
+async def _property_place(session: AsyncSession, project: Project) -> str | None:
+    """The property's city, from its opportunity: the city recorded, else
+    the one its address names. None when unknown."""
+    from app.models.opportunity import Opportunity
+
+    opp_id = getattr(project, "opportunity_id", None)
+    if not opp_id:
+        return None
+    opp = await session.get(Opportunity, opp_id)
+    if opp is None:
+        return None
+    return _aff_place_of(getattr(opp, "city", None),
+                         getattr(opp, "address_normalized", None) or getattr(opp, "address_raw", None))
+
+
 async def _affordable_overlay(
     *, session: AsyncSession, deal_model: Scenario, inputs: OperationalInputs,
     project: Project, streams: list, expense_lines: list, phases: list,
@@ -8627,7 +8987,10 @@ async def _affordable_overlay(
     org_id = (await session.execute(
         select(Deal.org_id).where(Deal.id == deal_model.deal_id))).scalar_one_or_none()
     rule_sets, bar = await load_affordable_config(session, org_id)
-    rule = rule_sets.get(inputs.npl_rule_set or "") or next(iter(rule_sets.values()))
+    # The program of the property's own city when the deal's choice runs
+    # elsewhere (FOLLOWUPS 304).
+    place = await _property_place(session, project)
+    rule = _aff_pick_rule(rule_sets, inputs.npl_rule_set, place)
 
     warnings: list[str] = []
     anchor = _first_milestone_date(milestone_dates or {}, _AFF_ANCHOR_KEYS)
@@ -8721,6 +9084,17 @@ async def _affordable_overlay(
             analysis["warnings"].append(
                 f"The program runs to June {int(end_year)}: after that the model charges "
                 "full property tax and lifts the rent caps. A renewal would extend it.")
+    until = rule.get("applications_until")
+    if until:
+        try:
+            closes = date.fromisoformat(str(until))
+        except ValueError:
+            closes = None
+        if closes is not None and _aff_application_deadline(anchor, rule) > closes:
+            analysis["warnings"].append(
+                f"The program takes applications only until {closes.strftime('%B')} {closes.day}, "
+                f"{closes.year}: this deal's first deadline is later, so the exemption may not "
+                "be available unless the program is extended. The model still applies it.")
     analysis.update({
         "applied": bool(inputs.npl_enabled), "test_period": test_period,
         "exempt_start": start.isoformat(), "exempt_start_period": exempt_start_period,
@@ -8729,6 +9103,12 @@ async def _affordable_overlay(
         "tenant_utilities": facts.tenant_utilities,
         "fees_monthly": float(facts.fees_monthly),
     })
+    # Another place's program (FOLLOWUPS 304): its limits are not this
+    # property's, so nothing is applied and no home counts as set aside.
+    if not _aff_covers(rule, place):
+        analysis = _aff_outside_program(analysis, rule, place, keep=warnings)
+        analysis["applied"] = False
+        return analysis, None
     if not inputs.npl_enabled or not analysis.get("exempt_units"):
         return analysis, None
     plan = _aff_plan_from_analysis(
