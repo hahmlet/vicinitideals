@@ -88,7 +88,8 @@ RULING = passing_plan.RULING
 STEP_FT = 4.0
 PLACES_MAX = 900
 #: How far off the building's back the court may stand, feet past the
-#: standoff its own depth already holds.
+#: standoff its own depth already holds; a row backing into an alley stands
+#: against it instead.
 BACK_FT = (0.0, 2.0, 4.0, 8.0, 12.0, 18.0, 24.0, 32.0, 40.0)
 #: How far past the building's end, feet; less than nothing is the sliver the
 #: screen ignores everywhere (:data:`flats.geom.pdx_plan_parking.SIDE_SLIVER_FT`).
@@ -100,6 +101,8 @@ DOORS_MAX = 24
 SCREENED_MAX = 6
 #: Grids and drawn rings are rounded to a tenth of a foot.
 TOL_FT = 0.1
+#: How far inside the buildable ground's edge a court against an alley stands.
+EDGE_FT = 0.2
 
 
 @dataclasses.dataclass
@@ -436,21 +439,31 @@ def candidates(s: Any, lot: Any) -> list[Place]:
             for along, depth, fix in courts:
                 for flat in (True, False):
                     cw, ch = (along, depth) if flat else (depth, along)
-                    for back_ft in BACK_FT:
+                    for back_ft in (None,) if alley else BACK_FT:
                         for end_ft in END_FT:
                             # Further past the building's back than past its
                             # end: the readers of a drawn court take the axis
                             # that parts the two the more as its depth
                             # (:func:`flats.ingest.side_drive._frame`).
-                            if end_ft >= back_ft:
+                            if back_ft is not None and end_ft >= back_ft:
                                 continue
-                            dx, dy = (end_ft, back_ft) if flat else (back_ft, end_ft)
                             for sx in (1, -1):
                                 for sy in (1, -1):
+                                    if back_ft is None:
+                                        # The row backs into its alley: the
+                                        # court stands against the ground's edge.
+                                        off = (
+                                            (y_hi - ch - EDGE_FT - gy - deep if sy > 0 else gy - ch - y_lo - EDGE_FT)
+                                            if flat
+                                            else (x_hi - cw - EDGE_FT - gx - wide if sx > 0 else gx - cw - x_lo - EDGE_FT)
+                                        )
+                                    else:
+                                        off = np.full(len(gx), back_ft)
+                                    dx, dy = (end_ft, off) if flat else (off, end_ft)
                                     x0 = gx + wide + dx if sx > 0 else gx - dx - cw
                                     y0 = gy + deep + dy if sy > 0 else gy - dy - ch
                                     cxs, cys = _corners(x0, y0, x0 + cw, y0 + ch)
-                                    ok = (x0 >= x_lo) & (y0 >= y_lo) & (x0 + cw <= x_hi) & (y0 + ch <= y_hi)
+                                    ok = (off >= max(end_ft + 1.0, 0.0)) & (x0 >= x_lo) & (y0 >= y_lo) & (x0 + cw <= x_hi) & (y0 + ch <= y_hi)
                                     for x1, y1, nx, ny, way, far in faces:
                                         nearest = (((cxs - x1) * nx + (cys - y1) * ny) * way[:, None]).min(-1)
                                         ok &= nearest >= far - districts.SIDE_SLIVER_FT
@@ -463,7 +476,7 @@ def candidates(s: Any, lot: Any) -> list[Place]:
                                     for i in at:
                                         gx0, gy0, cx0, cy0 = (float(v[i]) for v in (gx, gy, x0, y0))
                                         out.append(Place(
-                                            float(near[i]) + (back_ft + max(end_ft, 0.0)) / 10.0, turn,
+                                            float(near[i]) + (float(off[i]) + max(end_ft, 0.0)) / 10.0, turn,
                                             (gx0, gy0, gx0 + wide, gy0 + deep), (cx0, cy0, cx0 + cw, cy0 + ch), fix,
                                         ))
     out.sort(key=lambda p: p.rank)
