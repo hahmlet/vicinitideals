@@ -115,6 +115,18 @@ def test_one_plan_that_passes_on_both_readings_keeps_its_green(green) -> None:
     assert _checked(lot, s, _ask(answer)) is s
 
 
+def test_a_reading_short_of_green_both_ways_shows_its_better_plan(green) -> None:
+    """1S126AD01800: the other reading's own search is RED on its steps, the
+    plan shown read that way YELLOW. The lot is YELLOW, not RED."""
+    lot, s = _two(green)
+    held = _held(green, fc.NEAR_FLAG)
+    out = _checked(lot, s, _ask(lambda here, d: held if d.stairs and d.stairs.spot else _red(green)))
+    assert out.signed.colour is Colour.yellow
+    assert out.foundation[er.KEY]["colour"] == "yellow"
+    out = _checked(lot, s, _ask(lambda here, d: _red(green) if d.stairs and d.stairs.spot else held))
+    assert out.signed.colour is Colour.yellow
+
+
 def test_the_shown_plan_read_the_other_way_keeps_the_room_its_steps_took(green) -> None:
     from flats.designs.model import StairRoom
 
@@ -123,6 +135,7 @@ def test_the_shown_plan_read_the_other_way_keeps_the_room_its_steps_took(green) 
     kept = er._as_shown(design, moved).stairs
     assert (kept.court_ft, kept.flank_ft, kept.lot_ft) == (9.0, 3.0, 0.0)
     assert er._as_shown(design, dataclasses.replace(green, drawing=None)) is None
+    assert er._as_shown(er._as_shown(design, moved), moved) is None  # held already
 
 
 def test_nothing_is_asked_where_the_applicant_chooses_or_the_lot_is_not_green(green) -> None:

@@ -222,9 +222,10 @@ def _held_on(s: Any, codes: Sequence[str]) -> Any:
 
 def _as_shown(design: Any, s: Any) -> Any | None:
     """``design`` held to the spot ``s`` draws its building at, with the room
-    ``s`` keeps for its steps; None where nothing is drawn."""
+    ``s`` keeps for its steps; None where nothing is drawn, or ``design`` is
+    held to a spot already."""
     ring = (s.drawing or {}).get("building")
-    if not ring:
+    if not ring or (design.stairs is not None and design.stairs.spot):
         return None
     room = getattr(s.design, "stairs", None) or StairRoom()
     spot = tuple((float(x), float(y)) for x, y in ring)
@@ -236,14 +237,20 @@ def _as_shown(design: Any, s: Any) -> Any | None:
 def _fails(here: Any, design: Any, s: Any, run: Callable[[Any, Any], Any]) -> Any | None:
     """What the lot reads as ``here``, one of its readings, or None where it
     is GREEN read that way: on a plan of its own, or on the one ``s`` stands
-    on."""
+    on. Short of GREEN both ways, the better of the two is what the reading
+    has (1S126AD01800: its own search RED on the steps' room, the plan shown
+    YELLOW)."""
     alt = run(here, design)
     if _green(alt):
         return None
     shown = _as_shown(design, s)
-    if shown is not None and _green(run(here, shown)):
+    if shown is None:
+        return alt
+    there = run(here, shown)
+    if _green(there):
         return None
-    return alt
+    red = flag_plan.Colour.red
+    return there if alt.signed.colour is red and there.signed.colour is not red else alt
 
 
 def _one(lot: Any, design: Any, s: Any, ask: Screen) -> Any:
