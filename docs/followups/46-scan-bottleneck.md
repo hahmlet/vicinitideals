@@ -45,3 +45,9 @@
    MFR, COM, farm, SFR acreage; Clackamas's 181 unsorted).
 - Steph 2026-11-08 UNPARKED rented compute: research A) parallel bridge on rented machines, B) recommended service (Cloudflare first) -> ../vicinitideals-worktrees/compute-research.md.
 - RESEARCH DONE 2026-11-08 (../vicinitideals-worktrees/compute-research.md): job-board design, 137 coordinates; Cloudflare ~$25-37/full re-screen (~$330-480/mo), 3-4 h on 25 boxes, 6.5-10 agent-days; fallbacks AWS spot / GCP spot ~$4-5/run, Hetzner Hillsboro ~$9-11/run (runs today's scan unchanged, 2-3 days build); AVX-512 maths trap (pin the code path). [Steph] OFFERED: Cloudflare vs cheap single box; budget; box count.
+- Steph 2026-12-21 asked the lift of adding cloud compute to the pool. The Ray pool (65, 292) now exists, so the
+  November estimate is stale: one big rented machine joins as one more pool node (private link to 137, node.sh,
+  sync.py, proof.py SAME, delete-when-done guard, numpy AVX-512 pin). Hetzner CCX63 (48 vCPU, ~190 GB, ~$1.56/h on
+  Spare Cores 12-21, region unconfirmed; billed until deleted) could take memory hogs too (`--pool-hogs`).
+  Cloudflare (4 vCPU / 12 GiB boxes) still needs the job board and cannot take the biggest lots.
+  [Steph] OFFERED: a one-scan trial on one big rented machine first, Cloudflare later. Awaiting the answer.
