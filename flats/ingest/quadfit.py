@@ -2008,6 +2008,10 @@ class QuadfitLot:
     #: The applicant chooses between the two readings (``private_drives.
     #: access_choice``), so :func:`screen_lot` keeps the better.
     second_better: bool = False
+    #: The one reading of the lot's lines and its driveway's street to screen
+    #: it on; None screens every one and keeps the worse
+    #: (:func:`flats.ingest.each_reading.checked`).
+    only_line: each_reading.LineReading | None = None
     #: Set where this lot IS the reading without a freeway line the code
     #: says is no street (:func:`limited_reading`, ``replace``): which line,
     #: in words. :func:`screen_lot` holds such a lot where its envelope is
@@ -10348,9 +10352,25 @@ def screen_lot(
         )
         return one
 
+    def depths(here: QuadfitLot) -> tuple[float, ...]:
+        bound = depth_bound_ft(here)
+        return depth_readings_to(rules, bound) if bound is not None else ()
+
+    def standards(here: QuadfitLot, design: Design, answers: dict[str, bool]) -> ZoneResolution | None:
+        try:
+            config = configure(here.facts, design, observed={**here.observed, **answers})
+        except ValueError:
+            return None  # a world that cannot be, as in _bounded
+        eased = _Eased(rules, here.sidewalk_easement_ft) if here.sidewalk_easement_ft else rules
+        layer_id = here.layer_id or f"or/?/{here.jurisdiction}"
+        return eased.resolve(layer_id, here.zone, config.conditions, lot=config.measures)
+
     # Every check above ran on the reading kept: each other reading a GREEN
     # rests on is put through them on its own (FOLLOWUPS 302(b)).
-    return each_reading.checked(lot, designs, settled, rules=rules, run=alone)
+    return each_reading.checked(lot, designs, settled, each_reading.Screen(
+        run=alone, depths=depths, standards=standards, same=_same_numbers,
+        rank_unknown=_rank_unknown, boundable=_BOUNDABLE,
+    ))
 
 
 def _with_court_setback(on: bool, run: Callable[[], Any]) -> Any:
@@ -12404,7 +12424,7 @@ def _screen_lot_once(
         # front (DRIVE_READ), and sends the driveway to the lowest-class
         # street: which street the drive takes is the drawn plan's, read after
         # it is drawn (:func:`through_drive_held`; lanes through-drive-5, -8).
-        plans = each_reading.plans_held(plans)
+        plans = each_reading.plans_held(plans, lot.only_line)
         both_rule = front_lot_line_through_rule(got)
         drive_read = fronts == (None,) and both_rule in DRIVE_READ
         lowest = got.get("corner_access_street") == "lowest_class"
@@ -12509,7 +12529,7 @@ def _screen_lot_once(
             cuts = [cut for env in envs for cut in sight_cut(here, lot, env)]
             # The better of the envelope cuts for this reading of the lot;
             # the readings are ranked against each other below.
-            variants = each_reading.variants_held(plan_got, other_got)
+            variants = each_reading.variants_held(plan_got, other_got, lot.only_line)
             by_access = [
                 (variant, min(
                     (
