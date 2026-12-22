@@ -1042,6 +1042,15 @@ async def _compute_project_cashflow(
     # start of first operational phase so the invariant holds:
     #   Capital Balance[first stab month] = reserve + min(0, NCF)
     _or_earn_rate = _to_decimal(getattr(inputs, "operation_reserve_earnings_rate_pct", None) or 0)
+    # At most the bonds' arbitrage yield when ticked (FOLLOWUPS 250 leftover
+    # 3). source.loan_cost was written above (_write_loan_costs) this pass.
+    _or_yield_cap = (
+        _reserve_earnings_yield_cap(capital_modules)
+        if _or_earn_rate > ZERO and getattr(inputs, "operation_reserve_earnings_yield_capped", False)
+        else None
+    )
+    if _or_yield_cap is not None:
+        _or_earn_rate = max(ZERO, min(_or_earn_rate, _or_yield_cap))
     _op_reserve_amount = next(
         (_to_decimal(ul.amount) for ul in use_lines
          if getattr(ul, "label", "") == "Operating Reserve"),
@@ -1356,7 +1365,9 @@ async def _compute_project_cashflow(
                         "Reserve Interest Earnings", _res_earn,
                         {"phase": phase.period_type.value, "direction": "inflow",
                          "detail": "reserve_earnings",
-                         "earnings_rate_pct": float(_or_earn_rate)},
+                         "earnings_rate_pct": float(_or_earn_rate),
+                         **({"yield_cap_pct": float(_or_yield_cap)}
+                            if _or_yield_cap is not None else {})},
                     ))
                     period_result["net_cash_flow"] = _q(period_result["net_cash_flow"] + _res_earn)
             _ncf = period_result["net_cash_flow"]
@@ -2176,6 +2187,11 @@ async def _write_tax_checks(session: AsyncSession, deal_uuid, deal_model, projec
             restricted_ami_pct=_to_decimal(rule["ami_pct"]) if rule.get("ami_pct") is not None else None,
         ))
         rate = _to_decimal(getattr(inputs, "operation_reserve_earnings_rate_pct", None) or 0)
+        if rate > ZERO and getattr(inputs, "operation_reserve_earnings_yield_capped", False):
+            # Limited to the bonds' yield (250 leftover 3): the rate it earns.
+            cap = _reserve_earnings_yield_cap(modules)
+            if cap is not None:
+                rate = max(ZERO, min(rate, cap))
         if rate > ZERO:
             earning.append((f"the operating reserve of {name}", rate))
     for m in modules:
@@ -2445,6 +2461,27 @@ def _full_term_payments(module, phases: list, mm: dict) -> list[tuple[int, Decim
         else:
             out.append((last, ZERO, left))
     return out
+
+
+def _reserve_earnings_yield_cap(capital_modules: list) -> Decimal | None:
+    """The bonds' yield that limits what the Operating Reserve may earn
+    (FOLLOWUPS 250 leftover 3), in percent: the par-weighted arbitrage yield
+    (``source.loan_cost.arbitrage_yield_pct``, app/engines/loan_cost.py) of
+    the tax-exempt loans; when no loan is marked tax-exempt, of every loan
+    with a yield. None when no loan has one (nothing to cap by)."""
+    with_yield = [
+        m for m in capital_modules
+        if _is_debt_cm(m)
+        and ((getattr(m, "source", None) or {}).get("loan_cost") or {}).get("arbitrage_yield_pct") is not None
+    ]
+    exempt = [m for m in with_yield if _tax_status(m.source) == "tax_exempt"]
+    weighted = par = ZERO
+    for m in exempt or with_yield:
+        amount = _to_decimal((m.source or {}).get("amount") or 0)
+        if amount > ZERO:
+            weighted += _to_decimal(m.source["loan_cost"]["arbitrage_yield_pct"]) * amount
+            par += amount
+    return weighted / par if par > ZERO else None
 
 
 def _write_loan_costs(capital_modules: list, use_lines: list, phases: list) -> None:

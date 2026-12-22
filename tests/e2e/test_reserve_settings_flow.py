@@ -87,3 +87,16 @@ def test_reserve_sizing_rule_and_earnings_roundtrip(logged_in_page: Page, base_u
     _open_settings(page, base_url, model_id)
     assert page.locator(f'{_DR} select[name="operation_reserve_sizing"]').input_value() == "fixed"
     assert page.locator(f'{_DR} input[name="operation_reserve_fixed_amount"]').input_value() == "150000"
+
+    # 250 leftover 3: "No more than the bonds' yield" starts unticked,
+    # saves ticked, and saves unticked again.
+    cap = f'{_DR} input[name="operation_reserve_earnings_yield_capped"]'
+    assert not page.locator(cap).is_checked()
+    page.locator(cap).check()
+    _save(page)
+    _open_settings(page, base_url, model_id)
+    assert page.locator(cap).is_checked()
+    page.locator(cap).uncheck()
+    _save(page)
+    _open_settings(page, base_url, model_id)
+    assert not page.locator(cap).is_checked()

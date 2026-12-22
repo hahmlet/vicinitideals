@@ -1197,6 +1197,12 @@ def _apply_reserve_settings(inputs, form) -> None:
         inputs.operation_reserve_earnings_rate_pct = (
             rate if rate is not None and 0 < rate <= 20 else None
         )
+    # Checkbox (250 leftover 3): a sentinel field marks it present on the
+    # form, since an unticked box posts nothing.
+    if "operation_reserve_earnings_yield_capped_present" in form:
+        inputs.operation_reserve_earnings_yield_capped = (
+            form.get("operation_reserve_earnings_yield_capped") == "1"
+        )
 
 
 _ITEM_TYPE_TO_ROW = {

@@ -1141,9 +1141,10 @@ average life, duration (`app/engines/loan_cost.py`).
   Costs" Use), not an underwriter's discount apart from other costs of
   issuance, so TIC = arbitrage yield there and all finance costs go to the
   all-in TIC; the issue discount is the loan's OID Use.
-- Not built: an earnings-yield cap on reserve earnings (arbitrage
-  restriction feeding §3 reserve earnings). §2.30 warns when something
-  held earns more than the bonds' yield; it caps nothing.
+- The arbitrage yield also caps the Operating Reserve's earnings rate when
+  "No more than the bonds' yield" is ticked (§3, FOLLOWUPS 250 leftover 3).
+  §2.30 still warns when something else held (e.g. float earnings) earns
+  more than the bonds' yield; that it does not cap.
 - With annual fees (§2.17) the summary adds `all_in_with_fees_pct` (every
   payment and every fee against the cash received) and `total_annual_fees`.
 
@@ -2772,6 +2773,19 @@ reserve balance (capped at the reserve amount) earns `rate/12` a month,
 booked as a "Reserve Interest Earnings" capital-event inflow in that month's
 net cash flow — a DSRF's earnings credited against debt service. Not NOI and
 not debt service, so DSCR is unchanged. Blank = no earnings (as before).
+
+**Earnings limited to the bonds' yield (FOLLOWUPS 250 leftover 3).**
+`operation_reserve_earnings_yield_capped` (Model Settings, "No more than the
+bonds' yield"; alembic 0168; default off = the rate as entered). Ticked, the
+rate used is `min(rate, bond yield)`, the bond yield being the par-weighted
+arbitrage yield (`source.loan_cost.arbitrage_yield_pct`, §2.16, written
+earlier in the same compute) of the loans marked tax-exempt — or, if none is
+marked, of every loan with a yield; no loan with a yield = no cap. The
+federal arbitrage rule limits what tax-exempt bond money held in a reserve
+may earn to the bonds' yield. The earnings line records `earnings_rate_pct`
+(the rate used) and `yield_cap_pct`; §2.30's earnings warning reads the
+capped rate. (Real bond documents allow yield restriction by other means,
+e.g. a yield reduction payment; the engine models only the cap.)
 
 **A bond's capitalized interest fund** is already an interest-reserve carry
 phase of N months on a fully drawn loan (`duration: months`,
