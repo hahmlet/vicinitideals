@@ -45,7 +45,7 @@ from __future__ import annotations
 
 import dataclasses
 import math
-from typing import Any, Callable, Iterable
+from typing import Any, Callable, Iterable, Sequence
 
 from shapely.geometry import MultiLineString, Polygon
 
@@ -281,6 +281,8 @@ def stood_elsewhere(
     court_anywhere: bool = False,
     keep_max: int | None = None,
     side_fed: bool = False,
+    toward: tuple[Sequence[tuple[float, float, float, float]], float] | None = None,
+    seen: list[Any] | None = None,
 ) -> Any | None:
     """The plan stood at another placement the fit lists, one ``keep`` takes
     (``keep(at, drawn)``: ``s`` at the listed angle, and the drawing there),
@@ -309,13 +311,19 @@ def stood_elsewhere(
     ``keep`` is asked nearest the street first, only as far down the listing
     as the verifying needs; ``keep_max`` bounds how many placements it is
     asked of in a listing, for a ``keep`` that reads the ground
-    (:mod:`flats.ingest.passing_plan`). None asks every one."""
+    (:mod:`flats.ingest.passing_plan`). None asks every one.
+
+    ``toward`` names some of the front lines and how far from them the
+    building may stand (feet): only places that near them are listed, each
+    with its building toward them and its court behind, whichever street the
+    drive comes off (:func:`flats.ingest.quadfit.front_max_placed`). ``seen``
+    collects every place kept that then failed the chain."""
     passes = ((False, False), (False, True), (True, True)) if court_anywhere else ((False, False),)
     for anywhere, sweep in passes:
         got = _stood_listed(
             s, lot, fitter, terrain, keep, rules=rules, policy=policy, relief=relief,
             step_deg=step_deg, roads=roads, court_anywhere=anywhere, across_sweep=sweep,
-            keep_max=keep_max, side_fed=side_fed,
+            keep_max=keep_max, side_fed=side_fed, toward=toward, seen=seen,
         )
         if got is not None:
             return got
@@ -338,6 +346,8 @@ def _stood_listed(
     across_sweep: bool,
     keep_max: int | None = None,
     side_fed: bool = False,
+    toward: tuple[Sequence[tuple[float, float, float, float]], float] | None = None,
+    seen: list[Any] | None = None,
 ) -> Any | None:
     """:func:`stood_elsewhere` over one listing: the clear courts only, or
     (``court_anywhere``) every court; the lattice, or (``across_sweep``) it
@@ -356,8 +366,10 @@ def _stood_listed(
     street = q._street_lines(lot)
     if not street:
         return None
-    cap = flatter._max_front_ft(s, street)
-    lines = MultiLineString([[(x1, y1), (x2, y2)] for x1, y1, x2, y2 in street])
+    named = None if toward is None else tuple(toward[0])
+    near = street if named is None else named
+    cap = flatter._max_front_ft(s, street) if toward is None else toward[1]
+    lines = MultiLineString([[(x1, y1), (x2, y2)] for x1, y1, x2, y2 in near])
 
     found: list[tuple[float, float, Any, Any]] = []
     for angle in flatter._angles(s, fitter):
@@ -365,7 +377,7 @@ def _stood_listed(
         listing: list[Any] = []
         listed_cap = cap + flatter.FRONT_TOL_FT if across_sweep and cap is not None else cap
         q.drawing_for(
-            at, fitter, listing=listing, max_front_ft=listed_cap,
+            at, fitter, street=named, listing=listing, max_front_ft=listed_cap,
             include_frontmost=cap is not None, court_anywhere=court_anywhere,
             across_sweep=across_sweep,
         )
@@ -373,7 +385,7 @@ def _stood_listed(
             step = (len(listing) - 1) / (LISTED_MAX - 1)
             listing = [listing[round(i * step)] for i in range(LISTED_MAX)]
         for where in listing:
-            drawn = q.drawing_for(at, fitter, where=where)
+            drawn = q.drawing_for(at, fitter, street=named, where=where)
             if not drawn or not drawn.get("fits") or drawn.get("tight"):
                 continue
             ring = drawn.get("building")
@@ -446,6 +458,8 @@ def _stood_listed(
         )
         if flatter._no_worse(s, cand):
             return dataclasses.replace(cand, room=s.room)
+        if seen is not None:
+            seen.append(cand)
     return None
 
 

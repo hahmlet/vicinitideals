@@ -935,6 +935,19 @@ def clear_of(facts: Mapping[str, Any] | None) -> bool:
     return not ent or ent.get("state") in (entrance_grade.FITS, entrance_grade.EXEMPT)
 
 
+def fails_of(facts: Mapping[str, Any] | None) -> bool:
+    """Whether the cap's facts on a drawing fail it outright: a door over the
+    cap, steps with no room, the main entrance over its grade limit. A
+    question is not a fail, and neither is a drawing not read."""
+    if not facts:
+        return False
+    ent = facts.get("entrance") or {}
+    return (
+        facts.get("state") == caps.RED or ent.get("state") == entrance_grade.OVER
+        or bool(stair_hits(SimpleNamespace(foundation=facts)))
+    )
+
+
 # --- room for the steps -------------------------------------------------------------
 
 

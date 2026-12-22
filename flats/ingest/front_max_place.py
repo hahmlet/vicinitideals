@@ -62,6 +62,8 @@ SLOP_FT = 0.5
 #: A miss this far past the maximum is still inside the fit's tolerance
 #: (:func:`flats.score.screen._front_max`), so a place there counts.
 RASTER_FT = 0.5
+#: Feet the fit's listing measures a street distance loose by.
+LISTED_FT = 2.0
 #: Points read along each wall for its distance from a curved street.
 WALL_POINTS = 5
 
@@ -75,10 +77,14 @@ class Tried:
     failed: int = 0
     #: Such places that failed nothing (held only by a question).
     stood: int = 0
+    #: Places asked on the street being searched, and whether any street's
+    #: listing was left with places not asked.
+    asked: int = 0
+    short: bool = False
 
     @property
     def proven(self) -> bool:
-        return self.failed > 0 and not self.stood
+        return self.failed > 0 and not self.stood and not self.short
 
 
 @dataclasses.dataclass(frozen=True)
@@ -90,6 +96,18 @@ class Owed:
     streets: tuple[np.ndarray, ...]
     every: bool
     slack_ft: tuple[float, ...]
+
+    def each(self, cap_ft: float) -> tuple[tuple[tuple[tuple[float, float, float, float], ...], float], ...]:
+        """Each street by itself: its lines, and how far from them a building
+        within the maximum may stand, the listing's two feet of rounding
+        added (what is kept is measured exactly)."""
+        return tuple(
+            (
+                tuple(tuple(float(v) for v in row[:4]) for row in segs),
+                cap_ft + float(segs[:, 4].max(initial=0.0)) + slack + FRONT_MAX_DRAWN_TOL_FT + LISTED_FT,
+            )
+            for segs, slack in zip(self.streets, self.slack_ft, strict=True)
+        )
 
 
 def owed_streets(

@@ -262,7 +262,7 @@ from flats.ingest.flatter import (
 from flats.ingest import door_spot, each_reading, front_max_place, load_rows, passing_plan, porch, side_drive, stair_slide
 from flats.ingest.normalize import zone_for
 from flats.ingest.turned import turned_checked
-from flats.ingest.wall_openings import wall_opening_gap, wall_openings_checked
+from flats.ingest.wall_openings import VERIFY_MAX, stood_elsewhere, wall_opening_gap, wall_openings_checked
 from flats.rules.conditions import (
     ACROSS_STREET_CONDITIONS,
     CONDITIONS,
@@ -9540,8 +9540,6 @@ def driveway_lot_line_placed(
     best = max(gap.drawn_ft, reach if reach is not None else gap.drawn_ft)
     if best + DRIVEWAY_GAP_TOL_FT >= most:
         return s
-    from flats.ingest.wall_openings import stood_elsewhere
-
     floors = (most, least) if best + DRIVEWAY_GAP_TOL_FT < least else (most,)
     for floor in floors:
 
@@ -12699,6 +12697,12 @@ def _screen_lot_once(
             won, lot, terrain, fitter, rules=rules, policy=policy, relief=relief,
             step_deg=step_deg, roads=roads,
         )
+        # Within the maximum front setback of the street the code holds the
+        # plan to, where the first search left it beyond (FOLLOWUPS 323).
+        won = front_max_placed(
+            won, lot, fitter, terrain, rules=rules, policy=policy, relief=relief,
+            step_deg=step_deg, roads=roads,
+        )
         # The doors drawn toward a street, where the code makes them face
         # one and the first drawing stood them off every street (sizer lead
         # 3, ENTRANCE-DRAWN); and a side-street court stood where its drive
@@ -14497,6 +14501,9 @@ def _single_house_held(s: Screened, alt: Screened) -> Screened:
 #: standing, never a false green.
 FRONT_MAX_ANGLES = 4
 FRONT_MAX_TRIES = 24
+#: Places at the owed street whose doors' steps are read, at most, per street
+#: (:func:`front_max_placed`).
+FRONT_MAX_PLACES = 40
 
 
 def _facade_far(building: Any, lines: Any) -> float:
@@ -15356,6 +15363,120 @@ def _front_max_held(
         if front_max_place.no_place(s, owed, None if fitter is None else fitter.ground):
             return s
     s = dataclasses.replace(s, facts=dataclasses.replace(s.facts, front_max_unproven=True))
+    return _front_max_screened(s, policy=policy, relief=relief)
+
+
+def front_max_placed(
+    s: Screened,
+    lot: QuadfitLot,
+    fitter: Fitter | None,
+    terrain: Any,
+    *,
+    rules: RuleSet,
+    policy: SlackPolicy,
+    relief: ReliefPolicy,
+    step_deg: float,
+    roads: Any,
+) -> Screened:
+    """``s``, or the same plan stood within the maximum front setback of the
+    street the code holds it to (FOLLOWUPS 323 part B), where
+    :func:`front_max_checked` left it beyond.
+
+    That search lists only windows whose building stands nearer EVERY street
+    than its court does: on a corner it never sees the plan with its building
+    on the transit street and its drive off the other one. Here each street
+    the miss was read on is named by itself
+    (:func:`flats.ingest.wall_openings.stood_elsewhere`, ``toward``). A place
+    is taken only on its own drawing: within the maximum, nothing failed, its
+    drive proven to a street the code lets it cross, its doors' steps clear
+    (:func:`flats.ingest.foundation_cap.clear_of`), the hose and the ground
+    read there: first one no worse than ``s`` in anything, else one that
+    fails nothing and only asks something more. Where no place's steps read
+    clear, one whose steps are only a question is taken, and the lot stays
+    held on them. Where every place tried failed a check outright the miss is
+    proven and stays a fail."""
+    if fitter is None or s.facts is None or not s.drawing or s.fit is None:
+        return s
+    if not (_front_max_failed(s) or s.facts.front_max_unproven):
+        return s
+    if {c.check for r in (s.screening, s.signed) for c in r.binds} - {FRONT_MAX, "fire_access_ft"}:
+        return s
+    edges = _front_max_edges(s)
+    cap = s.rules.get("setback_front_max_ft")
+    if edges is None or isinstance(cap, bool) or not isinstance(cap, (int, float)):
+        return s
+    cut = s.envelope is not None and s.envelope.source == "flats"
+    chains = _front_max_chains(dedicated(edges, s.rules, s.lot.zone) if cut else edges)
+    owed = front_max_place.owed_streets(s.rules, s.facts, chains, strips=cut)
+    if owed is None:
+        return s
+    inputs = cap_inputs(dataclasses.replace(s, screened_on=lot))
+    tried = front_max_place.Tried()
+
+    def stands(at: Screened, drawn: dict[str, Any]) -> Screened | None:
+        there = dataclasses.replace(at, fit=s.fit, drawing=drawn, screened_on=lot)
+        there = _front_max_screened(there, policy=policy, relief=relief)
+        return there if _front_max_clear(there) else None
+
+    def steps_of(there: Screened) -> dict[str, Any] | None:
+        use = {**inputs, **drive_inputs(there)}
+        if not there.drawing.get("lane") and there.drawing.get(side_drive.KEY):
+            use |= {
+                "drive": steps_drive_of(there, lot),
+                "drive_key": (side_drive.KEY, tuple(map(tuple, there.drawing[side_drive.KEY])), use["drive_key"]),
+            }
+        return foundation_cap.facts_of(there, terrain=terrain, **use)
+
+    def clear(at: Screened, drawn: dict[str, Any]) -> bool:
+        tried.asked += 1
+        there = stands(at, drawn)
+        if there is None:
+            return False
+        if {c.check for r in (there.screening, there.signed) for c in r.binds} - {"fire_access_ft"}:
+            tried.failed += 1
+            return False
+        steps = steps_of(there)
+        if foundation_cap.clear_of(steps):
+            return True
+        if foundation_cap.fails_of(steps):
+            tried.failed += 1
+        else:
+            tried.stood += 1
+        return False
+
+    def open_steps(at: Screened, drawn: dict[str, Any]) -> bool:
+        there = stands(at, drawn)
+        return there is not None and not foundation_cap.fails_of(steps_of(there))
+
+    held: Screened | None = None
+    for keep in (clear, open_steps):
+        if keep is open_steps and not tried.stood:
+            break
+        for lines, near_ft in owed.each(float(cap)):
+            seen: list[Screened] = []
+            tried.asked = 0
+            moved = stood_elsewhere(
+                s, lot, fitter, terrain, keep, rules=rules, policy=policy, relief=relief,
+                step_deg=step_deg, roads=roads, keep_max=FRONT_MAX_PLACES, side_fed=True,
+                toward=(lines, near_ft), seen=seen,
+            )
+            if moved is not None:
+                return side_drive.marked(moved) if side_drive.KEY in (moved.drawing or {}) else moved
+            if keep is clear:
+                # A listing left with places unasked proves nothing.
+                tried.short |= tried.asked >= FRONT_MAX_PLACES or len(seen) >= VERIFY_MAX
+                for x in seen:
+                    if any(r.binds or r.colour is flag_plan.Colour.red for r in (x.screening, x.signed)):
+                        tried.failed += 1
+                    else:
+                        tried.stood += 1
+                        held = held or x
+        if held is not None:
+            # Nothing failed there; what it asks that ``s`` does not holds it.
+            return side_drive.marked(held) if side_drive.KEY in (held.drawing or {}) else held
+    if not s.facts.front_max_unproven or not tried.proven:
+        return s
+    s = dataclasses.replace(s, facts=dataclasses.replace(s.facts, front_max_unproven=False))
     return _front_max_screened(s, policy=policy, relief=relief)
 
 
