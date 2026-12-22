@@ -7547,7 +7547,13 @@ def _screen_aisle(
         )
         if facing is not None and _shown(facing) <= _shown(chosen):
             chosen = facing
-    if here.front_bearings and _frontage_missed(chosen.signed):
+    if here.front_bearings and (
+        _frontage_missed(chosen.signed)
+        # Or, of a cap on the one front yard, only at the most: the court
+        # beside the building may be stood on into the yard by a later step
+        # (FOLLOWUPS 319, 32E08BC00602).
+        or (_one_front_yard(streets, got) and _frontage_missed(chosen.signed, CheckVerdict.tolerated))
+    ):
         # The best fit's court takes more of a street frontage than the code
         # allows. That is one placement, not the lot: a cap miss is RED only
         # where no placement passes (FOLLOWUPS 189 F4, 22E06AD01800). Try
@@ -7571,11 +7577,10 @@ def _screen_aisle(
 FRONTAGE_CAPS: frozenset[str] = frozenset({"parking_frontage_share", "parking_frontage_width"})
 
 
-def _frontage_missed(signed: Screening) -> bool:
-    """Whether ``signed`` fails a parking-frontage cap."""
-    return any(
-        c.check in FRONTAGE_CAPS and c.verdict is CheckVerdict.fails for c in signed.checks
-    )
+def _frontage_missed(signed: Screening, verdict: CheckVerdict = CheckVerdict.fails) -> bool:
+    """Whether ``signed`` fails a parking-frontage cap (or reads it as
+    ``verdict``)."""
+    return any(c.check in FRONTAGE_CAPS and c.verdict is verdict for c in signed.checks)
 
 
 def _facing_reading(
@@ -17479,7 +17484,7 @@ def _frontage_share(
     unmeasured until FOLLOWUPS 319, and a court beside the building and no
     nearer the street than it stays 0 (31E12AD03600)."""
     front_deg = _cap_front(streets, got, front)
-    if _front_yard_cap(got) and len(street_chains(streets)) < 2:
+    if _one_front_yard(streets, got):
         lines = [(e.x1, e.y1, e.x2, e.y2) for chain in street_chains(streets) for e in chain]
         rows = [kept_plan.in_street_yards(row, lines, building) for row in rows]
         # A sliver as deep as the rings' rounding is a court level with the
@@ -17496,6 +17501,11 @@ def _front_yard_cap(got: ZoneResolution) -> bool:
         got.get("parking_area_frontage_front_yard") is True
         and got.get("parking_area_frontage_any_street") is not True
     )
+
+
+def _one_front_yard(streets: LotEdges | None, got: ZoneResolution) -> bool:
+    """A front yard's cap (:func:`_front_yard_cap`) on a lot with one street."""
+    return streets is not None and _front_yard_cap(got) and len(street_chains(streets)) < 2
 
 
 def _cap_front(streets: LotEdges, got: ZoneResolution, front: float | None) -> float | None:
