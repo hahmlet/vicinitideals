@@ -131,5 +131,8 @@ earnings-yield (arbitrage) cap on reserve earnings. Validation note for E: DBC
 page 4 principal matches in 24 of 31 years (rest one $5,000 piece apart), MADS
 exact. FINANCIAL_MODEL 2.16.
 
+**Leftovers (Steph 2026-12-21: build all five; branch finance/bond-leftovers-250, one commit each, not yet released):**
+1. Issue-price premium -- BUILT: a price above 100 (up to 150) writes a negative "{label} — Original Issue Premium" Use (the OID row with the sign flipped); the loan is sized smaller, stays at par, Sources = Uses. FINANCIAL_MODEL 2.12; tests/engines/test_bond_payments_compute.py, E2E test_debt_drawer_issue_price_premium_roundtrip.
+
 **Pending:** one slice per branch, worktree ../vicinitideals-worktrees/<slug>/. Nice-to-have: a second, different quote (bank loan,
 quarterly pay) to prove the settings are general.

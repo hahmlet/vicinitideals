@@ -825,3 +825,33 @@ def test_a_tax_escrow_is_set_on_a_loan_and_shows_as_a_cost_after_calculate(
 
     _open_sources_panel(page, base_url, model_id)
     assert "tax escrow" in page.locator("#module-panel-content").inner_text().lower()
+
+
+def test_debt_drawer_issue_price_premium_roundtrip(logged_in_page: Page, base_url: str) -> None:
+    """250 leftover 1: a bond sold above face value — an issue price of 104
+    saves and re-renders (the field used to refuse anything above 100); back
+    to blank clears it. The negative "Original Issue Premium" Use and
+    Sources = Uses are covered by tests/engines/test_bond_payments_compute.py."""
+    suffix = uuid.uuid4().hex[:6]
+    model_id = create_e2e_scenario(
+        logged_in_page, deal_name=f"E2E IssuePremium {suffix}", deal_type="acquisition"
+    )
+    page = logged_in_page
+    _open_sources_panel(page, base_url, model_id)
+    _add_debt(page, "Premium Bond")
+
+    price = f'{_D} input[name="source_issue_price_pct"]'
+    _open_edit_drawer(page, "Premium Bond", price)
+    assert page.locator(price).get_attribute("max") == "150"
+    page.fill(price, "104")
+    page.fill(f'{_D} input[name="hold_term_years"]', "35")
+    page.click(f'{_D} button[type="submit"]')
+    wait_for_htmx(page)
+
+    _open_edit_drawer(page, "Premium Bond", price)
+    assert float(page.locator(price).input_value()) == 104
+    page.fill(price, "")
+    page.click(f'{_D} button[type="submit"]')
+    wait_for_htmx(page)
+    _open_edit_drawer(page, "Premium Bond", price)
+    assert page.locator(price).input_value() == ""

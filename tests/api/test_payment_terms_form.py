@@ -456,3 +456,15 @@ def test_conversion_fields_and_a_fees_own_start_or_end() -> None:
         {"label": "Guaranty", "rate_pct": 0.5, "basis": "outstanding", "counts_in_coverage": True},
         {"label": "Servicing", "rate_pct": 0.2, "basis": "outstanding", "counts_in_coverage": True},
     ]
+
+
+@pytest.mark.parametrize("raw,expected", [
+    ("94", 94.0), ("104.5", 104.5), ("150", 150.0),
+    ("100", None), ("", None), ("0", None), ("151", None),
+])
+def test_issue_price_discount_and_premium(raw, expected) -> None:
+    """Issue price below or above par is kept; par, blank, out of range are not
+    (FOLLOWUPS 250 leftover 1: premiums)."""
+    from app.services.model_builder_forms.capital_module import parse_issue_price_form
+
+    assert parse_issue_price_form(FormData([("source_issue_price_pct", raw)])) == expected

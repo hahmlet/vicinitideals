@@ -974,8 +974,23 @@ dev-fee bucket `total_finance_costs`) funded out of par, so cash received is
 folded into the gap-fill divisor (Sources = Uses in one pass), added at
 `par × pct` for pre-sized loans, included in refi net proceeds. A prior
 pass's OID row is subtracted before re-deriving it; the row is removed when
-the price returns to par or the Source is deleted. Premiums (> 100) are
-not modelled yet.
+the price returns to par or the Source is deleted.
+
+**Issue price above par → Original Issue Premium (FOLLOWUPS 250 leftover 1).**
+A price above 100 (up to 150; higher reads as par) is the same row with the
+sign flipped: `{label} — Original Issue Premium`, amount
+`−par × (price − 100)/100`. The discount rate is simply negative, so every
+path above carries it unchanged: the gap-fill divisor grows
+(`1 − fc − oid`, `oid < 0`), so the loan is sized smaller — the extra cash
+investors pay reduces what must be raised; a pre-sized loan's Uses drop by
+`par × premium`; refi net proceeds rise. The loan stays at par (owed and
+interest-bearing) and Sources = Uses still holds. The row keeps the
+`total_finance_costs` bucket, so finance costs are counted net of the
+premium (as with the discount). Elsewhere the signed row reads as it should:
+the loan cost summary's arbitrage yield discounts to par + premium and NIC
+subtracts it (§2.16); the tax checks' bond proceeds are par + premium
+(§2.30). A Use row is the seam, not a second Source: the app's Sources are
+its capital stack, and a premium is not a separate funder.
 
 ### 2.13 Lien order and loans paid from leftover cash (Dec 2026, FOLLOWUPS 250 D)
 

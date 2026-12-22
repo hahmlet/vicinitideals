@@ -3989,10 +3989,15 @@ def _resolve_fc_rate(module) -> Decimal:
         return DEFAULT_FINANCE_COST_PCT / HUNDRED
 
 OID_LABEL_SUFFIX = " — Original Issue Discount"
+# A price above par (FOLLOWUPS 250 leftover 1): the same row, negative.
+OIP_LABEL_SUFFIX = " — Original Issue Premium"
+_ISSUE_PRICE_SUFFIXES = (OID_LABEL_SUFFIX, OIP_LABEL_SUFFIX)
+# Highest issue price read (per $100 of face); above it reads as par.
+MAX_ISSUE_PRICE_PCT = Decimal("150")
 
 
 def _resolve_oid_rate(module) -> Decimal:
-    """Original issue discount as a fraction of face value.
+    """Original issue discount as a fraction of face value (negative = premium).
 
     ``module.source.issue_price_pct`` is the price investors pay per $100 of
     face value (e.g. 94 for a bond sold at 94). The Source carries the face
@@ -4001,7 +4006,12 @@ def _resolve_oid_rate(module) -> Decimal:
     cash the deal actually receives is ``par × price/100``. It behaves like
     the %-of-principal finance cost: folded into the gap-fill divisor so
     Sources = Uses in one pass. Blank / 100 / out-of-range → 0 (no discount).
-    Prices above par (premium) are not modelled yet and read as 100.
+
+    A price above par (a premium, e.g. 104) gives a negative rate: the same
+    Use row, labelled "Original Issue Premium", carries ``−par × (price −
+    100)/100`` — the extra cash investors pay reduces what the loan (and the
+    rest of the stack) must raise, still Sources = Uses with the loan at par.
+    Prices above ``MAX_ISSUE_PRICE_PCT`` read as par.
     """
     src = getattr(module, "source", None) or {}
     raw = src.get("issue_price_pct")
@@ -4011,20 +4021,26 @@ def _resolve_oid_rate(module) -> Decimal:
         price = Decimal(str(raw))
     except (TypeError, ValueError, InvalidOperation):
         return ZERO
-    if price <= ZERO or price >= HUNDRED:
+    if price <= ZERO or price == HUNDRED or price > MAX_ISSUE_PRICE_PCT:
         return ZERO
     return (HUNDRED - price) / HUNDRED
 
 
-def _oid_label(module) -> str:
+def _oid_label(module, oid_rate: Decimal = ZERO) -> str:
     lbl = getattr(module, "label", "") or _loan_subtype_from_module(module).replace("_", " ").title()
-    return f"{lbl}{OID_LABEL_SUFFIX}"
+    return f"{lbl}{OIP_LABEL_SUFFIX if oid_rate < ZERO else OID_LABEL_SUFFIX}"
+
+
+def _is_issue_price_label(label) -> bool:
+    return (label or "").endswith(_ISSUE_PRICE_SUFFIXES)
 
 
 def _is_oid_row(ul, module_id) -> bool:
+    """The issue-price row of ``module_id`` — discount (positive) or premium
+    (negative amount)."""
     return (
         getattr(ul, "source_capital_module_id", None) == module_id
-        and (getattr(ul, "label", "") or "").endswith(OID_LABEL_SUFFIX)
+        and _is_issue_price_label(getattr(ul, "label", ""))
     )
 
 
@@ -6121,8 +6137,9 @@ async def _write_oid_use_line(
     phase: str,
     from_milestone_id,
 ) -> None:
-    """Create / update the "{label} — Original Issue Discount" Use line."""
-    if oid_rate <= ZERO or par <= ZERO or not project_id:
+    """Create / update the "{label} — Original Issue Discount" Use line
+    (a premium: "{label} — Original Issue Premium", negative amount)."""
+    if oid_rate == ZERO or par <= ZERO or not project_id:
         return
     module_id = getattr(module, "id", None)
     amount = _q(par * oid_rate)
@@ -6131,9 +6148,14 @@ async def _write_oid_use_line(
         f"Auto-computed: issue price {price} per 100 of face value — "
         "change the Source's issue price to change it."
     )
+    if oid_rate < ZERO:
+        notes += (
+            " Sold above face value: the premium investors pay is extra cash,"
+            " so this row is negative and reduces what must be raised."
+        )
     existing = next((ul for ul in use_lines if _is_oid_row(ul, module_id)), None)
     if existing is not None:
-        existing.label = _oid_label(module)
+        existing.label = _oid_label(module, oid_rate)
         existing.amount = amount
         existing.phase = phase
         existing.active_from_milestone_id = from_milestone_id
@@ -6145,7 +6167,7 @@ async def _write_oid_use_line(
     row = UseLine(
         project_id=project_id,
         source_capital_module_id=module_id,
-        label=_oid_label(module),
+        label=_oid_label(module, oid_rate),
         phase=phase,
         active_from_milestone_id=from_milestone_id,
         amount=amount,
@@ -6375,6 +6397,7 @@ async def _auto_size_debt_modules(
             )
             _cc_labels.add(f"{_pre_cm_lbl} — Total Finance Costs")
             _cc_labels.add(f"{_pre_cm_lbl}{OID_LABEL_SUFFIX}")
+            _cc_labels.add(f"{_pre_cm_lbl}{OIP_LABEL_SUFFIX}")
 
         def _phase_cost_sum(phase_set: set) -> Decimal:
             return sum(
@@ -6622,7 +6645,7 @@ async def _auto_size_debt_modules(
                 _cc_exist is not None and not getattr(_cc_exist, "is_auto_finance_cost", False)
             )
             if _fc_overridden:
-                if _ccm_oid > ZERO:
+                if _ccm_oid != ZERO:
                     _cc_data[id(_ccm)] = {
                         "flat": ZERO, "pct": _ccm_oid, "oid": _ccm_oid,
                         "fc_overridden": True, "module": _ccm,
@@ -6776,7 +6799,7 @@ async def _auto_size_debt_modules(
         # origination fee algebraically (Sources = Uses on the first compute run).
         # Only applies when this module has auto-computed % closing costs (not user-overrides).
         _m_cc = _cc_data.get(id(module))
-        if _m_cc and _m_cc["pct"] > ZERO:
+        if _m_cc and _m_cc["pct"] != ZERO:  # negative: an issue premium (250)
             divisor -= _m_cc["pct"]
 
         # Closed-form solve targeting Operating Reserve at first Stabilized period.
@@ -7693,10 +7716,10 @@ async def _auto_size_debt_modules(
     if project_id:
         _oid_keep = {
             getattr(_v["module"], "id", None)
-            for _v in _cc_data.values() if _v.get("oid", ZERO) > ZERO
+            for _v in _cc_data.values() if _v.get("oid", ZERO) != ZERO
         }
         for _ul_oid in list(use_lines):
-            if not (getattr(_ul_oid, "label", "") or "").endswith(OID_LABEL_SUFFIX):
+            if not _is_issue_price_label(getattr(_ul_oid, "label", "")):
                 continue
             if getattr(_ul_oid, "source_capital_module_id", None) in _oid_keep:
                 continue
