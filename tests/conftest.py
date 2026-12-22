@@ -57,6 +57,12 @@ from sqlalchemy.ext.asyncio import (
 from sqlalchemy.exc import DBAPIError
 from sqlalchemy.pool import NullPool
 
+from flats.tests import corpus_memo
+
+# Before the app: its routers import the FLATS ledgers by name.
+corpus_memo.install()
+corpus_memo.install_batches()
+
 from app.api.deps import get_db
 from app.api.main import create_app
 from app.models import Base  # imports all ORM models, enabling create_all
@@ -76,6 +82,17 @@ from app.models.project import (
     OpportunitySource,
     OpportunityStatus,
 )
+
+
+def pytest_configure(config: pytest.Config) -> None:
+    corpus_memo.open_shared(config)
+
+
+@pytest.fixture(scope="session", autouse=True)
+def _census_remembered():
+    """The FLATS pages' tests read the shipped corpus; see flats/tests/corpus_memo.py."""
+    with corpus_memo.census_remembered():
+        yield
 
 # ---------------------------------------------------------------------------
 # Test database URL — connects to dedicated test Postgres container on VM 114.
