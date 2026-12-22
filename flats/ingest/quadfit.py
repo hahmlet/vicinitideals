@@ -17415,7 +17415,8 @@ def parking_frontage(
     street. The plan is drawn as :func:`outdoor_square` draws it. A court
     behind the building faces no street of a one-street lot and reads 0; a
     plan turned along that street stands its court beside the building, facing
-    it, and reads what it faces (FOLLOWUPS 319: before it one street
+    it, and reads what it faces (in front of the building line only, where the
+    cap is the front yard's: :func:`_frontage_share`; FOLLOWUPS 319: before it one street
     was answered 0 unmeasured, and 32E08BC00602, 32E06CD00700, 32E07BC06800
     and 32E06DC04400 stood GREEN on 46 to 48 ft of parking in the front yard).
     A court beside the building is held to the cap on the way in
@@ -17438,18 +17439,41 @@ def parking_frontage(
     drawn = _court_drawn(here, design, got, fit, fitter, env, street)
     if drawn is None or not drawn.rows:
         return None
-    return parking_share_bounded(
-        here.lot_geom, streets, drawn.rows, drawn.building, front_deg=_cap_front(streets, got, front)
+    return _frontage_share(here.lot_geom, streets, drawn.rows, drawn.building, got, front)
+
+
+def _frontage_share(
+    lot_geom: Any, streets: LotEdges, rows: Sequence[Any], building: Any, got: ZoneResolution, front: float | None
+) -> tuple[float, float, float, float] | None:
+    """:func:`flats.fit.frontage.parking_share_bounded` of the streets the
+    zone's cap reads (:func:`_cap_front`). On a lot with one street, a cap on
+    parking "in the front yard" reads the parking nearer the street than the
+    building is, and no other: the yard ends at the main building
+    (:func:`flats.fit.kept_plan.in_street_yards`). That lot was answered 0
+    unmeasured until FOLLOWUPS 319, and a court beside the building and no
+    nearer the street than it stays 0 (31E12AD03600)."""
+    front_deg = _cap_front(streets, got, front)
+    if _front_yard_cap(got) and len(street_chains(streets)) < 2:
+        lines = [(e.x1, e.y1, e.x2, e.y2) for chain in street_chains(streets) for e in chain]
+        rows = [kept_plan.in_street_yards(row, lines, building) for row in rows]
+        if any(row.is_empty for row in rows):
+            return 0.0, 0.0, 0.0, 0.0
+    return parking_share_bounded(lot_geom, streets, rows, building, front_deg=front_deg)
+
+
+def _front_yard_cap(got: ZoneResolution) -> bool:
+    """Whether the zone caps parking "in the front yard" alone, not along
+    every street (:func:`parking_frontage`)."""
+    return (
+        got.get("parking_area_frontage_front_yard") is True
+        and got.get("parking_area_frontage_any_street") is not True
     )
 
 
 def _cap_front(streets: LotEdges, got: ZoneResolution, front: float | None) -> float | None:
     """The one front a cap on parking "in the front yard" reads
     (:func:`parking_frontage`); None where every street is read."""
-    if (
-        got.get("parking_area_frontage_front_yard") is True
-        and got.get("parking_area_frontage_any_street") is not True
-    ):
+    if _front_yard_cap(got):
         return front if front is not None else _code_front(streets, got)
     return None
 
@@ -17502,10 +17526,7 @@ def kept_facts(s: Screened) -> LotFacts:
         return facts
     plan, rows, _ = got
     if facts.parking_frontage_share_pct is not None:
-        share = parking_share_bounded(
-            s.lot.lot_geom, streets, rows, plan.building,
-            front_deg=_cap_front(streets, s.rules, s.front_deg),
-        )
+        share = _frontage_share(s.lot.lot_geom, streets, rows, plan.building, s.rules, s.front_deg)
         facts = dataclasses.replace(
             facts,
             parking_frontage_share_pct=None if share is None else share[0],

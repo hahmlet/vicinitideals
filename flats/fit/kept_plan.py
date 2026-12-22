@@ -158,6 +158,42 @@ def paved(plan: KeptPlan, rows: Sequence[Any], *, whole_band: bool = False) -> l
     return out
 
 
+def _frontages(lines: Iterable[Line]) -> list[Line]:
+    """The ``lines`` whose bearing is a street's: a curve is drawn in short
+    pieces, and a piece's own bearing says nothing of the street's, so only
+    pieces of :data:`FRONTAGE_MIN_FT` are read, or the longest there is."""
+    pieces = [(math.hypot(x2 - x1, y2 - y1), (x1, y1, x2, y2)) for x1, y1, x2, y2 in lines]
+    floor = max(LINE_MIN_FT, min(FRONTAGE_MIN_FT, max((length for length, _ in pieces), default=0.0)))
+    return [line for length, line in pieces if length >= floor]
+
+
+def _yard(line: Line, building: Any, past: float) -> Any | None:
+    """The land between ``line`` and the building line parallel to it, run
+    ``past`` feet beyond each end; None where the building is on the line."""
+    x1, y1, x2, y2 = line
+    length = math.hypot(x2 - x1, y2 - y1)
+    ux, uy = (x2 - x1) / length, (y2 - y1) / length
+    nx, ny = -uy, ux
+    at = building.centroid
+    if (at.x - x1) * nx + (at.y - y1) * ny < 0:
+        nx, ny = -nx, -ny
+    depth = min((px - x1) * nx + (py - y1) * ny for px, py in shapely.get_coordinates(building).tolist())
+    if depth <= LINE_MIN_FT:
+        return None
+    ax, ay, bx, by = x1 - ux * past, y1 - uy * past, x2 + ux * past, y2 + uy * past
+    return Polygon([(ax, ay), (bx, by), (bx + nx * depth, by + ny * depth), (ax + nx * depth, ay + ny * depth)])
+
+
+def in_street_yards(shape: Any, lines: Iterable[Line], building: Any) -> Any:
+    """The part of ``shape`` nearer one of the street ``lines`` than the
+    building is, the yard's full width: "a yard extending the full width of
+    the lot, the depth of which is the minimum distance from the front lot
+    line to the main building" (OCMC 17.04.1515,
+    ``oregon-city/17.zoning.txt#L3852-L3855``)."""
+    yards = [y for line in _frontages(lines) if (y := _yard(line, building, REACH_FT)) is not None]
+    return shape.intersection(shapely.union_all(yards)) if yards else Polygon()
+
+
 def yard_paved_pct(
     lot: Any, lines: Iterable[Line], building: Any, taken: Sequence[Any | None], run: Any | None = None
 ) -> tuple[float, float] | None:
@@ -181,29 +217,17 @@ def yard_paved_pct(
     drawn = [g for g in taken if g is not None and not g.is_empty]
     shown = shapely.union_all(drawn) if drawn else Polygon()
     every = shown if run is None else shapely.union_all([shown, run])
-    pieces = [(math.hypot(x2 - x1, y2 - y1), (x1, y1, x2, y2)) for x1, y1, x2, y2 in lines]
-    # A curve is drawn in short pieces, and a piece's own bearing says nothing
-    # of the street's: only frontages are read, or the longest piece there is.
-    floor = max(LINE_MIN_FT, min(FRONTAGE_MIN_FT, max((length for length, _ in pieces), default=0.0)))
     worst: tuple[float, float] | None = None
-    for length, (x1, y1, x2, y2) in pieces:
-        if length < floor:
-            continue
-        ux, uy = (x2 - x1) / length, (y2 - y1) / length
-        nx, ny = -uy, ux
-        at = building.centroid
-        if (at.x - x1) * nx + (at.y - y1) * ny < 0:
-            nx, ny = -nx, -ny
-        depth = min((px - x1) * nx + (py - y1) * ny for px, py in shapely.get_coordinates(building).tolist())
-        if depth <= LINE_MIN_FT:
-            continue
+    for line in _frontages(lines):
         shares = []
         for past, paving in ((0.0, shown), (REACH_FT, every)):
-            ax, ay, bx, by = x1 - ux * past, y1 - uy * past, x2 + ux * past, y2 + uy * past
-            land = Polygon([
-                (ax, ay), (bx, by), (bx + nx * depth, by + ny * depth), (ax + nx * depth, ay + ny * depth)
-            ]).intersection(lot)
+            yard = _yard(line, building, past)
+            if yard is None:
+                break
+            land = yard.intersection(lot)
             shares.append(100.0 * land.intersection(paving).area / land.area if land.area > 0 else 0.0)
+        if not shares:
+            continue
         least, most = shares[0], max(shares)
         worst = (least, most) if worst is None else (max(worst[0], least), max(worst[1], most))
     return worst
@@ -219,5 +243,5 @@ def moved_ft(ring: Any, other: Any) -> float:
 
 
 __all__ = [
-    "KeptPlan", "approach", "moved_ft", "paved", "parking_rows", "polygon", "read", "yard_paved_pct",
+    "KeptPlan", "approach", "in_street_yards", "moved_ft", "paved", "parking_rows", "polygon", "read", "yard_paved_pct",
 ]
