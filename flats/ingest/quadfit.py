@@ -2008,6 +2008,11 @@ class QuadfitLot:
     #: The applicant chooses between the two readings (``private_drives.
     #: access_choice``), so :func:`screen_lot` keeps the better.
     second_better: bool = False
+    #: Set only on the further screens of a lot held on its drive's spot:
+    #: the plan is stood where its drive clears (:class:`flats.ingest.
+    #: drive_elsewhere.DriveTry`, FOLLOWUPS 318). None on every row's own lot
+    #: and on every answer kept.
+    drive_try: drive_elsewhere.DriveTry | None = dataclasses.field(default=None, compare=False, repr=False)
     #: Set where this lot IS the reading without a freeway line the code
     #: says is no street (:func:`limited_reading`, ``replace``): which line,
     #: in words. :func:`screen_lot` holds such a lot where its envelope is
@@ -5916,6 +5921,10 @@ class Screened:
     #: :func:`foundation_checked` then also reads the plan as first drawn,
     #: whole, where the moved one is not GREEN.
     door_moved: bool = False
+    #: Whether :func:`drive_spot_checked` held this plan, or the first plan
+    #: :func:`foundation_checked` was handed: what
+    #: :func:`flats.ingest.drive_elsewhere.replaced` looks for.
+    drive_held: bool = False
 
 
 def spared(got: Sequence[Screened]) -> list[Screened]:
@@ -8731,7 +8740,6 @@ def drive_spot_checked(s: Screened, lot: QuadfitLot) -> Screened:
     off = drive_spot_missed(s, lot)
     if not off:
         return s
-    drive_elsewhere.note_held()
     flag = flag_plan.Flag(
         DRIVE_SPOT,
         flag_plan.LOT,
@@ -8752,23 +8760,38 @@ def drive_spot_checked(s: Screened, lot: QuadfitLot) -> Screened:
         flags = x.flags if any(f.code == flag.code for f in x.flags) else (*x.flags, flag)
         return dataclasses.replace(x, triage=triage, reasons=reasons, flags=flags)
 
-    return dataclasses.replace(s, screening=ask(s.screening), signed=ask(s.signed))
+    return dataclasses.replace(s, screening=ask(s.screening), signed=ask(s.signed), drive_held=True)
 
 
 def drive_spot_missed(
     s: Screened, lot: QuadfitLot, lets: Callable[[Any], bool] | None = None
 ) -> tuple[str, ...]:
-    """Why no drive of ``s``'s drawn plan stands where ``lot``'s driveway
-    spacing clears (:func:`drive_spot_checked`), in words; empty where one
-    does. ``lets`` is asked of each place a drive meets a street line too:
-    False where the code sends the drive to another street
-    (:func:`flats.ingest.drive_elsewhere.street_lets`)."""
+    """Why no drive of ``s``'s plan stands where ``lot``'s driveway spacing
+    clears (:func:`drive_spot_checked`), in words; empty where one does.
+    ``lets`` is asked of each place a drive meets a street line too: False
+    where the code sends the drive to another street
+    (:func:`flats.ingest.drive_elsewhere.street_lets`).
+
+    The drive the row shows must stand as well as the one the checks read:
+    where the planted strip's drive was routed over the lot
+    (:data:`STRIP_ROUTE_KEY`), :func:`shown_drawing` puts that route in the
+    drive's place, and it may meet the street somewhere else (FOLLOWUPS
+    318)."""
+    off = _drive_spot_missed_on(s, lot, s.drawing, lets)
+    if not off and s.drawing and STRIP_ROUTE_KEY in s.drawing:
+        off = _drive_spot_missed_on(s, lot, shown_drawing(s.drawing), lets)
+    return off
+
+
+def _drive_spot_missed_on(
+    s: Screened, lot: QuadfitLot, plan: Mapping[str, Any] | None, lets: Callable[[Any], bool] | None
+) -> tuple[str, ...]:
+    """:func:`drive_spot_missed` of one drawing."""
     import shapely
     from shapely.geometry import LineString, Polygon
 
     each = tuple(lot.driveway_spacing_at or ())
     whole_clear = any(got[1] == driveway_spacing.CLEAR and not (len(got) > 3 and got[3]) for got in each)
-    plan = s.drawing
     lines = _drive_lines(s, lot)
     off: list[str] = []
     runs: tuple[Any, ...] = ()
@@ -10347,25 +10370,45 @@ def screen_lot(
 
     if _COURT_SETBACK.get() is not None:
         return once(designs)
-    with drive_elsewhere.watched() as held:
-        got = court_setback_settled(lot, designs, once)
-    # A plan YELLOW on the spot its drive was drawn at: the whole of that once
+    got = court_setback_settled(lot, designs, once)
+    # A plan held on the spot its drive was drawn at: the whole of that once
     # more with the plan stood where the drive clears, kept only where every
     # check passes (FOLLOWUPS 318).
     got = drive_elsewhere.replaced(
         lot, got,
-        run=lambda here, design: _settled_screen(
-            here, design, rules=rules, policy=policy, relief=relief, step_deg=step_deg, roads=roads,
-            terrain=terrain,
+        by=drive_elsewhere.DriveTry(missed=drive_spot_missed, ranks=street_line_ranks, doors=_doors_clear),
+        run=lambda here, design: next(
+            (
+                s for s in screen_lot(
+                    here, [design], rules=rules, policy=policy, relief=relief, step_deg=step_deg, roads=roads,
+                    terrain=terrain,
+                ) if s.design.key == design.key
+            ),
+            None,
         ),
-        fronts=lambda s: _fronts_on_offer(lot, s), fronting=_front_taken, held=bool(held),
+        fronts=lambda s: _fronts_on_offer(lot, s), fronting=_front_taken,
     )
     return [planner_tie_noted(lot, s) for s in got]
 
 
-def _settled_screen(lot: QuadfitLot, design: Design, **how: Any) -> Screened | None:
-    """The whole screen (:func:`screen_lot`) of one design on ``lot``."""
-    return next((s for s in screen_lot(lot, [design], **how) if s.design.key == design.key), None)
+def _doors_clear(s: Screened, terrain: Any) -> Callable[[Screened], bool]:
+    """Whether ``s`` stood at another spot has its doors' steps clear there
+    (:func:`flats.ingest.foundation_cap.clear_of`, as
+    :func:`flats.ingest.passing_plan.spot_checked` reads it)."""
+    inputs = cap_inputs(s)
+
+    def clear(at: Screened) -> bool:
+        plan = at.drawing or {}
+        use = {**inputs, **drive_inputs(at)}
+        if not plan.get("lane") and plan.get(side_drive.KEY):
+            use = {
+                **inputs,
+                "drive": steps_drive_of(at, at.screened_on or at.lot),
+                "drive_key": (side_drive.KEY, tuple(map(tuple, plan[side_drive.KEY]))),
+            }
+        return foundation_cap.clear_of(foundation_cap.facts_of(at, terrain=terrain, **use))
+
+    return clear
 
 
 @contextlib.contextmanager
@@ -12473,7 +12516,7 @@ def _screen_lot_once(
             other_got = unknown_access(got, plan_edges, front)
             # The drive off the front instead, where the code lets it, on the
             # drive's own further screens only (FOLLOWUPS 318).
-            plan_got = drive_elsewhere.access(plan_got, plan_edges, front) or plan_got
+            plan_got = drive_elsewhere.access(plan_got, lot, plan_edges, front)
             row_angles = _townhouse_row_angles(
                 here, design, got, front, angles
             )
@@ -13085,6 +13128,8 @@ def foundation_checked(
                 other = answered(design, first)
             if _colour_rank(other) > _colour_rank(answer):
                 answer = other
+        if getattr(s, "drive_held", False) and not answer.drive_held:
+            answer = dataclasses.replace(answer, drive_held=True)
         out.append(answer)
     return out
 
@@ -13673,7 +13718,8 @@ def _ring_of_shape(shape: Any) -> tuple[tuple[float, float], ...] | None:
 
 #: The drawing's key for the drive :func:`strip_drawn_reading` routed over the
 #: lot to keep the planted strip, with the building it was routed past; the
-#: row stores it as the drive (:func:`shown_drawing`). No check reads it.
+#: row stores it as the drive (:func:`shown_drawing`), and the drive's spot is
+#: read there too (:func:`drive_spot_missed`).
 STRIP_ROUTE_KEY = "strip_route"
 
 
@@ -13697,8 +13743,8 @@ def _with_route(s: Screened, lot: QuadfitLot, got: StripDrawn | None, tol: float
 def shown_drawing(drawing: Mapping[str, Any] | None) -> Mapping[str, Any] | None:
     """``drawing`` as the row stores it: where the strip's drive was routed
     over the lot past this building (:data:`STRIP_ROUTE_KEY`), that route is
-    the drive drawn, not the one the rest of the screen drew. Display only:
-    every check has read the plan by then."""
+    the drive drawn, not the one the rest of the screen drew. For the row, and
+    for :func:`drive_spot_missed`, which reads the drive shown too."""
     if not drawing or STRIP_ROUTE_KEY not in drawing:
         return drawing
     route = drawing[STRIP_ROUTE_KEY] or {}
