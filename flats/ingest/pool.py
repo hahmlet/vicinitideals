@@ -112,7 +112,8 @@ REGROW_SPARE_GB = 0.5
 #: pool kills on the 14 GB laptops in the stretch they were dealt.
 HOG_GB = 3.5
 
-#: Kept free beside each hog in flight, as a share of what it may still reach.
+#: Kept free beside each hog in flight, and for one about to start, as a share
+#: of what it may reach.
 #: With chunks dealt by memory (:data:`batch.NEED_TIERS_GB`) the hogs run side
 #: by side on one machine, where each used to run beside small lots, and what
 #: they outgrow their booked peaks by adds up. Replayed with every peak 1.6
@@ -561,6 +562,10 @@ def run_pool(
             return []
         return [k for k, c in enumerate(waiting) if node == roomiest or not (c.solo or lone(c))]
 
+    def spared(chunk: Chunk) -> Chunk:
+        """``chunk`` as weighed for its start: a hog with its spare."""
+        return replace(chunk, need=chunk.need * (1 + HOG_SPARE)) if chunk.need >= HOG_GB else chunk
+
     def look(node: str, idle_gb: float, more_gb: float = 0.0, spare_gb: float = 0.0) -> int | None:
         """The waiting chunk a slot on ``node`` holding ``idle_gb`` may start
         now, as a position in ``waiting``: with ``more_gb`` free beside what
@@ -588,7 +593,7 @@ def run_pool(
         if turn in let_by and let_by[turn].isdisjoint(x.chunk.n for x in here):
             offer = offer[: heavy + 1]
         free_gb = free.get(node)
-        k = choose([waiting[i] for i in offer], busy, free_gb=None if free_gb is None else free_gb + more_gb,
+        k = choose([spared(waiting[i]) for i in offer], busy, free_gb=None if free_gb is None else free_gb + more_gb,
                    idle_gb=idle_gb, reserve_gb=reserve)
         if turn is not None and (k is None or k > heavy):
             let_by.setdefault(turn, frozenset(x.chunk.n for x in here))

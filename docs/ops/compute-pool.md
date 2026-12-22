@@ -46,7 +46,8 @@ is refused for the run and named in the log and `meta.json` (`batch.pool.refused
    what a slot holds are both the whole resident set (until 2026-12-22 the second left
    out the shared libraries, 0.16 GB a slot booked twice). What is kept free did not
    change: 2 GB a machine, 1 to 3 GB for its chunks, 1.15x on last run's peaks; beside
-   hogs in flight 45% of what each may reach is now kept as well (`pool.HOG_SPARE`),
+   hogs in flight, and for one about to start beside other work, 45% of what each may
+   reach is now kept as well (`pool.HOG_SPARE`),
    since hogs run side by side.
    How the slots are kept busy (FOLLOWUPS 320; rel22 to rel25 worked 14 to 20 of 29):
    - **Lots are dealt with lots of about their own memory** (`batch.NEED_TIERS_GB`), so
