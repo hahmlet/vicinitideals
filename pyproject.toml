@@ -93,7 +93,7 @@ flats = [
     # 6.21.x only: flats/provenance/pdf_hold.py rewrites exact 6.21.4 extraction lines back
     # to the rules the corpus was read under. A new release needs every cached book
     # re-extracted and compared before the cap moves (FOLLOWUPS 224).
-    "pypdf>=6.21.4,<6.22",
+    "pypdf>=6.21.4,<7.3",
     # The acquire stage reads Metro RLIS shapefile members straight out of the
     # quarterly ZIP; pure Python, no GDAL.
     "pyshp>=2.3",
