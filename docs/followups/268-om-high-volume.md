@@ -157,3 +157,18 @@ import step now use (they used a market estimate / a fixed 95%).
   broker email -- after item 285 (Steph 12-17: Freddie first).
 - (was) ASKED Steph 12-16: which slice next. Recommended: slice 4, one-click create
   with the financing template (most OMs are now complete), then 5 (broker note).
+
+## 12-21: slice 5 built, slice 3 is next (Steph GO)
+
+- BUILT (finance/om-broker-note): the broker note. `app/services/om_broker_note.py`
+  turns the "Not in the OM" list into a short email body (greeting with the
+  broker's first name, the property, one line per thing asked, each asked once:
+  a T12 answers the totals, expense lines and NOI together). Shown on the review
+  page under the checks with Copy and "Open in my email" (a mailto link to the
+  broker's address; nothing is sent by the app), and added to the "OM read"
+  email, which still goes only to `OM_NOTIFY_TO`. A table that does not add up
+  stays a question for Steph, never the broker.
+- Steph 12-21: GO on slice 3, every model the OM prints: read each set (T12
+  actuals, annualized current, pro forma) separately, recommend one with a
+  one-line reason, Steph picks on the review page, the others become alternate
+  scenarios on the deal (her 12-13 rule). Next on this item.

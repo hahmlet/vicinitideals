@@ -241,3 +241,22 @@ def test_review_page_shows_the_reserve_note(logged_in_page: Page) -> None:
     # The three reserve facts are rows a person can fill in by hand.
     for name in ("field_replacement_reserve", "field_replacement_reserve_per_unit", "field_reserve_balance"):
         expect(page.locator(f'input[name="{name}"]')).to_have_count(1)
+
+
+def test_an_om_with_missing_numbers_has_a_note_for_the_broker(logged_in_page: Page) -> None:
+    """FOLLOWUPS 268 slice 5: an OM that leaves numbers out shows a note to copy
+    to the broker (nothing is sent). Opens the first such OM on the board."""
+    page = logged_in_page
+    page.goto("/ui/email-inbox", wait_until="domcontentloaded")
+    row = page.locator("tr.om-job").filter(has=page.locator("td.job-missing", has_text=re.compile(r"[A-Za-z]")))
+    if not row.count():
+        pytest.skip("no OM on the board is missing a number")
+    href = row.first.locator("a.job-title").get_attribute("href")
+    assert href
+    page.goto(href, wait_until="domcontentloaded")
+    note = page.locator('[data-testid="om-broker-note"]')
+    expect(note).to_be_visible(timeout=15_000)
+    body = page.locator('[data-testid="om-broker-note-body"]').input_value()
+    assert body.startswith("Hi") and "To underwrite it we still need:" in body
+    expect(page.locator('[data-testid="om-broker-note-mail"]')).to_have_attribute("href", re.compile(r"^mailto:"))
+    expect(page.locator('[data-testid="om-broker-note-copy"]')).to_be_visible()

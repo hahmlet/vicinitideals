@@ -290,6 +290,19 @@
         {% if om_checks.missing %}
         <div class="om-check-missing" id="om-missing">Not in the OM: {{ om_checks.missing | join(', ') }}</div>
         {% endif %}
+        {% if om_broker_note %}
+        <div class="om-broker-note" data-testid="om-broker-note">
+          <div class="om-check-missing">Note for the broker{% if om_broker_note.to %} ({{ om_broker_note.to }}){% endif %}
+            <span class="om-sub">— nothing is sent; copy it, or open it in your email</span></div>
+          <textarea readonly rows="{{ om_broker_note.body.count('\n') + 2 }}" id="om-broker-note-body"
+                    data-testid="om-broker-note-body" style="width:100%;font:inherit;font-size:13px;margin-top:4px">{{ om_broker_note.body }}</textarea>
+          <div style="display:flex;gap:8px;margin-top:4px">
+            <button type="button" class="btn btn-secondary btn-sm" data-testid="om-broker-note-copy"
+                    onclick="navigator.clipboard.writeText(document.getElementById('om-broker-note-body').value).then(function(){this.textContent='Copied';}.bind(this))">Copy</button>
+            <a class="btn btn-secondary btn-sm" data-testid="om-broker-note-mail" href="{{ om_broker_note.mailto }}">Open in my email</a>
+          </div>
+        </div>
+        {% endif %}
       </div>
       {% endif %}
       {% if om_notes %}

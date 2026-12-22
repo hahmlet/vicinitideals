@@ -603,15 +603,15 @@ function ulTimingChanged(val) {
              value="{{ existing.amount_fixed_monthly if existing else '' }}" placeholder="0.00">
       <div class="form-hint">Total monthly amount, no unit multiplication</div>
     </div>
+  </div>
+
+  {# ── Occupancy and loss adjustments — shown for per-unit and flat streams ── #}
+  <div class="form-row">
     <div class="form-field">
       <label class="form-label">Occupancy (%)</label>
       <input class="form-input" type="number" name="stabilized_occupancy_pct" step="0.1" min="0" max="100"
              value="{{ existing.stabilized_occupancy_pct | round(1) if existing else 95 }}" placeholder="95">
     </div>
-  </div>
-
-  {# ── Loss adjustments (defaults to 0 — show current values or 0) ── #}
-  <div class="form-row">
     <div class="form-field">
       <label class="form-label">Bad Debt (%)</label>
       <input class="form-input" type="number" name="bad_debt_pct" step="0.1" min="0" max="100"

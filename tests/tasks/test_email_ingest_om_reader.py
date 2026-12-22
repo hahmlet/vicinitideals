@@ -185,6 +185,14 @@ def test_ready_email_lists_what_does_not_add_up_and_what_is_missing():
     assert "Status: needs a look (1 of 2 checks tie)." in body
     assert "$5,400 apart" in body
     assert "Not in the OM: Property taxes." in body
+    # FOLLOWUPS 268 slice 5: the note for the broker, ready to copy.
+    assert "Note for the broker, ready to copy:" in body
+    assert "- The annual property tax amount" in body
+
+
+def test_ready_email_has_no_broker_note_when_nothing_is_missing():
+    _subject, body = task.ready_email(_email_row(checks=_CHECKS_OK), _info())
+    assert "Note for the broker" not in body
 
 
 def test_ready_email_for_a_failed_reading():
