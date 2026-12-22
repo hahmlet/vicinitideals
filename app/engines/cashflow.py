@@ -1573,6 +1573,8 @@ async def _compute_project_cashflow(
             equity_first=_q(equity_required),
             extra=_found_money_by_idx,
             revenue=[_to_decimal(r.effective_gross_income) for r in cash_flow_rows],
+            # Taken off each positive month as the waterfall does (250 leftover 4).
+            am_fee_pct=_to_decimal(getattr(inputs, "asset_mgmt_fee_pct", None) or 0),
         )
     )
 

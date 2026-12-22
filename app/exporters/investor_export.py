@@ -999,20 +999,25 @@ def _equity_annual(ctx: dict) -> dict[str, dict[int, Decimal]]:
     sale) parts, ``unlevered`` (NCF + DS − loan-driven cash) and that
     loan-driven ``financing`` cash (refinance proceeds, prepay penalties),
     and ``found_money`` (interest earned on bond proceeds held during
-    construction; outside NCF, paid to equity at its milestone). Empty
-    dicts when the scenario has not been computed."""
+    construction; outside NCF, paid to equity at its milestone) and
+    ``am_fee`` (the asset management fee taken off each positive month, as
+    the waterfall does). Empty dicts when the scenario has not been
+    computed."""
     cached = ctx.get("_equity_annual")
     if cached is not None:
         return cached
     out: dict[str, dict[int, Decimal]] = {
         k: {} for k in (
             "equity", "drawn", "repaid", "unlevered", "financing", "found_money",
+            "am_fee",
         )
     }
     inp: EquityInputs | None = ctx.get("equity_inputs")
     if inp is not None:
         parts: dict = {}
-        out["equity"] = _by_year(equity_by_period(inp, parts=parts))
+        am_fees: dict = {}
+        out["equity"] = _by_year(equity_by_period(inp, parts=parts, am_fees=am_fees))
+        out["am_fee"] = _by_year(am_fees)
         out["drawn"] = _by_year({p: v[0] for p, v in parts.items()})
         out["repaid"] = _by_year({p: v[1] for p, v in parts.items()})
         out["unlevered"] = _by_year(unlevered_by_period(inp))
@@ -3099,6 +3104,14 @@ def _build_uw_cashflow(ws, registry: CellRegistry, ctx: dict) -> None:
             _eq_annual["found_money"],
             "r_uw_cf_float_earnings", series_key="float_earnings",
         )
+    # The asset management fee, taken off each positive month before the
+    # waterfall's tiers (FOLLOWUPS 250 leftover 4).
+    if any(abs(v) > Decimal(1) for v in _eq_annual["am_fee"].values()):
+        write_series(
+            "Asset Management Fee",
+            {y: -v for y, v in _eq_annual["am_fee"].items()},
+            "r_uw_cf_am_fee", series_key="am_fee",
+        )
     if any(abs(v) > Decimal(1) for v in _eq_annual["financing"].values()):
         write_series(
             "Of Capital Events: Refinance / Prepay Cash", _eq_annual["financing"],
@@ -3125,6 +3138,7 @@ def _build_uw_cashflow(ws, registry: CellRegistry, ctx: dict) -> None:
     debt_proceeds_row = series_row.get("debt_proceeds")
     repay_row = series_row.get("loan_repayments")
     found_row = series_row.get("float_earnings")
+    am_fee_row = series_row.get("am_fee")
     financing_row = series_row.get("financing")
     ds_row = series_row["debt_service"]
 
@@ -3136,6 +3150,8 @@ def _build_uw_cashflow(ws, registry: CellRegistry, ctx: dict) -> None:
             terms.append(f"+{col_letter}{repay_row}")
         if found_row is not None:
             terms.append(f"+{col_letter}{found_row}")
+        if am_fee_row is not None:
+            terms.append(f"+{col_letter}{am_fee_row}")
         terms.append(f"-{col_letter}{ds_row}")
         return "=" + "".join(terms)
 
