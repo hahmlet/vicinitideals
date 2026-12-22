@@ -11006,3 +11006,45 @@
     - flats/ingest/quadfit.py
     - flats/score/screen.py
     - flats/config/jurisdictions/or/multnomah/portland.yaml
+
+- id: 2026-12-22-front-yard-full-width-silent-codes
+  kind: ruling
+  date: 2026-12-22
+  scope: {}
+  question: >-
+    Steph's 2026-11-08 "no" keeps the parking court out of the front yard where
+    a code says nothing (2026-11-08-no-front-yard-parking-silent-codes). The
+    screen read that yard only over the stretch of the front line the building
+    itself faces, so a court beside the building and nearer the street passed.
+    How wide is the front yard?
+  ruling: >-
+    WORKER CALL 2026-12-22 for the coordinator to confirm, not a Steph ruling;
+    Steph may overrule. As wide as the code draws it. Washington County (CDC
+    106-221.1), West Linn (CDC 02.030) and Estacada (EMC 16.08.010) run it from
+    side lot line to side lot line, back to the building's nearest point.
+    Gladstone (GMC 17.06.060, 17.06.492) and Durham (DDC 3.1.3) never define a
+    front yard; there it is read the same way, a judgement. On a lot with no
+    corner anything past an inch counts, plus the drawing's 0.1 ft rounding; on
+    a corner lot Steph's 3 ft for a skewed street
+    (2026-11-28-corner-court-sliver-3ft) is carried over, as the coordinator's
+    brief asked. A corner's side street stays out of it. Codes that let parking
+    stand in the front yard on terms (Clackamas County, Hillsboro, Beaverton,
+    Forest Grove, Gresham, Troutdale, Oregon City) are untouched.
+  effect: >-
+    parking_behind_building_lines true with
+    parking_behind_building_lines_street front in those five layers' defaults;
+    not read in a zone with a parking ban of its own. flats.fit.building_line
+    reads each street whole, its line carried on past its ends, in every place
+    that keeps parking behind a building line, so Portland's short and curved
+    street lines are read whole too (PCC 33.266.120.C.1.a(1), 33.910; the 3 ft
+    unchanged). It only moves GREEN to YELLOW (COURT_FRONT_YARD).
+  source: worker call 2026-12-22 (lane court-ahead-322, FOLLOWUPS 322), for the coordinator to confirm
+  encoded_in:
+    - flats/fit/building_line.py
+    - flats/ingest/quadfit.py
+    - flats/rules/fields.py
+    - flats/config/jurisdictions/or/washington/_unincorporated.yaml
+    - flats/config/jurisdictions/or/washington/durham.yaml
+    - flats/config/jurisdictions/or/clackamas/west-linn.yaml
+    - flats/config/jurisdictions/or/clackamas/estacada.yaml
+    - flats/config/jurisdictions/or/clackamas/gladstone.yaml
