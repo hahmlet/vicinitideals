@@ -450,3 +450,7 @@ async def test_review_page_shows_the_checks(session):
     assert "($5,400 apart)" in resp.text and "which figure is right?" in resp.text
     assert "fixed on the second look" in resp.text
     assert "Not in the OM: Property taxes" in resp.text
+    # FOLLOWUPS 268 slice 5: a note to copy to the broker, nothing sent.
+    assert 'data-testid="om-broker-note"' in resp.text
+    assert "The annual property tax amount" in resp.text
+    assert 'href="mailto:' in resp.text

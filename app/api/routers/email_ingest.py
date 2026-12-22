@@ -897,9 +897,19 @@ async def email_deal_review(
 
     from app.services.om_build import deals_to_join  # noqa: PLC0415
 
+    om_checks = summarize_checks(email_row.om_checks)
+    from app.services.om_broker_note import broker_note  # noqa: PLC0415
+
+    values = {f["path"]: f["value"] or f["printed"] for f in all_fields}
     ctx = _base_ctx(user, dedup_count, "email_inbox", conflicts_count=conflicts_count)
     ctx.update({
         "email": email_row,
+        # What the OM leaves out, as a note to copy to the broker (268 slice 5).
+        "om_broker_note": broker_note(
+            (om_checks or {}).get("missing") or [],
+            property_name=values.get("property_name", ""), address=values.get("address", ""),
+            broker_name=values.get("broker_name", ""), broker_email=values.get("broker_email", ""),
+        ) if om_checks else None,
         "join_deals": await deals_to_join(session, user),
         "financing_templates": financing_templates,
         "financing_pick": financing_pick,
@@ -908,7 +918,7 @@ async def email_deal_review(
         "om_fields": om_fields,
         "om_brokers": om_brokers,
         "om_notes": om_notes,
-        "om_checks": summarize_checks(email_row.om_checks),
+        "om_checks": om_checks,
         "om_units": om_lines["unit"],
         "om_expenses": om_lines["expense"],
         "om_reserve_basis": await _om_reserve_basis(session, user, om_fields, om_lines),
