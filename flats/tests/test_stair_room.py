@@ -1010,7 +1010,7 @@ def test_the_nearest_ranking_would_have_slid_off_the_side_street(monkeypatch) ->
     plan east along the door street: the failure the new ranking closes."""
     from flats.fit import draw as draw_mod
 
-    monkeypatch.setattr(draw_mod, "_farthest", lambda *a, **k: None)
+    monkeypatch.setattr(draw_mod._Windows, "far", lambda self, at: self.building[at])
     got = _corner_drawn()
     assert got is not None and got.fits
     x0, y0, _, _ = got.building.bounds
@@ -1024,7 +1024,7 @@ def test_one_street_direction_is_unchanged_by_the_corner_ranking(monkeypatch) ->
 
     south = (CORNER_STREETS[0],)
     got = _corner_drawn(streets=south)
-    monkeypatch.setattr(draw_mod, "_farthest", lambda *a, **k: None)
+    monkeypatch.setattr(draw_mod._Windows, "far", lambda self, at: self.building[at])
     before = _corner_drawn(streets=south)
     assert got.building.equals(before.building)
     assert got.building.bounds[1] == pytest.approx(0.0, abs=0.51)
