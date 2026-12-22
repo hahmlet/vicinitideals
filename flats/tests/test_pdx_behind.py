@@ -165,6 +165,27 @@ def test_a_quieter_front_feeds_the_court_and_no_lane_is_drawn(plan) -> None:
         assert pb.access(code, front) is code
 
 
+def test_an_alley_feeds_the_row_against_it_and_no_street_is_crossed(plan, monkeypatch) -> None:
+    """Gateway too: the car comes in off the rear alley, so nothing crosses a
+    yard to a street."""
+    from flats.ingest import quadfit
+
+    s, lot = plan(district=districts.GATEWAY, envelope=box(10, 10, SIDE - 5, SIDE))
+    here = dataclasses.replace(s.lot, facts=dataclasses.replace(s.lot.facts, alley_at_rear=True))
+    s = dataclasses.replace(s, lot=here)
+    monkeypatch.setattr(pb, "_courts", lambda s, alley: [(36.0, 28.0, ())])
+    monkeypatch.setattr(quadfit, "alley_stretch", lambda *a, **k: object())
+    monkeypatch.setattr(quadfit, "court_off_stretch",
+                        lambda at, drawn: Polygon(drawn["court"]).bounds[3] < SIDE - 1.0)
+    got = list(pb.plans(s, lot))
+    assert got
+    for _, drawn, drives, _ in got:
+        assert drives == () and side_drive.KEY not in drawn and drawn["lane"] is None
+        court, building = Polygon(drawn["court"]), Polygon(drawn["building"])
+        assert court.bounds[3] > SIDE - 1.0
+        assert districts.misses(districts.GATEWAY, LOT, building, [("court", court)], LINES) == []
+
+
 @pytest.mark.parametrize("ranks", [(None, 0), (1, None), (None, None)])
 def test_a_street_of_no_class_read_finds_nothing(plan, ranks) -> None:
     s, lot = plan(edges=_edges(*ranks))
