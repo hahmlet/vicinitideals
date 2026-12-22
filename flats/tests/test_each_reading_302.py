@@ -134,8 +134,30 @@ def test_the_shown_plan_read_the_other_way_keeps_the_room_its_steps_took(green) 
     moved = dataclasses.replace(green, design=design.reserving(StairRoom(court_ft=9.0, flank_ft=3.0, lot_ft=4.0)))
     kept = er._as_shown(design, moved).stairs
     assert (kept.court_ft, kept.flank_ft, kept.lot_ft) == (9.0, 3.0, 0.0)
+    assert kept.spot_any_angle
     assert er._as_shown(design, dataclasses.replace(green, drawing=None)) is None
     assert er._as_shown(er._as_shown(design, moved), moved) is None  # held already
+
+
+def test_the_shown_plan_is_read_the_way_round_it_stands(green) -> None:
+    """The other reading's own search turned the building; the plan shown is
+    searched its own way round, and nothing else is."""
+    from flats.fit.rectangle import orientation_held
+    from flats.ingest.turned import _OTHER
+
+    lot, s = _two(green)
+    way, held = s.fit.orientation, []
+
+    def answer(turned):
+        def run(here, design):
+            held.append(orientation_held())
+            fit = dataclasses.replace(s.fit, orientation=_OTHER[way]) if turned else s.fit
+            return dataclasses.replace(_red(green), fit=fit)
+        return run
+
+    _checked(lot, s, _ask(answer(True)))
+    _checked(lot, s, _ask(answer(False)))
+    assert held == [None, way, None, None]
 
 
 def test_nothing_is_asked_where_the_applicant_chooses_or_the_lot_is_not_green(green) -> None:

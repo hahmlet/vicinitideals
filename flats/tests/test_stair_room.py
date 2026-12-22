@@ -787,6 +787,33 @@ def test_the_drawing_stands_the_plan_on_the_spot_read() -> None:
     assert drawn(off).building.bounds[1] == pytest.approx(0.0, abs=0.51)
 
 
+def test_a_spot_asked_for_at_any_angle_is_drawn_at_its_own(green) -> None:
+    """Another reading's plan (:mod:`flats.ingest.each_reading`; 32E06AC00600,
+    six-step-302b): this reading's fit chose 30 degrees, and the plan shown
+    stands square. It is drawn where it stands, the fit untouched."""
+    ring = tuple(shapely.box(6.0, 5.0, 56.0, 30.0).exterior.coords)
+    fitter = Fitter(ENVELOPE, angles=(0.0, 30.0))
+    room = StairRoom(spot=ring, spot_any_angle=True)
+    there = {"fits": True, "building": [list(p) for p in ring]}
+    away = {"fits": True, "building": [[0, 0], [43, 25], [30, 47], [-13, 22], [0, 0]]}
+    asked = []
+
+    def at(room, *, first=away, square=there):
+        s = dataclasses.replace(
+            green, design=green.design.reserving(room), fit=dataclasses.replace(green.fit, angle_deg=30.0),
+        )
+        return stair_slide.on_spot(s, fitter, first, lambda x, f: asked.append(x.fit.angle_deg) or square)
+
+    assert at(room) is there and asked == [0.0]
+    # Left as it came: on the spot already, no plan standing there, one short
+    # of its room, or a spot asked for at the fit's own angle alone.
+    assert at(room, first=there) is there and asked == [0.0]
+    assert at(room, square=None) is away
+    assert at(room, square={**there, "tight": True}) is away
+    assert at(StairRoom(spot=ring)) is away and at(StairRoom()) is away
+    assert asked == [0.0] * 3
+
+
 @pytest.mark.parametrize("holds", [True, False])
 def test_the_slid_plan_is_screened_again_and_its_answer_kept(green, monkeypatch, holds) -> None:
     """The spot only says where to stand: the whole screen answers there, and

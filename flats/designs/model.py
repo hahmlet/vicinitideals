@@ -334,6 +334,11 @@ class StairRoom(BaseModel):
     #: door by door and have room (:mod:`flats.ingest.stair_slide`): the plan
     #: is to stand there, in place of ``lot_ft``'s strips. Empty keeps them.
     spot: tuple[tuple[float, float], ...] = ()
+    #: ``spot`` is another reading's plan, whose building may stand at an
+    #: angle this reading's fit did not choose (:mod:`flats.ingest.
+    #: each_reading`): the drawing is made there too
+    #: (:func:`flats.ingest.stair_slide.on_spot`).
+    spot_any_angle: bool = False
     #: Court turn fixes (:class:`flats.score.turns.Fix` as aisle, stall,
     #: dead end) this placement does not offer: ones an earlier stair-room
     #: pass took and still left the steps no room (FOLLOWUPS 225). The court

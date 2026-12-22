@@ -12608,6 +12608,7 @@ def _screen_lot_once(
             continue
         if first is None:
             first = drawing_for(won, fitter)
+        first = stair_slide.on_spot(won, fitter, first, drawing_for)
         if drive_read and through_drive_held(lot.edges, both_rule, lowest, first):
             # Drawn at the busier end (or not said): drawn again at the
             # quieter one where it is a front of this reading, and kept where

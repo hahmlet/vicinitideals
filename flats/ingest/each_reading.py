@@ -29,10 +29,11 @@ OTHER reading as the lot's only one:
   (:func:`flats.ingest.quadfit.single_house_checked`).
 
 A reading that finds a GREEN plan of its own is proven: the lot passes read
-that way. So is one whose own search ends short of GREEN where the plan the
-answer stands on is GREEN read that way too (:func:`_as_shown`: the building
-held to its spot, the drive and every check worked again): one plan that
-passes on both readings is enough (Steph 2026-11-03, rulings.yaml
+that way. So is one whose own search ends short of GREEN but that is GREEN
+searched again from the spot the answer stands on (:func:`_as_shown`: the
+drive and every check worked again): the building stands there wherever that
+reading lets it, and somewhere else only on a plan that passes all the same.
+One passing plan a reading is enough (Steph 2026-11-03, rulings.yaml
 2026-11-03-green-plan-beats-yellow-preferred). Any other takes the GREEN with
 it, exactly as it would have had it lost before the cap: its own answer is
 shown (``drive``, ``line``, ``depth``); a RED only the unclassed street brings
@@ -56,6 +57,7 @@ from collections.abc import Callable, Iterable, Mapping, Sequence
 from typing import Any, NamedTuple
 
 from flats.designs.model import StairRoom
+from flats.fit.rectangle import only_orientation
 from flats.ingest import foundation_cap as fc
 from flats.score import flags as flag_plan
 
@@ -221,16 +223,17 @@ def _held_on(s: Any, codes: Sequence[str]) -> Any:
 
 
 def _as_shown(design: Any, s: Any) -> Any | None:
-    """``design`` held to the spot ``s`` draws its building at, with the room
-    ``s`` keeps for its steps; None where nothing is drawn, or ``design`` is
-    held to a spot already."""
+    """``design`` asked for at the spot ``s`` draws its building at, at its own
+    angle (:func:`flats.ingest.stair_slide.on_spot`), with the room ``s``
+    keeps for its steps; None where nothing is drawn, or ``design`` is held to
+    a spot already."""
     ring = (s.drawing or {}).get("building")
     if not ring or (design.stairs is not None and design.stairs.spot):
         return None
     room = getattr(s.design, "stairs", None) or StairRoom()
     spot = tuple((float(x), float(y)) for x, y in ring)
     return design.reserving(room.model_copy(
-        update={"lot_ft": 0.0, "yard_risers": 0, "passes": fc.STAIR_PASSES, "spot": spot}
+        update={"lot_ft": 0.0, "yard_risers": 0, "passes": fc.STAIR_PASSES, "spot": spot, "spot_any_angle": True}
     ))
 
 
@@ -246,7 +249,12 @@ def _fails(here: Any, design: Any, s: Any, run: Callable[[Any, Any], Any]) -> An
     shown = _as_shown(design, s)
     if shown is None:
         return alt
-    there = run(here, shown)
+    way = s.fit.orientation if s.fit is not None else None
+    if way is None or (alt.fit is not None and alt.fit.orientation is way):
+        there = run(here, shown)
+    else:
+        with only_orientation(way):  # the shown plan's own way round
+            there = run(here, shown)
     if _green(there):
         return None
     red = flag_plan.Colour.red
