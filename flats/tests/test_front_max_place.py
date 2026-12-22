@@ -176,6 +176,19 @@ def test_an_open_miss_is_yellow_never_green(rule) -> None:
     assert quadfit.front_max_held(both) is both
 
 
+def test_a_fail_at_the_spot_the_maximum_rules_out_does_not_keep_it_red() -> None:
+    """1N1E22DA 12300: drawn 178 ft back, its steps 2.5 in over the cap there."""
+    red = _missed(RM)
+    more = [dataclasses.replace(red.binds[0], check=c) for c in ("foundation_steps_cap", "fire_access_ft")]
+    steps = dataclasses.replace(red, binds=(*red.binds, *more), reasons=(*red.reasons, "FOUNDATION_STEPS_CAP"))
+    got = quadfit.front_max_held(_S(screening=red, signed=steps)).signed
+    assert got.colour is Colour.yellow and not got.binds and "FOUNDATION_STEPS_CAP" not in got.reasons
+    assert {FRONT_MAX, "foundation_steps_cap", "fire_access_ft"} <= set(got.unchecked)
+    # The same fails on a plan within the maximum are its own.
+    alone = _S(screening=red, signed=dataclasses.replace(red, binds=tuple(more)))
+    assert quadfit.front_max_held(alone) is alone
+
+
 def test_the_miss_is_held_only_after_every_other_try() -> None:
     """The tries that ask a RED plan alone (the building turned) see it RED."""
     from flats.designs.model import Orientation, Plat
@@ -189,3 +202,24 @@ def test_the_miss_is_held_only_after_every_other_try() -> None:
         design=SimpleNamespace(key="pod", footprint=size, entrance=None, plat=Plat.one_lot),
     )
     assert worth_turning(s) is Orientation.depth_facing
+
+
+@pytest.mark.parametrize("open_turned", [True, False])
+def test_a_miss_is_proven_only_both_ways_round(open_turned) -> None:
+    from flats.designs.model import Orientation, Plat
+    from flats.ingest.turned import turned_checked
+
+    @dataclasses.dataclass(frozen=True)
+    class Plan(_S):
+        fit: object = dataclasses.field(
+            default_factory=lambda: SimpleNamespace(orientation=Orientation.width_facing, slack_ft=5.0)
+        )
+
+    red = _missed(RM)
+    size = SimpleNamespace(width_ft=80.0, depth_ft=25.0)
+    design = SimpleNamespace(id="pod", key="pod", footprint=size, entrance=None, plat=Plat.one_lot)
+    first = Plan(screening=red, signed=red, rules=rules(**RM), design=design, front_max_open=False)
+    other = dataclasses.replace(first, front_max_open=open_turned)
+    got = [first]
+    (out,) = turned_checked("lot", [design], got, again=lambda d: pytest.fail("still RED"), first=lambda d: [other])
+    assert out.front_max_open is open_turned and got == [first]

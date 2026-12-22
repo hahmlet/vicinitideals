@@ -53,6 +53,14 @@ from flats.score.screen import (
 #: What a miss nothing proves is held with.
 UNTRIED = "MEASURE-FRONT-MAX-UNTRIED"
 REASON = "FACT_UNOBSERVED"
+#: Fails read on the spot the building is drawn at. On a plan the maximum
+#: rules out there, they say nothing of a spot at the owed street; each with
+#: the reason that names it.
+AT_THE_SPOT: dict[str, str | None] = {
+    "fire_access_ft": None,
+    "foundation_steps_cap": "FOUNDATION_STEPS_CAP",
+    "foundation_stair_room": "FOUNDATION_STAIR_ROOM",
+}
 #: The sweep's cell, feet, and the most cells a side of the lot is cut into:
 #: a bigger lot takes bigger cells.
 CELL_FT = 1.0
@@ -204,18 +212,23 @@ def _beside_court(
 
 
 def held(s: Any, check: str) -> Any:
-    """``s`` with a RED reading whose one fail is ``check`` held YELLOW
-    instead, with MEASURE-FRONT-MAX-UNTRIED. A reading RED on anything else
-    is left RED, and then the other is left too. Not screened again: what
-    the later steps added to the answer stays."""
-    if not any(r.binds for r in (s.screening, s.signed)):
+    """``s`` with a RED reading that fails ``check`` held YELLOW instead,
+    with MEASURE-FRONT-MAX-UNTRIED: alone, or with fails that are only about
+    the spot it is drawn at (:data:`AT_THE_SPOT`). A reading RED on anything
+    else is left RED, and then the other is left too. Not screened again:
+    what the later steps added to the answer stays."""
+    failed = [{b.check for b in r.binds} for r in (s.screening, s.signed) if r.binds]
+    if not failed or any(check not in f or f - {check} - set(AT_THE_SPOT) for f in failed):
         return s
-    if any({b.check for b in r.binds} - {check} for r in (s.screening, s.signed)):
-        return s
+    spot = sorted(set().union(*failed) - {check})
+    gone = {check, *spot}
+    also = f"; it also fails {', '.join(spot)} at the spot drawn, which is not the spot to be judged" if spot else ""
     flag = flag_plan.make(
         UNTRIED, REASON, {"lot": flag_plan.LOT, "design": s.design.key},
-        source="the drawn building stands past the maximum front setback, and no place tried or shape of the lot rules it out",
+        source="the drawn building stands past the maximum front setback, and no place tried or shape of the lot rules it out" + also,
     )
+
+    reasons = {AT_THE_SPOT[c] for c in spot}
 
     def ask(x: Any) -> Any:
         if not x.binds:
@@ -223,13 +236,13 @@ def held(s: Any, check: str) -> Any:
         return dataclasses.replace(
             x,
             triage=Triage.unknown,
-            checks=tuple(c for c in x.checks if c.check != check),
-            binding=tuple(c for c in x.binding if c.check != check),
-            dominant=None if x.dominant == check else x.dominant,
-            relief=tuple(r for r in x.relief if r.check != check),
+            checks=tuple(c for c in x.checks if c.check not in gone),
+            binding=tuple(c for c in x.binding if c.check not in gone),
+            dominant=None if x.dominant in gone else x.dominant,
+            relief=tuple(r for r in x.relief if r.check not in gone),
             binds=(),
-            unchecked=x.unchecked if check in x.unchecked else (*x.unchecked, check),
-            reasons=x.reasons if REASON in x.reasons else (*x.reasons, REASON),
+            unchecked=tuple(dict.fromkeys((*x.unchecked, check, *spot))),
+            reasons=tuple(dict.fromkeys((*(r for r in x.reasons if r not in reasons), REASON))),
             flags=(*x.flags, flag),
         )
 
