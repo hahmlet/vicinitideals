@@ -320,10 +320,23 @@ def missing(fields: Sequence[Any], lines: Sequence[Any]) -> list[str]:
     return out
 
 
+#: The checks of a set's own statement (268 slice 3). Another set of numbers
+#: than the current one (a T-12, a pro forma) shares the rent roll, so the
+#: rent roll checks are model 1's alone: a pro forma's rent is not the
+#: rent roll's by design, and the deal fits the units to it.
+STATEMENT_CHECKS: tuple[str, ...] = ("expenses", "noi", "egi", "cap_rate")
+
+
 def report(fields: Sequence[Any], lines: Sequence[Any], *, second_look: bool = False,
-           before: Sequence[Check] = ()) -> CheckReport:
-    """Run the checks; a check that was off ``before`` and ties now is marked fixed."""
+           before: Sequence[Check] = (), statement_only: bool = False) -> CheckReport:
+    """Run the checks; a check that was off ``before`` and ties now is marked fixed.
+
+    ``statement_only``: only the statement's own ties (``STATEMENT_CHECKS``),
+    for a set of numbers other than the current one.
+    """
     checks = run_checks(fields, lines)
+    if statement_only:
+        checks = [c for c in checks if c.key in STATEMENT_CHECKS]
     was_off = {c.key for c in before if c.outcome == "off"}
     for c in checks:
         if c.outcome == "ties" and c.key in was_off:

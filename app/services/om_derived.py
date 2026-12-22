@@ -16,7 +16,10 @@ from __future__ import annotations
 
 import json
 from decimal import Decimal, InvalidOperation
+from types import SimpleNamespace
 from typing import Any, Sequence
+
+from app.services.om_reader import MODEL_PATH
 
 #: ``printed_value`` of a worked-out field starts with this.
 MARK = "= "
@@ -99,6 +102,11 @@ def derive(rows: Sequence[Any]) -> list[dict[str, Any]]:
     return out
 
 
+#: The suggestion columns ``derive`` reads, besides the path.
+_COLUMNS = ("suggested_value", "printed_value", "source_state", "source_task_id",
+            "source_page", "source_quote", "source_boxes")
+
+
 async def add_derived(session: Any, email_id: Any) -> int:
     """Add the worked-out fields to one OM's reading; how many. Caller commits."""
     from sqlalchemy import delete, select
@@ -109,7 +117,16 @@ async def add_derived(session: Any, email_id: Any) -> int:
         select(EmailDealSuggestion).where(EmailDealSuggestion.inbound_email_id == email_id,
                                           EmailDealSuggestion.source_type == "om_reader")
     )).scalars().all())
-    new = derive(rows)
+    new = derive([r for r in rows if not MODEL_PATH.match(r.field_path)])
+    # Each other set the OM prints (268 slice 3): its other income from its
+    # own lines. Its occupancy is not worked out (the deal's comes from the
+    # organization's setting either way).
+    prefixes = sorted({m.group(0)[: -len(m.group(2))] for r in rows if (m := MODEL_PATH.match(r.field_path))})
+    for prefix in prefixes:
+        own = [SimpleNamespace(**{c: getattr(r, c) for c in _COLUMNS}, field_path=r.field_path[len(prefix):])
+               for r in rows if r.field_path.startswith(prefix)]
+        new += [{**d, "field_path": prefix + d["field_path"]} for d in derive(own)
+                if d["field_path"] == "other_income"]
     stale = [r.id for r in rows if r.field_path in {n["field_path"] for n in new}]
     if stale:  # a blank row the reader left for the field
         await session.execute(delete(EmailDealSuggestion).where(EmailDealSuggestion.id.in_(stale)))

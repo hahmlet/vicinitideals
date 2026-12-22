@@ -31,6 +31,7 @@ async def main(email_id: str) -> int:
         _clean_address,
         _persist_om_fields,
         _persist_om_lines,
+        _persist_om_models,
         _read_om_for_email,
     )
 
@@ -58,6 +59,7 @@ async def main(email_id: str) -> int:
             EmailDealSuggestion.source_type == SuggestionSourceType.om_reader.value,
         ))
         n = _persist_om_fields(session, row, reading) + _persist_om_lines(session, row, reading)
+        n += _persist_om_models(session, row, reading)  # every other set the OM prints
         await session.flush()
         from app.services.om_derived import add_derived
 
