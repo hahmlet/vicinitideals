@@ -656,11 +656,13 @@ async def _compute_project_cashflow(
     # Only where a known exemption program runs in the property's city
     # (Steph 12-20, FOLLOWUPS 307): elsewhere the deal pays its tax.
     _no_tax_warning: str | None = None
+    _tax_left_out = ZERO   # the share of the tax a no-tax loan took out (0 = none)
     if _tax_lines and _pays_no_property_tax(capital_modules):
         _covered, _place, _known = await _known_program_covers(session, deal_model, project)
         if _covered:
             _left_out = {id(ln) for ln in _tax_lines}
             _share = _no_tax_exempt_share(capital_modules)
+            _tax_left_out = min(_share, Decimal("1"))
             if _share >= Decimal("1"):
                 expense_lines = [ln for ln in expense_lines if id(ln) not in _left_out]
             else:
@@ -742,7 +744,7 @@ async def _compute_project_cashflow(
     _aff_analysis, _aff_plan = await _affordable_overlay(
         session=session, deal_model=deal_model, inputs=inputs, project=project,
         streams=streams, expense_lines=_expense_lines_with_tax, phases=phases,
-        milestone_dates=milestone_dates,
+        milestone_dates=milestone_dates, tax_left_out=_tax_left_out,
     )
     if _no_tax_warning and _aff_analysis is not None:
         _aff_analysis.setdefault("warnings", []).insert(0, _no_tax_warning)
@@ -9116,11 +9118,14 @@ async def _property_place(session: AsyncSession, project: Project) -> str | None
 async def _affordable_overlay(
     *, session: AsyncSession, deal_model: Scenario, inputs: OperationalInputs,
     project: Project, streams: list, expense_lines: list, phases: list,
-    milestone_dates: dict,
+    milestone_dates: dict, tax_left_out: Decimal = ZERO,
 ) -> tuple[dict | None, Any]:
     """(analysis for OperationalOutputs.affordable_analysis, plan to apply
     or None). The analysis is None when there is nothing to decide (no unit
-    mix, no rent lines, or the deal runs in NOI mode)."""
+    mix, no rent lines, or the deal runs in NOI mode). ``tax_left_out``: the
+    share of the property tax a loan's no-tax escrow took out of the cash
+    flow (1 = all, 0 = none): the program's end brings none of it back, and
+    its warning says so."""
     from app.models.deal import Deal
     from app.settings.affordable import load_affordable_config
 
@@ -9233,7 +9238,20 @@ async def _affordable_overlay(
     end_year = rule.get("program_end_year")
     if end_year:
         end = date(int(end_year), int(rule.get("year_start_month") or 7), 1)
-        if _aff_periods_between(anchor, end) < total_months:
+        if _aff_periods_between(anchor, end) < total_months and tax_left_out > ZERO:
+            # A no-tax loan (FOLLOWUPS 304) took the tax out of every month:
+            # the program's end brings none back (FOLLOWUPS 321, P2).
+            charged = ("none" if tax_left_out >= ONE else
+                       f"only the {_q(HUNDRED - tax_left_out * HUNDRED).normalize():f}% the exemption "
+                       "does not cover")
+            analysis["warnings"].append(
+                f"The program runs to June {int(end_year)}, but a loan says this deal pays no "
+                f"property tax, so the model charges {charged} in every year, after the program "
+                "ends too. If the exemption ends with the program, the tax would come back after "
+                f"June {int(end_year)}; a renewal would extend it."
+                + (" The rent caps the model applies lift when the program ends."
+                   if inputs.npl_enabled else ""))
+        elif _aff_periods_between(anchor, end) < total_months:
             analysis["warnings"].append(
                 f"The program runs to June {int(end_year)}: after that the model charges "
                 "full property tax and lifts the rent caps. A renewal would extend it.")
