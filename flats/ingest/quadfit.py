@@ -10461,7 +10461,8 @@ def _settled_once(
             out.append(p)
             continue
         r = by_key.get(p.design.key)
-        out.append(r if r is not None and _shown_both(r) == _shown_both(p) else _court_held(p))
+        kept = r is not None and (_shown_both(r) == _shown_both(p) or court_spot.opens(p, r))
+        out.append(r if kept else _court_held(p))
     return out, off
 
 
@@ -10581,7 +10582,9 @@ def court_setback_settled(
     and a redraw that would raise a colour (finding 5: 1S2E07DD-06900,
     1S2E15DD-02700) is not taken -- but for a plan YELLOW only on its spot's
     grade whose redraw passes every check (:func:`spot_redrawn`, the rel22
-    move read's finding C: 1S2E15DD-02700 is GREEN on the redrawn spot).
+    move read's finding C: 1S2E15DD-02700 is GREEN on the redrawn spot), and
+    a plan YELLOW only on where its court and drive are drawn, stood at a spot
+    that passes every check (:func:`flats.ingest.court_spot.opens`).
 
     On a corner whose owner may name either street the front (Portland
     33.910, ``or/multnomah/portland/33.910/33.910.030.txt#L543-L544``: "If

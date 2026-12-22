@@ -230,6 +230,38 @@ def test_a_plan_held_on_more_or_a_through_lot_is_not_turned_for_its_court(green)
         assert tn.turned_checked(s.lot, [s.design], [s], again=never) == [s]
 
 
+def test_a_clear_plan_replaces_one_held_only_on_where_it_is_drawn(green, monkeypatch) -> None:  # noqa: F811
+    """With the setback hold off the court alone reads clear, so the plan is
+    asked its court's end or its drive's spot and is YELLOW on that; the plan
+    drawn with the hold on is GREEN on every check (1N2E30DD-18700,
+    1S1E23CD-01500). Taken, but for nothing else held, nor on a through lot."""
+    from flats.ingest import quadfit as q
+
+    good = _stood(green, 10.0)
+    assert good.signed.colour is Colour.green
+    for code in ("ACCESS-COURT-END", "ACCESS-DRIVEWAY-SPACING-UNREAD"):
+        p = _yellow(green, code)
+        assert court_spot.opens(p, good)
+        with monkeypatch.context() as m:
+            m.setattr(q, "setback_held", lambda s: s is p)
+            m.setattr(q, "_court_held", lambda s: "held")
+            m.setattr(q, "SPOT_REDRAWN", False)
+            run = lambda some: [good if q._COURT_SETBACK.get() else p]  # noqa: E731
+            assert q._settled_once([p.design], run)[0] == [good]
+            other = _yellow(green, code, "ENTRANCE-DRAWN")
+            m.setattr(q, "setback_held", lambda s: s is other)
+            run = lambda some: [good if q._COURT_SETBACK.get() else other]  # noqa: E731
+            assert q._settled_once([p.design], run)[0] == ["held"]
+    p = _yellow(green, "ACCESS-COURT-END")
+    assert not court_spot.opens(_yellow(green, "ACCESS-COURT-END", through=True), good)
+    assert not court_spot.opens(p, None) and not court_spot.opens(p, p)
+    beside = {**good.drawing, "court": _box(shapely.box(50, 4, 98, 86)), "lane": None}
+    assert not court_spot.opens(p, dataclasses.replace(good, drawing=beside))
+    with monkeypatch.context() as m:
+        m.setattr(q, "setback_held", lambda s: True)
+        assert not court_spot.opens(p, good)
+
+
 # --- the way in -------------------------------------------------------------
 
 

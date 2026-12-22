@@ -359,6 +359,52 @@ def court_spot_checked(
     return out
 
 
+#: What the first drawing's own spot is read for besides its court: whether
+#: the court's end meets what feeds it, and whether the drive stands where the
+#: driveway spacing clears. A plan stood elsewhere is read for both again.
+SPOT_READ = frozenset(
+    {"CLOSER_LOOK_COURT_END", "ACCESS-COURT-END", "DRIVEWAY_SPACING_UNREAD", "ACCESS-DRIVEWAY-SPACING-UNREAD"}
+)
+
+
+def opens(p: Any, r: Any) -> bool:
+    """Whether ``r`` -- the screen's answer with the court-setback hold on --
+    takes the place of ``p``, its answer with that hold off, whose court
+    stands inside the setback, though ``r`` shows the better colour
+    (:func:`flats.ingest.quadfit._settled_once`).
+
+    With the hold off, a court inside the setback alone reads clear, so
+    ``p`` goes on to be asked what only a GREEN plan is asked: its court's
+    end and its drive's spot. YELLOW on those as well as on its court, it is
+    still held only on where it is drawn. Taken only where ``r`` is GREEN,
+    neither reading worse or bound, holding nothing ``p`` does not, what it
+    clears only those two readings (:data:`SPOT_READ`, both asked of ``r``,
+    which is GREEN), its steps with room, its court out of the setback and
+    the whole front yard (:func:`sound`); never on a through lot. Steph
+    2026-11-03 (rulings.yaml 2026-11-03-green-plan-beats-yellow-preferred):
+    "If any layout passes every check, show green with that layout"."""
+    from flats.ingest import foundation_cap, passing_plan
+    from flats.ingest import quadfit as q
+    from flats.score.flags import Colour
+
+    lot = getattr(p, "lot", None)
+    if r is None or lot is None or through_lot(lot):
+        return False
+    if p.signed.colour is not Colour.yellow or r.signed.colour is not Colour.green:
+        return False
+    rank = (Colour.green, Colour.yellow, Colour.red)
+    if rank.index(r.screening.colour) > rank.index(p.screening.colour):
+        return False
+    if any(x.binds for s in (p, r) for x in (s.screening, s.signed)) or foundation_cap.stair_hits(r):
+        return False
+    held = passing_plan.held
+    if held(r.signed) - held(p.signed) or held(r.screening) - held(p.screening):
+        return False
+    if not held(p.signed) - held(r.signed) <= SPOT_READ:
+        return False
+    return not q.setback_held(r) and sound(p, r, lot)
+
+
 __all__ = [
     "ahead_of_building",
     "clear_of_front_yard",
@@ -367,6 +413,7 @@ __all__ = [
     "held_on_court_alone",
     "off_rear_alley",
     "on_rear_alley",
+    "opens",
     "sound",
     "through_lot",
 ]
