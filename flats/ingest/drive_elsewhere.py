@@ -141,7 +141,9 @@ def _streets(s: Any, by: DriveTry) -> list[tuple[tuple[Any, ...], bool]]:
     """Each street of ``s``'s lot (its lines) and whether the code lets the
     drive come off it: one street always; ``any`` every street; ``side`` the
     side street; ``lowest_class`` the street of the lowest class, none where a
-    class is unread; nothing stated or anything else, none."""
+    class is unread; nothing stated or anything else, none. Lines read as one
+    street that bends, but of two classes (two streets meeting at a sharp or
+    rounded corner), are each held to their own class under ``lowest_class``."""
     from flats.fit.frontage import street_chains
 
     edges = s.lot.edges
@@ -149,6 +151,10 @@ def _streets(s: Any, by: DriveTry) -> list[tuple[tuple[Any, ...], bool]]:
         return []
     chains = street_chains(edges)
     code = _code_access(s.rules)
+    if len(chains) == 1 and code == "lowest_class":
+        read = {e.street_rank for e in chains[0]} - {None}
+        if len(read) > 1:
+            return [(((e.x1, e.y1, e.x2, e.y2),), e.street_rank == min(read)) for e in chains[0]]
     if len(chains) < 2 or code == "any":
         lets = [True] * len(chains)
     elif code == "side":

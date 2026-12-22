@@ -81,6 +81,37 @@ def test_the_street_the_code_lets_the_drive_use(corpus, policies, code, ranks, f
 
 
 @pytest.mark.parametrize(
+    "code, ranks, quiet, busy",
+    [
+        ("lowest_class", (0, 2), True, False),
+        ("lowest_class", (0, 0), True, True),
+        ("lowest_class", (0, None), True, True),
+        ("any", (0, 2), True, True),
+    ],
+)
+def test_two_streets_read_as_one_bend_keep_their_own_classes(corpus, policies, code, ranks, quiet, busy) -> None:  # noqa: F811
+    """1N1E08DC  -01001: a wedge between a local street and a busier one, read
+    as one street that bends; the drive may not come off the busier."""
+    from shapely.geometry import LineString
+
+    s = _plan(corpus, policies, lane_x=78, at=AT)
+    here = LotEdges(
+        Tier.clean,
+        (
+            dataclasses.replace(_edge(0, 0, 100, 0, EdgeClass.front), street_rank=ranks[0]),
+            dataclasses.replace(_edge(100, 0, 190, 40, EdgeClass.front), street_rank=ranks[1]),
+            _edge(190, 40, 0, 150, EdgeClass.rear),
+            _edge(0, 150, 0, 0, EdgeClass.side),
+        ),
+        (90.0,), 100.0, 1.0,
+    )
+    s = dataclasses.replace(s, lot=dataclasses.replace(s.lot, edges=here), rules=_access(s, code))
+    lets = de.street_lets(s, BY)
+    assert lets(LineString(((40, 0), (52, 0)))) is quiet
+    assert lets(LineString(((136, 16), (154, 24)))) is busy
+
+
+@pytest.mark.parametrize(
     "code, ranks, moved",
     [
         ("any", (None, None), True),
