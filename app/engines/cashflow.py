@@ -217,6 +217,11 @@ MONEY_PLACES = Decimal("0.000001")
 ZERO = Decimal("0")
 ONE = Decimal("1")
 HUNDRED = Decimal("100")
+#: The month's scheduled loan payments, every loan together (each yearly fee
+#: is a line of its own). Was "Debt Service (Stage 1A placeholder)" until
+#: FOLLOWUPS 321 (S8): the figure is real, the name was left from the
+#: engine's first stage.
+DEBT_SERVICE_LINE_LABEL = "Debt Service"
 _XIRR_MAX_PCT = Decimal("1000000")  # 1,000,000% a year; beyond is noise
 PLACEHOLDER_DSCR = Decimal("1.250000")
 # Max annual rent increase for LTL catchup — prevents unrealistic 20%+ jumps
@@ -8628,9 +8633,9 @@ def _compute_period(
             deal_model_id,
             period,
             LineItemCategory.debt_service,
-            "Debt Service (Stage 1A placeholder)",
+            DEBT_SERVICE_LINE_LABEL,
             debt_service,
-            {"phase": phase.period_type.value, "placeholder": True},
+            {"phase": phase.period_type.value},
         )
     )
     # Annual fees on loan balances (FOLLOWUPS 285): cash paid with debt
