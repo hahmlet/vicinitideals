@@ -9252,12 +9252,12 @@ async def _affordable_overlay(
         if _aff_periods_between(anchor, end) < total_months and tax_left_out > ZERO:
             # A no-tax loan (FOLLOWUPS 304) took the tax out of every month:
             # the program's end brings none back (FOLLOWUPS 321, P2).
-            charged = ("none" if tax_left_out >= ONE else
+            charged = ("none in any year" if tax_left_out >= ONE else
                        f"only the {_q(HUNDRED - tax_left_out * HUNDRED).normalize():f}% the exemption "
-                       "does not cover")
+                       "does not cover, in every year")
             analysis["warnings"].append(
                 f"The program runs to June {int(end_year)}, but a loan says this deal pays no "
-                f"property tax, so the model charges {charged} in every year, after the program "
+                f"property tax, so the model charges {charged}, after the program "
                 "ends too. If the exemption ends with the program, the tax would come back after "
                 f"June {int(end_year)}; a renewal would extend it."
                 + (" The rent caps the model applies lift when the program ends."

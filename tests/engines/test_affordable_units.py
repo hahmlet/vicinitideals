@@ -236,7 +236,7 @@ async def test_a_no_tax_deal_is_not_told_the_tax_returns_when_the_program_ends(
     # The program ends inside the hold (Portland's own runs to June 2033).
     monkeypatch.setitem(affordable_rules.BUILTIN_RULE_SETS["portland_nplte"], "program_end_year", 2027)
 
-    async def run(no_tax: bool) -> tuple[list[str], list]:
+    async def run(no_tax: bool, share: float | None = None) -> tuple[list[str], list]:
         org, user = await seed_org(session)
         opp = await seed_opportunity(session, org, user, name="Roseland")
         opp.city = "Portland"
@@ -251,7 +251,8 @@ async def test_a_no_tax_deal_is_not_told_the_tax_returns_when_the_program_ends(
             session.add(CapitalModule(
                 scenario_id=dm.id, label="Senior", vehicle_type=VehicleType.debt.value, stack_position=1,
                 source={"amount": "500000", "interest_rate_pct": 5.0, "amort_term_years": 30,
-                        "hold_term_years": 10, "tax_escrow": {"no_tax": True}},
+                        "hold_term_years": 10, "tax_escrow": {
+                            "no_tax": True, **({"exempt_share_pct": share} if share else {})}},
                 carry={"carry_type": "pi", "io_rate_pct": 5.0, "amort_term_years": 30},
                 exit_terms={"exit_type": "full_payoff", "trigger": "sale"},
                 active_phase_start="acquisition", active_phase_end="exit",
@@ -274,8 +275,13 @@ async def test_a_no_tax_deal_is_not_told_the_tax_returns_when_the_program_ends(
 
     words, taxed = await run(no_tax=True)
     assert not any(t > 0 for t in taxed)                          # no tax in any month
-    assert len(words) == 1 and "charges none in every year, after the program ends too" in words[0]
+    assert len(words) == 1 and "charges none in any year, after the program ends too" in words[0]
     assert "full property tax" not in words[0]
+
+    # A partial exemption charges the rest of the tax, and says so.
+    words, taxed = await run(no_tax=True, share=71.2)
+    assert any(t > 0 for t in taxed)
+    assert "charges only the 28.8% the exemption does not cover, in every year" in words[0]
 
 
 @pytest.mark.asyncio

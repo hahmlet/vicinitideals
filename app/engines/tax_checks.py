@@ -174,8 +174,8 @@ def _property_check(p: PropertyFacts, typed_set_aside: str | None) -> dict:
             f"{p.restricted_ami_pct:g}% of area median income, which meets {SET_ASIDE_WORDS[met]}, "
             f"but {uncut} of them count only once their rents are cut to the program's limits. "
             "The tax exemption plan is off, so the cash flow keeps their current rents: this "
-            "check passes on rents the model does not charge. Turn the plan on, or state the "
-            "set-aside the regulatory agreement commits to on this loan.")}
+            "check passes on rents the model does not charge. Turning the plan on cuts those "
+            "rents in the cash flow.")}
     if met is not None:
         return {**out, "ok": True, "basis": f"set_aside_{met}", "note": (
             f"{p.restricted_units} of {p.units} homes are restricted at "
