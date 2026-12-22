@@ -337,8 +337,9 @@ class StairRoom(BaseModel):
     #: ``spot`` is another reading's plan, whose building may stand at an
     #: angle this reading's fit did not choose (:mod:`flats.ingest.
     #: each_reading`): the drawing is made there too
-    #: (:func:`flats.ingest.stair_slide.on_spot`).
-    spot_any_angle: bool = False
+    #: (:func:`flats.ingest.stair_slide.on_spot`). Never in a row's facts,
+    #: where the kept room is stored: it says how a spot is looked for.
+    spot_any_angle: bool = Field(default=False, exclude=True)
     #: Court turn fixes (:class:`flats.score.turns.Fix` as aisle, stall,
     #: dead end) this placement does not offer: ones an earlier stair-room
     #: pass took and still left the steps no room (FOLLOWUPS 225). The court

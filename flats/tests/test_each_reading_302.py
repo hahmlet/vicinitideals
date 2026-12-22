@@ -134,7 +134,7 @@ def test_the_shown_plan_read_the_other_way_keeps_the_room_its_steps_took(green) 
     moved = dataclasses.replace(green, design=design.reserving(StairRoom(court_ft=9.0, flank_ft=3.0, lot_ft=4.0)))
     kept = er._as_shown(design, moved).stairs
     assert (kept.court_ft, kept.flank_ft, kept.lot_ft) == (9.0, 3.0, 0.0)
-    assert kept.spot_any_angle
+    assert kept.spot_any_angle and "spot_any_angle" not in kept.model_dump()  # rows store the room
     assert er._as_shown(design, dataclasses.replace(green, drawing=None)) is None
     assert er._as_shown(er._as_shown(design, moved), moved) is None  # held already
 
