@@ -209,6 +209,7 @@ from flats.geom.street_class import (
     forget_maps,
     load_class_maps,
     access_record,
+    access_settled,
     measured_access,
     observed_local_street,
     street_ranks,
@@ -258,7 +259,7 @@ from flats.ingest.flatter import (
     _no_worse,
     flatter_checked,
 )
-from flats.ingest import door_spot, load_rows, passing_plan, porch, side_drive, stair_slide
+from flats.ingest import door_spot, each_reading, load_rows, passing_plan, porch, side_drive, stair_slide
 from flats.ingest.normalize import zone_for
 from flats.ingest.turned import turned_checked
 from flats.ingest.wall_openings import wall_opening_gap, wall_openings_checked
@@ -2046,6 +2047,10 @@ class QuadfitLot:
     #: The applicant chooses between the two readings (``private_drives.
     #: access_choice``), so :func:`screen_lot` keeps the better.
     second_better: bool = False
+    #: The one reading of the lot's lines and its driveway's street to screen
+    #: it on; None screens every one and keeps the worse
+    #: (:func:`flats.ingest.each_reading.checked`).
+    only_line: each_reading.LineReading | None = None
     #: Set where this lot IS the reading without a freeway line the code
     #: says is no street (:func:`limited_reading`, ``replace``): which line,
     #: in words. :func:`screen_lot` holds such a lot where its envelope is
@@ -5959,6 +5964,11 @@ class Screened:
     #: :func:`foundation_checked` then also reads the plan as first drawn,
     #: whole, where the moved one is not GREEN.
     door_moved: bool = False
+    #: The other readings of the lot's lines and its driveway's street this
+    #: answer was kept over as the worse (:func:`flats.ingest.each_reading.
+    #: lost_to`), each compared on its fit before anything was drawn. Empty
+    #: where there was one reading, or the owner chooses.
+    other_lines: tuple[each_reading.LineReading, ...] = ()
 
 
 def spared(got: Sequence[Screened]) -> list[Screened]:
@@ -10370,7 +10380,11 @@ def screen_lot(
     And after everything, a plan still RED whose one row of stalls stands
     wider than two facing rows would is all of that once more with the
     stalls in two rows on one aisle, kept only where strictly better
-    (:func:`two_rows_checked`, FOLLOWUPS 282)."""
+    (:func:`two_rows_checked`, FOLLOWUPS 282).
+
+    And a GREEN kept as the worse of two readings of the lot is screened with
+    each other reading alone, and stands only where that is GREEN too
+    (:func:`flats.ingest.each_reading.checked`, FOLLOWUPS 302(b))."""
     def full(some: Sequence[Design]) -> list[Screened]:
         return _screen_lot_full(
             lot, some, rules=rules, policy=policy, relief=relief, step_deg=step_deg,
@@ -10395,7 +10409,35 @@ def screen_lot(
 
     if _COURT_SETBACK.get() is not None:
         return once(designs)
-    return [planner_tie_noted(lot, s) for s in court_setback_settled(lot, designs, once)]
+    settled = [planner_tie_noted(lot, s) for s in court_setback_settled(lot, designs, once)]
+
+    def alone(here: QuadfitLot, design: Design, yards: Mapping[str, float] | None = None) -> Screened:
+        (one,) = screen_lot(
+            here, [design], rules=_Raised(rules, yards) if yards else rules,  # type: ignore[arg-type]
+            policy=policy, relief=relief, step_deg=step_deg, roads=roads, terrain=terrain,
+        )
+        return one
+
+    def depths(here: QuadfitLot) -> tuple[float, ...]:
+        bound = depth_bound_ft(here)
+        return depth_readings_to(rules, bound) if bound is not None else ()
+
+    def standards(here: QuadfitLot, design: Design, answers: dict[str, bool]) -> ZoneResolution | None:
+        try:
+            config = configure(here.facts, design, observed={**here.observed, **answers})
+        except ValueError:
+            return None  # a world that cannot be, as in _bounded
+        eased = _Eased(rules, here.sidewalk_easement_ft) if here.sidewalk_easement_ft else rules
+        layer_id = here.layer_id or f"or/?/{here.jurisdiction}"
+        return eased.resolve(layer_id, here.zone, config.conditions, lot=config.measures)
+
+    # Every check above ran on the reading kept: each other reading a GREEN
+    # rests on is put through them on its own (FOLLOWUPS 302(b)).
+    return each_reading.checked(lot, designs, settled, each_reading.Screen(
+        run=alone, depths=depths, standards=standards, same=_same_numbers,
+        rank_unknown=_rank_unknown, boundable=_BOUNDABLE,
+        yards=lambda s: setback_doubts(s.rules), yards_held=_single_house_held,
+    ))
 
 
 def _with_court_setback(on: bool, run: Callable[[], Any]) -> Any:
@@ -12449,10 +12491,13 @@ def _screen_lot_once(
         # front (DRIVE_READ), and sends the driveway to the lowest-class
         # street: which street the drive takes is the drawn plan's, read after
         # it is drawn (:func:`through_drive_held`; lanes through-drive-5, -8).
+        plans = each_reading.plans_held(plans, lot.only_line)
         both_rule = front_lot_line_through_rule(got)
         drive_read = fronts == (None,) and both_rule in DRIVE_READ
         lowest = got.get("corner_access_street") == "lowest_class"
         tried: list[tuple[Screened, Fitter]] = []
+        # Each plan's answer and which of its driveway readings it stands on.
+        lines_read: list[tuple[Any, Any, float | None, tuple[bool, ...], bool]] = []
         access_log: list[dict[str, Any]] = []
         unranked: list[bool] = []
         # Aligned with `tried`: the reading held for a driveway off the back
@@ -12551,6 +12596,7 @@ def _screen_lot_once(
             cuts = [cut for env in envs for cut in sight_cut(here, lot, env)]
             # The better of the envelope cuts for this reading of the lot;
             # the readings are ranked against each other below.
+            variants = each_reading.variants_held(plan_got, other_got, lot.only_line)
             by_access = [
                 (variant, min(
                     (
@@ -12563,13 +12609,16 @@ def _screen_lot_once(
                     ),
                     key=lambda t: _front_rank(t[0]),
                 ))
-                for variant in (plan_got, other_got)
-                if variant is not None
+                for variant in variants
             ]
             # Only a plan that turns the colour or the triage worse replaces
             # the one measured access chose: a tie keeps it, so its drawing
             # (and the flags that drawing owes) stands.
             used, shot, asked = _pick_access(by_access)
+            streets = tuple(v is other_got for v in variants)
+            if other_got is not None and access_settled(plan_edges, front):
+                streets = (used is other_got,)  # no class could send it to the other street
+            lines_read.append((shot[0], plan_key, front, streets, used is other_got))
             unranked.append(asked)
             held.append(
                 isinstance(plan_key, tuple)
@@ -12616,15 +12665,18 @@ def _screen_lot_once(
             at = next(i for i, t in enumerate(view) if t[0] is pick)
             won, fitter = tried[at]
         won_at = next(i for i, t in enumerate(tried) if t[0] is won)
+        others = each_reading.lost_to(lines_read, won, worst=worst)
         ask_rank, ask_back = unranked[won_at], held[won_at]
         if access_log and len(access_log) == len(tried):
             won = dataclasses.replace(won, access=_access_won(access_log, tried, won))
+        won = dataclasses.replace(won, other_lines=others)
         if fit_only:
             won = _rank_unknown(won) if ask_rank else won
             out.append(_back_street(won) if ask_back else won)
             continue
         if first is None:
             first = drawing_for(won, fitter)
+        first = stair_slide.on_spot(won, fitter, first, drawing_for)
         if drive_read and through_drive_held(lot.edges, both_rule, lowest, first):
             # Drawn at the busier end (or not said): drawn again at the
             # quieter one where it is a front of this reading, and kept where
@@ -14401,6 +14453,14 @@ def single_house_checked(
         and alt.signed.colour is flag_plan.Colour.green
     ):
         return s
+    return _single_house_held(s, alt)
+
+
+def _single_house_held(s: Screened, alt: Screened) -> Screened:
+    """``s`` held YELLOW for ``alt``, the design on the single-house yards
+    (:func:`single_house_checked`)."""
+    yards = setback_doubts(s.rules)
+    measured = alt.envelope is not None and alt.envelope.source == "flats"
     named = {"setback_front_ft": "front", "setback_rear_ft": "rear", "min_frontage_ft": "frontage"}
     raised = ", ".join(f"{named.get(k, k)} {v:g} ft" for k, v in sorted(yards.items()))
     where = (
