@@ -51,7 +51,7 @@ from typing import Any
 
 import yaml
 
-from flats.fit.dem_window import elevations
+from flats.geom.dem_window import elevations
 
 #: The working CRS every geometry here arrives and leaves in (feet).
 CRS_WORKING = "EPSG:2913"

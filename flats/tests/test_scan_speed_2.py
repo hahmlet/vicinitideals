@@ -10,7 +10,7 @@ import math
 import numpy as np
 import pytest
 
-from flats.fit.dem_window import elevations
+from flats.geom.dem_window import elevations
 from flats.fit.front_drive import _cheapest
 from flats.score import turns
 

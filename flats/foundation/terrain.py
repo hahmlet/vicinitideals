@@ -22,7 +22,7 @@ from collections.abc import Callable
 from pathlib import Path
 from typing import Any
 
-from flats.fit.dem_window import elevations
+from flats.geom.dem_window import elevations
 
 CRS_WORKING = "EPSG:2913"
 FT_PER_M = 3.28084
