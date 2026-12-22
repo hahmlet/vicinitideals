@@ -374,7 +374,7 @@ async def test_the_senior_bonds_hold_property_tax_until_the_exemption(session):
     rental = next(c for c in holder.source["tax_check_result"]["checks"] if c["key"] == "residential_rental")
     assert rental["ok"] is True
     # Every home is already under the limits, with no rent cut, so the
-    # property's note carries no caveat about cuts (FOLLOWUPS 321, P1).
+    # property's note carries no caveat about cuts (FOLLOWUPS 322, P1).
     assert analysis["applied"] is False
     assert not any(t["verdict"] == "exempt_cut" for t in analysis["types"])
     (prop,) = holder.source["tax_check_result"]["properties"]

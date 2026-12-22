@@ -219,7 +219,7 @@ ONE = Decimal("1")
 HUNDRED = Decimal("100")
 #: The month's scheduled loan payments, every loan together (each yearly fee
 #: is a line of its own). Was "Debt Service (Stage 1A placeholder)" until
-#: FOLLOWUPS 321 (S8): the figure is real, the name was left from the
+#: FOLLOWUPS 322 (S8): the figure is real, the name was left from the
 #: engine's first stage.
 DEBT_SERVICE_LINE_LABEL = "Debt Service"
 _XIRR_MAX_PCT = Decimal("1000000")  # 1,000,000% a year; beyond is noise
@@ -2195,7 +2195,7 @@ async def _write_tax_checks(session: AsyncSession, deal_uuid, deal_model, projec
             restricted_units=int(analysis.get("exempt_units") or 0),
             restricted_ami_pct=_to_decimal(rule["ami_pct"]) if rule.get("ami_pct") is not None else None,
             # Homes the analysis counts only after a rent cut the cash flow
-            # does not make, the plan being off (FOLLOWUPS 321, P1).
+            # does not make, the plan being off (FOLLOWUPS 322, P1).
             uncut_units=0 if analysis.get("applied") else sum(
                 int(t.get("exempt_units") or 0) for t in analysis.get("types") or []
                 if isinstance(t, dict) and t.get("verdict") == "exempt_cut"),
@@ -9251,7 +9251,7 @@ async def _affordable_overlay(
         end = date(int(end_year), int(rule.get("year_start_month") or 7), 1)
         if _aff_periods_between(anchor, end) < total_months and tax_left_out > ZERO:
             # A no-tax loan (FOLLOWUPS 304) took the tax out of every month:
-            # the program's end brings none back (FOLLOWUPS 321, P2).
+            # the program's end brings none back (FOLLOWUPS 322, P2).
             charged = ("none in any year" if tax_left_out >= ONE else
                        f"only the {_q(HUNDRED - tax_left_out * HUNDRED).normalize():f}% the exemption "
                        "does not cover, in every year")

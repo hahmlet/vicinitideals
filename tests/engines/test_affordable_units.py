@@ -226,7 +226,7 @@ async def test_toggle_caps_rent_and_removes_exempt_tax(session: AsyncSession) ->
 async def test_a_no_tax_deal_is_not_told_the_tax_returns_when_the_program_ends(
     session: AsyncSession, monkeypatch,
 ) -> None:
-    """FOLLOWUPS 321 (P2, Roseland in Portland): a loan's no-tax escrow takes
+    """FOLLOWUPS 322 (P2, Roseland in Portland): a loan's no-tax escrow takes
     the property tax out of every month, but the exemption panel said "after
     that the model charges full property tax" for the program's end. The
     warning now says what the cash flow does: no tax in any year."""
@@ -289,7 +289,7 @@ async def test_a_no_tax_deal_is_not_told_the_tax_returns_when_the_program_ends(
 async def test_the_bond_rule_says_when_its_set_aside_rests_on_rent_cuts_not_made(
     session: AsyncSession,
 ) -> None:
-    """FOLLOWUPS 321 (P1): with the plan off, homes that count as set aside
+    """FOLLOWUPS 322 (P1): with the plan off, homes that count as set aside
     only after a rent cut are still rented at today's rents. The bond rule
     check still passes (no verdict changes) and says so; with the plan on,
     the rents are cut and the caveat goes."""

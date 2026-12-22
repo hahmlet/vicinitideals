@@ -133,7 +133,7 @@ class PropertyFacts:
     restricted_ami_pct: Decimal | None = None   # at this share of area median income
     #: Of those, homes that count only once their rents are cut to the
     #: program's limits, which the cash flow does not do (the exemption plan
-    #: is off): a soft flag in the note, the verdict is unchanged (FOLLOWUPS 321).
+    #: is off): a soft flag in the note, the verdict is unchanged (FOLLOWUPS 322).
     uncut_units: int = 0
     #: The city when no exemption program is known there (no home can count).
     outside_program: str | None = None
@@ -265,7 +265,7 @@ def run_tax_checks(
         failing = [p["property"] for p in by_property if p["ok"] is False]
         uncut = [p["property"] for p in by_property if p.get("rents_not_cut")]
         if failing:
-            # FOLLOWUPS 321 (S7): it said only "Not shown for: <name>."
+            # FOLLOWUPS 322 (S7): it said only "Not shown for: <name>."
             note = (
                 f"Not met for {', '.join(failing)}: tax-exempt bonds may buy existing rental "
                 "housing only when it is substantially rehabilitated (the work costs more than "

@@ -279,7 +279,7 @@ async def test_4252_crenshaw_rebuilt_in_the_app(session: AsyncSession) -> None:
     i = CONV_RATE / 100 / 12
     conv_pmt = CONVENTIONAL * i / (1 - (1 + i) ** (-CONV_YEARS * 12))
     both = _series(DEBT_SERVICE_LINE_LABEL)
-    # The line is named for what it is (FOLLOWUPS 321, S8: "Debt Service (Stage 1A placeholder)").
+    # The line is named for what it is (FOLLOWUPS 322, S8: "Debt Service (Stage 1A placeholder)").
     assert DEBT_SERVICE_LINE_LABEL == "Debt Service"
     assert not any("placeholder" in (i.label or "").lower() for i in items)
     senior_year = [

@@ -243,7 +243,7 @@ async def test_what_the_cap_escrow_still_holds_comes_back_at_payoff(session: Asy
     back = [i for i in items if i.label == "Senior — Rate cap escrow handed back"]
     assert len(back) == 1 and back[0].period == sale.period
     # One cap bought each time five years ran out before the sale; one bought
-    # for less than five years costs its share of a full cap (FOLLOWUPS 321).
+    # for less than five years costs its share of a full cap (FOLLOWUPS 322).
     first = min(i.period for i in items if i.label == f"Senior — {ESCROW_FEE_LABEL}")
     caps_bought = (sale.period - 1) // 60
     assert first == 0 and back[0].adjustments["caps_bought"] == caps_bought

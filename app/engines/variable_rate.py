@@ -153,7 +153,7 @@ class VariableRate:
         paid off after ``loan_months`` months (``renewals_before`` of them).
         A cap bought for less than a full term, because the loan is paid off
         before it runs out, costs its share of a full cap: the months it
-        covers over the cap's term (memo round 2, FOLLOWUPS 321: a five-year
+        covers over the cap's term (memo round 2, FOLLOWUPS 322: a five-year
         cap bought for the one month before the sale cost the whole cap)."""
         renewals = self.renewals_before(loan_months)
         if renewals <= 0:
