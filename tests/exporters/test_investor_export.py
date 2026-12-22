@@ -132,6 +132,10 @@ _NON_METRIC_NAMES = frozenset({
     # the parent metric (NOI / Debt Service / Gross Revenue), not as
     # its own row.
     "s_pf_noi_y1", "s_pf_debt_service_y1", "s_pf_gross_revenue_y1",
+    # Stabilized-year basis of the Pro Forma (Steph 12-21): the month its
+    # debt service year starts and the stabilized vacancy share. Inputs to
+    # the Pro Forma rows, not metrics of their own.
+    "s_pf_stab_month", "s_pf_vacancy_pct",
     # Phase 5e: LP / GP committed equity — scalar inputs used by the EM
     # formula (s_lp_em / s_gp_em divides by these). Not standalone metrics;
     # they're the denominator in the EM formula, same role as s_equity_required.
@@ -203,7 +207,7 @@ def _is_non_metric(name: str) -> bool:
     # marker, so they're treated as non-metric structural cells here.
     if m and (
         m.group(1).startswith("phase_")
-        or m.group(1) in {"perm_origination_month", "total_horizon_months"}
+        or m.group(1) in {"perm_origination_month", "total_horizon_months", "pf_stab_month"}
     ):
         return True
     return False
@@ -674,8 +678,9 @@ async def test_no_accidental_formula_strings(session: AsyncSession):
 
     # Allowed characters in a pure-arithmetic / named-range / A1-reference
     # formula. Excludes whitespace and high-Unicode so the Phase F4 hint-
-    # cell bug pattern still trips this check.
-    _formula_char_re = re.compile(r"^=[A-Za-z0-9_!.+\-*/$:,()\"']+$")
+    # cell bug pattern still trips this check. ``^`` is Excel's power
+    # operator (the Pro Forma grows Y1 to the stabilized month with it).
+    _formula_char_re = re.compile(r"^=[A-Za-z0-9_!.+\-*/^$:,()\"']+$")
     _allowed_function_prefixes = (
         "=HYPERLINK(", "=SUM(", "=IRR(", "=XIRR(", "=IF(", "=IFERROR(",
         "=MAX(", "=MIN(", "=ROUND(", "=PMT(", "=IPMT(", "=PPMT(",

@@ -1030,6 +1030,78 @@ def _equity_annual(ctx: dict) -> dict[str, dict[int, Decimal]]:
     return out
 
 
+#: First date of the monthly IRR series: the cash flow engine's own anchor
+#: (``app.engines.cashflow._compute_xirr``), so Excel's XIRR over these
+#: dates gives the engine's number to the basis point. XIRR only reads the
+#: gaps between dates; the anchor is not the deal's real start.
+_IRR_ANCHOR = _date(2026, 1, 1)
+
+
+def _monthly_irr_series(ctx: dict) -> list[tuple[int, _date, Decimal, Decimal]]:
+    """(period, date, levered, unlevered) for every month of the deal: the
+    two series the site prices Levered and Unlevered IRR on (equity series
+    and NCF + DS - loan-driven cash, ``underwriting_rollup``), dated one
+    month apart from ``_IRR_ANCHOR`` the way the engine dates them. Empty
+    when the scenario has not been computed. Cached on ctx."""
+    cached = ctx.get("_monthly_irr_series")
+    if cached is not None:
+        return cached
+    out: list[tuple[int, _date, Decimal, Decimal]] = []
+    inp: EquityInputs | None = ctx.get("equity_inputs")
+    if inp is not None:
+        lev = equity_by_period(inp)
+        unl = unlevered_by_period(inp)
+        for idx, period in enumerate(sorted(set(lev) | set(unl))):
+            m = _IRR_ANCHOR.month - 1 + idx
+            out.append((
+                period, _date(_IRR_ANCHOR.year + m // 12, m % 12 + 1, 1),
+                lev.get(period, Decimal(0)), unl.get(period, Decimal(0)),
+            ))
+    ctx["_monthly_irr_series"] = out
+    return out
+
+
+def _monthly_xirr_formula(series_range: str, fallback: Decimal | float | None) -> str:
+    """Excel XIRR over one column of the monthly IRR block, falling back to
+    the engine's figure when the block is missing or XIRR cannot solve."""
+    fb = float(fallback) if fallback is not None else 0.0
+    return f"=IFERROR(XIRR({series_range},r_uw_cf_monthly_dates),{fb})"
+
+
+def _write_monthly_irr_block(ws, registry: CellRegistry, ctx: dict, start_row: int) -> int:
+    """The monthly cash flows both IRRs are priced on (Steph 12-21: IRR
+    "monthly, like the site"). The yearly rows above book a sale that
+    lands two months into a year a whole year late; XIRR over these months
+    does not. Registers ``r_uw_cf_monthly_dates`` / ``_levered`` /
+    ``_unlevered``. Returns the next free row (``start_row`` when the
+    scenario has not been computed)."""
+    series = _monthly_irr_series(ctx)
+    if not series:
+        return start_row
+    row = start_row
+    section_label(ws, row, "Monthly Cash Flow — what both IRRs are priced on (as on the site)", span_cols=4)
+    row += 1
+    ws.cell(row=row, column=1,
+            value="IRR = XIRR over these months. The yearly rows above are the same money "
+                  "added up by year.").font = FONT_HINT
+    row += 1
+    header_row(ws, row, ["Month", "IRR Date (monthly steps)", "Levered (equity)", "Unlevered"])
+    row += 1
+    first = row
+    for period, when, lev, unl in series:
+        ws.cell(row=row, column=1, value=f"M{period}").font = FONT_LABEL
+        c = ws.cell(row=row, column=2, value=when)
+        c.number_format, c.font, c.alignment = "YYYY-MM-DD", FONT_VALUE, ALIGN_RIGHT
+        for col, v in ((3, lev), (4, unl)):
+            c = ws.cell(row=row, column=col, value=_to_excel_number(v))
+            c.number_format, c.font, c.alignment = ACCOUNTING, FONT_VALUE, ALIGN_RIGHT
+        row += 1
+    for name, col in (("r_uw_cf_monthly_dates", 2), ("r_uw_cf_monthly_levered", 3),
+                      ("r_uw_cf_monthly_unlevered", 4)):
+        registry.register_range(name, ws.title, first, row - 1, col=col)
+    return row
+
+
 def _ddf_balance_annual(
     outputs_by_project: dict,
     year_cols: list[int],
@@ -1193,6 +1265,113 @@ def _aggregate_scenario_annual(
             for field, value in fields.items():
                 bucket[field] = bucket.get(field, Decimal(0)) + value
     return combined
+
+
+# ── Stabilized-year basis (Underwriting Pro Forma; Steph 12-21) ───────────────
+#
+# The Pro Forma shows every line as a normal stabilized full year: Y1 is the
+# first stabilized year, priced the way the engine prices Stabilized NOI (its
+# first stabilized month x 12, rent and costs already grown to that month),
+# and each later year one year on. A project that never stabilizes is priced
+# on its last month, as the engine does.
+
+_PERIOD_FIELDS = (
+    "gross_revenue", "vacancy_loss", "effective_gross_income", "operating_expenses",
+    "capex_reserve", "noi", "debt_service", "net_cash_flow",
+)
+
+
+def _period_type_name(cf) -> str:
+    return str(getattr(cf.period_type, "value", cf.period_type) or "")
+
+
+def _stabilized_periods(cash_flows_by_project: dict) -> dict:
+    """{project id: its stabilized periods in order}; a project with none
+    keeps only its last period."""
+    out: dict = {}
+    for pid, rows in cash_flows_by_project.items():
+        if not rows:
+            continue
+        stab = sorted(cf.period for cf in rows if _period_type_name(cf) == "stabilized")
+        out[pid] = stab or [max(cf.period for cf in rows)]
+    return out
+
+
+def _stab_year_period(periods: list[int], year: int) -> int:
+    """The month stabilized year ``year`` (1-based) is priced on: the first
+    stabilized month plus 12 per year, or the last stabilized month when the
+    hold ends before it."""
+    target = periods[0] + 12 * (year - 1)
+    return max(p for p in periods if p <= target)
+
+
+def _stab_year_exact(periods: list[int], year: int) -> bool:
+    """True when the deal is still stabilized in the month year ``year`` is priced on."""
+    return periods[0] + 12 * (year - 1) in periods
+
+
+def _stabilized_year_count(cash_flows_by_project: dict) -> int | None:
+    """Stabilized years the Pro Forma shows: enough to cover each project's
+    stabilized and sale months (the last one is the year after the sale, the
+    year an exit price is set on), at most 10. None when nothing stabilizes."""
+    counts = [
+        -(-sum(1 for cf in rows if _period_type_name(cf) in ("stabilized", "exit")) // 12)
+        for rows in cash_flows_by_project.values()
+        if any(_period_type_name(cf) == "stabilized" for cf in rows)
+    ]
+    return min(max(counts), 10) if counts else None
+
+
+def _stabilized_annual(cash_flows_by_project: dict, year_cols: list[int]) -> dict[int, dict[str, Decimal]]:
+    """Scenario stabilized-year figures: year n = each project's month for
+    year n x 12, summed. Y0 (closing) carries only the engine's period-0
+    debt service; it has no operations."""
+    stab = _stabilized_periods(cash_flows_by_project)
+    out: dict[int, dict[str, Decimal]] = {y: {f: Decimal(0) for f in _PERIOD_FIELDS} for y in year_cols}
+    for pid, rows in cash_flows_by_project.items():
+        by_period = {cf.period: cf for cf in rows}
+        if 0 in by_period and 0 in out:
+            out[0]["debt_service"] += _coerce_decimal(by_period[0].debt_service or 0)
+        if pid not in stab:
+            continue
+        for y in year_cols:
+            if y < 1:
+                continue
+            cf = by_period[_stab_year_period(stab[pid], y)]
+            for f in _PERIOD_FIELDS:
+                out[y][f] += Decimal(12) * _coerce_decimal(getattr(cf, f, 0) or 0)
+    return out
+
+
+def _stabilized_line_items(items_by_project: dict, stab: dict, year_cols: list[int]):
+    """Yield (project id, year, line item, 12) for the line items of each
+    stabilized year's priced month (12 = the month's share of the year)."""
+    for pid, items in items_by_project.items():
+        periods = stab.get(pid)
+        if not periods:
+            continue
+        want = {_stab_year_period(periods, y): [] for y in year_cols if y >= 1}
+        for y in year_cols:
+            if y >= 1:
+                want[_stab_year_period(periods, y)].append(y)
+        for li in items:
+            for y in want.get(li.period, ()):
+                yield pid, y, li, Decimal(12)
+
+
+def _stabilized_line_items_by_category(
+    items_by_project: dict, stab: dict, year_cols: list[int],
+) -> dict[str, dict[int, dict[str, Decimal]]]:
+    """``_aggregate_scenario_line_items_by_category`` on the stabilized-year basis."""
+    out: dict[str, dict[int, dict[str, Decimal]]] = {}
+    for _pid, year, li, mult in _stabilized_line_items(items_by_project, stab, year_cols):
+        category = str(getattr(li.category, "value", li.category) or "")
+        label = (li.label or "").strip()
+        if category == "expense":
+            label = normalize_opex_label(label)
+        year_dict = out.setdefault(category, {}).setdefault(year, {})
+        year_dict[label] = year_dict.get(label, Decimal(0)) + mult * _coerce_decimal(li.net_amount or 0)
+    return out
 
 
 # ── Deal Health helpers ───────────────────────────────────────────────────────
@@ -1593,16 +1772,15 @@ def _build_uw_summary(ws, registry: CellRegistry, ctx: dict) -> None:
         name="s_combined_noi", registry=registry,
         fmt=ACCOUNTING, hero=True,
     ); row += 1
-    # Phase 4 completion: Combined Levered IRR runs IRR() directly on the
-    # Underwriting Cash Flow levered row (r_uw_cf_levered). Same formula
-    # the Investor Returns sheet uses for s_returns_combined_irr — both
-    # KPIs compute against the single underlying range, so an upstream
-    # cash-flow edit ripples to both identically. Direct reference (vs
-    # aliasing s_returns_combined_irr) keeps the formula self-contained
-    # for the lender profile, which renders UW Summary but not Returns.
+    # Combined Levered IRR: monthly, like the site (Steph 12-21). XIRR over
+    # the monthly equity series on Underwriting Cash Flow, not IRR() over
+    # the yearly row (which books a sale two months into a year a whole
+    # year late: 10.7% vs the site's 12.5% on the parity deal). Same
+    # formula as Investor Returns' s_returns_combined_irr; the lender
+    # profile renders UW Summary + Cash Flow but not Returns.
     kv_row(
         ws, row, "Combined Levered IRR",
-        "=IFERROR(IRR(r_uw_cf_levered),0)",
+        _combined_irr_cell(ctx, "levered"),
         name="s_combined_irr", registry=registry,
         fmt=PCT, hero=True,
     ); row += 1
@@ -1632,14 +1810,13 @@ def _build_uw_summary(ws, registry: CellRegistry, ctx: dict) -> None:
         name="s_modeled_duration_months", registry=registry,
         fmt=INT_COMMA, hero=True,
     ); row += 1
-    # Combined Unlevered IRR — computed from per-project unlevered CF series
-    # summed by period (NCF + DS = NOI − capital_outflows + capital_inflows),
-    # then XIRR. Sibling to Combined Levered IRR for the standard
-    # leverage-amplification read.
-    unlevered_irr = _combined_unlevered_irr(ctx.get("equity_inputs"))
+    # Combined Unlevered IRR — XIRR over the monthly unlevered series on
+    # Underwriting Cash Flow (NCF + DS − loan-driven cash, per project,
+    # summed by month): the site's figure, on the same monthly basis as
+    # Combined Levered IRR above.
     kv_row(
         ws, row, "Combined Unlevered IRR",
-        unlevered_irr,
+        _combined_irr_cell(ctx, "unlevered"),
         name="s_combined_unlevered_irr", registry=registry,
         fmt=PCT, hero=True,
     ); row += 1
@@ -2343,23 +2520,42 @@ def _per_year_irr_series(
 
 
 def _build_uw_proforma(ws, registry: CellRegistry, ctx: dict) -> None:
-    """Annual P&L summed across projects: Y0 → Y10 (or longest hold).
+    """Stabilized-year P&L summed across projects: Y0 (closing) and
+    stabilized years 1..N (Steph 12-21: "stabilized year").
+
+    Every line is a normal stabilized full year on one basis: Y1 is the
+    first stabilized year, priced as the engine prices Stabilized NOI (its
+    first stabilized month x 12), so Y1 NOI is the app's Stabilized NOI;
+    each later year is one year on. Revenue and expense lines are formulas
+    on the Assumptions inputs grown to the stabilized month
+    (``p{n}_pf_stab_month``); vacancy is the stabilized vacancy share of
+    gross; reserves, a typed-in NOI and affordable effects are the engine's
+    stabilized months x 12.
 
     Layout: col A = project grouping label (merged over bullet rows),
-    col B = line item labels, col C+ = year data.
+    col B = line item labels, col C = Y0, col D+ = stabilized years.
     """
     cash_flows: dict[UUID, list[CashFlow]] = ctx["cash_flows"]
     cash_flow_items: dict[UUID, list[CashFlowLineItem]] = ctx["cash_flow_items"]
 
-    annual = _aggregate_scenario_annual(cash_flows)
-    max_year = min(max(annual) if annual else 0, 10)
+    calendar = _aggregate_scenario_annual(cash_flows)
+    stab_count = _stabilized_year_count(cash_flows)
+    max_year = stab_count if stab_count is not None else min(max(calendar) if calendar else 0, 10)
     year_cols = list(range(0, max(max_year, 1) + 1))
+    stab_periods = _stabilized_periods(cash_flows)
+    annual = _stabilized_annual(cash_flows, year_cols)
 
     # Col A (project grouping, 16), Col B (line item label, 30), Col C+ (years)
-    set_widths(ws, [16, 30, *([14] * (len(year_cols) + 1))])
+    set_widths(ws, [16, 30, *([15] * (len(year_cols) + 1))])
 
-    section_label(ws, 1, "Pro Forma — Annual P&L (combined across projects)", span_cols=len(year_cols) + 2)
-    header_row(ws, 2, ["", "Line Item", *[f"Y{y}" for y in year_cols]])
+    section_label(
+        ws, 1,
+        "Pro Forma — Stabilized Year P&L, full years (Y1 = first stabilized year; "
+        "combined across projects)",
+        span_cols=len(year_cols) + 2,
+    )
+    header_row(ws, 2, ["", "Line Item", "Y0",
+                       *[f"Stabilized Y{y}" for y in year_cols[1:]]])
 
     rows: list[tuple[str, str, str | None]] = [
         ("Gross Revenue", "gross_revenue", "r_uw_gross_revenue"),
@@ -2408,7 +2604,8 @@ def _build_uw_proforma(ws, registry: CellRegistry, ctx: dict) -> None:
     def _debt_service_formula_for_year(y: int) -> str | None:
         if not _pmt_indices:
             return None
-        year_end_months = y * 12
+        # Stabilized year y ends y years after the stabilized month.
+        year_end_months = f"({y * 12}+s_pf_stab_month)"
         terms = []
         for i in _pmt_indices:
             if i in _perm_gated_loan_idxs:
@@ -2430,9 +2627,22 @@ def _build_uw_proforma(ws, registry: CellRegistry, ctx: dict) -> None:
     _projects_list = ctx.get("projects") or []
     _streams_by_project = ctx.get("income_streams") or {}
     _expense_lines_by_project = ctx.get("expense_lines") or {}
+
+    def _stab_cell(project) -> str:
+        """The project's first stabilized month (months after close)."""
+        return f"p{_projects_list.index(project) + 1}_pf_stab_month"
+
     # Engine effects of an applied affordable plan (FOLLOWUPS 273): written
     # as extra rows inside the bullet SUM ranges so the totals stay formulas.
-    _affordable = _affordable_adjustments_annual(cash_flow_items)
+    _affordable = _affordable_adjustments_annual(
+        cash_flow_items, stab=stab_periods, year_cols=year_cols)
+    # Vacancy (and any bad debt / concessions) as the engine's stabilized
+    # share of gross rent, so the row grows with the rent above it.
+    _y1 = annual.get(1, {})
+    _gross_y1 = _y1.get("gross_revenue", Decimal(0))
+    _loss_y1 = _gross_y1 - _y1.get("effective_gross_income", Decimal(0))
+    _vacancy_share = (_loss_y1 / _gross_y1) if _gross_y1 else Decimal(0)
+    _credit_loss = _loss_y1 - _y1.get("vacancy_loss", Decimal(0)) > Decimal("0.5")
 
     _noi_mode = getattr(ctx.get("scenario"), "income_mode", None) == "noi"
     _rev_rows_by_project: dict = {}
@@ -2510,7 +2720,7 @@ def _build_uw_proforma(ws, registry: CellRegistry, ctx: dict) -> None:
                                        value=every_year(get_column_letter(ci)))
                     elif co == 1:
                         cell = ws.cell(row=cur_row, column=ci,
-                                       value=get_y1_formula(slug))
+                                       value=get_y1_formula(slug, project))
                     else:
                         prev_col = get_column_letter(ci - 1)
                         cell = ws.cell(row=cur_row, column=ci,
@@ -2536,7 +2746,10 @@ def _build_uw_proforma(ws, registry: CellRegistry, ctx: dict) -> None:
                 slug_map=opex_slug_map,
                 items_by_project=_expense_lines_by_project,
                 get_label=lambda ln: ln.label or "Operating Expense",
-                get_y1_formula=lambda slug: f"=s_opex_{slug}_annual",
+                # Grown to the stabilized month, as the engine charges it.
+                get_y1_formula=lambda slug, project: (
+                    f"=s_opex_{slug}_annual*(1+s_opex_{slug}_escalation_pct)"
+                    f"^({_stab_cell(project)}/12)"),
                 get_yn_formula=lambda slug, pc, r: f"={pc}{r}*(1+s_opex_{slug}_escalation_pct)",
                 # Negative lines count too (a Gap Adjustment lowers expenses).
                 # The engine ignores expense lines when the NOI is typed in.
@@ -2582,7 +2795,10 @@ def _build_uw_proforma(ws, registry: CellRegistry, ctx: dict) -> None:
                 slug_map=rev_slug_map,
                 items_by_project=_streams_by_project,
                 get_label=lambda s: s.label or "Income Stream",
-                get_y1_formula=lambda slug: f"=s_rev_{slug}_y1_monthly*12",
+                # Grown to the stabilized month, as the engine earns it.
+                get_y1_formula=lambda slug, project: (
+                    f"=s_rev_{slug}_y1_monthly*12*(1+s_rev_{slug}_escalation_pct)"
+                    f"^({_stab_cell(project)}/12)"),
                 get_yn_formula=lambda slug, pc, r: f"={pc}{r}*(1+s_rev_{slug}_escalation_pct)",
                 filter_fn=lambda s: (
                     _coerce_decimal(s.amount_per_unit_monthly or 0) != 0
@@ -2617,6 +2833,8 @@ def _build_uw_proforma(ws, registry: CellRegistry, ctx: dict) -> None:
             continue
 
         # ── Normal row emission ────────────────────────────────────────────
+        if field == "vacancy_loss" and _credit_loss:
+            label = "Vacancy & Credit Loss"
         ws.cell(row=cur_row, column=2, value=label).font = FONT_LABEL
         field_row[field] = cur_row
         derived = _DERIVED_FORMULA_FIELDS.get(field)
@@ -2642,6 +2860,11 @@ def _build_uw_proforma(ws, registry: CellRegistry, ctx: dict) -> None:
                         value = -value
                     cell = ws.cell(row=cur_row, column=col_idx,
                                    value=_to_excel_number(value))
+            elif field == "vacancy_loss" and "gross_revenue" in field_row:
+                col_letter = get_column_letter(col_idx)
+                cell = ws.cell(
+                    row=cur_row, column=col_idx,
+                    value=f"=-{col_letter}{field_row['gross_revenue']}*s_pf_vacancy_pct")
             elif (
                 field == "debt_service"
                 and _pmt_indices
@@ -2707,9 +2930,11 @@ def _build_uw_proforma(ws, registry: CellRegistry, ctx: dict) -> None:
             col=3, end_col=2 + len(year_cols),
         )
     cur_row += 1
-    cur_row = _write_noi_check(ws, cur_row, cash_flows, annual, year_cols, field_row.get("noi"))
+    cur_row = _write_noi_check(ws, cur_row, stab_periods, annual, year_cols, field_row.get("noi"))
+    cur_row = _write_stabilized_basis(
+        ws, registry, cur_row + 1, ctx, stab_periods, _vacancy_share, _credit_loss)
 
-    by_category = _aggregate_scenario_line_items_by_category(cash_flow_items)
+    by_category = _stabilized_line_items_by_category(cash_flow_items, stab_periods, year_cols)
 
     cur_row += 1
     cur_row = _write_breakout_table(
@@ -2734,29 +2959,27 @@ def _build_uw_proforma(ws, registry: CellRegistry, ctx: dict) -> None:
     print_landscape(ws)
 
 
-#: This sheet grows once a year, the app every month: about 1.6% apart at 3% growth.
+#: Both sides price a stabilized year on the same month, so they agree to
+#: rounding; the slack covers what the sheet's formulas leave out (FOLLOWUPS 19 d).
 _NOI_CHECK_TOLERANCE = 0.03
 
 
-def _write_noi_check(ws, row: int, cash_flows: dict, annual: dict, year_cols: list[int],
+def _write_noi_check(ws, row: int, stab_periods: dict, annual: dict, year_cols: list[int],
                      noi_row: int | None) -> int:
     """The app's own NOI under the sheet's, and whether they agree (FOLLOWUPS 280).
 
-    Judged only in years every project is stabilized all twelve months: in a
-    construction, lease-up or sale year the sheet shows a full year on purpose.
+    ``annual`` is the stabilized-year basis (``_stabilized_annual``): the
+    app's NOI for each year's priced month x 12, Y1 = the app's Stabilized
+    NOI. Judged only in years every project is still stabilized in that month.
     """
     from openpyxl.utils import get_column_letter
 
     if noi_row is None:
         return row
-    full: set[int] = set()
-    for year in year_cols:
-        months = [[cf for cf in rows if _period_to_year(cf.period) == year] for rows in cash_flows.values() if rows]
-        if year and months and all(
-            len(m) == 12 and all(str(getattr(cf.period_type, "value", cf.period_type)) == "stabilized" for cf in m)
-            for m in months
-        ):
-            full.add(year)
+    full: set[int] = {
+        year for year in year_cols
+        if year and stab_periods and all(_stab_year_exact(p, year) for p in stab_periods.values())
+    }
     ws.cell(row=row, column=2, value="NOI in the app").font = FONT_HINT
     ws.cell(row=row + 1, column=2, value="Check: sheet matches the app").font = FONT_LABEL
     for col_offset, year in enumerate(year_cols):
@@ -2770,6 +2993,45 @@ def _write_noi_check(ws, row: int, cash_flows: dict, annual: dict, year_cols: li
                    if year in full else _DASH))
         cell.font, cell.alignment = FONT_VALUE, ALIGN_RIGHT
     return row + 2
+
+
+def _write_stabilized_basis(ws, registry: CellRegistry, row: int, ctx: dict,
+                            stab_periods: dict, vacancy_share: Decimal,
+                            credit_loss: bool) -> int:
+    """The two inputs the stabilized-year basis rests on, as named cells:
+    each project's first stabilized month (``p{n}_pf_stab_month``; the
+    latest of them, ``s_pf_stab_month``, starts the debt service year) and
+    the stabilized vacancy share of gross (``s_pf_vacancy_pct``)."""
+    projects = ctx.get("projects") or []
+    section_label(ws, row, "Stabilized year basis", span_cols=3)
+    row += 1
+    names = []
+    for idx, project in enumerate(projects, start=1):
+        periods = stab_periods.get(project.id)
+        ws.cell(row=row, column=2,
+                value=f"{project.name or 'Project'}: first stabilized month (months after close)"
+                ).font = FONT_HINT
+        registry.write(ws, row, 3, periods[0] if periods else 0,
+                       name=f"p{idx}_pf_stab_month", fmt=INT_COMMA,
+                       font=FONT_VALUE, align=ALIGN_RIGHT)
+        names.append(f"p{idx}_pf_stab_month")
+        row += 1
+    ws.cell(row=row, column=2,
+            value="Debt service year starts (latest first stabilized month)").font = FONT_HINT
+    latest = f"=MAX({','.join(names)})" if len(names) > 1 else (f"={names[0]}" if names else 0)
+    registry.write(ws, row, 3, latest,
+                   name="s_pf_stab_month", fmt=INT_COMMA, font=FONT_VALUE, align=ALIGN_RIGHT)
+    row += 1
+    ws.cell(row=row, column=2,
+            value=("Vacancy and credit loss" if credit_loss else "Vacancy")
+            + ", share of gross rent (stabilized)").font = FONT_HINT
+    registry.write(ws, row, 3, vacancy_share, name="s_pf_vacancy_pct", fmt=PCT,
+                   font=FONT_VALUE, align=ALIGN_RIGHT)
+    row += 1
+    ws.cell(row=row, column=2,
+            value="Y1 is the first stabilized year, priced on its first month x 12 (the app's "
+                  "Stabilized NOI); each later year one year on.").font = FONT_HINT
+    return row + 1
 
 
 # ── Affordable units for a property tax exemption (FOLLOWUPS 273) ───────────
@@ -2794,6 +3056,9 @@ _AFF_OPEX_ROWS: tuple[tuple[str, str], ...] = (
 
 def _affordable_adjustments_annual(
     items_by_project: dict[UUID, list[CashFlowLineItem]],
+    *,
+    stab: dict | None = None,
+    year_cols: list[int] | None = None,
 ) -> dict[str, dict[int, Decimal]]:
     """Per-year, signed (negative) effects of an applied affordable plan:
 
@@ -2808,41 +3073,52 @@ def _affordable_adjustments_annual(
 
     Only keys with a nonzero year are returned, so a deal without the
     feature gets ``{}`` and its workbook is unchanged.
+
+    Calendar years by default; with ``stab`` (``_stabilized_periods``) and
+    ``year_cols``, stabilized years (each year's priced month x 12).
     """
     out: dict[str, dict[int, Decimal]] = {
         "rent_caps": {}, "tax_exemption": {}, "ramp_credit": {},
     }
-    for items in items_by_project.values():
-        for li in items:
-            adj = li.adjustments if isinstance(li.adjustments, dict) else {}
-            category = str(getattr(li.category, "value", li.category) or "")
-            year = _period_to_year(li.period)
-            if category == "income":
-                cap = adj.get("affordable")
-                if not isinstance(cap, dict) or not cap.get("capped"):
-                    continue
-                gross = _coerce_decimal(cap.get("rent_given_up")) or Decimal(0)
-                net = _coerce_decimal(cap.get("net_rent_given_up"))
-                if net is None:
-                    amount = gross
-                else:
-                    occ = (_coerce_decimal(adj.get("occupancy_pct")) or Decimal(0)) / Decimal(100)
-                    amount = net + gross * (Decimal(1) - occ)
-                bucket = out["rent_caps"]
-                bucket[year] = bucket.get(year, Decimal(0)) - amount
-            elif category == "expense":
-                saved = _coerce_decimal(adj.get("tax_exempt_amount"))
-                if saved:
-                    bucket = out["tax_exemption"]
-                    bucket[year] = bucket.get(year, Decimal(0)) - saved
-                if (
-                    (li.label or "").strip() == _RAMP_LINE_LABEL
-                    or adj.get("detail") == "ramp_credit"
-                ):
-                    bucket = out["ramp_credit"]
-                    bucket[year] = bucket.get(year, Decimal(0)) + (
-                        _coerce_decimal(li.net_amount) or Decimal(0)
-                    )
+    if stab is None:
+        entries = (
+            (_period_to_year(li.period), li, Decimal(1))
+            for items in items_by_project.values() for li in items
+        )
+    else:
+        entries = (
+            (year, li, mult)
+            for _pid, year, li, mult in _stabilized_line_items(items_by_project, stab, year_cols or [])
+        )
+    for year, li, mult in entries:
+        adj = li.adjustments if isinstance(li.adjustments, dict) else {}
+        category = str(getattr(li.category, "value", li.category) or "")
+        if category == "income":
+            cap = adj.get("affordable")
+            if not isinstance(cap, dict) or not cap.get("capped"):
+                continue
+            gross = _coerce_decimal(cap.get("rent_given_up")) or Decimal(0)
+            net = _coerce_decimal(cap.get("net_rent_given_up"))
+            if net is None:
+                amount = gross
+            else:
+                occ = (_coerce_decimal(adj.get("occupancy_pct")) or Decimal(0)) / Decimal(100)
+                amount = net + gross * (Decimal(1) - occ)
+            bucket = out["rent_caps"]
+            bucket[year] = bucket.get(year, Decimal(0)) - amount * mult
+        elif category == "expense":
+            saved = _coerce_decimal(adj.get("tax_exempt_amount"))
+            if saved:
+                bucket = out["tax_exemption"]
+                bucket[year] = bucket.get(year, Decimal(0)) - saved * mult
+            if (
+                (li.label or "").strip() == _RAMP_LINE_LABEL
+                or adj.get("detail") == "ramp_credit"
+            ):
+                bucket = out["ramp_credit"]
+                bucket[year] = bucket.get(year, Decimal(0)) + (
+                    _coerce_decimal(li.net_amount) or Decimal(0)
+                ) * mult
     return {
         key: series for key, series in out.items()
         if any(abs(v) >= Decimal("0.005") for v in series.values())
@@ -3198,6 +3474,8 @@ def _build_uw_cashflow(ws, registry: CellRegistry, ctx: dict) -> None:
             "Deferred Dev Fee Recovered", ddf_recovered,
             "r_uw_cf_ddf_recovered", series_key="ddf_recovered",
         )
+
+    _write_monthly_irr_block(ws, registry, ctx, cur_row + 2)
 
     freeze_top(ws, row=3)
     print_landscape(ws)
@@ -3757,15 +4035,12 @@ def _build_investor_returns(ws, registry: CellRegistry, ctx: dict) -> None:
     section_label(ws, cur_row, "Scenario-Level Aggregates", span_cols=2)
     cur_row += 1
 
-    # Formula-conversion plan §4.3 (commit 5): Combined Levered IRR is
-    # IRR over the Levered Cash Flow row on 'Underwriting Cash Flow' —
-    # which itself is a formula chain back to NOI/CapEvents/DS. Edits
-    # anywhere upstream now propagate to this IRR cell via Excel's calc
-    # engine. IFERROR guards the no-equity / degenerate-stream case so a
-    # blank scenario shows 0% instead of #NUM!.
+    # Combined Levered IRR: XIRR over the monthly equity series on
+    # 'Underwriting Cash Flow', the site's figure (Steph 12-21: "monthly,
+    # like the site"). IFERROR falls back to the engine's value.
     kv_row(
         ws, cur_row, "Combined Levered IRR (scenario)",
-        "=IFERROR(IRR(r_uw_cf_levered),0)",
+        _combined_irr_cell(ctx, "levered"),
         name="s_returns_combined_irr", registry=registry, fmt=PCT,
     ); cur_row += 1
 
@@ -4967,6 +5242,22 @@ def _combined_dscr(per_project: list[dict]) -> Decimal | None:
         total_noi += noi
         total_ds += noi / dscr
     return (total_noi / total_ds) if total_ds > 0 else None
+
+
+def _combined_irr_cell(ctx: dict, which: str) -> str | Decimal | None:
+    """The Combined Levered (``which="levered"``) or Unlevered IRR cell:
+    XIRR over that column of the monthly block on Underwriting Cash Flow,
+    with the engine's figure as the fallback; the engine's figure alone
+    when the scenario has no monthly series (nothing computed)."""
+    if which == "levered":
+        pct = _coerce_decimal(
+            ((ctx.get("rollup_summary") or {}).get("totals") or {}).get("combined_irr_pct") or 0)
+        engine = pct / Decimal(100) if pct else None
+    else:
+        engine = _combined_unlevered_irr(ctx.get("equity_inputs"))
+    if not _monthly_irr_series(ctx):
+        return engine if engine is not None else 0
+    return _monthly_xirr_formula(f"r_uw_cf_monthly_{which}", engine)
 
 
 def _combined_unlevered_irr(inp: EquityInputs | None) -> Decimal | None:
