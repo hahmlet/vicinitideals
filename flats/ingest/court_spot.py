@@ -46,7 +46,10 @@ round, broadside for end-on, on the same terms
 
 A court off a rear alley has no drive to draw; a spot for it is taken only
 where the screen's own checks read the court as reached from the alley there
-(:func:`on_rear_alley`).
+(:func:`on_rear_alley`), and no farther from it than the first drawing's. A
+plan stood farther from its street or alley paves a longer way in than the
+screen charged, so what it adds is taken off the leftover checks and the
+outdoor square again (:func:`sound`).
 
 A through lot is left alone: whether a court facing its back street is YELLOW
 or RED waits on Steph (FOLLOWUPS 142).
@@ -113,6 +116,96 @@ def on_rear_alley(s: Any, drawn: dict[str, Any]) -> bool:
         return not q.court_off_stretch(here)
     feed = q.court_end_feed(here)
     return feed is not None and feed[0] == "rear alley" and q.court_end_source(here) is None
+
+
+def _alley_lines(s: Any) -> Any:
+    from shapely.geometry import MultiLineString
+
+    from flats.ingest import quadfit as q
+
+    return MultiLineString([[(a, b), (c, d)] for run in q._aisle_runs(s.lot) for a, b, c, d in run])
+
+
+def alley_gap_ft(s: Any, drawn: dict[str, Any]) -> float:
+    """How far the court of ``drawn`` stands from the rear alley."""
+    from shapely.geometry import Polygon
+
+    lines = _alley_lines(s)
+    return math.inf if lines.is_empty else float(Polygon(drawn["court"]).distance(lines))
+
+
+def unmeasured_drive(s: Any) -> Any | None:
+    """The ground ``s``'s way in paves that the screen may not have charged:
+    the side street's proven drive, or the lot's own ground between a court
+    off the rear alley and that alley. An empty shape where a lane is drawn
+    (:func:`flats.ingest.turned.approach_held` measures it); None where the
+    way in is not found."""
+    import shapely
+    from shapely import affinity
+    from shapely.geometry import Polygon
+
+    from flats.ingest import side_drive
+
+    drawing = s.drawing or {}
+    court = Polygon(drawing["court"])
+    if drawing.get("lane") or s.fit.beside:
+        return Polygon()
+    ring = drawing.get(side_drive.KEY)
+    if ring:
+        return Polygon(ring).difference(court)
+    if not off_rear_alley(s):
+        return None
+    lines = _alley_lines(s)
+    if lines.is_empty:
+        return None
+    if alley_gap_ft(s, drawing) <= AHEAD_TOL_FT:
+        return Polygon()
+    # Swept straight on from the court to the far side of the lot, each way
+    # that meets the alley: the widest a car could cross, so never short.
+    lot = s.lot.lot_geom if s.lot.lot_geom.is_valid else s.lot.lot_geom.buffer(0)
+    reach = math.hypot(lot.bounds[2] - lot.bounds[0], lot.bounds[3] - lot.bounds[1])
+    building = Polygon(drawing["building"])
+    swept = []
+    pts = list(court.exterior.coords)
+    for (x1, y1), (x2, y2) in zip(pts, pts[1:]):
+        length = math.hypot(x2 - x1, y2 - y1)
+        if length <= AHEAD_TOL_FT:
+            continue
+        for nx, ny in (((y2 - y1) / length, (x1 - x2) / length), ((y1 - y2) / length, (x2 - x1) / length)):
+            run = shapely.union_all([court, affinity.translate(court, nx * reach, ny * reach)]).convex_hull
+            if run.intersection(building).area > 1.0 or not run.intersects(lines):
+                continue
+            swept.append(run.intersection(lot).difference(court))
+    return max(swept, key=lambda g: g.area) if swept else None
+
+
+def sound(first: Any, s: Any, lot: Any) -> bool:
+    """Whether ``s``, tried in place of the held plan ``first``, may stand on
+    what this module reads of it: its court clear of the whole front yard; a
+    court off the rear alley no farther from it than ``first``'s; and the
+    ground its way in paves left over by every leftover check and the outdoor
+    square (:func:`flats.ingest.turned.approach_held`'s, which reads a
+    lane's), and clear of overlays and steep ground."""
+    from flats.ingest import turned
+    from flats.score.flags import Colour
+
+    if not clear_of_front_yard(s):
+        return False
+    held = turned.approach_held(s, lot)
+    if held is None or held.signed.colour is not Colour.green:
+        return False
+    paves = unmeasured_drive(s)
+    if paves is None:
+        return False
+    if off_rear_alley(s) and off_rear_alley(first):
+        if alley_gap_ft(s, s.drawing) > alley_gap_ft(first, first.drawing) + AHEAD_TOL_FT:
+            return False
+    if paves.is_empty:
+        return True
+    if turned.crosses_barred(s, paves) or turned.leftover_short(s, paves.area):
+        return False
+    square = turned.outdoor_square(s, paves)
+    return square is None or (square[0] is not None and square[0] >= square[1])
 
 
 def through_lot(lot: Any) -> bool:
@@ -224,10 +317,17 @@ def court_yard_placed(
             return False
         return not end_ok or door_spot._court_end_clear(at, drawn)
 
+    way_in = None
+    if off_rear_alley(s):
+        near = alley_gap_ft(s, s.drawing) + AHEAD_TOL_FT
+
+        def way_in(at: Any, drawn: dict[str, Any]) -> bool:
+            return alley_gap_ft(at, drawn) <= near and on_rear_alley(at, drawn)
+
     moved = stood_elsewhere(
         s, lot, fitter, terrain, keep, rules=rules, policy=policy, relief=relief,
         step_deg=step_deg, roads=roads, side_fed=True, across=True,
-        way_in=on_rear_alley if off_rear_alley(s) else None,
+        way_in=way_in,
     )
     return s if moved is None else dataclasses.replace(moved, door_moved=True)
 
@@ -252,7 +352,7 @@ def court_spot_checked(
     out = list(got)
     rank = (Colour.green, Colour.yellow, Colour.red)
     for i, a in zip(at, alt):
-        if a is None or a.signed.colour is not Colour.green or not clear_of_front_yard(a):
+        if a is None or a.signed.colour is not Colour.green or not sound(got[i], a, lot):
             continue
         if rank.index(a.screening.colour) <= rank.index(got[i].screening.colour):
             out[i] = a
@@ -267,5 +367,6 @@ __all__ = [
     "held_on_court_alone",
     "off_rear_alley",
     "on_rear_alley",
+    "sound",
     "through_lot",
 ]

@@ -33,11 +33,11 @@ from flats.ingest import turned as tn
 from flats.ingest.quadfit import court_in_front_yard
 from flats.score.flags import Colour
 from flats.score.screen import Triage
-from flats.tests.test_court_end import _box
+from flats.tests.test_court_end import _box, _rules_with
 from flats.tests.test_court_front_yard import X0, Y0, _green_plan
 from flats.tests.test_court_front_yard import corpus  # noqa: F401  (fixture)
 from flats.tests.test_door_spot import _run
-from flats.tests.test_turned import DEEP, _stood
+from flats.tests.test_turned import DEEP, _check, _stood, _with
 from flats.tests.test_turned import green  # noqa: F401  (fixture)
 from flats.tests.test_turned import policies  # noqa: F401  (fixture)
 
@@ -228,3 +228,92 @@ def test_a_plan_held_on_more_or_a_through_lot_is_not_turned_for_its_court(green)
         _yellow(green, "ENTRANCE-DRAWN"),
     ):
         assert tn.turned_checked(s.lot, [s.design], [s], again=never) == [s]
+
+
+# --- the way in -------------------------------------------------------------
+
+
+def test_a_court_off_a_rear_alley_moves_only_where_the_alley_still_serves_it(corpus, monkeypatch) -> None:  # noqa: F811
+    from flats.ingest import quadfit as q
+
+    s = _held(corpus)
+    assert not court_spot.off_rear_alley(s)
+    facts = dataclasses.replace(s.lot.facts, alley_at_rear=True)
+    s = dataclasses.replace(s, lot=dataclasses.replace(s.lot, facts=facts))
+    assert court_spot.off_rear_alley(s)
+    drawn = _at(s, BEHIND)
+    # The alley the aisle: read on the drawing asked, not on the first one.
+    asked: list[object] = []
+    monkeypatch.setattr(q, "alley_stretch", lambda *a, **k: object())
+    monkeypatch.setattr(q, "court_off_stretch", lambda at: bool(asked.append(at.drawing)) or at.drawing is not drawn)
+    assert court_spot.on_rear_alley(s, drawn) and not court_spot.on_rear_alley(s, _at(s, BEHIND))
+    assert asked[0] is drawn
+    assert not court_spot.on_rear_alley(s, {**drawn, "lane": drawn["court"]})
+    # Its own aisle: that aisle has to meet the alley.
+    monkeypatch.setattr(q, "alley_stretch", lambda *a, **k: None)
+    monkeypatch.setattr(q, "court_end_feed", lambda at: ("rear alley", ()))
+    monkeypatch.setattr(q, "court_end_source", lambda at: None if at.drawing is drawn else "short")
+    assert court_spot.on_rear_alley(s, drawn) and not court_spot.on_rear_alley(s, _at(s, BEHIND))
+    # Fed no way either check reads: never taken as reached.
+    monkeypatch.setattr(q, "court_end_feed", lambda at: None)
+    assert not court_spot.on_rear_alley(s, drawn)
+
+
+def test_the_search_asks_for_clear_courts_only_the_lattice_then_every_cell(corpus, monkeypatch) -> None:  # noqa: F811
+    s, seen = _held(corpus), []
+    monkeypatch.setattr(
+        wall_openings, "_stood_listed",
+        lambda *a, **k: seen.append((k["court_anywhere"], k["across_sweep"], k["way_in"])),
+    )
+    kw = dict(rules=None, policy=None, relief=None, step_deg=1.0, roads=None)
+    with court_spot.searching():
+        got = court_spot.court_yard_placed(s, s.lot, object(), None, **kw)
+    assert got is s and seen == [(False, False, None), (False, True, None)]
+
+
+# --- the ground the way in paves -------------------------------------------
+
+
+def _off_alley(s, gap, *, far=250.0):
+    """``s`` turned, its court ``gap`` ft short of an alley along the rear
+    line, no lane."""
+    court = _box(shapely.box(10, far - gap - 45, 57, far - gap))
+    building = _box(shapely.box(10, far - gap - 45 - 81, 45, far - gap - 50))
+    facts = dataclasses.replace(s.lot.facts, alley_at_rear=True)
+    lot = dataclasses.replace(s.lot, facts=facts, rear_runs=(((0.0, far, 100.0, far),),))
+    return dataclasses.replace(
+        s, lot=lot, drawing={"fits": True, "building": building, "court": court, "lane": None}
+    )
+
+
+def test_the_ground_between_a_court_and_its_alley_is_paved(green) -> None:  # noqa: F811
+    at_line, back = _off_alley(green, 0.5), _off_alley(green, 20.0)
+    assert court_spot.unmeasured_drive(at_line).is_empty
+    assert court_spot.unmeasured_drive(back).area == pytest.approx(47 * 20.0)
+    # No alley read and no drive drawn: the way in is not found.
+    lost = dataclasses.replace(back, lot=dataclasses.replace(back.lot, rear_runs=()))
+    assert court_spot.unmeasured_drive(lost) is None
+    assert not court_spot.sound(green, lost, green.lot)
+
+
+def test_a_new_spot_is_no_farther_from_the_alley_and_leaves_what_the_code_asks(green) -> None:  # noqa: F811
+    first, here = _off_alley(green, 20.0), _off_alley(green, 20.0)
+    assert court_spot.sound(first, here, green.lot)
+    assert not court_spot.sound(first, _off_alley(green, 40.0), green.lot)
+    # 25,000 sq ft of lot: 940 sq ft more pavement is 3.8 percent of it.
+    for slack, want in ((3.0, False), (4.0, True)):
+        assert court_spot.sound(first, _with(here, _check("landscaped_pct", slack)), green.lot) is want
+    steep = dataclasses.replace(here, lot=dataclasses.replace(here.lot, steep=shapely.box(0, 235, 100, 240)))
+    assert not court_spot.sound(first, steep, green.lot)
+    square = dataclasses.replace(here, rules=_rules_with(here, open_space_min_dimension_ft=200.0))
+    assert not court_spot.sound(first, square, green.lot)
+
+
+def test_a_side_street_drive_is_paved_ground_too(green) -> None:  # noqa: F811
+    from flats.ingest import side_drive
+
+    s = _stood(green, 10.0, lane=False)
+    s = dataclasses.replace(s, drawing={**s.drawing, side_drive.KEY: _box(shapely.box(0, 100, 20, 112))})
+    assert court_spot.unmeasured_drive(s).area == pytest.approx(120.0)
+    assert court_spot.sound(green, s, green.lot)
+    assert not court_spot.sound(green, _with(s, _check("open_space_sqft", 100.0)), green.lot)

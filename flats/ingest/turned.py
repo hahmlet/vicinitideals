@@ -164,7 +164,7 @@ def turned_checked(
                     continue
             alt = again([by_id[got[i].design.id] for i in at])
         for i, a in zip(at, alt):
-            if i in for_court and (a is None or not court_spot.clear_of_front_yard(a)):
+            if i in for_court and (a is None or not court_spot.sound(got[i], a, lot)):
                 continue
             out[i] = turned_kept(got[i], a, way, lot)
     return out
@@ -212,7 +212,7 @@ def approach_held(s: Any, lot: Any) -> Any | None:
     leftover check or the outdoor square needed, or crosses ground an overlay
     takes (module docstring). A court behind the building with no lane is the
     side street's or the alley's, answered in the screen itself."""
-    from flats.ingest.quadfit import _largest_left, _yard
+    from flats.ingest.quadfit import _yard
 
     if not (s.drawing or {}).get("lane") and not s.fit.beside:
         return s
@@ -232,45 +232,67 @@ def approach_held(s: Any, lot: Any) -> Any | None:
             "the turned building's lane does not run straight on to a street: only a drive that bends "
             "round the lot reaches one, and nobody has drawn or driven it",
         )
-    barred = [g for g in (s.lot.carve, s.lot.steep) if g is not None and not g.is_empty]
-    if any(gap.intersection(g).area > GRAZE_SQFT for g in barred):
+    if crosses_barred(s, gap):
         return _unpaved(s, "the turned building's drive to the street crosses ground an overlay or a slope takes")
     front = _yard(s.rules, "setback_front_ft")
     extra = max(0.0, gap.area - (front or 0.0) * wide)
+    short = leftover_short(s, extra)
+    if short:
+        return _unpaved(
+            s,
+            f"the turned building stands back from the street and its drive paves {extra:.0f} sq ft more "
+            f"than the screen charged, past what is left for {', '.join(short)}",
+        )
+    square = outdoor_square(s, gap)
+    if square is not None:
+        left, side = square
+        if left is None or left < side:
+            return _unpaved(
+                s,
+                "with the turned building's drive to the street paved, the outdoor square left is "
+                f"{'unmeasured' if left is None else f'{left:.1f} ft'} against {side:g} ft",
+            )
+    return s
+
+
+def crosses_barred(s: Any, gap: Any) -> bool:
+    """Whether ``gap``, ground a drive paves, crosses ground an overlay or a
+    slope takes."""
+    barred = [g for g in (s.lot.carve, s.lot.steep) if g is not None and not g.is_empty]
+    return any(gap.intersection(g).area > GRAZE_SQFT for g in barred)
+
+
+def leftover_short(s: Any, extra: float) -> list[str]:
+    """The leftover checks ``extra`` square feet more of pavement would fail."""
     size = float(s.lot.facts.lot_sqft)
     per = {"landscaped_pct": size / 100, "open_space_pct": size / 100, "impervious_pct": size / 100, "open_space_sqft": 1.0}
-    short = [
+    if extra <= 0:
+        return []
+    return list(dict.fromkeys(
         c.check
         for x in (s.screening, s.signed)
         for c in x.checks
         if c.check in per and c.slack * per[c.check] < extra
-    ]
-    if extra > 0 and short:
-        return _unpaved(
-            s,
-            f"the turned building stands back from the street and its drive paves {extra:.0f} sq ft more "
-            f"than the screen charged, past what is left for {', '.join(dict.fromkeys(short))}",
-        )
-    side = s.rules.get("open_space_min_dimension_ft")
-    if side is not None:
-        from flats.geom.edges import EdgeClass
+    ))
 
-        street = tuple((e.x1, e.y1, e.x2, e.y2) for e in s.lot.edges.of_class(EdgeClass.front))
-        taken = tuple(
-            Polygon(ring) for k in ("building", "lane", "court") if (ring := s.drawing.get(k)) and len(ring) >= 4
-        )
-        left = (
-            None
-            if front is None or not street
-            else _largest_left(s.lot, s.rules, side, street, front, s.fit, [(*taken, gap)])
-        )
-        if left is None or left < float(side):
-            return _unpaved(
-                s,
-                "with the turned building's drive to the street paved, the outdoor square left is "
-                f"{'unmeasured' if left is None else f'{left:.1f} ft'} against {float(side):g} ft",
-            )
-    return s
+
+def outdoor_square(s: Any, gap: Any) -> tuple[float | None, float] | None:
+    """The largest outdoor square left with ``gap`` paved too, and the side
+    the code asks; None where it asks none. The square is None unmeasured."""
+    from flats.geom.edges import EdgeClass
+    from flats.ingest.quadfit import _largest_left, _yard
+
+    side = s.rules.get("open_space_min_dimension_ft")
+    if side is None:
+        return None
+    front = _yard(s.rules, "setback_front_ft")
+    street = tuple((e.x1, e.y1, e.x2, e.y2) for e in s.lot.edges.of_class(EdgeClass.front))
+    taken = tuple(
+        Polygon(ring) for k in ("building", "lane", "court") if (ring := s.drawing.get(k)) and len(ring) >= 4
+    )
+    if front is None or not street:
+        return None, float(side)
+    return _largest_left(s.lot, s.rules, side, street, front, s.fit, [(*taken, gap)]), float(side)
 
 
 def _unpaved(s: Any, source: str) -> Any:
