@@ -20,8 +20,10 @@ from __future__ import annotations
 import functools
 from dataclasses import dataclass
 from pathlib import Path
-from typing import Any
+from typing import Any, Sequence
 
+import numpy as np
+import shapely
 import yaml
 
 from flats.geom.edges import EdgeClass, LotEdges, bearing_delta
@@ -144,6 +146,13 @@ def gap_ft(edges: LotEdges, drive: Any, lines_of: frozenset[str] = LINES) -> flo
     """How near ``drive`` comes to a lot line it is kept off, as drawn; None
     where the lot has none."""
     return min((drive.distance(line) for _, line in _kept_off(edges, lines_of)), default=None)
+
+
+def gaps_ft(edges: LotEdges, drives: Sequence[Any], lines_of: frozenset[str] = LINES) -> list[float]:
+    """:func:`gap_ft` of each of ``drives``, the lines drawn once; empty where
+    the lot has none."""
+    lines = [line for _, line in _kept_off(edges, lines_of)] if drives else []
+    return shapely.distance(np.array(drives)[:, None], np.array(lines)).min(axis=1).tolist() if lines else []
 
 
 def measure(
