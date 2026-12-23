@@ -24,7 +24,7 @@ from app.exporters.investor_export import (
     _stabilized_annual,
     export_investor_workbook,
 )
-from app.models.deal import IncomeStream, OperatingExpenseLine, OperationalInputs
+from app.models.deal import IncomeStream, OperatingExpenseLine, OperationalInputs, ProjectType
 from app.models.project import Project
 from app.services.management_fee import settle
 from tests.conftest import seed_deal_model_with_financials, seed_opportunity, seed_org
@@ -131,3 +131,57 @@ async def test_a_typed_noi_ignores_expense_lines_as_the_app_does(session):
     opex = find_label_row(ws, "Operating Expenses", col=2, exact=True)
     assert "Property Management" not in str([ws.cell(r, 2).value for r in range(1, opex)])
     assert float(ws.cell(opex, 4).value or 0) == pytest.approx(float(annual[1]["operating_expenses"]))
+
+
+# ── The older per-deal expense settings (FOLLOWUPS 19 d) ───────────────────
+
+_DEAL_SETTING_ROWS = (
+    "Property Tax (deal setting)",
+    "Insurance (deal setting)",
+    "Cost per Unit (deal setting, per unit per year)",
+)
+
+
+async def test_the_older_tax_insurance_and_per_unit_settings_are_charged(session):
+    """The standard seed as it is: $18,000 tax, $9,600 insurance and $3,600 a
+    unit on 8 units as deal settings, beside its $8,640 line and 8% fee. The
+    sheet once showed only the line ($8.6k of expenses against the app's $75k)."""
+    org, user = await seed_org(session)
+    opp = await seed_opportunity(session, org, user)
+    scen, inputs, _stream, _opex = await seed_deal_model_with_financials(session, opp, user)
+    assert (inputs.property_tax_annual, inputs.insurance_annual, inputs.opex_per_unit_annual) == (
+        18000, 9600, 3600)
+    wb, ws, noi, check = await _check(session, scen)
+    ctx = await _load_all(session, scen.id)
+    stab = _stabilized_annual(ctx["cash_flows"], [0, 1, 2])
+    opex = find_label_row(ws, "Operating Expenses", col=2, exact=True)
+    assert float(evaluate_cell(wb, PF, f"D{opex}")) == pytest.approx(
+        float(stab[1]["operating_expenses"]), abs=1)
+    assert float(stab[1]["operating_expenses"]) > 75000
+    # Each setting is its own line, read from its Assumptions input.
+    for label in _DEAL_SETTING_ROWS:
+        row = find_label_row(ws, label, col=2)
+        assert row, label
+        assert "s_opex_deal_" in ws.cell(row, 4).value
+    unit = find_label_row(ws, _DEAL_SETTING_ROWS[2], col=2)
+    month = next(iter(ctx["cash_flows"].values()))
+    first = min(cf.period for cf in month if str(getattr(cf.period_type, "value", cf.period_type)) == "stabilized")
+    assert evaluate_cell(wb, PF, f"D{unit}") == pytest.approx(3600 * 8 * 1.03 ** (first / 12), abs=0.5)
+    for name in ("s_opex_deal_tax_p1_annual", "s_opex_deal_ins_p1_annual",
+                 "s_opex_deal_unit_p1_per_unit", "s_opex_deal_unit_p1_units",
+                 "s_opex_deal_tax_p1_escalation_pct"):
+        assert name in wb.defined_names, name
+
+
+async def test_settings_alone_still_make_the_expense_lines(session):
+    """New construction (first stabilized month 23) with no expense lines at
+    all: the settings alone still build the bullet rows, grown to month 23."""
+    org, user = await seed_org(session)
+    opp = await seed_opportunity(session, org, user)
+    scen, inputs, _stream, opex = await seed_deal_model_with_financials(session, opp, user)
+    scen.project_type = ProjectType.new_construction
+    inputs.entitlement_months, inputs.construction_months, inputs.lease_up_months = 2, 14, 6
+    await session.delete(opex)
+    _wb, ws, *_ = await _check(session, scen)
+    for label in (*_DEAL_SETTING_ROWS, "Property Management (% of income, deal setting)"):
+        assert find_label_row(ws, label, col=2), label
