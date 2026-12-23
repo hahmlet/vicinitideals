@@ -169,6 +169,35 @@ def test_the_drawings_kept_are_bounded_and_go_with_their_search(monkeypatch):
     assert not len(held._drawn)
 
 
+def test_a_sweep_of_every_cell_is_counted_once_by_its_windows_and_its_street():
+    """Slow Gresham lots, 2026-12-23: the count is of work and not of time, and
+    a listing held is not worked out again. The turned search is one search."""
+    held = Searches()
+    one = Searches().fitter(shapely.box(0, 0, 90, 120), (0.0, 30.0), None)
+    fit = one.fit(30.0, 60.0)
+
+    def ask(fitter, fit, **more):
+        held.drawn(
+            draw, fitter, fit, listing=[], width_ft=30.0, depth_ft=60.0, lane_ft=0.0, court_depth_ft=20.0,
+            court_beyond_ft=20.0, **{"street": ((0.0, 0.0, 90.0, 0.0),), **more},
+        )
+        return held.swept
+
+    assert ask(one, fit) == 0
+    work = ask(one, fit, across_sweep=True)
+    assert work > 0 and ask(one, fit, across_sweep=True) == work
+    # Twice the street is twice the points, and so the work.
+    longer = ask(one, fit, across_sweep=True, street=((0.0, 0.0, 90.0, 0.0), (0.0, 0.0, 90.0, 0.0)))
+    assert longer == 3 * work
+    # A front the building may not pass: only the windows near it are measured.
+    near = ask(one, fit, across_sweep=True, max_front_ft=5.0) - longer
+    assert 0 < near < work
+    turned = dataclasses.replace(fit, angle_deg=fit.angle_deg + 180.0)
+    both = ask(one.turned(), turned, across_sweep=True)
+    assert both == longer + near + work == ask(one.turned(), turned, across_sweep=True)
+    assert pickle.loads(pickle.dumps(held)).swept == 0
+
+
 def test_the_hose_ground_is_shared_only_for_the_same_lot_and_streets():
     held, lot = Searches(), shapely.box(0, 0, 60, 90)
     street, side = (0.0, 0.0, 60.0, 0.0), (60.0, 0.0, 60.0, 90.0)

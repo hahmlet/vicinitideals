@@ -498,6 +498,12 @@ CLOSER_LOOK_COURT_END = "CLOSER_LOOK_COURT_END"
 #: longer raised since Steph 2026-12-07: the miss is the failing check
 #: :data:`DRIVE_NO_STREET_CHECK` (RED); kept so a stored reason still reads.
 CLOSER_LOOK_DRIVE_NO_STREET = "CLOSER_LOOK_DRIVE_NO_STREET"
+#: A drive could be routed from the street to the drawn parking, and the
+#: drawing shows none: its lane runs to a lot line that is no street (or past
+#: the lot's corner), its court opens on none, and no drive is drawn
+#: (:func:`flats.ingest.quadfit.drive_street_checked`, FOLLOWUPS 355). Nothing
+#: charged for the route or measured it as built. Never GREEN on it.
+CLOSER_LOOK_DRIVE_UNDRAWN = "CLOSER_LOOK_DRIVE_UNDRAWN"
 #: The fit holds the parking court only as an L -- the court behind the
 #: building narrower than the building and its lane, against the lane's
 #: outer edge (:attr:`flats.fit.rectangle.Fit.court_across_ft`, FOLLOWUPS
@@ -7832,6 +7838,7 @@ __all__ = [
     "CLOSER_LOOK_DRIVE_TOUCH",
     "CLOSER_LOOK_COURT_END",
     "CLOSER_LOOK_DRIVE_NO_STREET",
+    "CLOSER_LOOK_DRIVE_UNDRAWN",
     "CLOSER_LOOK_L_COURT_UNDRAWN",
     "CLOSER_LOOK_DRIVEWAY_SIDEWALK",
     "CLOSER_LOOK_DRIVEWAY_LOT_LINE",

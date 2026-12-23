@@ -86,7 +86,17 @@ def test_the_printed_figures() -> None:
     assert {k: v.figure_ft for k, v in wl.frontage.items()} == {
         "neighborhood_route": 50, "collector": 75, "arterial": 150,
     }
-    (local,) = wl.intersections
+    # The busy streets' own corner distances are asked only of a street line
+    # long enough to hold a drive (FOLLOWUPS 368, test_own_line_368).
+    (local,) = (r for r in wl.intersections if "local" in r.on)
+    assert {
+        (on, cross): r.figure_ft
+        for r in wl.intersections if r is not local for on in r.on for cross in r.cross
+    } == {
+        **{("neighborhood_route", c): 50 for c in ("local", "neighborhood_route", "collector", "arterial")},
+        ("collector", "arterial"): 100,
+        **{("collector", c): 75 for c in ("local", "neighborhood_route", "collector")},
+    }
     assert local.figure_ft == 50 and local.basis == "right_of_way_line"
 
     mw = _rules(MILWAUKIE)
