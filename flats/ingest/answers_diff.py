@@ -79,7 +79,7 @@ def canon(value: Any) -> str:
         value = value.tolist()
     if isinstance(value, (list, tuple)):
         return "[" + ",".join(canon(v) for v in value) + "]"
-    if isinstance(value, bool) or type(value).__name__ == "bool_":
+    if isinstance(value, bool) or type(value).__name__ in ("bool_", "bool"):
         return repr(bool(value))
     if isinstance(value, numbers.Integral):
         return repr(int(value))
