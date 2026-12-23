@@ -205,11 +205,11 @@ def _approach(s: Any, lot: Any) -> tuple[bool | None, Any, float]:
     the lane and the court of the one that runs straight on (the least paving,
     None where none does); and its width."""
     from flats.fit.front_drive import DRIVE_FT, _poly, _width, reaches_street, straight
-    from flats.ingest.quadfit import _drive_lines
+    from flats.ingest.quadfit import _drive_lines, _ways_out
 
     lines = _drive_lines(s, lot)
-    runs = straight(s.drawing, lot.lot_geom, angle_deg=s.fit.angle_deg, **lines)
-    reaches = True if runs else reaches_street(s.drawing, lot.lot_geom, angle_deg=s.fit.angle_deg, **lines)
+    runs = _ways_out(straight, s.drawing, lot, s.fit.angle_deg, **lines)
+    reaches = True if runs else _ways_out(reaches_street, s.drawing, lot, s.fit.angle_deg, **lines)
     lane, court = (_poly(s.drawing.get(k)) for k in ("lane", "court"))
     wide = _width(lane, _poly(s.drawing.get("building"))) or lines["width_ft"] or DRIVE_FT
     drawn = shapely.union_all([g for g in (lane, court) if g is not None])

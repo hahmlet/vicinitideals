@@ -207,16 +207,18 @@ def corridors(
     lines: Iterable[Line] = (),
     streets: Iterable[Line] = (),
     width_ft: float | None = None,
+    land: BaseGeometry | None = None,
 ) -> tuple[BaseGeometry, ...]:
     """The drive runs ``plan`` needs from a street to its parking, each on the
     lot (see the module docstring). ``lines`` are all the lot's classified
     lines (they extend a lot polygon that stops short), ``streets`` the ones a
     car may come in from (street lines, alleys, a private road). ``width_ft``
     is the drive's width where no lane is drawn to read it from (else
-    :data:`DRIVE_FT`). Empty where nothing fitting is drawn, no building is
-    drawn, or the plan parks nothing.
+    :data:`DRIVE_FT`). ``land`` is :func:`ground` of ``lot`` and ``lines``,
+    from a caller that asks of many plans on one lot. Empty where nothing
+    fitting is drawn, no building is drawn, or the plan parks nothing.
     """
-    return _drives(plan, lot, angle_deg=angle_deg, lines=lines, streets=streets, width_ft=width_ft)[0]
+    return _drives(plan, lot, angle_deg=angle_deg, lines=lines, streets=streets, width_ft=width_ft, land=land)[0]
 
 
 def reaches_street(
@@ -227,12 +229,13 @@ def reaches_street(
     lines: Iterable[Line] = (),
     streets: Iterable[Line] = (),
     width_ft: float | None = None,
+    land: BaseGeometry | None = None,
 ) -> bool | None:
     """Whether a drive as wide as the plan's runs from its parking to a
     street line over the lot (a straight run, else a routed one; see the
     module docstring). None where nothing is drawn to ask, or no street line
     is known."""
-    return _drives(plan, lot, angle_deg=angle_deg, lines=lines, streets=streets, width_ft=width_ft)[1]
+    return _drives(plan, lot, angle_deg=angle_deg, lines=lines, streets=streets, width_ft=width_ft, land=land)[1]
 
 
 def reaching(
@@ -243,10 +246,11 @@ def reaching(
     lines: Iterable[Line] = (),
     streets: Iterable[Line] = (),
     width_ft: float | None = None,
+    land: BaseGeometry | None = None,
 ) -> tuple[BaseGeometry, ...]:
     """:func:`corridors` where the drive reaches a street
     (:func:`reaches_street`), else none."""
-    runs, ok = _drives(plan, lot, angle_deg=angle_deg, lines=lines, streets=streets, width_ft=width_ft)
+    runs, ok = _drives(plan, lot, angle_deg=angle_deg, lines=lines, streets=streets, width_ft=width_ft, land=land)
     return runs if ok else ()
 
 
@@ -258,6 +262,7 @@ def _drives(
     lines: Iterable[Line],
     streets: Iterable[Line],
     width_ft: float | None,
+    land: BaseGeometry | None = None,
 ) -> tuple[tuple[BaseGeometry, ...], bool | None]:
     lines = tuple(lines)
     streets = tuple(streets)
@@ -269,7 +274,7 @@ def _drives(
     lane, court, room = (_poly(plan.get(k)) for k in ("lane", "court", "room"))
     if lane is None and court is None:
         return (), None
-    land = ground(lot, lines)
+    land = ground(lot, lines) if land is None else land
     if land is None or land.is_empty:
         return (), None
     runs = _straight(building, lane, court, room, land, angle_deg)
@@ -306,6 +311,7 @@ def straight(
     width_ft: float | None = None,
     one_drive: bool = False,
     lane_alone: bool = False,
+    land: BaseGeometry | None = None,
 ) -> tuple[BaseGeometry, ...]:
     """The straight runs :func:`corridors` keeps because their whole width
     meets a street line (the lane run on, else the court's band); empty where
@@ -318,7 +324,7 @@ def straight(
     drive has, not the drive (FOLLOWUPS 340).
 
     ``lane_alone``: a drawn lane's own run or none, never the court's in its
-    place: what the drawing itself shows."""
+    place: what the drawing itself shows. ``land`` as :func:`corridors`'s."""
     lines = tuple(lines)
     street_lines = [LineString(((x1, y1), (x2, y2))) for x1, y1, x2, y2 in streets]
     if not plan or not plan.get("fits") or not street_lines:
@@ -329,7 +335,7 @@ def straight(
     lane, court, room = (_poly(plan.get(k)) for k in ("lane", "court", "room"))
     if lane is None and court is None:
         return ()
-    land = ground(lot, lines)
+    land = ground(lot, lines) if land is None else land
     if land is None or land.is_empty:
         return ()
     wide = _width(lane, building) or (width_ft if width_ft and width_ft > 0 else DRIVE_FT)

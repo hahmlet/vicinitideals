@@ -80,6 +80,7 @@ from flats.fit.angles import DEFAULT_STEP_DEG, angles_for, normalize
 from flats.fit.draw import (
     COURT_BETWEEN_TOL_FT,
     COURT_BUILDING_LINE_SLIVER_FT,
+    _Placed,
     AlleyStretch,
     StairLot,
     court_end_opening_ft,
@@ -9005,6 +9006,27 @@ def pocket_city_code_checked(s: Screened, lot: QuadfitLot) -> Screened:
     return dataclasses.replace(s, screening=ask(s.screening), signed=ask(s.signed))
 
 
+def _ways_out(
+    ask: Callable[..., Any], plan: Mapping[str, Any] | None, lot: QuadfitLot, angle_deg: float | None, **how: Any
+) -> Any:
+    """``ask``, a question of :mod:`flats.fit.front_drive`, of ``plan`` over
+    ``lot``'s ground: once for each place (:meth:`flats.fit.searches.Searches.
+    kept`), however many searches and foundations read the plan there."""
+    from flats.fit.front_drive import ground
+    from flats.fit.searches import exact, rings
+
+    kept, lines = lot.searches.kept, how.get("lines") or ()
+    # The lot's own part of the key, as one object: hashed once a place.
+    at, land = kept(
+        "drive land", (exact(lot.lot_geom), lines), lambda: (object(), ground(lot.lot_geom, lines))
+    )
+    key = (
+        bool((plan or {}).get("fits")), rings(plan, ("building", "lane", "court", "room")), angle_deg,
+        at, tuple(sorted((k, v) for k, v in how.items() if k != "lines")),
+    )
+    return kept(ask.__name__, key, lambda: ask(plan, lot.lot_geom, angle_deg=angle_deg, land=land, **how))
+
+
 def _front_drives(s: Screened, lot: QuadfitLot, plan: Mapping[str, Any]) -> tuple[Any, ...]:
     """The drive runs ``plan`` needs from a street to its parking, on the lot
     (:func:`flats.fit.front_drive.corridors`): the lot's own lines extend a
@@ -9020,7 +9042,7 @@ def _front_drives(s: Screened, lot: QuadfitLot, plan: Mapping[str, Any]) -> tupl
         # The court stood behind the building from every street: its one
         # drive, proven (:mod:`flats.ingest.pdx_behind`).
         return own
-    return corridors(plan, lot.lot_geom, angle_deg=s.fit.angle_deg, **_drive_lines(s, lot))
+    return _ways_out(corridors, plan, lot, s.fit.angle_deg, **_drive_lines(s, lot))
 
 
 def drive_needs_route(s: Screened, lot: QuadfitLot) -> bool:
@@ -9049,9 +9071,9 @@ def drive_drawn(s: Screened, lot: QuadfitLot) -> Screened | None:
     ):
         return s
     how = _drive_lines(s, lot)
-    if straight(plan, lot.lot_geom, angle_deg=s.fit.angle_deg, lane_alone=True, **how):
+    if _ways_out(straight, plan, lot, s.fit.angle_deg, lane_alone=True, **how):
         return s
-    if not plan.get("lane") or not straight(plan, lot.lot_geom, angle_deg=s.fit.angle_deg, **how):
+    if not plan.get("lane") or not _ways_out(straight, plan, lot, s.fit.angle_deg, **how):
         return None
     by = drive_elsewhere.DriveTry(missed=drive_spot_missed, ranks=street_line_ranks)
     ring = side_drive.opened(s, drive_elsewhere.street_lets(s, by))
@@ -9153,7 +9175,7 @@ def drive_street_checked(s: Screened, lot: QuadfitLot) -> Screened:
     if not plan or not plan.get("fits"):
         return s
     lines = _drive_lines(s, lot)
-    got = reaches_street(plan, lot.lot_geom, angle_deg=s.fit.angle_deg, **lines)
+    got = _ways_out(reaches_street, plan, lot, s.fit.angle_deg, **lines)
     if got is None:
         return s
     if got:
@@ -9973,8 +9995,8 @@ def _run_out(s: Screened, plan: Mapping[str, Any], *, route: bool) -> tuple[Any,
         return (own,)
     how = _drive_lines(s, s.lot)
     angle = None if s.fit is None else s.fit.angle_deg
-    runs = straight(plan, s.lot.lot_geom, angle_deg=angle, one_drive=True, **how)
-    return runs or (reaching(plan, s.lot.lot_geom, angle_deg=angle, **how) if route else ())
+    runs = _ways_out(straight, plan, s.lot, angle, one_drive=True, **how)
+    return runs or (_ways_out(reaching, plan, s.lot, angle, **how) if route else ())
 
 
 def _driveway_measured(
@@ -12093,9 +12115,8 @@ def drive_off_street_side(s: Screened, lot: QuadfitLot) -> bool:
     if not others:
         return False
     lines = _drive_lines(s, lot)
-    got = reaches_street(
-        plan, lot.lot_geom, angle_deg=s.fit.angle_deg, lines=lines["lines"], streets=others,
-        width_ft=lines["width_ft"],
+    got = _ways_out(
+        reaches_street, plan, lot, s.fit.angle_deg, lines=lines["lines"], streets=others, width_ft=lines["width_ft"],
     )
     return got is True
 
@@ -14803,11 +14824,11 @@ def strip_drawn_reading(
     if reaches and not routes:
         # The quick reading: the straight run alone (one the screen's own
         # drives keep, :func:`flats.fit.front_drive.straight`), no route.
-        runs = straight(plan, lot.lot_geom, angle_deg=s.fit.angle_deg, lane_alone=True, **_drive_lines(s, lot))
+        runs = _ways_out(straight, plan, lot, s.fit.angle_deg, lane_alone=True, **_drive_lines(s, lot))
         return StripDrawn(strip, court_ft, lane_ft, _least_ft(runs, sides) if runs else 0.0)
     if reaches and _front_drives(s, lot, plan):
         how = _drive_lines(s, lot)
-        runs = straight(plan, lot.lot_geom, angle_deg=s.fit.angle_deg, lane_alone=True, **how)
+        runs = _ways_out(straight, plan, lot, s.fit.angle_deg, lane_alone=True, **how)
         drive_ft = _least_ft(runs, sides) if runs else None
         if drive_ft is None or drive_ft + 1e-6 < strip:
 
@@ -17181,7 +17202,7 @@ def _drive_runs_clear(
     if not court or len(court) < 4 or getattr(lot, "lot_geom", None) is None or s.fit is None:
         return False
     lines = _drive_lines(s, lot)
-    if reaches_street(plan, lot.lot_geom, angle_deg=s.fit.angle_deg, **lines) is not True:
+    if _ways_out(reaches_street, plan, lot, s.fit.angle_deg, **lines) is not True:
         return False
     runs = _front_drives(s, lot, plan)
     if not runs:
@@ -19746,6 +19767,42 @@ def drawing_for(
     draw`'s: the listing holds the window nearest the street at every cell
     across the lot too.
     """
+    searches = s.lot.searches
+    ground = s.envelope.geom if s.envelope else None
+
+    def ask() -> dict[str, Any] | None:
+        return _drawn_how(s, street, court_anywhere=court_anywhere)
+
+    if isinstance(where, _Placed) and listing is None:
+        # One plan stood at hundreds of windows, and the same windows again
+        # for the next foundation (rel29-speed): what it is drawn from is read
+        # once a plan, and each window drawn once a lot.
+        def named() -> tuple[dict[str, Any], object] | None:
+            asked = ask()
+            return None if asked is None else (asked, searches.how(s.fit, asked))
+
+        told = searches.told(s, (street, court_anywhere), named)
+        if told is None:
+            return None
+        got = searches.drawn_at(draw, fitter, s.fit, where=where, how=told[1], **told[0])
+        if got is not None and ground is not None and not ground.is_empty:
+            got["envelope"] = searches.outline(ground)
+        return got
+    asked = ask()
+    if asked is None:
+        return None
+    drawn = searches.drawn(
+        draw, fitter, s.fit, where=where, listing=listing, max_front_ft=max_front_ft,
+        include_frontmost=include_frontmost, across_sweep=across_sweep, **asked,
+    )
+    return None if drawn is None else drawn.to_json(ground, searches.outline)
+
+
+def _drawn_how(
+    s: Screened, street: tuple[tuple[float, float, float, float], ...] | None, *, court_anywhere: bool
+) -> dict[str, Any] | None:
+    """What :func:`drawing_for` asks :func:`flats.fit.draw.draw` for ``s``,
+    wherever it stands; None where its court has no size to draw."""
     alley, corner = s.lot.facts.alley, s.lot.facts.corner
     yard = () if court_anywhere else court_yard_lines(s)
     # A silent code's front yard (FOLLOWUPS 322) is left to the checks on the
@@ -19769,10 +19826,7 @@ def drawing_for(
         )
         if beside is None or beyond is None or math.isinf(beyond):
             return None
-        got = s.lot.searches.drawn(
-            draw,
-            fitter,
-            s.fit,
+        return dict(
             width_ft=s.design.footprint.width_ft,
             depth_ft=s.design.footprint.depth_ft,
             lane_ft=0.0,
@@ -19786,19 +19840,13 @@ def drawing_for(
                 s.rules, beside.band_ft, corner=corner
             ),
             short_ft=short,
-            where=where,
-            listing=listing,
-            max_front_ft=max_front_ft,
-            include_frontmost=include_frontmost,
             yard=yard,
             behind=behind,
             setback=setback,
             yard_moves=False,
             flank_gap_ft=s.design.flank_reserve_ft,
             stair_lot=stair_lot_of(s),
-            across_sweep=across_sweep,
         )
-        return None if got is None else got.to_json(s.envelope.geom if s.envelope else None, s.lot.searches.outline)
     if s.fit.column:
         got = side_column(s.design, s.rules, alley)
         court = got[0] if got is not None else 0.0
@@ -19830,10 +19878,7 @@ def drawing_for(
         # up to half that yard too deep and found no spot (1S1E29BB12300).
         lot_width_ft=s.lot.facts.lot_width_ft,
     )
-    got = s.lot.searches.drawn(
-        draw,
-        fitter,
-        s.fit,
+    return dict(
         width_ft=s.design.footprint.width_ft,
         depth_ft=s.design.footprint.depth_ft,
         lane_ft=across.lane_ft,
@@ -19844,10 +19889,6 @@ def drawing_for(
         lane_overlap_ft=lane_overlap,
         court_overlap_ft=court_overlap,
         short_ft=short,
-        where=where,
-        listing=listing,
-        max_front_ft=max_front_ft,
-        include_frontmost=include_frontmost,
         yard=yard,
         behind=behind,
         setback=setback,
@@ -19855,12 +19896,8 @@ def drawing_for(
         stretch=stretch,
         flank_gap_ft=s.design.flank_reserve_ft,
         stair_lot=stair_lot_of(s),
-        across_sweep=across_sweep,
         **_column_draw(s.design, s.rules, alley, s.fit, s.lot),
     )
-    if got is None:
-        return None
-    return got.to_json(s.envelope.geom if s.envelope else None, s.lot.searches.outline)
 
 
 #: The most risers a unit is read at for the yards it keeps: above it a
