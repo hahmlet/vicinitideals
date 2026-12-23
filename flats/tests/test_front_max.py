@@ -829,6 +829,17 @@ def test_the_slide_stops_at_the_maximum_where_the_envelope_lets_it() -> None:
     assert slid["room"][0][1] == slid["building"][0][1]
 
 
+def test_a_corner_cut_off_one_street_shows_it_no_other_wall() -> None:
+    """1N2E19DD-07800: a 20 ft line folded back off the west end of Fremont
+    Street stands 43 degrees off the building's back wall, 47 ft away."""
+    lines = [(0, 0, 14, 14, F), (14, 14, 14, 200, R), (14, 200, 300, 200, R), (300, 200, 300, 0, S), (300, 0, 0, 0, F)]
+    edges = _named(lines, [None, None, None, None, "FREMONT"], [0.0])
+    s = _drawn(box(20, 8, 100, 33), edges)
+    s.rules = rules(**HALF)
+    rows = front_max_streets(s)
+    assert len(rows) == 2 and all(near + 0.5 * (far - near) <= 11.0 for _, near, far, _ in rows)
+
+
 def test_the_slide_brings_in_the_share_of_the_wall_the_code_asks_for() -> None:
     """1S2E08AD-12200: the near corner stood within the maximum and the middle
     of the wall just past it, so the building was never slid."""

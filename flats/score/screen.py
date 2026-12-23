@@ -5974,7 +5974,7 @@ def _front_max(
 
     Each street the code may hold the building to (:func:`front_max_owed`)
     is read two ways. Strictly: the facade's reach -- the nearest point,
-    plus the share of the wall facing that street the code asks to stand
+    plus the share of the walls facing that street the code asks to stand
     within the maximum (``setback_front_max_facade_pct``; absent, the whole
     wall) -- from the street line less its right-of-way strip. Leniently:
     the nearest point, plus only the share the code states (absent, none),

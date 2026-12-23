@@ -15887,8 +15887,9 @@ def _facade_reach(
     ``segs`` are the street's lines as :func:`flats.ingest.front_max_place.
     _off` reads them; ``turn`` is 1 where the lot's boundary runs
     counter-clockwise, -1 where it runs the other way. ``others``: the lot's
-    other street lines, measured to as well where ``segs`` are only the corner
-    cut off one of them (:func:`_corner_cut`)."""
+    other street lines, where ``segs`` are only the corner cut off one of them
+    (:func:`_corner_cut`): the walls facing those are the ones read, each to
+    all the lines it faces."""
     import numpy as np
 
     def along(lines: Any) -> tuple[Any, Any, Any]:
@@ -15899,8 +15900,8 @@ def _facade_reach(
     pts = np.array(building.exterior.coords)[:, :2]
     round_ = 1.0 if building.exterior.is_ccw else -1.0
     faces = math.cos(math.radians(all_holds.FACING_DEG + all_holds.FACING_TOL_DEG))
-    segs, run, size = along(segs)
-    every, every_run, _ = (segs, run, size) if others is None else along(np.vstack([segs, others]))
+    every, every_run, _ = along(segs if others is None else np.vstack([segs, others]))
+    _, run, size = along(segs if others is None else others)
     reach = []
     for a, c in zip(pts[:-1], pts[1:], strict=True):
         way = (c - a) * round_
