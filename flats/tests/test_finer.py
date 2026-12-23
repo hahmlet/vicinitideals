@@ -68,9 +68,9 @@ def test_a_search_is_not_shared_between_two_sizes_of_cell() -> None:
 
 
 def _deep(d: float, step: float = 0.0) -> dict[str, object]:
-    """:func:`flats.tests.test_fire.tight_row`, ``d`` ft deep, one corner of
-    its envelope standing ``step`` ft in front of the rest, which is where the
-    grid's lines then start."""
+    """:func:`flats.tests.test_fire.tight_row`, ``d`` ft deep, its envelope
+    standing ``step`` ft further out at one front and one rear corner, which
+    is where the grid's lines then start."""
     edges = [
         [X0, Y0, X0 + 80, Y0, "F"],
         [X0 + 80, Y0, X0 + 80, Y0 + d, "S"],
@@ -82,9 +82,9 @@ def _deep(d: float, step: float = 0.0) -> dict[str, object]:
         lot_depth_ft=d,
         area_sqft=80 * d,
         wkb=shapely.to_wkb(
-            box(X0 + 5, Y0 + 10, X0 + 75, Y0 + d - 5).union(
-                box(X0 + 5, Y0 + 10 - step, X0 + 10, Y0 + 12)
-            )
+            box(X0 + 5, Y0 + 10, X0 + 75, Y0 + d - 5)
+            .union(box(X0 + 5, Y0 + 10 - step, X0 + 10, Y0 + 12))
+            .union(box(X0 + 70, Y0 + d - 7, X0 + 75, Y0 + d - 5 + step))
         ),
         lot_wkb=shapely.to_wkb(box(X0, Y0, X0 + 80, Y0 + d)),
     )
@@ -105,15 +105,15 @@ def _coarse_only(monkeypatch) -> None:
 
 
 def test_a_near_miss_the_finer_grid_fits_is_drawn_on_it(corpus, policies, monkeypatch) -> None:  # noqa: F811
-    # 89 ft holds the plan, so this lot is 0.3 ft short and inside the fit's
-    # half foot. The half-foot grid calls it a whole foot short.
-    deep, step = 88.7, 0.05
+    # 89 ft holds the plan, so this lot is a quarter of a foot short, inside the
+    # fit's half foot. The half-foot grid calls it a whole foot short.
+    deep, step = 88.75, 0.15
     with monkeypatch.context() as m:
         _coarse_only(m)
         coarse = _screened(corpus, policies, deep, step)
     assert _short(coarse) == 1.0 and coarse.signed.colour is Colour.red
     s = _screened(corpus, policies, deep, step)
-    assert 0.3 <= _short(s) <= 0.5
+    assert 0.25 <= _short(s) <= 0.5
     assert s.signed.colour is not Colour.red
     drawn = s.drawing
     assert drawn and drawn["fits"]
