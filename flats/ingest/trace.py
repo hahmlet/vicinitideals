@@ -68,7 +68,7 @@ INIT = "init"
 ROWS = "rows"
 ROWS_FILE = "rows_trace.json"
 #: This tooling is not the screen: left out of the table, so a change to it reaches no lot.
-TOOLING = ("ingest/trace.py", "ingest/reach.py", "ingest/oneway.py")
+TOOLING = ("ingest/trace.py", "ingest/reach.py", "ingest/oneway.py", "ingest/panel.py", "ingest/answers_diff.py")
 
 CACHE_DECORATORS = frozenset({"lru_cache", "cache", "cached_property"})
 MUTATORS = frozenset({
