@@ -110,6 +110,12 @@ class DriveTry:
     front: bool = False
     #: The court opened straight on the quieter front (:func:`court_on_front`).
     court: bool = False
+    #: Every other test a plan is put to at once, on a lot held on two or more
+    #: readings of its spot (:mod:`flats.ingest.all_holds`); None here.
+    every: Callable[[Any, Any], bool] | None = None
+    #: What the checks at the end of the screen read on a plan stood
+    #: elsewhere (:mod:`flats.ingest.all_holds`).
+    end: Callable[[Any, Any], bool] | None = None
 
 
 def asked(lot: Any, by: DriveTry | None) -> Any:
@@ -272,7 +278,7 @@ def keeping(keep: Callable[[Any, dict[str, Any]], bool], s: Any, lot: Any) -> Ca
         spot = repr([drawn.get(k) for k in _SPOT])
         if spot in missed:
             return False
-        if stands(here, lot, by):
+        if stands(here, lot, by) and (by.every is None or by.every(here, lot)):
             return True
         missed.add(spot)
         return False
@@ -324,10 +330,12 @@ def _colouring(x: Any) -> frozenset[str]:
     return frozenset(f.code for f in x.flags if flag_plan.severity_of(f, reg) >= at)
 
 
-def passes(s: Any, first: Any, lot: Any, by: DriveTry) -> bool:
+def passes(
+    s: Any, first: Any, lot: Any, by: DriveTry, cleared: frozenset[str] = DRIVE_HELD | passing_plan.SPOT_HELD
+) -> bool:
     """Whether ``s`` -- ``first``'s lot screened with its plan stood
     elsewhere -- is GREEN outright and its drive stands on every reading
-    (module docstring)."""
+    (module docstring), neither reading left on anything ``cleared`` names."""
     if fc.stair_hits(s) or not (s.drawing or {}).get("fits"):
         return False
     if s.signed.colour is not flag_plan.Colour.green:
@@ -337,7 +345,7 @@ def passes(s: Any, first: Any, lot: Any, by: DriveTry) -> bool:
             return False
         # Nothing the first did not hold; a reason that colours nothing (a
         # minimum density missed) rides along as it did.
-        if not passing_plan.held(x) <= passing_plan.held(before) - DRIVE_HELD - passing_plan.SPOT_HELD:
+        if not passing_plan.held(x) <= passing_plan.held(before) - cleared:
             return False
     read = [s.screened_on or lot, *_readings(lot)]
     return all(stands(s, here, by) for here in read)
@@ -352,6 +360,18 @@ def _readings(lot: Any) -> tuple[Any, ...]:
     return dataclasses.replace(lot, second=None), lot.second
 
 
+@dataclasses.dataclass(frozen=True)
+class Search:
+    """What :func:`replaced` looks for: the row facts' key, which finished
+    answers are searched, which ways are tried on one, and what an answer has
+    to pass (:mod:`flats.ingest.all_holds` asks for more)."""
+
+    key: str
+    may: Callable[[Any, Any, DriveTry], bool]
+    ways: Callable[[Any, Sequence[float]], Sequence[tuple[str, str, Any]]]
+    passes: Callable[[Any, Any, Any, DriveTry], bool]
+
+
 def replaced(
     lot: Any,
     got: Sequence[Any],
@@ -359,20 +379,24 @@ def replaced(
     by: DriveTry,
     run: Callable[[Any, Any], Any | None],
     fronts: Callable[[Any], Sequence[float]],
-    fronting: Callable[[float], contextlib.AbstractContextManager[Any]],
+    fronting: Callable[[Any], contextlib.AbstractContextManager[Any]],
+    search: Search | None = None,
 ) -> list[Any]:
     """``got`` -- the lot's finished answers -- with each one held on where
     its drive is drawn (:func:`may_clear`) taken from the first way that
     passes outright (:func:`passes`; module docstring). ``run(here, design)``
     is the whole screen of ``here``; ``fronts(s)`` the other streets the owner
-    could have named the front, ``fronting(f)`` a context that names one."""
+    could have named the front, ``fronting(f)`` a context that names one.
+    ``search``: another search's terms than this module's."""
+    if search is None:
+        search = Search(KEY, lambda s, lot, by: may_clear(s) and worth_trying(s, lot, by), _ways, passes)
     out = list(got)
     if getattr(lot, "drive_try", None) is not None:
         return out
     for i, s in enumerate(out):
-        if not may_clear(s) or not worth_trying(s, lot, by):
+        if not search.may(s, lot, by):
             continue
-        for way, off, named in _ways(s, fronts(s)):
+        for way, off, named in search.ways(s, fronts(s)):
             how = dataclasses.replace(by, front=off == "front", court=off == "court")
 
             def once(here: Any) -> Any | None:
@@ -380,16 +404,16 @@ def replaced(
                     return run(asked(here, how), s.design)
 
             answer = once(lot)
-            if answer is None or not passes(answer, s, lot, by):
+            if answer is None or not search.passes(answer, s, lot, by):
                 continue
             # A doubtful private drive, with it and without it: each reading
             # alone too, its own steps read (the whole screen reads only the
             # kept one's).
             alone = [once(here) for here in _readings(lot)]
-            if any(a is None or not passes(a, s, lot, by) for a in alone):
+            if any(a is None or not search.passes(a, s, lot, by) for a in alone):
                 continue
             facts = dict(answer.foundation or {})
-            facts[KEY] = {
+            facts[search.key] = {
                 "way": way,
                 "first_held": sorted(passing_plan.held(s.signed)),
                 "first_building": (s.drawing or {}).get("building"),
@@ -493,7 +517,7 @@ def spot_checked(
     from flats.ingest.wall_openings import stood_elsewhere
 
     by = getattr(lot, "drive_try", None)
-    if by is None or fitter is None or s.facts is None or not s.drawing:
+    if by is None or by.end is not None or fitter is None or s.facts is None or not s.drawing:
         return s
     if fc._red(s.screening) and fc._red(s.signed):
         return s
@@ -530,6 +554,6 @@ def spot_checked(
 
 
 __all__ = [
-    "DRIVE_HELD", "DriveTry", "KEY", "RULING", "access", "asked", "clear_of_side", "court_on_front", "fronted", "keeping", "may_clear",
+    "DRIVE_HELD", "DriveTry", "KEY", "RULING", "Search", "access", "asked", "clear_of_side", "court_on_front", "fronted", "keeping", "may_clear",
     "mirrored", "passes", "replaced", "spot_checked", "stands", "street_lets", "worth_trying",
 ]

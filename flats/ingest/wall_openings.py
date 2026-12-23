@@ -292,6 +292,8 @@ def stood_elsewhere(
     toward: tuple[Sequence[tuple[float, float, float, float]], float] | None = None,
     seen: list[Any] | None = None,
     given: Sequence[tuple[Any, dict[str, Any]]] | None = None,
+    take: Callable[[Any], bool] | None = None,
+    verify_max: int = VERIFY_MAX,
     accept: Callable[[Any, Any], bool] | None = None,
     sweep: bool = False,
 ) -> Any | None:
@@ -346,6 +348,10 @@ def stood_elsewhere(
     put through the chain until one is. It reads the drive to the street
     itself (:func:`flats.ingest.quadfit._still_passes`).
 
+    ``take`` is asked of the plan once it is screened at its new spot, before
+    it is taken, and ``verify_max`` how many are screened in a listing
+    (:mod:`flats.ingest.all_holds`).
+
     A placement that gives up a drive gap ``s``'s drawing keeps
     (:func:`flats.ingest.quadfit.drive_gap_kept`, a check only the end of the
     chain colours) is taken only where no other is, whatever ``keep`` asks
@@ -394,6 +400,7 @@ def stood_elsewhere(
                     across_sweep=across_sweep, keep_max=keep_max, side_fed=side_fed,
                     way_in=way_in, toward=toward, seen=seen, given=given, accept=accept,
                     other_way=other_way,
+                    take=take, verify_max=verify_max,
                 )
                 if got is not None:
                     return got
@@ -463,6 +470,8 @@ def _stood_listed(
     toward: tuple[Sequence[tuple[float, float, float, float]], float] | None = None,
     seen: list[Any] | None = None,
     given: Sequence[tuple[Any, dict[str, Any]]] | None = None,
+    take: Callable[[Any], bool] | None = None,
+    verify_max: int = VERIFY_MAX,
     accept: Callable[[Any, Any], bool] | None = None,
     other_way: bool = False,
 ) -> Any | None:
@@ -519,12 +528,12 @@ def _stood_listed(
     found.sort(key=lambda r: r[:3])
     if given is not None:
         found = [(False, 0.0, 0.0, at, drawn) for at, drawn in given]
-    # ``keep`` asked in the listing's order, only until VERIFY_MAX are kept:
+    # ``keep`` asked in the listing's order, only until ``verify_max`` are kept:
     # the same placements, in the same order, as asking it of every one.
     asked = kept = barred = 0
     site = side_drive.Site(s)
     for *_, at, drawn in found:
-        if (accept is None and kept >= VERIFY_MAX) or (keep_max is not None and asked >= keep_max) or (
+        if (accept is None and kept >= verify_max) or (keep_max is not None and asked >= keep_max) or (
             toward is not None and barred >= BARRED_MAX
         ):
             if seen is not None:
@@ -556,7 +565,7 @@ def _stood_listed(
             s, at, drawn, lot, terrain, rules=rules, policy=policy, relief=relief,
             step_deg=step_deg, roads=roads, seen=seen, accept=accept,
         )
-        if cand is not None:
+        if cand is not None and (take is None or take(cand)):
             return cand
     return None
 
