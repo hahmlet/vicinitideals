@@ -549,16 +549,19 @@ async def _county_facts(session: Any, email_row: Any, reading: Any, debug_log: l
     from app.services.om_reader import OmNote  # noqa: PLC0415
 
     apn, om_text, address = ocf.reading_inputs(reading)
-    if not apn and not address:
-        return
+    gaps = ocf.missing(reading)
+    if (not apn and not address) or not gaps:
+        return  # nothing to place, or the OM offers every figure: trust it
+    # The tax bill rides along for information when the OM prints its own.
+    want = sorted({*gaps, "assessor_tax"})
     try:
         if web is None:
             async with ocf.Web() as live:
                 found = await ocf.look_up(apn, om_text, address=address, web=live,
-                                          flats=ocf.flats_reader(session))
+                                          flats=ocf.flats_reader(session), want=want)
         else:
             found = await ocf.look_up(apn, om_text, address=address, web=web,
-                                      flats=ocf.flats_reader(session))
+                                      flats=ocf.flats_reader(session), want=want)
     except Exception as exc:
         debug_log.append(f"County records lookup failed: {type(exc).__name__}: {exc}")
         return
@@ -571,6 +574,9 @@ async def _county_facts(session: Any, email_row: Any, reading: Any, debug_log: l
         f = next((x for x in reading.fields if x.key == key and x.state == ocf.STATE), None)
         if f is not None:
             debug_log.append(f"  {key}: {f.printed!r} from the county's records")
+    for fact in getattr(reading, "county_info", None) or []:
+        debug_log.append(f"  {fact.key}: {fact.shown!r} from the county's records, for information only "
+                         "(the OM prints its own)")
     if notes:
         reading.notes = [*reading.notes, *(OmNote(text=t) for t in notes)]
     email_row.reader_notes = [n.as_dict() for n in reading.notes]
@@ -633,6 +639,17 @@ def _persist_om_fields(session: Any, email_row: Any, reading: Any, *,
             source_boxes=[b.as_dict() for b in f.boxes] or None,
         ))
         n += 1
+    if fields is None:
+        # A county figure the OM prints its own of: shown, never pre-filled.
+        from app.services.om_county_facts import INFO, STATE  # noqa: PLC0415
+
+        for fact in getattr(reading, "county_info", None) or []:
+            session.add(EmailDealSuggestion(
+                inbound_email_id=email_row.id, opportunity_id=None, field_path=INFO + fact.key,
+                suggested_value=None, confidence=0.0, source_type=SuggestionSourceType.om_reader.value,
+                printed_value=fact.shown, source_state=STATE, source_quote=fact.quote,
+            ))
+            n += 1
     return n
 
 

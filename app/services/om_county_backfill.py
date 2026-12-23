@@ -4,15 +4,18 @@
 before it (the Topanga: R number printed, no lot size, no tax) are brought
 up to date here, by ``scripts/om_county_facts_backfill.py``:
 
-- the deal's property facts (lot size, year built, building size) that
-  are still empty are filled from the county's figures; one already set is
-  never changed;
-- the OM review page's empty rows get the county's figures, marked as the
-  county's (as a new reading shows them);
-- when the OM printed no assessor's tax and the county's tax bill is
-  found, the deal's one Real Estate Taxes line takes it (Steph 12-14: the
-  deal's tax is the assessor's) -- only while it still holds the amount the
-  OM's statement printed; a line changed by hand is left alone.
+Steph 12-23: "We only look up county figures if the OM doesn't offer them
+and trust the OM if they do." So:
+
+- a deal property fact (lot size, year built, building size) is filled only
+  when the OM printed none and the deal's is still empty;
+- the OM review page's rows the OM left out get the county's figures,
+  marked as the county's (as a new reading shows them);
+- the tax: when the OM printed any tax figure (the assessor's page or a
+  statement tax line) the deal's tax line is never touched, and the
+  county's bill is only shown on the review page for information. When the
+  OM printed no tax at all, the deal's Real Estate Taxes line takes the
+  county's bill, if that line is still empty ($0).
 
 Each change is planned first and described in plain words; nothing is
 written until the caller applies the plan. Calculate is never run.
@@ -23,7 +26,6 @@ from __future__ import annotations
 import json
 from collections.abc import Callable
 from dataclasses import dataclass, field
-from datetime import date
 from decimal import Decimal
 from types import SimpleNamespace
 from typing import Any
@@ -96,10 +98,13 @@ async def plan_email(session: AsyncSession, email_row: Any, *, web: ocf.WebLike,
                 state=r.source_state or "unsourced")
         for k in _READ if (r := by_path.get(k)) is not None and (r.suggested_value or r.printed_value)
     ], lines=[], models=[], notes=[])
-    deal_empty = [k for k, attr in DEAL_FIELDS.items() if getattr(opp, attr) in (None, "")]
-    page_empty = [k for k in ocf.KEYS if om(k) is None]
+    om_tax = om("assessor_tax") is not None or bool(_statement_taxes(rows))
+    om_left_out = [k for k in ocf.KEYS if (not om_tax if k == "assessor_tax" else om(k) is None)]
+    deal_empty = [k for k, attr in DEAL_FIELDS.items()
+                  if k in om_left_out and getattr(opp, attr) in (None, "")]
+    page_empty = [k for k in om_left_out if om(k) is None]
     if not deal_empty and not page_empty:
-        plan.skipped.append("nothing empty")
+        plan.skipped.append("nothing the OM left out is empty")
         return plan
     apn, om_text, address = ocf.reading_inputs(reading)
     apn = apn or opp.apn
@@ -107,8 +112,10 @@ async def plan_email(session: AsyncSession, email_row: Any, *, web: ocf.WebLike,
     if not apn and not address:
         plan.skipped.append("no tax lot number or address to look up")
         return plan
+    # The tax bill rides along: for the deal when the OM printed none, else
+    # for information beside the OM's own.
     found = await ocf.look_up(apn, om_text or (address or ""), address=address, web=web, flats=flats,
-                              want=sorted(set(deal_empty) | set(page_empty)))
+                              want=sorted({*deal_empty, *page_empty, "assessor_tax"}))
     if found is None or not found.facts:
         plan.skipped.append(f"no county figures found for {apn or address!r}")
         return plan
@@ -127,90 +134,88 @@ async def plan_email(session: AsyncSession, email_row: Any, *, web: ocf.WebLike,
 
     for key in page_empty:
         fact = found.facts.get(key)
-        if fact is None:
-            continue
-        stale = by_path.get(key)
-
-        def add_row(key: str = key, fact: ocf.Fact = fact, stale: Any = stale) -> None:
-            if stale is not None:
-                stale.suggested_value = fact.normalized
-                stale.printed_value = fact.shown
-                stale.source_state = ocf.STATE
-                stale.source_quote = fact.quote
-                stale.source_task_id = stale.source_page = stale.source_boxes = None
-                stale.confidence = 0.9
-                return
-            session.add(EmailDealSuggestion(
-                inbound_email_id=email_row.id, opportunity_id=None, field_path=key,
-                suggested_value=fact.normalized, confidence=0.9, source_type="om_reader",
-                printed_value=fact.shown, source_state=ocf.STATE, source_quote=fact.quote))
-
-        plan.changes.append(f"review page {ocf.LABELS[key].lower()}: {fact.shown} ({fact.source})")
-        plan.steps.append(add_row)
+        if fact is not None:
+            _plan_row(session, plan, email_row, key, fact, by_path.get(key), info=False)
 
     tax = found.facts.get("assessor_tax")
-    if tax is not None and "assessor_tax" in page_empty and tax_line:
-        await _plan_tax_line(session, plan, email_row, rows, opp, tax)
+    if tax is None:
+        return plan
+    if om_tax:
+        if by_path.get(ocf.INFO + "assessor_tax") is None:
+            _plan_row(session, plan, email_row, ocf.INFO + "assessor_tax", tax, None, info=True)
+        plan.skipped.append(f"tax line: the OM prints its own tax; kept ({ocf.tax_who(tax)} {tax.shown} "
+                            "shown for information only)")
+    elif tax_line:
+        await _plan_tax_line(session, plan, opp, tax)
     return plan
 
 
-async def _plan_tax_line(session: AsyncSession, plan: Plan, email_row: Any, rows: list[Any], opp: Any,
-                         tax: ocf.Fact) -> None:
-    """The deal's tax line takes the county's tax bill, while untouched."""
+def _statement_taxes(rows: list[Any]) -> list[dict]:
+    """The OM statement's tax lines, as stored on the review page."""
+    out = []
+    for r in rows:
+        if r.field_path.startswith("om_expense_") and (r.suggested_value or r.printed_value):
+            try:
+                v = json.loads(r.suggested_value or r.printed_value)
+            except ValueError:
+                continue
+            if v.get("category") == TAX_CATEGORY:
+                out.append(v)
+    return out
+
+
+def _plan_row(session: AsyncSession, plan: Plan, email_row: Any, path: str, fact: ocf.Fact,
+              stale: Any, *, info: bool) -> None:
+    """A review-page row with the county's figure: pre-filled when the OM
+    left it out, or (``info``) shown beside the OM's own and never used."""
+    from app.models.email_ingest import EmailDealSuggestion  # noqa: PLC0415
+
+    value = None if info else fact.normalized
+
+    def add_row() -> None:
+        if stale is not None:
+            stale.suggested_value = value
+            stale.printed_value = fact.shown
+            stale.source_state = ocf.STATE
+            stale.source_quote = fact.quote
+            stale.source_task_id = stale.source_page = stale.source_boxes = None
+            stale.confidence = 0.9
+            return
+        session.add(EmailDealSuggestion(
+            inbound_email_id=email_row.id, opportunity_id=None, field_path=path,
+            suggested_value=value, confidence=0.0 if info else 0.9, source_type="om_reader",
+            printed_value=fact.shown, source_state=ocf.STATE, source_quote=fact.quote))
+
+    key = path.removeprefix(ocf.INFO)
+    what = "for information only" if info else "filled"
+    plan.changes.append(f"review page {ocf.LABELS[key].lower()} ({what}): {fact.shown} ({fact.source})")
+    plan.steps.append(add_row)
+
+
+async def _plan_tax_line(session: AsyncSession, plan: Plan, opp: Any, tax: ocf.Fact) -> None:
+    """The OM printed no tax at all: the deal's empty tax line takes the bill."""
     from app.models.deal import OperatingExpenseLine  # noqa: PLC0415
     from app.models.project import Project  # noqa: PLC0415
 
     who = ocf.tax_who(tax)
-    statement = []
-    for r in rows:
-        if r.field_path.startswith("om_expense_") and r.suggested_value:
-            try:
-                v = json.loads(r.suggested_value)
-            except ValueError:
-                continue
-            if v.get("category") == TAX_CATEGORY:
-                statement.append((r, v))
-    if len(statement) != 1:
-        plan.skipped.append(f"tax line: the OM's statement has {len(statement)} tax lines; left as is")
-        return
-    row, values = statement[0]
-    printed = Decimal(str(values.get("printed_amount", values["amount"])))
     new = tax.value.quantize(Decimal(1))
     lines = list((await session.execute(
         select(OperatingExpenseLine).join(Project, Project.id == OperatingExpenseLine.project_id)
         .where(Project.opportunity_id == opp.id, OperatingExpenseLine.label == TAX_CATEGORY)
     )).scalars().all())
     if not lines:
-        plan.skipped.append("tax line: the deal has no Real Estate Taxes line")
+        plan.skipped.append(f"tax line: the deal has no Real Estate Taxes line; {who} is {tax.shown}")
         return
-    if abs(printed - new) < 1:
-        plan.skipped.append(f"tax line: the statement's {_money(printed)} already matches {who}")
-        return
-    note = f"Property tax from {who} ({tax.shown}); the OM's statement printed {_money(printed)}."
+    note = f"Property tax from {who} ({tax.shown}); the OM printed no tax."
     for line in lines:
         now = Decimal(str(line.annual_amount or 0))
-        if abs(now - printed) >= 1:
-            plan.skipped.append(f"tax line: {_money(now)} was changed by hand (the OM printed "
-                                f"{_money(printed)}); left alone, {who} is {tax.shown}")
+        if now != 0:
+            plan.skipped.append(f"tax line: holds {_money(now)} already; left alone ({who} is {tax.shown})")
             continue
 
         def set_line(line: Any = line) -> None:
             line.annual_amount = new
             line.notes = "\n".join(x for x in (line.notes, note) if x)
 
-        plan.changes.append(f"deal Real Estate Taxes: {_money(now)} -> {_money(new)} ({who})")
+        plan.changes.append(f"deal Real Estate Taxes: $0 -> {_money(new)} ({who}; the OM printed no tax)")
         plan.steps.append(set_line)
-
-    gap = abs(printed - new) / new
-
-    def set_page(row: Any = row, values: dict = values) -> None:
-        row.suggested_value = row.printed_value = json.dumps({
-            **values, "amount": float(new), "printed_amount": float(printed),
-            "basis": f"{who}; the statement prints {_money(printed)}"})
-        if gap > ocf.ASK:
-            text = (f"Property tax: {who} is {_money(new)} a year and the statement shows {_money(printed)} "
-                    f"({gap * 100:.0f}% apart). The deal uses the county's figure. "
-                    f"(County records, added {date.today().isoformat()}.)")
-            email_row.reader_notes = [*(email_row.reader_notes or []), {"text": text, "pins": []}]
-
-    plan.steps.append(set_page)

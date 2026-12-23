@@ -41,7 +41,9 @@ async def _flats_copy(session):
     await session.flush()
 
 
-async def test_the_topanga_gets_lot_size_and_tax_from_the_county(session):
+async def test_the_topanga_gets_its_lot_size_and_keeps_its_own_tax(session):
+    """Steph 12-23: the OM's statement prints a tax, so the deal keeps it;
+    the county's bill is stored for information only."""
     await _flats_copy(session)
     org, _user = await seed_org(session)
     row = InboundEmail(id=uuid.uuid4(), org_id=org.id, sender_email="s@x.com", subject="Fwd: Topanga",
@@ -54,11 +56,12 @@ async def test_the_topanga_gets_lot_size_and_tax_from_the_county(session):
 
     by = {f.key: f for f in reading.fields}
     assert by["lot_size"].normalized == "5820" and by["lot_size"].state == "county"
-    assert by["assessor_tax"].normalized == "35314"
+    assert by["building_sf"].normalized == "20716"
     assert by["year_built"].state == "boxed"
-    assert [n["text"] for n in row.reader_notes][0] == "Read note."
-    assert row.reader_notes[-1]["text"].startswith("Property tax: Multnomah County's 2026-27 tax bill is $35,314")
+    assert "assessor_tax" not in by
+    assert [n["text"] for n in row.reader_notes] == ["Read note."]
     assert any("FLATS copy 2026-10-01" in line for line in log)
+    assert any("for information only" in line for line in log)
 
     # Stored as the review page reads it: the county's, with its source.
     task._persist_om_fields(session, row, reading)
@@ -70,8 +73,24 @@ async def test_the_topanga_gets_lot_size_and_tax_from_the_county(session):
     assert (lot.suggested_value, lot.printed_value, lot.source_state) == ("5820", "5,820 SF", "county")
     assert lot.source_quote.startswith("Multnomah County's assessor records")
     assert stored["building_sf"].source_quote.startswith("Multnomah County's assessor roll (FLATS'")
-    assert stored["assessor_tax"].source_quote.endswith("searchtext=R143136")
-    assert '"amount": 35314.0' in stored["om_expense_1"].suggested_value
+    assert "assessor_tax" not in stored
+    info = stored["county_info.assessor_tax"]
+    assert (info.suggested_value, info.printed_value) == (None, "$35,314.36")
+    assert info.source_quote.endswith("searchtext=R143136")
+    assert '"amount": 33443.0' in stored["om_expense_1"].suggested_value
+
+
+async def test_an_om_that_offers_every_figure_is_not_looked_up(session):
+    class Never:
+        async def json(self, url, params):  # pragma: no cover - must not be called
+            raise AssertionError("asked")
+
+    reading = _topanga_reading()
+    reading.fields += [OmField(key="lot_size", printed="5,800 SF", normalized="5800", state="boxed"),
+                       OmField(key="building_sf", printed="20,000 SF", normalized="20000", state="boxed")]
+    log: list[str] = []
+    await task._county_facts(session, SimpleNamespace(reader_notes=[]), reading, log, web=Never())
+    assert log == []
 
 
 async def test_a_county_lookup_that_breaks_never_fails_the_reading(session):

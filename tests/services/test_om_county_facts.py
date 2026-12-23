@@ -237,57 +237,81 @@ async def _topanga_found():
 
 
 @pytest.mark.asyncio
-async def test_empty_fields_are_filled_as_the_countys_and_the_tax_line_takes_the_bill():
+async def test_only_what_the_om_leaves_out_is_filled_and_its_tax_line_stays():
+    """Steph 12-23: "trust the OM if they do". The Topanga's statement
+    prints its tax ($33,443): the deal keeps it; the county's $35,314 is
+    kept aside for information only."""
     reading = SimpleNamespace(
         fields=[OmField(key="apn", printed="R143136", normalized="R143136", state="boxed"),
-                OmField(key="year_built", printed="1909", normalized="1909", state="boxed"),
+                OmField(key="year_built", printed="1910", normalized="1910", state="boxed"),
                 OmField(key="lot_size", printed="", normalized=None, state="unsourced")],
         lines=[_tax_line("$33,443")], models=[], notes=[])
+    assert ocf.missing(reading) == ["lot_size", "building_sf"]
     notes = ocf.apply(reading, await _topanga_found())
+    assert notes == []
     by = {f.key: f for f in reading.fields}
-    assert by["year_built"].state == "boxed"  # the OM's own stays
+    assert (by["year_built"].state, by["year_built"].normalized) == ("boxed", "1910")  # the OM's, not 1909
     assert (by["lot_size"].state, by["lot_size"].normalized, by["lot_size"].printed) == ("county", "5820", "5,820 SF")
     assert by["building_sf"].normalized == "20716"
-    tax = by["assessor_tax"]
-    assert (tax.state, tax.normalized) == ("county", "35314")
-    assert ocf.source_of(tax.quote) == {
+    assert "assessor_tax" not in by
+    line = reading.lines[0].values()
+    assert line["amount"] == 33443.0 and "basis" not in line
+    (info,) = reading.county_info
+    assert (info.key, info.shown) == ("assessor_tax", "$35,314.36")
+    assert ocf.source_of(info.quote) == {
         "text": "Multnomah County's tax records: the 2026-27 tax billed, account R143136",
         "url": "https://multcoproptax.com/Property-Search-Subscribed?searchtext=R143136"}
-    line = reading.lines[0].values()
-    assert (line["amount"], line["printed_amount"]) == (35314.0, 33443.0)
-    assert line["basis"] == "Multnomah County's 2026-27 tax bill; the statement prints $33,443"
-    assert notes == ["Property tax: Multnomah County's 2026-27 tax bill is $35,314 a year and the statement "
-                     "shows $33,443 (5% apart). The deal uses the county's figure."]
 
 
 @pytest.mark.asyncio
-async def test_the_oms_own_figure_wins_and_a_big_gap_shows_both():
+async def test_figures_the_om_prints_are_never_replaced_and_ask_nothing():
     reading = SimpleNamespace(
         fields=[OmField(key="lot_size", printed="8,000 SF", normalized="8000", state="boxed"),
                 OmField(key="building_sf", printed="20,500 SF", normalized="20500", state="boxed"),
                 OmField(key="year_built", printed="1925", normalized="1925", state="boxed"),
                 OmField(key="assessor_tax", printed="$30,000", normalized="30000", state="boxed")],
         lines=[], models=[], notes=[])
-    notes = ocf.apply(reading, await _topanga_found())
-    assert all(f.state == "boxed" for f in reading.fields) and len(reading.fields) == 4
-    assert notes == [
-        "Lot size: the OM prints 8,000 SF; Multnomah County's assessor records "
-        "(Portland Maps regional tax lots) show 5,820 SF. The deal uses the OM's figure.",
-        "Year built: the OM prints 1925; Multnomah County's assessor roll "
-        "(FLATS' stored copy of 2026-10-01) show 1909. The deal uses the OM's figure.",
-        "Property tax: the OM prints $30,000; Multnomah County's 2026-27 tax bill is $35,314. "
-        "The deal uses the OM's figure.",
-    ]  # the building's 1% gap is not worth a note
+    assert ocf.missing(reading) == []
+    assert ocf.apply(reading, await _topanga_found()) == []
+    assert [(f.key, f.normalized, f.state) for f in reading.fields] == [
+        ("lot_size", "8000", "boxed"), ("building_sf", "20500", "boxed"),
+        ("year_built", "1925", "boxed"), ("assessor_tax", "30000", "boxed")]
+    assert [f.key for f in reading.county_info] == ["assessor_tax"]
 
 
 @pytest.mark.asyncio
-async def test_a_statement_with_no_tax_line_gets_a_note_not_a_new_line():
+async def test_a_tax_line_in_another_set_of_numbers_counts_as_the_om_printing_tax():
+    alt = SimpleNamespace(n=2, lines=[_tax_line("$31,000")], units=[], notes=[])
+    reading = SimpleNamespace(fields=[], lines=[OmLine(kind="expense", parts=["Insurance", "$9,000", "Insurance"])],
+                              models=[SimpleNamespace(n=1, lines=[], units=[]), alt], notes=[])
+    assert "assessor_tax" not in ocf.missing(reading)
+    ocf.apply(reading, await _topanga_found())
+    assert len(reading.lines) == 1 and len(alt.lines) == 1
+
+
+@pytest.mark.asyncio
+async def test_an_om_with_no_tax_at_all_takes_the_county_bill_as_its_tax_line():
     reading = SimpleNamespace(
-        fields=[], lines=[OmLine(kind="expense", parts=["Insurance", "$9,000", "Insurance"])], models=[], notes=[])
+        fields=[], lines=[OmLine(kind="expense", parts=["Insurance", "$9,000", "Insurance"], state="boxed")],
+        models=[], notes=[])
+    assert ocf.apply(reading, await _topanga_found()) == []
+    tax = {f.key: f for f in reading.fields}["assessor_tax"]
+    assert (tax.state, tax.normalized) == ("county", "35314")
+    added = reading.lines[1]
+    assert added.state == "county" and added.prefill
+    assert added.values() == {"label": "Real Estate Taxes", "amount": 35314.0, "category": "Real Estate Taxes",
+                              "printed_amount": 35314.0,
+                              "basis": "not in the OM: Multnomah County's 2026-27 tax bill"}
+    assert reading.county_info == []
+
+
+@pytest.mark.asyncio
+async def test_no_tax_and_no_statement_is_a_note_to_add_it_by_hand():
+    reading = SimpleNamespace(fields=[], lines=[], models=[], notes=[])
     notes = ocf.apply(reading, await _topanga_found())
-    assert notes == ["Property tax: Multnomah County's 2026-27 tax bill is $35,314 a year; "
-                     "the statement shows no tax line."]
-    assert len(reading.lines) == 1
+    assert notes == ["Property tax: the OM prints none and no operating statement; Multnomah County's "
+                     "2026-27 tax bill is $35,314 a year. Add it to the deal's expenses by hand."]
+    assert reading.lines == []
 
 
 def test_settle_taxes_keeps_its_assessor_wording():

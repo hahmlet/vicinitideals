@@ -63,52 +63,78 @@ async def test_dry_run_plans_and_writes_nothing(session):
         "deal lot size: empty -> 5,820 SF (Multnomah County's assessor records (Portland Maps regional tax lots))",
         "deal building size: empty -> 20,716 SF (Multnomah County's assessor roll "
         "(FLATS' stored copy of 2026-10-01))",
-        "review page lot size: 5,820 SF (Multnomah County's assessor records (Portland Maps regional tax lots))",
-        "review page building size: 20,716 SF (Multnomah County's assessor roll "
+        "review page lot size (filled): 5,820 SF (Multnomah County's assessor records "
+        "(Portland Maps regional tax lots))",
+        "review page building size (filled): 20,716 SF (Multnomah County's assessor roll "
         "(FLATS' stored copy of 2026-10-01))",
-        "review page property tax: $35,314.36 (Multnomah County's tax records: the 2026-27 tax billed, "
-        "account R143136)",
-        "deal Real Estate Taxes: $33,443 -> $35,314 (Multnomah County's 2026-27 tax bill)",
+        "review page property tax (for information only): $35,314.36 (Multnomah County's tax records: "
+        "the 2026-27 tax billed, account R143136)",
     ]
+    assert plan.skipped == ["tax line: the OM prints its own tax; kept (Multnomah County's 2026-27 tax bill "
+                            "$35,314.36 shown for information only)"]
     assert opp.lot_sqft is None and opp.gba_sqft is None
     assert Decimal(str(line.annual_amount)) == Decimal("33443")
 
 
-async def test_applied_fills_the_deal_the_page_and_the_tax_line(session):
+async def test_applied_fills_what_the_om_left_out_and_never_moves_its_tax(session):
+    """The Topanga: tax line stays the OM's $33,443."""
     opp, line, row = await _topanga(session)
     plan = await plan_email(session, row, web=_topanga_web(), flats=_flats)
     plan.apply()
     await session.flush()
     assert Decimal(str(opp.lot_sqft)) == Decimal(5820)
     assert Decimal(str(opp.gba_sqft)) == Decimal(20716)
-    assert opp.year_built == 1909  # already set: untouched
-    assert Decimal(str(line.annual_amount)) == Decimal(35314)
-    assert "Multnomah County's 2026-27 tax bill ($35,314.36)" in line.notes
+    assert opp.year_built == 1909  # the OM printed it: untouched
+    assert Decimal(str(line.annual_amount)) == Decimal("33443") and not line.notes
     rows = {s.field_path: s for s in (await session.execute(
         select(EmailDealSuggestion).where(EmailDealSuggestion.inbound_email_id == row.id))).scalars()}
     assert (rows["lot_size"].source_state, rows["lot_size"].suggested_value) == ("county", "5820")
-    assert rows["assessor_tax"].printed_value == "$35,314.36"
-    shown = json.loads(rows["om_expense_1"].printed_value)
-    assert (shown["amount"], shown["printed_amount"]) == (35314.0, 33443.0)
-    assert row.reader_notes[-1]["text"].startswith("Property tax: Multnomah County's 2026-27 tax bill is $35,314")
+    assert "assessor_tax" not in rows
+    info = rows["county_info.assessor_tax"]
+    assert (info.suggested_value, info.printed_value) == (None, "$35,314.36")
+    assert json.loads(rows["om_expense_1"].suggested_value)["amount"] == 33443.0
+    assert row.reader_notes == []
 
-    # Run again: nothing left to do but compare.
+    # Run again: nothing left to do.
     again = await plan_email(session, row, web=_topanga_web(), flats=_flats)
-    assert again.changes == [] and again.skipped == ["nothing empty"]
+    assert again.changes == [] and again.skipped == ["nothing the OM left out is empty"]
 
 
-async def test_a_tax_line_changed_by_hand_is_left_alone(session):
-    _opp, line, row = await _topanga(session, tax_line_amount="36000")
+async def _no_tax_om(session, amount: str):
+    """An OM that printed no tax at all; the deal's tax line seeded at ``amount``."""
+    opp, line, row = await _topanga(session, tax_line_amount=amount)
+    stmt = (await session.execute(select(EmailDealSuggestion).where(
+        EmailDealSuggestion.inbound_email_id == row.id, EmailDealSuggestion.field_path == "om_expense_1"))).scalar_one()
+    stmt.suggested_value = stmt.printed_value = json.dumps(
+        {"label": "Insurance", "amount": 9000.0, "category": "Insurance"})
+    await session.flush()
+    return opp, line, row
+
+
+async def test_an_om_with_no_tax_puts_the_county_bill_on_the_deals_empty_tax_line(session):
+    _opp, line, row = await _no_tax_om(session, "0")
+    plan = await plan_email(session, row, web=_topanga_web(), flats=_flats)
+    assert "deal Real Estate Taxes: $0 -> $35,314 (Multnomah County's 2026-27 tax bill; the OM printed no tax)" \
+        in plan.changes
+    assert any(c.startswith("review page property tax (filled): $35,314.36") for c in plan.changes)
+    plan.apply()
+    await session.flush()
+    assert Decimal(str(line.annual_amount)) == Decimal(35314)
+    assert "the OM printed no tax" in line.notes
+
+
+async def test_a_tax_line_holding_a_figure_is_left_alone(session):
+    _opp, line, row = await _no_tax_om(session, "36000")
     plan = await plan_email(session, row, web=_topanga_web(), flats=_flats)
     assert not any(c.startswith("deal Real Estate Taxes") for c in plan.changes)
-    assert any("$36,000 was changed by hand" in s for s in plan.skipped)
+    assert any("holds $36,000 already; left alone" in s for s in plan.skipped)
     plan.apply()
     assert Decimal(str(line.annual_amount)) == Decimal("36000")
 
 
 async def test_without_the_tax_line_option_only_the_facts_are_filled(session):
-    _opp, line, row = await _topanga(session)
+    _opp, line, row = await _no_tax_om(session, "0")
     plan = await plan_email(session, row, web=_topanga_web(), flats=_flats, tax_line=False)
     assert not any("Real Estate Taxes" in c for c in plan.changes)
     plan.apply()
-    assert Decimal(str(line.annual_amount)) == Decimal("33443")
+    assert Decimal(str(line.annual_amount)) == Decimal("0")

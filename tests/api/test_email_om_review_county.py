@@ -48,3 +48,23 @@ async def test_county_figures_are_marked_as_the_countys(session):
     row_html = html.split('id="om-row-assessor_tax"')[1].split("</tr>")[0]
     assert ">county records</button>" in row_html
     assert "not found as text on the page" not in row_html
+
+
+@pytest.mark.asyncio
+async def test_a_county_tax_beside_the_oms_own_is_shown_for_information_only(session):
+    _org, user, row = await _seed(session)  # its statement prints Real Estate Taxes $30,398
+    session.add(EmailDealSuggestion(
+        inbound_email_id=row.id, field_path="county_info.assessor_tax", suggested_value=None,
+        source_type="om_reader", printed_value="$35,314.36", source_state="county", confidence=0.0,
+        source_quote="Multnomah County's tax records: the 2026-27 tax billed, account R143136\n"
+                     "https://multcoproptax.com/Property-Search-Subscribed?searchtext=R143136"))
+    await session.commit()
+    resp = await _call(session, user, "GET", f"/ui/deals/email/{row.id}/review",
+                       {f"proforma:{TASK}:file": make_pdf(SAMPLE_OM)})
+    assert resp.status_code == 200, resp.text
+    html = resp.text
+    assert 'name="field_assessor_tax" value=""' in html  # never pre-filled
+    info = html.split('data-testid="om-county-info-assessor_tax"')[1].split("</div>")[0]
+    assert "For information only, not used (the deal keeps the OM's figure): $35,314.36" in info
+    assert 'href="https://multcoproptax.com/Property-Search-Subscribed?searchtext=R143136"' in info
+    assert "$30,398" in html  # the OM's tax line, as printed

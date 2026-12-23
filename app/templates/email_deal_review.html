@@ -181,6 +181,9 @@
             {% if f.basis %}
             <div class="om-basis">The OM prints no figure: {{ f.basis }}.</div>
             {% endif %}
+            {% if f.county_info %}
+            <div class="om-county" data-testid="om-county-info-{{ f.key }}">For information only, not used (the deal keeps the OM's figure): {{ f.county_info.figure }} — {{ f.county_info.text }}{% if f.county_info.url %} (<a href="{{ f.county_info.url }}" target="_blank" rel="noopener noreferrer">open the record</a>){% endif %}.</div>
+            {% endif %}
             {% if f.county %}
             <div class="om-county" data-testid="om-county-{{ f.key }}">Not in the OM: from {{ f.county.text }}{% if f.county.url %} (<a href="{{ f.county.url }}" target="_blank" rel="noopener noreferrer">open the record</a>){% endif %}.</div>
             {% endif %}
@@ -222,6 +225,8 @@
             {% elif ln.state == 'email' %}
             <button type="button" class="email" data-task="" data-page="" data-boxes="[]"
                     data-quote="{{ ln.quote }}" data-label="{{ label }}" onclick="omFromButton(this)">in email</button>
+            {% elif ln.state == 'county' %}
+            <button type="button" class="county" disabled title="Not in the OM: from the county's records">county</button>
             {% elif ln.page %}
             <button type="button" class="quoted" data-task="{{ ln.task_id or '' }}" data-page="{{ ln.page }}"
                     data-boxes="[]" data-quote="{{ ln.quote }}" data-label="{{ label }}"

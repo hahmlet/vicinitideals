@@ -8,7 +8,7 @@ when someone next presses it.
     docker compose exec -T -e PYTHONPATH=/app worker-default python scripts/om_county_facts_backfill.py
     docker compose exec -T -e PYTHONPATH=/app worker-default python scripts/om_county_facts_backfill.py --email <inbound_email_id>
     ... --apply            write the changes
-    ... --no-tax-line      fill the facts but leave every deal's tax line alone
+    ... --no-tax-line      fill the facts but leave every deal's empty tax line alone
 """
 
 from __future__ import annotations

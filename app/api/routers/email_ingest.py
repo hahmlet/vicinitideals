@@ -1015,6 +1015,7 @@ def _om_review_fields(suggestions: list[Any], prefix: str = "") -> list[dict]:
     type in what the OM states and the reader missed. With a set's
     ``prefix`` (``m2.``, 268 slice 3): that set's own fields only.
     """
+    from app.services.om_county_facts import INFO  # noqa: PLC0415
     from app.services.om_county_facts import STATE as COUNTY  # noqa: PLC0415
     from app.services.om_county_facts import source_of  # noqa: PLC0415
     from app.services.om_derived import MARK  # noqa: PLC0415
@@ -1049,6 +1050,9 @@ def _om_review_fields(suggestions: list[Any], prefix: str = "") -> list[dict]:
             "basis": (s.printed_value or "")[len(MARK):] if s is not None and (s.printed_value or "").startswith(MARK) else "",
             # From the county's records, not the OM (om_county_facts): where.
             "county": source_of(s.source_quote) if s is not None and s.source_state == COUNTY else None,
+            # The county's figure beside the OM's own, for information only.
+            "county_info": ({**source_of(info.source_quote), "figure": info.printed_value or ""}
+                            if (info := by_path.get(INFO + spec.key)) is not None and not prefix else None),
         })
     return rows
 

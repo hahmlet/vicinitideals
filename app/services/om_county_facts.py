@@ -22,8 +22,11 @@ leaves empty is filled in, marked as the county's (never the OM's):
   such page the tax is left empty: an estimate is never passed off as the
   assessor's figure.
 
-The OM's own printed figure always wins. When both exist and differ a lot,
-both are shown in a note (as ``om_rent.settle_taxes`` does for the tax).
+Steph 12-23: "We only look up county figures if the OM doesn't offer them
+and trust the OM if they do." A figure the OM prints is never replaced; a
+tax the OM prints anywhere (the assessor's page or a statement's tax line)
+keeps the deal's tax, and the county's bill is at most shown beside it for
+information. Only a tax the OM leaves out entirely goes into the deal.
 
 Nothing here imports anything under ``flats/``: FLATS' rows are read from
 the shared database (``app.models.flats``), read-only.
@@ -44,12 +47,6 @@ from app.services import om_taxlot
 
 #: The reading's fields this fills.
 KEYS = ("lot_size", "year_built", "building_sf", "assessor_tax")
-
-#: Two figures differ "enough to show both" past this share (the tax's 5%).
-ASK = Decimal("0.05")
-
-#: A year built the OM and the county are more than this many years apart on.
-YEAR_ASK = 2
 
 #: ``OmField.state`` (and the stored ``source_state``) of a county figure.
 STATE = "county"
@@ -698,48 +695,73 @@ async def _add_tax(found: Found, web: WebLike) -> None:
 # --- into the reading -----------------------------------------------------------
 
 
-def _om_value(f: Any) -> Decimal | None:
-    return _dec(getattr(f, "normalized", None))
-
-
-def differs(key: str, om: Decimal, county: Decimal) -> bool:
-    """The OM's figure and the county's are far enough apart to show both."""
-    if key == "year_built":
-        return abs(om - county) > YEAR_ASK
-    return abs(om - county) > county * ASK
-
-
-def _shown(key: str, n: Decimal) -> str:
-    if key == "assessor_tax":
-        return f"${n.quantize(Decimal(1)):,}"
-    if key == "year_built":
-        return str(int(n))
-    return _sf(n)
-
-
 def tax_who(fact: Fact) -> str:
     """"Multnomah County's 2026-27 tax bill", from the fact's source."""
     m = re.match(r"^(.*?)'s tax records: the (\S+) tax billed", fact.source)
     return f"{m.group(1)}'s {m.group(2)} tax bill" if m else "the county's tax bill"
 
 
+TAX_CATEGORY = "Real Estate Taxes"
+
+#: Where a county figure shown for information only is stored
+#: (``county_info.assessor_tax``): never pre-filled, never in the deal.
+INFO = "county_info."
+
+
+def _has_value(reading: Any, key: str) -> bool:
+    return any(x.key == key and x.normalized for x in reading.fields)
+
+
+def _tax_lines(lines: Sequence[Any]) -> list[Any]:
+    return [ln for ln in lines if ln.kind == "expense" and (v := ln.values()) and v["category"] == TAX_CATEGORY]
+
+
+def om_prints_tax(reading: Any) -> bool:
+    """The OM offers a property tax figure anywhere: the assessor's page or
+    a tax line in any of its operating statements."""
+    if _has_value(reading, "assessor_tax"):
+        return True
+    lines = list(getattr(reading, "lines", None) or [])
+    for alt in getattr(reading, "models", None) or []:
+        lines += list(getattr(alt, "lines", None) or [])
+    return bool(_tax_lines(lines))
+
+
+def missing(reading: Any) -> list[str]:
+    """The figures the OM leaves out entirely: the only ones looked up
+    (Steph 12-23: "trust the OM if they do")."""
+    return [k for k in KEYS if not (om_prints_tax(reading) if k == "assessor_tax" else _has_value(reading, k))]
+
+
+def _tax_line(fact: Fact) -> Any:
+    from app.services.om_reader import OmLine  # noqa: PLC0415
+
+    amount = fact.value.quantize(Decimal(1))
+    return OmLine(kind="expense", parts=[TAX_CATEGORY, f"${amount:,}", TAX_CATEGORY], state=STATE,
+                  amount_set=float(amount), basis=f"not in the OM: {tax_who(fact)}")
+
+
 def apply(reading: Any, found: Found) -> list[str]:
-    """Fill the reading's empty fields with the county's figures (marked as
-    the county's), compare the rest; the notes to add. The deal's tax line
-    takes a county tax bill as it takes the assessor's (``settle_taxes``)."""
-    from app.services.om_reader import OmField, model_fields  # noqa: PLC0415
-    from app.services.om_rent import settle_taxes  # noqa: PLC0415
+    """Fill what the OM leaves out entirely with the county's figures,
+    marked as the county's; the notes to add.
+
+    Steph 12-23: "We only look up county figures if the OM doesn't offer
+    them and trust the OM if they do." A figure the OM prints is never
+    replaced or moved. A county tax bill beside an OM that prints any tax
+    figure is kept on ``reading.county_info`` to show for information only.
+    Only when the OM prints no tax at all does the county's bill go into the
+    deal: a tax line beside the statement's other expenses.
+    """
+    from app.services.om_reader import OmField  # noqa: PLC0415
 
     notes: list[str] = []
+    info: list[Fact] = []
     for key, fact in found.facts.items():
+        if key == "assessor_tax" and om_prints_tax(reading):
+            info.append(fact)
+            continue
         f = next((x for x in reading.fields if x.key == key), None)
-        om = _om_value(f) if f is not None else None
-        if om is not None:
-            if differs(key, om, fact.value):
-                theirs = (f"{tax_who(fact)} is {_shown(key, fact.value)}" if key == "assessor_tax"
-                          else f"{fact.source} show {_shown(key, fact.value)}")
-                notes.append(f"{LABELS[key]}: the OM prints {_shown(key, om)}; {theirs}. "
-                             "The deal uses the OM's figure.")
+        if f is not None and f.normalized:
             continue
         new = OmField(key=key, printed=fact.shown, state=STATE, quote=fact.quote, normalized=fact.normalized)
         if f is not None:
@@ -748,21 +770,16 @@ def apply(reading: Any, found: Found) -> list[str]:
             reading.fields.append(new)
         if key != "assessor_tax":
             continue
-        who = tax_who(fact)
-        lines = list(getattr(reading, "lines", None) or [])
-        taxes = [ln for ln in lines if ln.kind == "expense" and (v := ln.values())
-                 and v["category"] == "Real Estate Taxes"]
-        amount = f"${fact.value.quantize(Decimal(1)):,}"
-        if len(taxes) == 1:
-            notes += settle_taxes(reading.fields, lines, who=who)
-        elif len(taxes) > 1:
-            notes.append(f"Property tax: {who} is {amount} a year; the statement splits its tax over "
-                         f"{len(taxes)} lines, left as printed.")
-        elif any(ln.kind == "expense" for ln in lines):
-            notes.append(f"Property tax: {who} is {amount} a year; the statement shows no tax line.")
-        for alt in getattr(reading, "models", None) or []:
-            if alt.n != 1:
-                alt.notes += settle_taxes(model_fields(reading.fields, alt), [*alt.units, *alt.lines], who=who)
+        lines = getattr(reading, "lines", None)
+        if lines is not None and any(ln.kind == "expense" for ln in lines):
+            lines.append(_tax_line(fact))
+            for alt in getattr(reading, "models", None) or []:
+                if alt.n != 1 and any(ln.kind == "expense" for ln in alt.lines):
+                    alt.lines.append(_tax_line(fact))
+        else:
+            notes.append(f"Property tax: the OM prints none and no operating statement; {tax_who(fact)} is "
+                         f"${fact.value.quantize(Decimal(1)):,} a year. Add it to the deal's expenses by hand.")
+    reading.county_info = info
     return notes
 
 
