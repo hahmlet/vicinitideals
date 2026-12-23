@@ -86,6 +86,10 @@ Outputs under ``--out``: ``lots.parquet`` (the bridge's columns), ``meta.json``
 (the bridge's, plus ``snapshot_date``, ``normalized``, ``new_zones``, the
 funnel and the counts by reason), ``summary.md``.
 
+**The lot table has to be the one today's rules would write**: the command
+line checks every lot's place, zone and gate first and stops when any differs
+(:mod:`flats.ingest.lot_table`, FOLLOWUPS 356).
+
 Runs on the analysis host::
 
     python -m flats.ingest.assign --normalized data/flats/normalized/2026-09-18 \\
@@ -105,6 +109,7 @@ from pathlib import Path
 from typing import Any, Callable, Iterable
 
 from flats.ingest.institutional import INSTITUTIONAL_USE, ROLL_RED
+from flats.ingest.lot_table import require_current
 from flats.ingest.normalize import GATES, EXCLUDED_COLUMNS
 
 #: The reason on a lot that passed every gate and still has no measurement.
@@ -968,6 +973,10 @@ def main(argv: list[str] | None = None) -> int:
         help="flats.ingest.cemetery's layer (default: the committed one flats/config/cemetery.yaml names)",
     )
     args = ap.parse_args(argv)
+    # Before anything is read: a table older than the rules answers "city not
+    # encoded" for a city we hold (FOLLOWUPS 356).
+    checked = require_current(args.normalized)
+    print(f"lot table current: {checked:,} lots read as today's rules read them", flush=True)
     meta = assign(
         args.normalized,
         args.bridge,
