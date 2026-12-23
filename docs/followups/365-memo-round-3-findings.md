@@ -1,8 +1,9 @@
 # 365. Real-OM round 3 (12-23): findings
 
 **Status:** DONE as a round 12-23 (lane memo-round3, branch `finance/memo-round3`, not pushed).
-One fix committed (below); one question waits on Steph. Stopped after 4 memos: the last two
-(Rio Vista, Chandelle) showed no new problem.
+One fix committed (below); Steph's answer to the one question is built (below). Still open:
+the deals-list E2E against production once the branch is released. Stopped after 4 memos: the
+last two (Rio Vista, Chandelle) showed no new problem.
 
 Four real OMs, each built through the OM review page's Build path with both agency bond
 templates (fixed and variable rate), with the scratch memo runner (specs and reports in the
@@ -55,15 +56,30 @@ aside" bond check fails (no program, no set-aside), and the subordinate bonds' c
 - Powell's OM itself disagrees with its footnotes (utilities $39,380 in the table vs $36,823 in
   the note; advertising and admin labels swapped). The table was used: it adds up to the NOI.
 
-## Question for Steph
+## Answered: when the rent roll and the income statement disagree (Steph 12-23)
 
-1. **When the rent roll and the income statement disagree.** Ford Street's rent roll comes to
-   $531,900 a year at today's rents; its income statement uses $574,020 less a $34,059 "loss to
-   lease", which is $539,961. The deal follows the rent roll, so its income is about $8,000 a
-   year under the statement and its NOI about $6,000 (1.6%) under the OM's. The review page
-   flags the gap ("Rent roll x 12 matches gross rent"). Your "the statement is the truth" rule is
-   applied today only when an OM prints rent ranges.
-   (A) Scale each unit type's rent so they add up to the statement's rent, as for ranges: the
-   deal matches the OM's NOI; the rents per home no longer match the rent roll.
-   (B) Keep the rent roll: more cautious (what tenants pay today); the deal reads a little under
-   the OM, and the review page keeps showing the gap.
+Ford Street's rent roll comes to $531,900 a year at today's rents; its income statement uses
+$574,020 less a $34,059 "loss to lease", which is $539,961. Steph: **"Keep rents the same, add
+the difference in income as an 'other' income line."**
+
+Built (commit `01f83f57d`, `app/services/om_rent.py` `rent_gap`):
+
+- The reader now reads a statement's loss to lease / concessions as its own field
+  (`loss_to_lease`); the EGI, NOI and rent roll checks take it off the rent.
+- After the existing rent rules, each unit type keeps its rent and the statement's rent (less
+  loss to lease) minus the units' rent a year becomes one other-income line, ticked on the
+  review page with where it came from: "Rent difference (statement above the rent roll)", or
+  "Loss to lease (statement below the rent roll)" with a negative amount. No line within the
+  rent roll check's tolerance (0.5% of gross rent), when rents are printed as ranges (their own
+  rule, unchanged), when a unit has no rent at all, or for another set of numbers (fitted to its
+  own rent as before). A vacant unit the statement leaves out keeps its market rent (12-14 rule).
+- The rent roll check then says the difference was added as that line instead of flagging it.
+- The line is not counted as the statement's other income; like other income it is not
+  reduced by vacancy. Applies to new OM reads and builds; existing deals are not changed.
+
+Ford Street through the bond templates: before, deal NOI (month 1 x 12) $357,880 against the
+OM's $372,085; after, $365,941 (both templates; the
+bond sizes up a little with it). The OM's $372,085 is before its $8,250 reserve, so $363,835 the
+deal's way: the deal now reads $2,106 above it, because the statement takes its 5% vacancy on the
+full $574,020 before the loss to lease, while the deal takes 5% on the rent roll's rent and none
+on the difference line (other income is not reduced by vacancy).
