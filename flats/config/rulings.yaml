@@ -11467,3 +11467,40 @@
     - flats/ingest/quadfit.py
     - flats/config/areas/or/state-riparian-near-flagged-lots.geojson
     - scripts/flats_state_riparian_near.py
+
+- id: 2026-12-23-clackamas-corridor-measured
+  kind: ruling
+  date: 2026-12-23
+  scope: {county: clackamas, city: _unincorporated}
+  question: >-
+    A lot in unincorporated Clackamas County within 200 ft of a stream or
+    wetland is held because the county's protected strip can be that wide on
+    steep ground. On gentle ground the strip is 50 ft. Is a lot held where the
+    slope was measured and the strip ends short of it?
+  ruling: >-
+    COORDINATOR CALL 2026-12-23, not a Steph ruling; Steph may overrule. No,
+    in the Oak Lodge district. ZDO 709.02 reaches only a parcel "containing"
+    the protected area, and Table 709-1 sets its width by the slope: 50 ft
+    under 25 percent, 50 ft past the end of steep ground, 200 ft where the
+    steep ground runs 150 ft. The slope is read off the 1 m ground model from
+    the water toward the lot in 25 ft steps, more cautiously than the code
+    asks, every water treated as the higher class and every stream line and
+    mapped wetland edge given 25 ft for where the real edge may be, and the
+    lot must stand 10 ft clear of the widest strip found and off the state's
+    100 ft from the same water. A lot inside Clackamas County Service District
+    No. 1 keeps the flag whatever the slope: the county chapter does not apply
+    there and the district's own standards ask for a boundary verification
+    within 200 ft of water next door. So does a lot in a district whose
+    boundary is not held.
+    The county's own mapped area and every flood, habitat and wetland flag are
+    untouched.
+  effect: >-
+    flats.ingest.stream_corridor.released drops the five clackamas_wqra_*
+    stream and wetland flags (never clackamas_wqra) from a lot the file shows
+    measured with gap_ft of 10 or more and state_gap_ft above 0.
+  source: coordinator brief permit-measured-349 2026-12-23 (sizer-greens-3 item 5)
+  encoded_in:
+    - flats/ingest/stream_corridor.py
+    - flats/ingest/quadfit.py
+    - flats/config/areas/or/clackamas/_unincorporated/zdo-709-corridors-measured.geojson
+    - scripts/flats_clackamas_wqra_measured.py

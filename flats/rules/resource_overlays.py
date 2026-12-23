@@ -216,6 +216,9 @@ PERMITS: tuple[Permit, ...] = (
     # slope beside it are not measured; a stream line, being the channel's
     # centre, carries a 25 ft coordinator margin on top. Natural lakes
     # (709.02(3)) joined on 2026-11-30 (clack-709-nhd). A closer look only.
+    # In the Oak Lodge district the slope is measured toward each lot, and one
+    # clear of the measured corridor is let go (flats.ingest.stream_corridor,
+    # FOLLOWUPS 349, 2026-12-23).
     *(
         Permit(
             key,
@@ -225,7 +228,7 @@ PERMITS: tuple[Permit, ...] = (
             "ZDO 709.02 (the district is every parcel holding a WQRA; the text, not the WQRA Map, "
             "sets its boundary, and 'there may be WQRAs not shown on the WQRA Map'); Table 709-1 "
             "(a corridor of 15 to 200 ft from the edge of bankfull stage or a wetland's delineated "
-            "edge by the resource's class and the slope beside it, neither measured here); 709.06 (a construction management "
+            "edge by the resource's class and the slope beside it, not measured to clear this lot); 709.06 (a construction management "
             "plan, WQRA Boundary Verification, and a WQRA Development Permit in the WQRA)",
         )
         for key, reach, source in (

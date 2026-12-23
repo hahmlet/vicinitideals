@@ -274,6 +274,7 @@ from flats.ingest import (
     porch,
     side_drive,
     stair_slide,
+    stream_corridor,
     stream_setback,
     strip_lines,
     washington_streams,
@@ -1849,6 +1850,8 @@ RELEASES: dict[str, Callable[[Mapping[str, Any]], bool]] = {
     "clackamas_hca": lambda row: clackamas_hca_released(row),
     "gladstone_hca": lambda row: gladstone_hca_released(row),
     "washington_habitat": lambda row: washington_habitat_released(row),
+    # Clackamas County's stream corridors, their width measured (FOLLOWUPS 349).
+    **{key: stream_corridor.released for key in stream_corridor.KEYS},
 }
 
 
