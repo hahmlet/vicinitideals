@@ -27,7 +27,6 @@ from shapely import affinity
 from flats.geom import door_far
 from flats.ingest.quadfit import (
     _BAND_FT,
-    DOOR_DRAWN_SLACK_DEG,
     DOOR_LINE_MIN_FT,
     _doors_face_a_street,
     drawn_door_turned,
@@ -60,7 +59,7 @@ def _pts(line):
 def _far(drawing, *, lines=(QUEEN, LINWOOD), lot=W02_LOT, angle=45.0, streets=(QUEEN, LINWOOD)) -> bool:
     return door_far.faces(
         drawing, streets, [_pts(ln) for ln in lines], shapely.Polygon(lot),
-        angle + DOOR_DRAWN_SLACK_DEG, DOOR_LINE_MIN_FT, _BAND_FT,
+        angle, DOOR_LINE_MIN_FT, _BAND_FT,
     )
 
 
@@ -190,7 +189,7 @@ def test_a_street_the_wall_only_lines_up_with_is_not_faced() -> None:
 def test_a_wall_past_the_printed_angle_is_not_facing() -> None:
     turned = shapely.Polygon(W02_POD)
     lot = [(-300, -300), (400, -300), (400, 400), (-300, 400)]
-    for deg, faces in ((40.0, True), (60.0, False)):
+    for deg, faces in ((44.0, True), (46.0, False)):
         ring = list(affinity.rotate(turned, deg, origin="centroid").exterior.coords)
         # Its front wall named by Linwood Ave alone, long enough to be in
         # front of the wall however it turns.

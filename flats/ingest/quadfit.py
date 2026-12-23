@@ -4993,7 +4993,8 @@ def drawn_doors_far(s: "Screened") -> bool:
     prints no distance and names no one street
     (:func:`flats.geom.door_far.faces`; FOLLOWUPS 367). Read only on the plan
     finally kept (:func:`entrance_drawn_checked`): every search for another
-    spot still wants the doors by the street."""
+    spot still wants the doors by the street. No slack on the printed angle
+    (:data:`DOOR_DRAWN_SLACK_DEG`): nothing but the drawing vouches here."""
     drawing, limit = s.drawing, door_limit(s.rules, s.design)
     here = s.screened_on or s.lot
     if (
@@ -5013,7 +5014,7 @@ def drawn_doors_far(s: "Screened") -> bool:
         (*_street_lines(here), *_side_street_lines(here)),
         (*(((x1, y1), (x2, y2)) for x1, y1, x2, y2 in lines), *runs),
         here.lot_geom,
-        limit + DOOR_DRAWN_SLACK_DEG,
+        limit,
         DOOR_LINE_MIN_FT,
         _BAND_FT,
     )
