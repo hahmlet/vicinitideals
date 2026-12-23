@@ -1,0 +1,371 @@
+"""Another layout for a plan held on a parking cap alone (FOLLOWUPS 345).
+
+Three kinds of rule cap where a plan's parking may stand and not how much of
+it there is: the share of a street's frontage it may face, a ceiling on that
+in feet (Oregon City 17.16.060.D.1), and the share of a street yard vehicle
+area may take (Portland 33.266.120.C.1.b). A lot misses one only where every
+layout does; the fit lists one layout for each way the building stands, its
+court the room's whole width behind the building and its lane, where it has
+one, across the building's street end. rel28's read found 69 lots RED on such
+a cap with a layout nobody had drawn.
+
+This draws them: the building anywhere the envelope lets it stand, square to
+a street or as the fit turned it; the court, exactly as long as its row of
+stalls needs, against any of its four walls and slid along that wall, no
+nearer a street the code keeps parking behind than the building is; and its
+way in, one of two:
+
+* a straight drive out of the court's end, along its aisle, to a street the
+  code lets the drive use (:func:`flats.ingest.side_drive.proved`);
+* a lane past the building's end into a court behind it, straight out to such
+  a street (:func:`flats.ingest.side_drive.lane_proved`): the plan every lot
+  with one street has, which a corner whose code names the side street was
+  never offered with the building along that street.
+
+Each court was seen to turn a car fed that way (:func:`flats.score.paper.
+court_across`), so no court nobody drove is drawn.
+
+Only shapes here: the caller says which cap must clear, reads the doors, and
+puts each plan through the whole chain (:func:`flats.ingest.quadfit.
+cap_layout_placed`).
+"""
+
+from __future__ import annotations
+
+import dataclasses
+import math
+from collections.abc import Callable, Iterator, Sequence
+from typing import Any
+
+import numpy as np
+import shapely
+from shapely import affinity
+from shapely.geometry import MultiLineString, Polygon
+
+from flats.geom.street_class import FRONT_ACCESS
+from flats.ingest import pdx_behind, side_drive
+from flats.score.paper import alley_fed, court_across, court_depth
+from flats.score.turns import AS_DRAWN
+
+Line = tuple[float, float, float, float]
+
+#: How far off the wall the court may stand, feet past the standoff its own
+#: depth already holds.
+BACK_FT = (0.0, 6.0, 14.0)
+#: Steps the court is slid along the wall in, feet.
+SLIDE_FT = 6.0
+#: The least of the wall the court must stand against, feet: the readers of a
+#: drawn court take the axis the two overlap on as the wall's
+#: (:func:`flats.ingest.side_drive._frame`).
+AGAINST_FT = 12.0
+#: How much nearer a street than the building a court may stand, feet: the
+#: drawing's rounding.
+AHEAD_FT = 0.1
+#: A court facing more of a street than its cap by this share of the cap is
+#: not asked about: the estimate here reads a street as one straight line.
+FACED_SPARE = 1.15
+#: A street within this of a drive's own direction runs beside it, degrees.
+BESIDE_DEG = 25.0
+#: Placements whose drive is looked for, at most, per screen of a lot.
+DRIVES_MAX = 600
+
+
+@dataclasses.dataclass(frozen=True)
+class Street:
+    """One street of the lot, its ``lines``, and what binds parking there:
+    ``behind``, the code keeps it behind the building; ``share_pct`` and
+    ``run_ft``, the caps on what of it the parking may face."""
+
+    lines: tuple[Line, ...]
+    behind: bool = False
+    share_pct: float | None = None
+    run_ft: float | None = None
+
+
+def _longest(lines: Sequence[Line]) -> Line:
+    return max(lines, key=lambda ln: math.hypot(ln[2] - ln[0], ln[3] - ln[1]))
+
+
+@dataclasses.dataclass(frozen=True)
+class Court:
+    """A court a car was seen to use: how far it runs along the aisle, how
+    deep it stands off the building, the fix that turns the car in it, and
+    how wide a lane feeds it; 0.0 where a drive meets its end."""
+
+    along: float
+    deep: float
+    fix: Any
+    lane_ft: float = 0.0
+
+
+@dataclasses.dataclass(frozen=True)
+class Spot:
+    """A placement: the building and the court, and the lane past the
+    building's end where there is one, in the placement's own frame."""
+
+    place: pdx_behind.Place
+    lane: tuple[float, float, float, float] | None = None
+
+    def rings(self) -> tuple[Any, ...]:
+        """The building, the court and the lane (or None), as drawn rings."""
+        lane = None if self.lane is None else affinity.rotate(shapely.box(*self.lane), self.place.turn, origin=(0.0, 0.0))
+        return (*map(pdx_behind._ring, self.place.shapes()), None if lane is None else pdx_behind._ring(lane))
+
+
+@dataclasses.dataclass(frozen=True)
+class Found:
+    """What :func:`candidates` lists, best first, and whether that is every
+    placement there is on its steps: False where more than
+    :data:`DRIVES_MAX` were, and where nothing could be laid out at all (an
+    alley's court, a turn nobody saw a car make, a street the code does not
+    name, a city that spaces its drives and no distances measured)."""
+
+    spots: tuple[Spot, ...] = ()
+    whole: bool = True
+
+
+def courts(s: Any) -> list[Court]:
+    """The courts a car was seen to use, fed at the end and off a lane, least
+    paving first of each; none where the code sends the car to an alley (its
+    court is another plan) or names no street for the drive."""
+    alley = s.lot.facts.alley
+    if s.lot.facts.alley_at_rear or alley_fed(s.rules, alley) or not side_drive.named_lines(s):
+        return []
+    held = s.rules.values.get("corner_access_street")
+    # A front measured the lowest-classed street feeds a court's end as a side
+    # street does; the fed end is read off the code's own word for it.
+    rules = s.rules if held is None or held.value != FRONT_ACCESS else dataclasses.replace(
+        s.rules, values={**s.rules.values, "corner_access_street": dataclasses.replace(held, value=held.shadowed)}
+    )
+    out: list[Court] = []
+    for corner in (True, False):
+        base = court_across(s.design, rules, alley, corner=corner)
+        if base.turns is not True or not base.stalls or bool(base.lane_ft) is corner:
+            continue
+        got: dict[tuple[float, float], Court] = {}
+        for fix in base.fixes or (AS_DRAWN,):
+            across = court_across(s.design, rules, alley, corner=corner, fix=fix)
+            deep = court_depth(s.design, rules, alley, corner=corner, fix=fix)[0]
+            along = max(across.width_ft, across.lane_ft)
+            if deep > 0:
+                got.setdefault((along, deep), Court(along, deep, fix, across.lane_ft))
+        out += sorted(got.values(), key=lambda c: c.along * c.deep)
+    return out
+
+
+def _slides(wall: float, along: float) -> list[float]:
+    """Where the court may begin along a wall ``wall`` feet long, from the
+    wall's own start: flush with either end, centred, and every few feet."""
+    lo, hi = AGAINST_FT - along, wall - AGAINST_FT
+    if hi < lo:
+        return []
+    at = {0.0, wall - along, (wall - along) / 2.0, *np.arange(lo, hi, SLIDE_FT).tolist(), hi}
+    return sorted(round(v, 3) for v in at if lo <= v <= hi)
+
+
+def _span(xs: np.ndarray, ys: np.ndarray, line: Line, way: np.ndarray) -> tuple[np.ndarray, ...]:
+    """Of rectangles given by their corners: how near ``line``'s own direction
+    each stands, square to it, and from where to where along it."""
+    x1, y1, x2, y2 = line
+    long = math.hypot(x2 - x1, y2 - y1)
+    ux, uy = (x2 - x1) / long, (y2 - y1) / long
+    out = ((ys - y1) * ux - (xs - x1) * uy) * way[:, None]
+    along = (xs - x1) * ux + (ys - y1) * uy
+    return out.min(-1), along.min(-1), along.max(-1)
+
+
+def _heads(named: Sequence[Line], turn: float) -> tuple[bool, bool]:
+    """Whether a drive along x, and one along y, of a frame turned ``turn``
+    degrees could cross a line of ``named``: one it does not run beside."""
+    off = [abs((math.degrees(math.atan2(y2 - y1, x2 - x1)) - turn + 90.0) % 180.0 - 90.0) for x1, y1, x2, y2 in named]
+    return any(d > BESIDE_DEG for d in off), any(d < 90.0 - BESIDE_DEG for d in off)
+
+
+def candidates(
+    s: Any,
+    streets: Sequence[Street],
+    front_max_ft: float | None,
+    ground: Any = None,
+    named: Sequence[Line] | None = None,
+) -> Found:
+    """The placements that could keep every cap, by an estimate that reads
+    each street as its longest line: best first, taken in turn from each way
+    of standing the two (the frame, the building's turn, the wall, the way
+    in). ``ground`` is where a court may stand past the envelope (the rear
+    yard, :class:`flats.fit.rectangle.Fitter`'s), ``named`` the street lines a
+    drive may cross where not :func:`flats.ingest.side_drive.named_lines`'s."""
+    env = None if s.envelope is None else s.envelope.geom
+    ring = (s.drawing or {}).get("building")
+    found = courts(s)
+    if env is None or env.is_empty or not ring or not streets or not found or s.lot.lot_geom is None:
+        return Found(whole=False)
+    if side_drive.Site(s).spaced and not s.lot.driveway_spacing_at:
+        return Found(whole=False)
+    env = env if env.is_valid else env.buffer(0)
+    # The ground the court of the plan already drawn takes is ground it may.
+    parked = (s.drawing or {}).get("court")
+    lot = s.lot.lot_geom.buffer(0)
+    paving = shapely.union_all([
+        env, *([] if ground is None else [ground.buffer(0)]),
+        *([Polygon(parked).buffer(0)] if parked and len(parked) >= 4 else []),
+    ]).intersection(lot)
+    lines = tuple(ln for st in streets for ln in st.lines)
+    if not any(math.hypot(ln[2] - ln[0], ln[3] - ln[1]) > 1.0 for ln in lines):
+        return Found(whole=False)
+    named = [ln for ln in (side_drive.named_lines(s) if named is None else named) if math.hypot(ln[2] - ln[0], ln[3] - ln[1]) >= side_drive._width(s)]
+    (ax, ay), (bx, by), (cx, cy) = (p[:2] for p in ring[:3])
+    a, b = math.hypot(bx - ax, by - ay), math.hypot(cx - bx, cy - by)
+    here = Polygon(ring).centroid
+    groups: list[list[Spot]] = []
+    for turn in pdx_behind._bearings(s, lines):
+        c, n = math.cos(math.radians(-turn)), math.sin(math.radians(-turn))
+        heads = _heads(named, turn)
+
+        def seg(ln: Line, c: float = c, n: float = n) -> Line:
+            x1, y1, x2, y2 = ln
+            return c * x1 - n * y1, n * x1 + c * y1, c * x2 - n * y2, n * x2 + c * y2
+
+        def turned(geom: Any, turn: float = turn) -> Any:
+            got = affinity.rotate(geom, -turn, origin=(0.0, 0.0)).buffer(pdx_behind.TOL_FT, join_style="mitre")
+            shapely.prepare(got)
+            return got
+
+        x_lo, y_lo, x_hi, y_hi = affinity.rotate(env, -turn, origin=(0.0, 0.0)).bounds
+        land, pave, whole = turned(env), turned(paving), turned(lot)
+        front = MultiLineString([[p[:2], p[2:]] for p in map(seg, lines)])
+        framed = [(st, seg(_longest(st.lines)), sum(math.hypot(q[2] - q[0], q[3] - q[1]) for q in st.lines)) for st in streets]
+        home = affinity.rotate(here, -turn, origin=(0.0, 0.0))
+        for wide, deep in ((a, b), (b, a)):
+            span = max(x_hi - x_lo - wide, 0.0) * max(y_hi - y_lo - deep, 0.0)
+            step = max(pdx_behind.STEP_FT, math.sqrt(span / pdx_behind.PLACES_MAX))
+            xs, ys = pdx_behind._spots(x_lo, x_hi - wide, step), pdx_behind._spots(y_lo, y_hi - deep, step)
+            if not len(xs) or not len(ys):
+                continue
+            gx, gy = (g.ravel() for g in np.meshgrid(xs, ys))
+            boxes = shapely.box(gx, gy, gx + wide, gy + deep)
+            near = shapely.distance(front, boxes)
+            on = shapely.covers(land, boxes)
+            if front_max_ft is not None:
+                on &= near <= front_max_ft
+            gx, gy, near = gx[on], gy[on], near[on]
+            if not len(gx):
+                continue
+            moved = np.hypot(gx + wide / 2 - home.x, gy + deep / 2 - home.y)
+            corners = pdx_behind._corners(gx, gy, gx + wide, gy + deep)
+            stands = []
+            for st, line, length in framed:
+                x1, y1, x2, y2 = line
+                mid = (gy + deep / 2 - y1) * (x2 - x1) - (gx + wide / 2 - x1) * (y2 - y1)
+                way = np.where(mid < 0, -1.0, 1.0)
+                stands.append((st, line, length, way, _span(*corners, line, way)))
+
+            def keeps(x0: Any, y0: Any, x1: Any, y1: Any, at: np.ndarray) -> np.ndarray:
+                """Of the courts these are, which stand behind the building
+                where they must and face no more of a street than its cap."""
+                cxs, cys = pdx_behind._corners(x0, y0, x1, y1)
+                ok = np.ones(len(at), dtype=bool)
+                for st, line, length, way, (b_out, b_lo, b_hi) in stands:  # noqa: B023
+                    c_out, c_lo, c_hi = _span(cxs, cys, line, way[at])
+                    ahead = c_out < b_out[at] - AHEAD_FT
+                    if st.behind:
+                        ok &= ~ahead
+                    # What of the court the building does not stand in front of.
+                    hid = np.clip(np.minimum(c_hi, b_hi[at]) - np.maximum(c_lo, b_lo[at]), 0.0, None)
+                    faced = np.where(ahead, c_hi - c_lo, c_hi - c_lo - hid)
+                    if st.share_pct is not None:
+                        ok &= faced <= st.share_pct / 100.0 * length * FACED_SPARE
+                    if st.run_ft is not None:
+                        ok &= faced <= st.run_ft * FACED_SPARE
+                return ok
+
+            for flat in (True, False):
+                for up in (True, False):
+                    fed: list[Spot] = []
+                    laned: list[Spot] = []
+                    for court in found:
+                        lane = court.lane_ft
+                        # A drive off the end runs along the wall, a lane square to it.
+                        if not heads[flat if lane else not flat]:
+                            continue
+                        cw, ch = (court.along, court.deep) if flat else (court.deep, court.along)
+                        wall = wide if flat else deep
+                        # The lane past either end of the wall, the court begun
+                        # at the lane's own outer edge.
+                        slides = _slides(wall, court.along) if not lane else [-lane, wall + lane - court.along]
+                        for back in BACK_FT:
+                            for k, slide in enumerate(slides):
+                                if flat:
+                                    x0, y0 = gx + slide, (gy + deep + back if up else gy - back - ch)
+                                else:
+                                    x0, y0 = (gx + wide + back if up else gx - back - cw), gy + slide
+                                on = shapely.covers(pave, shapely.box(x0, y0, x0 + cw, y0 + ch))
+                                ways = None
+                                if lane:
+                                    edge = -lane if k == 0 else wall
+                                    if flat:
+                                        ways = (gx + edge, gy if up else gy - back, gx + edge + lane, gy + deep + (back if up else 0.0))
+                                    else:
+                                        ways = (gx if up else gx - back, gy + edge, gx + wide + (back if up else 0.0), gy + edge + lane)
+                                    ways = np.broadcast_arrays(*ways)
+                                    on &= shapely.covers(whole, shapely.box(*ways))
+                                at = np.flatnonzero(on)
+                                if not len(at):
+                                    continue
+                                ok = keeps(x0[at], y0[at], x0[at] + cw, y0[at] + ch, at)
+                                for i in at[ok]:
+                                    spot = Spot(
+                                        pdx_behind.Place(
+                                            float(near[i]) + float(moved[i]) / 4.0 + back + (court.along * court.deep) / 200.0, turn,
+                                            (float(gx[i]), float(gy[i]), float(gx[i]) + wide, float(gy[i]) + deep),
+                                            (float(x0[i]), float(y0[i]), float(x0[i]) + cw, float(y0[i]) + ch), court.fix,
+                                        ),
+                                        None if ways is None else tuple(float(w[i]) for w in ways),  # type: ignore[arg-type]
+                                    )
+                                    (laned if lane else fed).append(spot)
+                    for group in (fed, laned):
+                        if group:
+                            groups.append(sorted(group, key=lambda p: p.place.rank))
+    whole = sum(map(len, groups)) <= DRIVES_MAX
+    if not whole:
+        share = max(2, DRIVES_MAX // len(groups))
+        groups = [pdx_behind._spread(g, share) if len(g) > share else g for g in groups]
+    out: list[Spot] = []
+    for i in range(max((len(g) for g in groups), default=0)):
+        out += [g[i] for g in groups if i < len(g)]
+    return Found(tuple(out[:DRIVES_MAX]), whole)
+
+
+def plans(
+    s: Any, spots: Sequence[Spot], keep: Callable[[Any, dict[str, Any]], bool]
+) -> Iterator[tuple[Any, dict[str, Any]]]:
+    """Those of ``spots`` (:func:`candidates`) that can be drawn, ``(at,
+    drawing)``: the way in proven, the caller's ``keep`` met on the drawing
+    itself, and the ground and the outdoor square the zone asks left by it."""
+    base = {k: v for k, v in s.drawing.items() if k not in ("lane", side_drive.KEY, "tight", "court_shape")}
+    site = side_drive.Site(s)
+    need = s.rules.get("open_space_min_dimension_ft")
+    for spot in spots:
+        ring, court, lane = spot.rings()
+        plan = {**base, "fits": True, "room": ring, "building": ring, "lane": lane, "court": court}
+        drawn = side_drive.proved(s, plan, site) if lane is None else (
+            plan if side_drive.lane_proved(s, plan, site) else None
+        )
+        if drawn is None:
+            continue
+        fix = spot.place.fix
+        fit = dataclasses.replace(s.fit, court_fix=tuple(fix) if any(fix) else None)
+        at = dataclasses.replace(s, fit=fit, drawing=drawn)
+        if not keep(at, drawn):
+            continue
+        building = Polygon(ring)
+        vehicles = shapely.union_all([Polygon(court), Polygon(drawn[side_drive.KEY] if lane is None else lane)])
+        if not pdx_behind.ground_left(at, building, vehicles):
+            continue
+        if need is not None:
+            square = pdx_behind.outdoor_square_ft(at, (building, vehicles))
+            if not isinstance(need, (int, float)) or square is None or square < need:
+                continue
+        yield at, drawn
+
+
+__all__ = ["Court", "Found", "Spot", "Street", "candidates", "courts", "plans"]

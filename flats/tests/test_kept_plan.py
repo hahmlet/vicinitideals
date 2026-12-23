@@ -282,8 +282,10 @@ def test_a_plan_that_waited_is_stood_elsewhere(corpus, monkeypatch) -> None:  # 
     assert not asked
     got = q.frontage_placed(q.cap_deferred(over, **_policies()), over.lot, fitter, None, **how)
     # Asked for one clear of the cap, then for one the measuring cannot say
-    # misses it.
-    assert len(asked) == 2 and q._frontage_missed(got.signed)
+    # misses it; then for another layout, which this row, with no driveway
+    # spacing read, cannot be drawn: a question (FOLLOWUPS 345).
+    assert len(asked) == 2 and got.facts.cap_layout_untried
+    assert got.signed.colour is flag_plan.Colour.yellow and not got.signed.binds
 
 
 def test_a_plan_that_waited_and_misses_the_hose_too_is_stood_elsewhere(corpus, monkeypatch) -> None:  # noqa: F811
@@ -333,15 +335,19 @@ def test_a_share_the_measuring_cannot_settle_is_a_question_not_a_miss(corpus, mo
     against the half. The check reads that as a question, so a plan standing
     there is YELLOW and the lot is not RED on the 50.6 of another spot."""
     s = _over_the_cap(corpus)
-    for run, most, clear, unsaid in ((38.0, 39.0, True, True), (39.0, 41.0, False, True), (41.0, 43.0, False, False)):
+    for run, most, clear, unsaid, verdict in (
+        (38.0, 39.0, True, True, Verdict.passes), (39.0, 41.0, False, True, Verdict.tolerated),
+        # Over by one look of the grid is a question too (FOLLOWUPS 345), by more a miss.
+        (41.0, 43.0, False, False, Verdict.tolerated), (41.5, 43.0, False, False, Verdict.fails),
+    ):
         facts = dataclasses.replace(
             s.facts, parking_frontage_share_pct=10.0, parking_frontage_run_ft=run,
             parking_frontage_share_most_pct=11.0, parking_frontage_run_most_ft=most,
         )
         monkeypatch.setattr(q, "kept_facts", lambda s, _f=facts: _f)
         assert (q._frontage_clear(s, s.drawing), q._frontage_unsaid(s, s.drawing)) == (clear, unsaid)
-        verdict = check(q._rescreened(s, facts, **_policies()).signed, "parking_frontage_width").verdict
-        assert verdict is (Verdict.passes if clear else Verdict.tolerated if unsaid else Verdict.fails)
+        got = check(q._rescreened(s, facts, **_policies()).signed, "parking_frontage_width").verdict
+        assert got is verdict
 
 
 def test_a_corner_plan_too_close_to_say_is_stood_elsewhere(corpus, monkeypatch) -> None:  # noqa: F811
@@ -367,8 +373,10 @@ def test_a_corner_plan_too_close_to_say_is_stood_elsewhere(corpus, monkeypatch) 
         got = q.frontage_placed(close, close.lot, SimpleNamespace(), None, **how)
         # A court off the side street is moved too, on a drive proven to it.
         assert asked == [True] * tried, share
-        # Nowhere else found: the plan keeps the question, or the miss.
-        assert got.facts == facts
+        # Nowhere else found: the plan keeps the question, or the miss, held
+        # where another layout could not be tried (no driveway spacing on this
+        # row, FOLLOWUPS 345).
+        assert got.facts == dataclasses.replace(facts, cap_layout_untried=share == 55.0)
 
 
 def test_a_cap_miss_does_not_keep_the_strips_other_readings_from_a_one_street_lot(

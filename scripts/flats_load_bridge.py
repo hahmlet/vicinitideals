@@ -105,7 +105,7 @@ from flats.encode.port_quadfit import COUNTY, layer_id_for  # noqa: E402
 from flats.geom.alley import ALLEY_CLASS, _lines, cover_stretches, decode_cover  # noqa: E402
 from flats.ingest import lot_best  # noqa: E402
 from flats.ingest import lot_prices  # noqa: E402
-from flats.ingest import lot_works_as  # noqa: E402
+from flats.ingest import finished_forms, lot_works_as  # noqa: E402
 from flats.ingest import strip_lines  # noqa: E402
 from flats.ingest.checks import blocking, snapshot_checks, warnings  # noqa: E402
 from flats.rules.loader import CONFIG_ROOT as RULES_ROOT  # noqa: E402
@@ -642,7 +642,11 @@ def result_checks(row: dict[str, Any]) -> dict[str, Any]:
     # written before the bridge screened both, and on a synthetic row.
     forms = _clean(row.get("forms"))
     if isinstance(forms, str) and forms:
-        checks["forms"] = json.loads(forms)
+        # As the row's finished colour leaves it: a hold put on after the
+        # screen, or a row carried from an older run (FOLLOWUPS 364).
+        checks["forms"] = finished_forms.finished(
+            json.loads(forms), colour, checks["binds"], checks["flags"]
+        ) if checks.get("colour") else json.loads(forms)
     # The flag-lot shape reading (flats.geom.flag_lot.shape_record, FOLLOWUPS
     # 247): the kind, the test that settled it, the pole and the body. Absent
     # from a bridge run written before the bridge kept it, and on a lot no

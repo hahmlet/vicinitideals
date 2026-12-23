@@ -347,6 +347,7 @@ def test_a_plan_a_late_step_moves_is_measured_where_it_ends_up(monkeypatch, scre
     assert got.drawing["building"][0][0] == pytest.approx(stays.drawing["building"][0][0] - 500)
     for x in (got.screening, got.signed):
         assert (CLOSER_LOOK_RESOURCE in x.reasons) is held
-    worn = got.forms[got.forms["kept"]]
+    forms = quadfit.finished_forms(got)
+    worn = forms[forms["kept"]]
     assert worn["colour"] == got.signed.colour.value
     assert any(f["code"] == "RESOURCE-PERMIT" for f in worn.get("flags", ())) is held

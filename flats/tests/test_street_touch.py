@@ -21,6 +21,7 @@ import shapely
 from flats.designs.model import load_catalog
 from flats.encode.load import load_trusted
 from flats.fit.frontage import side_street_takes_drive
+from flats.geom import front_line
 from flats.geom.edges import Edge, EdgeClass, LotEdges, Tier, bearing_deg
 from flats.ingest.quadfit import lot_from_row, screen_lot
 from flats.score import relief, slack
@@ -117,7 +118,12 @@ def screened():
             rules=corpus, policy=policy, relief=rel, step_deg=30.0,
         )
 
-    return run(WHOLE, 63.8), run(CUT, 39.0)
+    # As the old edges were read: fronting the north-east street alone. The
+    # two streets' lines, 33 and 31 ft, now name no front (FOLLOWUPS 361).
+    with pytest.MonkeyPatch.context() as old:
+        old.setattr(front_line, "shortest", lambda _edges: front_line.Shortest((144.48,), False))
+        whole = run(WHOLE, 63.8)
+    return whole, run(CUT, 39.0)
 
 
 def _fed_from_west(s) -> bool:
