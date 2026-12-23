@@ -116,12 +116,14 @@ def may_clear(s: Any, lot: Any, by: drive_elsewhere.DriveTry) -> bool:
 
 def alone(s: Any) -> bool:
     """Whether ``s`` is a fitting plan YELLOW on nothing but holds only this
-    search answers (:data:`UNSEARCHED`)."""
+    search answers (:data:`UNSEARCHED`). Not a court's end: its own search has
+    had this form already, and a form kept for one was RED on its steps where
+    the other stayed YELLOW (1N128CD08400)."""
     if not (s.drawing or {}).get("fits") or s.signed.colour is not Colour.yellow:
         return False
     if any(fc._red(x) or x.binds for x in (s.screening, s.signed)):
         return False
-    return drive_elsewhere._colouring(s.signed) <= UNSEARCHED
+    return drive_elsewhere._colouring(s.signed) <= UNSEARCHED - {COURT_END}
 
 
 def passes(s: Any, first: Any, lot: Any, by: drive_elsewhere.DriveTry) -> bool:

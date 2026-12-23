@@ -139,6 +139,8 @@ def test_of_two_yellow_forms_the_one_a_spot_may_clear_is_searched(green, monkeyp
     assert kept([stuck], [buffer]) == q.TOWNHOMES
     assert kept([stuck], [buffer, stuck]) == q.APARTMENT  # another hold stays
     assert kept([buffer], [buffer]) == q.APARTMENT
+    # A court's end has had its own search in both forms (1N128CD08400).
+    assert kept([stuck], [flag_plan.Flag("ACCESS-COURT-END", flag_plan.LOT, "C")]) == q.APARTMENT
     assert kept([DENSITY], [buffer]) == q.APARTMENT  # GREEN still goes first
 
 
