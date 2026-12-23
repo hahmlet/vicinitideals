@@ -234,7 +234,8 @@ def test_a_spot_on_ground_too_steep_is_not_read(corpus, policies, monkeypatch) -
     lot = de.asked(s.lot, _by(steps=steps))
     assert se.spot_checked(s, lot, object(), object(), **HOW) is s
     # And the same plan is looked for only so often.
-    assert len(steps.missed) == se.MISSES_MAX == 1
+    assert len(steps.missed) == 1
+    assert se.spot_checked(s, lot, object(), object(), **HOW) is s and len(steps.missed) == se.MISSES_MAX == 2
     monkeypatch.setattr(wall_openings, "stood_elsewhere", lambda *a, **k: pytest.fail("searched"))
     assert se.spot_checked(s, lot, object(), object(), **HOW) is s
 

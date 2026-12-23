@@ -75,7 +75,7 @@ READ_MAX = 40
 VERIFY_MAX = 12
 #: Searches of one plan (its size, its angle, its court's side) that may find
 #: nothing before the same screen of the lot stops looking for it.
-MISSES_MAX = 1
+MISSES_MAX = 2
 #: Ways screened with a YELLOW in hand, at most, for a GREEN.
 PAST_YELLOW = 2
 #: How far apart the spots the lot's ground is first read at stand, and how
