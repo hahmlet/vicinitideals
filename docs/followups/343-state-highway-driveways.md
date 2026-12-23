@@ -1,6 +1,6 @@
-# 341. GREENs whose driveway opens on a state highway are not checked against the state's spacing
+# 343. GREENs whose driveway opens on a state highway are not checked against the state's spacing
 
-[Claude] [scan: YES -- false GREEN risk, up to 122 GREENs to read] Status: open, lane highway-341 RUNNING.
+[Claude] [scan: YES -- false GREEN risk, up to 122 GREENs to read] Status: open, lane highway-341 RUNNING (the lane kept the number it started with).
 
 Up to 122 Portland GREENs run beside a state highway (US 26 Powell, Lombard and
 others) and pass on the city's driveway spacing alone (found by lane 327, 12-23, not
