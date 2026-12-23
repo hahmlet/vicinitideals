@@ -20,6 +20,13 @@ maximum front setback allows, and nothing about the plan is worse: no colour,
 no check, no flag the old spot did not have. Otherwise the plan comes back
 as it came.
 
+The checks made after this search (the steps at the doors first of all) are
+not part of that comparison, so a plan it moves is marked
+(:attr:`flats.ingest.quadfit.Screened.flat_moved`). One that is not GREEN after
+them is screened again whole with the search off (:func:`first_spot`), and that
+answer kept where its colour is the better (:func:`flats.ingest.quadfit.
+foundation_checked`; FOLLOWUPS 370).
+
 Steph's ruling on the grade does not change (``flats/config/slope.yaml``):
 the pad is measured as before, and a flatter spot is only a different pad.
 """
@@ -214,7 +221,7 @@ def flatter_checked(
     slope_checked` has graded the plan where the drawing first put it."""
     from flats.ingest import quadfit as q
 
-    if terrain is None or fitter is None or s.facts is None or lot.lot_geom is None:
+    if not lot.flatter_ground or terrain is None or fitter is None or s.facts is None or lot.lot_geom is None:
         return s
     if s.facts.site_grade_source not in SEARCH_SOURCES or s.facts.outdoor_square_ft is not None:
         return s
@@ -305,5 +312,11 @@ def flatter_checked(
         )
         band = _band(cand)
         if band is not None and band < base_band and _no_worse(s, cand):
-            return dataclasses.replace(cand, room=s.room)
+            return dataclasses.replace(cand, room=s.room, flat_moved=True)
     return s
+
+
+def first_spot(lot: Any) -> Any:
+    """``lot``, in each of its readings, with this search off."""
+    second = lot.second and dataclasses.replace(lot.second, flatter_ground=False)
+    return dataclasses.replace(lot, second=second, flatter_ground=False)

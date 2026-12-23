@@ -25,6 +25,7 @@ take applies on ANY street the lot has. Wilsonville, Hillsboro, Clackamas
 
 from __future__ import annotations
 
+import dataclasses
 import json
 from pathlib import Path
 
@@ -33,6 +34,7 @@ import shapely
 from shapely.geometry import box
 
 from flats.fit.frontage import parking_share, street_runs, street_runs_bounded
+from flats.ingest import quadfit
 from flats.rules.loader import load_rules
 from flats.rules.resolver import RuleSet
 from flats.score import relief, slack
@@ -448,9 +450,17 @@ def test_oregon_city_measures_the_feet_on_a_through_lots_far_street(corpus: Rule
     # behind the building faces the far street, and is held to forty feet.
     s = _screen(corpus, "oregon_city", "R-5", OREGON_CITY, 140.0, 200.0, "through")
     run_ft = s.facts.parking_frontage_run_ft
-    assert run_ft is not None and run_ft > 0.0
-    width = check(s.screening, "parking_frontage_width")
-    assert width is not None
+    assert run_ft is not None and run_ft > 40.0
+    # Another layout may keep the cap, and none is tried on this row, which
+    # carries no driveway spacing: held for it, not RED (FOLLOWUPS 345).
+    assert s.facts.cap_layout_untried and not s.screening.binds
+    assert s.screening.colour is Colour.yellow and "parking_frontage_width" in s.screening.unchecked
+    missed = quadfit._rescreened(
+        s, dataclasses.replace(s.facts, cap_layout_untried=False),
+        policy=slack.load_policy(), relief=relief.load_policy(),
+    )
+    width = check(missed.screening, "parking_frontage_width")
+    assert width is not None and width.verdict is Verdict.fails
     assert width.observed == pytest.approx(run_ft)
     assert width.threshold == 40.0
 
