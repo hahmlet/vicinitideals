@@ -30,7 +30,7 @@ from flats.score.screen import Triage
 from flats.score.slack import Verdict
 from flats.tests.test_drive_strip_firsttry import COURT, RING, _door, _routed_past_the_doors
 from flats.tests.test_driveway_lot_line import _drawn_gap, _screened
-from flats.tests.test_frontage_caps import OREGON_CITY, _screen
+from flats.tests.test_frontage_caps import BEAVERTON_AT, OREGON_CITY, _screen
 from flats.tests.test_quadfit_bridge import corpus  # noqa: F401  (fixture)
 from flats.tests.test_rel21b_read_fixes import _loop, _yellow, green  # noqa: F401  (fixture)
 from flats.tests.test_round2_rulings import check
@@ -342,6 +342,32 @@ def test_a_share_the_measuring_cannot_settle_is_a_question_not_a_miss(corpus, mo
         assert (q._frontage_clear(s, s.drawing), q._frontage_unsaid(s, s.drawing)) == (clear, unsaid)
         verdict = check(q._rescreened(s, facts, **_policies()).signed, "parking_frontage_width").verdict
         assert verdict is (Verdict.passes if clear else Verdict.tolerated if unsaid else Verdict.fails)
+
+
+def test_a_corner_plan_too_close_to_say_is_stood_elsewhere(corpus, monkeypatch) -> None:  # noqa: F811
+    """1S113DA01800 (Beaverton RMC), a corner: 47.6 percent of one street as
+    measured, 51.4 at the most, against the half. Such a plan had no other
+    spot tried: the fit's own tries are for a miss (FOLLOWUPS 346)."""
+    from flats.ingest import wall_openings
+
+    asked = []
+    monkeypatch.setattr(wall_openings, "stood_elsewhere", lambda s, *a, **k: asked.append(s))
+    s = _screen(corpus, "beaverton", "RMC", BEAVERTON_AT, 140.0, 200.0, "corner")
+    assert s.facts.parking_frontage_share_pct is not None
+    assert not q._one_front_yard(s.lot.edges, s.rules)
+    how = dict(rules=corpus, step_deg=30.0, roads=None, **_policies())
+    for share, most, tried in ((47.6, 51.4, 1), (40.0, 41.0, 0), (55.0, 57.0, 0)):
+        facts = dataclasses.replace(
+            s.facts, parking_frontage_share_pct=share, parking_frontage_run_ft=50.0,
+            parking_frontage_share_most_pct=most, parking_frontage_run_most_ft=52.0,
+        )
+        monkeypatch.setattr(q, "kept_facts", lambda s, _f=facts: _f)
+        close = q._rescreened(s, facts, **_policies())
+        asked.clear()
+        got = q.frontage_placed(close, close.lot, SimpleNamespace(), None, **how)
+        assert len(asked) == tried, share
+        # Nowhere else found: the plan keeps the question, or the miss.
+        assert got.facts == facts
 
 
 def test_a_cap_miss_does_not_keep_the_strips_other_readings_from_a_one_street_lot(
