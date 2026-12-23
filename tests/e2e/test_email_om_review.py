@@ -307,3 +307,29 @@ def test_a_deal_made_from_an_om_links_back_to_it(logged_in_page: Page) -> None:
     link.click()
     expect(page).to_have_url(re.compile(r"/ui/deals/email/[0-9a-f-]+/review$"))
     expect(page.locator(".review-header")).to_be_visible()
+
+
+def test_county_figures_show_as_the_countys(logged_in_page: Page) -> None:
+    """Steph 12-23: a lot size or tax the OM leaves out comes from the
+    county's records, marked as theirs, with the record to open. Needs an
+    email read (or back-filled) with them, e.g. the Topanga's."""
+    email_id = os.environ.get("E2E_OM_COUNTY_EMAIL_ID")
+    if not email_id:
+        pytest.skip("E2E_OM_COUNTY_EMAIL_ID not set (needs an email with county figures)")
+    page = logged_in_page
+    page.goto(f"/ui/deals/email/{email_id}/review", wait_until="domcontentloaded")
+    marks = page.locator("[data-testid^='om-county-']:not([data-testid^='om-county-info-'])")
+    expect(marks.first).to_be_visible(timeout=15_000)
+    expect(marks.first).to_contain_text("Not in the OM: from")
+    row = page.locator("tr", has=marks.first)
+    expect(row.locator(".om-src button.county")).to_have_text("county records")
+    expect(row.locator("input[type='text']")).not_to_have_value("")
+    tax = page.locator("[data-testid='om-county-assessor_tax']")
+    if tax.count():
+        expect(tax).to_contain_text("tax billed")
+        expect(tax.locator("a")).to_have_attribute("href", re.compile(r"^https://"))
+    # An OM that prints its own tax keeps it; the county's shows beside it, unused.
+    info = page.locator("[data-testid='om-county-info-assessor_tax']")
+    if info.count():
+        expect(info).to_contain_text("For information only, not used")
+        expect(page.locator("input[name='field_assessor_tax']")).to_have_value("")
