@@ -213,6 +213,16 @@ def test_the_areas_on_a_curved_street_are_laid_into_the_lot() -> None:
     assert sight.reaches(area, beside(8, 40, 2, 27), lot)
 
 
+def test_the_mouth_of_a_drive_across_a_bend_is_the_whole_of_it() -> None:
+    """A curved street is drawn in short pieces: a drive that meets the street
+    across the join of two is as wide there as anywhere (FOLLOWUPS 355)."""
+    lot, edges = _lot([(0, 0), (50, 0), (100, 5), (100, 100), (0, 100)], [FRONT, FRONT, SIDE, REAR, SIDE])
+    lane = Polygon([(41, 0), (50, 0), (53, 0.3), (53, 60), (41, 60)])
+    m = sight.drive_mouth(lane, lot, edges)
+    assert m.cx == pytest.approx(47.0, abs=0.1) and m.half_ft == pytest.approx(6.0, abs=0.1)
+    assert (m.tx, m.ty) == pytest.approx((1.0, 0.0), abs=1e-6)
+
+
 def test_the_drive_mouth_and_its_triangles() -> None:
     lot, edges = _lot([(0, 0), (100, 0), (100, 100), (0, 100)], [FRONT, SIDE, REAR, SIDE])
     edges = dataclasses.replace(edges, front_bearings=(90.0,))

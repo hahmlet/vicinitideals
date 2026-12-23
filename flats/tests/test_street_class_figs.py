@@ -289,8 +289,10 @@ CROSS = {MOLALLA: "Major Collector", GLADSTONE: "Collector", SANDY: "Collector",
 
 @pytest.mark.parametrize("layer", sorted(KEYS))
 def test_busy_frontages_are_blocked(layer) -> None:
+    # Under the length that holds a drive wherever the neighbours' drives are
+    # (Gladstone's collector, 194 ft; FOLLOWUPS 368, test_own_line_368).
     for cls in BUSY[layer]:
-        answer, why = _read(layer, cls, CROSS[layer])
+        answer, why = _read(layer, cls, CROSS[layer], length=190.0)
         assert answer == ds.BLOCKED, (layer, cls, why)
 
 

@@ -165,7 +165,7 @@
   </div>
   <div class="info-card">
     <div class="info-card-label">Levered IRR</div>
-    <div class="info-card-value" style="color:var(--success)">{{ pm.irr | pct }}</div>
+    <div class="info-card-value" style="color:var(--success)">{% if pm.no_equity %}No equity in{% else %}{{ pm.irr | irr_pct }}{% endif %}</div>
     <div class="info-card-sub">primary model</div>
   </div>
   <div class="info-card">
@@ -245,10 +245,10 @@
           <div class="metric-value">{{ m.noi | currency }}</div>
         </div>
         {% endif %}
-        {% if m.irr is not none %}
+        {% if m.irr is not none or m.no_equity %}
         <div class="metric-pill">
           <div class="metric-label">IRR (L)</div>
-          <div class="metric-value metric-irr">{{ m.irr | pct }}</div>
+          <div class="metric-value metric-irr">{% if m.no_equity %}No equity in{% else %}{{ m.irr | irr_pct }}{% endif %}</div>
         </div>
         {% endif %}
         {% if m.equity_required is not none %}

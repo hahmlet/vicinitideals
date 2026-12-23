@@ -108,7 +108,7 @@ def _court_tightens(before: Mapping[str, Any], after: Mapping[str, Any]) -> bool
     """From no line held to the front lines alone, and nothing else.
 
     ``every`` or a named street also moves the court to another window
-    (``drawing_for``), which can clear a lot its first window failed; ``front``
+    (``_drawn_how``), which can clear a lot its first window failed; ``front``
     never does. ``front`` allows a non-corner lot less overhang than ``every``
     (``_building_line_tol``), so neither of those two is stricter than the other."""
     was, now = _court_held(before), _court_held(after)
@@ -133,7 +133,7 @@ GROUPS: tuple[Group, ...] = (
         readers=frozenset({
             "ingest/quadfit.py:court_behind_lines",
             "ingest/quadfit.py:_building_line_tol",
-            "ingest/quadfit.py:drawing_for",
+            "ingest/quadfit.py:_drawn_how",
             # Reads whether the code is a silent one, to leave its full-width yard out when asked: with it
             # left out, the answer is the one the lot had with no line held.
             "ingest/quadfit.py:court_in_front_yard",

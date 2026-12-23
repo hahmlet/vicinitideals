@@ -1,0 +1,131 @@
+"""A GREEN whose drawn drive opens on a street the code does not send it to
+(FOLLOWUPS 366).
+
+A code that sends a lot with two streets to the one of the lowest class
+(``corner_access_street: lowest_class``) was asked of the plan the screen
+CHARGED: a corner's named front (:func:`flats.geom.street_class.
+measured_access`) and a through lot's drawn end
+(:func:`flats.geom.corner.through_drive_held`). Nothing asked it of the drive
+as DRAWN and shown. The plan may be moved after it is charged, a court's band
+may run out to the other street, and two streets that meet at a sharp corner
+are neither a corner nor a through lot to those checks. The drive's spot was
+read for its spacing alone, and a busier street can be spaced clear
+(Washington County 1S113BA04100: charged off the quiet front, drawn onto the
+Neighborhood Route). The same holds of a lot the code sends to its alley.
+
+:func:`lets` is that question, of one place a drive meets the lot line. It
+refuses only what the lot's own readings show: a street of a class read
+higher than another of the lot's streets, or any street where the code sends
+the lot to its alley. A line of no class refuses nothing here: an unread class
+is the hold of the readings above (rulings.yaml
+``2026-10-09-unranked-corner-yellow``), which this neither repeats nor lifts.
+
+:func:`unranked` is the same question of a corner lot with a street of no
+class and no named front. A corner with a named front is screened with its
+drive off each street and the worse kept (:func:`flats.geom.street_class.
+unknown_access`); a lot whose every street is a front was not, so nothing said
+its drive was on the street the code allows. There only a line of the lowest
+class of all, or the alley, will do.
+
+:func:`hold` makes the lot YELLOW, never RED: another plan may put its drive
+on the right street, and :mod:`flats.ingest.drive_elsewhere` looks for one.
+"""
+
+from __future__ import annotations
+
+import dataclasses
+from collections.abc import Callable, Sequence
+from typing import Any
+
+from flats.geom.edges import EdgeClass
+from flats.score import flags as flag_plan
+from flats.score.screen import DRIVE_BUSIER_STREET, Screening, Triage
+
+FLAG = "ACCESS-DRIVE-BUSIER-STREET"
+RULING = "rulings.yaml 2026-12-23-drawn-drive-on-the-allowed-street"
+#: What :func:`flats.ingest.quadfit.drive_spot_missed` says of a drive refused.
+WRONG = "a drive meets a street the code does not send it to"
+#: A drive meets a lot line where it lies along it within this, feet: both are
+#: the lot's own lines, so only rounding parts them.
+ON_FT = 0.5
+#: A drive takes a street line it lies along for at least this, feet.
+MEETS_FT = 1.0
+#: The rank of the lowest class on every map (:mod:`flats.geom.street_class`):
+#: no street of unread class can be lower.
+LOWEST = 0
+
+
+def lets(s: Any, lot: Any) -> Callable[[Any], bool] | None:
+    """The test of a drive's mouth (a shapely line on the lot line) on
+    ``lot``: False where the code sends the drive to another street (module
+    docstring). None where nothing is asked."""
+    from flats.ingest.drive_elsewhere import _code_access
+    from flats.score.paper import alley_fed
+
+    if lot.edges is None:
+        return None
+    if alley_fed(s.rules, lot.facts.alley):
+        return _off(lot.edges, lambda rank: True)
+    if _code_access(s.rules) != "lowest_class":
+        return None
+    low = min((e.street_rank for e in _streets(lot.edges) if e.street_rank is not None), default=None)
+    return _off(lot.edges, lambda rank: rank is not None and low is not None and rank > low)
+
+
+def unranked(s: Any) -> Callable[[Any], bool] | None:
+    """The same test on a corner lot with a street of no class whose drive no
+    second reading put on each street (module docstring): False on any street
+    line not read of the lowest class there is. None on any other lot."""
+    from flats.ingest.drive_elsewhere import _code_access
+    from flats.score.paper import alley_fed
+
+    lot = s.lot
+    if lot.edges is None or not lot.facts.corner or s.front_deg is not None:
+        return None
+    if _code_access(s.rules) != "lowest_class" or alley_fed(s.rules, lot.facts.alley):
+        return None
+    if all(e.street_rank is not None for e in _streets(lot.edges)):
+        return None
+    return _off(lot.edges, lambda rank: rank != LOWEST)
+
+
+def _streets(edges: Any) -> list[Any]:
+    return [e for e in edges.edges if e.cls in (EdgeClass.front, EdgeClass.street_side) and not e.alley]
+
+
+def _off(edges: Any, wrong: Callable[[int | None], bool]) -> Callable[[Any], bool]:
+    """False of a mouth along a street line whose class is ``wrong``."""
+    from shapely.geometry import LineString
+
+    barred = [
+        LineString(((e.x1, e.y1), (e.x2, e.y2))).buffer(ON_FT) for e in _streets(edges) if wrong(e.street_rank)
+    ]
+    return lambda mouth: all(line.intersection(mouth).length < MEETS_FT for line in barred)
+
+
+def hold(s: Any, off: Sequence[str]) -> Any:
+    """``s`` held YELLOW for its drive's street; ``off`` says, in words, where
+    each drive of its plan opens."""
+    flag = flag_plan.Flag(
+        FLAG,
+        flag_plan.LOT,
+        DRIVE_BUSIER_STREET,
+        source=(
+            "the code sends the drive to the lot's alley, or to the street of the lowest class, and the drawn "
+            f"plan's drive opens on another ({RULING}): " + "; ".join(dict.fromkeys(off))
+        ),
+    )
+
+    def ask(x: Screening) -> Screening:
+        return dataclasses.replace(
+            x,
+            triage=Triage.yellow if x.triage is Triage.green else x.triage,
+            reasons=x.reasons if DRIVE_BUSIER_STREET in x.reasons else (*x.reasons, DRIVE_BUSIER_STREET),
+            flags=x.flags if any(f.code == flag.code for f in x.flags) else (*x.flags, flag),
+        )
+
+    # drive_held: another drive may be looked for (flats.ingest.drive_elsewhere).
+    return dataclasses.replace(s, screening=ask(s.screening), signed=ask(s.signed), drive_held=True)
+
+
+__all__ = ["FLAG", "RULING", "WRONG", "hold", "lets", "unranked"]

@@ -366,6 +366,21 @@ types:
     approved_by: null
     approved_on: null
     raised_from: [THROUGH_ACCESS_BACK_STREET]
+  ACCESS-DRIVE-BUSIER-STREET:
+    description: "The code sends the drive to the lot's alley, or to the street of the lowest class, and the drive of the plan as drawn opens on another street, both classes read (FOLLOWUPS 366)"
+    kind: categorical
+    risk: likely
+    severity: 6
+    absorbs: null
+    resolution: per_lot_review
+    scope: per_lot
+    key: [lot]
+    path: "Draw the plan with its drive on the quieter street or the alley; where only the busier street works, the code's own exception for a second street is the way (none is assumed)"
+    priority: next
+    status: pending
+    approved_by: null
+    approved_on: null
+    raised_from: [DRIVE_BUSIER_STREET]
   PARKING-STRIP-UNCONFIRMED:
     description: "The plan fits only without the planted strip the city keeps between parking and the lot lines; whether a townhome project owes it is open"
     kind: categorical
@@ -1912,6 +1927,21 @@ types:
     approved_by: null
     approved_on: null
     raised_from: [CLOSER_LOOK_DRIVE_NO_STREET]
+  ACCESS-DRIVE-UNDRAWN:
+    description: "The plan as drawn shows no driveway from a street to its parking: the lane, run on straight, meets a lot line that is no street or leaves the lot before its whole width reaches one, the court opens straight on no street a drive may use, and no drive is drawn. A bent drive could be routed over the lot, but nobody drew it, charged the ground it paves or measured it as built (FOLLOWUPS 355)"
+    kind: categorical
+    risk: possible
+    severity: 4
+    absorbs: null
+    resolution: measurement
+    scope: per_lot
+    key: [lot]
+    path: "Draw the plan with its driveway from the street to the parking (another placement may give it a straight one), then read the drawn-plan checks against it"
+    priority: next
+    status: pending
+    approved_by: null
+    approved_on: null
+    raised_from: [CLOSER_LOOK_DRIVE_UNDRAWN]
   PLAN-L-COURT-UNDRAWN:
     description: "The parking court fits only as an L, narrower than the building and its lane and set against the lane's outer edge (FOLLOWUPS 4(a)), and the plan kept for the lot shows no such court drawn on it"
     kind: categorical
