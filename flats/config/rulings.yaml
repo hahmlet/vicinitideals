@@ -11359,3 +11359,36 @@
     - flats/geom/shared_court.py
     - flats/ingest/shared_court.py
     - flats/ingest/quadfit.py
+
+- id: 2026-12-22-lot-width-whichever-front
+  kind: ruling
+  date: 2026-12-22
+  scope: {}
+  question: >-
+    A lot whose street lines name no one front (a corner clip, a curve, a jog,
+    a stub on a second street) has its width left unmeasured
+    (2026-12-06-odd-lot-width-reading, 2026-12-06-regular-lot-width-faults)
+    and is held YELLOW. Does it stay held where it is wide enough whichever of
+    those lines is the front?
+  ruling: >-
+    COORDINATOR CALL 2026-12-22, not a Steph ruling; Steph may overrule. No.
+    The width passes where, by the city's own measure, it clears the zone's
+    minimum from every street line taken as the front: each line whole, each
+    piece of a line that sweeps 45 degrees or more, and every corner clip and
+    jog. One line that misses, or that cannot be measured from, leaves the lot
+    held. Where the lot has more than two side lines the narrowest facing pair
+    of midpoints counts, shortened by the slant of the long side lines. It
+    never fails a lot. Read in Portland (33.930.100.A in the house zones, .B
+    elsewhere), Beaverton (Chapter 90 "Lot Width") and West Linn (CDC 02.030,
+    both width rows). A Portland or West Linn lot that may be a flag lot is
+    not read so.
+  effect: >-
+    flats.geom.any_front_width raises the least of LotFacts.lot_width_bounds
+    and avg_lot_width_bounds; the places, measures and cites are in
+    flats/config/any_front_width.yaml. It only clears
+    MEASURE-LOT-WIDTH-LINE.
+  source: coordinator brief lot-width-328 2026-12-22 (FOLLOWUPS 328)
+  encoded_in:
+    - flats/geom/any_front_width.py
+    - flats/config/any_front_width.yaml
+    - flats/ingest/quadfit.py

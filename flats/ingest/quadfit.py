@@ -153,7 +153,7 @@ from flats.geom.corner import (
     through_plans,
     two_streets,
 )
-from flats.geom import corner_radius, dedication, row_width
+from flats.geom import any_front_width, corner_radius, dedication, row_width
 from flats.geom import private_street, shared_court
 from flats.geom import springwater
 from flats.geom import pdx_plan_parking
@@ -697,17 +697,56 @@ def _rectangle_width(
         return None
     if lot_widths(row)[0] is not None or observed.get("pdx_flag_lot") is not False:
         return None
-    home = layers.get(layer_id)
+    setbacks = _front_setbacks(row, layers)
+    if setbacks is None:
+        return None
+    return width_rectangle.rectangle_bounds(
+        layer_id, screened_zone(row, layers), lot_geom, edges.edges, setbacks
+    )
+
+
+def _front_setbacks(row: Mapping[str, Any], layers: Mapping[str, Layer]) -> list[float] | None:
+    """Every front setback the lot's zone block states, the base figure and
+    each variant's; None where one is not a number or none is stated."""
+    home = layers.get(_layer_id(row))
     block = home.zones.get(screened_zone(row, layers)) if home is not None else None
     front = block.values.get("setback_front_ft") if block is not None else None
     if front is None:
         return None
     figures = [front.value, *(v.value for v in front.variants)]
     setbacks = [float(f) for f in figures if isinstance(f, (int, float)) and not isinstance(f, bool)]
-    if len(setbacks) != len(figures):
-        return None
-    return width_rectangle.rectangle_bounds(
-        layer_id, screened_zone(row, layers), lot_geom, edges.edges, setbacks
+    return setbacks if len(setbacks) == len(figures) else None
+
+
+def _width_bounds(
+    row: Mapping[str, Any],
+    layers: Mapping[str, Layer] | None,
+    lot_geom: Any,
+    edges: LotEdges | None,
+    observed: Mapping[str, bool],
+) -> tuple[tuple[float, float] | None, tuple[float, float] | None]:
+    """``(lot_width_bounds, avg_lot_width_bounds)``: s4's bounds, else the
+    rectangle's, and where s4 took no width the least of either raised to the
+    narrowest the place's own measure gives from every street line taken as the
+    front (:mod:`flats.geom.any_front_width`; FOLLOWUPS 328)."""
+    width, avg, _ = lot_dim_bounds(row)
+    width = width or _rectangle_width(row, layers, lot_geom, edges, observed)
+    rows = zip(("lot_width_ft", "avg_lot_width_ft"), lot_widths(row))
+    unmeasured = [name for name, taken in rows if taken is None]
+    least: Mapping[str, float] = {}
+    if layers is not None and edges is not None and unmeasured:
+        least = any_front_width.least_widths(
+            _layer_id(row),
+            screened_zone(row, layers),
+            lot_geom,
+            edges.edges,
+            _front_setbacks(row, layers) or (),
+            observed,
+            unmeasured,
+        )
+    return (
+        any_front_width.raised(width, least.get("lot_width_ft")),
+        any_front_width.raised(avg, least.get("avg_lot_width_ft")),
     )
 
 
@@ -3644,15 +3683,16 @@ def lot_from_row(
         if raw_edges
         else {}
     )
+    width_bounds, avg_width_bounds = _width_bounds(row, layers, lot_geom, edges, observed)
     facts = LotFacts(
         lot_sqft=_finite(row.get("area_sqft")) or 0.0,
         frontage_ft=frontage if frontage is not None else 0.0,
         lot_width_ft=lot_widths(row)[0],
         avg_lot_width_ft=lot_widths(row)[1],
         lot_depth_ft=_finite(row.get("lot_depth_ft")),
-        lot_width_bounds=lot_dim_bounds(row)[0] or _rectangle_width(row, layers, lot_geom, edges, observed),
+        lot_width_bounds=width_bounds,
         lot_width_cap_ft=_rectangle_cap(row, layers, lot_geom, edges, observed),
-        avg_lot_width_bounds=lot_dim_bounds(row)[1],
+        avg_lot_width_bounds=avg_width_bounds,
         lot_depth_bounds=lot_dim_bounds(row)[2],
         geometry=tier,
         geometry_why=row["tier_why"]
