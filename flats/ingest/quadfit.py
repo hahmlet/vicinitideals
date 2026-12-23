@@ -261,6 +261,7 @@ from flats.ingest.flatter import (
     flatter_checked,
 )
 from flats.ingest import (
+    cap_layouts,
     court_spot,
     door_spot,
     each_reading,
@@ -7694,9 +7695,21 @@ FRONTAGE_CAPS: frozenset[str] = frozenset({"parking_frontage_share", "parking_fr
 
 
 def _frontage_missed(signed: Screening, verdict: CheckVerdict = CheckVerdict.fails) -> bool:
-    """Whether ``signed`` fails a parking-frontage cap (or reads it as
-    ``verdict``)."""
+    """Whether ``signed`` fails a parking-frontage cap, or is within one look
+    of failing it (:func:`_over_cap`); or reads it as another ``verdict``."""
+    if verdict is CheckVerdict.fails and _over_cap(signed):
+        return True
     return any(c.check in FRONTAGE_CAPS and c.verdict is verdict for c in signed.checks)
+
+
+def _over_cap(signed: Screening) -> bool:
+    """Whether ``signed`` counts the parking past a frontage cap, whether that
+    is a miss or, within one look of it, a question (``counted``, in
+    :mod:`flats.score.screen`)."""
+    return any(
+        c.check in FRONTAGE_CAPS and c.verdict in (CheckVerdict.fails, CheckVerdict.tolerated) and c.slack < 0
+        for c in signed.checks
+    )
 
 
 def _facing_reading(
@@ -7762,12 +7775,14 @@ def _other_fixes(
     if fit.court_fix is None or fit.beside or fit.column or shadow.triage is Triage.green:
         return fit, facts, result, shadow
     failing = {c.check for c in shadow.checks if c.verdict is CheckVerdict.fails}
+    capped = _over_cap(shadow)
     # A court that does not fit was the nearest miss of every fix already.
-    if not failing or not failing <= COURT_SHAPED or failing & {"fit_ft", "fit_across_ft"}:
+    if not (failing or capped) or not failing <= COURT_SHAPED | FRONTAGE_CAPS or failing & {"fit_ft", "fit_across_ft"}:
         return fit, facts, result, shadow
     taken = Fix(*fit.court_fix)
     if taken not in offered:
         return fit, facts, result, shadow
+    held: tuple[Fit, LotFacts, Screening, Screening] | None = None
     for option in offered[offered.index(taken) + 1 :]:
         other = refit((option,))
         if other.beside or other.court_fix != tuple(option):
@@ -7775,7 +7790,14 @@ def _other_fixes(
         got = screened(other)
         if got[2].triage is Triage.green:
             return (other, *got)
-    return fit, facts, result, shadow
+        # A row that faces less of the street than its cap, where the one
+        # taken faces more, stands even on a question: the cap is what failed,
+        # and it is a miss only where every row misses it (FOLLOWUPS 345).
+        if capped and held is None and not _over_cap(got[2]) and not any(
+            c.verdict is CheckVerdict.fails for c in got[2].checks
+        ):
+            held = (other, *got)
+    return (fit, facts, result, shadow) if held is None else held
 
 
 #: Which of two answers is the worse, for :func:`screen_lot`'s two
@@ -9257,7 +9279,7 @@ def court_end_feed(
         return "rear alley", tuple(line for run in _aisle_runs(s.lot) for line in run)
     alley, corner = facts.alley, facts.corner
     across = court_across(s.design, s.rules, alley, corner=corner, fix=_fix(s.fit))
-    if not (s.design.parking.parks and across.stalls) or across.lane_ft:
+    if not (s.design.parking.parks and across.stalls) or across.lane_ft or (s.drawing or {}).get("lane"):
         return None
     edges = s.lot.edges.edges if s.lot.edges is not None else ()
     if alley_fed(s.rules, alley):
@@ -18207,7 +18229,11 @@ def paving_placed(
         s, lot, fitter, terrain, lambda at, drawn: _paving_clear(at, lot, drawn), rules=rules, policy=policy,
         relief=relief, step_deg=step_deg, roads=roads, keep_max=KEEP_MAX,
     )
-    return s if moved is None else dataclasses.replace(moved, slid=True)
+    if moved is None:
+        return cap_layout_placed(
+            s, lot, fitter, terrain, rules=rules, policy=policy, relief=relief, step_deg=step_deg, roads=roads,
+        )
+    return dataclasses.replace(moved, slid=True)
 
 
 def _hose_reaches(
@@ -18312,6 +18338,11 @@ def frontage_placed(
     # step might have done (:func:`parking_frontage`). One that waited for
     # its drawing (:func:`cap_deferred`) has had none.
     if fitter is None or missed or _frontage_clear(s, s.drawing or {}):
+        if fitter is not None and _frontage_missed(s.signed):
+            # Every spot the fit lists has been tried, never another layout.
+            return cap_layout_placed(
+                s, lot, fitter, terrain, rules=rules, policy=policy, relief=relief, step_deg=step_deg, roads=roads,
+            )
         return s
     # Only a plan the cap alone holds: another spot opens nothing else. One
     # that waited had its hose read with the cap left aside, so both may hold
@@ -18337,7 +18368,135 @@ def frontage_placed(
         # None is clear of the cap at the most the measuring allows. One the
         # measuring cannot say misses it is a question, not a miss.
         moved = stands(_frontage_unsaid)
+    if moved is None and _frontage_missed(s.signed):
+        return cap_layout_placed(
+            s, lot, fitter, terrain, rules=rules, policy=policy, relief=relief, step_deg=step_deg, roads=roads,
+        )
     return s if moved is None else moved
+
+
+#: Layouts :func:`cap_layout_placed` reads the doors of, and puts through the
+#: whole chain, at most.
+CAP_DOORS_MAX = 60
+CAP_SCREENED_MAX = 8
+
+
+def _cap_streets(s: Screened) -> tuple[cap_layouts.Street, ...]:
+    """The lot's streets, each with what the zone binds parking to along it
+    (:class:`flats.ingest.cap_layouts.Street`)."""
+    edges = getattr(s, "street_edges", None) or s.lot.edges
+    if edges is None:
+        return ()
+    kept_behind = {*court_behind_lines(s), *court_yard_lines(s)}
+    share, run = (
+        None if s.rules.get(name) is None else float(s.rules.get(name))
+        for name in ("parking_area_max_frontage_pct", "parking_area_max_width_ft")
+    )
+    one_yard = _one_front_yard(edges, s.rules) and share is not None
+    front = _cap_front(edges, s.rules, s.front_deg)
+    out = []
+    for chain in street_chains(edges):
+        lines = tuple((e.x1, e.y1, e.x2, e.y2) for e in chain if not e.alley)
+        if not lines:
+            continue
+        far = max(lines, key=lambda ln: math.hypot(ln[2] - ln[0], ln[3] - ln[1]))
+        capped = not one_yard and (
+            front is None or bearing_delta(bearing_deg(*far), front) <= BEARING_CLUSTER_TOL_DEG
+        )
+        out.append(cap_layouts.Street(
+            lines, behind=one_yard or any(ln in kept_behind for ln in lines),
+            share_pct=share if capped else None, run_ft=run if capped else None,
+        ))
+    return tuple(out)
+
+
+def cap_layout_placed(
+    s: Screened,
+    lot: QuadfitLot,
+    fitter: Fitter | None,
+    terrain: Any,
+    *,
+    rules: RuleSet,
+    policy: SlackPolicy,
+    relief: ReliefPolicy,
+    step_deg: float,
+    roads: Any,
+) -> Screened:
+    """``s``, a plan a parking cap alone fails -- its share or run of a street
+    frontage, or of a street yard's paving -- in another layout that keeps
+    every such cap (:mod:`flats.ingest.cap_layouts`: the court against another
+    wall, its drive straight off its end), put through the whole chain. A lot
+    misses a cap only where every layout does (FOLLOWUPS 345).
+
+    The first layout that fails nothing and asks nothing ``s`` did not is
+    taken, else the first that fails nothing: it stands on a question of its
+    own, not on the cap. ``s`` where there is none: the caps are read on the
+    plan it has."""
+    if (
+        s.facts is None
+        or not _STRIP_PLACING.get()
+        or s.fit.beside
+        or s.fit.column
+        or not (s.drawing or {}).get("fits")
+        or {b.check for b in s.signed.binds} - FRONTAGE_CAPS
+    ):
+        return s
+    from flats.ingest.flatter import FRONT_TOL_FT, _max_front_ft
+    from flats.ingest.wall_openings import restood
+
+    most = _max_front_ft(s, _street_lines(s.lot))
+    doors_ok = not drawn_door_turned(s)
+    frontage = s.facts.parking_frontage_share_pct is not None
+    paving = s.rules.get("parking_front_yard_max_pct") is not None or (
+        s.lot.facts.corner and s.rules.get("parking_side_street_yard_max_pct") is not None
+    )
+
+    def keep(at: Screened, drawn: dict[str, Any]) -> bool:
+        return (
+            not (doors_ok and drawn_door_turned(at, drawn))
+            and not court_in_front_yard(at, drawn)
+            and (not frontage or _frontage_clear(at, drawn))
+            and (not paving or _paving_clear(at, lot, drawn) is True)
+        )
+
+    def stands(first: Screened, cand: Screened) -> bool:
+        return not cand.signed.binds and {b.check for b in cand.screening.binds} <= {
+            b.check for b in first.screening.binds
+        }
+
+    def asks(x: Screening) -> set[str]:
+        return {f.code for f in x.flags}
+
+    held: Screened | None = None
+    asked = tried = 0
+    for at, drawn in cap_layouts.plans(
+        s, _cap_streets(s), None if most is None else most + FRONT_TOL_FT, keep,
+        None if fitter is None else fitter.ground,
+    ):
+        if asked >= CAP_DOORS_MAX or tried >= CAP_SCREENED_MAX:
+            break
+        asked += 1
+        clear = terrain is None or foundation_cap.clear_of(
+            foundation_cap.facts_of(at, terrain=terrain, **cap_inputs(at))
+        )
+        if not clear and (held is not None or asked % 10):
+            continue
+        tried += 1
+        # Marked, so the end of the chain proves the way in again.
+        got = restood(
+            side_drive.marked(dataclasses.replace(s, fit=at.fit)), at, drawn, lot, terrain, rules=rules, policy=policy,
+            relief=relief, step_deg=step_deg, roads=roads, accept=stands,
+        )
+        if got is None:
+            continue
+        got = dataclasses.replace(got, fit=at.fit)
+        if clear and asks(got.signed) <= asks(s.signed):
+            return got
+        held = held or got
+    # A layout on a question of its own is better than a miss, not than the
+    # question ``s`` stands on.
+    over = bool(s.signed.binds) or (paving and _paving_clear(s, lot, s.drawing) is False)
+    return s if held is None or not over else held
 
 
 def kept_checked(

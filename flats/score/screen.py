@@ -64,6 +64,7 @@ from dataclasses import dataclass, field as _dc_field
 from typing import Any, Callable, Mapping, Sequence
 
 from flats.designs.model import Design, Orientation, ParkingConfig, Plat
+from flats.fit.frontage import STEP_FT as LOOK_FT
 from flats.fit.rectangle import Fit, Fitter
 from flats.fit import drive_grade as dg
 from flats.fit.slope import FT_PER_M
@@ -2828,7 +2829,7 @@ def _checks(
         out.append(got)
 
     def counted(
-        name: str, observed: float, most: float | None, cap: float, *, is_maximum: bool = True
+        name: str, observed: float, most: float | None, cap: float, *, is_maximum: bool = True, look: float = 0.0
     ) -> None:
         """A limit on a quantity counted on a grid of looks, ``most`` the
         farthest the grid allows toward failing it: the highest for a
@@ -2837,13 +2838,20 @@ def _checks(
         count that meets the limit whose bound does not is ``tolerated``: the
         lot is held, a measurement question, never a pass (rel9 move read
         F1, Beaverton 60.05.60.2 S11 lots counted at exactly 50.0 percent;
-        FOLLOWUPS 195, Gresham building shares counted at exactly 50.0)."""
+        FOLLOWUPS 195, Gresham building shares counted at exactly 50.0).
+
+        ``look`` is what one look of the grid is worth: a count past the limit
+        by no more than that is ``tolerated`` too, the grid not saying whether
+        it misses (FOLLOWUPS 345, Beaverton 1S205BC05402: 46.0 ft of a 92 ft
+        street, half of it, counted 50.54 percent). Never a pass."""
         got = policy.evaluate(name, observed, cap, is_maximum=is_maximum, jurisdiction=where)
         beyond = most is not None and (most > cap if is_maximum else most < cap)
         if got.verdict is Verdict.passes and beyond:
             got = dataclasses.replace(
                 got, tolerance=abs(float(observed) - float(most)), verdict=Verdict.tolerated
             )
+        elif got.verdict is Verdict.fails and look and -got.slack <= look:
+            got = dataclasses.replace(got, tolerance=float(look), verdict=Verdict.tolerated)
         out.append(got)
 
     if where == "or/washington/durham" and lot.durham_apron_clearance_ft is not None:
@@ -3212,6 +3220,13 @@ def _checks(
                 lot.parking_frontage_share_pct,
                 lot.parking_frontage_share_most_pct,
                 float(parking_cap),
+                # One look's worth of the street, in percent: the street is as
+                # long as the run is of the share.
+                look=(
+                    LOOK_FT * lot.parking_frontage_share_pct / lot.parking_frontage_run_ft
+                    if lot.parking_frontage_run_ft
+                    else 0.0
+                ),
             )
         # The same sentence's ceiling in feet, where the code prints one
         # beside the share and binds "whichever is less" (Oregon City
@@ -3227,6 +3242,7 @@ def _checks(
                     lot.parking_frontage_run_ft,
                     lot.parking_frontage_run_most_ft,
                     float(width_cap),
+                    look=LOOK_FT,
                 )
     # The building's share of the street frontage (FOLLOWUPS 109).
     _building_frontage(rules, lot, design, beside, check, unchecked, unmeasured, counted=counted)
