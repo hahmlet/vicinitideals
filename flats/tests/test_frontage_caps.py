@@ -221,8 +221,8 @@ def test_each_piece_of_a_curve_is_read_and_the_street_shared_whole() -> None:
     # its share of the whole line.
     lot = shapely.Polygon([(0, 0), (20, -4), (40, -6), (60, -4), (80, 0), (80, 120), (0, 120)])
     ring = [(0, 0, 20, -4, F), (20, -4, 60, -4, F), (60, -4, 80, 0, F), *ONE_STREET[1:]]
-    ((pct, _),) = street_runs(lot, _edges(ring, [0.0]), box(20, 5, 60, 25), box(5, 40, 75, 80))
-    assert pct == pytest.approx(100 * 40 / (40 + 2 * 20.4), abs=3.0)
+    ((pct, _),) = street_runs(lot, _edges(ring, [0.0]), box(26, 5, 54, 25), box(5, 40, 75, 80))
+    assert pct == pytest.approx(100 * 28 / (40 + 2 * 20.4), abs=2.0)
 
 
 # --- the check: the feet limb -----------------------------------------------
