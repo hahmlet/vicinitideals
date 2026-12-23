@@ -52,6 +52,7 @@ from shapely import affinity
 from shapely.geometry import LineString, MultiLineString, Point, Polygon, box
 
 from flats.geom.edges import EdgeClass
+from flats.geom.street_class import FRONT_ACCESS
 
 Line = tuple[float, float, float, float]
 
@@ -74,6 +75,9 @@ LINE_FT = 1.0
 STEP_FT = 1.0
 #: Barred ground a drive may touch, square feet: the drawing's rounding.
 GRAZE_SQFT = 2.0
+#: A lane ending nearer its street line than this is asked about over this much
+#: more of itself, feet: its mouth is on the line.
+MOUTH_FT = 1.0
 REACH_FT = 400.0
 #: The least length of drive its grade is read along, feet (:func:`centreline`).
 GRADE_RUN_FT = 20.0
@@ -104,12 +108,22 @@ def _streets(s: Any) -> list[tuple[Line, ...]]:
     return [c for c in (_chain_lines(chain) for chain in street_chains(s.lot.edges)) if c]
 
 
+def _no_corner(s: Any) -> tuple[Line, ...] | None:
+    """Every street line of a lot that is no corner, or None for one that is:
+    the codes read here name a street for a corner lot's drive (FOLLOWUPS
+    345). Which end of a through lot a drive may take is read off the plan
+    itself (:func:`flats.fit.frontage.drive_street_crossed`)."""
+    if s.lot.edges is None or s.lot.facts.corner:
+        return None
+    return tuple(line for street in _streets(s) for line in street)
+
+
 def rank_unread(s: Any) -> bool:
     """Whether the code sends the drive to the lowest-classed street and one
     of the lot's streets carries no class."""
     from flats.ingest import quadfit as q
 
-    if s.rules.get("corner_access_street") != "lowest_class":
+    if s.rules.get("corner_access_street") != "lowest_class" or _no_corner(s) is not None:
         return False
     ranks = q.street_line_ranks(s.lot.edges)
     return not ranks or None in ranks
@@ -122,8 +136,15 @@ def named_lines(s: Any) -> tuple[Line, ...]:
     from flats.fit.frontage import street_chains
     from flats.ingest import quadfit as q
 
+    if (every := _no_corner(s)) is not None:
+        return every
     access = s.rules.get("corner_access_street")
     side = q._side_street_lines(s.lot)
+    if access == FRONT_ACCESS:
+        # Measured: the front is the lowest-classed street, every line of it.
+        ranks = list(zip(street_chains(s.lot.edges), q.street_line_ranks(s.lot.edges)))
+        low = min((r for _, r in ranks if r is not None), default=None)
+        return tuple(ln for c, r in ranks if r is not None and r == low for ln in _chain_lines(c) if ln not in side)
     if access == "side" or (access == "lowest_class" and rank_unread(s)):
         return side
     chains = list(zip(street_chains(s.lot.edges), q.street_line_ranks(s.lot.edges)))
@@ -344,6 +365,38 @@ def proved(s: Any, drawn: dict[str, Any] | None, site: Site | None = None) -> di
     return out
 
 
+def lane_proved(s: Any, drawn: dict[str, Any], site: Site | None = None) -> bool:
+    """Whether the lane ``drawn`` beside the building runs straight out to a
+    street the code lets the drive use, away from the court: on the lot, clear
+    of the building, the corner and what no drive may cross, as a court's own
+    drive is proven (:func:`proved`)."""
+    ring, parked, lane = drawn.get("building"), drawn.get("court"), drawn.get("lane")
+    if not (ring and parked and lane) or min(map(len, (ring, parked, lane))) < 4 or s.lot.lot_geom is None:
+        return False
+    site = site or Site(s)
+    if not site.named or not site.streets or (site.spaced and not s.lot.driveway_spacing_at):
+        return False
+    building, court = Polygon(ring), Polygon(parked)
+    turn = _frame(court, building)[0] + 90.0
+    b, c, way_in = (affinity.rotate(g, turn, origin=(0.0, 0.0)) for g in (building, court, Polygon(lane)))
+    # The court stands one way along x from the building, the street the other.
+    x0, y0, x1, y1 = way_in.bounds
+    out = 1.0 if c.centroid.x < b.centroid.x else -1.0
+    end = x1 if out > 0 else x0
+    got = _run(end, out, y0, y1 - y0, site.named, _turned(turn, site.streets, site.ground))
+    if got is None:
+        return False
+
+    def world(geom: Any) -> Any:
+        return affinity.rotate(geom, -turn, origin=(0.0, 0.0))
+
+    if got.length < MOUTH_FT:  # the lane's own end is on the line: its last feet are the drive
+        if not site.land.covers(Polygon(lane)):
+            return False
+        got = dataclasses.replace(got, end=end - out * MOUTH_FT)
+    return _first_sound([got], site, building, y1 - y0, world) is not None
+
+
 def centreline(ring: Sequence[Sequence[float]]) -> tuple[Any, float] | None:
     """A drawn drive's centreline, street end first, and its width, for its
     grade (:func:`flats.ingest.quadfit._drive_ground`). Run on into the court
@@ -522,6 +575,10 @@ def settled(s: Any) -> Any:
         s = marked(s)
     if s.facts is None or not s.facts.side_court_moved:
         return s
+    if (s.drawing or {}).get("lane"):
+        if lane_proved(s, s.drawing):
+            return s
+        return q.court_end_held(s, "the court was stood behind the building on a lane and no street the drive may use is proven at its end")
     drawing = {k: v for k, v in (s.drawing or {}).items() if k != KEY}
     got = proved(s, drawing)
     if got is not None:
@@ -530,4 +587,4 @@ def settled(s: Any) -> Any:
     return q.court_end_held(held, "the court was stood clear of the building's checks and no drive is proven to it there")
 
 
-__all__ = ["KEY", "Site", "centreline", "marked", "moves", "named_lines", "proved", "rank_unread", "settled", "side_fed", "with_way_in"]
+__all__ = ["KEY", "Site", "centreline", "lane_proved", "marked", "moves", "named_lines", "proved", "rank_unread", "settled", "side_fed", "with_way_in"]
