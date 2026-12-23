@@ -98,7 +98,7 @@
 # `county_roads` (Canby): a county road inside the city is read by the
 # county entry `rules_of` too (its map and rules), and a frontage on one
 # takes the stricter answer of the two (blocked over unread over clear).
-# `unlisted_default` (Portland): the code's own class for every street its
+# `unlisted_default` (Portland, Canby): the code's own class for every street its
 # map does not draw; a street the map leaves out takes `rank` where Metro
 # types it a public local street (no OpenStreetMap agreement asked, as the
 # code states the class). Never with `unlisted_quiet`.

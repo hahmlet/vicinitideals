@@ -283,7 +283,7 @@ def _with_industry(layer: str = "or/washington/cornelius") -> ds.SpacingRules:
 
     canby = ds.rules_for("or/clackamas/canby").industrial
     assert canby is not None
-    held = replace(canby, city="Cornelius", zones=frozenset({"M-1", "LI"}))
+    held = replace(canby, zoning="rlis_zoning_metro", city="Cornelius", zones=frozenset({"M-1", "LI"}))
     return replace(ds.rules_for(layer), industrial=held)
 
 
