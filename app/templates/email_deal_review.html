@@ -514,7 +514,7 @@
 
       <div class="pane-title" style="margin-top:16px">Numbers from the OM
         <span class="om-sub">— click a source to see it on its page; tick when checked
-          (<span id="om-ticked">0</span> of {{ om_ticked_of }} ticked)</span>
+          (<span id="om-ticked">0</span> of <span id="om-ticked-of">{{ om_ticked_of }}</span> ticked)</span>
       </div>
       <table class="om-fields">
         {% for f in om_fields %}
@@ -689,12 +689,21 @@
     document.querySelectorAll("[data-om-set]").forEach(el => {
       el.classList.toggle("om-set-picked", el.dataset.omSet === String(n));
     });
+    omCount();
   };
   window.omCount = function () {
     omExpTotal();
     const form = document.getElementById("om-form");
-    document.getElementById("om-ticked").textContent =
-      form.querySelectorAll('input[name^="checked_"]:checked').length;
+    // Only the shown set's numbers count: another set's rows are hidden.
+    const shown = Array.from(form.querySelectorAll('input[name^="checked_"]'))
+      .filter(cb => !cb.closest("[hidden]"));
+    document.getElementById("om-ticked").textContent = shown.filter(cb => cb.checked).length;
+    {% if om_models %}
+    document.getElementById("om-ticked-of").textContent = shown.filter(cb => {
+      const v = cb.closest("tr").querySelector('input[name^="field_"]');
+      return v && v.defaultValue.trim() !== "";
+    }).length;
+    {% endif %}
     const done = document.getElementById("om-notes-done");
     if (done) done.textContent = form.querySelectorAll('.om-note input[type="radio"]:checked').length;
     form.querySelectorAll(".om-note").forEach(n => {

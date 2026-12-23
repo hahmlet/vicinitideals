@@ -84,7 +84,7 @@ def test_review_page_draws_the_om_and_boxes_a_number(logged_in_page: Page) -> No
 
     # Ticking a number moves the counter (nothing is saved until Create).
     before = int(page.locator("#om-ticked").inner_text())
-    tick = page.locator('#om-form input[name^="checked_"]:not(:checked)').first
+    tick = page.locator('#om-form input[name^="checked_"]:not(:checked):visible').first
     tick.check()
     expect(page.locator("#om-ticked")).to_have_text(str(before + 1))
 
@@ -290,3 +290,6 @@ def test_an_om_with_several_sets_of_numbers_lets_steph_pick_one(logged_in_page: 
     expect(page.locator(f'[data-om-model="{value}"]').first).to_be_visible()
     expect(page.locator(f'[data-om-model="{first}"]').first).to_be_hidden()
     expect(page.locator(f'th[data-om-set="{value}"]')).to_have_class(re.compile(r"om-set-picked"))
+    # The ticked count is the shown set's: never more than its own rows.
+    ticked, of = (int(page.locator(sel).inner_text()) for sel in ("#om-ticked", "#om-ticked-of"))
+    assert ticked <= of
