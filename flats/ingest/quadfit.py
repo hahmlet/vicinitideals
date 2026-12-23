@@ -265,6 +265,7 @@ from flats.ingest import (
     door_spot,
     each_reading,
     front_max_place,
+    held_plan,
     load_rows,
     passing_plan,
     pdx_behind,
@@ -13415,8 +13416,7 @@ def foundation_checked(
                     roads=roads, terrain=terrain,
                 )
                 other = answered(design, first)
-            if _colour_rank(other) > _colour_rank(answer):
-                answer = other
+            answer = held_plan.better_of(answer, other)
         if getattr(s, "door_moved", False) and _colour_rank(answer) < _GREEN_RANK:
             # The plan stood elsewhere for its doors or its court's end
             # (flats.ingest.door_spot) and not GREEN there: the plan as first
@@ -13430,8 +13430,7 @@ def foundation_checked(
                     roads=roads, terrain=terrain,
                 )
                 other = answered(design, first)
-            if _colour_rank(other) > _colour_rank(answer):
-                answer = other
+            answer = held_plan.better_of(answer, other)
         out.append(answer)
     return out
 
