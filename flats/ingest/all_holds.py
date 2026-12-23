@@ -1,5 +1,6 @@
-"""A plan held on two or more readings of its spot at once, stood where every
-one of them clears together (FOLLOWUPS 325).
+"""A plan held on two or more readings of its spot at once, or on one its own
+search did not clear, stood where every one of them clears together (FOLLOWUPS
+325, 357).
 
 Each placement search answers one hold: the doors' (:mod:`flats.ingest.
 door_spot`), the court's (:mod:`flats.ingest.court_spot`), the steps' and the
@@ -33,10 +34,18 @@ cleared alone, but not both on one plan, stays YELLOW. Nothing is waived.
 A buffer owed along a lot line (:mod:`flats.geom.lot_line_buffer`) is searched
 here though it be the only hold: nothing else moves a plan off one.
 
-Not searched (:func:`may_clear`): a lot held on one reading alone whose own
-search has had it, or on anything a spot does not answer; and a through lot
-whose court is held, for whether a court facing its back street is YELLOW or
-RED waits on Steph (FOLLOWUPS 142).
+So is a lot held on one of :data:`ONE_HELD` alone, after that hold's own
+search has had it (FOLLOWUPS 357). Those searches keep the way round the
+building stands, the street named the front and the street its court opens on;
+this one tries the others (:func:`ways`), and passes over a spot that trades
+the hold for another. On a block end with a street on three sides, the court
+stood behind the building from each of them opens onto an end street only with
+the building along the street between, a plan no search for one hold drew.
+
+Not searched (:func:`may_clear`): a lot held on any other reading alone, or on
+anything a spot does not answer; and a lot whose court is held where nothing
+read if it runs street to street (:func:`flats.ingest.court_spot.
+through_unread`).
 """
 
 from __future__ import annotations
@@ -71,8 +80,17 @@ SPOT_FLAGS = drive_elsewhere.DRIVE_HELD | passing_plan.SPOT_HELD | {
     "SIGHT-DRIVEWAY",
     "SIGHT-CORNER-CURB",
 }
-#: Those of them no other search answers: one is searched here alone.
-UNSEARCHED = frozenset({lot_line_buffer.FLAG})
+#: Those searched here though the only hold: one no other search answers, and
+#: those whose own search leaves the building's way round, the street named the
+#: front and the street the court opens on as first drawn (FOLLOWUPS 357).
+ONE_HELD = frozenset({
+    lot_line_buffer.FLAG,
+    court_spot.COURT_FLAG,
+    "ENTRANCE-DRAWN",
+    "ACCESS-COURT-END",
+    "MEASURE-DRIVE-SETBACK-STREET",
+    fc.STAIR_MOVED_FLAG,
+})
 #: The checks of the lot and the fit themselves, which no spot answers.
 NO_SPOT = ("fit_ft", "min_")
 #: Whole screens tried at most on one lot.
@@ -85,21 +103,20 @@ DOORS_MAX = 24
 
 def may_clear(s: Any, lot: Any, by: drive_elsewhere.DriveTry) -> bool:
     """Whether ``s``, a lot's finished answer, is YELLOW on two or more
-    readings of its spot, or on one no other search answers
-    (:data:`UNSEARCHED`), and on nothing else (module docstring); where its
-    drive is one, on a lot with room for one that stands
-    (:func:`flats.ingest.drive_elsewhere.worth_trying`: a spacing nothing
-    read is no spot's to clear)."""
+    readings of its spot, or on one of :data:`ONE_HELD`, and on nothing else
+    (module docstring); where its drive is one, on a lot with room for one
+    that stands (:func:`flats.ingest.drive_elsewhere.worth_trying`: a spacing
+    nothing read is no spot's to clear)."""
     if not (s.drawing or {}).get("fits") or s.signed.colour is not Colour.yellow:
         return False
     if any(fc._red(x) or x.binds for x in (s.screening, s.signed)):
         return False
     on = drive_elsewhere._colouring(s.signed)
-    if not on or not on <= SPOT_FLAGS or (len(on) < 2 and not on <= UNSEARCHED):
+    if not on or not on <= SPOT_FLAGS or (len(on) < 2 and not on <= ONE_HELD):
         return False
     if on & drive_elsewhere.DRIVE_HELD and not drive_elsewhere.worth_trying(s, lot, by):
         return False
-    return court_spot.COURT_FLAG not in on or not court_spot.through_lot(lot)
+    return court_spot.COURT_FLAG not in on or not court_spot.through_unread(lot)
 
 
 def passes(s: Any, first: Any, lot: Any, by: drive_elsewhere.DriveTry) -> bool:

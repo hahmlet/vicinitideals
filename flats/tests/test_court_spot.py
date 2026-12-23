@@ -16,8 +16,10 @@ The contracts:
 * a plan YELLOW on this hold alone is screened the other way round, and that
   plan kept only where it is GREEN with its court clear of the whole front
   yard; a plan another flag holds too is not;
-* a through lot, a lot whose through reading is missing, a plan already clear
-  and a RED plan are never searched.
+* a lot that runs street to street is searched as any other, its spots held
+  clear of the front yard at both ends (FOLLOWUPS 357);
+* a lot whose through reading is missing, a plan already clear and a RED plan
+  are never searched.
 """
 
 from __future__ import annotations
@@ -28,6 +30,7 @@ import pytest
 import shapely
 
 from flats.fit.rectangle import orientation_held
+from flats.geom.edges import EdgeClass
 from flats.ingest import court_spot, door_spot, wall_openings
 from flats.ingest import turned as tn
 from flats.ingest.quadfit import court_in_front_yard
@@ -134,11 +137,10 @@ def test_a_spot_that_trades_one_fault_for_another_is_passed_over(corpus, monkeyp
     assert search.asked == [False, False, True] and got.drawing is good
 
 
-def test_through_lots_clear_plans_and_red_plans_are_not_searched(corpus, monkeypatch) -> None:  # noqa: F811
+def test_unread_lots_clear_plans_and_red_plans_are_not_searched(corpus, monkeypatch) -> None:  # noqa: F811
     red = _held(corpus)
     monkeypatch.setattr(wall_openings, "_red", lambda s: s is red)
     for s in (
-        _held(corpus, through=True),
         _held(corpus, through=None),
         _held(corpus, court=BEHIND),
         red,
@@ -152,6 +154,21 @@ def test_through_lots_clear_plans_and_red_plans_are_not_searched(corpus, monkeyp
     # Off outside the second screen (court_spot_checked).
     got, search = _run(court_spot.court_yard_placed, held, monkeypatch, [_at(held, BEHIND)])
     assert got is held and search.calls == 0
+
+
+def test_a_through_lot_is_searched_and_held_clear_at_both_ends(corpus, monkeypatch) -> None:  # noqa: F811
+    """FOLLOWUPS 357: a court behind the building from one street and before
+    it from the other is still in a front yard; one beside it is in neither."""
+    s = _held(corpus, through=True)
+    front = next(e for e in s.lot.edges.edges if e.cls is EdgeClass.front)
+    far = dataclasses.replace(front, x1=front.x2, y1=Y0 + 130, x2=front.x1, y2=Y0 + 130)
+    edges = dataclasses.replace(s.lot.edges, edges=(*(e for e in s.lot.edges.edges if e.cls is EdgeClass.side), front, far))
+    s = dataclasses.replace(s, lot=dataclasses.replace(s.lot, edges=edges))
+    beside = _at(s, shapely.box(X0 + 45, Y0 + 15, X0 + 90, Y0 + 50))
+    got, search = _search(s, monkeypatch, [_at(s, BEHIND), beside])
+    assert search.asked == [False, True] and got.drawing is beside
+    got, search = _search(s, monkeypatch, [_at(s, BEHIND)])
+    assert got is s and court_in_front_yard(got)
 
 
 # --- the second screen, and the other way round ----------------------------------------------------
@@ -194,7 +211,7 @@ def test_a_plan_not_held_on_its_court_alone_is_not_screened_again(green) -> None
     for s in (
         green,
         _yellow(green, court_spot.COURT_FLAG, "ENTRANCE-DRAWN"),
-        _yellow(green, court_spot.COURT_FLAG, through=True),
+        _yellow(green, court_spot.COURT_FLAG, through=None),
     ):
         assert court_spot.court_spot_checked(s.lot, [s.design], [s], again=never) == [s]
 
@@ -218,13 +235,13 @@ def test_a_plan_held_on_its_court_alone_is_screened_the_other_way_round(green) -
     assert out is held
 
 
-def test_a_plan_held_on_more_or_a_through_lot_is_not_turned_for_its_court(green) -> None:  # noqa: F811
+def test_a_plan_held_on_more_or_an_unread_lot_is_not_turned_for_its_court(green) -> None:  # noqa: F811
     def never(designs):
         raise AssertionError("screened again")
 
     for s in (
         _yellow(green, court_spot.COURT_FLAG, "ENTRANCE-DRAWN"),
-        _yellow(green, court_spot.COURT_FLAG, through=True),
+        _yellow(green, court_spot.COURT_FLAG, through=None),
         _yellow(green, "ENTRANCE-DRAWN"),
     ):
         assert tn.turned_checked(s.lot, [s.design], [s], again=never) == [s]
@@ -234,7 +251,8 @@ def test_a_clear_plan_replaces_one_held_only_on_where_it_is_drawn(green, monkeyp
     """With the setback hold off the court alone reads clear, so the plan is
     asked its court's end or its drive's spot and is YELLOW on that; the plan
     drawn with the hold on is GREEN on every check (1N2E30DD-18700,
-    1S1E23CD-01500). Taken, but for nothing else held, nor on a through lot."""
+    1S1E23CD-01500). Taken, but for nothing else held, nor on a lot whose
+    streets are unread."""
     from flats.ingest import quadfit as q
 
     good = _stood(green, 10.0)
@@ -253,7 +271,8 @@ def test_a_clear_plan_replaces_one_held_only_on_where_it_is_drawn(green, monkeyp
             run = lambda some: [good if q._COURT_SETBACK.get() else other]  # noqa: E731
             assert q._settled_once([p.design], run)[0] == ["held"]
     p = _yellow(green, "ACCESS-COURT-END")
-    assert not court_spot.opens(_yellow(green, "ACCESS-COURT-END", through=True), good)
+    assert not court_spot.opens(_yellow(green, "ACCESS-COURT-END", through=None), good)
+    assert court_spot.opens(_yellow(green, "ACCESS-COURT-END", through=True), good)
     assert not court_spot.opens(p, None) and not court_spot.opens(p, p)
     beside = {**good.drawing, "court": _box(shapely.box(50, 4, 98, 86)), "lane": None}
     assert not court_spot.opens(p, dataclasses.replace(good, drawing=beside))

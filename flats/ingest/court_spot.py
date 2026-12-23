@@ -51,8 +51,12 @@ plan stood farther from its street or alley paves a longer way in than the
 screen charged, so what it adds is taken off the leftover checks and the
 outdoor square again (:func:`sound`).
 
-A through lot is left alone: whether a court facing its back street is YELLOW
-or RED waits on Steph (FOLLOWUPS 142).
+A lot that runs street to street is searched as any other (FOLLOWUPS 357):
+the streets the code makes fronts are among the hold's own lines at both ends,
+so a spot taken stands its court clear of each. Whether a plan whose court
+does face the back street's front yard is YELLOW or RED still waits on Steph
+(FOLLOWUPS 142); such a plan is never taken here. A lot nothing read as street
+to street or not is left alone (:func:`through_unread`).
 
 The hold is read again at the end of the chain on the drawing finally kept
 (:func:`flats.ingest.quadfit.court_yard_checked`), so a later step that
@@ -221,9 +225,10 @@ def sound(first: Any, s: Any, lot: Any) -> bool:
     return square is None or (square[0] is not None and square[0] >= square[1])
 
 
-def through_lot(lot: Any) -> bool:
-    """Whether the lot runs street to street, or was not read as not doing so."""
-    return lot.observed.get("through_lot") is not False
+def through_unread(lot: Any) -> bool:
+    """Whether nothing read if the lot runs street to street: a front at its
+    far end would then be missing from the lines the court is held to."""
+    return lot.observed.get("through_lot") is None
 
 
 def ahead_of_building(
@@ -256,13 +261,13 @@ def ahead_of_building(
 
 def held_on_court_alone(s: Any, lot: Any) -> bool:
     """Whether ``s`` is YELLOW on the map only because its court is drawn in
-    a front yard, on a lot that is not a through lot: no bind, no other flag
-    that makes a plan YELLOW."""
+    a front yard, on a lot whose streets are read (:func:`through_unread`): no
+    bind, no other flag that makes a plan YELLOW."""
     from flats.ingest import door_spot
     from flats.ingest import quadfit as q
     from flats.score import flags as flag_plan
 
-    if not door_spot._PLACING.get() or s.facts is None or through_lot(lot):
+    if not door_spot._PLACING.get() or s.facts is None or through_unread(lot):
         return False
     if s.signed.colour is not flag_plan.Colour.yellow or s.signed.binds or s.screening.binds:
         return False
@@ -318,7 +323,7 @@ def court_yard_placed(
         return s
     if s.facts is None or fitter is None or _red(s):
         return s
-    if not q.court_in_front_yard(s) or through_lot(lot):
+    if not q.court_in_front_yard(s) or through_unread(lot):
         return s
     doors_ok = not door_spot._doors_turned(s)
     end_ok = door_spot._court_end_clear(s)
@@ -390,15 +395,16 @@ def opens(p: Any, r: Any) -> bool:
     neither reading worse or bound, holding nothing ``p`` does not, what it
     clears only those two readings (:data:`SPOT_READ`, both asked of ``r``,
     which is GREEN), its steps with room, its court out of the setback and
-    the whole front yard (:func:`sound`); never on a through lot. Steph
-    2026-11-03 (rulings.yaml 2026-11-03-green-plan-beats-yellow-preferred):
+    the whole front yard (:func:`sound`); never where
+    :func:`through_unread`. Steph 2026-11-03 (rulings.yaml
+    2026-11-03-green-plan-beats-yellow-preferred):
     "If any layout passes every check, show green with that layout"."""
     from flats.ingest import foundation_cap, passing_plan
     from flats.ingest import quadfit as q
     from flats.score.flags import Colour
 
     lot = getattr(p, "lot", None)
-    if r is None or lot is None or through_lot(lot):
+    if r is None or lot is None or through_unread(lot):
         return False
     if p.signed.colour is not Colour.yellow or r.signed.colour is not Colour.green:
         return False
@@ -425,5 +431,5 @@ __all__ = [
     "on_rear_alley",
     "opens",
     "sound",
-    "through_lot",
+    "through_unread",
 ]
