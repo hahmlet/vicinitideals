@@ -74,3 +74,24 @@ def test_every_row_reading_migration_guards_offline_mode() -> None:
         f"with it: {unguarded}. Wrap the read in "
         "`if not op.get_context().as_sql:` the way 0043 does."
     )
+
+
+def test_every_migration_has_its_own_number_and_there_is_one_head() -> None:
+    """Two branches can each add a migration under the next free number. Git
+    merges both files without a conflict and alembic only warns, then runs one
+    of the two: the other's table is never made on a database already past that
+    number (2026-12-23, two 0168s)."""
+    seen: set[str] = set()
+    parents: set[str] = set()
+    for path in _migrations():
+        source = path.read_text(encoding="utf-8")
+        found = re.search(r"^revision\b[^=]*=\s*[\"']([^\"']+)", source, re.M)
+        if found is None:
+            continue
+        assert found[1] not in seen, f"{path.name}: revision {found[1]} is taken by another migration"
+        seen.add(found[1])
+        # A merge names more than one parent.
+        down = re.search(r"^down_revision\b[^=]*=(.*)$", source, re.M)
+        parents |= set(re.findall(r"[\"']([^\"']+)[\"']", down[1])) if down else set()
+    assert len(seen) > 100
+    assert len(seen - parents) == 1
