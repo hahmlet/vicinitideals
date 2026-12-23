@@ -11475,3 +11475,31 @@
     - flats/geom/cemetery.py
     - flats/ingest/cemetery.py
     - flats/ingest/assign.py
+
+- id: 2026-12-23-state-highway-drive-yellow
+  kind: ruling
+  date: 2026-12-23
+  scope: {}
+  question: >-
+    A lot's driveway as drawn opens on a state highway. The state spaces a new
+    driveway there from the neighbours' driveways, which no map holds. What
+    colour is the lot, in a city whose own code asks nothing there?
+  ruling: >-
+    COORDINATOR CALL 2026-12-23, not a Steph ruling;
+    Steph may overrule. The same as a busy road's
+    (2026-11-09-busy-road-driveway-spacing-yellow, "Yellow with flag"): yellow,
+    call ODOT about access, never red on this. Asked of the drive drawn, not of
+    the lot: one whose drive is on another street or an alley is left alone.
+    The street is a state highway where ODOT's own inventory says the state
+    owns it, so a stretch handed to a city is not one.
+  effect: >-
+    A green whose every drawn drive meets the street on a state highway is held
+    on ACCESS-DRIVEWAY-SPACING (STATE_HIGHWAY_DRIVEWAY), with the state's
+    figure for that stretch (OAR 734-051-4020, at least 150 ft centre to
+    centre). No frontage is passed for its length: only one of 300 ft or more
+    could keep the spacing on its own land, and none of the greens held had it.
+  source: coordinator call 2026-12-23 (lane highway-341, FOLLOWUPS 343), ../vicinitideals-worktrees/hwy-driveway.findings.md
+  encoded_in:
+    - flats/ingest/state_highway.py
+    - flats/config/state_highways.yaml
+    - flats/config/areas/or/state-highways.geojson
