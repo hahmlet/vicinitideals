@@ -368,6 +368,7 @@ def _end_on(corpus, policies, court_y0: float = 30.0):  # noqa: F811
     return lot, dataclasses.replace(
         s, lot=lot, screening=green(s.screening), signed=green(s.signed), drawing=drawing,
         fit=dataclasses.replace(s.fit, fits=True, angle_deg=90.0),
+        envelope=dataclasses.replace(s.envelope, geom=shapely.box(X0 + 5, Y0 + 20, X0 + 95, Y0 + 130)),
     )
 
 
