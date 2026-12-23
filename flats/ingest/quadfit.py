@@ -10803,7 +10803,9 @@ def townhouse_checked(
     does: the townhouse answer replaces the apartment one only where its
     colour is strictly better, and then carries LAND-DIVISION (severity 2,
     below the yellow line). A tie keeps the apartment answer and raises
-    nothing. A zone that says nothing different for unit lots
+    nothing, but where only the townhouse one is held on nothing but what the
+    search for another spot clears (:func:`flats.ingest.all_holds.alone`):
+    that one is kept, to be searched. A zone that says nothing different for unit lots
     (:func:`_plat_matters`) is not screened twice: the townhouse form's
     answer is the apartment form's, and the record says so.
     """
@@ -10832,6 +10834,12 @@ def townhouse_checked(
             # RED both ways on the side-door search: the form that fits is
             # the one whose RED is shown (:func:`_side_red_elsewhere`).
             out[i] = dataclasses.replace(twin, forms=forms_record(one, twin, kept=TOWNHOMES))
+        elif all_holds.alone(twin) and not all_holds.alone(one):
+            # YELLOW both ways, and only the townhouses on what a search for
+            # another spot may clear (FOLLOWUPS 363): that one is searched.
+            out[i] = dataclasses.replace(
+                land_division_flagged(twin), forms=forms_record(one, twin, kept=TOWNHOMES)
+            )
         else:
             out[i] = dataclasses.replace(one, forms=forms_record(one, twin, kept=APARTMENT))
     return out

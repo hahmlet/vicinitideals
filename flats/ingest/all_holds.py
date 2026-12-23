@@ -105,6 +105,16 @@ def may_clear(s: Any, lot: Any, by: drive_elsewhere.DriveTry) -> bool:
     return court_spot.COURT_FLAG not in on or not court_spot.through_lot(lot)
 
 
+def alone(s: Any) -> bool:
+    """Whether ``s`` is a fitting plan YELLOW on nothing but holds only this
+    search answers (:data:`UNSEARCHED`)."""
+    if not (s.drawing or {}).get("fits") or s.signed.colour is not Colour.yellow:
+        return False
+    if any(fc._red(x) or x.binds for x in (s.screening, s.signed)):
+        return False
+    return drive_elsewhere._colouring(s.signed) <= UNSEARCHED
+
+
 def passes(s: Any, first: Any, lot: Any, by: drive_elsewhere.DriveTry) -> bool:
     """Whether ``s`` may take ``first``'s place (module docstring)."""
     return drive_elsewhere.passes(s, first, lot, by, SPOT_FLAGS) and court_spot.sound(first, s, lot)
@@ -197,4 +207,4 @@ def spot_checked(
     return s if moved is None else dataclasses.replace(moved, door_moved=True)
 
 
-__all__ = ["KEY", "SEARCH", "SPOT_FLAGS", "end_clear", "may_clear", "passes", "spot_checked", "spot_clear", "ways"]
+__all__ = ["KEY", "SEARCH", "SPOT_FLAGS", "alone", "end_clear", "may_clear", "passes", "spot_checked", "spot_clear", "ways"]

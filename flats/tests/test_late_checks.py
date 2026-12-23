@@ -123,6 +123,25 @@ def test_a_spot_is_asked_for_the_alley_and_the_walkway(green, monkeypatch) -> No
         assert plan_clearances.stands_clear(green, green.lot) is not bool(found)
 
 
+def test_of_two_yellow_forms_the_one_a_spot_may_clear_is_searched(green, monkeypatch) -> None:  # noqa: F811
+    """1N3E34DC  -01101: YELLOW as an apartment building on a frontage no spot
+    answers, and as townhouses on a buffer alone. Shown the first, no other
+    spot was looked for; one clears it."""
+    buffer = flag_plan.Flag(lot_line_buffer.FLAG, flag_plan.LOT, "B")
+    stuck = flag_plan.Flag("FRONTAGE-MORE-BUILDINGS", flag_plan.LOT, "F")
+    monkeypatch.setattr(q, "_plat_matters", lambda *a: True)
+
+    def kept(one, twin):
+        monkeypatch.setattr(q, "_screen_plat", lambda *a, **k: [_with(green, *twin)])
+        (out,) = q.townhouse_checked(green.lot, [_with(green, *one)], rules=None, policy=None, relief=None)
+        return out.forms["kept"]
+
+    assert kept([stuck], [buffer]) == q.TOWNHOMES
+    assert kept([stuck], [buffer, stuck]) == q.APARTMENT  # another hold stays
+    assert kept([buffer], [buffer]) == q.APARTMENT
+    assert kept([DENSITY], [buffer]) == q.APARTMENT  # GREEN still goes first
+
+
 def test_shown_green_is_either_view_by_triage_or_colour(green) -> None:  # noqa: F811
     note = _with(green, DENSITY)
     loud = _with(green, _fact(), triage=Triage.unknown)
