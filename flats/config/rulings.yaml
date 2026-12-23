@@ -11414,15 +11414,22 @@
     partly off the map, stays held, and so does one that would need the
     county's determination that a small habitat is exempt (422-4.4). The
     stream corridor flags of Clean Water Services are not touched, and the
-    cities on the same flag keep their own maps.
+    cities on the same flag keep their own maps. A lot within 200 ft of a
+    stream that only the federal map draws stays held too: no other flag
+    reads that stream here, and Clean Water Services asks for a site
+    assessment that near one (3.02.2(a)).
   effect: >-
     flats.ingest.quadfit.washington_habitat_released: WASHINGTON_UPLAND_MARGIN_FT
     10, WASHINGTON_RIPARIAN_MARGIN_FT 50, each plus the file's 0.5 ft
     rounding; the map must cover the lot, no longer the ground around it.
+    flats.ingest.washington_streams.clear, 200 ft.
   source: coordinator brief permit-measured-349 2026-12-23 (sizer-greens-3 item 4)
   encoded_in:
     - flats/ingest/quadfit.py
+    - flats/ingest/washington_streams.py
     - flats/rules/resource_overlays.py
+    - flats/config/areas/or/washington/_unincorporated/federal-streams-off-the-drainage-maps.geojson
+    - scripts/flats_washington_streams_off_map.py
 
 - id: 2026-12-23-state-riparian-from-the-plan
   kind: ruling

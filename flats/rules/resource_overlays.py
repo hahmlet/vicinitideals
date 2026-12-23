@@ -186,7 +186,7 @@ PERMITS: tuple[Permit, ...] = (
         "Metro Title 13 as each Washington County jurisdiction applies it through its own Goal 5 "
         "overlay (Metro's map as proxy); CDC 422-2 reaches only a property that contains "
         "Significant Habitat, so an unincorporated lot clear of the county's adopted 2024 SNR map (10 ft from "
-        "upland habitat, 50 ft from riparian) is released (flats.ingest.quadfit.washington_habitat_released)",
+        "upland habitat, 50 ft from riparian, 200 ft from a stream only the federal map draws) is released (flats.ingest.quadfit.washington_habitat_released)",
     ),
     Permit(
         "hillsboro_snro",

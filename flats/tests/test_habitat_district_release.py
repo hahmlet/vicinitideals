@@ -28,7 +28,7 @@ import shapely
 from shapely import affinity
 from shapely.geometry import Polygon, box
 
-from flats.ingest import quadfit
+from flats.ingest import quadfit, washington_streams
 from flats.rules.loader import AREAS_ROOT
 from flats.tests.test_quadfit_bridge import row
 
@@ -36,6 +36,14 @@ pytestmark = pytest.mark.unit
 
 LOT = box(0, 0, 100, 100)
 COVER = LOT.buffer(400)
+
+
+@pytest.fixture(autouse=True)
+def _no_stream(request, monkeypatch):
+    """The made-up lots lie far from any map: no stream near them."""
+    washington_streams.held.cache_clear()
+    if "real" not in request.node.name:
+        monkeypatch.setattr(washington_streams, "held", lambda: (Polygon(), COVER))
 
 
 def _near(area, cover=COVER):
@@ -244,6 +252,12 @@ GLADSTONE_HELD = {
     "22E19AA01600": "POLYGON ((7661927.65 634317.44, 7661962.54 634351.82, 7662059.07 634254.56, "
     "7662018.02 634226.39, 7661927.65 634317.44))",
 }
+#: 49 ft from upland habitat, 298 ft from riparian, and 31 ft from a stream the
+#: federal map draws and the county's drainage flags do not (1S112DC08516).
+WASHINGTON_STREAM = (
+    "POLYGON ((7624913.32 673157.87, 7624806.43 673162.78, 7624808.72 673259.75, 7624853.32 673261.23, "
+    "7624872.82 673266.7, 7624891.17 673275.23, 7624916.42 673289.1, 7624913.32 673157.87))"
+)
 WASHINGTON_CLEAR = {
     # 60.0 ft from the nearest adopted SNR polygon, upland (Cedar Hills).
     "1N127DC03000": "POLYGON ((7614208.29 689621.46, 7614211.85 689740.46, 7614324.33 689735.79, "
@@ -282,3 +296,29 @@ def test_real_washington_lots_clear_of_the_snr_map_are_released(tlid) -> None:
     p, q = nearest_points(lot, area)
     moved = affinity.translate(lot, (q.x - p.x) * 1.5, (q.y - p.y) * 1.5)
     assert not quadfit.washington_habitat_released(_wa(lot_wkb=shapely.to_wkb(moved)))
+
+
+# --- a stream no other flag reads -----------------------------------------
+
+
+@pytest.mark.parametrize(("gap", "released"), [(199.0, False), (200.4, False), (201.0, True)])
+def test_a_stream_the_drainage_flags_miss_holds_the_lot(monkeypatch, gap, released) -> None:
+    """CWS 3.02.2(a): "on or within 200 feet of a site"."""
+    monkeypatch.setattr(quadfit, "_washington_snr", _snr())
+    stream = shapely.LineString([(100 + gap, -50), (100 + gap, 150)])
+    monkeypatch.setattr(washington_streams, "held", lambda: (stream, COVER))
+    assert quadfit.washington_habitat_released(_wa()) is released
+
+
+def test_ground_the_federal_map_was_not_asked_for_holds_the_lot(monkeypatch) -> None:
+    monkeypatch.setattr(quadfit, "_washington_snr", _snr())
+    monkeypatch.setattr(washington_streams, "held", lambda: (Polygon(), LOT.buffer(150)))
+    assert not quadfit.washington_habitat_released(_wa())
+
+
+def test_real_washington_lot_beside_a_federal_stream_keeps_its_flag() -> None:
+    lot = shapely.from_wkt(WASHINGTON_STREAM)
+    upland, riparian, cover = quadfit._washington_snr()
+    assert cover.covers(lot) and lot.distance(upland) > 45 and lot.distance(riparian) > 250
+    assert 25 < lot.distance(washington_streams.held()[0]) < 35
+    assert not quadfit.washington_habitat_released(_wa(lot_wkb=shapely.to_wkb(lot)))

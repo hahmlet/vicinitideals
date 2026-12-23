@@ -276,6 +276,7 @@ from flats.ingest import (
     stair_slide,
     stream_setback,
     strip_lines,
+    washington_streams,
 )
 from flats.ingest.normalize import zone_for
 from flats.ingest.shared_court import with_ruled_out
@@ -1822,7 +1823,8 @@ def washington_habitat_released(row: Mapping[str, Any]) -> bool:
     has to contain the habitat, so ground past its lines need not be on the
     map. Riparian habitat verified wider than the map is the CWS vegetated
     corridor's outer boundary (422-8.1.A, #L309-L317), which
-    ``washington_cws_corridor`` flags on its own. The other places this flag
+    ``washington_cws_corridor`` flags on its own. A lot near a stream no other
+    flag reads (:mod:`flats.ingest.washington_streams`) is kept. The other places this flag
     serves keep their own maps and are not released."""
     if row.get("jurisdiction") != "washington_unincorporated":
         return False
@@ -1830,7 +1832,7 @@ def washington_habitat_released(row: Mapping[str, Any]) -> bool:
     if lot is None:
         return False
     upland, riparian, cover = _washington_snr()
-    if cover.is_empty or not cover.covers(lot):
+    if cover.is_empty or not cover.covers(lot) or not washington_streams.clear(lot):
         return False
     return all(
         area.is_empty or lot.distance(area) >= margin + HCA_ROUNDING_FT
