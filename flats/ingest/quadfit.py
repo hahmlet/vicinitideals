@@ -6009,6 +6009,11 @@ class Screened:
     #: (FOLLOWUPS 319). Read again as first drawn the same way, and where a
     #: placement tried for the steps' room was slid too.
     slid: bool = False
+    #: Whether :func:`driveway_lot_line_checked` held this plan because no
+    #: placement was found that draws its drive's gap, though its measured room
+    #: to slide would give it (FOLLOWUPS 319): searched once more for a spot
+    #: that keeps the gap and its doors (:mod:`flats.ingest.passing_plan`).
+    gap_undrawn: bool = False
     #: Whether :mod:`flats.ingest.door_spot` stood this plan elsewhere (its
     #: doors toward a street, or its side-street court's end to the street).
     #: :func:`foundation_checked` then also reads the plan as first drawn,
@@ -9580,6 +9585,30 @@ def drive_gap_kept(s: Screened, drawn: Mapping[str, Any] | None) -> bool | None:
     return got[1].drawn_ft + DRIVEWAY_GAP_TOL_FT >= got[0].figures_ft[-1]
 
 
+#: Placements :func:`_stood_nearby` screens the whole way when it looks past
+#: the nearest few, spread evenly over what it listed.
+STOOD_WIDE_MAX = 24
+
+
+def _still_passes(base: Screened, cand: Screened, lot: QuadfitLot) -> bool:
+    """Whether ``cand`` still passes everything ``base`` does: no worse in
+    colour under either reading, nothing failed that ``base`` does not fail,
+    and GREEN once its assumed facts are lowered where ``base`` is. A plan
+    closer to a limit, or carrying one more note, passes. Both are read with
+    their drives where they are drawn, as the end of the chain reads them: a
+    street reached (:func:`drive_street_checked`) and a spot the lot's
+    driveway spacing clears (:func:`drive_spot_checked`)."""
+    base, cand = (drive_spot_checked(drive_street_checked(x, lot), lot) for x in (base, cand))
+    for b, c in ((base.screening, cand.screening), (base.signed, cand.signed)):
+        if _COLOUR[c.colour] > _COLOUR[b.colour]:
+            return False
+        if b.triage is Triage.green and c.triage is not Triage.green:
+            return False
+        if {x.check for x in c.binds} - {x.check for x in b.binds}:
+            return False
+    return _green_once_bounded(cand) or not _green_once_bounded(base)
+
+
 def _stood_nearby(
     s: Screened,
     lot: QuadfitLot,
@@ -9592,39 +9621,66 @@ def _stood_nearby(
     relief: ReliefPolicy,
     step_deg: float,
     roads: Any,
+    wide: bool = False,
 ) -> Screened | None:
     """``s``'s plan at the placement nearest the one drawn that ``keep``
     takes, at the angle it is drawn at, through the whole chain again and no
     worse than ``s`` in anything (:func:`flats.ingest.wall_openings.
     stood_elsewhere`); None where there is none. The listing is one angle's, swept across the lot
     a cell at a time, so a plan only a slide away from what the code asks is
-    drawn slid rather than stood somewhere new (FOLLOWUPS 319)."""
-    from flats.ingest import wall_openings
+    drawn slid rather than stood somewhere new (FOLLOWUPS 319).
+
+    ``wide`` looks further, for a plan that has no other way to stand: every
+    angle the fit holds (:func:`flats.ingest.flatter._angles`), the lane on
+    either flank of the building, up to :data:`STOOD_WIDE_MAX` placements
+    spread over the listing, and any that still passes everything ``s`` does
+    is taken (:func:`_still_passes`)."""
+    from shapely.geometry import MultiLineString, Polygon
+
+    from flats.ingest import flatter, wall_openings
 
     drawing = s.drawing or {}
     if not (drawing.get("fits") and not drawing.get("tight") and drawing.get("lane")):
         return None
-    if not _lane_in_from_street(s) or not _street_lines(lot):
+    street = _street_lines(lot)
+    if not _lane_in_from_street(s) or not street:
         return None
-    angle = _drawn_angle(s, fitter)
-    at = s if angle is None else dataclasses.replace(s, fit=dataclasses.replace(s.fit, angle_deg=angle))
-    listing: list[Any] = []
-    drawing_for(at, fitter, listing=listing, include_frontmost=True, across_sweep=True)
+    # Looking further, no further from the street than the code's maximum.
+    cap = flatter._max_front_ft(s, street) if wide else None
+    lines = MultiLineString([((x1, y1), (x2, y2)) for x1, y1, x2, y2 in street])
+    straight = wide and wall_openings._way_in(drawing, s, street)
+    drawn_at = _drawn_angle(s, fitter)
+    own = s.fit.angle_deg if drawn_at is None else drawn_at
+    angles = [own]
+    if wide:
+        angles += [a for a in flatter._angles(s, fitter) if own is None or abs(a - own) > 1e-6]
     # A spot whose walls stand too near the lot line for their openings only
     # after every one whose walls do not: that check comes later in the chain,
     # and moves a plan off such a spot, its drive with it.
     floor = wall_openings._applies(s) or 0.0
-    found: list[tuple[bool, float, dict[str, Any]]] = []
-    for where in listing:
-        drawn = drawing_for(at, fitter, where=where)
-        if drawn and drawn.get("fits") and not drawn.get("tight") and keep(at, drawn):
-            wall = wall_openings.wall_opening_gap(dataclasses.replace(at, drawing=drawn)) if floor else None
-            near = wall is not None and wall < floor
-            found.append((near, kept_plan.moved_ft(drawing["building"], drawn["building"]), drawn))
-    found.sort(key=lambda r: r[:2])
+    found: list[tuple[bool, int, float, Screened, dict[str, Any]]] = []
+    for i, angle in enumerate(angles):
+        at = s if angle == s.fit.angle_deg else dataclasses.replace(s, fit=dataclasses.replace(s.fit, angle_deg=angle))
+        listing: list[Any] = []
+        drawing_for(at, fitter, listing=listing, include_frontmost=True, across_sweep=True)
+        for where in listing:
+            drawn = drawing_for(at, fitter, where=where)
+            if drawn and drawn.get("fits") and not drawn.get("tight") and keep(at, drawn):
+                if cap is not None and Polygon(drawn["building"]).distance(lines) > cap + flatter.FRONT_TOL_FT:
+                    continue
+                if straight and not wall_openings._way_in(drawn, at, street):
+                    continue
+                wall = wall_openings.wall_opening_gap(dataclasses.replace(at, drawing=drawn)) if floor else None
+                near = wall is not None and wall < floor
+                found.append((near, i, kept_plan.moved_ft(drawing["building"], drawn["building"]), at, drawn))
+    found.sort(key=lambda r: r[:3])
+    if wide and len(found) > STOOD_WIDE_MAX:
+        step = (len(found) - 1) / (STOOD_WIDE_MAX - 1)
+        found = [found[round(i * step)] for i in range(STOOD_WIDE_MAX)]
     return wall_openings.stood_elsewhere(
         s, lot, fitter, terrain, lambda at, drawn: True, rules=rules, policy=policy, relief=relief,
-        step_deg=step_deg, roads=roads, given=[(at, drawn) for _, _, drawn in found],
+        step_deg=step_deg, roads=roads, given=[(at, drawn) for *_, at, drawn in found],
+        accept=(lambda b, c: _still_passes(b, c, lot)) if wide else None,
     )
 
 
@@ -9660,7 +9716,9 @@ def driveway_lot_line_placed(
     than the code allows): the placement nearest the one drawn, at the same
     angle, whose drawn lane clears it (:func:`_stood_nearby`), marked
     (:attr:`Screened.slid`) so a plan not GREEN there is read again as first
-    drawn; where there is none it is left as it is. Never colours
+    drawn; where there is none, the nearest at any angle that still passes
+    everything (``wide``). Where there is none of those either it is left as
+    it is, and the check at the end holds it YELLOW. Never colours
     anything itself: the check at the end of the chain
     (:func:`driveway_lot_line_checked`) reads whatever plan stands then.
     Called before the glass check, so the walls it measures stand where the
@@ -9681,10 +9739,15 @@ def driveway_lot_line_placed(
     if best + DRIVEWAY_GAP_TOL_FT >= most:
         if not _STRIP_PLACING.get() or not _green_once_bounded(s):
             return s
-        near = _stood_nearby(
-            s, lot, fitter, terrain, drive_gap_kept, rules=rules, policy=policy, relief=relief,
-            step_deg=step_deg, roads=roads,
-        )
+        near = None
+        for wide in (False, True):
+            got = _stood_nearby(
+                s, lot, fitter, terrain, drive_gap_kept, rules=rules, policy=policy, relief=relief,
+                step_deg=step_deg, roads=roads, wide=wide,
+            )
+            near = got or near
+            if got is not None and _still_passes(s, got, lot):
+                break
         return s if near is None else dataclasses.replace(near, slid=True)
     for floor in floors:
 
@@ -9712,9 +9775,13 @@ def driveway_lot_line_checked(s: Screened, policy: SlackPolicy | None = None) ->
     lane into the side yard with no such gap (1S112CC06300, RMC: about 1 ft
     off the east line, GREEN on run 128). The sidewalk type is not held, so
     the larger figure is the one GREEN needs (an unmeasured condition takes
-    the conservative value): a plan that clears it, drawn or slid away from
-    the line as far as its building's side setback and its court allow
-    (:func:`flats.geom.driveway_lot_line.measure`), is untouched; one that
+    the conservative value): a plan whose drawn lane clears it is untouched.
+    One that would clear it only slid away from the line, as far as its
+    building's side setback and its court allow
+    (:func:`flats.geom.driveway_lot_line.measure`), and is GREEN, is YELLOW:
+    :func:`driveway_lot_line_placed` found no placement that draws it, and a
+    GREEN rests on a plan that can be drawn (coordinator 2026-12-22, FOLLOWUPS
+    319). It is never RED, and one not GREEN is untouched. One that
     clears only the smaller is YELLOW with ACCESS-DRIVEWAY-SIDEWALK-TYPE; one
     that misses the smaller too fails the standard, RED with
     DRIVEWAY_LOT_LINE -- but only where the slide was measured; where it was
@@ -9739,12 +9806,21 @@ def driveway_lot_line_checked(s: Screened, policy: SlackPolicy | None = None) ->
     place, gap, reach = got
     least, most = place.figures_ft[0], place.figures_ft[-1]
     best = max(gap.drawn_ft, reach if reach is not None else gap.drawn_ft)
-    if best + DRIVEWAY_GAP_TOL_FT >= most:
+    undrawn = best + DRIVEWAY_GAP_TOL_FT >= most
+    if undrawn and (gap.drawn_ft + DRIVEWAY_GAP_TOL_FT >= most or not _shown_green(s)):
         return s
+    if undrawn:
+        # Only the drawn lane counts: no slide was found that can be drawn.
+        best = gap.drawn_ft
+        s = dataclasses.replace(s, gap_undrawn=True)
     tight = 0.0 if policy is None else policy.tolerance_for("fit_ft", s.lot.layer_id)
     said = (
         f"drive lane drawn {gap.drawn_ft:.1f} ft from a lot line"
-        + (f", at most {reach:.1f} ft with the plan slid away from it" if reach is not None else "")
+        + (
+            ", and no placement that draws it further off passes every other check"
+            if undrawn
+            else f", at most {reach:.1f} ft with the plan slid away from it" if reach is not None else ""
+        )
         + (
             f"; the code asks {least:g} ft ({place.quote})"
             if least == most
@@ -9754,12 +9830,13 @@ def driveway_lot_line_checked(s: Screened, policy: SlackPolicy | None = None) ->
             f"; short of {least:g} ft by {least - best:.1f} ft, inside the fit's half-foot tolerance:"
             " a survey decides"
             if place.miss != "yellow"
+            and not undrawn
             and reach is not None
             and best + DRIVEWAY_GAP_TOL_FT < least <= best + tight
             else ""
         )
     )
-    if place.miss == "yellow" and best + DRIVEWAY_GAP_TOL_FT < least:
+    if (undrawn or place.miss == "yellow") and best + DRIVEWAY_GAP_TOL_FT < least:
         short = flag_plan.Flag(DRIVEWAY_LOT_LINE_FLAG, flag_plan.LOT, CLOSER_LOOK_DRIVEWAY_LOT_LINE, source=said)
 
         def hold(x: Screening) -> Screening:
@@ -13320,7 +13397,7 @@ def foundation_checked(
         def passed(x: Screened, rows: str, street: bool) -> Screened:
             with reading(rows, street):
                 return passing_plan.passing_spot(
-                    x, again=again, cap=lambda y: _capped(y, terrain), worse=_worse,
+                    x, again=again, cap=lambda y: _capped(y, terrain), worse=_worse, bare=design,
                 )
 
         slid.extend(True for x in (s, *stood.values()) if getattr(x, "slid", False))

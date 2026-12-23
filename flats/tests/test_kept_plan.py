@@ -225,6 +225,73 @@ def test_a_lane_that_clears_the_line_only_slid_is_drawn_slid(corpus, monkeypatch
     assert first.signed.colour is s.signed.colour
 
 
+def _slid_looks(corpus, monkeypatch, *, near, wide):  # noqa: F811
+    """How far the drive's placing looks for a plan and which it takes, the
+    near and the wide look answering None or whether theirs still passes."""
+    passes = {"near": near, "wide": wide}
+    s = _screened(corpus, [(0, 0), (108, 0), (108, 220), (0, 220)], ["F", "S", "R", "S"])
+    # As first drawn: its lane hard against the line, with 6 ft to slide.
+    monkeypatch.setattr(q, "_green_once_bounded", lambda s: not s.signed.binds)
+    monkeypatch.setattr(
+        q, "_driveway_measured",
+        lambda *a: (SimpleNamespace(figures_ft=(3.0, 6.0), miss="red"), SimpleNamespace(drawn_ft=0.0), 6.0),
+    )
+    looked = []
+
+    def nearby(s, *a, wide=False, **k):
+        looked.append("wide" if wide else "near")
+        return None if passes[looked[-1]] is None else dataclasses.replace(s, drawing={**s.drawing, "look": looked[-1]})
+
+    monkeypatch.setattr(q, "_stood_nearby", nearby)
+    monkeypatch.setattr(q, "_still_passes", lambda b, c, lot: passes[c.drawing["look"]])
+    got = q.driveway_lot_line_placed(
+        s, None, object(), None, rules=corpus, policy=None, relief=None, step_deg=30.0, roads=None,
+    )
+    return looked, got.drawing.get("look"), got.slid
+
+
+@pytest.mark.parametrize("near,wide,looked,taken", [
+    (True, True, ["near"], "near"),
+    (None, True, ["near", "wide"], "wide"),
+    (False, True, ["near", "wide"], "wide"),
+    (False, None, ["near", "wide"], "near"),
+])
+def test_the_drive_is_looked_for_further_off_where_near_does_not_pass(
+    corpus, monkeypatch, near, wide, looked, taken,  # noqa: F811
+) -> None:
+    assert _slid_looks(corpus, monkeypatch, near=near, wide=wide) == (looked, taken, True)
+
+
+def test_with_no_spot_the_plan_is_left_as_drawn(corpus, monkeypatch) -> None:  # noqa: F811
+    looked, taken, _ = _slid_looks(corpus, monkeypatch, near=None, wide=None)
+    assert looked == ["near", "wide"] and taken is None
+
+
+def test_still_passes_is_no_worse_colour_and_no_new_failure(corpus, monkeypatch) -> None:  # noqa: F811
+    from flats.score import flags as flag_plan
+
+    monkeypatch.setattr(q, "drive_street_checked", lambda s, lot: s)
+    monkeypatch.setattr(q, "drive_spot_checked", lambda s, lot: s)
+    monkeypatch.setattr(q, "_green_once_bounded", lambda s: False)
+    s = _screened(corpus, [(0, 0), (120, 0), (120, 220), (0, 220)], ["F", "S", "R", "S"])
+    s = dataclasses.replace(
+        s, signed=dataclasses.replace(s.signed, binds=(), flags=()),
+        screening=dataclasses.replace(s.screening, binds=(), flags=()),
+    )
+    assert q._still_passes(s, s, None)
+    held = flag_plan.Flag(fc.NEAR_FLAG, flag_plan.LOT, fc.NEAR_REASON, source="x")
+    failed = flag_plan.Bind("fit_ft", 1.0, 0.5, 0.5)
+    for view in ("signed", "screening"):
+        for worse in ({"flags": (held,)}, {"binds": (failed,)}):
+            cand = dataclasses.replace(s, **{view: dataclasses.replace(getattr(s, view), **worse)})
+            assert not q._still_passes(s, cand, None), (view, worse)
+            assert q._still_passes(cand, s, None)
+            assert q._still_passes(cand, cand, None)
+    # GREEN once its assumed facts are lowered, and the other is not.
+    monkeypatch.setattr(q, "_green_once_bounded", lambda x: x is s)
+    assert not q._still_passes(s, dataclasses.replace(s), None)
+
+
 # --- the drive drawn clear of the steps ------------------------------------------
 
 

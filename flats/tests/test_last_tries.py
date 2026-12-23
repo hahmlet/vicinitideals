@@ -155,7 +155,7 @@ def test_the_alleys_other_plan_is_still_tried(green, monkeypatch) -> None:  # no
 def test_a_spare_held_on_its_doors_is_searched_by_the_rows_it_was_read_by(green, steps, monkeypatch) -> None:  # noqa: F811
     asked = []
 
-    def passing(s, *, again, cap, worse=None):
+    def passing(s, *, again, cap, worse=None, bare=None):
         asked.append((s.signed.colour, q._STEP_ROWS.get()))
         return green if s.signed.colour is Colour.yellow else s
 
