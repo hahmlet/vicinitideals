@@ -577,6 +577,12 @@ def checked(s: Any, reading: Reading, drives: Callable[[], Iterable[Any]]) -> An
     return dataclasses.replace(s, screening=ask(s.screening), signed=ask(s.signed))
 
 
+def stands_on(plan: Mapping[str, Any] | None, reading: Reading) -> bool:
+    """Whether the building, lane or court ``plan`` draws stands on a strip
+    measured on this lot; what drives to it is :func:`checked`'s to read."""
+    return reading.off is not None and bool(_standing(plan, reading, lambda: ()))
+
+
 def _standing(plan: Mapping[str, Any] | None, reading: Reading, drives: Callable[[], Iterable[Any]]) -> list[str]:
     """What of the drawn plan stands on the strips, in words."""
     from shapely.geometry import Polygon

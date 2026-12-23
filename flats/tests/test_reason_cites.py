@@ -425,6 +425,15 @@ def _strip(text: str | None) -> list[dict]:
     return rows
 
 
+def _strip_forms(text: str | None) -> dict:
+    """The forms record, written with the row (FOLLOWUPS 364), repeats its reasons."""
+    forms = json.loads(text) if text else {}
+    for form in forms.values():
+        for r in [*form.get("binds", ()), *form.get("flags", ())] if isinstance(form, dict) else ():
+            r.pop("cite", None)
+    return forms
+
+
 def test_old_and_new_rows_differ_only_by_the_cites(screened, monkeypatch) -> None:
     new = [row_for(s) for s in screened]
     with monkeypatch.context() as m:
@@ -432,9 +441,10 @@ def test_old_and_new_rows_differ_only_by_the_cites(screened, monkeypatch) -> Non
         old = [row_for(s) for s in screened]
     colours = set()
     for o, n in zip(old, new, strict=True):
-        assert {k: v for k, v in o.items() if k not in ("flags", "binds")} == {
-            k: v for k, v in n.items() if k not in ("flags", "binds")
+        assert {k: v for k, v in o.items() if k not in ("flags", "binds", "forms")} == {
+            k: v for k, v in n.items() if k not in ("flags", "binds", "forms")
         }
+        assert _strip_forms(o["forms"]) == _strip_forms(n["forms"])
         assert _strip(o["flags"]) == _strip(n["flags"])
         assert _strip(o["binds"]) == _strip(n["binds"])
         colours.add(n["colour"])

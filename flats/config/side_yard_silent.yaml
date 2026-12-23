@@ -1,0 +1,20 @@
+# Where a code says nothing either way about a drive or parking in a required
+# side setback, and somebody has answered for the place (FOLLOWUPS 362). Read
+# by flats/score/paper.py (`side_yard_stated_mode`).
+#
+# Steph 2026-11-05 (rulings.yaml 2026-11-05-side-yard-parking-silent-codes):
+# in a silent code the drive and parking may use one side setback, but a lot
+# that fits ONLY because of it is YELLOW, never GREEN on that basis. So every
+# GREEN in a silent code (`parking_side_yard_stated: none` in the place's own
+# file) is screened once more with the side yard barred, and held YELLOW where
+# no plan passes (flats/ingest/each_reading.py).
+#
+# A yes for one place is one line under `places`, and turns both that screen
+# and the earlier fit question off there:
+#
+#   or/clackamas/_unincorporated: {reach: lane, ruling: <id in rulings.yaml>}
+#
+# `reach` is what the answer covers: `lane` (the drive only) or
+# `lane_and_court` (the drive and the parking). How near the drive may come to
+# the property line is a figure of its own, in driveway_lot_line.yaml.
+places: {}

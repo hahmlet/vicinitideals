@@ -2984,6 +2984,7 @@ _REASON_WORDS = {
     "CLOSER_LOOK_L_COURT_UNDRAWN": "closer look: the parking court fits only as an L behind the building, set against the driveway's side, and the plan drawn for this lot does not show that court standing on it, so nothing measured it",
     "CLOSER_LOOK_COURT_END": "closer look: the parking court is reached straight off the side street (or an alley) with no driveway from the front, but the court as drawn does not reach that street's or alley's lot line along a driveway's width, so the cars would have no way in",
     "CLOSER_LOOK_DRIVE_NO_STREET": "closer look: as the plan is drawn, no driveway as wide as the lane can get from the street to the parking without crossing a neighbour's lot or the building, so the cars would have no way in; another placement of the building may leave room",
+    "CLOSER_LOOK_DRIVE_UNDRAWN": "closer look: the plan as drawn shows no driveway from the street to the parking (the drawn one runs into a neighbour's line or past the lot's corner); a bent one might be found, but nobody has drawn it or checked it, and other spots for the building were tried first",
     "CLOSER_LOOK_DISTRICT_EDGE": "closer look: the lot was read as wholly inside (or wholly outside) a mapped district because nearly all of it is, but the building or its parking stands on the part across the district's line, where the other side's rules apply and were not checked",
     "CLOSER_LOOK_PLAN_OFF_LOT": "closer look: the drawn driveway or parking court stands more than a foot past the lot line, so the plan that passed is not one this lot holds; another placement may fit",
     "CLOSER_LOOK_CORNER_RADIUS": "closer look: the drawn building stands too near the rounded corner the city takes for the curb at a street intersection, or the driveway or parking court stands on that corner, or no plan clear of it was drawn; another placement may fit",
@@ -3480,6 +3481,8 @@ async def _lot_soil(session: DBSession, lot_id: int) -> dict[str, Any] | None:
 def _form_fails(name: str, form: Mapping[str, Any]) -> str:
     """Why one form does not work, in a sentence: what it misses where it is
     red, what is still open where it is yellow."""
+    if form.get("unfinished"):
+        return f"the {name} form was not put through the last checks"
     colour = str(form.get("colour") or "unknown")
     binds, flags = _bind_rows(form), _flag_rows(form)
     if colour == "red" and binds:

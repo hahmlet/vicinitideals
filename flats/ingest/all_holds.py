@@ -30,8 +30,13 @@ reading of a doubtful drive passing alone, and the court and its way in sound
 (:func:`flats.ingest.court_spot.sound`). A lot each of whose holds could be
 cleared alone, but not both on one plan, stays YELLOW. Nothing is waived.
 
-A buffer owed along a lot line (:mod:`flats.geom.lot_line_buffer`) is searched
-here though it be the only hold: nothing else moves a plan off one.
+A buffer owed along a lot line (:mod:`flats.geom.lot_line_buffer`), an alley's
+fire corridor and an entrance walkway (:mod:`flats.geom.plan_clearances`) are
+searched here though one be the only hold: nothing else moves a plan off them.
+So is a court's end off what feeds it: its own search
+(:func:`flats.ingest.door_spot.court_end_placed`) stands the same court
+elsewhere along the side street, and never tries another street or the
+building turned round (FOLLOWUPS 363).
 
 Not searched (:func:`may_clear`): a lot held on one reading alone whose own
 search has had it, or on anything a spot does not answer; and a through lot
@@ -45,19 +50,21 @@ import dataclasses
 from collections.abc import Callable, Sequence
 from typing import Any
 
-from flats.geom import lot_line_buffer
+from flats.geom import lot_line_buffer, others_way, plan_clearances
 from flats.ingest import court_spot, door_spot, drive_elsewhere, passing_plan, turned
 from flats.ingest import foundation_cap as fc
 from flats.score.flags import Colour
 
 #: The row facts' key.
 KEY = "all_holds"
+#: The hold of a court whose end misses the street or alley feeding it.
+COURT_END = "ACCESS-COURT-END"
 #: The flags of the holds a building's spot decides: each is read on the
 #: drawing, and another spot may answer it.
 SPOT_FLAGS = drive_elsewhere.DRIVE_HELD | passing_plan.SPOT_HELD | {
     court_spot.COURT_FLAG,
     "ENTRANCE-DRAWN",
-    "ACCESS-COURT-END",
+    COURT_END,
     "MEASURE-FRONT-MAX-STREET",
     "MEASURE-DRIVE-SETBACK-STREET",
     "MEASURE-BUILDING-FRONTAGE",
@@ -65,14 +72,20 @@ SPOT_FLAGS = drive_elsewhere.DRIVE_HELD | passing_plan.SPOT_HELD | {
     "MEASURE-FIRE-ROUTE",
     "MEASURE-PAVEMENT",
     lot_line_buffer.FLAG,
+    plan_clearances.ALLEY_FLAG,
+    plan_clearances.WALKWAY_FLAG,
+    others_way.HOLD,
     "MEASURE-WALL-OPENINGS",
     "MEASURE-DRIVE-GRADE",
     "ACCESS-DRIVEWAY-LOT-LINE",
     "SIGHT-DRIVEWAY",
     "SIGHT-CORNER-CURB",
 }
-#: Those of them no other search answers: one is searched here alone.
-UNSEARCHED = frozenset({lot_line_buffer.FLAG})
+#: Those of them no other search answers, or not every way (module docstring):
+#: one is searched here alone.
+UNSEARCHED = frozenset(
+    {COURT_END, lot_line_buffer.FLAG, others_way.HOLD, plan_clearances.ALLEY_FLAG, plan_clearances.WALKWAY_FLAG}
+)
 #: The checks of the lot and the fit themselves, which no spot answers.
 NO_SPOT = ("fit_ft", "min_")
 #: Whole screens tried at most on one lot.
@@ -81,6 +94,12 @@ WAYS_MAX = 5
 #: read at most in one search (each read places the foundation on the ground).
 VERIFY_MAX = 20
 DOORS_MAX = 24
+#: How much listing of every cell across the lot one lot may be asked for here,
+#: windows times street points (:attr:`flats.fit.searches.Searches.sought`).
+#: 1S3E20BD  -13100 (4.9 acres on 970 ft of street) asks some 5e8 a listing, 2 to
+#: 3 seconds, and hundreds of listings: 25 minutes and not done (2026-12-23).
+#: Once it is spent the lot is searched here no more, and stays as it was.
+SWEPT_MAX = 2.5e9
 
 
 def may_clear(s: Any, lot: Any, by: drive_elsewhere.DriveTry) -> bool:
@@ -97,9 +116,23 @@ def may_clear(s: Any, lot: Any, by: drive_elsewhere.DriveTry) -> bool:
     on = drive_elsewhere._colouring(s.signed)
     if not on or not on <= SPOT_FLAGS or (len(on) < 2 and not on <= UNSEARCHED):
         return False
+    if others_way.HOLD in on and lot.others_way.hold:
+        return False  # a way nobody measured: no spot is known to clear it
     if on & drive_elsewhere.DRIVE_HELD and not drive_elsewhere.worth_trying(s, lot, by):
         return False
     return court_spot.COURT_FLAG not in on or not court_spot.through_lot(lot)
+
+
+def alone(s: Any) -> bool:
+    """Whether ``s`` is a fitting plan YELLOW on nothing but holds only this
+    search answers (:data:`UNSEARCHED`). Not a court's end: its own search has
+    had this form already, and a form kept for one was RED on its steps where
+    the other stayed YELLOW (1N128CD08400)."""
+    if not (s.drawing or {}).get("fits") or s.signed.colour is not Colour.yellow:
+        return False
+    if any(fc._red(x) or x.binds for x in (s.screening, s.signed)):
+        return False
+    return drive_elsewhere._colouring(s.signed) <= UNSEARCHED - {COURT_END}
 
 
 def passes(s: Any, first: Any, lot: Any, by: drive_elsewhere.DriveTry) -> bool:
@@ -117,17 +150,24 @@ def ways(s: Any, fronts: Sequence[float]) -> list[tuple[str, str, Any]]:
 
 
 #: What :func:`flats.ingest.drive_elsewhere.replaced` is asked for here.
-SEARCH = drive_elsewhere.Search(KEY, may_clear, ways, passes)
+def spent(lot: Any) -> bool:
+    """Whether ``lot`` has had its share of this search (:data:`SWEPT_MAX`)."""
+    return lot.searches.sought >= SWEPT_MAX
+
+
+SEARCH = drive_elsewhere.Search(KEY, may_clear, ways, passes, spent)
 
 
 def spot_clear(here: Any) -> bool:
     """Whether the plan ``here`` draws clears, on the drawing alone, what
-    holds a court, its doors and its court's end."""
+    holds a court, its doors and its court's end, and what stands on a way
+    that is somebody else's (its drive is read at the end)."""
     plan = here.drawing or {}
     return not (
         court_spot._in_front_yard(here, plan)
         or door_spot._doors_turned(here, plan)
         or not door_spot._court_end_clear(here, plan)
+        or others_way.stands_on(plan, here.lot.others_way)
     )
 
 
@@ -161,7 +201,7 @@ def spot_checked(
     by = getattr(lot, "drive_try", None)
     if by is None or by.end is None or by.every is None or fitter is None or s.facts is None or not s.drawing:
         return s
-    if fc._red(s.screening) and fc._red(s.signed):
+    if spent(s.lot) or (fc._red(s.screening) and fc._red(s.signed)):
         return s
     if any(b.check.startswith(NO_SPOT) for x in (s.screening, s.signed) for b in x.binds):
         return s  # a form of the building the lot does not hold, wherever it stands
@@ -183,15 +223,15 @@ def spot_checked(
         return stood_elsewhere(
             s, lot, on, terrain, keep, rules=rules, policy=policy, relief=relief, step_deg=step_deg,
             roads=roads, side_fed=True, across=True, way_in=court_spot.alley_way_in(s), take=take,
-            verify_max=VERIFY_MAX,
+            verify_max=VERIFY_MAX, swept_max=SWEPT_MAX,
         )
 
     moved = stood(lambda at, drawn: True)
-    if moved is None:
+    if moved is None and not spent(s.lot):
         other = drive_elsewhere.mirrored(s, fitter)
         if other is not None:
             moved = stood(lambda at, drawn: drive_elsewhere.clear_of_side(s, lot, drawn), other)
     return s if moved is None else dataclasses.replace(moved, door_moved=True)
 
 
-__all__ = ["KEY", "SEARCH", "SPOT_FLAGS", "end_clear", "may_clear", "passes", "spot_checked", "spot_clear", "ways"]
+__all__ = ["KEY", "SEARCH", "SPOT_FLAGS", "alone", "end_clear", "may_clear", "passes", "spent", "spot_checked", "spot_clear", "ways"]

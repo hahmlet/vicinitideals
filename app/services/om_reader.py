@@ -63,6 +63,9 @@ FIELDS: tuple[FieldSpec, ...] = (
               "current annual other income (laundry, parking, fees, utility bill-backs), the total as printed"),
     FieldSpec("vacancy_loss", "Vacancy / credit loss", "money",
               "current annual vacancy and credit loss as printed (an amount, or a percent if only that is printed)"),
+    FieldSpec("loss_to_lease", "Loss to lease / concessions", "money",
+              "current annual loss to lease, concessions or any other amount the operating statement takes off "
+              "the rent besides vacancy and credit loss, as printed (an amount)"),
     FieldSpec("effective_gross_income", "Effective gross income", "money",
               "current annual effective gross income (EGI): income after vacancy, before expenses"),
     FieldSpec("operating_expenses", "Operating expenses", "money", "current annual total operating expenses"),
@@ -156,7 +159,7 @@ LINE_ITEM_INSTRUCTIONS = (
 #: These are the fields a model carries; the rest (price, units, address,
 #: the rent roll...) are shared.
 MODEL_FIELDS: tuple[str, ...] = (
-    "gross_rent", "other_income", "vacancy_loss", "effective_gross_income",
+    "gross_rent", "other_income", "vacancy_loss", "loss_to_lease", "effective_gross_income",
     "operating_expenses", "noi", "cap_rate", "replacement_reserve",
 )
 #: The most sets read from one OM (the current one included).
@@ -338,6 +341,10 @@ class OmLine:
     #: An expense amount the deal takes instead of the printed one (the
     #: assessor's tax, ``om_rent.settle_taxes``), with ``basis`` saying so.
     amount_set: float | None = None
+    #: A line the OM does not print but the deal makes from it (``om_rent.RENT_GAP``:
+    #: the statement's rent less the rent roll's, Steph 12-23). Not other income
+    #: the statement prints, so never counted as such; its amount may be negative.
+    made: str = ""
 
     def _part(self, i: int) -> str:
         return self.parts[i].strip() if len(self.parts) > i else ""
@@ -429,6 +436,9 @@ class OmLine:
         if not label or amount is None:
             return None
         if self.kind == "income":
+            if self.made:
+                return {"label": label[:120], "amount": float(amount), "type": "other",
+                        "basis": self.basis, "made": self.made}
             return {"label": label[:120], "amount": float(abs(amount)),
                     "type": income_type(label)}
         out = {"label": label[:120], "amount": float(abs(amount)), "category": _category(p[2])}
@@ -1176,11 +1186,19 @@ def read_om(
     # the rent roll, fitted to its own statement's rent (Steph 12-16).
     import copy  # noqa: PLC0415
 
-    from app.services.om_rent import fit_to_rent, settle_rents, settle_taxes  # noqa: PLC0415
+    from app.services.om_rent import fit_to_rent, rent_gap, settle_rents, settle_taxes  # noqa: PLC0415
 
     for alt in alts:
         alt.units = [copy.copy(u) for u in items if u.kind == "unit"]
     notes = notes + [OmNote(text=t) for t in settle_rents(fields, items) + settle_taxes(fields, items)]
+    # The rent roll and the statement's rent disagree (Steph 12-23, Ford
+    # Street): the units keep the rent roll's rents and the difference is one
+    # other-income line, so the deal's income adds up to the statement. Model 1
+    # only: another set's units are fitted to its own rent (fit_to_rent).
+    gap, said = rent_gap(fields, items)
+    if gap is not None:
+        items = [*items, gap]
+        om_checks.note_rent_gap(report.checks, said)
     for alt in alts:
         view, lines = model_fields(fields, alt), [*alt.units, *alt.lines]
         alt.notes = settle_rents(view, lines) + settle_taxes(view, lines) + fit_to_rent(view, alt.units, alt.name)

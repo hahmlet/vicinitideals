@@ -89,7 +89,16 @@ def test_the_printed_figures() -> None:
     gladstone = _rules(GLADSTONE)
     assert {c: r.figure_ft for c, r in gladstone.frontage.items()} == {"arterial": 150, "collector": 75}
     assert not gladstone.unread
-    (rule,) = gladstone.intersections
+    # A local street's; the busy streets' own are asked only of a street line
+    # long enough to hold a drive (FOLLOWUPS 368, test_own_line_368).
+    (rule,) = (r for r in gladstone.intersections if "local" in r.on)
+    assert {
+        (on, cross): r.figure_ft
+        for r in gladstone.intersections if r is not rule for on in r.on for cross in r.cross
+    } == {
+        ("arterial", "arterial"): 150, ("arterial", "collector"): 100, ("arterial", "local"): 100,
+        ("collector", "arterial"): 100, ("collector", "collector"): 35, ("collector", "local"): 35,
+    }
     assert (rule.figure_ft, rule.basis, set(rule.on)) == (35, "right_of_way_line", {"local"})
     assert set(rule.cross) == {"local", "collector", "arterial"}
 

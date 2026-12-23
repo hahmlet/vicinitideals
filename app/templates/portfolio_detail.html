@@ -154,7 +154,7 @@
           {% else %}<span class="text-muted">—</span>{% endif %}
         </td>
         <td class="col-right text-mono">{{ r.noi | currency }}</td>
-        <td class="col-right {% if r.irr %}irr-value{% else %}col-muted{% endif %}">{{ r.irr | pct }}</td>
+        <td class="col-right {% if r.irr %}irr-value{% else %}col-muted{% endif %}">{% if r.no_equity %}No equity in{% else %}{{ r.irr | irr_pct }}{% endif %}</td>
         <td class="col-right text-mono">{{ r.equity_required | currency }}</td>
         <td>
           <form method="post" action="/ui/portfolios/{{ portfolio_id }}/remove-deal" style="display:inline">
