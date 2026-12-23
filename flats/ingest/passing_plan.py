@@ -146,11 +146,15 @@ def spot_pass(*, red: bool = False, gap: bool = False) -> Iterator[SpotPass]:
 
 def held(x: Any) -> frozenset[str]:
     """What a view is held on: its reasons and the codes of its flags at
-    yellow or above (the steps' own move included). A reason that colours
-    nothing holds nothing (:func:`flats.score.flags.quiet_reasons`)."""
+    yellow or above (the steps' own move included)."""
     reg, at = flag_plan.registry(), flag_plan.colour_rules().yellow_at_severity
-    codes = (f.code for f in x.flags if flag_plan.severity_of(f, reg) >= at)
-    return frozenset({*x.reasons, *codes} - flag_plan.quiet_reasons(x))
+    return frozenset({*x.reasons, *(f.code for f in x.flags if flag_plan.severity_of(f, reg) >= at)})
+
+
+def _colouring(x: Any) -> frozenset[str]:
+    """:func:`held` less the reasons that colour nothing
+    (:func:`flats.score.flags.quiet_reasons`; FOLLOWUPS 348)."""
+    return held(x) - flag_plan.quiet_reasons(x)
 
 
 def may_clear(s: Any) -> bool:
@@ -168,7 +172,7 @@ def may_clear(s: Any) -> bool:
         # the map GREEN (a fact unread that only a note rests on) is no bar.
         rest = tuple(f for f in s.signed.flags if f.code not in SPOT_HELD | GAP_HELD)
         return flag_plan.colour((), rest, reg=flag_plan.registry()) is flag_plan.Colour.green
-    on = held(s.signed)
+    on = _colouring(s.signed)
     return bool(on & DOOR_HELD) and on <= SPOT_HELD
 
 
@@ -239,7 +243,7 @@ def passes_outright(s: Any, first: Any) -> bool:
     x, before = s.screening, first.screening
     if fc._red(x) or x.binds or fc._rank(x) > fc._rank(before):
         return False
-    return held(x) <= held(before) - SPOT_HELD
+    return _colouring(x) <= _colouring(before) - SPOT_HELD
 
 
 def gap_passes(s: Any, first: Any) -> bool:
