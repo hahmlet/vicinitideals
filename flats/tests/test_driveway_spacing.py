@@ -352,7 +352,7 @@ def test_industrial_districts_are_read_off_the_zoning_map(tmp_path) -> None:
     def feature(city: str, zone: str, x: float) -> dict:
         return {"type": "Feature", "properties": {"CITY": city, "ZONE": zone}, "geometry": square(x)}
 
-    spec = ds.rules_for("or/washington/cornelius").industrial
+    spec = _with_industry().industrial
     assert spec is not None
     path = tmp_path / f"{spec.zoning}.geojson"
     features = [
