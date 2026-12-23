@@ -69,6 +69,15 @@ hand-declared reach only a changed answer fails it; the rest is reported).
 :func:`full_due` says when a full scan is owed anyway. Nothing here screens a
 lot or changes an answer.
 
+**Edits that can only tighten** (FOLLOWUPS 330, :mod:`flats.ingest.oneway`).
+A lot already RED is left out of a place-wide or zone-wide reason when every
+field the edit touches is declared one-way there and the edit goes that way.
+Every other reason still brings it in, a YELLOW is never left out, and a RED
+left out is not woken if it sleeps. ``reach.json`` says how many were left out
+(``one_way``) and, for each edit, why or why not (``notes``). Part of the
+control sample is drawn from the lots left out (``control_oneway.txt``):
+``check`` fails when one of them answers better.
+
 **Sleeping and on-hold lots** (FOLLOWUPS 293, :mod:`flats.ingest.sleep`).
 Every scan list leaves out the RED lots the fit misses by more than 10 ft
 and the big built lots on hold, unless the change reaches a sleeping lot's
@@ -100,7 +109,7 @@ from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any, Iterable, Mapping, Sequence
 
-from flats.ingest import trace
+from flats.ingest import oneway, trace
 from flats.ingest.trace import INIT, MODULE, SourceIndex, Unit
 
 #: Per-place fields that hold reading ledgers, not rules: no screen code reads
@@ -116,6 +125,8 @@ CONTROL_FLOOR = 5
 VERDICT_COLUMNS = ("colour", "triage", "if_signed")
 #: Every GREEN lot is screened in every scoped scan, whatever the reach says.
 GREEN_GUARD = "green_guard"
+#: The control lots drawn from those a one-way edit left out: ``check`` judges them on their answer alone.
+ONE_WAY_FILE = "control_oneway.txt"
 #: With a hand-declared reach nothing but the sample checks it: twice the sample.
 CONTROL_DECLARED_FACTOR = 2
 #: A full scan is owed after this many scoped scans, or this many days, since the last one.
@@ -530,6 +541,7 @@ for lid, layer in sorted(layers.items()):
     text = json.dumps(d, default=str)
     entry["names"] = sorted(o for o in layers if o != lid and ('"%s"' % o) in text)
     out["layers"][lid] = entry
+''' + oneway.PROBE + r'''
 # Every module-level constant and class constant the package holds once loaded, and every
 # kept answer that takes no argument: what config read at import or on first use turns into.
 import functools, inspect, types
@@ -579,9 +591,10 @@ json.dump(out, sys.stdout, sort_keys=True)
 def probe(package: Path, *, on: str | None = None, record: bool = False, python: str | None = None) -> dict[str, Any]:
     """What a worker builds from the package at ``package`` (:data:`PROBE`), run in its own process."""
     tracer = str(Path(trace.__file__).resolve()) if record else "-"
+    asked = json.dumps({"groups": oneway.declared_fields(), "ledger": sorted(LEDGER_FIELDS)})
     env = {**os.environ, "PYTHONIOENCODING": "utf-8"}
     env.pop(trace.ENV, None)
-    got = subprocess.run([python or sys.executable, "-c", PROBE, str(package), on or "-", tracer],
+    got = subprocess.run([python or sys.executable, "-c", PROBE, str(package), on or "-", tracer, asked],
                          capture_output=True, env=env, cwd=str(package.parent))
     if got.returncode:
         raise RuntimeError(f"the set-up probe failed on {package}:\n{got.stderr.decode('utf-8', 'replace')[-2000:]}")
@@ -597,9 +610,15 @@ class BuiltDiff:
     #: ``(place, zone)`` reached, with the fields that differ.
     zones: dict[tuple[str, str], str] = field(default_factory=dict)
     everything: list[str] = field(default_factory=list)
+    #: Of ``places`` and ``zones`` (their keys), the changes that can only tighten, with why
+    #: (:mod:`flats.ingest.oneway`), and why each of the others counts as both ways.
+    one_way: dict[Any, str] = field(default_factory=dict)
+    both_ways: dict[Any, str] = field(default_factory=dict)
 
 
-def built_diff(base: Mapping[str, Any], new: Mapping[str, Any]) -> BuiltDiff:
+def built_diff(base: Mapping[str, Any], new: Mapping[str, Any],
+               groups: Sequence[oneway.Group] = oneway.GROUPS) -> BuiltDiff:
+    """What differs, and which of it is one-way by ``groups``' declarations."""
     out = BuiltDiff()
     for key in sorted(set(base["built"]) | set(new["built"])):
         if base["built"].get(key) != new["built"].get(key):
@@ -633,6 +652,8 @@ def built_diff(base: Mapping[str, Any], new: Mapping[str, Any]) -> BuiltDiff:
                     if named in out.places and lid not in out.places:
                         out.places[lid] = f"names {named}"
                         grew = True
+    judge = oneway.Judge(a, b, tuple(groups))
+    out.one_way, out.both_ways = judge.settle(out.places, out.zones)
     return out
 
 
@@ -831,6 +852,13 @@ class Reach:
     everything: list[str] = field(default_factory=list)
     #: What was found and how it was mapped, for ``reach.json``.
     notes: dict[str, Any] = field(default_factory=dict)
+    #: Per one-way reason, the RED lots it did not reach (:mod:`flats.ingest.oneway`).
+    left: dict[str, set[str]] = field(default_factory=dict)
+
+    @property
+    def left_out(self) -> set[str]:
+        """The lots a one-way edit left out that nothing else reached."""
+        return {t for ts in self.left.values() for t in ts if t not in self.lots}
 
     def add(self, tlids: Iterable[str], reason: str) -> int:
         n = 0
@@ -846,13 +874,26 @@ def _norm_zone(zone: Any) -> str:
 
 
 def built_reach(diff: BuiltDiff, lots: Any, reach: Reach) -> None:
-    """The lots of every changed place and zone (:func:`built_diff`)."""
+    """The lots of every changed place and zone (:func:`built_diff`), less the REDs of a one-way change."""
     reach.everything += diff.everything
     place = lots["place"].astype(str)
+    reds = oneway.reds(lots)
+
+    def reached(key: Any, reason: str, hit: Any, notes: str, name: str, why: str) -> None:
+        note: dict[str, Any] = {"why": why, "lots": len(hit)}
+        tlids = set(hit["TLID"])
+        if key in diff.one_way:
+            out = reach.left[reason] = tlids & reds
+            tlids -= out
+            note |= {"one_way": diff.one_way[key], "red_left_out": len(out)}
+        elif key in diff.both_ways:
+            note["both_ways"] = diff.both_ways[key]
+        reach.add(sorted(tlids), reason)
+        reach.notes.setdefault(notes, {})[name] = note
+
     for lid, why in diff.places.items():
         hit = lots[(place == lid) | place.str.startswith(lid + "/")]
-        reach.add(hit["TLID"], f"place:{lid}")
-        reach.notes.setdefault("places", {})[lid] = {"why": why, "lots": len(hit)}
+        reached(lid, f"place:{lid}", hit, "places", lid, why)
     zone = lots["zone"].map(_norm_zone)
     for (lid, z), why in diff.zones.items():
         here = (place == lid) | place.str.startswith(lid + "/")
@@ -861,8 +902,7 @@ def built_reach(diff: BuiltDiff, lots: Any, reach: Reach) -> None:
             # No lot carries the zone under that spelling: take the place, not a guess.
             hit = lots[here]
             why += " (no lot under that zone name: the whole place)"
-        reach.add(hit["TLID"], f"zone:{lid}:{z}")
-        reach.notes.setdefault("zones", {})[f"{lid}:{z}"] = {"why": why, "lots": len(hit)}
+        reached((lid, z), f"zone:{lid}:{z}", hit, "zones", f"{lid}:{z}", why)
 
 
 class Runs:
@@ -1316,6 +1356,9 @@ def write_scope(out: Path, lots: Any, reach: Reach, control: Sequence[str], *, b
     full = bool(reach.everything)
     scope = sorted(known) if full else sorted(t for t in reach.lots if t in known)
     control = [] if full else [t for t in control if t not in skipped]
+    left = set() if full else reach.left_out & known
+    from_left = [t for t in control if t in left]
+    (out / ONE_WAY_FILE).write_text("".join(f"{t}\n" for t in from_left), encoding="utf-8")
     sleep.write(out, {t: w for t, w in skipped.items()})
     (out / "scope.txt").write_text("".join(f"{t}\n" for t in scope), encoding="utf-8")
     (out / "control.txt").write_text("".join(f"{t}\n" for t in control), encoding="utf-8")
@@ -1330,7 +1373,7 @@ def write_scope(out: Path, lots: Any, reach: Reach, control: Sequence[str], *, b
                         " ".join(reach.lots.get(t, ())) or EVERYTHING])
         for t in control:
             a = about[t]
-            w.writerow([t, a["place"], a["zone"], a["colour"], "control", "control"])
+            w.writerow([t, a["place"], a["zone"], a["colour"], "control", "control:one_way" if t in left else "control"])
     if full:
         reasons: Counter[str] = Counter({EVERYTHING: len(scope)})
     else:
@@ -1343,6 +1386,7 @@ def write_scope(out: Path, lots: Any, reach: Reach, control: Sequence[str], *, b
         "reasons": dict(reasons.most_common()),
         "scope": len(scope),
         "control_sample": len(control),
+        "one_way_left_out": len(left),
         "of": len(every),
         "base": base,
         "new": new,
@@ -1354,7 +1398,10 @@ def write_scope(out: Path, lots: Any, reach: Reach, control: Sequence[str], *, b
     (out / "scope.json").write_text(json.dumps(summary, indent=2), encoding="utf-8")
     detail = Counter(r for t in scope for r in reach.lots.get(t, ()))
     (out / "reach.json").write_text(
-        json.dumps({**summary, "by_reason": dict(detail.most_common()), "notes": reach.notes}, indent=2, default=sorted),
+        json.dumps({**summary, "by_reason": dict(detail.most_common()),
+                    "one_way": {"left_out": len(left), "control_from_left_out": len(from_left),
+                                "by_change": {r: len(ts & left) for r, ts in sorted(reach.left.items())}},
+                    "notes": reach.notes}, indent=2, default=sorted),
         encoding="utf-8",
     )
     return summary
@@ -1425,7 +1472,16 @@ def scope(
             built_new = prober(export(repo, new, Path(tmp) / "new"), on=on, python=python)
         if built_base.get("table") != base_index.digest():
             reach.everything.append("the probe numbered the base commit's statements differently from this tool")
-        built_reach(built_diff(built_base, built_new), lots, reach)
+        lapsed = oneway.lapsed(new_src)
+        if lapsed:
+            reach.notes["one_way_lapsed"] = lapsed
+            for name, why in lapsed.items():
+                log(f"reach: the one-way declaration '{name}' no longer matches the code and is not used: {why}")
+        for side, got in (("base", built_base), ("new", built_new)):
+            if got.get("one_way_failed"):
+                reach.notes.setdefault("one_way_unread", {})[side] = got["one_way_failed"]
+                log(f"reach: the {side} commit's rules gave no direction ({got['one_way_failed']}): every edit counts as both ways")
+        built_reach(built_diff(built_base, built_new, [g for g in oneway.GROUPS if g.name not in lapsed]), lots, reach)
         # What config read at import or on first use turned into: a constant that holds
         # something else is a changed name; a kept answer that differs moves its consumers.
         before, after = built_base.get("consts", {}), built_new.get("consts", {})
@@ -1462,10 +1518,14 @@ def check(scope_dir: Path, base: Path, partial: Path) -> dict[str, Any]:
     """Compare every control lot's rows in ``partial`` with ``base``'s; a difference is a scope miss.
 
     ``moved`` holds every control lot with any column changed, ``answer_moves``
-    those whose answer changed (:data:`VERDICT_COLUMNS`)."""
+    those whose answer changed (:data:`VERDICT_COLUMNS`). A lot a one-way edit
+    left out (:data:`ONE_WAY_FILE`) may gain the new rule in its working; only
+    a better answer is a miss there, and those are ``one_way_moves``."""
     import pandas as pd
 
     control = {t.strip() for t in (scope_dir / "control.txt").read_text(encoding="utf-8").splitlines() if t.strip()}
+    file = scope_dir / ONE_WAY_FILE
+    one_way = {t.strip() for t in file.read_text(encoding="utf-8").splitlines() if t.strip()} if file.is_file() else set()
     a = pd.read_parquet(base / "lots.parquet")
     b = pd.read_parquet(partial / "lots.parquet")
     for frame in (a, b):
@@ -1494,10 +1554,14 @@ def check(scope_dir: Path, base: Path, partial: Path) -> dict[str, Any]:
         if cols:
             moves.append({"TLID": key[0], "design": key[1], "columns": " ".join(cols),
                           "before": str(left[key].get("colour")), "after": str(right[key].get("colour")),
-                          "answer": bool(set(cols) & set(VERDICT_COLUMNS))})
+                          "answer": oneway.loosened(left[key], right[key], VERDICT_COLUMNS) if key[0] in one_way
+                          else bool(set(cols) & set(VERDICT_COLUMNS)),
+                          **({"one_way": True} if key[0] in one_way else {})})
     unscreened = sorted(control - ran)
     return {"control": len(control), "not_in_base": sorted(outside), "moved": moves, "not_screened": unscreened,
-            "answer_moves": [m for m in moves if m.get("answer", True)]}
+            "answer_moves": [m for m in moves if m.get("answer", True)],
+            "one_way": len(control & one_way),
+            "one_way_moves": [m for m in moves if m["TLID"] in one_way and m.get("answer", True)]}
 
 
 def main(argv: Sequence[str] | None = None) -> int:
@@ -1579,10 +1643,12 @@ def main(argv: Sequence[str] | None = None) -> int:
         summary_path = args.scope / "scope.json"
         summary = json.loads(summary_path.read_text(encoding="utf-8"))
         answers_only = args.answers_only or bool(summary.get("declared"))
-        failing = got["answer_moves"] if answers_only else got["moved"]
+        failing = got["answer_moves"] if answers_only else [
+            m for m in got["moved"] if m.get("answer", True) or not m.get("one_way")]
         summary["control_moves"] = len(failing)
         summary["control_rows_changed"] = len(got["moved"])
         summary["control_answer_moves"] = len(got["answer_moves"])
+        summary["control_one_way_moves"] = len(got["one_way_moves"])
         summary_path.write_text(json.dumps(summary, indent=2), encoding="utf-8")
         (args.scope / "control_moves.json").write_text(json.dumps(got, indent=2, default=str), encoding="utf-8")
         if got["not_in_base"]:
@@ -1590,6 +1656,10 @@ def main(argv: Sequence[str] | None = None) -> int:
         if got["not_screened"]:
             print(f"reach: {len(got['not_screened']):,} control lots were not screened: the scan did not use scan.txt")
             return 2
+        if got["one_way_moves"]:
+            print(f"ONE-WAY MISS: {len(got['one_way_moves']):,} of {got['one_way']:,} control lots left out as RED "
+                  f"answered better (e.g. {', '.join(m['TLID'] for m in got['one_way_moves'][:5])}): a direction in "
+                  f"flats/ingest/oneway.py is wrong.")
         if failing:
             print(f"SCOPE MISS: {len(got['moved']):,} of {got['control']:,} control lots changed "
                   f"({len(got['answer_moves']):,} changed their answer). The scope missed lots it should hold: "
@@ -1655,6 +1725,9 @@ def main(argv: Sequence[str] | None = None) -> int:
     in_scope = set(reach.lots) & known
     size = args.sample if args.sample is not None else control_size(len(known - in_scope), declared=bool(declared))
     control = [] if reach.everything else control_sample(drawable, in_scope, size=size, seed=args.seed)
+    if control:
+        left = {r: ts - set(reach.lots) for r, ts in reach.left.items()}
+        control += oneway.control(left, control, known, size=min(size, oneway.CONTROL_LOTS), seed=args.seed)
     summary = write_scope(args.out, lots, reach, control, base=args.base, new=args.new, declared=bool(declared),
                           asleep=(skipped, slept))
     print(f"reach: {summary['kind']}: {summary['lots']:,} lots to screen of {summary['of']:,} "
@@ -1663,6 +1736,9 @@ def main(argv: Sequence[str] | None = None) -> int:
         print(f"  {reason:<12}{n:>9,}")
     for why in summary["why_full"]:
         print(f"  FULL: {why}")
+    if reach.left:
+        print(f"  one-way: {summary['one_way_left_out']:,} RED lots left out of {len(reach.left):,} edits that can only "
+              f"tighten (reach.json one_way)")
     if reach.notes.get("not_in_lots"):
         print(f"  WARNING: {reach.notes['not_in_lots']['lots']:,} reached lots are not in the assign folder "
               f"(e.g. {reach.notes['not_in_lots']['e.g.'][:3]}): they are in no scan (reach.json notes.not_in_lots)")
