@@ -263,6 +263,8 @@ def held(s: Any, check: str) -> Any:
     spot = sorted(failed - {check})
     gone = {check, *spot}
     also = f"; it also fails {', '.join(spot)} at the spot drawn, which is not the spot to be judged" if spot else ""
+    if s.front_max_failed:
+        also += f"; {s.front_max_failed} places tried at that street failed, and others there were not tried"
     flag = flag_plan.make(
         UNTRIED, REASON, {"lot": flag_plan.LOT, "design": s.design.key},
         source="the drawn building stands past the maximum front setback, and no place tried or shape of the lot rules it out" + also,

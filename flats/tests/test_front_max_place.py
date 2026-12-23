@@ -128,6 +128,7 @@ class _S:
     design: object = dataclasses.field(default_factory=lambda: SimpleNamespace(key="pod"))
     forms: object = None
     front_max_proven: bool = False
+    front_max_failed: int = 0
 
 
 @pytest.mark.parametrize(
@@ -338,6 +339,7 @@ def test_every_place_failing_proves_the_miss(_place, cut) -> None:
     # Kept as first drawn; still open where the listing was cut short.
     assert got.drawing == s.drawing and not got.front_moved
     assert got.front_max_proven is not cut
+    assert bool(got.front_max_failed) is cut
 
 
 def test_a_plan_that_failed_something_else_is_not_moved(_place) -> None:

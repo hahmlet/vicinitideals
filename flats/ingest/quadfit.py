@@ -6018,6 +6018,9 @@ class Screened:
     #: setback (:func:`_front_max_proven`); :func:`front_max_held` reads it
     #: last, and a settled miss without it is one drawing's alone.
     front_max_proven: bool = False
+    #: Places at the owed street that failed, of a listing too long to ask
+    #: whole: not a proof, and said on the hold.
+    front_max_failed: int = 0
     #: Whether :func:`front_max_placed` stood this plan at the street the
     #: maximum is owed on. Not GREEN there, the building is still tried the
     #: other way round (:func:`flats.ingest.turned.worth_turning`).
@@ -15723,7 +15726,9 @@ def front_max_placed(
         if held is not None:
             # Nothing failed there; what it asks that ``s`` does not holds it.
             return at_street(held)
-    return dataclasses.replace(s, front_max_proven=True) if tried.proven else s
+    if tried.proven:
+        return dataclasses.replace(s, front_max_proven=True)
+    return s if tried.stood or not tried.failed else dataclasses.replace(s, front_max_failed=tried.failed)
 
 
 def _front_max_searched(
