@@ -6117,7 +6117,7 @@ def scope_mask(frame: Any, jurisdictions: Iterable[str] = (), zones: Iterable[st
     return keep
 
 
-@dataclass(frozen=True, slots=True)
+@dataclass(frozen=True, slots=True, weakref_slot=True)
 class Screened:
     """One lot x design through the screen, with what it was screened under."""
 
