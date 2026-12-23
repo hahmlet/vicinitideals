@@ -262,6 +262,7 @@ from flats.ingest.flatter import (
     _drive_clear,
     _lane_in_from_street,
     _no_worse,
+    first_spot,
     flatter_checked,
 )
 from flats.ingest import (
@@ -352,6 +353,7 @@ from flats.score.paper import (
     side_column,
     side_column_across,
     side_yard_mode,
+    side_yard_stated_mode,
     side_court,
     side_yard_court_overlap_ft,
     side_yard_lane_overlap_ft,
@@ -401,6 +403,7 @@ from flats.score.screen import (
     NAMED_FRONT,
     COURT_SHAPED,
     PARKING_SETBACK_DOUBT,
+    SIDE_YARD_PARKING_SILENT,
     SIGHT_CORNER_ENGINEER,
     STEEP_GROUND,
     STREET_LINE_LIMITED_WAY,
@@ -2263,6 +2266,11 @@ class QuadfitLot:
     #: :func:`foundation_checked` takes at a plan that went RED after one was
     #: passed over (:mod:`flats.ingest.hose_yard`, FOLLOWUPS 329).
     hose_full_width: bool = True
+    #: Whether the search for flatter ground (:func:`flats.ingest.flatter.
+    #: flatter_checked`) may stand a plan elsewhere. Off on the second look
+    #: :func:`foundation_checked` takes at a plan it moved that is not GREEN
+    #: after the checks that follow (FOLLOWUPS 370).
+    flatter_ground: bool = True
     #: What the lot's shape says about the flag-lot fact its city's entry in
     #: ``flats/config/flag_lot.yaml`` names (:func:`flats.geom.flag_lot.shape_record`):
     #: the answer's kind, the test that settled it and, where measured, the
@@ -6210,6 +6218,10 @@ class Screened:
     #: (:mod:`flats.ingest.hose_yard`). A plan that ends RED is then read again
     #: with that placement allowed, held YELLOW for its court.
     hose_passed_over: bool = False
+    #: Whether :func:`flats.ingest.flatter.flatter_checked` stood this plan on
+    #: flatter ground. :func:`foundation_checked` then also reads the plan with
+    #: that search off, whole, where the moved one is not GREEN (FOLLOWUPS 370).
+    flat_moved: bool = False
     #: Whether :func:`drive_spot_checked` held this plan, or the first plan
     #: :func:`foundation_checked` was handed: what
     #: :func:`flats.ingest.drive_elsewhere.replaced` looks for.
@@ -11100,6 +11112,13 @@ def screen_lot(
     got = [form_carried(a, b) for a, b in zip(first, got, strict=True)]
     settled = [front_max_held(planner_tie_noted(lot, s)) for s in got]
 
+    def stated(here: QuadfitLot, design: Design) -> Screened:
+        (one,) = screen_lot(
+            here, [design], rules=_StatedSideYard(rules),  # type: ignore[arg-type]
+            policy=policy, relief=relief, step_deg=step_deg, roads=roads, terrain=terrain,
+        )
+        return one
+
     def alone(here: QuadfitLot, design: Design, yards: Mapping[str, float] | None = None) -> Screened:
         (one,) = screen_lot(
             here, [design], rules=_Raised(rules, yards) if yards else rules,  # type: ignore[arg-type]
@@ -11126,6 +11145,8 @@ def screen_lot(
         run=alone, depths=depths, standards=standards, same=_same_numbers,
         rank_unknown=_rank_unknown, boundable=_BOUNDABLE,
         yards=lambda s: setback_doubts(s.rules), yards_held=_single_house_held,
+        side_yard=_in_silent_side_yard,
+        run_stated=stated, side_yard_held=_side_yard_held,
     ))
     # Last, on the plan the row shows: every step above may stand it elsewhere
     # (FOLLOWUPS 349). A step added later goes above this line.
@@ -11165,6 +11186,8 @@ def _end_read(s: Screened, lot: QuadfitLot, roads: Any, *, policy: SlackPolicy, 
     s = entrance_drawn_checked(s, policy=policy, relief=relief)
     s = doors_vehicle_checked(s, policy=policy, relief=relief)
     s = plan_on_carve_checked(plan_on_lot_checked(s, lot), lot)
+    plan = s
+    s = others_way.checked(s, lot.others_way, lambda: _front_drives(plan, lot, plan.drawing or {}))
     s = plan_parking_checked(s, lot)
     s = lot_line_buffer.checked(s, lot)
     s = plan_clearances.entrance_walkway_checked(plan_clearances.alley_centreline_checked(s, lot), lot)
@@ -11566,6 +11589,25 @@ def _strip_held_red(s: Screened, lot: QuadfitLot, strip_ft: float | None = None)
     )
 
 
+def _strip_held_near_cap(s: Screened, lot: QuadfitLot) -> bool:
+    """Whether ``s`` is YELLOW on nothing but steps within an inch or two of
+    the six-step cap where it stands (and its doors facing a side yard there),
+    in a zone that holds a planted strip it has not bound: what
+    :func:`_strip_held_red` asks, for the plan that misses the cap by too
+    little to call RED."""
+    from flats.ingest import drive_elsewhere
+
+    if _red(s) or s.rules is None or s.signed.colour is not flag_plan.Colour.yellow:
+        return False
+    facts = lot.facts
+    if facts.strip_waived or facts.strip_drawn or facts.stalls_assigned or _read_waived(s):
+        return False
+    if lot_line_buffer_ft(s.rules) <= 0 or s.rules.get("parking_lot_line_buffer_binds") is True:
+        return False
+    near = "FOUNDATION-NEAR-CAP"
+    return drive_elsewhere._colouring(s.signed) in ({near}, {near, "ENTRANCE-SIDE-DOOR"})
+
+
 def strip_held_checked(
     lot: QuadfitLot,
     designs: Sequence[Design],
@@ -11604,16 +11646,28 @@ def strip_held_checked(
     read off the zone's (``stated``) and it is never measured against its
     own (:func:`strip_drawn_clear` calls any plan clear of 0 ft).
 
-    Only ever RED -> YELLOW, or RED -> the colour of a drawn plan that keeps
-    the strip."""
+    A plan YELLOW on steps too near the cap to call (:func:`_strip_held_near_cap`)
+    has step 1 too, and that answer only where it is GREEN outright: a first
+    plan read more kindly, RED to YELLOW, must not cost a lot the plan the
+    second look finds (1N1E33BA  -06300, 2026-12-23; Steph 2026-11-03,
+    rulings.yaml ``2026-11-03-green-plan-beats-yellow-preferred``).
+
+    Only ever RED -> YELLOW, or RED (or that YELLOW) -> the colour of a drawn
+    plan that keeps the strip."""
     todo = [
         i for i, s in enumerate(got)
         if _red(s) and _strip_held_red(s, lot, stated(s) if _read_waived(s) else None)
     ]
-    if not todo:
+    near = [i for i, s in enumerate(got) if _strip_held_near_cap(s, lot)]
+    if not todo and not near:
         return got
     out = list(got)
     drawn = dataclasses.replace(lot, facts=dataclasses.replace(lot.facts, strip_drawn=True))
+    for i, a in zip(near, again(drawn, [designs[i] for i in near]) if near else ()):
+        if a.signed.colour is flag_plan.Colour.green and strip_drawn_clear(a, lot, got[i].rules):
+            out[i] = a
+    if not todo:
+        return out
     left = [i for i in todo if _read_waived(got[i])]
     fresh = [i for i in todo if i not in left]
     for i, a in zip(fresh, again(drawn, [designs[i] for i in fresh]) if fresh else ()):
@@ -13891,14 +13945,18 @@ def foundation_checked(
     held YELLOW for its drive's gap, is read again with that hold left for the
     end (:func:`gap_hold_waits`). A plan RED after all of that whose hose search
     passed over a spot a silent code's front yard only holds is read once more
-    with that spot allowed (:mod:`flats.ingest.hose_yard`; FOLLOWUPS 329). Each
-    answer is one plan's own.
+    with that spot allowed (:mod:`flats.ingest.hose_yard`; FOLLOWUPS 329). A
+    plan the search for flatter ground moved (:attr:`Screened.flat_moved`),
+    itself or at a placement tried above, that is not GREEN after all of that
+    is read once more with that search off (:func:`flats.ingest.flatter.
+    first_spot`; FOLLOWUPS 370). Each answer is one plan's own.
     """
     if terrain is None:
         return got
 
     slid: list[bool] = []
     doors: list[bool] = []
+    flattened: list[bool] = []
 
     def answered(design: Design, s: Screened, lot: QuadfitLot = lot) -> Screened:
         used: list[bool] = []
@@ -13993,6 +14051,7 @@ def foundation_checked(
 
         slid.extend(True for x in (s, *stood.values()) if getattr(x, "slid", False))
         doors.extend(True for x in stood.values() if getattr(x, "door_moved", False))
+        flattened.extend(True for x in (s, *stood.values()) if getattr(x, "flat_moved", False))
         answer = passed(answer, rows, street)
         if spare is not None and _colour_rank(answer) < _GREEN_RANK:
             kept = passed(*spare)
@@ -14006,7 +14065,9 @@ def foundation_checked(
     for design, s in zip(designs, got):
         slid.clear()
         doors.clear()
+        flattened.clear()
         answer = answered(design, s)
+        flat_moved = bool(flattened)
         if (getattr(s, "strip_moved", False) or slid) and _colour_rank(answer) < _GREEN_RANK:
             # The plan stood elsewhere for its planted strip and not GREEN
             # there: the plan as first drawn is read too, whole -- screened
@@ -14069,6 +14130,19 @@ def foundation_checked(
                 )
                 other = answered(design, first, here)
             answer = held_plan.better_of(answer, other)
+        if flat_moved and _colour_rank(answer) < _GREEN_RANK:
+            # Stood on flatter ground before the steps at its doors were read,
+            # and not GREEN there: the plan the screen finds with that search
+            # off is read too, whole, and kept where its colour is the better
+            # (FOLLOWUPS 370: 1S124AC00800, a back door 55.2 in up at the
+            # flatter spot, 35.9 in without the move): a GREEN here, a YELLOW
+            # once no later search has better.
+            here = first_spot(lot)
+            (first,) = _screen_lot_plain(
+                here, [design], rules=rules, policy=policy, relief=relief, step_deg=step_deg,
+                roads=roads, terrain=terrain,
+            )
+            answer = held_plan.beside(answer, answered(design, first, here))
         if getattr(s, "drive_held", False) and not answer.drive_held:
             answer = dataclasses.replace(answer, drive_held=True)
         out.append(answer)
@@ -15444,6 +15518,74 @@ def _single_house_held(s: Screened, alt: Screened) -> Screened:
         flags = x.flags
         if not any(f.code == flag.code for f in flags):
             flags = (*flags, flag)
+        return dataclasses.replace(x, triage=triage, reasons=reasons, flags=flags)
+
+    return dataclasses.replace(s, screening=ask(s.screening), signed=ask(s.signed))
+
+
+class _StatedSideYard:
+    """``rules`` with the drive's and the parking's reach into a side yard cut
+    to what the code states (:func:`flats.score.paper.side_yard_stated_mode`),
+    for :mod:`flats.ingest.each_reading`'s second screen: every resolution the
+    screen asks for on the way comes back with it."""
+
+    def __init__(self, rules: RuleSet) -> None:
+        self._rules = rules
+
+    def resolve(self, *args: Any, **kwargs: Any) -> ZoneResolution:
+        got = self._rules.resolve(*args, **kwargs)
+        mode = side_yard_stated_mode(got)
+        return got if side_yard_mode(got) == mode else screen_mod._with_side_yard_mode(got, mode)
+
+    def __getattr__(self, name: str) -> Any:
+        return getattr(self._rules, name)
+
+
+def _in_silent_side_yard(s: Screened) -> bool:
+    """Whether the plan ``s`` shows may stand its drive or its parking in a
+    side yard past what the code states: True unless the code states all it
+    was let use, or the lane, the court and every way the drive could run out
+    to the street (:func:`_run_out`) are drawn the whole side setback off each
+    side line. Such a plan passed every check where it stands and owes the
+    side yard nothing. Anything not drawn or not stated is asked."""
+    from shapely.geometry import LineString
+
+    stated = side_yard_stated_mode(s.rules)
+    if side_yard_mode(s.rules) == stated:
+        return False
+    plan, edges = s.drawing or {}, s.lot.edges
+    side = _number(s.rules, "setback_side_ft")
+    court = _ring_poly(plan.get("court"))
+    if not plan.get("fits") or court is None or edges is None or side is None:
+        return True
+    if s.rules.get("setback_side_total_ft") is not None:
+        return True  # which of the two yards is the wide one is not drawn
+    parts = [court]
+    if stated == "none":
+        lane, runs = _ring_poly(plan.get("lane")), _run_out(s, plan, route=True)
+        if not runs:
+            return True
+        parts += [*runs, *([lane] if lane is not None else [])]
+    lines = [LineString(((e.x1, e.y1), (e.x2, e.y2))) for e in edges.edges if e.cls is EdgeClass.side]
+    return any(p.distance(line) + DRIVEWAY_GAP_TOL_FT < side for p in parts for line in lines)
+
+
+def _side_yard_held(s: Screened, alt: Screened) -> Screened:
+    """``s`` held YELLOW: ``alt``, the design kept out of the side yard its
+    code is silent on, finds no plan that passes (Steph 2026-11-05, rulings.yaml
+    ``2026-11-05-side-yard-parking-silent-codes``; FOLLOWUPS 362)."""
+    missed = sorted({b.check for b in alt.signed.binds}) or sorted(
+        {f.code for f in alt.signed.flags if flag_plan.severity_of(f) >= flag_plan.colour_rules().yellow_at_severity}
+    )
+    where = f"kept out of the side yard the plan is {alt.signed.colour.value.upper()}: {', '.join(missed)}"
+    (flag,) = screen_mod._flagged(
+        s.rules, s.design, [("SIDE-YARD-PARKING-SILENT", SIDE_YARD_PARKING_SILENT, {"source": where})]
+    )
+
+    def ask(x: Screening) -> Screening:
+        reasons = x.reasons if SIDE_YARD_PARKING_SILENT in x.reasons else (*x.reasons, SIDE_YARD_PARKING_SILENT)
+        triage = Triage.yellow if x.triage is Triage.green else x.triage
+        flags = x.flags if any(f.code == flag.code for f in x.flags) else (*x.flags, flag)
         return dataclasses.replace(x, triage=triage, reasons=reasons, flags=flags)
 
     return dataclasses.replace(s, screening=ask(s.screening), signed=ask(s.signed))

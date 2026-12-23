@@ -12,7 +12,7 @@ from __future__ import annotations
 
 import contextlib
 import dataclasses
-import types
+from types import SimpleNamespace
 
 import pytest
 import shapely
@@ -151,7 +151,7 @@ def test_on_a_block_end_only_a_court_behind_the_building_from_every_street_clear
 def test_every_wall_facing_a_street_is_near_enough_to_it() -> None:
     """1S2E17BA-12400: turned 45 degrees, the short end's half stands within
     10 ft of the street and the 80 ft wall the doors are on does not."""
-    lot = types.SimpleNamespace(edges=types.SimpleNamespace(edges=(
+    lot = SimpleNamespace(edges=SimpleNamespace(edges=(
         _edge(-200, 0, 200, 0, EdgeClass.front), _edge(200, 0, 200, 300, EdgeClass.side),
     )))
     rules = {"setback_front_max_ft": 10, "setback_front_max_facade_pct": 50}
@@ -160,7 +160,7 @@ def test_every_wall_facing_a_street_is_near_enough_to_it() -> None:
         box = shapely.affinity.rotate(shapely.box(0, 0, 80, 25), turn, origin=(0, 0))
         box = shapely.affinity.translate(box, 0, 0.4 - box.bounds[1])
         ring = [list(p) for p in box.exterior.coords]
-        return all_holds.walls_near(types.SimpleNamespace(rules=rules, lot=lot, drawing={"building": ring}))
+        return all_holds.walls_near(SimpleNamespace(rules=rules, lot=lot, drawing={"building": ring}))
 
     assert near(0) and near(90)  # square to the street, either way round
     assert near(-10)  # its long wall is the one the screen reads
@@ -171,14 +171,14 @@ def test_every_wall_facing_a_street_is_near_enough_to_it() -> None:
 
     # The same street in pieces, a wall running past one piece's end, and a
     # corner's chord: read as the one street they are.
-    pieces = types.SimpleNamespace(edges=types.SimpleNamespace(edges=(
+    pieces = SimpleNamespace(edges=SimpleNamespace(edges=(
         _edge(-200, 0, 30, 0, EdgeClass.front), _edge(30, 0, 32, 0, EdgeClass.front),
         _edge(32, 0, 82, 0, EdgeClass.front), _edge(82, 0, 87, 3, EdgeClass.street_side),
         _edge(87, 3, 87, 200, EdgeClass.street_side),
     )))
     assert near(0, lot=pieces) and not near(-30, lot=pieces)
     # A street behind the building, nearer to it, is another street.
-    through = types.SimpleNamespace(edges=types.SimpleNamespace(edges=(
+    through = SimpleNamespace(edges=SimpleNamespace(edges=(
         _edge(-200, 0, 200, 0, EdgeClass.front), _edge(-200, 62, 200, 62, EdgeClass.street_side),
     )))
     assert near(0, lot=through) and not near(-30, lot=through)
@@ -274,6 +274,37 @@ def test_a_plan_left_on_any_other_hold_does_not_win(corpus, policies, sound) -> 
     assert _replaced(first, lambda here, design: None) is first
 
 
+def test_the_search_is_bounded_by_work(corpus, policies, monkeypatch) -> None:  # noqa: F811
+    asked = []
+    monkeypatch.setattr(wall_openings, "stood_elsewhere", lambda *a, **k: asked.append((k["swept_max"], k["verify_max"])))
+    s = _plan(corpus, policies, OFF, AHEAD)
+    lot = dataclasses.replace(s.lot, drive_try=_by(end=lambda *a: False, every=lambda *a: False))
+    kw = dict(rules=None, policy=None, relief=None, step_deg=1.0, roads=None)
+    fitter = SimpleNamespace(turned=object)
+    assert all_holds.spot_checked(s, lot, fitter, None, **kw) is s
+    assert set(asked) == {(all_holds.SWEPT_MAX, all_holds.VERIFY_MAX)} and len(asked) == 2
+    lot.searches.sought = all_holds.SWEPT_MAX
+    assert all_holds.spot_checked(s, lot, fitter, None, **kw) is s and len(asked) == 2
+
+
+def test_a_lot_past_its_share_is_left_as_it_was(corpus, policies, sound) -> None:  # noqa: F811
+    first = _held(_plan(corpus, policies, OFF, AHEAD), *CODES.values())
+    good = _plan(corpus, policies, ON, BEHIND)
+    ran = []
+
+    def run(here, design):
+        ran.append(design)
+        here.searches.sought = all_holds.SWEPT_MAX
+        return None
+
+    assert len(all_holds.ways(first, ())) > 1
+    assert _replaced(first, run) is first and len(ran) == 1
+    # Spent before it starts: no whole screen is run at all.
+    assert _replaced(first, lambda here, design: good) is first
+    first.lot.searches.sought = 0
+    assert _replaced(first, lambda here, design: dataclasses.replace(good, lot=here, screened_on=here)) is not first
+
+
 def test_the_way_in_must_be_sound(corpus, policies, monkeypatch) -> None:  # noqa: F811
     first = _held(_plan(corpus, policies, OFF, AHEAD), *CODES.values())
     good = _plan(corpus, policies, ON, BEHIND)
@@ -297,3 +328,26 @@ def test_a_court_whose_end_misses_its_street_is_searched_every_way() -> None:
     """Its own search keeps only a court off the same side street
     (FOLLOWUPS 363: 1S2E12BA  -04500 stands clear elsewhere on the lot)."""
     assert "ACCESS-COURT-END" in all_holds.UNSEARCHED <= all_holds.SPOT_FLAGS
+
+
+def test_a_plan_on_somebody_elses_drive_is_stood_off_it_where_the_drive_was_measured(corpus, policies) -> None:  # noqa: F811
+    """1S2E03CD  -01900, 2026-12-23: held on the strip its plan was drawn on,
+    and no search asked for a spot clear of it."""
+    from flats.geom import others_way
+
+    s = _held(_plan(corpus, policies, ON, BEHIND), others_way.HOLD)
+    strip = shapely.Polygon(s.drawing["court"]).buffer(-1.0)
+    on = others_way.Reading(taken=("x",), off=strip, no_drive=strip)
+    off = others_way.Reading(taken=("x",), off=shapely.affinity.translate(strip, 5000.0), no_drive=None)
+
+    def here(reading):
+        lot = dataclasses.replace(s.lot, others_way=reading)
+        return dataclasses.replace(s, lot=lot, screened_on=lot), lot
+
+    held, lot = here(on)
+    assert all_holds.may_clear(held, lot, _by()) and not all_holds.spot_clear(held)
+    clear, _lot = here(off)
+    assert all_holds.spot_clear(clear) == all_holds.spot_clear(here(others_way.NONE)[0]) is True
+    # A way nobody measured: no spot is known to clear it.
+    unmeasured, lot = here(others_way.Reading(hold=("the private road: not measured",)))
+    assert not all_holds.may_clear(unmeasured, lot, _by())

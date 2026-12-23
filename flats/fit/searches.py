@@ -22,6 +22,13 @@ So is the plan: on rel27's slowest lots one search listed the same windows up to
 seven times over, for as many readings that differ in nothing the drawing asks
 about. :meth:`Searches.drawn` hands back the drawing or the listing made of
 exactly the same question to the same search.
+
+One listing is dear however it is held: the window nearest the street at every
+cell across the lot (``across_sweep``) measures every window against every foot
+of street. :attr:`Searches.swept` counts that work, in windows times street
+points, and :attr:`Searches.sought` the part of it asked for by a search that
+stops at its share (:data:`flats.ingest.all_holds.SWEPT_MAX`). It counts work and not seconds, so a
+lot is cut at the same place every time.
 """
 
 from __future__ import annotations
@@ -56,7 +63,7 @@ KEPT_HOSE = 8
 class Searches:
     """One lot's searches, by exactly what each was built on."""
 
-    __slots__ = ("_drawn", "_grounds", "_held", "_hose", "_outlines")
+    __slots__ = ("_drawn", "_grounds", "_held", "_hose", "_outlines", "sought", "swept")
 
     def __init__(self) -> None:
         self._held: OrderedDict[tuple[Any, ...], tuple[Fitter, int]] = OrderedDict()
@@ -65,6 +72,10 @@ class Searches:
         self._drawn: WeakKeyDictionary[Fitter, OrderedDict[tuple[Any, ...], Any]] = WeakKeyDictionary()
         self._outlines: OrderedDict[bytes, list[list[list[float]]]] = OrderedDict()
         self._hose: OrderedDict[tuple[Any, ...], HoseGround] = OrderedDict()
+        #: The work of every ``across_sweep`` listing worked out so far.
+        self.swept = 0
+        #: How much of it a search that stops when it has had its share asked for.
+        self.sought = 0
 
     def __reduce__(self) -> tuple[type[Searches], tuple[()]]:
         """A copy of a lot starts with nothing held, and works out the same."""
@@ -109,7 +120,10 @@ class Searches:
         got = held.pop(key, None)
         if got is None:
             listed: list[Any] | None = None if listing is None else []
-            got = draw(fitter, fit, listing=listed, **asked), tuple(listed or ())
+            work: list[int] = []
+            more = {"swept_work": work} if asked.get("across_sweep") else {}
+            got = draw(fitter, fit, listing=listed, **asked, **more), tuple(listed or ())
+            self.swept += sum(work)
         held[key] = got
         if len(held) > KEPT_DRAWINGS:
             held.popitem(last=False)
