@@ -96,6 +96,16 @@ from flats.foundation.place import place  # noqa: E402
 PART = 1000
 
 
+def _dem_of(args: argparse.Namespace) -> Any:
+    """The run's elevation models; a lot on a 1 m tile the copy lacks is refused
+    (FOLLOWUPS 339)."""
+    from flats.foundation.terrain import Dem
+    from flats.ingest.inputs_held import stand_in
+
+    dem, coarse = Path(args.dem), Path(args.coarse) if args.coarse else None
+    return stand_in(Dem(dem, coarse), dem, coarse)
+
+
 def _lot_rows(path: Path) -> list[dict[str, str]]:
     with path.open(newline="", encoding="utf-8") as fh:
         return list(csv.DictReader(fh))
@@ -134,7 +144,6 @@ def _grid(args: argparse.Namespace) -> None:
     import numpy as np
     import pyarrow.parquet as pq
 
-    from flats.foundation.terrain import Dem
     from flats.ingest import quadfit
     from flats.rules.loader import load_rules
 
@@ -154,7 +163,7 @@ def _grid(args: argparse.Namespace) -> None:
     }
     qrows = {r["TLID"]: r for r in quadfit.iter_rows(ex / "s4_lots.parquet", ex / "s5o_lots.parquet", tlids=sorted(want))}
     layers = load_rules()
-    dem = Dem(Path(args.dem), Path(args.coarse) if args.coarse else None)
+    dem = _dem_of(args)
     print(f"lots {len(lots)} assign {len(assign)} rows {len(qrows)} tiles {len(dem.tiles)} coarse {dem.coarse is not None} "
           f"setup {time.time() - t0:.0f}s", flush=True)
     x0, y0, xs, ys = grounds.grid_centres(s)
@@ -1017,7 +1026,6 @@ def _measure_run(args: argparse.Namespace) -> None:
     import pyarrow.parquet as pq
 
     from flats.foundation import record
-    from flats.foundation.terrain import Dem
     from flats.ingest import quadfit
     from flats.rules.loader import load_rules
 
@@ -1065,7 +1073,7 @@ def _measure_run(args: argparse.Namespace) -> None:
         src = Sources(args, pop, lb, log)
         (out / "sources.json").write_text(json.dumps(src.meta(), indent=1, default=str), encoding="utf-8")
         layers = load_rules()
-        dem = Dem(Path(args.dem), Path(args.coarse) if args.coarse else None)
+        dem = _dem_of(args)
         _x0, _y0, xs, ys = grounds.grid_centres(s)
         gx, gy = np.meshgrid(np.array(xs), np.array(ys))  # rows front to back, each left to right
         log(f"sources loaded; 1 m tiles {len(dem.tiles)}, 10 m model {dem.coarse is not None}")
