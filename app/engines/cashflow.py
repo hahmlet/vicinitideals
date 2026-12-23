@@ -8034,10 +8034,16 @@ async def _auto_size_debt_modules(
              if str(getattr(ul.phase, "value", ul.phase)) != "exit"),
             ZERO,
         )
+        # A bridge loan the permanent loan pays off is not a source of its
+        # own: the permanent loan already sized to cover the costs it
+        # funded. Counted here, equity came up short by the bridge's amount
+        # against the Sources total (which leaves bridges out, as does
+        # equity_required above).
         _eq_covered = sum(
             _to_decimal((_cm.source or {}).get("amount") or 0)
             for _cm in capital_modules
             if _cm not in _equity_auto and (_cm.source or {}).get("amount")
+            and not (_cm.source or {}).get("is_bridge")
         )
         _eq_remaining = max(ZERO, _eq_total_uses - _eq_covered)
         _eq_sorted = sorted(_equity_auto, key=lambda m: (m.stack_position or 999, m.id or 0))

@@ -3,10 +3,12 @@
 Variant A: acquisition, positive cash flow, gap_fill debt sizing, with exit.
 
 Seeded deal:
-  - Uses:    Purchase Price $800k + Renovation $50k + Closing Costs $15k = $865k
+  - Uses:    Purchase Price $800k (the New Deal form's Acquisition Cost) + Renovation $50k
+             + Closing Costs $15k = $865k, plus the engine's developer fee, reserves and loan costs
   - Revenue: 10 units × $1,200/mo × 95% occ = $136,800/yr
   - OpEx:    Mgmt $14,400 + Insurance $6,000 + Tax $9,600 = $30,000/yr (+ 19 seeded $0 lines)
-  - Debt:    Perm-only bond, auto-sized via gap_fill, DSCR floor 1.25
+  - Debt:    Perm-only, auto-sized via gap_fill (only the 70% LTV cap applies in
+             gap_fill; the 1.25 DSCR minimum is recorded, not enforced). Equity fills the rest
   - Exit:    Divestment milestone included — IRR should be positive
 
 Math tests re-derive key outputs from displayed UI values and compare to the
