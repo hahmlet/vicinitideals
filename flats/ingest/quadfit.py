@@ -11332,8 +11332,9 @@ def _finished(
     got = drive_elsewhere.replaced(
         lot, got, by=by, run=again, fronts=lambda s: _fronts_on_offer(lot, s), fronting=_front_taken,
     )
-    # And a plan held on two or more readings of its spot at once: the same,
-    # each spot asked for all of them together (FOLLOWUPS 325).
+    # And a plan held on two or more readings of its spot at once, or on one
+    # its own search left: the same, each spot asked for all of them together
+    # (FOLLOWUPS 325, 357).
     got = drive_elsewhere.replaced(
         lot, got,
         by=dataclasses.replace(
@@ -13801,8 +13802,8 @@ def _screen_lot_once(
             won, lot, fitter, terrain, rules=rules, policy=policy, relief=relief,
             step_deg=step_deg, roads=roads,
         )
-        # Only on the further screens of a plan held on two or more readings of
-        # its spot (FOLLOWUPS 325, :mod:`flats.ingest.all_holds`): stood where
+        # Only on the further screens of a plan its spot still holds
+        # (FOLLOWUPS 325, 357, :mod:`flats.ingest.all_holds`): stood where
         # all of them clear at once, before the searches for one of them.
         won = all_holds.spot_checked(
             won, lot, fitter, terrain, rules=rules, policy=policy, relief=relief,
