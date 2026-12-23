@@ -11392,3 +11392,34 @@
     - flats/geom/any_front_width.py
     - flats/config/any_front_width.yaml
     - flats/ingest/quadfit.py
+
+- id: 2026-12-23-washington-habitat-on-the-lot
+  kind: ruling
+  date: 2026-12-23
+  scope: {county: washington, city: _unincorporated}
+  question: >-
+    A lot in unincorporated Washington County is held for habitat because
+    Metro's older map touches it, and was let go only where it stood 50 ft
+    from everything on the county's own adopted map, with all that ground on
+    the map too. The county's rules apply to a property that contains the
+    habitat. Does a lot that contains none stay held for being near it?
+  ruling: >-
+    COORDINATOR CALL 2026-12-23, not a Steph ruling; Steph may overrule. No.
+    The lot is let go where all of it lies on the county's adopted 2024 map
+    and it stands 10 ft from every mapped upland habitat and 50 ft from every
+    mapped riparian habitat. 10 ft is only for how the map sits on the tax
+    lots: an applicant accepts the upland line as drawn or has the map
+    changed. The riparian line is drawn as a general location and found on
+    the ground, so its 50 ft of 2026-11-29 stays. A lot closer than that, or
+    partly off the map, stays held, and so does one that would need the
+    county's determination that a small habitat is exempt (422-4.4). The
+    stream corridor flags of Clean Water Services are not touched, and the
+    cities on the same flag keep their own maps.
+  effect: >-
+    flats.ingest.quadfit.washington_habitat_released: WASHINGTON_UPLAND_MARGIN_FT
+    10, WASHINGTON_RIPARIAN_MARGIN_FT 50, each plus the file's 0.5 ft
+    rounding; the map must cover the lot, no longer the ground around it.
+  source: coordinator brief permit-measured-349 2026-12-23 (sizer-greens-3 item 4)
+  encoded_in:
+    - flats/ingest/quadfit.py
+    - flats/rules/resource_overlays.py

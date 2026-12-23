@@ -9,10 +9,12 @@ line, so a coordinator margin of 50 ft is added: the lot must stand 150.5 ft off
 
 Washington County: CDC 422-2 (cdc.422.significant-natural-resources.txt#L31-L33)
 reaches properties in the UGB "that contain Significant Habitat" on the SNR
-Maps and states no distance past it. The code calls the map the "general
-location" (422-2.2), so the same 50 ft coordinator margin applies: the lot must
-stand 50.5 ft clear of the county's adopted map, and only an unincorporated lot
-is released.
+Maps and states no distance past it. Two coordinator margins for the map's own
+error (2026-12-23): 10 ft from Upland habitat, whose drawn line an applicant
+accepts or has the map changed (422-6.3.A, #L232-L238), and 50 ft from Riparian
+habitat, whose drawn line is only "the general location" (422-8.1, #L309-L313).
+The lot itself must lie on the map; ground past its lines need not. Only an
+unincorporated lot is released.
 
 Every unmeasured answer keeps the flag.
 """
@@ -24,7 +26,7 @@ import json
 import pytest
 import shapely
 from shapely import affinity
-from shapely.geometry import box
+from shapely.geometry import Polygon, box
 
 from flats.ingest import quadfit
 from flats.rules.loader import AREAS_ROOT
@@ -40,6 +42,10 @@ def _near(area, cover=COVER):
     shapely.prepare(area)
     shapely.prepare(cover)
     return lambda: (area, cover)
+
+
+def _snr(upland=Polygon(), riparian=Polygon(), cover=COVER):
+    return lambda: (upland, riparian, cover)
 
 
 def _east(gap_ft: float):
@@ -109,36 +115,49 @@ def test_gladstone_release_needs_the_flag_a_shape_and_the_city(monkeypatch) -> N
 
 
 @pytest.mark.parametrize(
-    # 50 ft coordinator map margin ("general location", 422-2.2) + 0.5 ft rounding.
     "gap,released",
-    [
-        (300.0, True),
-        (50.5, True),
-        (50.4, False),
-        (40.0, False),
-        (0.5, False),
-        (0.0, False),
-    ],
+    [(300.0, True), (15.0, True), (10.5, True), (10.4, False), (5.0, False), (0.0, False)],
 )
-def test_washington_releases_a_lot_clear_of_the_snr_map(
-    monkeypatch, gap, released
-) -> None:
-    monkeypatch.setattr(quadfit, "_washington_snr", _near(_east(gap)))
+def test_washington_upland_margin_is_10_ft(monkeypatch, gap, released) -> None:
+    monkeypatch.setattr(quadfit, "_washington_snr", _snr(upland=_east(gap)))
     assert quadfit.washington_habitat_released(_wa()) is released
 
 
-def test_washington_lot_holding_snr_keeps_its_flag(monkeypatch) -> None:
-    monkeypatch.setattr(quadfit, "_washington_snr", _near(box(90, 90, 120, 120)))
-    assert not quadfit.washington_habitat_released(_wa())
+@pytest.mark.parametrize(
+    "gap,released", [(300.0, True), (50.5, True), (50.4, False), (15.0, False), (0.0, False)]
+)
+def test_washington_riparian_margin_stays_50_ft(monkeypatch, gap, released) -> None:
+    monkeypatch.setattr(quadfit, "_washington_snr", _snr(riparian=_east(gap)))
+    assert quadfit.washington_habitat_released(_wa()) is released
 
 
-def test_washington_lot_outside_the_held_coverage_keeps_its_flag(monkeypatch) -> None:
+@pytest.mark.parametrize("kind", ["upland", "riparian"])
+def test_washington_lot_holding_snr_keeps_its_flag(monkeypatch, kind) -> None:
+    for there in (box(90, 90, 120, 120), box(40, 40, 60, 60)):
+        monkeypatch.setattr(quadfit, "_washington_snr", _snr(**{kind: there}))
+        assert not quadfit.washington_habitat_released(_wa())
+
+
+def test_washington_ground_next_door_off_the_map_does_not_hold(monkeypatch) -> None:
+    # The map stops 2 ft past the lot's west line, at a city's edge, and
+    # upland habitat stands 15 ft east.
+    monkeypatch.setattr(quadfit, "_washington_snr", _snr(_east(15), cover=box(-2, -5, 400, 400)))
+    assert quadfit.washington_habitat_released(_wa())
+
+
+def test_washington_lot_partly_off_the_map_keeps_its_flag(monkeypatch) -> None:
     # A lot past the community plans or the UGB: the county map does not
     # answer for it.
-    monkeypatch.setattr(
-        quadfit, "_washington_snr", _near(_east(300), box(0.2, 0, 400, 400))
-    )
+    monkeypatch.setattr(quadfit, "_washington_snr", _snr(_east(300), cover=box(0.2, 0, 400, 400)))
     assert not quadfit.washington_habitat_released(_wa())
+    monkeypatch.setattr(quadfit, "_washington_snr", _snr(_east(300), cover=Polygon()))
+    assert not quadfit.washington_habitat_released(_wa())
+
+
+def test_washington_release_needs_the_flag_and_a_shape(monkeypatch) -> None:
+    monkeypatch.setattr(quadfit, "_washington_snr", _snr(_east(300)))
+    assert not quadfit.washington_habitat_released(_wa(ovl_washington_habitat=False))
+    assert not quadfit.washington_habitat_released(_wa(lot_wkb=None))
 
 
 @pytest.mark.parametrize(
@@ -146,7 +165,7 @@ def test_washington_lot_outside_the_held_coverage_keeps_its_flag(monkeypatch) ->
     ["beaverton", "sherwood", "king_city", "durham", "tigard", "cornelius", None],
 )
 def test_washington_releases_only_unincorporated_lots(monkeypatch, place) -> None:
-    monkeypatch.setattr(quadfit, "_washington_snr", _near(_east(300)))
+    monkeypatch.setattr(quadfit, "_washington_snr", _snr(_east(300)))
     assert not quadfit.washington_habitat_released(_wa(jurisdiction=place))
 
 
@@ -154,7 +173,7 @@ def test_washington_releases_only_unincorporated_lots(monkeypatch, place) -> Non
 
 
 def test_the_bridge_drops_only_the_released_flag(monkeypatch) -> None:
-    monkeypatch.setattr(quadfit, "_washington_snr", _near(_east(300)))
+    monkeypatch.setattr(quadfit, "_washington_snr", _snr(_east(300)))
     got = quadfit.lot_from_row(
         row(
             jurisdiction="washington_unincorporated",
@@ -226,22 +245,13 @@ GLADSTONE_HELD = {
     "7662018.02 634226.39, 7661927.65 634317.44))",
 }
 WASHINGTON_CLEAR = {
-    # 60.0 ft from the nearest adopted SNR polygon (Cedar Hills).
+    # 60.0 ft from the nearest adopted SNR polygon, upland (Cedar Hills).
     "1N127DC03000": "POLYGON ((7614208.29 689621.46, 7614211.85 689740.46, 7614324.33 689735.79, "
     "7614320.88 689617.25, 7614208.29 689621.46))",
-}
-#: 37.9 ft: clear of the map but inside the 50 ft map margin.
-WASHINGTON_HELD = {
+    # 37.9 ft from upland habitat, the nearest of either kind.
     "1N127DC00100": "POLYGON ((7615007.46 690396.44, 7615010.28 690493.65, 7615220.4 690485.62, "
     "7615217.74 690388.4, 7615007.46 690396.44))",
 }
-
-
-@pytest.mark.parametrize("tlid", sorted(WASHINGTON_HELD))
-def test_real_washington_lot_inside_the_map_margin_keeps_its_flag(tlid) -> None:
-    quadfit._washington_snr.cache_clear()
-    lot = shapely.from_wkt(WASHINGTON_HELD[tlid])
-    assert not quadfit.washington_habitat_released(_wa(lot_wkb=shapely.to_wkb(lot)))
 
 
 @pytest.mark.parametrize("tlid", sorted(GLADSTONE_CLEAR))
@@ -265,7 +275,8 @@ def test_real_washington_lots_clear_of_the_snr_map_are_released(tlid) -> None:
     assert quadfit.washington_habitat_released(_wa(lot_wkb=shapely.to_wkb(lot)))
     # Moved half again its distance toward the nearest mapped habitat, it
     # sits on it and is held again.
-    area, _ = quadfit._washington_snr()
+    upland, riparian, _ = quadfit._washington_snr()
+    area = upland.union(riparian)
     from shapely.ops import nearest_points
 
     p, q = nearest_points(lot, area)
