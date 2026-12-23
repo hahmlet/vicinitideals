@@ -230,10 +230,7 @@ def approach_held(s: Any, lot: Any) -> Any | None:
     reaches, gap, wide = _approach(s, lot)
     if reaches is False:
         return None
-    if Triage.green not in (s.screening.triage, s.signed.triage) and flag_plan.Colour.green not in (
-        s.screening.colour,
-        s.signed.colour,
-    ):
+    if not flag_plan.shown_green(s):
         return s
     if reaches is None:
         return _unpaved(s, "no street line is known for the turned building's drive to reach")

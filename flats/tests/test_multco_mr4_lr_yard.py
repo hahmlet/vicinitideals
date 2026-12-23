@@ -33,6 +33,7 @@ shapely = pytest.importorskip("shapely")
 from flats.geom import lot_line_buffer as llb  # noqa: E402
 from flats.ingest.quadfit import lot_from_row, screen_lot  # noqa: E402
 from flats.rules.fields import DESIGN_HEIGHT_FT  # noqa: E402
+from flats.score import flags as flag_plan  # noqa: E402
 from flats.score.screen import CLOSER_LOOK_LOT_LINE_BUFFER, Triage  # noqa: E402
 from flats.tests.test_quadfit_bridge import (  # noqa: E402
     X0,
@@ -161,11 +162,12 @@ def test_other_zones_and_held_lots_are_untouched(corpus, policies) -> None:  # n
     lot, s = _screened(corpus, policies, LR7, zone="LR7")
     assert llb.checked(s, lot) is s
     lot, s = _screened(corpus, policies, LR7)
+    flag = (flag_plan.Flag("ENTRANCE-DRAWN", flag_plan.LOT, "ENTRANCE-DRAWN"),)
     for colour in (Triage.yellow, Triage.red):
         held = dataclasses.replace(
             s,
-            screening=dataclasses.replace(s.screening, triage=colour),
-            signed=dataclasses.replace(s.signed, triage=colour),
+            screening=dataclasses.replace(s.screening, triage=colour, flags=flag),
+            signed=dataclasses.replace(s.signed, triage=colour, flags=flag),
         )
         assert llb.checked(held, lot) is held
 

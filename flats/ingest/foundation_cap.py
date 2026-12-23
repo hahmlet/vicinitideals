@@ -1346,9 +1346,7 @@ def reconciled(first: Any, alt: Any) -> Any:
             return before
         if any(f.code == STAIR_MOVED_FLAG for f in x.flags):
             return x
-        # Not where a note kept a hold of the new plan's own from being asked
-        # (:attr:`flats.ingest.quadfit.Screened.hold_unasked`).
-        if not getattr(alt, "hold_unasked", False) and _cleared_by_move(x, before):
+        if _cleared_by_move(x, before):
             return x
         same = _rank(x) == _rank(before)
         # Same colour on what it is held on: nothing to attribute. A GREEN on
