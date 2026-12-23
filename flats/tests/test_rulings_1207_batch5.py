@@ -156,7 +156,7 @@ def test_the_drive_is_read_off_the_front_alley_or_private_road(monkeypatch) -> N
     """drive_off_street_side asks reaches_street with the street side lines left out."""
     seen = {}
 
-    def reaches(plan, lot, *, angle_deg=None, lines=(), streets=(), width_ft=None):
+    def reaches(plan, lot, *, angle_deg=None, lines=(), streets=(), width_ft=None, land=None):
         seen["streets"] = tuple(streets)
         return True
 
