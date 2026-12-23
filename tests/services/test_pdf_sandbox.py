@@ -129,7 +129,7 @@ def test_county_statement_text(om_pdf):
 def test_pro_forma_pages_and_markdown(om_pdf):
     import io
 
-    import pdfplumber
+    pdfplumber = pytest.importorskip("pdfplumber")  # via markitdown[all]; not on every runner
 
     from app.tasks.proforma_parse import _markitdown_to_text, _pdf_pages_to_text
 
