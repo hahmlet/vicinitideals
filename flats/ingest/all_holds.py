@@ -47,6 +47,14 @@ the hold for another. On a block end with a street on three sides, the court
 stood behind the building from each of them opens onto an end street only with
 the building along the street between, a plan no search for one hold drew.
 
+A question about the site beside them that nobody observed (:func:`site_asks`)
+is no bar to the search: it is read at its worst answer only on a plan nothing
+else holds (:func:`flats.ingest.quadfit._bounded`), so on a held one it still
+stands, and the answer taken is GREEN with it read or is not taken. Portland
+1N2E21AA-00700 has 256 ft of street and an acre: its first plan stood its
+door wall square to the street, and with a neighbour's zone unread beside that
+no other plan was asked for (FOLLOWUPS 374).
+
 Not searched (:func:`may_clear`): a lot held on any other reading alone, or on
 anything a spot does not answer; and a lot whose court is held where nothing
 read if it runs street to street (:func:`flats.ingest.court_spot.
@@ -129,17 +137,23 @@ FACING_TOL_DEG = 0.1
 SAME_STREET = math.cos(math.radians(FACING_DEG))
 
 
+def site_asks(x: Any) -> frozenset[str]:
+    """The codes of ``x``'s flags for a site fact nobody observed: a yes or a
+    no the screen can try both of."""
+    return frozenset(f.code for f in x.flags if f.code.startswith("FACT-") and f.source in ("unobserved", "assumed"))
+
+
 def may_clear(s: Any, lot: Any, by: drive_elsewhere.DriveTry) -> bool:
     """Whether ``s``, a lot's finished answer, is YELLOW on two or more
     readings of its spot, or on one of :data:`ONE_HELD`, and on nothing else
-    (module docstring); where its drive is one, on a lot with room for one
+    but a site fact unread (:func:`site_asks`; module docstring); where its drive is one, on a lot with room for one
     that stands (:func:`flats.ingest.drive_elsewhere.worth_trying`: a spacing
     nothing read is no spot's to clear)."""
     if not (s.drawing or {}).get("fits") or s.signed.colour is not Colour.yellow:
         return False
     if any(fc._red(x) or x.binds for x in (s.screening, s.signed)):
         return False
-    on = drive_elsewhere._colouring(s.signed)
+    on = drive_elsewhere._colouring(s.signed) - site_asks(s.signed)
     if not on or not on <= SPOT_FLAGS or (len(on) < 2 and not on <= ONE_HELD):
         return False
     if others_way.HOLD in on and lot.others_way.hold:

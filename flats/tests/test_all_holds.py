@@ -107,6 +107,22 @@ def test_two_or_more_readings_of_the_spot_are_searched(corpus, policies) -> None
     assert not all_holds.may_clear(bound, bound.lot, _by())
 
 
+def test_a_site_fact_unread_beside_the_spots_hold_is_no_bar(corpus, policies) -> None:  # noqa: F811
+    """1N2E21AA-00700: the doors' hold with a neighbour's zone unread beside
+    it. The fact alone is no spot's to answer, nor one read true on a note
+    that states no number."""
+    s = _plan(corpus, policies, OFF, BEHIND)
+
+    def fact(on, source):
+        flag = flag_plan.Flag("FACT-ABUTS-NONRESIDENTIAL-ZONE", "x|y", "FACT_UNOBSERVED", source=source)
+        return dataclasses.replace(on, signed=dataclasses.replace(on.signed, flags=(*on.signed.flags, flag)))
+
+    doors = _held(s, "ENTRANCE-DRAWN")
+    assert all_holds.may_clear(fact(doors, "unobserved"), doors.lot, _by())
+    assert not all_holds.may_clear(fact(doors, "held"), doors.lot, _by())
+    assert not all_holds.may_clear(fact(s, "unobserved"), s.lot, _by())
+
+
 def test_a_lot_of_unread_streets_held_on_its_court_is_left_alone(corpus, policies) -> None:  # noqa: F811
     for through in (True, None):
         s = _held(_plan(corpus, policies, OFF, AHEAD, through=through), *CODES.values())

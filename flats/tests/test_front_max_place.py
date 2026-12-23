@@ -294,8 +294,8 @@ def _place(monkeypatch):
     """:func:`quadfit.front_max_placed` on a RED miss, its search ``find``."""
     red = _missed(RM)
 
-    def go(find, **screens):
-        monkeypatch.setattr(quadfit, "_front_max_failed", lambda s: True)
+    def go(find, *, failed=True, **screens):
+        monkeypatch.setattr(quadfit, "_front_max_failed", lambda s: failed)
         monkeypatch.setattr(quadfit, "_front_max_edges", lambda s: "edges")
         monkeypatch.setattr(quadfit, "_front_max_chains", lambda e: ())
         monkeypatch.setattr(quadfit, "cap_inputs", lambda s: {})
@@ -360,6 +360,45 @@ def test_a_plan_that_failed_something_else_is_not_moved(_place) -> None:
     red = _missed(RM)
     other = dataclasses.replace(red, binds=(*red.binds, dataclasses.replace(red.binds[0], check="fit_ft")))
     s, got = _place(lambda *a, **k: pytest.fail("searched"), signed=other)
+    assert got is s
+
+
+def _asking(*codes: str):
+    """A YELLOW reading held on ``codes`` alone, the maximum's own first."""
+    from flats.score import flags as flag_plan
+
+    flags = tuple(SimpleNamespace(code=c, key="@" + flag_plan.SEP + quadfit.FRONT_MAX, severity=3, bounds=None) for c in codes)
+    return SimpleNamespace(binds=(), colour=Colour.yellow, flags=flags, unchecked=())
+
+
+@pytest.mark.parametrize("code", ["MEASURE-FRONT-MAX-STREET", "MEASURE-TOLERANCE"])
+def test_a_plan_the_maximum_only_asks_of_is_searched_too(_place, monkeypatch, code) -> None:
+    """1N2E22AD-03800 (0.4 ft past the maximum and its allowance) and
+    1N2E19DA-03600 (turned 45 degrees just): moved to a place that clears it,
+    and left alone, unproven, where none does (FOLLOWUPS 374)."""
+    ask = _asking(code)
+    monkeypatch.setattr(quadfit.flag_plan, "severity_of", lambda f, reg=None: f.severity)
+    s, got = _place(lambda s, *a, **k: dataclasses.replace(s, drawing={"building": "second"}), failed=False, screening=ask, signed=ask)
+    assert got.drawing == {"building": "second"} and got.front_moved
+
+
+def test_a_plan_the_maximum_only_asks_of_is_never_proven_or_held_elsewhere(_place, monkeypatch) -> None:
+    ask = _asking("MEASURE-FRONT-MAX-STREET")
+    monkeypatch.setattr(quadfit.flag_plan, "severity_of", lambda f, reg=None: f.severity)
+    bad = SimpleNamespace(binds=(SimpleNamespace(check="wall_opening_gap_ft"),), colour=Colour.red)
+    for seen_at in (bad, SimpleNamespace(binds=(), colour=Colour.yellow)):
+
+        def find(s, *a, seen, **k):
+            seen.append(dataclasses.replace(s, drawing={"building": "asked"}, screening=seen_at, signed=seen_at))
+
+        s, got = _place(find, failed=False, screening=ask, signed=ask)
+        assert got is s
+
+
+def test_a_plan_asked_something_else_too_is_not_moved_for_the_maximum(_place, monkeypatch) -> None:
+    monkeypatch.setattr(quadfit.flag_plan, "severity_of", lambda f, reg=None: f.severity)
+    ask = _asking("MEASURE-FRONT-MAX-STREET", "MEASURE-FIRE-ROUTE")
+    s, got = _place(lambda *a, **k: pytest.fail("searched"), failed=False, screening=ask, signed=ask)
     assert got is s
 
 

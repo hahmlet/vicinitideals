@@ -16894,12 +16894,18 @@ def front_max_placed(
     fails nothing and only asks something more. Where no place's steps read
     clear, one whose steps are only a question is taken, and the lot stays
     held on them. Where every place tried failed a check outright the miss is
-    proven and stays a fail."""
+    proven and stays a fail.
+
+    A plan the maximum only asks of, or misses by no more than the fit's
+    tolerance, is searched too where nothing else holds it
+    (:func:`_front_max_asks_alone`, FOLLOWUPS 374), and moved only to a place
+    whose steps read clear; else it stays as it was, and nothing is proven."""
     if fitter is None or s.facts is None or not s.drawing or s.fit is None:
         return s
     if (s.facts.lot_sqft or 0.0) > FRONT_MAX_PLACED_ACRES * 43_560 or not front_max_place.settled(s.rules, s.facts):
         return s
-    if not _front_max_failed(s):
+    failed = _front_max_failed(s)
+    if not failed and not _front_max_asks_alone(s):
         return s
     if {c.check for r in (s.screening, s.signed) for c in r.binds} - {FRONT_MAX, "fire_access_ft"}:
         return s
@@ -16954,7 +16960,7 @@ def front_max_placed(
         return dataclasses.replace(there, front_moved=True)
 
     held: Screened | None = None
-    for keep in (clear, open_steps):
+    for keep in (clear, open_steps) if failed else (clear,):
         if keep is open_steps and not tried.stood:
             break
         for lines, near_ft in owed.each(float(cap)):
@@ -16975,9 +16981,11 @@ def front_max_placed(
                     else:
                         tried.stood += 1
                         held = held or x
-        if held is not None:
+        if held is not None and failed:
             # Nothing failed there; what it asks that ``s`` does not holds it.
             return at_street(held)
+    if not failed:
+        return s
     if tried.proven:
         return dataclasses.replace(s, front_max_proven=True)
     return s if tried.stood or not tried.failed else dataclasses.replace(s, front_max_failed=tried.failed)
@@ -17098,6 +17106,22 @@ def _front_max_searched(
 def _front_max_failed(s: Screened) -> bool:
     """Whether ``s`` fails the maximum front setback under either reading."""
     return any(c.check == FRONT_MAX for r in (s.screening, s.signed) for c in r.binds)
+
+
+def _front_max_asks_alone(s: Screened) -> bool:
+    """Whether the maximum front setback, asked or missed inside the fit's
+    tolerance and not failed, is all that holds ``s`` out of GREEN."""
+    reg, at = flag_plan.registry(), flag_plan.colour_rules().yellow_at_severity
+    holds = [f for r in (s.screening, s.signed) for f in r.flags if flag_plan.severity_of(f, reg) >= at]
+    return (
+        bool(holds)
+        and not any(r.binds or r.colour is flag_plan.Colour.red for r in (s.screening, s.signed))
+        and all(
+            f.code == "MEASURE-FRONT-MAX-STREET"
+            or (f.code == "MEASURE-TOLERANCE" and f.key.endswith(flag_plan.SEP + FRONT_MAX))
+            for f in holds
+        )
+    )
 
 
 def _no_worse_but_front(base: Screened, cand: Screened, *, question: bool = False) -> bool:
