@@ -84,7 +84,7 @@ def test_review_page_draws_the_om_and_boxes_a_number(logged_in_page: Page) -> No
 
     # Ticking a number moves the counter (nothing is saved until Create).
     before = int(page.locator("#om-ticked").inner_text())
-    tick = page.locator('#om-form input[name^="checked_"]:not(:checked)').first
+    tick = page.locator('#om-form input[name^="checked_"]:not(:checked):visible').first
     tick.check()
     expect(page.locator("#om-ticked")).to_have_text(str(before + 1))
 
@@ -290,3 +290,46 @@ def test_an_om_with_several_sets_of_numbers_lets_steph_pick_one(logged_in_page: 
     expect(page.locator(f'[data-om-model="{value}"]').first).to_be_visible()
     expect(page.locator(f'[data-om-model="{first}"]').first).to_be_hidden()
     expect(page.locator(f'th[data-om-set="{value}"]')).to_have_class(re.compile(r"om-set-picked"))
+    # The ticked count is the shown set's: never more than its own rows.
+    ticked, of = (int(page.locator(sel).inner_text()) for sel in ("#om-ticked", "#om-ticked-of"))
+    assert ticked <= of
+
+
+def test_a_deal_made_from_an_om_links_back_to_it(logged_in_page: Page) -> None:
+    """The builder's top-right link returns to the OM import. Looks only."""
+    model_id = os.environ.get("E2E_OM_MODEL_ID")
+    if not model_id:
+        pytest.skip("E2E_OM_MODEL_ID not set (needs a deal made from an OM)")
+    page = logged_in_page
+    page.goto(f"/models/{model_id}/builder", wait_until="domcontentloaded")
+    link = page.locator('.builder-topbar-right [data-testid="om-backlink"]')
+    expect(link).to_have_text(re.compile(r"From the OM (email|upload)"))
+    link.click()
+    expect(page).to_have_url(re.compile(r"/ui/deals/email/[0-9a-f-]+/review$"))
+    expect(page.locator(".review-header")).to_be_visible()
+
+
+def test_county_figures_show_as_the_countys(logged_in_page: Page) -> None:
+    """Steph 12-23: a lot size or tax the OM leaves out comes from the
+    county's records, marked as theirs, with the record to open. Needs an
+    email read (or back-filled) with them, e.g. the Topanga's."""
+    email_id = os.environ.get("E2E_OM_COUNTY_EMAIL_ID")
+    if not email_id:
+        pytest.skip("E2E_OM_COUNTY_EMAIL_ID not set (needs an email with county figures)")
+    page = logged_in_page
+    page.goto(f"/ui/deals/email/{email_id}/review", wait_until="domcontentloaded")
+    marks = page.locator("[data-testid^='om-county-']:not([data-testid^='om-county-info-'])")
+    expect(marks.first).to_be_visible(timeout=15_000)
+    expect(marks.first).to_contain_text("Not in the OM: from")
+    row = page.locator("tr", has=marks.first)
+    expect(row.locator(".om-src button.county")).to_have_text("county records")
+    expect(row.locator("input[type='text']")).not_to_have_value("")
+    tax = page.locator("[data-testid='om-county-assessor_tax']")
+    if tax.count():
+        expect(tax).to_contain_text("tax billed")
+        expect(tax.locator("a")).to_have_attribute("href", re.compile(r"^https://"))
+    # An OM that prints its own tax keeps it; the county's shows beside it, unused.
+    info = page.locator("[data-testid='om-county-info-assessor_tax']")
+    if info.count():
+        expect(info).to_contain_text("For information only, not used")
+        expect(page.locator("input[name='field_assessor_tax']")).to_have_value("")

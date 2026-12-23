@@ -69,6 +69,8 @@
 .om-src .boxed { border-color: #86efac; color: #166534; background: #f0fdf4; }
 .om-src .email { border-color: #93c5fd; color: #1e40af; background: #eff6ff; }
 .om-src .quoted { border-color: #fcd34d; color: #92400e; background: #fffbeb; }
+.om-src .county { border-color: #c4b5fd; color: #5b21b6; background: #f5f3ff; cursor: default; }
+.om-county { font-size: 11px; color: #5b21b6; margin-top: 2px; }
 .om-src .unsourced, .om-src .missing { border-color: var(--border); color: var(--text-muted); }
 .om-said { font-size: 11px; color: #92400e; margin-top: 2px; }
 .om-tick { width: 40px; text-align: center; }
@@ -179,6 +181,12 @@
             {% if f.basis %}
             <div class="om-basis">The OM prints no figure: {{ f.basis }}.</div>
             {% endif %}
+            {% if f.county_info %}
+            <div class="om-county" data-testid="om-county-info-{{ f.key }}">For information only, not used (the deal keeps the OM's figure): {{ f.county_info.figure }} — {{ f.county_info.text }}{% if f.county_info.url %} (<a href="{{ f.county_info.url }}" target="_blank" rel="noopener noreferrer">open the record</a>){% endif %}.</div>
+            {% endif %}
+            {% if f.county %}
+            <div class="om-county" data-testid="om-county-{{ f.key }}">Not in the OM: from {{ f.county.text }}{% if f.county.url %} (<a href="{{ f.county.url }}" target="_blank" rel="noopener noreferrer">open the record</a>){% endif %}.</div>
+            {% endif %}
             {% if f.state in ('quoted', 'unsourced') and f.value and not f.basis %}
             <div class="om-said">Read from the OM but not found as text on the page (often a number inside a picture) — filled in; glance at it.</div>
             {% endif %}
@@ -191,6 +199,8 @@
             {% elif f.state == 'email' %}
             <button type="button" class="email" data-task="" data-page="" data-boxes="[]"
                     data-quote="{{ f.quote }}" data-label="{{ f.label }}" onclick="omFromButton(this)">in email</button>
+            {% elif f.state == 'county' %}
+            <button type="button" class="county" disabled title="{{ f.county.text if f.county else '' }}">county records</button>
             {% elif f.state == 'quoted' %}
             <button type="button" class="quoted" data-task="{{ f.task_id or '' }}" data-page="{{ f.page or '' }}"
                     data-boxes="[]" data-quote="{{ f.quote }}" data-label="{{ f.label }}"
@@ -215,6 +225,8 @@
             {% elif ln.state == 'email' %}
             <button type="button" class="email" data-task="" data-page="" data-boxes="[]"
                     data-quote="{{ ln.quote }}" data-label="{{ label }}" onclick="omFromButton(this)">in email</button>
+            {% elif ln.state == 'county' %}
+            <button type="button" class="county" disabled title="Not in the OM: from the county's records">county</button>
             {% elif ln.page %}
             <button type="button" class="quoted" data-task="{{ ln.task_id or '' }}" data-page="{{ ln.page }}"
                     data-boxes="[]" data-quote="{{ ln.quote }}" data-label="{{ label }}"
@@ -514,7 +526,7 @@
 
       <div class="pane-title" style="margin-top:16px">Numbers from the OM
         <span class="om-sub">— click a source to see it on its page; tick when checked
-          (<span id="om-ticked">0</span> of {{ om_ticked_of }} ticked)</span>
+          (<span id="om-ticked">0</span> of <span id="om-ticked-of">{{ om_ticked_of }}</span> ticked)</span>
       </div>
       <table class="om-fields">
         {% for f in om_fields %}
@@ -689,12 +701,21 @@
     document.querySelectorAll("[data-om-set]").forEach(el => {
       el.classList.toggle("om-set-picked", el.dataset.omSet === String(n));
     });
+    omCount();
   };
   window.omCount = function () {
     omExpTotal();
     const form = document.getElementById("om-form");
-    document.getElementById("om-ticked").textContent =
-      form.querySelectorAll('input[name^="checked_"]:checked').length;
+    // Only the shown set's numbers count: another set's rows are hidden.
+    const shown = Array.from(form.querySelectorAll('input[name^="checked_"]'))
+      .filter(cb => !cb.closest("[hidden]"));
+    document.getElementById("om-ticked").textContent = shown.filter(cb => cb.checked).length;
+    {% if om_models %}
+    document.getElementById("om-ticked-of").textContent = shown.filter(cb => {
+      const v = cb.closest("tr").querySelector('input[name^="field_"]');
+      return v && v.defaultValue.trim() !== "";
+    }).length;
+    {% endif %}
     const done = document.getElementById("om-notes-done");
     if (done) done.textContent = form.querySelectorAll('.om-note input[type="radio"]:checked').length;
     form.querySelectorAll(".om-note").forEach(n => {
