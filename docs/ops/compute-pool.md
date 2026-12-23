@@ -179,7 +179,8 @@ cd /root/wt/<sha8> && /root/code/vicinitideals/.venv/bin/python scripts/pool/pan
 It screens the panel (`data/flats/panel/panel.csv`, about 2,000 lots, each with why it is there) under both commits on
 half the pool, no answer taken from a cache, and compares every column of every lot. Exit 0: no answer moved; 1:
 something did, printed by column and lot and written whole beside NEW's answers in `/root/panel_proof/`; 3: no proof
-was made. OLD's answers are kept, so later steps against the same OLD screen only NEW; `--fresh` screens both.
+was made. It waits in the trial line like `pool_trial.sh`, in parts of at most 1,000 lots, and makes no proof if a code
+copy is removed or changed while it runs. OLD's answers are kept, so later steps against the same OLD screen only NEW; `--fresh` screens both.
 
 - Compare any two runs by hand: `python -m flats.ingest.answers_diff OLD_DIR NEW_DIR`.
 - A change to how truck roads are built, in a file other than `flats/fit/fire.py` or `fire_roads.py`: use `--fresh`,

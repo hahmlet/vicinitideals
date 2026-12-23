@@ -16,9 +16,10 @@ is what shows that the pool gives one answer to one question.
 ``--trace`` records what each lot ran (``FLATS_TRACE=1``), which ``flats.ingest.panel build`` reads.
 
 It waits its turn as ``/root/pool_trial.sh`` does: none starts while ``/root/scan_wants`` exists or a scan holds
-``/root/heavy.lock`` whole, and each screen takes that lock shared with one of the two trial slots, half the machines
-each. The turn is given back between the two screens. The machines come from the pool's
-own ``machines.json``; no address is written here. The scan's inputs are the ones the last full release read
+``/root/heavy.lock`` whole, the shortest waiting list goes first, and each screen takes that lock shared with one of the
+two trial slots, half the machines each. A trial may hold 1,000 lots at most, so a longer list is screened in parts, each
+in its own turn, and the answers joined. The machines come from the pool's own ``machines.json``; no address is written
+here. The scan's inputs are the ones the last full release read
 (``Inputs``): change them there when a release moves to a new snapshot.
 """
 
@@ -49,6 +50,12 @@ WORKTREES = Path("/root/wt")
 POOL_DIR = Path(os.environ.get("POOL_DASH_DIR", "/root/pool"))
 #: A scan takes this lock whole, a trial shares it. While the second file exists a scan is waiting: no trial starts.
 LOCK, SCAN_WANTS = Path("/root/heavy.lock"), Path("/root/scan_wants")
+#: One file a waiting trial, named for its process: its lots and when it began to wait (pool_trial.sh reads them too).
+WAITING = Path("/root/pool_wait")
+#: Seconds after which a waiting trial goes ahead of any shorter list.
+PATIENCE = 5400
+#: The most lots one trial may hold.
+MOST_LOTS = 1000
 KEEP = Path("/root/panel_proof")
 #: The two trial slots: the lock file of each and the workers it may start, by hostname, as pool_trial.sh deals them.
 TRIAL_SLOTS = (
@@ -179,26 +186,55 @@ def _locked(path: Path, how: int) -> TextIO | None:
     return fh
 
 
+def _first(waiting: Path, mine: Path) -> bool:
+    """Whether no waiting trial goes before this one: the shortest list first, a long wait before any list."""
+    ranks = {}
+    for path in waiting.iterdir():
+        if path != mine and not Path("/proc", path.name).exists():
+            path.unlink(missing_ok=True)
+            continue
+        try:
+            lots, since = map(int, path.read_text().split())
+        except (OSError, ValueError):  # taken away, or only half written
+            continue
+        ranks[path] = 0 if time.time() - since > PATIENCE else lots
+    return ranks.get(mine, 0) <= min(ranks.values(), default=0)
+
+
 @contextlib.contextmanager
-def pool_turn(lock: Path = LOCK, scan_wants: Path = SCAN_WANTS, slots: Sequence[tuple[Path, Mapping[str, int]]] = TRIAL_SLOTS,
+def pool_turn(lots: int, lock: Path = LOCK, scan_wants: Path = SCAN_WANTS,
+              slots: Sequence[tuple[Path, Mapping[str, int]]] = TRIAL_SLOTS, waiting: Path = WAITING,
               pause: float = 10.0) -> Iterator[Mapping[str, int]]:
-    """Hold one trial slot of the pool and yield the workers it may start on each machine."""
+    """Wait in line with a list of ``lots``, hold one trial slot of the pool, and yield the workers it may start on
+    each machine."""
+    waiting.mkdir(parents=True, exist_ok=True)
+    mine = waiting / str(os.getpid())
+    mine.write_text(f"{lots} {int(time.time())}\n")
+    try:
+        shared, slot, share = _turn(mine, lock, scan_wants, slots, pause)
+    finally:
+        mine.unlink(missing_ok=True)
+    with shared, slot:
+        yield share
+
+
+def _turn(mine: Path, lock: Path, scan_wants: Path, slots: Sequence[tuple[Path, Mapping[str, int]]],
+          pause: float) -> tuple[TextIO, TextIO, Mapping[str, int]]:
     import fcntl
 
     told = False
     while True:
-        shared = None if scan_wants.exists() else _locked(lock, fcntl.LOCK_SH)
+        may = not scan_wants.exists() and _first(mine.parent, mine)
+        shared = _locked(lock, fcntl.LOCK_SH) if may else None
         if shared is not None:
             got = next(((fh, share) for path, share in slots if (fh := _locked(path, fcntl.LOCK_EX))), None)
             if got is not None:
-                break
+                return shared, *got
             shared.close()
         if not told:
             say("the pool is taken: waiting for a turn")
             told = True
         time.sleep(pause)
-    with shared, got[0]:
-        yield got[1]
 
 
 def screen(code: Path, out: Path, lots: Sequence[str], law: str, inputs: Inputs, share: Mapping[str, int], *,
@@ -256,6 +292,52 @@ def screen(code: Path, out: Path, lots: Sequence[str], law: str, inputs: Inputs,
     shutil.rmtree(work)
 
 
+def parts_of(lots: Sequence[str]) -> list[list[str]]:
+    """``lots`` in as few trials as the cap allows, dealt out in turn so that each costs about the same."""
+    n = -(-len(lots) // MOST_LOTS)
+    return [list(lots[i::n]) for i in range(n)]
+
+
+def screen_all(name: str, out: Path, lots: Sequence[str], law: str, inputs: Inputs, *, trace: bool,
+               fresh_roads: bool) -> None:
+    """Screen ``lots`` with the commit ``name`` in as many turns as the cap asks, and join the answers in ``out``."""
+    import pandas as pd
+
+    parts = parts_of(lots)
+    done = [out.with_name(f"{out.name}.{i}of{len(parts)}") for i in range(1, len(parts) + 1)]
+    for at, listed in zip(done, parts):
+        with pool_turn(len(listed)) as share:
+            # Asked again at each turn, and once the turn is over: with its copy gone, a screen can fall back
+            # silently on the code of the main checkout.
+            code = checked_out(name)[1]
+            made = code.stat()
+            t1 = time.time()
+            screen(code, at, listed, law, inputs, share, trace=trace, fresh_roads=fresh_roads)
+            if not code.exists() or code.stat().st_ino != made.st_ino:
+                raise NoProof(f"{code} was removed while it screened; {at} is not to be used")
+            checked_out(name)
+            say(f"{code.name}: {len(listed):,} lots screened in {(time.time() - t1) / 60:.1f} min")
+    whole = out.with_name(f"{out.name}.part{os.getpid()}")
+    shutil.rmtree(whole, ignore_errors=True)
+    whole.mkdir()
+    for table in ("lots.parquet", "timings.parquet"):
+        pd.concat([pd.read_parquet(at / table) for at in done], ignore_index=True).to_parquet(whole / table)
+    got = pd.read_parquet(whole / "lots.parquet", columns=["TLID"])["TLID"]
+    if sorted(got) != sorted(lots):
+        raise NoProof(f"{len(lots):,} lots were asked and {len(got):,} answered; {done[0].parent}")
+    for i, at in enumerate(done, 1):
+        for name_ in ("meta.json", "run.log"):
+            shutil.move(str(at / name_), str(whole / f"{i}.{name_}"))
+        if trace:
+            (whole / "trace").mkdir(exist_ok=True)
+            for path in sorted((at / "trace").iterdir()):
+                shutil.move(str(path), str(whole / "trace" / f"{i}.{path.name}"))
+    shutil.rmtree(out, ignore_errors=True)
+    whole.rename(out)
+    for at in done:
+        shutil.rmtree(at)
+
+
 def packages() -> str:
     code = "from importlib.metadata import distributions as d; print(sorted(f'{x.name}={x.version}' for x in d()))"
     return subprocess.run([str(PYTHON), "-c", code], capture_output=True, text=True, check=True).stdout
@@ -276,21 +358,18 @@ def main(argv: list[str] | None = None) -> int:
     if not lots or len(set(lots)) != len(lots):
         raise NoProof(f"{args.panel} is empty or lists a lot twice")
     git("fetch", "-q", "origin")
-    (old, old_at), (new, new_at) = checked_out(args.old), checked_out(args.new)
+    old, new = (checked_out(name)[0] for name in (args.old, args.new))
     inputs = Inputs()
     made_from = stamp(inputs.all(), lots, args.law_on, packages()) + (".trace" if args.trace else "")
     KEEP.mkdir(parents=True, exist_ok=True)
     before = KEEP / f"{old[:8]}.{made_from}"
     after = KEEP / f"{new[:8]}.{made_from}{'.again' if new == old else ''}"
     say(f"{len(lots):,} lots, {old[:8]} against {new[:8]}, the law of {args.law_on}")
-    for code, out, keep in ((old_at, before, not args.fresh), (new_at, after, False)):
+    for sha, out, keep in ((old, before, not args.fresh), (new, after, False)):
         if keep and (out / "lots.parquet").is_file():
-            say(f"{code.name}: its answers are kept from before ({out})")
+            say(f"{sha[:8]}: its answers are kept from before ({out})")
             continue
-        with pool_turn() as share:
-            t1 = time.time()
-            screen(code, out, lots, args.law_on, inputs, share, trace=args.trace, fresh_roads=args.fresh)
-            say(f"{code.name}: screened in {(time.time() - t1) / 60:.1f} min")
+        screen_all(sha, out, lots, args.law_on, inputs, trace=args.trace, fresh_roads=args.fresh)
     differences = after / f"against_{old[:8]}.csv"
     done = subprocess.run(
         [str(PYTHON), "-m", "flats.ingest.answers_diff", str(before), str(after), "--panel", str(args.panel.resolve()),

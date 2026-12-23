@@ -101,7 +101,7 @@ def test_a_proof_waits_for_scans_and_takes_one_trial_slot(tmp_path):
 
     def turn(monkey):
         monkey.setattr(proof.time, "sleep", lambda _: (_ for _ in ()).throw(Waited()))
-        return proof.pool_turn(lock, wants, slots)
+        return proof.pool_turn(5, lock, wants, slots, tmp_path / "wait")
 
     with pytest.MonkeyPatch.context() as monkey:
         with turn(monkey) as first, turn(monkey) as second:
@@ -120,6 +120,56 @@ def test_a_proof_waits_for_scans_and_takes_one_trial_slot(tmp_path):
                 pass
         with turn(monkey) as again:
             assert again == {"a": 1}
+
+
+def test_the_shortest_waiting_list_goes_first_and_a_long_wait_before_any(tmp_path):
+    mine, other, now = tmp_path / "0", tmp_path / str(proof.os.getpid()), int(proof.time.time())
+    mine.write_text(f"900 {now}")
+    assert proof._first(tmp_path, mine)
+    other.write_text(f"40 {now}")
+    if Path("/proc", other.name).exists():
+        assert not proof._first(tmp_path, mine)
+        mine.write_text(f"900 {now - proof.PATIENCE - 9}")
+        assert proof._first(tmp_path, mine)
+        (tmp_path / "99999999").write_text(f"1 {now}")  # its process is gone
+        mine.write_text(f"30 {now}")
+        assert proof._first(tmp_path, mine) and not (tmp_path / "99999999").exists()
+
+
+def test_a_long_list_is_screened_in_parts_none_over_the_cap():
+    lots = [f"lot{i}" for i in range(1906)]
+    parts = proof.parts_of(lots)
+    assert [len(p) for p in parts] == [953, 953] and sorted(sum(parts, [])) == sorted(lots)
+    assert proof.parts_of(lots[:1000]) == [lots[:1000]]
+
+
+def test_a_code_copy_removed_during_a_screen_is_no_proof(tmp_path, monkeypatch):
+    pd = pytest.importorskip("pandas")
+    code, taken = tmp_path / "wt", []
+
+    def screened(at, out, lots, *_, **__):
+        out.mkdir()
+        for table in ("lots.parquet", "timings.parquet"):
+            pd.DataFrame({"TLID": lots}).to_parquet(out / table)
+        for name in ("meta.json", "run.log"):
+            (out / name).write_text("{}")
+        if taken:
+            code.rename(tmp_path / "gone")
+            code.mkdir()  # made again: the same place, another copy
+
+    code.mkdir()
+    monkeypatch.setattr(proof, "checked_out", lambda name: (name, code))
+    monkeypatch.setattr(proof, "pool_turn", lambda n: proof.contextlib.nullcontext({}))
+    monkeypatch.setattr(proof, "screen", screened)
+    monkeypatch.setattr(proof, "MOST_LOTS", 2)
+    ask = dict(trace=False, fresh_roads=False)
+    proof.screen_all("sha", tmp_path / "out", ["a", "b", "c"], "2026-12-23", proof.Inputs(), **ask)
+    assert sorted(pd.read_parquet(tmp_path / "out" / "lots.parquet")["TLID"]) == ["a", "b", "c"]
+    assert sorted(p.name for p in tmp_path.iterdir()) == ["out", "wt"]
+    taken.append(True)
+    with pytest.raises(proof.NoProof):
+        proof.screen_all("sha", tmp_path / "out2", ["a"], "2026-12-23", proof.Inputs(), **ask)
+    assert not (tmp_path / "out2").exists()
 
 
 def test_kept_answers_are_not_used_once_what_made_them_moved(tmp_path):
