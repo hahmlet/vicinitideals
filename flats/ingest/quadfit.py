@@ -14926,11 +14926,26 @@ def strip_waived(
     if strip_drawn_clear(alt, lot, s.rules):
         return alt
     if designed_in:
-        return s
+        return _strip_kept_on_a_route(alt, lot, s.rules) or s
     alt = again({"strip_waived": True})
     if alt.signed.binds:
         return s
     return alt
+
+
+def _strip_kept_on_a_route(alt: Screened, lot: QuadfitLot, rules: ZoneResolution) -> Screened | None:
+    """``alt``, the plan read without the strip, with the drive that keeps the
+    strip drawn on it, where its straight run hugs a line and another route
+    over the lot stands the strip's width off every one
+    (:func:`strip_drawn_reading`, the measure a first plan gets in
+    :func:`strip_drive_checked`: "the plan paves whichever route keeps the
+    strip"); None where none does, or its court or lane is what misses
+    (FOLLOWUPS 373: 1N231AA00200 fell RED when its drive was first read
+    straight, 0 ft off the side line, a route 4 ft off it being there)."""
+    got = strip_drawn_reading(alt, lot, rules)
+    if got is None or not got.drive_routed or not got.drive_ring or got.short_ft >= STRIP_PRINT_FT:
+        return None
+    return _with_route(alt, lot, got, 0.0)
 
 
 def strip_drawn_clear(s: Screened, lot: QuadfitLot, rules: ZoneResolution) -> bool:
