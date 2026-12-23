@@ -775,3 +775,12 @@ def test_settings_replace_is_how_a_value_changes() -> None:
     flat = _plane(0, 0)
     assert model.raised(flat, wet).tallest_wall_in == pytest.approx(29.0 - 6.0)
     assert replace(S, riser_in=8.0).riser_in == 8.0
+
+
+@pytest.mark.parametrize("along,across", [(0, 0), (2, 0), (4, 0), (0, 4), (3, 3), (6, 0), (0, 6), (8, 8)])
+def test_every_flag_of_every_method_has_its_own_words(along, across):
+    """1S1E33BD -03100, 12-23: a slab edge over 4 ft raised a flag with no words, and the lot page failed."""
+    ground = _plane(along, across)
+    for r in (model.slab(ground, S), model.slab(ground, S, wet=True), model.raised(ground, S), model.raised(ground, S, piles=True)):
+        assert len(r.flags) == len(r.flag_words), (r.method, r.flags)
+        assert all(r.flag_words)

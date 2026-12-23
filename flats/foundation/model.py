@@ -588,6 +588,7 @@ def slab(src: Measured | Ground, s: Settings, *, wet: bool = False) -> MethodRes
         # FD8 2b [code R404.1.1 item 2, R404.1.3.2.2 item 2]: a stop, never red
         stop = f"engineered, not priced by this model: the slab edge holds back over {s.unbalanced_limit_in / 12:g} ft of fill"
         flags.append(ENGINEERED)
+        words.append(stop)
     door_res = door_results(m, s.slab_top_in, s)
     _guard_flag(door_res, flags, words, s)
     over_cap = _cap(door_res, flags, words, s)
