@@ -10836,7 +10836,11 @@
     the lot's shape alone leaves no place for the building within the maximum
     with room for its parking (flats.ingest.front_max_place). Every other
     settled miss is YELLOW, MEASURE-FRONT-MAX-UNTRIED, once every other try
-    of the screen has run: a person sketches the building at that street. As first written: RED. The pod has no porch (Steph 2026-11-08,
+    of the screen has run: a person sketches the building at that street. A
+    plan standing past the maximum that also fails its steps or the fire
+    hose is held the same way, for those are read at the spot it is drawn at;
+    and a plan drawn both ways round is proven only where both are. As first
+    written: RED. The pod has no porch (Steph 2026-11-08,
     2026-11-08-no-porch-end-door; Oregon City, Tigard and Sandy's porch reds
     rest on the same fact), so the porch is no way out, and where the code's
     own words fix the owed street nothing is left to the applicant. Settled
@@ -10872,12 +10876,14 @@
     MEASURE-FRONT-MAX-STREET (choice of street left open, a MAYBE line,
     a Regional Transitway, a flag lot, a lot only touching a district) and
     5 by MEASURE-TOLERANCE.
-    Amendment, trial 2026-12-22 on the 120 lots rel26 moved YELLOW to RED
-    (one process on LXC 137): 88 turn YELLOW, 32 stay RED, none turns GREEN.
-    YELLOW: the 38 the move read found a place on; 27 more where the building
-    and its parking have room at the owed street and no drive was tried; 17
-    whose plan at the owed street fails its steps or the fire hose, and whose
-    other plan misses the maximum untried; 6 the move read could not test.
+    Amendment, trial 2026-12-22 (LXC 137) on 1,016 lots, near every one it
+    can move among them: 140 turn YELLOW (RM1 53, RM2 41, CE 39,
+    RM4 6, RM3 1), none turns GREEN, and no GREEN or YELLOW lot moves for it.
+    Of the 120 lots rel26 moved YELLOW to RED, 72 turn YELLOW: the 38 the
+    move read found a place on; 28 it held right, where the building and its
+    parking have room at the owed street and no drive was tried; and 6 it
+    could not test. The rest stay RED: 26 on the maximum front setback,
+    proven, and 21 on another check.
   source: worker call 2026-12-19 (lane pdx-corner-reads, FOLLOWUPS 247(e)), for the coordinator to confirm
   encoded_in:
     - flats/config/jurisdictions/or/multnomah/portland.yaml
