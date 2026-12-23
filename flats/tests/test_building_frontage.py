@@ -696,3 +696,82 @@ def test_a_through_lots_two_ends_stay_two_streets() -> None:
     chains = street_chains(through)
     assert len(chains) == 2
     assert same_street_groups(chains) == [[0], [1]]
+
+
+# --- the line the widened street leaves (FOLLOWUPS 337) -----------------------
+
+
+def _with_strip(edges, strips):
+    import dataclasses
+
+    return dataclasses.replace(
+        edges,
+        edges=tuple(
+            dataclasses.replace(e, dedication_ft=strips.get(i, 0.0)) for i, e in enumerate(edges.edges)
+        ),
+    )
+
+
+INTERIOR = [(0, 0, 80, 0, F), (80, 0, 80, 120, S), (80, 120, 0, 120, R), (0, 120, 0, 0, S)]
+
+
+def test_the_band_runs_from_the_line_the_widened_street_leaves() -> None:
+    street = _edges(INTERIOR, [0.0])
+    # Milwaukie's band is 30 ft and the widened yard starts 32 ft back.
+    building = box(4, 34, 60, 70)
+    assert building_runs(LOT, street, building, 30.0)[0][0] == 0.0
+    widened = _with_strip(street, {0: 12.0})
+    assert building_runs(LOT, widened, building, 30.0)[0][0] == pytest.approx(70.0, abs=2.0)
+    # Exactly the strip: a building past band and strip together is not counted.
+    assert building_runs(LOT, widened, box(4, 43, 60, 79), 30.0)[0][0] == 0.0
+
+
+def test_a_street_reaches_no_further_for_another_streets_strip() -> None:
+    corner = _edges(
+        [(0, 0, 80, 0, F), (80, 0, 80, 120, SS), (80, 120, 0, 120, R), (0, 120, 0, 0, S)], [0.0, 90.0]
+    )
+    building = box(10, 25, 50, 105)  # 25 ft off the front, 30 ft off the side street
+    front, side = building_runs(LOT, _with_strip(corner, {0: 12.0}), building, 16.0)
+    assert front[0] == pytest.approx(50.0, abs=2.0)
+    assert side[0] == 0.0
+
+
+def test_a_lot_that_widens_behind_the_strip_counts_the_longer_line() -> None:
+    from shapely.geometry import Polygon
+
+    # 60 ft at the street, a foot wider each side for each two feet back: the
+    # line 20 ft in is 80 ft long, so 36 ft of building is 45 percent, not 60.
+    ring = [(0, 0, 60, 0, F), (60, 0, 110, 100, S), (110, 100, -50, 100, R), (-50, 100, 0, 0, S)]
+    lot = Polygon([(x1, y1) for x1, y1, *_ in ring])
+    street = _edges(ring, [0.0])
+    building = box(12, 30, 48, 90)
+    assert building_runs(lot, street, building, 35.0)[0][0] == pytest.approx(60.0, abs=2.0)
+    assert building_runs(lot, _with_strip(street, {0: 20.0}), building, 16.0)[0][0] == pytest.approx(45.0, abs=2.0)
+
+
+def test_only_a_line_the_yards_cut_carries_a_strip() -> None:
+    from flats.fit.frontage import with_strips
+
+    own = _edges(INTERIOR, [0.0])
+    # The far line is a street only in the streets the plan is read against.
+    named = _edges([INTERIOR[0], INTERIOR[1], (80, 120, 0, 120, F), INTERIOR[3]], [0.0])
+    got = with_strips(named, _with_strip(own, {0: 12.0}))
+    assert [e.dedication_ft for e in got.edges] == [12.0, 0.0, 0.0, 0.0]
+    assert [e.cls for e in got.edges] == [e.cls for e in named.edges]
+
+
+def test_the_share_takes_the_strip_only_off_yards_flats_cut(corpus: RuleSet) -> None:
+    import dataclasses
+
+    from flats.ingest.quadfit import _share_streets
+
+    s = _beaverton_lot(corpus, 80.0)
+    assert s.envelope is not None and s.lot.edges is not None
+    lines = s.lot.edges
+    ours = dataclasses.replace(s.envelope, source="flats")
+    quadfits = dataclasses.replace(s.envelope, source="quadfit")
+    # A line nobody measured gives up the whole distance to the centre line.
+    front = next(i for i, e in enumerate(lines.edges) if e.cls is F)
+    assert _share_streets(lines, s.lot, s.rules, ours).edges[front].dedication_ft > 0
+    assert _share_streets(lines, s.lot, s.rules, quadfits) is lines
+    assert _share_streets(lines, s.lot, s.rules, None) is lines

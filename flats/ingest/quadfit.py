@@ -98,6 +98,7 @@ from flats.fit.frontage import (
     street_lines_to_curve_ft,
     street_runs_bounded,
     two_straight_streets,
+    with_strips,
 )
 from flats.fit.outdoor import largest_square, open_ground
 from flats.fit.rectangle import Fit, Fitter
@@ -15853,6 +15854,7 @@ def _drawn_share(s: Screened) -> tuple[float, ...] | None:
         if s.rules.get("building_frontage_less_drive") is True and lane_ring and len(lane_ring) >= 4
         else None
     )
+    streets = _share_streets(streets, s.lot, s.rules, s.envelope)
     runs = building_runs_bounded(s.lot.lot_geom, streets, Polygon(ring), band, lane=lane)
     if not runs or len(runs) != len(held):
         return None
@@ -15884,6 +15886,7 @@ def _drawn_least(s: Screened) -> tuple[float, ...] | None:
         if s.rules.get("building_frontage_less_drive") is True and lane_ring and len(lane_ring) >= 4
         else None
     )
+    streets = _share_streets(streets, s.lot, s.rules, s.envelope)
     runs = building_runs_bounded(s.lot.lot_geom, streets, Polygon(ring), band, lane=lane)
     if not runs or len(runs) != len(held):
         return None
@@ -18245,6 +18248,21 @@ def share_band(got: ZoneResolution, streets: LotEdges | None = None) -> float | 
     return band if nearer is None else min(band, nearer)
 
 
+def _share_streets(
+    streets: LotEdges, here: QuadfitLot, got: ZoneResolution, env: Envelope | None
+) -> LotEdges:
+    """``streets`` with each line carrying the strip its yard gave up to the
+    street's widening (:func:`dedicated`), so the building's share of the
+    frontage is measured from the line the widened street leaves
+    (:func:`flats.fit.frontage.building_runs_bounded`), as
+    :func:`front_max_streets` measures the maximum setback (FOLLOWUPS 337).
+    Only an envelope FLATS cut gave a strip up; on quadfit's own the line is
+    the lot's."""
+    if env is None or env.source != "flats" or here.edges is None:
+        return streets
+    return with_strips(streets, dedicated(here.edges, got, here.zone))
+
+
 def _band_past_setback(
     got: ZoneResolution, band: float, streets: LotEdges | None
 ) -> float | None:
@@ -18311,7 +18329,9 @@ def building_frontage_bounded(
     if drawn is None or drawn.building is None or drawn.building.is_empty:
         return None
     lane = drawn.lane if got.get("building_frontage_less_drive") is True else None
-    runs = building_runs_bounded(here.lot_geom, streets, drawn.building, band, lane=lane)
+    runs = building_runs_bounded(
+        here.lot_geom, _share_streets(streets, here, got, env), drawn.building, band, lane=lane
+    )
     if not runs:
         return None
     return tuple(pct for pct, _, _ in runs), tuple(least for _, _, least in runs)

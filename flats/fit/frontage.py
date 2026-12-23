@@ -35,6 +35,7 @@ street.
 
 from __future__ import annotations
 
+import dataclasses
 import math
 from typing import Sequence
 
@@ -778,6 +779,16 @@ def building_runs_bounded(
     one look to the net frontage at each place the driveway crossing starts
     or stops. A count at the minimum whose least is under it is unanswered,
     never a pass (:func:`flats.score.screen._building_frontage`).
+
+    A street line that gives up a strip for widening (:attr:`Edge.
+    dedication_ft`, carried here by :func:`with_strips`) is not the line the
+    share is measured from: the band runs from the line the widened street
+    leaves, so each look on it reaches its own line's strip further, and no
+    look reaches further for another street's strip (FOLLOWUPS 337). Where
+    the lot widens behind today's line, the new line is the longer, and the
+    feet it adds count as frontage the building does not fill
+    (:func:`_widened_ft`); a shorter new line (a corner whose other street is
+    widened too) keeps today's length, the stricter.
     """
     minx, miny, maxx, maxy = lot.bounds
     reach = math.hypot(maxx - minx, maxy - miny) + 1.0
@@ -860,6 +871,58 @@ def same_street_groups(chains: Sequence[Sequence[Edge]]) -> list[list[int]]:
     return groups
 
 
+def with_strips(streets: LotEdges, gave: LotEdges) -> LotEdges:
+    """``streets`` with each line carrying the strip the same line of
+    ``gave`` gives up to the street's widening (:attr:`Edge.dedication_ft`):
+    ``gave`` is the lines the plan's yards were cut from, so a line the yards
+    read as no street (a far rear line only ``streets`` names a street) gave
+    up nothing and carries none."""
+    held = {(e.x1, e.y1, e.x2, e.y2): e.dedication_ft for e in gave.edges}
+    return dataclasses.replace(
+        streets,
+        edges=tuple(
+            dataclasses.replace(e, dedication_ft=held.get((e.x1, e.y1, e.x2, e.y2), 0.0))
+            for e in streets.edges
+        ),
+    )
+
+
+#: How much longer than today's street line the widened street's line must be
+#: to count as longer, feet: under it is the clipping's own dust.
+WIDENED_TOL_FT = 0.25
+
+
+def _widened_ft(lot: BaseGeometry, chain: Sequence[Edge]) -> float:
+    """The length of the lot line the widened street leaves along ``chain``,
+    feet: the edge of what is left of the lot once every line's strip
+    (:attr:`Edge.dedication_ft`) is taken off it. Today's length where no
+    line gives a strip, or none of the lot is left behind it."""
+    today = sum(math.hypot(e.x2 - e.x1, e.y2 - e.y1) for e in chain)
+    strips = [
+        shapely.LineString([(e.x1, e.y1), (e.x2, e.y2)]).buffer(e.dedication_ft)
+        for e in chain
+        if e.dedication_ft > 0 and e.length_ft > 0
+    ]
+    if not strips:
+        return today
+    left = shapely.difference(lot, shapely.union_all(strips))
+    new = shapely.difference(left.boundary, lot.boundary.buffer(ON_LINE_TOL_FT / 2))
+    # A line beside a strip that gives none itself (a corner's chord) stays.
+    kept = sum(e.length_ft for e in chain if e.dedication_ft <= 0)
+    return float(new.length) + kept if new.length > 0 else today
+
+
+def _look_strips(chain: Sequence[Edge]) -> np.ndarray:
+    """Each look's strip (:attr:`Edge.dedication_ft`), in :func:`_looks`'
+    order: its own line's."""
+    out: list[float] = []
+    for e in chain:
+        length = math.hypot(e.x2 - e.x1, e.y2 - e.y1)
+        if length > 0:
+            out.extend([float(e.dedication_ft)] * max(1, math.ceil(length / STEP_FT)))
+    return np.asarray(out)
+
+
 def _building_count(
     lot: BaseGeometry,
     chain: Sequence[Edge],
@@ -878,7 +941,7 @@ def _building_count(
     if not len(pts):
         return None
     built = _first_seen(pts, lines, building)
-    held = built <= band_ft + BAND_TOL_FT
+    held = built <= band_ft + _look_strips(chain) + BAND_TOL_FT
     # Counted in looks, as :func:`street_runs` counts its share: each
     # look stands for an equal piece of the line, and feet over feet put
     # float dust on a share that is exactly the minimum.
@@ -897,6 +960,10 @@ def _building_count(
     held_edges = int(np.count_nonzero(held[1:] != held[:-1]))
     fewest = max(0, count - held_edges)
     widest = min(looked, kept + cross_edges)
+    longer = _widened_ft(lot, chain) - frontage
+    if longer > WIDENED_TOL_FT:
+        more = math.ceil(longer * looked / frontage)
+        kept, widest = kept + more, widest + more
     return count, kept, fewest, widest, looked, net
 
 
@@ -920,4 +987,5 @@ __all__ = [
     "street_runs_bounded",
     "street_shares",
     "two_straight_streets",
+    "with_strips",
 ]
