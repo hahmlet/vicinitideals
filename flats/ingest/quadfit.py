@@ -10016,27 +10016,52 @@ def _driveway_measured(
         return None
     place = driveway_lot_line.place_for(s.lot.layer_id, s.lot.zone)
     edges = s.lot.edges
+    if place is None or edges is None:
+        return None
+    side = s.rules.get("setback_side_ft")
+    side_ft = float(side) if isinstance(side, (int, float)) and not isinstance(side, bool) else None
+    court_clear = (
+        lot_line_buffer_ft(s.rules)
+        if side_yard_mode(s.rules) == "lane_and_court" or side_ft is None
+        else side_ft
+    )
+    own = _route_held(plan)
+    key = (
+        rings(plan, ("building", "lane", "court", "room", side_drive.KEY)), None if own is None else tuple(map(tuple, own)),
+        place, edges, side_ft, court_clear, route, None if s.fit is None else s.fit.angle_deg, exact(s.lot.lot_geom),
+        tuple(sorted(_drive_lines(s, s.lot).items())),
+    )
+    return kept(
+        s.lot, "driveway gap", key,
+        lambda: _driveway_asked(s, plan, place, side_ft=side_ft, court_clear_ft=court_clear, route=route),
+    )
+
+
+def _driveway_asked(
+    s: Screened,
+    plan: Mapping[str, Any],
+    place: driveway_lot_line.Place,
+    *,
+    side_ft: float | None,
+    court_clear_ft: float,
+    route: bool,
+) -> tuple[Any, Any, float | None] | None:
+    """:func:`_driveway_measured` of these: once a place (rel29-speed)."""
+    edges = s.lot.edges
     building = _ring_poly(plan.get("building"))
-    if place is None or edges is None or building is None:
+    if building is None:
         return None
     lane, court = _ring_poly(plan.get("lane")), _ring_poly(plan.get("court"))
     most = place.figures_ft[-1]
-    side = s.rules.get("setback_side_ft")
-    side_ft = float(side) if isinstance(side, (int, float)) and not isinstance(side, bool) else None
     gap, reach = None, None
     if lane is not None:
-        court_clear = (
-            lot_line_buffer_ft(s.rules)
-            if side_yard_mode(s.rules) == "lane_and_court" or side_ft is None
-            else side_ft
-        )
         gap = driveway_lot_line.measure(
             edges,
             lane,
             building,
             court,
             building_clear_ft=side_ft if side_ft is not None else 0.0,
-            court_clear_ft=court_clear,
+            court_clear_ft=court_clear_ft,
             lines_of=place.lines,
         )
         if gap is None:
@@ -10044,7 +10069,7 @@ def _driveway_measured(
         reach = gap.reach_ft if side_ft is not None else None
         if gap.drawn_ft + DRIVEWAY_GAP_TOL_FT < most and not route:
             return place, gap, reach
-    outs = [d for run in _run_out(s, plan, route=route) if (d := driveway_lot_line.gap_ft(edges, run, place.lines)) is not None]
+    outs = driveway_lot_line.gaps_ft(edges, _run_out(s, plan, route=route), place.lines)
     if not outs or (gap is not None and max(outs) >= gap.drawn_ft):
         return None if gap is None else (place, gap, reach)
     if gap is None or gap.drawn_ft + DRIVEWAY_GAP_TOL_FT >= most:
