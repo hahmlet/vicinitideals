@@ -26,9 +26,9 @@ it, and pavement that spills over a lot line from a road centred outside it.
 
 from __future__ import annotations
 
+import argparse
 import csv
 import json
-import sys
 from collections import defaultdict
 from collections.abc import Iterator
 from pathlib import Path
@@ -217,4 +217,7 @@ def main(taxlots: str, streets: str, osm: str, s4: str) -> None:
 
 
 if __name__ == "__main__":
-    main(*sys.argv[1:])
+    ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    for name in ("taxlots", "streets", "osm", "s4"):
+        ap.add_argument(name)
+    main(*vars(ap.parse_args()).values())
