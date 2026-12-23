@@ -15110,11 +15110,9 @@ def _side_yard_held(s: Screened, alt: Screened) -> Screened:
     missed = sorted({b.check for b in alt.signed.binds}) or sorted(
         {f.code for f in alt.signed.flags if flag_plan.severity_of(f) >= flag_plan.colour_rules().yellow_at_severity}
     )
-    flag = flag_plan.Flag(
-        "SIDE-YARD-PARKING-SILENT",
-        flag_plan.LOT,
-        SIDE_YARD_PARKING_SILENT,
-        source=f"kept out of the side yard the plan is {alt.signed.colour.value.upper()}: {', '.join(missed)}",
+    where = f"kept out of the side yard the plan is {alt.signed.colour.value.upper()}: {', '.join(missed)}"
+    (flag,) = screen_mod._flagged(
+        s.rules, s.design, [("SIDE-YARD-PARKING-SILENT", SIDE_YARD_PARKING_SILENT, {"source": where})]
     )
 
     def ask(x: Screening) -> Screening:

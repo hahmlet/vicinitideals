@@ -329,6 +329,7 @@ def test_a_plan_that_only_stands_in_a_silent_side_yard_is_held(green) -> None:
         assert out.signed.colour is Colour.yellow and out.screening.colour is not Colour.green
         (flag,) = [f for f in out.signed.flags if f.code == "SIDE-YARD-PARKING-SILENT"]
         assert says in flag.source
+        flag_plan.validate(out.signed.flags)  # the write gate
         assert out.drawing is green.drawing and not out.signed.binds
         assert out.foundation[er.KEY]["kind"] == "side_yard"
         # Searched from the start with the side yard barred, then the plan shown.
