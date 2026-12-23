@@ -181,6 +181,7 @@ from typing import Any, Mapping, Sequence
 import numpy as np
 import yaml
 
+from flats.geom import own_line
 from flats.geom.corridor import FRONT_REACH_FT
 from flats.geom.corner_rank import Classed
 from flats.geom.cross_alley import alley_half_width
@@ -829,6 +830,10 @@ class SpacingRules:
     #: the lowest class, where the classes this entry reads rank its streets
     #: (:mod:`flats.geom.corner_rank`); None: they rank no corner.
     corner_rank: CornerRank | None = None
+    #: The city measures between driveways on one side of the street, so a
+    #: long enough straight street line holds a drive wherever the neighbours'
+    #: are (:mod:`flats.geom.own_line`); None: a ``frontage`` class stays barred.
+    own_line: own_line.OwnLine | None = None
 
     def for_zone(self, zone: str | None) -> SpacingRules:
         """The rules as a lot of ``zone`` reads them: a ``zone_relief`` zone
@@ -914,6 +919,8 @@ class SpacingRules:
             out.append((self.across_t.quote, None, self.across_t.cite))
         if self.corner_rank is not None:
             out.append((self.corner_rank.quote, None, self.corner_rank.cite))
+        if self.own_line is not None:
+            out.extend(self.own_line.quotes())
         if self.zone_relief is not None:
             out.append((self.zone_relief.quote, None, self.zone_relief.cite))
             if self.zone_relief.across_t is not None:
@@ -1170,6 +1177,7 @@ def _parse(layer: str, raw: Mapping[str, Any]) -> SpacingRules:
         corner_rank=CornerRank(str(raw["corner_rank"]["cite"]), str(raw["corner_rank"]["quote"]))
         if raw.get("corner_rank")
         else None,
+        own_line=own_line.parse(layer, raw.get("own_line"), rules),
     )
 
 
@@ -3071,6 +3079,19 @@ def read_lot(
                 chain, cls, network, cmap, rules, half_widths, industrial, signals, widths, fabric, ends,
                 needs=needs, curved=i in curved or i in around,
             )
+            if got == BLOCKED and cls in rules.frontage and i not in around:
+                proof = own_line.proved(
+                    chain, cls, classes, rules,
+                    lambda run, opened, kept: _chain_reading(
+                        run, cls, network, cmap, opened, half_widths, industrial, signals, widths, fabric, ends,
+                        needs=kept, curved=i in curved,
+                    ),
+                )
+                if proof is not None:
+                    if lines_of(proof.run) != lines_of(chain):
+                        whole_of.setdefault(i, lines_of(chain))
+                    chain = chains[i] = proof.run
+                    got, needs, said = CLEAR, proof.needs, proof.said
             if i in curved:
                 said = f"street read along a curve: {said}"
             if i in around:
