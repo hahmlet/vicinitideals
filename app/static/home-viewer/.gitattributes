@@ -1,0 +1,4 @@
+# Built in Factory-Sim and checked against the hashes in home-viewer.json: git must not
+# rewrite their line endings on checkout.
+home-viewer.* -text
+three-* -text

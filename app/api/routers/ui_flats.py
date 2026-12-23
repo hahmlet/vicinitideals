@@ -610,11 +610,9 @@ def _design_card(design: Design, plat: str) -> dict[str, Any]:
 
 
 async def _viewer_url(session: DBSession) -> str | None:
-    """Where the Plans page's 3D button leads: the plan whose home was published last, or the first
-    active plan, whose page says that nothing is published yet."""
-    key = await viewer_store.newest_plan(session)
-    if key is None or key not in _catalog():
-        key = next((d.key for d in _designs() if d.status is DesignStatus.active), None)
+    """Where the Plans page's 3D button leads: the plan whose home was published last. None, and so
+    no button, until one is published."""
+    key = await viewer_store.newest_plan(session, [d.key for d in _catalog()])
     return f"/flats/plans/{key}/3d" if key else None
 
 

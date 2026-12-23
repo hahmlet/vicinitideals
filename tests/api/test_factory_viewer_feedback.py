@@ -169,7 +169,7 @@ async def test_marking_read_is_its_own_call_and_takes_the_key(client, session, a
     assert (await client.post(f"{READ}/{'0' * 32}/read", headers=key)).status_code == 404
 
 
-async def test_a_picture_needs_sign_in_or_the_key(client, session, api_key):
+async def test_a_picture_opens_for_the_editor_or_the_key_only(client, session, api_key):
     await _signed_in(client, session)
     assert (await client.post(SEND, json=_note(_picture()))).status_code == 200
     key = {"X-API-Key": api_key}
@@ -177,8 +177,14 @@ async def test_a_picture_needs_sign_in_or_the_key(client, session, api_key):
     assert (await client.get(url)).status_code == 200
     for wrong in ("0", "2", "-1"):
         assert (await client.get(url[:-1] + wrong)).status_code == 404
+    assert (await client.get(url, headers=key)).status_code == 200
     client.cookies.clear()
     assert (await client.get(url)).status_code == 401
+    assert (await client.get(url, headers=key)).status_code == 200  # the key alone, no session
+    client.headers.pop("X-API-Key", None)
+    await _signed_in(client, session, editor=False)
+    r = await client.get(url)
+    assert r.status_code == 403 and r.headers["content-type"].startswith("application/json")
 
 
 async def test_the_same_note_sent_again_is_kept_once(client, session, folder):

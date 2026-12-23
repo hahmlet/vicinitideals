@@ -14,6 +14,7 @@ from __future__ import annotations
 import hashlib
 import json
 import re
+from collections.abc import Iterable
 from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any
@@ -74,10 +75,13 @@ async def get_home(session: AsyncSession, design_key: str, size: str | None) -> 
     return await session.get(FactoryViewerHome, (design_key, size))
 
 
-async def newest_plan(session: AsyncSession) -> str | None:
-    """The plan published last: where the Plans page's button leads."""
+async def newest_plan(session: AsyncSession, plans: Iterable[str]) -> str | None:
+    """Of these plans, the one published last: where the Plans page's button leads."""
     return await session.scalar(
-        select(FactoryViewerHome.design_key).order_by(FactoryViewerHome.published_at.desc()).limit(1)
+        select(FactoryViewerHome.design_key)
+        .where(FactoryViewerHome.design_key.in_(list(plans)))
+        .order_by(FactoryViewerHome.published_at.desc())
+        .limit(1)
     )
 
 

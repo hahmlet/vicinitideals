@@ -23,7 +23,8 @@ The 3D home viewer's data, one file per home size (app/factory/viewer_data.py is
 Notes the editor account sent from that page (stored by ui_factory_viewer.py):
   GET  /api/factory/feedback?unread=true&design_key=   the notes, oldest first (key only)
   POST /api/factory/feedback/{id}/read                 mark one read (key only)
-  GET  /api/factory/feedback/{id}/pictures/{number}    a note's picture, from 1
+  GET  /api/factory/feedback/{id}/pictures/{number}    a note's picture, from 1 (the editor account or
+                                                      the key: nobody else)
 
 The Factory tab's running costs (pages-2), keyed by the Factory-Sim run config the inputs were
 built for (``default`` for the one in force) and dated on each publish:
@@ -51,6 +52,7 @@ from app.api.routers.ui_factory_viewer import capped_body
 from app.api.routers.ui_helpers import _get_user
 from app.factory import costs as rc
 from app.factory import costs_store, store, viewer_data, viewer_feedback, viewer_store
+from app.factory.access import is_editor
 from app.factory.materials import MODES, Book, js_number
 from app.models.factory import FactoryPlanFeedback
 from app.models.org import MembershipStatus
@@ -277,7 +279,8 @@ async def mark_feedback_read(request: Request, session: DBSession, feedback_id: 
 async def read_feedback_picture(
     request: Request, session: DBSession, feedback_id: UUID, number: int
 ) -> Response:
-    await _let_in(request, session)
+    if getattr(request.state, "auth_via", None) != "api_key" and not is_editor(await _get_user(session, request)):
+        raise HTTPException(status_code=403, detail="only the editor account or the key can open a note's picture")
     row = await session.get(FactoryPlanFeedback, feedback_id)
     raw = await run_in_threadpool(viewer_feedback.picture, row, number) if row is not None else None
     if raw is None:

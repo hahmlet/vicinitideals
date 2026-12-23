@@ -10,6 +10,7 @@ from __future__ import annotations
 import copy
 import json
 import re
+from datetime import datetime, timezone
 from pathlib import Path
 
 import pytest
@@ -231,13 +232,33 @@ async def test_an_unknown_plan_is_404(client, session, api_key):
 # --- the page and the button -----------------------------------------------------------------------
 
 
-async def test_nothing_published_the_button_still_leads_to_a_page_that_says_so(client, session, stand_in):
+BUTTON = re.compile(r'id="plans-3d"[^>]*href="([^"]+)"[^>]*>Open the 3D home viewer</a>')
+
+
+async def test_no_button_until_a_home_is_published_then_it_appears(client, session, api_key):
     await _signed_in(client, session)
-    plans = await client.get("/flats/plans")
-    m = re.search(r'id="plans-3d"[^>]*href="([^"]+)"[^>]*>Open the 3D home viewer</a>', plans.text)
-    assert m, "no button on the Plans page"
-    assert "data-hv-data" not in plans.text  # the viewer is a page of its own, never on this one
-    r = await client.get(m.group(1))
+    for url in ("/flats/plans", "/flats/plans/nosuch@1"):  # the second is the same page, as a 404
+        r = await client.get(url)
+        assert "plans-3d" not in r.text and "3D home viewer" not in r.text
+    # a plan that has left the catalog since it was published brings no button
+    session.add(FactoryViewerHome(
+        design_key="gone@1", size="today", sizes=["today"], body="{}", sha256="0" * 64,
+        source="0000000", published_at=datetime(2099, 1, 1, tzinfo=timezone.utc),
+    ))
+    await session.commit()
+    assert "plans-3d" not in (await client.get("/flats/plans")).text
+
+    assert (await _publish(client, api_key, _file())).status_code == 200
+    for url in ("/flats/plans", "/flats/plans/nosuch@1"):
+        r = await client.get(url)
+        m = BUTTON.search(r.text)
+        assert m and m.group(1) == PAGE  # not the newer one that left the catalog
+        assert "data-hv-data" not in r.text  # the viewer is a page of its own, never on this one
+
+
+async def test_nothing_published_the_page_says_so(client, session, stand_in):
+    await _signed_in(client, session)
+    r = await client.get(PAGE)
     assert r.status_code == 200
     assert "Nothing is published yet" in r.text and 'href="/flats/plans"' in r.text
     assert "<script" not in r.text
