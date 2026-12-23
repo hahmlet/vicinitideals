@@ -359,8 +359,11 @@ def test_portlands_map_is_loaded_with_the_tsp_default(monkeypatch) -> None:
     ds.load_maps(Path("."))
     got = seen["street_class_portland"]
     assert got.unlisted == 0 and got.unlisted_osm is False
-    # Every other map keeps the both-agree reading.
-    assert all(s.unlisted_osm for k, s in seen.items() if k != "street_class_portland")
+    # Every other map keeps the both-agree reading, but for a city whose own
+    # plan classes the streets its map leaves out (FOLLOWUPS 327).
+    stated = {r.map for r in ds.load_rules().values() if r.unlisted_default is not None}
+    assert "street_class_portland" in stated
+    assert all(s.unlisted_osm is (k not in stated) for k, s in seen.items())
 
 
 # --- signals settle Table 1's two figures ---------------------------------

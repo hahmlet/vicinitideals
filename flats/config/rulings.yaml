@@ -11104,3 +11104,109 @@
     - flats/config/jurisdictions/or/clackamas/west-linn.yaml
     - flats/config/jurisdictions/or/clackamas/estacada.yaml
     - flats/config/jurisdictions/or/clackamas/gladstone.yaml
+
+- id: 2026-12-22-alley-width-measured
+  kind: ruling
+  date: 2026-12-22
+  scope: {}
+  question: >-
+    A driveway is kept so many feet from the corner of the lot where two
+    streets meet. Where the "street" beside the lot is an alley, how wide is
+    it taken to be?
+  ruling: >-
+    COORDINATOR CALL 2026-12-22, not a Steph ruling;
+    Steph may overrule. As wide as the taxlots either side of it leave it,
+    measured. Until this date an alley was refused by the measuring rule for
+    streets (nothing under 40 ft wide is read) and was given the 80 ft wide
+    default of an unmeasured street, so a side street 100 ft long failed a
+    25 ft rule by a foot or two. The distance itself is still kept from the
+    alley as from a street, though Portland's zoning code says a street does
+    not include an alley (PCC 33.910.030, or/multnomah/portland/33.910/33.910.030.txt#L24-L25,L1011).
+  effect: >-
+    flats.geom.cross_alley reads both sides of the alley at 40, 60 and 80 ft
+    from the street and takes the widest side it finds; two places at least,
+    and nothing where a lot stands within 4 ft of the centreline. Only where
+    every line meeting the street is an alley in Metro's file, and only ever
+    narrower than before.
+  source: coordinator call 2026-12-22 (lane spacing-gaps-327, FOLLOWUPS 327)
+  encoded_in:
+    - flats/geom/cross_alley.py
+    - flats/geom/driveway_spacing.py
+
+- id: 2026-12-22-one-class-all-round
+  kind: ruling
+  date: 2026-12-22
+  scope: {}
+  question: >-
+    At a knuckle, a turning circle or a street's end the lot line turns away
+    from the drawn streets and none runs beside it. What class of street does
+    the lot front?
+  ruling: >-
+    COORDINATOR CALL 2026-12-22, not a Steph ruling;
+    Steph may overrule. Where every street within 80 ft of the lot line is a
+    public street of one class, that class, since whichever of them the lot
+    fronts it is the same. A private road, an alley, an unimproved street or a
+    street of no read class within that reach leaves it unread. A street
+    meeting near the frontage that cannot be placed along it leaves it unread
+    too, as on a curve.
+  effect: >-
+    flats.geom.one_class_around, asked last, after every other reading of a
+    frontage has read nothing. The spacing is then measured as anywhere.
+  source: coordinator call 2026-12-22 (lane spacing-gaps-327, FOLLOWUPS 327)
+  encoded_in:
+    - flats/geom/one_class_around.py
+    - flats/geom/driveway_spacing.py
+
+- id: 2026-12-22-canby-uncoloured-street-local
+  kind: ruling
+  date: 2026-12-22
+  scope:
+    county: clackamas
+    city: canby
+  question: >-
+    Canby's street map colours its arterials, collectors and neighborhood
+    routes. Is a street it does not colour local, or only where OpenStreetMap
+    agrees (2026-10-09-quiet-street-both-agree)?
+  ruling: >-
+    COORDINATOR CALL 2026-12-22, not a Steph ruling;
+    Steph may overrule. Local, by the plan's own sentence: "All streets not
+    classified as Arterial, Collector, or Neighborhood Routes are classified as
+    Local streets" (or/clackamas/canby/tsp.functional-class.txt#L64-L65). The
+    2026-10-09 ruling reads a map's silence; here the plan speaks, as
+    Portland's and Estacada's do. Metro must still type it a public local
+    street.
+  effect: >-
+    unlisted_default on Canby's driveway-spacing entry. A street that may be
+    industrial, a county road, and a line the tracing could not settle stay
+    unread.
+  source: coordinator call 2026-12-22 (lane spacing-gaps-327, FOLLOWUPS 327)
+  encoded_in:
+    - flats/config/driveway_spacing.yaml
+    - flats/geom/driveway_spacing.py
+
+- id: 2026-12-22-cornelius-industrial-streets-by-figure
+  kind: ruling
+  date: 2026-12-22
+  scope:
+    county: washington
+    city: cornelius
+  question: >-
+    Cornelius spaces driveways from an industrial street. Is a local street
+    industrial wherever it comes near an industrial district, or only where
+    the city's street map marks it so?
+  ruling: >-
+    COORDINATOR CALL 2026-12-22, not a Steph ruling;
+    Steph may overrule. Only where the map marks it. The adopted plan names
+    industrial streets as a class of its own and draws them on
+    Figure 8-1 (or/washington/cornelius/tsp.2020.functional-class.txt#L2-L3,L23-L24).
+    It marks two local streets, N 7th Ct and S Kodiak Cir; a lot on either
+    stays unread, and a corner with one keeps the widest spacing.
+  effect: >-
+    The hold on a local street within 60 ft of an M-1 or LI district
+    (coordinator 2026-11-10) comes off Cornelius's driveway-spacing entry. The
+    collectors the band also marks are spaced 100 ft, as an industrial street
+    is. Canby, whose map draws no industrial street, keeps the hold.
+  source: coordinator call 2026-12-22 (lane spacing-gaps-327, FOLLOWUPS 327)
+  encoded_in:
+    - flats/config/driveway_spacing.yaml
+    - flats/config/areas/or/washington/cornelius/street-class.geojson
