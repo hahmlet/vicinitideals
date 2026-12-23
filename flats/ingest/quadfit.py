@@ -715,8 +715,10 @@ def _width_bounds(
     front (:mod:`flats.geom.any_front_width`; FOLLOWUPS 328)."""
     width, avg, _ = lot_dim_bounds(row)
     width = width or _rectangle_width(row, layers, lot_geom, edges, observed)
+    rows = zip(("lot_width_ft", "avg_lot_width_ft"), lot_widths(row))
+    unmeasured = [name for name, taken in rows if taken is None]
     least: Mapping[str, float] = {}
-    if layers is not None and edges is not None and None in lot_widths(row):
+    if layers is not None and edges is not None and unmeasured:
         least = any_front_width.least_widths(
             _layer_id(row),
             screened_zone(row, layers),
@@ -724,6 +726,7 @@ def _width_bounds(
             edges.edges,
             _front_setbacks(row, layers) or (),
             observed,
+            unmeasured,
         )
     return (
         any_front_width.raised(width, least.get("lot_width_ft")),

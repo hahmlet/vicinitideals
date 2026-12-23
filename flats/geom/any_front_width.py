@@ -33,7 +33,7 @@ import functools
 import math
 from dataclasses import dataclass
 from pathlib import Path
-from typing import Any, Iterable, Mapping, Sequence
+from typing import Any, Collection, Iterable, Mapping, Sequence
 
 import yaml
 
@@ -236,16 +236,18 @@ def least_widths(
     edges: Sequence[Any] | None,
     setbacks_ft: Sequence[float],
     observed: Mapping[str, bool],
+    unmeasured: Collection[str] = ROWS,
 ) -> dict[str, float]:
-    """The narrowest width of each of the place's width rows over every street
-    line taken as the front; empty where the place is not one read so, the lot
+    """The narrowest width of each ``unmeasured`` width row of the place over
+    every street line taken as the front; empty where the place is not one read so, the lot
     may be a flag lot measured another way, or the lot or its lines are not
     held."""
     place = places().get(layer_id or "")
     measure = place.of(zone) if place is not None and zone is not None else None
     if place is None or measure is None or lot is None or not edges:
         return {}
-    if lot.is_empty or not lot.is_valid:
+    rows = {row: kind for row, kind in measure.rows.items() if row in unmeasured}
+    if not rows or lot.is_empty or not lot.is_valid:
         return {}
     if any(observed.get(f) is not False for f in place.not_flag_lot):
         return {}
@@ -260,7 +262,7 @@ def least_widths(
         across, slant = midpoints_ft(lot, edges, run, own)
         return across if kind == "midpoints" else _length(run) * slant
 
-    return {row: min(width(kind, *f) for f in tried) for row, kind in measure.rows.items()}
+    return {row: min(width(kind, *f) for f in tried) for row, kind in rows.items()}
 
 
 def raised(

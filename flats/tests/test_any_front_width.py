@@ -48,7 +48,9 @@ def least(points, classes, layer=PORTLAND, zone="R5", setbacks=(10.0,), observed
     )
 
 
-CLIPPED = [(0, 0), (70, 0), (80, 10), (80, 120), (0, 120)]
+CLIPPED = [(0, 0), (64, 0), (80, 16), (80, 120), (0, 120)]
+#: The same with a 14 ft clip: 10 ft behind it the lot is only 34 ft across.
+SHORT_CLIP = [(0, 0), (70, 0), (80, 10), (80, 120), (0, 120)]
 
 
 @pytest.mark.parametrize("zone", ["R5", "RM1"])
@@ -56,6 +58,10 @@ def test_a_clipped_corner_wide_from_every_line_is_measured(zone: str) -> None:
     got = least(CLIPPED, [F, F, F, R, S], zone=zone)["lot_width_ft"]
     assert got >= 36.0
     assert _bounded(None, af.raised(None, got), 36.0) == got
+
+
+def test_a_short_clip_is_tried_too_and_keeps_the_lot_held() -> None:
+    assert least(SHORT_CLIP, [F, F, F, R, S])["lot_width_ft"] == pytest.approx(34.17, abs=0.05)
 
 
 @pytest.mark.parametrize("zone", ["R5", "RM1"])
@@ -123,7 +129,7 @@ def test_the_ring_may_run_either_way() -> None:
 
 def test_west_linn_answers_both_rows() -> None:
     """The front line's own length and the width at the midpoints are two
-    standards (35 ft and 50 ft in R-10); a 12 ft clip fails the first."""
+    standards (35 ft and 50 ft in R-10); a 23 ft clip fails the first."""
     pts = [(0, 0), (40, 0), (60, 100), (-20, 100)]
     got = least(pts, [F, S, R, S], layer=WEST_LINN, zone="R-10")
     assert got["lot_width_ft"] == pytest.approx(40 * math.sin(math.atan2(100, 20)))
