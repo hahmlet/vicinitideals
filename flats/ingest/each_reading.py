@@ -118,7 +118,8 @@ class Screen(NamedTuple):
     yards: Callable[[Any], Mapping[str, float]]
     #: ``(answer, its plan on those yards)``: the answer held for them.
     yards_held: Callable[[Any, Any], Any]
-    #: Whether an answer was let use a side yard its code is silent on.
+    #: Whether the plan an answer shows may stand in a side yard its code is
+    #: silent on.
     side_yard: Callable[[Any], bool]
     #: ``(lot, design)`` screened the whole way with the drive and the parking
     #: kept to what the code states of the side yard.
@@ -332,7 +333,10 @@ def _one(lot: Any, design: Any, s: Any, ask: Screen) -> Any:
         if alt is not None:
             return _noted(ask.yards_held(s, alt), "yards", alt)
     if ask.side_yard(s):
-        alt = _fails(here, design, s, ask.run_stated)
+        # The lot whole, not the one reading ``s`` stands on: where the
+        # applicant chooses between two, a plan on either is enough
+        # (12E27BD01800); where the worse is kept, both are asked.
+        alt = _fails(lot, design, s, ask.run_stated)
         if alt is not None:
             return _noted(ask.side_yard_held(s, alt), "side_yard", alt)
     return s

@@ -10883,7 +10883,7 @@ def screen_lot(
         run=alone, depths=depths, standards=standards, same=_same_numbers,
         rank_unknown=_rank_unknown, boundable=_BOUNDABLE,
         yards=lambda s: setback_doubts(s.rules), yards_held=_single_house_held,
-        side_yard=lambda s: side_yard_mode(s.rules) != side_yard_stated_mode(s.rules),
+        side_yard=_in_silent_side_yard,
         run_stated=stated, side_yard_held=_side_yard_held,
     ))
 
@@ -15101,6 +15101,35 @@ class _StatedSideYard:
 
     def __getattr__(self, name: str) -> Any:
         return getattr(self._rules, name)
+
+
+def _in_silent_side_yard(s: Screened) -> bool:
+    """Whether the plan ``s`` shows may stand its drive or its parking in a
+    side yard past what the code states: True unless the code states all it
+    was let use, or the lane, the court and every way the drive could run out
+    to the street (:func:`_run_out`) are drawn the whole side setback off each
+    side line. Such a plan passed every check where it stands and owes the
+    side yard nothing. Anything not drawn or not stated is asked."""
+    from shapely.geometry import LineString
+
+    stated = side_yard_stated_mode(s.rules)
+    if side_yard_mode(s.rules) == stated:
+        return False
+    plan, edges = s.drawing or {}, s.lot.edges
+    side = _number(s.rules, "setback_side_ft")
+    court = _ring_poly(plan.get("court"))
+    if not plan.get("fits") or court is None or edges is None or side is None:
+        return True
+    if s.rules.get("setback_side_total_ft") is not None:
+        return True  # which of the two yards is the wide one is not drawn
+    parts = [court]
+    if stated == "none":
+        lane, runs = _ring_poly(plan.get("lane")), _run_out(s, plan, route=True)
+        if not runs:
+            return True
+        parts += [*runs, *([lane] if lane is not None else [])]
+    lines = [LineString(((e.x1, e.y1), (e.x2, e.y2))) for e in edges.edges if e.cls is EdgeClass.side]
+    return any(p.distance(line) + DRIVEWAY_GAP_TOL_FT < side for p in parts for line in lines)
 
 
 def _side_yard_held(s: Screened, alt: Screened) -> Screened:

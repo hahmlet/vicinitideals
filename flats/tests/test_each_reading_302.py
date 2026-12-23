@@ -336,6 +336,16 @@ def test_a_plan_that_only_stands_in_a_silent_side_yard_is_held(green) -> None:
         assert asked == [False, True]
 
 
+def test_the_side_yard_is_asked_of_the_lot_whole_not_of_one_reading(green) -> None:
+    """12E27BD01800: the applicant may choose the other reading of the drive,
+    and a plan there out of the side yard is enough."""
+    lot, s = _two(green, better=True)
+    asked = []
+    ask = _ask(None, side_yard=lambda s: True, run_stated=lambda here, d: asked.append(here) or green)
+    assert _checked(lot, s, ask) is s
+    assert asked == [lot] and asked[0].second is not None
+
+
 def test_a_plan_that_passes_out_of_the_side_yard_keeps_its_green(green) -> None:
     ask = _ask(None, side_yard=lambda s: True, run_stated=lambda lot, d: dataclasses.replace(green, drawing=THERE))
     assert _checked(green.lot, green, ask) is green
@@ -389,6 +399,44 @@ def test_the_whole_screen_puts_every_green_through_it(monkeypatch) -> None:
     assert ask.depths(s.lot) == tuple(ask.depths(s.lot))
     # Gresham bars the side yard outright: nothing silent to ask.
     assert not ask.side_yard(s)
+
+
+def test_a_plan_drawn_clear_of_the_side_yard_is_not_asked(monkeypatch) -> None:
+    """The lane, the parking and the drive out to the street all drawn the
+    whole side setback off the side lines: the plan shown owes the side yard
+    nothing. One of them in it, or a drive nothing measures, is asked."""
+    from types import SimpleNamespace as NS
+
+    from shapely.geometry import box
+
+    from flats.geom.edges import EdgeClass
+    from flats.ingest import quadfit as qf
+    from flats.tests.test_side_yard_parking import FIELD, rules
+
+    def ring(*b):
+        return [list(p) for p in box(*b).exterior.coords]
+
+    edges = NS(edges=[NS(cls=EdgeClass.side, x1=0, y1=0, x2=0, y2=100),
+                      NS(cls=EdgeClass.side, x1=80, y1=0, x2=80, y2=100)])
+    clear = {"fits": True, "building": ring(20, 40, 60, 60), "lane": ring(6, 40, 16, 60), "court": ring(6, 60, 60, 90)}
+    run = [box(6, 0, 16, 40)]
+    monkeypatch.setattr(qf, "_run_out", lambda s, plan, *, route: tuple(run))
+
+    def asked(plan, **over):
+        return qf._in_silent_side_yard(NS(rules=rules(**{FIELD: "lane_and_court", **over}), drawing=plan, lot=NS(edges=edges)))
+
+    assert not asked(clear)
+    assert asked({**clear, "court": ring(4, 60, 60, 90)})
+    assert asked({**clear, "lane": ring(1, 40, 11, 60)})
+    assert asked({**clear, "court": None}) and asked(None)
+    assert asked(clear, setback_side_total_ft=12)
+    # A code that states the lane there is asked of the parking alone.
+    assert not asked({**clear, "lane": ring(1, 40, 11, 60)}, parking_side_yard_stated="lane")
+    assert not asked({**clear, "court": ring(1, 60, 60, 90)}, parking_side_yard_stated="lane_and_court")
+    run[:] = [box(4, 0, 14, 40)]
+    assert asked(clear)
+    run[:] = []
+    assert asked(clear)
 
 
 def test_the_side_yard_is_barred_for_the_whole_second_screen() -> None:
