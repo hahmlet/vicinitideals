@@ -11237,6 +11237,21 @@ def finished_forms(s: Screened) -> dict[str, Any] | None:
     return forms_finished(s.forms, worn["colour"], worn.get("binds", ()), worn.get("flags", ()))
 
 
+#: Whether :func:`townhouse_checked` screens the townhouses as well.
+_BOTH_FORMS: contextvars.ContextVar[bool] = contextvars.ContextVar("both_forms", default=True)
+
+
+@contextlib.contextmanager
+def one_lot_alone() -> Iterator[None]:
+    """Screen the pod on its one lot alone, not as four townhouses too. The
+    caller writes the record of both forms."""
+    token = _BOTH_FORMS.set(False)
+    try:
+        yield
+    finally:
+        _BOTH_FORMS.reset(token)
+
+
 def townhouse_checked(
     lot: QuadfitLot,
     got: list[Screened],
@@ -11275,6 +11290,8 @@ def townhouse_checked(
     answer is the apartment form's, and the record says so.
     """
     out = list(got)
+    if not _BOTH_FORMS.get():
+        return out
     todo: list[int] = []
     for i, s in enumerate(got):
         if s.design.plat is not Plat.one_lot:
@@ -14268,7 +14285,9 @@ def foundation_checked(
     plan the search for flatter ground moved (:attr:`Screened.flat_moved`),
     itself or at a placement tried above, that is not GREEN after all of that
     is read once more with that search off (:func:`flats.ingest.flatter.
-    first_spot`; FOLLOWUPS 370). Each answer is one plan's own.
+    first_spot`; FOLLOWUPS 370). Four townhouses RED after all of that that were
+    kept over the pod on one lot, held YELLOW, leave that plan beside the RED
+    (:func:`_short_on_townhomes`). Each answer is one plan's own.
     """
     if terrain is None:
         return got
@@ -14462,6 +14481,19 @@ def foundation_checked(
                 roads=roads, terrain=terrain,
             )
             answer = held_plan.beside(answer, answered(design, first, here))
+        if _short_on_townhomes(s, answer):
+            # The townhouses were kept because their plan read better before
+            # its steps, and it has no room for them: the pod on one lot, held
+            # YELLOW, is not lost with it (32E08AC13100). Its own plan, screened
+            # and capped whole.
+            with one_lot_alone():
+                (first,) = _screen_lot_plain(
+                    lot, [design], rules=rules, policy=policy, relief=relief, step_deg=step_deg,
+                    roads=roads, terrain=terrain,
+                )
+                other = answered(design, first)
+            other = dataclasses.replace(other, forms=forms_record(other, answer, kept=APARTMENT))
+            answer = held_plan.beside(answer, other)
         if getattr(s, "drive_held", False) and not answer.drive_held:
             answer = dataclasses.replace(answer, drive_held=True)
         out.append(answer)
@@ -14470,6 +14502,22 @@ def foundation_checked(
 
 _GREEN_RANK = 2
 _YELLOW_RANK = 1
+
+
+def _short_on_townhomes(s: Screened, answer: Screened) -> bool:
+    """Whether ``answer`` is RED on its steps alone, with no plan beside it,
+    for ``s``, four townhouses kept over a pod on one lot that nothing had
+    measured to miss (:mod:`flats.ingest.held_plan`)."""
+    return (
+        not _colour_rank(answer)
+        and bool(_colour_rank(s))
+        and answer.spare is None
+        and s.design.plat is not Plat.one_lot
+        and ((s.forms or {}).get(APARTMENT) or {}).get("colour") in _NOT_RED
+    )
+
+
+_NOT_RED = (flag_plan.Colour.green.value, flag_plan.Colour.yellow.value)
 
 
 def _colour_rank(x: Screened) -> int:
