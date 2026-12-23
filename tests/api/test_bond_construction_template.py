@@ -185,7 +185,7 @@ async def test_new_deal_with_the_template_builds_a_forward_bond_deal(
     # It converts when lease-up ends, and on these rents it passes the
     # permanent lender's test: nothing is paid down.
     result = senior["conversion_result"]
-    assert result["loan_month"] == first["stabilized"]
+    assert result["loan_month"] + 1 == first["stabilized"]   # loan month 0 is the month after closing
     assert result["passes"] is True and result["shortfall"] == "0"
     assert "paid_down" not in result
     assert not [label for label in paid if "paid down when it converted" in label]
@@ -284,7 +284,7 @@ async def test_a_second_calculate_settles_and_a_stricter_lender_is_paid_down(
     events = [(i.period, D(str(i.net_amount))) for i in (await session.execute(select(CashFlowLineItem).where(
         CashFlowLineItem.scenario_id == model_id,
         CashFlowLineItem.label == f"{SENIOR} \u2014 paid down when it converted"))).scalars()]
-    assert events == [(result["loan_month"], D(result["paid_down"]))]
+    assert events == [(result["loan_month"] + 1, D(result["paid_down"]))]   # loan month 0 = month 1
 
 
 @pytest.mark.asyncio

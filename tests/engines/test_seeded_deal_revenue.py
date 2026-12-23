@@ -58,13 +58,19 @@ from tests.conftest import (
 pytestmark = pytest.mark.asyncio
 
 _FIRST_STAB = 2
-_EXIT = 62
+_EXIT = 61   # a 60-month hold: closing + 60 months, the last the sale (FOLLOWUPS 324 ruling 2)
 _CENT = Decimal("0.01")
 
 
 def _g(period: int) -> Decimal:
     """3%/yr growth compounded to ``period`` months."""
     return Decimal("1.03") ** (Decimal(period) / Decimal("12"))
+
+
+def _grown(period: int) -> Decimal:
+    """Growth in calendar month ``period``: none in the closing month or
+    month 1 (FOLLOWUPS 324 ruling 4), so ``period - 1`` months of it."""
+    return _g(max(period - 1, 0))
 
 
 def _close(actual: object, expected: Decimal, tol: Decimal = _CENT) -> bool:
@@ -129,7 +135,7 @@ async def test_seeded_deal_earns_rent_and_nets_noi(session: AsyncSession) -> Non
     assert Decimal(str(rows[1].gross_revenue)) == 0
 
     first = rows[_FIRST_STAB]
-    g2 = _g(_FIRST_STAB)
+    g2 = _grown(_FIRST_STAB)
     assert _close(first.gross_revenue, Decimal("11600") * g2)
     assert _close(first.vacancy_loss, Decimal("580") * g2)  # 5% of GPR
     assert _close(first.effective_gross_income, Decimal("11020") * g2)
@@ -168,7 +174,7 @@ async def test_opt_out_seeds_a_deal_with_no_revenue(session: AsyncSession) -> No
     assert all(Decimal(str(r.gross_revenue)) == 0 for r in rows)
     # Only the scalar OpEx remains: tax + insurance + per-unit + capex reserve
     # = (18,000 + 9,600 + 28,800 + 4,800) / 12 = 5,100/mo, and no NOI to cover it.
-    assert _close(rows[_FIRST_STAB].noi, Decimal("-5100") * _g(_FIRST_STAB))
+    assert _close(rows[_FIRST_STAB].noi, Decimal("-5100") * _grown(_FIRST_STAB))
 
 
 async def test_seeded_deal_dscr(session: AsyncSession) -> None:
@@ -205,15 +211,15 @@ async def test_seeded_deal_dscr(session: AsyncSession) -> None:
     monthly_ds = Decimal("2000")
     first = rows[_FIRST_STAB]
     assert _close(first.debt_service, monthly_ds)
-    assert _close(first.net_cash_flow, Decimal("4318.40") * _g(_FIRST_STAB) - monthly_ds)
+    assert _close(first.net_cash_flow, Decimal("4318.40") * _grown(_FIRST_STAB) - monthly_ds)
 
     outputs = await _outputs(session, deal_model.id)
     # DSCR = 51,820.80 x g(2) / 24,000 ~= 2.17 — a positive, bankable ratio,
     # where the zero-revenue seed produced a negative NOI.
-    expected_dscr = Decimal("51820.80") * _g(_FIRST_STAB) / (monthly_ds * 12)
+    expected_dscr = Decimal("51820.80") * _grown(_FIRST_STAB) / (monthly_ds * 12)
     assert _close(outputs.dscr, expected_dscr, Decimal("0.0001"))
     # Debt yield = stabilized NOI / loan = 13.0%.
-    expected_dy = Decimal("51820.80") * _g(_FIRST_STAB) / Decimal("400000") * 100
+    expected_dy = Decimal("51820.80") * _grown(_FIRST_STAB) / Decimal("400000") * 100
     assert _close(outputs.debt_yield_pct, expected_dy, Decimal("0.001"))
 
 
@@ -282,7 +288,7 @@ async def test_seeded_deal_waterfall_distributes_the_rent(session: AsyncSession)
     assert by_period.get(0, Decimal("0")) == 0
     assert by_period.get(1, Decimal("0")) == 0
     # First stabilized month: the LP receives that month's NOI.
-    assert _close(by_period[_FIRST_STAB], Decimal("4318.40") * _g(_FIRST_STAB))
+    assert _close(by_period[_FIRST_STAB], Decimal("4318.40") * _grown(_FIRST_STAB))
 
     # Over the hold the LP receives every positive month's cash flow.
     rows = await _rows(session, deal_model.id)

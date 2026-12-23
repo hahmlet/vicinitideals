@@ -85,11 +85,46 @@ def test_a_unit_past_the_lot_line_and_onto_a_lane() -> None:
     assert got["need"]["flank_ft"] == pytest.approx(3.5, abs=0.01)
 
 
-def test_a_beside_court_has_no_standoff_and_is_kept_off_as_a_lane() -> None:
-    court = [[0.0, -12.0], [80.0, -12.0], [80.0, -0.05], [0.0, -0.05], [0.0, -12.0]]
-    got = _room([_door("front", 10.0, 1)], lot=shapely.box(-10, -30, 100, 90), court=court, beside=True)
-    assert [h["hits"] for h in got["hits"]] == [fc.COURT]
-    assert got["need"]["flank_ft"] > 0 and got["need"]["court_ft"] == 0.0
+#: A court beside the building, flush to the long face (y = 0): the clear
+#: strip, the aisle and the stalls, in that order away from the wall.
+BESIDE = [[0.0, -43.0], [36.0, -43.0], [36.0, 0.0], [0.0, 0.0], [0.0, -43.0]]
+
+
+def test_steps_in_the_clear_strip_of_a_court_beside_the_building_have_room() -> None:
+    """FOLLOWUPS 333 (1N2E35BB  -05300, 1N1W01DD  -08300): the band a court
+    beside the building is drawn as opens with the same clear strip the court
+    behind does, and steps standing on it read as landing on the parking."""
+    got = _room([_door("front", 10.0, 1), _door("front", 30.0, 2)], lot=shapely.box(-10, -60, 100, 90),
+                court=BESIDE, beside=True)
+    assert got["hits"] == [] and set(got["need"].values()) == {0.0}
+
+
+def test_a_unit_past_that_strip_lands_on_the_aisle_and_asks_only_the_rest() -> None:
+    """The strip kept outside the band is what the run asks past the band's
+    own: the whole run would ask the lot for that ground twice."""
+    run = model.unit_run_in(4, foundation_settings.load()) / 12  # 75 in
+    kw = dict(lot=shapely.box(-10, -60, 100, 90), beside=True)
+    got = _room([_door("front", 10.0, 4)], court=BESIDE, **kw)
+    assert [(h["hits"], h["by_ft"]) for h in got["hits"]] == [(fc.COURT, pytest.approx(run - 5.0, abs=0.3))]
+    assert got["need"]["flank_ft"] == pytest.approx(run - 5.0, abs=0.01) and got["need"]["court_ft"] == 0.0
+    # Stood again with that strip kept, the same unit is clear.
+    off = got["need"]["flank_ft"]
+    moved = [[x, y - off] for x, y in BESIDE]
+    assert _room([_door("front", 10.0, 4)], court=moved, **kw)["hits"] == []
+    # A band with no strip free for steps (the code's walk stands on it).
+    walked = _room([_door("front", 10.0, 1)], court=BESIDE, standoff=0.0, **kw)
+    assert [h["hits"] for h in walked["hits"]] == [fc.COURT]
+    assert walked["need"]["flank_ft"] == pytest.approx(model.unit_run_in(1, foundation_settings.load()) / 12, abs=0.01)
+
+
+def test_a_landing_the_half_foot_let_pass_asks_the_same_strip(green) -> None:
+    hit = {"door": "front door 1", "risers": 4, "run_ft": 6.25, "hits": fc.COURT, "by_ft": 0.3}
+    room = {"hits": [], "tight": [hit], "need": {}, "standoff_ft": 5.95}
+    s = dataclasses.replace(green, foundation={"state": "fits", "stair_room": room},
+                            fit=dataclasses.replace(green.fit, beside=True))
+    assert fc.unforgiven(s).foundation["stair_room"]["need"]["flank_ft"] == pytest.approx(0.3)
+    behind = dataclasses.replace(s, fit=green.fit)
+    assert fc.unforgiven(behind).foundation["stair_room"]["need"]["court_ft"] == 6.25
 
 
 # --- the room kept --------------------------------------------------------------
@@ -526,6 +561,31 @@ def test_a_re_placement_short_of_clean_green_keeps_the_hold(green, monkeypatch) 
     first = _with_hits(dataclasses.replace(green, signed=red, screening=_yellow(green).signed))
     out = fc.reconciled(first, green)
     assert out.signed is red and out.screening.colour is Colour.green
+
+
+def test_a_first_spots_drive_too_near_the_line_is_left_behind_with_it(green) -> None:
+    """FOLLOWUPS 340, 1S123BC03703: the first placement's drive ran 0 ft off
+    the lot line (YELLOW); the plan with room for its steps draws it 27 ft off
+    and is GREEN with a note of its own. The gap was read again there, so the
+    first spot's hold does not follow it; a hold on anything else does."""
+    from flats.score import flags as flag_plan
+    from flats.score.flags import Colour
+    from flats.score.screen import CLOSER_LOOK_DRIVEWAY_LOT_LINE, Triage
+
+    noted = dataclasses.replace(green.signed, reasons=("CLOSER_LOOK_MIN_DENSITY",))
+    alt = dataclasses.replace(green, signed=noted, screening=noted)
+
+    def first(reason, code):
+        flag = flag_plan.Flag(code, flag_plan.LOT, reason)
+        v = dataclasses.replace(green.signed, triage=Triage.yellow, reasons=("CLOSER_LOOK_MIN_DENSITY", reason),
+                                flags=(*green.signed.flags, flag))
+        assert v.colour is Colour.yellow
+        return _with_hits(dataclasses.replace(green, signed=v, screening=v))
+
+    out = fc.reconciled(first(CLOSER_LOOK_DRIVEWAY_LOT_LINE, "ACCESS-DRIVEWAY-LOT-LINE"), alt)
+    assert out.signed.colour is Colour.green and fc.STAIR_MOVED not in out.signed.reasons
+    kept = fc.reconciled(first("CLOSER_LOOK_COURT_TURNS", "MEASURE-COURT-TURNS"), alt)
+    assert kept.signed.colour is Colour.yellow and fc.STAIR_MOVED in kept.signed.reasons
 
 
 def test_a_worse_re_placement_reads_worse_with_the_flag(green, monkeypatch) -> None:

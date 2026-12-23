@@ -1,0 +1,639 @@
+"""A road or driveway on the lot that belongs to somebody else (FOLLOWUPS 336).
+
+Two kinds of paved way lie on lots the taxlot map draws whole (false-GREEN
+round 8, W1 and W2): a private road whose pavement runs inside the lot line,
+and the only driveway of a built neighbour whose own lot touches no road.
+Neither is ground the pod may stand or park on. No county publishes the
+easements, so each way is measured off the map and the aerial, once, into a
+committed table (:data:`TABLE`), one row a lot line:
+
+* ``measured`` -- the way lies along the named lot line, its far edge
+  ``depth_ft`` inside it; or it runs through the middle of the lot along
+  ``path``, ``width_ft`` wide. The strip comes off the lot.
+* ``likely`` -- a way probably crosses the lot and nobody has measured where:
+  the lot is not GREEN (:data:`REASON`), never RED on this alone.
+* ``clear`` -- looked at on the aerial and no such way lies on the lot: the
+  driveway is the lot's own, or it runs on other land. Nothing changes; the
+  row keeps the look on record.
+
+A lot in no row was not suspected: no mapped way crosses it to a neighbour
+without a road, and no private road runs over or along it on private ground.
+Its own driveway, an alley, and a condominium unit's drive are never rows.
+
+**Where the yard is then measured from is the place's code, not ours**
+(``flats/config/others_ways.yaml``, each with its text). Where the code runs
+the yard from the easement (unincorporated Clackamas: a boundary line parts a
+lot "from an easement granted for ... private motor vehicle access";
+Washington County: from the "easement for public travel, whichever is closest
+to the building line"; Beaverton's front line on a private street) the lot
+line itself moves to the strip's inner edge (:func:`cut`), so every yard, the
+front steps and the lot's width run from there. Where the code runs it from
+the lot line, the line stays and the strip is ground nothing stands on
+(:func:`with_ways` records it, the bridge takes it off like a carve), and the
+drawn plan is checked clear of it (:func:`checked`). A way through the middle
+of a lot is ground nothing stands on everywhere; where the code runs a yard
+from the easement, the lot's largest yard goes with it. A place not read takes
+the easement answer, the stricter one.
+
+The homes are never assumed to share a neighbour's driveway. A private road
+is different: the right to use it is assumed (Steph 2026-12-05, rulings.yaml
+2026-12-05-private-road-right-assumed), so the lot's own drive may cross its
+strip to reach it.
+
+**The pavement is measured, the easement is not.** The recorded easement may
+be wider than the paving; a GREEN on such a lot carries :data:`TAKEN` for the
+title report (rulings.yaml 2026-12-23-others-way-off-the-lot, a coordinator
+call).
+"""
+
+from __future__ import annotations
+
+import csv
+import dataclasses
+import functools
+import json
+import math
+from collections.abc import Callable, Iterable, Mapping
+from dataclasses import dataclass
+from pathlib import Path
+from typing import Any
+
+import yaml
+
+from flats.score import flags as flag_plan
+
+_CONFIG = Path(__file__).resolve().parents[1] / "config"
+#: The measured, likely and cleared lots, one row a lot line.
+TABLE = _CONFIG / "others_ways.csv"
+#: The lots the maps make suspect and nobody has looked at
+#: (``scripts/flats_others_ways.py``); a lot in :data:`TABLE` is not read here.
+UNSEEN = _CONFIG / "others_ways_likely.csv"
+#: Where each place's code measures its yards from.
+PLACES = _CONFIG / "others_ways.yaml"
+
+MEASURED = "measured"
+LIKELY = "likely"
+CLEAR = "clear"
+STATUSES = frozenset({MEASURED, LIKELY, CLEAR})
+PRIVATE_ROAD = "private_road"
+NEIGHBOUR_DRIVE = "neighbour_drive"
+KINDS = frozenset({PRIVATE_ROAD, NEIGHBOUR_DRIVE})
+EASEMENT = "easement"
+LOT_LINE = "lot_line"
+
+#: The row keys the bridge carries.
+ROW_KEY = "others_way_json"
+OFF_KEY = "others_way_off_wkb"
+#: s4's letter for a street line.
+STREET_CLASS = "F"
+
+#: The reason on a lot held for a way nobody measured, or whose drawn plan
+#: stands on a measured one. Never GREEN on it, never RED on it alone.
+REASON = "CLOSER_LOOK_OTHERS_WAY"
+#: The reason behind the note on a lot whose strip came off: no colour.
+TAKEN_REASON = "OTHERS_WAY_TAKEN"
+REASONS: tuple[str, ...] = (REASON, TAKEN_REASON)
+#: The flag on a lot held for a way nobody measured, or whose plan stands on one.
+HOLD = "OTHERS-WAY-UNMEASURED"
+#: The note on a lot whose strip was taken off.
+TAKEN = "OTHERS-WAY-TAKEN"
+
+#: How near a lot line of the row must lie to the table's, feet: the stage
+#: file rounds a coordinate, a re-cut fabric moves it.
+MATCH_FT = 1.0
+#: How far past the line's ends the strip is drawn before the lot clips it.
+_RUN_FT = 2000.0
+#: Drawn parts a plan may not stand on the strip with, square feet: the
+#: drawing rounds its rings to a tenth of a foot.
+TOL_SQFT = 2.0
+
+
+def compact(tlid: object) -> str:
+    """A TLID with its spaces run together: the counties pad them."""
+    return " ".join(str(tlid or "").split())
+
+
+@dataclass(frozen=True, slots=True)
+class Way:
+    """One row of the table: what lies along (or somewhere on) one lot."""
+
+    tlid: str
+    status: str
+    kind: str
+    #: The lot line the way lies along, as the stage file draws it; None
+    #: where nothing was measured.
+    line: tuple[float, float, float, float] | None
+    #: How far inside that line the way's far edge lies, feet.
+    depth_ft: float | None
+    #: Whose way it is: the neighbour's TLID, or the road's name.
+    serves: str
+    source: str
+    seen: str
+    note: str = ""
+    #: The centre line of a way through the middle of the lot, and how wide
+    #: it is; None for one along a lot line.
+    path: tuple[tuple[float, float], ...] | None = None
+    width_ft: float | None = None
+
+    def __post_init__(self) -> None:
+        if self.status not in STATUSES:
+            raise ValueError(f"{self.tlid}: status {self.status!r}")
+        if self.kind not in KINDS:
+            raise ValueError(f"{self.tlid}: kind {self.kind!r}")
+        if not self.source or not self.seen:
+            raise ValueError(f"{self.tlid}: a row needs its source and its date")
+        along = self.line is not None and (self.depth_ft or 0) > 0
+        through = self.path is not None and len(self.path) > 1 and (self.width_ft or 0) > 0
+        if self.status == MEASURED and along == through:
+            raise ValueError(f"{self.tlid}: a measured way needs its lot line and depth, or its path and width")
+
+    @property
+    def words(self) -> str:
+        if self.kind == PRIVATE_ROAD:
+            return f"the private road {self.serves}".rstrip() if self.serves else "a private road"
+        if not self.serves:
+            return "a driveway a neighbour uses"
+        return f"the only driveway of {self.serves}, which touches no road"
+
+    @property
+    def size(self) -> str:
+        if self.path is not None:
+            return f"{self.width_ft:g} ft wide through the lot"
+        return f"{self.depth_ft:g} ft inside the lot line"
+
+
+def _points(text: str) -> tuple[tuple[float, float], ...] | None:
+    """``x y; x y; ...`` as points."""
+    got = tuple(tuple(float(v) for v in p.split()) for p in text.split(";") if p.strip())
+    return got or None  # type: ignore[return-value]
+
+
+@functools.lru_cache(maxsize=2)
+def load(path: Path = TABLE, unseen: Path | None = UNSEEN) -> dict[str, tuple[Way, ...]]:
+    """The table by compact TLID, the lots nobody has looked at behind it."""
+    seen = _read(path)
+    return seen if unseen is None else {**_read(unseen), **seen}
+
+
+def _read(path: Path) -> dict[str, tuple[Way, ...]]:
+    out: dict[str, list[Way]] = {}
+    with path.open(encoding="utf-8", newline="") as src:
+        for r in csv.DictReader(line for line in src if not line.startswith("#")):
+            xy = [(r.get(k) or "").strip() for k in ("x1", "y1", "x2", "y2")]
+            line = tuple(float(v) for v in xy) if all(xy) else None
+            way = Way(
+                tlid=compact(r["tlid"]),
+                status=r["status"].strip(),
+                kind=r["kind"].strip(),
+                line=line,  # type: ignore[arg-type]
+                depth_ft=float(r["depth_ft"]) if (r.get("depth_ft") or "").strip() else None,
+                serves=r["serves"].strip(),
+                source=r["source"].strip(),
+                seen=r["seen"].strip(),
+                note=(r.get("note") or "").strip(),
+                path=_points(r.get("path") or ""),
+                width_ft=float(r["width_ft"]) if (r.get("width_ft") or "").strip() else None,
+            )
+            out.setdefault(way.tlid, []).append(way)
+    return {k: tuple(v) for k, v in out.items()}
+
+
+@dataclass(frozen=True, slots=True)
+class Place:
+    """Where one place's code measures a yard from on a lot such a way
+    crosses, and whether its lot area leaves the way out."""
+
+    front: str = EASEMENT
+    other: str = EASEMENT
+    area_excludes: bool = True
+    doc: tuple[str, ...] = ()
+
+    def datum(self, letter: str) -> str:
+        return self.front if letter == STREET_CLASS else self.other
+
+
+@functools.lru_cache(maxsize=2)
+def places(path: Path = PLACES) -> dict[str, Place]:
+    raw = yaml.safe_load(path.read_text(encoding="utf-8")) or {}
+    out: dict[str, Place] = {}
+    for layer, spec in (raw.get("places") or {}).items():
+        got = Place(
+            front=str(spec["front_yard_from"]),
+            other=str(spec["other_yards_from"]),
+            area_excludes=bool(spec["lot_area_excludes_way"]),
+            doc=tuple(str(d) for d in spec["doc"]),
+        )
+        if {got.front, got.other} - {EASEMENT, LOT_LINE}:
+            raise ValueError(f"{layer}: a yard runs from {EASEMENT} or {LOT_LINE}")
+        out[str(layer)] = got
+    return out
+
+
+def place_for(layer_id: str | None) -> Place:
+    """The place's reading; the stricter answer where its code is unread."""
+    return places().get(str(layer_id or ""), Place())
+
+
+# --- the lot line -------------------------------------------------------------
+
+
+def _along(line: tuple[float, float, float, float], edges: list[Any]) -> list[int]:
+    """The edges of ``edges_json`` that lie along the table's line, in ring
+    order: one, or the run of near-straight pieces between its two ends."""
+    x1, y1, x2, y2 = line
+    n = len(edges)
+    ends = [(float(e[0]), float(e[1]), float(e[2]), float(e[3])) for e in edges]
+    for i in range(n):
+        if math.dist(ends[i][:2], (x1, y1)) > MATCH_FT:
+            continue
+        run = []
+        for step in range(n):
+            j = (i + step) % n
+            run.append(j)
+            if math.dist(ends[j][2:], (x2, y2)) <= MATCH_FT:
+                return run
+            if j != run[0] and math.dist(ends[j][:2], ends[run[-2]][2:]) > MATCH_FT:
+                break
+    return []
+
+
+def _normal(line: tuple[float, float, float, float], lot: Any) -> tuple[float, float, float, float]:
+    """The line's direction and the way into the lot, unit vectors."""
+    from shapely.geometry import Point
+
+    x1, y1, x2, y2 = line
+    long = math.dist((x1, y1), (x2, y2))
+    ux, uy = (x2 - x1) / long, (y2 - y1) / long
+    nx, ny = -uy, ux
+    inside = sum(
+        1 if lot.contains(Point(x1 + (x2 - x1) * f + nx, y1 + (y2 - y1) * f + ny)) else -1
+        for f in (0.2, 0.35, 0.5, 0.65, 0.8)
+    )
+    return (ux, uy, nx, ny) if inside >= 0 else (ux, uy, -nx, -ny)
+
+
+def band(line: tuple[float, float, float, float], lot: Any, depth_ft: float) -> Any:
+    """The ground within ``depth_ft`` of the line, and everything beyond it."""
+    from shapely.geometry import Polygon
+
+    ux, uy, nx, ny = _normal(line, lot)
+    x1, y1, x2, y2 = line
+    r = _RUN_FT
+    return Polygon(
+        [
+            (x1 - ux * r - nx * r, y1 - uy * r - ny * r),
+            (x2 + ux * r - nx * r, y2 + uy * r - ny * r),
+            (x2 + ux * r + nx * depth_ft, y2 + uy * r + ny * depth_ft),
+            (x1 - ux * r + nx * depth_ft, y1 - uy * r + ny * depth_ft),
+        ]
+    )
+
+
+def _moved(value: Any, to: Mapping[tuple[float, float], tuple[float, float]]) -> Any:
+    """``value`` with every coordinate pair named in ``to`` moved: the side
+    tables of the row are keyed by their line's end points."""
+    if isinstance(value, dict):
+        return {k: _moved(v, to) for k, v in value.items()}
+    if not isinstance(value, (list, tuple)):
+        return value
+    out = [_moved(v, to) for v in value]
+    k = 0
+    while k < len(out) - 1:
+        a, b = value[k], value[k + 1]
+        if isinstance(a, float) and isinstance(b, float) and (a, b) in to:
+            out[k], out[k + 1] = to[(a, b)]
+            k += 2
+            continue
+        k += 1
+    return out if isinstance(value, list) else tuple(out)
+
+
+def cut(row: dict[str, Any], way: Way, *, area_excludes: bool) -> bool:
+    """Move the row's lot line ``way.line`` to the way's inner edge, in
+    place: the lot polygon and quadfit's envelope lose the strip, the line
+    and its neighbours meet on the new edge, the lot's measured widths and
+    depths shrink by it. False, and nothing changed, where the row's lot has
+    no such line (the fabric was re-cut since the look) or the strip leaves
+    no lot: the caller then holds the lot."""
+    import shapely
+
+    if way.line is None or not way.depth_ft or not row.get("lot_wkb"):
+        return False
+    lot = shapely.from_wkb(bytes(row["lot_wkb"]))
+    edges = json.loads(row.get("edges_json") or "[]")
+    run = _along(way.line, edges)
+    if not run:
+        return False
+    line = (*(float(v) for v in edges[run[0]][:2]), *(float(v) for v in edges[run[-1]][2:4]))
+    ux, uy, nx, ny = _normal(line, lot)  # type: ignore[arg-type]
+    strip = band(line, lot, way.depth_ft)  # type: ignore[arg-type]
+    left = lot.difference(strip)
+    if left.is_empty or left.area < 1.0:
+        return False
+    w = way.depth_ft
+    inner = shapely.LineString(
+        [
+            (line[0] - ux * _RUN_FT + nx * w, line[1] - uy * _RUN_FT + ny * w),
+            (line[2] + ux * _RUN_FT + nx * w, line[3] + uy * _RUN_FT + ny * w),
+        ]
+    ).intersection(lot)
+    if inner.is_empty:
+        return False
+    xy = shapely.get_coordinates(inner)
+    along = [(float(x - line[0]) * ux + float(y - line[1]) * uy, float(x), float(y)) for x, y in xy]
+    first, last = min(along), max(along)
+    to: dict[tuple[float, float], tuple[float, float]] = {}
+    corners = [tuple(float(v) for v in edges[run[0]][:2])]
+    corners += [tuple(float(v) for v in edges[i][2:4]) for i in run]
+    for k, (x, y) in enumerate(corners):
+        if k == 0:
+            got = first[1:]
+        elif k == len(corners) - 1:
+            got = last[1:]
+        else:
+            s = (x - line[0]) * ux + (y - line[1]) * uy
+            got = (line[0] + ux * s + nx * w, line[1] + uy * s + ny * w)
+        to[(x, y)] = (round(got[0], 2), round(got[1], 2))
+    for key, value in list(row.items()):
+        if key.endswith("_json") and isinstance(value, str) and value[:1] in "[{":
+            row[key] = json.dumps(_moved(json.loads(value), to))
+        elif key == "driveway_spacing_at" and value:
+            row[key] = _moved(value, to)
+    row["lot_wkb"] = shapely.to_wkb(left)
+    if row.get("wkb"):
+        # Quadfit's envelope stood its own yard off the old line: the same
+        # yard off the new one (the largest of its yards where the side has
+        # none on record).
+        row["wkb"] = shapely.to_wkb(
+            shapely.from_wkb(bytes(row["wkb"])).difference(
+                band(line, lot, w + _yard_ft(row, str(edges[run[0]][4])))  # type: ignore[arg-type]
+            )
+        )
+    lost = lot.area - left.area
+    if area_excludes and row.get("area_sqft"):
+        row["area_sqft"] = max(0.0, float(row["area_sqft"]) - lost)
+    sides = {str(edges[i][4]) for i in run}
+    for key in ("lot_width_ft", "lot_depth_ft", "frontage_ft"):
+        # Which of the two shrinks depends on the side; both do (the strict
+        # reading), but a street line's own length is not its depth.
+        if key == "frontage_ft" and sides == {STREET_CLASS}:
+            continue
+        if row.get(key) is not None:
+            row[key] = max(0.0, float(row[key]) - w)
+    if row.get("lot_widths_json"):
+        row["lot_widths_json"] = json.dumps(_less(json.loads(row["lot_widths_json"]), w))
+    return True
+
+
+def _yard_ft(row: Mapping[str, Any], letter: str) -> float:
+    """The yard quadfit cut its envelope with on a line of this class."""
+    try:
+        cut_with = json.loads(row.get("env_setbacks_json") or "{}")
+    except (TypeError, ValueError):
+        cut_with = {}
+    held = [float(v) for v in cut_with.values() if isinstance(v, (int, float))] if isinstance(cut_with, dict) else []
+    own = cut_with.get(letter) if isinstance(cut_with, dict) else None
+    return float(own) if isinstance(own, (int, float)) else max(held, default=0.0)
+
+
+def _less(value: Any, w: float) -> Any:
+    if isinstance(value, bool) or value is None:
+        return value
+    if isinstance(value, (int, float)):
+        return max(0.0, float(value) - w)
+    if isinstance(value, dict):
+        return {k: _less(v, w) for k, v in value.items()}
+    if isinstance(value, list):
+        return [_less(v, w) for v in value]
+    return value
+
+
+# --- the bridge ---------------------------------------------------------------
+
+
+def with_ways(
+    rows: Iterable[dict[str, Any]],
+    layer_of: Callable[[Mapping[str, Any]], str | None],
+    table: Mapping[str, tuple[Way, ...]] | None = None,
+) -> dict[str, int]:
+    """Take each measured way off its lot and mark each lot still to be
+    measured, in place. Runs after every reading of the row that looks at the
+    ground beyond the lot line (street widths, the gap across the street, the
+    neighbours): they were taken from the line the map draws."""
+    import shapely
+
+    table = load() if table is None else table
+    counts = {MEASURED: 0, LIKELY: 0}
+    for row in rows:
+        ways = table.get(compact(row.get("TLID")))
+        if not ways:
+            continue
+        place = place_for(layer_of(row))
+        hold: list[str] = []
+        taken: list[dict[str, Any]] = []
+        off: list[Any] = []
+        for way in ways:
+            if way.status == CLEAR:
+                continue
+            if way.status == LIKELY:
+                hold.append(f"{way.words}: {way.note or 'not measured'} ({way.source}, {way.seen})")
+                continue
+            lot = shapely.from_wkb(bytes(row["lot_wkb"])) if row.get("lot_wkb") else None
+            if lot is not None and way.path is not None:
+                strip = _through(row, lot, way, place)
+                if place.area_excludes and row.get("area_sqft"):
+                    row["area_sqft"] = max(0.0, float(row["area_sqft"]) - strip.area)
+                off.append(strip)
+                taken.append(_mark(way, strip))
+                continue
+            edges = json.loads(row.get("edges_json") or "[]")
+            run = _along(way.line, edges) if way.line is not None else []
+            if lot is None or not run:
+                hold.append(f"{way.words}: its lot line is not on the map any more, measure it again ({way.source}, {way.seen})")
+                continue
+            strict = any(place.datum(str(edges[i][4])) == EASEMENT for i in run)
+            if strict:
+                if not cut(row, way, area_excludes=place.area_excludes):
+                    hold.append(f"{way.words}: it takes the whole lot as measured ({way.source}, {way.seen})")
+                    continue
+            else:
+                strip = lot.intersection(band(way.line, lot, way.depth_ft or 0.0))  # type: ignore[arg-type]
+                if place.area_excludes and row.get("area_sqft"):
+                    row["area_sqft"] = max(0.0, float(row["area_sqft"]) - strip.area)
+                off.append(strip)
+            taken.append(_mark(way, None if strict else off[-1]))
+        if hold or taken:
+            row[ROW_KEY] = json.dumps({"hold": hold, "taken": taken})
+        if off:
+            row[OFF_KEY] = shapely.to_wkb(shapely.union_all(off))
+        counts[LIKELY] += bool(hold)
+        counts[MEASURED] += bool(taken)
+    return counts
+
+
+def _through(row: Mapping[str, Any], lot: Any, way: Way, place: Place) -> Any:
+    """The strip of a way through the middle of the lot; with the lot's
+    largest yard each side where the code runs any yard from the easement."""
+    from shapely.geometry import LineString
+
+    half = (way.width_ft or 0.0) / 2.0
+    if EASEMENT in (place.front, place.other):
+        half += _yard_ft(row, "")
+    return LineString(way.path).buffer(half, cap_style="square", join_style="mitre").intersection(lot)  # type: ignore[arg-type]
+
+
+def _mark(way: Way, strip: Any) -> dict[str, Any]:
+    """One strip taken off, as the row carries it; ``strip`` None where the
+    lot line moved instead."""
+    import shapely
+
+    return {
+        "words": f"{way.words}, {way.size} ({way.source}, {way.seen})",
+        "crossable": way.kind == PRIVATE_ROAD,
+        "wkb": None if strip is None else shapely.to_wkb(strip, hex=True),
+    }
+
+
+@dataclass(frozen=True, slots=True)
+class Reading:
+    """What the row carries of somebody else's way, for the screen."""
+
+    #: Why the lot is held: each way nobody measured, in words.
+    hold: tuple[str, ...] = ()
+    #: Each strip taken off, in words.
+    taken: tuple[str, ...] = ()
+    #: The ground nothing stands or parks on, the lot line kept; None where
+    #: every strip moved its line.
+    off: Any = None
+    #: The part of :attr:`off` the lot's own drive may not cross either: a
+    #: neighbour's driveway, never a private road.
+    no_drive: Any = None
+
+
+NONE = Reading()
+
+
+def of_row(row: Mapping[str, Any]) -> Reading:
+    raw = row.get(ROW_KEY)
+    if not raw:
+        return NONE
+    import shapely
+
+    got = json.loads(raw)
+    strips = [(t, shapely.from_wkb(t["wkb"])) for t in got["taken"] if t.get("wkb")]
+    shut = [g for t, g in strips if not t["crossable"]]
+    return Reading(
+        hold=tuple(got["hold"]),
+        taken=tuple(t["words"] for t in got["taken"]),
+        off=shapely.union_all([g for _, g in strips]) if strips else None,
+        no_drive=shapely.union_all(shut) if shut else None,
+    )
+
+
+# --- the screen ---------------------------------------------------------------
+
+
+def checked(s: Any, reading: Reading, drives: Callable[[], Iterable[Any]]) -> Any:
+    """``s`` with the lot's ways answered, last: a way nobody measured, or a
+    plan drawn on a measured strip, is not GREEN (:data:`REASON`, YELLOW,
+    never RED on this alone); a strip taken off is noted for the title
+    report. ``drives`` draws the plan's runs from the street to its parking,
+    asked only of a would-be GREEN plan on a lot whose strip keeps its line.
+    """
+    if not reading.hold and not reading.taken:
+        return s
+    from flats.score.screen import Triage
+
+    # The triage and the map's colour can differ; a lot GREEN on either is
+    # shown GREEN (``flats.ingest.quadfit._shown_green``).
+    shown = {v for x in (s.screening, s.signed) for v in (x.triage.value, x.colour.value)}
+    if not shown & {Triage.green.value, Triage.yellow.value}:
+        # Shut on something else: the lot stays as it is.
+        return s
+    why = list(reading.hold)
+    if reading.off is not None and Triage.green.value in shown:
+        why += _standing(s.drawing, reading, drives)
+    flags: list[flag_plan.Flag] = []
+    if why:
+        flags.append(
+            flag_plan.Flag(HOLD, flag_plan.LOT, REASON, source="; ".join(why))
+        )
+    if reading.taken:
+        flags.append(
+            flag_plan.Flag(TAKEN, flag_plan.LOT, TAKEN_REASON, source="; ".join(reading.taken))
+        )
+
+    def ask(x: Any) -> Any:
+        have = {f.code for f in x.flags}
+        new = tuple(f for f in flags if f.code not in have)
+        reasons = x.reasons
+        triage = x.triage
+        if why:
+            if REASON not in reasons:
+                reasons = (*reasons, REASON)
+            triage = Triage.yellow if triage is Triage.green else triage
+        return dataclasses.replace(x, triage=triage, reasons=reasons, flags=(*x.flags, *new))
+
+    return dataclasses.replace(s, screening=ask(s.screening), signed=ask(s.signed))
+
+
+def _standing(plan: Mapping[str, Any] | None, reading: Reading, drives: Callable[[], Iterable[Any]]) -> list[str]:
+    """What of the drawn plan stands on the strips, in words."""
+    from shapely.geometry import Polygon
+
+    if not plan or not plan.get("fits"):
+        return ["no plan clear of it was drawn"]
+    on: list[str] = []
+    for name in ("building", "lane", "court"):
+        ring = plan.get(name)
+        if not ring or len(ring) < 4:
+            continue
+        shape = Polygon(ring)
+        if not shape.is_valid:
+            shape = shape.buffer(0)
+        # The lane is a drive: it may cross a private road's strip, not a
+        # neighbour's driveway.
+        ground = reading.no_drive if name == "lane" else reading.off
+        under = 0.0 if ground is None else shape.intersection(ground).area
+        if under > TOL_SQFT:
+            on.append(f"the drawn {name} stands on it ({under:,.0f} sq ft)")
+    if reading.no_drive is not None:
+        under = max((d.intersection(reading.no_drive).area for d in drives()), default=0.0)
+        if under > TOL_SQFT:
+            on.append(f"the drawn drive crosses it ({under:,.0f} sq ft)")
+    return on
+
+
+__all__ = [
+    "CLEAR",
+    "EASEMENT",
+    "HOLD",
+    "KINDS",
+    "LIKELY",
+    "LOT_LINE",
+    "MEASURED",
+    "NEIGHBOUR_DRIVE",
+    "NONE",
+    "OFF_KEY",
+    "PLACES",
+    "PRIVATE_ROAD",
+    "REASON",
+    "REASONS",
+    "ROW_KEY",
+    "TABLE",
+    "TAKEN",
+    "TAKEN_REASON",
+    "UNSEEN",
+    "Place",
+    "Reading",
+    "Way",
+    "band",
+    "checked",
+    "compact",
+    "cut",
+    "load",
+    "of_row",
+    "place_for",
+    "places",
+    "with_ways",
+]

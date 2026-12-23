@@ -13,3 +13,5 @@ wrong, 7 untested. On most of them the search tried no place at the owed street.
 Also, from the same reading: after a re-placement keep the old plan when the new one is worse (32E07CC00100,
 21E12BC06800, 12E35AA07600), and 22E09BB07100 is held where clack-drive-25 expected GREEN.
 Report: ../vicinitideals-worktrees/rel26.read.md.
+
+Part A LIVE (run 150): b8bb0df1b.

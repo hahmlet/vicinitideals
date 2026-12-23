@@ -8,8 +8,10 @@ from property lines depending on sidewalk type classified by the EDM"
 (``beaverton/60.05/60.05.60.txt#L397-L399``); the sidewalk type is not held.
 The contracts:
 
-* a plan that clears 6 ft, as drawn or slid away from the line as far as its
-  building's side setback and its court allow, is untouched;
+* a plan whose drawn lane clears 6 ft is untouched;
+* a GREEN plan that would clear it only slid away from the line, as far as its
+  building's side setback and its court allow, is YELLOW: no placement was
+  found that draws it (FOLLOWUPS 319). Never RED on that alone;
 * one that clears only 3 ft is YELLOW with ACCESS-DRIVEWAY-SIDEWALK-TYPE;
 * one that misses 3 ft too, with the slide measured, is RED (DRIVEWAY_LOT_LINE);
   with no slide measured it is YELLOW, never RED;
@@ -28,6 +30,7 @@ shapely = pytest.importorskip("shapely")
 from flats.geom import driveway_lot_line as dll  # noqa: E402
 from flats.geom.edges import Edge, EdgeClass, LotEdges, Tier, bearing_deg  # noqa: E402
 from flats.ingest.quadfit import DRIVEWAY_LOT_LINE_FLAG, DRIVEWAY_SIDEWALK, driveway_lot_line_checked  # noqa: E402
+from flats.score import flags as flag_plan  # noqa: E402
 from flats.score.screen import (  # noqa: E402
     CLOSER_LOOK_DRIVEWAY_LOT_LINE,
     CLOSER_LOOK_DRIVEWAY_SIDEWALK,
@@ -122,8 +125,52 @@ def flags(s):
     return [f.code for f in s.signed.flags if f.code == DRIVEWAY_SIDEWALK]
 
 
-def test_a_plan_that_slides_to_six_feet_is_untouched(corpus, policies) -> None:  # noqa: F811
-    s = _beaverton(corpus, policies, 10, 90)  # 1 ft drawn, 5 ft room: 6
+def _undrawn(s, code):
+    """The answer on ``s``, GREEN but for a gap only a slide gives: YELLOW on
+    ``code``, marked, never RED."""
+    assert s.signed.triage is Triage.green
+    got = driveway_lot_line_checked(s)
+    assert got.gap_undrawn and got.drawing == s.drawing
+    for x in (got.signed, got.screening):
+        assert x.triage is Triage.yellow and x.colour.value == "yellow"
+        assert DRIVEWAY_LOT_LINE not in x.reasons
+        assert DRIVEWAY_LOT_LINE not in [b.check for b in x.binds]
+    held = [f for f in got.signed.flags if f.code in (DRIVEWAY_LOT_LINE_FLAG, DRIVEWAY_SIDEWALK)]
+    assert [f.code for f in held] == [code]
+    assert "no placement that draws it further off passes every other check" in held[0].source
+    return got
+
+
+def test_a_plan_drawn_six_feet_off_is_untouched(corpus, policies) -> None:  # noqa: F811
+    s = _beaverton(corpus, policies, 5, 85)  # 6 ft drawn, no room
+    assert driveway_lot_line_checked(s) is s
+
+
+def test_a_slide_to_six_feet_no_plan_draws_is_yellow(corpus, policies) -> None:  # noqa: F811
+    # Beaverton's own miss is RED; one the lot has room for is not a miss.
+    _undrawn(_beaverton(corpus, policies, 10, 90), DRIVEWAY_LOT_LINE_FLAG)  # 1 ft drawn, 5 ft room: 6
+    _undrawn(_beaverton(corpus, policies, 10, 87), DRIVEWAY_SIDEWALK)  # 4 ft drawn: clears 3
+
+
+def test_the_hold_left_for_the_end_marks_the_plan_and_no_more(corpus, policies) -> None:  # noqa: F811
+    from flats.ingest import quadfit as q
+
+    s = _beaverton(corpus, policies, 10, 90)
+    with q.gap_hold_waits():
+        got = driveway_lot_line_checked(s)
+    assert got.gap_undrawn and got.signed is s.signed and got.screening is s.screening
+    # Read outside, it is the YELLOW it always was: the mark alone lifts nothing.
+    _undrawn(got, DRIVEWAY_LOT_LINE_FLAG)
+    # A real miss is not waited for.
+    with q.gap_hold_waits():
+        assert driveway_lot_line_checked(_beaverton(corpus, policies, 5, 90)).signed.triage is Triage.red
+
+
+def test_a_plan_not_green_keeps_its_slide(corpus, policies) -> None:  # noqa: F811
+    s = _beaverton(corpus, policies, 10, 90)
+    held = flag_plan.Flag("FOUNDATION-NEAR-CAP", flag_plan.LOT, "FOUNDATION_NEAR_CAP", source="x")
+    views = {k: dataclasses.replace(getattr(s, k), triage=Triage.yellow, flags=(held,)) for k in ("signed", "screening")}
+    s = dataclasses.replace(s, **views)
     assert driveway_lot_line_checked(s) is s
 
 
@@ -182,8 +229,9 @@ def _gladstone(corpus, policies, building_x0, lane_x0, **kw):  # noqa: F811
 
 
 def test_gladstone_clear_at_eleven_feet_is_untouched(corpus, policies) -> None:  # noqa: F811
-    s = _gladstone(corpus, policies, 10, 85)  # 6 ft drawn, 5 ft room: 11
+    s = _gladstone(corpus, policies, 5, 80)  # 11 ft drawn
     assert driveway_lot_line_checked(s) is s
+    _undrawn(_gladstone(corpus, policies, 10, 85), DRIVEWAY_LOT_LINE_FLAG)  # 6 ft drawn, 5 ft room: 11
 
 
 def test_gladstone_clear_only_at_eight_feet_is_yellow_on_the_sidewalk_type(corpus, policies) -> None:  # noqa: F811
@@ -255,8 +303,9 @@ def _oregon_city(corpus, policies, building_x0, lane_x0, **kw):  # noqa: F811
 
 
 def test_oregon_city_clear_at_five_feet_is_untouched(corpus, policies) -> None:  # noqa: F811
-    s = _oregon_city(corpus, policies, 10, 90)  # 1 ft drawn, 5 ft room: 6
+    s = _oregon_city(corpus, policies, 6, 86)  # 5 ft drawn
     assert driveway_lot_line_checked(s) is s
+    _undrawn(_oregon_city(corpus, policies, 10, 90), DRIVEWAY_LOT_LINE_FLAG)  # 1 ft drawn, 5 ft room: 6
 
 
 def test_oregon_city_short_of_five_feet_is_yellow_never_red(corpus, policies) -> None:  # noqa: F811
@@ -295,8 +344,9 @@ def _west_linn(corpus, policies, building_x0, lane_x0, **kw):  # noqa: F811
 
 
 def test_west_linn_clear_at_ten_feet_is_untouched(corpus, policies) -> None:  # noqa: F811
-    s = _west_linn(corpus, policies, 10, 85)  # 6 ft drawn, 5 ft room: 11
+    s = _west_linn(corpus, policies, 6, 81)  # 10 ft drawn
     assert driveway_lot_line_checked(s) is s
+    _undrawn(_west_linn(corpus, policies, 10, 85), DRIVEWAY_LOT_LINE_FLAG)  # 6 ft drawn, 5 ft room: 11
 
 
 def test_west_linn_short_of_ten_feet_is_yellow_never_red(corpus, policies) -> None:  # noqa: F811
@@ -352,8 +402,10 @@ def test_milwaukie_r_md_short_of_five_feet_is_yellow_never_red(corpus, policies)
 
 
 def test_milwaukie_r_md_clear_at_five_feet_is_untouched(corpus, policies) -> None:  # noqa: F811
-    s = _beaverton(corpus, policies, 10, 90, zone="R-MD", layer=MILWAUKIE)  # 1 ft drawn, 5 ft room: 6
+    s = _beaverton(corpus, policies, 6, 86, zone="R-MD", layer=MILWAUKIE)  # 5 ft drawn
     assert driveway_lot_line_checked(s) is s
+    # 1 ft drawn, 5 ft room: 6
+    _undrawn(_beaverton(corpus, policies, 10, 90, zone="R-MD", layer=MILWAUKIE), DRIVEWAY_LOT_LINE_FLAG)
 
 
 def test_milwaukie_mixed_use_asks_ten_feet(corpus, policies) -> None:  # noqa: F811
@@ -362,6 +414,55 @@ def test_milwaukie_mixed_use_asks_ten_feet(corpus, policies) -> None:  # noqa: F
     assert got.signed.triage is Triage.yellow
     said = next(f.source for f in got.signed.flags if f.code == DRIVEWAY_LOT_LINE_FLAG)
     assert "the code asks 10 ft" in said
+
+
+# --- Clackamas County Standard Drawings D600 / D650 (FOLLOWUPS 354, 2026-12-23) ---
+
+
+COUNTY = "or/clackamas/_unincorporated"
+
+
+def test_the_county_s_drawings_keep_a_driveway_two_feet_off_the_line() -> None:
+    place = dll.place_for(COUNTY, "R-8.5")
+    assert place is not None and dll.place_for(COUNTY, "R-20") is place  # every zone
+    # The 2 ft itself: the sheets measure to the driveway, not to its wing.
+    assert place.figures_ft == (2.0,) and place.unmeasured == ""
+    assert place.lines == frozenset({"side", "rear"}) and place.miss == "yellow"
+    body = __import__("yaml").safe_load(dll.CONFIG.read_text(encoding="utf-8"))["places"][COUNTY]
+
+    def said(ref: str) -> str:
+        path, at = ref.split("#L")
+        a, _, b = at.partition("-L")
+        lines = (STORE / path).read_text(encoding="utf-8").splitlines()
+        return " ".join(" ".join(lines[int(a) - 1 : int(b or a)]).split())
+
+    assert "SEPARATION OF 2 FT FROM THE" in said(body["quote"])
+    assert "NO PORTION OF A DRIVEWAY SHALL BE PERMITTED" in said(body["quote_also"])
+    assert "2 FEET OF A PROPERTY LINE" in said(body["quote_also"])
+    assert "Standard Drawings D250 through D700" in said(body["via"])
+    # The pod's frontage gets a sidewalk, and a sidewalk goes with a curb.
+    assert "quadplexes" in said(f"{COUNTY}/1007/1007.04.txt#L15")
+    assert "adjacent to a curb" in said(f"{COUNTY}/zdo.202.definitions.txt#L501")
+
+
+def _county(corpus, policies, building_x0, lane_x0, **kw):  # noqa: F811
+    return _beaverton(corpus, policies, building_x0, lane_x0, zone="R-8.5", layer=COUNTY, **kw)
+
+
+def test_the_county_s_two_feet_clear_is_untouched(corpus, policies) -> None:  # noqa: F811
+    s = _county(corpus, policies, 6, 89)  # 2 ft drawn
+    assert driveway_lot_line_checked(s) is s
+    # Half a foot drawn with room to slide: not GREEN as it is drawn.
+    _undrawn(_county(corpus, policies, 10, 90.5), DRIVEWAY_LOT_LINE_FLAG)
+
+
+def test_short_of_the_county_s_two_feet_is_yellow_never_red(corpus, policies) -> None:  # noqa: F811
+    s = _county(corpus, policies, 5.5, 90.5)  # half a foot drawn, half a foot of room
+    got = driveway_lot_line_checked(s)
+    assert got.signed.triage is Triage.yellow and got.screening.triage is Triage.yellow
+    assert CLOSER_LOOK_DRIVEWAY_LOT_LINE in got.signed.reasons and DRIVEWAY_LOT_LINE not in got.signed.reasons
+    said = next(f.source for f in got.signed.flags if f.code == DRIVEWAY_LOT_LINE_FLAG)
+    assert "the code asks 2 ft (or/clackamas/_unincorporated/roadway.d650.txt#L20-L22)" in said
 
 
 # --- bvt-drive-side: other placements, the slide's stop, the reason shown ------
@@ -507,3 +608,104 @@ def test_a_miss_of_three_feet_inside_the_fit_s_half_foot_is_yellow(corpus, polic
     assert driveway_lot_line_checked(s).signed.triage is Triage.red
     s = _beaverton(corpus, policies, 6.4, 90)  # 2.4 ft: short by 0.6
     assert driveway_lot_line_checked(s, policy).signed.triage is Triage.red
+
+
+# --- the drive's run out to the street (FOLLOWUPS 340) ------------------------
+
+
+def _skewed(corpus, policies, *, lane=True, bend: float | None = None):  # noqa: F811
+    """An Oregon City plan whose lane keeps 5 ft off a side line that closes in
+    on it toward the street (32E08AB02201), or ``bend``: whose line stands
+    square until ``bend`` ft from the street and cuts across the lane there."""
+    s = _beaverton(corpus, policies, 10, 85, zone="R-6", layer="or/clackamas/oregon-city")
+    side = [(90, 0), (110, 100), (110, 150)] if bend is None else [(70, 0), (110, bend), (110, 150)]
+    pts = [(-20, 0), *side, (-20, 150)]
+    cls = [EdgeClass.front, EdgeClass.side, EdgeClass.side, EdgeClass.rear, EdgeClass.side]
+    edges = LotEdges(
+        Tier.clean,
+        tuple(_edge(*pts[i], *pts[(i + 1) % len(pts)], c) for i, c in enumerate(cls)),
+        (90.0,), 110.0, 1.0,
+    )
+    lot = dataclasses.replace(s.lot, edges=edges, lot_geom=shapely.Polygon(pts))
+
+    def ring(*b):
+        return [list(p) for p in shapely.box(*b).exterior.coords]
+
+    x, y = (88.5, 20) if bend is None else (100.0, 60)
+    drawing = {
+        "fits": True, "building": ring(x - 92, y, x - 12, y + 25), "court": ring(x - 92, y + 25, x, y + 70),
+        "lane": ring(x - 12, y, x, y + 25) if lane else None,
+    }
+    return dataclasses.replace(s, lot=lot, drawing=drawing, fit=dataclasses.replace(s.fit, angle_deg=0.0), street_edges=None)
+
+
+def test_the_drive_is_measured_all_the_way_to_the_street(corpus, policies) -> None:  # noqa: F811
+    from flats.ingest.quadfit import _driveway_measured, drive_gap_kept
+
+    s = _skewed(corpus, policies)
+    place, gap, reach = _driveway_measured(s, s.drawing)
+    # Beside the building the lane is 5.4 ft off; at the street, 1.5.
+    lane = shapely.Polygon(s.drawing["lane"])
+    assert dll.gap_ft(s.lot.edges, lane, place.lines) == pytest.approx(5.39, abs=0.02)
+    assert gap.drawn_ft == pytest.approx(1.5, abs=0.02)
+    assert drive_gap_kept(s, s.drawing) is False
+    _undrawn(s, DRIVEWAY_LOT_LINE_FLAG)
+
+
+def test_the_run_out_never_makes_a_plan_red(corpus, policies) -> None:  # noqa: F811
+    # Beaverton, whose own miss of 3 ft is RED: the lane clears 5.4 ft and the
+    # run out 1.5, so the plan is one to slide, not one that fails.
+    s = _skewed(corpus, policies)
+    s = dataclasses.replace(s, lot=dataclasses.replace(s.lot, layer_id="or/washington/beaverton", zone="RMC"))
+    drawn = {k: v and [[x - 1, y] for x, y in v] if isinstance(v, list) else v for k, v in s.drawing.items()}
+    got = driveway_lot_line_checked(dataclasses.replace(s, drawing=drawn))
+    assert got.signed.triage is Triage.yellow and not got.signed.binds
+
+
+def test_a_drive_the_drawing_holds_is_the_one_measured(corpus, policies) -> None:  # noqa: F811
+    from flats.ingest.quadfit import STRIP_ROUTE_KEY, drive_gap_kept
+
+    s = _skewed(corpus, policies)
+    ring = [list(p) for p in shapely.box(60, 0, 72, 20).exterior.coords]
+    own = {**s.drawing, STRIP_ROUTE_KEY: {"building": s.drawing["building"], "drive": ring}}
+    assert drive_gap_kept(s, own) is True
+    # A route past a building that has since moved is not this plan's drive.
+    assert drive_gap_kept(s, {**own, "building": s.drawing["court"]}) is not True
+    assert drive_gap_kept(s, {**s.drawing, "drive": ring}) is True
+
+
+def test_a_drive_the_line_cuts_off_is_measured_on_its_route(corpus, policies) -> None:  # noqa: F811
+    from flats.ingest import quadfit as q
+
+    s = _skewed(corpus, policies, bend=40)
+    # No straight run: asked cheaply only the lane is read, asked in full the route.
+    assert q._run_out(s, s.drawing, route=False) == ()
+    (run,) = q._run_out(s, s.drawing, route=True)
+    place = dll.place_for(s.lot.layer_id, s.lot.zone)
+    assert q._driveway_measured(s, s.drawing)[1].drawn_ft == pytest.approx(10.0)
+    off = dll.gap_ft(s.lot.edges, run, place.lines)
+    assert q._driveway_measured(s, s.drawing, route=True)[1].drawn_ft == pytest.approx(min(10.0, off))
+    # And one routed at the figure off the line is drawn as the plan's drive.
+    got = q._gap_routed(s, place)
+    assert got is not None and q.drive_gap_kept(got, got.drawing, route=True) is True
+    assert "drive" in q.shown_drawing(got.drawing)
+    # Never where the lane itself is the part too near.
+    near = {**s.drawing, "lane": [[x + 6, y] for x, y in s.drawing["lane"]]}
+    assert q._gap_routed(dataclasses.replace(s, drawing=near), place) is None
+
+
+def test_a_court_with_no_lane_needs_room_for_one_drive_not_its_whole_band() -> None:
+    from flats.fit.front_drive import corridors, straight
+
+    def ring(*b):
+        return [list(p) for p in shapely.box(*b).exterior.coords]
+
+    plan = {"fits": True, "building": ring(5, 20, 30, 100), "court": ring(30, 20, 98, 100)}
+    lot = shapely.box(0, 0, 100, 150)
+    how = {"lines": (), "streets": ((0, 0, 100, 0),), "width_ft": 20.0}
+    (band,) = corridors(plan, lot, angle_deg=0.0, **how)
+    assert band.bounds == pytest.approx((30, 0, 98, 20), abs=0.1)  # 2 ft off the east line
+    runs = straight(plan, lot, angle_deg=0.0, one_drive=True, **how)
+    assert all(r.bounds[2] - r.bounds[0] == pytest.approx(20.0) for r in runs)
+    assert max(100 - r.bounds[2] for r in runs) == pytest.approx(50.0)
+    assert straight(plan, lot, angle_deg=0.0, **how)[0].equals(band)

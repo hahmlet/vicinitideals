@@ -14,6 +14,7 @@ canonical round-trip is the JSON export.
 """
 from __future__ import annotations
 
+import dataclasses
 import re
 import uuid
 from datetime import date as _date, datetime
@@ -575,8 +576,57 @@ async def _load_all(session: AsyncSession, scenario_id: UUID) -> dict | None:
         "milestones": milestones_by_project,
         # Equity / unlevered series inputs (app/engines/underwriting_rollup):
         # the levered rows and the IRR-if-exit-at-Y matrix read these, not NCF.
-        "equity_inputs": await load_equity_inputs(scenario_id, session),
+        "equity_inputs": _site_equity_first(
+            await load_equity_inputs(scenario_id, session),
+            outputs_by_project, use_lines_by_project, capital_modules),
     }
+
+
+def _site_equity_first(inp: EquityInputs | None, outputs_by_project: dict,
+                       use_lines_by_project: dict, capital_modules: list) -> EquityInputs | None:
+    """On a one-project deal, price the equity series on Equity Required as
+    the cash flow compute set it, the figure the site's Levered IRR rests on.
+
+    The site shows that project's stored IRR (``rollup_irr``); the waterfall
+    later rewrites the stored Equity Required (its LP + GP calls, operating
+    overflow included), and ``load_equity_inputs`` reads the rewritten one,
+    so an export built on it priced a different series (0.4 to 25 bp off on
+    a deal the waterfall had run on). The compute's own figure is the
+    project's uses, sale-phase lines aside, less its non-bridge loans, as in
+    ``compute_cash_flows``; it is used only when its series gives the
+    stored IRR back more closely than the rewritten one does."""
+    from app.engines.cashflow import _compute_xirr  # late import, as below
+
+    if inp is None or len(inp.ncf) != 1:
+        return inp
+    (pid,) = inp.ncf
+    target = getattr(outputs_by_project.get(pid), "project_irr_levered", None)
+    if target is None:
+        return inp
+    uses = sum(
+        (_coerce_decimal(ul.amount) or Decimal(0)
+         for ul in use_lines_by_project.get(pid, [])
+         if str(getattr(ul.phase, "value", ul.phase) or "") != "exit"),
+        Decimal(0))
+    debt = Decimal(0)
+    for cm in capital_modules:
+        source = cm.source or {}
+        if (str(cm.vehicle_type or "").replace("VehicleType.", "") == "debt"
+                and not source.get("is_bridge") and source.get("amount")):
+            debt += _coerce_decimal(source.get("amount")) or Decimal(0)
+    compute_figure = (uses - debt).quantize(Decimal("0.000001")) if uses > debt else Decimal(0)
+    stored = inp.equity_first.get(pid, Decimal(0))
+    if compute_figure == stored:
+        return inp
+
+    def miss(equity_first: Decimal) -> Decimal:
+        trial = dataclasses.replace(inp, equity_first={pid: equity_first})
+        series = equity_by_period(trial)
+        return abs(_compute_xirr([series[p] for p in sorted(series)]) - Decimal(str(target)))
+
+    if miss(compute_figure) < miss(stored):
+        inp.equity_first[pid] = compute_figure
+    return inp
 
 
 # ── Sheet builders ────────────────────────────────────────────────────────────
@@ -2574,7 +2624,7 @@ def _build_uw_proforma(ws, registry: CellRegistry, ctx: dict) -> None:
         ("Net Cash Flow", "net_cash_flow", "r_uw_net_cash_flow"),
     ]
 
-    from openpyxl.utils import get_column_letter
+    from openpyxl.utils import column_index_from_string, get_column_letter
 
     # vacancy_loss cells are written as negative numbers so the LP reads a
     # negative row. EGI = GrossRev + Vacancy (signed) avoids double-negative.
@@ -2674,6 +2724,33 @@ def _build_uw_proforma(ws, registry: CellRegistry, ctx: dict) -> None:
         return [("Property Management (% of income, deal setting)",
                  _share_of_income(project, f"s_opex_deal_mgmt_p{idx}_pct"))]
 
+    _deal_settings = _deal_opex_settings(ctx)
+
+    def _deal_setting_rows(project) -> list:
+        """Older deals also carry tax, insurance and cost per unit as settings
+        (FOLLOWUPS 19 d): each grown to the year's priced month, as the
+        engine charges it (growth starts after month 1: FOLLOWUPS 324
+        ruling 4)."""
+        out = []
+        for setting in _deal_settings:
+            if setting["project_id"] != project.id:
+                continue
+            name = setting["name"]
+            base = (f"{name}_per_unit*{name}_units" if setting["key"] == "unit"
+                    else f"{name}_annual")
+
+            def formula(col: str, base=base, name=name) -> str:
+                year = column_index_from_string(col) - 3
+                return (f"={base}*(1+{name}_escalation_pct)"
+                        f"^(MAX({_stab_cell(project)}-1,0)/12+{year - 1})")
+            out.append((setting["label"], formula))
+        return out
+
+    def _extra_opex_rows(project) -> list:
+        return _hidden_management_rows(project) + _deal_setting_rows(project)
+
+    _has_extra_opex = any(_extra_opex_rows(p) for p in _projects_list)
+
     def _emit_affordable_rows(specs) -> None:
         nonlocal cur_row
         for key, adj_label in specs:
@@ -2744,17 +2821,18 @@ def _build_uw_proforma(ws, registry: CellRegistry, ctx: dict) -> None:
     cur_row = 3
     for label, field, range_name in rows:
         # ── Operating expenses: bullets FIRST, then SUM total ─────────────
-        if field == "operating_expenses" and _opex_slug_list:
+        if field == "operating_expenses" and (_opex_slug_list or _has_extra_opex):
             opex_slug_map = _all_opex_slugs(ctx)
             first_opex_bullet = cur_row + 1
             _emit_project_bullet_rows(
                 slug_map=opex_slug_map,
                 items_by_project=_expense_lines_by_project,
                 get_label=lambda ln: ln.label or "Operating Expense",
-                # Grown to the stabilized month, as the engine charges it.
+                # Grown to the stabilized month, as the engine charges it
+                # (growth starts after month 1: FOLLOWUPS 324 ruling 4).
                 get_y1_formula=lambda slug, project: (
                     f"=s_opex_{slug}_annual*(1+s_opex_{slug}_escalation_pct)"
-                    f"^({_stab_cell(project)}/12)"),
+                    f"^(MAX({_stab_cell(project)}-1,0)/12)"),
                 get_yn_formula=lambda slug, pc, r: f"={pc}{r}*(1+s_opex_{slug}_escalation_pct)",
                 # Negative lines count too (a Gap Adjustment lowers expenses).
                 # The engine ignores expense lines when the NOI is typed in.
@@ -2763,7 +2841,7 @@ def _build_uw_proforma(ws, registry: CellRegistry, ctx: dict) -> None:
                 every_year_fn=lambda project, ln: (
                     _share_of_income(project, f"s_opex_{opex_slug_map[ln.id]}_pct")
                     if is_percent_of_income(ln) else None),
-                extra_fn=_hidden_management_rows,
+                extra_fn=_extra_opex_rows,
             )
             if cur_row >= first_opex_bullet:
                 _emit_affordable_rows(_AFF_OPEX_ROWS)
@@ -2800,10 +2878,11 @@ def _build_uw_proforma(ws, registry: CellRegistry, ctx: dict) -> None:
                 slug_map=rev_slug_map,
                 items_by_project=_streams_by_project,
                 get_label=lambda s: s.label or "Income Stream",
-                # Grown to the stabilized month, as the engine earns it.
+                # Grown to the stabilized month, as the engine earns it
+                # (growth starts after month 1: FOLLOWUPS 324 ruling 4).
                 get_y1_formula=lambda slug, project: (
                     f"=s_rev_{slug}_y1_monthly*12*(1+s_rev_{slug}_escalation_pct)"
-                    f"^({_stab_cell(project)}/12)"),
+                    f"^(MAX({_stab_cell(project)}-1,0)/12)"),
                 get_yn_formula=lambda slug, pc, r: f"={pc}{r}*(1+s_rev_{slug}_escalation_pct)",
                 filter_fn=lambda s: (
                     _coerce_decimal(s.amount_per_unit_monthly or 0) != 0
@@ -2965,7 +3044,7 @@ def _build_uw_proforma(ws, registry: CellRegistry, ctx: dict) -> None:
 
 
 #: Both sides price a stabilized year on the same month, so they agree to
-#: rounding; the slack covers what the sheet's formulas leave out (FOLLOWUPS 19 d).
+#: rounding; the slack covers what the sheet's formulas cannot see.
 _NOI_CHECK_TOLERANCE = 0.03
 
 
@@ -7889,6 +7968,45 @@ def _build_assumptions_revenue_block(
     return row
 
 
+#: The older per-deal expense settings on OperationalInputs the engine still
+#: charges beside the expense lines (FOLLOWUPS 19 d): (key, field, label).
+_DEAL_OPEX_SETTINGS: tuple[tuple[str, str, str], ...] = (
+    ("tax", "property_tax_annual", "Property Tax (deal setting)"),
+    ("ins", "insurance_annual", "Insurance (deal setting)"),
+    ("unit", "opex_per_unit_annual", "Cost per Unit (deal setting, per unit per year)"),
+)
+
+
+def _deal_opex_settings(ctx: dict) -> list[dict]:
+    """The legacy per-deal expense settings the engine charges, one per
+    project and setting that is non-zero: property tax, insurance and cost
+    per unit, each grown from close at the deal's OpEx growth rate. Cost per
+    unit is charged on the stabilized unit count. None when the NOI is typed
+    in (the engine charges no expenses then)."""
+    if getattr(ctx.get("scenario"), "income_mode", None) == "noi":
+        return []
+    out: list[dict] = []
+    for idx, project in enumerate(ctx.get("projects") or [], start=1):
+        inputs = (ctx.get("operational_inputs") or {}).get(project.id)
+        if inputs is None:
+            continue
+        units = _coerce_decimal(
+            getattr(inputs, "unit_count_after_conversion", None)
+            or getattr(inputs, "unit_count_new", None)) or Decimal(0)
+        growth = _coerce_pct(getattr(inputs, "expense_growth_rate_pct_annual", None)) or Decimal(0)
+        for key, field, label in _DEAL_OPEX_SETTINGS:
+            amount = _coerce_decimal(getattr(inputs, field, None)) or Decimal(0)
+            if amount <= 0 or (key == "unit" and units <= 0):
+                continue
+            out.append({
+                "project_id": project.id, "idx": idx, "key": key, "label": label,
+                "amount": amount, "units": units if key == "unit" else None,
+                "growth": max(growth, Decimal(0)),
+                "name": f"s_opex_deal_{key}_p{idx}",
+            })
+    return out
+
+
 def _build_assumptions_opex_block(
     ws,
     registry: CellRegistry,
@@ -7922,7 +8040,8 @@ def _build_assumptions_opex_block(
             (ctx.get("operational_inputs") or {}).get(project.id), "mgmt_fee_pct", None)))
         and pct > 0 and getattr(ctx.get("scenario"), "income_mode", None) != "noi"
     ]
-    if not all_lines and not hidden_fees:
+    deal_settings = _deal_opex_settings(ctx)
+    if not all_lines and not hidden_fees and not deal_settings:
         return start_row
 
     section_label(ws, start_row, "G. Operating Expense Inputs (per line)", span_cols=5)
@@ -7982,6 +8101,33 @@ def _build_assumptions_opex_block(
         for col in (4, 5):
             ws.cell(row=row, column=col, value=_DASH).alignment = ALIGN_RIGHT
         row += 1
+    # Older deals also carry tax, insurance and cost per unit as settings.
+    for setting in deal_settings:
+        name = setting["name"]
+        ws.cell(row=row, column=1, value=f"P{setting['idx']}").font = FONT_VALUE
+        ws.cell(row=row, column=2, value=setting["label"]).font = FONT_VALUE
+        if setting["key"] == "unit":
+            registry.write(ws, row, 3, setting["amount"], name=f"{name}_per_unit",
+                           fmt=ACCOUNTING, font=FONT_INPUT, align=ALIGN_RIGHT)
+            monthly = f"={name}_per_unit*{name}_units/12"
+        else:
+            registry.write(ws, row, 3, setting["amount"], name=f"{name}_annual",
+                           fmt=ACCOUNTING, font=FONT_INPUT, align=ALIGN_RIGHT)
+            monthly = f"={name}_annual/12"
+        registry.write(ws, row, 4, setting["growth"], name=f"{name}_escalation_pct",
+                       fmt=PCT, font=FONT_INPUT, align=ALIGN_RIGHT)
+        registry.write(ws, row, 5, monthly, fmt=ACCOUNTING,
+                       font=FONT_VALUE, align=ALIGN_RIGHT)
+        row += 1
+        if setting["key"] == "unit":
+            ws.cell(row=row, column=1, value=f"P{setting['idx']}").font = FONT_VALUE
+            ws.cell(row=row, column=2,
+                    value="   Units charged (stabilized unit count)").font = FONT_VALUE
+            registry.write(ws, row, 3, setting["units"], name=f"{name}_units",
+                           fmt=INT_COMMA, font=FONT_INPUT, align=ALIGN_RIGHT)
+            for col in (4, 5):
+                ws.cell(row=row, column=col, value=_DASH).alignment = ALIGN_RIGHT
+            row += 1
     return row
 
 

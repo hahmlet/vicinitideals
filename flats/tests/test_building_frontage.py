@@ -696,3 +696,131 @@ def test_a_through_lots_two_ends_stay_two_streets() -> None:
     chains = street_chains(through)
     assert len(chains) == 2
     assert same_street_groups(chains) == [[0], [1]]
+
+
+# --- the line the widened street leaves (FOLLOWUPS 337) -----------------------
+
+
+def _with_strip(edges, strips):
+    import dataclasses
+
+    return dataclasses.replace(
+        edges,
+        edges=tuple(
+            dataclasses.replace(e, dedication_ft=strips.get(i, 0.0)) for i, e in enumerate(edges.edges)
+        ),
+    )
+
+
+INTERIOR = [(0, 0, 80, 0, F), (80, 0, 80, 120, S), (80, 120, 0, 120, R), (0, 120, 0, 0, S)]
+
+
+def test_the_band_runs_from_the_line_the_widened_street_leaves() -> None:
+    street = _edges(INTERIOR, [0.0])
+    # Milwaukie's band is 30 ft and the widened yard starts 32 ft back.
+    building = box(4, 34, 60, 70)
+    assert building_runs(LOT, street, building, 30.0)[0][0] == 0.0
+    widened = _with_strip(street, {0: 12.0})
+    assert building_runs(LOT, widened, building, 30.0)[0][0] == pytest.approx(70.0, abs=2.0)
+    # Exactly the strip: a building past band and strip together is not counted.
+    assert building_runs(LOT, widened, box(4, 43, 60, 79), 30.0)[0][0] == 0.0
+
+
+def test_a_street_reaches_no_further_for_another_streets_strip() -> None:
+    corner = _edges(
+        [(0, 0, 80, 0, F), (80, 0, 80, 120, SS), (80, 120, 0, 120, R), (0, 120, 0, 0, S)], [0.0, 90.0]
+    )
+    building = box(10, 25, 50, 105)  # 25 ft off the front, 30 ft off the side street
+    front, side = building_runs(LOT, _with_strip(corner, {0: 12.0}), building, 16.0)
+    assert front[0] == pytest.approx(50.0, abs=2.0)
+    assert side[0] == 0.0
+
+
+def test_a_lot_that_widens_behind_the_strip_counts_the_longer_line() -> None:
+    from shapely.geometry import Polygon
+
+    # 60 ft at the street, a foot wider each side for each two feet back: the
+    # line 20 ft in is 80 ft long, so 36 ft of building is 45 percent, not 60.
+    ring = [(0, 0, 60, 0, F), (60, 0, 110, 100, S), (110, 100, -50, 100, R), (-50, 100, 0, 0, S)]
+    lot = Polygon([(x1, y1) for x1, y1, *_ in ring])
+    street = _edges(ring, [0.0])
+    building = box(12, 30, 48, 90)
+    assert building_runs(lot, street, building, 35.0)[0][0] == pytest.approx(60.0, abs=2.0)
+    assert building_runs(lot, _with_strip(street, {0: 20.0}), building, 16.0)[0][0] == pytest.approx(45.0, abs=2.0)
+
+
+def test_only_a_line_the_yards_cut_carries_a_strip() -> None:
+    from flats.fit.frontage import with_strips
+
+    own = _edges(INTERIOR, [0.0])
+    # The far line is a street only in the streets the plan is read against.
+    named = _edges([INTERIOR[0], INTERIOR[1], (80, 120, 0, 120, F), INTERIOR[3]], [0.0])
+    got = with_strips(named, _with_strip(own, {0: 12.0}))
+    assert [e.dedication_ft for e in got.edges] == [12.0, 0.0, 0.0, 0.0]
+    assert [e.cls for e in got.edges] == [e.cls for e in named.edges]
+
+
+def test_the_share_takes_the_strip_only_off_yards_flats_cut(corpus: RuleSet) -> None:
+    import dataclasses
+
+    from flats.ingest.quadfit import _share_streets
+
+    s = _beaverton_lot(corpus, 80.0)
+    assert s.envelope is not None and s.lot.edges is not None
+    lines = s.lot.edges
+    ours = dataclasses.replace(s.envelope, source="flats")
+    quadfits = dataclasses.replace(s.envelope, source="quadfit")
+    widened = corpus.resolve("or/clackamas/milwaukie", "R-MD", ())
+    # A line nobody measured gives up the whole distance to the centre line.
+    front = next(i for i, e in enumerate(lines.edges) if e.cls is F)
+    assert _share_streets(lines, s.lot, widened, ours).edges[front].dedication_ft > 0
+    assert _share_streets(lines, s.lot, widened, quadfits) is lines
+    assert _share_streets(lines, s.lot, widened, None) is lines
+    # A code that states no widening takes no strip.
+    kept = _share_streets(lines, s.lot, s.rules, ours)
+    assert all(not e.dedication_ft for e in kept.edges)
+
+
+def test_a_lot_that_bulges_past_its_street_line_is_looked_at_inward() -> None:
+    from shapely.geometry import Polygon
+
+    # A curved street: the lot goes 3 ft past the straight line at its middle,
+    # so half a foot either side of the line is lot. In either ring direction
+    # the building 20 ft in is seen, 23 ft from the true lot line.
+    lot = Polygon([(0, 0), (20, -3), (60, -3), (80, 0), (80, 120), (0, 120)])
+    building = box(10, 20, 70, 60)
+    ways = [INTERIOR, [(x2, y2, x1, y1, c) for x1, y1, x2, y2, c in reversed(INTERIOR)]]
+    for ring in ways:
+        street = _edges(ring, [0.0])
+        assert building_runs(lot, street, building, 25.0)[0][0] == pytest.approx(75.0, abs=2.0)
+        # The bulge is lot: measured from the true line, 20 ft of band falls short.
+        assert building_runs(lot, street, building, 21.0)[0][0] < 30.0
+
+
+def test_a_lot_that_stops_short_of_its_street_line_is_looked_at_inward() -> None:
+    from shapely.geometry import Polygon
+
+    lot = Polygon([(0, 0), (20, 3), (60, 3), (80, 0), (80, 120), (0, 120)])
+    building = box(10, 20, 70, 60)
+    for ring in (INTERIOR, [(x2, y2, x1, y1, c) for x1, y1, x2, y2, c in reversed(INTERIOR)]):
+        assert building_runs(lot, _edges(ring, [0.0]), building, 21.0)[0][0] == pytest.approx(75.0, abs=2.0)
+
+
+def test_the_share_is_read_on_the_drawing_kept_even_where_no_step_moved_it(corpus: RuleSet) -> None:
+    import dataclasses
+
+    from flats.ingest.quadfit import moved_checked
+
+    s = _beaverton_lot(corpus, 80.0)
+    assert check(s.screening, BUILDING_SHARE).verdict is Verdict.passes
+    # The share was measured on another drawing: the one kept stands a third
+    # of its length along, off the end of the street line.
+    ring = [[x + 40.0, y] for x, y in s.drawing["building"]]
+    off = dataclasses.replace(s, drawing={**s.drawing, "building": ring})
+    policies = {"policy": slack.load_policy(), "relief": relief.load_policy()}
+    read = moved_checked(off, off.drawing, **policies)
+    assert read.facts.building_frontage_pct[0] < 60.0
+    held = check(read.screening, BUILDING_SHARE)
+    assert held is None or held.verdict is not Verdict.passes
+    # The drawing the share was measured on keeps its answer.
+    assert moved_checked(s, s.drawing, **policies).facts.building_frontage_pct == s.facts.building_frontage_pct

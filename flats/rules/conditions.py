@@ -2177,11 +2177,16 @@ _C: tuple[ConditionDef, ...] = (
         "space for cars, people and bicycles (PCC 33.910.030). 33.110.263.C.1 "
         "and 33.120.282.C.1 then limit the lot to a house, an attached house or "
         "a duplex, with or without an ADU: no fourplex. No layer marks a shared "
-        "court. Assumed unknown; answered False only, where no street line of "
-        "the lot is one a private road or drive makes (pdx-gaps-1204).",
+        "court. Assumed unknown; answered False only: where no street line of "
+        "the lot is one a private road or drive makes (pdx-gaps-1204), where "
+        "no land division since shared courts entered the code (2006-01-20) "
+        "reaches the private way, or where the lot's front lot line is "
+        "plainly its public street (FOLLOWUPS 326).",
         evidence=(
             "s4's street_kind_json, RLIS TYPE 1700 / 1800 centrelines "
-            "(flats.ingest.quadfit.observed_shared_court_front)"
+            "(flats.ingest.quadfit.observed_shared_court_front); the county "
+            "surveyor's recorded plats (flats.ingest.shared_court, "
+            "flats/config/shared_court.yaml)"
         ),
         assume=None,
     ),

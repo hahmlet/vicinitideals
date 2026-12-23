@@ -12,8 +12,9 @@ That is what makes comparing ten pod designs cost roughly what comparing one
 costs, and it is why :class:`Fitter` is an object rather than a function.
 
 The margin is a lower bound — see :mod:`flats.fit.raster` for why every rounding
-here shrinks the lot rather than the pod. A miss inside one cell is a
-measurement artifact, and the ``fit_ft`` tolerance in the slack policy exists to
+here shrinks the lot rather than the pod, and :mod:`flats.fit.finer` for a near
+miss measured again on smaller cells. A miss inside one cell is a measurement
+artifact, and the ``fit_ft`` tolerance in the slack policy exists to
 keep it from reading as RED -- since Steph's 2026-09-25 ruling the screen calls
 a fit inside it, either way, GREEN with a ``tight_fit`` flag.
 """
@@ -262,6 +263,22 @@ class Fitter:
         out.ground = self.ground
         out.doors = self.doors
         out._doors_at = {}
+        return out
+
+    def turned(self) -> "Fitter":
+        """This Fitter with every grid half a turn round (:meth:`flats.fit.
+        raster.Grid.turned`), at angles 180 up: the same ground, listed from
+        the other end. The drawing stands a lane that overlaps a side yard on
+        its room's low-column side alone (:func:`flats.fit.draw.draw`,
+        ``lane_overlap_ft``), so here on the lot's other flank: the plan
+        mirrored (FOLLOWUPS 318)."""
+        out = object.__new__(Fitter)
+        out._sweep = Sweep([g.turned() for g in self.grids], self.ground)
+        out.angles = tuple(a + 180.0 for a in self.angles)
+        out.res = self.res
+        out.ground = self.ground
+        out._doors_at = {}
+        out.doors = self.doors
         return out
 
     def facing(self, bearings: Iterable[float], tol_deg: float) -> "Fitter":

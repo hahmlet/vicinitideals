@@ -219,6 +219,7 @@ _LABELS: dict[str, str] = {
     "setback_front_max_ft": "max. front setback",
     "setback_front_max_streets": "which streets the max. front setback reaches",
     "setback_front_max_facade_pct": "facade share within the max. front setback",
+    "setback_front_max_measure": "what the max. front setback is measured to",
     "setback_garage_entrance_ft": "garage entrance setback",
     "setback_rear_ft": "rear setback",
     "setback_side_ft": "interior side setback",
@@ -786,6 +787,22 @@ _F: tuple[FieldDef, ...] = (
         "facing wall is within the maximum and fails one whose nearest point "
         "is beyond it, and holds a wall turned between the two out of GREEN.",
         False,
+    ),
+    FieldDef(
+        "setback_front_max_measure",
+        "enum",
+        "What the code measures the maximum front setback "
+        "(`setback_front_max_ft`) to, where it is not the building's facade "
+        "(FOLLOWUPS 323). `primary_entrance`: a main door (Molalla Table "
+        "17-2.2.040.D, \"At least one primary building entrance shall be built "
+        "no farther from the street right-of-way than the build-to line\"). "
+        "`structure_share`: a share of the building's own ground within the "
+        "yard (Estacada 16.26.040 (C)(1), \"fifty (50) percent of a primary "
+        "structure is placed within the required yard area\"). The screen "
+        "still reads the facade there; a miss is not one it proves or moves "
+        "the building for (flats/ingest/front_max_place.py). Absent, the facade.",
+        False,
+        choices=("primary_entrance", "structure_share"),
     ),
     FieldDef(
         "setback_garage_entrance_ft",
@@ -2603,7 +2620,9 @@ _F: tuple[FieldDef, ...] = (
         "type asks (GREEN only above it) and `building_frontage_min_pct_least` "
         "the lowest (RED only below it). On a lot with more than one street "
         "the code picks the primary frontage (transit, classification), which "
-        "is not held: GREEN needs every street to clear this share.",
+        "is not held: GREEN needs every street to clear this share. On a "
+        "street the code widens, both are measured from the line the widened "
+        "street leaves (:func:`flats.fit.frontage.with_strips`, FOLLOWUPS 337).",
         False,
     ),
     FieldDef(
@@ -3220,6 +3239,7 @@ OPTIONAL_FIELDS: frozenset[str] = frozenset(
         "setback_front_max_ft",
         "setback_front_max_streets",
         "setback_front_max_facade_pct",
+        "setback_front_max_measure",
         "setback_garage_entrance_ft",
         "min_building_separation_ft",
         "min_lot_width_ft",

@@ -224,7 +224,7 @@ async def test_gross_revenue_y0_y1_remain_numeric_seeds(
 
     Legacy layout: Y0+Y1 on the total row stay engine-seeded numerics.
     Consolidated layout: the chain anchors on each bullet's Y1 formula
-    ``=s_rev_<slug>_y1_monthly*12*(1+esc)^(p<n>_pf_stab_month/12)`` whose
+    ``=s_rev_<slug>_y1_monthly*12*(1+esc)^(MAX(p<n>_pf_stab_month-1,0)/12)`` whose
     named cell is a numeric input on Assumptions Block F (Y1 is grown only
     to the first stabilized month; the yearly chain starts at Y2).
     """
@@ -264,8 +264,9 @@ async def test_gross_revenue_y0_y1_remain_numeric_seeds(
         )
         # Stabilized-year basis (Steph 12-21): Y1 is the first stabilized
         # year, so the only growth in it is to the stabilized month; the
-        # year-on-year chain starts at Y2.
-        assert y1.endswith("_pf_stab_month/12)"), (
+        # year-on-year chain starts at Y2. Growth starts after month 1, as
+        # the engine grows it (FOLLOWUPS 324 ruling 4).
+        assert y1.endswith("_pf_stab_month-1,0)/12)"), (
             f"profile={profile}: bullet row {br} Y1 must grow only to the "
             f"stabilized month; got {y1!r}"
         )

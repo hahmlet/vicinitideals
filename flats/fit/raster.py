@@ -10,10 +10,11 @@ the envelope at every angle of the sweep together, and answers for them.
 cell counts as buildable only when all four of its corners are inside the
 envelope, so a cell the boundary clips is discarded even though part of it is
 usable, and a required size rounds *up* to whole cells. The result is that a
-reported fit is real, while a reported miss may be off by up to one cell —
-which is why ``fit_ft`` in ``flats/config/slack.yaml`` carries a tolerance of
-exactly one cell width. That tolerance is what stops the rasterizer from
-inventing REDs; nothing about it can invent a GREEN.
+reported fit is real, while a reported miss may be off by several of these
+roundings together, about three cells on the depth of a court. ``fit_ft`` in
+``flats/config/slack.yaml`` allows one cell width of it, and a near miss is
+measured again on a finer grid (:mod:`flats.fit.finer`). Neither the rounding
+nor the finer grid can invent a GREEN.
 """
 
 from __future__ import annotations
@@ -78,6 +79,19 @@ class Grid:
     @property
     def cols(self) -> int:
         return self.cells.cols
+
+    def turned(self) -> "Grid":
+        """The same cells read half a turn round: this grid at
+        ``angle_deg + 180``, its low column the other flank."""
+        ox, oy = self.origin
+        return Grid(
+            cells=self.cells.turned(),
+            minx=2.0 * ox - (self.minx + self.cols * self.res),
+            miny=2.0 * oy - (self.miny + self.rows * self.res),
+            res=self.res,
+            angle_deg=self.angle_deg + 180.0,
+            origin=self.origin,
+        )
 
     def windows(self, d_cells: int, w_cells: int) -> np.ndarray | None:
         """Which windows of this size are all buildable, by the row and column

@@ -282,17 +282,25 @@ async def test_the_operating_reserve_is_borrowed_in_full_and_handed_back_at_the_
     assert held <= reserve
     # Six months of today's payment (Steph 12-20): the senior bonds pay
     # interest only for their first seven years, so that is the basis, not
-    # the larger payment once principal starts.
+    # the larger payment once principal starts. It counts everything paid
+    # to lenders each month (FOLLOWUPS 324 ruling 5, Steph 12-22): every
+    # scheduled loan's payment and its yearly fees, as month 1 pays them
+    # (nothing is paid in the closing month).
     senior = next(m for m in (await session.execute(select(CapitalModule).where(
         CapitalModule.scenario_id == sid))).scalars() if m.label == "Senior bonds (credit enhanced)")
     interest_monthly = Decimal(str(senior.source["amount"])) * Decimal(str(senior.source["interest_rate_pct"])) / 1200
-    assert abs(reserve - 6 * interest_monthly) <= 1
-    # The cost total the deal reports is unchanged by the deposit.
+    assert rows[0].debt_service == 0
+    month_one = Decimal(str(rows[1].debt_service))
+    assert month_one > interest_monthly
+    assert abs(reserve - 6 * month_one) <= 6
+    # The cost total the deal reports is unchanged by the deposit. What the
+    # sale costs is not a project cost (FOLLOWUPS 324 ruling 3).
     out = (await session.execute(
         select(OperationalOutputs).where(OperationalOutputs.scenario_id == sid))).scalars().first()
     spent = sum((Decimal(str(li.net_amount)) for li in (await session.execute(select(CashFlowLineItem).where(
         CashFlowLineItem.scenario_id == sid, CashFlowLineItem.category == "capital_event"))).scalars()
-        if (li.adjustments or {}).get("direction") == "outflow"), Decimal("0"))
+        if (li.adjustments or {}).get("direction") == "outflow"
+        and (li.adjustments or {}).get("phase") != "exit"), Decimal("0"))
     assert abs(Decimal(str(out.total_project_cost)) - (spent - held)) <= 1
 
 
@@ -493,16 +501,18 @@ async def test_the_senior_bonds_can_be_replaced_when_the_lenders_commitment_ends
     after = await rows()
     sale = after[-1].period
     paid = [Decimal(str(r.debt_service)) for r in after]
-    assert paid[:48] == before[:48]
-    assert all(p > b for p, b in zip(paid[48:sale], before[48:sale]))      # paying down at 6.5% now
+    # Loan month 48 is month 49: loan month 0 is the month after closing
+    # (FOLLOWUPS 324 ruling 1).
+    assert paid[:49] == before[:49]
+    assert all(p > b for p, b in zip(paid[49:sale], before[49:sale]))      # paying down at 6.5% now
 
     items: dict[str, list] = {}
     for li in (await session.execute(select(CashFlowLineItem).where(CashFlowLineItem.scenario_id == sid))).scalars():
         items.setdefault(li.label, []).append((li.period, Decimal(str(li.net_amount))))
-    assert items[f"{label} — replaced by a new loan"] == [(48, par)]
-    assert items[f"{label} — cost of the new loan"] == [(48, Decimal(replaced["cost"]))]
-    assert [p for p, _ in items["Operating Reserve — handed back"]] == [48]
-    assert max(p for p, _ in items[f"{label} — Credit enhancement and servicing"]) == 47
+    assert items[f"{label} — replaced by a new loan"] == [(49, par)]
+    assert items[f"{label} — cost of the new loan"] == [(49, Decimal(replaced["cost"]))]
+    assert [p for p, _ in items["Operating Reserve — handed back"]] == [49]
+    assert max(p for p, _ in items[f"{label} — Credit enhancement and servicing"]) == 48
     payoff = items[f"Loan Payoff Balance — {label}"][0][1]
     assert Decimal("0") < payoff < par                                    # the new loan has paid down
 

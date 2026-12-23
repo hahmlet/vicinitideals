@@ -1,0 +1,18 @@
+{
+ "county": "Malheur",
+ "url": "https://services5.arcgis.com/ZfBm5CKxbEBYLP3J/arcgis/rest/services/County_GIS_Portal_WFL1/FeatureServer/16/query",
+ "printed": "21S46E14CD00800",
+ "where": "MapTaxlot IN ('21S46E14CD00800')",
+ "checked": "2026-12-22",
+ "note": "Recorded from the county's public query endpoint; trimmed to the fields asked.",
+ "response": {
+  "features": [
+   {
+    "attributes": {
+     "SITUSADD": "307 OREGON ST ",
+     "CITY": "ADRIAN"
+    }
+   }
+  ]
+ }
+}

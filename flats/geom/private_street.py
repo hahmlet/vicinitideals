@@ -90,7 +90,7 @@ def applies(layer_id: str | None) -> bool:
     return place_for(layer_id) is not None
 
 
-def _outward(x1: float, y1: float, x2: float, y2: float, lot: Any) -> tuple[float, float] | None:
+def outward(x1: float, y1: float, x2: float, y2: float, lot: Any) -> tuple[float, float] | None:
     from shapely.geometry import Point
 
     n = math.hypot(x2 - x1, y2 - y1)
@@ -117,7 +117,7 @@ def on_parcel(edge: Sequence[Any], lot: Any, tree: Any, polys: Sequence[Any]) ->
     x1, y1, x2, y2 = (float(v) for v in edge[:4])
     if math.hypot(x2 - x1, y2 - y1) < MIN_EDGE_FT or lot is None or lot.is_empty:
         return None
-    out = _outward(x1, y1, x2, y2, lot)
+    out = outward(x1, y1, x2, y2, lot)
     if out is None:
         return None
     ox, oy = out

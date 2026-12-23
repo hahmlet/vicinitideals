@@ -188,6 +188,22 @@ class Settings(BaseSettings):
     anthropic_api_key: str = ""
     om_reader_model: str = "claude-opus-5-5"
     om_reader_effort: str = "medium"
+    # PDF sandbox (app/services/pdf_sandbox.py): every outside PDF (OM email,
+    # upload, county statement) is read in a child process with a memory cap
+    # (Linux address space) and a time limit; a file past either fails alone,
+    # with a note. Measured 2026-12-23 on the 114 real OMs of
+    # om-test-batch-2026-12 (largest 18 MB, longest 51 pages): PDFium reads
+    # (page text + boxes, count, draw a page, first pages, all text) peaked at
+    # 80 MB and 2 s; pdfplumber on 20 pages at 108 MB and 4.3 s; MarkItDown
+    # (whole document) at 840 MB and 29 s on the 51-page OM. The caps are
+    # 10x the memory and 60x the time for PDFium, and about 5x / 10x for
+    # MarkItDown; the address-space cap counts more than memory in use.
+    pdf_read_memory_mb: int = 1024
+    pdf_read_timeout_seconds: float = 120.0
+    pdf_markdown_memory_mb: int = 4096
+    pdf_markdown_timeout_seconds: float = 300.0
+    # Largest reply a child may send back (a page PNG measured 4.7 MB).
+    pdf_read_max_output_mb: int = 64
     # Operator allowed to view/download the email-ingest AI debug log.
     # Unset (default) disables the debug-log routes entirely.
     email_ingest_debug_email: str = ""

@@ -78,6 +78,11 @@ def test_the_step_writes_one_row_per_church_lot(tmp_path: Path) -> None:
 
     assert meta["church"] == 1 and meta["by_how"] == {"point": 1} and meta["sha256"] == "abc"
     assert church.keys(tmp_path / "out") == {("washington", "GRACE")}
+    # The live api container has no parquet reader: the text copy alone must do.
+    whole = church.read(tmp_path / "out").astype(object).fillna("").to_dict("records")
+    (tmp_path / "out" / church.CHURCH).write_bytes(b"unreadable")
+    assert church.read(tmp_path / "out").astype(object).fillna("").to_dict("records") == whole
+    assert whole[0]["name"] == "Grace"
     with pytest.raises(SystemExit, match="osm_worship"):
         church.run(tmp_path / "lots.parquet", tmp_path, tmp_path / "none", log=lambda _m: None)
 

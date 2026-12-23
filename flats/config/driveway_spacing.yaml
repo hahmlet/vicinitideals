@@ -35,6 +35,9 @@
 # alternative", 18.920.030, carried to middle housing by OAR 660-046-0220's
 # same-access-standards rule): an engineer's call, which the flag names.
 #
+# A drive drawn onto a STATE HIGHWAY, in every place, held here or not, is the state's
+# to space: flats/config/state_highways.yaml (FOLLOWUPS 343).
+#
 # NOT HELD: spacing between two driveways on a local street (Clackamas
 # County 25 ft, Tualatin 40 ft on one property, Washington County 10 ft from
 # Point B for separated approaches; Fairview 50 ft, FMC 19.162.020(G)(1);
@@ -98,7 +101,7 @@
 # `county_roads` (Canby): a county road inside the city is read by the
 # county entry `rules_of` too (its map and rules), and a frontage on one
 # takes the stricter answer of the two (blocked over unread over clear).
-# `unlisted_default` (Portland): the code's own class for every street its
+# `unlisted_default` (Portland, Canby): the code's own class for every street its
 # map does not draw; a street the map leaves out takes `rank` where Metro
 # types it a public local street (no OpenStreetMap agreement asked, as the
 # code states the class). Never with `unlisted_quiet`.
@@ -115,6 +118,11 @@
 # reads its dead ends the same way without a `street_end`.
 # `figure_m` / `fail_figure_m` (Multnomah County, FOLLOWUPS 263): a figure
 # the code prints in metres, held as printed and read in feet.
+# `driveway_point: centre` on an intersection rule (FOLLOWUPS 344): the code
+# measures the figure to the driveway's centre (`driveway_quote`, printing
+# `driveway_words`), so a drive with a place on the plan is tested at its
+# centre. Left out, its nearest edge: what most codes here print, and the
+# stricter reading where a code does not say.
 # `private_class` (every entry but Portland; FOLLOWUPS 247(c), lane
 # unread-drive-2, rulings.yaml 2026-12-13-private-road-frontage-read-local,
 # resting on Steph's 2026-09-30-private-roads: a private road is a street for
@@ -167,6 +175,10 @@ jurisdictions:
 
   or/washington/_unincorporated:
     map: street_class_washington
+    # The classes below also rank a corner lot's streets (flats/geom/corner_rank.py, FOLLOWUPS 359).
+    corner_rank:
+      cite: "Washington County CDC 430-84.3 B(4)(c) + 501-8.5 B(3), collector access only for non-residential uses with 150 ft of frontage"
+      quote: or/washington/_unincorporated/cdc.430-84.middle-housing.txt#L229-L245
     private_class: {class: local, ruling: 2026-12-13-private-road-frontage-read-local}
     # FClass2 verbatim (5 Neighborhood Route, 4 Collector, 3 Arterial,
     # 2 Principal Arterial). 1 Freeway and the Proposed codes are unnamed.
@@ -226,6 +238,10 @@ jurisdictions:
 
   or/clackamas/_unincorporated:
     map: street_class_clackamas
+    # The classes below also rank a corner lot's streets (flats/geom/corner_rank.py, FOLLOWUPS 359).
+    corner_rank:
+      cite: "Clackamas ZDO 845.02(C)(3), access only from the street with the lowest functional classification"
+      quote: or/clackamas/_unincorporated/845/845.02.txt#L34
     private_class: {class: local, ruling: 2026-12-13-private-road-frontage-read-local}
     # Class verbatim (the county's road inventory, county roads only). A
     # state highway or city street is not drawn and reads unread unless
@@ -267,6 +283,9 @@ jurisdictions:
         cite: Roadway Standards 220.3 Table 2-1 note **, access placed a minimum of 100 feet from any intersection with an arterial roadway, measured centerline to centerline
         quote: or/clackamas/_unincorporated/roadway.220.txt#L52
         quote_also: or/clackamas/_unincorporated/roadway.220.txt#L29
+        driveway_point: centre
+        driveway_quote: or/clackamas/_unincorporated/roadway.220.txt#L28-L29
+        driveway_words: "from the proposed centerline to the centerline"
       # FOLLOWUPS 303 (lane clack-drive-25, 2026-12-20). Table 2-1's Local and
       # Connector rows print "25**" (#L38-L39), "measured from the proposed
       # centerline to the centerline of an existing access or roadway"
@@ -290,6 +309,9 @@ jurisdictions:
         cite: Roadway Standards 220.3 Table 2-1, minimum access spacing inside the UGB, Connector and Local 25 feet, measured from the proposed centerline to the centerline of an existing access or roadway
         quote: or/clackamas/_unincorporated/roadway.220.txt#L38-L39
         quote_also: or/clackamas/_unincorporated/roadway.220.txt#L28-L29
+        driveway_point: centre
+        driveway_quote: or/clackamas/_unincorporated/roadway.220.txt#L28-L29
+        driveway_words: "from the proposed centerline to the centerline"
     street_end:
       cite: Roadway Standards 220.3 Table 2-1, spacing measured from the proposed centerline to the centerline of an existing access or roadway; note **, access a minimum of 100 feet from any intersection with an arterial roadway
       quote: or/clackamas/_unincorporated/roadway.220.txt#L52
@@ -299,6 +321,10 @@ jurisdictions:
 
   or/clackamas/tualatin:
     map: street_class_tualatin_tsp
+    # The classes below also rank a corner lot's streets (flats/geom/corner_rank.py, FOLLOWUPS 359).
+    corner_rank:
+      cite: "TDC 75.020(1), lots that front on more than one street must locate motor vehicle access on the street with the lower functional classification"
+      quote: or/clackamas/tualatin/75/75.020.txt#L3-L5
     private_class: {class: local, ruling: 2026-12-13-private-road-frontage-read-local}
     # TYPE verbatim. Comprehensive Plan Map 8-1 as Ord. 1451-25 (2025-08-11,
     # the 2045 TSP) amended it, which TDC 75.030(1) names (#L130-L131): the
@@ -357,12 +383,18 @@ jurisdictions:
         cite: TDC 75.030 Table 75-1, Local, Connector and Neighborhood Route 200 feet from an intersection with an Arterial or Collector, centerline to centerline
         quote: or/clackamas/tualatin/75/75.030.txt#L35-L42
         quote_also: or/clackamas/tualatin/75/75.030.txt#L8
+        driveway_point: centre
+        driveway_quote: or/clackamas/tualatin/75/75.030.txt#L8
+        driveway_words: "from centerline of the first access to centerline of the second access"
       - driveway_on: [connector, neighborhood_route]
         cross: [connector, neighborhood_route, local]
         figure_ft: 100
         basis: centreline
         cite: TDC 75.030 Table 75-1, Connector and Neighborhood Route 100 feet from other street intersections, centerline to centerline
         quote: or/clackamas/tualatin/75/75.030.txt#L35-L39
+        driveway_point: centre
+        driveway_quote: or/clackamas/tualatin/75/75.030.txt#L8
+        driveway_words: "from centerline of the first access to centerline of the second access"
     street_end:
       cite: TDC 75.040 (a), intersection and driveway spacing is measured from centerline of the first access to centerline of the second access
       quote: or/clackamas/tualatin/75/75.030.txt#L8
@@ -381,6 +413,10 @@ jurisdictions:
     # does not draw, a private road and a Cornelius Industrial Street (a
     # class no row below names) leave the frontage unread -- no `unlisted`.
     map: street_class_cornelius
+    # The classes below also rank a corner lot's streets (flats/geom/corner_rank.py, FOLLOWUPS 359).
+    corner_rank:
+      cite: "Cornelius CMC 18.20.060 (B)(1), access to individual lots primarily from local streets, none direct to arterials or collectors unless there is no alternative"
+      quote: or/washington/cornelius/18.20/18.20.060.txt#L27-L29
     private_class: {class: local, ruling: 2026-12-13-private-road-frontage-read-local}
     classes:
       Local: local
@@ -388,25 +424,17 @@ jurisdictions:
       Arterial: arterial
       Principal Arterial: arterial
     # The code also spaces driveways from industrial streets (pws.2.streets
-    # L3-L4, L7-L9). The figure bands its Cornelius Industrial Streets on a
-    # raster layer the trace reads only partly (two lines). Coordinator
-    # 2026-11-10, never a false GREEN: a street read local (or Neighborhood
-    # Route) is unread wherever it may be industrial -- any line of it, by
-    # name, within 60 ft of a Cornelius industrial district (M-1 General
-    # Industrial or LI Light Industrial, 18.05.030 L19-L21) on Metro's
-    # zoning map, or of a Cornelius polygon whose code the layer neither
-    # holds nor has ruled on. 60 ft reaches a district line drawn at the
-    # right-of-way edge of an 80 ft street from its centreline, with room;
-    # a frontage or cross street so held takes the strictest reading.
-    industrial_streets:
-      zoning: rlis_zoning_metro
-      city_field: CITY
-      city: Cornelius
-      zones: [M-1, LI]
-      reach_ft: 60
-      cite: Cornelius CMC 18.05.030, the industrial districts M-1 General Industrial and LI Light Industrial; Public Works Standards 2.c.1, driveways held back from the right-of-way of an industrial street
-      quote: or/washington/cornelius/18.05/18.05.030.txt#L19-L21
-      street_quote: or/washington/cornelius/pws.2.streets.txt#L3-L4
+    # L3-L4, L7-L9). Which streets those are is the figure's to say: the TSP
+    # "further classifies collector and local streets in industrial areas" and
+    # shows them on Figure 8-1 (tsp.2020.functional-class L2-L3, L23-L24), as
+    # the light-blue Cornelius Industrial Street band. Read again whole on
+    # 2026-12-22 (FOLLOWUPS 327): the band runs on collectors, spaced here as
+    # an industrial street is (100 ft), and on two local streets, N 7th Ct and
+    # S Kodiak Cir, which the trace marks Industrial and no row above names,
+    # so a frontage or a cross street there stays unread. Until then a local
+    # street was unread wherever its name came within 60 ft of an industrial
+    # district (coordinator 2026-11-10); the figure answers it (rulings.yaml
+    # 2026-12-22-cornelius-industrial-streets-by-figure, coordinator call).
     frontage:
       arterial:
         figure_ft: 100
@@ -462,6 +490,10 @@ jurisdictions:
 
   or/washington/beaverton:
     map: street_class_beaverton
+    # The classes below also rank a corner lot's streets (flats/geom/corner_rank.py, FOLLOWUPS 359).
+    corner_rank:
+      cite: "Beaverton BDC Table 60.05.60.2 S13.b.1, lots with more than one street frontage access the street of lowest functional classification"
+      quote: or/washington/beaverton/60.05/60.05.60.txt#L414-L417
     private_class: {class: local, ruling: 2026-12-13-private-road-frontage-read-local}
     # FUNC_CLASS verbatim (the 2010 TSP's coded domain: 9 Local, 7
     # Neighborhood Route, 5 Collector, 3 Arterial, 2 Principal Arterial;
@@ -682,12 +714,18 @@ jurisdictions:
         cite: Gresham PWS 6.03 B, no new driveway within 100 feet of the curb return of an intersecting Major or Standard Arterial street, measured to the driveway centerline; Table 6.03, Major and Standard Arterial 100 feet residential
         quote: or/multnomah/gresham/pws.6.03-6.04.txt#L24-L28
         quote_also: or/multnomah/gresham/pws.6.03-6.04.txt#L36-L40
+        driveway_point: centre
+        driveway_quote: or/multnomah/gresham/pws.6.03-6.04.txt#L24-L28
+        driveway_words: "measured to the driveway centerline"
       - driveway_on: [local, collector]
         cross: [local, collector, minor_arterial]
         figure_ft: 45
         basis: curb_return
         cite: Gresham PWS Table 6.03, minimum distance from driveway centerline to curb return, residential, 45 feet (Minor Arterial, Collectors, Local, Minor Access Street)
         quote: or/multnomah/gresham/pws.6.03-6.04.txt#L36-L45
+        driveway_point: centre
+        driveway_quote: or/multnomah/gresham/pws.6.03-6.04.txt#L37
+        driveway_words: "Driveway Centerline to Curb Return"
     street_end:
       cite: PWS 6.04 Table, minimum distance from driveway centerline to curb return; PWS curb return radii between intersecting streets
       quote: or/multnomah/gresham/pws.6.03-6.04.txt#L37
@@ -708,6 +746,10 @@ jurisdictions:
 
   or/clackamas/oregon-city:
     map: street_class_oregon_city
+    # The classes below also rank a corner lot's streets (flats/geom/corner_rank.py, FOLLOWUPS 359).
+    corner_rank:
+      cite: "OCMC 16.12.035.H, access from and limited to the road with the lowest classification in the transportation system plan"
+      quote: or/clackamas/oregon-city/16.12/16.12.035.txt#L34-L36
     private_class: {class: local, ruling: 2026-12-13-private-road-frontage-read-local}
     # FunctionalClass verbatim; Expressway, Freeway and the two Unclassified
     # values are left unnamed: unread. The map draws local streets too.
@@ -782,6 +824,10 @@ jurisdictions:
 
   or/clackamas/west-linn:
     map: street_class_west_linn
+    # The classes below also rank a corner lot's streets (flats/geom/corner_rank.py, FOLLOWUPS 359).
+    corner_rank:
+      cite: "West Linn CDC 48.025(B)(5), access first from the street with the lowest classification"
+      quote: or/clackamas/west-linn/48/48.025.txt#L33-L35
     private_class: {class: local, ruling: 2026-12-13-private-road-frontage-read-local}
     # CITYCLASS codes as the map legend decodes them: 9 Local, 7
     # Neighborhood Route, 6 Collector, 5 Minor Arterial, 3 Major Arterial;
@@ -864,6 +910,10 @@ jurisdictions:
 
   or/clackamas/milwaukie:
     map: street_class_milwaukie
+    # The classes below also rank a corner lot's streets (flats/geom/corner_rank.py, FOLLOWUPS 359).
+    corner_rank:
+      cite: "MMC 12.16.040(B)(2), Double Frontage, access first from the street with the lowest classification"
+      quote: or/clackamas/milwaukie/12.16/12.16.040.txt#L34-L37
     private_class: {class: local, ruling: 2026-12-13-private-road-frontage-read-local}
     # RoadwayClassification verbatim; the Proposed values are left unnamed:
     # unread. The map draws local streets too.
@@ -920,6 +970,10 @@ jurisdictions:
 
   or/clackamas/happy-valley:
     map: street_class_happy_valley
+    # The classes below also rank a corner lot's streets (flats/geom/corner_rank.py, FOLLOWUPS 359).
+    corner_rank:
+      cite: "HV LDC 16.44.120.B.4.b.iv, lots with more than one frontage access the street with the lowest TSP classification"
+      quote: or/clackamas/happy-valley/16.44/16.44.120.txt#L195-L197
     private_class: {class: local, ruling: 2026-12-13-private-road-frontage-read-local}
     # 2026-12-04 (flats/new-cards: the TSP card rel16's wider ledger opened).
     # HV LDC 16.44.120.B.4.b.v, among the standards for "Development with
@@ -974,6 +1028,10 @@ jurisdictions:
 
   or/multnomah/fairview:
     map: street_class_fairview
+    # The classes below also rank a corner lot's streets (flats/geom/corner_rank.py, FOLLOWUPS 359).
+    corner_rank:
+      cite: "FMC 19.162.020(5), Double-Frontage Lots, access first from the street with the lowest classification"
+      quote: or/multnomah/fairview/19.162/19.162.020.txt#L87-L90
     private_class: {class: local, ruling: 2026-12-13-private-road-frontage-read-local}
     # FClassification verbatim; Interstate is left unnamed (ODOT, unread).
     # 182 of the Local lines are private roads, read as local streets.
@@ -1097,6 +1155,10 @@ jurisdictions:
 
   or/clackamas/wilsonville:
     map: street_class_wilsonville
+    # The classes below also rank a corner lot's streets (flats/geom/corner_rank.py, FOLLOWUPS 359).
+    corner_rank:
+      cite: "Wilsonville PWS 201.2.23(f), driveways placed first on a lower classification street"
+      quote: or/clackamas/wilsonville/pws.201.2.23.txt#L22-L23
     private_class: {class: local, ruling: 2026-12-13-private-road-frontage-read-local}
     # Functional_Class verbatim (the TSP's four classes). The map draws
     # local streets too; a street it leaves out is unread.
@@ -1180,10 +1242,11 @@ jurisdictions:
     # "All streets not classified as Arterial, Collector, or Neighborhood
     # Routes are classified as Local streets" (L64-L65). The code's row is
     # "Neighborhood/Local" (Table 16.46.30), so a Neighborhood Route is a
-    # local street here. A street the figure does not colour reads local
-    # only where Metro and OpenStreetMap both say so (`unlisted`, the
-    # standing quiet-street rule, as on Tualatin's classified-only map);
-    # any other is unread. OR 99E (the figure's Highway: the TSP leaves its
+    # local street here. A street the figure does not colour is Local by
+    # that same sentence (`unlisted_default`, as Portland's TSP is read;
+    # FOLLOWUPS 327, coordinator call 2026-12-22-canby-uncoloured-street-local)
+    # where Metro types it a public local street: the plan states the class,
+    # so OpenStreetMap is not asked; any other is unread. OR 99E (the figure's Highway: the TSP leaves its
     # class to the state, L7-L9) and a line the trace could not settle
     # (Undrawn) are unread.
     #
@@ -1211,12 +1274,20 @@ jurisdictions:
     # name, within 60 ft of an M-1, M-2 or C-M district on the city's zoning
     # map (C-M, Commercial-Manufacturing, counted: its streets may be).
     map: street_class_canby
+    # The classes below also rank a corner lot's streets (flats/geom/corner_rank.py, FOLLOWUPS 359).
+    corner_rank:
+      cite: "Canby CMC 16.10.070 (B)(9)(c), corner lots may be limited to access from a single street, usually the lower classification street"
+      quote: or/clackamas/canby/cmc.16.10.070.txt#L219
     private_class: {class: local, ruling: 2026-12-13-private-road-frontage-read-local}
     classes:
       Neighborhood Route: local
       Collector: collector
       Arterial: arterial
     unlisted: local
+    unlisted_default:
+      rank: 0
+      cite: Canby Transportation System Plan (May 2026), Local Street, all streets not classified as Arterial, Collector, or Neighborhood Routes are classified as Local streets
+      quote: or/clackamas/canby/tsp.functional-class.txt#L64-L65
     # COUNTY ROADS IN CANBY (coordinator 2026-12-05, FOLLOWUPS 247(c)). A
     # county road inside the city is still a right-of-way "under the
     # jurisdiction of Clackamas County", to which the Roadway Standards
@@ -1341,6 +1412,10 @@ jurisdictions:
     # at 100, so a major-collector frontage reported half its own citation's
     # figure. Each is its own class now (both still barred; no colour moves).
     map: street_class_estacada
+    # The classes below also rank a corner lot's streets (flats/geom/corner_rank.py, FOLLOWUPS 359).
+    corner_rank:
+      cite: "Estacada EMC 16.116.010 (D)(3), the lot's access point shall connect with the road of the lesser classification"
+      quote: or/clackamas/estacada/16.116/16.116.010.txt#L21-L23
     private_class: {class: local, ruling: 2026-12-13-private-road-frontage-read-local}
     classes:
       Local: local
@@ -1505,6 +1580,10 @@ jurisdictions:
     # HELD above); (B)'s engineer approval and (C)'s one access to an
     # arterial or collector reach only frontages already held.
     map: street_class_sandy
+    # The classes below also rank a corner lot's streets (flats/geom/corner_rank.py, FOLLOWUPS 359).
+    corner_rank:
+      cite: "Sandy SDC 17.100.220(D), no access from major arterials, minor arterials or collector streets if access to a local street exists"
+      quote: or/clackamas/sandy/17.100/17.100.220.txt#L18
     private_class: {class: local, ruling: 2026-12-13-private-road-frontage-read-local}
     classes:
       Collector: collector
@@ -1539,6 +1618,9 @@ jurisdictions:
         cite: Sandy SDC Table 17.98.80.A.1, minimum driveway spacing (public street to driveway and driveway to driveway) on a local street 20 feet, measured from center to center of adjacent approaches; TSP 2023 Table 5 leaves the local street to the Development Code
         quote: or/clackamas/sandy/17.98/17.98.80.txt#L7,L11,L13-L14
         quote_also: or/clackamas/sandy/tsp.2023.access-spacing.txt#L13,L19-L20,L26-L34,L48-L52
+        driveway_point: centre
+        driveway_quote: or/clackamas/sandy/17.98/17.98.80.txt#L14
+        driveway_words: "measured from center to center of adjacent approaches"
       # SDC 17.98.100 E (lane drive-grade, 2026-12-10, from the card-readings
       # work order): "The nearest edge of a driveway approach shall be located
       # a minimum of 15 feet from the point of curvature or tangency of the
@@ -1616,6 +1698,10 @@ jurisdictions:
     # an unread one), so this entry can now open a lot as well as hold one.
     # H's adjustments are the city's call the flag names.
     map: street_class_molalla
+    # The classes below also rank a corner lot's streets (flats/geom/corner_rank.py, FOLLOWUPS 359).
+    corner_rank:
+      cite: "Molalla MDC 17-3.3.030 C, where practicable access shall be taken first from a lower classification street"
+      quote: or/clackamas/molalla/17-3.3/17-3.3.030.txt#L23
     classes:
       Local: local
       Neighborhood Street: neighborhood_collector
@@ -1721,6 +1807,10 @@ jurisdictions:
     # collector frontages only, barred whatever E discounts: a commercial or
     # multi-family neighbour's curb cut still counts, and none is mapped).
     map: street_class_forest_grove
+    # The classes below also rank a corner lot's streets (flats/geom/corner_rank.py, FOLLOWUPS 359).
+    corner_rank:
+      cite: "Forest Grove FGDC 17.8.610 Q.5, primary access should be from the lower classification street"
+      quote: or/washington/forest-grove/17.8/17.8.610.txt#L167
     private_class: {class: local, ruling: 2026-12-13-private-road-frontage-read-local}
     map_ruling: 2026-10-09-quiet-street-both-agree
     classes:
@@ -1785,6 +1875,10 @@ jurisdictions:
     # a local street's approaches to them. The stored standards are a
     # second-hand copy (hillsboro.yaml `code:` dcs.230.6.driveways).
     map: street_class_hillsboro
+    # The classes below also rank a corner lot's streets (flats/geom/corner_rank.py, FOLLOWUPS 359).
+    corner_rank:
+      cite: "Hillsboro CDC 12.50.715 C.2.c.i, access from the street of lowest functional classification"
+      quote: or/washington/hillsboro/12.50/12.50.715.txt#L16-L18
     private_class: {class: local, ruling: 2026-12-13-private-road-frontage-read-local}
     classes:
       Local: local
@@ -1934,6 +2028,10 @@ jurisdictions:
     # Traffic Access and Neighborhood Collector share a Table 1 row (#L56)
     # and are one word here.
     map: street_class_portland
+    # The classes below also rank a corner lot's streets (flats/geom/corner_rank.py, FOLLOWUPS 359).
+    corner_rank:
+      cite: "PBOT TRN-10.40 D.6, for any site with more than one frontage driveway access only from the street with the lowest traffic classification per the adopted Transportation System Plan"
+      quote: or/multnomah/portland/trn-10.40.txt#L78
     classes:
       LS: local_service
       TA: traffic_access_neighborhood_collector
@@ -2236,6 +2334,10 @@ jurisdictions:
     # local-street spacing between two separated approaches (the pod takes
     # one; see NOT HELD above).
     map: street_class_troutdale
+    # The classes below also rank a corner lot's streets (flats/geom/corner_rank.py, FOLLOWUPS 359).
+    corner_rank:
+      cite: "TDC 8.120.C.5.c.i, lots or parcels with more than one frontage must access the street with the lowest transportation classification for vehicle traffic"
+      quote: or/multnomah/troutdale/8/8.120.txt#L71
     private_class: {class: local, ruling: 2026-12-13-private-road-frontage-read-local}
     classes:
       Local: local

@@ -1,0 +1,19 @@
+{
+ "county": "Josephine",
+ "url": "https://gis.co.josephine.or.us/arcgis/rest/services/Assessor/Assessor_Taxlots/MapServer/0/query",
+ "printed": "36-05-08-BA-00403",
+ "where": "MapNum IN ('360508BA000403','360508BA00403')",
+ "checked": "2026-12-22",
+ "note": "Recorded from the county's public query endpoint; trimmed to the fields asked.",
+ "response": {
+  "features": [
+   {
+    "attributes": {
+     "SITUS": "1995 NE 6TH ST",
+     "SITUS_CITY": "GRANTS PASS",
+     "SITUS_ZIP": "97526"
+    }
+   }
+  ]
+ }
+}

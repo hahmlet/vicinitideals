@@ -65,6 +65,12 @@ BEHIND_TOL_FT = 0.5
 VERIFY_MAX = 6
 #: Placements listed per angle (the listing is thinned evenly).
 LISTED_MAX = 200
+#: Places near one street with no drive proven to them before the search
+#: there stops.
+BARRED_MAX = 60
+#: Angles listed toward a named street, nearest square to it first: a building
+#: standing within a maximum of 10 to 20 ft of it stands along it or end on.
+TOWARD_ANGLES = 3
 
 
 def _interior(edge: Edge, streets: frozenset[tuple[float, float, float, float]]) -> bool:
@@ -281,7 +287,15 @@ def stood_elsewhere(
     court_anywhere: bool = False,
     keep_max: int | None = None,
     side_fed: bool = False,
+    across: bool = False,
+    way_in: Callable[[Any, dict[str, Any]], bool] | None = None,
+    toward: tuple[Sequence[tuple[float, float, float, float]], float] | None = None,
+    seen: list[Any] | None = None,
     given: Sequence[tuple[Any, dict[str, Any]]] | None = None,
+    take: Callable[[Any], bool] | None = None,
+    verify_max: int = VERIFY_MAX,
+    accept: Callable[[Any, Any], bool] | None = None,
+    sweep: bool = False,
 ) -> Any | None:
     """The plan stood at another placement the fit lists, one ``keep`` takes
     (``keep(at, drawn)``: ``s`` at the listed angle, and the drawing there),
@@ -306,23 +320,55 @@ def stood_elsewhere(
     step over the band a few feet off a side line), and then with the
     placements whose court stands in a yard too. The court finally drawn is
     read by :func:`flats.ingest.quadfit.court_yard_checked` either way.
+    ``across`` asks for the second of those listings, never the third.
+
+    ``way_in`` is the caller's own proof that a court no lane and no side
+    street feeds is reached where it is drawn (a court off a rear alley:
+    :mod:`flats.ingest.court_spot`); where given it takes the place of the
+    drive's.
 
     ``keep`` is asked nearest the street first, only as far down the listing
     as the verifying needs; ``keep_max`` bounds how many placements it is
     asked of in a listing, for a ``keep`` that reads the ground
     (:mod:`flats.ingest.passing_plan`). None asks every one.
 
+    ``toward`` names some of the front lines and how far from them the
+    building may stand (feet): only places that near them are listed, each
+    with its building toward them and its court behind, whichever street the
+    drive comes off (:func:`flats.ingest.quadfit.front_max_placed`). ``seen``
+    collects every place kept that then failed the chain, and None where the
+    listing was left with places not asked.
+
     ``given``: the placements to try, ``(at, drawn)`` in the order to try
     them, where the caller has listed its own
     (:func:`flats.ingest.quadfit._stood_nearby`); nothing is listed here.
+    ``sweep`` lists the window nearest the street at every cell across too.
+    ``accept``: what a placement of those must be, ``accept(s, cand)``, in
+    place of no worse than ``s`` in anything; every one of ``given`` is then
+    put through the chain until one is. It reads the drive to the street
+    itself (:func:`flats.ingest.quadfit._still_passes`).
+
+    ``take`` is asked of the plan once it is screened at its new spot, before
+    it is taken, and ``verify_max`` how many are screened in a listing
+    (:mod:`flats.ingest.all_holds`).
 
     A placement that gives up a drive gap ``s``'s drawing keeps
     (:func:`flats.ingest.quadfit.drive_gap_kept`, a check only the end of the
     chain colours) is taken only where no other is, whatever ``keep`` asks
     (FOLLOWUPS 319)."""
+    from flats.ingest import drive_elsewhere
+
+    # Inside the drive's own search, no step stands the plan where its drive
+    # does not stand (FOLLOWUPS 318); elsewhere ``keep`` as it came.
+    keep = drive_elsewhere.keeping(keep, s, lot)
     passes = ((False, False), (False, True), (True, True)) if court_anywhere else ((False, False),)
+    if (across or sweep) and not court_anywhere:
+        passes = ((False, False), (False, True))
     if given is not None:
         passes = passes[:1]
+    elif toward is not None:
+        # One listing of every place there, the courts clear of the yards first.
+        passes = passes[-1:]
     from flats.ingest import quadfit as q
 
     refused = False
@@ -335,17 +381,29 @@ def stood_elsewhere(
         return ok
 
     held = q.drive_gap_kept(s, s.drawing) is True
+    # A plan whose own lane does not run straight to the street is reached
+    # another way (its court's end on the street): a placement of it whose lane
+    # does is looked for first, then, for an ``accept`` that reads the drive
+    # itself, one reached as the plan is.
+    street = q._street_lines(lot)
+    ways = (False,)
+    if accept is not None and (s.drawing or {}).get("lane") and street and not _way_in(s.drawing, s, street):
+        ways = (False, True)
     for ask in (holds, keep) if held else (keep,):
         if held and ask is keep and not refused:
             break  # the same placements again: none was refused for its gap
-        for anywhere, sweep in passes:
-            got = _stood_listed(
-                s, lot, fitter, terrain, ask, rules=rules, policy=policy, relief=relief,
-                step_deg=step_deg, roads=roads, court_anywhere=anywhere, across_sweep=sweep,
-                keep_max=keep_max, side_fed=side_fed, given=given,
-            )
-            if got is not None:
-                return got
+        for other_way in ways:
+            for anywhere, across_sweep in passes:
+                got = _stood_listed(
+                    s, lot, fitter, terrain, ask, rules=rules, policy=policy, relief=relief,
+                    step_deg=step_deg, roads=roads, court_anywhere=anywhere,
+                    across_sweep=across_sweep, keep_max=keep_max, side_fed=side_fed,
+                    way_in=way_in, toward=toward, seen=seen, given=given, accept=accept,
+                    other_way=other_way,
+                    take=take, verify_max=verify_max,
+                )
+                if got is not None:
+                    return got
     return None
 
 
@@ -368,6 +426,30 @@ def _runs_in(drawn: dict[str, Any], s: Any, street: Sequence[Any]) -> bool:
     )
 
 
+def _toward_angles(s: Any, fitter: Any, lines: Sequence[tuple[float, float, float, float]]) -> list[float]:
+    """The angles nearest square to the street ``lines`` (its longest), of
+    those the fit holds, at most :data:`TOWARD_ANGLES`; the plan's own first
+    where two are as near."""
+    x1, y1, x2, y2 = max(lines, key=lambda r: math.hypot(r[2] - r[0], r[3] - r[1]))
+    way = math.degrees(math.atan2(y2 - y1, x2 - x1))
+    own = s.fit.angle_deg
+
+    def off(angle: float) -> float:
+        d = (angle - way) % 90.0
+        return round(min(d, 90.0 - d), 3)
+
+    held = dict.fromkeys([own, *(g.angle_deg for g in fitter.grids)])
+    return sorted(held, key=lambda a: (off(a), a != own, a))[:TOWARD_ANGLES]
+
+
+def _way_in(drawn: dict[str, Any], s: Any, street: Sequence[Any]) -> bool:
+    """Whether ``drawn``'s lane has a sound way in from the street, read
+    either way (:func:`flats.ingest.side_drive.with_way_in`, :func:`_runs_in`)."""
+    from flats.ingest import side_drive
+
+    return side_drive.with_way_in(drawn, s, street) is not None or _runs_in(drawn, s, street)
+
+
 def _stood_listed(
     s: Any,
     lot: Any,
@@ -384,7 +466,14 @@ def _stood_listed(
     across_sweep: bool,
     keep_max: int | None = None,
     side_fed: bool = False,
+    way_in: Callable[[Any, dict[str, Any]], bool] | None = None,
+    toward: tuple[Sequence[tuple[float, float, float, float]], float] | None = None,
+    seen: list[Any] | None = None,
     given: Sequence[tuple[Any, dict[str, Any]]] | None = None,
+    take: Callable[[Any], bool] | None = None,
+    verify_max: int = VERIFY_MAX,
+    accept: Callable[[Any, Any], bool] | None = None,
+    other_way: bool = False,
 ) -> Any | None:
     """:func:`stood_elsewhere` over one listing: the clear courts only, or
     (``court_anywhere``) every court; the lattice, or (``across_sweep``) it
@@ -398,21 +487,26 @@ def _stood_listed(
     drawing = s.drawing or {}
     if not (drawing.get("fits") and not drawing.get("tight")):
         return None
-    if not (drawing.get("lane") or side_fed) or not side_drive.moves(s):
+    if way_in is None and (not (drawing.get("lane") or side_fed) or not side_drive.moves(s)):
         return None
     street = q._street_lines(lot)
     if not street:
         return None
-    cap = flatter._max_front_ft(s, street)
-    lines = MultiLineString([[(x1, y1), (x2, y2)] for x1, y1, x2, y2 in street])
+    named = None if toward is None else tuple(toward[0])
+    near = street if named is None else named
+    cap = flatter._max_front_ft(s, street) if toward is None else toward[1]
+    lines = MultiLineString([[(x1, y1), (x2, y2)] for x1, y1, x2, y2 in near])
 
-    found: list[tuple[float, float, Any, Any]] = []
-    for angle in flatter._angles(s, fitter) if given is None else ():
+    found: list[tuple[Any, ...]] = []
+    angles = () if given is not None else (
+        flatter._angles(s, fitter) if named is None else _toward_angles(s, fitter, named)
+    )
+    for angle in angles:
         at = dataclasses.replace(s, fit=dataclasses.replace(s.fit, angle_deg=angle))
         listing: list[Any] = []
         listed_cap = cap + flatter.FRONT_TOL_FT if across_sweep and cap is not None else cap
         q.drawing_for(
-            at, fitter, listing=listing, max_front_ft=listed_cap,
+            at, fitter, street=named, listing=listing, max_front_ft=listed_cap,
             include_frontmost=cap is not None, court_anywhere=court_anywhere,
             across_sweep=across_sweep,
         )
@@ -420,7 +514,7 @@ def _stood_listed(
             step = (len(listing) - 1) / (LISTED_MAX - 1)
             listing = [listing[round(i * step)] for i in range(LISTED_MAX)]
         for where in listing:
-            drawn = q.drawing_for(at, fitter, where=where)
+            drawn = q.drawing_for(at, fitter, street=named, where=where)
             if not drawn or not drawn.get("fits") or drawn.get("tight"):
                 continue
             ring = drawn.get("building")
@@ -429,21 +523,31 @@ def _stood_listed(
             front = Polygon(ring).distance(lines)
             if cap is not None and front > cap + flatter.FRONT_TOL_FT:
                 continue
-            found.append((front, angle, at, drawn))
-    found.sort(key=lambda r: (r[0], r[1]))
+            yard = toward is not None and q.court_in_front_yard(at, drawn)
+            found.append((yard, front, angle, at, drawn))
+    found.sort(key=lambda r: r[:3])
     if given is not None:
-        found = [(0.0, 0.0, at, drawn) for at, drawn in given]
-    # ``keep`` asked in the listing's order, only until VERIFY_MAX are kept:
+        found = [(False, 0.0, 0.0, at, drawn) for at, drawn in given]
+    # ``keep`` asked in the listing's order, only until ``verify_max`` are kept:
     # the same placements, in the same order, as asking it of every one.
-    asked = kept = 0
-    for _, _, at, drawn in found:
-        if kept >= VERIFY_MAX or (keep_max is not None and asked >= keep_max):
+    asked = kept = barred = 0
+    site = side_drive.Site(s)
+    for *_, at, drawn in found:
+        if (accept is None and kept >= verify_max) or (keep_max is not None and asked >= keep_max) or (
+            toward is not None and barred >= BARRED_MAX
+        ):
+            if seen is not None:
+                seen.append(None)
             break
         # A side street's drive is proven first: quick next to ``keep``, which
         # then reads the plan with its drive.
-        if not drawn.get("lane"):
-            proven = side_drive.with_way_in(drawn, at, street)
+        if way_in is not None:
+            if not way_in(at, drawn):
+                continue
+        elif not drawn.get("lane"):
+            proven = side_drive.with_way_in(drawn, at, street, site)
             if proven is None:
+                barred += 1
                 continue
             drawn = proven
         asked += 1
@@ -452,54 +556,92 @@ def _stood_listed(
         kept += 1
         if (
             drawn.get("lane")
+            and not other_way
             and side_drive.with_way_in(drawn, at, street) is None
             and not (given is not None and _runs_in(drawn, at, street))
         ):
             continue
+        cand = restood(
+            s, at, drawn, lot, terrain, rules=rules, policy=policy, relief=relief,
+            step_deg=step_deg, roads=roads, seen=seen, accept=accept,
+        )
+        if cand is not None and (take is None or take(cand)):
+            return cand
+    return None
+
+
+def restood(
+    s: Any,
+    at: Any,
+    drawn: dict[str, Any],
+    lot: Any,
+    terrain: Any,
+    *,
+    rules: Any,
+    policy: Any,
+    relief: Any,
+    step_deg: float,
+    roads: Any,
+    also: dict[str, Any] | None = None,
+    seen: list[Any] | None = None,
+    accept: Callable[[Any, Any], bool] | None = None,
+) -> Any | None:
+    """``s``'s plan stood as ``drawn`` (``at``: ``s`` at that placement's
+    angle), through the whole chain again: screened, its fire route and its
+    ground measured where it now stands. None where it is worse than ``s`` in
+    anything (:func:`flats.ingest.flatter._no_worse`), and then ``seen``
+    collects it. ``also`` is what else the caller measured on the drawing;
+    ``accept(s, cand)`` is what it must be in place of no worse than ``s``."""
+    from flats.ingest import flatter, side_drive
+    from flats.ingest import quadfit as q
+
+    facts = dataclasses.replace(
+        s.facts,
+        side_court_moved=s.facts.side_court_moved or side_drive.KEY in drawn,
+        fire_route_ft=None,
+        fire_route_tried=False,
+        fire_route_curb_ft=None,
+        fire_route_freed_ft=None,
+        fire_route_row_ft=None,
+        fire_route_wide_ft=None,
+        fire_wide_gap_ft=None,
+        fire_on_state_road=False,
+        fire_road_unclear=False,
+        fire_route_unclear_ft=None,
+        site_grade_pct=None,
+        site_grade_source=None,
+        site_grade_tried=False,
+        drive_grade_pct=None,
+        drive_grade_tried=False,
+        drive_profile=None,
+        drive_cross_pct=None,
+        **(also or {}),
+    )
+    if facts.front_max_tried:
         facts = dataclasses.replace(
-            s.facts,
-            side_court_moved=s.facts.side_court_moved or side_drive.KEY in drawn,
-            fire_route_ft=None,
-            fire_route_tried=False,
-            fire_route_curb_ft=None,
-            fire_route_freed_ft=None,
-            fire_route_row_ft=None,
-            fire_route_wide_ft=None,
-            fire_wide_gap_ft=None,
-            fire_on_state_road=False,
-            fire_road_unclear=False,
-            fire_route_unclear_ft=None,
-            site_grade_pct=None,
-            site_grade_source=None,
-            site_grade_tried=False,
-            drive_grade_pct=None,
-            drive_grade_tried=False,
-            drive_profile=None,
-            drive_cross_pct=None,
+            facts,
+            front_max_streets=q.front_max_streets(dataclasses.replace(at, drawing=drawn)),
         )
-        if facts.front_max_tried:
-            facts = dataclasses.replace(
-                facts,
-                front_max_streets=q.front_max_streets(dataclasses.replace(at, drawing=drawn)),
-            )
-        # What the parking faces and which street the drive crosses, there.
-        facts = q.kept_facts(dataclasses.replace(s, drawing=drawn, facts=facts))
-        result = q.screen(
-            s.rules, facts, s.design, s.fit, policy=policy, relief=relief, config=s.config
-        )
-        shadow = q._if_signed(
-            s.rules, facts, s.design, s.fit, result, policy=policy, relief=relief, config=s.config
-        )
-        cand = dataclasses.replace(
-            at, fit=s.fit, drawing=drawn, facts=facts, screening=result, signed=shadow
-        )
-        cand = q.fire_checked(cand, lot, roads, policy=policy, relief=relief, fitter=None)
-        cand = q.slope_checked(
-            cand, lot, terrain, rules=rules, policy=policy, relief=relief, step_deg=step_deg,
-            roads=roads,
-        )
-        if flatter._no_worse(s, cand):
-            return dataclasses.replace(cand, room=s.room)
+    # What the parking faces and which street the drive crosses, there.
+    facts = q.kept_facts(dataclasses.replace(s, drawing=drawn, facts=facts))
+    result = q.screen(
+        s.rules, facts, s.design, s.fit, policy=policy, relief=relief, config=s.config
+    )
+    shadow = q._if_signed(
+        s.rules, facts, s.design, s.fit, result, policy=policy, relief=relief, config=s.config
+    )
+    cand = dataclasses.replace(
+        at, fit=s.fit, drawing=drawn, facts=facts, screening=result, signed=shadow
+    )
+    cand = q.fire_checked(cand, lot, roads, policy=policy, relief=relief, fitter=None)
+    cand = q.slope_checked(
+        cand, lot, terrain, rules=rules, policy=policy, relief=relief, step_deg=step_deg,
+        roads=roads,
+    )
+    if (accept or flatter._no_worse)(s, cand):
+        return dataclasses.replace(cand, room=s.room)
+    if seen is not None:
+        seen.append(cand)
     return None
 
 

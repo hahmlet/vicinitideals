@@ -2690,6 +2690,85 @@ code:
   url: https://dochub.clackamas.us/documents/drupal/2d34b4ce-c522-41a2-96a1-e194fde00d58
   title: Clackamas County Roadway Standard Drawing P200 - Parking and Aisle Layout Details (8.5' x 16')
   allow_thin: true
+# DRIVEWAY WIDTH, stored 2026-12-23 (lane clackamas-approach-350) and encoding
+# nothing: which width a fourplex owes waits on a ruling. Section 230 is the
+# residential driveway (12 to 35 ft), 330 the commercial, industrial and
+# multifamily one (28 ft), and Drawing R100 the private drive from the road to
+# the building, whose table steps from 12 ft at 1-3 units to 20 ft at 4+. The
+# last two entries are the county's own words on the question, cut to the
+# passage: a hearings officer applying R100 to private roads, and staff saying
+# the Standards would need amending for middle housing.
+# The driveway's 2 ft off the property line (D600, D650, and D400 note 3) is
+# held in flats/config/driveway_lot_line.yaml (FOLLOWUPS 354).
+- id: roadway.230
+  url: https://www.clackamas.us/engineering/roadway230
+  title: Clackamas County Roadway Standards Section 230 - Residential, Agricultural and Logging Driveway Design
+  start: "230.1 General"
+  end: "A part of the Roadway Standards"
+  allow_thin: true
+- id: roadway.330
+  url: https://www.clackamas.us/engineering/roadway330
+  title: Clackamas County Roadway Standards Section 330 - Commercial, Industrial and Multifamily Driveways
+  start: "All driveways shall meet ADA"
+  end: "A part of the Roadway Standards"
+  allow_thin: true
+- id: roadway.definitions
+  url: https://www.clackamas.us/engineering/roadway-standards-definitions
+  title: Clackamas County Roadway Standards - Definitions
+  start: "ADA standards:"
+  end: "A part of the Roadway Standards"
+  allow_thin: true
+- id: roadway.r100
+  url: https://dochub.clackamas.us/documents/drupal/bfdda5f1-aa52-4e6a-8264-6d6d130f79bd
+  title: Clackamas County Roadway Standard Drawing R100 - Private Roads and Driveways Minimum Standards
+  allow_thin: true
+- id: roadway.d400
+  url: https://dochub.clackamas.us/documents/drupal/703bf484-696c-4368-b24c-594bcb3d0893
+  title: Clackamas County Roadway Standard Drawing D400 - Standard Driveway Entry onto Unpaved County Roads
+  allow_thin: true
+- id: roadway.d500
+  url: https://dochub.clackamas.us/documents/drupal/b9a93f84-d5e1-44e6-97fe-fa4eca6a927f
+  title: Clackamas County Roadway Standard Drawing D500 - Standard Driveway Entry onto Paved County Roads with No Curbs
+  allow_thin: true
+- id: roadway.d600
+  url: https://dochub.clackamas.us/documents/drupal/5f535d92-d433-4184-b44a-d113f57b64d0
+  title: Clackamas County Roadway Standard Drawing D600 - Standard Driveway to Curbed County Roads with No Landscape Strip
+  allow_thin: true
+- id: roadway.d650
+  url: https://dochub.clackamas.us/documents/drupal/bcb14fe2-56fe-49ce-9e30-577f72883d84
+  title: Clackamas County Roadway Standard Drawing D650 - Standard Driveway to Curbed County Roads with Landscape Strip
+  allow_thin: true
+- id: roadway.entrance-permit-matrix
+  url: https://dochub.clackamas.us/documents/drupal/11ca3e63-b39b-49a9-982d-6b16bd0e4df8
+  title: Clackamas County Entrance Permit Matrix, adopted August 26, 2026
+  allow_thin: true
+- id: roadway.z0489-23-sl.private-roads
+  url: https://dochub.clackamas.us/documents/drupal/3a27a9e8-cba7-4a19-b7aa-b311ff396702
+  title: Clackamas County Hearings Officer Final Order Z0489-23-SL (Monroe Park), finding on private roads
+  start: "The proposed subdivision includes proposed private streets B, C, D"
+  end: "1007.04"
+  allow_thin: true
+- id: zdo282.pc-2022-01-24.driveways
+  url: https://dochub.clackamas.us/documents/drupal/1538084a-272a-4242-9766-091638582c5f
+  title: Clackamas County ZDO-282 staff memo, Planning Commission 2022-01-24, triplex and quadplex standards
+  start: "standards originated from"
+  end: "Cottage cluster standards"
+  allow_thin: true
+# IS A DRIVEWAY A "STRUCTURE"? Two passages from the Tylka appeals, both on a
+# gravel drive under this county's ZDO 202 definition: the county's hearings
+# officer said no (1990), LUBA said it may be (1998). Neither decided it.
+- id: luba.90-099.tylka-gravel-drive
+  url: https://www.oregon.gov/luba/Docs/Opinions/1990/11-90/90099.pdf
+  title: Tylka v. Clackamas County, LUBA No. 90-099 (1990), the hearings officer's determination on a gravel drive
+  start: "holding public hearings, the hearings officer"
+  end: "The applicant filled, graded"
+  allow_thin: true
+- id: luba.97-040.tylka-structure
+  url: https://www.oregon.gov/luba/Docs/Opinions/1998/01-98/97040.pdf
+  title: Tylka v. Clackamas County, 34 Or LUBA 14 (1998), LUBA No. 97-040, what is a structure under ZDO 202
+  start: "Petitioners argue that the county erred in finding that"
+  end: "The second assignment of error is denied"
+  allow_thin: true
 # The September 2026 county map carried thirty zone codes this layer did not
 # hold, and Steph's ruling (2026-09-20) is that every one is read once, its
 # reason written down, and never shown again. Eight sections below hold the
@@ -2851,7 +2930,11 @@ code:
 #        (709.02(2), #L9-L19; measured from the delineated edge, #L30-L32)
 #        are held the same way, 200 ft around DSL's local inventory and the
 #        NWI (clackamas_wqra_lwi, clackamas_wqra_nwi), every one read as
-#        primary. YELLOW only; never a carve.
+#        primary. YELLOW only; never a carve. In the Oak Lodge district the
+#        slope is read off the 1 m ground model toward each lot, and a lot
+#        clear of the measured corridor is let go (FOLLOWUPS 349, 2026-12-23,
+#        flats/ingest/stream_corridor.py); inside CCSD No. 1, which 709.02
+#        leaves out (#L7), the district's own 200 ft verification keeps the flag.
 #   1002 Protection of Natural Features. 1002.01 (slopes of 20 percent or
 #        more, coverage and grading held to 30 percent of that ground,
 #        1002.01.txt#L7-L9) is met by the screen's own slope rule, which takes

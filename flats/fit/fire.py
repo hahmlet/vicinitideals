@@ -41,6 +41,7 @@ from __future__ import annotations
 
 import heapq
 import math
+from functools import cached_property
 from pathlib import Path
 from typing import TYPE_CHECKING, Callable, Sequence
 
@@ -278,12 +279,65 @@ def _bends(geom: BaseGeometry) -> np.ndarray:
     return np.asarray(pts, dtype=float).reshape(-1, 2)
 
 
-def _open(a: np.ndarray, b: np.ndarray, lot: BaseGeometry, inside: BaseGeometry) -> np.ndarray:
-    """Which of the straight lines a[i] -> b[i] a hose can lie along."""
-    if not len(a):
-        return np.zeros(0, dtype=bool)
-    segs = shapely.linestrings(np.stack([a, b], axis=1))
-    return shapely.covers(lot, segs) & ~shapely.intersects(segs, inside)
+def _lines(a: np.ndarray, b: np.ndarray) -> np.ndarray:
+    return shapely.linestrings(np.stack([a, b], axis=1))
+
+
+def _fresh(points: np.ndarray, start: int) -> np.ndarray:
+    """Which of ``points[start:]`` are none of the points before them."""
+    held = set(map(tuple, points[:start].tolist()))
+    out = np.zeros(len(points) - start, dtype=bool)
+    for i, point in enumerate(map(tuple, points[start:].tolist())):
+        out[i] = point not in held
+        held.add(point)
+    return out
+
+
+def _clear(a: np.ndarray, b: np.ndarray, on_lot: np.ndarray, inside: BaseGeometry) -> tuple[np.ndarray, np.ndarray]:
+    """The pairs of ``on_lot`` whose straight line keeps out of the building."""
+    ai, bi = np.nonzero(on_lot)
+    if not len(ai):
+        return ai, bi
+    clear = ~shapely.intersects(_lines(a[ai], b[bi]), inside)
+    return ai[clear], bi[clear]
+
+
+class HoseGround:
+    """What :func:`route_ft` reads of a lot and its street lines before any
+    building stands on it: the ground a hose may lie on, the lot's inward
+    corners, and which straight lines between those and the street points stay
+    on the lot. One lot is measured for hundreds of plans, and a lot with
+    many corners spent nearly all of its screen working these out again."""
+
+    def __init__(self, lot: BaseGeometry, streets: Sequence[tuple[float, float, float, float]]) -> None:
+        if len(_corners(lot)) > MAX_LOT_CORNERS:
+            lot = lot.simplify(SIMPLIFY_FT, preserve_topology=True)
+        self.bends = _bends(lot)
+        self.sources = _sources(streets)
+        self._free = lot.buffer(ON_LOT_FT)
+        shapely.prepare(self._free)
+
+    def on_lot(self, a: np.ndarray, b: np.ndarray) -> np.ndarray:
+        """Which of the straight lines from each of ``a`` to each of ``b``
+        stay on the lot, ``(a, b)``."""
+        ai, bi = np.repeat(np.arange(len(a)), len(b)), np.tile(np.arange(len(b)), len(a))
+        return self._stays(a[ai], b[bi]).reshape(len(a), len(b))
+
+    def _stays(self, a: np.ndarray, b: np.ndarray) -> np.ndarray:
+        return shapely.covers(self._free, _lines(a, b)) if len(a) else np.zeros(0, dtype=bool)
+
+    @cached_property
+    def from_street(self) -> np.ndarray:
+        """Street points to the lot's corners, ``(sources, bends)``."""
+        return self.on_lot(self.sources, self.bends)
+
+    @cached_property
+    def between(self) -> np.ndarray:
+        """Corner to corner, once each way, ``(bends, bends)``."""
+        out = np.zeros((len(self.bends), len(self.bends)), dtype=bool)
+        ai, bi = np.triu_indices(len(self.bends), k=1)
+        out[ai, bi] = self._stays(self.bends[ai], self.bends[bi])
+        return out
 
 
 def route_ft(
@@ -291,41 +345,48 @@ def route_ft(
     lot: BaseGeometry,
     streets: Sequence[tuple[float, float, float, float]],
     offset: Callable[[np.ndarray], np.ndarray] | None = None,
+    ground: HoseGround | None = None,
 ) -> float | None:
     """The length of a route from the street to the farthest point of the
     building's walls (module docstring), or None where no route reaches it.
 
     ``streets`` are the lot's street lot lines; ``offset`` maps an (n, 2)
     array of points on them to how far past each the truck stands
-    (:func:`street_offsets`), zero where not given.
+    (:func:`street_offsets`), zero where not given. ``ground`` is the
+    :class:`HoseGround` of exactly this lot and these streets, where the
+    caller holds it.
     """
     if building is None or building.is_empty or lot is None or lot.is_empty or not streets:
         return None
-    if len(_corners(lot)) > MAX_LOT_CORNERS:
-        lot = lot.simplify(SIMPLIFY_FT, preserve_topology=True)
+    if ground is None:
+        ground = HoseGround(lot, streets)
     walls = np.asarray(building.exterior.coords, dtype=float)[:-1, :2]
-    nodes = np.vstack([walls, _bends(lot)])
+    nodes = np.vstack([walls, ground.bends])
     k = len(walls)
-    free = lot.buffer(ON_LOT_FT)
     inside = building.buffer(-WALL_FT)
-    shapely.prepare(free)
     shapely.prepare(inside)
 
-    starts = np.vstack([_sources(streets), _feet(streets, walls)])
+    p = len(ground.sources)
+    starts = np.vstack([ground.sources, _feet(streets, walls)])
     base = offset(starts) if offset is not None else np.zeros(len(starts))
-    # Every street point to every node it sees.
-    si, ni = np.meshgrid(np.arange(len(starts)), np.arange(len(nodes)), indexing="ij")
-    si, ni = si.ravel(), ni.ravel()
-    seen = _open(starts[si], nodes[ni], free, inside)
+    # Every street point to every node it sees. A point no truck stands off
+    # starts no route, and one already asked starts no other.
+    seen = np.zeros((len(starts), len(nodes)), dtype=bool)
+    seen[:p, k:] = ground.from_street
+    seen[:p, :k] = ground.on_lot(ground.sources, walls)
+    feet = p + np.flatnonzero(_fresh(starts, p) & (base[p:] != math.inf))
+    seen[feet] = ground.on_lot(starts[feet], nodes)
+    si, ni = _clear(starts, nodes, seen, inside)
     reach = np.full(len(nodes), math.inf)
-    if seen.any():
-        cost = base[si[seen]] + np.hypot(*(starts[si[seen]] - nodes[ni[seen]]).T)
-        np.minimum.at(reach, ni[seen], cost)
+    if len(si):
+        cost = base[si] + np.hypot(*(starts[si] - nodes[ni]).T)
+        np.minimum.at(reach, ni, cost)
     # Node to node, once each way.
-    ai, bi = np.triu_indices(len(nodes), k=1)
-    linked = _open(nodes[ai], nodes[bi], free, inside)
+    linked = np.zeros((len(nodes), len(nodes)), dtype=bool)
+    linked[k:, k:] = ground.between
+    linked[:k] = np.triu(ground.on_lot(walls, nodes), 1)
     adj: list[list[tuple[int, float]]] = [[] for _ in nodes]
-    for a, b in zip(ai[linked], bi[linked]):
+    for a, b in zip(*_clear(nodes, nodes, linked, inside)):
         d = float(math.hypot(*(nodes[a] - nodes[b])))
         adj[a].append((b, d))
         adj[b].append((a, d))
@@ -466,6 +527,7 @@ def reachable(
 __all__ = [
     "CURB_START_FT",
     "HALF_ROAD_FT",
+    "HoseGround",
     "MAX_GAP_FT",
     "READINGS",
     "PAVED_IF_WIDE_TYPES",

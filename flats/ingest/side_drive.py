@@ -25,7 +25,8 @@ its end to the street lot line:
 * with **the court keeping its street yard** off every street line
   (:func:`street_yard_ft`);
 * where the city spaces drives from intersections, at a spot that keeps every
-  such distance on that street (:func:`flats.geom.driveway_spacing.spot_clear`).
+  such distance on that street (:func:`flats.geom.driveway_spacing.spot_clear`);
+* never onto a state highway (:mod:`flats.ingest.state_highway`).
 
 The drive goes into the drawing (``drive``), so the sight-triangle, grade and
 map readers see it. A lot whose code sends the drive to the quietest street
@@ -40,10 +41,12 @@ proven drive the plan stays where it was.
 from __future__ import annotations
 
 import dataclasses
+import functools
 import math
 from collections.abc import Sequence
 from typing import Any
 
+import numpy as np
 import shapely
 from shapely import affinity
 from shapely.geometry import LineString, MultiLineString, Point, Polygon, box
@@ -186,11 +189,103 @@ def _aisles(s: Any, depth: float) -> list[tuple[float, float]]:
     return [(min(gap, depth), depth)]
 
 
-def proved(s: Any, drawn: dict[str, Any] | None) -> dict[str, Any] | None:
-    """``drawn`` with its drive, or None where none is proven (module
-    docstring). Of the drives found, the shortest."""
-    from flats.geom import driveway_spacing
+class Site:
+    """What a drive is proven against and no spot changes: the streets, what
+    the code asks of them and the ground. A search asks for hundreds of spots
+    of one plan and works these out once; each the first time it is asked for.
+    ``s`` may be the plan at any angle (:attr:`flats.fit.rectangle.Fit.
+    angle_deg`): nothing here reads it."""
 
+    def __init__(self, s: Any) -> None:
+        self.s = s
+
+    @functools.cached_property
+    def side_fed(self) -> bool:
+        return side_fed(self.s)
+
+    @functools.cached_property
+    def named(self) -> set[Line]:
+        return set(named_lines(self.s))
+
+    @functools.cached_property
+    def streets(self) -> list[tuple[Line, ...]]:
+        return _streets(self.s)
+
+    @functools.cached_property
+    def lines(self) -> list[Any]:
+        """Each of :attr:`streets` as a shape."""
+        return [_lines(street) for street in self.streets]
+
+    @functools.cached_property
+    def every_line(self) -> Any:
+        return shapely.union_all(self.lines)
+
+    @functools.cached_property
+    def yards_ft(self) -> list[float]:
+        """:func:`street_yard_ft` of each of :attr:`streets`."""
+        return [street_yard_ft(self.s, street, self.streets) for street in self.streets]
+
+    @functools.cached_property
+    def width(self) -> float:
+        return _width(self.s)
+
+    @functools.cached_property
+    def spaced(self) -> bool:
+        from flats.geom import driveway_spacing
+
+        return self.s.rules.jurisdiction in driveway_spacing.load_rules()
+
+    @functools.cached_property
+    def ground(self) -> Any:
+        lot = self.s.lot.lot_geom
+        return lot if lot.is_valid else lot.buffer(0)
+
+    @functools.cached_property
+    def land(self) -> Any:
+        return self.ground.buffer(TOL_FT)
+
+    @functools.cached_property
+    def barred(self) -> list[Any]:
+        return [g for g in (self.s.lot.carve, self.s.lot.steep) if g is not None and not g.is_empty]
+
+
+def _first_sound(ways: Sequence[_Way], site: Site, building: Any, width: float, world: Any) -> Any | None:
+    """The drive down the first of ``ways`` that is sound (module docstring),
+    in the lot's own coordinates (``world``), or None."""
+    from flats.geom import driveway_spacing
+    from flats.ingest import state_highway
+
+    if not ways:
+        return None
+    # The mouth is asked about first: it rules out the most, for the least.
+    # Every way is as wide, so every mouth has as many points.
+    left = np.arange(len(ways))
+    mouths = shapely.get_parts(world(shapely.multilinestrings(shapely.linestrings([w.mouth for w in ways]))))
+    for street, line in zip(site.streets, site.lines):
+        others = np.array([ways[i].street is not street for i in left], dtype=bool)
+        left = left[~(others & (shapely.distance(mouths[left], line) < CORNER_CLEAR_FT))]
+    if site.spaced:
+        mids = shapely.line_interpolate_point(mouths[left], 0.5, normalized=True)
+        left = left[driveway_spacing.spots_clear(site.s.lot.driveway_spacing_at, mids, shapely.length(mouths[left]))]
+    at = site.s.lot.state_highway_at
+    if at:  # Never onto a state highway (FOLLOWUPS 343).
+        left = left[np.array([state_highway.met(at, m) is None for m in mouths[left]], dtype=bool)]
+    if not len(left):
+        return None
+    rings = [[(w.end, w.start), *w.mouth, (w.end, w.start + width)] for w in (ways[i] for i in left)]
+    drives = shapely.get_parts(world(shapely.multipolygons(shapely.polygons(rings))))
+    # The court's end stands on the line itself: no drive to draw.
+    drives = drives[shapely.is_valid(drives) & (shapely.area(drives) >= 1.0)]
+    drives = drives[shapely.covers(site.land, drives)]
+    for ground in (building, *site.barred):
+        drives = drives[shapely.area(shapely.intersection(drives, ground)) <= GRAZE_SQFT]
+    return drives[0] if len(drives) else None
+
+
+def proved(s: Any, drawn: dict[str, Any] | None, site: Site | None = None) -> dict[str, Any] | None:
+    """``drawn`` with its drive, or None where none is proven (module
+    docstring). Of the drives found, the shortest. ``site`` is ``s``'s own,
+    from a caller that asks of many spots."""
     if not drawn or not drawn.get("fits") or drawn.get("tight"):
         return None
     ring, parked = drawn.get("building"), drawn.get("court")
@@ -200,34 +295,30 @@ def proved(s: Any, drawn: dict[str, Any] | None) -> dict[str, Any] | None:
     if drawn.get("lane"):
         return None
     building, court = Polygon(ring), Polygon(parked)
-    named = set(named_lines(s))
-    streets = _streets(s)
+    site = site or Site(s)
+    named, streets = site.named, site.streets
     if not named or not streets:
         return None
-    for street in streets:
-        if court.distance(_lines(street)) + TOL_FT < street_yard_ft(s, street, streets):
+    for line, yard_ft in zip(site.lines, site.yards_ft):
+        if court.distance(line) + TOL_FT < yard_ft:
             return None
-    width = _width(s)
-    spaced = s.rules.jurisdiction in driveway_spacing.load_rules()
-    if spaced and not s.lot.driveway_spacing_at:
+    width = site.width
+    if site.spaced and not s.lot.driveway_spacing_at:
         return None
-
-    ground = lot if lot.is_valid else lot.buffer(0)
-    land = ground.buffer(TOL_FT)
-    barred = [g for g in (s.lot.carve, s.lot.steep) if g is not None and not g.is_empty]
-    street_side = shapely.union_all([_lines(c) for c in streets])
 
     # The court's frame: its depth, away from the building, up the y axis.
     turn, c, b = _frame(court, building)
     cb, bb = c.bounds, b.bounds
     up = cb[1] + cb[3] >= bb[1] + bb[3]
     near = cb[1] if up else cb[3]
-    frame = _turned(turn, streets, ground)
+    frame = _turned(turn, streets, site.ground)
 
     def world(geom: Any) -> Any:
         return affinity.rotate(geom, -turn, origin=(0.0, 0.0))
 
-    best: tuple[float, Any] | None = None
+    # Every way out the lines of travel find, then the shortest that is sound:
+    # of two as long, the one found first.
+    ways: list[_Way] = []
     for t0, t1 in _aisles(s, cb[3] - cb[1]):
         lo, hi = sorted((near + t0, near + t1) if up else (near - t0, near - t1))
         if hi - lo + 1e-6 < width:
@@ -236,30 +327,20 @@ def proved(s: Any, drawn: dict[str, Any] | None) -> dict[str, Any] | None:
         starts = [lo + i * STEP_FT for i in range(steps + 1)] + [hi - width]
         for start in starts:
             for end, way in ((cb[2], 1.0), (cb[0], -1.0)):
-                got = _run(world, end, way, start, width, named, frame)
-                if got is None:
-                    continue
-                length, drive, mouth, street = got
-                if best is not None and length >= best[0]:
-                    continue
-                if not land.covers(drive):
-                    continue
-                if drive.intersection(building).area > GRAZE_SQFT:
-                    continue
-                if any(drive.intersection(g).area > GRAZE_SQFT for g in barred):
-                    continue
-                others = [_lines(x) for x in streets if x is not street]
-                if any(mouth.distance(x) < CORNER_CLEAR_FT for x in others):
-                    continue
-                if spaced:
-                    mid = mouth.interpolate(0.5, normalized=True)
-                    if not driveway_spacing.spot_clear(s.lot.driveway_spacing_at, (mid.x, mid.y), mouth.length):
-                        continue
-                best = (length, drive)
-    if best is None or best[1].distance(street_side) > LINE_FT:
+                got = _run(end, way, start, width, named, frame)
+                if got is not None:
+                    ways.append(got)
+
+    # The shortest alone, then the rest at once: where one is sound it is
+    # mostly the first, and where none is they are all asked about.
+    ways.sort(key=lambda way: way.length)
+    best = _first_sound(ways[:1], site, building, width, world)
+    if best is None:
+        best = _first_sound(ways[1:], site, building, width, world)
+    if best is None or best.distance(site.every_line) > LINE_FT:
         return None
     out = dict(drawn)
-    out[KEY] = [[round(x, 1), round(y, 1)] for x, y in best[1].exterior.coords]
+    out[KEY] = [[round(x, 1), round(y, 1)] for x, y in best.exterior.coords]
     return out
 
 
@@ -340,17 +421,27 @@ def _leaves(walls: Sequence[Line], end: float, way: float, y: float) -> float:
     return max((hi for lo, hi in zip(cuts[::2], cuts[1::2]) if hi > 0.0 and lo <= TOL_FT), default=0.0)
 
 
+@dataclasses.dataclass(frozen=True, slots=True)
+class _Way:
+    """A way out off the court's end at ``x = end``, in the court's frame."""
+
+    length: float
+    end: float
+    start: float
+    mouth: list[tuple[float, float]]
+    street: tuple[Line, ...]
+
+
 def _run(
-    world: Any,
     end: float,
     way: float,
     start: float,
     width: float,
     named: set[Line],
     lot: _Turned,
-) -> tuple[float, Any, Any, tuple[Line, ...]] | None:
-    """The drive off the court's end at ``x = end`` going ``way``, over the
-    band ``start .. start + width``: ``(length, drive, mouth, street)``, or
+) -> _Way | None:
+    """The way off the court's end at ``x = end`` going ``way``, over the
+    band ``start .. start + width``, or
     None where any line of travel across its width leaves the lot elsewhere
     than over a named line of one street."""
     n = max(2, int(math.ceil(width / STEP_FT)) + 1)
@@ -381,12 +472,7 @@ def _run(
         longest = max(longest, hit[0])
         tips[i] = (end + way * hit[0], y)
     assert at is not None
-    mouth = [tips[i] for i in range(n)]
-    drive = world(Polygon([(end, start), *mouth, (end, start + width)]))
-    if drive.is_empty or not drive.is_valid or drive.area < 1.0:
-        # The court's end stands on the line itself: no drive to draw.
-        return None
-    return longest, drive, world(LineString(mouth)), at
+    return _Way(longest, end, start, [tips[i] for i in range(n)], at)
 
 
 def moves(s: Any) -> bool:
@@ -401,15 +487,19 @@ def moves(s: Any) -> bool:
     return side_fed(s) and bool(named_lines(s))
 
 
-def with_way_in(drawn: dict[str, Any], s: Any, street: Sequence[Line]) -> dict[str, Any] | None:
+def with_way_in(
+    drawn: dict[str, Any], s: Any, street: Sequence[Line], site: Site | None = None
+) -> dict[str, Any] | None:
     """``drawn`` where its way in is sound -- a lane clear to the street
     (:func:`flats.ingest.flatter._drive_clear`), or a side-street drive
-    proven, which is then in the drawing -- else None."""
+    proven, which is then in the drawing -- else None. ``site`` as
+    :func:`proved`'s."""
     from flats.ingest import flatter
 
     if drawn.get("lane"):
         return drawn if flatter._drive_clear(drawn, s, tuple(street)) else None
-    return proved(s, drawn) if side_fed(s) else None
+    site = site or Site(s)
+    return proved(s, drawn, site) if site.side_fed else None
 
 
 def marked(s: Any) -> Any:
@@ -440,4 +530,4 @@ def settled(s: Any) -> Any:
     return q.court_end_held(held, "the court was stood clear of the building's checks and no drive is proven to it there")
 
 
-__all__ = ["KEY", "centreline", "marked", "moves", "named_lines", "proved", "rank_unread", "settled", "side_fed", "with_way_in"]
+__all__ = ["KEY", "Site", "centreline", "marked", "moves", "named_lines", "proved", "rank_unread", "settled", "side_fed", "with_way_in"]

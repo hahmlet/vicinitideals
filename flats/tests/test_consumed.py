@@ -142,6 +142,10 @@ SILENTLY_UNREAD = frozenset(
         # Portland 33.266.120.C.2 and Canby 16.41.050 state the parking
         # setback of the front lot line only), not by a flats/score module.
         "parking_street_setback_front_only",
+        # 2026-12-22 (front-max-323): read by the bridge
+        # (`front_max_place.settled`: where the maximum is not measured to
+        # the facade no building is placed for it), not by a flats/score module.
+        "setback_front_max_measure",
     }
 )
 

@@ -195,6 +195,36 @@ def test_the_worst_row_gives_both_numbers() -> None:
     assert parking_share(LOT, corner, [], BUILDING) is None
 
 
+# --- the measure on a curved street (FOLLOWUPS 346) -------------------------
+
+#: A curved street drawn as one straight line: the lot goes 3 ft past it at the
+#: middle, so half a foot either side of the line is lot.
+CURVED = shapely.Polygon([(0, 0), (20, -3), (60, -3), (80, 0), (80, 120), (0, 120)])
+ONE_STREET = [(0, 0, 80, 0, F), (80, 0, 80, 120, S), (80, 120, 0, 120, R), (0, 120, 0, 0, S)]
+
+
+@pytest.mark.parametrize("back", [False, True], ids=["as drawn", "ring reversed"])
+def test_parking_on_a_curved_street_is_seen_from_it(back: bool) -> None:
+    ring = [(x2, y2, x1, y1, c) for x1, y1, x2, y2, c in reversed(ONE_STREET)] if back else ONE_STREET
+    street = _edges(ring, [0.0])
+    front, building = box(10, 5, 60, 25), box(5, 40, 75, 80)
+    # 50 ft of parking in front of the building on an 80 ft line. One side of
+    # the line alone read it outward: 0 percent, and a pass under any cap.
+    ((pct, ft),) = street_runs(CURVED, street, front, building)
+    assert pct == pytest.approx(62.5) and ft == pytest.approx(50.0)
+    # Behind the building it is still not seen.
+    assert street_runs(CURVED, street, box(10, 85, 60, 110), building) == ((0.0, 0.0),)
+
+
+def test_each_piece_of_a_curve_is_read_and_the_street_shared_whole() -> None:
+    # The same curve in three pieces, the middle one bulged past: one street,
+    # its share of the whole line.
+    lot = shapely.Polygon([(0, 0), (20, -4), (40, -6), (60, -4), (80, 0), (80, 120), (0, 120)])
+    ring = [(0, 0, 20, -4, F), (20, -4, 60, -4, F), (60, -4, 80, 0, F), *ONE_STREET[1:]]
+    ((pct, _),) = street_runs(lot, _edges(ring, [0.0]), box(26, 5, 54, 25), box(5, 40, 75, 80))
+    assert pct == pytest.approx(100 * 28 / (40 + 2 * 20.4), abs=2.0)
+
+
 # --- the check: the feet limb -----------------------------------------------
 
 CAP = {

@@ -25,6 +25,11 @@ from app.models.deal import IncomeStream, IncomeStreamType, OperatingExpenseLine
 from app.models.project import Project
 from app.services import replacement_reserve
 
+#: The one line written for an OM set that prints only its total operating
+#: expenses (no lines): the total holds the property management fee too, so
+#: no standard management percent is added beside it.
+OM_TOTAL_LABEL = "Total operating expenses (as the OM prints it)"
+
 
 def _text(value: Any) -> str:
     return "" if value is None else str(value)
@@ -174,6 +179,9 @@ async def write_proforma_lines(
             ))
         except Exception:
             pass
+    if any(_text(e.get("orig_label")).strip() == OM_TOTAL_LABEL for e in expense_rows):
+        await session.flush()
+        return  # the OM's printed total already holds its management fee
     # No property management fee among them: the standard percent, as a line.
     from app.services.management_fee import settle, standard_pct  # noqa: PLC0415
 

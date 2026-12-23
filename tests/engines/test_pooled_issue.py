@@ -270,7 +270,8 @@ async def test_found_money_is_counted_once_for_each_property_that_has_it(
     waterfall adds every property's, once in its month - not one property's
     once per cash flow row."""
     plain = await _deal(session, [FIRST, SECOND])
-    with_money = await _deal(session, [FIRST, SECOND], found_money={24: "1000"})
+    # Month 25 is in year 3 (the closing and months 1-12 are year 1: FOLLOWUPS 324).
+    with_money = await _deal(session, [FIRST, SECOND], found_money={25: "1000"})
     found = next(r for r in with_money["yearly"]["available"] if r["kind"] == "found_money")
     assert found["total"] == "2000" and found["by_year"][2] == "2000"   # $1,000 from each property
     assert not [r for r in plain["yearly"]["available"] if r["kind"] == "found_money"]

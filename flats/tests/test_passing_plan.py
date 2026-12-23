@@ -153,6 +153,63 @@ def test_nothing_short_of_passing_every_check_wins(green) -> None:
         assert pp.passing_spot(first, again=_moving(alt), cap=lambda x: x) is first
 
 
+def _undrawn_gap(s, *codes):
+    """YELLOW because no placement draws its drive's gap (FOLLOWUPS 319)."""
+    held = _held(s, "ACCESS-DRIVEWAY-LOT-LINE", reason="CLOSER_LOOK_DRIVEWAY_LOT_LINE")
+    return dataclasses.replace(held if not codes else _held(held, *codes), gap_undrawn=True)
+
+
+def test_a_plan_whose_gap_is_undrawn_is_searched(green) -> None:
+    gap = _undrawn_gap(green)
+    assert pp.may_clear(gap) and pp.may_clear(_undrawn_gap(green, fc.NEAR_FLAG))
+    # The same reason on a plan with no room to slide is a miss, not a spot's.
+    assert not pp.may_clear(dataclasses.replace(gap, gap_undrawn=False))
+    assert not pp.may_clear(_held(gap, "MEASURE-COURT-TURNS", reason="COURT_TURNS"))
+
+
+def test_a_spot_that_draws_the_gap_and_passes_wins(green) -> None:
+    gap = _undrawn_gap(green)
+    there = dataclasses.replace(green, drawing=THERE)
+    assert pp.passing_spot(gap, again=_moving(there), cap=lambda x: x).drawing == THERE
+    hits = {"state": caps.FITS, "stair_room": {"hits": [{"door": "back door 2", "risers": 4, "run_ft": 6.0,
+                                                          "hits": fc.COURT, "by_ft": 1.0}]}}
+    for alt in (
+        dataclasses.replace(gap, drawing=THERE),
+        dataclasses.replace(there, gap_undrawn=True),
+        dataclasses.replace(there, foundation=hits),
+        _held(there, fc.NEAR_FLAG),
+        _held(there, "MEASURE-COURT-TURNS", reason="COURT_TURNS"),
+    ):
+        assert pp.passing_spot(gap, again=_moving(alt), cap=lambda x: x) is gap
+
+
+def test_the_gap_is_searched_with_the_steps_room_then_without(green) -> None:
+    from flats.designs.model import StairRoom
+
+    gap, bare = _undrawn_gap(green), green.design
+    gap = dataclasses.replace(gap, design=bare.reserving(StairRoom(lot_ft=4.0)))
+    there, asked = dataclasses.replace(green, drawing=THERE), []
+
+    def again(design):
+        asked.append(design.stairs is not None)
+        pp._PASS.get().moved += 1
+        assert pp._PASS.get().gap
+        return gap if design.stairs is not None else there
+
+    assert pp.passing_spot(gap, again=again, cap=lambda x: x, bare=bare).drawing == THERE
+    assert asked == [True, False]
+    # A plan held on its doors alone is searched on its own design only.
+    asked.clear()
+    near = dataclasses.replace(_held(green, fc.NEAR_FLAG), design=gap.design)
+
+    def doors(design):
+        asked.append(design.stairs is not None)
+        return None
+
+    assert pp.passing_spot(near, again=doors, cap=lambda x: x, bare=bare) is near
+    assert asked == [True]
+
+
 def _unsigned(s, *extra):
     """The code-as-held reading of a lot whose rules are not all signed:
     triage unknown on RULE_UNVERIFIED (1S113BA07700 on run 144), the map

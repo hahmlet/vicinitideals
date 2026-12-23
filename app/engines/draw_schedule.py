@@ -10,6 +10,13 @@ Each source draws every N months; each draw auto-sizes to cover:
 When a source's active period ends, the next source's opening draw
 includes the payoff of the prior source's outstanding balance.
 
+Loans that close together (a stack: senior, taxable, mezzanine, subordinate
+all funded at closing) are marked ``funds_alongside``. They fund side by side
+instead: each draws at most its fixed Sources & Uses amount against the Uses
+as they fall, in stack order, and none pays off another. Without this every
+later loan of the stack was read as a takeout of the one before it, and the
+stack's debt came out as a running sum many times the real amount.
+
 Draw self-referential formula (debt sources):
   D = (uses + B × (F-1)) / (2 - F)   where F = (1 + r)^n
   Compound interest version via period_engine.compound_draw_sizing().
@@ -57,6 +64,14 @@ class UseLineItem:
     milestone_key: str   # cost is incurred at/after this milestone
     spread_months: int = 1  # fallback: distribute evenly across this many months
     spread_to_date: datetime | None = None  # if set, use day-level spreading from milestone.date to this date
+    # True for a reserve kept in the bank (the Operating Reserve, raised at
+    # closing in Sources & Uses): the cash balance counts it as held from the
+    # first draw, so the operating floor it sets is met by the reserve itself
+    # (FOLLOWUPS 341). Draws and the Uses paid each month are unchanged (the
+    # bank-account proof reads those and counts the reserve as opening cash
+    # itself). Ignored when a lone first loan's draw already carries the
+    # reserve floor as its buffer.
+    held: bool = False
 
 
 @dataclass
@@ -100,6 +115,18 @@ class SourceDef:
     # referential carry term). With funded_carry=True, each draw funds
     # only uses + payoff; carry_cost is recorded as 0.
     funded_carry: bool = False
+    # True for a debt source that closes together with other debt sources
+    # (same start month) and funds side by side with them, not as a takeout.
+    # Such a source draws at most total_commitment (its Sources & Uses amount,
+    # sized by the cash-flow engine) against the Uses as they fall in its
+    # window, in stack_position order within its group; it capitalizes no
+    # carry (its interest is paid as it falls due, in the cash flow). The
+    # group's first draw takes out any loan outstanding before it. A member
+    # with total_commitment=None is the group's gap filler: it draws last,
+    # whatever the capped members leave (nothing, once Sources & Uses
+    # balance; the rest of the Uses before the first Calculate has sized
+    # the stack).
+    funds_alongside: bool = False
 
 
 @dataclass
@@ -175,9 +202,10 @@ class MonthlyCashFlow:
     uses_paid: Decimal          # costs paid out this month
     interest_paid: Decimal      # interest on outstanding balance
     net: Decimal                # draw_received - uses_paid - interest_paid
-    cash_balance: Decimal       # cumulative running balance
+    cash_balance: Decimal       # cumulative running balance (+ reserve_held)
     required_reserve: Decimal   # floor that applies this month
     is_violation: bool          # True if cash_balance < required_reserve
+    reserve_held: Decimal = Decimal("0")  # held reserves in cash_balance (UseLineItem.held)
 
 
 @dataclass
@@ -292,29 +320,60 @@ class DrawScheduleCalculator:
         # 4. Flatten reduced uses for the sequential debt pass
         monthly_uses = self._flatten_by_category(monthly_uses_by_cat)
 
-        # 5. Sequential debt loop on the residual uses (existing algorithm)
+        # 5. Sequential debt loop on the residual uses (existing algorithm).
+        #    A run of funds_alongside sources starting in the same month is
+        #    one group: it draws its fixed amounts side by side (step 5a) and
+        #    hands its outstanding balance on as the next takeout's payoff.
+        #    Groups consume the Uses they fund from ``residual_uses`` so a
+        #    later source does not fund them again; ``monthly_uses`` (what is
+        #    paid out each month) stays whole for the cash simulation.
+        residual_uses = dict(monthly_uses)
+        debt_sources = [s for s in self.inputs.sources if not s.single_draw]
         prior_balance = Decimal("0")
         is_first_debt_source = True
-        for source in self.inputs.sources:
-            if source.single_draw:
+        i = 0
+        while i < len(debt_sources):
+            source = debt_sources[i]
+            if source.funds_alongside:
+                group_start = self._source_start(source)
+                j = i + 1
+                while (
+                    j < len(debt_sources)
+                    and debt_sources[j].funds_alongside
+                    and self._source_start(debt_sources[j]) == group_start
+                ):
+                    j += 1
+                group_events, prior_balance = self._calc_alongside_group(
+                    debt_sources[i:j], residual_uses, prior_balance,
+                )
+                all_events.extend(group_events)
+                is_first_debt_source = False
+                i = j
                 continue
             reserve_buffer = initial_reserve if is_first_debt_source else Decimal("0")
             source_events, new_balance = self._calc_source_draws(
-                source, monthly_uses, prior_balance, reserve_buffer=reserve_buffer,
+                source, residual_uses, prior_balance, reserve_buffer=reserve_buffer,
             )
             all_events.extend(source_events)
             is_first_debt_source = False
             prior_balance = new_balance  # debt-only by construction
+            i += 1
 
         # 6. Sort chronologically
         all_events.sort(key=lambda e: (e.draw_date, e.source_key))
 
-        # 5. Month-by-month cash simulation + reserve check
+        # 7. Month-by-month cash simulation + reserve check. Without a
+        #    buffer from a lone first loan, held reserves are the cash that
+        #    keeps the floor.
+        _debt = [s for s in self.inputs.sources if not s.single_draw]
+        buffer_drawn = bool(_debt) and not _debt[0].funds_alongside and initial_reserve > 0
+        held = Decimal("0") if buffer_drawn else sum(
+            (u.total_amount for u in self.inputs.uses if u.held), Decimal("0"))
         monthly_cash_flows, violations = self._simulate_cash_balance(
-            all_events, monthly_uses
+            all_events, monthly_uses, held=held,
         )
 
-        # 6. Aggregate summaries
+        # 8. Aggregate summaries
         return self._build_summary(all_events, monthly_cash_flows, violations)
 
     # ------------------------------------------------------------------
@@ -438,6 +497,115 @@ class DrawScheduleCalculator:
         return allocated, activation
 
     # ------------------------------------------------------------------
+    # Internal: a stack of loans closing together (funds_alongside)
+    # ------------------------------------------------------------------
+
+    def _source_start(self, source: SourceDef) -> datetime | None:
+        """First-of-month start of a source's window, or None if undated."""
+        m = self._milestone_map.get(source.active_from_milestone)
+        if m is None:
+            return None
+        return _month_start(m.date + timedelta(days=source.active_from_offset_days))
+
+    def _source_end(self, source: SourceDef) -> datetime | None:
+        """First-of-month end of a source's window, or None if undated."""
+        m = self._milestone_map.get(source.active_to_milestone)
+        if m is None:
+            return None
+        return _month_start(m.date + timedelta(days=source.active_to_offset_days))
+
+    def _calc_alongside_group(
+        self,
+        group: list[SourceDef],
+        residual_uses: dict[datetime, Decimal],
+        prior_outstanding: Decimal,
+    ) -> tuple[list[DrawEvent], Decimal]:
+        """Draw a group of loans that close together, side by side.
+
+        Each loan's draws are capped at its total_commitment (its Sources &
+        Uses amount); a loan with none is the gap filler and draws last,
+        uncapped. In stack_position order the group first takes out any
+        loan outstanding before it (at the group's start month), then funds
+        the Uses month by month within each loan's own window. No carry is
+        capitalized. Mutates ``residual_uses`` (subtracts what it funds).
+
+        Returns (events, group outstanding balance after its draws).
+        """
+        # Capped members in stack order, then any gap filler (uncapped).
+        ordered = sorted(
+            group, key=lambda s: (s.total_commitment is None, s.stack_position, s.key)
+        )
+        remaining: dict[str, Decimal | None] = {
+            s.key: None if s.total_commitment is None else max(Decimal("0"), s.total_commitment)
+            for s in ordered
+        }
+
+        def _take(key: str, want: Decimal) -> Decimal:
+            room = remaining[key]
+            take = want if room is None else min(want, room)
+            if take > 0 and room is not None:
+                remaining[key] = room - take
+            return take
+        windows: dict[str, tuple[datetime | None, datetime | None]] = {
+            s.key: (self._source_start(s), self._source_end(s)) for s in ordered
+        }
+        # (source_key, month) -> [uses_funded, payoff]
+        draws: dict[tuple[str, datetime], list[Decimal]] = {}
+
+        group_start = windows[ordered[0].key][0]
+        payoff_left = prior_outstanding
+        if payoff_left > 0 and group_start is not None:
+            for s in ordered:
+                take = _take(s.key, payoff_left)
+                if take <= 0:
+                    continue
+                draws.setdefault((s.key, group_start), [Decimal("0"), Decimal("0")])[1] += take
+                payoff_left -= take
+                if payoff_left <= 0:
+                    break
+
+        for month in sorted(residual_uses.keys()):
+            need = residual_uses[month]
+            if need <= 0:
+                continue
+            for s in ordered:
+                start, end = windows[s.key]
+                if start is None or end is None or not (start <= month <= end):
+                    continue
+                take = _take(s.key, need)
+                if take <= 0:
+                    continue
+                draws.setdefault((s.key, month), [Decimal("0"), Decimal("0")])[0] += take
+                need -= take
+                if need <= 0:
+                    break
+            residual_uses[month] = need
+
+        events: list[DrawEvent] = []
+        group_balance = Decimal("0")
+        for s in ordered:
+            balance = Decimal("0")
+            months = sorted(m for (k, m) in draws if k == s.key)
+            for n, month in enumerate(months, start=1):
+                uses_funded, payoff = draws[(s.key, month)]
+                total = uses_funded + payoff
+                events.append(DrawEvent(
+                    source_key=s.key,
+                    source_label=s.label,
+                    draw_number=n,
+                    draw_date=month,
+                    uses_funded=uses_funded,
+                    prior_source_payoff=payoff,
+                    carry_cost=Decimal("0"),
+                    total_draw=total,
+                    balance_before=balance,
+                    balance_after=balance + total,
+                ))
+                balance += total
+            group_balance += balance
+        return events, group_balance
+
+    # ------------------------------------------------------------------
     # Internal: generate draws for one source
     # ------------------------------------------------------------------
 
@@ -559,6 +727,7 @@ class DrawScheduleCalculator:
         self,
         events: list[DrawEvent],
         monthly_uses: dict[datetime, Decimal],
+        held: Decimal = Decimal("0"),
     ) -> tuple[list[MonthlyCashFlow], list[BalanceViolation]]:
         """
         Simulate cash balance month by month from first milestone to last.
@@ -570,7 +739,8 @@ class DrawScheduleCalculator:
         seeds cash at the first draw month. When monthly_operating is
         provided, post-CO months also add operating income and subtract
         opex + perm DS — the bank-account proof window Close →
-        Stabilization Start.
+        Stabilization Start. ``held`` (reserves kept in the bank) is in the
+        balance from the first draw; it is not a draw or a Use paid.
         """
         if not self.inputs.milestones:
             return [], []
@@ -639,6 +809,8 @@ class DrawScheduleCalculator:
 
             net = draw_received + op_income - uses_paid - op_outflow
             cash_balance += net
+            reserve_held = held if month >= first_draw_date else Decimal("0")
+            balance = cash_balance + reserve_held
 
             # Reserve floor — only enforced once the first source starts drawing
             if month < first_draw_date:
@@ -650,7 +822,7 @@ class DrawScheduleCalculator:
             else:
                 phase = "construction"
                 required_reserve = config.min_reserve_construction
-            is_violation = cash_balance < required_reserve
+            is_violation = balance < required_reserve
 
             flow = MonthlyCashFlow(
                 date=month,
@@ -658,18 +830,19 @@ class DrawScheduleCalculator:
                 uses_paid=uses_paid + op_outflow,
                 interest_paid=interest_paid,
                 net=net,
-                cash_balance=cash_balance,
+                cash_balance=balance,
                 required_reserve=required_reserve,
                 is_violation=is_violation,
+                reserve_held=reserve_held,
             )
             monthly_flows.append(flow)
 
             if is_violation:
                 violations.append(BalanceViolation(
                     date=month,
-                    cash_balance=cash_balance,
+                    cash_balance=balance,
                     required_reserve=required_reserve,
-                    shortfall=required_reserve - cash_balance,
+                    shortfall=required_reserve - balance,
                     phase=phase,
                 ))
 

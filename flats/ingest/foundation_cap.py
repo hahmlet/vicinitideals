@@ -80,6 +80,7 @@ from flats.foundation import settings as foundation_settings
 from flats.ingest import entrance_grade
 from flats.ingest import foundation_exposure as exposure_rules
 from flats.score import flags as flag_plan
+from flats.score.paper import side_court
 
 CHECK = "foundation_steps_cap"
 #: RED: every method open to the lot needs more than six steps at a door.
@@ -300,6 +301,18 @@ def _poly(ring: Any) -> Any:
     return got if got.is_valid and not got.is_empty else got.buffer(0)
 
 
+def room_wanted(kind: str, run_ft: float, *, beside: bool, standoff_ft: float) -> tuple[str, float]:
+    """Which strip the next placement keeps for a unit ``run_ft`` deep that
+    lands on ``kind``, and how wide. A court ``beside`` the building is kept
+    off it by a strip outside the court's band, as the lane is, and the band
+    opens with ``standoff_ft`` of clear ground, so the strip is only the rest
+    of the run: the whole run asked the lot for that ground twice (FOLLOWUPS
+    333)."""
+    if beside and kind == COURT:
+        return _KEEP[LANE], max(0.0, run_ft - standoff_ft)
+    return _KEEP.get(kind, "lot_ft"), run_ft
+
+
 def stair_room_of(
     fr: Any, r: model.MethodResult, s: Any, *, lot: Any, court: Any, lane: Any, standoff_ft: float, beside: bool,
     yards: Mapping[int, Any] | None = None, drive: Callable[[Any], Any] | None = None,
@@ -315,10 +328,12 @@ def stair_room_of(
     straight out from the wall as far as its risers need
     (:func:`flats.foundation.model.unit_run_in`). It has no room where it
     runs further into the drawn court than the standoff off the wall
-    (``standoff_ft``; a court beside the building has none, its stalls are
-    against the flank), onto the drawn lane, or past the lot line. ``need``
-    is the room to keep on the next placement, the worst unit's run for
-    each kind it lands on.
+    (``standoff_ft``: a court beside the building opens with one too, the
+    clear strip between the wall and its aisle; FOLLOWUPS 333), onto the
+    drawn lane, or past the lot line. ``need`` is the room to keep on the
+    next placement, the worst unit's run for each kind it lands on; for a
+    court ``beside`` the building, what the run asks past the standoff the
+    court's own band already keeps (:func:`room_wanted`).
 
     ``yards`` is the ground a unit of each riser count may stand on: the lot
     cut by the setbacks its steps keep (FOLLOWUPS 214;
@@ -371,7 +386,7 @@ def stair_room_of(
 
     from flats.rules.step_projections import faces_a_street
 
-    paving = [(COURT, _poly(court), 0.0 if beside else standoff_ft), (LANE, _poly(lane), 0.0)]
+    paving = [(COURT, _poly(court), standoff_ft), (LANE, _poly(lane), 0.0)]
     grown = lot.buffer(STAIR_TOL_FT) if lot is not None and not lot.is_empty else None
     hits: list[dict[str, Any]] = []
     need = {k: 0.0 for k in _KEEP.values()}
@@ -423,9 +438,8 @@ def stair_room_of(
             into = max(float(line.intersection(shape).length) for line in lines)
             if into - allowed > STAIR_TOL_FT:
                 got.append((kind, into - allowed))
-                # A court beside the building is kept off it as the lane is.
-                kept = _KEEP[LANE] if beside else _KEEP[kind]
-                need[kept] = max(need[kept], run_ft + (drive_wide if kind == DRIVE else 0.0))
+                kept, wanted = room_wanted(kind, run_ft, beside=beside, standoff_ft=standoff_ft)
+                need[kept] = max(need[kept], wanted + (drive_wide if kind == DRIVE else 0.0))
         past = 0.0
         if grown is not None and not grown.covers(box):
             past = max(max(float(shapely.Point(tuple(p)).distance(lot)) for p in foot), STAIR_TOL_FT)
@@ -533,8 +547,8 @@ def facts_for(
     paved_miss_ft: float = 0.0,
 ) -> dict[str, Any] | None:
     """The cap on one drawn building, as plain facts; None where nothing is drawn.
-    ``standoff_ft`` is the clear ground the drawn court keeps off the rear
-    wall and ``beside`` a court drawn beside the building; ``yards`` the
+    ``standoff_ft`` is the clear ground the drawn court keeps off the
+    wall (:func:`standoff_of`) and ``beside`` a court drawn beside the building; ``yards`` the
     ground the steps may use by riser count, ``yards_key`` the grounds
     themselves and what they were cut with (the cache key) and ``yard_rule``
     the rows read, for the facts (:func:`stair_room_of`), ``strict_yards`` that ground with no row that
@@ -793,10 +807,17 @@ def _apply_cap(x: Any, facts: Mapping[str, Any]) -> Any:
 
 
 def standoff_of(s: Any) -> float:
-    """The clear ground the drawing keeps between the rear wall and the
-    court's stalls: the design's (raised by any room kept for the steps)
-    or the city's stated buffer, the wider, as :func:`flats.ingest.quadfit`
-    draws it."""
+    """The clear ground the drawing keeps between the wall and the court's
+    stalls: the design's (raised by any room kept for the steps) or the
+    city's stated buffer, the wider, as :func:`flats.ingest.quadfit` draws
+    it. For a court beside the building, the strip its band opens with less
+    the walk the code asks beside the drive, which stands on the same strip
+    (:attr:`flats.score.paper.Beside.steps_ft`); 0 where the court is not
+    one the rules offer."""
+    if getattr(s.fit, "beside", False):
+        lot = s.lot.facts
+        court = side_court(s.design, s.rules, lot.alley, corner=lot.corner, frontage_ft=lot.cap_frontage_ft)
+        return 0.0 if court is None else court.steps_ft
     gap = float(s.design.parking.building_gap_ft)
     stated = s.rules.get("parking_building_buffer_ft") if s.rules is not None else None
     if isinstance(stated, (int, float)) and not isinstance(stated, bool):
@@ -943,6 +964,19 @@ def clear_of(facts: Mapping[str, Any] | None) -> bool:
     return not ent or ent.get("state") in (entrance_grade.FITS, entrance_grade.EXEMPT)
 
 
+def fails_of(facts: Mapping[str, Any] | None) -> bool:
+    """Whether the cap's facts on a drawing fail it outright: a door over the
+    cap, steps with no room, the main entrance over its grade limit. A
+    question is not a fail, and neither is a drawing not read."""
+    if not facts:
+        return False
+    ent = facts.get("entrance") or {}
+    return (
+        facts.get("state") == caps.RED or ent.get("state") == entrance_grade.OVER
+        or bool(stair_hits(SimpleNamespace(foundation=facts)))
+    )
+
+
 # --- room for the steps -------------------------------------------------------------
 
 
@@ -1052,9 +1086,9 @@ def unforgiven(s: Any) -> Any | None:
     beside = bool(getattr(s.fit, "beside", False))
     need = {k: 0.0 for k in _KEEP.values()}
     for h in tight:
-        kind = LANE if beside and h["hits"] == COURT else h["hits"]
-        kept = _KEEP.get(kind, "lot_ft")
-        need[kept] = max(need[kept], float(h["run_ft"]))
+        kept, wanted = room_wanted(h["hits"], float(h["run_ft"]), beside=beside,
+                                   standoff_ft=float(room.get("standoff_ft") or 0.0))
+        need[kept] = max(need[kept], wanted)
     risers = max((int(h["risers"]) for h in tight if h["hits"] == YARD), default=0)
     if risers:
         need[YARD_RISERS] = risers
@@ -1195,8 +1229,12 @@ _RANK = {"green": 0, "yellow": 1, "red": 2}
 #: What a first placement may be held on that is its own doors' foundation
 #: reading -- the steps' heights, the ground class they need, whether they
 #: were measured at all -- and so is measured again, at the new doors, on the
-#: placement that keeps the steps' room (FOLLOWUPS 221 F-B).
+#: placement that keeps the steps' room (FOLLOWUPS 221 F-B). Its drive drawn
+#: too near a lot line is the same: the gap is read again on the drive the new
+#: placement draws, and holds that one if it is short (FOLLOWUPS 340,
+#: 1S123BC03703: a drive 27 ft off held YELLOW for the first spot's 0 ft).
 PLACEMENT_HELD = frozenset({
+    "CLOSER_LOOK_DRIVEWAY_LOT_LINE", "ACCESS-DRIVEWAY-LOT-LINE",
     NEAR_REASON, NEAR_FLAG, CLASS_UNREAD_REASON, CLASS_UNREAD_FLAG, UNMEASURED_REASON, UNMEASURED_FLAG,
     CLOSE_REASON, CLOSE_FLAG, PILES_REASON, PILES_FLAG, PILES_UNREAD_REASON, PILES_UNREAD_FLAG,
 })
@@ -1208,10 +1246,11 @@ def _rank(x: Any) -> int:
 
 def _held_on(x: Any) -> frozenset[str]:
     """What a view is held on: its reasons and the codes of its flags at
-    yellow or above, the steps' own move left out."""
+    yellow or above, the steps' own move left out, and a reason that colours
+    nothing (:func:`flats.score.flags.quiet_reasons`) with it."""
     reg, at = flag_plan.registry(), flag_plan.colour_rules().yellow_at_severity
     codes = {f.code for f in x.flags if flag_plan.severity_of(f, reg) >= at}
-    return frozenset({*x.reasons, *codes} - {STAIR_MOVED, STAIR_MOVED_FLAG})
+    return frozenset({*x.reasons, *codes} - {STAIR_MOVED, STAIR_MOVED_FLAG} - flag_plan.quiet_reasons(x))
 
 
 def _clean_green(x: Any) -> bool:
@@ -1219,14 +1258,17 @@ def _clean_green(x: Any) -> bool:
     screen's own every-standard-cleared answer, :func:`flats.score.screen`)
     and on its colour, with no bind, no reason and no flag at yellow or
     above. The screen's GREEN is the bar, unlowered: the same view would
-    stand as it reads behind a GREEN first placement."""
+    stand as it reads behind a GREEN first placement. A triage short of
+    green only for reasons that colour nothing (:func:`flats.score.flags.
+    quiet_reasons`: a minimum density missed on a big lot) passes too
+    (FOLLOWUPS 348); short of green with no reason to say why, it does not."""
     from flats.score.screen import Triage
 
     return (
-        x.triage is Triage.green
+        (x.triage is Triage.green or (x.triage is not Triage.red and bool(x.reasons)))
         and x.colour is flag_plan.Colour.green
         and not x.binds
-        and not x.reasons
+        and set(x.reasons) <= flag_plan.quiet_reasons(x)
     )
 
 
@@ -1270,9 +1312,10 @@ def reconciled(first: Any, alt: Any) -> Any:
       something else (:func:`_held_on`) carries it too, unless GREEN (fd8b
       move read F2). A view red on the first placement stays as it read.
       A GREEN whose first placement was held only on that placement's own
-      foundation reading (:data:`PLACEMENT_HELD`: its doors near the cap,
-      their ground class unread, or unmeasured) reads GREEN unflagged: the
-      cap was worked again at the new doors and they are clear, so nothing
+      reading (:data:`PLACEMENT_HELD`: its doors near the cap, their ground
+      class unread, or unmeasured; its drive too near a lot line) reads GREEN
+      unflagged: the cap was worked again at the new doors and they are
+      clear, and the drive measured again where it now runs, so nothing
       the first colour stood on is left (FOLLOWUPS 221 F-B: 1S2E04BA  -15800
       and three more first YELLOW on FOUNDATION-NEAR-CAP or -CLASS-UNREAD).
       A YELLOW first view whose re-placed view passes every check outright
@@ -1303,7 +1346,9 @@ def reconciled(first: Any, alt: Any) -> Any:
             return before
         if any(f.code == STAIR_MOVED_FLAG for f in x.flags):
             return x
-        if _cleared_by_move(x, before):
+        # Not where a note kept a hold of the new plan's own from being asked
+        # (:attr:`flats.ingest.quadfit.Screened.hold_unasked`).
+        if not getattr(alt, "hold_unasked", False) and _cleared_by_move(x, before):
             return x
         same = _rank(x) == _rank(before)
         # Same colour on what it is held on: nothing to attribute. A GREEN on
