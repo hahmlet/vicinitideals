@@ -69,7 +69,8 @@ def _ask(answer, *, asked=None, **over):
 
     kept = dict(run=run, depths=lambda lot: (), standards=lambda *a: None, same=lambda a, b: a is b,
                 rank_unknown=qf._rank_unknown, boundable=qf._BOUNDABLE,
-                yards=lambda s: {}, yards_held=qf._single_house_held)
+                yards=lambda s: {}, yards_held=qf._single_house_held,
+                side_yard=lambda s: False, run_stated=None, side_yard_held=qf._side_yard_held)
     return er.Screen(**{**kept, **over})
 
 
@@ -317,6 +318,44 @@ def test_a_plan_that_fails_the_stricter_yards_is_held_for_them(green) -> None:
     assert got == [{"setback_rear_ft": 20.0}] * 2
 
 
+def test_a_plan_that_only_stands_in_a_silent_side_yard_is_held(green) -> None:
+    """Never GREEN on that basis (Steph 2026-11-05; FOLLOWUPS 362), whatever
+    the plan out of the side yard fails on: a held spot or a RED cap."""
+    for answer, says in ((_red(green), fc.CHECK), (_held(green, fc.NEAR_FLAG), fc.NEAR_FLAG)):
+        asked = []
+        ask = _ask(None, side_yard=lambda s: True,
+                   run_stated=lambda lot, d: asked.append(bool(d.stairs and d.stairs.spot)) or answer)
+        out = _checked(green.lot, green, ask)
+        assert out.signed.colour is Colour.yellow and out.screening.colour is not Colour.green
+        (flag,) = [f for f in out.signed.flags if f.code == "SIDE-YARD-PARKING-SILENT"]
+        assert says in flag.source
+        flag_plan.validate(out.signed.flags)  # the write gate
+        assert out.drawing is green.drawing and not out.signed.binds
+        assert out.foundation[er.KEY]["kind"] == "side_yard"
+        # Searched from the start with the side yard barred, then the plan shown.
+        assert asked == [False, True]
+
+
+def test_the_side_yard_is_asked_of_the_lot_whole_not_of_one_reading(green) -> None:
+    """12E27BD01800: the applicant may choose the other reading of the drive,
+    and a plan there out of the side yard is enough."""
+    lot, s = _two(green, better=True)
+    asked = []
+    ask = _ask(None, side_yard=lambda s: True, run_stated=lambda here, d: asked.append(here) or green)
+    assert _checked(lot, s, ask) is s
+    assert asked == [lot] and asked[0].second is not None
+
+
+def test_a_plan_that_passes_out_of_the_side_yard_keeps_its_green(green) -> None:
+    ask = _ask(None, side_yard=lambda s: True, run_stated=lambda lot, d: dataclasses.replace(green, drawing=THERE))
+    assert _checked(green.lot, green, ask) is green
+    # Only a GREEN in a silent code is asked.
+    never = _ask(None, side_yard=lambda s: False)
+    assert _checked(green.lot, green, never) is green
+    red = _red(green)
+    assert _checked(green.lot, red, _ask(None, side_yard=lambda s: True)) is red
+
+
 # --- the screen --------------------------------------------------------------------
 
 
@@ -358,3 +397,61 @@ def test_the_whole_screen_puts_every_green_through_it(monkeypatch) -> None:
     here = s.screened_on
     assert ask.same(ask.standards(here, s.design, {}), s.rules)
     assert ask.depths(s.lot) == tuple(ask.depths(s.lot))
+    # Gresham bars the side yard outright: nothing silent to ask.
+    assert not ask.side_yard(s)
+
+
+def test_a_plan_drawn_clear_of_the_side_yard_is_not_asked(monkeypatch) -> None:
+    """The lane, the parking and the drive out to the street all drawn the
+    whole side setback off the side lines: the plan shown owes the side yard
+    nothing. One of them in it, or a drive nothing measures, is asked."""
+    from types import SimpleNamespace as NS
+
+    from shapely.geometry import box
+
+    from flats.geom.edges import EdgeClass
+    from flats.ingest import quadfit as qf
+    from flats.tests.test_side_yard_parking import FIELD, rules
+
+    def ring(*b):
+        return [list(p) for p in box(*b).exterior.coords]
+
+    edges = NS(edges=[NS(cls=EdgeClass.side, x1=0, y1=0, x2=0, y2=100),
+                      NS(cls=EdgeClass.side, x1=80, y1=0, x2=80, y2=100)])
+    clear = {"fits": True, "building": ring(20, 40, 60, 60), "lane": ring(6, 40, 16, 60), "court": ring(6, 60, 60, 90)}
+    run = [box(6, 0, 16, 40)]
+    monkeypatch.setattr(qf, "_run_out", lambda s, plan, *, route: tuple(run))
+
+    def asked(plan, **over):
+        return qf._in_silent_side_yard(NS(rules=rules(**{FIELD: "lane_and_court", **over}), drawing=plan, lot=NS(edges=edges)))
+
+    assert not asked(clear)
+    assert asked({**clear, "court": ring(4, 60, 60, 90)})
+    assert asked({**clear, "lane": ring(1, 40, 11, 60)})
+    assert asked({**clear, "court": None}) and asked(None)
+    assert asked(clear, setback_side_total_ft=12)
+    # A code that states the lane there is asked of the parking alone.
+    assert not asked({**clear, "lane": ring(1, 40, 11, 60)}, parking_side_yard_stated="lane")
+    assert not asked({**clear, "court": ring(1, 60, 60, 90)}, parking_side_yard_stated="lane_and_court")
+    run[:] = [box(4, 0, 14, 40)]
+    assert asked(clear)
+    run[:] = []
+    assert asked(clear)
+
+
+def test_the_side_yard_is_barred_for_the_whole_second_screen() -> None:
+    """Every resolution comes back with the side yard barred in a silent code,
+    and as it was where the code speaks."""
+    from flats.ingest import quadfit as qf
+    from flats.score.paper import side_yard_mode
+    from flats.tests.test_historic_lists import _corpus
+
+    corpus = _corpus()
+    barred = qf._StatedSideYard(corpus)
+    for where, zone, was, now in (
+        ("or/clackamas/_unincorporated", "R10", "lane_and_court", "none"),
+        ("or/clackamas/canby", "R-1.5", "lane_and_court", "lane"),
+        ("or/multnomah/portland", "R5", "lane_and_court", "lane_and_court"),
+    ):
+        assert side_yard_mode(corpus.resolve(where, zone, {})) == was
+        assert side_yard_mode(barred.resolve(where, zone, {})) == now

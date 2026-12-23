@@ -27,6 +27,8 @@ shapely = pytest.importorskip("shapely")
 from flats.geom import plan_clearances as pc  # noqa: E402
 from flats.geom.edges import Edge, EdgeClass  # noqa: E402
 from flats.rules.loader import load_rules  # noqa: E402
+from flats.score.flags import Colour  # noqa: E402
+from flats.score.flags import colour as flag_colour  # noqa: E402
 from flats.score.screen import (  # noqa: E402
     CLOSER_LOOK_ALLEY_CENTRELINE,
     CLOSER_LOOK_ENTRANCE_WALKWAY,
@@ -123,6 +125,10 @@ class _Screening:
     triage: Triage
     reasons: tuple[str, ...] = ()
     flags: tuple[Any, ...] = ()
+
+    @property
+    def colour(self) -> Colour:
+        return Colour.red if self.triage is Triage.red else flag_colour((), self.flags)
 
 
 @dataclass(frozen=True)

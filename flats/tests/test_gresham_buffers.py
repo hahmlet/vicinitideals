@@ -31,6 +31,7 @@ shapely = pytest.importorskip("shapely")
 
 from flats.geom import lot_line_buffer as llb  # noqa: E402
 from flats.ingest.quadfit import lot_from_row, screen_lot  # noqa: E402
+from flats.score import flags as flag_plan  # noqa: E402
 from flats.score.screen import CLOSER_LOOK_LOT_LINE_BUFFER, Triage  # noqa: E402
 from flats.tests.test_quadfit_bridge import (  # noqa: E402
     X0,
@@ -150,18 +151,14 @@ def test_other_places_and_held_lots_are_untouched(corpus, policies) -> None:  # 
     lot, s = _screened(corpus, policies, ("oregon_city", "R-6"), jurisdiction="oregon_city", zone="R-6")
     assert llb.checked(s, lot) is s
     lot, s = _screened(corpus, policies, MDR)
-    yellow = dataclasses.replace(
-        s,
-        screening=dataclasses.replace(s.screening, triage=Triage.yellow),
-        signed=dataclasses.replace(s.signed, triage=Triage.yellow),
-    )
-    assert llb.checked(yellow, lot) is yellow
-    red = dataclasses.replace(
-        s,
-        screening=dataclasses.replace(s.screening, triage=Triage.red),
-        signed=dataclasses.replace(s.signed, triage=Triage.red),
-    )
-    assert llb.checked(red, lot) is red
+    held = (flag_plan.Flag("ENTRANCE-DRAWN", flag_plan.LOT, "ENTRANCE-DRAWN"),)
+    for triage in (Triage.yellow, Triage.red):
+        short = dataclasses.replace(
+            s,
+            screening=dataclasses.replace(s.screening, triage=triage, flags=held),
+            signed=dataclasses.replace(s.signed, triage=triage, flags=held),
+        )
+        assert llb.checked(short, lot) is short
 
 
 #: A school lot east of the 100 x 150 fixture lot, sharing its east line.

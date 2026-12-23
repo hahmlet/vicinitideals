@@ -226,9 +226,25 @@ def _hold(s: Any, code: str, flag: Any) -> Any:
 
 
 def _green(s: Any) -> bool:
-    from flats.score.screen import Triage
+    from flats.score.flags import shown_green
 
-    return Triage.green in (s.screening.triage, s.signed.triage)
+    return shown_green(s)
+
+
+def _owed(places: Mapping[str, Any], lot: Any) -> Any | None:
+    """The clearance of ``places`` owed on ``lot``, or None."""
+    place = places.get(lot.layer_id or "")
+    return None if place is None or (place.zones and lot.zone not in place.zones) else place
+
+
+def _alley_found(place: AlleyPlace, s: Any, lot: Any) -> list[str]:
+    """Where the plan ``s`` draws stands too near an alley's centreline."""
+    facts = lot.facts
+    width = getattr(facts, "alley_width_ft", None)
+    on_alley = bool(getattr(facts, "alley_at_rear", False) or getattr(facts, "alley_at_side", False))
+    if lot.edges is None:
+        return ["no lot lines traced"] if on_alley else []
+    return alley_breaches(place, lot.edges.edges, width, s.drawing)
 
 
 def alley_centreline_checked(s: Any, lot: Any) -> Any:
@@ -238,16 +254,10 @@ def alley_centreline_checked(s: Any, lot: Any) -> Any:
     from flats.score import flags as flag_plan
     from flats.score.screen import CLOSER_LOOK_ALLEY_CENTRELINE
 
-    place = alley_places().get(lot.layer_id or "")
-    if place is None or (place.zones and lot.zone not in place.zones) or not _green(s):
+    place = _owed(alley_places(), lot)
+    if place is None or not _green(s):
         return s
-    facts = lot.facts
-    width = getattr(facts, "alley_width_ft", None)
-    on_alley = bool(getattr(facts, "alley_at_rear", False) or getattr(facts, "alley_at_side", False))
-    if lot.edges is None:
-        found = ["no lot lines traced"] if on_alley else []
-    else:
-        found = alley_breaches(place, lot.edges.edges, width, s.drawing)
+    found = _alley_found(place, s, lot)
     if not found:
         return s
     flag = flag_plan.Flag(
@@ -259,6 +269,24 @@ def alley_centreline_checked(s: Any, lot: Any) -> Any:
     return _hold(s, CLOSER_LOOK_ALLEY_CENTRELINE, flag)
 
 
+def _walkway_found(place: WalkwayPlace, s: Any, lot: Any) -> str | None:
+    """Why the plan ``s`` draws has no clear entrance walkway, or None."""
+    design = getattr(s, "design", None)
+    door_width = None
+    if design is not None and getattr(design, "door_face", None) == "width":
+        door_width = float(design.footprint.width_ft)
+    return walkway_clear(place, lot.lot_geom, s.drawing, door_width)
+
+
+def stands_clear(s: Any, lot: Any) -> bool:
+    """Whether the plan ``s`` draws clears both, whatever its colour: what
+    :mod:`flats.ingest.all_holds` asks of a spot before it is screened."""
+    alley, walkway = _owed(alley_places(), lot), _owed(walkway_places(), lot)
+    if alley is not None and _alley_found(alley, s, lot):
+        return False
+    return walkway is None or _walkway_found(walkway, s, lot) is None
+
+
 def entrance_walkway_checked(s: Any, lot: Any) -> Any:
     """``s`` held out of GREEN where no clear walkway strip of the code's
     width stands before either wall that may carry the doors (Beaverton
@@ -266,14 +294,10 @@ def entrance_walkway_checked(s: Any, lot: Any) -> Any:
     from flats.score import flags as flag_plan
     from flats.score.screen import CLOSER_LOOK_ENTRANCE_WALKWAY
 
-    place = walkway_places().get(lot.layer_id or "")
-    if place is None or (place.zones and lot.zone not in place.zones) or not _green(s):
+    place = _owed(walkway_places(), lot)
+    if place is None or not _green(s):
         return s
-    design = getattr(s, "design", None)
-    door_width = None
-    if design is not None and getattr(design, "door_face", None) == "width":
-        door_width = float(design.footprint.width_ft)
-    why = walkway_clear(place, lot.lot_geom, s.drawing, door_width)
+    why = _walkway_found(place, s, lot)
     if why is None:
         return s
     flag = flag_plan.Flag(
@@ -296,6 +320,7 @@ __all__ = [
     "alley_places",
     "door_walls",
     "entrance_walkway_checked",
+    "stands_clear",
     "walkway_clear",
     "walkway_places",
 ]
