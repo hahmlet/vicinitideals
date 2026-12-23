@@ -2979,8 +2979,11 @@ async def model_builder(
         # single-flow deal-creation chrome drops on the very first hop after
         # /ui/deals/create.
         _wiz_q = f"&wizard={wizard}" if wizard else ""
+        # Deal Setup's note that the OM's other sets were not copied (268 slice 3).
+        _note_q = "&om_alternates=failed" if request.query_params.get("om_alternates") == "failed" else ""
         return RedirectResponse(
-            url=f"/models/{model_id}/builder?module={active_module}&project={active_project_id}{_view_q}{_new_q}{_wiz_q}",
+            url=(f"/models/{model_id}/builder?module={active_module}&project={active_project_id}"
+                 f"{_view_q}{_new_q}{_wiz_q}{_note_q}"),
             status_code=302,
         )
 

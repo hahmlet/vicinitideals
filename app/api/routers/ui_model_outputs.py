@@ -670,7 +670,7 @@ async def proforma_from_staged(
                         "model_id": model_id,
                         "task_id": task_id,
                         "unit_types": om_result.get("unit_types", []),
-                        "expense_lines": om_result.get("expense_lines", []),
+                        "expense_lines": om_result.get("expense_lines") or [],
                         "warnings": om_result.get("warnings", []),
                         "STANDARD_OPEX_CATEGORIES": STANDARD_OPEX_CATEGORIES,
                         "from_om_review": True,

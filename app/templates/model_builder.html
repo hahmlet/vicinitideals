@@ -1244,6 +1244,12 @@ All projects, capital, and cash flows will be permanently removed.')">
     </div>
     {% endif %}
     {% endif %}
+    {% if request.query_params.get('om_alternates') == 'failed' %}
+    <div class="timeline-gate-banner" data-testid="om-alternates-failed">
+      ⚠ The deal is set up, but the OM's other sets of numbers could not be made into
+      alternate scenarios. They are kept: finishing Deal Setup again tries once more.
+    </div>
+    {% endif %}
 
     <div style="height:1px;background:var(--border);margin:0;flex-shrink:0"></div>
 

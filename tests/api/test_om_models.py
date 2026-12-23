@@ -36,7 +36,7 @@ def _checks(tied=True):
          "outcome": "ties" if tied else "off", "severity": "ask", "detail": "", "fixed": False}]}
 
 
-async def _seed_models(session, *, recommended=2):
+async def _seed_models(session, *, recommended=2, m2_expenses=True):
     org, user, row = await _seed(session)
     row_id = row.id
     row.om_models = {"recommended": recommended, "reason": "The pro forma's rents are already signed.",
@@ -54,12 +54,14 @@ async def _seed_models(session, *, recommended=2):
             source_boxes=[{"x0": 0.1, "y0": 0.1, "x1": 0.2, "y1": 0.12}]))
 
     sug("m2.noi", "180000", "$180,000")
+    sug("m2.operating_expenses", "40000", "$40,000")
     sug("m2.gross_rent", "450000", "$450,000")
     unit = json.dumps({"name": "2BR/1BA", "count": 24, "sqft": 890.0, "rent": 1562.5,
                        "basis": "today's $1,450, raised 7.8%", "printed_rent": 1450.0})
     taxes = json.dumps({"label": "Real Estate Taxes", "amount": 32000.0, "category": "Real Estate Taxes"})
     sug("m2.om_unit_1", unit)
-    sug("m2.om_expense_1", taxes)
+    if m2_expenses:
+        sug("m2.om_expense_1", taxes)
     await session.commit()
     return org, user, row
 
@@ -279,3 +281,172 @@ async def test_the_inbox_board_marks_an_om_with_several_sets(session):
     resp = await _call(session, user, "GET", "/ui/email-inbox", {})
     assert resp.status_code == 200, resp.text
     assert 'class="job-sub job-sets"' in resp.text and "2 sets" in resp.text
+
+
+# --- a set that prints only its totals (no expense lines) -------------------
+
+
+def _totals_only_form(**extra) -> dict:
+    """The pro forma prints its total expenses but no expense lines."""
+    form = _pick2(**{"field_m2.operating_expenses": "$40,000", **extra})
+    for key in [k for k in form if k.startswith("m2.om_expense_")]:
+        form.pop(key)
+    return form
+
+
+async def _opex(session, scenario_id):
+    from app.models.deal import is_percent_of_income
+
+    project = (await session.execute(select(Project).where(Project.scenario_id == scenario_id))).scalar_one()
+    rows = list((await session.execute(
+        select(OperatingExpenseLine).where(OperatingExpenseLine.project_id == project.id))).scalars())
+    dollars = sum(float(e.annual_amount or 0) for e in rows if not is_percent_of_income(e))
+    return rows, dollars, [e for e in rows if is_percent_of_income(e)]
+
+
+@pytest.mark.asyncio
+async def test_a_set_with_only_a_total_goes_in_as_that_total_on_its_alternate(session):
+    """Picking the current set: the pro forma, which prints only a total, is
+    an alternate whose expenses are that total, not ~$0, and no standard
+    management percent is added beside it (the total holds it)."""
+    from app.services.proforma_lines import OM_TOTAL_LABEL
+
+    org, user, row = await _seed_models(session, recommended=1, m2_expenses=False)
+    row_id = row.id
+    template = await _template(session, org, user)
+    with patch("app.api.routers.models.compute_model_cashflows", AsyncMock()):
+        resp = await _call(session, user, "POST", f"/ui/deals/email/{row.id}/create-deals", {},
+                           data=_totals_only_form(om_model="1", build="1", template_id=str(template.id),
+                                                  offer_date=OFFER))
+    assert resp.status_code == 303, resp.text
+    session.expire_all()
+    _row, main, scenarios = await _deal_scenarios(session, row_id)
+    assert [s.name for s in scenarios[1:]] == ["Pro-Forma (OM)"]
+    rows, dollars, percent = await _opex(session, scenarios[1].id)
+    assert dollars == 40000.0 and not percent
+    assert [e.notes for e in rows if float(e.annual_amount or 0)] == [OM_TOTAL_LABEL]
+    # The current set, with its own line, keeps its line and the standard percent.
+    _rows, main_dollars, main_percent = await _opex(session, main.id)
+    assert main_dollars == 31200.0 and len(main_percent) == 1
+
+
+@pytest.mark.asyncio
+async def test_picking_a_set_with_only_a_total_puts_that_total_on_the_deal(session):
+    org, user, row = await _seed_models(session, m2_expenses=False)
+    row_id = row.id
+    template = await _template(session, org, user)
+    with patch("app.api.routers.models.compute_model_cashflows", AsyncMock()):
+        resp = await _call(session, user, "POST", f"/ui/deals/email/{row.id}/create-deals", {},
+                           data=_totals_only_form(build="1", template_id=str(template.id), offer_date=OFFER))
+    assert resp.status_code == 303, resp.text
+    session.expire_all()
+    _row, main, scenarios = await _deal_scenarios(session, row_id)
+    _rows, dollars, percent = await _opex(session, main.id)
+    assert dollars == 40000.0 and not percent
+    # The current set's alternate has its own line.
+    assert (await _opex(session, scenarios[1].id))[1] == 31200.0
+
+
+@pytest.mark.asyncio
+async def test_a_set_with_no_lines_and_no_total_keeps_the_copied_expenses(session):
+    """Nothing to go on: the alternate keeps the picked set's expenses
+    rather than losing them all."""
+    org, user, row = await _seed_models(session, recommended=1, m2_expenses=False)
+    row_id = row.id
+    template = await _template(session, org, user)
+    form = _totals_only_form(om_model="1", build="1", template_id=str(template.id), offer_date=OFFER)
+    form.pop("field_m2.operating_expenses")
+    with patch("app.api.routers.models.compute_model_cashflows", AsyncMock()):
+        resp = await _call(session, user, "POST", f"/ui/deals/email/{row.id}/create-deals", {}, data=form)
+    assert resp.status_code == 303, resp.text
+    session.expire_all()
+    _row, _main, scenarios = await _deal_scenarios(session, row_id)
+    assert (await _lines(session, scenarios[1].id))[2] == [31200.0]
+
+
+def test_unticking_every_line_is_not_the_same_as_having_none():
+    from app.api.routers.email_ingest import _om_line_result
+
+    units = {"m2.om_unit_1__on": "1", "m2.om_unit_1__name": "2BR", "m2.om_unit_1__count": "4",
+             "m2.om_unit_1__rent": "1500", "field_m2.operating_expenses": "$40,000"}
+    unticked = _om_line_result({**units, "m2.om_expense_1__label": "Taxes",
+                                "m2.om_expense_1__amount": "9000"}, "m2.")
+    assert unticked["expense_lines"] == []
+    total_only = _om_line_result(units, "m2.")
+    assert [(e["original_label"], e["annual_amount"]) for e in total_only["expense_lines"]] == [
+        ("Total operating expenses (as the OM prints it)", 40000.0)]
+    nothing = _om_line_result({k: v for k, v in units.items() if not k.startswith("field_")}, "m2.")
+    assert nothing["expense_lines"] is None
+
+
+@pytest.mark.asyncio
+async def test_the_review_page_says_a_set_prints_only_a_total(session):
+    _org, user, row = await _seed_models(session, m2_expenses=False)
+    resp = await _call(session, user, "GET", f"/ui/deals/email/{row.id}/review", {})
+    assert resp.status_code == 200, resp.text
+    assert ("This set prints only a total, $40,000, and no expense lines. The deal takes that "
+            "total as one expense line, so its NOI is the set&#39;s.") in resp.text
+    # The ticked count can be told which rows are the shown set's.
+    assert '<span id="om-ticked-of">' in resp.text
+
+
+# --- a parked set that fails to copy stays parked ---------------------------
+
+
+@pytest.mark.asyncio
+async def test_a_failed_copy_keeps_the_parked_sets_and_says_so(session):
+    from app.api.routers.ui_wizards import _om_alternates_after_setup
+    from app.models.org import User
+    from tests.api.test_email_om_review import _FakeRedis
+
+    _org, user, row = await _seed_models(session)
+    row_id, user_id = row.id, user.id
+    store: dict = {}
+    resp = await _call(session, user, "POST", f"/ui/deals/email/{row.id}/create-deals", store, data=_pick2())
+    assert resp.status_code == 303, resp.text
+    session.expire_all()
+    _row, main, _ = await _deal_scenarios(session, row_id)
+    key = f"proforma:scenario:{main.id}:om_alternates"
+    assert key in store
+
+    def _from_url(url, **kwargs):
+        return _FakeRedis(store, decode_responses=kwargs.get("decode_responses", False))
+
+    main, user = await session.get(Scenario, main.id), await session.get(User, user_id)
+    with patch("redis.from_url", _from_url), patch(
+            "app.services.om_build.make_alternates", AsyncMock(side_effect=RuntimeError("boom"))):
+        assert await _om_alternates_after_setup(session, main, user) is False
+    assert key in store  # not lost: the next Deal Setup tries again
+    await session.commit()
+    _row, _main, scenarios = await _deal_scenarios(session, row_id)
+    assert len(scenarios) == 1
+
+    with patch("redis.from_url", _from_url):
+        assert await _om_alternates_after_setup(session, main, user) is True
+    assert key not in store
+    await session.commit()
+    _row, _main, scenarios = await _deal_scenarios(session, row_id)
+    assert [s.name for s in scenarios[1:]] == ["Current (OM)"]
+
+
+@pytest.mark.asyncio
+async def test_the_builder_says_when_the_other_sets_were_not_made(session):
+    from app.models.org import User
+
+    _org, user, row = await _seed_models(session)
+    row_id, user_id = row.id, user.id
+    resp = await _call(session, user, "POST", f"/ui/deals/email/{row.id}/create-deals", {}, data=_pick2())
+    assert resp.status_code == 303, resp.text
+    session.expire_all()
+    _row, main, _ = await _deal_scenarios(session, row_id)
+    user = await session.get(User, user_id)
+    project = (await session.execute(select(Project).where(Project.scenario_id == main.id))).scalar_one()
+    # The note survives the builder adding the property to the address.
+    resp = await _call(session, user, "GET", f"/models/{main.id}/builder?module=property&om_alternates=failed", {})
+    assert resp.status_code == 302 and resp.headers["location"].endswith("&om_alternates=failed")
+    resp = await _call(session, user, "GET",
+                       f"/models/{main.id}/builder?module=timeline&project={project.id}&om_alternates=failed", {})
+    assert resp.status_code == 200, resp.text
+    assert 'data-testid="om-alternates-failed"' in resp.text
+    resp = await _call(session, user, "GET", f"/models/{main.id}/builder?module=timeline&project={project.id}", {})
+    assert 'data-testid="om-alternates-failed"' not in resp.text
