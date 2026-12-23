@@ -6752,8 +6752,10 @@ def sight_driveway_checked(
     lane, ring = drawing.get("lane"), drawing.get("building")
     # A moved side-street drive is drawn, its end on the street line
     # (:mod:`flats.ingest.side_drive`): read as the lane is.
-    side = None if lane else drawing.get("drive")
-    lane = lane or side
+    # So is a drive the plan runs past its lane (:func:`_route_held`), and
+    # that, not the lane, is where the car comes in.
+    side = _route_held(drawing) or (None if lane else drawing.get("drive"))
+    lane = side or lane
     if not (drawing.get("fits") and lane and len(lane) >= 4 and ring and len(ring) >= 4):
         return s
     if not (side or _lane_in_from_street(s)):
@@ -6844,7 +6846,7 @@ def sight_corner_court_checked(
         if rule.vehicles:
             rings.append(drawing.get("court"))
         if rule.driveways:
-            rings.extend((drawing.get("lane"), drawing.get("drive")))
+            rings.extend((drawing.get("lane"), drawing.get("drive"), _route_held(drawing)))
         for ring in rings:
             if ring and len(ring) >= 4 and sight.reaches(areas.high, Polygon(ring), lot.lot_geom):
                 held = True
@@ -8897,10 +8899,9 @@ def drive_drawn(s: Screened, lot: QuadfitLot) -> Screened | None:
     from flats.fit.front_drive import straight
 
     plan = s.drawing or {}
-    route = plan.get(STRIP_ROUTE_KEY) or {}
     if (
         plan.get(side_drive.KEY)
-        or (route.get("drive") and route.get("building") == plan.get("building"))
+        or _route_held(plan)
         or pdx_behind.drives_of(plan) is not None
     ):
         return s
@@ -8911,11 +8912,43 @@ def drive_drawn(s: Screened, lot: QuadfitLot) -> Screened | None:
         return None
     by = drive_elsewhere.DriveTry(missed=drive_spot_missed, ranks=street_line_ranks)
     ring = side_drive.opened(s, drive_elsewhere.street_lets(s, by))
-    if ring is None:
+    if ring is None or _setback_bars(s, ring):
         return None
-    return dataclasses.replace(
-        s, drawing={**plan, STRIP_ROUTE_KEY: {"building": plan.get("building"), "drive": ring}}
-    )
+    route = {"building": plan.get("building"), "drive": ring, OFF_COURT: True}
+    return dataclasses.replace(s, drawing={**plan, STRIP_ROUTE_KEY: route})
+
+
+def _setback_bars(s: Screened, ring: Any) -> bool:
+    """Whether a drive drawn as ``ring`` crosses a street setback the code
+    bars vehicle access through (:mod:`flats.geom.access_setback`, whose own
+    check reads the lane)."""
+    place = access_setback.place_for(s.lot.layer_id, s.lot.zone)
+    edges = getattr(s, "street_edges", None) or s.lot.edges
+    if place is None or edges is None:
+        return False
+    return bool(access_setback.barred_lines(edges, _ring_poly(ring), place.depth_ft, place))
+
+
+#: Marks a :data:`STRIP_ROUTE_KEY` drive that runs straight off the court's end
+#: (:func:`flats.ingest.side_drive.opened`), drawn as a moved court's is.
+OFF_COURT = "off_court"
+
+
+def _route_held(plan: Mapping[str, Any]) -> Any | None:
+    """The drive ``plan`` shows over the lot past its lane
+    (:data:`STRIP_ROUTE_KEY`), of the building it draws; None where none."""
+    held = plan.get(STRIP_ROUTE_KEY) or {}
+    return held.get("drive") if held.get("building") == plan.get("building") else None
+
+
+def way_in_drawn(s: Screened, lot: QuadfitLot) -> Screened:
+    """``s`` with the way in its plan runs drawn (:func:`drive_drawn`), before
+    the checks that read where a car comes in, the clear-vision areas first.
+    Colours nothing: :func:`drive_street_checked` holds a plan that shows none."""
+    plan = s.drawing
+    if not plan or not plan.get("fits") or not _shown_green(s):
+        return s
+    return drive_drawn(s, lot) or s
 
 
 def _drive_lines(s: Screened, lot: QuadfitLot) -> dict[str, Any]:
@@ -9759,8 +9792,7 @@ def _run_out(s: Screened, plan: Mapping[str, Any], *, route: bool) -> tuple[Any,
     (:func:`drive_street_checked` reads that)."""
     from flats.fit.front_drive import reaching, straight
 
-    held = plan.get(STRIP_ROUTE_KEY) or {}
-    own = _ring_poly(held.get("drive")) if held.get("building") == plan.get("building") else None
+    own = _ring_poly(_route_held(plan))
     if own is None:
         own = _ring_poly(plan.get(side_drive.KEY))
     if own is not None:
@@ -11033,6 +11065,7 @@ def _end_read(s: Screened, lot: QuadfitLot, roads: Any, *, policy: SlackPolicy, 
     s = court_yard_checked(s, policy=policy, relief=relief)
     s = alley_court_checked(s, policy=policy, relief=relief)
     s = drive_throat_checked(s, policy=policy, relief=relief)
+    s = way_in_drawn(s, lot)
     s = sight_driveway_checked(s, lot, roads, policy=policy, relief=relief)
     s = sight_corner_court_checked(s, lot, policy=policy, relief=relief)
     s = entrance_drawn_checked(s, policy=policy, relief=relief)
@@ -13500,6 +13533,8 @@ def _screen_lot_once(
         won = drive_throat_checked(won, policy=policy, relief=relief)
         # A moved side-street court's drive, proven again on the plan kept.
         won = side_drive.settled(won)
+        # The way in it runs where its lane points elsewhere (FOLLOWUPS 355).
+        won = way_in_drawn(won, lot)
         won = sight_driveway_checked(won, lot, roads, policy=policy, relief=relief)
         won = sight_corner_court_checked(won, lot, policy=policy, relief=relief)
         won = entrance_drawn_checked(won, policy=policy, relief=relief)
@@ -15019,8 +15054,7 @@ def steps_drive_of(s: Screened, lot: QuadfitLot) -> Callable[[Any], Any] | None:
             return outside(shapes).intersection(avoid).area <= 1e-3
 
         def shown(shape: Any) -> tuple[Any, ...]:
-            route = plan.get(STRIP_ROUTE_KEY) or {}
-            ring = _ring_poly(route.get("drive")) if route.get("building") == plan.get("building") else None
+            ring = _ring_poly(_route_held(plan))
             return () if ring is None or misses((ring,)) else (_ring_of_shape(shape),)
 
         if kept(drives) and misses(drives):
@@ -17806,7 +17840,13 @@ def slope_checked(
         )
         lane = drawing.get("lane") or drawing.get("drive")
         if lane and len(lane) >= 4:
-            facts = dataclasses.replace(facts, **_drive_ground(lane, court, lot, terrain, side=not drawing.get("lane")))
+            # The drive that runs to the street, where the lane does not
+            # (:func:`drive_drawn`, FOLLOWUPS 355).
+            way = (drive_drawn(s, lot) or s).drawing or {}
+            off = (way.get(STRIP_ROUTE_KEY) or {}).get(OFF_COURT) and _route_held(way)
+            facts = dataclasses.replace(
+                facts, **_drive_ground(off or lane, court, lot, terrain, side=bool(off) or not drawing.get("lane")),
+            )
     if facts is s.facts:
         return s
     result = screen(s.rules, facts, s.design, s.fit, policy=policy, relief=relief, config=s.config)

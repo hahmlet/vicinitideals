@@ -402,6 +402,65 @@ def test_a_court_whose_way_out_is_not_proven_is_held(corpus, policies) -> None: 
     assert STRIP_ROUTE_KEY not in got.drawing
 
 
+def test_the_clear_vision_areas_are_read_at_the_drive_drawn(corpus, policies, monkeypatch) -> None:  # noqa: F811
+    from types import SimpleNamespace
+
+    from flats.geom import sight_triangle as sight
+    from flats.ingest.quadfit import sight_corner_court_checked, sight_driveway_checked, way_in_drawn
+
+    lot, s = _end_on(corpus, policies)
+    got = way_in_drawn(s, lot)
+    assert got.signed is s.signed and got.screening is s.screening
+    drive = Polygon(shown_drawing(got.drawing)["drive"])
+    read = []
+    monkeypatch.setattr(sight, "drive_mouth", lambda shape, *a: read.append(shape))
+    rule = SimpleNamespace(status="stated", except_zones=(), exempt_no_setback=False)
+    asked = dataclasses.replace(lot, clear_vision=SimpleNamespace(driveway=rule, corner=None))
+    assert sight_driveway_checked(got, asked, policy=policies[0], relief=policies[1]) is got
+    assert [shape.equals(drive) for shape in read] == [True]
+
+    monkeypatch.setattr(sight, "corner_areas", lambda *a: SimpleNamespace(high="area", reason=None, cite=""))
+    monkeypatch.setattr(sight, "reaches", lambda area, shape, lot: read.append(shape) or False)
+    corner = SimpleNamespace(vehicles=False, driveways=True)
+    asked = dataclasses.replace(lot, clear_vision=SimpleNamespace(driveway=None, corner=corner))
+    sight_corner_court_checked(got, asked, policy=policies[0], relief=policies[1])
+    assert any(shape.equals(drive) for shape in read[1:])
+
+
+def test_a_drive_across_a_barred_setback_is_not_drawn(corpus, policies, monkeypatch) -> None:  # noqa: F811
+    from types import SimpleNamespace
+
+    from flats.geom import access_setback
+
+    lot, s = _end_on(corpus, policies)
+    crossed = []
+    monkeypatch.setattr(access_setback, "place_for", lambda *a: SimpleNamespace(depth_ft=5.0))
+    monkeypatch.setattr(access_setback, "barred_lines", lambda edges, shape, *a: crossed.append(shape) or ("line",))
+    got = drive_street_checked(s, lot)
+    assert crossed and crossed[0].bounds[1] == pytest.approx(Y0, abs=0.2)
+    assert CLOSER_LOOK_DRIVE_UNDRAWN in got.signed.reasons and STRIP_ROUTE_KEY not in got.drawing
+
+
+def test_the_grade_is_read_along_the_drive_drawn(corpus, policies) -> None:  # noqa: F811
+    from types import SimpleNamespace
+
+    from flats.ingest.quadfit import slope_checked
+
+    lot, s = _end_on(corpus, policies)
+    lines = []
+    terrain = SimpleNamespace(
+        grade=lambda pads: SimpleNamespace(pct=2.0, source="dem1m"),
+        profile=lambda line, width: lines.append(line),
+    )
+    slope_checked(
+        s, lot, terrain, rules=corpus, policy=policies[0], relief=policies[1], step_deg=30.0, roads=None,
+    )
+    (line,) = lines
+    # From the street at the south, not along the lane at the building's far end.
+    assert line.bounds[1] == pytest.approx(Y0, abs=0.2) and line.length >= 10.0
+    assert line.bounds[2] - line.bounds[0] == pytest.approx(0.0, abs=0.2)
+
+
 def test_the_undrawn_hold_is_said_in_words_and_cited() -> None:
     from app.api.routers.ui_flats import _REASON_WORDS
     from flats.score import cites
