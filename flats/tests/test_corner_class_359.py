@@ -13,7 +13,7 @@ from shapely.geometry import LineString
 
 from flats.geom import driveway_spacing as ds
 from flats.geom.corner_rank import Classed, filled, rank_of
-from flats.geom.street_class import build
+from flats.geom.street_class import build, edge_rank
 from flats.provenance.store import ProvenanceStore
 from flats.rules.loader import load_rules
 from flats.rules.resolver import RuleSet
@@ -167,3 +167,54 @@ def test_the_entry_must_not_lose_the_sentence() -> None:
     bare = replace(rules, corner_rank=None)
     cmap = _map(HILLSBORO, (3, 0))
     assert filled(EDGES, None, [Classed((EAST,), "local")], cmap, bare, ds.spec_of(rules.map)) == [None] * 4
+
+
+def _far(layer, offset, ranks, types=(1500, 1500)):
+    """FRONT ST running ``offset`` ft south of the lot, SIDE ST as ever."""
+    front = LineString(((X0 - 600, Y0 - offset), (X0 + 700, Y0 - offset)))
+    drawn = [(g, r) for g, r in zip((front, SIDE_ST), ranks) if r != "none"]
+    return build(
+        [layer], [g for g, _ in drawn], ["other"] * len(drawn), [""] * len(drawn),
+        [front, SIDE_ST], ["FRONT ST", "SIDE ST"], list(types), [r for _, r in drawn], key="street_class_test",
+    )
+
+
+@pytest.mark.parametrize(
+    ("offset", "ranks", "types", "want"),
+    [
+        # Past the reach a street is read "beside" a line, an arterial the map draws, or one Metro alone calls busy.
+        (75, (3, 0), (1300, 1500), None),
+        (75, ("none", 0), (1300, 1500), None),
+        # Too far to be the street the line faces, or a street of the class itself.
+        (130, (3, 0), (1300, 1500), 0),
+        (75, (0, 0), (1500, 1500), 0),
+    ],
+)
+def test_a_line_along_a_wide_busy_street_does_not_take_the_next_streets_class(offset, ranks, types, want) -> None:
+    """1S2E14CB -10400: SE 123rd's frontage runs on round to SE 122nd, an
+    arterial whose centreline is 65 ft off; the city's class for 123rd is not
+    122nd's."""
+    cmap = _far(HILLSBORO, offset, ranks, types)
+    got = _fill(HILLSBORO, cmap, [Classed((SOUTH, CHORD, EAST), "local")])
+    assert got == [want, 0, 0, None]
+
+
+def test_a_line_whose_own_street_reads_another_class_is_not_filled() -> None:
+    """1N2E30CC -03300: NE Broadway's line in NE 41st Pl's frontage."""
+    half = LineString(((X0 - 600, Y0 - 25), (X0 + 50, Y0 - 25)))
+    cmap = build(
+        [HILLSBORO], [half, SIDE_ST], ["other"] * 2, [""] * 2, [FRONT_ST, SIDE_ST], ["FRONT ST", "SIDE ST"],
+        [1450, 1500], [2, 0], key="street_class_test",
+    )
+    assert _fill(HILLSBORO, cmap, [Classed((SOUTH, CHORD, EAST), "local")]) == [None, 0, 0, None]
+
+
+@pytest.mark.parametrize("names", [False, True])
+def test_a_freeway_ramp_never_carries_a_class(names) -> None:
+    """Beaverton's 2010 TSP draws the Sunset Highway's ramps "Local"."""
+    ramp = _map(HILLSBORO, (0, 3), (1121, 1300))
+    if names:
+        ramp = replace(ramp, by_name=True)
+    assert edge_rank(SOUTH, ramp) is None
+    assert edge_rank(EAST, ramp) == 3
+    assert _fill(HILLSBORO, ramp, [Classed((SOUTH, CHORD), "local"), Classed((EAST,), "arterial")]) == [None, 0, 3, None]

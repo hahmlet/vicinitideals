@@ -109,6 +109,12 @@ LOCAL_STREET = "local_street"
 #: RLIS TYPE codes Metro gives a minor residential street: 1500, and the
 #: two unclassified Clackamas variants (named and unnamed, no addresses).
 RLIS_LOCAL: frozenset[int] = frozenset({1500, 1550, 1560})
+#: RLIS TYPE codes of the freeways and their ramps (the lines Metro names "...
+#: RAMP"). Nobody puts a driveway on one, yet a city's map may draw it with its
+#: lowest class (Beaverton's 2010 TSP draws the Sunset Highway's ramps
+#: "Local"), so no line on one carries a rank (:func:`_drawn_rank`, FOLLOWUPS
+#: 359). 1471 is left out: Metro types NE Halsey St so, beside a few ramps.
+RAMP_TYPES: frozenset[int] = frozenset({1110, 1120, 1121, 1122, 1123, 1221, 1222, 1223, 1321, 1421, 1521})
 
 #: The registry dataset holding OpenStreetMap's roads, with ``fclass``.
 OSM_ROADS_KEY = "osm_roads"
@@ -1373,7 +1379,10 @@ def _rank_of(point: Any, own: float, s: int | None, lines: list[int], cmap: Clas
 
 def _drawn_rank(s: int | None, lines: list[int], cmap: ClassMap) -> tuple[int | None, bool]:
     """The rank at a point beside street ``s`` with the TSP ``lines`` on it,
-    and whether it stands only if OpenStreetMap agrees (:func:`_osm_agrees`)."""
+    and whether it stands only if OpenStreetMap agrees (:func:`_osm_agrees`).
+    Nothing on a freeway or a ramp (:data:`RAMP_TYPES`)."""
+    if s is not None and cmap.types[s] in RAMP_TYPES:
+        return None, False
     # A street the map draws only with no type (every line abreast untyped)
     # is read as one it leaves out (Steph 2026-12-07, "trust if both agree");
     # a typed line beside it keeps the lines as drawn.
@@ -1523,6 +1532,8 @@ def _named_edge_rank(
         s, lines = _beside_named(p, own, cmap, front)
         if s is None:
             continue
+        if cmap.types[s] in RAMP_TYPES:
+            return None
         name = street_key(cmap.streets.names[s])
         got = streets.setdefault(name, [])
         at.setdefault(name, []).append((p, s))

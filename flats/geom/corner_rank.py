@@ -31,20 +31,44 @@ street is of the lowest class, so that no rule reading a rank for something
 else is told the road is a busy one; elsewhere it stays unread.
 
 **Unread stays unread**: a frontage the spacing check could not class, and one
-that may be an industrial street.
+that may be an industrial street. So does a line of a classed frontage that
+the maps show is not on that frontage's street (:func:`_on_street`): the
+spacing check may read a frontage on the part a street runs beside
+(2026-12-19-driveway-spacing-part-frontage), and the rest of it can face a
+wide arterial whose centreline is too far off to be "beside" it (1S2E14CB
+-10400: SE 123rd's class on the lines along SE 122nd).
 """
 
 from __future__ import annotations
 
 from typing import TYPE_CHECKING, Any, NamedTuple, Sequence
 
-from flats.geom.corridor import STREET_CLASS
-from flats.geom.street_class import ClassMap, ClassSpec, edge_rank
+from flats.geom.corridor import STREET_CLASS, abreast_of
+from flats.geom.dedication import PRIVATE_TYPES
+from flats.geom.street_class import (
+    RAMP_TYPES,
+    ClassMap,
+    ClassSpec,
+    _beside_each,
+    _rank_of,
+    _samples,
+    edge_rank,
+)
 
 if TYPE_CHECKING:
     from flats.geom.driveway_spacing import SpacingRules
 
 Line = tuple[float, float, float, float]
+
+#: How far off a street running along a lot line can be the one it faces: half
+#: the widest right-of-way of the three counties' arterials and highways, with
+#: room for a line set back behind a strip. Wider than
+#: :data:`flats.geom.corridor.FRONT_REACH_FT`, inside which a line is read.
+FACES_FT = 100.0
+
+#: Metro's busy types (highways, arterials, collectors): a street of one, not
+#: drawn on the city's map, that a line may face is not of the lowest class.
+BUSY_TYPES: frozenset[int] = RAMP_TYPES | {1200, 1300, 1400, 1450, 1471}
 
 
 class Classed(NamedTuple):
@@ -79,6 +103,37 @@ def rank_of(cls: str | None, rules: "SpacingRules", spec: ClassSpec | None) -> i
     return got.pop() if len(got) == 1 else None
 
 
+def _on_street(line: Sequence[Any], rank: int, cmap: ClassMap, *, private: bool, lowest: int | None) -> bool:
+    """Whether ``line`` may carry ``rank``, the class of the frontage it is
+    part of. Not where a street beside it reads another class, or only streets
+    of no class are beside it (a private road aside, on a frontage read as
+    one). Where no street is beside it, not where one of another class, or a
+    busy one the map leaves out, runs along it within :data:`FACES_FT`."""
+    got = _samples(line)
+    if got is None:
+        return True
+    points, own = got
+    unread = False
+    seen: set[int] = set()
+    for p, (s, lines) in zip(points, _beside_each(points, own, cmap)):
+        if s is None:
+            continue
+        r = _rank_of(p, own, s, lines, cmap)
+        if r is not None:
+            seen.add(r)
+        elif not (private and cmap.types[s] in PRIVATE_TYPES):
+            unread = True
+    if seen:
+        return seen == {rank}
+    if unread:
+        return False
+    if any(cmap.ranks[i] != rank for at in abreast_of(points, own, cmap.lines, FACES_FT) for i, _ in at):
+        return False
+    return rank != lowest or not any(
+        cmap.types[i] in BUSY_TYPES for at in abreast_of(points, own, cmap.streets, FACES_FT) for i, _ in at
+    )
+
+
 def filled(
     edges: Sequence[Sequence[Any]],
     held: Sequence[int | None] | None,
@@ -89,7 +144,8 @@ def filled(
 ) -> list[int | None]:
     """Each s4 edge's class rank: ``held`` (:func:`flats.geom.street_class.
     street_ranks`) where it read one, else the map's own class of the line,
-    else the class its whole frontage read (module docstring)."""
+    else the class its whole frontage read where the line is on that street
+    (module docstring)."""
     lowest = min(spec.rank.values(), default=None) if spec is not None else None
     if spec is not None and spec.unlisted is not None:
         lowest = spec.unlisted if lowest is None else min(lowest, spec.unlisted)
@@ -110,22 +166,27 @@ def filled(
         if out[i] is not None or c is None or c.industrial:
             continue
         if c.private_road:
-            out[i] = lowest
+            if lowest is not None and _on_street(e, lowest, cmap, private=True, lowest=lowest):
+                out[i] = lowest
             continue
         rank = edge_rank(e, cmap)  # type: ignore[arg-type]
-        if rank is None:
-            rank = rank_of(c.cls, rules, spec)
+        if rank is not None:
+            out[i] = rank
+            continue
+        rank = rank_of(c.cls, rules, spec)
         if rank is None and c.cls is not None:
             # A word for two ranks (Troutdale's local covers its Neighborhood
             # Collector): the busiest of the frontage's own lines of that word.
             lines = [edge_rank(line, cmap) for line in c.lines]
             rank = max((r for r in lines if r is not None and rules.class_of_rank(r, spec) == c.cls), default=None)
-        out[i] = rank
+        if rank is not None and _on_street(e, rank, cmap, private=False, lowest=lowest):
+            out[i] = rank
     if private:
         read = [r for i, r in enumerate(out) if r is not None and edges[i][4] == STREET_CLASS]
         if lowest is not None and (not public or (read and min(read) == lowest)):
             for i in private:
-                out[i] = lowest
+                if _on_street(edges[i], lowest, cmap, private=True, lowest=lowest):
+                    out[i] = lowest
     return out
 
 
