@@ -10,6 +10,7 @@ import pytest
 import shapely
 
 from flats.fit import searches
+from flats.fit.draw import StairLot, draw, outline
 from flats.fit.searches import Searches
 from flats.geom.edges import Edge, EdgeClass, LotEdges, Tier
 from flats.geom.envelope import Setbacks, buildable
@@ -110,3 +111,66 @@ def test_the_cut_grounds_kept_are_bounded(monkeypatch):
     for side in range(6):
         held.ground(lot, _edges(), Setbacks(10, side, 15))
     assert len(held._grounds) == 2
+
+
+def test_a_plan_asked_of_a_search_again_is_the_one_already_drawn():
+    """FOLLOWUPS 289: the same drawing, or the same windows in the caller's own
+    list; another figure, line, search or fit is drawn afresh."""
+    held, asked = Searches(), []
+    one = Searches().fitter(shapely.box(0, 0, 90, 120), (0.0,), None)
+    fit = one.fit(30.0, 60.0)
+    street = ((0.0, 0.0, 90.0, 0.0),)
+
+    def draws(*a, **k):
+        asked.append(k)
+        return draw(*a, **k)
+
+    def ask(fitter=one, fit=fit, listing=None, where=None, **k):
+        k = {"width_ft": 30.0, "depth_ft": 60.0, "lane_ft": 0.0, "court_depth_ft": 20.0, "court_beyond_ft": 20.0,
+             "street": street, **k}
+        return held.drawn(draws, fitter, fit, listing=listing, where=where, **k), draw(fitter, fit, where=where, **k)
+
+    got, plain = ask()
+    assert got.fits and got == plain
+    assert ask(street=list(street))[0] is got and len(asked) == 1
+    listing = ["kept"]
+    assert ask(listing=listing)[0] is None and len(asked) == 2
+    again: list = []
+    ask(listing=again)
+    assert len(asked) == 2 and len(again) > 1 and listing == ["kept", *again]
+    # A window the caller names is drawn each time.
+    assert ask(where=again[-1])[0] == ask(where=again[-1])[1] and len(asked) == 4
+    for other in (
+        {"court_depth_ft": math.nextafter(20.0, 21)},
+        {"street": ((0.0, 120.0, 90.0, 120.0),)},
+        {"stair_lot": StairLot(shapely.box(0, 0, 90, 120), 3.0)},
+        {"stair_lot": StairLot(shapely.box(0, 0, 90, 121), 3.0)},
+        {"fit": dataclasses.replace(fit, across_ft=fit.across_ft + 1)},
+        {"fitter": one.only((0.0,))},
+        {"listing": [], "max_front_ft": 5.0},
+    ):
+        before = len(asked)
+        ask(**other)
+        assert len(asked) == before + 1, other
+    assert ask()[0] is got
+
+
+def test_the_drawings_kept_are_bounded_and_go_with_their_search(monkeypatch):
+    monkeypatch.setattr(searches, "KEPT_DRAWINGS", 2)
+    held, asked = Searches(), []
+    one = Searches().fitter(shapely.box(0, 0, 90, 120), (0.0,), None)
+    for street in "abcab":
+        held.drawn(lambda *_a, **k: asked.append(k["street"]), one, one.fit(30.0, 60.0), street=street)
+    assert "".join(asked) == "abcab"
+    assert len(held._drawn[one]) == 2
+    del one
+    assert not len(held._drawn)
+
+
+def test_an_outline_handed_out_is_the_callers_own():
+    held, ground = Searches(), shapely.union(shapely.box(0, 0, 60, 60), shapely.box(70, 0, 90, 10))
+    first = held.outline(ground)
+    assert first == outline(ground) and len(first) == 2
+    first[0][0][0] = -1.0
+    first.pop()
+    assert held.outline(ground) == outline(ground)

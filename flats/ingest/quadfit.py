@@ -17168,7 +17168,8 @@ def _court_drawn(
     gap = design.parking.building_gap_ft
     if (stated := got.get("parking_building_buffer_ft")) is not None:
         gap = max(gap, float(stated))
-    return draw(
+    return here.searches.drawn(
+        draw,
         fitter,
         fit,
         width_ft=design.footprint.width_ft,
@@ -17710,7 +17711,8 @@ def drawing_for(
         )
         if beside is None or beyond is None or math.isinf(beyond):
             return None
-        got = draw(
+        got = s.lot.searches.drawn(
+            draw,
             fitter,
             s.fit,
             width_ft=s.design.footprint.width_ft,
@@ -17738,7 +17740,7 @@ def drawing_for(
             stair_lot=stair_lot_of(s),
             across_sweep=across_sweep,
         )
-        return None if got is None else got.to_json(s.envelope.geom if s.envelope else None)
+        return None if got is None else got.to_json(s.envelope.geom if s.envelope else None, s.lot.searches.outline)
     if s.fit.column:
         got = side_column(s.design, s.rules, alley)
         court = got[0] if got is not None else 0.0
@@ -17770,7 +17772,8 @@ def drawing_for(
         # up to half that yard too deep and found no spot (1S1E29BB12300).
         lot_width_ft=s.lot.facts.lot_width_ft,
     )
-    got = draw(
+    got = s.lot.searches.drawn(
+        draw,
         fitter,
         s.fit,
         width_ft=s.design.footprint.width_ft,
@@ -17799,7 +17802,7 @@ def drawing_for(
     )
     if got is None:
         return None
-    return got.to_json(s.envelope.geom if s.envelope else None)
+    return got.to_json(s.envelope.geom if s.envelope else None, s.lot.searches.outline)
 
 
 #: The most risers a unit is read at for the yards it keeps: above it a

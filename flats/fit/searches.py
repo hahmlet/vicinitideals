@@ -17,16 +17,23 @@ The ground itself is cut over and over too: nine cuts in ten on the sample of
 that back, on the same terms: the exact lot line, edges, setbacks, ground taken
 off and least part kept, which are everything
 :func:`~flats.geom.envelope.buildable` reads.
+
+So is the plan: on rel27's slowest lots one search listed the same windows up to
+seven times over, for as many readings that differ in nothing the drawing asks
+about. :meth:`Searches.drawn` hands back the drawing or the listing made of
+exactly the same question to the same search.
 """
 
 from __future__ import annotations
 
 from collections import OrderedDict
-from typing import Any, Iterable
+from typing import Any, Callable, Iterable
+from weakref import WeakKeyDictionary
 
 import shapely
 
-from flats.fit.rectangle import Fitter
+from flats.fit.draw import Drawing, outline
+from flats.fit.rectangle import Fit, Fitter
 from flats.geom.edges import LotEdges
 from flats.geom.envelope import MIN_PART_SQFT, Setbacks, buildable
 
@@ -36,16 +43,23 @@ KEPT_BYTES = 48_000_000
 #: Cut grounds kept, a few kilobytes each. No lot in the sample cut more than
 #: a few dozen different ones.
 KEPT_GROUNDS = 128
+#: Drawings and listings kept of one search, some kilobytes each.
+KEPT_DRAWINGS = 256
+#: Outlines of a searched ground kept.
+KEPT_OUTLINES = 32
 
 
 class Searches:
     """One lot's searches, by exactly what each was built on."""
 
-    __slots__ = ("_grounds", "_held")
+    __slots__ = ("_drawn", "_grounds", "_held", "_outlines")
 
     def __init__(self) -> None:
         self._held: OrderedDict[tuple[Any, ...], tuple[Fitter, int]] = OrderedDict()
         self._grounds: OrderedDict[tuple[Any, ...], Any] = OrderedDict()
+        # By the search itself, and gone with it.
+        self._drawn: WeakKeyDictionary[Fitter, OrderedDict[tuple[Any, ...], Any]] = WeakKeyDictionary()
+        self._outlines: OrderedDict[bytes, list[list[list[float]]]] = OrderedDict()
 
     def ground(
         self,
@@ -66,6 +80,46 @@ class Searches:
             self._grounds.popitem(last=False)
         return got
 
+    def drawn(
+        self,
+        draw: Callable[..., Drawing | None],
+        fitter: Fitter,
+        fit: Fit,
+        *,
+        where: Any = None,
+        listing: list[Any] | None = None,
+        **asked: Any,
+    ) -> Drawing | None:
+        """``draw`` (:func:`flats.fit.draw.draw`) of exactly these. A window
+        drawn ``where`` the caller says is quick and hardly asked twice: it is
+        drawn again."""
+        if where is not None and listing is None:
+            return draw(fitter, fit, where=where, **asked)
+        held = self._drawn.setdefault(fitter, OrderedDict())
+        key = (listing is None, fit, *((name, _fixed(asked[name])) for name in sorted(asked)))
+        got = held.pop(key, None)
+        if got is None:
+            listed: list[Any] | None = None if listing is None else []
+            got = draw(fitter, fit, listing=listed, **asked), tuple(listed or ())
+        held[key] = got
+        if len(held) > KEPT_DRAWINGS:
+            held.popitem(last=False)
+        if listing is not None:
+            listing.extend(got[1])
+        return got[0]
+
+    def outline(self, envelope: Any) -> list[list[list[float]]]:
+        """:func:`flats.fit.draw.outline` of exactly this ground: the caller's
+        own lists, as a drawing's are."""
+        key = _exact(envelope)
+        got = self._outlines.pop(key, None)
+        if got is None:
+            got = outline(envelope)
+        self._outlines[key] = got
+        if len(self._outlines) > KEPT_OUTLINES:
+            self._outlines.popitem(last=False)
+        return [[point[:] for point in ring] for ring in got]
+
     def fitter(self, geom: Any, angles: Iterable[float], ground: Any) -> Fitter:
         """The :class:`Fitter` on this envelope, ground and set of angles."""
         angles = tuple(angles)
@@ -80,6 +134,10 @@ class Searches:
             _key, (_fitter, gone) = self._held.popitem(last=False)
             size -= gone
         return got[0]
+
+
+def _fixed(value: Any) -> Any:
+    return tuple(value) if isinstance(value, list) else value
 
 
 def _exact(geom: Any) -> bytes | None:

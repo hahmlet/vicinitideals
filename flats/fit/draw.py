@@ -35,7 +35,7 @@ from __future__ import annotations
 
 import math
 from dataclasses import dataclass, replace
-from typing import Iterable, Sequence
+from typing import Callable, Iterable, Sequence
 
 import numpy as np
 import shapely
@@ -109,11 +109,17 @@ class Drawing:
     #: court_across_ft`, FOLLOWUPS 4(a)); ``"rect"`` otherwise.
     court_shape: str = "rect"
 
-    def to_json(self, envelope: BaseGeometry | None = None) -> dict:
+    def to_json(
+        self,
+        envelope: BaseGeometry | None = None,
+        rings: Callable[[BaseGeometry], list[list[list[float]]]] | None = None,
+    ) -> dict:
         """Rings of ``[x, y]`` pairs, rounded, for the lot page.
 
         ``envelope`` is the ground searched, stored beside the plan so the
         page draws the yards the lot lost as well as what stands in them.
+        ``rings`` is :func:`outline`, or one that kept its answer
+        (:meth:`flats.fit.searches.Searches.outline`).
         """
         out: dict = {"fits": self.fits, "room": _ring(self.room)}
         if self.tight:
@@ -124,13 +130,18 @@ class Drawing:
             geom = getattr(self, name)
             out[name] = None if geom is None else _ring(geom)
         if envelope is not None and not envelope.is_empty:
-            simple = envelope.simplify(SIMPLIFY_FT, preserve_topology=True)
-            out["envelope"] = [
-                _coords(p.exterior.coords)
-                for p in shapely.get_parts(simple)
-                if p.geom_type == "Polygon" and not p.is_empty
-            ]
+            out["envelope"] = (rings or outline)(envelope)
         return out
+
+
+def outline(envelope: BaseGeometry) -> list[list[list[float]]]:
+    """The ground's rings as the lot page draws them."""
+    simple = envelope.simplify(SIMPLIFY_FT, preserve_topology=True)
+    return [
+        _coords(p.exterior.coords)
+        for p in shapely.get_parts(simple)
+        if p.geom_type == "Polygon" and not p.is_empty
+    ]
 
 
 def _coords(coords: Iterable[tuple[float, ...]]) -> list[list[float]]:
@@ -1944,8 +1955,11 @@ def draw(
         l_len = c_d * res + max(0.0, court_depth_ft - max(court_beyond_ft, 0.0))
         short_ft = 0.0
     street = tuple(street)
-    pts = _along(street)
-    groups = _street_groups(street + tuple(side_streets))
+    if where is None or listing is not None:
+        pts = _along(street)
+        groups = _street_groups(street + tuple(side_streets))
+    else:  # the window is given: nothing is measured to the street
+        pts, groups = np.empty((0, 2)), []
 
     # The room: the window the fit needs where one exists; otherwise the
     # deepest the lot holds at that width.
