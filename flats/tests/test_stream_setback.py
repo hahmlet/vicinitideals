@@ -118,6 +118,20 @@ def test_one_part_too_near_holds_the_plan(monkeypatch, part) -> None:
     assert not stream_setback.stands_clear(_drawing(**{part: _ring(57, 0, 130, 12)}))
 
 
+@pytest.mark.parametrize("off,clear", [(134, True), (132, False)])
+def test_the_doors_steps_count_out_from_the_long_walls(monkeypatch, off, clear) -> None:
+    """Six risers run 97 in out (config/foundation.yaml): a building 132 ft
+    from the stream's line has steps within 125."""
+    _held(monkeypatch, lines=_stream(20 - off))
+    assert stream_setback.stands_clear(_drawing()) is clear
+
+
+def test_no_steps_run_out_of_the_short_walls(monkeypatch) -> None:
+    _held(monkeypatch, lines=LineString([(-900, -118), (900, -118)]))
+    bare = {k: None for k in ("lane", "court", "drive")}
+    assert stream_setback.stands_clear(_drawing(**bare))
+
+
 def test_a_drive_that_crosses_itself_counts_whole(monkeypatch) -> None:
     _held(monkeypatch, lines=_stream(250))
     bow = [[60, 0], [140, 12], [140, 0], [60, 12], [60, 0]]

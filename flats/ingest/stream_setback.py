@@ -13,8 +13,8 @@ reservoir's area).
 
 :func:`split` holds those flags off the screen where the streams near the lot
 are on file; :func:`checked` puts each one back on the finished answer unless
-the whole plan it shows -- building, parking, lane and drive, though the setback
-is only the building's -- stands the same distances off every stream, river and
+the whole plan it shows -- building with its doors' steps, parking, lane and
+drive, though the setback is only the building's -- stands the same distances off every stream, river and
 lake mapped. The flags read the federal map alone; letting a lot go also reads
 the other stream maps held (Metro's, Washington County's, Gresham's, West
 Linn's) and the wetlands beside the water, which are part of the corridor
@@ -28,9 +28,11 @@ from __future__ import annotations
 import dataclasses
 import functools
 import json
+import math
 from collections.abc import Iterable, Mapping
 from typing import Any
 
+from flats.foundation import model, settings
 from flats.score import flags as flag_plan
 from flats.score.screen import CLOSER_LOOK_RESOURCE, Triage
 
@@ -90,6 +92,24 @@ def split(keys: Iterable[str], lot_geom: Any) -> tuple[tuple[str, ...], tuple[st
     return tuple(k for k in keys if k not in asked), asked
 
 
+def _steps(building: Any) -> list[tuple[float, float]]:
+    """The building's box carried past both long walls, the two the doors open
+    through, by the furthest a door's steps run: the most risers a GREEN takes
+    (config/foundation.yaml ``cap_risers``). The drawing holds no steps, and
+    where on the wall each door stands is not asked."""
+    import shapely
+
+    s = settings.load()
+    out = model.unit_run_in(int(s.cap_risers), s) / 12.0
+    a, b, c, d = shapely.Polygon(building).minimum_rotated_rectangle.exterior.coords[:4]
+    if math.dist(a, b) < math.dist(b, c):
+        a, b, c, d = b, c, d, a
+    deep = math.dist(b, c)
+    ux, uy = (c[0] - b[0]) / deep * out, (c[1] - b[1]) / deep * out
+    ring = [(a[0] - ux, a[1] - uy), (b[0] - ux, b[1] - uy), (c[0] + ux, c[1] + uy), (d[0] + ux, d[1] + uy)]
+    return [*ring, ring[0]]
+
+
 def _plan(drawing: Mapping[str, Any] | None) -> Any | None:
     """The whole plan shown as one shape, None where none fits."""
     import shapely
@@ -98,6 +118,7 @@ def _plan(drawing: Mapping[str, Any] | None) -> Any | None:
     if not drawing or not drawing.get("fits") or len(drawing.get("building") or ()) < 4:
         return None
     rings = [drawing[name] for name in RINGS if len(drawing.get(name) or ()) >= 2]
+    rings.append(_steps(drawing["building"]))
     # A ring's own line too: a drive's strip may cross itself, and mending it
     # can drop part of it.
     return shapely.union_all([
