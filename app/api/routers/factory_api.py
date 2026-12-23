@@ -16,6 +16,15 @@ Routes:
   GET /api/factory/plans/{design_key}/materials/db     Steph's documents, by collection and id
   GET /api/factory/plans/{design_key}/materials/order  the order the page shows (mode, homes, tol)
 
+The 3D home viewer's data, one file per home size (app/factory/viewer_data.py is the format):
+  PUT /api/factory/plans/{design_key}/viewer         publish one size (key only, 2 MB at most)
+  GET /api/factory/plans/{design_key}/viewer?size=   that size, or the first one listed
+
+Notes the editor account sent from that page (stored by ui_factory_viewer.py):
+  GET  /api/factory/feedback?unread=true&design_key=   the notes, oldest first (key only)
+  POST /api/factory/feedback/{id}/read                 mark one read (key only)
+  GET  /api/factory/feedback/{id}/pictures/{number}    a note's picture, from 1
+
 The Factory tab's running costs (pages-2), keyed by the Factory-Sim run config the inputs were
 built for (``default`` for the one in force) and dated on each publish:
   PUT /api/factory/costs/{key}          publish the running-cost inputs (key only; refused when
@@ -28,16 +37,23 @@ built for (``default`` for the one in force) and dated on each publish:
 
 from __future__ import annotations
 
+import json
 from datetime import datetime, timezone
 from typing import Any
+from uuid import UUID
 
-from fastapi import APIRouter, Body, HTTPException, Query, Request
+from fastapi import APIRouter, Body, HTTPException, Query, Request, Response
+from starlette.concurrency import run_in_threadpool
 
 from app.api.deps import DBSession
 from app.api.routers.ui_factory import _plan
+from app.api.routers.ui_factory_viewer import capped_body
+from app.api.routers.ui_helpers import _get_user
 from app.factory import costs as rc
-from app.factory import costs_store, store
+from app.factory import costs_store, store, viewer_data, viewer_feedback, viewer_store
 from app.factory.materials import MODES, Book, js_number
+from app.models.factory import FactoryPlanFeedback
+from app.models.org import MembershipStatus
 
 router = APIRouter(prefix="/api/factory", tags=["factory"], include_in_schema=False)
 
@@ -147,6 +163,131 @@ def order_report(book: Book) -> dict[str, Any]:
         "items": rows,
         "box": None if box is None else box.__dict__,
     }
+
+
+# --- the 3D home viewer ----------------------------------------------------------------------
+
+
+async def _let_in(request: Request, session: DBSession) -> None:
+    """The key, or an account that has been let in to its organisation: ``/api/`` skips the site's
+    own check of that (main.py, the onboarding guard)."""
+    if getattr(request.state, "auth_via", None) == "api_key":
+        return
+    user = await _get_user(session, request)
+    if (
+        user is None or not user.is_active or user.org_id is None
+        or user.membership_status == MembershipStatus.PENDING
+    ):
+        raise HTTPException(status_code=403, detail="this account cannot see the plan's 3D home")
+
+
+@router.put("/plans/{design_key}/viewer")
+async def publish_viewer(request: Request, session: DBSession, design_key: str) -> dict[str, Any]:
+    if getattr(request.state, "auth_via", None) != "api_key":
+        raise HTTPException(status_code=403, detail="publishing a 3D home takes the API key")
+    _key(design_key)
+    if _plan(design_key) is None:
+        raise HTTPException(status_code=404, detail=f"no plan called {design_key} in the catalog")
+    raw = await capped_body(request, viewer_data.MAX_BYTES)
+    if raw is None:
+        raise HTTPException(status_code=422, detail=f"the file is over {viewer_data.MAX_BYTES} bytes")
+    try:
+        body = json.loads(raw)
+    except (ValueError, RecursionError):
+        raise HTTPException(status_code=422, detail="the file is not JSON") from None
+    errors = viewer_data.check(body)
+    if not errors and body["design_key"] != design_key:
+        errors = [f"design_key: the file is for {body['design_key']}, not {design_key}"]
+    if errors:
+        raise HTTPException(status_code=422, detail=errors)
+    row = await viewer_store.publish(session, design_key, body)
+    await session.commit()
+    return {
+        "design_key": design_key,
+        "size": row.size,
+        "stored_sizes": await viewer_store.stored_sizes(session, design_key),
+        "bytes": len(row.body.encode()),
+        "sha256": row.sha256,
+        "published_at": row.published_at.isoformat(),
+    }
+
+
+@router.get("/plans/{design_key}/viewer")
+async def read_viewer(
+    request: Request, session: DBSession, design_key: str, size: str | None = Query(None, max_length=24)
+) -> Response:
+    """The file as published."""
+    await _let_in(request, session)
+    home = await viewer_store.get_home(session, _key(design_key), size)
+    if home is None:
+        raise HTTPException(status_code=404, detail=f"no 3D home published for {design_key}")
+    headers = {"ETag": f'"{home.sha256}"', "Cache-Control": "private, no-cache", "X-Content-Type-Options": "nosniff"}
+    if request.headers.get("If-None-Match", "").removeprefix("W/") == headers["ETag"]:
+        return Response(status_code=304, headers=headers)
+    return Response(home.body, media_type="application/json", headers=headers)
+
+
+# --- notes sent from the 3D home viewer ----------------------------------------------------------
+
+
+@router.get("/feedback")
+async def read_feedback(
+    request: Request,
+    session: DBSession,
+    design_key: str | None = Query(None),
+    unread: bool = Query(False),
+    limit: int = Query(50, ge=1, le=200),
+) -> dict[str, Any]:
+    """Notes, oldest first. Reading them here does not mark them read."""
+    if getattr(request.state, "auth_via", None) != "api_key":
+        raise HTTPException(status_code=403, detail="reading the notes takes the API key")
+    rows, more = await viewer_feedback.notes(
+        session, design_key=None if design_key is None else _key(design_key), unread=unread, limit=limit
+    )
+    return {
+        "more": more,
+        "notes": [
+            {
+                "id": str(r.id),
+                "design_key": r.design_key,
+                "account": r.account,
+                "read_at": r.read_at.isoformat() if r.read_at else None,
+                "pictures": [f"/api/factory/feedback/{r.id}/pictures/{i}" for i in range(1, len(r.pictures) + 1)],
+                "note": viewer_feedback.as_sent(r),
+            }
+            for r in rows
+        ],
+    }
+
+
+@router.post("/feedback/{feedback_id}/read")
+async def mark_feedback_read(request: Request, session: DBSession, feedback_id: UUID) -> dict[str, Any]:
+    if getattr(request.state, "auth_via", None) != "api_key":
+        raise HTTPException(status_code=403, detail="marking a note read takes the API key")
+    row = await session.get(FactoryPlanFeedback, feedback_id)
+    if row is None:
+        raise HTTPException(status_code=404, detail="no such note")
+    if row.read_at is None:
+        row.read_at = datetime.now(timezone.utc)
+        await session.commit()
+    return {"id": str(row.id), "read_at": row.read_at.isoformat()}
+
+
+@router.get("/feedback/{feedback_id}/pictures/{number}")
+async def read_feedback_picture(
+    request: Request, session: DBSession, feedback_id: UUID, number: int
+) -> Response:
+    await _let_in(request, session)
+    row = await session.get(FactoryPlanFeedback, feedback_id)
+    raw = await run_in_threadpool(viewer_feedback.picture, row, number) if row is not None else None
+    if raw is None:
+        raise HTTPException(status_code=404, detail="no such picture")
+    return Response(raw, media_type="image/jpeg", headers={
+        "X-Content-Type-Options": "nosniff",
+        "Content-Security-Policy": "default-src 'none'; sandbox",
+        "Content-Disposition": f'inline; filename="picture-{number}.jpg"',
+        "Cache-Control": "private, no-store",
+    })
 
 
 # --- the Factory tab's running costs --------------------------------------------------------

@@ -1,0 +1,34 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>3D home — {{ plan.label if plan else design_key }} — Viciniti Deals</title>
+<link rel="stylesheet" href="/static/app.css">
+<link rel="stylesheet" href="/static/plan-viewer.css?v=1">
+{% if assets %}<link rel="stylesheet" href="{{ assets.style }}">{% endif %}
+</head>
+<body class="pv-page">
+<header class="pv-bar">
+  <a class="btn btn-secondary pv-back" id="pv-back" href="/flats/plans">&larr; Back to Plans</a>
+  <h1 class="pv-title">{{ plan.label if plan else design_key }}</h1>
+</header>
+{% if assets %}
+<main class="pv-home" id="pv-home" data-hv-data="{{ data_url }}" data-hv-theme="light"{% if send_url %} data-hv-send="{{ send_url }}" data-hv-token="{{ request.state.csrf_token }}"{% endif %}></main>
+<noscript class="pv-none">The 3D home needs JavaScript switched on.</noscript>
+<script src="{{ assets.script }}"></script>
+{% else %}
+<main class="pv-none" id="pv-none">
+  {% if not plan %}
+  <h2>There is no plan called {{ design_key }}.</h2>
+  {% elif not published %}
+  <h2>Nothing is published yet.</h2>
+  <p>The 3D home for this plan will show here once it has been published.</p>
+  {% else %}
+  <h2>The 3D home cannot be shown yet.</h2>
+  <p>The home is published, but the site does not have the viewer that draws it.</p>
+  {% endif %}
+</main>
+{% endif %}
+</body>
+</html>

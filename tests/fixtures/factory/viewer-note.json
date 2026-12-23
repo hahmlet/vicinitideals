@@ -1,0 +1,171 @@
+{
+ "format": 1,
+ "kind": "home-viewer-note",
+ "id": "a8d35159c8c92cd3201fe91f3bb31ad2",
+ "text": "The hall looks narrow near the stair.",
+ "settings": {
+  "design_key": "pod80x25@3",
+  "source_commit": "4c7ec2e2ff9a6f6a2663de22d5f182b1b0019f83-changed",
+  "data_date": "2026-12-23",
+  "size": "256.25x332.9375",
+  "outside": {
+   "homes": 4,
+   "width": 1031.812,
+   "depth": 336,
+   "own": 257.5
+  },
+  "framing": {
+   "width": 256.25,
+   "depth": 332.938
+  },
+  "home": "middle",
+  "view": "up",
+  "lens": "depth",
+  "camera": {
+   "at": [
+    128.125,
+    166.18239891311356,
+    737.6086734512465
+   ],
+   "to": [
+    128.125,
+    166.469,
+    164.40649999999997
+   ],
+   "direction": [
+    0,
+    0.0004999999377803821,
+    -0.9999998750000234
+   ],
+   "distance": 573.2022451015139,
+   "tall": 394.73872197616396,
+   "angle": 38
+  },
+  "walk": null,
+  "look": "finished",
+  "layers": {
+   "walls": false,
+   "board": true,
+   "outside": true,
+   "frame": true,
+   "deck": true,
+   "plumbing": false,
+   "wiring": false,
+   "lightwire": false,
+   "lights": true,
+   "ducts": false,
+   "fixtures": true,
+   "openings": true,
+   "stair": true,
+   "other": true
+  },
+  "names": true,
+  "theme": "dark",
+  "part": null,
+  "card": null,
+  "measure": {
+   "on": false,
+   "points": []
+  },
+  "window": {
+   "width": 1280,
+   "height": 800,
+   "stage_width": 984,
+   "stage_height": 800,
+   "pixel_ratio": 1
+  },
+  "time": "2026-12-23T22:02:06.541Z"
+ },
+ "pictures": [
+  {
+   "type": "image/png",
+   "width": 1,
+   "height": 1,
+   "bytes": 70,
+   "settings": {
+    "design_key": "pod80x25@3",
+    "source_commit": "4c7ec2e2ff9a6f6a2663de22d5f182b1b0019f83-changed",
+    "data_date": "2026-12-23",
+    "size": "today",
+    "outside": {
+     "homes": 4,
+     "width": 959.812,
+     "depth": 300,
+     "own": 239.5
+    },
+    "framing": {
+     "width": 238.25,
+     "depth": 296.938
+    },
+    "home": "middle",
+    "view": "whole",
+    "lens": "depth",
+    "camera": {
+     "at": [
+      -268.74494438850166,
+      -368.6909258513355,
+      441.483154027828
+     ],
+     "to": [
+      119.12499999999999,
+      148.469,
+      120.844
+     ],
+     "direction": [
+      0.5375135798549,
+      0.7166847731398664,
+      -0.44434455934671724
+     ],
+     "distance": 721.6002700679784,
+     "tall": 496.9337974833697,
+     "angle": 38
+    },
+    "walk": null,
+    "look": "finished",
+    "layers": {
+     "walls": false,
+     "board": true,
+     "outside": true,
+     "frame": true,
+     "deck": true,
+     "plumbing": false,
+     "wiring": false,
+     "lightwire": false,
+     "lights": true,
+     "ducts": false,
+     "fixtures": true,
+     "openings": true,
+     "stair": true,
+     "other": true
+    },
+    "names": true,
+    "theme": "dark",
+    "part": {
+     "id": "",
+     "row": 1464,
+     "kind": "outside",
+     "title": "Side shared with the neighbouring home",
+     "at": [
+      -0.569000005721989,
+      60.5614575135461,
+      180.4351239075811
+     ]
+    },
+    "card": "Side shared with the neighbouring home",
+    "measure": {
+     "on": false,
+     "points": []
+    },
+    "window": {
+     "width": 1280,
+     "height": 800,
+     "stage_width": 984,
+     "stage_height": 800,
+     "pixel_ratio": 1
+    },
+    "time": "2026-12-23T21:59:50.153Z"
+   },
+   "data": "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg=="
+  }
+ ]
+}

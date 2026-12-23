@@ -131,12 +131,14 @@ from app.models.flats import (  # noqa: F401,E402
 
 # 100. Factory pages — the `factory` Postgres schema (Factory-Sim, DECISIONS
 #      O-pages): a plan's published buying list and Steph's materials documents,
-#      and the running-cost inputs the Factory tab shows.
+#      the running-cost inputs the Factory tab shows, and the 3D viewer's homes and the notes sent from it.
 #      No keys into public.* or flats.*; see app/models/factory.py.
 from app.models.factory import (  # noqa: F401,E402
     FactoryCostInputs,
     FactoryMaterialDoc,
     FactoryMaterialList,
+    FactoryPlanFeedback,
+    FactoryViewerHome,
 )
 
 

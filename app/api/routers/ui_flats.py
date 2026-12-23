@@ -57,6 +57,7 @@ from starlette.concurrency import run_in_threadpool
 
 from app.api.deps import DBSession
 from app.api.routers.ui_helpers import _base_ctx, _get_counts, _get_user, templates
+from app.factory import viewer_store
 from app.models.flats import (
     FLATS_COLOUR_ORDER,
     FlatsCrossrefRuling,
@@ -608,6 +609,15 @@ def _design_card(design: Design, plat: str) -> dict[str, Any]:
     }
 
 
+async def _viewer_url(session: DBSession) -> str | None:
+    """Where the Plans page's 3D button leads: the plan whose home was published last, or the first
+    active plan, whose page says that nothing is published yet."""
+    key = await viewer_store.newest_plan(session)
+    if key is None or key not in _catalog():
+        key = next((d.key for d in _designs() if d.status is DesignStatus.active), None)
+    return f"/flats/plans/{key}/3d" if key else None
+
+
 @router.get("/flats/plans", response_class=HTMLResponse)
 async def flats_plans(
     request: Request, session: DBSession, plat: str = Query("one_lot")
@@ -622,6 +632,7 @@ async def flats_plans(
             **_base_ctx(user, dedup_count, "flats_plans", conflicts_count=conflicts_count),
             "designs": cards,
             "plat": plat if plat == Plat.unit_lots.value else Plat.one_lot.value,
+            "viewer_url": await _viewer_url(session),
         },
     )
 
@@ -643,6 +654,7 @@ async def flats_plan(
                 "designs": [_design_card(d, plat) for d in _designs()],
                 "plat": Plat.one_lot.value,
                 "missing": design_key,
+                "viewer_url": await _viewer_url(session),
             },
             status_code=404,
         )

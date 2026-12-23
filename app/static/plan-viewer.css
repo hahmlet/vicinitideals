@@ -1,0 +1,14 @@
+/* The page round the 3D home viewer (templates/factory/viewer.html): one thin bar, and the home in
+   all the rest. The viewer's own styles stay inside it. Raise ?v= in the template on a change. */
+.pv-page { flex-direction: column; height: 100vh; height: 100dvh; background: var(--surface); }
+.pv-bar {
+  flex: none; display: flex; align-items: center; gap: 12px; border-bottom: 1px solid var(--border);
+  padding: 6px calc(12px + env(safe-area-inset-right)) 6px calc(12px + env(safe-area-inset-left));
+}
+.pv-back { flex: none; min-height: 44px; font-size: 15px; }
+.pv-back:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.pv-title { font-size: 15px; font-weight: 600; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.pv-home { flex: 1; min-height: 0; min-width: 0; }
+.pv-none { padding: 32px 20px; display: grid; gap: 8px; font-size: 16px; }
+.pv-none h2 { font-size: 20px; overflow-wrap: anywhere; }
+.pv-none p { color: var(--text-muted); }

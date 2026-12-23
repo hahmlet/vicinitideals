@@ -22,6 +22,13 @@
     </div>
   </div>
 
+  {% if viewer_url %}
+  <p style="margin:0 0 20px">
+    <a id="plans-3d" class="btn btn-primary" href="{{ viewer_url }}"
+       style="font-size:18px;padding:16px 28px;white-space:normal">Open the 3D home viewer</a>
+  </p>
+  {% endif %}
+
   <div class="toolbar" style="gap:8px">
     <span class="muted">Platted as</span>
     <a class="btn btn-sm {% if plat == 'one_lot' %}btn-primary{% else %}btn-secondary{% endif %}"

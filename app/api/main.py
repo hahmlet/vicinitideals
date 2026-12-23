@@ -682,7 +682,9 @@ def create_app() -> FastAPI:
     from app.api.routers.ui_factory import router as ui_factory_router
     from app.api.routers.factory_api import router as factory_api_router
     from app.api.routers.ui_factory_costs import router as ui_factory_costs_router
+    from app.api.routers.ui_factory_viewer import router as ui_factory_viewer_router
     app.include_router(ui_factory_router)
+    app.include_router(ui_factory_viewer_router)
     app.include_router(factory_api_router)
     # The Factory tab (running costs), /flats/factory -- also ahead of the catch-all.
     app.include_router(ui_factory_costs_router)
