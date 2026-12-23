@@ -282,8 +282,10 @@ def test_a_plan_that_waited_is_stood_elsewhere(corpus, monkeypatch) -> None:  # 
     assert not asked
     got = q.frontage_placed(q.cap_deferred(over, **_policies()), over.lot, fitter, None, **how)
     # Asked for one clear of the cap, then for one the measuring cannot say
-    # misses it.
-    assert len(asked) == 2 and q._frontage_missed(got.signed)
+    # misses it; then for another layout, which this row, with no driveway
+    # spacing read, cannot be drawn: a question (FOLLOWUPS 345).
+    assert len(asked) == 2 and got.facts.cap_layout_untried
+    assert got.signed.colour is flag_plan.Colour.yellow and not got.signed.binds
 
 
 def test_a_plan_that_waited_and_misses_the_hose_too_is_stood_elsewhere(corpus, monkeypatch) -> None:  # noqa: F811
