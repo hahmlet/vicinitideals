@@ -268,7 +268,11 @@ def opened(
             continue
         best: tuple[Colour, Any, dict[str, Any]] | None = None
         for way, off, named in all_holds.ways(s, fronts(s)):
-            how = dataclasses.replace(by, front=off == "front", court=off == "court", steps=asking)
+            # (No later step of the screen stands it back on ground too steep.)
+            how = dataclasses.replace(
+                by, front=off == "front", court=off == "court", steps=asking,
+                every=lambda at, here, ground=asking.ground: ground.clears(at.drawing["building"]),
+            )
 
             def once(here: Any) -> Any | None:
                 # The design as the lot came with it: room kept for the steps
