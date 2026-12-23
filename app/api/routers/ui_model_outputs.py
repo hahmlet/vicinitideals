@@ -547,10 +547,12 @@ async def _dispatch_proforma_preflight(
         if ext == "pdf":
             # PDF: show page-picker preflight so user can scope large OMs
             page_count: int | None = None
-            try:
-                import pdfplumber as _pdfplumber  # type: ignore
-                with _pdfplumber.open(io.BytesIO(content)) as _pdf:
-                    page_count = len(_pdf.pages)
+            try:  # counted in the PDF sandbox: the upload comes from outside
+                from starlette.concurrency import run_in_threadpool  # noqa: PLC0415
+
+                from app.services.om_pages import page_count as _page_count  # noqa: PLC0415
+
+                page_count = await run_in_threadpool(_page_count, content)
             except Exception:
                 pass
             return templates.TemplateResponse(
