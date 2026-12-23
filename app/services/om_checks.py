@@ -22,12 +22,12 @@ from decimal import Decimal
 from typing import Any
 
 #: Bump when a check is added or its tolerance changes (the ledger groups by it).
-CHECKS_VERSION = 4  # 4: income printed below "effective gross income" counts, rent + other - vacancy = EGI; 3: vacant units filled from gross rent tie; 2: rent roll carrying RUBS / other income ties; blank units count
+CHECKS_VERSION = 5  # 5: loss to lease / concessions come off rent (EGI, NOI, rent roll), the rent difference made a line; 4: income printed below "effective gross income" counts, rent + other - vacancy = EGI; 3: vacant units filled from gross rent tie; 2: rent roll carrying RUBS / other income ties; blank units count
 
 #: Fields the checks read; the second look re-copies the ones a failed check names.
 CHECK_FIELDS: tuple[str, ...] = (
     "asking_price", "unit_count", "noi", "cap_rate", "gross_rent", "other_income",
-    "vacancy_loss", "effective_gross_income", "operating_expenses",
+    "vacancy_loss", "loss_to_lease", "effective_gross_income", "operating_expenses",
 )
 
 
@@ -107,7 +107,7 @@ def field_values(fields: Sequence[Any]) -> dict[str, Decimal]:
         n = (_number(text) if f.key == "cap_rate" else _count_of(text) if f.key == "unit_count"
              else _money(text))
         if n is not None:
-            out[f.key] = n
+            out[f.key] = abs(n) if f.key == "loss_to_lease" else n
     return out
 
 
@@ -179,9 +179,9 @@ def run_checks(fields: Sequence[Any], lines: Sequence[Any]) -> list[Check]:
         vac = v.get("vacancy_loss")
         if vac is None and "vacancy_pct" in v:
             vac = gross * v["vacancy_pct"] / 100
-        income = gross + other - abs(vac or Decimal(0))
+        income = gross + other - abs(vac or Decimal(0)) - v.get("loss_to_lease", Decimal(0))
     noi_fields = ("noi", "operating_expenses", "effective_gross_income", "gross_rent",
-                  "other_income", "vacancy_loss")
+                  "other_income", "vacancy_loss", "loss_to_lease")
     if noi is not None and opex is not None and income is not None:
         got = income - opex
         gap = abs(got - noi)
@@ -200,12 +200,14 @@ def run_checks(fields: Sequence[Any], lines: Sequence[Any]) -> list[Check]:
     egi, gross, vac = v.get("effective_gross_income"), v.get("gross_rent"), v.get("vacancy_loss")
     if vac is None and gross is not None and "vacancy_pct" in v:
         vac = gross * v["vacancy_pct"] / 100
-    egi_fields = ("effective_gross_income", "gross_rent", "other_income", "vacancy_loss")
+    egi_fields = ("effective_gross_income", "gross_rent", "other_income", "vacancy_loss", "loss_to_lease")
+    ltl = v.get("loss_to_lease")
     if egi is not None and gross is not None:
-        got = gross + other - abs(vac or Decimal(0))
+        got = gross + other - abs(vac or Decimal(0)) - (ltl or Decimal(0))
         ok = abs(got - egi) <= 3 or (other and abs(got - other - egi) <= 3)
         detail = (f"Rent {money(gross)}" + (f" plus other income {money(other)}" if other else "")
-                  + (f" less vacancy {money(abs(vac))}" if vac else "") + f" is {money(got)}; EGI is {money(egi)}"
+                  + (f" less vacancy {money(abs(vac))}" if vac else "")
+                  + (f" less loss to lease {money(ltl)}" if ltl else "") + f" is {money(got)}; EGI is {money(egi)}"
                   + ("." if abs(got - egi) <= 3 else " without the other income, printed below it." if ok
                      else f" ({money(abs(got - egi))} apart)."))
         out.append(Check("egi", label, "ties" if ok else "off", "ask", detail,
@@ -247,7 +249,8 @@ def run_checks(fields: Sequence[Any], lines: Sequence[Any]) -> list[Check]:
     # 5. The rent roll times twelve is the gross rent. A rent roll whose rents
     # carry RUBS and other income ties to rent plus other income (Steph 12-14;
     # om_rent then takes those out of the unit rents). Units with no current
-    # rent are left out of the sum.
+    # rent are left out of the sum. A gap left over becomes a line of its own
+    # (Steph 12-23, om_rent.rent_gap; ``note_rent_gap`` says so here).
     label = "Rent roll × 12 matches gross rent"
     gross = v.get("gross_rent")
     rented = [u for u in units if _printed(u) is not None]
@@ -262,6 +265,11 @@ def run_checks(fields: Sequence[Any], lines: Sequence[Any]) -> list[Check]:
             out.append(Check("rent_roll", label, "ties", "note",
                              f"The rent roll comes to {money(year)} a year{left}; gross rent is "
                              f"{money(gross)}.", fields=("gross_rent",), kinds=("unit",)))
+        elif ltl and abs(year - (gross - ltl)) <= tol:
+            out.append(Check("rent_roll", label, "ties", "note",
+                             f"The rent roll comes to {money(year)} a year{left}; gross rent "
+                             f"{money(gross)} less loss to lease {money(ltl)} is {money(gross - ltl)}.",
+                             fields=("gross_rent", "loss_to_lease"), kinds=("unit",)))
         elif other and abs(year - (gross + other)) <= max(tol, Decimal(50)):
             out.append(Check("rent_roll", label, "ties", "note",
                              f"The rent roll comes to {money(year)} a year{left}: gross rent "
@@ -285,8 +293,9 @@ def run_checks(fields: Sequence[Any], lines: Sequence[Any]) -> list[Check]:
         else:
             out.append(Check("rent_roll", label, "off", "note",
                              f"The rent roll comes to {money(year)} a year{left}; gross rent is "
-                             f"{money(gross)}. The deal's rent lines come from the rent roll.",
-                             fields=("gross_rent",), kinds=("unit",)))
+                             f"{money(gross)}" + (f" less loss to lease {money(ltl)}" if ltl else "")
+                             + ". The deal's rent lines come from the rent roll.",
+                             fields=("gross_rent", "loss_to_lease"), kinds=("unit",)))
     else:
         out.append(Check("rent_roll", label, "cannot", "note",
                          "No rent roll with unit counts, or no gross rent.",
@@ -368,6 +377,18 @@ def summarize(stored: dict[str, Any] | None) -> dict[str, Any] | None:
         "second_look": bool(stored.get("second_look")),
         "complete": bool(ran) and tied == len(ran) and not missing,
     }
+
+
+def note_rent_gap(checks: Sequence[Check], said: str) -> None:
+    """The rent roll check, once the rent difference is a line of its own
+    (Steph 12-23, ``om_rent.rent_gap``): no longer a gap, it says what was done."""
+    for c in checks:
+        if c.key != "rent_roll" or not said:
+            continue
+        if c.outcome == "off":
+            c.outcome, c.detail = "ties", said
+        elif c.outcome == "ties":
+            c.detail = f"{c.detail} {said}"
 
 
 def off_checks(checks: Sequence[Check]) -> list[Check]:

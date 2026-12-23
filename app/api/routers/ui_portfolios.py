@@ -29,6 +29,7 @@ from app.api.routers.ui_helpers import (
     _get_counts,
     _get_user,
     _primary_scenario,
+    levered_irr,
     templates,
 )
 
@@ -66,11 +67,11 @@ async def portfolios_page(
     portfolio_rows = []
     for p in portfolios:
         deal_count = len(p.portfolio_projects)
+        # A deal with no equity in has no levered return; leave it out.
         irr_values = [
-            float(pp.scenario.operational_outputs.project_irr_levered)
-            for pp in p.portfolio_projects
-            if pp.scenario and pp.scenario.operational_outputs
-            and pp.scenario.operational_outputs.project_irr_levered is not None
+            irr for pp in p.portfolio_projects
+            if pp.scenario
+            and (irr := levered_irr(pp.scenario.operational_outputs)[0]) is not None
         ]
         avg_irr = sum(irr_values) / len(irr_values) if irr_values else None
         portfolio_rows.append({
@@ -187,7 +188,8 @@ async def portfolio_detail(
             "scenario_id": str(pp.scenario_id) if pp.scenario_id else None,
             "scenario_name": pp.scenario.name if pp.scenario else None,
             "noi": float(out.noi_stabilized) if out and out.noi_stabilized is not None else None,
-            "irr": float(out.project_irr_levered) if out and out.project_irr_levered is not None else None,
+            "irr": levered_irr(out)[0],
+            "no_equity": levered_irr(out)[1],
             "equity_required": float(out.equity_required) if out and out.equity_required is not None else None,
         })
 
