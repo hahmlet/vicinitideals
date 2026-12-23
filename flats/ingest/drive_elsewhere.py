@@ -74,7 +74,7 @@ from flats.geom import driveway_spacing
 from flats.geom.edges import BEARING_CLUSTER_TOL_DEG, EdgeClass, bearing_delta
 from flats.geom.street_class import FRONT_ACCESS
 from flats.ingest import foundation_cap as fc
-from flats.ingest import passing_plan, side_drive, spot_rank, state_highway
+from flats.ingest import busier_street, passing_plan, side_drive, spot_rank, state_highway
 from flats.score import flags as flag_plan
 
 RULING = "Steph 2026-11-03, rulings.yaml 2026-11-03-green-plan-beats-yellow-preferred"
@@ -85,7 +85,11 @@ DRIVE_FLAG = "ACCESS-DRIVEWAY-SPACING-UNREAD"
 #: The second pair is a drive onto a state highway
 #: (:func:`flats.ingest.state_highway.hold`, FOLLOWUPS 343).
 DRIVE_HELD = frozenset(
-    {DRIVE_FLAG, "DRIVEWAY_SPACING_UNREAD", state_highway.FLAG, state_highway.STATE_HIGHWAY_DRIVEWAY}
+    {
+        DRIVE_FLAG, "DRIVEWAY_SPACING_UNREAD", state_highway.FLAG, state_highway.STATE_HIGHWAY_DRIVEWAY,
+        # A drive on a street the code does not send it to (FOLLOWUPS 366).
+        busier_street.FLAG, busier_street.DRIVE_BUSIER_STREET,
+    }
 )
 #: Whole screens tried at most, the first (the plan stood elsewhere) included.
 WAYS_MAX = 4
@@ -268,7 +272,11 @@ def stands(s: Any, lot: Any, by: DriveTry) -> bool:
     building, GREEN on a drive round the other)."""
     if by.routed is not None and by.routed(s, lot):
         return False
-    if not lot.state_highway_at and not driveway_spacing.spot_asked(tuple(lot.driveway_spacing_at or ())):
+    if (
+        not lot.state_highway_at
+        and not driveway_spacing.spot_asked(tuple(lot.driveway_spacing_at or ()))
+        and busier_street.lets(s, lot) is None
+    ):
         return True
     return not by.missed(s, lot, street_lets(s, by))
 
@@ -304,14 +312,14 @@ def worth_trying(s: Any, lot: Any, by: DriveTry) -> bool:
     on a street the code lets the drive use, and holds one drive's width
     somewhere: with none, no placement can pass and nothing is searched. A
     line on a state highway holds none (:func:`flats.ingest.state_highway.
-    met`); where only the highway is asked about, any other street the code
-    lets the drive use, or an alley, is somewhere."""
+    met`); where no spacing is asked about, any other street the code lets the
+    drive use, or an alley, is somewhere."""
     lets = street_lets(s, by)
 
     def off_highway(line: Any) -> bool:
         return state_highway.met(lot.state_highway_at, driveway_spacing.path_of((line,))) is None
 
-    if lot.state_highway_at and not driveway_spacing.spot_asked(tuple(lot.driveway_spacing_at or ())):
+    if not driveway_spacing.spot_asked(tuple(lot.driveway_spacing_at or ())):
         lines = [line for on, ok in _streets(s, by) if ok for line in on]
         lines += [(e.x1, e.y1, e.x2, e.y2) for e in (lot.edges.edges if lot.edges is not None else ()) if e.alley]
         return any(

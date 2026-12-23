@@ -266,6 +266,7 @@ from flats.ingest.flatter import (
 )
 from flats.ingest import (
     all_holds,
+    busier_street,
     court_spot,
     door_spot,
     drive_elsewhere,
@@ -9107,6 +9108,10 @@ def drive_spot_checked(s: Screened, lot: QuadfitLot) -> Screened:
     once the whole screen is done. A lot whose reading does not clear, or not
     shown GREEN, is not asked.
 
+    Then a plan none of whose drives also opens on the street the code sends
+    it to -- its alley, or the street of the lowest class read -- is YELLOW
+    too (:mod:`flats.ingest.busier_street`, FOLLOWUPS 366).
+
     Then, in every place, a plan none of whose drives stands clear of a state
     highway is YELLOW too (:func:`flats.ingest.state_highway.hold`). That is
     asked too of a plan an unanswered fact alone holds YELLOW: each answer
@@ -9116,7 +9121,11 @@ def drive_spot_checked(s: Screened, lot: QuadfitLot) -> Screened:
         return s
     off = drive_spot_missed(s, lot, highways=False)
     if not off:
-        opens = drive_spot_missed(s, lot) if lot.state_highway_at else ()
+        lets = busier_street.lets(s, lot) if _shown_green(s) else None
+        wrong = drive_spot_missed(s, lot, lets, highways=False) if lets is not None else ()
+        if busier_street.WRONG in wrong:
+            return busier_street.hold(s, wrong)
+        opens = drive_spot_missed(s, lot, lets) if lot.state_highway_at else ()
         return state_highway.hold(s, opens) if opens else s
     flag = flag_plan.Flag(
         DRIVE_SPOT,
@@ -9150,7 +9159,8 @@ def drive_spot_missed(
     or where neither is asked.
     ``lets`` is asked of each place a drive meets a street line too: False
     where the code sends the drive to another street
-    (:func:`flats.ingest.drive_elsewhere.street_lets`).
+    (:func:`flats.ingest.drive_elsewhere.street_lets`,
+    :func:`flats.ingest.busier_street.lets`).
 
     The drive the row shows must stand as well as the one the checks read:
     where the planted strip's drive was routed over the lot
@@ -9158,7 +9168,7 @@ def drive_spot_missed(
     drive's place, and it may meet the street somewhere else (FOLLOWUPS
     318)."""
     state = tuple(lot.state_highway_at) if highways else ()
-    if not state and not driveway_spacing.spot_asked(tuple(lot.driveway_spacing_at or ())):
+    if not state and lets is None and not driveway_spacing.spot_asked(tuple(lot.driveway_spacing_at or ())):
         return ()
     off = _drive_spot_missed_on(s, lot, s.drawing, lets, state)
     if not off and s.drawing and STRIP_ROUTE_KEY in s.drawing:
@@ -9215,7 +9225,7 @@ def _drive_spot_missed_on(
                     continue
                 got = driveway_spacing.span_clear(each, part, wide) if spaced else True
                 if lets is not None and not lets(part):
-                    missed.append("a drive meets a street the code does not send it to")
+                    missed.append(busier_street.WRONG)
                     continue
                 if got is True or (got is None and whole_clear):
                     continue

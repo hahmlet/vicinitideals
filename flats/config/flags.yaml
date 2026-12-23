@@ -366,6 +366,21 @@ types:
     approved_by: null
     approved_on: null
     raised_from: [THROUGH_ACCESS_BACK_STREET]
+  ACCESS-DRIVE-BUSIER-STREET:
+    description: "The code sends the drive to the lot's alley, or to the street of the lowest class, and the drive of the plan as drawn opens on another street, both classes read (FOLLOWUPS 366)"
+    kind: categorical
+    risk: likely
+    severity: 6
+    absorbs: null
+    resolution: per_lot_review
+    scope: per_lot
+    key: [lot]
+    path: "Draw the plan with its drive on the quieter street or the alley; where only the busier street works, the code's own exception for a second street is the way (none is assumed)"
+    priority: next
+    status: pending
+    approved_by: null
+    approved_on: null
+    raised_from: [DRIVE_BUSIER_STREET]
   PARKING-STRIP-UNCONFIRMED:
     description: "The plan fits only without the planted strip the city keeps between parking and the lot lines; whether a townhome project owes it is open"
     kind: categorical

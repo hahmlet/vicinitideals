@@ -891,6 +891,11 @@ DRIVEWAY_SPACING_UNREAD = "DRIVEWAY_SPACING_UNREAD"
 #: measured from the neighbours' driveways, which no map holds: YELLOW, never
 #: RED (:mod:`flats.ingest.state_highway`, FOLLOWUPS 343).
 STATE_HIGHWAY_DRIVEWAY = "STATE_HIGHWAY_DRIVEWAY"
+#: The drawn plan's drive opens on a street the code does not send it to: not
+#: the lot's alley, or not the street of the lowest class. YELLOW, never RED:
+#: another plan may open on the right one (:mod:`flats.ingest.busier_street`,
+#: FOLLOWUPS 366).
+DRIVE_BUSIER_STREET = "DRIVE_BUSIER_STREET"
 #: A housing authority owns the lot bare and untaxed, by the county's owner
 #: of record (flats/config/roll_red.yaml, :func:`flats.geom.roll.owner_hold`).
 #: YELLOW with a flag: not RED as other public land is, and never GREEN on
@@ -7853,6 +7858,7 @@ __all__ = [
     "DRIVEWAY_SPACING_BLOCKED",
     "DRIVEWAY_SPACING_UNREAD",
     "STATE_HIGHWAY_DRIVEWAY",
+    "DRIVE_BUSIER_STREET",
     "HOUSING_AUTHORITY_LAND",
     "MINOR_ACCESS_HOMES_UNCOUNTED",
     "STREET_LINE_LIMITED_WAY",

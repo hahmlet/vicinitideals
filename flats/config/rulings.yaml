@@ -11718,3 +11718,28 @@
     - flats/config/driveway_spacing.yaml
     - flats/geom/driveway_spacing.py
     - flats/ingest/quadfit.py
+
+- id: 2026-12-23-drawn-drive-on-the-allowed-street
+  kind: ruling
+  date: 2026-12-23
+  scope: {}
+  question: >-
+    A code sends a lot's driveway to its alley, or to the street of the lowest
+    class. The plan is charged for a drive there, but the plan as finally
+    drawn opens its drive on a busier street. Is the lot GREEN?
+  ruling: >-
+    COORDINATOR CALL 2026-12-23, not a Steph ruling; Steph may overrule. No:
+    YELLOW. The drive that counts is the one drawn. It is refused only on
+    classes the lot's own streets read, or where the code sends the lot to its
+    alley; a street of no class keeps its own rule
+    (2026-10-09-unranked-corner-yellow). Never RED on this: another layout may
+    open on the right street, and one is looked for
+    (2026-11-03-green-plan-beats-yellow-preferred).
+  effect: >-
+    Reason DRIVE_BUSIER_STREET, flag ACCESS-DRIVE-BUSIER-STREET. The search
+    for a plan whose drive stands (flats.ingest.drive_elsewhere) runs on it.
+  source: coordinator call 2026-12-23 (lane street-side-366, FOLLOWUPS 366)
+  encoded_in:
+    - flats/ingest/busier_street.py
+    - flats/ingest/quadfit.py
+    - flats/ingest/drive_elsewhere.py
