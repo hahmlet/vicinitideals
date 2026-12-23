@@ -64,7 +64,8 @@
           {% endif %}
           {% if job.error %}<div class="job-err">{{ job.error }}</div>{% endif %}
         </td>
-        <td style="white-space:nowrap">{{ job.checks or "—" }}</td>
+        <td style="white-space:nowrap">{{ job.checks or "—" }}
+          {% if job.sets > 1 %}<div class="job-sub job-sets" title="Sets of numbers the OM prints: pick one on its page">{{ job.sets }} sets</div>{% endif %}</td>
         <td class="job-missing">{{ job.missing | join(", ") if job.missing else "—" }}</td>
         <td class="sender-cell">
           {% if job.source == "upload" %}Upload{% else %}{{ job.sender }}{% endif %}

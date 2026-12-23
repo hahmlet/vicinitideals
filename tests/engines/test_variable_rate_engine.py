@@ -242,12 +242,16 @@ async def test_what_the_cap_escrow_still_holds_comes_back_at_payoff(session: Asy
                   if i.label == f"Senior — {ESCROW_FEE_LABEL}" and i.period <= sale.period)
     back = [i for i in items if i.label == "Senior — Rate cap escrow handed back"]
     assert len(back) == 1 and back[0].period == sale.period
-    # One cap bought each time five years ran out before the sale.
+    # One cap bought each time five years ran out before the sale; one bought
+    # for less than five years costs its share of a full cap (FOLLOWUPS 324).
     first = min(i.period for i in items if i.label == f"Senior — {ESCROW_FEE_LABEL}")
     caps_bought = (sale.period - 1) // 60
     assert first == 0 and back[0].adjustments["caps_bought"] == caps_bought
     cap_cost = amount * D("0.015")
-    assert abs(D(str(back[0].net_amount)) - (paid_in - caps_bought * cap_cost)) < 1
+    months = sum(min(60, sale.period - 60 * k) for k in range(1, caps_bought + 1))
+    caps_cost = cap_cost * months / 60
+    assert abs(D(back[0].adjustments["caps_cost"]) - caps_cost) < 1
+    assert abs(D(str(back[0].net_amount)) - (paid_in - caps_cost)) < 1
     assert D(str(back[0].net_amount)) > 0
 
     # Set aside only half of each cap's cost: the escrow is spent, nothing comes back.

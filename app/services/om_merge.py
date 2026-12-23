@@ -255,7 +255,11 @@ async def merge_row(session: Any, keep: Any, older: Any) -> None:
     labels = {("acquisition_cost" if f.key == "asking_price" else f.key): f.label for f in FIELDS}
 
     filled, added, what = [], [], []
+    from app.services.om_reader import MODEL_PATH
+
     for s in theirs:
+        if MODEL_PATH.match(s.field_path):
+            continue  # another set of numbers of the older OM (268 slice 3): its own reading
         kind = _line_kind(s.field_path)
         if kind is None:
             if (not s.suggested_value or s.field_path in _NOT_FILLED

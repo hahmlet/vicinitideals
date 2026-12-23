@@ -45,6 +45,7 @@ _ASSUMPTION_FIELDS = (
     "lease_up_months", "initial_occupancy_pct", "lease_up_curve", "lease_up_curve_steepness",
     "hold_phase_enabled", "hold_months", "hold_vacancy_rate_pct",
     "operation_reserve_sizing", "operation_reserve_earnings_rate_pct",
+    "operation_reserve_earnings_yield_capped",
     "debt_terms", "asset_mgmt_fee_pct", "noi_escalation_rate_pct",
 )
 

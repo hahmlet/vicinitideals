@@ -58,6 +58,8 @@ from app.engines.equity_flows import (
     funders_in_stack_order,
 )
 from app.models.cashflow import CashFlow, CashFlowLineItem, OperationalOutputs
+from app.models.deal import OperationalInputs
+from app.models.project import Project
 
 _ZERO = Decimal("0")
 
@@ -292,6 +294,9 @@ class EquityInputs:
     #: {project id: {period: effective gross income}}, for a fee behind a
     #: leftover-cash loan that is a percent of income.
     revenue: dict = field(default_factory=lambda: defaultdict(dict))
+    #: {project id: asset management fee %}, taken off each positive
+    #: month's NCF as the waterfall does (FOLLOWUPS 250 leftover 4).
+    am_fee_pct: dict = field(default_factory=dict)
 
 
 async def load_equity_inputs(scenario_id: UUID, session: AsyncSession) -> EquityInputs | None:
@@ -382,6 +387,17 @@ async def load_equity_inputs(scenario_id: UUID, session: AsyncSession) -> Equity
         amt = abs(Decimal(str(amount or 0)))
         inp.found_money[pid][period] = inp.found_money[pid].get(period, _ZERO) + amt
 
+    inp.am_fee_pct = {
+        pid: Decimal(str(pct))
+        for pid, pct in (
+            await session.execute(
+                select(OperationalInputs.project_id, OperationalInputs.asset_mgmt_fee_pct)
+                .join(Project, Project.id == OperationalInputs.project_id)
+                .where(Project.scenario_id == scenario_id)
+            )
+        ).all()
+        if pct is not None and Decimal(str(pct)) > _ZERO
+    }
     inp.equity_first = {
         pid: Decimal(str(eq or 0))
         for pid, eq in (
@@ -405,7 +421,7 @@ def _clip(inp: EquityInputs, pid, exit_period: int | None) -> int | None:
 
 def project_equity(
     inp: EquityInputs, pid, *, exit_period: int | None = None, sale: Decimal = _ZERO,
-    parts: list | None = None,
+    parts: list | None = None, am_fees: list | None = None,
 ) -> list[tuple[int, Decimal]]:
     """One project's equity series [(period, amount)]
     (``app/engines/equity_flows.py``). With ``exit_period`` before the
@@ -440,6 +456,7 @@ def project_equity(
         [v for _, v in series], funders_in_stack_order(mods, fracs, caps), exit_idx,
         equity_first=inp.equity_first.get(pid, _ZERO), parts=parts, extra=extra,
         revenue=[inp.revenue.get(pid, {}).get(p, _ZERO) for p in periods],
+        am_fee_pct=inp.am_fee_pct.get(pid, _ZERO), am_fees=am_fees,
     )
     return list(zip(periods, eq, strict=True))
 
@@ -447,20 +464,25 @@ def project_equity(
 def equity_by_period(
     inp: EquityInputs, *, exit_period: int | None = None,
     sales: dict | None = None, parts: dict | None = None,
+    am_fees: dict | None = None,
 ) -> dict[int, Decimal]:
     """Combined equity series {period: amount}: each project's series
     (``project_equity``) summed by period. ``sales`` {project id: simulated
     sale price} goes with ``exit_period``; ``parts``, when given, is filled
-    {period: [drawn, repaid]} summed across projects."""
+    {period: [drawn, repaid]} summed across projects; ``am_fees``, when
+    given, {period: asset management fee} summed across projects."""
     totals: dict[int, Decimal] = defaultdict(lambda: _ZERO)
     for pid in inp.ncf:
         pparts: list | None = [] if parts is not None else None
+        pfees: list | None = [] if am_fees is not None else None
         rows = project_equity(
             inp, pid, exit_period=exit_period,
-            sale=(sales or {}).get(pid, _ZERO), parts=pparts,
+            sale=(sales or {}).get(pid, _ZERO), parts=pparts, am_fees=pfees,
         )
         for i, (p, v) in enumerate(rows):
             totals[p] += v
+            if pfees is not None and pfees[i]:
+                am_fees[p] = am_fees.get(p, _ZERO) + pfees[i]
             if pparts is not None:
                 slot = parts.setdefault(p, [_ZERO, _ZERO])
                 slot[0] += pparts[i][0]

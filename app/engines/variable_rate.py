@@ -148,6 +148,21 @@ class VariableRate:
             return 0
         return (loan_months - 1) // (self.cap_term_years * 12)
 
+    def replacement_cost(self, amount: Decimal, loan_months: int) -> Decimal:
+        """What the caps bought after closing cost, on a loan of ``amount``
+        paid off after ``loan_months`` months (``renewals_before`` of them).
+        A cap bought for less than a full term, because the loan is paid off
+        before it runs out, costs its share of a full cap: the months it
+        covers over the cap's term (memo round 2, FOLLOWUPS 324: a five-year
+        cap bought for the one month before the sale cost the whole cap)."""
+        renewals = self.renewals_before(loan_months)
+        if renewals <= 0:
+            return ZERO
+        term = self.cap_term_years * 12
+        full = self.cap_cost(amount)
+        months = sum(min(term, loan_months - k * term) for k in range(1, renewals + 1))
+        return full * Decimal(months) / Decimal(term)
+
     @property
     def max_rate_pct(self) -> Decimal | None:
         """The most the loan can pay while a cap is in place; None with no cap."""

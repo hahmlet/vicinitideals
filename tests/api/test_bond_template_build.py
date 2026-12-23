@@ -373,6 +373,12 @@ async def test_the_senior_bonds_hold_property_tax_until_the_exemption(session):
         CapitalModule.scenario_id == sid))).scalars() if "tax_check_result" in (m.source or {}))
     rental = next(c for c in holder.source["tax_check_result"]["checks"] if c["key"] == "residential_rental")
     assert rental["ok"] is True
+    # Every home is already under the limits, with no rent cut, so the
+    # property's note carries no caveat about cuts (FOLLOWUPS 324, P1).
+    assert analysis["applied"] is False
+    assert not any(t["verdict"] == "exempt_cut" for t in analysis["types"])
+    (prop,) = holder.source["tax_check_result"]["properties"]
+    assert "rents_not_cut" not in prop and prop["note"].startswith("24 of 24 homes are restricted")
 
 
 @pytest.mark.asyncio

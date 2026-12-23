@@ -202,6 +202,10 @@ PAVED = (COURT, LANE, DRIVE)
 #: by, inside the fit's half foot (:func:`flats.ingest.quadfit.
 #: strip_drive_checked`, PARKING-STRIP-TIGHT; lost-green-fix 2026-12-17).
 STRIP_SHORT_KEY = "strip_short_ft"
+#: The room's key for the drive to show instead of one drawn over the steps
+#: (:func:`flats.ingest.quadfit.steps_drive_of`); taken out again once drawn
+#: (:func:`flats.ingest.quadfit._steps_route_shown`; FOLLOWUPS 319).
+DRIVE_RING = "drive_ring"
 #: The room's other key: the most risers of a unit that landed in a yard, so
 #: the next placement keeps the yards a unit that tall needs.
 YARD_RISERS = "yard_risers"
@@ -401,10 +405,12 @@ def stair_room_of(
         box = shapely.Polygon([tuple(wall[0]), tuple(wall[1]), tuple(foot[1]), tuple(foot[0])])
         units.append((d, run_ft, wall, foot, box, [shapely.LineString([tuple(wall[i]), tuple(foot[i])]) for i in range(3)]))
     drive_wide = 0.0
+    drive_ring: Any = None
     if drive is not None and units:
         got_drive = drive(shapely.union_all([u[4] for u in units]))
         if got_drive is not None:
-            shape, drive_wide = got_drive
+            shape, drive_wide, *rest = got_drive
+            drive_ring = rest[0] if rest else None
             paving.append((DRIVE, shape if shape is not None and not shape.is_empty else None, 0.0))
     for d, run_ft, wall, foot, box, lines in units:
         name = model.door_name(d, r.doors)
@@ -481,6 +487,8 @@ def stair_room_of(
         room[JUDGED] = judged
     if street_entrance:
         room[STREET_ENTRANCE] = street_entrance
+    if drive_ring:
+        room[DRIVE_RING] = [list(p) for p in drive_ring]
     return room
 
 

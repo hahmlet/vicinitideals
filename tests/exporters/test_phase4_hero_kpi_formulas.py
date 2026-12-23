@@ -6,12 +6,14 @@ that resolve back to LP-editable Assumptions Block F/G inputs:
   - Combined Stabilized NOI  -> =IF(s_pf_noi_y1>0,s_pf_noi_y1,<engine fallback>)
   - Stabilized DSCR          -> =IF(AND(s_pf_noi_y1>0,s_pf_debt_service_y1>0),
                                     s_pf_noi_y1/s_pf_debt_service_y1, <fallback>)
-  - Combined Levered IRR     -> =IFERROR(s_returns_combined_irr,0)
+  - Combined Levered IRR     -> =IFERROR(XIRR(r_uw_cf_monthly_levered,
+                                    r_uw_cf_monthly_dates),<engine fallback>)
+                                (monthly, like the site: Steph 12-21)
   - Total Modeled Duration   -> =IFERROR(MAX(p1_total_horizon_months,...),0)
                                 (or single-ref / fallback for 1 / 0 projects)
 
 Underlying named cells (s_pf_noi_y1, s_pf_debt_service_y1,
-s_returns_combined_irr, p{idx}_total_horizon_months) must be registered
+r_uw_cf_monthly_levered / _dates, p{idx}_total_horizon_months) must be registered
 on their respective sheets; otherwise the formulas resolve to ``#NAME?``.
 """
 from __future__ import annotations
@@ -117,7 +119,10 @@ async def test_dscr_is_formula_on_pro_forma_cells(session: AsyncSession) -> None
     )
 
 
-async def test_combined_levered_irr_computes_against_uw_cf_levered(
+_MONTHLY_LEVERED = "=IFERROR(XIRR(r_uw_cf_monthly_levered,r_uw_cf_monthly_dates),"
+
+
+async def test_combined_levered_irr_computes_against_the_monthly_series(
     session: AsyncSession,
 ) -> None:
     scenario = await _seed(session)
@@ -127,20 +132,21 @@ async def test_combined_levered_irr_computes_against_uw_cf_levered(
     row = _find_row(ws, "Combined Levered IRR")
     assert row is not None
     v = ws.cell(row=row, column=2).value
-    assert v == "=IFERROR(IRR(r_uw_cf_levered),0)", f"got {v!r}"
-    assert "r_uw_cf_levered" in set(wb.defined_names), (
-        "r_uw_cf_levered must be registered on the Underwriting Cash Flow "
-        "sheet for the Combined Levered IRR formula to resolve"
-    )
+    assert isinstance(v, str) and v.startswith(_MONTHLY_LEVERED), f"got {v!r}"
+    for name in ("r_uw_cf_monthly_levered", "r_uw_cf_monthly_dates"):
+        assert name in set(wb.defined_names), (
+            f"{name} must be registered on the Underwriting Cash Flow "
+            "sheet for the Combined Levered IRR formula to resolve"
+        )
 
 
 async def test_combined_levered_irr_lender_profile(
     session: AsyncSession,
 ) -> None:
     """Lender profile renders UW Summary but not Investor Returns. The
-    Combined Levered IRR cell must compute directly against
-    r_uw_cf_levered, not alias an Investor Returns named range that
-    doesn't exist on this profile."""
+    Combined Levered IRR cell must compute directly against the monthly
+    series on Underwriting Cash Flow, not alias an Investor Returns named
+    range that doesn't exist on this profile."""
     scenario = await _seed(session)
     blob = await export_investor_workbook(scenario.id, session, profile="lender")
     wb = load_workbook(BytesIO(blob), data_only=False)
@@ -149,7 +155,7 @@ async def test_combined_levered_irr_lender_profile(
     row = _find_row(ws, "Combined Levered IRR")
     assert row is not None
     v = ws.cell(row=row, column=2).value
-    assert v == "=IFERROR(IRR(r_uw_cf_levered),0)"
+    assert isinstance(v, str) and v.startswith(_MONTHLY_LEVERED), f"got {v!r}"
 
 
 async def test_modeled_duration_is_max_over_phase_plans(

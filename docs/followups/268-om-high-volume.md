@@ -172,3 +172,136 @@ import step now use (they used a market estimate / a fixed 95%).
   actuals, annualized current, pro forma) separately, recommend one with a
   one-line reason, Steph picks on the review page, the others become alternate
   scenarios on the deal (her 12-13 rule). Next on this item.
+
+## 12-21 slice 3 design (finance/om-models; approved 12-21)
+
+What the corpus shows (60 of `om-test-batch-2026-12`, text only): about half
+print more than one set, nearly always side by side on one page: Current vs
+Pro-Forma (The Drake p14), Current vs Budget / Projected (Powell p13: the rent
+roll has a "projected" rent column too), Actual T-12 vs Pro-Forma (907 15th
+p11, where the T-12 shows $0 for several lines: a partial set). Three sets
+(T-12 + annualized current + pro forma) are rarer (Eagles Lair, Lund Village).
+
+**Reading (one call, as today).** The current / in-place set is read exactly
+as now, unprefixed, so a one-set OM reads and stores the same as before.
+Added to `instructions()` (new `MODEL_INSTRUCTIONS`):
+- `model | 1 ; <its name as printed> ; current` for the set just read (kind
+  `actual` when it is the trailing actuals, `pro forma` when only a pro forma
+  is printed, as the rule already says).
+- For each OTHER set the OM prints (at most 3 more; a multi-year projection is
+  one set, its first full year): `model | 2 ; Pro-Forma ; pro forma`, then that
+  set's numbers on lines prefixed with its number, cited like the rest:
+  `m2.gross_rent`, `m2.other_income`, `m2.vacancy_loss`,
+  `m2.effective_gross_income`, `m2.operating_expenses`, `m2.noi`,
+  `m2.cap_rate`, `m2.replacement_reserve`, and `m2.income | ...` /
+  `m2.expense | ...` lines in the same form as today's. A number a set does
+  not print is left out (never borrowed from another set, never estimated).
+- When there is more than one set: `recommend | m<n> ; <one-line reason>`.
+  Guidance (question 1 below): lean to the numbers the property earns today.
+Parser: `_LINE` accepts the `m<n>.` prefix; `parse_reply` returns the models
+(name, kind, their fields and lines) beside today's fields/lines.
+`verify` / `verify_lines` box each model's numbers on their pages unchanged.
+
+**Per model.** Each model = the shared fields (price, units, address...) with
+its own deal-shaping fields, the shared rent roll, and its own income and
+expense lines. `om_rent.settle_rents` / `settle_taxes` and `om_checks.report`
+run once per model, so each model's unit rents add up to ITS statement's rent
+(Steph 12-16: "the income statement is the truth"; a pro forma's units carry
+pro forma rents) and each has its own ticks. The default (model 1) keeps
+today's second look; see question 2 for the others.
+
+**Storage (migration 0169, `inbound_emails.om_models` JSONB, NULL = one set /
+read before this).** `{"recommended": n, "reason": "...", "picked": n|null,
+"models": [{"n", "name", "kind", "totals": {gross_rent, other_income,
+vacancy_loss, effective_gross_income, operating_expenses, noi, cap_rate},
+"checks": CheckReport.as_dict()}]}`. Model 1's fields and lines stay as today's
+`EmailDealSuggestion` rows (unprefixed) and `om_checks` stays model 1's report
+(inbox board, ledger, ready email unchanged). Models 2+ store their fields and
+lines as suggestion rows with the prefix (`m2.noi`, `m2.om_unit_1`,
+`m2.om_expense_3`; units copied per model with that model's fitted rents), so
+boxes, pages and quotes work the same. Nothing that looks up exact paths
+(create-deals, `om_derived`, merge, ledger) sees them; `om_merge` is taught to
+skip the prefixed rows; `om_derived` runs per model.
+
+**Review page.** Only when `om_models` holds 2+ models: a "Sets of numbers in
+the OM" box above the checks, one column per model (name as printed, kind,
+rent, other income, vacancy, EGI, expenses, NOI, cap rate, "5 of 6 checks
+tie" with the misses), the recommended one marked "Claude recommends" with its
+reason, a radio `om_model` on each, the recommended one preselected. The
+deal-shaping field rows and the rent roll / income / expense sections are
+rendered once per model (model 1 with today's input names; model n with the
+`m<n>.` prefix); a few lines of script show only the picked model's block, so
+the page looks like today's with a switch on top. Every model stays editable.
+Old readings render exactly as today.
+
+**Creating the deal.** `create-deals` reads `om_model`: the picked model's
+inputs become the deal's fields and lines (`_om_line_result(form, prefix)`),
+the others become `(name, lines)` alternates; `om_models["picked"]` is saved
+for the ledger.
+- Build the deal: build the picked scenario as today (named "Base Case" as
+  now), then for each alternate copy it with the builder's existing variant
+  copy (`create_deal_copy` in `ui_model_builder.py`, its body moved into a
+  service function that does not commit, the route calling it), name the copy
+  after the model ("Pro-Forma (OM)"), write that model's lines on the copy
+  (`write_proforma_lines`, which replaces the unit mix, income and OpEx), re-seed
+  the standard OpEx and reserve lines as `add_to_deal` does, then Calculate
+  every scenario. The copies show as the builder's variant tabs.
+- Step by step: the picked model's lines go to the import step as now; the
+  alternates are parked in Redis beside them (`proforma:scenario:<id>:om_alternates`,
+  7 days like the rest) and made, the same way, when Steph finishes Deal Setup
+  (`deal_setup_wizard_complete`), so each copy carries the financing and
+  timeline Steph set. Popped once, so a re-run does not copy again.
+- Joining an existing deal as another property: see question 3.
+
+**"OM read" email.** One line when there are 2+ models: "The OM prints 3 sets
+of numbers: Current, T-12 Actuals, Pro-Forma. Claude recommends T-12 Actuals:
+<reason>."
+
+**Tests.** tests/services: parser (prefixed lines, model lines, recommend,
+one-set reply unchanged), per-model checks and rents. tests/api: review page
+with and without models; Build makes the picked scenario + one variant per
+alternate with its own lines; step-by-step parks the alternates and the wizard
+finish makes them; an old reading unchanged. E2E (collect only): the switch
+and columns on a stored OM with several models, skipped when none exists.
+
+**Questions for Steph (12-21; the coordinator answered all three A, consistent with Steph's rules, and is telling Steph).**
+1. Which set should Claude lean to when recommending? (A, recommended) what
+   the property earns today -- the actual trailing year or the current rents --
+   with the broker's projection only when it is all there is; (B) whichever set
+   is most complete; (C) the broker's projection.
+2. When one of the extra sets does not add up on its own, should Claude look
+   again? (A, recommended) yes, in the same single second look as today (at
+   most one extra read per OM, a few cents); (B) no, just show it as not
+   adding up.
+3. When the OM is added to a deal that already exists (as another property),
+   the other sets cannot become their own versions without copying the whole
+   existing deal. (A, recommended) use only the set picked and list the others
+   in the deal's notes; (B) copy the whole deal once per other set.
+
+## 12-21 slice 3 as built (finance/om-models, not yet released)
+
+- Reader (`om_reader.py`): `MODEL_INSTRUCTIONS` appended to the prompt;
+  `parse_all` returns the other sets (`OmModel`: name, kind, own fields and
+  income / expense lines) and `recommend`; `parse_reply` is unchanged for
+  model 1. Each other set is boxed, checked on its own statement
+  (`om_checks.report(statement_only=True)`: expenses, NOI, EGI, cap rate; the
+  rent roll checks stay model 1's) and joins the one second look; its copy of
+  the rent roll is fitted to its own rent (`om_rent.fit_to_rent`).
+- Storage: migration 0169 `inbound_emails.om_models` (NULL for one set);
+  other sets' rows stored with the `m<n>.` prefix (`_persist_om_models`, also
+  in `scripts/om_reread_email.py`); `om_derived` works out each set's other
+  income; `om_merge` skips the prefixed rows.
+- Review page: "Sets of numbers in the OM" box (totals, checks, Claude's pick
+  preselected with its reason), each set's own boxes and lines behind the
+  switch; the inbox board marks "N sets".
+- Deal: built on the picked set; every other set becomes an alternate scenario
+  named "<set> (OM)" via the builder's variant copy (now `copy_scenario` in
+  `ui_model_builder.py`, shared with the Copy button) with its own lines, all
+  calculated. Step by step: parked in Redis, made when Deal Setup finishes.
+  Joining an existing deal: only the picked set; the others listed in the
+  property's notes. The "OM read" email has one line naming the sets and the pick.
+- Tests: tests/services/test_om_models.py, tests/tasks/test_email_ingest_om_models.py,
+  tests/api/test_om_models.py; E2E `test_an_om_with_several_sets_of_numbers_lets_steph_pick_one`
+  (skips when no OM on the board has several sets).
+- After release: OMs already read have one set stored; re-read one with
+  `scripts/om_reread_email.py` (an API call: Steph's say) to see its sets.

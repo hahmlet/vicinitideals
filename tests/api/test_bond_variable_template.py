@@ -89,8 +89,10 @@ async def test_build_with_the_variable_template_makes_a_balanced_floating_bond_d
 
     # Each month 0.25% a year of the bonds goes into the cap escrow. The
     # template holds the deal ten years (FOLLOWUPS 304), so the five-year
-    # cap runs out twice before the sale: the escrow buys the second and
-    # the third, and what it still holds comes back at the sale.
+    # cap runs out twice before the sale: the escrow buys the second, and a
+    # third for the month left before the sale at that month's share of a
+    # cap (FOLLOWUPS 324: it cost a whole cap), and what it still holds
+    # comes back at the sale.
     months = len(list((await session.execute(
         select(CashFlow).where(CashFlow.scenario_id == sid))).scalars()))
     assert 120 < months < 126
@@ -102,7 +104,10 @@ async def test_build_with_the_variable_template_makes_a_balanced_floating_bond_d
     back = items[f"{SENIOR} — Rate cap escrow handed back"]
     assert Decimal(result["escrow_annual"]) == amount * Decimal("0.0025")
     assert abs(escrow - amount * Decimal("0.0025") / 12 * months) < 1
-    assert abs(back - (escrow - 2 * amount / 100)) < 1
+    loan_months = months - 1                       # paid off in the last month, period months - 1
+    assert loan_months - 120 in (1, 2, 3, 4)
+    caps = Decimal(60 + (loan_months - 120)) / 60   # the second cap, and the third's share
+    assert abs(back - (escrow - caps * amount / 100)) < 1
     # The liquidity fee is 0.20% a year of the bonds outstanding: the full
     # amount while they pay interest only, a little less once they pay down
     # (the ten-year hold reaches into those years).

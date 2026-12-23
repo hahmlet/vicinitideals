@@ -99,9 +99,10 @@ class CapitalSourceSchema(BaseModel):
     # e.g. 94). ``amount`` stays the face (par) amount — what is owed and what
     # interest is charged on. The discount ``par × (100 − price)/100`` becomes
     # an "Original Issue Discount" Use funded out of par, so cash received is
-    # ``par × price/100``. Blank / 100 = sold at par. Premiums (> 100) are
-    # not modelled yet.
-    issue_price_pct: Decimal | None = Field(default=None, gt=0, le=100)
+    # ``par × price/100``. Blank / 100 = sold at par. Above 100 (a premium,
+    # up to 150) the same row is negative, "Original Issue Premium": the
+    # extra cash reduces what must be raised (FOLLOWUPS 250 leftover 1).
+    issue_price_pct: Decimal | None = Field(default=None, gt=0, le=150)
     # Paid from leftover cash instead of on a schedule (FOLLOWUPS 250 D,
     # e.g. a seller note): {"share_pct": 100, "compounds": false,
     # "rate_pct": <default interest_rate_pct>}. Absent = scheduled payments.
