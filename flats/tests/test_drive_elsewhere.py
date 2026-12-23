@@ -493,7 +493,7 @@ def test_a_lane_past_the_lots_corner_needs_a_route(corpus, policies) -> None:  #
 def test_a_lot_with_no_spacing_to_keep_is_searched_for_a_drawn_drive(corpus, policies) -> None:  # noqa: F811
     """FOLLOWUPS 355: held because the drawing shows no way in, on a lot whose
     city spaces no driveways: only the street the drive meets is asked."""
-    s = _plan(corpus, policies, lane_x=78, at=None)
+    s = _plan(corpus, policies, lane_x=78, at=())
     lot = dataclasses.replace(s.lot, edges=_corner(1, 2))
     for code, front in (("any", True), ("lowest_class", True), ("side", False)):
         here = dataclasses.replace(s, lot=lot, rules=_access(s, code))
@@ -512,7 +512,7 @@ def test_a_lot_with_no_spacing_to_keep_is_searched_for_a_drawn_drive(corpus, pol
 
 
 def test_a_plan_held_on_no_drawn_drive_is_taken_from_a_spot_that_draws_one(corpus, policies) -> None:  # noqa: F811
-    s = _plan(corpus, policies, lane_x=78, at=None)
+    s = _plan(corpus, policies, lane_x=78, at=())
     first = quadfit._drive_undrawn(s)
     assert first.drive_held and de.may_clear(first)
     assert _green(s) and _replaced(first, lambda here, design: dataclasses.replace(s, lot=here)).drawing == s.drawing
