@@ -14465,8 +14465,9 @@ def strip_drawn_reading(
 
     The lane (or the court's band) run on straight to a street, where the
     screen keeps one (:func:`flats.fit.front_drive.straight`), is measured
-    first: it is drawn exactly. Where there is none, or it stands inside the
-    strip, a route over the lot held the strip's width off the lines and
+    first: it is drawn exactly. Where there is none (a lane that points at no
+    street, whatever its court opens on: the plan would show no drive,
+    FOLLOWUPS 355), or it stands inside the strip, a route over the lot held the strip's width off the lines and
     clear of the building with no raster slack (:func:`flats.fit.
     front_drive.routed`) is sought and measured as drawn (the raster is a
     foot a cell or coarser: a foot or two more is asked where the first
@@ -14510,11 +14511,11 @@ def strip_drawn_reading(
     if reaches and not routes:
         # The quick reading: the straight run alone (one the screen's own
         # drives keep, :func:`flats.fit.front_drive.straight`), no route.
-        runs = straight(plan, lot.lot_geom, angle_deg=s.fit.angle_deg, **_drive_lines(s, lot))
+        runs = straight(plan, lot.lot_geom, angle_deg=s.fit.angle_deg, lane_alone=True, **_drive_lines(s, lot))
         return StripDrawn(strip, court_ft, lane_ft, _least_ft(runs, sides) if runs else 0.0)
     if reaches and _front_drives(s, lot, plan):
         how = _drive_lines(s, lot)
-        runs = straight(plan, lot.lot_geom, angle_deg=s.fit.angle_deg, **how)
+        runs = straight(plan, lot.lot_geom, angle_deg=s.fit.angle_deg, lane_alone=True, **how)
         drive_ft = _least_ft(runs, sides) if runs else None
         if drive_ft is None or drive_ft + 1e-6 < strip:
 
