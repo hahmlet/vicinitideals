@@ -2822,6 +2822,27 @@ async def save_model_settings(
     return RedirectResponse(url=f"/models/{model_id}/builder", status_code=303)
 
 
+async def _om_source_email(session: AsyncSession, opportunity_id: UUID, org_id: UUID) -> Any:
+    """The OM email or upload that created this Opportunity, or None.
+
+    The earliest job pointing at it, leaving out copies of another one and OMs
+    merged into a deal that already existed.
+    """
+    from app.models.email_ingest import InboundEmail
+
+    rows = await session.execute(
+        select(InboundEmail.id, InboundEmail.source, InboundEmail.merge_info)
+        .where(
+            InboundEmail.opportunity_id == opportunity_id,
+            InboundEmail.org_id == org_id,
+            InboundEmail.duplicate_of_id.is_(None),
+            InboundEmail.status.not_in(("duplicate", "merged", "deleted")),
+        )
+        .order_by(InboundEmail.received_at, InboundEmail.id)
+    )
+    return next((r for r in rows if not (r.merge_info or {}).get("deal")), None)
+
+
 @router.get("/models/{model_id}/builder", response_class=HTMLResponse)
 async def model_builder(
     request: Request,
@@ -3021,6 +3042,15 @@ async def model_builder(
     # Active project object (for Clone From drawer label)
     active_project = next((p for p in deal_projects if p.id == active_project_id), None)
 
+    # Back-link to the OM this property's deal was made from (topbar, right).
+    om_email = None
+    if (
+        active_project is not None and active_project.opportunity_id is not None
+        and user is not None and user.org_id is not None
+        and owning_deal is not None and owning_deal.org_id == user.org_id
+    ):
+        om_email = await _om_source_email(session, active_project.opportunity_id, user.org_id)
+
     # Resolved anchor start date for the active project. When the project is
     # anchored to another project's milestone, the timeline wizard's Start
     # Date input is replaced by a read-only display of this computed date.
@@ -3190,6 +3220,7 @@ async def model_builder(
         "anchor_milestones_by_project": anchor_milestones_by_project,
         "active_project_id": str(active_project_id) if active_project_id else None,
         "active_project": active_project,
+        "om_email": om_email,
         "active_project_anchor_date": active_project_anchor_date,
         "active_project_anchor_parent": active_project_anchor_parent,
         "active_view": active_view,
