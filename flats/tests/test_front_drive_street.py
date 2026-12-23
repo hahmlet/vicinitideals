@@ -363,8 +363,10 @@ def _end_on(corpus, policies, court_y0: float = 30.0):  # noqa: F811
         "lane": _ring(shapely.box(X0 + 15, y + 80, X0 + 40, y + 92)),
         "court": _ring(shapely.box(X0 + 40, y, X0 + 88, y + 92)),
     }
+    # The city spaces driveways: the whole front reads clear.
+    lot = dataclasses.replace(lot, driveway_spacing_at=((((X0, Y0, X0 + 100, Y0),), "clear", (), None),))
     return lot, dataclasses.replace(
-        s, screening=green(s.screening), signed=green(s.signed), drawing=drawing,
+        s, lot=lot, screening=green(s.screening), signed=green(s.signed), drawing=drawing,
         fit=dataclasses.replace(s.fit, fits=True, angle_deg=90.0),
     )
 
