@@ -770,8 +770,12 @@ def test_the_share_takes_the_strip_only_off_yards_flats_cut(corpus: RuleSet) -> 
     lines = s.lot.edges
     ours = dataclasses.replace(s.envelope, source="flats")
     quadfits = dataclasses.replace(s.envelope, source="quadfit")
+    widened = corpus.resolve("or/clackamas/milwaukie", "R-MD", ())
     # A line nobody measured gives up the whole distance to the centre line.
     front = next(i for i, e in enumerate(lines.edges) if e.cls is F)
-    assert _share_streets(lines, s.lot, s.rules, ours).edges[front].dedication_ft > 0
-    assert _share_streets(lines, s.lot, s.rules, quadfits) is lines
-    assert _share_streets(lines, s.lot, s.rules, None) is lines
+    assert _share_streets(lines, s.lot, widened, ours).edges[front].dedication_ft > 0
+    assert _share_streets(lines, s.lot, widened, quadfits) is lines
+    assert _share_streets(lines, s.lot, widened, None) is lines
+    # A code that states no widening takes no strip.
+    kept = _share_streets(lines, s.lot, s.rules, ours)
+    assert all(not e.dedication_ft for e in kept.edges)
