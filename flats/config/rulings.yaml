@@ -11423,3 +11423,36 @@
   encoded_in:
     - flats/ingest/quadfit.py
     - flats/rules/resource_overlays.py
+
+- id: 2026-12-23-state-riparian-from-the-plan
+  kind: ruling
+  date: 2026-12-23
+  scope: {}
+  question: >-
+    A lot within 100 ft of a stream, river or lake is held in the places with
+    no state-approved riparian programme (2026-12-08-state-riparian-hold). The
+    state asks the 100 ft of the housing. Is a lot held where the plan drawn
+    on it already stands that far off?
+  ruling: >-
+    COORDINATOR CALL 2026-12-23, not a Steph ruling; Steph may overrule. No.
+    OAR 660-046-0010(3)(a)(A)(iii) puts "a 100-foot setback" on "Middle
+    Housing developed along a riparian corridor", and Middle Housing is the
+    homes. The flag is dropped where the whole plan shown (homes, parking,
+    lane and drive, more than the rule asks) stands 125 ft from every mapped
+    stream's centreline (the 100 ft and 25 ft for half the channel) and 100 ft
+    from the edge of every mapped river, lake and reservoir. A plan nearer, a
+    lot with no plan, or water not on file keeps it. The 100 ft still runs
+    from the water, as the flag has since 2026-12-08, not from the outer edge
+    of a riparian area beside it. Molalla keeps its flag: its row also stands
+    for the city's own water overlay, whose map is not held.
+  effect: >-
+    flats.ingest.stream_setback takes the state_riparian_* permit flags off
+    the screen and puts each back on the finished answer unless the plan
+    shown stands clear; every other stream, wetland, flood and habitat flag
+    is untouched.
+  source: coordinator brief permit-measured-349 2026-12-23 (sizer-greens-3 item 3)
+  encoded_in:
+    - flats/ingest/stream_setback.py
+    - flats/ingest/quadfit.py
+    - flats/config/areas/or/state-riparian-near-flagged-lots.geojson
+    - scripts/flats_state_riparian_near.py

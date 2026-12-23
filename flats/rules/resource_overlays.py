@@ -799,7 +799,9 @@ PERMITS: tuple[Permit, ...] = (
     ),
     # OAR 660-046-0010(3)(a)(A)(iii): a city with no OAR 660-023-0090 riparian
     # programme "must apply a 100-foot setback to Middle Housing developed
-    # along a riparian corridor" (lane state-gaps 2026-12-08). A closer look.
+    # along a riparian corridor" (lane state-gaps 2026-12-08). A closer look. Asked
+    # of the building, so the plan drawn settles it where the streams near the
+    # lot are on file (flats.ingest.stream_setback, FOLLOWUPS 349).
     *(
         Permit(
             key,

@@ -274,6 +274,7 @@ from flats.ingest import (
     porch,
     side_drive,
     stair_slide,
+    stream_setback,
     strip_lines,
 )
 from flats.ingest.normalize import zone_for
@@ -2119,6 +2120,10 @@ class QuadfitLot:
     #: :mod:`flats.geom.others_way`): why the lot is held, what came off it,
     #: and the strip nothing stands on where the code keeps the lot line.
     others_way: others_way.Reading = others_way.NONE
+    #: The permit flags for the state's 100 ft from a stream, river or lake
+    #: held off :attr:`LotFacts.resource_permits` for the plan drawn to settle
+    #: (:mod:`flats.ingest.stream_setback`, FOLLOWUPS 349).
+    stream_setback: tuple[str, ...] = ()
     #: The plan district whose vehicle-area location rules the drawn plan is
     #: measured against (:mod:`flats.geom.pdx_plan_parking`: Gateway "GA",
     #: East Corridor "EC"; :mod:`flats.geom.pdx_plan_rules`: the smaller
@@ -3850,6 +3855,11 @@ def lot_from_row(
     except KeyError:
         layer_id = None
     corridor_off = _corridor_off(layer_id, row, observed, lot_geom, edges, layers)
+    # The state's 100 ft from a stream is asked of the homes, not the lot: the
+    # plan drawn settles it at the end (FOLLOWUPS 349).
+    permits, by_plan = stream_setback.split(facts.resource_permits, lot_geom)
+    if by_plan:
+        facts = dataclasses.replace(facts, resource_permits=permits)
     plan_parking = _plan_parking(layer_id, observed, lot_geom, screened_zone(row, layers))
     wkb = row.get("wkb")
     envelope = shapely.from_wkb(wkb) if wkb else None
@@ -3879,6 +3889,7 @@ def lot_from_row(
         reach_off=shapely.from_wkb(row["reach_off_wkb"]) if row.get("reach_off_wkb") else None,
         corridor_off=corridor_off,
         others_way=others_way.of_row(row),
+        stream_setback=by_plan,
         plan_parking=plan_parking,
         rear_runs=(
             rear_cover_runs(
@@ -10794,6 +10805,7 @@ def screen_lot(
     if _COURT_SETBACK.get() is not None:
         return once(designs)
     settled = [front_max_held(planner_tie_noted(lot, s)) for s in court_setback_settled(lot, designs, once)]
+    settled = [stream_setback.checked(s, lot.stream_setback, shown_drawing(s.drawing)) for s in settled]
 
     def alone(here: QuadfitLot, design: Design, yards: Mapping[str, float] | None = None) -> Screened:
         (one,) = screen_lot(
