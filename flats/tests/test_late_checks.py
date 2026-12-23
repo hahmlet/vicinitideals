@@ -105,6 +105,24 @@ def test_a_plan_green_past_a_note_is_held_like_any_green(green, monkeypatch, nam
         assert got.signed.flags == yellow.signed.flags
 
 
+def test_a_spot_is_asked_for_the_alley_and_the_walkway(green, monkeypatch) -> None:  # noqa: F811
+    """What the search for another spot asks before a spot is screened
+    (all_holds): both clearances, whatever the plan's colour; nothing where
+    the place owes neither."""
+    monkeypatch.setattr(plan_clearances, "alley_places", dict)
+    monkeypatch.setattr(plan_clearances, "walkway_places", dict)
+    assert plan_clearances.stands_clear(green, green.lot)
+    _everywhere(monkeypatch, plan_clearances, "walkway_places")
+    for why, clear in ((None, True), ("on the lane", False)):
+        monkeypatch.setattr(plan_clearances, "walkway_clear", lambda *a, why=why: why)
+        assert plan_clearances.stands_clear(green, green.lot) is clear
+    monkeypatch.setattr(plan_clearances, "walkway_places", dict)
+    _everywhere(monkeypatch, plan_clearances, "alley_places")
+    for found in ([], ["building 9 ft"]):
+        monkeypatch.setattr(plan_clearances, "_alley_found", lambda *a, found=found: found)
+        assert plan_clearances.stands_clear(green, green.lot) is not bool(found)
+
+
 def test_shown_green_is_either_view_by_triage_or_colour(green) -> None:  # noqa: F811
     note = _with(green, DENSITY)
     loud = _with(green, _fact(), triage=Triage.unknown)

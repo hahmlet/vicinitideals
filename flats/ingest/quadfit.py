@@ -10978,9 +10978,9 @@ def _spot_holds_clear(s: Screened, lot: QuadfitLot, *, policy: SlackPolicy, reli
     """Whether ``s``, a plan drawn at another spot and not screened there yet,
     clears there what is read off the drawing: its court, doors and court's
     end (:func:`flats.ingest.all_holds.spot_clear`), a buffer owed along a lot
-    line, the maximum front setback and the setback the code bars a drive
-    through."""
-    if not all_holds.spot_clear(s) or lot_line_buffer.stands_in(s, lot):
+    line, an alley's fire corridor and an entrance walkway, the maximum front
+    setback and the setback the code bars a drive through."""
+    if not all_holds.spot_clear(s) or lot_line_buffer.stands_in(s, lot) or not plan_clearances.stands_clear(s, lot):
         return False
     if s.facts is not None and s.rules.get("setback_front_max_ft") is not None:
         if not _front_max_clear(_front_max_screened(s, policy=policy, relief=relief)):

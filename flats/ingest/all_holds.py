@@ -30,8 +30,9 @@ reading of a doubtful drive passing alone, and the court and its way in sound
 (:func:`flats.ingest.court_spot.sound`). A lot each of whose holds could be
 cleared alone, but not both on one plan, stays YELLOW. Nothing is waived.
 
-A buffer owed along a lot line (:mod:`flats.geom.lot_line_buffer`) is searched
-here though it be the only hold: nothing else moves a plan off one.
+A buffer owed along a lot line (:mod:`flats.geom.lot_line_buffer`), an alley's
+fire corridor and an entrance walkway (:mod:`flats.geom.plan_clearances`) are
+searched here though one be the only hold: nothing else moves a plan off them.
 
 Not searched (:func:`may_clear`): a lot held on one reading alone whose own
 search has had it, or on anything a spot does not answer; and a through lot
@@ -45,7 +46,7 @@ import dataclasses
 from collections.abc import Callable, Sequence
 from typing import Any
 
-from flats.geom import lot_line_buffer
+from flats.geom import lot_line_buffer, plan_clearances
 from flats.ingest import court_spot, door_spot, drive_elsewhere, passing_plan, turned
 from flats.ingest import foundation_cap as fc
 from flats.score.flags import Colour
@@ -65,6 +66,8 @@ SPOT_FLAGS = drive_elsewhere.DRIVE_HELD | passing_plan.SPOT_HELD | {
     "MEASURE-FIRE-ROUTE",
     "MEASURE-PAVEMENT",
     lot_line_buffer.FLAG,
+    plan_clearances.ALLEY_FLAG,
+    plan_clearances.WALKWAY_FLAG,
     "MEASURE-WALL-OPENINGS",
     "MEASURE-DRIVE-GRADE",
     "ACCESS-DRIVEWAY-LOT-LINE",
@@ -72,7 +75,7 @@ SPOT_FLAGS = drive_elsewhere.DRIVE_HELD | passing_plan.SPOT_HELD | {
     "SIGHT-CORNER-CURB",
 }
 #: Those of them no other search answers: one is searched here alone.
-UNSEARCHED = frozenset({lot_line_buffer.FLAG})
+UNSEARCHED = frozenset({lot_line_buffer.FLAG, plan_clearances.ALLEY_FLAG, plan_clearances.WALKWAY_FLAG})
 #: The checks of the lot and the fit themselves, which no spot answers.
 NO_SPOT = ("fit_ft", "min_")
 #: Whole screens tried at most on one lot.
