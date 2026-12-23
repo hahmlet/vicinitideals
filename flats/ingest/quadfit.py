@@ -19000,7 +19000,7 @@ def _init_worker(
     from flats.designs.model import load_catalog
     from flats.encode.load import load_trusted
     from flats.fit.fire import TruckRoads, load_truck_roads, state_roads
-    from flats.ingest import trace
+    from flats.ingest import inputs_held, trace
 
     # With FLATS_TRACE=1: what runs from here to the first lot is what every lot leans on.
     if (recorder := trace.recorder()) is not None:
@@ -19010,6 +19010,7 @@ def _init_worker(
     from flats.score import relief as relief_mod, slack as slack_mod
 
     on = date.fromisoformat(law_on) if law_on else today_law()
+    inputs_held.refuse_short_snapshot((sources, curbs))
     _WORKER["law_on"] = on
     _WORKER["rules"] = load_trusted(strict=False, on=on).rules
     # Active designs only: an archived entry stays loadable so old results
@@ -19185,8 +19186,11 @@ def terrain_at(raw: Path) -> Any:
     """The elevation models under quadfit's raw directory: s0's 1 m tiles
     (``dem``) and the ~10 m model warped beside them (``dem10_utm``)."""
     from flats.fit.slope import Terrain
+    from flats.ingest import inputs_held
 
-    return Terrain(raw / "dem", raw / "dem10_utm")
+    # A tile the copy lacks stands in as one that cannot be read, so its lots
+    # are refused, not read off the 10 m model (FOLLOWUPS 339).
+    return inputs_held.stand_in(Terrain(raw / "dem", raw / "dem10_utm"), raw / "dem", raw / "dem10_utm")
 
 
 def _work_chunk(rows: list[dict[str, Any]]) -> list[dict[str, Any]]:
@@ -19527,7 +19531,7 @@ def run(
     import time
 
     from flats.geom.curbs import missing as curbs_missing
-    from flats.ingest import batch
+    from flats.ingest import batch, inputs_held
 
     # A tree whose historic lists were never matched screens every listed
     # building as unlisted: refused before anything is read (rel4 finding 1).
@@ -19562,6 +19566,9 @@ def run(
             f"no {', '.join(lacking)} for public sewer service in {sources}: run acquire --keys "
             f"{' '.join(lacking)} (rulings.yaml 2026-11-10-no-public-sewer-red)"
         )
+    # A copy that lost a layer its own manifest names would answer as if the
+    # city mapped nothing there (FOLLOWUPS 339).
+    inputs_held.refuse_short_snapshot((sources, curbs))
     institutional = _institutional_source(institutional, sources)
     fabric = fabric if fabric is not None else s4.parent / "s1_lots.parquet"
     if not fabric.exists():
@@ -19618,6 +19625,7 @@ def run(
         left_asleep = len(rows) - len(kept)
         rows = kept
         log(f"bridge: {left_asleep:,} sleeping or on-hold lots left out of the scan ({asleep})")
+    inputs_held.refuse_short_dem(dem, ((str(r["TLID"]), r.get("lot_wkb")) for r in rows), log)
     classed = with_local_street(rows, sources, log)
     if classed:
         log(f"bridge: street class read on {classed:,} lots")
