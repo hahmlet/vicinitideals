@@ -25,6 +25,7 @@ import yaml
 from shapely import affinity
 
 from flats.geom import door_far
+from flats.ingest import far_doors
 from flats.ingest.quadfit import (
     _BAND_FT,
     DOOR_LINE_MIN_FT,
@@ -34,6 +35,7 @@ from flats.ingest.quadfit import (
     entrance_drawn_checked,
     lot_edges,
 )
+from flats.score import flags as flag_plan
 from flats.score.screen import Triage
 from flats.tests.test_court_front_yard import _green_plan, corpus  # noqa: F401
 
@@ -244,13 +246,17 @@ def test_w02_is_no_longer_held_on_the_doors(corpus) -> None:  # noqa: F811
     assert drawn_door_turned(w02)
     assert drawn_doors_far(w02)
     assert w02.screening.triage is Triage.green
-    assert entrance_drawn_checked(w02, policy=policy, relief=None) is w02
+    # Held on the first screen, as every search asks; on the second look not.
+    assert entrance_drawn_checked(w02, policy=policy, relief=None).facts.entrance_drawn_turned
+    again = dataclasses.replace(w02, lot=far_doors.allowed(w02.lot))
+    assert entrance_drawn_checked(again, policy=policy, relief=None) is again
 
 
 def test_the_hold_stays_where_the_code_names_the_street(corpus) -> None:  # noqa: F811
     s, policy = _green_plan(corpus, shapely.box(0, 0, 1, 1))
     held = _corner(s, corpus.resolve("or/multnomah/portland", "RM2"))
     assert not drawn_doors_far(held)
+    held = dataclasses.replace(held, lot=far_doors.allowed(held.lot))
     out = entrance_drawn_checked(held, policy=policy, relief=None)
     assert out.facts.entrance_drawn_turned
     assert out.screening.triage not in (Triage.green, Triage.red)
@@ -273,6 +279,70 @@ def test_a_side_door_fit_is_left_to_its_own_ruling(corpus) -> None:  # noqa: F81
         w02, lot=dataclasses.replace(w02.lot, facts=dataclasses.replace(w02.lot.facts, entrance_side_fit=(40.0, 80.0)))
     )
     assert not drawn_doors_far(side)
+
+
+# --- the second look -------------------------------------------------------------------
+
+
+def _view(*codes, green=False):
+    reg = flag_plan.registry()
+    return SimpleNamespace(
+        reasons=(), binds=(), flags=tuple(SimpleNamespace(code=c, severity=None) for c in codes),
+        colour=flag_plan.Colour.green if green else flag_plan.Colour.yellow, reg=reg,
+    )
+
+
+@pytest.fixture()
+def plain_holds(monkeypatch):
+    """Every flag of a view a hold: only the choice between answers is under test."""
+    monkeypatch.setattr(far_doors, "held", lambda x: frozenset(f.code for f in x.flags))
+    monkeypatch.setattr(far_doors.door_far, "reached", lambda rules: rules == "printed angle")
+
+
+def _answer(*codes, green=False, rules="printed angle"):
+    return SimpleNamespace(signed=_view(*codes, green=green), screening=_view(*codes, green=green), rules=rules)
+
+
+@dataclasses.dataclass(frozen=True)
+class _Lot:
+    second: object = None
+    doors_far: bool = False
+
+
+def _screened(first, other):
+    asked = []
+
+    def run(lot, designs):
+        asked.append(lot.doors_far)
+        return [other if lot.doors_far else first]
+
+    (got,) = far_doors.screened(_Lot(), ["pod"], run)
+    return got, asked
+
+
+def test_a_lot_not_held_on_its_doors_is_never_read_again(plain_holds) -> None:
+    # 1S2E06AB  -01500 and 1S1E07DC  -06100: GREEN on another plan, and lost
+    # when the far doors were read inside the screen.
+    for first in (_answer(green=True), _answer("SLOPE-GRADE"), _answer("ENTRANCE-DRAWN", rules="names the street")):
+        got, asked = _screened(first, _answer("FOUNDATION-NEAR-CAP"))
+        assert got is first and asked == [False]
+
+
+def test_the_second_answer_is_kept_only_where_it_is_better(plain_holds) -> None:
+    first = _answer("ENTRANCE-DRAWN", "SLOPE-GRADE")
+    for other, kept in (
+        (_answer(green=True), True),
+        (_answer("SLOPE-GRADE"), True),
+        (_answer("ENTRANCE-DRAWN", "SLOPE-GRADE"), False),
+        (_answer("FOUNDATION-NEAR-CAP"), False),
+    ):
+        got, asked = _screened(first, other)
+        assert (got is other) is kept and asked == [False, True]
+
+
+def test_both_readings_of_a_doubtful_lot_are_read_with_far_doors() -> None:
+    lot = far_doors.allowed(_Lot(second=_Lot()))
+    assert lot.doors_far and lot.second.doors_far
 
 
 def test_the_ruling_is_registered() -> None:

@@ -11841,12 +11841,14 @@
     the street (Fairview), or prints no angle. Doors to a side yard stay
     YELLOW (2026-11-10-side-door-fit-yellow).
   effect: >-
-    Lifts ENTRANCE-DRAWN from the plan finally kept, and only there: every
-    search for another spot still wants the doors within the 20 ft. Lots go
-    YELLOW to GREEN where nothing else holds them; none goes the other way on
-    this reading.
+    A lot whose finished answer is YELLOW with ENTRANCE-DRAWN among its holds
+    is screened once more, whole, with such a wall counted as facing the
+    street, and that answer kept where its colour is the better or the doors'
+    hold is gone and no hold is new. A lot not held on its doors is not read
+    again, so none can go from GREEN on this reading.
   source: coordinator call 2026-12-23 (lane door-reach-367, FOLLOWUPS 367)
   encoded_in:
     - flats/geom/door_far.py
     - flats/config/door_street.yaml
+    - flats/ingest/far_doors.py
     - flats/ingest/quadfit.py

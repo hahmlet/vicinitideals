@@ -272,6 +272,7 @@ from flats.ingest import (
     door_spot,
     drive_elsewhere,
     each_reading,
+    far_doors,
     front_max_place,
     held_plan,
     hose_yard,
@@ -2272,6 +2273,10 @@ class QuadfitLot:
     #: :func:`foundation_checked` takes at a plan it moved that is not GREEN
     #: after the checks that follow (FOLLOWUPS 370).
     flatter_ground: bool = True
+    #: Whether doors across the lot's own yard from a street count as facing it
+    #: (:func:`drawn_doors_far`). On only for the second look at a plan held on
+    #: its drawn doors (:mod:`flats.ingest.far_doors`, FOLLOWUPS 367).
+    doors_far: bool = False
     #: What the lot's shape says about the flag-lot fact its city's entry in
     #: ``flats/config/flag_lot.yaml`` names (:func:`flats.geom.flag_lot.shape_record`):
     #: the answer's kind, the test that settled it and, where measured, the
@@ -4600,8 +4605,8 @@ DOOR_LINE_MIN_FT = 20.0
 #: yard; a wall that looks across the whole lot to a street hundreds of feet
 #: away while the building's end sits on the near street (Hillsboro
 #: 1N227DD17200, 388 ft) does not face it. No code prints it: a zone whose
-#: entrance rule prints no distance reads the plan finally kept without it
-#: (:func:`drawn_doors_far`, FOLLOWUPS 367).
+#: entrance rule prints no distance is read once more without it
+#: (:mod:`flats.ingest.far_doors`, FOLLOWUPS 367).
 DOOR_STREET_REACH_FT = 20.0
 #: The drawn wall's bearing may differ from the street line's by the
 #: placement's rounding as well as the code's angle: the fit stands at the
@@ -5003,9 +5008,9 @@ def drawn_doors_far(s: "Screened") -> bool:
     """Whether the plan ``s`` shows stands its front doors toward a public
     street across the lot's own open yard, where the zone's entrance rule
     prints no distance and names no one street
-    (:func:`flats.geom.door_far.faces`; FOLLOWUPS 367). Read only on the plan
-    finally kept (:func:`entrance_drawn_checked`): every search for another
-    spot still wants the doors by the street. No slack on the printed angle
+    (:func:`flats.geom.door_far.faces`; FOLLOWUPS 367). Counted only on the
+    second look at a plan held on its doors (:attr:`QuadfitLot.doors_far`,
+    :func:`entrance_drawn_checked`). No slack on the printed angle
     (:data:`DOOR_DRAWN_SLACK_DEG`): nothing but the drawing vouches here."""
     drawing, limit = s.drawing, door_limit(s.rules, s.design)
     here = s.screened_on or s.lot
@@ -7113,7 +7118,7 @@ def drive_throat_checked(
 
 
 def entrance_drawn_checked(
-    s: Screened, *, policy: SlackPolicy, relief: ReliefPolicy, spot: bool = False
+    s: Screened, *, policy: SlackPolicy, relief: ReliefPolicy
 ) -> Screened:
     """``s`` answered on whether the drawing it finally kept stands the
     building turned, its doors off every street, where the entrance standard
@@ -7125,15 +7130,15 @@ def entrance_drawn_checked(
     angle and keep only the drawing. Where the building shown is turned, the
     same hold applies (``entrance_drawn_turned``), and a hold set earlier
     lifts where it is not. A closer look, never a red. A plan RED both ways
-    is not read. ``spot``: ``s`` is one try among other spots, which still
-    wants its doors by the street (:data:`DOOR_STREET_REACH_FT`)."""
+    is not read."""
     if s.facts is None:
         return s
     if s.signed.triage is Triage.red and s.screening.triage is Triage.red and not _map_green(s):
         return s
     # Doors past :data:`DOOR_STREET_REACH_FT` face the street all the same
-    # where the code prints no distance (:func:`drawn_doors_far`, FOLLOWUPS 367).
-    held = drawn_door_turned(s) and (spot or not drawn_doors_far(s))
+    # where the code prints no distance, on the second look at a plan held here
+    # (:func:`drawn_doors_far`, FOLLOWUPS 367).
+    held = drawn_door_turned(s) and not (s.lot.doors_far and drawn_doors_far(s))
     if held == s.facts.entrance_drawn_turned:
         return s
     facts = dataclasses.replace(s.facts, entrance_drawn_turned=held)
@@ -11299,7 +11304,7 @@ def _end_read(s: Screened, lot: QuadfitLot, roads: Any, *, policy: SlackPolicy, 
     s = way_in_drawn(s, lot)
     s = sight_driveway_checked(s, lot, roads, policy=policy, relief=relief)
     s = sight_corner_court_checked(s, lot, policy=policy, relief=relief)
-    s = entrance_drawn_checked(s, policy=policy, relief=relief, spot=True)
+    s = entrance_drawn_checked(s, policy=policy, relief=relief)
     s = doors_vehicle_checked(s, policy=policy, relief=relief)
     s = plan_on_carve_checked(plan_on_lot_checked(s, lot), lot)
     plan = s
@@ -20556,16 +20561,16 @@ def _work_chunk(rows: list[dict[str, Any]]) -> list[dict[str, Any]]:
         foundation_cap.forget()
         lot = lot_from_row(row, _WORKER["rules"].layers, _WORKER["corridors"])
         lot = with_steep(lot, _WORKER.get("terrain"))
-        for s in screen_lot(
-            lot,
-            _WORKER["designs"],
+        # A plan held on its drawn doors is read once more (FOLLOWUPS 367).
+        for s in far_doors.screened(lot, _WORKER["designs"], functools.partial(
+            screen_lot,
             rules=_WORKER["rules"],
             policy=_WORKER["policy"],
             relief=_WORKER["relief"],
             step_deg=_WORKER["step_deg"],
             roads=_WORKER.get("roads"),
             terrain=_WORKER.get("terrain"),
-        ):
+        )):
             out.append(row_for(s))
     return out
 
