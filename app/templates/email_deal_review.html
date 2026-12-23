@@ -115,6 +115,16 @@
 .om-seen { margin-top: 8px; padding: 8px 10px; border: 1px solid #fcd34d; background: #fffbeb; border-radius: 6px; font-size: 13px; color: #92400e; }
 .om-seen a { color: inherit; font-weight: 600; }
 .om-quote { font-size: 12px; color: var(--text-muted); background: var(--surface); border-left: 3px solid #dc2626; padding: 6px 10px; margin: 8px 0; white-space: pre-wrap; }
+/* Every set of numbers the OM prints (FOLLOWUPS 268 slice 3) */
+.om-sets { border: 1px solid #93c5fd; background: #eff6ff; border-radius: 6px; padding: 8px 10px; margin-bottom: 12px; font-size: 13px; overflow-x: auto; }
+.om-sets-table { width: 100%; border-collapse: collapse; }
+.om-sets-table th, .om-sets-table td { padding: 4px 6px; border-bottom: 1px solid #dbeafe; text-align: right; vertical-align: top; }
+.om-sets-table th:first-child, .om-sets-table td:first-child { text-align: left; color: var(--text-muted); font-weight: 400; }
+.om-sets-table th { font-weight: 600; }
+.om-sets-table th.om-set-picked, .om-sets-table td.om-set-picked { background: #dbeafe; }
+.om-rec { display: inline-block; margin-top: 2px; font-size: 11px; font-weight: 600; color: #1e40af; background: #fff; border: 1px solid #93c5fd; border-radius: 4px; padding: 0 5px; }
+.om-rec-reason { margin-top: 6px; font-size: 12px; color: #1e3a8a; }
+.om-set-misses { font-size: 11px; color: #92400e; text-align: right; }
 </style>
 {% endblock %}
 
@@ -158,8 +168,8 @@
 </div>
 
 {% if om_fields %}
-{% macro om_row(f) %}
-        <tr id="om-row-{{ f.path }}">
+{% macro om_row(f, model=none, shown=true) %}
+        <tr id="om-row-{{ f.path }}"{% if model %} data-om-model="{{ model }}"{% if not shown %} hidden{% endif %}{% endif %}>
           <td class="om-label">{{ f.label }}</td>
           <td>
             <input type="text" name="field_{{ f.path }}" value="{{ f.value }}" autocomplete="off"{% if f.kind == 'money' %} class="om-money"{% endif %}>
@@ -212,6 +222,70 @@
             {% else %}
             <button type="button" class="unsourced" disabled title="Scroll the OM on the left to find it">no source</button>
             {% endif %}
+{% endmacro %}
+{% macro om_check_list(checks) %}
+        <ul>
+          {% for c in checks.checks %}
+          <li class="om-check om-check-{{ c.outcome }}{% if c.outcome == 'off' %}-{{ c.severity }}{% endif %}" data-check="{{ c.key }}">
+            <span class="om-check-mark">{% if c.outcome == 'ties' %}✓{% elif c.outcome == 'off' %}✗{% else %}–{% endif %}</span>
+            <b>{{ c.label }}</b>{% if c.fixed %} <span class="om-sub">(fixed on the second look)</span>{% endif %}
+            <div class="om-check-detail">{{ c.detail }}{% if c.outcome == 'off' and c.severity == 'ask' %} The OM's own table does not add up: which figure is right?{% endif %}</div>
+          </li>
+          {% endfor %}
+        </ul>
+{% endmacro %}
+{% macro om_lines(units, expenses, income, sfx) %}
+      {% if units %}
+      <table class="om-fields om-lines" id="om-units{{ sfx }}">
+        <tr class="om-lines-head"><th></th><th>Unit type</th><th>Units</th><th>Avg SF</th><th>Rent / mo</th><th></th></tr>
+        {% for ln in units %}
+        <tr id="om-row-{{ ln.path }}">
+          <td class="om-tick"><input type="checkbox" name="{{ ln.path }}__on" value="1" {% if ln.found %}checked{% endif %}></td>
+          <td><input type="text" name="{{ ln.path }}__name" value="{{ ln['values'].name }}" autocomplete="off">
+            {% if ln['values'].basis %}<div class="om-basis">{{ ln['values'].basis }}</div>{% endif %}</td>
+          <td><input type="text" name="{{ ln.path }}__count" value="{{ ln['values'].count or '' }}" autocomplete="off" class="om-num"></td>
+          <td><input type="text" name="{{ ln.path }}__sqft" value="{{ (ln['values'].sqft | round | int) if ln['values'].sqft else '' }}" autocomplete="off" class="om-num"></td>
+          <td><input type="text" name="{{ ln.path }}__rent" value="{{ (ln['values'].rent | money) if ln['values'].rent is not none else '' }}" autocomplete="off" class="om-num om-money"></td>
+          <td class="om-src">{{ om_line_src(ln, ln['values'].name ~ ' rent') }}</td>
+        </tr>
+        {% endfor %}
+      </table>
+      {% endif %}
+      {% if expenses %}
+      <table class="om-fields om-lines om-exp-table" id="om-expenses{{ sfx }}">
+        <tr class="om-lines-head"><th></th><th>Expense as printed</th><th>Per year</th><th>Category</th><th></th></tr>
+        {% for ln in expenses %}
+        <tr id="om-row-{{ ln.path }}">
+          <td class="om-tick"><input type="checkbox" name="{{ ln.path }}__on" value="1" {% if ln.found %}checked{% endif %}></td>
+          <td><input type="text" name="{{ ln.path }}__label" value="{{ ln['values'].label }}" autocomplete="off">
+            {% if ln['values'].basis %}<div class="om-basis">{{ ln['values'].basis }}</div>{% endif %}</td>
+          <td><input type="text" name="{{ ln.path }}__amount" value="{{ ln['values'].amount | money }}" autocomplete="off" class="om-num om-money"></td>
+          <td><select name="{{ ln.path }}__category">
+            {% for cat in opex_categories %}<option value="{{ cat }}"{% if ln['values'].category == cat %} selected{% endif %}>{{ cat }}</option>{% endfor %}
+          </select></td>
+          <td class="om-src">{{ om_line_src(ln, ln['values'].label) }}</td>
+        </tr>
+        {% endfor %}
+        <tr class="om-lines-total"><td></td><td>Total of ticked lines</td><td id="om-exp-total{{ sfx }}" class="om-exp-total"></td><td></td><td></td></tr>
+        <tr data-testid="om-reserve-note"><td></td><td colspan="4" style="font-size:12px;color:var(--text-muted)">A line in the CapEx Reserve category is not added to the deal as an expense. It sets the deal's replacement reserve per unit: the larger of the OM's figure and your standard.</td></tr>
+      </table>
+      {% endif %}
+      {% if income %}
+      <table class="om-fields om-lines" id="om-income{{ sfx }}">
+        <tr class="om-lines-head"><th></th><th>Other income as printed</th><th>Per year</th><th>Type</th><th></th></tr>
+        {% for ln in income %}
+        <tr id="om-row-{{ ln.path }}">
+          <td class="om-tick"><input type="checkbox" name="{{ ln.path }}__on" value="1" {% if ln.found %}checked{% endif %}></td>
+          <td><input type="text" name="{{ ln.path }}__label" value="{{ ln['values'].label }}" autocomplete="off"></td>
+          <td><input type="text" name="{{ ln.path }}__amount" value="{{ ln['values'].amount | money }}" autocomplete="off" class="om-num om-money"></td>
+          <td><select name="{{ ln.path }}__type">
+            {% for key, label in om_income_types.items() %}<option value="{{ key }}"{% if ln['values'].type == key %} selected{% endif %}>{{ label }}</option>{% endfor %}
+          </select></td>
+          <td class="om-src">{{ om_line_src(ln, ln['values'].label) }}</td>
+        </tr>
+        {% endfor %}
+      </table>
+      {% endif %}
 {% endmacro %}
 {% macro om_slot(slot) %}
       <div class="om-broker" id="om-broker-{{ slot.n }}">
@@ -271,22 +345,76 @@
     {% endif %}
 
     <form method="POST" action="/ui/deals/email/{{ email.id }}/create-deals" id="om-form">
+      {% set om_pick = om_models.picked if om_models else 1 %}
+      {% if om_models %}
+      <div class="om-sets" id="om-sets" data-testid="om-sets">
+        <div class="pane-title" style="margin-bottom:6px">Sets of numbers in the OM
+          <span class="om-sub">— pick the one to build the deal on; the others become alternate scenarios on the deal</span></div>
+        <table class="om-sets-table">
+          <tr><th></th>
+            {% for m in om_models.models %}
+            <th data-om-set="{{ m.n }}"{% if m.n == om_pick %} class="om-set-picked"{% endif %}>
+              <label style="cursor:pointer"><input type="radio" name="om_model" value="{{ m.n }}" data-testid="om-set-pick-{{ m.n }}"
+                     {% if m.n == om_pick %}checked{% endif %} onchange="omModel(this.value)"> {{ m.name }}</label>
+              <div class="om-sub" style="font-size:11px;color:var(--text-muted)">{{ m.kind_label }}</div>
+              {% if m.recommended %}<span class="om-rec" data-testid="om-set-recommended">Claude recommends</span>{% endif %}
+            </th>
+            {% endfor %}
+          </tr>
+          {% for key, label in [("gross_rent", "Rent"), ("other_income", "Other income"), ("vacancy_loss", "Vacancy"),
+                                ("effective_gross_income", "Effective gross income"), ("operating_expenses", "Expenses"),
+                                ("noi", "NOI"), ("cap_rate", "Cap rate")] %}
+          <tr><td>{{ label }}</td>
+            {% for m in om_models.models %}
+            {% set v = m.totals.get(key) %}
+            <td data-om-set="{{ m.n }}"{% if m.n == om_pick %} class="om-set-picked"{% endif %}>
+              {%- if key == 'cap_rate' -%}{{ ('%.2f' | format(v)) ~ '%' if v is not none else '—' }}
+              {%- elif key == 'vacancy_loss' and v is none and m.totals.get('vacancy_pct') is not none -%}{{ m.totals.vacancy_pct }}%
+              {%- elif v is not none -%}{{ (v | abs) | money if key == 'vacancy_loss' else v | money }}
+              {%- else -%}—{%- endif -%}
+            </td>
+            {% endfor %}
+          </tr>
+          {% endfor %}
+          <tr><td>Checks</td>
+            {% for m in om_models.models %}
+            <td data-om-set="{{ m.n }}"{% if m.n == om_pick %} class="om-set-picked"{% endif %}>
+              {% if m.checks %}{{ m.checks.tied }} of {{ m.checks.run }} tie
+              {% for c in m.checks.asks + m.checks.notes %}<div class="om-set-misses">✗ {{ c.label }}</div>{% endfor %}
+              {% else %}—{% endif %}
+            </td>
+            {% endfor %}
+          </tr>
+        </table>
+        {% set rec = om_models.models | selectattr("recommended") | first %}
+        {% if om_models.reason and rec %}
+        <div class="om-rec-reason" data-testid="om-set-reason">Claude recommends {{ rec.name }}: {{ om_models.reason }}</div>
+        {% endif %}
+        <div class="om-sub" style="font-size:11px;color:var(--text-muted);margin-top:4px">Added to a deal that
+          already exists, only the picked set is used; the others are listed in the property's notes.</div>
+      </div>
+      {% endif %}
+      {% if om_models %}
+      {% for m in om_models.models if m.n != 1 %}
+      <div class="om-checks {{ 'om-checks-ok' if m.checks and m.checks.complete else 'om-checks-look' }}" id="om-checks-m{{ m.n }}"
+           data-om-model="{{ m.n }}"{% if m.n != om_pick %} hidden{% endif %}>
+        <div class="om-checks-head">{{ m.name }}:
+          {% if m.checks %}{{ m.checks.tied }} of {{ m.checks.run }} of its own totals tie
+          {% if m.checks.second_look %}<span class="om-sub">(Claude took a second look)</span>{% endif %}{% else %}not checked{% endif %}
+        </div>
+        {% if m.checks %}{{ om_check_list(m.checks) }}{% endif %}
+        {% for t in m.notes %}<div class="om-check-detail" style="margin-left:0">{{ t }}</div>{% endfor %}
+      </div>
+      {% endfor %}
+      {% endif %}
       {% if om_checks %}
-      <div class="om-checks {{ 'om-checks-ok' if om_checks.complete else 'om-checks-look' }}" id="om-checks">
+      <div class="om-checks {{ 'om-checks-ok' if om_checks.complete else 'om-checks-look' }}" id="om-checks"{% if om_models %} data-om-model="1"{% if om_pick != 1 %} hidden{% endif %}{% endif %}>
         <div class="om-checks-head">
           {% if om_checks.complete %}✓ Complete — all {{ om_checks.run }} checks tie
           {% else %}Needs a look — {{ om_checks.tied }} of {{ om_checks.run }} checks tie{% endif %}
           {% if om_checks.second_look %}<span class="om-sub">(Claude took a second look)</span>{% endif %}
         </div>
-        <ul>
-          {% for c in om_checks.checks %}
-          <li class="om-check om-check-{{ c.outcome }}{% if c.outcome == 'off' %}-{{ c.severity }}{% endif %}" data-check="{{ c.key }}">
-            <span class="om-check-mark">{% if c.outcome == 'ties' %}✓{% elif c.outcome == 'off' %}✗{% else %}–{% endif %}</span>
-            <b>{{ c.label }}</b>{% if c.fixed %} <span class="om-sub">(fixed on the second look)</span>{% endif %}
-            <div class="om-check-detail">{{ c.detail }}{% if c.outcome == 'off' and c.severity == 'ask' %} The OM's own table does not add up: which figure is right?{% endif %}</div>
-          </li>
-          {% endfor %}
-        </ul>
+        {{ om_check_list(om_checks) }}
         {% if om_checks.missing %}
         <div class="om-check-missing" id="om-missing">Not in the OM: {{ om_checks.missing | join(', ') }}</div>
         {% endif %}
@@ -389,7 +517,12 @@
           (<span id="om-ticked">0</span> of {{ om_ticked_of }} ticked)</span>
       </div>
       <table class="om-fields">
-        {% for f in om_fields %}{{ om_row(f) }}{% endfor %}
+        {% for f in om_fields %}
+        {% if om_models and f.path in om_model_paths %}
+        {{ om_row(f, 1, om_pick == 1) }}
+        {% for m in om_models.models if m.n != 1 %}{% for mf in m.fields if mf.key == f.path %}{{ om_row(mf, m.n, om_pick == m.n) }}{% endfor %}{% endfor %}
+        {% else %}{{ om_row(f) }}{% endif %}
+        {% endfor %}
       </table>
       {% if om_reserve_basis %}
       {# The OM's NOI beside the deal's, on the same footing (FOLLOWUPS 290). #}
@@ -404,56 +537,16 @@
         <span class="om-sub">— ticked lines become the deal's income and expense lines; a line whose
           amount wasn’t found on its page starts unticked</span>
       </div>
-      {% if om_units %}
-      <table class="om-fields om-lines" id="om-units">
-        <tr class="om-lines-head"><th></th><th>Unit type</th><th>Units</th><th>Avg SF</th><th>Rent / mo</th><th></th></tr>
-        {% for ln in om_units %}
-        <tr id="om-row-{{ ln.path }}">
-          <td class="om-tick"><input type="checkbox" name="{{ ln.path }}__on" value="1" {% if ln.found %}checked{% endif %}></td>
-          <td><input type="text" name="{{ ln.path }}__name" value="{{ ln['values'].name }}" autocomplete="off">
-            {% if ln['values'].basis %}<div class="om-basis">{{ ln['values'].basis }}</div>{% endif %}</td>
-          <td><input type="text" name="{{ ln.path }}__count" value="{{ ln['values'].count or '' }}" autocomplete="off" class="om-num"></td>
-          <td><input type="text" name="{{ ln.path }}__sqft" value="{{ (ln['values'].sqft | round | int) if ln['values'].sqft else '' }}" autocomplete="off" class="om-num"></td>
-          <td><input type="text" name="{{ ln.path }}__rent" value="{{ (ln['values'].rent | money) if ln['values'].rent is not none else '' }}" autocomplete="off" class="om-num om-money"></td>
-          <td class="om-src">{{ om_line_src(ln, ln['values'].name ~ ' rent') }}</td>
-        </tr>
-        {% endfor %}
-      </table>
-      {% endif %}
-      {% if om_expenses %}
-      <table class="om-fields om-lines" id="om-expenses">
-        <tr class="om-lines-head"><th></th><th>Expense as printed</th><th>Per year</th><th>Category</th><th></th></tr>
-        {% for ln in om_expenses %}
-        <tr id="om-row-{{ ln.path }}">
-          <td class="om-tick"><input type="checkbox" name="{{ ln.path }}__on" value="1" {% if ln.found %}checked{% endif %}></td>
-          <td><input type="text" name="{{ ln.path }}__label" value="{{ ln['values'].label }}" autocomplete="off">
-            {% if ln['values'].basis %}<div class="om-basis">{{ ln['values'].basis }}</div>{% endif %}</td>
-          <td><input type="text" name="{{ ln.path }}__amount" value="{{ ln['values'].amount | money }}" autocomplete="off" class="om-num om-money"></td>
-          <td><select name="{{ ln.path }}__category">
-            {% for cat in opex_categories %}<option value="{{ cat }}"{% if ln['values'].category == cat %} selected{% endif %}>{{ cat }}</option>{% endfor %}
-          </select></td>
-          <td class="om-src">{{ om_line_src(ln, ln['values'].label) }}</td>
-        </tr>
-        {% endfor %}
-        <tr class="om-lines-total"><td></td><td>Total of ticked lines</td><td id="om-exp-total"></td><td></td><td></td></tr>
-        <tr data-testid="om-reserve-note"><td></td><td colspan="4" style="font-size:12px;color:var(--text-muted)">A line in the CapEx Reserve category is not added to the deal as an expense. It sets the deal's replacement reserve per unit: the larger of the OM's figure and your standard.</td></tr>
-      </table>
-      {% endif %}
-      {% if om_income %}
-      <table class="om-fields om-lines" id="om-income">
-        <tr class="om-lines-head"><th></th><th>Other income as printed</th><th>Per year</th><th>Type</th><th></th></tr>
-        {% for ln in om_income %}
-        <tr id="om-row-{{ ln.path }}">
-          <td class="om-tick"><input type="checkbox" name="{{ ln.path }}__on" value="1" {% if ln.found %}checked{% endif %}></td>
-          <td><input type="text" name="{{ ln.path }}__label" value="{{ ln['values'].label }}" autocomplete="off"></td>
-          <td><input type="text" name="{{ ln.path }}__amount" value="{{ ln['values'].amount | money }}" autocomplete="off" class="om-num om-money"></td>
-          <td><select name="{{ ln.path }}__type">
-            {% for key, label in om_income_types.items() %}<option value="{{ key }}"{% if ln['values'].type == key %} selected{% endif %}>{{ label }}</option>{% endfor %}
-          </select></td>
-          <td class="om-src">{{ om_line_src(ln, ln['values'].label) }}</td>
-        </tr>
-        {% endfor %}
-      </table>
+      {% if om_models %}
+      <div data-om-model="1"{% if om_pick != 1 %} hidden{% endif %}>{{ om_lines(om_units, om_expenses, om_income, "") }}</div>
+      {% for m in om_models.models if m.n != 1 %}
+      <div data-om-model="{{ m.n }}"{% if m.n != om_pick %} hidden{% endif %}>
+        <div class="om-sub" style="font-size:12px;color:var(--text-muted);margin-bottom:4px">{{ m.name }}'s lines; the rent roll's rents are fitted to its rent.</div>
+        {{ om_lines(m.units, m.expenses, m.income, "-m" ~ m.n) }}
+      </div>
+      {% endfor %}
+      {% else %}
+      {{ om_lines(om_units, om_expenses, om_income, "") }}
       {% endif %}
       {% endif %}
 
@@ -576,18 +669,27 @@
     el.value = (n < 0 ? "-$" : "$") + Math.abs(n).toLocaleString("en-US");
   });
   window.omExpTotal = function () {
-    const cell = document.getElementById("om-exp-total");
-    if (!cell) return;
-    let total = 0;
-    document.querySelectorAll("#om-expenses tr[id^='om-row-']").forEach(tr => {
-      const on = tr.querySelector('input[name$="__on"]');
-      const amt = tr.querySelector('input[name$="__amount"]');
-      if (on && on.checked && amt) total += parseFloat((amt.value || "0").replace(/[$,]/g, "")) || 0;
+    document.querySelectorAll(".om-exp-table").forEach(table => {
+      const cell = table.querySelector(".om-exp-total");
+      if (!cell) return;
+      let total = 0;
+      table.querySelectorAll("tr[id^='om-row-']").forEach(tr => {
+        const on = tr.querySelector('input[name$="__on"]');
+        const amt = tr.querySelector('input[name$="__amount"]');
+        if (on && on.checked && amt) total += parseFloat((amt.value || "0").replace(/[$,]/g, "")) || 0;
+      });
+      cell.textContent = "$" + Math.round(total).toLocaleString();
     });
-    cell.textContent = "$" + Math.round(total).toLocaleString();
   };
-  document.addEventListener("input", e => { if (e.target.closest("#om-expenses")) omExpTotal(); });
-  document.addEventListener("change", e => { if (e.target.closest("#om-expenses")) omExpTotal(); });
+  document.addEventListener("input", e => { if (e.target.closest(".om-exp-table")) omExpTotal(); });
+  document.addEventListener("change", e => { if (e.target.closest(".om-exp-table")) omExpTotal(); });
+  // The set of numbers picked (268 slice 3): only its numbers and lines show.
+  window.omModel = function (n) {
+    document.querySelectorAll("[data-om-model]").forEach(el => { el.hidden = el.dataset.omModel !== String(n); });
+    document.querySelectorAll("[data-om-set]").forEach(el => {
+      el.classList.toggle("om-set-picked", el.dataset.omSet === String(n));
+    });
+  };
   window.omCount = function () {
     omExpTotal();
     const form = document.getElementById("om-form");

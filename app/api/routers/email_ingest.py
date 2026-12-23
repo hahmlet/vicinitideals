@@ -7,6 +7,7 @@ import hashlib
 import hmac
 import json
 import logging
+import re
 import time
 import uuid
 from pathlib import Path
@@ -348,6 +349,8 @@ async def _board_jobs(session: Any, org_id: Any, limit: int = 200) -> list[dict]
             "label": label,
             "tone": tone,
             "checks": f"{view['tied']}/{view['run']}" if view and view["run"] else "",
+            # Sets of numbers the OM prints, when more than one (268 slice 3).
+            "sets": len((r.om_models or {}).get("models") or []),
             "missing": (view or {}).get("missing") or [],
             "error": r.error_message if r.status in ("failed", "duplicate") else "",
             "files": files,
@@ -919,6 +922,8 @@ async def email_deal_review(
         "om_brokers": om_brokers,
         "om_notes": om_notes,
         "om_checks": om_checks,
+        "om_models": _om_models_view(email_row, list(suggestions)),
+        "om_model_paths": _model_paths(),
         "om_units": om_lines["unit"],
         "om_expenses": om_lines["expense"],
         "om_reserve_basis": await _om_reserve_basis(session, user, om_fields, om_lines),
@@ -1003,27 +1008,31 @@ def _build_staged_attachments(email_row: Any, task_ids: list[str] | None = None)
     return result
 
 
-def _om_review_fields(suggestions: list[Any]) -> list[dict]:
+def _om_review_fields(suggestions: list[Any], prefix: str = "") -> list[dict]:
     """The OM reader's fields in reading order, with where each one sits.
 
     Every field the reader knows about gets a row, found or not, so Steph can
-    type in what the OM states and the reader missed.
+    type in what the OM states and the reader missed. With a set's
+    ``prefix`` (``m2.``, 268 slice 3): that set's own fields only.
     """
     from app.services.om_derived import MARK  # noqa: PLC0415
     from app.services.om_pages import Box  # noqa: PLC0415
-    from app.services.om_reader import FIELDS  # noqa: PLC0415
+    from app.services.om_reader import FIELDS, MODEL_FIELDS  # noqa: PLC0415
 
     by_path = {s.field_path: s for s in suggestions if s.source_type == "om_reader"}
     if not by_path:
         return []
     rows = []
     for spec in FIELDS:
-        path = "acquisition_cost" if spec.key == "asking_price" else spec.key
+        if prefix and spec.key not in MODEL_FIELDS:
+            continue
+        path = prefix + ("acquisition_cost" if spec.key == "asking_price" else spec.key)
         s = by_path.get(path)
         boxes = [Box.from_dict(b) for b in (s.source_boxes or [])] if s is not None else []
         rows.append({
             "path": path,
-            "label": spec.label,
+            "key": spec.key,
+            "label": spec.label.replace(" (in place)", "") if prefix else spec.label,
             "kind": spec.kind,
             "id": str(s.id) if s is not None else None,
             "value": _shown(spec.kind, s.suggested_value) if s is not None else "",
@@ -1038,6 +1047,13 @@ def _om_review_fields(suggestions: list[Any]) -> list[dict]:
             "basis": (s.printed_value or "")[len(MARK):] if s is not None and (s.printed_value or "").startswith(MARK) else "",
         })
     return rows
+
+
+def _model_paths() -> frozenset[str]:
+    """The field rows that belong to a set of numbers, not shared (268 slice 3)."""
+    from app.services.om_reader import MODEL_FIELDS  # noqa: PLC0415
+
+    return frozenset(MODEL_FIELDS)
 
 
 def _shown(kind: str, value: str | None) -> str:
@@ -1073,11 +1089,12 @@ def _opex_categories() -> tuple[str, ...]:
     return STANDARD_OPEX_CATEGORIES
 
 
-def _om_review_lines(suggestions: list[Any]) -> dict[str, list[dict]]:
+def _om_review_lines(suggestions: list[Any], prefix: str = "") -> dict[str, list[dict]]:
     """The unit-mix and expense lines the reader copied (FOLLOWUPS 264).
 
     Each line shows its values whether or not its amount was found on the
-    cited page; only found lines start ticked to go into the deal.
+    cited page; only found lines start ticked to go into the deal. With a
+    set's ``prefix`` (268 slice 3): that set's own lines.
     """
     import json as _json  # noqa: PLC0415
 
@@ -1085,9 +1102,10 @@ def _om_review_lines(suggestions: list[Any]) -> dict[str, list[dict]]:
 
     out: dict[str, list[dict]] = {"unit": [], "expense": [], "income": []}
     for s in suggestions:
-        if s.source_type != "om_reader" or not s.field_path.startswith(_OM_LINE_PREFIXES):
+        if (s.source_type != "om_reader"
+                or not s.field_path.startswith(tuple(prefix + p for p in _OM_LINE_PREFIXES))):
             continue
-        kind = s.field_path.split("_")[1]
+        kind = s.field_path[len(prefix):].split("_")[1]
         try:
             values = _json.loads(s.printed_value or "{}")
         except ValueError:
@@ -1106,6 +1124,55 @@ def _om_review_lines(suggestions: list[Any]) -> dict[str, list[dict]]:
     for rows in out.values():
         rows.sort(key=lambda r: r["n"])
     return out
+
+
+#: How each kind of set reads on the review page.
+_KIND_LABELS = {"actual": "Actual", "current": "Current / in place", "pro forma": "Broker's projection"}
+
+
+def _om_models_view(email_row: Any, suggestions: list[Any]) -> dict | None:
+    """Every set of numbers the OM prints, side by side (268 slice 3).
+
+    None for a one-set OM or one read before this (the page is as before).
+    Model 1's rows are the page's own; each other set brings its own field
+    rows and lines (``m<n>.`` inputs). The picked set starts as the one
+    already picked, else the one Claude recommends.
+    """
+    from app.services.om_checks import summarize  # noqa: PLC0415
+
+    stored = getattr(email_row, "om_models", None) or {}
+    models = [m for m in stored.get("models") or [] if isinstance(m, dict) and m.get("n")]
+    if len(models) < 2:
+        return None
+    ns = {int(m["n"]) for m in models}
+    recommended = int(stored.get("recommended") or 1)
+    recommended = recommended if recommended in ns else 1
+    picked = stored.get("picked")
+    picked = int(picked) if picked in ns else recommended
+    out = []
+    for m in sorted(models, key=lambda x: int(x["n"])):
+        n = int(m["n"])
+        prefix = "" if n == 1 else f"m{n}."
+        lines = _om_review_lines(suggestions, prefix) if prefix else None
+        name = m.get("name") or f"Set {n}"
+        fields = _om_review_fields(suggestions, prefix) if prefix else None
+        for f in fields or []:
+            f["label"] = f"{f['label']} — {name}"
+        out.append({
+            "n": n, "prefix": prefix, "name": name,
+            "kind": m.get("kind") or "current",
+            "kind_label": _KIND_LABELS.get(m.get("kind") or "", "Current / in place"),
+            "totals": m.get("totals") or {},
+            "checks": summarize(m.get("checks")),
+            "notes": list(m.get("notes") or []),
+            "recommended": n == recommended,
+            "fields": fields,
+            "units": lines["unit"] if lines else None,
+            "expenses": lines["expense"] if lines else None,
+            "income": lines["income"] if lines else None,
+        })
+    return {"recommended": recommended, "reason": stored.get("reason") or "",
+            "picked": picked, "models": out}
 
 
 async def _om_reserve_basis(session: Any, user: Any, om_fields: list[dict], om_lines: dict) -> Any:
@@ -1135,19 +1202,24 @@ async def _om_reserve_basis(session: Any, user: Any, om_fields: list[dict], om_l
 #: The reader's line rows on the review page (FOLLOWUPS 264 / 268).
 _OM_LINE_PREFIXES = ("om_unit_", "om_expense_", "om_income_")
 
+#: Another set of numbers' line (268 slice 3): ``m2.om_expense_1``.
+_MODEL_LINE = re.compile(r"^m[2-9]\.om_(unit|expense|income)_")
+
 #: Other-income line types offered on the review page -> label.
 _OM_INCOME_TYPES = {"other": "Other / RUBS", "parking": "Parking", "laundry": "Laundry"}
 
 
-def _om_line_result(form: Any) -> dict | None:
+def _om_line_result(form: Any, prefix: str = "") -> dict | None:
     """The ticked unit-mix and expense lines as a pro forma import result.
 
     Same shape the builder's import step reads (``unit_types`` /
     ``expense_lines``), so the deal's income and expense lines come from the
     checked OM lines and the local model never runs. None when the review
-    page carried no lines.
+    page carried no lines. ``prefix`` (``m2.``, 268 slice 3) takes another
+    set of numbers' lines and its own stated reserve.
     """
-    paths = {k.split("__", 1)[0] for k in form if k.startswith(_OM_LINE_PREFIXES)}
+    starts = tuple(prefix + p for p in _OM_LINE_PREFIXES)
+    paths = {k.split("__", 1)[0] for k in form if k.startswith(starts)}
     if not paths:
         return None
     units: list[dict] = []
@@ -1164,7 +1236,8 @@ def _om_line_result(form: Any) -> dict | None:
     for path in sorted(paths, key=order):
         if not form.get(f"{path}__on"):
             continue
-        if path.startswith("om_unit_"):
+        bare = path[len(prefix):]
+        if bare.startswith("om_unit_"):
             name = str(form.get(f"{path}__name") or "").strip()
             if not name:
                 continue
@@ -1173,7 +1246,7 @@ def _om_line_result(form: Any) -> dict | None:
                 "avg_sqft": num(f"{path}__sqft"), "avg_monthly_rent": num(f"{path}__rent"),
                 "confidence": 1.0,
             })
-        elif path.startswith("om_income_"):
+        elif bare.startswith("om_income_"):
             # RUBS, laundry, parking...: a flat monthly income line in the
             # builder's import step (FOLLOWUPS 268), not a unit type.
             label = str(form.get(f"{path}__label") or "").strip()
@@ -1204,7 +1277,7 @@ def _om_line_result(form: Any) -> dict | None:
     # the deal's per-unit reserve, never an expense (FOLLOWUPS 290).
     from app.services import replacement_reserve  # noqa: PLC0415
 
-    stated = num("field_replacement_reserve") or (
+    stated = num(f"field_{prefix}replacement_reserve") or (
         num("field_replacement_reserve_per_unit") * num("field_unit_count"))
     if stated > 0 and not any(replacement_reserve.is_reserve(e["mapped_category"]) for e in expenses):
         expenses.append({
@@ -1459,7 +1532,10 @@ async def email_create_deals(
 
     # Checked fields from the OM review form (FOLLOWUPS 258): what Steph
     # left or typed in each box wins over the stored suggestion.
-    om_values = _om_form_values(form)
+    # The set of numbers picked (268 slice 3): its fields and lines make the
+    # deal; every other set becomes an alternate scenario on it.
+    picked, om_sets = _om_picked(form, email_row)
+    om_values = _om_form_values(form, picked)
     if "acquisition_cost" in om_values:
         acq_cost = _form_decimal(om_values["acquisition_cost"]) or Decimal("0")
 
@@ -1475,7 +1551,13 @@ async def email_create_deals(
                 )
             note_decisions[i] = choice
     await _record_checks(session, inbound_email_id, form)
-    om_line_result = _om_line_result(form)
+    om_line_result = _om_line_result(form, "" if picked == 1 else f"m{picked}.")
+    om_alternates = _om_alternates(form, om_sets, picked) if om_sets else []
+    if om_sets:
+        from sqlalchemy.orm.attributes import flag_modified  # noqa: PLC0415
+
+        email_row.om_models = {**(email_row.om_models or {}), "picked": picked}
+        flag_modified(email_row, "om_models")
 
     # Broker suggestions: find-or-create a Broker and link it to each created
     # Opportunity — unless the user explicitly rejected the suggestion
@@ -1564,6 +1646,11 @@ async def email_create_deals(
             if isinstance(joined, str):
                 await session.rollback()
                 return HTMLResponse(joined, status_code=400)
+            # A deal that already exists keeps one version: the other sets
+            # are listed in the property's notes instead (12-21).
+            others = _om_other_sets_note(om_sets, picked) if om_sets else ""
+            if others:
+                opportunity.notes = "\n\n".join(x for x in (opportunity.notes, others) if x)
             if join_deal.id not in built:
                 built.append(join_deal.id)
             if first_scenario_id is None:
@@ -1639,6 +1726,17 @@ async def email_create_deals(
                 await session.rollback()
                 return HTMLResponse(f"The deal could not be set up: {setup_error}", status_code=400)
             built.append(scenario.id)
+            # Every other set of numbers the OM prints, as an alternate
+            # scenario: a copy of this one with that set's lines (Steph 12-13).
+            from app.services.om_build import make_alternates  # noqa: PLC0415
+
+            try:
+                built += [alt.id for alt in await make_alternates(session, scenario, user, om_alternates)]
+            except Exception as exc:
+                logger.warning("OM %s: alternate scenarios failed: %s", inbound_email_id, exc)
+                await session.rollback()
+                return HTMLResponse("The other sets of numbers could not be made into alternate "
+                                    "scenarios; nothing was created.", status_code=400)
             if first_scenario_id is None:
                 first_scenario_id = scenario.id
                 email_row.opportunity_id = opportunity.id
@@ -1663,6 +1761,12 @@ async def email_create_deals(
         if om_line_result is not None:
             r.set(f"proforma:{deal_rows[0]['task_id']}:om_result",
                   _json.dumps(om_line_result), ex=7 * 86_400)
+        # The other sets wait for Deal Setup to finish, then become alternate
+        # scenarios carrying the financing and timeline set there (268 slice 3).
+        if om_alternates:
+            from app.services.om_build import park_alternates  # noqa: PLC0415
+
+            park_alternates(r, scenario.id, om_alternates)
 
         # Stash first file's task_id for wizard auto-load
         r.set(
@@ -1702,13 +1806,72 @@ async def email_create_deals(
     )
 
 
-def _om_form_values(form: Any) -> dict[str, str]:
-    """``field_<path>`` inputs from the OM review form, trimmed."""
+def _om_form_values(form: Any, picked: int = 1) -> dict[str, str]:
+    """``field_<path>`` inputs from the OM review form, trimmed.
+
+    The deal-shaping fields come from the picked set of numbers (268 slice
+    3): another set's own boxes (``field_m2.noi``) stand in for the current
+    set's, and a figure that set does not print stays blank.
+    """
+    from app.services.om_reader import MODEL_FIELDS, MODEL_PATH  # noqa: PLC0415
+
     out: dict[str, str] = {}
     for key in form:
-        if key.startswith("field_"):
+        if key.startswith("field_") and not MODEL_PATH.match(key[len("field_"):]):
             out[key[len("field_"):]] = str(form.get(key) or "").strip()
+    if picked != 1 and out:
+        for key in MODEL_FIELDS:
+            out[key] = str(form.get(f"field_m{picked}.{key}") or "").strip()
     return out
+
+
+def _om_picked(form: Any, email_row: Any) -> tuple[int, list[dict]]:
+    """The set of numbers picked on the review page, and the stored sets
+    (268 slice 3). One set (or an old reading): (1, [])."""
+    models = [m for m in ((getattr(email_row, "om_models", None) or {}).get("models") or [])
+              if isinstance(m, dict) and m.get("n")]
+    if len(models) < 2:
+        return 1, []
+    ns = {int(m["n"]) for m in models}
+    try:
+        picked = int(str(form.get("om_model") or "").strip())
+    except ValueError:
+        picked = int((email_row.om_models or {}).get("recommended") or 1)
+    return (picked if picked in ns else 1), models
+
+
+def _om_alternates(form: Any, models: list[dict], picked: int) -> list[dict]:
+    """Every set NOT picked, as ``{"n", "name", "result"}``: each becomes an
+    alternate scenario on the deal (Steph 12-13). A set with no lines on the
+    page would copy the picked one exactly, so it is left out."""
+    out = []
+    for m in models:
+        n = int(m["n"])
+        if n == picked:
+            continue
+        result = _om_line_result(form, "" if n == 1 else f"m{n}.")
+        if result is not None:
+            out.append({"n": n, "name": str(m.get("name") or f"Set {n}"), "result": result})
+    return out
+
+
+def _om_other_sets_note(models: list[dict], picked: int) -> str:
+    """The sets not used, for the deal's notes when the OM joins a deal that
+    already exists (the coordinator's call for Steph, 12-21)."""
+    from app.services.om_checks import money  # noqa: PLC0415
+
+    lines = []
+    for m in models:
+        if int(m["n"]) == picked:
+            continue
+        t = m.get("totals") or {}
+        parts = [f"{label} {money(t[key])}" for key, label in (
+            ("gross_rent", "rent"), ("operating_expenses", "expenses"), ("noi", "NOI"))
+            if t.get(key) is not None]
+        lines.append(f"- {m.get('name') or 'Set ' + str(m['n'])}: " + (", ".join(parts) or "no totals"))
+    if not lines:
+        return ""
+    return "Other sets of numbers in the OM (not used for this property):\n" + "\n".join(lines)
 
 
 def _form_decimal(text: str) -> Any:
@@ -1788,7 +1951,8 @@ async def _record_checks(session: Any, inbound_email_id: uuid.UUID, form: Any) -
     from app.services.om_merge import OPPORTUNITY_FIELDS  # noqa: PLC0415
 
     checked = {k[len("checked_"):] for k in form if k.startswith("checked_")}
-    checked |= {k[: -len("__on")] for k in form if k.startswith("om_") and k.endswith("__on")}
+    checked |= {k[: -len("__on")] for k in form
+                if (k.startswith("om_") or _MODEL_LINE.match(k)) and k.endswith("__on")}
     if not checked:
         return
     rows = (await session.execute(
@@ -1799,7 +1963,7 @@ async def _record_checks(session: Any, inbound_email_id: uuid.UUID, form: Any) -
     for row in rows:
         if row.field_path in checked:
             row.accepted = True
-            if row.field_path.startswith(_OM_LINE_PREFIXES):
+            if row.field_path.startswith(_OM_LINE_PREFIXES) or _MODEL_LINE.match(row.field_path):
                 continue
             typed = str(form.get(f"field_{row.field_path}") or "").strip()
             if not typed or typed == (row.suggested_value or ""):

@@ -3,6 +3,9 @@
 The parity tests ran with the management percent at 0 and no negative line, so
 they missed that the sheet left both out. These evaluate the sheet's formulas
 here, so they run on machines without LibreOffice.
+
+The sheet is on the stabilized-year basis (Steph 12-21), so its NOI is the
+app's stabilized years to the dollar, Stabilized Y1 = the app's Stabilized NOI.
 """
 
 from __future__ import annotations
@@ -15,7 +18,12 @@ from openpyxl import load_workbook
 from sqlalchemy import select
 
 from app.engines.cashflow import compute_cash_flows
-from app.exporters.investor_export import _aggregate_scenario_annual, _load_all, export_investor_workbook
+from app.exporters.investor_export import (
+    _aggregate_scenario_annual,
+    _load_all,
+    _stabilized_annual,
+    export_investor_workbook,
+)
 from app.models.deal import IncomeStream, OperatingExpenseLine, OperationalInputs
 from app.models.project import Project
 from app.services.management_fee import settle
@@ -44,14 +52,17 @@ async def _check(session, scen):
     sid = scen.id
     await compute_cash_flows(sid, session)
     await session.commit()
-    annual = _aggregate_scenario_annual((await _load_all(session, sid))["cash_flows"])
+    ctx = await _load_all(session, sid)
+    stab = _stabilized_annual(ctx["cash_flows"], [0, 1, 2, 3, 4])
     wb = load_workbook(BytesIO(await export_investor_workbook(sid, session)))
     ws = wb[PF]
     noi, app, check = (find_label_row(ws, t, col=2, exact=True)
                        for t in ("NOI", "NOI in the app", "Check: sheet matches the app"))
-    for col, year in (("E", 2), ("F", 3), ("G", 4)):
-        sheet, engine = float(evaluate_cell(wb, PF, f"{col}{noi}")), float(annual[year]["noi"])
-        assert abs(sheet - engine) / engine < 0.03, (year, sheet, engine)
+    assert abs(float(evaluate_cell(wb, PF, f"D{noi}"))
+               - float(next(iter(ctx["outputs"].values())).noi_stabilized)) < 1
+    for col, year in (("D", 1), ("E", 2), ("F", 3), ("G", 4)):
+        sheet, engine = float(evaluate_cell(wb, PF, f"{col}{noi}")), float(stab[year]["noi"])
+        assert abs(sheet - engine) < 1, (year, sheet, engine)
         assert abs(evaluate_cell(wb, PF, f"{col}{app}") - engine) < 1
         assert evaluate_cell(wb, PF, f"{col}{check}") == "OK"
     assert wb["Cover"].cell(find_label_row(wb["Cover"], "DSCR (combined)", col=1), 2).value == "=s_combined_dscr"

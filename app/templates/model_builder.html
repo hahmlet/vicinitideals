@@ -1410,6 +1410,14 @@ All projects, capital, and cash flows will be permanently removed.')">
                  name="operation_reserve_earnings_rate_pct"
                  value="{{ inputs.operation_reserve_earnings_rate_pct|float if inputs.operation_reserve_earnings_rate_pct is not none else '' }}"
                  placeholder="blank = no earnings">
+          <input type="hidden" name="operation_reserve_earnings_yield_capped_present" value="1">
+          <label style="display:flex;gap:6px;align-items:center;font-size:12px;margin-top:6px">
+            <input type="checkbox" name="operation_reserve_earnings_yield_capped" value="1"
+                   data-testid="operation-reserve-yield-capped"
+                   {% if inputs.operation_reserve_earnings_yield_capped %}checked{% endif %}>
+            No more than the bonds' yield
+          </label>
+          <div class="form-hint" style="font-size:11px;color:var(--text-muted)">Tax-exempt bond money in a reserve may not earn more than the bonds' yield. Ticked: the rate used is the lower of this rate and the bonds' arbitrage yield (tax-exempt loans; if none is marked tax-exempt, all loans).</div>
         </div>
         {# DSCR Minimum — read current value from any perm-debt module's
            source.dscr_min (refactor 2026-04-29). Edit here writes back to

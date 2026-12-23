@@ -82,6 +82,14 @@ class InboundEmail(Base):
     om_checks: Mapped[dict | None] = mapped_column(
         JSONB().with_variant(JSON(), "sqlite"), nullable=True
     )
+    # Every set of numbers the OM prints (FOLLOWUPS 268 slice 3): each set's
+    # name, kind, totals and checks, the recommended one and the one picked
+    # (``OmReading.models_dict``). NULL = one set, or read before this. The
+    # current set's fields and lines are the unprefixed suggestions and
+    # ``om_checks``; set n >= 2 stores its own as ``m<n>.``-prefixed ones.
+    om_models: Mapped[dict | None] = mapped_column(
+        JSONB().with_variant(JSON(), "sqlite"), nullable=True
+    )
     # Batches (FOLLOWUPS 272): an email or upload carrying several properties
     # becomes status ``split`` and one child job per property points back
     # here. ``source`` is email | upload; ``notified_at`` stamps the one reply

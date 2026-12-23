@@ -76,12 +76,40 @@ def test_each_property_against_the_residential_rental_rule() -> None:
     assert by["Too few"]["ok"] is False and "15 of 50 at 60%" in by["Too few"]["note"]
     assert by["Market"]["ok"] is False and "shows none" in by["Market"]["note"]
     rental = _check(r, "residential_rental")
-    assert rental["ok"] is False and rental["note"] == "Not shown for: Too few, Market."
+    # In plain words, with what would clear it (FOLLOWUPS 324, S7: "Not shown for: Too few, Market.").
+    assert rental["ok"] is False and rental["note"].startswith("Not met for Too few, Market: ")
+    assert "substantially rehabilitated" in rental["note"] and "Homes set aside" in rental["note"]
 
     # A set-aside stated on the loan clears the properties the app cannot see into.
     stated = _run(properties=props, facts=TaxFacts(set_aside="20_50"))
     assert _check(stated, "residential_rental")["ok"] is True
     assert {p["property"]: p["basis"] for p in stated["properties"]}["Market"] == "typed_20_50"
+
+
+def test_a_set_aside_resting_on_rent_cuts_the_cash_flow_does_not_make_says_so() -> None:
+    """FOLLOWUPS 324 (P1, Churchill Village in Eugene): 126 of 127 homes
+    counted as set aside, 109 of them only after rent cuts the cash flow
+    never makes (the exemption plan is off). The check still passes (a soft
+    flag, no verdict changes) and its notes say so plainly."""
+    cut = PropertyFacts(name="Churchill", acquisition=D("24500000"), units=127, restricted_units=126,
+                        restricted_ami_pct=D("60"), uncut_units=109)
+    r = _run(properties=[cut])
+    prop = r["properties"][0]
+    assert prop["ok"] is True and prop["basis"] == "set_aside_40_60" and prop["rents_not_cut"] == 109
+    assert "109 of them count only once their rents are cut" in prop["note"]
+    assert "keeps their current rents" in prop["note"]
+    rental = _check(r, "residential_rental")
+    assert rental["ok"] is True and "rent cuts the cash flow does not make" in rental["note"]
+    assert r["warnings"] == 0
+    # Enough homes already under the limits on their own: no caveat.
+    enough = PropertyFacts(name="Fine", acquisition=D("5000000"), units=50, restricted_units=30,
+                           restricted_ami_pct=D("60"), uncut_units=5)
+    fine = _run(properties=[enough])["properties"][0]
+    assert "rents_not_cut" not in fine and fine["note"].startswith("30 of 50 homes are restricted")
+    # Outside every known program the failing note says why no home counts.
+    out = _run(properties=[PropertyFacts(name="Driftwood", acquisition=D("4850000"), units=33,
+                                         outside_program="Milwaukie")])["properties"][0]
+    assert out["ok"] is False and "no tax exemption program is known in Milwaukie" in out["note"]
 
 
 def test_bond_money_held_should_not_earn_more_than_the_bonds_yield() -> None:

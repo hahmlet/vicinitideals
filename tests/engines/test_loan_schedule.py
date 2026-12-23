@@ -262,8 +262,10 @@ def test_custom_payment_balance_follows_rounded_schedule() -> None:
 # ── Issue price → original issue discount ───────────────────────────────────
 
 @pytest.mark.parametrize("price,expected", [
-    (None, D("0")), ("", D("0")), (100, D("0")), (120, D("0")), (0, D("0")),
+    (None, D("0")), ("", D("0")), (100, D("0")), (151, D("0")), (0, D("0")),
     (94, D("0.06")), ("97.5", D("0.025")),
+    # Above par: a premium, read as a negative discount (250 leftover 1).
+    (120, D("-0.2")), ("103.25", D("-0.0325")),
 ])
 def test_oid_rate(price, expected) -> None:
     m = _Mod(carry={}, source={"issue_price_pct": price})

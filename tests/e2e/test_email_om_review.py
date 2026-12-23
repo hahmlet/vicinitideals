@@ -260,3 +260,33 @@ def test_an_om_with_missing_numbers_has_a_note_for_the_broker(logged_in_page: Pa
     assert body.startswith("Hi") and "To underwrite it we still need:" in body
     expect(page.locator('[data-testid="om-broker-note-mail"]')).to_have_attribute("href", re.compile(r"^mailto:"))
     expect(page.locator('[data-testid="om-broker-note-copy"]')).to_be_visible()
+
+
+def test_an_om_with_several_sets_of_numbers_lets_steph_pick_one(logged_in_page: Page) -> None:
+    """FOLLOWUPS 268 slice 3: an OM printing several sets of numbers (current,
+    T-12, pro forma) shows them side by side, Claude's pick preselected;
+    picking another shows that set's own numbers and lines. Nothing is
+    submitted. Opens the first such OM on the board."""
+    page = logged_in_page
+    page.goto("/ui/email-inbox", wait_until="domcontentloaded")
+    row = page.locator("tr.om-job").filter(has=page.locator(".job-sets"))
+    if not row.count():
+        pytest.skip("no OM on the board prints more than one set of numbers")
+    href = row.first.locator("a.job-title").get_attribute("href")
+    assert href
+    page.goto(href, wait_until="domcontentloaded")
+    sets = page.locator('[data-testid="om-sets"]')
+    expect(sets).to_be_visible(timeout=15_000)
+    expect(sets.locator('[data-testid="om-set-recommended"]')).to_have_count(1)
+    picks = sets.locator('input[name="om_model"]')
+    assert picks.count() >= 2
+    checked = sets.locator('input[name="om_model"]:checked')
+    expect(checked).to_have_count(1)
+    first = checked.get_attribute("value")
+    # Pick another set: its own boxes show, the first set's hide.
+    other = next(picks.nth(i) for i in range(picks.count()) if picks.nth(i).get_attribute("value") != first)
+    value = other.get_attribute("value")
+    other.check()
+    expect(page.locator(f'[data-om-model="{value}"]').first).to_be_visible()
+    expect(page.locator(f'[data-om-model="{first}"]').first).to_be_hidden()
+    expect(page.locator(f'th[data-om-set="{value}"]')).to_have_class(re.compile(r"om-set-picked"))

@@ -394,6 +394,11 @@ class OperationalInputs(Base):
     operation_reserve_fixed_amount: Mapped[object | None] = mapped_column(Numeric(18, 6), nullable=True)
     # Annual % the reserve balance earns, paid into cash flow monthly. NULL = none.
     operation_reserve_earnings_rate_pct: Mapped[object | None] = mapped_column(Numeric(18, 6), nullable=True)
+    # Earnings rate limited to the bonds' arbitrage yield (FOLLOWUPS 250
+    # leftover 3; alembic 0168). False = the rate as entered.
+    operation_reserve_earnings_yield_capped: Mapped[bool] = mapped_column(
+        Boolean, nullable=False, default=False, server_default="false"
+    )
     # Per-debt terms — used as wizard staging (engine reads CapitalModule directly).
     # Shape: {funder_type: {rate_pct, amort_years, loan_type, hold_term_years, dscr_min, ltv_pct, ...}}
     debt_terms: Mapped[dict | None] = mapped_column(JSON, nullable=True)

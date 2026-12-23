@@ -384,6 +384,21 @@ def parse_stack_tests_form(form) -> dict:
     return out
 
 
+def parse_issue_price_form(form) -> float | None:
+    """Debt drawer "Issue price" (per $100 of face) → ``source.issue_price_pct``.
+
+    Below 100 = sold at a discount, above 100 (up to 150) = sold at a premium
+    (FOLLOWUPS 250 leftover 1). Blank, 100 (par) or out of range → None.
+    """
+    price = _fd(form.get("source_issue_price_pct"))
+    if price is None:
+        return None
+    d = Decimal(str(price))
+    if d <= 0 or d > 150 or d == 100:
+        return None
+    return float(price)
+
+
 def parse_payments_form(form) -> dict:
     """``carry.payments`` from the drawer fields; {} when all defaults."""
     out: dict = {}
@@ -560,9 +575,9 @@ async def save_capital_module(
         _pay = parse_payments_form(form)
         if _pay:
             carry_d["payments"] = _pay
-        _price = _fd(form.get("source_issue_price_pct"))
-        if _price is not None and Decimal("0") < Decimal(str(_price)) < Decimal("100"):
-            source_d["issue_price_pct"] = float(_price)
+        _price = parse_issue_price_form(form)
+        if _price is not None:
+            source_d["issue_price_pct"] = _price
         source_d.update(parse_coverage_form(form))
         _lc = parse_leftover_cash_form(form)
         if _lc is not None:

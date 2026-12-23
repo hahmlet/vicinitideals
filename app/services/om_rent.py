@@ -183,6 +183,37 @@ def settle_rents(fields: Sequence[Any], lines: Sequence[Any]) -> list[str]:
     return notes
 
 
+def fit_to_rent(fields: Sequence[Any], units: Sequence[Any], name: str) -> list[str]:
+    """Fit a set's copy of the rent roll to that set's own rent (268 slice 3).
+
+    Another set of numbers than the current one (a pro forma, a T-12) shares
+    the rent roll, whose rents are today's. Steph 12-16: the statement is the
+    truth and the unit types a rough split of it, so each unit's rent is
+    raised or lowered by the same share until the units add up to the set's
+    gross rent. Nothing changes when the set prints no gross rent or already
+    adds up. Returns the note saying what was done.
+    """
+    from app.services.om_reader import _money as parse_money  # noqa: PLC0415
+
+    gross = next((parse_money(f.printed or "") for f in fields if f.key == "gross_rent"), None)
+    rows = [ln for ln in units if ln.kind == "unit" and ln.values() is not None]
+    rent = {id(ln): (Decimal(str(ln.rent_set)) if ln.rent_set is not None else ln.printed_rent)
+            for ln in rows}
+    have = [ln for ln in rows if rent[id(ln)] is not None]
+    year = sum((rent[id(ln)] * _count(ln) for ln in have), Decimal(0)) * 12
+    if not gross or not year or abs(year - gross) <= max(year * _TOL, Decimal(50)):
+        return []
+    factor = gross / year
+    change = (factor - 1) * 100
+    how = f"{'raised' if change > 0 else 'lowered'} {abs(change):.1f}%"
+    for ln in have:
+        before = rent[id(ln)]
+        ln.rent_set = float(_cents(before * factor))
+        ln.basis = (f"today's {_money(before)}, {how} so the units add up to {name}'s rent")
+    return [f"The rent roll comes to {_money(year)} a year; {name} prints rent of {_money(gross)}. "
+            f"Each unit's rent is {how} so the unit types add up to it."]
+
+
 #: The assessor's tax and the statement's differ "enough to ask" past 5%.
 TAX_ASK = Decimal("0.05")
 

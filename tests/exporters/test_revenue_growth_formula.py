@@ -224,8 +224,9 @@ async def test_gross_revenue_y0_y1_remain_numeric_seeds(
 
     Legacy layout: Y0+Y1 on the total row stay engine-seeded numerics.
     Consolidated layout: the chain anchors on each bullet's Y1 formula
-    ``=s_rev_<slug>_y1_monthly*12`` whose named cell is a numeric input
-    on Assumptions Block F (the Y1 bullet must not already escalate).
+    ``=s_rev_<slug>_y1_monthly*12*(1+esc)^(p<n>_pf_stab_month/12)`` whose
+    named cell is a numeric input on Assumptions Block F (Y1 is grown only
+    to the first stabilized month; the yearly chain starts at Y2).
     """
     scenario = await _seed(session)
     blob = await export_investor_workbook(scenario.id, session, profile=profile)
@@ -261,9 +262,12 @@ async def test_gross_revenue_y0_y1_remain_numeric_seeds(
             f"profile={profile}: bullet row {br} Y1 must annualize the "
             f"Block F monthly input; got {y1!r}"
         )
-        assert "_escalation_pct" not in y1, (
-            f"profile={profile}: bullet row {br} Y1 must NOT already "
-            f"escalate (chain starts at Y2); got {y1!r}"
+        # Stabilized-year basis (Steph 12-21): Y1 is the first stabilized
+        # year, so the only growth in it is to the stabilized month; the
+        # year-on-year chain starts at Y2.
+        assert y1.endswith("_pf_stab_month/12)"), (
+            f"profile={profile}: bullet row {br} Y1 must grow only to the "
+            f"stabilized month; got {y1!r}"
         )
         # The anchor input itself must be numeric on Assumptions.
         m = re.search(r"(s_rev_\w+_y1_monthly)", y1)
