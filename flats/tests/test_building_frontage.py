@@ -804,3 +804,23 @@ def test_a_lot_that_stops_short_of_its_street_line_is_looked_at_inward() -> None
     building = box(10, 20, 70, 60)
     for ring in (INTERIOR, [(x2, y2, x1, y1, c) for x1, y1, x2, y2, c in reversed(INTERIOR)]):
         assert building_runs(lot, _edges(ring, [0.0]), building, 21.0)[0][0] == pytest.approx(75.0, abs=2.0)
+
+
+def test_the_share_is_read_on_the_drawing_kept_even_where_no_step_moved_it(corpus: RuleSet) -> None:
+    import dataclasses
+
+    from flats.ingest.quadfit import moved_checked
+
+    s = _beaverton_lot(corpus, 80.0)
+    assert check(s.screening, BUILDING_SHARE).verdict is Verdict.passes
+    # The share was measured on another drawing: the one kept stands a third
+    # of its length along, off the end of the street line.
+    ring = [[x + 40.0, y] for x, y in s.drawing["building"]]
+    off = dataclasses.replace(s, drawing={**s.drawing, "building": ring})
+    policies = {"policy": slack.load_policy(), "relief": relief.load_policy()}
+    read = moved_checked(off, off.drawing, **policies)
+    assert read.facts.building_frontage_pct[0] < 60.0
+    held = check(read.screening, BUILDING_SHARE)
+    assert held is None or held.verdict is not Verdict.passes
+    # The drawing the share was measured on keeps its answer.
+    assert moved_checked(s, s.drawing, **policies).facts.building_frontage_pct == s.facts.building_frontage_pct

@@ -15983,9 +15983,12 @@ def moved_checked(
     """``s`` measured again where a step after the first drawing (the fire
     route, a flatter spot) stood its building elsewhere than ``placed``: its
     distance from the street (:func:`front_max_checked`) and its share of the
-    frontage (:func:`_share_redrawn`, FOLLOWUPS 160)."""
+    frontage (:func:`_share_redrawn`, FOLLOWUPS 160). The share is read on the
+    drawing whether or not a step moved it: the drawing of the lot's own
+    screen can stand off the one the share was first measured on, by 12 ft on
+    12E30BD12100 (FOLLOWUPS 337)."""
     if s.drawing is placed:
-        return s
+        return _share_redrawn(s, policy=policy, relief=relief)
     s = front_max_checked(s, None, policy=policy, relief=relief)
     return _share_redrawn(s, policy=policy, relief=relief)
 
