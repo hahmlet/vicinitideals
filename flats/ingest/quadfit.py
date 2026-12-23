@@ -9010,12 +9010,9 @@ def drive_spot_checked(s: Screened, lot: QuadfitLot) -> Screened:
     asked too of a plan an unanswered fact alone holds YELLOW: each answer
     stops at the same highway, so :func:`_bounded` could not clear the fact,
     and the row would show the fact and never the highway."""
-    shown = _shown_green(s)
-    if not shown and not (lot.state_highway_at and _green_once_bounded(s)):
+    if not _shown_green(s) and not (lot.state_highway_at and _green_once_bounded(s)):
         return s
     off = drive_spot_missed(s, lot, highways=False)
-    if off and not shown:
-        return s
     if not off:
         opens = drive_spot_missed(s, lot) if lot.state_highway_at else ()
         return state_highway.hold(s, opens) if opens else s

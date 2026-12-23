@@ -270,6 +270,10 @@ def test_a_fact_every_answer_to_which_stops_at_the_highway_says_so(corpus, polic
     s = dataclasses.replace(s, screening=ask(s.screening), signed=ask(s.signed))
     assert not quadfit._shown_green(s) and quadfit._green_once_bounded(s)
     assert _held(quadfit.drive_spot_checked(s, s.lot))
+    # Too near a corner on the highway: the city's own hold is named (1N2E24DD  -00602).
+    near = _on(s, ON_FRONT)
+    near = dataclasses.replace(near, lot=dataclasses.replace(near.lot, driveway_spacing_at=(((FRONT,), ds.CLEAR, ((0.0, 60.0),), None),)))
+    assert quadfit.DRIVE_SPOT in {f.code for f in quadfit.drive_spot_checked(near, near.lot).signed.flags}
     off = dataclasses.replace(s, lot=dataclasses.replace(s.lot, state_highway_at=()))
     assert quadfit.drive_spot_checked(off, off.lot) is off
 
