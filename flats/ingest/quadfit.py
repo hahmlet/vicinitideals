@@ -11097,6 +11097,52 @@ def townhouse_checked(
     return out
 
 
+def _townhouse_unfinished(s: Screened) -> bool:
+    """Whether ``s``, a finished answer short of GREEN, is the apartment form
+    kept over townhouses that had come out as well or better part way
+    through (``s.forms`` as :func:`townhouse_checked` wrote it). Not where
+    they were RED there, nor where the zone asks nothing different of them."""
+    forms = s.forms or {}
+    twin = forms.get(TOWNHOMES) or {}
+    colour = twin.get("colour")
+    return (
+        s.signed.colour is not flag_plan.Colour.green
+        and forms.get("kept") == APARTMENT
+        and twin.get("screened") is not False
+        and colour in (flag_plan.Colour.green.value, flag_plan.Colour.yellow.value)
+        and _COLOUR[flag_plan.Colour(colour)] <= _COLOUR[s.signed.colour]
+    )
+
+
+def townhouse_end_checked(
+    designs: Sequence[Design], got: Sequence[Screened], *, again: Callable[[Sequence[Design]], list[Screened]]
+) -> list[Screened]:
+    """``got`` -- the whole screen's finished answers -- with each lot short of
+    GREEN on the apartment form put through the whole screen as townhouses
+    too, wherever those tied or beat it part way (FOLLOWUPS 369).
+
+    :func:`townhouse_checked` compares the forms before the last checks and a
+    tie keeps the apartment plan. Where a last check then fails that plan (the
+    six-step cap, the room for the steps, a stream), the townhouses, often
+    standing on another spot, were never asked (1S1E06CB  -02800). ``again``
+    is every step there is, asked of the townhouse design from the start: its
+    own yards, stalls and width per home, each doubtful reading of the lot,
+    and nothing carried over from the apartment plan. Its answer is taken
+    only where strictly better, with the land division beside it, and either
+    way both finished answers are recorded. A GREEN lot is never asked, so
+    none can fall."""
+    out = list(got)
+    for i, (design, s) in enumerate(zip(designs, got)):
+        if not _townhouse_unfinished(s):
+            continue
+        (alt,) = again([townhouse(design)])
+        if _COLOUR[alt.signed.colour] < _COLOUR[s.signed.colour]:
+            out[i] = dataclasses.replace(land_division_flagged(alt), forms=forms_record(s, alt, kept=TOWNHOMES))
+        else:
+            out[i] = dataclasses.replace(s, forms=forms_record(s, alt, kept=APARTMENT))
+    return out
+
+
 def screen_lot(
     lot: QuadfitLot,
     designs: Sequence[Design],
@@ -11142,7 +11188,33 @@ def screen_lot(
 
     And a GREEN kept as the worse of two readings of the lot is screened with
     each other reading alone, and stands only where that is GREEN too
-    (:func:`flats.ingest.each_reading.checked`, FOLLOWUPS 302(b))."""
+    (:func:`flats.ingest.each_reading.checked`, FOLLOWUPS 302(b)).
+
+    A lot all of that (:func:`_finished`) leaves short of GREEN as an
+    apartment building is all of it once more as townhouses alone, taken only
+    where strictly better (:func:`townhouse_end_checked`, FOLLOWUPS 369)."""
+    def finished(some: Sequence[Design]) -> list[Screened]:
+        return _finished(
+            lot, some, rules=rules, policy=policy, relief=relief, step_deg=step_deg,
+            roads=roads, terrain=terrain,
+        )
+
+    return townhouse_end_checked(designs, finished(designs), again=finished)
+
+
+def _finished(
+    lot: QuadfitLot,
+    designs: Sequence[Design],
+    *,
+    rules: RuleSet,
+    policy: SlackPolicy,
+    relief: ReliefPolicy,
+    step_deg: float = DEFAULT_STEP_DEG,
+    roads: Any = None,
+    terrain: Any = None,
+) -> list[Screened]:
+    """Every step :func:`screen_lot` describes, up to its last: the finished
+    answer on the form the two were chosen between early."""
     def full(some: Sequence[Design]) -> list[Screened]:
         return _screen_lot_full(
             lot, some, rules=rules, policy=policy, relief=relief, step_deg=step_deg,
@@ -11181,7 +11253,7 @@ def screen_lot(
     )
 
     def again(here: QuadfitLot, design: Design) -> Screened | None:
-        found = screen_lot(
+        found = _finished(
             here, [design], rules=rules, policy=policy, relief=relief, step_deg=step_deg, roads=roads,
             terrain=terrain,
         )
@@ -11208,14 +11280,14 @@ def screen_lot(
     settled = [front_max_held(planner_tie_noted(lot, s)) for s in got]
 
     def stated(here: QuadfitLot, design: Design) -> Screened:
-        (one,) = screen_lot(
+        (one,) = _finished(
             here, [design], rules=_StatedSideYard(rules),  # type: ignore[arg-type]
             policy=policy, relief=relief, step_deg=step_deg, roads=roads, terrain=terrain,
         )
         return one
 
     def alone(here: QuadfitLot, design: Design, yards: Mapping[str, float] | None = None) -> Screened:
-        (one,) = screen_lot(
+        (one,) = _finished(
             here, [design], rules=_Raised(rules, yards) if yards else rules,  # type: ignore[arg-type]
             policy=policy, relief=relief, step_deg=step_deg, roads=roads, terrain=terrain,
         )
