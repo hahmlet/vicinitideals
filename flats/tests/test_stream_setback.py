@@ -299,10 +299,25 @@ def test_the_screen_asks_the_plan_it_shows(screened) -> None:
         assert [f.key for f in x.flags if f.code == "RESOURCE-PERMIT"] == ["@|state_riparian_clackamas"]
 
 
-@pytest.mark.parametrize("module,name", [("drive_elsewhere", "replaced"), ("each_reading", "checked")])
+def test_neither_form_works_where_the_stream_permit_holds_the_lot(screened) -> None:
+    """The forms are recorded before the permit is asked for good: the lot
+    page and its filter said "works as both" on a lot held YELLOW."""
+    far = screened(LineString([(X0 - 3000, Y0 - 3000), (X0 - 3000, Y0 + 3000)]))
+    near = screened(LineString([(X0 - 60, Y0 - 3000), (X0 - 60, Y0 + 3000)]))
+    for form in (quadfit.APARTMENT, quadfit.TOWNHOMES):
+        assert "RESOURCE-PERMIT" not in [f["code"] for f in far.forms[form].get("flags", ())]
+        assert near.forms[form]["colour"] != "green"
+        assert "RESOURCE-PERMIT" in [f["code"] for f in near.forms[form]["flags"]]
+    assert near.forms["works_as"] == "neither"
+
+
+@pytest.mark.parametrize("module,name,nth", [
+    ("drive_elsewhere", "replaced", 1), ("drive_elsewhere", "replaced", 2), ("each_reading", "checked", 1),
+])
 @pytest.mark.parametrize("stream_x,held", [(-60, False), (-560, True)])
-def test_a_plan_a_late_step_moves_is_measured_where_it_ends_up(monkeypatch, screened, module, name, stream_x, held) -> None:
-    """The drive search (FOLLOWUPS 318) and the other readings may show another
+def test_a_plan_a_late_step_moves_is_measured_where_it_ends_up(monkeypatch, screened, module, name, nth, stream_x, held) -> None:
+    """The drive search (FOLLOWUPS 318), the search for several holds at once
+    (FOLLOWUPS 325, the same function's second call) and the other readings may show another
     plan than the first: here each stands it 500 ft west, onto a stream the first
     stood clear of, or off one it stood beside."""
     line = LineString([(X0 + stream_x, Y0 - 3000), (X0 + stream_x, Y0 + 3000)])
@@ -310,8 +325,13 @@ def test_a_plan_a_late_step_moves_is_measured_where_it_ends_up(monkeypatch, scre
     assert (CLOSER_LOOK_RESOURCE in stays.signed.reasons) is not held
     module = getattr(quadfit, module)
     was = getattr(module, name)
+    calls = []
 
     def moved(lot, *args, **kwargs):
+        calls.append(lot)
+        if len(calls) != nth:
+            return was(lot, *args, **kwargs)
+
         def west(s):
             drawing = {
                 k: [[x - 500, y] for x, y in v] if k in stream_setback.RINGS and v else v for k, v in s.drawing.items()
@@ -322,6 +342,11 @@ def test_a_plan_a_late_step_moves_is_measured_where_it_ends_up(monkeypatch, scre
 
     monkeypatch.setattr(module, name, moved)
     got = screened(line)
+    # A search added beside these is one more call to move the plan at.
+    assert len(calls) == (2 if name == "replaced" else 1)
     assert got.drawing["building"][0][0] == pytest.approx(stays.drawing["building"][0][0] - 500)
     for x in (got.screening, got.signed):
         assert (CLOSER_LOOK_RESOURCE in x.reasons) is held
+    worn = got.forms[got.forms["kept"]]
+    assert worn["colour"] == got.signed.colour.value
+    assert any(f["code"] == "RESOURCE-PERMIT" for f in worn.get("flags", ())) is held
