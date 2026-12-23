@@ -262,7 +262,6 @@ from flats.ingest.flatter import (
     _drive_clear,
     _lane_in_from_street,
     _no_worse,
-    first_spot,
     flatter_checked,
 )
 from flats.ingest import (
@@ -276,6 +275,7 @@ from flats.ingest import (
     held_plan,
     hose_yard,
     load_rows,
+    moved_plan,
     passing_plan,
     pdx_behind,
     porch,
@@ -2266,11 +2266,11 @@ class QuadfitLot:
     #: :func:`foundation_checked` takes at a plan that went RED after one was
     #: passed over (:mod:`flats.ingest.hose_yard`, FOLLOWUPS 329).
     hose_full_width: bool = True
-    #: Whether the search for flatter ground (:func:`flats.ingest.flatter.
-    #: flatter_checked`) may stand a plan elsewhere. Off on the second look
-    #: :func:`foundation_checked` takes at a plan it moved that is not GREEN
-    #: after the checks that follow (FOLLOWUPS 370).
-    flatter_ground: bool = True
+    #: The searches that may not stand a plan elsewhere on this lot: the ones
+    #: that moved it, on the second look :func:`foundation_checked` takes at a
+    #: moved plan that is not GREEN (:mod:`flats.ingest.moved_plan`, FOLLOWUPS
+    #: 370, 371).
+    searches_off: frozenset[str] = frozenset()
     #: What the lot's shape says about the flag-lot fact its city's entry in
     #: ``flats/config/flag_lot.yaml`` names (:func:`flats.geom.flag_lot.shape_record`):
     #: the answer's kind, the test that settled it and, where measured, the
@@ -6218,10 +6218,11 @@ class Screened:
     #: (:mod:`flats.ingest.hose_yard`). A plan that ends RED is then read again
     #: with that placement allowed, held YELLOW for its court.
     hose_passed_over: bool = False
-    #: Whether :func:`flats.ingest.flatter.flatter_checked` stood this plan on
-    #: flatter ground. :func:`foundation_checked` then also reads the plan with
-    #: that search off, whole, where the moved one is not GREEN (FOLLOWUPS 370).
-    flat_moved: bool = False
+    #: The searches that stood this plan elsewhere than it was first drawn (for
+    #: flatter ground, the maximum front setback, the fire hose).
+    #: :func:`foundation_checked` then also reads the plan with them off, whole,
+    #: where the moved one is not GREEN (:mod:`flats.ingest.moved_plan`).
+    moved_by: frozenset[str] = frozenset()
     #: Whether :func:`drive_spot_checked` held this plan, or the first plan
     #: :func:`foundation_checked` was handed: what
     #: :func:`flats.ingest.drive_elsewhere.replaced` looks for.
@@ -10770,7 +10771,10 @@ def _bounded(
             return s
     if s.facts is not None and not s.facts.fire_route_tried:
         placed = s.drawing
-        s = fire_checked(s, lot, roads, policy=policy, relief=relief, fitter=fitter, green=True)
+        s = moved_plan.searched(
+            s, lot, moved_plan.HOSE, fitter,
+            lambda f, s=s: fire_checked(s, lot, roads, policy=policy, relief=relief, fitter=f, green=True),
+        )
         s = moved_checked(s, placed, policy=policy, relief=relief)
     return dataclasses.replace(
         s,
@@ -13506,9 +13510,15 @@ def _screen_lot_once(
                     first = alt
         won = dataclasses.replace(won, drawing=first)
         won = court_turned(won, fitter, policy=policy, relief=relief)
-        won = front_max_checked(won, fitter, policy=policy, relief=relief)
+        won = moved_plan.searched(
+            won, lot, moved_plan.FRONT_MAX, fitter,
+            lambda f, s=won: front_max_checked(s, f, policy=policy, relief=relief),
+        )
         placed = won.drawing
-        won = fire_checked(won, lot, roads, policy=policy, relief=relief, fitter=fitter)
+        won = moved_plan.searched(
+            won, lot, moved_plan.HOSE, fitter,
+            lambda f, s=won: fire_checked(s, lot, roads, policy=policy, relief=relief, fitter=f),
+        )
         won = slope_checked(
             won, lot, terrain, rules=rules, policy=policy, relief=relief, step_deg=step_deg,
             roads=roads,
@@ -13912,17 +13922,18 @@ def foundation_checked(
     end (:func:`gap_hold_waits`). A plan RED after all of that whose hose search
     passed over a spot a silent code's front yard only holds is read once more
     with that spot allowed (:mod:`flats.ingest.hose_yard`; FOLLOWUPS 329). A
-    plan the search for flatter ground moved (:attr:`Screened.flat_moved`),
-    itself or at a placement tried above, that is not GREEN after all of that
-    is read once more with that search off (:func:`flats.ingest.flatter.
-    first_spot`; FOLLOWUPS 370). Each answer is one plan's own.
+    plan the search for flatter ground, the maximum front setback or the fire
+    hose moved (:attr:`Screened.moved_by`), itself or at a placement tried
+    above, that is not GREEN after all of that is read once more with every
+    search that moved it off (:mod:`flats.ingest.moved_plan`; FOLLOWUPS 370,
+    371). Each answer is one plan's own.
     """
     if terrain is None:
         return got
 
     slid: list[bool] = []
     doors: list[bool] = []
-    flattened: list[bool] = []
+    moves: set[str] = set()
 
     def answered(design: Design, s: Screened, lot: QuadfitLot = lot) -> Screened:
         used: list[bool] = []
@@ -14017,7 +14028,7 @@ def foundation_checked(
 
         slid.extend(True for x in (s, *stood.values()) if getattr(x, "slid", False))
         doors.extend(True for x in stood.values() if getattr(x, "door_moved", False))
-        flattened.extend(True for x in (s, *stood.values()) if getattr(x, "flat_moved", False))
+        moves.update(moved_plan.movers((s, *stood.values())))
         answer = passed(answer, rows, street)
         if spare is not None and _colour_rank(answer) < _GREEN_RANK:
             kept = passed(*spare)
@@ -14031,9 +14042,9 @@ def foundation_checked(
     for design, s in zip(designs, got):
         slid.clear()
         doors.clear()
-        flattened.clear()
+        moves.clear()
         answer = answered(design, s)
-        flat_moved = bool(flattened)
+        moved_by = frozenset(moves)
         if (getattr(s, "strip_moved", False) or slid) and _colour_rank(answer) < _GREEN_RANK:
             # The plan stood elsewhere for its planted strip and not GREEN
             # there: the plan as first drawn is read too, whole -- screened
@@ -14096,14 +14107,15 @@ def foundation_checked(
                 )
                 other = answered(design, first, here)
             answer = held_plan.better_of(answer, other)
-        if flat_moved and _colour_rank(answer) < _GREEN_RANK:
-            # Stood on flatter ground before the steps at its doors were read,
-            # and not GREEN there: the plan the screen finds with that search
-            # off is read too, whole, and kept where its colour is the better
+        if moved_by and _colour_rank(answer) < _GREEN_RANK:
+            # Stood elsewhere for flatter ground, the maximum front setback or
+            # the hose before the steps at its doors were read, and not GREEN
+            # there: the plan the screen finds with those searches off is read
+            # too, whole and once, and kept where its colour is the better
             # (FOLLOWUPS 370: 1S124AC00800, a back door 55.2 in up at the
             # flatter spot, 35.9 in without the move): a GREEN here, a YELLOW
             # once no later search has better.
-            here = first_spot(lot)
+            here = moved_plan.without(lot, moved_by)
             (first,) = _screen_lot_plain(
                 here, [design], rules=rules, policy=policy, relief=relief, step_deg=step_deg,
                 roads=roads, terrain=terrain,
