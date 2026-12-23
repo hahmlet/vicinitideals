@@ -2872,7 +2872,9 @@ bonds' yield"; alembic 0168; default off = the rate as entered). Ticked, the
 rate used is `min(rate, bond yield)`, the bond yield being the par-weighted
 arbitrage yield (`source.loan_cost.arbitrage_yield_pct`, §2.16, written
 earlier in the same compute) of the loans marked tax-exempt — or, if none is
-marked, of every loan with a yield; no loan with a yield = no cap. The
+marked, of every loan with a yield; none of those loans with a yield = no
+cap (a tax-exempt loan whose yield is not worked out is never capped by the
+taxable loans' yield, FOLLOWUPS 341). The
 federal arbitrage rule limits what tax-exempt bond money held in a reserve
 may earn to the bonds' yield. The earnings line records `earnings_rate_pct`
 (the rate used) and `yield_cap_pct`; §2.30's earnings warning reads the
