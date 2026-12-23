@@ -43,7 +43,7 @@ import shapely
 from shapely import affinity
 from shapely.geometry import MultiLineString, Polygon
 
-from flats.fit.searches import exact
+from flats.fit.searches import exact, kept
 from flats.geom.street_class import FRONT_ACCESS
 from flats.ingest import pdx_behind, side_drive
 from flats.score.paper import alley_fed, court_across, court_depth
@@ -226,8 +226,8 @@ def candidates(
         exact(env), exact(paving), exact(lot), tuple(map(tuple, ring)), tuple(streets), front_max_ft, named, turns,
         tuple(found),
     )
-    return s.lot.searches.kept(
-        "cap layouts", key, lambda: _placements(env, paving, lot, ring, streets, front_max_ft, named, turns, found)
+    return kept(
+        s.lot, "cap layouts", key, lambda: _placements(env, paving, lot, ring, streets, front_max_ft, named, turns, found)
     )
 
 

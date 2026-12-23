@@ -51,7 +51,7 @@ import shapely
 from shapely import affinity
 from shapely.geometry import LineString, MultiLineString, Point, Polygon, box
 
-from flats.fit.searches import exact, rings
+from flats.fit.searches import exact, kept, rings
 from flats.geom.edges import EdgeClass
 from flats.geom.street_class import FRONT_ACCESS
 
@@ -293,7 +293,7 @@ class Site:
             repr(lot.driveway_spacing_at), repr(lot.state_highway_at), exact(lot.lot_geom),
             tuple(map(exact, self.barred)), _aisle_reads(self.s),
         )
-        return lot.searches.kept("drive site", reads, object)
+        return kept(lot, "drive site", reads, object)
 
 
 def _first_sound(ways: Sequence[_Way], site: Site, building: Any, width: float, world: Any) -> Any | None:
@@ -344,8 +344,8 @@ def proved(s: Any, drawn: dict[str, Any] | None, site: Site | None = None) -> di
     site = site or Site(s)
     if not site.named or not site.streets:
         return None
-    drive = s.lot.searches.kept(
-        "drive proved", (site.key, *rings(drawn, ("building", "court"))), lambda: _proved(s, ring, parked, site)
+    drive = kept(
+        s.lot, "drive proved", (site.key, *rings(drawn, ("building", "court"))), lambda: _proved(s, ring, parked, site)
     )
     return None if drive is None else {**drawn, KEY: [[x, y] for x, y in drive]}
 
@@ -426,8 +426,8 @@ def lane_proved(s: Any, drawn: dict[str, Any], site: Site | None = None) -> bool
     site = site or Site(s)
     if not site.named or not site.streets or (site.spaced and not s.lot.driveway_spacing_at):
         return False
-    return s.lot.searches.kept(
-        "lane proved", (site.key, *rings(drawn, ("building", "court", "lane"))),
+    return kept(
+        s.lot, "lane proved", (site.key, *rings(drawn, ("building", "court", "lane"))),
         lambda: _lane_proved(ring, parked, lane, site),
     )
 

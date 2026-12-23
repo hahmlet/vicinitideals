@@ -104,7 +104,7 @@ from flats.fit.frontage import (
 from flats.fit.outdoor import largest_square, open_ground
 from flats.fit.raster import GRID_FT
 from flats.fit.rectangle import Fit, Fitter, only_orientation
-from flats.fit.searches import Searches
+from flats.fit.searches import Searches, exact, kept, rings
 from flats.fit.slope import ONE_M, TEN_M, load_rules as slope_rules
 from flats.geom.alley import (
     ALLEY_CLASS,
@@ -9013,18 +9013,17 @@ def _ways_out(
     ``lot``'s ground: once for each place (:meth:`flats.fit.searches.Searches.
     kept`), however many searches and foundations read the plan there."""
     from flats.fit.front_drive import ground
-    from flats.fit.searches import exact, rings
 
-    kept, lines = lot.searches.kept, how.get("lines") or ()
+    lines = how.get("lines") or ()
     # The lot's own part of the key, as one object: hashed once a place.
     at, land = kept(
-        "drive land", (exact(lot.lot_geom), lines), lambda: (object(), ground(lot.lot_geom, lines))
+        lot, "drive land", (exact(lot.lot_geom), lines), lambda: (object(), ground(lot.lot_geom, lines))
     )
     key = (
         bool((plan or {}).get("fits")), rings(plan, ("building", "lane", "court", "room")), angle_deg,
         at, tuple(sorted((k, v) for k, v in how.items() if k != "lines")),
     )
-    return kept(ask.__name__, key, lambda: ask(plan, lot.lot_geom, angle_deg=angle_deg, land=land, **how))
+    return kept(lot, ask.__name__, key, lambda: ask(plan, lot.lot_geom, angle_deg=angle_deg, land=land, **how))
 
 
 def _front_drives(s: Screened, lot: QuadfitLot, plan: Mapping[str, Any]) -> tuple[Any, ...]:
@@ -16029,6 +16028,31 @@ def front_max_corner(s: Screened) -> bool:
     return edges is not None and _front_max_reading(edges)[1]
 
 
+def _transit_reach(
+    lot: Any, tm: Any, districts: Any, chains: tuple[tuple[Edge, ...], ...], edges: LotEdges
+) -> tuple[tuple[bool, ...] | None, bool]:
+    """:func:`flats.geom.pdx_transit.front_max_reach` of ``lot``: the city's
+    maps are read once for each set of street lines, not once a screen."""
+    from flats.geom import pdx_transit
+
+    geom = getattr(lot, "lot_geom", None)
+    return kept(
+        lot, "transit reach", (exact(geom), chains, edges),
+        lambda: pdx_transit.front_max_reach(tm, districts, geom, chains, edges),
+    )
+
+
+def _transit_classes(lot: Any, tm: Any, chains: tuple[tuple[Edge, ...], ...]) -> tuple[str, ...] | None:
+    """:func:`flats.geom.pdx_transit.front_max_classes` of ``lot``, as
+    :func:`_transit_reach`."""
+    from flats.geom import pdx_transit
+
+    geom = getattr(lot, "lot_geom", None)
+    return kept(
+        lot, "transit classes", (exact(geom), chains), lambda: pdx_transit.front_max_classes(tm, geom, chains)
+    )
+
+
 def front_max_reach(s: Screened) -> tuple[tuple[bool, ...] | None, bool]:
     """Which of the streets :func:`front_max_streets` measures a maximum held
     only on a transit street or in a Pedestrian District reaches (or, for
@@ -16054,7 +16078,7 @@ def front_max_reach(s: Screened) -> tuple[tuple[bool, ...] | None, bool]:
         edges = dedicated(edges, s.rules, s.lot.zone)
     lot_geom = getattr(s.lot, "lot_geom", None)
     chains = _front_max_chains(edges)
-    reach, hidden = pdx_transit.front_max_reach(tm, districts, lot_geom, chains, edges)
+    reach, hidden = _transit_reach(s.lot, tm, districts, chains, edges)
     if which not in (*TRANSIT_READINGS, TRANSIT_ELSE_ONE):
         # ``corner_every`` and ``conditional`` read their streets their own
         # way; only the hidden line is theirs (:data:`FRONT_MAX_HIDDEN_HELD`).
@@ -16067,7 +16091,7 @@ def front_max_reach(s: Screened) -> tuple[tuple[bool, ...] | None, bool]:
         # ``33.130/33.130.215.txt#L84-L87``): where the map settles which
         # (:func:`_highest_settled`), only those are reached
         # (pdx-measure-leftovers 2026-12-09).
-        owed = _highest_settled(tm, lot_geom, chains)
+        owed = _highest_settled(s.lot, tm, chains)
         if owed is not None and any(owed):
             return owed, hidden
     return reach, hidden
@@ -16138,13 +16162,13 @@ def front_max_settled(s: Screened) -> bool:
             return False
         if len(chains) == 1 or corner:
             return all(reach)
-        owed = _highest_settled(tm, lot_geom, chains)
+        owed = _highest_settled(s.lot, tm, chains)
         return (
             owed is not None
             and tuple(owed) == tuple(reach)
             and all(pdx_transit.certain_transit(tm, c) for c, o in zip(chains, owed, strict=True) if o)
         )
-    classes = pdx_transit.front_max_classes(tm, lot_geom, chains)
+    classes = _transit_classes(s.lot, tm, chains)
     if classes is None or len(classes) != len(chains) or pdx_transit.MAYBE in classes:
         return False
     owed_at = [i for i, c in enumerate(classes) if c == pdx_transit.TRANSIT]
@@ -16182,9 +16206,7 @@ def front_max_classes(s: Screened) -> tuple[str, ...] | None:
     tm, _districts = maps
     if s.envelope is not None and s.envelope.source == "flats":
         edges = dedicated(edges, s.rules, s.lot.zone)
-    return pdx_transit.front_max_classes(
-        tm, getattr(s.lot, "lot_geom", None), _front_max_chains(edges)
-    )
+    return _transit_classes(s.lot, tm, _front_max_chains(edges))
 
 
 #: Two streets of a lot this nearly parallel, and at least this far apart, are
@@ -16227,13 +16249,13 @@ def front_max_highest(s: Screened) -> tuple[bool, ...] | None:
         edges = dedicated(edges, s.rules, s.lot.zone)
     chains = _front_max_chains(edges)
     lot_geom = getattr(s.lot, "lot_geom", None)
-    _, hidden = pdx_transit.front_max_reach(tm, districts, lot_geom, chains, edges)
+    _, hidden = _transit_reach(s.lot, tm, districts, chains, edges)
     if hidden:
         return None
-    return _highest_settled(tm, lot_geom, chains)
+    return _highest_settled(s.lot, tm, chains)
 
 
-def _highest_settled(tm: Any, lot_geom: Any, chains: Sequence[Sequence[Edge]]) -> tuple[bool, ...] | None:
+def _highest_settled(lot: Any, tm: Any, chains: Sequence[Sequence[Edge]]) -> tuple[bool, ...] | None:
     """Which of ``chains`` the code's "highest transit street
     classification" choice owes, where the transit map settles it
     (:func:`front_max_highest`'s rule, shared with the multi-dwelling
@@ -16244,7 +16266,7 @@ def _highest_settled(tm: Any, lot_geom: Any, chains: Sequence[Sequence[Edge]]) -
 
     from flats.geom import pdx_transit
 
-    classes = pdx_transit.front_max_classes(tm, lot_geom, chains)
+    classes = _transit_classes(lot, tm, chains)
     if classes is None or len(classes) != len(chains) or len(chains) < 2:
         return None
     transit = [c == pdx_transit.TRANSIT for c in classes]
@@ -18888,9 +18910,21 @@ def parking_frontage(
     drawn = _court_drawn(here, design, got, fit, fitter, env, street)
     if drawn is None or not drawn.rows:
         return None
-    share = _frontage_share(here.lot_geom, streets, drawn.rows, drawn.building, got, front)
-    faced = parking_share_bounded(
-        here.lot_geom, streets, drawn.rows, drawn.building, front_deg=_cap_front(streets, got, front)
+    cap_front = _cap_front(streets, got, front)
+
+    def faced_by() -> tuple[tuple[float, float, float, float] | None, ...]:
+        share = _frontage_share(here.lot_geom, streets, drawn.rows, drawn.building, got, front)
+        return share, parking_share_bounded(
+            here.lot_geom, streets, drawn.rows, drawn.building, front_deg=cap_front
+        )
+
+    share, faced = kept(
+        here, "parking faced",
+        (
+            exact(here.lot_geom), streets, tuple(map(exact, drawn.rows)), exact(drawn.building), cap_front,
+            _one_front_yard(streets, got),
+        ),
+        faced_by,
     )
     if share is None or faced is None:
         return faced

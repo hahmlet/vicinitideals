@@ -263,6 +263,13 @@ class Searches:
         return got[0]
 
 
+def kept(lot: Any, kind: str, key: Hashable, ask: Callable[[], T]) -> T:
+    """:meth:`Searches.kept` of ``lot``'s own searches; asked straight out of
+    one that holds none."""
+    held = getattr(lot, "searches", None)
+    return ask() if held is None else held.kept(kind, key, ask)
+
+
 def _fixed(value: Any) -> Any:
     return tuple(value) if isinstance(value, list) else value
 
