@@ -48,7 +48,7 @@ def least(points, classes, layer=PORTLAND, zone="R5", setbacks=(10.0,), observed
     )
 
 
-CLIPPED = [(0, 0), (50, 0), (60, 10), (60, 120), (0, 120)]
+CLIPPED = [(0, 0), (70, 0), (80, 10), (80, 120), (0, 120)]
 
 
 @pytest.mark.parametrize("zone", ["R5", "RM1"])
