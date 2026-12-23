@@ -9,8 +9,11 @@ keeps the ground of every one recorded since, as ``plats.parquet``.
 That map misses about one plat in a hundred, and a missing plat would read as
 "no land division", the opening answer. So the city's tax lots are read beside
 it: a tax lot whose legal description names a partition plat of those years, or
-a tract of a subdivision no older plat under it is named for, is kept too, as
-ground a newer plat may have made (``source`` ``roll``).
+a tract of a subdivision no older plat under it is named for, or a tract no
+plat covers, is kept too, as ground a newer plat may have made (``source``
+``roll``). The city's tracts inside the newer plats are kept apart (``source``
+``tract``): how far one lies along a lot's line decides which street line is
+the shorter.
 
 The downloads are untrusted data: parsed as JSON and matched, never run. Re-pull
 yearly with the tax roll -- a plat recorded after the pull is not in it, and a
@@ -33,7 +36,6 @@ from pathlib import Path
 from typing import Any
 
 from flats.geom import shared_court as sc
-from flats.geom.roll import tract_number
 
 ROOT = Path(__file__).resolve().parents[2]
 SURVEYS_URL = "https://www3.multco.us/gisagspublic/rest/services/Survey/SAIL/MapServer"
@@ -42,7 +44,13 @@ SURVEY_LAYERS = {"subdivision": 5, "partition": 7}
 #: Plats of vacated streets, which make no lot or tract.
 VACATION = "Vacation"
 LOTS_URL = "https://www.portlandmaps.com/arcgis/rest/services/Public/Taxlots/MapServer/0"
-LOTS_WHERE = ("LEGAL_DESC LIKE '%PARTITION PLAT 20%'", "LEGAL_DESC LIKE '%TRACT%'")
+#: The tax lots that name a partition of these years or a tract, and the
+#: tracts the city maps with no description at all ("1S2E11BA  -TR-A").
+LOTS_WHERE = (
+    "LEGAL_DESC LIKE '%PARTITION PLAT 20%'",
+    "LEGAL_DESC LIKE '%TRACT%'",
+    "TLID LIKE '%-TR%' OR TLID LIKE '%NONTL%'",
+)
 #: The feet the stage files are drawn in.
 SRID = 2913
 PLATS = "plats.parquet"
@@ -54,6 +62,10 @@ _BOOK_ID = re.compile(r"^PL(\d{4})-")
 _RECORD_BOOK = re.compile(r"^RECBK")
 _NAMED_PARTITION = re.compile(r"PARTITION PLAT (\d{4})-\d+")
 _NAMED_TRACT = re.compile(r"\bTRACTS? [A-Z]\b")
+#: A tax lot that is a tract, not a lot holding a share of one ("LOT 1, INC UND
+#: INT TRACT A"): by its number, or by a description naming the tract alone.
+_TRACT_NUMBER = re.compile(r"-TR|NONTL")
+_SHARE = re.compile(r"\bLOTS?\b|\bUND\b|\bPARCELS?\b|CONDO")
 #: Letters of a subdivision's name that must agree for a tract to be its own:
 #: the roll abbreviates the tail ("ARDELL AC").
 NAME_LETTERS = 8
@@ -87,6 +99,14 @@ def roll_says_since(legal: str | None, old_names: Iterable[str | None], place: s
     return own not in {_name(n) for n in old_names if n}
 
 
+def is_tract(attrs: Mapping[str, Any]) -> bool:
+    """Whether a tax lot of the city's layer is itself a tract."""
+    if _TRACT_NUMBER.search(str(attrs.get("TLID") or "")):
+        return True
+    text = str(attrs.get("LEGAL_DESC") or "").upper()
+    return bool(_NAMED_TRACT.search(text)) and not _SHARE.search(text)
+
+
 def _polygon(rings: Sequence[Sequence[Sequence[float]]] | None) -> Any:
     from shapely.geometry import Polygon
 
@@ -103,7 +123,7 @@ def classify(
     place: sc.Place,
 ) -> list[dict[str, Any]]:
     """The ground a land division since the date made, or may have:
-    ``plat``, ``source`` (``survey`` or ``roll``) and ``geom``.
+    ``plat``, ``source`` (``survey``, ``roll`` or ``tract``) and ``geom``.
 
     ``surveys`` is ``(kind, attributes, polygon)`` per recorded plat and
     ``lots`` ``(attributes, polygon)`` per tax lot."""
@@ -121,10 +141,13 @@ def classify(
             continue
         at = shape.representative_point()
         under = [made[int(i)] for i in tree.query(at, predicate="intersects")]
+        name = str(attrs.get("LEGAL_DESC") or attrs.get("TLID") or "")[:60]
+        old_names = [a.get("SUBDIVISIO") for a, _, _ in under]
         if any(new for _, _, new in under):
-            continue
-        if roll_says_since(attrs.get("LEGAL_DESC"), [a.get("SUBDIVISIO") for a, _, _ in under], place):
-            out.append({"plat": str(attrs.get("LEGAL_DESC"))[:60], "source": "roll", "geom": shape})
+            if is_tract(attrs):
+                out.append({"plat": name, "source": "tract", "geom": shape})
+        elif roll_says_since(attrs.get("LEGAL_DESC"), old_names, place) or (is_tract(attrs) and not under):
+            out.append({"plat": name, "source": "roll", "geom": shape})
     return out
 
 
@@ -163,7 +186,7 @@ def fetch(log: Callable[[str], None] = print) -> tuple[list[Any], list[Any]]:
             for kind, layer in SURVEY_LAYERS.items()
             for a, g in pull(f"{SURVEYS_URL}/{layer}", "1=1", "SURVEYID,SURVEYTYPE,SUBDIVISIO")
         ]
-        lots = [x for where in LOTS_WHERE for x in pull(LOTS_URL, where, "STATE_ID,LEGAL_DESC")]
+        lots = [x for where in LOTS_WHERE for x in pull(LOTS_URL, where, "TLID,LEGAL_DESC")]
     return surveys, lots
 
 
@@ -201,11 +224,11 @@ def run(out: Path, place: sc.Place, log: Callable[[str], None] = print) -> Path:
 
 
 def ruled_out(
-    row: Mapping[str, Any], new: tuple[Any, Sequence[Any]], fabric: tuple[Any, Sequence[Any], Sequence[str]]
+    row: Mapping[str, Any], new: tuple[Any, Sequence[Any]], tracts: tuple[Any, Sequence[Any]]
 ) -> str | None:
     """:data:`flats.geom.shared_court.NO_NEW_PLAT`, ``PUBLIC_FRONT`` or None
     for one row with a private street line. ``new`` is the tree and polygons
-    of :data:`PLATS`; ``fabric`` those of the tax lots, with their TLIDs."""
+    of the land divided since the date, ``tracts`` those of its tracts."""
     import shapely
 
     edges = json.loads(row.get("edges_json") or "[]")
@@ -220,17 +243,13 @@ def ruled_out(
     if not row.get("lot_wkb"):
         return None
     lot = shapely.from_wkb(bytes(row["lot_wkb"]))
-    tree, parcels, tlids = fabric
-
-    def reach(line: Sequence[Any]) -> float:
-        return sc.tract_reach(line, lot, tree, parcels, lambda i: tract_number(tlids[i]))
-
     bearings = json.loads(row.get("front_bearings_json") or "[]")
-    return sc.PUBLIC_FRONT if sc.public_front(edges, kinds, bearings, reach) else None
+    front = sc.public_front(edges, kinds, bearings, lambda line: sc.tract_reach(line, lot, *tracts))
+    return sc.PUBLIC_FRONT if front else None
 
 
 def with_ruled_out(
-    rows: list[dict[str, Any]], fabric: Path, layer_of: Callable[[Mapping[str, Any]], str | None]
+    rows: list[dict[str, Any]], layer_of: Callable[[Mapping[str, Any]], str | None]
 ) -> dict[str, int]:
     """Record, in place, why a private way beside a row's lot is not a shared
     court on its front (:data:`flats.geom.shared_court.ROW_KEY`), on every row
@@ -240,21 +259,17 @@ def with_ruled_out(
     import shapely
 
     counts = dict.fromkeys(sorted(sc.RULED_OUT), 0)
-    lots: tuple[Any, Sequence[Any], Sequence[str]] | None = None
     for layer_id, place in sc.load().items():
         path = ROOT / place.plats
         reached = [r for r in rows if layer_of(r) == layer_id and "drive" in str(r.get("street_kind_json") or "")]
         if not reached or not path.is_file():
             continue
-        plats = shapely.from_wkb(pd.read_parquet(path, columns=["wkb"])["wkb"].to_numpy())
-        if lots is None:
-            frame = pd.read_parquet(fabric, columns=["TLID", "wkb"])
-            frame = frame[[tract_number(t) for t in frame["TLID"]]]
-            parcels = shapely.from_wkb(frame["wkb"].to_numpy())
-            lots = (shapely.STRtree(parcels), parcels, [str(t) for t in frame["TLID"]])
-        new = (shapely.STRtree(plats), plats)
+        frame = pd.read_parquet(path)
+        shapes = shapely.from_wkb(frame["wkb"].to_numpy())
+        of_tract = (frame["source"] == "tract").to_numpy()
+        new, tracts = ((shapely.STRtree(shapes[m]), shapes[m]) for m in (~of_tract, of_tract))
         for row in reached:
-            why = ruled_out(row, new, lots)
+            why = ruled_out(row, new, tracts)
             if why is not None:
                 row[sc.ROW_KEY] = why
                 counts[why] += 1

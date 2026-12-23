@@ -19495,7 +19495,7 @@ def run(
     tracted = with_private_street(rows, fabric)
     if tracted:
         log(f"bridge: a street line on a private lot (a tract) read on {tracted:,} lots")
-    courts = with_ruled_out(rows, fabric, _layer_id)
+    courts = with_ruled_out(rows, _layer_id)
     if any(courts.values()):
         log(f"bridge: a private way ruled out as a shared court on the front: {courts}")
     if owned:

@@ -101,12 +101,10 @@ def new_plat_beside(line: Sequence[Any], tree: Any, plats: Sequence[Any]) -> boo
     return any(plats[int(i)].intersection(strip).area > TOUCH_SQFT for i in tree.query(strip))
 
 
-def tract_reach(
-    line: Sequence[Any], lot: Any, tree: Any, parcels: Sequence[Any], is_tract: Callable[[int], bool]
-) -> float:
-    """The feet of the line a tract of the taxlot fabric lies along: the
-    points :data:`STEP_FT` apart and :data:`OFF_FT` outside the lot that land
-    in one. 0.0 where the lot's shape does not tell its outward side."""
+def tract_reach(line: Sequence[Any], lot: Any, tree: Any, tracts: Sequence[Any]) -> float:
+    """The feet of the line one of ``tracts`` (indexed by ``tree``) lies along:
+    the points :data:`STEP_FT` apart and :data:`OFF_FT` outside the lot that
+    land in one. 0.0 where the lot's shape does not tell its outward side."""
     from shapely.geometry import Point
 
     x1, y1, x2, y2 = (float(v) for v in line[:4])
@@ -119,7 +117,7 @@ def tract_reach(
     for j in range(n):
         f = (j + 0.5) / n
         probe = Point(x1 + (x2 - x1) * f + out[0] * OFF_FT, y1 + (y2 - y1) * f + out[1] * OFF_FT)
-        hits += any(is_tract(int(i)) for i in tree.query(probe, predicate="intersects"))
+        hits += any(tracts[int(i)].covers(probe) for i in tree.query(probe))
     return length * hits / n
 
 

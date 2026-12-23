@@ -6168,13 +6168,6 @@ code:
     url: https://www.portland.gov/sites/default/files/code/654-rights-of-way.pdf
     title: Chapter 33.654 Rights-of-Way
     extraction: plain
-  # Rights-of-way in a land division. Read for one street, the shared court
-  # (C.3.c: a dead end of 150 ft at most, a private street in a tract;
-  # FOLLOWUPS 326). Layout prints its lists a screen's width off their text.
-  - id: "33.654"
-    url: https://www.portland.gov/sites/default/files/code/654-rights-of-way.pdf
-    title: Chapter 33.654 Rights-of-Way
-    extraction: plain
   - id: "33.610"
     url: https://www.portland.gov/sites/default/files/code/610-rf-r2.5-lots.pdf
     title: Chapter 33.610 Lots in the RF through R2.5 Zones
@@ -7400,9 +7393,6 @@ zones:
         # FOLLOWUPS 326 (2026-12-22): a private way is ruled out where no plat
         # since 2006-01-20 reaches it, or where a corner lot's front (its
         # shortest street line) is the public street (flats/config/shared_court.yaml).
-        # FOLLOWUPS 326 (2026-12-22): a private way is ruled out where no plat
-        # since 2006-01-20 reaches it, or where a corner lot's front (its
-        # shortest street line) is the public street (flats/config/shared_court.yaml).
         # The pairs below keep each rule apart from the overlay's so no two
         # variants tie (an equal tie routes the lot to UNKNOWN).
         - value: false
@@ -7622,9 +7612,6 @@ zones:
         # FOLLOWUPS 326 (2026-12-22): a private way is ruled out where no plat
         # since 2006-01-20 reaches it, or where a corner lot's front (its
         # shortest street line) is the public street (flats/config/shared_court.yaml).
-        # FOLLOWUPS 326 (2026-12-22): a private way is ruled out where no plat
-        # since 2006-01-20 reaches it, or where a corner lot's front (its
-        # shortest street line) is the public street (flats/config/shared_court.yaml).
         # The pairs below keep each rule apart from the overlay's so no two
         # variants tie (an equal tie routes the lot to UNKNOWN).
         - value: false
@@ -7838,9 +7825,6 @@ zones:
         # the fact is never answered True: a lot that touches a private road
         # or drive is left unanswered and held out of GREEN by name, every
         # other lot answered False (flats.ingest.quadfit.observed_shared_court_front).
-        # FOLLOWUPS 326 (2026-12-22): a private way is ruled out where no plat
-        # since 2006-01-20 reaches it, or where a corner lot's front (its
-        # shortest street line) is the public street (flats/config/shared_court.yaml).
         # FOLLOWUPS 326 (2026-12-22): a private way is ruled out where no plat
         # since 2006-01-20 reaches it, or where a corner lot's front (its
         # shortest street line) is the public street (flats/config/shared_court.yaml).
@@ -8176,9 +8160,6 @@ zones:
         # FOLLOWUPS 326 (2026-12-22): a private way is ruled out where no plat
         # since 2006-01-20 reaches it, or where a corner lot's front (its
         # shortest street line) is the public street (flats/config/shared_court.yaml).
-        # FOLLOWUPS 326 (2026-12-22): a private way is ruled out where no plat
-        # since 2006-01-20 reaches it, or where a corner lot's front (its
-        # shortest street line) is the public street (flats/config/shared_court.yaml).
         # The pairs below keep each rule apart from the overlay's so no two
         # variants tie (an equal tie routes the lot to UNKNOWN).
         - value: false
@@ -8470,9 +8451,6 @@ zones:
         # the fact is never answered True: a lot that touches a private road
         # or drive is left unanswered and held out of GREEN by name, every
         # other lot answered False (flats.ingest.quadfit.observed_shared_court_front).
-        # FOLLOWUPS 326 (2026-12-22): a private way is ruled out where no plat
-        # since 2006-01-20 reaches it, or where a corner lot's front (its
-        # shortest street line) is the public street (flats/config/shared_court.yaml).
         # FOLLOWUPS 326 (2026-12-22): a private way is ruled out where no plat
         # since 2006-01-20 reaches it, or where a corner lot's front (its
         # shortest street line) is the public street (flats/config/shared_court.yaml).
