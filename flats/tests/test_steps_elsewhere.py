@@ -171,11 +171,17 @@ HOW = dict(rules=None, policy=None, relief=None, step_deg=5.0, roads=None)
 
 
 def _search(offers, asked):
-    def stood(at, lot, fitter, terrain, keep, *, take, **k):
-        assert k["verify_max"] == se.VERIFY_MAX
+    """The fit lists ``offers``; each asked for by name is put to ``keep`` and ``take``."""
+    def stood(at, lot, fitter, terrain, keep, *, take=None, given=None, across=False, **k):
+        assert k["verify_max"] == se.VERIFY_MAX and k["side_fed"]
         keep = de.keeping(keep, at, lot)
-        for spot in offers:
-            asked.append(keep(at, spot.drawing) and take(spot))
+        if given is None:
+            assert across and lot.drive_try is None
+            assert not any(keep(at, spot.drawing) for spot in offers)
+            return None
+        for _, drawn in given:
+            spot = next(o for o in offers if o.drawing is drawn)
+            asked.append(keep(at, drawn) and take(spot))
             if asked[-1]:
                 return spot
         return None
@@ -221,7 +227,13 @@ def test_a_spot_on_ground_too_steep_is_not_read(corpus, policies, monkeypatch) -
     def boom(at):
         raise AssertionError("read")
 
-    lot = de.asked(s.lot, _by(steps=_steps(ground=STEEP, doors=boom)))
+    steps = _steps(ground=STEEP, doors=boom)
+    lot = de.asked(s.lot, _by(steps=steps))
+    assert se.spot_checked(s, lot, object(), object(), **HOW) is s
+    # And the same plan is looked for only so often.
+    assert len(steps.missed) == 1
+    assert se.spot_checked(s, lot, object(), object(), **HOW) is s and len(steps.missed) == se.MISSES_MAX
+    monkeypatch.setattr(wall_openings, "stood_elsewhere", lambda *a, **k: pytest.fail("searched"))
     assert se.spot_checked(s, lot, object(), object(), **HOW) is s
 
 

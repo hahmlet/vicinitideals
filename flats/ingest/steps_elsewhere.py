@@ -70,6 +70,9 @@ READ_MAX = 40
 #: Spots screened at most in one listing, as :data:`flats.ingest.all_holds.
 #: VERIFY_MAX`.
 VERIFY_MAX = 12
+#: Searches of one plan (its size, its angle, its court's side) that may find
+#: nothing before the same screen of the lot stops looking for it.
+MISSES_MAX = 2
 #: How far apart the spots the lot's ground is first read at stand, and how
 #: far apart they are turned.
 LATTICE_FT = 3.0
@@ -197,6 +200,8 @@ class Steps:
     end: Callable[[Any, Any], Any]
     #: The lot's ground, read once.
     ground: Ground
+    #: The plans searched for in vain in one screen of the lot.
+    missed: list[Any] = dataclasses.field(default_factory=list)
 
 
 def held_alone(s: Any) -> bool:
@@ -270,7 +275,8 @@ def opened(
         for way, off, named in all_holds.ways(s, fronts(s)):
             # (No later step of the screen stands it back on ground too steep.)
             how = dataclasses.replace(
-                by, front=off == "front", court=off == "court", steps=asking,
+                by, front=off == "front", court=off == "court",
+                steps=dataclasses.replace(asking, missed=[]),
                 every=lambda at, here, ground=asking.ground: ground.clears(at.drawing["building"]),
             )
 
@@ -384,23 +390,48 @@ def spot_checked(
 
     if drive_elsewhere.stands(s, lot, by) and every(s, s.drawing) and ends_clear(s):
         return s
+    # The screen's many forms of one plan (a reading of a road, an easement, a
+    # yard) list much the same places: asked again only so often.
+    form = (s.fit.beside, *(round(v or 0.0) for v in (s.fit.angle_deg, s.fit.width_ft, s.fit.depth_ft)))
+    if ask.missed.count(form) >= MISSES_MAX:
+        return s
     free = drive_elsewhere.asked(lot, None)  # a spot for a look need not have its drive stand
-    fits = [(fitter, lambda at, drawn: True)]
-    other = drive_elsewhere.mirrored(s, fitter)
-    if other is not None:
-        fits.append((other, lambda at, drawn: drive_elsewhere.clear_of_side(s, lot, drawn)))
-    for keep, take, on_lot in ((every, ends_clear, lot), (clear, ends_unfailed, free), (unfailed, ends_unfailed, free)):
-        if on_lot is free and keep(s, s.drawing):
-            return s  # as good where it stands: whatever holds it is no step's
-        for on, side in fits:
-            moved = stood_elsewhere(
-                s, on_lot, on, terrain, lambda at, drawn: side(at, drawn) and keep(at, drawn), rules=rules,
-                policy=policy, relief=relief, step_deg=step_deg, roads=roads, side_fed=True, across=True,
-                way_in=court_spot.alley_way_in(s), take=take, verify_max=VERIFY_MAX,
-            )
-            if moved is not None:
-                return dataclasses.replace(moved, door_moved=True)
-    return s
+    how: dict[str, Any] = {
+        "rules": rules, "policy": policy, "relief": relief, "step_deg": step_deg, "roads": roads,
+        "side_fed": True, "way_in": court_spot.alley_way_in(s), "verify_max": VERIFY_MAX,
+    }
+
+    def listed(on: Any, side: Callable[[Any, dict[str, Any]], bool]) -> list[tuple[Any, dict[str, Any]]]:
+        """Every place the fit lists on ground its doors may clear, once."""
+        found: dict[str, tuple[Any, dict[str, Any]]] = {}
+
+        def noted(at: Any, drawn: dict[str, Any]) -> bool:
+            if ask.ground.clears(drawn["building"]) and side(at, drawn):
+                found.setdefault(repr([drawn.get(k) for k in drive_elsewhere._SPOT]), (at, drawn))
+            return False
+
+        stood_elsewhere(s, free, on, terrain, noted, across=True, **how)
+        return list(found.values())
+
+    def stood(spots: list[Any], on_lot: Any, keep: Callable[..., bool], take: Callable[[Any], bool]) -> Any | None:
+        return stood_elsewhere(s, on_lot, fitter, terrain, keep, take=take, given=spots, **how) if spots else None
+
+    spots = listed(fitter, lambda at, drawn: True)
+    moved = stood(spots, lot, every, ends_clear)
+    if moved is None:
+        other = drive_elsewhere.mirrored(s, fitter)
+        if other is not None:
+            more = listed(other, lambda at, drawn: drive_elsewhere.clear_of_side(s, lot, drawn))
+            moved = stood(more, lot, every, ends_clear)
+            spots += more
+    for keep in (clear, unfailed):
+        # As good where it stands: whatever holds it is no step's.
+        if moved is None and not keep(s, s.drawing):
+            moved = stood(spots, free, keep, ends_unfailed)
+    if moved is None:
+        ask.missed.append(form)
+        return s
+    return dataclasses.replace(moved, door_moved=True)
 
 
 __all__ = ["CHECKS", "KEY", "Ground", "Steps", "could_be_green", "held_alone", "opened", "opens", "spot_checked"]
