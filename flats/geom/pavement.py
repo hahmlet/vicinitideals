@@ -18,7 +18,12 @@ line or RLIS's, and the widest road recorded there counts.
 
 :data:`MARGIN_FT` is measured: on 18,537 Portland points where the curb is
 drawn and the width recorded, half the width falls short of the real curb by
-5.1 ft or less at 97 in 100, off either line (137, 2026-12-23).
+5.1 ft or less at 97 in 100, off either line (137, 2026-12-23). That is
+Portland's record and no proof of Washington County's, so a plan clear on a
+recorded width alone says so (``SIGHT-CURB-RECORDED``): confirm on site.
+
+A width that cannot hold the lanes recorded beside it is not used, nor is a
+road beside it read in its place: the edge there is the lot line.
 
 What is recorded: the roads Washington County maintains
 (``areas/or/washington/pavement-width.geojson``, held in the repo, so a run
@@ -57,8 +62,9 @@ def recorded() -> StreetEdges:
     """The widths of :data:`FILES`, indexed."""
     from shapely.geometry import shape
 
+    # An unusable record reaches every lot line (module docstring).
     widths = [
-        (shape(f["geometry"]), float(f["properties"]["WIDTH_FT"]))
+        (shape(f["geometry"]), float(f["properties"]["WIDTH_FT"] or "inf"))
         for name in FILES
         for f in json.loads((AREAS_ROOT / name).read_text(encoding="utf-8"))["features"]
     ]

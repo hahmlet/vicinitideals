@@ -709,6 +709,24 @@ types:
     approved_by: null
     approved_on: null
     raised_from: [SIGHT_DRIVEWAY_NOTE]
+  SIGHT-CURB-RECORDED:
+    description: "Curb placed from the county's recorded road width; confirm on site. No curb is mapped here: the clear-vision area at the drive's mouth misses the building with the pavement at half its recorded width plus 5 ft off the centreline, and would reach it with the curb at the lot line; a note, the colour unchanged (coordinator call 2026-12-23)"
+    kind: categorical
+    risk: unlikely
+    # A note only (rulings.yaml
+    # 2026-12-23-recorded-pavement-sight-coordinator-call): below the yellow
+    # line.
+    severity: 1
+    absorbs: null
+    resolution: per_lot_review
+    scope: per_lot
+    key: [lot, design]
+    path: "On site or on an aerial photo: measure from the lot line to the pavement at the drive and check the building stands outside the clear-vision area"
+    priority: later
+    status: pending
+    approved_by: null
+    approved_on: null
+    raised_from: [SIGHT_CURB_RECORDED]
   SIGHT-CORNER-ALLEY:
     description: "The building stands where the city's clear-vision area at a street-and-alley corner may reach; where the alley's paving runs is not mapped (FOLLOWUPS 161)"
     kind: categorical

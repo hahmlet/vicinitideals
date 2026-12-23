@@ -6846,25 +6846,27 @@ def _street_beside(x: float, y: float, roads: Any, layer_id: str | None) -> tupl
     return lines, feet, roads[2]
 
 
-def _mouth_curb_ft(mouth: Any, basis: str, roads: Any, layer_id: str | None) -> float:
+def _mouth_curb_ft(mouth: Any, basis: str, roads: Any, layer_id: str | None) -> tuple[float, bool]:
     """How far from the lot line the street edge a clear-vision area is
-    measured from stands at a drive's ``mouth``: 0 where the code measures
-    from the lot line itself; the drawn curb where one is held; the least a
-    recorded pavement width leaves (:mod:`flats.geom.pavement`); else 0, the
-    curb at the lot line, the worst it can be."""
+    measured from stands at a drive's ``mouth``, and whether a recorded
+    pavement width alone puts it there (:mod:`flats.geom.pavement`): 0 where
+    the code measures from the lot line itself; the drawn curb where one is
+    held; the least a recorded width leaves; else 0, the curb at the lot line,
+    the worst it can be."""
     from flats.geom import pavement
 
     if basis == "lot_line":
-        return 0.0
+        return 0.0, False
     drawn = _curb_ft(mouth.cx, mouth.cy, roads, layer_id)
     if drawn is not None or basis not in pavement.BASES:
-        return drawn or 0.0
+        return drawn or 0.0, False
     beside = _street_beside(mouth.cx, mouth.cy, roads, layer_id)
     if beside is None:
-        return 0.0
-    return pavement.edge_at_least_ft(
+        return 0.0, False
+    least = pavement.edge_at_least_ft(
         (mouth.cx, mouth.cy), (mouth.tx, mouth.ty), tuple(beside[1][0]), beside[2]
-    ) or 0.0
+    )
+    return least or 0.0, bool(least)
 
 
 def _sight_drives(s: Screened, lot: QuadfitLot) -> tuple[Any, ...]:
@@ -6898,12 +6900,17 @@ def _sight_drives(s: Screened, lot: QuadfitLot) -> tuple[Any, ...]:
 
 #: The answers of :func:`drive_sight`.
 SIGHT_CLEAR, SIGHT_HIT, SIGHT_UNREAD = "clear", "hit", "unread"
+#: Clear, but only with the curb where the road's recorded width leaves it:
+#: with the curb at the lot line the area reaches the building.
+SIGHT_RECORDED = "recorded"
 
 
 def drive_sight(s: Screened, lot: QuadfitLot, roads: Any = None) -> str | None:
     """Whether the drawn building stands in the clear-vision area the code
     keeps at the drive's mouth (``clear_vision.driveway``; FOLLOWUPS 161,
-    373): :data:`SIGHT_CLEAR`, :data:`SIGHT_HIT`, or :data:`SIGHT_UNREAD`
+    373): :data:`SIGHT_CLEAR`, :data:`SIGHT_HIT`, :data:`SIGHT_RECORDED`
+    where it stands clear on the road's recorded width alone, or
+    :data:`SIGHT_UNREAD`
     where a drive is drawn and the line it comes in from is not known. None
     where the code asks nothing here, or no drive is drawn.
 
@@ -6944,7 +6951,7 @@ def drive_sight(s: Screened, lot: QuadfitLot, roads: Any = None) -> str | None:
     front = None
     if s.envelope is not None and s.envelope.setbacks is not None:
         front = s.envelope.setbacks.front_ft
-    hit = False
+    hit = recorded = False
     for drive in drives:
         mouth = sight.drive_mouth(drive, lot.lot_geom, edges, tuple(lot.access))
         if mouth is None:
@@ -6958,13 +6965,23 @@ def drive_sight(s: Screened, lot: QuadfitLot, roads: Any = None) -> str | None:
             ])
             if building.distance(line) <= 0.5:
                 return SIGHT_CLEAR
-        area = sight.driveway_area(
-            mouth, rule, _mouth_curb_ft(mouth, rule.basis, roads, lot.layer_id), front_setback_ft=front,
-            drive_ft=drive_width(s.rules, s.design.parking.lane_width_ft), zone=lot.zone,
-        )
-        if not sight.reaches(area, building, lot.lot_geom):
+        curb_ft, on_record = _mouth_curb_ft(mouth, rule.basis, roads, lot.layer_id)
+
+        def reached(feet: float, mouth: Any = mouth) -> bool:
+            area = sight.driveway_area(
+                mouth, rule, feet, front_setback_ft=front,
+                drive_ft=drive_width(s.rules, s.design.parking.lane_width_ft), zone=lot.zone,
+            )
+            return sight.reaches(area, building, lot.lot_geom)
+
+        if reached(curb_ft):
+            hit = True
+        elif on_record and reached(0.0):
+            recorded = True
+        else:
             return SIGHT_CLEAR
-        hit = True
+    if recorded:
+        return SIGHT_RECORDED
     return SIGHT_HIT if hit else SIGHT_UNREAD
 
 
@@ -6997,7 +7014,10 @@ def sight_driveway_checked(
     was GREEN with nothing said. A building the area reaches is held YELLOW
     (``sight_driveway_doubt``) -- never RED: another spot may clear it, and
     :mod:`flats.ingest.drive_elsewhere` looks for one. A drive whose street
-    line is not known is held the same way (``sight_driveway_unread``). Where
+    line is not known is held the same way (``sight_driveway_unread``). One
+    clear only on the road's recorded width keeps its colour and says so
+    (``sight_curb_recorded``, rulings.yaml
+    2026-12-23-recorded-pavement-sight-coordinator-call). Where
     the city's zone is a note only (Portland TRN-10.40, rulings.yaml
     2026-11-09-portland-driveway-clear-zone-note) the colour stands and the
     note is raised; where the city engineer sizes the area case by case
@@ -7024,9 +7044,10 @@ def sight_driveway_checked(
             facts = dataclasses.replace(facts, sight_cite=rule.cite or None)
     else:
         facts = dataclasses.replace(
-            s.facts, sight_driveway_doubt=got == SIGHT_HIT, sight_driveway_unread=got == SIGHT_UNREAD
+            s.facts, sight_driveway_doubt=got == SIGHT_HIT, sight_driveway_unread=got == SIGHT_UNREAD,
+            sight_curb_recorded=got == SIGHT_RECORDED,
         )
-        if held and _shown_green(s):
+        if got in (SIGHT_HIT, SIGHT_UNREAD) and _shown_green(s):
             if _DRIVE_HOLDS.get().waits:
                 return s
             _DRIVE_HOLDS.get().raised = True

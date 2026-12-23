@@ -70,8 +70,15 @@ def test_nothing_is_read_off_another_street(widths) -> None:
 def test_the_county_widths_are_held_in_the_repo() -> None:
     got = pavement.recorded.__wrapped__()
     assert len(got.width_ft) == 4442
-    assert got.width_ft.min() >= 10.0 and got.width_ft.max() == 104.0
-    assert float(np.median(got.width_ft)) == 28.0
+    used = got.width_ft[np.isfinite(got.width_ft)]
+    # 63 cannot hold the lanes recorded beside them: the lot line there.
+    assert len(used) == 4442 - 63
+    assert used.min() >= 10.0 and used.max() == 104.0 and float(np.median(used)) == 28.0
+
+
+def test_a_record_that_cannot_be_used_leaves_the_curb_at_the_lot_line(widths) -> None:
+    widths((_line(-27.0), float("inf")), (_line(-28.0), 20.0))
+    assert _edge() == 0.0
 
 
 def _roads(edges=None):
@@ -86,12 +93,12 @@ def _roads(edges=None):
 def test_only_a_code_that_measures_from_the_road_is_read_there(widths, basis, ft) -> None:
     widths((_line(-27.0), 28.0))
     mouth = SimpleNamespace(cx=0.0, cy=0.0, tx=1.0, ty=0.0)
-    assert quadfit._mouth_curb_ft(mouth, basis, _roads(), None) == pytest.approx(ft)
-    assert quadfit._mouth_curb_ft(mouth, basis, None, None) == 0.0
+    assert quadfit._mouth_curb_ft(mouth, basis, _roads(), None) == (pytest.approx(ft), ft > 0)
+    assert quadfit._mouth_curb_ft(mouth, basis, None, None) == (0.0, False)
 
 
 def test_a_drawn_curb_comes_before_a_recorded_width(widths) -> None:
     widths((_line(-27.0), 28.0))
     drawn = StreetEdges.build(curbs=[_line(-12.0)], widths=[(_line(-27.0), 30.0)])
     mouth = SimpleNamespace(cx=0.0, cy=0.0, tx=1.0, ty=0.0)
-    assert quadfit._mouth_curb_ft(mouth, "back_of_curb", _roads(drawn), None) == pytest.approx(12.0)
+    assert quadfit._mouth_curb_ft(mouth, "back_of_curb", _roads(drawn), None) == (pytest.approx(12.0), False)

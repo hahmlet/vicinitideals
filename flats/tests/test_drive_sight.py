@@ -17,7 +17,7 @@ from flats.ingest import drive_elsewhere as de
 from flats.ingest import quadfit
 from flats.rules.model import SightRule
 from flats.score.flags import Colour
-from flats.score.screen import SIGHT_DRIVEWAY, SIGHT_DRIVEWAY_UNREAD, Triage
+from flats.score.screen import SIGHT_CURB_RECORDED, SIGHT_DRIVEWAY, SIGHT_DRIVEWAY_UNREAD, Triage
 from flats.tests.test_quadfit_bridge import corpus, pod, policies  # noqa: F401
 from flats.tests.test_shown_green_gates import held_on_its_own
 from flats.tests.test_sight_triangle import _screen
@@ -64,6 +64,28 @@ def test_a_lane_that_stops_short_of_the_street_is_read_where_it_meets_it(corpus,
     _, back = _across(corpus, policies, back=30.0)
     assert quadfit.drive_sight(back, lot) == quadfit.SIGHT_CLEAR
     assert quadfit.drive_sight(s, _asked(lot, legs_ft=(15.0,))) == quadfit.SIGHT_CLEAR
+
+
+def test_a_plan_clear_on_the_recorded_width_alone_says_so_and_keeps_its_colour(corpus, policies, monkeypatch) -> None:  # noqa: F811
+    lot, s = _across(corpus, policies)
+    lot = _asked(lot, basis="curb")
+    assert quadfit.drive_sight(s, lot) == quadfit.SIGHT_HIT
+    monkeypatch.setattr(quadfit, "_mouth_curb_ft", lambda *a: (12.0, True))
+    assert quadfit.drive_sight(s, lot) == quadfit.SIGHT_RECORDED
+    assert not quadfit.drive_sight_holds(s, lot)
+    got = _read(s, lot, policies)
+    assert got.facts.sight_curb_recorded and not got.facts.sight_driveway_doubt
+    # Clear with the curb at the lot line: nothing to confirm.
+    _, back = _across(corpus, policies, back=30.0)
+    assert quadfit.drive_sight(back, lot) == quadfit.SIGHT_CLEAR
+    assert not _read(back, lot, policies).facts.sight_curb_recorded
+    # The record too short: held, with no note.
+    monkeypatch.setattr(quadfit, "_mouth_curb_ft", lambda *a: (2.0, True))
+    held = _read(s, lot, policies)
+    assert held.facts.sight_driveway_doubt and not held.facts.sight_curb_recorded
+    noted, plain = _screen(sight_curb_recorded=True), _screen()
+    assert noted.triage is plain.triage is Triage.green and noted.colour is plain.colour
+    assert SIGHT_CURB_RECORDED in {f.by for f in noted.flags}
 
 
 def test_a_note_and_an_engineers_area_hold_nothing_and_move_nothing(corpus, policies) -> None:  # noqa: F811

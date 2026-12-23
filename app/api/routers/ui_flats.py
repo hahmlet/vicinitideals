@@ -3063,6 +3063,7 @@ _REASON_WORDS = {
     "SIGHT_CORNER_ENGINEER": "the building, or its parking where the city keeps cars out, stands where the corner's clear-vision area might reach; the city engineer sets that area's size case by case, so the lot stays green with this note",
     "SIGHT_DRIVEWAY_ENGINEER": "the building stands where the clear-vision area at the drive's mouth might reach; the city engineer sets that area's size case by case, so the lot stays green with this note",
     "SIGHT_DRIVEWAY_NOTE": "Portland's driveway clear zone may reach the building; a note for the street permit, the colour is unchanged",
+    "SIGHT_CURB_RECORDED": "curb placed from the county's recorded road width; confirm on site. With it there, the building stands outside the clear-vision area at the drive's mouth; the colour is unchanged",
     "COURT_GROUND_UNREAD": "the lot's yards could not be read from the lot lines, so it is not known whether the parking court stays out of the front and side yards",
     "PARKING_STRIP_UNCONFIRMED": "fits only without the planted strip the city keeps between parking and the lot lines; whether a townhome project owes that strip is still open",
     "PARKING_STALLS_ASSIGNED": "fits with each of the four parking spaces beside its own townhouse and assigned to it, which Hillsboro lets skip the planted strip and parking islands; a note, the colour is unchanged",
