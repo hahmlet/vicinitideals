@@ -3480,6 +3480,8 @@ async def _lot_soil(session: DBSession, lot_id: int) -> dict[str, Any] | None:
 def _form_fails(name: str, form: Mapping[str, Any]) -> str:
     """Why one form does not work, in a sentence: what it misses where it is
     red, what is still open where it is yellow."""
+    if form.get("unfinished"):
+        return f"the {name} form was not put through the last checks"
     colour = str(form.get("colour") or "unknown")
     binds, flags = _bind_rows(form), _flag_rows(form)
     if colour == "red" and binds:

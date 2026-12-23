@@ -70,8 +70,13 @@ def diff_of(before: list[Layer], after: list[Layer], groups: Any = oneway.GROUPS
     return built_diff(probed(*before), probed(*after), groups)
 
 
+def binds(*checks: str, **more: Any) -> str:
+    return json.dumps([{"check": c, "observed": 1.0, "threshold": 9.0, "shortfall": 8.0, **more} for c in checks])
+
+
 def lots_of(*rows: tuple[str, str, str, str]) -> pd.DataFrame:
-    return pd.DataFrame([{"TLID": t, "place": p, "zone": z, "colour": c, "screened": True} for t, p, z, c in rows])
+    return pd.DataFrame([{"TLID": t, "place": p, "zone": z, "colour": c, "screened": True,
+                          "binds": binds("min_lot_area_sqft") if c == "red" else ""} for t, p, z, c in rows])
 
 
 LOTS = lots_of(("red", CITY, "R5", "red"), ("yellow", CITY, "R5", "yellow"), ("unknown", CITY, "R5", "unknown"),
@@ -92,6 +97,48 @@ def test_a_tightening_edit_leaves_the_reds_out_and_nobody_else() -> None:
     assert set(got.lots) == {"yellow", "unknown", "green"} and got.left_out == {"red"}
     note = got.notes["places"][CITY]
     assert note["lots"] == 4 and note["red_left_out"] == 1 and "only adds a hold" in note["one_way"]
+
+
+@pytest.mark.parametrize("held, left_out", [
+    (binds("fit_ft"), True),
+    (binds("fire_access_ft", "use"), True),  # RED on its use whatever its hose reads
+    (binds("fire_access_ft"), False),  # another spot may be in the hose's reach
+    (binds("foundation_steps_cap", "parking_lot_street"), False),
+    (binds("fire_access_ft")[:-1] + ", " + binds("fit_ft", shortfall=0.4)[1:], False),  # a near miss is no wall
+    (binds("a_new_check"), False),
+    ("", False),
+    (None, False),
+])
+def test_only_a_red_no_other_spot_can_open_is_left_out(held: str | None, left_out: bool) -> None:
+    """A plan newly held for its court is turned, and the hose's search may then take a spot it
+    refused before, so a RED on the hose or the steps alone may open (FOLLOWUPS 330b)."""
+    lots = LOTS.assign(binds=[held, "", "", "", binds("use")])
+    got = reached(diff_of([place()], [place(defaults=FRONT)]), lots)
+    assert ("red" in got.left_out) is left_out and ("red" in got.lots) is not left_out
+    assert got.notes["places"][CITY]["red_a_spot_may_open"] == int(not left_out)
+
+
+def test_a_red_whose_failed_checks_are_not_known_is_never_left_out() -> None:
+    got = reached(diff_of([place()], [place(defaults=FRONT)]), LOTS.drop(columns="binds"))
+    assert "red" in got.lots and not got.left_out
+
+
+def test_a_group_that_names_no_fixed_check_leaves_no_red_out() -> None:
+    assert oneway.reds(LOTS) == {"red", "other"}
+    bare = oneway.Group("g", ("f",), frozenset(), lambda a, b: True, "why")
+    assert oneway.reds(LOTS, [*oneway.GROUPS, bare]) == set()
+
+
+def test_a_newly_held_drawing_lets_the_hose_search_take_a_spot_it_refused() -> None:
+    """Why a RED on the hose is not left out: the refusal is read against the drawing in hand."""
+    from flats.ingest.hose_yard import Yard
+
+    def refuses(held: set[str]) -> bool:
+        def stands_in(s: Any, drawn: Any = "own", *, full_width: bool = True) -> bool:
+            return drawn == "spot" or (full_width and drawn in held)
+        return Yard(stands_in, True, bool(held), reached=lambda d: True).refuses(object(), "spot")
+
+    assert refuses(set()) and not refuses({"own"})
 
 
 def test_a_tightening_edit_to_one_zone_leaves_that_zones_reds_out() -> None:

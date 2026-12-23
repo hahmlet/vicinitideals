@@ -20,7 +20,7 @@ import shapely.affinity
 
 from flats.designs.model import Orientation
 from flats.geom import driveway_spacing as ds
-from flats.geom import lot_line_buffer
+from flats.geom import lot_line_buffer, plan_clearances
 from flats.geom.edges import EdgeClass
 from flats.ingest import all_holds, court_spot, quadfit, wall_openings
 from flats.ingest import drive_elsewhere as de
@@ -115,8 +115,9 @@ def test_a_lot_of_unread_streets_held_on_its_court_is_left_alone(corpus, policie
         assert all_holds.may_clear(doors, doors.lot, _by())
 
 
-def test_a_buffer_no_other_search_moves_a_plan_off_is_searched_alone(corpus, policies) -> None:  # noqa: F811
-    s = _held(_plan(corpus, policies, ON), lot_line_buffer.FLAG)
+@pytest.mark.parametrize("flag", sorted(all_holds.UNSEARCHED))
+def test_a_hold_no_other_search_moves_a_plan_off_is_searched_alone(corpus, policies, flag) -> None:  # noqa: F811
+    s = _held(_plan(corpus, policies, ON), flag)
     assert all_holds.may_clear(s, s.lot, _by())
 
 
@@ -278,3 +279,9 @@ def test_the_building_turned_round_is_tried_second(corpus, policies, monkeypatch
     assert len(tried) <= all_holds.WAYS_MAX
     monkeypatch.setattr(turned, "other_way", lambda s: None)
     assert all_holds.ways(s, ()) == de._ways(s, ())
+
+
+def test_a_court_whose_end_misses_its_street_is_searched_every_way() -> None:
+    """Its own search keeps only a court off the same side street
+    (FOLLOWUPS 363: 1S2E12BA  -04500 stands clear elsewhere on the lot)."""
+    assert "ACCESS-COURT-END" in all_holds.UNSEARCHED <= all_holds.SPOT_FLAGS

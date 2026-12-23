@@ -219,7 +219,7 @@ def _gate(monkeypatch, part_cls: str | None) -> tuple[str, str]:
         # The south frontage (y == Y0) is the arterial; the west one unread.
         return "arterial" if all(abs(e.y1 - Y0) < 1e-6 and abs(e.y2 - Y0) < 1e-6 for e in chain) else None
 
-    def partial(chain, cmap, rules):
+    def partial(chain, cmap, rules, *_):
         if part_cls is None:
             return None
         return ds._cut(chain, 0.0, 60.0), part_cls, False
