@@ -20,6 +20,13 @@ the lot to its alley. A line of no class refuses nothing here: an unread class
 is the hold of the readings above (rulings.yaml
 ``2026-10-09-unranked-corner-yellow``), which this neither repeats nor lifts.
 
+:func:`unranked` is the same question of a corner lot with a street of no
+class and no named front. A corner with a named front is screened with its
+drive off each street and the worse kept (:func:`flats.geom.street_class.
+unknown_access`); a lot whose every street is a front was not, so nothing said
+its drive was on the street the code allows. There only a line of the lowest
+class of all, or the alley, will do.
+
 :func:`hold` makes the lot YELLOW, never RED: another plan may put its drive
 on the right street, and :mod:`flats.ingest.drive_elsewhere` looks for one.
 """
@@ -43,38 +50,57 @@ WRONG = "a drive meets a street the code does not send it to"
 ON_FT = 0.5
 #: A drive takes a street line it lies along for at least this, feet.
 MEETS_FT = 1.0
+#: The rank of the lowest class on every map (:mod:`flats.geom.street_class`):
+#: no street of unread class can be lower.
+LOWEST = 0
 
 
 def lets(s: Any, lot: Any) -> Callable[[Any], bool] | None:
     """The test of a drive's mouth (a shapely line on the lot line) on
     ``lot``: False where the code sends the drive to another street (module
     docstring). None where nothing is asked."""
-    from shapely.geometry import LineString
-
     from flats.ingest.drive_elsewhere import _code_access
     from flats.score.paper import alley_fed
 
     if lot.edges is None:
         return None
-    alley_only = alley_fed(s.rules, lot.facts.alley)
-    if not alley_only and _code_access(s.rules) != "lowest_class":
+    if alley_fed(s.rules, lot.facts.alley):
+        return _off(lot.edges, lambda rank: True)
+    if _code_access(s.rules) != "lowest_class":
         return None
-    streets = [
-        (LineString(((e.x1, e.y1), (e.x2, e.y2))), e.street_rank)
-        for e in lot.edges.edges
-        if e.cls in (EdgeClass.front, EdgeClass.street_side) and not e.alley
+    low = min((e.street_rank for e in _streets(lot.edges) if e.street_rank is not None), default=None)
+    return _off(lot.edges, lambda rank: rank is not None and low is not None and rank > low)
+
+
+def unranked(s: Any) -> Callable[[Any], bool] | None:
+    """The same test on a corner lot with a street of no class whose drive no
+    second reading put on each street (module docstring): False on any street
+    line not read of the lowest class there is. None on any other lot."""
+    from flats.ingest.drive_elsewhere import _code_access
+    from flats.score.paper import alley_fed
+
+    lot = s.lot
+    if lot.edges is None or not lot.facts.corner or s.front_deg is not None:
+        return None
+    if _code_access(s.rules) != "lowest_class" or alley_fed(s.rules, lot.facts.alley):
+        return None
+    if all(e.street_rank is not None for e in _streets(lot.edges)):
+        return None
+    return _off(lot.edges, lambda rank: rank != LOWEST)
+
+
+def _streets(edges: Any) -> list[Any]:
+    return [e for e in edges.edges if e.cls in (EdgeClass.front, EdgeClass.street_side) and not e.alley]
+
+
+def _off(edges: Any, wrong: Callable[[int | None], bool]) -> Callable[[Any], bool]:
+    """False of a mouth along a street line whose class is ``wrong``."""
+    from shapely.geometry import LineString
+
+    barred = [
+        LineString(((e.x1, e.y1), (e.x2, e.y2))).buffer(ON_FT) for e in _streets(edges) if wrong(e.street_rank)
     ]
-    low = min((rank for _, rank in streets if rank is not None), default=None)
-
-    def ok(mouth: Any) -> bool:
-        for line, rank in streets:
-            if line.buffer(ON_FT).intersection(mouth).length < MEETS_FT:
-                continue
-            if alley_only or (rank is not None and low is not None and rank > low):
-                return False
-        return True
-
-    return ok
+    return lambda mouth: all(line.intersection(mouth).length < MEETS_FT for line in barred)
 
 
 def hold(s: Any, off: Sequence[str]) -> Any:
@@ -102,4 +128,4 @@ def hold(s: Any, off: Sequence[str]) -> Any:
     return dataclasses.replace(s, screening=ask(s.screening), signed=ask(s.signed), drive_held=True)
 
 
-__all__ = ["FLAG", "RULING", "WRONG", "hold", "lets"]
+__all__ = ["FLAG", "RULING", "WRONG", "hold", "lets", "unranked"]

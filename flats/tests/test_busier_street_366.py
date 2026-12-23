@@ -119,6 +119,34 @@ def test_a_lot_sent_to_its_alley_is_not_green_off_a_street(corpus, policies) -> 
     assert ok(LineString(((10, 150), (22, 150))))  # the rear, the alley's line
 
 
+@pytest.mark.parametrize(
+    ("front", "side", "corner", "named", "clear"),
+    [
+        (1, None, True, None, False),  # the other may be the quieter
+        (None, 0, True, None, False),  # the drive's own street unread
+        (0, None, True, None, True),  # none is lower than the lowest
+        (1, None, True, 90.0, None),  # a named front: tried off each street
+        (1, None, False, None, None),  # a through lot has its own check
+        (1, 0, True, None, None),  # every class read: `lets`
+    ],
+)
+def test_a_corner_never_tried_off_each_street(corpus, policies, front, side, corner, named, clear) -> None:  # noqa: F811
+    s = _streets(_plan(corpus, policies, lane_x=10, at=()), front, side)
+    lot = dataclasses.replace(s.lot, facts=dataclasses.replace(s.lot.facts, corner=corner))
+    s = dataclasses.replace(s, lot=lot, front_deg=named)
+    sure = bs.unranked(s)
+    if clear is None:
+        assert sure is None
+        return
+    assert (bs.WRONG not in quadfit.drive_spot_missed(s, s.lot, sure, highways=False)) is clear
+
+
+def test_every_map_ranks_its_lowest_class_nought() -> None:
+    specs = [ds.spec_of(r.map) for r in ds.load_rules().values() if r.corner_rank is not None]
+    lows = {min({*m.rank.values(), *(() if m.unlisted is None else (m.unlisted,))}) for m in specs if m is not None}
+    assert lows == {bs.LOWEST}
+
+
 def test_a_plan_not_green_is_left_alone(corpus, policies, monkeypatch) -> None:  # noqa: F811
     monkeypatch.setattr(quadfit, "_map_green", lambda s: False)
     s = _streets(_plan(corpus, policies, lane_x=10, at=()), 1, 0)

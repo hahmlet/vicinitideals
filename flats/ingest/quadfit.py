@@ -13734,6 +13734,11 @@ def _screen_lot_once(
         # of no class is yellow, then measured (Steph 2026-10-09).
         if won.facts is not None and won.facts.side_court_moved and side_drive.rank_unread(won):
             ask_rank = True
+        # A corner with no named front, never tried off each of its streets,
+        # and one of them of no class (FOLLOWUPS 366).
+        sure = busier_street.unranked(won) if _shown_green(won) else None
+        if sure is not None and busier_street.WRONG in drive_spot_missed(won, lot, sure, highways=False):
+            ask_rank = True
         won = _rank_unknown(won) if ask_rank else won
         out.append(_back_street(won) if ask_back else won)
     return out
