@@ -250,7 +250,7 @@ from flats.geom.durham_apron import (
     load_street_network,
     maximum_clearance_ft,
 )
-from flats.geom import access_setback, access_strip, driveway_lot_line, driveway_spacing
+from flats.geom import access_setback, access_strip, corner_rank, driveway_lot_line, driveway_spacing
 from flats.geom.flag_lot import observed_flag_lot, shape_record
 from flats.geom import sewer
 from flats.ingest import foundation_cap
@@ -5664,12 +5664,14 @@ def with_driveway_spacing(
 
     def answers(
         row: dict[str, Any],
-    ) -> tuple[tuple[str, str, tuple[Any, ...]], dict[str, tuple[str, str, tuple[Any, ...]]] | None]:
+    ) -> tuple[tuple[str, str, tuple[Any, ...]], dict[str, tuple[str, str, tuple[Any, ...]]] | None, str | None]:
         # A zone whose own code relieves the corner clearance (Beaverton S12).
         spacing = rules[_layer_id(row)].for_zone(row.get("zone"))
         cmap = driveway_spacing.map_for(spacing, maps.get(spacing.map or ""), row.get("zone"))
 
-        def read(edges_json: Any, bearings_json: Any) -> tuple[str, str, tuple[Any, ...]]:
+        def read(
+            edges_json: Any, bearings_json: Any, classed: list[Any] | None = None
+        ) -> tuple[str, str, tuple[Any, ...]]:
             try:
                 bearings = tuple(float(b) for b in json.loads(bearings_json or "[]"))
             except (TypeError, ValueError):
@@ -5689,6 +5691,7 @@ def with_driveway_spacing(
                 lots,
                 ends,
                 each,
+                classed=classed,
             )
             if maps.get(spacing.map or "") is None and spacing.map:
                 why = f"no {spacing.map} map in the snapshot; " + why
@@ -5697,7 +5700,19 @@ def with_driveway_spacing(
         # The last of the three, ``driveway_spacing_at``: each street frontage's
         # own answer, and the distances a drive on it keeps, for a plan whose
         # drive has a place (:mod:`flats.ingest.side_drive`).
-        own = read(row.get("edges_json"), row.get("front_bearings_json"))
+        classed: list[Any] = []
+        own = read(row.get("edges_json"), row.get("front_bearings_json"), classed)
+        # A street line the corner's lowest-class rule has no rank for takes
+        # the class just read (FOLLOWUPS 359).
+        ranks = None
+        if spacing.corner_rank is not None and cmap is not None:
+            held = row.get("street_ranks_json")
+            ranks = json.dumps(
+                corner_rank.filled(
+                    json.loads(row.get("edges_json") or "[]"), json.loads(held) if held else None,
+                    classed, cmap, spacing, driveway_spacing.spec_of(spacing.map),
+                )
+            )
         # Each of s4's second readings (without a drive's or a freeway's
         # lines, ``sans_drive_json``) is screened as a lot of its own, so it
         # takes the answer of its own street lines (:func:`_sans_row`): a
@@ -5705,10 +5720,12 @@ def with_driveway_spacing(
         return own, {
             key: read(json.dumps(alt.get("edges") or []), json.dumps(alt.get("front_bearings") or []))
             for key, alt in _sans_readings(row).items()
-        } or None
+        } or None, ranks
 
     got = load_rows.each(reached, answers, label="driveway spacing", log=log)
-    for row, (own, sans) in zip(reached, got, strict=True):
+    for row, (own, sans, ranks) in zip(reached, got, strict=True):
+        if ranks is not None:
+            row["street_ranks_json"] = ranks
         row["driveway_spacing"], row["driveway_spacing_why"], row["driveway_spacing_at"] = own
         row["driveway_spacing_sans"] = sans
     return len(reached)
