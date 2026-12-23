@@ -3081,7 +3081,8 @@ def read_lot(
             )
             if got == BLOCKED and cls in rules.frontage and i not in around:
                 proof = own_line.proved(
-                    chain, cls, classes, rules,
+                    chain, given[i], cls, classes, rules,
+                    lambda line: chain_class((line,), cmap, rules, lot),
                     lambda run, opened, kept: _chain_reading(
                         run, cls, network, cmap, opened, half_widths, industrial, signals, widths, fabric, ends,
                         needs=kept, curved=i in curved,

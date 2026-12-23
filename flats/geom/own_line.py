@@ -24,7 +24,10 @@ It is taken only where (:func:`proved`):
   the code keeps a busy street's drives beyond a corner's waiting cars, whose
   length nothing measures, a street meeting from across counts as well;
 * no other street of the lot is of a lower class or unread, since each of
-  these codes takes the drive from the street of the lowest class first.
+  these codes takes the drive from the street of the lowest class first. One
+  frontage bent onto a second street reads as its busiest, so the rest of its
+  own line is asked too, line by line (22E16C 03001 Gladstone: 193 ft of its
+  Cason Road line runs on along Rivergate School Road, a local street).
 
 What comes back is the run and the distances a drive on it keeps, so
 :func:`flats.geom.driveway_spacing.span_clear` holds the drive as drawn to the
@@ -148,21 +151,31 @@ def lowest(cls: str | None, classes: Sequence[str | None], order: Sequence[str])
 
 def proved(
     chain: Sequence[Any],
+    whole: Sequence[Any],
     cls: str,
     classes: Sequence[str | None],
     rules: "SpacingRules",
+    line_class: Callable[[Any], str | None],
     read: Callable[[Sequence[Any], "SpacingRules", list[tuple[Any, ...]]], tuple[str, str]],
 ) -> Proof | None:
     """The proof for one barred frontage of class ``cls`` (module docstring),
-    or None. ``classes`` are every frontage's; ``read`` reads a frontage's
+    or None. ``whole`` is the frontage before any part past its street was cut
+    off; ``classes`` are every frontage's; ``line_class`` reads the street
+    one line of this one is on; ``read`` reads a frontage's
     street corners by the rules it is given, filling the distances kept
     (:func:`flats.geom.driveway_spacing._chain_reading`)."""
-    from flats.geom.driveway_spacing import CLEAR, PASS_APRON_FT, PASS_INSET_FT
+    from flats.geom.driveway_spacing import CLEAR, MIN_READ_EDGE_FT, PASS_APRON_FT, PASS_INSET_FT, corner_pieces
 
     own = rules.own_line
     if own is None or cls not in own.figures or not lowest(cls, classes, own.order):
         return None
     run = straight_run(chain)
+    corner = corner_pieces(whole)
+    rest = [
+        e for k, e in enumerate(whole) if e not in run and k not in corner and e.length_ft >= MIN_READ_EDGE_FT
+    ]
+    if rest and not lowest(cls, [cls, *(line_class(e) for e in rest)], own.order):
+        return None
     long = sum(e.length_ft for e in run)
     figure = own.figures[cls].figure_ft
     keep = figure + 2.0 * own.wing_ft

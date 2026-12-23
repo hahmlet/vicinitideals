@@ -140,6 +140,23 @@ def test_a_quieter_or_unread_other_street_keeps_the_busy_one_barred(monkeypatch,
     assert south[1] == ds.BLOCKED
 
 
+@pytest.mark.parametrize(("bend", "want"), [("local", ds.BLOCKED), (None, ds.BLOCKED), ("collector", ds.CLEAR)])
+def test_a_frontage_bent_onto_a_quieter_street_stays_barred(monkeypatch, bend, want) -> None:
+    # 22E16C 03001: 429 ft on a collector, then 193 ft turned 34 degrees along
+    # a local street. The two read as one frontage, on the busier.
+    chain = _run((X0, Y0), (X0 + 429, Y0), (X0 + 589, Y0 + 108))
+    monkeypatch.setattr(ds, "chain_class", lambda c, *_a, **_k: "collector" if len(c) > 1 else bend)
+    monkeypatch.setattr(ds, "_with_county_road", lambda chain, got, said, *_a, **_k: (got, said))
+    edges = json.dumps([
+        *([e.x1, e.y1, e.x2, e.y2, "F"] for e in chain),
+        [X0 + 589, Y0 + 108, X0 + 589, Y0 + 400, "S"],
+        [X0 + 589, Y0 + 400, X0, Y0 + 400, "R"],
+        [X0, Y0 + 400, X0, Y0, "S"],
+    ])
+    network = StreetNetwork.build([FRONT], ["S0"])
+    assert ds.read_lot(edges, [0.0], network, None, _rules(GLADSTONE))[0] == want
+
+
 def test_lowest_needs_every_class() -> None:
     order = ("local", "collector", "arterial")
     assert own_line.lowest("collector", ["collector", "arterial"], order)
