@@ -114,6 +114,20 @@ def test_only_the_settled_streets_are_owed() -> None:
     assert fp.owed_streets(rules(**RM), _facts(front_max_reach=(True, True)), chains[:1], strips=True) is None
 
 
+def test_a_place_with_only_its_end_near_the_street_is_no_place() -> None:
+    """FOLLOWUPS 374: a strip at 30 degrees to the street holds the building one
+    way; its end wall stands half within the maximum there and does not face the
+    street (60 degrees off), its long wall does and stands past it."""
+    from shapely import affinity
+
+    strip = affinity.rotate(box(60, 2, 144, 40), 30, origin=(60, 2))
+    near = float(np.abs(strip.bounds[1]))
+    assert near < 5.0
+    assert fp.no_place(_plan(strip, {**RM, "setback_front_max_ft": 12}, stalls=0), _owed(SOUTH))
+    # Laid along the street the same strip is a place.
+    assert not fp.no_place(_plan(box(60, 2, 144, 40), {**RM, "setback_front_max_ft": 12}, stalls=0), _owed(SOUTH))
+
+
 # --- the answer -----------------------------------------------------------------
 
 

@@ -15792,7 +15792,10 @@ def _facade_reach(building: Any, segs: Any, share: float, turn: float) -> tuple[
     the building stands nearest, and the two are one distance. At 45 degrees
     just, or on a street that bends, it is two: the code counts their length
     together, or asks it of each street a bend makes, and either answer lies
-    between the two, so only a building within on both is surely within.
+    between the two, so only a building within on both is surely within. Each
+    wall is measured to the lines it faces, all of them together: a wall that
+    runs past the end of one is not read as far from the street, nor one round
+    a bend as near the leg it does not look at.
     ``segs`` are the street's lines as :func:`flats.ingest.front_max_place.
     _off` reads them; ``turn`` is 1 where the lot's boundary runs
     counter-clockwise, -1 where it runs the other way."""
@@ -15803,16 +15806,17 @@ def _facade_reach(building: Any, segs: Any, share: float, turn: float) -> tuple[
     round_ = 1.0 if building.exterior.is_ccw else -1.0
     run = segs[:, 2:4] - segs[:, 0:2]
     size = np.hypot(run[:, 0], run[:, 1])
-    run = run[size > 0.0] * turn / size[size > 0.0, None]
+    segs, run = segs[size > 0.0], run[size > 0.0] * turn / size[size > 0.0, None]
     faces = math.cos(math.radians(all_holds.FACING_DEG + all_holds.FACING_TOL_DEG))
     reach = []
     for a, c in ends:
         along = (c - a) * round_
         length = float(np.hypot(*along))
-        if length == 0.0 or not len(run) or float((run @ along).max()) < faces * length:
+        faced = segs[run @ along >= faces * length]
+        if length == 0.0 or not len(faced):
             continue
         at = np.linspace(0.0, 1.0, 2 * math.ceil(length) + 1)
-        off = front_max_place._off(a[0] + at * (c[0] - a[0]), a[1] + at * (c[1] - a[1]), segs)
+        off = front_max_place._off(a[0] + at * (c[0] - a[0]), a[1] + at * (c[1] - a[1]), faced)
         reach.append(float(np.quantile(off, share)))
     return (max(reach), min(reach)) if reach else (math.inf, 0.0)
 

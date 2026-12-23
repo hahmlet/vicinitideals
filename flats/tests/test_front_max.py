@@ -24,6 +24,7 @@ from __future__ import annotations
 
 import dataclasses
 import json
+import math
 from types import SimpleNamespace
 
 import pytest
@@ -269,6 +270,98 @@ def test_a_wall_turned_from_the_street_is_measured_at_its_far_end() -> None:
     ((_, near, far, _),) = front_max_streets(_drawn(turned, INTERIOR))
     assert near == pytest.approx(30.0, abs=0.01)
     assert far > near + 15
+
+
+HALF = {"setback_front_max_ft": 10, "setback_front_max_facade_pct": 50, "setback_front_max_streets": "every"}
+WIDE_LOT = _edges([(0, 0, 300, 0, F), (300, 0, 300, 200, S), (300, 200, 0, 200, R), (0, 200, 0, 0, S)], [0.0])
+
+
+def _pod(turn: float, near: float = 5.0, at: float = 120.0):
+    """The 80 by 36 building turned about its own middle, its nearest corner
+    ``near`` ft off the south line."""
+    ring = shapely.affinity.rotate(box(0, 0, 80, 36), turn)
+    return shapely.affinity.translate(ring, at, near - ring.bounds[1])
+
+
+def _half(building, edges=WIDE_LOT, rule=HALF):
+    s = _drawn(building, edges)
+    s.rules = rules(**rule)
+    rows = front_max_streets(s)
+    return rows, run(facts(front_max_streets=rows, front_max_tried=True), s.rules)
+
+
+@pytest.mark.parametrize("turn", [0.0, 90.0, 5.0, -5.0, 60.0, 80.0])
+def test_a_building_near_enough_along_the_wall_that_faces_the_street_passes(turn) -> None:
+    """PCC 33.130.215.C.1, half the length of the street-facing facade. Past
+    45 degrees the end wall is the one that faces it: at 60, 36 ft of it at 30
+    degrees off, half within 5 + 18 * sin 30 = 14 ft of a corner 5 ft off."""
+    rows, got = _half(_pod(turn, near=1.0))
+    assert len(rows) == 1 and rows[0][3] == 0.0
+    assert check(got, FRONT_MAX).verdict is Verdict.passes
+
+
+@pytest.mark.parametrize("turn", [20.0, 30.0, 44.0, -30.0])
+def test_a_turned_building_is_read_on_its_long_wall_not_its_near_end(turn) -> None:
+    """FOLLOWUPS 374: the end wall's middle is the nearest from 25 degrees on,
+    and half of it stands within 10 ft; the 80 ft door wall, the only one at 45
+    degrees or less from the street, does not."""
+    ((_, near, far, slack),), got = _half(_pod(turn, near=1.0))
+    assert far - near == pytest.approx(80 * math.sin(math.radians(abs(turn))), abs=0.1)
+    assert slack == 0.0
+    assert check(got, FRONT_MAX).verdict is Verdict.fails
+
+
+def test_at_45_degrees_both_walls_face_the_street_and_the_reading_decides() -> None:
+    ((_, near, far, slack),), got = _half(_pod(45.0, near=0.0))
+    assert far == pytest.approx(80 * math.sin(math.radians(45)), abs=0.1)
+    # Half the end wall: 18 * sin 45 = 12.7 ft; half the long one: 28.3 ft.
+    assert near + 0.5 * (far - near) - slack == pytest.approx(12.73, abs=0.05)
+    assert check(got, FRONT_MAX).verdict is Verdict.fails
+    _, got = _half(_pod(45.0, near=0.0), rule={**HALF, "setback_front_max_ft": 20})
+    assert check(got, FRONT_MAX) is None
+    assert "MEASURE-FRONT-MAX-STREET" in codes(got)
+
+
+def test_a_wall_past_the_end_of_one_line_is_measured_to_the_whole_street() -> None:
+    pieces = _edges(
+        [(0, 0, 120, 0, F), (120, 0, 150, 1, F), (150, 1, 300, 1, F), (300, 1, 300, 200, S), (300, 200, 0, 200, R), (0, 200, 0, 0, S)],
+        [0.0],
+    )
+    ((_, _, far, slack),), got = _half(_pod(0.0, near=9.0, at=100.0), pieces)
+    assert far <= 9.1 and slack == 0.0
+    assert check(got, FRONT_MAX).verdict is Verdict.passes
+
+
+def test_a_street_that_bends_round_the_building_is_asked_of_both_its_walls() -> None:
+    """One name, one street, turning 60 degrees at the building's east end."""
+    lines = [
+        (0, 0, 200, 0, F), (200, 0, 300, 173, F), (300, 173, 0, 173, R), (0, 173, 0, 0, S),
+    ]
+    edges = _edges(lines, [0.0])
+    edges = dataclasses.replace(
+        edges, edges=tuple(dataclasses.replace(e, street_name="OAK" if e.cls is F else None) for e in edges.edges)
+    )
+    # Along the south leg, its end wall 100 ft from the east one: the end wall
+    # looks at that leg too (30 degrees off), so the pass is a question.
+    ((_, near, far, slack),), got = _half(_pod(0.0, near=5.0, at=20.0), edges)
+    assert near == 5.0 and far > 50.0 and slack > 0.0
+    assert check(got, FRONT_MAX) is None and "MEASURE-FRONT-MAX-STREET" in codes(got)
+
+
+def test_the_measure_is_the_same_whichever_way_the_boundary_runs() -> None:
+    back = dataclasses.replace(
+        WIDE_LOT,
+        edges=tuple(dataclasses.replace(e, x1=e.x2, y1=e.y2, x2=e.x1, y2=e.y1) for e in reversed(WIDE_LOT.edges)),
+    )
+    for turn in (0.0, 30.0, 90.0):
+        assert _half(_pod(turn), back)[0] == _half(_pod(turn))[0]
+
+
+def test_a_code_that_states_no_share_asks_the_whole_wall_and_questions_the_turn() -> None:
+    rows, got = _half(_pod(30.0, near=5.0), rule={**HALF, "setback_front_max_facade_pct": None})
+    assert rows[0][2] == pytest.approx(5 + 80 * math.sin(math.radians(30)), abs=0.1)
+    assert rows[0][3] == 0.0
+    assert check(got, FRONT_MAX) is None and "MEASURE-FRONT-MAX-STREET" in codes(got)
 
 
 def test_a_dedicated_strip_moves_the_line_measured_from() -> None:
