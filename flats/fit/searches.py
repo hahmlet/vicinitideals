@@ -23,6 +23,12 @@ seven times over, for as many readings that differ in nothing the drawing asks
 about. :meth:`Searches.drawn` hands back the drawing or the listing made of
 exactly the same question to the same search.
 
+And so is what a search asks of each place it lists (rel29-speed,
+2026-12-23): the ways a drive could run from it and the drive proven to it
+were worked out four times in five for a place already read, once for each
+foundation and each way the plan is stood. :meth:`Searches.kept` hands back the answer to exactly the
+same question, and nothing else: what the answer rests on is the key.
+
 One listing is dear however it is held: the window nearest the street at every
 cell across the lot (``across_sweep``) measures every window against every foot
 of street. :attr:`Searches.swept` counts that work, in windows times street
@@ -34,12 +40,12 @@ lot is cut at the same place every time.
 from __future__ import annotations
 
 from collections import OrderedDict
-from typing import Any, Callable, Iterable
-from weakref import WeakKeyDictionary
+from typing import Any, Callable, Hashable, Iterable, Mapping, TypeVar
+from weakref import WeakKeyDictionary, ref
 
 import shapely
 
-from flats.fit.draw import Drawing, outline
+from flats.fit.draw import Drawing, _grids_at, _Placed, outline
 from flats.fit.fire import HoseGround
 from flats.fit.raster import GRID_FT
 from flats.fit.rectangle import Fit, Fitter
@@ -54,6 +60,16 @@ KEPT_BYTES = 48_000_000
 KEPT_GROUNDS = 128
 #: Drawings and listings kept of one search, some kilobytes each.
 KEPT_DRAWINGS = 256
+#: Answers kept of one kind of question (:meth:`Searches.kept`), a few
+#: kilobytes each: more places than a lot's searches list between them. Past it
+#: the one asked longest ago goes, and is worked out again.
+KEPT_ANSWERS = 12_000
+
+#: What :func:`flats.fit.draw.draw` reads of a :class:`~flats.fit.rectangle.
+#: Fit`: two that share these are drawn alike.
+DRAWN_OF_FIT = ("across_ft", "angle_deg", "orientation", "court_across_ft")
+
+T = TypeVar("T")
 #: Outlines of a searched ground kept.
 KEPT_OUTLINES = 32
 #: Hose grounds kept: one lot has one lot line and a few sets of streets.
@@ -63,16 +79,21 @@ KEPT_HOSE = 8
 class Searches:
     """One lot's searches, by exactly what each was built on."""
 
-    __slots__ = ("_drawn", "_grounds", "_held", "_hose", "_outlines", "sought", "swept")
+    __slots__ = ("_answers", "_drawn", "_grounds", "_held", "_hose", "_outlines", "_told", "sought", "swept")
 
     def __init__(self) -> None:
         self._held: OrderedDict[tuple[Any, ...], tuple[Fitter, int]] = OrderedDict()
         self._grounds: OrderedDict[tuple[Any, ...], Any] = OrderedDict()
         # By the search itself, and gone with it.
-        self._drawn: WeakKeyDictionary[Fitter, OrderedDict[tuple[Any, ...], Any]] = WeakKeyDictionary()
+        self._drawn: WeakKeyDictionary[
+            Fitter, tuple[OrderedDict[tuple[Any, ...], Any], OrderedDict[tuple[Any, ...], Any]]
+        ] = WeakKeyDictionary()
         self._outlines: OrderedDict[bytes, list[list[list[float]]]] = OrderedDict()
         self._hose: OrderedDict[tuple[Any, ...], HoseGround] = OrderedDict()
-        #: The work of every ``across_sweep`` listing worked out so far.
+        self._answers: dict[str, OrderedDict[Hashable, Any]] = {}
+        self._told: tuple[Any, Hashable, Any] | None = None
+        #: The work of every ``across_sweep`` listing of a fit not asked about
+        #: before.
         self.swept = 0
         #: How much of it a search that stops when it has had its share asked for.
         self.sought = 0
@@ -80,6 +101,65 @@ class Searches:
     def __reduce__(self) -> tuple[type[Searches], tuple[()]]:
         """A copy of a lot starts with nothing held, and works out the same."""
         return Searches, ()
+
+    def kept(self, kind: str, key: Hashable, ask: Callable[[], T]) -> T:
+        """``ask()``, or its answer where this ``kind`` of question was asked
+        with exactly this ``key``: everything the answer rests on. What comes
+        back is shared, so ``ask`` answers with something nobody changes."""
+        held = self._answers.setdefault(kind, OrderedDict())
+        if key in held:
+            held.move_to_end(key)
+            return held[key]
+        got = held[key] = ask()
+        if len(held) > KEPT_ANSWERS:
+            held.popitem(last=False)
+        return got
+
+    def told(self, plan: Any, key: Hashable, ask: Callable[[], T]) -> T:
+        """``ask()``, what ``plan`` itself says to a question ``key``, or its
+        answer where that was the last thing asked: a search stands one plan
+        at hundreds of windows in a row. ``plan`` is told apart as an object
+        and is never held."""
+        if self._told is not None and self._told[0]() is plan and self._told[1] == key:
+            return self._told[2]
+        got = ask()
+        self._told = ref(plan), key, got
+        return got
+
+    def drawn_at(
+        self,
+        draw: Callable[..., Drawing | None],
+        fitter: Fitter,
+        fit: Fit,
+        *,
+        where: _Placed,
+        how: object,
+        **asked: Any,
+    ) -> dict[str, Any] | None:
+        """``draw`` of exactly these at the window ``where``, as
+        :meth:`~flats.fit.draw.Drawing.to_json` gives it without the ground:
+        the caller's own lists. ``how`` stands for the fit and ``asked``
+        (:meth:`how`)."""
+        grid = where.grid
+        key = (
+            how, tuple(g.res for g in _grids_at(fitter, fit.angle_deg)[:1]),
+            grid.angle_deg, grid.res, grid.minx, grid.miny, tuple(grid.origin),
+            where.row, where.col, where.d_cells, where.low, where.left,
+        )
+
+        def ask() -> dict[str, Any] | None:
+            got = draw(fitter, fit, where=where, **asked)
+            return None if got is None else got.to_json()
+
+        got = self.kept("window", key, ask)
+        return None if got is None else {
+            name: [point[:] for point in v] if isinstance(v, list) else v for name, v in got.items()
+        }
+
+    def how(self, fit: Fit, asked: Mapping[str, Any]) -> object:
+        """One object for every drawing asked for in exactly these words."""
+        key = (*map(fit.__getattribute__, DRAWN_OF_FIT), *((name, _fixed(asked[name])) for name in sorted(asked)))
+        return self.kept("how drawn", key, object)
 
     def ground(
         self,
@@ -115,16 +195,24 @@ class Searches:
         drawn again."""
         if where is not None and listing is None:
             return draw(fitter, fit, where=where, **asked)
-        held = self._drawn.setdefault(fitter, OrderedDict())
-        key = (listing is None, fit, *((name, _fixed(asked[name])) for name in sorted(asked)))
-        got = held.pop(key, None)
+        held, made = self._drawn.setdefault(fitter, (OrderedDict(), OrderedDict()))
+        how = (listing is None, *((name, _fixed(asked[name])) for name in sorted(asked)))
+        got = held.pop((fit, how), None)
         if got is None:
-            listed: list[Any] | None = None if listing is None else []
-            work: list[int] = []
-            more = {"swept_work": work} if asked.get("across_sweep") else {}
-            got = draw(fitter, fit, listing=listed, **asked, **more), tuple(listed or ())
-            self.swept += sum(work)
-        held[key] = got
+            # Another fit of the same room: drawn the same, and its sweep
+            # counted, so what a search is allowed does not rest on this.
+            same = (*map(fit.__getattribute__, DRAWN_OF_FIT), how)
+            got = made.pop(same, None)
+            if got is None:
+                listed: list[Any] | None = None if listing is None else []
+                work: list[int] = []
+                more = {"swept_work": work} if asked.get("across_sweep") else {}
+                got = draw(fitter, fit, listing=listed, **asked, **more), tuple(listed or ()), sum(work)
+            made[same] = got
+            if len(made) > KEPT_DRAWINGS:
+                made.popitem(last=False)
+            self.swept += got[2]
+        held[(fit, how)] = got
         if len(held) > KEPT_DRAWINGS:
             held.popitem(last=False)
         if listing is not None:
@@ -175,9 +263,24 @@ class Searches:
         return got[0]
 
 
+def kept(lot: Any, kind: str, key: Hashable, ask: Callable[[], T]) -> T:
+    """:meth:`Searches.kept` of ``lot``'s own searches; asked straight out of
+    one that holds none."""
+    held = getattr(lot, "searches", None)
+    return ask() if held is None else held.kept(kind, key, ask)
+
+
 def _fixed(value: Any) -> Any:
     return tuple(value) if isinstance(value, list) else value
 
 
+def rings(plan: Mapping[str, Any] | None, names: Iterable[str]) -> tuple[Any, ...]:
+    """The rings ``plan`` draws under ``names``, as a key."""
+    return tuple(None if not (ring := (plan or {}).get(name)) else tuple(map(tuple, ring)) for name in names)
+
+
 def _exact(geom: Any) -> bytes | None:
     return None if geom is None else shapely.to_wkb(geom)
+
+
+exact = _exact
