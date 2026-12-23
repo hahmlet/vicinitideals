@@ -100,6 +100,35 @@ def test_missing_stated_reach_means_silence() -> None:
     assert side_yard_stated_mode(got) == "none"
 
 
+def test_an_answer_for_a_silent_place_is_one_line(monkeypatch) -> None:
+    """``flats/config/side_yard_silent.yaml``: a yes settles the reach it
+    names there, never past what the place's file allows, and nowhere else."""
+    from flats.score import paper
+
+    lane_and_court = rules(**{FIELD: "lane_and_court"})
+    assert side_yard_stated_mode(lane_and_court) == "none"
+    monkeypatch.setattr(paper, "side_yard_answers", lambda: {WHERE: "lane"})
+    assert side_yard_stated_mode(lane_and_court) == "lane"
+    assert side_yard_stated_mode(rules(**{FIELD: "none"})) == "none"
+    assert side_yard_stated_mode(replace(lane_and_court, jurisdiction="or/test/other")) == "none"
+    monkeypatch.setattr(paper, "side_yard_answers", lambda: {WHERE: "lane_and_court"})
+    assert side_yard_stated_mode(rules(**{FIELD: "lane"})) == "lane"
+
+
+def test_every_answer_names_a_ruling_in_the_register() -> None:
+    import yaml
+
+    from flats.score import paper
+
+    held = yaml.safe_load(paper.SIDE_YARD_SILENT.read_text("utf-8"))["places"]
+    register = (paper.SIDE_YARD_SILENT.parent / "rulings.yaml").read_text("utf-8")
+    assert set(paper.side_yard_answers()) == set(held)
+    layers = load_rules()
+    for place, body in held.items():
+        assert place in layers
+        assert f"- id: {body['ruling']}\n" in register.replace("\r\n", "\n")
+
+
 def test_unset_matches_today_for_fit_width_and_colour() -> None:
     before = rules()
     unset = paper_fit(DESIGN, before)

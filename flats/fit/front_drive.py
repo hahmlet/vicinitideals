@@ -39,7 +39,11 @@ street lines, alleys, a private road): on a skewed or pie-shaped lot the lot's
 side line can cut the run off short of the front (2S108BA01600, 1N128BD00800),
 and where the fit stood the building's street face toward a side line
 (1N231AA00200) the straight run meets only that side line. A car does not come
-in across a neighbour's lot, so such a run is no drive. Where no straight run
+in across a neighbour's lot, so such a run is no drive. Where the lane's run
+is none, the court may still open straight on a street: its band is run out
+each side and out the back as a court with no lane's is (FOLLOWUPS 355: the
+building stood along the street's depth, its lane pointed at a side line and
+its court's end at the street). Where no straight run
 meets a street with its whole width, the drive is routed instead
 (:func:`_route`): the cheapest path, as wide as the drive, from the parking
 over the lot (the building stands in the way, the parking does not) to a
@@ -185,14 +189,23 @@ def _run(
     strip: BaseGeometry, mouth: BaseGeometry, ang: float, origin: Any, land: BaseGeometry
 ) -> BaseGeometry | None:
     """``strip`` (frame coordinates) on the lot, as far as it stays on it from
-    ``mouth``."""
-    world = affinity.rotate(strip, ang, origin=origin)
+    ``mouth``. Where the mouth stands on the lot's own line there is no ground
+    left to run over: the last :data:`LINE_FT` of the lane or court at it is
+    the run, so a zone with no front yard has its drive read like any other
+    (FOLLOWUPS 373; Portland RX and CM1, the building on the street line)."""
     at = affinity.rotate(mouth, ang, origin=origin)
-    got = world.intersection(land)
-    parts = [p for p in shapely.get_parts(got) if p.area > 0 and p.distance(at) < MOUTH_FT]
-    if not parts:
-        return None
-    return shapely.union_all(parts)
+    _, _, x1, y1 = strip.bounds
+    mx, my = mouth.centroid.coords[0]
+    across = mouth.bounds[1] == mouth.bounds[3]
+    back = (0.0, LINE_FT if my >= y1 else -LINE_FT) if across else (LINE_FT if mx >= x1 else -LINE_FT, 0.0)
+    ends = (mouth.bounds, affinity.translate(mouth, *back).bounds)
+    end = box(*(min(e[i] for e in ends) for i in (0, 1)), *(max(e[i] for e in ends) for i in (2, 3)))
+    for piece in (strip, end):
+        got = affinity.rotate(piece, ang, origin=origin).intersection(land)
+        parts = [p for p in shapely.get_parts(got) if p.area > 0 and p.distance(at) < MOUTH_FT]
+        if parts:
+            return shapely.union_all(parts)
+    return None
 
 
 def corridors(
@@ -273,17 +286,23 @@ def _drives(
     if not street_lines:
         return tuple(runs), None
     wide = _width(lane, building) or (width_ft if width_ft and width_ft > 0 else DRIVE_FT)
-    # The street line a run takes in: the run crosses it (a lot polygon may
-    # run a little past its lines) or ends on it, across its whole width.
     street = shapely.union_all(street_lines)
-    full = [r for r in runs if street.intersection(r.buffer(LINE_FT)).length >= wide - TOL_FT]
+    full = _meeting(runs, street, wide)
+    if not full and lane is not None and court is not None:
+        full = _meeting(_straight(building, None, court, room, land, angle_deg), street, wide)
     if full:
-        return tuple(full), True
+        return full, True
     parking = shapely.union_all([g for g in (lane, court) if g is not None])
     routed = _route(parking, building, land, street_lines, wide)
     if routed is not None:
         return (routed,), True
     return tuple(runs), False
+
+
+def _meeting(runs: Sequence[BaseGeometry], street: BaseGeometry, wide: float) -> tuple[BaseGeometry, ...]:
+    """The ``runs`` that take in ``street`` across ``wide``: the run crosses
+    the line (a lot polygon may run a little past its lines) or ends on it."""
+    return tuple(r for r in runs if street.intersection(r.buffer(LINE_FT)).length >= wide - TOL_FT)
 
 
 def straight(
@@ -295,16 +314,20 @@ def straight(
     streets: Iterable[Line] = (),
     width_ft: float | None = None,
     one_drive: bool = False,
+    lane_alone: bool = False,
 ) -> tuple[BaseGeometry, ...]:
     """The straight runs :func:`corridors` keeps because their whole width
-    meets a street line (the lane, or the court's band, run on); empty where
+    meets a street line (the lane run on, else the court's band); empty where
     none does, so the drive is routed (or reaches nothing), or nothing is
     drawn or classified. These are drawn exactly; a route is a raster's.
 
     ``one_drive``: where no lane is drawn, each place across the court's band
     a drive of its own width could run (:data:`DRIVE_STEP_FT` apart, both ends
     of the band among them), not the whole band: the band is the room the
-    drive has, not the drive (FOLLOWUPS 340)."""
+    drive has, not the drive (FOLLOWUPS 340).
+
+    ``lane_alone``: a drawn lane's own run or none, never the court's in its
+    place: what the drawing itself shows."""
     lines = tuple(lines)
     street_lines = [LineString(((x1, y1), (x2, y2))) for x1, y1, x2, y2 in streets]
     if not plan or not plan.get("fits") or not street_lines:
@@ -320,8 +343,11 @@ def straight(
         return ()
     wide = _width(lane, building) or (width_ft if width_ft and width_ft > 0 else DRIVE_FT)
     street = shapely.union_all(street_lines)
-    runs = _straight(building, lane, court, room, land, angle_deg, wide if one_drive else None)
-    return tuple(r for r in runs if street.intersection(r.buffer(LINE_FT)).length >= wide - TOL_FT)
+    one = wide if one_drive else None
+    full = _meeting(_straight(building, lane, court, room, land, angle_deg, one), street, wide)
+    if full or lane is None or court is None or lane_alone:
+        return full
+    return _meeting(_straight(building, None, court, room, land, angle_deg, one), street, wide)
 
 
 def routed(

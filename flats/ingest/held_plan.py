@@ -84,4 +84,14 @@ def better_of(answer: Any, other: Any) -> Any:
     return answer
 
 
-__all__ = ["REASON", "UNSETTLED", "better_of", "held_over", "rank"]
+def beside(answer: Any, other: Any) -> Any:
+    """:func:`better_of`, but a YELLOW ``other`` of a RED ``answer`` is carried
+    beside it, not taken: the searches still to come ask a RED plan alone, and
+    the GREEN one of them may find is not hidden by the YELLOW
+    (:func:`flats.ingest.quadfit.spared` shows it where none does)."""
+    if not rank(answer) and other.signed.colour is flag_plan.Colour.yellow:
+        return dataclasses.replace(answer, spare=other) if answer.spare is None else answer
+    return better_of(answer, other)
+
+
+__all__ = ["REASON", "UNSETTLED", "beside", "better_of", "held_over", "rank"]

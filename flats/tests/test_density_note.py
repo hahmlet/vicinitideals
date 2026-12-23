@@ -122,36 +122,12 @@ def test_a_door_near_the_cap_is_searched_and_won_past_the_note(green) -> None:  
         assert pp.passing_spot(first, again=_moving(alt), cap=lambda x: x) is first
 
 
-def test_a_moved_plan_with_a_hold_nobody_asked_clears_nothing(green, monkeypatch) -> None:  # noqa: F811
-    """1N1E22DB  -00500 and 1S3E09CA  -00500: the checks that would hold the
-    moved plan ask a GREEN triage only, and the note keeps the triage from it."""
-    marked = dataclasses.replace(_with(green, DENSITY), hold_unasked=True)
-    out, _ = _loop(monkeypatch, _with(_yellow(green), DENSITY), lambda d: marked)
-    assert out.signed.colour is Colour.yellow and fc.STAIR_MOVED in out.signed.reasons
+def test_a_moved_plan_a_late_check_holds_clears_nothing(green, monkeypatch) -> None:  # noqa: F811
+    """1N1E22DB  -00500 and 1S3E09CA  -00500: the moved plan is held by a check
+    at the end of the screen, whatever note it carries (FOLLOWUPS 363)."""
+    held = q.court_end_held(_with(green, DENSITY), "a hold")
+    out, _ = _loop(monkeypatch, _with(_yellow(green), DENSITY), lambda d: held)
+    assert out.signed.colour is Colour.yellow
     first = _with(_held(green, fc.NEAR_FLAG), DENSITY)
-    there = dataclasses.replace(marked, drawing=THERE)
+    there = dataclasses.replace(held, drawing=THERE)
     assert pp.passing_spot(first, again=_moving(there), cap=lambda x: x) is first
-
-
-def _holds(s, *_):
-    from flats.ingest.quadfit import court_end_held
-
-    return court_end_held(s, "a hold")
-
-
-@pytest.mark.parametrize("where, name", [
-    (q.lot_line_buffer, "checked"),
-    (q.plan_clearances, "alley_centreline_checked"),
-    (q.plan_clearances, "entrance_walkway_checked"),
-    (q, "court_end_checked"),
-    (q, "l_court_checked"),
-])
-def test_a_plan_green_past_a_note_is_asked_what_a_green_one_is(green, monkeypatch, where, name) -> None:  # noqa: F811
-    note = _with(green, DENSITY)
-    assert q.note_holds_marked(note, note.lot) is note  # nothing would hold it
-    monkeypatch.setattr(where, name, _holds)
-    got = q.note_holds_marked(note, note.lot)
-    assert got.hold_unasked and (got.signed, got.screening) == (note.signed, note.screening)
-    assert q.note_holds_marked(green, green.lot) is green  # held by the check itself
-    yellow = _with(_yellow(green), DENSITY)
-    assert q.note_holds_marked(yellow, yellow.lot) is yellow

@@ -14,6 +14,11 @@ Steph's rules (12-14, from Willamette Pointe):
    believable (the statement left the unit out too), its printed market rent,
    else the average rent of its unit type, else of all listed units.
 
+Steph's rule (12-23, Ford Street): when the rent roll and the statement's rent
+still disagree, "keep rents the same, add the difference in income as an
+'other' income line" (``rent_gap``). Rents printed as ranges are left to their
+own rule above.
+
 Pure: sets ``rent_set`` / ``basis`` on the reader's unit lines and returns
 plain notes for the review page. The checks (``om_checks``) run on the
 printed rents, before this.
@@ -52,7 +57,8 @@ def other_income_total(fields: Sequence[Any], lines: Sequence[Any]) -> Decimal |
     """The statement's income besides rent: its lines summed, else the printed field."""
     from app.services.om_reader import _money as parse_money  # noqa: PLC0415
 
-    amounts = [v["amount"] for ln in lines if ln.kind == "income" and (v := ln.values())]
+    amounts = [v["amount"] for ln in lines
+               if ln.kind == "income" and not getattr(ln, "made", "") and (v := ln.values())]
     if amounts:
         return sum((Decimal(str(a)) for a in amounts), Decimal(0))
     for f in fields:
@@ -212,6 +218,74 @@ def fit_to_rent(fields: Sequence[Any], units: Sequence[Any], name: str) -> list[
         ln.basis = (f"today's {_money(before)}, {how} so the units add up to {name}'s rent")
     return [f"The rent roll comes to {_money(year)} a year; {name} prints rent of {_money(gross)}. "
             f"Each unit's rent is {how} so the unit types add up to it."]
+
+
+#: ``OmLine.made`` of the rent-difference line (Steph 12-23).
+RENT_GAP = "rent_gap"
+#: Its label: the statement's rent above the rent roll's, or below it.
+GAP_ABOVE = "Rent difference (statement above the rent roll)"
+GAP_BELOW = "Loss to lease (statement below the rent roll)"
+
+
+def statement_rent(fields: Sequence[Any]) -> tuple[Decimal, Decimal] | None:
+    """The statement's gross rent and what it takes off it besides vacancy
+    (loss to lease, concessions), or None without a gross rent."""
+    from app.services.om_reader import _money as parse_money  # noqa: PLC0415
+
+    printed = {f.key: parse_money(f.printed or "") for f in fields
+               if f.key in ("gross_rent", "loss_to_lease")}
+    gross = printed.get("gross_rent")
+    if not gross:
+        return None
+    return gross, abs(printed.get("loss_to_lease") or Decimal(0))
+
+
+def rent_gap(fields: Sequence[Any], lines: Sequence[Any]) -> tuple[Any, str]:
+    """The rent-difference line, and the sentence the rent roll check shows.
+
+    Steph 12-23 (Ford Street): each unit type keeps the deal's rent (the rent
+    roll's, after ``settle_rents``); the statement's rent, less any loss to
+    lease or concessions it takes off rent, less the units' rents a year, is
+    one other-income line -- negative when the rent roll comes to more. None
+    within the rent roll check's tolerance (0.5% of gross rent), when the
+    rents are printed as ranges (their own rule), or when a unit has no rent
+    to keep (it is not ticked; a line would count its rent twice once typed).
+    A vacant unit the statement leaves out keeps the rent rule 2 gave it.
+    """
+    from app.services.om_reader import OmLine  # noqa: PLC0415
+
+    stated = statement_rent(fields)
+    units = [ln for ln in lines if ln.kind == "unit" and ln.values() is not None]
+    if stated is None or not units or any(ln.rent_range for ln in units):
+        return None, ""
+    if any(ln.values()["rent"] is None for ln in units):
+        return None, ""
+    # A unit with no current rent that the statement left out too keeps the
+    # rent rule 2 gave it (its market rent, or its type's average): it is
+    # not part of the statement's rent, so it is left out of the sum here.
+    # One given the statement's remainder is part of it.
+    counted = [ln for ln in units if ln.printed_rent is not None
+               or ln.basis.startswith("no current rent on the rent roll: the statement's rent")]
+    gross, off = stated
+    net = gross - off
+    year = _cents(sum((Decimal(str(ln.values()["rent"])) * _count(ln) for ln in counted), Decimal(0)) * 12)
+    gap = _cents(net - year)
+    if not year or abs(gap) <= gross * Decimal("0.005"):
+        return None, ""
+    label = GAP_ABOVE if gap > 0 else GAP_BELOW
+    rent = f"{_money(net)} a year" + (f" ({_money(gross)} less {_money(off)} loss to lease)" if off else "")
+    source = next((f for f in fields if f.key == "gross_rent"), None)
+    line = OmLine(kind="income", parts=[label, str(gap)], made=RENT_GAP,
+                  basis=(f"made from the OM: the statement's rent is {rent} and the rent "
+                         f"roll's {_money(year)}; the units keep the rent roll's rents"))
+    if source is not None:  # its source button shows the statement's rent
+        line.sources, line.state, line.doc, line.page = source.sources, source.state, source.doc, source.page
+        line.quote, line.boxes, line.task_id = source.quote, source.boxes, source.task_id
+    said = (f"The rent roll comes to {_money(year)} a year; the statement's rent is {rent}. "
+            f"The deal keeps the rent roll's rents and adds the {_money(abs(gap))} difference as "
+            f"the other-income line “{label}”"
+            + (", a negative amount." if gap < 0 else "."))
+    return line, said
 
 
 #: The assessor's tax and the statement's differ "enough to ask" past 5%.

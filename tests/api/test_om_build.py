@@ -167,6 +167,49 @@ async def test_build_without_a_template_keeps_the_default_equity(session):
 
 
 @pytest.mark.asyncio
+@pytest.mark.parametrize("amount,monthly", [("$8,061", 671.75), ("-$10,000", -833.33)])
+async def test_the_rent_difference_line_reaches_the_deal_as_other_income(session, amount, monthly):
+    """Steph 12-23 (Ford Street): the review page shows the made line with
+    where it came from, and the build takes it as one other-income line --
+    negative when the rent roll comes to more than the statement's rent."""
+    import json
+
+    from app.models.email_ingest import EmailDealSuggestion
+    from app.services.om_rent import GAP_ABOVE, GAP_BELOW, RENT_GAP
+
+    _org, user, row = await _seed(session)
+    label = GAP_BELOW if amount.startswith("-") else GAP_ABOVE
+    made = json.dumps({"label": label, "amount": float(amount.replace("$", "").replace(",", "")),
+                       "type": "other", "made": RENT_GAP,
+                       "basis": "made from the OM: the statement's rent is $539,961 a year"})
+    session.add(EmailDealSuggestion(
+        inbound_email_id=row.id, field_path="om_income_1", suggested_value=made,
+        source_type="om_reader", printed_value=made, source_state="boxed",
+    ))
+    await session.commit()
+    resp = await _call(session, user, "GET", f"/ui/deals/email/{row.id}/review", {})
+    assert resp.status_code == 200, resp.text
+    assert 'name="om_income_1__on" value="1" checked' in resp.text
+    assert f'name="om_income_1__amount" value="{amount}"' in resp.text
+    assert "made from the OM: the statement&#39;s rent is $539,961 a year" in resp.text
+
+    form = _form(build="1", template_id="", offer_date=OFFER, **{
+        "om_income_1__on": "1", "om_income_1__label": label, "om_income_1__type": "other",
+        "om_income_1__amount": amount})
+    with patch("app.api.routers.models.compute_model_cashflows", AsyncMock()):
+        resp = await _call(session, user, "POST", f"/ui/deals/email/{row.id}/create-deals", {}, data=form)
+    assert resp.status_code == 303, resp.text
+    _row, project = await _built(session, row.id)
+    streams = {s.label: s for s in (await session.execute(
+        select(IncomeStream).where(IncomeStream.project_id == project.id)
+    )).scalars()}
+    line = streams[label]
+    assert line.stream_type == "other" and float(line.amount_fixed_monthly) == monthly
+    # The units keep the rent roll's rent.
+    assert float(streams["2BR/1BA Rent"].amount_per_unit_monthly) == 1450
+
+
+@pytest.mark.asyncio
 async def test_build_needs_an_offer_date_and_an_own_template(session):
     org, user, row = await _seed(session)
     resp = await _call(session, user, "POST", f"/ui/deals/email/{row.id}/create-deals", {},

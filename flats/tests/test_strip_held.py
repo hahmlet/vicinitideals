@@ -154,3 +154,47 @@ def test_nothing_strip_held_is_never_read_again(monkeypatch) -> None:
 
     got = [SimpleNamespace(name="x")]
     assert qf.strip_held_checked(_Lot(), ["d0"], got, again=again, stated=lambda s: 6.0) is got
+
+
+def _yellow(*codes: str, strip: float = 6.0, binds_set: bool | None = None) -> SimpleNamespace:
+    s = _s(strip=strip, binds_set=binds_set)
+    flags = tuple(fp.Flag(c, fp.LOT, "X") for c in codes)
+    s.screening, s.signed = (SimpleNamespace(**{**vars(_view(red=False)), "flags": flags}) for _ in "ab")
+    return s
+
+
+NEAR, DOOR = "FOUNDATION-NEAR-CAP", "ENTRANCE-SIDE-DOOR"
+
+
+def test_a_plan_too_near_the_cap_to_call_is_read_again_as_a_red_one_is() -> None:
+    lot = _Lot()
+    assert qf._strip_held_near_cap(_yellow(NEAR), lot) and qf._strip_held_near_cap(_yellow(NEAR, DOOR), lot)
+    # A note below the yellow line is not what holds it; any other hold is.
+    assert qf._strip_held_near_cap(_yellow(NEAR, "EDGE-SAG"), lot)
+    assert not qf._strip_held_near_cap(_yellow(NEAR, "RESOURCE-PERMIT"), lot)
+    assert not qf._strip_held_near_cap(_yellow(DOOR), lot)
+    assert not qf._strip_held_near_cap(_yellow(NEAR, strip=0.0), lot)
+    assert not qf._strip_held_near_cap(_yellow(NEAR, binds_set=True), lot)
+    for facts in (_Facts(strip_waived=True), _Facts(strip_drawn=True), _Facts(stalls_assigned=True)):
+        assert not qf._strip_held_near_cap(_yellow(NEAR), _Lot(facts))
+
+
+def test_only_a_green_plan_that_keeps_the_strip_takes_its_place(monkeypatch) -> None:
+    """1N1E33BA  -06300, 2026-12-23: its first plan went from RED to YELLOW, and
+    the second look that had found its GREEN plan was not taken any more."""
+    got = [_yellow(NEAR, DOOR) for _ in range(3)]
+    for s in got:
+        s.facts = _Facts()
+    answers = [_yellow(), _yellow(), _yellow(DOOR)]
+    for a, colour in zip(answers, (fp.Colour.green, fp.Colour.green, fp.Colour.yellow)):
+        a.signed.colour = colour
+    monkeypatch.setattr(qf, "strip_drawn_clear", lambda a, lot, rules: a is not answers[1])
+    seen = []
+
+    def again(marked, some):
+        seen.append((marked.facts.strip_drawn, marked.facts.strip_waived, list(some)))
+        return answers
+
+    out = qf.strip_held_checked(_Lot(), ["d0", "d1", "d2"], got, again=again, stated=lambda s: 6.0)
+    assert out[0] is answers[0] and out[1] is got[1] and out[2] is got[2]
+    assert seen == [(True, False, ["d0", "d1", "d2"])]
