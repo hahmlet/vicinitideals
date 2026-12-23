@@ -222,7 +222,24 @@ def _build_phase_plan(
     phases.append(PhaseSpec(PeriodType.stabilized, stabilized_months))
     phases.append(PhaseSpec(PeriodType.exit, 1))
     effective_milestone_dates = milestone_dates if milestone_dates else inputs.milestone_dates
-    return _apply_milestone_phase_overrides(phases, effective_milestone_dates)
+    return _sale_closes_the_hold(_apply_milestone_phase_overrides(phases, effective_milestone_dates))
+
+
+def _sale_closes_the_hold(phases: list[PhaseSpec]) -> list[PhaseSpec]:
+    """The sale happens at the end of the hold's last month (FOLLOWUPS 324
+    ruling 2, Steph 12-22: a ten-year hold is exactly ten years). The exit
+    period is that last month: it operates, pays and sells. It is carved out
+    of the stabilized months, so the hold (hold_term_years, or stabilization
+    to the divestment date) is the months that operate, with no month added
+    after it. A stabilized phase of one month keeps its month."""
+    out = list(phases)
+    for i in range(1, len(out)):
+        if out[i].period_type != PeriodType.exit:
+            continue
+        before = out[i - 1]
+        if before.period_type == PeriodType.stabilized and before.months > 1:
+            out[i - 1] = PhaseSpec(before.period_type, before.months - 1)
+    return out
 
 
 def _apply_milestone_phase_overrides(
@@ -650,6 +667,15 @@ def _phase_is_operational(period_type: PeriodType) -> bool:
     }
 
 
+def _growth_months(period: int) -> int:
+    """Months of yearly growth in calendar month ``period`` (0 = the closing
+    month). The closing month and month 1 carry today's prices, the
+    offering memorandum's; growth starts after the first month, so month 2
+    is one month grown and month 13 a full year (FOLLOWUPS 324 ruling 4,
+    Steph 12-22: "month 1 equals the OM")."""
+    return max(0, int(period) - 1)
+
+
 def _growth_factor(rate_pct_annual: Any, period: int) -> Decimal:
     rate = _percent(rate_pct_annual)
     if rate <= ZERO or period <= 0:
@@ -682,20 +708,23 @@ def _loan_pre_op_months(module: object, capital_modules: list, phases: list) -> 
     start_rank = _APS_TO_RANK.get(start, 0)
     # End-exclusive: derived from Exit Vehicle (supersedes active_phase_end).
     end_rank = _resolve_active_end_rank(module, capital_modules)
-    return sum(
+    months = sum(
         p.months for p in phases
         if p.period_type in _CONSTRUCTION_PERIOD_TYPES
         and start_rank <= _PERIOD_TYPE_RANK.get(p.period_type, 99) < end_rank
     )
+    # The closing month carries no loan payment (FOLLOWUPS 324 ruling 1), so
+    # it is not a month of interest to pre-fund either.
+    return max(0, months - _closing_months(module, phases))
 
 
-def _loan_start_abs_month(module: object, phases: list) -> int:
-    """Absolute cashflow month index when this loan becomes active.
+def _loan_fund_abs_month(module: object, phases: list) -> int:
+    """Absolute cashflow month index when this loan funds.
 
     Mirrors _loan_pre_op_months: sums months for all phases whose rank is
-    strictly below the module's active_phase_start rank.  This gives the
-    offset needed to convert an absolute cashflow month to a loan-relative
-    month for carry schedule lookups.
+    strictly below the module's active_phase_start rank. A tax escrow's
+    release month counts from here; the payment calendar (and the pre-funded
+    interest sized to it) starts at _loan_start_abs_month.
     """
     start = str(getattr(module, "active_phase_start", "") or "")
     start_rank = _APS_TO_RANK.get(start, 0)
@@ -703,3 +732,27 @@ def _loan_start_abs_month(module: object, phases: list) -> int:
         p.months for p in phases
         if _PERIOD_TYPE_RANK.get(p.period_type, 99) < start_rank
     )
+
+
+def _loan_start_abs_month(module: object, phases: list) -> int:
+    """Absolute cashflow month of the loan's first loan month: the offset
+    that converts an absolute cashflow month to a loan-relative month for
+    the payment calendar (carry schedule, payments, yearly fees, payoff).
+
+    A loan that funds at closing makes its first payment one month later
+    (FOLLOWUPS 324 ruling 1, Steph 12-22): the closing month earns no rent
+    and pays no loan, so such a loan's month 0 is the month after closing.
+    A loan that funds later (a takeout at stabilization) funds at the start
+    of a month that operates, and pays at its end, as before.
+    """
+    fund = _loan_fund_abs_month(module, phases)
+    if fund == 0 and phases and phases[0].period_type == PeriodType.acquisition:
+        return int(phases[0].months)
+    return fund
+
+
+def _closing_months(module: object, phases: list) -> int:
+    """The months between a loan's funding and its first loan month: the
+    closing month, for a loan that funds at closing (FOLLOWUPS 324 ruling
+    1); zero for a loan that funds later."""
+    return _loan_start_abs_month(module, phases) - _loan_fund_abs_month(module, phases)

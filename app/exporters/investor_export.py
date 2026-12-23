@@ -2751,10 +2751,11 @@ def _build_uw_proforma(ws, registry: CellRegistry, ctx: dict) -> None:
                 slug_map=opex_slug_map,
                 items_by_project=_expense_lines_by_project,
                 get_label=lambda ln: ln.label or "Operating Expense",
-                # Grown to the stabilized month, as the engine charges it.
+                # Grown to the stabilized month, as the engine charges it
+                # (growth starts after month 1: FOLLOWUPS 324 ruling 4).
                 get_y1_formula=lambda slug, project: (
                     f"=s_opex_{slug}_annual*(1+s_opex_{slug}_escalation_pct)"
-                    f"^({_stab_cell(project)}/12)"),
+                    f"^(MAX({_stab_cell(project)}-1,0)/12)"),
                 get_yn_formula=lambda slug, pc, r: f"={pc}{r}*(1+s_opex_{slug}_escalation_pct)",
                 # Negative lines count too (a Gap Adjustment lowers expenses).
                 # The engine ignores expense lines when the NOI is typed in.
@@ -2800,10 +2801,11 @@ def _build_uw_proforma(ws, registry: CellRegistry, ctx: dict) -> None:
                 slug_map=rev_slug_map,
                 items_by_project=_streams_by_project,
                 get_label=lambda s: s.label or "Income Stream",
-                # Grown to the stabilized month, as the engine earns it.
+                # Grown to the stabilized month, as the engine earns it
+                # (growth starts after month 1: FOLLOWUPS 324 ruling 4).
                 get_y1_formula=lambda slug, project: (
                     f"=s_rev_{slug}_y1_monthly*12*(1+s_rev_{slug}_escalation_pct)"
-                    f"^({_stab_cell(project)}/12)"),
+                    f"^(MAX({_stab_cell(project)}-1,0)/12)"),
                 get_yn_formula=lambda slug, pc, r: f"={pc}{r}*(1+s_rev_{slug}_escalation_pct)",
                 filter_fn=lambda s: (
                     _coerce_decimal(s.amount_per_unit_monthly or 0) != 0

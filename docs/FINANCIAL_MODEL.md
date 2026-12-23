@@ -931,6 +931,26 @@ straight-line seller notes use the same keys.
 defaults) is never routed through `loan_schedule` — it keeps the monthly
 PMT path above, so existing deals do not move.
 
+**The first payment a month after closing (FOLLOWUPS 324 ruling 1, Steph
+12-22).** The closing month (period 0) earns no rent and pays no loan: no
+scheduled payment and no yearly fee falls in it, and nothing builds up on a
+loan paid from leftover cash. A loan that funds at closing counts its loan
+months from the month after (`_loan_start_abs_month` = 1; its funding month,
+`_loan_fund_abs_month`, stays 0 and still sets the tax escrow's release
+month). So 84 months of interest only are payments 1–84, a semi-annual
+coupon falls in months 6, 12, …, and loan year 1 is months 1–12, paired with
+months 1–12 of NOI. Pre-funded construction interest (an interest reserve,
+capitalized interest) is sized on the same calendar: the closing month is
+not a month of interest (`_loan_pre_op_months` less `_closing_months`), so a
+loan pre-funded to lease-up on a six-month build raises six months, not
+seven, and its yearly fees in the budget cover the same months. A
+conversion or replacement at loan month N falls in month N + 1. A loan that funds
+later (a takeout at stabilization) funds at the start of an operating month
+and pays at its end, as before. Before, the closing month carried a full
+payment: the operating reserve held at closing came out short by exactly it
+(Driftwood $116,336 target, $99,670 held) and year 1 paired 11 months of NOI
+with 12 payments.
+
 **Math.** Interest accrues monthly at `rate/12` on the outstanding balance
 and is paid at the end of each interest interval, counted from the loan's
 first month (semi-annual → loan months 5, 11, 17 …). Principal intervals
@@ -3505,7 +3525,7 @@ This feeds the `max(OpEx, DS)` computation in the operating reserve (§3.1).
 Each month in the cash flow loop, for each expense line active in the current phase:
 
 ```
-line_growth = (1 + escalation_rate)^(period/12)
+line_growth = (1 + escalation_rate)^(max(period − 1, 0)/12)
 line_base = (annual_amount / 12) × line_growth
 
 if phase is lease_up and line.scale_with_lease_up:
@@ -3514,6 +3534,18 @@ if phase is lease_up and line.scale_with_lease_up:
 else:
     line_amount = line_base
 ```
+
+**Growth starts after month 1 (FOLLOWUPS 324 ruling 4, Steph 12-22).** Period 0 is
+the closing month and month 1 the first month after it; both carry today's
+prices, the offering memorandum's, and growth starts after month 1 (month 2
+is one month grown, month 13 a full year): `_growth_months(period) =
+max(period − 1, 0)` in `cashflow_compile.py`, used for rents, expense lines,
+the legacy expense scalars, the replacement reserve, the lender's NOI
+adjustments, the affordable-unit test year and the renovation capture and
+loss-to-lease catch-up years. Before, month 1 was already one month of 3%
+above the OM (about 0.25%). The Excel Pro Forma's Y1 grows each line by
+`(1+esc)^(MAX(stab_month−1,0)/12)` to match. NOI mode is unchanged (already
+anchored at the first stabilized month).
 
 **Why `scale_with_lease_up` and `lease_up_floor_pct`?** Some expense lines (utilities, trash, leasing commissions) scale directly with occupancy — `scale_with_lease_up = True`, `lease_up_floor_pct = 0`. Others (property taxes, insurance, base salaries) are fixed — `scale_with_lease_up = False`, they stay at 100% regardless. Some are in between (maintenance at 50% minimum even when empty) — `scale_with_lease_up = True, lease_up_floor_pct = 0.5`.
 
@@ -4177,8 +4209,24 @@ investor export.
 
 **Calculation.**
 ```
-hold_months = sum(phase.months for phase in phases if phase.period_type != exit)
+hold_months = sum(phase.months for phase in phases) − 1   # the closing month is not held
 ```
+
+**The sale at the end of the hold's last month (FOLLOWUPS 324 ruling 2, Steph
+12-22).** A ten-year hold is exactly ten years: the closing month (period 0)
+and 120 operating months (periods 1–120), the last of them the exit period,
+which operates, pays its loans and sells. `_sale_closes_the_hold`
+(`cashflow_compile.py`) carves the exit month out of the stabilized phase
+(stabilized = hold − 1 months, the divestment date ends the last month), so
+the hold stays the user's setting (`hold_term_years`, or stabilization to
+the divestment date). The sale repays each loan's balance after that month's
+payment (`_loan_payoff_fractions`, the prepayment penalty), and a fee on all
+the bonds runs through it. Projection years (`yearly_cash.year_index`) put
+the closing month and months 1–12 in year 1, so the yearly tables, sponsor
+earnings, the replacement reserve account and a leftover-cash fee's years
+show ten years. Before, the timeline was closing + 120 operating months + a
+sale month that also operated and paid: 121 months of rent, the sale priced
+a month later, and an 11th, two-month year.
 
 **Engine source (refactor 2026-04-29).** Stabilized phase length comes from
 `_resolve_horizon_months(capital_modules, orm_milestones)` in
@@ -4856,7 +4904,7 @@ Without Pass 2, the engine can't derive phase durations from milestones.
 
 ### B.4 Divestment as a single-day event
 
-Divestment has `duration_days = 1` across all deal types. It represents the sale closing date — a point-in-time event, not a phase with duration. The cashflow engine uses `PhaseSpec(PeriodType.exit, 1)` for the exit phase regardless of the milestone's actual duration.
+Divestment has `duration_days = 1` across all deal types. It represents the sale closing date — a point-in-time event, not a phase with duration. The cashflow engine uses `PhaseSpec(PeriodType.exit, 1)` for the exit phase regardless of the milestone's actual duration: the hold's last month, which operates and ends with the sale (FOLLOWUPS 324 ruling 2; see Hold Period).
 
 On the Gantt, divestment gets a minimum display width of 30 days for visual presence (`_GANTT_DISPLAY_MINS`).
 

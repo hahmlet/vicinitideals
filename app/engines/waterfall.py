@@ -18,6 +18,7 @@ from app.models.capital import (
     WaterfallTier,
     WaterfallTierType,
 )
+from app.engines.yearly_cash import year_index
 from app.engines.equity_flows import (
     LEFTOVER_REPAID_EXIT_TYPES,
     LeftoverCashTerms,
@@ -1489,6 +1490,10 @@ def _accrue_current_period_obligations(
 ) -> None:
     for state in module_states:
         if state.leftover is not None:
+            # The closing month is no loan month: nothing builds up in it,
+            # as no scheduled loan pays in it (FOLLOWUPS 324 ruling 1).
+            if phase_name == "acquisition":
+                continue
             # Builds up whether or not the loan is "active" this phase:
             # the debt is owed until it is paid.
             before = state.accrued_interest_due
@@ -1571,7 +1576,7 @@ def _write_leftover_fee_results(
         paid = fees.get(state.module.id, {})
         years: dict[int, Decimal] = {}
         for period, amount in paid.items():
-            years[period // 12] = years.get(period // 12, ZERO) + amount
+            years[year_index(period)] = years.get(year_index(period), ZERO) + amount
         src["leftover_cash_fee_paid"] = {
             "label": state.leftover.fee.label,
             "total": str(_q(sum(paid.values(), ZERO)).quantize(Decimal("1"))),

@@ -191,9 +191,12 @@ from app.engines.cashflow_compile import (
     _coerce_milestone_date,
     _eligible_retirers,
     _growth_factor,
+    _growth_months,
     _is_expense_line_active,
     _is_stream_active,
     _loan_pre_op_months,
+    _loan_fund_abs_month,
+    _closing_months,
     _loan_start_abs_month,
     _manifest_unit_count,
     _milestone_dates_from_orm,
@@ -1251,8 +1254,9 @@ async def _compute_project_cashflow(
                     _pp_rate = _pp_src.get("interest_rate_pct") or _pp_carry.get("io_rate_pct")
                     _pp_amort = int(_pp_src.get("amort_term_years") or 30)
                     _pp_io = int((_pp_carry.get("io_period_months") or 0))
-                    # months active = total hold period
-                    _pp_months = sum(p.months for p in phases if p.period_type != PeriodType.exit)
+                    # Months paid by the sale: every month, the sale month
+                    # included (it operates and pays; FOLLOWUPS 324 ruling 2).
+                    _pp_months = sum(p.months for p in phases)
                     _pp_bal = _custom_payment_balance(
                         _pp_cm, phases, _pp_months - _loan_start_abs_month(_pp_cm, phases)
                     )
@@ -1363,10 +1367,9 @@ async def _compute_project_cashflow(
             # is seeded, its balance earns the input rate, paid into the
             # month's cash flow (a bond DSRF's earnings credited against debt
             # service). Not NOI and not debt service, so DSCR is untouched.
-            if (
-                _or_earn_rate > ZERO and _operating_reserve_seeded
-                and phase.period_type != PeriodType.exit
-            ):
+            # The sale month is the hold's last month and earns too
+            # (FOLLOWUPS 324 ruling 2).
+            if _or_earn_rate > ZERO and _operating_reserve_seeded:
                 _res_bal = min(max(cumulative_cash_flow, ZERO), _op_reserve_amount)
                 _res_earn = _q(_res_bal * _or_earn_rate / HUNDRED / Decimal("12"))
                 if _res_earn > ZERO:
@@ -1585,6 +1588,8 @@ async def _compute_project_cashflow(
             revenue=[_to_decimal(r.effective_gross_income) for r in cash_flow_rows],
             # Taken off each positive month as the waterfall does (250 leftover 4).
             am_fee_pct=_to_decimal(getattr(inputs, "asset_mgmt_fee_pct", None) or 0),
+            closing_index=(0 if cash_flow_rows and cash_flow_rows[0].period_type == PeriodType.acquisition
+                           else None),
         )
     )
 
@@ -3594,7 +3599,7 @@ def _release_tax_escrows(
         escrow = _read_tax_escrow(getattr(m, "source", None))
         row = _payoff_row(m, capital_modules, cash_flow_rows, phases)
         if escrow is not None and escrow.released_month is not None:
-            at = _loan_start_abs_month(m, phases) + escrow.released_month
+            at = _loan_fund_abs_month(m, phases) + escrow.released_month
             granted = next((r for r in cash_flow_rows if r.period >= at), row)
             if granted.period < row.period:
                 row = granted
@@ -3832,7 +3837,10 @@ def _release_cap_escrows(
             (_to_decimal(li.net_amount) for li in line_item_rows
              if li.label == label and li.period <= row.period), ZERO,
         ) + _prefunded_fee_amount(m, phases, only_label=_VR_ESCROW_LABEL)
-        loan_months = row.period - _loan_start_abs_month(m, phases)
+        # Paid off at the sale, the loan runs through the sale month, which
+        # pays (FOLLOWUPS 324 ruling 2): ten years are 120 loan months.
+        loan_months = (row.period - _loan_start_abs_month(m, phases)
+                       + (1 if row.period_type == PeriodType.exit else 0))
         renewals = terms.renewals_before(loan_months)
         caps_cost = _q(terms.replacement_cost(principal, loan_months))
         left = _q(paid_in - caps_cost)
@@ -4812,10 +4820,13 @@ def _loan_payoff_fractions(module, phases: list) -> tuple[Decimal, dict[str, flo
     principal = _to_decimal(src.get("amount"))
     if principal <= ZERO:
         return None
-    hold_months = sum(p.months for p in phases if p.period_type != PeriodType.exit)
+    # The sale month operates and pays (FOLLOWUPS 324 ruling 2): the sale
+    # repays the balance after that month's payment.
+    sale_at = sum(p.months for p in phases if p.period_type != PeriodType.exit)
+    hold_months = sum(p.months for p in phases)
     start_abs = _loan_start_abs_month(module, phases)
     months = max(0, hold_months - start_abs)
-    year_ends = range(12, hold_months, 12)
+    year_ends = range(12, sale_at, 12)
     if months == 0:
         return Decimal("1"), {str(p): 1.0 for p in year_ends}
     sched = _paid_schedule(module, phases, _build_milestone_month_map(phases), months, principal)
@@ -5346,7 +5357,7 @@ def _lender_noi_by_period(
         return noi_by_period
     monthly = adj / Decimal("12")
     rate = getattr(inputs, "expense_growth_rate_pct_annual", None)
-    return [n + monthly * _growth_factor(rate, p) for p, n in enumerate(noi_by_period)]
+    return [n + monthly * _growth_factor(rate, _growth_months(p)) for p, n in enumerate(noi_by_period)]
 
 
 def _loan_fees(module, *, permanent: bool = False) -> tuple:
@@ -5457,8 +5468,12 @@ def _all_loans_face(capital_modules: list, phases: list):
         if amount <= ZERO:
             continue
         end_rank = _resolve_active_end_rank(m, capital_modules)
+        # A loan repaid at the sale is outstanding through the sale month,
+        # which pays (FOLLOWUPS 324 ruling 2).
         end_abs = sum(
-            p.months for p in phases if _PERIOD_TYPE_RANK.get(p.period_type, 99) < end_rank
+            p.months for p in phases
+            if _PERIOD_TYPE_RANK.get(p.period_type, 99) < end_rank
+            or (end_rank >= _PERIOD_TYPE_RANK[PeriodType.exit] and p.period_type == PeriodType.exit)
         )
         windows.append((_loan_start_abs_month(m, phases), end_abs, amount))
 
@@ -5809,7 +5824,7 @@ def _write_refi_tests(
             first = len(noi_months) - 12
         noi = sum(noi_months[first:first + 12], ZERO)
         added_tax = (test.added_tax_annual or ZERO) * _growth_factor(
-            getattr(inputs, "expense_growth_rate_pct_annual", None), first,
+            getattr(inputs, "expense_growth_rate_pct_annual", None), _growth_months(first),
         )
         cap_default = _to_decimal(src.get("refi_cap_rate_pct") or inputs.exit_cap_rate_pct or 0)
         result = _run_refi_test(
@@ -6944,7 +6959,7 @@ async def _auto_size_debt_modules(
             )
             if _module_schedule
             # IR/CI carry: use the same month count the IR writeback uses
-            # (_loan_pre_op_months includes acquisition phase).  IO/PI carry
+            # (_loan_pre_op_months: from the loan's first payment month).  IO/PI carry
             # keeps _actual_build_months to avoid sizing a reserve for a loan
             # that pays cash DS from day 1.
             else (
@@ -7049,7 +7064,7 @@ async def _auto_size_debt_modules(
             )
             _lu_midpoint = _lu_start_period + Decimal(lease_up_months) / Decimal("2")
             _opex_growth = _growth_factor(
-                inputs.expense_growth_rate_pct_annual, int(_lu_midpoint)
+                inputs.expense_growth_rate_pct_annual, _growth_months(int(_lu_midpoint))
             )
             lease_up_income_offset = -_q(opex_monthly_pre * _opex_growth * Decimal(lease_up_months))
         else:
@@ -7638,7 +7653,9 @@ async def _auto_size_debt_modules(
                     _loan_start_abs_month(m, phases),
                 )
                 if _m_schedule
-                else constr_months_total
+                # The closing month pre-funds no interest (FOLLOWUPS 324
+                # ruling 1), as _loan_pre_op_months counts it for the sizer.
+                else max(0, constr_months_total - _closing_months(m, phases))
             )
             if _m_preop_months <= 0:
                 continue
@@ -8291,7 +8308,12 @@ def _compute_period(
     operating_expenses = ZERO
     capex_reserve = ZERO
     debt_service = (
-        construction_debt_monthly
+        ZERO
+        # The closing month pays no loan: the first payment is a month after
+        # closing (FOLLOWUPS 324 ruling 1). Scheduled loans start their
+        # calendar the month after (_loan_start_abs_month).
+        if phase.period_type == PeriodType.acquisition
+        else construction_debt_monthly
         if phase.period_type in _CONSTRUCTION_PERIOD_TYPES
         else operation_debt_monthly
     ) + schedule_debt_monthly
@@ -8349,7 +8371,7 @@ def _compute_period(
     else:
         for stream in streams:
             base_amount = _stream_base_amount(stream)
-            escalation_factor = _growth_factor(stream.escalation_rate_pct_annual, period)
+            escalation_factor = _growth_factor(stream.escalation_rate_pct_annual, _growth_months(period))
 
             active = _is_stream_active(stream, phase.period_type)
             if active:
@@ -8360,8 +8382,8 @@ def _compute_period(
                     _cap = LTL_CATCHUP_CAP_PCT / HUNDRED
                     _normal_rate = _percent(stream.escalation_rate_pct_annual)
                     _current = base_amount
-                    _years = period // 12
-                    _month_in_year = period % 12
+                    _years = _growth_months(period) // 12
+                    _month_in_year = _growth_months(period) % 12
                     for _yr in range(_years):
                         if _current < _catchup_target:
                             _increase = min(
@@ -8395,7 +8417,7 @@ def _compute_period(
                     PeriodType.lease_up, PeriodType.stabilized,
                 }:
                     # Discrete: look up capture_pct for the current year (1-indexed)
-                    _current_year = (period // 12) + 1
+                    _current_year = _growth_months(period) // 12 + 1  # yearly_cash.year_index
                     _cap_pct = Decimal("100")  # default to full capture
                     for entry in _capture_sched:
                         if int(entry.get("year", 0)) == _current_year:
@@ -8482,7 +8504,7 @@ def _compute_period(
                 )
             )
 
-        expense_growth = _growth_factor(inputs.expense_growth_rate_pct_annual, period)
+        expense_growth = _growth_factor(inputs.expense_growth_rate_pct_annual, _growth_months(period))
         units_operating = _operating_unit_count(inputs, phase.period_type)
 
         property_tax = _monthly_expense(inputs.property_tax_annual, expense_growth)
@@ -8497,7 +8519,7 @@ def _compute_period(
         )
         itemized_operating_expense = ZERO
         for expense_line in expense_lines:
-            line_growth = _growth_factor(expense_line.escalation_rate_pct_annual, period)
+            line_growth = _growth_factor(expense_line.escalation_rate_pct_annual, _growth_months(period))
             line_active = _is_expense_line_active(expense_line, phase.period_type)
             if line_active and is_percent_of_income(expense_line):
                 # A share of this month's income: it already carries the
@@ -9282,7 +9304,7 @@ async def _affordable_overlay(
             per_unit = (_to_decimal(stream.amount_per_unit_monthly)
                         if _to_decimal(stream.amount_per_unit_monthly) > ZERO
                         else _stream_base_amount(stream) / Decimal(s_units))
-            rent = _q(per_unit * _growth_factor(stream.escalation_rate_pct_annual, test_period))
+            rent = _q(per_unit * _growth_factor(stream.escalation_rate_pct_annual, _growth_months(test_period)))
             occ = _percent(getattr(stream, "stabilized_occupancy_pct", None), default=Decimal("95"))
             vacancy = _clamp(ONE - occ + _percent(getattr(stream, "bad_debt_pct", None))
                              + _percent(getattr(stream, "concessions_pct", None)), ZERO, ONE)
@@ -9297,13 +9319,13 @@ async def _affordable_overlay(
 
     tax_annual = _monthly_expense(
         inputs.property_tax_annual,
-        _growth_factor(inputs.expense_growth_rate_pct_annual, test_period)) * Decimal("12")
+        _growth_factor(inputs.expense_growth_rate_pct_annual, _growth_months(test_period))) * Decimal("12")
     for line in expense_lines:
         if is_property_tax_label(line.label) and _is_expense_line_active(line, PeriodType.stabilized):
             tax_annual += _monthly_expense(
-                line.annual_amount, _growth_factor(line.escalation_rate_pct_annual, test_period)
+                line.annual_amount, _growth_factor(line.escalation_rate_pct_annual, _growth_months(test_period))
             ) * Decimal("12")
-    exp_growth = _growth_factor(inputs.expense_growth_rate_pct_annual, test_period)
+    exp_growth = _growth_factor(inputs.expense_growth_rate_pct_annual, _growth_months(test_period))
 
     def _opt(v: Any) -> Decimal | None:
         return None if v in (None, "") else _to_decimal(v)
