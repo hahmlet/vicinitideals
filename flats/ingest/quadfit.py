@@ -262,6 +262,7 @@ from flats.ingest.flatter import (
     _drive_clear,
     _lane_in_from_street,
     _no_worse,
+    first_spot,
     flatter_checked,
 )
 from flats.ingest import (
@@ -2262,6 +2263,11 @@ class QuadfitLot:
     #: :func:`foundation_checked` takes at a plan that went RED after one was
     #: passed over (:mod:`flats.ingest.hose_yard`, FOLLOWUPS 329).
     hose_full_width: bool = True
+    #: Whether the search for flatter ground (:func:`flats.ingest.flatter.
+    #: flatter_checked`) may stand a plan elsewhere. Off on the second look
+    #: :func:`foundation_checked` takes at a plan it moved that is not GREEN
+    #: after the checks that follow (FOLLOWUPS 370).
+    flatter_ground: bool = True
     #: What the lot's shape says about the flag-lot fact its city's entry in
     #: ``flats/config/flag_lot.yaml`` names (:func:`flats.geom.flag_lot.shape_record`):
     #: the answer's kind, the test that settled it and, where measured, the
@@ -6210,6 +6216,10 @@ class Screened:
     #: (:mod:`flats.ingest.hose_yard`). A plan that ends RED is then read again
     #: with that placement allowed, held YELLOW for its court.
     hose_passed_over: bool = False
+    #: Whether :func:`flats.ingest.flatter.flatter_checked` stood this plan on
+    #: flatter ground. :func:`foundation_checked` then also reads the plan with
+    #: that search off, whole, where the moved one is not GREEN (FOLLOWUPS 370).
+    flat_moved: bool = False
     #: Whether :func:`drive_spot_checked` held this plan, or the first plan
     #: :func:`foundation_checked` was handed: what
     #: :func:`flats.ingest.drive_elsewhere.replaced` looks for.
@@ -13856,14 +13866,18 @@ def foundation_checked(
     held YELLOW for its drive's gap, is read again with that hold left for the
     end (:func:`gap_hold_waits`). A plan RED after all of that whose hose search
     passed over a spot a silent code's front yard only holds is read once more
-    with that spot allowed (:mod:`flats.ingest.hose_yard`; FOLLOWUPS 329). Each
-    answer is one plan's own.
+    with that spot allowed (:mod:`flats.ingest.hose_yard`; FOLLOWUPS 329). A
+    plan the search for flatter ground moved (:attr:`Screened.flat_moved`),
+    itself or at a placement tried above, that is not GREEN after all of that
+    is read once more with that search off (:func:`flats.ingest.flatter.
+    first_spot`; FOLLOWUPS 370). Each answer is one plan's own.
     """
     if terrain is None:
         return got
 
     slid: list[bool] = []
     doors: list[bool] = []
+    flattened: list[bool] = []
 
     def answered(design: Design, s: Screened, lot: QuadfitLot = lot) -> Screened:
         used: list[bool] = []
@@ -13958,6 +13972,7 @@ def foundation_checked(
 
         slid.extend(True for x in (s, *stood.values()) if getattr(x, "slid", False))
         doors.extend(True for x in stood.values() if getattr(x, "door_moved", False))
+        flattened.extend(True for x in (s, *stood.values()) if getattr(x, "flat_moved", False))
         answer = passed(answer, rows, street)
         if spare is not None and _colour_rank(answer) < _GREEN_RANK:
             kept = passed(*spare)
@@ -13971,7 +13986,9 @@ def foundation_checked(
     for design, s in zip(designs, got):
         slid.clear()
         doors.clear()
+        flattened.clear()
         answer = answered(design, s)
+        flat_moved = bool(flattened)
         if (getattr(s, "strip_moved", False) or slid) and _colour_rank(answer) < _GREEN_RANK:
             # The plan stood elsewhere for its planted strip and not GREEN
             # there: the plan as first drawn is read too, whole -- screened
@@ -14034,6 +14051,18 @@ def foundation_checked(
                 )
                 other = answered(design, first, here)
             answer = held_plan.better_of(answer, other)
+        if flat_moved and _colour_rank(answer) < _GREEN_RANK:
+            # Stood on flatter ground before the steps at its doors were read,
+            # and not GREEN there: the plan the screen finds with that search
+            # off is read too, whole, and kept where its colour is the better
+            # (FOLLOWUPS 370: 1S124AC00800, a back door 55.2 in up at the
+            # flatter spot, 35.9 in without the move).
+            here = first_spot(lot)
+            (first,) = _screen_lot_plain(
+                here, [design], rules=rules, policy=policy, relief=relief, step_deg=step_deg,
+                roads=roads, terrain=terrain,
+            )
+            answer = held_plan.better_of(answer, answered(design, first, here))
         if getattr(s, "drive_held", False) and not answer.drive_held:
             answer = dataclasses.replace(answer, drive_held=True)
         out.append(answer)

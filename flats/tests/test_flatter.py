@@ -24,10 +24,13 @@ from flats.encode.load import load_trusted  # noqa: E402
 from flats.fit import slope as slope_mod  # noqa: E402
 from flats.fit.slope import Terrain  # noqa: E402
 from flats.ingest import flatter, quadfit  # noqa: E402
+from flats.ingest import foundation_cap as fc  # noqa: E402
 from flats.ingest.quadfit import lot_from_row, screen_lot, with_steep  # noqa: E402
 from flats.score import relief, slack  # noqa: E402
 from flats.tests.dem import plane, write_dem  # noqa: E402
+from flats.tests.test_each_reading_302 import _red, green  # noqa: E402, F401 -- the fixture
 from flats.tests.test_fire import DESIGN, X0, Y0, bridge_row  # noqa: E402
+from flats.tests.test_passing_plan import _held  # noqa: E402
 
 pytestmark = pytest.mark.unit
 
@@ -210,3 +213,68 @@ def test_a_drive_across_ground_the_plan_may_not_use_is_not_clear(tmp_path, corpu
     assert flatter._drive_clear(s.drawing, s, street)
     blocked = dataclasses.replace(s.lot, carve=box(X0, Y0, X0 + WIDTH, Y0 + 30.0))
     assert not flatter._drive_clear(moved, dataclasses.replace(s, lot=blocked), street)
+
+
+# --- the plan read again without the move (FOLLOWUPS 370) ------------------
+
+
+def _again(monkeypatch, s, first):
+    """``foundation_checked`` on ``s``; the whole screen again answers
+    ``first``, noting whether the search for flatter ground was on."""
+    asked: list[bool] = []
+
+    def plain(lot, designs, **kw):
+        asked.append(lot.flatter_ground)
+        return [first]
+
+    monkeypatch.setattr(quadfit, "_screen_lot_plain", plain)
+    monkeypatch.setattr(quadfit, "_foundation_one", lambda lot, design, s, **kw: s)
+    monkeypatch.setattr(quadfit.passing_plan, "passing_spot", lambda x, **kw: x)
+    (out,) = quadfit.foundation_checked(
+        s.lot, [s.design], [s], rules=None, policy=None, relief=None, step_deg=30.0, roads=None, terrain=object(),
+    )
+    return out, asked
+
+
+def test_a_moved_plan_that_is_not_green_is_read_again_without_the_move(green, monkeypatch) -> None:  # noqa: F811
+    """1S124AC00800: RED on its back door's steps at the flatter spot, GREEN
+    with the search off."""
+    red = dataclasses.replace(_red(green), flat_moved=True)
+    held = _held(green, fc.NEAR_FLAG)
+    yellow = dataclasses.replace(held, flat_moved=True)
+    for moved, first, kept in ((red, green, green), (red, held, held), (yellow, green, green)):
+        out, asked = _again(monkeypatch, moved, first)
+        assert asked == [False] and out is kept
+
+
+def test_the_moved_plan_stands_where_the_first_is_no_better(green, monkeypatch) -> None:  # noqa: F811
+    held = _held(green, fc.NEAR_FLAG)
+    red = dataclasses.replace(_red(green), flat_moved=True)
+    moved = dataclasses.replace(held, flat_moved=True)
+    for s, first in ((red, _red(green)), (moved, _red(green)), (moved, held)):
+        out, asked = _again(monkeypatch, s, first)
+        assert asked == [False] and out is s
+
+
+def test_a_green_or_unmoved_plan_is_not_read_again(green, monkeypatch) -> None:  # noqa: F811
+    for s in (dataclasses.replace(green, flat_moved=True), _red(green), _held(green, fc.NEAR_FLAG)):
+        out, asked = _again(monkeypatch, s, green)
+        assert asked == [] and out is s
+
+
+def test_the_search_is_off_in_both_readings_of_the_lot(green) -> None:  # noqa: F811
+    lot = dataclasses.replace(green.lot, second=dataclasses.replace(green.lot, second=None))
+    got = flatter.first_spot(lot)
+    assert not got.flatter_ground and not got.second.flatter_ground
+    assert lot.flatter_ground and flatter.first_spot(green.lot).second is None
+
+
+def test_the_search_moves_and_marks_a_plan_only_where_it_is_on(tmp_path, corpus, policies, monkeypatch) -> None:
+    off_transit(monkeypatch)
+    t = terrain(tmp_path, front_hill)
+    lot = with_steep(lot_from_row(row(), corpus.layers), t)
+    kw = {"rules": corpus, "policy": policies[0], "relief": policies[1], "step_deg": 30.0, "terrain": t}
+    (moved,) = quadfit._screen_lot_plain(lot, [DESIGN], **kw)
+    (first,) = quadfit._screen_lot_plain(flatter.first_spot(lot), [DESIGN], **kw)
+    assert moved.flat_moved and not first.flat_moved
+    assert building_depth(moved) > building_depth(first)
