@@ -606,6 +606,9 @@ readings:
       pdx-gaps-1204 (2026-12-04): C.1 now held. quadplex_allowed in R20 to R2.5 carries a variant
       on pdx_shared_court_front, never answered True: a lot that touches a private road or drive
       (s4 street_kind_json) is left unanswered and held out of GREEN by name.
+      Sharedcourt-326 (2026-12-22): the lot is answered False too where no plat recorded since
+      2006-01-20 reaches the private way, or where a corner lot's front lot line (the shortest
+      street line, 33.910.030.txt#L543) is its public street (flats/config/shared_court.yaml).
     fingerprint: 365f93e46629d0a2
   "33.110.280.txt#33.110.280":
     queue: missed
@@ -741,6 +744,8 @@ readings:
       pdx-gaps-1204 (2026-12-04): C.1 now held on pdx_shared_court_front, a quadplex_allowed
       variant in RM1 to RM4, RX and CI1 (33.150.200), never answered True; a lot that touches a
       private road or drive is held out of GREEN by name.
+      Sharedcourt-326 (2026-12-22): unless no plat recorded since 2006-01-20 reaches the private
+      way, or a corner lot's front lot line is its public street (flats/config/shared_court.yaml).
     fingerprint: cb5603bb1a555b81
   "33.120.211.txt#33.120.211":
     queue: condition
@@ -6156,6 +6161,13 @@ code:
     # numbers off their text ("418.020 33.Map Symbol", "constraintsWhen");
     # the plain extraction reads in order (pdx-drift, 2026-11-09).
     extraction: plain
+  # Rights-of-way in a land division. Read for one street, the shared court
+  # (C.3.c: a dead end of 150 ft at most, a private street in a tract;
+  # FOLLOWUPS 326). Layout prints its lists a screen's width off their text.
+  - id: "33.654"
+    url: https://www.portland.gov/sites/default/files/code/654-rights-of-way.pdf
+    title: Chapter 33.654 Rights-of-Way
+    extraction: plain
   - id: "33.610"
     url: https://www.portland.gov/sites/default/files/code/610-rf-r2.5-lots.pdf
     title: Chapter 33.610 Lots in the RF through R2.5 Zones
@@ -7378,6 +7390,9 @@ zones:
         # the fact is never answered True: a lot that touches a private road
         # or drive is left unanswered and held out of GREEN by name, every
         # other lot answered False (flats.ingest.quadfit.observed_shared_court_front).
+        # FOLLOWUPS 326 (2026-12-22): a private way is ruled out where no plat
+        # since 2006-01-20 reaches it, or where a corner lot's front (its
+        # shortest street line) is the public street (flats/config/shared_court.yaml).
         # The pairs below keep each rule apart from the overlay's so no two
         # variants tie (an equal tie routes the lot to UNKNOWN).
         - value: false
@@ -7594,6 +7609,9 @@ zones:
         # the fact is never answered True: a lot that touches a private road
         # or drive is left unanswered and held out of GREEN by name, every
         # other lot answered False (flats.ingest.quadfit.observed_shared_court_front).
+        # FOLLOWUPS 326 (2026-12-22): a private way is ruled out where no plat
+        # since 2006-01-20 reaches it, or where a corner lot's front (its
+        # shortest street line) is the public street (flats/config/shared_court.yaml).
         # The pairs below keep each rule apart from the overlay's so no two
         # variants tie (an equal tie routes the lot to UNKNOWN).
         - value: false
@@ -7807,6 +7825,9 @@ zones:
         # the fact is never answered True: a lot that touches a private road
         # or drive is left unanswered and held out of GREEN by name, every
         # other lot answered False (flats.ingest.quadfit.observed_shared_court_front).
+        # FOLLOWUPS 326 (2026-12-22): a private way is ruled out where no plat
+        # since 2006-01-20 reaches it, or where a corner lot's front (its
+        # shortest street line) is the public street (flats/config/shared_court.yaml).
         # The pairs below keep each rule apart from the overlay's so no two
         # variants tie (an equal tie routes the lot to UNKNOWN).
         - value: false
@@ -8136,6 +8157,9 @@ zones:
         # the fact is never answered True: a lot that touches a private road
         # or drive is left unanswered and held out of GREEN by name, every
         # other lot answered False (flats.ingest.quadfit.observed_shared_court_front).
+        # FOLLOWUPS 326 (2026-12-22): a private way is ruled out where no plat
+        # since 2006-01-20 reaches it, or where a corner lot's front (its
+        # shortest street line) is the public street (flats/config/shared_court.yaml).
         # The pairs below keep each rule apart from the overlay's so no two
         # variants tie (an equal tie routes the lot to UNKNOWN).
         - value: false
@@ -8427,6 +8451,9 @@ zones:
         # the fact is never answered True: a lot that touches a private road
         # or drive is left unanswered and held out of GREEN by name, every
         # other lot answered False (flats.ingest.quadfit.observed_shared_court_front).
+        # FOLLOWUPS 326 (2026-12-22): a private way is ruled out where no plat
+        # since 2006-01-20 reaches it, or where a corner lot's front (its
+        # shortest street line) is the public street (flats/config/shared_court.yaml).
         # The pairs below keep each rule apart from the overlay's so no two
         # variants tie (an equal tie routes the lot to UNKNOWN).
         - value: false

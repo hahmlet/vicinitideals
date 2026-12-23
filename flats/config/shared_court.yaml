@@ -1,0 +1,42 @@
+# Which private ways can be a shared court (FOLLOWUPS 326, 2026-12-22). Read by
+# flats/geom/shared_court.py (the geometry) and flats/ingest/shared_court.py
+# (the land division maps and the bridge).
+#
+# A shared court is a street built as one paved space for cars, people and
+# bicycles. Portland allows no fourplex on a lot whose FRONT lot line is on one
+# (33.110.263.C.1, 33.120.282.C.1), and no map marks one. Two readings rule a
+# private way out:
+#
+# 1. No land division since the shared court existed. Ordinance 179845,
+#    effective January 20, 2006, made "a new definition for the 'shared court'
+#    concept" (amended/ord179845.txt#L2364): "They must be in a tract"
+#    (#L2345-L2349), a dead-end private street (33.654.txt#L338, #L492-L497).
+#    The built examples it could show were condominiums (#L2366-L2368), which
+#    have no such tract. A tract is made by a land division
+#    (33.910.030.txt#L1047), so a private way no plat recorded since then
+#    touches is an older private street or driveway, not a shared court.
+# 2. The front lot line is not on it. On a corner lot the front lot line is the
+#    shortest street line (33.910.030, Lot Line). Where that is plainly the
+#    public street, the housing limit does not reach the lot, whatever the
+#    private way is.
+#
+# The first is a COORDINATOR CALL (rulings.yaml
+# 2026-12-22-shared-court-needs-a-plat-since-2006); the second is the code's
+# own words.
+places:
+  or/multnomah/portland:
+    # The county surveyor numbers a partition plat by its year ("PN2006-089")
+    # and a subdivision plat by its book and page ("PL1284-066"), and the books
+    # run in time order. Book 1270's last survey is dated 2005-08-26, book
+    # 1271's 2005-10-26 and book 1272's 2006-01-10, so every book after 1270 is
+    # taken as "since": some months of plats from before the ordinance are held.
+    first_partition_year: 2006
+    last_book_before: 1270
+    plats: data/flats/shared_court/2026-12-22/plats.parquet
+    effective: "or/multnomah/portland/amended/ord179845.txt#L4-L8"
+    new_concept: "or/multnomah/portland/amended/ord179845.txt#L2364"
+    in_a_tract: "or/multnomah/portland/amended/ord179845.txt#L2345-L2349"
+    still_in_a_tract: "or/multnomah/portland/33.654.txt#L338,L492-L497,L516-L519"
+    tract: "or/multnomah/portland/33.910/33.910.030.txt#L1047-L1050"
+    court: "or/multnomah/portland/33.910/33.910.030.txt#L1003-L1009"
+    front_line: "or/multnomah/portland/33.910/33.910.030.txt#L540-L546"

@@ -152,7 +152,7 @@ from flats.geom.corner import (
     two_streets,
 )
 from flats.geom import corner_radius, dedication, row_width
-from flats.geom import private_street
+from flats.geom import private_street, shared_court
 from flats.geom import springwater
 from flats.geom import pdx_plan_parking
 from flats.geom import pdx_plan_rules
@@ -262,6 +262,7 @@ from flats.ingest.flatter import (
 )
 from flats.ingest import court_spot, door_spot, each_reading, load_rows, passing_plan, pdx_behind, porch, side_drive, stair_slide
 from flats.ingest.normalize import zone_for
+from flats.ingest.shared_court import with_ruled_out
 from flats.ingest.turned import turned_checked
 from flats.ingest.wall_openings import wall_opening_gap, wall_openings_checked
 from flats.rules.conditions import (
@@ -1097,7 +1098,8 @@ def observed_facts(
       the street frontage as a third test where the definition turns on it.
     * ``pdx_shared_court_front`` -- Portland's R20 to R2.5, RM1 to RM4, RX
       and CI1 lots only (:data:`SHARED_COURT_ZONES`): False where no street
-      line of the lot is one only a private road or drive makes, never True
+      line of the lot is one only a private road or drive makes, or the
+      bridge ruled the private way out as a court on its front, never True
       (:func:`observed_shared_court_front`). Only with edges.
     * a fact the lot's own map code settles -- an alias ruling's
       ``observes`` (Fairview's ``FLX`` is the VC flex area, so
@@ -3158,15 +3160,19 @@ def observed_shared_court_front(
     """``{SHARED_COURT_FACT: False}`` on a Portland lot of the listed zones
     none of whose street lines s4 drew from a private road or an unnamed
     drive (``street_kind_json`` ``drive``, ``drive_on_lot``,
-    ``drive_off_lot``: RLIS TYPE 1700 / 1800), else nothing.
+    ``drive_off_lot``: RLIS TYPE 1700 / 1800), or whose private lines the
+    bridge ruled out (:data:`flats.geom.shared_court.ROW_KEY`, FOLLOWUPS
+    326), else nothing.
 
     A shared court in private ownership is a private way, so a lot that
-    touches none is not on one. A lot that touches one may be: its front lot
-    line (33.910.030, the shortest street line on a corner, both on a
-    through lot) could lie on the court, and telling a shared court from
-    another private drive is a reading of the paving no layer holds, so the
-    fact is left unanswered and the lot held out of GREEN by name. Never
-    True. A shared court dedicated as a PUBLIC street is not seen (no layer
+    touches none is not on one. A lot that touches one is ruled out two
+    ways: no land division since shared courts were written into the code
+    reaches the way (a court lies in a tract, and a land division makes a
+    tract), or the lot is a plain corner whose front lot line (33.910.030,
+    the shortest street line) is its public street. A lot neither reaches,
+    and a row the bridge did not read, is left unanswered and held out of
+    GREEN by name: telling a court from another private drive is a reading
+    of the paving no layer holds. Never True. A shared court dedicated as a PUBLIC street is not seen (no layer
     marks one); that reading rests on the rule's own purpose, courtyard
     housing in a project's own tract (33.110.263.A). A row with no kinds is
     read as s4 read it, with no drive, as :func:`drive_reading` reads it
@@ -3175,7 +3181,8 @@ def observed_shared_court_front(
     if layer_id != SHARED_COURT_LAYER or str(zone) not in SHARED_COURT_ZONES:
         return {}
     if any(k in DRIVE_STREET_KINDS for k in _street_kinds(row) or []):
-        return {}
+        if row.get(shared_court.ROW_KEY) not in shared_court.RULED_OUT:
+            return {}
     return {SHARED_COURT_FACT: False}
 
 
@@ -19488,6 +19495,9 @@ def run(
     tracted = with_private_street(rows, fabric)
     if tracted:
         log(f"bridge: a street line on a private lot (a tract) read on {tracted:,} lots")
+    courts = with_ruled_out(rows, fabric, _layer_id)
+    if any(courts.values()):
+        log(f"bridge: a private way ruled out as a shared court on the front: {courts}")
     if owned:
         log(f"bridge: {owned:,} housing-authority lots held yellow")
     named = with_street_names(rows, sources, log)
