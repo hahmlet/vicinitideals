@@ -15750,6 +15750,7 @@ def _front_max_searched(
             default=0.0,
         )
     reach = float(cap) + strip + FRONT_MAX_DRAWN_TOL_FT + 2.0
+    site = side_drive.Site(s)
     for angle in _flatter_angles(s, fitter)[:FRONT_MAX_ANGLES]:
         at = dataclasses.replace(s, fit=dataclasses.replace(s.fit, angle_deg=angle))
         listing: list[Any] = []
@@ -15763,7 +15764,7 @@ def _front_max_searched(
             drawn = drawing_for(at, fitter, where=where)
             if not drawn or not drawn.get("fits") or drawn.get("tight"):
                 continue
-            sound = side_drive.with_way_in(drawn, at, street)
+            sound = side_drive.with_way_in(drawn, at, street, site)
             if sound is None:
                 continue
             cand = _redrawn(s, sound, policy=policy, relief=relief)
@@ -16305,7 +16306,9 @@ def fire_checked(
         ring = (drawing or {}).get("building")
         if not ((drawing or {}).get("fits") and ring and len(ring) >= 4 and lot.lot_geom is not None and streets):
             return None
-        return fire.route_ft(Polygon(ring), lot.lot_geom, streets, offset)
+        return fire.route_ft(
+            Polygon(ring), lot.lot_geom, streets, offset, lot.searches.hose(lot.lot_geom, streets)
+        )
 
     route = measure(s.drawing)
     # The code's 150 ft plus the 5 ft allowed for the cautious hose start
@@ -16819,7 +16822,7 @@ def _wide_road_read(
     building = Polygon(ring)
 
     def route(offset: Any) -> float | None:
-        return fire.route_ft(building, lot.lot_geom, streets, offset)
+        return fire.route_ft(building, lot.lot_geom, streets, offset, lot.searches.hose(lot.lot_geom, streets))
 
     if reaches:
         # Does the code's reading rest on a state highway along a wide-road
@@ -17520,7 +17523,8 @@ def _court_drawn(
     gap = design.parking.building_gap_ft
     if (stated := got.get("parking_building_buffer_ft")) is not None:
         gap = max(gap, float(stated))
-    return draw(
+    return here.searches.drawn(
+        draw,
         fitter,
         fit,
         width_ft=design.footprint.width_ft,
@@ -18435,7 +18439,8 @@ def drawing_for(
         )
         if beside is None or beyond is None or math.isinf(beyond):
             return None
-        got = draw(
+        got = s.lot.searches.drawn(
+            draw,
             fitter,
             s.fit,
             width_ft=s.design.footprint.width_ft,
@@ -18463,7 +18468,7 @@ def drawing_for(
             stair_lot=stair_lot_of(s),
             across_sweep=across_sweep,
         )
-        return None if got is None else got.to_json(s.envelope.geom if s.envelope else None)
+        return None if got is None else got.to_json(s.envelope.geom if s.envelope else None, s.lot.searches.outline)
     if s.fit.column:
         got = side_column(s.design, s.rules, alley)
         court = got[0] if got is not None else 0.0
@@ -18495,7 +18500,8 @@ def drawing_for(
         # up to half that yard too deep and found no spot (1S1E29BB12300).
         lot_width_ft=s.lot.facts.lot_width_ft,
     )
-    got = draw(
+    got = s.lot.searches.drawn(
+        draw,
         fitter,
         s.fit,
         width_ft=s.design.footprint.width_ft,
@@ -18524,7 +18530,7 @@ def drawing_for(
     )
     if got is None:
         return None
-    return got.to_json(s.envelope.geom if s.envelope else None)
+    return got.to_json(s.envelope.geom if s.envelope else None, s.lot.searches.outline)
 
 
 #: The most risers a unit is read at for the yards it keeps: above it a
