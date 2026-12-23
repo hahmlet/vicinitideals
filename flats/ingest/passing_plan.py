@@ -33,6 +33,13 @@ doors do read clear (:func:`flats.ingest.foundation_cap.clear_of`). Every
 check after it runs on the new spot as on any other, and the six-step cap
 and the steps' room are worked on the answer as always.
 
+A plan YELLOW because no placement was found that draws its drive's gap to
+the side line (:attr:`flats.ingest.quadfit.Screened.gap_undrawn`) is searched
+the same way, for a spot that keeps the gap as drawn and whose doors read
+clear: the steps' room is kept whole or not at all, and a spot read door by
+door may hold both where the room kept for every door does not (FOLLOWUPS
+319).
+
 The new answer is taken only where it passes every check outright
 (:func:`passes_outright`: the signed reading, the map's colour, GREEN on
 triage and colour with no bind and no reason; the other reading holding
@@ -72,6 +79,13 @@ DOOR_HELD = frozenset({
 #: alongside a door's yellow: the spot searched is graded as any other.
 GRADE_HELD = frozenset({"CLOSER_LOOK_SLOPE", "SLOPE-GRADE"})
 SPOT_HELD = DOOR_HELD | GRADE_HELD
+#: What a plan whose drive's gap no placement draws is held on
+#: (:func:`flats.ingest.quadfit.driveway_lot_line_checked`): a reading of the
+#: spot too, for a plan marked ``gap_undrawn`` and no other.
+GAP_HELD = frozenset({
+    "CLOSER_LOOK_DRIVEWAY_LOT_LINE", "ACCESS-DRIVEWAY-LOT-LINE",
+    "CLOSER_LOOK_DRIVEWAY_SIDEWALK", "ACCESS-DRIVEWAY-SIDEWALK-TYPE",
+})
 #: A moved side-street drive on a lot whose streets are not all classed
 #: (:func:`flats.ingest.side_drive.rank_unread`): YELLOW, then measure.
 RANK_HELD = frozenset({"STREET_RANK_UNKNOWN", "ACCESS-STREET-RANK-UNKNOWN"})
@@ -96,6 +110,9 @@ SEARCH_RED = False
 #: Placements whose doors are read, at most, per listing: each read is one
 #: placement of the foundation model on the elevation model.
 KEEP_MAX = 40
+#: The same, for a plan searched for its drive's gap (:data:`GAP_HELD`), over
+#: every listing: only spots that keep the gap are read.
+GAP_KEEP_MAX = 80
 #: The row facts' key.
 KEY = "passing_plan"
 
@@ -107,15 +124,18 @@ class SpotPass:
     moved: int = 0
     #: The answer searched from is RED (:func:`red_on_doors`).
     red: bool = False
+    #: The answer searched from has its drive's gap undrawn
+    #: (:data:`GAP_HELD`): only a spot that keeps it as drawn is taken.
+    gap: bool = False
 
 
 _PASS: contextvars.ContextVar[SpotPass | None] = contextvars.ContextVar("passing_plan", default=None)
 
 
 @contextlib.contextmanager
-def spot_pass(*, red: bool = False) -> Iterator[SpotPass]:
+def spot_pass(*, red: bool = False, gap: bool = False) -> Iterator[SpotPass]:
     """Screen with :func:`spot_checked` switched on."""
-    got = SpotPass(red=red)
+    got = SpotPass(red=red, gap=gap)
     token = _PASS.set(got)
     try:
         yield got
@@ -133,13 +153,18 @@ def held(x: Any) -> frozenset[str]:
 def may_clear(s: Any) -> bool:
     """Whether ``s``'s map colour (the signed reading) is YELLOW only on what
     its doors' spot reads (:data:`SPOT_HELD`, at least one door reading
-    among it), with no bind; the other reading (the code as held, which
+    among it, or its drive's gap undrawn), with no bind; the other reading (the code as held, which
     also names rules not yet signed) neither red nor bound."""
     views = (s.screening, s.signed)
     if not s.drawing or any(fc._red(x) or x.binds for x in views):
         return False
     if s.signed.colour is flag_plan.Colour.green:
         return False
+    if getattr(s, "gap_undrawn", False):
+        # GREEN but for its drive's gap and its spot: a reason that leaves
+        # the map GREEN (a fact unread that only a note rests on) is no bar.
+        rest = tuple(f for f in s.signed.flags if f.code not in SPOT_HELD | GAP_HELD)
+        return flag_plan.colour((), rest, reg=flag_plan.registry()) is flag_plan.Colour.green
     on = held(s.signed)
     return bool(on & DOOR_HELD) and on <= SPOT_HELD
 
@@ -214,6 +239,21 @@ def passes_outright(s: Any, first: Any) -> bool:
     return held(x) <= held(before) - SPOT_HELD
 
 
+def gap_passes(s: Any, first: Any) -> bool:
+    """Whether ``s`` -- the plan of ``first``, whose drive's gap was undrawn,
+    at another spot -- is GREEN on the map there with the gap drawn, its steps
+    with room, failing nothing, and each reading holding nothing ``first``'s
+    did not besides its spot and its gap."""
+    if fc.stair_hits(s) or getattr(s, "gap_undrawn", False) or s.signed.colour is not flag_plan.Colour.green:
+        return False
+    if fc._red(s.screening) or fc._rank(s.screening) > fc._rank(first.screening):
+        return False
+    return not any(
+        x.binds or not held(x) <= held(before) - SPOT_HELD - GAP_HELD
+        for x, before in ((s.screening, first.screening), (s.signed, first.signed))
+    )
+
+
 def _ring(s: Any) -> Any:
     return (s.drawing or {}).get("building")
 
@@ -224,6 +264,7 @@ def passing_spot(
     again: Callable[[Any], Any],
     cap: Callable[[Any], Any],
     worse: Callable[[Any, Any], Any] | None = None,
+    bare: Any = None,
 ) -> Any:
     """``s`` -- :func:`flats.ingest.quadfit.foundation_checked`'s answer --
     or, where it is YELLOW only on its spot (:func:`may_clear`) or RED only
@@ -241,27 +282,57 @@ def passing_spot(
     stayed at the first spot, GREEN only until its doors were read, stand
     beside a moved reading whose drive needs the doubtful drive: the moved
     one was kept and capped, the other never met the cap (rel23 move read,
-    32E04DC01100, a false GREEN; fg-private-road-302)."""
-    if s.design.stairs is not None and s.design.stairs.spot:
+    32E04DC01100, a false GREEN; fg-private-road-302).
+
+    A plan searched for its drive's gap is searched with the steps' room its
+    design keeps and, where that finds nothing, with none kept (``bare``, the
+    design as it came): every door is read where the plan then stands."""
+    gap = bool(getattr(s, "gap_undrawn", False))
+    pinned = s.design.stairs is not None and bool(s.design.stairs.spot)
+    if pinned and not (gap and bare is not None):
         return s  # stood on one spot read door by door (stair_slide): no other is open to it
     red = red_on_doors(s)
     if not (red or may_clear(s)):
         return s
-    with spot_pass(red=red) as searched:
-        alt = again(s.design)
+    gap = gap and not red
+    designs = [] if pinned else [s.design]
+    if gap and bare is not None and s.design.stairs is not None:
+        designs.append(bare)
+    for design in designs:
+        cur = _another(s, design, red=red, gap=gap, again=again, cap=cap, worse=worse)
+        if cur is not None:
+            return cur
+    return s
+
+
+def _another(
+    s: Any,
+    design: Any,
+    *,
+    red: bool,
+    gap: bool,
+    again: Callable[[Any], Any],
+    cap: Callable[[Any], Any],
+    worse: Callable[[Any, Any], Any] | None,
+) -> Any | None:
+    """:func:`passing_spot`'s one search, on ``design``: the plan at another
+    spot where it may be taken, else None."""
+    with spot_pass(red=red, gap=gap) as searched:
+        alt = again(design)
     readings = tuple(alt) if isinstance(alt, (tuple, list)) else (alt,)
     if not searched.moved or not readings or any(a is None for a in readings):
-        return s
+        return None
     if len(readings) > 1 and worse is None:
-        return s  # two readings and no way to keep the worse: nothing is taken
+        return None  # two readings and no way to keep the worse: nothing is taken
     cur = cap(readings[0])
     for other in readings[1:]:
         assert worse is not None
         cur = worse(cur, cap(other))
     if _ring(cur) == _ring(s):
-        return s
-    if not passes_outright(cur, s) and not (red and opens_yellow(cur, s)):
-        return s
+        return None
+    passes = gap_passes(cur, s) if gap else passes_outright(cur, s)
+    if not passes and not (red and opens_yellow(cur, s)):
+        return None
     facts = dict(cur.foundation or {})
     facts[KEY] = {
         "state": "moved",
@@ -308,8 +379,23 @@ def spot_checked(
     # smaller: doors read clear there were red at the end, and the plan was
     # left where it stood (FOLLOWUPS 310, 1N128CD08400).
     inputs = q.cap_inputs(dataclasses.replace(s, screened_on=lot))
+    read: dict[Any, bool] = {}
 
     def keep(at: Any, drawn: dict[str, Any]) -> bool:
+        if not searched.gap:
+            return clear(at, drawn)
+        # The gap first, off the drawing alone; only then the doors, of so
+        # many placements, each once.
+        if not q.drive_gap_kept(at, drawn):
+            return False
+        key = (tuple(map(tuple, drawn["building"])), tuple(map(tuple, drawn.get("lane") or ())))
+        if key not in read:
+            if len(read) >= GAP_KEEP_MAX:
+                return False
+            read[key] = clear(at, drawn)
+        return read[key]
+
+    def clear(at: Any, drawn: dict[str, Any]) -> bool:
         # The plan as it would be kept there: on ``s``'s own fit (the shared
         # search keeps it) and with the drive drawn from THAT spot. Read
         # against the first spot's drive, the facts were cached under the
@@ -331,7 +417,8 @@ def spot_checked(
         return s
     moved = stood_elsewhere(
         s, lot, fitter, terrain, keep, rules=rules, policy=policy, relief=relief,
-        step_deg=step_deg, roads=roads, keep_max=KEEP_MAX, side_fed=searched.red,
+        step_deg=step_deg, roads=roads, keep_max=None if searched.gap else KEEP_MAX, side_fed=searched.red,
+        sweep=searched.gap, accept=(lambda b, c: q._still_passes(b, c, lot)) if searched.gap else None,
     )
     if moved is None:
         return s

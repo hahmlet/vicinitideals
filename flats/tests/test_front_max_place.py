@@ -1,0 +1,233 @@
+"""A miss of a settled maximum front setback is RED only where it is proven
+(FOLLOWUPS 323): the places tried at the owed street all failed, or the lot's
+shape leaves none (:mod:`flats.ingest.front_max_place`)."""
+
+from __future__ import annotations
+
+import dataclasses
+from types import SimpleNamespace
+
+import numpy as np
+import pytest
+from shapely.geometry import box
+
+from flats.ingest import front_max_place as fp
+from flats.ingest import quadfit
+from flats.score.flags import Colour
+from flats.score.screen import FRONT_MAX, TRANSIT_ELSE_ONE, TRANSIT_OR_DISTRICT_SETTLED, Triage
+from flats.score.slack import Verdict
+from flats.tests.test_round2_rulings import check, facts, rules, run
+
+pytestmark = pytest.mark.unit
+
+RM = {
+    "setback_front_max_ft": 20,
+    "setback_front_max_facade_pct": 50,
+    "setback_front_max_streets": TRANSIT_OR_DISTRICT_SETTLED,
+}
+CE = {**RM, "setback_front_max_ft": 10, "setback_front_max_streets": TRANSIT_ELSE_ONE}
+SOUTH = (0.0, 0.0, 200.0, 0.0)
+EAST = (200.0, 0.0, 200.0, 200.0)
+
+
+def _plan(env, rule=RM, *, stalls: int = 4):
+    """A pod 80 by 36 with a rear court, on the buildable area ``env``."""
+    parking = SimpleNamespace(parks=stalls > 0, stall_depth_ft=18.0, aisle_ft=24.0)
+    return SimpleNamespace(
+        rules=rules(**rule),
+        envelope=SimpleNamespace(geom=env, source="flats"),
+        design=SimpleNamespace(
+            footprint=SimpleNamespace(width_ft=80.0, depth_ft=36.0), parking=parking
+        ),
+        lot=SimpleNamespace(lot_geom=env, facts=SimpleNamespace(alley=None, corner=False)),
+        fit=SimpleNamespace(beside=False, column=False),
+    )
+
+
+@pytest.fixture(autouse=True)
+def _stalls(monkeypatch):
+    monkeypatch.setattr(fp, "court_across", lambda *a, **k: SimpleNamespace(stalls=4, stall_ft=9.0))
+
+
+def _owed(*lines, every: bool = True) -> fp.Owed:
+    return fp.Owed(tuple(np.array([[*x, 0.0]]) for x in lines), every, tuple(0.0 for _ in lines))
+
+
+def test_room_at_the_street_is_no_proof() -> None:
+    assert not fp.no_place(_plan(box(10, 10, 190, 190)), _owed(SOUTH))
+
+
+def test_ground_that_starts_past_the_maximum_is_proof() -> None:
+    # Buildable only 40 ft back; the maximum is 20 ft.
+    assert fp.no_place(_plan(box(10, 40, 190, 190)), _owed(SOUTH))
+
+
+def test_a_miss_inside_the_fits_tolerance_is_no_proof() -> None:
+    assert not fp.no_place(_plan(box(10, 21, 190, 190)), _owed(SOUTH))
+
+
+def test_two_owed_streets_need_one_place_near_both() -> None:
+    # Room at the corner itself, and with the corner's ground gone.
+    whole, cut = box(10, 10, 190, 190), box(10, 10, 190, 190).difference(box(90, 0, 200, 120))
+    both = _owed(SOUTH, EAST)
+    assert not fp.no_place(_plan(whole), both)
+    assert fp.no_place(_plan(cut), both)
+    # Either street alone is still met there.
+    assert not fp.no_place(_plan(cut), _owed(SOUTH, EAST, every=False))
+
+
+def test_no_ground_left_to_park_on_is_proof() -> None:
+    # 180 by 40 ft along the street: the building takes the depth, and beside
+    # it no two stalls and their aisle stand.
+    strip = box(60, 10, 150, 50)
+    assert fp.no_place(_plan(strip), _owed(SOUTH))
+    assert not fp.no_place(_plan(strip, stalls=0), _owed(SOUTH))
+    # The same strip with ground for the cars behind it.
+    assert not fp.no_place(_plan(strip), _owed(SOUTH), strip.union(box(60, 50, 150, 110)))
+
+
+def test_nothing_measured_is_no_proof() -> None:
+    assert not fp.no_place(_plan(box(10, 40, 190, 190)), None)
+
+
+# --- which streets the miss was read on ----------------------------------------
+
+
+def _chain(line):
+    return (SimpleNamespace(x1=line[0], y1=line[1], x2=line[2], y2=line[3], dedication_ft=5.0),)
+
+
+def _facts(**kw):
+    rows = ((True, 60.0, 60.0, 0.0), (True, 12.0, 12.0, 0.0))
+    return facts(front_max_streets=rows, front_max_tried=True, **kw)
+
+
+def test_only_the_settled_streets_are_owed() -> None:
+    chains = (_chain(SOUTH), _chain(EAST))
+    for rule in (RM, CE):
+        got = fp.owed_streets(
+            rules(**rule), _facts(front_max_reach=(True, False), front_max_settled=True), chains, strips=True
+        )
+        assert got is not None and len(got.streets) == 1 and got.every
+        assert got.streets[0].tolist() == [[*SOUTH, 5.0]]
+    assert fp.owed_streets(rules(**RM), _facts(front_max_reach=(False, False)), chains, strips=True) is None
+    assert fp.owed_streets(rules(**RM), _facts(front_max_reach=(True, True)), chains[:1], strips=True) is None
+
+
+# --- the answer -----------------------------------------------------------------
+
+
+@dataclasses.dataclass(frozen=True)
+class _S:
+    facts: object = dataclasses.field(default_factory=lambda: facts(front_max_settled=True))
+    rules: object = None
+    envelope: object = None
+    lot: object = None
+    screening: object = None
+    signed: object = None
+    design: object = dataclasses.field(default_factory=lambda: SimpleNamespace(key="pod"))
+    forms: object = None
+    front_max_proven: bool = False
+
+
+@pytest.mark.parametrize(
+    ("tried", "none", "red"),
+    [
+        (fp.Tried(), True, True),  # no place: proven
+        (fp.Tried(), False, False),  # nothing tried, and there is a place
+        (fp.Tried(failed=3), False, True),  # tried, every one failed
+        (fp.Tried(failed=3, stood=1), False, False),  # one held only by a question
+    ],
+)
+def test_a_miss_is_open_unless_proven(monkeypatch, tried, none, red) -> None:
+    monkeypatch.setattr(quadfit, "_front_max_failed", lambda s: True)
+    monkeypatch.setattr(quadfit, "_front_max_edges", lambda s: "edges")
+    monkeypatch.setattr(quadfit, "_front_max_chains", lambda e: ())
+    monkeypatch.setattr(fp, "owed_streets", lambda *a, **k: None)
+    monkeypatch.setattr(fp, "no_place", lambda *a, **k: none)
+    assert quadfit._front_max_proven(_S(), None, tried) is red
+    # Once proven, a later step that measures the drawing again keeps it.
+    assert quadfit._front_max_proven(_S(front_max_proven=True), None, tried)
+
+
+def _missed(rule, **kw):
+    lot = facts(
+        front_max_streets=((True, 60.0, 60.0, 0.0),), front_max_tried=True, front_max_reach=(True,),
+        front_max_settled=True, **kw,
+    )
+    got = run(lot, rules(**rule))
+    assert check(got, FRONT_MAX).verdict is Verdict.fails and got.colour is Colour.red
+    return got
+
+
+@pytest.mark.parametrize("rule", [RM, CE])
+def test_an_open_miss_is_yellow_never_green(rule) -> None:
+    red = _missed(rule)
+    got = quadfit.front_max_held(_S(screening=red, signed=red))
+    for x in (got.screening, got.signed):
+        assert x.colour is Colour.yellow and x.triage is Triage.unknown and not x.binds
+        assert check(x, FRONT_MAX) is None and FRONT_MAX in x.unchecked
+        assert fp.UNTRIED in {f.code for f in x.flags} and fp.REASON in x.reasons
+    # A proven miss, and a plan that failed something else too, stay RED.
+    proven = _S(screening=red, signed=red, front_max_proven=True)
+    assert quadfit.front_max_held(proven) is proven
+    # A street the code leaves in doubt is not this rule's.
+    doubt = _S(facts(front_max_settled=False), screening=red, signed=red)
+    assert quadfit.front_max_held(doubt) is doubt
+    other = dataclasses.replace(red, binds=(*red.binds, dataclasses.replace(red.binds[0], check="fit_ft")))
+    both = _S(screening=red, signed=other)
+    assert quadfit.front_max_held(both) is both
+
+
+def test_a_fail_at_the_spot_the_maximum_rules_out_does_not_keep_it_red() -> None:
+    """1N1E22DA 12300: drawn 178 ft back, its steps 2.5 in over the cap there."""
+    red = _missed(RM)
+    more = [dataclasses.replace(red.binds[0], check=c) for c in ("foundation_steps_cap", "fire_access_ft")]
+    steps = dataclasses.replace(red, binds=(*red.binds, *more), reasons=(*red.reasons, "FOUNDATION_STEPS_CAP"))
+    # The unsigned reading asks no maximum, and shows the same drawing's steps.
+    drawn = dataclasses.replace(red, binds=tuple(more[:1]), reasons=("FOUNDATION_STEPS_CAP",))
+    both = quadfit.front_max_held(_S(screening=drawn, signed=steps))
+    assert both.screening.colour is not Colour.red and not both.screening.binds
+    got = both.signed
+    assert got.colour is Colour.yellow and not got.binds and "FOUNDATION_STEPS_CAP" not in got.reasons
+    assert {FRONT_MAX, "foundation_steps_cap", "fire_access_ft"} <= set(got.unchecked)
+    # The same fails on a plan within the maximum are its own.
+    here = dataclasses.replace(red, binds=tuple(more))
+    alone = _S(screening=here, signed=here)
+    assert quadfit.front_max_held(alone) is alone
+
+
+def test_the_miss_is_held_only_after_every_other_try() -> None:
+    """The tries that ask a RED plan alone (the building turned) see it RED."""
+    from flats.designs.model import Orientation, Plat
+    from flats.ingest.turned import worth_turning
+
+    red = _missed(RM)
+    size = SimpleNamespace(width_ft=80.0, depth_ft=25.0)
+    s = SimpleNamespace(
+        screening=red, signed=red, rules=rules(**RM),
+        fit=SimpleNamespace(orientation=Orientation.width_facing, slack_ft=5.0),
+        design=SimpleNamespace(key="pod", footprint=size, entrance=None, plat=Plat.one_lot),
+    )
+    assert worth_turning(s) is Orientation.depth_facing
+
+
+@pytest.mark.parametrize("open_turned", [True, False])
+def test_a_miss_is_proven_only_both_ways_round(open_turned) -> None:
+    from flats.designs.model import Orientation, Plat
+    from flats.ingest.turned import turned_checked
+
+    @dataclasses.dataclass(frozen=True)
+    class Plan(_S):
+        fit: object = dataclasses.field(
+            default_factory=lambda: SimpleNamespace(orientation=Orientation.width_facing, slack_ft=5.0)
+        )
+
+    red = _missed(RM)
+    size = SimpleNamespace(width_ft=80.0, depth_ft=25.0)
+    design = SimpleNamespace(id="pod", key="pod", footprint=size, entrance=None, plat=Plat.one_lot)
+    first = Plan(screening=red, signed=red, rules=rules(**RM), design=design, front_max_proven=True)
+    other = dataclasses.replace(first, front_max_proven=not open_turned)
+    got = [first]
+    (out,) = turned_checked("lot", [design], got, again=lambda d: pytest.fail("still RED"), first=lambda d: [other])
+    assert out.front_max_proven is not open_turned and got == [first]
