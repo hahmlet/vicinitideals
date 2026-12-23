@@ -142,6 +142,7 @@ from flats.geom.corner import (
     corner_rear_plans,
     entrance_doors,
     front_bearings as corner_fronts,
+    front_doubt,
     is_corner,
     line_length,
     name_front,
@@ -153,7 +154,7 @@ from flats.geom.corner import (
     through_plans,
     two_streets,
 )
-from flats.geom import any_front_width, corner_radius, dedication, row_width
+from flats.geom import any_front_width, corner_radius, dedication, front_line, row_width
 from flats.geom import private_street, shared_court
 from flats.geom import springwater
 from flats.geom import pdx_plan_parking
@@ -249,7 +250,7 @@ from flats.geom.durham_apron import (
     load_street_network,
     maximum_clearance_ft,
 )
-from flats.geom import access_setback, access_strip, driveway_lot_line, driveway_spacing
+from flats.geom import access_setback, access_strip, corner_rank, driveway_lot_line, driveway_spacing
 from flats.geom.flag_lot import observed_flag_lot, shape_record
 from flats.geom import sewer
 from flats.ingest import foundation_cap
@@ -4368,6 +4369,9 @@ def court_setback_readings(
     lot_edges = s.lot.edges
     named = getattr(s, "front_deg", None)
     fronts: tuple[float | None, ...] = (None,)
+    # Two streets of which nobody can say which is the front are no choice
+    # (FOLLOWUPS 361): the court must clear the lines of each.
+    doubt = named is None and front_doubt(lot_edges, front_lot_line_rule(rules))
     if lot_edges is not None and is_corner(lot_edges):
         if named is not None:
             fronts = (float(named),)
@@ -4387,10 +4391,14 @@ def court_setback_readings(
             street_edges, front, side, cut,
         )
         if not got:
+            if doubt:
+                continue
             # Clear of every line under this front: nothing is held.
             return ()
         if got not in readings:
             readings.append(got)
+    if doubt and readings:
+        return (tuple(dict.fromkeys(line for reading in readings for line in reading)),)
     return tuple(readings)
 
 
@@ -5657,12 +5665,14 @@ def with_driveway_spacing(
 
     def answers(
         row: dict[str, Any],
-    ) -> tuple[tuple[str, str, tuple[Any, ...]], dict[str, tuple[str, str, tuple[Any, ...]]] | None]:
+    ) -> tuple[tuple[str, str, tuple[Any, ...]], dict[str, tuple[str, str, tuple[Any, ...]]] | None, str | None]:
         # A zone whose own code relieves the corner clearance (Beaverton S12).
         spacing = rules[_layer_id(row)].for_zone(row.get("zone"))
         cmap = driveway_spacing.map_for(spacing, maps.get(spacing.map or ""), row.get("zone"))
 
-        def read(edges_json: Any, bearings_json: Any) -> tuple[str, str, tuple[Any, ...]]:
+        def read(
+            edges_json: Any, bearings_json: Any, classed: list[Any] | None = None
+        ) -> tuple[str, str, tuple[Any, ...]]:
             try:
                 bearings = tuple(float(b) for b in json.loads(bearings_json or "[]"))
             except (TypeError, ValueError):
@@ -5682,6 +5692,7 @@ def with_driveway_spacing(
                 lots,
                 ends,
                 each,
+                classed=classed,
             )
             if maps.get(spacing.map or "") is None and spacing.map:
                 why = f"no {spacing.map} map in the snapshot; " + why
@@ -5690,7 +5701,19 @@ def with_driveway_spacing(
         # The last of the three, ``driveway_spacing_at``: each street frontage's
         # own answer, and the distances a drive on it keeps, for a plan whose
         # drive has a place (:mod:`flats.ingest.side_drive`).
-        own = read(row.get("edges_json"), row.get("front_bearings_json"))
+        classed: list[Any] = []
+        own = read(row.get("edges_json"), row.get("front_bearings_json"), classed)
+        # A street line the corner's lowest-class rule has no rank for takes
+        # the class just read (FOLLOWUPS 359).
+        ranks = None
+        if spacing.corner_rank is not None and cmap is not None:
+            held = row.get("street_ranks_json")
+            ranks = json.dumps(
+                corner_rank.filled(
+                    json.loads(row.get("edges_json") or "[]"), json.loads(held) if held else None,
+                    classed, cmap, spacing, driveway_spacing.spec_of(spacing.map),
+                )
+            )
         # Each of s4's second readings (without a drive's or a freeway's
         # lines, ``sans_drive_json``) is screened as a lot of its own, so it
         # takes the answer of its own street lines (:func:`_sans_row`): a
@@ -5698,10 +5721,12 @@ def with_driveway_spacing(
         return own, {
             key: read(json.dumps(alt.get("edges") or []), json.dumps(alt.get("front_bearings") or []))
             for key, alt in _sans_readings(row).items()
-        } or None
+        } or None, ranks
 
     got = load_rows.each(reached, answers, label="driveway spacing", log=log)
-    for row, (own, sans) in zip(reached, got, strict=True):
+    for row, (own, sans, ranks) in zip(reached, got, strict=True):
+        if ranks is not None:
+            row["street_ranks_json"] = ranks
         row["driveway_spacing"], row["driveway_spacing_why"], row["driveway_spacing_at"] = own
         row["driveway_spacing_sans"] = sans
     return len(reached)
@@ -11288,6 +11313,8 @@ def planner_tie_noted(lot: QuadfitLot, s: Screened) -> Screened:
         return s
     if front_lot_line_rule(rules) != "shortest" or len(code_fronts(lot.edges, "shortest")) < 2:
         return s
+    if front_doubt(lot.edges, "shortest"):
+        return s  # not equal, but unread: the plan is held to each front
     from flats.score.screen import _flagged
 
     (note,) = _flagged(
@@ -11415,6 +11442,8 @@ def _fronts_on_offer(lot: QuadfitLot, s: Screened) -> tuple[float, ...]:
         return ()
     rule = front_lot_line_rule(s.rules)
     if rule == CORNER_WORSE or (rule == CORNER_ENTRANCE and s.design.door_face != "width"):
+        return ()
+    if front_doubt(lot.edges, rule):
         return ()
     fronts = corner_fronts(
         lot.edges,
@@ -13240,6 +13269,10 @@ def _screen_lot_once(
             ) or fronts
         plans: list[tuple[Any, LotEdges | None, float | None]] = []
         worst = False
+        # Two streets of which nobody can say which is the front (FOLLOWUPS 361):
+        # the better plan is shown, and stands GREEN only where the lot passes
+        # with the other the front too (:mod:`flats.ingest.each_reading`).
+        doubt = False
         guessed = False
         # Readings whose driveway the code may send to the street at the
         # REAR (Tualatin 36.400(1)(b), 75.020(1); FOLLOWUPS 41): a court
@@ -13248,6 +13281,7 @@ def _screen_lot_once(
         if fronts != (None,) and lot.edges is not None:
             # Under `entrance` a design whose door face is not stated cannot
             # bind its doors to the front (`front_doors`): the worse kept.
+            doubt = len(fronts) > 1 and front_doubt(lot.edges, front_lot_line_rule(got))
             worst = len(fronts) > 1 and (
                 front_lot_line_rule(got) == CORNER_WORSE
                 or (front_lot_line_rule(got) == CORNER_ENTRANCE and design.door_face != "width")
@@ -13453,7 +13487,7 @@ def _screen_lot_once(
             at = next(i for i, t in enumerate(view) if t[0] is pick)
             won, fitter = tried[at]
         won_at = next(i for i, t in enumerate(tried) if t[0] is won)
-        others = each_reading.lost_to(lines_read, won, worst=worst)
+        others = each_reading.lost_to(lines_read, won, worst=worst or doubt)
         ask_rank, ask_back = unranked[won_at], held[won_at]
         if access_log and len(access_log) == len(tried):
             won = dataclasses.replace(won, access=_access_won(access_log, tried, won))
@@ -18538,11 +18572,12 @@ def _code_front(streets: LotEdges, got: ZoneResolution) -> float | None:
     the narrowest frontage under ``front_lot_line_corner: shortest``
     (Oregon City 17.04.490), as :func:`flats.geom.corner.front_bearings`
     picks it. None -- every street read -- where the lot has one street
-    direction or the code leaves the front to a choice."""
-    bearings = tuple(float(b) for b in streets.front_bearings[:2])
-    if not two_streets(bearings) or front_lot_line_rule(got) != "shortest":
+    direction, the code leaves the front to a choice, or nobody can say
+    which street is the narrower (FOLLOWUPS 361)."""
+    if not two_streets(streets.front_bearings) or front_lot_line_rule(got) != "shortest":
         return None
-    return min(bearings, key=lambda b: line_length(streets, b))
+    named = front_line.shortest(streets)
+    return None if named.doubt else min(named.bearings, key=lambda b: line_length(streets, b))
 
 
 def parking_frontage(
