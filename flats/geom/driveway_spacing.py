@@ -181,6 +181,7 @@ from typing import Any, Mapping, Sequence
 import yaml
 
 from flats.geom.corridor import FRONT_REACH_FT
+from flats.geom.cross_alley import alley_half_width
 from flats.geom.durham_apron import (
     _PARALLEL_TOL_DEG,
     CURB_RETURN_ALLOWANCE_FT,
@@ -192,6 +193,7 @@ from flats.geom.durham_apron import (
     frontage_chains,
 )
 from flats.geom.edges import Edge, bearing_deg, bearing_delta
+from flats.geom.one_class_around import rank_around
 from flats.geom.street_class import (
     CLASS_MAPS,
     ClassMap,
@@ -1990,6 +1992,27 @@ def chain_class(
     return rules.class_of_rank(max(ranks), spec)
 
 
+def around_class(chain: Sequence[Edge], cmap: ClassMap, rules: SpacingRules, lot: Any) -> str | None:
+    """The class of a frontage :func:`chain_class` leaves unread, each line of
+    it that reads nothing beside it taking the one class every street about
+    it reads (:func:`~flats.geom.one_class_around.rank_around`); the busiest
+    of its lines, None where any reads neither way."""
+    ranks: list[int] = []
+    for e in chain:
+        if e.length_ft < MIN_READ_EDGE_FT:
+            continue
+        edge = (e.x1, e.y1, e.x2, e.y2)
+        rank = line_rank(edge, cmap)
+        if rank is None:
+            rank = curve_rank(edge, cmap, lot)
+        if rank is None:
+            rank = rank_around(edge, cmap)
+        if rank is None:
+            return None
+        ranks.append(rank)
+    return rules.class_of_rank(max(ranks), spec_of(rules.map)) if ranks else None
+
+
 def chain_private(chain: Sequence[Edge], cmap: ClassMap | None, past_end: bool = True) -> bool:
     """Whether one frontage chain is on a private road or drive: at every
     sample point of every line of it at least :data:`MIN_READ_EDGE_FT` long
@@ -2889,6 +2912,25 @@ def read_lot(
             classes[i] = part_cls
             if on_private:
                 private_read.add(i)
+    # A frontage still unread, turned from every centreline at a knuckle or a
+    # street's end, where every street about it reads one class
+    # (:mod:`flats.geom.one_class_around`). Spaced as one read along a curve:
+    # a street meeting near it that is not placed holds it.
+    around: set[int] = set()
+    if None in classes and cmap is not None:
+        for i, (chain, cls) in enumerate(zip(chains, classes)):
+            if cls is not None or i in maybe_industrial or i in private:
+                continue
+            got_cls = around_class(chain, cmap, rules, lot)
+            if got_cls is None:
+                continue
+            if rules.industrial is not None and got_cls not in rules.frontage and (
+                industrial or NO_INDUSTRIAL_READ
+            ).may_be(network, frontage_lines(chain, network)):
+                maybe_industrial.add(i)
+                continue
+            classes[i] = got_cls
+            around.add(i)
     if rules.applies is not None and rules.applies.when == "every_frontage_busy":
         if len(chains) < 2:
             return CLEAR, "one street frontage: the code's spacing does not reach the pod"
@@ -2940,10 +2982,12 @@ def read_lot(
         else:
             got, said = _chain_reading(
                 chain, cls, network, cmap, rules, half_widths, industrial, signals, widths, fabric, ends,
-                needs=needs, curved=i in curved,
+                needs=needs, curved=i in curved or i in around,
             )
             if i in curved:
                 said = f"street read along a curve: {said}"
+            if i in around:
+                said = f"every street about it reads {cls}: {said}"
             if i in divided:
                 said = f"divided street read off the line between its carriageways: {said}"
             if i in run_on:
@@ -3128,7 +3172,8 @@ def _chain_reading(
     holds the street's name, else the taxlot fabric's reading
     (:func:`fabric_half_width`), else :data:`PRIVATE_CROSS_HALF_FT` where
     every line meeting there is a private road or drive (``ends``' RLIS
-    types; Steph 2026-12-07), else the 40 ft default; then no more than the
+    types; Steph 2026-12-07), else an alley's own measured one
+    (:func:`~flats.geom.cross_alley.alley_half_width`), else the 40 ft default; then no more than the
     lot's own corner allows (:func:`lot_half_width`)."""
     if cls in rules.frontage:
         return BLOCKED, f"{cls}: driveways spaced from other driveways"
@@ -3182,6 +3227,10 @@ def _chain_reading(
                 half = measured
             elif private_cross(j.others, ends):
                 half = min(half, PRIVATE_CROSS_HALF_FT)
+            elif ends is not None:
+                alley = alley_half_width(network, j.others, j.point, fabric, ends.types)
+                if alley is not None:
+                    half = min(half, alley)
         if cross_abuts_lot(chain, network, j.others, j.point):
             half = lot_half_width(chain, j.station, half)
         junctions.append((j.station, half, cross, signalized, t_half))
