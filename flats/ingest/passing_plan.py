@@ -42,9 +42,10 @@ door may hold both where the room kept for every door does not (FOLLOWUPS
 
 The new answer is taken only where it passes every check outright
 (:func:`passes_outright`: the signed reading, the map's colour, GREEN on
-triage and colour with no bind and no reason; the other reading holding
-nothing the first did not hold besides its spot, which leaves only the
-rules not yet signed), its steps have room and it stands somewhere else;
+triage and colour with no bind and no reason, a reason that colours nothing
+aside; the other reading holding nothing the first did not hold besides its
+spot, which leaves only the rules not yet signed), its steps have room and
+it stands somewhere else;
 otherwise the first answer stands as it came. A RED first answer whose
 plan at the new spot fails nothing but still holds an open question reads
 YELLOW there (:func:`opens_yellow`), never GREEN. So the search never
@@ -145,9 +146,11 @@ def spot_pass(*, red: bool = False, gap: bool = False) -> Iterator[SpotPass]:
 
 def held(x: Any) -> frozenset[str]:
     """What a view is held on: its reasons and the codes of its flags at
-    yellow or above (the steps' own move included)."""
+    yellow or above (the steps' own move included). A reason that colours
+    nothing holds nothing (:func:`flats.score.flags.quiet_reasons`)."""
     reg, at = flag_plan.registry(), flag_plan.colour_rules().yellow_at_severity
-    return frozenset({*x.reasons, *(f.code for f in x.flags if flag_plan.severity_of(f, reg) >= at)})
+    codes = (f.code for f in x.flags if flag_plan.severity_of(f, reg) >= at)
+    return frozenset({*x.reasons, *codes} - flag_plan.quiet_reasons(x))
 
 
 def may_clear(s: Any) -> bool:
