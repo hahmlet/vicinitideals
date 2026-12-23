@@ -1141,6 +1141,21 @@ types:
     approved_by: null
     approved_on: null
     raised_from: [FACT_UNOBSERVED]
+  MEASURE-PARKING-LAYOUT:
+    description: "The drawn parking is over a cap the code puts on where parking may stand (its share or width along the street, or its share of a street yard), and not every layout that could keep the cap was tried"
+    kind: categorical
+    risk: possible
+    severity: 6
+    absorbs: null
+    resolution: measurement
+    scope: per_lot
+    key: [lot, design]
+    path: "Draw the parking behind the building line, or try the layouts left, and measure the cap on that plan"
+    priority: next
+    status: pending
+    approved_by: null
+    approved_on: null
+    raised_from: [FACT_UNOBSERVED]
   MEASURE-FRONTAGE-STREET:
     description: "The building's share of the street frontage clears the lowest share any reading asks and not the highest: the street's type (not held) or which street the code makes the primary frontage decides"
     kind: categorical
