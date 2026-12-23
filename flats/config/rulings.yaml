@@ -10817,7 +10817,7 @@
   scope:
     county: multnomah
     city: portland
-    zones: [RM1, RM2, RM3, RM4, RX, CI1, CE]
+    zones: [RM1, RM2, RM3, RM4, RX, CI1, CE, CM1, CM2, CM3, CX]
   question: >-
     Portland's maximum front setback in the multi-dwelling zones (Table 120-4,
     held only on a transit street or in a Pedestrian District, PCC
@@ -10863,8 +10863,27 @@
     (slide, pull, and the window search within the maximum,
     quadfit.front_max_checked), which is not exhaustive: the rel26 move read
     found a place at the owed street on 38 of the lots it had turned RED, none
-    of them tried, which is why it is amended. The same drawn-plan rule still
-    fails CM2/CM3 corner misses, which this entry does not cover.
+    of them tried, which is why it is amended.
+    PART B (coordinator call 2026-12-22, FOLLOWUPS 323), two things. The
+    building is now stood at each owed street in turn
+    (quadfit.front_max_placed), up to 40 places a street on a lot of up to two
+    acres, and a place is taken only on its own drawing: within the maximum,
+    its drive proven, its steps clear, the hose and the ground read there. The
+    lot is GREEN where such a plan passes everything, RED where every place on
+    the list was tried and failed, and held where the list was not finished
+    (the flag says how many failed) or nothing could be tried. And the same
+    proof is asked wherever a code settles both the street and the measure
+    (front_max_place.settled), not in the zones first named alone: CM1, CM2,
+    CM3 and CX here (33.130.215.C, 33.130/33.130.215.txt#L74-L92: every street
+    of a corner lot, half the facade within the maximum), and by the same rule
+    Hillsboro's SCC-MM, SCR-MD, SCR-LD and SCR-V, Fairview's R-10 and RM,
+    Oregon City's C, MUC-2 and R-2, Tualatin's CC and Washington County's
+    transit-oriented zones. Left as they were, their street or measure not
+    settled: Molalla R-2 and R-3 (measured to a main door), Estacada D (a
+    share of the building, its two streets' distance unread), Forest Grove CC
+    and King City KTBB and KTTC where the lot has more than one street (none
+    is named), and any corner or through lot whose streets the map does not
+    rank.
   effect: >-
     Trial on the rel23 inputs (1 process on LXC 137, 2026-12-19) of the
     112 lead lots carrying MEASURE-FRONT-MAX-STREET (79 alone, 33 with the
@@ -10885,6 +10904,10 @@
     parking have room at the owed street and no drive was tried; and 6 it
     could not test. The rest stay RED: 26 on the maximum front setback,
     proven, and 21 on another check.
+    Part B, trial 2026-12-23 on 799 lots against rel28: of the lots RED before, 215 turn YELLOW and 2 GREEN; of
+    the YELLOW, 4 turn GREEN and 2 RED (1S1E16CC  -09400 RM1 and
+    1N1E33CD  -09000 RM4, every place at the street tried and failed); no
+    GREEN lot moves. All 6 GREEN drawings were read against the code.
   source: worker call 2026-12-19 (lane pdx-corner-reads, FOLLOWUPS 247(e)), for the coordinator to confirm
   encoded_in:
     - flats/config/jurisdictions/or/multnomah/portland.yaml
@@ -11452,3 +11475,144 @@
     - flats/geom/cemetery.py
     - flats/ingest/cemetery.py
     - flats/ingest/assign.py
+
+- id: 2026-12-23-state-highway-drive-yellow
+  kind: ruling
+  date: 2026-12-23
+  scope: {}
+  question: >-
+    A lot's driveway as drawn opens on a state highway. The state spaces a new
+    driveway there from the neighbours' driveways, which no map holds. What
+    colour is the lot, in a city whose own code asks nothing there?
+  ruling: >-
+    COORDINATOR CALL 2026-12-23, not a Steph ruling;
+    Steph may overrule. The same as a busy road's
+    (2026-11-09-busy-road-driveway-spacing-yellow, "Yellow with flag"): yellow,
+    call ODOT about access, never red on this. Asked of the drive drawn, not of
+    the lot: one whose drive is on another street or an alley is left alone.
+    The street is a state highway where ODOT's own inventory says the state
+    owns it, so a stretch handed to a city is not one.
+  effect: >-
+    A green whose every drawn drive meets the street on a state highway is held
+    on ACCESS-DRIVEWAY-SPACING (STATE_HIGHWAY_DRIVEWAY), with the state's
+    figure for that stretch (OAR 734-051-4020, at least 150 ft centre to
+    centre). No frontage is passed for its length: only one of 300 ft or more
+    could keep the spacing on its own land, and none of the greens held had it.
+  source: coordinator call 2026-12-23 (lane highway-341, FOLLOWUPS 343), ../vicinitideals-worktrees/hwy-driveway.findings.md
+  encoded_in:
+    - flats/ingest/state_highway.py
+    - flats/config/state_highways.yaml
+    - flats/config/areas/or/state-highways.geojson
+
+- id: 2026-12-23-washington-habitat-on-the-lot
+  kind: ruling
+  date: 2026-12-23
+  scope: {county: washington, city: _unincorporated}
+  question: >-
+    A lot in unincorporated Washington County is held for habitat because
+    Metro's older map touches it, and was let go only where it stood 50 ft
+    from everything on the county's own adopted map, with all that ground on
+    the map too. The county's rules apply to a property that contains the
+    habitat. Does a lot that contains none stay held for being near it?
+  ruling: >-
+    COORDINATOR CALL 2026-12-23, not a Steph ruling; Steph may overrule. No.
+    The lot is let go where all of it lies on the county's adopted 2024 map
+    and it stands 10 ft from every mapped upland habitat and 50 ft from every
+    mapped riparian habitat. 10 ft is only for how the map sits on the tax
+    lots: an applicant accepts the upland line as drawn or has the map
+    changed. The riparian line is drawn as a general location and found on
+    the ground, so its 50 ft of 2026-11-29 stays. A lot closer than that, or
+    partly off the map, stays held, and so does one that would need the
+    county's determination that a small habitat is exempt (422-4.4). The
+    stream corridor flags of Clean Water Services are not touched, and the
+    cities on the same flag keep their own maps. A lot within 200 ft of a
+    stream that only the federal map draws stays held too: no other flag
+    reads that stream here, and Clean Water Services asks for a site
+    assessment that near one (3.02.2(a)).
+  effect: >-
+    flats.ingest.quadfit.washington_habitat_released: WASHINGTON_UPLAND_MARGIN_FT
+    10, WASHINGTON_RIPARIAN_MARGIN_FT 50, each plus the file's 0.5 ft
+    rounding; the map must cover the lot, no longer the ground around it.
+    flats.ingest.washington_streams.clear, 200 ft.
+  source: coordinator brief permit-measured-349 2026-12-23 (sizer-greens-3 item 4)
+  encoded_in:
+    - flats/ingest/quadfit.py
+    - flats/ingest/washington_streams.py
+    - flats/rules/resource_overlays.py
+    - flats/config/areas/or/washington/_unincorporated/federal-streams-off-the-drainage-maps.geojson
+    - scripts/flats_washington_streams_off_map.py
+
+- id: 2026-12-23-state-riparian-from-the-plan
+  kind: ruling
+  date: 2026-12-23
+  scope: {}
+  question: >-
+    A lot within 100 ft of a stream, river or lake is held in the places with
+    no state-approved riparian programme (2026-12-08-state-riparian-hold). The
+    state asks the 100 ft of the housing. Is a lot held where the plan drawn
+    on it already stands that far off?
+  ruling: >-
+    COORDINATOR CALL 2026-12-23, not a Steph ruling; Steph may overrule. No.
+    OAR 660-046-0010(3)(a)(A)(iii) puts "a 100-foot setback" on "Middle
+    Housing developed along a riparian corridor", and Middle Housing is the
+    homes. The flag is dropped where the whole plan shown (homes with
+    8 ft of steps out from both long walls, parking, lane and drive, more
+    than the rule asks) stands 125 ft from every mapped
+    stream's centreline (the 100 ft and 25 ft for half the channel) and 100 ft
+    from the edge of every mapped river, lake and reservoir. The flag is
+    raised off the federal stream map alone; letting it go also takes the
+    regional, county and city stream maps, and the mapped wetlands within 100
+    ft of the water, which the state counts as part of the corridor (OAR
+    660-023-0090(1)(c)). A plan nearer any of them, a lot with no plan, or
+    water not on file keeps it. The 100 ft still runs from the water's or the
+    wetland's edge, as the flag has since 2026-12-08, not from the outer edge
+    of a riparian area beside it. Molalla keeps its flag: its row also stands
+    for the city's own water overlay, whose map is not held.
+  effect: >-
+    flats.ingest.stream_setback takes the state_riparian_* permit flags off
+    the screen and puts each back on the finished answer unless the plan
+    shown stands clear; every other stream, wetland, flood and habitat flag
+    is untouched.
+  source: coordinator brief permit-measured-349 2026-12-23 (sizer-greens-3 item 3)
+  encoded_in:
+    - flats/ingest/stream_setback.py
+    - flats/ingest/quadfit.py
+    - flats/config/areas/or/state-riparian-near-flagged-lots.geojson
+    - scripts/flats_state_riparian_near.py
+
+- id: 2026-12-23-clackamas-corridor-measured
+  kind: ruling
+  date: 2026-12-23
+  scope: {county: clackamas, city: _unincorporated}
+  question: >-
+    A lot in unincorporated Clackamas County within 200 ft of a stream or
+    wetland is held because the county's protected strip can be that wide on
+    steep ground. On gentle ground the strip is 50 ft. Is a lot held where the
+    slope was measured and the strip ends short of it?
+  ruling: >-
+    COORDINATOR CALL 2026-12-23, not a Steph ruling; Steph may overrule. No,
+    in the Oak Lodge district. ZDO 709.02 reaches only a parcel "containing"
+    the protected area, and Table 709-1 sets its width by the slope: 50 ft
+    under 25 percent, 50 ft past the end of steep ground, 200 ft where the
+    steep ground runs 150 ft. The slope is read off the 1 m ground model from
+    the water toward the lot in 25 ft steps, more cautiously than the code
+    asks, every water treated as the higher class and every stream line and
+    mapped wetland edge given 25 ft for where the real edge may be, and the
+    lot must stand 10 ft clear of the widest strip found and off the state's
+    100 ft from the same water. A lot inside Clackamas County Service District
+    No. 1 keeps the flag whatever the slope: the county chapter does not apply
+    there and the district's own standards ask for a boundary verification
+    within 200 ft of water next door. So does a lot in a district whose
+    boundary is not held.
+    The county's own mapped area and every flood, habitat and wetland flag are
+    untouched.
+  effect: >-
+    flats.ingest.stream_corridor.released drops the five clackamas_wqra_*
+    stream and wetland flags (never clackamas_wqra) from a lot the file shows
+    measured with gap_ft of 10 or more and state_gap_ft above 0.
+  source: coordinator brief permit-measured-349 2026-12-23 (sizer-greens-3 item 5)
+  encoded_in:
+    - flats/ingest/stream_corridor.py
+    - flats/ingest/quadfit.py
+    - flats/config/areas/or/clackamas/_unincorporated/zdo-709-corridors-measured.geojson
+    - scripts/flats_clackamas_wqra_measured.py

@@ -34,6 +34,7 @@ from flats.encode.load import load_trusted
 from flats.fit.frontage import street_chains
 from flats.geom.edges import EdgeClass
 from flats.ingest import quadfit
+from flats.ingest.front_max_place import UNTRIED
 from flats.ingest.quadfit import front_max_streets, lot_from_row, screen_lot
 from flats.score import relief, slack
 from flats.score.flags import Colour
@@ -607,7 +608,15 @@ def test_a_building_drawn_far_back_is_moved_within_the_maximum(corpus, policies,
     assert check(s.signed, FRONT_MAX).verdict is Verdict.passes
 
 
-def test_a_building_drawn_far_back_with_nowhere_else_is_red(corpus, policies, monkeypatch) -> None:
+def _held_untried(s) -> None:
+    """No place at the street was tried and the lot has room for one: a
+    question, never a pass (FOLLOWUPS 323)."""
+    assert check(s.signed, FRONT_MAX) is None and FRONT_MAX in s.signed.unchecked
+    assert s.signed.colour is Colour.yellow
+    assert UNTRIED in {f.code for f in s.signed.flags}
+
+
+def test_a_building_drawn_far_back_with_nowhere_else_tried_is_held(corpus, policies, monkeypatch) -> None:
     real = quadfit.drawing_for
 
     def back(s, fitter, **kw):
@@ -623,10 +632,7 @@ def test_a_building_drawn_far_back_with_nowhere_else_is_red(corpus, policies, mo
         return moved
 
     monkeypatch.setattr(quadfit, "drawing_for", back)
-    s = screened(corpus, policies)
-    c = check(s.signed, FRONT_MAX)
-    assert c is not None and c.verdict is Verdict.fails
-    assert s.signed.colour is Colour.red
+    _held_untried(screened(corpus, policies))
 
 
 # --- the raster's slack, taken back (finding 4 of the round 3 read) -----------
@@ -727,7 +733,7 @@ def test_a_miss_of_more_than_the_raster_can_leave_does_not_slide(corpus, policie
     s = screened(corpus, policies)
     ((_, near, _, _),) = s.facts.front_max_streets
     assert near >= 24.5
-    assert check(s.signed, FRONT_MAX).verdict is Verdict.fails
+    _held_untried(s)
 
 
 # --- a building stood a degree or two off its street (rel3 read finding 1) ----

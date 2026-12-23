@@ -1177,6 +1177,9 @@ UNEXPRESSIBLE: dict[str, int] = {
     "setback_front_max_streets": 59,
     # 2026-12-09 +1: Forest Grove encoded (forest-grove-encode).
     "setback_front_max_facade_pct": 17,
+    # 2026-12-22 (FOLLOWUPS 323): what the maximum is measured to where it is
+    # not the facade: Molalla R-2 and R-3 (a main door), Estacada D.
+    "setback_front_max_measure": 3,
     #: FOLLOWUPS 131: Tualatin CO prints no base density (Table 50-2); its 25 is
     #: a Block 1 variant now, so CO leaves the count.
     # 2026-12-09 +1: Forest Grove encoded (forest-grove-encode).

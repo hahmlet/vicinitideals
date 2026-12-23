@@ -218,7 +218,8 @@ def test_a_lot_near_an_unmapped_resource_is_a_closer_look(key) -> None:
 
 
 def test_the_federal_flag_is_not_released_with_the_hca() -> None:
-    """No measurement releases it: the county's own map is no boundary."""
+    """The county's own map is no boundary, so the habitat map releases
+    nothing; only the corridor's own measurement does (test_stream_corridor.py)."""
     held = held_permits_on({"ovl_clackamas_wqra_nhd": True, "ovl_clackamas_wqra_nhd_area": False})
     assert held == ("clackamas_wqra_nhd",)
 

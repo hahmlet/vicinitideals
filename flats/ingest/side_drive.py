@@ -25,7 +25,8 @@ its end to the street lot line:
 * with **the court keeping its street yard** off every street line
   (:func:`street_yard_ft`);
 * where the city spaces drives from intersections, at a spot that keeps every
-  such distance on that street (:func:`flats.geom.driveway_spacing.spot_clear`).
+  such distance on that street (:func:`flats.geom.driveway_spacing.spot_clear`);
+* never onto a state highway (:mod:`flats.ingest.state_highway`).
 
 The drive goes into the drawing (``drive``), so the sight-triangle, grade and
 map readers see it. A lot whose code sends the drive to the quietest street
@@ -256,6 +257,7 @@ def _first_sound(ways: Sequence[_Way], site: Site, building: Any, width: float, 
     """The drive down the first of ``ways`` that is sound (module docstring),
     in the lot's own coordinates (``world``), or None."""
     from flats.geom import driveway_spacing
+    from flats.ingest import state_highway
 
     if not ways:
         return None
@@ -269,6 +271,9 @@ def _first_sound(ways: Sequence[_Way], site: Site, building: Any, width: float, 
     if site.spaced:
         mids = shapely.line_interpolate_point(mouths[left], 0.5, normalized=True)
         left = left[driveway_spacing.spots_clear(site.s.lot.driveway_spacing_at, mids, shapely.length(mouths[left]))]
+    at = site.s.lot.state_highway_at
+    if at:  # Never onto a state highway (FOLLOWUPS 343).
+        left = left[np.array([state_highway.met(at, m) is None for m in mouths[left]], dtype=bool)]
     if not len(left):
         return None
     rings = [[(w.end, w.start), *w.mouth, (w.end, w.start + width)] for w in (ways[i] for i in left)]

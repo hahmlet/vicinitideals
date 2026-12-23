@@ -1,8 +1,8 @@
 """Which rule edits can only tighten the screen, so a lot already RED has nothing to gain from them.
 
 The scope tool (:mod:`flats.ingest.reach`) maps a changed rule to every lot of
-its place or zone. Where the edit can only make the answer worse, a lot that is
-RED stays RED, and screening it again buys nothing: rel28's five silent-code
+its place or zone. Where the edit can only make the answer worse, a lot RED on
+something the edit cannot touch stays RED, and screening it again buys nothing: rel28's five silent-code
 places reached 163,647 lots, of which 22,067 could move (FOLLOWUPS 330). This
 says which edits those are. Nothing here screens a lot.
 
@@ -28,6 +28,17 @@ is reached, as before:
   The colour reads every value as if signed, but an unsigned value in a signed
   zone takes its as-signed answer away, which some searches start from;
 * the group tightens.
+
+**A RED is left out only for a miss the edit cannot reach** (:attr:`Group.fixed`,
+:func:`reds`): one of its binds must be a check of the lot or the fit that holds
+wherever the plan stands. A hold can move a plan. Every search that stands one
+elsewhere refuses a spot only where the drawing in hand was clear and the spot is
+not, so a rule that newly holds the drawing in hand lets it take a spot it would
+have refused; and a newly held court is turned to another angle first
+(``court_turned``). Either can bring a plan RED on its hose or its steps to one
+that is not, so those REDs are always in (read again 2026-12-23, FOLLOWUPS 330b).
+A row shows the binds of the one form or reading kept; a few lots whose other form
+misses only on its spot are not told apart (8 of 64,489 in the rel28 example).
 
 **A place-wide edit** must be one-way in every zone of the place and of the
 places under it. A zone's own values outrank a place's default, and a default
@@ -80,6 +91,9 @@ class Group:
     #: Whether going from one set of values to the other can only tighten, or changes nothing.
     tightens: Callable[[Mapping[str, Any], Mapping[str, Any]], bool]
     why: str
+    #: The checks (``binds``) the group's fields cannot reach by any route, a plan stood elsewhere
+    #: included: a lot RED on one of them stays RED. None named, and no RED is left out.
+    fixed: frozenset[str] = frozenset()
 
 
 def _court_held(values: Mapping[str, Any]) -> str:
@@ -101,6 +115,17 @@ def _court_tightens(before: Mapping[str, Any], after: Mapping[str, Any]) -> bool
     return was == now or (was, now) == ("none", "front")
 
 
+#: What the lot, its place, the building itself or the search of every position fails: the same
+#: wherever the plan stands. Not here, because a drawing decides them or adds to them: the hose, the
+#: steps, the front maximum, the drive, the court, the ground left over, coverage and frontage shares.
+NO_SPOT_CLEARS = frozenset({
+    "outside_ugb", "roll_red", "institutional_share", "use", "historic_listed", "public_sewer_service",
+    "min_lot_area_sqft", "min_lot_width_ft", "min_average_lot_width_ft", "min_lot_depth_ft", "min_frontage_ft",
+    "pod_footprint_area", "pod_width", "far", "min_far", "density_du_per_acre",
+    "roof_pitch", "min_height_ft", "min_stories", "min_ground_story_ft",
+    "fit_ft", "steep_ground",
+})
+
 GROUPS: tuple[Group, ...] = (
     Group(
         name="parking_behind_building_lines",
@@ -109,10 +134,17 @@ GROUPS: tuple[Group, ...] = (
             "ingest/quadfit.py:court_behind_lines",
             "ingest/quadfit.py:_building_line_tol",
             "ingest/quadfit.py:drawing_for",
+            # Reads whether the code is a silent one, to leave its full-width yard out when asked: with it
+            # left out, the answer is the one the lot had with no line held.
+            "ingest/quadfit.py:court_in_front_yard",
+            # Hands that to the hose's searches (hose_yard.Yard): which spots they refuse, so which spot a
+            # plan is stood at. A plan RED there may be read again with the spots allowed (hose_passed_over).
+            "ingest/quadfit.py:fire_checked",
         }),
         tightens=_court_tightens,
-        why="holding the parking court behind the front building line only adds a hold (GREEN to YELLOW); "
-            "it is never read on a RED and never moves the court",
+        why="holding the parking court behind the front building line only adds a hold and moves where a plan "
+            "is stood; a RED on the lot, its use or its fit stays RED",
+        fixed=NO_SPOT_CLEARS,
     ),
 )
 
@@ -387,9 +419,24 @@ class Judge:
         return {k: said(k if isinstance(k, str) else k[0]) for k in places | zones if k not in against}, against
 
 
-def reds(lots: Any) -> set[str]:
-    """The lots RED on every row (``read_lots`` keeps a lot's best colour)."""
-    return set(lots.loc[lots["colour"] == "red", "TLID"])
+def reds(lots: Any, groups: Iterable[Group] = GROUPS) -> set[str]:
+    """The RED lots no edit to ``groups`` can open: one of their binds is a check every group leaves
+    fixed (:attr:`Group.fixed`), and makes them RED by itself, neither waived nor a near miss
+    (:func:`flats.score.flags.colour`). A RED whose binds are not known is not one."""
+    from flats.score import flags as flag_plan
+
+    if "binds" not in lots:
+        return set()
+    named = [g.fixed for g in groups]
+    fixed = frozenset.intersection(*named) if named else frozenset()
+    rules = flag_plan.colour_rules()
+
+    def stays(binds: Any) -> bool:
+        held = [b for b in flag_plan.binds_from(binds) if b.check in fixed]
+        return flag_plan.colour(held, (), rules=rules) is flag_plan.Colour.red
+
+    red = lots[lots["colour"] == "red"]
+    return {t for t, binds in zip(red["TLID"], red["binds"], strict=True) if stays(binds)}
 
 
 # --- the control sample -----------------------------------------------------------------

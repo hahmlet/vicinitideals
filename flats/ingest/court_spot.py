@@ -373,6 +373,8 @@ SPOT_READ = frozenset(
     {
         "CLOSER_LOOK_COURT_END", "ACCESS-COURT-END", "DRIVEWAY_SPACING_UNREAD", "ACCESS-DRIVEWAY-SPACING-UNREAD",
         "CLOSER_LOOK_DRIVE_UNDRAWN", "ACCESS-DRIVE-UNDRAWN",
+        # A drive onto a state highway (flats.ingest.state_highway, FOLLOWUPS 343).
+        "STATE_HIGHWAY_DRIVEWAY", "ACCESS-DRIVEWAY-SPACING",
     }
 )
 

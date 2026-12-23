@@ -185,8 +185,8 @@ PERMITS: tuple[Permit, ...] = (
         "mapped Goal 5 habitat",
         "Metro Title 13 as each Washington County jurisdiction applies it through its own Goal 5 "
         "overlay (Metro's map as proxy); CDC 422-2 reaches only a property that contains "
-        "Significant Habitat, so an unincorporated lot 50 ft clear of the county's adopted 2024 SNR map "
-        "is released (flats.ingest.quadfit.washington_habitat_released)",
+        "Significant Habitat, so an unincorporated lot clear of the county's adopted 2024 SNR map (10 ft from "
+        "upland habitat, 50 ft from riparian, 200 ft from a stream only the federal map draws) is released (flats.ingest.quadfit.washington_habitat_released)",
     ),
     Permit(
         "hillsboro_snro",
@@ -216,6 +216,9 @@ PERMITS: tuple[Permit, ...] = (
     # slope beside it are not measured; a stream line, being the channel's
     # centre, carries a 25 ft coordinator margin on top. Natural lakes
     # (709.02(3)) joined on 2026-11-30 (clack-709-nhd). A closer look only.
+    # In the Oak Lodge district the slope is measured toward each lot, and one
+    # clear of the measured corridor is let go (flats.ingest.stream_corridor,
+    # FOLLOWUPS 349, 2026-12-23).
     *(
         Permit(
             key,
@@ -225,7 +228,7 @@ PERMITS: tuple[Permit, ...] = (
             "ZDO 709.02 (the district is every parcel holding a WQRA; the text, not the WQRA Map, "
             "sets its boundary, and 'there may be WQRAs not shown on the WQRA Map'); Table 709-1 "
             "(a corridor of 15 to 200 ft from the edge of bankfull stage or a wetland's delineated "
-            "edge by the resource's class and the slope beside it, neither measured here); 709.06 (a construction management "
+            "edge by the resource's class and the slope beside it, not measured to clear this lot); 709.06 (a construction management "
             "plan, WQRA Boundary Verification, and a WQRA Development Permit in the WQRA)",
         )
         for key, reach, source in (
@@ -799,7 +802,9 @@ PERMITS: tuple[Permit, ...] = (
     ),
     # OAR 660-046-0010(3)(a)(A)(iii): a city with no OAR 660-023-0090 riparian
     # programme "must apply a 100-foot setback to Middle Housing developed
-    # along a riparian corridor" (lane state-gaps 2026-12-08). A closer look.
+    # along a riparian corridor" (lane state-gaps 2026-12-08). A closer look. Asked
+    # of the building, so the plan drawn settles it where the streams near the
+    # lot are on file (flats.ingest.stream_setback, FOLLOWUPS 349).
     *(
         Permit(
             key,
