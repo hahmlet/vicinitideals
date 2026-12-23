@@ -29,7 +29,12 @@ OTHER reading as the lot's only one:
 * ``fact`` -- each answer to an unobserved fact the plan was called clear of
   (:func:`flats.ingest.quadfit._bounded`), where it changes the standards;
 * ``yards`` -- the stricter single-house yards the code may also owe
-  (:func:`flats.ingest.quadfit.single_house_checked`).
+  (:func:`flats.ingest.quadfit.single_house_checked`);
+* ``side_yard`` -- the drive and the parking kept to what the code says of
+  the side yard, where it is silent and the plan was let use one (Steph
+  2026-11-05, rulings.yaml 2026-11-05-side-yard-parking-silent-codes: never
+  GREEN on that basis alone). The screen asks it early of the fit alone; the
+  plan that keeps out of the side yard meets every check here (FOLLOWUPS 362).
 
 A reading that finds a GREEN plan of its own is proven: the lot passes read
 that way. So is one whose own search ends short of GREEN but that is GREEN
@@ -44,7 +49,8 @@ that passes is kept, YELLOW for the reading nobody settled
 (:mod:`flats.ingest.held_plan`, FOLLOWUPS 329). A RED only the unclassed
 street brings is YELLOW, then measured (:func:`flats.ingest.quadfit._pick_access`,
 Steph 2026-10-09); and a fact that one answer fails on keeps its flag, YELLOW, as
-a plan that fails the stricter yards is held for them. The reading the answer
+a plan that fails the stricter yards, or only stands in the side yard, is held
+for that. The reading the answer
 itself stands on is not screened again: its plan met every check. Where an
 applicant may choose between readings nothing is asked, for one passing plan
 is enough.
@@ -112,6 +118,14 @@ class Screen(NamedTuple):
     yards: Callable[[Any], Mapping[str, float]]
     #: ``(answer, its plan on those yards)``: the answer held for them.
     yards_held: Callable[[Any, Any], Any]
+    #: Whether the plan an answer shows may stand in a side yard its code is
+    #: silent on.
+    side_yard: Callable[[Any], bool]
+    #: ``(lot, design)`` screened the whole way with the drive and the parking
+    #: kept to what the code states of the side yard.
+    run_stated: Callable[[Any, Any], Any]
+    #: ``(answer, its plan that way)``: the answer held for the silence.
+    side_yard_held: Callable[[Any, Any], Any]
 
 
 def plans_held(plans: list[Any], held: LineReading | None) -> list[Any]:
@@ -318,6 +332,13 @@ def _one(lot: Any, design: Any, s: Any, ask: Screen) -> Any:
         alt = _fails(here, design, s, lambda lot, d: ask.run(lot, d, yards))
         if alt is not None:
             return _noted(ask.yards_held(s, alt), "yards", alt)
+    if ask.side_yard(s):
+        # The lot whole, not the one reading ``s`` stands on: where the
+        # applicant chooses between two, a plan on either is enough
+        # (12E27BD01800); where the worse is kept, both are asked.
+        alt = _fails(lot, design, s, ask.run_stated)
+        if alt is not None:
+            return _noted(ask.side_yard_held(s, alt), "side_yard", alt)
     return s
 
 

@@ -54,6 +54,7 @@ from app.api.routers.ui_helpers import (
     _seed_milestones,
     _STATUS_DISPLAY,
     _TYPE_DISPLAY,
+    levered_irr,
     templates,
 )
 
@@ -104,7 +105,8 @@ def _build_deal_row(deal: Deal) -> dict:
             float(outputs.noi_stabilized) if outputs and outputs.noi_stabilized is not None else None,
             float(outputs.dscr) if outputs and outputs.dscr is not None else None,
         ),
-        "irr": float(outputs.project_irr_levered) if outputs and outputs.project_irr_levered is not None else None,
+        "irr": levered_irr(outputs)[0],
+        "no_equity": levered_irr(outputs)[1],
         "equity_multiple": None,  # TODO: load from SensitivityResult (needs join)
         "last_updated_fmt": _fmt_day(deal.created_at) if deal.created_at else None,
     }
@@ -855,7 +857,8 @@ async def deal_detail(
             "project_name": first_proj.name if first_proj else "—",
             "project_id": str(first_proj.id) if first_proj else None,
             "noi": float(out.noi_stabilized) if out and out.noi_stabilized is not None else None,
-            "irr": float(out.project_irr_levered) if out and out.project_irr_levered is not None else None,
+            "irr": levered_irr(out)[0],
+            "no_equity": levered_irr(out)[1],
             "equity_required": float(out.equity_required) if out and out.equity_required is not None else None,
             "created_at_fmt": _fmt_day(scenario.created_at) if scenario.created_at else None,
         })

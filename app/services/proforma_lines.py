@@ -65,7 +65,9 @@ async def write_proforma_lines(
                 flat_amt = Decimal((rent_s or "0").replace(",", ""))
             except Exception:
                 flat_amt = Decimal("0")
-            if flat_amt > 0:
+            # A negative flat line is kept: the OM's rent-difference line
+            # when the rent roll comes to more than the statement (Steph 12-23).
+            if flat_amt:
                 flat_income_rows.append({
                     "label": name,
                     "stream_type": r.get("stream_type") or "residential_rent",

@@ -69,7 +69,9 @@ READINGS = ("strict", "curb")
 #: its centreline (``street_threshold_ft``), and a line it called a street
 #: for a road the truck may not take (an unnamed drive) is no place for the
 #: hose to come on -- the straight line from it to some far road is not a
-#: route anyone walks.
+#: route anyone walks. Ours, not a code's or a ruling's: a lot line round a
+#: turning circle stands farther out, and is read in
+#: :mod:`flats.fit.turning_circle`.
 MAX_GAP_FT = 50.0
 #: RLIS STREETS TYPE codes a fire truck can stand on: highway, arterials,
 #: collectors, local streets and NAMED private roads (1700, built to street

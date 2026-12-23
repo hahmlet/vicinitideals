@@ -11,13 +11,15 @@ from __future__ import annotations
 
 import contextlib
 import dataclasses
+from types import SimpleNamespace
 
 import pytest
 import shapely
+import shapely.affinity
 
 from flats.designs.model import Orientation
 from flats.geom import driveway_spacing as ds
-from flats.geom import lot_line_buffer
+from flats.geom import lot_line_buffer, plan_clearances
 from flats.ingest import all_holds, court_spot, quadfit, wall_openings
 from flats.ingest import drive_elsewhere as de
 from flats.score import flags as flag_plan
@@ -103,8 +105,9 @@ def test_a_through_lot_held_on_its_court_is_left_alone(corpus, policies) -> None
         assert all_holds.may_clear(doors, doors.lot, _by())
 
 
-def test_a_buffer_no_other_search_moves_a_plan_off_is_searched_alone(corpus, policies) -> None:  # noqa: F811
-    s = _held(_plan(corpus, policies, ON), lot_line_buffer.FLAG)
+@pytest.mark.parametrize("flag", sorted(all_holds.UNSEARCHED))
+def test_a_hold_no_other_search_moves_a_plan_off_is_searched_alone(corpus, policies, flag) -> None:  # noqa: F811
+    s = _held(_plan(corpus, policies, ON), flag)
     assert all_holds.may_clear(s, s.lot, _by())
 
 
@@ -201,6 +204,37 @@ def test_a_plan_left_on_any_other_hold_does_not_win(corpus, policies, sound) -> 
     assert _replaced(first, lambda here, design: None) is first
 
 
+def test_the_search_is_bounded_by_work(corpus, policies, monkeypatch) -> None:  # noqa: F811
+    asked = []
+    monkeypatch.setattr(wall_openings, "stood_elsewhere", lambda *a, **k: asked.append((k["swept_max"], k["verify_max"])))
+    s = _plan(corpus, policies, OFF, AHEAD)
+    lot = dataclasses.replace(s.lot, drive_try=_by(end=lambda *a: False, every=lambda *a: False))
+    kw = dict(rules=None, policy=None, relief=None, step_deg=1.0, roads=None)
+    fitter = SimpleNamespace(turned=object)
+    assert all_holds.spot_checked(s, lot, fitter, None, **kw) is s
+    assert set(asked) == {(all_holds.SWEPT_MAX, all_holds.VERIFY_MAX)} and len(asked) == 2
+    lot.searches.sought = all_holds.SWEPT_MAX
+    assert all_holds.spot_checked(s, lot, fitter, None, **kw) is s and len(asked) == 2
+
+
+def test_a_lot_past_its_share_is_left_as_it_was(corpus, policies, sound) -> None:  # noqa: F811
+    first = _held(_plan(corpus, policies, OFF, AHEAD), *CODES.values())
+    good = _plan(corpus, policies, ON, BEHIND)
+    ran = []
+
+    def run(here, design):
+        ran.append(design)
+        here.searches.sought = all_holds.SWEPT_MAX
+        return None
+
+    assert len(all_holds.ways(first, ())) > 1
+    assert _replaced(first, run) is first and len(ran) == 1
+    # Spent before it starts: no whole screen is run at all.
+    assert _replaced(first, lambda here, design: good) is first
+    first.lot.searches.sought = 0
+    assert _replaced(first, lambda here, design: dataclasses.replace(good, lot=here, screened_on=here)) is not first
+
+
 def test_the_way_in_must_be_sound(corpus, policies, monkeypatch) -> None:  # noqa: F811
     first = _held(_plan(corpus, policies, OFF, AHEAD), *CODES.values())
     good = _plan(corpus, policies, ON, BEHIND)
@@ -218,3 +252,32 @@ def test_the_building_turned_round_is_tried_second(corpus, policies, monkeypatch
     assert len(tried) <= all_holds.WAYS_MAX
     monkeypatch.setattr(turned, "other_way", lambda s: None)
     assert all_holds.ways(s, ()) == de._ways(s, ())
+
+
+def test_a_court_whose_end_misses_its_street_is_searched_every_way() -> None:
+    """Its own search keeps only a court off the same side street
+    (FOLLOWUPS 363: 1S2E12BA  -04500 stands clear elsewhere on the lot)."""
+    assert "ACCESS-COURT-END" in all_holds.UNSEARCHED <= all_holds.SPOT_FLAGS
+
+
+def test_a_plan_on_somebody_elses_drive_is_stood_off_it_where_the_drive_was_measured(corpus, policies) -> None:  # noqa: F811
+    """1S2E03CD  -01900, 2026-12-23: held on the strip its plan was drawn on,
+    and no search asked for a spot clear of it."""
+    from flats.geom import others_way
+
+    s = _held(_plan(corpus, policies, ON, BEHIND), others_way.HOLD)
+    strip = shapely.Polygon(s.drawing["court"]).buffer(-1.0)
+    on = others_way.Reading(taken=("x",), off=strip, no_drive=strip)
+    off = others_way.Reading(taken=("x",), off=shapely.affinity.translate(strip, 5000.0), no_drive=None)
+
+    def here(reading):
+        lot = dataclasses.replace(s.lot, others_way=reading)
+        return dataclasses.replace(s, lot=lot, screened_on=lot), lot
+
+    held, lot = here(on)
+    assert all_holds.may_clear(held, lot, _by()) and not all_holds.spot_clear(held)
+    clear, _lot = here(off)
+    assert all_holds.spot_clear(clear) == all_holds.spot_clear(here(others_way.NONE)[0]) is True
+    # A way nobody measured: no spot is known to clear it.
+    unmeasured, lot = here(others_way.Reading(hold=("the private road: not measured",)))
+    assert not all_holds.may_clear(unmeasured, lot, _by())

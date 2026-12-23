@@ -276,7 +276,8 @@ def stands_in(s: Any, lot: Any) -> list[str]:
 def checked(s: Any, lot: Any) -> Any:
     """``s`` held out of GREEN where its drawn plan stands in a buffer the
     neighbour's use is owed, or may be (see the module). Only a GREEN (on
-    either reading) is asked; a lot in a place with no buffer is untouched.
+    either reading, a note on it or not: :func:`flats.score.flags.shown_green`)
+    is asked; a lot in a place with no buffer is untouched.
     No traced edges on a GREEN that owes: held (nothing showed it clear)."""
     from flats.score import flags as flag_plan
     from flats.score.screen import CLOSER_LOOK_LOT_LINE_BUFFER, Triage
@@ -284,7 +285,7 @@ def checked(s: Any, lot: Any) -> Any:
     place = places().get(lot.layer_id or "")
     if place is None or (place.zones and lot.zone not in place.zones):
         return s
-    if Triage.green not in (s.screening.triage, s.signed.triage):
+    if not flag_plan.shown_green(s):
         return s
     found = stands_in(s, lot)
     if not found:

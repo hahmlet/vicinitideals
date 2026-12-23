@@ -290,9 +290,180 @@ def test_the_fail_is_said_in_words_and_cited() -> None:
     assert "no way in" in _REASON_WORDS[DRIVE_NO_STREET_CHECK]
 
 
-def test_a_green_whose_parking_a_drive_reaches_is_left_green(corpus, policies) -> None:  # noqa: F811
+def test_a_green_whose_drawn_lane_runs_to_the_street_is_left_green(corpus, policies) -> None:  # noqa: F811
     lot, s = _flag_lot(corpus, policies, 16.0)
+    # The building stood so its lane lines up with the pole.
+    s = dataclasses.replace(s, drawing={
+        "fits": True,
+        "building": _ring(shapely.box(X0 + 56, Y0 + 80, X0 + 81, Y0 + 160)),
+        "lane": _ring(shapely.box(X0 + 44, Y0 + 80, X0 + 56, Y0 + 160)),
+        "court": None,
+    })
     assert drive_street_checked(s, lot) is s
     # Nothing drawn: not this check's (MEASURE-PLAN-UNDRAWN asks it).
     bare = dataclasses.replace(s, drawing=None)
     assert drive_street_checked(bare, lot) is bare
+
+
+# --- a plan passes only on the drive it draws (FOLLOWUPS 355) -----------------
+
+from flats.ingest.quadfit import DRIVE_UNDRAWN, STRIP_ROUTE_KEY, drive_needs_route, shown_drawing  # noqa: E402
+from flats.score.screen import CLOSER_LOOK_DRIVE_UNDRAWN  # noqa: E402
+
+
+def test_a_green_only_a_routed_drive_reaches_is_held(corpus, policies) -> None:  # noqa: F811
+    """The pole is wide enough for a drive, but the drawn lane does not line
+    up with it: a drive could be bent to it and the drawing shows none."""
+    lot, s = _flag_lot(corpus, policies, 16.0)
+    assert drive_needs_route(s, lot)
+    got = drive_street_checked(s, lot)
+    for x in (got.screening, got.signed):
+        assert x.triage is Triage.yellow and not x.binds
+        assert CLOSER_LOOK_DRIVE_UNDRAWN in x.reasons
+        assert [f.code for f in x.flags] == [DRIVE_UNDRAWN]
+    # The search for another spot is told (:mod:`flats.ingest.drive_elsewhere`).
+    assert got.drive_held
+    assert drive_street_checked(got, lot) is got
+    # The same drive drawn: the plan shows its way in.
+    (run,) = corridors(
+        s.drawing, lot.lot_geom, angle_deg=0.0,
+        lines=[(e.x1, e.y1, e.x2, e.y2) for e in lot.edges.edges], streets=[(X0 + 42, Y0, X0 + 58, Y0)],
+    )
+    route = {"building": s.drawing["building"], "drive": _ring(run)}
+    drawn = dataclasses.replace(s, drawing={**s.drawing, STRIP_ROUTE_KEY: route})
+    assert drive_street_checked(drawn, lot) is drawn
+    # Drawn past another building, it is not this plan's.
+    stale = dataclasses.replace(s, drawing={**s.drawing, STRIP_ROUTE_KEY: {**route, "building": None}})
+    assert drive_street_checked(stale, lot).signed.triage is Triage.yellow
+
+
+def _end_on(corpus, policies, court_y0: float = 30.0):  # noqa: F811
+    """A 100 x 150 lot, the street along its south: the building stood end to
+    the street, its lane pointed at the west line, the court east of it from
+    ``court_y0`` ft back opening straight on the street."""
+    shape = shapely.box(X0, Y0, X0 + 100, Y0 + 150)
+    c = list(shape.exterior.coords)
+    edges = [[*c[i], *c[i + 1], "F" if c[i][1] == c[i + 1][1] == Y0 else "S"] for i in range(len(c) - 1)]
+    lot = lot_from_row(
+        row(
+            jurisdiction="oregon_city", zone="R-6", edges_json=json.dumps(edges), lot_wkb=shapely.to_wkb(shape),
+            area_sqft=shape.area, frontage_ft=100.0, lot_width_ft=100.0, lot_depth_ft=150.0,
+        ),
+        corpus.layers,
+    )
+    (s,) = screen_lot(lot, [pod()], rules=corpus, policy=policies[0], relief=policies[1], step_deg=30.0)
+
+    def green(x):
+        return dataclasses.replace(x, triage=Triage.green, reasons=(), flags=(), binds=())
+
+    y = Y0 + court_y0
+    drawing = {
+        "fits": True,
+        "building": _ring(shapely.box(X0 + 15, y, X0 + 40, y + 80)),
+        "lane": _ring(shapely.box(X0 + 15, y + 80, X0 + 40, y + 92)),
+        "court": _ring(shapely.box(X0 + 40, y, X0 + 88, y + 92)),
+    }
+    # The city spaces driveways: the whole front reads clear.
+    lot = dataclasses.replace(lot, driveway_spacing_at=((((X0, Y0, X0 + 100, Y0),), "clear", (), None),))
+    return lot, dataclasses.replace(
+        s, lot=lot, screening=green(s.screening), signed=green(s.signed), drawing=drawing,
+        fit=dataclasses.replace(s.fit, fits=True, angle_deg=90.0),
+        envelope=dataclasses.replace(s.envelope, geom=shapely.box(X0 + 5, Y0 + 20, X0 + 95, Y0 + 130)),
+    )
+
+
+def test_a_court_that_opens_straight_on_the_street_is_given_its_drive(corpus, policies) -> None:  # noqa: F811
+    lot, s = _end_on(corpus, policies)
+    lines = [(e.x1, e.y1, e.x2, e.y2) for e in lot.edges.edges]
+    south = [(X0, Y0, X0 + 100, Y0)]
+    # The way in every check reads: the court's band, straight to the street.
+    (band,) = corridors(s.drawing, lot.lot_geom, angle_deg=90.0, lines=lines, streets=south)
+    assert band.bounds == pytest.approx((X0 + 40, Y0, X0 + 88, Y0 + 30), abs=0.2)
+    assert not drive_needs_route(s, lot)
+    got = drive_street_checked(s, lot)
+    assert got.signed.triage is Triage.green and got.signed.flags == ()
+    drive = Polygon(shown_drawing(got.drawing)["drive"])
+    x0, y0, x1, y1 = drive.bounds
+    assert y0 == pytest.approx(Y0, abs=0.2) and y1 == pytest.approx(Y0 + 30, abs=0.2)
+    # A drive's width, in the court's band, touching no building.
+    assert x0 >= X0 + 40 and x1 <= X0 + 88.1 and 9.0 <= x1 - x0 <= 24.0
+    assert drive.intersection(Polygon(s.drawing["building"])).area < 1.0
+    # Nothing else of the drawing moves.
+    assert {k: v for k, v in got.drawing.items() if k != STRIP_ROUTE_KEY} == s.drawing
+
+
+def test_a_court_whose_way_out_is_not_proven_is_held(corpus, policies) -> None:  # noqa: F811
+    # Ground the drive may not pave across the whole of the court's way out.
+    lot, s = _end_on(corpus, policies)
+    carve = shapely.box(X0, Y0 + 10, X0 + 100, Y0 + 15)
+    s = dataclasses.replace(s, lot=dataclasses.replace(s.lot, carve=carve))
+    got = drive_street_checked(s, lot)
+    assert got.signed.triage is Triage.yellow and CLOSER_LOOK_DRIVE_UNDRAWN in got.signed.reasons
+    assert STRIP_ROUTE_KEY not in got.drawing
+
+
+def test_the_clear_vision_areas_are_read_at_the_drive_drawn(corpus, policies, monkeypatch) -> None:  # noqa: F811
+    from types import SimpleNamespace
+
+    from flats.geom import sight_triangle as sight
+    from flats.ingest.quadfit import sight_corner_court_checked, sight_driveway_checked, way_in_drawn
+
+    lot, s = _end_on(corpus, policies)
+    got = way_in_drawn(s, lot)
+    assert got.signed is s.signed and got.screening is s.screening
+    drive = Polygon(shown_drawing(got.drawing)["drive"])
+    read = []
+    monkeypatch.setattr(sight, "drive_mouth", lambda shape, *a: read.append(shape))
+    rule = SimpleNamespace(status="stated", except_zones=(), exempt_no_setback=False)
+    asked = dataclasses.replace(lot, clear_vision=SimpleNamespace(driveway=rule, corner=None))
+    assert sight_driveway_checked(got, asked, policy=policies[0], relief=policies[1]) is got
+    assert [shape.equals(drive) for shape in read] == [True]
+
+    monkeypatch.setattr(sight, "corner_areas", lambda *a: SimpleNamespace(high="area", reason=None, cite=""))
+    monkeypatch.setattr(sight, "reaches", lambda area, shape, lot: read.append(shape) or False)
+    corner = SimpleNamespace(vehicles=False, driveways=True)
+    asked = dataclasses.replace(lot, clear_vision=SimpleNamespace(driveway=None, corner=corner))
+    sight_corner_court_checked(got, asked, policy=policies[0], relief=policies[1])
+    assert any(shape.equals(drive) for shape in read[1:])
+
+
+def test_a_drive_across_a_barred_setback_is_not_drawn(corpus, policies, monkeypatch) -> None:  # noqa: F811
+    from types import SimpleNamespace
+
+    from flats.geom import access_setback
+
+    lot, s = _end_on(corpus, policies)
+    crossed = []
+    monkeypatch.setattr(access_setback, "place_for", lambda *a: SimpleNamespace(depth_ft=5.0))
+    monkeypatch.setattr(access_setback, "barred_lines", lambda edges, shape, *a: crossed.append(shape) or ("line",))
+    got = drive_street_checked(s, lot)
+    assert crossed and crossed[0].bounds[1] == pytest.approx(Y0, abs=0.2)
+    assert CLOSER_LOOK_DRIVE_UNDRAWN in got.signed.reasons and STRIP_ROUTE_KEY not in got.drawing
+
+
+def test_the_grade_is_read_along_the_drive_drawn(corpus, policies) -> None:  # noqa: F811
+    from types import SimpleNamespace
+
+    from flats.ingest.quadfit import slope_checked
+
+    lot, s = _end_on(corpus, policies)
+    lines = []
+    terrain = SimpleNamespace(
+        grade=lambda pads: SimpleNamespace(pct=2.0, source="dem1m"),
+        profile=lambda line, width: lines.append(line),
+    )
+    slope_checked(
+        s, lot, terrain, rules=corpus, policy=policies[0], relief=policies[1], step_deg=30.0, roads=None,
+    )
+    (line,) = lines
+    # From the street at the south, not along the lane at the building's far end.
+    assert line.bounds[1] == pytest.approx(Y0, abs=0.2) and line.length >= 10.0
+    assert line.bounds[2] - line.bounds[0] == pytest.approx(0.0, abs=0.2)
+
+
+def test_the_undrawn_hold_is_said_in_words_and_cited() -> None:
+    from app.api.routers.ui_flats import _REASON_WORDS
+    from flats.score import cites
+
+    assert "no driveway" in _REASON_WORDS[CLOSER_LOOK_DRIVE_UNDRAWN]
+    assert "drawn lane" in cites.register().flags[DRIVE_UNDRAWN].measure

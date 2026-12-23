@@ -43,7 +43,7 @@ from __future__ import annotations
 import dataclasses
 import functools
 import math
-from collections.abc import Sequence
+from collections.abc import Callable, Sequence
 from typing import Any
 
 import numpy as np
@@ -215,10 +215,14 @@ class Site:
     the code asks of them and the ground. A search asks for hundreds of spots
     of one plan and works these out once; each the first time it is asked for.
     ``s`` may be the plan at any angle (:attr:`flats.fit.rectangle.Fit.
-    angle_deg`): nothing here reads it."""
+    angle_deg`): nothing here reads it. ``named``: the street lines the
+    drive may cross, where the caller has read them (:func:`opened`); else
+    :func:`named_lines`."""
 
-    def __init__(self, s: Any) -> None:
+    def __init__(self, s: Any, named: set[Line] | None = None) -> None:
         self.s = s
+        if named is not None:
+            self.named = named
 
     @functools.cached_property
     def side_fed(self) -> bool:
@@ -363,6 +367,23 @@ def proved(s: Any, drawn: dict[str, Any] | None, site: Site | None = None) -> di
     out = dict(drawn)
     out[KEY] = [[round(x, 1), round(y, 1)] for x, y in best.exterior.coords]
     return out
+
+
+def opened(s: Any, lets: Callable[[Any], bool]) -> list[list[float]] | None:
+    """The drive of a plan whose drawn lane reaches no street and whose
+    court opens straight on one, proven as a moved side-street court's is
+    (:func:`proved`, the lane left out of it), or None (FOLLOWUPS 355). It may
+    cross the front, which the screen sent the lane to, and any street
+    ``lets`` lets it use (:func:`flats.ingest.drive_elsewhere.street_lets`)."""
+    if s.lot.edges is None:
+        return None
+    front = {(e.x1, e.y1, e.x2, e.y2) for e in s.lot.edges.edges if e.cls is EdgeClass.front}
+    named = {
+        line for street in _streets(s) for line in street
+        if line in front or lets(LineString((line[:2], line[2:])))
+    }
+    got = proved(s, {k: v for k, v in (s.drawing or {}).items() if k != "lane"}, Site(s, named))
+    return None if got is None else got[KEY]
 
 
 def lane_proved(s: Any, drawn: dict[str, Any], site: Site | None = None) -> bool:

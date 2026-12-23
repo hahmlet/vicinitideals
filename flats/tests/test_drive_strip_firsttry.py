@@ -139,6 +139,25 @@ def test_a_first_try_green_whose_drive_misses_the_strip_by_a_foot_is_red(corpus,
     assert DRIVE_STRIP_CHECK in STRIP_MOVES
 
 
+def test_a_lane_that_points_at_no_street_keeps_its_route_drawn(corpus, policies) -> None:  # noqa: F811
+    """FOLLOWUPS 355: the court's own band runs straight to the street clear
+    of the strip, but the plan draws no drive there: the route is still found
+    and drawn, not passed over for a run nobody sees."""
+    from flats.ingest.quadfit import STRIP_ROUTE_KEY
+
+    lot, s = _washco(corpus, policies, width=100.0, building_x0=15.9)
+    s = dataclasses.replace(s, fit=dataclasses.replace(s.fit, angle_deg=90.0), drawing={
+        "fits": True,
+        "building": _ring(shapely.box(X0 + 15, Y0 + 30, X0 + 40, Y0 + 110)),
+        "lane": _ring(shapely.box(X0 + 15, Y0 + 110, X0 + 40, Y0 + 122)),
+        "court": _ring(shapely.box(X0 + 40, Y0 + 30, X0 + 88, Y0 + 122)),
+    })
+    got = strip_drawn_reading(s, lot, s.rules, tol_ft=0.5)
+    assert got.drive_routed and got.drive_ft + 1e-6 >= 5.0
+    out = strip_drive_checked(s, lot, policies[0])
+    assert out.signed.triage is Triage.green and out.drawing[STRIP_ROUTE_KEY]["drive"]
+
+
 def test_the_screens_own_route_would_have_passed_it(corpus, policies) -> None:  # noqa: F811
     """Why it went GREEN: the drive the screen routes keeps only half its
     width off the lines (and may graze the wall by the raster's slack), so it

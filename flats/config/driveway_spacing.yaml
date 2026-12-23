@@ -123,6 +123,18 @@
 # `driveway_words`), so a drive with a place on the plan is tested at its
 # centre. Left out, its nearest edge: what most codes here print, and the
 # stricter reading where a code does not say.
+# `own_line` (Gladstone, West Linn; FOLLOWUPS 368, flats/geom/own_line.py): the
+# city measures between driveways on the SAME SIDE of the street (`quote`,
+# printing `words`), so one straight street line longer than twice the figure
+# holds a drive in its middle whatever the neighbours' drives are, and a
+# `frontage` class with a row in `figures` (the largest figure printed for it)
+# is cleared there, off the corners `from_intersections` spaces it from and on
+# the lot's street of the lowest class (`order`) alone. `wing_ft`: one
+# approach wing, since a curb cut is measured wing to wing. A code that counts
+# both sides of the street (Clackamas County, Washington County, Canby,
+# Sherwood, Multnomah County) or does not say (Cornelius, Beaverton,
+# Milwaukie, Hillsboro, Happy Valley, Tualatin, Wilsonville, Estacada, Sandy,
+# Molalla, Tigard, Troutdale) has none and stays barred.
 # `private_class` (every entry but Portland; FOLLOWUPS 247(c), lane
 # unread-drive-2, rulings.yaml 2026-12-13-private-road-frontage-read-local,
 # resting on Steph's 2026-09-30-private-roads: a private road is a street for
@@ -900,6 +912,61 @@ jurisdictions:
         cite: West Linn TSP (2016) Table 15, Local Commercial Street, between street intersections and driveways 50 feet (Local Residential Street 35 feet); CDC 48.060(C)(6), no curb cut on a local street closer to an intersecting street right-of-way line than 35 feet
         quote: or/clackamas/west-linn/tsp.access-spacing.txt#L59-L60
         quote_also: or/clackamas/west-linn/48/48.060.txt#L8,L20
+      # A curb cut on a collector or a neighborhood route, for `own_line` below
+      # (such a frontage is barred without it): the stricter of TSP Table 15
+      # (75 and 50 ft) and CDC 48.060 C, and beyond a collector's waiting cars
+      # (PWDS 5.0070 F.8), whose length nothing measures.
+      - driveway_on: [neighborhood_route]
+        cross: [local, neighborhood_route, collector, arterial]
+        figure_ft: 50
+        basis: right_of_way_line
+        cite: West Linn TSP (2016) Table 15, Neighborhood Route, between street intersections and driveways 50 feet; PWDS Section Five 5.0070(F)(3)(e), no curb cut on a neighborhood route closer to an intersecting street right-of-way line than 35 ft
+        quote: or/clackamas/west-linn/tsp.access-spacing.txt#L58
+        quote_also: or/clackamas/west-linn/pwds.5-street-requirements.txt#L387,L392
+      - driveway_on: [collector]
+        cross: [arterial]
+        figure_ft: 100
+        basis: right_of_way_line
+        cite: West Linn CDC 48.060(C)(4), no curb cut closer to an intersecting street right-of-way line than 100 feet on a collector when intersecting an arterial street
+        quote: or/clackamas/west-linn/48/48.060.txt#L8,L16
+        unread_cross: [arterial]
+        unread_cite: West Linn PWDS Section Five 5.0070(F)(8), on a collector and above driveways adjacent to street intersections stand beyond the required queue length (no figure)
+        unread_quote: or/clackamas/west-linn/pwds.5-street-requirements.txt#L402-L404
+      - driveway_on: [collector]
+        cross: [local, neighborhood_route, collector]
+        figure_ft: 75
+        basis: right_of_way_line
+        cite: West Linn TSP (2016) Table 15, Collector, between street intersections and driveways 75 feet; CDC 48.060(C)(5), 35 feet when intersected by another collector or local street
+        quote: or/clackamas/west-linn/tsp.access-spacing.txt#L57
+        quote_also: or/clackamas/west-linn/48/48.060.txt#L8,L18
+        unread_cross: [local, neighborhood_route, collector]
+        unread_cite: West Linn PWDS Section Five 5.0070(F)(8), on a collector and above driveways adjacent to street intersections stand beyond the required queue length (no figure)
+        unread_quote: or/clackamas/west-linn/pwds.5-street-requirements.txt#L402-L404
+    # A long enough straight street line holds a drive wherever the
+    # neighbours' drives are (FOLLOWUPS 368, flats/geom/own_line.py): both the
+    # code and the Public Works standards measure between curb cuts "on the
+    # same side of a public street". An arterial stays barred: CDC 48.030(A)
+    # sends a home's access to one through a discretionary review, and whether
+    # its "single-family dwellings and duplex lots" reach four homes is not read.
+    own_line:
+      ruling: 2026-12-23-long-street-line-holds-a-drive
+      order: [local, neighborhood_route, collector, arterial]
+      cite: West Linn CDC 48.060(D), a minimum distance between any two adjacent curb cuts on the same side of a public street; PWDS Section Five 5.0070(F)(4) the same
+      quote: or/clackamas/west-linn/48/48.060.txt#L22
+      words: "between any two adjacent curb cuts on the same side of a public street"
+      # Standard Drawing RD736's "5' typ." transition (driveway_lot_line.yaml).
+      wing_ft: 5
+      wing_cite: West Linn PWDS Section Five 5.0070(A), curb cuts are measured between the tops of the driveway wings; Standard Drawing RD736, 5' typ. each side (scan, no text layer)
+      wing_quote: or/clackamas/west-linn/pwds.5-street-requirements.txt#L367-L368
+      figures:
+        neighborhood_route:
+          figure_ft: 50
+          cite: West Linn TSP (2016) Table 15, Neighborhood Route, between driveways 50 feet
+          quote: or/clackamas/west-linn/tsp.access-spacing.txt#L58
+        collector:
+          figure_ft: 150
+          cite: West Linn TSP (2016) Table 15, Collector, between driveways 150 feet (CDC 48.060(D)(2) prints 75; the larger)
+          quote: or/clackamas/west-linn/tsp.access-spacing.txt#L57
     street_end:
       cite: CDC 48.060 C, no curb cuts closer to an intersecting street right-of-way line than the following
       quote: or/clackamas/west-linn/48/48.060.txt#L8
@@ -1540,6 +1607,68 @@ jurisdictions:
         basis: right_of_way_line
         cite: Gladstone Public Works Design Standards 2017 5.0070(D)(2)(e)-(f), no curb cut closer to an intersecting street right-of-way line than 35 ft on a neighborhood route or a local street when intersecting any other street (printed pp.9-10)
         quote: or/clackamas/gladstone/pwds.5.streets.txt#L463-L464,L471-L472
+      # A curb cut on a collector or an arterial, for `own_line` below (such a
+      # frontage is barred without it), and beyond the cars waiting at the
+      # corner ((D)(6)), whose length nothing measures.
+      - driveway_on: [arterial]
+        cross: [arterial]
+        figure_ft: 150
+        basis: right_of_way_line
+        cite: Gladstone Public Works Design Standards 2017 5.0070(D)(2)(a), no curb cut closer to an intersecting street right-of-way line than 150 ft on an arterial when intersected by another arterial (printed p.9)
+        quote: or/clackamas/gladstone/pwds.5.streets.txt#L463-L465
+        unread_cross: [arterial]
+        unread_cite: Gladstone Public Works Design Standards 2017 5.0070(D)(6), on a collector and above driveways adjacent to street intersections stand beyond the required queue length (no figure; printed p.10)
+        unread_quote: or/clackamas/gladstone/pwds.5.streets.txt#L481-L483
+      - driveway_on: [arterial]
+        cross: [local, collector]
+        figure_ft: 100
+        basis: right_of_way_line
+        cite: Gladstone Public Works Design Standards 2017 5.0070(D)(2)(b), 100 ft on an arterial when intersected by a collector, neighborhood route or local street (printed p.10)
+        quote: or/clackamas/gladstone/pwds.5.streets.txt#L463-L464,L468
+        unread_cross: [local, collector]
+        unread_cite: Gladstone Public Works Design Standards 2017 5.0070(D)(6), on a collector and above driveways adjacent to street intersections stand beyond the required queue length (no figure; printed p.10)
+        unread_quote: or/clackamas/gladstone/pwds.5.streets.txt#L481-L483
+      - driveway_on: [collector]
+        cross: [arterial]
+        figure_ft: 100
+        basis: right_of_way_line
+        cite: Gladstone Public Works Design Standards 2017 5.0070(D)(2)(c), 100 ft on a collector when intersecting an arterial (printed p.10)
+        quote: or/clackamas/gladstone/pwds.5.streets.txt#L463-L464,L469
+        unread_cross: [arterial]
+        unread_cite: Gladstone Public Works Design Standards 2017 5.0070(D)(6), on a collector and above driveways adjacent to street intersections stand beyond the required queue length (no figure; printed p.10)
+        unread_quote: or/clackamas/gladstone/pwds.5.streets.txt#L481-L483
+      - driveway_on: [collector]
+        cross: [local, collector]
+        figure_ft: 35
+        basis: right_of_way_line
+        cite: Gladstone Public Works Design Standards 2017 5.0070(D)(2)(d), 35 ft on a collector when intersected by another collector, a neighborhood route or local street (printed p.10)
+        quote: or/clackamas/gladstone/pwds.5.streets.txt#L463-L464,L470
+        unread_cross: [local, collector]
+        unread_cite: Gladstone Public Works Design Standards 2017 5.0070(D)(6), on a collector and above driveways adjacent to street intersections stand beyond the required queue length (no figure; printed p.10)
+        unread_quote: or/clackamas/gladstone/pwds.5.streets.txt#L481-L483
+    # A long enough straight street line holds a drive wherever the
+    # neighbours' drives are (FOLLOWUPS 368, flats/geom/own_line.py): (D)(3)
+    # measures between curb cuts "on the same side of a public street". A
+    # county road stays barred: the county counts both sides.
+    own_line:
+      ruling: 2026-12-23-long-street-line-holds-a-drive
+      order: [local, collector, arterial]
+      cite: Gladstone Public Works Design Standards 2017 5.0070(D)(3), a minimum distance between any two adjacent curb cuts on the same side of a public street (printed p.10)
+      quote: or/clackamas/gladstone/pwds.5.streets.txt#L473-L474
+      words: "between any two adjacent curb cuts on the same side of a public"
+      # Standard Drawing 503B's 6' wing, the wider (driveway_lot_line.yaml).
+      wing_ft: 6
+      wing_cite: Gladstone Public Works Design Standards 2017 5.0070(A), curb cuts are measured from the top of approach wing to the top of approach wing (printed p.9); Standard Drawing 503B, 6' each side (scan, no text layer)
+      wing_quote: or/clackamas/gladstone/pwds.5.streets.txt#L442-L444
+      figures:
+        collector:
+          figure_ft: 75
+          cite: Gladstone Public Works Design Standards 2017 5.0070(D)(3)(b), collector 75 ft (printed p.10)
+          quote: or/clackamas/gladstone/pwds.5.streets.txt#L476
+        arterial:
+          figure_ft: 150
+          cite: Gladstone Public Works Design Standards 2017 5.0070(D)(3)(a), arterial 150 ft (printed p.10)
+          quote: or/clackamas/gladstone/pwds.5.streets.txt#L475
     street_end:
       cite: PWDS 5 streets 2, no curb cuts closer to an intersecting street right-of-way line than the following
       quote: or/clackamas/gladstone/pwds.5.streets.txt#L463-L464

@@ -31,7 +31,7 @@
   <td class="col-right text-mono">{{ deal.noi | currency }}</td>
   <td class="col-right text-mono {% if deal.profit is none %}col-muted{% endif %}">{{ deal.profit | currency }}</td>
   <td class="col-right {% if deal.irr %}irr-value{% else %}col-muted{% endif %}">
-    {{ deal.irr | pct }}
+    {% if deal.no_equity %}No equity in{% else %}{{ deal.irr | irr_pct }}{% endif %}
   </td>
   <td class="col-right text-mono {% if deal.gap_adj is none %}col-muted{% endif %}"
       {% if deal.gap_adj is not none %}style="color:{% if deal.gap_has_adj %}#d97706{% elif deal.gap_adj != 0 %}#dc2626{% else %}#16a34a{% endif %}"{% endif %}

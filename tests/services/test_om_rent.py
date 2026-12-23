@@ -217,3 +217,114 @@ def test_many_vacant_units_make_one_note():
     notes = settle_rents([_f("gross_rent", "$128,400")], units)  # 10,700 a month: 900 each
     assert len(notes) == 1
     assert notes[0].startswith("3 units with no current rent on the rent roll (2 × 2BR, Studio)")
+
+
+# --- the rent roll and the statement disagree (Steph 12-23, Ford Street) -----
+
+def _ford():
+    """Ford Street, McMinnville (memo round 3): the rent roll comes to $531,900
+    a year; the statement prints $574,020 gross rent less a $34,059 loss to lease."""
+    fields = [_f("gross_rent", "$574,020"), _f("loss_to_lease", "-$34,059"),
+              _f("vacancy_loss", "-5.00%"), _f("effective_gross_income", "$552,535"),
+              _f("operating_expenses", "$180,450"), _f("noi", "$372,085"), _f("unit_count", "33")]
+    lines = [OmLine(kind="unit", parts=["1 bd + 1 ba", "18", "650", "$1,310"]),
+             OmLine(kind="unit", parts=["2 bd + 1 ba", "15", "800", "$1,383"]),
+             _income("Parking", "$9,179"), _income("RUBS", "$26,428"), _income("Other Income", "$5,668")]
+    return fields, lines
+
+
+def test_ford_street_keeps_the_rent_roll_and_adds_the_difference_as_other_income():
+    from app.services.om_rent import GAP_ABOVE, RENT_GAP, other_income_total, rent_gap
+
+    fields, lines = _ford()
+    checks = om_checks.run_checks(fields, lines)
+    by = {c.key: c for c in checks}
+    # The statement's own sums tie once its loss to lease comes off the rent.
+    assert by["egi"].outcome == "ties" and "less loss to lease $34,059" in by["egi"].detail
+    assert by["noi"].outcome == "ties"
+    assert by["rent_roll"].outcome == "off"  # before the line is made
+
+    assert settle_rents(fields, lines) == []
+    line, said = rent_gap(fields, lines)
+    v = line.values()
+    assert (v["label"], v["amount"], v["type"], v["made"]) == (GAP_ABOVE, 8061.0, "other", RENT_GAP)
+    assert "the statement's rent is $539,961 a year ($574,020 less $34,059 loss to lease)" in v["basis"]
+    assert "the rent roll's $531,900" in v["basis"]
+    # The units keep the rent roll's rents.
+    assert [u.values()["rent"] for u in lines if u.kind == "unit"] == [1310.0, 1383.0]
+    # The deal's rent adds up to the statement's: 531,900 + 8,061 = 539,961.
+    assert 531900 + v["amount"] == 574020 - 34059
+
+    om_checks.note_rent_gap(checks, said)
+    assert by["rent_roll"].outcome == "ties"
+    assert "adds the $8,061 difference as the other-income line" in by["rent_roll"].detail
+    # Made, not printed: never counted as the statement's other income.
+    assert other_income_total(fields, [*lines, line]) == other_income_total(fields, lines) == 41275
+
+
+def test_a_rent_roll_above_the_statement_makes_a_negative_line():
+    from app.services.om_rent import GAP_BELOW, rent_gap
+
+    units = [_unit("2/1", 10, "$1,500")]  # $180,000 a year
+    line, said = rent_gap([_f("gross_rent", "$170,000")], units)
+    v = line.values()
+    assert (v["label"], v["amount"]) == (GAP_BELOW, -10000.0)
+    assert "a negative amount" in said
+    assert units[0].values()["rent"] == 1500.0
+
+
+def test_a_rent_roll_within_the_checks_tolerance_makes_no_line():
+    from app.services.om_rent import rent_gap
+
+    units = [_unit("2/1", 10, "$1,500")]  # $180,000; 0.5% of $180,500 is $902.50
+    fields = [_f("gross_rent", "$180,500")]
+    assert {c.key: c for c in om_checks.run_checks(fields, units)}["rent_roll"].outcome == "ties"
+    assert rent_gap(fields, units) == (None, "")
+    # Loss to lease taken off counts: the rent roll matches the net rent.
+    fields = [_f("gross_rent", "$190,000"), _f("loss_to_lease", "$10,000")]
+    rr = {c.key: c for c in om_checks.run_checks(fields, units)}["rent_roll"]
+    assert rr.outcome == "ties" and "less loss to lease $10,000 is $180,000" in rr.detail
+    assert rent_gap(fields, units) == (None, "")
+
+
+def test_rents_printed_as_ranges_keep_their_own_rule_and_make_no_line():
+    from app.services.om_rent import rent_gap
+
+    units, fields = _drake(), [_f("gross_rent", "$216,000"), _f("unit_count", "12")]
+    settle_rents(fields, units)
+    assert rent_gap(fields, units) == (None, "")
+    # Ranges that cannot be fitted keep the middle of the range, and no line.
+    units = [OmLine(kind="unit", parts=["Studio", "3", "400", "$995 - $1,195", ""])]
+    fields = [_f("gross_rent", "$90,000")]
+    settle_rents(fields, units)
+    assert units[0].values()["rent"] == 1095.0
+    assert rent_gap(fields, units) == (None, "")
+
+
+def test_a_rubs_rent_roll_scaled_to_the_rent_still_gets_its_loss_to_lease_line():
+    """Rule 1 lowers the units to the statement's gross rent; the loss to lease
+    it takes off is then the line, negative."""
+    from app.services.om_rent import GAP_BELOW, rent_gap
+
+    fields, lines, units = _willamette()
+    assert rent_gap(fields, lines) == (None, "")  # before settle_rents the vacant unit has no rent
+    settle_rents(fields, lines)
+    # The vacant unit the statement left out keeps its market rent (rule 2):
+    # without a loss to lease, the rest adds up and no line is made.
+    assert units[2].values()["rent"] == 1499.0
+    assert rent_gap(fields, lines) == (None, "")
+
+    fields, lines, units = _willamette()
+    fields = [*fields, _f("loss_to_lease", "$12,000")]
+    settle_rents(fields, lines)
+    line, _said = rent_gap(fields, lines)
+    assert line.values()["label"] == GAP_BELOW
+    assert abs(line.values()["amount"] + 12000) < 1
+    assert units[2].values()["rent"] == 1499.0
+
+
+def test_a_unit_with_no_rent_to_keep_makes_no_line():
+    from app.services.om_rent import rent_gap
+
+    units = [_unit("2/1", 10, "$1,500"), OmLine(kind="unit", parts=["2/1", "1", "900", "", ""])]
+    assert rent_gap([_f("gross_rent", "$100,000")], units) == (None, "")

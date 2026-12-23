@@ -68,6 +68,40 @@ def _fmt_pct(value: object) -> str:
         return "—"
 
 
+def _fmt_irr(value: object) -> str:
+    """A return the engine stores in percent (12.14 = 12.14%), as it is.
+
+    The ``pct`` filter multiplies anything at or under 1 by 100 (listing cap
+    rates come in either form), so an IRR of 0.8% read 80% and a loss of
+    -5% read -500%.
+    """
+    if value is None:
+        return "—"
+    try:
+        return f"{float(value):.2f}%"
+    except (TypeError, ValueError):
+        return "—"
+
+
+def levered_irr(outputs: object) -> tuple[float | None, bool]:
+    """(levered IRR in percent or None, whether no equity goes in).
+
+    A deal the loans and grants fund in full (a bond deal) has no equity
+    return to measure; the engine stores 0 for it. The model builder shows
+    "No equity in" there; the deals list, deal page and portfolio pages
+    showed "0.00%" and counted the 0 in their averages (memo round 3).
+    Same test as the builder's stat card.
+    """
+    if outputs is None:
+        return None, False
+    irr = getattr(outputs, "project_irr_levered", None)
+    unlevered = getattr(outputs, "project_irr_unlevered", None)
+    equity = getattr(outputs, "equity_required", None)
+    if not irr and unlevered and float(equity or 0) < 1:
+        return None, True
+    return (float(irr) if irr is not None else None), False
+
+
 def _fmt_multiple(value: object) -> str:
     if value is None:
         return "—"
@@ -315,6 +349,7 @@ templates = Jinja2Templates(directory=str(_TEMPLATES_DIR))
 templates.env.filters["currency"] = _fmt_currency
 templates.env.filters["currency_m"] = _fmt_currency_m
 templates.env.filters["pct"] = _fmt_pct
+templates.env.filters["irr_pct"] = _fmt_irr
 templates.env.filters["multiple"] = _fmt_multiple
 templates.env.filters["number_fmt"] = _fmt_number
 templates.env.filters["urlencode"] = quote_plus

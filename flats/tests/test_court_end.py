@@ -217,7 +217,8 @@ def test_a_red_or_yellow_plan_is_left_as_it_is(corpus, policies) -> None:  # noq
     for triage in (Triage.red, Triage.yellow):
 
         def to(x, triage=triage):
-            return dataclasses.replace(x, triage=triage)
+            flag = flag_plan.Flag("ENTRANCE-DRAWN", flag_plan.LOT, "ENTRANCE-DRAWN")
+            return dataclasses.replace(x, triage=triage, flags=(flag,))
 
         held = dataclasses.replace(s, screening=to(s.screening), signed=to(s.signed))
         assert court_end_checked(held) is held

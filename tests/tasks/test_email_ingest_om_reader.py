@@ -197,6 +197,40 @@ async def test_persist_om_lines_numbers_each_kind_and_fills_them_in(session):
     assert json.loads(rows["om_expense_2"].printed_value)["label"] == "Reserves"
 
 
+@pytest.mark.asyncio
+async def test_the_rent_difference_line_is_stored_ticked_with_its_basis(session):
+    """Steph 12-23: the made line is stored like any other-income line, ticked,
+    with where it came from; a negative one keeps its sign. Other income is
+    still worked out from the printed lines only."""
+    import json
+
+    from app.services.om_derived import derive
+    from app.services.om_reader import OmLine
+    from app.services.om_rent import GAP_BELOW, RENT_GAP
+
+    org, _user = await seed_org(session)
+    row = InboundEmail(id=uuid.uuid4(), org_id=org.id, sender_email="s@x.com",
+                       status="processing", proforma_task_ids=[], attachments_meta=[])
+    session.add(row)
+    await session.flush()
+    lines = [
+        OmLine(kind="income", parts=["RUBS", "$26,428"], state="boxed", page=18, task_id="t1"),
+        OmLine(kind="income", parts=[GAP_BELOW, "-10000.00"], made=RENT_GAP, state="boxed", page=18,
+               task_id="t1", basis="made from the OM: the statement's rent is $170,000 a year"),
+    ]
+    assert task._persist_om_lines(session, row, SimpleNamespace(lines=lines)) == 2
+    await session.commit()
+    rows = {s.field_path: s for s in (await session.execute(
+        select(EmailDealSuggestion).where(EmailDealSuggestion.inbound_email_id == row.id)
+    )).scalars()}
+    made = json.loads(rows["om_income_2"].suggested_value)
+    assert made == {"label": GAP_BELOW, "amount": -10000.0, "type": "other",
+                    "basis": "made from the OM: the statement's rent is $170,000 a year", "made": RENT_GAP}
+    assert rows["om_income_2"].source_page == 18
+    other = {d["field_path"]: d for d in derive(list(rows.values()))}["other_income"]
+    assert other["suggested_value"] == "26428"
+
+
 # --- the "OM read" email (FOLLOWUPS 267) -------------------------------------
 
 STEPH = "steph@example.org"

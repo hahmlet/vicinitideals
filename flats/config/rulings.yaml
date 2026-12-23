@@ -11719,6 +11719,97 @@
     - flats/geom/driveway_spacing.py
     - flats/ingest/quadfit.py
 
+- id: 2026-12-23-fire-turning-circle
+  kind: ruling
+  date: 2026-12-23
+  scope: {}
+  question: >-
+    A lot round the end of a dead-end street stands more than 50 ft from the
+    street's centre line, so no engine was stood there, or it was stood in the
+    middle of the turning circle. Where does the hose start?
+  ruling: >-
+    COORDINATOR CALL 2026-12-23, not a Steph ruling; Steph may overrule. 10 ft
+    in from the circle's own curb, as on any street with a drawn curb
+    (2026-10-05-fire-hose-from-curb), where the city's drawn curbs show a full
+    fire-code circle at a public street's end: 96 ft across, a 48 ft outside
+    turning radius (OFC 503.2.4 and D103.3,
+    or/ofc.2025.applications-guide.txt#L204-L205). The 48 ft is the code's.
+    Ours are two limits on what counts as seen: the curb must be drawn in at
+    least three quarters of all directions out of the circle's middle, and
+    nothing is looked for past 80 ft. A smaller circle, one with an island in
+    it, a private road's, and an end with no curb drawn are read as before. A
+    dead end the engine may not drive stays held whatever is at its end
+    (2026-12-05-fire-dead-end-held, 2026-12-07-fire-dead-end-held-again).
+  effect: >-
+    Only the start of the hose moves. Only Portland publishes its curbs, and 11
+    Portland lots meet a circle this size. Portland's own standard cul-de-sac
+    is 70 ft across (PBOT Development Review Manual, Table 3), under the fire
+    code's size, so most of its circles are not read by this.
+  source: coordinator call 2026-12-23 (lane truck-circle-358, FOLLOWUPS 358)
+  encoded_in: [flats/fit/turning_circle.py, flats/ingest/quadfit.py]
+
+- id: 2026-12-23-side-yard-only-means-no-passing-plan
+  kind: ruling
+  date: 2026-12-23
+  scope: {}
+  question: >-
+    Steph 2026-11-05: in a code silent on it, a lot that fits ONLY because its
+    drive or parking uses the side yard is YELLOW, "never GREEN on that basis".
+    Is that only a lot with no room for the plan out of the side yard, or also
+    one whose plan out of it has room and then fails another check (its steps,
+    its entrance, its driveway's spacing)?
+  ruling: "COORDINATOR CALL -- also that one: a GREEN needs a plan that passes everything out of the side yard"
+  effect: >-
+    Every GREEN in a silent code is screened once more, the whole way, with
+    the drive and the parking barred from the side yard (or kept to the part
+    the code states). Where no plan passes, the plan shown is kept, YELLOW
+    with SIDE-YARD-PARKING-SILENT. Down only. A yes for one place is one line
+    in flats/config/side_yard_silent.yaml. FOLLOWUPS 362.
+  source: coordinator 2026-12-23 (lane side-yard-only-362, FOLLOWUPS 362), reading 2026-11-05-side-yard-parking-silent-codes
+  encoded_in: [flats/ingest/each_reading.py, flats/config/side_yard_silent.yaml]
+
+- id: 2026-12-23-long-street-line-holds-a-drive
+  kind: ruling
+  date: 2026-12-23
+  scope:
+    county: clackamas
+  question: >-
+    A busy street is barred whole because the city keeps driveways a set
+    distance apart and nobody has mapped the neighbours' driveways. Where the
+    lot's own street line is longer than twice that distance plus the drive, may
+    a drive in the middle of it stand, since no neighbour's driveway can be
+    nearer than the end of the line?
+  ruling: >-
+    COORDINATOR CALL 2026-12-23, not a Steph ruling; Steph may overrule. Yes,
+    where the city's own text measures between driveways on the same side of the
+    street: West Linn (CDC 48.060 D, and its Public Works standards 5.0070 F.4)
+    and Gladstone (Public Works standards 5.0070 D.3). West Linn's
+    transportation plan prints larger distances without saying which side; they
+    are kept as the figure and read on the same side, the way both of the city's
+    other texts measure. One straight street line at a time, never a corner's two
+    added together. The two driveways' sloped wings are added at each end, since
+    both cities measure wing to wing. The drive as drawn must stand in the proven
+    middle stretch, keep the city's distance from every street corner, and be on
+    the lot's street of the lowest class. On a collector or an arterial, where a
+    drive must also stand beyond the cars waiting at a corner and no length is
+    printed, 150 ft is kept from any corner, across the street too. A county road
+    and a state highway keep their own rules. Held as before: West Linn's
+    arterials (48.030 A); Forest Grove, whose arterials take no new home's
+    driveway (17.8.120 A) and whose collectors gain nothing; every place that
+    counts driveways across the street (Clackamas County, Washington County,
+    Canby, Sherwood, Multnomah County); and every place whose text does not say
+    (Cornelius, Beaverton, Milwaukie, Hillsboro, Happy Valley, Tualatin,
+    Wilsonville, Estacada, Sandy, Molalla, Tigard, Troutdale).
+  effect: >-
+    A barred frontage of such a lot reads clear on that stretch alone
+    (driveway_spacing_at), so a plan whose drive stands elsewhere is YELLOW on
+    the spacing. Toward GREEN only; no code number changes.
+  source: coordinator call 2026-12-23 (lane spacing-long-line-368, FOLLOWUPS 368)
+  encoded_in:
+    - flats/geom/own_line.py
+    - flats/geom/driveway_spacing.py
+    - flats/config/driveway_spacing.yaml
+
 - id: 2026-12-23-drawn-drive-on-the-allowed-street
   kind: ruling
   date: 2026-12-23

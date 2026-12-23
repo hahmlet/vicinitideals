@@ -46,6 +46,7 @@ rounded corner lies off the lot, as every code here measures it.
 
 from __future__ import annotations
 
+import itertools
 import math
 from dataclasses import dataclass, replace
 from typing import Any, Sequence
@@ -442,27 +443,33 @@ def drive_mouth(lane: BaseGeometry, lot: BaseGeometry, edges: LotEdges | None) -
     lane, no street line within 2 ft of it)."""
     if lane is None or lane.is_empty or edges is None:
         return None
-    best: tuple[float, Edge] | None = None
+    best: tuple[float, Edge, list[tuple[Edge, LineString]]] | None = None
     for chain in street_chains(edges):
-        for e in chain:
-            if e.length_ft <= 0:
-                continue
-            seg = LineString([(e.x1, e.y1), (e.x2, e.y2)])
+        street = [(e, LineString([(e.x1, e.y1), (e.x2, e.y2)])) for e in chain if e.length_ft > 0]
+        for e, seg in street:
             dist = seg.distance(lane)
             if best is None or dist < best[0]:
-                best = (dist, e)
+                best = (dist, e, street)
     if best is None or best[0] > 2.0:
         return None
-    e = best[1]
-    seg = LineString([(e.x1, e.y1), (e.x2, e.y2)])
+    _, e, street = best
+    # The lane's points on its street, which may meet it across the join of two
+    # of the short pieces a curve is drawn in: the mouth is read on the piece
+    # at its middle, the whole of it (FOLLOWUPS 355).
+    ring = list(lane.exterior.coords) if hasattr(lane, "exterior") else list(lane.coords)
+    near = [(x, y) for x, y in ring if min(seg.distance(Point(x, y)) for _, seg in street) <= 3.0]
+    if len(near) < 2:
+        near = ring
+    else:
+        (ax, ay), (bx, by) = max(itertools.combinations(near, 2), key=lambda ends: math.dist(*ends))
+        middle = Point((ax + bx) / 2, (ay + by) / 2)
+        reach = min(seg.distance(middle) for _, seg in street)
+        if LineString([(e.x1, e.y1), (e.x2, e.y2)]).distance(middle) > reach + 1e-6:
+            e = min(street, key=lambda piece: piece[1].distance(middle))[0]
     tx, ty = (e.x2 - e.x1) / e.length_ft, (e.y2 - e.y1) / e.length_ft
     nx, ny = _inward(lot, e)
     # The lane's footprint along the street line: its points within 3 ft of
-    # the line, projected.
-    ring = list(lane.exterior.coords) if hasattr(lane, "exterior") else list(lane.coords)
-    near = [(x, y) for x, y in ring if seg.distance(Point(x, y)) <= 3.0]
-    if len(near) < 2:
-        near = ring
+    # the street, projected.
     s = [(x - e.x1) * tx + (y - e.y1) * ty for x, y in near]
     lo, hi = min(s), max(s)
     mid = (lo + hi) / 2
