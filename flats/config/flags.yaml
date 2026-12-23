@@ -5266,6 +5266,22 @@ types:
     approved_by: null
     approved_on: null
     raised_from: [LOT_OUTLINE_CHANGED]
+  # FOLLOWUPS 347: raised by flats.ingest.assign on a lot that is not RED.
+  CEMETERY-ON-LOT:
+    description: "Graves are drawn or marked on part of the lot, or the county's record ties the lot to a cemetery, and nobody has shown where they end: a home is never drawn over a grave"
+    kind: categorical
+    risk: possible
+    severity: 8
+    absorbs: null
+    resolution: per_lot_review
+    scope: per_lot
+    key: [lot]
+    path: "A person finds where the graves lie on the lot: the aerial, then the cemetery's own plat or the county's cemetery record (rulings.yaml 2026-12-23-cemeteries-are-institutional-land)"
+    priority: later
+    status: pending
+    approved_by: null
+    approved_on: null
+    raised_from: [CEMETERY_ON_LOT]
   LOT-NOT-MEASURED:
     description: "The lot passed every gate but the measuring pipeline dropped it before a fit"
     kind: categorical
