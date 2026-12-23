@@ -280,7 +280,7 @@ def test_a_yellow_layout_waits_for_the_court_fixes_left(monkeypatch, later) -> N
             return tuple(update["fixes_tried"])
 
     def at(name, colour, court=None):
-        view = SimpleNamespace(colour=Colour(colour), reasons=(), binds=())
+        view = SimpleNamespace(colour=Colour(colour), triage=Triage(colour), reasons=(), binds=())
         fit = SimpleNamespace(court_fix=name, beside=False, column=False)
         return SimpleNamespace(name=name, signed=view, screening=view, cap_court=court, foundation=None, fit=fit)
 
