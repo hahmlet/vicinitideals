@@ -23,7 +23,9 @@ import pytest
 
 shapely = pytest.importorskip("shapely")
 
+from flats.geom import driveway_spacing  # noqa: E402
 from flats.geom import others_way as ow  # noqa: E402
+from flats.ingest import held_plan, shared_drive, state_highway  # noqa: E402
 from flats.ingest.quadfit import envelope_for, lot_from_row, screen_lot  # noqa: E402
 from flats.score import flags as flag_plan  # noqa: E402
 from flats.score.screen import Triage  # noqa: E402
@@ -262,3 +264,153 @@ def test_a_red_lot_and_an_unlisted_lot_are_untouched(green) -> None:
     reading = ow.Reading(hold=("x",), taken=("y",), off=STRIP)
     assert ow.checked(red, reading, tuple) is red
     assert ow.checked(green, ow.NONE, tuple) is green
+
+
+# --- what lies on the moved line moves with it (falls-reader-1, pattern B) ----
+
+
+FRONT_LINE = (X0, Y0, X0 + W, Y0)
+CLEAR = driveway_spacing.CLEAR
+FRONT_WAY = dict(kind=ow.PRIVATE_ROAD, line=FRONT_LINE, depth_ft=6.0, serves="Cox Lane")
+
+
+def _spot(row, y: float, x: float = X0 + 40.0) -> bool | None:
+    mouth = shapely.LineString([(x, y), (x + 12.0, y)])
+    return driveway_spacing.span_clear(row["driveway_spacing_at"], mouth, 12.0)
+
+
+def test_a_spacing_stretch_moves_with_the_lot_line_it_lies_on() -> None:
+    """22E17DA00100: a stretch shorter than the line stayed behind, and the
+    drive read as standing on no frontage."""
+    stretch = ((X0 + 20.0, Y0, X0 + 80.0, Y0),)
+    at = ((stretch, CLEAR, ((-10.0, 40.0),), (FRONT_LINE,), 2),)
+    row, _ = _bridged(CLACKAMAS, _way(**FRONT_WAY), driveway_spacing_at=at,
+                      driveway_spacing_sans={"0": (CLEAR, "", at), "1": None})
+    (got,) = row["driveway_spacing_at"]
+    assert got[0] == ((X0 + 20.0, Y0 + 6, X0 + 80.0, Y0 + 6),) and got[3] == ((X0, Y0 + 6, X0 + W, Y0 + 6),)
+    # The distances are as they were read, and hold as they did.
+    assert got[1:3] == at[0][1:3] and got[4] == 2
+    assert _spot(row, Y0 + 6, X0 + 55.0) is True and _spot(row, Y0 + 6, X0 + 40.0) is False
+    assert row["driveway_spacing_sans"] == {"0": (CLEAR, "", (got,)), "1": None}
+
+
+def test_a_blocked_frontage_moves_too_and_stays_blocked() -> None:
+    at = (((FRONT_LINE,), driveway_spacing.BLOCKED, (), None, None),)
+    row, _ = _bridged(CLACKAMAS, _way(**FRONT_WAY), driveway_spacing_at=at)
+    assert _spot(row, Y0 + 6) is False
+
+
+def test_a_side_strip_leaves_the_front_distances_where_they_were() -> None:
+    at = (((FRONT_LINE,), CLEAR, ((-10.0, 40.0),), None, None),)
+    row, _ = _bridged(CLACKAMAS, _way(line=(X0, Y0 + D, X0, Y0)), driveway_spacing_at=at)
+    assert row["driveway_spacing_at"] == at
+    assert _spot(row, Y0, X0 + 29.0) is False and _spot(row, Y0, X0 + 31.0) is True
+
+
+def test_a_frontage_half_on_the_cut_line_is_read_on_both_parts() -> None:
+    corner = (X0 + W, Y0, X0 + W, Y0 + 30.0)
+    at = (((FRONT_LINE, corner), CLEAR, ((W + 30.0, 20.0),), None, None),)
+    row, _ = _bridged(CLACKAMAS, _way(**FRONT_WAY), driveway_spacing_at=at)
+    assert len(row["driveway_spacing_at"]) == 2
+    each = row["driveway_spacing_at"]
+    assert _spot(row, Y0 + 6) is True
+    # On the part that stayed: its distance to the far junction still holds it.
+    up = shapely.LineString([(X0 + W, Y0 + 14), (X0 + W, Y0 + 26)])
+    assert driveway_spacing.span_clear(each, up, 12.0) is False
+
+
+def test_a_drive_on_the_moved_line_still_opens_on_the_highway() -> None:
+    row, _ = _bridged(CLACKAMAS, _way(**FRONT_WAY), state_highway_at=((FRONT_LINE, "OR 99E"),))
+    mouth = shapely.LineString([(X0 + 40, Y0 + 6), (X0 + 52, Y0 + 6)])
+    assert state_highway.met(row["state_highway_at"], mouth) == "OR 99E"
+
+
+def test_a_drive_that_opens_on_a_neighbours_driveway_is_held(corpus, green) -> None:  # noqa: F811
+    s = _with(green, **CLEAR_OF_IT)
+    for kind, colour in ((ow.NEIGHBOUR_DRIVE, Triage.yellow), (ow.PRIVATE_ROAD, Triage.green)):
+        row, _ = _bridged(CLACKAMAS, _way(**{**FRONT_WAY, "kind": kind}))
+        reading = lot_from_row(row, corpus.layers).others_way
+        assert reading.off is None
+        drive = shapely.box(X0 + 40, Y0 + 6, X0 + 52, Y0 + 40)
+        assert ow.checked(s, reading, lambda drive=drive: (drive,)).signed.triage is colour, kind
+
+
+def test_the_backwards_rows_are_cleared_and_named_roads_are_roads() -> None:
+    table = ow.load()
+    for tlid in ("21E02DA02000", "1S118BA01405"):
+        (way,) = table[tlid]
+        assert way.status == ow.CLEAR and way.note, tlid
+    for ways in ow.load(ow.TABLE, None).values():
+        for w in ways:
+            assert not (w.kind == ow.NEIGHBOUR_DRIVE and w.serves == w.tlid)
+    assert table["22E17DA00100"][0].kind == ow.PRIVATE_ROAD
+
+
+# --- RED only because the homes may not share the driveway (pattern A) --------
+
+
+SOUTH_STRIP = shapely.box(X0, Y0, X0 + W, Y0 + 20)
+GROUND = shapely.box(X0, Y0 + 20, X0 + W, Y0 + D)
+#: Canby 31E28DC02900 as it stood live: the homes clear of the driveway, their
+#: lane on it, the court's end on it.
+LIVE = dict(
+    building=_box(X0 + 70, Y0 + 21, X0 + 95, Y0 + 101),
+    lane=_box(X0 + 70, Y0 + 1, X0 + 95, Y0 + 21),
+    court=_box(X0 + 23, Y0 + 1, X0 + 70, Y0 + 101),
+)
+
+
+def test_a_court_slides_clear_of_the_shared_driveway() -> None:
+    got = shared_drive.clear_of({"fits": True, **LIVE}, SOUTH_STRIP, GROUND)
+    court = shapely.Polygon(got["court"])
+    assert court.bounds == pytest.approx((X0 + 23, Y0 + 20, X0 + 70, Y0 + 120)) and got["building"] == LIVE["building"]
+    # Drawn longer than the fit asked, it is held to what the fit asked.
+    tight = shapely.box(X0, Y0 + 20, X0 + W, Y0 + 114)
+    assert shared_drive.clear_of({"fits": True, **LIVE}, SOUTH_STRIP, tight) is None
+    got = shared_drive.clear_of({"fits": True, **LIVE}, SOUTH_STRIP, tight, 93.0)
+    assert shapely.Polygon(got["court"]).bounds == pytest.approx((X0 + 23, Y0 + 20, X0 + 70, Y0 + 113))
+    assert shared_drive.clear_of({"fits": True, **LIVE}, SOUTH_STRIP, tight, 95.0) is None
+    # No room to slide it, or the homes themselves on the driveway: no plan.
+    short = shapely.box(X0, Y0 + 20, X0 + W, Y0 + 110)
+    assert shared_drive.clear_of({"fits": True, **LIVE}, SOUTH_STRIP, short) is None
+    on = {**LIVE, "building": _box(X0 + 70, Y0 + 15, X0 + 95, Y0 + 95)}
+    assert shared_drive.clear_of({"fits": True, **on}, SOUTH_STRIP, GROUND) is None
+    assert shared_drive.clear_of(None, SOUTH_STRIP, GROUND) is None
+
+
+def _shared(green, found, **reading):
+    red = held_on_its_own(green, Triage.red, ow.HOLD, ow.REASON)
+    way = ow.Reading(**{**dict(taken=("the only driveway of X",), off=SOUTH_STRIP, no_drive=SOUTH_STRIP), **reading})
+    lot = dataclasses.replace(green.lot, others_way=way)
+    red = dataclasses.replace(red, lot=lot)
+    asked = []
+
+    def again(here, design):
+        asked.append(here.others_way)
+        return None if found is None else dataclasses.replace(found, lot=here)
+
+    (got,) = shared_drive.checked(lot, [green.design], [red], again)
+    return red, got, asked
+
+
+def test_a_lot_red_only_for_want_of_sharing_is_yellow_never_green(green) -> None:
+    env = dataclasses.replace(green.envelope, ground=GROUND)
+    found = dataclasses.replace(_with(green, **LIVE), envelope=env)
+    red, got, asked = _shared(green, found)
+    assert asked[0].off is None and asked[0].no_drive is None
+    for x in (got.screening, got.signed):
+        assert x.colour is flag_plan.Colour.yellow and x.triage is not Triage.green
+    (flag,) = [f for f in got.signed.flags if f.code == held_plan.UNSETTLED]
+    assert "the only driveway of X" in flag.source and "open question" in flag.source
+    assert got.lot is red.lot
+    # The homes on the driveway even so, or nothing found: it stays RED.
+    on = dataclasses.replace(_with(green, **{**LIVE, "building": LIVE["lane"]}), envelope=env)
+    for none in (on, None):
+        was, same, _ = _shared(green, none)
+        assert same is was
+
+
+def test_only_a_neighbours_driveway_asks_the_question(green) -> None:
+    for reading in (dict(no_drive=None), dict(off=None, no_drive=None), dict(hold=("x",))):
+        was, got, asked = _shared(green, green, **reading)
+        assert got is was and not asked
