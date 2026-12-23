@@ -11718,3 +11718,44 @@
     - flats/config/driveway_spacing.yaml
     - flats/geom/driveway_spacing.py
     - flats/ingest/quadfit.py
+
+- id: 2026-12-23-doors-face-a-street-across-their-own-yard
+  kind: ruling
+  date: 2026-12-23
+  scope: {}
+  question: >-
+    Where a code makes the main entrance face the street, how far from the
+    street may the wall carrying the doors stand? The screen allowed the door
+    wall 20 ft more than the building's nearest reach to a street
+    (DOOR_STREET_REACH_FT), a figure of our own of 2026-11-08, so a corner
+    building end-on to one street with its doors looking across its own yard at
+    the other was held YELLOW (12E29CC10100, doors 43 ft off Linwood Ave).
+  ruling: >-
+    COORDINATOR CALL, not a Steph ruling; Steph may overrule. No code read
+    prints a distance from the street for a home's main entrance: the entrance
+    sections of Portland (33.110.230, 33.130.250, 33.140.265), Washington
+    County (430-84), Clackamas County (845.02), Beaverton (60.05.60.2 S1),
+    Hillsboro, Oregon City, Forest Grove, Milwaukie, Troutdale, Wilsonville and
+    Sherwood test the door by its place on the longest street-facing wall and
+    by an angle of up to 45 degrees, and Portland defines a street-facing
+    facade by the angle alone (33.910.030). There the doors face the street at
+    whatever distance, where the front wall as drawn, the one the doors and
+    their steps stand on, is within the printed angle of a public street; at
+    least 20 ft of that street lies straight out in front of it (the figure of
+    2026-12-12-bent-frontage-is-one-street, a judgement); and the ground
+    between is the lot's own with no parking court or drive drawn on it. The 20
+    ft reach stays wherever the code names which street the doors face
+    (Portland's multi-dwelling zones, the transit street; Gresham, the front
+    lot line; Beaverton and Milwaukie downtown), says the facade is adjacent to
+    the street (Fairview), or prints no angle. Doors to a side yard stay
+    YELLOW (2026-11-10-side-door-fit-yellow).
+  effect: >-
+    Lifts ENTRANCE-DRAWN from the plan finally kept, and only there: every
+    search for another spot still wants the doors within the 20 ft. Lots go
+    YELLOW to GREEN where nothing else holds them; none goes the other way on
+    this reading.
+  source: coordinator call 2026-12-23 (lane door-reach-367, FOLLOWUPS 367)
+  encoded_in:
+    - flats/geom/door_far.py
+    - flats/config/door_street.yaml
+    - flats/ingest/quadfit.py

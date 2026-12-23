@@ -1,0 +1,99 @@
+# Which front-door rules a wall may meet from across the lot's own yard
+# (FOLLOWUPS 367; rulings.yaml 2026-12-23-doors-face-a-street-across-their-own-yard).
+#
+# Read by flats.geom.door_far; the call site is
+# flats.ingest.quadfit.entrance_drawn_checked. Holds no number: the angle is
+# the zone's own entrance_angle_max_deg.
+#
+# An entry is one code section read whole. It stands here only where the
+# section
+#   * tests the main entrance by where it stands on the longest street-facing
+#     wall and by its angle to the street, and prints NO distance from the
+#     street; and
+#   * names no one street of several (`choice` says how: the code lets the
+#     applicant choose, or says only "the street").
+# A zone is reached only where BOTH its entrance_faces_street and its
+# entrance_angle_max_deg quote exactly these lines, so a zone that takes one
+# from another section, or a plan district's variant, is not reached.
+#
+# Left out on purpose, and still read at quadfit.DOOR_STREET_REACH_FT:
+#   * Portland's multi-dwelling zones (33.120.231.B.3): with several streets
+#     the transit street governs, and no Portland street's transit is read.
+#   * Fairview (19.13.060): the facade "faces and is adjacent to a street".
+#   * Gresham (7.0420): the front lot line, not any street.
+#   * Beaverton Downtown (S9), Milwaukie downtown (19.508.4), Wood Village and
+#     Estacada downtown: the code names which street.
+#   * Every section that prints no angle (Tigard, Washington County 392 and
+#     431): nothing printed to test a far wall by.
+
+sections:
+  - name: Portland 33.110.230
+    faces: "or/multnomah/portland/33.110/33.110.230.txt#L8-L17,L20-L34"
+    angle: "or/multnomah/portland/33.110/33.110.230.txt#L22"
+    choice: "or/multnomah/portland/33.110/33.110.230.txt#L10-L11"
+    says: "On all other sites with more than one street frontage, the applicant may choose on which frontage to meet the standards"
+  - name: Portland 33.130.250.B
+    faces: "or/multnomah/portland/33.130/33.130.250.txt#L11-L14,L17-L32"
+    angle: "or/multnomah/portland/33.130/33.130.250.txt#L23"
+    choice: "or/multnomah/portland/33.130/33.130.250.txt#L13-L14,L17"
+    says: "one street lot line, the applicant may choose on which frontage to meet the standards."
+  - name: Portland 33.140.265.D
+    faces: "or/multnomah/portland/33.140/33.140.265.txt#L17-L37"
+    angle: "or/multnomah/portland/33.140/33.140.265.txt#L29"
+    choice: "or/multnomah/portland/33.140/33.140.265.txt#L22-L23"
+    says: "On all other sites with more than one street frontage, the applicant may choose on which frontage to meet the standards."
+  - name: Portland 33.110.230 as Multnomah County applies it
+    faces: "or/multnomah/_unincorporated/33.110.txt#L768-L769,L781-L812"
+    angle: "or/multnomah/_unincorporated/33.110.txt#L790"
+    choice: "or/multnomah/_unincorporated/33.110.txt#L772-L774"
+    says: "frontage, the applicant may choose on which frontage to meet the standards;"
+  - name: Washington County CDC 430-84
+    faces: "or/washington/_unincorporated/cdc.430-84.middle-housing.txt#L156-L171"
+    angle: "or/washington/_unincorporated/cdc.430-84.middle-housing.txt#L163"
+    choice: "or/washington/_unincorporated/cdc.430-84.middle-housing.txt#L159-L163"
+    says: "(i) Face the street (see Figure 1);"
+  - name: Clackamas County ZDO 845.02(B)
+    faces: "or/clackamas/_unincorporated/zdo.845.txt#L25-L41"
+    angle: "or/clackamas/_unincorporated/zdo.845.txt#L33"
+    choice: "or/clackamas/_unincorporated/zdo.845.txt#L27-L33"
+    says: "1 Face the street (see Figure 845-2, Entrance Facing the Street);"
+  - name: Beaverton 60.05.60.2 S1
+    faces: "or/washington/beaverton/bdc.60.05.design-review-standards.txt#L2397-L2402,L2446-L2469"
+    angle: "or/washington/beaverton/bdc.60.05.design-review-standards.txt#L2459"
+    choice: "or/washington/beaverton/bdc.60.05.design-review-standards.txt#L2455-L2460"
+    says: "1. Face a public or private street;"
+  - name: Hillsboro 12.50.710.C.1.b
+    faces: "or/washington/hillsboro/cdc.12.50.700-920.design.txt#L11-L14,L40-L53"
+    angle: "or/washington/hillsboro/cdc.12.50.700-920.design.txt#L46-L47"
+    choice: "or/washington/hillsboro/cdc.12.50.700-920.design.txt#L44-L47"
+    says: "ii. The entry shall either, face the street, be at an angle of no more than 45"
+  - name: Oregon City 17.16.060.C
+    faces: "or/clackamas/oregon-city/17.zoning.txt#L5400-L5413"
+    angle: "or/clackamas/oregon-city/17.zoning.txt#L5409"
+    choice: "or/clackamas/oregon-city/17.zoning.txt#L5402-L5410"
+    says: "a . Face the street (see Figure 17.16.030.D.1 ) ;"
+  - name: Forest Grove 17.8.710.F.5
+    faces: "or/washington/forest-grove/17.8/17.8.710.txt#L131,L135-L145"
+    angle: "or/washington/forest-grove/17.8/17.8.710.txt#L139"
+    choice: "or/washington/forest-grove/17.8/17.8.710.txt#L136-L139"
+    says: "i.   Face the street , as shown by the figure below:"
+  - name: Milwaukie 19.505.1.C.3
+    faces: "or/clackamas/milwaukie/19.505/19.505.1.txt#L55-L58,L228-L255"
+    angle: "or/clackamas/milwaukie/19.505/19.505.1.txt#L238"
+    choice: "or/clackamas/milwaukie/19.505/19.505.1.txt#L234-L238"
+    says: "Face the street, be at an angle of up to 45 degrees from the street, or open onto a porch."
+  - name: Troutdale 8.120.C.2
+    faces: "or/multnomah/troutdale/8/8.120.txt#L38-L55"
+    angle: "or/multnomah/troutdale/8/8.120.txt#L47"
+    choice: "or/multnomah/troutdale/8/8.120.txt#L44-L47"
+    says: "i.      Face the street (see Figure 8.120.C.2.b.i at the end of this Section);"
+  - name: Wilsonville 4.113(.14)D.1
+    faces: "or/clackamas/wilsonville/4/4.113.txt#L319-L332"
+    angle: "or/clackamas/wilsonville/4/4.113.txt#L325"
+    choice: "or/clackamas/wilsonville/4/4.113.txt#L321-L325"
+    says: "i. Face the street (see Figure 2."
+  - name: Sherwood 16.14.010
+    faces: "or/washington/sherwood/sdc.16.14.residential-design.txt#L70-L104"
+    angle: "or/washington/sherwood/sdc.16.14.residential-design.txt#L88"
+    choice: "or/washington/sherwood/sdc.16.14.residential-design.txt#L84-L88"
+    says: "a. Face the street; or"
