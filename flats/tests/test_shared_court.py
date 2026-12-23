@@ -191,7 +191,7 @@ def test_the_committed_plats_are_all_dated_since_or_undatable() -> None:
     surveys = frame[frame["source"] == "survey"]
     assert len(surveys) > 2000 and all(plats.since(p, PLACE) for p in surveys["plat"])
     # The first partition of 2006 and the plat of a private street beside a held lot.
-    assert {"PN2006-089", "PL1284-066"} <= set(surveys["plat"])
+    assert {"PN2006-089", "PL1284-066-067"} <= set(surveys["plat"])
 
 
 def test_the_quotes_say_what_the_readings_say() -> None:
