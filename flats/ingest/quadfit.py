@@ -10834,7 +10834,7 @@ def townhouse_checked(
             # RED both ways on the side-door search: the form that fits is
             # the one whose RED is shown (:func:`_side_red_elsewhere`).
             out[i] = dataclasses.replace(twin, forms=forms_record(one, twin, kept=TOWNHOMES))
-        elif all_holds.alone(twin) and not all_holds.alone(one):
+        elif one.signed.colour is twin.signed.colour and all_holds.alone(twin) and not all_holds.alone(one):
             # YELLOW both ways, and only the townhouses on what a search for
             # another spot may clear (FOLLOWUPS 363): that one is searched.
             out[i] = dataclasses.replace(
