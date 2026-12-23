@@ -169,6 +169,20 @@ def test_the_drawings_kept_are_bounded_and_go_with_their_search(monkeypatch):
     assert not len(held._drawn)
 
 
+def test_the_hose_ground_is_shared_only_for_the_same_lot_and_streets():
+    held, lot = Searches(), shapely.box(0, 0, 60, 90)
+    street, side = (0.0, 0.0, 60.0, 0.0), (60.0, 0.0, 60.0, 90.0)
+    first = held.hose(lot, (street,))
+    assert held.hose(shapely.box(0, 0, 60, 90), [street]) is first
+    hair = shapely.box(0, 0, 60, math.nextafter(90, 91))
+    for other in (held.hose(hair, (street,)), held.hose(lot, (street, side)), Searches().hose(lot, (street,))):
+        assert other is not first
+    assert held.hose(None, (street,)) is None and held.hose(lot, ()) is None
+    for far in range(20):
+        held.hose(lot, ((0.0, 0.0, 60.0, float(far)),))
+    assert len(held._hose) == searches.KEPT_HOSE
+
+
 def test_an_outline_handed_out_is_the_callers_own():
     held, ground = Searches(), shapely.union(shapely.box(0, 0, 60, 60), shapely.box(70, 0, 90, 10))
     first = held.outline(ground)

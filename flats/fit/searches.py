@@ -33,6 +33,7 @@ from weakref import WeakKeyDictionary
 import shapely
 
 from flats.fit.draw import Drawing, outline
+from flats.fit.fire import HoseGround
 from flats.fit.rectangle import Fit, Fitter
 from flats.geom.edges import LotEdges
 from flats.geom.envelope import MIN_PART_SQFT, Setbacks, buildable
@@ -47,12 +48,14 @@ KEPT_GROUNDS = 128
 KEPT_DRAWINGS = 256
 #: Outlines of a searched ground kept.
 KEPT_OUTLINES = 32
+#: Hose grounds kept: one lot has one lot line and a few sets of streets.
+KEPT_HOSE = 8
 
 
 class Searches:
     """One lot's searches, by exactly what each was built on."""
 
-    __slots__ = ("_drawn", "_grounds", "_held", "_outlines")
+    __slots__ = ("_drawn", "_grounds", "_held", "_hose", "_outlines")
 
     def __init__(self) -> None:
         self._held: OrderedDict[tuple[Any, ...], tuple[Fitter, int]] = OrderedDict()
@@ -60,6 +63,7 @@ class Searches:
         # By the search itself, and gone with it.
         self._drawn: WeakKeyDictionary[Fitter, OrderedDict[tuple[Any, ...], Any]] = WeakKeyDictionary()
         self._outlines: OrderedDict[bytes, list[list[list[float]]]] = OrderedDict()
+        self._hose: OrderedDict[tuple[Any, ...], HoseGround] = OrderedDict()
 
     def __reduce__(self) -> tuple[type[Searches], tuple[()]]:
         """A copy of a lot starts with nothing held, and works out the same."""
@@ -123,6 +127,21 @@ class Searches:
         if len(self._outlines) > KEPT_OUTLINES:
             self._outlines.popitem(last=False)
         return [[point[:] for point in ring] for ring in got]
+
+    def hose(self, lot: Any, streets: Iterable[tuple[float, float, float, float]]) -> HoseGround | None:
+        """The :class:`~flats.fit.fire.HoseGround` of exactly this lot line
+        and these street lines."""
+        streets = tuple(streets)
+        if lot is None or lot.is_empty or not streets:
+            return None
+        key = (_exact(lot), streets)
+        got = self._hose.pop(key, None)
+        if got is None:
+            got = HoseGround(lot, streets)
+        self._hose[key] = got
+        if len(self._hose) > KEPT_HOSE:
+            self._hose.popitem(last=False)
+        return got
 
     def fitter(self, geom: Any, angles: Iterable[float], ground: Any) -> Fitter:
         """The :class:`Fitter` on this envelope, ground and set of angles."""

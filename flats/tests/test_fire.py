@@ -18,6 +18,7 @@ Three things are pinned here:
 
 from __future__ import annotations
 
+import heapq
 import json
 import math
 from datetime import date
@@ -28,6 +29,7 @@ import pytest
 pytest.importorskip("shapely")
 
 import shapely  # noqa: E402
+import shapely.affinity  # noqa: E402
 from shapely.geometry import Polygon, box  # noqa: E402
 
 from flats.designs.model import load_catalog  # noqa: E402
@@ -87,6 +89,75 @@ def test_a_flag_lot_is_walked_up_the_pole_and_round_the_bend() -> None:
     got = fire.route_ft(FLAG_BUILDING, FLAG, ((0.0, 0.0, 16.0, 0.0),))
     assert got == pytest.approx(255.69, abs=0.05)
     assert got > 150
+
+
+def _asked_afresh(building, lot, streets, offset):
+    """The route with every line between every two points asked of the lot
+    and the building, nothing held from one plan to the next: how it was
+    measured before :class:`~flats.fit.fire.HoseGround`."""
+    if len(fire._corners(lot)) > fire.MAX_LOT_CORNERS:
+        lot = lot.simplify(fire.SIMPLIFY_FT, preserve_topology=True)
+    walls = np.asarray(building.exterior.coords, dtype=float)[:-1, :2]
+    nodes = np.vstack([walls, fire._bends(lot)])
+    free, inside = lot.buffer(fire.ON_LOT_FT), building.buffer(-fire.WALL_FT)
+
+    def sees(a, b):
+        line = shapely.LineString([a, b])
+        return free.covers(line) and not inside.intersects(line)
+
+    starts = np.vstack([fire._sources(streets), fire._feet(streets, walls)])
+    reach = [math.inf] * len(nodes)
+    for start, base in zip(starts, offset(starts)):
+        for n, node in enumerate(nodes):
+            if sees(start, node):
+                reach[n] = min(reach[n], float(base + np.hypot(*(start - node))))
+    heap = [(d, i) for i, d in enumerate(reach) if math.isfinite(d)]
+    heapq.heapify(heap)
+    while heap:
+        d, i = heapq.heappop(heap)
+        for j in range(len(nodes)) if d == reach[i] else ():
+            if j != i and sees(nodes[min(i, j)], nodes[max(i, j)]):
+                way = d + float(math.hypot(*(nodes[min(i, j)] - nodes[max(i, j)])))
+                if way < reach[j]:
+                    reach[j] = way
+                    heapq.heappush(heap, (way, j))
+    corner, far = reach[: len(walls)], 0.0
+    if not np.isfinite(corner).any():
+        return None
+    for i, wall in enumerate(walls):
+        g1, g2 = corner[i], corner[(i + 1) % len(walls)]
+        side = float(math.hypot(*(walls[(i + 1) % len(walls)] - wall)))
+        if not (math.isfinite(g1) or math.isfinite(g2)):
+            return None
+        far = max(far, (g1 + g2 + side) / 2.0 if abs(g1 - g2) <= side else min(g1, g2) + side)
+    return far
+
+
+@pytest.mark.parametrize("seed", range(12))
+def test_a_lots_held_ground_measures_every_plan_as_if_asked_afresh(seed) -> None:
+    """Many-cornered lots with holes and notches, plans turned every way, and
+    street points no truck stands off: the same number to the last digit."""
+    rng = np.random.default_rng(seed)
+    lot = box(0, 0, 160, 220)
+    for _ in range(int(rng.integers(1, 7))):
+        x, y = rng.uniform(-20, 150), rng.uniform(10, 200)
+        lot = lot.difference(box(x, y, x + rng.uniform(5, 45), y + rng.uniform(5, 45)))
+    lot = max(getattr(lot, "geoms", [lot]), key=lambda part: part.area)
+    streets = ((0.0, 0.0, 90.0, 0.0), (90.0, 0.0, 160.0, 0.0), (160.0, 0.0, 160.0, 70.0))
+    ground, found = fire.HoseGround(lot, streets), 0
+    for _ in range(8):
+        plan = shapely.affinity.rotate(box(0, 0, 24, 40), rng.uniform(0, 180))
+        plan = shapely.affinity.translate(plan, rng.uniform(20, 110), rng.uniform(20, 150))
+        cut = rng.uniform(0, 160)
+
+        def offset(points):
+            return np.where(points[:, 0] < cut, 7.0 + points[:, 1] / 9.0, math.inf)
+
+        want = _asked_afresh(plan, lot, streets, offset)
+        assert fire.route_ft(plan, lot, streets, offset, ground) == want
+        assert fire.route_ft(plan, lot, streets, offset) == want
+        found += want is not None
+    assert found
 
 
 def test_no_street_line_is_no_route() -> None:

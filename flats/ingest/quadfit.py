@@ -15954,7 +15954,9 @@ def fire_checked(
         ring = (drawing or {}).get("building")
         if not ((drawing or {}).get("fits") and ring and len(ring) >= 4 and lot.lot_geom is not None and streets):
             return None
-        return fire.route_ft(Polygon(ring), lot.lot_geom, streets, offset)
+        return fire.route_ft(
+            Polygon(ring), lot.lot_geom, streets, offset, lot.searches.hose(lot.lot_geom, streets)
+        )
 
     route = measure(s.drawing)
     # The code's 150 ft plus the 5 ft allowed for the cautious hose start
@@ -16468,7 +16470,7 @@ def _wide_road_read(
     building = Polygon(ring)
 
     def route(offset: Any) -> float | None:
-        return fire.route_ft(building, lot.lot_geom, streets, offset)
+        return fire.route_ft(building, lot.lot_geom, streets, offset, lot.searches.hose(lot.lot_geom, streets))
 
     if reaches:
         # Does the code's reading rest on a state highway along a wide-road
