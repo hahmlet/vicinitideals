@@ -1,0 +1,19 @@
+{
+ "county": "Polk",
+ "url": "https://maps.co.polk.or.us/arcserv2/rest/services/Klop_core/Acct_35/FeatureServer/0/query",
+ "printed": "7528CC 2001",
+ "where": "TaxlotTemp_ORTaxlot IN ('2707.00S05.00W28CC--000002001')",
+ "checked": "2026-12-22",
+ "note": "Recorded from the county's public query endpoint; trimmed to the fields asked.",
+ "response": {
+  "features": [
+   {
+    "attributes": {
+     "AcctTable_SiteAddNam": "259 MAIN ST",
+     "AcctTable_SiteAddCty": "DALLAS",
+     "AcctTable_SiteZip": "97338"
+    }
+   }
+  ]
+ }
+}

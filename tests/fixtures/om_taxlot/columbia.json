@@ -1,0 +1,17 @@
+{
+ "county": "Columbia",
+ "url": "https://gis.columbiacountymaps.com/server/rest/services/BaseData/Tax_Map/MapServer/0/query",
+ "printed": "7N2W16BB 3109",
+ "where": "ACCELA_MT IN ('7216-BB-03109')",
+ "checked": "2026-12-22",
+ "note": "Recorded from the county's public query endpoint; trimmed to the fields asked.",
+ "response": {
+  "features": [
+   {
+    "attributes": {
+     "PRIMARY_SI": "909 KING DR RAINIER OR 97048"
+    }
+   }
+  ]
+ }
+}
