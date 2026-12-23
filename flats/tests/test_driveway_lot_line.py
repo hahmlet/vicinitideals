@@ -8,8 +8,10 @@ from property lines depending on sidewalk type classified by the EDM"
 (``beaverton/60.05/60.05.60.txt#L397-L399``); the sidewalk type is not held.
 The contracts:
 
-* a plan that clears 6 ft, as drawn or slid away from the line as far as its
-  building's side setback and its court allow, is untouched;
+* a plan whose drawn lane clears 6 ft is untouched;
+* a GREEN plan that would clear it only slid away from the line, as far as its
+  building's side setback and its court allow, is YELLOW: no placement was
+  found that draws it (FOLLOWUPS 319). Never RED on that alone;
 * one that clears only 3 ft is YELLOW with ACCESS-DRIVEWAY-SIDEWALK-TYPE;
 * one that misses 3 ft too, with the slide measured, is RED (DRIVEWAY_LOT_LINE);
   with no slide measured it is YELLOW, never RED;
@@ -122,8 +124,37 @@ def flags(s):
     return [f.code for f in s.signed.flags if f.code == DRIVEWAY_SIDEWALK]
 
 
-def test_a_plan_that_slides_to_six_feet_is_untouched(corpus, policies) -> None:  # noqa: F811
-    s = _beaverton(corpus, policies, 10, 90)  # 1 ft drawn, 5 ft room: 6
+def _undrawn(s, code):
+    """The answer on ``s``, GREEN but for a gap only a slide gives: YELLOW on
+    ``code``, marked, never RED."""
+    assert s.signed.triage is Triage.green
+    got = driveway_lot_line_checked(s)
+    assert got.gap_undrawn and got.drawing == s.drawing
+    for x in (got.signed, got.screening):
+        assert x.triage is Triage.yellow and x.colour.value == "yellow"
+        assert DRIVEWAY_LOT_LINE not in x.reasons
+        assert DRIVEWAY_LOT_LINE not in [b.check for b in x.binds]
+    held = [f for f in got.signed.flags if f.code in (DRIVEWAY_LOT_LINE_FLAG, DRIVEWAY_SIDEWALK)]
+    assert [f.code for f in held] == [code]
+    assert "no placement that draws it further off passes every other check" in held[0].source
+    return got
+
+
+def test_a_plan_drawn_six_feet_off_is_untouched(corpus, policies) -> None:  # noqa: F811
+    s = _beaverton(corpus, policies, 5, 85)  # 6 ft drawn, no room
+    assert driveway_lot_line_checked(s) is s
+
+
+def test_a_slide_to_six_feet_no_plan_draws_is_yellow(corpus, policies) -> None:  # noqa: F811
+    # Beaverton's own miss is RED; one the lot has room for is not a miss.
+    _undrawn(_beaverton(corpus, policies, 10, 90), DRIVEWAY_LOT_LINE_FLAG)  # 1 ft drawn, 5 ft room: 6
+    _undrawn(_beaverton(corpus, policies, 10, 87), DRIVEWAY_SIDEWALK)  # 4 ft drawn: clears 3
+
+
+def test_a_plan_not_green_keeps_its_slide(corpus, policies) -> None:  # noqa: F811
+    s = _beaverton(corpus, policies, 10, 90)
+    signed = dataclasses.replace(s.signed, triage=Triage.yellow)
+    s = dataclasses.replace(s, signed=signed, screening=dataclasses.replace(s.screening, triage=Triage.yellow))
     assert driveway_lot_line_checked(s) is s
 
 
@@ -182,8 +213,9 @@ def _gladstone(corpus, policies, building_x0, lane_x0, **kw):  # noqa: F811
 
 
 def test_gladstone_clear_at_eleven_feet_is_untouched(corpus, policies) -> None:  # noqa: F811
-    s = _gladstone(corpus, policies, 10, 85)  # 6 ft drawn, 5 ft room: 11
+    s = _gladstone(corpus, policies, 5, 80)  # 11 ft drawn
     assert driveway_lot_line_checked(s) is s
+    _undrawn(_gladstone(corpus, policies, 10, 85), DRIVEWAY_LOT_LINE_FLAG)  # 6 ft drawn, 5 ft room: 11
 
 
 def test_gladstone_clear_only_at_eight_feet_is_yellow_on_the_sidewalk_type(corpus, policies) -> None:  # noqa: F811
@@ -255,8 +287,9 @@ def _oregon_city(corpus, policies, building_x0, lane_x0, **kw):  # noqa: F811
 
 
 def test_oregon_city_clear_at_five_feet_is_untouched(corpus, policies) -> None:  # noqa: F811
-    s = _oregon_city(corpus, policies, 10, 90)  # 1 ft drawn, 5 ft room: 6
+    s = _oregon_city(corpus, policies, 6, 86)  # 5 ft drawn
     assert driveway_lot_line_checked(s) is s
+    _undrawn(_oregon_city(corpus, policies, 10, 90), DRIVEWAY_LOT_LINE_FLAG)  # 1 ft drawn, 5 ft room: 6
 
 
 def test_oregon_city_short_of_five_feet_is_yellow_never_red(corpus, policies) -> None:  # noqa: F811
@@ -295,8 +328,9 @@ def _west_linn(corpus, policies, building_x0, lane_x0, **kw):  # noqa: F811
 
 
 def test_west_linn_clear_at_ten_feet_is_untouched(corpus, policies) -> None:  # noqa: F811
-    s = _west_linn(corpus, policies, 10, 85)  # 6 ft drawn, 5 ft room: 11
+    s = _west_linn(corpus, policies, 6, 81)  # 10 ft drawn
     assert driveway_lot_line_checked(s) is s
+    _undrawn(_west_linn(corpus, policies, 10, 85), DRIVEWAY_LOT_LINE_FLAG)  # 6 ft drawn, 5 ft room: 11
 
 
 def test_west_linn_short_of_ten_feet_is_yellow_never_red(corpus, policies) -> None:  # noqa: F811
@@ -352,8 +386,10 @@ def test_milwaukie_r_md_short_of_five_feet_is_yellow_never_red(corpus, policies)
 
 
 def test_milwaukie_r_md_clear_at_five_feet_is_untouched(corpus, policies) -> None:  # noqa: F811
-    s = _beaverton(corpus, policies, 10, 90, zone="R-MD", layer=MILWAUKIE)  # 1 ft drawn, 5 ft room: 6
+    s = _beaverton(corpus, policies, 6, 86, zone="R-MD", layer=MILWAUKIE)  # 5 ft drawn
     assert driveway_lot_line_checked(s) is s
+    # 1 ft drawn, 5 ft room: 6
+    _undrawn(_beaverton(corpus, policies, 10, 90, zone="R-MD", layer=MILWAUKIE), DRIVEWAY_LOT_LINE_FLAG)
 
 
 def test_milwaukie_mixed_use_asks_ten_feet(corpus, policies) -> None:  # noqa: F811
