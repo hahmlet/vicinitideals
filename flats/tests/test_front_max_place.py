@@ -120,7 +120,7 @@ def test_only_the_settled_streets_are_owed() -> None:
 @dataclasses.dataclass(frozen=True)
 class _S:
     facts: object = dataclasses.field(default_factory=lambda: facts(front_max_settled=True))
-    rules: object = None
+    rules: object = dataclasses.field(default_factory=lambda: rules(**RM))
     envelope: object = None
     lot: object = None
     screening: object = None
@@ -177,6 +177,46 @@ def test_an_open_miss_is_yellow_never_green(rule) -> None:
     other = dataclasses.replace(red, binds=(*red.binds, dataclasses.replace(red.binds[0], check="fit_ft")))
     both = _S(screening=red, signed=other)
     assert quadfit.front_max_held(both) is both
+
+
+STREETS = ((True, 60.0, 60.0, 0.0), (True, 60.0, 60.0, 0.0))
+
+
+@pytest.mark.parametrize(
+    ("which", "kw", "named"),
+    [
+        ("every", {}, True),
+        ("one", {}, True),
+        ("corner_every", {"front_max_corner": True}, True),
+        # A through lot whose streets no map ranks, and one it does.
+        ("corner_every", {}, False),
+        ("corner_every", {"front_max_highest": (True, False)}, True),
+        # Two fronts, one of them the code's.
+        ("front", {}, False),
+        ("named_front", {"front_max_streets": (STREETS[0], (False, 60.0, 60.0, 0.0))}, True),
+        # Nothing says which street, or whether the maximum reaches the lot.
+        (None, {}, False),
+        ("conditional", {}, False),
+    ],
+)
+def test_a_miss_is_ours_to_prove_only_where_the_code_names_the_street(which, kw, named) -> None:
+    rule = {"setback_front_max_ft": 20, **({} if which is None else {"setback_front_max_streets": which})}
+    lot = facts(**{"front_max_streets": STREETS, "front_max_tried": True, **kw})
+    assert fp.settled(rules(**rule), lot) is named
+    # Nor where it measures to a door or a share of the building's ground.
+    assert not fp.settled(rules(**rule, setback_front_max_measure="primary_entrance"), lot)
+
+
+def test_a_named_street_missed_untried_is_yellow_outside_the_transit_zones() -> None:
+    rule = {"setback_front_max_ft": 10, "setback_front_max_streets": "every"}
+    lot = facts(front_max_streets=((True, 60.0, 60.0, 0.0),), front_max_tried=True)
+    red = run(lot, rules(**rule))
+    assert red.colour is Colour.red
+    got = quadfit.front_max_held(_S(lot, rules(**rule), screening=red, signed=red))
+    assert got.signed.colour is Colour.yellow
+    left = rules(**rule, setback_front_max_measure="structure_share")
+    same = _S(lot, left, screening=red, signed=red)
+    assert quadfit.front_max_held(same) is same
 
 
 def test_a_fail_at_the_spot_the_maximum_rules_out_does_not_keep_it_red() -> None:
@@ -246,7 +286,7 @@ def _place(monkeypatch):
         monkeypatch.setattr(quadfit, "cap_inputs", lambda s: {})
         monkeypatch.setattr(fp, "owed_streets", lambda *a, **k: _owed(SOUTH, EAST))
         monkeypatch.setattr(quadfit, "stood_elsewhere", find)
-        s = _P(facts=facts(), rules=rules(**RM), screening=screens.get("screening", red),
+        s = _P(facts=facts(front_max_settled=True), rules=rules(**RM), screening=screens.get("screening", red),
                signed=screens.get("signed", red))
         return s, quadfit.front_max_placed(
             s, "lot", "fitter", None, rules=s.rules, policy=None, relief=None, step_deg=1.0, roads=None

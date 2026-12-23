@@ -15580,7 +15580,7 @@ def _front_max_proven(s: Screened, fitter: Fitter | None, tried: front_max_place
     """Whether ``s``'s miss of a settled maximum front setback is more than
     one drawing's: the places tried, here or before, or the lot's own shape
     proves it (:mod:`flats.ingest.front_max_place`)."""
-    if s.facts is None or not s.facts.front_max_settled or not _front_max_failed(s):
+    if not front_max_place.settled(s.rules, s.facts) or not _front_max_failed(s):
         return False
     if tried.proven or s.front_max_proven:
         return True
@@ -15599,7 +15599,7 @@ def front_max_held(s: Screened) -> Screened:
     (:func:`flats.ingest.front_max_place.held`). Asked last of all: every
     second try of the screen (the building turned, the court in two rows)
     asks a RED plan alone, and one held sooner would never be given it."""
-    if s.front_max_proven or s.facts is None or not s.facts.front_max_settled:
+    if s.front_max_proven or not front_max_place.settled(s.rules, s.facts):
         return s
     out = front_max_place.held(s, FRONT_MAX)
     if out is s or not s.forms:
@@ -15642,7 +15642,7 @@ def front_max_placed(
     proven and stays a fail."""
     if fitter is None or s.facts is None or not s.drawing or s.fit is None:
         return s
-    if (s.facts.lot_sqft or 0.0) > FRONT_MAX_PLACED_ACRES * 43_560:
+    if (s.facts.lot_sqft or 0.0) > FRONT_MAX_PLACED_ACRES * 43_560 or not front_max_place.settled(s.rules, s.facts):
         return s
     if not _front_max_failed(s):
         return s

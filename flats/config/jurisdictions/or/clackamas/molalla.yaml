@@ -505,6 +505,10 @@ zones:
       value: one
       cite: Molalla MDC Table 17-2.2.040.D (at least one primary building entrance, no street named) and 17-2.2.050 B (through lots meet the build-to line on only one street)
       quote: "or/clackamas/molalla/17-2.2/17-2.2.050.txt#L21"
+    setback_front_max_measure:
+      value: primary_entrance
+      cite: Molalla MDC Table 17-2.2.040.D, Build-To Line Maximum 1), the line is met by a primary building entrance
+      quote: "or/clackamas/molalla/17-2.2/17-2.2.040.txt#L284-L286"
     # COMMON OPEN SPACE. 17-2.3.080 C.1: "A minimum of 15 percent of the site
     # area in a multifamily development shall be designated and permanently
     # reserved as common area or open space" (L18), the site after any
@@ -659,6 +663,10 @@ zones:
       value: one
       cite: Molalla MDC Table 17-2.2.040.D (at least one primary building entrance, no street named) and 17-2.2.050 B (through lots meet the build-to line on only one street)
       quote: "or/clackamas/molalla/17-2.2/17-2.2.050.txt#L21"
+    setback_front_max_measure:
+      value: primary_entrance
+      cite: Molalla MDC Table 17-2.2.040.D, Build-To Line Maximum 1), the line is met by a primary building entrance
+      quote: "or/clackamas/molalla/17-2.2/17-2.2.040.txt#L284-L286"
     # COMMON OPEN SPACE. 17-2.3.080 C.1: "A minimum of 15 percent of the site
     # area in a multifamily development shall be designated and permanently
     # reserved as common area or open space" (L18), the site after any
