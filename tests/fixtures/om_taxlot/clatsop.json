@@ -1,0 +1,18 @@
+{
+ "county": "Clatsop",
+ "url": "https://delta.co.clatsop.or.us/server/rest/services/Taxlots/FeatureServer/1/query",
+ "printed": "8-9-8CA-1200",
+ "where": "TAXLOTKEY IN ('898CA1200') OR ORTaxlot IN ('0408.00N09.00W08CA--000001200')",
+ "checked": "2026-12-22",
+ "note": "Recorded from the county's public query endpoint; trimmed to the fields asked.",
+ "response": {
+  "features": [
+   {
+    "attributes": {
+     "SITUS_ADDR": "1442 Commercial St",
+     "SITUS_CITY": "Astoria"
+    }
+   }
+  ]
+ }
+}

@@ -173,7 +173,10 @@ async def lay_timeline(
 
 
 def om_rows(om_result: dict | None) -> tuple[list[dict], list[dict] | None]:
-    """The checked OM lines as the import step's kept rows (units, expenses)."""
+    """The checked OM lines as the import step's kept rows (units, expenses).
+
+    Expenses None (the set has no expense lines and no printed total): the
+    deal's OpEx is left alone. ``[]``: there were lines, all unticked."""
     if not om_result:
         return [], None
     units = [{
@@ -380,16 +383,31 @@ def park_alternates(r: Any, scenario_id: UUID, alternates: list[dict]) -> None:
 
 async def make_parked_alternates(session: AsyncSession, scenario: Any, user: Any, r: Any) -> list[Any]:
     """When Deal Setup finishes: the parked sets as alternate scenarios,
-    carrying the financing and timeline set in the wizard. Taken once, so
-    running Deal Setup again does not copy again. Not committed."""
+    carrying the financing and timeline set in the wizard. Not committed.
+
+    The copies are made in a savepoint and the parked sets are let go only
+    once they are all made, so running Deal Setup again does not copy again.
+    When a copy fails the savepoint is rolled back, the sets stay parked (the
+    next Deal Setup tries again) and the error is raised for the caller to
+    tell Steph. Redis down: nothing can be read, nothing is lost: []."""
     import json  # noqa: PLC0415
+    import logging  # noqa: PLC0415
 
     key = _PARKED.format(scenario.id)
-    raw = r.getdel(key)
+    try:
+        raw = r.get(key)
+    except Exception:  # Redis down
+        return []
     if not raw:
         return []
     try:
         alternates = [a for a in json.loads(raw) if isinstance(a, dict) and a.get("result")]
     except ValueError:
         return []
-    return await make_alternates(session, scenario, user, alternates)
+    async with session.begin_nested():  # a half-made copy is rolled back
+        made = await make_alternates(session, scenario, user, alternates)
+    try:
+        r.delete(key)
+    except Exception as exc:  # made; only a later Deal Setup could copy again
+        logging.getLogger(__name__).warning("OM alternates for %s made but still parked: %s", scenario.id, exc)
+    return made

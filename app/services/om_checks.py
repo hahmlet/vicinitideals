@@ -155,7 +155,9 @@ def run_checks(fields: Sequence[Any], lines: Sequence[Any]) -> list[Check]:
                          fields=("operating_expenses",), kinds=("expense",)))
     else:
         out.append(Check("expenses", label, "cannot", "ask",
-                         "No expense lines." if not expenses else "No total expenses.",
+                         ("No expense lines." if total is None
+                          else f"Only a total is printed, {money(total)}, and no expense lines.")
+                         if not expenses else "No total expenses.",
                          fields=("operating_expenses",), kinds=("expense",)))
 
     # 2. Income less expenses equals NOI.

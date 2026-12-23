@@ -491,3 +491,68 @@ async def test_a_eugene_property_is_judged_by_eugenes_limits_and_its_capped_home
         CashFlowLineItem.scenario_id == dm_id, CashFlowLineItem.period == late,
         CashFlowLineItem.label == "Real Estate Taxes"))).scalar_one()
     assert D(str(tax)) == 0
+
+
+@pytest.mark.asyncio
+@pytest.mark.integration
+async def test_two_unit_types_sharing_a_name_each_count_their_own_homes(
+    session: AsyncSession,
+) -> None:
+    """An OM's rent roll can list one name twice ("Studio 1 Bath" at two
+    rents), each row with its own "{label} Rent" line. Each row counts its
+    own line's homes: matched by name alone, both rows took the first line
+    and were capped at its 5 homes, so 17 studios read as 10 (the Topanga
+    deal's 35 homes read as 24 in the bond tax check)."""
+    import uuid as _uuid
+
+    from app.models.capital import CapitalModule, VehicleType
+    from app.models.deal import IncomeStream, IncomeStreamType
+
+    org, user = await seed_org(session)
+    opp = await seed_opportunity(session, org, user, name="Two studio lines")
+    dm, _inputs, stream, _opex = await seed_deal_model_with_financials(session, opp, user)
+    project = (await session.execute(select(Project).where(Project.scenario_id == dm.id))).scalar_one()
+    project.unit_mix = [
+        {"id": "u1", "label": "Studio 1 Bath", "beds": 0, "avg_sqft": 400, "unit_count": 12},
+        {"id": "u2", "label": "Studio 1 Bath", "beds": 0, "avg_sqft": 400, "unit_count": 5},
+    ]
+    # The smaller line first: the order that lost homes.
+    stream.label, stream.unit_count = "Studio 1 Bath Rent", 5
+    stream.amount_per_unit_monthly = D("995")
+    second_id = _uuid.uuid4()
+    session.add(IncomeStream(
+        id=second_id, project_id=project.id, stream_type=IncomeStreamType.residential_rent,
+        label="Studio 1 Bath Rent", unit_count=12, amount_per_unit_monthly=D("965"),
+        stabilized_occupancy_pct=D("95"), escalation_rate_pct_annual=D("3"),
+        active_in_phases=list(stream.active_in_phases)))
+    session.add(OperatingExpenseLine(
+        project_id=project.id, label="Real Estate Taxes", annual_amount=D("30000"),
+        escalation_rate_pct_annual=D("3"), active_in_phases=["lease_up", "stabilized", "exit"]))
+    session.add(CapitalModule(
+        scenario_id=dm.id, label="Bonds", vehicle_type=VehicleType.debt.value, stack_position=1,
+        source={"amount": "500000", "interest_rate_pct": 5.0, "amort_term_years": 30,
+                "hold_term_years": 10, "tax_status": "tax_exempt"},
+        carry={"carry_type": "pi", "io_rate_pct": 5.0, "amort_term_years": 30},
+        exit_terms={"exit_type": "full_payoff", "trigger": "sale"},
+        active_phase_start="acquisition", active_phase_end="exit",
+    ))
+    await session.flush()
+    dm_id, first_id = dm.id, stream.id
+
+    await compute_cash_flows(dm_id, session)
+    await session.commit()
+    out = (await session.execute(select(OperationalOutputs).where(
+        OperationalOutputs.scenario_id == dm_id))).scalar_one()
+    a = out.affordable_analysis
+    assert a["total_units"] == 17
+    by_row = {t["key"]: t for t in a["types"]}
+    assert by_row["u1"]["count"] == 12 and by_row["u1"]["stream_id"] == str(second_id)
+    assert by_row["u2"]["count"] == 5 and by_row["u2"]["stream_id"] == str(first_id)
+    assert a["exempt_units"] <= 17
+
+    bonds = (await session.execute(select(CapitalModule).where(
+        CapitalModule.scenario_id == dm_id))).scalar_one()
+    await session.refresh(bonds)
+    prop = bonds.source["tax_check_result"]["properties"][0]
+    assert prop["units"] == 17
+    assert prop["restricted_units"] == a["exempt_units"]
