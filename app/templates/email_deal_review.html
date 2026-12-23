@@ -288,7 +288,8 @@
         {% for ln in income %}
         <tr id="om-row-{{ ln.path }}">
           <td class="om-tick"><input type="checkbox" name="{{ ln.path }}__on" value="1" {% if ln.found %}checked{% endif %}></td>
-          <td><input type="text" name="{{ ln.path }}__label" value="{{ ln['values'].label }}" autocomplete="off"></td>
+          <td><input type="text" name="{{ ln.path }}__label" value="{{ ln['values'].label }}" autocomplete="off">
+            {% if ln['values'].basis %}<div class="om-basis">{{ ln['values'].basis }}</div>{% endif %}</td>
           <td><input type="text" name="{{ ln.path }}__amount" value="{{ ln['values'].amount | money }}" autocomplete="off" class="om-num om-money"></td>
           <td><select name="{{ ln.path }}__type">
             {% for key, label in om_income_types.items() %}<option value="{{ key }}"{% if ln['values'].type == key %} selected{% endif %}>{{ label }}</option>{% endfor %}
