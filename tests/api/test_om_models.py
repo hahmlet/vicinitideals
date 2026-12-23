@@ -389,3 +389,64 @@ async def test_the_review_page_says_a_set_prints_only_a_total(session):
     # The ticked count can be told which rows are the shown set's.
     assert '<span id="om-ticked-of">' in resp.text
 
+
+# --- a parked set that fails to copy stays parked ---------------------------
+
+
+@pytest.mark.asyncio
+async def test_a_failed_copy_keeps_the_parked_sets_and_says_so(session):
+    from app.api.routers.ui_wizards import _om_alternates_after_setup
+    from app.models.org import User
+    from tests.api.test_email_om_review import _FakeRedis
+
+    _org, user, row = await _seed_models(session)
+    row_id, user_id = row.id, user.id
+    store: dict = {}
+    resp = await _call(session, user, "POST", f"/ui/deals/email/{row.id}/create-deals", store, data=_pick2())
+    assert resp.status_code == 303, resp.text
+    session.expire_all()
+    _row, main, _ = await _deal_scenarios(session, row_id)
+    key = f"proforma:scenario:{main.id}:om_alternates"
+    assert key in store
+
+    def _from_url(url, **kwargs):
+        return _FakeRedis(store, decode_responses=kwargs.get("decode_responses", False))
+
+    main, user = await session.get(Scenario, main.id), await session.get(User, user_id)
+    with patch("redis.from_url", _from_url), patch(
+            "app.services.om_build.make_alternates", AsyncMock(side_effect=RuntimeError("boom"))):
+        assert await _om_alternates_after_setup(session, main, user) is False
+    assert key in store  # not lost: the next Deal Setup tries again
+    await session.commit()
+    _row, _main, scenarios = await _deal_scenarios(session, row_id)
+    assert len(scenarios) == 1
+
+    with patch("redis.from_url", _from_url):
+        assert await _om_alternates_after_setup(session, main, user) is True
+    assert key not in store
+    await session.commit()
+    _row, _main, scenarios = await _deal_scenarios(session, row_id)
+    assert [s.name for s in scenarios[1:]] == ["Current (OM)"]
+
+
+@pytest.mark.asyncio
+async def test_the_builder_says_when_the_other_sets_were_not_made(session):
+    from app.models.org import User
+
+    _org, user, row = await _seed_models(session)
+    row_id, user_id = row.id, user.id
+    resp = await _call(session, user, "POST", f"/ui/deals/email/{row.id}/create-deals", {}, data=_pick2())
+    assert resp.status_code == 303, resp.text
+    session.expire_all()
+    _row, main, _ = await _deal_scenarios(session, row_id)
+    user = await session.get(User, user_id)
+    project = (await session.execute(select(Project).where(Project.scenario_id == main.id))).scalar_one()
+    # The note survives the builder adding the property to the address.
+    resp = await _call(session, user, "GET", f"/models/{main.id}/builder?module=property&om_alternates=failed", {})
+    assert resp.status_code == 302 and resp.headers["location"].endswith("&om_alternates=failed")
+    resp = await _call(session, user, "GET",
+                       f"/models/{main.id}/builder?module=timeline&project={project.id}&om_alternates=failed", {})
+    assert resp.status_code == 200, resp.text
+    assert 'data-testid="om-alternates-failed"' in resp.text
+    resp = await _call(session, user, "GET", f"/models/{main.id}/builder?module=timeline&project={project.id}", {})
+    assert 'data-testid="om-alternates-failed"' not in resp.text
