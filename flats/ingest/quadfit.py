@@ -9203,7 +9203,62 @@ def _drive_undrawn(s: Screened) -> Screened:
         flags = x.flags if any(f.code == flag.code for f in x.flags) else (*x.flags, flag)
         return dataclasses.replace(x, triage=triage, reasons=reasons, flags=flags)
 
+    if _DRIVE_HOLDS.get().waits:
+        return dataclasses.replace(s, drive_held=True)
+    _DRIVE_HOLDS.get().raised = True
     return dataclasses.replace(s, screening=ask(s.screening), signed=ask(s.signed), drive_held=True)
+
+
+@dataclasses.dataclass
+class DriveHolds:
+    """How a plan that draws no drive is held while the plans are compared
+    (:func:`drive_holds_kept`): ``waits``, only marked (:attr:`Screened.
+    drive_held`); ``raised``, whether any plan was held."""
+
+    waits: bool = False
+    raised: bool = False
+
+
+_DRIVE_HOLDS: contextvars.ContextVar[DriveHolds] = contextvars.ContextVar("drive_holds", default=DriveHolds())
+
+
+def drive_holds_kept(
+    lot: QuadfitLot, designs: Sequence[Design], run: Callable[[Sequence[Design]], list[Screened]]
+) -> list[Screened]:
+    """``run(designs)``, with a plan held for drawing no drive never lost to a
+    RED one (FOLLOWUPS 373, the rule of :mod:`flats.ingest.held_plan`).
+
+    A GREEN plan that draws no drive is YELLOW (:func:`drive_street_checked`).
+    Held while the plans are compared, it can lose to another that ends RED on
+    its steps or its fit, and the lot read RED for a plan nobody has to build
+    (32E08AC13100). So a lot that ends RED where such a plan was held is
+    screened once more with the hold left for the end, asked of the answer
+    kept. That plan met every other check on the way: one measured to miss is
+    RED there too, and stays RED. Nothing comes GREEN of this: a kept plan that
+    draws its drive is YELLOW for the one that did not."""
+    def once(some: Sequence[Design], waits: bool) -> tuple[list[Screened], bool]:
+        holds = DriveHolds(waits)
+        token = _DRIVE_HOLDS.set(holds)
+        try:
+            return run(some), holds.raised
+        finally:
+            _DRIVE_HOLDS.reset(token)
+
+    got, raised = once(designs, False)
+    if not raised:
+        return got
+    out: list[Screened] = []
+    for design, answer in zip(designs, got, strict=True):
+        if not held_plan.rank(answer):
+            (other,), _ = once([design], True)
+            other = drive_street_checked(other, other.screened_on or lot)
+            if held_plan.rank(other) == _GREEN_RANK:
+                # Never GREEN off this pass: a reading whose plan draws no
+                # drive may have been passed over on the way as the better.
+                other = held_plan.held_over(other, answer, "a plan of this lot was held for the drive it draws")
+            answer = held_plan.better_of(answer, other)
+        out.append(answer)
+    return out
 
 
 DRIVE_SPOT = "ACCESS-DRIVEWAY-SPACING-UNREAD"
@@ -11186,6 +11241,9 @@ def screen_lot(
     stalls in two rows on one aisle, kept only where strictly better
     (:func:`two_rows_checked`, FOLLOWUPS 282).
 
+    A lot RED after that, where a plan was held only for drawing no drive, is
+    screened once more so the hold loses it to no RED (:func:`drive_holds_kept`).
+
     And a GREEN kept as the worse of two readings of the lot is screened with
     each other reading alone, and stands only where that is GREEN too
     (:func:`flats.ingest.each_reading.checked`, FOLLOWUPS 302(b)).
@@ -11244,7 +11302,7 @@ def _finished(
 
     if _COURT_SETBACK.get() is not None:
         return once(designs)
-    got = court_setback_settled(lot, designs, once)
+    got = drive_holds_kept(lot, designs, lambda some: court_setback_settled(lot, some, once))
     # A plan held on the spot its drive was drawn at, or on drawing none: the
     # whole of that once more with the plan stood where the drive clears, kept
     # only where every check passes (FOLLOWUPS 318, 355).
