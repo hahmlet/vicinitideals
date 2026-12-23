@@ -202,6 +202,9 @@ class Steps:
     ground: Ground
     #: The plans searched for in vain in one screen of the lot.
     missed: list[Any] = dataclasses.field(default_factory=list)
+    #: The places taken in it: the plan, how well it cleared, its angle and
+    #: its drawing. The same plan met again is stood there first.
+    found: list[Any] = dataclasses.field(default_factory=list)
 
 
 def held_alone(s: Any) -> bool:
@@ -273,11 +276,11 @@ def opened(
             continue
         best: tuple[Colour, Any, dict[str, Any]] | None = None
         for way, off, named in all_holds.ways(s, fronts(s)):
-            # (No later step of the screen stands it back on ground too steep.)
+            # (``end`` without ``every``: neither :mod:`flats.ingest.all_holds`
+            # nor the drive's own search looks again after this one.)
             how = dataclasses.replace(
-                by, front=off == "front", court=off == "court",
-                steps=dataclasses.replace(asking, missed=[]),
-                every=lambda at, here, ground=asking.ground: ground.clears(at.drawing["building"]),
+                by, front=off == "front", court=off == "court", every=None, end=lambda at, here: True,
+                steps=dataclasses.replace(asking, missed=[], found=[]),
             )
 
             def once(here: Any) -> Any | None:
@@ -413,25 +416,46 @@ def spot_checked(
         stood_elsewhere(s, free, on, terrain, noted, across=True, **how)
         return list(found.values())
 
-    def stood(spots: list[Any], on_lot: Any, keep: Callable[..., bool], take: Callable[[Any], bool]) -> Any | None:
-        return stood_elsewhere(s, on_lot, fitter, terrain, keep, take=take, given=spots, **how) if spots else None
+    def stood(spots: list[Any], tier: int) -> Any | None:
+        on_lot, keep, take = tiers[tier]
+        kept: list[tuple[Any, dict[str, Any]]] = []
 
+        def keeps(at: Any, drawn: dict[str, Any]) -> bool:
+            if not keep(at, drawn):
+                return False
+            kept[:] = [(at, drawn)]  # the one taken is the last kept
+            return True
+
+        moved = stood_elsewhere(s, on_lot, fitter, terrain, keeps, take=take, given=spots, **how) if spots else None
+        if moved is None:
+            return None
+        at, drawn = kept[0]
+        ask.found.append((form, s.design, tier, at.fit.angle_deg, drawn))
+        return dataclasses.replace(moved, door_moved=True)
+
+    tiers = ((lot, every, ends_clear), (free, clear, ends_unfailed), (free, unfailed, ends_unfailed))
+    known = next((k for k in reversed(ask.found) if k[:2] == (form, s.design)), None)
+    if known is not None:
+        _, _, tier, angle, drawn = known
+        moved = stood([(dataclasses.replace(s, fit=dataclasses.replace(s.fit, angle_deg=angle)), drawn)], tier)
+        if moved is not None:
+            return moved
     spots = listed(fitter, lambda at, drawn: True)
-    moved = stood(spots, lot, every, ends_clear)
+    moved = stood(spots, 0)
     if moved is None:
         other = drive_elsewhere.mirrored(s, fitter)
         if other is not None:
             more = listed(other, lambda at, drawn: drive_elsewhere.clear_of_side(s, lot, drawn))
-            moved = stood(more, lot, every, ends_clear)
+            moved = stood(more, 0)
             spots += more
-    for keep in (clear, unfailed):
+    for tier in (1, 2):
         # As good where it stands: whatever holds it is no step's.
-        if moved is None and not keep(s, s.drawing):
-            moved = stood(spots, free, keep, ends_unfailed)
+        if moved is None and not tiers[tier][1](s, s.drawing):
+            moved = stood(spots, tier)
     if moved is None:
         ask.missed.append(form)
         return s
-    return dataclasses.replace(moved, door_moved=True)
+    return moved
 
 
 __all__ = ["CHECKS", "KEY", "Ground", "Steps", "could_be_green", "held_alone", "opened", "opens", "spot_checked"]

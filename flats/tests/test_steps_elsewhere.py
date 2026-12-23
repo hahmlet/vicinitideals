@@ -205,8 +205,11 @@ def test_the_spot_that_clears_everything_comes_before_one_that_only_clears_the_s
     lot = de.asked(s.lot, _by(steps=_steps(doors=doors)))
     got = se.spot_checked(s, lot, object(), object(), **HOW)
     assert got.drawing is good.drawing and got.door_moved is True and asked == [False, False, True]
-    # None whose drive stands: the one whose steps clear, for a look.
+    # The same plan met again in the same screen: there first.
     asked.clear()
+    assert se.spot_checked(s, lot, object(), object(), **HOW).drawing is good.drawing and asked == [True]
+    # None whose drive stands: the one whose steps clear, for a look.
+    lot = de.asked(s.lot, _by(steps=_steps(doors=doors)))
     monkeypatch.setattr(wall_openings, "stood_elsewhere", _search([s, drive_off], asked))
     assert se.spot_checked(s, lot, object(), object(), **HOW).drawing is drive_off.drawing
     # One near the cap is kept only where none is clear; one over it never is.
