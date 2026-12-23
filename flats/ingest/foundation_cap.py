@@ -1195,8 +1195,12 @@ _RANK = {"green": 0, "yellow": 1, "red": 2}
 #: What a first placement may be held on that is its own doors' foundation
 #: reading -- the steps' heights, the ground class they need, whether they
 #: were measured at all -- and so is measured again, at the new doors, on the
-#: placement that keeps the steps' room (FOLLOWUPS 221 F-B).
+#: placement that keeps the steps' room (FOLLOWUPS 221 F-B). Its drive drawn
+#: too near a lot line is the same: the gap is read again on the drive the new
+#: placement draws, and holds that one if it is short (FOLLOWUPS 340,
+#: 1S123BC03703: a drive 27 ft off held YELLOW for the first spot's 0 ft).
 PLACEMENT_HELD = frozenset({
+    "CLOSER_LOOK_DRIVEWAY_LOT_LINE", "ACCESS-DRIVEWAY-LOT-LINE",
     NEAR_REASON, NEAR_FLAG, CLASS_UNREAD_REASON, CLASS_UNREAD_FLAG, UNMEASURED_REASON, UNMEASURED_FLAG,
     CLOSE_REASON, CLOSE_FLAG, PILES_REASON, PILES_FLAG, PILES_UNREAD_REASON, PILES_UNREAD_FLAG,
 })
@@ -1270,9 +1274,10 @@ def reconciled(first: Any, alt: Any) -> Any:
       something else (:func:`_held_on`) carries it too, unless GREEN (fd8b
       move read F2). A view red on the first placement stays as it read.
       A GREEN whose first placement was held only on that placement's own
-      foundation reading (:data:`PLACEMENT_HELD`: its doors near the cap,
-      their ground class unread, or unmeasured) reads GREEN unflagged: the
-      cap was worked again at the new doors and they are clear, so nothing
+      reading (:data:`PLACEMENT_HELD`: its doors near the cap, their ground
+      class unread, or unmeasured; its drive too near a lot line) reads GREEN
+      unflagged: the cap was worked again at the new doors and they are
+      clear, and the drive measured again where it now runs, so nothing
       the first colour stood on is left (FOLLOWUPS 221 F-B: 1S2E04BA  -15800
       and three more first YELLOW on FOUNDATION-NEAR-CAP or -CLASS-UNREAD).
       A YELLOW first view whose re-placed view passes every check outright

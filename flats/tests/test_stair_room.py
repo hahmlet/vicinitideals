@@ -528,6 +528,31 @@ def test_a_re_placement_short_of_clean_green_keeps_the_hold(green, monkeypatch) 
     assert out.signed is red and out.screening.colour is Colour.green
 
 
+def test_a_first_spots_drive_too_near_the_line_is_left_behind_with_it(green) -> None:
+    """FOLLOWUPS 340, 1S123BC03703: the first placement's drive ran 0 ft off
+    the lot line (YELLOW); the plan with room for its steps draws it 27 ft off
+    and is GREEN with a note of its own. The gap was read again there, so the
+    first spot's hold does not follow it; a hold on anything else does."""
+    from flats.score import flags as flag_plan
+    from flats.score.flags import Colour
+    from flats.score.screen import CLOSER_LOOK_DRIVEWAY_LOT_LINE, Triage
+
+    noted = dataclasses.replace(green.signed, reasons=("CLOSER_LOOK_MIN_DENSITY",))
+    alt = dataclasses.replace(green, signed=noted, screening=noted)
+
+    def first(reason, code):
+        flag = flag_plan.Flag(code, flag_plan.LOT, reason)
+        v = dataclasses.replace(green.signed, triage=Triage.yellow, reasons=("CLOSER_LOOK_MIN_DENSITY", reason),
+                                flags=(*green.signed.flags, flag))
+        assert v.colour is Colour.yellow
+        return _with_hits(dataclasses.replace(green, signed=v, screening=v))
+
+    out = fc.reconciled(first(CLOSER_LOOK_DRIVEWAY_LOT_LINE, "ACCESS-DRIVEWAY-LOT-LINE"), alt)
+    assert out.signed.colour is Colour.green and fc.STAIR_MOVED not in out.signed.reasons
+    kept = fc.reconciled(first("CLOSER_LOOK_COURT_TURNS", "MEASURE-COURT-TURNS"), alt)
+    assert kept.signed.colour is Colour.yellow and fc.STAIR_MOVED in kept.signed.reasons
+
+
 def test_a_worse_re_placement_reads_worse_with_the_flag(green, monkeypatch) -> None:
     """11E25AA01700 (fd8 bound): first GREEN, the plan with room kept YELLOW
     on its court's turns -- YELLOW as it reads, and FOUNDATION-STAIR-MOVED
