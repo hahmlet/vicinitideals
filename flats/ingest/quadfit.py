@@ -6026,6 +6026,10 @@ class Screened:
     #: :func:`foundation_checked` then also reads the plan as first drawn,
     #: whole, where the moved one is not GREEN.
     door_moved: bool = False
+    #: The court :func:`cap_layout_placed` stood this plan with, as drawn; None
+    #: where it did not. A plan that draws it is drawn whole, whatever court
+    #: its fit was found on (:func:`_court_stood`).
+    cap_court: Any = None
     #: Whether something shows this plan's lot cannot meet the maximum front
     #: setback (:func:`_front_max_proven`); :func:`front_max_held` reads it
     #: last, and a settled miss without it is one drawing's alone.
@@ -7821,9 +7825,11 @@ def _other_fixes(
     if fit.court_fix is None or fit.beside or fit.column or shadow.triage is Triage.green:
         return fit, facts, result, shadow
     failing = {c.check for c in shadow.checks if c.verdict is CheckVerdict.fails}
-    capped = _over_cap(shadow)
+    # An L court's other rows are other Ls, which :func:`l_court_next` tries.
+    capped = fit.court_across_ft is None and _over_cap(shadow)
+    others = COURT_SHAPED | FRONTAGE_CAPS if capped else COURT_SHAPED
     # A court that does not fit was the nearest miss of every fix already.
-    if not (failing or capped) or not failing <= COURT_SHAPED | FRONTAGE_CAPS or failing & {"fit_ft", "fit_across_ft"}:
+    if not (failing or capped) or not failing <= others or failing & {"fit_ft", "fit_across_ft"}:
         return fit, facts, result, shadow
     taken = Fix(*fit.court_fix)
     if taken not in offered:
@@ -9546,6 +9552,16 @@ def l_court_drawn(drawing: Mapping[str, Any] | None) -> bool:
     )
 
 
+def _court_stood(s: Screened) -> bool:
+    """Whether the plan of an L court's fit draws a court: the L itself
+    (:func:`l_court_drawn`), or the rectangle :func:`cap_layout_placed` stood
+    it with, put through the whole chain where it stands (FOLLOWUPS 345)."""
+    drawing = s.drawing or {}
+    return l_court_drawn(drawing) or (
+        s.cap_court is not None and bool(drawing.get("fits")) and drawing.get("court") == s.cap_court
+    )
+
+
 def l_court_checked(s: Screened) -> Screened:
     """``s`` held out of GREEN where its fit holds the court only as an L
     (:attr:`flats.fit.rectangle.Fit.court_across_ft`, FOLLOWUPS 4(a); Steph
@@ -9563,7 +9579,7 @@ def l_court_checked(s: Screened) -> Screened:
         return s
     if s.screening.triage is not Triage.green and s.signed.triage is not Triage.green:
         return s
-    if l_court_drawn(s.drawing):
+    if _court_stood(s):
         return s
     flag = flag_plan.Flag(
         L_COURT_UNDRAWN,
@@ -11602,7 +11618,7 @@ def _l_placement_refused(ell: Screened) -> bool:
     RED on a back door's steps 0.7 ft into a yard). Where the steps land is
     where that L's building and court stand: another court fix or
     orientation stands them elsewhere."""
-    if not l_court_drawn(ell.drawing):
+    if not _court_stood(ell):
         return True
     fails = _fails(ell)
     if fails:
@@ -11723,7 +11739,7 @@ def l_court_kept(rect: Screened, ell: Screened | None) -> Screened:
     worse."""
     if ell is None or not court_short(rect) or ell.fit is None or ell.fit.court_across_ft is None:
         return rect
-    if not l_court_drawn(ell.drawing):
+    if not _court_stood(ell):
         return rect
     if _l_colour(ell.signed) >= _l_colour(rect.signed):
         return rect
@@ -18542,7 +18558,7 @@ def cap_layout_placed(
         )
         if got is None:
             continue
-        got = dataclasses.replace(got, fit=at.fit)
+        got = dataclasses.replace(got, fit=at.fit, cap_court=got.drawing.get("court"))
         if clear and (got.signed.triage is Triage.green or asks(got.signed) <= asks(s.signed)):
             return got
         held = held or got
