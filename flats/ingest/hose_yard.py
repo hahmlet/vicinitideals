@@ -1,16 +1,17 @@
-"""A placement a fire hose can be run to, passed over because its court stands in a
-silent code's front yard (FOLLOWUPS 329).
+"""A placement a fire hose can be run to, passed over because its court stands
+in a silent code's front yard (FOLLOWUPS 329).
 
 Where the hose misses the plan as drawn, :func:`flats.ingest.quadfit.
 fire_checked` stands it elsewhere and takes the first spot the hose reaches, or
 the spot with the shortest way round (whether a narrow street lets the engine
-nearer is read after, and holds the plan YELLOW). A spot that stands the parking court in a yard the first drawing kept it out of
-is refused (Steph 2026-11-08). Since FOLLOWUPS 322 that yard is as wide as the
-lot where the code says nothing about front-yard parking (rulings.yaml
+nearer is read after, and holds the plan YELLOW). A spot that stands the
+parking court in a yard the first drawing kept it out of is refused (Steph
+2026-11-08). Since FOLLOWUPS 322 that yard is as wide as the lot where the code
+says nothing about front-yard parking (rulings.yaml
 ``2026-12-22-front-yard-full-width-silent-codes``), and there it only holds a
 plan YELLOW. Refusing a spot for it can leave a spot that is worse: 1N134C001600
 took one whose back door is 55.3 inches up, RED on the six-step cap of 51.5,
-where the spot passed over (48.9 inches) misses nothing.
+where the search the spot passed over leads to ends at 48.9 inches.
 
 So the refusal stands, and the answer remembers it (:attr:`flats.ingest.
 quadfit.Screened.hose_passed_over`). Only where the plan ends RED,
