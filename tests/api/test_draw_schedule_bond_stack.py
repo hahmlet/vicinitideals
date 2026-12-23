@@ -150,3 +150,38 @@ async def test_new_construction_bond_stack_panel_matches_sources_and_uses(
     assert schedule is not None
     assert abs(schedule.total_debt - debt) < 1
     assert schedule.total_carry_cost == 0
+
+
+async def test_new_construction_bond_stack_holds_its_operating_reserve(
+    client: AsyncClient, session: AsyncSession
+) -> None:
+    """FOLLOWUPS 341 item 3: the draw panel counted the Operating Reserve as
+    money spent, so in lease-up the bank read $0 against a floor of the
+    reserve itself and showed a red warning. The reserve is held cash: it
+    stays in the bank, and the panel shows no reserve warning. What is
+    drawn (and what Calculate's bank-account proof reads) does not move."""
+    from tests.api.test_bond_construction_template import _build
+
+    b = await _build(client, session)
+    reserve = b["uses"].get("Operating Reserve")
+    assert reserve and reserve > 0
+
+    schedule = await _run_draw_schedule(session, b["model_id"], writeback=False)
+    assert schedule is not None
+    assert not schedule.violations, [(v.date, v.cash_balance) for v in schedule.violations]
+    floored = [f for f in schedule.monthly_cash_flows if f.required_reserve > 0]
+    assert floored, "the operating floor applies from lease-up"
+    for flow in floored:
+        assert flow.required_reserve == reserve
+        assert abs(flow.cash_balance - reserve) < 1, (flow.date, flow.cash_balance)
+    # Holding it changes what is drawn by nothing.
+    debt = sum(
+        Decimal(str((m.source or {}).get("amount") or 0))
+        for m in b["mods"].values() if m.vehicle_type == "debt"
+    )
+    assert abs(schedule.total_debt - debt) < 1
+
+    panel = await client.post(f"/ui/models/{b['model_id']}/draw-schedule/calculate")
+    assert panel.status_code == 200
+    assert "Cash Balance Violations" not in panel.text
+    assert "no reserve violations" in panel.text

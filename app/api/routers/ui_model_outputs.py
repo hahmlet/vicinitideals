@@ -2147,6 +2147,10 @@ async def _run_draw_schedule(
             category=_phase_to_cat.get(raw_phase, "other"),
             total_amount=Decimal(str(ul.amount)),
             milestone_key=ms_key, spread_months=spread_months, spread_to_date=spread_to_date,
+            # The Operating Reserve is kept in the bank, not spent (FOLLOWUPS
+            # 341): the panel's operating floor is that same reserve, and the
+            # balance counts it as held (draws and Uses paid are unchanged).
+            held=(ul.label or "").strip() == "Operating Reserve",
         ))
 
     # ── Sources ────────────────────────────────────────────────────────────
