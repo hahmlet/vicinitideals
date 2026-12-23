@@ -11283,3 +11283,41 @@
     - flats/ingest/strip_lines.py
     - flats/config/strip_lines.jsonl
     - flats/config/street_strips.csv
+
+- id: 2026-12-23-others-way-off-the-lot
+  kind: ruling
+  date: 2026-12-23
+  scope: {}
+  question: >-
+    A private road's pavement, or the only driveway of a neighbour whose lot
+    touches no road, often runs inside a lot the taxlot map draws whole. No
+    county publishes the easement. Does the pod get that ground, and may the
+    lot be GREEN? (Queued for Steph as C17.)
+  ruling: >-
+    COORDINATOR CALL 2026-12-23, not a Steph ruling;
+    Steph may overrule. The strip comes off the lot: no building, lane or
+    parking court on it, and the yard on that side runs from where the place's
+    code says (Clackamas and Washington counties from the easement, Beaverton's
+    front line too; the cities read run it from the lot line; an unread place
+    takes the easement answer). What is measured is the pavement on the 2022
+    state aerial, not the recorded easement, so a GREEN there carries a note for
+    the title report. Where such a way is likely and nobody has measured it, the
+    lot is YELLOW and says so. The new homes are not assumed to share a
+    neighbour's driveway; the right to use a private road stays assumed
+    (2026-12-05-private-road-right-assumed), so the lot's own drive may cross
+    its strip. A lot's own driveway, an alley and a condominium unit's drive are
+    not this.
+  effect: >-
+    flats/config/others_ways.csv holds the lots looked at (measured, likely,
+    clear) and others_ways_likely.csv the ones only the maps suspect.
+    OTHERS-WAY-UNMEASURED (severity 5) holds a would-be GREEN; OTHERS-WAY-TAKEN
+    (severity 1) is the note. Never RED on the hold alone; a strip taken off can
+    leave too little lot, which is RED like any other miss.
+  source: coordinator call 2026-12-23 (lane drive-on-lot-336, FOLLOWUPS 336)
+  encoded_in:
+    - flats/geom/others_way.py
+    - flats/ingest/quadfit.py
+    - flats/config/others_ways.csv
+    - flats/config/others_ways_likely.csv
+    - flats/config/others_ways.yaml
+    - scripts/flats_others_ways.py
