@@ -75,7 +75,9 @@ lot or changes an answer.
 
 **Edits that can only tighten** (FOLLOWUPS 330, :mod:`flats.ingest.oneway`).
 A lot already RED is left out of a place-wide or zone-wide reason when every
-field the edit touches is declared one-way there and the edit goes that way.
+field the edit touches is declared one-way there, the edit goes that way, and
+the lot is RED on a check the edit cannot reach wherever the plan stands (its
+size, its use, its fit; not its hose or its steps).
 Every other reason still brings it in, a YELLOW is never left out, and a RED
 left out is not woken if it sleeps. ``reach.json`` says how many were left out
 (``one_way``) and, for each edit, why or why not (``notes``). Part of the
@@ -899,7 +901,8 @@ def built_reach(diff: BuiltDiff, lots: Any, reach: Reach) -> None:
         if key in diff.one_way:
             out = reach.left[reason] = tlids & reds
             tlids -= out
-            note |= {"one_way": diff.one_way[key], "red_left_out": len(out)}
+            kept = int((hit["colour"] == "red").sum()) - len(out)
+            note |= {"one_way": diff.one_way[key], "red_left_out": len(out), "red_a_spot_may_open": kept}
         elif key in diff.both_ways:
             note["both_ways"] = diff.both_ways[key]
         reach.add(sorted(tlids), reason)
