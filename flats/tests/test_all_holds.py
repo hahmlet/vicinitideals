@@ -76,27 +76,30 @@ def sound(monkeypatch):
 def test_only_two_or_more_readings_of_the_spot_are_searched(corpus, policies) -> None:  # noqa: F811
     s = _plan(corpus, policies, OFF, AHEAD)
     both = _held(s, *CODES.values())
-    assert all_holds.may_clear(both, both.lot)
-    assert not all_holds.may_clear(s, s.lot)  # GREEN
+    assert all_holds.may_clear(both, both.lot, _by())
+    assert not all_holds.may_clear(s, s.lot, _by())  # GREEN
     for code in CODES.values():
         one = _held(s, code)
-        assert not all_holds.may_clear(one, one.lot)
+        assert not all_holds.may_clear(one, one.lot, _by())
     # A third hold no spot answers.
     more = _held(both, "PARKING-STRIP-UNCONFIRMED")
-    assert not all_holds.may_clear(more, more.lot)
+    assert not all_holds.may_clear(more, more.lot, _by())
+    # Its drive's spacing read clear nowhere: no spot's to answer.
+    unread = dataclasses.replace(both.lot, driveway_spacing_at=(((FRONT,), ds.UNREAD, None, None),))
+    assert not all_holds.may_clear(both, unread, _by())
     undrawn = dataclasses.replace(both, drawing={**both.drawing, "fits": False})
-    assert not all_holds.may_clear(undrawn, undrawn.lot)
+    assert not all_holds.may_clear(undrawn, undrawn.lot, _by())
     bind = flag_plan.Bind("FRONT_MAX", 1.0, 0.0, -1.0, source="x")
     bound = dataclasses.replace(both, screening=dataclasses.replace(both.screening, binds=(bind,)))
-    assert not all_holds.may_clear(bound, bound.lot)
+    assert not all_holds.may_clear(bound, bound.lot, _by())
 
 
 def test_a_through_lot_held_on_its_court_is_left_alone(corpus, policies) -> None:  # noqa: F811
     for through in (True, None):
         s = _held(_plan(corpus, policies, OFF, AHEAD, through=through), *CODES.values())
-        assert not all_holds.may_clear(s, s.lot)
+        assert not all_holds.may_clear(s, s.lot, _by())
         doors = _held(_plan(corpus, policies, OFF, through=through), quadfit.DRIVE_SPOT, "ENTRANCE-DRAWN")
-        assert all_holds.may_clear(doors, doors.lot)
+        assert all_holds.may_clear(doors, doors.lot, _by())
 
 
 # --- what a spot is asked ----------------------------------------------------

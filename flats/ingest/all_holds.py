@@ -67,6 +67,8 @@ SPOT_FLAGS = drive_elsewhere.DRIVE_HELD | passing_plan.SPOT_HELD | {
     "SIGHT-DRIVEWAY",
     "SIGHT-CORNER-CURB",
 }
+#: The checks of the lot and the fit themselves, which no spot answers.
+NO_SPOT = ("fit_ft", "min_")
 #: Whole screens tried at most on one lot.
 WAYS_MAX = 5
 #: Spots screened at most in one listing, and spots whose doors' steps are
@@ -75,15 +77,20 @@ VERIFY_MAX = 20
 DOORS_MAX = 24
 
 
-def may_clear(s: Any, lot: Any) -> bool:
+def may_clear(s: Any, lot: Any, by: drive_elsewhere.DriveTry) -> bool:
     """Whether ``s``, a lot's finished answer, is YELLOW on two or more
-    readings of its spot and on nothing else (module docstring)."""
+    readings of its spot and on nothing else (module docstring); where its
+    drive is one, on a lot with room for one that stands
+    (:func:`flats.ingest.drive_elsewhere.worth_trying`: a spacing nothing
+    read is no spot's to clear)."""
     if not (s.drawing or {}).get("fits") or s.signed.colour is not Colour.yellow:
         return False
     if any(fc._red(x) or x.binds for x in (s.screening, s.signed)):
         return False
     on = drive_elsewhere._colouring(s.signed)
     if len(on) < 2 or not on <= SPOT_FLAGS:
+        return False
+    if on & drive_elsewhere.DRIVE_HELD and not drive_elsewhere.worth_trying(s, lot, by):
         return False
     return court_spot.COURT_FLAG not in on or not court_spot.through_lot(lot)
 
@@ -103,7 +110,7 @@ def ways(s: Any, fronts: Sequence[float]) -> list[tuple[str, str, Any]]:
 
 
 #: What :func:`flats.ingest.drive_elsewhere.replaced` is asked for here.
-SEARCH = drive_elsewhere.Search(KEY, lambda s, lot, by: may_clear(s, lot), ways, passes)
+SEARCH = drive_elsewhere.Search(KEY, may_clear, ways, passes)
 
 
 def spot_clear(here: Any) -> bool:
@@ -149,6 +156,8 @@ def spot_checked(
         return s
     if fc._red(s.screening) and fc._red(s.signed):
         return s
+    if any(b.check.startswith(NO_SPOT) for x in (s.screening, s.signed) for b in x.binds):
+        return s  # a form of the building the lot does not hold, wherever it stands
     end, every = by.end, by.every
     doors = None if terrain is None or by.doors is None else by.doors(s, terrain)
     read = 0
