@@ -2267,9 +2267,8 @@ class QuadfitLot:
     #: passed over (:mod:`flats.ingest.hose_yard`, FOLLOWUPS 329).
     hose_full_width: bool = True
     #: The searches that may not stand a plan elsewhere on this lot: the ones
-    #: that moved it, on the second look :func:`foundation_checked` takes at a
-    #: moved plan that is not GREEN (:mod:`flats.ingest.moved_plan`, FOLLOWUPS
-    #: 370, 371).
+    #: that moved it, on the second look the screen takes at a moved plan that
+    #: is not GREEN (:mod:`flats.ingest.moved_plan`, FOLLOWUPS 370, 371).
     searches_off: frozenset[str] = frozenset()
     #: What the lot's shape says about the flag-lot fact its city's entry in
     #: ``flats/config/flag_lot.yaml`` names (:func:`flats.geom.flag_lot.shape_record`):
@@ -6220,8 +6219,8 @@ class Screened:
     hose_passed_over: bool = False
     #: The searches that stood this plan elsewhere than it was first drawn (for
     #: flatter ground, the maximum front setback, the fire hose).
-    #: :func:`foundation_checked` then also reads the plan with them off, whole,
-    #: where the moved one is not GREEN (:mod:`flats.ingest.moved_plan`).
+    #: Where the finished answer is not GREEN the lot is screened once more with
+    #: them off (:func:`flats.ingest.moved_plan.settled`).
     moved_by: frozenset[str] = frozenset()
     #: Whether :func:`drive_spot_checked` held this plan, or the first plan
     #: :func:`foundation_checked` was handed: what
@@ -13921,19 +13920,14 @@ def foundation_checked(
     held YELLOW for its drive's gap, is read again with that hold left for the
     end (:func:`gap_hold_waits`). A plan RED after all of that whose hose search
     passed over a spot a silent code's front yard only holds is read once more
-    with that spot allowed (:mod:`flats.ingest.hose_yard`; FOLLOWUPS 329). A
-    plan the search for flatter ground, the maximum front setback or the fire
-    hose moved (:attr:`Screened.moved_by`), itself or at a placement tried
-    above, that is not GREEN after all of that is read once more with every
-    search that moved it off (:mod:`flats.ingest.moved_plan`; FOLLOWUPS 370,
-    371). Each answer is one plan's own.
+    with that spot allowed (:mod:`flats.ingest.hose_yard`; FOLLOWUPS 329). Each
+    answer is one plan's own.
     """
     if terrain is None:
         return got
 
     slid: list[bool] = []
     doors: list[bool] = []
-    moves: set[str] = set()
 
     def answered(design: Design, s: Screened, lot: QuadfitLot = lot) -> Screened:
         used: list[bool] = []
@@ -14028,7 +14022,6 @@ def foundation_checked(
 
         slid.extend(True for x in (s, *stood.values()) if getattr(x, "slid", False))
         doors.extend(True for x in stood.values() if getattr(x, "door_moved", False))
-        moves.update(moved_plan.movers((s, *stood.values())))
         answer = passed(answer, rows, street)
         if spare is not None and _colour_rank(answer) < _GREEN_RANK:
             kept = passed(*spare)
@@ -14042,9 +14035,7 @@ def foundation_checked(
     for design, s in zip(designs, got):
         slid.clear()
         doors.clear()
-        moves.clear()
         answer = answered(design, s)
-        moved_by = frozenset(moves)
         if (getattr(s, "strip_moved", False) or slid) and _colour_rank(answer) < _GREEN_RANK:
             # The plan stood elsewhere for its planted strip and not GREEN
             # there: the plan as first drawn is read too, whole -- screened
@@ -14107,20 +14098,6 @@ def foundation_checked(
                 )
                 other = answered(design, first, here)
             answer = held_plan.better_of(answer, other)
-        if moved_by and _colour_rank(answer) < _GREEN_RANK:
-            # Stood elsewhere for flatter ground, the maximum front setback or
-            # the hose before the steps at its doors were read, and not GREEN
-            # there: the plan the screen finds with those searches off is read
-            # too, whole and once, and kept where its colour is the better
-            # (FOLLOWUPS 370: 1S124AC00800, a back door 55.2 in up at the
-            # flatter spot, 35.9 in without the move): a GREEN here, a YELLOW
-            # once no later search has better.
-            here = moved_plan.without(lot, moved_by)
-            (first,) = _screen_lot_plain(
-                here, [design], rules=rules, policy=policy, relief=relief, step_deg=step_deg,
-                roads=roads, terrain=terrain,
-            )
-            answer = held_plan.beside(answer, answered(design, first, here))
         if getattr(s, "drive_held", False) and not answer.drive_held:
             answer = dataclasses.replace(answer, drive_held=True)
         out.append(answer)
@@ -20409,16 +20386,19 @@ def _work_chunk(rows: list[dict[str, Any]]) -> list[dict[str, Any]]:
         foundation_cap.forget()
         lot = lot_from_row(row, _WORKER["rules"].layers, _WORKER["corridors"])
         lot = with_steep(lot, _WORKER.get("terrain"))
-        for s in screen_lot(
-            lot,
-            _WORKER["designs"],
-            rules=_WORKER["rules"],
-            policy=_WORKER["policy"],
-            relief=_WORKER["relief"],
-            step_deg=_WORKER["step_deg"],
-            roads=_WORKER.get("roads"),
-            terrain=_WORKER.get("terrain"),
-        ):
+        def screened(here: QuadfitLot, designs: Sequence[Design]) -> list[Screened]:
+            return screen_lot(
+                here,
+                designs,
+                rules=_WORKER["rules"],
+                policy=_WORKER["policy"],
+                relief=_WORKER["relief"],
+                step_deg=_WORKER["step_deg"],
+                roads=_WORKER.get("roads"),
+                terrain=_WORKER.get("terrain"),
+            )
+
+        for s in moved_plan.settled(lot, _WORKER["designs"], screened):
             out.append(row_for(s))
     return out
 

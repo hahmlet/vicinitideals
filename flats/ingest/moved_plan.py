@@ -11,20 +11,26 @@ pass at the first (1S124AC00800: a back door 55.2 in up at the flatter spot,
 35.9 in where the plan first stood).
 
 So each marks the plan it moves (:attr:`flats.ingest.quadfit.Screened.
-moved_by`), and a plan that is not GREEN at the end of
-:func:`flats.ingest.quadfit.foundation_checked` is screened once more, whole,
-with every search that moved it off (:func:`without`), the finished answer of
-the better colour kept (:func:`flats.ingest.held_plan.beside`). One more
-screen however many moved it. That answer passes or misses every check itself,
-the hose and the maximum among them, measured where it stands: with its search
-off a check is still read, and nothing is carried from the moved plan.
+moved_by`), and a lot whose finished answer is a moved plan that is not GREEN
+is screened once more, whole, with every search that moved it off
+(:func:`settled`), the finished answer of the better colour kept
+(:func:`flats.ingest.held_plan.better_of`). One more screen however many moved
+it, and around the whole screen, not inside each of its passes: a later try can
+start from where the plan stands (1N2E33CC  -09600: the court opened on the
+quieter street is tried only of a plan held on its drive, and passed only where
+the maximum had moved nothing in any pass). That answer passes or misses every
+check itself, the hose and the maximum among them, measured where it stands:
+with its search off a check is still read, and nothing is carried from the
+moved plan.
 """
 
 from __future__ import annotations
 
 import dataclasses
-from collections.abc import Callable, Iterable
+from collections.abc import Callable, Sequence
 from typing import Any
+
+from flats.ingest import held_plan
 
 FLATTER = "flatter-search"
 MAX_FRONT = "front-max-search"
@@ -49,15 +55,22 @@ def searched(s: Any, lot: Any, search: str, fitter: Any, read: Callable[[Any], A
     return read(None) if search in lot.searches_off else stood(s, read(fitter), search)
 
 
-def movers(plans: Iterable[Any]) -> frozenset[str]:
-    """Every search that moved one of ``plans``."""
-    return frozenset().union(*(getattr(p, "moved_by", ()) for p in plans))
-
-
 def without(lot: Any, searches: frozenset[str]) -> Any:
     """``lot``, in each of its readings, with ``searches`` off."""
     second = lot.second and dataclasses.replace(lot.second, searches_off=lot.second.searches_off | searches)
     return dataclasses.replace(lot, second=second, searches_off=lot.searches_off | searches)
 
 
-__all__ = ["FLATTER", "MAX_FRONT", "HOSE", "movers", "searched", "stood", "without"]
+def settled(lot: Any, designs: Sequence[Any], screen: Callable[[Any, Sequence[Any]], list[Any]]) -> list[Any]:
+    """``screen(lot, designs)``, the lot's whole screen, with each moved plan
+    that is not GREEN put beside the screen of the lot with its movers off."""
+    out: list[Any] = []
+    for s in screen(lot, designs):
+        if s.moved_by and held_plan.rank(s) < held_plan.GREEN:
+            (first,) = screen(without(lot, s.moved_by), [s.design])
+            s = held_plan.better_of(s, first)
+        out.append(s)
+    return out
+
+
+__all__ = ["FLATTER", "HOSE", "MAX_FRONT", "searched", "settled", "stood", "without"]

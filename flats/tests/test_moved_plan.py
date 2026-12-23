@@ -22,75 +22,78 @@ def _by(s, searches):
     return dataclasses.replace(s, moved_by=searches)
 
 
-def _again(monkeypatch, s, first, stood=None):
-    """``foundation_checked`` on ``s``; the whole screen again answers
-    ``first``, noting the searches that were off."""
+def _again(s, first):
+    """The lot's whole screen answering ``s``, and ``first`` where asked again,
+    noting the searches that were off."""
     asked: list[frozenset[str]] = []
 
-    def plain(lot, designs, **kw):
+    def screen(lot, designs):
         asked.append(lot.searches_off)
-        return [first]
+        return [first if len(asked) > 1 else s]
 
-    def foundation(lot, design, s, *, stood, **kw):
-        if placed is not None and not asked:
-            stood["room"] = placed
-        return s
-
-    placed = stood
-    monkeypatch.setattr(quadfit, "_screen_lot_plain", plain)
-    monkeypatch.setattr(quadfit, "_foundation_one", foundation)
-    monkeypatch.setattr(quadfit.passing_plan, "passing_spot", lambda x, **kw: x)
-    (out,) = quadfit.foundation_checked(
-        s.lot, [s.design], [s], rules=None, policy=None, relief=None, step_deg=30.0, roads=None, terrain=object(),
-    )
+    (out,) = moved_plan.settled(s.lot, [s.design], screen)
+    assert asked.pop(0) == frozenset()
     return out, asked
 
 
 @pytest.mark.parametrize("moved_by", [*EACH, EVERY])
-def test_a_moved_plan_not_green_is_read_once_more_with_its_movers_off(green, monkeypatch, moved_by) -> None:  # noqa: F811
+def test_a_moved_plan_not_green_is_screened_once_more_with_its_movers_off(green, moved_by) -> None:  # noqa: F811
     """1S124AC00800: RED on its back door's steps at the flatter spot, GREEN
     with that search off. One more screen, whether one search moved it or three."""
     for s in (_red(green), _held(green, fc.NEAR_FLAG)):
-        out, asked = _again(monkeypatch, _by(s, moved_by), green)
+        out, asked = _again(_by(s, moved_by), green)
         assert asked == [moved_by] and out is green
 
 
-def test_a_placement_for_the_steps_that_was_moved_counts(green, monkeypatch) -> None:  # noqa: F811
-    out, asked = _again(monkeypatch, _by(_red(green), EACH[0]), green, stood=_by(green, EACH[2]))
-    assert asked == [EACH[0] | EACH[2]] and out is green
-
-
-def test_the_second_reading_moved_by_another_search_is_not_read_again(green, monkeypatch) -> None:  # noqa: F811
+def test_the_second_answer_moved_by_another_search_is_not_screened_again(green) -> None:  # noqa: F811
     s = _by(_red(green), EACH[0])
-    out, asked = _again(monkeypatch, s, _by(_red(green), EACH[1]))
+    out, asked = _again(s, _by(_red(green), EACH[1]))
     assert asked == [EACH[0]] and out is s
 
 
-def test_a_yellow_without_the_move_waits_beside_the_red(green, monkeypatch) -> None:  # noqa: F811
-    """The searches that ask a RED plan alone (the building turned) still run,
-    and the YELLOW shows only where none of them finds better."""
-    red = _by(_red(green), EVERY)
-    held = _held(green, fc.NEAR_FLAG)
-    out, asked = _again(monkeypatch, red, held)
-    assert asked == [EVERY] and out.signed.colour is Colour.red and out.spare is held
-    assert quadfit.spared([out]) == [held]
-    kept = dataclasses.replace(red, spare=dataclasses.replace(held))
-    out, _ = _again(monkeypatch, kept, held)
-    assert out.spare is kept.spare
-
-
-def test_the_moved_plan_stands_where_the_first_is_no_better(green, monkeypatch) -> None:  # noqa: F811
+def test_the_better_colour_is_kept_and_the_moved_plan_on_a_tie(green) -> None:  # noqa: F811
     held = _held(green, fc.NEAR_FLAG)
     red, moved = _by(_red(green), EVERY), _by(held, EVERY)
-    for s, first in ((red, _red(green)), (moved, _red(green)), (moved, held)):
-        out, asked = _again(monkeypatch, s, first)
-        assert asked == [EVERY] and out is s
+    for s, first, want in ((red, held, held), (red, _red(green), red), (moved, _red(green), moved), (moved, held, moved)):
+        out, asked = _again(s, first)
+        assert asked == [EVERY] and out is want
 
 
-def test_a_green_or_unmoved_plan_is_not_read_again(green, monkeypatch) -> None:  # noqa: F811
+def test_a_green_or_unmoved_plan_is_not_screened_again(green) -> None:  # noqa: F811
     for s in (_by(green, EVERY), _red(green), _held(green, fc.NEAR_FLAG)):
-        out, asked = _again(monkeypatch, s, green)
+        out, asked = _again(s, green)
         assert asked == [] and out is s
+
+
+def test_only_the_design_whose_plan_was_moved_is_screened_again(green) -> None:  # noqa: F811
+    moved, still = _by(_red(green), EACH[1]), _red(green)
+    asked: list[list[object]] = []
+
+    def screen(lot, designs):
+        asked.append(list(designs))
+        return [moved, still] if len(asked) == 1 else [green]
+
+    assert moved_plan.settled(green.lot, ["a", "b"], screen) == [green, still]
+    assert asked == [["a", "b"], [moved.design]]
+
+
+def test_a_lot_is_screened_through_the_second_look(green, monkeypatch) -> None:  # noqa: F811
+    """The row the screen writes is the second look's where it is the better."""
+    asked: list[frozenset[str]] = []
+
+    def screen(lot, designs, **kw):
+        asked.append(lot.searches_off)
+        return [green if lot.searches_off else _by(_red(green), EACH[1])]
+
+    monkeypatch.setattr(quadfit, "screen_lot", screen)
+    monkeypatch.setattr(quadfit, "lot_from_row", lambda *a: green.lot)
+    monkeypatch.setattr(quadfit, "with_steep", lambda lot, terrain: lot)
+    monkeypatch.setattr(quadfit, "row_for", lambda s: s)
+    keys = ("designs", "policy", "relief", "step_deg", "corridors")
+    monkeypatch.setattr(quadfit, "_WORKER", {**dict.fromkeys(keys), "designs": [green.design], "rules": green.lot})
+    monkeypatch.setattr(type(green.lot), "layers", None, raising=False)
+    assert quadfit._work_chunk([{}]) == [green]
+    assert asked == [frozenset(), EACH[1]]
 
 
 def test_the_searches_are_off_in_both_readings_of_the_lot(green) -> None:  # noqa: F811
