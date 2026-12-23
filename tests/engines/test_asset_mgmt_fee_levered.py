@@ -151,3 +151,92 @@ async def test_no_fee_unchanged_and_still_agrees(session: AsyncSession, monkeypa
         select(OperationalOutputs.project_irr_levered).where(OperationalOutputs.scenario_id == dm_id)
     )).scalar_one()
     assert after == before
+
+
+# ── Two properties, each with its own fee (FOLLOWUPS 341 item 2) ────────────
+
+async def _seed_two(session: AsyncSession, fees: tuple[Decimal, Decimal]):
+    """Two properties under one loan, each with its own asset management fee."""
+    import uuid
+
+    from app.models.deal import IncomeStream, IncomeStreamType, OperatingExpenseLine
+    from tests.conftest import PRODUCTION_ACTIVE_PHASES
+
+    org, user = await seed_org(session)
+    opp = await seed_opportunity(session, org, user, name="AM fee two properties")
+    dm, inputs, _s, _o = await seed_deal_model_with_financials(session, opp, user)
+    first = (
+        await session.execute(select(Project).where(Project.scenario_id == dm.id))
+    ).scalar_one()
+    inputs.debt_types = ["permanent_debt"]
+    inputs.asset_mgmt_fee_pct = fees[0]
+    second = Project(id=uuid.uuid4(), scenario_id=dm.id, opportunity_id=opp.id,
+                     name="Second Property")
+    session.add(second)
+    await session.flush()
+    session.add_all([
+        OperationalInputs(
+            id=uuid.uuid4(), project_id=second.id, unit_count_new=16,
+            exit_cap_rate_pct=D("5.5"), expense_growth_rate_pct_annual=D("3.0"),
+            opex_per_unit_annual=D("3600"), mgmt_fee_pct=D("8.0"),
+            property_tax_annual=D("18000"), insurance_annual=D("9600"),
+            capex_reserve_per_unit_annual=D("600"),
+            debt_types=["permanent_debt"], asset_mgmt_fee_pct=fees[1]),
+        IncomeStream(
+            id=uuid.uuid4(), project_id=second.id, stream_type=IncomeStreamType.residential_rent,
+            label="1BR Units", unit_count=16, amount_per_unit_monthly=D("1450"),
+            stabilized_occupancy_pct=D("95"), escalation_rate_pct_annual=D("3.0"),
+            active_in_phases=list(PRODUCTION_ACTIVE_PHASES)),
+        OperatingExpenseLine(
+            id=uuid.uuid4(), project_id=second.id, label="Property Management",
+            annual_amount=D("17280"), escalation_rate_pct_annual=D("3.0"),
+            active_in_phases=list(PRODUCTION_ACTIVE_PHASES)),
+    ])
+    loan = CapitalModule(
+        scenario_id=dm.id, label="Senior", vehicle_type=VehicleType.debt.value,
+        stack_position=1,
+        source={"amount": "2400000", "interest_rate_pct": 6.0, "amort_term_years": 40,
+                "hold_term_years": 30, "auto_size": False},
+        carry={"carry_type": "pi"},
+        exit_terms={"exit_type": "full_payoff", "trigger": "sale"},
+        active_phase_start="acquisition", active_phase_end="exit",
+    )
+    session.add(loan)
+    await session.flush()
+    for project, amount, price in ((first, "800000", "3000000"), (second, "1600000", "6000000")):
+        session.add(CapitalModuleProject(capital_module_id=loan.id, project_id=project.id,
+                                         amount=D(amount), auto_size=False))
+        session.add(UseLine(project_id=project.id, label="Land Acquisition", amount=D(price),
+                            phase="acquisition", cost_category="hard"))
+    await session.flush()
+    dm_id = dm.id
+    await compute_cash_flows(dm_id, session)
+    await session.commit()
+    return dm_id
+
+
+@pytest.mark.asyncio
+@pytest.mark.integration
+async def test_two_properties_each_pay_their_own_fee_in_series_and_waterfall(
+    session: AsyncSession, monkeypatch,
+) -> None:
+    """The levered series takes each property's own fee percent; the
+    waterfall must too, not the first property's on every row."""
+    dm_id = await _seed_two(session, (D("1.0"), D("4.0")))
+    seen: dict = {}
+    real_table = waterfall._sponsor_earnings_table
+
+    def _capture_table(**kwargs):
+        seen["am_fees"] = dict(kwargs["am_fees"])
+        return real_table(**kwargs)
+
+    monkeypatch.setattr(waterfall, "_sponsor_earnings_table", _capture_table)
+    series, paid, fees = await _series_and_waterfall(session, dm_id, monkeypatch)
+    wf_fees = seen["am_fees"]
+    assert sum(fees.values()) > D("1000"), "the fee must be taken"
+    assert abs(sum(fees.values()) - sum(wf_fees.values())) < D("0.05"), (
+        sum(fees.values()), sum(wf_fees.values()))
+    periods = sorted(set(series) | set(paid))
+    gaps = {p: series.get(p, D("0")) - paid.get(p, D("0")) for p in periods}
+    assert max(abs(g) for g in gaps.values()) < D("0.05"), {
+        p: g for p, g in gaps.items() if abs(g) >= D("0.05")}
