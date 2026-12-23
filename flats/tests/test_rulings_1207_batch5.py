@@ -16,6 +16,7 @@ import dataclasses
 from types import SimpleNamespace
 
 import pytest
+import shapely
 
 pytest.importorskip("shapely")
 
@@ -155,7 +156,7 @@ def test_the_drive_is_read_off_the_front_alley_or_private_road(monkeypatch) -> N
     """drive_off_street_side asks reaches_street with the street side lines left out."""
     seen = {}
 
-    def reaches(plan, lot, *, angle_deg=None, lines=(), streets=(), width_ft=None):
+    def reaches(plan, lot, *, angle_deg=None, lines=(), streets=(), width_ft=None, land=None):
         seen["streets"] = tuple(streets)
         return True
 
@@ -165,7 +166,7 @@ def test_the_drive_is_read_off_the_front_alley_or_private_road(monkeypatch) -> N
     monkeypatch.setattr(qf, "_drive_lines", lambda s, lot: {"lines": (), "streets": (), "width_ft": None})
     edges = _edges()
     edges = dataclasses.replace(edges, edges=(*edges.edges[:2], dataclasses.replace(edges.edges[2], alley=True), edges.edges[3]))
-    lot = SimpleNamespace(edges=edges, lot_geom=object(), access=((5.0, 5.0, 6.0, 6.0),))
+    lot = SimpleNamespace(edges=edges, lot_geom=shapely.box(0, 0, 10, 10), access=((5.0, 5.0, 6.0, 6.0),))
     s = SimpleNamespace(drawing={"fits": True}, fit=SimpleNamespace(angle_deg=0.0), street_edges=None)
     assert qf.drive_off_street_side(s, lot) is True
     front, alley, street_side = edges.edges[0], edges.edges[2], edges.edges[3]
