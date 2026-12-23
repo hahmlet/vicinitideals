@@ -13182,13 +13182,14 @@ def foundation_checked(
     through all of the above, and that answer kept where its colour is the
     better (rel21b move read, finding 2); so is one slid to draw its drive's
     gap, here or at a placement tried above (:attr:`Screened.slid`). A plan :mod:`flats.ingest.door_spot`
-    stood elsewhere (:attr:`Screened.door_moved`) is read again as first
-    drawn the same way. Each answer is one plan's own.
+    stood elsewhere (:attr:`Screened.door_moved`), itself or at a placement
+    tried above, is read again as first drawn the same way. Each answer is one plan's own.
     """
     if terrain is None:
         return got
 
     slid: list[bool] = []
+    doors: list[bool] = []
 
     def answered(design: Design, s: Screened) -> Screened:
         used: list[bool] = []
@@ -13282,6 +13283,7 @@ def foundation_checked(
                 )
 
         slid.extend(True for x in (s, *stood.values()) if getattr(x, "slid", False))
+        doors.extend(True for x in stood.values() if getattr(x, "door_moved", False))
         answer = passed(answer, rows, street)
         if spare is not None and _colour_rank(answer) < _GREEN_RANK:
             kept = passed(*spare)
@@ -13291,6 +13293,7 @@ def foundation_checked(
     out: list[Screened] = []
     for design, s in zip(designs, got):
         slid.clear()
+        doors.clear()
         answer = answered(design, s)
         if (getattr(s, "strip_moved", False) or slid) and _colour_rank(answer) < _GREEN_RANK:
             # The plan stood elsewhere for its planted strip and not GREEN
@@ -13309,13 +13312,15 @@ def foundation_checked(
                 other = answered(design, first)
             if _colour_rank(other) > _colour_rank(answer):
                 answer = other
-        if getattr(s, "door_moved", False) and _colour_rank(answer) < _GREEN_RANK:
+        if (getattr(s, "door_moved", False) or doors) and _colour_rank(answer) < _GREEN_RANK:
             # The plan stood elsewhere for its doors or its court's end
             # (flats.ingest.door_spot) and not GREEN there: the plan as first
             # drawn is read too, the same way, and kept where its colour is
             # the better (doors-court-end trial: 1S122CD08900's door spot
             # went RED on the six-step cap, its first plan YELLOW on the
-            # doors alone; rulings.yaml 2026-11-10-side-door-fit-yellow).
+            # doors alone; rulings.yaml 2026-11-10-side-door-fit-yellow). So
+            # is one a placement kept for its steps' room was stood elsewhere
+            # for (32E07CC00100: 52.2 in at its back door there, 26.9 before).
             with door_spot.placing_off():
                 (first,) = _screen_lot_plain(
                     lot, [design], rules=rules, policy=policy, relief=relief, step_deg=step_deg,

@@ -247,7 +247,7 @@ def test_with_the_steps_off_nothing_is_searched(corpus, policies, monkeypatch) -
     assert door_spot._PLACING.get() is True
 
 
-def _first_plan_loop(monkeypatch, moved, first):
+def _first_plan_loop(monkeypatch, moved, first, stood=None):
     """``foundation_checked`` on ``moved`` with the doors' searches passed
     straight through; the whole screen again answers ``first``, noting
     whether the door spot was switched off for it."""
@@ -260,7 +260,13 @@ def _first_plan_loop(monkeypatch, moved, first):
         return [first]
 
     monkeypatch.setattr(q, "_screen_lot_plain", plain)
-    monkeypatch.setattr(q, "_foundation_one", lambda lot, design, s, **kw: s)
+
+    def one(lot, design, s, **kw):
+        if stood is not None:
+            kw["stood"]["room"] = stood
+        return s
+
+    monkeypatch.setattr(q, "_foundation_one", one)
     monkeypatch.setattr(q.passing_plan, "passing_spot", lambda x, **kw: x)
     (out,) = q.foundation_checked(moved.lot, [moved.design], [moved], rules=None, policy=None, relief=None,
                                   step_deg=30.0, roads=None, terrain=object())
@@ -282,6 +288,19 @@ def test_a_moved_plan_red_at_the_end_gives_way_to_the_first_plan(green, monkeypa
     assert asked == [False] and out is first
     out, asked = _first_plan_loop(monkeypatch, dataclasses.replace(_yellow(green), door_moved=True), first)
     assert asked == [False] and out.signed.colour is Colour.yellow and out is not first
+
+
+def test_a_placement_for_the_steps_moved_for_its_doors_gives_way_too(green, monkeypatch) -> None:  # noqa: F811
+    """32E07CC00100: the first drawing was not moved, the one kept for its
+    steps' room was -- 0.7 in over the steps' cap there."""
+    from flats.tests.test_rel21b_read_fixes import _yellow
+
+    held = _yellow(green)
+    moved = dataclasses.replace(held, door_moved=True)
+    out, asked = _first_plan_loop(monkeypatch, held, green, stood=moved)
+    assert asked == [False] and out is green
+    out, asked = _first_plan_loop(monkeypatch, held, green, stood=held)
+    assert asked == [] and out is not green
 
 
 def test_a_plan_not_moved_or_green_is_not_read_again(green, monkeypatch) -> None:  # noqa: F811
