@@ -40,6 +40,11 @@ for each lot it cannot colour, why:
   it would have read, measured or not, gated or not: its rows are the
   reading's, not the screen's. Churches and charities are not in the
   reading and stay screened;
+* a **cemetery** lot (:mod:`flats.ingest.cemetery`, FOLLOWUPS 347: OpenStreetMap,
+  Metro's Cemetery class, the tax lot record's own words) is institutional
+  land too, RED on the same terms and at the same share, read here against
+  the lot table on every run. Where graves lie, or may, on less of the lot
+  its answer stands but is held YELLOW (``CEMETERY_ON_LOT``);
 * a lot the **county tax roll** rules out (:mod:`flats.geom.roll`: public land
   by roll code, a tract or common parcel, open space, a parcel valued at $0
   -- Steph 2026-10-09, FOLLOWUPS 59, "All red") is RED with ``COUNTY_ROLL_RED``
@@ -419,6 +424,8 @@ def _said_source(source: str) -> str:
         return f"OpenStreetMap {source[4:]}"
     if source.startswith("orca:"):
         return f"Metro ORCA ({source[5:]})"
+    if source.startswith("usgs:"):
+        return f"the United States Geological Survey's map ({source[5:]})"
     return source
 
 
@@ -575,6 +582,7 @@ def assign(
     occupancy: Path | None = None,
     church: Path | None = None,
     lot_map: Path | None = None,
+    cemeteries: Path | None = None,
 ) -> dict[str, Any]:
     """Join the bridge run to the normalized lot table; returns ``meta.json``'s content.
 
@@ -593,6 +601,8 @@ def assign(
     ``lot_map`` is :mod:`flats.ingest.lot_map`'s reading of the newest county
     lot map: a GREEN lot that is gone from it, or has lost ground, is held
     YELLOW until it is measured again.
+    ``cemeteries`` is :mod:`flats.ingest.cemetery`'s layer; the committed one
+    ``flats/config/cemetery.yaml`` names is read when none is given.
     """
     import pandas as pd
 
@@ -637,6 +647,18 @@ def assign(
 
     institutional = institutional or (Path(meta["institutional"]) if meta.get("institutional") else None)
     inst = {k: v for k, v in by_lot(institutional).items() if v.get("whole_tlid")}
+    # Cemeteries are read here too, and say what the land is before the roll does.
+    from flats.geom.cemetery import CATEGORY as CEMETERY
+    from flats.geom.cemetery import load_rules as cemetery_rules
+    from flats.ingest import cemetery
+
+    grave_rules = cemetery_rules()
+    counties_of = {t: [str(r.get("county")) for r in rows] for t, rows in by_tlid.items()}
+    graves, grave_holds = cemetery.split(
+        cemetery.read_lots(lot_rows, cemetery.load(cemeteries, grave_rules), grave_rules), counties_of, inst
+    )
+    inst.update(graves)
+    say(f"cemeteries: {len(graves):,} lots are one, {len(grave_holds):,} more may hold graves")
     # The county roll is read here, from the lot table, whatever the file holds.
     roll_rules_ = roll_rules()
     if occupancy is not None:
@@ -721,7 +743,9 @@ def assign(
                 continue
             by_reason[INSTITUTIONAL_USE] += 1
             for design in designs:
-                synthetic.append(institutional_row(row, design, reading, inst_rules))
+                synthetic.append(
+                    institutional_row(row, design, reading, grave_rules if reading["category"] == CEMETERY else inst_rules)
+                )
             continue
         if tlid in measured:
             continue
@@ -781,6 +805,11 @@ def assign(
     else:
         say("newest lot map: NONE GIVEN -- no GREEN was checked against a lot map newer than the one it was measured on")
 
+    synthetic_frame = pd.DataFrame(synthetic, columns=list(ROW_COLUMNS))
+    both = pd.concat([frame, synthetic_frame], ignore_index=True) if len(synthetic_frame) else frame
+    both, graves_held = cemetery.held(both, grave_holds, _said_source)
+    say(f"cemeteries: {len(graves_held):,} lots held YELLOW, graves on them or near")
+
     church_lots = None
     if church is not None:
         from flats.ingest.church import keys as church_keys
@@ -790,8 +819,6 @@ def assign(
         say(f"church land: {church_lots:,} lots tagged (a tag, never a colour) from {church}")
 
     out.mkdir(parents=True, exist_ok=True)
-    extra = pd.DataFrame(synthetic, columns=list(ROW_COLUMNS))
-    both = pd.concat([frame, extra], ignore_index=True) if len(extra) else frame
     both.to_parquet(out / "lots.parquet", index=False)
 
     result = {
@@ -821,6 +848,7 @@ def assign(
             "institutional_by_category": dict(sorted((k, v) for k, v in by_category.items() if not k.startswith("roll_"))),
             "roll_by_tier": dict(sorted((k.removeprefix("roll_"), v) for k, v in by_category.items() if k.startswith("roll_"))),
             "institutional_were_scanned": inst_measured,
+            "cemetery_held_lots": graves_held,
             "church_lots": church_lots,
             "ruled_red_were_scanned": ruled_measured,
             "lot_map_date": lot_map_meta.get("map_date"),
@@ -866,6 +894,8 @@ def describe(meta: dict[str, Any]) -> list[str]:
             + ", ".join(f"{k} {v:,}" for k, v in a["institutional_by_category"].items())
             + (f" -- {a['institutional_were_scanned']:,} of them were scanned anyway" if a.get("institutional_were_scanned") else "")
         )
+    if a.get("cemetery_held_lots"):
+        out.append(f"  - CEMETERY_ON_LOT (held YELLOW, graves on the lot or near): {len(a['cemetery_held_lots']):,}")
     if a.get("roll_by_tier"):
         out.append(
             "  - COUNTY_ROLL_RED, by tier (red, out of the scan): "
@@ -931,6 +961,12 @@ def main(argv: list[str] | None = None) -> int:
         help="flats.ingest.lot_map's reading of the newest county lot map: a GREEN lot gone from it or cut "
         "since it was measured is held YELLOW (FOLLOWUPS 332)",
     )
+    ap.add_argument(
+        "--cemeteries",
+        type=Path,
+        default=None,
+        help="flats.ingest.cemetery's layer (default: the committed one flats/config/cemetery.yaml names)",
+    )
     args = ap.parse_args(argv)
     meta = assign(
         args.normalized,
@@ -944,6 +980,7 @@ def main(argv: list[str] | None = None) -> int:
         occupancy=args.occupancy,
         church=args.church,
         lot_map=args.lot_map,
+        cemeteries=args.cemeteries,
     )
     print()
     for line in describe(meta):

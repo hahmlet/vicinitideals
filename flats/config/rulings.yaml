@@ -11420,3 +11420,35 @@
     - flats/ingest/held_plan.py
     - flats/ingest/each_reading.py
     - flats/config/flags.yaml
+
+- id: 2026-12-23-cemeteries-are-institutional-land
+  kind: ruling
+  date: 2026-12-23
+  scope: {}
+  question: >-
+    Is a cemetery or graveyard screened like any other lot? Steph's list of
+    institutional land (2026-10-06-institutional-land-red) does not name one,
+    and a graveyard on 1N2E19CD -02400 was about to show GREEN.
+  ruling: >-
+    COORDINATOR CALL 2026-12-23, not a Steph ruling; Steph may overrule. No. A
+    cemetery follows Steph's institutional-land ruling: RED where cemetery
+    ground covers half the lot or more, or where the county's own tax lot
+    record says the lot is a cemetery, whoever owns it. Where graves lie on
+    less of the lot than that, or a map marks a grave on it or within 50 ft,
+    or its owner is a cemetery by name, the lot is held YELLOW: a home is
+    never drawn over a grave. A church stays screened; only the ground its
+    graves lie on is a cemetery.
+  effect: >-
+    INSTITUTIONAL_USE with "a cemetery or graveyard" for the RED;
+    CEMETERY_ON_LOT (flag CEMETERY-ON-LOT, severity 8) for the hold. Read from
+    OpenStreetMap, Metro's Cemetery class, the regional tax lot record and the
+    United States Geological Survey's points, on every assign, so no re-scan
+    is needed. A strip up to 5 ft wide along a cemetery is a tracing drift and
+    holds nothing; five lots read on the 2024 aerial are settled by name in
+    flats/config/cemetery.yaml.
+  source: coordinator call 2026-12-23 (lane cemetery-347, FOLLOWUPS 347)
+  encoded_in:
+    - flats/config/cemetery.yaml
+    - flats/geom/cemetery.py
+    - flats/ingest/cemetery.py
+    - flats/ingest/assign.py

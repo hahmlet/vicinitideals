@@ -1,0 +1,40 @@
+{
+  "srid": 2913,
+  "bbox_4326": [
+    -123.49,
+    44.88,
+    -121.65,
+    45.86
+  ],
+  "sources": {
+    "osm": {
+      "label": "OpenStreetMap cemeteries and graveyards",
+      "url": "https://overpass-api.de/api/interpreter",
+      "licence": "Open Database License 1.0, (c) OpenStreetMap contributors",
+      "fetched_at": "2026-12-23T14:43:03+00:00",
+      "kept": 344
+    },
+    "orca": {
+      "label": "Metro RLIS Outdoor Recreation and Conservation Areas, class Cemetery",
+      "url": "https://drcmetro.maps.arcgis.com/sharing/rest/content/items/3949bc39e980444384312a8c4d7bdb08/data",
+      "licence": "Metro RLIS open data; no licence stated on the layer",
+      "fetched_at": "2026-12-23T14:43:03+00:00",
+      "kept": 271,
+      "release": "2026_08"
+    },
+    "records": {
+      "label": "Regional tax lots naming a cemetery (tax lot number and the matched words only)",
+      "url": "https://www.portlandmaps.com/arcgis/rest/services/Public/Taxlots/MapServer/0",
+      "licence": "public record; no licence stated on the layer",
+      "fetched_at": "2026-12-23T14:43:03+00:00",
+      "kept": 191
+    },
+    "usgs": {
+      "label": "United States Geological Survey, The National Map structures, Cemetery",
+      "url": "https://carto.nationalmap.gov/arcgis/rest/services/structures/MapServer/37",
+      "licence": "United States public domain",
+      "fetched_at": "2026-12-23T14:43:03+00:00",
+      "kept": 351
+    }
+  }
+}

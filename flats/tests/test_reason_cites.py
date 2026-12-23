@@ -343,8 +343,9 @@ def _bind_checks() -> tuple[set[str], list[str]]:
 #: Sites whose check name is not a literal, each with why its names are
 #: covered anyway. A new one fails the test below until it is listed here.
 _LOOSE = {
-    # A local name that is not a bind check (an Overpass request).
+    # A local name that is not a bind check (an Overpass answer).
     "ingest/acquire.py:_fetch_overpass(doc)",
+    "ingest/cemetery.py:fetch(doc)",
     # slack.evaluate builds the CheckResult from its own argument, whose
     # callers are followed above.
     "score/slack.py:evaluate(check)",
