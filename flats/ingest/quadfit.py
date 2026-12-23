@@ -9633,61 +9633,116 @@ DRIVEWAY_LOT_LINE_FLAG = "ACCESS-DRIVEWAY-LOT-LINE"
 DRIVEWAY_GAP_TOL_FT = 0.1
 
 
+def _run_out(s: Screened, plan: Mapping[str, Any], *, route: bool) -> tuple[Any, ...]:
+    """The drive ``plan`` runs from its parking to a street over ``s``'s lot,
+    each way it could run (FOLLOWUPS 340): the one drawn, where the drawing
+    holds one of its own (the planted strip's, :data:`STRIP_ROUTE_KEY`; a side
+    street's, :data:`flats.ingest.side_drive.KEY`); else the lane run straight
+    on (:func:`flats.fit.front_drive.straight`; with no lane, each drive's
+    width of the court's band); else, asked with ``route`` (a raster, too slow
+    to ask of every placement listed), the one :func:`_front_drives` routes.
+    Empty where none of those reaches a street: nothing to measure here
+    (:func:`drive_street_checked` reads that)."""
+    from flats.fit.front_drive import reaching, straight
+
+    held = plan.get(STRIP_ROUTE_KEY) or {}
+    own = _ring_poly(held.get("drive")) if held.get("building") == plan.get("building") else None
+    if own is None:
+        own = _ring_poly(plan.get(side_drive.KEY))
+    if own is not None:
+        return (own,)
+    how = _drive_lines(s, s.lot)
+    angle = None if s.fit is None else s.fit.angle_deg
+    runs = straight(plan, s.lot.lot_geom, angle_deg=angle, one_drive=True, **how)
+    return runs or (reaching(plan, s.lot.lot_geom, angle_deg=angle, **how) if route else ())
+
+
 def _driveway_measured(
-    s: Screened, plan: Mapping[str, Any] | None
+    s: Screened, plan: Mapping[str, Any] | None, *, route: bool = False
 ) -> tuple[Any, Any, float | None] | None:
-    """``(place, gap, reach)`` for the drive lane ``plan`` draws on ``s``'s
-    lot (:func:`flats.geom.driveway_lot_line.measure`), ``reach`` the slide's
-    and None where no side setback is stated to slide to; None where no
-    floor reaches the lot, nothing fitting is drawn, or the lot has no line
-    to keep the drive off."""
+    """``(place, gap, reach)`` for the drive ``plan`` draws on ``s``'s lot,
+    the lane beside the building (:func:`flats.geom.driveway_lot_line.
+    measure`) and its run out to the street (:func:`_run_out`, the best of the
+    ways it could run): the code keeps the driveway off the line, not the part
+    of it beside the building (FOLLOWUPS 340, 32E08AB02201: the lane 5 ft off,
+    the same drive 3.4 ft off where it meets the street). ``reach`` is the
+    slide's, read of the lane, and None where no side setback is stated to
+    slide to; where only the run out falls short it is the figure itself: the
+    plan may be slid or turned until it clears, and is never RED for it.
+    None where no floor reaches the lot, nothing fitting is drawn, or the lot
+    has no line to keep the drive off."""
     if not plan or not plan.get("fits"):
         return None
     place = driveway_lot_line.place_for(s.lot.layer_id, s.lot.zone)
-    if place is None:
-        return None
     edges = s.lot.edges
-    lane_ring, building_ring = plan.get("lane"), plan.get("building")
-    if edges is None or not lane_ring or len(lane_ring) < 4 or not building_ring or len(building_ring) < 4:
+    building = _ring_poly(plan.get("building"))
+    if place is None or edges is None or building is None:
         return None
-    from shapely.geometry import Polygon
-
-    def shape(ring: Any) -> Any:
-        got = Polygon(ring)
-        return got if got.is_valid else got.buffer(0)
-
-    court_ring = plan.get("court")
-    court = shape(court_ring) if court_ring and len(court_ring) >= 4 else None
+    lane, court = _ring_poly(plan.get("lane")), _ring_poly(plan.get("court"))
+    most = place.figures_ft[-1]
     side = s.rules.get("setback_side_ft")
     side_ft = float(side) if isinstance(side, (int, float)) and not isinstance(side, bool) else None
-    court_clear = (
-        lot_line_buffer_ft(s.rules)
-        if side_yard_mode(s.rules) == "lane_and_court" or side_ft is None
-        else side_ft
-    )
-    gap = driveway_lot_line.measure(
-        edges,
-        shape(lane_ring),
-        shape(building_ring),
-        court,
-        building_clear_ft=side_ft if side_ft is not None else 0.0,
-        court_clear_ft=court_clear,
-        lines_of=place.lines,
-    )
-    if gap is None:
-        return None
-    return place, gap, gap.reach_ft if side_ft is not None else None
+    gap, reach = None, None
+    if lane is not None:
+        court_clear = (
+            lot_line_buffer_ft(s.rules)
+            if side_yard_mode(s.rules) == "lane_and_court" or side_ft is None
+            else side_ft
+        )
+        gap = driveway_lot_line.measure(
+            edges,
+            lane,
+            building,
+            court,
+            building_clear_ft=side_ft if side_ft is not None else 0.0,
+            court_clear_ft=court_clear,
+            lines_of=place.lines,
+        )
+        if gap is None:
+            return None
+        reach = gap.reach_ft if side_ft is not None else None
+        if gap.drawn_ft + DRIVEWAY_GAP_TOL_FT < most and not route:
+            return place, gap, reach
+    outs = [d for run in _run_out(s, plan, route=route) if (d := driveway_lot_line.gap_ft(edges, run, place.lines)) is not None]
+    if not outs or (gap is not None and max(outs) >= gap.drawn_ft):
+        return None if gap is None else (place, gap, reach)
+    if gap is None or gap.drawn_ft + DRIVEWAY_GAP_TOL_FT >= most:
+        reach = most
+    return place, driveway_lot_line.Gap(max(outs), None if gap is None else gap.reach_ft), reach
 
 
-def drive_gap_kept(s: Screened, drawn: Mapping[str, Any] | None) -> bool | None:
-    """Whether the lane ``drawn`` draws on ``s``'s lot keeps the larger of
-    the code's figures off the lot lines that are not streets, as drawn; None
-    where no figure reaches the lot or nothing measures it
-    (:func:`_driveway_measured`)."""
-    got = _driveway_measured(s, drawn)
+def drive_gap_kept(s: Screened, drawn: Mapping[str, Any] | None, *, route: bool = False) -> bool | None:
+    """Whether the drive ``drawn`` draws on ``s``'s lot keeps the larger of
+    the code's figures off the lot lines that are not streets, as drawn, all
+    the way to the street; None where no figure reaches the lot or nothing
+    measures it (:func:`_driveway_measured`, ``route`` as there)."""
+    got = _driveway_measured(s, drawn, route=route)
     if got is None:
         return None
     return got[1].drawn_ft + DRIVEWAY_GAP_TOL_FT >= got[0].figures_ft[-1]
+
+
+def _gap_routed(s: Screened, place: Any) -> Screened | None:
+    """``s`` with its drive routed over the lot past this building at
+    ``place``'s larger figure off the lot lines (:func:`flats.fit.front_drive.
+    routed`), where its lane keeps the figure and only its run out to the
+    street does not: the plan stands, and the route is the drive it shows
+    (:data:`STRIP_ROUTE_KEY`), read as such by the checks that follow. None
+    where the lane is the part too near, or no such route keeps the figure."""
+    from flats.fit.front_drive import routed
+
+    plan, most = s.drawing or {}, place.figures_ft[-1]
+    lane = _ring_poly(plan.get("lane"))
+    off = None if lane is None or s.lot.edges is None else driveway_lot_line.gap_ft(s.lot.edges, lane, place.lines)
+    if off is None or off + DRIVEWAY_GAP_TOL_FT < most:
+        return None
+    clear = routed(plan, s.lot.lot_geom, keep_ft=most, **_drive_lines(s, s.lot))
+    ring = _ring_of_shape(clear)
+    if ring is None:
+        return None
+    route = {"building": plan.get("building"), "drive": [list(p) for p in ring]}
+    out = dataclasses.replace(s, drawing={**plan, STRIP_ROUTE_KEY: route})
+    return out if drive_gap_kept(out, out.drawing) else None
 
 
 #: Placements :func:`_stood_nearby` screens the whole way when it looks past
@@ -9782,8 +9837,9 @@ def _stood_nearby(
     if wide and len(found) > STOOD_WIDE_MAX:
         step = (len(found) - 1) / (STOOD_WIDE_MAX - 1)
         found = [found[round(i * step)] for i in range(STOOD_WIDE_MAX)]
+    # A drive that runs to the street only on a route is measured on it now.
     return wall_openings.stood_elsewhere(
-        s, lot, fitter, terrain, lambda at, drawn: True, rules=rules, policy=policy, relief=relief,
+        s, lot, fitter, terrain, lambda at, drawn: drive_gap_kept(at, drawn, route=True) is not False, rules=rules, policy=policy, relief=relief,
         step_deg=step_deg, roads=roads, given=[(at, drawn) for *_, at, drawn in found],
         accept=(lambda b, c: _still_passes(b, c, lot)) if wide else None,
     )
@@ -9802,7 +9858,8 @@ def driveway_lot_line_placed(
     roads: Any,
 ) -> Screened:
     """``s``, or the same plan stood where its drive lane keeps a code's gap
-    from the lot lines that are not streets (bvt-drive-side, after the rel10
+    from the lot lines that are not streets, all the way to the street
+    (FOLLOWUPS 340; bvt-drive-side, after the rel10
     move read: 31 Beaverton greens and 52 yellows went RED on the one drawn
     plan, slid, with no other placement tried).
 
@@ -9816,13 +9873,16 @@ def driveway_lot_line_placed(
     the whole chain again and no worse than ``s`` in anything, replaces it.
     A slide is never credited to a moved plan: the drawing it stands on is
     the one measured. A plan GREEN here or once its fact flags are lowered
-    (:func:`_green_once_bounded`) that keeps the larger figure only slid is
-    drawn slid (FOLLOWUPS 319: 156 GREENs showed a drive nearer the side line
-    than the code allows): the placement nearest the one drawn, at the same
+    (:func:`_green_once_bounded`) that keeps the larger figure only slid, or
+    whose lane keeps it and its run out to the street does not (FOLLOWUPS 340:
+    26 GREENs), is drawn slid (FOLLOWUPS 319: 156 GREENs showed a drive nearer
+    the side line than the code allows): the placement nearest the one drawn, at the same
     angle, whose drawn lane clears it (:func:`_stood_nearby`), marked
     (:attr:`Screened.slid`) so a plan not GREEN there is read again as first
     drawn; where there is none, the nearest at any angle that still passes
-    everything (``wide``). Where there is none of those either it is left as
+    everything (``wide``), else the same plan with its drive routed clear of
+    the line (:func:`_gap_routed`, asked first where the screen routes the
+    drive already). Where there is none of those either it is left as
     it is, and the check at the end holds it YELLOW. Never colours
     anything itself: the check at the end of the chain
     (:func:`driveway_lot_line_checked`) reads whatever plan stands then.
@@ -9832,7 +9892,7 @@ def driveway_lot_line_placed(
         return s
     if s.screening.colour is flag_plan.Colour.red and s.signed.colour is flag_plan.Colour.red:
         return s
-    got = _driveway_measured(s, s.drawing)
+    got = _driveway_measured(s, s.drawing, route=True)
     if got is None:
         return s
     place, gap, reach = got
@@ -9844,6 +9904,9 @@ def driveway_lot_line_placed(
     if best + DRIVEWAY_GAP_TOL_FT >= most:
         if not _STRIP_PLACING.get() or not _green_once_bounded(s):
             return s
+        straight_out = bool(_run_out(s, s.drawing or {}, route=False))
+        if not straight_out and (through := _gap_routed(s, place)) is not None:
+            return dataclasses.replace(through, slid=True)
         near = None
         for wide in (False, True):
             got = _stood_nearby(
@@ -9853,28 +9916,49 @@ def driveway_lot_line_placed(
             near = got or near
             if got is not None and _still_passes(s, got, lot):
                 break
+        else:
+            # No spot whose lane runs straight out keeps it: the drive bent
+            # clear of the line past the plan as it stands.
+            if straight_out and (through := _gap_routed(s, place)) is not None:
+                return dataclasses.replace(through, slid=True)
         return s if near is None else dataclasses.replace(near, slid=True)
     from flats.ingest.wall_openings import stood_elsewhere
 
-    for floor in floors:
+    lane_only = False
 
-        def keep(at: Screened, drawn: dict[str, Any], floor: float = floor) -> bool:
-            there = _driveway_measured(at, drawn)
-            return there is not None and there[1].drawn_ft + DRIVEWAY_GAP_TOL_FT >= floor
+    def keep(at: Screened, drawn: dict[str, Any], floor: float, out: bool) -> bool:
+        nonlocal lane_only
+        there = _driveway_measured(at, drawn, route=out)
+        if there is None:
+            return False
+        if out and there[1].drawn_ft + DRIVEWAY_GAP_TOL_FT >= floor:
+            return True
+        lane = _ring_poly(drawn.get("lane"))
+        off = None if lane is None else driveway_lot_line.gap_ft(at.lot.edges, lane, place.lines)
+        beside = off is not None and off + DRIVEWAY_GAP_TOL_FT >= floor
+        lane_only = lane_only or beside
+        return beside and not out
 
-        moved = stood_elsewhere(
-            s, lot, fitter, terrain, keep, rules=rules, policy=policy, relief=relief,
-            step_deg=step_deg, roads=roads,
-        )
-        if moved is not None:
-            return moved
+    # The whole drive first. Then, where a miss is RED and only the run out to
+    # the street kept a spot from being taken, the lane alone: that spot is
+    # one to ask about, never a plan that fails (FOLLOWUPS 340).
+    for out in (True, False):
+        if not out and not (lane_only and place.miss == "red"):
+            break
+        for floor in floors:
+            moved = stood_elsewhere(
+                s, lot, fitter, terrain, functools.partial(keep, floor=floor, out=out), rules=rules,
+                policy=policy, relief=relief, step_deg=step_deg, roads=roads,
+            )
+            if moved is not None:
+                return moved
     return s
 
 
 def driveway_lot_line_checked(s: Screened, policy: SlackPolicy | None = None) -> Screened:
-    """``s`` measured against a code's floor on the gap between the drive
-    lane and the lot lines that are not streets (FOLLOWUPS 201 add-on G,
-    ``flats/config/driveway_lot_line.yaml``).
+    """``s`` measured against a code's floor on the gap between the drive,
+    from its parking to the street, and the lot lines that are not streets
+    (FOLLOWUPS 201 add-on G and 340, ``flats/config/driveway_lot_line.yaml``).
 
     Beaverton BDC Table 60.05.60.2 S12: "driveways may be located as close as
     3 or 6 feet from property lines depending on sidewalk type classified by
@@ -9907,7 +9991,7 @@ def driveway_lot_line_checked(s: Screened, policy: SlackPolicy | None = None) ->
     plan = s.drawing
     if not plan or not plan.get("fits") or s.signed.triage is Triage.red and s.screening.triage is Triage.red:
         return s
-    got = _driveway_measured(s, plan)
+    got = _driveway_measured(s, plan, route=True)
     if got is None:
         return s
     place, gap, reach = got
@@ -9926,7 +10010,7 @@ def driveway_lot_line_checked(s: Screened, policy: SlackPolicy | None = None) ->
         best = gap.drawn_ft
     tight = 0.0 if policy is None else policy.tolerance_for("fit_ft", s.lot.layer_id)
     said = (
-        f"drive lane drawn {gap.drawn_ft:.1f} ft from a lot line"
+        f"drive drawn {gap.drawn_ft:.1f} ft from a lot line"
         + (
             ", and no placement that draws it further off passes every other check"
             if undrawn
