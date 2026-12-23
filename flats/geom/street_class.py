@@ -188,6 +188,11 @@ class ClassSpec:
     #: both agree" (rulings.yaml 2026-12-07-untyped-street-both-agree). A
     #: typed line beside it, or a map with no :attr:`unlisted`, reads as before.
     untyped: frozenset[str] = frozenset()
+    #: ``(name field, words)``: a line the map gives no rank whose name holds
+    #: one of the words is a railroad or a path, not a street, and is left
+    #: out, so that one drawn along a street does not leave the street unread
+    #: (Portland's TSP draws its railroads and trails as "N/A" lines).
+    not_a_street: tuple[str, frozenset[str]] | None = None
 
 
 #: The rank of a street a city's TSP map calls private (Tigard's PRIVATE):
@@ -449,6 +454,9 @@ CLASS_MAPS: dict[str, ClassSpec] = {
         local=frozenset(),
         other=frozenset(),
         rank={"LS": 0, "TA": 1, "NC": 1, "DC": 2, "MCT": 3, "RT": 4, "RTMCT": 4},
+        # The rail tunnel under N Dana Ave, the I-205 path beside SE 92nd Ave
+        # (FOLLOWUPS 327).
+        not_a_street=("StreetName", frozenset({"RR", "UPRR", "RAILROAD", "LRT", "PATH", "TRAIL", "TRL"})),
     ),
     # Happy Valley 16.44.120.B.4.b.iv: "Lots and parcels with more than one
     # frontage shall access the street with the lowest street classification
@@ -899,7 +907,12 @@ def class_untyped(value: object, spec: ClassSpec) -> bool:
 
 
 def _kept(props: Mapping[str, Any], spec: ClassSpec) -> bool:
-    """Whether a line's ``props`` pass :attr:`ClassSpec.keep`."""
+    """Whether a line's ``props`` pass :attr:`ClassSpec.keep`, and it is not
+    a railroad or path (:attr:`ClassSpec.not_a_street`)."""
+    if spec.not_a_street is not None and class_rank(props.get(spec.field), spec) is None:
+        field, words = spec.not_a_street
+        if words & set(str(props.get(field) or "").upper().split()):
+            return False
     return all(str(props.get(f) or "").strip() in values for f, values in spec.keep.items())
 
 

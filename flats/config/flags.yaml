@@ -215,7 +215,7 @@ types:
     approved_on: null
     raised_from: [NO_FRONTAGE]
   ACCESS-STREET-UNCONFIRMED:
-    description: "A street line on this lot is only a private drive the lot may not abut"
+    description: "A street line on this lot is only a private drive the lot may not abut, or the lot's answer rests on a street line that lies behind a strip of land another owner holds (flats/config/strip_lines.jsonl)"
     kind: categorical
     risk: possible
     severity: 5
@@ -1653,6 +1653,37 @@ types:
     approved_by: null
     approved_on: null
     raised_from: [FACT_UNOBSERVED]
+  OTHERS-WAY-UNMEASURED:
+    description: "Somebody else's road or driveway probably lies on the lot and where it runs is not measured, or the drawn plan stands on one that is: a private road's pavement inside the lot line, or the only driveway of a built neighbour whose own lot touches no road (false-GREEN round 8, W1 and W2). It is not ground the building, the lane or the parking court may stand on, and some codes run the yard from its edge (flats/config/others_ways.yaml). The lot's own driveway, an alley and a condominium unit's drive are not this (coordinator call 2026-12-23, rulings.yaml 2026-12-23-others-way-off-the-lot)"
+    kind: categorical
+    risk: likely
+    severity: 5
+    absorbs: null
+    resolution: measurement
+    scope: per_lot
+    key: [lot]
+    path: "Look at the aerial along the lot line and add the lot to flats/config/others_ways.csv: measured (the line and how far in the pavement runs) or clear (the driveway is the lot's own, or runs on other land)"
+    priority: next
+    status: pending
+    approved_by: null
+    approved_on: null
+    raised_from: [CLOSER_LOOK_OTHERS_WAY]
+  OTHERS-WAY-TAKEN:
+    description: "Somebody else's road or driveway runs on the lot: the pavement was measured off the aerial and taken off the ground the pod may use, and the yard on that side runs from where the place's code says (flats/config/others_ways.yaml). The recorded easement may be wider than the pavement, and it was not read (coordinator call 2026-12-23, rulings.yaml 2026-12-23-others-way-off-the-lot)"
+    kind: categorical
+    risk: possible
+    # A note for the title report, never holds a green: below the yellow line.
+    severity: 1
+    absorbs: null
+    resolution: document_review
+    scope: per_lot
+    key: [lot]
+    path: "The title report at acquisition: the recorded easement, its width, and who may use it"
+    priority: later
+    status: pending
+    approved_by: null
+    approved_on: null
+    raised_from: [OTHERS_WAY_TAKEN]
   PRIVATE-STREET-HOMES:
     description: "Every street line of the lot is private: a private road or drive, or a street run on a private lot of the taxlot fabric (a tract the map draws as an ordinary street). West Linn CDC 48.030(D): \"Access to five or more single-family homes shall be by a street built to City of West Linn standards ... All streets shall be public. This full street provision may only be waived by variance.\" The pod's four homes plus any one home already on the street reach five. How many homes the street serves is not measured, and whether the rule reaches a street already platted turns on the land division chapter (CDC 85, 48.020(A)-(B)), which is not stored (fg6 leftovers, 2026-12-12)."
     kind: categorical
@@ -4529,7 +4560,7 @@ types:
     approved_on: null
     raised_from: [FACT_UNOBSERVED, FACT_ASSUMED]
   FACT-PDX-SHARED-COURT-FRONT:
-    description: "Whether the lot's front lot line is on a shared court, a street paved as one space for cars and people; Portland then allows only a house, an attached house or a duplex there, no fourplex (PCC 33.110.263, 33.120.282). The lot touches a private road or drive, and no map says whether it is a shared court"
+    description: "Whether the lot's front lot line is on a shared court, a street paved as one space for cars and people; Portland then allows only a house, an attached house or a duplex there, no fourplex (PCC 33.110.263, 33.120.282). The lot touches a private road or drive on ground divided into lots since shared courts began (2006), its front may be on it, and no map says whether it is a shared court"
     kind: categorical
     risk: possible
     severity: 5
@@ -5218,6 +5249,23 @@ types:
     approved_by: null
     approved_on: null
     raised_from: [ZONE_TO_READ]
+  # FOLLOWUPS 332: raised by flats.ingest.assign on a GREEN lot the newest
+  # county lot map shows gone or cut since it was measured.
+  LOT-OUTLINE-CHANGED:
+    description: "The county's newest lot map no longer shows this lot as it was measured: its number is gone, or part of its ground is in another lot or the street"
+    kind: categorical
+    risk: likely
+    severity: 8
+    absorbs: null
+    resolution: measurement
+    scope: per_lot
+    key: [lot]
+    path: "Our own measurement: the lot is measured again on the new outline, at the next refresh of the county map"
+    priority: next
+    status: pending
+    approved_by: null
+    approved_on: null
+    raised_from: [LOT_OUTLINE_CHANGED]
   LOT-NOT-MEASURED:
     description: "The lot passed every gate but the measuring pipeline dropped it before a fit"
     kind: categorical

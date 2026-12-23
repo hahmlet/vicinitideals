@@ -517,6 +517,7 @@ def _stood_listed(
     # ``keep`` asked in the listing's order, only until VERIFY_MAX are kept:
     # the same placements, in the same order, as asking it of every one.
     asked = kept = barred = 0
+    site = side_drive.Site(s)
     for *_, at, drawn in found:
         if (accept is None and kept >= VERIFY_MAX) or (keep_max is not None and asked >= keep_max) or (
             toward is not None and barred >= BARRED_MAX
@@ -530,7 +531,7 @@ def _stood_listed(
             if not way_in(at, drawn):
                 continue
         elif not drawn.get("lane"):
-            proven = side_drive.with_way_in(drawn, at, street)
+            proven = side_drive.with_way_in(drawn, at, street, site)
             if proven is None:
                 barred += 1
                 continue

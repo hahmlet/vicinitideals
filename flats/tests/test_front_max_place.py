@@ -387,3 +387,19 @@ def test_a_miss_is_proven_only_both_ways_round(open_turned) -> None:
     got = [first]
     (out,) = turned_checked("lot", [design], got, again=lambda d: pytest.fail("still RED"), first=lambda d: [other])
     assert out.front_max_proven is not open_turned and got == [first]
+
+
+def test_a_missed_minimum_density_beside_it_does_not_keep_it_red() -> None:
+    """1S2E09BA-05700: a minimum density missed is only ever a closer look
+    (:func:`flats.score.screen._soft_floor`), so the pair is held as the
+    maximum alone is."""
+    lot = facts(
+        front_max_streets=((True, 60.0, 60.0, 0.0),), front_max_tried=True, front_max_reach=(True,),
+        front_max_settled=True,
+    )
+    red = run(lot, rules(min_density_du_per_acre=5000.0, **RM))
+    assert red.colour is Colour.red
+    assert "min_density_du_per_acre" in {c.check for c in red.checks if c.verdict is Verdict.fails}
+    got = quadfit.front_max_held(_S(screening=red, signed=red)).signed
+    assert got.colour is Colour.yellow and fp.UNTRIED in {f.code for f in got.flags}
+    assert check(got, "min_density_du_per_acre").verdict is Verdict.fails

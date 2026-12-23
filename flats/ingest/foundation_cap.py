@@ -80,6 +80,7 @@ from flats.foundation import settings as foundation_settings
 from flats.ingest import entrance_grade
 from flats.ingest import foundation_exposure as exposure_rules
 from flats.score import flags as flag_plan
+from flats.score.paper import side_court
 
 CHECK = "foundation_steps_cap"
 #: RED: every method open to the lot needs more than six steps at a door.
@@ -300,6 +301,18 @@ def _poly(ring: Any) -> Any:
     return got if got.is_valid and not got.is_empty else got.buffer(0)
 
 
+def room_wanted(kind: str, run_ft: float, *, beside: bool, standoff_ft: float) -> tuple[str, float]:
+    """Which strip the next placement keeps for a unit ``run_ft`` deep that
+    lands on ``kind``, and how wide. A court ``beside`` the building is kept
+    off it by a strip outside the court's band, as the lane is, and the band
+    opens with ``standoff_ft`` of clear ground, so the strip is only the rest
+    of the run: the whole run asked the lot for that ground twice (FOLLOWUPS
+    333)."""
+    if beside and kind == COURT:
+        return _KEEP[LANE], max(0.0, run_ft - standoff_ft)
+    return _KEEP.get(kind, "lot_ft"), run_ft
+
+
 def stair_room_of(
     fr: Any, r: model.MethodResult, s: Any, *, lot: Any, court: Any, lane: Any, standoff_ft: float, beside: bool,
     yards: Mapping[int, Any] | None = None, drive: Callable[[Any], Any] | None = None,
@@ -315,10 +328,12 @@ def stair_room_of(
     straight out from the wall as far as its risers need
     (:func:`flats.foundation.model.unit_run_in`). It has no room where it
     runs further into the drawn court than the standoff off the wall
-    (``standoff_ft``; a court beside the building has none, its stalls are
-    against the flank), onto the drawn lane, or past the lot line. ``need``
-    is the room to keep on the next placement, the worst unit's run for
-    each kind it lands on.
+    (``standoff_ft``: a court beside the building opens with one too, the
+    clear strip between the wall and its aisle; FOLLOWUPS 333), onto the
+    drawn lane, or past the lot line. ``need`` is the room to keep on the
+    next placement, the worst unit's run for each kind it lands on; for a
+    court ``beside`` the building, what the run asks past the standoff the
+    court's own band already keeps (:func:`room_wanted`).
 
     ``yards`` is the ground a unit of each riser count may stand on: the lot
     cut by the setbacks its steps keep (FOLLOWUPS 214;
@@ -371,7 +386,7 @@ def stair_room_of(
 
     from flats.rules.step_projections import faces_a_street
 
-    paving = [(COURT, _poly(court), 0.0 if beside else standoff_ft), (LANE, _poly(lane), 0.0)]
+    paving = [(COURT, _poly(court), standoff_ft), (LANE, _poly(lane), 0.0)]
     grown = lot.buffer(STAIR_TOL_FT) if lot is not None and not lot.is_empty else None
     hits: list[dict[str, Any]] = []
     need = {k: 0.0 for k in _KEEP.values()}
@@ -423,9 +438,8 @@ def stair_room_of(
             into = max(float(line.intersection(shape).length) for line in lines)
             if into - allowed > STAIR_TOL_FT:
                 got.append((kind, into - allowed))
-                # A court beside the building is kept off it as the lane is.
-                kept = _KEEP[LANE] if beside else _KEEP[kind]
-                need[kept] = max(need[kept], run_ft + (drive_wide if kind == DRIVE else 0.0))
+                kept, wanted = room_wanted(kind, run_ft, beside=beside, standoff_ft=standoff_ft)
+                need[kept] = max(need[kept], wanted + (drive_wide if kind == DRIVE else 0.0))
         past = 0.0
         if grown is not None and not grown.covers(box):
             past = max(max(float(shapely.Point(tuple(p)).distance(lot)) for p in foot), STAIR_TOL_FT)
@@ -533,8 +547,8 @@ def facts_for(
     paved_miss_ft: float = 0.0,
 ) -> dict[str, Any] | None:
     """The cap on one drawn building, as plain facts; None where nothing is drawn.
-    ``standoff_ft`` is the clear ground the drawn court keeps off the rear
-    wall and ``beside`` a court drawn beside the building; ``yards`` the
+    ``standoff_ft`` is the clear ground the drawn court keeps off the
+    wall (:func:`standoff_of`) and ``beside`` a court drawn beside the building; ``yards`` the
     ground the steps may use by riser count, ``yards_key`` the grounds
     themselves and what they were cut with (the cache key) and ``yard_rule``
     the rows read, for the facts (:func:`stair_room_of`), ``strict_yards`` that ground with no row that
@@ -793,10 +807,17 @@ def _apply_cap(x: Any, facts: Mapping[str, Any]) -> Any:
 
 
 def standoff_of(s: Any) -> float:
-    """The clear ground the drawing keeps between the rear wall and the
-    court's stalls: the design's (raised by any room kept for the steps)
-    or the city's stated buffer, the wider, as :func:`flats.ingest.quadfit`
-    draws it."""
+    """The clear ground the drawing keeps between the wall and the court's
+    stalls: the design's (raised by any room kept for the steps) or the
+    city's stated buffer, the wider, as :func:`flats.ingest.quadfit` draws
+    it. For a court beside the building, the strip its band opens with less
+    the walk the code asks beside the drive, which stands on the same strip
+    (:attr:`flats.score.paper.Beside.steps_ft`); 0 where the court is not
+    one the rules offer."""
+    if getattr(s.fit, "beside", False):
+        lot = s.lot.facts
+        court = side_court(s.design, s.rules, lot.alley, corner=lot.corner, frontage_ft=lot.cap_frontage_ft)
+        return 0.0 if court is None else court.steps_ft
     gap = float(s.design.parking.building_gap_ft)
     stated = s.rules.get("parking_building_buffer_ft") if s.rules is not None else None
     if isinstance(stated, (int, float)) and not isinstance(stated, bool):
@@ -1065,9 +1086,9 @@ def unforgiven(s: Any) -> Any | None:
     beside = bool(getattr(s.fit, "beside", False))
     need = {k: 0.0 for k in _KEEP.values()}
     for h in tight:
-        kind = LANE if beside and h["hits"] == COURT else h["hits"]
-        kept = _KEEP.get(kind, "lot_ft")
-        need[kept] = max(need[kept], float(h["run_ft"]))
+        kept, wanted = room_wanted(h["hits"], float(h["run_ft"]), beside=beside,
+                                   standoff_ft=float(room.get("standoff_ft") or 0.0))
+        need[kept] = max(need[kept], wanted)
     risers = max((int(h["risers"]) for h in tight if h["hits"] == YARD), default=0)
     if risers:
         need[YARD_RISERS] = risers

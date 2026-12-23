@@ -44,9 +44,9 @@ inventory, Tualatin's street classification) are :data:`SPACING_MAPS`, loaded
 apart from :data:`flats.geom.street_class.CLASS_MAPS` so that no corner-lot,
 dedication or ``local_street`` reading moves with them.
 
-**Industrial streets.** Cornelius's standards space driveways from an
-industrial street as from a busy one (pws.2.streets L3-L4, L7-L9), but no map
-classes a street industrial. Where an entry holds ``industrial_streets``, a
+**Industrial streets.** Canby's code spaces driveways on an industrial street
+as on a busy one (cmc.16.10.070 L263), but no map classes a street
+industrial. (Cornelius's TSP figure does, so its entry holds none.) Where an entry holds ``industrial_streets``, a
 street the map reads as neither collector nor arterial is held unread
 wherever it may be industrial: any of its lines (by name) within
 ``reach_ft`` of an industrial district on the city's zoning map
@@ -178,9 +178,11 @@ from dataclasses import dataclass, field, replace
 from pathlib import Path
 from typing import Any, Mapping, Sequence
 
+import numpy as np
 import yaml
 
 from flats.geom.corridor import FRONT_REACH_FT
+from flats.geom.cross_alley import alley_half_width
 from flats.geom.durham_apron import (
     _PARALLEL_TOL_DEG,
     CURB_RETURN_ALLOWANCE_FT,
@@ -192,6 +194,7 @@ from flats.geom.durham_apron import (
     frontage_chains,
 )
 from flats.geom.edges import Edge, bearing_deg, bearing_delta
+from flats.geom.one_class_around import rank_around
 from flats.geom.street_class import (
     CLASS_MAPS,
     ClassMap,
@@ -755,7 +758,7 @@ class SpacingRules:
     #: The ruling that lets a map serve a place its registry entry does not
     #: (Cornelius reads Washington County's for busy streets only).
     map_ruling: str | None = None
-    #: Industrial streets no map classes (Cornelius); None elsewhere.
+    #: Industrial streets no map classes (Canby); None elsewhere.
     industrial: IndustrialStreets | None = None
     #: Classes whose frontage the code holds to a rule nothing measures
     #: (``figure_ft`` None): every frontage on one is unread.
@@ -1361,7 +1364,7 @@ def load_maps(sources: Path, rules: Mapping[str, SpacingRules] | None = None) ->
             specs[r.map] = replace(specs[r.map], unlisted=r.quiet_unlisted.rank)
         # The code's own class for every street it does not draw: Metro's
         # local type is enough (Portland's TSP, FOLLOWUPS 227).
-        if r.unlisted_default is not None and r.map in specs and specs[r.map].unlisted is None:
+        if r.unlisted_default is not None and r.map in specs and specs[r.map].unlisted in (None, r.unlisted_default.rank):
             specs[r.map] = replace(specs[r.map], unlisted=r.unlisted_default.rank, unlisted_osm=False)
     if not specs:
         return {}
@@ -1990,6 +1993,27 @@ def chain_class(
     return rules.class_of_rank(max(ranks), spec)
 
 
+def around_class(chain: Sequence[Edge], cmap: ClassMap, rules: SpacingRules, lot: Any) -> str | None:
+    """The class of a frontage :func:`chain_class` leaves unread, each line of
+    it that reads nothing beside it taking the one class every street about
+    it reads (:func:`~flats.geom.one_class_around.rank_around`); the busiest
+    of its lines, None where any reads neither way."""
+    ranks: list[int] = []
+    for e in chain:
+        if e.length_ft < MIN_READ_EDGE_FT:
+            continue
+        edge = (e.x1, e.y1, e.x2, e.y2)
+        rank = line_rank(edge, cmap)
+        if rank is None:
+            rank = curve_rank(edge, cmap, lot)
+        if rank is None:
+            rank = rank_around(edge, cmap)
+        if rank is None:
+            return None
+        ranks.append(rank)
+    return rules.class_of_rank(max(ranks), spec_of(rules.map)) if ranks else None
+
+
 def chain_private(chain: Sequence[Edge], cmap: ClassMap | None, past_end: bool = True) -> bool:
     """Whether one frontage chain is on a private road or drive: at every
     sample point of every line of it at least :data:`MIN_READ_EDGE_FT` long
@@ -2552,25 +2576,39 @@ def spot_clear(each: Sequence[FrontageAt], at: tuple[float, float], width_ft: fl
     lets the drive use among them, :func:`read_lot`), and the drive stands
     off each of its intersections. False where that frontage was not read.
     The relief at the top of a "T" is not taken: stricter, never laxer."""
-    from shapely.geometry import LineString, Point
+    import shapely
 
-    best: tuple[float, FrontageAt, Any] | None = None
-    for got in each:
-        lines = got[0]
-        if not lines:
+    return bool(spots_clear(each, shapely.points([at]), np.array([width_ft]))[0])
+
+
+def spots_clear(each: Sequence[FrontageAt], at: np.ndarray, width_ft: np.ndarray) -> np.ndarray:
+    """:func:`spot_clear` of many drives: one of ``width_ft`` centred at each
+    of the points ``at``."""
+    import shapely
+
+    clear = np.zeros(len(at), dtype=bool)
+    read = [got for got in each if got[0]]
+    if not read or not len(at):
+        return clear
+    paths = [
+        shapely.linestrings([(lines[0][0], lines[0][1]), *((x2, y2) for _, _, x2, y2 in lines)])
+        for lines, *_ in read
+    ]
+    off = np.stack([shapely.distance(path, at) for path in paths])
+    # The frontage it lies on: of two as near, the first.
+    own = np.argmin(off, axis=0)
+    on = ~(off[own, np.arange(len(at))] > SPOT_LINE_FT)
+    for i, (path, got) in enumerate(zip(paths, read)):
+        answer, needs = got[1], got[2]
+        if answer != CLEAR or needs is None:
             continue
-        path = LineString([(lines[0][0], lines[0][1]), *((x2, y2) for _, _, x2, y2 in lines)])
-        off = path.distance(Point(at))
-        if best is None or off < best[0]:
-            best = (off, got, path)
-    if best is None or best[0] > SPOT_LINE_FT:
-        return False
-    _, got, path = best
-    answer, needs = got[1], got[2]
-    if answer != CLEAR or needs is None:
-        return False
-    here = path.project(Point(at))
-    return all(abs(here - station) - width_ft / 2.0 >= feet - 1e-6 for station, feet in needs)
+        here = np.nonzero(on & (own == i))[0]
+        along = shapely.line_locate_point(path, at[here])
+        fine = np.ones(len(here), dtype=bool)
+        for station, feet in needs:
+            fine &= np.abs(along - station) - width_ft[here] / 2.0 >= feet - 1e-6
+        clear[here] = fine
+    return clear
 
 
 #: Drafting slack on a drive's width where its mouth must lie on a read
@@ -2889,6 +2927,25 @@ def read_lot(
             classes[i] = part_cls
             if on_private:
                 private_read.add(i)
+    # A frontage still unread, turned from every centreline at a knuckle or a
+    # street's end, where every street about it reads one class
+    # (:mod:`flats.geom.one_class_around`). Spaced as one read along a curve:
+    # a street meeting near it that is not placed holds it.
+    around: set[int] = set()
+    if None in classes and cmap is not None:
+        for i, (chain, cls) in enumerate(zip(chains, classes)):
+            if cls is not None or i in maybe_industrial or i in private:
+                continue
+            got_cls = around_class(chain, cmap, rules, lot)
+            if got_cls is None:
+                continue
+            if rules.industrial is not None and got_cls not in rules.frontage and (
+                industrial or NO_INDUSTRIAL_READ
+            ).may_be(network, frontage_lines(chain, network)):
+                maybe_industrial.add(i)
+                continue
+            classes[i] = got_cls
+            around.add(i)
     if rules.applies is not None and rules.applies.when == "every_frontage_busy":
         if len(chains) < 2:
             return CLEAR, "one street frontage: the code's spacing does not reach the pod"
@@ -2940,10 +2997,12 @@ def read_lot(
         else:
             got, said = _chain_reading(
                 chain, cls, network, cmap, rules, half_widths, industrial, signals, widths, fabric, ends,
-                needs=needs, curved=i in curved,
+                needs=needs, curved=i in curved or i in around,
             )
             if i in curved:
                 said = f"street read along a curve: {said}"
+            if i in around:
+                said = f"every street about it reads {cls}: {said}"
             if i in divided:
                 said = f"divided street read off the line between its carriageways: {said}"
             if i in run_on:
@@ -3053,7 +3112,7 @@ def private_cross_class(
     2026-12-19-private-drive-corner-read-lowest, coordinator call; lane
     drive-spacing-unread). None where the entry holds neither, a line there
     is public or untyped, or the drive may be an industrial street
-    (Cornelius: every local reading there is held). With ``on``, the
+    (Canby: every local reading there is held). With ``on``, the
     frontage's class: None too where the entry holds no figure for a drive
     on it from an intersection of that class, since the screen cannot tell
     a code that sets none from a figure not held, and the strictest class
@@ -3128,7 +3187,8 @@ def _chain_reading(
     holds the street's name, else the taxlot fabric's reading
     (:func:`fabric_half_width`), else :data:`PRIVATE_CROSS_HALF_FT` where
     every line meeting there is a private road or drive (``ends``' RLIS
-    types; Steph 2026-12-07), else the 40 ft default; then no more than the
+    types; Steph 2026-12-07), else an alley's own measured one
+    (:func:`~flats.geom.cross_alley.alley_half_width`), else the 40 ft default; then no more than the
     lot's own corner allows (:func:`lot_half_width`)."""
     if cls in rules.frontage:
         return BLOCKED, f"{cls}: driveways spaced from other driveways"
@@ -3182,6 +3242,10 @@ def _chain_reading(
                 half = measured
             elif private_cross(j.others, ends):
                 half = min(half, PRIVATE_CROSS_HALF_FT)
+            elif ends is not None:
+                alley = alley_half_width(network, j.others, j.point, fabric, ends.types)
+                if alley is not None:
+                    half = min(half, alley)
         if cross_abuts_lot(chain, network, j.others, j.point):
             half = lot_half_width(chain, j.station, half)
         junctions.append((j.station, half, cross, signalized, t_half))
@@ -3287,7 +3351,6 @@ def t_top_half(chain: Sequence[Edge], junction: Any, network: StreetNetwork | No
     """
     if network is None or widths is None or network.tree is None or not junction.others:
         return None
-    import numpy as np
     import shapely
     from shapely.geometry import Point
 
@@ -3688,7 +3751,7 @@ def end_reading(
     own, read just back from the end (:func:`_stem_rank`); every end the
     frontage faces is read, with the frontage's other lines, and the
     busiest class kept. On a street that may
-    be industrial (Cornelius) a reading neither collector nor arterial is
+    be industrial (Canby) a reading neither collector nor arterial is
     not taken."""
     from shapely.geometry import LineString, MultiLineString, Point
 

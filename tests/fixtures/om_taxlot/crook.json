@@ -1,0 +1,19 @@
+{
+ "county": "Crook",
+ "url": "https://gis.crookcountyor.gov/server/rest/services/CC_Current_Address_Points/FeatureServer/0/query",
+ "printed": "15-16-05BA-04300",
+ "where": "maptaxlot IN ('151605BA04300')",
+ "checked": "2026-12-22",
+ "note": "Recorded from the county's public query endpoint; trimmed to the fields asked.",
+ "response": {
+  "features": [
+   {
+    "attributes": {
+     "full_address": "897 NE 3RD ST",
+     "city": "PRINEVILLE",
+     "zip": "97754"
+    }
+   }
+  ]
+ }
+}

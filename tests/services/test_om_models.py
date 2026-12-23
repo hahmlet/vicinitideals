@@ -212,3 +212,27 @@ def test_fit_to_rent_leaves_a_set_that_already_adds_up():
 def test_fit_to_rent_without_a_printed_rent_does_nothing():
     parsed = parse_all([_text("noi | $1\nunit | 1BR ; 12 ; ; $1,500\n")])
     assert fit_to_rent(parsed.fields, parsed.items, "T-12") == []
+
+
+#: The Drake with a pro forma that prints only its totals, no expense lines.
+DRAKE_TOTALS_ONLY = "".join(
+    ln + "\n" for ln in DRAKE.splitlines() if not ln.startswith("m2.expense |"))
+
+
+def test_a_set_that_prints_only_a_total_says_so(om_pdf):
+    client, _ = _client(_reply(DRAKE_TOTALS_ONLY))
+    reading = read_om([OmDocument(title="om.pdf", pdf=om_pdf)], api_key="x", model="m", client=client)
+    pro = reading.models[1]
+    assert not [i for i in pro.lines if i.kind == "expense"]
+    exp = next(c for c in pro.checks.checks if c.key == "expenses")
+    assert exp.outcome == "cannot"
+    assert exp.detail == "Only a total is printed, $87,893, and no expense lines."
+    assert reading.models_dict()["models"][1]["totals"]["operating_expenses"] == 87893.0
+    # The current set, with its lines, is checked as before.
+    assert next(c for c in reading.checks.checks if c.key == "expenses").outcome == "ties"
+
+
+def test_a_set_with_no_total_and_no_lines_says_no_lines():
+    parsed = parse_all([_text("noi | $1\n")])
+    exp = next(c for c in om_checks.run_checks(parsed.fields, parsed.items) if c.key == "expenses")
+    assert exp.detail == "No expense lines."

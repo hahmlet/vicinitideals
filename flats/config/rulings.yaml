@@ -11104,3 +11104,258 @@
     - flats/config/jurisdictions/or/clackamas/west-linn.yaml
     - flats/config/jurisdictions/or/clackamas/estacada.yaml
     - flats/config/jurisdictions/or/clackamas/gladstone.yaml
+
+- id: 2026-12-22-alley-width-measured
+  kind: ruling
+  date: 2026-12-22
+  scope: {}
+  question: >-
+    A driveway is kept so many feet from the corner of the lot where two
+    streets meet. Where the "street" beside the lot is an alley, how wide is
+    it taken to be?
+  ruling: >-
+    COORDINATOR CALL 2026-12-22, not a Steph ruling;
+    Steph may overrule. As wide as the taxlots either side of it leave it,
+    measured. Until this date an alley was refused by the measuring rule for
+    streets (nothing under 40 ft wide is read) and was given the 80 ft wide
+    default of an unmeasured street, so a side street 100 ft long failed a
+    25 ft rule by a foot or two. The distance itself is still kept from the
+    alley as from a street, though Portland's zoning code says a street does
+    not include an alley (PCC 33.910.030, or/multnomah/portland/33.910/33.910.030.txt#L24-L25,L1011).
+  effect: >-
+    flats.geom.cross_alley reads both sides of the alley at 40, 60 and 80 ft
+    from the street and takes the widest side it finds; two places at least,
+    and nothing where a lot stands within 4 ft of the centreline. Only where
+    every line meeting the street is an alley in Metro's file, and only ever
+    narrower than before.
+  source: coordinator call 2026-12-22 (lane spacing-gaps-327, FOLLOWUPS 327)
+  encoded_in:
+    - flats/geom/cross_alley.py
+    - flats/geom/driveway_spacing.py
+
+- id: 2026-12-22-one-class-all-round
+  kind: ruling
+  date: 2026-12-22
+  scope: {}
+  question: >-
+    At a knuckle, a turning circle or a street's end the lot line turns away
+    from the drawn streets and none runs beside it. What class of street does
+    the lot front?
+  ruling: >-
+    COORDINATOR CALL 2026-12-22, not a Steph ruling;
+    Steph may overrule. Where every street within 80 ft of the lot line is a
+    public street of one class, that class, since whichever of them the lot
+    fronts it is the same. A private road, an alley, an unimproved street or a
+    street of no read class within that reach leaves it unread. A street
+    meeting near the frontage that cannot be placed along it leaves it unread
+    too, as on a curve.
+  effect: >-
+    flats.geom.one_class_around, asked last, after every other reading of a
+    frontage has read nothing. The spacing is then measured as anywhere.
+  source: coordinator call 2026-12-22 (lane spacing-gaps-327, FOLLOWUPS 327)
+  encoded_in:
+    - flats/geom/one_class_around.py
+    - flats/geom/driveway_spacing.py
+
+- id: 2026-12-22-canby-uncoloured-street-local
+  kind: ruling
+  date: 2026-12-22
+  scope:
+    county: clackamas
+    city: canby
+  question: >-
+    Canby's street map colours its arterials, collectors and neighborhood
+    routes. Is a street it does not colour local, or only where OpenStreetMap
+    agrees (2026-10-09-quiet-street-both-agree)?
+  ruling: >-
+    COORDINATOR CALL 2026-12-22, not a Steph ruling;
+    Steph may overrule. Local, by the plan's own sentence: "All streets not
+    classified as Arterial, Collector, or Neighborhood Routes are classified as
+    Local streets" (or/clackamas/canby/tsp.functional-class.txt#L64-L65). The
+    2026-10-09 ruling reads a map's silence; here the plan speaks, as
+    Portland's and Estacada's do. Metro must still type it a public local
+    street.
+  effect: >-
+    unlisted_default on Canby's driveway-spacing entry. A street that may be
+    industrial, a county road, and a line the tracing could not settle stay
+    unread.
+  source: coordinator call 2026-12-22 (lane spacing-gaps-327, FOLLOWUPS 327)
+  encoded_in:
+    - flats/config/driveway_spacing.yaml
+    - flats/geom/driveway_spacing.py
+
+- id: 2026-12-22-cornelius-industrial-streets-by-figure
+  kind: ruling
+  date: 2026-12-22
+  scope:
+    county: washington
+    city: cornelius
+  question: >-
+    Cornelius spaces driveways from an industrial street. Is a local street
+    industrial wherever it comes near an industrial district, or only where
+    the city's street map marks it so?
+  ruling: >-
+    COORDINATOR CALL 2026-12-22, not a Steph ruling;
+    Steph may overrule. Only where the map marks it. The adopted plan names
+    industrial streets as a class of its own and draws them on
+    Figure 8-1 (or/washington/cornelius/tsp.2020.functional-class.txt#L2-L3,L23-L24).
+    It marks two local streets, N 7th Ct and S Kodiak Cir; a lot on either
+    stays unread, and a corner with one keeps the widest spacing.
+  effect: >-
+    The hold on a local street within 60 ft of an M-1 or LI district
+    (coordinator 2026-11-10) comes off Cornelius's driveway-spacing entry. The
+    collectors the band also marks are spaced 100 ft, as an industrial street
+    is. Canby, whose map draws no industrial street, keeps the hold.
+  source: coordinator call 2026-12-22 (lane spacing-gaps-327, FOLLOWUPS 327)
+  encoded_in:
+    - flats/config/driveway_spacing.yaml
+    - flats/config/areas/or/washington/cornelius/street-class.geojson
+
+- id: 2026-12-23-frontage-share-from-widened-line
+  kind: ruling
+  date: 2026-12-23
+  scope: {}
+  question: >-
+    Where a street is to be widened the building stands back from the line the
+    widened street leaves, but its share of the frontage was still counted
+    from today's lot line, so it stood outside the counted distance on every
+    such street. Which line is the share measured from?
+  ruling: >-
+    COORDINATOR CALL 2026-12-23, not a Steph ruling; Steph may overrule. From
+    the line the widened street leaves. Milwaukie counts a building "no
+    further than 10 ft from the required setback line" (MMC 19.505.3.D.5.c),
+    and MMC 19.501.2.A measures that yard from the street's centre line, so
+    the required setback line moves in with the street. Gresham needs no
+    call: GDC 3.0103 (Setback) measures from "the lot line following any
+    required dedication, future street widening". Clackamas County (ZDO
+    1005.02(E), "at the minimum front setback line") and Forest Grove (FGDC
+    17.8.140 C.1.b, the primary building frontage line) do not say; they are
+    read the same way, a judgement. No code read says today's lot line.
+  effect: >-
+    Each street's counted distance grows by exactly the strip that street's
+    own yard gave up, never a flat allowance; a street that gives nothing up,
+    and a code that states no widening, is unchanged. Where the line left is
+    longer than today's (a lot that fans out), the longer line is the
+    frontage. The strip is the widest the street could need, the same strip
+    the yards and the maximum front setback already use.
+  source: coordinator call 2026-12-23 (lane frontage-share-337, FOLLOWUPS 337)
+  encoded_in:
+    - flats/fit/frontage.py
+    - flats/ingest/quadfit.py
+    - flats/rules/fields.py
+
+- id: 2026-12-23-strip-between-lot-and-street
+  kind: ruling
+  date: 2026-12-23
+  scope: {}
+  question: >-
+    A strip of land about a foot wide, a tax lot of its own in another owner's
+    name, lies between the lot and the street. Does the lot front that street?
+  ruling: >-
+    COORDINATOR CALL 2026-12-23, not a Steph ruling; the question is queued for
+    Steph, who may overrule. No. The line along the strip is not a street line:
+    the lot is measured with whatever other street lines it has. It is GREEN or
+    RED only where it is so with the line and without it, else YELLOW: the
+    strip's owner can let the lot across, so the strip alone makes no lot RED,
+    and it makes none GREEN through the smaller yard of a side line. Nearly all of these are the reserve strips and street plugs a
+    subdivider deeded to the city or county so that it controls access:
+    "prevents the abutting property owner from using the street for access"
+    (Oregon City 17.zoning.txt#L2866-L2873); "has not been dedicated to public
+    use" (Tualatin 31/31.060.txt#L121; Beaverton bdc.90.definitions.txt#L2165);
+    no driveway across one (Molalla pwds.2020.2.streets.txt#L764; Beaverton
+    edm.210.21.driveways.txt#L40; Wilsonville pws.201.2.23.txt#L9); on a
+    double-frontage lot the line behind one is the rear line (Gresham
+    3/3.0103.txt#L603-L604). Portland's code does not name them; its street lot
+    line is one that "abuts a street" (33.910.030.txt#L559-L560), and the lot
+    abuts the strip. A strip the record shows is street itself (dedicated, or
+    ground a road runs over) stays looked through, and so does one the lot's
+    own owner holds.
+  effect: >-
+    quadfit s4 cuts a street line where another owner's parcel covers a quarter
+    of a foot or more of the two feet outside it (s4_edges._strip_mid), except
+    the strips flats/config/street_strips.csv reads as street and the last few
+    feet of a wide neighbour's tapering corner. The affected
+    lots of the scan in use are read again alone
+    (flats/config/strip_lines.jsonl), the county-wide s4 file unchanged.
+  source: coordinator call 2026-12-23 (lane strip-331, FOLLOWUPS 331)
+  encoded_in:
+    - Lot Analysis/quadfit/s4_edges.py
+    - flats/ingest/strip_lines.py
+    - flats/config/strip_lines.jsonl
+    - flats/config/street_strips.csv
+
+- id: 2026-12-23-others-way-off-the-lot
+  kind: ruling
+  date: 2026-12-23
+  scope: {}
+  question: >-
+    A private road's pavement, or the only driveway of a neighbour whose lot
+    touches no road, often runs inside a lot the taxlot map draws whole. No
+    county publishes the easement. Does the pod get that ground, and may the
+    lot be GREEN? (Queued for Steph as C17.)
+  ruling: >-
+    COORDINATOR CALL 2026-12-23, not a Steph ruling;
+    Steph may overrule. The strip comes off the lot: no building, lane or
+    parking court on it, and the yard on that side runs from where the place's
+    code says (Clackamas and Washington counties from the easement, Beaverton's
+    front line too; the cities read run it from the lot line; an unread place
+    takes the easement answer). What is measured is the pavement on the 2022
+    state aerial, not the recorded easement, so a GREEN there carries a note for
+    the title report. Where such a way is likely and nobody has measured it, the
+    lot is YELLOW and says so. The new homes are not assumed to share a
+    neighbour's driveway; the right to use a private road stays assumed
+    (2026-12-05-private-road-right-assumed), so the lot's own drive may cross
+    its strip. A lot's own driveway, an alley and a condominium unit's drive are
+    not this.
+  effect: >-
+    flats/config/others_ways.csv holds the lots looked at (measured, likely,
+    clear) and others_ways_likely.csv the ones only the maps suspect.
+    OTHERS-WAY-UNMEASURED (severity 5) holds a would-be GREEN; OTHERS-WAY-TAKEN
+    (severity 1) is the note. Never RED on the hold alone; a strip taken off can
+    leave too little lot, which is RED like any other miss.
+  source: coordinator call 2026-12-23 (lane drive-on-lot-336, FOLLOWUPS 336)
+  encoded_in:
+    - flats/geom/others_way.py
+    - flats/ingest/quadfit.py
+    - flats/config/others_ways.csv
+    - flats/config/others_ways_likely.csv
+    - flats/config/others_ways.yaml
+    - scripts/flats_others_ways.py
+
+- id: 2026-12-22-shared-court-needs-a-plat-since-2006
+  kind: ruling
+  date: 2026-12-22
+  scope: {county: multnomah, city: portland}
+  question: >-
+    Portland allows no fourplex on a lot whose front is on a shared court, a
+    street paved as one space for cars and people (PCC 33.110.263.C.1,
+    33.120.282.C.1). No map marks one, so every lot touching a private road
+    was held. When is a private road known not to be one?
+  ruling: >-
+    COORDINATOR CALL 2026-12-22, not a Steph ruling; Steph may overrule. When
+    no land division recorded since January 20, 2006 reaches it. That day
+    Ordinance 179845 brought the shared court into the code as "a new
+    definition" (amended/ord179845.txt#L2364) and required each to be in a
+    tract (#L2345-L2349); only a land division makes a tract
+    (33.910/33.910.030.txt#L1047). The code says the same today: a street not
+    given to the public "will be in a tract" (33.910/33.910.030.txt#L846-L850)
+    and no easement exception reaches a court (33.654.txt#L516-L549). So a
+    private road with no such plat is either older than the shared court or
+    was built without a land division, as a condominium's drive is, and both
+    are read as ordinary private streets, whatever they are paved with. What
+    this could miss: a court approved by appeal before 2006, or an older
+    private street repaved as one without a new plat.
+  effect: >-
+    pdx_shared_court_front is answered False where no plat of the county
+    surveyor's map numbered 2006 or later (partitions) or in a book after 1270
+    (subdivisions) lies within 25 ft of any private street line of the lot,
+    and no tax lot there names a plat the map lacks. Separately, and by the
+    code's own words, False where a plain corner lot's shorter street line is
+    its public street (33.910.030.txt#L543). Every other lot on a private way
+    stays held (FACT-PDX-SHARED-COURT-FRONT).
+  source: coordinator call 2026-12-22 (lane shared-court-326, FOLLOWUPS 326)
+  encoded_in:
+    - flats/config/shared_court.yaml
+    - flats/geom/shared_court.py
+    - flats/ingest/shared_court.py
+    - flats/ingest/quadfit.py

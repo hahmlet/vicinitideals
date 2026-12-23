@@ -656,7 +656,7 @@ or/multnomah/portland:
   # footnotes and are cut now (note-links 2026-12-08): the cut joins "four- inch" and the
   # ruling on 33.475 note 4 follows its new digest, and a value's note links are followed
   # across the sections of one chapter.
-  uncut: ['33.218', '33.415', '33.418', '33.420', '33.445', '33.526', '33.700', '33.825', '33.846',
+  uncut: ['33.218', '33.415', '33.418', '33.420', '33.445', '33.526', '33.654', '33.700', '33.825', '33.846',
           '33.150', '33.405']
   # Chapters whose footnotes keep their whole-document reach (see Rule.note_reach): the
   # notes that close 33.521 and 33.595 sit over the values cited in their earlier sections,

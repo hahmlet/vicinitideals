@@ -1666,8 +1666,19 @@ class Beside:
     #: Stalls, each one cell of the row: depth by width.
     stall_depth_ft: float = 0.0
     stall_ft: float = 0.0
+    #: The clear strip the band opens with, between the side wall and the aisle.
+    gap_ft: float = 0.0
+    #: What of that strip is the walk the code asks beside the drive
+    #: (``driveway_walkway_ft``): nothing else may stand on it.
+    walk_ft: float = 0.0
     #: Standards the zone actually supplied.
     from_code: tuple[str, ...] = ()
+
+    @property
+    def steps_ft(self) -> float:
+        """How far off the side wall a door's steps may stand clear of the
+        aisle and of the code's walk (FOLLOWUPS 333)."""
+        return max(0.0, self.gap_ft - self.walk_ft)
 
     def overhang_ft(self, deep_ft: float) -> float:
         """How far past the building's rear wall the court runs, for a
@@ -1791,7 +1802,8 @@ def side_court(
         used.append("driveway_min_width_two_way_ft")
         drive = max(drive, stated)
     aisle = max(aisle, drive)
-    if (walk := _number(rules, "driveway_walkway_ft")) is not None:
+    walk = _number(rules, "driveway_walkway_ft")
+    if walk is not None:
         # The aisle is the way in, and the standoff between it and the wall
         # is already a walk (see `paved`): the code's walk beside the drive
         # widens it only where it asks for more than the standoff gives.
@@ -1825,6 +1837,8 @@ def side_court(
         drive_ft=drive,
         stall_depth_ft=stall,
         stall_ft=across.stall_ft,
+        gap_ft=gap,
+        walk_ft=walk or 0.0,
         from_code=tuple(used) + tuple(n for n in across.from_code if n not in used),
     )
 

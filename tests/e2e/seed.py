@@ -38,8 +38,12 @@ def create_e2e_scenario(
     *,
     deal_name: str = "E2E Test Deal",
     deal_type: str = "acquisition",
+    acquisition_cost: str = "1000000",
 ) -> str:
-    """Create a new deal via the UI and return the model_id UUID string."""
+    """Create a new deal via the UI and return the model_id UUID string.
+
+    The New Deal form's Acquisition Cost becomes the deal's first Use line
+    ("<name> - Acquisition")."""
     try:
         page.goto("/deals/new", wait_until="domcontentloaded")
     except Exception:
@@ -52,7 +56,7 @@ def create_e2e_scenario(
     # Acquisition Cost is required by the form (server enforces > 0).
     acq_input = page.locator('[name="acquisition_cost"]')
     if acq_input.count() > 0:
-        acq_input.fill("1000000")
+        acq_input.fill(acquisition_cost)
     page.click('[type=submit]')
 
     # Redirects to /models/{model_id}/builder
@@ -568,7 +572,14 @@ def create_seeded_deal(
 
     Returns (model_id, project_id).
     """
-    model_id = create_e2e_scenario(page, deal_name=deal_name, deal_type=deal_type)
+    # The New Deal form's Acquisition Cost IS the $800k purchase price: a
+    # separate "Purchase Price" line on top of it bought the building twice
+    # ($1.8M of cost on $107k of NOI), a deal that cannot cover its loan.
+    # That went unseen while the rent helper typed the occupancy onto the end
+    # of the rent ($120,095 a unit, fixed in 630777ac5).
+    model_id = create_e2e_scenario(
+        page, deal_name=deal_name, deal_type=deal_type, acquisition_cost="800000",
+    )
     project_id = _extract_project_id(page)
 
     # Timeline
@@ -584,8 +595,7 @@ def create_seeded_deal(
         operation_reserve_months="3",
     )
 
-    # Use lines
-    add_use_line(page, model_id, "Purchase Price", "800000", milestone_key="close")
+    # Use lines (the purchase price came in with the New Deal form above)
     add_use_line(page, model_id, "Renovation", "50000", milestone_key="construction")
     add_use_line(page, model_id, "Closing Costs", "15000", milestone_key="close")
 

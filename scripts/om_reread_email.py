@@ -29,6 +29,7 @@ async def main(email_id: str) -> int:
     )
     from app.tasks.email_ingest import (
         _clean_address,
+        _county_facts,
         _persist_om_fields,
         _persist_om_lines,
         _persist_om_models,
@@ -54,6 +55,7 @@ async def main(email_id: str) -> int:
             await session.commit()  # keep the failure note on the row
             return 1
         await _clean_address(reading, log)  # as the live pipeline does
+        await _county_facts(session, row, reading, log)  # lot size, tax... from county records
         await session.execute(delete(EmailDealSuggestion).where(
             EmailDealSuggestion.inbound_email_id == row.id,
             EmailDealSuggestion.source_type == SuggestionSourceType.om_reader.value,

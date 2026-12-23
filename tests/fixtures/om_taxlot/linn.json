@@ -1,0 +1,26 @@
+{
+ "county": "Linn",
+ "url": "https://gis.co.linn.or.us/arcgis/rest/services/baselayers/Pub_address/MapServer/0/query",
+ "printed": "11S04W12DA09700",
+ "where": "MAP_PIN IN ('11S04W12DA09700')",
+ "checked": "2026-12-22",
+ "note": "Recorded from the county's public query endpoint; trimmed to the fields asked.",
+ "response": {
+  "features": [
+   {
+    "attributes": {
+     "SITUS_1": "505 PACIFIC BLVD SW",
+     "CITY": "ALBANY",
+     "ZIP": 97321
+    }
+   },
+   {
+    "attributes": {
+     "SITUS_1": "525 PACIFIC BLVD SW",
+     "CITY": "ALBANY",
+     "ZIP": 97321
+    }
+   }
+  ]
+ }
+}
