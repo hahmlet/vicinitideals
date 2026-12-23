@@ -34,6 +34,7 @@ the shared database (``app.models.flats``), read-only.
 
 from __future__ import annotations
 
+import asyncio
 import html
 import json
 import re
@@ -109,13 +110,11 @@ class WebLike(Protocol):
 
 
 def pdf_to_text(data: bytes) -> str:
-    import pypdfium2 as pdfium  # noqa: PLC0415
+    """A fetched tax statement's text, read in the PDF sandbox (memory and
+    time capped); raises ``PdfUnreadable`` when it cannot be read safely."""
+    from app.services.pdf_sandbox import run  # noqa: PLC0415
 
-    doc = pdfium.PdfDocument(data)
-    try:
-        return "\n".join(doc[i].get_textpage().get_text_range() for i in range(len(doc))).replace("\r\n", "\n")
-    finally:
-        doc.close()
+    return str(run("text", data))
 
 
 class Web:
@@ -163,7 +162,7 @@ class Web:
             resp.raise_for_status()
             if not resp.content.startswith(b"%PDF"):
                 return None
-            return pdf_to_text(resp.content)
+            return await asyncio.to_thread(pdf_to_text, resp.content)
         except Exception:
             return None
 

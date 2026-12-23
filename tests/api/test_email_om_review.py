@@ -131,6 +131,8 @@ async def test_review_page_shows_sources_and_prefills(session):
     for n in (1, 2, 3):
         assert f"Page {n} of 3" in html
         assert f"/om/{TASK}/page/{n}.png" in html
+    # Counted once in the PDF sandbox, then kept beside the file.
+    assert store[f"proforma:{TASK}:page_count"] == b"3"
     # Brokers: the second broker the OM names is offered, ticked to go on.
     assert 'name="field_broker2_name" value="Zack Ostrom"' in html
     assert 'name="broker_on_2" value="1"\n                 checked' in html
@@ -177,6 +179,18 @@ async def test_page_image_route(session):
     _org2, stranger = await _seed_org_and_user(session)
     await session.commit()
     assert (await _call(session, stranger, "GET", url, store)).status_code == 404
+
+
+@pytest.mark.asyncio
+async def test_a_page_that_cannot_be_drawn_safely_is_refused_politely(session):
+    """A damaged PDF is drawn in the PDF sandbox; it fails there, not here."""
+    _org, user, row = await _seed(session)
+    store = {f"proforma:{TASK}:file": b"%PDF-1.4 damaged"}
+    resp = await _call(session, user, "GET", f"/ui/deals/email/{row.id}/om/{TASK}/page/1.png", store)
+    assert resp.status_code == 422
+    assert f"proforma:{TASK}:page:1.png" not in store
+    review = await _call(session, user, "GET", f"/ui/deals/email/{row.id}/review", store)
+    assert review.status_code == 200  # the review page still opens, without a page count
 
 
 @pytest.mark.asyncio

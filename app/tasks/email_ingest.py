@@ -419,15 +419,33 @@ async def _read_om_for_email(
     """Run the OM reader on the email's PDFs + text. None on failure (logged)."""
     import time
 
-    from app.services.om_reader import OmDocument, read_om
+    from app.services.om_pages import PdfPages
+    from app.services.om_reader import OmDocument, OmNote, read_om
+    from app.services.pdf_sandbox import PdfUnreadable
 
     pdfs = _staged_pdfs(attachments_meta, r)
-    docs = [OmDocument(title=name, pdf=data, task_id=tid) for tid, name, data in pdfs]
+    # Each PDF is read once in the PDF sandbox (memory and time capped)
+    # before Claude sees it: one that cannot be read safely is left out with
+    # a note, and the email's other files are read as usual.
+    pages = PdfPages()
+    docs: list[Any] = []
+    unread: list[Any] = []
+    for tid, name, data in pdfs:
+        try:
+            await asyncio.to_thread(pages.load, data)
+        except PdfUnreadable as exc:
+            debug_log.append(f"FAIL: PDF {name!r} not read: {exc.why}")
+            unread.append(OmNote(text=f"{name}: {exc.reason}. It was not read; check it by hand."))
+            continue
+        docs.append(OmDocument(title=name, pdf=data, task_id=tid))
     if body_text:
         docs.append(OmDocument(
             title="Forwarded email",
             text=f"Subject: {email_row.subject or ''}\nFrom: {email_row.sender_email}\n\n{body_text}",
         ))
+    if not docs:
+        email_row.reader_notes = [n.as_dict() for n in unread]
+        return None
     debug_log.append(
         f"OM reader: model={settings.om_reader_model} effort={settings.om_reader_effort} "
         f"pdfs={[d.title for d in docs if d.pdf]} email_text={'yes' if body_text else 'no'}"
@@ -439,13 +457,19 @@ async def _read_om_for_email(
             api_key=settings.anthropic_api_key,
             model=settings.om_reader_model,
             effort=settings.om_reader_effort,
+            page_reader=pages,
         )
     except Exception as exc:
         import traceback
         debug_log.append(f"FAIL: OM reader {type(exc).__name__}: {exc}")
         debug_log.append(traceback.format_exc())
-        email_row.reader_notes = [f"The OM reader failed ({type(exc).__name__}); fill the fields in by hand."]
+        email_row.reader_notes = [
+            *(n.as_dict() for n in unread),
+            f"The OM reader failed ({type(exc).__name__}); fill the fields in by hand.",
+        ]
         return None
+    if unread:
+        reading.notes = [*unread, *reading.notes]
     states: dict[str, int] = {}
     for f in reading.fields:
         states[f.state] = states.get(f.state, 0) + 1
@@ -1052,7 +1076,7 @@ async def _split(
         if name.lower().endswith(".pdf"):
             data = r.get(f"proforma:{m['proforma_task_id']}:file")
             if data:
-                head, about = om_batch.first_pages(data), om_batch.about_pdf(data)
+                head, about = await asyncio.to_thread(om_batch.head_and_about, data)
         files.append(om_batch.BatchFile(
             n=i, filename=name, task_id=m["proforma_task_id"], head=head, about=about,
         ))
