@@ -33,6 +33,10 @@ cleared alone, but not both on one plan, stays YELLOW. Nothing is waived.
 A buffer owed along a lot line (:mod:`flats.geom.lot_line_buffer`), an alley's
 fire corridor and an entrance walkway (:mod:`flats.geom.plan_clearances`) are
 searched here though one be the only hold: nothing else moves a plan off them.
+So is a court's end off what feeds it: its own search
+(:func:`flats.ingest.door_spot.court_end_placed`) stands the same court
+elsewhere along the side street, and never tries another street or the
+building turned round (FOLLOWUPS 363).
 
 Not searched (:func:`may_clear`): a lot held on one reading alone whose own
 search has had it, or on anything a spot does not answer; and a through lot
@@ -53,12 +57,14 @@ from flats.score.flags import Colour
 
 #: The row facts' key.
 KEY = "all_holds"
+#: The hold of a court whose end misses the street or alley feeding it.
+COURT_END = "ACCESS-COURT-END"
 #: The flags of the holds a building's spot decides: each is read on the
 #: drawing, and another spot may answer it.
 SPOT_FLAGS = drive_elsewhere.DRIVE_HELD | passing_plan.SPOT_HELD | {
     court_spot.COURT_FLAG,
     "ENTRANCE-DRAWN",
-    "ACCESS-COURT-END",
+    COURT_END,
     "MEASURE-FRONT-MAX-STREET",
     "MEASURE-DRIVE-SETBACK-STREET",
     "MEASURE-BUILDING-FRONTAGE",
@@ -74,8 +80,11 @@ SPOT_FLAGS = drive_elsewhere.DRIVE_HELD | passing_plan.SPOT_HELD | {
     "SIGHT-DRIVEWAY",
     "SIGHT-CORNER-CURB",
 }
-#: Those of them no other search answers: one is searched here alone.
-UNSEARCHED = frozenset({lot_line_buffer.FLAG, plan_clearances.ALLEY_FLAG, plan_clearances.WALKWAY_FLAG})
+#: Those of them no other search answers, or not every way (module docstring):
+#: one is searched here alone.
+UNSEARCHED = frozenset(
+    {COURT_END, lot_line_buffer.FLAG, plan_clearances.ALLEY_FLAG, plan_clearances.WALKWAY_FLAG}
+)
 #: The checks of the lot and the fit themselves, which no spot answers.
 NO_SPOT = ("fit_ft", "min_")
 #: Whole screens tried at most on one lot.

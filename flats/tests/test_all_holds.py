@@ -103,7 +103,7 @@ def test_a_through_lot_held_on_its_court_is_left_alone(corpus, policies) -> None
         assert all_holds.may_clear(doors, doors.lot, _by())
 
 
-@pytest.mark.parametrize("flag", [lot_line_buffer.FLAG, plan_clearances.ALLEY_FLAG, plan_clearances.WALKWAY_FLAG])
+@pytest.mark.parametrize("flag", sorted(all_holds.UNSEARCHED))
 def test_a_hold_no_other_search_moves_a_plan_off_is_searched_alone(corpus, policies, flag) -> None:  # noqa: F811
     s = _held(_plan(corpus, policies, ON), flag)
     assert all_holds.may_clear(s, s.lot, _by())
@@ -219,3 +219,9 @@ def test_the_building_turned_round_is_tried_second(corpus, policies, monkeypatch
     assert len(tried) <= all_holds.WAYS_MAX
     monkeypatch.setattr(turned, "other_way", lambda s: None)
     assert all_holds.ways(s, ()) == de._ways(s, ())
+
+
+def test_a_court_whose_end_misses_its_street_is_searched_every_way() -> None:
+    """Its own search keeps only a court off the same side street
+    (FOLLOWUPS 363: 1S2E12BA  -04500 stands clear elsewhere on the lot)."""
+    assert "ACCESS-COURT-END" in all_holds.UNSEARCHED <= all_holds.SPOT_FLAGS
