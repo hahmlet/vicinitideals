@@ -104,11 +104,14 @@ def _streets(s: Any) -> list[tuple[Line, ...]]:
     return [c for c in (_chain_lines(chain) for chain in street_chains(s.lot.edges)) if c]
 
 
-def _one_street(s: Any) -> tuple[Line, ...] | None:
-    """The lines of the one street a lot has, where it is no corner: which
-    street the drive takes is no question there (FOLLOWUPS 345)."""
-    streets = _streets(s) if s.lot.edges is not None and not s.lot.facts.corner else []
-    return streets[0] if len(streets) == 1 else None
+def _no_corner(s: Any) -> tuple[Line, ...] | None:
+    """Every street line of a lot that is no corner, or None for one that is:
+    the codes read here name a street for a corner lot's drive (FOLLOWUPS
+    345). Which end of a through lot a drive may take is read off the plan
+    itself (:func:`flats.fit.frontage.drive_street_crossed`)."""
+    if s.lot.edges is None or s.lot.facts.corner:
+        return None
+    return tuple(line for street in _streets(s) for line in street)
 
 
 def rank_unread(s: Any) -> bool:
@@ -116,7 +119,7 @@ def rank_unread(s: Any) -> bool:
     of the lot's streets carries no class."""
     from flats.ingest import quadfit as q
 
-    if s.rules.get("corner_access_street") != "lowest_class" or _one_street(s) is not None:
+    if s.rules.get("corner_access_street") != "lowest_class" or _no_corner(s) is not None:
         return False
     ranks = q.street_line_ranks(s.lot.edges)
     return not ranks or None in ranks
@@ -129,8 +132,8 @@ def named_lines(s: Any) -> tuple[Line, ...]:
     from flats.fit.frontage import street_chains
     from flats.ingest import quadfit as q
 
-    if (one := _one_street(s)) is not None:
-        return one
+    if (every := _no_corner(s)) is not None:
+        return every
     access = s.rules.get("corner_access_street")
     side = q._side_street_lines(s.lot)
     if access == FRONT_ACCESS:

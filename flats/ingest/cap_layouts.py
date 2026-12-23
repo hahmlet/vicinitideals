@@ -67,7 +67,7 @@ FACED_SPARE = 1.15
 #: A street within this of a drive's own direction runs beside it, degrees.
 BESIDE_DEG = 25.0
 #: Placements whose drive is looked for, at most, per screen of a lot.
-DRIVES_MAX = 500
+DRIVES_MAX = 600
 
 
 @dataclasses.dataclass(frozen=True)
@@ -110,6 +110,18 @@ class Spot:
         """The building, the court and the lane (or None), as drawn rings."""
         lane = None if self.lane is None else affinity.rotate(shapely.box(*self.lane), self.place.turn, origin=(0.0, 0.0))
         return (*map(pdx_behind._ring, self.place.shapes()), None if lane is None else pdx_behind._ring(lane))
+
+
+@dataclasses.dataclass(frozen=True)
+class Found:
+    """What :func:`candidates` lists, best first, and whether that is every
+    placement there is on its steps: False where more than
+    :data:`DRIVES_MAX` were, and where nothing could be laid out at all (an
+    alley's court, a turn nobody saw a car make, a street the code does not
+    name)."""
+
+    spots: tuple[Spot, ...] = ()
+    whole: bool = True
 
 
 def courts(s: Any) -> list[Court]:
@@ -170,18 +182,23 @@ def _heads(named: Sequence[Line], turn: float) -> tuple[bool, bool]:
 
 
 def candidates(
-    s: Any, streets: Sequence[Street], front_max_ft: float | None, ground: Any = None
-) -> list[Spot]:
+    s: Any,
+    streets: Sequence[Street],
+    front_max_ft: float | None,
+    ground: Any = None,
+    named: Sequence[Line] | None = None,
+) -> Found:
     """The placements that could keep every cap, by an estimate that reads
     each street as its longest line: best first, taken in turn from each way
     of standing the two (the frame, the building's turn, the wall, the way
     in). ``ground`` is where a court may stand past the envelope (the rear
-    yard, :class:`flats.fit.rectangle.Fitter`'s)."""
+    yard, :class:`flats.fit.rectangle.Fitter`'s), ``named`` the street lines a
+    drive may cross where not :func:`flats.ingest.side_drive.named_lines`'s."""
     env = None if s.envelope is None else s.envelope.geom
     ring = (s.drawing or {}).get("building")
     found = courts(s)
     if env is None or env.is_empty or not ring or not streets or not found or s.lot.lot_geom is None:
-        return []
+        return Found(whole=False)
     env = env if env.is_valid else env.buffer(0)
     # The ground the court of the plan already drawn takes is ground it may.
     parked = (s.drawing or {}).get("court")
@@ -192,8 +209,8 @@ def candidates(
     ]).intersection(lot)
     lines = tuple(ln for st in streets for ln in st.lines)
     if not any(math.hypot(ln[2] - ln[0], ln[3] - ln[1]) > 1.0 for ln in lines):
-        return []
-    named = [ln for ln in side_drive.named_lines(s) if math.hypot(ln[2] - ln[0], ln[3] - ln[1]) >= side_drive._width(s)]
+        return Found(whole=False)
+    named = [ln for ln in (side_drive.named_lines(s) if named is None else named) if math.hypot(ln[2] - ln[0], ln[3] - ln[1]) >= side_drive._width(s)]
     (ax, ay), (bx, by), (cx, cy) = (p[:2] for p in ring[:3])
     a, b = math.hypot(bx - ax, by - ay), math.hypot(cx - bx, cy - by)
     here = Polygon(ring).centroid
@@ -306,28 +323,26 @@ def candidates(
                     for group in (fed, laned):
                         if group:
                             groups.append(sorted(group, key=lambda p: p.place.rank))
-    share = max(1, DRIVES_MAX // max(1, len(groups)))
-    groups = [pdx_behind._spread(g, max(share, 2)) if len(g) > share else g for g in groups]
+    whole = sum(map(len, groups)) <= DRIVES_MAX
+    if not whole:
+        share = max(2, DRIVES_MAX // len(groups))
+        groups = [pdx_behind._spread(g, share) if len(g) > share else g for g in groups]
     out: list[Spot] = []
     for i in range(max((len(g) for g in groups), default=0)):
         out += [g[i] for g in groups if i < len(g)]
-    return out
+    return Found(tuple(out[:DRIVES_MAX]), whole)
 
 
 def plans(
-    s: Any,
-    streets: Sequence[Street],
-    front_max_ft: float | None,
-    keep: Callable[[Any, dict[str, Any]], bool],
-    ground: Any = None,
+    s: Any, spots: Sequence[Spot], keep: Callable[[Any, dict[str, Any]], bool]
 ) -> Iterator[tuple[Any, dict[str, Any]]]:
-    """The placements :func:`candidates` lists that can be drawn, ``(at,
+    """Those of ``spots`` (:func:`candidates`) that can be drawn, ``(at,
     drawing)``: the way in proven, the caller's ``keep`` met on the drawing
     itself, and the ground and the outdoor square the zone asks left by it."""
     base = {k: v for k, v in s.drawing.items() if k not in ("lane", side_drive.KEY, "tight", "court_shape")}
     site = side_drive.Site(s)
     need = s.rules.get("open_space_min_dimension_ft")
-    for spot in candidates(s, streets, front_max_ft, ground)[:DRIVES_MAX]:
+    for spot in spots:
         ring, court, lane = spot.rings()
         plan = {**base, "fits": True, "room": ring, "building": ring, "lane": lane, "court": court}
         drawn = side_drive.proved(s, plan, site) if lane is None else (
@@ -351,4 +366,4 @@ def plans(
         yield at, drawn
 
 
-__all__ = ["Court", "Spot", "Street", "candidates", "courts", "plans"]
+__all__ = ["Court", "Found", "Spot", "Street", "candidates", "courts", "plans"]

@@ -1110,6 +1110,15 @@ OPTIMISTIC_CHECKS: frozenset[str] = frozenset()
 #: reports as ``FACT_UNOBSERVED``: the code names ground nobody measured.
 UNPAVED = "parking_pavement"
 
+#: Where the parking stands, for a plan over a cap on it that not every
+#: layout was tried against (:attr:`LotFacts.cap_layout_untried`). Joins
+#: ``_checks``'s ``unmeasured`` and so reports as ``FACT_UNOBSERVED``.
+PARKING_LAYOUT = "parking_layout"
+#: The caps on where a plan's parking may stand, not on how much there is.
+PARKING_PLACE_CAPS: frozenset[str] = frozenset({
+    "parking_frontage_share", "parking_frontage_width", "front_yard_vehicle_share", "side_street_yard_vehicle_share",
+})
+
 #: The front doors' orientation, where the fit stands the building turned
 #: (its doors more than 45 degrees off every front lot line) and the code's
 #: main-entrance standard is unread or unsettled (``entrance_faces_street``
@@ -2036,6 +2045,11 @@ class LotFacts:
     #: spot on a drive proven to the street (:mod:`flats.ingest.side_drive`):
     #: that drive is proven again on the plan finally kept. Colours nothing.
     side_court_moved: bool = False
+    #: The plan is over a cap on where its parking stands -- its share or run
+    #: of a street frontage, or of a street yard's paving -- and not every
+    #: layout that could keep it was tried (:func:`flats.ingest.quadfit.
+    #: cap_layout_placed`): over the cap is a question, not a miss.
+    cap_layout_untried: bool = False
     #: The roll's account of a lot a housing authority owns bare and untaxed
     #: (:data:`HOUSING_AUTHORITY_LAND`); empty on every other lot.
     owner_hold: str = ""
@@ -2843,7 +2857,11 @@ def _checks(
         ``look`` is what one look of the grid is worth: a count past the limit
         by no more than that is ``tolerated`` too, the grid not saying whether
         it misses (FOLLOWUPS 345, Beaverton 1S205BC05402: 46.0 ft of a 92 ft
-        street, half of it, counted 50.54 percent). Never a pass."""
+        street, half of it, counted 50.54 percent). Never a pass.
+
+        A cap on where the parking stands is missed by a lot only where every
+        layout misses it: with one untried (``lot.cap_layout_untried``) a
+        fail is a question."""
         got = policy.evaluate(name, observed, cap, is_maximum=is_maximum, jurisdiction=where)
         beyond = most is not None and (most > cap if is_maximum else most < cap)
         if got.verdict is Verdict.passes and beyond:
@@ -2852,6 +2870,10 @@ def _checks(
             )
         elif got.verdict is Verdict.fails and look and -got.slack <= look:
             got = dataclasses.replace(got, tolerance=float(look), verdict=Verdict.tolerated)
+        if got.verdict is Verdict.fails and lot.cap_layout_untried and name in PARKING_PLACE_CAPS:
+            unchecked.append(name)
+            unmeasured.add(PARKING_LAYOUT)
+            return
         out.append(got)
 
     if where == "or/washington/durham" and lot.durham_apron_clearance_ft is not None:
@@ -7123,6 +7145,7 @@ _MEASURED_FLAG: dict[str, str] = {
     FIRE_ROAD_UNCLEAR: "FIRE-ROAD-UNCLEAR",
     SITE_GRADE: "MEASURE-SITE-GRADE",
     COURT_UNDRIVEN: "MEASURE-COURT-TURNS",
+    PARKING_LAYOUT: "MEASURE-PARKING-LAYOUT",
     DRIVE_STREET: "MEASURE-DRIVE-STREET",
     SPRINGWATER_STRIP: "MEASURE-SPRINGWATER-STRIP",
     DRIVE_SETBACK_STREET: "MEASURE-DRIVE-SETBACK-STREET",

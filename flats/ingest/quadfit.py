@@ -18474,10 +18474,11 @@ def cap_layout_placed(
     wall, its drive straight off its end), put through the whole chain. A lot
     misses a cap only where every layout does (FOLLOWUPS 345).
 
-    The first layout that fails nothing and asks nothing ``s`` did not is
-    taken, else the first that fails nothing: it stands on a question of its
-    own, not on the cap. ``s`` where there is none: the caps are read on the
-    plan it has."""
+    The first GREEN layout is taken, or the first that asks nothing ``s`` did
+    not, else the first that fails nothing: it stands on a question of its
+    own, not on the cap. Where there is none ``s`` stays over its cap: a miss
+    where every layout listed was tried, else a question
+    (:attr:`flats.score.screen.LotFacts.cap_layout_untried`)."""
     if (
         s.facts is None
         or not _STRIP_PLACING.get()
@@ -18515,11 +18516,17 @@ def cap_layout_placed(
 
     held: Screened | None = None
     asked = tried = 0
-    for at, drawn in cap_layouts.plans(
-        s, _cap_streets(s), None if most is None else most + FRONT_TOL_FT, keep,
-        None if fitter is None else fitter.ground,
-    ):
+    front_max = None if most is None else most + FRONT_TOL_FT
+    ground = None if fitter is None else fitter.ground
+    found = cap_layouts.candidates(s, _cap_streets(s), front_max, ground)
+    whole = found.whole
+    if whole and s.lot.facts.corner and side_drive.rank_unread(s):
+        # The drive may owe another street than the one tried here.
+        every = tuple(line for street in _cap_streets(s) for line in street.lines)
+        whole = not cap_layouts.candidates(s, _cap_streets(s), front_max, ground, named=every).spots
+    for at, drawn in cap_layouts.plans(s, found.spots, keep):
         if asked >= CAP_DOORS_MAX or tried >= CAP_SCREENED_MAX:
+            whole = False
             break
         asked += 1
         clear = terrain is None or foundation_cap.clear_of(
@@ -18536,13 +18543,19 @@ def cap_layout_placed(
         if got is None:
             continue
         got = dataclasses.replace(got, fit=at.fit)
-        if clear and asks(got.signed) <= asks(s.signed):
+        if clear and (got.signed.triage is Triage.green or asks(got.signed) <= asks(s.signed)):
             return got
         held = held or got
     # A layout on a question of its own is better than a miss, not than the
     # question ``s`` stands on.
     over = bool(s.signed.binds) or (paving and _paving_clear(s, lot, s.drawing) is False)
-    return s if held is None or not over else held
+    if not over:
+        return s
+    if held is not None:
+        return held
+    return s if whole else _rescreened(
+        s, dataclasses.replace(s.facts, cap_layout_untried=True), policy=policy, relief=relief
+    )
 
 
 def kept_checked(
