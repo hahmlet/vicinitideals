@@ -1,0 +1,76 @@
+# Driveway spacing on state highways, OAR 734-051-4020 (FOLLOWUPS 343).
+#
+# Read by flats/ingest/state_highway.py. A driveway on a state highway keeps
+# the figure from the CENTRE of the nearest driveway or street on the same side, both ways:
+# "The spacing standards in Tables 3 through 6 apply to the distance measured
+# along the highway from the center of an existing or proposed private approach
+# to the center of the nearest existing private connection, proposed approach,
+# or public approach on the same side of the highway in both directions"
+# (or/oar.734-051-4020.txt#L172). No map holds driveways, so no figure here can
+# be shown met: a drive onto a state highway is YELLOW with
+# ACCESS-DRIVEWAY-SPACING (rulings.yaml 2026-12-23-state-highway-drive-yellow,
+# on Steph's 2026-11-09-busy-road-driveway-spacing-yellow). The figures say how
+# far the state asks, for the call to ODOT; no colour turns on which one it is.
+#
+# The rule's own text prints "Tables 3 through 10" as pictures the state's
+# publisher leaves out, so the figures are ODOT's, off its access-management
+# bulletin AM 13-02(B) of 08/24/2017, which prints Tables 3 to 6 of
+# "OAR 734-51-4020 (8)". The rule text held is oregon.public.law's.
+#
+# NOT READ, and only ever easier than the figure given: half of Tables 4-6 on a one-way
+# highway or one with a non-traversable median (#L178), a special
+# transportation area's 175 ft or mid-block (#L187), a facility plan's own
+# figure (#L184), and the waiver where a property has no other access (#L88).
+# Tables 7-10 (interchange areas) are not held: a lot in one is asked more.
+map: or/state-highways.geojson
+rule: "or/oar.734-051-4020.txt#L169-L172"
+quote: >-
+  Tables 3 and 6 are the standards for unclassified highways such as service
+  roads and frontage roads.
+# "If AADT is 5000 or less then use the selection criteria in Table 3."
+# "If AADT is greater than 5000 then use the criteria in one of the following Tables 4-6."
+low_volume_aadt: 5000
+low_volume_quote: "or/odot.am13-02b.spacing-tables.txt#L47,L78"
+# The tables' five speed rows, mph: 55 or higher; 50; 40 & 45; 30 & 35; 25 & lower.
+speed_at_least: [55, 50, 40, 30, 0]
+# The smallest figure any of the tables prints (Table 3, 25 mph and lower).
+least_ft: 150
+# Feet per speed row; null where the table prints a dash. An expressway takes
+# Tables 4-6 whatever its traffic (or/oar.734-051-4020.txt#L181).
+tables:
+  - table: 3
+    quote: "or/odot.am13-02b.spacing-tables.txt#L48-L70"
+    low_volume: true
+    classes: [Regional, District, Unclassified]
+    urban: [650, 425, 360, 250, 150]
+    rural: [650, 425, 360, 250, 150]
+  - table: 3
+    quote: "or/odot.am13-02b.spacing-tables.txt#L48-L70"
+    low_volume: true
+    classes: [Statewide]
+    urban: [1320, 1100, 360, 250, 150]
+    rural: [1320, 1100, 990, 770, 550]
+  - table: 4
+    quote: "or/odot.am13-02b.spacing-tables.txt#L79-L93"
+    low_volume: false
+    classes: [Statewide]
+    urban: [1320, 1100, 800, 500, 350]
+    rural: [1320, 1100, 990, 770, 550]
+    expressway_urban: [2640, 2640, 2640, null, null]
+    expressway_rural: [5280, 5280, 5280, null, null]
+  - table: 5
+    quote: "or/odot.am13-02b.spacing-tables.txt#L95-L108"
+    low_volume: false
+    classes: [Regional]
+    urban: [990, 830, 500, 350, 250]
+    rural: [990, 830, 750, 600, 450]
+    expressway_urban: [2640, 2640, 2640, null, null]
+    expressway_rural: [5280, 5280, 5280, null, null]
+  - table: 6
+    quote: "or/odot.am13-02b.spacing-tables.txt#L113-L126"
+    low_volume: false
+    classes: [District, Unclassified]
+    urban: [700, 550, 500, 350, 250]
+    rural: [700, 550, 500, 400, 400]
+    expressway_urban: [2640, 2640, 2640, null, null]
+    expressway_rural: [5280, 5280, 5280, null, null]

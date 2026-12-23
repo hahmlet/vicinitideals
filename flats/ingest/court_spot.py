@@ -118,6 +118,19 @@ def on_rear_alley(s: Any, drawn: dict[str, Any]) -> bool:
     return feed is not None and feed[0] == "rear alley" and q.court_end_source(here) is None
 
 
+def alley_way_in(s: Any) -> Callable[[Any, dict[str, Any]], bool] | None:
+    """The proof a spot for ``s``'s court is reached from its rear alley, no
+    farther from it than ``s``'s own; None where the court is not off one."""
+    if not off_rear_alley(s):
+        return None
+    near = alley_gap_ft(s, s.drawing) + AHEAD_TOL_FT
+
+    def way_in(at: Any, drawn: dict[str, Any]) -> bool:
+        return alley_gap_ft(at, drawn) <= near and on_rear_alley(at, drawn)
+
+    return way_in
+
+
 def _alley_lines(s: Any) -> Any:
     from shapely.geometry import MultiLineString
 
@@ -317,17 +330,10 @@ def court_yard_placed(
             return False
         return not end_ok or door_spot._court_end_clear(at, drawn)
 
-    way_in = None
-    if off_rear_alley(s):
-        near = alley_gap_ft(s, s.drawing) + AHEAD_TOL_FT
-
-        def way_in(at: Any, drawn: dict[str, Any]) -> bool:
-            return alley_gap_ft(at, drawn) <= near and on_rear_alley(at, drawn)
-
     moved = stood_elsewhere(
         s, lot, fitter, terrain, keep, rules=rules, policy=policy, relief=relief,
         step_deg=step_deg, roads=roads, side_fed=True, across=True,
-        way_in=way_in,
+        way_in=alley_way_in(s),
     )
     return s if moved is None else dataclasses.replace(moved, door_moved=True)
 
@@ -363,7 +369,11 @@ def court_spot_checked(
 #: the court's end meets what feeds it, and whether the drive stands where the
 #: driveway spacing clears. A plan stood elsewhere is read for both again.
 SPOT_READ = frozenset(
-    {"CLOSER_LOOK_COURT_END", "ACCESS-COURT-END", "DRIVEWAY_SPACING_UNREAD", "ACCESS-DRIVEWAY-SPACING-UNREAD"}
+    {
+        "CLOSER_LOOK_COURT_END", "ACCESS-COURT-END", "DRIVEWAY_SPACING_UNREAD", "ACCESS-DRIVEWAY-SPACING-UNREAD",
+        # A drive onto a state highway (flats.ingest.state_highway, FOLLOWUPS 343).
+        "STATE_HIGHWAY_DRIVEWAY", "ACCESS-DRIVEWAY-SPACING",
+    }
 )
 
 

@@ -10817,7 +10817,7 @@
   scope:
     county: multnomah
     city: portland
-    zones: [RM1, RM2, RM3, RM4, RX, CI1, CE]
+    zones: [RM1, RM2, RM3, RM4, RX, CI1, CE, CM1, CM2, CM3, CX]
   question: >-
     Portland's maximum front setback in the multi-dwelling zones (Table 120-4,
     held only on a transit street or in a Pedestrian District, PCC
@@ -10863,8 +10863,27 @@
     (slide, pull, and the window search within the maximum,
     quadfit.front_max_checked), which is not exhaustive: the rel26 move read
     found a place at the owed street on 38 of the lots it had turned RED, none
-    of them tried, which is why it is amended. The same drawn-plan rule still
-    fails CM2/CM3 corner misses, which this entry does not cover.
+    of them tried, which is why it is amended.
+    PART B (coordinator call 2026-12-22, FOLLOWUPS 323), two things. The
+    building is now stood at each owed street in turn
+    (quadfit.front_max_placed), up to 40 places a street on a lot of up to two
+    acres, and a place is taken only on its own drawing: within the maximum,
+    its drive proven, its steps clear, the hose and the ground read there. The
+    lot is GREEN where such a plan passes everything, RED where every place on
+    the list was tried and failed, and held where the list was not finished
+    (the flag says how many failed) or nothing could be tried. And the same
+    proof is asked wherever a code settles both the street and the measure
+    (front_max_place.settled), not in the zones first named alone: CM1, CM2,
+    CM3 and CX here (33.130.215.C, 33.130/33.130.215.txt#L74-L92: every street
+    of a corner lot, half the facade within the maximum), and by the same rule
+    Hillsboro's SCC-MM, SCR-MD, SCR-LD and SCR-V, Fairview's R-10 and RM,
+    Oregon City's C, MUC-2 and R-2, Tualatin's CC and Washington County's
+    transit-oriented zones. Left as they were, their street or measure not
+    settled: Molalla R-2 and R-3 (measured to a main door), Estacada D (a
+    share of the building, its two streets' distance unread), Forest Grove CC
+    and King City KTBB and KTTC where the lot has more than one street (none
+    is named), and any corner or through lot whose streets the map does not
+    rank.
   effect: >-
     Trial on the rel23 inputs (1 process on LXC 137, 2026-12-19) of the
     112 lead lots carrying MEASURE-FRONT-MAX-STREET (79 alone, 33 with the
@@ -10885,6 +10904,10 @@
     parking have room at the owed street and no drive was tried; and 6 it
     could not test. The rest stay RED: 26 on the maximum front setback,
     proven, and 21 on another check.
+    Part B, trial 2026-12-23 on 799 lots against rel28: of the lots RED before, 215 turn YELLOW and 2 GREEN; of
+    the YELLOW, 4 turn GREEN and 2 RED (1S1E16CC  -09400 RM1 and
+    1N1E33CD  -09000 RM4, every place at the street tried and failed); no
+    GREEN lot moves. All 6 GREEN drawings were read against the code.
   source: worker call 2026-12-19 (lane pdx-corner-reads, FOLLOWUPS 247(e)), for the coordinator to confirm
   encoded_in:
     - flats/config/jurisdictions/or/multnomah/portland.yaml
@@ -11452,6 +11475,35 @@
     - flats/geom/cemetery.py
     - flats/ingest/cemetery.py
     - flats/ingest/assign.py
+
+- id: 2026-12-23-state-highway-drive-yellow
+  kind: ruling
+  date: 2026-12-23
+  scope: {}
+  question: >-
+    A lot's driveway as drawn opens on a state highway. The state spaces a new
+    driveway there from the neighbours' driveways, which no map holds. What
+    colour is the lot, in a city whose own code asks nothing there?
+  ruling: >-
+    COORDINATOR CALL 2026-12-23, not a Steph ruling;
+    Steph may overrule. The same as a busy road's
+    (2026-11-09-busy-road-driveway-spacing-yellow, "Yellow with flag"): yellow,
+    call ODOT about access, never red on this. Asked of the drive drawn, not of
+    the lot: one whose drive is on another street or an alley is left alone.
+    The street is a state highway where ODOT's own inventory says the state
+    owns it, so a stretch handed to a city is not one.
+  effect: >-
+    A green whose every drawn drive meets the street on a state highway is held
+    on ACCESS-DRIVEWAY-SPACING (STATE_HIGHWAY_DRIVEWAY), with the state's
+    figure for that stretch (OAR 734-051-4020, at least 150 ft centre to
+    centre). No frontage is passed for its length: only one of 300 ft or more
+    could keep the spacing on its own land, and none of the greens held had it.
+  source: coordinator call 2026-12-23 (lane highway-341, FOLLOWUPS 343), ../vicinitideals-worktrees/hwy-driveway.findings.md
+  encoded_in:
+    - flats/ingest/state_highway.py
+    - flats/config/state_highways.yaml
+    - flats/config/areas/or/state-highways.geojson
+
 - id: 2026-12-23-corner-front-measured-street-line
   kind: ruling
   date: 2026-12-23
