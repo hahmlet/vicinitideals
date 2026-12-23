@@ -83,3 +83,5 @@ bond sizes up a little with it). The OM's $372,085 is before its $8,250 reserve,
 deal's way: the deal now reads $2,106 above it, because the statement takes its 5% vacancy on the
 full $574,020 before the loss to lease, while the deal takes 5% on the rent roll's rent and none
 on the difference line (other income is not reduced by vacancy).
+
+**12-23 live:** released (6ce2507d6); deals-list/portfolio returns checked on production by `tests/e2e/test_deals_list_irr.py` (passed). Open only: Steph may want 5% vacancy applied to the rent-difference line too (Ford Street then reads ~$1,700 above the OM instead of ~$2,100); offered, not asked as a blocker.
