@@ -118,7 +118,7 @@ class Found:
     placement there is on its steps: False where more than
     :data:`DRIVES_MAX` were, and where nothing could be laid out at all (an
     alley's court, a turn nobody saw a car make, a street the code does not
-    name)."""
+    name, a city that spaces its drives and no distances measured)."""
 
     spots: tuple[Spot, ...] = ()
     whole: bool = True
@@ -198,6 +198,8 @@ def candidates(
     ring = (s.drawing or {}).get("building")
     found = courts(s)
     if env is None or env.is_empty or not ring or not streets or not found or s.lot.lot_geom is None:
+        return Found(whole=False)
+    if side_drive.Site(s).spaced and not s.lot.driveway_spacing_at:
         return Found(whole=False)
     env = env if env.is_valid else env.buffer(0)
     # The ground the court of the plan already drawn takes is ground it may.
