@@ -166,6 +166,8 @@ def test_a_code_copy_removed_during_a_screen_is_no_proof(tmp_path, monkeypatch):
     proof.screen_all("sha", tmp_path / "out", ["a", "b", "c"], "2026-12-23", proof.Inputs(), **ask)
     assert sorted(pd.read_parquet(tmp_path / "out" / "lots.parquet")["TLID"]) == ["a", "b", "c"]
     assert sorted(p.name for p in tmp_path.iterdir()) == ["out", "wt"]
+    with pytest.raises(proof.NoProof):  # no list is the whole county to the screen
+        proof.screen_all("sha", tmp_path / "out0", [], "2026-12-23", proof.Inputs(), **ask)
     taken.append(True)
     with pytest.raises(proof.NoProof):
         proof.screen_all("sha", tmp_path / "out2", ["a"], "2026-12-23", proof.Inputs(), **ask)

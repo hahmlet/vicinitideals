@@ -303,6 +303,8 @@ def screen_all(name: str, out: Path, lots: Sequence[str], law: str, inputs: Inpu
     """Screen ``lots`` with the commit ``name`` in as many turns as the cap asks, and join the answers in ``out``."""
     import pandas as pd
 
+    if not lots:
+        raise NoProof("no lots to screen: an empty list would screen the whole county")
     parts = parts_of(lots)
     done = [out.with_name(f"{out.name}.{i}of{len(parts)}") for i in range(1, len(parts) + 1)]
     for at, listed in zip(done, parts):
