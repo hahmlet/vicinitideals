@@ -172,6 +172,12 @@ def test_streets_too_far_to_front_read_nothing() -> None:
     assert rank_around(KNUCKLE, _map(PORTLAND, [(far, 1500)], [(far, 0)])) is None
 
 
+def test_a_line_running_on_past_its_streets_end_is_not_read_here() -> None:
+    street = LineString(((X0 - 300, Y0 - 15), (X0 + 35, Y0 - 15)))
+    line = (X0, Y0, X0 + 80, Y0)
+    assert rank_around(line, _map(PORTLAND, [(street, 1500)], [(street, 0)])) is None
+
+
 def test_a_meeting_near_the_knuckle_not_placed_holds_it() -> None:
     chain = [Edge(*KNUCKLE, 56.57, 45.0, EdgeClass.front)]
     side = LineString(((X0 - 40, Y0 + 50), (X0 - 40, Y0 - 300)))

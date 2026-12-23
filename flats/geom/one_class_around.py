@@ -10,7 +10,8 @@ is, that is its class (FOLLOWUPS 327).
 Everything here refuses on doubt. The lot line reads only where a public
 street the map gives a class to is within reach of every point of it, and no
 street of any other class, no private road, no unimproved street and no street
-the map does not read lies within :data:`AROUND_FT` of any of it.
+the map does not read lies within :data:`AROUND_FT` of any of it. A line beside
+a street for only part of its length is not read here.
 """
 
 from __future__ import annotations
@@ -52,15 +53,21 @@ def rank_around(edge: Sequence[float], cmap: ClassMap) -> int | None:
     that one rank; None on any doubt (see the module)."""
     from shapely.geometry import LineString
 
-    from flats.geom.corridor import _along
+    from flats.geom.corridor import _along, fronts_of
 
     if cmap.by_name or not cmap.types:
         return None
     got = _samples(edge)
     if got is None:
         return None
-    points, _ = got
+    points, own = got
     x1, y1, x2, y2 = (float(v) for v in edge[:4])
+    # Beside a street for part of its length and past its end for the rest:
+    # not a line turned from the streets, and a drive could be placed on the
+    # part no street reaches (driveway_spacing.end_run, partial_reading).
+    fronts = fronts_of((x1, y1, x2, y2), points, own, cmap.streets)
+    if None in fronts and any(s is not None for s in fronts):
+        return None
     segment = LineString(((x1, y1), (x2, y2)))
     streets = cmap.streets.near(segment, AROUND_FT)
     if not streets or any(cmap.types[s] not in SURFACE_TYPES for s in streets):
