@@ -1,0 +1,211 @@
+"""A plan held on two or more readings of its spot at once, stood where all of
+them clear together (FOLLOWUPS 325, :mod:`flats.ingest.all_holds`).
+
+Covered: which answers are searched; that a spot is asked every hold at once;
+that a lot whose holds each clear alone, but not both on one plan, stays
+YELLOW; what an answer must be to win. The search over real lots is the 137
+trial's (hand-off multi-hold-325).
+"""
+
+from __future__ import annotations
+
+import contextlib
+import dataclasses
+
+import pytest
+import shapely
+
+from flats.designs.model import Orientation
+from flats.geom import driveway_spacing as ds
+from flats.ingest import all_holds, court_spot, quadfit, wall_openings
+from flats.ingest import drive_elsewhere as de
+from flats.score import flags as flag_plan
+from flats.tests.test_drive_spot import FRONT, _box, corpus, policies  # noqa: F401
+from flats.tests.test_drive_spot import _plan as drive_spot_plan
+
+pytestmark = pytest.mark.unit
+
+#: The whole front clear, an intersection at its west end needing 60 ft: a
+#: lane at 78 ft along it stands, one at 10 ft does not.
+AT = (((FRONT,), ds.CLEAR, ((0.0, 60.0),), None),)
+OFF, ON = 10, 78
+BEHIND = shapely.box(10, 65, 90, 110)
+AHEAD = shapely.box(10, 1, 90, 15)
+CODES = {"DRIVE": quadfit.DRIVE_SPOT, "COURT": court_spot.COURT_FLAG}
+
+
+def _plan(corpus, policies, lane_x, court=BEHIND, through=False):  # noqa: F811
+    s = drive_spot_plan(corpus, policies, lane_x=lane_x, at=AT)
+    lot = dataclasses.replace(s.lot, observed={**s.lot.observed, "through_lot": through})
+    return dataclasses.replace(s, lot=lot, screened_on=None, drawing={**s.drawing, "court": _box(court)})
+
+
+def _held(s, *codes):
+    """``s`` YELLOW on ``codes``."""
+    flags = tuple(flag_plan.Flag(c, flag_plan.LOT, c) for c in codes)
+
+    def ask(x):
+        return dataclasses.replace(x, flags=(*x.flags, *flags))
+
+    return dataclasses.replace(s, screening=ask(s.screening), signed=ask(s.signed))
+
+
+def _by(**kw):
+    how = dict(every=lambda s, lot: all_holds.spot_clear(s), end=lambda s, lot: True)
+    return de.DriveTry(missed=quadfit.drive_spot_missed, ranks=quadfit.street_line_ranks, **{**how, **kw})
+
+
+def _replaced(first, run, lot=None):
+    lot = lot or first.lot
+    return de.replaced(
+        lot, [first], by=_by(), run=run, fronts=lambda x: (), fronting=lambda w: contextlib.nullcontext(),
+        search=all_holds.SEARCH,
+    )[0]
+
+
+@pytest.fixture
+def sound(monkeypatch):
+    """The way in's own measures are tested with the court's search; here only
+    the front yard."""
+    monkeypatch.setattr(court_spot, "sound", lambda first, s, lot: court_spot.clear_of_front_yard(s))
+
+
+# --- which answers are searched ----------------------------------------------
+
+
+def test_only_two_or_more_readings_of_the_spot_are_searched(corpus, policies) -> None:  # noqa: F811
+    s = _plan(corpus, policies, OFF, AHEAD)
+    both = _held(s, *CODES.values())
+    assert all_holds.may_clear(both, both.lot)
+    assert not all_holds.may_clear(s, s.lot)  # GREEN
+    for code in CODES.values():
+        one = _held(s, code)
+        assert not all_holds.may_clear(one, one.lot)
+    # A third hold no spot answers.
+    more = _held(both, "PARKING-STRIP-UNCONFIRMED")
+    assert not all_holds.may_clear(more, more.lot)
+    undrawn = dataclasses.replace(both, drawing={**both.drawing, "fits": False})
+    assert not all_holds.may_clear(undrawn, undrawn.lot)
+    bind = flag_plan.Bind("FRONT_MAX", 1.0, 0.0, -1.0, source="x")
+    bound = dataclasses.replace(both, screening=dataclasses.replace(both.screening, binds=(bind,)))
+    assert not all_holds.may_clear(bound, bound.lot)
+
+
+def test_a_through_lot_held_on_its_court_is_left_alone(corpus, policies) -> None:  # noqa: F811
+    for through in (True, None):
+        s = _held(_plan(corpus, policies, OFF, AHEAD, through=through), *CODES.values())
+        assert not all_holds.may_clear(s, s.lot)
+        doors = _held(_plan(corpus, policies, OFF, through=through), quadfit.DRIVE_SPOT, "ENTRANCE-DRAWN")
+        assert all_holds.may_clear(doors, doors.lot)
+
+
+# --- what a spot is asked ----------------------------------------------------
+
+
+def test_a_spot_is_asked_for_every_hold_at_once(corpus, policies, monkeypatch) -> None:  # noqa: F811
+    s = _plan(corpus, policies, OFF, AHEAD)
+    good = _plan(corpus, policies, ON, BEHIND)
+    drive_only, court_only = _plan(corpus, policies, ON, AHEAD), _plan(corpus, policies, OFF, BEHIND)
+    asked = []
+
+    def search(offers):
+        def stood(at, lot, fitter, terrain, keep, *, take, **k):
+            assert k["side_fed"] and k["across"] and k["verify_max"] == all_holds.VERIFY_MAX
+            keep = de.keeping(keep, at, lot)
+            for spot in offers:
+                asked.append(keep(at, spot.drawing) and take(spot))
+                if asked[-1]:
+                    return spot
+            return None
+
+        return stood
+
+    how = dict(rules=None, policy=None, relief=None, step_deg=5.0, roads=None)
+    lot = de.asked(s.lot, _by())
+    monkeypatch.setattr(de, "mirrored", lambda s, fitter: None)
+    monkeypatch.setattr(wall_openings, "stood_elsewhere", search([drive_only, court_only, good]))
+    got = all_holds.spot_checked(s, lot, object(), None, **how)
+    assert asked == [False, False, True]
+    assert got.drawing is good.drawing and got.door_moved is True
+    # Each hold clears at one of the spots, no spot clears both: not moved.
+    monkeypatch.setattr(wall_openings, "stood_elsewhere", search([drive_only, court_only]))
+    assert all_holds.spot_checked(s, lot, object(), None, **how) is s
+    # A spot the checks at the end hold, or whose doors' steps do not clear.
+    monkeypatch.setattr(wall_openings, "stood_elsewhere", search([good]))
+    ends = de.asked(s.lot, _by(end=lambda s, lot: False))
+    assert all_holds.spot_checked(s, ends, object(), None, **how) is s
+    steps = de.asked(s.lot, _by(doors=lambda s, terrain: lambda at: False))
+    assert all_holds.spot_checked(s, steps, object(), object(), **how) is s
+    # A plan clear where it stands, and any lot that does not ask, stay.
+    asked.clear()
+    assert all_holds.spot_checked(good, lot, object(), None, **how) is good
+    assert all_holds.spot_checked(s, s.lot, object(), None, **how) is s
+    drive = de.DriveTry(missed=quadfit.drive_spot_missed, ranks=quadfit.street_line_ranks)
+    assert all_holds.spot_checked(s, de.asked(s.lot, drive), object(), None, **how) is s
+    # And the drive's own search leaves this one's lots to it.
+    assert de.spot_checked(s, lot, object(), None, **how) is s
+    assert not asked
+
+
+def test_the_end_reading_passes_over_what_its_spot_still_holds(corpus, policies) -> None:  # noqa: F811
+    s = _plan(corpus, policies, ON)
+    assert all_holds.end_clear(s)
+    assert not all_holds.end_clear(_held(s, "SLOPE-GRADE"))
+    # What no spot decides is the whole screen's to answer.
+    assert all_holds.end_clear(_held(s, "PARKING-STRIP-UNCONFIRMED"))
+
+
+# --- what wins ----------------------------------------------------------------
+
+
+def test_each_hold_alone_cleared_but_not_both_stays_yellow(corpus, policies, sound) -> None:  # noqa: F811
+    first = _held(_plan(corpus, policies, OFF, AHEAD), *CODES.values())
+    # Its court clear, its drive still off the stretch: GREEN by colour or
+    # not, the drive does not stand.
+    drive_off = _plan(corpus, policies, OFF, BEHIND)
+    # Its drive standing, its court still in the front yard.
+    court_ahead = _plan(corpus, policies, ON, AHEAD)
+    for half, code in ((drive_off, "DRIVE"), (court_ahead, "COURT")):
+        assert _replaced(first, lambda here, design: half) is first
+        assert _replaced(first, lambda here, design: _held(half, CODES[code])) is first
+    # Offered in turn, the two never add up to one plan.
+    offers = iter([drive_off, court_ahead])
+    assert _replaced(first, lambda here, design: next(offers, None)) is first
+    assert first.signed.colour is flag_plan.Colour.yellow
+
+
+def test_one_plan_clear_of_both_wins(corpus, policies, sound) -> None:  # noqa: F811
+    first = _held(_plan(corpus, policies, OFF, AHEAD), *CODES.values())
+    good = _plan(corpus, policies, ON, BEHIND)
+    got = _replaced(first, lambda here, design: dataclasses.replace(good, lot=here, screened_on=here))
+    assert got.signed.colour is flag_plan.Colour.green and got.drawing == good.drawing
+    facts = got.foundation[all_holds.KEY]
+    assert facts["way"] == "stood elsewhere" and set(CODES.values()) <= set(facts["first_held"])
+    assert got.lot.drive_try is None and got.screened_on.drive_try is None
+
+
+def test_a_plan_left_on_any_other_hold_does_not_win(corpus, policies, sound) -> None:  # noqa: F811
+    first = _held(_plan(corpus, policies, OFF, AHEAD), *CODES.values())
+    good = _plan(corpus, policies, ON, BEHIND)
+    assert _replaced(first, lambda here, design: _held(good, "SLOPE-GRADE")) is first
+    assert _replaced(first, lambda here, design: _held(good, "PARKING-STRIP-UNCONFIRMED")) is first
+    assert _replaced(first, lambda here, design: None) is first
+
+
+def test_the_way_in_must_be_sound(corpus, policies, monkeypatch) -> None:  # noqa: F811
+    first = _held(_plan(corpus, policies, OFF, AHEAD), *CODES.values())
+    good = _plan(corpus, policies, ON, BEHIND)
+    monkeypatch.setattr(court_spot, "sound", lambda first, s, lot: False)
+    assert _replaced(first, lambda here, design: good) is first
+
+
+def test_the_building_turned_round_is_tried_second(corpus, policies, monkeypatch) -> None:  # noqa: F811
+    from flats.ingest import turned
+
+    s = _held(_plan(corpus, policies, OFF, AHEAD), *CODES.values())
+    monkeypatch.setattr(turned, "other_way", lambda s: Orientation.depth_facing)
+    tried = all_holds.ways(s, (90.0, 0.0))
+    assert [w[2] for w in tried[:2]] == [None, Orientation.depth_facing]
+    assert len(tried) <= all_holds.WAYS_MAX
+    monkeypatch.setattr(turned, "other_way", lambda s: None)
+    assert all_holds.ways(s, ()) == de._ways(s, ())
