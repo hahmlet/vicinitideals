@@ -20,6 +20,7 @@ from __future__ import annotations
 import dataclasses
 import random
 
+import numpy as np
 import pytest
 
 shapely = pytest.importorskip("shapely")
@@ -367,3 +368,39 @@ def test_the_drive_proven_is_the_one_drawing_every_way_out_finds(plan) -> None:
             proven, lost = proven + (want is not None), lost + (want is None)
             moved += want is not None and s.lot.carve is not None
     assert proven > 20 and lost > 20 and moved > 5
+
+
+def test_many_mouths_are_read_as_each_alone_is() -> None:
+    """:func:`flats.geom.driveway_spacing.spots_clear`: on each frontage, off
+    them all, at the corner two share, by a hair of the distance asked."""
+    each = (
+        ((WEST,), ds.CLEAR, ((20.0, 30.0), (150.0, 40.0))),
+        ((SOUTH,), ds.CLEAR, None),
+        (((100.0, 0.0, 100.0, 60.0), (100.0, 60.0, 104.0, 150.0)), ds.CLEAR, ((0.0, 50.0),)),
+        (((0.0, 150.0, 104.0, 150.0),), "blocked", ()),
+        ((), ds.CLEAR, ()),
+    )
+
+    def alone(x, y, width):
+        """As it was written until 2026-12-22."""
+        best = None
+        for got in each:
+            if not got[0]:
+                continue
+            path = shapely.LineString([got[0][0][:2], *(line[2:] for line in got[0])])
+            off = path.distance(shapely.Point(x, y))
+            if best is None or off < best[0]:
+                best = (off, got, path)
+        if best[0] > ds.SPOT_LINE_FT or best[1][1] != ds.CLEAR or best[1][2] is None:
+            return False
+        here = best[2].project(shapely.Point(x, y))
+        return all(abs(here - at) - width / 2.0 >= feet - 1e-6 for at, feet in best[1][2])
+
+    rng = random.Random(7)
+    spots = [(0.0, 0.0, 12.0), (0.0, 94.0, 12.0), (0.0, 93.999, 12.0), (100.0, 0.0, 12.0), (50.0, 50.0, 12.0)]
+    spots += [(rng.choice([0.0, 1.9, 2.1, 100.0, 101.0]), rng.uniform(-5, 155), rng.uniform(8, 24)) for _ in range(400)]
+    want = [alone(*spot) for spot in spots]
+    assert 40 < sum(want) < 360
+    got = ds.spots_clear(each, shapely.points([s[:2] for s in spots]), np.array([s[2] for s in spots]))
+    assert got.tolist() == want
+    assert [ds.spot_clear(each, s[:2], s[2]) for s in spots] == want

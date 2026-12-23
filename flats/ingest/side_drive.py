@@ -45,6 +45,7 @@ import math
 from collections.abc import Sequence
 from typing import Any
 
+import numpy as np
 import shapely
 from shapely import affinity
 from shapely.geometry import LineString, MultiLineString, Point, Polygon, box
@@ -247,12 +248,39 @@ class Site:
         return [g for g in (self.s.lot.carve, self.s.lot.steep) if g is not None and not g.is_empty]
 
 
+def _first_sound(ways: Sequence[_Way], site: Site, building: Any, width: float, world: Any) -> Any | None:
+    """The drive down the first of ``ways`` that is sound (module docstring),
+    in the lot's own coordinates (``world``), or None."""
+    from flats.geom import driveway_spacing
+
+    if not ways:
+        return None
+    # The mouth is asked about first: it rules out the most, for the least.
+    # Every way is as wide, so every mouth has as many points.
+    left = np.arange(len(ways))
+    mouths = shapely.get_parts(world(shapely.multilinestrings(shapely.linestrings([w.mouth for w in ways]))))
+    for street, line in zip(site.streets, site.lines):
+        others = np.array([ways[i].street is not street for i in left], dtype=bool)
+        left = left[~(others & (shapely.distance(mouths[left], line) < CORNER_CLEAR_FT))]
+    if site.spaced:
+        mids = shapely.line_interpolate_point(mouths[left], 0.5, normalized=True)
+        left = left[driveway_spacing.spots_clear(site.s.lot.driveway_spacing_at, mids, shapely.length(mouths[left]))]
+    if not len(left):
+        return None
+    rings = [[(w.end, w.start), *w.mouth, (w.end, w.start + width)] for w in (ways[i] for i in left)]
+    drives = shapely.get_parts(world(shapely.multipolygons(shapely.polygons(rings))))
+    # The court's end stands on the line itself: no drive to draw.
+    drives = drives[shapely.is_valid(drives) & (shapely.area(drives) >= 1.0)]
+    drives = drives[shapely.covers(site.land, drives)]
+    for ground in (building, *site.barred):
+        drives = drives[shapely.area(shapely.intersection(drives, ground)) <= GRAZE_SQFT]
+    return drives[0] if len(drives) else None
+
+
 def proved(s: Any, drawn: dict[str, Any] | None, site: Site | None = None) -> dict[str, Any] | None:
     """``drawn`` with its drive, or None where none is proven (module
     docstring). Of the drives found, the shortest. ``site`` is ``s``'s own,
     from a caller that asks of many spots."""
-    from flats.geom import driveway_spacing
-
     if not drawn or not drawn.get("fits") or drawn.get("tight"):
         return None
     ring, parked = drawn.get("building"), drawn.get("court")
@@ -298,29 +326,12 @@ def proved(s: Any, drawn: dict[str, Any] | None, site: Site | None = None) -> di
                 if got is not None:
                     ways.append(got)
 
-    def sound(way: _Way) -> Any | None:
-        drive = world(Polygon([(way.end, way.start), *way.mouth, (way.end, way.start + width)]))
-        if drive.is_empty or not drive.is_valid or drive.area < 1.0:
-            # The court's end stands on the line itself: no drive to draw.
-            return None
-        if not site.land.covers(drive):
-            return None
-        if drive.intersection(building).area > GRAZE_SQFT:
-            return None
-        if any(drive.intersection(g).area > GRAZE_SQFT for g in site.barred):
-            return None
-        mouth = world(LineString(way.mouth))
-        others = [x for street, x in zip(streets, site.lines) if street is not way.street]
-        if any(mouth.distance(x) < CORNER_CLEAR_FT for x in others):
-            return None
-        if site.spaced:
-            mid = mouth.interpolate(0.5, normalized=True)
-            if not driveway_spacing.spot_clear(s.lot.driveway_spacing_at, (mid.x, mid.y), mouth.length):
-                return None
-        return drive
-
+    # The shortest alone, then the rest at once: where one is sound it is
+    # mostly the first, and where none is they are all asked about.
     ways.sort(key=lambda way: way.length)
-    best = next((drive for way in ways if (drive := sound(way)) is not None), None)
+    best = _first_sound(ways[:1], site, building, width, world)
+    if best is None:
+        best = _first_sound(ways[1:], site, building, width, world)
     if best is None or best.distance(site.every_line) > LINE_FT:
         return None
     out = dict(drawn)

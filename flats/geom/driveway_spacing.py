@@ -178,6 +178,7 @@ from dataclasses import dataclass, field, replace
 from pathlib import Path
 from typing import Any, Mapping, Sequence
 
+import numpy as np
 import yaml
 
 from flats.geom.corridor import FRONT_REACH_FT
@@ -2552,25 +2553,39 @@ def spot_clear(each: Sequence[FrontageAt], at: tuple[float, float], width_ft: fl
     lets the drive use among them, :func:`read_lot`), and the drive stands
     off each of its intersections. False where that frontage was not read.
     The relief at the top of a "T" is not taken: stricter, never laxer."""
-    from shapely.geometry import LineString, Point
+    import shapely
 
-    best: tuple[float, FrontageAt, Any] | None = None
-    for got in each:
-        lines = got[0]
-        if not lines:
+    return bool(spots_clear(each, shapely.points([at]), np.array([width_ft]))[0])
+
+
+def spots_clear(each: Sequence[FrontageAt], at: np.ndarray, width_ft: np.ndarray) -> np.ndarray:
+    """:func:`spot_clear` of many drives: one of ``width_ft`` centred at each
+    of the points ``at``."""
+    import shapely
+
+    clear = np.zeros(len(at), dtype=bool)
+    read = [got for got in each if got[0]]
+    if not read or not len(at):
+        return clear
+    paths = [
+        shapely.linestrings([(lines[0][0], lines[0][1]), *((x2, y2) for _, _, x2, y2 in lines)])
+        for lines, *_ in read
+    ]
+    off = np.stack([shapely.distance(path, at) for path in paths])
+    # The frontage it lies on: of two as near, the first.
+    own = np.argmin(off, axis=0)
+    on = ~(off[own, np.arange(len(at))] > SPOT_LINE_FT)
+    for i, (path, got) in enumerate(zip(paths, read)):
+        answer, needs = got[1], got[2]
+        if answer != CLEAR or needs is None:
             continue
-        path = LineString([(lines[0][0], lines[0][1]), *((x2, y2) for _, _, x2, y2 in lines)])
-        off = path.distance(Point(at))
-        if best is None or off < best[0]:
-            best = (off, got, path)
-    if best is None or best[0] > SPOT_LINE_FT:
-        return False
-    _, got, path = best
-    answer, needs = got[1], got[2]
-    if answer != CLEAR or needs is None:
-        return False
-    here = path.project(Point(at))
-    return all(abs(here - station) - width_ft / 2.0 >= feet - 1e-6 for station, feet in needs)
+        here = np.nonzero(on & (own == i))[0]
+        along = shapely.line_locate_point(path, at[here])
+        fine = np.ones(len(here), dtype=bool)
+        for station, feet in needs:
+            fine &= np.abs(along - station) - width_ft[here] / 2.0 >= feet - 1e-6
+        clear[here] = fine
+    return clear
 
 
 #: Drafting slack on a drive's width where its mouth must lie on a read
@@ -3287,7 +3302,6 @@ def t_top_half(chain: Sequence[Edge], junction: Any, network: StreetNetwork | No
     """
     if network is None or widths is None or network.tree is None or not junction.others:
         return None
-    import numpy as np
     import shapely
     from shapely.geometry import Point
 
