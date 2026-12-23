@@ -208,6 +208,88 @@ def test_no_green_shows_more_parking_in_the_front_yard_than_the_cap(corpus) -> N
         assert check(s.signed, "parking_frontage_width").verdict is Verdict.passes, width
 
 
+# --- a one-street plan over the cap where the fit first puts it ------------------
+
+
+def _policies():
+    from flats.score import relief, slack
+
+    return {"policy": slack.load_policy(), "relief": relief.load_policy()}
+
+
+def _over_the_cap(corpus):  # noqa: F811
+    """The plan of :func:`_one_street`, court behind, whose first placement
+    faced the street with 46 ft of parking: RED on the cap."""
+    s = _one_street(corpus, 140.0, 200.0)
+    facts = dataclasses.replace(
+        s.facts, parking_frontage_share_pct=74.0, parking_frontage_run_ft=46.0,
+        parking_frontage_share_most_pct=79.0, parking_frontage_run_most_ft=47.0,
+    )
+    over = q._rescreened(s, facts, **_policies())
+    assert q._frontage_missed(over.signed)
+    return over
+
+
+def _court_to_the_street() -> dict:
+    x0, y0 = OREGON_CITY
+    return _drawing(
+        shapely.box(x0 + 10, y0 + 30, x0 + 35, y0 + 110), shapely.box(x0 + 35, y0 + 17, x0 + 82, y0 + 57)
+    )
+
+
+def test_a_one_street_cap_miss_waits_for_the_drawing_kept(corpus) -> None:  # noqa: F811
+    """1N3E36DA -04200 (Troutdale LDR-1): the L turned court first took 74
+    percent of its one street and was dropped RED, with no other spot tried,
+    where the L stood court behind faces the street with none."""
+    over = _over_the_cap(corpus)
+    waiting = q.cap_deferred(over, **_policies())
+    assert waiting.cap_first == (74.0, 46.0, 79.0, 47.0)
+    assert not q._frontage_missed(waiting.signed)
+    # The drawing kept stands its court behind the building: read on it.
+    behind = q.cap_settled(waiting, **_policies())
+    assert behind.cap_first is None
+    assert behind.facts.parking_frontage_run_most_ft == pytest.approx(0.0)
+    assert not q._frontage_missed(behind.signed)
+    # Kept court to the street, it is over the cap as before.
+    facing = q.cap_settled(dataclasses.replace(waiting, drawing=_court_to_the_street()), **_policies())
+    assert facing.cap_first is None and q._frontage_missed(facing.signed)
+
+
+@pytest.mark.parametrize("drawing", [None, {"fits": False}])
+def test_a_cap_left_waiting_is_never_passed_unread(corpus, drawing) -> None:  # noqa: F811
+    waiting = dataclasses.replace(q.cap_deferred(_over_the_cap(corpus), **_policies()), drawing=drawing)
+    got = q.frontage_placed(
+        waiting, waiting.lot, None, None, rules=corpus, step_deg=30.0, roads=None, **_policies()
+    )
+    assert got.cap_first is None
+    assert got.facts.parking_frontage_share_pct == 74.0
+    assert q._frontage_missed(got.signed)
+
+
+def test_a_plan_that_waited_is_stood_elsewhere(corpus, monkeypatch) -> None:  # noqa: F811
+    from flats.ingest import wall_openings
+
+    asked = []
+    monkeypatch.setattr(wall_openings, "stood_elsewhere", lambda s, *a, **k: asked.append(s))
+    over = dataclasses.replace(_over_the_cap(corpus), drawing=_court_to_the_street())
+    how = dict(rules=corpus, step_deg=30.0, roads=None, **_policies())
+    fitter = SimpleNamespace()
+    # One that did not wait had its tries at the fit.
+    q.frontage_placed(over, over.lot, fitter, None, **how)
+    assert not asked
+    got = q.frontage_placed(q.cap_deferred(over, **_policies()), over.lot, fitter, None, **how)
+    assert len(asked) == 1 and q._frontage_missed(got.signed)
+
+
+def test_a_lot_on_two_streets_does_not_wait(corpus) -> None:  # noqa: F811
+    s = _over_the_cap(corpus)
+    x0, y0 = OREGON_CITY
+    two = _screen(corpus, "oregon_city", "R-5", (x0, y0), 140.0, 200.0, "through")
+    assert len(q.street_chains(two.street_edges)) == 2
+    s = dataclasses.replace(s, street_edges=two.street_edges)
+    assert q.cap_deferred(s, **_policies()) is s
+
+
 # --- the drive drawn where it was passed -----------------------------------------
 
 

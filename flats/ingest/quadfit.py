@@ -6003,6 +6003,11 @@ class Screened:
     #: to slide would give it (FOLLOWUPS 319): searched once more for a spot
     #: that keeps the gap and its doors (:mod:`flats.ingest.passing_plan`).
     gap_undrawn: bool = False
+    #: The parking's share and run of a street frontage where the fit first
+    #: put a one-street lot's plan over the zone's cap (:func:`cap_deferred`), the check
+    #: waiting for the drawing kept (:func:`cap_settled`); None on every
+    #: other plan and once it is settled.
+    cap_first: tuple[float | None, float | None, float | None, float | None] | None = None
     #: Whether :mod:`flats.ingest.door_spot` stood this plan elsewhere (its
     #: doors toward a street, or its side-street court's end to the street).
     #: :func:`foundation_checked` then also reads the plan as first drawn,
@@ -7664,6 +7669,7 @@ def _screen_aisle(
             )
             if turned is not None and _shown(turned) < _shown(chosen):
                 chosen = turned
+        chosen = cap_deferred(chosen, policy=policy, relief=relief)
     return chosen, whole
 
 
@@ -17770,6 +17776,55 @@ def _rescreened(s: Screened, facts: LotFacts, *, policy: SlackPolicy, relief: Re
     return dataclasses.replace(s, screening=result, signed=shadow, facts=facts)
 
 
+def cap_deferred(s: Screened, *, policy: SlackPolicy, relief: ReliefPolicy) -> Screened:
+    """``s``, a plan on a one-street lot over a parking-frontage cap where the
+    fit first puts it, with that check left for the drawing kept
+    (:func:`cap_settled`).
+
+    Such a lot was answered 0 unmeasured until its first placement was read
+    (:func:`parking_frontage`). Read RED there, no other spot was ever tried:
+    the steps after it (the hose's, :func:`fire_checked`) stand only a plan
+    that passes everything else, and an L or a parallel court was dropped for
+    the rectangle's miss (Troutdale 1N3E36DA  -04200: the L turned court first
+    takes 74 percent of its 42 ft of street; stood court behind, where the
+    hose reaches it too, it is under the half). A cap miss is RED only where
+    no placement passes (FOLLOWUPS 189 F4, 319)."""
+    streets = getattr(s, "street_edges", None) or s.lot.edges
+    if (
+        streets is None
+        or len(street_chains(streets)) > 1
+        or s.facts is None
+        or s.facts.parking_frontage_share_pct is None
+        or not _frontage_missed(s.signed)
+    ):
+        return s
+    first = tuple(getattr(s.facts, name) for name in _CAP_FACTS)
+    waiting = dataclasses.replace(s.facts, **dict.fromkeys(_CAP_FACTS, 0.0))
+    return dataclasses.replace(_rescreened(s, waiting, policy=policy, relief=relief), cap_first=first)
+
+
+#: The facts of :func:`parking_frontage`, in its order.
+_CAP_FACTS = (
+    "parking_frontage_share_pct",
+    "parking_frontage_run_ft",
+    "parking_frontage_share_most_pct",
+    "parking_frontage_run_most_ft",
+)
+
+
+def cap_settled(s: Screened, *, policy: SlackPolicy, relief: ReliefPolicy) -> Screened:
+    """``s`` with the check :func:`cap_deferred` left waiting read on the
+    drawing it now has; on its first placement's own figures where the drawing
+    gives none. Never left at the 0 it waited on."""
+    if s.cap_first is None or s.facts is None:
+        return s
+    first = dataclasses.replace(s.facts, **dict(zip(_CAP_FACTS, s.cap_first)))
+    facts = first if _kept_rows(s) is None else kept_facts(s)
+    if facts.parking_frontage_share_pct is None:
+        facts = first
+    return dataclasses.replace(_rescreened(s, facts, policy=policy, relief=relief), cap_first=None)
+
+
 def _kept_rows(s: Screened) -> tuple[kept_plan.KeptPlan, tuple[Any, ...], bool] | None:
     """``s``'s drawing read back as its shapes (:mod:`flats.fit.kept_plan`),
     the ways its row of stalls may stand in the court drawn, and whether that
@@ -18030,17 +18085,23 @@ def frontage_placed(
     it the plan reads the colour the cap gives."""
     if s.facts is None or s.facts.parking_frontage_share_pct is None:
         return s
+    waited = s.cap_first is not None
+    s = cap_settled(s, policy=policy, relief=relief)
     facts = kept_facts(s)
-    missed = _frontage_missed(s.signed) or (
-        _frontage_missed(s.signed, CheckVerdict.tolerated)
-        and not _one_front_yard(getattr(s, "street_edges", None) or s.lot.edges, s.rules)
+    missed = not waited and (
+        _frontage_missed(s.signed)
+        or (
+            _frontage_missed(s.signed, CheckVerdict.tolerated)
+            and not _one_front_yard(getattr(s, "street_edges", None) or s.lot.edges, s.rules)
+        )
     )
     if facts != s.facts:
         s = _rescreened(s, facts, policy=policy, relief=relief)
     # A plan already over the cap where the fit first put it, or unanswered
     # there, had its tries (:func:`_screen_aisle`): no search is run for it
     # again. Of a one-street front yard's, unanswered is only what a later
-    # step might have done (:func:`parking_frontage`).
+    # step might have done (:func:`parking_frontage`). One that waited for
+    # its drawing (:func:`cap_deferred`) has had none.
     if fitter is None or missed or _frontage_clear(s, s.drawing or {}):
         return s
     # Only a plan the cap alone holds: another spot opens nothing else.
