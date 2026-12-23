@@ -3027,6 +3027,7 @@ _REASON_WORDS = {
     "USE_NOT_ENCODED": "whether the zone allows a fourplex is not encoded",
     "USE_PROHIBITED": "the zone forbids the use outright",
     "MAPPED_OPEN_SPACE": "open space mapped on Clackamas County's Comprehensive Plan Map 4-06 reaches into the lot, by more than the width of the map's own line — red, whatever would fit beside it: we are not fighting to develop open space (Steph, 2026-11-18)",
+    "LOT_OUTLINE_CHANGED": "the county's newest lot map no longer shows this lot as it was measured: the lot is gone, or part of its ground is now in another lot or the street, so it has to be measured again",
     "INSTITUTIONAL_USE": "institutional land — a school, park, hospital, public site, utility, airport, marina, transit hub, railway, public pool or plaza, or mall — red and left out of the scan (churches and charities are still screened)",
     "COUNTY_ROLL_RED": "the county's tax roll rules it out — public land, a tract or common parcel, open space, or a parcel the county values at $0 — red and left out of the scan (churches and charities are still screened)",
     "STREET_LINE_LIMITED_WAY": "one side of the lot faces a freeway, a ramp or a railroad rather than a street it can use — checked both as a street side and as an ordinary side, and held yellow for a person to look at that side",

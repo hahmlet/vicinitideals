@@ -305,3 +305,21 @@ def test_a_pocket_lot_measured_under_another_zone_than_the_lot_table_is_set_asid
     assert frame[frame["TLID"] == "ZONE"]["layer_id"].unique().tolist() == [wash]
     assert meta["assign"]["pocket_zone_disagrees"] == 2
     assert meta["assign"]["measured"] == 2
+
+
+def test_a_green_the_newest_lot_map_cut_is_held_on_the_way_out(world, tmp_path):
+    """FOLLOWUPS 332: with the newest map's reading a cut GREEN leaves
+    YELLOW; without one the summary says nobody looked."""
+    reading = tmp_path / "lot_map"
+    reading.mkdir()
+    pd.DataFrame([{"county": "multnomah", "TLID": MEASURED, "kind": "cut", "said": "900 sq ft gone"}]).to_parquet(
+        reading / "lot_map.parquet"
+    )
+    (reading / "lot_map.json").write_text(json.dumps({"map_date": "2026-11-14"}), encoding="utf-8")
+    meta = assign(world["normalized"], world["bridge"], world["out"], lot_map=reading)
+    rows = pd.read_parquet(world["out"] / "lots.parquet")
+    assert set(rows[rows["TLID"] == MEASURED]["colour"]) == {"yellow"}
+    assert meta["assign"]["lot_map_held"] == {"cut": 1} and meta["assign"]["lot_map_held_lots"] == [MEASURED]
+    assert "(2026-11-14): cut 1" in (world["out"] / "summary.md").read_text(encoding="utf-8")
+    assign(world["normalized"], world["bridge"], world["out"])
+    assert "NOT checked against a newer county lot map" in (world["out"] / "summary.md").read_text(encoding="utf-8")

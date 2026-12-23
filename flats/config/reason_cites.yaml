@@ -217,6 +217,7 @@ flags:
   ZONE-POCKET: {ruling: ["2026-09-20-read-every-zone-code-once"], measure: "the lot's zone code is ruled a pocket to be read from another layer's zoning, and no district was read"}
   ZONE-UNENCODABLE: {ruling: ["2026-09-20-read-every-zone-code-once"], measure: "the lot's zone is ruled unencodable in the jurisdiction file's zone_rulings: its standards are set case by case"}
   ZONE-TO-READ: {ruling: ["2026-09-20-read-every-zone-code-once"], measure: "the lot's zone code is ruled worth reading in the jurisdiction file's zone_rulings and is not yet read"}
+  LOT-OUTLINE-CHANGED: {measure: "the outline measured, laid over the newest county lot map held (flats/ingest/lot_map.py); the flag's own words say what was lost"}
   LOT-NOT-MEASURED: {measure: "the lot passed every gate, but the measuring pipeline dropped it before a fit"}
   # The unscreened gates' flags (unscreened-colours, Steph 2026-12-05; added in the rel17 coverage pack).
   # ORS 197A.420, which their words name, is held under Johnson City (johnson-city/ors.197a.420.txt).
