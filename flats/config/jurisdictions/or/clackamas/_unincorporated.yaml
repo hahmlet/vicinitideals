@@ -2698,6 +2698,8 @@ code:
 # last two entries are the county's own words on the question, cut to the
 # passage: a hearings officer applying R100 to private roads, and staff saying
 # the Standards would need amending for middle housing.
+# The driveway's 2 ft off the property line (D600, D650, and D400 note 3) is
+# held in flats/config/driveway_lot_line.yaml (FOLLOWUPS 354).
 - id: roadway.230
   url: https://www.clackamas.us/engineering/roadway230
   title: Clackamas County Roadway Standards Section 230 - Residential, Agricultural and Logging Driveway Design
