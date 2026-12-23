@@ -18,10 +18,12 @@ The contracts:
 from __future__ import annotations
 
 import dataclasses
+import random
 
 import pytest
 
 shapely = pytest.importorskip("shapely")
+pytest.importorskip("shapely.affinity")
 
 from flats.geom import driveway_spacing as ds  # noqa: E402
 from flats.geom.edges import EdgeClass, LotEdges, Tier  # noqa: E402
@@ -282,3 +284,86 @@ def test_the_red_search_is_open_to_these_plans_alone(plan) -> None:
     assert pp.red_on_doors(red(plan()))
     assert not pp.red_on_doors(red(plan(access="front")))
     assert not pp.red_on_doors(plan())
+
+
+# --- the search made quicker (FOLLOWUPS 289) ------------------------------
+
+
+def _every_drive(s, drawn):
+    """:func:`flats.ingest.side_drive.proved` as it was written until
+    2026-12-22: each way out drawn and asked about as it is found."""
+    building, court = (shapely.Polygon(drawn[k]) for k in ("building", "court"))
+    named, streets = set(sd.named_lines(s)), sd._streets(s)
+    if any(court.distance(sd._lines(x)) + sd.TOL_FT < sd.street_yard_ft(s, x, streets) for x in streets):
+        return None
+    width, land = sd._width(s), s.lot.lot_geom.buffer(sd.TOL_FT)
+    turn, c, b = sd._frame(court, building)
+    cb, bb = c.bounds, b.bounds
+    up = cb[1] + cb[3] >= bb[1] + bb[3]
+    near = cb[1] if up else cb[3]
+    frame = sd._turned(turn, streets, s.lot.lot_geom)
+    best = None
+    for t0, t1 in sd._aisles(s, cb[3] - cb[1]):
+        lo, hi = sorted((near + t0, near + t1) if up else (near - t0, near - t1))
+        if hi - lo + 1e-6 < width:
+            continue
+        for start in [lo + i * sd.STEP_FT for i in range(int((hi - lo - width) / sd.STEP_FT) + 1)] + [hi - width]:
+            for end, way in ((cb[2], 1.0), (cb[0], -1.0)):
+                got = sd._run(end, way, start, width, named, frame)
+                if got is None:
+                    continue
+                drive, mouth = (
+                    shapely.affinity.rotate(g, -turn, origin=(0.0, 0.0))
+                    for g in (
+                        shapely.Polygon([(end, start), *got.mouth, (end, start + width)]),
+                        shapely.LineString(got.mouth),
+                    )
+                )
+                if drive.is_empty or not drive.is_valid or drive.area < 1.0:
+                    continue
+                if best is not None and got.length >= best[0]:
+                    continue
+                barred = [building, *(g for g in (s.lot.carve, s.lot.steep) if g is not None)]
+                if not land.covers(drive) or any(drive.intersection(g).area > sd.GRAZE_SQFT for g in barred):
+                    continue
+                if any(mouth.distance(sd._lines(x)) < sd.CORNER_CLEAR_FT for x in streets if x is not got.street):
+                    continue
+                mid = mouth.interpolate(0.5, normalized=True)
+                if not ds.spot_clear(s.lot.driveway_spacing_at, (mid.x, mid.y), mouth.length):
+                    continue
+                best = (got.length, drive)
+    if best is None or best[1].distance(shapely.union_all([sd._lines(x) for x in streets])) > sd.LINE_FT:
+        return None
+    return {**drawn, sd.KEY: [[round(x, 1), round(y, 1)] for x, y in best[1].exterior.coords]}
+
+
+def test_the_drive_proven_is_the_one_drawing_every_way_out_finds(plan) -> None:
+    """On courts stood askew and ground barred here and there: the same
+    corners, or none, and the same from one search's shared :class:`Site`."""
+    rng = random.Random(289)
+    proven = lost = moved = 0
+    for _ in range(12):
+        x, y = rng.uniform(1, 9), rng.uniform(40, 120)
+        s = plan(
+            access=rng.choice(["side", "any"]),
+            carve=shapely.box(x, y, x + 1.5, y + rng.uniform(2, 40)) if rng.random() < 0.6 else None,
+            steep=shapely.box(0, 95, 9, 97) if rng.random() < 0.3 else None,
+        )
+        site = sd.Site(s)
+        for _ in range(12):
+            turn, over = rng.choice([0.0, rng.uniform(-6, 6)]), rng.uniform(-4, 6)
+            drawn = {
+                "fits": True,
+                **{
+                    k: [[round(a, 1), round(b, 1)] for a, b in shapely.affinity.translate(
+                        shapely.affinity.rotate(g, turn, origin=(50, 60)), over, over / 2).exterior.coords]
+                    for k, g in (("building", BUILDING), ("court", COURT))
+                },
+            }
+            want = _every_drive(s, drawn)
+            assert sd.proved(s, drawn) == want
+            turned = dataclasses.replace(s, fit=dataclasses.replace(s.fit, angle_deg=turn))
+            assert sd.with_way_in(drawn, turned, (), site) == want
+            proven, lost = proven + (want is not None), lost + (want is None)
+            moved += want is not None and s.lot.carve is not None
+    assert proven > 20 and lost > 20 and moved > 5

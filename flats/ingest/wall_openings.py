@@ -388,13 +388,14 @@ def _stood_listed(
     # ``keep`` asked in the listing's order, only until VERIFY_MAX are kept:
     # the same placements, in the same order, as asking it of every one.
     asked = kept = 0
+    site = side_drive.Site(s)
     for _, _, at, drawn in found:
         if kept >= VERIFY_MAX or (keep_max is not None and asked >= keep_max):
             break
         # A side street's drive is proven first: quick next to ``keep``, which
         # then reads the plan with its drive.
         if not drawn.get("lane"):
-            proven = side_drive.with_way_in(drawn, at, street)
+            proven = side_drive.with_way_in(drawn, at, street, site)
             if proven is None:
                 continue
             drawn = proven

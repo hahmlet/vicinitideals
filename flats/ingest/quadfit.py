@@ -15403,6 +15403,7 @@ def front_max_checked(
             default=0.0,
         )
     reach = float(cap) + strip + FRONT_MAX_DRAWN_TOL_FT + 2.0
+    site = side_drive.Site(s)
     for angle in _flatter_angles(s, fitter)[:FRONT_MAX_ANGLES]:
         at = dataclasses.replace(s, fit=dataclasses.replace(s.fit, angle_deg=angle))
         listing: list[Any] = []
@@ -15416,7 +15417,7 @@ def front_max_checked(
             drawn = drawing_for(at, fitter, where=where)
             if not drawn or not drawn.get("fits") or drawn.get("tight"):
                 continue
-            sound = side_drive.with_way_in(drawn, at, street)
+            sound = side_drive.with_way_in(drawn, at, street, site)
             if sound is None:
                 continue
             cand = _redrawn(s, sound, policy=policy, relief=relief)
