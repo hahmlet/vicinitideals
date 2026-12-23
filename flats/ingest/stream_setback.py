@@ -15,7 +15,10 @@ reservoir's area).
 are on file; :func:`checked` puts each one back on the finished answer unless
 the whole plan it shows -- building, parking, lane and drive, though the setback
 is only the building's -- stands the same distances off every stream, river and
-lake mapped. No plan, a plan that does not fit, or ground off
+lake mapped. The flags read the federal map alone; letting a lot go also reads
+the other stream maps held (Metro's, Washington County's, Gresham's, West
+Linn's) and the wetlands beside the water, which are part of the corridor
+(660-023-0090.txt#L14). No plan, a plan that does not fit, or ground off
 the file keeps the flag. It only ever takes a GREEN away: the flag back is the
 permit flag as it always was, YELLOW.
 """
@@ -34,7 +37,8 @@ from flats.score.screen import CLOSER_LOOK_RESOURCE, Triage
 #: The streams, rivers and lakes near every lot flagged, and the ground that
 #: answers for (``scripts/flats_state_riparian_near.py``).
 FILE = "or/state-riparian-near-flagged-lots.geojson"
-#: From a stream's centreline, and from a river's, lake's or reservoir's edge:
+#: From a stream's centreline, and from a river's, lake's, reservoir's or
+#: wetland's edge:
 #: the figures of the overlays.yaml rows that raise the flags.
 LINE_FT = 125.0
 AREA_FT = 100.0
@@ -57,7 +61,7 @@ def measured_by_plan(key: str) -> bool:
 
 @functools.lru_cache(maxsize=1)
 def held() -> tuple[Any, Any, Any]:
-    """The stream lines, the river and lake areas, and the ground the file
+    """The stream lines, the river, lake and wetland areas, and the ground the file
     covers, each one prepared geometry."""
     import shapely
     from shapely.geometry import shape
@@ -105,8 +109,8 @@ def _plan(drawing: Mapping[str, Any] | None) -> Any | None:
 
 def stands_clear(drawing: Mapping[str, Any] | None) -> bool:
     """Whether the plan ``drawing`` shows stands :data:`LINE_FT` from every
-    stream's line and :data:`AREA_FT` from every river, lake and reservoir, on
-    ground the file covers."""
+    stream's line and :data:`AREA_FT` from every river, lake, reservoir and
+    wetland beside them, on ground the file covers."""
     plan = _plan(drawing)
     if plan is None or plan.is_empty:
         return False

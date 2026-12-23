@@ -14,6 +14,8 @@ import shapely
 from shapely.geometry import LineString, Polygon, box
 
 from flats.ingest import quadfit, stream_setback
+from flats.provenance.store import ProvenanceStore
+from flats.rules.loader import AREAS_ROOT
 from flats.rules.resource_overlays import PERMITS
 from flats.score.screen import CLOSER_LOOK_RESOURCE, Triage
 from flats.tests.test_quadfit_bridge import (
@@ -213,6 +215,25 @@ NEAR = {  # 1N1E02DD  -00200: 174 ft from the line, 48.5 ft from the river.
     "lane": [[7653254.8, 709221.7], [7653231.1, 709214.0], [7653234.8, 709202.6], [7653258.5, 709210.3], [7653254.8, 709221.7]],
     "court": [[7653269.9, 709314.4], [7653229.0, 709301.1], [7653258.5, 709210.3], [7653299.4, 709223.6], [7653269.9, 709314.4]],
 }
+
+
+METRO = {  # 1S1E20DB  -01300: 128.4 ft from the federal line, 94.3 ft from Metro's.
+    "fits": True,
+    "building": [[7635760.3, 663938.8], [7635682.7, 663958.1], [7635676.7, 663933.9], [7635754.3, 663914.6], [7635760.3, 663938.8]],
+    "lane": [[7635764.3, 663954.8], [7635686.7, 663974.1], [7635683.8, 663962.4], [7635761.4, 663943.1], [7635764.3, 663954.8]],
+    "court": [[7635688.7, 663982.4], [7635647.0, 663992.8], [7635634.9, 663944.3], [7635676.7, 663933.9], [7635688.7, 663982.4]],
+}
+
+
+def test_another_map_s_stream_or_a_wetland_beside_it_holds_the_plan() -> None:
+    """The federal map alone raised the flag; it is not enough to drop it."""
+    assert not stream_setback.stands_clear(METRO)
+    data = json.loads((AREAS_ROOT / stream_setback.FILE).read_text(encoding="utf-8"))
+    layers = data["source"]["layers"]
+    assert {"state_riparian_nhd", "washington_drainage_hazard_metro", "gresham_streams"} <= set(layers["line"])
+    assert {"state_riparian_nhd_area", "dsl_nwi_wetlands", "dsl_lwi_wetlands", "metro_wetlands"} <= set(layers["area"])
+    store = ProvenanceStore()
+    assert "wetlands within the riparian area boundary" in store.quote("or/660/660-023-0090.txt#L14")
 
 
 def test_the_real_file_on_two_real_plans() -> None:

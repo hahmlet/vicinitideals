@@ -11447,9 +11447,13 @@
     homes. The flag is dropped where the whole plan shown (homes, parking,
     lane and drive, more than the rule asks) stands 125 ft from every mapped
     stream's centreline (the 100 ft and 25 ft for half the channel) and 100 ft
-    from the edge of every mapped river, lake and reservoir. A plan nearer, a
-    lot with no plan, or water not on file keeps it. The 100 ft still runs
-    from the water, as the flag has since 2026-12-08, not from the outer edge
+    from the edge of every mapped river, lake and reservoir. The flag is
+    raised off the federal stream map alone; letting it go also takes the
+    regional, county and city stream maps, and the mapped wetlands within 100
+    ft of the water, which the state counts as part of the corridor (OAR
+    660-023-0090(1)(c)). A plan nearer any of them, a lot with no plan, or
+    water not on file keeps it. The 100 ft still runs from the water's or the
+    wetland's edge, as the flag has since 2026-12-08, not from the outer edge
     of a riparian area beside it. Molalla keeps its flag: its row also stands
     for the city's own water overlay, whose map is not held.
   effect: >-
