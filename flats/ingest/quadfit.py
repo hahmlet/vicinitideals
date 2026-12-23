@@ -14211,11 +14211,15 @@ def _other_stair_fixes(
     :func:`flats.ingest.foundation_cap.reconciled` (a better colour held at
     the first placement's, FOUNDATION-STAIR-MOVED); none, the first RED
     stands. Every fix tried is one the ledger measured the car using on that
-    court, so nothing passes on a court nobody drove."""
-    if not _stair_red(answer) or cur is first:
+    court, so nothing passes on a court nobody drove. A YELLOW plan
+    :func:`cap_layout_placed` drew waits for the fixes left: before it, that
+    fix was RED on its parking cap and the next was tried (FOLLOWUPS 345)."""
+    capped = not _stair_red(answer) and answer.cap_court is not None and held_plan.rank(answer) == 1
+    if cur is first or not (_stair_red(answer) or capped):
         return answer
     tried: list[tuple[float, float, float]] = []
     last = cur
+    held = answer if capped else None
     for _ in range(STAIR_FIX_TRIES):
         taken = _fix_taken(last)
         if taken is None:
@@ -14227,10 +14231,12 @@ def _other_stair_fixes(
         last = placed(first, start.model_copy(update={"fixes_tried": tuple(tried)}))
         got = foundation_cap.reconciled(first, last)
         if not _stair_red(got):
-            return _fixes_noted(got, tried)
-        if _red(answer) and not _red(got):
+            if got.cap_court is None or held_plan.rank(got) == 2:
+                return _fixes_noted(got, tried)
+            held = held or _fixes_noted(got, tried)
+        elif _red(answer) and not _red(got):
             answer = got  # held YELLOW (foundation_cap.shared_only), not RED
-    return _fixes_noted(answer, tried)
+    return held or _fixes_noted(answer, tried)
 
 
 def _fixes_noted(s: Screened, tried: Sequence[tuple[float, float, float]]) -> Screened:

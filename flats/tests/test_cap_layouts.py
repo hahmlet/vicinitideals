@@ -266,3 +266,40 @@ def test_a_layout_stands_on_the_fit_of_an_l_court(over, corpus) -> None:  # noqa
     loose = dataclasses.replace(ell, cap_court=None)
     assert not q._court_stood(loose)
     assert not q._court_stood(dataclasses.replace(ell, drawing={**ell.drawing, "court": over.drawing["court"]}))
+
+
+@pytest.mark.parametrize("later", ["green", "yellow", "red"])
+def test_a_yellow_layout_waits_for_the_court_fixes_left(monkeypatch, later) -> None:
+    """22E28AD00324: moved for its steps' room, the first fix's court ended
+    YELLOW behind the building, and the GREEN plan on the last fix was never
+    asked for. Before the layout was tried that fix was RED on its cap, and
+    the next one was."""
+
+    class Room:
+        def model_copy(self, update):
+            return tuple(update["fixes_tried"])
+
+    def at(name, colour, court=None):
+        view = SimpleNamespace(colour=Colour(colour), reasons=(), binds=())
+        fit = SimpleNamespace(court_fix=name, beside=False, column=False)
+        return SimpleNamespace(name=name, signed=view, screening=view, cap_court=court, foundation=None, fit=fit)
+
+    first, capped = at("first", "green"), at((1.0, 0.0, 0.0), "yellow", "court")
+    asked = []
+
+    def placed(_first, tried):
+        asked.append(tried)
+        return at((2.0, 0.0, 0.0), later, "court" if later == "yellow" else None)
+
+    monkeypatch.setattr(q, "_fix_taken", lambda s: s.fit.court_fix if len(asked) < 1 else None)
+    monkeypatch.setattr(q.foundation_cap, "next_room", lambda s: Room())
+    monkeypatch.setattr(q.foundation_cap, "reconciled", lambda a, b: b)
+    monkeypatch.setattr(q, "_stair_red", lambda s: s.signed.colour is Colour.red)
+    got = q._other_stair_fixes(first, capped, capped, placed)
+    assert asked == [((1.0, 0.0, 0.0),)]
+    assert got.signed.colour is (Colour.green if later == "green" else Colour.yellow)
+    assert (got is capped) is (later != "green")
+    # A YELLOW plan the layouts did not draw stands as it always did.
+    asked.clear()
+    plain = at((1.0, 0.0, 0.0), "yellow")
+    assert q._other_stair_fixes(first, plain, plain, placed) is plain and not asked
