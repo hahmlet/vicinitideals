@@ -317,9 +317,8 @@ def _marion_address(r: dict[str, Any]) -> str | None:
     return om_taxlot._fmt(r.get("SITUS"), csz.split(",")[0], zipcode.group(1) if zipcode else "")
 
 
-#: Marion County's own copy of its tax lots (the one its assessor's map app
-#: reads), which carries the tax account; ``om_taxlot.MARION`` finds the lot.
-MARION_PARCELS = "https://services1.arcgis.com/sYGZnQPdJ0azuLyn/arcgis/rest/services/Parcels/FeatureServer/0/query"
+#: Marion County's own copy of its tax lots, which carries the tax account.
+MARION_PARCELS = om_taxlot.MARION_PARCELS
 
 #: ``om_taxlot`` service name -> its layer's facts. The regional service is
 #: read apart (``metro_lot``); Malheur carries none known.
