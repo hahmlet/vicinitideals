@@ -312,14 +312,16 @@ def worth_trying(s: Any, lot: Any, by: DriveTry) -> bool:
     on a street the code lets the drive use, and holds one drive's width
     somewhere: with none, no placement can pass and nothing is searched. A
     line on a state highway holds none (:func:`flats.ingest.state_highway.
-    met`); where no spacing is asked about, any other street the code lets the
-    drive use, or an alley, is somewhere."""
+    met`); where only the highway is asked about, or no frontage was read for
+    a spacing at all, any other street the code lets the drive use, or an
+    alley, is somewhere."""
     lets = street_lets(s, by)
 
     def off_highway(line: Any) -> bool:
         return state_highway.met(lot.state_highway_at, driveway_spacing.path_of((line,))) is None
 
-    if not driveway_spacing.spot_asked(tuple(lot.driveway_spacing_at or ())):
+    each = tuple(lot.driveway_spacing_at or ())
+    if not driveway_spacing.spot_asked(each) and (lot.state_highway_at or not each):
         lines = [line for on, ok in _streets(s, by) if ok for line in on]
         lines += [(e.x1, e.y1, e.x2, e.y2) for e in (lot.edges.edges if lot.edges is not None else ()) if e.alley]
         return any(
