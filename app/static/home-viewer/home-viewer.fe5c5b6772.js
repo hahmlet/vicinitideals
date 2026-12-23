@@ -1367,6 +1367,9 @@ function attach(viewer, container, options) {
   words.addEventListener("input", () => { say(""); id = newId(); keep(); });
   // letters typed here must not walk the viewer about, nor Escape close its card
   ["keydown", "keyup"].forEach((k) => box.addEventListener(k, (ev) => ev.stopPropagation()));
+  // a press on a button leaves the cursor in the words: losing it there makes the words' field
+  // smaller and puts a phone's keyboard away, which would move the button from under the finger
+  box.addEventListener("mousedown", (ev) => { if (ev.target.closest("button")) ev.preventDefault(); });
   new ResizeObserver(fit).observe($("stage"));
   if (root.visualViewport) ["resize", "scroll"].forEach((k) => root.visualViewport.addEventListener(k, fit));
   const ready = store.get().then((was) => {
