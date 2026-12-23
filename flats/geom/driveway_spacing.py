@@ -182,6 +182,7 @@ import numpy as np
 import yaml
 
 from flats.geom.corridor import FRONT_REACH_FT
+from flats.geom.corner_rank import Classed
 from flats.geom.cross_alley import alley_half_width
 from flats.geom.durham_apron import (
     _PARALLEL_TOL_DEG,
@@ -696,6 +697,17 @@ class PrivateClass:
 
 
 @dataclass(frozen=True)
+class CornerRank:
+    """The code's own sentence sending a lot of more than one street to the
+    one of the lowest class (``corner_rank``), on an entry whose classes also
+    rank a corner lot's streets for it (:mod:`flats.geom.corner_rank`;
+    FOLLOWUPS 359). Not on an entry whose map the city has not adopted."""
+
+    cite: str
+    quote: str
+
+
+@dataclass(frozen=True)
 class AcrossT:
     """Where the entry's corner rule does not reach a street meeting the
     frontage street from across it only (``across_t``; Portland TRN-10.40
@@ -803,6 +815,10 @@ class SpacingRules:
     #: and Beaverton, Steph 2026-12-11); None elsewhere: it is spaced from as
     #: any junction.
     across_t: AcrossT | None = None
+    #: The code's sentence sending a corner lot's driveway to the street of
+    #: the lowest class, where the classes this entry reads rank its streets
+    #: (:mod:`flats.geom.corner_rank`); None: they rank no corner.
+    corner_rank: CornerRank | None = None
 
     def for_zone(self, zone: str | None) -> SpacingRules:
         """The rules as a lot of ``zone`` reads them: a ``zone_relief`` zone
@@ -886,6 +902,8 @@ class SpacingRules:
                 out.append((self.private_roads.quote_also, None, self.private_roads.cite))
         if self.across_t is not None:
             out.append((self.across_t.quote, None, self.across_t.cite))
+        if self.corner_rank is not None:
+            out.append((self.corner_rank.quote, None, self.corner_rank.cite))
         if self.zone_relief is not None:
             out.append((self.zone_relief.quote, None, self.zone_relief.cite))
             if self.zone_relief.across_t is not None:
@@ -1132,6 +1150,9 @@ def _parse(layer: str, raw: Mapping[str, Any]) -> SpacingRules:
         private_roads=private,
         private_class=private_class,
         across_t=across,
+        corner_rank=CornerRank(str(raw["corner_rank"]["cite"]), str(raw["corner_rank"]["quote"]))
+        if raw.get("corner_rank")
+        else None,
     )
 
 
@@ -2796,6 +2817,7 @@ def read_lot(
     fabric: Fabric | None = None,
     ends: StreetEnds | None = None,
     each: list[FrontageAt] | None = None,
+    classed: list[Classed] | None = None,
 ) -> tuple[str, str]:
     """``(answer, why)`` for one lot: :data:`CLEAR`, :data:`BLOCKED` or
     :data:`UNREAD`, and a short account per frontage. ``industrial`` says
@@ -2819,7 +2841,8 @@ def read_lot(
     at a street end are not read. ``each``, where given, takes every
     frontage on its own (:data:`FrontageAt`), in the lot's order, for a
     drive whose spot is known (:func:`spot_clear`); left empty where the lot
-    answers before its frontages are read one by one."""
+    answers before its frontages are read one by one. ``classed`` takes every
+    frontage's class as read here (:mod:`flats.geom.corner_rank`)."""
     chains = list(frontage_chains(edges_json, bearings))
     if not chains:
         return UNREAD, "no street frontage read"
@@ -2950,6 +2973,11 @@ def read_lot(
                 continue
             classes[i] = got_cls
             around.add(i)
+    if classed is not None:
+        classed.extend(
+            Classed(whole_of.get(i, lines_of(chain)), cls, i in private, i in maybe_industrial, i in private_read)
+            for i, (chain, cls) in enumerate(zip(chains, classes))
+        )
     if rules.applies is not None and rules.applies.when == "every_frontage_busy":
         if len(chains) < 2:
             return CLEAR, "one street frontage: the code's spacing does not reach the pod"
