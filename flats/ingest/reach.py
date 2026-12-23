@@ -58,8 +58,8 @@ the control sample caught 15 of the dropped lots moving (FOLLOWUPS 296).
 **The safety net.** Three parts. *Every GREEN lot is in every scoped scan*
 (about 6,600 lots, 1.5% of the county): a GREEN that should have fallen can
 then never be left standing by a scope that missed it, which is the costly
-error. *Every YELLOW lot is in a scoped scan whose code changed* (about 11
-worker-hours), unless ``--no-yellow-guard``: an edit to a search moves YELLOW
+error. *Every YELLOW lot the base bridge screened is in a scoped scan whose code
+changed* (about 11 worker-hours), unless ``--no-yellow-guard``: an edit to a search moves YELLOW
 lots nobody declares (rel28's control sample: 5 of its YELLOWs changed their
 answer, none of its 2,662 REDs did). Rules and config alone do not start it.
 And every scoped scan screens a random control sample of the other
@@ -134,7 +134,7 @@ ONE_WAY_FILE = "control_oneway.txt"
 #: The answers a lot left out as one-way may not better. Not ``triage``: it reads the rules as signed
 #: today, so signing or adding a value moves it with the colour unchanged.
 ONE_WAY_COLUMNS = ("colour", "if_signed")
-#: Every YELLOW lot is screened too when the screen's code changed, not only its rules (:func:`code_changed`).
+#: Every YELLOW lot the base bridge screened is screened too when the screen's code changed, not only its rules (:func:`code_changed`).
 YELLOW_GUARD = "yellow_guard"
 #: With a hand-declared reach nothing but the sample checks it: twice the sample.
 CONTROL_DECLARED_FACTOR = 2
@@ -1435,9 +1435,12 @@ def scope(
     rows: tuple[Any, Any] | None = None,
     inputs: Sequence[str] = (), input_lots: Iterable[str] | None = None, work: Path | None = None,
     packages_same: bool = False, python: str | None = None, log: Any = print, prober: Any = None,
-    yellow_guard: bool = True,
+    yellow_guard: bool = True, bridge: set[str] | None = None,
 ) -> Reach:
-    """Every lot the change from ``base`` to ``new`` can reach (see the module docstring)."""
+    """Every lot the change from ``base`` to ``new`` can reach (see the module docstring).
+
+    ``bridge`` is the lots the base bridge screened (:func:`bridged`): the yellow guard takes no other,
+    because a YELLOW the assign answers alone (a city with no rules here) never meets the changed code."""
     import tempfile
 
     reach = Reach()
@@ -1531,7 +1534,8 @@ def scope(
     reach.notes[YELLOW_GUARD] = ("off (--no-yellow-guard)" if not yellow_guard else
                                  "on: the screen's code changed" if code_moved else "not needed: no code changed")
     if yellow_guard and code_moved:
-        reach.add(lots.loc[lots["colour"].isin(("yellow", "unknown")) & lots["screened"], "TLID"], YELLOW_GUARD)
+        met = lots["screened"] if bridge is None else lots["screened"] & lots["TLID"].isin(bridge)
+        reach.add(lots.loc[lots["colour"].isin(("yellow", "unknown")) & met, "TLID"], YELLOW_GUARD)
     return reach
 
 
@@ -1728,17 +1732,17 @@ def main(argv: Sequence[str] | None = None) -> int:
         listed = [t.strip() for t in args.input_lots.read_text(encoding="utf-8").splitlines() if t.strip()]
     by_hand = {p.stem: [t.strip() for t in p.read_text(encoding="utf-8").splitlines() if t.strip()]
                for p in args.declared_lots}
-    reach = scope(args.repo, args.base, args.new, lots, store=store, on=args.law_on, declared=declared,
-                  declared_lots=by_hand, rows=rows, inputs=args.input, input_lots=listed,
-                  packages_same=args.packages_same, yellow_guard=not args.no_yellow_guard)
-    declared = declared or list(by_hand)
-    skipped, slept = asleep.skipped(reach.lots, sweep=args.sweep)
-    # The control sample is drawn from lots a scan would screen: a lot the base
-    # bridge never screened, or one left out asleep, is not one.
     base_bridge = args.bridge_base or (bridge_base_of(args.assign) if args.assign.is_dir() else None)
     if base_bridge is not None and not base_bridge.exists():
         raise SystemExit(f"the base bridge {base_bridge} is not there: pass --bridge-base")
     screened = bridged(base_bridge)
+    reach = scope(args.repo, args.base, args.new, lots, store=store, on=args.law_on, declared=declared,
+                  declared_lots=by_hand, rows=rows, inputs=args.input, input_lots=listed,
+                  packages_same=args.packages_same, yellow_guard=not args.no_yellow_guard, bridge=screened)
+    declared = declared or list(by_hand)
+    skipped, slept = asleep.skipped(reach.lots, sweep=args.sweep)
+    # The control sample is drawn from lots a scan would screen: a lot the base
+    # bridge never screened, or one left out asleep, is not one.
     drawable = lots[~lots["TLID"].isin(set(skipped)) & lots["screened"]]
     if screened is not None:
         drawable = drawable[drawable["TLID"].isin(screened)]

@@ -522,6 +522,8 @@ def test_every_yellow_is_in_when_the_code_changed_and_not_for_rules_or_a_comment
     summary = reach.write_scope(tmp_path / "s", lots, got, [], base=base, new=coded, declared=True)
     detail = json.loads((tmp_path / "s" / "reach.json").read_text(encoding="utf-8"))
     assert summary["yellow_guard_alone"] == 3 and detail["by_reason"][reach.YELLOW_GUARD] == 3
+    # A YELLOW the assign answered alone (a city with no rules here) never met the code that changed.
+    assert guarded(coded, bridge={"W2", "Y", "N2"})[0] == {"W2", "Y"}
     said, got = guarded(coded, yellow_guard=False)
     assert said == set() and "off" in got.notes[reach.YELLOW_GUARD]
 
