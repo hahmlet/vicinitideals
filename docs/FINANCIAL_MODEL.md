@@ -2488,6 +2488,15 @@ does not travel into a lender preset or a saved template.
 
 ### 2.33 A tax escrow held until the tax exemption is granted (Dec 2026, FOLLOWUPS 285)
 
+**No escrow where the deal is charged its tax (FOLLOWUPS 324 ruling 6, Steph
+12-22).** Where no known exemption program runs in the property's city
+(FOLLOWUPS 307: the deal pays its property tax although the loan says the
+exemption reaches back to closing), a `no_tax` loan's escrow is not raised at
+all: nothing is held for an exemption that is not coming and nothing comes
+back a year in (`_write_tax_escrow_lines(charged=True)`). The warning on the
+exemption panel says the deal pays its tax and holds no escrow. Driftwood
+Terrace (Milwaukie): $19,600 less to raise.
+
 Steph's pick 12-19 (the item parked since 12-17). All four Freddie
 precedents closed with the nonprofit property tax exemption still pending,
 and the bonds raised a Tax Escrow covering a few months of full taxes until

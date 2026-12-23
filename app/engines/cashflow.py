@@ -677,7 +677,8 @@ async def _compute_project_cashflow(
         else:
             _no_tax_warning = (
                 f"No property tax exemption program is known in {_place}, so the deal pays its "
-                "property tax even though a loan says the exemption reaches back to closing"
+                "property tax and holds no tax escrow, even though a loan says the exemption reaches "
+                "back to closing"
                 + (f" (programs known: {', '.join(_known)})." if _known else ".")
             )
 
@@ -850,8 +851,10 @@ async def _compute_project_cashflow(
     await _write_reserve_fund_lines(session, capital_modules, use_lines, project.id, phases)
     # A tax escrow raised with a loan until the tax exemption is granted
     # (FOLLOWUPS 285). Its size does not follow the loan's, so once is enough.
+    # Where no known program covers the city the deal is charged its tax
+    # and raises no tax escrow at all (FOLLOWUPS 324 ruling 6, Steph 12-22).
     await _write_tax_escrow_lines(session, capital_modules, use_lines, project.id, own_tax=_own_tax,
-                                  warning=_no_tax_warning)
+                                  charged=_no_tax_warning is not None)
     # A converting loan's fees for its pre-funded months, a cost at closing
     # (FOLLOWUPS 285 area 10). Written again once the loans are sized.
     await _write_prefunded_fee_lines(session, capital_modules, use_lines, project.id, phases)
@@ -3499,9 +3502,13 @@ def _pays_no_property_tax(capital_modules: list) -> bool:
 
 
 async def _write_tax_escrow_lines(session: AsyncSession, capital_modules: list, use_lines: list, project_id,
-                                  own_tax: Decimal = ZERO, warning: str | None = None) -> None:
+                                  own_tax: Decimal = ZERO, charged: bool = False) -> None:
     """Create, update or remove each loan's "<loan> — Tax Escrow" cost line
-    (paid in at the loan's start, so the financing is sized to raise it)."""
+    (paid in at the loan's start, so the financing is sized to raise it).
+    ``charged``: the deal pays its property tax although a loan says the
+    exemption reaches back to closing (no known program in its city): such
+    a loan's escrow, held for an exemption that is not coming, is not raised
+    (FOLLOWUPS 324 ruling 6, Steph 12-22)."""
     if not project_id:
         return
     live = {getattr(m, "id", None) for m in capital_modules if _is_debt_cm(m)}
@@ -3526,6 +3533,9 @@ async def _write_tax_escrow_lines(session: AsyncSession, capital_modules: list, 
             continue
         mid = getattr(m, "id", None)
         amount = _tax_escrow_amount(m, use_lines, shares.get(mid, ONE), own_tax)
+        _escrow = _read_tax_escrow(getattr(m, "source", None) or {})
+        if charged and _escrow is not None and _escrow.no_tax:
+            amount = ZERO
         existing = next((ul for ul in use_lines if _is_tax_escrow_row(ul, mid)), None)
         if amount <= ZERO:
             if existing is not None:
@@ -3536,8 +3546,7 @@ async def _write_tax_escrow_lines(session: AsyncSession, capital_modules: list, 
         phase = _APS_TO_USE_PHASE.get(str(getattr(m, "active_phase_start", None) or ""), "acquisition")
         from_ms = getattr(m, "active_from_milestone_id", None)
         notes = (f"{_TAX_ESCROW_NOTE}: paid in at the loan's start and handed back when the exemption "
-                 "is granted (at the latest when the loan is paid off). Change it on the loan."
-                 + (f" {warning}" if warning else ""))
+                 "is granted (at the latest when the loan is paid off). Change it on the loan.")
         if existing is not None:
             # A split that followed the loan's shares as they moved asks for
             # another pass (a new line is written before sizing: no need).
