@@ -118,6 +118,11 @@
 # reads its dead ends the same way without a `street_end`.
 # `figure_m` / `fail_figure_m` (Multnomah County, FOLLOWUPS 263): a figure
 # the code prints in metres, held as printed and read in feet.
+# `driveway_point: centre` on an intersection rule (FOLLOWUPS 344): the code
+# measures the figure to the driveway's centre (`driveway_quote`, printing
+# `driveway_words`), so a drive with a place on the plan is tested at its
+# centre. Left out, its nearest edge: what most codes here print, and the
+# stricter reading where a code does not say.
 # `private_class` (every entry but Portland; FOLLOWUPS 247(c), lane
 # unread-drive-2, rulings.yaml 2026-12-13-private-road-frontage-read-local,
 # resting on Steph's 2026-09-30-private-roads: a private road is a street for
@@ -270,6 +275,9 @@ jurisdictions:
         cite: Roadway Standards 220.3 Table 2-1 note **, access placed a minimum of 100 feet from any intersection with an arterial roadway, measured centerline to centerline
         quote: or/clackamas/_unincorporated/roadway.220.txt#L52
         quote_also: or/clackamas/_unincorporated/roadway.220.txt#L29
+        driveway_point: centre
+        driveway_quote: or/clackamas/_unincorporated/roadway.220.txt#L28-L29
+        driveway_words: "from the proposed centerline to the centerline"
       # FOLLOWUPS 303 (lane clack-drive-25, 2026-12-20). Table 2-1's Local and
       # Connector rows print "25**" (#L38-L39), "measured from the proposed
       # centerline to the centerline of an existing access or roadway"
@@ -293,6 +301,9 @@ jurisdictions:
         cite: Roadway Standards 220.3 Table 2-1, minimum access spacing inside the UGB, Connector and Local 25 feet, measured from the proposed centerline to the centerline of an existing access or roadway
         quote: or/clackamas/_unincorporated/roadway.220.txt#L38-L39
         quote_also: or/clackamas/_unincorporated/roadway.220.txt#L28-L29
+        driveway_point: centre
+        driveway_quote: or/clackamas/_unincorporated/roadway.220.txt#L28-L29
+        driveway_words: "from the proposed centerline to the centerline"
     street_end:
       cite: Roadway Standards 220.3 Table 2-1, spacing measured from the proposed centerline to the centerline of an existing access or roadway; note **, access a minimum of 100 feet from any intersection with an arterial roadway
       quote: or/clackamas/_unincorporated/roadway.220.txt#L52
@@ -360,12 +371,18 @@ jurisdictions:
         cite: TDC 75.030 Table 75-1, Local, Connector and Neighborhood Route 200 feet from an intersection with an Arterial or Collector, centerline to centerline
         quote: or/clackamas/tualatin/75/75.030.txt#L35-L42
         quote_also: or/clackamas/tualatin/75/75.030.txt#L8
+        driveway_point: centre
+        driveway_quote: or/clackamas/tualatin/75/75.030.txt#L8
+        driveway_words: "from centerline of the first access to centerline of the second access"
       - driveway_on: [connector, neighborhood_route]
         cross: [connector, neighborhood_route, local]
         figure_ft: 100
         basis: centreline
         cite: TDC 75.030 Table 75-1, Connector and Neighborhood Route 100 feet from other street intersections, centerline to centerline
         quote: or/clackamas/tualatin/75/75.030.txt#L35-L39
+        driveway_point: centre
+        driveway_quote: or/clackamas/tualatin/75/75.030.txt#L8
+        driveway_words: "from centerline of the first access to centerline of the second access"
     street_end:
       cite: TDC 75.040 (a), intersection and driveway spacing is measured from centerline of the first access to centerline of the second access
       quote: or/clackamas/tualatin/75/75.030.txt#L8
@@ -677,12 +694,18 @@ jurisdictions:
         cite: Gresham PWS 6.03 B, no new driveway within 100 feet of the curb return of an intersecting Major or Standard Arterial street, measured to the driveway centerline; Table 6.03, Major and Standard Arterial 100 feet residential
         quote: or/multnomah/gresham/pws.6.03-6.04.txt#L24-L28
         quote_also: or/multnomah/gresham/pws.6.03-6.04.txt#L36-L40
+        driveway_point: centre
+        driveway_quote: or/multnomah/gresham/pws.6.03-6.04.txt#L24-L28
+        driveway_words: "measured to the driveway centerline"
       - driveway_on: [local, collector]
         cross: [local, collector, minor_arterial]
         figure_ft: 45
         basis: curb_return
         cite: Gresham PWS Table 6.03, minimum distance from driveway centerline to curb return, residential, 45 feet (Minor Arterial, Collectors, Local, Minor Access Street)
         quote: or/multnomah/gresham/pws.6.03-6.04.txt#L36-L45
+        driveway_point: centre
+        driveway_quote: or/multnomah/gresham/pws.6.03-6.04.txt#L37
+        driveway_words: "Driveway Centerline to Curb Return"
     street_end:
       cite: PWS 6.04 Table, minimum distance from driveway centerline to curb return; PWS curb return radii between intersecting streets
       quote: or/multnomah/gresham/pws.6.03-6.04.txt#L37
@@ -1539,6 +1562,9 @@ jurisdictions:
         cite: Sandy SDC Table 17.98.80.A.1, minimum driveway spacing (public street to driveway and driveway to driveway) on a local street 20 feet, measured from center to center of adjacent approaches; TSP 2023 Table 5 leaves the local street to the Development Code
         quote: or/clackamas/sandy/17.98/17.98.80.txt#L7,L11,L13-L14
         quote_also: or/clackamas/sandy/tsp.2023.access-spacing.txt#L13,L19-L20,L26-L34,L48-L52
+        driveway_point: centre
+        driveway_quote: or/clackamas/sandy/17.98/17.98.80.txt#L14
+        driveway_words: "measured from center to center of adjacent approaches"
       # SDC 17.98.100 E (lane drive-grade, 2026-12-10, from the card-readings
       # work order): "The nearest edge of a driveway approach shall be located
       # a minimum of 15 feet from the point of curvature or tangency of the
