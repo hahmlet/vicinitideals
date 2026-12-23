@@ -762,3 +762,53 @@ def test_bond_stack_gap_filler_draws_what_the_others_leave():
     assert drawn["senior"] == Decimal("2000000")
     assert drawn["sub"] == Decimal("3994082") - Decimal("2000000") - Decimal("935000")
     assert schedule.total_debt == schedule.total_uses
+
+
+# ---------------------------------------------------------------------------
+# A held reserve keeps the operating floor (FOLLOWUPS 341)
+# ---------------------------------------------------------------------------
+
+def _held_reserve_inputs(*, held: bool, alongside: bool = True) -> DrawScheduleInputs:
+    uses = _bond_stack_uses()
+    uses[-1].held = held
+    return DrawScheduleInputs(
+        milestones=milestones(), uses=uses,
+        sources=_bond_stack_sources(funds_alongside=alongside),
+        config=DrawScheduleConfig(
+            min_reserve_operational=Decimal("94710"), operational_start_milestone="co",
+        ),
+    )
+
+
+def test_bond_stack_holds_its_operating_reserve():
+    """A stack closing together draws no reserve buffer. Read as spent, the
+    Operating Reserve left the bank at $0 against its own floor from CO;
+    held, it is the cash that meets the floor. What is drawn and paid each
+    month (what Calculate's bank-account proof reads) does not move."""
+    spent = DrawScheduleCalculator(_held_reserve_inputs(held=False)).calculate()
+    assert spent.violations and all(v.phase == "operational" for v in spent.violations)
+
+    kept = DrawScheduleCalculator(_held_reserve_inputs(held=True)).calculate()
+    assert kept.is_valid and not kept.violations
+    floored = [f for f in kept.monthly_cash_flows if f.required_reserve > 0]
+    assert floored and all(f.cash_balance >= Decimal("94710") for f in floored)
+    assert all(f.reserve_held == Decimal("94710") for f in floored)
+    assert [(f.date, f.draw_received, f.uses_paid, f.net) for f in kept.monthly_cash_flows] == [
+        (f.date, f.draw_received, f.uses_paid, f.net) for f in spent.monthly_cash_flows]
+    assert kept.total_debt == spent.total_debt
+
+
+def test_held_reserve_ignored_when_a_lone_loan_draws_the_buffer():
+    """A lone first loan's first draw already carries the floor as a buffer;
+    holding the reserve as well would count it twice."""
+    sources = _bond_stack_sources(funds_alongside=False)[:1]
+    sources[0].total_commitment = None
+
+    def run(held: bool):
+        inputs = _held_reserve_inputs(held=held, alongside=False)
+        inputs.sources = sources
+        return DrawScheduleCalculator(inputs).calculate()
+
+    plain, held = run(False), run(True)
+    assert [(f.cash_balance, f.reserve_held) for f in held.monthly_cash_flows] == [
+        (f.cash_balance, Decimal("0")) for f in plain.monthly_cash_flows]

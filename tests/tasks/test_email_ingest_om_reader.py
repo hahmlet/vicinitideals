@@ -54,6 +54,66 @@ async def test_reader_failure_leaves_a_note():
     assert any("FAIL: OM reader RuntimeError" in line for line in log)
 
 
+def _stalling_run(bad: bytes):
+    """The sandbox, except the ``bad`` PDF's child sleeps past a tiny time
+    limit: a real child process, really stopped."""
+    from app.services import pdf_sandbox
+
+    real = pdf_sandbox.run
+
+    def run(op, data, args=None, **kw):
+        if data == bad:
+            return real("_sleep", b"", {"seconds": 30}, timeout=1.0)
+        return real(op, data, args, **kw)
+
+    return run
+
+
+@pytest.mark.asyncio
+async def test_a_pdf_that_cannot_be_read_safely_is_left_out_and_the_email_goes_on(monkeypatch):
+    from app.services import pdf_sandbox
+    from tests.services.om_fixtures import SAMPLE_OM, make_pdf
+
+    good = make_pdf(SAMPLE_OM)
+    bad = good + b"\n% a crafted file"
+    monkeypatch.setattr(pdf_sandbox, "run", _stalling_run(bad))
+    row = SimpleNamespace(subject="Fwd: OM", sender_email="s@x.com", reader_notes=[])
+    meta = [{"proforma_task_id": "g", "filename": "OM.pdf"},
+            {"proforma_task_id": "b", "filename": "Crafted.pdf"}]
+    r = _R({"proforma:g:file": good, "proforma:b:file": bad})
+    reading = OmReading(fields=[], notes=[OmNote("check p.2")], usage={"input_tokens": 1, "output_tokens": 2},
+                        model="m", raw_text="")
+    log: list[str] = []
+    with patch("app.services.om_reader.read_om", return_value=reading) as read:
+        out = await task._read_om_for_email(row, "body", meta, r, log)
+    assert out is reading
+    docs = read.call_args.args[0]
+    assert [d.title for d in docs] == ["OM.pdf", "Forwarded email"]
+    # the reader looks pages up in the copy already read, not again
+    page_reader = read.call_args.kwargs["page_reader"]
+    assert page_reader(good, 2) is not None
+    assert row.reader_notes[0]["text"] == (
+        "Crafted.pdf: the PDF could not be read safely: it is too large or damaged. "
+        "It was not read; check it by hand.")
+    assert row.reader_notes[1]["text"] == "check p.2"
+    assert any("FAIL: PDF 'Crafted.pdf' not read" in line and "took longer than 1 s" in line for line in log)
+
+
+@pytest.mark.asyncio
+async def test_only_pdf_unreadable_still_parks_a_note(monkeypatch):
+    from app.services import pdf_sandbox
+
+    bad = b"%PDF-1.4 crafted"
+    monkeypatch.setattr(pdf_sandbox, "run", _stalling_run(bad))
+    row = SimpleNamespace(subject="Fwd: OM", sender_email="s@x.com", reader_notes=[])
+    meta = [{"proforma_task_id": "b", "filename": "Crafted.pdf"}]
+    with patch("app.services.om_reader.read_om") as read:
+        out = await task._read_om_for_email(row, None, meta, _R({"proforma:b:file": bad}), [])
+    assert out is None
+    read.assert_not_called()
+    assert "could not be read safely" in row.reader_notes[0]["text"]
+
+
 @pytest.mark.asyncio
 async def test_reader_success_logs_each_field():
     row = SimpleNamespace(subject="Fwd: OM", sender_email="s@x.com", reader_notes=[])

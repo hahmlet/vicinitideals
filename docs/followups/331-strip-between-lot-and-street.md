@@ -1,6 +1,6 @@
 # 331. A foot-wide strip owned by someone else lies between a lot and the street
 
-[Claude] [scan: YES -- toward yellow/red, up to 8 GREENs] Status: open, lane strip-331 RUNNING.
+[Claude] [scan: YES -- toward yellow/red, up to 8 GREENs] Status: BUILT f1b6d1c3, in flats/rel29 (not live).
 
 **What:** false-green round 8 (Multnomah, 50 lots: 49 right, 1 wrong) found a new
 kind. `1N1E15AC  -07700` passes as a corner, but a County-owned lot 0.4 to 1.2 ft

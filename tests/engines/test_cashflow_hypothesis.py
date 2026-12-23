@@ -425,6 +425,10 @@ def test_debt_service_routes_by_phase_and_matches_line_item(case) -> None:
         PeriodType.construction,
     }
     base_debt = construction_debt if phase_type in construction_phases else operation_debt
+    if phase_type == PeriodType.acquisition:
+        # The closing month pays no loan on the constant path (FOLLOWUPS 324
+        # ruling 1); scheduled loans start their calendar a month on.
+        base_debt = Decimal("0")
     expected_debt = _quant(base_debt + schedule_debt)
 
     assert result["debt_service"] == expected_debt

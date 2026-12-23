@@ -18,6 +18,7 @@ from app.models.capital import (
     WaterfallTier,
     WaterfallTierType,
 )
+from app.engines.yearly_cash import year_index
 from app.engines.equity_flows import (
     LEFTOVER_REPAID_EXIT_TYPES,
     LeftoverCashTerms,
@@ -182,13 +183,21 @@ async def compute_waterfall(
     for _st in module_states:
         _st.payoff_fraction = _payoff_fractions.get(_st.module.id)
 
-    # Resolve asset management fee % from OperationalInputs (pre-waterfall deduction)
-    _am_fee_pct = ZERO
+    # Asset management fee % (pre-waterfall deduction), each property's own
+    # from its OperationalInputs, as the levered series takes it
+    # (underwriting_rollup.am_fee_pct, FOLLOWUPS 341). A row with no property
+    # takes the first property's.
+    _am_fee_by_project: dict[UUID, Decimal] = {}
+    _am_fee_default: Decimal | None = None
     for _proj in (deal_model.projects or []):
         _oi = getattr(_proj, "operational_inputs", None)
         if _oi is not None:
-            _am_fee_pct = _to_decimal(getattr(_oi, "asset_mgmt_fee_pct", None))
-            break
+            _pct = _to_decimal(getattr(_oi, "asset_mgmt_fee_pct", None))
+            _am_fee_by_project[_proj.id] = _pct
+            if _am_fee_default is None:
+                _am_fee_default = _pct
+    if _am_fee_default is None:
+        _am_fee_default = ZERO
     state_by_id = {state.module.id: state for state in module_states}
     equity_states = [state for state in module_states if _is_equity_module(state.module)]
     gp_proxy_state = _resolve_gp_proxy_state(module_states, equity_states)
@@ -287,6 +296,8 @@ async def compute_waterfall(
         else:
             available_cash = net_cash
             # Deduct asset management fee before waterfall distribution
+            _am_fee_pct = _am_fee_by_project.get(
+                getattr(cash_flow, "project_id", None), _am_fee_default)
             if _am_fee_pct > ZERO and available_cash > ZERO:
                 _am_fee = _q(available_cash * _am_fee_pct / HUNDRED)
                 available_cash = _q(available_cash - _am_fee)
@@ -1489,6 +1500,10 @@ def _accrue_current_period_obligations(
 ) -> None:
     for state in module_states:
         if state.leftover is not None:
+            # The closing month is no loan month: nothing builds up in it,
+            # as no scheduled loan pays in it (FOLLOWUPS 324 ruling 1).
+            if phase_name == "acquisition":
+                continue
             # Builds up whether or not the loan is "active" this phase:
             # the debt is owed until it is paid.
             before = state.accrued_interest_due
@@ -1571,7 +1586,7 @@ def _write_leftover_fee_results(
         paid = fees.get(state.module.id, {})
         years: dict[int, Decimal] = {}
         for period, amount in paid.items():
-            years[period // 12] = years.get(period // 12, ZERO) + amount
+            years[year_index(period)] = years.get(year_index(period), ZERO) + amount
         src["leftover_cash_fee_paid"] = {
             "label": state.leftover.fee.label,
             "total": str(_q(sum(paid.values(), ZERO)).quantize(Decimal("1"))),

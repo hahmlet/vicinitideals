@@ -26,18 +26,18 @@ def test_the_top_half_adds_up_to_the_cash_handed_out() -> None:
         _month(0, "0", "0", "-1000000"),                       # closing: costs out
         _month(1, "10000", "6000", "4000", reserve="500"),     # an ordinary month
         _month(2, "2000", "6000", "-4000", reserve="500"),     # a short month
-        _month(12, "10000", "6000", "4000", reserve="500"),
-        _month(13, "10000", "6000", "504000", reserve="500"),  # the sale: 500,000 in
+        _month(13, "10000", "6000", "4000", reserve="500"),     # year 2 (closing + 1-12 is year 1)
+        _month(14, "10000", "6000", "504000", reserve="500"),  # the sale: 500,000 in
     ]
     table = build_yearly_cash(
         months=months,
         recipients=[
-            Recipient("Asset management fee", "asset_mgmt_fee", {1: D("40"), 13: D("5040")}),
-            Recipient("Junior bonds", "loan", {1: D("2970"), 12: D("3000"), 13: D("300000")}),
-            Recipient("Administrator fee", "fee", {12: D("0")}),            # never paid: no row
-            Recipient("Owner", "owner", {1: D("990"), 12: D("1000"), 13: D("198960")}),
+            Recipient("Asset management fee", "asset_mgmt_fee", {1: D("40"), 14: D("5040")}),
+            Recipient("Junior bonds", "loan", {1: D("2970"), 13: D("3000"), 14: D("300000")}),
+            Recipient("Administrator fee", "fee", {13: D("0")}),            # never paid: no row
+            Recipient("Owner", "owner", {1: D("990"), 13: D("1000"), 14: D("198960")}),
         ],
-        found_money_by_period={12: D("250")},
+        found_money_by_period={13: D("250")},
     )
     assert table["years"] == 2
     rows = {r["kind"]: r for r in table["available"]}
@@ -68,15 +68,16 @@ def test_coverage_each_year_for_the_scheduled_loans_and_through_each_junior() ->
     Two full years and a part year: NOI over what the scheduled loans are
     due, then over that plus each leftover-cash loan's interest in turn."""
     months = (
-        [_month(p, "10000", "8000", "2000") for p in range(12)]            # year 1: 120,000 / 96,000
-        + [_month(p, "9000", "8000", "1000") for p in range(12, 24)]       # year 2: 108,000 / 96,000
-        + [_month(24, "9000", "8000", "501000")]                           # the sale month alone
+        # Projection years (FOLLOWUPS 324 ruling 2): months 1-12 are year 1.
+        [_month(p, "10000", "8000", "2000") for p in range(1, 13)]         # year 1: 120,000 / 96,000
+        + [_month(p, "9000", "8000", "1000") for p in range(13, 25)]       # year 2: 108,000 / 96,000
+        + [_month(25, "9000", "8000", "501000")]                           # the sale month alone
     )
     table = build_yearly_cash(
         months=months, recipients=[],
         junior_interest=[
-            ("Mezzanine bonds", {p: D("1000") for p in range(25)}),         # 12,000 a year
-            ("Sponsor piece", {p: D("500") for p in range(12)}),            # year 1 only
+            ("Mezzanine bonds", {p: D("1000") for p in range(1, 26)}),      # 12,000 a year
+            ("Sponsor piece", {p: D("500") for p in range(1, 13)}),         # year 1 only
             ("Never charged", {}),
         ],
     )
@@ -99,7 +100,7 @@ def test_no_loan_due_anything_is_no_coverage_block() -> None:
     assert build_yearly_cash(months=[_month(1, "100", "0", "100")], recipients=[])["coverage"] is None
     # A year with nothing due, or no NOI, shows no ratio.
     table = build_yearly_cash(
-        months=[_month(0, "0", "500", "-500"), _month(12, "1000", "0", "1000"), _month(24, "1000", "800", "200")],
+        months=[_month(0, "0", "500", "-500"), _month(13, "1000", "0", "1000"), _month(25, "1000", "800", "200")],
         recipients=[])
     assert table["coverage"]["rows"][0]["by_year"] == [None, None, "1.25"]
     assert table["coverage"]["rows"][0]["lowest_year"] == 3     # no full year: the lowest there is
