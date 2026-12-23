@@ -190,6 +190,7 @@ from flats.geom.neighbour import (
 from flats.geom.park import PARK_FACTS, observed_parks
 from flats.geom import assigned_stalls, historic_lists
 from flats.geom import lot_line_buffer
+from flats.geom import others_way
 from flats.geom import plan_clearances
 from flats.geom import pdx_overlays as pdx
 from flats.geom import split_zone as split_zones
@@ -2026,6 +2027,10 @@ class QuadfitLot:
     #: like the carve, and the drawn plan checked clear of it. None where
     #: the lot does not abut the corridor or could not be measured.
     corridor_off: Any = None
+    #: Somebody else's road or driveway on the lot (FOLLOWUPS 336,
+    #: :mod:`flats.geom.others_way`): why the lot is held, what came off it,
+    #: and the strip nothing stands on where the code keeps the lot line.
+    others_way: others_way.Reading = others_way.NONE
     #: The plan district whose vehicle-area location rules the drawn plan is
     #: measured against (:mod:`flats.geom.pdx_plan_parking`: Gateway "GA",
     #: East Corridor "EC"; :mod:`flats.geom.pdx_plan_rules`: the smaller
@@ -2934,7 +2939,10 @@ def envelope_for(
         None
         if lot.envelope is None
         else _less_carve(
-            _less_carve(_less_carve(lot.envelope, lot.steep), lot.reach_off), lot.corridor_off
+            _less_carve(
+                _less_carve(_less_carve(lot.envelope, lot.steep), lot.reach_off), lot.corridor_off
+            ),
+            lot.others_way.off,
         )
     )
     quadfit = Envelope(
@@ -3051,7 +3059,7 @@ def _taken(lot: QuadfitLot, steep: Any = None) -> Any:
     (``steep``, or the lot's own where the caller hands none)."""
     steep = lot.steep if steep is None else steep
     carve = lot.carve
-    for off in (lot.reach_off, lot.corridor_off):
+    for off in (lot.reach_off, lot.corridor_off, lot.others_way.off):
         if off is not None:
             carve = off if carve is None or carve.is_empty else carve.union(off)
     if steep is None or steep.is_empty:
@@ -3776,6 +3784,7 @@ def lot_from_row(
         carved_by=crossings_on(row, juris),
         reach_off=shapely.from_wkb(row["reach_off_wkb"]) if row.get("reach_off_wkb") else None,
         corridor_off=corridor_off,
+        others_way=others_way.of_row(row),
         plan_parking=plan_parking,
         rear_runs=(
             rear_cover_runs(
@@ -13175,6 +13184,10 @@ def _screen_lot_once(
         won = drawn_edge_checked(won, lot)
         won = plan_on_lot_checked(won, lot)
         won = plan_on_carve_checked(won, lot)
+        # Somebody else's road or driveway on the lot (FOLLOWUPS 336).
+        won = others_way.checked(
+            won, lot.others_way, lambda: _front_drives(won, lot, won.drawing or {})
+        )
         # The corner a curb return dedicates (Milwaukie 19.708.1.D.3).
         won = corner_radius_checked(won, lot)
         won = springwater_checked(won, lot)
@@ -20142,6 +20155,12 @@ def run(
     split = with_split_zones(rows, s4.parent, corpus)
     if split:
         log(f"bridge: the other districts of {split:,} split-zoned lots read off the zoning maps")
+    # Last, on the row every reading above took from the line the map draws.
+    ways = others_way.with_ways(rows, _layer_id)
+    log(
+        f"bridge: somebody else's road or driveway: taken off {ways[others_way.MEASURED]:,} lots, "
+        f"unmeasured on {ways[others_way.LIKELY]:,} (never green)"
+    )
     # The street maps are read for the last time above.
     forget_maps()
     batch.write_row_marks(rows, out / "rows.parquet")

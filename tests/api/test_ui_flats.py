@@ -3231,6 +3231,16 @@ async def test_historic_list_reasons_are_said_in_words() -> None:
     assert "historic" in _CHECK_WORDS[historic_lists.LISTED_CHECK]
 
 
+async def test_others_way_reasons_are_said_in_words() -> None:
+    """FOLLOWUPS 336: somebody else's road or driveway on the lot reads as a
+    sentence, whether it was measured or not, never as its code."""
+    from app.api.routers.ui_flats import _REASON_WORDS
+    from flats.geom import others_way
+
+    for code in others_way.REASONS:
+        assert "somebody else's road or driveway" in _REASON_WORDS[code], code
+
+
 async def test_ruled_red_unscreened_binds_are_said_in_words() -> None:
     """Steph 2026-12-05: a lot outside the growth boundary, and a Lake Oswego
     lot, read RED by ruling; each bind reads as a sentence, never its code."""

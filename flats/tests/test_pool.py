@@ -1092,3 +1092,13 @@ def test_the_bridge_names_the_machines_the_memory_hogs_go_to(tmp_path, monkeypat
     monkeypatch.setattr(quadfit, "run", lambda out, **kw: seen.update(kw))
     assert quadfit.main(["--out", str(tmp_path / "new"), "--pool", "auto", "--no-cache", *argv]) == 0
     assert seen["pool_hogs"] == hogs
+
+
+def test_a_shipped_file_is_kept_once_however_many_workers_ask(tmp_path, monkeypatch):
+    monkeypatch.setattr(pool.tempfile, "gettempdir", lambda: str(tmp_path))
+    a, b = pool._keep("roads.parquet", b"one"), pool._keep("roads.parquet", b"one")
+    other = pool._keep("roads.parquet", b"two")
+    assert a == b != other and other.read_bytes() == b"two"
+    a.write_bytes(b"cut")
+    assert pool._keep("roads.parquet", b"one").read_bytes() == b"one"
+    assert sorted(p.name for p in tmp_path.rglob("*") if p.is_file()) == ["roads.parquet"] * 2
