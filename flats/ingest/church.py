@@ -54,6 +54,8 @@ from typing import Any, Callable, Iterable, Mapping, Sequence
 
 OSM_KEY = "osm_worship"
 CHURCH = "church.parquet"
+#: The same rows beside it: the live api container has no parquet reader.
+CHURCH_CSV = "church.csv"
 META = "church.json"
 COLUMNS = ("county", "TLID", "how", "share", "source", "name", "religion")
 #: How a lot was tagged, strongest first (a lot tagged two ways keeps the first).
@@ -174,7 +176,11 @@ def read(path: Path | None) -> Any:
     file = path / CHURCH if path.is_dir() else path
     if not file.is_file():
         raise FileNotFoundError(f"no church reading at {file}")
-    frame = pd.read_parquet(file)
+    beside = file.with_suffix(".csv")
+    if beside.is_file():
+        frame = pd.read_csv(beside, dtype={c: str for c in COLUMNS if c != "share"}, keep_default_na=False, na_values=[""])
+    else:
+        frame = pd.read_parquet(file)
     lacking = set(COLUMNS) - set(frame.columns)
     if lacking:
         raise SystemExit(f"{file} lacks {sorted(lacking)}")
@@ -218,6 +224,7 @@ def run(lots_path: Path, sources: Path, out: Path, *, log: Callable[[str], None]
     frame = measure(lots, iter_features(worship), share=share)
     out.mkdir(parents=True, exist_ok=True)
     frame.to_parquet(out / CHURCH, index=False)
+    frame.to_csv(out / CHURCH_CSV, index=False)
     manifest = sources / "manifest.json"
     datasets = (json.loads(manifest.read_text(encoding="utf-8")).get("datasets") or {}) if manifest.is_file() else {}
     meta = {
@@ -251,4 +258,4 @@ if __name__ == "__main__":
     sys.exit(main())
 
 
-__all__ = ["CHURCH", "COLUMNS", "OSM_KEY", "classify", "is_worship", "keys", "measure", "read", "run"]
+__all__ = ["CHURCH", "CHURCH_CSV", "COLUMNS", "OSM_KEY", "classify", "is_worship", "keys", "measure", "read", "run"]
