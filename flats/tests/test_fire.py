@@ -1625,7 +1625,9 @@ def test_a_moved_plan_holds_no_more_frontage_than_where_it_stands(corpus, polici
     held = dataclasses.replace(s, facts=dataclasses.replace(s.facts, building_frontage_pct=(90.0,)))
     placed = held.drawing
     stays = quadfit.moved_checked(held, placed, policy=policies[0], relief=policies[1])
-    assert stays is held
+    # Read on the drawing kept, moved or not (FOLLOWUPS 337): the 90 percent
+    # is no building this drawing holds.
+    assert 0.0 < stays.facts.building_frontage_pct[0] < 90.0
     near = quadfit.moved_checked(
         dataclasses.replace(held, drawing=_lifted(placed, 6.0)), placed,
         policy=policies[0], relief=policies[1],
