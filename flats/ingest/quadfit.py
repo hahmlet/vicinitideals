@@ -75,7 +75,7 @@ from typing import Any
 
 from flats.designs.model import Design, Plat, StairRoom
 from flats.encode.port_quadfit import COUNTY, layer_id_for
-from flats.fit import building_line, easement, kept_plan
+from flats.fit import building_line, easement, finer, kept_plan
 from flats.fit.angles import DEFAULT_STEP_DEG, angles_for, normalize
 from flats.fit.draw import (
     COURT_BETWEEN_TOL_FT,
@@ -100,6 +100,7 @@ from flats.fit.frontage import (
     two_straight_streets,
 )
 from flats.fit.outdoor import largest_square, open_ground
+from flats.fit.raster import GRID_FT
 from flats.fit.rectangle import Fit, Fitter
 from flats.fit.searches import Searches
 from flats.fit.slope import ONE_M, TEN_M, load_rules as slope_rules
@@ -7409,6 +7410,50 @@ def _screen_aisle(
     facing: tuple[float, ...] | None = None,
     endwise: bool = False,
 ) -> tuple[Screened, Fitter]:
+    """:func:`_aisle_on`, a near miss measured again on a finer grid
+    (:mod:`flats.fit.finer`, FOLLOWUPS 334): where the fit is all that fails
+    the plan, and the finer grid's plan is shown better, the plan screened,
+    and the search every later step draws from, are the finer grid's."""
+    kw: dict[str, Any] = dict(
+        policy=policy, relief=relief, plan=plan, streets=streets, aisle=aisle, facing=facing, endwise=endwise
+    )
+    args = (here, design, config, got, env, front, angles, fitters, step_deg)
+    first = _aisle_on(*args, **kw)
+    if not _near_miss(first[0]):
+        return first
+    again = _aisle_on(*args, **kw, res=finer.FINE_FT)
+    return again if _shown(again[0]) < _shown(first[0]) else first
+
+
+def _near_miss(s: Screened) -> bool:
+    """Whether the fit is all that fails ``s``, by no more than
+    :data:`flats.fit.finer.WITHIN_FT`."""
+    failing = [c for c in s.signed.checks if c.verdict is CheckVerdict.fails]
+    return bool(failing) and all(
+        c.check in _FIT_CHECKS and c.shortfall <= finer.WITHIN_FT for c in failing
+    )
+
+
+def _aisle_on(
+    here: QuadfitLot,
+    design: Design,
+    config: Configuration,
+    got: ZoneResolution,
+    env: Envelope,
+    front: float | None,
+    angles: Sequence[float],
+    fitters: dict[Any, Fitter],
+    step_deg: float,
+    *,
+    policy: SlackPolicy,
+    relief: ReliefPolicy,
+    plan: Any = None,
+    streets: LotEdges | None = None,
+    aisle: float | None = None,
+    facing: tuple[float, ...] | None = None,
+    endwise: bool = False,
+    res: float = GRID_FT,
+) -> tuple[Screened, Fitter]:
     """One design screened on one envelope and one named front, for
     :func:`_screen_on` to rank against the others it tries. ``aisle`` names
     the run of rear alley a court may back into instead of measuring it (0.0:
@@ -7418,14 +7463,15 @@ def _screen_aisle(
     the reading of a through lot's ends (FOLLOWUPS 6(i)); the search itself
     is shared by the ground it stands on (:func:`_search_key`). ``streets``
     is the lot's edges as the streets lie, before ``plan`` renamed any
-    (:func:`parking_frontage`); ``here.edges`` where not given."""
+    (:func:`parking_frontage`); ``here.edges`` where not given. ``res`` is
+    the cell the envelope is searched in."""
     if streets is None:
         streets = here.edges
     if endwise and env.side_ground is not None:
         env = dataclasses.replace(env, ground=env.side_ground)
-    key = _search_key(env)
+    key = (*_search_key(env), res)
     if key not in fitters:
-        fitters[key] = here.searches.fitter(env.geom, angles, env.ground)
+        fitters[key] = here.searches.fitter(env.geom, angles, env.ground, res=res)
     fitter = fitters[key]
     limit = door_limit(got, design)
     tied = front_doors(here, got, design, front, streets)
