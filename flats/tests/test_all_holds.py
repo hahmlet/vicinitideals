@@ -12,9 +12,11 @@ from __future__ import annotations
 
 import contextlib
 import dataclasses
+import types
 
 import pytest
 import shapely
+import shapely.affinity
 
 from flats.designs.model import Orientation
 from flats.geom import driveway_spacing as ds
@@ -143,6 +145,30 @@ def test_on_a_block_end_only_a_court_behind_the_building_from_every_street_clear
 
 
 # --- what a spot is asked ----------------------------------------------------
+
+
+def test_every_wall_facing_a_street_is_near_enough_to_it() -> None:
+    """1S2E17BA-12400: turned 45 degrees, the short end's half stands within
+    10 ft of the street and the 80 ft wall the doors are on does not."""
+    lot = types.SimpleNamespace(edges=types.SimpleNamespace(edges=(
+        _edge(-200, 0, 200, 0, EdgeClass.front), _edge(200, 0, 200, 300, EdgeClass.side),
+    )))
+    rules = {"setback_front_max_ft": 10, "setback_front_max_facade_pct": 50}
+
+    def near(turn, rules=rules, lot=lot):
+        box = shapely.affinity.rotate(shapely.box(0, 0, 80, 25), turn, origin=(0, 0))
+        box = shapely.affinity.translate(box, 0, 0.4 - box.bounds[1])
+        ring = [list(p) for p in box.exterior.coords]
+        return all_holds.walls_near(types.SimpleNamespace(rules=rules, lot=lot, drawing={"building": ring}))
+
+    assert near(0) and near(90)  # square to the street, either way round
+    assert near(-10)  # its long wall is the one the screen reads
+    assert not near(45) and not near(-30)
+    assert near(-60)  # past 45 degrees the long wall faces no street
+    assert near(45, rules={})  # no maximum
+    assert not near(-30, rules={"setback_front_max_ft": 10})  # the whole wall owed
+
+
 
 
 def test_a_spot_is_asked_for_every_hold_at_once(corpus, policies, monkeypatch) -> None:  # noqa: F811
