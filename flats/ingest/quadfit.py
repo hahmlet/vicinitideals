@@ -260,7 +260,18 @@ from flats.ingest.flatter import (
     _no_worse,
     flatter_checked,
 )
-from flats.ingest import court_spot, door_spot, each_reading, load_rows, passing_plan, pdx_behind, porch, side_drive, stair_slide
+from flats.ingest import (
+    court_spot,
+    door_spot,
+    each_reading,
+    front_max_place,
+    load_rows,
+    passing_plan,
+    pdx_behind,
+    porch,
+    side_drive,
+    stair_slide,
+)
 from flats.ingest.normalize import zone_for
 from flats.ingest.shared_court import with_ruled_out
 from flats.ingest.turned import turned_checked
@@ -6010,6 +6021,10 @@ class Screened:
     #: :func:`foundation_checked` then also reads the plan as first drawn,
     #: whole, where the moved one is not GREEN.
     door_moved: bool = False
+    #: Whether something shows this plan's lot cannot meet the maximum front
+    #: setback (:func:`_front_max_proven`); :func:`front_max_held` reads it
+    #: last, and a settled miss without it is one drawing's alone.
+    front_max_proven: bool = False
     #: The other readings of the lot's lines and its driveway's street this
     #: answer was kept over as the worse (:func:`flats.ingest.each_reading.
     #: lost_to`), each compared on its fit before anything was drawn. Empty
@@ -10544,7 +10559,7 @@ def screen_lot(
 
     if _COURT_SETBACK.get() is not None:
         return once(designs)
-    settled = [planner_tie_noted(lot, s) for s in court_setback_settled(lot, designs, once)]
+    settled = [front_max_held(planner_tie_noted(lot, s)) for s in court_setback_settled(lot, designs, once)]
 
     def alone(here: QuadfitLot, design: Design, yards: Mapping[str, float] | None = None) -> Screened:
         (one,) = screen_lot(
@@ -15538,7 +15553,59 @@ def front_max_checked(
     fails, and, a plan with no lane, pulled whole toward that street as far
     as its court keeps its way in (``pull``, FOLLOWUPS 194 item 1). ``fitter`` None measures and searches
     nothing further. Where nothing is drawn the plan is held out of GREEN
-    (``front_max_drawn``), never passed."""
+    (``front_max_drawn``), never passed. A settled miss that is proven is
+    marked (:attr:`Screened.front_max_proven`); any other is held at the end
+    of the whole screen (:func:`front_max_held`, FOLLOWUPS 323)."""
+    tried = front_max_place.Tried()
+    out = _front_max_searched(s, fitter, tried, policy=policy, relief=relief)
+    return dataclasses.replace(out, front_max_proven=_front_max_proven(out, fitter, tried))
+
+
+def _front_max_proven(s: Screened, fitter: Fitter | None, tried: front_max_place.Tried) -> bool:
+    """Whether ``s``'s miss of a settled maximum front setback is more than
+    one drawing's: the places tried, here or before, or the lot's own shape
+    proves it (:mod:`flats.ingest.front_max_place`)."""
+    if s.facts is None or not s.facts.front_max_settled or not _front_max_failed(s):
+        return False
+    if tried.proven or s.front_max_proven:
+        return True
+    edges = _front_max_edges(s)
+    if edges is None:
+        return False
+    cut = s.envelope is not None and s.envelope.source == "flats"
+    chains = _front_max_chains(dedicated(edges, s.rules, s.lot.zone) if cut else edges)
+    owed = front_max_place.owed_streets(s.rules, s.facts, chains, strips=cut)
+    return front_max_place.no_place(s, owed, None if fitter is None else fitter.ground)
+
+
+def front_max_held(s: Screened) -> Screened:
+    """``s``, or, where it is RED on a miss of a settled maximum front setback
+    nothing proves (:attr:`Screened.front_max_proven`), held YELLOW
+    (:func:`flats.ingest.front_max_place.held`). Asked last of all: every
+    second try of the screen (the building turned, the court in two rows)
+    asks a RED plan alone, and one held sooner would never be given it."""
+    if s.front_max_proven or s.facts is None or not s.facts.front_max_settled:
+        return s
+    out = front_max_place.held(s, FRONT_MAX)
+    if out is s or not s.forms:
+        return out
+    # The form the lot wears reads as the lot does.
+    kept = s.forms.get("kept")
+    forms = {k: form_record(out, screened=v.get("screened", True)) if k == kept or (
+        isinstance(v, dict) and v.get("screened") is False) else v for k, v in s.forms.items()}
+    return dataclasses.replace(out, forms=forms)
+
+
+def _front_max_searched(
+    s: Screened,
+    fitter: Fitter | None,
+    tried: front_max_place.Tried,
+    *,
+    policy: SlackPolicy,
+    relief: ReliefPolicy,
+) -> Screened:
+    """:func:`front_max_checked`'s measure, slide and window search;
+    ``tried`` counts the places it stood the building at the owed streets."""
     if s.facts is None or s.rules.get("setback_front_max_ft") is None:
         return s
     if (
@@ -15632,6 +15699,11 @@ def front_max_checked(
             cand = _redrawn(s, sound, policy=policy, relief=relief)
             if _front_max_clear(cand) and _no_worse_but_front(out, cand):
                 return side_drive.marked(cand) if side_drive.KEY in sound else cand
+            if _front_max_clear(cand):
+                if any(r.binds for r in (cand.screening, cand.signed)):
+                    tried.failed += 1
+                else:
+                    tried.stood += 1
     return fallback
 
 

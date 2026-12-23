@@ -1157,7 +1157,7 @@ types:
     approved_on: null
     raised_from: [FACT_UNOBSERVED]
   MEASURE-FRONT-MAX-STREET:
-    description: "The drawn building stands within the maximum front setback on one reading and beyond it on another: which of the lot's streets the code holds it to, how much of the facade must stand within it, or a sidewalk easement the distance may be measured from decides. Portland commercial lots on parallel streets (a through lot) or on three or more streets owe only the highest-classed street where the transit map settles it (33.130.215.C.2.c, holds-pdx 2026-12-05); a corner still owes both. Where the maps leave no choice of street (Portland RM, RX and CE), a miss fails rather than holds (pdx-corner-reads 2026-12-19)"
+    description: "The drawn building stands within the maximum front setback on one reading and beyond it on another: which of the lot's streets the code holds it to, how much of the facade must stand within it, or a sidewalk easement the distance may be measured from decides. Portland commercial lots on parallel streets (a through lot) or on three or more streets owe only the highest-classed street where the transit map settles it (33.130.215.C.2.c, holds-pdx 2026-12-05); a corner still owes both. Where the maps leave no choice of street (Portland RM, RX and CE), a miss fails rather than holds where it is proven (pdx-corner-reads 2026-12-19, amended 2026-12-22; MEASURE-FRONT-MAX-UNTRIED otherwise)"
     kind: categorical
     risk: possible
     severity: 6
@@ -1166,6 +1166,21 @@ types:
     scope: per_lot
     key: [lot, design]
     path: "Read which street the code's maximum front setback reaches on corner and through lots (setback_front_max_streets) and the facade share it asks, per zone (FOLLOWUPS 147)"
+    priority: next
+    status: pending
+    approved_by: null
+    approved_on: null
+    raised_from: [FACT_UNOBSERVED]
+  MEASURE-FRONT-MAX-UNTRIED:
+    description: "The code caps how far back the building may stand from this street (a transit street, or one in a Pedestrian District), and the drawn building stands farther back than that. The lot has ground where the building could stand close enough, but our program has not drawn a full plan there, so this is not a proven fail. To settle it: sketch the building at that street, with the parking behind it and the driveway from whichever street allows one"
+    kind: categorical
+    risk: possible
+    severity: 6
+    absorbs: null
+    resolution: measurement
+    scope: per_lot
+    key: [lot, design]
+    path: "Draw the pod at the street the maximum is owed on, its court behind and its drive off either street, and run every check on that plan (FOLLOWUPS 323)"
     priority: next
     status: pending
     approved_by: null
