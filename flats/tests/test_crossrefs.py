@@ -836,6 +836,9 @@ def test_every_document_either_claims_a_chapter_or_is_a_whole_code() -> None:
         # Ordinance 192241, stored by rf-farm-land (FOLLOWUPS 173) for the RF
         # farm-land reading; an ordinance, not a codified chapter (rel7, 2026-11-10).
         "or/multnomah/portland/amended/ord192241.txt",
+        # The 2005 ordinance that defined the shared court, cited for its date
+        # and its commentary (FOLLOWUPS 326, 2026-12-22).
+        "or/multnomah/portland/amended/ord179845.txt",
         "or/clackamas/gladstone/amended/ord1545.txt",
         # Ordinance 1539, which adopts the Gladstone Town Center map
         # (districts chunk 5, 2026-10-29); cited for its Section 1 and the
