@@ -215,7 +215,7 @@ types:
     approved_on: null
     raised_from: [NO_FRONTAGE]
   ACCESS-STREET-UNCONFIRMED:
-    description: "A street line on this lot is only a private drive the lot may not abut"
+    description: "A street line on this lot is only a private drive the lot may not abut, or the lot's answer rests on a street line that lies behind a strip of land another owner holds (flats/config/strip_lines.jsonl)"
     kind: categorical
     risk: possible
     severity: 5
@@ -5218,6 +5218,23 @@ types:
     approved_by: null
     approved_on: null
     raised_from: [ZONE_TO_READ]
+  # FOLLOWUPS 332: raised by flats.ingest.assign on a GREEN lot the newest
+  # county lot map shows gone or cut since it was measured.
+  LOT-OUTLINE-CHANGED:
+    description: "The county's newest lot map no longer shows this lot as it was measured: its number is gone, or part of its ground is in another lot or the street"
+    kind: categorical
+    risk: likely
+    severity: 8
+    absorbs: null
+    resolution: measurement
+    scope: per_lot
+    key: [lot]
+    path: "Our own measurement: the lot is measured again on the new outline, at the next refresh of the county map"
+    priority: next
+    status: pending
+    approved_by: null
+    approved_on: null
+    raised_from: [LOT_OUTLINE_CHANGED]
   LOT-NOT-MEASURED:
     description: "The lot passed every gate but the measuring pipeline dropped it before a fit"
     kind: categorical

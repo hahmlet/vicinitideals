@@ -41,7 +41,7 @@ flags:
   GEOM-LINES-BY-RULE: {ruling: ["2026-12-05-odd-shapes-screen-decides", "2026-12-05-odd-shapes-geometric-rule"], measure: "an odd-shaped lot whose rear and side lines the screen labelled itself, by the place's own lot-line definition where it has one (flats/config/lot_lines.yaml)"}
   AREA-ACCESS-STRIP-UNSEEN: {ruling: ["2026-12-05-west-linn-access-strip-close-calls", "2026-12-05-west-linn-access-strip-margin"], doc: ["or/clackamas/west-linn/02.definitions.txt#L614", "or/clackamas/west-linn/48.access.txt#L111", "or/clackamas/west-linn/48.access.txt#L125"], measure: "an area-based limit passes on the taxlot's area and fails once a 20 ft access strip the lot's depth is taken off it"}
   ACCESS-NO-FRONTAGE: {measure: "the lot touches no street line; any access easement is unseen"}
-  ACCESS-STREET-UNCONFIRMED: {measure: "a line read as a street exists only because of a private drive the lot may not abut; nothing measured shows the lot abuts it, and there is no reading without it to screen"}
+  ACCESS-STREET-UNCONFIRMED: {ruling: ["2026-12-23-strip-between-lot-and-street"], measure: "a line read as a street exists only because of a private drive the lot may not abut; nothing measured shows the lot abuts it, and there is no reading without it to screen; or a strip another owner holds lies between the lot and a street line its answer rests on"}
   ACCESS-ROAD-RIGHT-ASSUMED: {ruling: ["2026-12-05-private-road-right-assumed", "2026-12-06-private-road-green-without-paving"], measure: "the lot's only street line is a mapped private road over a neighbour's land or across the lot; the right to use it is assumed and its paving is not known (note only)"}
   ACCESS-DRIVEWAY-SPACING: {ruling: ["2026-11-09-busy-road-driveway-spacing-yellow"], config: driveway_spacing, measure: "every street frontage fails the code's driveway spacing from intersections or other driveways at every placement (flats/config/driveway_spacing.yaml)"}
   ACCESS-DRIVEWAY-SPACING-UNREAD: {config: driveway_spacing, measure: "the code spaces driveways by street class; street class, intersections or placement were not read well enough to show a clear spot on the frontage"}
@@ -217,6 +217,7 @@ flags:
   ZONE-POCKET: {ruling: ["2026-09-20-read-every-zone-code-once"], measure: "the lot's zone code is ruled a pocket to be read from another layer's zoning, and no district was read"}
   ZONE-UNENCODABLE: {ruling: ["2026-09-20-read-every-zone-code-once"], measure: "the lot's zone is ruled unencodable in the jurisdiction file's zone_rulings: its standards are set case by case"}
   ZONE-TO-READ: {ruling: ["2026-09-20-read-every-zone-code-once"], measure: "the lot's zone code is ruled worth reading in the jurisdiction file's zone_rulings and is not yet read"}
+  LOT-OUTLINE-CHANGED: {measure: "the outline measured, laid over the newest county lot map held (flats/ingest/lot_map.py); the flag's own words say what was lost"}
   LOT-NOT-MEASURED: {measure: "the lot passed every gate, but the measuring pipeline dropped it before a fit"}
   # The unscreened gates' flags (unscreened-colours, Steph 2026-12-05; added in the rel17 coverage pack).
   # ORS 197A.420, which their words name, is held under Johnson City (johnson-city/ors.197a.420.txt).
