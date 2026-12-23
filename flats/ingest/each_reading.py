@@ -20,7 +20,8 @@ OTHER reading as the lot's only one:
 * ``drive`` -- the lot with and without a doubtful private drive's line
   (:attr:`flats.ingest.quadfit.QuadfitLot.second`, the worse kept);
 * ``line`` -- the front, far-end and rear-line readings the worse of which is
-  kept, on the front the answer stands on where the owner names it;
+  kept, on the front the answer stands on where the owner names it (a through
+  lot's end the owner picks is no doubt, and its other end is not asked);
 * ``access`` -- the driveway off each street where a street has no class, and
   one it could have would send the driveway there
   (:func:`flats.geom.street_class.access_settled`);
@@ -127,15 +128,21 @@ def lost_to(
     """The line readings ``won`` was kept over as the worse, off ``log``: per
     plan tried ``(answer, key, front, the driveway streets tried, the one
     taken)``, a street True where it is the unclassed case's other. Every
-    plan where the worst of all is kept; else those of the same front, whose
-    rear line an official picks; and each one's other driveway street."""
+    plan where the worst of all is kept; else those of the same named front,
+    whose rear line an official picks; and each one's other driveway street.
+
+    Not a through lot's other end where the best is kept: it names no front
+    here (None), and the applicant picks the end (``owner``, or ``shortest``
+    on equal lines and classes, :func:`flats.geom.corner.through_plans`), so
+    the end not picked is a plan nobody has to build (Happy Valley 16.12;
+    rulings.yaml 2026-09-30-through-lots)."""
     mine = next((e for e in log if e[0] is won), None)
     if mine is None:
         return ()
     out: list[LineReading] = []
     for entry in log:
         _, key, front, streets, _ = entry
-        if entry is not mine and not worst and front != mine[2]:
+        if entry is not mine and not worst and (front is None or front != mine[2]):
             continue
         out += [LineReading(key, other) for other in streets if not (entry is mine and other == mine[4])]
     return tuple(out)

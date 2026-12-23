@@ -229,6 +229,16 @@ def test_the_readings_an_answer_was_kept_over() -> None:
     assert er.lost_to(log, object(), worst=True) == ()
 
 
+def test_the_end_of_a_through_lot_the_owner_does_not_pick_is_not_asked() -> None:
+    # Happy Valley's applicant names a through lot's front: the other end is
+    # a plan nobody has to build (the whole screen: test_through_owner_access).
+    # Where the code is unread every end is a doubt, and all are asked.
+    a, b = object(), object()
+    log = [(a, ("through", 0), None, (False,), False), (b, ("through", 1), None, (False,), False)]
+    assert er.lost_to(log, a, worst=False) == ()
+    assert er.lost_to(log, a, worst=True) == (er.LineReading(("through", 1)),)
+
+
 def test_the_plans_and_driveways_a_lot_is_held_to() -> None:
     plans = [(0.0, "a"), (("rear", 0.0), "b")]
     rear = er.LineReading(("rear", 0.0))
