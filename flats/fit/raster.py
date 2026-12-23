@@ -79,6 +79,19 @@ class Grid:
     def cols(self) -> int:
         return self.cells.cols
 
+    def turned(self) -> "Grid":
+        """The same cells read half a turn round: this grid at
+        ``angle_deg + 180``, its low column the other flank."""
+        ox, oy = self.origin
+        return Grid(
+            cells=self.cells.turned(),
+            minx=2.0 * ox - (self.minx + self.cols * self.res),
+            miny=2.0 * oy - (self.miny + self.rows * self.res),
+            res=self.res,
+            angle_deg=self.angle_deg + 180.0,
+            origin=self.origin,
+        )
+
     def windows(self, d_cells: int, w_cells: int) -> np.ndarray | None:
         """Which windows of this size are all buildable, by the row and column
         they start on; None where the grid is smaller than the window."""

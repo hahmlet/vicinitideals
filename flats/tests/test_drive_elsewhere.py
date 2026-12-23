@@ -1,0 +1,465 @@
+"""A plan held on where its drive is drawn is stood where the drive clears
+(FOLLOWUPS 318, :mod:`flats.ingest.drive_elsewhere`).
+
+Covered: which streets a drive may use, an unread class never taken for a quiet one;
+which answers are searched, what a new answer must be to win and on which
+readings; that nothing is moved where the lot does not ask, and what the
+search asks of a placement where it does; the plan mirrored. The search over real lots is the
+137 trial's (hand-off drive-mirror-318).
+"""
+
+from __future__ import annotations
+
+import contextlib
+import dataclasses
+
+import pytest
+
+from flats.geom import driveway_spacing as ds
+from flats.geom.edges import EdgeClass, LotEdges, Tier
+from flats.ingest import drive_elsewhere as de
+from flats.ingest import quadfit
+from flats.score import flags as flag_plan
+from flats.score.screen import Triage
+from flats.tests.test_drive_spot import _plan as drive_spot_plan
+from flats.tests.test_drive_spot import FRONT, SIDE, _box, _edge, _held, corpus, policies  # noqa: F401
+
+pytestmark = pytest.mark.unit
+
+
+def _plan(*a, **k):
+    """:func:`flats.tests.test_drive_spot._plan`, screened on the lot it stands on."""
+    return dataclasses.replace(drive_spot_plan(*a, **k), screened_on=None)
+
+
+BY = de.DriveTry(missed=quadfit.drive_spot_missed, ranks=quadfit.street_line_ranks)
+#: The whole front clear, an intersection at its west end needing 60 ft.
+AT = (((FRONT,), ds.CLEAR, ((0.0, 60.0),), None),)
+
+
+# --- which street -------------------------------------------------------------
+
+
+def _corner(front_rank, side_rank) -> LotEdges:
+    edges = (
+        dataclasses.replace(_edge(0, 0, 100, 0, EdgeClass.front), street_rank=front_rank),
+        _edge(100, 0, 100, 150, EdgeClass.side),
+        _edge(100, 150, 0, 150, EdgeClass.rear),
+        dataclasses.replace(_edge(0, 150, 0, 0, EdgeClass.street_side), street_rank=side_rank),
+    )
+    return LotEdges(Tier.clean, edges, (90.0, 0.0), 100.0, 1.0)
+
+
+def _access(s, value):
+    from flats.tests.test_court_end import _rules_with
+
+    return _rules_with(s, corner_access_street=value)
+
+
+@pytest.mark.parametrize(
+    "code, ranks, front, side",
+    [
+        ("any", (None, None), True, True),
+        ("side", (1, 1), False, True),
+        ("lowest_class", (1, 2), True, False),
+        ("lowest_class", (2, 1), False, True),
+        ("lowest_class", (1, 1), True, True),
+        # An unread class is never taken for the quiet one.
+        ("lowest_class", (None, 1), False, False),
+        ("lowest_class", (1, None), False, False),
+    ],
+)
+def test_the_street_the_code_lets_the_drive_use(corpus, policies, code, ranks, front, side) -> None:  # noqa: F811
+    from shapely.geometry import LineString
+
+    s = _plan(corpus, policies, lane_x=78, at=AT)
+    edges = _corner(*ranks)
+    s = dataclasses.replace(s, lot=dataclasses.replace(s.lot, edges=edges), rules=_access(s, code))
+    lets = de.street_lets(s, BY)
+    assert lets(LineString(((40, 0), (52, 0)))) is front
+    assert lets(LineString(((0, 80), (0, 92)))) is side
+
+
+@pytest.mark.parametrize(
+    "code, ranks, quiet, busy",
+    [
+        ("lowest_class", (0, 2), True, False),
+        ("lowest_class", (0, 0), True, True),
+        ("lowest_class", (0, None), True, True),
+        ("any", (0, 2), True, True),
+    ],
+)
+def test_two_streets_read_as_one_bend_keep_their_own_classes(corpus, policies, code, ranks, quiet, busy) -> None:  # noqa: F811
+    """1N1E08DC  -01001: a wedge between a local street and a busier one, read
+    as one street that bends; the drive may not come off the busier."""
+    from shapely.geometry import LineString
+
+    s = _plan(corpus, policies, lane_x=78, at=AT)
+    here = LotEdges(
+        Tier.clean,
+        (
+            dataclasses.replace(_edge(0, 0, 100, 0, EdgeClass.front), street_rank=ranks[0]),
+            dataclasses.replace(_edge(100, 0, 190, 40, EdgeClass.front), street_rank=ranks[1]),
+            _edge(190, 40, 0, 150, EdgeClass.rear),
+            _edge(0, 150, 0, 0, EdgeClass.side),
+        ),
+        (90.0,), 100.0, 1.0,
+    )
+    s = dataclasses.replace(s, lot=dataclasses.replace(s.lot, edges=here), rules=_access(s, code))
+    lets = de.street_lets(s, BY)
+    assert lets(LineString(((40, 0), (52, 0)))) is quiet
+    assert lets(LineString(((136, 16), (154, 24)))) is busy
+    # The search is worth it only for room on the lines the drive may use.
+    frontage = tuple((e.x1, e.y1, e.x2, e.y2) for e in here.edges if e.cls is EdgeClass.front)
+    for needs, worth in (((), True), (((0.0, 90.0),), quiet and busy), (((190.0, 95.0),), True)):
+        lot = dataclasses.replace(s.lot, driveway_spacing_at=((frontage, "clear", needs),))
+        assert de.worth_trying(s, lot, BY) is worth
+
+
+@pytest.mark.parametrize(
+    "code, ranks, moved",
+    [
+        ("any", (None, None), True),
+        ("lowest_class", (1, 1), True),
+        ("lowest_class", (1, 2), True),
+        ("lowest_class", (2, 1), False),
+        ("lowest_class", (None, 1), False),
+        ("lowest_class", (1, None), False),
+        ("side", (1, 1), False),
+    ],
+)
+def test_the_drive_off_the_front_only_where_the_code_lets_it(corpus, policies, code, ranks, moved) -> None:  # noqa: F811
+    from flats.geom.street_class import FRONT_ACCESS
+
+    s = _plan(corpus, policies, lane_x=78, at=AT)
+    edges = _corner(*ranks)
+    front = next(e.bearing_deg for e in edges.edges if e.cls is EdgeClass.front)
+    got = de.fronted(_access(s, code), edges, front)
+    assert (got is not None) is moved
+    if moved:
+        held = got.values["corner_access_street"]
+        assert (held.value, held.shadowed) == (FRONT_ACCESS, code)
+        # Off a lot that does not ask for it, the rules as they came.
+        rules = _access(s, code)
+        assert de.access(rules, s.lot, edges, front) is rules
+        assert de.access(rules, de.asked(s.lot, BY), edges, front) is rules
+        off = de.asked(s.lot, dataclasses.replace(BY, front=True))
+        assert de.access(rules, off, edges, front).values["corner_access_street"].value == FRONT_ACCESS
+
+
+def test_the_court_opened_on_the_front_only_where_it_measures_the_quieter(corpus, policies) -> None:  # noqa: F811
+    from flats.geom.street_class import measured_access
+
+    s = _plan(corpus, policies, lane_x=78, at=AT)
+    for ranks, opened in (((1, 2), True), ((2, 1), False), ((1, 1), False), ((None, 1), False)):
+        edges = _corner(*ranks)
+        front = next(e.bearing_deg for e in edges.edges if e.cls is EdgeClass.front)
+        rules = measured_access(_access(s, "lowest_class"), edges, front)
+        got = de.court_on_front(rules)
+        assert (got is not None) is opened
+        if opened:
+            assert got.values["corner_access_street"].value == "lowest_class"
+            assert de.access(rules, de.asked(s.lot, dataclasses.replace(BY, court=True)), edges, front).values == got.values
+            assert de.access(rules, de.asked(s.lot, BY), edges, front) is rules
+            # The busier side street stays shut to the drive.
+            here = dataclasses.replace(s, lot=dataclasses.replace(s.lot, edges=edges), rules=got)
+            assert [ok for _, ok in de._streets(here, BY)].count(True) == 1
+            tried = [w[:2] for w in de._ways(dataclasses.replace(here, rules=rules), ())]
+            assert tried == [("stood elsewhere", ""), ("the court opened on the front street", "court")]
+    assert de.court_on_front(_access(s, "any")) is None
+
+
+# --- which answers, and what wins ---------------------------------------------
+
+
+def _green(s):
+    return all(x.triage is Triage.green for x in (s.screening, s.signed))
+
+
+def _replaced(s, run, lot=None, fronts=()):
+    lot = lot or s.lot
+    return de.replaced(
+        lot, [s], by=BY, run=run, fronts=lambda x: fronts, fronting=lambda f: contextlib.nullcontext(),
+    )[0]
+
+
+def test_a_mirrored_plan_whose_drive_stands_wins(corpus, policies) -> None:  # noqa: F811
+    s = _plan(corpus, policies, lane_x=10, at=AT)
+    first = quadfit.drive_spot_checked(s, s.lot)
+    assert _held(first) and first.drive_held and de.may_clear(first)
+    good = _plan(corpus, policies, lane_x=78, at=AT)
+    seen = []
+
+    def run(here, design):
+        seen.append(here)
+        return dataclasses.replace(good, lot=here, screened_on=here)
+
+    got = _replaced(first, run)
+    assert _green(got) and got.drawing == good.drawing
+    assert got.foundation[de.KEY]["way"] == "stood elsewhere"
+    # Asked of the further screen's lot, and left on no answer.
+    assert [x.drive_try is not None for x in seen] == [True]
+    assert got.lot.drive_try is None and got.screened_on.drive_try is None
+
+
+def test_nothing_that_passes_leaves_the_first_answer(corpus, policies) -> None:  # noqa: F811
+    s = _plan(corpus, policies, lane_x=10, at=AT)
+    first = quadfit.drive_spot_checked(s, s.lot)
+    assert _replaced(first, lambda here, design: None) is first
+    # GREEN by colour, its drive still inside the 60 ft: not taken.
+    assert _replaced(first, lambda here, design: s) is first
+    # Its shown drive inside it: not taken either.
+    import shapely
+
+    good = _plan(corpus, policies, lane_x=78, at=AT)
+    route = {"building": good.drawing["building"], "drive": _box(shapely.box(10, 0, 22, 20))}
+    shown = dataclasses.replace(good, drawing={**good.drawing, quadfit.STRIP_ROUTE_KEY: route})
+    assert _replaced(first, lambda here, design: shown) is first
+
+
+def test_an_answer_not_held_on_the_drive_is_not_searched(corpus, policies) -> None:  # noqa: F811
+    s = _plan(corpus, policies, lane_x=10, at=AT)
+    first = quadfit.drive_spot_checked(s, s.lot)
+
+    def no(here, design):
+        raise AssertionError("searched")
+
+    assert _replaced(s, no) is s
+    # Held on something no spot moves too.
+    more = flag_plan.Flag("PARKING-STRIP-DRIVE", flag_plan.LOT, "CLOSER_LOOK_DRIVE_STRIP")
+    other = dataclasses.replace(first, signed=dataclasses.replace(first.signed, flags=(*first.signed.flags, more)))
+    assert _replaced(other, no) is other
+    # On its doors alone, the drive check never having held a plan of it.
+    moved = flag_plan.Flag("FOUNDATION-STAIR-MOVED", flag_plan.LOT, "FOUNDATION_STAIR_MOVED")
+    doors = dataclasses.replace(first.signed, flags=(moved,), reasons=())
+    unheld = dataclasses.replace(first, signed=doors, screening=doors, drive_held=False)
+    assert not de.may_clear(unheld) and _replaced(unheld, no) is unheld
+    assert de.may_clear(dataclasses.replace(unheld, drive_held=True))
+    # The check's own flag says so too, whoever copied the answer.
+    assert de.may_clear(dataclasses.replace(first, drive_held=False))
+    # No frontage reads clear with room for a drive.
+    tight = dataclasses.replace(s.lot, driveway_spacing_at=(((FRONT,), ds.CLEAR, ((0.0, 95.0),), None),))
+    held = dataclasses.replace(first, lot=tight)
+    assert _replaced(held, no, lot=tight) is held
+    # The further screen itself searches no further.
+    asked = de.asked(s.lot, BY)
+    assert de.replaced(asked, [first], by=BY, run=no, fronts=lambda x: (), fronting=None) == [first]
+
+
+def test_each_reading_of_a_doubtful_private_drive_must_pass(corpus, policies) -> None:  # noqa: F811
+    s = _plan(corpus, policies, lane_x=10, at=AT)
+    lot = dataclasses.replace(s.lot, second=dataclasses.replace(s.lot, tlid="second"))
+    first = dataclasses.replace(quadfit.drive_spot_checked(s, s.lot), lot=lot)
+    good = _plan(corpus, policies, lane_x=78, at=AT)
+    seen = []
+
+    def run(bad):
+        def once(here, design):
+            seen.append((here.tlid, here.second is not None))
+            return first if here.tlid == bad else dataclasses.replace(good, lot=here)
+
+        return once
+
+    assert _replaced(first, run("second"), lot=lot) is first
+    seen.clear()
+    got = _replaced(first, run("none"), lot=lot)
+    assert _green(got) and got.foundation[de.KEY]["readings"] == 3
+    assert seen == [(lot.tlid, True), (lot.tlid, False), ("second", False)]
+    # The drive must stand as each reading measures its own frontages.
+    near = dataclasses.replace(lot.second, driveway_spacing_at=(((FRONT,), ds.CLEAR, ((100.0, 60.0),), None),))
+    split = dataclasses.replace(lot, second=near)
+    held = dataclasses.replace(first, lot=split)
+    assert _replaced(held, run("none"), lot=split) is held
+
+
+def test_a_re_placement_is_held_to_the_drive_only_where_asked(corpus, policies) -> None:  # noqa: F811
+    s = _plan(corpus, policies, lane_x=10, at=AT)
+    good = _plan(corpus, policies, lane_x=78, at=AT)
+
+    def keep(at, drawn):
+        return True
+
+    assert de.keeping(keep, s, s.lot) is keep
+    asked = de.keeping(keep, s, de.asked(s.lot, BY))
+    assert asked(s, good.drawing) is True
+    assert asked(s, s.drawing) is False
+    assert de.spot_checked(s, s.lot, object(), None, rules=None, policy=None, relief=None, step_deg=5, roads=None) is s
+
+
+def test_the_side_frontage_counts_only_where_the_code_sends_the_drive(corpus, policies) -> None:  # noqa: F811
+    s = _plan(corpus, policies, lane_x=78, at=(((SIDE,), ds.CLEAR, (), None), ((FRONT,), ds.UNREAD, None, None)))
+    lot = dataclasses.replace(s.lot, edges=_corner(1, 2))
+    for code, want in (("any", True), ("lowest_class", False), ("side", True)):
+        here = dataclasses.replace(s, lot=lot, rules=_access(s, code))
+        assert de.worth_trying(here, lot, BY) is want
+
+
+def test_the_search_asks_the_drive_then_the_doors_then_the_drive_alone(corpus, policies, monkeypatch) -> None:  # noqa: F811
+    from flats.ingest import wall_openings
+
+    s = _plan(corpus, policies, lane_x=10, at=AT)
+    good = _plan(corpus, policies, lane_x=78, at=AT)
+    how = dict(rules=None, policy=None, relief=None, step_deg=5.0, roads=None)
+    tried = []
+
+    def search(at, lot, fitter, terrain, keep, **k):
+        assert k["court_anywhere"] and k["side_fed"]
+        keep = de.keeping(keep, at, lot)
+        for spot in (s, good):
+            tried.append(spot is good)
+            if keep(at, spot.drawing):
+                return spot
+        return None
+
+    monkeypatch.setattr(wall_openings, "stood_elsewhere", search)
+    # (The mirrored plan's own turn is tested below.)
+    monkeypatch.setattr(de, "mirrored", lambda s, fitter: None)
+    read = []
+
+    def doors(clear):
+        def of(first, terrain):
+            def test(at):
+                read.append(at.drawing)
+                return clear
+
+            return test
+
+        return of
+
+    lot = de.asked(s.lot, dataclasses.replace(BY, doors=doors(True)))
+    assert de.spot_checked(s, lot, object(), object(), **how) is good
+    # The doors are read only where the drive stands.
+    assert read == [good.drawing] and tried == [False, True]
+    # No spot whose doors read clear: any whose drive stands.
+    lot = de.asked(s.lot, dataclasses.replace(BY, doors=doors(False)))
+    assert de.spot_checked(s, lot, object(), object(), **how) is good
+    # A plan whose drive stands is not moved.
+    assert de.spot_checked(good, lot, object(), object(), **how) is good
+    # None found: the plan as it came.
+    monkeypatch.setattr(wall_openings, "stood_elsewhere", lambda *a, **k: None)
+    assert de.spot_checked(s, lot, object(), object(), **how) is s
+
+
+# --- the plan mirrored --------------------------------------------------------
+
+
+@pytest.mark.parametrize(
+    "ring",
+    [
+        [(0, 0), (100, 3), (90, 60), (20, 80)],
+        # A notch: some rows of cells are crossed twice.
+        [(0, 0), (100, 3), (90, 60), (60, 70), (50, 20), (40, 70), (20, 80)],
+    ],
+)
+def test_the_ground_read_half_a_turn_round_is_the_same_ground(ring) -> None:
+    import numpy as np
+    import shapely
+
+    from flats.fit.rectangle import Fitter
+
+    fitter = Fitter(shapely.Polygon(ring), (17.0, 60.0), res=1.0)
+    turned = fitter.turned()
+    assert [g.angle_deg for g in turned.grids] == [197.0, 240.0]
+    for was, now in zip(fitter.grids, turned.grids):
+        cells = was.windows(1, 1)
+        assert cells.any() and not cells.all()
+        assert np.array_equal(now.windows(1, 1), cells[::-1, ::-1])
+        assert np.array_equal(now.windows(9, 14), was.windows(9, 14)[::-1, ::-1])
+        assert now.max_depth_cells(14) == was.max_depth_cells(14)
+        back = now.turned()
+        assert (back.minx, back.miny) == pytest.approx((was.minx, was.miny))
+        assert np.array_equal(back.windows(1, 1), cells)
+
+
+def test_a_lane_in_the_side_yard_is_drawn_on_the_other_flank_too() -> None:
+    import shapely
+
+    from flats.designs.model import Orientation
+    from flats.fit.draw import draw
+    from flats.fit.rectangle import Fit, Fitter
+
+    # 87 ft of buildable ground, five more of side yard on either side: the
+    # building's 80 and the lane's 12 need the lane in one of them.
+    fitter = Fitter(shapely.box(5, 10, 92, 140), (0.0,), res=1.0)
+    fit = Fit(
+        fits=True, width_ft=80.0, depth_ft=25.0, best_depth_ft=130.0, slack_ft=65.0, angle_deg=0.0,
+        orientation=Orientation.width_facing, across_ft=87.0,
+    )
+
+    def lanes(on, angle):
+        how = dict(
+            width_ft=80.0, depth_ft=25.0, lane_ft=12.0, court_depth_ft=40.0, court_beyond_ft=40.0,
+            street=((0.0, 0.0, 97.0, 0.0),), lane_overlap_ft=5.0,
+        )
+        at = dataclasses.replace(fit, angle_deg=angle)
+        listing: list = []
+        draw(on, at, listing=listing, **how)
+        got = [draw(on, at, where=w, **how) for w in listing]
+        return {(round(d.lane.bounds[0]), round(d.lane.bounds[2])) for d in got}
+
+    one, other = lanes(fitter, 0.0), lanes(fitter.turned(), 180.0)
+    assert one == {(0, 12)}
+    assert other == {(85, 97)}
+
+
+def test_the_mirror_is_asked_only_where_the_lane_overlaps_a_side_yard(corpus, policies) -> None:  # noqa: F811
+    from flats.tests.test_court_end import _rules_with
+
+    class Turns:
+        def turned(self):
+            return "turned"
+
+    s = _plan(corpus, policies, lane_x=10, at=AT)
+    let = dataclasses.replace(s, rules=_rules_with(
+        s, parking_side_yard_allowed="lane", parking_side_prohibited=False, setback_side_ft=5.0,
+        parking_lot_line_buffer_ft=0.0,
+    ))
+    assert de.mirrored(let, Turns()) == "turned"
+    assert de.mirrored(let, None) is None
+    kept = dataclasses.replace(let, rules=_rules_with(let, parking_side_prohibited=True))
+    assert de.mirrored(kept, Turns()) is None
+    corner = dataclasses.replace(let.lot, facts=dataclasses.replace(let.lot.facts, corner=True))
+    assert de.mirrored(dataclasses.replace(let, lot=corner), Turns()) is None
+
+
+def test_a_mirrored_lane_keeps_on_the_lot_and_off_its_strip(corpus, policies) -> None:  # noqa: F811
+    import shapely
+
+    from flats.tests.test_court_end import _rules_with
+
+    s = _plan(corpus, policies, lane_x=10, at=AT)
+    x1 = max(e.x1 for e in s.lot.edges.edges if e.cls is EdgeClass.side)
+
+    def at(lane_right, **rules):
+        here = dataclasses.replace(s, rules=_rules_with(s, **rules))
+        lane = _box(shapely.box(lane_right - 12, 20, lane_right, 60))
+        return de.clear_of_side(here, s.lot, {**s.drawing, "lane": lane, "court": None})
+
+    assert at(x1, parking_lot_line_buffer_ft=0.0)
+    assert not at(x1 + 3, parking_lot_line_buffer_ft=0.0)
+    assert not at(x1 - 2, parking_lot_line_buffer_ft=5.0)
+    assert at(x1 - 5, parking_lot_line_buffer_ft=5.0)
+    # A strip that names the parking spaces only does not reach the lane.
+    assert at(x1 - 2, parking_lot_line_buffer_ft=5.0, parking_lot_line_buffer_lane=False)
+
+
+def test_one_search_routes_so_many_drives_and_none_twice(corpus, policies) -> None:  # noqa: F811
+    s = _plan(corpus, policies, lane_x=10, at=AT)
+    good = _plan(corpus, policies, lane_x=78, at=AT)
+    read = []
+
+    def missed(at, lot, lets):
+        read.append(at.drawing)
+        return quadfit.drive_spot_missed(at, lot, lets)
+
+    lot = de.asked(s.lot, dataclasses.replace(BY, missed=missed, routed=lambda at, lot: True))
+    ask = de.keeping(lambda at, drawn: True, s, lot)
+    assert not ask(s, s.drawing) and not ask(s, s.drawing)
+    assert len(read) == 1
+    for i in range(de.ROUTED_MAX - 1):
+        assert ask(s, {**good.drawing, "lane": good.drawing["lane"], "n": i})
+    # Past the cap a routed drive is not taken, though it would stand.
+    assert not ask(s, good.drawing)
+    straight = de.asked(s.lot, dataclasses.replace(BY, missed=missed, routed=lambda at, lot: False))
+    ask = de.keeping(lambda at, drawn: True, s, straight)
+    assert all(ask(s, good.drawing) for _ in range(de.ROUTED_MAX + 5))
