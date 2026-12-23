@@ -31,7 +31,10 @@ from leftover cash is owed its interest only out of cash that is there, so
 these rows show how thin the cash is, not a test anyone failed. The lowest
 full year of each row is marked.
 
-Years are projection years: months 0-11 are year 1.
+Years are projection years: the closing month (period 0) and months 1-12
+are year 1, months 13-24 year 2, and so on (``year_index``), so a ten-year
+hold that sells at the end of month 120 has ten years (FOLLOWUPS 324
+ruling 2).
 
 Entity relationships: built by ``app/engines/waterfall.py`` at the end of a
 run and stored on ``OperationalOutputs.yearly_cash``.
@@ -65,6 +68,18 @@ class Recipient:
     by_period: dict[int, Decimal] = field(default_factory=dict)
 
 
+def year_index(period: int) -> int:
+    """The projection year a period falls in, 0-based: the closing month
+    (period 0) and months 1-12 are year 0 (shown as year 1), months 13-24
+    year 1, ... (FOLLOWUPS 324 ruling 2, Steph 12-22)."""
+    return max(0, int(period) - 1) // 12
+
+
+def year_count(last_period: int) -> int:
+    """How many projection years run to ``last_period``."""
+    return year_index(last_period) + 1
+
+
 def _whole(value: Decimal) -> str:
     return str(Decimal(value).quantize(_ONE))
 
@@ -77,10 +92,11 @@ def _coverage(
     noi, due = [ZERO] * years, [ZERO] * years
     periods: list[set[int]] = [set() for _ in range(years)]
     for m in months:
-        y = m.period // 12
+        y = year_index(m.period)
         noi[y] += m.noi
         due[y] += m.debt_service
-        periods[y].add(m.period)
+        if m.period > 0:   # a full year is twelve operating months
+            periods[y].add(m.period)
 
     def row(label: str, kind: str, owed: list[Decimal]) -> dict:
         ratios = [
@@ -105,8 +121,8 @@ def _coverage(
     for label, by_period in junior_interest:
         added = [ZERO] * years
         for period, amount in by_period.items():
-            if 0 <= period // 12 < years:
-                added[period // 12] += amount
+            if 0 <= year_index(period) < years:
+                added[year_index(period)] += amount
         if not any(v > ZERO for v in added):
             continue
         owed = [owed[y] + added[y] for y in range(years)]
@@ -126,7 +142,7 @@ def build_yearly_cash(
     """The yearly cash table, or None when there are no months."""
     if not months:
         return None
-    years = max(m.period for m in months) // 12 + 1
+    years = year_count(max(m.period for m in months))
 
     def blank() -> list[Decimal]:
         return [ZERO] * years
@@ -134,7 +150,7 @@ def build_yearly_cash(
     noi_before, reserve, loans, one_time, put_in, found = (blank() for _ in range(6))
     hand_out = blank()
     for m in months:
-        y = m.period // 12
+        y = year_index(m.period)
         noi_before[y] += m.noi + m.reserve
         reserve[y] -= m.reserve
         loans[y] -= m.debt_service
@@ -144,9 +160,9 @@ def build_yearly_cash(
         else:
             hand_out[y] += m.net_cash_flow
     for period, amount in (found_money_by_period or {}).items():
-        if amount > ZERO and 0 <= period // 12 < years:
-            found[period // 12] += amount
-            hand_out[period // 12] += amount
+        if amount > ZERO and 0 <= year_index(period) < years:
+            found[year_index(period)] += amount
+            hand_out[year_index(period)] += amount
 
     def row(label: str, kind: str, values: list[Decimal]) -> dict:
         return {"label": label, "kind": kind, "by_year": [_whole(v) for v in values],
@@ -169,8 +185,8 @@ def build_yearly_cash(
     for rec in recipients:
         values = blank()
         for period, amount in rec.by_period.items():
-            if 0 <= period // 12 < years:
-                values[period // 12] += amount
+            if 0 <= year_index(period) < years:
+                values[year_index(period)] += amount
         if not any(v != ZERO for v in values):
             continue
         paid.append(row(rec.label, rec.kind, values))

@@ -600,6 +600,18 @@ def severity_of(flag: Flag, reg: Registry | None = None) -> int:
     return (reg or registry())[flag.code].severity
 
 
+def quiet_reasons(x: Any) -> frozenset[str]:
+    """The reasons on a view (its ``reasons`` and ``flags``) that colour
+    nothing: each raised a flag, and every flag it raised is below the yellow
+    line on this lot. A minimum density missed (Steph 2026-10-02, rulings.yaml
+    ``2026-10-02-minimum-density-a-flag``) is one; so is a site fact nobody
+    observed where the lot clears even at its worst reading. A reason with a
+    flag at the line or above, or with none to read, is not (FOLLOWUPS 348)."""
+    reg, at = registry(), colour_rules().yellow_at_severity
+    loud = {f.by for f in x.flags if severity_of(f, reg) >= at}
+    return frozenset(r for r in x.reasons if r not in loud and any(f.by == r for f in x.flags))
+
+
 def accepted(bind: Bind, rules: ColourRules) -> bool:
     """Whether the rule set takes the path round this bind.
 
@@ -692,6 +704,7 @@ __all__ = [
     "load_rules",
     "make",
     "near_miss",
+    "quiet_reasons",
     "registry",
     "severity_of",
     "validate",

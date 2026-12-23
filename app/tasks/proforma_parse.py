@@ -387,18 +387,16 @@ def _parse_cell_range(r: str) -> tuple[int, int, int, int] | None:
 def _pdf_pages_to_text(file_bytes: bytes, pages: list[int]) -> str:
     """Extract text from specific (0-based) pages of a PDF using pdfplumber.
 
-    pdfplumber is already installed as a transitive dep of markitdown[all].
+    The file comes from outside, so pdfplumber runs in the PDF sandbox's
+    child process (memory and time capped, ``app.services.pdf_sandbox``).
     Falls back to empty string on any error so the caller can surface a warning.
     """
+    from app.services.pdf_sandbox import PdfUnreadable, run  # noqa: PLC0415
+
     try:
-        import io as _io
-        import pdfplumber  # type: ignore
-        with pdfplumber.open(_io.BytesIO(file_bytes)) as pdf:
-            total = len(pdf.pages)
-            texts = [pdf.pages[i].extract_text() or "" for i in pages if 0 <= i < total]
-        return "\n\n".join(t for t in texts if t)
-    except Exception as exc:
-        logger.warning("pdfplumber page extraction failed: %s", exc)
+        return str(run("plumber_pages", file_bytes, {"pages": list(pages)}))
+    except PdfUnreadable as exc:
+        logger.warning("pdfplumber page extraction failed: %s", exc.why)
         return ""
 
 
@@ -514,35 +512,17 @@ def _markitdown_to_text(content: bytes, filename: str) -> str:
     """Convert any MarkitDown-supported file (PDF, DOCX, HTML, PPTX, etc.)
     to markdown text suitable for the LLM prompts.
 
-    Writes bytes to a temp file because MarkitDown's public API is path-based.
+    The file comes from outside, so MarkItDown runs in the PDF sandbox's
+    child process (memory and time capped, ``app.services.pdf_sandbox``).
     Returns empty string on failure so the caller can surface a clean error.
     """
-    import os
-    import tempfile
-    try:
-        from markitdown import MarkItDown  # type: ignore
-    except ImportError:
-        logger.error("markitdown not installed — cannot parse non-xlsx documents")
-        return ""
+    from app.services.pdf_sandbox import PdfUnreadable, run  # noqa: PLC0415
 
-    ext = os.path.splitext(filename)[1] or ".bin"
-    tmp_path: str | None = None
     try:
-        with tempfile.NamedTemporaryFile(suffix=ext, delete=False) as tmp:
-            tmp.write(content)
-            tmp_path = tmp.name
-        md = MarkItDown()
-        result = md.convert(tmp_path)
-        return (getattr(result, "text_content", "") or "").strip()
-    except Exception as exc:
-        logger.warning("MarkitDown conversion failed: %s", exc)
+        return str(run("markdown", content, {"filename": filename}))
+    except PdfUnreadable as exc:
+        logger.warning("MarkitDown conversion failed: %s", exc.why)
         return ""
-    finally:
-        if tmp_path and os.path.exists(tmp_path):
-            try:
-                os.remove(tmp_path)
-            except OSError:
-                pass
 
 
 def build_revenue_prompt(text: str) -> str:

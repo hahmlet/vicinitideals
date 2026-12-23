@@ -65,6 +65,12 @@ that street a minor residential one (:data:`RLIS_LOCAL`) and OpenStreetMap
 calls it residential too (:data:`OSM_LOCAL`). An absence is not a reading,
 so it takes two sources; where they differ, or either is silent, the street
 stays unranked and the lot yellow.
+
+**A line this module leaves unranked** is then filled from the class the
+driveway-spacing check read for the same street on the same map
+(:mod:`flats.geom.corner_rank`, FOLLOWUPS 359): the maps held for spacing
+alone (Hillsboro, Cornelius, Forest Grove, Canby and others) and the lines a
+curve, a street's end or a private road keeps from :func:`edge_rank`.
 """
 
 from __future__ import annotations
@@ -103,6 +109,12 @@ LOCAL_STREET = "local_street"
 #: RLIS TYPE codes Metro gives a minor residential street: 1500, and the
 #: two unclassified Clackamas variants (named and unnamed, no addresses).
 RLIS_LOCAL: frozenset[int] = frozenset({1500, 1550, 1560})
+#: RLIS TYPE codes of the freeways and their ramps (the lines Metro names "...
+#: RAMP"). Nobody puts a driveway on one, yet a city's map may draw it with its
+#: lowest class (Beaverton's 2010 TSP draws the Sunset Highway's ramps
+#: "Local"), so no line on one carries a rank (:func:`_drawn_rank`, FOLLOWUPS
+#: 359). 1471 is left out: Metro types NE Halsey St so, beside a few ramps.
+RAMP_TYPES: frozenset[int] = frozenset({1110, 1120, 1121, 1122, 1123, 1221, 1222, 1223, 1321, 1421, 1521})
 
 #: The registry dataset holding OpenStreetMap's roads, with ``fclass``.
 OSM_ROADS_KEY = "osm_roads"
@@ -557,8 +569,8 @@ CLASS_MAPS: dict[str, ClassSpec] = {
     # the lowest functional classification from which the lot has legal
     # access" (or/clackamas/_unincorporated/845/845.02.txt#L34), and the
     # screen holds a through lot whose drawn driveway takes the busier, or an
-    # unread, end (flats.geom.corner.through_drive_held). Corner lots keep
-    # their unranked reading.
+    # unread, end (flats.geom.corner.through_drive_held). A corner lot's
+    # lines are ranked from the spacing map (flats.geom.corner_rank).
     "street_row_clackamas": ClassSpec(
         field="Class",
         local=frozenset(),
@@ -623,8 +635,8 @@ CLASS_MAPS: dict[str, ClassSpec] = {
     # (sherwood/ord.2022-004.16.14.030.txt#L14). Neither city's own map is
     # held (Sherwood's TSP-update webmap is not adopted). Not Cornelius: the
     # county map is there for busy roads in the driveway-spacing check only
-    # (2026-11-10-cornelius-county-street-map), so a Cornelius through lot's
-    # ends stay unread and the lot held.
+    # (2026-11-10-cornelius-county-street-map). Its lines, and Hillsboro's,
+    # rank first by the city's own map (flats.geom.corner_rank).
     "street_through_washington": ClassSpec(
         field="FClass2",
         local=frozenset(),
@@ -1367,7 +1379,10 @@ def _rank_of(point: Any, own: float, s: int | None, lines: list[int], cmap: Clas
 
 def _drawn_rank(s: int | None, lines: list[int], cmap: ClassMap) -> tuple[int | None, bool]:
     """The rank at a point beside street ``s`` with the TSP ``lines`` on it,
-    and whether it stands only if OpenStreetMap agrees (:func:`_osm_agrees`)."""
+    and whether it stands only if OpenStreetMap agrees (:func:`_osm_agrees`).
+    Nothing on a freeway or a ramp (:data:`RAMP_TYPES`)."""
+    if s is not None and cmap.types[s] in RAMP_TYPES:
+        return None, False
     # A street the map draws only with no type (every line abreast untyped)
     # is read as one it leaves out (Steph 2026-12-07, "trust if both agree");
     # a typed line beside it keeps the lines as drawn.
@@ -1517,6 +1532,8 @@ def _named_edge_rank(
         s, lines = _beside_named(p, own, cmap, front)
         if s is None:
             continue
+        if cmap.types[s] in RAMP_TYPES:
+            return None
         name = street_key(cmap.streets.names[s])
         got = streets.setdefault(name, [])
         at.setdefault(name, []).append((p, s))

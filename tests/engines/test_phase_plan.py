@@ -84,7 +84,9 @@ def test_windows_for_new_construction_have_cumulative_month_boundaries() -> None
         PeriodType.exit,
     ]
     durations = [w.duration_months for w in windows]
-    assert durations == [1, 6, 12, 4, 24, 1]
+    # A 24-month hold: 23 stabilized months, the last one the sale month
+    # (FOLLOWUPS 324 ruling 2: the sale ends the hold's last month).
+    assert durations == [1, 6, 12, 4, 23, 1]
 
     # Cumulative boundaries (1-based, inclusive end).
     assert [(w.start_month, w.end_month) for w in windows] == [
@@ -92,8 +94,8 @@ def test_windows_for_new_construction_have_cumulative_month_boundaries() -> None
         (2, 7),     # pre_construction: months 2..7
         (8, 19),    # construction: months 8..19
         (20, 23),   # lease_up: months 20..23
-        (24, 47),   # stabilized: months 24..47
-        (48, 48),   # exit: month 48
+        (24, 46),   # stabilized: months 24..46
+        (47, 47),   # exit: month 47, the hold's last
     ]
 
 
@@ -150,8 +152,8 @@ def test_total_horizon_months_sums_all_durations() -> None:
         "new_construction", inputs, capital_modules=[_FakeModule()]
     )
 
-    # 1 + 6 + 12 + 4 + 24 + 1 = 48
-    assert total_horizon_months(windows) == 48
+    # 1 + 6 + 12 + 4 + 23 + 1 = 47 (the sale month is the hold's last)
+    assert total_horizon_months(windows) == 47
     # Sum equals the last window's end_month exactly (1-based inclusive).
     assert total_horizon_months(windows) == windows[-1].end_month
 

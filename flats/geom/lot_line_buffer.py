@@ -17,8 +17,8 @@ every other zone, and every line not read wholly into the lot's own city's
 codes, owes the buffer. :func:`checked` holds a GREEN out of GREEN (YELLOW,
 MEASURE-LOT-LINE-BUFFER) where a drawn building, lane or court stands inside
 the width of such a line. It never moves a lot toward GREEN and never makes
-one RED: another placement may hold the plan clear, which this does not
-search. The figures live in ``flats/config/lot_line_buffers.yaml``.
+one RED: another placement may hold the plan clear, which
+:mod:`flats.ingest.all_holds` searches. The figures live in ``flats/config/lot_line_buffers.yaml``.
 
 **Public or institutional neighbours** (coordinator 2026-11-28, rel12 (a)):
 a line read wholly across ``not_owed_beside`` zones is read as houses only
@@ -261,6 +261,18 @@ def breaches(
     return out
 
 
+def stands_in(s: Any, lot: Any) -> list[str]:
+    """What of ``s``'s drawn plan stands in a buffer owed on ``lot``, in words
+    (:func:`breaches`); empty where nothing does, or the place owes none."""
+    place = places().get(lot.layer_id or "")
+    if place is None or (place.zones and lot.zone not in place.zones):
+        return []
+    if lot.edges is None:
+        return ["no lot lines traced"]
+    lines = measured_lines(lot.edges.edges, lot.neighbour_lines)
+    return breaches(place, lines, s.drawing, lot.jurisdiction, getattr(lot, "public_beside", None))
+
+
 def checked(s: Any, lot: Any) -> Any:
     """``s`` held out of GREEN where its drawn plan stands in a buffer the
     neighbour's use is owed, or may be (see the module). Only a GREEN (on
@@ -274,11 +286,7 @@ def checked(s: Any, lot: Any) -> Any:
         return s
     if Triage.green not in (s.screening.triage, s.signed.triage):
         return s
-    if lot.edges is None:
-        found = ["no lot lines traced"]
-    else:
-        lines = measured_lines(lot.edges.edges, lot.neighbour_lines)
-        found = breaches(place, lines, s.drawing, lot.jurisdiction, getattr(lot, "public_beside", None))
+    found = stands_in(s, lot)
     if not found:
         return s
     flag = flag_plan.Flag(
@@ -331,4 +339,5 @@ __all__ = [
     "places",
     "public_across",
     "public_tlids",
+    "stands_in",
 ]

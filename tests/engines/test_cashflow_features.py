@@ -176,10 +176,11 @@ class TestLTLCatchup:
         inputs = _make_inputs()
         phase = _make_phase(PeriodType.stabilized, months=60)
 
-        # Period 12 = start of year 2 (year 1 complete)
+        # Period 13 = start of year 2 (year 1 complete; growth starts after
+        # month 1, FOLLOWUPS 324 ruling 4)
         result = _compute_period(
             deal_model_id=uuid4(),
-            period=12,
+            period=13,
             phase=phase,
             month_index=0,
             inputs=inputs,

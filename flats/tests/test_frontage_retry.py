@@ -94,11 +94,12 @@ def test_rusk_rd_is_not_red_on_the_share_another_placement_passes(corpus: RuleSe
     share = check(s.screening, "parking_frontage_share")
     assert share is not None
     assert share.threshold == 50.0
-    # 20 looks of 41 (48.78 percent) counted; with the look of doubt where
-    # the court stops along the line it may be 51.22, so the share is held,
-    # never failed and never a pass (rel9 move read F1, 2026-11-16).
-    assert share.verdict is Verdict.tolerated
-    assert share.observed == pytest.approx(48.78, abs=0.01)
+    # The west street curves. Until FOLLOWUPS 346 (2026-12-23) the pieces of it
+    # the lot bulges past were looked at outward and the placement kept was one
+    # at 48.78 percent, held on the look of doubt (rel9 move read F1). Read
+    # into the lot, the placement kept faces it with well under the half.
+    assert share.verdict is Verdict.passes
+    assert share.observed == pytest.approx(27.92, abs=0.01)
     assert s.screening.colour is not Colour.red
 
 
@@ -111,4 +112,5 @@ def test_without_the_retry_the_first_placement_misses_the_cap(corpus: RuleSet, m
     s = _screen(corpus)
     share = check(s.screening, "parking_frontage_share")
     assert share is not None and share.verdict is Verdict.fails
-    assert share.observed == pytest.approx(51.22, abs=0.01)
+    # 51.22 before FOLLOWUPS 346 read the curved street's pieces into the lot.
+    assert share.observed == pytest.approx(62.20, abs=0.01)

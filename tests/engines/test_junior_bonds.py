@@ -283,7 +283,8 @@ async def test_waterfall_and_levered_series_pay_the_juniors_alike(session: Async
     exit_idx = next(i for i, r in enumerate(rows) if r.period_type == PeriodType.exit)
     funders = funders_in_stack_order(modules, {senior_id: D("1")})
     fees: list = []
-    series = equity_series(ncf, funders, exit_idx, equity_first=eq_required, fees=fees)
+    # Row 0 is the closing month: nothing builds up in it (FOLLOWUPS 324 ruling 1).
+    series = equity_series(ncf, funders, exit_idx, equity_first=eq_required, fees=fees, closing_index=0)
 
     paid_a, paid_b = await _paid(session, dm_id, a_id), await _paid(session, dm_id, b_id)
     operating = [i for i, r in enumerate(rows) if i != exit_idx and ncf[i] > 0]

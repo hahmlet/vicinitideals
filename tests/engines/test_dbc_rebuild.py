@@ -164,7 +164,10 @@ async def test_dbc_quote_rebuilt_in_the_app(session: AsyncSession) -> None:
         select(CashFlow).where(CashFlow.scenario_id == dm_id).order_by(CashFlow.period)
     )).scalars().all()
     ds = [D(str(r.debt_service or 0)) for r in rows if r.period_type != PeriodType.exit]
-    years = [sum(ds[12 * k:12 * k + 12], D("0")).quantize(D("1")) for k in range(34)]
+    # Bond years run from the month after closing (FOLLOWUPS 324 ruling 1):
+    # the closing month pays nothing.
+    assert ds[0] == 0
+    years = [sum(ds[12 * k + 1:12 * k + 13], D("0")).quantize(D("1")) for k in range(34)]
     # Year 1: the capitalized interest fund pays the first coupon.
     assert years[0] == D("1143450") - D("571725")
     assert years[1:4] == [D("1143450")] * 3

@@ -103,8 +103,8 @@ def test_projected_noi_moves_by_the_adjustment_grown_like_expenses() -> None:
 
     noi = [D("10000")] * 25
     moved = _lender_noi_by_period(noi, -12000.0, _Inputs())
-    assert moved[0] == D("9000")
-    assert D("8969") < moved[12] < D("8971")      # 3% more deduction a year later
+    assert moved[0] == D("9000") and moved[1] == D("9000")   # growth starts after month 1
+    assert D("8969") < moved[13] < D("8971")      # 3% more deduction a year later
     assert _lender_noi_by_period(noi, 0, _Inputs()) is noi
     assert _lender_noi_by_period(None, -12000.0, _Inputs()) is None
 

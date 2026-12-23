@@ -978,12 +978,19 @@ def _build_staged_attachments(email_row: Any, task_ids: list[str] | None = None)
         page_count = None
         if file_kind == "doc" and filename.lower().endswith(".pdf"):
             # Page count for the OM viewer; the review page still works
-            # without it (Redis down, file expired, PDF unreadable).
+            # without it (Redis down, file expired, PDF unreadable). Counted
+            # once in the PDF sandbox, then kept beside the file.
             try:
-                file_bytes = r.get(f"proforma:{task_id}:file")
-                if file_bytes:
-                    from app.services.om_pages import page_count as _page_count
-                    page_count = _page_count(file_bytes)
+                cached = r.get(f"proforma:{task_id}:page_count")
+                if cached:
+                    page_count = int(cached)
+                else:
+                    file_bytes = r.get(f"proforma:{task_id}:file")
+                    if file_bytes:
+                        from app.services.om_pages import page_count as _page_count
+                        page_count = _page_count(file_bytes)
+                        r.set(f"proforma:{task_id}:page_count", str(page_count).encode(),
+                              ex=7 * 86_400)
             except Exception:
                 page_count = None
         if file_kind == "xlsx":

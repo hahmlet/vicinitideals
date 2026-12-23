@@ -266,6 +266,17 @@ def test_jurisdiction_zone_and_gate(result, layers):
     }, "a city with no service of its own falls back to the regional layer, the registry's most specific match"
 
 
+def test_the_table_written_is_the_one_the_same_rules_read_back(result, layers, pipeline):
+    """``flats.ingest.lot_table`` stops a release on a table other rules wrote; this one passes it."""
+    from flats.ingest.lot_table import StaleLotTable, require_current
+
+    _summary, rows, out = result
+    assert require_current(out, layers=layers, pipeline=pipeline) == len(rows)
+    without = {k: v for k, v in layers.items() if k != "or/multnomah/portland"}
+    with pytest.raises(StaleLotTable, match="or/multnomah/portland"):
+        require_current(out, layers=without, pipeline=pipeline)
+
+
 def test_assessor_condo_and_geometry_columns(result):
     _, rows, _ = result
     land = rows[("multnomah", "1N1E01AA  -00100")]

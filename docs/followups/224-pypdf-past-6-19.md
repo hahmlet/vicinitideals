@@ -27,3 +27,7 @@ but MOVE citations. The bump was not committed. Report: ../vicinitideals-worktre
 **Coordinator call:** do this together with the 242 catch-up, since both re-text the corpus and move citations, so pay
 the re-point once. Exposure is low (we only read our own fetched code PDFs).
 
+**12-23:** alert 188 (HIGH, opened 12-22: a crafted PDF can use up memory) is fixed only in pypdf 7.2.0. The exposure is no longer
+"only our own code PDFs": the finance side now reads offering PDFs that arrive by upload and email (app/services/om_pages.py, om_batch.py).
+**Coordinator call:** make the 7.x move, with the re-point, in the January clean-up (item 300, about 2027-01-11), when no lane is editing
+citations. Until then the finance session was asked to put a memory and time limit round its PDF reading. Alert 187 (Pillow, medium) has no fix yet.

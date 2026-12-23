@@ -964,6 +964,19 @@ def clear_of(facts: Mapping[str, Any] | None) -> bool:
     return not ent or ent.get("state") in (entrance_grade.FITS, entrance_grade.EXEMPT)
 
 
+def fails_of(facts: Mapping[str, Any] | None) -> bool:
+    """Whether the cap's facts on a drawing fail it outright: a door over the
+    cap, steps with no room, the main entrance over its grade limit. A
+    question is not a fail, and neither is a drawing not read."""
+    if not facts:
+        return False
+    ent = facts.get("entrance") or {}
+    return (
+        facts.get("state") == caps.RED or ent.get("state") == entrance_grade.OVER
+        or bool(stair_hits(SimpleNamespace(foundation=facts)))
+    )
+
+
 # --- room for the steps -------------------------------------------------------------
 
 
@@ -1233,10 +1246,11 @@ def _rank(x: Any) -> int:
 
 def _held_on(x: Any) -> frozenset[str]:
     """What a view is held on: its reasons and the codes of its flags at
-    yellow or above, the steps' own move left out."""
+    yellow or above, the steps' own move left out, and a reason that colours
+    nothing (:func:`flats.score.flags.quiet_reasons`) with it."""
     reg, at = flag_plan.registry(), flag_plan.colour_rules().yellow_at_severity
     codes = {f.code for f in x.flags if flag_plan.severity_of(f, reg) >= at}
-    return frozenset({*x.reasons, *codes} - {STAIR_MOVED, STAIR_MOVED_FLAG})
+    return frozenset({*x.reasons, *codes} - {STAIR_MOVED, STAIR_MOVED_FLAG} - flag_plan.quiet_reasons(x))
 
 
 def _clean_green(x: Any) -> bool:
@@ -1244,14 +1258,17 @@ def _clean_green(x: Any) -> bool:
     screen's own every-standard-cleared answer, :func:`flats.score.screen`)
     and on its colour, with no bind, no reason and no flag at yellow or
     above. The screen's GREEN is the bar, unlowered: the same view would
-    stand as it reads behind a GREEN first placement."""
+    stand as it reads behind a GREEN first placement. A triage short of
+    green only for reasons that colour nothing (:func:`flats.score.flags.
+    quiet_reasons`: a minimum density missed on a big lot) passes too
+    (FOLLOWUPS 348); short of green with no reason to say why, it does not."""
     from flats.score.screen import Triage
 
     return (
-        x.triage is Triage.green
+        (x.triage is Triage.green or (x.triage is not Triage.red and bool(x.reasons)))
         and x.colour is flag_plan.Colour.green
         and not x.binds
-        and not x.reasons
+        and set(x.reasons) <= flag_plan.quiet_reasons(x)
     )
 
 
@@ -1329,7 +1346,9 @@ def reconciled(first: Any, alt: Any) -> Any:
             return before
         if any(f.code == STAIR_MOVED_FLAG for f in x.flags):
             return x
-        if _cleared_by_move(x, before):
+        # Not where a note kept a hold of the new plan's own from being asked
+        # (:attr:`flats.ingest.quadfit.Screened.hold_unasked`).
+        if not getattr(alt, "hold_unasked", False) and _cleared_by_move(x, before):
             return x
         same = _rank(x) == _rank(before)
         # Same colour on what it is held on: nothing to attribute. A GREEN on

@@ -245,8 +245,10 @@ async def test_what_the_cap_escrow_still_holds_comes_back_at_payoff(session: Asy
     # One cap bought each time five years ran out before the sale; one bought
     # for less than five years costs its share of a full cap (FOLLOWUPS 324).
     first = min(i.period for i in items if i.label == f"Senior — {ESCROW_FEE_LABEL}")
+    # The first set-aside is a month after closing (FOLLOWUPS 324 ruling 1);
+    # the loan runs months 1 to the sale month.
     caps_bought = (sale.period - 1) // 60
-    assert first == 0 and back[0].adjustments["caps_bought"] == caps_bought
+    assert first == 1 and back[0].adjustments["caps_bought"] == caps_bought
     cap_cost = amount * D("0.015")
     months = sum(min(60, sale.period - 60 * k) for k in range(1, caps_bought + 1))
     caps_cost = cap_cost * months / 60

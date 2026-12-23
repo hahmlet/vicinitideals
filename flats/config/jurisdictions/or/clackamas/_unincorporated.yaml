@@ -2930,7 +2930,11 @@ code:
 #        (709.02(2), #L9-L19; measured from the delineated edge, #L30-L32)
 #        are held the same way, 200 ft around DSL's local inventory and the
 #        NWI (clackamas_wqra_lwi, clackamas_wqra_nwi), every one read as
-#        primary. YELLOW only; never a carve.
+#        primary. YELLOW only; never a carve. In the Oak Lodge district the
+#        slope is read off the 1 m ground model toward each lot, and a lot
+#        clear of the measured corridor is let go (FOLLOWUPS 349, 2026-12-23,
+#        flats/ingest/stream_corridor.py); inside CCSD No. 1, which 709.02
+#        leaves out (#L7), the district's own 200 ft verification keeps the flag.
 #   1002 Protection of Natural Features. 1002.01 (slopes of 20 percent or
 #        more, coverage and grading held to 30 percent of that ground,
 #        1002.01.txt#L7-L9) is met by the screen's own slope rule, which takes

@@ -82,7 +82,7 @@ def _expected_y1_gross_revenue(streams: list[IncomeStream], stab_month: int) -> 
             count = Decimal(s.unit_count if s.unit_count is not None else 1)
             rent = Decimal(s.amount_per_unit_monthly or 0)
             monthly = count * rent
-        growth = (1 + float(s.escalation_rate_pct_annual or 0) / 100) ** (stab_month / 12)
+        growth = (1 + float(s.escalation_rate_pct_annual or 0) / 100) ** (max(stab_month - 1, 0) / 12)
         total += monthly * Decimal(str(growth))
     return total * Decimal(12)
 

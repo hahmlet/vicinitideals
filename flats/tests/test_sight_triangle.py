@@ -162,6 +162,57 @@ def test_a_sight_distance_wedge_reaches_far_along_both_streets() -> None:
     assert got.low.area < 1.0
 
 
+def curved() -> tuple[Polygon, LotEdges]:
+    """1S123DA07100 (Washington County R-5), 7,619,900 ft east and 664,400 ft
+    north taken off: a corner lot whose streets meet in a long curve. Its
+    lot lines are drawn as five straight pieces the curve bulges past."""
+    _, edges = _lot(
+        [(200.81, 138.26), (197.58, 77.64), (189.21, 62.62), (178.43, 54.02), (158.46, 49.11),
+         (48.06, 51.35), (50.29, 141.95)],
+        [FRONT, FRONT, FRONT, FRONT, FRONT, REAR, REAR],
+    )
+    lot = Polygon([
+        (200.81, 138.26), (199.26, 87.87), (198.99, 84.41), (198.43, 80.99), (197.58, 77.64),
+        (196.44, 74.36), (195.02, 71.2), (193.33, 68.18), (191.39, 65.31), (189.21, 62.62),
+        (186.8, 60.13), (184.19, 57.85), (181.39, 55.81), (178.43, 54.02), (175.32, 52.49),
+        (172.09, 51.23), (168.76, 50.26), (165.37, 49.58), (161.92, 49.2), (158.46, 49.11),
+        (48.06, 51.35), (50.29, 141.95),
+    ])
+    return lot, dataclasses.replace(edges, front_bearings=(1.19, 86.95))
+
+
+def test_the_areas_on_a_curved_street_are_laid_into_the_lot() -> None:
+    """Where the lot bulges past the line, both sides of it are lot; the way
+    in was read off the left side alone and came out as the street."""
+    lot, edges = curved()
+    (c,) = sight.corners(lot, edges)
+    for s in (c.a, c.b):
+        mid = lot.centroid
+        assert (mid.x - s.px) * s.nx + (mid.y - s.py) * s.ny > 0
+    # The curb 10 ft out in the street moves the corner's area off the lot,
+    # never farther onto it.
+    near, far = sight.triangle(c, 20, 20), sight.triangle(c, 20, 20, 10.0)
+    assert far.intersection(lot).area < near.intersection(lot).area
+    # A drive off the curve: its area lies on the lot, and a building beside
+    # the drive is in it.
+    (ax, ay), (bx, by) = (189.21, 62.62), (178.43, 54.02)
+    n = math.hypot(bx - ax, by - ay)
+    tx, ty = (bx - ax) / n, (by - ay) / n
+    nx, ny = ty, -tx  # up and to the left, into the lot
+
+    def beside(lo: float, hi: float, near_ft: float, far_ft: float) -> Polygon:
+        mx, my = (ax + bx) / 2, (ay + by) / 2
+        return Polygon([
+            (mx + tx * a + nx * b, my + ty * a + ny * b)
+            for a, b in ((lo, near_ft), (hi, near_ft), (hi, far_ft), (lo, far_ft))
+        ])
+
+    m = sight.drive_mouth(beside(-6, 6, 0, 40), lot, edges)
+    area = sight.driveway_area(m, rule(kind="edge", legs_ft=(15.0,)))
+    assert area.intersection(lot).area > 150
+    assert sight.reaches(area, beside(8, 40, 2, 27), lot)
+
+
 def test_the_drive_mouth_and_its_triangles() -> None:
     lot, edges = _lot([(0, 0), (100, 0), (100, 100), (0, 100)], [FRONT, SIDE, REAR, SIDE])
     edges = dataclasses.replace(edges, front_bearings=(90.0,))
