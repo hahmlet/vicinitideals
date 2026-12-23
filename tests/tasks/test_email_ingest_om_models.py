@@ -20,7 +20,7 @@ from app.services.om_reader import OmDocument, read_om
 from app.tasks import email_ingest as task
 from tests.conftest import seed_org
 from tests.services.om_fixtures import SAMPLE_OM, make_pdf
-from tests.services.test_om_models import DRAKE, _client, _reply
+from tests.services.test_om_models import DRAKE, DRAKE_TOTALS_ONLY, _client, _reply
 
 
 def _drake_reading():
@@ -97,3 +97,28 @@ def test_the_ready_email_names_the_sets_and_the_recommendation():
 def test_a_one_set_reading_has_no_models_line():
     _subject, body = task.ready_email(_row(None), task.ExtractedDealInfo())
     assert "sets of numbers" not in body
+
+
+@pytest.mark.asyncio
+async def test_a_set_with_only_totals_is_stored_with_its_total_and_no_lines(session):
+    """The pro forma prints only its totals: its total expenses are stored
+    for the review page (which puts that total in as one line), and no
+    expense line rows, so the page knows the set has none."""
+    org, _user = await seed_org(session)
+    row = InboundEmail(id=uuid.uuid4(), org_id=org.id, sender_email="s@x.com",
+                       status="processing", proforma_task_ids=[], attachments_meta=[])
+    session.add(row)
+    await session.flush()
+    client, _ = _client(_reply(DRAKE_TOTALS_ONLY))
+    reading = read_om([OmDocument(title="om.pdf", pdf=make_pdf(SAMPLE_OM))], api_key="x", model="m",
+                      client=client)
+    task._persist_om_fields(session, row, reading)
+    task._persist_om_lines(session, row, reading)
+    assert task._persist_om_models(session, row, reading) == 6 + 3  # six totals; a unit and two income lines
+    await session.commit()
+    paths = {s.field_path: s for s in (await session.execute(
+        select(EmailDealSuggestion).where(EmailDealSuggestion.inbound_email_id == row.id)
+    )).scalars()}
+    assert paths["m2.operating_expenses"].suggested_value == "87893"
+    assert not [p for p in paths if p.startswith("m2.om_expense_")]
+    assert [p for p in paths if p.startswith("om_expense_")]  # the current set keeps its lines

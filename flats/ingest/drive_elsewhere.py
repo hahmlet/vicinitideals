@@ -52,7 +52,7 @@ The row's ``foundation_cap`` facts name the way taken (``drive_elsewhere``).
 Bounded: only a lot the check holds is searched; at most :data:`WAYS_MAX`
 more screens (three times that where a doubtful drive is read), each standing
 a plan elsewhere from the shared search's own capped listing, with the doors
-read at :data:`DOORS_MAX` placements at most and :data:`ROUTED_MAX` routed drives; and none at all where no
+read at :data:`DOORS_MAX` placements at most; and none at all where no
 frontage the code lets the drive use reads clear with room for one
 (:func:`worth_trying`).
 """
@@ -82,11 +82,6 @@ DRIVE_HELD = frozenset({DRIVE_FLAG, "DRIVEWAY_SPACING_UNREAD"})
 WAYS_MAX = 4
 #: Placements whose doors are read, at most, in one search.
 DOORS_MAX = 24
-#: Placements whose drive has to be routed over the lot (no straight run
-#: reaches a street: a raster search, a tenth of a second or more each)
-#: asked in one search, nearest the street first; past it such a placement is
-#: not taken. Straight drives are all asked.
-ROUTED_MAX = 40
 #: How far a mirrored lane or court may read past its line: the raster's cell
 #: and the drawing's one-decimal corners.
 SIDE_TOL_FT = 0.5
@@ -256,7 +251,13 @@ _SPOT = ("building", "lane", "court", side_drive.KEY)
 def stands(s: Any, lot: Any, by: DriveTry) -> bool:
     """Whether ``s``'s drive -- the one drawn and the one shown -- stands
     where the spacing clears on ``lot``'s reading (the check's own test) and
-    on a street the code lets it use."""
+    on a street the code lets it use. A plan whose drawn way in does not run
+    straight to a street does not stand: the check would route it another over
+    the lot, one the drawing does not show and nothing charged for
+    (1S2E19BA  -16600: a lane past the lot's corner at one end of the
+    building, GREEN on a drive round the other)."""
+    if by.routed is not None and by.routed(s, lot):
+        return False
     if not driveway_spacing.spot_asked(tuple(lot.driveway_spacing_at or ())):
         return True
     return not by.missed(s, lot, street_lets(s, by))
@@ -266,24 +267,17 @@ def keeping(keep: Callable[[Any, dict[str, Any]], bool], s: Any, lot: Any) -> Ca
     """``keep`` (a re-placement's own test of a spot), the drive's test asked
     first where ``lot`` asks for a drive that stands; else ``keep`` itself.
     A placement whose drive did not stand is not measured again in the same
-    search (its listings overlap), and at most :data:`ROUTED_MAX` routed
-    drives are measured in one."""
+    search (its listings overlap)."""
     by = getattr(lot, "drive_try", None)
     if by is None:
         return keep
     missed: set[str] = set()
-    routes = 0
 
     def drive_stands(at: Any, drawn: dict[str, Any]) -> bool:
-        nonlocal routes
         here = dataclasses.replace(at, fit=s.fit, drawing=drawn)
         spot = repr([drawn.get(k) for k in _SPOT])
         if spot in missed:
             return False
-        if by.routed is not None and by.routed(here, lot):
-            routes += 1
-            if routes > ROUTED_MAX:
-                return False
         if stands(here, lot, by) and (by.every is None or by.every(here, lot)):
             return True
         missed.add(spot)
