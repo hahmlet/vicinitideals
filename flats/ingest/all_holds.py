@@ -30,8 +30,11 @@ reading of a doubtful drive passing alone, and the court and its way in sound
 (:func:`flats.ingest.court_spot.sound`). A lot each of whose holds could be
 cleared alone, but not both on one plan, stays YELLOW. Nothing is waived.
 
-Not searched (:func:`may_clear`): a lot held on one reading alone (its own
-search has had it), or on anything a spot does not answer; and a through lot
+A buffer owed along a lot line (:mod:`flats.geom.lot_line_buffer`) is searched
+here though it be the only hold: nothing else moves a plan off one.
+
+Not searched (:func:`may_clear`): a lot held on one reading alone whose own
+search has had it, or on anything a spot does not answer; and a through lot
 whose court is held, for whether a court facing its back street is YELLOW or
 RED waits on Steph (FOLLOWUPS 142).
 """
@@ -42,6 +45,7 @@ import dataclasses
 from collections.abc import Callable, Sequence
 from typing import Any
 
+from flats.geom import lot_line_buffer
 from flats.ingest import court_spot, door_spot, drive_elsewhere, passing_plan, turned
 from flats.ingest import foundation_cap as fc
 from flats.score.flags import Colour
@@ -60,13 +64,15 @@ SPOT_FLAGS = drive_elsewhere.DRIVE_HELD | passing_plan.SPOT_HELD | {
     "MEASURE-PDX-PLAN-PARKING",
     "MEASURE-FIRE-ROUTE",
     "MEASURE-PAVEMENT",
-    "MEASURE-LOT-LINE-BUFFER",
+    lot_line_buffer.FLAG,
     "MEASURE-WALL-OPENINGS",
     "MEASURE-DRIVE-GRADE",
     "ACCESS-DRIVEWAY-LOT-LINE",
     "SIGHT-DRIVEWAY",
     "SIGHT-CORNER-CURB",
 }
+#: Those of them no other search answers: one is searched here alone.
+UNSEARCHED = frozenset({lot_line_buffer.FLAG})
 #: The checks of the lot and the fit themselves, which no spot answers.
 NO_SPOT = ("fit_ft", "min_")
 #: Whole screens tried at most on one lot.
@@ -79,7 +85,8 @@ DOORS_MAX = 24
 
 def may_clear(s: Any, lot: Any, by: drive_elsewhere.DriveTry) -> bool:
     """Whether ``s``, a lot's finished answer, is YELLOW on two or more
-    readings of its spot and on nothing else (module docstring); where its
+    readings of its spot, or on one no other search answers
+    (:data:`UNSEARCHED`), and on nothing else (module docstring); where its
     drive is one, on a lot with room for one that stands
     (:func:`flats.ingest.drive_elsewhere.worth_trying`: a spacing nothing
     read is no spot's to clear)."""
@@ -88,7 +95,7 @@ def may_clear(s: Any, lot: Any, by: drive_elsewhere.DriveTry) -> bool:
     if any(fc._red(x) or x.binds for x in (s.screening, s.signed)):
         return False
     on = drive_elsewhere._colouring(s.signed)
-    if len(on) < 2 or not on <= SPOT_FLAGS:
+    if not on or not on <= SPOT_FLAGS or (len(on) < 2 and not on <= UNSEARCHED):
         return False
     if on & drive_elsewhere.DRIVE_HELD and not drive_elsewhere.worth_trying(s, lot, by):
         return False

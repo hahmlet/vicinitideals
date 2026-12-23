@@ -17,6 +17,7 @@ import shapely
 
 from flats.designs.model import Orientation
 from flats.geom import driveway_spacing as ds
+from flats.geom import lot_line_buffer
 from flats.ingest import all_holds, court_spot, quadfit, wall_openings
 from flats.ingest import drive_elsewhere as de
 from flats.score import flags as flag_plan
@@ -100,6 +101,11 @@ def test_a_through_lot_held_on_its_court_is_left_alone(corpus, policies) -> None
         assert not all_holds.may_clear(s, s.lot, _by())
         doors = _held(_plan(corpus, policies, OFF, through=through), quadfit.DRIVE_SPOT, "ENTRANCE-DRAWN")
         assert all_holds.may_clear(doors, doors.lot, _by())
+
+
+def test_a_buffer_no_other_search_moves_a_plan_off_is_searched_alone(corpus, policies) -> None:  # noqa: F811
+    s = _held(_plan(corpus, policies, ON), lot_line_buffer.FLAG)
+    assert all_holds.may_clear(s, s.lot, _by())
 
 
 # --- what a spot is asked ----------------------------------------------------

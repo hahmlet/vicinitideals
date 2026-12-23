@@ -10594,7 +10594,7 @@ def screen_lot(
         lot, got,
         by=dataclasses.replace(
             by,
-            every=lambda s, here: _spot_holds_clear(s, policy=policy, relief=relief),
+            every=lambda s, here: _spot_holds_clear(s, here, policy=policy, relief=relief),
             end=lambda s, here: all_holds.end_clear(_end_read(s, here, roads, policy=policy, relief=relief)),
         ),
         run=again, fronts=lambda s: _fronts_on_offer(lot, s),
@@ -10632,12 +10632,13 @@ def screen_lot(
     ))
 
 
-def _spot_holds_clear(s: Screened, *, policy: SlackPolicy, relief: ReliefPolicy) -> bool:
+def _spot_holds_clear(s: Screened, lot: QuadfitLot, *, policy: SlackPolicy, relief: ReliefPolicy) -> bool:
     """Whether ``s``, a plan drawn at another spot and not screened there yet,
     clears there what is read off the drawing: its court, doors and court's
-    end (:func:`flats.ingest.all_holds.spot_clear`), the maximum front setback
-    and the setback the code bars a drive through."""
-    if not all_holds.spot_clear(s):
+    end (:func:`flats.ingest.all_holds.spot_clear`), a buffer owed along a lot
+    line, the maximum front setback and the setback the code bars a drive
+    through."""
+    if not all_holds.spot_clear(s) or lot_line_buffer.stands_in(s, lot):
         return False
     if s.facts is not None and s.rules.get("setback_front_max_ft") is not None:
         if not _front_max_clear(_front_max_screened(s, policy=policy, relief=relief)):
