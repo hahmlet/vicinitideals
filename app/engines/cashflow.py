@@ -8127,10 +8127,16 @@ async def _auto_size_debt_modules(
              if str(getattr(ul.phase, "value", ul.phase)) != "exit"),
             ZERO,
         )
+        # A bridge loan the permanent loan pays off is not a source of its
+        # own: the permanent loan already sized to cover the costs it
+        # funded. Counted here, equity came up short by the bridge's amount
+        # against the Sources total (which leaves bridges out, as does
+        # equity_required above).
         _eq_covered = sum(
             _to_decimal((_cm.source or {}).get("amount") or 0)
             for _cm in capital_modules
             if _cm not in _equity_auto and (_cm.source or {}).get("amount")
+            and not (_cm.source or {}).get("is_bridge")
         )
         _eq_remaining = max(ZERO, _eq_total_uses - _eq_covered)
         _eq_sorted = sorted(_equity_auto, key=lambda m: (m.stack_position or 999, m.id or 0))
@@ -9291,11 +9297,25 @@ async def _affordable_overlay(
 
     types: list = []
     stream_units: dict[str, int] = {}
+    # Each unit-mix row takes its own rent line. Rows can share a name (an
+    # OM's two "Studio 1 Bath" lines at different rents), and each has its
+    # own "{label} Rent" stream: a row takes a same-named stream no other row
+    # has taken, the one with its own home count first. Only when every
+    # same-named stream is taken do rows share one (a single rent line
+    # written for several rows). Matching by name alone gave both rows the
+    # first stream and capped each at its count: 35 homes read as 24.
+    claimed: set = set()
     for idx, row in enumerate(rows):
         beds, source = _aff_beds_for(row)
-        stream = next((s for s in rent_streams
-                       if _aff_stream_matches_row(s.label, str(row.get("label") or ""))), None)
         count = int(_num(row.get("unit_count")))
+        named = [s for s in rent_streams
+                 if _aff_stream_matches_row(s.label, str(row.get("label") or ""))]
+        free = [s for s in named if id(s) not in claimed]
+        stream = (next((s for s in free if int(s.unit_count or 0) == count), None)
+                  or next(iter(free), None)
+                  or next(iter(named), None))
+        if stream is not None:
+            claimed.add(id(stream))
         rent = vacancy = ZERO
         s_units = 0
         if stream is not None:

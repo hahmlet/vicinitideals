@@ -152,9 +152,10 @@ async def test_noi_row_is_formula_each_year(session: AsyncSession):
 #
 # The seed zeroes the legacy OperationalInputs OpEx scalars (property
 # tax, insurance, opex/unit, mgmt fee %). The engine still honours them
-# but calls them superseded by OperatingExpenseLine rows, and the Pro
-# Forma OpEx row reads only the lines -- a deal still carrying them would
-# show a lower OpEx on the Pro Forma than in the engine (FOLLOWUPS 19 d).
+# but calls them superseded by OperatingExpenseLine rows; the Pro Forma
+# shows each as its own "(deal setting)" row, covered by
+# test_proforma_matches_app (FOLLOWUPS 19 d). Zeroed here so every
+# expense is a line.
 
 
 async def _seed_computed_scenario(session: AsyncSession):

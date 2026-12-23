@@ -91,6 +91,40 @@ async def test_levered_and_unlevered_irr_are_the_engines_monthly_figures(
         assert float(read_named_value(path, name)) * 100 == pytest.approx(site, abs=0.01), name
 
 
+@pytest.mark.parametrize("construction", [False, True], ids=["acquisition", "construction"])
+async def test_levered_irr_matches_the_site_after_the_waterfall_runs(
+    session: AsyncSession, construction: bool,
+) -> None:
+    """Calculate runs the waterfall after the cash flow, and on a one-property
+    deal it rewrites the stored Equity Required (its LP + GP calls). The site
+    keeps showing the compute's own IRR, so the workbook's equity series must
+    still be priced on the compute's Equity Required: before the fix the
+    Excel IRR was 0.4 bp (acquisition) and 25 bp (construction) low."""
+    from app.engines.waterfall import compute_waterfall
+
+    scenario = await seed_levered_acquisition(session, name="IRR after waterfall")
+    if construction:
+        ctx = await _load_all(session, scenario.id)
+        (inputs,) = ctx["operational_inputs"].values()
+        scenario.project_type = ProjectType.new_construction
+        inputs.entitlement_months, inputs.construction_months, inputs.lease_up_months = 2, 14, 6
+        await session.commit()
+        await compute_cash_flows(scenario.id, session)
+        await session.commit()
+    before = (await _load_all(session, scenario.id))["outputs"]
+    (equity_before,) = (o.equity_required for o in before.values())
+    await compute_waterfall(scenario.id, session)
+    await session.commit()
+
+    ctx = await _load_all(session, scenario.id)
+    (outputs,) = ctx["outputs"].values()
+    assert outputs.equity_required != equity_before, "the waterfall must rewrite it"
+    site = float(ctx["rollup_summary"]["totals"]["combined_irr_pct"])
+    assert site == pytest.approx(float(outputs.project_irr_levered))
+    wb = load_workbook(BytesIO(await export_investor_workbook(scenario.id, session)))
+    assert monthly_xirr(wb, "r_uw_cf_monthly_levered") * 100 == pytest.approx(site, abs=0.0001)
+
+
 # ── (c) the Pro Forma is the stabilized year ────────────────────────────────
 
 
@@ -98,8 +132,9 @@ async def _construction_deal(session: AsyncSession):
     """The standard seed as new construction: 2 months of entitlement, 14
     of construction and 6 of lease-up, so calendar Y1 is all construction
     and the first stabilized month is month 23. The legacy per-deal tax,
-    insurance and cost-per-unit settings are zeroed: the Pro Forma still
-    leaves them out (FOLLOWUPS 19 d). The 8% management setting stays on."""
+    insurance and cost-per-unit settings are zeroed so every expense is a
+    line (test_proforma_matches_app covers the settings). The 8% management
+    setting stays on."""
     org, user = await seed_org(session)
     opp = await seed_opportunity(session, org, user, name="Stabilized Pro Forma")
     scenario, inputs, _stream, _opex = await seed_deal_model_with_financials(session, opp, user)

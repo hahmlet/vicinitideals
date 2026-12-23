@@ -96,9 +96,52 @@ import step now use (they used a market estimate / a fixed 95%).
   Wheeler) at once, plus Portland Maps regional taxlots (Multnomah,
   Washington, Clackamas by R number or map-taxlot; 12-14 Steph: most
   important), when the locator finds no street address and the OM
-  prints a tax lot. Churchill -> 1700 Bailey Hill Rd, Eugene 97402. NEXT:
-  add counties as OMs from them arrive (Multnomah, Washington, Deschutes,
-  Linn, Polk, Yamhill... each has its own service).
+  prints a tax lot. Churchill -> 1700 Bailey Hill Rd, Eugene 97402.
+- Addresses, 12-22 (finance/taxlot-counties, BUILT, awaiting release): 12 more
+  counties' own public records, asked at the same time, by map-taxlot or the
+  county's account number; each checked 12-22 with a real lot and account
+  (recorded answers in `tests/fixtures/om_taxlot/`). 29 of 36 counties now.
+  The printed number is read into township / range / section / quarter / lot
+  and spelled each county's way (they all differ). Two counties answering:
+  the one whose street, city, ZIP or "X County" the OM names; else the
+  first for a map-taxlot; for an account / R number the first of the
+  services that were there before (Portland Maps, Lane, Marion, water
+  records), so a Portland-area R number answers as before; none only when
+  the tie is among the new counties alone (an account is a counter, not a
+  place). The hints are read from the OM's printed address line, which is
+  what the intake passes in.
+  | County | Service (ArcGIS query) | Lot field / account field |
+  |---|---|---|
+  | Deschutes | maps.deschutes.org `Dial2_Taxlots/MapServer/0` | `TAXLOT` 171229DC04501 / `ACCOUNT_ID` |
+  | Linn | gis.co.linn.or.us `baselayers/Pub_address/MapServer/0` (address points) | `MAP_PIN` 11S04W12DA09700 / `ACT_NUM` |
+  | Douglas | gis.co.douglas.or.us `Parcel/PlanParcels/MapServer/5` | `TAXID` 270625AB00700 (E ranges keep the E) / `PROP_ID` R20401 |
+  | Yamhill | county ArcGIS Online `AT_Taxlots/FeatureServer/1` | `maptaxlot` "R4421AC 02111" / `acctnbr` |
+  | Polk | maps.co.polk.or.us `arcserv2/.../Klop_core/Acct_35/FeatureServer/0` | `TaxlotTemp_ORTaxlot` (statewide ORMAP id) / `PrimAccNum` |
+  | Josephine | gis.co.josephine.or.us `Assessor/Assessor_Taxlots/MapServer/0` | `MapNum` 360508BA000403 / `ACCOUNT` R307611 |
+  | Umatilla | county ArcGIS Online `Tax_Lots/FeatureServer/0` (nightly) | `TLID` 2N3202DC02001 / `account_id` |
+  | Columbia | gis.columbiacountymaps.com `BaseData/Tax_Map/MapServer/0` | `ACCELA_MT` 7216-BB-03109 / `ACCOUNT_ID` |
+  | Clatsop | delta.co.clatsop.or.us `Taxlots/FeatureServer/1` | `ORTaxlot`, `TAXLOTKEY` / `ACCOUNT_ID` |
+  | Malheur | county ArcGIS Online `County_GIS_Portal_WFL1/FeatureServer/16` ("TL Jun2026") | `MapTaxlot` 21S46E14CD00800 / none |
+  | Hood River | county ArcGIS Online `Tax_Lot_Parcels_Public/FeatureServer/54` | `MAPTAXLOT` 03N10E26DD07100 / `ACCOUNT` |
+  | Crook | gis.crookcountyor.gov `CC_Current_Address_Points/FeatureServer/0` | `maptaxlot` 151605BA04300 / `account` |
+  Terms: none of these publish a licence beyond "as is, informational"
+  disclaimers (Umatilla, Hood River); all are open public query endpoints, no
+  sign-in. Jackson: the Water Resources layer already covers it (95,614 of
+  96,151 lots with a site address), so no Jackson service was added.
+  Malheur's layer is named for its month; if the county republishes it under
+  a new number the lookup goes quiet there (it does not answer wrong).
+  Columbia prints street and city as one string, so its addresses read
+  "909 KING DR RAINIER, OR 97048" (the address locator tidies it after).
+- Still no county record (12-22): Coos (county map viewer is ORMAP only; the
+  ArcGIS copies found belong to a watershed council and Forestry, no site
+  address), Union and Wasco (no public query service found), Morrow (its
+  taxlot layer carries no address or owner), Wallowa (taxlot number only),
+  Sherman (none found), Gilliam (a layer with situs addresses exists but is
+  hosted under Harney County's account with no description or date: not
+  used). Statewide options checked and ruled out: the state's address points
+  (1.9 million points, but the parcel id is blank in every county) and
+  Forestry's tax lots (display only, no query). NEXT: add one when an OM
+  from those counties arrives and a service turns up.
 
 ## Steph's batch of 23 OMs (12-16, parent 1879e117) -- the ledger is in
 
