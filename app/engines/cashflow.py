@@ -6098,10 +6098,12 @@ def _avg_annual_ds_per_dollar(module, milestone_month_map: dict[str, int], phase
 _OR_ALL_LOANS_RULES = frozenset({"max_annual_ds", "tax_exempt_lesser_of"})
 
 
-def _reserve_ds_monthly(m, principal: Decimal, *, current: bool = False) -> Decimal:
-    """Monthly-equivalent operating debt service of ``m`` at ``principal``,
-    the reserve basis (custom payment terms: the largest year / 12, or with
-    ``current`` today's payment, as the months-of-payment reserve uses)."""
+def _reserve_ds_factor(m, *, current: bool = False) -> Decimal:
+    """Monthly-equivalent operating debt service of ``m`` per $1, the
+    reserve basis (custom payment terms: the largest year / 12, or with
+    ``current`` today's payment, as the months-of-payment reserve uses).
+    Unrounded: the sizer solves on it, the write-back books
+    ``_reserve_ds_monthly``, so the two agree (Sources = Uses)."""
     src = m.source or {}
     carry = m.carry or {}
     ct = _carry_type_for_phase(carry, is_construction=False)
@@ -6110,12 +6112,44 @@ def _reserve_ds_monthly(m, principal: Decimal, *, current: bool = False) -> Deci
     if ct in ("interest_reserve", "capitalized_interest"):
         return ZERO  # no periodic DS; reserve sized on zero DS for this module
     if cf is not None:
-        return _q(principal * cf)
+        return cf
+    if not rate:
+        return ZERO
+    monthly_rate = Decimal(str(rate)) / HUNDRED / Decimal("12")
     if ct == "io_only":
-        return _monthly_io(principal, rate)
+        return monthly_rate
     if ct == "pi":
-        return _monthly_pmt(principal, rate, ay)
+        if monthly_rate == ZERO:
+            return ONE / Decimal(ay * 12)
+        factor = (ONE + monthly_rate) ** (ay * 12)
+        return monthly_rate * factor / (factor - ONE)
     return ZERO
+
+
+def _reserve_ds_monthly(m, principal: Decimal, *, current: bool = False) -> Decimal:
+    """Monthly-equivalent operating debt service of ``m`` at ``principal``
+    (``_reserve_ds_factor``)."""
+    return _q(principal * _reserve_ds_factor(m, current=current))
+
+
+def _or_fee_per_dollar(m) -> Decimal:
+    """A loan's yearly fees, a month's worth per $1 of its balance, as the
+    months-of-payment reserve counts them: every fee it pays now (counted in
+    coverage or not), on the loan's own amount; a flat dollar floor or cap
+    has no per-dollar meaning and is left out."""
+    fees = _loan_fees(m)
+    return _fee_rate_per_dollar(_fees_percent_only(fees), counted_only=False) if fees else ZERO
+
+
+def _or_months_monthly(m, principal: Decimal) -> Decimal:
+    """What a loan is paid each month today, the basis of the "months of
+    payment" operating reserve (FOLLOWUPS 324 ruling 5, Steph 12-22: it
+    covers everything paid to lenders each month): its current scheduled
+    payment (interest only while it is) plus its yearly fees. Zero for a
+    loan paid from leftover cash, which has no scheduled payment."""
+    if _leftover_cash_terms(getattr(m, "source", None) or {}) is not None or principal <= ZERO:
+        return ZERO
+    return _reserve_ds_monthly(m, principal, current=True) + _q(principal * _or_fee_per_dollar(m))
 
 
 def _fixed_debts_beside(capital_modules: list, auto_modules: list) -> list:
@@ -6842,6 +6876,12 @@ async def _auto_size_debt_modules(
             _fixed_debts_terms["ten"] += _fd_par * _TE_DSRF_PCT_OF_LOAN
             _fixed_debts_terms["max"] += _reserve_ds_monthly(_fd, _fd_par) * Decimal("12")
             _fixed_debts_terms["avg"] += _fd_par * _fd_g * _TE_DSRF_AVG_MULT
+    # The months-of-payment reserve covers every loan's payment and yearly
+    # fees (FOLLOWUPS 324 ruling 5): the fixed-amount loans' part, a month.
+    _fixed_debts_or_monthly = sum(
+        (_or_months_monthly(_fd, _to_decimal((_fd.source or {}).get("amount"))) for _fd in _fixed_debts),
+        ZERO,
+    )
     # Each engine-sized loan's gap-fill amount before any cap, so a later one
     # can tell whether an earlier one was held below it (250 leftover 5).
     _gap_fill_before_caps: dict[int, Decimal] = {}
@@ -7060,6 +7100,27 @@ async def _auto_size_debt_modules(
             # sized per $ of principal (or a fixed amount), not OpEx months.
             # Months of payment: today's payment (custom terms; Steph 12-20).
             _or_factor = (_current_payment_factor(module) if _cust_factor is not None else None) or pmt_factor
+            # FOLLOWUPS 324 ruling 5: the months cover everything paid to the
+            # lenders each month, this loan's yearly fees and the other
+            # loans' payments and fees too. Ruling 7 (as 250 leftover 5 did
+            # for the bond-style rules): an engine-sized loan sized ahead of
+            # this one and held back by a lender limit could not fund its
+            # part of the reserve or its own percent finance costs; this one
+            # funds them.
+            _or_ds_fixed = ZERO
+            _or_carried = ZERO
+            if or_sizing == "months":
+                # Today's payment as the write-back books it (interest only
+                # while it is, on a scheduled loan too), plus the yearly fees.
+                _or_factor = _reserve_ds_factor(module, current=True) + _or_fee_per_dollar(module)
+                _or_ds_fixed = _fixed_debts_or_monthly
+                for _hb in _sized_ahead:
+                    if not _held_below_gap_fill(_hb, _gap_fill_before_caps):
+                        continue
+                    _hb_amt = _to_decimal((_hb.source or {}).get("amount") or 0)
+                    _or_ds_fixed += _or_months_monthly(_hb, _hb_amt)
+                    _or_carried += _q(_hb_amt * _to_decimal((_cc_data.get(id(_hb)) or {}).get("pct")))
+                _or_opex_fixed += _or_ds_fixed * _r_in_divisor + _or_carried
             _or_coef = _or_factor * _r_in_divisor
             if or_sizing != "months":
                 _or_opex_fixed = or_fixed_amount if or_sizing == "fixed" else ZERO
@@ -7119,11 +7180,12 @@ async def _auto_size_debt_modules(
                 # Operating Reserve has a Source attribution.
                 if _reserve_source_module is None:
                     _reserve_source_module = module
-                ds_check = _q(principal * _or_factor)
+                ds_check = _q(principal * _or_factor) + _or_ds_fixed
                 if ds_check < opex_monthly_pre and or_sizing == "months":
                     # OpEx is actually larger — fall back to opex-based reserve
                     reserve = _q(opex_monthly_pre * Decimal(reserve_months))
-                    principal = _q((total_uses - fixed + reserve) / divisor) if divisor > ZERO else total_uses - fixed + reserve
+                    principal = (_q((total_uses - fixed + reserve + _or_carried) / divisor) if divisor > ZERO
+                                 else total_uses - fixed + reserve + _or_carried)
             else:
                 # Degenerate: divisor ≤ 0; use opex reserve without lease-up adjustment
                 reserve = _q(opex_monthly_pre * Decimal(reserve_months))
@@ -7475,14 +7537,19 @@ async def _auto_size_debt_modules(
     ds_monthly = ZERO
     # A bond-style reserve rule covers every scheduled loan of the deal, the
     # fixed-amount ones beside the engine-sized loan included (250 rebuild).
+    # The months-of-payment rule covers every loan's payment and yearly fees
+    # (FOLLOWUPS 324 ruling 5), the fixed-amount loans' too.
     _reserve_loans = list(auto_modules) + (
-        _fixed_debts if or_sizing in _OR_ALL_LOANS_RULES else []
+        _fixed_debts if or_sizing in _OR_ALL_LOANS_RULES or or_sizing == "months" else []
     )
     for m in _reserve_loans:
         src2 = m.source or {}
         amt2 = src2.get("amount")
         if amt2:
-            ds_monthly += _reserve_ds_monthly(m, Decimal(str(amt2)), current=or_sizing == "months")
+            if or_sizing == "months":
+                ds_monthly += _or_months_monthly(m, Decimal(str(amt2)))
+            else:
+                ds_monthly += _reserve_ds_monthly(m, Decimal(str(amt2)))
     # In NOI mode there is no separate OpEx figure — size reserve on DS only,
     # regardless of operating_reserve_basis.
     if income_mode == "noi":

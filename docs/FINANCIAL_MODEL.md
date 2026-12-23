@@ -524,7 +524,7 @@ Let:
 
 The gap-fill invariant is: **perm principal + fixed sources = TPC + construction IO + lease-up DS shortfall + operating reserve**.
 
-**Two or more gap-fill loans** (FOLLOWUPS 315). The loans size in stack order, and `fixed` for each one includes the gap-fill loans already sized ahead of it in the same pass (`_earlier_gap_fillers`). The first fills what it can (all of the gap, unless its DSCR or LTV test binds); the next fills only what is left, often nothing. Before, `fixed` skipped every auto-sized source, so each loan filled the whole gap and sources came out at twice the uses. Under a bond-style reserve rule, the next loan also funds an earlier held-back loan's reserve share and finance costs (§3 Operating Reserve, FOLLOWUPS 250 leftover 5); under `months` it does not (they fall to equity).
+**Two or more gap-fill loans** (FOLLOWUPS 315). The loans size in stack order, and `fixed` for each one includes the gap-fill loans already sized ahead of it in the same pass (`_earlier_gap_fillers`). The first fills what it can (all of the gap, unless its DSCR or LTV test binds); the next fills only what is left, often nothing. Before, `fixed` skipped every auto-sized source, so each loan filled the whole gap and sources came out at twice the uses. Under every reserve rule the next loan also funds an earlier held-back loan's reserve share and finance costs (§3 Operating Reserve, FOLLOWUPS 250 leftover 5 for the bond-style rules, FOLLOWUPS 324 ruling 7 for `months`).
 
 Writing each term as a fraction of `P`:
 > `P + fixed = TPC + P·f_c + (P·f_m·L − I_lu·L) + P·f_m·R`
@@ -2777,9 +2777,9 @@ this loan — and the loan takes the least of the per-term solves, which is
 the solve that funds the least of the totals. Sources = Uses within a dollar
 (`tests/engines/test_reserve_several_loans.py`). One loan alone, or an
 earlier loan that was not held back, sizes exactly as before. Not covered:
-an earlier held-back loan's pre-funded construction interest; the same
-sizing-order gap under the `months` rule (its finance costs and reserve
-share; unchanged, a question for Steph).
+an earlier held-back loan's pre-funded construction interest. The same
+sizing-order gap under the `months` rule is closed too (FOLLOWUPS 324
+ruling 7, below).
 
 **Months of today's payment (Steph 12-20, FOLLOWUPS 306).** Under the
 `months` rule a loan with custom payment terms counts the payment it makes
@@ -2792,6 +2792,31 @@ that starts once principal does (year 8) while the variable one held six
 months of today's interest-only payment; on Powell Heights (29 units) the
 fixed reserve goes from $145,043 to $106,875 (six months of interest on
 $4,750,000 at 4.5%).
+
+**Everything paid to the lenders each month (FOLLOWUPS 324 ruling 5, Steph
+12-22).** The `months` rule's debt-service basis is every scheduled loan's
+payment today plus its yearly fees, a month's worth: the engine-sized loans
+and the fixed-amount loans beside them (`_fixed_debts_beside`), each
+`_or_months_monthly` = `_reserve_ds_monthly(current=True)` + the fees per $
+(`_or_fee_per_dollar`: every percent fee the loan pays now, counted in
+coverage or not, on the loan's own amount; a flat floor or cap is left out).
+A loan paid from leftover cash has no scheduled payment and counts nothing.
+Sizer and write-back read the same per-dollar factor (`_reserve_ds_factor`,
+interest only while it is, on a scheduled loan with no custom payment terms
+too; before, the sizer took the amortizing factor there while the write-back
+booked interest only, leaving Sources above Uses). The OpEx floor compares
+OpEx with this whole basis. Before, only the engine-sized loans' payment
+counted: Churchill Village held six months of $71,344 (the senior bonds'
+interest) while $87,880 went to the lenders each month; now
+$526,099 = 6 × $87,683.
+
+**A held-back loan's share under `months` (FOLLOWUPS 324 ruling 7, Steph
+12-22).** As for the bond-style rules: an engine-sized loan sized ahead and
+held below its gap-fill amount by a lender limit could not fund its part of
+the months reserve (its payment and fees × months) or its own percent
+finance costs; the next gap-fill loan funds both (`_or_ds_fixed`,
+`_or_carried`). Sources = Uses within a dollar
+(`tests/engines/test_reserve_several_loans.py`; $36k–38k short before).
 
 **The exemption check on a no-tax loan.** When a loan's tax escrow says the
 deal pays no property tax (section 2.33) the tax lines are charged nowhere,
