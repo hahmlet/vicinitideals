@@ -290,3 +290,17 @@ def test_an_om_with_several_sets_of_numbers_lets_steph_pick_one(logged_in_page: 
     expect(page.locator(f'[data-om-model="{value}"]').first).to_be_visible()
     expect(page.locator(f'[data-om-model="{first}"]').first).to_be_hidden()
     expect(page.locator(f'th[data-om-set="{value}"]')).to_have_class(re.compile(r"om-set-picked"))
+
+
+def test_a_deal_made_from_an_om_links_back_to_it(logged_in_page: Page) -> None:
+    """The builder's top-right link returns to the OM import. Looks only."""
+    model_id = os.environ.get("E2E_OM_MODEL_ID")
+    if not model_id:
+        pytest.skip("E2E_OM_MODEL_ID not set (needs a deal made from an OM)")
+    page = logged_in_page
+    page.goto(f"/models/{model_id}/builder", wait_until="domcontentloaded")
+    link = page.locator('.builder-topbar-right [data-testid="om-backlink"]')
+    expect(link).to_have_text(re.compile(r"From the OM (email|upload)"))
+    link.click()
+    expect(page).to_have_url(re.compile(r"/ui/deals/email/[0-9a-f-]+/review$"))
+    expect(page.locator(".review-header")).to_be_visible()

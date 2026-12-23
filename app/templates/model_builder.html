@@ -749,6 +749,10 @@
   </script>
 
   <div class="builder-topbar-right">
+    {% if om_email %}
+    <a href="/ui/deals/email/{{ om_email.id }}/review" data-testid="om-backlink"
+       style="font-size:12px;color:var(--text-muted);white-space:nowrap">From the OM {{ 'upload' if om_email.source == 'upload' else 'email' }}</a>
+    {% endif %}
     <span class="badge {{ 'badge-green' if model.is_active else 'badge-gray' }}">
       {{ 'Active' if model.is_active else 'Inactive' }}
     </span>
