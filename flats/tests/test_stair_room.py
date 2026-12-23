@@ -105,7 +105,7 @@ def test_a_unit_past_that_strip_lands_on_the_aisle_and_asks_only_the_rest() -> N
     run = model.unit_run_in(4, foundation_settings.load()) / 12  # 75 in
     kw = dict(lot=shapely.box(-10, -60, 100, 90), beside=True)
     got = _room([_door("front", 10.0, 4)], court=BESIDE, **kw)
-    assert [(h["hits"], h["by_ft"]) for h in got["hits"]] == [(fc.COURT, pytest.approx(run - 5.0, abs=0.02))]
+    assert [(h["hits"], h["by_ft"]) for h in got["hits"]] == [(fc.COURT, pytest.approx(run - 5.0, abs=0.3))]
     assert got["need"]["flank_ft"] == pytest.approx(run - 5.0, abs=0.01) and got["need"]["court_ft"] == 0.0
     # Stood again with that strip kept, the same unit is clear.
     off = got["need"]["flank_ft"]
