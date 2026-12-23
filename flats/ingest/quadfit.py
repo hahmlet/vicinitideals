@@ -11184,7 +11184,7 @@ def _finished(
     settled = [front_max_held(planner_tie_noted(lot, s)) for s in got]
 
     def stated(here: QuadfitLot, design: Design) -> Screened:
-        (one,) = screen_lot(
+        (one,) = _finished(
             here, [design], rules=_StatedSideYard(rules),  # type: ignore[arg-type]
             policy=policy, relief=relief, step_deg=step_deg, roads=roads, terrain=terrain,
         )
