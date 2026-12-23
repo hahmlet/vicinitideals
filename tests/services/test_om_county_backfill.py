@@ -60,13 +60,11 @@ async def test_dry_run_plans_and_writes_nothing(session):
     assert [e.id for e in await emails_to_check(session)] == [row.id]
     plan = await plan_email(session, row, web=_topanga_web(), flats=_flats)
     assert plan.changes == [
-        "deal lot size: empty -> 5,725 SF (Multnomah County's tax-lot map and assessor roll "
+        "deal lot size: empty -> 5,820 SF (Multnomah County's assessor records (Portland Maps regional tax lots))",
+        "deal building size: empty -> 20,716 SF (Multnomah County's assessor roll "
         "(FLATS' stored copy of 2026-10-01))",
-        "deal building size: empty -> 20,716 SF (Multnomah County's tax-lot map and assessor roll "
-        "(FLATS' stored copy of 2026-10-01))",
-        "review page lot size: 5,725 SF (Multnomah County's tax-lot map and assessor roll "
-        "(FLATS' stored copy of 2026-10-01))",
-        "review page building size: 20,716 SF (Multnomah County's tax-lot map and assessor roll "
+        "review page lot size: 5,820 SF (Multnomah County's assessor records (Portland Maps regional tax lots))",
+        "review page building size: 20,716 SF (Multnomah County's assessor roll "
         "(FLATS' stored copy of 2026-10-01))",
         "review page property tax: $35,314.36 (Multnomah County's tax records: the 2026-27 tax billed, "
         "account R143136)",
@@ -81,14 +79,14 @@ async def test_applied_fills_the_deal_the_page_and_the_tax_line(session):
     plan = await plan_email(session, row, web=_topanga_web(), flats=_flats)
     plan.apply()
     await session.flush()
-    assert Decimal(str(opp.lot_sqft)) == Decimal(5725)
+    assert Decimal(str(opp.lot_sqft)) == Decimal(5820)
     assert Decimal(str(opp.gba_sqft)) == Decimal(20716)
     assert opp.year_built == 1909  # already set: untouched
     assert Decimal(str(line.annual_amount)) == Decimal(35314)
     assert "Multnomah County's 2026-27 tax bill ($35,314.36)" in line.notes
     rows = {s.field_path: s for s in (await session.execute(
         select(EmailDealSuggestion).where(EmailDealSuggestion.inbound_email_id == row.id))).scalars()}
-    assert (rows["lot_size"].source_state, rows["lot_size"].suggested_value) == ("county", "5725")
+    assert (rows["lot_size"].source_state, rows["lot_size"].suggested_value) == ("county", "5820")
     assert rows["assessor_tax"].printed_value == "$35,314.36"
     shown = json.loads(rows["om_expense_1"].printed_value)
     assert (shown["amount"], shown["printed_amount"]) == (35314.0, 33443.0)

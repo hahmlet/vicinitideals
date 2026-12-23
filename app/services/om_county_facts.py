@@ -10,11 +10,13 @@ map-taxlot (``om_taxlot`` reads all three), or failing those by an address
 inside the Portland area -- is looked up, and any of these four the OM
 leaves empty is filled in, marked as the county's (never the OM's):
 
-- **lot size** and **year built**, **building size**: first FLATS' stored
-  copy of the county map (``flats.lots``: the lot's mapped area, and the
-  assessor roll it carries) for Multnomah, Washington and Clackamas; then
-  the county records ``om_taxlot`` asks (the regional tax-lot service, or
-  the county's own layer, which many carry acreage and year built on);
+- **lot size**: the county's own recorded figure (the assessor's: the
+  regional tax-lot service for Multnomah, Washington and Clackamas, else
+  the county's own layer, which many carry acreage on); FLATS' mapped area
+  of the lot (``flats.lots``) only when the county gives none;
+- **year built**, **building size**: first FLATS' stored copy of the
+  assessor roll for the three Portland-area counties, then the county's
+  records;
 - **property tax**: the tax the county actually billed this year, from the
   county's own public tax pages (``TAX_SOURCES``). Where a county has no
   such page the tax is left empty: an estimate is never passed off as the
@@ -628,21 +630,26 @@ async def _from_metro(found: Found, row: dict[str, Any], flats: FlatsReader | No
     found.county, found.account = county, metro_account(row)
     found.tlid = str(row.get("TLID") or "").strip() or str(row.get("STATE_ID") or "").strip()
     found.log.append(f"County records: {county} lot {found.tlid!r}, account {found.account!r}")
+    # The lot size is the county's own recorded figure (the assessor's);
+    # FLATS' mapped area only when the county gives none. The roll values
+    # (year built, building size) come from FLATS' copy first.
+    regional = f"{county} County's assessor records (Portland Maps regional tax lots)"
+    lot = _lot_fact(_dec(row.get("A_T_SQFT")), _dec(row.get("A_T_ACRES")), regional)
+    if lot is not None:
+        found.facts["lot_size"] = lot
     stored = await flats(county, found.tlid) if flats is not None and found.tlid else None
     if stored:
         roll = stored.get("assessor") or {}
-        copy = f"{county} County's tax-lot map and assessor roll (FLATS' stored copy of {stored.get('as_of')})"
-        found.facts.update({f.key: f for f in (
-            _lot_fact(_dec(stored.get("area_sqft")), None, copy),
-            _year_fact(roll.get("year_built"), copy),
-            _bldg_fact(roll.get("building_sqft"), copy),
-        ) if f is not None})
-        found.log.append(f"  FLATS copy {stored.get('as_of')}: area {stored.get('area_sqft')}, "
+        as_of = stored.get("as_of")
+        for f in (_lot_fact(_dec(stored.get("area_sqft")), None,
+                            f"{county} County's tax-lot map, mapped area (FLATS' stored copy of {as_of})"),
+                  _year_fact(roll.get("year_built"), f"{county} County's assessor roll (FLATS' stored copy of {as_of})"),
+                  _bldg_fact(roll.get("building_sqft"), f"{county} County's assessor roll (FLATS' stored copy of {as_of})")):
+            if f is not None:
+                found.facts.setdefault(f.key, f)
+        found.log.append(f"  FLATS copy {as_of}: area {stored.get('area_sqft')}, "
                          f"year {roll.get('year_built')}, building {roll.get('building_sqft')} SF")
-    regional = f"{county} County's assessor records (Portland Maps regional tax lots)"
-    for f in (_lot_fact(_dec(row.get("A_T_SQFT")), _dec(row.get("A_T_ACRES")), regional),
-              _year_fact(row.get("YEARBUILT"), regional),
-              _bldg_fact(row.get("BLDGSQFT"), regional)):
+    for f in (_year_fact(row.get("YEARBUILT"), regional), _bldg_fact(row.get("BLDGSQFT"), regional)):
         if f is not None:
             found.facts.setdefault(f.key, f)
 

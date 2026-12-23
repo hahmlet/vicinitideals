@@ -53,7 +53,7 @@ async def test_the_topanga_gets_lot_size_and_tax_from_the_county(session):
     await task._county_facts(session, row, reading, log, web=_topanga_web())
 
     by = {f.key: f for f in reading.fields}
-    assert by["lot_size"].normalized == "5725" and by["lot_size"].state == "county"
+    assert by["lot_size"].normalized == "5820" and by["lot_size"].state == "county"
     assert by["assessor_tax"].normalized == "35314"
     assert by["year_built"].state == "boxed"
     assert [n["text"] for n in row.reader_notes][0] == "Read note."
@@ -67,8 +67,9 @@ async def test_the_topanga_gets_lot_size_and_tax_from_the_county(session):
     stored = {s.field_path: s for s in (await session.execute(
         select(EmailDealSuggestion).where(EmailDealSuggestion.inbound_email_id == row.id))).scalars()}
     lot = stored["lot_size"]
-    assert (lot.suggested_value, lot.printed_value, lot.source_state) == ("5725", "5,725 SF", "county")
-    assert lot.source_quote.startswith("Multnomah County's tax-lot map and assessor roll")
+    assert (lot.suggested_value, lot.printed_value, lot.source_state) == ("5820", "5,820 SF", "county")
+    assert lot.source_quote.startswith("Multnomah County's assessor records")
+    assert stored["building_sf"].source_quote.startswith("Multnomah County's assessor roll (FLATS'")
     assert stored["assessor_tax"].source_quote.endswith("searchtext=R143136")
     assert '"amount": 35314.0' in stored["om_expense_1"].suggested_value
 

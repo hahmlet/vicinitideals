@@ -140,11 +140,13 @@ async def test_the_topanga_r_number_takes_flats_copy_then_the_tax_bill():
     found = await ocf.look_up("R143136", "2157 W Burnside Street, Portland, OR 97210", web=web, flats=_flats)
     assert (found.county, found.account, found.tlid) == ("Multnomah", "R143136", "1N1E33CA  -05800")
     facts = found.facts
-    # FLATS' copy first: its mapped area, not the roll's 5,820.
-    assert (facts["lot_size"].value, facts["lot_size"].shown) == (Decimal(5725), "5,725 SF")
-    assert "FLATS' stored copy of 2026-10-01" in facts["lot_size"].source
+    # The lot size is the county's own recorded figure, not FLATS' mapped 5,725.
+    assert (facts["lot_size"].value, facts["lot_size"].shown) == (Decimal(5820), "5,820 SF")
+    assert facts["lot_size"].source == "Multnomah County's assessor records (Portland Maps regional tax lots)"
+    # The roll values: FLATS' copy first.
     assert facts["year_built"].normalized == "1909"
     assert facts["building_sf"].shown == "20,716 SF"
+    assert facts["building_sf"].source == "Multnomah County's assessor roll (FLATS' stored copy of 2026-10-01)"
     tax = facts["assessor_tax"]
     assert (tax.value, tax.shown, tax.normalized) == (Decimal("35314.36"), "$35,314.36", "35314")
     assert tax.source == "Multnomah County's tax records: the 2026-27 tax billed, account R143136"
@@ -155,7 +157,18 @@ async def test_the_topanga_r_number_takes_flats_copy_then_the_tax_bill():
 async def test_without_flats_the_regional_roll_answers():
     found = await ocf.look_up("R143136", "2157 W Burnside", web=_topanga_web(), flats=None)
     assert found.facts["lot_size"].shown == "5,820 SF"
-    assert "Portland Maps" in found.facts["lot_size"].source
+    assert "Portland Maps" in found.facts["building_sf"].source
+
+
+@pytest.mark.asyncio
+async def test_with_no_county_lot_size_flats_mapped_area_answers():
+    attrs = {**TOPANGA["features"][0]["attributes"], "A_T_SQFT": None, "A_T_ACRES": None}
+    web = FakeWeb(json_answers=[("portlandmaps", "R143136", {"features": [{"attributes": attrs}]})],
+                  pages=MULTCO_PAGES)
+    found = await ocf.look_up("R143136", "2157 W Burnside", web=web, flats=_flats)
+    assert found.facts["lot_size"].shown == "5,725 SF"
+    assert found.facts["lot_size"].source == (
+        "Multnomah County's tax-lot map, mapped area (FLATS' stored copy of 2026-10-01)")
 
 
 @pytest.mark.asyncio
@@ -233,7 +246,7 @@ async def test_empty_fields_are_filled_as_the_countys_and_the_tax_line_takes_the
     notes = ocf.apply(reading, await _topanga_found())
     by = {f.key: f for f in reading.fields}
     assert by["year_built"].state == "boxed"  # the OM's own stays
-    assert (by["lot_size"].state, by["lot_size"].normalized, by["lot_size"].printed) == ("county", "5725", "5,725 SF")
+    assert (by["lot_size"].state, by["lot_size"].normalized, by["lot_size"].printed) == ("county", "5820", "5,820 SF")
     assert by["building_sf"].normalized == "20716"
     tax = by["assessor_tax"]
     assert (tax.state, tax.normalized) == ("county", "35314")
@@ -258,9 +271,9 @@ async def test_the_oms_own_figure_wins_and_a_big_gap_shows_both():
     notes = ocf.apply(reading, await _topanga_found())
     assert all(f.state == "boxed" for f in reading.fields) and len(reading.fields) == 4
     assert notes == [
-        "Lot size: the OM prints 8,000 SF; Multnomah County's tax-lot map and assessor roll "
-        "(FLATS' stored copy of 2026-10-01) show 5,725 SF. The deal uses the OM's figure.",
-        "Year built: the OM prints 1925; Multnomah County's tax-lot map and assessor roll "
+        "Lot size: the OM prints 8,000 SF; Multnomah County's assessor records "
+        "(Portland Maps regional tax lots) show 5,820 SF. The deal uses the OM's figure.",
+        "Year built: the OM prints 1925; Multnomah County's assessor roll "
         "(FLATS' stored copy of 2026-10-01) show 1909. The deal uses the OM's figure.",
         "Property tax: the OM prints $30,000; Multnomah County's 2026-27 tax bill is $35,314. "
         "The deal uses the OM's figure.",
