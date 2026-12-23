@@ -103,8 +103,13 @@ import step now use (they used a market estimate / a fixed 95%).
   (recorded answers in `tests/fixtures/om_taxlot/`). 29 of 36 counties now.
   The printed number is read into township / range / section / quarter / lot
   and spelled each county's way (they all differ). Two counties answering:
-  the one whose street or city the OM names; else the first for a
-  map-taxlot, none for an account number (a counter, not a place).
+  the one whose street, city, ZIP or "X County" the OM names; else the
+  first for a map-taxlot; for an account / R number the first of the
+  services that were there before (Portland Maps, Lane, Marion, water
+  records), so a Portland-area R number answers as before; none only when
+  the tie is among the new counties alone (an account is a counter, not a
+  place). The hints are read from the OM's printed address line, which is
+  what the intake passes in.
   | County | Service (ArcGIS query) | Lot field / account field |
   |---|---|---|
   | Deschutes | maps.deschutes.org `Dial2_Taxlots/MapServer/0` | `TAXLOT` 171229DC04501 / `ACCOUNT_ID` |

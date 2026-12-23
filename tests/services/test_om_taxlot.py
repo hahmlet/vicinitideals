@@ -236,3 +236,35 @@ async def test_a_map_taxlot_two_counties_know_takes_the_first_without_a_hint():
 
     assert (await om_taxlot.site_address("1712290000100", "", get=get))[1] == "Lane"
     assert (await om_taxlot.site_address("1712290000100", "Bend, Oregon", get=get))[1] == "Deschutes"
+
+
+def _metro_and_josephine(rno):
+    async def get(url, params):
+        if "portlandmaps" in url and f"PROPERTYID='{rno}'" in params["where"]:
+            return {"features": [_feat(SITEADDR="8838 N DANA AVE", SITECITY="PORTLAND", SITEZIP="97203")]}
+        if "josephine" in url and f"ACCOUNT='{rno}'" in params["where"]:
+            return {"features": [_feat(SITUS="1995 NE 6TH ST", SITUS_CITY="GRANTS PASS", SITUS_ZIP="97526")]}
+        return {"features": []}
+    return get
+
+
+@pytest.mark.asyncio
+async def test_a_multnomah_r_number_josephine_also_knows_still_answers_multnomah():
+    # Portland-area OMs are most of the volume: with no hint, the services the
+    # lookup always had keep their answer.
+    get = _metro_and_josephine("R307611")
+    got = await om_taxlot.site_address("R307611", "", get=get)
+    assert got[0] == "8838 N DANA AVE, PORTLAND, OR 97203"
+    assert "Multnomah" in got[1]
+
+
+@pytest.mark.asyncio
+async def test_a_zip_or_county_the_om_prints_picks_the_new_county():
+    get = _metro_and_josephine("R307611")
+    assert await om_taxlot.site_address("R307611", "NE 6th Street | OR 97526", get=get) == (
+        "1995 NE 6TH ST, GRANTS PASS, OR 97526", "Josephine")
+    assert await om_taxlot.site_address("R307611", "24 units, Josephine County", get=get) == (
+        "1995 NE 6TH ST, GRANTS PASS, OR 97526", "Josephine")
+    # "Washington" alone is a street, not a county.
+    got = await om_taxlot.site_address("R307611", "Washington Blvd", get=get)
+    assert "Multnomah" in got[1]

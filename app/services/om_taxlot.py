@@ -33,10 +33,12 @@ number is read into its township, range, section, quarter and lot
 (``parse_maplot``) and spelled the way each county stores it. A map-taxlot
 names one lot in a county, but the same digits can name a lot in another
 county (Deschutes leaves out the E, Lane the W), and an account number is
-only a counter. So when two counties' records answer, the one whose street
-or city the OM names wins; failing that, the first (a map-taxlot), or none
-at all (an account number or R number: a wrong county's address is worse
-than none).
+only a counter. So when two counties' records answer, the one whose street,
+city, ZIP code or county the OM names wins. Failing that, a map-taxlot takes
+the first answer; an account or R number takes the first of the services
+this lookup always had (so a Portland-area R number answers as it did), and
+none when only counties added 12-22 answer (a wrong county's address is
+worse than none).
 
 A complex can have many addresses (Churchill Village: 127 unit points on three
 streets). The one chosen is on the street the OM names, the most common house
@@ -489,14 +491,46 @@ async def http_get_json(url: str, params: dict[str, str]) -> dict[str, Any] | No
         return None
 
 
+#: The services this lookup had before the counties' own records were added
+#: (12-22). An account or R number they answer keeps its answer.
+FIRST_SERVICES = (METRO[0], LANE[0], MARION[0], OWRD[0])
+
+#: The counties each service's records cover, for "X County" in the OM.
+SERVICE_COUNTIES: dict[str, tuple[str, ...]] = {
+    METRO[0]: ("Multnomah", "Washington", "Clackamas"),
+    LANE[0]: ("Lane",),
+    MARION[0]: ("Marion",),
+    OWRD[0]: ("Baker", "Benton", "Clackamas", "Curry", "Grant", "Harney", "Jackson",
+              "Jefferson", "Klamath", "Lake", "Lincoln", "Tillamook", "Wheeler"),
+    **{c.name: (c.name,) for c in COUNTIES},
+}
+
+
+def _zip_named(address: str, text: str) -> bool:
+    """The answer's ZIP code is one the OM prints."""
+    m = re.search(r"\b(97\d{3})\s*$", address)
+    return bool(m) and re.search(rf"\b{m.group(1)}\b", text) is not None
+
+
+def _county_named(service: str, text: str) -> bool:
+    """The OM prints "<name> County" for a county these records cover (the
+    bare name is not enough: Washington, Lincoln and Jackson are streets too)."""
+    return any(re.search(rf"\b{c.upper()}\s+(COUNTY|CO\.)", text)
+               for c in SERVICE_COUNTIES.get(service, ()))
+
+
 async def site_address(
     printed_taxlot: str, om_text: str = "", *, get: GetJson = http_get_json,
 ) -> tuple[str, str] | None:
     """(address, which records) for a printed tax lot number, or None.
 
     One county's records answering: its address. Several: the one whose
-    street, then city, the OM names; failing that the first for a
-    map-taxlot, none for an account or R number.
+    street the OM names, then its city, its ZIP code, its county. Failing
+    every hint, a map-taxlot takes the first answer; an account or R number
+    takes the first of the services this lookup always had (Portland Maps,
+    Lane, Marion, the water-records lots), and none when only the counties'
+    own records added 12-22 answer (a wrong county's address is worse than
+    none).
     """
     key = taxlot_key(printed_taxlot)
     if not _SAFE.match(key):
@@ -506,12 +540,23 @@ async def site_address(
     answers = [(name, a) for (name, _fn), a in zip(ADAPTERS, found) if isinstance(a, list) and a]
     if len(answers) > 1:
         text = (om_text or "").upper()
-        by_street = [x for x in answers if any(_street_mention(a, text) is not None for a in x[1])]
-        by_city = [x for x in answers if any(_city_named(a, text) for a in x[1])]
-        if by_street or by_city:
-            answers = (by_street or by_city)[:1]
-        elif is_account(key):
-            return None
+        hints = (
+            lambda n, addrs: any(_street_mention(a, text) is not None for a in addrs),
+            lambda n, addrs: any(_city_named(a, text) for a in addrs),
+            lambda n, addrs: any(_zip_named(a, text) for a in addrs),
+            lambda n, addrs: _county_named(n, text),
+        )
+        for hint in hints:
+            hinted = [x for x in answers if hint(*x)]
+            if hinted:
+                answers = hinted[:1]
+                break
+        else:
+            if is_account(key):
+                first = [x for x in answers if x[0] in FIRST_SERVICES]
+                if not first:
+                    return None
+                answers = first[:1]
     for name, addresses in answers:
         chosen = pick(addresses, om_text)
         if chosen:
