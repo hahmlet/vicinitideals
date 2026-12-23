@@ -21,8 +21,11 @@ inventory (flats/config/areas/or/state-highways.geojson, built and dated by
 scripts/flats_state_highways.py) holds what the state owns and no more, so a
 stretch the state gave a city (82nd Avenue, Powell in Gresham) is not on it. Any one
 sample point is enough, a line with no street read beside it is taken for the
-highway abreast of it, and a rounded corner or a jog takes the highway of the
-line it joins: each on the cautious side.
+highway abreast of it, a rounded corner or a jog takes the highway of the
+line it joins, and so does a line that runs straight on from one: the same road
+past the place where the state's ownership ends, where a drive is still as near
+the highway's driveways (1S224CA01400, SW Farmington Rd). Each on the cautious
+side.
 """
 
 from __future__ import annotations
@@ -35,6 +38,7 @@ from pathlib import Path
 from typing import Any
 
 from flats.geom.corridor import STREET_CLASS, abreast_of
+from flats.geom.edges import BEARING_CLUSTER_TOL_DEG, bearing_delta
 from flats.geom.street_class import ClassMap, _beside_each, _samples, build
 from flats.rules.loader import AREAS_ROOT, CONFIG_ROOT
 from flats.score import flags as flag_plan
@@ -143,6 +147,7 @@ def lines_of(lines: Sequence[Sequence[float]], highways: Highways, cmap: ClassMa
 
     got: dict[int, int] = {}
     loose: list[int] = []
+    onward: dict[int, int] = {}
     for k, line in enumerate(lines):
         x1, y1, x2, y2 = (float(v) for v in line[:4])
         read = _samples((x1, y1, x2, y2)) if math.hypot(x2 - x1, y2 - y1) >= SHORT_FT else None
@@ -160,6 +165,14 @@ def lines_of(lines: Sequence[Sequence[float]], highways: Highways, cmap: ClassMa
                 loose.append(k)
         if found:
             got[k] = max(set(found), key=lambda i: (found.count(i), -i))
+    # The same road straight on, one line at most from a line read on the highway.
+    for k, line in enumerate(lines):
+        if k in got or k in loose:
+            continue
+        on = [j for j in got if _runs_on(line, lines[j])]
+        if on:
+            onward[k] = got[on[0]]
+    got.update(onward)
     # Round a corner or a jog a piece at a time, from the highway's line on.
     grown = True
     while grown and loose:
@@ -180,6 +193,18 @@ def lines_of(lines: Sequence[Sequence[float]], highways: Highways, cmap: ClassMa
 
 def _ends(line: Sequence[float]) -> tuple[tuple[float, float], tuple[float, float]]:
     return (float(line[0]), float(line[1])), (float(line[2]), float(line[3]))
+
+
+def _runs_on(line: Sequence[float], other: Sequence[float]) -> bool:
+    """Whether ``line`` goes straight on from ``other``, a jog between them at
+    most: a bend no wider than one street line's own pieces are read with
+    (:data:`flats.geom.edges.BEARING_CLUSTER_TOL_DEG`)."""
+    import math
+
+    if min(math.dist(a, b) for a in _ends(line) for b in _ends(other)) > SHORT_FT + JOIN_FT:
+        return False
+    at = [math.degrees(math.atan2(b[1] - a[1], b[0] - a[0])) for a, b in (_ends(line), _ends(other))]
+    return bearing_delta(at[0], at[1]) <= BEARING_CLUSTER_TOL_DEG
 
 
 def mark(rows: Sequence[dict[str, Any]], network: Any, highways: Highways | None = None) -> int:

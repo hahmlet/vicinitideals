@@ -163,6 +163,15 @@ def test_a_corner_piece_or_a_jog_takes_the_highway_it_joins() -> None:
     assert [line for line, _ in got] == lines[:3]
 
 
+def test_the_same_road_past_the_states_end_is_still_the_highway() -> None:
+    """1S224CA01400: the state's ownership ends abreast of the lot; the line
+    past it, over a 4 ft jog, is the same road. A side street is not."""
+    lines = [(0.0, 0.0, 60.0, 0.0), (60.0, 0.0, 60.0, 4.0), (60.0, 4.0, 150.0, 4.0), (0.0, 150.0, 0.0, 0.0)]
+    streets = [LineString(((-300, -30), (60, -30))), LineString(((60, -30), (400, -30))), SIDE_ST]
+    got = _read(lines, [streets[1]], streets)
+    assert [line for line, _ in got] == lines[:3]
+
+
 def test_rows_are_marked_by_their_own_lines_and_their_second_readings() -> None:
     held = sh.Highways((FRONT_ST,), ("hwy",))
     network = StreetNetwork.build([FRONT_ST, SIDE_ST], ["A", "B"])
