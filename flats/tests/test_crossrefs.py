@@ -891,7 +891,7 @@ def test_every_document_either_claims_a_chapter_or_is_a_whole_code() -> None:
         "or/clackamas/_unincorporated/roadway.c130.txt",
         "or/clackamas/_unincorporated/roadway.c140.txt",
         # The driveway sheets, the permit matrix, the Standards' definitions and
-        # two excerpts, stored 2026-12-23 (FOLLOWUPS 350): no section number.
+        # the excerpts, stored 2026-12-23 (FOLLOWUPS 350): no section number.
         "or/clackamas/_unincorporated/roadway.definitions.txt",
         "or/clackamas/_unincorporated/roadway.r100.txt",
         "or/clackamas/_unincorporated/roadway.d400.txt",

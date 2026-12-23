@@ -2752,6 +2752,21 @@ code:
   start: "standards originated from"
   end: "Cottage cluster standards"
   allow_thin: true
+# IS A DRIVEWAY A "STRUCTURE"? Two passages from the Tylka appeals, both on a
+# gravel drive under this county's ZDO 202 definition: the county's hearings
+# officer said no (1990), LUBA said it may be (1998). Neither decided it.
+- id: luba.90-099.tylka-gravel-drive
+  url: https://www.oregon.gov/luba/Docs/Opinions/1990/11-90/90099.pdf
+  title: Tylka v. Clackamas County, LUBA No. 90-099 (1990), the hearings officer's determination on a gravel drive
+  start: "holding public hearings, the hearings officer"
+  end: "The applicant filled, graded"
+  allow_thin: true
+- id: luba.97-040.tylka-structure
+  url: https://www.oregon.gov/luba/Docs/Opinions/1998/01-98/97040.pdf
+  title: Tylka v. Clackamas County, 34 Or LUBA 14 (1998), LUBA No. 97-040, what is a structure under ZDO 202
+  start: "Petitioners argue that the county erred in finding that"
+  end: "The second assignment of error is denied"
+  allow_thin: true
 # The September 2026 county map carried thirty zone codes this layer did not
 # hold, and Steph's ruling (2026-09-20) is that every one is read once, its
 # reason written down, and never shown again. Eight sections below hold the
