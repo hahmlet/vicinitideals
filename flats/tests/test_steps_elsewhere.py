@@ -237,7 +237,7 @@ def test_a_plan_clear_where_it_stands_and_a_lot_not_asked_stay(corpus, policies,
 
 
 def test_a_plan_passing_everything_elsewhere_reads_green(corpus, policies, sound) -> None:  # noqa: F811
-    first = _red(_plan(corpus, policies, court=AHEAD), fc.CHECK)
+    first = _red(_plan(corpus, policies, lane_x=10, court=AHEAD), fc.CHECK)
     good = _plan(corpus, policies)
     ran = []
 
@@ -254,7 +254,7 @@ def test_a_plan_passing_everything_elsewhere_reads_green(corpus, policies, sound
 
 
 def test_a_plan_failing_nothing_elsewhere_reads_yellow(corpus, policies, sound) -> None:  # noqa: F811
-    first = _red(_plan(corpus, policies, court=AHEAD), fc.CHECK)
+    first = _red(_plan(corpus, policies, lane_x=10, court=AHEAD), fc.CHECK)
     look = _held(_plan(corpus, policies), "SLOPE-GRADE")
     got = _opened(first, lambda here, design: look)
     assert got.signed.colour is YELLOW and got.foundation[se.KEY]["colour"] == "yellow"
@@ -264,7 +264,7 @@ def test_a_green_way_is_looked_for_past_a_yellow_one(corpus, policies, sound, mo
     monkeypatch.setattr(se.all_holds, "ways", lambda s, fronts: [("one", "", None), ("two", "", None)])
     good = _plan(corpus, policies)
     look = _held(good, "SLOPE-GRADE")
-    first = _red(_plan(corpus, policies, court=AHEAD), fc.CHECK)
+    first = _red(_plan(corpus, policies, lane_x=10, court=AHEAD), fc.CHECK)
     offers = iter([look, good])
     got = _opened(first, lambda here, design: next(offers))
     assert got.signed.colour is GREEN and got.foundation[se.KEY]["way"] == "two"
@@ -275,7 +275,7 @@ def test_a_green_way_is_looked_for_past_a_yellow_one(corpus, policies, sound, mo
 
 
 def test_the_red_stands_where_no_other_plan_does(corpus, policies, sound, monkeypatch) -> None:  # noqa: F811
-    first = _red(_plan(corpus, policies, court=AHEAD), fc.CHECK)
+    first = _red(_plan(corpus, policies, lane_x=10, court=AHEAD), fc.CHECK)
     good = _plan(corpus, policies)
     assert _opened(first, lambda here, design: None) is first
     assert _opened(first, lambda here, design: _red(good, fc.CHECK)) is first
