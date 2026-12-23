@@ -103,6 +103,19 @@ def test_a_copy_with_no_coarse_map_is_refused(raw: Path) -> None:
         q.terrain_at(raw)
 
 
+@pytest.mark.parametrize("gone", [False, True])
+def test_a_copy_with_only_the_coarse_map_is_refused(raw: Path, gone: bool) -> None:
+    """No 1 m tile at all is the whole set missing, not a county with none."""
+    for tif in (raw / "dem").glob("*.tif"):
+        tif.unlink()
+    if gone:
+        (raw / "dem").rmdir()
+    with pytest.raises(held.MissingInput, match=HERE):
+        held.refuse_short_dem(raw, [("LOT", LOT.wkb)])
+    with pytest.raises(held.MissingInput, match=HERE):
+        q.terrain_at(raw).grade([LOT])
+
+
 def test_a_folder_of_other_tiles_is_not_judged(tmp_path: Path) -> None:
     write_dem(tmp_path / "dem" / "flat.tif", LOT.bounds, plane(1.0))
     assert held.lacking_tiles(tmp_path / "dem") == () == held.lacking_tiles(tmp_path / "nothing")

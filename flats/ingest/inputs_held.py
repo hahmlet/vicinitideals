@@ -10,7 +10,8 @@ and the lot opened. Nothing said a map was missing.
 Two copies can be short, and each now has a list to be held against:
 
 * **the elevation tiles**: :data:`TILES_1M`, the 1 m tiles there are for the
-  three counties. A folder holding any of them is a copy of that set. A lot on
+  three counties. A folder holding any of them is a copy of that set, and so is
+  an empty or absent one beside a 10 m model. A lot on
   a tile the copy lacks (or holds cut short) is refused; a lot no listed tile
   covers is read off the 10 m model as before, and so is one on a listed tile's
   own blank ground (Gresham, Fairview, Troutdale, east Portland). A folder of other tiles
@@ -98,18 +99,24 @@ def is_the_set(dem_dir: Path) -> bool:
     return Path(dem_dir).is_dir() and any(p.name in TILES_1M for p in Path(dem_dir).glob("*.tif"))
 
 
-def lacking_tiles(dem_dir: Path) -> tuple[str, ...]:
+def _coarse_held(coarse: Path) -> bool:
+    return any(coarse.glob("*.tif")) if coarse.is_dir() else coarse.is_file()
+
+
+def lacking_tiles(dem_dir: Path, coarse: Path | None = None) -> tuple[str, ...]:
     """The listed tiles ``dem_dir`` does not hold whole; none where it holds
-    no listed tile, whole or cut short (another set, or no set at all)."""
-    if not is_the_set(dem_dir):
+    other tiles only (another set). A folder with no tile at all lacks every
+    one where a 10 m model (``coarse``) would answer in their place, and none
+    where nothing would: that ground is unmeasured, and says so itself."""
+    empty = not any(Path(dem_dir).glob("*.tif"))
+    if not is_the_set(dem_dir) and not (empty and coarse is not None and _coarse_held(Path(coarse))):
         return ()
     held = {p.name: p.stat().st_size for p in Path(dem_dir).glob("*.tif")}
     return tuple(name for name, size in TILES_1M.items() if held.get(name) != size)
 
 
 def _refuse_no_coarse(dem_dir: Path, coarse: Path) -> None:
-    held = any(coarse.glob("*.tif")) if coarse.is_dir() else coarse.is_file()
-    if not held and is_the_set(dem_dir):
+    if not _coarse_held(coarse) and is_the_set(dem_dir):
         raise MissingInput(f"no 10 m elevation model in {coarse}, for the ground no 1 m tile covers (FOLLOWUPS 339)")
 
 
@@ -152,7 +159,7 @@ def stand_in(reader: Any, dem_dir: Path, coarse: Path | None) -> Any:
     unless the caller asked for none (``coarse`` None)."""
     if coarse is not None:
         _refuse_no_coarse(dem_dir, Path(coarse))
-    if lacking := lacking_tiles(dem_dir):
+    if lacking := lacking_tiles(dem_dir, coarse):
         short = set(lacking)
         reader.tiles = [t for t in reader.tiles if Path(str(getattr(t, "name", ""))).name not in short]
         reader.tiles += [AbsentTile(dem_dir, name) for name in lacking]
@@ -165,7 +172,7 @@ def refuse_short_dem(raw: Path, lots: Iterable[tuple[str, Any]], log: Any = prin
     A tile no lot of the run needs is only named."""
     dem_dir = Path(raw) / "dem"
     _refuse_no_coarse(dem_dir, Path(raw) / "dem10_utm")
-    lacking = lacking_tiles(dem_dir)
+    lacking = lacking_tiles(dem_dir, Path(raw) / "dem10_utm")
     if not lacking:
         return
     import numpy as np
