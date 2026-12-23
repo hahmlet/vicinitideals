@@ -268,11 +268,37 @@ def _streets_of_run(
     return [sorted(g, key=order.__getitem__) for _, g in out]
 
 
+def _faces_left(lot: BaseGeometry, e: Edge, ux: float, uy: float, reach_ft: float) -> bool:
+    """Whether the lot lies to the left of street line ``e`` (its direction
+    ``ux, uy``). Half a foot either side of the line's middle tells, unless
+    the lot bulges past the straight line (a curved street) or stops short of
+    it: then both sides or neither are lot, and the side with more of the lot
+    along the look is the way in."""
+    mx, my = (e.x1 + e.x2) / 2, (e.y1 + e.y2) / 2
+    left, right = (
+        lot.contains(shapely.Point(mx + side * -uy * 0.5, my + side * ux * 0.5)) for side in (1, -1)
+    )
+    if left != right:
+        return bool(left)
+    deep = [
+        lot.intersection(
+            shapely.LineString([(mx, my), (mx + side * -uy * reach_ft, my + side * ux * reach_ft)])
+        ).length
+        for side in (1, -1)
+    ]
+    return bool(deep[0] > deep[1])
+
+
 def _looks(
-    lot: BaseGeometry, chain: Sequence[Edge], reach_ft: float
+    lot: BaseGeometry, chain: Sequence[Edge], reach_ft: float, *, bulges: bool = False
 ) -> tuple[np.ndarray, np.ndarray, float]:
     """The look points along ``chain``, the looks themselves (lines straight
-    into the lot, ``reach_ft`` long), and the feet each stands for."""
+    into the lot, ``reach_ft`` long), and the feet each stands for.
+
+    ``bulges`` reads the way in on a line the lot bulges past
+    (:func:`_faces_left`). Only the building's share asks for it so far: the
+    parking's share still reads such a line outward and sees no parking there
+    (FOLLOWUPS 337's hand-off)."""
     starts: list[tuple[float, float]] = []
     ends: list[tuple[float, float]] = []
     feet: list[float] = []
@@ -284,7 +310,11 @@ def _looks(
         ux, uy = dx / length, dy / length
         nx, ny = -uy, ux
         mx, my = (e.x1 + e.x2) / 2, (e.y1 + e.y2) / 2
-        if not lot.contains(shapely.Point(mx + nx * 0.5, my + ny * 0.5)):
+        if bulges:
+            into = _faces_left(lot, e, ux, uy, reach_ft)
+        else:
+            into = lot.contains(shapely.Point(mx + nx * 0.5, my + ny * 0.5))
+        if not into:
             nx, ny = -nx, -ny
         count = max(1, math.ceil(length / STEP_FT))
         piece = length / count
@@ -923,6 +953,18 @@ def _look_strips(chain: Sequence[Edge]) -> np.ndarray:
     return np.asarray(out)
 
 
+def _behind_looks(lot: BaseGeometry, pts: np.ndarray, lines: np.ndarray) -> np.ndarray:
+    """How far the lot goes on past the street line behind each look, feet: a
+    lot that bulges past the straight line has its true lot line that much
+    farther from the building. Zero where the look starts on the lot line or
+    outside the lot."""
+    start = shapely.get_coordinates(shapely.get_point(lines, 0))
+    out = 2 * start - shapely.get_coordinates(shapely.get_point(lines, 1))
+    back = shapely.linestrings(np.stack([start, out], axis=1))
+    far = _first_seen(pts, back, lot.boundary)
+    return np.where(shapely.contains(lot, pts) & np.isfinite(far), far, 0.0)
+
+
 def _building_count(
     lot: BaseGeometry,
     chain: Sequence[Edge],
@@ -937,11 +979,11 @@ def _building_count(
     frontage = sum(math.hypot(e.x2 - e.x1, e.y2 - e.y1) for e in chain)
     if frontage <= 0:
         return None
-    pts, lines, _ = _looks(lot, chain, reach)
+    pts, lines, _ = _looks(lot, chain, reach, bulges=True)
     if not len(pts):
         return None
     built = _first_seen(pts, lines, building)
-    held = built <= band_ft + _look_strips(chain) + BAND_TOL_FT
+    held = built + _behind_looks(lot, pts, lines) <= band_ft + _look_strips(chain) + BAND_TOL_FT
     # Counted in looks, as :func:`street_runs` counts its share: each
     # look stands for an equal piece of the line, and feet over feet put
     # float dust on a share that is exactly the minimum.

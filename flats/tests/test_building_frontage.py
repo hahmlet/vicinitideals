@@ -779,3 +779,28 @@ def test_the_share_takes_the_strip_only_off_yards_flats_cut(corpus: RuleSet) -> 
     # A code that states no widening takes no strip.
     kept = _share_streets(lines, s.lot, s.rules, ours)
     assert all(not e.dedication_ft for e in kept.edges)
+
+
+def test_a_lot_that_bulges_past_its_street_line_is_looked_at_inward() -> None:
+    from shapely.geometry import Polygon
+
+    # A curved street: the lot goes 3 ft past the straight line at its middle,
+    # so half a foot either side of the line is lot. In either ring direction
+    # the building 20 ft in is seen, 23 ft from the true lot line.
+    lot = Polygon([(0, 0), (20, -3), (60, -3), (80, 0), (80, 120), (0, 120)])
+    building = box(10, 20, 70, 60)
+    ways = [INTERIOR, [(x2, y2, x1, y1, c) for x1, y1, x2, y2, c in reversed(INTERIOR)]]
+    for ring in ways:
+        street = _edges(ring, [0.0])
+        assert building_runs(lot, street, building, 25.0)[0][0] == pytest.approx(75.0, abs=2.0)
+        # The bulge is lot: measured from the true line, 20 ft of band falls short.
+        assert building_runs(lot, street, building, 21.0)[0][0] < 30.0
+
+
+def test_a_lot_that_stops_short_of_its_street_line_is_looked_at_inward() -> None:
+    from shapely.geometry import Polygon
+
+    lot = Polygon([(0, 0), (20, 3), (60, 3), (80, 0), (80, 120), (0, 120)])
+    building = box(10, 20, 70, 60)
+    for ring in (INTERIOR, [(x2, y2, x1, y1, c) for x1, y1, x2, y2, c in reversed(INTERIOR)]):
+        assert building_runs(lot, _edges(ring, [0.0]), building, 21.0)[0][0] == pytest.approx(75.0, abs=2.0)
