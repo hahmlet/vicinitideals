@@ -68,6 +68,9 @@ LISTED_MAX = 200
 #: Places near one street with no drive proven to them before the search
 #: there stops.
 BARRED_MAX = 60
+#: Angles listed toward a named street, nearest square to it first: a building
+#: standing within a maximum of 10 to 20 ft of it stands along it or end on.
+TOWARD_ANGLES = 3
 
 
 def _interior(edge: Edge, streets: frozenset[tuple[float, float, float, float]]) -> bool:
@@ -383,6 +386,22 @@ def _runs_in(drawn: dict[str, Any], s: Any, street: Sequence[Any]) -> bool:
     )
 
 
+def _toward_angles(s: Any, fitter: Any, lines: Sequence[tuple[float, float, float, float]]) -> list[float]:
+    """The angles nearest square to the street ``lines`` (its longest), of
+    those the fit holds, at most :data:`TOWARD_ANGLES`; the plan's own first
+    where two are as near."""
+    x1, y1, x2, y2 = max(lines, key=lambda r: math.hypot(r[2] - r[0], r[3] - r[1]))
+    way = math.degrees(math.atan2(y2 - y1, x2 - x1))
+    own = s.fit.angle_deg
+
+    def off(angle: float) -> float:
+        d = (angle - way) % 90.0
+        return round(min(d, 90.0 - d), 3)
+
+    held = dict.fromkeys([own, *(g.angle_deg for g in fitter.grids)])
+    return sorted(held, key=lambda a: (off(a), a != own, a))[:TOWARD_ANGLES]
+
+
 def _stood_listed(
     s: Any,
     lot: Any,
@@ -426,7 +445,10 @@ def _stood_listed(
     lines = MultiLineString([[(x1, y1), (x2, y2)] for x1, y1, x2, y2 in near])
 
     found: list[tuple[Any, ...]] = []
-    for angle in flatter._angles(s, fitter) if given is None else ():
+    angles = () if given is not None else (
+        flatter._angles(s, fitter) if named is None else _toward_angles(s, fitter, named)
+    )
+    for angle in angles:
         at = dataclasses.replace(s, fit=dataclasses.replace(s.fit, angle_deg=angle))
         listing: list[Any] = []
         listed_cap = cap + flatter.FRONT_TOL_FT if across_sweep and cap is not None else cap

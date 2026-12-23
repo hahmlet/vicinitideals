@@ -14692,6 +14692,10 @@ FRONT_MAX_TRIES = 24
 #: Places at the owed street whose doors' steps are read, at most, per street
 #: (:func:`front_max_placed`).
 FRONT_MAX_PLACES = 40
+#: The biggest lot :func:`front_max_placed` searches, acres. On 25 lots past
+#: it the search took a half hour each and turned none GREEN; there the miss is
+#: left as it was, a question where nothing proves it.
+FRONT_MAX_PLACED_ACRES = 2.0
 
 
 def _facade_far(building: Any, lines: Any) -> float:
@@ -15596,6 +15600,8 @@ def front_max_placed(
     held on them. Where every place tried failed a check outright the miss is
     proven and stays a fail."""
     if fitter is None or s.facts is None or not s.drawing or s.fit is None:
+        return s
+    if (s.facts.lot_sqft or 0.0) > FRONT_MAX_PLACED_ACRES * 43_560:
         return s
     if not _front_max_failed(s):
         return s

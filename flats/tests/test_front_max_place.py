@@ -307,6 +307,25 @@ def test_a_plan_that_failed_something_else_is_not_moved(_place) -> None:
     assert got is s
 
 
+def test_a_very_big_lot_is_not_searched(_place, monkeypatch) -> None:
+    monkeypatch.setattr(quadfit, "FRONT_MAX_PLACED_ACRES", 0.0)
+    s, got = _place(lambda *a, **k: pytest.fail("searched"))
+    assert got is s
+
+
+def test_toward_a_street_the_building_stands_along_it_or_end_on() -> None:
+    """The street itself decides the angles, not the lot's other streets."""
+    from flats.ingest import wall_openings
+
+    grids = [SimpleNamespace(angle_deg=float(a)) for a in range(0, 180, 5)]
+    s = SimpleNamespace(fit=SimpleNamespace(angle_deg=37.0))
+    short_stub = (0.0, 0.0, 10.0, 10.0)
+    got = wall_openings._toward_angles(s, SimpleNamespace(grids=grids), (short_stub, SOUTH))
+    assert got == [0.0, 90.0, 5.0]
+    s.fit.angle_deg = 90.0
+    assert wall_openings._toward_angles(s, SimpleNamespace(grids=grids), (SOUTH,))[0] == 90.0
+
+
 @pytest.mark.parametrize("open_turned", [True, False])
 def test_a_miss_is_proven_only_both_ways_round(open_turned) -> None:
     from flats.designs.model import Orientation, Plat
