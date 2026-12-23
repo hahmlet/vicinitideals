@@ -25,6 +25,8 @@ from flats.foundation import settings as foundation_settings
 from flats.foundation.frame import frame
 from flats.ingest import foundation_cap as fc
 from flats.ingest import quadfit as q
+from flats.score import flags as flag_plan
+from flats.score.screen import Triage
 from flats.score.slack import Verdict
 from flats.tests.test_drive_strip_firsttry import COURT, RING, _door, _routed_past_the_doors
 from flats.tests.test_driveway_lot_line import _drawn_gap, _screened
@@ -32,6 +34,7 @@ from flats.tests.test_frontage_caps import OREGON_CITY, _screen
 from flats.tests.test_quadfit_bridge import corpus  # noqa: F401  (fixture)
 from flats.tests.test_rel21b_read_fixes import _loop, _yellow, green  # noqa: F401  (fixture)
 from flats.tests.test_round2_rulings import check
+from flats.tests.test_shown_green_gates import held_on_its_own
 
 pytestmark = pytest.mark.unit
 
@@ -278,7 +281,67 @@ def test_a_plan_that_waited_is_stood_elsewhere(corpus, monkeypatch) -> None:  # 
     q.frontage_placed(over, over.lot, fitter, None, **how)
     assert not asked
     got = q.frontage_placed(q.cap_deferred(over, **_policies()), over.lot, fitter, None, **how)
-    assert len(asked) == 1 and q._frontage_missed(got.signed)
+    # Asked for one clear of the cap, then for one the measuring cannot say
+    # misses it.
+    assert len(asked) == 2 and q._frontage_missed(got.signed)
+
+
+def test_a_plan_that_waited_and_misses_the_hose_too_is_stood_elsewhere(corpus, monkeypatch) -> None:  # noqa: F811
+    """1N231AA00200 (Hillsboro R-8.5): the L turned court first is over the
+    half of its one street and 173.6 ft of hose from the truck; turned round,
+    court behind, it is under both."""
+    from flats.ingest import wall_openings
+
+    keeps = []
+    monkeypatch.setattr(wall_openings, "stood_elsewhere", lambda s, l, f, t, keep, **k: keeps.append(keep))
+    over = dataclasses.replace(_over_the_cap(corpus), drawing=_court_to_the_street())
+    how = dict(rules=corpus, step_deg=30.0, roads=None, **_policies())
+    waiting = q.cap_deferred(over, **_policies())
+    far = q._rescreened(
+        waiting, dataclasses.replace(waiting.facts, fire_route_ft=400.0, fire_route_tried=True), **_policies()
+    )
+    assert {b.check for b in far.signed.binds} == {"fire_access_ft"}
+    q.frontage_placed(far, far.lot, SimpleNamespace(), None, **how)
+    assert len(keeps) == 2
+    # A spot clear of the cap is taken only where the hose reaches it.
+    clear = _over_the_cap(corpus).drawing
+    for reaches in (True, False):
+        monkeypatch.setattr(q, "_hose_reaches", lambda *a, _r=reaches, **k: _r)
+        assert keeps[0](waiting, clear) is reaches
+        assert not keeps[0](waiting, _court_to_the_street())
+    # Held by anything else as well, no other spot is looked for.
+    keeps.clear()
+    small = dataclasses.replace(far.facts, lot_sqft=100.0)
+    worse = q._rescreened(far, small, **_policies())
+    assert {b.check for b in worse.signed.binds} - {"fire_access_ft", *q.FRONTAGE_CAPS}
+    q.frontage_placed(worse, worse.lot, SimpleNamespace(), None, **how)
+    assert not keeps
+
+
+def test_the_hose_is_read_on_the_spot_asked_of(corpus, monkeypatch) -> None:  # noqa: F811
+    from flats.fit import fire
+
+    waiting = q.cap_deferred(_over_the_cap(corpus), **_policies())
+    asked = dict(lot=waiting.lot, roads=None, **_policies())
+    for route, reaches in ((120.0, True), (400.0, False), (None, False)):
+        monkeypatch.setattr(fire, "route_ft", lambda *a, _r=route, **k: _r)
+        assert q._hose_reaches(waiting, waiting.drawing, **asked) is reaches
+
+
+def test_a_share_the_measuring_cannot_settle_is_a_question_not_a_miss(corpus, monkeypatch) -> None:  # noqa: F811
+    """1S205CB00102 (Hillsboro): 49.4 percent as measured, 51.7 at the most,
+    against the half. The check reads that as a question, so a plan standing
+    there is YELLOW and the lot is not RED on the 50.6 of another spot."""
+    s = _over_the_cap(corpus)
+    for run, most, clear, unsaid in ((38.0, 39.0, True, True), (39.0, 41.0, False, True), (41.0, 43.0, False, False)):
+        facts = dataclasses.replace(
+            s.facts, parking_frontage_share_pct=10.0, parking_frontage_run_ft=run,
+            parking_frontage_share_most_pct=11.0, parking_frontage_run_most_ft=most,
+        )
+        monkeypatch.setattr(q, "kept_facts", lambda s, _f=facts: _f)
+        assert (q._frontage_clear(s, s.drawing), q._frontage_unsaid(s, s.drawing)) == (clear, unsaid)
+        verdict = check(q._rescreened(s, facts, **_policies()).signed, "parking_frontage_width").verdict
+        assert verdict is (Verdict.passes if clear else Verdict.tolerated if unsaid else Verdict.fails)
 
 
 def test_a_lot_on_two_streets_does_not_wait(corpus) -> None:  # noqa: F811
@@ -350,8 +413,6 @@ def test_with_no_spot_the_plan_is_left_as_drawn(corpus, monkeypatch) -> None:  #
 
 
 def test_still_passes_is_no_worse_colour_and_no_new_failure(corpus, monkeypatch) -> None:  # noqa: F811
-    from flats.score import flags as flag_plan
-
     monkeypatch.setattr(q, "drive_street_checked", lambda s, lot: s)
     monkeypatch.setattr(q, "drive_spot_checked", lambda s, lot: s)
     monkeypatch.setattr(q, "_green_once_bounded", lambda s: False)
@@ -435,3 +496,40 @@ def test_a_placement_slid_while_the_steps_were_tried_counts_too(green, monkeypat
     (out,) = q.foundation_checked(first.lot, [first.design], [first], rules=None, policy=None, relief=None,
                                   step_deg=30.0, roads=None, terrain=object())
     assert asked and out.signed.colour.value == "green"
+
+
+def _red_after_the_steps(monkeypatch, green, first, *, gap=True):  # noqa: F811
+    """``foundation_checked`` on a plan its steps turn RED, the lot read again
+    answering ``first``: the answer, and how each reading was asked for."""
+    asked = []
+    red = held_on_its_own(green, Triage.red, "", "")
+    hold = flag_plan.Flag(q.DRIVEWAY_LOT_LINE_FLAG, flag_plan.LOT, q.CLOSER_LOOK_DRIVEWAY_LOT_LINE, source="x")
+
+    def held(s, policy=None):
+        assert q._STRIP_PLACING.get() is True
+        return dataclasses.replace(s, signed=dataclasses.replace(s.signed, triage=Triage.yellow, flags=(hold,)))
+
+    monkeypatch.setattr(q, "_driveway_measured", lambda *a: ("a place", None, None) if gap else None)
+    monkeypatch.setattr(q, "driveway_lot_line_checked", held)
+    monkeypatch.setattr(q, "_screen_lot_plain", lambda *a, **k: asked.append(q._STRIP_PLACING.get()) or [first])
+    monkeypatch.setattr(q, "_foundation_one", lambda lot, design, s, **kw: red if s is green else s)
+    monkeypatch.setattr(q.passing_plan, "passing_spot", lambda x, **kw: x)
+    (out,) = q.foundation_checked(green.lot, [green.design], [green], rules=None, policy=None, relief=None,
+                                  step_deg=30.0, roads=None, terrain=object())
+    return out, asked
+
+
+def test_a_plan_held_for_its_drives_gap_never_leaves_the_lot_red(green, monkeypatch) -> None:  # noqa: F811
+    """32E07CD05500 (Oregon City): the plan whose drive's gap no plan draws was
+    held YELLOW and lost to one with no room for its steps, RED."""
+    first = dataclasses.replace(green, gap_undrawn=True)
+    out, asked = _red_after_the_steps(monkeypatch, green, first)
+    assert asked == [None]
+    assert out.gap_undrawn and out.signed.colour.value == "yellow"
+
+
+@pytest.mark.parametrize("undrawn,gap,looks", [(False, True, [None]), (True, False, [])])
+def test_a_lot_red_on_its_steps_alone_stays_red(green, monkeypatch, undrawn, gap, looks) -> None:  # noqa: F811
+    first = dataclasses.replace(green, gap_undrawn=undrawn)
+    out, asked = _red_after_the_steps(monkeypatch, green, first, gap=gap)
+    assert asked == looks and out.signed.colour.value == "red"
