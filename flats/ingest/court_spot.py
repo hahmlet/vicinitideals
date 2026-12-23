@@ -375,6 +375,8 @@ SPOT_READ = frozenset(
         "CLOSER_LOOK_DRIVE_UNDRAWN", "ACCESS-DRIVE-UNDRAWN",
         # A drive onto a state highway (flats.ingest.state_highway, FOLLOWUPS 343).
         "STATE_HIGHWAY_DRIVEWAY", "ACCESS-DRIVEWAY-SPACING",
+        # A drive on a street the code does not send it to (flats.ingest.busier_street, FOLLOWUPS 366).
+        "DRIVE_BUSIER_STREET", "ACCESS-DRIVE-BUSIER-STREET",
     }
 )
 
