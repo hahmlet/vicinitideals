@@ -416,6 +416,55 @@ def test_milwaukie_mixed_use_asks_ten_feet(corpus, policies) -> None:  # noqa: F
     assert "the code asks 10 ft" in said
 
 
+# --- Clackamas County Standard Drawings D600 / D650 (FOLLOWUPS 354, 2026-12-23) ---
+
+
+COUNTY = "or/clackamas/_unincorporated"
+
+
+def test_the_county_s_drawings_keep_a_driveway_two_feet_off_the_line() -> None:
+    place = dll.place_for(COUNTY, "R-8.5")
+    assert place is not None and dll.place_for(COUNTY, "R-20") is place  # every zone
+    # The 2 ft itself: the sheets measure to the driveway, not to its wing.
+    assert place.figures_ft == (2.0,) and place.unmeasured == ""
+    assert place.lines == frozenset({"side", "rear"}) and place.miss == "yellow"
+    body = __import__("yaml").safe_load(dll.CONFIG.read_text(encoding="utf-8"))["places"][COUNTY]
+
+    def said(ref: str) -> str:
+        path, at = ref.split("#L")
+        a, _, b = at.partition("-L")
+        lines = (STORE / path).read_text(encoding="utf-8").splitlines()
+        return " ".join(" ".join(lines[int(a) - 1 : int(b or a)]).split())
+
+    assert "SEPARATION OF 2 FT FROM THE" in said(body["quote"])
+    assert "NO PORTION OF A DRIVEWAY SHALL BE PERMITTED" in said(body["quote_also"])
+    assert "2 FEET OF A PROPERTY LINE" in said(body["quote_also"])
+    assert "Standard Drawings D250 through D700" in said(body["via"])
+    # The pod's frontage gets a sidewalk, and a sidewalk goes with a curb.
+    assert "quadplexes" in said(f"{COUNTY}/1007/1007.04.txt#L15")
+    assert "adjacent to a curb" in said(f"{COUNTY}/zdo.202.definitions.txt#L501")
+
+
+def _county(corpus, policies, building_x0, lane_x0, **kw):  # noqa: F811
+    return _beaverton(corpus, policies, building_x0, lane_x0, zone="R-8.5", layer=COUNTY, **kw)
+
+
+def test_the_county_s_two_feet_clear_is_untouched(corpus, policies) -> None:  # noqa: F811
+    s = _county(corpus, policies, 6, 89)  # 2 ft drawn
+    assert driveway_lot_line_checked(s) is s
+    # Half a foot drawn with room to slide: not GREEN as it is drawn.
+    _undrawn(_county(corpus, policies, 10, 90.5), DRIVEWAY_LOT_LINE_FLAG)
+
+
+def test_short_of_the_county_s_two_feet_is_yellow_never_red(corpus, policies) -> None:  # noqa: F811
+    s = _county(corpus, policies, 5.5, 90.5)  # half a foot drawn, half a foot of room
+    got = driveway_lot_line_checked(s)
+    assert got.signed.triage is Triage.yellow and got.screening.triage is Triage.yellow
+    assert CLOSER_LOOK_DRIVEWAY_LOT_LINE in got.signed.reasons and DRIVEWAY_LOT_LINE not in got.signed.reasons
+    said = next(f.source for f in got.signed.flags if f.code == DRIVEWAY_LOT_LINE_FLAG)
+    assert "the code asks 2 ft (or/clackamas/_unincorporated/roadway.d650.txt#L20-L22)" in said
+
+
 # --- bvt-drive-side: other placements, the slide's stop, the reason shown ------
 #
 # rel10 move read (rel10-full-moves.findings.md, findings 1 and 2): 31 Beaverton

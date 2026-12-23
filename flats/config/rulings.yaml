@@ -11452,3 +11452,26 @@
     - flats/geom/cemetery.py
     - flats/ingest/cemetery.py
     - flats/ingest/assign.py
+
+- id: 2026-12-23-clackamas-drive-2ft-whole-drive
+  kind: ruling
+  date: 2026-12-23
+  scope: {county: clackamas, city: _unincorporated}
+  question: >-
+    Clackamas County's driveway drawings (D600, D650) keep a driveway 2 ft from
+    the property line and show it at the road. Does the 2 ft hold only there,
+    or along the whole drive to the parking?
+  ruling: >-
+    COORDINATOR CALL 2026-12-23, not a Steph ruling; Steph may overrule. Along
+    the whole drive, the stricter answer: the sentence names the driveway, not
+    its mouth, and the county's drawing for unpaved roads (D400, note 3) says
+    "no portion of a driveway" may stand within 2 ft of a property line. A plan
+    slides to keep 2 ft where it can; one that cannot is YELLOW, never RED,
+    because the county sets each driveway's place on a site by site basis.
+  effect: >-
+    flats/config/driveway_lot_line.yaml or/clackamas/_unincorporated: figure
+    2 ft, side and rear lines, every zone, miss yellow. It says how near a
+    drive may come to the line, not that a drive may use the side yard: that
+    stays 2026-11-05-side-yard-parking-silent-codes.
+  source: coordinator call 2026-12-23 (lane drive-gap-clackamas-354, FOLLOWUPS 354)
+  encoded_in: [flats/config/driveway_lot_line.yaml]
