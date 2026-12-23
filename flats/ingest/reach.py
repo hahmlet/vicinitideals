@@ -55,10 +55,14 @@ names no lot fails the scope: rel21b's merged list wrote Multnomah's TLIDs
 without their spaces, the scope silently held 15,779 of its 39,716 lots, and
 the control sample caught 15 of the dropped lots moving (FOLLOWUPS 296).
 
-**The safety net.** Two parts. *Every GREEN lot is in every scoped scan*
+**The safety net.** Three parts. *Every GREEN lot is in every scoped scan*
 (about 6,600 lots, 1.5% of the county): a GREEN that should have fallen can
 then never be left standing by a scope that missed it, which is the costly
-error. And every scoped scan screens a random control sample of the other
+error. *Every YELLOW lot is in a scoped scan whose code changed* (about 11
+worker-hours), unless ``--no-yellow-guard``: an edit to a search moves YELLOW
+lots nobody declares (rel28's control sample: 5 of its YELLOWs changed their
+answer, none of its 2,662 REDs did). Rules and config alone do not start it.
+And every scoped scan screens a random control sample of the other
 lots outside the scope, drawn by place and colour with half of it from YELLOW
 lots, and only from lots the base bridge screened (``--bridge-base``, by
 default the assign's ``bridge_dir``: the assign also answers lots the bridge
@@ -127,6 +131,8 @@ VERDICT_COLUMNS = ("colour", "triage", "if_signed")
 GREEN_GUARD = "green_guard"
 #: The control lots drawn from those a one-way edit left out: ``check`` judges them on their answer alone.
 ONE_WAY_FILE = "control_oneway.txt"
+#: Every YELLOW lot is screened too when the screen's code changed, not only its rules (:func:`code_changed`).
+YELLOW_GUARD = "yellow_guard"
 #: With a hand-declared reach nothing but the sample checks it: twice the sample.
 CONTROL_DECLARED_FACTOR = 2
 #: A full scan is owed after this many scoped scans, or this many days, since the last one.
@@ -599,6 +605,11 @@ def probe(package: Path, *, on: str | None = None, record: bool = False, python:
     if got.returncode:
         raise RuntimeError(f"the set-up probe failed on {package}:\n{got.stderr.decode('utf-8', 'replace')[-2000:]}")
     return json.loads(got.stdout.decode("utf-8"))
+
+
+def code_changed(diff: CodeDiff) -> bool:
+    """Whether any code of the package differs, beyond comments, docstrings and functions nothing yet calls."""
+    return bool(diff.statements or diff.names or diff.removed or diff.everything)
 
 
 @dataclass
@@ -1387,6 +1398,7 @@ def write_scope(out: Path, lots: Any, reach: Reach, control: Sequence[str], *, b
         "scope": len(scope),
         "control_sample": len(control),
         "one_way_left_out": len(left),
+        "yellow_guard_alone": 0 if full else sum(1 for t in scope if reach.lots[t] == [YELLOW_GUARD]),
         "of": len(every),
         "base": base,
         "new": new,
@@ -1420,6 +1432,7 @@ def scope(
     rows: tuple[Any, Any] | None = None,
     inputs: Sequence[str] = (), input_lots: Iterable[str] | None = None, work: Path | None = None,
     packages_same: bool = False, python: str | None = None, log: Any = print, prober: Any = None,
+    yellow_guard: bool = True,
 ) -> Reach:
     """Every lot the change from ``base`` to ``new`` can reach (see the module docstring)."""
     import tempfile
@@ -1451,6 +1464,7 @@ def scope(
     base_src, new_src = sources_at(repo, base), sources_at(repo, new)
     base_index, new_index = SourceIndex(base_src), SourceIndex(new_src)
     diff = code_diff(base_index, new_index, base_src, new_src)
+    code_moved = code_changed(diff)  # before the set-up probe adds the names config alone moved
     runs = None
     if store is not None and not store.empty:
         if store.meta.get("table") != base_index.digest():
@@ -1511,6 +1525,10 @@ def scope(
         if (code or data) and len(untraced):
             reach.add(untraced, "untraced")
     reach.add(lots.loc[(lots["colour"] == "green") & lots["screened"], "TLID"], GREEN_GUARD)
+    reach.notes[YELLOW_GUARD] = ("off (--no-yellow-guard)" if not yellow_guard else
+                                 "on: the screen's code changed" if code_moved else "not needed: no code changed")
+    if yellow_guard and code_moved:
+        reach.add(lots.loc[lots["colour"].isin(("yellow", "unknown")) & lots["screened"], "TLID"], YELLOW_GUARD)
     return reach
 
 
@@ -1587,6 +1605,8 @@ def main(argv: Sequence[str] | None = None) -> int:
     sc.add_argument("--input", action="append", default=[], help="a worker-side input that changed (dem, roads, ...)")
     sc.add_argument("--input-lots", type=Path, help="one TLID a line: the lots the changed inputs touch")
     sc.add_argument("--packages-same", action="store_true")
+    sc.add_argument("--no-yellow-guard", action="store_true",
+                    help="leave out the YELLOW lots nothing else reaches, even when the screen's code changed")
     sc.add_argument("--sample", type=int, help="control sample size (default by rule)")
     sc.add_argument("--bridge-base", type=Path,
                     help="the base run's bridge folder: the control is drawn only from lots it screened "
@@ -1707,7 +1727,7 @@ def main(argv: Sequence[str] | None = None) -> int:
                for p in args.declared_lots}
     reach = scope(args.repo, args.base, args.new, lots, store=store, on=args.law_on, declared=declared,
                   declared_lots=by_hand, rows=rows, inputs=args.input, input_lots=listed,
-                  packages_same=args.packages_same)
+                  packages_same=args.packages_same, yellow_guard=not args.no_yellow_guard)
     declared = declared or list(by_hand)
     skipped, slept = asleep.skipped(reach.lots, sweep=args.sweep)
     # The control sample is drawn from lots a scan would screen: a lot the base
@@ -1736,6 +1756,7 @@ def main(argv: Sequence[str] | None = None) -> int:
         print(f"  {reason:<12}{n:>9,}")
     for why in summary["why_full"]:
         print(f"  FULL: {why}")
+    print(f"  yellow guard {reach.notes[YELLOW_GUARD]}; {summary['yellow_guard_alone']:,} lots are in for it alone")
     if reach.left:
         print(f"  one-way: {summary['one_way_left_out']:,} RED lots left out of {len(reach.left):,} edits that can only "
               f"tighten (reach.json one_way)")
