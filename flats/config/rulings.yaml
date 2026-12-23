@@ -11321,3 +11321,41 @@
     - flats/config/others_ways_likely.csv
     - flats/config/others_ways.yaml
     - scripts/flats_others_ways.py
+
+- id: 2026-12-22-shared-court-needs-a-plat-since-2006
+  kind: ruling
+  date: 2026-12-22
+  scope: {county: multnomah, city: portland}
+  question: >-
+    Portland allows no fourplex on a lot whose front is on a shared court, a
+    street paved as one space for cars and people (PCC 33.110.263.C.1,
+    33.120.282.C.1). No map marks one, so every lot touching a private road
+    was held. When is a private road known not to be one?
+  ruling: >-
+    COORDINATOR CALL 2026-12-22, not a Steph ruling; Steph may overrule. When
+    no land division recorded since January 20, 2006 reaches it. That day
+    Ordinance 179845 brought the shared court into the code as "a new
+    definition" (amended/ord179845.txt#L2364) and required each to be in a
+    tract (#L2345-L2349); only a land division makes a tract
+    (33.910/33.910.030.txt#L1047). The code says the same today: a street not
+    given to the public "will be in a tract" (33.910/33.910.030.txt#L846-L850)
+    and no easement exception reaches a court (33.654.txt#L516-L549). So a
+    private road with no such plat is either older than the shared court or
+    was built without a land division, as a condominium's drive is, and both
+    are read as ordinary private streets, whatever they are paved with. What
+    this could miss: a court approved by appeal before 2006, or an older
+    private street repaved as one without a new plat.
+  effect: >-
+    pdx_shared_court_front is answered False where no plat of the county
+    surveyor's map numbered 2006 or later (partitions) or in a book after 1270
+    (subdivisions) lies within 25 ft of any private street line of the lot,
+    and no tax lot there names a plat the map lacks. Separately, and by the
+    code's own words, False where a plain corner lot's shorter street line is
+    its public street (33.910.030.txt#L543). Every other lot on a private way
+    stays held (FACT-PDX-SHARED-COURT-FRONT).
+  source: coordinator call 2026-12-22 (lane shared-court-326, FOLLOWUPS 326)
+  encoded_in:
+    - flats/config/shared_court.yaml
+    - flats/geom/shared_court.py
+    - flats/ingest/shared_court.py
+    - flats/ingest/quadfit.py

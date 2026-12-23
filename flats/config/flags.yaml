@@ -4560,7 +4560,7 @@ types:
     approved_on: null
     raised_from: [FACT_UNOBSERVED, FACT_ASSUMED]
   FACT-PDX-SHARED-COURT-FRONT:
-    description: "Whether the lot's front lot line is on a shared court, a street paved as one space for cars and people; Portland then allows only a house, an attached house or a duplex there, no fourplex (PCC 33.110.263, 33.120.282). The lot touches a private road or drive, and no map says whether it is a shared court"
+    description: "Whether the lot's front lot line is on a shared court, a street paved as one space for cars and people; Portland then allows only a house, an attached house or a duplex there, no fourplex (PCC 33.110.263, 33.120.282). The lot touches a private road or drive on ground divided into lots since shared courts began (2006), its front may be on it, and no map says whether it is a shared court"
     kind: categorical
     risk: possible
     severity: 5
