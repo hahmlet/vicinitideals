@@ -443,7 +443,7 @@ def test_a_mirrored_lane_keeps_on_the_lot_and_off_its_strip(corpus, policies) ->
     assert at(x1 - 2, parking_lot_line_buffer_ft=5.0, parking_lot_line_buffer_lane=False)
 
 
-def test_one_search_routes_so_many_drives_and_none_twice(corpus, policies) -> None:  # noqa: F811
+def test_a_drive_the_drawing_does_not_show_does_not_stand(corpus, policies) -> None:  # noqa: F811
     s = _plan(corpus, policies, lane_x=10, at=AT)
     good = _plan(corpus, policies, lane_x=78, at=AT)
     read = []
@@ -452,14 +452,39 @@ def test_one_search_routes_so_many_drives_and_none_twice(corpus, policies) -> No
         read.append(at.drawing)
         return quadfit.drive_spot_missed(at, lot, lets)
 
-    lot = de.asked(s.lot, dataclasses.replace(BY, missed=missed, routed=lambda at, lot: True))
-    ask = de.keeping(lambda at, drawn: True, s, lot)
+    def keeping(by):
+        return de.keeping(lambda at, drawn: True, s, de.asked(s.lot, by))
+
+    straight = dataclasses.replace(BY, missed=missed, routed=lambda at, lot: False)
+    ask = keeping(straight)
+    assert ask(s, good.drawing) and de.stands(good, s.lot, straight)
+    # One that missed is not measured twice.
+    read.clear()
     assert not ask(s, s.drawing) and not ask(s, s.drawing)
     assert len(read) == 1
-    for i in range(de.ROUTED_MAX - 1):
-        assert ask(s, {**good.drawing, "lane": good.drawing["lane"], "n": i})
-    # Past the cap a routed drive is not taken, though it would stand.
-    assert not ask(s, good.drawing)
-    straight = de.asked(s.lot, dataclasses.replace(BY, missed=missed, routed=lambda at, lot: False))
-    ask = de.keeping(lambda at, drawn: True, s, straight)
-    assert all(ask(s, good.drawing) for _ in range(de.ROUTED_MAX + 5))
+    # The same good plan, its drawn lane reaching no street: the check would
+    # route a drive nobody sees, so neither the search nor the last test takes it.
+    routed = dataclasses.replace(straight, routed=lambda at, lot: True)
+    assert not keeping(routed)(s, good.drawing)
+    assert not de.stands(good, s.lot, routed)
+
+
+def test_a_lane_past_the_lots_corner_needs_a_route(corpus, policies) -> None:  # noqa: F811
+    from shapely.geometry import box
+
+    good = _plan(corpus, policies, lane_x=78, at=AT)
+    by = dataclasses.replace(BY, routed=quadfit.drive_needs_route)
+    assert not quadfit.drive_needs_route(good, good.lot) and de.stands(good, good.lot, by)
+    x0, y0, _, y1 = good.lot.lot_geom.bounds
+    lane_right = max(x for x, _ in good.drawing["lane"])
+    # The lot ends 2 ft short of the lane's far side, as at 1S2E19BA  -16600.
+    cut = lane_right - 2
+    edges = dataclasses.replace(
+        good.lot.edges,
+        edges=tuple(
+            dataclasses.replace(e, x1=min(e.x1, cut), x2=min(e.x2, cut)) for e in good.lot.edges.edges
+        ),
+    )
+    short = dataclasses.replace(good.lot, lot_geom=box(x0, y0, cut, y1), edges=edges)
+    here = dataclasses.replace(good, lot=short, street_edges=None)
+    assert quadfit.drive_needs_route(here, short) and not de.stands(here, short, by)
