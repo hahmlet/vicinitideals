@@ -119,7 +119,7 @@ def test_only_the_settled_streets_are_owed() -> None:
 
 @dataclasses.dataclass(frozen=True)
 class _S:
-    facts: object = None
+    facts: object = dataclasses.field(default_factory=lambda: facts(front_max_settled=True))
     rules: object = None
     envelope: object = None
     lot: object = None
@@ -127,7 +127,7 @@ class _S:
     signed: object = None
     design: object = dataclasses.field(default_factory=lambda: SimpleNamespace(key="pod"))
     forms: object = None
-    front_max_open: bool = True
+    front_max_proven: bool = False
 
 
 @pytest.mark.parametrize(
@@ -145,9 +145,9 @@ def test_a_miss_is_open_unless_proven(monkeypatch, tried, none, red) -> None:
     monkeypatch.setattr(quadfit, "_front_max_chains", lambda e: ())
     monkeypatch.setattr(fp, "owed_streets", lambda *a, **k: None)
     monkeypatch.setattr(fp, "no_place", lambda *a, **k: none)
-    assert quadfit._front_max_open(_S(facts(front_max_settled=True)), None, tried) is not red
-    # A street the code leaves in doubt is not this rule's.
-    assert not quadfit._front_max_open(_S(facts(front_max_settled=False)), None, tried)
+    assert quadfit._front_max_proven(_S(), None, tried) is red
+    # Once proven, a later step that measures the drawing again keeps it.
+    assert quadfit._front_max_proven(_S(front_max_proven=True), None, tried)
 
 
 def _missed(rule, **kw):
@@ -169,8 +169,11 @@ def test_an_open_miss_is_yellow_never_green(rule) -> None:
         assert check(x, FRONT_MAX) is None and FRONT_MAX in x.unchecked
         assert fp.UNTRIED in {f.code for f in x.flags} and fp.REASON in x.reasons
     # A proven miss, and a plan that failed something else too, stay RED.
-    proven = _S(screening=red, signed=red, front_max_open=False)
+    proven = _S(screening=red, signed=red, front_max_proven=True)
     assert quadfit.front_max_held(proven) is proven
+    # A street the code leaves in doubt is not this rule's.
+    doubt = _S(facts(front_max_settled=False), screening=red, signed=red)
+    assert quadfit.front_max_held(doubt) is doubt
     other = dataclasses.replace(red, binds=(*red.binds, dataclasses.replace(red.binds[0], check="fit_ft")))
     both = _S(screening=red, signed=other)
     assert quadfit.front_max_held(both) is both
@@ -181,11 +184,16 @@ def test_a_fail_at_the_spot_the_maximum_rules_out_does_not_keep_it_red() -> None
     red = _missed(RM)
     more = [dataclasses.replace(red.binds[0], check=c) for c in ("foundation_steps_cap", "fire_access_ft")]
     steps = dataclasses.replace(red, binds=(*red.binds, *more), reasons=(*red.reasons, "FOUNDATION_STEPS_CAP"))
-    got = quadfit.front_max_held(_S(screening=red, signed=steps)).signed
+    # The unsigned reading asks no maximum, and shows the same drawing's steps.
+    drawn = dataclasses.replace(red, binds=tuple(more[:1]), reasons=("FOUNDATION_STEPS_CAP",))
+    both = quadfit.front_max_held(_S(screening=drawn, signed=steps))
+    assert both.screening.colour is not Colour.red and not both.screening.binds
+    got = both.signed
     assert got.colour is Colour.yellow and not got.binds and "FOUNDATION_STEPS_CAP" not in got.reasons
     assert {FRONT_MAX, "foundation_steps_cap", "fire_access_ft"} <= set(got.unchecked)
     # The same fails on a plan within the maximum are its own.
-    alone = _S(screening=red, signed=dataclasses.replace(red, binds=tuple(more)))
+    here = dataclasses.replace(red, binds=tuple(more))
+    alone = _S(screening=here, signed=here)
     assert quadfit.front_max_held(alone) is alone
 
 
@@ -218,8 +226,8 @@ def test_a_miss_is_proven_only_both_ways_round(open_turned) -> None:
     red = _missed(RM)
     size = SimpleNamespace(width_ft=80.0, depth_ft=25.0)
     design = SimpleNamespace(id="pod", key="pod", footprint=size, entrance=None, plat=Plat.one_lot)
-    first = Plan(screening=red, signed=red, rules=rules(**RM), design=design, front_max_open=False)
-    other = dataclasses.replace(first, front_max_open=open_turned)
+    first = Plan(screening=red, signed=red, rules=rules(**RM), design=design, front_max_proven=True)
+    other = dataclasses.replace(first, front_max_proven=not open_turned)
     got = [first]
     (out,) = turned_checked("lot", [design], got, again=lambda d: pytest.fail("still RED"), first=lambda d: [other])
-    assert out.front_max_open is open_turned and got == [first]
+    assert out.front_max_proven is not open_turned and got == [first]

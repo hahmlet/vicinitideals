@@ -146,8 +146,8 @@ def turned_checked(
                 # A miss of the front maximum is proven only where it is both
                 # ways round (:mod:`flats.ingest.front_max_place`).
                 for i, t in zip(at, tried):
-                    if getattr(t, "front_max_open", False) and front_max_place.held(t, FRONT_MAX) is not t:
-                        out[i] = got[i] = dataclasses.replace(got[i], front_max_open=True)
+                    if got[i].front_max_proven and not t.front_max_proven and front_max_place.held(t, FRONT_MAX) is not t:
+                        out[i] = got[i] = dataclasses.replace(got[i], front_max_proven=False)
                 at = [i for i, t in zip(at, tried) if t.signed.colour is not flag_plan.Colour.red]
                 if not at:
                     continue

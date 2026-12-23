@@ -214,13 +214,15 @@ def _beside_court(
 def held(s: Any, check: str) -> Any:
     """``s`` with a RED reading that fails ``check`` held YELLOW instead,
     with MEASURE-FRONT-MAX-UNTRIED: alone, or with fails that are only about
-    the spot it is drawn at (:data:`AT_THE_SPOT`). A reading RED on anything
-    else is left RED, and then the other is left too. Not screened again:
-    what the later steps added to the answer stays."""
-    failed = [{b.check for b in r.binds} for r in (s.screening, s.signed) if r.binds]
-    if not failed or any(check not in f or f - {check} - set(AT_THE_SPOT) for f in failed):
+    the spot it is drawn at (:data:`AT_THE_SPOT`). Both readings are of one
+    drawing, so a fail at its spot falls with it on the reading that does not
+    ask the maximum too. A reading RED on anything else is left RED, and then
+    the other is left too. Not screened again: what the later steps added to
+    the answer stays."""
+    failed = {b.check for r in (s.screening, s.signed) for b in r.binds}
+    if check not in failed or failed - {check} - set(AT_THE_SPOT):
         return s
-    spot = sorted(set().union(*failed) - {check})
+    spot = sorted(failed - {check})
     gone = {check, *spot}
     also = f"; it also fails {', '.join(spot)} at the spot drawn, which is not the spot to be judged" if spot else ""
     flag = flag_plan.make(

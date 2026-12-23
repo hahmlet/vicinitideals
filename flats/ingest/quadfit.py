@@ -5964,10 +5964,10 @@ class Screened:
     #: :func:`foundation_checked` then also reads the plan as first drawn,
     #: whole, where the moved one is not GREEN.
     door_moved: bool = False
-    #: Whether this plan's miss of the maximum front setback is one drawing's
-    #: alone, with nothing to show the lot cannot meet it
-    #: (:func:`_front_max_open`); :func:`front_max_held` reads it last.
-    front_max_open: bool = False
+    #: Whether something shows this plan's lot cannot meet the maximum front
+    #: setback (:func:`_front_max_proven`); :func:`front_max_held` reads it
+    #: last, and a settled miss without it is one drawing's alone.
+    front_max_proven: bool = False
     #: The other readings of the lot's lines and its driveway's street this
     #: answer was kept over as the worse (:func:`flats.ingest.each_reading.
     #: lost_to`), each compared on its fit before anything was drawn. Empty
@@ -15332,36 +15332,38 @@ def front_max_checked(
     fails, and, a plan with no lane, pulled whole toward that street as far
     as its court keeps its way in (``pull``, FOLLOWUPS 194 item 1). ``fitter`` None measures and searches
     nothing further. Where nothing is drawn the plan is held out of GREEN
-    (``front_max_drawn``), never passed. A settled miss nothing proves is
-    marked (:attr:`Screened.front_max_open`) and held at the end of the whole
-    screen (:func:`front_max_held`, FOLLOWUPS 323)."""
+    (``front_max_drawn``), never passed. A settled miss that is proven is
+    marked (:attr:`Screened.front_max_proven`); any other is held at the end
+    of the whole screen (:func:`front_max_held`, FOLLOWUPS 323)."""
     tried = front_max_place.Tried()
     out = _front_max_searched(s, fitter, tried, policy=policy, relief=relief)
-    return dataclasses.replace(out, front_max_open=_front_max_open(out, fitter, tried))
+    return dataclasses.replace(out, front_max_proven=_front_max_proven(out, fitter, tried))
 
 
-def _front_max_open(s: Screened, fitter: Fitter | None, tried: front_max_place.Tried) -> bool:
-    """Whether ``s``'s miss of a settled maximum front setback is one
-    drawing's alone: neither the places tried nor the lot's own shape proves
-    it (:mod:`flats.ingest.front_max_place`)."""
-    if s.facts is None or not s.facts.front_max_settled or not _front_max_failed(s) or tried.proven:
+def _front_max_proven(s: Screened, fitter: Fitter | None, tried: front_max_place.Tried) -> bool:
+    """Whether ``s``'s miss of a settled maximum front setback is more than
+    one drawing's: the places tried, here or before, or the lot's own shape
+    proves it (:mod:`flats.ingest.front_max_place`)."""
+    if s.facts is None or not s.facts.front_max_settled or not _front_max_failed(s):
         return False
+    if tried.proven or s.front_max_proven:
+        return True
     edges = _front_max_edges(s)
     if edges is None:
-        return True
+        return False
     cut = s.envelope is not None and s.envelope.source == "flats"
     chains = _front_max_chains(dedicated(edges, s.rules, s.lot.zone) if cut else edges)
     owed = front_max_place.owed_streets(s.rules, s.facts, chains, strips=cut)
-    return not front_max_place.no_place(s, owed, None if fitter is None else fitter.ground)
+    return front_max_place.no_place(s, owed, None if fitter is None else fitter.ground)
 
 
 def front_max_held(s: Screened) -> Screened:
-    """``s``, or, where it is RED on a miss of the maximum front setback
-    nothing proves (:attr:`Screened.front_max_open`), held YELLOW
+    """``s``, or, where it is RED on a miss of a settled maximum front setback
+    nothing proves (:attr:`Screened.front_max_proven`), held YELLOW
     (:func:`flats.ingest.front_max_place.held`). Asked last of all: every
     second try of the screen (the building turned, the court in two rows)
     asks a RED plan alone, and one held sooner would never be given it."""
-    if not s.front_max_open:
+    if s.front_max_proven or s.facts is None or not s.facts.front_max_settled:
         return s
     out = front_max_place.held(s, FRONT_MAX)
     if out is s or not s.forms:
