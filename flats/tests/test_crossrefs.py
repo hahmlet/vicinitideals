@@ -890,6 +890,17 @@ def test_every_document_either_claims_a_chapter_or_is_a_whole_code() -> None:
         "or/clackamas/_unincorporated/roadway.c110.txt",
         "or/clackamas/_unincorporated/roadway.c130.txt",
         "or/clackamas/_unincorporated/roadway.c140.txt",
+        # The driveway sheets, the permit matrix, the Standards' definitions and
+        # two excerpts, stored 2026-12-23 (FOLLOWUPS 350): no section number.
+        "or/clackamas/_unincorporated/roadway.definitions.txt",
+        "or/clackamas/_unincorporated/roadway.r100.txt",
+        "or/clackamas/_unincorporated/roadway.d400.txt",
+        "or/clackamas/_unincorporated/roadway.d500.txt",
+        "or/clackamas/_unincorporated/roadway.d600.txt",
+        "or/clackamas/_unincorporated/roadway.d650.txt",
+        "or/clackamas/_unincorporated/roadway.entrance-permit-matrix.txt",
+        "or/clackamas/_unincorporated/roadway.z0489-23-sl.private-roads.txt",
+        "or/clackamas/_unincorporated/zdo282.pc-2022-01-24.driveways.txt",
         # The rest of that Section 5 (5.0040-5.0093: curb return radius,
         # sidewalk widths, accessways, street trees), stored the same way
         # (mil-wl-read, 2026-11-29).
