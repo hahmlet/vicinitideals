@@ -6075,12 +6075,11 @@ class Screened:
     #: to slide would give it (FOLLOWUPS 319): searched once more for a spot
     #: that keeps the gap and its doors (:mod:`flats.ingest.passing_plan`).
     gap_undrawn: bool = False
-    #: Whether this plan, shown GREEN, has a court whose end meets nothing it
-    #: is fed from, or an L court not drawn (:func:`court_end_checked`,
-    #: :func:`l_court_checked`). Those hold a GREEN triage only; a plan GREEN
-    #: on the map past a note is never held by them, so it clears no hold of
-    #: another placement (FOLLOWUPS 348).
-    court_unmet: bool = False
+    #: Whether a check that asks a GREEN triage only would hold this plan,
+    #: shown GREEN past a note its triage is short of green for
+    #: (:func:`note_holds_marked`; FOLLOWUPS 348). Colours nothing itself; it
+    #: keeps the plan from clearing another placement's hold.
+    hold_unasked: bool = False
     #: The parking's share and run of a street frontage where the fit first
     #: put a one-street lot's plan over the zone's cap (:func:`cap_deferred`), the check
     #: waiting for the drawing kept (:func:`cap_settled`); None on every
@@ -9484,15 +9483,11 @@ def court_end_checked(s: Screened) -> Screened:
     with ACCESS-COURT-END, never RED: a lane from the front, a shared drive
     or the court stood elsewhere may still answer it. A plan that shows no
     court to measure is held too -- nothing showed the court reaching
-    anything. Never moves a lot toward GREEN.
-
-    A plan GREEN on the map only, its triage short of green for a note, is
-    read too and marked (:attr:`Screened.court_unmet`), its colour as it was:
-    the mark keeps it from clearing another placement's hold (FOLLOWUPS 348)."""
-    if not _shown_green(s):
+    anything. Never moves a lot toward GREEN."""
+    if s.screening.triage is not Triage.green and s.signed.triage is not Triage.green:
         return s
     source = court_end_source(s)
-    return s if source is None else court_end_held(dataclasses.replace(s, court_unmet=True), source)
+    return s if source is None else court_end_held(s, source)
 
 
 def court_end_source(s: Screened) -> str | None:
@@ -9606,14 +9601,13 @@ def l_court_checked(s: Screened) -> Screened:
     drawn. A plan that shows no fitting L court (no drawing, one that did
     not fit, no court, or a court not drawn as an L) has had none of that
     measured, so a GREEN on it is YELLOW with PLAN-L-COURT-UNDRAWN. Never
-    moves a lot toward GREEN; a rectangle's plan is never asked. A plan GREEN
-    on the map only is marked (:attr:`Screened.court_unmet`), as
-    :func:`court_end_checked` does."""
-    if s.fit is None or s.fit.court_across_ft is None or not _shown_green(s):
+    moves a lot toward GREEN; a rectangle's plan is never asked."""
+    if s.fit is None or s.fit.court_across_ft is None:
+        return s
+    if s.screening.triage is not Triage.green and s.signed.triage is not Triage.green:
         return s
     if l_court_drawn(s.drawing):
         return s
-    s = dataclasses.replace(s, court_unmet=True)
     flag = flag_plan.Flag(
         L_COURT_UNDRAWN,
         flag_plan.LOT,
@@ -9633,6 +9627,31 @@ def l_court_checked(s: Screened) -> Screened:
         return dataclasses.replace(x, triage=Triage.yellow, reasons=reasons, flags=flags)
 
     return dataclasses.replace(s, screening=ask(s.screening), signed=ask(s.signed))
+
+
+def note_holds_marked(s: Screened, lot: QuadfitLot) -> Screened:
+    """``s`` marked (:attr:`Screened.hold_unasked`) where its signed reading
+    is GREEN on the map, its triage short of green for a note, and one of the
+    checks that ask a GREEN triage only -- the buffer owed a neighbour's use,
+    the alley's centreline, the entrance walkway, the court's end, the L
+    court -- would hold it were it asked (FOLLOWUPS 348: 1N1E22DB  -00500, a
+    court fed off a rear alley 105 ft away; 1S3E09CA  -00500, 9.6 ft off a
+    line owed 10). Each is asked of a copy whose triage reads green, on the
+    drawing kept. The colour stands as it was; a marked plan clears no hold
+    of another placement (:func:`flats.ingest.foundation_cap.reconciled`,
+    :func:`flats.ingest.passing_plan.passes_outright`)."""
+    if s.signed.triage is Triage.green or s.signed.colour is not flag_plan.Colour.green:
+        return s
+    asked = dataclasses.replace(
+        s,
+        screening=dataclasses.replace(s.screening, triage=Triage.green),
+        signed=dataclasses.replace(s.signed, triage=Triage.green),
+    )
+    got = lot_line_buffer.checked(asked, lot)
+    got = plan_clearances.alley_centreline_checked(got, lot)
+    got = plan_clearances.entrance_walkway_checked(got, lot)
+    got = l_court_checked(court_end_checked(got))
+    return s if got is asked else dataclasses.replace(s, hold_unasked=True)
 
 
 DRIVEWAY_SIDEWALK = "ACCESS-DRIVEWAY-SIDEWALK-TYPE"
@@ -13257,6 +13276,9 @@ def _screen_lot_once(
             won, lot, rules=rules, policy=policy, relief=relief, step_deg=step_deg,
             roads=roads, bound=bound, terrain=terrain,
         )
+        # What the GREEN-only checks above would hold, on a plan GREEN past a
+        # note (FOLLOWUPS 348).
+        won = note_holds_marked(won, lot)
         # No GREEN without a drawn building and court (undrawn-greens).
         won = plan_drawn_checked(won)
         # Records for the bound, last, on the colour that stands (rel11 G1).

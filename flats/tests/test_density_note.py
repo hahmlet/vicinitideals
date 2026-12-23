@@ -122,27 +122,36 @@ def test_a_door_near_the_cap_is_searched_and_won_past_the_note(green) -> None:  
         assert pp.passing_spot(first, again=_moving(alt), cap=lambda x: x) is first
 
 
-def test_a_moved_plan_whose_court_is_unmet_clears_nothing(green, monkeypatch) -> None:  # noqa: F811
-    """1N1E22DB  -00500: the moved plan's court is fed off a rear alley 105 ft
-    behind it. The check that holds that asks a GREEN triage only, and the
-    note keeps the triage from it."""
-    unmet = dataclasses.replace(_with(green, DENSITY), court_unmet=True)
-    out, _ = _loop(monkeypatch, _with(_yellow(green), DENSITY), lambda d: unmet)
+def test_a_moved_plan_with_a_hold_nobody_asked_clears_nothing(green, monkeypatch) -> None:  # noqa: F811
+    """1N1E22DB  -00500 and 1S3E09CA  -00500: the checks that would hold the
+    moved plan ask a GREEN triage only, and the note keeps the triage from it."""
+    marked = dataclasses.replace(_with(green, DENSITY), hold_unasked=True)
+    out, _ = _loop(monkeypatch, _with(_yellow(green), DENSITY), lambda d: marked)
     assert out.signed.colour is Colour.yellow and fc.STAIR_MOVED in out.signed.reasons
     first = _with(_held(green, fc.NEAR_FLAG), DENSITY)
-    there = dataclasses.replace(unmet, drawing=THERE)
+    there = dataclasses.replace(marked, drawing=THERE)
     assert pp.passing_spot(first, again=_moving(there), cap=lambda x: x) is first
 
 
-def test_a_plan_green_past_a_note_is_marked_where_its_court_is_unmet(green, monkeypatch) -> None:  # noqa: F811
+def _holds(s, *_):
+    from flats.ingest.quadfit import court_end_held
+
+    return court_end_held(s, "a hold")
+
+
+@pytest.mark.parametrize("where, name", [
+    (q.lot_line_buffer, "checked"),
+    (q.plan_clearances, "alley_centreline_checked"),
+    (q.plan_clearances, "entrance_walkway_checked"),
+    (q, "court_end_checked"),
+    (q, "l_court_checked"),
+])
+def test_a_plan_green_past_a_note_is_asked_what_a_green_one_is(green, monkeypatch, where, name) -> None:  # noqa: F811
     note = _with(green, DENSITY)
-    monkeypatch.setattr(q, "court_end_source", lambda s: "fed off the rear alley; 0.0 ft")
-    got = q.court_end_checked(note)
-    assert got.court_unmet and got.signed == note.signed and got.screening == note.screening
-    held = q.court_end_checked(green)
-    assert held.signed.colour is Colour.yellow  # a GREEN triage is held, as before
-    monkeypatch.setattr(q, "court_end_source", lambda s: None)
-    assert q.court_end_checked(note) is note
-    ell = dataclasses.replace(note, fit=dataclasses.replace(note.fit, court_across_ft=40.0))
-    assert q.l_court_checked(ell).court_unmet and q.l_court_checked(ell).signed == note.signed
-    assert q.l_court_checked(note) is note
+    assert q.note_holds_marked(note, note.lot) is note  # nothing would hold it
+    monkeypatch.setattr(where, name, _holds)
+    got = q.note_holds_marked(note, note.lot)
+    assert got.hold_unasked and (got.signed, got.screening) == (note.signed, note.screening)
+    assert q.note_holds_marked(green, green.lot) is green  # held by the check itself
+    yellow = _with(_yellow(green), DENSITY)
+    assert q.note_holds_marked(yellow, yellow.lot) is yellow
