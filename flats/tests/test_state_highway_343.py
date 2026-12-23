@@ -25,6 +25,7 @@ from flats.geom.edges import EdgeClass  # noqa: E402
 from flats.ingest import court_spot, quadfit, side_drive  # noqa: E402
 from flats.ingest import state_highway as sh  # noqa: E402
 from flats.rules.loader import CONFIG_ROOT  # noqa: E402
+from flats.score import flags as flag_plan  # noqa: E402
 from flats.score.screen import STATE_HIGHWAY_DRIVEWAY, Triage  # noqa: E402
 from flats.tests.test_court_end import _box, _edge  # noqa: E402
 from flats.tests.test_drive_spot import FRONT, SIDE, _plan  # noqa: E402
@@ -246,6 +247,22 @@ def test_one_drive_must_clear_the_spacing_and_the_highway(corpus, policies, monk
     at = (((FRONT,), ds.CLEAR, (), None), ((SIDE,), ds.CLEAR, (), None))
     s = _on(_plan(corpus, policies, lane_x=10, at=at), ON_FRONT)
     assert quadfit.drive_spot_checked(s, s.lot) is s
+
+
+def test_a_fact_every_answer_to_which_stops_at_the_highway_says_so(corpus, policies) -> None:  # noqa: F811
+    """1S2E11BD  -02100: both answers to an unread fact stop at the highway,
+    so the fact holds the row YELLOW, and the highway is still named."""
+    fact = flag_plan.Flag("FACT-ABUTS-NONRESIDENTIAL-ZONE", flag_plan.LOT, "", source=sorted(quadfit._BOUNDABLE)[0])
+
+    def ask(x):
+        return dataclasses.replace(x, triage=Triage.yellow, flags=(*x.flags, fact))
+
+    s = _on(_plan(corpus, policies, lane_x=10, at=()), ON_FRONT)
+    s = dataclasses.replace(s, screening=ask(s.screening), signed=ask(s.signed))
+    assert not quadfit._shown_green(s) and quadfit._green_once_bounded(s)
+    assert _held(quadfit.drive_spot_checked(s, s.lot))
+    off = dataclasses.replace(s, lot=dataclasses.replace(s.lot, state_highway_at=()))
+    assert quadfit.drive_spot_checked(off, off.lot) is off
 
 
 def test_the_citys_own_hold_is_said_first(corpus, policies) -> None:  # noqa: F811
