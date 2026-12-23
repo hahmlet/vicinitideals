@@ -1,6 +1,6 @@
 # 332. GREEN lots that no longer exist in the newer county lot map
 
-[Claude] [scan: YES -- 2 GREENs off, 6 to re-screen] Status: open, lane strip-331 RUNNING (same lane).
+[Claude] [scan: YES -- 2 GREENs off, 6 to re-screen] Status: BUILT f1b6d1c3, in flats/rel29 (not live).
 
 **What:** the screen uses the 2026-10-01 lot map; in the 2026-11-14 map 8
 Multnomah GREENs are gone. Cut into lots too small for the building, take off:
