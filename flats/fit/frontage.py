@@ -290,15 +290,15 @@ def _faces_left(lot: BaseGeometry, e: Edge, ux: float, uy: float, reach_ft: floa
 
 
 def _looks(
-    lot: BaseGeometry, chain: Sequence[Edge], reach_ft: float, *, bulges: bool = False
+    lot: BaseGeometry, chain: Sequence[Edge], reach_ft: float
 ) -> tuple[np.ndarray, np.ndarray, float]:
     """The look points along ``chain``, the looks themselves (lines straight
     into the lot, ``reach_ft`` long), and the feet each stands for.
 
-    ``bulges`` reads the way in on a line the lot bulges past
-    (:func:`_faces_left`). Only the building's share asks for it so far: the
-    parking's share still reads such a line outward and sees no parking there
-    (FOLLOWUPS 337's hand-off)."""
+    The way in is :func:`_faces_left`'s on a line the lot bulges past. Read
+    from one side alone, a curved street's lines were looked at outward: no
+    parking was seen from them, so a row across the whole front counted 0
+    percent and met every cap on it (FOLLOWUPS 346)."""
     starts: list[tuple[float, float]] = []
     ends: list[tuple[float, float]] = []
     feet: list[float] = []
@@ -309,12 +309,7 @@ def _looks(
             continue
         ux, uy = dx / length, dy / length
         nx, ny = -uy, ux
-        mx, my = (e.x1 + e.x2) / 2, (e.y1 + e.y2) / 2
-        if bulges:
-            into = _faces_left(lot, e, ux, uy, reach_ft)
-        else:
-            into = lot.contains(shapely.Point(mx + nx * 0.5, my + ny * 0.5))
-        if not into:
+        if not _faces_left(lot, e, ux, uy, reach_ft):
             nx, ny = -nx, -ny
         count = max(1, math.ceil(length / STEP_FT))
         piece = length / count
@@ -979,7 +974,7 @@ def _building_count(
     frontage = sum(math.hypot(e.x2 - e.x1, e.y2 - e.y1) for e in chain)
     if frontage <= 0:
         return None
-    pts, lines, _ = _looks(lot, chain, reach, bulges=True)
+    pts, lines, _ = _looks(lot, chain, reach)
     if not len(pts):
         return None
     built = _first_seen(pts, lines, building)
