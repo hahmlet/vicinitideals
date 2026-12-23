@@ -28,8 +28,10 @@ report: always
 tolerance:
   # Setbacks are stated to the tenth of a foot and surveyed; no slop.
   setback_ft: 0.0
-  # The raster fit test is conservative to about one cell, so a rectangle
-  # missing by less than half a foot is a measurement artifact, not a verdict.
+  # The raster fit test rounds against the lot, so a rectangle missing by less
+  # than half a foot is a measurement artifact, not a verdict. Its half-foot
+  # grid can overstate a miss by more than that; a near miss is measured again
+  # on a finer one (flats/fit/finer.py).
   fit_ft: 0.5
   coverage_pct: 0.0
   min_lot_area_sqft: 0

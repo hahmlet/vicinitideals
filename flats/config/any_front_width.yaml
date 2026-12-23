@@ -1,0 +1,53 @@
+# Where a lot's width may be settled by trying EVERY street line as the front
+# (FOLLOWUPS 328; rulings.yaml 2026-12-22-lot-width-whichever-front).
+#
+# Read by flats.geom.any_front_width, on a lot the geometry stage left
+# unmeasured because its street lines name no one front (a corner clip, a
+# curve, a jog, a stub on a second street). The lot is wide enough only where
+# the width taken from every one of those lines clears the zone's minimum; it
+# is never failed here, and one line that misses leaves the width unmeasured.
+#
+# Per place, `rows` says how each of the screen's two width rows is measured,
+# by the place's own definition:
+#   rectangle   the rectangle on the setback line (flats.geom.width_rectangle
+#               PLACES holds its zones and depth)
+#   midpoints   between the midpoints of opposite side lot lines
+#   front_line  along the front lot line itself
+# `zones` limits a set of rows to those zones; the entry without one is every
+# other zone of the place. `not_flag_lot` names the lot facts that must be read
+# FALSE first, where the code measures a flag lot some other way.
+
+places:
+  or/multnomah/portland:
+    not_flag_lot: [pdx_flag_lot]
+    measures:
+      - zones: [RF, R20, R10, R7, R5, R2.5]
+        rows: {lot_width_ft: rectangle}
+        cite: >-
+          PCC 33.930.100.A: "In the single-dwelling zones, lot width is
+          measured by placing a rectangle along the minimum front building
+          setback line." (or/multnomah/portland/33.930/33.930.100.txt#L3-L9)
+      - rows: {lot_width_ft: midpoints}
+        cite: >-
+          PCC 33.930.100.B: "In all other zones, lot widths are measured from
+          the midpoints of opposite lot lines."
+          (or/multnomah/portland/33.930/33.930.100.txt#L13)
+  or/washington/beaverton:
+    # The front of a lot on two streets is the applicant's to choose
+    # (bdc.90.definitions.txt#L1420-L1425); every one is tried all the same.
+    measures:
+      - rows: {lot_width_ft: midpoints}
+        cite: >-
+          BDC Chapter 90, Lot Width: "The perpendicular distance measured
+          between the mid-points of the two principal opposite side lot lines
+          and at approximately right angles to the lot depth."
+          (or/washington/beaverton/bdc.90.definitions.txt#L1445-L1446)
+  or/clackamas/west-linn:
+    not_flag_lot: [flag_lot_by_code]
+    measures:
+      - rows: {lot_width_ft: front_line, avg_lot_width_ft: midpoints}
+        cite: >-
+          CDC 02.030: "Average lot width is measured at the midpoints of
+          opposite lot lines."
+          (or/clackamas/west-linn/02/02.030.txt#L911-L912); the zones print "Minimum lot width at front lot line" and "Average
+          minimum lot width" (or/clackamas/west-linn/11/11.070.txt#L14,L17)

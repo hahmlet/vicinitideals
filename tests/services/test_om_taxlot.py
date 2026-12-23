@@ -70,6 +70,34 @@ async def test_marion_situs_and_unknown_numbers():
     assert await om_taxlot.site_address("'; drop--", get=get) is None
 
 
+@pytest.mark.asyncio
+async def test_marion_is_found_on_the_county_copy_while_its_main_server_is_down():
+    """12-23: gis.co.marion.or.us answered "could not access any server
+    machines"; the county's published copy of its parcels answered."""
+    down = json.loads((FIXTURES / "marion_down.json").read_text(encoding="utf-8"))
+    copy = json.loads((FIXTURES / "marion_parcels.json").read_text(encoding="utf-8"))
+
+    async def get(url, params):
+        if "gis.co.marion" in url:
+            return down  # no features: the lot is not found there
+        if "sYGZnQPdJ0azuLyn" in url and "051W08CD00400" in params["where"]:
+            return copy
+        return {"features": []}
+
+    assert await om_taxlot.site_address("051W08CD00400", get=get) == (
+        "1570 JAMES ST, WOODBURN, OR, 97071", "Marion")
+
+
+@pytest.mark.asyncio
+async def test_marion_main_server_answer_comes_first():
+    get, calls = _fake({
+        ("gis.co.marion", "051W08CD00400"): {"features": [_feat(SITUS="1570 JAMES ST", SITUSCSZ="WOODBURN, OR, 97071")]},
+        ("sYGZnQPdJ0azuLyn", "051W08CD00400"): {"features": [_feat(SITUS="1 OTHER ST", SITUSCSZ="SALEM, OR, 97301")]},
+    })
+    assert await om_taxlot._marion(get, "051W08CD00400", "") == ["1570 JAMES ST, WOODBURN, OR, 97071"]
+    assert {u for u, _w in calls} == {om_taxlot.MARION[1], om_taxlot.MARION_PARCELS}
+
+
 def test_metro_keys_spell_the_number_every_way_the_counties_store_it():
     assert om_taxlot.metro_keys("R508369") == (["R508369"], [])
     _r, lots = om_taxlot.metro_keys(om_taxlot.taxlot_key("1N1E08AC-04401"))

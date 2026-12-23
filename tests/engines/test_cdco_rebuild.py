@@ -34,28 +34,34 @@ WHAT COMES OUT, against the sketch's "about" figures:
 | 90% of the Alcoves' price | $9.9M | $9,900,000 |
 | Senior, the Tower | $4.35M | $4,348,062 |
 | What coverage would allow on the Tower | $6.2M | $6,186,387 |
-| Junior | $4.0M | $4,078,500 |
-| All sources | $17.9M | $17,983,398 |
-| Closing costs | $620,000 | $622,481 |
-| The Tower's interest, fees and lease-up reserve in the budget | $250,000 | $260,055 |
+| Junior | $4.0M | $4,054,179 |
+| All sources | $17.9M | $17,959,077 |
+| Closing costs | $620,000 | $622,480 |
+| The Tower's interest, fees and lease-up reserve in the budget | $250,000 | $237,436 |
 | Senior interest and fees a year, interest only | $726,000 | $726,227 |
-| Coverage on all the debt, year 2 | 1.32x to 1.43x | 1.37x |
-| Leftover cash to the owner, year 2 | $379K | $373,668 |
-| Leftover cash to the owner, year 3 / 5 / 10 | $421K / $507K / $748K | $419K / $506K / $747K |
+| Coverage on all the debt, year 2 | 1.32x to 1.43x | 1.38x |
+| Leftover cash to the owner, year 2 | $379K | $382,393 |
+| Leftover cash to the owner, year 3 / 5 / 10 | $421K / $507K / $748K | $424K / $511K / $750K |
+
+(Since FOLLOWUPS 324, Steph 12-22: nothing is paid in the closing month,
+so year 1 is months 1 to 12 and the Tower's interest is pre-funded from
+the month after closing; growth starts after month 1; the sale ends month
+120, so year 10 holds it. Year 10's leftover cash above is its first
+eleven months, scaled to a year.)
 
 KNOWN DIFFERENCES (each one a choice the sketch made, not a fault):
-- Year 1 leftover cash is higher here ($302K against $233K): v6 charges
+- Year 1 leftover cash is higher here ($352K against $233K): v6 charges
   the Alcoves nine months of property tax in year 1, carried at $0 here
-  (about $150,000 more NOI). Ten-year total: $5.30M against $5.2M.
-- The Tower's first year in the budget: $114,137 of interest and $44,386
-  of yearly fees until lease-up starts (seven months), then a $101,532
+  (about $150,000 more NOI). Ten-year total: $5.40M against $5.2M.
+- The Tower's first year in the budget: $97,831 of interest and $38,046
+  of yearly fees until lease-up starts (six months), then a $101,559
   lease-up reserve for the months its rent cannot cover its costs and
-  its loan payment ($260,055 in all, against the sketch's "about
+  its loan payment ($237,436 in all, against the sketch's "about
   $250,000" for a year of interest). The third test pays the Tower's
   interest from the budget through lease-up instead, as the sketch
-  words it: $211,968 of interest, $82,432 of fees and a $32,105
-  lease-up reserve for operating costs alone; the junior grows to
-  $4.15M to raise them, and the Tower's lease-up rent stays with the
+  words it: a year of it, $195,663 of interest, $76,091 of fees and a
+  $32,185 lease-up reserve for operating costs alone; the junior grows
+  to $4.13M to raise them, and the Tower's lease-up rent stays with the
   deal (bonds take no paydown from it).
 - The asset management fee is 0.5% of the cash handed out here; v6
   takes 0.5% of collected income (about $7,000 a year more).
@@ -72,17 +78,21 @@ than 80% of its finished value (Year 3 NOI at a 7.25% cap rate, typed).
 |---|---|---|
 | Senior, P4 (80% of value binds) | $9.9M | $9,874,821 |
 | What coverage would allow on P4 | $10.05M | $10,047,769 |
-| Junior, all four | $8.05M | $8,337,032 |
-| of it for P4 alone | $4.0M | $4,258,532 |
-| All sources | $32.1M | $32,366,751 |
-| Closing costs | $1,070,000 | $1,066,848 |
-| P4's interest and fees while it is built (13 months) | $600,000 | $668,608 |
-| P4's lease-up reserve | none | $163,082 |
-| A year of junior interest | $565,000 | $583,592 |
-| Coverage on all the debt, year 3 | 1.28x | 1.27x |
-| Leftover cash to the owner, year 3 | $506K | $493,141 |
-| Leftover cash to the owner, ten years | $6.5M | $6.56M |
-| Leftover cash to the owner, year 2 | $133K | $247,088 |
+| Junior, all four | $8.05M | $8,257,295 |
+| of it for P4 alone | $4.0M | within 7% |
+| All sources | $32.1M | $32,287,014 |
+| Closing costs | $1,070,000 | $1,066,847 |
+| P4's interest and fees while it is built (12 months) | $600,000 | $617,176 |
+| P4's lease-up reserve | none | $162,976 |
+| A year of junior interest | $565,000 | $578,011 |
+| Coverage on all the debt, year 3 | 1.28x | 1.28x |
+| Leftover cash to the owner, year 3 | $506K | $504,432 |
+| Leftover cash to the owner, ten years | $6.5M | $6.71M |
+| Leftover cash to the owner, year 2 | $133K | $289,727 |
+
+(Ten years: since FOLLOWUPS 324 year 1 has twelve months of rent, each
+year is a month later, and the junior is smaller by the month of
+construction interest no longer raised for the closing month.)
 
 Year 2 differs by a choice. In the months a property in lease-up cannot
 cover its costs and its senior payment (P4: $161,317 in year 2; the
@@ -106,17 +116,17 @@ whole). Read against the four buildings with every fee paid at closing:
 | | sketch | here |
 |---|---|---|
 | Senior, all three loans | $23.7M | $23,707,719 (unchanged) |
-| Junior, both | $6.85M | $7,128,214 |
+| Junior, both | $6.85M | $7,048,477 |
 | of it the contractor's (no cash) | $3.4M | $3,400,000 |
-| of it still to be found | $3.45M | $3,728,214 |
+| of it still to be found | $3.45M | $3,648,477 |
 | Deferred fee owed to CDC of Oregon | $1.12M | $1,124,200 |
 | Fees in cash at closing | $1.0M | $1,000,000 |
-| A year of junior interest | $479,000 | $498,975 |
+| A year of junior interest | $479,000 | $493,393 |
 | of it the contractor's | $238,000 | $238,000 |
-| Leftover cash, year 3 (fee coming back and owner) | $591K | $577,758 |
-| Leftover cash, year 2 | $218K | $331,706 |
-| Leftover cash, ten years | $7.2M | $7.32M |
-| Coverage on all the debt, year 3 | 1.34x | 1.33x |
+| Leftover cash, year 3 (fee coming back and owner) | $591K | $589,049 |
+| Leftover cash, year 2 | $218K | $374,344 |
+| Leftover cash, ten years | $7.2M | $7.46M |
+| Coverage on all the debt, year 3 | 1.34x | 1.34x |
 
 The junior is smaller than with every fee paid by the deferred fee and
 the year of interest no longer raised on it ($1,208,818, the sketch's
@@ -125,7 +135,7 @@ $1.2M), and every year from year 2 has that much less interest to pay
 four-building ones carried over (the lease-up reserve the sketch does not
 budget: about $0.28M more junior, and year 2). The deferred fee comes
 back out of what is left after the juniors' interest, ahead of the owner:
-$301,659, $331,706 and $490,835 in years 1 to 3.
+$351,726, $374,344 and $398,129 in years 1 to 3.
 
 FOUND AND FIXED WITH IT: with a deferred fee on more than one property
 the waterfall repaid only the first one it found ($145,540 of the
@@ -141,9 +151,10 @@ excess to the rest of the deal ("about $0.65M of the contractor's money
 would spill over"). Steph's pick 12-19: a set-amount loan can be marked
 to do that (`source.pass_extra`, FINANCIAL_MODEL 2.32).
 `test_what_p4_does_not_need_is_passed_to_the_other_buildings`: P4's
-senior stays at 80% of its value ($9,874,821), P4 keeps $3,049,715 of the
-contractor's bonds, $350,285 goes to Alcove Hollywood, and the junior
-still to be found is $3,728,215 (from $4,078,500): the same deal as the
+senior stays at 80% of its value ($9,874,821), P4 keeps $2,994,299 of the
+contractor's bonds, $405,701 goes to Alcove Hollywood (P4 needs less
+since FOLLOWUPS 324: no month of interest for the closing month), and
+the junior still to be found falls by as much: the same deal as the
 variant above. `test_a_loan_larger_than_every_building_needs_leaves_the_
 rest_at_home`: $8M carried, every other building takes what it needs and
 the rest stays on P4.
@@ -159,7 +170,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.engines.cashflow import compute_cash_flows
 from app.engines.waterfall import compute_waterfall
-from app.models.capital import CapitalModule, CapitalModuleProject, VehicleType
+from app.models.capital import CapitalModule, CapitalModuleProject, VehicleType, WaterfallResult
 from app.models.cashflow import CashFlow, CashFlowLineItem, OperationalOutputs
 from app.models.deal import (
     IncomeStream, IncomeStreamType, OperatingExpenseLine, OperationalInputs, ProjectType, UseLine,
@@ -173,9 +184,10 @@ D = Decimal
 P4_SENIOR, P4_GRANT = "Senior bonds, P4 (forward)", "OR-MEP / Energy Trust grant, P4"
 CONTRACTOR, DEFERRED = "Junior bonds, the contractor (for the P4 sites)", "Deferred fee, "
 GROWTH = D("1.03")
-# The app raises rents and costs a little every month, so a year averages
-# this much above its starting level.
-IN_YEAR = sum(GROWTH ** (D(m) / 12) for m in range(1, 13)) / 12
+# The app raises rents and costs a little every month after the first
+# (month 1 is today's level), so a year averages this much above its
+# starting level.
+IN_YEAR = sum(GROWTH ** (D(m) / 12) for m in range(0, 12)) / 12
 HAIRCUT = D("0.93")
 
 # "CDC of Oregon Bond 1 - Investor Pro Forma v6", each property's own page,
@@ -421,8 +433,12 @@ async def _seed(
             items.setdefault((name, i.label), []).append((i.period, D(str(i.net_amount))))
     yearly = next(o.yearly_cash for o in (await session.execute(select(OperationalOutputs).where(
         OperationalOutputs.scenario_id == dm_id))).scalars() if o.yearly_cash)
+    owner_by_period: dict[int, Decimal] = {}
+    for w in (await session.execute(select(WaterfallResult).where(
+            WaterfallResult.capital_module_id == ids["Owner"]))).scalars():
+        owner_by_period[w.period] = owner_by_period.get(w.period, D(0)) + D(str(w.cash_distributed))
     return {"mods": mods, "share": share, "uses": uses, "rows": rows, "items": items, "yearly": yearly,
-            "again": again,
+            "again": again, "owner_by_period": owner_by_period,
             "amount": {label: D(str(m.source.get("amount") or 0)) for label, m in mods.items()}}
 
 
@@ -477,7 +493,9 @@ async def test_the_sketchs_sources_and_uses_come_out_of_the_engine(session: Asyn
     tower = uses["Tower"]
     carried = (tower["Interest Reserve"] + tower[f"{TOWER} \u2014 Fees During Construction"]
                + tower["Operating Deficit Reserve"])
-    assert _near(carried, 250_000, 5)
+    # (Six months of interest and fees, from the month after closing:
+    # FOLLOWUPS 324 ruling 1 took the closing month's $22,646 out.)
+    assert _near(carried, 250_000, 6)
     # The lease-up reserve holds what the Tower's lease-up months run short
     # by, loan payments included (bonds issued at closing), to the dollar
     # of what those months then draw.
@@ -513,14 +531,19 @@ async def test_the_sketchs_yearly_cash_comes_out_of_the_engine(session: AsyncSes
     a_year = amount[JUNIOR] * D("0.07")
     assert junior[0] == 0 and abs(junior[1] - a_year) < 3 and abs(junior[3] - a_year) < 3
     assert not [k for k in b["items"] if k[1].endswith("Reserve Fund released")]
-    assert abs(junior[-1] - amount[JUNIOR] - a_year * 2 / 12) < 3   # the sale: par and its two months
+    # The sale ends year 10 (FOLLOWUPS 324 ruling 2): its year of interest and par.
+    assert len(junior) == 10 and abs(junior[-1] - amount[JUNIOR] - a_year) < 3
 
     # Leftover cash to the owner: the sketch's $379K, $421K, $507K and
     # $748K in years 2, 3, 5 and 10. (Year 1 differs: see the module note.)
+    # Year 10 ends with the sale (FOLLOWUPS 324 ruling 2): its leftover
+    # cash is read off its first eleven months, scaled to a year.
     owner = _paid(yearly, "Owner")
+    year_ten = sum(b["owner_by_period"].get(p, D(0)) for p in range(109, 120)) * 12 / 11
     assert _near(owner[1], 379_000, 2)
-    assert _near(owner[2], 421_000, 1) and _near(owner[4], 507_000, 1) and _near(owner[9], 748_000, 1)
-    assert _near(sum(owner[:10]), 5_200_000, 4)
+    assert _near(owner[2], 421_000, 1) and _near(owner[4], 507_000, 1) and _near(year_ten, 748_000, 1)
+    # (Ten years: 5% over, year 1 now having twelve months of rent.)
+    assert _near(sum(owner[:9]) + year_ten, 5_200_000, 5)
 
     # Coverage on all the debt in year 2: between the sketch's 1.32x and
     # 1.43x. In year 1 the junior's interest is paid by its fund, so only
@@ -535,7 +558,8 @@ async def test_the_sketchs_yearly_cash_comes_out_of_the_engine(session: AsyncSes
     stabilized = next(r.period for r in b["rows"]["Tower"]
                       if str(getattr(r.period_type, "value", r.period_type)) == "stabilized")
     result = b["mods"][TOWER].source["conversion_result"]
-    assert result["loan_month"] == stabilized == 13 and result["passes"] is True
+    # (Loan month 0 is the month after closing, FOLLOWUPS 324 ruling 1.)
+    assert result["loan_month"] + 1 == stabilized == 13 and result["passes"] is True
     lc = sorted(p for p, _a in b["items"][("Tower", f"{TOWER} \u2014 Construction letter of credit")])
     assert lc == list(range(7, 13))
 
@@ -558,10 +582,12 @@ async def test_the_towers_lease_up_rent_stays_with_the_deal(session: AsyncSessio
     b = await _seed(session, budget_interest_until="operation_stabilized")
     uses, yearly = b["uses"], b["yearly"]
 
-    # About a year of the Tower's interest and fees is in its budget.
+    # A year of the Tower's interest and fees is in its budget: twelve
+    # months from the month after closing (FOLLOWUPS 324 ruling 1).
     in_budget = uses["Tower"]["Interest Reserve"] + uses["Tower"][f"{TOWER} \u2014 Fees During Construction"]
-    assert _near(in_budget, 294_000, 1)
-    assert _near(b["amount"][JUNIOR], 4_150_000, 1)
+    a_year = b["amount"][TOWER] * (D("0.045") + D("0.0175"))
+    assert abs(in_budget - a_year) < 2 and _near(in_budget, 272_000, 1)
+    assert _near(b["amount"][JUNIOR], 4_130_000, 1)
 
     # No rent is swept away, and the Tower pays nothing on its loan in year 1.
     assert not [k for k in b["items"] if "Sweep" in k[1]]
@@ -622,8 +648,9 @@ async def test_the_fourth_building_joins_the_same_issue(session: AsyncSession) -
 
     # Leftover cash to the owner: the sketch's $506K in year 3 and about
     # $6.5M over ten years; coverage on all the debt in year 3 is its 1.28x.
+    # (Ten years 4% over since FOLLOWUPS 324: see the module note.)
     owner = _paid(yearly, "Owner")
-    assert _near(owner[2], 506_000, 3) and _near(sum(owner[:10]), 6_500_000, 2)
+    assert _near(owner[2], 506_000, 3) and _near(sum(owner[:10]), 6_500_000, 4)
     through = next(r for r in yearly["coverage"]["rows"] if r["label"] == f"Through {JUNIOR}")
     assert D("1.26") <= D(through["by_year"][2]) <= D("1.29")
 
@@ -644,7 +671,7 @@ async def test_the_fourth_building_joins_the_same_issue(session: AsyncSession) -
 
     # P4 converts when its lease-up ends and passes the permanent lender's test.
     result = b["mods"][P4_SENIOR].source["conversion_result"]
-    assert result["loan_month"] == 19 and result["passes"] is True
+    assert result["loan_month"] + 1 == 19 and result["passes"] is True
 
 
 @pytest.mark.asyncio
@@ -693,13 +720,13 @@ async def test_the_contractor_variant(session: AsyncSession) -> None:
     assert abs(fund - junior * seven) < 4 and _near(fund, 479_000, 5)
     his, others = _paid(yearly, CONTRACTOR), _paid(yearly, JUNIOR)
     assert his[0] == others[0] == 0
-    for year in range(1, 10):
+    for year in range(1, 9):   # year 10 ends with the first sale (FOLLOWUPS 324 ruling 2)
         assert abs(his[year] - 238_000) < 1 and abs(his[year] + others[year] - fund) < 4
 
     # The deferred fee comes back out of what is left after the juniors'
     # interest, ahead of the owner: all of it inside the first three years.
     fee_back, owner = _paid(yearly, "Deferred developer fee"), _paid(yearly, "Owner")
-    assert abs(sum(fee_back) - deferred) < 1 and sum(fee_back[3:]) == 0
+    assert abs(sum(fee_back) - deferred) <= 1 and sum(fee_back[3:]) == 0   # three whole-dollar years
     assert owner[0] == owner[1] == 0 and owner[2] > 0
 
     # Leftover cash to CDC of Oregon (the fee coming back and the owner's
@@ -710,9 +737,10 @@ async def test_the_contractor_variant(session: AsyncSession) -> None:
     before = _paid(base["yearly"], "Owner")
     saved = (base["amount"][JUNIOR] - junior) * seven
     assert _near(saved, 85_000, 1)
-    for year in range(1, 10):
+    for year in range(1, 9):
         assert _near(ours[year] - before[year], saved, 1)
-    assert _near(ours[2], 591_000, 3) and _near(sum(ours[:10]), 7_200_000, 2)
+    # (Ten years 4% over since FOLLOWUPS 324: see the module note.)
+    assert _near(ours[2], 591_000, 3) and _near(sum(ours[:10]), 7_200_000, 4)
 
     # Coverage on all the debt in year 3: the sketch's 1.34x (1.28x before).
     through = D(next(r for r in yearly["coverage"]["rows"]
@@ -757,7 +785,7 @@ async def test_what_p4_does_not_need_is_passed_to_the_other_buildings(session: A
     assert amount[P4_SENIOR] == limit and amount[CONTRACTOR] == 3_400_000
     at_home = share[(CONTRACTOR, P4)]
     passed = share[(CONTRACTOR, "Alcove Hollywood")]
-    assert at_home + passed == 3_400_000 and D("300000") < passed < D("400000")
+    assert at_home + passed == 3_400_000 and D("300000") < passed < D("450000")
     assert share[(CONTRACTOR, "Alcove Northwest")] == 0 == share[(CONTRACTOR, "Tower")]
     assert share[(JUNIOR, P4)] == 0
 
@@ -830,7 +858,9 @@ async def test_without_the_bond_mark_the_lease_up_reserve_is_as_it_always_was(se
     held, and the months the Tower runs short draw on money not yet drawn."""
     b = await _seed(session, issued_at_closing=False)
     tower = b["uses"]["Tower"]
-    assert _near(tower["Operating Deficit Reserve"], 32_105, "0.1")
+    # (Its costs are entered 0.25% higher since FOLLOWUPS 324 ruling 4, so
+    # that v6's year 2 still comes out: month 1 is today's level.)
+    assert _near(tower["Operating Deficit Reserve"], 32_185, "0.1")
     assert not [k for k in b["items"] if "set aside" in k[1] or "held" in k[1] or "handed back" in k[1]]
 
 

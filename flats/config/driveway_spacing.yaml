@@ -98,7 +98,7 @@
 # `county_roads` (Canby): a county road inside the city is read by the
 # county entry `rules_of` too (its map and rules), and a frontage on one
 # takes the stricter answer of the two (blocked over unread over clear).
-# `unlisted_default` (Portland): the code's own class for every street its
+# `unlisted_default` (Portland, Canby): the code's own class for every street its
 # map does not draw; a street the map leaves out takes `rank` where Metro
 # types it a public local street (no OpenStreetMap agreement asked, as the
 # code states the class). Never with `unlisted_quiet`.
@@ -405,25 +405,17 @@ jurisdictions:
       Arterial: arterial
       Principal Arterial: arterial
     # The code also spaces driveways from industrial streets (pws.2.streets
-    # L3-L4, L7-L9). The figure bands its Cornelius Industrial Streets on a
-    # raster layer the trace reads only partly (two lines). Coordinator
-    # 2026-11-10, never a false GREEN: a street read local (or Neighborhood
-    # Route) is unread wherever it may be industrial -- any line of it, by
-    # name, within 60 ft of a Cornelius industrial district (M-1 General
-    # Industrial or LI Light Industrial, 18.05.030 L19-L21) on Metro's
-    # zoning map, or of a Cornelius polygon whose code the layer neither
-    # holds nor has ruled on. 60 ft reaches a district line drawn at the
-    # right-of-way edge of an 80 ft street from its centreline, with room;
-    # a frontage or cross street so held takes the strictest reading.
-    industrial_streets:
-      zoning: rlis_zoning_metro
-      city_field: CITY
-      city: Cornelius
-      zones: [M-1, LI]
-      reach_ft: 60
-      cite: Cornelius CMC 18.05.030, the industrial districts M-1 General Industrial and LI Light Industrial; Public Works Standards 2.c.1, driveways held back from the right-of-way of an industrial street
-      quote: or/washington/cornelius/18.05/18.05.030.txt#L19-L21
-      street_quote: or/washington/cornelius/pws.2.streets.txt#L3-L4
+    # L3-L4, L7-L9). Which streets those are is the figure's to say: the TSP
+    # "further classifies collector and local streets in industrial areas" and
+    # shows them on Figure 8-1 (tsp.2020.functional-class L2-L3, L23-L24), as
+    # the light-blue Cornelius Industrial Street band. Read again whole on
+    # 2026-12-22 (FOLLOWUPS 327): the band runs on collectors, spaced here as
+    # an industrial street is (100 ft), and on two local streets, N 7th Ct and
+    # S Kodiak Cir, which the trace marks Industrial and no row above names,
+    # so a frontage or a cross street there stays unread. Until then a local
+    # street was unread wherever its name came within 60 ft of an industrial
+    # district (coordinator 2026-11-10); the figure answers it (rulings.yaml
+    # 2026-12-22-cornelius-industrial-streets-by-figure, coordinator call).
     frontage:
       arterial:
         figure_ft: 100
@@ -1203,10 +1195,11 @@ jurisdictions:
     # "All streets not classified as Arterial, Collector, or Neighborhood
     # Routes are classified as Local streets" (L64-L65). The code's row is
     # "Neighborhood/Local" (Table 16.46.30), so a Neighborhood Route is a
-    # local street here. A street the figure does not colour reads local
-    # only where Metro and OpenStreetMap both say so (`unlisted`, the
-    # standing quiet-street rule, as on Tualatin's classified-only map);
-    # any other is unread. OR 99E (the figure's Highway: the TSP leaves its
+    # local street here. A street the figure does not colour is Local by
+    # that same sentence (`unlisted_default`, as Portland's TSP is read;
+    # FOLLOWUPS 327, coordinator call 2026-12-22-canby-uncoloured-street-local)
+    # where Metro types it a public local street: the plan states the class,
+    # so OpenStreetMap is not asked; any other is unread. OR 99E (the figure's Highway: the TSP leaves its
     # class to the state, L7-L9) and a line the trace could not settle
     # (Undrawn) are unread.
     #
@@ -1240,6 +1233,10 @@ jurisdictions:
       Collector: collector
       Arterial: arterial
     unlisted: local
+    unlisted_default:
+      rank: 0
+      cite: Canby Transportation System Plan (May 2026), Local Street, all streets not classified as Arterial, Collector, or Neighborhood Routes are classified as Local streets
+      quote: or/clackamas/canby/tsp.functional-class.txt#L64-L65
     # COUNTY ROADS IN CANBY (coordinator 2026-12-05, FOLLOWUPS 247(c)). A
     # county road inside the city is still a right-of-way "under the
     # jurisdiction of Clackamas County", to which the Roadway Standards

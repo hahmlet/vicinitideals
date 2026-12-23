@@ -305,3 +305,57 @@ def test_a_pocket_lot_measured_under_another_zone_than_the_lot_table_is_set_asid
     assert frame[frame["TLID"] == "ZONE"]["layer_id"].unique().tolist() == [wash]
     assert meta["assign"]["pocket_zone_disagrees"] == 2
     assert meta["assign"]["measured"] == 2
+
+
+def test_a_green_the_newest_lot_map_cut_is_held_on_the_way_out(world, tmp_path):
+    """FOLLOWUPS 332: with the newest map's reading a cut GREEN leaves
+    YELLOW; without one the summary says nobody looked."""
+    reading = tmp_path / "lot_map"
+    reading.mkdir()
+    pd.DataFrame([{"county": "multnomah", "TLID": MEASURED, "kind": "cut", "said": "900 sq ft gone"}]).to_parquet(
+        reading / "lot_map.parquet"
+    )
+    (reading / "lot_map.json").write_text(json.dumps({"map_date": "2026-11-14"}), encoding="utf-8")
+    meta = assign(world["normalized"], world["bridge"], world["out"], lot_map=reading)
+    rows = pd.read_parquet(world["out"] / "lots.parquet")
+    assert set(rows[rows["TLID"] == MEASURED]["colour"]) == {"yellow"}
+    assert meta["assign"]["lot_map_held"] == {"cut": 1} and meta["assign"]["lot_map_held_lots"] == [MEASURED]
+    assert "(2026-11-14): cut 1" in (world["out"] / "summary.md").read_text(encoding="utf-8")
+    assign(world["normalized"], world["bridge"], world["out"])
+    assert "NOT checked against a newer county lot map" in (world["out"] / "summary.md").read_text(encoding="utf-8")
+
+
+def test_a_cemetery_is_red_and_graves_on_part_of_a_lot_hold_it(world, tmp_path):
+    """FOLLOWUPS 347: read against the lot table on every run, so a GREEN the
+    screen gave a graveyard goes out RED, and one with graves on a part of it
+    goes out YELLOW. Without a layer nothing goes out."""
+    shapely = pytest.importorskip("shapely")
+    from flats.ingest import cemetery
+
+    lots = pd.read_parquet(world["normalized"] / "lots.parquet")
+    lots["wkb"] = [shapely.to_wkb(shapely.box(200 * i, 0, 200 * i + 100, 100)) for i in range(len(lots))]
+    lots.to_parquet(world["normalized"] / "lots.parquet", index=False)
+
+    def layer(name: str, east: float) -> Path:
+        out = tmp_path / name
+        out.mkdir()
+        ground = {**dict.fromkeys(cemetery.COLUMNS), "kind": "outline", "source": "osm:way/1", "name": "Old Hill"}
+        pd.DataFrame([{**ground, "wkb": shapely.to_wkb(shapely.box(-50, 0, east, 100))}]).to_parquet(out / cemetery.LAYER)
+        return out
+
+    meta = assign(world["normalized"], world["bridge"], world["out"], cemeteries=layer("whole", 100))
+    rows = pd.read_parquet(world["out"] / "lots.parquet")
+    ours = rows[rows["TLID"] == MEASURED]
+    assert set(ours["colour"]) == {"red"} and len(ours) == len(DESIGNS)
+    assert all("INSTITUTIONAL_USE" in r for r in ours["reasons"])
+    assert all("a cemetery or graveyard" in b and "Old Hill" in b for b in ours["binds"])
+    assert meta["assign"]["institutional_by_category"] == {"cemetery": 1}
+
+    meta = assign(world["normalized"], world["bridge"], world["out"], cemeteries=layer("part", 20))
+    rows = pd.read_parquet(world["out"] / "lots.parquet")
+    ours = rows[rows["TLID"] == MEASURED]
+    assert set(ours["colour"]) == {"yellow"} and all("CEMETERY_ON_LOT" in r for r in ours["reasons"])
+    assert meta["assign"]["cemetery_held_lots"] == [MEASURED]
+
+    with pytest.raises(SystemExit, match="no lot was checked for a cemetery"):
+        assign(world["normalized"], world["bridge"], world["out"], cemeteries=tmp_path / "none")

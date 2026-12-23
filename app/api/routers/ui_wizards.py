@@ -785,10 +785,12 @@ async def deal_setup_wizard_step(
                     except Exception:
                         pass
                 elif _ext == "pdf":
-                    try:
-                        import pdfplumber as _pdp_mf  # type: ignore
-                        with _pdp_mf.open(io.BytesIO(_content)) as _pdf:
-                            _page_count = len(_pdf.pages)
+                    try:  # counted in the PDF sandbox: the upload comes from outside
+                        from starlette.concurrency import run_in_threadpool  # noqa: PLC0415
+
+                        from app.services.om_pages import page_count as _page_count_mf  # noqa: PLC0415
+
+                        _page_count = await run_in_threadpool(_page_count_mf, _content)
                     except Exception:
                         pass
                 files_ctx.append({

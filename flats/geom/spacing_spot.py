@@ -123,6 +123,13 @@ def clears(need: Sequence[Any], near: float, far: float) -> bool:
     return near >= station + feet - 1e-6 or far <= station - feet + 1e-6
 
 
+def half_width(need: Sequence[Any], width: Any) -> Any:
+    """How much of a drive ``width`` wide (one, or an array) stands between
+    its centre and the point ``need`` is measured to: half of it, or none
+    where the code measures to the centre."""
+    return width * 0.0 if len(need) > 2 and need[2] else width / 2.0
+
+
 def edges_to_try(need: Sequence[Any], width: float) -> tuple[float, float]:
     """The near edges of a drive ``width`` wide that stand exactly at
     ``need``, past it and before it."""
@@ -132,4 +139,4 @@ def edges_to_try(need: Sequence[Any], width: float) -> tuple[float, float]:
     return station + feet, station - feet - width
 
 
-__all__ = ["OUT_FT", "agreed_rank", "clears", "edges_to_try", "open_stretch"]
+__all__ = ["OUT_FT", "agreed_rank", "clears", "edges_to_try", "half_width", "open_stretch"]

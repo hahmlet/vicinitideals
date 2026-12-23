@@ -106,6 +106,7 @@ from flats.geom.alley import ALLEY_CLASS, _lines, cover_stretches, decode_cover 
 from flats.ingest import lot_best  # noqa: E402
 from flats.ingest import lot_prices  # noqa: E402
 from flats.ingest import lot_works_as  # noqa: E402
+from flats.ingest import strip_lines  # noqa: E402
 from flats.ingest.checks import blocking, snapshot_checks, warnings  # noqa: E402
 from flats.rules.loader import CONFIG_ROOT as RULES_ROOT  # noqa: E402
 
@@ -742,7 +743,7 @@ def export(
 
     have4 = set(pq.read_schema(s4).names)
     left = pd.read_parquet(s4, columns=["TLID", *[c for c in S4_WANTED if c in have4]])
-    left = left[left["TLID"].isin(tlids)].astype(object)
+    left = strip_lines.apply(left[left["TLID"].isin(tlids)]).astype(object)
     left = left.where(left.notna(), None).set_index("TLID")
     have5 = set(pq.read_schema(s5o).names)
     right = pd.read_parquet(s5o, columns=["TLID", *[c for c in S5O_WANTED if c in have5]])

@@ -1,0 +1,14 @@
+{
+  "surveys": "https://www3.multco.us/gisagspublic/rest/services/Survey/SAIL/MapServer",
+  "lots": "https://www.portlandmaps.com/arcgis/rest/services/Public/Taxlots/MapServer/0",
+  "fetched_at": "2026-12-23T07:24:16+00:00",
+  "plats_read": 10820,
+  "lots_read": 12295,
+  "kept": {
+    "survey": 2413,
+    "tract": 371,
+    "roll": 139
+  },
+  "first_partition_year": 2006,
+  "last_book_before": 1270
+}
