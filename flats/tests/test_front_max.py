@@ -348,6 +348,39 @@ def test_a_street_that_bends_round_the_building_is_asked_of_both_its_walls() -> 
     assert check(got, FRONT_MAX) is None and "MEASURE-FRONT-MAX-STREET" in codes(got)
 
 
+def _named(lines, names, bearings):
+    edges = _edges(lines, bearings)
+    return dataclasses.replace(
+        edges, edges=tuple(dataclasses.replace(e, street_name=n) for e, n in zip(edges.edges, names, strict=True))
+    )
+
+
+def test_a_jog_in_the_streets_line_does_not_face_the_buildings_end_to_it() -> None:
+    """1S2E17AA-10700: the street's line steps back 4 ft half way along it, and
+    the step is square to the building's end 60 ft off."""
+    lines = [
+        (0, 0, 200, 0, F), (200, 0, 200, 4, F), (200, 4, 300, 4, F),
+        (300, 4, 300, 200, S), (300, 200, 0, 200, R), (0, 200, 0, 0, S),
+    ]
+    edges = _named(lines, ["OAK", None, "OAK", None, None, None], [0.0])
+    ((_, near, far, slack),), got = _half(_pod(0.0, near=8.0, at=60.0), edges)
+    assert (near, far, slack) == (8.0, 8.0, 0.0)
+    assert check(got, FRONT_MAX).verdict is Verdict.passes
+
+
+def test_a_corner_cut_off_two_streets_is_read_with_them() -> None:
+    """1S124DC02600: both walls stand near enough to their own streets, and
+    the 40 ft line across the corner between them is no street of its own."""
+    lines = [
+        (30, 0, 300, 0, F), (300, 0, 300, 200, S), (300, 200, 0, 200, R), (0, 200, 0, 27, F), (0, 27, 30, 0, F),
+    ]
+    edges = _named(lines, ["OAK", None, None, "ELM", None], [0.0, 90.0])
+    s = _drawn(box(8, 8, 88, 44), edges)
+    s.rules = rules(**HALF)
+    rows = front_max_streets(s)
+    assert len(rows) == 3 and all(near + 0.5 * (far - near) <= 11.0 for _, near, far, _ in rows)
+
+
 def test_the_measure_is_the_same_whichever_way_the_boundary_runs() -> None:
     back = dataclasses.replace(
         WIDE_LOT,
@@ -794,6 +827,21 @@ def test_the_slide_stops_at_the_maximum_where_the_envelope_lets_it() -> None:
     slid = quadfit._front_max_flush(s, fitter)
     assert slid["building"][0][1] == pytest.approx(20.0, abs=0.1)
     assert slid["room"][0][1] == slid["building"][0][1]
+
+
+def test_the_slide_brings_in_the_share_of_the_wall_the_code_asks_for() -> None:
+    """1S2E08AD-12200: the near corner stood within the maximum and the middle
+    of the wall just past it, so the building was never slid."""
+    s, fitter = _sliding(17.0)
+    ring = _turn([[10, 19.5], [60, 19.5], [60, 55.5], [10, 55.5], [10, 19.5]], 2.0, 10, 19.5)
+    s.drawing = {"fits": True, "building": ring, "room": ring, "lane": None}
+    assert quadfit._front_max_flush(s, fitter) is None  # no share stated: the near corner is within
+    s.rules = rules(setback_front_max_ft=20, setback_front_max_facade_pct=50)
+    ((_, near, far, _),) = front_max_streets(s)
+    assert near < 20.0 < near + 0.5 * (far - near)
+    s.drawing = quadfit._front_max_flush(s, fitter)
+    ((_, near, far, _),) = front_max_streets(s)
+    assert near + 0.5 * (far - near) == pytest.approx(20.0, abs=0.1)
 
 
 def test_the_slide_stops_at_the_envelope() -> None:

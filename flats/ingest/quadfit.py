@@ -15778,7 +15778,9 @@ FRONT_MAX_PLACES = 40
 FRONT_MAX_PLACED_ACRES = 2.0
 
 
-def _facade_reach(building: Any, segs: Any, share: float, turn: float) -> tuple[float, float]:
+def _facade_reach(
+    building: Any, segs: Any, share: float, turn: float, others: Any = None
+) -> tuple[float, float]:
     """How far from the street ``segs`` the building stands along its walls
     facing it, at the worst of those walls and at the best: the distance
     ``share`` of the wall's length is within.
@@ -15796,29 +15798,57 @@ def _facade_reach(building: Any, segs: Any, share: float, turn: float) -> tuple[
     wall is measured to the lines it faces, all of them together: a wall that
     runs past the end of one is not read as far from the street, nor one round
     a bend as near the leg it does not look at.
+
+    A jog in the street's line, less than :data:`FRONT_MAX_STUB_FT` of it, is
+    a step in one frontage and shows the building's end to no street: a wall
+    facing no more than that is read only where no wall faces more.
     ``segs`` are the street's lines as :func:`flats.ingest.front_max_place.
     _off` reads them; ``turn`` is 1 where the lot's boundary runs
-    counter-clockwise, -1 where it runs the other way."""
+    counter-clockwise, -1 where it runs the other way. ``others``: the lot's
+    other street lines, measured to as well where ``segs`` are only the corner
+    cut off one of them (:func:`_corner_cut`)."""
     import numpy as np
 
+    def along(lines: Any) -> tuple[Any, Any, Any]:
+        run = lines[:, 2:4] - lines[:, 0:2]
+        size = np.hypot(run[:, 0], run[:, 1])
+        return lines[size > 0.0], run[size > 0.0] * turn / size[size > 0.0, None], size[size > 0.0]
+
     pts = np.array(building.exterior.coords)[:, :2]
-    ends = list(zip(pts[:-1], pts[1:], strict=True))
     round_ = 1.0 if building.exterior.is_ccw else -1.0
-    run = segs[:, 2:4] - segs[:, 0:2]
-    size = np.hypot(run[:, 0], run[:, 1])
-    segs, run = segs[size > 0.0], run[size > 0.0] * turn / size[size > 0.0, None]
     faces = math.cos(math.radians(all_holds.FACING_DEG + all_holds.FACING_TOL_DEG))
+    segs, run, size = along(segs)
+    every, every_run, _ = (segs, run, size) if others is None else along(np.vstack([segs, others]))
     reach = []
-    for a, c in ends:
-        along = (c - a) * round_
-        length = float(np.hypot(*along))
-        faced = segs[run @ along >= faces * length]
-        if length == 0.0 or not len(faced):
+    for a, c in zip(pts[:-1], pts[1:], strict=True):
+        way = (c - a) * round_
+        length = float(np.hypot(*way))
+        faced = float(size[run @ way >= faces * length].sum()) if length > 0.0 else 0.0
+        if faced <= 0.0:
             continue
         at = np.linspace(0.0, 1.0, 2 * math.ceil(length) + 1)
-        off = front_max_place._off(a[0] + at * (c[0] - a[0]), a[1] + at * (c[1] - a[1]), faced)
-        reach.append(float(np.quantile(off, share)))
-    return (max(reach), min(reach)) if reach else (math.inf, 0.0)
+        off = front_max_place._off(
+            a[0] + at * (c[0] - a[0]), a[1] + at * (c[1] - a[1]), every[every_run @ way >= faces * length]
+        )
+        reach.append((faced >= FRONT_MAX_STUB_FT, float(np.quantile(off, share))))
+    kept = [r for faced, r in reach if faced] or [r for _, r in reach]
+    return (max(kept), min(kept)) if kept else (math.inf, 0.0)
+
+
+def _corner_cut(chain: Sequence[Edge], chains: Sequence[Sequence[Edge]]) -> bool:
+    """Whether ``chain``, a street line whose street has no name read, runs
+    from one of the lot's other streets to another, or, shorter than
+    :data:`FRONT_MAX_LEG_FT`, off the end of one: the corner cut off, and no
+    street of its own."""
+    ends = [((e.x1, e.y1), (e.x2, e.y2)) for e in chain]
+    loose = [p for pair in ends for p in pair if sum(math.dist(p, x) < 0.5 for two in ends for x in two) == 1]
+    met = [
+        {i for i, c in enumerate(chains) if c is not chain for e in c for x in ((e.x1, e.y1), (e.x2, e.y2)) if math.dist(p, x) < 0.5}
+        for p in loose
+    ]
+    if len(met) != 2 or not (met[0] or met[1]):
+        return False
+    return sum(e.length_ft for e in chain) < FRONT_MAX_LEG_FT or (all(met) and len(met[0] | met[1]) > 1)
 
 
 def front_max_streets(
@@ -15872,14 +15902,14 @@ def front_max_streets(
     def strip(e: Edge) -> float:
         return e.dedication_ft if cut else 0.0
 
+    def lines_of(edges: Sequence[Edge]) -> Any:
+        return np.array([(e.x1, e.y1, e.x2, e.y2, strip(e)) for e in edges], float)
+
     out = []
     for chain in chains:
         near = min(
             building.distance(LineString([(e.x1, e.y1), (e.x2, e.y2)])) - strip(e) for e in chain
         )
-        segs = np.array([(e.x1, e.y1, e.x2, e.y2, strip(e)) for e in chain], float)
-        worst, best = (max(x, near) for x in _facade_reach(building, segs, share, turn))
-        far = near + (worst - near) / share
         front = any(e.cls is EdgeClass.front for e in chain)
         # A stub of a street, or a line within reach of one on a lot whose
         # other streets read a name and this no centreline runs beside: a miss
@@ -15887,6 +15917,9 @@ def front_max_streets(
         stub = len(chains) > 1 and sum(e.length_ft for e in chain) < FRONT_MAX_STUB_FT
         unread = named_lot and all(e.street_name is None for e in chain)
         question = stub or unread or yard_unasked
+        others = lines_of([e for c in chains if c is not chain for e in c]) if unread and _corner_cut(chain, chains) else None
+        worst, best = (max(x, near) for x in _facade_reach(building, lines_of(chain), share, turn, others))
+        far = near + (worst - near) / share
         lenient = slack + (worst - best if stated else 0.0)
         out.append((front, round(near, 2), round(far, 2), round(max(far, lenient) if question else lenient, 2)))
     return tuple(out)
@@ -16508,9 +16541,13 @@ def _front_max_flush(
     cut = s.envelope.source == "flats"
     chains = _front_max_chains(dedicated(edges, s.rules, s.lot.zone) if cut else edges)
     owed = _front_max_owed_rows(s, measured)
+    # Where the code states a share of the wall, the slide brings that much of
+    # it in, not one corner (FOLLOWUPS 374).
+    pct = s.rules.get("setback_front_max_facade_pct")
+    share = float(pct) / 100.0 if isinstance(pct, (int, float)) and not isinstance(pct, bool) else 0.0
     over, chain = max(
         (
-            (row[1] - float(cap), c)
+            (row[1] + share * (row[2] - row[1]) - float(cap), c)
             for i, (row, c) in enumerate(zip(measured, chains, strict=True))
             if i in owed
         ),
