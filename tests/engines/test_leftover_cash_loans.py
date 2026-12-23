@@ -240,7 +240,8 @@ async def test_leftover_cash_loan_full_compute(session: AsyncSession) -> None:
     exit_idx = next(i for i, r in enumerate(rows) if r.period_type == PeriodType.exit)
     # Equity Required as the cash flow engine priced it (the waterfall
     # rewrites it afterwards).
-    series = equity_series(ncf, funders, exit_idx, equity_first=eq_required)
+    # Row 0 is the closing month: nothing builds up in it (FOLLOWUPS 324 ruling 1).
+    series = equity_series(ncf, funders, exit_idx, equity_first=eq_required, closing_index=0)
     note_f = next(f for f in funders if f.leftover is not None)
     assert note_f.funded == D("300000")
 
@@ -253,7 +254,7 @@ async def test_leftover_cash_loan_full_compute(session: AsyncSession) -> None:
         assert paid.get(r.period, D("0")) == ncf[i] - series[i], r.period
     # At sale it is repaid what is still owed (principal + unpaid interest).
     pre = funders_in_stack_order(modules, {senior_id: D("1")})
-    equity_series(ncf[:exit_idx], pre, None, equity_first=eq_required)
+    equity_series(ncf[:exit_idx], pre, None, equity_first=eq_required, closing_index=0)
     pre_note = next(f for f in pre if f.leftover is not None)
     owed_at_sale = pre_note.principal_owed + leftover_cash_accrue(
         pre_note.principal_owed, pre_note.interest_owed, pre_note.leftover)

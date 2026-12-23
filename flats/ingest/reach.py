@@ -55,10 +55,14 @@ names no lot fails the scope: rel21b's merged list wrote Multnomah's TLIDs
 without their spaces, the scope silently held 15,779 of its 39,716 lots, and
 the control sample caught 15 of the dropped lots moving (FOLLOWUPS 296).
 
-**The safety net.** Two parts. *Every GREEN lot is in every scoped scan*
+**The safety net.** Three parts. *Every GREEN lot is in every scoped scan*
 (about 6,600 lots, 1.5% of the county): a GREEN that should have fallen can
 then never be left standing by a scope that missed it, which is the costly
-error. And every scoped scan screens a random control sample of the other
+error. *Every YELLOW lot the base bridge screened is in a scoped scan whose code
+changed* (about 11 worker-hours), unless ``--no-yellow-guard``: an edit to a search moves YELLOW
+lots nobody declares (rel28's control sample: 5 of its YELLOWs changed their
+answer, none of its 2,662 REDs did). Rules and config alone do not start it.
+And every scoped scan screens a random control sample of the other
 lots outside the scope, drawn by place and colour with half of it from YELLOW
 lots, and only from lots the base bridge screened (``--bridge-base``, by
 default the assign's ``bridge_dir``: the assign also answers lots the bridge
@@ -68,6 +72,15 @@ scope miss, the command fails, and the package is owed a full scan (with a
 hand-declared reach only a changed answer fails it; the rest is reported).
 :func:`full_due` says when a full scan is owed anyway. Nothing here screens a
 lot or changes an answer.
+
+**Edits that can only tighten** (FOLLOWUPS 330, :mod:`flats.ingest.oneway`).
+A lot already RED is left out of a place-wide or zone-wide reason when every
+field the edit touches is declared one-way there and the edit goes that way.
+Every other reason still brings it in, a YELLOW is never left out, and a RED
+left out is not woken if it sleeps. ``reach.json`` says how many were left out
+(``one_way``) and, for each edit, why or why not (``notes``). Part of the
+control sample is drawn from the lots left out (``control_oneway.txt``):
+``check`` fails when one of them answers better.
 
 **Sleeping and on-hold lots** (FOLLOWUPS 293, :mod:`flats.ingest.sleep`).
 Every scan list leaves out the RED lots the fit misses by more than 10 ft
@@ -100,7 +113,7 @@ from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any, Iterable, Mapping, Sequence
 
-from flats.ingest import trace
+from flats.ingest import oneway, trace
 from flats.ingest.trace import INIT, MODULE, SourceIndex, Unit
 
 #: Per-place fields that hold reading ledgers, not rules: no screen code reads
@@ -116,6 +129,13 @@ CONTROL_FLOOR = 5
 VERDICT_COLUMNS = ("colour", "triage", "if_signed")
 #: Every GREEN lot is screened in every scoped scan, whatever the reach says.
 GREEN_GUARD = "green_guard"
+#: The control lots drawn from those a one-way edit left out: ``check`` judges them on their answer alone.
+ONE_WAY_FILE = "control_oneway.txt"
+#: The answers a lot left out as one-way may not better. Not ``triage``: it reads the rules as signed
+#: today, so signing or adding a value moves it with the colour unchanged.
+ONE_WAY_COLUMNS = ("colour", "if_signed")
+#: Every YELLOW lot the base bridge screened is screened too when the screen's code changed, not only its rules (:func:`code_changed`).
+YELLOW_GUARD = "yellow_guard"
 #: With a hand-declared reach nothing but the sample checks it: twice the sample.
 CONTROL_DECLARED_FACTOR = 2
 #: A full scan is owed after this many scoped scans, or this many days, since the last one.
@@ -530,6 +550,7 @@ for lid, layer in sorted(layers.items()):
     text = json.dumps(d, default=str)
     entry["names"] = sorted(o for o in layers if o != lid and ('"%s"' % o) in text)
     out["layers"][lid] = entry
+''' + oneway.PROBE + r'''
 # Every module-level constant and class constant the package holds once loaded, and every
 # kept answer that takes no argument: what config read at import or on first use turns into.
 import functools, inspect, types
@@ -579,13 +600,19 @@ json.dump(out, sys.stdout, sort_keys=True)
 def probe(package: Path, *, on: str | None = None, record: bool = False, python: str | None = None) -> dict[str, Any]:
     """What a worker builds from the package at ``package`` (:data:`PROBE`), run in its own process."""
     tracer = str(Path(trace.__file__).resolve()) if record else "-"
+    asked = json.dumps({"groups": oneway.declared_fields(), "ledger": sorted(LEDGER_FIELDS)})
     env = {**os.environ, "PYTHONIOENCODING": "utf-8"}
     env.pop(trace.ENV, None)
-    got = subprocess.run([python or sys.executable, "-c", PROBE, str(package), on or "-", tracer],
+    got = subprocess.run([python or sys.executable, "-c", PROBE, str(package), on or "-", tracer, asked],
                          capture_output=True, env=env, cwd=str(package.parent))
     if got.returncode:
         raise RuntimeError(f"the set-up probe failed on {package}:\n{got.stderr.decode('utf-8', 'replace')[-2000:]}")
     return json.loads(got.stdout.decode("utf-8"))
+
+
+def code_changed(diff: CodeDiff) -> bool:
+    """Whether any code of the package differs, beyond comments, docstrings and functions nothing yet calls."""
+    return bool(diff.statements or diff.names or diff.removed or diff.everything)
 
 
 @dataclass
@@ -597,9 +624,15 @@ class BuiltDiff:
     #: ``(place, zone)`` reached, with the fields that differ.
     zones: dict[tuple[str, str], str] = field(default_factory=dict)
     everything: list[str] = field(default_factory=list)
+    #: Of ``places`` and ``zones`` (their keys), the changes that can only tighten, with why
+    #: (:mod:`flats.ingest.oneway`), and why each of the others counts as both ways.
+    one_way: dict[Any, str] = field(default_factory=dict)
+    both_ways: dict[Any, str] = field(default_factory=dict)
 
 
-def built_diff(base: Mapping[str, Any], new: Mapping[str, Any]) -> BuiltDiff:
+def built_diff(base: Mapping[str, Any], new: Mapping[str, Any],
+               groups: Sequence[oneway.Group] = oneway.GROUPS) -> BuiltDiff:
+    """What differs, and which of it is one-way by ``groups``' declarations."""
     out = BuiltDiff()
     for key in sorted(set(base["built"]) | set(new["built"])):
         if base["built"].get(key) != new["built"].get(key):
@@ -633,6 +666,8 @@ def built_diff(base: Mapping[str, Any], new: Mapping[str, Any]) -> BuiltDiff:
                     if named in out.places and lid not in out.places:
                         out.places[lid] = f"names {named}"
                         grew = True
+    judge = oneway.Judge(a, b, tuple(groups))
+    out.one_way, out.both_ways = judge.settle(out.places, out.zones)
     return out
 
 
@@ -831,6 +866,13 @@ class Reach:
     everything: list[str] = field(default_factory=list)
     #: What was found and how it was mapped, for ``reach.json``.
     notes: dict[str, Any] = field(default_factory=dict)
+    #: Per one-way reason, the RED lots it did not reach (:mod:`flats.ingest.oneway`).
+    left: dict[str, set[str]] = field(default_factory=dict)
+
+    @property
+    def left_out(self) -> set[str]:
+        """The lots a one-way edit left out that nothing else reached."""
+        return {t for ts in self.left.values() for t in ts if t not in self.lots}
 
     def add(self, tlids: Iterable[str], reason: str) -> int:
         n = 0
@@ -846,13 +888,26 @@ def _norm_zone(zone: Any) -> str:
 
 
 def built_reach(diff: BuiltDiff, lots: Any, reach: Reach) -> None:
-    """The lots of every changed place and zone (:func:`built_diff`)."""
+    """The lots of every changed place and zone (:func:`built_diff`), less the REDs of a one-way change."""
     reach.everything += diff.everything
     place = lots["place"].astype(str)
+    reds = oneway.reds(lots)
+
+    def reached(key: Any, reason: str, hit: Any, notes: str, name: str, why: str) -> None:
+        note: dict[str, Any] = {"why": why, "lots": len(hit)}
+        tlids = set(hit["TLID"])
+        if key in diff.one_way:
+            out = reach.left[reason] = tlids & reds
+            tlids -= out
+            note |= {"one_way": diff.one_way[key], "red_left_out": len(out)}
+        elif key in diff.both_ways:
+            note["both_ways"] = diff.both_ways[key]
+        reach.add(sorted(tlids), reason)
+        reach.notes.setdefault(notes, {})[name] = note
+
     for lid, why in diff.places.items():
         hit = lots[(place == lid) | place.str.startswith(lid + "/")]
-        reach.add(hit["TLID"], f"place:{lid}")
-        reach.notes.setdefault("places", {})[lid] = {"why": why, "lots": len(hit)}
+        reached(lid, f"place:{lid}", hit, "places", lid, why)
     zone = lots["zone"].map(_norm_zone)
     for (lid, z), why in diff.zones.items():
         here = (place == lid) | place.str.startswith(lid + "/")
@@ -861,8 +916,7 @@ def built_reach(diff: BuiltDiff, lots: Any, reach: Reach) -> None:
             # No lot carries the zone under that spelling: take the place, not a guess.
             hit = lots[here]
             why += " (no lot under that zone name: the whole place)"
-        reach.add(hit["TLID"], f"zone:{lid}:{z}")
-        reach.notes.setdefault("zones", {})[f"{lid}:{z}"] = {"why": why, "lots": len(hit)}
+        reached((lid, z), f"zone:{lid}:{z}", hit, "zones", f"{lid}:{z}", why)
 
 
 class Runs:
@@ -1316,6 +1370,9 @@ def write_scope(out: Path, lots: Any, reach: Reach, control: Sequence[str], *, b
     full = bool(reach.everything)
     scope = sorted(known) if full else sorted(t for t in reach.lots if t in known)
     control = [] if full else [t for t in control if t not in skipped]
+    left = set() if full else reach.left_out & known
+    from_left = [t for t in control if t in left]
+    (out / ONE_WAY_FILE).write_text("".join(f"{t}\n" for t in from_left), encoding="utf-8")
     sleep.write(out, {t: w for t, w in skipped.items()})
     (out / "scope.txt").write_text("".join(f"{t}\n" for t in scope), encoding="utf-8")
     (out / "control.txt").write_text("".join(f"{t}\n" for t in control), encoding="utf-8")
@@ -1330,7 +1387,7 @@ def write_scope(out: Path, lots: Any, reach: Reach, control: Sequence[str], *, b
                         " ".join(reach.lots.get(t, ())) or EVERYTHING])
         for t in control:
             a = about[t]
-            w.writerow([t, a["place"], a["zone"], a["colour"], "control", "control"])
+            w.writerow([t, a["place"], a["zone"], a["colour"], "control", "control:one_way" if t in left else "control"])
     if full:
         reasons: Counter[str] = Counter({EVERYTHING: len(scope)})
     else:
@@ -1343,6 +1400,8 @@ def write_scope(out: Path, lots: Any, reach: Reach, control: Sequence[str], *, b
         "reasons": dict(reasons.most_common()),
         "scope": len(scope),
         "control_sample": len(control),
+        "one_way_left_out": len(left),
+        "yellow_guard_alone": 0 if full else sum(1 for t in scope if reach.lots[t] == [YELLOW_GUARD]),
         "of": len(every),
         "base": base,
         "new": new,
@@ -1354,7 +1413,10 @@ def write_scope(out: Path, lots: Any, reach: Reach, control: Sequence[str], *, b
     (out / "scope.json").write_text(json.dumps(summary, indent=2), encoding="utf-8")
     detail = Counter(r for t in scope for r in reach.lots.get(t, ()))
     (out / "reach.json").write_text(
-        json.dumps({**summary, "by_reason": dict(detail.most_common()), "notes": reach.notes}, indent=2, default=sorted),
+        json.dumps({**summary, "by_reason": dict(detail.most_common()),
+                    "one_way": {"left_out": len(left), "control_from_left_out": len(from_left),
+                                "by_change": {r: len(ts & left) for r, ts in sorted(reach.left.items())}},
+                    "notes": reach.notes}, indent=2, default=sorted),
         encoding="utf-8",
     )
     return summary
@@ -1373,8 +1435,12 @@ def scope(
     rows: tuple[Any, Any] | None = None,
     inputs: Sequence[str] = (), input_lots: Iterable[str] | None = None, work: Path | None = None,
     packages_same: bool = False, python: str | None = None, log: Any = print, prober: Any = None,
+    yellow_guard: bool = True, bridge: set[str] | None = None,
 ) -> Reach:
-    """Every lot the change from ``base`` to ``new`` can reach (see the module docstring)."""
+    """Every lot the change from ``base`` to ``new`` can reach (see the module docstring).
+
+    ``bridge`` is the lots the base bridge screened (:func:`bridged`): the yellow guard takes no other,
+    because a YELLOW the assign answers alone (a city with no rules here) never meets the changed code."""
     import tempfile
 
     reach = Reach()
@@ -1404,6 +1470,7 @@ def scope(
     base_src, new_src = sources_at(repo, base), sources_at(repo, new)
     base_index, new_index = SourceIndex(base_src), SourceIndex(new_src)
     diff = code_diff(base_index, new_index, base_src, new_src)
+    code_moved = code_changed(diff)  # before the set-up probe adds the names config alone moved
     runs = None
     if store is not None and not store.empty:
         if store.meta.get("table") != base_index.digest():
@@ -1425,7 +1492,16 @@ def scope(
             built_new = prober(export(repo, new, Path(tmp) / "new"), on=on, python=python)
         if built_base.get("table") != base_index.digest():
             reach.everything.append("the probe numbered the base commit's statements differently from this tool")
-        built_reach(built_diff(built_base, built_new), lots, reach)
+        lapsed = oneway.lapsed(new_src)
+        if lapsed:
+            reach.notes["one_way_lapsed"] = lapsed
+            for name, why in lapsed.items():
+                log(f"reach: the one-way declaration '{name}' no longer matches the code and is not used: {why}")
+        for side, got in (("base", built_base), ("new", built_new)):
+            if got.get("one_way_failed"):
+                reach.notes.setdefault("one_way_unread", {})[side] = got["one_way_failed"]
+                log(f"reach: the {side} commit's rules gave no direction ({got['one_way_failed']}): every edit counts as both ways")
+        built_reach(built_diff(built_base, built_new, [g for g in oneway.GROUPS if g.name not in lapsed]), lots, reach)
         # What config read at import or on first use turned into: a constant that holds
         # something else is a changed name; a kept answer that differs moves its consumers.
         before, after = built_base.get("consts", {}), built_new.get("consts", {})
@@ -1455,6 +1531,11 @@ def scope(
         if (code or data) and len(untraced):
             reach.add(untraced, "untraced")
     reach.add(lots.loc[(lots["colour"] == "green") & lots["screened"], "TLID"], GREEN_GUARD)
+    reach.notes[YELLOW_GUARD] = ("off (--no-yellow-guard)" if not yellow_guard else
+                                 "on: the screen's code changed" if code_moved else "not needed: no code changed")
+    if yellow_guard and code_moved:
+        met = lots["screened"] if bridge is None else lots["screened"] & lots["TLID"].isin(bridge)
+        reach.add(lots.loc[lots["colour"].isin(("yellow", "unknown")) & met, "TLID"], YELLOW_GUARD)
     return reach
 
 
@@ -1462,10 +1543,14 @@ def check(scope_dir: Path, base: Path, partial: Path) -> dict[str, Any]:
     """Compare every control lot's rows in ``partial`` with ``base``'s; a difference is a scope miss.
 
     ``moved`` holds every control lot with any column changed, ``answer_moves``
-    those whose answer changed (:data:`VERDICT_COLUMNS`)."""
+    those whose answer changed (:data:`VERDICT_COLUMNS`). A lot a one-way edit
+    left out (:data:`ONE_WAY_FILE`) may gain the new rule in its working; only
+    a better answer is a miss there, and those are ``one_way_moves``."""
     import pandas as pd
 
     control = {t.strip() for t in (scope_dir / "control.txt").read_text(encoding="utf-8").splitlines() if t.strip()}
+    file = scope_dir / ONE_WAY_FILE
+    one_way = {t.strip() for t in file.read_text(encoding="utf-8").splitlines() if t.strip()} if file.is_file() else set()
     a = pd.read_parquet(base / "lots.parquet")
     b = pd.read_parquet(partial / "lots.parquet")
     for frame in (a, b):
@@ -1494,10 +1579,14 @@ def check(scope_dir: Path, base: Path, partial: Path) -> dict[str, Any]:
         if cols:
             moves.append({"TLID": key[0], "design": key[1], "columns": " ".join(cols),
                           "before": str(left[key].get("colour")), "after": str(right[key].get("colour")),
-                          "answer": bool(set(cols) & set(VERDICT_COLUMNS))})
+                          "answer": oneway.loosened(left[key], right[key], ONE_WAY_COLUMNS) if key[0] in one_way
+                          else bool(set(cols) & set(VERDICT_COLUMNS)),
+                          **({"one_way": True} if key[0] in one_way else {})})
     unscreened = sorted(control - ran)
     return {"control": len(control), "not_in_base": sorted(outside), "moved": moves, "not_screened": unscreened,
-            "answer_moves": [m for m in moves if m.get("answer", True)]}
+            "answer_moves": [m for m in moves if m.get("answer", True)],
+            "one_way": len(control & one_way),
+            "one_way_moves": [m for m in moves if m["TLID"] in one_way and m.get("answer", True)]}
 
 
 def main(argv: Sequence[str] | None = None) -> int:
@@ -1523,6 +1612,8 @@ def main(argv: Sequence[str] | None = None) -> int:
     sc.add_argument("--input", action="append", default=[], help="a worker-side input that changed (dem, roads, ...)")
     sc.add_argument("--input-lots", type=Path, help="one TLID a line: the lots the changed inputs touch")
     sc.add_argument("--packages-same", action="store_true")
+    sc.add_argument("--no-yellow-guard", action="store_true",
+                    help="leave out the YELLOW lots nothing else reaches, even when the screen's code changed")
     sc.add_argument("--sample", type=int, help="control sample size (default by rule)")
     sc.add_argument("--bridge-base", type=Path,
                     help="the base run's bridge folder: the control is drawn only from lots it screened "
@@ -1579,10 +1670,12 @@ def main(argv: Sequence[str] | None = None) -> int:
         summary_path = args.scope / "scope.json"
         summary = json.loads(summary_path.read_text(encoding="utf-8"))
         answers_only = args.answers_only or bool(summary.get("declared"))
-        failing = got["answer_moves"] if answers_only else got["moved"]
+        failing = got["answer_moves"] if answers_only else [
+            m for m in got["moved"] if m.get("answer", True) or not m.get("one_way")]
         summary["control_moves"] = len(failing)
         summary["control_rows_changed"] = len(got["moved"])
         summary["control_answer_moves"] = len(got["answer_moves"])
+        summary["control_one_way_moves"] = len(got["one_way_moves"])
         summary_path.write_text(json.dumps(summary, indent=2), encoding="utf-8")
         (args.scope / "control_moves.json").write_text(json.dumps(got, indent=2, default=str), encoding="utf-8")
         if got["not_in_base"]:
@@ -1590,6 +1683,10 @@ def main(argv: Sequence[str] | None = None) -> int:
         if got["not_screened"]:
             print(f"reach: {len(got['not_screened']):,} control lots were not screened: the scan did not use scan.txt")
             return 2
+        if got["one_way_moves"]:
+            print(f"ONE-WAY MISS: {len(got['one_way_moves']):,} of {got['one_way']:,} control lots left out as RED "
+                  f"answered better (e.g. {', '.join(m['TLID'] for m in got['one_way_moves'][:5])}): a direction in "
+                  f"flats/ingest/oneway.py is wrong.")
         if failing:
             print(f"SCOPE MISS: {len(got['moved']):,} of {got['control']:,} control lots changed "
                   f"({len(got['answer_moves']):,} changed their answer). The scope missed lots it should hold: "
@@ -1635,17 +1732,17 @@ def main(argv: Sequence[str] | None = None) -> int:
         listed = [t.strip() for t in args.input_lots.read_text(encoding="utf-8").splitlines() if t.strip()]
     by_hand = {p.stem: [t.strip() for t in p.read_text(encoding="utf-8").splitlines() if t.strip()]
                for p in args.declared_lots}
-    reach = scope(args.repo, args.base, args.new, lots, store=store, on=args.law_on, declared=declared,
-                  declared_lots=by_hand, rows=rows, inputs=args.input, input_lots=listed,
-                  packages_same=args.packages_same)
-    declared = declared or list(by_hand)
-    skipped, slept = asleep.skipped(reach.lots, sweep=args.sweep)
-    # The control sample is drawn from lots a scan would screen: a lot the base
-    # bridge never screened, or one left out asleep, is not one.
     base_bridge = args.bridge_base or (bridge_base_of(args.assign) if args.assign.is_dir() else None)
     if base_bridge is not None and not base_bridge.exists():
         raise SystemExit(f"the base bridge {base_bridge} is not there: pass --bridge-base")
     screened = bridged(base_bridge)
+    reach = scope(args.repo, args.base, args.new, lots, store=store, on=args.law_on, declared=declared,
+                  declared_lots=by_hand, rows=rows, inputs=args.input, input_lots=listed,
+                  packages_same=args.packages_same, yellow_guard=not args.no_yellow_guard, bridge=screened)
+    declared = declared or list(by_hand)
+    skipped, slept = asleep.skipped(reach.lots, sweep=args.sweep)
+    # The control sample is drawn from lots a scan would screen: a lot the base
+    # bridge never screened, or one left out asleep, is not one.
     drawable = lots[~lots["TLID"].isin(set(skipped)) & lots["screened"]]
     if screened is not None:
         drawable = drawable[drawable["TLID"].isin(screened)]
@@ -1655,6 +1752,9 @@ def main(argv: Sequence[str] | None = None) -> int:
     in_scope = set(reach.lots) & known
     size = args.sample if args.sample is not None else control_size(len(known - in_scope), declared=bool(declared))
     control = [] if reach.everything else control_sample(drawable, in_scope, size=size, seed=args.seed)
+    if control:
+        left = {r: ts - set(reach.lots) for r, ts in reach.left.items()}
+        control += oneway.control(left, control, known, size=min(size, oneway.CONTROL_LOTS), seed=args.seed)
     summary = write_scope(args.out, lots, reach, control, base=args.base, new=args.new, declared=bool(declared),
                           asleep=(skipped, slept))
     print(f"reach: {summary['kind']}: {summary['lots']:,} lots to screen of {summary['of']:,} "
@@ -1663,6 +1763,10 @@ def main(argv: Sequence[str] | None = None) -> int:
         print(f"  {reason:<12}{n:>9,}")
     for why in summary["why_full"]:
         print(f"  FULL: {why}")
+    print(f"  yellow guard {reach.notes[YELLOW_GUARD]}; {summary['yellow_guard_alone']:,} lots are in for it alone")
+    if reach.left:
+        print(f"  one-way: {summary['one_way_left_out']:,} RED lots left out of {len(reach.left):,} edits that can only "
+              f"tighten (reach.json one_way)")
     if reach.notes.get("not_in_lots"):
         print(f"  WARNING: {reach.notes['not_in_lots']['lots']:,} reached lots are not in the assign folder "
               f"(e.g. {reach.notes['not_in_lots']['e.g.'][:3]}): they are in no scan (reach.json notes.not_in_lots)")

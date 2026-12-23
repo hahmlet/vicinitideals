@@ -280,8 +280,13 @@ def equity_series(
     revenue: list[Decimal] | None = None,
     am_fee_pct: Decimal = ZERO,
     am_fees: list[Decimal] | None = None,
+    closing_index: int | None = None,
 ) -> list[Decimal]:
     """Equity's cash flow by period (negative = equity puts money in).
+
+    ``closing_index`` = the index of the closing month, when the series has
+    one: nothing builds up on a leftover-cash loan in it, as in the waterfall
+    (FOLLOWUPS 324 ruling 1: the closing month is no loan month).
 
     ``equity_first`` = equity's share that goes in before any loan draws
     (the deal's Equity Required). ``extra`` {index: amount} = cash outside
@@ -337,7 +342,9 @@ def equity_series(
         is_exit = exit_index is not None and idx == exit_index
         fee_paid = ZERO
         for f in funders:
-            if f.leftover is not None:
+            # The closing month is no loan month: nothing builds up in it
+            # (FOLLOWUPS 324 ruling 1), as in the waterfall.
+            if f.leftover is not None and idx != closing_index:
                 f.interest_owed = leftover_cash_accrue(
                     interest_base(f.issued_in_full, f.cap, f.funded, f.principal_owed),
                     f.interest_owed, f.leftover)

@@ -50,15 +50,18 @@ def test_a_plan_is_read_in_year_order_and_stored_as_plain_numbers() -> None:
 def test_the_account_pays_items_from_the_balance_and_returns_what_is_left() -> None:
     """$1,000 a month for four years and a $10,000 opening deposit. A $15,000
     item in year 2 is covered (10,000 + 13 deposits = 23,000); a $30,000 item
-    in year 3 is not: the balance pays what it has and the month pays the rest."""
+    in year 3 is not: the balance pays what it has and the month pays the rest.
+    Month 0 is the closing (no deposit); the closing and months 1-12 are
+    year 1, and an item is due in its year's first month after closing
+    (month 1, 13, 25: FOLLOWUPS 324 ruling 2)."""
     plan = read_plan({"opening_deposit": 10000, "items": [
         {"label": "Roofs", "year": 2, "amount": 15000},
         {"label": "Boilers", "year": 3, "amount": 30000},
         {"label": "Paving", "year": 9, "amount": 5000}]})
-    run = run_account(plan, [D("1000")] * 48)
+    run = run_account(plan, [D("0")] + [D("1000")] * 48)
 
-    assert run.from_reserve == [(12, "Roofs", D("15000")), (24, "Boilers", D("20000"))]
-    assert run.beyond == [(24, "Boilers", D("10000"))]
+    assert run.from_reserve == [(13, "Roofs", D("15000")), (25, "Boilers", D("20000"))]
+    assert run.beyond == [(25, "Boilers", D("10000"))]
     assert run.returned == D("23000")                      # the 23 deposits after the boilers
     assert run.table["rows"] == [
         {"year": 1, "start": "0", "paid_in": "22000", "spent": "0", "beyond": "0", "end": "22000"},
@@ -80,8 +83,8 @@ def test_the_account_pays_items_from_the_balance_and_returns_what_is_left() -> N
 def test_a_balance_that_comes_with_the_purchase_starts_the_account() -> None:
     plan = read_plan({"opening_deposit": 1000, "transferred": 4000,
                       "items": [{"label": "Roofs", "year": 1, "amount": 4500}]})
-    run = run_account(plan, [D("100")] * 12)
-    assert run.from_reserve == [(0, "Roofs", D("4500"))] and run.beyond == []
+    run = run_account(plan, [D("0")] + [D("100")] * 12)
+    assert run.from_reserve == [(1, "Roofs", D("4500"))] and run.beyond == []
     assert run.table["transferred"] == "4000"
     assert run.table["rows"] == [
         {"year": 1, "start": "0", "paid_in": "6200", "spent": "4500", "beyond": "0", "end": "1700"}]
@@ -89,9 +92,10 @@ def test_a_balance_that_comes_with_the_purchase_starts_the_account() -> None:
 
 
 def test_a_part_year_at_the_end_is_its_own_row() -> None:
-    run = run_account(read_plan({"items": [{"label": "Roofs", "year": 1, "amount": 500}]}), [D("100")] * 14)
+    run = run_account(read_plan({"items": [{"label": "Roofs", "year": 1, "amount": 500}]}),
+                      [D("0")] + [D("100")] * 14)
     assert [r["year"] for r in run.table["rows"]] == [1, 2]
-    # Due in the very first month: only that month's deposit is there.
-    assert run.from_reserve == [(0, "Roofs", D("100"))] and run.beyond == [(0, "Roofs", D("400"))]
+    # Due in the first month after closing: only that month's deposit is there.
+    assert run.from_reserve == [(1, "Roofs", D("100"))] and run.beyond == [(1, "Roofs", D("400"))]
     assert run.table["rows"][1] == {"year": 2, "start": "1100", "paid_in": "200", "spent": "0",
                                     "beyond": "0", "end": "1300"}

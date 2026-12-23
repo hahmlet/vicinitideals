@@ -245,7 +245,7 @@ def test_no_screen_code_reads_a_ledger_field() -> None:
     assert seen.get("readings", set()) <= {"foundation/rows.py"}  # a soil measure's readings
     assert seen.get("words", set()) <= {
         "foundation/cap.py", "foundation/report.py", "foundation/rows.py", "foundation/__main__.py",
-        "geom/institutional.py", "geom/pdx_overlays.py", "geom/pdx_transit.py", "geom/roll.py",
+        "geom/institutional.py", "geom/others_way.py", "geom/pdx_overlays.py", "geom/pdx_transit.py", "geom/roll.py",
         "ingest/assign.py", "ingest/batch.py", "ingest/quadfit.py", "ingest/unscreened.py",
     }  # each a finding's or a category's own words, none a place's ledger
 
@@ -454,7 +454,7 @@ def _scope(world: Any, new_source: str) -> tuple[Reach, dict[str, Any], dict[str
 
 
 def _code_reached(got: Reach) -> set[str]:
-    return {t for t, why in got.lots.items() if any(not w.startswith(reach.GREEN_GUARD) for w in why)}
+    return {t for t, why in got.lots.items() if set(why) - {reach.GREEN_GUARD, reach.YELLOW_GUARD}}
 
 
 def test_a_changed_branch_reaches_only_the_lots_that_took_it(world) -> None:
@@ -501,6 +501,33 @@ def test_an_untouched_package_reaches_only_the_green_guard(world) -> None:
     assert not got.everything and _code_reached(got) == set() and before == after
 
 
+def test_every_yellow_is_in_when_the_code_changed_and_not_for_rules_or_a_comment(world, tmp_path: Path) -> None:
+    """rel28: 5 YELLOW control lots changed their answer after an edit to the searches nobody had
+    declared for them; no RED did."""
+    repo, base, store, lots, _ = world
+    extra = pd.DataFrame([{"TLID": t, "place": "or/x/city", "zone": "R5", "colour": c, "screened": s}
+                          for t, c, s in (("Y", "yellow", True), ("U", "unknown", True), ("Q", "yellow", False))])
+    lots = pd.concat([lots, extra], ignore_index=True)
+
+    def guarded(new: str, **more: Any) -> tuple[set[str], Reach]:
+        got = reach.scope(repo, base, new, lots, prober=_probe, log=lambda *_: None, declared_lots={"hand": ["N1"]}, **more)
+        return {t for t, why in got.lots.items() if reach.YELLOW_GUARD in why}, got
+
+    (repo / "flats" / "policy.yaml").write_text("a: 1\n", encoding="utf-8", newline="\n")
+    said, got = guarded(_commit(repo, BASE + "\n# a note\n"))  # a config file and a comment
+    assert said == set() and "no code changed" in got.notes[reach.YELLOW_GUARD]
+    coded = _commit(repo, BASE.replace("def bonus(kind):\n    return 0", "def bonus(kind):\n    return 7"))
+    said, got = guarded(coded)
+    assert said == {"W2", "Y", "U"} and "N2" not in got.lots  # an unscreened lot is in no scan; a RED needs a reason
+    summary = reach.write_scope(tmp_path / "s", lots, got, [], base=base, new=coded, declared=True)
+    detail = json.loads((tmp_path / "s" / "reach.json").read_text(encoding="utf-8"))
+    assert summary["yellow_guard_alone"] == 3 and detail["by_reason"][reach.YELLOW_GUARD] == 3
+    # A YELLOW the assign answered alone (a city with no rules here) never met the code that changed.
+    assert guarded(coded, bridge={"W2", "Y", "N2"})[0] == {"W2", "Y"}
+    said, got = guarded(coded, yellow_guard=False)
+    assert said == set() and "off" in got.notes[reach.YELLOW_GUARD]
+
+
 def _bridge(path: Path, answers: dict[str, Any]) -> Path:
     path.mkdir(parents=True, exist_ok=True)
     pd.DataFrame([{"TLID": t, "design": "pod", "colour": a[0], "triage": "unknown", "if_signed": a[0], "score": a[1]}
@@ -514,7 +541,7 @@ def test_a_planted_miss_is_caught_by_the_control_sample(world, tmp_path: Path) -
     read the kept answer and move too. The scope misses them; the control sample must not."""
     repo, base, store, lots, before = world
     new = _commit(repo, BASE.replace("def bonus(kind):\n    return 0", "def bonus(kind):\n    return 7"))
-    got = reach.scope(repo, base, new, lots, store=store, prober=_probe, log=lambda *_: None)
+    got = reach.scope(repo, base, new, lots, store=store, prober=_probe, log=lambda *_: None, yellow_guard=False)
     reached = _code_reached(got)
     assert reached == {"W1", "N1"}  # the miss, planted: W2, W3, N2 and N3 move as well
     scope = set(got.lots)
@@ -685,7 +712,7 @@ def test_rel21b_a_declared_list_without_multnomahs_spaces_still_holds_those_lots
     got = reach.scope(repo, base, new, lots, prober=_probe, log=lambda *_: None,
                       declared_lots={"rel21": ["1N2E20AC13300", "1S112BC01600"]})
     assert not got.everything  # the declaration stands in for the untraced code
-    assert got.lots[MULTNOMAH] == ["declared:rel21"] and got.lots["1S112BC01600"] == ["declared:rel21"]
+    assert got.lots[MULTNOMAH] == ["declared:rel21", reach.YELLOW_GUARD] and got.lots["1S112BC01600"] == ["declared:rel21"]
     assert got.notes["declared"] == {"rel21": 2} and got.notes["declared_listed"] == {"rel21": 2}
     with pytest.raises(SystemExit, match="name no lot"):
         reach.scope(repo, base, new, lots, prober=_probe, log=lambda *_: None,

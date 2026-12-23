@@ -45,7 +45,7 @@ Status: OFFERED; Steph deciding the thresholds.
    - Tag church land from public map data (OSM amenity=place_of_worship, the same >=50% share rule as the institutional layer).
    - Add a "church land" tag Steph can filter on.
    - Tagged church lots are never grey. Order: build the tag, then turn on grey.
-Status: BUILDING (lane sleep-grey-293).
+Status: LIVE as run 150 (743776f87, 12-23); 1,402 church lots tagged.
 
 **Steph 2026-12-18: a check sweep in one month, about 2027-01-18.**
 - Run a true full scan of every original lot, sleeping and grey lots included (`--sweep`).

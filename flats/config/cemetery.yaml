@@ -1,0 +1,41 @@
+# Cemeteries and graveyards (FOLLOWUPS 347, 2026-12-23). Read by
+# flats/geom/cemetery.py (what the reading says of a lot) and
+# flats/ingest/cemetery.py (the pull, and the answers assign gives).
+#
+# A cemetery is institutional land in the sense of Steph's 2026-10-06 ruling
+# (rulings.yaml 2026-12-23-cemeteries-are-institutional-land, a coordinator
+# call): RED where its ground covers `min_share` of the lot, the same share
+# flats/config/institutional.yaml uses for every other kind. Where graves lie
+# on less of the lot than that, or may, the lot is held YELLOW: a pod is never
+# drawn over a grave. A church is not a cemetery; a churchyard is one only
+# where its graves lie.
+version: 1
+words: a cemetery or graveyard
+
+# The committed pull: cemeteries.parquet and cemeteries.json (each source's
+# address, date and licence). Re-pulled with the county refresh, row 7c.
+layer: data/flats/cemeteries/2026-12-23
+
+# OpenStreetMap outlines are traced off a photo, so they brush the lots beside
+# a cemetery. Read 2026-12-23 beside Metro's outlines, which follow the tax
+# lots: every brush looked at was the whole outline shifted 1 to 6 ft one way,
+# over a hedge or a wall. A strip no wider than this is that drift; a wider
+# one holds the lot unless it is in `looked`.
+drift_ft: 5
+
+# The United States Geological Survey and OpenStreetMap mark some graves as a
+# lone point: a family plot, one headstone. The point is set by hand, so a lot
+# within `point_reach_ft` of one is held. A point within `point_label_ft` of a
+# drawn cemetery is that cemetery's label and holds nothing by itself.
+point_reach_ft: 50
+point_label_ft: 25
+
+# Lots read on the 2024 state aerial (1 ft pixels), 2026-12-23.
+#   clear -- the outline or point reaches the lot on the map only; not held.
+#   hold  -- held YELLOW whatever the share says.
+looked:
+  - {county: multnomah, tlid: "1N2E19DD  -07800", answer: hold, why: "OpenStreetMap draws this corner inside Rose City Cemetery and the cemetery's association owns it, but Metro's map leaves it out, the county lists it as vacant land and the aerial shows a bare gravel lot with no graves"}
+  - {county: multnomah, tlid: "1S1E21DD  -09300", answer: clear, why: "the outline is 6 ft over a hedge behind a shop building; the graves start on the far side of the hedge"}
+  - {county: clackamas, tlid: "32E05BC05300", answer: clear, why: "the outline is 7 ft over the lot line at a footpath; no graves on this side"}
+  - {county: clackamas, tlid: "32E05CA00100", answer: clear, why: "the outline is 10 ft over a tree row and a parking drive; no graves on this side"}
+  - {county: washington, tlid: "1N4350000100", answer: clear, why: "the outline is 10 ft over a tree row; the cemetery's own drive runs between it and the graves"}

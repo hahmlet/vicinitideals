@@ -272,9 +272,11 @@ def test_the_bridge_caps_no_other_zone_and_no_unmeasured_lot(trusted) -> None:
     assert blank.facts.lot_width_cap_ft is None
 
 
-def test_the_bridge_does_not_measure_rm_lots_so(trusted) -> None:
+def test_the_bridge_measures_rm_lots_at_the_midpoints(trusted) -> None:
+    """PCC 33.930.100.B, not the rectangle (FOLLOWUPS 328,
+    :mod:`flats.geom.any_front_width`): a floor, with nothing said of the most."""
     lot = lot_from_row(_row("RM1", 60, 110, float("nan")), trusted.rules.layers)
-    assert lot.facts.lot_width_bounds is None
+    assert lot.facts.lot_width_bounds == (pytest.approx(60.0, abs=0.1), math.inf)
 
 
 # --- the planted strip, per line ---------------------------------------------

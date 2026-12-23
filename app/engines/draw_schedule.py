@@ -64,6 +64,14 @@ class UseLineItem:
     milestone_key: str   # cost is incurred at/after this milestone
     spread_months: int = 1  # fallback: distribute evenly across this many months
     spread_to_date: datetime | None = None  # if set, use day-level spreading from milestone.date to this date
+    # True for a reserve kept in the bank (the Operating Reserve, raised at
+    # closing in Sources & Uses): the cash balance counts it as held from the
+    # first draw, so the operating floor it sets is met by the reserve itself
+    # (FOLLOWUPS 341). Draws and the Uses paid each month are unchanged (the
+    # bank-account proof reads those and counts the reserve as opening cash
+    # itself). Ignored when a lone first loan's draw already carries the
+    # reserve floor as its buffer.
+    held: bool = False
 
 
 @dataclass
@@ -194,9 +202,10 @@ class MonthlyCashFlow:
     uses_paid: Decimal          # costs paid out this month
     interest_paid: Decimal      # interest on outstanding balance
     net: Decimal                # draw_received - uses_paid - interest_paid
-    cash_balance: Decimal       # cumulative running balance
+    cash_balance: Decimal       # cumulative running balance (+ reserve_held)
     required_reserve: Decimal   # floor that applies this month
     is_violation: bool          # True if cash_balance < required_reserve
+    reserve_held: Decimal = Decimal("0")  # held reserves in cash_balance (UseLineItem.held)
 
 
 @dataclass
@@ -353,9 +362,15 @@ class DrawScheduleCalculator:
         # 6. Sort chronologically
         all_events.sort(key=lambda e: (e.draw_date, e.source_key))
 
-        # 7. Month-by-month cash simulation + reserve check
+        # 7. Month-by-month cash simulation + reserve check. Without a
+        #    buffer from a lone first loan, held reserves are the cash that
+        #    keeps the floor.
+        _debt = [s for s in self.inputs.sources if not s.single_draw]
+        buffer_drawn = bool(_debt) and not _debt[0].funds_alongside and initial_reserve > 0
+        held = Decimal("0") if buffer_drawn else sum(
+            (u.total_amount for u in self.inputs.uses if u.held), Decimal("0"))
         monthly_cash_flows, violations = self._simulate_cash_balance(
-            all_events, monthly_uses
+            all_events, monthly_uses, held=held,
         )
 
         # 8. Aggregate summaries
@@ -712,6 +727,7 @@ class DrawScheduleCalculator:
         self,
         events: list[DrawEvent],
         monthly_uses: dict[datetime, Decimal],
+        held: Decimal = Decimal("0"),
     ) -> tuple[list[MonthlyCashFlow], list[BalanceViolation]]:
         """
         Simulate cash balance month by month from first milestone to last.
@@ -723,7 +739,8 @@ class DrawScheduleCalculator:
         seeds cash at the first draw month. When monthly_operating is
         provided, post-CO months also add operating income and subtract
         opex + perm DS — the bank-account proof window Close →
-        Stabilization Start.
+        Stabilization Start. ``held`` (reserves kept in the bank) is in the
+        balance from the first draw; it is not a draw or a Use paid.
         """
         if not self.inputs.milestones:
             return [], []
@@ -792,6 +809,8 @@ class DrawScheduleCalculator:
 
             net = draw_received + op_income - uses_paid - op_outflow
             cash_balance += net
+            reserve_held = held if month >= first_draw_date else Decimal("0")
+            balance = cash_balance + reserve_held
 
             # Reserve floor — only enforced once the first source starts drawing
             if month < first_draw_date:
@@ -803,7 +822,7 @@ class DrawScheduleCalculator:
             else:
                 phase = "construction"
                 required_reserve = config.min_reserve_construction
-            is_violation = cash_balance < required_reserve
+            is_violation = balance < required_reserve
 
             flow = MonthlyCashFlow(
                 date=month,
@@ -811,18 +830,19 @@ class DrawScheduleCalculator:
                 uses_paid=uses_paid + op_outflow,
                 interest_paid=interest_paid,
                 net=net,
-                cash_balance=cash_balance,
+                cash_balance=balance,
                 required_reserve=required_reserve,
                 is_violation=is_violation,
+                reserve_held=reserve_held,
             )
             monthly_flows.append(flow)
 
             if is_violation:
                 violations.append(BalanceViolation(
                     date=month,
-                    cash_balance=cash_balance,
+                    cash_balance=balance,
                     required_reserve=required_reserve,
-                    shortfall=required_reserve - cash_balance,
+                    shortfall=required_reserve - balance,
                     phase=phase,
                 ))
 

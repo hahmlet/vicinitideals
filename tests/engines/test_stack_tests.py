@@ -235,7 +235,8 @@ async def test_the_checks_are_an_output_and_move_nothing(session: AsyncSession) 
     assert out["dscr_ok"] is (noi >= D(out["scheduled_payment"]) * D("1.10"))
     # Value: that NOI at the deal's 5.5% cap rate (no appraisal typed).
     assert out["value_basis"] == "cap_rate"
-    assert abs(D(out["value"]) - noi / D("0.055")) <= 1
+    # (Both are whole dollars: the NOI rounded, then divided by 5.5%.)
+    assert abs(D(out["value"]) - noi / D("0.055")) <= D("0.5") / D("0.055") + 1
     assert out["ltv_ok"] is (D("900000") <= D(out["value"]))
     assert out["passes"] is (out["taxable_ok"] and out["dscr_ok"] and out["ltv_ok"])
 

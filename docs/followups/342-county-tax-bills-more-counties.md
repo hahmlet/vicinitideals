@@ -1,3 +1,0 @@
-# 342 — County tax bills: Lane, Marion, Jackson
-
-[Claude] The OM intake fills a property's actual yearly tax bill from county records when the OM prints no tax (app/services/om_county_facts.py; Steph 12-23: county figures only fill what the OM leaves out). Built: Multnomah, Washington, Clackamas, Deschutes, Yamhill, Josephine. Found but not built: **Lane** (bill text extracts out of order), **Marion** (multi-step form session), **Jackson** (bill is a loose column of numbers). No usable source: Linn, Benton, Polk, Douglas, Clatsop, Lincoln (full browser / blocks scripts / human check). Benton publishes levy rates by tax code area as a PDF — a clearly labelled estimate is possible later; never pass an estimate off as the bill. Tests use recorded pages only.

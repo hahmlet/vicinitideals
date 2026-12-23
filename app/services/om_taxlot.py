@@ -60,6 +60,10 @@ METRO = ("Portland Maps regional taxlots (Multnomah, Washington, Clackamas)",
          "https://www.portlandmaps.com/arcgis/rest/services/Public/Taxlots/MapServer/0/query")
 LANE = ("Lane", "https://lcmaps.lanecounty.org/arcgis/rest/services/LaneCountyMaps/AddressParcel/MapServer/0/query")
 MARION = ("Marion", "https://gis.co.marion.or.us/arcgis/rest/services/Public/Parcels/MapServer/0/query")
+#: Marion County's own published copy of the same parcels (the one its
+#: assessor's map app reads; same fields, plus the tax account). Asked
+#: alongside the main server, which was down on 12-23.
+MARION_PARCELS = "https://services1.arcgis.com/sYGZnQPdJ0azuLyn/arcgis/rest/services/Parcels/FeatureServer/0/query"
 OWRD = ("OWRD tax lots",
         "https://gis.wrd.state.or.us/server/rest/services/tax/Tax_Lots_Public_View_WGS84/FeatureServer/2/query")
 
@@ -140,7 +144,11 @@ async def _lane(get: GetJson, key: str, _printed: str) -> list[str]:
 
 
 async def _marion(get: GetJson, key: str, _printed: str) -> list[str]:
-    rows = _rows(await get(MARION[1], _params(marion_where(key), "SITUS,SITUSCSZ")))
+    params = _params(marion_where(key), "SITUS,SITUSCSZ")
+    main, copy = await asyncio.gather(get(MARION[1], params), get(MARION_PARCELS, params),
+                                      return_exceptions=True)
+    # The main server's answer when it gives one, else the county's copy.
+    rows = next((r for r in (_rows(x) for x in (main, copy) if isinstance(x, dict)) if r), [])
     return [f"{r['SITUS']}, {r.get('SITUSCSZ') or ''}".strip(", ")
             for r in rows if str(r.get("SITUS") or "").strip()]
 
