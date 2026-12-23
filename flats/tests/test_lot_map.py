@@ -97,6 +97,9 @@ def test_only_a_green_lot_is_held_and_nothing_else_on_it_moves():
     flag, = json.loads(row["flags"])
     assert flag["code"] == "LOT-OUTLINE-CHANGED" and "2026-11-14" in json.dumps(flag)
     pd.testing.assert_frame_equal(got.iloc[1:], frame.iloc[1:], check_dtype=False)
+    # Two counties share a number and nobody said which this is: either's change holds it.
+    del county["B  -1"]
+    assert lot_map.held(frame, readings, county, "2026-11-14")[1] == {"A  -1": "cut", "B  -1": "gone"}
 
 
 def test_the_reading_is_written_and_read_back(tmp_path):

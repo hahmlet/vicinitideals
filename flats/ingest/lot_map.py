@@ -269,12 +269,14 @@ def run(s4: Path, map_: Path, out: Path, *, log: Any = print) -> dict[str, Any]:
 def held(frame: Any, readings: Mapping[tuple[str, str], dict[str, Any]],
          county_of: Mapping[str, str], map_date: str) -> tuple[Any, dict[str, str]]:
     """The assign ``frame`` with every GREEN row the reading holds held
-    (:func:`hold`), and the held lots with their kind."""
+    (:func:`hold`), and the held lots with their kind. A lot whose county is
+    not told apart is held on any county's lot of its number."""
     lots: dict[str, str] = {}
+    anywhere = {t: r for (_, t), r in readings.items() if r["kind"] in HELD}
     at: dict[Any, dict[str, Any]] = {}
     for i in frame.index[frame["colour"] == "green"]:
         tlid = str(frame.at[i, "TLID"]).rstrip()
-        got = readings.get((county_of.get(tlid, ""), tlid))
+        got = readings.get((county_of[tlid], tlid)) if tlid in county_of else anywhere.get(tlid)
         if got is not None and got["kind"] in HELD:
             at[i] = hold({c: frame.at[i, c] for c in HOLD_COLUMNS}, got, map_date)
             lots[tlid] = got["kind"]
