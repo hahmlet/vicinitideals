@@ -18624,20 +18624,14 @@ def frontage_placed(
     waited = s.cap_first is not None
     s = cap_settled(s, policy=policy, relief=relief)
     facts = kept_facts(s)
-    missed = not waited and (
-        _frontage_missed(s.signed)
-        or (
-            _frontage_missed(s.signed, CheckVerdict.tolerated)
-            and not _one_front_yard(getattr(s, "street_edges", None) or s.lot.edges, s.rules)
-        )
-    )
+    missed = not waited and _frontage_missed(s.signed)
     if facts != s.facts:
         s = _rescreened(s, facts, policy=policy, relief=relief)
-    # A plan already over the cap where the fit first put it, or unanswered
-    # there, had its tries (:func:`_screen_aisle`): no search is run for it
-    # again. Of a one-street front yard's, unanswered is only what a later
-    # step might have done (:func:`parking_frontage`). One that waited for
-    # its drawing (:func:`cap_deferred`) has had none.
+    # A plan already over the cap where the fit first put it had its tries
+    # (:func:`_screen_aisle`): no search is run for it again. One the
+    # measuring could not settle there had none and is looked for here
+    # (FOLLOWUPS 346), as is one that waited for its drawing
+    # (:func:`cap_deferred`).
     if fitter is None or missed or _frontage_clear(s, s.drawing or {}):
         return s
     # Only a plan the cap alone holds: another spot opens nothing else. One
@@ -18656,7 +18650,7 @@ def frontage_placed(
 
         return stood_elsewhere(
             s, lot, fitter, terrain, keep, rules=rules, policy=policy, relief=relief,
-            step_deg=step_deg, roads=roads,
+            step_deg=step_deg, roads=roads, side_fed=True,
         )
 
     moved = stands(_frontage_clear)
