@@ -3037,7 +3037,7 @@ _REASON_WORDS = {
     "COURT_WIDTH_UNMEASURED": "the fit was searched without the parking court's width",
     "STREET_RANK_UNKNOWN": "closer look: the lot's parking works off only one of its two streets, and a street has no class on file, so it is not known the street that works is the quieter one the code sends the driveway to",
     "THROUGH_ACCESS_BACK_STREET": "closer look: the lot has a street at each end, and the city sends the driveway to the quieter one, which is the street behind the building (or a street has no class on file); parking entered from the back street was not drawn",
-    "STREET_UNCONFIRMED": "one of the lot's streets may only be a private drive, or lies behind a strip of land someone else owns, and the lot could not be checked without it",
+    "STREET_UNCONFIRMED": "one of the lot's streets may only be a private drive, or lies behind a strip of land someone else owns, and the lot's answer rests on it",
     "ROAD_RIGHT_ASSUMED": "note: the only street is a private road over a neighbour's land or across the lot; the right to use it is assumed (Steph 2026-12-05) for the title report to confirm, and its paving is not known",
     "DRIVEWAY_SPACING_BLOCKED": "every street the lot fronts is one where the city keeps a new driveway farther from corners or other driveways than the lot allows, so a new driveway needs the city's (or ODOT's) agreement; worth a call about access",
     "DRIVEWAY_SPACING_UNREAD": "the city keeps new driveways a set distance from corners by street type, and the street types or corners here could not be read to show the driveway clears",

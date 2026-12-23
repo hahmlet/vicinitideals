@@ -3719,7 +3719,7 @@ def lot_from_row(
         # A street line only a drive makes, with no reading of the lot
         # without it to screen, or none with a street left (FOLLOWUPS 4).
         # Every street line behind another owner's strip: as doubtful a street.
-        street_unconfirmed=unconfirmed or _is_true(row.get(strip_lines.NO_STREET)),
+        street_unconfirmed=unconfirmed or _is_true(row.get(strip_lines.UNSURE)),
         # The private road is the only street, its right of use assumed
         # (Steph 2026-12-05): a note for the title report.
         road_right_assumed=right_assumed,

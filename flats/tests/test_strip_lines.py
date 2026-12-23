@@ -39,7 +39,7 @@ def test_only_the_named_lot_is_read_again():
     assert got["tier"].tolist() == ["A", "B", "B"]
     assert got["frontage_ft"].tolist() == [100.0, 200.0, 200.0]
     assert got["edges_json"].tolist() == [NEW, OLD, OLD]
-    assert got["zone"].tolist() == ["R5"] * 3 and sl.NO_STREET not in got.columns
+    assert got["zone"].tolist() == ["R5"] * 3 and sl.UNSURE not in got.columns
 
 
 def test_a_reading_of_other_lot_lines_is_not_used():
@@ -50,11 +50,11 @@ def test_a_reading_of_other_lot_lines_is_not_used():
 
 def test_a_lot_with_no_street_left_is_marked_not_rewritten():
     got = sl.apply(_frame(), _reading("1N1E15AC  -07900", None))
-    assert got[sl.NO_STREET].tolist() == [False, True, False]
+    assert got[sl.UNSURE].tolist() == [False, True, False]
     assert got["edges_json"].tolist() == [OLD] * 3
     lot = row()
     assert not lot_from_row(lot).facts.street_unconfirmed
-    assert lot_from_row({**lot, sl.NO_STREET: True}).facts.street_unconfirmed
+    assert lot_from_row({**lot, sl.UNSURE: True}).facts.street_unconfirmed
 
 
 def test_build_writes_what_changed_and_only_that():
@@ -74,6 +74,18 @@ def test_a_strip_the_lots_owner_holds_is_in_nobodys_way():
     got = sl.build(old, new, {"1N1E15AC  -07700": ["S1"], "1N1E15AC  -07900": ["S1", "S2"]},
                    {"1N1E15AC  -07700": ["S1"], "1N1E15AC  -07900": ["S1"]})
     assert [r["tlid"] for r in got] == ["1N1E15AC  -07900"]
+
+
+def test_a_lot_the_strip_would_turn_green_or_red_is_held_instead():
+    """A side line sets a smaller yard than a street line, and a strip's
+    owner can let the lot across: GREEN or RED only where both readings say so."""
+    before = pd.DataFrame({"TLID": ["A", "A", "B", "C", "D", "E"], "colour": ["red", "yellow", "yellow", "green", "red", "green"]})
+    after = pd.DataFrame({"TLID": ["A", "A", "B", "C", "D", "E"], "colour": ["red", "green", "red", "yellow", "yellow", "green"]})
+    assert sl.split(before, after) == {"A", "B"}
+    old = _frame()
+    new = old.assign(edges_json=[NEW, NEW, OLD])
+    got = sl.build(old, new, {}, unsure={"1N1E15AC  -07700"})
+    assert [r["columns"] is None for r in got] == [True, False]
 
 
 def test_the_readings_on_file_only_take_street_away():
