@@ -188,12 +188,11 @@ class ClassSpec:
     #: both agree" (rulings.yaml 2026-12-07-untyped-street-both-agree). A
     #: typed line beside it, or a map with no :attr:`unlisted`, reads as before.
     untyped: frozenset[str] = frozenset()
-    #: Values (verbatim) with which the map says a line has no traffic class
-    #: at all, being no street: Portland's "N/A", on its railroads and paths.
-    #: Such a line lying on a street says nothing of the street's class, so
-    #: it is passed over where the map's own line of the street's name gives
-    #: one (:func:`_drawn_rank`); anywhere else it leaves the street unread.
-    no_class: frozenset[str] = frozenset()
+    #: ``(name field, words)``: a line the map gives no rank whose name holds
+    #: one of the words is a railroad or a path, not a street, and is left
+    #: out, so that one drawn along a street does not leave the street unread
+    #: (Portland's TSP draws its railroads and trails as "N/A" lines).
+    not_a_street: tuple[str, frozenset[str]] | None = None
 
 
 #: The rank of a street a city's TSP map calls private (Tigard's PRIVATE):
@@ -457,7 +456,7 @@ CLASS_MAPS: dict[str, ClassSpec] = {
         rank={"LS": 0, "TA": 1, "NC": 1, "DC": 2, "MCT": 3, "RT": 4, "RTMCT": 4},
         # The rail tunnel under N Dana Ave, the I-205 path beside SE 92nd Ave
         # (FOLLOWUPS 327).
-        no_class=frozenset({"N/A"}),
+        not_a_street=("StreetName", frozenset({"RR", "UPRR", "RAILROAD", "LRT", "PATH", "TRAIL", "TRL"})),
     ),
     # Happy Valley 16.44.120.B.4.b.iv: "Lots and parcels with more than one
     # frontage shall access the street with the lowest street classification
@@ -879,9 +878,6 @@ class ClassMap:
     #: Per line, whether the map draws it with no type (:attr:`ClassSpec.
     #: untyped`); empty where none is.
     untyped: tuple[bool, ...] = ()
-    #: Per line, whether the map says it has no traffic class
-    #: (:attr:`ClassSpec.no_class`); empty where none is.
-    no_class: tuple[bool, ...] = ()
 
     def covers(self, layer_id: str | None) -> bool:
         return bool(layer_id) and any(layer_id == s or layer_id.startswith(f"{s}/") for s in self.serves)
@@ -911,7 +907,12 @@ def class_untyped(value: object, spec: ClassSpec) -> bool:
 
 
 def _kept(props: Mapping[str, Any], spec: ClassSpec) -> bool:
-    """Whether a line's ``props`` pass :attr:`ClassSpec.keep`."""
+    """Whether a line's ``props`` pass :attr:`ClassSpec.keep`, and it is not
+    a railroad or path (:attr:`ClassSpec.not_a_street`)."""
+    if spec.not_a_street is not None and class_rank(props.get(spec.field), spec) is None:
+        field, words = spec.not_a_street
+        if words & set(str(props.get(field) or "").upper().split()):
+            return False
     return all(str(props.get(f) or "").strip() in values for f, values in spec.keep.items())
 
 
@@ -985,7 +986,6 @@ def build(
     unlisted_osm: bool = True,
     through_access: bool = False,
     untyped: Sequence[bool] = (),
-    no_class: Sequence[bool] = (),
 ) -> ClassMap:
     """A class map from its parts (what :func:`load_class_maps` reads, and
     what a test draws). ``ranks`` defaults to none; ``osm`` is
@@ -1025,7 +1025,6 @@ def build(
         by_name=by_name,
         through_access=through_access,
         untyped=tuple(bool(untyped[i]) for i in keep) if any(untyped) else (),
-        no_class=tuple(bool(no_class[i]) for i in keep) if any(no_class) else (),
     )
 
 
@@ -1209,7 +1208,6 @@ def load_class_maps(
                 spec.unlisted_osm,
                 through_access=spec.through_access,
                 untyped=[class_untyped(p.get(spec.field), spec) for p in props],
-                no_class=[str(p.get(spec.field) or "").strip() in spec.no_class for p in props],
             )
         )
     return tuple(out)
@@ -1367,18 +1365,6 @@ def _rank_of(point: Any, own: float, s: int | None, lines: list[int], cmap: Clas
     return rank
 
 
-def _streets_own(s: int, lines: list[int], cmap: ClassMap) -> list[int]:
-    """``lines`` less those the map gives no traffic class
-    (:attr:`ClassSpec.no_class`) and another name than street ``s``, where a
-    line of the street's own name with a class is among them; else as they
-    are."""
-    name = street_key(cmap.streets.names[s])
-    own = [i for i in lines if name and street_key(cmap.lines.names[i]) == name]
-    if not any(cmap.ranks[i] is not None for i in own):
-        return lines
-    return [i for i in lines if not cmap.no_class[i] or i in own]
-
-
 def _drawn_rank(s: int | None, lines: list[int], cmap: ClassMap) -> tuple[int | None, bool]:
     """The rank at a point beside street ``s`` with the TSP ``lines`` on it,
     and whether it stands only if OpenStreetMap agrees (:func:`_osm_agrees`)."""
@@ -1387,9 +1373,6 @@ def _drawn_rank(s: int | None, lines: list[int], cmap: ClassMap) -> tuple[int | 
     # a typed line beside it keeps the lines as drawn.
     if lines and cmap.untyped and cmap.unlisted is not None and all(cmap.untyped[i] for i in lines):
         lines = []
-    # A railroad or path drawn along a street the map classes by name.
-    if s is not None and cmap.no_class and any(cmap.no_class[i] for i in lines):
-        lines = _streets_own(s, lines, cmap)
     if cmap.by_name:
         named = [cmap.ranks[i] for i in lines]
         if not named or None in named:

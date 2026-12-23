@@ -65,17 +65,13 @@ def rank_around(edge: Sequence[float], cmap: ClassMap) -> int | None:
     streets = cmap.streets.near(segment, AROUND_FT)
     if not streets or any(cmap.types[s] not in SURFACE_TYPES for s in streets):
         return None
-    drawn = [i for i in cmap.lines.near(segment, AROUND_FT) if not (cmap.no_class and cmap.no_class[i])]
-    ranks = {cmap.ranks[i] for i in drawn if not (cmap.untyped and cmap.untyped[i])}
-    typed = [i for i in drawn if not (cmap.untyped and cmap.untyped[i])]
+    typed = [i for i in cmap.lines.near(segment, AROUND_FT) if not (cmap.untyped and cmap.untyped[i])]
+    ranks = {cmap.ranks[i] for i in typed}
     for s in streets:
         line = cmap.streets.lines[s]
         for p in _points_on(line, segment):
             if any(cmap.lines.lines[i].distance(p) <= COINCIDE_FT for i in typed):
                 continue
-            # A line of no traffic class alone on the street: drawn, unclassed.
-            if cmap.no_class and any(cmap.no_class[i] for i in cmap.lines.near(p, COINCIDE_FT)):
-                return None
             if cmap.unlisted is None or cmap.types[s] not in RLIS_LOCAL:
                 return None
             if cmap.unlisted_osm and not _osm_agrees([p], _along(line, p), [s], cmap):

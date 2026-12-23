@@ -1180,10 +1180,11 @@ jurisdictions:
     # "All streets not classified as Arterial, Collector, or Neighborhood
     # Routes are classified as Local streets" (L64-L65). The code's row is
     # "Neighborhood/Local" (Table 16.46.30), so a Neighborhood Route is a
-    # local street here. A street the figure does not colour reads local
-    # only where Metro and OpenStreetMap both say so (`unlisted`, the
-    # standing quiet-street rule, as on Tualatin's classified-only map);
-    # any other is unread. OR 99E (the figure's Highway: the TSP leaves its
+    # local street here. A street the figure does not colour is Local by
+    # that same sentence (`unlisted_default`, as Portland's TSP is read;
+    # FOLLOWUPS 327, coordinator call 2026-12-22-canby-uncoloured-street-local)
+    # where Metro types it a public local street: the plan states the class,
+    # so OpenStreetMap is not asked; any other is unread. OR 99E (the figure's Highway: the TSP leaves its
     # class to the state, L7-L9) and a line the trace could not settle
     # (Undrawn) are unread.
     #
@@ -1217,6 +1218,10 @@ jurisdictions:
       Collector: collector
       Arterial: arterial
     unlisted: local
+    unlisted_default:
+      rank: 0
+      cite: Canby Transportation System Plan (May 2026), Local Street, all streets not classified as Arterial, Collector, or Neighborhood Routes are classified as Local streets
+      quote: or/clackamas/canby/tsp.functional-class.txt#L64-L65
     # COUNTY ROADS IN CANBY (coordinator 2026-12-05, FOLLOWUPS 247(c)). A
     # county road inside the city is still a right-of-way "under the
     # jurisdiction of Clackamas County", to which the Roadway Standards

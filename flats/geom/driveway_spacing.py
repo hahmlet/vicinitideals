@@ -1363,7 +1363,7 @@ def load_maps(sources: Path, rules: Mapping[str, SpacingRules] | None = None) ->
             specs[r.map] = replace(specs[r.map], unlisted=r.quiet_unlisted.rank)
         # The code's own class for every street it does not draw: Metro's
         # local type is enough (Portland's TSP, FOLLOWUPS 227).
-        if r.unlisted_default is not None and r.map in specs and specs[r.map].unlisted is None:
+        if r.unlisted_default is not None and r.map in specs and specs[r.map].unlisted in (None, r.unlisted_default.rank):
             specs[r.map] = replace(specs[r.map], unlisted=r.unlisted_default.rank, unlisted_osm=False)
     if not specs:
         return {}
