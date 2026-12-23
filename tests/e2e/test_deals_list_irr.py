@@ -1,4 +1,4 @@
-"""Deals list and portfolios show returns as stored (memo round 3, FOLLOWUPS 372).
+"""Deals list and portfolios show returns as stored (memo round 3, FOLLOWUPS 371).
 
 A deal with no equity in shows "No equity in", never 0.00%, and a small return
 is never multiplied by 100 (0.8% once showed as 80%). Looks only.
