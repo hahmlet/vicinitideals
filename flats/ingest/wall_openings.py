@@ -335,6 +335,11 @@ def stood_elsewhere(
     (:func:`flats.ingest.quadfit.drive_gap_kept`, a check only the end of the
     chain colours) is taken only where no other is, whatever ``keep`` asks
     (FOLLOWUPS 319)."""
+    from flats.ingest import drive_elsewhere
+
+    # Inside the drive's own search, no step stands the plan where its drive
+    # does not stand (FOLLOWUPS 318); elsewhere ``keep`` as it came.
+    keep = drive_elsewhere.keeping(keep, s, lot)
     passes = ((False, False), (False, True), (True, True)) if court_anywhere else ((False, False),)
     if (across or sweep) and not court_anywhere:
         passes = ((False, False), (False, True))

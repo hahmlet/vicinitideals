@@ -295,6 +295,17 @@ class Runs(Rows):
         """Buildable cells in each row of one grid."""
         return np.maximum(-(self.x[0].astype(np.int64) + self.x[1]), 0)
 
+    def turned(self) -> "Runs":
+        """One grid read half a turn round: the last row first, each from its
+        far end."""
+        first, past = self.x[0, ::-1], -self.x[1, ::-1]
+        full = first < past
+        return Runs(np.where(full, np.stack((self.cols - past, first - self.cols)), self._none()), self.cols)
+
+    def _none(self) -> np.ndarray:
+        """An empty row, as this grid holds one."""
+        return np.array([[FAR], [0]], dtype=self.x.dtype)
+
     def bits(self) -> "Bits":
         """One grid, held the other way."""
         return Bits(_span_bits(self.x[0], -self.x[1], _words(self.cols)), self.cols)
@@ -359,6 +370,10 @@ class Bits(Rows):
         if not len(left):
             return _NONE
         return _most(x, left, beat + 1, lambda y, n: y & _on(y, n), self._held, self.cols)
+
+    def turned(self) -> "Bits":
+        """One grid read half a turn round (:meth:`Runs.turned`)."""
+        return Bits.of(Starts(self.x, True).mask(self.cols)[::-1, ::-1])
 
     def bits(self) -> "Bits":
         return self
