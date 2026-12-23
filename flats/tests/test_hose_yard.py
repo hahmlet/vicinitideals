@@ -72,7 +72,8 @@ def test_a_code_that_speaks_for_itself_is_read_as_before() -> None:
 def test_a_plan_already_standing_there_trades_nothing() -> None:
     s = _screened(FRONT_YARD, ONE_STREET, BUILDING, BESIDE)
     yard = _yard(FRONT_YARD)
-    assert not yard.refuses(s, _drawn(BESIDE)) and not yard.passed_over
+    for court in (BESIDE, AHEAD):
+        assert not yard.refuses(s, _drawn(court)) and not yard.passed_over
 
 
 def test_the_hose_search_marks_the_plan_it_answers(corpus, policies, monkeypatch) -> None:  # noqa: F811

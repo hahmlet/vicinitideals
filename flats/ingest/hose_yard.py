@@ -47,15 +47,13 @@ class Yard:
     def refuses(self, s: Any, drawn: Any) -> bool:
         """Whether ``drawn`` stands its court in a yard ``s``'s own drawing
         keeps it out of."""
-        if not self.silent:
-            return self.stands_in(s, drawn) and not self.stands_in(s)
-        narrow = self.stands_in(s, drawn, full_width=False) and not self.stands_in(s, full_width=False)
-        if narrow or not self.full_width:
-            return narrow
-        wide = self.stands_in(s, drawn) and not self.stands_in(s)
-        if wide and not self.passed_over:
+        if self.silent and not self.full_width:
+            return self.stands_in(s, drawn, full_width=False) and not self.stands_in(s, full_width=False)
+        if not self.stands_in(s, drawn) or self.stands_in(s):
+            return False
+        if self.silent and not self.passed_over and not self.stands_in(s, drawn, full_width=False):
             self.passed_over = self.reached(drawn)
-        return wide
+        return True
 
     def marked(self, s: Any) -> Any:
         """``s``, noted where a spot was passed over."""
