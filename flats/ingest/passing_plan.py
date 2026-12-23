@@ -237,8 +237,10 @@ def passes_outright(s: Any, first: Any) -> bool:
     check: the signed reading GREEN outright
     (:func:`flats.ingest.foundation_cap._clean_green`), its steps with room,
     and the other reading no worse than ``first``'s with nothing held but
-    what ``first``'s held besides its spot (the rules not yet signed)."""
-    if fc.stair_hits(s) or not fc._clean_green(s.signed):
+    what ``first``'s held besides its spot (the rules not yet signed). A plan
+    whose court is unmet (:attr:`flats.ingest.quadfit.Screened.court_unmet`)
+    does not."""
+    if fc.stair_hits(s) or getattr(s, "court_unmet", False) or not fc._clean_green(s.signed):
         return False
     x, before = s.screening, first.screening
     if fc._red(x) or x.binds or fc._rank(x) > fc._rank(before):

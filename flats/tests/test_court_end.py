@@ -220,7 +220,10 @@ def test_a_red_or_yellow_plan_is_left_as_it_is(corpus, policies) -> None:  # noq
             return dataclasses.replace(x, triage=triage)
 
         held = dataclasses.replace(s, screening=to(s.screening), signed=to(s.signed))
-        assert court_end_checked(held) is held
+        got = court_end_checked(held)
+        assert (got.screening, got.signed) == (held.screening, held.signed)
+        # Shown GREEN on the map past its triage: marked, never held (348).
+        assert got.court_unmet
 
 
 def test_the_reason_has_words() -> None:

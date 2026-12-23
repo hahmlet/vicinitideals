@@ -19,6 +19,7 @@ import pytest
 
 from flats.ingest import foundation_cap as fc
 from flats.ingest import passing_plan as pp
+from flats.ingest import quadfit as q
 from flats.score import flags as flag_plan
 from flats.score.flags import Colour
 from flats.score.screen import CLOSER_LOOK_MIN_DENSITY, FACT_UNOBSERVED, Triage
@@ -119,3 +120,29 @@ def test_a_door_near_the_cap_is_searched_and_won_past_the_note(green) -> None:  
     assert not pp.may_clear(_with(green, DENSITY))  # GREEN already
     for alt in (_with(there, _fact()), _held(there, fc.NEAR_FLAG), _loud(there)):
         assert pp.passing_spot(first, again=_moving(alt), cap=lambda x: x) is first
+
+
+def test_a_moved_plan_whose_court_is_unmet_clears_nothing(green, monkeypatch) -> None:  # noqa: F811
+    """1N1E22DB  -00500: the moved plan's court is fed off a rear alley 105 ft
+    behind it. The check that holds that asks a GREEN triage only, and the
+    note keeps the triage from it."""
+    unmet = dataclasses.replace(_with(green, DENSITY), court_unmet=True)
+    out, _ = _loop(monkeypatch, _with(_yellow(green), DENSITY), lambda d: unmet)
+    assert out.signed.colour is Colour.yellow and fc.STAIR_MOVED in out.signed.reasons
+    first = _with(_held(green, fc.NEAR_FLAG), DENSITY)
+    there = dataclasses.replace(unmet, drawing=THERE)
+    assert pp.passing_spot(first, again=_moving(there), cap=lambda x: x) is first
+
+
+def test_a_plan_green_past_a_note_is_marked_where_its_court_is_unmet(green, monkeypatch) -> None:  # noqa: F811
+    note = _with(green, DENSITY)
+    monkeypatch.setattr(q, "court_end_source", lambda s: "fed off the rear alley; 0.0 ft")
+    got = q.court_end_checked(note)
+    assert got.court_unmet and got.signed == note.signed and got.screening == note.screening
+    held = q.court_end_checked(green)
+    assert held.signed.colour is Colour.yellow  # a GREEN triage is held, as before
+    monkeypatch.setattr(q, "court_end_source", lambda s: None)
+    assert q.court_end_checked(note) is note
+    ell = dataclasses.replace(note, fit=dataclasses.replace(note.fit, court_across_ft=40.0))
+    assert q.l_court_checked(ell).court_unmet and q.l_court_checked(ell).signed == note.signed
+    assert q.l_court_checked(note) is note

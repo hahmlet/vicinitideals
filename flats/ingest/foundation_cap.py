@@ -1328,7 +1328,9 @@ def reconciled(first: Any, alt: Any) -> Any:
             return before
         if any(f.code == STAIR_MOVED_FLAG for f in x.flags):
             return x
-        if _cleared_by_move(x, before):
+        # Not where the new plan's court is unmet (:attr:`flats.ingest.quadfit.
+        # Screened.court_unmet`): a note kept its own hold from being read.
+        if not getattr(alt, "court_unmet", False) and _cleared_by_move(x, before):
             return x
         same = _rank(x) == _rank(before)
         # Same colour on what it is held on: nothing to attribute. A GREEN on

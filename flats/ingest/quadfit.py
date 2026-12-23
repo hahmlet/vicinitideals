@@ -6075,6 +6075,12 @@ class Screened:
     #: to slide would give it (FOLLOWUPS 319): searched once more for a spot
     #: that keeps the gap and its doors (:mod:`flats.ingest.passing_plan`).
     gap_undrawn: bool = False
+    #: Whether this plan, shown GREEN, has a court whose end meets nothing it
+    #: is fed from, or an L court not drawn (:func:`court_end_checked`,
+    #: :func:`l_court_checked`). Those hold a GREEN triage only; a plan GREEN
+    #: on the map past a note is never held by them, so it clears no hold of
+    #: another placement (FOLLOWUPS 348).
+    court_unmet: bool = False
     #: The parking's share and run of a street frontage where the fit first
     #: put a one-street lot's plan over the zone's cap (:func:`cap_deferred`), the check
     #: waiting for the drawing kept (:func:`cap_settled`); None on every
@@ -9478,11 +9484,15 @@ def court_end_checked(s: Screened) -> Screened:
     with ACCESS-COURT-END, never RED: a lane from the front, a shared drive
     or the court stood elsewhere may still answer it. A plan that shows no
     court to measure is held too -- nothing showed the court reaching
-    anything. Never moves a lot toward GREEN."""
-    if s.screening.triage is not Triage.green and s.signed.triage is not Triage.green:
+    anything. Never moves a lot toward GREEN.
+
+    A plan GREEN on the map only, its triage short of green for a note, is
+    read too and marked (:attr:`Screened.court_unmet`), its colour as it was:
+    the mark keeps it from clearing another placement's hold (FOLLOWUPS 348)."""
+    if not _shown_green(s):
         return s
     source = court_end_source(s)
-    return s if source is None else court_end_held(s, source)
+    return s if source is None else court_end_held(dataclasses.replace(s, court_unmet=True), source)
 
 
 def court_end_source(s: Screened) -> str | None:
@@ -9596,13 +9606,14 @@ def l_court_checked(s: Screened) -> Screened:
     drawn. A plan that shows no fitting L court (no drawing, one that did
     not fit, no court, or a court not drawn as an L) has had none of that
     measured, so a GREEN on it is YELLOW with PLAN-L-COURT-UNDRAWN. Never
-    moves a lot toward GREEN; a rectangle's plan is never asked."""
-    if s.fit is None or s.fit.court_across_ft is None:
-        return s
-    if s.screening.triage is not Triage.green and s.signed.triage is not Triage.green:
+    moves a lot toward GREEN; a rectangle's plan is never asked. A plan GREEN
+    on the map only is marked (:attr:`Screened.court_unmet`), as
+    :func:`court_end_checked` does."""
+    if s.fit is None or s.fit.court_across_ft is None or not _shown_green(s):
         return s
     if l_court_drawn(s.drawing):
         return s
+    s = dataclasses.replace(s, court_unmet=True)
     flag = flag_plan.Flag(
         L_COURT_UNDRAWN,
         flag_plan.LOT,
