@@ -191,9 +191,12 @@ from app.engines.cashflow_compile import (
     _coerce_milestone_date,
     _eligible_retirers,
     _growth_factor,
+    _growth_months,
     _is_expense_line_active,
     _is_stream_active,
     _loan_pre_op_months,
+    _loan_fund_abs_month,
+    _closing_months,
     _loan_start_abs_month,
     _manifest_unit_count,
     _milestone_dates_from_orm,
@@ -677,7 +680,8 @@ async def _compute_project_cashflow(
         else:
             _no_tax_warning = (
                 f"No property tax exemption program is known in {_place}, so the deal pays its "
-                "property tax even though a loan says the exemption reaches back to closing"
+                "property tax and holds no tax escrow, even though a loan says the exemption reaches "
+                "back to closing"
                 + (f" (programs known: {', '.join(_known)})." if _known else ".")
             )
 
@@ -850,8 +854,10 @@ async def _compute_project_cashflow(
     await _write_reserve_fund_lines(session, capital_modules, use_lines, project.id, phases)
     # A tax escrow raised with a loan until the tax exemption is granted
     # (FOLLOWUPS 285). Its size does not follow the loan's, so once is enough.
+    # Where no known program covers the city the deal is charged its tax
+    # and raises no tax escrow at all (FOLLOWUPS 324 ruling 6, Steph 12-22).
     await _write_tax_escrow_lines(session, capital_modules, use_lines, project.id, own_tax=_own_tax,
-                                  warning=_no_tax_warning)
+                                  charged=_no_tax_warning is not None)
     # A converting loan's fees for its pre-funded months, a cost at closing
     # (FOLLOWUPS 285 area 10). Written again once the loans are sized.
     await _write_prefunded_fee_lines(session, capital_modules, use_lines, project.id, phases)
@@ -1248,8 +1254,9 @@ async def _compute_project_cashflow(
                     _pp_rate = _pp_src.get("interest_rate_pct") or _pp_carry.get("io_rate_pct")
                     _pp_amort = int(_pp_src.get("amort_term_years") or 30)
                     _pp_io = int((_pp_carry.get("io_period_months") or 0))
-                    # months active = total hold period
-                    _pp_months = sum(p.months for p in phases if p.period_type != PeriodType.exit)
+                    # Months paid by the sale: every month, the sale month
+                    # included (it operates and pays; FOLLOWUPS 324 ruling 2).
+                    _pp_months = sum(p.months for p in phases)
                     _pp_bal = _custom_payment_balance(
                         _pp_cm, phases, _pp_months - _loan_start_abs_month(_pp_cm, phases)
                     )
@@ -1360,10 +1367,9 @@ async def _compute_project_cashflow(
             # is seeded, its balance earns the input rate, paid into the
             # month's cash flow (a bond DSRF's earnings credited against debt
             # service). Not NOI and not debt service, so DSCR is untouched.
-            if (
-                _or_earn_rate > ZERO and _operating_reserve_seeded
-                and phase.period_type != PeriodType.exit
-            ):
+            # The sale month is the hold's last month and earns too
+            # (FOLLOWUPS 324 ruling 2).
+            if _or_earn_rate > ZERO and _operating_reserve_seeded:
                 _res_bal = min(max(cumulative_cash_flow, ZERO), _op_reserve_amount)
                 _res_earn = _q(_res_bal * _or_earn_rate / HUNDRED / Decimal("12"))
                 if _res_earn > ZERO:
@@ -1582,6 +1588,8 @@ async def _compute_project_cashflow(
             revenue=[_to_decimal(r.effective_gross_income) for r in cash_flow_rows],
             # Taken off each positive month as the waterfall does (250 leftover 4).
             am_fee_pct=_to_decimal(getattr(inputs, "asset_mgmt_fee_pct", None) or 0),
+            closing_index=(0 if cash_flow_rows and cash_flow_rows[0].period_type == PeriodType.acquisition
+                           else None),
         )
     )
 
@@ -3499,9 +3507,13 @@ def _pays_no_property_tax(capital_modules: list) -> bool:
 
 
 async def _write_tax_escrow_lines(session: AsyncSession, capital_modules: list, use_lines: list, project_id,
-                                  own_tax: Decimal = ZERO, warning: str | None = None) -> None:
+                                  own_tax: Decimal = ZERO, charged: bool = False) -> None:
     """Create, update or remove each loan's "<loan> — Tax Escrow" cost line
-    (paid in at the loan's start, so the financing is sized to raise it)."""
+    (paid in at the loan's start, so the financing is sized to raise it).
+    ``charged``: the deal pays its property tax although a loan says the
+    exemption reaches back to closing (no known program in its city): such
+    a loan's escrow, held for an exemption that is not coming, is not raised
+    (FOLLOWUPS 324 ruling 6, Steph 12-22)."""
     if not project_id:
         return
     live = {getattr(m, "id", None) for m in capital_modules if _is_debt_cm(m)}
@@ -3526,6 +3538,9 @@ async def _write_tax_escrow_lines(session: AsyncSession, capital_modules: list, 
             continue
         mid = getattr(m, "id", None)
         amount = _tax_escrow_amount(m, use_lines, shares.get(mid, ONE), own_tax)
+        _escrow = _read_tax_escrow(getattr(m, "source", None) or {})
+        if charged and _escrow is not None and _escrow.no_tax:
+            amount = ZERO
         existing = next((ul for ul in use_lines if _is_tax_escrow_row(ul, mid)), None)
         if amount <= ZERO:
             if existing is not None:
@@ -3536,8 +3551,7 @@ async def _write_tax_escrow_lines(session: AsyncSession, capital_modules: list, 
         phase = _APS_TO_USE_PHASE.get(str(getattr(m, "active_phase_start", None) or ""), "acquisition")
         from_ms = getattr(m, "active_from_milestone_id", None)
         notes = (f"{_TAX_ESCROW_NOTE}: paid in at the loan's start and handed back when the exemption "
-                 "is granted (at the latest when the loan is paid off). Change it on the loan."
-                 + (f" {warning}" if warning else ""))
+                 "is granted (at the latest when the loan is paid off). Change it on the loan.")
         if existing is not None:
             # A split that followed the loan's shares as they moved asks for
             # another pass (a new line is written before sizing: no need).
@@ -3585,7 +3599,7 @@ def _release_tax_escrows(
         escrow = _read_tax_escrow(getattr(m, "source", None))
         row = _payoff_row(m, capital_modules, cash_flow_rows, phases)
         if escrow is not None and escrow.released_month is not None:
-            at = _loan_start_abs_month(m, phases) + escrow.released_month
+            at = _loan_fund_abs_month(m, phases) + escrow.released_month
             granted = next((r for r in cash_flow_rows if r.period >= at), row)
             if granted.period < row.period:
                 row = granted
@@ -3823,7 +3837,10 @@ def _release_cap_escrows(
             (_to_decimal(li.net_amount) for li in line_item_rows
              if li.label == label and li.period <= row.period), ZERO,
         ) + _prefunded_fee_amount(m, phases, only_label=_VR_ESCROW_LABEL)
-        loan_months = row.period - _loan_start_abs_month(m, phases)
+        # Paid off at the sale, the loan runs through the sale month, which
+        # pays (FOLLOWUPS 324 ruling 2): ten years are 120 loan months.
+        loan_months = (row.period - _loan_start_abs_month(m, phases)
+                       + (1 if row.period_type == PeriodType.exit else 0))
         renewals = terms.renewals_before(loan_months)
         caps_cost = _q(terms.replacement_cost(principal, loan_months))
         left = _q(paid_in - caps_cost)
@@ -4803,10 +4820,13 @@ def _loan_payoff_fractions(module, phases: list) -> tuple[Decimal, dict[str, flo
     principal = _to_decimal(src.get("amount"))
     if principal <= ZERO:
         return None
-    hold_months = sum(p.months for p in phases if p.period_type != PeriodType.exit)
+    # The sale month operates and pays (FOLLOWUPS 324 ruling 2): the sale
+    # repays the balance after that month's payment.
+    sale_at = sum(p.months for p in phases if p.period_type != PeriodType.exit)
+    hold_months = sum(p.months for p in phases)
     start_abs = _loan_start_abs_month(module, phases)
     months = max(0, hold_months - start_abs)
-    year_ends = range(12, hold_months, 12)
+    year_ends = range(12, sale_at, 12)
     if months == 0:
         return Decimal("1"), {str(p): 1.0 for p in year_ends}
     sched = _paid_schedule(module, phases, _build_milestone_month_map(phases), months, principal)
@@ -5337,7 +5357,7 @@ def _lender_noi_by_period(
         return noi_by_period
     monthly = adj / Decimal("12")
     rate = getattr(inputs, "expense_growth_rate_pct_annual", None)
-    return [n + monthly * _growth_factor(rate, p) for p, n in enumerate(noi_by_period)]
+    return [n + monthly * _growth_factor(rate, _growth_months(p)) for p, n in enumerate(noi_by_period)]
 
 
 def _loan_fees(module, *, permanent: bool = False) -> tuple:
@@ -5448,8 +5468,12 @@ def _all_loans_face(capital_modules: list, phases: list):
         if amount <= ZERO:
             continue
         end_rank = _resolve_active_end_rank(m, capital_modules)
+        # A loan repaid at the sale is outstanding through the sale month,
+        # which pays (FOLLOWUPS 324 ruling 2).
         end_abs = sum(
-            p.months for p in phases if _PERIOD_TYPE_RANK.get(p.period_type, 99) < end_rank
+            p.months for p in phases
+            if _PERIOD_TYPE_RANK.get(p.period_type, 99) < end_rank
+            or (end_rank >= _PERIOD_TYPE_RANK[PeriodType.exit] and p.period_type == PeriodType.exit)
         )
         windows.append((_loan_start_abs_month(m, phases), end_abs, amount))
 
@@ -5800,7 +5824,7 @@ def _write_refi_tests(
             first = len(noi_months) - 12
         noi = sum(noi_months[first:first + 12], ZERO)
         added_tax = (test.added_tax_annual or ZERO) * _growth_factor(
-            getattr(inputs, "expense_growth_rate_pct_annual", None), first,
+            getattr(inputs, "expense_growth_rate_pct_annual", None), _growth_months(first),
         )
         cap_default = _to_decimal(src.get("refi_cap_rate_pct") or inputs.exit_cap_rate_pct or 0)
         result = _run_refi_test(
@@ -6089,10 +6113,12 @@ def _avg_annual_ds_per_dollar(module, milestone_month_map: dict[str, int], phase
 _OR_ALL_LOANS_RULES = frozenset({"max_annual_ds", "tax_exempt_lesser_of"})
 
 
-def _reserve_ds_monthly(m, principal: Decimal, *, current: bool = False) -> Decimal:
-    """Monthly-equivalent operating debt service of ``m`` at ``principal``,
-    the reserve basis (custom payment terms: the largest year / 12, or with
-    ``current`` today's payment, as the months-of-payment reserve uses)."""
+def _reserve_ds_factor(m, *, current: bool = False) -> Decimal:
+    """Monthly-equivalent operating debt service of ``m`` per $1, the
+    reserve basis (custom payment terms: the largest year / 12, or with
+    ``current`` today's payment, as the months-of-payment reserve uses).
+    Unrounded: the sizer solves on it, the write-back books
+    ``_reserve_ds_monthly``, so the two agree (Sources = Uses)."""
     src = m.source or {}
     carry = m.carry or {}
     ct = _carry_type_for_phase(carry, is_construction=False)
@@ -6101,12 +6127,44 @@ def _reserve_ds_monthly(m, principal: Decimal, *, current: bool = False) -> Deci
     if ct in ("interest_reserve", "capitalized_interest"):
         return ZERO  # no periodic DS; reserve sized on zero DS for this module
     if cf is not None:
-        return _q(principal * cf)
+        return cf
+    if not rate:
+        return ZERO
+    monthly_rate = Decimal(str(rate)) / HUNDRED / Decimal("12")
     if ct == "io_only":
-        return _monthly_io(principal, rate)
+        return monthly_rate
     if ct == "pi":
-        return _monthly_pmt(principal, rate, ay)
+        if monthly_rate == ZERO:
+            return ONE / Decimal(ay * 12)
+        factor = (ONE + monthly_rate) ** (ay * 12)
+        return monthly_rate * factor / (factor - ONE)
     return ZERO
+
+
+def _reserve_ds_monthly(m, principal: Decimal, *, current: bool = False) -> Decimal:
+    """Monthly-equivalent operating debt service of ``m`` at ``principal``
+    (``_reserve_ds_factor``)."""
+    return _q(principal * _reserve_ds_factor(m, current=current))
+
+
+def _or_fee_per_dollar(m) -> Decimal:
+    """A loan's yearly fees, a month's worth per $1 of its balance, as the
+    months-of-payment reserve counts them: every fee it pays now (counted in
+    coverage or not), on the loan's own amount; a flat dollar floor or cap
+    has no per-dollar meaning and is left out."""
+    fees = _loan_fees(m)
+    return _fee_rate_per_dollar(_fees_percent_only(fees), counted_only=False) if fees else ZERO
+
+
+def _or_months_monthly(m, principal: Decimal) -> Decimal:
+    """What a loan is paid each month today, the basis of the "months of
+    payment" operating reserve (FOLLOWUPS 324 ruling 5, Steph 12-22: it
+    covers everything paid to lenders each month): its current scheduled
+    payment (interest only while it is) plus its yearly fees. Zero for a
+    loan paid from leftover cash, which has no scheduled payment."""
+    if _leftover_cash_terms(getattr(m, "source", None) or {}) is not None or principal <= ZERO:
+        return ZERO
+    return _reserve_ds_monthly(m, principal, current=True) + _q(principal * _or_fee_per_dollar(m))
 
 
 def _fixed_debts_beside(capital_modules: list, auto_modules: list) -> list:
@@ -6833,6 +6891,12 @@ async def _auto_size_debt_modules(
             _fixed_debts_terms["ten"] += _fd_par * _TE_DSRF_PCT_OF_LOAN
             _fixed_debts_terms["max"] += _reserve_ds_monthly(_fd, _fd_par) * Decimal("12")
             _fixed_debts_terms["avg"] += _fd_par * _fd_g * _TE_DSRF_AVG_MULT
+    # The months-of-payment reserve covers every loan's payment and yearly
+    # fees (FOLLOWUPS 324 ruling 5): the fixed-amount loans' part, a month.
+    _fixed_debts_or_monthly = sum(
+        (_or_months_monthly(_fd, _to_decimal((_fd.source or {}).get("amount"))) for _fd in _fixed_debts),
+        ZERO,
+    )
     # Each engine-sized loan's gap-fill amount before any cap, so a later one
     # can tell whether an earlier one was held below it (250 leftover 5).
     _gap_fill_before_caps: dict[int, Decimal] = {}
@@ -6895,7 +6959,7 @@ async def _auto_size_debt_modules(
             )
             if _module_schedule
             # IR/CI carry: use the same month count the IR writeback uses
-            # (_loan_pre_op_months includes acquisition phase).  IO/PI carry
+            # (_loan_pre_op_months: from the loan's first payment month).  IO/PI carry
             # keeps _actual_build_months to avoid sizing a reserve for a loan
             # that pays cash DS from day 1.
             else (
@@ -7000,7 +7064,7 @@ async def _auto_size_debt_modules(
             )
             _lu_midpoint = _lu_start_period + Decimal(lease_up_months) / Decimal("2")
             _opex_growth = _growth_factor(
-                inputs.expense_growth_rate_pct_annual, int(_lu_midpoint)
+                inputs.expense_growth_rate_pct_annual, _growth_months(int(_lu_midpoint))
             )
             lease_up_income_offset = -_q(opex_monthly_pre * _opex_growth * Decimal(lease_up_months))
         else:
@@ -7051,6 +7115,27 @@ async def _auto_size_debt_modules(
             # sized per $ of principal (or a fixed amount), not OpEx months.
             # Months of payment: today's payment (custom terms; Steph 12-20).
             _or_factor = (_current_payment_factor(module) if _cust_factor is not None else None) or pmt_factor
+            # FOLLOWUPS 324 ruling 5: the months cover everything paid to the
+            # lenders each month, this loan's yearly fees and the other
+            # loans' payments and fees too. Ruling 7 (as 250 leftover 5 did
+            # for the bond-style rules): an engine-sized loan sized ahead of
+            # this one and held back by a lender limit could not fund its
+            # part of the reserve or its own percent finance costs; this one
+            # funds them.
+            _or_ds_fixed = ZERO
+            _or_carried = ZERO
+            if or_sizing == "months":
+                # Today's payment as the write-back books it (interest only
+                # while it is, on a scheduled loan too), plus the yearly fees.
+                _or_factor = _reserve_ds_factor(module, current=True) + _or_fee_per_dollar(module)
+                _or_ds_fixed = _fixed_debts_or_monthly
+                for _hb in _sized_ahead:
+                    if not _held_below_gap_fill(_hb, _gap_fill_before_caps):
+                        continue
+                    _hb_amt = _to_decimal((_hb.source or {}).get("amount") or 0)
+                    _or_ds_fixed += _or_months_monthly(_hb, _hb_amt)
+                    _or_carried += _q(_hb_amt * _to_decimal((_cc_data.get(id(_hb)) or {}).get("pct")))
+                _or_opex_fixed += _or_ds_fixed * _r_in_divisor + _or_carried
             _or_coef = _or_factor * _r_in_divisor
             if or_sizing != "months":
                 _or_opex_fixed = or_fixed_amount if or_sizing == "fixed" else ZERO
@@ -7110,11 +7195,12 @@ async def _auto_size_debt_modules(
                 # Operating Reserve has a Source attribution.
                 if _reserve_source_module is None:
                     _reserve_source_module = module
-                ds_check = _q(principal * _or_factor)
+                ds_check = _q(principal * _or_factor) + _or_ds_fixed
                 if ds_check < opex_monthly_pre and or_sizing == "months":
                     # OpEx is actually larger — fall back to opex-based reserve
                     reserve = _q(opex_monthly_pre * Decimal(reserve_months))
-                    principal = _q((total_uses - fixed + reserve) / divisor) if divisor > ZERO else total_uses - fixed + reserve
+                    principal = (_q((total_uses - fixed + reserve + _or_carried) / divisor) if divisor > ZERO
+                                 else total_uses - fixed + reserve + _or_carried)
             else:
                 # Degenerate: divisor ≤ 0; use opex reserve without lease-up adjustment
                 reserve = _q(opex_monthly_pre * Decimal(reserve_months))
@@ -7466,14 +7552,19 @@ async def _auto_size_debt_modules(
     ds_monthly = ZERO
     # A bond-style reserve rule covers every scheduled loan of the deal, the
     # fixed-amount ones beside the engine-sized loan included (250 rebuild).
+    # The months-of-payment rule covers every loan's payment and yearly fees
+    # (FOLLOWUPS 324 ruling 5), the fixed-amount loans' too.
     _reserve_loans = list(auto_modules) + (
-        _fixed_debts if or_sizing in _OR_ALL_LOANS_RULES else []
+        _fixed_debts if or_sizing in _OR_ALL_LOANS_RULES or or_sizing == "months" else []
     )
     for m in _reserve_loans:
         src2 = m.source or {}
         amt2 = src2.get("amount")
         if amt2:
-            ds_monthly += _reserve_ds_monthly(m, Decimal(str(amt2)), current=or_sizing == "months")
+            if or_sizing == "months":
+                ds_monthly += _or_months_monthly(m, Decimal(str(amt2)))
+            else:
+                ds_monthly += _reserve_ds_monthly(m, Decimal(str(amt2)))
     # In NOI mode there is no separate OpEx figure — size reserve on DS only,
     # regardless of operating_reserve_basis.
     if income_mode == "noi":
@@ -7562,7 +7653,9 @@ async def _auto_size_debt_modules(
                     _loan_start_abs_month(m, phases),
                 )
                 if _m_schedule
-                else constr_months_total
+                # The closing month pre-funds no interest (FOLLOWUPS 324
+                # ruling 1), as _loan_pre_op_months counts it for the sizer.
+                else max(0, constr_months_total - _closing_months(m, phases))
             )
             if _m_preop_months <= 0:
                 continue
@@ -8221,7 +8314,12 @@ def _compute_period(
     operating_expenses = ZERO
     capex_reserve = ZERO
     debt_service = (
-        construction_debt_monthly
+        ZERO
+        # The closing month pays no loan: the first payment is a month after
+        # closing (FOLLOWUPS 324 ruling 1). Scheduled loans start their
+        # calendar the month after (_loan_start_abs_month).
+        if phase.period_type == PeriodType.acquisition
+        else construction_debt_monthly
         if phase.period_type in _CONSTRUCTION_PERIOD_TYPES
         else operation_debt_monthly
     ) + schedule_debt_monthly
@@ -8279,7 +8377,7 @@ def _compute_period(
     else:
         for stream in streams:
             base_amount = _stream_base_amount(stream)
-            escalation_factor = _growth_factor(stream.escalation_rate_pct_annual, period)
+            escalation_factor = _growth_factor(stream.escalation_rate_pct_annual, _growth_months(period))
 
             active = _is_stream_active(stream, phase.period_type)
             if active:
@@ -8290,8 +8388,8 @@ def _compute_period(
                     _cap = LTL_CATCHUP_CAP_PCT / HUNDRED
                     _normal_rate = _percent(stream.escalation_rate_pct_annual)
                     _current = base_amount
-                    _years = period // 12
-                    _month_in_year = period % 12
+                    _years = _growth_months(period) // 12
+                    _month_in_year = _growth_months(period) % 12
                     for _yr in range(_years):
                         if _current < _catchup_target:
                             _increase = min(
@@ -8325,7 +8423,7 @@ def _compute_period(
                     PeriodType.lease_up, PeriodType.stabilized,
                 }:
                     # Discrete: look up capture_pct for the current year (1-indexed)
-                    _current_year = (period // 12) + 1
+                    _current_year = _growth_months(period) // 12 + 1  # yearly_cash.year_index
                     _cap_pct = Decimal("100")  # default to full capture
                     for entry in _capture_sched:
                         if int(entry.get("year", 0)) == _current_year:
@@ -8412,7 +8510,7 @@ def _compute_period(
                 )
             )
 
-        expense_growth = _growth_factor(inputs.expense_growth_rate_pct_annual, period)
+        expense_growth = _growth_factor(inputs.expense_growth_rate_pct_annual, _growth_months(period))
         units_operating = _operating_unit_count(inputs, phase.period_type)
 
         property_tax = _monthly_expense(inputs.property_tax_annual, expense_growth)
@@ -8427,7 +8525,7 @@ def _compute_period(
         )
         itemized_operating_expense = ZERO
         for expense_line in expense_lines:
-            line_growth = _growth_factor(expense_line.escalation_rate_pct_annual, period)
+            line_growth = _growth_factor(expense_line.escalation_rate_pct_annual, _growth_months(period))
             line_active = _is_expense_line_active(expense_line, phase.period_type)
             if line_active and is_percent_of_income(expense_line):
                 # A share of this month's income: it already carries the
@@ -8952,7 +9050,14 @@ def _calculate_total_project_cost(line_items: list[CashFlowLineItem]) -> Decimal
         # so the cashflow series ties out, but never represent net new
         # spend. Including them double-counts the Float Earnings amount
         # against TPC.
-        direction = (item.adjustments or {}).get("direction")
+        # What the sale costs (selling costs, a prepayment penalty paid at
+        # the sale) is not a cost of the project: it comes out of the sale
+        # proceeds ten years on (FOLLOWUPS 324 ruling 3, Steph 12-22; section
+        # 1 of FINANCIAL_MODEL defines TPC without the exit phase).
+        adjustments = item.adjustments or {}
+        if adjustments.get("phase") == PeriodType.exit.value:
+            continue
+        direction = adjustments.get("direction")
         if direction == "outflow":
             total += _to_decimal(item.net_amount)
     return _q(total)
@@ -9219,7 +9324,7 @@ async def _affordable_overlay(
             per_unit = (_to_decimal(stream.amount_per_unit_monthly)
                         if _to_decimal(stream.amount_per_unit_monthly) > ZERO
                         else _stream_base_amount(stream) / Decimal(s_units))
-            rent = _q(per_unit * _growth_factor(stream.escalation_rate_pct_annual, test_period))
+            rent = _q(per_unit * _growth_factor(stream.escalation_rate_pct_annual, _growth_months(test_period)))
             occ = _percent(getattr(stream, "stabilized_occupancy_pct", None), default=Decimal("95"))
             vacancy = _clamp(ONE - occ + _percent(getattr(stream, "bad_debt_pct", None))
                              + _percent(getattr(stream, "concessions_pct", None)), ZERO, ONE)
@@ -9234,13 +9339,13 @@ async def _affordable_overlay(
 
     tax_annual = _monthly_expense(
         inputs.property_tax_annual,
-        _growth_factor(inputs.expense_growth_rate_pct_annual, test_period)) * Decimal("12")
+        _growth_factor(inputs.expense_growth_rate_pct_annual, _growth_months(test_period))) * Decimal("12")
     for line in expense_lines:
         if is_property_tax_label(line.label) and _is_expense_line_active(line, PeriodType.stabilized):
             tax_annual += _monthly_expense(
-                line.annual_amount, _growth_factor(line.escalation_rate_pct_annual, test_period)
+                line.annual_amount, _growth_factor(line.escalation_rate_pct_annual, _growth_months(test_period))
             ) * Decimal("12")
-    exp_growth = _growth_factor(inputs.expense_growth_rate_pct_annual, test_period)
+    exp_growth = _growth_factor(inputs.expense_growth_rate_pct_annual, _growth_months(test_period))
 
     def _opt(v: Any) -> Decimal | None:
         return None if v in (None, "") else _to_decimal(v)

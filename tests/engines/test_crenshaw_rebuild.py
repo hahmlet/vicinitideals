@@ -31,9 +31,12 @@ year of interest at that rate), the Series C coupon, whether unpaid junior
 interest builds up, and the Conventional Loan's rate and term.
 
 Known differences: the document's first coupon covers a short period (Dec 5
-to June 1); the app pays a full six months. The app's closing month earns no
-rent, so the juniors' first month of interest is caught up over the next
-three. The $21,055,000 due at maturity is the payoff at sale in the app.
+to June 1); the app pays a full six months. The closing month earns no rent
+and pays no loan (FOLLOWUPS 324 ruling 1): the bonds' first month is the
+month after closing, so bond year 1 is months 1-12, the sinking fund starts
+in month 90 (June 2033, as the document has it) and the sale at the end of
+month 120 (ruling 2) falls on the final maturity, December 2035. The
+$21,055,000 due at maturity is the payoff at sale in the app.
 """
 from __future__ import annotations
 
@@ -267,7 +270,7 @@ async def test_4252_crenshaw_rebuilt_in_the_app(session: AsyncSession) -> None:
     rows = (await session.execute(
         select(CashFlow).where(CashFlow.scenario_id == dm_id).order_by(CashFlow.period)
     )).scalars().all()
-    assert [r.period for r in rows if r.period_type == PeriodType.exit] == [121]
+    assert [r.period for r in rows if r.period_type == PeriodType.exit] == [120]
     items = (await session.execute(
         select(CashFlowLineItem).where(CashFlowLineItem.scenario_id == dm_id)
     )).scalars().all()
@@ -283,7 +286,7 @@ async def test_4252_crenshaw_rebuilt_in_the_app(session: AsyncSession) -> None:
     assert DEBT_SERVICE_LINE_LABEL == "Debt Service"
     assert not any("placeholder" in (i.label or "").lower() for i in items)
     senior_year = [
-        sum((both[p] - conv_pmt for p in range(12 * k, 12 * k + 12)), D("0")).quantize(CENT)
+        sum((both[p] - conv_pmt for p in range(12 * k + 1, 12 * k + 13)), D("0")).quantize(CENT)
         for k in range(10)
     ]
     assert [abs(y - D("813750")) < D("0.05") for y in senior_year[:7]] == [True] * 7
@@ -295,38 +298,39 @@ async def test_4252_crenshaw_rebuilt_in_the_app(session: AsyncSession) -> None:
     # $645,000 retired by the sinking fund; the document's final $21,055,000
     # is what the sale pays off.
     assert SENIOR - sum(SINKING) == FINAL_MATURITY
-    assert _series("Loan Payoff Balance — Senior Credit Enhanced Bonds")[121] == FINAL_MATURITY
+    assert _series("Loan Payoff Balance — Senior Credit Enhanced Bonds")[120] == FINAL_MATURITY
 
     # The lender's yearly fees ride beside the payments (assumed rates).
     fee = _series("Senior Credit Enhanced Bonds — Credit enhancement and servicing")
-    assert abs(sum(fee[p] for p in range(12)) - SENIOR * D("0.0067")) < D("0.05")
+    assert 0 not in fee   # nothing is paid in the closing month
+    assert abs(sum(fee[p] for p in range(1, 13)) - SENIOR * D("0.0067")) < D("0.05")
     # The issuer's fee is on all the bonds, not the senior alone, and not on
     # Freddie's taxable loan: 5 bp of $36,025,000 = $18,012.50 a year (p.179).
     issuer = _series("Senior Credit Enhanced Bonds — Issuer fee")
     assert bonds == D("36025000")
     for year in range(10):
-        assert abs(sum(issuer[p] for p in range(12 * year, 12 * year + 12)) - D("18012.50")) < D("0.05")
+        assert abs(sum(issuer[p] for p in range(12 * year + 1, 12 * year + 13)) - D("18012.50")) < D("0.05")
 
     # ── Page 23: who is paid from "Available Cash Flow", and in what order ──
     paid = {k: await _paid(session, dm_id, ids[k]) for k in ("b1", "b2", "c", "equity")}
     b1_mod = await session.get(CapitalModule, ids["b1"])
     admin = b1_mod.source["leftover_cash_fee_paid"]
     assert admin["label"] == "Project Administrator fee"
-    # $55,000 in year one growing 3%: years 2 to 10 paid in full. (Year one is
-    # short a month or two: the closing month's junior interest is caught up
-    # first, and a month's fee that cannot be paid is not carried forward.)
-    for year in range(2, 11):
+    # $55,000 in year one growing 3%: every year paid in full. (With nothing
+    # owed for the closing month there is no junior interest to catch up
+    # first, so year one is whole too: FOLLOWUPS 324 ruling 1.)
+    for year in range(1, 11):
         want = (ADMIN_FEE * ADMIN_GROWTH ** (year - 1)).quantize(D("1"))
         assert D(admin["by_year"][year - 1]) == want, year
-    assert ADMIN_FEE * 9 / 12 <= D(admin["by_year"][0]) < ADMIN_FEE
+    assert len(admin["by_year"]) == 10
 
     b1_month = (B1 * B1_RATE / 100 / 12).quantize(CENT)   # $35,718.75
     b2_month = (B2 * B2_RATE / 100 / 12).quantize(CENT)   # $16,012.50
     by_period = {r.period: r for r in rows}
     c_paid_before_sale = D("0")
-    for p in range(12, 121):
+    for p in range(13, 120):
         left = D(str(by_period[p].net_cash_flow))          # after the senior obligations
-        year = p // 12 + 1
+        year = (p - 1) // 12 + 1                           # months 1-12 are year 1
         fee_month = (ADMIN_FEE * ADMIN_GROWTH ** (year - 1) / 12).quantize(CENT)
         juniors = paid["b1"].get(p, 0) + paid["b2"].get(p, 0) + paid["c"].get(p, 0)
         # Never more than 75% of what is left; the owner keeps the other 25%.
@@ -341,6 +345,6 @@ async def test_4252_crenshaw_rebuilt_in_the_app(session: AsyncSession) -> None:
     assert c_paid_before_sale > 0   # the assumed rents do reach the last piece
 
     # At the sale each mezzanine piece gets its par back with that month's interest.
-    assert paid["b1"][121] == B1 + b1_month
-    assert paid["b2"][121] == B2 + b2_month
-    assert paid["c"][121] > SERIES_C     # par plus the interest that built up
+    assert paid["b1"][120] == B1 + b1_month
+    assert paid["b2"][120] == B2 + b2_month
+    assert paid["c"][120] > SERIES_C     # par plus the interest that built up

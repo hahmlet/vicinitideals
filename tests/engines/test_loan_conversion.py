@@ -276,7 +276,7 @@ async def test_with_no_conversion_a_fees_own_start_or_end_means_nothing(session:
     assert not any(label.endswith("Fees During Construction") for label in out["uses"])
     # Both fees from the first paying month to the sale, none in the pre-funded year.
     assert _fee_months(out, "Letter of credit") == _fee_months(out, "Guaranty")
-    assert _fee_months(out, "Guaranty")[0] == 12
+    assert _fee_months(out, "Guaranty")[0] == 13   # loan month 12: the month after closing is loan month 0
 
 
 @pytest.mark.asyncio
@@ -286,8 +286,10 @@ async def test_fees_follow_the_conversion_and_the_pre_funded_months_are_a_cost(s
     out = await _run(session, {"after_months": 24, "dscr_min": 0.2}, FEES)
     par = out["par"]
     # The letter of credit fee is paid in cash for the interest-only year, then stops.
-    assert _fee_months(out, "Letter of credit") == list(range(12, 24))
-    assert abs(out["items"][("Senior — Letter of credit", 12)] - par * D("1.5") / D("1200")) < D("0.01")
+    # (Loan month 0 is the month after closing, FOLLOWUPS 324 ruling 1:
+    # loan months 12 to 23 are months 13 to 24.)
+    assert _fee_months(out, "Letter of credit") == list(range(13, 25))
+    assert abs(out["items"][("Senior — Letter of credit", 13)] - par * D("1.5") / D("1200")) < D("0.01")
     assert _fee_months(out, "Guaranty") == _fee_months(plain, "Guaranty")
     # The pre-funded year's fees (1.5% + 0.5% of the loan) are a cost at
     # closing, and the loan that fills the gap is larger to raise them.
@@ -299,7 +301,7 @@ async def test_fees_follow_the_conversion_and_the_pre_funded_months_are_a_cost(s
     assert par > plain["par"] + COST * D("2") / D("100")
     # From conversion on the payment is the loan's own plus the guaranty fee alone.
     level = par * level_payment_factor(D("6"), 30)
-    assert abs(out["ds"][24] - (level + par * D("0.5") / D("1200"))) < D("0.02")
+    assert abs(out["ds"][25] - (level + par * D("0.5") / D("1200"))) < D("0.02")
 
     result = out["source"]["conversion_result"]
     assert result["loan_month"] == 24 and result["balance"] == str(par)
@@ -333,16 +335,17 @@ async def test_the_shortfall_is_paid_down_in_the_month_it_converts(session: Asyn
     assert out["uses"] == plain["uses"]
 
     # The cash goes out that month, as its own line.
-    assert out["items"][("Senior — paid down when it converted", 24)] == short
+    # (loan month 24: month 25, the closing month being no loan month)
+    assert out["items"][("Senior — paid down when it converted", 25)] == short
     # Before it nothing moves; from it the loan pays down from the smaller balance.
-    assert out["ds"][:12] == plain["ds"][:12]
+    assert out["ds"][:13] == plain["ds"][:13]
     payment = allowed * level_payment_factor(D("6"), 30)
-    guaranty = out["items"][("Senior — Guaranty", 24)]
+    guaranty = out["items"][("Senior — Guaranty", 25)]
     assert abs(guaranty - allowed * D("0.5") / D("1200")) < D("0.01")   # the fee follows the balance
-    assert abs(out["ds"][24] - (payment + guaranty)) < D("0.02")
+    assert abs(out["ds"][25] - (payment + guaranty)) < D("0.02")
     # That month's cash is lower by the pay-down, less what the smaller loan saves.
-    saved = plain["ds"][24] - out["ds"][24]
-    assert abs((plain["ncf"][24] - out["ncf"][24]) - (short - saved)) < D("0.05")
+    saved = plain["ds"][25] - out["ds"][25]
+    assert abs((plain["ncf"][25] - out["ncf"][25]) - (short - saved)) < D("0.05")
     # And the sale repays less.
     assert out["ncf"][out["sale"]] > plain["ncf"][plain["sale"]]
 
@@ -362,13 +365,14 @@ async def test_it_converts_at_the_milestone_on_the_deals_own_timeline(session: A
     leased = await _run(session, {"at": "operation_stabilized"}, lease_up_months=6)
     built = await _run(session, {"at": "operation_lease_up"}, lease_up_months=6)
     assert leased["first"][PeriodType.lease_up] is not None
-    assert leased["source"]["conversion_result"]["loan_month"] == leased["first"][PeriodType.stabilized]
-    assert built["source"]["conversion_result"]["loan_month"] == built["first"][PeriodType.lease_up]
+    # A loan month counts from the month after closing (FOLLOWUPS 324 ruling 1).
+    assert leased["source"]["conversion_result"]["loan_month"] + 1 == leased["first"][PeriodType.stabilized]
+    assert built["source"]["conversion_result"]["loan_month"] + 1 == built["first"][PeriodType.lease_up]
     assert built["first"][PeriodType.lease_up] < leased["first"][PeriodType.stabilized]
     # With no lease-up on the timeline the building is finished when it starts operating.
     plain = await _run(session, {"at": "operation_lease_up"})
     assert plain["first"][PeriodType.lease_up] is None
-    assert plain["source"]["conversion_result"]["loan_month"] == plain["first"][PeriodType.stabilized]
+    assert plain["source"]["conversion_result"]["loan_month"] + 1 == plain["first"][PeriodType.stabilized]
 
 
 @pytest.mark.asyncio
@@ -384,5 +388,5 @@ async def test_a_converting_loan_is_sized_on_the_fees_it_keeps(session: AsyncSes
     assert both_forever["par"] < kept_only["par"]
     assert converts["par"] == kept_only["par"]
     # It still pays the letter of credit fee until it converts.
-    assert _fee_months(converts, "Letter of credit") == list(range(12, 24))
+    assert _fee_months(converts, "Letter of credit") == list(range(13, 25))
     assert _fee_months(kept_only, "Letter of credit") == []

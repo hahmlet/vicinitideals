@@ -154,7 +154,12 @@ TPC = Σ UseLine.amount
 
 **Engine source.** `compute_cash_flows` (`app/engines/cashflow.py`) computes
 TPC during the per-project loop and writes it to
-`OperationalOutputs.total_project_cost`. The underwriting rollup
+`OperationalOutputs.total_project_cost`. `_calculate_total_project_cost`
+sums the capital-event outflows outside the exit phase: what the sale costs
+(selling costs, a prepayment penalty paid at the sale) comes out of the sale
+proceeds and is not a project cost (FOLLOWUPS 324 ruling 3, Steph 12-22;
+before, the engine counted the selling costs, $167,734 on Driftwood Terrace,
+and return on cost read low). The underwriting rollup
 (`app/engines/underwriting_rollup.py`) sums it across projects for scenario
 display.
 
@@ -519,7 +524,7 @@ Let:
 
 The gap-fill invariant is: **perm principal + fixed sources = TPC + construction IO + lease-up DS shortfall + operating reserve**.
 
-**Two or more gap-fill loans** (FOLLOWUPS 315). The loans size in stack order, and `fixed` for each one includes the gap-fill loans already sized ahead of it in the same pass (`_earlier_gap_fillers`). The first fills what it can (all of the gap, unless its DSCR or LTV test binds); the next fills only what is left, often nothing. Before, `fixed` skipped every auto-sized source, so each loan filled the whole gap and sources came out at twice the uses. Under a bond-style reserve rule, the next loan also funds an earlier held-back loan's reserve share and finance costs (§3 Operating Reserve, FOLLOWUPS 250 leftover 5); under `months` it does not (they fall to equity).
+**Two or more gap-fill loans** (FOLLOWUPS 315). The loans size in stack order, and `fixed` for each one includes the gap-fill loans already sized ahead of it in the same pass (`_earlier_gap_fillers`). The first fills what it can (all of the gap, unless its DSCR or LTV test binds); the next fills only what is left, often nothing. Before, `fixed` skipped every auto-sized source, so each loan filled the whole gap and sources came out at twice the uses. Under every reserve rule the next loan also funds an earlier held-back loan's reserve share and finance costs (§3 Operating Reserve, FOLLOWUPS 250 leftover 5 for the bond-style rules, FOLLOWUPS 324 ruling 7 for `months`).
 
 Writing each term as a fraction of `P`:
 > `P + fixed = TPC + P·f_c + (P·f_m·L − I_lu·L) + P·f_m·R`
@@ -925,6 +930,26 @@ straight-line seller notes use the same keys.
 **Defaults change nothing.** A loan with no `payments` block (or all
 defaults) is never routed through `loan_schedule` — it keeps the monthly
 PMT path above, so existing deals do not move.
+
+**The first payment a month after closing (FOLLOWUPS 324 ruling 1, Steph
+12-22).** The closing month (period 0) earns no rent and pays no loan: no
+scheduled payment and no yearly fee falls in it, and nothing builds up on a
+loan paid from leftover cash. A loan that funds at closing counts its loan
+months from the month after (`_loan_start_abs_month` = 1; its funding month,
+`_loan_fund_abs_month`, stays 0 and still sets the tax escrow's release
+month). So 84 months of interest only are payments 1–84, a semi-annual
+coupon falls in months 6, 12, …, and loan year 1 is months 1–12, paired with
+months 1–12 of NOI. Pre-funded construction interest (an interest reserve,
+capitalized interest) is sized on the same calendar: the closing month is
+not a month of interest (`_loan_pre_op_months` less `_closing_months`), so a
+loan pre-funded to lease-up on a six-month build raises six months, not
+seven, and its yearly fees in the budget cover the same months. A
+conversion or replacement at loan month N falls in month N + 1. A loan that funds
+later (a takeout at stabilization) funds at the start of an operating month
+and pays at its end, as before. Before, the closing month carried a full
+payment: the operating reserve held at closing came out short by exactly it
+(Driftwood $116,336 target, $99,670 held) and year 1 paired 11 months of NOI
+with 12 payments.
 
 **Math.** Interest accrues monthly at `rate/12` on the outstanding balance
 and is paid at the end of each interest interval, counted from the loan's
@@ -2483,6 +2508,15 @@ does not travel into a lender preset or a saved template.
 
 ### 2.33 A tax escrow held until the tax exemption is granted (Dec 2026, FOLLOWUPS 285)
 
+**No escrow where the deal is charged its tax (FOLLOWUPS 324 ruling 6, Steph
+12-22).** Where no known exemption program runs in the property's city
+(FOLLOWUPS 307: the deal pays its property tax although the loan says the
+exemption reaches back to closing), a `no_tax` loan's escrow is not raised at
+all: nothing is held for an exemption that is not coming and nothing comes
+back a year in (`_write_tax_escrow_lines(charged=True)`). The warning on the
+exemption panel says the deal pays its tax and holds no escrow. Driftwood
+Terrace (Milwaukie): $19,600 less to raise.
+
 Steph's pick 12-19 (the item parked since 12-17). All four Freddie
 precedents closed with the nonprofit property tax exemption still pending,
 and the bonds raised a Tax Escrow covering a few months of full taxes until
@@ -2763,9 +2797,9 @@ this loan — and the loan takes the least of the per-term solves, which is
 the solve that funds the least of the totals. Sources = Uses within a dollar
 (`tests/engines/test_reserve_several_loans.py`). One loan alone, or an
 earlier loan that was not held back, sizes exactly as before. Not covered:
-an earlier held-back loan's pre-funded construction interest; the same
-sizing-order gap under the `months` rule (its finance costs and reserve
-share; unchanged, a question for Steph).
+an earlier held-back loan's pre-funded construction interest. The same
+sizing-order gap under the `months` rule is closed too (FOLLOWUPS 324
+ruling 7, below).
 
 **Months of today's payment (Steph 12-20, FOLLOWUPS 306).** Under the
 `months` rule a loan with custom payment terms counts the payment it makes
@@ -2778,6 +2812,31 @@ that starts once principal does (year 8) while the variable one held six
 months of today's interest-only payment; on Powell Heights (29 units) the
 fixed reserve goes from $145,043 to $106,875 (six months of interest on
 $4,750,000 at 4.5%).
+
+**Everything paid to the lenders each month (FOLLOWUPS 324 ruling 5, Steph
+12-22).** The `months` rule's debt-service basis is every scheduled loan's
+payment today plus its yearly fees, a month's worth: the engine-sized loans
+and the fixed-amount loans beside them (`_fixed_debts_beside`), each
+`_or_months_monthly` = `_reserve_ds_monthly(current=True)` + the fees per $
+(`_or_fee_per_dollar`: every percent fee the loan pays now, counted in
+coverage or not, on the loan's own amount; a flat floor or cap is left out).
+A loan paid from leftover cash has no scheduled payment and counts nothing.
+Sizer and write-back read the same per-dollar factor (`_reserve_ds_factor`,
+interest only while it is, on a scheduled loan with no custom payment terms
+too; before, the sizer took the amortizing factor there while the write-back
+booked interest only, leaving Sources above Uses). The OpEx floor compares
+OpEx with this whole basis. Before, only the engine-sized loans' payment
+counted: Churchill Village held six months of $71,344 (the senior bonds'
+interest) while $87,880 went to the lenders each month; now
+$526,099 = 6 × $87,683.
+
+**A held-back loan's share under `months` (FOLLOWUPS 324 ruling 7, Steph
+12-22).** As for the bond-style rules: an engine-sized loan sized ahead and
+held below its gap-fill amount by a lender limit could not fund its part of
+the months reserve (its payment and fees × months) or its own percent
+finance costs; the next gap-fill loan funds both (`_or_ds_fixed`,
+`_or_carried`). Sources = Uses within a dollar
+(`tests/engines/test_reserve_several_loans.py`; $36k–38k short before).
 
 **The exemption check on a no-tax loan.** When a loan's tax escrow says the
 deal pays no property tax (section 2.33) the tax lines are charged nowhere,
@@ -3466,7 +3525,7 @@ This feeds the `max(OpEx, DS)` computation in the operating reserve (§3.1).
 Each month in the cash flow loop, for each expense line active in the current phase:
 
 ```
-line_growth = (1 + escalation_rate)^(period/12)
+line_growth = (1 + escalation_rate)^(max(period − 1, 0)/12)
 line_base = (annual_amount / 12) × line_growth
 
 if phase is lease_up and line.scale_with_lease_up:
@@ -3475,6 +3534,18 @@ if phase is lease_up and line.scale_with_lease_up:
 else:
     line_amount = line_base
 ```
+
+**Growth starts after month 1 (FOLLOWUPS 324 ruling 4, Steph 12-22).** Period 0 is
+the closing month and month 1 the first month after it; both carry today's
+prices, the offering memorandum's, and growth starts after month 1 (month 2
+is one month grown, month 13 a full year): `_growth_months(period) =
+max(period − 1, 0)` in `cashflow_compile.py`, used for rents, expense lines,
+the legacy expense scalars, the replacement reserve, the lender's NOI
+adjustments, the affordable-unit test year and the renovation capture and
+loss-to-lease catch-up years. Before, month 1 was already one month of 3%
+above the OM (about 0.25%). The Excel Pro Forma's Y1 grows each line by
+`(1+esc)^(MAX(stab_month−1,0)/12)` to match. NOI mode is unchanged (already
+anchored at the first stabilized month).
 
 **Why `scale_with_lease_up` and `lease_up_floor_pct`?** Some expense lines (utilities, trash, leasing commissions) scale directly with occupancy — `scale_with_lease_up = True`, `lease_up_floor_pct = 0`. Others (property taxes, insurance, base salaries) are fixed — `scale_with_lease_up = False`, they stay at 100% regardless. Some are in between (maintenance at 50% minimum even when empty) — `scale_with_lease_up = True, lease_up_floor_pct = 0.5`.
 
@@ -4138,8 +4209,24 @@ investor export.
 
 **Calculation.**
 ```
-hold_months = sum(phase.months for phase in phases if phase.period_type != exit)
+hold_months = sum(phase.months for phase in phases) − 1   # the closing month is not held
 ```
+
+**The sale at the end of the hold's last month (FOLLOWUPS 324 ruling 2, Steph
+12-22).** A ten-year hold is exactly ten years: the closing month (period 0)
+and 120 operating months (periods 1–120), the last of them the exit period,
+which operates, pays its loans and sells. `_sale_closes_the_hold`
+(`cashflow_compile.py`) carves the exit month out of the stabilized phase
+(stabilized = hold − 1 months, the divestment date ends the last month), so
+the hold stays the user's setting (`hold_term_years`, or stabilization to
+the divestment date). The sale repays each loan's balance after that month's
+payment (`_loan_payoff_fractions`, the prepayment penalty), and a fee on all
+the bonds runs through it. Projection years (`yearly_cash.year_index`) put
+the closing month and months 1–12 in year 1, so the yearly tables, sponsor
+earnings, the replacement reserve account and a leftover-cash fee's years
+show ten years. Before, the timeline was closing + 120 operating months + a
+sale month that also operated and paid: 121 months of rent, the sale priced
+a month later, and an 11th, two-month year.
 
 **Engine source (refactor 2026-04-29).** Stabilized phase length comes from
 `_resolve_horizon_months(capital_modules, orm_milestones)` in
@@ -4817,7 +4904,7 @@ Without Pass 2, the engine can't derive phase durations from milestones.
 
 ### B.4 Divestment as a single-day event
 
-Divestment has `duration_days = 1` across all deal types. It represents the sale closing date — a point-in-time event, not a phase with duration. The cashflow engine uses `PhaseSpec(PeriodType.exit, 1)` for the exit phase regardless of the milestone's actual duration.
+Divestment has `duration_days = 1` across all deal types. It represents the sale closing date — a point-in-time event, not a phase with duration. The cashflow engine uses `PhaseSpec(PeriodType.exit, 1)` for the exit phase regardless of the milestone's actual duration: the hold's last month, which operates and ends with the sale (FOLLOWUPS 324 ruling 2; see Hold Period).
 
 On the Gantt, divestment gets a minimum display width of 30 days for visual presence (`_GANTT_DISPLAY_MINS`).
 
@@ -5189,7 +5276,7 @@ Each row documents one data point: definition, named range, app-side calc, app-s
 | **Named Range** | (cell-only — breakout rows are read-only references, no defined names) |
 | **App Calc/Use** | `_build_uw_proforma` walks `_all_revenue_streams_ordered(ctx)` after writing the Gross Revenue total row and emits one breakout per stream using the slug from `_all_revenue_slugs(ctx)`. |
 | **App Notes** | Y0 left blank (closing; no operations). Stabilized Y1 = the stream's `s_rev_<slug>_y1_monthly` cell × 12, grown at its own rate to the project's first stabilized month, as the engine earns it. Y2+ = prior-year breakout cell × (1 + per-stream `s_rev_<slug>_escalation_pct`), so rent-controlled and market-rate units can ramp at their own rates rather than the sheet-wide `s_revenue_growth_rate`. |
-| **Excel Formula** | Y1 = `=s_rev_<slug>_y1_monthly*12*(1+s_rev_<slug>_escalation_pct)^(p<n>_pf_stab_month/12)`; Y2+ = `={col-1}{row}*(1+s_rev_<slug>_escalation_pct)` |
+| **Excel Formula** | Y1 = `=s_rev_<slug>_y1_monthly*12*(1+s_rev_<slug>_escalation_pct)^(MAX(p<n>_pf_stab_month-1,0)/12)`; Y2+ = `={col-1}{row}*(1+s_rev_<slug>_escalation_pct)` |
 | **Excel Notes** | Labels start with the ``   •`` indent marker; hint font (italic, muted color) reinforces "transparency, not a primary KPI". Mirror of the OpEx Per-Line Breakout entry below. |
 | **Refs** | [Revenue Y1 Sum (Block F chain seed)](#revenue-y1-sum-block-f-chain-seed), [OpEx Per-Line Breakout (Pro Forma transparency block)](#opex-per-line-breakout-pro-forma-transparency-block) |
 
@@ -5201,7 +5288,7 @@ Each row documents one data point: definition, named range, app-side calc, app-s
 | **Named Range** | (cell-only — breakout rows are read-only references, no defined names) |
 | **App Calc/Use** | `_build_uw_proforma` walks `_all_opex_lines_ordered(ctx)` after writing the OpEx total row and emits one breakout per line using the slug from `_all_opex_slugs(ctx)`. |
 | **App Notes** | Y0 left blank (closing; no operations). Stabilized Y1 = the line's `s_opex_<slug>_annual` cell grown at its own rate to the project's first stabilized month, as the engine charges it. Y2+ = prior-year breakout cell × (1 + per-line `s_opex_<slug>_escalation_pct`), so heterogeneous escalation rates render correctly — each line ramps at its own rate rather than the sheet-wide `s_opex_growth_rate`. |
-| **Excel Formula** | Y1 = `=s_opex_<slug>_annual*(1+s_opex_<slug>_escalation_pct)^(p<n>_pf_stab_month/12)`; Y2+ = `={col-1}{row}*(1+s_opex_<slug>_escalation_pct)` |
+| **Excel Formula** | Y1 = `=s_opex_<slug>_annual*(1+s_opex_<slug>_escalation_pct)^(MAX(p<n>_pf_stab_month-1,0)/12)`; Y2+ = `={col-1}{row}*(1+s_opex_<slug>_escalation_pct)` |
 | **Excel Notes** | Labels start with the ``   •`` indent marker so the LP visually parses them as a sub-list of the Operating Expenses total. Hint font (italic, muted color) reinforces "transparency, not a primary KPI". |
 | **Refs** | [OpEx Y1 Sum (Block G chain seed)](#opex-y1-sum-block-g-chain-seed), [OpEx Annual](#opex-annual) |
 
@@ -5209,11 +5296,11 @@ Each row documents one data point: definition, named range, app-side calc, app-s
 
 | Field | Value |
 |---|---|
-| **Definition** | An expense line charged on income (`per_type = "pct_egi"`) is the percent times that year's EGI, Y1 on; with several projects, each takes its share of EGI by its revenue rows. Deals still carrying the hidden `mgmt_fee_pct` show it as "Property Management (% of income, deal setting)"; deals still carrying the older `property_tax_annual`, `insurance_annual` or `opex_per_unit_annual` settings show each as its own row ("Property Tax (deal setting)", "Insurance (deal setting)", "Cost per Unit (deal setting, per unit per year)", the last on the stabilized unit count), grown from close at the deal's OpEx growth rate to each year's priced month, as the engine charges them (FOLLOWUPS 19 d). Negative lines (an OpEx Gap Adjustment) are included; in typed-NOI mode no expense line is, as in the engine. Below OER, "NOI in the app" gives the engine's NOI and "Check: sheet matches the app" reads OK or CHECK. |
+| **Definition** | An expense line charged on income (`per_type = "pct_egi"`) is the percent times that year's EGI, Y1 on; with several projects, each takes its share of EGI by its revenue rows. Deals still carrying the hidden `mgmt_fee_pct` show it as "Property Management (% of income, deal setting)"; deals still carrying the older `property_tax_annual`, `insurance_annual` or `opex_per_unit_annual` settings show each as its own row ("Property Tax (deal setting)", "Insurance (deal setting)", "Cost per Unit (deal setting, per unit per year)", the last on the stabilized unit count), grown at the deal's OpEx growth rate to each year's priced month, as the engine charges them, growth starting after month 1 (FOLLOWUPS 19 d; FOLLOWUPS 324 ruling 4). Negative lines (an OpEx Gap Adjustment) are included; in typed-NOI mode no expense line is, as in the engine. Below OER, "NOI in the app" gives the engine's NOI and "Check: sheet matches the app" reads OK or CHECK. |
 | **Named Range** | `s_opex_<slug>_pct`, `s_opex_deal_mgmt_p<n>_pct`, `s_opex_deal_{tax,ins}_p<n>_annual`, `s_opex_deal_unit_p<n>_per_unit` / `_units`, `s_opex_deal_{tax,ins,unit}_p<n>_escalation_pct` (Assumptions Block G) |
 | **App Calc/Use** | `_share_of_income`, `_hidden_management_rows`, `_deal_opex_settings` / `_deal_setting_rows`, `_write_noi_check`. |
 | **App Notes** | "NOI in the app" is on the sheet's stabilized-year basis (each year's priced month × 12; Stabilized Y1 = the app's Stabilized NOI), so on an untouched sheet the two agree to rounding. The check runs only in years every project is still stabilized in that month, within 3% (the slack covers effects the formulas cannot see, e.g. an affordable exemption on a legacy tax setting). |
-| **Excel Formula** | `=s_opex_<slug>_pct*{EGI}`; `=s_opex_deal_tax_p<n>_annual*(1+s_opex_deal_tax_p<n>_escalation_pct)^(p<n>_pf_stab_month/12+{year-1})`; `=IF(ABS({NOI}-{app})<=0.03*ABS({app}),"OK","CHECK")` |
+| **Excel Formula** | `=s_opex_<slug>_pct*{EGI}`; `=s_opex_deal_tax_p<n>_annual*(1+s_opex_deal_tax_p<n>_escalation_pct)^(MAX(p<n>_pf_stab_month-1,0)/12+{year-1})`; `=IF(ABS({NOI}-{app})<=0.03*ABS({app}),"OK","CHECK")` |
 | **Refs** | [OpEx Annual](#opex-annual), `s_opex_<slug>_pct` (its own Assumptions input), `s_opex_deal_tax_p<n>_annual` / `_escalation_pct` (the deal-setting inputs in Block G) |
 
 ##### Stabilized Year Basis (Underwriting Pro Forma, Steph 2026-12-21)
