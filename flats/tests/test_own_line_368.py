@@ -14,6 +14,7 @@ driveways across the street or does not say.
 from __future__ import annotations
 
 import json
+import math
 
 import pytest
 from shapely.geometry import LineString
@@ -21,7 +22,7 @@ from shapely.geometry import LineString
 from flats.geom import driveway_spacing as ds
 from flats.geom import own_line
 from flats.geom.durham_apron import StreetNetwork
-from flats.geom.edges import Edge, EdgeClass
+from flats.geom.edges import Edge, EdgeClass, bearing_deg
 from flats.provenance.store import ProvenanceStore
 from flats.tests.test_utility_easement import X0, Y0
 
@@ -112,7 +113,7 @@ def test_a_corners_two_lines_are_never_added_together(monkeypatch) -> None:
 
 def _run(*points) -> list[Edge]:
     return [
-        Edge(a[0], a[1], b[0], b[1], EdgeClass.front) for a, b in zip(points, points[1:], strict=False)
+        Edge(*a, *b, math.dist(a, b), bearing_deg(*a, *b), EdgeClass.front) for a, b in zip(points, points[1:], strict=False)
     ]
 
 
