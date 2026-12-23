@@ -574,6 +574,7 @@ def assign(
     institutional: Path | None = None,
     occupancy: Path | None = None,
     church: Path | None = None,
+    lot_map: Path | None = None,
 ) -> dict[str, Any]:
     """Join the bridge run to the normalized lot table; returns ``meta.json``'s content.
 
@@ -589,6 +590,9 @@ def assign(
     the roll's public-owner tier whether public land is built
     (:func:`flats.geom.roll.improved`). Without it, a public lot is built
     only where the roll measures a building area.
+    ``lot_map`` is :mod:`flats.ingest.lot_map`'s reading of the newest county
+    lot map: a GREEN lot that is gone from it, or has lost ground, is held
+    YELLOW until it is measured again.
     """
     import pandas as pd
 
@@ -764,6 +768,19 @@ def assign(
         f"{len(measured_not_in_lots):,} measured lots not in the lot table, kept"
     )
 
+    outline_held: dict[str, str] = {}
+    lot_map_meta: dict[str, Any] = {}
+    if lot_map is not None:
+        from flats.ingest.lot_map import held as hold_outlines
+        from flats.ingest.lot_map import read as read_lot_map
+
+        changed, lot_map_meta = read_lot_map(lot_map)
+        county_of = {t: str(rows[0].get("county")) for t, rows in by_tlid.items() if len(rows) == 1}
+        frame, outline_held = hold_outlines(frame, changed, county_of, str(lot_map_meta.get("map_date")))
+        say(f"newest lot map ({lot_map_meta.get('map_date')}): {len(outline_held):,} GREEN lots held, their outline has changed")
+    else:
+        say("newest lot map: NONE GIVEN -- no GREEN was checked against a lot map newer than the one it was measured on")
+
     church_lots = None
     if church is not None:
         from flats.ingest.church import keys as church_keys
@@ -788,6 +805,7 @@ def assign(
         "occupancy": str(occupancy) if occupancy is not None else None,
         # Church land (FOLLOWUPS 293): a tag the scan lists read, never a colour.
         "church": str(church) if church is not None else None,
+        "lot_map": str(lot_map) if lot_map is not None else None,
         "new_zones": summary.get("new_zones", {}),
         "ruled_zones": summary.get("ruled_zones", {}),
         "funnel": summary.get("funnel", []),
@@ -805,6 +823,9 @@ def assign(
             "institutional_were_scanned": inst_measured,
             "church_lots": church_lots,
             "ruled_red_were_scanned": ruled_measured,
+            "lot_map_date": lot_map_meta.get("map_date"),
+            "lot_map_held": dict(sorted(Counter(outline_held.values()).items())),
+            "lot_map_held_lots": sorted(outline_held),
             "pocket_zone_disagrees": len(disagree),
             "measured_not_in_lots": len(measured_not_in_lots),
             "measured_not_in_lots_examples": measured_not_in_lots[:20],
@@ -855,6 +876,13 @@ def describe(meta: dict[str, Any]) -> list[str]:
             f"- measured by quadfit but not land by the snapshot's reading (dropped): {sum(a['measured_but_excluded'].values()):,} -- "
             + ", ".join(f"{k} {v:,}" for k, v in a["measured_but_excluded"].items())
         )
+    if "lot_map_date" in a:
+        out.append(
+            f"- GREEN lots held on the newest county lot map ({a['lot_map_date']}): "
+            + (", ".join(f"{k} {v:,}" for k, v in a["lot_map_held"].items()) or "none")
+            if a["lot_map_date"]
+            else "- GREEN lots NOT checked against a newer county lot map (no --lot-map given)"
+        )
     if a["measured_not_in_lots"]:
         out.append(f"- measured but not in the snapshot's lot table (kept from quadfit's record): {a['measured_not_in_lots']:,}")
     if meta.get("new_zones"):
@@ -896,6 +924,13 @@ def main(argv: list[str] | None = None) -> int:
         default=None,
         help="flats.ingest.church's reading: church land, a tag the scan lists read (FOLLOWUPS 293), never a colour",
     )
+    ap.add_argument(
+        "--lot-map",
+        type=Path,
+        default=None,
+        help="flats.ingest.lot_map's reading of the newest county lot map: a GREEN lot gone from it or cut "
+        "since it was measured is held YELLOW (FOLLOWUPS 332)",
+    )
     args = ap.parse_args(argv)
     meta = assign(
         args.normalized,
@@ -908,6 +943,7 @@ def main(argv: list[str] | None = None) -> int:
         institutional=args.institutional,
         occupancy=args.occupancy,
         church=args.church,
+        lot_map=args.lot_map,
     )
     print()
     for line in describe(meta):

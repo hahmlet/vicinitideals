@@ -98,6 +98,7 @@ from flats.fit.frontage import (
     street_lines_to_curve_ft,
     street_runs_bounded,
     two_straight_streets,
+    with_strips,
 )
 from flats.fit.outdoor import largest_square, open_ground
 from flats.fit.raster import GRID_FT
@@ -273,6 +274,7 @@ from flats.ingest import (
     porch,
     side_drive,
     stair_slide,
+    strip_lines,
 )
 from flats.ingest.normalize import zone_for
 from flats.ingest.turned import turned_checked
@@ -3719,7 +3721,8 @@ def lot_from_row(
         private_drive_lines_ft=drive_lines_ft(row) or private_drive_lines_ft(edges),
         # A street line only a drive makes, with no reading of the lot
         # without it to screen, or none with a street left (FOLLOWUPS 4).
-        street_unconfirmed=unconfirmed,
+        # Every street line behind another owner's strip: as doubtful a street.
+        street_unconfirmed=unconfirmed or _is_true(row.get(strip_lines.UNSURE)),
         # The private road is the only street, its right of use assumed
         # (Steph 2026-12-05): a note for the title report.
         road_right_assumed=right_assumed,
@@ -5211,7 +5214,8 @@ def iter_rows(
     # s4's ``wkb`` is the taxlot, s5o's the envelope: the lot's is renamed.
     lot_wkb = ["wkb"] if "wkb" in have4 else []
     left = pd.read_parquet(s4, columns=[c for c in S4_COLUMNS if c in have4] + lot_wkb)
-    left = left.rename(columns={"wkb": "lot_wkb"})
+    # A street line another owner's strip cuts off is not one (FOLLOWUPS 331).
+    left = strip_lines.apply(left).rename(columns={"wkb": "lot_wkb"})
     right = pd.read_parquet(s5o, columns=[c for c in S5O_COLUMNS if c in have5])
     frame = left.merge(right, on="TLID", how="left")
     if transit is not None:
@@ -16006,6 +16010,7 @@ def _drawn_share(s: Screened) -> tuple[float, ...] | None:
         if s.rules.get("building_frontage_less_drive") is True and lane_ring and len(lane_ring) >= 4
         else None
     )
+    streets = _share_streets(streets, s.lot, s.rules, s.envelope)
     runs = building_runs_bounded(s.lot.lot_geom, streets, Polygon(ring), band, lane=lane)
     if not runs or len(runs) != len(held):
         return None
@@ -16037,6 +16042,7 @@ def _drawn_least(s: Screened) -> tuple[float, ...] | None:
         if s.rules.get("building_frontage_less_drive") is True and lane_ring and len(lane_ring) >= 4
         else None
     )
+    streets = _share_streets(streets, s.lot, s.rules, s.envelope)
     runs = building_runs_bounded(s.lot.lot_geom, streets, Polygon(ring), band, lane=lane)
     if not runs or len(runs) != len(held):
         return None
@@ -16133,9 +16139,12 @@ def moved_checked(
     """``s`` measured again where a step after the first drawing (the fire
     route, a flatter spot) stood its building elsewhere than ``placed``: its
     distance from the street (:func:`front_max_checked`) and its share of the
-    frontage (:func:`_share_redrawn`, FOLLOWUPS 160)."""
+    frontage (:func:`_share_redrawn`, FOLLOWUPS 160). The share is read on the
+    drawing whether or not a step moved it: the drawing of the lot's own
+    screen can stand off the one the share was first measured on, by 12 ft on
+    12E30BD12100 (FOLLOWUPS 337)."""
     if s.drawing is placed:
-        return s
+        return _share_redrawn(s, policy=policy, relief=relief)
     s = front_max_checked(s, None, policy=policy, relief=relief)
     return _share_redrawn(s, policy=policy, relief=relief)
 
@@ -18662,6 +18671,21 @@ def share_band(got: ZoneResolution, streets: LotEdges | None = None) -> float | 
     return band if nearer is None else min(band, nearer)
 
 
+def _share_streets(
+    streets: LotEdges, here: QuadfitLot, got: ZoneResolution, env: Envelope | None
+) -> LotEdges:
+    """``streets`` with each line carrying the strip its yard gave up to the
+    street's widening (:func:`dedicated`), so the building's share of the
+    frontage is measured from the line the widened street leaves
+    (:func:`flats.fit.frontage.building_runs_bounded`), as
+    :func:`front_max_streets` measures the maximum setback (FOLLOWUPS 337).
+    Only an envelope FLATS cut gave a strip up; on quadfit's own the line is
+    the lot's."""
+    if env is None or env.source != "flats" or here.edges is None:
+        return streets
+    return with_strips(streets, dedicated(here.edges, got, here.zone))
+
+
 def _band_past_setback(
     got: ZoneResolution, band: float, streets: LotEdges | None
 ) -> float | None:
@@ -18728,7 +18752,9 @@ def building_frontage_bounded(
     if drawn is None or drawn.building is None or drawn.building.is_empty:
         return None
     lane = drawn.lane if got.get("building_frontage_less_drive") is True else None
-    runs = building_runs_bounded(here.lot_geom, streets, drawn.building, band, lane=lane)
+    runs = building_runs_bounded(
+        here.lot_geom, _share_streets(streets, here, got, env), drawn.building, band, lane=lane
+    )
     if not runs:
         return None
     return tuple(pct for pct, _, _ in runs), tuple(least for _, _, least in runs)

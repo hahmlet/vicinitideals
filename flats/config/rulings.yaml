@@ -11210,3 +11210,76 @@
   encoded_in:
     - flats/config/driveway_spacing.yaml
     - flats/config/areas/or/washington/cornelius/street-class.geojson
+
+- id: 2026-12-23-frontage-share-from-widened-line
+  kind: ruling
+  date: 2026-12-23
+  scope: {}
+  question: >-
+    Where a street is to be widened the building stands back from the line the
+    widened street leaves, but its share of the frontage was still counted
+    from today's lot line, so it stood outside the counted distance on every
+    such street. Which line is the share measured from?
+  ruling: >-
+    COORDINATOR CALL 2026-12-23, not a Steph ruling; Steph may overrule. From
+    the line the widened street leaves. Milwaukie counts a building "no
+    further than 10 ft from the required setback line" (MMC 19.505.3.D.5.c),
+    and MMC 19.501.2.A measures that yard from the street's centre line, so
+    the required setback line moves in with the street. Gresham needs no
+    call: GDC 3.0103 (Setback) measures from "the lot line following any
+    required dedication, future street widening". Clackamas County (ZDO
+    1005.02(E), "at the minimum front setback line") and Forest Grove (FGDC
+    17.8.140 C.1.b, the primary building frontage line) do not say; they are
+    read the same way, a judgement. No code read says today's lot line.
+  effect: >-
+    Each street's counted distance grows by exactly the strip that street's
+    own yard gave up, never a flat allowance; a street that gives nothing up,
+    and a code that states no widening, is unchanged. Where the line left is
+    longer than today's (a lot that fans out), the longer line is the
+    frontage. The strip is the widest the street could need, the same strip
+    the yards and the maximum front setback already use.
+  source: coordinator call 2026-12-23 (lane frontage-share-337, FOLLOWUPS 337)
+  encoded_in:
+    - flats/fit/frontage.py
+    - flats/ingest/quadfit.py
+    - flats/rules/fields.py
+
+- id: 2026-12-23-strip-between-lot-and-street
+  kind: ruling
+  date: 2026-12-23
+  scope: {}
+  question: >-
+    A strip of land about a foot wide, a tax lot of its own in another owner's
+    name, lies between the lot and the street. Does the lot front that street?
+  ruling: >-
+    COORDINATOR CALL 2026-12-23, not a Steph ruling; the question is queued for
+    Steph, who may overrule. No. The line along the strip is not a street line:
+    the lot is measured with whatever other street lines it has. It is GREEN or
+    RED only where it is so with the line and without it, else YELLOW: the
+    strip's owner can let the lot across, so the strip alone makes no lot RED,
+    and it makes none GREEN through the smaller yard of a side line. Nearly all of these are the reserve strips and street plugs a
+    subdivider deeded to the city or county so that it controls access:
+    "prevents the abutting property owner from using the street for access"
+    (Oregon City 17.zoning.txt#L2866-L2873); "has not been dedicated to public
+    use" (Tualatin 31/31.060.txt#L121; Beaverton bdc.90.definitions.txt#L2165);
+    no driveway across one (Molalla pwds.2020.2.streets.txt#L764; Beaverton
+    edm.210.21.driveways.txt#L40; Wilsonville pws.201.2.23.txt#L9); on a
+    double-frontage lot the line behind one is the rear line (Gresham
+    3/3.0103.txt#L603-L604). Portland's code does not name them; its street lot
+    line is one that "abuts a street" (33.910.030.txt#L559-L560), and the lot
+    abuts the strip. A strip the record shows is street itself (dedicated, or
+    ground a road runs over) stays looked through, and so does one the lot's
+    own owner holds.
+  effect: >-
+    quadfit s4 cuts a street line where another owner's parcel covers a quarter
+    of a foot or more of the two feet outside it (s4_edges._strip_mid), except
+    the strips flats/config/street_strips.csv reads as street and the last few
+    feet of a wide neighbour's tapering corner. The affected
+    lots of the scan in use are read again alone
+    (flats/config/strip_lines.jsonl), the county-wide s4 file unchanged.
+  source: coordinator call 2026-12-23 (lane strip-331, FOLLOWUPS 331)
+  encoded_in:
+    - Lot Analysis/quadfit/s4_edges.py
+    - flats/ingest/strip_lines.py
+    - flats/config/strip_lines.jsonl
+    - flats/config/street_strips.csv
