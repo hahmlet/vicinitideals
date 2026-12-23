@@ -5214,7 +5214,7 @@ Each row documents one data point: definition, named range, app-side calc, app-s
 | **App Calc/Use** | `_share_of_income`, `_hidden_management_rows`, `_deal_opex_settings` / `_deal_setting_rows`, `_write_noi_check`. |
 | **App Notes** | "NOI in the app" is on the sheet's stabilized-year basis (each year's priced month × 12; Stabilized Y1 = the app's Stabilized NOI), so on an untouched sheet the two agree to rounding. The check runs only in years every project is still stabilized in that month, within 3% (the slack covers effects the formulas cannot see, e.g. an affordable exemption on a legacy tax setting). |
 | **Excel Formula** | `=s_opex_<slug>_pct*{EGI}`; `=s_opex_deal_tax_p<n>_annual*(1+s_opex_deal_tax_p<n>_escalation_pct)^(p<n>_pf_stab_month/12+{year-1})`; `=IF(ABS({NOI}-{app})<=0.03*ABS({app}),"OK","CHECK")` |
-| **Refs** | [OpEx Annual](#opex-annual), `s_opex_<slug>_pct` (its own Assumptions input) |
+| **Refs** | [OpEx Annual](#opex-annual), `s_opex_<slug>_pct` (its own Assumptions input), `s_opex_deal_tax_p<n>_annual` / `_escalation_pct` (the deal-setting inputs in Block G) |
 
 ##### Stabilized Year Basis (Underwriting Pro Forma, Steph 2026-12-21)
 
