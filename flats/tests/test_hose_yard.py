@@ -13,7 +13,7 @@ import pytest
 from flats.fit import fire
 from flats.ingest import door_spot, hose_yard
 from flats.ingest import quadfit as q
-from flats.score import foundation_cap as fc
+from flats.ingest import foundation_cap as fc
 from flats.score.flags import Colour
 from flats.tests.test_building_line_whole import FRONT_YARD, ONE_STREET, _poly, _screened
 from flats.tests.test_each_reading_302 import _red, green  # noqa: F401 -- the fixture
