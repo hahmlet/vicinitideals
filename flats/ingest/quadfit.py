@@ -14056,13 +14056,14 @@ def foundation_checked(
             # and not GREEN there: the plan the screen finds with that search
             # off is read too, whole, and kept where its colour is the better
             # (FOLLOWUPS 370: 1S124AC00800, a back door 55.2 in up at the
-            # flatter spot, 35.9 in without the move).
+            # flatter spot, 35.9 in without the move): a GREEN here, a YELLOW
+            # once no later search has better.
             here = first_spot(lot)
             (first,) = _screen_lot_plain(
                 here, [design], rules=rules, policy=policy, relief=relief, step_deg=step_deg,
                 roads=roads, terrain=terrain,
             )
-            answer = held_plan.better_of(answer, answered(design, first, here))
+            answer = held_plan.beside(answer, answered(design, first, here))
         if getattr(s, "drive_held", False) and not answer.drive_held:
             answer = dataclasses.replace(answer, drive_held=True)
         out.append(answer)

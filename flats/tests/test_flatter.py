@@ -27,6 +27,7 @@ from flats.ingest import flatter, quadfit  # noqa: E402
 from flats.ingest import foundation_cap as fc  # noqa: E402
 from flats.ingest.quadfit import lot_from_row, screen_lot, with_steep  # noqa: E402
 from flats.score import relief, slack  # noqa: E402
+from flats.score.flags import Colour  # noqa: E402
 from flats.tests.dem import plane, write_dem  # noqa: E402
 from flats.tests.test_each_reading_302 import _red, green  # noqa: E402, F401 -- the fixture
 from flats.tests.test_fire import DESIGN, X0, Y0, bridge_row  # noqa: E402
@@ -240,11 +241,23 @@ def test_a_moved_plan_that_is_not_green_is_read_again_without_the_move(green, mo
     """1S124AC00800: RED on its back door's steps at the flatter spot, GREEN
     with the search off."""
     red = dataclasses.replace(_red(green), flat_moved=True)
+    yellow = dataclasses.replace(_held(green, fc.NEAR_FLAG), flat_moved=True)
+    for moved in (red, yellow):
+        out, asked = _again(monkeypatch, moved, green)
+        assert asked == [False] and out is green
+
+
+def test_a_yellow_without_the_move_waits_beside_the_red(green, monkeypatch) -> None:  # noqa: F811
+    """The searches that ask a RED plan alone (the building turned) still run,
+    and the YELLOW shows only where none of them finds better."""
+    red = dataclasses.replace(_red(green), flat_moved=True)
     held = _held(green, fc.NEAR_FLAG)
-    yellow = dataclasses.replace(held, flat_moved=True)
-    for moved, first, kept in ((red, green, green), (red, held, held), (yellow, green, green)):
-        out, asked = _again(monkeypatch, moved, first)
-        assert asked == [False] and out is kept
+    out, asked = _again(monkeypatch, red, held)
+    assert asked == [False] and out.signed.colour is Colour.red and out.spare is held
+    assert quadfit.spared([out]) == [held]
+    kept = dataclasses.replace(red, spare=dataclasses.replace(held))
+    out, _ = _again(monkeypatch, kept, held)
+    assert out.spare is kept.spare
 
 
 def test_the_moved_plan_stands_where_the_first_is_no_better(green, monkeypatch) -> None:  # noqa: F811
