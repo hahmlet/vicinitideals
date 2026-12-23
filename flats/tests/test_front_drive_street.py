@@ -559,6 +559,8 @@ def test_a_run_left_out_for_the_street_it_cannot_reach_was_never_kept():
         streets = tuple((*ring[i], *ring[i + 1]) for i in rng.sample(range(4), rng.choice((1, 2))))
         x, y = rng.uniform(5, 45), rng.uniform(5, 60)
         off = turn + rng.choice((0.0, rng.uniform(-8, 8)))
+        if rng.random() < 0.3:
+            y, off = 0.0, turn  # the building on the lot's own line (FOLLOWUPS 373)
 
         def at(*b, off=off):
             return affinity.rotate(shapely.box(*b), off, origin=(0, 0))

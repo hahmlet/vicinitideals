@@ -425,7 +425,8 @@ class Crossing:
 
     def turned(self, ang: float, origin: Any) -> Callable[[BaseGeometry], bool]:
         """Whether a strip, a box of the frame ``ang``, has that much of them
-        within :data:`LINE_FT` of it."""
+        within reach of the run :func:`_run` cuts from it: :data:`LINE_FT`
+        of the strip, or of the end of the lane as deep again behind it."""
         c, n = math.cos(math.radians(-ang)), math.sin(math.radians(-ang))
         at = self._ends - (origin.x, origin.y)
         ends = np.stack((c * at[..., 0] - n * at[..., 1] + origin.x, n * at[..., 0] + c * at[..., 1] + origin.y), -1)
@@ -436,7 +437,7 @@ class Crossing:
             x0, y0, x1, y1 = strip.bounds
             into, out = np.zeros(len(ends)), np.ones(len(ends))
             for i, lo, hi in ((0, x0, x1), (1, y0, y1)):
-                lo, hi = lo - LINE_FT - 0.01, hi + LINE_FT + 0.01
+                lo, hi = lo - 2 * LINE_FT - 0.01, hi + 2 * LINE_FT + 0.01
                 level = way[:, i] == 0.0
                 step = np.where(level, 1.0, way[:, i])
                 a, b = (lo - ends[:, 0, i]) / step, (hi - ends[:, 0, i]) / step
