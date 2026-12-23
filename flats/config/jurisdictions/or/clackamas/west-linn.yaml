@@ -1777,6 +1777,23 @@ code:
     end: "Chapter 8  Other Travel Modes"
     extraction: plain
 defaults:
+  # FRONT-YARD PARKING (FOLLOWUPS 322, read 2026-12-22; rulings.yaml
+  # 2026-12-22-front-yard-full-width-silent-codes). Chapters 38, 46 and 54
+  # state no rule on parking in a front yard. Steph 2026-11-08 keeps it out in
+  # a silent code, and 02.030 runs the front yard between the side lot lines
+  # to the building's nearest point.
+  parking_behind_building_lines:
+    value: true
+    cite: "West Linn CDC 02.030, Yard, front, between side lot lines to the nearest point of the building; no parking there (Steph 2026-11-08, code silent)"
+    url: https://www.codepublishing.com/OR/WestLinn/html/WestLinnCDC/WestLinnCDC02.html
+    retrieved: '2026-09-20'
+    quote: "or/clackamas/west-linn/02/02.030.txt#L1567"
+  parking_behind_building_lines_street:
+    value: front
+    cite: "the front lot lines only: West Linn CDC 02.030, Yard, front, between side lot lines to the nearest point of the building; no parking there (Steph 2026-11-08, code silent)"
+    url: https://www.codepublishing.com/OR/WestLinn/html/WestLinnCDC/WestLinnCDC02.html
+    retrieved: '2026-09-20'
+    quote: "or/clackamas/west-linn/02/02.030.txt#L1567"
   entrance_faces_street:
     value: not_required
     cite: "West Linn CDC states no residential main-entrance orientation standard (whole-document grep: only historic primary facades and cottage walkways) (FOLLOWUPS 153)"

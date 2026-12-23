@@ -39,6 +39,12 @@ kind of loan with four more settings, each off by default:
   a percent of the month's income (``revenue_pct``), e.g. a property
   manager's incentive fee paid from the surplus (FOLLOWUPS 309).
 
+An **asset management fee** (``OperationalInputs.asset_mgmt_fee_pct``) is
+taken the way the waterfall takes it: that percent of each month's positive
+net cash flow, before Found Money is added and before any leftover-cash loan
+is paid, so the levered series and the waterfall's equity agree (FOLLOWUPS
+250 leftover 4).
+
 Pure functions, no ORM: ``cashflow.py`` builds the inputs.
 """
 
@@ -53,6 +59,8 @@ ZERO = Decimal("0")
 _CENT = Decimal("0.01")
 _TWELVE = Decimal("12")
 _HUNDRED = Decimal("100")
+# The waterfall's money rounding (app/engines/waterfall.py MONEY_PLACES).
+_MONEY_PLACES = Decimal("0.000001")
 PAYOFF_LABEL_PREFIX = "Loan Payoff Balance — "
 # Sources that fund shortfalls up to their amount ahead of equity; the
 # waterfall's capital calls fund the same ones (deferred developer fee and
@@ -270,6 +278,8 @@ def equity_series(
     extra: dict[int, Decimal] | None = None,
     fees: list[Decimal] | None = None,
     revenue: list[Decimal] | None = None,
+    am_fee_pct: Decimal = ZERO,
+    am_fees: list[Decimal] | None = None,
 ) -> list[Decimal]:
     """Equity's cash flow by period (negative = equity puts money in).
 
@@ -286,7 +296,11 @@ def equity_series(
     at sale), so equity = NCF + extra + drawn − repaid. ``fees``, when
     given, receives each period's fees paid from leftover cash (part of
     ``repaid``). ``revenue``, when given, is each period's income, for a fee
-    that is a percent of it (none: that part is 0)."""
+    that is a percent of it (none: that part is 0). ``am_fee_pct`` = the
+    asset management fee, a percent of each positive month's NCF taken off
+    first, as the waterfall does; ``am_fees``, when given, receives each
+    period's fee (not part of ``repaid``: equity = NCF + extra + drawn −
+    repaid − fee)."""
     out: list[Decimal] = []
     quota = max(ZERO, equity_first)
     for idx, amount in enumerate(ncf):
@@ -312,6 +326,12 @@ def equity_series(
                 need -= take
                 eq += take
                 drawn += take
+        am_fee = ZERO
+        if am_fee_pct > ZERO and amount > ZERO:
+            # The waterfall's pre-tier deduction: on the month's own net
+            # cash, before Found Money and before any loan is paid from it.
+            am_fee = (amount * am_fee_pct / _HUNDRED).quantize(_MONEY_PLACES, rounding=ROUND_HALF_UP)
+            eq -= am_fee
         added = (extra or {}).get(idx, ZERO)
         eq += added
         is_exit = exit_index is not None and idx == exit_index
@@ -383,8 +403,10 @@ def equity_series(
         out.append(eq)
         if fees is not None:
             fees.append(fee_paid)
+        if am_fees is not None:
+            am_fees.append(am_fee)
         if parts is not None:
-            parts.append((drawn, amount + added + drawn - eq))
+            parts.append((drawn, amount + added + drawn - eq - am_fee))
     return out
 
 

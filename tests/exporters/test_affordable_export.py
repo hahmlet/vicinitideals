@@ -32,7 +32,13 @@ from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.engines.cashflow import compute_cash_flows
-from app.exporters.investor_export import _period_to_year, export_investor_workbook
+from app.exporters.investor_export import (
+    _period_to_year,
+    _stab_year_exact,
+    _stabilized_annual,
+    _stabilized_periods,
+    export_investor_workbook,
+)
 from app.models.cashflow import CashFlow, OperationalOutputs
 from app.models.deal import OperatingExpenseLine
 from app.models.project import Project
@@ -302,38 +308,49 @@ async def _seed(session: AsyncSession):
     return dm.id, inputs
 
 
-async def _compute(session: AsyncSession, dm_id) -> tuple[dict, dict[int, D], set[int]]:
-    """(analysis, engine NOI by year, years with 12 rent-earning months)."""
+async def _compute(session: AsyncSession, dm_id) -> tuple[dict, dict[int, D], set[int], dict[int, D]]:
+    """(analysis, engine NOI by year, years with 12 rent-earning months,
+    engine NOI by stabilized year -- the Underwriting Pro Forma's basis)."""
     await compute_cash_flows(dm_id, session)
     await session.commit()
     out = (await session.execute(select(OperationalOutputs).where(
         OperationalOutputs.scenario_id == dm_id))).scalar_one()
     noi: dict[int, D] = {}
     months: dict[int, int] = {}
+    by_project: dict = {}
     for cf in (await session.execute(
             select(CashFlow).where(CashFlow.scenario_id == dm_id))).scalars():
         y = _period_to_year(cf.period)
         noi[y] = noi.get(y, D(0)) + D(str(cf.noi or 0))
         if (cf.gross_revenue or 0) > 0:
             months[y] = months.get(y, 0) + 1
-    return out.affordable_analysis, noi, {y for y, n in months.items() if n == 12}
+        by_project.setdefault(cf.project_id, []).append(cf)
+    # Only years the deal is still stabilized in (the last column is the
+    # year after the sale, which the engine does not run).
+    periods = _stabilized_periods(by_project)
+    stab = {
+        y: v["noi"] for y, v in _stabilized_annual(by_project, list(range(0, 11))).items()
+        if y and all(_stab_year_exact(p, y) for p in periods.values())
+    }
+    return out.affordable_analysis, noi, {y for y, n in months.items() if n == 12}, stab
 
 
 @pytest.fixture
 async def both_ways(session: AsyncSession):
     """{toggle: (analysis, engine NOI by year, workbook bytes by profile,
-    full operating years)}, computed with the toggle off and then on."""
+    full operating years, engine NOI by stabilized year)}, computed with the
+    toggle off and then on."""
     dm_id, inputs = await _seed(session)
     runs = {}
     for enabled in (False, True):
         inputs.npl_enabled = enabled
         await session.flush()
-        analysis, noi, full_years = await _compute(session, dm_id)
+        analysis, noi, full_years, stab_noi = await _compute(session, dm_id)
         books = {
             profile: await export_investor_workbook(dm_id, session, profile=profile)
             for profile in ("internal", "proforma")
         }
-        runs[enabled] = (analysis, noi, books, full_years)
+        runs[enabled] = (analysis, noi, books, full_years, stab_noi)
     return runs
 
 
@@ -353,8 +370,9 @@ def _year_cols(ws, header_row: int) -> dict[int, int]:
     out = {}
     for c in range(1, ws.max_column + 1):
         v = ws.cell(row=header_row, column=c).value
-        if isinstance(v, str) and re.fullmatch(r"Y\d+", v):
-            out[int(v[1:])] = c
+        m = re.fullmatch(r"(?:Stabilized )?Y(\d+)", v) if isinstance(v, str) else None
+        if m:
+            out[int(m.group(1))] = c
     return out
 
 
@@ -383,7 +401,7 @@ def _all_text(ws) -> set[str]:
 
 async def test_unit_mix_shows_each_types_verdict_and_the_notes(both_ways) -> None:
     for enabled in (False, True):
-        analysis, _noi, books, _full = both_ways[enabled]
+        analysis, _noi, books, _full, _stab = both_ways[enabled]
         assert analysis is not None and analysis["applied"] is enabled
         ws = load_workbook(BytesIO(books["internal"]))["Unit Mix"]
         assert ws.cell(row=2, column=13).value == "Affordable (tax exemption)"
@@ -434,15 +452,24 @@ async def test_uw_pro_forma_carries_the_engine_effects_each_year(both_ways) -> N
     assert lo <= rows_on[CAP_LABEL] <= hi
     lo, hi = map(int, re.fullmatch(rf"=SUM\({y1}(\d+):{y1}(\d+)\)", opex).groups())
     assert lo <= rows_on[TAX_LABEL] <= hi and lo <= rows_on[RAMP_LABEL] <= hi
-    # Each adjustment row reduces its total in a year the exemption runs.
-    assert ws_on[f"{y1}{rows_on[TAX_LABEL]}"].value < 0
-    assert ws_on[f"{y1}{rows_on[RAMP_LABEL]}"].value < 0
-    assert ws_on[f"{y1}{rows_on[CAP_LABEL]}"].value < 0
+    # Each adjustment row reduces its total in a year the exemption runs
+    # (stabilized Y1 can fall before the exemption starts).
+    running = [
+        get_column_letter(c) for y, c in _year_cols(ws_on, 2).items()
+        if y and (ws_on.cell(rows_on[TAX_LABEL], c).value or 0) < 0
+    ]
+    assert running, "the exemption should run in some stabilized year"
+    for label in (TAX_LABEL, RAMP_LABEL, CAP_LABEL):
+        assert ws_on[f"{running[0]}{rows_on[label]}"].value < 0, label
 
-    eng_off, eng_on = both_ways[False][1], both_ways[True][1]
+    # The Underwriting Pro Forma is on the stabilized-year basis (Steph
+    # 12-21): compare with the engine's stabilized years, not its calendar.
+    eng_off, eng_on = both_ways[False][4], both_ways[True][4]
     assert noi_on.keys() == noi_off.keys()
     moved = False
     for year in noi_on:
+        if year not in eng_on:
+            continue
         sheet_delta = noi_on[year] - noi_off[year]
         engine_delta = float(eng_on.get(year, D(0)) - eng_off.get(year, D(0)))
         assert abs(sheet_delta - engine_delta) < 1.0, (
@@ -450,14 +477,12 @@ async def test_uw_pro_forma_carries_the_engine_effects_each_year(both_ways) -> N
             f"but the engine's by {engine_delta:,.2f}"
         )
         moved = moved or abs(engine_delta) > 1000
-    # The absolute NOI keeps the Pro Forma's documented basis: within 3% of
-    # the engine in every full operating year (escalation timing), as in
-    # test_formula_parity_proforma.
-    full = both_ways[True][3]
-    assert len(full & noi_on.keys()) >= 2
-    for year in full & noi_on.keys():
-        engine = float(eng_on[year])
-        assert abs(noi_on[year] - engine) / abs(engine) < 0.03, (year, noi_on[year], engine)
+    # And the absolute NOI is the engine's stabilized year.
+    assert len(eng_on.keys() & noi_on.keys()) >= 2
+    for year in eng_on.keys() & noi_on.keys():
+        if year:
+            engine = float(eng_on[year])
+            assert abs(noi_on[year] - engine) < 1.0, (year, noi_on[year], engine)
     assert moved, "the toggle should move NOI materially in this seed"
 
 

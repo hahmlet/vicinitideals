@@ -11020,3 +11020,80 @@
     - flats/ingest/quadfit.py
     - flats/score/screen.py
     - flats/config/jurisdictions/or/multnomah/portland.yaml
+
+- id: 2026-12-21-oregon-city-front-yard-parking-width-as-drawn
+  kind: ruling
+  date: 2026-12-21
+  scope:
+    county: clackamas
+    city: oregon-city
+  question: >-
+    Oregon City holds parking and maneuvering areas "in the front yard" to 40
+    ft wide or half the lot frontage, whichever is less (OCMC 17.16.060.D.1,
+    or/clackamas/oregon-city/17.zoning.txt#L5417-L5432). On a lot with one
+    street, is a parking court that stands behind the front of the building,
+    or beside it, inside the cap?
+  ruling: >-
+    COORDINATOR CALL 2026-12-21, not a Steph ruling; Steph may overrule. No.
+    The front yard is the full width of the lot, as deep as "the minimum
+    distance from the front lot line to the main building" (17.04.1515,
+    or/clackamas/oregon-city/17.zoning.txt#L3852-L3855), so only pavement
+    nearer the street than the building is counted, on the plan the lot
+    shows. Until this date such a lot was read as 0 ft without measuring, and
+    a building turned askew to its street put up to 46 ft of parking in the
+    front yard of a GREEN (32E08BC00602).
+  effect: >-
+    flats.ingest.quadfit._frontage_share clips the row of stalls to the yard
+    (flats.fit.kept_plan.in_street_yards) on a one-street lot. On the fit's
+    first placement, parking that faces the street from beside the building
+    is still counted at the most, so another placement is tried before the
+    lot is coloured. Lots with two or more streets are unchanged: parking
+    behind the building line is still counted there (the stricter reading).
+    If Steph rules that parking behind the building counts too, drop the
+    clip.
+  source: coordinator call 2026-12-21 (lane drawn-fixes-319, drawn-audit-319 finding 1)
+  encoded_in:
+    - flats/ingest/quadfit.py
+    - flats/fit/kept_plan.py
+
+- id: 2026-12-22-front-yard-full-width-silent-codes
+  kind: ruling
+  date: 2026-12-22
+  scope: {}
+  question: >-
+    Steph's 2026-11-08 "no" keeps the parking court out of the front yard where
+    a code says nothing (2026-11-08-no-front-yard-parking-silent-codes). The
+    screen read that yard only over the stretch of the front line the building
+    itself faces, so a court beside the building and nearer the street passed.
+    How wide is the front yard?
+  ruling: >-
+    COORDINATOR CALL 2026-12-22, not a Steph ruling;
+    Steph may overrule. As wide as the code draws it. Washington County (CDC
+    106-221.1), West Linn (CDC 02.030) and Estacada (EMC 16.08.010) run it from
+    side lot line to side lot line, back to the building's nearest point.
+    Gladstone (GMC 17.06.060, 17.06.492) and Durham (DDC 3.1.3) never define a
+    front yard; there it is read the same way, a judgement. On a lot with no
+    corner anything past an inch counts, plus the drawing's 0.1 ft rounding; on
+    a corner lot Steph's 3 ft for a skewed street
+    (2026-11-28-corner-court-sliver-3ft) is carried over, as the coordinator's
+    brief asked. A corner's side street stays out of it. Codes that let parking
+    stand in the front yard on terms (Clackamas County, Hillsboro, Beaverton,
+    Forest Grove, Gresham, Troutdale, Oregon City) are untouched.
+  effect: >-
+    parking_behind_building_lines true with
+    parking_behind_building_lines_street front in those five layers' defaults;
+    not read in a zone with a parking ban of its own. flats.fit.building_line
+    reads each street whole, its line carried on past its ends, in every place
+    that keeps parking behind a building line, so Portland's short and curved
+    street lines are read whole too (PCC 33.266.120.C.1.a(1), 33.910; the 3 ft
+    unchanged). It only moves GREEN to YELLOW (COURT_FRONT_YARD).
+  source: coordinator call 2026-12-22 (lane court-ahead-322, FOLLOWUPS 322)
+  encoded_in:
+    - flats/fit/building_line.py
+    - flats/ingest/quadfit.py
+    - flats/rules/fields.py
+    - flats/config/jurisdictions/or/washington/_unincorporated.yaml
+    - flats/config/jurisdictions/or/washington/durham.yaml
+    - flats/config/jurisdictions/or/clackamas/west-linn.yaml
+    - flats/config/jurisdictions/or/clackamas/estacada.yaml
+    - flats/config/jurisdictions/or/clackamas/gladstone.yaml

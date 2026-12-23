@@ -19,6 +19,7 @@ import pytest
 import shapely
 
 from flats.designs.model import StairRoom
+from flats.fit.searches import Searches
 from flats.foundation import settings as foundation_settings
 from flats.geom.envelope import Setbacks
 from flats.ingest import foundation_cap as fc
@@ -460,7 +461,7 @@ def _square_edges(size=100.0):
 def _screened(jurisdiction, zone, *, setbacks=SB, stairs=None, observed=None):
     lot = shapely.box(0, 0, 100, 100)
     here = SimpleNamespace(lot_geom=lot, edges=_square_edges(), zone=zone, sidewalk_easement_ft=None,
-                           facts=SimpleNamespace(easement_street_ft=None), observed=observed or {})
+                           facts=SimpleNamespace(easement_street_ft=None), observed=observed or {}, searches=Searches())
     env = SimpleNamespace(geom=shapely.box(5, 10, 95, 85), setbacks=setbacks)
     return SimpleNamespace(envelope=env, rules=SimpleNamespace(jurisdiction=jurisdiction, zone=zone),
                            screened_on=None, lot=here, design=SimpleNamespace(stairs=stairs))

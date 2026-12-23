@@ -1981,8 +1981,13 @@ _F: tuple[FieldDef, ...] = (
         "name is unread, so an unread line is held as if it were the named "
         "street. Estacada NCR 16.25.050 (6)(2) names Eagle Creek Rd only "
         "(Steph 2026-12-08: the Eagle Creek side only; a building between the "
-        "road and the parking is enough; the other streets are unrestricted).",
-        choices=("every", "EAGLE CREEK RD"),
+        "road and the parking is enough; the other streets are unrestricted). "
+        "`front`: the front lot lines only, for a code that says nothing on "
+        "front-yard parking (Steph 2026-11-08: none) and draws the front yard "
+        "across the lot's full width back to the building's nearest point "
+        "(FOLLOWUPS 322); not read where the zone states a parking ban of its "
+        "own (`parking_front_prohibited`).",
+        choices=("every", "front", "EAGLE CREEK RD"),
     ),
     FieldDef(
         "parking_drive_clear_ft",

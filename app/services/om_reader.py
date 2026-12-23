@@ -149,6 +149,48 @@ LINE_ITEM_INSTRUCTIONS = (
     + ", ".join(OPEX_CATEGORIES) + "."
 )
 
+#: Every set of numbers the OM prints (FOLLOWUPS 268 slice 3): T-12 actuals,
+#: annualized current / in-place, the broker's pro forma. The fields and lines
+#: above are the current / in-place set, model 1, read as before; each other
+#: set is a model of its own, its numbers on lines prefixed ``m<n>.``.
+#: These are the fields a model carries; the rest (price, units, address,
+#: the rent roll...) are shared.
+MODEL_FIELDS: tuple[str, ...] = (
+    "gross_rent", "other_income", "vacancy_loss", "effective_gross_income",
+    "operating_expenses", "noi", "cap_rate", "replacement_reserve",
+)
+#: The most sets read from one OM (the current one included).
+MAX_MODELS = 4
+#: A stored field path or line path that belongs to model n >= 2.
+MODEL_PATH = re.compile(r"^m([2-9])\.(.+)$")
+
+MODEL_INSTRUCTIONS = (
+    "\n\nMany OMs print more than one set of numbers: the trailing 12 months' "
+    "actuals (T-12, historical), the current or annualized in-place figures, and "
+    "the broker's pro forma (budget, projected, stabilized). The fields and lines "
+    "above are the current / in-place set, as the rules above say. Then:\n"
+    "- `model | 1 ; heading as printed ; kind` for that set: the heading of its "
+    "column or table as printed (e.g. `Current`, `Annualized`, `T-12 Actual`) and "
+    "its kind, one of: actual (trailing or historical actuals), current (current, "
+    "annualized or in-place figures), pro forma (pro forma, budget, projected, "
+    "stabilized).\n"
+    "- For each OTHER set the OM prints, at most three more, numbered 2, 3, 4: "
+    "`model | 2 ; heading as printed ; kind`, then that set's own figures, each on "
+    "a line that starts with its number and is cited the same way: "
+    + ", ".join(f"`m2.{k}`" for k in MODEL_FIELDS)
+    + ", and its lines `m2.income | ...` and `m2.expense | ...` in the form above. "
+    "Write only what that set prints; never copy a figure from another set into it. "
+    "A projection over several years is one set: its first full year. The rent roll "
+    "is shared: do not copy it again. Leave out a per-unit, per-SF or percent column, "
+    "and a set that only repeats another's figures.\n"
+    "- When there are two or more sets, one line `recommend | m<n> ; reason in one "
+    "short sentence`: the set to build the deal on. Lean to what the property earns "
+    "today: the trailing 12 months' actuals when the OM prints them complete (a full "
+    "year, every expense line), else the current / in-place set; the broker's "
+    "projection only when it is all there is."
+)
+
+
 SYSTEM = (
     "You read commercial real estate offering memorandums (OMs) and the broker "
     "emails they arrive with, for an underwriting team that checks every number "
@@ -201,6 +243,7 @@ def instructions() -> str:
         "write a note that only repeats a field above.\n\n"
         f"Fields:\n{lines}\n\n"
         + LINE_ITEM_INSTRUCTIONS
+        + MODEL_INSTRUCTIONS
     )
 
 
@@ -424,6 +467,95 @@ class OmReading:
     lines: list[OmLine] = field(default_factory=list)
     #: om_checks.CheckReport: the arithmetic ties (FOLLOWUPS 267).
     checks: Any = None
+    #: Every set of numbers the OM prints (268 slice 3), model 1 first; empty
+    #: when the OM prints one set. Model 1's numbers are ``fields``/``lines``.
+    models: list[OmModel] = field(default_factory=list)
+    #: The model Claude recommends building the deal on, and why.
+    recommended: int = 1
+    reason: str = ""
+
+    def models_dict(self) -> dict[str, Any] | None:
+        """What ``inbound_emails.om_models`` stores; None for a one-set OM."""
+        if len(self.models) < 2:
+            return None
+        out = []
+        for m in self.models:
+            view_fields = self.fields if m.n == 1 else model_fields(self.fields, m)
+            view_lines = self.lines if m.n == 1 else [*m.units, *m.lines]
+            checks = self.checks if m.n == 1 else m.checks
+            out.append({
+                "n": m.n, "name": m.name, "kind": m.kind,
+                "totals": model_totals(view_fields, view_lines),
+                "checks": checks.as_dict() if checks is not None else None,
+                "notes": list(m.notes),
+            })
+        ns = {m.n for m in self.models}
+        return {"recommended": self.recommended if self.recommended in ns else 1,
+                "reason": self.reason, "picked": None, "models": out}
+
+
+@dataclass
+class OmModel:
+    """One set of numbers the OM prints (268 slice 3).
+
+    Model 1 is the current / in-place set, read as always: its numbers are the
+    reading's own fields and lines, and only its name and kind live here. A
+    model n >= 2 carries its own deal-shaping fields (``MODEL_FIELDS``) and
+    income / expense lines; ``units`` are its copy of the shared rent roll,
+    with rents fitted to its own statement's rent.
+    """
+
+    n: int
+    name: str = ""
+    #: actual | current | pro forma
+    kind: str = "current"
+    fields: list[OmField] = field(default_factory=list)
+    lines: list[OmLine] = field(default_factory=list)
+    units: list[OmLine] = field(default_factory=list)
+    checks: Any = None
+    notes: list[str] = field(default_factory=list)
+
+    @property
+    def prefix(self) -> str:
+        return "" if self.n == 1 else f"m{self.n}."
+
+
+def model_kind(text: str) -> str:
+    """actual | current | pro forma, from the kind Claude wrote (or a heading)."""
+    low = text.lower()
+    if re.search(r"pro\s*-?\s*forma|budget|project|stabili|forecast|underwrit", low):
+        return "pro forma"
+    if re.search(r"actual|t\s*-?\s*12|trailing|histor", low):
+        return "actual"
+    return "current"
+
+
+def model_fields(shared: Sequence[OmField], model: OmModel) -> list[OmField]:
+    """The fields a model n >= 2 is judged and built on: the shared ones (price,
+    units...) with its own deal-shaping fields in place of model 1's. A field
+    the model does not print stays out: never borrowed from another set."""
+    return [f for f in shared if f.key not in MODEL_FIELDS] + list(model.fields)
+
+
+def model_totals(fields: Sequence[OmField], lines: Sequence[OmLine]) -> dict[str, Any]:
+    """The key totals shown side by side on the review page, as numbers."""
+    from app.services.om_checks import field_values  # noqa: PLC0415
+    from app.services.om_rent import other_income_total  # noqa: PLC0415
+
+    v = field_values(fields)
+    other = v.get("other_income")
+    if other is None:
+        other = other_income_total(fields, lines)
+    out: dict[str, Any] = {}
+    for key, value in (("gross_rent", v.get("gross_rent")), ("other_income", other),
+                       ("vacancy_loss", v.get("vacancy_loss")),
+                       ("effective_gross_income", v.get("effective_gross_income")),
+                       ("operating_expenses", v.get("operating_expenses")),
+                       ("noi", v.get("noi")), ("cap_rate", v.get("cap_rate"))):
+        out[key] = float(value) if value is not None else None
+    if "vacancy_pct" in v:
+        out["vacancy_pct"] = float(v["vacancy_pct"])
+    return out
 
 
 @dataclass(frozen=True, slots=True)
@@ -436,7 +568,8 @@ class OmDocument:
     task_id: str | None = None
 
 
-_LINE = re.compile(r"^\s*[-*]?\s*`?([a-z0-9_]+)`?\s*\|\s*(.+?)\s*$")
+_LINE = re.compile(r"^\s*[-*]?\s*`?((?:m\d\.)?[a-z0-9_]+)`?\s*\|\s*(.+?)\s*$")
+_PREFIXED = re.compile(r"^m(\d)\.(.+)$")
 
 
 def _line_value(key: str, whole: str, segs: list[tuple[str, bool]]) -> str:
@@ -483,8 +616,41 @@ def parse_reply(
 
     Cited spans come back as their own text blocks, so a line can be split
     across blocks; every citation on any block that overlaps a line belongs to
-    that line.
+    that line. Model 1 only: :func:`parse_all` also returns the other sets.
     """
+    parsed = parse_all(blocks)
+    return parsed.fields, parsed.notes, parsed.items, parsed.text
+
+
+@dataclass
+class ParsedReply:
+    fields: list[OmField]
+    notes: list[OmNote]
+    items: list[OmLine]
+    text: str
+    #: Models n >= 2 that carry at least one number, by number; model 1's
+    #: header (name, kind) when written.
+    models: dict[int, OmModel] = field(default_factory=dict)
+    head: OmModel | None = None
+    recommended: int | None = None
+    reason: str = ""
+
+
+def _model_head(whole: str) -> tuple[int, str, str] | None:
+    """``1 ; Current ; current`` -> (1, "Current", "current")."""
+    parts = [x.strip() for x in whole.split(";")]
+    m = re.search(r"\d", parts[0])
+    if not m:
+        return None
+    name = parts[1] if len(parts) > 1 else ""
+    kind = model_kind(parts[2] if len(parts) > 2 and parts[2] else name)
+    return int(m.group(0)), name[:80], kind
+
+
+def parse_all(blocks: Sequence[Any]) -> ParsedReply:
+    """Every line of the reply: model 1's fields, notes and lines as always,
+    plus each other set's (``m<n>.`` lines), the model headers and the
+    recommendation (268 slice 3)."""
     text = ""
     spans: list[tuple[int, int, list[Any]]] = []
     for block in blocks:
@@ -497,6 +663,9 @@ def parse_reply(
     fields: dict[str, OmField] = {}
     notes: list[OmNote] = []
     items: list[OmLine] = []
+    models: dict[int, OmModel] = {}
+    model_fields_seen: dict[int, dict[str, OmField]] = {}
+    out = ParsedReply(fields=[], notes=notes, items=items, text=text)
     pos = 0
     for raw in text.split("\n"):
         line_start, line_end = pos, pos + len(raw)
@@ -507,6 +676,29 @@ def parse_reply(
         key, whole = m.group(1), m.group(2).strip()
         value_start = line_start + m.start(2)
         value_end = line_start + m.end(2)
+        n = 1
+        pm = _PREFIXED.match(key)
+        if pm:
+            n, key = int(pm.group(1)), pm.group(2)
+            if not 1 <= n <= MAX_MODELS:
+                continue
+        if key == "model" and n == 1:
+            head = _model_head(whole)
+            if head is not None and 1 <= head[0] <= MAX_MODELS:
+                mn, name, kind = head
+                if mn == 1:
+                    out.head = OmModel(1, name, kind)
+                else:
+                    model = models.setdefault(mn, OmModel(mn))
+                    model.name, model.kind = name, kind
+            continue
+        if key == "recommend" and n == 1:
+            parts = [x.strip() for x in whole.split(";", 1)]
+            d = re.search(r"\d", parts[0])
+            if d:
+                out.recommended = int(d.group(0))
+                out.reason = (parts[1] if len(parts) > 1 else "").strip()[:300]
+            continue
         if key == "note":
             if whole:
                 note = OmNote(text=whole)
@@ -518,15 +710,25 @@ def parse_reply(
                 notes.append(note)
             continue
         if key in ("unit", "expense", "income"):
-            if whole:
-                item = OmLine(kind=key, parts=[x.strip() for x in whole.split(";")])
-                for s0, s1, cits in spans:
-                    if s1 <= line_start or s0 >= line_end:
-                        continue
-                    item.sources.extend(_sources_of(cits))
+            if not whole or (n > 1 and key == "unit"):  # the rent roll is shared
+                continue
+            item = OmLine(kind=key, parts=[x.strip() for x in whole.split(";")])
+            for s0, s1, cits in spans:
+                if s1 <= line_start or s0 >= line_end:
+                    continue
+                item.sources.extend(_sources_of(cits))
+            if n == 1:
                 items.append(item)
+            else:
+                models.setdefault(n, OmModel(n)).lines.append(item)
             continue
-        if key not in FIELD_BY_KEY or key in fields or not whole:
+        if n == 1:
+            target = fields
+        elif key in MODEL_FIELDS:
+            target = model_fields_seen.setdefault(n, {})
+        else:
+            continue
+        if key not in FIELD_BY_KEY or key in target or not whole:
             continue
         segs: list[tuple[str, bool]] = []
         sources: list[Source] = []
@@ -537,8 +739,15 @@ def parse_reply(
             if s1 <= line_start or s0 >= line_end:
                 continue
             sources.extend(_sources_of(cits))
-        fields[key] = OmField(key=key, printed=_line_value(key, whole, segs), sources=sources)
-    return list(fields.values()), notes, items, text
+        target[key] = OmField(key=key, printed=_line_value(key, whole, segs), sources=sources)
+    for n, fs in model_fields_seen.items():
+        models.setdefault(n, OmModel(n)).fields = list(fs.values())
+    out.fields = list(fields.values())
+    # A model with no number of its own is only a header: not a set to pick.
+    out.models = {n: md for n, md in sorted(models.items()) if md.fields or md.lines}
+    for md in out.models.values():
+        md.name = md.name or f"Set {md.n}"
+    return out
 
 
 # --- checking each field against the PDF ----------------------------------
@@ -780,22 +989,52 @@ def _item_of(item: OmLine) -> str:
     return f"{item.kind} | {' ; '.join(item.parts)}"
 
 
-def second_look_text(fields: Sequence[OmField], items: Sequence[OmLine], off: Sequence[Any]) -> str:
-    """The question for the second look: only what the failed totals involve."""
-    keys = {k for c in off for k in c.fields}
-    kinds = {k for c in off for k in c.kinds}
-    earlier = [_line_of(f) for f in fields if f.key in keys]
-    earlier += [_item_of(i) for i in items if i.kind in kinds]
-    involved = sorted(keys)
+def second_look_text(
+    fields: Sequence[OmField],
+    items: Sequence[OmLine],
+    off: Sequence[Any],
+    models: Sequence[tuple[OmModel, Sequence[Any]]] = (),
+) -> str:
+    """The question for the second look: only what the failed totals involve.
+
+    ``models`` are the other sets with checks that do not tie (268 slice 3):
+    the same single second look covers them, each asked for its own ``m<n>.``
+    lines only.
+    """
+    earlier: list[str] = []
+    wanted: list[str] = []
+    problems: list[str] = []
+    if off:
+        keys = {k for c in off for k in c.fields}
+        kinds = {k for c in off for k in c.kinds}
+        earlier += [_line_of(f) for f in fields if f.key in keys]
+        earlier += [_item_of(i) for i in items if i.kind in kinds]
+        problems += [f"- {c.label}: {c.detail}" for c in off]
+        wanted.append(", ".join(sorted(keys))
+                      + (" and every " + " and ".join(f"`{k}`" for k in sorted(kinds)) + " line"
+                         if kinds else ""))
+    for model, model_off in models:
+        if not model_off:
+            continue
+        p = model.prefix
+        keys = {k for c in model_off for k in c.fields if k in MODEL_FIELDS}
+        kinds = {k for c in model_off for k in c.kinds if k != "unit"}
+        earlier.append(f"model | {model.n} ; {model.name} ; {model.kind}")
+        earlier += [p + _line_of(f) for f in model.fields if f.key in keys]
+        earlier += [p + _item_of(i) for i in model.lines if i.kind in kinds]
+        problems += [f"- {model.name} ({p.rstrip('.')}): {c.label}: {c.detail}" for c in model_off]
+        wanted.append(f"for the set {model.name}, its `model | {model.n}` line and "
+                      + ", ".join(f"{p}{k}" for k in sorted(keys))
+                      + (" and every " + " and ".join(f"`{p}{k}`" for k in sorted(kinds)) + " line"
+                         if kinds else ""))
     return (
         "\n\nAn earlier reading of these documents gave:\n"
         + ("\n".join(earlier) or "(nothing for these totals)")
         + "\n\nThese do not add up:\n"
-        + "\n".join(f"- {c.label}: {c.detail}" for c in off)
+        + "\n".join(problems)
         + "\n\nLook again at the pages involved. Write only these fields ("
-        + ", ".join(involved)
+        + "; ".join(wanted)
         + ")"
-        + (" and every " + " and ".join(f"`{k}`" for k in sorted(kinds)) + " line" if kinds else "")
         + ", in the form above and cited the same way: the corrected value where the "
         "earlier reading misread or missed one (an income, vacancy or expense line it "
         "left out), the same value where it was right. Write all the lines of a kind "
@@ -836,6 +1075,13 @@ def _merge(old: list[Any], new: list[Any], key: Callable[[Any], str]) -> list[An
     return kept + list(new)
 
 
+def _model_report(fields: Sequence[OmField], model: OmModel, units: Sequence[OmLine], **kw: Any) -> Any:
+    from app.services import om_checks  # noqa: PLC0415
+
+    return om_checks.report(model_fields(fields, model), [*units, *model.lines],
+                            statement_only=True, **kw)
+
+
 def read_om(
     docs: Sequence[OmDocument],
     *,
@@ -847,9 +1093,10 @@ def read_om(
 ) -> OmReading:
     """Send the documents to Claude, parse the cited lines, check each one.
 
-    Then tie the numbers (``om_checks``); when a total does not tie, ask once
-    more about only those numbers, and keep the second answer only if more
-    totals tie with it (its notes are kept either way).
+    Then tie the numbers (``om_checks``), for every set of numbers the OM
+    prints (268 slice 3); when a total does not tie, ask once more about only
+    those numbers (one second look for all the sets), and keep a set's second
+    answer only if more of its totals tie with it (its notes are kept either way).
     """
     from app.services import om_checks  # noqa: PLC0415
 
@@ -858,42 +1105,90 @@ def read_om(
 
         client = anthropic.Anthropic(api_key=api_key, timeout=600.0)
     message = _ask(client, model, effort, build_content(docs))
-    fields, notes, items, raw = parse_reply(message.content)
+    parsed = parse_all(message.content)
+    fields, notes, items, raw = parsed.fields, parsed.notes, parsed.items, parsed.text
+    alts = list(parsed.models.values())
     verify(fields, docs, page_reader)
     verify_notes(notes, docs, page_reader)
     verify_lines(items, docs, page_reader)
+    for alt in alts:
+        verify(alt.fields, docs, page_reader)
+        verify_lines(alt.lines, docs, page_reader)
     use = _usage(message)
     report = om_checks.report(fields, items)
+    units = [i for i in items if i.kind == "unit"]
+    for alt in alts:
+        alt.checks = _model_report(fields, alt, units)
 
     off = om_checks.off_checks(report.checks)
-    if off:
+    alt_off = [(alt, om_checks.off_checks(alt.checks.checks)) for alt in alts]
+    if off or any(o for _a, o in alt_off):
         content = build_content(docs)
-        content[-1] = {"type": "text", "text": instructions() + second_look_text(fields, items, off)}
+        content[-1] = {"type": "text",
+                       "text": instructions() + second_look_text(fields, items, off, alt_off)}
         again = _ask(client, model, effort, content)
         for k, n in _usage(again).items():
             use[k] = use.get(k, 0) + n
-        f2, n2, i2, raw2 = parse_reply(again.content)
+        parsed2 = parse_all(again.content)
+        f2, n2, i2, raw2 = parsed2.fields, parsed2.notes, parsed2.items, parsed2.text
         verify(f2, docs, page_reader)
         verify_notes(n2, docs, page_reader)
         verify_lines(i2, docs, page_reader)
-        kinds = {i.kind for i in i2}
-        fields2 = _merge(fields, f2, lambda f: f.key)
-        items2 = [i for i in items if i.kind not in kinds] + i2
-        report2 = om_checks.report(fields2, items2, second_look=True, before=report.checks)
-        if report2.tied > report.tied:
-            fields, items, report = fields2, items2, report2
-        else:
-            report.second_look = True
+        if off:
+            kinds = {i.kind for i in i2}
+            fields2 = _merge(fields, f2, lambda f: f.key)
+            items2 = [i for i in items if i.kind not in kinds] + i2
+            report2 = om_checks.report(fields2, items2, second_look=True, before=report.checks)
+            if report2.tied > report.tied:
+                fields, items, report = fields2, items2, report2
+            else:
+                report.second_look = True
+        units = [i for i in items if i.kind == "unit"]
+        for alt, alt_was_off in alt_off:
+            again_alt = parsed2.models.get(alt.n)
+            if not alt_was_off:
+                alt.checks = _model_report(fields, alt, units)
+                continue
+            if again_alt is None:
+                alt.checks.second_look = True
+                continue
+            verify(again_alt.fields, docs, page_reader)
+            verify_lines(again_alt.lines, docs, page_reader)
+            kinds = {i.kind for i in again_alt.lines}
+            trial = OmModel(alt.n, alt.name, alt.kind,
+                            fields=_merge(alt.fields, again_alt.fields, lambda f: f.key),
+                            lines=[i for i in alt.lines if i.kind not in kinds] + again_alt.lines)
+            trial_report = _model_report(fields, trial, units, second_look=True,
+                                         before=alt.checks.checks)
+            if trial_report.tied > alt.checks.tied:
+                alt.fields, alt.lines, alt.checks = trial.fields, trial.lines, trial_report
+            else:
+                alt.checks.second_look = True
         notes = notes + n2
         raw = raw + "\n\n--- second look ---\n" + raw2
 
     # The deal's rent per unit (Steph 12-14): RUBS taken out of a rent roll
     # that carries it, units with no current rent given one. After the checks,
-    # which judge the numbers as printed.
-    from app.services.om_rent import settle_rents, settle_taxes  # noqa: PLC0415
+    # which judge the numbers as printed. Each other set gets its own copy of
+    # the rent roll, fitted to its own statement's rent (Steph 12-16).
+    import copy  # noqa: PLC0415
 
+    from app.services.om_rent import fit_to_rent, settle_rents, settle_taxes  # noqa: PLC0415
+
+    for alt in alts:
+        alt.units = [copy.copy(u) for u in items if u.kind == "unit"]
     notes = notes + [OmNote(text=t) for t in settle_rents(fields, items) + settle_taxes(fields, items)]
+    for alt in alts:
+        view, lines = model_fields(fields, alt), [*alt.units, *alt.lines]
+        alt.notes = settle_rents(view, lines) + settle_taxes(view, lines) + fit_to_rent(view, alt.units, alt.name)
 
+    models: list[OmModel] = []
+    if alts:
+        head = parsed.head or OmModel(1, "Current", "current")
+        head.name = head.name or "Current"
+        models = [head, *alts]
+    recommended = parsed.recommended if parsed.recommended in {m.n for m in models} else 1
     return OmReading(fields=fields, notes=notes, usage=use,
                      model=str(getattr(message, "model", model)), raw_text=raw, lines=items,
-                     checks=report)
+                     checks=report, models=models, recommended=recommended,
+                     reason=parsed.reason if models else "")

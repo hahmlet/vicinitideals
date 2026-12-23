@@ -317,3 +317,79 @@ async def build_rest(
         await session.flush()
         await attach_unattached(session, scenario.id, project.id)
     return error
+
+
+# --- every set of numbers the OM prints (FOLLOWUPS 268 slice 3) -------------
+#
+# Steph 12-13: the sets not picked are kept as alternate scenarios on the
+# deal. Each is the builder's variant copy of the finished deal (same
+# financing, timeline and setup), with that set's own lines written on it,
+# so the variant tabs compare them.
+
+#: Where the step-by-step path parks the other sets until Deal Setup finishes.
+_PARKED = "proforma:scenario:{}:om_alternates"
+_PARKED_TTL = 7 * 86_400
+
+
+async def make_alternate(session: AsyncSession, source: Any, user: Any, *, name: str,
+                         om_result: dict) -> Any:
+    """One alternate scenario: ``source`` copied, then ``om_result``'s unit
+    mix, income and OpEx written over the copy's (as the import step writes
+    them), the standard OpEx and the operating reserve put back. Not committed."""
+    from app.api.routers.ui_model_builder import copy_scenario  # noqa: PLC0415
+    from app.api.routers.ui_wizards import ensure_operating_reserve_line, seed_standard_opex  # noqa: PLC0415
+    from app.services.proforma_lines import write_proforma_lines  # noqa: PLC0415
+
+    copy = await copy_scenario(session, source, name=name[:120], user=user)
+    projects = list((await session.execute(
+        select(Project).where(Project.scenario_id == copy.id).order_by(Project.created_at)
+    )).scalars())
+    for project in projects[:1]:
+        units, expenses = om_rows(om_result)
+        await write_proforma_lines(
+            session, project.id, user, unit_rows=units, rent_type="in_place", expense_rows=expenses,
+        )
+        await seed_standard_opex(session, project.id)
+        await ensure_operating_reserve_line(session, project.id)
+    await session.flush()
+    return copy
+
+
+def alternate_name(name: str) -> str:
+    """An alternate scenario's name: the set's heading as printed, marked as the OM's."""
+    return f"{(name or 'Other set').strip()} (OM)"
+
+
+async def make_alternates(session: AsyncSession, source: Any, user: Any,
+                          alternates: list[dict]) -> list[Any]:
+    """Every ``{"name", "result"}`` as an alternate scenario of ``source``."""
+    out = []
+    for alt in alternates:
+        out.append(await make_alternate(session, source, user, name=alternate_name(alt["name"]),
+                                        om_result=alt["result"]))
+    return out
+
+
+def park_alternates(r: Any, scenario_id: UUID, alternates: list[dict]) -> None:
+    """The step-by-step path: keep the other sets until Deal Setup finishes."""
+    import json  # noqa: PLC0415
+
+    r.set(_PARKED.format(scenario_id),
+          json.dumps([{"name": a["name"], "result": a["result"]} for a in alternates]), ex=_PARKED_TTL)
+
+
+async def make_parked_alternates(session: AsyncSession, scenario: Any, user: Any, r: Any) -> list[Any]:
+    """When Deal Setup finishes: the parked sets as alternate scenarios,
+    carrying the financing and timeline set in the wizard. Taken once, so
+    running Deal Setup again does not copy again. Not committed."""
+    import json  # noqa: PLC0415
+
+    key = _PARKED.format(scenario.id)
+    raw = r.getdel(key)
+    if not raw:
+        return []
+    try:
+        alternates = [a for a in json.loads(raw) if isinstance(a, dict) and a.get("result")]
+    except ValueError:
+        return []
+    return await make_alternates(session, scenario, user, alternates)
