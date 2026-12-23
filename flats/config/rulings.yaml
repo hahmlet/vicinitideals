@@ -11465,8 +11465,8 @@
     COORDINATOR CALL 2026-12-23, not a Steph ruling; Steph may overrule. Along
     the whole drive, the stricter answer: the sentence names the driveway, not
     its mouth, and the county's drawing for unpaved roads (D400, note 3) says
-    "no portion of a driveway" may stand within 2 ft of a property line. A plan
-    slides to keep 2 ft where it can; one that cannot is YELLOW, never RED,
+    "No portion of a driveway shall be permitted within 2 feet of a property
+    line" (or/clackamas/_unincorporated/roadway.d400.txt#L57). A plan slides to keep 2 ft where it can; one that cannot is YELLOW, never RED,
     because the county sets each driveway's place on a site by site basis.
   effect: >-
     flats/config/driveway_lot_line.yaml or/clackamas/_unincorporated: figure
