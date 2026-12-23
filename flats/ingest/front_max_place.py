@@ -9,8 +9,8 @@ building stands nearer EVERY street than its court does, which on a corner
 throws out the plan with its building on the transit street and its drive
 off the other one).
 
-So a settled miss (:attr:`flats.score.screen.LotFacts.front_max_settled`)
-fails only where it is proven, one of two ways:
+So a settled miss (:func:`settled`) fails only where it is proven, one of
+two ways:
 
 * **tried**: the search stood the building within the maximum on every owed
   street, with a drive in, at least once, and every such place failed another
@@ -22,7 +22,10 @@ fails only where it is proven, one of two ways:
   away, so "none" is certain and "some" is only a question.
 
 Any other miss is held (:func:`held`, MEASURE-FRONT-MAX-UNTRIED) once every
-other try of the screen has run: YELLOW, never GREEN. The rule is the coordinator's call, not Steph's
+other try of the screen has run: YELLOW, never GREEN. A street the code
+leaves open, or a maximum it measures to something other than the facade, is
+not this module's: the screen's answer stands as it was. The rule is the
+coordinator's call, not Steph's
 (rulings.yaml ``2026-12-19-pdx-front-max-settled-miss-red-coordinator-call``,
 amended 2026-12-22).
 """
@@ -47,6 +50,7 @@ from flats.score.screen import (
     TRANSIT_ELSE_ONE,
     TRANSIT_READINGS,
     Triage,
+    _front_max_conditional,
     front_max_owed,
 )
 
@@ -75,6 +79,8 @@ SLOP_FT = 0.5
 #: A miss this far past the maximum is still inside the fit's tolerance
 #: (:func:`flats.score.screen._front_max`), so a place there counts.
 RASTER_FT = 0.5
+#: Feet the fit's listing measures a street distance loose by.
+LISTED_FT = 2.0
 #: Points read along each wall for its distance from a curved street.
 WALL_POINTS = 5
 
@@ -88,10 +94,12 @@ class Tried:
     failed: int = 0
     #: Such places that failed nothing (held only by a question).
     stood: int = 0
+    #: Whether any street's listing was left with places not asked.
+    short: bool = False
 
     @property
     def proven(self) -> bool:
-        return self.failed > 0 and not self.stood
+        return self.failed > 0 and not self.stood and not self.short
 
 
 @dataclasses.dataclass(frozen=True)
@@ -103,6 +111,18 @@ class Owed:
     streets: tuple[np.ndarray, ...]
     every: bool
     slack_ft: tuple[float, ...]
+
+    def each(self, cap_ft: float) -> tuple[tuple[tuple[tuple[float, float, float, float], ...], float], ...]:
+        """Each street by itself: its lines, and how far from them a building
+        within the maximum may stand, the listing's two feet of rounding
+        added (what is kept is measured exactly)."""
+        return tuple(
+            (
+                tuple(tuple(float(v) for v in row[:4]) for row in segs),
+                cap_ft + float(segs[:, 4].max(initial=0.0)) + slack + FRONT_MAX_DRAWN_TOL_FT + LISTED_FT,
+            )
+            for segs, slack in zip(self.streets, self.slack_ft, strict=True)
+        )
 
 
 def owed_streets(
@@ -211,6 +231,24 @@ def _beside_court(
     return ok
 
 
+def settled(rules: Any, facts: Any) -> bool:
+    """Whether the code fixes the streets the maximum is owed on and measures
+    it to the facade, so that a miss is a fact this module can prove: the
+    streets the city's map settles (:attr:`flats.score.screen.LotFacts.
+    front_max_settled`), or the ones ``setback_front_max_streets`` names --
+    every street, the front, both of a corner, the highest-classed, or any
+    one the applicant picks. Not where the code leaves which street open,
+    nor where it measures to something else (``setback_front_max_measure``:
+    a main door, a share of the building's ground)."""
+    if facts is None or rules is None or rules.get("setback_front_max_measure") is not None:
+        return False
+    if facts.front_max_settled:
+        return True
+    got = front_max_owed(rules, facts)
+    named = {"every", "one", HIGHEST}
+    return got is not None and got[0] in named and not _front_max_conditional(rules)
+
+
 def held(s: Any, check: str) -> Any:
     """``s`` with a RED reading that fails ``check`` held YELLOW instead,
     with MEASURE-FRONT-MAX-UNTRIED: alone, or with fails that are only about
@@ -225,6 +263,8 @@ def held(s: Any, check: str) -> Any:
     spot = sorted(failed - {check})
     gone = {check, *spot}
     also = f"; it also fails {', '.join(spot)} at the spot drawn, which is not the spot to be judged" if spot else ""
+    if s.front_max_failed:
+        also += f"; {s.front_max_failed} places tried at that street failed, and others there were not tried"
     flag = flag_plan.make(
         UNTRIED, REASON, {"lot": flag_plan.LOT, "design": s.design.key},
         source="the drawn building stands past the maximum front setback, and no place tried or shape of the lot rules it out" + also,
@@ -321,4 +361,4 @@ def no_place(s: Any, owed: Owed | None, ground: Any = None) -> bool:
     return True
 
 
-__all__ = ["Owed", "Tried", "held", "no_place", "owed_streets", "parked"]
+__all__ = ["Owed", "Tried", "held", "no_place", "owed_streets", "parked", "settled"]

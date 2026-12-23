@@ -283,7 +283,7 @@ from flats.ingest import (
 from flats.ingest.normalize import zone_for
 from flats.ingest.shared_court import with_ruled_out
 from flats.ingest.turned import turned_checked
-from flats.ingest.wall_openings import wall_opening_gap, wall_openings_checked
+from flats.ingest.wall_openings import stood_elsewhere, wall_opening_gap, wall_openings_checked
 from flats.rules.conditions import (
     ACROSS_STREET_CONDITIONS,
     CONDITIONS,
@@ -6117,6 +6117,13 @@ class Screened:
     #: setback (:func:`_front_max_proven`); :func:`front_max_held` reads it
     #: last, and a settled miss without it is one drawing's alone.
     front_max_proven: bool = False
+    #: Places at the owed street that failed, of a listing too long to ask
+    #: whole: not a proof, and said on the hold.
+    front_max_failed: int = 0
+    #: Whether :func:`front_max_placed` stood this plan at the street the
+    #: maximum is owed on. Not GREEN there, the building is still tried the
+    #: other way round (:func:`flats.ingest.turned.worth_turning`).
+    front_moved: bool = False
     #: The other readings of the lot's lines and its driveway's street this
     #: answer was kept over as the worse (:func:`flats.ingest.each_reading.
     #: lost_to`), each compared on its fit before anything was drawn. Empty
@@ -9971,8 +9978,6 @@ def driveway_lot_line_placed(
             if straight_out and (through := _gap_routed(s, place)) is not None:
                 return dataclasses.replace(through, slid=True)
         return s if near is None else dataclasses.replace(near, slid=True)
-    from flats.ingest.wall_openings import stood_elsewhere
-
     lane_only = False
 
     def keep(at: Screened, drawn: dict[str, Any], floor: float, out: bool) -> bool:
@@ -12142,8 +12147,10 @@ def two_rows_wanted(s: Screened, design: Design) -> bool:
     wider than the building's end and its lane
     (:func:`flats.score.paper.two_rows_narrower`). Every other plan -- a
     GREEN, a YELLOW, a court fed from an alley or at its end -- is left as
-    it is."""
-    if s.signed.colour is not flag_plan.Colour.red or s.rules is None:
+    it is; but a YELLOW stood at the street its front maximum is owed on was
+    RED as first drawn, and is asked (:func:`front_max_placed`)."""
+    moved = s.front_moved and s.signed.colour is flag_plan.Colour.yellow
+    if s.signed.colour is not flag_plan.Colour.red and not moved or s.rules is None:
         return False
     facts = s.facts
     alley = facts.alley if facts is not None else None
@@ -13294,6 +13301,12 @@ def _screen_lot_once(
             won, lot, terrain, fitter, rules=rules, policy=policy, relief=relief,
             step_deg=step_deg, roads=roads,
         )
+        # Within the maximum front setback of the street the code holds the
+        # plan to, where the first search left it beyond (FOLLOWUPS 323).
+        won = front_max_placed(
+            won, lot, fitter, terrain, rules=rules, policy=policy, relief=relief,
+            step_deg=step_deg, roads=roads,
+        )
         # Only on the further screens of a plan held on two or more readings of
         # its spot (FOLLOWUPS 325, :mod:`flats.ingest.all_holds`): stood where
         # all of them clear at once, before the searches for one of them.
@@ -13675,8 +13688,8 @@ def foundation_checked(
     through all of the above, and that answer kept where its colour is the
     better (rel21b move read, finding 2); so is one slid to draw its drive's
     gap, here or at a placement tried above (:attr:`Screened.slid`). A plan :mod:`flats.ingest.door_spot`
-    stood elsewhere (:attr:`Screened.door_moved`) is read again as first
-    drawn the same way. Where neither reading is the better, the YELLOW one of
+    stood elsewhere (:attr:`Screened.door_moved`), itself or at a placement
+    tried above, is read again as first drawn the same way. Where neither reading is the better, the YELLOW one of
     them carries is not lost with it (:func:`flats.ingest.held_plan.better_of`).
     An answer RED only here, where the plan kept may have been chosen over one
     held YELLOW for its drive's gap, is read again with that hold left for the
@@ -13689,6 +13702,7 @@ def foundation_checked(
         return got
 
     slid: list[bool] = []
+    doors: list[bool] = []
 
     def answered(design: Design, s: Screened, lot: QuadfitLot = lot) -> Screened:
         used: list[bool] = []
@@ -13782,6 +13796,7 @@ def foundation_checked(
                 )
 
         slid.extend(True for x in (s, *stood.values()) if getattr(x, "slid", False))
+        doors.extend(True for x in stood.values() if getattr(x, "door_moved", False))
         answer = passed(answer, rows, street)
         if spare is not None and _colour_rank(answer) < _GREEN_RANK:
             kept = passed(*spare)
@@ -13794,6 +13809,7 @@ def foundation_checked(
     out: list[Screened] = []
     for design, s in zip(designs, got):
         slid.clear()
+        doors.clear()
         answer = answered(design, s)
         if (getattr(s, "strip_moved", False) or slid) and _colour_rank(answer) < _GREEN_RANK:
             # The plan stood elsewhere for its planted strip and not GREEN
@@ -13839,8 +13855,10 @@ def foundation_checked(
             # drawn is read too, the same way, and kept where its colour is
             # the better (doors-court-end trial: 1S122CD08900's door spot
             # went RED on the six-step cap, its first plan YELLOW on the
-            # doors alone; rulings.yaml 2026-11-10-side-door-fit-yellow).
-            (getattr(s, "door_moved", False), _GREEN_RANK, lambda: lot),
+            # doors alone; rulings.yaml 2026-11-10-side-door-fit-yellow). So
+            # is one a placement kept for its steps' room was stood elsewhere
+            # for (32E07CC00100: 52.2 in at its back door there, 26.9 before).
+            (getattr(s, "door_moved", False) or bool(doors), _GREEN_RANK, lambda: lot),
             # RED, with a spot the hose reaches passed over for a court a
             # silent code only holds (hose_yard: 1N134C001600).
             (getattr(s, "hose_passed_over", False), _YELLOW_RANK, lambda: hose_yard.allowed(lot)),
@@ -15236,6 +15254,13 @@ def _single_house_held(s: Screened, alt: Screened) -> Screened:
 #: standing, never a false green.
 FRONT_MAX_ANGLES = 4
 FRONT_MAX_TRIES = 24
+#: Places at the owed street whose doors' steps are read, at most, per street
+#: (:func:`front_max_placed`).
+FRONT_MAX_PLACES = 40
+#: The biggest lot :func:`front_max_placed` searches, acres. On 25 lots past
+#: it the search took a half hour each and turned none GREEN; there the miss is
+#: left as it was, a question where nothing proves it.
+FRONT_MAX_PLACED_ACRES = 2.0
 
 
 def _facade_far(building: Any, lines: Any) -> float:
@@ -16079,7 +16104,7 @@ def _front_max_proven(s: Screened, fitter: Fitter | None, tried: front_max_place
     """Whether ``s``'s miss of a settled maximum front setback is more than
     one drawing's: the places tried, here or before, or the lot's own shape
     proves it (:mod:`flats.ingest.front_max_place`)."""
-    if s.facts is None or not s.facts.front_max_settled or not _front_max_failed(s):
+    if not front_max_place.settled(s.rules, s.facts) or not _front_max_failed(s):
         return False
     if tried.proven or s.front_max_proven:
         return True
@@ -16098,7 +16123,7 @@ def front_max_held(s: Screened) -> Screened:
     (:func:`flats.ingest.front_max_place.held`). Asked last of all: every
     second try of the screen (the building turned, the court in two rows)
     asks a RED plan alone, and one held sooner would never be given it."""
-    if s.front_max_proven or s.facts is None or not s.facts.front_max_settled:
+    if s.front_max_proven or not front_max_place.settled(s.rules, s.facts):
         return s
     out = front_max_place.held(s, FRONT_MAX)
     if out is s or not s.forms:
@@ -16108,6 +16133,123 @@ def front_max_held(s: Screened) -> Screened:
     forms = {k: form_record(out, screened=v.get("screened", True)) if k == kept or (
         isinstance(v, dict) and v.get("screened") is False) else v for k, v in s.forms.items()}
     return dataclasses.replace(out, forms=forms)
+
+
+def front_max_placed(
+    s: Screened,
+    lot: QuadfitLot,
+    fitter: Fitter | None,
+    terrain: Any,
+    *,
+    rules: RuleSet,
+    policy: SlackPolicy,
+    relief: ReliefPolicy,
+    step_deg: float,
+    roads: Any,
+) -> Screened:
+    """``s``, or the same plan stood within the maximum front setback of the
+    street the code holds it to (FOLLOWUPS 323 part B), where
+    :func:`front_max_checked` left it beyond.
+
+    That search lists only windows whose building stands nearer EVERY street
+    than its court does: on a corner it never sees the plan with its building
+    on the transit street and its drive off the other one. Here each street
+    the miss was read on is named by itself
+    (:func:`flats.ingest.wall_openings.stood_elsewhere`, ``toward``). A place
+    is taken only on its own drawing: within the maximum, nothing failed, its
+    drive proven to a street the code lets it cross, its doors' steps clear
+    (:func:`flats.ingest.foundation_cap.clear_of`), the hose and the ground
+    read there: first one no worse than ``s`` in anything, else one that
+    fails nothing and only asks something more. Where no place's steps read
+    clear, one whose steps are only a question is taken, and the lot stays
+    held on them. Where every place tried failed a check outright the miss is
+    proven and stays a fail."""
+    if fitter is None or s.facts is None or not s.drawing or s.fit is None:
+        return s
+    if (s.facts.lot_sqft or 0.0) > FRONT_MAX_PLACED_ACRES * 43_560 or not front_max_place.settled(s.rules, s.facts):
+        return s
+    if not _front_max_failed(s):
+        return s
+    if {c.check for r in (s.screening, s.signed) for c in r.binds} - {FRONT_MAX, "fire_access_ft"}:
+        return s
+    edges = _front_max_edges(s)
+    cap = s.rules.get("setback_front_max_ft")
+    if edges is None or isinstance(cap, bool) or not isinstance(cap, (int, float)):
+        return s
+    cut = s.envelope is not None and s.envelope.source == "flats"
+    chains = _front_max_chains(dedicated(edges, s.rules, s.lot.zone) if cut else edges)
+    owed = front_max_place.owed_streets(s.rules, s.facts, chains, strips=cut)
+    if owed is None:
+        return s
+    inputs = cap_inputs(dataclasses.replace(s, screened_on=lot))
+    tried = front_max_place.Tried()
+
+    def stands(at: Screened, drawn: dict[str, Any]) -> Screened | None:
+        there = dataclasses.replace(at, fit=s.fit, drawing=drawn, screened_on=lot)
+        there = _front_max_screened(there, policy=policy, relief=relief)
+        return there if _front_max_clear(there) else None
+
+    def steps_of(there: Screened) -> dict[str, Any] | None:
+        use = {**inputs, **drive_inputs(there)}
+        if not there.drawing.get("lane") and there.drawing.get(side_drive.KEY):
+            use |= {
+                "drive": steps_drive_of(there, lot),
+                "drive_key": (side_drive.KEY, tuple(map(tuple, there.drawing[side_drive.KEY])), use["drive_key"]),
+            }
+        return foundation_cap.facts_of(there, terrain=terrain, **use)
+
+    def clear(at: Screened, drawn: dict[str, Any]) -> bool:
+        there = stands(at, drawn)
+        if there is None:
+            return False
+        if {c.check for r in (there.screening, there.signed) for c in r.binds} - {"fire_access_ft"}:
+            tried.failed += 1
+            return False
+        steps = steps_of(there)
+        if foundation_cap.clear_of(steps):
+            return True
+        if foundation_cap.fails_of(steps):
+            tried.failed += 1
+        else:
+            tried.stood += 1
+        return False
+
+    def open_steps(at: Screened, drawn: dict[str, Any]) -> bool:
+        there = stands(at, drawn)
+        return there is not None and not foundation_cap.fails_of(steps_of(there))
+
+    def at_street(there: Screened) -> Screened:
+        there = side_drive.marked(there) if side_drive.KEY in (there.drawing or {}) else there
+        return dataclasses.replace(there, front_moved=True)
+
+    held: Screened | None = None
+    for keep in (clear, open_steps):
+        if keep is open_steps and not tried.stood:
+            break
+        for lines, near_ft in owed.each(float(cap)):
+            seen: list[Screened | None] = []
+            moved = stood_elsewhere(
+                s, lot, fitter, terrain, keep, rules=rules, policy=policy, relief=relief,
+                step_deg=step_deg, roads=roads, keep_max=FRONT_MAX_PLACES, side_fed=True, court_anywhere=True,
+                toward=(lines, near_ft), seen=seen,
+            )
+            if moved is not None:
+                return at_street(moved)
+            if keep is clear:
+                # A listing left with places unasked proves nothing.
+                tried.short |= None in seen
+                for x in filter(None, seen):
+                    if any(r.binds or r.colour is flag_plan.Colour.red for r in (x.screening, x.signed)):
+                        tried.failed += 1
+                    else:
+                        tried.stood += 1
+                        held = held or x
+        if held is not None:
+            # Nothing failed there; what it asks that ``s`` does not holds it.
+            return at_street(held)
+    if tried.proven:
+        return dataclasses.replace(s, front_max_proven=True)
+    return s if tried.stood or not tried.failed else dataclasses.replace(s, front_max_failed=tried.failed)
 
 
 def _front_max_searched(
