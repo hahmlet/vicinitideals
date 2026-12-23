@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import json
+from pathlib import Path
 
 import pytest
 from shapely.geometry import LineString
@@ -274,6 +275,28 @@ def test_a_cornelius_lot_on_an_arterial_is_blocked() -> None:
         assert answer == ds.BLOCKED, (cls, why)
 
 
+def _with_industry(layer: str = "or/washington/cornelius") -> ds.SpacingRules:
+    """Cornelius's rules holding an industrial-street rule: its own map draws
+    its industrial streets, so the hold is Canby's, read on Cornelius's
+    districts."""
+    from dataclasses import replace
+
+    canby = ds.rules_for("or/clackamas/canby").industrial
+    assert canby is not None
+    held = replace(canby, city="Cornelius", zones=frozenset({"M-1", "LI"}))
+    return replace(ds.rules_for(layer), industrial=held)
+
+
+def test_cornelius_reads_its_industrial_streets_off_the_figure() -> None:
+    # FOLLOWUPS 327: the figure's Industrial Street band marks two local
+    # streets, both held by the trace; no zoning is asked.
+    assert ds.rules_for("or/washington/cornelius").industrial is None
+    path = Path(__file__).parents[1] / "config/areas/or/washington/cornelius/street-class.geojson"
+    lines = json.loads(path.read_text(encoding="utf-8"))["features"]
+    banded = {f["properties"]["STREETNAME"] for f in lines if f["properties"]["tsp_class"] == "Industrial"}
+    assert banded == {"7TH", "KODIAK"}
+
+
 def _no_industry(network: StreetNetwork) -> ds.IndustrialReach:
     return ds.industrial_reach(network, [], 60.0)
 
@@ -292,10 +315,10 @@ def test_a_cornelius_local_street_clears_away_from_corners() -> None:
     assert answer == ds.CLEAR, why
 
 
-def test_a_cornelius_local_street_that_touches_an_industrial_district_is_unread() -> None:
+def test_a_local_street_that_touches_an_industrial_district_is_unread() -> None:
     from shapely.geometry import box
 
-    cornelius = ds.rules_for("or/washington/cornelius")
+    cornelius = _with_industry()
     edges, bearings = _midblock(400.0)
     front, cross = _roads(400.0)
     # A far stretch of MAIN ST, past the block, runs beside an M-1 district.
@@ -311,8 +334,8 @@ def test_a_cornelius_local_street_that_touches_an_industrial_district_is_unread(
     assert "industrial" in why
 
 
-def test_a_cornelius_local_street_with_no_zoning_read_is_unread() -> None:
-    cornelius = ds.rules_for("or/washington/cornelius")
+def test_a_local_street_that_may_be_industrial_with_no_zoning_read_is_unread() -> None:
+    cornelius = _with_industry()
     edges, bearings = _midblock(400.0)
     front, cross = _roads(400.0)
     network = StreetNetwork.build([front, cross], ["MAIN ST", "OAK ST"])
@@ -321,7 +344,7 @@ def test_a_cornelius_local_street_with_no_zoning_read_is_unread() -> None:
         assert got[0] == ds.UNREAD, got[1]
 
 
-def test_cornelius_industrial_districts_are_read_off_the_zoning_map(tmp_path) -> None:
+def test_industrial_districts_are_read_off_the_zoning_map(tmp_path) -> None:
     def square(x: float) -> dict:
         ring = [[x, 0.0], [x + 10, 0.0], [x + 10, 10.0], [x, 10.0], [x, 0.0]]
         return {"type": "Polygon", "coordinates": [ring]}
@@ -350,17 +373,6 @@ def test_cornelius_industrial_districts_are_read_off_the_zoning_map(tmp_path) ->
     )
     assert ds.industrial_polygons(tmp_path, "or/washington/cornelius", spec) is None
     assert ds.industrial_polygons(tmp_path / "none", "or/washington/cornelius", spec) is None
-
-
-def test_the_cornelius_zoning_map_is_registered_and_its_districts_held() -> None:
-    from flats.rules.loader import load_rules as load_layers
-
-    spec = ds.rules_for("or/washington/cornelius").industrial
-    assert spec is not None
-    dataset = load_pipeline().datasets[spec.zoning]
-    assert "or/washington/cornelius" in dataset.serves
-    layer = load_layers()["or/washington/cornelius"]
-    assert all(layer.holds(z) == z for z in spec.zones)
 
 
 def test_a_cornelius_street_the_figure_does_not_draw_stays_unread() -> None:

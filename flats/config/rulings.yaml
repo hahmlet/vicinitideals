@@ -11162,3 +11162,30 @@
   encoded_in:
     - flats/config/driveway_spacing.yaml
     - flats/geom/driveway_spacing.py
+
+- id: 2026-12-22-cornelius-industrial-streets-by-figure
+  kind: ruling
+  date: 2026-12-22
+  scope:
+    county: washington
+    city: cornelius
+  question: >-
+    Cornelius spaces driveways from an industrial street. Is a local street
+    industrial wherever it comes near an industrial district, or only where
+    the city's street map marks it so?
+  ruling: >-
+    COORDINATOR CALL 2026-12-22, not a Steph ruling;
+    Steph may overrule. Only where the map marks it. The adopted plan names
+    industrial streets as a class of its own and draws them on
+    Figure 8-1 (or/washington/cornelius/tsp.2020.functional-class.txt#L2-L3,L23-L24).
+    It marks two local streets, N 7th Ct and S Kodiak Cir; a lot on either
+    stays unread, and a corner with one keeps the widest spacing.
+  effect: >-
+    The hold on a local street within 60 ft of an M-1 or LI district
+    (coordinator 2026-11-10) comes off Cornelius's driveway-spacing entry. The
+    collectors the band also marks are spaced 100 ft, as an industrial street
+    is. Canby, whose map draws no industrial street, keeps the hold.
+  source: coordinator call 2026-12-22 (lane spacing-gaps-327, FOLLOWUPS 327)
+  encoded_in:
+    - flats/config/driveway_spacing.yaml
+    - flats/config/areas/or/washington/cornelius/street-class.geojson

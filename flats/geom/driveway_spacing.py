@@ -44,9 +44,9 @@ inventory, Tualatin's street classification) are :data:`SPACING_MAPS`, loaded
 apart from :data:`flats.geom.street_class.CLASS_MAPS` so that no corner-lot,
 dedication or ``local_street`` reading moves with them.
 
-**Industrial streets.** Cornelius's standards space driveways from an
-industrial street as from a busy one (pws.2.streets L3-L4, L7-L9), but no map
-classes a street industrial. Where an entry holds ``industrial_streets``, a
+**Industrial streets.** Canby's code spaces driveways on an industrial street
+as on a busy one (cmc.16.10.070 L263), but no map classes a street
+industrial. (Cornelius's TSP figure does, so its entry holds none.) Where an entry holds ``industrial_streets``, a
 street the map reads as neither collector nor arterial is held unread
 wherever it may be industrial: any of its lines (by name) within
 ``reach_ft`` of an industrial district on the city's zoning map
@@ -757,7 +757,7 @@ class SpacingRules:
     #: The ruling that lets a map serve a place its registry entry does not
     #: (Cornelius reads Washington County's for busy streets only).
     map_ruling: str | None = None
-    #: Industrial streets no map classes (Cornelius); None elsewhere.
+    #: Industrial streets no map classes (Canby); None elsewhere.
     industrial: IndustrialStreets | None = None
     #: Classes whose frontage the code holds to a rule nothing measures
     #: (``figure_ft`` None): every frontage on one is unread.
@@ -3097,7 +3097,7 @@ def private_cross_class(
     2026-12-19-private-drive-corner-read-lowest, coordinator call; lane
     drive-spacing-unread). None where the entry holds neither, a line there
     is public or untyped, or the drive may be an industrial street
-    (Cornelius: every local reading there is held). With ``on``, the
+    (Canby: every local reading there is held). With ``on``, the
     frontage's class: None too where the entry holds no figure for a drive
     on it from an intersection of that class, since the screen cannot tell
     a code that sets none from a figure not held, and the strictest class
@@ -3737,7 +3737,7 @@ def end_reading(
     own, read just back from the end (:func:`_stem_rank`); every end the
     frontage faces is read, with the frontage's other lines, and the
     busiest class kept. On a street that may
-    be industrial (Cornelius) a reading neither collector nor arterial is
+    be industrial (Canby) a reading neither collector nor arterial is
     not taken."""
     from shapely.geometry import LineString, MultiLineString, Point
 
