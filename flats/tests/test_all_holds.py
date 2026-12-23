@@ -11,6 +11,7 @@ from __future__ import annotations
 
 import contextlib
 import dataclasses
+from types import SimpleNamespace
 
 import pytest
 import shapely
@@ -200,6 +201,17 @@ def test_a_plan_left_on_any_other_hold_does_not_win(corpus, policies, sound) -> 
     assert _replaced(first, lambda here, design: _held(good, "SLOPE-GRADE")) is first
     assert _replaced(first, lambda here, design: _held(good, "PARKING-STRIP-UNCONFIRMED")) is first
     assert _replaced(first, lambda here, design: None) is first
+
+
+def test_the_search_is_bounded_by_work(corpus, policies, monkeypatch) -> None:  # noqa: F811
+    asked = []
+    monkeypatch.setattr(wall_openings, "stood_elsewhere", lambda *a, **k: asked.append((k["swept_max"], k["verify_max"])))
+    s = _plan(corpus, policies, OFF, AHEAD)
+    lot = dataclasses.replace(s.lot, drive_try=_by(end=lambda *a: False, every=lambda *a: False))
+    kw = dict(rules=None, policy=None, relief=None, step_deg=1.0, roads=None)
+    fitter = SimpleNamespace(turned=object)
+    assert all_holds.spot_checked(s, lot, fitter, None, **kw) is s
+    assert set(asked) == {(all_holds.SWEPT_MAX, all_holds.VERIFY_MAX)} and len(asked) == 2
 
 
 def test_the_way_in_must_be_sound(corpus, policies, monkeypatch) -> None:  # noqa: F811

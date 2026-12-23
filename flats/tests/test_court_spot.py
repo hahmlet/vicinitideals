@@ -303,6 +303,33 @@ def test_the_search_asks_for_clear_courts_only_the_lattice_then_every_cell(corpu
     assert got is s and seen == [(False, False, None), (False, True, None)]
 
 
+@pytest.mark.parametrize(("swept", "listed"), [(0.0, 3), (99.0, 3), (150.0, 2), (200.0, 1), (300.0, 0)])
+def test_a_lot_past_its_share_of_sweeping_lists_no_more_and_moves_nothing(  # noqa: F811
+    corpus, monkeypatch, swept, listed,
+) -> None:
+    """1S3E20BD  -13100, 2026-12-23: 25 minutes of it. The lattice's own
+    listing is never cut, and a search cut short says so."""
+    from flats.ingest import flatter
+    from flats.ingest import quadfit as q
+
+    s, asked, seen = _held(corpus), [], []
+    s.lot.searches.swept = swept
+
+    def drawing(at, fitter, *, across_sweep=False, **k):
+        asked.append(across_sweep)
+        s.lot.searches.swept += 100.0 * across_sweep
+
+    monkeypatch.setattr(q, "drawing_for", drawing)
+    monkeypatch.setattr(flatter, "_angles", lambda s, fitter: [0.0, 30.0, 60.0])
+    kw = dict(rules=None, policy=None, relief=None, step_deg=1.0, roads=None)
+    got = wall_openings.stood_elsewhere(
+        s, s.lot, object(), None, lambda at, drawn: True, across=True, way_in=lambda at, drawn: True,
+        swept_max=300.0, seen=seen, **kw,
+    )
+    assert got is None and asked == [False] * 3 + [True] * listed
+    assert seen == ([] if listed == 3 else [None])
+
+
 # --- the ground the way in paves -------------------------------------------
 
 

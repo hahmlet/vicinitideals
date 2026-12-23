@@ -22,17 +22,25 @@ So is the plan: on rel27's slowest lots one search listed the same windows up to
 seven times over, for as many readings that differ in nothing the drawing asks
 about. :meth:`Searches.drawn` hands back the drawing or the listing made of
 exactly the same question to the same search.
+
+One listing is dear however it is held: the window nearest the street at every
+cell across the lot (``across_sweep``) measures every window against every foot
+of street. :attr:`Searches.swept` counts that work, in cells of the ground times
+feet of street, for a search that must know when to stop
+(:data:`flats.ingest.all_holds.SWEPT_MAX`). It counts work and not seconds, so a
+lot is cut at the same place every time.
 """
 
 from __future__ import annotations
 
+import math
 from collections import OrderedDict
 from typing import Any, Callable, Iterable
 from weakref import WeakKeyDictionary
 
 import shapely
 
-from flats.fit.draw import Drawing, outline
+from flats.fit.draw import Drawing, _grids_at, outline
 from flats.fit.fire import HoseGround
 from flats.fit.raster import GRID_FT
 from flats.fit.rectangle import Fit, Fitter
@@ -56,7 +64,7 @@ KEPT_HOSE = 8
 class Searches:
     """One lot's searches, by exactly what each was built on."""
 
-    __slots__ = ("_drawn", "_grounds", "_held", "_hose", "_outlines")
+    __slots__ = ("_drawn", "_grounds", "_held", "_hose", "_outlines", "swept")
 
     def __init__(self) -> None:
         self._held: OrderedDict[tuple[Any, ...], tuple[Fitter, int]] = OrderedDict()
@@ -65,6 +73,8 @@ class Searches:
         self._drawn: WeakKeyDictionary[Fitter, OrderedDict[tuple[Any, ...], Any]] = WeakKeyDictionary()
         self._outlines: OrderedDict[bytes, list[list[list[float]]]] = OrderedDict()
         self._hose: OrderedDict[tuple[Any, ...], HoseGround] = OrderedDict()
+        #: The work of every ``across_sweep`` listing worked out so far.
+        self.swept = 0.0
 
     def __reduce__(self) -> tuple[type[Searches], tuple[()]]:
         """A copy of a lot starts with nothing held, and works out the same."""
@@ -108,6 +118,8 @@ class Searches:
         key = (listing is None, fit, *((name, _fixed(asked[name])) for name in sorted(asked)))
         got = held.pop(key, None)
         if got is None:
+            if asked.get("across_sweep"):
+                self.swept += _sweep_work(fitter, fit, asked.get("street") or ())
             listed: list[Any] | None = None if listing is None else []
             got = draw(fitter, fit, listing=listed, **asked), tuple(listed or ())
         held[key] = got
@@ -159,6 +171,12 @@ class Searches:
             _key, (_fitter, gone) = self._held.popitem(last=False)
             size -= gone
         return got[0]
+
+
+def _sweep_work(fitter: Fitter, fit: Fit, street: Iterable[tuple[float, float, float, float]]) -> float:
+    """Cells of ``fitter``'s grids at the fit's angle, times feet of street."""
+    feet = sum(math.hypot(x2 - x1, y2 - y1) for x1, y1, x2, y2 in street)
+    return sum(grid.rows * grid.cols for grid in _grids_at(fitter, fit.angle_deg)) * feet
 
 
 def _fixed(value: Any) -> Any:

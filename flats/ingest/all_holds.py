@@ -93,6 +93,12 @@ WAYS_MAX = 5
 #: read at most in one search (each read places the foundation on the ground).
 VERIFY_MAX = 20
 DOORS_MAX = 24
+#: How much listing of every cell across the lot one lot may be asked for here
+#: (:attr:`flats.fit.searches.Searches.swept`, cells times feet of street).
+#: 2026-12-23: a 10,000 sq ft lot on 100 ft of street asks some 4e6 a listing;
+#: 1S3E20BD  -13100 (4.9 acres, 970 ft) asks 7e8, or 2.3 seconds, and was asked
+#: hundreds of times: 25 minutes and not done. Past this it is left as it was.
+SWEPT_MAX = 5e9
 
 
 def may_clear(s: Any, lot: Any, by: drive_elsewhere.DriveTry) -> bool:
@@ -207,7 +213,7 @@ def spot_checked(
         return stood_elsewhere(
             s, lot, on, terrain, keep, rules=rules, policy=policy, relief=relief, step_deg=step_deg,
             roads=roads, side_fed=True, across=True, way_in=court_spot.alley_way_in(s), take=take,
-            verify_max=VERIFY_MAX,
+            verify_max=VERIFY_MAX, swept_max=SWEPT_MAX,
         )
 
     moved = stood(lambda at, drawn: True)

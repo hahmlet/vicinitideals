@@ -296,6 +296,7 @@ def stood_elsewhere(
     verify_max: int = VERIFY_MAX,
     accept: Callable[[Any, Any], bool] | None = None,
     sweep: bool = False,
+    swept_max: float | None = None,
 ) -> Any | None:
     """The plan stood at another placement the fit lists, one ``keep`` takes
     (``keep(at, drawn)``: ``s`` at the listed angle, and the drawing there),
@@ -352,6 +353,11 @@ def stood_elsewhere(
     it is taken, and ``verify_max`` how many are screened in a listing
     (:mod:`flats.ingest.all_holds`).
 
+    ``swept_max`` is how much ``across_sweep`` listing the lot may have been
+    asked for in all (:attr:`flats.fit.searches.Searches.swept`): past it no
+    angle more is listed that way, and only what was listed is tried. A plan
+    not found is only a plan not found: ``s`` stands as it did.
+
     A placement that gives up a drive gap ``s``'s drawing keeps
     (:func:`flats.ingest.quadfit.drive_gap_kept`, a check only the end of the
     chain colours) is taken only where no other is, whatever ``keep`` asks
@@ -400,7 +406,7 @@ def stood_elsewhere(
                     across_sweep=across_sweep, keep_max=keep_max, side_fed=side_fed,
                     way_in=way_in, toward=toward, seen=seen, given=given, accept=accept,
                     other_way=other_way,
-                    take=take, verify_max=verify_max,
+                    take=take, verify_max=verify_max, swept_max=swept_max,
                 )
                 if got is not None:
                     return got
@@ -474,6 +480,7 @@ def _stood_listed(
     verify_max: int = VERIFY_MAX,
     accept: Callable[[Any, Any], bool] | None = None,
     other_way: bool = False,
+    swept_max: float | None = None,
 ) -> Any | None:
     """:func:`stood_elsewhere` over one listing: the clear courts only, or
     (``court_anywhere``) every court; the lattice, or (``across_sweep``) it
@@ -502,6 +509,10 @@ def _stood_listed(
         flatter._angles(s, fitter) if named is None else _toward_angles(s, fitter, named)
     )
     for angle in angles:
+        if across_sweep and swept_max is not None and s.lot.searches.swept >= swept_max:
+            if seen is not None:
+                seen.append(None)
+            break
         at = dataclasses.replace(s, fit=dataclasses.replace(s.fit, angle_deg=angle))
         listing: list[Any] = []
         listed_cap = cap + flatter.FRONT_TOL_FT if across_sweep and cap is not None else cap
