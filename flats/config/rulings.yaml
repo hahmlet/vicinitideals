@@ -11103,3 +11103,36 @@
     - flats/config/jurisdictions/or/clackamas/west-linn.yaml
     - flats/config/jurisdictions/or/clackamas/estacada.yaml
     - flats/config/jurisdictions/or/clackamas/gladstone.yaml
+
+- id: 2026-12-23-frontage-share-from-widened-line
+  kind: ruling
+  date: 2026-12-23
+  scope: {}
+  question: >-
+    Where a street is to be widened the building stands back from the line the
+    widened street leaves, but its share of the frontage was still counted
+    from today's lot line, so it stood outside the counted distance on every
+    such street. Which line is the share measured from?
+  ruling: >-
+    COORDINATOR CALL 2026-12-23, not a Steph ruling; Steph may overrule. From
+    the line the widened street leaves. Milwaukie counts a building "no
+    further than 10 ft from the required setback line" (MMC 19.505.3.D.5.c),
+    and MMC 19.501.2.A measures that yard from the street's centre line, so
+    the required setback line moves in with the street. Gresham needs no
+    call: GDC 3.0103 (Setback) measures from "the lot line following any
+    required dedication, future street widening". Clackamas County (ZDO
+    1005.02(E), "at the minimum front setback line") and Forest Grove (FGDC
+    17.8.140 C.1.b, the primary building frontage line) do not say; they are
+    read the same way, a judgement. No code read says today's lot line.
+  effect: >-
+    Each street's counted distance grows by exactly the strip that street's
+    own yard gave up, never a flat allowance; a street that gives nothing up,
+    and a code that states no widening, is unchanged. Where the line left is
+    longer than today's (a lot that fans out), the longer line is the
+    frontage. The strip is the widest the street could need, the same strip
+    the yards and the maximum front setback already use.
+  source: coordinator call 2026-12-23 (lane frontage-share-337, FOLLOWUPS 337)
+  encoded_in:
+    - flats/fit/frontage.py
+    - flats/ingest/quadfit.py
+    - flats/rules/fields.py

@@ -3505,9 +3505,12 @@ zones:
     # front setback held just above, and the loader derives the band (Steph
     # 2026-10-22, store as printed); the 30 is printed nowhere. A lot with
     # more than one street is measured from the shallower of the front and
-    # street side yards (flats.ingest.quadfit.share_band). D.5.d's 20 ft on an
-    # arterial is NOT held: the arterial is not read here, and the 10 ft band
-    # is the stricter, so an arterial lot can only be held YELLOW short of the
+    # street side yards (flats.ingest.quadfit.share_band). On a street the code
+    # widens, the required setback line stands in from the line the widened
+    # street leaves (19.501.2.A, 19.501/19.501.2.txt#L5-L6), so the band does
+    # too (FOLLOWUPS 337, 2026-12-23-frontage-share-from-widened-line).
+    # D.5.d's 20 ft on an arterial is NOT held: the arterial is not read here,
+    # and the 10 ft band is the stricter, so an arterial lot can only be held YELLOW short of the
     # share it would meet, never GREEN on building the code would not count.
     # clack-gaps-1204, 2026-12-04.
     building_frontage_band_ft:
@@ -3842,9 +3845,12 @@ zones:
     # front setback held just above (R-HD's own), and the loader derives the band (Steph
     # 2026-10-22, store as printed); the 30 is printed nowhere. A lot with
     # more than one street is measured from the shallower of the front and
-    # street side yards (flats.ingest.quadfit.share_band). D.5.d's 20 ft on an
-    # arterial is NOT held: the arterial is not read here, and the 10 ft band
-    # is the stricter, so an arterial lot can only be held YELLOW short of the
+    # street side yards (flats.ingest.quadfit.share_band). On a street the code
+    # widens, the required setback line stands in from the line the widened
+    # street leaves (19.501.2.A, 19.501/19.501.2.txt#L5-L6), so the band does
+    # too (FOLLOWUPS 337, 2026-12-23-frontage-share-from-widened-line).
+    # D.5.d's 20 ft on an arterial is NOT held: the arterial is not read here,
+    # and the 10 ft band is the stricter, so an arterial lot can only be held YELLOW short of the
     # share it would meet, never GREEN on building the code would not count.
     # clack-gaps-1204, 2026-12-04.
     building_frontage_band_ft:

@@ -2603,7 +2603,9 @@ _F: tuple[FieldDef, ...] = (
         "type asks (GREEN only above it) and `building_frontage_min_pct_least` "
         "the lowest (RED only below it). On a lot with more than one street "
         "the code picks the primary frontage (transit, classification), which "
-        "is not held: GREEN needs every street to clear this share.",
+        "is not held: GREEN needs every street to clear this share. On a "
+        "street the code widens, both are measured from the line the widened "
+        "street leaves (:func:`flats.fit.frontage.with_strips`, FOLLOWUPS 337).",
         False,
     ),
     FieldDef(
