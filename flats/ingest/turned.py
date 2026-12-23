@@ -47,12 +47,14 @@ from shapely.geometry import Polygon
 
 from flats.designs.model import Design, Orientation
 from flats.fit.rectangle import only_orientation, orientation_held
+from flats.ingest import front_max_place
 from flats.score import flags as flag_plan
 from flats.score.screen import (
     COURT_FRONT_YARD,
     DRIVE_NO_STREET_CHECK,
     DRIVE_SETBACK_CHECK,
     DRIVEWAY_LOT_LINE,
+    FRONT_MAX,
     PDX_PLAN_VEHICLE_AREA,
     Triage,
 )
@@ -144,6 +146,7 @@ def turned_checked(
 
     if not TURNED or orientation_held() is not None:
         return got
+    got = list(got)
     by_id = {d.id: d for d in designs}
     ways: dict[Orientation, list[int]] = {}
     for_court: set[int] = set()
@@ -159,6 +162,11 @@ def turned_checked(
         with only_orientation(way):
             if first is not None:
                 tried = first([by_id[got[i].design.id] for i in at])
+                # A miss of the front maximum is proven only where it is both
+                # ways round (:mod:`flats.ingest.front_max_place`).
+                for i, t in zip(at, tried):
+                    if got[i].front_max_proven and not t.front_max_proven and front_max_place.held(t, FRONT_MAX) is not t:
+                        out[i] = got[i] = dataclasses.replace(got[i], front_max_proven=False)
                 at = [i for i, t in zip(at, tried) if t.signed.colour is not flag_plan.Colour.red]
                 if not at:
                     continue
