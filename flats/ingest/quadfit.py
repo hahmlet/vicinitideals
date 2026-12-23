@@ -19625,7 +19625,7 @@ def run(
         left_asleep = len(rows) - len(kept)
         rows = kept
         log(f"bridge: {left_asleep:,} sleeping or on-hold lots left out of the scan ({asleep})")
-    inputs_held.refuse_short_dem(dem, ((str(r["TLID"]), r.get("lot_wkb")) for r in rows), log)
+    inputs_held.refuse_short_dem(dem, ((str(r["TLID"]), r.get("lot_wkb") or r.get("wkb")) for r in rows), log)
     classed = with_local_street(rows, sources, log)
     if classed:
         log(f"bridge: street class read on {classed:,} lots")

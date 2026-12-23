@@ -174,7 +174,7 @@ def refuse_short_dem(raw: Path, lots: Iterable[tuple[str, Any]], log: Any = prin
 
     from flats.fit.slope import CRS_WORKING
 
-    held = [(tlid, wkb) for tlid, wkb in lots if wkb]
+    held = [(tlid, bytes(wkb)) for tlid, wkb in lots if isinstance(wkb, (bytes, bytearray, memoryview))]
     b = shapely.bounds(shapely.from_wkb([w for _, w in held])).reshape(-1, 4)
     to = Transformer.from_crs(CRS_WORKING, f"EPSG:{TILES_EPSG}", always_xy=True)
     xs, ys = to.transform(b[:, [0, 2, 0, 2]].ravel(), b[:, [1, 1, 3, 3]].ravel())
