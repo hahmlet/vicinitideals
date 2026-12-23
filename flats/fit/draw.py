@@ -1574,6 +1574,7 @@ def _options(
     l_cells: tuple[int, int] | None = None,
     l_len_ft: float = 0.0,
     across_sweep: bool = False,
+    swept_work: list[int] | None = None,
 ) -> list[_Placed]:
     """Every way the window can stand on the lot with the building toward
     the street and the court behind it, thinned to a lattice
@@ -1730,7 +1731,7 @@ def _options(
                     court=spec, yard=yard_local, behind=behind_local, setback=setback_local,
                     stretch=stretch,
                     segs=segs, stair_lot=stair_lot, stair_ft=stair_ft, l_cells=l_cells,
-                    l_len_ft=l_len_ft,
+                    l_len_ft=l_len_ft, work=swept_work,
                 )
             )
     frontmost = _pick_near(fronts, max((g.res for g in grids), default=0.0))
@@ -1761,6 +1762,7 @@ def _swept(
     stair_ft: float,
     l_cells: tuple[int, int] | None,
     l_len_ft: float,
+    work: list[int] | None = None,
 ) -> list[_Placed]:
     """:func:`_options`' ``across_sweep``: of ``grid``'s windows ``hits``,
     for each end and flank, the one nearest the street in every column
@@ -1777,6 +1779,8 @@ def _swept(
             by0, by1 = (wy0, wy0 + deep_b) if low else (wy1 - deep_b, wy1)
             bx0, bx1 = (wx0, wx0 + across_b) if left else (wx1 - across_b, wx1)
             near, building = _within_ft(bx0, by0, bx1, by1, pts, max_front_ft)
+            if work is not None:
+                work.append((len(here) if max_front_ft is None else len(near)) * len(pts))
             # Nearest the street first, then one per column.
             ranked = np.lexsort((here[near, 0], building))
             near, building = near[ranked], building[ranked]
@@ -1849,6 +1853,7 @@ def draw(
     flank_gap_ft: float = 0.0,
     stair_lot: StairLot | None = None,
     across_sweep: bool = False,
+    swept_work: list[int] | None = None,
 ) -> Drawing | None:
     """The fit drawn: room, building, lane and court, in world coordinates.
 
@@ -1922,6 +1927,9 @@ def draw(
     room is already that much wider), and a window whose long faces' stair
     strips stand on the lot wherever one does (:class:`StairLot`), as the
     yards are kept (a listing holds only those).
+
+    ``swept_work`` collects what an ``across_sweep`` listing cost: windows
+    measured, times the street points each was measured to.
     """
     if fit.across_ft is None or fit.angle_deg is None:
         return None
@@ -2003,6 +2011,7 @@ def draw(
                 l_cells=l_cells,
                 l_len_ft=l_len,
                 across_sweep=across_sweep,
+                swept_work=swept_work,
             )
         )
         return None

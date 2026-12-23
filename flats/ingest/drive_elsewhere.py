@@ -393,6 +393,8 @@ class Search:
     may: Callable[[Any, Any, DriveTry], bool]
     ways: Callable[[Any, Sequence[float]], Sequence[tuple[str, str, Any]]]
     passes: Callable[[Any, Any, Any, DriveTry], bool]
+    #: Whether the lot has had its share of the search: no way more is tried.
+    spent: Callable[[Any], bool] = lambda lot: False
 
 
 def replaced(
@@ -427,6 +429,8 @@ def replaced(
                 continue
             s, lot = ranked
         for way, off, named in search.ways(s, fronts(s)):
+            if search.spent(lot):
+                break
             how = dataclasses.replace(by, front=off == "front", court=off == "court")
 
             def once(here: Any) -> Any | None:

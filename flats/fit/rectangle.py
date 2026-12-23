@@ -242,6 +242,9 @@ class Fitter:
         origin = (c.x, c.y)
         self._sweep = Sweep(rasterize_all(envelope, self.angles, res=self.res, origin=origin), ground)
 
+    #: :meth:`turned`, once it is asked for.
+    _turned: "Fitter | None" = None
+
     @property
     def grids(self) -> list[Grid]:
         """Every angle's grids, in angle order."""
@@ -271,7 +274,10 @@ class Fitter:
         the other end. The drawing stands a lane that overlaps a side yard on
         its room's low-column side alone (:func:`flats.fit.draw.draw`,
         ``lane_overlap_ft``), so here on the lot's other flank: the plan
-        mirrored (FOLLOWUPS 318)."""
+        mirrored (FOLLOWUPS 318). The same one each time it is asked, so what
+        a lot listed of it is held (:meth:`flats.fit.searches.Searches.drawn`)."""
+        if self._turned is not None:
+            return self._turned
         out = object.__new__(Fitter)
         out._sweep = Sweep([g.turned() for g in self.grids], self.ground)
         out.angles = tuple(a + 180.0 for a in self.angles)
@@ -279,6 +285,7 @@ class Fitter:
         out.ground = self.ground
         out._doors_at = {}
         out.doors = self.doors
+        self._turned = out
         return out
 
     def facing(self, bearings: Iterable[float], tol_deg: float) -> "Fitter":
