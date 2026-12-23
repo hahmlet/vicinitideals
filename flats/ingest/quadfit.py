@@ -268,6 +268,8 @@ from flats.ingest import (
     door_spot,
     each_reading,
     front_max_place,
+    held_plan,
+    hose_yard,
     load_rows,
     passing_plan,
     pdx_behind,
@@ -2182,6 +2184,12 @@ class QuadfitLot:
     #: measured. A mark for the bound (:func:`marks_checked`), read nowhere
     #: else.
     road_jogs: int = 0
+    #: Whether the hose's searches (:func:`fire_checked`) pass over a placement
+    #: whose court only the full width of a silent code's front yard holds
+    #: (:data:`BEHIND_FRONT`). Off on the second look
+    #: :func:`foundation_checked` takes at a plan that went RED after one was
+    #: passed over (:mod:`flats.ingest.hose_yard`, FOLLOWUPS 329).
+    hose_full_width: bool = True
     #: What the lot's shape says about the flag-lot fact its city's entry in
     #: ``flats/config/flag_lot.yaml`` names (:func:`flats.geom.flag_lot.shape_record`):
     #: the answer's kind, the test that settled it and, where measured, the
@@ -4379,7 +4387,9 @@ def _building_line_tol(s: "Screened") -> float:
     return COURT_BUILDING_LINE_SLIVER_FT
 
 
-def court_in_front_yard(s: "Screened", drawing: Mapping[str, Any] | None = None) -> bool:
+def court_in_front_yard(
+    s: "Screened", drawing: Mapping[str, Any] | None = None, *, full_width: bool = True
+) -> bool:
     """Whether ``drawing`` (``s``'s own where omitted) stands its parking
     court between its building and one of :func:`court_yard_lines`, or in
     front of the building line of one of :func:`court_behind_lines`
@@ -4388,7 +4398,8 @@ def court_in_front_yard(s: "Screened", drawing: Mapping[str, Any] | None = None)
     move-read's 1S2E17BD08000, whose court behind a zero-setback building
     ran to 0.1 ft of the front lot line). False where nothing fitting is
     drawn, or no court: a fit that fell short shows its shortfall, not a
-    place the court would stand."""
+    place the court would stand. ``full_width`` off leaves out a silent code's
+    front yard read across the whole lot (:data:`BEHIND_FRONT`)."""
     from shapely.geometry import Polygon
 
     from flats.fit.draw import court_between
@@ -4402,7 +4413,8 @@ def court_in_front_yard(s: "Screened", drawing: Mapping[str, Any] | None = None)
     building, parked = Polygon(ring), Polygon(court)
     if court_in_street_setback(s, parked):
         return True
-    behind = court_behind_lines(s)
+    silent = s.rules.get(PARKING_BEHIND_STREET) == BEHIND_FRONT
+    behind = () if silent and not full_width else court_behind_lines(s)
     if court_between(building, parked, behind, building_line=True):
         return True
     if building_line.court_ahead(
@@ -6085,6 +6097,11 @@ class Screened:
     #: :func:`foundation_checked` then also reads the plan as first drawn,
     #: whole, where the moved one is not GREEN.
     door_moved: bool = False
+    #: Whether the hose's search passed over a placement it reaches because a
+    #: silent code's front yard, read across the whole lot, holds its court
+    #: (:mod:`flats.ingest.hose_yard`). A plan that ends RED is then read again
+    #: with that placement allowed, held YELLOW for its court.
+    hose_passed_over: bool = False
     #: Whether something shows this plan's lot cannot meet the maximum front
     #: setback (:func:`_front_max_proven`); :func:`front_max_held` reads it
     #: last, and a settled miss without it is one drawing's alone.
@@ -13506,17 +13523,21 @@ def foundation_checked(
     better (rel21b move read, finding 2); so is one slid to draw its drive's
     gap, here or at a placement tried above (:attr:`Screened.slid`). A plan :mod:`flats.ingest.door_spot`
     stood elsewhere (:attr:`Screened.door_moved`) is read again as first
-    drawn the same way. An answer RED only here, where the plan kept may have
-    been chosen over one held YELLOW for its drive's gap, is read again with
-    that hold left for the end (:func:`gap_hold_waits`). Each answer is one
-    plan's own.
+    drawn the same way. Where neither reading is the better, the YELLOW one of
+    them carries is not lost with it (:func:`flats.ingest.held_plan.better_of`).
+    An answer RED only here, where the plan kept may have been chosen over one
+    held YELLOW for its drive's gap, is read again with that hold left for the
+    end (:func:`gap_hold_waits`). A plan RED after all of that whose hose search
+    passed over a spot a silent code's front yard only holds is read once more
+    with that spot allowed (:mod:`flats.ingest.hose_yard`; FOLLOWUPS 329). Each
+    answer is one plan's own.
     """
     if terrain is None:
         return got
 
     slid: list[bool] = []
 
-    def answered(design: Design, s: Screened) -> Screened:
+    def answered(design: Design, s: Screened, lot: QuadfitLot = lot) -> Screened:
         used: list[bool] = []
         stood: dict[Any, Screened] = {}
         spare: tuple[Screened, str, bool] | None = None
@@ -13636,8 +13657,7 @@ def foundation_checked(
                     roads=roads, terrain=terrain,
                 )
                 other = answered(design, first)
-            if _colour_rank(other) > _colour_rank(answer):
-                answer = other
+            answer = held_plan.better_of(answer, other)
         if (
             answer.signed.colour is flag_plan.Colour.red
             and s.signed.colour is not flag_plan.Colour.red
@@ -13659,28 +13679,35 @@ def foundation_checked(
                 # As good is enough: both RED, the plan the hold never chose
                 # against is the one the turned pass may still answer
                 # (32E07CD05500, whose other form may not turn).
-                if _colour_rank(other) >= _colour_rank(answer):
-                    answer = other
-        if getattr(s, "door_moved", False) and _colour_rank(answer) < _GREEN_RANK:
+                answer = held_plan.better_of(other, answer)
+        for due, short_of, read in (
             # The plan stood elsewhere for its doors or its court's end
             # (flats.ingest.door_spot) and not GREEN there: the plan as first
             # drawn is read too, the same way, and kept where its colour is
             # the better (doors-court-end trial: 1S122CD08900's door spot
             # went RED on the six-step cap, its first plan YELLOW on the
             # doors alone; rulings.yaml 2026-11-10-side-door-fit-yellow).
+            (getattr(s, "door_moved", False), _GREEN_RANK, lambda: lot),
+            # RED, with a spot the hose reaches passed over for a court a
+            # silent code only holds (hose_yard: 1N134C001600).
+            (getattr(s, "hose_passed_over", False), _YELLOW_RANK, lambda: hose_yard.allowed(lot)),
+        ):
+            if not due or _colour_rank(answer) >= short_of:
+                continue
             with door_spot.placing_off():
+                here = read()
                 (first,) = _screen_lot_plain(
-                    lot, [design], rules=rules, policy=policy, relief=relief, step_deg=step_deg,
+                    here, [design], rules=rules, policy=policy, relief=relief, step_deg=step_deg,
                     roads=roads, terrain=terrain,
                 )
-                other = answered(design, first)
-            if _colour_rank(other) > _colour_rank(answer):
-                answer = other
+                other = answered(design, first, here)
+            answer = held_plan.better_of(answer, other)
         out.append(answer)
     return out
 
 
 _GREEN_RANK = 2
+_YELLOW_RANK = 1
 
 
 def _colour_rank(x: Screened) -> int:
@@ -16583,6 +16610,10 @@ def fire_checked(
     # :func:`flats.score.screen.fire_reach_ft`): every keep, drop and retry
     # below is made against the line the fire check passes to.
     limit = fire_reach_ft(s.rules)
+    yard = hose_yard.Yard(
+        court_in_front_yard, lot.hose_full_width, s.rules.get(PARKING_BEHIND_STREET) == BEHIND_FRONT,
+        reached=lambda drawn: measure(drawn) is not None,
+    )
     at = None
     if (route is None or route > limit) and fitter is not None:
         fronts = _street_lines(s.lot)
@@ -16597,7 +16628,7 @@ def fire_checked(
             # court in a front yard the plan's own drawing kept it out of
             # (Steph 2026-11-08): on a through lot whose ends are both
             # fronts, the court behind faces the other street.
-            if again is not None and court_in_front_yard(s, drawn) and not court_in_front_yard(s):
+            if again is not None and yard.refuses(s, drawn):
                 again = None
             if again is not None and (route is None or again < route):
                 # Measured again where it now stands (FOLLOWUPS 160), and
@@ -16813,10 +16844,10 @@ def fire_checked(
                 drawn = drawing_for(here, fitter, street=at, where=placements[index])
                 kept = _retry_kept(
                     out, here, drawn, current_building, measure, limit, screened,
-                    fire_passed, turned=angle is not None, policy=policy, relief=relief,
+                    fire_passed, yard, turned=angle is not None, policy=policy, relief=relief,
                 )
                 if kept is not None:
-                    return kept
+                    return yard.marked(kept)
 
     binds = out.signed.binds
     alone = route is not None and bool(binds) and all(b.check == "fire_access_ft" for b in binds)
@@ -16829,14 +16860,16 @@ def fire_checked(
     # stays out of GREEN, unobserved.
     if fitter is not None and alone:
         turned, again = _turned_for_fire(
-            s, fitter, measure, route, limit, street=at,
+            s, fitter, measure, route, limit, yard, street=at,
             keep=lambda drawn: _no_new_drawn_fail(
                 s, _redrawn(s, drawn, policy=policy, relief=relief)
             ),
         )
         if turned is not s:
             out = screened(turned, again)
-    return _wide_road_read(freed(out), lot, roads, state, streets, limit, policy=policy, relief=relief)
+    return yard.marked(
+        _wide_road_read(freed(out), lot, roads, state, streets, limit, policy=policy, relief=relief)
+    )
 
 
 #: How far from a public street line the road it faces may run for the
@@ -17174,6 +17207,7 @@ def _retry_kept(
     limit: float,
     screened: Callable[[Screened, float | None], Screened],
     fire_passed: Callable[[Screening], bool],
+    yard: hose_yard.Yard,
     *,
     turned: bool,
     policy: SlackPolicy,
@@ -17203,7 +17237,7 @@ def _retry_kept(
     # hold (:func:`court_yard_checked`, COURT_FRONT_YARD) reads the
     # drawing kept, as the served-end redraw and the turn for the hose
     # already allow (FOLLOWUPS 68, Portland 1S2E20DB  -04000).
-    if court_in_front_yard(out, drawn) and not court_in_front_yard(out):
+    if yard.refuses(out, drawn):
         return None
     if turned:
         if (
@@ -17272,6 +17306,7 @@ def _turned_for_fire(
     measure: Any,
     route: float | None,
     limit: float,
+    yard: hose_yard.Yard,
     *,
     street: tuple[tuple[float, float, float, float], ...] | None = None,
     keep: Callable[[dict[str, Any]], bool] | None = None,
@@ -17315,11 +17350,10 @@ def _turned_for_fire(
     # A turn may not stand the court in a yard the drawing kept it out of
     # (Steph 2026-11-08): on a through lot the court behind faces the far
     # street at some angles.
-    kept_out = not court_in_front_yard(s)
     for angle in angles:
         turned = dataclasses.replace(s, fit=dataclasses.replace(s.fit, angle_deg=angle))
         drawn = drawing_for(turned, fitter, street=street)
-        if kept_out and court_in_front_yard(s, drawn):
+        if yard.refuses(s, drawn):
             continue
         got = measure(drawn) if drawn and drawn.get("fits") else None
         if got is not None and keep is not None and not keep(drawn):
