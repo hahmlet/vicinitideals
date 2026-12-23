@@ -23,6 +23,9 @@ everything a spot decides at once, the drive and the court included, as
 whose doors only hold a question. Every check then runs on the new spot as on
 any other.
 
+A lot holding what no spot answers is screened the first way only: at best it
+turns YELLOW.
+
 The answer is taken only where the whole screen of it, and of each reading of
 a doubtful drive alone, is:
 
@@ -72,7 +75,9 @@ READ_MAX = 40
 VERIFY_MAX = 12
 #: Searches of one plan (its size, its angle, its court's side) that may find
 #: nothing before the same screen of the lot stops looking for it.
-MISSES_MAX = 2
+MISSES_MAX = 1
+#: Ways screened with a YELLOW in hand, at most, for a GREEN.
+PAST_YELLOW = 2
 #: How far apart the spots the lot's ground is first read at stand, and how
 #: far apart they are turned.
 LATTICE_FT = 3.0
@@ -246,7 +251,7 @@ def _grade(s: Any | None, first: Any, lot: Any, by: Any) -> Colour | None:
 
 def could_be_green(s: Any) -> bool:
     """Whether nothing but what a spot decides stands beside the steps on
-    ``s``: another way is worth a whole screen after one that ends YELLOW."""
+    ``s``: another way than the first is worth a whole screen."""
     return drive_elsewhere._colouring(s.signed) <= all_holds.SPOT_FLAGS | {fc.STAIR_ROOM_FLAG}
 
 
@@ -275,15 +280,18 @@ def opened(
         if not asking.ground.holds(_way_deg(s)):
             continue
         best: tuple[Colour, Any, dict[str, Any]] | None = None
-        for way, off, named in all_holds.ways(s, fronts(s)):
+        for n, (way, off, named) in enumerate(all_holds.ways(s, fronts(s))):
+            if n and (not could_be_green(s) or (best is not None and n >= PAST_YELLOW)):
+                break
             # (``end`` without ``every``: neither :mod:`flats.ingest.all_holds`
             # nor the drive's own search looks again after this one.)
             how = dataclasses.replace(
                 by, front=off == "front", court=off == "court", every=None, end=lambda at, here: True,
-                steps=dataclasses.replace(asking, missed=[], found=[]),
+                steps=dataclasses.replace(asking, found=[]),
             )
 
             def once(here: Any) -> Any | None:
+                how.steps.missed.clear()  # another reading of the lot may hold it
                 # The design as the lot came with it: room kept for the steps
                 # of the first spot is not the next one's.
                 with contextlib.nullcontext() if named is None else fronting(named):
@@ -302,7 +310,7 @@ def opened(
                 continue  # GREEN with both readings, held on one alone
             if green or best is None:
                 best = (Colour.green if green else Colour.yellow, answer, {"way": way, "readings": len(colours)})
-            if green or not could_be_green(s):
+            if green:
                 break
         if best is not None:
             out[i] = _noted(s, *best)

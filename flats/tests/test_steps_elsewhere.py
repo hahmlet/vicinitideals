@@ -234,8 +234,7 @@ def test_a_spot_on_ground_too_steep_is_not_read(corpus, policies, monkeypatch) -
     lot = de.asked(s.lot, _by(steps=steps))
     assert se.spot_checked(s, lot, object(), object(), **HOW) is s
     # And the same plan is looked for only so often.
-    assert len(steps.missed) == 1
-    assert se.spot_checked(s, lot, object(), object(), **HOW) is s and len(steps.missed) == se.MISSES_MAX
+    assert len(steps.missed) == se.MISSES_MAX == 1
     monkeypatch.setattr(wall_openings, "stood_elsewhere", lambda *a, **k: pytest.fail("searched"))
     assert se.spot_checked(s, lot, object(), object(), **HOW) is s
 
@@ -283,6 +282,11 @@ def test_a_green_way_is_looked_for_past_a_yellow_one(corpus, policies, sound, mo
     offers = iter([look, good])
     got = _opened(first, lambda here, design: next(offers))
     assert got.signed.colour is GREEN and got.foundation[se.KEY]["way"] == "two"
+    # Only so far, with a YELLOW in hand.
+    monkeypatch.setattr(se.all_holds, "ways", lambda s, fronts: [(n, "", None) for n in ("one", "two", "three")])
+    offers = iter([look, look, good])
+    got = _opened(first, lambda here, design: next(offers))
+    assert got.signed.colour is YELLOW and got.foundation[se.KEY]["way"] == "one"
     # Not where the first holds what no spot of it answers.
     offers = iter([look])
     got = _opened(_held(first, "PARKING-STRIP-UNCONFIRMED"), lambda here, design: next(offers))
