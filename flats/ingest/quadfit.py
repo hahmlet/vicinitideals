@@ -7094,7 +7094,7 @@ def drive_throat_checked(
 
 
 def entrance_drawn_checked(
-    s: Screened, *, policy: SlackPolicy, relief: ReliefPolicy
+    s: Screened, *, policy: SlackPolicy, relief: ReliefPolicy, spot: bool = False
 ) -> Screened:
     """``s`` answered on whether the drawing it finally kept stands the
     building turned, its doors off every street, where the entrance standard
@@ -7106,14 +7106,15 @@ def entrance_drawn_checked(
     angle and keep only the drawing. Where the building shown is turned, the
     same hold applies (``entrance_drawn_turned``), and a hold set earlier
     lifts where it is not. A closer look, never a red. A plan RED both ways
-    is not read."""
+    is not read. ``spot``: ``s`` is one try among other spots, which still
+    wants its doors by the street (:data:`DOOR_STREET_REACH_FT`)."""
     if s.facts is None:
         return s
     if s.signed.triage is Triage.red and s.screening.triage is Triage.red and not _map_green(s):
         return s
     # Doors past :data:`DOOR_STREET_REACH_FT` face the street all the same
     # where the code prints no distance (:func:`drawn_doors_far`, FOLLOWUPS 367).
-    held = drawn_door_turned(s) and not drawn_doors_far(s)
+    held = drawn_door_turned(s) and (spot or not drawn_doors_far(s))
     if held == s.facts.entrance_drawn_turned:
         return s
     facts = dataclasses.replace(s.facts, entrance_drawn_turned=held)
@@ -11166,7 +11167,7 @@ def _end_read(s: Screened, lot: QuadfitLot, roads: Any, *, policy: SlackPolicy, 
     s = drive_throat_checked(s, policy=policy, relief=relief)
     s = sight_driveway_checked(s, lot, roads, policy=policy, relief=relief)
     s = sight_corner_court_checked(s, lot, policy=policy, relief=relief)
-    s = entrance_drawn_checked(s, policy=policy, relief=relief)
+    s = entrance_drawn_checked(s, policy=policy, relief=relief, spot=True)
     s = doors_vehicle_checked(s, policy=policy, relief=relief)
     s = plan_on_carve_checked(plan_on_lot_checked(s, lot), lot)
     s = plan_parking_checked(s, lot)
