@@ -17,7 +17,10 @@ and which is side."*
   West Linn 02, Wood Village 720.030, unincorporated Multnomah 39.2000: the
   street with the shorter lot LINE is the front. Only when the two are equal
   (within a foot, the platted "equal" of 33.910) does the applicant choose,
-  and both are offered.
+  and both are offered. The line is measured where it abuts the street
+  (:mod:`flats.geom.front_line`, FOLLOWUPS 361); where nobody can say which
+  of the two is the shorter, both are tried and the plan must pass with each
+  as the front (:func:`front_doubt`).
 * ``owner`` / ``entrance`` -- the applicant's choice (or the door's, which
   the applicant places): both streets are offered, and the screen keeps the
   better answer (Steph's ruling of 2026-09-19, HUMAN_TODO 21). Under
@@ -38,11 +41,13 @@ and which is side."*
   to name.
 * unread -- nothing to name either.
 
-The line's length is the lot's extent along the street's bearing, corner to
-corner, NOT the sum of that street's edges: quadfit's first corner run read
-the sum and faced 738 lots the wrong way (a street at both ends summed past
-the side, a jogged frontage's 30 ft step taken for a street; fcea6d57). Two
-bearings closer than :data:`CORNER_MIN_DEG` are one street that bends, not a
+The line's length under ``shortest`` is read two ways
+(:mod:`flats.geom.front_line`): the lot's extent along the street's bearing,
+corner to corner (:func:`line_length`), and the street line itself, each run of
+it on its own -- NOT the sum of that street's edges: quadfit's first corner
+run read the sum and faced 738 lots the wrong way (a street at both ends
+summed past the side, a jogged frontage's 30 ft step taken for a street;
+fcea6d57). Where they part, a clear measured line decides. Two bearings closer than :data:`CORNER_MIN_DEG` are one street that bends, not a
 corner (364c360e), and are left unnamed.
 
 Naming the front renames the other lines: the second street's edges become
@@ -707,6 +712,10 @@ def front_bearings(
     where neither is (the depth check answers that lot, and the code sends
     a disputed front to the Manager).
 
+    Under ``shortest`` two bearings are either two equal lines, a choice, or
+    a front nobody can name (:func:`front_doubt`): the caller keeps the worse
+    of those, and none is named where the alley would leave only one of them.
+
     On a lot with an alley edge only a street every alley line runs with is
     offered, and none under ``worse`` or where ``rear_rule`` (the zone's
     ``rear_lot_line_corner``) leaves the rear line to an official: see the
@@ -719,7 +728,21 @@ def front_bearings(
     if alleys and (rule == WORSE or rear_rule == REAR_DIRECTOR):
         return ()
     named = _named(edges, rule, min_depth_ft)
-    return tuple(b for b in named if all(_alley_behind(e, b) for e in alleys))
+    clear = tuple(b for b in named if all(_alley_behind(e, b) for e in alleys))
+    return () if len(clear) < len(named) and front_doubt(edges, rule) else clear
+
+
+def front_doubt(edges: LotEdges | None, rule: object) -> bool:
+    """Whether ``rule`` makes a corner lot's shortest street line its front
+    and nobody can say which street that is (:func:`flats.geom.front_line.shortest`).
+    The two bearings :func:`front_bearings` and :func:`code_fronts` then give
+    are no choice: a plan must pass with each as the front."""
+    if rule != SHORTEST or not is_corner(edges):
+        return False
+    from flats.geom.front_line import shortest
+
+    assert edges is not None
+    return shortest(edges).doubt
 
 
 def _named(edges: LotEdges, rule: object, min_depth_ft: float | None) -> tuple[float, ...]:
@@ -735,9 +758,9 @@ def _named(edges: LotEdges, rule: object, min_depth_ft: float | None) -> tuple[f
             else ()
         )
         return deep or streets
-    lengths = [line_length(edges, b) for b in streets]
-    shortest = min(lengths)
-    return tuple(b for b, n in zip(streets, lengths) if n <= shortest + EQUAL_LINE_FT)
+    from flats.geom.front_line import shortest
+
+    return shortest(edges).bearings
 
 
 #: ``front_lot_line_corner`` values whose front a corner's lot lines fix,

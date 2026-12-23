@@ -142,6 +142,7 @@ from flats.geom.corner import (
     corner_rear_plans,
     entrance_doors,
     front_bearings as corner_fronts,
+    front_doubt,
     is_corner,
     line_length,
     name_front,
@@ -153,7 +154,7 @@ from flats.geom.corner import (
     through_plans,
     two_streets,
 )
-from flats.geom import any_front_width, corner_radius, dedication, row_width
+from flats.geom import any_front_width, corner_radius, dedication, front_line, row_width
 from flats.geom import private_street, shared_court
 from flats.geom import springwater
 from flats.geom import pdx_plan_parking
@@ -4297,6 +4298,9 @@ def court_setback_readings(
     lot_edges = s.lot.edges
     named = getattr(s, "front_deg", None)
     fronts: tuple[float | None, ...] = (None,)
+    # Two streets of which nobody can say which is the front are no choice
+    # (FOLLOWUPS 361): the court must clear the lines of each.
+    doubt = named is None and front_doubt(lot_edges, front_lot_line_rule(rules))
     if lot_edges is not None and is_corner(lot_edges):
         if named is not None:
             fronts = (float(named),)
@@ -4316,10 +4320,14 @@ def court_setback_readings(
             street_edges, front, side, cut,
         )
         if not got:
+            if doubt:
+                continue
             # Clear of every line under this front: nothing is held.
             return ()
         if got not in readings:
             readings.append(got)
+    if doubt and readings:
+        return (tuple(dict.fromkeys(line for reading in readings for line in reading)),)
     return tuple(readings)
 
 
@@ -11043,6 +11051,8 @@ def planner_tie_noted(lot: QuadfitLot, s: Screened) -> Screened:
         return s
     if front_lot_line_rule(rules) != "shortest" or len(code_fronts(lot.edges, "shortest")) < 2:
         return s
+    if front_doubt(lot.edges, "shortest"):
+        return s  # not equal, but unread: the plan is held to each front
     from flats.score.screen import _flagged
 
     (note,) = _flagged(
@@ -11170,6 +11180,8 @@ def _fronts_on_offer(lot: QuadfitLot, s: Screened) -> tuple[float, ...]:
         return ()
     rule = front_lot_line_rule(s.rules)
     if rule == CORNER_WORSE or (rule == CORNER_ENTRANCE and s.design.door_face != "width"):
+        return ()
+    if front_doubt(lot.edges, rule):
         return ()
     fronts = corner_fronts(
         lot.edges,
@@ -12993,6 +13005,8 @@ def _screen_lot_once(
             ) or fronts
         plans: list[tuple[Any, LotEdges | None, float | None]] = []
         worst = False
+        # Two streets of which nobody can say which is the front (FOLLOWUPS 361).
+        doubt = False
         guessed = False
         # Readings whose driveway the code may send to the street at the
         # REAR (Tualatin 36.400(1)(b), 75.020(1); FOLLOWUPS 41): a court
@@ -13001,8 +13015,10 @@ def _screen_lot_once(
         if fronts != (None,) and lot.edges is not None:
             # Under `entrance` a design whose door face is not stated cannot
             # bind its doors to the front (`front_doors`): the worse kept.
+            doubt = len(fronts) > 1 and front_doubt(lot.edges, front_lot_line_rule(got))
             worst = len(fronts) > 1 and (
-                front_lot_line_rule(got) == CORNER_WORSE
+                doubt
+                or front_lot_line_rule(got) == CORNER_WORSE
                 or (front_lot_line_rule(got) == CORNER_ENTRANCE and design.door_face != "width")
             )
             # WHICH LINE IS THE REAR (FOLLOWUPS 222): where an official picks
@@ -13179,8 +13195,13 @@ def _screen_lot_once(
         if worst:
             # The worse reading: the lower colour, the tighter fit, and on a
             # tie (the pod's slack is often measured across the lot, which
-            # the ends do not touch) the smaller envelope.
-            won, fitter = max(tried, key=lambda t: (*_front_rank(t[0]), -_env_sqft(t[0])))
+            # the ends do not touch) the smaller envelope. Where the front is
+            # in doubt a RED on one street alone is not the lot's: the other
+            # plan is kept, and :func:`flats.ingest.each_reading.checked`
+            # holds it YELLOW for the front nobody can name.
+            red = flag_plan.Colour.red
+            among = [t for t in tried if t[0].signed.colour is not red] if doubt else []
+            won, fitter = max(among or tried, key=lambda t: (*_front_rank(t[0]), -_env_sqft(t[0])))
         else:
             # A reading held for a driveway off the back street is weighed
             # as held: where the applicant names the front (`owner`), the
@@ -18147,11 +18168,12 @@ def _code_front(streets: LotEdges, got: ZoneResolution) -> float | None:
     the narrowest frontage under ``front_lot_line_corner: shortest``
     (Oregon City 17.04.490), as :func:`flats.geom.corner.front_bearings`
     picks it. None -- every street read -- where the lot has one street
-    direction or the code leaves the front to a choice."""
-    bearings = tuple(float(b) for b in streets.front_bearings[:2])
-    if not two_streets(bearings) or front_lot_line_rule(got) != "shortest":
+    direction, the code leaves the front to a choice, or nobody can say
+    which street is the narrower (FOLLOWUPS 361)."""
+    if not two_streets(streets.front_bearings) or front_lot_line_rule(got) != "shortest":
         return None
-    return min(bearings, key=lambda b: line_length(streets, b))
+    named = front_line.shortest(streets)
+    return None if named.doubt else min(named.bearings, key=lambda b: line_length(streets, b))
 
 
 def parking_frontage(
