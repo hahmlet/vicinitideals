@@ -3,8 +3,10 @@
 
 from __future__ import annotations
 
+import copy
 import dataclasses
 import math
+import pickle
 
 import pytest
 import shapely
@@ -174,3 +176,13 @@ def test_an_outline_handed_out_is_the_callers_own():
     first[0][0][0] = -1.0
     first.pop()
     assert held.outline(ground) == outline(ground)
+
+
+@pytest.mark.parametrize("copied", [copy.deepcopy, lambda held: pickle.loads(pickle.dumps(held))])
+def test_a_copied_lot_starts_with_nothing_held(copied):
+    held = Searches()
+    one = held.fitter(shapely.box(0, 0, 90, 120), (0.0,), None)
+    held.drawn(lambda *_a, **_k: None, one, one.fit(30.0, 60.0), street=())
+    other = copied(held)
+    assert other is not held and not other._held and not len(other._drawn)
+    assert held.fitter(shapely.box(0, 0, 90, 120), (0.0,), None) is one

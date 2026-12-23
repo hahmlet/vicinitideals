@@ -61,6 +61,10 @@ class Searches:
         self._drawn: WeakKeyDictionary[Fitter, OrderedDict[tuple[Any, ...], Any]] = WeakKeyDictionary()
         self._outlines: OrderedDict[bytes, list[list[list[float]]]] = OrderedDict()
 
+    def __reduce__(self) -> tuple[type[Searches], tuple[()]]:
+        """A copy of a lot starts with nothing held, and works out the same."""
+        return Searches, ()
+
     def ground(
         self,
         lot: Any,
