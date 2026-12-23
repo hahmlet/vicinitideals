@@ -547,10 +547,12 @@ async def _dispatch_proforma_preflight(
         if ext == "pdf":
             # PDF: show page-picker preflight so user can scope large OMs
             page_count: int | None = None
-            try:
-                import pdfplumber as _pdfplumber  # type: ignore
-                with _pdfplumber.open(io.BytesIO(content)) as _pdf:
-                    page_count = len(_pdf.pages)
+            try:  # counted in the PDF sandbox: the upload comes from outside
+                from starlette.concurrency import run_in_threadpool  # noqa: PLC0415
+
+                from app.services.om_pages import page_count as _page_count  # noqa: PLC0415
+
+                page_count = await run_in_threadpool(_page_count, content)
             except Exception:
                 pass
             return templates.TemplateResponse(
@@ -670,7 +672,7 @@ async def proforma_from_staged(
                         "model_id": model_id,
                         "task_id": task_id,
                         "unit_types": om_result.get("unit_types", []),
-                        "expense_lines": om_result.get("expense_lines", []),
+                        "expense_lines": om_result.get("expense_lines") or [],
                         "warnings": om_result.get("warnings", []),
                         "STANDARD_OPEX_CATEGORIES": STANDARD_OPEX_CATEGORIES,
                         "from_om_review": True,
@@ -2071,6 +2073,7 @@ async def _run_draw_schedule(
         UseLineItem,
     )
     from datetime import datetime as _dt_cls
+    from datetime import timedelta
 
     ctx = await _load_draw_schedule_ctx(session, model_id)
     if not ctx:
@@ -2146,6 +2149,10 @@ async def _run_draw_schedule(
             category=_phase_to_cat.get(raw_phase, "other"),
             total_amount=Decimal(str(ul.amount)),
             milestone_key=ms_key, spread_months=spread_months, spread_to_date=spread_to_date,
+            # The Operating Reserve is kept in the bank, not spent (FOLLOWUPS
+            # 341): the panel's operating floor is that same reserve, and the
+            # balance counts it as held (draws and Uses paid are unchanged).
+            held=(ul.label or "").strip() == "Operating Reserve",
         ))
 
     # ── Sources ────────────────────────────────────────────────────────────
@@ -2163,6 +2170,50 @@ async def _run_draw_schedule(
             select(CapitalModule).where(CapitalModule.id.in_(_cm_ids))
         )).scalars())
         _cm_by_id = {cm.id: cm for cm in _cm_rows}
+
+    # Loans that close together fund side by side (a bond stack: senior,
+    # taxable, mezzanine, subordinate all at closing), not as a chain of
+    # takeouts. Two or more debt sources starting in the same month form
+    # such a stack; each draws its Sources & Uses amount (the cash-flow
+    # engine sizes them) and is never written back. A lone debt source keeps
+    # the auto-sized construction-draw behaviour.
+    def _ds_start_month(ds) -> Any:
+        _key = ds.active_from_milestone if ds.active_from_milestone in _real_ms_keys else (
+            milestones_dated[0]["key"] if milestones_dated else None
+        )
+        _d = _ms_date_idx.get(_key)
+        if _d is None:
+            return None
+        _d = _d + timedelta(days=getattr(ds, "active_from_offset_days", 0) or 0)
+        return (_d.year, _d.month)
+
+    _debt_starts: dict[Any, int] = {}
+    for ds in draw_sources_db:
+        if ds.source_type == "debt":
+            _st = _ds_start_month(ds)
+            if _st is not None:
+                _debt_starts[_st] = _debt_starts.get(_st, 0) + 1
+    alongside_keys: set[str] = {
+        str(ds.id) for ds in draw_sources_db
+        if ds.source_type == "debt" and _debt_starts.get(_ds_start_month(ds), 0) > 1
+    }
+    # Each stack's gap filler is its last auto-sized loan (stack order); it
+    # draws whatever the others leave, so a stack not yet sized by Calculate
+    # (or a reserve the bank-account proof is still settling) never shows
+    # the costs as unfunded. Once Sources & Uses balance it draws its own
+    # amount exactly.
+    _gap_filler_by_start: dict[Any, tuple[int, str]] = {}
+    for ds in draw_sources_db:
+        if str(ds.id) not in alongside_keys:
+            continue
+        _cm_g = _cm_by_id.get(ds.capital_module_id) if ds.capital_module_id else None
+        if _cm_g is None or not (_cm_g.source or {}).get("auto_size"):
+            continue
+        _pos = int(getattr(_cm_g, "stack_position", 0) or 0)
+        _st = _ds_start_month(ds)
+        if _st not in _gap_filler_by_start or _pos >= _gap_filler_by_start[_st][0]:
+            _gap_filler_by_start[_st] = (_pos, str(ds.id))
+    gap_filler_keys = {key for _pos, key in _gap_filler_by_start.values()}
 
     engine_sources: list[SourceDef] = []
     for ds in draw_sources_db:
@@ -2196,6 +2247,12 @@ async def _run_draw_schedule(
                 if _ph.get("carry_type") == "interest_reserve":
                     _funded_carry = True
                     break
+        _alongside = str(ds.id) in alongside_keys
+        if _alongside:
+            _commitment = None if str(ds.id) in gap_filler_keys else cm_amount
+        else:
+            # Debt auto-sizes; grants/equity cap at the configured amount.
+            _commitment = None if is_debt else cm_amount
         # Map UseLine cost_category → engine UseLineItem category tag
         # (engine uses the same _phase_to_cat values defined above).
         engine_sources.append(SourceDef(
@@ -2206,13 +2263,13 @@ async def _run_draw_schedule(
             active_from_milestone=_frm, active_to_milestone=_to,
             active_from_offset_days=getattr(ds, "active_from_offset_days", 0) or 0,
             active_to_offset_days=getattr(ds, "active_to_offset_days", 0) or 0,
-            # Debt auto-sizes; grants/equity cap at the configured amount.
-            total_commitment=None if is_debt else cm_amount,
+            total_commitment=_commitment,
             # Non-exit-vehicle sources fund as a single lump-sum draw.
             single_draw=not is_debt,
             stack_position=stack_pos,
             eligible_use_categories=eligible_tags,
             funded_carry=_funded_carry,
+            funds_alongside=_alongside,
         ))
     engine_sources.sort(key=lambda s: _ms_date_idx.get(s.active_from_milestone, _dt_cls.max))
 
@@ -2241,8 +2298,9 @@ async def _run_draw_schedule(
             ds.total_commitment = Decimal(str(_drawn))
             # Only debt sources have engine-computed amounts that should flow
             # back into CapitalModule.source["amount"]. Grants/equity are
-            # user-configured caps — preserve them.
-            if ds.source_type != "debt":
+            # user-configured caps — preserve them. So are loans of a stack
+            # closing together: their amount came from Sources & Uses.
+            if ds.source_type != "debt" or str(ds.id) in alongside_keys:
                 continue
             if ds.capital_module_id:
                 _cm = await session.get(CapitalModule, ds.capital_module_id)

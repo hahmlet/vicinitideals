@@ -403,7 +403,9 @@ async def _check(session: AsyncSession, c: Closing) -> None:
     rows = (await session.execute(
         select(CashFlow).where(CashFlow.scenario_id == dm_id).order_by(CashFlow.period)
     )).scalars().all()
-    assert [r.period for r in rows if r.period_type == PeriodType.exit] == [121]
+    # Bond years run from the month after closing (FOLLOWUPS 324 ruling 1);
+    # the sale ends month 120 (ruling 2).
+    assert [r.period for r in rows if r.period_type == PeriodType.exit] == [120]
     items = (await session.execute(
         select(CashFlowLineItem).where(CashFlowLineItem.scenario_id == dm_id))).scalars().all()
 
@@ -413,11 +415,11 @@ async def _check(session: AsyncSession, c: Closing) -> None:
     i = CONV_RATE / 100 / 12
     conv_pmt = D(c.conventional) * i / (1 - (1 + i) ** (-CONV_YEARS * 12))
     both = _series(DEBT_SERVICE_LINE_LABEL)
-    got = [sum((both.get(p, D(0)) - conv_pmt for p in range(12 * k, 12 * k + 12)), D("0")).quantize(CENT)
+    got = [sum((both.get(p, D(0)) - conv_pmt for p in range(12 * k + 1, 12 * k + 13)), D("0")).quantize(CENT)
            for k in range(10)]
     want = _senior_years(c)
     assert [abs(g - w) < D("0.05") for g, w in zip(got, want, strict=True)] == [True] * 10, (got[7:], want[7:], _series("Loan Payoff Balance — Senior Credit Enhanced Bonds"))
-    assert _series("Loan Payoff Balance — Senior Credit Enhanced Bonds")[121] == D(c.end_payoff)
+    assert _series("Loan Payoff Balance — Senior Credit Enhanced Bonds")[120] == D(c.end_payoff)
 
     # ── "Available Cash Flow": the share, and who is paid from it ───────────
     paid = {k: await _paid(session, dm_id, ids[k]) for k in ("a", "b", "equity")}
@@ -429,12 +431,14 @@ async def _check(session: AsyncSession, c: Closing) -> None:
     fee_years = await _fees_by_year(c.fee_after)
     other = await _fees_by_year(c.incentive_after) if c.incentive_after else []
     income = {y: sum((D(str(by_p.effective_gross_income)) for by_p in rows
-                      if 12 * (y - 1) <= by_p.period < 12 * y), D("0")) for y in range(1, 11)}
+                      if 12 * (y - 1) < by_p.period <= 12 * y), D("0")) for y in range(1, 11)}
     a_month = (D(c.class_a) * D(c.class_a_rate) / 100 / 12).quantize(CENT, rounding=ROUND_HALF_UP)
     by_period = {r.period: r for r in rows}
     share = D(c.share_pct) / 100
-    for year in range(2, 11):
-        months = range(12 * (year - 1), 12 * year)
+    # Year 10 ends with the sale month (FOLLOWUPS 324 ruling 2), where the
+    # payoffs and what built up are paid from the sale: years 2 to 9 here.
+    for year in range(2, 10):
+        months = range(12 * (year - 1) + 1, 12 * year + 1)
         left = sum((D(str(by_period[p].net_cash_flow)) for p in months), D("0"))
         juniors = sum((paid["a"].get(p, 0) + paid["b"].get(p, 0) for p in months), D("0"))
         fee = fee_years[year - 1] if year - 1 < len(fee_years) else D("0")
@@ -442,7 +446,7 @@ async def _check(session: AsyncSession, c: Closing) -> None:
         # Never more than the share of what is left; the owner keeps the rest.
         assert abs(juniors + fee - left * share) < 1, (c.name, year)
         assert abs(sum((paid["equity"].get(p, 0) for p in months), D("0")) - left * (1 - share)) < 1
-    for p in range(12, 120):
+    for p in range(13, 120):
         # Class A is paid its interest, and only its interest, every month.
         assert paid["a"].get(p, 0) == a_month, (c.name, p)
     if c.fee_after == "a":
@@ -465,9 +469,9 @@ async def _check(session: AsyncSession, c: Closing) -> None:
     if c.issuer_fee_bounds:
         # 1.5 bp of $67,000,000 is $10,050 a year: the cap holds it to $10,000.
         issuer = _series("Senior Credit Enhanced Bonds — Issuer fee")
-        assert abs(abs(sum((issuer.get(p, D(0)) for p in range(12)), D("0"))) - 10000) < CENT
+        assert abs(abs(sum((issuer.get(p, D(0)) for p in range(1, 13)), D("0"))) - 10000) < CENT
     # At the sale Class A gets its par back with that month's interest.
-    assert paid["a"][121] == D(c.class_a) + a_month
+    assert paid["a"][120] == D(c.class_a) + a_month
 
 
 @pytest.mark.asyncio

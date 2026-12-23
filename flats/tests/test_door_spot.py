@@ -127,7 +127,7 @@ def test_a_facing_spot_whose_lane_meets_no_street_is_passed_over(corpus, monkeyp
     stuck = {**_with_building(held, facing).drawing, "lane": lane, "stuck": True}
     clear = {**_with_building(held, facing).drawing, "lane": lane}
     monkeypatch.setattr(
-        side_drive, "with_way_in", lambda drawn, at, street: None if drawn.get("stuck") else drawn
+        side_drive, "with_way_in", lambda drawn, at, street, site=None: None if drawn.get("stuck") else drawn
     )
     got, search = _run(door_spot.doors_placed, held, monkeypatch, [stuck, clear])
     assert search.asked == [False, True]

@@ -250,4 +250,5 @@ def hold(s: Any, off: Sequence[str]) -> Any:
             flags=x.flags if any(f.code == flag.code for f in x.flags) else (*x.flags, flag),
         )
 
-    return dataclasses.replace(s, screening=ask(s.screening), signed=ask(s.signed))
+    # drive_held: another drive may be looked for (flats.ingest.drive_elsewhere).
+    return dataclasses.replace(s, screening=ask(s.screening), signed=ask(s.signed), drive_held=True)

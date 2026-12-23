@@ -32,6 +32,10 @@ full run would drop it), and the lots it left out keep the base's rows. An
 awake full scan counts as the two-weekly full re-screen; the sweep of every
 lot is a true full run, owed every :data:`flats.ingest.sleep.SWEEP_DAYS` days.
 
+Beside the rows it writes which run last screened each lot
+(:mod:`flats.ingest.last_screened`), so a carried answer is not read as this
+run's.
+
 Nothing here screens or measures; the rows pass through as the bridge wrote
 them.
 
@@ -52,6 +56,8 @@ from dataclasses import dataclass
 from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any
+
+from flats.ingest import last_screened
 
 #: A full re-screen is owed after this many splices on one full run...
 MAX_SPLICES = 10
@@ -314,6 +320,9 @@ def splice(
         "spliced_from": str(base.resolve()),
         "lineage": {"full": lineage["full"], "splices": [*lineage["splices"], entry]},
     }
+    last_screened.after_splice(
+        base, both["TLID"], touched, last_screened.run_of(partial.resolve(), pm.get("finished_at"), change)
+    ).to_parquet(out / last_screened.FILE, index=False)
     (out / "meta.json").write_text(json.dumps(meta, indent=2), encoding="utf-8")
     return meta
 

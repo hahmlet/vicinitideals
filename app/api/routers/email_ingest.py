@@ -900,7 +900,9 @@ async def email_deal_review(
 
     from app.services.om_build import deals_to_join  # noqa: PLC0415
 
-    om_checks = summarize_checks(email_row.om_checks)
+    om_checks = _total_only_check(
+        summarize_checks(email_row.om_checks), om_lines["expense"],
+        next((f["value"] for f in om_fields if f["path"] == "operating_expenses"), None))
     from app.services.om_broker_note import broker_note  # noqa: PLC0415
 
     values = {f["path"]: f["value"] or f["printed"] for f in all_fields}
@@ -976,12 +978,19 @@ def _build_staged_attachments(email_row: Any, task_ids: list[str] | None = None)
         page_count = None
         if file_kind == "doc" and filename.lower().endswith(".pdf"):
             # Page count for the OM viewer; the review page still works
-            # without it (Redis down, file expired, PDF unreadable).
+            # without it (Redis down, file expired, PDF unreadable). Counted
+            # once in the PDF sandbox, then kept beside the file.
             try:
-                file_bytes = r.get(f"proforma:{task_id}:file")
-                if file_bytes:
-                    from app.services.om_pages import page_count as _page_count
-                    page_count = _page_count(file_bytes)
+                cached = r.get(f"proforma:{task_id}:page_count")
+                if cached:
+                    page_count = int(cached)
+                else:
+                    file_bytes = r.get(f"proforma:{task_id}:file")
+                    if file_bytes:
+                        from app.services.om_pages import page_count as _page_count
+                        page_count = _page_count(file_bytes)
+                        r.set(f"proforma:{task_id}:page_count", str(page_count).encode(),
+                              ex=7 * 86_400)
             except Exception:
                 page_count = None
         if file_kind == "xlsx":
@@ -1015,6 +1024,9 @@ def _om_review_fields(suggestions: list[Any], prefix: str = "") -> list[dict]:
     type in what the OM states and the reader missed. With a set's
     ``prefix`` (``m2.``, 268 slice 3): that set's own fields only.
     """
+    from app.services.om_county_facts import INFO  # noqa: PLC0415
+    from app.services.om_county_facts import STATE as COUNTY  # noqa: PLC0415
+    from app.services.om_county_facts import source_of  # noqa: PLC0415
     from app.services.om_derived import MARK  # noqa: PLC0415
     from app.services.om_pages import Box  # noqa: PLC0415
     from app.services.om_reader import FIELDS, MODEL_FIELDS  # noqa: PLC0415
@@ -1045,6 +1057,11 @@ def _om_review_fields(suggestions: list[Any], prefix: str = "") -> list[dict]:
             "accepted": s.accepted if s is not None else None,
             # Worked out, not printed (om_derived): how.
             "basis": (s.printed_value or "")[len(MARK):] if s is not None and (s.printed_value or "").startswith(MARK) else "",
+            # From the county's records, not the OM (om_county_facts): where.
+            "county": source_of(s.source_quote) if s is not None and s.source_state == COUNTY else None,
+            # The county's figure beside the OM's own, for information only.
+            "county_info": ({**source_of(info.source_quote), "figure": info.printed_value or ""}
+                            if (info := by_path.get(INFO + spec.key)) is not None and not prefix else None),
         })
     return rows
 
@@ -1153,7 +1170,8 @@ def _om_models_view(email_row: Any, suggestions: list[Any]) -> dict | None:
     for m in sorted(models, key=lambda x: int(x["n"])):
         n = int(m["n"])
         prefix = "" if n == 1 else f"m{n}."
-        lines = _om_review_lines(suggestions, prefix) if prefix else None
+        own = _om_review_lines(suggestions, prefix)
+        lines = own if prefix else None
         name = m.get("name") or f"Set {n}"
         fields = _om_review_fields(suggestions, prefix) if prefix else None
         for f in fields or []:
@@ -1163,7 +1181,8 @@ def _om_models_view(email_row: Any, suggestions: list[Any]) -> dict | None:
             "kind": m.get("kind") or "current",
             "kind_label": _KIND_LABELS.get(m.get("kind") or "", "Current / in place"),
             "totals": m.get("totals") or {},
-            "checks": summarize(m.get("checks")),
+            "checks": _total_only_check(summarize(m.get("checks")), own["expense"],
+                                        (m.get("totals") or {}).get("operating_expenses")),
             "notes": list(m.get("notes") or []),
             "recommended": n == recommended,
             "fields": fields,
@@ -1173,6 +1192,23 @@ def _om_models_view(email_row: Any, suggestions: list[Any]) -> dict | None:
         })
     return {"recommended": recommended, "reason": stored.get("reason") or "",
             "picked": picked, "models": out}
+
+
+def _total_only_check(checks: dict | None, expense_lines: list[dict], total: Any) -> dict | None:
+    """A set that prints its total operating expenses but no expense lines:
+    its expense check says so plainly, and what the deal does with it."""
+    if not checks or expense_lines:
+        return checks
+    amount = _form_decimal(str(total or ""))
+    if not amount:
+        return checks
+    from app.services.om_checks import money  # noqa: PLC0415
+
+    detail = (f"This set prints only a total, {money(amount)}, and no expense lines. "
+              "The deal takes that total as one expense line, so its NOI is the set's.")
+    checks = {**checks, "checks": [{**c, "detail": detail} if c.get("key") == "expenses" else c
+                                   for c in checks.get("checks") or []]}
+    return checks
 
 
 async def _om_reserve_basis(session: Any, user: Any, om_fields: list[dict], om_lines: dict) -> Any:
@@ -1223,7 +1259,11 @@ def _om_line_result(form: Any, prefix: str = "") -> dict | None:
     if not paths:
         return None
     units: list[dict] = []
-    expenses: list[dict] = []
+    expenses: list[dict] | None = []
+    # The set prints no expense lines at all (only its totals): its total
+    # goes in below, else the deal's lines are left alone. ``[]`` means the
+    # lines were there and every one was unticked.
+    has_expense_lines = any(p[len(prefix):].startswith("om_expense_") for p in paths)
 
     def num(key: str) -> float:
         v = _form_decimal(str(form.get(key) or ""))
@@ -1270,6 +1310,17 @@ def _om_line_result(form: Any, prefix: str = "") -> dict | None:
                 "original_label": label[:120], "annual_amount": num(f"{path}__amount"),
                 "mapped_category": category, "confidence": 1.0, "is_operating_expense": True,
             })
+    if not has_expense_lines:
+        # Only a total printed: it goes in as one line, so the deal's NOI is
+        # the set's printed NOI (Steph: the OM statement is truth). No total
+        # either: None, and the deal keeps the expenses it has.
+        from app.services.proforma_lines import OM_TOTAL_LABEL  # noqa: PLC0415
+
+        total = num(f"field_{prefix}operating_expenses")
+        expenses = [{
+            "original_label": OM_TOTAL_LABEL, "annual_amount": total, "mapped_category": "Other",
+            "confidence": 1.0, "is_operating_expense": True,
+        }] if total > 0 else None
     if not units and not expenses:
         return None
     # A reserve the OM states apart from its expense lines (below NOI, or in
@@ -1279,7 +1330,8 @@ def _om_line_result(form: Any, prefix: str = "") -> dict | None:
 
     stated = num(f"field_{prefix}replacement_reserve") or (
         num("field_replacement_reserve_per_unit") * num("field_unit_count"))
-    if stated > 0 and not any(replacement_reserve.is_reserve(e["mapped_category"]) for e in expenses):
+    if (stated > 0 and expenses is not None
+            and not any(replacement_reserve.is_reserve(e["mapped_category"]) for e in expenses)):
         expenses.append({
             "original_label": "Replacement reserve (as the OM states it)", "annual_amount": stated,
             "mapped_category": replacement_reserve.RESERVE_CATEGORY, "confidence": 1.0,

@@ -457,6 +457,8 @@ def project_equity(
         equity_first=inp.equity_first.get(pid, _ZERO), parts=parts, extra=extra,
         revenue=[inp.revenue.get(pid, {}).get(p, _ZERO) for p in periods],
         am_fee_pct=inp.am_fee_pct.get(pid, _ZERO), am_fees=am_fees,
+        # Period 0 is the closing month (FOLLOWUPS 324 ruling 1).
+        closing_index=periods.index(0) if 0 in periods else None,
     )
     return list(zip(periods, eq, strict=True))
 

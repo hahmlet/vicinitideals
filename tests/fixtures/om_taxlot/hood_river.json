@@ -1,0 +1,18 @@
+{
+ "county": "Hood River",
+ "url": "https://services7.arcgis.com/xtfQPw7zwSRPkcfN/arcgis/rest/services/Tax_Lot_Parcels_Public/FeatureServer/54/query",
+ "printed": "3N10E26DD07100",
+ "where": "MAPTAXLOT IN ('03N10E26DD07100','3N10E26DD07100')",
+ "checked": "2026-12-22",
+ "note": "Recorded from the county's public query endpoint; trimmed to the fields asked.",
+ "response": {
+  "features": [
+   {
+    "attributes": {
+     "SITUS": "1315 OAK ST, HOOD RIVER",
+     "CITY": "HOOD RIVER"
+    }
+   }
+  ]
+ }
+}

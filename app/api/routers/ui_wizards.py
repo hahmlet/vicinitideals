@@ -785,10 +785,12 @@ async def deal_setup_wizard_step(
                     except Exception:
                         pass
                 elif _ext == "pdf":
-                    try:
-                        import pdfplumber as _pdp_mf  # type: ignore
-                        with _pdp_mf.open(io.BytesIO(_content)) as _pdf:
-                            _page_count = len(_pdf.pages)
+                    try:  # counted in the PDF sandbox: the upload comes from outside
+                        from starlette.concurrency import run_in_threadpool  # noqa: PLC0415
+
+                        from app.services.om_pages import page_count as _page_count_mf  # noqa: PLC0415
+
+                        _page_count = await run_in_threadpool(_page_count_mf, _content)
                     except Exception:
                         pass
                 files_ctx.append({
@@ -1611,21 +1613,30 @@ async def finish_deal_setup(
     return None
 
 
-async def _om_alternates_after_setup(session: AsyncSession, model: Scenario, user: User | None) -> None:
+async def _om_alternates_after_setup(session: AsyncSession, model: Scenario, user: User | None) -> bool:
     """A deal made step by step from an OM that prints several sets of
     numbers (FOLLOWUPS 268 slice 3): the sets not picked become alternate
-    scenarios now that setup is done. Redis down or nothing parked: nothing."""
+    scenarios now that setup is done. Redis down or nothing parked: nothing.
+
+    False when the parked sets could not be copied: they stay parked (the
+    next Deal Setup tries again) and the page says so; the deal itself is
+    set up either way."""
     try:
         import redis as _redis_sync  # type: ignore
 
         r = _redis_sync.from_url(settings.redis_url, decode_responses=True)
-        from app.services.om_build import make_parked_alternates  # noqa: PLC0415
+    except Exception as exc:
+        logger.warning("OM alternates for %s: Redis unavailable: %s", model.id, exc)
+        return True
+    from app.services.om_build import make_parked_alternates  # noqa: PLC0415
 
+    try:
         await session.flush()
-        async with session.begin_nested():  # a half-made copy is rolled back
-            await make_parked_alternates(session, model, user, r)
+        await make_parked_alternates(session, model, user, r)
     except Exception as exc:  # the deal itself is set up; the alternates are extra
         logger.warning("OM alternates for %s not made: %s", model.id, exc)
+        return False
+    return True
 
 
 @router.post("/ui/models/{model_id}/setup/complete")
@@ -1643,7 +1654,7 @@ async def deal_setup_wizard_complete(
     err = await finish_deal_setup(session, model, user, health_thresholds(form))
     if err:
         return HTMLResponse(err, status_code=400)
-    await _om_alternates_after_setup(session, model, user)
+    alternates_made = await _om_alternates_after_setup(session, model, user)
 
     await session.commit()
 
@@ -1663,7 +1674,9 @@ async def deal_setup_wizard_complete(
             _active_proj_q = f"&project={_p}"
     from starlette.responses import Response as StarletteResponse
     response = StarletteResponse(status_code=204)
-    response.headers["HX-Redirect"] = f"/models/{model_id}/builder?module={_first_module}{_active_proj_q}"
+    _note_q = "" if alternates_made else "&om_alternates=failed"
+    response.headers["HX-Redirect"] = (
+        f"/models/{model_id}/builder?module={_first_module}{_active_proj_q}{_note_q}")
     return response
 
 

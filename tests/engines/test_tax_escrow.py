@@ -258,12 +258,15 @@ async def test_no_tax_only_where_a_known_program_runs(session: AsyncSession) -> 
                            city="Woodburn")
     assert await _tax_paid(session, woodburn) > D("25000")
     assert woodburn["amount"]["Senior"] < portland["amount"]["Senior"]
-    # The escrow line says why (and the exemption panel does, when shown).
-    line = next(u for u in (await session.execute(select(UseLine).where(
+    # FOLLOWUPS 324 ruling 6 (Steph 12-22): a deal charged its tax raises no
+    # tax escrow at all -- nothing held for an exemption that is not coming,
+    # and no made-up refund a year in. Portland's escrow stays.
+    assert _escrow_lines(portland) == [{"Senior \u2014 Tax Escrow": D("12500")}]
+    assert _escrow_lines(woodburn) == [{}]
+    assert await _releases(session, woodburn) == []
+    assert not [u for u in (await session.execute(select(UseLine).where(
         UseLine.project_id == uuid.UUID(woodburn["projects"][0])))).scalars()
-        if u.label.endswith(" \u2014 Tax Escrow"))
-    assert "No property tax exemption program is known in Woodburn" in line.notes
-    assert "programs known: Portland, Eugene" in line.notes
+        if u.label.endswith(TAX_ESCROW_SUFFIX)]
 
 
 @pytest.mark.asyncio

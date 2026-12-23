@@ -385,7 +385,7 @@ _OM_FIELD_PATH = {"asking_price": "acquisition_cost"}
 #: Claude takes 32 MB a request; base64 adds a third. Stay well under.
 _OM_MAX_PDF_BYTES = 20 * 1024 * 1024
 
-_STATE_CONFIDENCE = {"boxed": 1.0, "email": 0.9, "quoted": 0.3, "unsourced": 0.0}
+_STATE_CONFIDENCE = {"boxed": 1.0, "email": 0.9, "county": 0.9, "quoted": 0.3, "unsourced": 0.0}
 
 
 def _staged_pdfs(attachments_meta: list[dict], r: Any) -> list[tuple[str, str, bytes]]:
@@ -419,15 +419,33 @@ async def _read_om_for_email(
     """Run the OM reader on the email's PDFs + text. None on failure (logged)."""
     import time
 
-    from app.services.om_reader import OmDocument, read_om
+    from app.services.om_pages import PdfPages
+    from app.services.om_reader import OmDocument, OmNote, read_om
+    from app.services.pdf_sandbox import PdfUnreadable
 
     pdfs = _staged_pdfs(attachments_meta, r)
-    docs = [OmDocument(title=name, pdf=data, task_id=tid) for tid, name, data in pdfs]
+    # Each PDF is read once in the PDF sandbox (memory and time capped)
+    # before Claude sees it: one that cannot be read safely is left out with
+    # a note, and the email's other files are read as usual.
+    pages = PdfPages()
+    docs: list[Any] = []
+    unread: list[Any] = []
+    for tid, name, data in pdfs:
+        try:
+            await asyncio.to_thread(pages.load, data)
+        except PdfUnreadable as exc:
+            debug_log.append(f"FAIL: PDF {name!r} not read: {exc.why}")
+            unread.append(OmNote(text=f"{name}: {exc.reason}. It was not read; check it by hand."))
+            continue
+        docs.append(OmDocument(title=name, pdf=data, task_id=tid))
     if body_text:
         docs.append(OmDocument(
             title="Forwarded email",
             text=f"Subject: {email_row.subject or ''}\nFrom: {email_row.sender_email}\n\n{body_text}",
         ))
+    if not docs:
+        email_row.reader_notes = [n.as_dict() for n in unread]
+        return None
     debug_log.append(
         f"OM reader: model={settings.om_reader_model} effort={settings.om_reader_effort} "
         f"pdfs={[d.title for d in docs if d.pdf]} email_text={'yes' if body_text else 'no'}"
@@ -439,13 +457,19 @@ async def _read_om_for_email(
             api_key=settings.anthropic_api_key,
             model=settings.om_reader_model,
             effort=settings.om_reader_effort,
+            page_reader=pages,
         )
     except Exception as exc:
         import traceback
         debug_log.append(f"FAIL: OM reader {type(exc).__name__}: {exc}")
         debug_log.append(traceback.format_exc())
-        email_row.reader_notes = [f"The OM reader failed ({type(exc).__name__}); fill the fields in by hand."]
+        email_row.reader_notes = [
+            *(n.as_dict() for n in unread),
+            f"The OM reader failed ({type(exc).__name__}); fill the fields in by hand.",
+        ]
         return None
+    if unread:
+        reading.notes = [*unread, *reading.notes]
     states: dict[str, int] = {}
     for f in reading.fields:
         states[f.state] = states.get(f.state, 0) + 1
@@ -534,6 +558,56 @@ async def _clean_address(reading: Any, debug_log: list[str]) -> None:
                      f"{(hit or {}).get('addr_type') or 'no match'})")
 
 
+async def _county_facts(session: Any, email_row: Any, reading: Any, debug_log: list[str], *,
+                        web: Any = None) -> None:
+    """What the OM leaves out, from the county's records (Steph 12-23).
+
+    Lot size, year built, building size and the tax billed, for the lot
+    the OM's tax lot number (or Portland-area address) names; FLATS' stored
+    copy first for Multnomah, Washington and Clackamas (``om_county_facts``).
+    Each fills only an empty field, marked as the county's; the OM's own
+    figure wins, with a note when the two differ a lot. Never fails the
+    reading.
+    """
+    from app.services import om_county_facts as ocf  # noqa: PLC0415
+    from app.services.om_reader import OmNote  # noqa: PLC0415
+
+    apn, om_text, address = ocf.reading_inputs(reading)
+    gaps = ocf.missing(reading)
+    if (not apn and not address) or not gaps:
+        return  # nothing to place, or the OM offers every figure: trust it
+    # The tax bill rides along for information when the OM prints its own.
+    want = sorted({*gaps, "assessor_tax"})
+    try:
+        if web is None:
+            async with ocf.Web() as live:
+                found = await ocf.look_up(apn, om_text, address=address, web=live,
+                                          flats=ocf.flats_reader(session), want=want)
+        else:
+            found = await ocf.look_up(apn, om_text, address=address, web=web,
+                                      flats=ocf.flats_reader(session), want=want)
+    except Exception as exc:
+        debug_log.append(f"County records lookup failed: {type(exc).__name__}: {exc}")
+        return
+    if found is None:
+        debug_log.append(f"County records: nothing found for {apn or address!r}")
+        return
+    debug_log.extend(found.log)
+    notes = ocf.apply(reading, found)
+    for key in ocf.KEYS:
+        f = next((x for x in reading.fields if x.key == key and x.state == ocf.STATE), None)
+        if f is not None:
+            debug_log.append(f"  {key}: {f.printed!r} from the county's records")
+    for fact in getattr(reading, "county_info", None) or []:
+        debug_log.append(f"  {fact.key}: {fact.shown!r} from the county's records, for information only "
+                         "(the OM prints its own)")
+    if notes:
+        reading.notes = [*reading.notes, *(OmNote(text=t) for t in notes)]
+    email_row.reader_notes = [n.as_dict() for n in reading.notes]
+    if getattr(reading, "models", None):
+        email_row.om_models = reading.models_dict()
+
+
 def _info_from_reading(reading: Any) -> ExtractedDealInfo:
     """The few fields the ready email and old callers use, from pre-filled ones only."""
     vals = {f.key: f.normalized for f in reading.fields if f.prefill}
@@ -589,6 +663,17 @@ def _persist_om_fields(session: Any, email_row: Any, reading: Any, *,
             source_boxes=[b.as_dict() for b in f.boxes] or None,
         ))
         n += 1
+    if fields is None:
+        # A county figure the OM prints its own of: shown, never pre-filled.
+        from app.services.om_county_facts import INFO, STATE  # noqa: PLC0415
+
+        for fact in getattr(reading, "county_info", None) or []:
+            session.add(EmailDealSuggestion(
+                inbound_email_id=email_row.id, opportunity_id=None, field_path=INFO + fact.key,
+                suggested_value=None, confidence=0.0, source_type=SuggestionSourceType.om_reader.value,
+                printed_value=fact.shown, source_state=STATE, source_quote=fact.quote,
+            ))
+            n += 1
     return n
 
 
@@ -901,6 +986,7 @@ async def _read_job(
         )
     if om_reading is not None:
         await _clean_address(om_reading, debug_log)
+        await _county_facts(session, email_row, om_reading, debug_log)
         info = _info_from_reading(om_reading)
     elif settings.anthropic_api_key:
         info = ExtractedDealInfo()
@@ -990,7 +1076,7 @@ async def _split(
         if name.lower().endswith(".pdf"):
             data = r.get(f"proforma:{m['proforma_task_id']}:file")
             if data:
-                head, about = om_batch.first_pages(data), om_batch.about_pdf(data)
+                head, about = await asyncio.to_thread(om_batch.head_and_about, data)
         files.append(om_batch.BatchFile(
             n=i, filename=name, task_id=m["proforma_task_id"], head=head, about=about,
         ))

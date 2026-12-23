@@ -258,6 +258,21 @@ def test_yield_cap_prefers_tax_exempt_loans() -> None:
     assert _reserve_earnings_yield_cap([NS(id=1, vehicle_type="debt", source={"amount": "1"}, carry={})]) is None
 
 
+@pytest.mark.unit
+def test_yield_cap_ignores_taxable_loans_when_exempt_loan_has_no_yield() -> None:
+    """FOLLOWUPS 341 item 1: a tax-exempt loan whose loan-cost summary is
+    missing is not capped by the taxable loans' yield; nothing to cap by."""
+    from types import SimpleNamespace as NS
+
+    from app.engines.cashflow import _reserve_earnings_yield_cap
+
+    exempt_no_yield = NS(id=uuid.uuid4(), vehicle_type="debt",
+                         source={"amount": "3000000", "tax_status": "tax_exempt"}, carry={})
+    taxable = NS(id=uuid.uuid4(), vehicle_type="debt",
+                 source={"amount": "2000000", "loan_cost": {"arbitrage_yield_pct": 9.0}}, carry={})
+    assert _reserve_earnings_yield_cap([exempt_no_yield, taxable]) is None
+
+
 @pytest.mark.asyncio
 @pytest.mark.integration
 async def test_months_rule_unchanged_without_settings(session: AsyncSession) -> None:

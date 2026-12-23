@@ -22,7 +22,7 @@ from shapely.geometry import LineString  # noqa: E402
 from flats.geom import driveway_spacing as ds  # noqa: E402
 from flats.geom.durham_apron import StreetNetwork  # noqa: E402
 from flats.geom.edges import EdgeClass  # noqa: E402
-from flats.ingest import court_spot, quadfit, side_drive  # noqa: E402
+from flats.ingest import court_spot, drive_elsewhere, quadfit, side_drive  # noqa: E402
 from flats.ingest import state_highway as sh  # noqa: E402
 from flats.rules.loader import CONFIG_ROOT  # noqa: E402
 from flats.score import flags as flag_plan  # noqa: E402
@@ -282,4 +282,22 @@ def test_the_searches_read_it() -> None:
     import inspect
 
     assert {"STATE_HIGHWAY_DRIVEWAY", sh.FLAG} <= court_spot.SPOT_READ
-    assert "state_highway.met(s.lot.state_highway_at, mouth)" in inspect.getsource(side_drive.proved)
+    assert "state_highway.met(at, m)" in inspect.getsource(side_drive._first_sound)
+
+
+@pytest.mark.parametrize("at", [(), (((FRONT,), ds.CLEAR, (), None), ((SIDE,), ds.CLEAR, (), None))])
+def test_another_drive_may_be_looked_for(corpus, policies, at, monkeypatch) -> None:  # noqa: F811
+    """A plan held at the highway is one :mod:`drive_elsewhere` searches,
+    where a street off the highway is left for it."""
+    by = drive_elsewhere.DriveTry(missed=quadfit.drive_spot_missed, ranks=quadfit.street_line_ranks)
+    monkeypatch.setattr(drive_elsewhere, "street_lets", lambda s, by: lambda mouth: True)
+    monkeypatch.setattr(drive_elsewhere, "_streets", lambda s, by: [((FRONT,), True), ((SIDE,), True)])
+    s = _on(_plan(corpus, policies, lane_x=10, at=at), ON_FRONT)
+    held = quadfit.drive_spot_checked(s, s.lot)
+    assert held.drive_held and {sh.FLAG, STATE_HIGHWAY_DRIVEWAY} <= drive_elsewhere.DRIVE_HELD
+    assert not drive_elsewhere.stands(s, s.lot, by)
+    assert drive_elsewhere.worth_trying(s, s.lot, by)
+    both = _on(s, ON_FRONT + ON_SIDE)
+    assert not drive_elsewhere.worth_trying(both, both.lot, by)
+    off = _on(s, ON_SIDE)
+    assert drive_elsewhere.stands(off, off.lot, by)

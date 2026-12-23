@@ -23,6 +23,7 @@ import pytest
 from flats.foundation import cap as caps
 from flats.ingest import each_reading as er
 from flats.ingest import foundation_cap as fc
+from flats.ingest import held_plan
 from flats.score import flags as flag_plan
 from flats.score.flags import Colour
 from flats.score.screen import STREET_RANK_UNKNOWN
@@ -80,11 +81,16 @@ def _checked(lot, s, ask):
 # --- the private drive -------------------------------------------------------------
 
 
-def test_the_other_drive_reading_fails_the_cap_and_the_lot_reads_it(green) -> None:
+def test_the_other_drive_reading_fails_the_cap_and_the_plan_is_held(green) -> None:
+    """The plan that passes is kept, YELLOW, saying what the other reading
+    misses (FOLLOWUPS 329; 1N2E19BB  -03200 read RED for the other's plan)."""
     lot, s = _two(green)
     asked = []
     out = _checked(lot, s, _ask(lambda here, d: _red(green), asked=asked))
-    assert out.signed.colour is Colour.red
+    assert out.signed.colour is Colour.yellow and out.screening.colour is not Colour.green
+    (flag,) = [f for f in out.signed.flags if f.code == held_plan.UNSETTLED]
+    assert er.DOUBT["drive"] in flag.source and fc.CHECK in flag.source
+    assert out.drawing is s.drawing and not out.signed.binds
     assert out.foundation[er.KEY]["kind"] == "drive"
     assert out.foundation[er.KEY]["checks"] == [fc.CHECK]
     assert out.foundation[er.KEY]["building"] == THERE["building"]
@@ -188,7 +194,7 @@ def test_a_line_reading_short_of_green_is_shown(green) -> None:
 
 def test_red_only_on_the_unclassed_street_is_yellow_then_measured(green) -> None:
     """Steph 2026-10-09, as :func:`flats.ingest.quadfit._pick_access` reads
-    it; a line reading that does worse still wins."""
+    it; a line reading short of GREEN is named before it."""
     street = er.LineReading(90.0, other_street=True)
     s = dataclasses.replace(green, other_lines=(street,))
     out = _checked(green.lot, s, _ask(lambda here, d: _red(green)))
@@ -201,7 +207,9 @@ def test_red_only_on_the_unclassed_street_is_yellow_then_measured(green) -> None
     assert out.signed.colour is Colour.yellow and STREET_RANK_UNKNOWN not in out.signed.reasons
     assert out.foundation[er.KEY]["kind"] == "access"
     s = dataclasses.replace(green, other_lines=(street, er.LineReading(0.0)))
-    assert _checked(green.lot, s, _ask(lambda here, d: _red(green))).signed.colour is Colour.red
+    out = _checked(green.lot, s, _ask(lambda here, d: _red(green)))
+    assert out.signed.colour is Colour.yellow and out.foundation[er.KEY]["kind"] == "line"
+    assert held_plan.UNSETTLED in {f.code for f in out.signed.flags} and out.lot.only_line is None
 
 
 def test_a_lot_held_to_one_line_reading_is_not_asked_again(green) -> None:
@@ -229,6 +237,16 @@ def test_the_readings_an_answer_was_kept_over() -> None:
     assert er.lost_to(log, object(), worst=True) == ()
 
 
+def test_the_end_of_a_through_lot_the_owner_does_not_pick_is_not_asked() -> None:
+    # Happy Valley's applicant names a through lot's front: the other end is
+    # a plan nobody has to build (the whole screen: test_through_owner_access).
+    # Where the code is unread every end is a doubt, and all are asked.
+    a, b = object(), object()
+    log = [(a, ("through", 0), None, (False,), False), (b, ("through", 1), None, (False,), False)]
+    assert er.lost_to(log, a, worst=False) == ()
+    assert er.lost_to(log, a, worst=True) == (er.LineReading(("through", 1)),)
+
+
 def test_the_plans_and_driveways_a_lot_is_held_to() -> None:
     plans = [(0.0, "a"), (("rear", 0.0), "b")]
     rear = er.LineReading(("rear", 0.0))
@@ -250,7 +268,8 @@ def test_each_other_depth_the_lot_may_have_is_asked(green) -> None:
     s = dataclasses.replace(green, lot=lot, screened_on=on)
     asked = []
     out = _checked(lot, s, _ask(lambda here, d: _red(green), asked=asked, depths=lambda here: (99.0, 149.0)))
-    assert out.signed.colour is Colour.red and out.foundation[er.KEY]["kind"] == "depth"
+    assert out.signed.colour is Colour.yellow and out.foundation[er.KEY]["kind"] == "depth"
+    assert held_plan.UNSETTLED in {f.code for f in out.signed.flags}
     assert {here.facts.depth_reading_ft for here, _ in asked} == {149.0}
     assert out.lot.facts.depth_reading_ft is None
 

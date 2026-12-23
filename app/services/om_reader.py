@@ -1089,7 +1089,7 @@ def read_om(
     model: str,
     effort: str = "medium",
     client: Any = None,
-    page_reader: Callable[[bytes, int], Any] = read_page,
+    page_reader: Callable[[bytes, int], Any] | None = None,
 ) -> OmReading:
     """Send the documents to Claude, parse the cited lines, check each one.
 
@@ -1099,7 +1099,10 @@ def read_om(
     answer only if more of its totals tie with it (its notes are kept either way).
     """
     from app.services import om_checks  # noqa: PLC0415
+    from app.services.om_pages import PdfPages  # noqa: PLC0415
 
+    if page_reader is None:  # each PDF read once, in the PDF sandbox
+        page_reader = PdfPages()
     if client is None:
         import anthropic
 

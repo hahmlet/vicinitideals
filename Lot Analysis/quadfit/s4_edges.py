@@ -11,7 +11,8 @@ Edge classes:
      only along the stretch the street really abuts: with the taxlot
      fabric given, a street line is cut where a neighbour's private lot
      stands across it instead, and that stretch is a side line
-     (`_street_touch`, FOLLOWUPS 172). Also F: the stretch of a line a
+     (`_street_touch`, FOLLOWUPS 172), another owner's strip a foot wide
+     included (`_strip_mid`, FOLLOWUPS 331). Also F: the stretch of a line a
      public street ENDS on (FOLLOWUPS 247, lane dead-end-frontage). A dead
      end that meets a long line off its middle, or stops a few feet short
      of it, is past the midpoint test, and the open-way rays run beside a
@@ -349,6 +350,24 @@ STREET_TOUCH_MIN_NEIGHBOUR_FT = 3.0
 #: is a point that fell in a gap between two neighbours' polygons, not a
 #: street: it joins the neighbour stretch.
 STREET_TOUCH_MIN_STREET_FT = 2.0
+#: Another owner's parcel thinner than `NEIGHBOUR_OFFSET_FT` between a street
+#: line and the street (`_strip_mid`, FOLLOWUPS 331): how much of the two feet
+#: outside the lot it must cover to be a parcel there and not two outlines
+#: drawn a hair apart.
+STRIP_MIN_FT = 0.25
+#: A neighbour's lot whose corner tapers to nothing along the street line lies
+#: "between" too for the few feet before its point (1,283 lots of the
+#: 2026-10-01 stage counted that way, half of them losing 9 ft or less: that
+#: is how finely two plats are drawn against each other). So a parcel this
+#: wide or wider across its middle (twice its area over its outline) counts
+#: only where it lies along `STRIP_ARM_MIN_FT` of the line or more: an arm of
+#: it, not its corner. The parcels in the way are fewest at 4 to 5 ft wide:
+#: strips below, neighbours above.
+STRIP_WIDE_FT = 5.0
+STRIP_ARM_MIN_FT = 25.0
+#: Which such strips a city holds as street, which stay looked through:
+#: ``tlid,reading,...`` with ``reading`` ``street`` (`load_street_strips`).
+STREET_STRIPS_PATH = TOOL_DIR.parents[1] / "flats" / "config" / "street_strips.csv"
 
 
 def bearing_deg(x1: float, y1: float, x2: float, y2: float) -> float:
@@ -1134,6 +1153,62 @@ def _alley_cover(x1: float, y1: float, x2: float, y2: float, outward: float,
     )
 
 
+def load_street_strips(path: Path | None = None) -> frozenset[str]:
+    """The TLIDs of the strips the record says are street land
+    (`STREET_STRIPS_PATH`, ``reading`` = ``street``): dedicated right-of-way
+    or street drawn as a tax lot. Every other private strip is a parcel."""
+    import csv
+
+    with (path or STREET_STRIPS_PATH).open(encoding="utf-8", newline="") as fh:
+        return frozenset(r["tlid"].rstrip() for r in csv.DictReader(fh) if r["reading"] == "street")
+
+
+def _strip_mid(outs, ins, lot_tree, lot_geoms, lot_private, is_road,
+               step: float | None = None) -> dict[int, float]:
+    """The points of a street line with another owner's parcel between the
+    lot and the point `NEIGHBOUR_OFFSET_FT` out, by index into ``outs``: how
+    far past the point `NEIGHBOUR_OFFSET_FT` inside (``ins``) that parcel's
+    middle is, in feet (FOLLOWUPS 331).
+
+    1N1E15AC -07700 (6805 N Williams Ave, Portland R5) read as a corner on
+    Williams and Dekum; 1N1E15AC -07800, Multnomah County tax title, 0.4 to
+    1.2 ft wide, lies along its whole Dekum side, and the two-foot point
+    stepped over it. So the straight path from ``ins`` to ``outs`` is
+    followed: a private polygon that does not hold the inside point (this
+    lot, anything stacked on it) and carries no street of its own
+    (``is_road``) is between where it covers `STRIP_MIN_FT` of the path past
+    the ground this lot or a stacked polygon holds. Two outlines drawn a hair
+    over each other cover less, and with ``step`` (the points' spacing) a
+    neighbour's tapering corner does not count (`STRIP_WIDE_FT`).
+    """
+    import shapely
+
+    paths = shapely.linestrings([[(a.x, a.y), (b.x, b.y)] for a, b in zip(ins, outs)])
+    pp, gg = lot_tree.query(paths, predicate="intersects")
+    pi, gi = lot_tree.query(ins, predicate="within")
+    own: dict[int, list] = {}
+    for p, j in zip(pi.tolist(), gi.tolist()):
+        own.setdefault(p, []).append(j)
+    between: dict[int, dict[int, float]] = {}
+    for p, j in zip(pp.tolist(), gg.tolist()):
+        if p not in own or not lot_private[j] or j in own[p] or is_road(j):
+            continue
+        over = shapely.intersection(paths[p], lot_geoms[j])
+        for k in own[p]:
+            over = shapely.difference(over, lot_geoms[k])
+        if over.length < STRIP_MIN_FT:
+            continue
+        between.setdefault(j, {})[p] = shapely.distance(over.centroid, ins[p])
+    found: dict[int, float] = {}
+    for j, at in between.items():
+        g = lot_geoms[j]
+        if step is not None and len(at) * step < STRIP_ARM_MIN_FT and 2 * g.area >= STRIP_WIDE_FT * g.length:
+            continue
+        for p, mid in at.items():
+            found[p] = max(found.get(p, 0.0), mid)
+    return found
+
+
 def _street_touch(x1: float, y1: float, x2: float, y2: float, outward: float,
                   lot_tree, lot_geoms, lot_private, ways) -> list[tuple[float, float, bool]]:
     """Which stretches of one street (``F``) edge the street really abuts
@@ -1158,6 +1233,9 @@ def _street_touch(x1: float, y1: float, x2: float, y2: float, outward: float,
     they say (`STREET_TOUCH_MIN_NEIGHBOUR_FT`, `STREET_TOUCH_MIN_STREET_FT`)
     join the run beside them, so a line with no real neighbour stretch
     comes back as one street run and is left exactly as it was.
+
+    A parcel thinner than the two feet lies between the lot and the point
+    and is found on the way to it (`_strip_mid`, FOLLOWUPS 331).
     """
     import shapely
 
@@ -1173,17 +1251,27 @@ def _street_touch(x1: float, y1: float, x2: float, y2: float, outward: float,
     pi, gi = lot_tree.query(ins, predicate="within")
     own = set(zip(pi.tolist(), gi.tolist()))
     road: dict[int, bool] = {}
-    street = [True] * n
-    for p, j in zip(po.tolist(), go.tolist()):
-        if not lot_private[j] or (p, j) in own or not street[p]:
-            continue
+
+    def is_road(j: int) -> bool:
         if j not in road:
             road[j] = any(
                 tree is not None and len(tree.query(lot_geoms[j], predicate="intersects"))
                 for tree in ways
             )
-        if not road[j]:
+        return road[j]
+
+    street = [True] * n
+    for p, j in zip(po.tolist(), go.tolist()):
+        if not lot_private[j] or (p, j) in own or not street[p]:
+            continue
+        if not is_road(j):
             street[p] = False
+    # Only the points no neighbour holds yet: the arm that counts is the one
+    # past where the neighbour stands two feet deep.
+    still = [p for p in range(n) if street[p]]
+    if still:
+        for k in _strip_mid(outs[still], ins[still], lot_tree, lot_geoms, lot_private, is_road, step=ln / n):
+            street[still[k]] = False
     step = ln / n
 
     def runs() -> list[list]:
@@ -1943,21 +2031,31 @@ def classify_lot(geom, street_tree, street_geoms, threshold_ft: float,
     # against the fabric in one pass by `neighbour_zones`, not here, so the
     # lookup is one bulk query rather than a million small ones.
     samples = []
-    for (x1, y1, x2, y2, ln, _b), c, width in zip(edges, classed, alley_widths):
+    for (x1, y1, x2, y2, ln, _b), c, width, is_beside in zip(edges, classed, alley_widths, beside):
         if c[4] == "F":
             samples.append(None)
             continue
         ex, ey = (x2 - x1) / ln, (y2 - y1) / ln
         nx, ny = outward * ey, -outward * ex
-        reach = NEIGHBOUR_OFFSET_FT + (width if c[4] == "A" and width else 0.0)
+        reach = [NEIGHBOUR_OFFSET_FT + (width if c[4] == "A" and width else 0.0)] * len(ALLEY_SAMPLES)
+        if is_beside:
+            # What is across a strip's line is the strip, not the street behind it.
+            at = [(x1 + t * (x2 - x1), y1 + t * (y2 - y1)) for t in ALLEY_SAMPLES]
+            d = NEIGHBOUR_OFFSET_FT
+            mids = _strip_mid(
+                shapely.points([(x + d * nx, y + d * ny) for x, y in at]),
+                shapely.points([(x - d * nx, y - d * ny) for x, y in at]),
+                lot_tree, lot_geoms, lot_private, lambda _j: False,
+            )
+            reach = [mids[i] - d if i in mids else r for i, r in enumerate(reach)]
         samples.append([
             (
-                round(x1 + t * (x2 - x1) + reach * nx, 2),
-                round(y1 + t * (y2 - y1) + reach * ny, 2),
+                round(x1 + t * (x2 - x1) + r * nx, 2),
+                round(y1 + t * (y2 - y1) + r * ny, 2),
                 round(x1 + t * (x2 - x1) - NEIGHBOUR_OFFSET_FT * nx, 2),
                 round(y1 + t * (y2 - y1) - NEIGHBOUR_OFFSET_FT * ny, 2),
             )
-            for t in ALLEY_SAMPLES
+            for t, r in zip(ALLEY_SAMPLES, reach)
         ])
 
     # Where the lot ACROSS each street edge is looked for (`street_across`):
@@ -2694,13 +2792,23 @@ def _extra_json(o, j, every: dict | None = None) -> str | None:
 
 def main() -> None:
     ap = argparse.ArgumentParser(description=__doc__)
-    ap.parse_args()
+    ap.add_argument("--tlids", type=Path, default=None,
+                    help="read only the lots this file lists (one TLID a line, spelled as the file "
+                         "spells it), for a correction of those lots alone (FOLLOWUPS 331)")
+    ap.add_argument("--out", type=Path, default=None, help="with --tlids: the parquet to write")
+    args = ap.parse_args()
+    if (args.tlids is None) != (args.out is None):
+        ap.error("--tlids and --out go together: a part of the county never replaces the stage file")
 
     import numpy as np
     from shapely.strtree import STRtree
 
     rules = load_rules()
     lots = read_stage("s3_lots")
+    if args.tlids is not None:
+        want = {t for t in args.tlids.read_text(encoding="utf-8").splitlines() if t.strip()}
+        lots = lots[lots["TLID"].isin(want)].reset_index(drop=True)
+        print(f"s4: {len(lots):,} of {len(want):,} listed lots")
     streets = read_stage("s1_streets")
     # Alleys are told apart from streets (s1 flags them from RLIS TYPE 1600)
     # and classified against separately, except in the cities whose code
@@ -2739,6 +2847,8 @@ def main() -> None:
     lot_geoms = np.array(list(s2["geom"]), dtype=object)
     lot_tract = RollTracts(s2, lot_geoms)
     lot_private = ~s2["TLID"].astype(str).str.contains(NOT_A_TAXLOT_RE, regex=True).to_numpy()
+    # Street land the county draws as a tax lot of its own is street.
+    lot_private &= ~s2["TLID"].astype(str).str.rstrip().isin(load_street_strips()).to_numpy()
     fabric_tlid = s2["TLID"].astype(str).to_numpy(dtype=object)
     lot_built = s2["BLDGVAL"].fillna(0.0).astype(float).to_numpy()
     fabric_juris = s2["jurisdiction"].astype(object).where(s2["jurisdiction"].notna(), None).to_numpy(dtype=object)
@@ -3103,6 +3213,10 @@ def main() -> None:
     print("s4 tier distribution:", dict(Counter(lots["tier"])))
     with_alley = sum(1 for r in results if any(e[4] == "A" for e in r["edges"]))
     print(f"s4 lots with an alley edge (class A): {with_alley:,}")
+    if args.out is not None:
+        lots.drop(columns=["geom"]).to_parquet(args.out, index=False)
+        print(f"s4: wrote {len(lots):,} lots to {args.out}; s4_lots untouched")
+        return
     write_stage(lots, "s4_lots")
     print("s4 done.")
 

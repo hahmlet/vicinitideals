@@ -35,6 +35,7 @@ street.
 
 from __future__ import annotations
 
+import dataclasses
 import math
 from typing import Sequence
 
@@ -267,11 +268,37 @@ def _streets_of_run(
     return [sorted(g, key=order.__getitem__) for _, g in out]
 
 
+def faces_left(lot: BaseGeometry, e: Edge, ux: float, uy: float, reach_ft: float) -> bool:
+    """Whether the lot lies to the left of street line ``e`` (its direction
+    ``ux, uy``). Half a foot either side of the line's middle tells, unless
+    the lot bulges past the straight line (a curved street) or stops short of
+    it: then both sides or neither are lot, and the side with more of the lot
+    along the look is the way in."""
+    mx, my = (e.x1 + e.x2) / 2, (e.y1 + e.y2) / 2
+    left, right = (
+        lot.contains(shapely.Point(mx + side * -uy * 0.5, my + side * ux * 0.5)) for side in (1, -1)
+    )
+    if left != right:
+        return bool(left)
+    deep = [
+        lot.intersection(
+            shapely.LineString([(mx, my), (mx + side * -uy * reach_ft, my + side * ux * reach_ft)])
+        ).length
+        for side in (1, -1)
+    ]
+    return bool(deep[0] > deep[1])
+
+
 def _looks(
     lot: BaseGeometry, chain: Sequence[Edge], reach_ft: float
 ) -> tuple[np.ndarray, np.ndarray, float]:
     """The look points along ``chain``, the looks themselves (lines straight
-    into the lot, ``reach_ft`` long), and the feet each stands for."""
+    into the lot, ``reach_ft`` long), and the feet each stands for.
+
+    The way in is :func:`faces_left`'s on a line the lot bulges past. Read
+    from one side alone, a curved street's lines were looked at outward: no
+    parking was seen from them, so a row across the whole front counted 0
+    percent and met every cap on it (FOLLOWUPS 346)."""
     starts: list[tuple[float, float]] = []
     ends: list[tuple[float, float]] = []
     feet: list[float] = []
@@ -282,8 +309,7 @@ def _looks(
             continue
         ux, uy = dx / length, dy / length
         nx, ny = -uy, ux
-        mx, my = (e.x1 + e.x2) / 2, (e.y1 + e.y2) / 2
-        if not lot.contains(shapely.Point(mx + nx * 0.5, my + ny * 0.5)):
+        if not faces_left(lot, e, ux, uy, reach_ft):
             nx, ny = -nx, -ny
         count = max(1, math.ceil(length / STEP_FT))
         piece = length / count
@@ -778,6 +804,16 @@ def building_runs_bounded(
     one look to the net frontage at each place the driveway crossing starts
     or stops. A count at the minimum whose least is under it is unanswered,
     never a pass (:func:`flats.score.screen._building_frontage`).
+
+    A street line that gives up a strip for widening (:attr:`Edge.
+    dedication_ft`, carried here by :func:`with_strips`) is not the line the
+    share is measured from: the band runs from the line the widened street
+    leaves, so each look on it reaches its own line's strip further, and no
+    look reaches further for another street's strip (FOLLOWUPS 337). Where
+    the lot widens behind today's line, the new line is the longer, and the
+    feet it adds count as frontage the building does not fill
+    (:func:`_widened_ft`); a shorter new line (a corner whose other street is
+    widened too) keeps today's length, the stricter.
     """
     minx, miny, maxx, maxy = lot.bounds
     reach = math.hypot(maxx - minx, maxy - miny) + 1.0
@@ -860,6 +896,70 @@ def same_street_groups(chains: Sequence[Sequence[Edge]]) -> list[list[int]]:
     return groups
 
 
+def with_strips(streets: LotEdges, gave: LotEdges) -> LotEdges:
+    """``streets`` with each line carrying the strip the same line of
+    ``gave`` gives up to the street's widening (:attr:`Edge.dedication_ft`):
+    ``gave`` is the lines the plan's yards were cut from, so a line the yards
+    read as no street (a far rear line only ``streets`` names a street) gave
+    up nothing and carries none."""
+    held = {(e.x1, e.y1, e.x2, e.y2): e.dedication_ft for e in gave.edges}
+    return dataclasses.replace(
+        streets,
+        edges=tuple(
+            dataclasses.replace(e, dedication_ft=held.get((e.x1, e.y1, e.x2, e.y2), 0.0))
+            for e in streets.edges
+        ),
+    )
+
+
+#: How much longer than today's street line the widened street's line must be
+#: to count as longer, feet: under it is the clipping's own dust.
+WIDENED_TOL_FT = 0.25
+
+
+def _widened_ft(lot: BaseGeometry, chain: Sequence[Edge]) -> float:
+    """The length of the lot line the widened street leaves along ``chain``,
+    feet: the edge of what is left of the lot once every line's strip
+    (:attr:`Edge.dedication_ft`) is taken off it. Today's length where no
+    line gives a strip, or none of the lot is left behind it."""
+    today = sum(math.hypot(e.x2 - e.x1, e.y2 - e.y1) for e in chain)
+    strips = [
+        shapely.LineString([(e.x1, e.y1), (e.x2, e.y2)]).buffer(e.dedication_ft)
+        for e in chain
+        if e.dedication_ft > 0 and e.length_ft > 0
+    ]
+    if not strips:
+        return today
+    left = shapely.difference(lot, shapely.union_all(strips))
+    new = shapely.difference(left.boundary, lot.boundary.buffer(ON_LINE_TOL_FT / 2))
+    # A line beside a strip that gives none itself (a corner's chord) stays.
+    kept = sum(e.length_ft for e in chain if e.dedication_ft <= 0)
+    return float(new.length) + kept if new.length > 0 else today
+
+
+def _look_strips(chain: Sequence[Edge]) -> np.ndarray:
+    """Each look's strip (:attr:`Edge.dedication_ft`), in :func:`_looks`'
+    order: its own line's."""
+    out: list[float] = []
+    for e in chain:
+        length = math.hypot(e.x2 - e.x1, e.y2 - e.y1)
+        if length > 0:
+            out.extend([float(e.dedication_ft)] * max(1, math.ceil(length / STEP_FT)))
+    return np.asarray(out)
+
+
+def _behind_looks(lot: BaseGeometry, pts: np.ndarray, lines: np.ndarray) -> np.ndarray:
+    """How far the lot goes on past the street line behind each look, feet: a
+    lot that bulges past the straight line has its true lot line that much
+    farther from the building. Zero where the look starts on the lot line or
+    outside the lot."""
+    start = shapely.get_coordinates(shapely.get_point(lines, 0))
+    out = 2 * start - shapely.get_coordinates(shapely.get_point(lines, 1))
+    back = shapely.linestrings(np.stack([start, out], axis=1))
+    far = _first_seen(pts, back, lot.boundary)
+    return np.where(shapely.contains(lot, pts) & np.isfinite(far), far, 0.0)
+
+
 def _building_count(
     lot: BaseGeometry,
     chain: Sequence[Edge],
@@ -878,7 +978,7 @@ def _building_count(
     if not len(pts):
         return None
     built = _first_seen(pts, lines, building)
-    held = built <= band_ft + BAND_TOL_FT
+    held = built + _behind_looks(lot, pts, lines) <= band_ft + _look_strips(chain) + BAND_TOL_FT
     # Counted in looks, as :func:`street_runs` counts its share: each
     # look stands for an equal piece of the line, and feet over feet put
     # float dust on a share that is exactly the minimum.
@@ -897,6 +997,10 @@ def _building_count(
     held_edges = int(np.count_nonzero(held[1:] != held[:-1]))
     fewest = max(0, count - held_edges)
     widest = min(looked, kept + cross_edges)
+    longer = _widened_ft(lot, chain) - frontage
+    if longer > WIDENED_TOL_FT:
+        more = math.ceil(longer * looked / frontage)
+        kept, widest = kept + more, widest + more
     return count, kept, fewest, widest, looked, net
 
 
@@ -920,4 +1024,5 @@ __all__ = [
     "street_runs_bounded",
     "street_shares",
     "two_straight_streets",
+    "with_strips",
 ]

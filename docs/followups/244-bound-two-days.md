@@ -1,5 +1,7 @@
 # 244. A bound must not take two days
 
+**Status (run 150):** (a), (b) 8dc3bf1c3, (c), (e) bb104a646 are LIVE. Load-speed proof and the reach recorder check both passed (../vicinitideals-worktrees/rel21-run.handoff.md). Left: one traced full scan then `reach collect` (not recorded as done); (d) is item 283.
+
 [Claude] [scan: YES -- proof run, every answer must come out identical] Steph 12-04: "its unacceptable to lose 2 days
 due to a scan, we gotta figure that out."
 

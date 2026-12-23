@@ -1743,6 +1743,89 @@ def test_a_street_end_touching_a_real_lot_line_at_state_plane_coordinates():
 
 
 # ---------------------------------------------------------------------------
+# s4 -- a strip another owner holds between the lot and the street (331)
+# ---------------------------------------------------------------------------
+
+
+def _strip_west(x0, x1, *, y0=-20, y1=120, own=(), tract=None):
+    """The corner lot 100 x 100, streets south and west, with a parcel from
+    ``x0`` to ``x1`` along the west line. Returns the classified record."""
+    lot = Polygon([(0, 0), (100, 0), (100, 100), (0, 100)])
+    streets = [LineString([(-200, -30), (300, -30)]), LineString([(-30, -200), (-30, 300)])]
+    lots = [*([shapely.box(x0, y0, x1, y1)] if x1 > x0 else []), *own]
+    alleys = [tract] if tract is not None else [LineString([(-500, -500), (-490, -500)])]
+    return _classify_with_fabric(lot, streets, alleys, lots)
+
+
+def _west(r):
+    out = {}
+    for x1, y1, x2, y2, c in r["edges"]:
+        if x1 == x2 == 0:
+            out[c] = out.get(c, 0.0) + abs(y2 - y1)
+    return out
+
+
+def test_a_one_foot_strip_along_the_side_street_makes_it_a_side_line():
+    """1N1E15AC -07700, 6805 N Williams Ave: a county-held parcel 0.4 to 1.2
+    ft wide lies along the whole of the side street. The two-foot point
+    stepped over it; now the line is a side line, the lot fronts one street
+    and what is across the line is the strip."""
+    r = _strip_west(-1.0, 0.0)
+    assert _west(r) == {"S": pytest.approx(100, abs=0.1)}
+    assert r["frontage_ft"] == pytest.approx(100, abs=0.5)
+    assert r["tier"] == "A"
+    side = next(s for s, e in zip(r["neighbour_samples"], r["edges"]) if e[0] == e[2] == 0)
+    assert all(-1.0 < x < 0.0 for x, *_ in side)
+
+
+@pytest.mark.parametrize("x0,x1", [(0, 0), (-0.1, 0.0), (-0.2, 0.0), (-0.2, 0.3)])
+def test_two_outlines_drawn_a_hair_apart_are_no_strip(x0, x1):
+    """Nothing there, or a sliver under STRIP_MIN_FT outside the lot (the
+    part drawn over the lot itself is not counted): still a street line."""
+    r = _strip_west(x0, x1)
+    assert _west(r) == {"F": pytest.approx(100, abs=0.1)}
+
+
+def test_a_strip_along_part_of_the_line_cuts_only_that_part():
+    r = _strip_west(-1.0, 0.0, y0=60, y1=120)
+    got = _west(r)
+    assert got["F"] == pytest.approx(60, abs=1) and got["S"] == pytest.approx(40, abs=1)
+
+
+@pytest.mark.parametrize("arm,street", [(20, 100), (40, 60)])
+def test_a_neighbours_corner_is_no_strip_but_its_long_arm_is(arm, street):
+    """A wide lot next door that noses a foot past the line for 20 ft is two
+    plats drawn against each other; 40 ft of it is land in the way."""
+    nose = Polygon([(-1, 100 - arm), (0, 100 - arm), (0, 100), (0, 200), (-20, 200), (-20, 110), (-1, 110)])
+    got = _west(_strip_west(0, 0, own=[nose]))
+    assert got["F"] == pytest.approx(street, abs=1)
+
+
+def test_a_neighbour_that_tapers_past_where_he_stands_is_measured_past_it():
+    """He lies four feet deep along 60 ft of the line and narrows to a point
+    over the next 20: the last ten, under two feet deep, are his corner."""
+    wedge = Polygon([(0, 20), (0, 200), (-20, 200), (-20, 110), (-4, 110), (-4, 40)])
+    got = _west(_strip_west(0, 0, own=[wedge]))
+    assert got["F"] == pytest.approx(30, abs=1)
+
+
+def test_a_strip_under_a_stacked_parcel_is_the_lots_own():
+    """A second parcel on the same ground (a roll account stacked on the
+    lot) that reaches a foot past the line is not somebody in between."""
+    r = _strip_west(0, 0, own=[shapely.box(-1.0, 0, 100, 100)])
+    assert _west(r) == {"F": pytest.approx(100, abs=0.1)}
+
+
+def test_a_strip_the_record_says_is_street_is_looked_through(tmp_path):
+    from s4_edges import load_street_strips
+
+    f = tmp_path / "strips.csv"
+    f.write_text("tlid,reading,why\nA  -1  ,street,dedicated\nB  -2,parcel,deeded\n", encoding="utf-8")
+    assert load_street_strips(f) == {"A  -1"}
+    assert load_street_strips() is not None
+
+
+# ---------------------------------------------------------------------------
 # s4 -- a public street's end that meets the lot (dead-end-frontage, 2026-12-05)
 # ---------------------------------------------------------------------------
 
