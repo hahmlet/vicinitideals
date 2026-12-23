@@ -11477,8 +11477,10 @@
     the doubt alone. Not clear means: the two lines within 3 ft (each may be 1.5 ft off
     as drawn); the shorter no longer than 45 ft, a corner clip, a jog or the end of a
     street (2026-12-06-odd-lot-width-reading); the street ending part way along a lot
-    line that is not itself the shorter; or one street with no line of its own. The
-    owner's choice between equal lines stands only where neither reading takes it away.
+    line that is not itself the shorter; a line shorter only by the chords of a cut or
+    rounded corner; or one street with no line of its own. With each, a passing plan
+    of its own is enough (2026-11-03-green-plan-beats-yellow-preferred). The owner's
+    choice between equal lines stands only where neither reading takes it away.
   effect: >-
     flats/geom/front_line.py `shortest`, read by `flats.geom.corner.front_bearings`
     and `code_fronts` under front_lot_line_corner: shortest. A doubt screens both

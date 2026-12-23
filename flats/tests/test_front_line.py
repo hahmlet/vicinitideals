@@ -98,6 +98,17 @@ TOO_CLOSE = _lot(
     (52.8, 190.7, 96.1, 173.9, "F"),
     (96.1, 173.9, 176.5, 136.3, "F"),
 )
+#: 1S1E19CC  -06800, Portland: 95 ft on one street, and 87 or 100 on the other
+#: by which street the cut corner's 13 ft chord is given to.
+CUT_CORNER = _lot(
+    (176.94, 90.49),
+    (107.5, 102.3, 102.1, 0.0, "R"),
+    (102.1, 0.0, 15.1, 4.6, "F"),
+    (15.1, 4.6, 3.3, 10.8, "F"),
+    (3.3, 10.8, 0.0, 21.1, "F"),
+    (0.0, 21.1, 2.5, 105.5, "F"),
+    (2.5, 105.5, 107.5, 102.3, "R"),
+)
 
 
 def test_the_codes_measure_the_line_along_the_street() -> None:
@@ -124,7 +135,7 @@ def test_the_codes_measure_the_line_along_the_street() -> None:
 def test_a_clear_street_line_decides_over_the_lots_extent(lot, front, lines) -> None:
     streets = lot.front_bearings
     assert min(streets, key=lambda b: line_length(lot, b)) != front
-    got = [min(ft for ft, _ in line) for line in street_lines_ft(lot)]
+    got = [min(ft for ft, _, _ in line) for line in street_lines_ft(lot)]
     assert got == pytest.approx(lines, abs=4.0)
     assert shortest(lot) == ((front,), False)
     assert front_bearings(lot, "shortest") == code_fronts(lot, "shortest") == (front,)
@@ -153,7 +164,7 @@ def test_a_jog_is_not_a_street() -> None:
     assert not front_doubt(jog, "shortest")
 
 
-@pytest.mark.parametrize("lot", [STREET_END, TOO_CLOSE])
+@pytest.mark.parametrize("lot", [STREET_END, TOO_CLOSE, CUT_CORNER])
 def test_a_front_nobody_can_name_offers_both_as_a_doubt(lot) -> None:
     assert set(front_bearings(lot, "shortest")) == set(lot.front_bearings)
     assert front_doubt(lot, "shortest")

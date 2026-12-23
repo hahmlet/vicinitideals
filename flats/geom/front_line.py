@@ -27,7 +27,9 @@ chords to the two streets it joins (Steph 2026-11-09, rulings.yaml
 1. The extent and the measured lines agree on a street: that street (both,
    where both call the two equal: the owner's choice stands only where neither
    reading takes it away).
-2. They disagree and the measured line is a clear one: the measured line.
+2. They disagree and the measured line is a clear one: the measured line. The
+   measured line that settles two equal extents need only name the same street
+   with the corner's own chords left out.
 3. Otherwise nobody can say which street the city would name, and both are
    returned as a DOUBT: the plan must pass with each as the front
    (:mod:`flats.ingest.each_reading`), as a lot width must from any front
@@ -37,7 +39,9 @@ A measured line is no clear one where the two streets are within
 :data:`TOO_CLOSE_FT`; where the shorter is no longer than a corner clip or a
 jog may be (:data:`CLIP_MAX_FT`); where the street ends part way along the lot
 line, and the lot line whole is not the shorter one ("a lot line, or segment
-of a lot line"); or where one street has no line of its own.
+of a lot line"); where it is the shorter only by the chords of a cut or rounded
+corner, which run with neither street and are given to one or the other whole;
+or where one street has no line of its own.
 """
 
 from __future__ import annotations
@@ -93,20 +97,24 @@ def _whole_line_ft(edges: LotEdges, chain: Sequence[Edge]) -> float:
     return total
 
 
-def street_lines_ft(edges: LotEdges) -> tuple[tuple[tuple[float, float], ...], ...]:
+def street_lines_ft(edges: LotEdges) -> tuple[tuple[tuple[float, float, float], ...], ...]:
     """For each of the lot's two street bearings, every line of street along
     it: ``(the length that abuts the street, the length of the lot line it is
-    on)``. A stub (:data:`STUB_FT`) is left out where the street has a longer
+    on, the length that runs with the street, a corner's chords left out)``. A stub (:data:`STUB_FT`) is left out where the street has a longer
     line."""
     bearings = [float(b) for b in edges.front_bearings[:2]]
-    lines: list[list[tuple[float, float]]] = [[] for _ in bearings]
+    lines: list[list[tuple[float, float, float]]] = [[] for _ in bearings]
     for chain in street_chains(edges):
         share = [0.0] * len(bearings)
         for e in chain:
             share[min(range(len(bearings)), key=lambda i: bearing_delta(e.bearing_deg, bearings[i]))] += e.length_ft
         ft = sum(e.length_ft for e in chain)
         if ft > 0.0:
-            lines[share.index(max(share))].append((ft, _whole_line_ft(edges, chain)))
+            at = share.index(max(share))
+            runs = sum(
+                e.length_ft for e in chain if bearing_delta(e.bearing_deg, bearings[at]) <= BEARING_CLUSTER_TOL_DEG
+            )
+            lines[at].append((ft, _whole_line_ft(edges, chain), runs))
     return tuple(tuple(x for x in line if x[0] >= STUB_FT) or tuple(line) for line in lines)
 
 
@@ -127,12 +135,15 @@ def shortest(edges: LotEdges) -> Shortest:
     if not all(lines):
         return named(both, True)
     extent = _least([line_length(edges, b) for b in streets])
-    abuts = [min(ft for ft, _ in line) for line in lines]
+    abuts, whole, runs = ([min(x[k] for x in line) for line in lines] for k in range(3))
     measured = _least(abuts)
-    if extent & measured:
-        return named(extent & measured)
+    if extent <= measured:
+        return named(extent)
+    corner_aside = _least(runs) == measured
+    if extent & measured and corner_aside:
+        return named(measured)
     clear = min(abuts) > CLIP_MAX_FT and max(abuts) - min(abuts) > TOO_CLOSE_FT
-    if clear and _least([min(whole for _, whole in line) for line in lines]) == measured:
+    if clear and corner_aside and _least(whole) == measured:
         return named(measured)
     return named(both, True)
 
