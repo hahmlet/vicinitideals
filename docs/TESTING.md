@@ -181,6 +181,11 @@ same suites took ~1.5 h on a shared runner.
 - On the ci-runner (LXC 138) at most 2 runs test at once (slot locks `/root/ci/slot.1`,
   `/root/ci/slot.2`); a third prints "ci_runner: waiting for a free slot" and waits. A
   run exits 3 with "ci_runner: test Postgres is down" if the test database will not start.
+- The ci-runner has `libreoffice-calc` (`soffice`), `markitdown[all]` and `pdfplumber`
+  installed (2026-12-23, so the Excel-recalc parity tests and the PDF sandbox's pro forma
+  test run in the gate, not only in the daily run). Install more there only while
+  `flock -n /root/ci/runner.lock` shows no gate running. `node` is still missing, so
+  the factory parity tests skip in the gate.
 - The `pre-push` hook (`python scripts/ci_local.py install-hook`, in `.git/hooks`)
   blocks a push to `main` unless a stamp covers it. Commits after the stamp may only
   be bookkeeping. Never bypass it with `--no-verify`.
