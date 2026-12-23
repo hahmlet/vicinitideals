@@ -179,6 +179,14 @@ jurisdictions:
     corner_rank:
       cite: "Washington County CDC 430-84.3 B(4)(c) + 501-8.5 B(3), collector access only for non-residential uses with 150 ft of frontage"
       quote: or/washington/_unincorporated/cdc.430-84.middle-housing.txt#L229-L245
+      # A lot fronting only these takes its drive off whichever the owner
+      # likes: "may have either ... Two driveway approaches ... on one
+      # frontage ... or One ... on each frontage" (flats/ingest/either_street.py,
+      # FOLLOWUPS 365). One drive is within both.
+      either:
+        classes: [local, neighborhood_route]
+        cite: CDC 430-84.3 B(4)(c)(iii), a Quadplex on a lot with frontages only on local streets and/or neighborhood routes may have either two driveway approaches on one frontage or one on each frontage
+        quote: or/washington/_unincorporated/cdc.430-84.middle-housing.txt#L239-L245
     private_class: {class: local, ruling: 2026-12-13-private-road-frontage-read-local}
     # FClass2 verbatim (5 Neighborhood Route, 4 Collector, 3 Arterial,
     # 2 Principal Arterial). 1 Freeway and the Proposed codes are unnamed.

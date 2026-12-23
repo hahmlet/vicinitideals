@@ -271,6 +271,7 @@ from flats.ingest import (
     door_spot,
     drive_elsewhere,
     each_reading,
+    either_street,
     front_max_place,
     held_plan,
     hose_yard,
@@ -13157,6 +13158,9 @@ def _screen_lot_once(
     for design in designs:
         config = configure(lot.facts, design, observed=lot.observed)
         got = rules.resolve(layer_id, lot.zone, config.conditions, lot=config.measures)
+        # A code that leaves the drive's street to the owner between classes,
+        # on a lot with only those (FOLLOWUPS 365).
+        got = either_street.eased(got, layer_id, lot.edges)
         resolved.append((design, config, got))
 
     # Keep the existing search for every form; townhouse rows add their
@@ -13390,7 +13394,8 @@ def _screen_lot_once(
             cuts = [cut for env in envs for cut in sight_cut(here, lot, env)]
             # The better of the envelope cuts for this reading of the lot;
             # the readings are ranked against each other below.
-            variants = each_reading.variants_held(plan_got, other_got, lot.only_line)
+            ways = either_street.ways(plan_got, plan_edges, front)
+            variants = ways or each_reading.variants_held(plan_got, other_got, lot.only_line)
             by_access = [
                 (variant, min(
                     (
@@ -13408,8 +13413,11 @@ def _screen_lot_once(
             # Only a plan that turns the colour or the triage worse replaces
             # the one measured access chose: a tie keeps it, so its drawing
             # (and the flags that drawing owes) stands.
-            used, shot, asked = _pick_access(by_access)
-            streets = tuple(v is other_got for v in variants)
+            # Either street the owner's to use: the better plan (FOLLOWUPS 365).
+            used, shot, asked = (
+                (*either_street.better(by_access, _front_rank), False) if ways else _pick_access(by_access)
+            )
+            streets = tuple(dict.fromkeys(v is other_got for v in variants))
             if other_got is not None and access_settled(plan_edges, front):
                 streets = (used is other_got,)  # no class could send it to the other street
             lines_read.append((shot[0], plan_key, front, streets, used is other_got))
