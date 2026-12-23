@@ -65,6 +65,12 @@ that street a minor residential one (:data:`RLIS_LOCAL`) and OpenStreetMap
 calls it residential too (:data:`OSM_LOCAL`). An absence is not a reading,
 so it takes two sources; where they differ, or either is silent, the street
 stays unranked and the lot yellow.
+
+**A line this module leaves unranked** is then filled from the class the
+driveway-spacing check read for the same street on the same map
+(:mod:`flats.geom.corner_rank`, FOLLOWUPS 359): the maps held for spacing
+alone (Hillsboro, Cornelius, Forest Grove, Canby and others) and the lines a
+curve, a street's end or a private road keeps from :func:`edge_rank`.
 """
 
 from __future__ import annotations
@@ -557,8 +563,8 @@ CLASS_MAPS: dict[str, ClassSpec] = {
     # the lowest functional classification from which the lot has legal
     # access" (or/clackamas/_unincorporated/845/845.02.txt#L34), and the
     # screen holds a through lot whose drawn driveway takes the busier, or an
-    # unread, end (flats.geom.corner.through_drive_held). Corner lots keep
-    # their unranked reading.
+    # unread, end (flats.geom.corner.through_drive_held). A corner lot's
+    # lines are ranked from the spacing map (flats.geom.corner_rank).
     "street_row_clackamas": ClassSpec(
         field="Class",
         local=frozenset(),
@@ -623,8 +629,8 @@ CLASS_MAPS: dict[str, ClassSpec] = {
     # (sherwood/ord.2022-004.16.14.030.txt#L14). Neither city's own map is
     # held (Sherwood's TSP-update webmap is not adopted). Not Cornelius: the
     # county map is there for busy roads in the driveway-spacing check only
-    # (2026-11-10-cornelius-county-street-map), so a Cornelius through lot's
-    # ends stay unread and the lot held.
+    # (2026-11-10-cornelius-county-street-map). Its lines, and Hillsboro's,
+    # rank first by the city's own map (flats.geom.corner_rank).
     "street_through_washington": ClassSpec(
         field="FClass2",
         local=frozenset(),

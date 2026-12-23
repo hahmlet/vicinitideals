@@ -11452,3 +11452,36 @@
     - flats/geom/cemetery.py
     - flats/ingest/cemetery.py
     - flats/ingest/assign.py
+
+- id: 2026-12-23-corner-class-from-the-spacing-reading
+  kind: ruling
+  date: 2026-12-23
+  scope: {}
+  question: >-
+    A code that sends a corner lot's driveway to the street of the lowest class
+    needs a class for each street. Where the corner reading holds none, may it
+    take the class the driveway-spacing check already reads for the same street
+    on the same city map?
+  ruling: >-
+    COORDINATOR CALL 2026-12-23, not a Steph ruling; Steph may overrule. Yes,
+    where the code itself names the lowest class. One street carries one class
+    for both checks. A street neither check could read stays unread and the
+    lot YELLOW (2026-10-09-unranked-corner-yellow), and a street left off a
+    map is quiet only where the city's text says so or Metro and OpenStreetMap
+    both agree (2026-10-09-quiet-street-both-agree). A private road is the
+    lowest class (2026-12-13-private-road-frontage-read-local); in Portland,
+    whose rule chooses among public streets only
+    (2026-12-07-private-road-frontage-no-public-cut), it is ranked only beside
+    a public street of the lowest class, where it changes no choice. A map the
+    city has not adopted (Sherwood's) ranks nothing.
+  effect: >-
+    Fills the empty street ranks of a corner or through lot in the nineteen
+    places whose driveway_spacing.yaml entry quotes the lowest-class sentence
+    (corner_rank). A rank already read is never changed. The lot can then be
+    GREEN on the quieter street, or RED where only the busier street works.
+  source: coordinator call 2026-12-23 (lane corner-class-359, FOLLOWUPS 359)
+  encoded_in:
+    - flats/geom/corner_rank.py
+    - flats/config/driveway_spacing.yaml
+    - flats/geom/driveway_spacing.py
+    - flats/ingest/quadfit.py

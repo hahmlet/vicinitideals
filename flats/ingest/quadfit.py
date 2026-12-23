@@ -5613,7 +5613,7 @@ def with_driveway_spacing(
                 lots,
                 ends,
                 each,
-                classed,
+                classed=classed,
             )
             if maps.get(spacing.map or "") is None and spacing.map:
                 why = f"no {spacing.map} map in the snapshot; " + why
