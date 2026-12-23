@@ -45,7 +45,7 @@ from __future__ import annotations
 
 import dataclasses
 import math
-from typing import Any, Callable, Iterable
+from typing import Any, Callable, Iterable, Sequence
 
 from shapely.geometry import MultiLineString, Polygon
 
@@ -283,6 +283,7 @@ def stood_elsewhere(
     side_fed: bool = False,
     across: bool = False,
     way_in: Callable[[Any, dict[str, Any]], bool] | None = None,
+    given: Sequence[tuple[Any, dict[str, Any]]] | None = None,
 ) -> Any | None:
     """The plan stood at another placement the fit lists, one ``keep`` takes
     (``keep(at, drawn)``: ``s`` at the listed angle, and the drawing there),
@@ -317,19 +318,64 @@ def stood_elsewhere(
     ``keep`` is asked nearest the street first, only as far down the listing
     as the verifying needs; ``keep_max`` bounds how many placements it is
     asked of in a listing, for a ``keep`` that reads the ground
-    (:mod:`flats.ingest.passing_plan`). None asks every one."""
+    (:mod:`flats.ingest.passing_plan`). None asks every one.
+
+    ``given``: the placements to try, ``(at, drawn)`` in the order to try
+    them, where the caller has listed its own
+    (:func:`flats.ingest.quadfit._stood_nearby`); nothing is listed here.
+
+    A placement that gives up a drive gap ``s``'s drawing keeps
+    (:func:`flats.ingest.quadfit.drive_gap_kept`, a check only the end of the
+    chain colours) is taken only where no other is, whatever ``keep`` asks
+    (FOLLOWUPS 319)."""
     passes = ((False, False), (False, True), (True, True)) if court_anywhere else ((False, False),)
     if across and not court_anywhere:
         passes = ((False, False), (False, True))
-    for anywhere, sweep in passes:
-        got = _stood_listed(
-            s, lot, fitter, terrain, keep, rules=rules, policy=policy, relief=relief,
-            step_deg=step_deg, roads=roads, court_anywhere=anywhere, across_sweep=sweep,
-            keep_max=keep_max, side_fed=side_fed, way_in=way_in,
-        )
-        if got is not None:
-            return got
+    if given is not None:
+        passes = passes[:1]
+    from flats.ingest import quadfit as q
+
+    refused = False
+
+    def holds(at: Any, drawn: dict[str, Any]) -> bool:
+        nonlocal refused
+        ok = bool(keep(at, drawn))
+        if ok and q.drive_gap_kept(at, drawn) is False:
+            refused, ok = True, False
+        return ok
+
+    held = q.drive_gap_kept(s, s.drawing) is True
+    for ask in (holds, keep) if held else (keep,):
+        if held and ask is keep and not refused:
+            break  # the same placements again: none was refused for its gap
+        for anywhere, sweep in passes:
+            got = _stood_listed(
+                s, lot, fitter, terrain, ask, rules=rules, policy=policy, relief=relief,
+                step_deg=step_deg, roads=roads, court_anywhere=anywhere, across_sweep=sweep,
+                keep_max=keep_max, side_fed=side_fed, way_in=way_in, given=given,
+            )
+            if got is not None:
+                return got
     return None
+
+
+def _runs_in(drawn: dict[str, Any], s: Any, street: Sequence[Any]) -> bool:
+    """Whether the lane ``drawn`` runs straight on to the street over the
+    lot, clear of the building and of the ground the plan may not use.
+    :func:`flats.ingest.flatter._drive_clear` carries it on from the lane's
+    nearest point, which for a lane a hair off square to the street is a
+    corner, half a lane to one side of the drive (FOLLOWUPS 319)."""
+    from flats.fit import kept_plan
+    from flats.ingest import flatter
+
+    plan = kept_plan.read(drawn)
+    run = None if plan is None else kept_plan.run_in(plan, s.lot.lot_geom, street, tol_ft=flatter.DRIVE_TOL_FT)
+    if plan is None or run is None:
+        return False
+    return all(
+        bar is None or bar.is_empty or run.intersection(bar).area <= flatter.DRIVE_OVERLAP_SQFT
+        for bar in (plan.building, s.lot.carve, s.lot.steep)
+    )
 
 
 def _stood_listed(
@@ -349,6 +395,7 @@ def _stood_listed(
     keep_max: int | None = None,
     side_fed: bool = False,
     way_in: Callable[[Any, dict[str, Any]], bool] | None = None,
+    given: Sequence[tuple[Any, dict[str, Any]]] | None = None,
 ) -> Any | None:
     """:func:`stood_elsewhere` over one listing: the clear courts only, or
     (``court_anywhere``) every court; the lattice, or (``across_sweep``) it
@@ -371,7 +418,7 @@ def _stood_listed(
     lines = MultiLineString([[(x1, y1), (x2, y2)] for x1, y1, x2, y2 in street])
 
     found: list[tuple[float, float, Any, Any]] = []
-    for angle in flatter._angles(s, fitter):
+    for angle in flatter._angles(s, fitter) if given is None else ():
         at = dataclasses.replace(s, fit=dataclasses.replace(s.fit, angle_deg=angle))
         listing: list[Any] = []
         listed_cap = cap + flatter.FRONT_TOL_FT if across_sweep and cap is not None else cap
@@ -395,7 +442,8 @@ def _stood_listed(
                 continue
             found.append((front, angle, at, drawn))
     found.sort(key=lambda r: (r[0], r[1]))
-
+    if given is not None:
+        found = [(0.0, 0.0, at, drawn) for at, drawn in given]
     # ``keep`` asked in the listing's order, only until VERIFY_MAX are kept:
     # the same placements, in the same order, as asking it of every one.
     asked = kept = 0
@@ -416,7 +464,11 @@ def _stood_listed(
         if not keep(at, drawn):
             continue
         kept += 1
-        if drawn.get("lane") and side_drive.with_way_in(drawn, at, street) is None:
+        if (
+            drawn.get("lane")
+            and side_drive.with_way_in(drawn, at, street) is None
+            and not (given is not None and _runs_in(drawn, at, street))
+        ):
             continue
         cand = restood(
             s, at, drawn, lot, terrain, rules=rules, policy=policy, relief=relief,
@@ -476,6 +528,8 @@ def restood(
             facts,
             front_max_streets=q.front_max_streets(dataclasses.replace(at, drawing=drawn)),
         )
+    # What the parking faces and which street the drive crosses, there.
+    facts = q.kept_facts(dataclasses.replace(s, drawing=drawn, facts=facts))
     result = q.screen(
         s.rules, facts, s.design, s.fit, policy=policy, relief=relief, config=s.config
     )

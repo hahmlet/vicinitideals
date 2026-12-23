@@ -221,6 +221,123 @@ async def test_toggle_caps_rent_and_removes_exempt_tax(session: AsyncSession) ->
     assert D(str(out.noi_stabilized)) >= noi_off or start > 0
 
 
+@pytest.mark.asyncio
+@pytest.mark.integration
+async def test_a_no_tax_deal_is_not_told_the_tax_returns_when_the_program_ends(
+    session: AsyncSession, monkeypatch,
+) -> None:
+    """FOLLOWUPS 324 (P2, Roseland in Portland): a loan's no-tax escrow takes
+    the property tax out of every month, but the exemption panel said "after
+    that the model charges full property tax" for the program's end. The
+    warning now says what the cash flow does: no tax in any year."""
+    from app.data import affordable_rules
+    from app.models.capital import CapitalModule, VehicleType
+
+    # The program ends inside the hold (Portland's own runs to June 2033).
+    monkeypatch.setitem(affordable_rules.BUILTIN_RULE_SETS["portland_nplte"], "program_end_year", 2027)
+
+    async def run(no_tax: bool, share: float | None = None) -> tuple[list[str], list]:
+        org, user = await seed_org(session)
+        opp = await seed_opportunity(session, org, user, name="Roseland")
+        opp.city = "Portland"
+        dm, _inputs, _stream, _opex = await seed_deal_model_with_financials(session, opp, user)
+        project = (await session.execute(select(Project).where(Project.scenario_id == dm.id))).scalar_one()
+        project.unit_mix = [{"id": "u1", "label": "1BR Units", "beds": 1, "avg_sqft": 650,
+                             "unit_count": 8, "market_rent_per_unit": 1450}]
+        session.add(OperatingExpenseLine(
+            project_id=project.id, label="Real Estate Taxes", annual_amount=D("60000"),
+            escalation_rate_pct_annual=D("3"), active_in_phases=["lease_up", "stabilized", "exit"]))
+        if no_tax:
+            session.add(CapitalModule(
+                scenario_id=dm.id, label="Senior", vehicle_type=VehicleType.debt.value, stack_position=1,
+                source={"amount": "500000", "interest_rate_pct": 5.0, "amort_term_years": 30,
+                        "hold_term_years": 10, "tax_escrow": {
+                            "no_tax": True, **({"exempt_share_pct": share} if share else {})}},
+                carry={"carry_type": "pi", "io_rate_pct": 5.0, "amort_term_years": 30},
+                exit_terms={"exit_type": "full_payoff", "trigger": "sale"},
+                active_phase_start="acquisition", active_phase_end="exit",
+            ))
+        await session.flush()
+        dm_id = dm.id
+        await compute_cash_flows(dm_id, session)
+        await session.commit()
+        out = (await session.execute(select(OperationalOutputs).where(
+            OperationalOutputs.scenario_id == dm_id))).scalar_one()
+        taxed = [D(str(t)) for t in (await session.execute(select(CashFlowLineItem.net_amount).where(
+            CashFlowLineItem.scenario_id == dm_id,
+            CashFlowLineItem.label == "Real Estate Taxes"))).scalars()]
+        return [w for w in out.affordable_analysis["warnings"] if "program runs to" in w], taxed
+
+    words, taxed = await run(no_tax=False)
+    assert words == ["The program runs to June 2027: after that the model charges full property "
+                     "tax and lifts the rent caps. A renewal would extend it."]
+    assert taxed and any(t > 0 for t in taxed)
+
+    words, taxed = await run(no_tax=True)
+    assert not any(t > 0 for t in taxed)                          # no tax in any month
+    assert len(words) == 1 and "charges none in any year, after the program ends too" in words[0]
+    assert "full property tax" not in words[0]
+
+    # A partial exemption charges the rest of the tax, and says so.
+    words, taxed = await run(no_tax=True, share=71.2)
+    assert any(t > 0 for t in taxed)
+    assert "charges only the 28.8% the exemption does not cover, in every year" in words[0]
+
+
+@pytest.mark.asyncio
+@pytest.mark.integration
+async def test_the_bond_rule_says_when_its_set_aside_rests_on_rent_cuts_not_made(
+    session: AsyncSession,
+) -> None:
+    """FOLLOWUPS 324 (P1): with the plan off, homes that count as set aside
+    only after a rent cut are still rented at today's rents. The bond rule
+    check still passes (no verdict changes) and says so; with the plan on,
+    the rents are cut and the caveat goes."""
+    from app.models.capital import CapitalModule, VehicleType
+
+    org, user = await seed_org(session)
+    opp = await seed_opportunity(session, org, user, name="Cut homes")
+    dm, inputs, stream, _opex = await seed_deal_model_with_financials(session, opp, user)
+    project = (await session.execute(select(Project).where(Project.scenario_id == dm.id))).scalar_one()
+    project.unit_mix = [{"id": "u1", "label": "1BR Units", "beds": 1, "avg_sqft": 650,
+                         "unit_count": 8, "market_rent_per_unit": 1450}]
+    stream.amount_per_unit_monthly = D("1600")  # above the 1BR limit -> a cut
+    session.add(OperatingExpenseLine(
+        project_id=project.id, label="Real Estate Taxes", annual_amount=D("60000"),
+        escalation_rate_pct_annual=D("3"), active_in_phases=["lease_up", "stabilized", "exit"]))
+    session.add(CapitalModule(
+        scenario_id=dm.id, label="Bonds", vehicle_type=VehicleType.debt.value, stack_position=1,
+        source={"amount": "500000", "interest_rate_pct": 5.0, "amort_term_years": 30,
+                "hold_term_years": 10, "tax_status": "tax_exempt"},
+        carry={"carry_type": "pi", "io_rate_pct": 5.0, "amort_term_years": 30},
+        exit_terms={"exit_type": "full_payoff", "trigger": "sale"},
+        active_phase_start="acquisition", active_phase_end="exit",
+    ))
+    await session.flush()
+    dm_id = dm.id
+
+    async def rental() -> tuple[dict, dict]:
+        await compute_cash_flows(dm_id, session)
+        await session.commit()
+        bonds = (await session.execute(select(CapitalModule).where(
+            CapitalModule.scenario_id == dm_id))).scalar_one()
+        await session.refresh(bonds)
+        result = bonds.source["tax_check_result"]
+        return (next(c for c in result["checks"] if c["key"] == "residential_rental"),
+                result["properties"][0])
+
+    check, prop = await rental()
+    assert check["ok"] is True and prop["ok"] is True and prop["rents_not_cut"] == 8
+    assert "keeps their current rents" in prop["note"]
+    assert "rent cuts the cash flow does not make" in check["note"]
+
+    inputs.npl_enabled = True
+    await session.flush()
+    check, prop = await rental()
+    assert check["ok"] is True and "rents_not_cut" not in prop
+    assert check["note"] == "Every property is new, substantially rehabilitated or set aside."
+
+
 # ── Another place's program (FOLLOWUPS 304) ──────────────────────────────────
 
 @pytest.mark.unit

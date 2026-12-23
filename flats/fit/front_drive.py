@@ -52,9 +52,11 @@ nothing is classified and every run is kept, as before.
 
 from __future__ import annotations
 
+import heapq
 import math
 from typing import Any, Iterable, Mapping, Sequence
 
+import numpy as np
 import shapely
 from shapely import affinity
 from shapely.geometry import LineString, Polygon, box
@@ -441,10 +443,6 @@ def _route(
     less of :data:`PREFER_CLEAR_FT` it keeps spare off those lines
     (:data:`CROWD_COST`); it may run hard against the building. The path ends with its centre on the
     street line; it is buffered by half the width and kept on the lot."""
-    import heapq
-
-    import numpy as np
-
     half = wide / 2.0
     x0, y0, x1, y1 = land.bounds
     # Strict routes measure a strip to the inch it is printed in: half-foot
@@ -463,17 +461,27 @@ def _route(
     flat_x, flat_y = gx.ravel(), gy.ravel()
     shapely.prepare(land)
     on = shapely.contains_xy(land, flat_x, flat_y)
+    # Nothing is asked of a cell off the lot: neither its distances here nor
+    # its cost below.
+    here = np.flatnonzero(on)
+    pts = shapely.points(flat_x[here], flat_y[here])
+
+    def far(geom: BaseGeometry) -> np.ndarray:
+        """How far each cell on the lot is from ``geom``."""
+        out = np.full(len(flat_x), np.inf)
+        out[here] = shapely.distance(pts, geom)
+        return out
+
     street = shapely.union_all(list(streets))
     walls = land.boundary.difference(street.buffer(TOL_FT))
-    pts = shapely.points(flat_x, flat_y)
-    off_building = shapely.distance(pts, building)
-    clear = np.full(len(flat_x), np.inf) if walls.is_empty else shapely.distance(pts, walls)
+    off_building = far(building)
+    clear = np.full(len(flat_x), np.inf) if walls.is_empty else far(walls)
     shapely.prepare(parking)
     inside = shapely.contains_xy(parking, flat_x, flat_y) & on
     slack = 0.0 if strict else TOL_FT
     ok = on & (clear >= half + keep_ft - slack) & (off_building >= half - slack)
     if avoid is not None and not avoid.is_empty:
-        ok &= inside | (shapely.distance(pts, avoid) >= half)
+        ok &= inside | (far(avoid) >= half)
     # The drive leaves from where the parking holds its whole width; a lane
     # drawn narrower than the drive, or hard on a line, still starts it.
     paved = inside & ok
@@ -482,49 +490,14 @@ def _route(
         ok = ok | inside
     # The drive's centre comes onto the street line: its end spans the line
     # across its whole width, clear of the lines either side.
-    target = ok & (shapely.distance(pts, street) <= res)
+    target = ok & (far(street) <= res)
     if not paved.any() or not target.any():
         return None
     spare = np.clip((half + PREFER_CLEAR_FT - clear) / PREFER_CLEAR_FT, 0.0, 1.0)
     weight = np.where(inside, 1.0, 1.0 + CROWD_COST * spare)
-    nx, ny = len(xs), len(ys)
-    dist = np.full(nx * ny, np.inf)
-    prev = np.full(nx * ny, -1, dtype=np.int64)
-    heap: list[tuple[float, int]] = []
-    for i in np.flatnonzero(paved):
-        dist[i] = 0.0
-        heap.append((0.0, int(i)))
-    heapq.heapify(heap)
-    steps = [(dx, dy, math.hypot(dx, dy) * res) for dx in (-1, 0, 1) for dy in (-1, 0, 1) if dx or dy]
-    end = -1
-    while heap:
-        d, i = heapq.heappop(heap)
-        if d > dist[i]:
-            continue
-        if target[i]:
-            end = i
-            break
-        r, c = divmod(i, nx)
-        for dx, dy, step in steps:
-            rr, cc = r + dy, c + dx
-            if not (0 <= rr < ny and 0 <= cc < nx):
-                continue
-            j = rr * nx + cc
-            if not ok[j]:
-                continue
-            nd = d + step * (weight[i] + weight[j]) / 2.0
-            if nd < dist[j]:
-                dist[j] = nd
-                prev[j] = i
-                heapq.heappush(heap, (nd, j))
-    if end < 0:
+    cells = [(float(flat_x[i]), float(flat_y[i])) for i in _cheapest(paved, target, ok, weight, len(xs), res)]
+    if not cells:
         return None
-    cells = []
-    i = end
-    while i >= 0:
-        cells.append((float(flat_x[i]), float(flat_y[i])))
-        i = int(prev[i])
-    cells.reverse()
     # Strict (:func:`routed`): the cells' own path, uncut, so no corner is
     # shaved closer to the building than the cells were held.
     path = (
@@ -534,3 +507,59 @@ def _route(
     )
     drive = path.buffer(half).intersection(land)
     return None if drive.is_empty else drive
+
+
+def _cheapest(
+    start: np.ndarray, target: np.ndarray, ok: np.ndarray, weight: np.ndarray, nx: int, res: float
+) -> list[int]:
+    """Dijkstra over a raster ``nx`` cells wide of ``res`` feet, a cell to its
+    eight neighbours: from every ``start`` cell to the first ``target`` one,
+    over ``ok`` cells only, a step costing its length by the mean ``weight``
+    of its two cells; a tie goes to the lower cell number. The cells the way
+    goes through, first to last; none where no target is reached.
+
+    Plain lists: a cell at a time is what they are quick at and arrays are
+    not. A blank cell is kept past each row's end and a row of them above and
+    below, so no step need ask whether it leaves the raster; the cells keep
+    their order, and so their ties."""
+    wide = nx + 1
+    pad = wide + 1
+
+    def padded(a: np.ndarray, blank: float) -> list:
+        rows = a.reshape(-1, nx)
+        out = np.full((len(rows) + 2) * wide + 2, blank, dtype=a.dtype)
+        out[pad:pad + len(rows) * wide].reshape(-1, wide)[:, :nx] = rows
+        return out.tolist()
+
+    open_, ends, cost = padded(ok, False), padded(target, False), padded(weight, 0.0)
+    dist = [math.inf] * len(open_)
+    prev: dict[int, int] = {}
+    heap: list[tuple[float, int]] = []
+    for i, yes in enumerate(padded(start, False)):
+        if yes:
+            dist[i] = 0.0
+            heap.append((0.0, i))
+    steps = [
+        (dy * wide + dx, math.hypot(dx, dy) * res) for dx in (-1, 0, 1) for dy in (-1, 0, 1) if dx or dy
+    ]
+    pop, push = heapq.heappop, heapq.heappush
+    while heap:
+        d, i = pop(heap)
+        if d > dist[i]:
+            continue
+        if ends[i]:
+            way = [i]
+            while (i := prev.get(i, -1)) >= 0:
+                way.append(i)
+            return [r * nx + c for r, c in (divmod(i - pad, wide) for i in reversed(way))]
+        here = cost[i]
+        for by, step in steps:
+            j = i + by
+            if not open_[j]:
+                continue
+            nd = d + step * (here + cost[j]) / 2.0
+            if nd < dist[j]:
+                dist[j] = nd
+                prev[j] = i
+                push(heap, (nd, j))
+    return []

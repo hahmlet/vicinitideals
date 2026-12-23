@@ -295,12 +295,13 @@ def test_the_boxes_near_enough_are_the_ones_measured_one_by_one():
     off; what it keeps, and how far each is, is what measuring every one says."""
     import numpy as np
 
-    from flats.fit.draw import _box_distance, _within_ft
+    from flats.fit.draw import _within_ft
+    from flats.fit.nearest import box_distance
 
     rng = np.random.default_rng(7)
     x0, y0 = rng.uniform(-90, 400, 5000), rng.uniform(-90, 400, 5000)
     street = np.column_stack((np.linspace(-50, 350, 200), np.linspace(-20, 60, 200)))
-    far = _box_distance(x0, y0, x0 + 76, y0 + 35, street)
+    far = box_distance(x0, y0, x0 + 76, y0 + 35, street)
     for limit in (0.0, 10.0, 62.5, None):
         at, got = _within_ft(x0, y0, x0 + 76, y0 + 35, street, limit)
         want = np.arange(5000) if limit is None else np.nonzero(far <= limit)[0]

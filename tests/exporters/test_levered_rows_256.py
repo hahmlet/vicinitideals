@@ -25,6 +25,7 @@ from app.engines.underwriting_rollup import (
 from app.exporters.investor_export import _by_year, export_investor_workbook
 from app.models.cashflow import CashFlow, CashFlowLineItem, OperationalOutputs
 from tests.engines.test_levered_returns import _seed
+from tests.exporters._parity_helpers import monthly_xirr
 
 D = Decimal
 pytestmark = [pytest.mark.asyncio, pytest.mark.integration]
@@ -171,7 +172,9 @@ async def test_export_levered_rows_are_the_equity_series(session: AsyncSession) 
     got = D(str(ws.cell(row=irr_row, column=years[last]).value))
     assert abs(got - expected) < D("0.0000001"), (got, expected)
 
-    # Combined Unlevered IRR = the engine's unlevered IRR (single project, no refi).
+    # Combined Unlevered IRR = the engine's unlevered IRR (single project, no
+    # refi): XIRR over the monthly unlevered column, as on the site.
     row = _row(ws, "Combined Unlevered IRR")
-    got = D(str(ws.cell(row=row, column=2).value))
+    assert "XIRR(r_uw_cf_monthly_unlevered,r_uw_cf_monthly_dates)" in ws.cell(row=row, column=2).value
+    got = D(str(monthly_xirr(wb, "r_uw_cf_monthly_unlevered")))
     assert abs(got * 100 - D(str(out.project_irr_unlevered))) < D("0.0001")

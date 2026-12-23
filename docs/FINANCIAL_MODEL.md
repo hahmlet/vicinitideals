@@ -24,7 +24,8 @@ engine-computed scalars — an LP edit propagates on workbook recalc:
 - Underwriting Cash Flow: Levered Cash Flow, Unlevered Cash Flow,
   DSCR (annual), Cumulative Cash Flow.
 - Investor Returns: Return ($) per CapitalModule, Combined Levered
-  IRR (scenario) — `=IFERROR(IRR(r_uw_cf_levered),0)`.
+  IRR (scenario) — `=IFERROR(XIRR(r_uw_cf_monthly_levered,r_uw_cf_monthly_dates),<engine>)`
+  (monthly, like the site; Steph 2026-12-21, Appendix F.1.1).
 - Debt Schedule: Loan Summary Annual P&I for `pi` carry-type rows
   (`PMT(rate/12, amort*12, -principal) * 12`).
 
@@ -518,7 +519,7 @@ Let:
 
 The gap-fill invariant is: **perm principal + fixed sources = TPC + construction IO + lease-up DS shortfall + operating reserve**.
 
-**Two or more gap-fill loans** (FOLLOWUPS 315). The loans size in stack order, and `fixed` for each one includes the gap-fill loans already sized ahead of it in the same pass (`_earlier_gap_fillers`). The first fills what it can (all of the gap, unless its DSCR or LTV test binds); the next fills only what is left, often nothing. Before, `fixed` skipped every auto-sized source, so each loan filled the whole gap and sources came out at twice the uses.
+**Two or more gap-fill loans** (FOLLOWUPS 315). The loans size in stack order, and `fixed` for each one includes the gap-fill loans already sized ahead of it in the same pass (`_earlier_gap_fillers`). The first fills what it can (all of the gap, unless its DSCR or LTV test binds); the next fills only what is left, often nothing. Before, `fixed` skipped every auto-sized source, so each loan filled the whole gap and sources came out at twice the uses. Under a bond-style reserve rule, the next loan also funds an earlier held-back loan's reserve share and finance costs (§3 Operating Reserve, FOLLOWUPS 250 leftover 5); under `months` it does not (they fall to equity).
 
 Writing each term as a fraction of `P`:
 > `P + fixed = TPC + P·f_c + (P·f_m·L − I_lu·L) + P·f_m·R`
@@ -965,6 +966,19 @@ export's balloon read the schedule's balance.
 translated from their two-phase carry (construction carry until lease-up,
 operation carry after).
 
+**One payment-frequency control (FOLLOWUPS 250 leftover 2).** How often a
+loan pays is set once, by `interest_every_months` / `principal_every_months`
+("Interest paid" / "Principal paid" in the debt drawer). The simple-carry
+phases also store `carry.phases[].payment_frequency`
+(monthly/quarterly/annual/at_exit); nothing in the engine reads that per-phase
+key (the waterfall reads only a flat carry's top-level `payment_frequency`,
+which imported deals may set and the drawer never wrote). The drawer no
+longer shows the per-phase selects: the stored value rides along unchanged in
+a hidden input, and a loan saved with a non-monthly value is told it never
+changed the numbers and pointed to the Payments block. Stored data and every
+deal's numbers are unchanged; folding the old values into `payments` would
+have changed the numbers of any loan that holds one.
+
 **Issue price → Original Issue Discount.** `source.issue_price_pct` is the
 price per $100 of face value (e.g. 94). `source.amount` stays the face (par)
 amount — owed, and interest-bearing. The discount `par × (100 − price)/100`
@@ -974,8 +988,23 @@ dev-fee bucket `total_finance_costs`) funded out of par, so cash received is
 folded into the gap-fill divisor (Sources = Uses in one pass), added at
 `par × pct` for pre-sized loans, included in refi net proceeds. A prior
 pass's OID row is subtracted before re-deriving it; the row is removed when
-the price returns to par or the Source is deleted. Premiums (> 100) are
-not modelled yet.
+the price returns to par or the Source is deleted.
+
+**Issue price above par → Original Issue Premium (FOLLOWUPS 250 leftover 1).**
+A price above 100 (up to 150; higher reads as par) is the same row with the
+sign flipped: `{label} — Original Issue Premium`, amount
+`−par × (price − 100)/100`. The discount rate is simply negative, so every
+path above carries it unchanged: the gap-fill divisor grows
+(`1 − fc − oid`, `oid < 0`), so the loan is sized smaller — the extra cash
+investors pay reduces what must be raised; a pre-sized loan's Uses drop by
+`par × premium`; refi net proceeds rise. The loan stays at par (owed and
+interest-bearing) and Sources = Uses still holds. The row keeps the
+`total_finance_costs` bucket, so finance costs are counted net of the
+premium (as with the discount). Elsewhere the signed row reads as it should:
+the loan cost summary's arbitrage yield discounts to par + premium and NIC
+subtracts it (§2.16); the tax checks' bond proceeds are par + premium
+(§2.30). A Use row is the seam, not a second Source: the app's Sources are
+its capital stack, and a premium is not a separate funder.
 
 ### 2.13 Lien order and loans paid from leftover cash (Dec 2026, FOLLOWUPS 250 D)
 
@@ -1113,9 +1142,10 @@ average life, duration (`app/engines/loan_cost.py`).
   Costs" Use), not an underwriter's discount apart from other costs of
   issuance, so TIC = arbitrage yield there and all finance costs go to the
   all-in TIC; the issue discount is the loan's OID Use.
-- Not built: an earnings-yield cap on reserve earnings (arbitrage
-  restriction feeding §3 reserve earnings). §2.30 warns when something
-  held earns more than the bonds' yield; it caps nothing.
+- The arbitrage yield also caps the Operating Reserve's earnings rate when
+  "No more than the bonds' yield" is ticked (§3, FOLLOWUPS 250 leftover 3).
+  §2.30 still warns when something else held (e.g. float earnings) earns
+  more than the bonds' yield; that it does not cap.
 - With annual fees (§2.17) the summary adds `all_in_with_fees_pct` (every
   payment and every fee against the cash received) and `total_annual_fees`.
 
@@ -2267,9 +2297,22 @@ pays which cost.
    costs: first use.
 4. Its affordable plan (§4, the property tax exemption overlay) restricts
    enough homes: **20% at 50%** of area median income or **40% at 60%**.
+   With the plan off, homes the analysis counts only after a rent cut
+   (verdict `exempt_cut`) are still rented at today's rents; when the homes
+   already under the limits would not meet the set-aside alone, the check
+   still passes but its notes say it rests on rent cuts the cash flow does
+   not make (`rents_not_cut` on the property; `PropertyFacts.uncut_units`;
+   FOLLOWUPS 324 P1, Churchill Village: 109 of its 126 homes). A soft flag:
+   no verdict and no number changes.
 5. A set-aside is typed on a tax-exempt loan (`source.tax_checks.set_aside`,
    `"20_50"` or `"40_60"`): taken as stated, for every property.
-6. Otherwise a warning that names the property.
+6. Otherwise a warning that names the property and says, in plain words,
+   what would clear it: substantially rehabilitated, or homes set aside
+   (20% at 50% or 40% at 60%), stated on the loan under "Homes set aside for
+   low-income residents" if the regulatory agreement commits to it. Where no
+   exemption program is known in the property's city the property's note
+   says that is why no home counts (FOLLOWUPS 324 S7; it said only "Not
+   shown for: <name>.").
 
 **Typed facts** (`source.tax_checks` on a tax-exempt loan; the first loan
 that has any is read): `private_use_amount` (costs that are not the
@@ -2311,7 +2354,7 @@ Each part runs through a piece the engine already had:
 | The rate the lender tests | The loan's sizing tests (§2.19): a paying-down test payment with a rate add-on. Nothing new | paying rate + counted fees + add-on |
 | The cap's cost | A cost line at closing, "<loan> — Interest Rate Cap", written with the loan's other automatic cost lines (before sizing and again once the loans are sized) | `cap_cost_pct` × the loan's amount |
 | Money set aside for the next cap | A yearly fee (§2.17) the fee reader adds from this block: on the original amount, paid in the months the loan makes payments, **not** counted in the lender's coverage test | `cap_cost_pct × cap_escrow_pct ÷ cap_term_years` a year |
-| What the escrow still holds | `cashflow._release_cap_escrows`: an inflow in the month the loan is paid off (the month `_payoff_row` gives: replaced, refinanced, sold), "<loan> — Rate cap escrow handed back" | paid in (the fee to that month, plus its share of the fees raised at closing on a converting loan) − caps bought × the cap's cost. A cap is bought each time `cap_term_years` runs out before the payoff month |
+| What the escrow still holds | `cashflow._release_cap_escrows`: an inflow in the month the loan is paid off (the month `_payoff_row` gives: replaced, refinanced, sold), "<loan> — Rate cap escrow handed back" | paid in (the fee to that month, plus its share of the fees raised at closing on a converting loan) − what the caps bought cost. A cap is bought each time `cap_term_years` runs out before the payoff month; one bought for less than a full term (the loan is paid off before it runs out) costs its share of a full cap, the months it covers ÷ the term's months (`VariableRate.replacement_cost`; FOLLOWUPS 324: a ten-year hold paid off 121 months in bought a whole five-year cap for its last month, $32,950 on Driftwood, $174,300 on Churchill Village). Stored on the line: `caps_bought`, `caps_cost` |
 | What the cap protects against | `source.variable_rate_result`, written for the whole deal after the tax warnings | below |
 
 **The stored result:** the paying rate, whether the index is held at the
@@ -2701,9 +2744,28 @@ years + amortization; pre-funded IR/CI months excluded) —
 `_avg_annual_ds_per_dollar`. The write-back mirrors the rule on the final
 principals (`_or_amount_for_rule`) and records which term bound in the Use
 line's note. The OpEx fallback (`ds_check < opex_monthly`) applies to
-`months` only. With several auto-sized loans the tax-exempt write-back takes
-the minimum on the totals, the sizer per loan — a small Sources/Uses residue
-is possible in that case.
+`months` only.
+
+**Several loans under a bond-style rule (FOLLOWUPS 250 leftover 5).** The
+`max_annual_ds` / `tax_exempt_lesser_of` reserve covers the whole issue, and
+the write-back takes the least of the issue's *totals*. The sizer used to
+fund each loan's *own* least term (summed), and a gap-fill loan sized after
+an earlier engine-sized loan that a coverage or loan-to-value test held back
+funded none of that loan's reserve share or its own %-of-principal finance
+costs — the earlier loan's divisor carried them, and its cap cut them off.
+Both left Sources < Uses (tens of thousands of dollars on a $4M test deal,
+not cents). Cause: the order the loans are sized in plus a per-loan least
+term. Now (`_issue_reserve_terms`) each term is written as `a + b·P` for the
+loan being sized — `a` from the fixed-amount loans beside and from any
+earlier engine-sized loan held below its gap-fill amount (`_held_below_gap_fill`,
+which also adds that loan's finance costs and issue discount), `b` per $ of
+this loan — and the loan takes the least of the per-term solves, which is
+the solve that funds the least of the totals. Sources = Uses within a dollar
+(`tests/engines/test_reserve_several_loans.py`). One loan alone, or an
+earlier loan that was not held back, sizes exactly as before. Not covered:
+an earlier held-back loan's pre-funded construction interest; the same
+sizing-order gap under the `months` rule (its finance costs and reserve
+share; unchanged, a question for Steph).
 
 **Months of today's payment (Steph 12-20, FOLLOWUPS 306).** Under the
 `months` rule a loan with custom payment terms counts the payment it makes
@@ -2744,6 +2806,19 @@ reserve balance (capped at the reserve amount) earns `rate/12` a month,
 booked as a "Reserve Interest Earnings" capital-event inflow in that month's
 net cash flow — a DSRF's earnings credited against debt service. Not NOI and
 not debt service, so DSCR is unchanged. Blank = no earnings (as before).
+
+**Earnings limited to the bonds' yield (FOLLOWUPS 250 leftover 3).**
+`operation_reserve_earnings_yield_capped` (Model Settings, "No more than the
+bonds' yield"; alembic 0168; default off = the rate as entered). Ticked, the
+rate used is `min(rate, bond yield)`, the bond yield being the par-weighted
+arbitrage yield (`source.loan_cost.arbitrage_yield_pct`, §2.16, written
+earlier in the same compute) of the loans marked tax-exempt — or, if none is
+marked, of every loan with a yield; no loan with a yield = no cap. The
+federal arbitrage rule limits what tax-exempt bond money held in a reserve
+may earn to the bonds' yield. The earnings line records `earnings_rate_pct`
+(the rate used) and `yield_cap_pct`; §2.30's earnings warning reads the
+capped rate. (Real bond documents allow yield restriction by other means,
+e.g. a yield reduction payment; the engine models only the cap.)
 
 **A bond's capitalized interest fund** is already an interest-reserve carry
 phase of N months on a fully drawn loan (`duration: months`,
@@ -3102,19 +3177,22 @@ across projects by `rollup_summary` for scenario-wide display.
 **Excel formula (Phase 4 hero-KPI conversion, 2026-05-24).** The
 Underwriting Summary "Combined Stabilized NOI" cell is now the hybrid
 formula `=IF(s_pf_noi_y1>0, s_pf_noi_y1, <engine_fallback>)`. The
-underlying `s_pf_noi_y1` named cell points at row Y1 of the Pro Forma
-NOI line, which is itself a formula chain back to Block F (revenue) and
-Block G (OpEx) inputs. LP edits to any single revenue stream or OpEx
-line ripple through Pro Forma Y1 → this KPI without re-running the
-engine. The engine value is preserved as the false-branch fallback so
-pre-operational scenarios (where Pro Forma Y1 = 0) still surface the
-modeled stabilized NOI.
+underlying `s_pf_noi_y1` named cell points at Stabilized Y1 of the Pro
+Forma NOI line, which is itself a formula chain back to Block F (revenue)
+and Block G (OpEx) inputs. Since 2026-12-21 (Steph: "stabilized year") the
+Pro Forma is on the stabilized-year basis, so Stabilized Y1 NOI *is* this
+stabilized NOI (first stabilized month × 12) to the dollar, construction
+deals included (Appendix F, "Stabilized Year Basis"). LP edits to any
+single revenue stream or OpEx line ripple through Pro Forma Y1 → this KPI
+without re-running the engine. The engine value is preserved as the
+false-branch fallback for a sheet whose Y1 NOI is not positive.
 
 The companion **Stabilized DSCR (combined)** cell is the related
 formula `=IF(AND(s_pf_noi_y1>0, s_pf_debt_service_y1>0),
 s_pf_noi_y1/s_pf_debt_service_y1, <engine_fallback>)` where
-`s_pf_debt_service_y1` is row Y1 of the Pro Forma debt-service line
-(a SUMPRODUCT over per-loan PMT/IPMT formulas — see §2.2).
+`s_pf_debt_service_y1` is Stabilized Y1 of the Pro Forma debt-service line
+(per-loan annual P&I, each gated on the loan being in force in the year
+that ends 12 months after `s_pf_stab_month` — see §2.2).
 
 **Notes / edge cases.** This is the NOI used by `dscr_capped` and
 `dual_constraint` debt sizing modes. Drift between stabilized NOI used for
@@ -3455,7 +3533,7 @@ All expense lines carry a `category` label drawn from `STANDARD_OPEX_CATEGORIES`
 - capped streams: from `cap_start_period` the affordable units' rent is `min(rent, M(period))` with `M` recomputed each program year (line item `adjustments.affordable`: units, max_rent, rent_given_up, net_rent_given_up after vacancy);
 - property tax lines (and the legacy scalar) × taxable share of floor area from the exemption start (`adjustments.taxable_share`, `tax_exempt_amount`);
 - a "RAMP Water/Sewer Credit" negative expense line on operating months from the exemption start, grown with expense growth.
-The exemption starts July 1 after the first January 31 application deadline on or after period 0 (the first milestone date); acquisitions cap rents from then, new construction from the first lease-up month (lease up at the limit). Both end with the program (`program_end_year`, June 2033 per PHB): full tax and market rents after, with a warning.
+The exemption starts July 1 after the first January 31 application deadline on or after period 0 (the first milestone date); acquisitions cap rents from then, new construction from the first lease-up month (lease up at the limit). Both end with the program (`program_end_year`, June 2033 per PHB): full tax and market rents after, with a warning. **A no-tax loan** (2.33, `tax_escrow.no_tax`) takes the tax out of every month, so the program's end brings none back: the warning then says the model charges no tax in any year (or only the part a partial `exempt_share_pct` leaves), that the tax would return after the program's end if the exemption ends with it, and, with the toggle on, that the rent caps lift then (FOLLOWUPS 324 P2: Roseland was told tax returned after June 2033 while its cash flow charged none). Whether it should return is a question for Steph.
 
 **Rules.** Built-in rule set `app/data/affordable_rules.py` (`portland_nplte`: PHB 2026 60% MFI gross limits, Home Forward 2026 utility allowances, RAMP tiers; sources in `docs/reference/`). **Where a program runs** (FOLLOWUPS 304): a rule set may name its cities (`places`; Portland's: `["Portland"]`). A property whose opportunity records another city (`city`, else the city its address names before ", OR") is not judged by it: `affordable.outside_program` sets every type to verdict `outside_program` with 0 affordable units and nothing saved, `outside_program` = the city, a warning first, `applied` false, no plan even with the toggle on; so the bond tax check (2.30) sees no homes set aside and warns. An unknown city, or a rule set naming no places, is judged as before. An org's saved copy of a built-in rule set keeps the built-in `places` when it has none. **Which program** (FOLLOWUPS 305, `affordable.pick_rule`): the deal's `npl_rule_set` when it covers the property's city, else the first rule set naming that city, else the deal's choice (judged outside it). **Eugene** (`eugene_lirhpte`, built in 12-20; Steph: "Like Portland"): Low-Income Rental Housing Property Tax Exemption, ORS 307.515-.523 / Eugene Code 2.937-2.940 / Resolution 5459; 60% AMI gross limits from the City's 2026 FAQ (studio $1,033, 1 BR $1,107, 2 BR $1,329, 3 BR $1,535, 4 BR $1,713; the FAQ's 5-bedroom figure is a misprint, so a 5-bedroom takes the 4-bedroom limit); Homes for Good 2026 multi-family allowances for Eugene (EWEB electric, gas, EWEB water, City of Eugene sewer, Sanipac trash); no water/sewer discount (no RAMP block, no RAMP warning); apply before December 1 (`application_deadline_month` 11, day 30), exempt from the next July 1 (`exemption_start` = the first program-year start after the deadline, which keeps Portland's January-deadline timing); `applications_until` 2030-06-30 (a later first deadline is warned, the exemption still applied); 20-year exemption, renewable, so no program end. The city's rule that the rent "reflect the full value of the property tax exemption" is not modelled: as in Portland, the deal keeps the tax saved less the rent given up (Steph 12-20). Sources in `docs/reference/` (eugene-lirhpte-faq-2026-06-12.pdf, eugene-resolution-5459-2025-10-27.pdf, homes-for-good-2026-*.pdf). The org overrides it in Settings → Organization → "Affordable Units" (org setting `affordable_rule_sets`, JSON of the same shape; empty = built-in), read through `app/settings/affordable.load_affordable_config`. Later places add rule sets; a deal picks one with `npl_rule_set`.
 
@@ -3958,7 +4036,9 @@ if available_cash > 0 and am_fee_pct > 0:
 ```
 
 **Engine source.** `OperationalInputs.asset_mgmt_fee_pct` is the input;
-`compute_waterfall` (`app/engines/waterfall.py`) applies the deduction.
+`compute_waterfall` (`app/engines/waterfall.py`) applies the deduction, and
+the levered series behind Levered IRR takes it the same way (§7.6,
+FOLLOWUPS 250 leftover 4).
 
 **Notes / edge cases.** Pre-distribution placement makes the AM fee senior to
 all investor distributions, consistent with how AM fees work in real fund
@@ -4396,8 +4476,9 @@ The spread between the two is the "leverage amplification" — positive if lever
 - **Unlevered series** = `NCF + debt_service − financing`, where `financing` is the loan cash already inside NCF (refinance net proceeds +, exit prepay penalties −).
 - **Levered (equity) series** = `NCF + funded − payoff`: equity goes in first, up to the project's Equity Required (Uses − loans — the lender's usual order); after that each month's shortfall (negative NCF) is funded by each loan, grant or forgivable loan up to its amount, in stack order (a project's junction share on a multi-project deal), and equity takes the rest — equity is always the last funder, whatever its stack position (a takeout loan is skipped because its proceeds arrive in the refinance event). The waterfall's capital calls use the same order (`_allocate_equity_first`). At sale each loan repays `funded × payoff_fraction`; loan room never drawn against cash (reserves the loan funded) is neither funded nor repaid. A deal whose loans and grants cover the whole cost has no equity cash: the IRR card says "No equity in".
 - **`payoff_fraction`** = the loan's balance at sale ÷ principal, from its own payment schedule (`_loan_payoff_fractions`; custom payment terms honoured). The cash flow writes it as an informational exit item per loan, `"Loan Payoff Balance — {label}"` (`detail: loan_payoff_balance`, `capital_module_id`, `payoff_fraction`, and `payoff_fraction_by_period`: the same fraction for a sale at the end of each year before the real one, periods 12, 24, …) — not in TPC, not in NCF. Bridges retired at refinance and forgiven / converted loans have none.
-- **The investor export (FOLLOWUPS 256, 2026-12-12)** reads the same series through `underwriting_rollup.load_equity_inputs` / `equity_by_period` / `unlevered_by_period`. Underwriting Cash Flow: "Loan & Grant Draws" (what loans and grants fund, by year) and "Loan Repayments (leftover cash + payoff at sale)" rows join the Levered formula (`NOI + Capital Events + Draws + Repayments − Debt Service`), so `r_uw_cf_levered` — and the IRR / EM / CoC / WEM formulas on it — is the equity series by year; Unlevered = `NOI + Capital Events − refinance / prepay cash`. The per-year matrix's Levered / Unlevered CF rows are the two series by year, and "IRR (if exit at Y)" stops each series at period Y×12, adds a sale at year-Y NOI ÷ the project's exit cap, and repays each loan its `payoff_fraction_by_period` balance (the whole principal for rows computed before 12-12); a project already sold by then runs whole. Combined Unlevered IRR is XIRR on the summed unlevered series (refinance cash out). Project sheets' Levered / Unlevered / Cumulative rows likewise. "Loan Payoff Balance" items are never counted as capital events.
+- **The investor export (FOLLOWUPS 256, 2026-12-12)** reads the same series through `underwriting_rollup.load_equity_inputs` / `equity_by_period` / `unlevered_by_period`. Underwriting Cash Flow: "Loan & Grant Draws" (what loans and grants fund, by year) and "Loan Repayments (leftover cash + payoff at sale)" rows join the Levered formula (`NOI + Capital Events + Draws + Repayments − Debt Service`), so `r_uw_cf_levered` — and the IRR / EM / CoC / WEM formulas on it — is the equity series by year; Unlevered = `NOI + Capital Events − refinance / prepay cash`. The per-year matrix's Levered / Unlevered CF rows are the two series by year, and "IRR (if exit at Y)" stops each series at period Y×12, adds a sale at year-Y NOI ÷ the project's exit cap, and repays each loan its `payoff_fraction_by_period` balance (the whole principal for rows computed before 12-12); a project already sold by then runs whole. Combined Unlevered IRR is XIRR on the summed unlevered series (refinance cash out). Both Combined IRRs (Levered, Unlevered) are Excel XIRR over the "Monthly Cash Flow — what both IRRs are priced on" block under the yearly rows (`r_uw_cf_monthly_dates` / `_levered` / `_unlevered`: each month's two series, dated a month apart from the engine's own 2026-01-01 anchor), so they are the site's figures to the basis point (Steph 2026-12-21: "monthly, like the site"); until then the Levered cell was IRR() on the yearly row, which books a sale two months into a year a whole year late (10.7% vs 12.5% on the parity deal) and drops a sale past the table's tenth year. EM / WEM / CoC still read the yearly row. Project sheets' Levered / Unlevered / Cumulative rows likewise. "Loan Payoff Balance" items are never counted as capital events.
 - **Found Money (2026-12-13).** Interest earned on bond proceeds held during construction (`float_earnings`) sits below NOI and outside NCF, as an informational `"Found Money → Waterfall"` item at its waterfall milestone. The waterfall pays it to equity there, so the levered series adds it in that period too (`equity_series(extra=…)`; cashflow, `underwriting_rollup.EquityInputs.found_money`). It does not fund that period's shortfall (the waterfall's capital calls do not see it) but does pay leftover-cash loans first, as the waterfall's debt tiers do. Before 12-13 the Levered IRR, the rollup and the export's Levered rows left it out. The unlevered series does not include it (no loan, no proceeds to earn on). Export: "Construction Fund Interest Earned (Found Money)" row (`r_uw_cf_float_earnings`) sits above Debt Service and joins the Levered formula.
+- **Asset management fee (FOLLOWUPS 250 leftover 4, 2026-12-21).** The waterfall takes `asset_mgmt_fee_pct` of each positive row's NCF before its tiers (§7.2); the levered series now takes it the same way (`equity_series(am_fee_pct=…)`; cashflow per project, `underwriting_rollup.EquityInputs.am_fee_pct` per project): on the month's own NCF, sale month included, before Found Money is added and before any leftover-cash loan is paid; none on a shortfall month. Equity = `NCF + extra + drawn − repaid − fee` (the fee is not in `repaid`). The levered series by period now equals the waterfall's LP + GP cash on a deal with the fee (`tests/engines/test_asset_mgmt_fee_levered.py`); a deal without one is unchanged. Before, the levered IRR, rollup and export left the fee out, overstating levered returns. Export: "Asset Management Fee" row (`r_uw_cf_am_fee`, negative) joins the Levered formula. **Flagged, not resolved:** (a) on a deal with several properties the waterfall applies the *first* property's fee % to every property's rows (property order is not fixed), while the levered series uses each property's own % — the same when the properties share the assumption, as they do when a property joins from an OM; (b) Appendix F.1.3 "Asset Mgmt Fee" describes a different definition — a % of EGI, said to be applied in `cashflow.py` (it is not) and written into the Excel Pro Forma as `−EGI × s_asset_mgmt_fee` — which conflicts with the waterfall's % of distributable cash.
 - The cash flow engine writes `project_irr_levered` / `project_irr_unlevered`; the waterfall no longer overwrites them. `rollup_irr` / `rollup_em` (Underwriting tab, investor export hero, combined sensitivity grid) use `rollup_equity_series`, the same series summed across projects.
 
 **Waterfall loan tiers (same fix).** A loan's interest and principal are paid in the cash flow's debt service, so the waterfall no longer accrues interest on debt modules (it used to, and its debt tiers took that "interest" out of the post-debt-service cash — equity's operating distributions). A debt tier now pays only at sale: the payoff fraction × what the waterfall funded through capital calls.
@@ -5008,8 +5089,8 @@ Each row documents one data point: definition, named range, app-side calc, app-s
 | **Named Range** | `s_combined_irr` (UW Summary), `s_returns_combined_irr` (Investor Returns) |
 | **App Calc/Use** | `app/engines/cashflow.py` computes `combined_irr_pct` via monthly XIRR over the period-level levered NCF; surfaced through `totals.combined_irr_pct`. |
 | **App Notes** | Engine uses monthly XIRR with explicit dates; annualized for display. |
-| **Excel Formula** | `s_returns_combined_irr` (Investor Returns) = `=IFERROR(IRR(r_uw_cf_levered),0)`. `s_combined_irr` (UW Summary, Phase 4 hero-KPI conversion, 2026-05-24) = `=IFERROR(s_returns_combined_irr,0)` — aliases the Returns formula rather than re-computing, so any upstream cash-flow edit ripples to both KPIs through the single underlying `IRR()` call. |
-| **Excel Notes** | Excel `IRR()` assumes evenly-spaced annual periods. Parity with engine's monthly XIRR is ±0.5pp, not exact. IFERROR swallows the no-equity / degenerate-stream case as 0. |
+| **Excel Formula** | `s_combined_irr` (UW Summary) and `s_returns_combined_irr` (Investor Returns) = `=IFERROR(XIRR(r_uw_cf_monthly_levered,r_uw_cf_monthly_dates),<engine value>)`; `s_combined_unlevered_irr` (UW Summary) the same over `r_uw_cf_monthly_unlevered`. The ranges are the monthly block at the foot of Underwriting Cash Flow (Steph 2026-12-21: "monthly, like the site"). |
+| **Excel Notes** | The monthly block is the engine's equity and unlevered series, one row per month, dated a month apart from the engine's XIRR anchor, so the cells equal the site's figures to the basis point. They are engine values, not formulas: an LP edit upstream moves the yearly rows (and EM / WEM / CoC on them) but not the IRRs. IFERROR falls back to the engine's value; an uncomputed scenario gets the engine value alone. Until 12-21 the cell was `IRR(r_uw_cf_levered)` over the yearly row (sale booked up to a year late). |
 | **Refs** | [Levered Cash Flow](#levered-cash-flow), [s_combined_irr](#combined-levered-irr), [s_returns_combined_irr](#combined-levered-irr), [r_uw_cf_levered](#levered-cash-flow) |
 
 ##### Yield on Cost
@@ -5107,8 +5188,8 @@ Each row documents one data point: definition, named range, app-side calc, app-s
 | **Definition** | One indented row per `IncomeStream` rendered directly below the Pro Forma's Gross Revenue total, exposing each stream's annual ramp so the LP can trace any single revenue line back to its Assumptions Block F input. Symmetric to the OpEx per-line breakout — total row left unchanged. |
 | **Named Range** | (cell-only — breakout rows are read-only references, no defined names) |
 | **App Calc/Use** | `_build_uw_proforma` walks `_all_revenue_streams_ordered(ctx)` after writing the Gross Revenue total row and emits one breakout per stream using the slug from `_all_revenue_slugs(ctx)`. |
-| **App Notes** | Y0 left blank (construction-phase revenue is engine-governed via lease-up ramp, not derivable from stabilized inputs). Y1 = the stream's `s_rev_<slug>_y1_monthly` cell × 12. Y2+ = prior-year breakout cell × (1 + per-stream `s_rev_<slug>_escalation_pct`), so rent-controlled and market-rate units can ramp at their own rates rather than the sheet-wide `s_revenue_growth_rate`. |
-| **Excel Formula** | Y1 = `=s_rev_<slug>_y1_monthly*12`; Y2+ = `={col-1}{row}*(1+s_rev_<slug>_escalation_pct)` |
+| **App Notes** | Y0 left blank (closing; no operations). Stabilized Y1 = the stream's `s_rev_<slug>_y1_monthly` cell × 12, grown at its own rate to the project's first stabilized month, as the engine earns it. Y2+ = prior-year breakout cell × (1 + per-stream `s_rev_<slug>_escalation_pct`), so rent-controlled and market-rate units can ramp at their own rates rather than the sheet-wide `s_revenue_growth_rate`. |
+| **Excel Formula** | Y1 = `=s_rev_<slug>_y1_monthly*12*(1+s_rev_<slug>_escalation_pct)^(p<n>_pf_stab_month/12)`; Y2+ = `={col-1}{row}*(1+s_rev_<slug>_escalation_pct)` |
 | **Excel Notes** | Labels start with the ``   •`` indent marker; hint font (italic, muted color) reinforces "transparency, not a primary KPI". Mirror of the OpEx Per-Line Breakout entry below. |
 | **Refs** | [Revenue Y1 Sum (Block F chain seed)](#revenue-y1-sum-block-f-chain-seed), [OpEx Per-Line Breakout (Pro Forma transparency block)](#opex-per-line-breakout-pro-forma-transparency-block) |
 
@@ -5119,8 +5200,8 @@ Each row documents one data point: definition, named range, app-side calc, app-s
 | **Definition** | One indented row per `OperatingExpenseLine` rendered directly below the Pro Forma's Operating Expenses total, exposing each line's annual ramp so the LP can trace any single expense back to its Assumptions Block G input. The total row is left unchanged — these are pure transparency rows, not summed back into anything downstream. |
 | **Named Range** | (cell-only — breakout rows are read-only references, no defined names) |
 | **App Calc/Use** | `_build_uw_proforma` walks `_all_opex_lines_ordered(ctx)` after writing the OpEx total row and emits one breakout per line using the slug from `_all_opex_slugs(ctx)`. |
-| **App Notes** | Y0 left blank (construction-phase OpEx is engine-governed, not derivable from stabilized inputs). Y1 = the line's `s_opex_<slug>_annual` cell. Y2+ = prior-year breakout cell × (1 + per-line `s_opex_<slug>_escalation_pct`), so heterogeneous escalation rates render correctly — each line ramps at its own rate rather than the sheet-wide `s_opex_growth_rate`. |
-| **Excel Formula** | Y1 = `=s_opex_<slug>_annual`; Y2+ = `={col-1}{row}*(1+s_opex_<slug>_escalation_pct)` |
+| **App Notes** | Y0 left blank (closing; no operations). Stabilized Y1 = the line's `s_opex_<slug>_annual` cell grown at its own rate to the project's first stabilized month, as the engine charges it. Y2+ = prior-year breakout cell × (1 + per-line `s_opex_<slug>_escalation_pct`), so heterogeneous escalation rates render correctly — each line ramps at its own rate rather than the sheet-wide `s_opex_growth_rate`. |
+| **Excel Formula** | Y1 = `=s_opex_<slug>_annual*(1+s_opex_<slug>_escalation_pct)^(p<n>_pf_stab_month/12)`; Y2+ = `={col-1}{row}*(1+s_opex_<slug>_escalation_pct)` |
 | **Excel Notes** | Labels start with the ``   •`` indent marker so the LP visually parses them as a sub-list of the Operating Expenses total. Hint font (italic, muted color) reinforces "transparency, not a primary KPI". |
 | **Refs** | [OpEx Y1 Sum (Block G chain seed)](#opex-y1-sum-block-g-chain-seed), [OpEx Annual](#opex-annual) |
 
@@ -5131,9 +5212,20 @@ Each row documents one data point: definition, named range, app-side calc, app-s
 | **Definition** | An expense line charged on income (`per_type = "pct_egi"`) is the percent times that year's EGI, Y1 on; with several projects, each takes its share of EGI by its revenue rows. Deals still carrying the hidden `mgmt_fee_pct` show it as "Property Management (% of income, deal setting)". Negative lines (an OpEx Gap Adjustment) are included; in typed-NOI mode no expense line is, as in the engine. Below OER, "NOI in the app" gives the engine's NOI and "Check: sheet matches the app" reads OK or CHECK. |
 | **Named Range** | `s_opex_<slug>_pct`, `s_opex_deal_mgmt_p<n>_pct` (Assumptions Block G) |
 | **App Calc/Use** | `_share_of_income`, `_hidden_management_rows`, `_write_noi_check`. |
-| **App Notes** | The check runs only in years every project is stabilized all twelve months, within 3%: the sheet grows yearly and the engine monthly, about 1.6% apart at 3% growth. |
+| **App Notes** | "NOI in the app" is on the sheet's stabilized-year basis (each year's priced month × 12; Stabilized Y1 = the app's Stabilized NOI), so on an untouched sheet the two agree to rounding. The check runs only in years every project is still stabilized in that month, within 3% (the slack covers lines the sheet leaves out: the legacy per-deal tax, insurance and cost-per-unit settings, FOLLOWUPS 19 d). |
 | **Excel Formula** | `=s_opex_<slug>_pct*{EGI}`; `=IF(ABS({NOI}-{app})<=0.03*ABS({app}),"OK","CHECK")` |
 | **Refs** | [OpEx Annual](#opex-annual), `s_opex_<slug>_pct` (its own Assumptions input) |
+
+##### Stabilized Year Basis (Underwriting Pro Forma, Steph 2026-12-21)
+
+| Field | Value |
+|---|---|
+| **Definition** | Every Underwriting Pro Forma line is a normal stabilized full year on one basis: column Y0 is the closing (no operations), "Stabilized Y1" the first stabilized year, priced as the engine prices Stabilized NOI (its first stabilized month × 12, rent and costs already grown to that month), and each later column one year on. Stabilized Y1 NOI is the app's Stabilized NOI. The columns run through each project's stabilized and sale months (the last is the year after the sale, the year an exit price is set on), at most 10. |
+| **Named Range** | `p<n>_pf_stab_month` (each project's first stabilized month, months after close), `s_pf_stab_month` (the latest of them), `s_pf_vacancy_pct` (vacancy plus any bad debt and concessions, as the engine's stabilized share of gross) — the "Stabilized year basis" block under the NOI check. |
+| **App Calc/Use** | `_stabilized_periods`, `_stab_year_period`, `_stabilized_annual`, `_stabilized_line_items_by_category`, `_write_stabilized_basis` in `app/exporters/investor_export.py`. |
+| **App Notes** | Revenue and expense lines are formulas grown to the stabilized month (see the per-stream / per-line breakout entries). Vacancy Loss = −Gross × `s_pf_vacancy_pct` ("Vacancy & Credit Loss" when the deal has bad debt or concessions). CapEx Reserve, a typed-in NOI, debt service without loan formulas, the affordable rows and the Revenue / OpEx breakout tables are the engine's priced month × 12. Debt service formulas gate each loan on stabilized year Y ending `12×Y + s_pf_stab_month` months after close. A project that never stabilizes is priced on its last month, as the engine does. Before 12-21 revenue and expenses were a full year but vacancy and reserves the engine's calendar year, so a construction-year deal showed full rent with almost no vacancy. The Pro Forma profile's sheets and the per-project sheets stay on calendar years. |
+| **Excel Formula** | Vacancy: `=-{col}{gross}*s_pf_vacancy_pct`; Debt Service Y: `=IF(s_loan_i_term_months>=(12Y+s_pf_stab_month),s_loan_i_annual_pi,0)+…` |
+| **Refs** | [Percent-of-Income Expense Rows and the NOI Check (Pro Forma, FOLLOWUPS 280)](#percent-of-income-expense-rows-and-the-noi-check-pro-forma-followups-280), [Revenue Per-Stream Breakout (Pro Forma transparency block)](#revenue-per-stream-breakout-pro-forma-transparency-block) |
 
 ##### Affordable Units Adjustment Rows (Pro Forma, FOLLOWUPS 273)
 
@@ -5141,7 +5233,7 @@ Each row documents one data point: definition, named range, app-side calc, app-s
 |---|---|
 | **Definition** | When a project's affordable toggle is on (§5.4), the engine caps the affordable units' rent, removes the exempt share of property tax and books the RAMP water/sewer credit, from the exemption start (often mid-hold). The Pro Forma's revenue and OpEx rows grow from the Assumptions Y1 inputs and cannot see that, so three labelled engine-value rows carry it in, per year: "Less: Affordable Rent Caps (NPLTE)", "Less: Property Tax Exemption (NPLTE)", "Less: RAMP Water/Sewer Credit". |
 | **Named Range** | (cell-only — no defined names) |
-| **App Calc/Use** | `_affordable_adjustments_annual` sums the line items by year (`_period_to_year`): rent caps = −(`adjustments.affordable.net_rent_given_up` + `rent_given_up` × vacancy share), tax = −`adjustments.tax_exempt_amount`, RAMP = the "RAMP Water/Sewer Credit" expense line (negative). Rows appear only when a year is nonzero, so a deal without the feature gets an unchanged sheet. |
+| **App Calc/Use** | `_affordable_adjustments_annual` sums the line items by year (`_period_to_year`; on the Underwriting Pro Forma by stabilized year, each year's priced month × 12): rent caps = −(`adjustments.affordable.net_rent_given_up` + `rent_given_up` × vacancy share), tax = −`adjustments.tax_exempt_amount`, RAMP = the "RAMP Water/Sewer Credit" expense line (negative). Rows appear only when a year is nonzero, so a deal without the feature gets an unchanged sheet. |
 | **App Notes** | The rent-cap row is the rent given up *before* vacancy (the Vacancy Loss row already reads the engine's vacancy on the capped rent) and after bad debt and concessions (which the Pro Forma does not show), so the sheet's EGI and NOI move by exactly the engine's change. The legacy `OperationalInputs.property_tax_annual` scalar is not on the Pro Forma, so its exemption is not either. |
 | **Excel Formula** | Underwriting Pro Forma: the rows sit inside the bullet ranges, so Gross Revenue / Operating Expenses stay `=SUM(...)`. Pro Forma profile: "Gross Revenue (before affordable rent caps)" and "Operating Expenses (before tax exemption)" carry Y0/Y1 engine values with the effect added back and the usual growth chain from Y2; the totals become `={col}{before}+{col}{adjustment}…`. EGI / NOI formulas are unchanged. |
 | **Excel Notes** | The Unit Mix sheet adds an "Affordable (tax exemption)" column (each type's verdict) and an "Affordable units — property tax exemption" notes block per project, whether or not the toggle is on. |

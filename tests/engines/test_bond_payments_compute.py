@@ -16,6 +16,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.engines.cashflow import (
     OID_LABEL_SUFFIX,
+    OIP_LABEL_SUFFIX,
     _custom_ds_factor,
     _loan_start_abs_month,
     compute_cash_flows,
@@ -167,6 +168,83 @@ async def test_price_back_to_par_removes_oid_row(session: AsyncSession) -> None:
     session.expire_all()
     uses = await _uses(session, project_id)
     assert not [u for u in uses if (u.label or "").endswith(OID_LABEL_SUFFIX)]
+
+
+async def _sources_total(session, project_id) -> D:
+    return sum(
+        (D(str(s.amount)) for s in (await session.execute(
+            select(CapitalModuleProject).where(CapitalModuleProject.project_id == project_id)
+        )).scalars().all()),
+        D("0"),
+    )
+
+
+async def test_premium_reduces_what_must_be_raised(session: AsyncSession) -> None:
+    """Sold above face value (FOLLOWUPS 250 leftover 1): the premium is a
+    negative "Original Issue Premium" Use, the bond is sized smaller than at
+    par, and Sources = Uses with the bond at par."""
+    dm_par, _proj_par, bond_par = await _seed(session, payments=_BOND_PAYMENTS, price=None)
+    dm_par_id, bond_par_id = dm_par.id, bond_par.id
+    await compute_cash_flows(dm_par_id, session)
+    await session.commit()
+    session.expire_all()
+    par_at_100 = D(str((await session.get(CapitalModule, bond_par_id)).source["amount"]))
+
+    deal_model, project, bond = await _seed(session, payments=_BOND_PAYMENTS, price=104)
+    deal_id, project_id, bond_id = deal_model.id, project.id, bond.id
+    await compute_cash_flows(deal_id, session)
+    await session.commit()
+    session.expire_all()
+
+    bond = await session.get(CapitalModule, bond_id)
+    par = D(str(bond.source["amount"]))
+    assert D("0") < par < par_at_100, (par, par_at_100)
+
+    uses = await _uses(session, project_id)
+    assert not [u for u in uses if (u.label or "").endswith(OID_LABEL_SUFFIX)]
+    prem = [u for u in uses if (u.label or "").endswith(OIP_LABEL_SUFFIX)]
+    assert len(prem) == 1
+    assert prem[0].source_capital_module_id == bond_id
+    assert abs(D(str(prem[0].amount)) + par * D("0.04")) < D("1"), prem[0].amount
+
+    uses_total = sum((D(str(u.amount)) for u in uses if (u.phase or "") != "exit"), D("0"))
+    src_total = await _sources_total(session, project_id)
+    assert abs(uses_total - src_total) <= D("2"), (uses_total, src_total)
+    # Cash raised: par x 1.04 covers the same costs the at-par bond covered,
+    # less its own finance costs, which scale with par.
+    assert par * D("1.04") < par_at_100
+
+    # Second compute: nothing moves, still one row; back to a discount flips it.
+    await compute_cash_flows(deal_id, session)
+    await session.commit()
+    session.expire_all()
+    bond = await session.get(CapitalModule, bond_id)
+    assert D(str(bond.source["amount"])) == par
+    src = dict(bond.source)
+    src["issue_price_pct"] = 94
+    bond.source = src
+    await session.commit()
+    await compute_cash_flows(deal_id, session)
+    await session.commit()
+    session.expire_all()
+    uses = await _uses(session, project_id)
+    assert not [u for u in uses if (u.label or "").endswith(OIP_LABEL_SUFFIX)]
+    assert len([u for u in uses if (u.label or "").endswith(OID_LABEL_SUFFIX)]) == 1
+
+
+async def test_issue_price_reads_premium_and_caps() -> None:
+    from types import SimpleNamespace
+
+    from app.engines.cashflow import _resolve_oid_rate
+
+    def rate(v):
+        return _resolve_oid_rate(SimpleNamespace(source={"issue_price_pct": v}))
+
+    assert rate(94) == D("0.06")
+    assert rate(104) == D("-0.04")
+    assert rate(100) == D("0")
+    assert rate(None) == D("0")
+    assert rate(151) == D("0")  # past the highest price read: par
 
 
 async def test_default_loan_still_pays_monthly(session: AsyncSession) -> None:

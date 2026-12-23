@@ -34,6 +34,7 @@ import pytest
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
+from app.engines.cashflow import DEBT_SERVICE_LINE_LABEL
 from app.engines.cashflow import compute_cash_flows
 from app.models.capital import CapitalModule, CapitalModuleProject, VehicleType
 from app.models.cashflow import CashFlowLineItem
@@ -136,7 +137,7 @@ async def test_nyc_pact_metro_north_and_ocean_hill_rebuilt_in_the_app(session: A
     first_payment = D("0")
     for name, units, loans in PROPERTIES:
         series = await _seed(session, name, units, loans)
-        ds = series["Debt Service (Stage 1A placeholder)"]
+        ds = series[DEBT_SERVICE_LINE_LABEL]
         interest = sum((D(a) * D(r) / 100 / 12 for _, a, r in loans), D("0"))
         payment = sum((_level_payment(D(a), D(r)) for _, a, r in loans), D("0"))
         # Interest only for five years at the printed rates...

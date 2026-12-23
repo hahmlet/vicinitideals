@@ -1895,6 +1895,28 @@ class LotFacts:
     #: polygon, no front setback, no drawing), which leaves the shape a fact
     #: nobody observed rather than a miss.
     outdoor_square_ft: float | None = None
+    #: The same square measured on the plan the lot shows, after every pass
+    #: that may stand it elsewhere (:func:`flats.ingest.quadfit.kept_checked`,
+    #: FOLLOWUPS 319). Where it is held it alone answers the check: the
+    #: window's proof and ``outdoor_square_ft`` are the first placement's.
+    #: None leaves those to answer.
+    outdoor_square_drawn_ft: float | None = None
+    #: The share, in percent, of the land between the front lot line and the
+    #: front building line that the plan the lot shows paves
+    #: (:func:`flats.fit.kept_plan.yard_paved_pct`, FOLLOWUPS 319), where the
+    #: zone caps it (``parking_front_yard_max_pct``). It is read beside the
+    #: driveway's width against the lot's and the larger is held to the cap: a
+    #: plan turned along the street paves more of that land than its driveway's
+    #: width says. None reads the width alone.
+    front_yard_paved_pct: float | None = None
+    #: The same with every part of the lot between the two lines counted, past
+    #: the ends of the front lot line too, and the drive on to the street: a
+    #: share within the cap whose most is over it is unanswered
+    #: (``tolerated``), never a pass.
+    front_yard_paved_most_pct: float | None = None
+    #: Both, for a corner's street-side yard (``parking_side_street_yard_max_pct``).
+    side_yard_paved_pct: float | None = None
+    side_yard_paved_most_pct: float | None = None
     #: The parking's share of the worst street frontage this plan has, in
     #: percent (:func:`flats.fit.frontage.parking_share_pct`): the stalls and
     #: aisle as wide as they face each street, front, side or rear (Steph
@@ -3220,12 +3242,15 @@ def _checks(
         )
         if across_front and lot.lot_width_ft is None:
             unchecked.append("front_yard_vehicle_share")
-        elif across_front:
-            check(
+        elif across_front or lot.front_yard_paved_most_pct:
+            # The drawn plan's own paving, as feet of the lot's width, where
+            # it was measured (FOLLOWUPS 319): the larger of the two.
+            wide = lot.lot_width_ft or 100.0
+            counted(
                 "front_yard_vehicle_share",
-                across_front,
-                front_share / 100.0 * lot.lot_width_ft,
-                is_maximum=True,
+                *(max(across_front, (pct or 0.0) / 100.0 * wide)
+                  for pct in (lot.front_yard_paved_pct, lot.front_yard_paved_most_pct)),
+                front_share / 100.0 * wide,
             )
     # A drive through a street setback the code bars it from (Portland
     # 33.130.215.B.1.b, FOLLOWUPS 222): held, never passed or failed.
@@ -3249,14 +3274,16 @@ def _checks(
             design, rules, lot.alley, corner=lot.corner, beside=beside
         )
         least, most = lot.street_line_min_ft, lot.street_line_max_ft
-        if not across_side:
+        if not across_side and not lot.side_yard_paved_most_pct:
             pass
         elif least is not None and across_side <= side_share / 100.0 * least:
-            check(
+            # The larger of the drive's width and the kept plan's own paving
+            # there, as the front yard's (FOLLOWUPS 319).
+            counted(
                 "side_street_yard_vehicle_share",
-                across_side,
+                *(max(across_side, (pct or 0.0) / 100.0 * least)
+                  for pct in (lot.side_yard_paved_pct, lot.side_yard_paved_most_pct)),
                 side_share / 100.0 * least,
-                is_maximum=True,
             )
         elif most is not None and across_side > side_share / 100.0 * most:
             check(
@@ -4043,7 +4070,18 @@ def _outdoor_shape(
                 if w > 0 and w * d >= need:
                     shape = min(w, d)
                     best = shape if best is None else max(best, shape)
-        if (best is None or best < side) and lot.outdoor_square_ft is not None:
+        if lot.outdoor_square_drawn_ft is not None:
+            # Measured on the plan the lot shows (FOLLOWUPS 319): the answer.
+            out.append(
+                policy.evaluate(
+                    "open_space_shape",
+                    lot.outdoor_square_drawn_ft,
+                    side,
+                    is_maximum=False,
+                    jurisdiction=where,
+                )
+            )
+        elif (best is None or best < side) and lot.outdoor_square_ft is not None:
             # Not in the window: the square measured on the lot's own ground
             # answers it, both ways. A miss there is a real miss -- the lot
             # less its front yard, the building, its pavement and its overlays

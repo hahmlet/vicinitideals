@@ -46,6 +46,7 @@ import pytest
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
+from app.engines.cashflow import DEBT_SERVICE_LINE_LABEL
 from app.engines.cashflow import OID_LABEL_SUFFIX, compute_cash_flows
 from app.engines.waterfall import compute_waterfall
 from app.models.capital import CapitalModule, CapitalModuleProject, VehicleType
@@ -411,7 +412,7 @@ async def _check(session: AsyncSession, c: Closing) -> None:
 
     i = CONV_RATE / 100 / 12
     conv_pmt = D(c.conventional) * i / (1 - (1 + i) ** (-CONV_YEARS * 12))
-    both = _series("Debt Service (Stage 1A placeholder)")
+    both = _series(DEBT_SERVICE_LINE_LABEL)
     got = [sum((both.get(p, D(0)) - conv_pmt for p in range(12 * k, 12 * k + 12)), D("0")).quantize(CENT)
            for k in range(10)]
     want = _senior_years(c)

@@ -1074,6 +1074,23 @@ private_drives:
     drive the lot abuts is a street for the yards. A doubt.
 
 defaults:
+  # FRONT-YARD PARKING (FOLLOWUPS 322, read 2026-12-22; rulings.yaml
+  # 2026-12-22-front-yard-full-width-silent-codes). 16.76 states no rule on
+  # parking in a front yard. Steph 2026-11-08 keeps it out in a silent code, and
+  # 16.08.010 runs the front yard between the side lot lines to the building's
+  # nearest point. NCR names Eagle Creek Rd alone and keeps its own value.
+  parking_behind_building_lines:
+    value: true
+    cite: "Estacada EMC 16.08.010, Setback, front, between side lot lines to the nearest point of a building; no parking there (Steph 2026-11-08, code silent)"
+    url: https://estacada.municipalcodeonline.com/book/print?type=ordinances&name=Title_16_DEVELOPMENT
+    retrieved: '2026-10-07'
+    quote: "or/clackamas/estacada/16.08/16.08.010.txt#L476-L477"
+  parking_behind_building_lines_street:
+    value: front
+    cite: "the front lot lines only: Estacada EMC 16.08.010, Setback, front, between side lot lines to the nearest point of a building; no parking there (Steph 2026-11-08, code silent)"
+    url: https://estacada.municipalcodeonline.com/book/print?type=ordinances&name=Title_16_DEVELOPMENT
+    retrieved: '2026-10-07'
+    quote: "or/clackamas/estacada/16.08/16.08.010.txt#L476-L477"
   entrance_faces_street:
     value: not_required
     cite: "Estacada EMC 16.16.040 structure and facade design: an entrance facing the street is one item on a design menu, not a requirement; the C-2 (16.32) and CMU (16.37) chapters state no entrance standard (whole-document grep) (FOLLOWUPS 153)"

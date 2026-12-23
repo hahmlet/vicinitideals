@@ -107,7 +107,7 @@ def test_without_the_retry_the_first_placement_misses_the_cap(corpus: RuleSet, m
     # change in the measure, is what reads the lot.
     from flats.ingest import quadfit
 
-    monkeypatch.setattr(quadfit, "_frontage_missed", lambda signed: False)
+    monkeypatch.setattr(quadfit, "_frontage_missed", lambda signed, *verdict: False)
     s = _screen(corpus)
     share = check(s.screening, "parking_frontage_share")
     assert share is not None and share.verdict is Verdict.fails

@@ -298,11 +298,14 @@ def fixes(shape: Shape) -> tuple[Fix, ...] | Unsearched:
 def _least_first(shape: Shape, found: list[Fix]) -> tuple[Fix, ...]:
     # A fix that asks at least as much of every lever as another is never
     # the one a lot holds when the other is not.
-    kept = {
-        f
-        for f in found
-        if not any(g != f and all(a <= b for a, b in zip(g, f)) for g in found)
-    }
+    kept = set()
+    for f in found:
+        aisle, stall, dead_end = f
+        for g in found:
+            if g[0] <= aisle and g[1] <= stall and g[2] <= dead_end and g != f:
+                break
+        else:
+            kept.add(f)
     return tuple(sorted(kept, key=lambda fix: (paving(shape, fix), fix)))
 
 

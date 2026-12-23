@@ -43,6 +43,7 @@ from shapely import affinity
 from shapely.geometry.base import BaseGeometry
 
 from flats.designs.model import Orientation
+from flats.fit.nearest import Asked, box_distance, first_in_each
 from flats.fit.raster import Grid, cells_for
 from flats.fit.rectangle import Fit, Fitter
 from flats.geom.edges import PARALLEL_TOL_DEG
@@ -208,7 +209,13 @@ def _near_tie(d: np.ndarray, res: float) -> np.ndarray:
     if not len(finite):
         return d
     m = float(finite.min())
-    return np.where(d <= m + res + 1e-9, m, d)
+    return np.where(d <= _tied_to(m, res), m, d)
+
+
+def _tied_to(nearest: float, res: float) -> float:
+    """The furthest a window may stand and still tie with one ``nearest``
+    away (:func:`_near_tie`)."""
+    return nearest + res + 1e-9
 
 
 def _pick_near(held: list[tuple], res: float) -> tuple | None:
@@ -236,7 +243,7 @@ def _stood_back(
     """The window :func:`_pick_near` takes from ``nearest`` -- unless the
     steps' room moved it off the nearest window with the steps set aside
     (``yardstick``) to one farther from some street direction (key ``[4]``,
-    :func:`_farthest`, more than a cell beyond the yardstick's) and
+    :meth:`_Windows.far`, more than a cell beyond the yardstick's) and
     ``farthest`` holds the same windows ranked by that farthest distance (a
     corner): then the one from ``farthest``. Sliding 43 ft along the door
     street keeps the nearest street point at nought, so the nearest point
@@ -261,62 +268,7 @@ def _spread(
     if len(groups) < 2:
         return out
     for g in groups:
-        out += _box_distance(x0, y0, x1, y1, g)
-    return out
-
-
-def _farthest(
-    x0: np.ndarray, y0: np.ndarray, x1: np.ndarray, y1: np.ndarray,
-    groups: Sequence[np.ndarray],
-) -> np.ndarray | None:
-    """The boxes' distance to the FARTHEST street direction
-    (:func:`_street_groups`); ``None`` with fewer than two, where the
-    nearest street point is the only street there is.
-
-    A building the steps' room stands back (FOLLOWUPS 213 fd8-fix2) is
-    ranked by this, not by its nearest street point: a corner's maximum
-    front setback is read against each street (``_front_max`` in
-    :mod:`flats.score.screen`), so sliding 43 ft along the door street
-    away from the side street must not outrank stepping 4 ft back from it
-    (fd8c move read F-A, 1S2E16CB  -04300; FOLLOWUPS 221)."""
-    if len(groups) < 2:
-        return None
-    out = np.zeros(len(x0))
-    for g in groups:
-        out = np.maximum(out, _box_distance(x0, y0, x1, y1, g))
-    return out
-
-
-#: Largest box-by-point array :func:`_box_distance` builds at once: what a
-#: processor's cache holds (2,000,000 until 2026-12-21, FOLLOWUPS 289).
-BOX_DISTANCE_BLOCK_CELLS = 1 << 15
-
-
-def _box_distance(
-    x0: np.ndarray, y0: np.ndarray, x1: np.ndarray, y1: np.ndarray, pts: np.ndarray
-) -> np.ndarray:
-    """Distance from each box to the nearest of ``pts`` (0 where one is inside).
-
-    Worked in blocks of boxes so the box-by-point arrays stay under
-    :data:`BOX_DISTANCE_BLOCK_CELLS` elements: the frontmost search hands in
-    every hit on a big lot, and one array for all of them killed a 6.5 acre
-    lot's worker for memory (2S102BD00100, FOLLOWUPS 147). Same answer.
-
-    ``np.hypot`` is slow, so it is asked only of the points whose squared
-    distance is the least, or so near the least (a million millionth, far
-    more than either arithmetic rounds by) that it might be the nearest.
-    """
-    px, py = pts[None, :, 0], pts[None, :, 1]
-    out = np.empty(len(x0), dtype=float)
-    step = max(1, BOX_DISTANCE_BLOCK_CELLS // max(1, len(pts)))
-    for s in range(0, len(x0), step):
-        e = s + step
-        dx = np.maximum(np.maximum(x0[s:e, None] - px, 0.0), px - x1[s:e, None])
-        dy = np.maximum(np.maximum(y0[s:e, None] - py, 0.0), py - y1[s:e, None])
-        square = dx * dx + dy * dy
-        box, near = np.nonzero(square <= square.min(axis=1)[:, None] * (1 + 1e-12))
-        first = np.searchsorted(box, np.arange(len(square)))
-        out[s:e] = np.minimum.reduceat(np.hypot(dx[box, near], dy[box, near]), first)
+        out += box_distance(x0, y0, x1, y1, g)
     return out
 
 
@@ -338,9 +290,9 @@ def _within_ft(
     if limit_ft is not None and len(x0):
         tiles = np.column_stack((np.floor(x0 / NEAR_TILE_FT), np.floor(y0 / NEAR_TILE_FT)))
         _, first, where = np.unique(tiles, axis=0, return_index=True, return_inverse=True)
-        near = _box_distance(x0[first], y0[first], x1[first], y1[first], pts)
+        near = box_distance(x0[first], y0[first], x1[first], y1[first], pts)
         idx = idx[near[where.reshape(-1)] <= limit_ft + NEAR_TILE_FT * math.sqrt(2) + 1e-6]
-    far = _box_distance(x0[idx], y0[idx], x1[idx], y1[idx], pts)
+    far = box_distance(x0[idx], y0[idx], x1[idx], y1[idx], pts)
     if limit_ft is None:
         return idx, far
     keep = far <= limit_ft
@@ -1318,7 +1270,7 @@ def _place(
     parking stands behind, not in front. Without front lines, the
     first window, street at its low end. With ``stairs`` on a lot of two
     street directions or more, "nearest" is the window's distance to the
-    street it stands farthest from (:func:`_farthest`, FOLLOWUPS 221): a
+    street it stands farthest from (:meth:`_Windows.far`, FOLLOWUPS 221): a
     corner plan stood back to keep its steps' room stands back from the
     corner, where it used to slide along one street and away from the
     other past the maximum front setback (1S2E16CB  -04300, fd8c F-A).
@@ -1351,7 +1303,7 @@ def _place(
     behind = tuple(behind)
     setback = tuple(setback)
     # Keys: (rank distance, spread, -court distance, nearest street point,
-    # farthest street direction (:func:`_farthest`; the nearest point on one)).
+    # farthest street direction (:meth:`_Windows.far`; the nearest point on one)).
     bests: list[tuple[float, float, float, float, float, _Placed]] = []
     fallbacks: list[tuple[float, float, float, float, float, _Placed]] = []
     # Windows that keep the steps' room whatever their court does: where the
@@ -1392,58 +1344,40 @@ def _place(
         wx1 = wx0 + w_cells * res
         wy1 = wy0 + d_cells * res
         for low in (True, False):
-            by0, by1 = (wy0, wy0 + deep_b) if low else (wy1 - deep_b, wy1)
             for left in sides:
-                way = ways[(low, left)][hits[:, 0], hits[:, 1]]
-                if not way.any():
+                at = np.nonzero(ways[(low, left)][hits[:, 0], hits[:, 1]])[0]
+                if not len(at):
                     continue
-                court_ft = _box_distance(
-                    *_court_box(
-                        wx0, wy0, wx1, wy1, low=low, left=left, deep_b=deep_b, res=res,
-                        l_cells=l_cells, l_len_ft=l_len_ft,
-                    ),
-                    pts,
+                windows = _Windows(
+                    wx0[at], wy0[at], wx1[at], wy1[at], low=low, left=left, across_b=across_b, deep_b=deep_b,
+                    res=res, pts=pts, gpts=gpts, l_cells=l_cells, l_len_ft=l_len_ft, court=court,
+                    yard=yard_local, behind=behind_local, setback=setback_local, stretch=stretch, segs=segs,
+                    stair_lot=stair_lot, stair_ft=stairs.depth_ft if stairs is not None else 0.0,
                 )
-                bx0, bx1 = (wx0, wx0 + across_b) if left else (wx1 - across_b, wx1)
-                building = np.where(way, _box_distance(bx0, by0, bx1, by1, pts), np.inf)
-                spread = _spread(bx0, by0, bx1, by1, gpts)
-                far = _farthest(bx0, by0, bx1, by1, gpts)
-                stair_bad = _stairs_bad(
-                    bx0, by0, bx1, by1, lot=stair_lot,
-                    depth_ft=stairs.depth_ft if stairs is not None else 0.0,
-                )
-                court_bad = _yard_bad(
-                    wx0, wy0, wy1, low=low, left=left, across_b=across_b, deep_b=deep_b,
-                    court=court, yard=yard_local, behind=behind_local, setback=setback_local,
-                ) | _stretch_bad(
-                    wx0, wy0, wy1, low=low, left=left, across_b=across_b, deep_b=deep_b,
-                    court=court, stretch=stretch, segs=segs,
-                )
-                bad = court_bad | stair_bad
-                kinds = [(bests, bad, building), (fallbacks, None, building)]
+                building = windows.building
+                bad: tuple[Asked, ...] = (windows.court_bad, windows.stair_bad)
+                kinds = [(bests, bad, building), (fallbacks, (), building)]
                 if stair_lot is not None:
-                    kinds.append((roomy, stair_bad, building))
+                    kinds.append((roomy, (windows.stair_bad,), building))
                     # Where the steps push the plan back, the stand-back keeps
                     # every street face near: on a corner it is ranked by the
                     # farthest street direction, not the nearest street point
                     # (FOLLOWUPS 221). ``clear`` is the nearest window the
                     # court allows, steps aside: the yardstick for "pushed".
-                    if far is not None:
-                        standing = np.where(way, far, np.inf)
+                    if len(gpts) >= 2:
+                        standing = windows.far(np.arange(len(at)))
                         kinds.append((bests_far, bad, standing))
-                        kinds.append((roomy_far, stair_bad, standing))
-                        kinds.append((clear, court_bad, building))
+                        kinds.append((roomy_far, (windows.stair_bad,), standing))
+                        kinds.append((clear, (windows.court_bad,), building))
                 for into, skip, dist in kinds:
-                    ranked = dist if skip is None else np.where(skip, np.inf, dist)
-                    ranked = _near_tie(ranked, res)
-                    i = int(np.lexsort((-court_ft, spread, ranked))[0])
-                    if not math.isfinite(float(ranked[i])):
+                    i = windows.nearest(dist, skip)
+                    if i is None:
                         continue
-                    key = (float(dist[i]), float(spread[i]), -float(court_ft[i]))
-                    hit = hits[i]
+                    one = np.array([i])
+                    key = (float(dist[i]), float(windows.spread(one)[0]), -float(windows.court_ft(one)[0]))
+                    hit = hits[at[i]]
                     placed = _Placed(grid, int(hit[0]), int(hit[1]), d_cells, low, left)
-                    far_i = float(building[i]) if far is None else float(far[i])
-                    into.append((*key, float(building[i]), far_i, placed))
+                    into.append((*key, float(building[i]), float(windows.far(one)[0]), placed))
     cell = max((g.res for g in grids), default=0.0)
     best = _stood_back(bests, bests_far, _pick_near(clear, cell), cell)
     # The nearest window at all -- or, where the steps' room is kept, the
@@ -1467,6 +1401,124 @@ def _place(
         best = None
     held = best or fallback
     return None if held is None else held[-1]
+
+
+class _Windows:
+    """The windows of one grid that hold the plan one way round, and what
+    :func:`_place` ranks them by, each worked out only for the windows it is
+    asked of (:class:`flats.fit.nearest.Asked`): thousands hold the plan and
+    a few of them are near enough the street to be chosen between."""
+
+    def __init__(
+        self,
+        wx0: np.ndarray,
+        wy0: np.ndarray,
+        wx1: np.ndarray,
+        wy1: np.ndarray,
+        *,
+        low: bool,
+        left: bool,
+        across_b: float,
+        deep_b: float,
+        res: float,
+        pts: np.ndarray,
+        gpts: Sequence[np.ndarray],
+        l_cells: tuple[int, int] | None,
+        l_len_ft: float,
+        court: _Court | None,
+        yard: np.ndarray,
+        behind: np.ndarray,
+        setback: np.ndarray,
+        stretch: AlleyStretch | None,
+        segs: np.ndarray,
+        stair_lot: BaseGeometry | None,
+        stair_ft: float,
+    ) -> None:
+        n = len(wx0)
+        by0, by1 = (wy0, wy0 + deep_b) if low else (wy1 - deep_b, wy1)
+        bx0, bx1 = (wx0, wx0 + across_b) if left else (wx1 - across_b, wx1)
+        self.res = res
+        #: How far each building stands from the nearest street point.
+        self.building = box_distance(bx0, by0, bx1, by1, pts)
+        #: From each street direction: none asked with fewer than two, where
+        #: the nearest street point is the only street there is.
+        self._each = [
+            Asked(n, lambda at, g=g: box_distance(bx0[at], by0[at], bx1[at], by1[at], g))
+            for g in (gpts if len(gpts) >= 2 else ())
+        ]
+        #: How far each court stands from the nearest street point.
+        self.court_ft = Asked(n, lambda at: box_distance(
+            *_court_box(
+                wx0[at], wy0[at], wx1[at], wy1[at], low=low, left=left, deep_b=deep_b, res=res,
+                l_cells=l_cells, l_len_ft=l_len_ft,
+            ),
+            pts,
+        ))
+        self.stair_bad = Asked(n, lambda at: _stairs_bad(
+            bx0[at], by0[at], bx1[at], by1[at], lot=stair_lot, depth_ft=stair_ft,
+        ), bool)
+        self.court_bad = Asked(n, lambda at: _yard_bad(
+            wx0[at], wy0[at], wy1[at], low=low, left=left, across_b=across_b, deep_b=deep_b,
+            court=court, yard=yard, behind=behind, setback=setback,
+        ) | _stretch_bad(
+            wx0[at], wy0[at], wy1[at], low=low, left=left, across_b=across_b, deep_b=deep_b,
+            court=court, stretch=stretch, segs=segs,
+        ), bool)
+
+    def spread(self, at: np.ndarray) -> np.ndarray:
+        """The buildings' summed distance to each street direction
+        (:func:`_spread`)."""
+        out = np.zeros(len(at))
+        for each in self._each:
+            out += each(at)
+        return out
+
+    def far(self, at: np.ndarray) -> np.ndarray:
+        """The buildings' distance to the FARTHEST street direction
+        (:func:`_street_groups`); to the nearest street point with fewer
+        than two.
+
+        A building the steps' room stands back (FOLLOWUPS 213 fd8-fix2) is
+        ranked by this, not by its nearest street point: a corner's maximum
+        front setback is read against each street (``_front_max`` in
+        :mod:`flats.score.screen`), so sliding 43 ft along the door street
+        away from the side street must not outrank stepping 4 ft back from it
+        (fd8c move read F-A, 1S2E16CB  -04300; FOLLOWUPS 221)."""
+        if not self._each:
+            return self.building[at]
+        out = np.zeros(len(at))
+        for each in self._each:
+            out = np.maximum(out, each(at))
+        return out
+
+    def nearest(self, dist: np.ndarray, skip: Sequence[Asked]) -> int | None:
+        """The window ``dist`` ranks first of those none of ``skip`` rules
+        out: the least, and of the ones that tie with it (:func:`_near_tie`)
+        the least :meth:`spread`, then the furthest court, then the first
+        listed. None where every one is ruled out."""
+        order = np.argsort(dist, kind="stable")
+        kept: list[np.ndarray] = []
+        edge = math.inf
+        start, step = 0, 64
+        while start < len(order):
+            at = order[start:start + step]
+            start, step = start + step, step * 4
+            ended = dist[at[-1]] > edge
+            at = at[dist[at] <= edge]
+            for bad in skip:
+                at = at[~bad(at)]
+            if len(at):
+                if not kept:
+                    edge = _tied_to(float(dist[at[0]]), self.res)
+                    ended = ended or dist[order[min(start, len(order)) - 1]] > edge
+                    at = at[dist[at] <= edge]
+                kept.append(at)
+            if ended:
+                break
+        if not kept:
+            return None
+        at = np.sort(np.concatenate(kept))
+        return int(at[np.lexsort((-self.court_ft(at), self.spread(at)))[0]])
 
 
 #: At most this many windows are kept per grid when the alternatives are
@@ -1570,7 +1622,7 @@ def _options(
                 way = ways[(low, left)][lattice[:, 0], lattice[:, 1]]
                 if not way.any():
                     continue
-                court = _box_distance(
+                court = box_distance(
                     *_court_box(
                         wx0, wy0, wx1, wy1, low=low, left=left, deep_b=deep_b, res=res,
                         l_cells=l_cells, l_len_ft=l_len_ft,
@@ -1578,7 +1630,7 @@ def _options(
                     pts,
                 )
                 bx0, bx1 = (wx0, wx0 + across_b) if left else (wx1 - across_b, wx1)
-                building = _box_distance(bx0, by0, bx1, by1, pts)
+                building = box_distance(bx0, by0, bx1, by1, pts)
                 ok = way & (building < court) & ~_yard_bad(
                     wx0, wy0, wy1, low=low, left=left, across_b=across_b, deep_b=deep_b,
                     court=spec, yard=yard_local, behind=behind_local, setback=setback_local,
@@ -1614,7 +1666,7 @@ def _options(
                     hits = hits[near]
                     wx0, wy0, wx1, wy1 = (a[near] for a in (wx0, wy0, wx1, wy1))
                     bx0, by0, bx1, by1 = (a[near] for a in (bx0, by0, bx1, by1))
-                    court = _box_distance(
+                    court = box_distance(
                         *_court_box(
                             wx0, wy0, wx1, wy1, low=low, left=left and not lane_outside,
                             deep_b=deep_b, res=res, l_cells=l_cells, l_len_ft=l_len_ft,
@@ -1694,44 +1746,52 @@ def _swept(
     out: list[_Placed] = []
     pts = _local(street, grid)
     res = grid.res
-    wx0 = grid.minx + hits[:, 1] * res
-    wy0 = grid.miny + hits[:, 0] * res
-    wx1 = wx0 + w_cells * res
-    wy1 = wy0 + d_cells * res
     for low in (True, False):
-        by0, by1 = (wy0, wy0 + deep_b) if low else (wy1 - deep_b, wy1)
         for left in ((False,) if lane_outside else (True, False)):
-            way = ways[(low, left)][hits[:, 0], hits[:, 1]]
-            if not way.any():
+            here = hits[ways[(low, left)][hits[:, 0], hits[:, 1]]]
+            if not len(here):
                 continue
-            far = _box_distance(
-                *_court_box(
-                    wx0, wy0, wx1, wy1, low=low, left=left, deep_b=deep_b, res=res,
-                    l_cells=l_cells, l_len_ft=l_len_ft,
-                ),
-                pts,
-            )
+            wx0, wy0, wx1, wy1 = _boxes(grid, here, d_cells, w_cells)
+            by0, by1 = (wy0, wy0 + deep_b) if low else (wy1 - deep_b, wy1)
             bx0, bx1 = (wx0, wx0 + across_b) if left else (wx1 - across_b, wx1)
-            building = _box_distance(bx0, by0, bx1, by1, pts)
-            ok = way & (building < far) & ~_yard_bad(
-                wx0, wy0, wy1, low=low, left=left, across_b=across_b, deep_b=deep_b,
-                court=court, yard=yard, behind=behind, setback=setback,
-            ) & ~_stretch_bad(
-                wx0, wy0, wy1, low=low, left=left, across_b=across_b, deep_b=deep_b,
-                court=court, stretch=stretch, segs=segs,
-            ) & ~_stairs_bad(bx0, by0, bx1, by1, lot=stair_lot, depth_ft=stair_ft)
-            if max_front_ft is not None:
-                ok &= building <= max_front_ft
-            idx = np.nonzero(ok)[0]
-            if not len(idx):
-                continue
+            near, building = _within_ft(bx0, by0, bx1, by1, pts, max_front_ft)
             # Nearest the street first, then one per column.
-            idx = idx[np.lexsort((hits[idx, 0], building[idx]))]
-            _, first = np.unique(hits[idx, 1], return_index=True)
-            for i in idx[np.sort(first)]:
-                hit = hits[i]
+            ranked = np.lexsort((here[near, 0], building))
+            near, building = near[ranked], building[ranked]
+            here = here[near]
+            wx0, wy0, wx1, wy1, bx0, by0, bx1, by1 = (
+                a[near] for a in (wx0, wy0, wx1, wy1, bx0, by0, bx1, by1)
+            )
+            tests = (
+                lambda at: ~(building[at] < box_distance(
+                    *_court_box(
+                        wx0[at], wy0[at], wx1[at], wy1[at], low=low, left=left, deep_b=deep_b, res=res,
+                        l_cells=l_cells, l_len_ft=l_len_ft,
+                    ),
+                    pts,
+                )),
+                lambda at: _yard_bad(
+                    wx0[at], wy0[at], wy1[at], low=low, left=left, across_b=across_b, deep_b=deep_b,
+                    court=court, yard=yard, behind=behind, setback=setback,
+                ),
+                lambda at: _stretch_bad(
+                    wx0[at], wy0[at], wy1[at], low=low, left=left, across_b=across_b, deep_b=deep_b,
+                    court=court, stretch=stretch, segs=segs,
+                ),
+                lambda at: _stairs_bad(bx0[at], by0[at], bx1[at], by1[at], lot=stair_lot, depth_ft=stair_ft),
+            )
+            for hit in here[first_in_each(here[:, 1], tests)]:
                 out.append(_Placed(grid, int(hit[0]), int(hit[1]), d_cells, low, left))
     return out
+
+
+def _boxes(
+    grid: Grid, hits: np.ndarray, d_cells: int, w_cells: int
+) -> tuple[np.ndarray, np.ndarray, np.ndarray, np.ndarray]:
+    """The windows ``hits`` (row, column) as boxes in the grid's frame."""
+    x0 = grid.minx + hits[:, 1] * grid.res
+    y0 = grid.miny + hits[:, 0] * grid.res
+    return x0, y0, x0 + w_cells * grid.res, y0 + d_cells * grid.res
 
 
 def draw(
