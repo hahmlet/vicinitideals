@@ -849,7 +849,8 @@ def test_a_street_entrance_stair_never_costs_a_lot_its_colour(monkeypatch) -> No
 
     def answer(colour, tag):
         view = SimpleNamespace(colour=colour, reasons=())
-        return SimpleNamespace(signed=view, screening=view, tag=tag, spare=None)
+        return SimpleNamespace(signed=view, screening=view, tag=tag, spare=None,
+                               lot=SimpleNamespace(plan_parking=None))
 
     def one(lot, design, s, **kw):
         if quadfit._STREET_ENTRANCE_ON.get():
@@ -977,7 +978,8 @@ def test_a_shared_half_foot_is_not_traded_for_a_judgement(green, monkeypatch) ->
     for found, wins in ((flag_plan.Colour.yellow, False), (flag_plan.Colour.green, True)):
         def answer(colour, reasons=()):
             view = SimpleNamespace(colour=colour, reasons=reasons)
-            return SimpleNamespace(signed=view, screening=view, foundation=None, rules=green.rules, spare=None)
+            return SimpleNamespace(signed=view, screening=view, foundation=None, rules=green.rules, spare=None,
+                                   lot=SimpleNamespace(plan_parking=None))
 
         held = answer(flag_plan.Colour.yellow, (fc.STAIR_SHARED,))
         judged = answer(found)

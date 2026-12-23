@@ -260,7 +260,18 @@ from flats.ingest.flatter import (
     _no_worse,
     flatter_checked,
 )
-from flats.ingest import door_spot, each_reading, front_max_place, load_rows, passing_plan, porch, side_drive, stair_slide
+from flats.ingest import (
+    court_spot,
+    door_spot,
+    each_reading,
+    front_max_place,
+    load_rows,
+    passing_plan,
+    pdx_behind,
+    porch,
+    side_drive,
+    stair_slide,
+)
 from flats.ingest.normalize import zone_for
 from flats.ingest.turned import turned_checked
 from flats.ingest.wall_openings import stood_elsewhere, wall_opening_gap, wall_openings_checked
@@ -8716,6 +8727,11 @@ def _front_drives(s: Screened, lot: QuadfitLot, plan: Mapping[str, Any]) -> tupl
     where none is drawn the drive :func:`flats.score.paper.drive_width` asks."""
     from flats.fit.front_drive import corridors
 
+    own = pdx_behind.drives_of(plan)
+    if own is not None:
+        # The court stood behind the building from every street: its one
+        # drive, proven (:mod:`flats.ingest.pdx_behind`).
+        return own
     return corridors(plan, lot.lot_geom, angle_deg=s.fit.angle_deg, **_drive_lines(s, lot))
 
 
@@ -10521,9 +10537,14 @@ def screen_lot(
             roads=roads, terrain=terrain,
         )
 
+    # A plan held only on its court drawn in a front yard is screened again
+    # with other spots tried for it (sizer lead 4, PARKING-COURT-FRONT-YARD).
+    def placed(some: Sequence[Design]) -> list[Screened]:
+        return court_spot.court_spot_checked(lot, some, full(some), again=full)
+
     def whole(some: Sequence[Design]) -> list[Screened]:
         return spared(
-            turned_checked(lot, some, full(some), again=lambda more: spared(full(more)), first=plain)
+            turned_checked(lot, some, placed(some), again=lambda more: spared(placed(more)), first=plain)
         )
 
     # The two-row court (FOLLOWUPS 282) is the whole screen's last try, so it
@@ -10687,7 +10708,8 @@ def _settled_once(
             out.append(p)
             continue
         r = by_key.get(p.design.key)
-        out.append(r if r is not None and _shown_both(r) == _shown_both(p) else _court_held(p))
+        kept = r is not None and (_shown_both(r) == _shown_both(p) or court_spot.opens(p, r))
+        out.append(r if kept else _court_held(p))
     return out, off
 
 
@@ -10807,7 +10829,9 @@ def court_setback_settled(
     and a redraw that would raise a colour (finding 5: 1S2E07DD-06900,
     1S2E15DD-02700) is not taken -- but for a plan YELLOW only on its spot's
     grade whose redraw passes every check (:func:`spot_redrawn`, the rel22
-    move read's finding C: 1S2E15DD-02700 is GREEN on the redrawn spot).
+    move read's finding C: 1S2E15DD-02700 is GREEN on the redrawn spot), and
+    a plan YELLOW only on where its court and drive are drawn, stood at a spot
+    that passes every check (:func:`flats.ingest.court_spot.opens`).
 
     On a corner whose owner may name either street the front (Portland
     33.910, ``or/multnomah/portland/33.910/33.910.030.txt#L543-L544``: "If
@@ -12659,7 +12683,7 @@ def _screen_lot_once(
                 )
             # A lowest-class driveway off a corner lot whose named front is
             # the quieter street comes off the front (Steph 2026-10-05).
-            plan_got = measured_access(got, plan_edges, front)
+            plan_got = pdx_behind.access(got, measured_access(got, plan_edges, front))
             # A street class nobody measured: the driveway is tried off each
             # street and the worse answer kept (FOLLOWUPS 49(c)).
             other_got = unknown_access(got, plan_edges, front)
@@ -12847,11 +12871,25 @@ def _screen_lot_once(
             won, lot, fitter, terrain, rules=rules, policy=policy, relief=relief,
             step_deg=step_deg, roads=roads,
         )
+        # Only on the second screen of a plan held on its court alone
+        # (:func:`flats.ingest.court_spot.court_spot_checked`): the court
+        # stood clear of every front yard where the drawing stands it in one.
+        # The hold is read again at the end, on the drawing finally kept.
+        won = court_spot.court_yard_placed(
+            won, lot, fitter, terrain, rules=rules, policy=policy, relief=relief,
+            step_deg=step_deg, roads=roads,
+        )
         # Only on the second screen of a plan YELLOW on its doors' spot alone
         # (FOLLOWUPS 267, :func:`foundation_checked`): stood where they read
         # clear, if the fit lists such a spot.
         won = passing_plan.spot_checked(
             won, lot, fitter, terrain, rules=rules, policy=policy, relief=relief,
+            step_deg=step_deg, roads=roads,
+        )
+        # Only on the second screen of a Gateway or East Corridor plan YELLOW
+        # on where its parking stands (FOLLOWUPS 312).
+        won = pdx_behind.checked(
+            won, lot, terrain, rules=rules, policy=policy, relief=relief,
             step_deg=step_deg, roads=roads,
         )
         # The drive lane kept off the lot lines that are not streets
@@ -13288,7 +13326,10 @@ def foundation_checked(
         if spare is not None and _colour_rank(answer) < _GREEN_RANK:
             kept = passed(*spare)
             answer = kept if _colour_rank(kept) == _GREEN_RANK else dataclasses.replace(answer, spare=kept)
-        return answer
+        # Gateway and East Corridor: the court behind the building from every
+        # street (FOLLOWUPS 312; :mod:`flats.ingest.pdx_behind`).
+        with reading(rows, street):
+            return pdx_behind.placed(answer, again=again, cap=lambda y: _capped(y, terrain), worse=_worse)
 
     out: list[Screened] = []
     for design, s in zip(designs, got):
