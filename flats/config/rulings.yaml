@@ -11475,3 +11475,22 @@
     stays 2026-11-05-side-yard-parking-silent-codes.
   source: coordinator call 2026-12-23 (lane drive-gap-clackamas-354, FOLLOWUPS 354)
   encoded_in: [flats/config/driveway_lot_line.yaml]
+- id: 2026-12-23-side-yard-only-means-no-passing-plan
+  kind: ruling
+  date: 2026-12-23
+  scope: {}
+  question: >-
+    Steph 2026-11-05: in a code silent on it, a lot that fits ONLY because its
+    drive or parking uses the side yard is YELLOW, "never GREEN on that basis".
+    Is that only a lot with no room for the plan out of the side yard, or also
+    one whose plan out of it has room and then fails another check (its steps,
+    its entrance, its driveway's spacing)?
+  ruling: "COORDINATOR CALL -- also that one: a GREEN needs a plan that passes everything out of the side yard"
+  effect: >-
+    Every GREEN in a silent code is screened once more, the whole way, with
+    the drive and the parking barred from the side yard (or kept to the part
+    the code states). Where no plan passes, the plan shown is kept, YELLOW
+    with SIDE-YARD-PARKING-SILENT. Down only. A yes for one place is one line
+    in flats/config/side_yard_silent.yaml. FOLLOWUPS 362.
+  source: coordinator 2026-12-23 (lane side-yard-only-362, FOLLOWUPS 362), reading 2026-11-05-side-yard-parking-silent-codes
+  encoded_in: [flats/ingest/each_reading.py, flats/config/side_yard_silent.yaml]

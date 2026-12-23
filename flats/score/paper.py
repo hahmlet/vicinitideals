@@ -31,10 +31,12 @@ from __future__ import annotations
 
 import contextlib
 import contextvars
+import functools
 import math
 from collections.abc import Iterator, Sequence
 import dataclasses
 from dataclasses import dataclass, field as _dc_field
+from pathlib import Path
 from typing import TYPE_CHECKING
 
 from flats.designs.model import Design, Orientation, ParkingConfig, Plat
@@ -755,13 +757,39 @@ def side_yard_mode(rules: "ZoneResolution") -> str:
     return mode
 
 
+_SIDE_YARD_REACH = ("none", "lane", "lane_and_court")
+#: The places somebody answered for where the code is silent.
+SIDE_YARD_SILENT = Path(__file__).resolve().parents[1] / "config" / "side_yard_silent.yaml"
+
+
+@functools.lru_cache(maxsize=1)
+def side_yard_answers() -> dict[str, str]:
+    """Layer id to the reach a ruling lets a silent code's side yard have
+    (:data:`SIDE_YARD_SILENT`); a place not named keeps the silence."""
+    import yaml
+
+    out: dict[str, str] = {}
+    for place, body in (yaml.safe_load(SIDE_YARD_SILENT.read_text("utf-8")).get("places") or {}).items():
+        if set(body) != {"reach", "ruling"} or body["reach"] not in _SIDE_YARD_REACH[1:]:
+            raise ValueError(f"{SIDE_YARD_SILENT.name}: {place}: a reach (lane, lane_and_court) and its ruling")
+        out[str(place)] = str(body["reach"])
+    return out
+
+
 def side_yard_stated_mode(rules: "ZoneResolution") -> str:
-    """The allowed reach the code actually states; absent means silence."""
+    """The allowed reach that needs no doubt: what the code states (absent
+    means silence), or what a ruling answered for the place."""
     allowed = side_yard_mode(rules)
-    stated = rules.get("parking_side_yard_stated")
-    if allowed == "none" or stated not in ("lane", "lane_and_court"):
+    if allowed == "none":
         return "none"
-    return min((allowed, stated), key=("none", "lane", "lane_and_court").index)
+    stated = rules.get("parking_side_yard_stated")
+    rank = _SIDE_YARD_REACH.index
+    settled = max(
+        stated if stated in _SIDE_YARD_REACH else "none",
+        side_yard_answers().get(str(getattr(rules, "jurisdiction", "")), "none"),
+        key=rank,
+    )
+    return min((allowed, settled), key=rank)
 
 
 def _side_yard_clearance_ft(rules: "ZoneResolution", *, lane: bool = False) -> float:

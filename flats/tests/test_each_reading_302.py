@@ -69,7 +69,8 @@ def _ask(answer, *, asked=None, **over):
 
     kept = dict(run=run, depths=lambda lot: (), standards=lambda *a: None, same=lambda a, b: a is b,
                 rank_unknown=qf._rank_unknown, boundable=qf._BOUNDABLE,
-                yards=lambda s: {}, yards_held=qf._single_house_held)
+                yards=lambda s: {}, yards_held=qf._single_house_held,
+                side_yard=lambda s: False, run_stated=None, side_yard_held=qf._side_yard_held)
     return er.Screen(**{**kept, **over})
 
 
@@ -317,6 +318,33 @@ def test_a_plan_that_fails_the_stricter_yards_is_held_for_them(green) -> None:
     assert got == [{"setback_rear_ft": 20.0}] * 2
 
 
+def test_a_plan_that_only_stands_in_a_silent_side_yard_is_held(green) -> None:
+    """Never GREEN on that basis (Steph 2026-11-05; FOLLOWUPS 362), whatever
+    the plan out of the side yard fails on: a held spot or a RED cap."""
+    for answer, says in ((_red(green), fc.CHECK), (_held(green, fc.NEAR_FLAG), fc.NEAR_FLAG)):
+        asked = []
+        ask = _ask(None, side_yard=lambda s: True,
+                   run_stated=lambda lot, d: asked.append(bool(d.stairs and d.stairs.spot)) or answer)
+        out = _checked(green.lot, green, ask)
+        assert out.signed.colour is Colour.yellow and out.screening.colour is not Colour.green
+        (flag,) = [f for f in out.signed.flags if f.code == "SIDE-YARD-PARKING-SILENT"]
+        assert says in flag.source
+        assert out.drawing is green.drawing and not out.signed.binds
+        assert out.foundation[er.KEY]["kind"] == "side_yard"
+        # Searched from the start with the side yard barred, then the plan shown.
+        assert asked == [False, True]
+
+
+def test_a_plan_that_passes_out_of_the_side_yard_keeps_its_green(green) -> None:
+    ask = _ask(None, side_yard=lambda s: True, run_stated=lambda lot, d: dataclasses.replace(green, drawing=THERE))
+    assert _checked(green.lot, green, ask) is green
+    # Only a GREEN in a silent code is asked.
+    never = _ask(None, side_yard=lambda s: False)
+    assert _checked(green.lot, green, never) is green
+    red = _red(green)
+    assert _checked(green.lot, red, _ask(None, side_yard=lambda s: True)) is red
+
+
 # --- the screen --------------------------------------------------------------------
 
 
@@ -358,3 +386,23 @@ def test_the_whole_screen_puts_every_green_through_it(monkeypatch) -> None:
     here = s.screened_on
     assert ask.same(ask.standards(here, s.design, {}), s.rules)
     assert ask.depths(s.lot) == tuple(ask.depths(s.lot))
+    # Gresham bars the side yard outright: nothing silent to ask.
+    assert not ask.side_yard(s)
+
+
+def test_the_side_yard_is_barred_for_the_whole_second_screen() -> None:
+    """Every resolution comes back with the side yard barred in a silent code,
+    and as it was where the code speaks."""
+    from flats.ingest import quadfit as qf
+    from flats.score.paper import side_yard_mode
+    from flats.tests.test_historic_lists import _corpus
+
+    corpus = _corpus()
+    barred = qf._StatedSideYard(corpus)
+    for where, zone, was, now in (
+        ("or/clackamas/_unincorporated", "R10", "lane_and_court", "none"),
+        ("or/clackamas/canby", "R-1.5", "lane_and_court", "lane"),
+        ("or/multnomah/portland", "R5", "lane_and_court", "lane_and_court"),
+    ):
+        assert side_yard_mode(corpus.resolve(where, zone, {})) == was
+        assert side_yard_mode(barred.resolve(where, zone, {})) == now
