@@ -1,0 +1,19 @@
+{
+ "county": "Deschutes",
+ "url": "https://maps.deschutes.org/arcgis/rest/services/Dial2_Taxlots/MapServer/0/query",
+ "printed": "17-12-29DC-04501",
+ "where": "Taxlot_Assessor_Account.TAXLOT IN ('171229DC04501')",
+ "checked": "2026-12-22",
+ "note": "Recorded from the county's public query endpoint; trimmed to the fields asked.",
+ "response": {
+  "features": [
+   {
+    "attributes": {
+     "Taxlot_Assessor_Account.Address": "1555 NW WALL ST",
+     "Taxlot_Assessor_Account.City": "BEND",
+     "Taxlot_Assessor_Account.Zip": "97703"
+    }
+   }
+  ]
+ }
+}

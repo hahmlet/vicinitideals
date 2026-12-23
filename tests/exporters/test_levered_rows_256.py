@@ -22,7 +22,7 @@ from app.engines.underwriting_rollup import (
     load_equity_inputs,
     unlevered_by_period,
 )
-from app.exporters.investor_export import _by_year, export_investor_workbook
+from app.exporters.investor_export import _by_year, _load_all, export_investor_workbook
 from app.models.cashflow import CashFlow, CashFlowLineItem, OperationalOutputs
 from tests.engines.test_levered_returns import _seed
 from tests.exporters._parity_helpers import monthly_xirr
@@ -103,13 +103,19 @@ async def test_equity_parts_and_simulated_sale(session: AsyncSession) -> None:
 
 async def test_export_levered_rows_are_the_equity_series(session: AsyncSession) -> None:
     dm_id, _loan_id = await _seed(session)
-    inp = await load_equity_inputs(dm_id, session)
-    equity_annual = _by_year(equity_by_period(inp))
     out = (
         await session.execute(
             select(OperationalOutputs).where(OperationalOutputs.scenario_id == dm_id)
         )
     ).scalar_one()
+    # The seed runs the waterfall, which rewrites the stored Equity Required;
+    # the export prices the series the site's Levered IRR is priced on
+    # (Equity Required as the cash flow compute set it, FOLLOWUPS 19).
+    inp = (await _load_all(session, dm_id))["equity_inputs"]
+    series = equity_by_period(inp)
+    assert abs(_compute_xirr([series[p] for p in sorted(series)])
+               - D(str(out.project_irr_levered))) < D("0.0001")
+    equity_annual = _by_year(series)
     ncf_annual = _by_year({
         r.period: D(str(r.net_cash_flow))
         for r in (
@@ -132,22 +138,25 @@ async def test_export_levered_rows_are_the_equity_series(session: AsyncSession) 
 
     lev_formula = ws.cell(row=_row(ws, "Levered Cash Flow"), column=years[0]).value
     assert isinstance(lev_formula, str) and lev_formula.startswith("=")
+    differs = False
     for year, col in years.items():
         levered = (val("NOI", col) + val("Capital Events (acq + exit)", col)
                    + val("Loan & Grant Draws", col) - val("Debt Service", col))
         assert abs(levered - equity_annual.get(year, D(0))) < D("1"), year
+        differs = differs or abs(levered - ncf_annual.get(year, D(0))) > D("1")
+    # The loan goes in at close and is repaid at the sale (year 31).
+    assert differs, "the levered row must not be NCF on a leveraged deal"
 
     # Per-year matrix on Underwriting Summary.
     ws = wb["Underwriting Summary"]
     lev_row = _row(ws, "Levered Cash Flow")
     years = _years(ws, _row(ws, "Metric"))
     assert years and min(years) == 1
-    differs = False
+    # Years 1-10 here: no loan money moves in them, so they equal NCF; the
+    # "if exit at Y" IRRs below repay the loan and so are not NCF's.
     for year, col in years.items():
         cell = D(str(ws.cell(row=lev_row, column=col).value))
         assert abs(cell - equity_annual[year]) < D("0.01"), year
-        differs = differs or abs(cell - ncf_annual[year]) > D("1")
-    assert differs, "the matrix's levered row must not be NCF on a leveraged deal"
 
     irr_row = _row(ws, "Levered IRR (if exit at Y)")
     last = max(years)
@@ -170,7 +179,8 @@ async def test_export_levered_rows_are_the_equity_series(session: AsyncSession) 
     sim = equity_by_period(inp, exit_period=end, sales={pid: sale})
     expected = _compute_xirr([sim[p] for p in sorted(sim)]) / 100
     got = D(str(ws.cell(row=irr_row, column=years[last]).value))
-    assert abs(got - expected) < D("0.0000001"), (got, expected)
+    # The cell holds the IRR to 6 places.
+    assert abs(got - expected) <= D("0.0000005"), (got, expected)
 
     # Combined Unlevered IRR = the engine's unlevered IRR (single project, no
     # refi): XIRR over the monthly unlevered column, as on the site.

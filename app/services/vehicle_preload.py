@@ -87,6 +87,10 @@ async def preload_equity_modules(
 
     # Wire both modules to the project via junction rows so the engine loads them
     # and the S&U panel shows $0 (not stale JSONB amounts from prior states).
+    # The row's "sized by the app" follows the module's own: the engine reads
+    # it off the junction (cashflow._apply_junction_overlay_inplace), so a
+    # False here turned the GP Equity's auto-size off on the first Calculate
+    # and nothing filled what an LTV-capped loan left (Sources < Uses).
     if project_id is not None:
         for mod in (lp_module, gp_module):
             session.add(CapitalModuleProject(
@@ -95,7 +99,7 @@ async def preload_equity_modules(
                 amount=Decimal("0"),
                 active_from="acquisition",
                 active_to="exit",
-                auto_size=False,
+                auto_size=bool((mod.source or {}).get("auto_size")),
             ))
 
     return [gp_module, lp_module]
