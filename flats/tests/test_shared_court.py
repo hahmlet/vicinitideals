@@ -194,6 +194,11 @@ def test_the_committed_plats_are_all_dated_since_or_undatable() -> None:
     assert {"PN2006-089", "PL1284-066-067"} <= set(surveys["plat"])
 
 
+def test_a_condominium_plat_is_not_a_land_division() -> None:
+    # Its drive lies in no tract, so only subdivisions and partitions are pulled.
+    assert set(plats.SURVEY_LAYERS) == {"subdivision", "partition"}
+
+
 def test_the_quotes_say_what_the_readings_say() -> None:
     store = ProvenanceStore()
     said = {k: " ".join(store.quote(v).split()) for k, v in PLACE.quotes.items()}
@@ -202,5 +207,6 @@ def test_the_quotes_say_what_the_readings_say() -> None:
     assert "They must be in a tract" in said["in_a_tract"]
     assert "A shared court must be a dead-end street" in said["still_in_a_tract"]
     assert "must be in a tract" in said["still_in_a_tract"]
+    assert "not dedicated or deeded to the public will be in a tract" in said["private_way_in_a_tract"]
     assert "created and designated as part of a land division" in said["tract"]
     assert "the front lot line is the shortest of the lot lines that abut a street" in said["front_line"]

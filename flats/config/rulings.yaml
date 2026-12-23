@@ -11119,11 +11119,14 @@
     Ordinance 179845 brought the shared court into the code as "a new
     definition" (amended/ord179845.txt#L2364) and required each to be in a
     tract (#L2345-L2349); only a land division makes a tract
-    (33.910/33.910.030.txt#L1047). The ordinance names no court built before
-    it: its examples were condominiums (#L2366-L2368). An older private
-    street is therefore read as an ordinary private street, whatever it is
-    paved with. What this could miss: a court approved by appeal before 2006,
-    or an older private street repaved as one without a new plat.
+    (33.910/33.910.030.txt#L1047). The code says the same today: a street not
+    given to the public "will be in a tract" (33.910/33.910.030.txt#L846-L850)
+    and no easement exception reaches a court (33.654.txt#L516-L549). So a
+    private road with no such plat is either older than the shared court or
+    was built without a land division, as a condominium's drive is, and both
+    are read as ordinary private streets, whatever they are paved with. What
+    this could miss: a court approved by appeal before 2006, or an older
+    private street repaved as one without a new plat.
   effect: >-
     pdx_shared_court_front is answered False where no plat of the county
     surveyor's map numbered 2006 or later (partitions) or in a book after 1270

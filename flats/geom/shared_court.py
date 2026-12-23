@@ -8,8 +8,9 @@ quotes):
 
 * :data:`NO_NEW_PLAT` -- no land division recorded since the shared court was
   written into the code reaches the ground within :data:`BESIDE_FT` of any of
-  the lot's private street lines. A court lies in a tract, a land division
-  makes the tract, so the way is older than the concept.
+  the lot's private street lines. A court lies in a tract and a land division
+  makes the tract, so the way is older than the concept or, like a
+  condominium's drive, lies in no tract at all.
 * :data:`PUBLIC_FRONT` -- the lot is a plain corner of one public street line
   and one private one, and the public line is the shorter: the code's front lot
   line is the shortest street line. The private line counts only for the length
@@ -68,7 +69,16 @@ class Place:
     quotes: Mapping[str, str]
 
 
-QUOTES = ("effective", "new_concept", "in_a_tract", "still_in_a_tract", "tract", "court", "front_line")
+QUOTES = (
+    "effective",
+    "new_concept",
+    "in_a_tract",
+    "still_in_a_tract",
+    "private_way_in_a_tract",
+    "tract",
+    "court",
+    "front_line",
+)
 
 
 @functools.lru_cache(maxsize=2)
