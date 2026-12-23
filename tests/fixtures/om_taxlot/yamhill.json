@@ -1,0 +1,19 @@
+{
+ "county": "Yamhill",
+ "url": "https://services6.arcgis.com/toubSXwoan3LMhOW/arcgis/rest/services/AT_Taxlots/FeatureServer/1/query",
+ "printed": "R4421AC 02111",
+ "where": "maptaxlot IN ('R4421AC 02111')",
+ "checked": "2026-12-22",
+ "note": "Recorded from the county's public query endpoint; trimmed to the fields asked.",
+ "response": {
+  "features": [
+   {
+    "attributes": {
+     "situs1": "1440 NE 3RD ST",
+     "situscity": "MCMINNVILLE",
+     "situszip": "97128"
+    }
+   }
+  ]
+ }
+}

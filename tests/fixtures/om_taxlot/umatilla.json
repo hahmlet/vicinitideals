@@ -1,0 +1,23 @@
+{
+ "county": "Umatilla",
+ "url": "https://services3.arcgis.com/tNPgIZWOB0Efvm0g/arcgis/rest/services/Tax_Lots/FeatureServer/0/query",
+ "printed": "2N3202DC02001",
+ "where": "TLID IN ('2N3202DC02001')",
+ "checked": "2026-12-22",
+ "note": "Recorded from the county's public query endpoint; trimmed to the fields asked.",
+ "response": {
+  "features": [
+   {
+    "attributes": {
+     "SITUS_HOUS": 22,
+     "SITUS_PRE_": "SE",
+     "SITUS_STRE": "10TH",
+     "SITUS_ST_1": "ST",
+     "SITUS_DIRE": null,
+     "SITUS_CITY": "PENDLETON",
+     "SITUS_ZIP": 97801
+    }
+   }
+  ]
+ }
+}
