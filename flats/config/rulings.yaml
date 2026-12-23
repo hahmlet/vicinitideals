@@ -11103,3 +11103,41 @@
     - flats/config/jurisdictions/or/clackamas/west-linn.yaml
     - flats/config/jurisdictions/or/clackamas/estacada.yaml
     - flats/config/jurisdictions/or/clackamas/gladstone.yaml
+- id: 2026-12-23-strip-between-lot-and-street
+  kind: ruling
+  date: 2026-12-23
+  scope: {}
+  question: >-
+    A strip of land about a foot wide, a tax lot of its own in another owner's
+    name, lies between the lot and the street. Does the lot front that street?
+  ruling: >-
+    COORDINATOR CALL 2026-12-23, not a Steph ruling; the question is queued for
+    Steph, who may overrule. No. The line along the strip is not a street line:
+    the lot is measured with whatever other street lines it has, and a lot with
+    none left is held YELLOW, not RED, because the strip's owner can let the lot
+    across. Nearly all of these are the reserve strips and street plugs a
+    subdivider deeded to the city or county so that it controls access:
+    "prevents the abutting property owner from using the street for access"
+    (Oregon City 17.zoning.txt#L2866-L2873); "has not been dedicated to public
+    use" (Tualatin 31/31.060.txt#L121; Beaverton bdc.90.definitions.txt#L2165);
+    no driveway across one (Molalla pwds.2020.2.streets.txt#L764; Beaverton
+    edm.210.21.driveways.txt#L40; Wilsonville pws.201.2.23.txt#L9); on a
+    double-frontage lot the line behind one is the rear line (Gresham
+    3/3.0103.txt#L603-L604). Portland's code does not name them; its street lot
+    line is one that "abuts a street" (33.910.030.txt#L559-L560), and the lot
+    abuts the strip. A strip the record shows is street itself (dedicated, or
+    ground a road runs over) stays looked through, and so does one the lot's
+    own owner holds.
+  effect: >-
+    quadfit s4 cuts a street line where another owner's parcel covers a quarter
+    of a foot or more of the two feet outside it (s4_edges._strip_mid), except
+    the strips flats/config/street_strips.csv reads as street and the last few
+    feet of a wide neighbour's tapering corner. The affected
+    lots of the scan in use are read again alone
+    (flats/config/strip_lines.jsonl), the county-wide s4 file unchanged.
+  source: coordinator call 2026-12-23 (lane strip-331, FOLLOWUPS 331)
+  encoded_in:
+    - Lot Analysis/quadfit/s4_edges.py
+    - flats/ingest/strip_lines.py
+    - flats/config/strip_lines.jsonl
+    - flats/config/street_strips.csv

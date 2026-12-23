@@ -271,6 +271,7 @@ from flats.ingest import (
     porch,
     side_drive,
     stair_slide,
+    strip_lines,
 )
 from flats.ingest.normalize import zone_for
 from flats.ingest.turned import turned_checked
@@ -3717,7 +3718,8 @@ def lot_from_row(
         private_drive_lines_ft=drive_lines_ft(row) or private_drive_lines_ft(edges),
         # A street line only a drive makes, with no reading of the lot
         # without it to screen, or none with a street left (FOLLOWUPS 4).
-        street_unconfirmed=unconfirmed,
+        # Every street line behind another owner's strip: as doubtful a street.
+        street_unconfirmed=unconfirmed or _is_true(row.get(strip_lines.NO_STREET)),
         # The private road is the only street, its right of use assumed
         # (Steph 2026-12-05): a note for the title report.
         road_right_assumed=right_assumed,
@@ -5209,7 +5211,8 @@ def iter_rows(
     # s4's ``wkb`` is the taxlot, s5o's the envelope: the lot's is renamed.
     lot_wkb = ["wkb"] if "wkb" in have4 else []
     left = pd.read_parquet(s4, columns=[c for c in S4_COLUMNS if c in have4] + lot_wkb)
-    left = left.rename(columns={"wkb": "lot_wkb"})
+    # A street line another owner's strip cuts off is not one (FOLLOWUPS 331).
+    left = strip_lines.apply(left).rename(columns={"wkb": "lot_wkb"})
     right = pd.read_parquet(s5o, columns=[c for c in S5O_COLUMNS if c in have5])
     frame = left.merge(right, on="TLID", how="left")
     if transit is not None:

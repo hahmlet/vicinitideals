@@ -215,7 +215,7 @@ types:
     approved_on: null
     raised_from: [NO_FRONTAGE]
   ACCESS-STREET-UNCONFIRMED:
-    description: "A street line on this lot is only a private drive the lot may not abut"
+    description: "A street line on this lot is only a private drive the lot may not abut, or every street line lies behind a strip of land another owner holds (flats/config/strip_lines.jsonl)"
     kind: categorical
     risk: possible
     severity: 5
