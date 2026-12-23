@@ -98,6 +98,14 @@ async def test_cash_flow_page_debt_matches_sources_and_uses(
     amounts = await _debt_amounts(session, model_id)
     assert sum(amounts.values()) == STACK_DEBT
 
+    # The bond tax check counts all 35 homes of the rent roll, two of whose
+    # unit types appear twice under one name (it read 24).
+    senior = (await session.execute(select(CapitalModule).where(
+        CapitalModule.scenario_id == model_id,
+        CapitalModule.label == "Senior bonds (credit enhanced)"))).scalar_one()
+    props = senior.source["tax_check_result"]["properties"]
+    assert [p["units"] for p in props] == [35]
+
     page = await client.get(f"/models/{model_id}/builder?module=cashflow&project={project_id}")
     assert page.status_code == 200
     assert "$63,944,844" not in page.text

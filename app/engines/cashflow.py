@@ -9186,11 +9186,25 @@ async def _affordable_overlay(
 
     types: list = []
     stream_units: dict[str, int] = {}
+    # Each unit-mix row takes its own rent line. Rows can share a name (an
+    # OM's two "Studio 1 Bath" lines at different rents), and each has its
+    # own "{label} Rent" stream: a row takes a same-named stream no other row
+    # has taken, the one with its own home count first. Only when every
+    # same-named stream is taken do rows share one (a single rent line
+    # written for several rows). Matching by name alone gave both rows the
+    # first stream and capped each at its count: 35 homes read as 24.
+    claimed: set = set()
     for idx, row in enumerate(rows):
         beds, source = _aff_beds_for(row)
-        stream = next((s for s in rent_streams
-                       if _aff_stream_matches_row(s.label, str(row.get("label") or ""))), None)
         count = int(_num(row.get("unit_count")))
+        named = [s for s in rent_streams
+                 if _aff_stream_matches_row(s.label, str(row.get("label") or ""))]
+        free = [s for s in named if id(s) not in claimed]
+        stream = (next((s for s in free if int(s.unit_count or 0) == count), None)
+                  or next(iter(free), None)
+                  or next(iter(named), None))
+        if stream is not None:
+            claimed.add(id(stream))
         rent = vacancy = ZERO
         s_units = 0
         if stream is not None:
