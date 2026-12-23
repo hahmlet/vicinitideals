@@ -352,6 +352,7 @@ from flats.score.paper import (
     side_column,
     side_column_across,
     side_yard_mode,
+    side_yard_stated_mode,
     side_court,
     side_yard_court_overlap_ft,
     side_yard_lane_overlap_ft,
@@ -401,6 +402,7 @@ from flats.score.screen import (
     NAMED_FRONT,
     COURT_SHAPED,
     PARKING_SETBACK_DOUBT,
+    SIDE_YARD_PARKING_SILENT,
     SIGHT_CORNER_ENGINEER,
     STEEP_GROUND,
     STREET_LINE_LIMITED_WAY,
@@ -11099,6 +11101,13 @@ def screen_lot(
     got = [form_carried(a, b) for a, b in zip(first, got, strict=True)]
     settled = [front_max_held(planner_tie_noted(lot, s)) for s in got]
 
+    def stated(here: QuadfitLot, design: Design) -> Screened:
+        (one,) = screen_lot(
+            here, [design], rules=_StatedSideYard(rules),  # type: ignore[arg-type]
+            policy=policy, relief=relief, step_deg=step_deg, roads=roads, terrain=terrain,
+        )
+        return one
+
     def alone(here: QuadfitLot, design: Design, yards: Mapping[str, float] | None = None) -> Screened:
         (one,) = screen_lot(
             here, [design], rules=_Raised(rules, yards) if yards else rules,  # type: ignore[arg-type]
@@ -11125,6 +11134,8 @@ def screen_lot(
         run=alone, depths=depths, standards=standards, same=_same_numbers,
         rank_unknown=_rank_unknown, boundable=_BOUNDABLE,
         yards=lambda s: setback_doubts(s.rules), yards_held=_single_house_held,
+        side_yard=_in_silent_side_yard,
+        run_stated=stated, side_yard_held=_side_yard_held,
     ))
     # Last, on the plan the row shows: every step above may stand it elsewhere
     # (FOLLOWUPS 349). A step added later goes above this line.
@@ -15443,6 +15454,74 @@ def _single_house_held(s: Screened, alt: Screened) -> Screened:
         flags = x.flags
         if not any(f.code == flag.code for f in flags):
             flags = (*flags, flag)
+        return dataclasses.replace(x, triage=triage, reasons=reasons, flags=flags)
+
+    return dataclasses.replace(s, screening=ask(s.screening), signed=ask(s.signed))
+
+
+class _StatedSideYard:
+    """``rules`` with the drive's and the parking's reach into a side yard cut
+    to what the code states (:func:`flats.score.paper.side_yard_stated_mode`),
+    for :mod:`flats.ingest.each_reading`'s second screen: every resolution the
+    screen asks for on the way comes back with it."""
+
+    def __init__(self, rules: RuleSet) -> None:
+        self._rules = rules
+
+    def resolve(self, *args: Any, **kwargs: Any) -> ZoneResolution:
+        got = self._rules.resolve(*args, **kwargs)
+        mode = side_yard_stated_mode(got)
+        return got if side_yard_mode(got) == mode else screen_mod._with_side_yard_mode(got, mode)
+
+    def __getattr__(self, name: str) -> Any:
+        return getattr(self._rules, name)
+
+
+def _in_silent_side_yard(s: Screened) -> bool:
+    """Whether the plan ``s`` shows may stand its drive or its parking in a
+    side yard past what the code states: True unless the code states all it
+    was let use, or the lane, the court and every way the drive could run out
+    to the street (:func:`_run_out`) are drawn the whole side setback off each
+    side line. Such a plan passed every check where it stands and owes the
+    side yard nothing. Anything not drawn or not stated is asked."""
+    from shapely.geometry import LineString
+
+    stated = side_yard_stated_mode(s.rules)
+    if side_yard_mode(s.rules) == stated:
+        return False
+    plan, edges = s.drawing or {}, s.lot.edges
+    side = _number(s.rules, "setback_side_ft")
+    court = _ring_poly(plan.get("court"))
+    if not plan.get("fits") or court is None or edges is None or side is None:
+        return True
+    if s.rules.get("setback_side_total_ft") is not None:
+        return True  # which of the two yards is the wide one is not drawn
+    parts = [court]
+    if stated == "none":
+        lane, runs = _ring_poly(plan.get("lane")), _run_out(s, plan, route=True)
+        if not runs:
+            return True
+        parts += [*runs, *([lane] if lane is not None else [])]
+    lines = [LineString(((e.x1, e.y1), (e.x2, e.y2))) for e in edges.edges if e.cls is EdgeClass.side]
+    return any(p.distance(line) + DRIVEWAY_GAP_TOL_FT < side for p in parts for line in lines)
+
+
+def _side_yard_held(s: Screened, alt: Screened) -> Screened:
+    """``s`` held YELLOW: ``alt``, the design kept out of the side yard its
+    code is silent on, finds no plan that passes (Steph 2026-11-05, rulings.yaml
+    ``2026-11-05-side-yard-parking-silent-codes``; FOLLOWUPS 362)."""
+    missed = sorted({b.check for b in alt.signed.binds}) or sorted(
+        {f.code for f in alt.signed.flags if flag_plan.severity_of(f) >= flag_plan.colour_rules().yellow_at_severity}
+    )
+    where = f"kept out of the side yard the plan is {alt.signed.colour.value.upper()}: {', '.join(missed)}"
+    (flag,) = screen_mod._flagged(
+        s.rules, s.design, [("SIDE-YARD-PARKING-SILENT", SIDE_YARD_PARKING_SILENT, {"source": where})]
+    )
+
+    def ask(x: Screening) -> Screening:
+        reasons = x.reasons if SIDE_YARD_PARKING_SILENT in x.reasons else (*x.reasons, SIDE_YARD_PARKING_SILENT)
+        triage = Triage.yellow if x.triage is Triage.green else x.triage
+        flags = x.flags if any(f.code == flag.code for f in x.flags) else (*x.flags, flag)
         return dataclasses.replace(x, triage=triage, reasons=reasons, flags=flags)
 
     return dataclasses.replace(s, screening=ask(s.screening), signed=ask(s.signed))
