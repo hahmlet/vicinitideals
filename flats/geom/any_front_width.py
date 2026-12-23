@@ -14,8 +14,8 @@ each, the width is taken by the place's own definition, which
 ``flats/config/any_front_width.yaml`` names and cites:
 
 * ``rectangle``: the widest rectangle standing on the front setback line, to
-  the place's depth or the lot's far edge if nearer, at every front setback the
-  zone states (:mod:`flats.geom.width_rectangle`).
+  the place's depth or the lot's far edge if nearer, behind this front and not
+  on another arm of the lot, at every front setback the zone states (:mod:`flats.geom.width_rectangle`).
 * ``midpoints``: between the midpoints of opposite side lot lines. Where the
   shape has several, any left line and any right line facing it may be "the"
   pair, so the narrowest pair counts, and the most slanted of the long side
@@ -43,9 +43,9 @@ from flats.geom.width_rectangle import (
     PLACES,
     Run,
     _bearing,
+    _clear_stretches,
     _length,
     _local,
-    _longest_clear,
     _turn,
 )
 
@@ -157,9 +157,10 @@ def fronts(edges: Sequence[Any]) -> list[tuple[Run, frozenset[int]]]:
     return out
 
 
-def _frame(lot: Any, run: Run) -> Any | None:
-    """The lot in the line's own frame, or None where it stands on neither
-    side of the line (or on both)."""
+def _frame(lot: Any, run: Run) -> tuple[Any, float] | None:
+    """The lot in the line's own frame and how far the line bows off its
+    chord, or None where the lot stands on neither side of the line (or on
+    both)."""
     (ax, ay), (bx, by) = run.points[0], run.points[-1]
     length = _length(run)
     if length <= 0:
@@ -169,19 +170,42 @@ def _frame(lot: Any, run: Run) -> Any | None:
         default=0.0,
     )
     got = _local(lot, run.points[0], run.points[-1], reach_ft=bow + OFF_LINE_FT)
-    return got[0] if got is not None else None
+    return (got[0], bow) if got is not None else None
+
+
+def _behind(local: Any, length: float, bow: float, s: float) -> tuple[float, float] | None:
+    """The ends of the setback line of this front: where the ground between
+    the front and ``s`` ft behind it reaches that line. Ground at the same
+    depth on another arm of the lot is not behind this front."""
+    from shapely.geometry import box
+
+    umin, _, umax, _ = local.bounds
+    near = bow + OFF_LINE_FT
+    yard = local.intersection(box(umin - 1.0, -near, umax + 1.0, s))
+    at_front = box(0.0, -near, length, near)
+    parts = [g for g in getattr(yard, "geoms", [yard]) if g.area > 0]
+    own = max(parts, key=lambda g: g.intersection(at_front).area, default=None)
+    if own is None or own.intersection(at_front).area <= 0:
+        return None
+    line = own.intersection(box(umin - 1.0, s - 0.1, umax + 1.0, s))
+    return (line.bounds[0], line.bounds[2]) if not line.is_empty else None
 
 
 def rectangle_ft(lot: Any, run: Run, setback_ft: float, depth_ft: float) -> float:
     """The widest rectangle on ``run``'s setback line, ``depth_ft`` deep or to
     the lot's far edge if nearer; 0 where the line cannot be measured from."""
-    local = _frame(lot, run)
-    if local is None:
-        return 0.0
+    got = _frame(lot, run)
     s = setback_ft + run.dedication_ft
+    if got is None or s <= 0:
+        return 0.0
+    local, bow = got
     umin, _, umax, vmax = local.bounds
     deep = min(depth_ft, vmax - s)
-    return _longest_clear(local, umin - 1.0, umax + 1.0, s, s + deep) if deep > 0 else 0.0
+    ends = _behind(local, _length(run), bow, s) if deep > 0 else None
+    if ends is None:
+        return 0.0
+    stretches = _clear_stretches(local, umin - 1.0, umax + 1.0, s, s + deep)
+    return max((b - a for a, b in stretches if b > ends[0] and a < ends[1]), default=0.0)
 
 
 def _slant(tilts: Iterable[tuple[float, float]]) -> float:

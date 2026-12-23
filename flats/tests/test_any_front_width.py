@@ -81,6 +81,14 @@ def test_a_pole_to_a_second_street_keeps_the_lot_held(zone: str) -> None:
     assert got <= 20.1
 
 
+def test_a_rectangle_on_another_arm_is_not_behind_the_front() -> None:
+    """A 14 ft pole beside a wide arm that reaches the same depth
+    (1N1E02CB -01900): from the pole's end the width is the pole's."""
+    pts = [(0, 0), (100, 0), (100, 100), (150, 100), (150, 0), (164, 0), (164, 200), (0, 200)]
+    got = least(pts, [F, S, S, S, F, S, R, S])["lot_width_ft"]
+    assert got == pytest.approx(14.0, abs=0.1)
+
+
 def test_a_gentle_curve_is_one_front_and_a_sweeping_one_is_tried_in_pieces() -> None:
     gentle = ring([(0, 0), (30, -3), (60, 0), (60, 100), (0, 100)], [F, F, S, R, S])
     assert [len(own) for _, own in af.fronts(gentle)] == [2]

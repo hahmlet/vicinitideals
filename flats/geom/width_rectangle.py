@@ -205,13 +205,15 @@ def _local(
     return got, length
 
 
-def _longest_clear(local: Any, u0: float, u1: float, v0: float, v1: float) -> float:
-    """The longest stretch of u in [u0, u1] over which the band v0..v1 lies
-    wholly inside ``local`` (a rectangle that wide fits there)."""
+def _clear_stretches(
+    local: Any, u0: float, u1: float, v0: float, v1: float
+) -> list[tuple[float, float]]:
+    """Every stretch of u in [u0, u1] over which the band v0..v1 lies wholly
+    inside ``local`` (a rectangle that wide fits there)."""
     from shapely.geometry import box
 
     if u1 - u0 <= 0:
-        return 0.0
+        return []
     band = box(u0, v0, u1, v1)
     bad = band.difference(local.buffer(TOL_FT))
     blocked: list[tuple[float, float]] = []
@@ -222,12 +224,19 @@ def _longest_clear(local: Any, u0: float, u1: float, v0: float, v1: float) -> fl
         lo, _, hi, _ = part.bounds
         blocked.append((lo, hi))
     blocked.sort()
-    best, at = 0.0, u0
+    out, at = [], u0
     for lo, hi in blocked:
         if lo > at:
-            best = max(best, lo - at)
+            out.append((at, lo))
         at = max(at, hi)
-    best = max(best, u1 - at)
+    if u1 > at:
+        out.append((at, u1))
+    return out
+
+
+def _longest_clear(local: Any, u0: float, u1: float, v0: float, v1: float) -> float:
+    """The longest of :func:`_clear_stretches`, 0 where none is a width."""
+    best = max((hi - lo for lo, hi in _clear_stretches(local, u0, u1, v0, v1)), default=0.0)
     return best if best >= MIN_FT else 0.0
 
 
