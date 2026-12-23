@@ -16343,7 +16343,7 @@ def fire_checked(
     limit = fire_reach_ft(s.rules)
     yard = hose_yard.Yard(
         court_in_front_yard, lot.hose_full_width, s.rules.get(PARKING_BEHIND_STREET) == BEHIND_FRONT,
-        reached=lambda drawn: (measure(drawn) or math.inf) <= limit,
+        reached=lambda drawn: measure(drawn) is not None,
     )
     at = None
     if (route is None or route > limit) and fitter is not None:

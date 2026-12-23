@@ -1,9 +1,10 @@
-"""A placement the fire hose reaches, passed over because its court stands in a
+"""A placement a fire hose can be run to, passed over because its court stands in a
 silent code's front yard (FOLLOWUPS 329).
 
 Where the hose misses the plan as drawn, :func:`flats.ingest.quadfit.
-fire_checked` stands it elsewhere and takes the first spot the hose reaches. A
-spot that stands the parking court in a yard the first drawing kept it out of
+fire_checked` stands it elsewhere and takes the first spot the hose reaches, or
+the spot with the shortest way round (whether a narrow street lets the engine
+nearer is read after, and holds the plan YELLOW). A spot that stands the parking court in a yard the first drawing kept it out of
 is refused (Steph 2026-11-08). Since FOLLOWUPS 322 that yard is as wide as the
 lot where the code says nothing about front-yard parking (rulings.yaml
 ``2026-12-22-front-yard-full-width-silent-codes``), and there it only holds a
@@ -39,9 +40,10 @@ class Yard:
     full_width: bool
     #: Whether the plan's code is one of those.
     silent: bool
-    #: Whether the hose reaches a drawing.
+    #: Whether a hose route to a drawing is found, however long: the shortest
+    #: is taken where none is short enough.
     reached: Callable[[Any], bool]
-    #: A spot the hose reaches was refused for that front yard alone.
+    #: A spot with a hose route was refused for that front yard alone.
     passed_over: bool = False
 
     def refuses(self, s: Any, drawn: Any) -> bool:
