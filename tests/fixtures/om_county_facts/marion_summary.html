@@ -1,0 +1,169 @@
+<html><body>
+<span id="ContentPlaceHolder1_lblAccountID">107267</span>
+<span id="ContentPlaceHolder1_lblTaxAccountID">107267</span>
+<span id="ContentPlaceHolder1_lblSitusAddress">1570 JAMES ST WOODBURN OR 97071</span>
+<span id="ContentPlaceHolder1_lblTaxlotNumber">051W08CD00400</span>
+<span id="ContentPlaceHolder1_lblOwner">OWNER<BR />MAILING ADDRESS</span>
+<span id="ContentPlaceHolder1_lblTaxRollTypeFull">Real Property</span>
+<div id="divTaxesBody" class="panel-body hidebodydiv">
+            <div class="row">
+                <div class="col-xs-12 col-sm-6">
+                    <div class="row">
+                        <div class="col-xs-12 col-sm-4 infotitle">Taxes Levied<span id="ContentPlaceHolder1_lblTaxesLeviedYear"> 2026-27</span>:</div>
+                        <div class="col-xs-12 col-sm-8"><span id="ContentPlaceHolder1_lblTaxesLevied">$28,787.49</span></div>
+                    </div>
+                    <div class="row">
+                        <div class="col-xs-12 col-sm-4 infotitle">Tax Rate:</div>
+                        <div class="col-xs-12 col-sm-8">
+                            <span id="ContentPlaceHolder1_lblTaxRate">18.994</span>
+                            <img id="ContentPlaceHolder1_imgTaxRate" class="noprint" onmouseover="addElement(this,&#39;Per $1,000 of assessed value.&#39;); this.src=&#39;Resources/Images/info_2.gif&#39;;" onmouseout="removeElement(this); this.src=&#39;Resources/Images/info_1.gif&#39;;" src="Resources/Images/info_1.gif" alt="Tax rate info" />
+                        </div>
+                    </div>
+                    <div class="row">
+                        <div class="col-xs-12 col-sm-4 infotitle">Tax Roll Type:</div>
+                        <div class="col-xs-12 col-sm-8">
+                            <span id="ContentPlaceHolder1_lblTaxRollType">R</span>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-xs-12 col-sm-6">
+                    <div class="row">
+                        <div class="col-xs-12 col-sm-5 infotitle">Current Tax Payoff Amount:</div>
+                        <div class="col-xs-12 col-sm-7">
+                            <span id="ContentPlaceHolder1_lblTaxPayoffAmount">$0.00</span>
+                            <img id="ContentPlaceHolder1_imgTaxPayoffAmountInfo" class="noprint" onmouseover="addElement(this,&#39;Current total of taxes and interest.  May include warrants and older tax liabilities not shown in table below. Interest accrues on the 16th of every month unless extended by a weekend or holiday.&#39;); this.src=&#39;Resources/Images/info_2.gif&#39;;" onmouseout="removeElement(this); this.src=&#39;Resources/Images/info_1.gif&#39;;" src="Resources/Images/info_1.gif" alt="Tax payoff amount info" />
+                        </div>
+                    </div>
+                    <div class="row">
+                        <div class="col-xs-12 col-sm-5 infotitle"><label for="ContentPlaceHolder1_TaxStatementYear">Tax Statement:</label></div>
+                        <div class="col-xs-12 col-sm-7">
+                            <div id="ContentPlaceHolder1_TaxStatementPanel">
+                                    <div id="ContentPlaceHolder1_TaxStatementViewPanel">
+                                        <select name="ctl00$ContentPlaceHolder1$TaxStatementYear" onchange="$(&#39;#ContentPlaceHolder1_lblTaxStatement&#39;).text(&#39;Loading...&#39;);$(&#39;#ContentPlaceHolder1_lblTaxStatement&#39;).css(&#39;color&#39;,&#39;grey&#39;);$(&#39;#ContentPlaceHolder1_DownloadTaxStatement&#39;).text(&#39;&#39;);setTimeout(&#39;__doPostBack(\&#39;ctl00$ContentPlaceHolder1$TaxStatementYear\&#39;,\&#39;\&#39;)&#39;, 0)" id="ContentPlaceHolder1_TaxStatementYear" class="minHeightElement">
+				<option selected="selected" value="2026-27">2026-27</option>
+				<option value="2025-26">2025-26</option>
+				<option value="2024-25">2024-25</option>
+				<option value="2023-24">2023-24</option>
+				<option value="2022-23">2022-23</option>
+				<option value="2021-22">2021-22</option>
+				<option value="2020-21">2020-21</option>
+			</select>
+                                        <a id="ContentPlaceHolder1_DownloadTaxStatement" href="javascript:__doPostBack(&#39;ctl00$ContentPlaceHolder1$DownloadTaxStatement&#39;,&#39;&#39;)">View Statement</a>
+                                        <span id="ContentPlaceHolder1_lblTaxStatement"></span>
+                                        <img id="ContentPlaceHolder1_imgTaxStatementInfo" class="noprint" onmouseover="addElement(this,&#39;Original statement most recent year. If statement later amended, please call for copy.&#39;); this.src=&#39;Resources/Images/info_2.gif&#39;;" onmouseout="removeElement(this); this.src=&#39;Resources/Images/info_1.gif&#39;;" src="Resources/Images/info_1.gif" alt="Tax statement info" />
+		</div>
+	</div>
+                        </div>
+                    </div>
+                    <div class="row">
+                        <div class="col-xs-12 col-sm-5 infotitle"></div>
+                        <div class="col-xs-12 col-sm-7"><input type="submit" name="ctl00$ContentPlaceHolder1$btnTaxPayment" value="Make Tax Payment" onclick="taxwin = window.open(&#39;https://www.co.marion.or.us/AO/TAX/Pages/paymentinfo.aspx&#39;,&#39;taxwindow&#39;);return false;" id="ContentPlaceHolder1_btnTaxPayment" class="btn btn-xs btn-default minHeightElement" /></div>
+                    </div>
+                </div>
+            </div>
+            <div class="row">&nbsp;</div>
+            <div id="ContentPlaceHolder1_TaxLevyPanel">
+                    <div id="ContentPlaceHolder1_TaxSummaryDownloadPanel">
+                        <div class="row form-inline">
+                            <div class="col-xs-12 col-sm-6">
+                                <div class="panel panel-primary">
+                                    <div class="panel-body">
+                                        <div class="row">
+                                            <div class="col-xs-12 infotitle">View current balance of tax and interest due by year</div>
+				                        </div>
+                                        <div class="row">
+                                            <div class="col-xs-12 col-sm-4">
+                                                <input type="submit" name="ctl00$ContentPlaceHolder1$DownloadCurrentTaxSummary" value="Download Current Tax Summary" id="ContentPlaceHolder1_DownloadCurrentTaxSummary" class="btn btn-xs btn-default minHeightElement" />
+                                            </div>
+                                        </div>
+                                        <div class="row">
+                                            <div class="col-xs-12">
+                                                <span id="ContentPlaceHolder1_CurrentTaxSummaryMessage" class="errormessage"></span>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="col-xs-12 col-sm-6">
+                                <div class="panel panel-primary">
+                                    <div class="panel-body">
+                                        <div class="row">
+                                            <div class="col-xs-12 infotitle">View future balance of tax and interest due by year (<label for="ContentPlaceHolder1_TaxSummaryDate">enter future date</label>)</div>
+				                        </div>
+                                        <div class="row">
+                                            <div class="col-xs-12">
+                                                <input name="ctl00$ContentPlaceHolder1$TaxSummaryDate" type="text" maxlength="10" onchange="javascript:setTimeout(&#39;__doPostBack(\&#39;ctl00$ContentPlaceHolder1$TaxSummaryDate\&#39;,\&#39;\&#39;)&#39;, 0)" onkeypress="if (WebForm_TextBoxKeyHandler(event) == false) return false;" id="ContentPlaceHolder1_TaxSummaryDate" class="form-control minHeightElement" style="width:100px;" />
+                                                <input type="submit" name="ctl00$ContentPlaceHolder1$DownloadTaxSummary" value="Download Future Tax Summary" id="ContentPlaceHolder1_DownloadTaxSummary" class="btn btn-xs btn-default minHeightElement" />
+                                            </div>
+                                        </div>
+                                        <div class="row">
+                                            <div class="col-xs-12">
+                                                <span id="ContentPlaceHolder1_TaxSummaryMessage" class="errormessage"></span>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="row">&nbsp;</div>
+		</div>
+                    <div class="row table-responsive">
+                                <table class="table table-condensed" summary="Tax Levy History">
+                                    <thead>
+                                        <tr>
+                                            <th style="width:20%;">Year
+                                                <img id="ContentPlaceHolder1_rptTax_TaxLevyHistoryTableYear" class="noprint" onmouseover="addElement(this,&#39;Shows first year of tax year, e.g.: 2016-17 tax year.&#39;); this.src=&#39;Resources/Images/info_2.gif&#39;;" onmouseout="removeElement(this); this.src=&#39;Resources/Images/info_1.gif&#39;;" src="Resources/Images/info_1.gif" alt="Tax levy history year info" />
+                                            </th>
+                                            <th style="width:30%;">Total Tax Levied</th>
+                                            <th style="width:50%;">Tax Paid</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                <tr>
+                                    <td>2026</td>
+                                    <td>$28,787.49</td>
+                                    <td>$28,787.49</td>
+                                </tr>
+                                <tr>
+                                    <td>2025</td>
+                                    <td>$28,124.95</td>
+                                    <td>$28,124.95</td>
+                                </tr>
+                                <tr>
+                                    <td>2024</td>
+                                    <td>$27,548.23</td>
+                                    <td>$27,548.23</td>
+                                </tr>
+                                <tr>
+                                    <td>2023</td>
+                                    <td>$27,375.56</td>
+                                    <td>$27,375.56</td>
+                                </tr>
+                                <tr>
+                                    <td>2022</td>
+                                    <td>$26,731.74</td>
+                                    <td>$26,731.74</td>
+                                </tr>
+                                <tr>
+                                    <td>2021</td>
+                                    <td>$25,950.97</td>
+                                    <td>$25,950.97</td>
+                                </tr>
+                                <tr>
+                                    <td>2020</td>
+                                    <td>$25,176.29</td>
+                                    <td>$25,176.29</td>
+                                </tr>
+                                <tr>
+                                    <td>2019</td>
+                                    <td>$24,480.24</td>
+                                    <td>$24,480.24</td>
+                                </tr>
+                                    </tbody>
+                                </table>
+                    </div>
+	</div>
+        </div>
+    </div>
+    <div class="panel panel-primary">
+</body></html>

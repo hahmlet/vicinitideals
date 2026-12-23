@@ -301,24 +301,39 @@ class Layer:
     acres: str | None = None
     sqft: str | None = None
     year: str | None = None
+    #: The lot's map-taxlot as the layer spells it (to ask the county's own
+    #: layer for an account the layer does not carry: ``ACCOUNT_LAYERS``).
+    tlid: str | None = None
 
 
 def _county_layer(c: om_taxlot.County, **kw: Any) -> Layer:
     return Layer(c.name, c.url, c.where, c.out_fields, c.address, **kw)
 
 
+def _marion_address(r: dict[str, Any]) -> str | None:
+    # "WOODBURN, OR, 97071": city, state and ZIP code in one field.
+    csz = str(r.get("SITUSCSZ") or "")
+    zipcode = re.search(r"\b(\d{5})\s*$", csz)
+    return om_taxlot._fmt(r.get("SITUS"), csz.split(",")[0], zipcode.group(1) if zipcode else "")
+
+
+#: Marion County's own copy of its tax lots, which carries the tax account.
+MARION_PARCELS = om_taxlot.MARION_PARCELS
+
 #: ``om_taxlot`` service name -> its layer's facts. The regional service is
-#: read apart (``metro_lot``); Marion and Malheur carry none known.
+#: read apart (``metro_lot``); Malheur carries none known.
 LAYERS: dict[str, Layer] = {
     om_taxlot.LANE[0]: Layer("Lane", om_taxlot.LANE[1], om_taxlot.lane_where,
                              "concat_address,city_name,five_digit_zip_code",
                              lambda r: om_taxlot._fmt(r.get("concat_address"), r.get("city_name"),
                                                       r.get("five_digit_zip_code")),
                              account="account"),
+    om_taxlot.MARION[0]: Layer("Marion", MARION_PARCELS, om_taxlot.marion_where, "SITUS,SITUSCSZ",
+                               _marion_address, account="TAXACCT"),
     om_taxlot.OWRD[0]: Layer("", om_taxlot.OWRD[1], om_taxlot.owrd_where,
                              "site_address,site_citystatezip,county_name",
                              lambda r: om_taxlot._fmt(r.get("site_address"), r.get("site_citystatezip")),
-                             acres="taxlot_acre"),
+                             acres="taxlot_acre", tlid="maptaxlot"),
     "Deschutes": _county_layer(om_taxlot.DESCHUTES, account="dbo_GIS_MAILING.ACCOUNT_ID"),
     "Linn": _county_layer(om_taxlot.LINN, account="ACT_NUM", year="YRBUILT"),
     "Douglas": _county_layer(om_taxlot.DOUGLAS, account="PROP_ID", acres="ACCT_ACREAGE"),
@@ -338,11 +353,38 @@ async def layer_row(web: WebLike, layer: Layer, key: str, printed: str, om_text:
     where = layer.where(key, printed)
     if not where:
         return None
-    extra = [f for f in (layer.account, layer.acres, layer.sqft, layer.year,
+    extra = [f for f in (layer.account, layer.acres, layer.sqft, layer.year, layer.tlid,
                          "county_name" if not layer.county else None) if f]
     fields = ",".join(dict.fromkeys([*layer.address_fields.split(","), *extra]))
     rows = _rows(await web.json(layer.url, _query(where, fields)))
     return _chosen(rows, layer.address, om_text) if rows else None
+
+
+def _account_text(value: Any) -> str:
+    """An account as its tax pages take it: 10942530.0 -> "10942530"."""
+    text = str(value if value is not None else "").strip()
+    return text[:-2] if text.endswith(".0") else text
+
+
+#: County -> (its own tax-lot layer, map-taxlot field, account field), for a
+#: county whose lot the statewide water-records layer finds without an
+#: account. Jackson's is the county GIS office's own published layer.
+ACCOUNT_LAYERS: dict[str, tuple[str, str, str]] = {
+    "Jackson": ("https://services1.arcgis.com/DwYBkWQPdaJNWrPG/arcgis/rest/services/Taxlots/FeatureServer/0/query",
+                "MAPTAXLOT", "ACCOUNT"),
+}
+
+
+async def own_account(web: WebLike, county: str, maptaxlot: str) -> str:
+    """The county's tax account for a map-taxlot, from its own layer; "" when
+    it has none, or the lot carries more than one."""
+    spec = ACCOUNT_LAYERS.get(county)
+    if spec is None or not om_taxlot._SAFE.match(maptaxlot or ""):
+        return ""
+    url, lot_field, account_field = spec
+    rows = _rows(await web.json(url, _query(f"{lot_field}='{maptaxlot}'", f"{lot_field},{account_field}")))
+    accounts = {_account_text(r.get(account_field)) for r in rows} - {"", "0"}
+    return accounts.pop() if len(accounts) == 1 else ""
 
 
 # --- FLATS' stored copy ---------------------------------------------------------
@@ -531,10 +573,102 @@ async def yamhill_tax(web: WebLike, account: str) -> TaxBill | None:
     return None
 
 
+def lane_bill(page: str, account: str) -> tuple[Decimal, str] | None:
+    """Lane's statement page: "2026 - 2027 TAXES BEFORE DISCOUNT 205,190.72"
+    (not the discounted amount due), for this account."""
+    def span(name: str) -> str:
+        m = re.search(rf'<span id="{name}">([^<]*)</span>', page or "")
+        return html.unescape(m.group(1)).strip() if m else ""
+
+    if span("Account") != account:
+        return None
+    period = re.search(r'<span id="TaxPeriod">\s*(20\d\d)\s*-\s*20\d\d\s*</span>(?:&nbsp;|\s)*TAXES BEFORE DISCOUNT',
+                       page)
+    amount = _dec(span("TotalDue"))
+    return (amount, _tax_year(period.group(1))) if period and amount else None
+
+
+_LANE = "https://apps.lanecounty.org/PropertyAccountInformation"
+
+
+async def lane_tax(web: WebLike, account: str) -> TaxBill | None:
+    for year in _recent_years():
+        url = f"{_LANE}/ViewStatement/{account}/{year}"
+        got = lane_bill(await web.text(url) or "", account)
+        if got:
+            return TaxBill(got[0], got[1], url)
+    return None
+
+
+def marion_bill(page: str, account: str) -> tuple[Decimal, str] | None:
+    """Marion's property summary: "Taxes Levied 2026-27: $28,787.49", for this account."""
+    def label(name: str) -> str:
+        m = re.search(rf'<span id="ContentPlaceHolder1_lbl{name}">([^<]*)</span>', page or "")
+        return html.unescape(m.group(1)).strip() if m else ""
+
+    if account not in (label("TaxAccountID"), label("AccountID")):
+        return None
+    year = re.fullmatch(r"(20\d\d)-\d\d", label("TaxesLeviedYear"))
+    amount = _dec(label("TaxesLevied"))
+    return (amount, _tax_year(year.group(1))) if year and amount else None
+
+
+def _hidden_inputs(page: str) -> dict[str, str]:
+    out: dict[str, str] = {}
+    for tag in re.findall(r"<input[^>]*>", page or ""):
+        if 'type="hidden"' in tag and (name := re.search(r'name="([^"]*)"', tag)):
+            value = re.search(r'value="([^"]*)"', tag)
+            out[name.group(1)] = html.unescape(value.group(1)) if value else ""
+    return out
+
+
+_MARION = "https://mcasr.co.marion.or.us"
+
+
+async def marion_tax(web: WebLike, account: str) -> TaxBill | None:
+    """Marion's assessor pages open after their disclaimer is accepted (a
+    plain form post on the public page; the session cookie carries it)."""
+    form = _hidden_inputs(await web.text(f"{_MARION}/Default.aspx") or "")
+    if "__VIEWSTATE" not in form:
+        return None
+    form["ctl00$ContentPlaceHolder1$Accept"] = "Accept"
+    if await web.text(f"{_MARION}/Default.aspx", data=form) is None:
+        return None
+    url = f"{_MARION}/PropertySummary.aspx?pid={account}"
+    got = marion_bill(await web.text(url) or "", account)
+    return TaxBill(got[0], got[1], url) if got else None
+
+
+_JACKSON_IMPOSED = re.compile(
+    r"(?m)^(20\d\d) .*?\bIMPOSED TAXROLL \d\d-\d\d-\d{4} \(?\$[\d,]+\.\d\d\)? (\(?)\$([\d,]+\.\d\d)\)?")
+
+
+def jackson_bill(text: str, account: str) -> tuple[Decimal, str] | None:
+    """The newest year's tax put on the roll, from Jackson's account history:
+    its "IMPOSED TAXROLL" lines' Tax Due (a roll correction is one more such
+    line). Not the county's tax calculator, which also projects years not
+    yet billed."""
+    if not re.search(rf"Tax Account #\s*{re.escape(account)}\b", text or ""):
+        return None
+    lines = [(int(m.group(1)), (-1 if m.group(2) else 1) * Decimal(m.group(3).replace(",", "")))
+             for m in _JACKSON_IMPOSED.finditer(text)]
+    if not lines:
+        return None
+    newest = max(y for y, _ in lines)
+    total = sum((a for y, a in lines if y == newest), Decimal(0))
+    return (total, _tax_year(str(newest))) if total > 0 else None
+
+
+async def jackson_tax(web: WebLike, account: str) -> TaxBill | None:
+    url = f"https://apps.jacksoncountyor.gov/OIS/taxhistory/R/{account}/{date.today().year}"
+    got = jackson_bill(await web.pdf_text(url) or "", account)
+    return TaxBill(got[0], got[1], url) if got else None
+
+
 #: County -> (the tax actually billed for an account, what an account looks like).
 #: Checked 2026-12-23. No free public page a server can read was found for
 #: Linn, Benton, Polk, Douglas, Clatsop or Lincoln (browser-only apps or
-#: bot checks); Lane's, Marion's and Jackson's exist but are not wired yet.
+#: bot checks).
 TAX_SOURCES: dict[str, tuple[Callable[[WebLike, str], Awaitable[TaxBill | None]], re.Pattern[str]]] = {
     "Multnomah": (multnomah_tax, re.compile(r"^R\d{5,7}$")),
     "Washington": (washington_tax, re.compile(r"^R\d{5,8}$")),
@@ -542,6 +676,9 @@ TAX_SOURCES: dict[str, tuple[Callable[[WebLike, str], Awaitable[TaxBill | None]]
     "Josephine": (josephine_tax, re.compile(r"^R\d{4,8}$")),
     "Deschutes": (deschutes_tax, re.compile(r"^\d{3,9}$")),
     "Yamhill": (yamhill_tax, re.compile(r"^\d{3,9}$")),
+    "Lane": (lane_tax, re.compile(r"^\d{7}$")),
+    "Marion": (marion_tax, re.compile(r"^\d{3,9}$")),
+    "Jackson": (jackson_tax, re.compile(r"^\d{6,9}$")),
 }
 
 
@@ -605,6 +742,10 @@ async def look_up(
                 lrow = await layer_row(web, layer, key, printed, om_text)
                 if lrow is not None:
                     _from_layer(found, layer, lrow)
+                    if found.county and not found.account and found.county in ACCOUNT_LAYERS:
+                        found.account = await own_account(web, found.county, found.tlid)
+                        found.log.append(f"  {found.county} County's own tax lots: account "
+                                         f"{found.account or '(none)'!r} for {found.tlid!r}")
     if row is None and not found.county and address and geocode is not None:
         point = await geocode(address)
         if point is not None:
@@ -656,9 +797,8 @@ def _from_layer(found: Found, layer: Layer, row: dict[str, Any]) -> None:
     if not county:
         return
     found.county = county
-    found.account = str(row.get(layer.account) or "").strip() if layer.account else ""
-    if found.account.endswith(".0"):
-        found.account = found.account[:-2]
+    found.account = _account_text(row.get(layer.account)) if layer.account else ""
+    found.tlid = str(row.get(layer.tlid) or "").strip() if layer.tlid else ""
     found.log.append(f"County records: {county}, account {found.account or '(none)'!r}")
     source = f"{county} County's tax-lot records"
     for f in (_lot_fact(_dec(row.get(layer.sqft)) if layer.sqft else None,
