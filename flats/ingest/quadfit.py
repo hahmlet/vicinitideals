@@ -73,7 +73,7 @@ from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any
 
-from flats.designs.model import Design, Plat, StairRoom
+from flats.designs.model import Design, Orientation, Plat, StairRoom
 from flats.encode.port_quadfit import COUNTY, layer_id_for
 from flats.fit import building_line, easement, kept_plan
 from flats.fit.angles import DEFAULT_STEP_DEG, angles_for, normalize
@@ -100,7 +100,7 @@ from flats.fit.frontage import (
     two_straight_streets,
 )
 from flats.fit.outdoor import largest_square, open_ground
-from flats.fit.rectangle import Fit, Fitter
+from flats.fit.rectangle import Fit, Fitter, only_orientation
 from flats.fit.searches import Searches
 from flats.fit.slope import ONE_M, TEN_M, load_rules as slope_rules
 from flats.geom.alley import (
@@ -261,7 +261,7 @@ from flats.ingest.flatter import (
     flatter_checked,
 )
 from flats.ingest import (
-    court_spot, door_spot, drive_elsewhere, each_reading, load_rows, passing_plan, pdx_behind, porch, side_drive,
+    all_holds, court_spot, door_spot, drive_elsewhere, each_reading, load_rows, passing_plan, pdx_behind, porch, side_drive,
     stair_slide,
 )
 from flats.ingest.normalize import zone_for
@@ -10574,21 +10574,32 @@ def screen_lot(
     # A plan held on the spot its drive was drawn at: the whole of that once
     # more with the plan stood where the drive clears, kept only where every
     # check passes (FOLLOWUPS 318).
+    by = drive_elsewhere.DriveTry(
+        missed=drive_spot_missed, ranks=street_line_ranks, doors=_doors_clear, routed=drive_needs_route,
+    )
+
+    def again(here: QuadfitLot, design: Design) -> Screened | None:
+        found = screen_lot(
+            here, [design], rules=rules, policy=policy, relief=relief, step_deg=step_deg, roads=roads,
+            terrain=terrain,
+        )
+        return next((s for s in found if s.design.key == design.key), None)
+
+    got = drive_elsewhere.replaced(
+        lot, got, by=by, run=again, fronts=lambda s: _fronts_on_offer(lot, s), fronting=_front_taken,
+    )
+    # And a plan held on two or more readings of its spot at once: the same,
+    # each spot asked for all of them together (FOLLOWUPS 325).
     got = drive_elsewhere.replaced(
         lot, got,
-        by=drive_elsewhere.DriveTry(
-            missed=drive_spot_missed, ranks=street_line_ranks, doors=_doors_clear, routed=drive_needs_route,
+        by=dataclasses.replace(
+            by,
+            every=lambda s, here: _spot_holds_clear(s, policy=policy, relief=relief),
+            end=lambda s, here: all_holds.end_clear(_end_read(s, here, roads, policy=policy, relief=relief)),
         ),
-        run=lambda here, design: next(
-            (
-                s for s in screen_lot(
-                    here, [design], rules=rules, policy=policy, relief=relief, step_deg=step_deg, roads=roads,
-                    terrain=terrain,
-                ) if s.design.key == design.key
-            ),
-            None,
-        ),
-        fronts=lambda s: _fronts_on_offer(lot, s), fronting=_front_taken,
+        run=again, fronts=lambda s: _fronts_on_offer(lot, s),
+        fronting=lambda way: only_orientation(way) if isinstance(way, Orientation) else _front_taken(way),
+        search=all_holds.SEARCH,
     )
     settled = [planner_tie_noted(lot, s) for s in got]
 
@@ -10619,6 +10630,47 @@ def screen_lot(
         rank_unknown=_rank_unknown, boundable=_BOUNDABLE,
         yards=lambda s: setback_doubts(s.rules), yards_held=_single_house_held,
     ))
+
+
+def _spot_holds_clear(s: Screened, *, policy: SlackPolicy, relief: ReliefPolicy) -> bool:
+    """Whether ``s``, a plan drawn at another spot and not screened there yet,
+    clears there what is read off the drawing: its court, doors and court's
+    end (:func:`flats.ingest.all_holds.spot_clear`), the maximum front setback
+    and the setback the code bars a drive through."""
+    if not all_holds.spot_clear(s):
+        return False
+    if s.facts is not None and s.rules.get("setback_front_max_ft") is not None:
+        if not _front_max_clear(_front_max_screened(s, policy=policy, relief=relief)):
+            return False
+    read = drive_setback_checked(s, policy=policy, relief=relief)
+    return screen_mod.DRIVE_SETBACK_CHECK not in read.signed.unchecked
+
+
+def _end_read(s: Screened, lot: QuadfitLot, roads: Any, *, policy: SlackPolicy, relief: ReliefPolicy) -> Screened:
+    """``s``, a plan screened at another spot, as the checks at the end of
+    :func:`_screen_lot_once` that read a drawing leave it. The whole screen
+    asks them all again of the plan it keeps: this only passes a spot over."""
+    s = moved_checked(s, None, policy=policy, relief=relief)
+    s = kept_checked(s, lot, policy=policy, relief=relief)
+    s = side_max_checked(s, policy=policy, relief=relief)
+    s = drive_setback_checked(s, policy=policy, relief=relief)
+    s = strip_drive_checked(s, lot, policy)
+    s = rear_court_checked(s, policy=policy, relief=relief)
+    s = court_yard_checked(s, policy=policy, relief=relief)
+    s = alley_court_checked(s, policy=policy, relief=relief)
+    s = drive_throat_checked(s, policy=policy, relief=relief)
+    s = sight_driveway_checked(s, lot, roads, policy=policy, relief=relief)
+    s = sight_corner_court_checked(s, lot, policy=policy, relief=relief)
+    s = entrance_drawn_checked(s, policy=policy, relief=relief)
+    s = doors_vehicle_checked(s, policy=policy, relief=relief)
+    s = plan_on_carve_checked(plan_on_lot_checked(s, lot), lot)
+    s = plan_parking_checked(s, lot)
+    s = lot_line_buffer.checked(s, lot)
+    s = plan_clearances.entrance_walkway_checked(plan_clearances.alley_centreline_checked(s, lot), lot)
+    s = court_end_checked(drive_touch_checked(s))
+    s = drive_spot_checked(drive_street_checked(s, lot), lot)
+    s = access_setback.checked(l_court_checked(s))
+    return driveway_lot_line_checked(s, policy)
 
 
 def _doors_clear(s: Screened, terrain: Any) -> Callable[[Screened], bool]:
@@ -12917,6 +12969,13 @@ def _screen_lot_once(
         )
         won = flatter_checked(
             won, lot, terrain, fitter, rules=rules, policy=policy, relief=relief,
+            step_deg=step_deg, roads=roads,
+        )
+        # Only on the further screens of a plan held on two or more readings of
+        # its spot (FOLLOWUPS 325, :mod:`flats.ingest.all_holds`): stood where
+        # all of them clear at once, before the searches for one of them.
+        won = all_holds.spot_checked(
+            won, lot, fitter, terrain, rules=rules, policy=policy, relief=relief,
             step_deg=step_deg, roads=roads,
         )
         # The doors drawn toward a street, where the code makes them face
@@ -16374,7 +16433,6 @@ def fire_checked(
         and s.facts.lot_sqft <= FIRE_RETRY_MAX_ACRES * 43_560
     ):
         from flats.ingest import flatter
-        from flats.designs.model import Orientation
         from shapely import affinity
 
         max_front_ft = flatter._max_front_ft(out, _street_lines(lot))
@@ -16812,7 +16870,6 @@ def _drawn_angle(s: Screened, fitter: Fitter) -> float | None:
     nearest it within :data:`DRAWN_ANGLE_TOL_DEG` is the drawing's. A wall
     of neither length -- a tight fit drawn short -- reads nothing, and the
     retry lists at the fit's angle alone, as before."""
-    from flats.designs.model import Orientation
 
     drawing = s.drawing or {}
     ring = drawing.get("building")

@@ -1,0 +1,181 @@
+"""A plan held on two or more readings of its spot at once, stood where every
+one of them clears together (FOLLOWUPS 325).
+
+Each placement search answers one hold: the doors' (:mod:`flats.ingest.
+door_spot`), the court's (:mod:`flats.ingest.court_spot`), the steps' and the
+ground's (:mod:`flats.ingest.passing_plan`), the drive's (:mod:`flats.ingest.
+drive_elsewhere`). Each looks only where its own hold, or its own and a named
+few, are all that keeps the lot out of GREEN, so a lot held on two of
+different kinds was searched by none: no plan of it was ever drawn that was
+asked for both. Steph 2026-11-03 (rulings.yaml
+``2026-11-03-green-plan-beats-yellow-preferred``): "If any layout passes every
+check, show green with that layout."
+
+This is one more search on the same parts, not a fifth of its own. The whole
+screen is run again through :func:`flats.ingest.drive_elsewhere.replaced`, the
+ask carried on the lot; the spots come from
+:func:`flats.ingest.wall_openings.stood_elsewhere`, nearest the street first.
+What differs is the test. A spot is asked everything at once: the drive clear
+of its spacing, on a street the code lets it use; the court out of the whole
+front yard; the doors facing a street; the court's end on what feeds it; the
+front maximum and the drive setback (:attr:`flats.ingest.drive_elsewhere.
+DriveTry.every`, asked by :func:`flats.ingest.drive_elsewhere.keeping` of
+every later step's spot too, so none of them trades one hold for another);
+then, screened there, what the checks at the end of the screen read on it, and
+its doors' steps (:attr:`flats.ingest.drive_elsewhere.DriveTry.end`).
+
+An answer is taken only where the whole screen of it is GREEN outright
+(:func:`passes`): no hold of any kind left, the other reading no worse, each
+reading of a doubtful drive passing alone, and the court and its way in sound
+(:func:`flats.ingest.court_spot.sound`). A lot each of whose holds could be
+cleared alone, but not both on one plan, stays YELLOW. Nothing is waived.
+
+Not searched (:func:`may_clear`): a lot held on one reading alone (its own
+search has had it), or on anything a spot does not answer; and a through lot
+whose court is held, for whether a court facing its back street is YELLOW or
+RED waits on Steph (FOLLOWUPS 142).
+"""
+
+from __future__ import annotations
+
+import dataclasses
+from collections.abc import Callable, Sequence
+from typing import Any
+
+from flats.ingest import court_spot, door_spot, drive_elsewhere, passing_plan, turned
+from flats.ingest import foundation_cap as fc
+from flats.score.flags import Colour
+
+#: The row facts' key.
+KEY = "all_holds"
+#: The flags of the holds a building's spot decides: each is read on the
+#: drawing, and another spot may answer it.
+SPOT_FLAGS = drive_elsewhere.DRIVE_HELD | passing_plan.SPOT_HELD | {
+    court_spot.COURT_FLAG,
+    "ENTRANCE-DRAWN",
+    "ACCESS-COURT-END",
+    "MEASURE-FRONT-MAX-STREET",
+    "MEASURE-DRIVE-SETBACK-STREET",
+    "MEASURE-BUILDING-FRONTAGE",
+    "MEASURE-PDX-PLAN-PARKING",
+    "MEASURE-FIRE-ROUTE",
+    "MEASURE-PAVEMENT",
+    "MEASURE-LOT-LINE-BUFFER",
+    "MEASURE-WALL-OPENINGS",
+    "MEASURE-DRIVE-GRADE",
+    "ACCESS-DRIVEWAY-LOT-LINE",
+    "SIGHT-DRIVEWAY",
+    "SIGHT-CORNER-CURB",
+}
+#: Whole screens tried at most on one lot.
+WAYS_MAX = 5
+#: Spots screened at most in one listing, and spots whose doors' steps are
+#: read at most in one search (each read places the foundation on the ground).
+VERIFY_MAX = 20
+DOORS_MAX = 24
+
+
+def may_clear(s: Any, lot: Any) -> bool:
+    """Whether ``s``, a lot's finished answer, is YELLOW on two or more
+    readings of its spot and on nothing else (module docstring)."""
+    if not (s.drawing or {}).get("fits") or s.signed.colour is not Colour.yellow:
+        return False
+    if any(fc._red(x) or x.binds for x in (s.screening, s.signed)):
+        return False
+    on = drive_elsewhere._colouring(s.signed)
+    if len(on) < 2 or not on <= SPOT_FLAGS:
+        return False
+    return court_spot.COURT_FLAG not in on or not court_spot.through_lot(lot)
+
+
+def passes(s: Any, first: Any, lot: Any, by: drive_elsewhere.DriveTry) -> bool:
+    """Whether ``s`` may take ``first``'s place (module docstring)."""
+    return drive_elsewhere.passes(s, first, lot, by, SPOT_FLAGS) and court_spot.sound(first, s, lot)
+
+
+def ways(s: Any, fronts: Sequence[float]) -> list[tuple[str, str, Any]]:
+    """The ways tried, in order: :func:`flats.ingest.drive_elsewhere.replaced`'s
+    own, and, second, the building turned the other way round where the code
+    lets it stand so (:func:`flats.ingest.turned.other_way`)."""
+    first, *rest = drive_elsewhere._ways(s, fronts)
+    way = turned.other_way(s)
+    return [first, *([] if way is None else [("turned the other way round", "", way)]), *rest][:WAYS_MAX]
+
+
+#: What :func:`flats.ingest.drive_elsewhere.replaced` is asked for here.
+SEARCH = drive_elsewhere.Search(KEY, lambda s, lot, by: may_clear(s, lot), ways, passes)
+
+
+def spot_clear(here: Any) -> bool:
+    """Whether the plan ``here`` draws clears, on the drawing alone, what
+    holds a court, its doors and its court's end."""
+    plan = here.drawing or {}
+    return not (
+        court_spot._in_front_yard(here, plan)
+        or door_spot._doors_turned(here, plan)
+        or not door_spot._court_end_clear(here, plan)
+    )
+
+
+def end_clear(read: Any) -> bool:
+    """Whether ``read``, a plan as the checks at the end of the screen leave
+    it, is held on nothing its spot decides."""
+    if any(fc._red(x) or x.binds for x in (read.screening, read.signed)):
+        return False
+    return not drive_elsewhere._colouring(read.signed) & SPOT_FLAGS
+
+
+def spot_checked(
+    s: Any,
+    lot: Any,
+    fitter: Any,
+    terrain: Any,
+    *,
+    rules: Any,
+    policy: Any,
+    relief: Any,
+    step_deg: float,
+    roads: Any,
+) -> Any:
+    """``s``, or, where ``lot`` asks for it, the same plan stood at the
+    placement nearest the street that clears every hold at once (module
+    docstring), through the whole chain again and no worse than ``s`` in
+    anything. Called before the searches for one hold, which then find
+    nothing left to do. Colours nothing."""
+    from flats.ingest.wall_openings import stood_elsewhere
+
+    by = getattr(lot, "drive_try", None)
+    if by is None or by.end is None or by.every is None or fitter is None or s.facts is None or not s.drawing:
+        return s
+    if fc._red(s.screening) and fc._red(s.signed):
+        return s
+    end, every = by.end, by.every
+    doors = None if terrain is None or by.doors is None else by.doors(s, terrain)
+    read = 0
+
+    def take(cand: Any) -> bool:
+        nonlocal read
+        if not end(cand, lot):
+            return False
+        read += 1
+        return doors is None or (read <= DOORS_MAX and doors(cand))
+
+    if drive_elsewhere.stands(s, lot, by) and every(s, lot) and take(s):
+        return s
+
+    def stood(keep: Callable[[Any, dict[str, Any]], bool], on: Any = fitter) -> Any | None:
+        return stood_elsewhere(
+            s, lot, on, terrain, keep, rules=rules, policy=policy, relief=relief, step_deg=step_deg,
+            roads=roads, side_fed=True, across=True, way_in=court_spot.alley_way_in(s), take=take,
+            verify_max=VERIFY_MAX,
+        )
+
+    moved = stood(lambda at, drawn: True)
+    if moved is None:
+        other = drive_elsewhere.mirrored(s, fitter)
+        if other is not None:
+            moved = stood(lambda at, drawn: drive_elsewhere.clear_of_side(s, lot, drawn), other)
+    return s if moved is None else dataclasses.replace(moved, door_moved=True)
+
+
+__all__ = ["KEY", "SEARCH", "SPOT_FLAGS", "end_clear", "may_clear", "passes", "spot_checked", "spot_clear", "ways"]

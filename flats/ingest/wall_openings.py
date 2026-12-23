@@ -284,6 +284,8 @@ def stood_elsewhere(
     across: bool = False,
     way_in: Callable[[Any, dict[str, Any]], bool] | None = None,
     given: Sequence[tuple[Any, dict[str, Any]]] | None = None,
+    take: Callable[[Any], bool] | None = None,
+    verify_max: int = VERIFY_MAX,
 ) -> Any | None:
     """The plan stood at another placement the fit lists, one ``keep`` takes
     (``keep(at, drawn)``: ``s`` at the listed angle, and the drawing there),
@@ -324,6 +326,10 @@ def stood_elsewhere(
     them, where the caller has listed its own
     (:func:`flats.ingest.quadfit._stood_nearby`); nothing is listed here.
 
+    ``take`` is asked of the plan once it is screened at its new spot, before
+    it is taken, and ``verify_max`` how many are screened in a listing
+    (:mod:`flats.ingest.all_holds`).
+
     A placement that gives up a drive gap ``s``'s drawing keeps
     (:func:`flats.ingest.quadfit.drive_gap_kept`, a check only the end of the
     chain colours) is taken only where no other is, whatever ``keep`` asks
@@ -357,7 +363,8 @@ def stood_elsewhere(
             got = _stood_listed(
                 s, lot, fitter, terrain, ask, rules=rules, policy=policy, relief=relief,
                 step_deg=step_deg, roads=roads, court_anywhere=anywhere, across_sweep=sweep,
-                keep_max=keep_max, side_fed=side_fed, way_in=way_in, given=given,
+                keep_max=keep_max, side_fed=side_fed, way_in=way_in, given=given, take=take,
+                verify_max=verify_max,
             )
             if got is not None:
                 return got
@@ -401,6 +408,8 @@ def _stood_listed(
     side_fed: bool = False,
     way_in: Callable[[Any, dict[str, Any]], bool] | None = None,
     given: Sequence[tuple[Any, dict[str, Any]]] | None = None,
+    take: Callable[[Any], bool] | None = None,
+    verify_max: int = VERIFY_MAX,
 ) -> Any | None:
     """:func:`stood_elsewhere` over one listing: the clear courts only, or
     (``court_anywhere``) every court; the lattice, or (``across_sweep``) it
@@ -449,11 +458,11 @@ def _stood_listed(
     found.sort(key=lambda r: (r[0], r[1]))
     if given is not None:
         found = [(0.0, 0.0, at, drawn) for at, drawn in given]
-    # ``keep`` asked in the listing's order, only until VERIFY_MAX are kept:
+    # ``keep`` asked in the listing's order, only until ``verify_max`` are kept:
     # the same placements, in the same order, as asking it of every one.
     asked = kept = 0
     for _, _, at, drawn in found:
-        if kept >= VERIFY_MAX or (keep_max is not None and asked >= keep_max):
+        if kept >= verify_max or (keep_max is not None and asked >= keep_max):
             break
         # A side street's drive is proven first: quick next to ``keep``, which
         # then reads the plan with its drive.
@@ -479,7 +488,7 @@ def _stood_listed(
             s, at, drawn, lot, terrain, rules=rules, policy=policy, relief=relief,
             step_deg=step_deg, roads=roads,
         )
-        if cand is not None:
+        if cand is not None and (take is None or take(cand)):
             return cand
     return None
 
