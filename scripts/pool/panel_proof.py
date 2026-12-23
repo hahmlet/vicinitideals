@@ -15,7 +15,9 @@ is what shows that the pool gives one answer to one question.
 
 ``--trace`` records what each lot ran (``FLATS_TRACE=1``), which ``flats.ingest.panel build`` reads.
 
-It takes ``/root/heavy.lock``, as every pool run does, so it waits while a scan runs. The machines come from the pool's
+It waits its turn as ``/root/pool_trial.sh`` does: none starts while ``/root/scan_wants`` exists or a scan holds
+``/root/heavy.lock`` whole, and each screen takes that lock shared with one of the two trial slots, half the machines
+each. The turn is given back between the two screens. The machines come from the pool's
 own ``machines.json``; no address is written here. The scan's inputs are the ones the last full release read
 (``Inputs``): change them there when a release moves to a new snapshot.
 """
@@ -31,10 +33,11 @@ import shutil
 import subprocess
 import sys
 import time
-from collections.abc import Iterator, Sequence
+from collections.abc import Iterator, Mapping, Sequence
 from dataclasses import dataclass
 from datetime import datetime
 from pathlib import Path
+from typing import TextIO
 from zoneinfo import ZoneInfo
 
 HERE = Path(__file__).resolve()
@@ -44,10 +47,16 @@ CHECKOUT = Path("/root/code/vicinitideals")
 PYTHON = CHECKOUT / ".venv" / "bin" / "python"
 WORKTREES = Path("/root/wt")
 POOL_DIR = Path(os.environ.get("POOL_DASH_DIR", "/root/pool"))
-LOCK = Path("/root/heavy.lock")
+#: A scan takes this lock whole, a trial shares it. While the second file exists a scan is waiting: no trial starts.
+LOCK, SCAN_WANTS = Path("/root/heavy.lock"), Path("/root/scan_wants")
 KEEP = Path("/root/panel_proof")
-#: Workers on 137, which other work shares, and on each other machine (docs/ops/compute-pool.md rule 5).
-DRIVER_SLOTS, HELPER_SLOTS = 6, 8
+#: The two trial slots: the lock file of each and the workers it may start, by hostname, as pool_trial.sh deals them.
+TRIAL_SLOTS = (
+    (Path("/root/pool_slot.1"), {"lot-analysis": 2, "pool-laptop": 7, "pool-laptop2": 1, "treehouse": 3}),
+    (Path("/root/pool_slot.2"), {"lot-analysis": 2, "pool-laptop": 1, "pool-laptop2": 7, "treehouse": 3}),
+)
+#: Workers on a machine the table does not name: a new one is not offered whole before someone deals it.
+UNNAMED_SLOTS = 1
 CHUNK = 4
 
 
@@ -112,10 +121,10 @@ def tlids(panel: Path) -> list[str]:
     return [line.strip() for line in lines if line.strip()]
 
 
-def bridge(code: Path, out: Path, lots: Path, cache: Path, times: Path, driver: str, others: Sequence[str],
-           inputs: Inputs) -> list[str]:
+def bridge(code: Path, out: Path, lots: Path, cache: Path, times: Path, hosts: Sequence[str],
+           share: Mapping[str, int], inputs: Inputs) -> list[str]:
     """The screen's command line: the release's own, on a list of lots, with an answer cache that starts empty."""
-    slots = [f"--pool-slots={driver}={DRIVER_SLOTS}", *(f"--pool-slots={host}={HELPER_SLOTS}" for host in others)]
+    slots = [f"--pool-slots={host}={share.get(host, UNNAMED_SLOTS)}" for host in hosts]
     return [
         "nice", "-n", "10", str(PYTHON), "-m", "flats.ingest.quadfit",
         "--s4", str(inputs.s4), "--s5o", str(inputs.quadfit / "s5o_lots.parquet"),
@@ -157,24 +166,46 @@ def checked_out(name: str) -> tuple[str, Path]:
     return sha, where
 
 
-@contextlib.contextmanager
-def pool_lock(path: Path = LOCK) -> Iterator[None]:
+def _locked(path: Path, how: int) -> TextIO | None:
+    """The file, open and locked, or None where another holds it. Closing it gives the lock back."""
     import fcntl
 
-    with open(path, "a") as fh:
-        try:
-            fcntl.flock(fh, fcntl.LOCK_EX | fcntl.LOCK_NB)
-        except BlockingIOError:
-            say("the pool is taken: waiting for it")
-            fcntl.flock(fh, fcntl.LOCK_EX)
-        yield
+    fh = open(path, "a")
+    try:
+        fcntl.flock(fh, how | fcntl.LOCK_NB)
+    except BlockingIOError:
+        fh.close()
+        return None
+    return fh
 
 
-def screen(code: Path, out: Path, lots: Sequence[str], law: str, inputs: Inputs, *, trace: bool,
-           fresh_roads: bool) -> None:
-    """Screen ``lots`` with the checkout ``code`` on the whole pool, into ``out``."""
+@contextlib.contextmanager
+def pool_turn(lock: Path = LOCK, scan_wants: Path = SCAN_WANTS, slots: Sequence[tuple[Path, Mapping[str, int]]] = TRIAL_SLOTS,
+              pause: float = 10.0) -> Iterator[Mapping[str, int]]:
+    """Hold one trial slot of the pool and yield the workers it may start on each machine."""
+    import fcntl
+
+    told = False
+    while True:
+        shared = None if scan_wants.exists() else _locked(lock, fcntl.LOCK_SH)
+        if shared is not None:
+            got = next(((fh, share) for path, share in slots if (fh := _locked(path, fcntl.LOCK_EX))), None)
+            if got is not None:
+                break
+            shared.close()
+        if not told:
+            say("the pool is taken: waiting for a turn")
+            told = True
+        time.sleep(pause)
+    with shared, got[0]:
+        yield got[1]
+
+
+def screen(code: Path, out: Path, lots: Sequence[str], law: str, inputs: Inputs, share: Mapping[str, int], *,
+           trace: bool, fresh_roads: bool) -> None:
+    """Screen ``lots`` with the checkout ``code`` on the workers of ``share``, into ``out``."""
     driver, others = machines(POOL_DIR / "machines.json")
-    work = out.with_name(out.name + ".part")
+    work = out.with_name(f"{out.name}.part{os.getpid()}")
     shutil.rmtree(work, ignore_errors=True)
     work.mkdir(parents=True)
     listing, times, cache = work / "lots.txt", work / "lot_times.parquet", work / "cache"
@@ -204,21 +235,24 @@ def screen(code: Path, out: Path, lots: Sequence[str], law: str, inputs: Inputs,
             if sync.wait():
                 # A machine left with other code is refused by its stamp: time lost, never an answer.
                 say(f"  {host} could not be sent the code; going on without it")
-        command = bridge(code, work / "run", listing, cache, times, driver, list(others), inputs)
+        command = bridge(code, work / "run", listing, cache, times, [driver, *others], share, inputs)
         if subprocess.run(command, cwd=code, env=env, stdout=log, stderr=subprocess.STDOUT).returncode:
             tail = (work / "run.log").read_text(encoding="utf-8", errors="replace").splitlines()[-8:]
             raise NoProof(f"screening with {code.name} failed; log {work / 'run.log'}\n" + "\n".join(tail))
     meta = json.loads((work / "run" / "meta.json").read_text(encoding="utf-8"))
     if meta["batch"].get("cached_lots"):
         raise NoProof(f"{meta['batch']['cached_lots']} answers came from a cache")
-    shutil.rmtree(out, ignore_errors=True)
-    out.mkdir()
+    kept = work / "answers"
+    kept.mkdir()
     for name in ("lots.parquet", "timings.parquet", "meta.json"):
-        shutil.move(str(work / "run" / name), str(out / name))
-    shutil.move(str(work / "run.log"), str(out / "run.log"))
+        shutil.move(str(work / "run" / name), str(kept / name))
+    shutil.move(str(work / "run.log"), str(kept / "run.log"))
     if trace:
         # The recorder writes beside the parts, a file a chunk.
-        shutil.move(str(work / "run" / "parts" / "trace"), str(out / "trace"))
+        shutil.move(str(work / "run" / "parts" / "trace"), str(kept / "trace"))
+    # Whole or not there: a run stopped half way leaves nothing a later proof could take for answers.
+    shutil.rmtree(out, ignore_errors=True)
+    kept.rename(out)
     shutil.rmtree(work)
 
 
@@ -249,13 +283,13 @@ def main(argv: list[str] | None = None) -> int:
     before = KEEP / f"{old[:8]}.{made_from}"
     after = KEEP / f"{new[:8]}.{made_from}{'.again' if new == old else ''}"
     say(f"{len(lots):,} lots, {old[:8]} against {new[:8]}, the law of {args.law_on}")
-    with pool_lock():
-        for code, out, keep in ((old_at, before, not args.fresh), (new_at, after, False)):
-            if keep and (out / "lots.parquet").is_file():
-                say(f"{code.name}: its answers are kept from before ({out})")
-                continue
+    for code, out, keep in ((old_at, before, not args.fresh), (new_at, after, False)):
+        if keep and (out / "lots.parquet").is_file():
+            say(f"{code.name}: its answers are kept from before ({out})")
+            continue
+        with pool_turn() as share:
             t1 = time.time()
-            screen(code, out, lots, args.law_on, inputs, trace=args.trace, fresh_roads=args.fresh)
+            screen(code, out, lots, args.law_on, inputs, share, trace=args.trace, fresh_roads=args.fresh)
             say(f"{code.name}: screened in {(time.time() - t1) / 60:.1f} min")
     differences = after / f"against_{old[:8]}.csv"
     done = subprocess.run(

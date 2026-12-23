@@ -177,7 +177,7 @@ cd /root/wt/<sha8> && /root/code/vicinitideals/.venv/bin/python scripts/pool/pan
 ```
 
 It screens the panel (`data/flats/panel/panel.csv`, about 2,000 lots, each with why it is there) under both commits on
-the whole pool, no answer taken from a cache, and compares every column of every lot. Exit 0: no answer moved; 1:
+half the pool, no answer taken from a cache, and compares every column of every lot. Exit 0: no answer moved; 1:
 something did, printed by column and lot and written whole beside NEW's answers in `/root/panel_proof/`; 3: no proof
 was made. OLD's answers are kept, so later steps against the same OLD screen only NEW; `--fresh` screens both.
 
