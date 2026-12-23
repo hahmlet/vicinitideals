@@ -7,6 +7,7 @@ not the lot."""
 from __future__ import annotations
 
 import dataclasses
+import json
 
 import pytest
 import shapely
@@ -224,13 +225,27 @@ def test_the_real_file_on_two_real_plans() -> None:
 # --- the whole screen -----------------------------------------------------
 
 
+def _roomy_row() -> dict:
+    """big_row's lot at 140 x 220, where the plan fits."""
+    w, d = 140, 220
+    ring = [(X0, Y0), (X0 + w, Y0), (X0 + w, Y0 + d), (X0, Y0 + d), (X0, Y0)]
+    edges = [[*a, *b, role] for a, b, role in zip(ring, ring[1:], "FSRS")]
+    return {
+        **big_row(jurisdiction="oregon_city", zone="R-6", ovl_state_riparian_clackamas=True),
+        "area_sqft": w * d,
+        "frontage_ft": w,
+        "lot_width_ft": w,
+        "lot_depth_ft": d,
+        "edges_json": json.dumps(edges),
+        "lot_wkb": shapely.to_wkb(box(X0, Y0, X0 + w, Y0 + d)),
+    }
+
+
 @pytest.fixture
 def screened(monkeypatch, corpus, policies):  # noqa: F811
     def run(lines):
         _held(monkeypatch, lines=lines, cover=box(X0 - 5000, Y0 - 5000, X0 + 5000, Y0 + 5000))
-        lot = quadfit.lot_from_row(
-            big_row(jurisdiction="oregon_city", zone="R-6", ovl_state_riparian_clackamas=True), corpus.layers
-        )
+        lot = quadfit.lot_from_row(_roomy_row(), corpus.layers)
         assert lot.stream_setback == ("state_riparian_clackamas",)
         (s,) = quadfit.screen_lot(lot, [pod()], rules=corpus, policy=policies[0], relief=policies[1], step_deg=30.0)
         return s
