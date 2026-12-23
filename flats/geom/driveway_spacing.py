@@ -708,6 +708,17 @@ class PrivateClass:
 
 
 @dataclass(frozen=True)
+class EitherStreet:
+    """The classes a lot fronting only those may take its driveway off as the
+    owner likes, by the code's own sentence (``corner_rank.either``;
+    :mod:`flats.ingest.either_street`, FOLLOWUPS 365)."""
+
+    classes: tuple[str, ...]
+    cite: str
+    quote: str
+
+
+@dataclass(frozen=True)
 class CornerRank:
     """The code's own sentence sending a lot of more than one street to the
     one of the lowest class (``corner_rank``), on an entry whose classes also
@@ -716,6 +727,7 @@ class CornerRank:
 
     cite: str
     quote: str
+    either: EitherStreet | None = None
 
 
 @dataclass(frozen=True)
@@ -919,6 +931,8 @@ class SpacingRules:
             out.append((self.across_t.quote, None, self.across_t.cite))
         if self.corner_rank is not None:
             out.append((self.corner_rank.quote, None, self.corner_rank.cite))
+            if self.corner_rank.either is not None:
+                out.append((self.corner_rank.either.quote, None, self.corner_rank.either.cite))
         if self.own_line is not None:
             out.extend(self.own_line.quotes())
         if self.zone_relief is not None:
@@ -1174,10 +1188,21 @@ def _parse(layer: str, raw: Mapping[str, Any]) -> SpacingRules:
         private_roads=private,
         private_class=private_class,
         across_t=across,
-        corner_rank=CornerRank(str(raw["corner_rank"]["cite"]), str(raw["corner_rank"]["quote"]))
-        if raw.get("corner_rank")
-        else None,
+        corner_rank=_corner_rank(raw.get("corner_rank")),
         own_line=own_line.parse(layer, raw.get("own_line"), rules),
+    )
+
+
+def _corner_rank(raw: Mapping[str, Any] | None) -> CornerRank | None:
+    if not raw:
+        return None
+    either = raw.get("either")
+    return CornerRank(
+        str(raw["cite"]),
+        str(raw["quote"]),
+        EitherStreet(tuple(str(c) for c in either["classes"]), str(either["cite"]), str(either["quote"]))
+        if either
+        else None,
     )
 
 

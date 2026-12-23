@@ -267,11 +267,13 @@ from flats.ingest.flatter import (
 )
 from flats.ingest import (
     all_holds,
+    busier_street,
     cap_layouts,
     court_spot,
     door_spot,
     drive_elsewhere,
     each_reading,
+    either_street,
     front_max_place,
     held_plan,
     hose_yard,
@@ -9203,7 +9205,62 @@ def _drive_undrawn(s: Screened) -> Screened:
         flags = x.flags if any(f.code == flag.code for f in x.flags) else (*x.flags, flag)
         return dataclasses.replace(x, triage=triage, reasons=reasons, flags=flags)
 
+    if _DRIVE_HOLDS.get().waits:
+        return dataclasses.replace(s, drive_held=True)
+    _DRIVE_HOLDS.get().raised = True
     return dataclasses.replace(s, screening=ask(s.screening), signed=ask(s.signed), drive_held=True)
+
+
+@dataclasses.dataclass
+class DriveHolds:
+    """How a plan that draws no drive is held while the plans are compared
+    (:func:`drive_holds_kept`): ``waits``, only marked (:attr:`Screened.
+    drive_held`); ``raised``, whether any plan was held."""
+
+    waits: bool = False
+    raised: bool = False
+
+
+_DRIVE_HOLDS: contextvars.ContextVar[DriveHolds] = contextvars.ContextVar("drive_holds", default=DriveHolds())
+
+
+def drive_holds_kept(
+    lot: QuadfitLot, designs: Sequence[Design], run: Callable[[Sequence[Design]], list[Screened]]
+) -> list[Screened]:
+    """``run(designs)``, with a plan held for drawing no drive never lost to a
+    RED one (FOLLOWUPS 373, the rule of :mod:`flats.ingest.held_plan`).
+
+    A GREEN plan that draws no drive is YELLOW (:func:`drive_street_checked`).
+    Held while the plans are compared, it can lose to another that ends RED on
+    its steps or its fit, and the lot read RED for a plan nobody has to build
+    (32E08AC13100). So a lot that ends RED where such a plan was held is
+    screened once more with the hold left for the end, asked of the answer
+    kept. That plan met every other check on the way: one measured to miss is
+    RED there too, and stays RED. Nothing comes GREEN of this: a kept plan that
+    draws its drive is YELLOW for the one that did not."""
+    def once(some: Sequence[Design], waits: bool) -> tuple[list[Screened], bool]:
+        holds = DriveHolds(waits)
+        token = _DRIVE_HOLDS.set(holds)
+        try:
+            return run(some), holds.raised
+        finally:
+            _DRIVE_HOLDS.reset(token)
+
+    got, raised = once(designs, False)
+    if not raised:
+        return got
+    out: list[Screened] = []
+    for design, answer in zip(designs, got, strict=True):
+        if not held_plan.rank(answer):
+            (other,), _ = once([design], True)
+            other = drive_street_checked(other, other.screened_on or lot)
+            if held_plan.rank(other) == _GREEN_RANK:
+                # Never GREEN off this pass: a reading whose plan draws no
+                # drive may have been passed over on the way as the better.
+                other = held_plan.held_over(other, answer, "a plan of this lot was held for the drive it draws")
+            answer = held_plan.better_of(answer, other)
+        out.append(answer)
+    return out
 
 
 DRIVE_SPOT = "ACCESS-DRIVEWAY-SPACING-UNREAD"
@@ -9240,6 +9297,10 @@ def drive_spot_checked(s: Screened, lot: QuadfitLot) -> Screened:
     once the whole screen is done. A lot whose reading does not clear, or not
     shown GREEN, is not asked.
 
+    Then a plan none of whose drives also opens on the street the code sends
+    it to -- its alley, or the street of the lowest class read -- is YELLOW
+    too (:mod:`flats.ingest.busier_street`, FOLLOWUPS 366).
+
     Then, in every place, a plan none of whose drives stands clear of a state
     highway is YELLOW too (:func:`flats.ingest.state_highway.hold`). That is
     asked too of a plan an unanswered fact alone holds YELLOW: each answer
@@ -9249,7 +9310,11 @@ def drive_spot_checked(s: Screened, lot: QuadfitLot) -> Screened:
         return s
     off = drive_spot_missed(s, lot, highways=False)
     if not off:
-        opens = drive_spot_missed(s, lot) if lot.state_highway_at else ()
+        lets = busier_street.lets(s, lot) if _shown_green(s) else None
+        wrong = drive_spot_missed(s, lot, lets, highways=False) if lets is not None else ()
+        if busier_street.WRONG in wrong:
+            return busier_street.hold(s, wrong)
+        opens = drive_spot_missed(s, lot, lets) if lot.state_highway_at else ()
         return state_highway.hold(s, opens) if opens else s
     flag = flag_plan.Flag(
         DRIVE_SPOT,
@@ -9283,7 +9348,8 @@ def drive_spot_missed(
     or where neither is asked.
     ``lets`` is asked of each place a drive meets a street line too: False
     where the code sends the drive to another street
-    (:func:`flats.ingest.drive_elsewhere.street_lets`).
+    (:func:`flats.ingest.drive_elsewhere.street_lets`,
+    :func:`flats.ingest.busier_street.lets`).
 
     The drive the row shows must stand as well as the one the checks read:
     where the planted strip's drive was routed over the lot
@@ -9349,7 +9415,7 @@ def _drive_spot_missed_on(
                     continue
                 got = driveway_spacing.span_clear(each, part, wide) if spaced else True
                 if lets is not None and not lets(part):
-                    missed.append("a drive meets a street the code does not send it to")
+                    missed.append(busier_street.WRONG)
                     continue
                 if got is True or (got is None and whole_clear):
                     continue
@@ -11186,6 +11252,9 @@ def screen_lot(
     stalls in two rows on one aisle, kept only where strictly better
     (:func:`two_rows_checked`, FOLLOWUPS 282).
 
+    A lot RED after that, where a plan was held only for drawing no drive, is
+    screened once more so the hold loses it to no RED (:func:`drive_holds_kept`).
+
     And a GREEN kept as the worse of two readings of the lot is screened with
     each other reading alone, and stands only where that is GREEN too
     (:func:`flats.ingest.each_reading.checked`, FOLLOWUPS 302(b)).
@@ -11244,7 +11313,7 @@ def _finished(
 
     if _COURT_SETBACK.get() is not None:
         return once(designs)
-    got = court_setback_settled(lot, designs, once)
+    got = drive_holds_kept(lot, designs, lambda some: court_setback_settled(lot, some, once))
     # A plan held on the spot its drive was drawn at, or on drawing none: the
     # whole of that once more with the plan stood where the drive clears, kept
     # only where every check passes (FOLLOWUPS 318, 355).
@@ -11263,8 +11332,9 @@ def _finished(
     got = drive_elsewhere.replaced(
         lot, got, by=by, run=again, fronts=lambda s: _fronts_on_offer(lot, s), fronting=_front_taken,
     )
-    # And a plan held on two or more readings of its spot at once: the same,
-    # each spot asked for all of them together (FOLLOWUPS 325).
+    # And a plan held on two or more readings of its spot at once, or on one
+    # its own search left: the same, each spot asked for all of them together
+    # (FOLLOWUPS 325, 357).
     got = drive_elsewhere.replaced(
         lot, got,
         by=dataclasses.replace(
@@ -13383,6 +13453,9 @@ def _screen_lot_once(
     for design in designs:
         config = configure(lot.facts, design, observed=lot.observed)
         got = rules.resolve(layer_id, lot.zone, config.conditions, lot=config.measures)
+        # A code that leaves the drive's street to the owner between classes,
+        # on a lot with only those (FOLLOWUPS 365).
+        got = either_street.eased(got, layer_id, lot.edges)
         resolved.append((design, config, got))
 
     # Keep the existing search for every form; townhouse rows add their
@@ -13616,7 +13689,8 @@ def _screen_lot_once(
             cuts = [cut for env in envs for cut in sight_cut(here, lot, env)]
             # The better of the envelope cuts for this reading of the lot;
             # the readings are ranked against each other below.
-            variants = each_reading.variants_held(plan_got, other_got, lot.only_line)
+            ways = either_street.ways(plan_got, plan_edges, front)
+            variants = ways or each_reading.variants_held(plan_got, other_got, lot.only_line)
             by_access = [
                 (variant, min(
                     (
@@ -13634,8 +13708,11 @@ def _screen_lot_once(
             # Only a plan that turns the colour or the triage worse replaces
             # the one measured access chose: a tie keeps it, so its drawing
             # (and the flags that drawing owes) stands.
-            used, shot, asked = _pick_access(by_access)
-            streets = tuple(v is other_got for v in variants)
+            # Either street the owner's to use: the better plan (FOLLOWUPS 365).
+            used, shot, asked = (
+                (*either_street.better(by_access, _front_rank), False) if ways else _pick_access(by_access)
+            )
+            streets = tuple(dict.fromkeys(v is other_got for v in variants))
             if other_got is not None and access_settled(plan_edges, front):
                 streets = (used is other_got,)  # no class could send it to the other street
             lines_read.append((shot[0], plan_key, front, streets, used is other_got))
@@ -13725,8 +13802,8 @@ def _screen_lot_once(
             won, lot, fitter, terrain, rules=rules, policy=policy, relief=relief,
             step_deg=step_deg, roads=roads,
         )
-        # Only on the further screens of a plan held on two or more readings of
-        # its spot (FOLLOWUPS 325, :mod:`flats.ingest.all_holds`): stood where
+        # Only on the further screens of a plan its spot still holds
+        # (FOLLOWUPS 325, 357, :mod:`flats.ingest.all_holds`): stood where
         # all of them clear at once, before the searches for one of them.
         won = all_holds.spot_checked(
             won, lot, fitter, terrain, rules=rules, policy=policy, relief=relief,
@@ -13951,6 +14028,11 @@ def _screen_lot_once(
         # A moved drive onto "the lowest class street" of a lot with a street
         # of no class is yellow, then measured (Steph 2026-10-09).
         if won.facts is not None and won.facts.side_court_moved and side_drive.rank_unread(won):
+            ask_rank = True
+        # A corner with no named front, never tried off each of its streets,
+        # and one of them of no class (FOLLOWUPS 366).
+        sure = busier_street.unranked(won) if _shown_green(won) else None
+        if sure is not None and busier_street.WRONG in drive_spot_missed(won, lot, sure, highways=False):
             ask_rank = True
         won = _rank_unknown(won) if ask_rank else won
         out.append(_back_street(won) if ask_back else won)
@@ -21316,7 +21398,12 @@ def mixed_scope(jurisdictions: Iterable[str], zones: Iterable[str], tlids: Itera
 
 
 def _read_tlids(path: Path) -> list[str]:
-    return [t.strip() for t in path.read_text(encoding="utf-8").splitlines() if t.strip()]
+    """The TLIDs of a list, one a line. An empty list is refused: with no TLID asked for, the whole county is
+    screened (FOLLOWUPS 300: a list a script failed to write ran 443,786 lots in one process, 2026-12-23)."""
+    tlids = [t.strip() for t in path.read_text(encoding="utf-8").splitlines() if t.strip()]
+    if not tlids:
+        raise SystemExit(f"{path} lists no lot; leave --tlid-file out to screen the whole county")
+    return tlids
 
 
 def main(argv: Sequence[str] | None = None) -> int:

@@ -1,5 +1,6 @@
-"""A plan held on two or more readings of its spot at once, stood where all of
-them clear together (FOLLOWUPS 325, :mod:`flats.ingest.all_holds`).
+"""A plan held on two or more readings of its spot at once, or on one its own
+search left, stood where all of them clear together (FOLLOWUPS 325, 357,
+:mod:`flats.ingest.all_holds`).
 
 Covered: which answers are searched; that a spot is asked every hold at once;
 that a lot whose holds each clear alone, but not both on one plan, stays
@@ -78,14 +79,21 @@ def sound(monkeypatch):
 # --- which answers are searched ----------------------------------------------
 
 
-def test_only_two_or_more_readings_of_the_spot_are_searched(corpus, policies) -> None:  # noqa: F811
+def test_two_or_more_readings_of_the_spot_are_searched(corpus, policies) -> None:  # noqa: F811
     s = _plan(corpus, policies, OFF, AHEAD)
     both = _held(s, *CODES.values())
     assert all_holds.may_clear(both, both.lot, _by())
     assert not all_holds.may_clear(s, s.lot, _by())  # GREEN
-    for code in CODES.values():
+    # One alone only where this search tries what its own does not.
+    for code in (quadfit.DRIVE_SPOT, "SLOPE-GRADE", "MEASURE-FIRE-ROUTE"):
         one = _held(s, code)
         assert not all_holds.may_clear(one, one.lot, _by())
+    for code in all_holds.ONE_HELD:
+        one = _held(s, code)
+        assert all_holds.may_clear(one, one.lot, _by())
+        # Not beside a hold no spot answers.
+        more = _held(one, "PARKING-STRIP-UNCONFIRMED")
+        assert not all_holds.may_clear(more, more.lot, _by())
     # A third hold no spot answers.
     more = _held(both, "PARKING-STRIP-UNCONFIRMED")
     assert not all_holds.may_clear(more, more.lot, _by())
@@ -99,10 +107,10 @@ def test_only_two_or_more_readings_of_the_spot_are_searched(corpus, policies) ->
     assert not all_holds.may_clear(bound, bound.lot, _by())
 
 
-def test_a_through_lot_held_on_its_court_is_left_alone(corpus, policies) -> None:  # noqa: F811
+def test_a_lot_of_unread_streets_held_on_its_court_is_left_alone(corpus, policies) -> None:  # noqa: F811
     for through in (True, None):
         s = _held(_plan(corpus, policies, OFF, AHEAD, through=through), *CODES.values())
-        assert not all_holds.may_clear(s, s.lot, _by())
+        assert all_holds.may_clear(s, s.lot, _by()) is (through is True)
         doors = _held(_plan(corpus, policies, OFF, through=through), quadfit.DRIVE_SPOT, "ENTRANCE-DRAWN")
         assert all_holds.may_clear(doors, doors.lot, _by())
 
@@ -111,6 +119,30 @@ def test_a_through_lot_held_on_its_court_is_left_alone(corpus, policies) -> None
 def test_a_hold_no_other_search_moves_a_plan_off_is_searched_alone(corpus, policies, flag) -> None:  # noqa: F811
     s = _held(_plan(corpus, policies, ON), flag)
     assert all_holds.may_clear(s, s.lot, _by())
+
+
+def test_on_a_block_end_only_a_court_behind_the_building_from_every_street_clears(corpus, policies) -> None:  # noqa: F811
+    """FOLLOWUPS 357, 1N1E36CD  -07600's shape: streets west, south and east,
+    each a front. The building along an end street leaves its court facing the
+    other end; along the street between, the court is behind it from all."""
+    s = _plan(corpus, policies, ON, through=True)
+    edges = dataclasses.replace(s.lot.edges, edges=(
+        _edge(0, 0, 100, 0, EdgeClass.front),
+        _edge(100, 0, 100, 150, EdgeClass.front),
+        _edge(100, 150, 0, 150, EdgeClass.side),
+        _edge(0, 150, 0, 0, EdgeClass.front),
+    ))
+    s = dataclasses.replace(s, lot=dataclasses.replace(s.lot, edges=edges))
+
+    def clear(building, court):
+        return court_spot.clear_of_front_yard(dataclasses.replace(s, drawing={
+            **s.drawing, "building": _box(building), "court": _box(court),
+        }))
+
+    assert not clear(shapely.box(10, 10, 35, 90), shapely.box(38, 20, 88, 60))
+    assert clear(shapely.box(10, 10, 90, 35), shapely.box(30, 38, 66, 88))
+    # Reaching past the building toward an end street: in that one's yard.
+    assert not clear(shapely.box(10, 10, 90, 35), shapely.box(56, 38, 98, 88))
 
 
 # --- what a spot is asked ----------------------------------------------------

@@ -189,14 +189,23 @@ def _run(
     strip: BaseGeometry, mouth: BaseGeometry, ang: float, origin: Any, land: BaseGeometry
 ) -> BaseGeometry | None:
     """``strip`` (frame coordinates) on the lot, as far as it stays on it from
-    ``mouth``."""
-    world = affinity.rotate(strip, ang, origin=origin)
+    ``mouth``. Where the mouth stands on the lot's own line there is no ground
+    left to run over: the last :data:`LINE_FT` of the lane or court at it is
+    the run, so a zone with no front yard has its drive read like any other
+    (FOLLOWUPS 373; Portland RX and CM1, the building on the street line)."""
     at = affinity.rotate(mouth, ang, origin=origin)
-    got = world.intersection(land)
-    parts = [p for p in shapely.get_parts(got) if p.area > 0 and p.distance(at) < MOUTH_FT]
-    if not parts:
-        return None
-    return shapely.union_all(parts)
+    _, _, x1, y1 = strip.bounds
+    mx, my = mouth.centroid.coords[0]
+    across = mouth.bounds[1] == mouth.bounds[3]
+    back = (0.0, LINE_FT if my >= y1 else -LINE_FT) if across else (LINE_FT if mx >= x1 else -LINE_FT, 0.0)
+    ends = (mouth.bounds, affinity.translate(mouth, *back).bounds)
+    end = box(*(min(e[i] for e in ends) for i in (0, 1)), *(max(e[i] for e in ends) for i in (2, 3)))
+    for piece in (strip, end):
+        got = affinity.rotate(piece, ang, origin=origin).intersection(land)
+        parts = [p for p in shapely.get_parts(got) if p.area > 0 and p.distance(at) < MOUTH_FT]
+        if parts:
+            return shapely.union_all(parts)
+    return None
 
 
 def corridors(
