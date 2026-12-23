@@ -14,7 +14,7 @@ from flats.tests.test_passing_plan import _held
 
 pytestmark = pytest.mark.unit
 
-EACH = [frozenset({x}) for x in (moved_plan.FLATTER, moved_plan.FRONT_MAX, moved_plan.HOSE)]
+EACH = [frozenset({x}) for x in (moved_plan.FLATTER, moved_plan.MAX_FRONT, moved_plan.HOSE)]
 EVERY = frozenset().union(*EACH)
 
 
@@ -131,11 +131,11 @@ def test_the_screen_gives_each_search_its_fitter_unless_it_is_off(green, monkeyp
     from flats.tests.test_fire import DESIGN
     from flats.tests.test_flatter import row
 
-    seen: dict[str, set[bool]] = {moved_plan.FRONT_MAX: set(), moved_plan.HOSE: set()}
+    seen: dict[str, set[bool]] = {moved_plan.MAX_FRONT: set(), moved_plan.HOSE: set()}
     front, fire = quadfit.front_max_checked, quadfit.fire_checked
 
     def front_seen(s, fitter, **kw):
-        seen[moved_plan.FRONT_MAX].add(fitter is not None)
+        seen[moved_plan.MAX_FRONT].add(fitter is not None)
         return front(s, fitter, **kw)
 
     def fire_seen(s, lot, roads, *, fitter=None, **kw):

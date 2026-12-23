@@ -26,9 +26,9 @@ import dataclasses
 from collections.abc import Callable, Iterable
 from typing import Any
 
-FLATTER = "flatter_ground"
-FRONT_MAX = "front_max"
-HOSE = "fire_hose"
+FLATTER = "flatter-search"
+MAX_FRONT = "front-max-search"
+HOSE = "hose-search"
 
 #: What of a drawing says where the plan stands.
 _PARTS = ("building", "lane", "court")
@@ -60,4 +60,4 @@ def without(lot: Any, searches: frozenset[str]) -> Any:
     return dataclasses.replace(lot, second=second, searches_off=lot.searches_off | searches)
 
 
-__all__ = ["FLATTER", "FRONT_MAX", "HOSE", "movers", "searched", "stood", "without"]
+__all__ = ["FLATTER", "MAX_FRONT", "HOSE", "movers", "searched", "stood", "without"]

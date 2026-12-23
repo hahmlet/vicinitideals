@@ -13511,7 +13511,7 @@ def _screen_lot_once(
         won = dataclasses.replace(won, drawing=first)
         won = court_turned(won, fitter, policy=policy, relief=relief)
         won = moved_plan.searched(
-            won, lot, moved_plan.FRONT_MAX, fitter,
+            won, lot, moved_plan.MAX_FRONT, fitter,
             lambda f, s=won: front_max_checked(s, f, policy=policy, relief=relief),
         )
         placed = won.drawing
