@@ -21,8 +21,11 @@ from flats.fit.raster import GRID_FT
 #: The finer grid's cell: an inch and a half.
 FINE_FT = GRID_FT / 4
 
-#: The largest miss worth measuring again, in feet: the foot at which a miss
-#: is RED (rulings.yaml ``2026-10-02-near-miss-one-foot-red``) and the foot and
-#: a half three half-foot roundings can add to one. Of 1,600 plans short by up
-#: to 8 ft (661 lots, 2026-12-23), the finer grid cured none from further out.
-WITHIN_FT = 1.0 + 3 * GRID_FT
+#: The largest miss worth measuring again, in feet. Three half-foot roundings
+#: add to a foot and a half and a miss is RED from one foot
+#: (rulings.yaml ``2026-10-02-near-miss-one-foot-red``), so a plan on parallel
+#: lines is settled by 2.5; the rest is for a lot that narrows, and for the L
+#: court, whose failed search answers with the rectangle's miss. Measured
+#: again however far they missed, 2,707 lots (2026-12-23) gave no GREEN that
+#: this does not.
+WITHIN_FT = 4.0
