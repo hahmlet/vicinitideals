@@ -152,6 +152,20 @@ def test_a_slide_to_six_feet_no_plan_draws_is_yellow(corpus, policies) -> None: 
     _undrawn(_beaverton(corpus, policies, 10, 87), DRIVEWAY_SIDEWALK)  # 4 ft drawn: clears 3
 
 
+def test_the_hold_left_for_the_end_marks_the_plan_and_no_more(corpus, policies) -> None:  # noqa: F811
+    from flats.ingest import quadfit as q
+
+    s = _beaverton(corpus, policies, 10, 90)
+    with q.gap_hold_waits():
+        got = driveway_lot_line_checked(s)
+    assert got.gap_undrawn and got.signed is s.signed and got.screening is s.screening
+    # Read outside, it is the YELLOW it always was: the mark alone lifts nothing.
+    _undrawn(got, DRIVEWAY_LOT_LINE_FLAG)
+    # A real miss is not waited for.
+    with q.gap_hold_waits():
+        assert driveway_lot_line_checked(_beaverton(corpus, policies, 5, 90)).signed.triage is Triage.red
+
+
 def test_a_plan_not_green_keeps_its_slide(corpus, policies) -> None:  # noqa: F811
     s = _beaverton(corpus, policies, 10, 90)
     held = flag_plan.Flag("FOUNDATION-NEAR-CAP", flag_plan.LOT, "FOUNDATION_NEAR_CAP", source="x")
