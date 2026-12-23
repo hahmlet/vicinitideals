@@ -142,6 +142,7 @@ from flats.geom.corner import (
     corner_rear_plans,
     entrance_doors,
     front_bearings as corner_fronts,
+    front_doubt,
     is_corner,
     line_length,
     name_front,
@@ -153,7 +154,7 @@ from flats.geom.corner import (
     through_plans,
     two_streets,
 )
-from flats.geom import any_front_width, corner_radius, dedication, row_width
+from flats.geom import any_front_width, corner_radius, dedication, front_line, row_width
 from flats.geom import private_street, shared_court
 from flats.geom import springwater
 from flats.geom import pdx_plan_parking
@@ -279,7 +280,10 @@ from flats.ingest import (
     side_drive,
     stair_slide,
     state_highway,
+    stream_corridor,
+    stream_setback,
     strip_lines,
+    washington_streams,
 )
 from flats.ingest.normalize import zone_for
 from flats.ingest.shared_court import with_ruled_out
@@ -1658,24 +1662,32 @@ def _hca_near() -> tuple[Any, Any]:
     return _read_held(HCA_NEAR_FILE, "hca")
 
 
+def _flagged_lot(row: Mapping[str, Any], column: str) -> Any | None:
+    """The shape of a lot the flag ``column`` is set on; None where the flag
+    is not set or the lot has no shape."""
+    value = row.get(column)
+    if value is None or isinstance(value, float) and math.isnan(value) or not value:
+        return None
+    lot_wkb = row.get("lot_wkb")
+    if not isinstance(lot_wkb, (bytes, bytearray, memoryview)):
+        return None
+    import shapely
+
+    lot = shapely.from_wkb(bytes(lot_wkb))
+    if lot is None or lot.is_empty:
+        return None
+    return lot if lot.is_valid else lot.buffer(0)
+
+
 def _stands_clear(row: Mapping[str, Any], column: str, near: Callable[[], tuple[Any, Any]], reach: float) -> bool:
     """Whether a lot the flag ``column`` is set on holds none of the area
     ``near()`` returns (the lot shrunk by :data:`flats.geom.drawn.TOUCH_SHRINK_FT`,
     as s5o's flag is), stands ``reach`` ft from all of it, and has that whole
     reach inside the file's coverage. Every other answer, a lot with no shape
     included, is False: the flag stays."""
-    value = row.get(column)
-    if value is None or isinstance(value, float) and math.isnan(value) or not value:
+    lot = _flagged_lot(row, column)
+    if lot is None:
         return False
-    lot_wkb = row.get("lot_wkb")
-    if not isinstance(lot_wkb, (bytes, bytearray, memoryview)):
-        return False
-    import shapely
-
-    lot = shapely.from_wkb(bytes(lot_wkb))
-    if lot is None or lot.is_empty:
-        return False
-    lot = lot if lot.is_valid else lot.buffer(0)
     area, cover = near()
     if cover.is_empty or not cover.covers(lot.buffer(reach)):
         return False
@@ -1760,41 +1772,82 @@ def gladstone_hca_released(row: Mapping[str, Any]) -> bool:
 #: (``scripts/flats_habitat_held_areas.py washington``).
 WASHINGTON_SNR_FILE = "or/washington/_unincorporated/cdc-422-snr-map-2024.geojson"
 #: CDC 422-2 reaches "properties within the regional UGB that contain
-#: Significant Habitat" and states no distance beyond it. The map states no
-#: positional accuracy of its own (service SNR_2024_Adopted_UGB: "the habitat
-#: areas within the UGB adopted in the 2024", read 2026-11-29), and the code
-#: calls it only "the general location of Significant Habitat" (422-2.2,
-#: #L52). So the lot stands clear by the same 50 ft map-error allowance as
-#: Gladstone's (coordinator margin, 2026-11-29) plus the file's 0.5 ft rounding.
-WASHINGTON_SNR_MARGIN_FT = 50.0
-WASHINGTON_SNR_RIM_FT = WASHINGTON_SNR_MARGIN_FT + HCA_ROUNDING_FT
+#: Significant Habitat" (cdc.422...txt#L31-L33) and states no distance beyond
+#: the property. The map states no positional accuracy of its own (service
+#: SNR_2024_Adopted_UGB, read 2026-11-29), so a lot has to stand off it by a
+#: coordinator margin, one per kind of habitat (2026-12-23, rulings.yaml
+#: 2026-12-23-washington-habitat-on-the-lot).
+#:
+#: Upland: the drawn line is the line. An applicant confirms it by accepting
+#: it in writing or asks for a map modification (422-6.3.A, #L232-L238), so
+#: the margin is only for how the map sits on the tax lots.
+WASHINGTON_UPLAND_MARGIN_FT = 10.0
+#: Riparian: the drawn line is "the general location" and the real one is
+#: found on the ground (422-8.1, #L309-L313), so the 2026-11-29 margin stays.
+WASHINGTON_RIPARIAN_MARGIN_FT = 50.0
 
 
 @functools.lru_cache(maxsize=1)
-def _washington_snr() -> tuple[Any, Any]:
-    """The adopted SNR habitat and its coverage, from :data:`WASHINGTON_SNR_FILE`."""
-    return _read_held(WASHINGTON_SNR_FILE, "snr")
+def _washington_snr() -> tuple[Any, Any, Any]:
+    """The adopted Upland habitat, the adopted Riparian habitat and the ground
+    the map covers, from :data:`WASHINGTON_SNR_FILE`. A polygon of any other
+    kind counts as Riparian, the wider margin."""
+    import shapely
+    from shapely.geometry import shape
+
+    from flats.rules.loader import AREAS_ROOT
+
+    data = json.loads((AREAS_ROOT / WASHINGTON_SNR_FILE).read_text(encoding="utf-8"))
+    upland, riparian, cover = [], [], []
+    for f in data["features"]:
+        what = f.get("properties") or {}
+        geom = shape(f["geometry"]).buffer(0)
+        if what.get("role") == "coverage":
+            cover.append(geom)
+        elif what.get("role") == "snr":
+            (upland if what.get("habitat") == "Upland Wildlife Habitat" else riparian).append(geom)
+    out = tuple(shapely.union_all(part) if part else shapely.Polygon() for part in (upland, riparian, cover))
+    for part in out:
+        shapely.prepare(part)
+    return out[0], out[1], out[2]
 
 
 def washington_habitat_released(row: Mapping[str, Any]) -> bool:
     """Whether an unincorporated Washington County lot s5o flags
     ``washington_habitat`` holds none of the county's mapped Significant
-    Habitat, so CDC 422-2 to 422-12 ask nothing of it (2026-11-29).
+    Habitat, so CDC 422-2 to 422-12 ask nothing of it (2026-11-29; the margin
+    split by habitat 2026-12-23).
 
     The flag is Metro's Title 13 layer standing in for the SNR Maps, any
     polygon, ``NO HCA`` included. 422-2 applies those sections "to properties
     within the regional UGB that contain Significant Habitat"
     (cdc.422.significant-natural-resources.txt#L31-L33): Riparian and Upland
     Wildlife Habitat, whose location the SNR Maps identify (#L36-L54). The
-    county's adopted map is held. Released where the lot stands
-    :data:`WASHINGTON_SNR_RIM_FT` clear of every mapped polygon and lies, with
-    that rim, inside the held coverage. Riparian habitat verified wider than
-    the map is the CWS vegetated corridor's outer boundary (422-8.1.A,
-    #L309-L317), which ``washington_cws_corridor`` flags on its own. The other
-    places this flag serves keep their own maps and are not released."""
+    county's adopted map is held. Released where the whole lot lies inside
+    the held coverage and stands :data:`WASHINGTON_UPLAND_MARGIN_FT` from
+    every mapped Upland polygon and :data:`WASHINGTON_RIPARIAN_MARGIN_FT` from
+    every Riparian one, each plus the file's rounding. The property is what
+    has to contain the habitat, so ground past its lines need not be on the
+    map. Riparian habitat verified wider than the map is the CWS vegetated
+    corridor's outer boundary (422-8.1.A, #L309-L317), which
+    ``washington_cws_corridor`` flags on its own. A lot near a stream no other
+    flag reads (:mod:`flats.ingest.washington_streams`) is kept. The other places this flag
+    serves keep their own maps and are not released."""
     if row.get("jurisdiction") != "washington_unincorporated":
         return False
-    return _stands_clear(row, "ovl_washington_habitat", _washington_snr, WASHINGTON_SNR_RIM_FT)
+    lot = _flagged_lot(row, "ovl_washington_habitat")
+    if lot is None:
+        return False
+    upland, riparian, cover = _washington_snr()
+    if cover.is_empty or not cover.covers(lot) or not washington_streams.clear(lot):
+        return False
+    return all(
+        area.is_empty or lot.distance(area) >= margin + HCA_ROUNDING_FT
+        for area, margin in (
+            (upland, WASHINGTON_UPLAND_MARGIN_FT),
+            (riparian, WASHINGTON_RIPARIAN_MARGIN_FT),
+        )
+    )
 
 
 #: A permit-area flag, and the measurement that says its chapter does not
@@ -1803,6 +1856,8 @@ RELEASES: dict[str, Callable[[Mapping[str, Any]], bool]] = {
     "clackamas_hca": lambda row: clackamas_hca_released(row),
     "gladstone_hca": lambda row: gladstone_hca_released(row),
     "washington_habitat": lambda row: washington_habitat_released(row),
+    # Clackamas County's stream corridors, their width measured (FOLLOWUPS 349).
+    **{key: stream_corridor.released for key in stream_corridor.KEYS},
 }
 
 
@@ -2076,6 +2131,10 @@ class QuadfitLot:
     #: :mod:`flats.geom.others_way`): why the lot is held, what came off it,
     #: and the strip nothing stands on where the code keeps the lot line.
     others_way: others_way.Reading = others_way.NONE
+    #: The permit flags for the state's 100 ft from a stream, river or lake
+    #: held off :attr:`LotFacts.resource_permits` for the plan drawn to settle
+    #: (:mod:`flats.ingest.stream_setback`, FOLLOWUPS 349).
+    stream_setback: tuple[str, ...] = ()
     #: The plan district whose vehicle-area location rules the drawn plan is
     #: measured against (:mod:`flats.geom.pdx_plan_parking`: Gateway "GA",
     #: East Corridor "EC"; :mod:`flats.geom.pdx_plan_rules`: the smaller
@@ -3821,6 +3880,11 @@ def lot_from_row(
     except KeyError:
         layer_id = None
     corridor_off = _corridor_off(layer_id, row, observed, lot_geom, edges, layers)
+    # The state's 100 ft from a stream is asked of the homes, not the lot: the
+    # plan drawn settles it at the end (FOLLOWUPS 349).
+    permits, by_plan = stream_setback.split(facts.resource_permits, lot_geom)
+    if by_plan:
+        facts = dataclasses.replace(facts, resource_permits=permits)
     plan_parking = _plan_parking(layer_id, observed, lot_geom, screened_zone(row, layers))
     wkb = row.get("wkb")
     envelope = shapely.from_wkb(wkb) if wkb else None
@@ -3851,6 +3915,7 @@ def lot_from_row(
         reach_off=shapely.from_wkb(row["reach_off_wkb"]) if row.get("reach_off_wkb") else None,
         corridor_off=corridor_off,
         others_way=others_way.of_row(row),
+        stream_setback=by_plan,
         plan_parking=plan_parking,
         rear_runs=(
             rear_cover_runs(
@@ -4303,6 +4368,9 @@ def court_setback_readings(
     lot_edges = s.lot.edges
     named = getattr(s, "front_deg", None)
     fronts: tuple[float | None, ...] = (None,)
+    # Two streets of which nobody can say which is the front are no choice
+    # (FOLLOWUPS 361): the court must clear the lines of each.
+    doubt = named is None and front_doubt(lot_edges, front_lot_line_rule(rules))
     if lot_edges is not None and is_corner(lot_edges):
         if named is not None:
             fronts = (float(named),)
@@ -4322,10 +4390,14 @@ def court_setback_readings(
             street_edges, front, side, cut,
         )
         if not got:
+            if doubt:
+                continue
             # Clear of every line under this front: nothing is held.
             return ()
         if got not in readings:
             readings.append(got)
+    if doubt and readings:
+        return (tuple(dict.fromkeys(line for reading in readings for line in reading)),)
     return tuple(readings)
 
 
@@ -10762,7 +10834,10 @@ def forms_record(
 ) -> dict[str, Any]:
     """Both forms' answers on one lot x design, and which works. A form
     works when it comes out GREEN; the lot wears the better of the two
-    (``kept``)."""
+    (``kept``). A stream permit held off the screen is asked of each form's
+    own plan here (:func:`stream_checked`), or a form would read GREEN on a
+    lot the permit holds YELLOW."""
+    apartment, townhomes = stream_checked(apartment, apartment.lot), stream_checked(townhomes, townhomes.lot)
     green = flag_plan.Colour.green
     return {
         "works_as": works_as(apartment.signed.colour is green, townhomes.signed.colour is green),
@@ -10786,6 +10861,26 @@ def form_carried(first: Screened, found: Screened) -> Screened:
     return dataclasses.replace(
         found, forms={**first.forms, "works_as": works, "kept": TOWNHOMES, TOWNHOMES: form_record(found)}
     )
+
+
+def stream_checked(s: Screened, lot: QuadfitLot) -> Screened:
+    """``s`` with the stream permits the plan settles asked of the plan its row
+    shows (:func:`flats.ingest.stream_setback.checked`, FOLLOWUPS 349)."""
+    return stream_setback.checked(s, lot.stream_setback, shown_drawing(s.drawing))
+
+
+def kept_form_reread(s: Screened) -> Screened:
+    """``s`` whose record of the form the lot wears (:func:`forms_record`)
+    reads as ``s`` does now, and the other form's with it where that is the
+    same answer."""
+    if not s.forms:
+        return s
+    kept = s.forms.get("kept")
+    forms = {k: form_record(s, screened=v.get("screened", True)) if isinstance(v, dict) and (
+        k == kept or v.get("screened") is False) else v for k, v in s.forms.items()}
+    green = flag_plan.Colour.green.value
+    forms["works_as"] = works_as(*(forms[form]["colour"] == green for form in (APARTMENT, TOWNHOMES)))
+    return dataclasses.replace(s, forms=forms)
 
 
 def townhouse_checked(
@@ -10993,11 +11088,16 @@ def screen_lot(
 
     # Every check above ran on the reading kept: each other reading a GREEN
     # rests on is put through them on its own (FOLLOWUPS 302(b)).
-    return each_reading.checked(lot, designs, settled, each_reading.Screen(
+    final = each_reading.checked(lot, designs, settled, each_reading.Screen(
         run=alone, depths=depths, standards=standards, same=_same_numbers,
         rank_unknown=_rank_unknown, boundable=_BOUNDABLE,
         yards=lambda s: setback_doubts(s.rules), yards_held=_single_house_held,
     ))
+    # Last, on the plan the row shows: every step above may stand it elsewhere
+    # (FOLLOWUPS 349). A step added later goes above this line.
+    if not lot.stream_setback:
+        return final
+    return [kept_form_reread(stream_checked(s, lot)) for s in final]
 
 
 def _spot_holds_clear(s: Screened, lot: QuadfitLot, *, policy: SlackPolicy, relief: ReliefPolicy) -> bool:
@@ -11157,6 +11257,8 @@ def planner_tie_noted(lot: QuadfitLot, s: Screened) -> Screened:
         return s
     if front_lot_line_rule(rules) != "shortest" or len(code_fronts(lot.edges, "shortest")) < 2:
         return s
+    if front_doubt(lot.edges, "shortest"):
+        return s  # not equal, but unread: the plan is held to each front
     from flats.score.screen import _flagged
 
     (note,) = _flagged(
@@ -11284,6 +11386,8 @@ def _fronts_on_offer(lot: QuadfitLot, s: Screened) -> tuple[float, ...]:
         return ()
     rule = front_lot_line_rule(s.rules)
     if rule == CORNER_WORSE or (rule == CORNER_ENTRANCE and s.design.door_face != "width"):
+        return ()
+    if front_doubt(lot.edges, rule):
         return ()
     fronts = corner_fronts(
         lot.edges,
@@ -13109,6 +13213,10 @@ def _screen_lot_once(
             ) or fronts
         plans: list[tuple[Any, LotEdges | None, float | None]] = []
         worst = False
+        # Two streets of which nobody can say which is the front (FOLLOWUPS 361):
+        # the better plan is shown, and stands GREEN only where the lot passes
+        # with the other the front too (:mod:`flats.ingest.each_reading`).
+        doubt = False
         guessed = False
         # Readings whose driveway the code may send to the street at the
         # REAR (Tualatin 36.400(1)(b), 75.020(1); FOLLOWUPS 41): a court
@@ -13117,6 +13225,7 @@ def _screen_lot_once(
         if fronts != (None,) and lot.edges is not None:
             # Under `entrance` a design whose door face is not stated cannot
             # bind its doors to the front (`front_doors`): the worse kept.
+            doubt = len(fronts) > 1 and front_doubt(lot.edges, front_lot_line_rule(got))
             worst = len(fronts) > 1 and (
                 front_lot_line_rule(got) == CORNER_WORSE
                 or (front_lot_line_rule(got) == CORNER_ENTRANCE and design.door_face != "width")
@@ -13322,7 +13431,7 @@ def _screen_lot_once(
             at = next(i for i, t in enumerate(view) if t[0] is pick)
             won, fitter = tried[at]
         won_at = next(i for i, t in enumerate(tried) if t[0] is won)
-        others = each_reading.lost_to(lines_read, won, worst=worst)
+        others = each_reading.lost_to(lines_read, won, worst=worst or doubt)
         ask_rank, ask_back = unranked[won_at], held[won_at]
         if access_log and len(access_log) == len(tried):
             won = dataclasses.replace(won, access=_access_won(access_log, tried, won))
@@ -16181,13 +16290,8 @@ def front_max_held(s: Screened) -> Screened:
     if s.front_max_proven or not front_max_place.settled(s.rules, s.facts):
         return s
     out = front_max_place.held(s, FRONT_MAX)
-    if out is s or not s.forms:
-        return out
     # The form the lot wears reads as the lot does.
-    kept = s.forms.get("kept")
-    forms = {k: form_record(out, screened=v.get("screened", True)) if k == kept or (
-        isinstance(v, dict) and v.get("screened") is False) else v for k, v in s.forms.items()}
-    return dataclasses.replace(out, forms=forms)
+    return s if out is s else kept_form_reread(out)
 
 
 def front_max_placed(
@@ -18403,11 +18507,12 @@ def _code_front(streets: LotEdges, got: ZoneResolution) -> float | None:
     the narrowest frontage under ``front_lot_line_corner: shortest``
     (Oregon City 17.04.490), as :func:`flats.geom.corner.front_bearings`
     picks it. None -- every street read -- where the lot has one street
-    direction or the code leaves the front to a choice."""
-    bearings = tuple(float(b) for b in streets.front_bearings[:2])
-    if not two_streets(bearings) or front_lot_line_rule(got) != "shortest":
+    direction, the code leaves the front to a choice, or nobody can say
+    which street is the narrower (FOLLOWUPS 361)."""
+    if not two_streets(streets.front_bearings) or front_lot_line_rule(got) != "shortest":
         return None
-    return min(bearings, key=lambda b: line_length(streets, b))
+    named = front_line.shortest(streets)
+    return None if named.doubt else min(named.bearings, key=lambda b: line_length(streets, b))
 
 
 def parking_frontage(
