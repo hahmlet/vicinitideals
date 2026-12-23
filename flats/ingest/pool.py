@@ -777,6 +777,21 @@ def held_gb(pid: int | str = "self") -> tuple[float, float]:
     return rss / 1024, max(0.0, (rss - batch_mod._shared_mb(pid)) / 1024)
 
 
+def _keep(name: str, data: bytes) -> Path:
+    """``data`` on this machine's disk, one copy however many workers ask: its
+    folder is named for what it holds. A folder per worker was never removed
+    and filled the scan server's disk (458 copies by 2026-12-23)."""
+    here = Path(tempfile.gettempdir()) / f"flats-pool-{hashlib.sha256(data).hexdigest()[:16]}"
+    here.mkdir(exist_ok=True)
+    path = here / name
+    if not path.is_file() or path.read_bytes() != data:
+        fd, part = tempfile.mkstemp(dir=here)
+        with os.fdopen(fd, "wb") as f:
+            f.write(data)
+        os.replace(part, path)
+    return path
+
+
 class _Screener:
     """A slot's worker, as a Ray actor (decorated in :class:`RayBackend`)."""
 
@@ -787,13 +802,10 @@ class _Screener:
         self._stamp: dict[str, Any] = {}
         try:
             args = list(initargs)
-            here = Path(tempfile.mkdtemp(prefix="flats-pool-"))
             shipped_ok = {}
             for position, (name, data, digest) in shipped.items():
-                path = here / name
-                path.write_bytes(data)
                 shipped_ok[name] = hashlib.sha256(data).hexdigest() == digest
-                args[position] = path
+                args[position] = _keep(name, data)
             batch_mod._volunteer()
             _import(init)(*args)
             self._stamp = stamp({k: Path(v) if v is not None else None for k, v in inputs.items()})
