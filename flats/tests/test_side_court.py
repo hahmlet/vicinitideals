@@ -16,13 +16,15 @@ import dataclasses
 import json
 import math
 
+import numpy as np
 import pytest
 import shapely
 import yaml
 
-from flats.designs.model import Design, Orientation
+from flats.designs.model import Design, Orientation, StairRoom
 from flats.encode.load import load_trusted
 from flats.fit.rectangle import Fitter
+from flats.ingest.foundation_cap import standoff_of
 from flats.ingest.quadfit import lot_from_row, screen_lot
 from flats.score import relief, slack
 from flats.score.paper import Alley, Beside, court_across, paved, side_court
@@ -100,6 +102,21 @@ def test_a_city_asking_more_widens_it_and_less_narrows_it_to_the_drive() -> None
     assert less.aisle_ft == pytest.approx(less.drive_ft)
     assert less.stall_depth_ft == pytest.approx(base.stall_depth_ft)
     assert less.band_ft == pytest.approx(base.band_ft - (base.aisle_ft - less.drive_ft))
+
+
+def test_the_band_opens_with_a_strip_the_steps_may_stand_on() -> None:
+    """FOLLOWUPS 333: the band is the strip, the aisle and the stalls; what
+    of the strip is the code's walk beside the drive is not the steps'."""
+    parking = pod().parking
+    for asked, steps in (
+        ({}, parking.building_gap_ft),
+        ({"parking_building_buffer_ft": 8}, 8.0),
+        ({"driveway_walkway_ft": 3}, parking.building_gap_ft - 3),
+        ({"driveway_walkway_ft": 6}, 0.0),
+    ):
+        got = side_court(pod(), Rules(OPEN, **asked))
+        assert got.gap_ft == pytest.approx(got.band_ft - got.aisle_ft - got.stall_depth_ft)
+        assert got.steps_ft == pytest.approx(steps), asked
 
 
 def test_a_parking_setback_from_the_street_pushes_the_row_back() -> None:
@@ -277,6 +294,31 @@ def test_a_real_wide_shallow_lot_seats_the_court_beside_the_pod(corpus) -> None:
     assert s.screening.stalls_seated >= court.stalls
     # The drawing stands the court beside the building, not behind it.
     assert s.drawing is not None
+    # And its band is drawn from the wall: the strip the steps are measured
+    # against (FOLLOWUPS 333) is what the drawn band holds past its aisle
+    # and stalls -- further off the wall by any strip kept for them.
+    for keep in (0.0, 1.25):
+        plan = s if not keep else dataclasses.replace(s, design=s.design.reserving(StairRoom(flank_ft=keep)))
+        drawn = plan.drawing if not keep else _court_beside(plan, corpus)
+        off, band = _off_the_wall(drawn["building"], drawn["court"])
+        assert off == pytest.approx(keep, abs=0.15)
+        assert band - court.aisle_ft - court.stall_depth_ft == pytest.approx(standoff_of(plan), abs=0.2)
+
+
+def _court_beside(s, corpus):
+    from flats.ingest.quadfit import drawing_for
+
+    return drawing_for(s, Fitter(s.envelope.geom, angles=(s.fit.angle_deg,)))
+
+
+def _off_the_wall(building, court) -> tuple[float, float]:
+    """How far the court's band starts from the building's long face, and how
+    deep the band is straight out from it."""
+    b, c = np.asarray(building[:4], dtype=float), np.asarray(court[:4], dtype=float)
+    long = max((b[1] - b[0], b[2] - b[1]), key=lambda v: float(np.hypot(*v)))
+    out = np.array([-long[1], long[0]]) / np.hypot(*long)
+    bo, co = b @ out, c @ out
+    return float(max(co.min() - bo.max(), bo.min() - co.max())), float(co.max() - co.min())
 
 
 def test_the_outdoor_square_is_measured_beside_the_court_beside(corpus, monkeypatch) -> None:
