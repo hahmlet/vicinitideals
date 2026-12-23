@@ -13417,7 +13417,10 @@ def foundation_checked(
                 other = answered(design, first) if first.gap_undrawn else None
             if other is not None:
                 other = driveway_lot_line_checked(other, policy)
-                if _colour_rank(other) > _colour_rank(answer):
+                # As good is enough: both RED, the plan the hold never chose
+                # against is the one the turned pass may still answer
+                # (32E07CD05500, whose other form may not turn).
+                if _colour_rank(other) >= _colour_rank(answer):
                     answer = other
         if getattr(s, "door_moved", False) and _colour_rank(answer) < _GREEN_RANK:
             # The plan stood elsewhere for its doors or its court's end
@@ -13657,6 +13660,22 @@ class _Waived:
 #: check (a height, a lot size, the use) stays whatever the strip does.
 STRIP_MOVES: frozenset[str] = COURT_SHAPED | {"fire_access_ft", STEEP_GROUND, DRIVE_STRIP_CHECK}
 
+
+def _strip_moves(s: Screened) -> frozenset[str]:
+    """:data:`STRIP_MOVES`, and a parking-frontage cap on a lot with one
+    street: the court the strip does not cut stands elsewhere and is another
+    size, so its share of the street is its own. Such a lot was answered 0
+    unmeasured until its drawing was read (:func:`cap_deferred`), and the cap
+    never kept these readings from it (1N231AA00200: a 40 ft L over the cap
+    and past the hose; its 36 ft one, drawn clear of the strip, is
+    neither). A lot on two streets had its other courts tried on the cap
+    before (:func:`_screen_aisle`)."""
+    streets = getattr(s, "street_edges", None) or s.lot.edges
+    if streets is None or len(street_chains(streets)) > 1:
+        return STRIP_MOVES
+    return STRIP_MOVES | FRONTAGE_CAPS
+
+
 #: A fit short by more than this many strip widths is not read again: the
 #: strip gives the envelope back at most its own width off each line it
 #: stands on, and a shortfall past a few of those is a miss either way. A
@@ -13751,8 +13770,9 @@ def strip_waived(
     designed_in = s.rules.get("parking_lot_line_buffer_binds") is True
     if designed_in and not _STRIP_ALTERNATES.get():
         return s
+    moves = _strip_moves(s)
     for b in binds:
-        if b.check not in STRIP_MOVES:
+        if b.check not in moves:
             return s
         if b.check in ("fit_ft", "fit_across_ft", STEEP_GROUND) and (b.shortfall or 0.0) > STRIP_REACH * strip:
             return s
@@ -14598,7 +14618,8 @@ def stalls_assigned(
     # (lane rulings-1205-strip, 2026-12-06: 1N231DB03100 reports end-on
     # short 40.5 ft where across it missed by the strip), and a cap there is
     # a wrong red.
-    if any(b.check not in STRIP_MOVES for b in binds):
+    moves = _strip_moves(s)
+    if any(b.check not in moves for b in binds):
         return s
     assigned = dataclasses.replace(lot, facts=dataclasses.replace(lot.facts, stalls_assigned=True))
     waived = _Waived(rules, ASSIGNED_WAIVES)

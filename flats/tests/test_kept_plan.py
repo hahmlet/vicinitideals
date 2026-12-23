@@ -344,6 +344,35 @@ def test_a_share_the_measuring_cannot_settle_is_a_question_not_a_miss(corpus, mo
         assert verdict is (Verdict.passes if clear else Verdict.tolerated if unsaid else Verdict.fails)
 
 
+def test_a_cap_miss_does_not_keep_the_strips_other_readings_from_a_one_street_lot(
+    corpus, monkeypatch  # noqa: F811
+) -> None:
+    """1N231AA00200 (Hillsboro R-8.5): the 40 ft L was over the cap and past
+    the hose, and the 36 ft L drawn clear of the strip was never read."""
+    asked = []
+
+    def once(lot, designs, **k):
+        asked.append((lot.facts.strip_drawn, lot.facts.stalls_assigned))
+        return [clear]
+
+    clear, over = _one_street(corpus, 140.0, 200.0), _over_the_cap(corpus)
+    monkeypatch.setattr(q, "_screen_lot_once", once)
+    monkeypatch.setattr(q, "lot_line_buffer_ft", lambda rules: 5.0)
+    monkeypatch.setattr(q, "strip_drawn_clear", lambda *a: True)
+    monkeypatch.setattr(q, "assigned_adjacent", lambda s: True)
+    monkeypatch.setattr(type(over.rules), "get", lambda self, name, *d: name == "parking_assigned_stalls_exempt")
+    how = dict(rules=corpus, step_deg=30.0, roads=None, bound=True, **_policies())
+    assert q.strip_waived(over, over.lot, **how) is clear
+    assert q.stalls_assigned(over, over.lot, **how) is clear
+    assert asked == [(True, False), (False, True)]
+    # Two streets: read on the cap where the fit first put it, as before.
+    asked.clear()
+    monkeypatch.setattr(q, "street_chains", lambda edges: [(), ()])
+    assert q.strip_waived(over, over.lot, **how) is over
+    assert q.stalls_assigned(over, over.lot, **how) is over
+    assert not asked
+
+
 def test_a_lot_on_two_streets_does_not_wait(corpus) -> None:  # noqa: F811
     s = _over_the_cap(corpus)
     x0, y0 = OREGON_CITY
@@ -507,6 +536,8 @@ def _red_after_the_steps(monkeypatch, green, first, *, gap=True):  # noqa: F811
 
     def held(s, policy=None):
         assert q._STRIP_PLACING.get() is True
+        if s.signed.triage is Triage.red:
+            return s
         return dataclasses.replace(s, signed=dataclasses.replace(s.signed, triage=Triage.yellow, flags=(hold,)))
 
     monkeypatch.setattr(q, "_driveway_measured", lambda *a: ("a place", None, None) if gap else None)
@@ -526,6 +557,15 @@ def test_a_plan_held_for_its_drives_gap_never_leaves_the_lot_red(green, monkeypa
     out, asked = _red_after_the_steps(monkeypatch, green, first)
     assert asked == [None]
     assert out.gap_undrawn and out.signed.colour.value == "yellow"
+
+
+def test_red_either_way_the_plan_the_hold_never_chose_against_is_kept(green, monkeypatch) -> None:  # noqa: F811
+    """32E07CD05500 again: both plans RED on their steps. The one the gap's
+    hold was not weighed against is one lot, not four, and may be turned
+    end-on after (``turned_checked``), where its steps have room."""
+    first = dataclasses.replace(held_on_its_own(green, Triage.red, "", ""), gap_undrawn=True)
+    out, _ = _red_after_the_steps(monkeypatch, green, first)
+    assert out.gap_undrawn and out.signed.colour.value == "red"
 
 
 @pytest.mark.parametrize("undrawn,gap,looks", [(False, True, [None]), (True, False, [])])
