@@ -11473,15 +11473,21 @@
     whose rule chooses among public streets only
     (2026-12-07-private-road-frontage-no-public-cut), it is ranked only beside
     a public street of the lowest class, where it changes no choice. A map the
-    city has not adopted (Sherwood's) ranks nothing.
+    city has not adopted (Sherwood's) ranks nothing. A lot line takes its
+    frontage's class only where it lies on that street: not where its own
+    street reads another class, nor where a busier street runs along it within
+    100 ft. And no line on a freeway or its ramps carries any class, whatever
+    the city's map calls the ramp: nobody puts a driveway there.
   effect: >-
     Fills the empty street ranks of a corner or through lot in the nineteen
     places whose driveway_spacing.yaml entry quotes the lowest-class sentence
-    (corner_rank). A rank already read is never changed. The lot can then be
-    GREEN on the quieter street, or RED where only the busier street works.
+    (corner_rank). A rank already read is never changed, except that one read
+    on a freeway ramp is dropped. The lot can then be GREEN on the quieter
+    street, or RED where only the busier street works.
   source: coordinator call 2026-12-23 (lane corner-class-359, FOLLOWUPS 359)
   encoded_in:
     - flats/geom/corner_rank.py
+    - flats/geom/street_class.py
     - flats/config/driveway_spacing.yaml
     - flats/geom/driveway_spacing.py
     - flats/ingest/quadfit.py
