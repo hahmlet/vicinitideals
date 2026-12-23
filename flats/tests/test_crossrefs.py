@@ -997,6 +997,9 @@ def test_every_document_either_claims_a_chapter_or_is_a_whole_code() -> None:
         # not codified chapters.
         "or/multnomah/troutdale/tsp.2014-amended-2022.txt",
         "or/multnomah/gresham/cp.vol2.appendices-a-i.txt",
+        # ODOT's access-management bulletin, a worksheet printing OAR
+        # 734-051-4020's Tables 3 to 6 (FOLLOWUPS 343, 2026-12-23).
+        "or/odot.am13-02b.spacing-tables.txt",
     }
     assert _doc_ids(["or/clackamas/_unincorporated/roadway.320.txt"]) == {"320"}
 
