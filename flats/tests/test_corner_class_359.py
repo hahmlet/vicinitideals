@@ -209,6 +209,18 @@ def test_a_line_whose_own_street_reads_another_class_is_not_filled() -> None:
     assert _fill(HILLSBORO, cmap, [Classed((SOUTH, CHORD, EAST), "local")]) == [None, 0, 0, None]
 
 
+@pytest.mark.parametrize(("kind", "want"), [(1500, 0), (2000, None)])
+def test_a_line_on_an_unimproved_street_alone_is_not_filled(kind, want) -> None:
+    """1N2E20BD -09200: NE 70th is a Local Service street on Portland's map
+    and gardens on the ground."""
+    half = LineString(((X0 - 600, Y0 - 25), (X0 + 50, Y0 - 25)))
+    cmap = build(
+        [HILLSBORO], [half, SIDE_ST], ["other"] * 2, [""] * 2, [half, SIDE_ST], ["FRONT ST", "SIDE ST"],
+        [kind, 1500], [0, 0], key="street_class_test",
+    )
+    assert _fill(HILLSBORO, cmap, [Classed((SOUTH, CHORD, EAST), "local")]) == [want, 0, 0, None]
+
+
 @pytest.mark.parametrize("names", [False, True])
 def test_a_freeway_ramp_never_carries_a_class(names) -> None:
     """Beaverton's 2010 TSP draws the Sunset Highway's ramps "Local"."""

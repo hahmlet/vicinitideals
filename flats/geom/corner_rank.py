@@ -36,7 +36,9 @@ the maps show is not on that frontage's street (:func:`_on_street`): the
 spacing check may read a frontage on the part a street runs beside
 (2026-12-19-driveway-spacing-part-frontage), and the rest of it can face a
 wide arterial whose centreline is too far off to be "beside" it (1S2E14CB
--10400: SE 123rd's class on the lines along SE 122nd).
+-10400: SE 123rd's class on the lines along SE 122nd). Nor is a line on an
+unimproved street filled: its class is on the map, but whether the street is
+built is not measured.
 """
 
 from __future__ import annotations
@@ -69,6 +71,12 @@ FACES_FT = 100.0
 #: Metro's busy types (highways, arterials, collectors): a street of one, not
 #: drawn on the city's map, that a line may face is not of the lowest class.
 BUSY_TYPES: frozenset[int] = RAMP_TYPES | {1200, 1300, 1400, 1450, 1471}
+
+#: Metro's "unimproved" street (Portland only): the city's map classes its
+#: right-of-way, built or not. NE 62nd at 1N2E19AA -00100 is a gravel lane in
+#: use, NE 70th at 1N2E20BD -09200 is gardens (city aerial, summer 2023), and
+#: nothing here measures which.
+UNIMPROVED = 2000
 
 
 class Classed(NamedTuple):
@@ -108,12 +116,15 @@ def _on_street(line: Sequence[Any], rank: int, cmap: ClassMap, *, private: bool,
     part of. Not where a street beside it reads another class, or only streets
     of no class are beside it (a private road aside, on a frontage read as
     one). Where no street is beside it, not where one of another class, or a
-    busy one the map leaves out, runs along it within :data:`FACES_FT`."""
+    busy one the map leaves out, runs along it within :data:`FACES_FT`. And
+    not on an unimproved street alone (:data:`UNIMPROVED`): the rank would send
+    the driveway to a street that may not be there."""
     got = _samples(line)
     if got is None:
         return True
     points, own = got
     unread = False
+    built = False
     seen: set[int] = set()
     for p, (s, lines) in zip(points, _beside_each(points, own, cmap)):
         if s is None:
@@ -121,16 +132,19 @@ def _on_street(line: Sequence[Any], rank: int, cmap: ClassMap, *, private: bool,
         r = _rank_of(p, own, s, lines, cmap)
         if r is not None:
             seen.add(r)
+            built = built or cmap.types[s] != UNIMPROVED
         elif not (private and cmap.types[s] in PRIVATE_TYPES):
             unread = True
     if seen:
-        return seen == {rank}
+        return built and seen == {rank}
     if unread:
         return False
     if any(cmap.ranks[i] != rank for at in abreast_of(points, own, cmap.lines, FACES_FT) for i, _ in at):
         return False
     return rank != lowest or not any(
-        cmap.types[i] in BUSY_TYPES for at in abreast_of(points, own, cmap.streets, FACES_FT) for i, _ in at
+        cmap.types[i] in BUSY_TYPES or cmap.types[i] == UNIMPROVED
+        for at in abreast_of(points, own, cmap.streets, FACES_FT)
+        for i, _ in at
     )
 
 

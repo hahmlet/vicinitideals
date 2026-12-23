@@ -11476,8 +11476,9 @@
     city has not adopted (Sherwood's) ranks nothing. A lot line takes its
     frontage's class only where it lies on that street: not where its own
     street reads another class, nor where a busier street runs along it within
-    100 ft. And no line on a freeway or its ramps carries any class, whatever
-    the city's map calls the ramp: nobody puts a driveway there.
+    100 ft, nor on a street Metro marks unimproved, which may not be built. And
+    no line on a freeway or its ramps carries any class, whatever the city's map
+    calls the ramp: nobody puts a driveway there.
   effect: >-
     Fills the empty street ranks of a corner or through lot in the nineteen
     places whose driveway_spacing.yaml entry quotes the lowest-class sentence
