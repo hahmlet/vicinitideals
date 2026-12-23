@@ -99,7 +99,7 @@ DOORS_MAX = 24
 #: 1S3E20BD  -13100 (4.9 acres on 970 ft of street) asks some 5e8 a listing, 2 to
 #: 3 seconds, and hundreds of listings: 25 minutes and not done (2026-12-23).
 #: Once it is spent the lot is searched here no more, and stays as it was.
-SWEPT_MAX = 4e9
+SWEPT_MAX = 2.5e9
 
 
 def may_clear(s: Any, lot: Any, by: drive_elsewhere.DriveTry) -> bool:
