@@ -25,7 +25,8 @@ its end to the street lot line:
 * with **the court keeping its street yard** off every street line
   (:func:`street_yard_ft`);
 * where the city spaces drives from intersections, at a spot that keeps every
-  such distance on that street (:func:`flats.geom.driveway_spacing.spot_clear`).
+  such distance on that street (:func:`flats.geom.driveway_spacing.spot_clear`);
+* never onto a state highway (:mod:`flats.ingest.state_highway`).
 
 The drive goes into the drawing (``drive``), so the sight-triangle, grade and
 map readers see it. A lot whose code sends the drive to the quietest street
@@ -190,6 +191,7 @@ def proved(s: Any, drawn: dict[str, Any] | None) -> dict[str, Any] | None:
     """``drawn`` with its drive, or None where none is proven (module
     docstring). Of the drives found, the shortest."""
     from flats.geom import driveway_spacing
+    from flats.ingest import state_highway
 
     if not drawn or not drawn.get("fits") or drawn.get("tight"):
         return None
@@ -255,6 +257,8 @@ def proved(s: Any, drawn: dict[str, Any] | None) -> dict[str, Any] | None:
                     mid = mouth.interpolate(0.5, normalized=True)
                     if not driveway_spacing.spot_clear(s.lot.driveway_spacing_at, (mid.x, mid.y), mouth.length):
                         continue
+                if state_highway.met(s.lot.state_highway_at, mouth) is not None:
+                    continue
                 best = (length, drive)
     if best is None or best[1].distance(street_side) > LINE_FT:
         return None

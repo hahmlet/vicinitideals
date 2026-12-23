@@ -260,7 +260,7 @@ from flats.ingest.flatter import (
     _no_worse,
     flatter_checked,
 )
-from flats.ingest import court_spot, door_spot, each_reading, load_rows, passing_plan, pdx_behind, porch, side_drive, stair_slide
+from flats.ingest import court_spot, door_spot, each_reading, load_rows, passing_plan, pdx_behind, porch, side_drive, stair_slide, state_highway
 from flats.ingest.normalize import zone_for
 from flats.ingest.turned import turned_checked
 from flats.ingest.wall_openings import wall_opening_gap, wall_openings_checked
@@ -2069,6 +2069,9 @@ class QuadfitLot:
     #: :func:`with_driveway_spacing`): what a drive drawn at a known spot is
     #: read on (:mod:`flats.ingest.side_drive`). Empty where nothing read it.
     driveway_spacing_at: tuple[Any, ...] = ()
+    #: Each street line on a state highway, with the highway's words
+    #: (:mod:`flats.ingest.state_highway`): a drive opening on one is held.
+    state_highway_at: tuple[state_highway.HighwayAt, ...] = ()
     #: How far inside the street lot lines a sidewalk easement is taken to
     #: reach, at its worst (:func:`with_sidewalk_easement`): every street
     #: setback is measured from there. None where the code asks nothing of
@@ -3739,6 +3742,7 @@ def lot_from_row(
     return QuadfitLot(
         tlid=str(row["TLID"]),
         driveway_spacing_at=tuple(row.get("driveway_spacing_at") or ()),
+        state_highway_at=tuple(row.get(state_highway.ROW_KEY) or ()),
         jurisdiction=juris,
         zone=screened_zone(row, layers),
         layer_id=layer_id,
@@ -8826,12 +8830,16 @@ def drive_spot_checked(s: Screened, lot: QuadfitLot) -> Screened:
     GREEN. No mirrored plan is tried here (the searches that stand a plan
     elsewhere run this pass on each spot they try); YELLOW is the cautious
     answer. A lot whose reading does not clear, or not shown GREEN, is not
-    asked."""
-    if not _shown_green(s) or not driveway_spacing.spot_asked(tuple(lot.driveway_spacing_at or ())):
+    asked.
+
+    Then, in every place, a plan none of whose drives stands clear of a state
+    highway is YELLOW too (:func:`flats.ingest.state_highway.hold`)."""
+    if not _shown_green(s):
         return s
-    off = drive_spot_missed(s, lot)
+    off = drive_spot_missed(s, lot, highways=False)
     if not off:
-        return s
+        opens = drive_spot_missed(s, lot) if lot.state_highway_at else ()
+        return state_highway.hold(s, opens) if opens else s
     flag = flag_plan.Flag(
         DRIVE_SPOT,
         flag_plan.LOT,
@@ -8855,29 +8863,38 @@ def drive_spot_checked(s: Screened, lot: QuadfitLot) -> Screened:
     return dataclasses.replace(s, screening=ask(s.screening), signed=ask(s.signed))
 
 
-def drive_spot_missed(s: Screened, lot: QuadfitLot) -> tuple[str, ...]:
+def drive_spot_missed(s: Screened, lot: QuadfitLot, *, highways: bool = True) -> tuple[str, ...]:
     """Why no drive of ``s``'s plan stands where ``lot``'s driveway spacing
-    clears (:func:`drive_spot_checked`), in words; empty where one does.
+    clears (:func:`drive_spot_checked`), off every state highway
+    (``highways`` False: the spacing alone), in words; empty where one does,
+    or where neither is asked.
 
     The drive the row shows must stand as well as the one the checks read:
     where the planted strip's drive was routed over the lot
     (:data:`STRIP_ROUTE_KEY`), :func:`shown_drawing` puts that route in the
     drive's place, and it may meet the street somewhere else (FOLLOWUPS
     318)."""
-    off = _drive_spot_missed_on(s, lot, s.drawing)
+    state = tuple(lot.state_highway_at) if highways else ()
+    if not state and not driveway_spacing.spot_asked(tuple(lot.driveway_spacing_at or ())):
+        return ()
+    off = _drive_spot_missed_on(s, lot, s.drawing, state)
     if not off and s.drawing and STRIP_ROUTE_KEY in s.drawing:
-        off = _drive_spot_missed_on(s, lot, shown_drawing(s.drawing))
+        off = _drive_spot_missed_on(s, lot, shown_drawing(s.drawing), state)
     return off
 
 
 def _drive_spot_missed_on(
-    s: Screened, lot: QuadfitLot, plan: Mapping[str, Any] | None
+    s: Screened,
+    lot: QuadfitLot,
+    plan: Mapping[str, Any] | None,
+    state: Sequence[state_highway.HighwayAt] = (),
 ) -> tuple[str, ...]:
     """:func:`drive_spot_missed` of one drawing."""
     import shapely
     from shapely.geometry import LineString, Polygon
 
     each = tuple(lot.driveway_spacing_at or ())
+    spaced = driveway_spacing.spot_asked(each)
     whole_clear = any(got[1] == driveway_spacing.CLEAR and not (len(got) > 3 and got[3]) for got in each)
     lines = _drive_lines(s, lot)
     off: list[str] = []
@@ -8908,7 +8925,11 @@ def _drive_spot_missed_on(
                 continue
             missed: list[str] = []
             for part in parts:
-                got = driveway_spacing.span_clear(each, part, wide)
+                highway = state_highway.met(state, part)
+                if highway is not None:
+                    missed.append(f"a drive meets the lot line {part.length:.0f} ft wide on {highway}")
+                    continue
+                got = driveway_spacing.span_clear(each, part, wide) if spaced else True
                 if got is True or (got is None and whole_clear):
                     continue
                 front = driveway_spacing.frontage_of(each, part)
@@ -19479,6 +19500,8 @@ def run(
     spaced = with_driveway_spacing(rows, sources, roads, fabric, log)
     if spaced:
         log(f"bridge: driveway spacing read on {spaced:,} lots")
+    fronted = state_highway.mark(rows, load_street_network(roads))
+    log(f"bridge: a street line on a state highway on {fronted:,} lots")
     owned = with_owner_hold(rows)
     beside = with_public_beside(rows, fabric, skip)
     log(f"bridge: lot-line buffers: a public or institutional neighbour beside {beside:,} lots")
