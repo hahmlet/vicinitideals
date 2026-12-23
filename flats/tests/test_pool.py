@@ -24,6 +24,14 @@ from flats.ingest.pool import Event, Slot
 STAMP = {"format": 1, "code": "c", "packages": "p", "python": "3.14", "inputs": {"dem": "d"}}
 
 
+@pytest.fixture(autouse=True)
+def _the_test_process_does_not_volunteer(monkeypatch: pytest.MonkeyPatch) -> None:
+    # A pool worker set up inside the test process would put that process first
+    # in line for the OOM killer for good, and test_batch's check that only
+    # workers stand there then failed whenever it ran later (FOLLOWUPS 339).
+    monkeypatch.setattr(batch, "_volunteer", lambda: None)
+
+
 def answer(index: int, row: dict) -> list[dict]:
     return [{"TLID": row["TLID"], "design": "pod", "colour": "green" if index % 2 else "red", "_row": index}]
 
