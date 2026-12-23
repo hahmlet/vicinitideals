@@ -10853,7 +10853,10 @@ def forms_record(
 ) -> dict[str, Any]:
     """Both forms' answers on one lot x design, and which works. A form
     works when it comes out GREEN; the lot wears the better of the two
-    (``kept``)."""
+    (``kept``). A stream permit held off the screen is asked of each form's
+    own plan here (:func:`stream_checked`), or a form would read GREEN on a
+    lot the permit holds YELLOW."""
+    apartment, townhomes = stream_checked(apartment, apartment.lot), stream_checked(townhomes, townhomes.lot)
     green = flag_plan.Colour.green
     return {
         "works_as": works_as(apartment.signed.colour is green, townhomes.signed.colour is green),
@@ -10861,6 +10864,26 @@ def forms_record(
         APARTMENT: form_record(apartment),
         TOWNHOMES: form_record(townhomes, screened=screened),
     }
+
+
+def stream_checked(s: Screened, lot: QuadfitLot) -> Screened:
+    """``s`` with the stream permits the plan settles asked of the plan its row
+    shows (:func:`flats.ingest.stream_setback.checked`, FOLLOWUPS 349)."""
+    return stream_setback.checked(s, lot.stream_setback, shown_drawing(s.drawing))
+
+
+def kept_form_reread(s: Screened) -> Screened:
+    """``s`` whose record of the form the lot wears (:func:`forms_record`)
+    reads as ``s`` does now, and the other form's with it where that is the
+    same answer."""
+    if not s.forms:
+        return s
+    kept = s.forms.get("kept")
+    forms = {k: form_record(s, screened=v.get("screened", True)) if isinstance(v, dict) and (
+        k == kept or v.get("screened") is False) else v for k, v in s.forms.items()}
+    green = flag_plan.Colour.green.value
+    forms["works_as"] = works_as(*(forms[form]["colour"] == green for form in (APARTMENT, TOWNHOMES)))
+    return dataclasses.replace(s, forms=forms)
 
 
 def townhouse_checked(
@@ -11065,7 +11088,9 @@ def screen_lot(
     ))
     # Last, on the plan the row shows: every step above may stand it elsewhere
     # (FOLLOWUPS 349). A step added later goes above this line.
-    return [stream_setback.checked(s, lot.stream_setback, shown_drawing(s.drawing)) for s in final]
+    if not lot.stream_setback:
+        return final
+    return [kept_form_reread(stream_checked(s, lot)) for s in final]
 
 
 def _spot_holds_clear(s: Screened, lot: QuadfitLot, *, policy: SlackPolicy, relief: ReliefPolicy) -> bool:
@@ -16252,13 +16277,8 @@ def front_max_held(s: Screened) -> Screened:
     if s.front_max_proven or not front_max_place.settled(s.rules, s.facts):
         return s
     out = front_max_place.held(s, FRONT_MAX)
-    if out is s or not s.forms:
-        return out
     # The form the lot wears reads as the lot does.
-    kept = s.forms.get("kept")
-    forms = {k: form_record(out, screened=v.get("screened", True)) if k == kept or (
-        isinstance(v, dict) and v.get("screened") is False) else v for k, v in s.forms.items()}
-    return dataclasses.replace(out, forms=forms)
+    return s if out is s else kept_form_reread(out)
 
 
 def front_max_placed(
