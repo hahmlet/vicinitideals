@@ -4304,13 +4304,22 @@ clear_vision:
   driveway:
     status: read
     kind: edge
-    legs_ft: 30
+    # 18.930.040(A): "Arterial streets. The vision clearance area is not less
+    # than 35 feet on each side of the intersection" (L53), a driveway's
+    # among them (18.930.030(A), L36). By the street's class, as at the
+    # corner; 35 ft where the map ranks it not (FOLLOWUPS 373: 30 was drawn
+    # on every street).
+    legs_ft:
+    - 30
+    - 35
+    class_map: street_class_tigard
+    class_rank_min: 3
     basis: lot_line
     except_zones:
     - MU-CBD
     quote: or/washington/tigard/tdc.18.930.vision-clearance.txt#L61
     says: a non-arterial street and a driveway
-    cite: TDC 18.930.040(B)(1)
+    cite: TDC 18.930.040(A), (B)(1)
     note: Where the street is 24 ft or wider, 30 ft along the lines at a driveway. B.2 (both under 24
       ft) apexes 30 ft back for anything but small form residential, which the pod is not (18.30.020,
       up to three units); that apex lies inside these edge triangles.

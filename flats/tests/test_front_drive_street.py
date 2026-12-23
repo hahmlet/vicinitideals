@@ -478,6 +478,7 @@ def test_the_clear_vision_areas_are_read_at_the_drive_drawn(corpus, policies, mo
 
     from flats.geom import sight_triangle as sight
     from flats.ingest.quadfit import sight_corner_court_checked, sight_driveway_checked, way_in_drawn
+    from flats.rules.model import SightRule
 
     lot, s = _end_on(corpus, policies)
     got = way_in_drawn(s, lot)
@@ -485,9 +486,11 @@ def test_the_clear_vision_areas_are_read_at_the_drive_drawn(corpus, policies, mo
     drive = Polygon(shown_drawing(got.drawing)["drive"])
     read = []
     monkeypatch.setattr(sight, "drive_mouth", lambda shape, *a: read.append(shape))
-    rule = SimpleNamespace(status="stated", except_zones=(), exempt_no_setback=False)
+    rule = SightRule(status="read", kind="edge", legs_ft=(15.0,), basis="lot_line", note="x" * 40)
     asked = dataclasses.replace(lot, clear_vision=SimpleNamespace(driveway=rule, corner=None))
-    assert sight_driveway_checked(got, asked, policy=policies[0], relief=policies[1]) is got
+    held = sight_driveway_checked(got, asked, policy=policies[0], relief=policies[1])
+    # No street line known for it: held, never passed over (FOLLOWUPS 373).
+    assert held.facts.sight_driveway_unread and not held.facts.sight_driveway_doubt
     assert [shape.equals(drive) for shape in read] == [True]
 
     monkeypatch.setattr(sight, "corner_areas", lambda *a: SimpleNamespace(high="area", reason=None, cite=""))

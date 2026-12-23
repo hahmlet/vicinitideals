@@ -3057,6 +3057,7 @@ _REASON_WORDS = {
     "SIGHT_CORNER_CURB": "the building clears the corner's clear-vision triangle only if the street's curb stands back from the lot line; check where the curb is",
     "SIGHT_CORNER_UNSETTLED": "the building stands where the city's corner clear-vision triangle might reach, and the city's rule for it is not yet read, so it was taken at its largest",
     "SIGHT_DRIVEWAY": "the building stands inside the clear-vision area the city keeps where the drive meets the street, at least if the curb is at the lot line; the drive's place or the curb's may clear it",
+    "SIGHT_DRIVEWAY_UNREAD": "the maps do not show which street the drive comes in from, so the clear-vision area the city keeps at its mouth could not be measured; check that the building stands outside it",
     "SIGHT_CORNER_ALLEY": "the building stands where the city's clear-vision triangle at the corner of a street and an alley may reach; where the alley's paving runs is not mapped, so check it",
     "SIGHT_CORNER_PARKING": "the parking court or the drive as drawn reaches the corner's clear-vision triangle, which the city keeps parked cars or driveways out of; placing them elsewhere may clear it",
     "SIGHT_CORNER_ENGINEER": "the building, or its parking where the city keeps cars out, stands where the corner's clear-vision area might reach; the city engineer sets that area's size case by case, so the lot stays green with this note",

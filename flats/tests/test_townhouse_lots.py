@@ -236,18 +236,14 @@ def test_a_fairview_village_lot_passes_as_townhouses_with_the_flag(corpus, polic
     forms = got.forms
     assert forms["kept"] == "townhomes"
     if zone == "VMU":
-        # VMU's shallow front yard puts the building inside Fairview's 15 ft
-        # driveway clear-vision triangle (FDC 19.162.020(O)) under the middle-way
-        # curb ruling: held YELLOW on that alone, never on the use (sight-triangles,
-        # FOLLOWUPS 161; rel7 assembly, 2026-11-10).
-        assert got.signed.colour is Colour.yellow
-        assert set(got.signed.reasons) == {"SIGHT_DRIVEWAY"}
-        assert forms["townhomes"]["colour"] == "yellow"
-        assert forms["works_as"] == "neither"
-    else:
-        assert got.signed.colour is Colour.green
-        assert forms["works_as"] == "townhomes"
-        assert forms["townhomes"] == {"colour": "green"}
+        # VMU's shallow front yard let the building stand inside Fairview's 15
+        # ft driveway clear-vision triangle (FDC 19.162.020(O)) under the
+        # middle-way curb ruling: held YELLOW on that (FOLLOWUPS 161) until the
+        # search stood it 15 ft back, clear of it (FOLLOWUPS 373).
+        assert got.drawing["building"] and min(y for _, y in got.drawing["building"]) >= Y0 + 15.0 - 0.01
+    assert got.signed.colour is Colour.green
+    assert forms["works_as"] == "townhomes"
+    assert forms["townhomes"] == {"colour": "green"}
     assert forms["apartment"]["colour"] == "red"
     assert [b["check"] for b in forms["apartment"]["binds"]] == ["use"]
 
@@ -830,7 +826,11 @@ def test_a_square_townhouse_lot_keeps_its_street_parallel_row(corpus, policies) 
         lot, [design], rules=corpus, policy=policies[0], relief=policies[1], step_deg=30.0
     )
     assert twin.fit.angle_deg == pytest.approx(0.0)
-    assert twin.signed.colour is Colour.green
+    # Passes all but Fairview's 15 ft at the drive's mouth: the building is
+    # drawn 10.5 ft back, and this is one pass, with no search for a clear spot
+    # (FOLLOWUPS 373; the lane stops at the building, so it was not asked).
+    assert twin.signed.colour is Colour.yellow
+    assert set(twin.signed.reasons) == {"SIGHT_DRIVEWAY"}
 
 
 def test_the_end_lots_carry_the_side_yards() -> None:

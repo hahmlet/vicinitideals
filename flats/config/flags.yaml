@@ -658,6 +658,21 @@ types:
     approved_by: null
     approved_on: null
     raised_from: [SIGHT_DRIVEWAY]
+  SIGHT-DRIVEWAY-UNREAD:
+    description: "A drive is drawn, but the line it comes in from is on no street, alley or private road the maps hold, so the clear-vision area at its mouth was not measured (FOLLOWUPS 373)"
+    kind: categorical
+    risk: possible
+    severity: 5
+    absorbs: null
+    resolution: per_lot_review
+    scope: per_lot
+    key: [lot, design]
+    path: "Find the street line the drive meets, draw the driveway clear-vision area there and check the building stands outside it"
+    priority: next
+    status: pending
+    approved_by: null
+    approved_on: null
+    raised_from: [SIGHT_DRIVEWAY_UNREAD]
   SIGHT-DRIVEWAY-ENGINEER:
     description: "The drawn building stands where the clear-vision area at the drive's mouth might reach; the city engineer sets that area's size case by case (Hillsboro DCS 230.5.1(A), the design of new streets and driveways), so it was drawn at its largest plausible size. Steph 2026-12-13: GREEN with this flag, as for the corner area"
     kind: categorical

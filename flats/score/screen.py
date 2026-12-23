@@ -982,6 +982,10 @@ SIGHT_CORNER_UNSETTLED = "SIGHT_CORNER_UNSETTLED"
 #: lot line. The drive's place is not searched, so never RED: YELLOW with a
 #: flag.
 SIGHT_DRIVEWAY = "SIGHT_DRIVEWAY"
+#: A drive is drawn, and the line it comes in from is on no street, alley or
+#: private road the maps hold, so the clear-vision area at its mouth was not
+#: measured (FOLLOWUPS 373). YELLOW with a flag.
+SIGHT_DRIVEWAY_UNREAD = "SIGHT_DRIVEWAY_UNREAD"
 #: Portland's driveway clear zone (PBOT TRN-10.40) reaches the drawn
 #: building: a note only, the colour unchanged (rulings.yaml
 #: 2026-11-09-portland-driveway-clear-zone-note).
@@ -1025,6 +1029,7 @@ SIGHT_RULINGS = {
     SIGHT_CORNER_UNSETTLED: "2026-11-09-sight-triangle-corner-check",
     SIGHT_CORNER_ENGINEER: "2026-11-14-oregon-city-engineer-sight-area-green",
     SIGHT_DRIVEWAY: "2026-11-09-curb-position-middle-way",
+    SIGHT_DRIVEWAY_UNREAD: "2026-11-09-curb-position-middle-way",
     SIGHT_DRIVEWAY_ENGINEER: "2026-12-13-hillsboro-driveway-engineer-sight-green",
     SIGHT_DRIVEWAY_NOTE: "2026-11-09-portland-driveway-clear-zone-note",
 }
@@ -2400,6 +2405,9 @@ class LotFacts:
     #: (:data:`SIGHT_DRIVEWAY`), or, where the city's zone is a note only,
     #: :attr:`sight_driveway_note` (:data:`SIGHT_DRIVEWAY_NOTE`).
     sight_driveway_doubt: bool = False
+    #: A drive is drawn and its mouth is on no street line known, so its
+    #: clear-vision area was not measured (:data:`SIGHT_DRIVEWAY_UNREAD`).
+    sight_driveway_unread: bool = False
     sight_driveway_note: bool = False
     #: The drive's clear-vision area, one the city engineer sizes case by
     #: case (an ``engineer_set`` driveway rule), reaches the drawn building:
@@ -5818,6 +5826,8 @@ def screen(
         closer = (*closer, lot.sight_corner_doubt)
     if lot.sight_driveway_doubt:
         closer = (*closer, SIGHT_DRIVEWAY)
+    if lot.sight_driveway_unread:
+        closer = (*closer, SIGHT_DRIVEWAY_UNREAD)
     if lot.sight_corner_parking:
         closer = (*closer, SIGHT_CORNER_PARKING)
 
@@ -7370,6 +7380,8 @@ def _account(
         )
     if lot.sight_driveway_doubt:
         flag("SIGHT-DRIVEWAY", SIGHT_DRIVEWAY, source=lot.sight_cite or SIGHT_RULINGS[SIGHT_DRIVEWAY])
+    if lot.sight_driveway_unread:
+        flag("SIGHT-DRIVEWAY-UNREAD", SIGHT_DRIVEWAY_UNREAD, source=SIGHT_RULINGS[SIGHT_DRIVEWAY_UNREAD])
     if lot.sight_driveway_engineer:
         # Below the yellow line (Steph 2026-12-13): a flag, not a hold.
         flag(
@@ -7793,6 +7805,7 @@ __all__ = [
     "SIGHT_CORNER_CURB",
     "SIGHT_CORNER_UNSETTLED",
     "SIGHT_DRIVEWAY",
+    "SIGHT_DRIVEWAY_UNREAD",
     "SIGHT_DRIVEWAY_NOTE",
     "SIGHT_DRIVEWAY_ENGINEER",
     "SIGHT_CORNER_ALLEY",

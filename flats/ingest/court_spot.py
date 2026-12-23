@@ -367,7 +367,8 @@ def court_spot_checked(
 
 #: What the first drawing's own spot is read for besides its court: whether
 #: the court's end meets what feeds it, whether a drive to a street is drawn,
-#: and whether it stands where the driveway spacing clears. A plan stood
+#: whether it stands where the driveway spacing clears, and whether the
+#: building stands in the clear-vision area at its mouth. A plan stood
 #: elsewhere is read for each again.
 SPOT_READ = frozenset(
     {
@@ -375,6 +376,8 @@ SPOT_READ = frozenset(
         "CLOSER_LOOK_DRIVE_UNDRAWN", "ACCESS-DRIVE-UNDRAWN",
         # A drive onto a state highway (flats.ingest.state_highway, FOLLOWUPS 343).
         "STATE_HIGHWAY_DRIVEWAY", "ACCESS-DRIVEWAY-SPACING",
+        # The clear-vision area at the drive's mouth (FOLLOWUPS 373).
+        "SIGHT_DRIVEWAY", "SIGHT-DRIVEWAY",
     }
 )
 
