@@ -399,16 +399,17 @@ def test_a_lane_that_clears_the_line_only_slid_is_drawn_slid(corpus, monkeypatch
     assert first.signed.colour is s.signed.colour
 
 
-def _slid_looks(corpus, monkeypatch, *, near, wide):  # noqa: F811
+def _slid_looks(corpus, monkeypatch, *, near, wide, bent=False):  # noqa: F811
     """How far the drive's placing looks for a plan and which it takes, the
-    near and the wide look answering None or whether theirs still passes."""
+    near and the wide look answering None or whether theirs still passes, and
+    whether the drive may be bent clear of the line past the plan drawn."""
     passes = {"near": near, "wide": wide}
     s = _screened(corpus, [(0, 0), (108, 0), (108, 220), (0, 220)], ["F", "S", "R", "S"])
     # As first drawn: its lane hard against the line, with 6 ft to slide.
     monkeypatch.setattr(q, "_green_once_bounded", lambda s: not s.signed.binds)
     monkeypatch.setattr(
         q, "_driveway_measured",
-        lambda *a: (SimpleNamespace(figures_ft=(3.0, 6.0), miss="red"), SimpleNamespace(drawn_ft=0.0), 6.0),
+        lambda *a, **k: (SimpleNamespace(figures_ft=(3.0, 6.0), miss="red"), SimpleNamespace(drawn_ft=0.0), 6.0),
     )
     looked = []
 
@@ -417,6 +418,8 @@ def _slid_looks(corpus, monkeypatch, *, near, wide):  # noqa: F811
         return None if passes[looked[-1]] is None else dataclasses.replace(s, drawing={**s.drawing, "look": looked[-1]})
 
     monkeypatch.setattr(q, "_stood_nearby", nearby)
+    monkeypatch.setattr(q, "_gap_routed", lambda s, place: (
+        dataclasses.replace(s, drawing={**s.drawing, "look": "bent"}) if bent else None))
     monkeypatch.setattr(q, "_still_passes", lambda b, c, lot: passes[c.drawing["look"]])
     got = q.driveway_lot_line_placed(
         s, None, object(), None, rules=corpus, policy=None, relief=None, step_deg=30.0, roads=None,
@@ -527,6 +530,11 @@ def test_a_placement_slid_while_the_steps_were_tried_counts_too(green, monkeypat
     assert asked and out.signed.colour.value == "green"
 
 
+def test_the_drive_bends_only_where_no_spot_runs_it_straight(corpus, monkeypatch) -> None:  # noqa: F811
+    assert _slid_looks(corpus, monkeypatch, near=True, wide=None, bent=True) == (["near"], "near", True)
+    assert _slid_looks(corpus, monkeypatch, near=False, wide=None, bent=True) == (["near", "wide"], "bent", True)
+
+
 def _red_after_the_steps(monkeypatch, green, first, *, gap=True):  # noqa: F811
     """``foundation_checked`` on a plan its steps turn RED, the lot read again
     answering ``first``: the answer, and how each reading was asked for."""
@@ -540,7 +548,7 @@ def _red_after_the_steps(monkeypatch, green, first, *, gap=True):  # noqa: F811
             return s
         return dataclasses.replace(s, signed=dataclasses.replace(s.signed, triage=Triage.yellow, flags=(hold,)))
 
-    monkeypatch.setattr(q, "_driveway_measured", lambda *a: ("a place", None, None) if gap else None)
+    monkeypatch.setattr(q, "_driveway_measured", lambda *a, **k: ("a place", None, None) if gap else None)
     monkeypatch.setattr(q, "driveway_lot_line_checked", held)
     monkeypatch.setattr(q, "_screen_lot_plain", lambda *a, **k: asked.append(q._STRIP_PLACING.get()) or [first])
     monkeypatch.setattr(q, "_foundation_one", lambda lot, design, s, **kw: red if s is green else s)

@@ -559,3 +559,104 @@ def test_a_miss_of_three_feet_inside_the_fit_s_half_foot_is_yellow(corpus, polic
     assert driveway_lot_line_checked(s).signed.triage is Triage.red
     s = _beaverton(corpus, policies, 6.4, 90)  # 2.4 ft: short by 0.6
     assert driveway_lot_line_checked(s, policy).signed.triage is Triage.red
+
+
+# --- the drive's run out to the street (FOLLOWUPS 340) ------------------------
+
+
+def _skewed(corpus, policies, *, lane=True, bend: float | None = None):  # noqa: F811
+    """An Oregon City plan whose lane keeps 5 ft off a side line that closes in
+    on it toward the street (32E08AB02201), or ``bend``: whose line stands
+    square until ``bend`` ft from the street and cuts across the lane there."""
+    s = _beaverton(corpus, policies, 10, 85, zone="R-6", layer="or/clackamas/oregon-city")
+    side = [(90, 0), (110, 100), (110, 150)] if bend is None else [(70, 0), (110, bend), (110, 150)]
+    pts = [(-20, 0), *side, (-20, 150)]
+    cls = [EdgeClass.front, EdgeClass.side, EdgeClass.side, EdgeClass.rear, EdgeClass.side]
+    edges = LotEdges(
+        Tier.clean,
+        tuple(_edge(*pts[i], *pts[(i + 1) % len(pts)], c) for i, c in enumerate(cls)),
+        (90.0,), 110.0, 1.0,
+    )
+    lot = dataclasses.replace(s.lot, edges=edges, lot_geom=shapely.Polygon(pts))
+
+    def ring(*b):
+        return [list(p) for p in shapely.box(*b).exterior.coords]
+
+    x, y = (88.5, 20) if bend is None else (100.0, 60)
+    drawing = {
+        "fits": True, "building": ring(x - 92, y, x - 12, y + 25), "court": ring(x - 92, y + 25, x, y + 70),
+        "lane": ring(x - 12, y, x, y + 25) if lane else None,
+    }
+    return dataclasses.replace(s, lot=lot, drawing=drawing, fit=dataclasses.replace(s.fit, angle_deg=0.0), street_edges=None)
+
+
+def test_the_drive_is_measured_all_the_way_to_the_street(corpus, policies) -> None:  # noqa: F811
+    from flats.ingest.quadfit import _driveway_measured, drive_gap_kept
+
+    s = _skewed(corpus, policies)
+    place, gap, reach = _driveway_measured(s, s.drawing)
+    # Beside the building the lane is 5.4 ft off; at the street, 1.5.
+    lane = shapely.Polygon(s.drawing["lane"])
+    assert dll.gap_ft(s.lot.edges, lane, place.lines) == pytest.approx(5.39, abs=0.02)
+    assert gap.drawn_ft == pytest.approx(1.5, abs=0.02)
+    assert drive_gap_kept(s, s.drawing) is False
+    _undrawn(s, DRIVEWAY_LOT_LINE_FLAG)
+
+
+def test_the_run_out_never_makes_a_plan_red(corpus, policies) -> None:  # noqa: F811
+    # Beaverton, whose own miss of 3 ft is RED: the lane clears 5.4 ft and the
+    # run out 1.5, so the plan is one to slide, not one that fails.
+    s = _skewed(corpus, policies)
+    s = dataclasses.replace(s, lot=dataclasses.replace(s.lot, layer_id="or/washington/beaverton", zone="RMC"))
+    drawn = {k: v and [[x - 1, y] for x, y in v] if isinstance(v, list) else v for k, v in s.drawing.items()}
+    got = driveway_lot_line_checked(dataclasses.replace(s, drawing=drawn))
+    assert got.signed.triage is Triage.yellow and not got.signed.binds
+
+
+def test_a_drive_the_drawing_holds_is_the_one_measured(corpus, policies) -> None:  # noqa: F811
+    from flats.ingest.quadfit import STRIP_ROUTE_KEY, drive_gap_kept
+
+    s = _skewed(corpus, policies)
+    ring = [list(p) for p in shapely.box(60, 0, 72, 20).exterior.coords]
+    own = {**s.drawing, STRIP_ROUTE_KEY: {"building": s.drawing["building"], "drive": ring}}
+    assert drive_gap_kept(s, own) is True
+    # A route past a building that has since moved is not this plan's drive.
+    assert drive_gap_kept(s, {**own, "building": s.drawing["court"]}) is not True
+    assert drive_gap_kept(s, {**s.drawing, "drive": ring}) is True
+
+
+def test_a_drive_the_line_cuts_off_is_measured_on_its_route(corpus, policies) -> None:  # noqa: F811
+    from flats.ingest import quadfit as q
+
+    s = _skewed(corpus, policies, bend=40)
+    # No straight run: asked cheaply only the lane is read, asked in full the route.
+    assert q._run_out(s, s.drawing, route=False) == ()
+    (run,) = q._run_out(s, s.drawing, route=True)
+    place = dll.place_for(s.lot.layer_id, s.lot.zone)
+    assert q._driveway_measured(s, s.drawing)[1].drawn_ft == pytest.approx(10.0)
+    off = dll.gap_ft(s.lot.edges, run, place.lines)
+    assert q._driveway_measured(s, s.drawing, route=True)[1].drawn_ft == pytest.approx(min(10.0, off))
+    # And one routed at the figure off the line is drawn as the plan's drive.
+    got = q._gap_routed(s, place)
+    assert got is not None and q.drive_gap_kept(got, got.drawing, route=True) is True
+    assert "drive" in q.shown_drawing(got.drawing)
+    # Never where the lane itself is the part too near.
+    near = {**s.drawing, "lane": [[x + 6, y] for x, y in s.drawing["lane"]]}
+    assert q._gap_routed(dataclasses.replace(s, drawing=near), place) is None
+
+
+def test_a_court_with_no_lane_needs_room_for_one_drive_not_its_whole_band() -> None:
+    from flats.fit.front_drive import corridors, straight
+
+    def ring(*b):
+        return [list(p) for p in shapely.box(*b).exterior.coords]
+
+    plan = {"fits": True, "building": ring(5, 20, 30, 100), "court": ring(30, 20, 98, 100)}
+    lot = shapely.box(0, 0, 100, 150)
+    how = {"lines": (), "streets": ((0, 0, 100, 0),), "width_ft": 20.0}
+    (band,) = corridors(plan, lot, angle_deg=0.0, **how)
+    assert band.bounds == pytest.approx((30, 0, 98, 20), abs=0.1)  # 2 ft off the east line
+    runs = straight(plan, lot, angle_deg=0.0, one_drive=True, **how)
+    assert all(r.bounds[2] - r.bounds[0] == pytest.approx(20.0) for r in runs)
+    assert max(100 - r.bounds[2] for r in runs) == pytest.approx(50.0)
+    assert straight(plan, lot, angle_deg=0.0, **how)[0].equals(band)

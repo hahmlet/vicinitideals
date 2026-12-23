@@ -127,6 +127,25 @@ class Gap:
     reach_ft: float | None
 
 
+def _kept_off(edges: LotEdges, lines_of: frozenset[str]) -> list[tuple[Any, Any]]:
+    """The lot lines a drive is kept off, ``(edge, line)``: of the classes
+    ``lines_of`` names, never an alley's."""
+    from shapely.geometry import LineString
+
+    classes = tuple(c for c in (EdgeClass.side, EdgeClass.rear) if c.value in lines_of)
+    return [
+        (e, LineString(((e.x1, e.y1), (e.x2, e.y2))))
+        for e in edges.edges
+        if e.cls in classes and not e.alley
+    ]
+
+
+def gap_ft(edges: LotEdges, drive: Any, lines_of: frozenset[str] = LINES) -> float | None:
+    """How near ``drive`` comes to a lot line it is kept off, as drawn; None
+    where the lot has none."""
+    return min((drive.distance(line) for _, line in _kept_off(edges, lines_of)), default=None)
+
+
 def measure(
     edges: LotEdges,
     lane: Any,
@@ -141,14 +160,8 @@ def measure(
     a street or an alley (nothing to keep the drive off). ``lines_of`` names
     the edge classes measured to (``side``, ``rear``)."""
     from shapely import get_coordinates
-    from shapely.geometry import LineString
 
-    classes = tuple(c for c in (EdgeClass.side, EdgeClass.rear) if c.value in lines_of)
-    lines = [
-        (e, LineString(((e.x1, e.y1), (e.x2, e.y2))))
-        for e in edges.edges
-        if e.cls in classes and not e.alley
-    ]
+    lines = _kept_off(edges, lines_of)
     if not lines:
         return None
     gaps = [lane.distance(line) for _, line in lines]
