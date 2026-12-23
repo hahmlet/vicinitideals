@@ -21325,7 +21325,12 @@ def mixed_scope(jurisdictions: Iterable[str], zones: Iterable[str], tlids: Itera
 
 
 def _read_tlids(path: Path) -> list[str]:
-    return [t.strip() for t in path.read_text(encoding="utf-8").splitlines() if t.strip()]
+    """The TLIDs of a list, one a line. An empty list is refused: with no TLID asked for, the whole county is
+    screened (FOLLOWUPS 300: a list a script failed to write ran 443,786 lots in one process, 2026-12-23)."""
+    tlids = [t.strip() for t in path.read_text(encoding="utf-8").splitlines() if t.strip()]
+    if not tlids:
+        raise SystemExit(f"{path} lists no lot; leave --tlid-file out to screen the whole county")
+    return tlids
 
 
 def main(argv: Sequence[str] | None = None) -> int:
