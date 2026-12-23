@@ -72,6 +72,8 @@ def derive(rows: Sequence[Any]) -> list[dict[str, Any]]:
     out: list[dict[str, Any]] = []
     incomes = [(r, json.loads(r.suggested_value)) for r in rows
                if r.field_path.startswith("om_income_") and r.suggested_value]
+    # The rent-difference line (om_rent.rent_gap) is made, not other income printed.
+    incomes = [(r, v) for r, v in incomes if not v.get("made")]
     total = sum((Decimal(str(v["amount"])) for _, v in incomes), Decimal(0))
     if not incomes and not blank("other_income"):
         total = _dec(by_path["other_income"].suggested_value) or Decimal(0)

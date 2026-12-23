@@ -240,3 +240,37 @@ def test_income_printed_below_effective_gross_income_counts():
 def test_a_unit_count_in_words_is_read():
     for text, n in (("six", "6"), ("Twenty-Four Units", "24"), ("22", "22"), ("a community", None)):
         assert normalize(_f("unit_count", text)) == n
+
+
+def test_a_read_om_keeps_the_rent_roll_and_makes_the_rent_difference_a_line(om_pdf):
+    """Steph 12-23 (Ford Street): the units keep the rent roll's rents, the
+    statement's rent less its loss to lease is reached by one other-income
+    line, and the rent roll check says so instead of flagging a gap."""
+    from app.services.om_rent import GAP_ABOVE, RENT_GAP
+
+    ford = (
+        "gross_rent | $574,020\n"
+        "loss_to_lease | -$34,059\n"
+        "vacancy_loss | -5.00%\n"
+        "effective_gross_income | $552,535\n"
+        "operating_expenses | $180,450\n"
+        "noi | $372,085\n"
+        "unit | 1 bd + 1 ba ; 18 ; 650 ; $1,310\n"
+        "unit | 2 bd + 1 ba ; 15 ; 800 ; $1,383\n"
+        "income | Parking ; $9,179\n"
+        "income | RUBS ; $26,428\n"
+        "income | Other Income ; $5,668\n"
+    )
+    # The rent roll gap asks for a second look first (a misread rent is
+    # caught before a line covers it); the same answer comes back.
+    client, sent = _client(_reply(ford), _reply(ford))
+    reading = read_om([OmDocument(title="om.pdf", pdf=om_pdf)], api_key="x", model="m", client=client)
+    assert len(sent) == 2
+    made = [ln for ln in reading.lines if ln.made]
+    assert len(made) == 1 and made[0].made == RENT_GAP
+    assert made[0].values()["label"] == GAP_ABOVE and made[0].values()["amount"] == 8061.0
+    assert [ln.values()["rent"] for ln in reading.lines if ln.kind == "unit"] == [1310.0, 1383.0]
+    by = _by_key(reading.checks.checks)
+    assert by["rent_roll"].outcome == "ties"
+    assert "adds the $8,061 difference" in by["rent_roll"].detail
+    assert by["egi"].outcome == "ties"
