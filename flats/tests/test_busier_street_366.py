@@ -148,7 +148,7 @@ def test_every_map_ranks_its_lowest_class_nought() -> None:
 
 
 def test_a_plan_not_green_is_left_alone(corpus, policies, monkeypatch) -> None:  # noqa: F811
-    monkeypatch.setattr(quadfit, "_map_green", lambda s: False)
+    monkeypatch.setattr(quadfit, "_shown_green", lambda s: False)
     s = _streets(_plan(corpus, policies, lane_x=10, at=()), 1, 0)
     red = dataclasses.replace(
         s,
