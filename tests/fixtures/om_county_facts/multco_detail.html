@@ -1,0 +1,185 @@
+<html><body><!-- recorded 2026-12-23, trimmed to the two latest bills --><span id="acct">R143136</span>
+<table id="tblBills" class="full-width-table content-table-padded" style="display: none;" role="presentation">
+    <tr>
+      <td colspan="2">
+        <table class="bills-inner-table" role="presentation">
+          <tr>
+            <td class="bills-half-cell">
+              <div id="divGeneralInfo" class="hide-on-load"></div>
+            </td>
+            <td class="bills-half-cell">
+              <div id="divOwnerInfo" class="hide-on-load"></div>
+            </td>
+          </tr>
+        </table>
+      </td>
+    </tr>
+    <tr class="table-stack-row">
+      <td id="tdPaymentModal">
+        <div id="dnn_ctr380_View_divPaymentModal">
+          <table class="datatable payment-summary-table" aria-label="Tax summary" role="form">
+            <tr class="table-headers">
+              <th class="payment-summary-header">DUES
+              </th>
+            </tr>
+            <tr>
+              <td class="payment-summary-body">
+                <table class="full-width-table payment-inner-table" role="presentation">
+                  <tr>
+                    <td class="payment-modal-label">
+                      Total Amount Due
+                    </td>
+                    <td id="dnn_ctr380_View_tdPMTotalDue" class="text-right payment-modal-data total-due">$0.00</td>
+	
+                  </tr>
+                  <tr>
+                    <td id="tdCurrentDoesNotMatchShown" colspan="2" class="current-date-mismatch" style="display: none;">*Payments can not be made using a future date</td>
+                  </tr>
+                  <tr>
+                    <td id="dnn_ctr380_View_tdCustomAmountLink" colspan="2" class="custom-pay expand-collapse" tabindex="0" role="button"><i class="fa fa-angle-double-down custom-amount-toggle"></i>Enter a custom amount</td>
+	
+                  </tr>
+                  <tr class="custom-amount-rows" style="display: none;">
+                    <td class="custom-amount-info" colspan="2">**Payments are applied to fees and oldest tax first.**</td>
+                  </tr>
+                  <tr class="custom-amount-rows" style="display: none;">
+                    <td class="custom-amount-label"><label id="lblCustomAmount">Custom Amount</label></td>
+                    <td class="text-right">
+                      <input name="dnn$ctr380$View$txtCustomAmount" type="text" id="dnn_ctr380_View_txtCustomAmount" aria-labelledby="lblCustomAmount" class="custom-amount custom-amount-input" onkeyup="HideErrorMessage();" autocomplete="off" />
+                    </td>
+                  </tr>
+                  <tr id="trErrorMessage">
+                    <td colspan="2">
+                      <div id="ErrorMessage">Please enter proper payment amount</div>
+                    </td>
+                  </tr>
+                  <tr id="dnn_ctr380_View_trPayMyBills">
+		<td colspan="2" class="payment-button-cell">
+                      <div class="div-added-to-cart-message flex-col">
+                        <span>This property has been added to your cart.</span>
+                        <a id="aRemovePropertiesFromCart" href="#" onclick="">Remove from cart.</a>
+                      </div>
+                      <div class="div-add-to-cart-message"></div>
+                      <div id="dnn_ctr380_View_divPayMyBills">
+                        <input type="button" id="btnPayMyBills" value="Pay Now" class="normal-button pay-my-bills btn-action-wide" />
+                      </div>
+                    </td>
+	</tr>
+	
+                  <tr id="dnn_ctr380_View_trAddToCart">
+		<td colspan="2" class="cart-button-cell">
+                      <div id="dnn_ctr380_View_divAddToCart">
+                        <input type="button" id="btnAddToCart" value="Add To Cart" class="normal-button add-to-cart btn-action-wide" />
+                      </div>
+                      <input type="button" id="btnViewCart" value="View Cart" class="normal-button add-to-cart btn-action-wide" />
+                    </td>
+	</tr>
+	
+                </table>
+              </td>
+            </tr>
+          </table>
+        </div>
+      </td>
+
+      <td class="bill-details-cell">
+        <div id="dnn_ctr380_View_divImportantInfoMessages" class="imp-info-message-box"><ul style='list-style-type: disc;'><li>To view installment amounts for each year, click <span style="font-weight:bold;"><i class="fa fa-angle-double-down"></i>Expand Details</span> below.</li><li>If applicable, the described property is receiving special valuation based upon its use. Additional rollback taxes which may become due based on the provisions of the special valuation are not indicated in this listing.</li></ul></div>
+        <div id="dnn_ctr380_View_divBillDetails" role="status" aria-live="polite"><div class="avoid-page-break"><table class="full-width-table" role="presentation">
+		<tr>
+			<td class="" style="padding-bottom:5px;" id=""><span class="grid-title">TAX SUMMARY</span><div id="divEffectiveDate" runat="server" style="float:right"><label for="effectiveDatePicker">Effective Date:</label> <input id = "effectiveDatePicker" autocomplete="off" style="width:100px;padding:0px 5px;margin-left:5px;"/></div></td>
+			<td class="bill-details expand-collapse" style="width: 135px;font-size:16px;" id=""><i class="fa fa-angle-double-down"></i> Expand Details</td>
+		</tr>
+	</table>
+	<table class="full-width-table datatable table-responsive-stack-combldg" style="padding-top:10px;" id="tblBillsData">
+		<tr class="table-headers">
+			<th class="tr-header" style="">TAXYEAR</th>
+			<th class="tr-header" style="">TOTAL BILLED</th>
+			<th class="tr-header" style="">AD VALOREM</th>
+			<th class="tr-header" style="">SPECIAL ASMT</th>
+			<th class="tr-header" style="">PRINCIPAL</th>
+			<th class="tr-header" style="">INTEREST</th>
+			<th class="tr-header" style="">DATE PAID</th>
+			<th class="tr-header" style="">TOTAL OWED</th>
+		</tr>
+		<tr class="bills-tax-year-row">
+			<td class="table-responsive-cell" style="" id=""><a href="" class="links" onclick="return OpenTaxStatementPDF('99817', '1229792','2026');return false;" target="_blank" rel="noopener noreferrer" class="links" aria-label="View the tax statement for 2026" title="View the tax statement for 2026">2026</a></td>
+			<td class="text-right table-responsive-cell" style="" id="">$35,314.36</td>
+			<td class="text-right table-responsive-cell" style="" id="">$35,314.36</td>
+			<td class="text-right table-responsive-cell" style="position:relative;" id="">$0</td>
+			<td class="text-right table-responsive-cell" style="" id="">$35,314.36</td>
+			<td class="text-right table-responsive-cell" style="" id="">$0.00</td>
+			<td class="text-right table-responsive-cell" style="" id="">-</td>
+			<td class="text-right table-responsive-cell" style="" id="">$0.00</td>
+		</tr>
+		<tr class="installment-row" style="display:none;padding:0;">
+			<td class="" style="padding-right:0px;" id="">Installment 1</td>
+			<td class="text-right" style="" id="">$11,771.46</td>
+			<td class="text-right" style="" id="">-</td>
+			<td class="text-right" style="" id="">-</td>
+			<td class="text-right" style="" id="">-</td>
+			<td class="text-right" style="" id="">$0.00</td>
+			<td class="text-right" style="" id="">10-26-2026</td>
+			<td class="text-right" style="" id="">$0.00</td>
+		</tr>
+		<tr class="installment-row" style="display:none;padding:0;">
+			<td class="" style="padding-right:0px;" id="">Installment 2</td>
+			<td class="text-right" style="" id="">$11,771.45</td>
+			<td class="text-right" style="" id="">-</td>
+			<td class="text-right" style="" id="">-</td>
+			<td class="text-right" style="" id="">-</td>
+			<td class="text-right" style="" id="">$0.00</td>
+			<td class="text-right" style="" id="">10-26-2026</td>
+			<td class="text-right" style="" id="">$0.00</td>
+		</tr>
+		<tr class="installment-row" style="display:none;padding:0;">
+			<td class="" style="padding-right:0px;" id="">Installment 3</td>
+			<td class="text-right" style="" id="">$11,771.45</td>
+			<td class="text-right" style="" id="">-</td>
+			<td class="text-right" style="" id="">-</td>
+			<td class="text-right" style="" id="">-</td>
+			<td class="text-right" style="" id="">$0.00</td>
+			<td class="text-right" style="" id="">10-26-2026</td>
+			<td class="text-right" style="" id="">$0.00</td>
+		</tr>
+		<tr class="shade bills-tax-year-row">
+			<td class="table-responsive-cell" style="" id=""><a href="" class="links" onclick="return OpenTaxStatementPDF('99817', '1229792','2025');return false;" target="_blank" rel="noopener noreferrer" class="links" aria-label="View the tax statement for 2025" title="View the tax statement for 2025">2025</a></td>
+			<td class="text-right table-responsive-cell" style="" id="">$33,443.13</td>
+			<td class="text-right table-responsive-cell" style="" id="">$33,443.13</td>
+			<td class="text-right table-responsive-cell" style="position:relative;" id="">$0</td>
+			<td class="text-right table-responsive-cell" style="" id="">$33,443.13</td>
+			<td class="text-right table-responsive-cell" style="" id="">$0.00</td>
+			<td class="text-right table-responsive-cell" style="" id="">-</td>
+			<td class="text-right table-responsive-cell" style="" id="">$0.00</td>
+		</tr>
+		<tr class="shade installment-row" style="display:none;padding:0;">
+			<td class="" style="padding-right:0px;" id="">Installment 1</td>
+			<td class="text-right" style="" id="">$11,147.71</td>
+			<td class="text-right" style="" id="">-</td>
+			<td class="text-right" style="" id="">-</td>
+			<td class="text-right" style="" id="">-</td>
+			<td class="text-right" style="" id="">$0.00</td>
+			<td class="text-right" style="" id="">11-24-2025</td>
+			<td class="text-right" style="" id="">$0.00</td>
+		</tr>
+		<tr class="shade installment-row" style="display:none;padding:0;">
+			<td class="" style="padding-right:0px;" id="">Installment 2</td>
+			<td class="text-right" style="" id="">$11,147.71</td>
+			<td class="text-right" style="" id="">-</td>
+			<td class="text-right" style="" id="">-</td>
+			<td class="text-right" style="" id="">-</td>
+			<td class="text-right" style="" id="">$0.00</td>
+			<td class="text-right" style="" id="">11-24-2025</td>
+			<td class="text-right" style="" id="">$0.00</td>
+		</tr>
+		<tr class="shade installment-row" style="display:none;padding:0;">
+			<td class="" style="padding-right:0px;" id="">Installment 3</td>
+			<td class="text-right" style="" id="">$11,147.71</td>
+			<td class="text-right" style="" id="">-</td>
+			<td class="text-right" style="" id="">-</td>
+			<td class="text-right" style="" id="">-</td>
+			<td class="text-right" style="" id="">$0.00</td>
+			<td class="text-right" style="" id="">11-24-2025</td>
+			<td class="text-right" style="" id="">$0.00</td>
+		</tr>
+		</table>
+</body></html>

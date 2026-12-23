@@ -6014,6 +6014,11 @@ class Screened:
     #: to slide would give it (FOLLOWUPS 319): searched once more for a spot
     #: that keeps the gap and its doors (:mod:`flats.ingest.passing_plan`).
     gap_undrawn: bool = False
+    #: The parking's share and run of a street frontage where the fit first
+    #: put a one-street lot's plan over the zone's cap (:func:`cap_deferred`), the check
+    #: waiting for the drawing kept (:func:`cap_settled`); None on every
+    #: other plan and once it is settled.
+    cap_first: tuple[float | None, float | None, float | None, float | None] | None = None
     #: Whether :mod:`flats.ingest.door_spot` stood this plan elsewhere (its
     #: doors toward a street, or its side-street court's end to the street).
     #: :func:`foundation_checked` then also reads the plan as first drawn,
@@ -7679,6 +7684,7 @@ def _screen_aisle(
             )
             if turned is not None and _shown(turned) < _shown(chosen):
                 chosen = turned
+        chosen = cap_deferred(chosen, policy=policy, relief=relief)
     return chosen, whole
 
 
@@ -9805,9 +9811,13 @@ def driveway_lot_line_checked(s: Screened, policy: SlackPolicy | None = None) ->
     if undrawn and (gap.drawn_ft + DRIVEWAY_GAP_TOL_FT >= most or not _shown_green(s)):
         return s
     if undrawn:
+        s = dataclasses.replace(s, gap_undrawn=True)
+        if _STRIP_PLACING.get() is None:
+            # Left for the end (:func:`gap_hold_waits`): the caller reads the
+            # answer kept here again.
+            return s
         # Only the drawn lane counts: no slide was found that can be drawn.
         best = gap.drawn_ft
-        s = dataclasses.replace(s, gap_undrawn=True)
     tight = 0.0 if policy is None else policy.tolerance_for("fit_ft", s.lot.layer_id)
     said = (
         f"drive lane drawn {gap.drawn_ft:.1f} ft from a lot line"
@@ -11117,8 +11127,9 @@ _STRIP_ALTERNATES: contextvars.ContextVar[bool] = contextvars.ContextVar("strip_
 
 #: Whether :func:`strip_drive_placed` may stand a plan elsewhere for its
 #: planted strip. Switched off for :func:`foundation_checked`'s reading of the
-#: plan as first drawn (rel21b move read, finding 2).
-_STRIP_PLACING: contextvars.ContextVar[bool] = contextvars.ContextVar("strip_placing", default=True)
+#: plan as first drawn (rel21b move read, finding 2). None: off, and a drive's
+#: gap no plan draws only marked (:func:`gap_hold_waits`).
+_STRIP_PLACING: contextvars.ContextVar[bool | None] = contextvars.ContextVar("strip_placing", default=True)
 
 
 @contextlib.contextmanager
@@ -11127,6 +11138,19 @@ def strip_placing_off() -> Iterator[None]:
     lot line it is credited with clearing, or stood elsewhere for its paving
     (:attr:`Screened.strip_moved`, :attr:`Screened.slid`)."""
     token = _STRIP_PLACING.set(False)
+    try:
+        yield
+    finally:
+        _STRIP_PLACING.reset(token)
+
+
+@contextlib.contextmanager
+def gap_hold_waits() -> Iterator[None]:
+    """:func:`strip_placing_off`, and a plan whose drive's gap no placement
+    draws only marked (:attr:`Screened.gap_undrawn`), so the YELLOW it takes
+    for that does not choose another plan over it. The caller reads
+    :func:`driveway_lot_line_checked` on the answer kept, outside."""
+    token = _STRIP_PLACING.set(None)
     try:
         yield
     finally:
@@ -13288,7 +13312,10 @@ def foundation_checked(
     better (rel21b move read, finding 2); so is one slid to draw its drive's
     gap, here or at a placement tried above (:attr:`Screened.slid`). A plan :mod:`flats.ingest.door_spot`
     stood elsewhere (:attr:`Screened.door_moved`) is read again as first
-    drawn the same way. Each answer is one plan's own.
+    drawn the same way. An answer RED only here, where the plan kept may have
+    been chosen over one held YELLOW for its drive's gap, is read again with
+    that hold left for the end (:func:`gap_hold_waits`). Each answer is one
+    plan's own.
     """
     if terrain is None:
         return got
@@ -13417,6 +13444,29 @@ def foundation_checked(
                 other = answered(design, first)
             if _colour_rank(other) > _colour_rank(answer):
                 answer = other
+        if (
+            answer.signed.colour is flag_plan.Colour.red
+            and s.signed.colour is not flag_plan.Colour.red
+            and _driveway_measured(s, s.drawing) is not None
+        ):
+            # A drive's gap no plan draws is YELLOW, never RED (coordinator
+            # 2026-12-22, FOLLOWUPS 319). Held YELLOW while the plans are
+            # compared, it lost to one with no room for its steps
+            # (32E07CD05500, YELLOW to RED): the lot is read once more with
+            # that hold left for the end.
+            with gap_hold_waits():
+                (first,) = _screen_lot_plain(
+                    lot, [design], rules=rules, policy=policy, relief=relief, step_deg=step_deg,
+                    roads=roads, terrain=terrain,
+                )
+                other = answered(design, first) if first.gap_undrawn else None
+            if other is not None:
+                other = driveway_lot_line_checked(other, policy)
+                # As good is enough: both RED, the plan the hold never chose
+                # against is the one the turned pass may still answer
+                # (32E07CD05500, whose other form may not turn).
+                if _colour_rank(other) >= _colour_rank(answer):
+                    answer = other
         if getattr(s, "door_moved", False) and _colour_rank(answer) < _GREEN_RANK:
             # The plan stood elsewhere for its doors or its court's end
             # (flats.ingest.door_spot) and not GREEN there: the plan as first
@@ -13655,6 +13705,22 @@ class _Waived:
 #: check (a height, a lot size, the use) stays whatever the strip does.
 STRIP_MOVES: frozenset[str] = COURT_SHAPED | {"fire_access_ft", STEEP_GROUND, DRIVE_STRIP_CHECK}
 
+
+def _strip_moves(s: Screened) -> frozenset[str]:
+    """:data:`STRIP_MOVES`, and a parking-frontage cap on a lot with one
+    street: the court the strip does not cut stands elsewhere and is another
+    size, so its share of the street is its own. Such a lot was answered 0
+    unmeasured until its drawing was read (:func:`cap_deferred`), and the cap
+    never kept these readings from it (1N231AA00200: a 40 ft L over the cap
+    and past the hose; its 36 ft one, drawn clear of the strip, is
+    neither). A lot on two streets had its other courts tried on the cap
+    before (:func:`_screen_aisle`)."""
+    streets = getattr(s, "street_edges", None) or s.lot.edges
+    if streets is None or len(street_chains(streets)) > 1:
+        return STRIP_MOVES
+    return STRIP_MOVES | FRONTAGE_CAPS
+
+
 #: A fit short by more than this many strip widths is not read again: the
 #: strip gives the envelope back at most its own width off each line it
 #: stands on, and a shortfall past a few of those is a miss either way. A
@@ -13749,8 +13815,9 @@ def strip_waived(
     designed_in = s.rules.get("parking_lot_line_buffer_binds") is True
     if designed_in and not _STRIP_ALTERNATES.get():
         return s
+    moves = _strip_moves(s)
     for b in binds:
-        if b.check not in STRIP_MOVES:
+        if b.check not in moves:
             return s
         if b.check in ("fit_ft", "fit_across_ft", STEEP_GROUND) and (b.shortfall or 0.0) > STRIP_REACH * strip:
             return s
@@ -14596,7 +14663,8 @@ def stalls_assigned(
     # (lane rulings-1205-strip, 2026-12-06: 1N231DB03100 reports end-on
     # short 40.5 ft where across it missed by the strip), and a cap there is
     # a wrong red.
-    if any(b.check not in STRIP_MOVES for b in binds):
+    moves = _strip_moves(s)
+    if any(b.check not in moves for b in binds):
         return s
     assigned = dataclasses.replace(lot, facts=dataclasses.replace(lot.facts, stalls_assigned=True))
     waived = _Waived(rules, ASSIGNED_WAIVES)
@@ -17876,6 +17944,55 @@ def _rescreened(s: Screened, facts: LotFacts, *, policy: SlackPolicy, relief: Re
     return dataclasses.replace(s, screening=result, signed=shadow, facts=facts)
 
 
+def cap_deferred(s: Screened, *, policy: SlackPolicy, relief: ReliefPolicy) -> Screened:
+    """``s``, a plan on a one-street lot over a parking-frontage cap where the
+    fit first puts it, with that check left for the drawing kept
+    (:func:`cap_settled`).
+
+    Such a lot was answered 0 unmeasured until its first placement was read
+    (:func:`parking_frontage`). Read RED there, no other spot was ever tried:
+    the steps after it (the hose's, :func:`fire_checked`) stand only a plan
+    that passes everything else, and an L or a parallel court was dropped for
+    the rectangle's miss (Troutdale 1N3E36DA  -04200: the L turned court first
+    takes 74 percent of its 42 ft of street; stood court behind, where the
+    hose reaches it too, it is under the half). A cap miss is RED only where
+    no placement passes (FOLLOWUPS 189 F4, 319)."""
+    streets = getattr(s, "street_edges", None) or s.lot.edges
+    if (
+        streets is None
+        or len(street_chains(streets)) > 1
+        or s.facts is None
+        or s.facts.parking_frontage_share_pct is None
+        or not _frontage_missed(s.signed)
+    ):
+        return s
+    first = tuple(getattr(s.facts, name) for name in _CAP_FACTS)
+    waiting = dataclasses.replace(s.facts, **dict.fromkeys(_CAP_FACTS, 0.0))
+    return dataclasses.replace(_rescreened(s, waiting, policy=policy, relief=relief), cap_first=first)
+
+
+#: The facts of :func:`parking_frontage`, in its order.
+_CAP_FACTS = (
+    "parking_frontage_share_pct",
+    "parking_frontage_run_ft",
+    "parking_frontage_share_most_pct",
+    "parking_frontage_run_most_ft",
+)
+
+
+def cap_settled(s: Screened, *, policy: SlackPolicy, relief: ReliefPolicy) -> Screened:
+    """``s`` with the check :func:`cap_deferred` left waiting read on the
+    drawing it now has; on its first placement's own figures where the drawing
+    gives none. Never left at the 0 it waited on."""
+    if s.cap_first is None or s.facts is None:
+        return s
+    first = dataclasses.replace(s.facts, **dict(zip(_CAP_FACTS, s.cap_first)))
+    facts = first if _kept_rows(s) is None else kept_facts(s)
+    if facts.parking_frontage_share_pct is None:
+        facts = first
+    return dataclasses.replace(_rescreened(s, facts, policy=policy, relief=relief), cap_first=None)
+
+
 def _kept_rows(s: Screened) -> tuple[kept_plan.KeptPlan, tuple[Any, ...], bool] | None:
     """``s``'s drawing read back as its shapes (:mod:`flats.fit.kept_plan`),
     the ways its row of stalls may stand in the court drawn, and whether that
@@ -18093,12 +18210,53 @@ def paving_placed(
     return s if moved is None else dataclasses.replace(moved, slid=True)
 
 
-def _frontage_clear(s: Screened, drawn: dict[str, Any]) -> bool:
+def _hose_reaches(
+    s: Screened,
+    drawn: dict[str, Any],
+    lot: QuadfitLot,
+    roads: Any,
+    *,
+    policy: SlackPolicy,
+    relief: ReliefPolicy,
+) -> bool:
+    """Whether the fire hose reaches all round ``s``'s building drawn as
+    ``drawn``, by the route :func:`fire_checked` measures. Read with the
+    parking-frontage cap left aside: a plan red on it is not measured."""
+    facts = dataclasses.replace(
+        s.facts,
+        **dict.fromkeys(_CAP_FACTS, 0.0),
+        fire_route_ft=None,
+        fire_route_tried=False,
+        fire_route_curb_ft=None,
+        fire_route_freed_ft=None,
+        fire_route_row_ft=None,
+        fire_route_wide_ft=None,
+        fire_wide_gap_ft=None,
+        fire_on_state_road=False,
+        fire_road_unclear=False,
+        fire_route_unclear_ft=None,
+    )
+    at = _rescreened(dataclasses.replace(s, drawing=drawn), facts, policy=policy, relief=relief)
+    at = fire_checked(at, lot, roads, policy=policy, relief=relief, fitter=None)
+    route = at.facts.fire_route_ft if at.facts is not None else None
+    return route is not None and all(b.check != "fire_access_ft" for b in at.signed.binds)
+
+
+def _frontage_unsaid(s: Screened, drawn: dict[str, Any]) -> bool:
+    """:func:`_frontage_clear` at the figure measured, whatever the most it
+    allows: the check reads such a plan as a question
+    (:attr:`flats.score.screen.CheckVerdict.tolerated`)."""
+    return _frontage_clear(s, drawn, most=False)
+
+
+def _frontage_clear(s: Screened, drawn: dict[str, Any], *, most: bool = True) -> bool:
     """Whether ``s``'s plan drawn as ``drawn`` keeps its parking inside the
     zone's caps on a street frontage (:data:`FRONTAGE_CAPS`), at the most the
-    measuring looks allow."""
+    measuring looks allow (``most``) or at the figure measured."""
     facts = kept_facts(dataclasses.replace(s, drawing=drawn))
-    share, run = facts.parking_frontage_share_most_pct, facts.parking_frontage_run_most_ft
+    share, run = facts.parking_frontage_share_pct, facts.parking_frontage_run_ft
+    if most:
+        share, run = facts.parking_frontage_share_most_pct, facts.parking_frontage_run_most_ft
     cap, wide = s.rules.get("parking_area_max_frontage_pct"), s.rules.get("parking_area_max_width_ft")
     return (
         share is not None
@@ -18136,28 +18294,49 @@ def frontage_placed(
     it the plan reads the colour the cap gives."""
     if s.facts is None or s.facts.parking_frontage_share_pct is None:
         return s
+    waited = s.cap_first is not None
+    s = cap_settled(s, policy=policy, relief=relief)
     facts = kept_facts(s)
-    missed = _frontage_missed(s.signed) or (
-        _frontage_missed(s.signed, CheckVerdict.tolerated)
-        and not _one_front_yard(getattr(s, "street_edges", None) or s.lot.edges, s.rules)
+    missed = not waited and (
+        _frontage_missed(s.signed)
+        or (
+            _frontage_missed(s.signed, CheckVerdict.tolerated)
+            and not _one_front_yard(getattr(s, "street_edges", None) or s.lot.edges, s.rules)
+        )
     )
     if facts != s.facts:
         s = _rescreened(s, facts, policy=policy, relief=relief)
     # A plan already over the cap where the fit first put it, or unanswered
     # there, had its tries (:func:`_screen_aisle`): no search is run for it
     # again. Of a one-street front yard's, unanswered is only what a later
-    # step might have done (:func:`parking_frontage`).
+    # step might have done (:func:`parking_frontage`). One that waited for
+    # its drawing (:func:`cap_deferred`) has had none.
     if fitter is None or missed or _frontage_clear(s, s.drawing or {}):
         return s
-    # Only a plan the cap alone holds: another spot opens nothing else.
-    if any(b.check not in FRONTAGE_CAPS for b in s.signed.binds):
+    # Only a plan the cap alone holds: another spot opens nothing else. One
+    # that waited had its hose read with the cap left aside, so both may hold
+    # it where it stands and neither at another spot.
+    binds = {b.check for b in s.signed.binds} - set(FRONTAGE_CAPS)
+    if binds - ({"fire_access_ft"} if waited else set()):
         return s
     from flats.ingest.wall_openings import stood_elsewhere
 
-    moved = stood_elsewhere(
-        s, lot, fitter, terrain, _frontage_clear, rules=rules, policy=policy, relief=relief,
-        step_deg=step_deg, roads=roads,
-    )
+    def stands(within: Callable[[Screened, dict[str, Any]], bool]) -> Screened | None:
+        def keep(at: Screened, drawn: dict[str, Any]) -> bool:
+            return within(at, drawn) and (
+                not binds or _hose_reaches(at, drawn, lot, roads, policy=policy, relief=relief)
+            )
+
+        return stood_elsewhere(
+            s, lot, fitter, terrain, keep, rules=rules, policy=policy, relief=relief,
+            step_deg=step_deg, roads=roads,
+        )
+
+    moved = stands(_frontage_clear)
+    if moved is None and waited and _frontage_missed(s.signed):
+        # None is clear of the cap at the most the measuring allows. One the
+        # measuring cannot say misses it is a question, not a miss.
+        moved = stands(_frontage_unsaid)
     return s if moved is None else moved
 
 

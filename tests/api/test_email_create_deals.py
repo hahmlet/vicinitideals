@@ -55,6 +55,9 @@ class _FakeRedis:
         self._store.pop(key, None)
         return val
 
+    def delete(self, *keys: str):
+        return sum(1 for k in keys if self._store.pop(k, None) is not None)
+
 
 @pytest.fixture
 def redis_store() -> dict:
