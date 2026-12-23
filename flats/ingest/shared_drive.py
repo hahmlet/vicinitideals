@@ -27,9 +27,10 @@ to use one is assumed already.
 from __future__ import annotations
 
 import dataclasses
-from collections.abc import Callable, Mapping, Sequence
+from collections.abc import Callable, Iterator, Mapping, Sequence
 from typing import Any
 
+from flats.designs.model import Orientation
 from flats.geom import others_way
 from flats.ingest import held_plan
 
@@ -48,10 +49,12 @@ def _poly(ring: Any) -> Any:
     return shape if shape.is_valid else shape.buffer(0)
 
 
-def _slid(court: Any, strip: Any, building: Any) -> Any:
+def _slid(court: Any, strip: Any, building: Any, least_ft: float | None) -> Iterator[Any]:
     """``court`` moved along the building's long side just far enough to leave
-    ``strip``, whichever way is shorter."""
+    ``strip``, whichever way is shorter: as long as drawn, then where it was
+    drawn longer than the fit asked, ``least_ft`` long from the strip's edge."""
     from shapely import affinity, get_coordinates
+    from shapely.geometry import LineString
 
     ring = list(building.minimum_rotated_rectangle.exterior.coords)
     sides = [(ring[k + 1][0] - ring[k][0], ring[k + 1][1] - ring[k][1]) for k in range(2)]
@@ -65,14 +68,28 @@ def _slid(court: Any, strip: Any, building: Any) -> Any:
 
     c, s = reach(court), reach(strip.intersection(court.buffer(others_way.MATCH_FT)))
     by = min((s[1] - c[0], s[0] - c[1]), key=abs)
-    return affinity.translate(court, ux * by, uy * by)
+    moved = affinity.translate(court, ux * by, uy * by)
+    yield moved
+    if least_ft is None or least_ft >= c[1] - c[0]:
+        return
+    # The end at the strip stays, and the run of ``least_ft`` from it.
+    at = c[0] + by if by > 0 else c[1] + by - least_ft
+    wide = court.length
+    mid = get_coordinates(moved.centroid)[0]
+    off = float(mid @ (-uy, ux))
+    start = (ux * at - uy * off, uy * at + ux * off)
+    run = LineString((start, (start[0] + ux * least_ft, start[1] + uy * least_ft)))
+    yield moved.intersection(run.buffer(wide, cap_style="flat"))
 
 
-def clear_of(plan: Mapping[str, Any] | None, strip: Any, ground: Any) -> dict[str, Any] | None:
+def clear_of(
+    plan: Mapping[str, Any] | None, strip: Any, ground: Any, least_ft: float | None = None
+) -> dict[str, Any] | None:
     """``plan``, a drawing made as if the driveway ``strip`` were the lot's
     own, with nothing standing on it: the building as drawn, the court as drawn
     or slid along the building onto the rest of ``ground`` (where a court may
-    lie). None where either cannot."""
+    lie), no shorter than ``least_ft``, the run of it the fit asked for (None:
+    as long as drawn). None where either cannot."""
     if not plan or not plan.get("fits") or strip is None:
         return None
     tol = others_way.TOL_SQFT
@@ -83,12 +100,24 @@ def clear_of(plan: Mapping[str, Any] | None, strip: Any, ground: Any) -> dict[st
         return dict(plan)
     if ground is None:
         return None
-    moved = _slid(court, strip, building)
-    if moved.intersection(strip).area > tol or moved.difference(ground).area > tol:
-        return None
-    if moved.intersection(building).area > max(tol, court.intersection(building).area + 0.5):
-        return None
-    return {**plan, "court": [[round(x, 1), round(y, 1)] for x, y in moved.exterior.coords]}
+    for moved in _slid(court, strip, building, least_ft):
+        if (
+            moved.geom_type == "Polygon"
+            and moved.intersection(strip).area <= tol
+            and moved.difference(ground).area <= tol
+            and moved.intersection(building).area <= max(tol, court.intersection(building).area + 0.5)
+        ):
+            return {**plan, "court": [[round(x, 1), round(y, 1)] for x, y in moved.exterior.coords]}
+    return None
+
+
+def _least_ft(fit: Any) -> float | None:
+    """How long a court behind the building the fit was charged for, along the
+    building: the room's width where the building lies across it (the drawing
+    draws the court as wide as a wider lane leaves it). None for every other
+    court: as drawn."""
+    plain = fit.orientation is Orientation.width_facing and not (fit.column or fit.beside or fit.court_across_ft)
+    return fit.across_ft if plain else None
 
 
 def checked(
@@ -114,7 +143,9 @@ def checked(
         plan = None
         if found is not None and held_plan.rank(found):
             env = found.envelope
-            plan = clear_of(found.drawing, way.no_drive, None if env is None else env.ground)
+            plan = clear_of(
+                found.drawing, way.no_drive, None if env is None else env.ground, _least_ft(found.fit)
+            )
         if found is None or plan is None:
             out.append(s)
             continue

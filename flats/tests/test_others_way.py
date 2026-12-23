@@ -364,6 +364,12 @@ def test_a_court_slides_clear_of_the_shared_driveway() -> None:
     got = shared_drive.clear_of({"fits": True, **LIVE}, SOUTH_STRIP, GROUND)
     court = shapely.Polygon(got["court"])
     assert court.bounds == pytest.approx((X0 + 23, Y0 + 20, X0 + 70, Y0 + 120)) and got["building"] == LIVE["building"]
+    # Drawn longer than the fit asked, it is held to what the fit asked.
+    tight = shapely.box(X0, Y0 + 20, X0 + W, Y0 + 114)
+    assert shared_drive.clear_of({"fits": True, **LIVE}, SOUTH_STRIP, tight) is None
+    got = shared_drive.clear_of({"fits": True, **LIVE}, SOUTH_STRIP, tight, 93.0)
+    assert shapely.Polygon(got["court"]).bounds == pytest.approx((X0 + 23, Y0 + 20, X0 + 70, Y0 + 113))
+    assert shared_drive.clear_of({"fits": True, **LIVE}, SOUTH_STRIP, tight, 95.0) is None
     # No room to slide it, or the homes themselves on the driveway: no plan.
     short = shapely.box(X0, Y0 + 20, X0 + W, Y0 + 110)
     assert shared_drive.clear_of({"fits": True, **LIVE}, SOUTH_STRIP, short) is None
