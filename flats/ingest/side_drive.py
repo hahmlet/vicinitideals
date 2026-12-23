@@ -74,6 +74,9 @@ LINE_FT = 1.0
 STEP_FT = 1.0
 #: Barred ground a drive may touch, square feet: the drawing's rounding.
 GRAZE_SQFT = 2.0
+#: A lane ending nearer its street line than this is asked about over this much
+#: more of itself, feet: its mouth is on the line.
+MOUTH_FT = 1.0
 REACH_FT = 400.0
 #: The least length of drive its grade is read along, feet (:func:`centreline`).
 GRADE_RUN_FT = 20.0
@@ -382,8 +385,10 @@ def lane_proved(s: Any, drawn: dict[str, Any], site: Site | None = None) -> bool
     def world(geom: Any) -> Any:
         return affinity.rotate(geom, -turn, origin=(0.0, 0.0))
 
-    if got.length < 1.0:  # the lane's own end is on the line
-        return bool(site.land.covers(Polygon(lane)))
+    if got.length < MOUTH_FT:  # the lane's own end is on the line: its last feet are the drive
+        if not site.land.covers(Polygon(lane)):
+            return False
+        got = dataclasses.replace(got, end=end - out * MOUTH_FT)
     return _first_sound([got], site, building, y1 - y0, world) is not None
 
 

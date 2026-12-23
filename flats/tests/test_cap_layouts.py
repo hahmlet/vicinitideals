@@ -198,6 +198,27 @@ def test_a_lane_is_proven_to_a_named_street_alone(plan) -> None:  # noqa: F811
     )
 
 
+def test_a_lane_that_ends_on_the_street_line_is_asked_the_same(plan) -> None:  # noqa: F811
+    """A building with no street yard: the lane's own end is its mouth, and
+    the corner and the drives beside it are measured from there."""
+    court = shapely.box(40, 26, 92, 78)
+
+    def drawn(building, lane):
+        return {"fits": True, **{k: [list(p) for p in g.exterior.coords] for k, g in (
+            ("building", building), ("court", court), ("lane", lane))}}
+
+    s = plan(access="lowest_class", edges=_edges(0, 1))
+    clear = drawn(shapely.box(15, 0, 80, 25), shapely.box(80, 0, 92, 26))
+    assert side_drive.lane_proved(s, clear)
+    # Eight feet from the other street's line.
+    assert not side_drive.lane_proved(s, drawn(shapely.box(20, 0, 85, 25), shapely.box(8, 0, 20, 26)))
+    # A neighbour's drive the city spaces this one from.
+    near = ((((SOUTH,), ds.CLEAR, ((100.0, 20.0),))), ((WEST,), ds.CLEAR, ()))
+    held = dataclasses.replace(s, lot=dataclasses.replace(s.lot, driveway_spacing_at=near))
+    assert side_drive.Site(held).spaced
+    assert not side_drive.lane_proved(held, clear)
+
+
 # --- the fit's other rows ---------------------------------------------------
 
 
