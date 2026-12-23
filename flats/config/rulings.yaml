@@ -11718,3 +11718,32 @@
     - flats/config/driveway_spacing.yaml
     - flats/geom/driveway_spacing.py
     - flats/ingest/quadfit.py
+
+- id: 2026-12-23-fire-turning-circle
+  kind: ruling
+  date: 2026-12-23
+  scope: {}
+  question: >-
+    A lot round the end of a dead-end street stands more than 50 ft from the
+    street's centre line, so no engine was stood there, or it was stood in the
+    middle of the turning circle. Where does the hose start?
+  ruling: >-
+    COORDINATOR CALL 2026-12-23, not a Steph ruling; Steph may overrule. 10 ft
+    in from the circle's own curb, as on any street with a drawn curb
+    (2026-10-05-fire-hose-from-curb), where the city's drawn curbs show a full
+    fire-code circle at a public street's end: 96 ft across, a 48 ft outside
+    turning radius (OFC 503.2.4 and D103.3,
+    or/ofc.2025.applications-guide.txt#L204-L205). The 48 ft is the code's.
+    Ours are two limits on what counts as seen: the curb must be drawn in at
+    least three quarters of all directions out of the circle's middle, and
+    nothing is looked for past 80 ft. A smaller circle, one with an island in
+    it, a private road's, and an end with no curb drawn are read as before. A
+    dead end the engine may not drive stays held whatever is at its end
+    (2026-12-05-fire-dead-end-held, 2026-12-07-fire-dead-end-held-again).
+  effect: >-
+    Only the start of the hose moves. Only Portland publishes its curbs, and 11
+    Portland lots meet a circle this size. Portland's own standard cul-de-sac
+    is 70 ft across (PBOT Development Review Manual, Table 3), under the fire
+    code's size, so most of its circles are not read by this.
+  source: coordinator call 2026-12-23 (lane truck-circle-358, FOLLOWUPS 358)
+  encoded_in: [flats/fit/turning_circle.py, flats/ingest/quadfit.py]
