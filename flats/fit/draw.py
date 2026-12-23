@@ -288,10 +288,21 @@ def _within_ft(
     windows and a maximum front setback keeps the few along the street."""
     idx = np.arange(len(x0))
     if limit_ft is not None and len(x0):
-        tiles = np.column_stack((np.floor(x0 / NEAR_TILE_FT), np.floor(y0 / NEAR_TILE_FT)))
-        _, first, where = np.unique(tiles, axis=0, return_index=True, return_inverse=True)
-        near = box_distance(x0[first], y0[first], x1[first], y1[first], pts)
-        idx = idx[near[where.reshape(-1)] <= limit_ft + NEAR_TILE_FT * math.sqrt(2) + 1e-6]
+        tx = np.floor((x0 - x0.min()) / NEAR_TILE_FT).astype(np.intp)
+        ty = np.floor((y0 - y0.min()) / NEAR_TILE_FT).astype(np.intp)
+        wide = int(tx.max()) + 1
+        square = ty * wide + tx
+        # Any one box of a square stands for it.
+        stands = np.full(wide * (int(ty.max()) + 1), -1, dtype=np.intp)
+        stands[square] = idx
+        held = np.nonzero(stands >= 0)[0]
+        one = stands[held]
+        near = np.zeros(len(stands), dtype=bool)
+        near[held] = (
+            box_distance(x0[one], y0[one], x1[one], y1[one], pts)
+            <= limit_ft + NEAR_TILE_FT * math.sqrt(2) + 1e-6
+        )
+        idx = idx[near[square]]
     far = box_distance(x0[idx], y0[idx], x1[idx], y1[idx], pts)
     if limit_ft is None:
         return idx, far
