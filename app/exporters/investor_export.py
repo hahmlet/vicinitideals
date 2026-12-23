@@ -2728,8 +2728,9 @@ def _build_uw_proforma(ws, registry: CellRegistry, ctx: dict) -> None:
 
     def _deal_setting_rows(project) -> list:
         """Older deals also carry tax, insurance and cost per unit as settings
-        (FOLLOWUPS 19 d): each grown from close to the year's priced month,
-        as the engine charges it."""
+        (FOLLOWUPS 19 d): each grown to the year's priced month, as the
+        engine charges it (growth starts after month 1: FOLLOWUPS 324
+        ruling 4)."""
         out = []
         for setting in _deal_settings:
             if setting["project_id"] != project.id:
@@ -2741,7 +2742,7 @@ def _build_uw_proforma(ws, registry: CellRegistry, ctx: dict) -> None:
             def formula(col: str, base=base, name=name) -> str:
                 year = column_index_from_string(col) - 3
                 return (f"={base}*(1+{name}_escalation_pct)"
-                        f"^({_stab_cell(project)}/12+{year - 1})")
+                        f"^(MAX({_stab_cell(project)}-1,0)/12+{year - 1})")
             out.append((setting["label"], formula))
         return out
 
