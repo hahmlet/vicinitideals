@@ -154,7 +154,12 @@ TPC = Σ UseLine.amount
 
 **Engine source.** `compute_cash_flows` (`app/engines/cashflow.py`) computes
 TPC during the per-project loop and writes it to
-`OperationalOutputs.total_project_cost`. The underwriting rollup
+`OperationalOutputs.total_project_cost`. `_calculate_total_project_cost`
+sums the capital-event outflows outside the exit phase: what the sale costs
+(selling costs, a prepayment penalty paid at the sale) comes out of the sale
+proceeds and is not a project cost (FOLLOWUPS 324 ruling 3, Steph 12-22;
+before, the engine counted the selling costs, $167,734 on Driftwood Terrace,
+and return on cost read low). The underwriting rollup
 (`app/engines/underwriting_rollup.py`) sums it across projects for scenario
 display.
 

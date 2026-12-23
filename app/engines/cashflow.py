@@ -8946,7 +8946,14 @@ def _calculate_total_project_cost(line_items: list[CashFlowLineItem]) -> Decimal
         # so the cashflow series ties out, but never represent net new
         # spend. Including them double-counts the Float Earnings amount
         # against TPC.
-        direction = (item.adjustments or {}).get("direction")
+        # What the sale costs (selling costs, a prepayment penalty paid at
+        # the sale) is not a cost of the project: it comes out of the sale
+        # proceeds ten years on (FOLLOWUPS 324 ruling 3, Steph 12-22; section
+        # 1 of FINANCIAL_MODEL defines TPC without the exit phase).
+        adjustments = item.adjustments or {}
+        if adjustments.get("phase") == PeriodType.exit.value:
+            continue
+        direction = adjustments.get("direction")
         if direction == "outflow":
             total += _to_decimal(item.net_amount)
     return _q(total)
