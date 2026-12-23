@@ -18,6 +18,7 @@ Exit 0 when nothing differs, 1 when something does, 2 when a side cannot be read
 from __future__ import annotations
 
 import argparse
+import ast
 import csv
 import json
 import math
@@ -191,10 +192,23 @@ def report(got: Compared, *, show: int = SHOW, clip: int = 90) -> list[str]:
         lines.append(f"  {column}: {len(found):,} lots")
         for d in found[:show]:
             where = f" [{d.parts}]" if d.parts else ""
-            lines.append(f"    {d.lot}{where}: {_clip(d.old, clip)} -> {_clip(d.new, clip)}")
+            old, new = _changed(d)
+            lines.append(f"    {d.lot}{where}: {_clip(old, clip)} -> {_clip(new, clip)}")
         if len(found) > show:
             lines.append(f"    and {len(found) - show:,} more (--out writes them all)")
     return lines
+
+
+def _changed(d: Difference) -> tuple[str, str]:
+    """What to print of a cell: of a stored record, only the parts that differ (the list keeps it whole)."""
+    try:
+        old, new = (json.loads(ast.literal_eval(text)) for text in (d.old, d.new))
+    except (ValueError, SyntaxError, TypeError):
+        return d.old, d.new
+    if not (isinstance(old, dict) and isinstance(new, dict)) or old == new:
+        return d.old, d.new
+    names = [k for k in sorted({*old, *new}) if old.get(k, ABSENT) != new.get(k, ABSENT)]
+    return tuple(json.dumps({k: side.get(k, ABSENT) for k in names}) for side in (old, new))  # type: ignore[return-value]
 
 
 def _clip(text: str, most: int) -> str:
