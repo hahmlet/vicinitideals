@@ -116,7 +116,7 @@ def test_only_a_red_on_its_steps_alone_is_searched(corpus, policies) -> None:  #
     assert not se.held_alone(dataclasses.replace(one, screening=_red(s, "fit_ft").screening))
     assert not se.held_alone(dataclasses.replace(one, drawing={**one.drawing, "fits": False}))
     # What else it holds is no bar: it can still turn YELLOW.
-    more = _held(one, "SLOPE-GRADE")
+    more = _held(one, "PARKING-STRIP-UNCONFIRMED")
     assert se.held_alone(more) and not se.could_be_green(more) and se.could_be_green(one)
 
 
@@ -204,7 +204,7 @@ def test_the_spot_that_clears_everything_comes_before_one_that_only_clears_the_s
     monkeypatch.setattr(wall_openings, "stood_elsewhere", _search([s, drive_off], asked))
     assert se.spot_checked(s, lot, object(), object(), **HOW).drawing is drive_off.drawing
     # One near the cap is kept only where none is clear; one over it never is.
-    near = de.asked(s.lot, _by(steps=_steps(doors=lambda at: {"state": caps.NEAR_CAP})))
+    near = de.asked(s.lot, _by(steps=_steps(doors=lambda at: {"state": caps.NEAR})))
     monkeypatch.setattr(wall_openings, "stood_elsewhere", _search([good], asked))
     red = de.asked(s.lot, _by(steps=_steps(doors=lambda at: {"state": caps.RED})))
     assert se.spot_checked(s, red, object(), object(), **HOW) is s
