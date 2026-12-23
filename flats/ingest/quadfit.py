@@ -75,7 +75,7 @@ from typing import Any
 
 from flats.designs.model import Design, Orientation, Plat, StairRoom
 from flats.encode.port_quadfit import COUNTY, layer_id_for
-from flats.fit import building_line, easement, finer, kept_plan
+from flats.fit import building_line, easement, finer, kept_plan, turning_circle
 from flats.fit.angles import DEFAULT_STEP_DEG, angles_for, normalize
 from flats.fit.draw import (
     COURT_BETWEEN_TOL_FT,
@@ -17029,18 +17029,30 @@ def fire_checked(
     row_offset = None
     # Which of the truck roads are state highways (`_wide_road_read`).
     state = getattr(roads, "state_roads", None)
+    # Round a street's end that is a full turning circle the hose starts from
+    # the circle's own curb (FOLLOWUPS 358, :mod:`flats.fit.turning_circle`).
+    circle = turning_circle.OnLot()
     if roads is not None and hasattr(roads, "at"):
         net = roads.at(lot.layer_id)
-        freed_offset = fire.point_offset(net.tree, net.geoms, roads.edges, net.freed)
+        circle = turning_circle.OnLot.of(roads.circles, streets, _public_street_lines(lot), lot.lot_geom)
+        freed_offset = circle.round(
+            fire.point_offset(net.tree, net.geoms, roads.edges, net.freed), net.tree, net.geoms, net.freed
+        )
         # The same with the streets too narrow for the road and its curbs
         # driven as well (rulings.yaml 2026-11-10-narrow-street-fire-yellow).
         if net.row is not None and net.row is not net.freed:
-            row_offset = fire.point_offset(net.tree, net.geoms, roads.edges, net.row)
+            row_offset = circle.round(
+                fire.point_offset(net.tree, net.geoms, roads.edges, net.row), net.tree, net.geoms, net.row
+            )
         roads = (net.tree, net.geoms, roads.edges, net.walks)
     offset = fire.point_offset(*roads) if roads is not None else None
     # The hose measured from the curb itself (FOLLOWUPS 29): only to flag a
     # red the stricter reading alone makes.
     from_curb = fire.point_offset(*roads, reading="curb") if roads is not None else None
+    if circle.circles:
+        tree, geoms, _, walks = roads
+        offset = circle.round(offset, tree, geoms, walks)
+        from_curb = circle.round(from_curb, tree, geoms, walks, 0.0)
 
     def measure(drawing: dict[str, Any] | None, offset: Any = offset) -> float | None:
         # Only a drawing whose room holds the building and its court stands
@@ -17318,7 +17330,7 @@ def fire_checked(
         if turned is not s:
             out = screened(turned, again)
     return yard.marked(
-        _wide_road_read(freed(out), lot, roads, state, streets, limit, policy=policy, relief=relief)
+        _wide_road_read(freed(out), lot, roads, state, streets, limit, offset, policy=policy, relief=relief)
     )
 
 
@@ -17353,6 +17365,15 @@ FIRE_RAY_SAMPLES = (0.1, 0.3, 0.5, 0.7, 0.9)
 FIRE_RAY_MIN_HIT = 3
 
 
+def _public_street_lines(lot: QuadfitLot) -> list[tuple[float, float, float, float]]:
+    """The lot's street lines on a public road (:attr:`flats.geom.edges.Edge.public_road`)."""
+    return [
+        (e.x1, e.y1, e.x2, e.y2)
+        for e in (lot.edges.edges if lot.edges is not None else ())
+        if e.public_road and not e.alley and e.cls in (EdgeClass.front, EdgeClass.street_side)
+    ]
+
+
 def _wide_road_read(
     out: Screened,
     lot: QuadfitLot,
@@ -17360,6 +17381,7 @@ def _wide_road_read(
     state: Any,
     streets: tuple[tuple[float, float, float, float], ...],
     limit: float,
+    strict: Any,
     *,
     policy: SlackPolicy,
     relief: ReliefPolicy,
@@ -17410,7 +17432,8 @@ def _wide_road_read(
     * It reaches on none of these: the miss stands (RED).
 
     ``state`` None (the road types unread, or no state highway in the file)
-    names none and drops none."""
+    names none and drops none. ``strict`` is the code's reading the route in
+    ``out`` was measured with."""
     import numpy as np
     import shapely
     from shapely.geometry import LineString, Point, Polygon
@@ -17468,11 +17491,7 @@ def _wide_road_read(
     tree, geoms = roads[0], np.asarray(roads[1], dtype=object)
     if tree is None or not len(geoms):
         return read()
-    public = [
-        (e.x1, e.y1, e.x2, e.y2)
-        for e in lot.edges.edges
-        if e.public_road and not e.alley and e.cls in (EdgeClass.front, EdgeClass.street_side)
-    ]
+    public = _public_street_lines(lot)
     if not public:
         return read()
     mids = shapely.points([((x1 + x2) / 2.0, (y1 + y2) / 2.0) for x1, y1, x2, y2 in public])
@@ -17528,7 +17547,6 @@ def _wide_road_read(
     clear = [(geom, normal) for geom, normal, split in marked if not split]
     murky = [(geom, normal) for geom, normal, _ in marked]
     split_lines = [geom for geom, _, split in marked if split]
-    strict = fire.point_offset(*roads)
     beyond = fire.point_offset(*roads, max_gap_ft=FIRE_WIDE_ROAD_REACH_FT)
 
     def reading(across: list, without: list, note: dict | None = None) -> Any:
@@ -19908,7 +19926,7 @@ def _init_worker(
 
         _WORKER["roads"] = fire_roads_mod.Network(
             fire_roads_mod.load_all(fire_roads), fire_roads_mod.rules(), street_edges,
-            state_roads=state_roads(roads),
+            state_roads=state_roads(roads), circles=turning_circle.load(roads, street_edges),
         )
     elif roads is not None:
         plain = TruckRoads((*load_truck_roads(roads, street_edges), street_edges))
