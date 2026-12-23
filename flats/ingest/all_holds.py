@@ -117,6 +117,9 @@ DOORS_MAX = 24
 #: 33.910, Street-facing Facade), and the drawing's rounding on it.
 FACING_DEG = 45.0
 FACING_TOL_DEG = 0.1
+#: Two street lines are one street to a building that looks at both within
+#: this many degrees of the same way, as a cosine.
+SAME_STREET = math.cos(math.radians(FACING_DEG))
 
 
 def may_clear(s: Any, lot: Any, by: drive_elsewhere.DriveTry) -> bool:
@@ -183,8 +186,11 @@ def walls_near(here: Any) -> bool:
     (Portland 33.130.215.C.1, "50 percent of the length of the ground level
     street-facing facade"; 1S2E17BA-12400, FOLLOWUPS 357). A plan this search
     turned is asked for each such wall; the wall the screen read is left to
-    it."""
-    from shapely.geometry import LineString, Point, Polygon
+    it. A street drawn in several pieces, or bent, is read as one: a piece
+    with every other the building looks at within 45 degrees of the same way,
+    so a wall that runs past one piece's end is not read as far from the street
+    (1N2E28CC-10600), and a street behind the building is another."""
+    from shapely.geometry import LineString, MultiLineString, Polygon
 
     cap, share = (here.rules.get(k) for k in ("setback_front_max_ft", "setback_front_max_facade_pct"))
     ring, edges = (here.drawing or {}).get("building"), here.lot.edges
@@ -192,23 +198,41 @@ def walls_near(here: Any) -> bool:
         return True
     part = float(share) / 100.0 if isinstance(share, (int, float)) and not isinstance(share, bool) else 1.0
     building, corners = Polygon(ring), [tuple(p[:2]) for p in ring[:4]]
-    walls = [(corners[i], corners[(i + 1) % 4]) for i in range(4)]
-    for e in edges.edges:
-        line = LineString(((e.x1, e.y1), (e.x2, e.y2)))
-        if e.alley or e.cls not in (EdgeClass.front, EdgeClass.street_side) or building.distance(line) > cap:
+    walls = [LineString((corners[i], corners[(i + 1) % 4])) for i in range(4)]
+    street = [
+        LineString(((e.x1, e.y1), (e.x2, e.y2)))
+        for e in edges.edges
+        if not e.alley and e.cls in (EdgeClass.front, EdgeClass.street_side)
+    ]
+    for piece in street:
+        if building.distance(piece) > cap:
             continue
-        run = math.atan2(e.y2 - e.y1, e.x2 - e.x1)
-        middle = {w: LineString(w).centroid.distance(line) for w in walls}
-        read = min(walls, key=middle.__getitem__)
-        for w, across in zip(walls, (*walls[2:], *walls[:2]), strict=True):
-            (ax, ay), (bx, by) = w
-            off = abs(math.degrees(math.atan2(by - ay, bx - ax) - run)) % 180.0
-            if w is read or middle[w] > middle[across] or min(off, 180.0 - off) > FACING_DEG + FACING_TOL_DEG:
+        out = _outward(piece, building)
+        line = MultiLineString([x for x in street if math.cos(_outward(x, building) - out) >= SAME_STREET])
+        middle = [w.centroid.distance(line) for w in walls]
+        for i, w in enumerate(walls):
+            if middle[i] == min(middle) or middle[i] > middle[i - 2] or _off(w, piece) > FACING_DEG + FACING_TOL_DEG:
                 continue
-            near, far = sorted(Point(p).distance(line) for p in w)
-            if near + part * (far - near) > cap:
+            steps = max(1, math.ceil(w.length))
+            within = sum(w.interpolate((n + 0.5) / steps, normalized=True).distance(line) <= cap for n in range(steps))
+            if within < part * steps:
                 return False
     return True
+
+
+def _outward(line: Any, building: Any) -> float:
+    """The way from the building square to ``line``, in radians."""
+    (ax, ay), (bx, by) = line.coords
+    c, run = building.centroid, math.atan2(by - ay, bx - ax)
+    left = (bx - ax) * (c.y - ay) - (by - ay) * (c.x - ax) > 0
+    return run + (-math.pi / 2 if left else math.pi / 2)
+
+
+def _off(a: Any, b: Any) -> float:
+    """The degrees between two straight lines, either way along them."""
+    (ax, ay), (bx, by), (cx, cy), (dx, dy) = *a.coords, *b.coords
+    off = abs(math.degrees(math.atan2(by - ay, bx - ax) - math.atan2(dy - cy, dx - cx))) % 180.0
+    return min(off, 180.0 - off)
 
 
 def spot_clear(here: Any) -> bool:

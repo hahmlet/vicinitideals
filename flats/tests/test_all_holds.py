@@ -169,7 +169,19 @@ def test_every_wall_facing_a_street_is_near_enough_to_it() -> None:
     assert near(45, rules={})  # no maximum
     assert not near(-30, rules={"setback_front_max_ft": 10})  # the whole wall owed
 
-
+    # The same street in pieces, a wall running past one piece's end, and a
+    # corner's chord: read as the one street they are.
+    pieces = types.SimpleNamespace(edges=types.SimpleNamespace(edges=(
+        _edge(-200, 0, 30, 0, EdgeClass.front), _edge(30, 0, 32, 0, EdgeClass.front),
+        _edge(32, 0, 82, 0, EdgeClass.front), _edge(82, 0, 87, 3, EdgeClass.street_side),
+        _edge(87, 3, 87, 200, EdgeClass.street_side),
+    )))
+    assert near(0, lot=pieces) and not near(-30, lot=pieces)
+    # A street behind the building, nearer to it, is another street.
+    through = types.SimpleNamespace(edges=types.SimpleNamespace(edges=(
+        _edge(-200, 0, 200, 0, EdgeClass.front), _edge(-200, 62, 200, 62, EdgeClass.street_side),
+    )))
+    assert near(0, lot=through) and not near(-30, lot=through)
 
 
 def test_a_spot_is_asked_for_every_hold_at_once(corpus, policies, monkeypatch) -> None:  # noqa: F811
