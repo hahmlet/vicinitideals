@@ -612,6 +612,22 @@ def quiet_reasons(x: Any) -> frozenset[str]:
     return frozenset(r for r in x.reasons if r not in loud and any(f.by == r for f in x.flags))
 
 
+def view_green(x: Any) -> bool:
+    """Whether one view of a plan is GREEN: by its triage, or on the map's
+    colour with a triage kept short of green by reasons that colour nothing
+    (:func:`quiet_reasons`)."""
+    return getattr(x.triage, "value", x.triage) == Colour.green.value or x.colour is Colour.green
+
+
+def shown_green(s: Any) -> bool:
+    """Whether a plan (its ``screening`` and ``signed`` views) could be shown
+    GREEN, on either view (:func:`view_green`): the one gate of every check
+    that asks only a GREEN. A gate on the triage alone passes over a plan that
+    carries any note -- a minimum density missed, a fact its worst answer
+    clears -- so it is GREEN unasked (FOLLOWUPS 363: 1S2E14AC  -04200)."""
+    return view_green(s.screening) or view_green(s.signed)
+
+
 def accepted(bind: Bind, rules: ColourRules) -> bool:
     """Whether the rule set takes the path round this bind.
 

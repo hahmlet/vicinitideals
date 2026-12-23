@@ -226,9 +226,9 @@ def _hold(s: Any, code: str, flag: Any) -> Any:
 
 
 def _green(s: Any) -> bool:
-    from flats.score.screen import Triage
+    from flats.score.flags import shown_green
 
-    return Triage.green in (s.screening.triage, s.signed.triage)
+    return shown_green(s)
 
 
 def alley_centreline_checked(s: Any, lot: Any) -> Any:
