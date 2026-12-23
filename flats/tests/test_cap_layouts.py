@@ -15,17 +15,21 @@ street yard's paving, off the one layout the screen had drawn. The contracts:
 from __future__ import annotations
 
 import dataclasses
+from types import SimpleNamespace
 
 import pytest
 
 shapely = pytest.importorskip("shapely")
 
+from flats.fit.rectangle import Fit  # noqa: E402
 from flats.geom import driveway_spacing as ds  # noqa: E402
 from flats.geom.edges import EdgeClass  # noqa: E402
 from flats.ingest import cap_layouts, side_drive  # noqa: E402
 from flats.ingest import quadfit as q  # noqa: E402
 from flats.score.flags import Colour  # noqa: E402
+from flats.score.screen import Triage  # noqa: E402
 from flats.score.slack import Verdict  # noqa: E402
+from flats.score.turns import Fix  # noqa: E402
 from flats.tests.test_kept_plan import _over_the_cap, _policies  # noqa: E402
 from flats.tests.test_quadfit_bridge import corpus  # noqa: E402,F401  (fixture)
 from flats.tests.test_round2_rulings import check, facts, rules, run  # noqa: E402
@@ -192,3 +196,52 @@ def test_a_lane_is_proven_to_a_named_street_alone(plan) -> None:  # noqa: F811
     assert not side_drive.lane_proved(
         plan(access="lowest_class", edges=_edges(0, 1)), drawn(shapely.box(70, 30, 82, 46))
     )
+
+
+# --- the fit's other rows ---------------------------------------------------
+
+
+def _shadow(colour: str, verdict: Verdict | None = None, slack: float = 0.0):
+    checks = () if verdict is None else (SimpleNamespace(check="parking_frontage_share", verdict=verdict, slack=slack),)
+    return SimpleNamespace(triage=Triage(colour), checks=checks)
+
+
+@pytest.mark.parametrize("verdict", [Verdict.fails, Verdict.tolerated])
+def test_a_narrower_row_under_the_cap_stands_on_its_own_question(verdict) -> None:
+    """Beaverton's 85 to 94 ft streets: a 46 ft row faces over half, the next
+    row the car was seen to use does not, and its plan is YELLOW."""
+    wide, same, narrow = Fix(stall_ft=2.0), Fix(aisle_ft=4.0), Fix(aisle_ft=6.0)
+
+    def fit(fix, ell=None):
+        return Fit(
+            fits=True, width_ft=80.0, depth_ft=25.0, best_depth_ft=90.0, slack_ft=1.0, court_fix=tuple(fix),
+            court_across_ft=ell,
+        )
+
+    asked = []
+
+    def screened(at):
+        asked.append(at.court_fix)
+        got = _shadow("red", Verdict.fails, -1.0) if at.court_fix == same else _shadow("yellow")
+        return "facts", "result", got
+
+    def of(start):
+        first = _shadow("red" if verdict is Verdict.fails else "yellow", verdict, -0.5)
+        return q._other_fixes(start, "f", "r", first, screened, lambda menu: fit(menu[0]), (wide, same, narrow))
+
+    got = of(fit(wide))
+    assert asked == [same, narrow] and got[0].court_fix == narrow
+    # An L court's other rows are left to the search that tries the next L.
+    ell = fit(wide, 30.0)
+    asked.clear()
+    assert of(ell)[0] is ell and not asked
+
+
+def test_a_layout_stands_on_the_fit_of_an_l_court(over, corpus) -> None:  # noqa: F811
+    got = _placed(over, corpus)
+    ell = dataclasses.replace(got, fit=dataclasses.replace(got.fit, court_across_ft=30.0))
+    assert q.l_court_checked(ell) is ell
+    # The same rectangle nobody put through the chain does not.
+    loose = dataclasses.replace(ell, cap_court=None)
+    assert not q._court_stood(loose)
+    assert not q._court_stood(dataclasses.replace(ell, drawing={**ell.drawing, "court": over.drawing["court"]}))

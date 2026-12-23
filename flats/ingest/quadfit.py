@@ -7830,7 +7830,7 @@ def _other_fixes(
         return fit, facts, result, shadow
     failing = {c.check for c in shadow.checks if c.verdict is CheckVerdict.fails}
     # An L court's other rows are other Ls, which :func:`l_court_next` tries.
-    capped = fit.court_across_ft is None and _over_cap(shadow)
+    capped = _over_cap(shadow) and fit.court_across_ft is None
     others = COURT_SHAPED | FRONTAGE_CAPS if capped else COURT_SHAPED
     # A court that does not fit was the nearest miss of every fix already.
     if not (failing or capped) or not failing <= others or failing & {"fit_ft", "fit_across_ft"}:
