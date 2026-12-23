@@ -268,7 +268,7 @@ def _streets_of_run(
     return [sorted(g, key=order.__getitem__) for _, g in out]
 
 
-def _faces_left(lot: BaseGeometry, e: Edge, ux: float, uy: float, reach_ft: float) -> bool:
+def faces_left(lot: BaseGeometry, e: Edge, ux: float, uy: float, reach_ft: float) -> bool:
     """Whether the lot lies to the left of street line ``e`` (its direction
     ``ux, uy``). Half a foot either side of the line's middle tells, unless
     the lot bulges past the straight line (a curved street) or stops short of
@@ -295,7 +295,7 @@ def _looks(
     """The look points along ``chain``, the looks themselves (lines straight
     into the lot, ``reach_ft`` long), and the feet each stands for.
 
-    The way in is :func:`_faces_left`'s on a line the lot bulges past. Read
+    The way in is :func:`faces_left`'s on a line the lot bulges past. Read
     from one side alone, a curved street's lines were looked at outward: no
     parking was seen from them, so a row across the whole front counted 0
     percent and met every cap on it (FOLLOWUPS 346)."""
@@ -309,7 +309,7 @@ def _looks(
             continue
         ux, uy = dx / length, dy / length
         nx, ny = -uy, ux
-        if not _faces_left(lot, e, ux, uy, reach_ft):
+        if not faces_left(lot, e, ux, uy, reach_ft):
             nx, ny = -nx, -ny
         count = max(1, math.ceil(length / STEP_FT))
         piece = length / count
