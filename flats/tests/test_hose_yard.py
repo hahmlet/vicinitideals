@@ -98,12 +98,10 @@ def test_the_hose_search_marks_the_plan_it_answers(corpus, policies, monkeypatch
     monkeypatch.setattr(
         q, "court_in_front_yard", lambda _s, drawn=None, full_width=True: drawn is near and full_width
     )
-    rules = base.rules
-    silent = type("Silent", (), {
-        "__getattr__": lambda self, name: getattr(rules, name),
-        "get": lambda self, key, *a: q.BEHIND_FRONT if key == q.PARKING_BEHIND_STREET else rules.get(key, *a),
-    })()
-    base = dataclasses.replace(base, rules=silent)
+    street = corpus.resolve("or/washington/_unincorporated", "R-5").values[q.PARKING_BEHIND_STREET]
+    rules = dataclasses.replace(base.rules, values={**base.rules.values, q.PARKING_BEHIND_STREET: street})
+    assert rules.get(q.PARKING_BEHIND_STREET) == q.BEHIND_FRONT
+    base = dataclasses.replace(base, rules=rules)
     kw = {"policy": policies[0], "relief": policies[1], "fitter": fitter}
     first = q.fire_checked(base, lot, None, **kw)
     assert first.hose_passed_over and first.drawing is not near
