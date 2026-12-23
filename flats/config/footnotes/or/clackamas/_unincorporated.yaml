@@ -2898,3 +2898,149 @@ notes:
     state: dismissed
     reason: >-
       Table 709-1 note 4, up to 25 ft off the corridor beyond the slope break where a geotechnical report shows the slope stable: a relief by submittal that only narrows the corridor
+
+  # --- Roadway Standards Drawing R100, the Entrance Permit Matrix and a LUBA
+  # opinion (stored by FOLLOWUPS 350; ruled 2026-12-23, clackamas-notes-350b).
+  # Twenty-four captured, twenty ruled here. Nothing quotes any of the three
+  # documents yet.
+  #
+  # THREE OF R100'S NOTES ARE UNREAD ON PURPOSE AND WAIT ON STEPH. The question
+  # with her (FOLLOWUPS 350) is whether R100 reaches a fourplex's drive at all:
+  # its table asks 20 ft of travel width at 4+ units and 12 ft at 1-3, and OAR
+  # 660-046-0220(2)(e)(E) and 0225(1)(c) appear to bar it. If it does reach, each
+  # of these is a live condition on the drive's ground, so none is dismissed:
+  #   note 8 (roadway.r100.txt#L78): "20' wide or wider approaches may be
+  #     required when intersecting roadways are classified collectors or
+  #     arterials".
+  #   note 9 (#L80): "12' wide roads shall be centered within minimum 20'
+  #     horizontal clear width", 4 ft clear on each side of a 12 ft lane.
+  #   note 4 (#L70): paved roads without curbs have 2 ft rock shoulders, the
+  #     table's own shoulder column; ground beside the lane, like note 9.
+  # Left unread they block the first value anyone quotes from this sheet, which
+  # is the point. Rule them with her answer.
+  #
+  # The opinion's "notes" are the line numbers down the margin of a LUBA page.
+  # Ten are ruled. The eleventh (luba.97-040.tylka-structure.txt#L66) is a
+  # margin number with no words beside it and stays unread on purpose: a ruling
+  # is matched by its words, so one written for no words would also dismiss any
+  # later note in this layer whose body failed to extract.
+
+  - quote: "or/clackamas/_unincorporated/roadway.entrance-permit-matrix.txt#L64"
+    digest: "5a3bda43d5be"
+    state: dismissed
+    reason: >-
+      Entrance Permit Matrix key, two cells of the matrix's own key printed on one line. 1: place the entrance and clear obstructions so sight distance is as long as it can be, an aim with no figure. 5: an approach to a road that is not the county's meets that road authority's requirements, a pointer. Neither states a dimension of the lot or the drive
+
+  - quote: "or/clackamas/_unincorporated/roadway.entrance-permit-matrix.txt#L66"
+    digest: "2044b7143e92"
+    state: dismissed
+    reason: >-
+      Entrance Permit Matrix key, two cells of the matrix's own key printed on one line. 2: clear obstructions so sight distance is as long as it can be, an aim with no figure. 6: an approach to a county road that will carry more traffic must be hard surfaced, which is what the drive is paved with, not where it fits or how wide it is
+
+  - quote: "or/clackamas/_unincorporated/roadway.entrance-permit-matrix.txt#L68"
+    digest: "38545f7c087c"
+    state: dismissed
+    reason: >-
+      Entrance Permit Matrix key, two cells of the matrix's own key printed on one line, 3 and 7, the same words: the mark applies on arterials, collectors and curbed roads only. It says when a tick in the matrix counts and states no dimension
+
+  - quote: "or/clackamas/_unincorporated/roadway.entrance-permit-matrix.txt#L70"
+    digest: "c28d155c3978"
+    state: dismissed
+    reason: >-
+      Entrance Permit Matrix key, the key's last mark and the starred lines under it: not required in the TVF&R district, the fee is per access, when no entrance permit is needed, when one becomes a development permit, and that the fire district may ask for improvements along an EXISTING PRIVATE ROADWAY SERVING MULTIPLE PROPERTIES that takes more traffic. The first four are permit procedure; the last is about a shared private road, not a drive on the lot, and gives no figure
+
+  - quote: "or/clackamas/_unincorporated/roadway.r100.txt#L64"
+    digest: "d951329cbfc9"
+    state: dismissed
+    reason: >-
+      R100 note 1, work and material follow the current ODOT/APWA specifications: how the drive is built, not its width
+
+  - quote: "or/clackamas/_unincorporated/roadway.r100.txt#L66"
+    digest: "874eccc2b172"
+    state: dismissed
+    reason: >-
+      R100 note 2, fire department requirements may exceed the sheet and the local fire marshal approves the plan first. It states no figure and points at the fire code, whose own siting rule is held apart from this sheet (fire_access_max_ft, _state.yaml)
+
+  - quote: "or/clackamas/_unincorporated/roadway.r100.txt#L68"
+    digest: "569c2f891ace"
+    state: dismissed
+    reason: >-
+      R100 note 3, a 2:1 slope only outside the clear zone and recoverable slope area: how the ground beside the drive is graded, a limit on construction. The clear width itself is note 9, left unread below
+
+  - quote: "or/clackamas/_unincorporated/roadway.r100.txt#L72"
+    digest: "b17fcc0659ad"
+    state: dismissed
+    reason: >-
+      R100 note 5, paved roads are required inside the urban growth boundary: the surface, not the width
+
+  - quote: "or/clackamas/_unincorporated/roadway.r100.txt#L74"
+    digest: "1a6d53fb376f"
+    state: dismissed
+    reason: >-
+      R100 note 6, inverted crown sections are allowed on private roads with drainage and paving: a permission about the pavement's shape
+
+  - quote: "or/clackamas/_unincorporated/roadway.r100.txt#L76"
+    digest: "5289a711a178"
+    state: dismissed
+    reason: >-
+      R100 note 7, the cross slope of an inverted crown and when its gutter is concrete: the pavement's shape, not its width
+
+  - quote: "or/clackamas/_unincorporated/luba.97-040.tylka-structure.txt#L46"
+    digest: "18bb04882d03"
+    state: dismissed
+    reason: >-
+      not a footnote: the margin number of line 1 of page 12 of Tylka v. Clackamas County, 34 Or LUBA 14 (1998). The words are part of the opinion's sentence on what a structure is, and no standard is printed there
+
+  - quote: "or/clackamas/_unincorporated/luba.97-040.tylka-structure.txt#L48"
+    digest: "3d1a37432ad7"
+    state: dismissed
+    reason: >-
+      not a footnote: the margin number of line 2 of page 12 of Tylka v. Clackamas County, 34 Or LUBA 14 (1998). The words are part of the opinion's sentence on what a structure is, and no standard is printed there
+
+  - quote: "or/clackamas/_unincorporated/luba.97-040.tylka-structure.txt#L50"
+    digest: "a523e96c1328"
+    state: dismissed
+    reason: >-
+      not a footnote: the margin number of line 3 of page 12 of Tylka v. Clackamas County, 34 Or LUBA 14 (1998). The words are part of the opinion's sentence on what a structure is, and no standard is printed there
+
+  - quote: "or/clackamas/_unincorporated/luba.97-040.tylka-structure.txt#L52"
+    digest: "eac690c5013a"
+    state: dismissed
+    reason: >-
+      not a footnote: the margin number of line 4 of page 12 of Tylka v. Clackamas County, 34 Or LUBA 14 (1998). The words are part of the opinion's sentence on what a structure is, and no standard is printed there
+
+  - quote: "or/clackamas/_unincorporated/luba.97-040.tylka-structure.txt#L54"
+    digest: "8dc4c22c06e7"
+    state: dismissed
+    reason: >-
+      not a footnote: the margin number of line 5 of page 12 of Tylka v. Clackamas County, 34 Or LUBA 14 (1998). The words are part of the opinion's sentence on what a structure is, and no standard is printed there
+
+  - quote: "or/clackamas/_unincorporated/luba.97-040.tylka-structure.txt#L56"
+    digest: "838750a245d3"
+    state: dismissed
+    reason: >-
+      not a footnote: the margin number of line 6 of page 12 of Tylka v. Clackamas County, 34 Or LUBA 14 (1998). The words are part of the opinion's sentence on what a structure is, and no standard is printed there
+
+  - quote: "or/clackamas/_unincorporated/luba.97-040.tylka-structure.txt#L58"
+    digest: "cc7545dce683"
+    state: dismissed
+    reason: >-
+      not a footnote: the margin number of line 7 of page 12 of Tylka v. Clackamas County, 34 Or LUBA 14 (1998). The words are part of the opinion's sentence on what a structure is, and no standard is printed there
+
+  - quote: "or/clackamas/_unincorporated/luba.97-040.tylka-structure.txt#L60"
+    digest: "fa49d4e077cd"
+    state: dismissed
+    reason: >-
+      not a footnote: the margin number of line 8 of page 12 of Tylka v. Clackamas County, 34 Or LUBA 14 (1998). The words are part of the opinion's sentence on what a structure is, and no standard is printed there
+
+  - quote: "or/clackamas/_unincorporated/luba.97-040.tylka-structure.txt#L62"
+    digest: "1f857f83dc80"
+    state: dismissed
+    reason: >-
+      not a footnote: the margin number of line 9 of page 12 of Tylka v. Clackamas County, 34 Or LUBA 14 (1998). The words are part of the opinion's sentence on what a structure is, and no standard is printed there
+
+  - quote: "or/clackamas/_unincorporated/luba.97-040.tylka-structure.txt#L64"
+    digest: "be21c884dc3c"
+    state: dismissed
+    reason: >-
+      not a footnote: the margin number of line 10 of page 12 of Tylka v. Clackamas County, 34 Or LUBA 14 (1998). The words are part of the opinion's sentence on what a structure is, and no standard is printed there
