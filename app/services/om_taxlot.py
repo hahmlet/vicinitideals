@@ -96,13 +96,33 @@ def _rows(payload: dict[str, Any] | None) -> list[dict[str, Any]]:
     return [f.get("attributes") or {} for f in (payload or {}).get("features") or []]
 
 
-async def _metro(get: GetJson, key: str, _printed: str) -> list[str]:
+def metro_where(key: str) -> str | None:
+    """The regional service's query for an R number or map-taxlot."""
     rnos, lots = metro_keys(key)
     parts = [f"PROPERTYID='{r}' OR RNO='{r}'" for r in rnos]
     parts += [f"TLID='{t}' OR STATE_ID='{t}'" for t in lots]
-    if not parts:
+    return " OR ".join(parts) or None
+
+
+def lane_where(key: str, _printed: str = "") -> str:
+    return f"maptaxlot='{key}'"
+
+
+def marion_where(key: str, _printed: str = "") -> str:
+    return f"TAXLOT='{key}'"
+
+
+def owrd_where(key: str, printed: str) -> str | None:
+    # Counties store the number their own way (Lincoln keeps its dashes).
+    keys = sorted({key, printed.strip().upper()})
+    return " OR ".join(f"maptaxlot='{k}'" for k in keys if _SAFE.match(k)) or None
+
+
+async def _metro(get: GetJson, key: str, _printed: str) -> list[str]:
+    where = metro_where(key)
+    if where is None:
         return []
-    rows = _rows(await get(METRO[1], _params(" OR ".join(parts), "SITEADDR,SITECITY,SITEZIP")))
+    rows = _rows(await get(METRO[1], _params(where, "SITEADDR,SITECITY,SITEZIP")))
     return [f"{str(r['SITEADDR']).strip()}, {str(r.get('SITECITY') or '').strip()}, OR "
             f"{str(r.get('SITEZIP') or '').strip()}"
             for r in rows if str(r.get("SITEADDR") or "").strip()]
@@ -110,7 +130,7 @@ async def _metro(get: GetJson, key: str, _printed: str) -> list[str]:
 
 async def _lane(get: GetJson, key: str, _printed: str) -> list[str]:
     rows = _rows(await get(LANE[1], _params(
-        f"maptaxlot='{key}'", "concat_address,city_name,five_digit_zip_code")))
+        lane_where(key), "concat_address,city_name,five_digit_zip_code")))
     out = []
     for r in rows:
         street = _UNIT.sub("", str(r.get("concat_address") or "")).strip()
@@ -120,15 +140,13 @@ async def _lane(get: GetJson, key: str, _printed: str) -> list[str]:
 
 
 async def _marion(get: GetJson, key: str, _printed: str) -> list[str]:
-    rows = _rows(await get(MARION[1], _params(f"TAXLOT='{key}'", "SITUS,SITUSCSZ")))
+    rows = _rows(await get(MARION[1], _params(marion_where(key), "SITUS,SITUSCSZ")))
     return [f"{r['SITUS']}, {r.get('SITUSCSZ') or ''}".strip(", ")
             for r in rows if str(r.get("SITUS") or "").strip()]
 
 
 async def _owrd(get: GetJson, key: str, printed: str) -> list[str]:
-    # Counties store the number their own way (Lincoln keeps its dashes).
-    keys = sorted({key, printed.strip().upper()})
-    where = " OR ".join(f"maptaxlot='{k}'" for k in keys if _SAFE.match(k))
+    where = owrd_where(key, printed)
     if not where:
         return []
     rows = _rows(await get(OWRD[1], _params(where, "site_address,site_citystatezip")))

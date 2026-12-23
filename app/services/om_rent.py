@@ -218,16 +218,23 @@ def fit_to_rent(fields: Sequence[Any], units: Sequence[Any], name: str) -> list[
 TAX_ASK = Decimal("0.05")
 
 
-def settle_taxes(fields: Sequence[Any], lines: Sequence[Any]) -> list[str]:
+def settle_taxes(fields: Sequence[Any], lines: Sequence[Any], *, who: str = "") -> list[str]:
     """The deal's property tax is the assessor's (Steph 12-14).
 
     The statement's tax line keeps its printed amount (so its column still
     adds up in the checks); the deal takes the assessor's figure. Only a gap
     of more than 5% becomes a note -- Steph still wants to be asked then.
+
+    ``who`` names a tax the OM does not print, taken from the county's own
+    records (``om_county_facts``: "Multnomah County's 2026-27 tax bill");
+    its figure is the field's ``normalized`` value.
     """
     from app.services.om_reader import _money as parse_money  # noqa: PLC0415
 
-    assessor = next((parse_money(f.printed or "") for f in fields if f.key == "assessor_tax"), None)
+    f = next((f for f in fields if f.key == "assessor_tax"), None)
+    if f is None:
+        return []
+    assessor = parse_money((f.normalized if who else f.printed) or "")
     if not assessor:
         return []
     taxes = [ln for ln in lines if ln.kind == "expense" and (v := ln.values())
@@ -236,12 +243,18 @@ def settle_taxes(fields: Sequence[Any], lines: Sequence[Any]) -> list[str]:
         return []  # none to replace, or split in parts: leave as printed
     line = taxes[0]
     printed = Decimal(str(line.values()["amount"]))
+    if line.amount_set is not None:
+        printed = Decimal(str(line.values()["printed_amount"]))
     if printed == assessor:
         return []
     line.amount_set = float(assessor)
-    line.basis = f"the assessor's tax; the statement prints {_money(printed)}"
+    whose = who or "the assessor's tax"
+    line.basis = f"{whose}; the statement prints {_money(printed)}"
     gap = abs(printed - assessor) / assessor
     if gap > TAX_ASK:
+        if who:
+            return [f"Property tax: {who} is {_money(assessor)} a year and the statement shows "
+                    f"{_money(printed)} ({gap * 100:.0f}% apart). The deal uses the county's figure."]
         return [f"Property tax: the assessor's page shows {_money(assessor)} a year and the "
                 f"statement {_money(printed)} ({gap * 100:.0f}% apart). The deal uses the "
                 "assessor's figure."]

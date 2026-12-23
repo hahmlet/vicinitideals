@@ -69,6 +69,8 @@
 .om-src .boxed { border-color: #86efac; color: #166534; background: #f0fdf4; }
 .om-src .email { border-color: #93c5fd; color: #1e40af; background: #eff6ff; }
 .om-src .quoted { border-color: #fcd34d; color: #92400e; background: #fffbeb; }
+.om-src .county { border-color: #c4b5fd; color: #5b21b6; background: #f5f3ff; cursor: default; }
+.om-county { font-size: 11px; color: #5b21b6; margin-top: 2px; }
 .om-src .unsourced, .om-src .missing { border-color: var(--border); color: var(--text-muted); }
 .om-said { font-size: 11px; color: #92400e; margin-top: 2px; }
 .om-tick { width: 40px; text-align: center; }
@@ -179,6 +181,9 @@
             {% if f.basis %}
             <div class="om-basis">The OM prints no figure: {{ f.basis }}.</div>
             {% endif %}
+            {% if f.county %}
+            <div class="om-county" data-testid="om-county-{{ f.key }}">Not in the OM: from {{ f.county.text }}{% if f.county.url %} (<a href="{{ f.county.url }}" target="_blank" rel="noopener noreferrer">open the record</a>){% endif %}.</div>
+            {% endif %}
             {% if f.state in ('quoted', 'unsourced') and f.value and not f.basis %}
             <div class="om-said">Read from the OM but not found as text on the page (often a number inside a picture) — filled in; glance at it.</div>
             {% endif %}
@@ -191,6 +196,8 @@
             {% elif f.state == 'email' %}
             <button type="button" class="email" data-task="" data-page="" data-boxes="[]"
                     data-quote="{{ f.quote }}" data-label="{{ f.label }}" onclick="omFromButton(this)">in email</button>
+            {% elif f.state == 'county' %}
+            <button type="button" class="county" disabled title="{{ f.county.text if f.county else '' }}">county records</button>
             {% elif f.state == 'quoted' %}
             <button type="button" class="quoted" data-task="{{ f.task_id or '' }}" data-page="{{ f.page or '' }}"
                     data-boxes="[]" data-quote="{{ f.quote }}" data-label="{{ f.label }}"
