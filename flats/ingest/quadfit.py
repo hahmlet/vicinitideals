@@ -142,6 +142,7 @@ from flats.geom.corner import (
     corner_rear_plans,
     entrance_doors,
     front_bearings as corner_fronts,
+    front_doubt,
     is_corner,
     line_length,
     name_front,
@@ -153,7 +154,7 @@ from flats.geom.corner import (
     through_plans,
     two_streets,
 )
-from flats.geom import any_front_width, corner_radius, dedication, row_width
+from flats.geom import any_front_width, corner_radius, dedication, front_line, row_width
 from flats.geom import private_street, shared_court
 from flats.geom import springwater
 from flats.geom import pdx_plan_parking
@@ -249,7 +250,7 @@ from flats.geom.durham_apron import (
     load_street_network,
     maximum_clearance_ft,
 )
-from flats.geom import access_setback, access_strip, driveway_lot_line, driveway_spacing
+from flats.geom import access_setback, access_strip, corner_rank, driveway_lot_line, driveway_spacing
 from flats.geom.flag_lot import observed_flag_lot, shape_record
 from flats.geom import sewer
 from flats.ingest import foundation_cap
@@ -284,6 +285,8 @@ from flats.ingest import (
     strip_lines,
     washington_streams,
 )
+from flats.ingest.finished_forms import APARTMENT, LAND_DIVISION, TOWNHOMES, works_as
+from flats.ingest.finished_forms import finished as forms_finished
 from flats.ingest.normalize import zone_for
 from flats.ingest.shared_court import with_ruled_out
 from flats.ingest.turned import turned_checked
@@ -4368,6 +4371,9 @@ def court_setback_readings(
     lot_edges = s.lot.edges
     named = getattr(s, "front_deg", None)
     fronts: tuple[float | None, ...] = (None,)
+    # Two streets of which nobody can say which is the front are no choice
+    # (FOLLOWUPS 361): the court must clear the lines of each.
+    doubt = named is None and front_doubt(lot_edges, front_lot_line_rule(rules))
     if lot_edges is not None and is_corner(lot_edges):
         if named is not None:
             fronts = (float(named),)
@@ -4387,10 +4393,14 @@ def court_setback_readings(
             street_edges, front, side, cut,
         )
         if not got:
+            if doubt:
+                continue
             # Clear of every line under this front: nothing is held.
             return ()
         if got not in readings:
             readings.append(got)
+    if doubt and readings:
+        return (tuple(dict.fromkeys(line for reading in readings for line in reading)),)
     return tuple(readings)
 
 
@@ -5657,12 +5667,14 @@ def with_driveway_spacing(
 
     def answers(
         row: dict[str, Any],
-    ) -> tuple[tuple[str, str, tuple[Any, ...]], dict[str, tuple[str, str, tuple[Any, ...]]] | None]:
+    ) -> tuple[tuple[str, str, tuple[Any, ...]], dict[str, tuple[str, str, tuple[Any, ...]]] | None, str | None]:
         # A zone whose own code relieves the corner clearance (Beaverton S12).
         spacing = rules[_layer_id(row)].for_zone(row.get("zone"))
         cmap = driveway_spacing.map_for(spacing, maps.get(spacing.map or ""), row.get("zone"))
 
-        def read(edges_json: Any, bearings_json: Any) -> tuple[str, str, tuple[Any, ...]]:
+        def read(
+            edges_json: Any, bearings_json: Any, classed: list[Any] | None = None
+        ) -> tuple[str, str, tuple[Any, ...]]:
             try:
                 bearings = tuple(float(b) for b in json.loads(bearings_json or "[]"))
             except (TypeError, ValueError):
@@ -5682,6 +5694,7 @@ def with_driveway_spacing(
                 lots,
                 ends,
                 each,
+                classed=classed,
             )
             if maps.get(spacing.map or "") is None and spacing.map:
                 why = f"no {spacing.map} map in the snapshot; " + why
@@ -5690,7 +5703,19 @@ def with_driveway_spacing(
         # The last of the three, ``driveway_spacing_at``: each street frontage's
         # own answer, and the distances a drive on it keeps, for a plan whose
         # drive has a place (:mod:`flats.ingest.side_drive`).
-        own = read(row.get("edges_json"), row.get("front_bearings_json"))
+        classed: list[Any] = []
+        own = read(row.get("edges_json"), row.get("front_bearings_json"), classed)
+        # A street line the corner's lowest-class rule has no rank for takes
+        # the class just read (FOLLOWUPS 359).
+        ranks = None
+        if spacing.corner_rank is not None and cmap is not None:
+            held = row.get("street_ranks_json")
+            ranks = json.dumps(
+                corner_rank.filled(
+                    json.loads(row.get("edges_json") or "[]"), json.loads(held) if held else None,
+                    classed, cmap, spacing, driveway_spacing.spec_of(spacing.map),
+                )
+            )
         # Each of s4's second readings (without a drive's or a freeway's
         # lines, ``sans_drive_json``) is screened as a lot of its own, so it
         # takes the answer of its own street lines (:func:`_sans_row`): a
@@ -5698,10 +5723,12 @@ def with_driveway_spacing(
         return own, {
             key: read(json.dumps(alt.get("edges") or []), json.dumps(alt.get("front_bearings") or []))
             for key, alt in _sans_readings(row).items()
-        } or None
+        } or None, ranks
 
     got = load_rows.each(reached, answers, label="driveway spacing", log=log)
-    for row, (own, sans) in zip(reached, got, strict=True):
+    for row, (own, sans, ranks) in zip(reached, got, strict=True):
+        if ranks is not None:
+            row["street_ranks_json"] = ranks
         row["driveway_spacing"], row["driveway_spacing_why"], row["driveway_spacing_at"] = own
         row["driveway_spacing_sans"] = sans
     return len(reached)
@@ -10829,7 +10856,6 @@ def _bounded(
 #: that form clears the lot (Steph 2026-10-15). Severity 2 in the registry:
 #: below the yellow line, so a lot GREEN as townhouses stays GREEN with the
 #: flag beside it.
-LAND_DIVISION = "LAND-DIVISION"
 LAND_DIVISION_REASON = "TOWNHOUSE_PLAT"
 
 
@@ -10907,11 +10933,6 @@ def land_division_flagged(s: Screened) -> Screened:
     return dataclasses.replace(s, screening=add(s.screening), signed=add(s.signed))
 
 
-#: The two forms, as the lot page and the Lots filter name them.
-APARTMENT = "apartment"
-TOWNHOMES = "townhomes"
-
-
 def form_record(s: Screened, *, screened: bool = True) -> dict[str, Any]:
     """One form's answer: its colour and, where it is not GREEN, what holds
     it there -- the standards it misses and the questions still open, in
@@ -10932,26 +10953,15 @@ def form_record(s: Screened, *, screened: bool = True) -> dict[str, Any]:
     return out
 
 
-def works_as(apartment: bool, townhomes: bool) -> str:
-    """Which forms work, as one word: ``both``, ``apartment``,
-    ``townhomes`` or ``neither``."""
-    if apartment and townhomes:
-        return "both"
-    if apartment:
-        return APARTMENT
-    if townhomes:
-        return TOWNHOMES
-    return "neither"
-
-
 def forms_record(
     apartment: Screened, townhomes: Screened, *, kept: str, screened: bool = True
 ) -> dict[str, Any]:
     """Both forms' answers on one lot x design, and which works. A form
     works when it comes out GREEN; the lot wears the better of the two
-    (``kept``). A stream permit held off the screen is asked of each form's
-    own plan here (:func:`stream_checked`), or a form would read GREEN on a
-    lot the permit holds YELLOW."""
+    (``kept``). Written part way through the screen: :func:`finished_forms`
+    is what the row stores. A stream permit held off the screen is asked of
+    each form's own plan here (:func:`stream_checked`), or a form would read
+    GREEN on a lot the permit holds YELLOW."""
     apartment, townhomes = stream_checked(apartment, apartment.lot), stream_checked(townhomes, townhomes.lot)
     green = flag_plan.Colour.green
     return {
@@ -10968,18 +10978,11 @@ def stream_checked(s: Screened, lot: QuadfitLot) -> Screened:
     return stream_setback.checked(s, lot.stream_setback, shown_drawing(s.drawing))
 
 
-def kept_form_reread(s: Screened) -> Screened:
-    """``s`` whose record of the form the lot wears (:func:`forms_record`)
-    reads as ``s`` does now, and the other form's with it where that is the
-    same answer."""
-    if not s.forms:
-        return s
-    kept = s.forms.get("kept")
-    forms = {k: form_record(s, screened=v.get("screened", True)) if isinstance(v, dict) and (
-        k == kept or v.get("screened") is False) else v for k, v in s.forms.items()}
-    green = flag_plan.Colour.green.value
-    forms["works_as"] = works_as(*(forms[form]["colour"] == green for form in (APARTMENT, TOWNHOMES)))
-    return dataclasses.replace(s, forms=forms)
+def finished_forms(s: Screened) -> dict[str, Any] | None:
+    """The record of both forms as the finished answer ``s`` leaves it, for
+    the row (:func:`flats.ingest.finished_forms.finished`, FOLLOWUPS 364)."""
+    worn = form_record(s)
+    return forms_finished(s.forms, worn["colour"], worn.get("binds", ()), worn.get("flags", ()))
 
 
 def townhouse_checked(
@@ -11184,9 +11187,7 @@ def screen_lot(
     ))
     # Last, on the plan the row shows: every step above may stand it elsewhere
     # (FOLLOWUPS 349). A step added later goes above this line.
-    if not lot.stream_setback:
-        return final
-    return [kept_form_reread(stream_checked(s, lot)) for s in final]
+    return [stream_checked(s, lot) for s in final]
 
 
 def _spot_holds_clear(s: Screened, lot: QuadfitLot, *, policy: SlackPolicy, relief: ReliefPolicy) -> bool:
@@ -11347,6 +11348,8 @@ def planner_tie_noted(lot: QuadfitLot, s: Screened) -> Screened:
         return s
     if front_lot_line_rule(rules) != "shortest" or len(code_fronts(lot.edges, "shortest")) < 2:
         return s
+    if front_doubt(lot.edges, "shortest"):
+        return s  # not equal, but unread: the plan is held to each front
     from flats.score.screen import _flagged
 
     (note,) = _flagged(
@@ -11474,6 +11477,8 @@ def _fronts_on_offer(lot: QuadfitLot, s: Screened) -> tuple[float, ...]:
         return ()
     rule = front_lot_line_rule(s.rules)
     if rule == CORNER_WORSE or (rule == CORNER_ENTRANCE and s.design.door_face != "width"):
+        return ()
+    if front_doubt(lot.edges, rule):
         return ()
     fronts = corner_fronts(
         lot.edges,
@@ -13299,6 +13304,10 @@ def _screen_lot_once(
             ) or fronts
         plans: list[tuple[Any, LotEdges | None, float | None]] = []
         worst = False
+        # Two streets of which nobody can say which is the front (FOLLOWUPS 361):
+        # the better plan is shown, and stands GREEN only where the lot passes
+        # with the other the front too (:mod:`flats.ingest.each_reading`).
+        doubt = False
         guessed = False
         # Readings whose driveway the code may send to the street at the
         # REAR (Tualatin 36.400(1)(b), 75.020(1); FOLLOWUPS 41): a court
@@ -13307,6 +13316,7 @@ def _screen_lot_once(
         if fronts != (None,) and lot.edges is not None:
             # Under `entrance` a design whose door face is not stated cannot
             # bind its doors to the front (`front_doors`): the worse kept.
+            doubt = len(fronts) > 1 and front_doubt(lot.edges, front_lot_line_rule(got))
             worst = len(fronts) > 1 and (
                 front_lot_line_rule(got) == CORNER_WORSE
                 or (front_lot_line_rule(got) == CORNER_ENTRANCE and design.door_face != "width")
@@ -13512,7 +13522,7 @@ def _screen_lot_once(
             at = next(i for i, t in enumerate(view) if t[0] is pick)
             won, fitter = tried[at]
         won_at = next(i for i, t in enumerate(tried) if t[0] is won)
-        others = each_reading.lost_to(lines_read, won, worst=worst)
+        others = each_reading.lost_to(lines_read, won, worst=worst or doubt)
         ask_rank, ask_back = unranked[won_at], held[won_at]
         if access_log and len(access_log) == len(tried):
             won = dataclasses.replace(won, access=_access_won(access_log, tried, won))
@@ -16376,9 +16386,7 @@ def front_max_held(s: Screened) -> Screened:
     asks a RED plan alone, and one held sooner would never be given it."""
     if s.front_max_proven or not front_max_place.settled(s.rules, s.facts):
         return s
-    out = front_max_place.held(s, FRONT_MAX)
-    # The form the lot wears reads as the lot does.
-    return s if out is s else kept_form_reread(out)
+    return front_max_place.held(s, FRONT_MAX)
 
 
 def front_max_placed(
@@ -18600,11 +18608,12 @@ def _code_front(streets: LotEdges, got: ZoneResolution) -> float | None:
     the narrowest frontage under ``front_lot_line_corner: shortest``
     (Oregon City 17.04.490), as :func:`flats.geom.corner.front_bearings`
     picks it. None -- every street read -- where the lot has one street
-    direction or the code leaves the front to a choice."""
-    bearings = tuple(float(b) for b in streets.front_bearings[:2])
-    if not two_streets(bearings) or front_lot_line_rule(got) != "shortest":
+    direction, the code leaves the front to a choice, or nobody can say
+    which street is the narrower (FOLLOWUPS 361)."""
+    if not two_streets(streets.front_bearings) or front_lot_line_rule(got) != "shortest":
         return None
-    return min(bearings, key=lambda b: line_length(streets, b))
+    named = front_line.shortest(streets)
+    return None if named.doubt else min(named.bearings, key=lambda b: line_length(streets, b))
 
 
 def parking_frontage(
@@ -19855,6 +19864,7 @@ def row_for(s: Screened) -> dict[str, Any]:
     # The flag plan's record, on the colour the map shows (as if signed --
     # Steph 2026-10-02). The write gate: an incomplete flag stops here.
     flag_plan.validate(s.signed.flags)
+    forms = finished_forms(s)
     return {
         "TLID": s.lot.tlid,
         "jurisdiction": s.lot.jurisdiction,
@@ -19929,7 +19939,7 @@ def row_for(s: Screened) -> dict[str, Any]:
         "sidewalk_easement_ft": s.lot.sidewalk_easement_ft,
         # Both forms' answers and which works (Steph 2026-10-15); None for
         # a design with one form.
-        "forms": json.dumps(s.forms, separators=(",", ":")) if s.forms is not None else None,
+        "forms": json.dumps(forms, separators=(",", ":")) if forms is not None else None,
         # The six-step cap at the doors (FD8): the colour's own facts.
         "foundation_cap": json.dumps(s.foundation, separators=(",", ":")) if s.foundation is not None else None,
         # The flag-lot shape reading the fact's answer rests on (FOLLOWUPS 247).

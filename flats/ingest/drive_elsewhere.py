@@ -42,6 +42,10 @@ On a corner lot further whole screens may follow, each with the search on:
 The drive a plan is taken on must meet the street the code lets it use
 (:func:`street_lets`), which the first drawing was never asked.
 
+Where a class is unread on the lot's own lines but the driveway spacing read
+every street's, on the same map, those are the classes used
+(:mod:`flats.ingest.spot_rank`, drive-spot-344).
+
 The new answer is taken only where it is GREEN outright, on every reading the
 lot has: the map's reading GREEN, neither reading red or bound or holding
 anything the first did not, its steps with room, the drive standing on
@@ -72,7 +76,7 @@ from flats.geom import driveway_spacing
 from flats.geom.edges import BEARING_CLUSTER_TOL_DEG, EdgeClass, bearing_delta
 from flats.geom.street_class import FRONT_ACCESS
 from flats.ingest import foundation_cap as fc
-from flats.ingest import passing_plan, side_drive, state_highway
+from flats.ingest import passing_plan, side_drive, spot_rank, state_highway
 from flats.score import flags as flag_plan
 
 RULING = "Steph 2026-11-03, rulings.yaml 2026-11-03-green-plan-beats-yellow-preferred"
@@ -99,6 +103,7 @@ DRIVE_HELD = frozenset(
 WAYS_MAX = 4
 #: Placements whose doors are read, at most, in one search.
 DOORS_MAX = 24
+_STREET = (EdgeClass.front, EdgeClass.street_side)
 #: How far a mirrored lane or court may read past its line: the raster's cell
 #: and the drawing's one-decimal corners.
 SIDE_TOL_FT = 0.5
@@ -427,9 +432,16 @@ def replaced(
     out = list(got)
     if getattr(lot, "drive_try", None) is not None:
         return out
+    unranked = lot
     for i, s in enumerate(out):
+        lot = unranked
         if not search.may(s, lot, by):
-            continue
+            # The classes the spacing read, for this module's own search alone:
+            # the all-holds search has not been tried with them.
+            ranked = _streets_ranked(s, lot) if search.key == KEY else None
+            if ranked is None or not search.may(*ranked, by):
+                continue
+            s, lot = ranked
         for way, off, named in search.ways(s, fronts(s)):
             how = dataclasses.replace(by, front=off == "front", court=off == "court")
 
@@ -452,6 +464,7 @@ def replaced(
                 "first_held": sorted(passing_plan.held(s.signed)),
                 "first_building": (s.drawing or {}).get("building"),
                 "readings": 1 + len(alone),
+                **({} if lot is unranked else {"street_class": "read with the driveway spacing"}),
                 "ruling": RULING,
             }
             on = answer.screened_on
@@ -461,6 +474,19 @@ def replaced(
             )
             break
     return out
+
+
+def _streets_ranked(s: Any, lot: Any) -> tuple[Any, Any] | None:
+    """``s`` and ``lot`` with the streets' classes the driveway spacing read
+    (:func:`flats.ingest.spot_rank.read_on`), where the code sends the drive
+    to the lowest class and the lot's own lines leave one unread; None where
+    it does not, or the spacing did not read them all."""
+    if _code_access(s.rules) != "lowest_class" or s.lot.edges is None:
+        return None
+    if all(e.street_rank is not None for e in s.lot.edges.edges if e.cls in _STREET and not e.alley):
+        return None
+    here, mine = spot_rank.read_on(lot), spot_rank.read_on(s.lot)
+    return None if here is None or mine is None else (dataclasses.replace(s, lot=mine), here)
 
 
 def _ways(s: Any, fronts: Sequence[float]) -> list[tuple[str, str, float | None]]:

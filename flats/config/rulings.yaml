@@ -11616,3 +11616,105 @@
     - flats/ingest/quadfit.py
     - flats/config/areas/or/clackamas/_unincorporated/zdo-709-corridors-measured.geojson
     - scripts/flats_clackamas_wqra_measured.py
+
+- id: 2026-12-23-clackamas-drive-2ft-whole-drive
+  kind: ruling
+  date: 2026-12-23
+  scope: {county: clackamas, city: _unincorporated}
+  question: >-
+    Clackamas County's driveway drawings (D600, D650) keep a driveway 2 ft from
+    the property line and show it at the road. Does the 2 ft hold only there,
+    or along the whole drive to the parking?
+  ruling: >-
+    COORDINATOR CALL 2026-12-23, not a Steph ruling; Steph may overrule. Along
+    the whole drive, the stricter answer: the sentence names the driveway, not
+    its mouth, and the county's drawing for unpaved roads (D400, note 3) says
+    "No portion of a driveway shall be permitted within 2 feet of a property
+    line" (or/clackamas/_unincorporated/roadway.d400.txt#L57). A plan slides to keep 2 ft where it can; one that cannot is YELLOW, never RED,
+    because the county sets each driveway's place on a site by site basis.
+  effect: >-
+    flats/config/driveway_lot_line.yaml or/clackamas/_unincorporated: figure
+    2 ft, side and rear lines, every zone, miss yellow. It says how near a
+    drive may come to the line, not that a drive may use the side yard: that
+    stays 2026-11-05-side-yard-parking-silent-codes.
+  source: coordinator call 2026-12-23 (lane drive-gap-clackamas-354, FOLLOWUPS 354)
+  encoded_in: [flats/config/driveway_lot_line.yaml]
+
+- id: 2026-12-23-corner-front-measured-street-line
+  kind: ruling
+  date: 2026-12-23
+  scope: {}
+  question: >-
+    Where a code makes a corner lot's shortest street line its front, how long is a
+    street line? The screen took the whole lot's length along the street, which is
+    the street line itself on a rectangle and not on a lot whose lines slant, step or
+    run on behind a neighbour (22E28BD00800, Oregon City: 354 ft on one street and 471
+    on the other, read as 509 and 466).
+  ruling: >-
+    COORDINATOR CALL, not a Steph ruling; Steph may overrule. The line that abuts the
+    street is what is measured, as the codes say ("the shortest of the lot lines that
+    abut a street", or/multnomah/portland/33.910/33.910.030.txt#L541-L543; the
+    "frontage" that "abuts a dedicated public street",
+    or/clackamas/oregon-city/17.zoning.txt#L1701-L1704,L1715-L1718). Each run of street
+    is a line of its own, never summed with another street's end; a jog stays in its
+    street; a rounded corner is split between its two streets
+    (2026-11-09-corner-frontage-keep-split). Where that line and the lot's whole length
+    name the same street, it is the front; where they part, a clear measured line
+    decides. Where it is not clear, nobody can say which street the city would name,
+    and a GREEN must pass with each as the front, else the lot is YELLOW. (A lot that is
+    not GREEN shows the better of its two fits, and is RED where that one fails a later
+    check, as an owner's choice of fronts is.) Not clear means: the two lines within 3 ft (each may be 1.5 ft off
+    as drawn); the shorter no longer than 45 ft, a corner clip, a jog or the end of a
+    street (2026-12-06-odd-lot-width-reading); the street ending part way along a lot
+    line that is not itself the shorter; a line shorter only by the chords of a cut or
+    rounded corner; or one street with no line of its own. With each, a passing plan
+    of its own is enough (2026-11-03-green-plan-beats-yellow-preferred). The owner's
+    choice between equal lines stands only where neither reading takes it away.
+  effect: >-
+    flats/geom/front_line.py `shortest`, read by `flats.geom.corner.front_bearings`
+    and `code_fronts` under front_lot_line_corner: shortest. A doubt screens both
+    fronts and flats/ingest/each_reading.py puts every GREEN through each. No code
+    number changes. A corner lot that also has streets on two opposite sides keeps its
+    corner reading, as before.
+  source: coordinator 2026-12-23 (FOLLOWUPS 361, lane front-street-361)
+  encoded_in: [flats/geom/front_line.py, flats/geom/corner.py, flats/ingest/quadfit.py]
+
+- id: 2026-12-23-corner-class-from-the-spacing-reading
+  kind: ruling
+  date: 2026-12-23
+  scope: {}
+  question: >-
+    A code that sends a corner lot's driveway to the street of the lowest class
+    needs a class for each street. Where the corner reading holds none, may it
+    take the class the driveway-spacing check already reads for the same street
+    on the same city map?
+  ruling: >-
+    COORDINATOR CALL 2026-12-23, not a Steph ruling; Steph may overrule. Yes,
+    where the code itself names the lowest class. One street carries one class
+    for both checks. A street neither check could read stays unread and the
+    lot YELLOW (2026-10-09-unranked-corner-yellow), and a street left off a
+    map is quiet only where the city's text says so or Metro and OpenStreetMap
+    both agree (2026-10-09-quiet-street-both-agree). A private road is the
+    lowest class (2026-12-13-private-road-frontage-read-local); in Portland,
+    whose rule chooses among public streets only
+    (2026-12-07-private-road-frontage-no-public-cut), it is ranked only beside
+    a public street of the lowest class, where it changes no choice. A map the
+    city has not adopted (Sherwood's) ranks nothing. A lot line takes its
+    frontage's class only where it lies on that street: not where its own
+    street reads another class, nor where a busier street runs along it within
+    100 ft, nor on a street Metro marks unimproved, which may not be built. And
+    no line on a freeway or its ramps carries any class, whatever the city's map
+    calls the ramp: nobody puts a driveway there.
+  effect: >-
+    Fills the empty street ranks of a corner or through lot in the nineteen
+    places whose driveway_spacing.yaml entry quotes the lowest-class sentence
+    (corner_rank). A rank already read is never changed, except that one read
+    on a freeway ramp is dropped. The lot can then be GREEN on the quieter
+    street, or RED where only the busier street works.
+  source: coordinator call 2026-12-23 (lane corner-class-359, FOLLOWUPS 359)
+  encoded_in:
+    - flats/geom/corner_rank.py
+    - flats/geom/street_class.py
+    - flats/config/driveway_spacing.yaml
+    - flats/geom/driveway_spacing.py
+    - flats/ingest/quadfit.py
