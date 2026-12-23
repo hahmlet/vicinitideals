@@ -284,6 +284,8 @@ def stood_elsewhere(
     across: bool = False,
     way_in: Callable[[Any, dict[str, Any]], bool] | None = None,
     given: Sequence[tuple[Any, dict[str, Any]]] | None = None,
+    accept: Callable[[Any, Any], bool] | None = None,
+    sweep: bool = False,
 ) -> Any | None:
     """The plan stood at another placement the fit lists, one ``keep`` takes
     (``keep(at, drawn)``: ``s`` at the listed angle, and the drawing there),
@@ -323,13 +325,18 @@ def stood_elsewhere(
     ``given``: the placements to try, ``(at, drawn)`` in the order to try
     them, where the caller has listed its own
     (:func:`flats.ingest.quadfit._stood_nearby`); nothing is listed here.
+    ``sweep`` lists the window nearest the street at every cell across too.
+    ``accept``: what a placement of those must be, ``accept(s, cand)``, in
+    place of no worse than ``s`` in anything; every one of ``given`` is then
+    put through the chain until one is. It reads the drive to the street
+    itself (:func:`flats.ingest.quadfit._still_passes`).
 
     A placement that gives up a drive gap ``s``'s drawing keeps
     (:func:`flats.ingest.quadfit.drive_gap_kept`, a check only the end of the
     chain colours) is taken only where no other is, whatever ``keep`` asks
     (FOLLOWUPS 319)."""
     passes = ((False, False), (False, True), (True, True)) if court_anywhere else ((False, False),)
-    if across and not court_anywhere:
+    if (across or sweep) and not court_anywhere:
         passes = ((False, False), (False, True))
     if given is not None:
         passes = passes[:1]
@@ -345,17 +352,27 @@ def stood_elsewhere(
         return ok
 
     held = q.drive_gap_kept(s, s.drawing) is True
+    # A plan whose own lane does not run straight to the street is reached
+    # another way (its court's end on the street): a placement of it whose lane
+    # does is looked for first, then, for an ``accept`` that reads the drive
+    # itself, one reached as the plan is.
+    street = q._street_lines(lot)
+    ways = (False,)
+    if accept is not None and (s.drawing or {}).get("lane") and street and not _way_in(s.drawing, s, street):
+        ways = (False, True)
     for ask in (holds, keep) if held else (keep,):
         if held and ask is keep and not refused:
             break  # the same placements again: none was refused for its gap
-        for anywhere, sweep in passes:
-            got = _stood_listed(
-                s, lot, fitter, terrain, ask, rules=rules, policy=policy, relief=relief,
-                step_deg=step_deg, roads=roads, court_anywhere=anywhere, across_sweep=sweep,
-                keep_max=keep_max, side_fed=side_fed, way_in=way_in, given=given,
-            )
-            if got is not None:
-                return got
+        for other_way in ways:
+            for anywhere, across_sweep in passes:
+                got = _stood_listed(
+                    s, lot, fitter, terrain, ask, rules=rules, policy=policy, relief=relief,
+                    step_deg=step_deg, roads=roads, court_anywhere=anywhere,
+                    across_sweep=across_sweep, keep_max=keep_max, side_fed=side_fed,
+                    way_in=way_in, given=given, accept=accept, other_way=other_way,
+                )
+                if got is not None:
+                    return got
     return None
 
 
@@ -378,6 +395,14 @@ def _runs_in(drawn: dict[str, Any], s: Any, street: Sequence[Any]) -> bool:
     )
 
 
+def _way_in(drawn: dict[str, Any], s: Any, street: Sequence[Any]) -> bool:
+    """Whether ``drawn``'s lane has a sound way in from the street, read
+    either way (:func:`flats.ingest.side_drive.with_way_in`, :func:`_runs_in`)."""
+    from flats.ingest import side_drive
+
+    return side_drive.with_way_in(drawn, s, street) is not None or _runs_in(drawn, s, street)
+
+
 def _stood_listed(
     s: Any,
     lot: Any,
@@ -396,6 +421,8 @@ def _stood_listed(
     side_fed: bool = False,
     way_in: Callable[[Any, dict[str, Any]], bool] | None = None,
     given: Sequence[tuple[Any, dict[str, Any]]] | None = None,
+    accept: Callable[[Any, Any], bool] | None = None,
+    other_way: bool = False,
 ) -> Any | None:
     """:func:`stood_elsewhere` over one listing: the clear courts only, or
     (``court_anywhere``) every court; the lattice, or (``across_sweep``) it
@@ -448,7 +475,7 @@ def _stood_listed(
     # the same placements, in the same order, as asking it of every one.
     asked = kept = 0
     for _, _, at, drawn in found:
-        if kept >= VERIFY_MAX or (keep_max is not None and asked >= keep_max):
+        if (accept is None and kept >= VERIFY_MAX) or (keep_max is not None and asked >= keep_max):
             break
         # A side street's drive is proven first: quick next to ``keep``, which
         # then reads the plan with its drive.
@@ -466,13 +493,14 @@ def _stood_listed(
         kept += 1
         if (
             drawn.get("lane")
+            and not other_way
             and side_drive.with_way_in(drawn, at, street) is None
             and not (given is not None and _runs_in(drawn, at, street))
         ):
             continue
         cand = restood(
             s, at, drawn, lot, terrain, rules=rules, policy=policy, relief=relief,
-            step_deg=step_deg, roads=roads,
+            step_deg=step_deg, roads=roads, accept=accept,
         )
         if cand is not None:
             return cand
@@ -492,12 +520,14 @@ def restood(
     step_deg: float,
     roads: Any,
     also: dict[str, Any] | None = None,
+    accept: Callable[[Any, Any], bool] | None = None,
 ) -> Any | None:
     """``s``'s plan stood as ``drawn`` (``at``: ``s`` at that placement's
     angle), through the whole chain again: screened, its fire route and its
     ground measured where it now stands. None where it is worse than ``s`` in
     anything (:func:`flats.ingest.flatter._no_worse`). ``also`` is what else
-    the caller measured on the drawing."""
+    the caller measured on the drawing; ``accept(s, cand)`` is what it must be in
+    place of no worse than ``s``."""
     from flats.ingest import flatter, side_drive
     from flats.ingest import quadfit as q
 
@@ -544,7 +574,7 @@ def restood(
         cand, lot, terrain, rules=rules, policy=policy, relief=relief, step_deg=step_deg,
         roads=roads,
     )
-    return dataclasses.replace(cand, room=s.room) if flatter._no_worse(s, cand) else None
+    return dataclasses.replace(cand, room=s.room) if (accept or flatter._no_worse)(s, cand) else None
 
 
 def wall_openings_checked(
