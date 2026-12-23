@@ -9234,7 +9234,8 @@ def drive_holds_kept(
     (32E08AC13100). So a lot that ends RED where such a plan was held is
     screened once more with the hold left for the end, asked of the answer
     kept. That plan met every other check on the way: one measured to miss is
-    RED there too, and stays RED."""
+    RED there too, and stays RED. Nothing comes GREEN of this: a kept plan that
+    draws its drive is YELLOW for the one that did not."""
     def once(some: Sequence[Design], waits: bool) -> tuple[list[Screened], bool]:
         holds = DriveHolds(waits)
         token = _DRIVE_HOLDS.set(holds)
@@ -9250,7 +9251,12 @@ def drive_holds_kept(
     for design, answer in zip(designs, got, strict=True):
         if not held_plan.rank(answer):
             (other,), _ = once([design], True)
-            answer = held_plan.better_of(answer, drive_street_checked(other, other.screened_on or lot))
+            other = drive_street_checked(other, other.screened_on or lot)
+            if held_plan.rank(other) == _GREEN_RANK:
+                # Never GREEN off this pass: a reading whose plan draws no
+                # drive may have been passed over on the way as the better.
+                other = held_plan.held_over(other, answer, "a plan of this lot was held for the drive it draws")
+            answer = held_plan.better_of(answer, other)
         out.append(answer)
     return out
 
