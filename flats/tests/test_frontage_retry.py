@@ -102,7 +102,7 @@ def test_rusk_rd_is_not_red_on_the_share_another_placement_passes(corpus: RuleSe
     assert s.screening.colour is not Colour.red
 
 
-def test_without_the_retry_the_first_placement_misses_the_cap(corpus: RuleSet, monkeypatch) -> None:
+def test_without_the_retry_the_first_placement_is_over_the_cap(corpus: RuleSet, monkeypatch) -> None:
     # The placement the free search takes is the rel7 red: the retry, not a
     # change in the measure, is what reads the lot.
     from flats.ingest import quadfit
@@ -110,5 +110,7 @@ def test_without_the_retry_the_first_placement_misses_the_cap(corpus: RuleSet, m
     monkeypatch.setattr(quadfit, "_frontage_missed", lambda signed, *verdict: False)
     s = _screen(corpus)
     share = check(s.screening, "parking_frontage_share")
-    assert share is not None and share.verdict is Verdict.fails
+    # Half a look of 41 over: past the half, and since FOLLOWUPS 345 a question
+    # rather than a miss, a look being worth 2.44 percent of this street.
+    assert share is not None and share.verdict is Verdict.tolerated and share.slack < 0
     assert share.observed == pytest.approx(51.22, abs=0.01)

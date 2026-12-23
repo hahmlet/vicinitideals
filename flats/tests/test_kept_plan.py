@@ -333,15 +333,19 @@ def test_a_share_the_measuring_cannot_settle_is_a_question_not_a_miss(corpus, mo
     against the half. The check reads that as a question, so a plan standing
     there is YELLOW and the lot is not RED on the 50.6 of another spot."""
     s = _over_the_cap(corpus)
-    for run, most, clear, unsaid in ((38.0, 39.0, True, True), (39.0, 41.0, False, True), (41.0, 43.0, False, False)):
+    for run, most, clear, unsaid, verdict in (
+        (38.0, 39.0, True, True, Verdict.passes), (39.0, 41.0, False, True, Verdict.tolerated),
+        # Over by one look of the grid is a question too (FOLLOWUPS 345), by more a miss.
+        (41.0, 43.0, False, False, Verdict.tolerated), (41.5, 43.0, False, False, Verdict.fails),
+    ):
         facts = dataclasses.replace(
             s.facts, parking_frontage_share_pct=10.0, parking_frontage_run_ft=run,
             parking_frontage_share_most_pct=11.0, parking_frontage_run_most_ft=most,
         )
         monkeypatch.setattr(q, "kept_facts", lambda s, _f=facts: _f)
         assert (q._frontage_clear(s, s.drawing), q._frontage_unsaid(s, s.drawing)) == (clear, unsaid)
-        verdict = check(q._rescreened(s, facts, **_policies()).signed, "parking_frontage_width").verdict
-        assert verdict is (Verdict.passes if clear else Verdict.tolerated if unsaid else Verdict.fails)
+        got = check(q._rescreened(s, facts, **_policies()).signed, "parking_frontage_width").verdict
+        assert got is verdict
 
 
 def test_a_cap_miss_does_not_keep_the_strips_other_readings_from_a_one_street_lot(

@@ -7737,7 +7737,11 @@ def _aisle_on(
                 refit_on(fitter.only((bearing,)), False), offered, reading,
                 angles=(bearing,), face_street=False,
             )
-            if turned is not None and _shown(turned) < _shown(chosen):
+            # Where the map shows them alike, the one that counts under the cap
+            # goes before the one a look over it.
+            if turned is not None and (_shown(turned), _over_cap(turned.signed)) < (
+                _shown(chosen), _over_cap(chosen.signed)
+            ):
                 chosen = turned
         chosen = cap_deferred(chosen, policy=policy, relief=relief)
     return chosen, whole
@@ -18542,7 +18546,7 @@ def cap_layout_placed(
     held: Screened | None = None
     asked = tried = 0
     front_max = None if most is None else most + FRONT_TOL_FT
-    ground = None if fitter is None else fitter.ground
+    ground = getattr(fitter, "ground", None)
     found = cap_layouts.candidates(s, _cap_streets(s), front_max, ground)
     whole = found.whole
     if whole and s.lot.facts.corner and side_drive.rank_unread(s):
