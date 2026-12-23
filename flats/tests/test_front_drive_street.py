@@ -337,6 +337,41 @@ def test_a_green_only_a_routed_drive_reaches_is_held(corpus, policies) -> None: 
     assert drive_street_checked(stale, lot).signed.triage is Triage.yellow
 
 
+def _compared(lot, s, other, *, kept_red=False):
+    """:func:`drive_holds_kept` where ``s``, held, loses to ``other``."""
+    from flats.ingest import quadfit as q
+
+    asked = []
+
+    def run(some):
+        asked.append(q._DRIVE_HOLDS.get().waits)
+        got = drive_street_checked(s, lot)
+        return [got if q._colour_rank(got) == 2 and not kept_red else other]
+
+    (out,) = q.drive_holds_kept(lot, [s.design], run)
+    return out, asked
+
+
+def test_a_plan_held_for_no_drive_is_not_lost_to_a_red_one(corpus, policies) -> None:  # noqa: F811
+    """32E08AC13100, 1S3E13DB  -02601 and 1N231AA00200 read RED: the plan
+    held lost to one that ended RED (FOLLOWUPS 373, the rule of 329)."""
+    from flats.score.flags import Colour
+
+    lot, s = _flag_lot(corpus, policies, 16.0)
+    red = held_on_its_own(s, Triage.red, "", "")
+    out, asked = _compared(lot, s, red)
+    assert asked == [False, True]
+    assert out.signed.colour is Colour.yellow and out.screening.colour is not Colour.green
+    assert CLOSER_LOOK_DRIVE_UNDRAWN in out.signed.reasons and out.drive_held
+    # RED with the hold left for the end too: measured to miss, it stays RED.
+    out, asked = _compared(lot, s, red, kept_red=True)
+    assert asked == [False, True] and out is red
+    # Lost to a plan not RED, or nothing held: one screen, as before.
+    near = held_on_its_own(s, Triage.yellow, "FOUNDATION-NEAR-CAP", "FACT_UNOBSERVED")
+    out, asked = _compared(lot, s, near)
+    assert asked == [False] and out is near
+
+
 def _end_on(corpus, policies, court_y0: float = 30.0):  # noqa: F811
     """A 100 x 150 lot, the street along its south: the building stood end to
     the street, its lane pointed at the west line, the court east of it from
