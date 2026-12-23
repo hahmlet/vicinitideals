@@ -2624,6 +2624,10 @@ def _path(lines: Sequence[tuple[float, float, float, float]]) -> Any:
     return LineString([(lines[0][0], lines[0][1]), *((x2, y2) for _, _, x2, y2 in lines)])
 
 
+#: A frontage's lines as one shapely line, for :mod:`flats.ingest.drive_elsewhere`.
+path_of = _path
+
+
 def cut_frontages(each: Sequence[FrontageAt]) -> bool:
     """Whether any frontage of ``each`` answers :data:`CLEAR` on a stretch of
     itself alone (:data:`FrontageAt`'s fourth item): the lot's clear then

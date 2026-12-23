@@ -1,6 +1,6 @@
 # 289. Where does a lot's scan time go? (profile before any rewrite)
 
-**Status:** offered to Steph 2026-12-18, waiting on a yes. [Claude]
+**Status:** speed-ups 95b8ce455 and 3dc252402 LIVE (run 150); six more in flats/rel29 (b27e6681f). The profiling targets below are not recorded as done. [Claude]
 
 Steph asked about converting the project to Rust (2026-12-18). Coordinator advice: no whole-project conversion. First measure where the
 screen's time goes on a sample of costly and typical lots (Python's own loops vs the geometry/raster libraries, which are already

@@ -74,6 +74,8 @@ LINE_FT = 0.5
 #: The drive's width where the plan draws no lane to read it from: the
 #: design's lane (:attr:`flats.designs.model.ParkingSpec.lane_ft`, 12 ft).
 DRIVE_FT = 12.0
+#: How far apart the places across a court's band a drive is tried in stand.
+DRIVE_STEP_FT = 1.0
 #: A routed drive keeps this far off every lot line that is not a street
 #: wherever the lot has the room: wider than any planted parking-lot strip
 #: the codes ask (5 ft, Washington County 407-6.6), so a strip check reads the
@@ -229,6 +231,21 @@ def reaches_street(
     return _drives(plan, lot, angle_deg=angle_deg, lines=lines, streets=streets, width_ft=width_ft)[1]
 
 
+def reaching(
+    plan: Mapping[str, Any] | None,
+    lot: BaseGeometry | None,
+    *,
+    angle_deg: float | None = None,
+    lines: Iterable[Line] = (),
+    streets: Iterable[Line] = (),
+    width_ft: float | None = None,
+) -> tuple[BaseGeometry, ...]:
+    """:func:`corridors` where the drive reaches a street
+    (:func:`reaches_street`), else none."""
+    runs, ok = _drives(plan, lot, angle_deg=angle_deg, lines=lines, streets=streets, width_ft=width_ft)
+    return runs if ok else ()
+
+
 def _drives(
     plan: Mapping[str, Any] | None,
     lot: BaseGeometry | None,
@@ -277,11 +294,17 @@ def straight(
     lines: Iterable[Line] = (),
     streets: Iterable[Line] = (),
     width_ft: float | None = None,
+    one_drive: bool = False,
 ) -> tuple[BaseGeometry, ...]:
     """The straight runs :func:`corridors` keeps because their whole width
     meets a street line (the lane, or the court's band, run on); empty where
     none does, so the drive is routed (or reaches nothing), or nothing is
-    drawn or classified. These are drawn exactly; a route is a raster's."""
+    drawn or classified. These are drawn exactly; a route is a raster's.
+
+    ``one_drive``: where no lane is drawn, each place across the court's band
+    a drive of its own width could run (:data:`DRIVE_STEP_FT` apart, both ends
+    of the band among them), not the whole band: the band is the room the
+    drive has, not the drive (FOLLOWUPS 340)."""
     lines = tuple(lines)
     street_lines = [LineString(((x1, y1), (x2, y2))) for x1, y1, x2, y2 in streets]
     if not plan or not plan.get("fits") or not street_lines:
@@ -297,7 +320,7 @@ def straight(
         return ()
     wide = _width(lane, building) or (width_ft if width_ft and width_ft > 0 else DRIVE_FT)
     street = shapely.union_all(street_lines)
-    runs = _straight(building, lane, court, room, land, angle_deg)
+    runs = _straight(building, lane, court, room, land, angle_deg, wide if one_drive else None)
     return tuple(r for r in runs if street.intersection(r.buffer(LINE_FT)).length >= wide - TOL_FT)
 
 
@@ -362,8 +385,11 @@ def _straight(
     room: BaseGeometry | None,
     land: BaseGeometry,
     angle_deg: float | None,
+    drive_ft: float | None = None,
 ) -> list[BaseGeometry]:
-    """Every straight run the drawing could mean (see the module docstring)."""
+    """Every straight run the drawing could mean (see the module docstring).
+    ``drive_ft``: each drive that wide a court's band has room for, in place
+    of the band."""
     o = building.centroid
     out: list[BaseGeometry] = []
     for ang in _frames(building, lane, angle_deg):
@@ -376,9 +402,9 @@ def _straight(
         else:
             cx0, cy0, cx1, cy1 = _bounds(court, ang, o)
             if cx1 <= bx0 + TOL_FT or cx0 >= bx1 - TOL_FT:
-                mouths.append((cx0, cx1))
+                mouths.extend(_across(cx0, cx1, drive_ft))
             else:
-                out.extend(_side_fed(court, b, ang, o, land))
+                out.extend(_side_fed(court, b, ang, o, land, drive_ft))
                 continue
         for far in _far(ang, o, b, (court, room)):
             face = by0 if far == +1 else by1
@@ -393,26 +419,39 @@ def _straight(
     return out
 
 
+def _across(lo: float, hi: float, wide: float | None) -> list[tuple[float, float]]:
+    """The band ``lo`` to ``hi``, or each place across it a drive ``wide``
+    could run (:data:`DRIVE_STEP_FT` apart, both ends among them)."""
+    if wide is None or hi - lo <= wide:
+        return [(lo, hi)]
+    n = math.ceil((hi - lo - wide) / DRIVE_STEP_FT)
+    step = (hi - lo - wide) / n
+    return [(lo + i * step, lo + i * step + wide) for i in range(n + 1)]
+
+
 def _side_fed(
     court: BaseGeometry,
     b: tuple[float, float, float, float],
     ang: float,
     o: Any,
     land: BaseGeometry,
+    drive_ft: float | None = None,
 ) -> list[BaseGeometry]:
     """A court behind the building with no lane: its runs out each side and
     out the back (never toward the building, which stands in that way); the
-    caller keeps those meeting a street or alley line."""
+    caller keeps those meeting a street or alley line. ``drive_ft`` as
+    :func:`_straight`."""
     cx0, cy0, cx1, cy1 = _bounds(court, ang, o)
     _, by0, _, by1 = b
-    candidates = [
-        (box(cx0 - REACH_FT, cy0, cx0, cy1), LineString(((cx0, cy0), (cx0, cy1)))),
-        (box(cx1, cy0, cx1 + REACH_FT, cy1), LineString(((cx1, cy0), (cx1, cy1)))),
-    ]
-    if cy1 > by1 + TOL_FT:
-        candidates.append((box(cx0, cy1, cx1, cy1 + REACH_FT), LineString(((cx0, cy1), (cx1, cy1)))))
-    if cy0 < by0 - TOL_FT:
-        candidates.append((box(cx0, cy0 - REACH_FT, cx1, cy0), LineString(((cx0, cy0), (cx1, cy0)))))
+    candidates = []
+    for y0, y1 in _across(cy0, cy1, drive_ft):
+        candidates.append((box(cx0 - REACH_FT, y0, cx0, y1), LineString(((cx0, y0), (cx0, y1)))))
+        candidates.append((box(cx1, y0, cx1 + REACH_FT, y1), LineString(((cx1, y0), (cx1, y1)))))
+    for x0, x1 in _across(cx0, cx1, drive_ft):
+        if cy1 > by1 + TOL_FT:
+            candidates.append((box(x0, cy1, x1, cy1 + REACH_FT), LineString(((x0, cy1), (x1, cy1)))))
+        if cy0 < by0 - TOL_FT:
+            candidates.append((box(x0, cy0 - REACH_FT, x1, cy0), LineString(((x0, cy0), (x1, cy0)))))
     return [got for strip, mouth in candidates if (got := _run(strip, mouth, ang, o, land)) is not None]
 
 

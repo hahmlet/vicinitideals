@@ -21,14 +21,16 @@ def test_nothing_paid_is_no_table() -> None:
 
 def test_rows_by_source_closing_and_years() -> None:
     table = build_sponsor_earnings(
-        last_period=24,                                   # months 0-24: three years
+        # Closing and months 1-12 are year 1 (FOLLOWUPS 324 ruling 2):
+        # months 0-25 are three years.
+        last_period=25,
         fee_at_close=D("600000"),
-        deferred_fee_by_period={5: D("10000"), 13: D("15000.40")},
+        deferred_fee_by_period={5: D("10000"), 14: D("15000.40")},
         asset_mgmt_fee_by_period={1: D("100"), 2: D("100"), 14: D("250")},
-        fees_behind_loans=[("Administrator fee", {1: D("4583.33"), 12: D("4720.83")})],
+        fees_behind_loans=[("Administrator fee", {1: D("4583.33"), 13: D("4720.83")})],
         loans_held=[HeldLoan("Series C", D("6475000"),
-                             {6: D("20000"), 24: D("6500000")})],
-        owner_by_period={0: D("-250000"), 7: D("30000"), 24: D("1000000")},
+                             {6: D("20000"), 25: D("6500000")})],
+        owner_by_period={0: D("-250000"), 7: D("30000"), 25: D("1000000")},
     )
     assert table["years"] == 3
     rows = {r["kind"]: r for r in table["received"]}

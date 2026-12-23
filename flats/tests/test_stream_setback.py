@@ -297,3 +297,31 @@ def test_the_screen_asks_the_plan_it_shows(screened) -> None:
     for x in (near.screening, near.signed):
         assert CLOSER_LOOK_RESOURCE in x.reasons and x.triage is not Triage.green
         assert [f.key for f in x.flags if f.code == "RESOURCE-PERMIT"] == ["@|state_riparian_clackamas"]
+
+
+@pytest.mark.parametrize("module,name", [("drive_elsewhere", "replaced"), ("each_reading", "checked")])
+@pytest.mark.parametrize("stream_x,held", [(-60, False), (-560, True)])
+def test_a_plan_a_late_step_moves_is_measured_where_it_ends_up(monkeypatch, screened, module, name, stream_x, held) -> None:
+    """The drive search (FOLLOWUPS 318) and the other readings may show another
+    plan than the first: here each stands it 500 ft west, onto a stream the first
+    stood clear of, or off one it stood beside."""
+    line = LineString([(X0 + stream_x, Y0 - 3000), (X0 + stream_x, Y0 + 3000)])
+    stays = screened(line)
+    assert (CLOSER_LOOK_RESOURCE in stays.signed.reasons) is not held
+    module = getattr(quadfit, module)
+    was = getattr(module, name)
+
+    def moved(lot, *args, **kwargs):
+        def west(s):
+            drawing = {
+                k: [[x - 500, y] for x, y in v] if k in stream_setback.RINGS and v else v for k, v in s.drawing.items()
+            }
+            return dataclasses.replace(s, drawing=drawing)
+
+        return [west(s) for s in was(lot, *args, **kwargs)]
+
+    monkeypatch.setattr(module, name, moved)
+    got = screened(line)
+    assert got.drawing["building"][0][0] == pytest.approx(stays.drawing["building"][0][0] - 500)
+    for x in (got.screening, got.signed):
+        assert (CLOSER_LOOK_RESOURCE in x.reasons) is held

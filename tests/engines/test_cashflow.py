@@ -161,7 +161,7 @@ def test_build_phase_plan_major_reno_sequence() -> None:
         PeriodType.stabilized,
         PeriodType.exit,
     ]
-    assert [phase.months for phase in phases] == [1, 2, 6, 4, 24, 1]
+    assert [phase.months for phase in phases] == [1, 2, 6, 4, 23, 1]  # the sale month is the hold's last (FOLLOWUPS 324 ruling 2)
 
 
 @pytest.mark.unit
@@ -199,7 +199,7 @@ def test_build_phase_plan_uses_milestone_dates_for_new_construction() -> None:
         PeriodType.stabilized,
         PeriodType.exit,
     ]
-    assert [phase.months for phase in phases] == [1, 2, 6, 3, 12, 1]
+    assert [phase.months for phase in phases] == [1, 2, 6, 3, 11, 1]  # the sale month is the hold's last (FOLLOWUPS 324 ruling 2)
 
 
 @pytest.mark.unit
@@ -235,7 +235,7 @@ def test_build_phase_plan_falls_back_when_some_milestones_are_missing() -> None:
         PeriodType.stabilized,
         PeriodType.exit,
     ]
-    assert [phase.months for phase in phases] == [1, 2, 6, 4, 8, 1]
+    assert [phase.months for phase in phases] == [1, 2, 6, 4, 7, 1]  # the sale month is the hold's last (FOLLOWUPS 324 ruling 2)
 
 
 # ---------------------------------------------------------------------------
@@ -322,7 +322,9 @@ def test_build_phase_plan_horizon_from_perm_debt_when_no_milestone_dates() -> No
         capital_modules=[_FakeModule("debt", hold_term_years=10)],
     )
     stabilized = next(p for p in phases if p.period_type == PeriodType.stabilized)
-    assert stabilized.months == 120  # 10y × 12mo
+    # 10y × 12mo: 119 stabilized months and the sale month (FOLLOWUPS 324 ruling 2).
+    assert stabilized.months == 119
+    assert next(p for p in phases if p.period_type == PeriodType.exit).months == 1
 
 
 @pytest.mark.unit
@@ -368,7 +370,7 @@ def test_compute_period_includes_itemized_operating_expense_lines() -> None:
 
     result = _compute_period(
         deal_model_id=deal_model_id,
-        period=12,
+        period=13,   # a year of growth: it starts after month 1 (FOLLOWUPS 324 ruling 4)
         phase=PhaseSpec(PeriodType.stabilized, 12),
         month_index=0,
         inputs=inputs,

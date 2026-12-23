@@ -162,6 +162,19 @@ def test_the_cap_is_read_on_every_street() -> None:
     assert front_parking_allowed(s, building, court, ((0, 0, 100, 0),))
 
 
+@pytest.mark.parametrize("back", [False, True], ids=["as drawn", "ring reversed"])
+def test_a_curved_street_is_read_into_the_lot(back: bool) -> None:
+    """FOLLOWUPS 346: a front the lot bulges 3 ft past was looked at outward,
+    so 60 ft of court on 100 ft of street read 0 percent and lifted the hold."""
+    spec = [(e.x1, e.y1, e.x2, e.y2, e.cls, e.public_road) for e in INTERIOR.edges]
+    if back:
+        spec = [(x2, y2, x1, y1, c, p) for x1, y1, x2, y2, c, p in reversed(spec)]
+    for court, held in ((WIDE, True), (NARROW, False)):
+        s = _plan(court, edges=_edges(*spec))
+        s.lot.lot_geom = shapely.Polygon([(0, 0), (30, -3), (70, -3), (100, 0), (100, 200), (0, 200)])
+        assert court_in_front_yard(s) is held
+
+
 # --- the encoding ---------------------------------------------------------------
 
 

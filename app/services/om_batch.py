@@ -55,8 +55,9 @@ class Group:
     older: list[int] = field(default_factory=list)  # older versions, not read
 
 
-def first_pages(pdf: bytes, pages: int = HEAD_PAGES) -> bytes | None:
-    """The PDF cut to its first ``pages`` pages; None when it cannot be read."""
+def local_first_pages(pdf: bytes, pages: int = HEAD_PAGES) -> bytes | None:
+    """The PDF cut to its first ``pages`` pages; None when it cannot be read.
+    Runs in the sandbox's child process (``app.services.pdf_sandbox``)."""
     try:
         import pypdfium2 as pdfium
 
@@ -73,8 +74,9 @@ def first_pages(pdf: bytes, pages: int = HEAD_PAGES) -> bytes | None:
         return None
 
 
-def about_pdf(pdf: bytes) -> str:
-    """"24 pages, file dated 2026-03-04": what the PDF says of itself."""
+def local_about_pdf(pdf: bytes) -> str:
+    """"24 pages, file dated 2026-03-04": what the PDF says of itself.
+    Runs in the sandbox's child process."""
     try:
         import pypdfium2 as pdfium
 
@@ -84,6 +86,31 @@ def about_pdf(pdf: bytes) -> str:
         return f"{len(doc)} pages" + (f", file dated {m[1]}-{m[2]}-{m[3]}" if m else "")
     except Exception:
         return ""
+
+
+def head_and_about(pdf: bytes, pages: int = HEAD_PAGES, *, head: bool = True,
+                   about: bool = True) -> tuple[bytes | None, str]:
+    """:func:`first_pages` and :func:`about_pdf` in one sandboxed read. A PDF
+    that cannot be read safely gives ``(None, "")``: the batch then shows the
+    file by its name only, and its own job says why it was not read."""
+    from app.services.pdf_sandbox import PdfUnreadable, run  # noqa: PLC0415
+
+    try:
+        got = run("head", pdf, {"pages": pages if head else 0, "about": about})
+    except PdfUnreadable:
+        return None, ""
+    data = got.get("head")
+    return (base64.standard_b64decode(data) if data else None), str(got.get("about") or "")
+
+
+def first_pages(pdf: bytes, pages: int = HEAD_PAGES) -> bytes | None:
+    """The PDF cut to its first ``pages`` pages; None when it cannot be read."""
+    return head_and_about(pdf, pages, about=False)[0]
+
+
+def about_pdf(pdf: bytes) -> str:
+    """"24 pages, file dated 2026-03-04": what the PDF says of itself."""
+    return head_and_about(pdf, head=False)[1]
 
 
 def group_prompt(files: Sequence[BatchFile]) -> str:

@@ -17,3 +17,5 @@ goes GREEN again only on a plan whose drawn drive passes the spot check.
 Hand-off: ../vicinitideals-worktrees/fg-drive-spot-313.handoff.md.
 
 12-21: lane drive-mirror-318 started off rel27 (renumbered from 314, which the Freddie papers item holds).
+
+LIVE (run 150): shown-drive check 9aa1e9324. From item 319: 1S126AD03100 and 1S118DD00200 belong to this item.

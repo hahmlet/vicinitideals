@@ -5,8 +5,8 @@ Dry run by default: prints what each deal would get and changes nothing.
 ``--apply`` writes it. Never runs Calculate; a deal's results change only
 when someone next presses it.
 
-    docker compose exec -T -e PYTHONPATH=/app worker-default python scripts/om_county_facts_backfill.py
-    docker compose exec -T -e PYTHONPATH=/app worker-default python scripts/om_county_facts_backfill.py --email <inbound_email_id>
+    docker compose exec -T worker-default python scripts/om_county_facts_backfill.py
+    docker compose exec -T worker-default python scripts/om_county_facts_backfill.py --email <inbound_email_id>
     ... --apply            write the changes
     ... --no-tax-line      fill the facts but leave every deal's empty tax line alone
 """
@@ -16,7 +16,11 @@ from __future__ import annotations
 import argparse
 import asyncio
 import sys
+from pathlib import Path
 from uuid import UUID
+
+# Self-locating: the repo root on the path, so no PYTHONPATH is needed.
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
 
 async def main(argv: list[str]) -> int:

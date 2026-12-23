@@ -18,8 +18,9 @@ A plan lives on the property, ``OperationalInputs.replacement_reserve_plan``:
   building ("If OM does offer reserves acquired as part of purchase price,
   we can use those"). It is in the price already, so it costs nothing
   more; it only starts the account's balance.
-* ``items``: planned capital work, each in a projection year (months 0-11
-  are year 1) and due in that year's first month. With at least one item
+* ``items``: planned capital work, each in a projection year (the closing
+  month and months 1-12 are year 1: yearly_cash.year_index) and due in that
+  year's first operating month (month 1, 13, 25, ...). With at least one item
   the reserve becomes an account: the opening deposit, a transferred
   balance and every month's deposit go in, each item is paid from the balance, the part of an item
   the balance cannot cover is paid from that month's cash, and what is
@@ -33,6 +34,8 @@ from __future__ import annotations
 
 from dataclasses import dataclass, field
 from decimal import Decimal, InvalidOperation
+
+from app.engines.yearly_cash import year_index
 
 ZERO = Decimal("0")
 _ONE = Decimal("1")
@@ -128,7 +131,7 @@ def run_account(plan: ReservePlan, deposits: list[Decimal]) -> AccountRun:
     due: dict[int, list[CapitalItem]] = {}
     after_sale: list[CapitalItem] = []
     for item in plan.items:
-        month = 12 * (item.year - 1)
+        month = 12 * (item.year - 1) + 1
         if month >= months:
             after_sale.append(item)
         else:
@@ -139,7 +142,7 @@ def run_account(plan: ReservePlan, deposits: list[Decimal]) -> AccountRun:
     items_out: list[dict] = []
     year: dict[str, Decimal] = {}
     for month, deposit in enumerate(deposits):
-        if month % 12 == 0:
+        if month == 0 or year_index(month) != year_index(month - 1):
             year = {"start": balance, "paid_in": ZERO, "spent": ZERO, "beyond": ZERO}
         paid_in = deposit + (plan.opening_deposit + plan.transferred if month == 0 else ZERO)
         balance += paid_in
@@ -156,8 +159,8 @@ def run_account(plan: ReservePlan, deposits: list[Decimal]) -> AccountRun:
                 run.beyond.append((month, item.label, short))
             items_out.append({"label": item.label, "year": item.year, "amount": _whole(item.amount),
                               "from_reserve": _whole(covered), "beyond": _whole(short)})
-        if month % 12 == 11 or month == months - 1:
-            rows.append({"year": month // 12 + 1, **{k: _whole(v) for k, v in year.items()},
+        if month == months - 1 or year_index(month + 1) != year_index(month):
+            rows.append({"year": year_index(month) + 1, **{k: _whole(v) for k, v in year.items()},
                          "end": _whole(balance)})
     run.returned = balance
     run.table = {

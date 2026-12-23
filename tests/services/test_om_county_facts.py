@@ -125,6 +125,72 @@ async def test_clackamas_reads_the_statement_the_search_names(monkeypatch):
     assert post[4] == {"tax_year": "2026", "parcel_number": "00927313", "situs": ""}
 
 
+def test_lane_takes_the_taxes_before_discount_on_its_statement_page():
+    """Not the discounted $199,035.00 due, not last year's $200,095.45."""
+    assert ocf.lane_bill(_fix("lane_statement.html"), "1046869") == (Decimal("205190.72"), "2026-27")
+    assert ocf.lane_bill(_fix("lane_statement.html"), "1046870") is None
+    # A year not yet billed: the page comes back with its fields empty.
+    empty = '<span id="Account"></span><span id="TaxPeriod"></span>&nbsp;TAXES BEFORE DISCOUNT<span id="TotalDue"></span>'
+    assert ocf.lane_bill(empty, "1046869") is None
+
+
+@pytest.mark.asyncio
+async def test_lane_asks_the_newest_billed_year_first(monkeypatch):
+    monkeypatch.setattr(ocf, "_recent_years", lambda today=None: [2026, 2025])
+    web = FakeWeb(pages={"ViewStatement/1046869/2026": _fix("lane_statement.html")})
+    bill = await ocf.lane_tax(web, "1046869")
+    assert bill == ocf.TaxBill(Decimal("205190.72"), "2026-27",
+                               "https://apps.lanecounty.org/PropertyAccountInformation/ViewStatement/1046869/2026")
+
+
+def test_marion_takes_the_taxes_levied_on_its_summary_page():
+    assert ocf.marion_bill(_fix("marion_summary.html"), "107267") == (Decimal("28787.49"), "2026-27")
+    assert ocf.marion_bill(_fix("marion_summary.html"), "107268") is None
+    # Without the disclaimer accepted the site answers with its disclaimer page.
+    assert ocf.marion_bill(_fix("marion_disclaimer.html"), "107267") is None
+
+
+MARION_PAGES = {"Default.aspx": _fix("marion_disclaimer.html"),
+                "PropertySummary.aspx?pid=107267": _fix("marion_summary.html")}
+
+
+@pytest.mark.asyncio
+async def test_marion_accepts_the_disclaimer_then_reads_the_summary():
+    web = FakeWeb(pages=MARION_PAGES)
+    bill = await ocf.marion_tax(web, "107267")
+    assert bill == ocf.TaxBill(Decimal("28787.49"), "2026-27",
+                               "https://mcasr.co.marion.or.us/PropertySummary.aspx?pid=107267")
+    get, post, summary = [c for c in web.calls if c[0] == "text"]
+    assert get[1] == post[1] == "https://mcasr.co.marion.or.us/Default.aspx" and get[4] is None
+    assert post[4]["ctl00$ContentPlaceHolder1$Accept"] == "Accept"
+    assert post[4]["__VIEWSTATE"] and "__EVENTVALIDATION" in post[4]
+    assert summary[1].endswith("/PropertySummary.aspx?pid=107267")
+
+
+@pytest.mark.asyncio
+async def test_marion_with_no_disclaimer_form_asks_nothing_more():
+    web = FakeWeb(pages={"Default.aspx": "<html>down for maintenance</html>"})
+    assert await ocf.marion_tax(web, "107267") is None
+    assert len(web.calls) == 1
+
+
+def test_jackson_takes_the_newest_year_put_on_the_roll():
+    """Its account history, not its tax calculator (which also projects
+    the years not yet billed)."""
+    assert ocf.jackson_bill(_fix("jackson_history.txt"), "10942530") == (Decimal("65853.51"), "2026-27")
+    assert ocf.jackson_bill(_fix("jackson_history.txt"), "10942531") is None
+
+
+def test_a_jackson_roll_correction_counts_and_a_credit_transfer_does_not():
+    text = ("Tax Account # 10586884\n"
+            "2026 ADVALOREM 11-15-2026 IMPOSED TAXROLL 11-15-2026 $0.00 $3,604.47 $0.00 $0.00 $0.00\n"
+            "2026 ADVALOREM 11-15-2026 IMPOSED TAXROLL 11-15-2026 $0.00 ($0.10) $0.00 $0.00 $0.00\n"
+            "2026 ADVALOREM 11-15-2026 IMPOSED TRANSFER TO 2027 11-15-2026 $0.00 ($561.75) $0.00 $0.00 $0.00\n"
+            "2026 ADVALOREM 11-15-2026 PAYMENT RECEIPT 10-21-2026 $3,496.34 ($3,604.47) $108.13 $0.00 $0.00\n"
+            "2025 ADVALOREM 11-15-2025 IMPOSED TAXROLL 11-15-2025 $0.00 $3,414.16 $0.00 $0.00 $0.00\n")
+    assert ocf.jackson_bill(text, "10586884") == (Decimal("3604.37"), "2026-27")
+
+
 def test_bills_are_asked_for_from_october():
     assert ocf._recent_years(dt.date(2026, 12, 23)) == [2026, 2025]
     assert ocf._recent_years(dt.date(2026, 9, 30)) == [2025, 2024]
@@ -203,13 +269,67 @@ async def test_an_account_shared_with_another_county_goes_where_the_om_points():
 
 @pytest.mark.asyncio
 async def test_a_county_with_no_tax_page_leaves_the_tax_empty():
-    lane = {"features": [{"attributes": {"concat_address": "1700 BAILEY HILL RD", "city_name": "Eugene",
-                                         "five_digit_zip_code": "97402", "account": "1046869"}}]}
-    web = FakeWeb(json_answers=[("lanecounty", "1704344000500", lane)])
-    found = await ocf.look_up("17-04-34-40-00500", "Bailey Hill Road", web=web)
-    assert (found.county, found.account) == ("Lane", "1046869")
+    benton = {"features": [{"attributes": {"site_address": "1800 NW GRANT AVE", "site_citystatezip": "CORVALLIS, OR 97330",
+                                           "county_name": "Benton", "maptaxlot": "11535AB01200", "taxlot_acre": 0.5}}]}
+    web = FakeWeb(json_answers=[("wrd.state", "11535AB01200", benton)])
+    found = await ocf.look_up("11535AB01200", "Grant Avenue, Corvallis", web=web)
+    assert (found.county, found.account) == ("Benton", "")
     assert "assessor_tax" not in found.facts
     assert any("tax left empty" in line for line in found.log)
+    assert not [c for c in web.calls if c[0] != "json"]
+
+
+LANE_LOT = {"features": [{"attributes": {"concat_address": "1700 BAILEY HILL RD", "city_name": "Eugene",
+                                         "five_digit_zip_code": "97402", "account": "1046869"}}]}
+
+
+@pytest.mark.asyncio
+async def test_a_lane_lot_takes_its_statement(monkeypatch):
+    monkeypatch.setattr(ocf, "_recent_years", lambda today=None: [2026, 2025])
+    web = FakeWeb(json_answers=[("lanecounty", "1704344000500", LANE_LOT)],
+                  pages={"ViewStatement/1046869/2026": _fix("lane_statement.html")})
+    found = await ocf.look_up("17-04-34-40-00500", "Bailey Hill Road", web=web)
+    assert (found.county, found.account) == ("Lane", "1046869")
+    tax = found.facts["assessor_tax"]
+    assert (tax.shown, ocf.tax_who(tax)) == ("$205,190.72", "Lane County's 2026-27 tax bill")
+
+
+@pytest.mark.asyncio
+async def test_a_marion_lot_takes_its_account_from_the_county_parcels():
+    found_by = {"features": [{"attributes": {"SITUS": "1570 JAMES ST", "SITUSCSZ": "WOODBURN, OR, 97071"}}]}
+    parcel = {"features": [{"attributes": {"TAXLOT": "051W08CD00400", "TAXACCT": "107267", "SITUS": "1570 JAMES ST",
+                                           "SITUSCSZ": "WOODBURN, OR, 97071"}}]}
+    web = FakeWeb(json_answers=[("gis.co.marion", "051W08CD00400", found_by),
+                                ("sYGZnQPdJ0azuLyn", "051W08CD00400", parcel)], pages=MARION_PAGES)
+    found = await ocf.look_up("051W08CD00400", "1570 James St, Woodburn", web=web)
+    assert (found.county, found.account) == ("Marion", "107267")
+    assert found.facts["assessor_tax"].shown == "$28,787.49"
+    assert ocf._marion_address(parcel["features"][0]["attributes"]) == "1570 JAMES ST, WOODBURN, OR 97071"
+
+
+@pytest.mark.asyncio
+async def test_a_jackson_lot_takes_its_account_from_the_county_layer_then_its_history():
+    """The statewide layer finds the lot without an account; Jackson's own
+    tax lots give it by the same map-taxlot."""
+    owrd = {"features": [{"attributes": {"site_address": "1648 COKER BUTTE RD", "site_citystatezip": "MEDFORD, OR",
+                                         "county_name": "Jackson", "maptaxlot": "371W08BB00301", "taxlot_acre": 0.0}}]}
+    jackson = {"features": [{"attributes": {"MAPTAXLOT": "371W08BB00301", "ACCOUNT": 10942530}}]}
+    web = FakeWeb(json_answers=[("wrd.state", "371W08BB00301", owrd), ("DwYBkWQPdaJNWrPG", "371W08BB00301", jackson)],
+                  pdfs={"OIS/taxhistory/R/10942530/": _fix("jackson_history.txt")})
+    found = await ocf.look_up("371W08BB00301", "1648 Coker Butte Rd, Medford", web=web)
+    assert (found.county, found.account, found.tlid) == ("Jackson", "10942530", "371W08BB00301")
+    tax = found.facts["assessor_tax"]
+    assert tax.shown == "$65,853.51"
+    assert tax.source == "Jackson County's tax records: the 2026-27 tax billed, account 10942530"
+
+
+@pytest.mark.asyncio
+async def test_a_jackson_lot_with_two_accounts_takes_no_tax():
+    jackson = {"features": [{"attributes": {"MAPTAXLOT": "354W34D003500", "ACCOUNT": 10586884}},
+                            {"attributes": {"MAPTAXLOT": "354W34D003500", "ACCOUNT": 30126790}}]}
+    web = FakeWeb(json_answers=[("DwYBkWQPdaJNWrPG", "354W34D003500", jackson)])
+    assert await ocf.own_account(web, "Jackson", "354W34D003500") == ""
+    assert await ocf.own_account(web, "Benton", "354W34D003500") == ""
 
 
 @pytest.mark.asyncio

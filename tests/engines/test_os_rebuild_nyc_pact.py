@@ -140,11 +140,15 @@ async def test_nyc_pact_metro_north_and_ocean_hill_rebuilt_in_the_app(session: A
         ds = series[DEBT_SERVICE_LINE_LABEL]
         interest = sum((D(a) * D(r) / 100 / 12 for _, a, r in loans), D("0"))
         payment = sum((_level_payment(D(a), D(r)) for _, a, r in loans), D("0"))
-        # Interest only for five years at the printed rates...
-        for p in (0, 1, IO_MONTHS - 1):
+        # Nothing in the closing month: the first payment is a month after
+        # closing (FOLLOWUPS 324 ruling 1), so payments 1-60 are the five
+        # years of interest only at the printed rates...
+        assert ds.get(0, D("0")) == 0
+        for p in (1, 2, IO_MONTHS):
             assert abs(abs(ds[p]) - interest) < CENT, (name, p, ds[p], interest)
-        # ...then the level payment that repays the loans over forty years.
-        for p in (IO_MONTHS, IO_MONTHS + 1, 119):
+        # ...then the level payment that repays the loans over forty years,
+        # through the sale month (month 120, FOLLOWUPS 324 ruling 2).
+        for p in (IO_MONTHS + 1, IO_MONTHS + 2, 120):
             assert abs(abs(ds[p]) - payment) < CENT, (name, p, ds[p], payment)
         first_interest += interest
         first_payment += payment
@@ -153,7 +157,8 @@ async def test_nyc_pact_metro_north_and_ocean_hill_rebuilt_in_the_app(session: A
             # month, while the loan is repaid.
             fee = series[f"{label} — Servicing fee"]
             want = D(amount) * D(SERVICING_PCT) / 100 / 12
-            for p in (0, IO_MONTHS, 119):
+            assert 0 not in fee
+            for p in (1, IO_MONTHS + 1, 120):
                 assert abs(abs(fee[p]) - want) < CENT, (name, label, p)
             # What is still owed at the sale after the ten years: the balance
             # once every level payment up to that month is made.
