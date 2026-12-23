@@ -47,3 +47,20 @@ def test_absent_fields_untouched() -> None:
     i.operation_reserve_sizing = "fixed"
     _apply_reserve_settings(i, FormData([("operation_reserve_months", "6")]))
     assert i.operation_reserve_sizing == "fixed"
+
+
+def test_yield_cap_tick_saved_and_cleared() -> None:
+    """250 leftover 3: the "No more than the bonds' yield" box. Its sentinel
+    marks it on the form; ticked saves true, unticked saves false, a form
+    without it leaves the stored value alone."""
+    i = _inputs()
+    i.operation_reserve_earnings_yield_capped = False
+    _apply_reserve_settings(i, FormData([
+        ("operation_reserve_earnings_yield_capped_present", "1"),
+        ("operation_reserve_earnings_yield_capped", "1"),
+    ]))
+    assert i.operation_reserve_earnings_yield_capped is True
+    _apply_reserve_settings(i, FormData([("operation_reserve_months", "6")]))
+    assert i.operation_reserve_earnings_yield_capped is True
+    _apply_reserve_settings(i, FormData([("operation_reserve_earnings_yield_capped_present", "1")]))
+    assert i.operation_reserve_earnings_yield_capped is False

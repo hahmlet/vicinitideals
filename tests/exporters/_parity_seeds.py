@@ -79,6 +79,65 @@ async def seed_all_equity_acquisition(session: AsyncSession, *, name: str):
     return deal_model
 
 
+LOAN_AMOUNT = Decimal("500000")
+
+
+async def seed_levered_acquisition(session: AsyncSession, *, name: str):
+    """The same $800k purchase, funded $500k by an interest-only senior loan
+    (6.5%, repaid at sale) and $300k by LP equity: a deal with debt, for
+    the Levered vs Unlevered IRR tests."""
+    org, user = await seed_org(session)
+    opportunity = await seed_opportunity(session, org, user, name=name)
+    deal_model, _, _, _ = await seed_deal_model_with_financials(
+        session, opportunity, user
+    )
+    project = (
+        await session.execute(
+            select(Project).where(Project.scenario_id == deal_model.id)
+        )
+    ).scalar_one()
+    session.add(UseLine(
+        project_id=project.id, label="Purchase Price", amount=PURCHASE_PRICE,
+        phase="acquisition", cost_category="acquisition",
+    ))
+    equity_amount = PURCHASE_PRICE - LOAN_AMOUNT
+    debt = CapitalModule(
+        scenario_id=deal_model.id,
+        label="Senior Loan",
+        vehicle_type=VehicleType.debt.value,
+        stack_position=1,
+        source={"amount": str(LOAN_AMOUNT), "interest_rate_pct": 6.5,
+                "amort_term_years": 30, "hold_term_years": 10},
+        carry={"carry_type": "io_only", "payment_frequency": "monthly"},
+        exit_terms={"exit_type": "full_payoff", "trigger": "sale"},
+        active_phase_start="acquisition", active_phase_end="exit",
+    )
+    equity = CapitalModule(
+        scenario_id=deal_model.id,
+        label="LP Equity",
+        vehicle_type=VehicleType.equity.value,
+        equity_role=EquityRole.lp.value,
+        stack_position=2,
+        source={"amount": str(equity_amount)},
+        carry={"carry_type": "none", "payment_frequency": "monthly"},
+        exit_terms={"exit_type": "full_payoff", "trigger": "sale"},
+        active_phase_start="acquisition", active_phase_end="exit",
+    )
+    session.add_all([debt, equity])
+    await session.flush()
+    session.add_all([
+        # A fixed loan: without this the engine sizes it up to the whole cost.
+        CapitalModuleProject(capital_module_id=debt.id, project_id=project.id,
+                             amount=LOAN_AMOUNT, auto_size=False),
+        CapitalModuleProject(capital_module_id=equity.id, project_id=project.id,
+                             amount=equity_amount),
+    ])
+    await session.flush()
+    await compute_cash_flows(deal_model.id, session)
+    await session.commit()
+    return deal_model
+
+
 def engine_annual_ncf(ctx: dict) -> list[float]:
     """The engine's per-period net_cash_flow summed into the workbook's
     year buckets (period 0 = Y0, periods 1-12 = Y1, ...), Y0 first."""

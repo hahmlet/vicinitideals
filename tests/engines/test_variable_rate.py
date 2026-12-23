@@ -152,6 +152,23 @@ def test_caps_bought_before_the_loan_is_paid_off() -> None:
     assert read_variable_rate({"variable_rate": {"index_pct": 3}}).renewals_before(500) == 0
 
 
+def test_a_cap_bought_for_less_than_its_term_costs_its_share() -> None:
+    """FOLLOWUPS 324 (S2): a ten-year hold whose loan is paid off 121
+    months in bought a second five-year cap at month 120 for one month, at
+    the whole cap's price. A cap bought for less than a full term costs the
+    months it covers over the cap's term."""
+    terms = read_variable_rate({"variable_rate": FULL})          # 5 years, 1.5% of the loan
+    amount = D("2000000")
+    full = terms.cap_cost(amount)
+    assert full == D("30000")
+    assert terms.replacement_cost(amount, 60) == 0                # runs out at payoff: none bought
+    assert terms.replacement_cost(amount, 61) == full / 60        # one month of the next cap
+    assert terms.replacement_cost(amount, 120) == full            # a full second term
+    assert terms.replacement_cost(amount, 121) == full + full / 60
+    assert terms.replacement_cost(amount, 150) == full + full / 2
+    assert read_variable_rate({"variable_rate": {"index_pct": 3}}).replacement_cost(amount, 500) == 0
+
+
 def test_a_moving_rate_changes_the_interest_not_the_principal() -> None:
     from app.engines.loan_schedule import PaymentTerms, build_loan_schedule
 

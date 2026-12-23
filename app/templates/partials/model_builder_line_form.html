@@ -1338,9 +1338,9 @@ function ulTimingChanged(val) {
       <label class="form-label">Issue price
         <span style="font-weight:400;font-size:11px;color:var(--text-muted)">per $100 of face value</span>
       </label>
-      <input class="form-input" type="number" name="source_issue_price_pct" step="0.001" min="1" max="100"
+      <input class="form-input" type="number" name="source_issue_price_pct" step="0.001" min="1" max="150"
              value="{{ price_val }}" placeholder="100 — sold at face value">
-      <div class="form-hint">Below 100 = sold at a discount: the loan amount stays the face value and the discount becomes an "Original Issue Discount" row in Uses.</div>
+      <div class="form-hint">Below 100 = sold at a discount: the loan amount stays the face value and the discount becomes an "Original Issue Discount" row in Uses. Above 100 = sold at a premium: the extra cash investors pay becomes a negative "Original Issue Premium" row in Uses, so less has to be raised.</div>
     </div>
     <div class="form-field">
       <label class="form-label">Round loan amount down to ($)</label>
@@ -1951,6 +1951,26 @@ function ulTimingChanged(val) {
 </div>
 {%- endmacro %}
 
+{# How often a loan pays is one control: the Payments block's "Interest paid"
+   and "Principal paid" (carry.payments, FOLLOWUPS 250 slice A). Each simple-
+   carry phase used to have its own "Payment Frequency" select
+   (carry.phases[].payment_frequency) that nothing in the engine reads; the
+   select is gone, its stored value rides along unchanged in a hidden input
+   (FOLLOWUPS 250 leftover 2), and a loan saved with a non-monthly value says
+   so, because that choice never changed its numbers. #}
+{%- macro _phase_payment_timing(name, value, vehicle_type='') %}
+    <input type="hidden" name="{{ name }}" value="{{ value }}">
+    {% if vehicle_type == 'debt' %}
+    <div class="form-field">
+      <label class="form-label">Payment timing</label>
+      <div class="form-hint" data-testid="{{ name }}-hint" style="margin-top:6px">Set once for the whole loan under Payments: "Interest paid" and "Principal paid".</div>
+      {% if value != 'monthly' %}
+      <div class="form-hint" data-testid="{{ name }}-legacy" style="margin-top:4px;color:#92400e">Saved as "{{ value | replace('_',' ') }}" on an older setting that never changed the numbers. To pay less often than monthly, set it under Payments.</div>
+      {% endif %}
+    </div>
+    {% endif %}
+{%- endmacro %}
+
 {%- macro carry_fields(pre_ops, ops, vehicle_type='', schedule=none) %}
 {%- set _ops_default = 'pi' if (vehicle_type == 'debt' and not ops.get('carry_type')) else ops.get('carry_type','none') -%}
 {%- set _use_schedule = schedule is not none and schedule | length > 0 -%}
@@ -1990,14 +2010,7 @@ function ulTimingChanged(val) {
         {% endfor %}
       </select>
     </div>
-    <div class="form-field">
-      <label class="form-label">Payment Frequency</label>
-      <select class="form-select" name="construction_payment_frequency">
-        {% for pf in ['monthly','quarterly','annual','at_exit'] %}
-        <option value="{{ pf }}" {% if pre_ops.get('payment_frequency','monthly') == pf %}selected{% endif %}>{{ pf | replace('_',' ') | title }}</option>
-        {% endfor %}
-      </select>
-    </div>
+    {{ _phase_payment_timing('construction_payment_frequency', pre_ops.get('payment_frequency') or 'monthly', vehicle_type) }}
   </div>
   {%- set _show_c2p = pre_ops.get('carry_type') == 'converts_to_permanent' -%}
   <div id="constr-perm-fields" style="margin-bottom:16px;padding:12px;background:var(--surface-alt,#f9fafb);border:1px solid var(--border);border-radius:6px;{% if not _show_c2p %}display:none{% endif %}">
@@ -2038,14 +2051,7 @@ function ulTimingChanged(val) {
         {% endfor %}
       </select>
     </div>
-    <div class="form-field">
-      <label class="form-label">Payment Frequency</label>
-      <select class="form-select" name="operation_payment_frequency">
-        {% for pf in ['monthly','quarterly','annual','at_exit'] %}
-        <option value="{{ pf }}" {% if ops.get('payment_frequency','monthly') == pf %}selected{% endif %}>{{ pf | replace('_',' ') | title }}</option>
-        {% endfor %}
-      </select>
-    </div>
+    {{ _phase_payment_timing('operation_payment_frequency', ops.get('payment_frequency') or 'monthly', vehicle_type) }}
   </div>
 </div>
 

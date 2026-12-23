@@ -249,6 +249,8 @@ class OperationalInputsBase(BaseModel):
     operation_reserve_fixed_amount: Decimal | None = None
     # Annual % the reserve balance earns (paid into cash flow monthly)
     operation_reserve_earnings_rate_pct: Decimal | None = None
+    # At most the bonds' arbitrage yield when true (FOLLOWUPS 250 leftover 3)
+    operation_reserve_earnings_yield_capped: bool = False
 
     # Per-debt terms for auto-created CapitalModule(s).
     # {funder_type: {rate_pct, amort_years, loan_type, sizing_approach, ltv_pct, ...}}

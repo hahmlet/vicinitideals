@@ -195,6 +195,69 @@ async def test_reserve_earnings_paid_into_cash_flow(session: AsyncSession) -> No
     assert max(D(str(i.net_amount)) for i in items) == monthly
 
 
+async def _earnings_items(session, deal_id) -> list:
+    return list((await session.execute(
+        select(CashFlowLineItem).where(
+            CashFlowLineItem.scenario_id == deal_id,
+            CashFlowLineItem.label == "Reserve Interest Earnings",
+        )
+    )).scalars().all())
+
+
+@pytest.mark.asyncio
+@pytest.mark.integration
+async def test_reserve_earnings_capped_at_bond_yield(session: AsyncSession) -> None:
+    """FOLLOWUPS 250 leftover 3: ticked, an 8% reserve rate earns at most the
+    bond's arbitrage yield (~6% here); unticked, the 8% stands."""
+    deal_id, project_id, bond_id = await _seed(
+        session, operation_reserve_sizing="max_annual_ds",
+        operation_reserve_earnings_rate_pct=D("8.0"),
+        operation_reserve_earnings_yield_capped=True)
+    bond = await session.get(CapitalModule, bond_id)
+    bond_yield = D(str(bond.source["loan_cost"]["arbitrage_yield_pct"]))
+    assert D("5.5") < bond_yield < D("6.5"), bond_yield
+    reserve, _, _ = await _reserve_and_balance(session, project_id)
+    items = await _earnings_items(session, deal_id)
+    assert items
+    assert {round(i.adjustments["earnings_rate_pct"], 6) for i in items} == {
+        round(float(bond_yield), 6)}
+    assert round(items[0].adjustments["yield_cap_pct"], 6) == round(float(bond_yield), 6)
+    capped_month = max(D(str(i.net_amount)) for i in items)
+    assert abs(capped_month - reserve * bond_yield / 100 / 12) < D("0.01")
+
+    deal2, project2, _ = await _seed(
+        session, operation_reserve_sizing="max_annual_ds",
+        operation_reserve_earnings_rate_pct=D("8.0"))
+    reserve2, _, _ = await _reserve_and_balance(session, project2)
+    items2 = await _earnings_items(session, deal2)
+    assert {i.adjustments["earnings_rate_pct"] for i in items2} == {8.0}
+    assert "yield_cap_pct" not in items2[0].adjustments
+    assert max(D(str(i.net_amount)) for i in items2) == (
+        reserve2 * D("0.08") / 12).quantize(D("0.000001"))
+
+
+@pytest.mark.unit
+def test_yield_cap_prefers_tax_exempt_loans() -> None:
+    from types import SimpleNamespace as NS
+
+    from app.engines.cashflow import _reserve_earnings_yield_cap
+
+    def loan(amount, y, status=None):
+        src = {"amount": amount, "loan_cost": {"arbitrage_yield_pct": y}}
+        if status:
+            src["tax_status"] = status
+        return NS(id=uuid.uuid4(), vehicle_type="debt", source=src, carry={})
+
+    a = loan("3000000", 5.0, "tax_exempt")
+    b = loan("1000000", 6.0, "tax_exempt")
+    taxable = loan("2000000", 9.0)
+    assert _reserve_earnings_yield_cap([a, b, taxable]) == D("5.25")
+    # None marked tax-exempt: every loan with a yield.
+    assert _reserve_earnings_yield_cap([taxable]) == D("9.0")
+    # Nothing has a yield: nothing to cap by.
+    assert _reserve_earnings_yield_cap([NS(id=1, vehicle_type="debt", source={"amount": "1"}, carry={})]) is None
+
+
 @pytest.mark.asyncio
 @pytest.mark.integration
 async def test_months_rule_unchanged_without_settings(session: AsyncSession) -> None:

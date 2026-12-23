@@ -572,3 +572,23 @@ def evaluate_cell(wb, sheet: str, ref: str, *, fresh: bool = False):
         })
 
     return cell(sheet, ref)
+
+
+def named_range_values(wb, name: str) -> list:
+    """The cell values of a workbook-scoped named range, row by row."""
+    sheet, ref = next(iter(wb.defined_names[name].destinations))
+    cells = wb[sheet][ref.replace("$", "")]
+    if not isinstance(cells, tuple):
+        return [cells.value]
+    return [c.value for row in cells for c in (row if isinstance(row, tuple) else (row,))]
+
+
+def monthly_xirr(wb, series: str) -> float:
+    """What Excel's XIRR returns over one column of the monthly IRR block on
+    Underwriting Cash Flow (``r_uw_cf_monthly_levered`` / ``_unlevered``)
+    and its dates -- pyxirr matches Excel's XIRR, so this checks the IRR
+    cells without a recalc backend."""
+    import pyxirr
+
+    return float(pyxirr.xirr(
+        named_range_values(wb, "r_uw_cf_monthly_dates"), named_range_values(wb, series)))

@@ -16,3 +16,10 @@ Its own lane, using the passing-plan search (flats/ingest/passing_plan.py) with 
 plan-district parts as the pass test. Write-up in
 ../vicinitideals-worktrees/holds-batch-6.handoff.md section (c). Feature push (301) candidate
 if it fits before the 2027-01-11 freeze.
+
+## Built 12-22 (28c06b1c9, in flats/rel28)
+13 East Corridor corners go GREEN, 81 stay YELLOW, none RED. Hand-off ../vicinitideals-worktrees/pdx-behind-312.handoff.md.
+- Steph (via Duet 12-22): nine lots front only on the light-rail street; does parking seen straight down the driveway
+  count as "behind the building"? Kept YELLOW until answered.
+- Coordinator call: 14 Gateway corner lots with no alley cannot pass on any layout; left YELLOW (YELLOW to RED only,
+  Someday).
