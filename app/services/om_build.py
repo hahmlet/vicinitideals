@@ -173,7 +173,10 @@ async def lay_timeline(
 
 
 def om_rows(om_result: dict | None) -> tuple[list[dict], list[dict] | None]:
-    """The checked OM lines as the import step's kept rows (units, expenses)."""
+    """The checked OM lines as the import step's kept rows (units, expenses).
+
+    Expenses None (the set has no expense lines and no printed total): the
+    deal's OpEx is left alone. ``[]``: there were lines, all unticked."""
     if not om_result:
         return [], None
     units = [{
