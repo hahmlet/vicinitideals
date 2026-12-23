@@ -1,0 +1,18 @@
+/* The page round the viewer: one thin bar and the rest is the home. The viewer's own styles stay
+   inside it; every class here starts with hv- so that nothing of the site's can clash. */
+.hv-page {
+  --hv-bg: #ffffff; --hv-line: #d3d7da; --hv-link: #1f5fa8;
+  margin: 0; height: 100vh; height: 100dvh; display: flex; flex-direction: column; overflow: hidden;
+  background: var(--hv-bg);
+}
+.hv-bar { flex: none; padding: 0 calc(14px + env(safe-area-inset-right)) 0 calc(14px + env(safe-area-inset-left)); border-bottom: 1px solid var(--hv-line); }
+.hv-back {
+  display: inline-flex; align-items: center; min-height: 44px; color: var(--hv-link);
+  font: 15px/1.4 system-ui, -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+}
+.hv-back:focus-visible { outline: 2px solid var(--hv-link); outline-offset: 2px; }
+.hv-home { flex: 1; min-height: 0; }
+.hv-note { padding: 14px; }
+@media (prefers-color-scheme: dark) {
+  .hv-page { --hv-bg: #1f2327; --hv-line: #3b4147; --hv-link: #7db0ee; color: #eceae6; }
+}
