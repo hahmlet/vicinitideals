@@ -67,8 +67,10 @@ def test_a_search_is_not_shared_between_two_sizes_of_cell() -> None:
     assert held.fitter(env, (0.0,), None, res=FINE_FT) is fine
 
 
-def _deep(d: float) -> dict[str, object]:
-    """:func:`flats.tests.test_fire.tight_row`, ``d`` ft deep."""
+def _deep(d: float, step: float = 0.0) -> dict[str, object]:
+    """:func:`flats.tests.test_fire.tight_row`, ``d`` ft deep, one corner of
+    its envelope standing ``step`` ft in front of the rest, which is where the
+    grid's lines then start."""
     edges = [
         [X0, Y0, X0 + 80, Y0, "F"],
         [X0 + 80, Y0, X0 + 80, Y0 + d, "S"],
@@ -79,13 +81,17 @@ def _deep(d: float) -> dict[str, object]:
         edges_json=json.dumps(edges),
         lot_depth_ft=d,
         area_sqft=80 * d,
-        wkb=shapely.to_wkb(box(X0 + 5, Y0 + 10, X0 + 75, Y0 + d - 5)),
+        wkb=shapely.to_wkb(
+            box(X0 + 5, Y0 + 10, X0 + 75, Y0 + d - 5).union(
+                box(X0 + 5, Y0 + 10 - step, X0 + 10, Y0 + 12)
+            )
+        ),
         lot_wkb=shapely.to_wkb(box(X0, Y0, X0 + 80, Y0 + d)),
     )
 
 
-def _screened(corpus, policies, d: float):  # noqa: F811
-    lot = lot_from_row(_deep(d), corpus.layers)
+def _screened(corpus, policies, d: float, step: float = 0.0):  # noqa: F811
+    lot = lot_from_row(_deep(d, step), corpus.layers)
     (s,) = screen_lot(lot, [pod()], rules=corpus, policy=policies[0], relief=policies[1], step_deg=30.0)
     return s
 
@@ -99,14 +105,15 @@ def _coarse_only(monkeypatch) -> None:
 
 
 def test_a_near_miss_the_finer_grid_fits_is_drawn_on_it(corpus, policies, monkeypatch) -> None:  # noqa: F811
-    # The half-foot grid holds this lot to be a foot short or more.
-    deep = next(
-        d
-        for d in (88.4, 88.45, 88.55, 88.6, 88.9, 88.95)
-        if _short_coarse(corpus, policies, d, monkeypatch) > 0.5
-        and _short(_screened(corpus, policies, d)) <= 0.5
-    )
-    s = _screened(corpus, policies, deep)
+    # 89 ft holds the plan, so this lot is 0.3 ft short and inside the fit's
+    # half foot. The half-foot grid calls it a whole foot short.
+    deep, step = 88.7, 0.05
+    with monkeypatch.context() as m:
+        _coarse_only(m)
+        coarse = _screened(corpus, policies, deep, step)
+    assert _short(coarse) == 1.0 and coarse.signed.colour is Colour.red
+    s = _screened(corpus, policies, deep, step)
+    assert 0.3 <= _short(s) <= 0.5
     assert s.signed.colour is not Colour.red
     drawn = s.drawing
     assert drawn and drawn["fits"]
@@ -115,12 +122,6 @@ def test_a_near_miss_the_finer_grid_fits_is_drawn_on_it(corpus, policies, monkey
         for x, y in drawn[part]:
             assert lot.distance(shapely.Point(x, y)) <= 0.5 + 0.1  # the fit's allowance, and the ring's rounding
     assert s.envelope.geom.buffer(0.1).contains(Polygon(drawn["building"]))
-
-
-def _short_coarse(corpus, policies, d, monkeypatch) -> float:  # noqa: F811
-    with monkeypatch.context() as m:
-        _coarse_only(m)
-        return _short(_screened(corpus, policies, d))
 
 
 def test_a_lot_that_fits_or_misses_by_far_is_never_measured_twice(corpus, policies, monkeypatch) -> None:  # noqa: F811

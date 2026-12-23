@@ -8,7 +8,8 @@ front line and the rear line each lose up to a cell, and the court's run past
 the envelope is rounded up to whole cells again. The width asked for is rounded
 up too, which costs depth on a lot that narrows.
 
-So a miss is a lower bound on nothing. Where a finer grid could turn it into a
+So the miss it reports is never too small, and may be a foot and a half too
+large. Where a finer grid could turn it into a
 fit, the search is made again on one. The finer grid rounds the same way, and
 the plan drawn, routed and checked afterwards is the one it found.
 """
