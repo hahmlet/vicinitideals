@@ -21,5 +21,8 @@ from flats.fit.raster import GRID_FT
 #: The finer grid's cell: an inch and a half.
 FINE_FT = GRID_FT / 4
 
-#: The largest miss worth measuring again, in feet.
-WITHIN_FT = 6.0
+#: The largest miss worth measuring again, in feet: the foot at which a miss
+#: is RED (rulings.yaml ``2026-10-02-near-miss-one-foot-red``) and the foot and
+#: a half three half-foot roundings can add to one. Of 1,600 plans short by up
+#: to 8 ft (661 lots, 2026-12-23), the finer grid cured none from further out.
+WITHIN_FT = 1.0 + 3 * GRID_FT

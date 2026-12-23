@@ -68,25 +68,21 @@ def test_a_search_is_not_shared_between_two_sizes_of_cell() -> None:
 
 
 def _deep(d: float, step: float = 0.0) -> dict[str, object]:
-    """:func:`flats.tests.test_fire.tight_row`, ``d`` ft deep, its envelope
-    standing ``step`` ft further out at one front and one rear corner, which
-    is where the grid's lines then start."""
-    edges = [
-        [X0, Y0, X0 + 80, Y0, "F"],
-        [X0 + 80, Y0, X0 + 80, Y0 + d, "S"],
-        [X0 + 80, Y0 + d, X0, Y0 + d, "R"],
-        [X0, Y0 + d, X0, Y0, "S"],
-    ]
+    """:func:`flats.tests.test_fire.tight_row`, ``d`` ft deep, the first 20 ft
+    of its front line and the last 20 ft of its rear line standing ``step`` ft
+    further out, which is where the grid's lines then start."""
+    ring = [(0, -step), (20, -step), (20, 0), (80, 0), (80, d + step), (60, d + step), (60, d), (0, d)]
+    kinds = "FFFSRRRS"
+    if not step:
+        ring, kinds = [(0, 0), (80, 0), (80, d), (0, d)], "FSRS"
+    at = [(X0 + x, Y0 + y) for x, y in ring]
+    lot = Polygon(at)
     return bridge_row(
-        edges_json=json.dumps(edges),
+        edges_json=json.dumps([[*a, *b, k] for a, b, k in zip(at, at[1:] + at[:1], kinds)]),
         lot_depth_ft=d,
-        area_sqft=80 * d,
-        wkb=shapely.to_wkb(
-            box(X0 + 5, Y0 + 10, X0 + 75, Y0 + d - 5)
-            .union(box(X0 + 5, Y0 + 10 - step, X0 + 10, Y0 + 12))
-            .union(box(X0 + 70, Y0 + d - 7, X0 + 75, Y0 + d - 5 + step))
-        ),
-        lot_wkb=shapely.to_wkb(box(X0, Y0, X0 + 80, Y0 + d)),
+        area_sqft=lot.area,
+        wkb=shapely.to_wkb(box(X0 + 5, Y0 + 10, X0 + 75, Y0 + d - 5)),
+        lot_wkb=shapely.to_wkb(lot),
     )
 
 
