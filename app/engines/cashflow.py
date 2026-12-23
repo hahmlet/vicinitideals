@@ -2491,15 +2491,14 @@ def _reserve_earnings_yield_cap(capital_modules: list) -> Decimal | None:
     (FOLLOWUPS 250 leftover 3), in percent: the par-weighted arbitrage yield
     (``source.loan_cost.arbitrage_yield_pct``, app/engines/loan_cost.py) of
     the tax-exempt loans; when no loan is marked tax-exempt, of every loan
-    with a yield. None when no loan has one (nothing to cap by)."""
-    with_yield = [
-        m for m in capital_modules
-        if _is_debt_cm(m)
-        and ((getattr(m, "source", None) or {}).get("loan_cost") or {}).get("arbitrage_yield_pct") is not None
-    ]
-    exempt = [m for m in with_yield if _tax_status(m.source) == "tax_exempt"]
+    with a yield. None when none of those loans has one (nothing to cap by):
+    a tax-exempt loan without a yield is never capped by the taxable loans'."""
+    debt = [m for m in capital_modules if _is_debt_cm(m)]
+    exempt = [m for m in debt if _tax_status(getattr(m, "source", None)) == "tax_exempt"]
     weighted = par = ZERO
-    for m in exempt or with_yield:
+    for m in exempt or debt:
+        if ((m.source or {}).get("loan_cost") or {}).get("arbitrage_yield_pct") is None:
+            continue
         amount = _to_decimal((m.source or {}).get("amount") or 0)
         if amount > ZERO:
             weighted += _to_decimal(m.source["loan_cost"]["arbitrage_yield_pct"]) * amount
