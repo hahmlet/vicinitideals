@@ -11164,6 +11164,8 @@ def _end_read(s: Screened, lot: QuadfitLot, roads: Any, *, policy: SlackPolicy, 
     s = entrance_drawn_checked(s, policy=policy, relief=relief)
     s = doors_vehicle_checked(s, policy=policy, relief=relief)
     s = plan_on_carve_checked(plan_on_lot_checked(s, lot), lot)
+    plan = s
+    s = others_way.checked(s, lot.others_way, lambda: _front_drives(plan, lot, plan.drawing or {}))
     s = plan_parking_checked(s, lot)
     s = lot_line_buffer.checked(s, lot)
     s = plan_clearances.entrance_walkway_checked(plan_clearances.alley_centreline_checked(s, lot), lot)
@@ -11565,6 +11567,25 @@ def _strip_held_red(s: Screened, lot: QuadfitLot, strip_ft: float | None = None)
     )
 
 
+def _strip_held_near_cap(s: Screened, lot: QuadfitLot) -> bool:
+    """Whether ``s`` is YELLOW on nothing but steps within an inch or two of
+    the six-step cap where it stands (and its doors facing a side yard there),
+    in a zone that holds a planted strip it has not bound: what
+    :func:`_strip_held_red` asks, for the plan that misses the cap by too
+    little to call RED."""
+    from flats.ingest import drive_elsewhere
+
+    if _red(s) or s.rules is None or s.signed.colour is not flag_plan.Colour.yellow:
+        return False
+    facts = lot.facts
+    if facts.strip_waived or facts.strip_drawn or facts.stalls_assigned or _read_waived(s):
+        return False
+    if lot_line_buffer_ft(s.rules) <= 0 or s.rules.get("parking_lot_line_buffer_binds") is True:
+        return False
+    near = "FOUNDATION-NEAR-CAP"
+    return drive_elsewhere._colouring(s.signed) in ({near}, {near, "ENTRANCE-SIDE-DOOR"})
+
+
 def strip_held_checked(
     lot: QuadfitLot,
     designs: Sequence[Design],
@@ -11603,16 +11624,28 @@ def strip_held_checked(
     read off the zone's (``stated``) and it is never measured against its
     own (:func:`strip_drawn_clear` calls any plan clear of 0 ft).
 
-    Only ever RED -> YELLOW, or RED -> the colour of a drawn plan that keeps
-    the strip."""
+    A plan YELLOW on steps too near the cap to call (:func:`_strip_held_near_cap`)
+    has step 1 too, and that answer only where it is GREEN outright: a first
+    plan read more kindly, RED to YELLOW, must not cost a lot the plan the
+    second look finds (1N1E33BA  -06300, 2026-12-23; Steph 2026-11-03,
+    rulings.yaml ``2026-11-03-green-plan-beats-yellow-preferred``).
+
+    Only ever RED -> YELLOW, or RED (or that YELLOW) -> the colour of a drawn
+    plan that keeps the strip."""
     todo = [
         i for i, s in enumerate(got)
         if _red(s) and _strip_held_red(s, lot, stated(s) if _read_waived(s) else None)
     ]
-    if not todo:
+    near = [i for i, s in enumerate(got) if _strip_held_near_cap(s, lot)]
+    if not todo and not near:
         return got
     out = list(got)
     drawn = dataclasses.replace(lot, facts=dataclasses.replace(lot.facts, strip_drawn=True))
+    for i, a in zip(near, again(drawn, [designs[i] for i in near]) if near else ()):
+        if a.signed.colour is flag_plan.Colour.green and strip_drawn_clear(a, lot, got[i].rules):
+            out[i] = a
+    if not todo:
+        return out
     left = [i for i in todo if _read_waived(got[i])]
     fresh = [i for i in todo if i not in left]
     for i, a in zip(fresh, again(drawn, [designs[i] for i in fresh]) if fresh else ()):

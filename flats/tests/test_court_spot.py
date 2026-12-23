@@ -308,12 +308,13 @@ def test_a_lot_past_its_share_of_sweeping_lists_no_more_and_moves_nothing(  # no
     corpus, monkeypatch, swept, listed,
 ) -> None:
     """1S3E20BD  -13100, 2026-12-23: 25 minutes of it. The lattice's own
-    listing is never cut, and a search cut short says so."""
+    listing is never cut, a search cut short says so, and what a search with
+    no share asked for is not counted against this one."""
     from flats.ingest import flatter
     from flats.ingest import quadfit as q
 
     s, asked, seen = _held(corpus), [], []
-    s.lot.searches.swept = swept
+    s.lot.searches.sought, s.lot.searches.swept = swept, 1e6
 
     def drawing(at, fitter, *, across_sweep=False, **k):
         asked.append(across_sweep)
