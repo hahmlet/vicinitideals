@@ -20,6 +20,7 @@ import pytest
 from flats.ingest import oneway, reach, sleep, trace
 from flats.ingest.reach import Reach, built_diff
 from flats.rules import caps
+from flats.rules.fields import REQUIRED_FIELDS
 from flats.rules.model import Layer, Value, Zone
 from flats.rules.resolver import RuleSet
 
@@ -151,20 +152,29 @@ def test_holding_every_street_or_a_named_one_moves_the_court_so_is_both_ways(str
     assert "red" in reached(diff_of([place(defaults=FRONT)], [place(defaults=held)])).lots
 
 
-def test_a_value_with_conditions_an_unsigned_one_and_a_capped_one_count_as_both_ways(
-        monkeypatch: pytest.MonkeyPatch) -> None:
-    for held in (value(BEHIND, True, only_when=("corner_lot",)), value(BEHIND, True, status="draft"),
-                 value(BEHIND, True, preempts="always")):
+def test_a_value_with_conditions_and_a_capped_one_count_as_both_ways(monkeypatch: pytest.MonkeyPatch) -> None:
+    for held in (value(BEHIND, True, only_when=("corner_lot",)), value(BEHIND, True, preempts="always")):
         got = diff_of([place()], [place(defaults={**FRONT, BEHIND: held})])
-        assert not got.one_way and "conditions, or not signed" in got.both_ways[CITY]
+        assert not got.one_way and "a value with conditions" in got.both_ways[CITY]
     monkeypatch.setattr(caps, "caps_for", lambda layer, zone: {BEHIND: ("some_fact",)} if zone == "(defaults)" else {})
     assert not diff_of([place()], [place(defaults=FRONT)]).one_way
 
 
-def test_a_signature_withdrawn_counts_as_both_ways() -> None:
-    """An unsigned value stops its zone binding at all, which turns a RED into a question."""
-    draft = {**FRONT, BEHIND: value(BEHIND, True, status="draft")}
-    assert not diff_of([place(defaults=FRONT)], [place(defaults=draft)]).one_way
+UNSIGNED = {k: value(k, v, status="encoded") for k, v in FRONT.items()}
+
+
+def test_an_unsigned_value_is_one_way_where_the_zone_was_unsigned_already() -> None:
+    """The colour reads every value as if signed; most places' values are not signed yet."""
+    assert CITY in diff_of([place()], [place(defaults=UNSIGNED)]).one_way  # the zone lacks its required numbers
+
+
+def test_an_edit_that_changes_whether_the_zones_rules_bind_is_both_ways() -> None:
+    signed = {f: value(f, 40 if "height" in f else 5) for f in REQUIRED_FIELDS if f != "quadplex_allowed"}
+    signed["quadplex_allowed"] = value("quadplex_allowed", True)
+    zones = {"R5": signed}
+    assert CITY in diff_of([place(zones=zones)], [place(defaults=FRONT, zones=zones)]).one_way
+    got = diff_of([place(zones=zones)], [place(defaults=UNSIGNED, zones=zones)])
+    assert not got.one_way and "trusted to" in got.both_ways[CITY]
 
 
 def test_a_change_of_citation_alone_is_no_loosening_on_a_declared_field_and_both_ways_elsewhere() -> None:
@@ -309,6 +319,7 @@ def test_the_outputs_say_how_many_were_left_out_and_why(tmp_path: Path) -> None:
 @pytest.mark.parametrize("declared", [False, True])
 @pytest.mark.parametrize("change, code", [
     ({"reasons": "FIRE COURT"}, 0),  # the new rule shows in the working: what the edit was for
+    ({"triage": "yellow"}, 0),  # the as-signed answer, which an unsigned value moves on its own
     ({"triage": "red", "if_signed": "red"}, 0),  # a RED made redder
     ({"colour": "yellow"}, 2),  # the direction was wrong
     ({"if_signed": "green"}, 2),

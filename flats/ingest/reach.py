@@ -131,6 +131,9 @@ VERDICT_COLUMNS = ("colour", "triage", "if_signed")
 GREEN_GUARD = "green_guard"
 #: The control lots drawn from those a one-way edit left out: ``check`` judges them on their answer alone.
 ONE_WAY_FILE = "control_oneway.txt"
+#: The answers a lot left out as one-way may not better. Not ``triage``: it reads the rules as signed
+#: today, so signing or adding a value moves it with the colour unchanged.
+ONE_WAY_COLUMNS = ("colour", "if_signed")
 #: Every YELLOW lot is screened too when the screen's code changed, not only its rules (:func:`code_changed`).
 YELLOW_GUARD = "yellow_guard"
 #: With a hand-declared reach nothing but the sample checks it: twice the sample.
@@ -1572,7 +1575,7 @@ def check(scope_dir: Path, base: Path, partial: Path) -> dict[str, Any]:
         if cols:
             moves.append({"TLID": key[0], "design": key[1], "columns": " ".join(cols),
                           "before": str(left[key].get("colour")), "after": str(right[key].get("colour")),
-                          "answer": oneway.loosened(left[key], right[key], VERDICT_COLUMNS) if key[0] in one_way
+                          "answer": oneway.loosened(left[key], right[key], ONE_WAY_COLUMNS) if key[0] in one_way
                           else bool(set(cols) & set(VERDICT_COLUMNS)),
                           **({"one_way": True} if key[0] in one_way else {})})
     unscreened = sorted(control - ran)

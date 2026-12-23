@@ -21,10 +21,12 @@ is reached, as before:
   tightens one field and touches a second, undeclared one is both ways, a
   change of citation text on an undeclared field included: a RED's row prints
   its citations;
-* the group's values are the same, or each value in force before and after is
-  plain (no variant, band, gate, exemption, preemption or footnote cap) and
-  signed. A variant's answer depends on the lot, and an unsigned value stops
-  its whole zone binding, which turns REDs into YELLOWs;
+* the group's values are the same, or each value stated before and after is
+  plain (no variant, band, gate, exemption, preemption or footnote cap): a
+  variant's answer depends on the lot;
+* the zone's rules bind as before: signed on both sides, or unsigned on both.
+  The colour reads every value as if signed, but an unsigned value in a signed
+  zone takes its as-signed answer away, which some searches start from;
 * the group tightens.
 
 **A place-wide edit** must be one-way in every zone of the place and of the
@@ -174,8 +176,8 @@ def lapsed(sources: Mapping[str, str], groups: Iterable[Group] = GROUPS) -> dict
 #: Run by :data:`flats.ingest.reach.PROBE` once the rules are loaded: ``dump``, ``h``, ``out``,
 #: ``layers`` and ``quadfit`` are its own. Per place, a hash of all but the declared fields
 #: (``rest``) and which fields of a place name another; per zone, the same hash over everything
-#: the zone resolves from, and what each group comes to (``v``, None where a value is not plain
-#: and signed) with a hash of the raw values (``h``). ``fields`` hashes each undeclared field, to
+#: the zone resolves from, how its rules bind (``verdict``), and what each group comes to (``v``,
+#: None where a value is not plain) with a hash of the raw values (``h``). ``fields`` hashes each undeclared field, to
 #: name what changed.
 PROBE = r'''
 def one_way(groups, ledger):
@@ -194,7 +196,7 @@ def one_way(groups, ledger):
         return h([dump(body), rest_of(block.values)])
     def plain(value, layer, where):
         bare = Value(**{k: getattr(value, k) for k in TEXT})
-        return (value.value is not None and value.trusted and dump(bare) == dump(value)
+        return (value.value is not None and dump(bare) == dump(value)
                 and not caps.caps_for(layer, where).get(value.name))
     rests = {lid: layer_rest(layer) for lid, layer in layers.items()}
     def state(stack):
@@ -234,7 +236,7 @@ def one_way(groups, ledger):
             blocks, problem = rules.zone_chain(lid, z)
             zones[z] = {"rest": h([base, problem, [[o.layer, b.zone, block_rest(b)] for o, b in blocks]]),
                         "groups": state(above + [(o.layer, b.zone, b.values) for o, b in blocks]),
-                        "fields": own(layer.zones[z].values)}
+                        "verdict": str(rules.resolve(lid, z).verdict.value), "fields": own(layer.zones[z].values)}
         out["layers"][lid]["one_way"] = {
             "rest": rests[lid], "zones": zones, "fields": own(layer.defaults),
             "named": {o: sorted(p) for o, p in found.items() if o != lid}}
@@ -273,6 +275,8 @@ class Judge:
         """Why a group of zone ``z`` may loosen, or None when every group is unchanged or only tightens."""
         a, b = before["groups"], after["groups"]
         by_name = {g.name: g for g in self.active}
+        if before.get("verdict") != after.get("verdict") and any(x["h"] != b.get(n, {}).get("h") for n, x in a.items()):
+            return f"the rules of {z} go from {before.get('verdict')} to {after.get('verdict')}"
         for name in sorted(set(a) | set(b)):
             x, y = a.get(name), b.get(name)
             if x is None or y is None:
@@ -283,7 +287,7 @@ class Judge:
             if group is None:
                 return f"the declaration for {name} is not in use"
             if x["v"] is None or y["v"] is None:
-                return f"{name} in {z}: a value with conditions, or not signed"
+                return f"{name} in {z}: a value with conditions"
             was, now = ({f: v.get(f, ABSENT) for f in group.fields} for v in (x["v"], y["v"]))
             if not group.tightens(was, now):
                 return f"{name} in {z} goes from {list(was.values())} to {list(now.values())}, which can loosen it"
@@ -423,7 +427,7 @@ _RANK = {"green": 0, "yellow": 1, "unknown": 2, "red": 3}
 
 
 def loosened(before: Mapping[str, Any], after: Mapping[str, Any], columns: Iterable[str]) -> bool:
-    """Whether a lot left out as one-way answered better, on any answer column, once screened."""
+    """Whether a lot left out as one-way answered better on one of ``columns`` once screened."""
     def rank(row: Mapping[str, Any], c: str) -> int:
         return _RANK.get(str(row.get(c)).lower(), 2)
 
