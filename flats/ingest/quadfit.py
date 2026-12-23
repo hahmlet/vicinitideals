@@ -73,7 +73,7 @@ from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any
 
-from flats.designs.model import Design, Plat, StairRoom
+from flats.designs.model import Design, Orientation, Plat, StairRoom
 from flats.encode.port_quadfit import COUNTY, layer_id_for
 from flats.fit import building_line, easement, finer, kept_plan
 from flats.fit.angles import DEFAULT_STEP_DEG, angles_for, normalize
@@ -102,7 +102,7 @@ from flats.fit.frontage import (
 )
 from flats.fit.outdoor import largest_square, open_ground
 from flats.fit.raster import GRID_FT
-from flats.fit.rectangle import Fit, Fitter
+from flats.fit.rectangle import Fit, Fitter, only_orientation
 from flats.fit.searches import Searches
 from flats.fit.slope import ONE_M, TEN_M, load_rules as slope_rules
 from flats.geom.alley import (
@@ -153,8 +153,8 @@ from flats.geom.corner import (
     through_plans,
     two_streets,
 )
-from flats.geom import corner_radius, dedication, row_width
-from flats.geom import private_street
+from flats.geom import any_front_width, corner_radius, dedication, row_width
+from flats.geom import private_street, shared_court
 from flats.geom import springwater
 from flats.geom import pdx_plan_parking
 from flats.geom import pdx_plan_rules
@@ -264,11 +264,15 @@ from flats.ingest.flatter import (
     flatter_checked,
 )
 from flats.ingest import (
+    all_holds,
     cap_layouts,
     court_spot,
     door_spot,
+    drive_elsewhere,
     each_reading,
     front_max_place,
+    held_plan,
+    hose_yard,
     load_rows,
     passing_plan,
     pdx_behind,
@@ -278,6 +282,7 @@ from flats.ingest import (
     strip_lines,
 )
 from flats.ingest.normalize import zone_for
+from flats.ingest.shared_court import with_ruled_out
 from flats.ingest.turned import turned_checked
 from flats.ingest.wall_openings import wall_opening_gap, wall_openings_checked
 from flats.rules.conditions import (
@@ -697,17 +702,56 @@ def _rectangle_width(
         return None
     if lot_widths(row)[0] is not None or observed.get("pdx_flag_lot") is not False:
         return None
-    home = layers.get(layer_id)
+    setbacks = _front_setbacks(row, layers)
+    if setbacks is None:
+        return None
+    return width_rectangle.rectangle_bounds(
+        layer_id, screened_zone(row, layers), lot_geom, edges.edges, setbacks
+    )
+
+
+def _front_setbacks(row: Mapping[str, Any], layers: Mapping[str, Layer]) -> list[float] | None:
+    """Every front setback the lot's zone block states, the base figure and
+    each variant's; None where one is not a number or none is stated."""
+    home = layers.get(_layer_id(row))
     block = home.zones.get(screened_zone(row, layers)) if home is not None else None
     front = block.values.get("setback_front_ft") if block is not None else None
     if front is None:
         return None
     figures = [front.value, *(v.value for v in front.variants)]
     setbacks = [float(f) for f in figures if isinstance(f, (int, float)) and not isinstance(f, bool)]
-    if len(setbacks) != len(figures):
-        return None
-    return width_rectangle.rectangle_bounds(
-        layer_id, screened_zone(row, layers), lot_geom, edges.edges, setbacks
+    return setbacks if len(setbacks) == len(figures) else None
+
+
+def _width_bounds(
+    row: Mapping[str, Any],
+    layers: Mapping[str, Layer] | None,
+    lot_geom: Any,
+    edges: LotEdges | None,
+    observed: Mapping[str, bool],
+) -> tuple[tuple[float, float] | None, tuple[float, float] | None]:
+    """``(lot_width_bounds, avg_lot_width_bounds)``: s4's bounds, else the
+    rectangle's, and where s4 took no width the least of either raised to the
+    narrowest the place's own measure gives from every street line taken as the
+    front (:mod:`flats.geom.any_front_width`; FOLLOWUPS 328)."""
+    width, avg, _ = lot_dim_bounds(row)
+    width = width or _rectangle_width(row, layers, lot_geom, edges, observed)
+    rows = zip(("lot_width_ft", "avg_lot_width_ft"), lot_widths(row))
+    unmeasured = [name for name, taken in rows if taken is None]
+    least: Mapping[str, float] = {}
+    if layers is not None and edges is not None and unmeasured:
+        least = any_front_width.least_widths(
+            _layer_id(row),
+            screened_zone(row, layers),
+            lot_geom,
+            edges.edges,
+            _front_setbacks(row, layers) or (),
+            observed,
+            unmeasured,
+        )
+    return (
+        any_front_width.raised(width, least.get("lot_width_ft")),
+        any_front_width.raised(avg, least.get("avg_lot_width_ft")),
     )
 
 
@@ -1113,7 +1157,8 @@ def observed_facts(
       the street frontage as a third test where the definition turns on it.
     * ``pdx_shared_court_front`` -- Portland's R20 to R2.5, RM1 to RM4, RX
       and CI1 lots only (:data:`SHARED_COURT_ZONES`): False where no street
-      line of the lot is one only a private road or drive makes, never True
+      line of the lot is one only a private road or drive makes, or the
+      bridge ruled the private way out as a court on its front, never True
       (:func:`observed_shared_court_front`). Only with edges.
     * a fact the lot's own map code settles -- an alias ruling's
       ``observes`` (Fairview's ``FLX`` is the VC flex area, so
@@ -2068,6 +2113,11 @@ class QuadfitLot:
     #: The applicant chooses between the two readings (``private_drives.
     #: access_choice``), so :func:`screen_lot` keeps the better.
     second_better: bool = False
+    #: Set only on the further screens of a lot held on its drive's spot:
+    #: the plan is stood where its drive clears (:class:`flats.ingest.
+    #: drive_elsewhere.DriveTry`, FOLLOWUPS 318). None on every row's own lot
+    #: and on every answer kept.
+    drive_try: drive_elsewhere.DriveTry | None = dataclasses.field(default=None, compare=False, repr=False)
     #: The one reading of the lot's lines and its driveway's street to screen
     #: it on; None screens every one and keeps the worse
     #: (:func:`flats.ingest.each_reading.checked`).
@@ -2142,6 +2192,12 @@ class QuadfitLot:
     #: measured. A mark for the bound (:func:`marks_checked`), read nowhere
     #: else.
     road_jogs: int = 0
+    #: Whether the hose's searches (:func:`fire_checked`) pass over a placement
+    #: whose court only the full width of a silent code's front yard holds
+    #: (:data:`BEHIND_FRONT`). Off on the second look
+    #: :func:`foundation_checked` takes at a plan that went RED after one was
+    #: passed over (:mod:`flats.ingest.hose_yard`, FOLLOWUPS 329).
+    hose_full_width: bool = True
     #: What the lot's shape says about the flag-lot fact its city's entry in
     #: ``flats/config/flag_lot.yaml`` names (:func:`flats.geom.flag_lot.shape_record`):
     #: the answer's kind, the test that settled it and, where measured, the
@@ -3181,15 +3237,19 @@ def observed_shared_court_front(
     """``{SHARED_COURT_FACT: False}`` on a Portland lot of the listed zones
     none of whose street lines s4 drew from a private road or an unnamed
     drive (``street_kind_json`` ``drive``, ``drive_on_lot``,
-    ``drive_off_lot``: RLIS TYPE 1700 / 1800), else nothing.
+    ``drive_off_lot``: RLIS TYPE 1700 / 1800), or whose private lines the
+    bridge ruled out (:data:`flats.geom.shared_court.ROW_KEY`, FOLLOWUPS
+    326), else nothing.
 
     A shared court in private ownership is a private way, so a lot that
-    touches none is not on one. A lot that touches one may be: its front lot
-    line (33.910.030, the shortest street line on a corner, both on a
-    through lot) could lie on the court, and telling a shared court from
-    another private drive is a reading of the paving no layer holds, so the
-    fact is left unanswered and the lot held out of GREEN by name. Never
-    True. A shared court dedicated as a PUBLIC street is not seen (no layer
+    touches none is not on one. A lot that touches one is ruled out two
+    ways: no land division since shared courts were written into the code
+    reaches the way (a court lies in a tract, and a land division makes a
+    tract), or the lot is a plain corner whose front lot line (33.910.030,
+    the shortest street line) is its public street. A lot neither reaches,
+    and a row the bridge did not read, is left unanswered and held out of
+    GREEN by name: telling a court from another private drive is a reading
+    of the paving no layer holds. Never True. A shared court dedicated as a PUBLIC street is not seen (no layer
     marks one); that reading rests on the rule's own purpose, courtyard
     housing in a project's own tract (33.110.263.A). A row with no kinds is
     read as s4 read it, with no drive, as :func:`drive_reading` reads it
@@ -3198,7 +3258,8 @@ def observed_shared_court_front(
     if layer_id != SHARED_COURT_LAYER or str(zone) not in SHARED_COURT_ZONES:
         return {}
     if any(k in DRIVE_STREET_KINDS for k in _street_kinds(row) or []):
-        return {}
+        if row.get(shared_court.ROW_KEY) not in shared_court.RULED_OUT:
+            return {}
     return {SHARED_COURT_FACT: False}
 
 
@@ -3638,15 +3699,16 @@ def lot_from_row(
         if raw_edges
         else {}
     )
+    width_bounds, avg_width_bounds = _width_bounds(row, layers, lot_geom, edges, observed)
     facts = LotFacts(
         lot_sqft=_finite(row.get("area_sqft")) or 0.0,
         frontage_ft=frontage if frontage is not None else 0.0,
         lot_width_ft=lot_widths(row)[0],
         avg_lot_width_ft=lot_widths(row)[1],
         lot_depth_ft=_finite(row.get("lot_depth_ft")),
-        lot_width_bounds=lot_dim_bounds(row)[0] or _rectangle_width(row, layers, lot_geom, edges, observed),
+        lot_width_bounds=width_bounds,
         lot_width_cap_ft=_rectangle_cap(row, layers, lot_geom, edges, observed),
-        avg_lot_width_bounds=lot_dim_bounds(row)[1],
+        avg_lot_width_bounds=avg_width_bounds,
         lot_depth_bounds=lot_dim_bounds(row)[2],
         geometry=tier,
         geometry_why=row["tier_why"]
@@ -4333,7 +4395,9 @@ def _building_line_tol(s: "Screened") -> float:
     return COURT_BUILDING_LINE_SLIVER_FT
 
 
-def court_in_front_yard(s: "Screened", drawing: Mapping[str, Any] | None = None) -> bool:
+def court_in_front_yard(
+    s: "Screened", drawing: Mapping[str, Any] | None = None, *, full_width: bool = True
+) -> bool:
     """Whether ``drawing`` (``s``'s own where omitted) stands its parking
     court between its building and one of :func:`court_yard_lines`, or in
     front of the building line of one of :func:`court_behind_lines`
@@ -4342,7 +4406,8 @@ def court_in_front_yard(s: "Screened", drawing: Mapping[str, Any] | None = None)
     move-read's 1S2E17BD08000, whose court behind a zero-setback building
     ran to 0.1 ft of the front lot line). False where nothing fitting is
     drawn, or no court: a fit that fell short shows its shortfall, not a
-    place the court would stand."""
+    place the court would stand. ``full_width`` off leaves out a silent code's
+    front yard read across the whole lot (:data:`BEHIND_FRONT`)."""
     from shapely.geometry import Polygon
 
     from flats.fit.draw import court_between
@@ -4356,7 +4421,8 @@ def court_in_front_yard(s: "Screened", drawing: Mapping[str, Any] | None = None)
     building, parked = Polygon(ring), Polygon(court)
     if court_in_street_setback(s, parked):
         return True
-    behind = court_behind_lines(s)
+    silent = s.rules.get(PARKING_BEHIND_STREET) == BEHIND_FRONT
+    behind = () if silent and not full_width else court_behind_lines(s)
     if court_between(building, parked, behind, building_line=True):
         return True
     if building_line.court_ahead(
@@ -6043,6 +6109,15 @@ class Screened:
     #: where it did not. A plan that draws it is drawn whole, whatever court
     #: its fit was found on (:func:`_court_stood`).
     cap_court: Any = None
+    #: Whether the hose's search passed over a placement it reaches because a
+    #: silent code's front yard, read across the whole lot, holds its court
+    #: (:mod:`flats.ingest.hose_yard`). A plan that ends RED is then read again
+    #: with that placement allowed, held YELLOW for its court.
+    hose_passed_over: bool = False
+    #: Whether :func:`drive_spot_checked` held this plan, or the first plan
+    #: :func:`foundation_checked` was handed: what
+    #: :func:`flats.ingest.drive_elsewhere.replaced` looks for.
+    drive_held: bool = False
     #: Whether something shows this plan's lot cannot meet the maximum front
     #: setback (:func:`_front_max_proven`); :func:`front_max_held` reads it
     #: last, and a settled miss without it is one drawing's alone.
@@ -7746,11 +7821,7 @@ def _aisle_on(
                 refit_on(fitter.only((bearing,)), False), offered, reading,
                 angles=(bearing,), face_street=False,
             )
-            # Where the map shows them alike, the one that counts under the cap
-            # goes before the one a look over it.
-            if turned is not None and (_shown(turned), _over_cap(turned.signed)) < (
-                _shown(chosen), _over_cap(chosen.signed)
-            ):
+            if turned is not None and _shown(turned) < _shown(chosen):
                 chosen = turned
         chosen = cap_deferred(chosen, policy=policy, relief=relief)
     return chosen, whole
@@ -8833,6 +8904,18 @@ def _front_drives(s: Screened, lot: QuadfitLot, plan: Mapping[str, Any]) -> tupl
     return corridors(plan, lot.lot_geom, angle_deg=s.fit.angle_deg, **_drive_lines(s, lot))
 
 
+def drive_needs_route(s: Screened, lot: QuadfitLot) -> bool:
+    """Whether ``s``'s drive has to be routed over the lot: its way in is not
+    drawn, and no straight run of it meets a street line across its width
+    (:func:`flats.fit.front_drive.straight`)."""
+    from flats.fit.front_drive import straight
+
+    plan = s.drawing or {}
+    if plan.get(side_drive.KEY) or not plan.get("fits"):
+        return False
+    return not straight(plan, lot.lot_geom, angle_deg=s.fit.angle_deg, **_drive_lines(s, lot))
+
+
 def _drive_lines(s: Screened, lot: QuadfitLot) -> dict[str, Any]:
     """What :func:`flats.fit.front_drive.corridors` reads of the lot: all
     its classified lines, the ones a car may come in from (street lines,
@@ -8942,8 +9025,9 @@ def drive_spot_checked(s: Screened, lot: QuadfitLot) -> Screened:
     DRIVEWAY_SPACING_UNREAD, never RED on this alone, never moved toward
     GREEN. No mirrored plan is tried here (the searches that stand a plan
     elsewhere run this pass on each spot they try); YELLOW is the cautious
-    answer. A lot whose reading does not clear, or not shown GREEN, is not
-    asked."""
+    answer, and :mod:`flats.ingest.drive_elsewhere` looks for another plan
+    once the whole screen is done. A lot whose reading does not clear, or not
+    shown GREEN, is not asked."""
     if not _shown_green(s) or not driveway_spacing.spot_asked(tuple(lot.driveway_spacing_at or ())):
         return s
     off = drive_spot_missed(s, lot)
@@ -8969,26 +9053,31 @@ def drive_spot_checked(s: Screened, lot: QuadfitLot) -> Screened:
         flags = x.flags if any(f.code == flag.code for f in x.flags) else (*x.flags, flag)
         return dataclasses.replace(x, triage=triage, reasons=reasons, flags=flags)
 
-    return dataclasses.replace(s, screening=ask(s.screening), signed=ask(s.signed))
+    return dataclasses.replace(s, screening=ask(s.screening), signed=ask(s.signed), drive_held=True)
 
 
-def drive_spot_missed(s: Screened, lot: QuadfitLot) -> tuple[str, ...]:
+def drive_spot_missed(
+    s: Screened, lot: QuadfitLot, lets: Callable[[Any], bool] | None = None
+) -> tuple[str, ...]:
     """Why no drive of ``s``'s plan stands where ``lot``'s driveway spacing
     clears (:func:`drive_spot_checked`), in words; empty where one does.
+    ``lets`` is asked of each place a drive meets a street line too: False
+    where the code sends the drive to another street
+    (:func:`flats.ingest.drive_elsewhere.street_lets`).
 
     The drive the row shows must stand as well as the one the checks read:
     where the planted strip's drive was routed over the lot
     (:data:`STRIP_ROUTE_KEY`), :func:`shown_drawing` puts that route in the
     drive's place, and it may meet the street somewhere else (FOLLOWUPS
     318)."""
-    off = _drive_spot_missed_on(s, lot, s.drawing)
+    off = _drive_spot_missed_on(s, lot, s.drawing, lets)
     if not off and s.drawing and STRIP_ROUTE_KEY in s.drawing:
-        off = _drive_spot_missed_on(s, lot, shown_drawing(s.drawing))
+        off = _drive_spot_missed_on(s, lot, shown_drawing(s.drawing), lets)
     return off
 
 
 def _drive_spot_missed_on(
-    s: Screened, lot: QuadfitLot, plan: Mapping[str, Any] | None
+    s: Screened, lot: QuadfitLot, plan: Mapping[str, Any] | None, lets: Callable[[Any], bool] | None
 ) -> tuple[str, ...]:
     """:func:`drive_spot_missed` of one drawing."""
     import shapely
@@ -9026,6 +9115,9 @@ def _drive_spot_missed_on(
             missed: list[str] = []
             for part in parts:
                 got = driveway_spacing.span_clear(each, part, wide)
+                if lets is not None and not lets(part):
+                    missed.append("a drive meets a street the code does not send it to")
+                    continue
                 if got is True or (got is None and whole_clear):
                     continue
                 front = driveway_spacing.frontage_of(each, part)
@@ -9628,61 +9720,116 @@ DRIVEWAY_LOT_LINE_FLAG = "ACCESS-DRIVEWAY-LOT-LINE"
 DRIVEWAY_GAP_TOL_FT = 0.1
 
 
+def _run_out(s: Screened, plan: Mapping[str, Any], *, route: bool) -> tuple[Any, ...]:
+    """The drive ``plan`` runs from its parking to a street over ``s``'s lot,
+    each way it could run (FOLLOWUPS 340): the one drawn, where the drawing
+    holds one of its own (the planted strip's, :data:`STRIP_ROUTE_KEY`; a side
+    street's, :data:`flats.ingest.side_drive.KEY`); else the lane run straight
+    on (:func:`flats.fit.front_drive.straight`; with no lane, each drive's
+    width of the court's band); else, asked with ``route`` (a raster, too slow
+    to ask of every placement listed), the one :func:`_front_drives` routes.
+    Empty where none of those reaches a street: nothing to measure here
+    (:func:`drive_street_checked` reads that)."""
+    from flats.fit.front_drive import reaching, straight
+
+    held = plan.get(STRIP_ROUTE_KEY) or {}
+    own = _ring_poly(held.get("drive")) if held.get("building") == plan.get("building") else None
+    if own is None:
+        own = _ring_poly(plan.get(side_drive.KEY))
+    if own is not None:
+        return (own,)
+    how = _drive_lines(s, s.lot)
+    angle = None if s.fit is None else s.fit.angle_deg
+    runs = straight(plan, s.lot.lot_geom, angle_deg=angle, one_drive=True, **how)
+    return runs or (reaching(plan, s.lot.lot_geom, angle_deg=angle, **how) if route else ())
+
+
 def _driveway_measured(
-    s: Screened, plan: Mapping[str, Any] | None
+    s: Screened, plan: Mapping[str, Any] | None, *, route: bool = False
 ) -> tuple[Any, Any, float | None] | None:
-    """``(place, gap, reach)`` for the drive lane ``plan`` draws on ``s``'s
-    lot (:func:`flats.geom.driveway_lot_line.measure`), ``reach`` the slide's
-    and None where no side setback is stated to slide to; None where no
-    floor reaches the lot, nothing fitting is drawn, or the lot has no line
-    to keep the drive off."""
+    """``(place, gap, reach)`` for the drive ``plan`` draws on ``s``'s lot,
+    the lane beside the building (:func:`flats.geom.driveway_lot_line.
+    measure`) and its run out to the street (:func:`_run_out`, the best of the
+    ways it could run): the code keeps the driveway off the line, not the part
+    of it beside the building (FOLLOWUPS 340, 32E08AB02201: the lane 5 ft off,
+    the same drive 3.4 ft off where it meets the street). ``reach`` is the
+    slide's, read of the lane, and None where no side setback is stated to
+    slide to; where only the run out falls short it is the figure itself: the
+    plan may be slid or turned until it clears, and is never RED for it.
+    None where no floor reaches the lot, nothing fitting is drawn, or the lot
+    has no line to keep the drive off."""
     if not plan or not plan.get("fits"):
         return None
     place = driveway_lot_line.place_for(s.lot.layer_id, s.lot.zone)
-    if place is None:
-        return None
     edges = s.lot.edges
-    lane_ring, building_ring = plan.get("lane"), plan.get("building")
-    if edges is None or not lane_ring or len(lane_ring) < 4 or not building_ring or len(building_ring) < 4:
+    building = _ring_poly(plan.get("building"))
+    if place is None or edges is None or building is None:
         return None
-    from shapely.geometry import Polygon
-
-    def shape(ring: Any) -> Any:
-        got = Polygon(ring)
-        return got if got.is_valid else got.buffer(0)
-
-    court_ring = plan.get("court")
-    court = shape(court_ring) if court_ring and len(court_ring) >= 4 else None
+    lane, court = _ring_poly(plan.get("lane")), _ring_poly(plan.get("court"))
+    most = place.figures_ft[-1]
     side = s.rules.get("setback_side_ft")
     side_ft = float(side) if isinstance(side, (int, float)) and not isinstance(side, bool) else None
-    court_clear = (
-        lot_line_buffer_ft(s.rules)
-        if side_yard_mode(s.rules) == "lane_and_court" or side_ft is None
-        else side_ft
-    )
-    gap = driveway_lot_line.measure(
-        edges,
-        shape(lane_ring),
-        shape(building_ring),
-        court,
-        building_clear_ft=side_ft if side_ft is not None else 0.0,
-        court_clear_ft=court_clear,
-        lines_of=place.lines,
-    )
-    if gap is None:
-        return None
-    return place, gap, gap.reach_ft if side_ft is not None else None
+    gap, reach = None, None
+    if lane is not None:
+        court_clear = (
+            lot_line_buffer_ft(s.rules)
+            if side_yard_mode(s.rules) == "lane_and_court" or side_ft is None
+            else side_ft
+        )
+        gap = driveway_lot_line.measure(
+            edges,
+            lane,
+            building,
+            court,
+            building_clear_ft=side_ft if side_ft is not None else 0.0,
+            court_clear_ft=court_clear,
+            lines_of=place.lines,
+        )
+        if gap is None:
+            return None
+        reach = gap.reach_ft if side_ft is not None else None
+        if gap.drawn_ft + DRIVEWAY_GAP_TOL_FT < most and not route:
+            return place, gap, reach
+    outs = [d for run in _run_out(s, plan, route=route) if (d := driveway_lot_line.gap_ft(edges, run, place.lines)) is not None]
+    if not outs or (gap is not None and max(outs) >= gap.drawn_ft):
+        return None if gap is None else (place, gap, reach)
+    if gap is None or gap.drawn_ft + DRIVEWAY_GAP_TOL_FT >= most:
+        reach = most
+    return place, driveway_lot_line.Gap(max(outs), None if gap is None else gap.reach_ft), reach
 
 
-def drive_gap_kept(s: Screened, drawn: Mapping[str, Any] | None) -> bool | None:
-    """Whether the lane ``drawn`` draws on ``s``'s lot keeps the larger of
-    the code's figures off the lot lines that are not streets, as drawn; None
-    where no figure reaches the lot or nothing measures it
-    (:func:`_driveway_measured`)."""
-    got = _driveway_measured(s, drawn)
+def drive_gap_kept(s: Screened, drawn: Mapping[str, Any] | None, *, route: bool = False) -> bool | None:
+    """Whether the drive ``drawn`` draws on ``s``'s lot keeps the larger of
+    the code's figures off the lot lines that are not streets, as drawn, all
+    the way to the street; None where no figure reaches the lot or nothing
+    measures it (:func:`_driveway_measured`, ``route`` as there)."""
+    got = _driveway_measured(s, drawn, route=route)
     if got is None:
         return None
     return got[1].drawn_ft + DRIVEWAY_GAP_TOL_FT >= got[0].figures_ft[-1]
+
+
+def _gap_routed(s: Screened, place: Any) -> Screened | None:
+    """``s`` with its drive routed over the lot past this building at
+    ``place``'s larger figure off the lot lines (:func:`flats.fit.front_drive.
+    routed`), where its lane keeps the figure and only its run out to the
+    street does not: the plan stands, and the route is the drive it shows
+    (:data:`STRIP_ROUTE_KEY`), read as such by the checks that follow. None
+    where the lane is the part too near, or no such route keeps the figure."""
+    from flats.fit.front_drive import routed
+
+    plan, most = s.drawing or {}, place.figures_ft[-1]
+    lane = _ring_poly(plan.get("lane"))
+    off = None if lane is None or s.lot.edges is None else driveway_lot_line.gap_ft(s.lot.edges, lane, place.lines)
+    if off is None or off + DRIVEWAY_GAP_TOL_FT < most:
+        return None
+    clear = routed(plan, s.lot.lot_geom, keep_ft=most, **_drive_lines(s, s.lot))
+    ring = _ring_of_shape(clear)
+    if ring is None:
+        return None
+    route = {"building": plan.get("building"), "drive": [list(p) for p in ring]}
+    out = dataclasses.replace(s, drawing={**plan, STRIP_ROUTE_KEY: route})
+    return out if drive_gap_kept(out, out.drawing) else None
 
 
 #: Placements :func:`_stood_nearby` screens the whole way when it looks past
@@ -9777,8 +9924,9 @@ def _stood_nearby(
     if wide and len(found) > STOOD_WIDE_MAX:
         step = (len(found) - 1) / (STOOD_WIDE_MAX - 1)
         found = [found[round(i * step)] for i in range(STOOD_WIDE_MAX)]
+    # A drive that runs to the street only on a route is measured on it now.
     return wall_openings.stood_elsewhere(
-        s, lot, fitter, terrain, lambda at, drawn: True, rules=rules, policy=policy, relief=relief,
+        s, lot, fitter, terrain, lambda at, drawn: drive_gap_kept(at, drawn, route=True) is not False, rules=rules, policy=policy, relief=relief,
         step_deg=step_deg, roads=roads, given=[(at, drawn) for *_, at, drawn in found],
         accept=(lambda b, c: _still_passes(b, c, lot)) if wide else None,
     )
@@ -9797,7 +9945,8 @@ def driveway_lot_line_placed(
     roads: Any,
 ) -> Screened:
     """``s``, or the same plan stood where its drive lane keeps a code's gap
-    from the lot lines that are not streets (bvt-drive-side, after the rel10
+    from the lot lines that are not streets, all the way to the street
+    (FOLLOWUPS 340; bvt-drive-side, after the rel10
     move read: 31 Beaverton greens and 52 yellows went RED on the one drawn
     plan, slid, with no other placement tried).
 
@@ -9811,13 +9960,16 @@ def driveway_lot_line_placed(
     the whole chain again and no worse than ``s`` in anything, replaces it.
     A slide is never credited to a moved plan: the drawing it stands on is
     the one measured. A plan GREEN here or once its fact flags are lowered
-    (:func:`_green_once_bounded`) that keeps the larger figure only slid is
-    drawn slid (FOLLOWUPS 319: 156 GREENs showed a drive nearer the side line
-    than the code allows): the placement nearest the one drawn, at the same
+    (:func:`_green_once_bounded`) that keeps the larger figure only slid, or
+    whose lane keeps it and its run out to the street does not (FOLLOWUPS 340:
+    26 GREENs), is drawn slid (FOLLOWUPS 319: 156 GREENs showed a drive nearer
+    the side line than the code allows): the placement nearest the one drawn, at the same
     angle, whose drawn lane clears it (:func:`_stood_nearby`), marked
     (:attr:`Screened.slid`) so a plan not GREEN there is read again as first
     drawn; where there is none, the nearest at any angle that still passes
-    everything (``wide``). Where there is none of those either it is left as
+    everything (``wide``), else the same plan with its drive routed clear of
+    the line (:func:`_gap_routed`, asked first where the screen routes the
+    drive already). Where there is none of those either it is left as
     it is, and the check at the end holds it YELLOW. Never colours
     anything itself: the check at the end of the chain
     (:func:`driveway_lot_line_checked`) reads whatever plan stands then.
@@ -9827,7 +9979,7 @@ def driveway_lot_line_placed(
         return s
     if s.screening.colour is flag_plan.Colour.red and s.signed.colour is flag_plan.Colour.red:
         return s
-    got = _driveway_measured(s, s.drawing)
+    got = _driveway_measured(s, s.drawing, route=True)
     if got is None:
         return s
     place, gap, reach = got
@@ -9839,6 +9991,9 @@ def driveway_lot_line_placed(
     if best + DRIVEWAY_GAP_TOL_FT >= most:
         if not _STRIP_PLACING.get() or not _green_once_bounded(s):
             return s
+        straight_out = bool(_run_out(s, s.drawing or {}, route=False))
+        if not straight_out and (through := _gap_routed(s, place)) is not None:
+            return dataclasses.replace(through, slid=True)
         near = None
         for wide in (False, True):
             got = _stood_nearby(
@@ -9848,28 +10003,49 @@ def driveway_lot_line_placed(
             near = got or near
             if got is not None and _still_passes(s, got, lot):
                 break
+        else:
+            # No spot whose lane runs straight out keeps it: the drive bent
+            # clear of the line past the plan as it stands.
+            if straight_out and (through := _gap_routed(s, place)) is not None:
+                return dataclasses.replace(through, slid=True)
         return s if near is None else dataclasses.replace(near, slid=True)
     from flats.ingest.wall_openings import stood_elsewhere
 
-    for floor in floors:
+    lane_only = False
 
-        def keep(at: Screened, drawn: dict[str, Any], floor: float = floor) -> bool:
-            there = _driveway_measured(at, drawn)
-            return there is not None and there[1].drawn_ft + DRIVEWAY_GAP_TOL_FT >= floor
+    def keep(at: Screened, drawn: dict[str, Any], floor: float, out: bool) -> bool:
+        nonlocal lane_only
+        there = _driveway_measured(at, drawn, route=out)
+        if there is None:
+            return False
+        if out and there[1].drawn_ft + DRIVEWAY_GAP_TOL_FT >= floor:
+            return True
+        lane = _ring_poly(drawn.get("lane"))
+        off = None if lane is None else driveway_lot_line.gap_ft(at.lot.edges, lane, place.lines)
+        beside = off is not None and off + DRIVEWAY_GAP_TOL_FT >= floor
+        lane_only = lane_only or beside
+        return beside and not out
 
-        moved = stood_elsewhere(
-            s, lot, fitter, terrain, keep, rules=rules, policy=policy, relief=relief,
-            step_deg=step_deg, roads=roads,
-        )
-        if moved is not None:
-            return moved
+    # The whole drive first. Then, where a miss is RED and only the run out to
+    # the street kept a spot from being taken, the lane alone: that spot is
+    # one to ask about, never a plan that fails (FOLLOWUPS 340).
+    for out in (True, False):
+        if not out and not (lane_only and place.miss == "red"):
+            break
+        for floor in floors:
+            moved = stood_elsewhere(
+                s, lot, fitter, terrain, functools.partial(keep, floor=floor, out=out), rules=rules,
+                policy=policy, relief=relief, step_deg=step_deg, roads=roads,
+            )
+            if moved is not None:
+                return moved
     return s
 
 
 def driveway_lot_line_checked(s: Screened, policy: SlackPolicy | None = None) -> Screened:
-    """``s`` measured against a code's floor on the gap between the drive
-    lane and the lot lines that are not streets (FOLLOWUPS 201 add-on G,
-    ``flats/config/driveway_lot_line.yaml``).
+    """``s`` measured against a code's floor on the gap between the drive,
+    from its parking to the street, and the lot lines that are not streets
+    (FOLLOWUPS 201 add-on G and 340, ``flats/config/driveway_lot_line.yaml``).
 
     Beaverton BDC Table 60.05.60.2 S12: "driveways may be located as close as
     3 or 6 feet from property lines depending on sidewalk type classified by
@@ -9902,7 +10078,7 @@ def driveway_lot_line_checked(s: Screened, policy: SlackPolicy | None = None) ->
     plan = s.drawing
     if not plan or not plan.get("fits") or s.signed.triage is Triage.red and s.screening.triage is Triage.red:
         return s
-    got = _driveway_measured(s, plan)
+    got = _driveway_measured(s, plan, route=True)
     if got is None:
         return s
     place, gap, reach = got
@@ -9921,7 +10097,7 @@ def driveway_lot_line_checked(s: Screened, policy: SlackPolicy | None = None) ->
         best = gap.drawn_ft
     tight = 0.0 if policy is None else policy.tolerance_for("fit_ft", s.lot.layer_id)
     said = (
-        f"drive lane drawn {gap.drawn_ft:.1f} ft from a lot line"
+        f"drive drawn {gap.drawn_ft:.1f} ft from a lot line"
         + (
             ", and no placement that draws it further off passes every other check"
             if undrawn
@@ -10740,7 +10916,38 @@ def screen_lot(
 
     if _COURT_SETBACK.get() is not None:
         return once(designs)
-    settled = [front_max_held(planner_tie_noted(lot, s)) for s in court_setback_settled(lot, designs, once)]
+    got = court_setback_settled(lot, designs, once)
+    # A plan held on the spot its drive was drawn at: the whole of that once
+    # more with the plan stood where the drive clears, kept only where every
+    # check passes (FOLLOWUPS 318).
+    by = drive_elsewhere.DriveTry(
+        missed=drive_spot_missed, ranks=street_line_ranks, doors=_doors_clear, routed=drive_needs_route,
+    )
+
+    def again(here: QuadfitLot, design: Design) -> Screened | None:
+        found = screen_lot(
+            here, [design], rules=rules, policy=policy, relief=relief, step_deg=step_deg, roads=roads,
+            terrain=terrain,
+        )
+        return next((s for s in found if s.design.key == design.key), None)
+
+    got = drive_elsewhere.replaced(
+        lot, got, by=by, run=again, fronts=lambda s: _fronts_on_offer(lot, s), fronting=_front_taken,
+    )
+    # And a plan held on two or more readings of its spot at once: the same,
+    # each spot asked for all of them together (FOLLOWUPS 325).
+    got = drive_elsewhere.replaced(
+        lot, got,
+        by=dataclasses.replace(
+            by,
+            every=lambda s, here: _spot_holds_clear(s, here, policy=policy, relief=relief),
+            end=lambda s, here: all_holds.end_clear(_end_read(s, here, roads, policy=policy, relief=relief)),
+        ),
+        run=again, fronts=lambda s: _fronts_on_offer(lot, s),
+        fronting=lambda way: only_orientation(way) if isinstance(way, Orientation) else _front_taken(way),
+        search=all_holds.SEARCH,
+    )
+    settled = [front_max_held(planner_tie_noted(lot, s)) for s in got]
 
     def alone(here: QuadfitLot, design: Design, yards: Mapping[str, float] | None = None) -> Screened:
         (one,) = screen_lot(
@@ -10769,6 +10976,79 @@ def screen_lot(
         rank_unknown=_rank_unknown, boundable=_BOUNDABLE,
         yards=lambda s: setback_doubts(s.rules), yards_held=_single_house_held,
     ))
+
+
+def _spot_holds_clear(s: Screened, lot: QuadfitLot, *, policy: SlackPolicy, relief: ReliefPolicy) -> bool:
+    """Whether ``s``, a plan drawn at another spot and not screened there yet,
+    clears there what is read off the drawing: its court, doors and court's
+    end (:func:`flats.ingest.all_holds.spot_clear`), a buffer owed along a lot
+    line, the maximum front setback and the setback the code bars a drive
+    through."""
+    if not all_holds.spot_clear(s) or lot_line_buffer.stands_in(s, lot):
+        return False
+    if s.facts is not None and s.rules.get("setback_front_max_ft") is not None:
+        if not _front_max_clear(_front_max_screened(s, policy=policy, relief=relief)):
+            return False
+    read = drive_setback_checked(s, policy=policy, relief=relief)
+    return screen_mod.DRIVE_SETBACK_CHECK not in read.signed.unchecked
+
+
+def _end_read(s: Screened, lot: QuadfitLot, roads: Any, *, policy: SlackPolicy, relief: ReliefPolicy) -> Screened:
+    """``s``, a plan screened at another spot, as the checks at the end of
+    :func:`_screen_lot_once` that read a drawing leave it. The whole screen
+    asks them all again of the plan it keeps: this only passes a spot over."""
+    s = moved_checked(s, None, policy=policy, relief=relief)
+    s = kept_checked(s, lot, policy=policy, relief=relief)
+    s = side_max_checked(s, policy=policy, relief=relief)
+    s = drive_setback_checked(s, policy=policy, relief=relief)
+    s = strip_drive_checked(s, lot, policy)
+    s = rear_court_checked(s, policy=policy, relief=relief)
+    s = court_yard_checked(s, policy=policy, relief=relief)
+    s = alley_court_checked(s, policy=policy, relief=relief)
+    s = drive_throat_checked(s, policy=policy, relief=relief)
+    s = sight_driveway_checked(s, lot, roads, policy=policy, relief=relief)
+    s = sight_corner_court_checked(s, lot, policy=policy, relief=relief)
+    s = entrance_drawn_checked(s, policy=policy, relief=relief)
+    s = doors_vehicle_checked(s, policy=policy, relief=relief)
+    s = plan_on_carve_checked(plan_on_lot_checked(s, lot), lot)
+    s = plan_parking_checked(s, lot)
+    s = lot_line_buffer.checked(s, lot)
+    s = plan_clearances.entrance_walkway_checked(plan_clearances.alley_centreline_checked(s, lot), lot)
+    s = court_end_checked(drive_touch_checked(s))
+    s = drive_spot_checked(drive_street_checked(s, lot), lot)
+    s = access_setback.checked(l_court_checked(s))
+    return driveway_lot_line_checked(s, policy)
+
+
+def _doors_clear(s: Screened, terrain: Any) -> Callable[[Screened], bool]:
+    """Whether ``s`` stood at another spot has its doors' steps clear there
+    (:func:`flats.ingest.foundation_cap.clear_of`, as
+    :func:`flats.ingest.passing_plan.spot_checked` reads it)."""
+    inputs = cap_inputs(s)
+
+    def clear(at: Screened) -> bool:
+        plan = at.drawing or {}
+        use = {**inputs, **drive_inputs(at)}
+        if not plan.get("lane") and plan.get(side_drive.KEY):
+            use = {
+                **inputs,
+                "drive": steps_drive_of(at, at.screened_on or at.lot),
+                "drive_key": (side_drive.KEY, tuple(map(tuple, plan[side_drive.KEY]))),
+            }
+        return foundation_cap.clear_of(foundation_cap.facts_of(at, terrain=terrain, **use))
+
+    return clear
+
+
+@contextlib.contextmanager
+def _front_taken(front: float) -> Iterator[None]:
+    """Screen with ``front`` the one street the owner names the front
+    (:data:`_FRONT_TAKEN`)."""
+    token = _FRONT_TAKEN.set(front)
+    try:
+        yield
+    finally:
+        _FRONT_TAKEN.reset(token)
 
 
 def _with_court_setback(on: bool, run: Callable[[], Any]) -> Any:
@@ -12885,6 +13165,9 @@ def _screen_lot_once(
             # A street class nobody measured: the driveway is tried off each
             # street and the worse answer kept (FOLLOWUPS 49(c)).
             other_got = unknown_access(got, plan_edges, front)
+            # The drive off the front instead, where the code lets it, on the
+            # drive's own further screens only (FOLLOWUPS 318).
+            plan_got = drive_elsewhere.access(plan_got, lot, plan_edges, front)
             row_angles = _townhouse_row_angles(
                 here, design, got, front, angles
             )
@@ -13049,6 +13332,13 @@ def _screen_lot_once(
             won, lot, terrain, fitter, rules=rules, policy=policy, relief=relief,
             step_deg=step_deg, roads=roads,
         )
+        # Only on the further screens of a plan held on two or more readings of
+        # its spot (FOLLOWUPS 325, :mod:`flats.ingest.all_holds`): stood where
+        # all of them clear at once, before the searches for one of them.
+        won = all_holds.spot_checked(
+            won, lot, fitter, terrain, rules=rules, policy=policy, relief=relief,
+            step_deg=step_deg, roads=roads,
+        )
         # The doors drawn toward a street, where the code makes them face
         # one and the first drawing stood them off every street (sizer lead
         # 3, ENTRANCE-DRAWN); and a side-street court stood where its drive
@@ -13075,6 +13365,13 @@ def _screen_lot_once(
         # (FOLLOWUPS 267, :func:`foundation_checked`): stood where they read
         # clear, if the fit lists such a spot.
         won = passing_plan.spot_checked(
+            won, lot, fitter, terrain, rules=rules, policy=policy, relief=relief,
+            step_deg=step_deg, roads=roads,
+        )
+        # Only on the further screens of a plan YELLOW on its drive's spot
+        # (FOLLOWUPS 318, :func:`flats.ingest.drive_elsewhere.replaced`):
+        # stood where the drive meets the street clear of its spacing.
+        won = drive_elsewhere.spot_checked(
             won, lot, fitter, terrain, rules=rules, policy=policy, relief=relief,
             step_deg=step_deg, roads=roads,
         )
@@ -13417,17 +13714,21 @@ def foundation_checked(
     better (rel21b move read, finding 2); so is one slid to draw its drive's
     gap, here or at a placement tried above (:attr:`Screened.slid`). A plan :mod:`flats.ingest.door_spot`
     stood elsewhere (:attr:`Screened.door_moved`) is read again as first
-    drawn the same way. An answer RED only here, where the plan kept may have
-    been chosen over one held YELLOW for its drive's gap, is read again with
-    that hold left for the end (:func:`gap_hold_waits`). Each answer is one
-    plan's own.
+    drawn the same way. Where neither reading is the better, the YELLOW one of
+    them carries is not lost with it (:func:`flats.ingest.held_plan.better_of`).
+    An answer RED only here, where the plan kept may have been chosen over one
+    held YELLOW for its drive's gap, is read again with that hold left for the
+    end (:func:`gap_hold_waits`). A plan RED after all of that whose hose search
+    passed over a spot a silent code's front yard only holds is read once more
+    with that spot allowed (:mod:`flats.ingest.hose_yard`; FOLLOWUPS 329). Each
+    answer is one plan's own.
     """
     if terrain is None:
         return got
 
     slid: list[bool] = []
 
-    def answered(design: Design, s: Screened) -> Screened:
+    def answered(design: Design, s: Screened, lot: QuadfitLot = lot) -> Screened:
         used: list[bool] = []
         stood: dict[Any, Screened] = {}
         spare: tuple[Screened, str, bool] | None = None
@@ -13547,8 +13848,7 @@ def foundation_checked(
                     roads=roads, terrain=terrain,
                 )
                 other = answered(design, first)
-            if _colour_rank(other) > _colour_rank(answer):
-                answer = other
+            answer = held_plan.better_of(answer, other)
         if (
             answer.signed.colour is flag_plan.Colour.red
             and s.signed.colour is not flag_plan.Colour.red
@@ -13570,28 +13870,37 @@ def foundation_checked(
                 # As good is enough: both RED, the plan the hold never chose
                 # against is the one the turned pass may still answer
                 # (32E07CD05500, whose other form may not turn).
-                if _colour_rank(other) >= _colour_rank(answer):
-                    answer = other
-        if getattr(s, "door_moved", False) and _colour_rank(answer) < _GREEN_RANK:
+                answer = held_plan.better_of(other, answer)
+        for due, short_of, read in (
             # The plan stood elsewhere for its doors or its court's end
             # (flats.ingest.door_spot) and not GREEN there: the plan as first
             # drawn is read too, the same way, and kept where its colour is
             # the better (doors-court-end trial: 1S122CD08900's door spot
             # went RED on the six-step cap, its first plan YELLOW on the
             # doors alone; rulings.yaml 2026-11-10-side-door-fit-yellow).
+            (getattr(s, "door_moved", False), _GREEN_RANK, lambda: lot),
+            # RED, with a spot the hose reaches passed over for a court a
+            # silent code only holds (hose_yard: 1N134C001600).
+            (getattr(s, "hose_passed_over", False), _YELLOW_RANK, lambda: hose_yard.allowed(lot)),
+        ):
+            if not due or _colour_rank(answer) >= short_of:
+                continue
             with door_spot.placing_off():
+                here = read()
                 (first,) = _screen_lot_plain(
-                    lot, [design], rules=rules, policy=policy, relief=relief, step_deg=step_deg,
+                    here, [design], rules=rules, policy=policy, relief=relief, step_deg=step_deg,
                     roads=roads, terrain=terrain,
                 )
-                other = answered(design, first)
-            if _colour_rank(other) > _colour_rank(answer):
-                answer = other
+                other = answered(design, first, here)
+            answer = held_plan.better_of(answer, other)
+        if getattr(s, "drive_held", False) and not answer.drive_held:
+            answer = dataclasses.replace(answer, drive_held=True)
         out.append(answer)
     return out
 
 
 _GREEN_RANK = 2
+_YELLOW_RANK = 1
 
 
 def _colour_rank(x: Screened) -> int:
@@ -16494,6 +16803,10 @@ def fire_checked(
     # :func:`flats.score.screen.fire_reach_ft`): every keep, drop and retry
     # below is made against the line the fire check passes to.
     limit = fire_reach_ft(s.rules)
+    yard = hose_yard.Yard(
+        court_in_front_yard, lot.hose_full_width, s.rules.get(PARKING_BEHIND_STREET) == BEHIND_FRONT,
+        reached=lambda drawn: measure(drawn) is not None,
+    )
     at = None
     if (route is None or route > limit) and fitter is not None:
         fronts = _street_lines(s.lot)
@@ -16508,7 +16821,7 @@ def fire_checked(
             # court in a front yard the plan's own drawing kept it out of
             # (Steph 2026-11-08): on a through lot whose ends are both
             # fronts, the court behind faces the other street.
-            if again is not None and court_in_front_yard(s, drawn) and not court_in_front_yard(s):
+            if again is not None and yard.refuses(s, drawn):
                 again = None
             if again is not None and (route is None or again < route):
                 # Measured again where it now stands (FOLLOWUPS 160), and
@@ -16608,7 +16921,6 @@ def fire_checked(
         and s.facts.lot_sqft <= FIRE_RETRY_MAX_ACRES * 43_560
     ):
         from flats.ingest import flatter
-        from flats.designs.model import Orientation
         from shapely import affinity
 
         max_front_ft = flatter._max_front_ft(out, _street_lines(lot))
@@ -16724,10 +17036,10 @@ def fire_checked(
                 drawn = drawing_for(here, fitter, street=at, where=placements[index])
                 kept = _retry_kept(
                     out, here, drawn, current_building, measure, limit, screened,
-                    fire_passed, turned=angle is not None, policy=policy, relief=relief,
+                    fire_passed, yard, turned=angle is not None, policy=policy, relief=relief,
                 )
                 if kept is not None:
-                    return kept
+                    return yard.marked(kept)
 
     binds = out.signed.binds
     alone = route is not None and bool(binds) and all(b.check == "fire_access_ft" for b in binds)
@@ -16740,14 +17052,16 @@ def fire_checked(
     # stays out of GREEN, unobserved.
     if fitter is not None and alone:
         turned, again = _turned_for_fire(
-            s, fitter, measure, route, limit, street=at,
+            s, fitter, measure, route, limit, yard, street=at,
             keep=lambda drawn: _no_new_drawn_fail(
                 s, _redrawn(s, drawn, policy=policy, relief=relief)
             ),
         )
         if turned is not s:
             out = screened(turned, again)
-    return _wide_road_read(freed(out), lot, roads, state, streets, limit, policy=policy, relief=relief)
+    return yard.marked(
+        _wide_road_read(freed(out), lot, roads, state, streets, limit, policy=policy, relief=relief)
+    )
 
 
 #: How far from a public street line the road it faces may run for the
@@ -17046,7 +17360,6 @@ def _drawn_angle(s: Screened, fitter: Fitter) -> float | None:
     nearest it within :data:`DRAWN_ANGLE_TOL_DEG` is the drawing's. A wall
     of neither length -- a tight fit drawn short -- reads nothing, and the
     retry lists at the fit's angle alone, as before."""
-    from flats.designs.model import Orientation
 
     drawing = s.drawing or {}
     ring = drawing.get("building")
@@ -17085,6 +17398,7 @@ def _retry_kept(
     limit: float,
     screened: Callable[[Screened, float | None], Screened],
     fire_passed: Callable[[Screening], bool],
+    yard: hose_yard.Yard,
     *,
     turned: bool,
     policy: SlackPolicy,
@@ -17114,7 +17428,7 @@ def _retry_kept(
     # hold (:func:`court_yard_checked`, COURT_FRONT_YARD) reads the
     # drawing kept, as the served-end redraw and the turn for the hose
     # already allow (FOLLOWUPS 68, Portland 1S2E20DB  -04000).
-    if court_in_front_yard(out, drawn) and not court_in_front_yard(out):
+    if yard.refuses(out, drawn):
         return None
     if turned:
         if (
@@ -17183,6 +17497,7 @@ def _turned_for_fire(
     measure: Any,
     route: float | None,
     limit: float,
+    yard: hose_yard.Yard,
     *,
     street: tuple[tuple[float, float, float, float], ...] | None = None,
     keep: Callable[[dict[str, Any]], bool] | None = None,
@@ -17226,11 +17541,10 @@ def _turned_for_fire(
     # A turn may not stand the court in a yard the drawing kept it out of
     # (Steph 2026-11-08): on a through lot the court behind faces the far
     # street at some angles.
-    kept_out = not court_in_front_yard(s)
     for angle in angles:
         turned = dataclasses.replace(s, fit=dataclasses.replace(s.fit, angle_deg=angle))
         drawn = drawing_for(turned, fitter, street=street)
-        if kept_out and court_in_front_yard(s, drawn):
+        if yard.refuses(s, drawn):
             continue
         got = measure(drawn) if drawn and drawn.get("fits") else None
         if got is not None and keep is not None and not keep(drawn):
@@ -18411,20 +18725,14 @@ def frontage_placed(
     waited = s.cap_first is not None
     s = cap_settled(s, policy=policy, relief=relief)
     facts = kept_facts(s)
-    missed = not waited and (
-        _frontage_missed(s.signed)
-        or (
-            _frontage_missed(s.signed, CheckVerdict.tolerated)
-            and not _one_front_yard(getattr(s, "street_edges", None) or s.lot.edges, s.rules)
-        )
-    )
+    missed = not waited and _frontage_missed(s.signed)
     if facts != s.facts:
         s = _rescreened(s, facts, policy=policy, relief=relief)
-    # A plan already over the cap where the fit first put it, or unanswered
-    # there, had its tries (:func:`_screen_aisle`): no search is run for it
-    # again. Of a one-street front yard's, unanswered is only what a later
-    # step might have done (:func:`parking_frontage`). One that waited for
-    # its drawing (:func:`cap_deferred`) has had none.
+    # A plan already over the cap where the fit first put it had its tries
+    # (:func:`_screen_aisle`): no search is run for it again. One the
+    # measuring could not settle there had none and is looked for here
+    # (FOLLOWUPS 346), as is one that waited for its drawing
+    # (:func:`cap_deferred`).
     if fitter is None or missed or _frontage_clear(s, s.drawing or {}):
         if fitter is not None and _frontage_missed(s.signed):
             # Every spot the fit lists has been tried, never another layout.
@@ -18448,7 +18756,7 @@ def frontage_placed(
 
         return stood_elsewhere(
             s, lot, fitter, terrain, keep, rules=rules, policy=policy, relief=relief,
-            step_deg=step_deg, roads=roads,
+            step_deg=step_deg, roads=roads, side_fed=True,
         )
 
     moved = stands(_frontage_clear)
@@ -20107,6 +20415,9 @@ def run(
     tracted = with_private_street(rows, fabric)
     if tracted:
         log(f"bridge: a street line on a private lot (a tract) read on {tracted:,} lots")
+    courts = with_ruled_out(rows, _layer_id)
+    if any(courts.values()):
+        log(f"bridge: a private way ruled out as a shared court on the front: {courts}")
     if owned:
         log(f"bridge: {owned:,} housing-authority lots held yellow")
     named = with_street_names(rows, sources, log)

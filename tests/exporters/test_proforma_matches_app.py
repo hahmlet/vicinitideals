@@ -166,7 +166,8 @@ async def test_the_older_tax_insurance_and_per_unit_settings_are_charged(session
     unit = find_label_row(ws, _DEAL_SETTING_ROWS[2], col=2)
     month = next(iter(ctx["cash_flows"].values()))
     first = min(cf.period for cf in month if str(getattr(cf.period_type, "value", cf.period_type)) == "stabilized")
-    assert evaluate_cell(wb, PF, f"D{unit}") == pytest.approx(3600 * 8 * 1.03 ** (first / 12), abs=0.5)
+    # Growth starts after month 1 (FOLLOWUPS 324 ruling 4): month m is grown m - 1 months.
+    assert evaluate_cell(wb, PF, f"D{unit}") == pytest.approx(3600 * 8 * 1.03 ** (max(first - 1, 0) / 12), abs=0.5)
     for name in ("s_opex_deal_tax_p1_annual", "s_opex_deal_ins_p1_annual",
                  "s_opex_deal_unit_p1_per_unit", "s_opex_deal_unit_p1_units",
                  "s_opex_deal_tax_p1_escalation_pct"):

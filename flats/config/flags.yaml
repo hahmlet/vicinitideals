@@ -321,6 +321,21 @@ types:
     approved_by: null
     approved_on: null
     raised_from: [STREET_LINE_LIMITED_WAY]
+  LOT-READING-UNSETTLED:
+    description: "This lot can be read two ways: whether a private drive's line is a street, which line is the front or the rear, or how deep the lot is. The plan shown passes every check read one way. Read the other way the lot fails a check, named in the note, and nothing on hand says which way is right. A person settles the reading before the lot is called buildable or not."
+    kind: categorical
+    risk: possible
+    severity: 6
+    absorbs: null
+    resolution: per_lot_review
+    scope: per_lot
+    key: [lot, design]
+    path: "Settle the reading the note names (is the private drive's line a street, which line is the front or rear, how deep is the lot) from the plat, the deed or a survey, and screen the lot that way (FOLLOWUPS 329)"
+    priority: next
+    status: pending
+    approved_by: null
+    approved_on: null
+    raised_from: [FACT_UNOBSERVED]
   ACCESS-STREET-RANK-UNKNOWN:
     description: "A corner lot's parking works off one street but not the other, and a street line has no class: nothing says the street that works is the quieter one the code sends the driveway to (Steph 2026-10-09: \"yellow, then measure\")"
     kind: categorical
@@ -4575,7 +4590,7 @@ types:
     approved_on: null
     raised_from: [FACT_UNOBSERVED, FACT_ASSUMED]
   FACT-PDX-SHARED-COURT-FRONT:
-    description: "Whether the lot's front lot line is on a shared court, a street paved as one space for cars and people; Portland then allows only a house, an attached house or a duplex there, no fourplex (PCC 33.110.263, 33.120.282). The lot touches a private road or drive, and no map says whether it is a shared court"
+    description: "Whether the lot's front lot line is on a shared court, a street paved as one space for cars and people; Portland then allows only a house, an attached house or a duplex there, no fourplex (PCC 33.110.263, 33.120.282). The lot touches a private road or drive on ground divided into lots since shared courts began (2006), its front may be on it, and no map says whether it is a shared court"
     kind: categorical
     risk: possible
     severity: 5
@@ -5281,6 +5296,22 @@ types:
     approved_by: null
     approved_on: null
     raised_from: [LOT_OUTLINE_CHANGED]
+  # FOLLOWUPS 347: raised by flats.ingest.assign on a lot that is not RED.
+  CEMETERY-ON-LOT:
+    description: "Graves are drawn or marked on part of the lot, or the county's record ties the lot to a cemetery, and nobody has shown where they end: a home is never drawn over a grave"
+    kind: categorical
+    risk: possible
+    severity: 8
+    absorbs: null
+    resolution: per_lot_review
+    scope: per_lot
+    key: [lot]
+    path: "A person finds where the graves lie on the lot: the aerial, then the cemetery's own plat or the county's cemetery record (rulings.yaml 2026-12-23-cemeteries-are-institutional-land)"
+    priority: later
+    status: pending
+    approved_by: null
+    approved_on: null
+    raised_from: [CEMETERY_ON_LOT]
   LOT-NOT-MEASURED:
     description: "The lot passed every gate but the measuring pipeline dropped it before a fit"
     kind: categorical

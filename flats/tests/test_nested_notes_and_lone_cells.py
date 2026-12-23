@@ -328,7 +328,11 @@ def test_every_note_in_this_layer_is_ruled_and_none_of_them_blocks(qualified_row
     # corridor's width -- live conditions on numbers nothing encodes.
     # 2026-11-30 (clack-709-nhd): Table 709-1 notes 1 and 2 read and dismissed
     # once FOLLOWUPS 236 held the table's 200 ft; five stay unread on purpose.
-    assert len(ruled) == 378
+    # 378 -> 402 on 2026-12-23 (clackamas-notes-350b): FOLLOWUPS 350 stored
+    # Roadway Standards Drawing R100 (9 notes), the Entrance Permit Matrix (4)
+    # and a LUBA opinion whose margin line numbers read as notes (11). Twenty
+    # ruled, four unread on purpose and pinned below.
+    assert len(ruled) == 402
     unread = sorted((n.doc.rsplit("/", 1)[-1], n.line) for n in ruled if n.state == "unread")
     # Every unread note in this layer is in a dimensional table of a district
     # that refuses the building -- Tables 510-2 and 510-3 of ZDO 510, 513-2
@@ -354,6 +358,12 @@ def test_every_note_in_this_layer_is_ruled_and_none_of_them_blocks(qualified_row
         # cut put Table 706-3 to 706-5 in 706/706.10.txt; the same five notes, each
         # opening the same words, split a sentence to a line (rel17 suite fix).
         + [("706.10.txt", n) for n in (18, 21, 30, 50, 53)]
+        # Unread on purpose since 2026-12-23: R100's notes 4, 8 and 9 are live
+        # conditions on a drive's ground if R100 reaches a fourplex, and wait on
+        # Steph's answer about that; the opinion's L66 is a margin number with no
+        # words, and a ruling on no words would dismiss any note that extracts empty.
+        + [("luba.97-040.tylka-structure.txt", 66)]
+        + [("roadway.r100.txt", n) for n in (70, 78, 80)]
     )
     rows = [r for r in qualified_rows() if r.layer == CLACKAMAS]
     # 74 until 2026-09-08, when Table 315-4's four districts were encoded and

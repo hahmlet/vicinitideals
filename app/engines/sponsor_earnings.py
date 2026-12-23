@@ -18,7 +18,8 @@ Counted as received:
 
 Counted as paid in: the owner's cash contributions and what the waterfall
 drew on each loan the sponsor holds (a note says so when that is less than
-the loan's amount in Sources). Years are projection years: months 0-11 are year 1
+the loan's amount in Sources). Years are projection years (closing month and months 1-12 are year 1;
+yearly_cash.year_index)
 (the same rule ``leftover_cash_fee_paid`` uses).
 
 Entity relationships: read by ``app/engines/waterfall.py`` at the end of a
@@ -28,6 +29,8 @@ from __future__ import annotations
 
 from dataclasses import dataclass, field
 from decimal import Decimal
+
+from app.engines.yearly_cash import year_count, year_index
 
 ZERO = Decimal("0")
 _ONE = Decimal("1")
@@ -53,8 +56,8 @@ def _whole(value: Decimal) -> str:
 def _by_year(by_period: dict[int, Decimal], years: int, *, sign: int = 1) -> list[Decimal]:
     out = [ZERO] * years
     for period, amount in by_period.items():
-        if amount * sign > ZERO and 0 <= period // 12 < years:
-            out[period // 12] += amount * sign
+        if amount * sign > ZERO and 0 <= year_index(period) < years:
+            out[year_index(period)] += amount * sign
     return out
 
 
@@ -71,7 +74,7 @@ def build_sponsor_earnings(
     """The sponsor earnings table, or None when there is nothing to show.
 
     ``owner_by_period`` is signed: negative = cash the owner put in."""
-    years = max(0, int(last_period)) // 12 + 1
+    years = year_count(max(0, int(last_period)))
     received: list[dict] = []
     paid_in: list[dict] = []
     notes: list[str] = []

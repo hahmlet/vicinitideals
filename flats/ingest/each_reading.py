@@ -38,11 +38,13 @@ drive and every check worked again): the building stands there wherever that
 reading lets it, and somewhere else only on a plan that passes all the same.
 One passing plan a reading is enough (Steph 2026-11-03, rulings.yaml
 2026-11-03-green-plan-beats-yellow-preferred). Any other takes the GREEN with
-it, exactly as it would have had it lost before the cap: its own answer is
-shown (``drive``, ``line``, ``access``, ``depth``); a RED only the unclassed street brings
-is YELLOW, then measured (:func:`flats.ingest.quadfit._pick_access`, Steph
-2026-10-09); and a fact that one answer fails on keeps its flag, YELLOW, as a
-plan that fails the stricter yards is held for them. The reading the answer
+it. Its own answer is shown where that is YELLOW (``drive``, ``line``,
+``access``, ``depth``). RED on that reading alone is not the lot's: the plan
+that passes is kept, YELLOW for the reading nobody settled
+(:mod:`flats.ingest.held_plan`, FOLLOWUPS 329). A RED only the unclassed
+street brings is YELLOW, then measured (:func:`flats.ingest.quadfit._pick_access`,
+Steph 2026-10-09); and a fact that one answer fails on keeps its flag, YELLOW, as
+a plan that fails the stricter yards is held for them. The reading the answer
 itself stands on is not screened again: its plan met every check. Where an
 applicant may choose between readings nothing is asked, for one passing plan
 is enough.
@@ -62,10 +64,19 @@ from typing import Any, NamedTuple
 from flats.designs.model import StairRoom
 from flats.fit.rectangle import only_orientation
 from flats.ingest import foundation_cap as fc
+from flats.ingest import held_plan
 from flats.score import flags as flag_plan
 
 #: The row facts' key.
 KEY = "other_reading"
+
+#: What nobody settled between two readings, in the words of the flag a plan
+#: is held with where the other reading is RED (:mod:`flats.ingest.held_plan`).
+DOUBT = {
+    "drive": "whether the line of a private drive is a street is not settled",
+    "line": "which line is the front or the rear is not settled",
+    "depth": "the lot's depth is not measured",
+}
 
 
 class LineReading(NamedTuple):
@@ -275,7 +286,7 @@ def _one(lot: Any, design: Any, s: Any, ask: Screen) -> Any:
     for other in others:
         alt = _fails(other, design, s, ask.run)
         if alt is not None:
-            return _noted(alt, "drive", alt)
+            return _noted(held_plan.held_over(s, alt, DOUBT["drive"]), "drive", alt)
     held = None
     # Never asked again on a lot held to one line reading.
     for reading in s.other_lines if lot.only_line is None else ():
@@ -287,13 +298,16 @@ def _one(lot: Any, design: Any, s: Any, ask: Screen) -> Any:
             # unless another reading does worse.
             held = held or _noted(ask.rank_unknown(s), "access", alt)
             continue
-        return _noted(dataclasses.replace(alt, lot=here), "access" if reading.other_street else "line", alt)
+        kind = "access" if reading.other_street else "line"
+        # A driveway street's RED never gets here, so DOUBT names no "access".
+        kept = held_plan.held_over(s, dataclasses.replace(alt, lot=here), DOUBT.get(kind, ""))
+        return _noted(kept, kind, alt)
     if held is not None:
         return held
     for other in _depths(here, s, ask):
         alt = _fails(other, design, s, ask.run)
         if alt is not None:
-            return _noted(dataclasses.replace(alt, lot=here), "depth", alt)
+            return _noted(held_plan.held_over(s, dataclasses.replace(alt, lot=here), DOUBT["depth"]), "depth", alt)
     cleared = _cleared(s, ask.boundable)
     for other in _worlds(here, s, sorted(set(cleared.values())), ask) if cleared else ():
         alt = _fails(other, design, s, ask.run)

@@ -73,23 +73,26 @@ async def test_a_15_year_loan_stops_being_paid_after_15_years(session: AsyncSess
     rows, _fees = await _run(session, amort=15, legacy=legacy)
     assert len(rows) > 181 + 120 and rows[-1][1] == PeriodType.exit
     payment = _level_payment(15)
-    # 180 level payments from the loan's first month ...
-    assert all(abs(ds - payment) < D("0.02") for _p, _t, ds in rows[:179])
-    assert abs(sum(ds for _p, _t, ds in rows[:180]) - payment * 180) < 1
+    # Nothing in the closing month; 180 level payments from the month after
+    # (FOLLOWUPS 324 ruling 1) ...
+    assert rows[0][2] == 0
+    assert all(abs(ds - payment) < D("0.02") for _p, _t, ds in rows[1:180])
+    assert abs(sum(ds for _p, _t, ds in rows[1:181]) - payment * 180) < 1
     # ... and nothing after: not in the years that follow, not in the sale month.
-    assert all(ds == 0 for _p, _t, ds in rows[180:])
+    assert all(ds == 0 for _p, _t, ds in rows[181:])
 
 
 @pytest.mark.parametrize("legacy", [False, True], ids=["typed schedule", "older carry block"])
 async def test_a_loan_still_owed_at_the_sale_pays_every_month_as_before(session: AsyncSession, legacy: bool) -> None:
     """Paying down over 35 years in a 30-year hold: still the level payment
-    in every month, the sale month included."""
+    in every month after closing, the sale month included."""
     rows, _fees = await _run(session, amort=35, legacy=legacy)
     payment = _level_payment(35)
-    assert all(abs(ds - payment) < D("0.02") for _p, _t, ds in rows)
+    assert rows[0][2] == 0
+    assert all(abs(ds - payment) < D("0.02") for _p, _t, ds in rows[1:])
 
 
 async def test_a_yearly_fee_on_the_original_amount_ends_with_the_loan(session: AsyncSession) -> None:
     rows, fees = await _run(session, amort=15, legacy=False, fee=True)
-    assert set(fees) == set(range(180))
+    assert set(fees) == set(range(1, 181))
     assert all(abs(v - D("1000000") * D("0.25") / 1200) < D("0.01") for v in fees.values())

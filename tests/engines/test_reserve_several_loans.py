@@ -1,5 +1,7 @@
 """A tax-exempt bond reserve over several engine-sized loans balances
-Sources and Uses (FOLLOWUPS 250 leftover 5).
+Sources and Uses (FOLLOWUPS 250 leftover 5), and so does the default
+"months of payment" reserve (FOLLOWUPS 324 ruling 7, Steph 12-22: for every
+reserve rule).
 
 The "tax-exempt bond limit" reserve covers the whole issue: the least of
 10% of all the loans, their largest year's debt service, and 125% of their
@@ -47,7 +49,8 @@ def _bond(dm_id, label, stack, *, rate, io_months, amort, ltv=None, payments=Non
     )
 
 
-async def _seed(session: AsyncSession, rule: str, loans: list[dict]):
+async def _seed(session: AsyncSession, rule: str, loans: list[dict],
+                senior_extra: dict | None = None):
     org, user = await seed_org(session)
     opp = await seed_opportunity(session, org, user, name="Reserve over several loans")
     dm, inputs, _s, _o = await seed_deal_model_with_financials(session, opp, user)
@@ -57,6 +60,8 @@ async def _seed(session: AsyncSession, rule: str, loans: list[dict]):
     inputs.debt_types = ["permanent_debt"]
     inputs.operation_reserve_sizing = rule
     mods = [_bond(dm.id, **kw) for kw in loans]
+    if senior_extra:
+        mods[0].source = {**mods[0].source, **senior_extra}
     session.add_all(mods)
     session.add(UseLine(project_id=project.id, label="Land Acquisition",
                         amount=D("4000000"), phase="acquisition", cost_category="hard"))
@@ -97,7 +102,7 @@ _TWO = [
 ]
 
 
-@pytest.mark.parametrize("rule", ["tax_exempt_lesser_of", "max_annual_ds"])
+@pytest.mark.parametrize("rule", ["tax_exempt_lesser_of", "max_annual_ds", "months"])
 async def test_reserve_over_two_auto_loans_balances(session: AsyncSession, rule) -> None:
     dm_id, project_id = await _seed(session, rule, _TWO)
     uses_total, src_total, reserve, mods = await _sources_and_uses(session, dm_id, project_id)
@@ -134,3 +139,24 @@ async def test_fixed_series_beside_a_sized_one_takes_the_issue_wide_least(
     assert amounts["Series A"] == D("1500000") and amounts["Series B"] > 0
     assert abs(reserve - (amounts["Series A"] + amounts["Series B"]) * D("0.10")) < D("1")
     assert abs(uses_total - src_total) <= D("1"), (uses_total, src_total, reserve, amounts)
+
+
+async def test_months_reserve_with_the_first_loan_held_back_and_its_fees(
+    session: AsyncSession,
+) -> None:
+    """FOLLOWUPS 324 ruling 7: the senior held back by its loan-to-value
+    limit could not fund its part of the "months of payment" reserve (its
+    payment and yearly fee, ruling 5) or its own finance costs; the junior
+    sized after it funds them, so Sources equal Uses within a dollar."""
+    loans = [dict(_TWO[0]), dict(_TWO[1])]
+    dm_id, project_id = await _seed(session, "months", loans, senior_extra={
+        "finance_cost_pct": 2.0,
+        "annual_fees": [{"label": "Servicing", "rate_pct": 0.5, "basis": "outstanding",
+                         "counts_in_coverage": True}]})
+    uses_total, src_total, reserve, mods = await _sources_and_uses(session, dm_id, project_id)
+    amounts = {m.label: D(str(m.source["amount"])) for m in mods}
+    assert all(v > 0 for v in amounts.values()), amounts
+    assert amounts["Series A"] <= D("4000000") * D("0.40") + 1
+    assert reserve > 0
+    assert abs(uses_total - src_total) <= D("1"), (uses_total, src_total, reserve, amounts)
+

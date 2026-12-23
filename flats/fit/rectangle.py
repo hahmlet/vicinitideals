@@ -265,6 +265,22 @@ class Fitter:
         out._doors_at = {}
         return out
 
+    def turned(self) -> "Fitter":
+        """This Fitter with every grid half a turn round (:meth:`flats.fit.
+        raster.Grid.turned`), at angles 180 up: the same ground, listed from
+        the other end. The drawing stands a lane that overlaps a side yard on
+        its room's low-column side alone (:func:`flats.fit.draw.draw`,
+        ``lane_overlap_ft``), so here on the lot's other flank: the plan
+        mirrored (FOLLOWUPS 318)."""
+        out = object.__new__(Fitter)
+        out._sweep = Sweep([g.turned() for g in self.grids], self.ground)
+        out.angles = tuple(a + 180.0 for a in self.angles)
+        out.res = self.res
+        out.ground = self.ground
+        out._doors_at = {}
+        out.doors = self.doors
+        return out
+
     def facing(self, bearings: Iterable[float], tol_deg: float) -> "Fitter":
         """This Fitter with the doors bound to face a street: every fit it
         finds stands the face carrying the doors -- the design's ``width``

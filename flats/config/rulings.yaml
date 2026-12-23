@@ -11321,3 +11321,134 @@
     - flats/config/others_ways_likely.csv
     - flats/config/others_ways.yaml
     - scripts/flats_others_ways.py
+
+- id: 2026-12-22-shared-court-needs-a-plat-since-2006
+  kind: ruling
+  date: 2026-12-22
+  scope: {county: multnomah, city: portland}
+  question: >-
+    Portland allows no fourplex on a lot whose front is on a shared court, a
+    street paved as one space for cars and people (PCC 33.110.263.C.1,
+    33.120.282.C.1). No map marks one, so every lot touching a private road
+    was held. When is a private road known not to be one?
+  ruling: >-
+    COORDINATOR CALL 2026-12-22, not a Steph ruling; Steph may overrule. When
+    no land division recorded since January 20, 2006 reaches it. That day
+    Ordinance 179845 brought the shared court into the code as "a new
+    definition" (amended/ord179845.txt#L2364) and required each to be in a
+    tract (#L2345-L2349); only a land division makes a tract
+    (33.910/33.910.030.txt#L1047). The code says the same today: a street not
+    given to the public "will be in a tract" (33.910/33.910.030.txt#L846-L850)
+    and no easement exception reaches a court (33.654.txt#L516-L549). So a
+    private road with no such plat is either older than the shared court or
+    was built without a land division, as a condominium's drive is, and both
+    are read as ordinary private streets, whatever they are paved with. What
+    this could miss: a court approved by appeal before 2006, or an older
+    private street repaved as one without a new plat.
+  effect: >-
+    pdx_shared_court_front is answered False where no plat of the county
+    surveyor's map numbered 2006 or later (partitions) or in a book after 1270
+    (subdivisions) lies within 25 ft of any private street line of the lot,
+    and no tax lot there names a plat the map lacks. Separately, and by the
+    code's own words, False where a plain corner lot's shorter street line is
+    its public street (33.910.030.txt#L543). Every other lot on a private way
+    stays held (FACT-PDX-SHARED-COURT-FRONT).
+  source: coordinator call 2026-12-22 (lane shared-court-326, FOLLOWUPS 326)
+  encoded_in:
+    - flats/config/shared_court.yaml
+    - flats/geom/shared_court.py
+    - flats/ingest/shared_court.py
+    - flats/ingest/quadfit.py
+
+- id: 2026-12-22-lot-width-whichever-front
+  kind: ruling
+  date: 2026-12-22
+  scope: {}
+  question: >-
+    A lot whose street lines name no one front (a corner clip, a curve, a jog,
+    a stub on a second street) has its width left unmeasured
+    (2026-12-06-odd-lot-width-reading, 2026-12-06-regular-lot-width-faults)
+    and is held YELLOW. Does it stay held where it is wide enough whichever of
+    those lines is the front?
+  ruling: >-
+    COORDINATOR CALL 2026-12-22, not a Steph ruling; Steph may overrule. No.
+    The width passes where, by the city's own measure, it clears the zone's
+    minimum from every street line taken as the front: each line whole, each
+    piece of a line that sweeps 45 degrees or more, and every corner clip and
+    jog. One line that misses, or that cannot be measured from, leaves the lot
+    held. Where the lot has more than two side lines the narrowest facing pair
+    of midpoints counts, shortened by the slant of the long side lines. It
+    never fails a lot. Read in Portland (33.930.100.A in the house zones, .B
+    elsewhere), Beaverton (Chapter 90 "Lot Width") and West Linn (CDC 02.030,
+    both width rows). A Portland or West Linn lot that may be a flag lot is
+    not read so.
+  effect: >-
+    flats.geom.any_front_width raises the least of LotFacts.lot_width_bounds
+    and avg_lot_width_bounds; the places, measures and cites are in
+    flats/config/any_front_width.yaml. It only clears
+    MEASURE-LOT-WIDTH-LINE.
+  source: coordinator brief lot-width-328 2026-12-22 (FOLLOWUPS 328)
+  encoded_in:
+    - flats/geom/any_front_width.py
+    - flats/config/any_front_width.yaml
+    - flats/ingest/quadfit.py
+
+- id: 2026-12-23-held-plan-kept-yellow-coordinator-call
+  kind: ruling
+  date: 2026-12-23
+  scope: {}
+  question: >-
+    A lot has a plan that passes, and a late check asks something nobody has
+    settled about it (is a private drive's line a street, which line is the
+    rear, how deep is the lot). Answered the other way, the lot's best plan is
+    RED. Is the lot RED, or YELLOW on the plan that passes?
+  ruling: >-
+    COORDINATOR CALL 2026-12-23, not a Steph ruling; Steph may overrule.
+    YELLOW, on the plan that passes, saying what is not settled and what the
+    other answer misses. It is Steph's own answer for a freeway-side line
+    (2026-11-27-freeway-line-red-only-yellow, "Yellow for a look") and a street
+    with no class (2026-10-09-unranked-corner-yellow), carried to the other
+    readings. Never GREEN. A plan measured to miss a settled rule stays RED: a
+    doubt is "not proven", a miss is proven.
+  effect: >-
+    flats/ingest/held_plan.py holds the one rule; flats/ingest/each_reading.py
+    asks it where another reading of a GREEN lot is RED (LOT-READING-UNSETTLED).
+    A lot already RED on the worse reading before the finished answer
+    (flats/ingest/quadfit.py _worse) is not touched and stays RED.
+  source: coordinator call 2026-12-23 (lane held-plan-329, FOLLOWUPS 329)
+  encoded_in:
+    - flats/ingest/held_plan.py
+    - flats/ingest/each_reading.py
+    - flats/config/flags.yaml
+
+- id: 2026-12-23-cemeteries-are-institutional-land
+  kind: ruling
+  date: 2026-12-23
+  scope: {}
+  question: >-
+    Is a cemetery or graveyard screened like any other lot? Steph's list of
+    institutional land (2026-10-06-institutional-land-red) does not name one,
+    and a graveyard on 1N2E19CD -02400 was about to show GREEN.
+  ruling: >-
+    COORDINATOR CALL 2026-12-23, not a Steph ruling; Steph may overrule. No. A
+    cemetery follows Steph's institutional-land ruling: RED where cemetery
+    ground covers half the lot or more, or where the county's own tax lot
+    record says the lot is a cemetery, whoever owns it. Where graves lie on
+    less of the lot than that, or a map marks a grave on it or within 50 ft,
+    or its owner is a cemetery by name, the lot is held YELLOW: a home is
+    never drawn over a grave. A church stays screened; only the ground its
+    graves lie on is a cemetery.
+  effect: >-
+    INSTITUTIONAL_USE with "a cemetery or graveyard" for the RED;
+    CEMETERY_ON_LOT (flag CEMETERY-ON-LOT, severity 8) for the hold. Read from
+    OpenStreetMap, Metro's Cemetery class, the regional tax lot record and the
+    United States Geological Survey's points, on every assign, so no re-scan
+    is needed. A strip up to 5 ft wide along a cemetery is a tracing drift and
+    holds nothing; five lots read on the 2024 aerial are settled by name in
+    flats/config/cemetery.yaml.
+  source: coordinator call 2026-12-23 (lane cemetery-347, FOLLOWUPS 347)
+  encoded_in:
+    - flats/config/cemetery.yaml
+    - flats/geom/cemetery.py
+    - flats/ingest/cemetery.py
+    - flats/ingest/assign.py

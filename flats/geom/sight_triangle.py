@@ -54,7 +54,7 @@ from shapely.geometry import LineString, Point, Polygon
 from shapely.geometry.base import BaseGeometry
 from shapely.ops import unary_union
 
-from flats.fit.frontage import street_chains
+from flats.fit.frontage import faces_left, street_chains
 from flats.geom.edges import Edge, LotEdges
 
 #: The curb's distance out from the lot line for the RED test where a code
@@ -130,12 +130,16 @@ class SightAreas:
 
 
 def _inward(lot: BaseGeometry, e: Edge) -> tuple[float, float]:
-    dx, dy = e.x2 - e.x1, e.y2 - e.y1
-    n = math.hypot(dx, dy) or 1.0
-    nx, ny = -dy / n, dx / n
-    mx, my = (e.x1 + e.x2) / 2, (e.y1 + e.y2) / 2
-    probe = Point(mx + nx * 0.5, my + ny * 0.5)
-    return (nx, ny) if lot.contains(probe) or lot.distance(probe) < 1e-6 else (-nx, -ny)
+    """The unit normal of street line ``e`` into the lot
+    (:func:`flats.fit.frontage.faces_left`). Both sides of the line are read:
+    where the lot bulges past a curved street's line, both are lot, and the
+    left side alone laid a drive's area out in the street, clear of every
+    building, and stood a corner's curb on the lot (FOLLOWUPS 346)."""
+    n = math.hypot(e.x2 - e.x1, e.y2 - e.y1) or 1.0
+    ux, uy = (e.x2 - e.x1) / n, (e.y2 - e.y1) / n
+    x0, y0, x1, y1 = lot.bounds
+    left = faces_left(lot, e, ux, uy, math.hypot(x1 - x0, y1 - y0))
+    return (-uy, ux) if left else (uy, -ux)
 
 
 def _line_at(lot: BaseGeometry, chain: Sequence[Edge], corner_end: str) -> StreetLine:

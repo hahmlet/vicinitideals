@@ -252,3 +252,14 @@ def test_the_config_holds_the_printed_figure() -> None:
     assert "LDR-5" in uses and "TLDR" in uses
     # Multi-family: NP in the first four columns (LDR-5, LDR-7, TR, TLDR).
     assert uses.split("\n")[1].split("Facility")[1].split()[:4] == ["NP", "NP", "NP", "NP"]
+
+
+def test_a_plan_is_read_for_the_buffer_before_it_is_screened(corpus, policies) -> None:  # noqa: F811
+    """What :mod:`flats.ingest.all_holds` asks of another spot, whatever the
+    plan's colour yet; nothing where no buffer is owed."""
+    lot, s = _screened(corpus, policies, MDR)
+    assert any(w.startswith("court 4.0 ft off a side line") for w in llb.stands_in(s, lot))
+    lot, s = _screened(corpus, policies, LDR)
+    assert llb.stands_in(s, lot) == []
+    lot, s = _screened(corpus, policies, ("oregon_city", "R-6"), jurisdiction="oregon_city", zone="R-6")
+    assert llb.stands_in(s, lot) == []

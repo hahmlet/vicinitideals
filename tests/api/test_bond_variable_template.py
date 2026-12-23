@@ -87,31 +87,29 @@ async def test_build_with_the_variable_template_makes_a_balanced_floating_bond_d
         select(UseLine).where(UseLine.project_id == project.id))).scalars()}
     assert abs(lines[f"{SENIOR} — Interest Rate Cap"] - amount / 100) <= 1
 
-    # Each month 0.25% a year of the bonds goes into the cap escrow. The
-    # template holds the deal ten years (FOLLOWUPS 304), so the five-year
-    # cap runs out twice before the sale: the escrow buys the second, and a
-    # third for the month left before the sale at that month's share of a
-    # cap (FOLLOWUPS 324: it cost a whole cap), and what it still holds
-    # comes back at the sale.
+    # Each month 0.25% a year of the bonds goes into the cap escrow, with
+    # the payment (none in the closing month). The template holds the deal
+    # ten years (FOLLOWUPS 304), and a ten-year hold is exactly 120 months
+    # of loan (FOLLOWUPS 324 rulings 1 and 2): the first five-year cap runs
+    # out once, the escrow buys the second, which lasts to the sale, and
+    # what it still holds comes back at the sale.
     months = len(list((await session.execute(
         select(CashFlow).where(CashFlow.scenario_id == sid))).scalars()))
-    assert 120 < months < 126
+    assert months == 121                           # the closing month and 120 more
+    paying = months - 1
     items: dict[str, Decimal] = {}
     for i in (await session.execute(
             select(CashFlowLineItem).where(CashFlowLineItem.scenario_id == sid))).scalars():
         items[i.label] = items.get(i.label, Decimal("0")) + Decimal(str(i.net_amount))
     escrow = items[f"{SENIOR} — Rate cap replacement escrow"]
     back = items[f"{SENIOR} — Rate cap escrow handed back"]
-    assert Decimal(result["escrow_annual"]) == amount * Decimal("0.0025")
-    assert abs(escrow - amount * Decimal("0.0025") / 12 * months) < 1
-    loan_months = months - 1                       # paid off in the last month, period months - 1
-    assert loan_months - 120 in (1, 2, 3, 4)
-    caps = Decimal(60 + (loan_months - 120)) / 60   # the second cap, and the third's share
-    assert abs(back - (escrow - caps * amount / 100)) < 1
+    assert abs(Decimal(result["escrow_annual"]) - amount * Decimal("0.0025")) <= Decimal("0.5")   # whole dollars
+    assert abs(escrow - amount * Decimal("0.0025") / 12 * paying) < 1
+    assert abs(back - (escrow - amount / 100)) < 1  # the second cap, and no third
     # The liquidity fee is 0.20% a year of the bonds outstanding: the full
     # amount while they pay interest only, a little less once they pay down
     # (the ten-year hold reaches into those years).
-    flat = amount * Decimal("0.002") / 12 * months
+    flat = amount * Decimal("0.002") / 12 * paying
     assert flat * Decimal("0.97") < items[f"{SENIOR} — Liquidity facility"] <= flat + 1
 
     # Sources equal uses; the sponsor piece takes what is left; placeholders stay.

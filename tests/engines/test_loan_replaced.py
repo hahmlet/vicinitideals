@@ -192,24 +192,27 @@ async def test_the_loan_is_replaced_in_the_cash_flow_on_that_date(session: Async
     par = D(str(out["source"]["amount"]))
     owed = _owed(par, "6", 30, 24)
 
-    # The same payments for two years, then the new loan's level payment.
+    # The same payments for two years (months 1 to 24: nothing is paid in
+    # the closing month, FOLLOWUPS 324 ruling 1), then from loan month 24
+    # (month 25) the new loan's level payment.
     old_payment = par * level_payment_factor(D("6"), 30)
     new_payment = owed * level_payment_factor(D("4"), 30)
-    assert all(abs(a - b) < D("0.01") for a, b in zip(out["ds"][:24], plain["ds"][:24]))
-    assert all(abs(d - old_payment) < D("0.01") for d in out["ds"][:24])
+    assert out["ds"][0] == 0
+    assert all(abs(a - b) < D("0.01") for a, b in zip(out["ds"][:25], plain["ds"][:25]))
+    assert all(abs(d - old_payment) < D("0.01") for d in out["ds"][1:25])
     sale = out["sale"]
-    assert all(abs(d - new_payment) < D("0.02") for d in out["ds"][24:sale])
+    assert all(abs(d - new_payment) < D("0.02") for d in out["ds"][25:sale])
     assert new_payment < old_payment
 
     # Nothing paid down and no cost: the month's cash differs only by the payment.
-    assert abs((out["ncf"][24] - plain["ncf"][24]) - (old_payment - new_payment)) < D("0.03")
-    assert abs(out["items"][("Senior — replaced by a new loan", 24)] - owed) < D("0.02")
+    assert abs((out["ncf"][25] - plain["ncf"][25]) - (old_payment - new_payment)) < D("0.03")
+    assert abs(out["items"][("Senior — replaced by a new loan", 25)] - owed) < D("0.02")
     assert not any("paid down" in label or "cost of the new loan" in label for label, _ in out["items"])
 
     # The sale repays what the new loan still owes.
     payoff = next(v for (label, period), v in out["items"].items()
                   if label.startswith("Loan Payoff") and period == sale)
-    assert abs(payoff - _owed(owed, "4", 30, sale - 24)) < D("0.05")
+    assert abs(payoff - _owed(owed, "4", 30, sale - 24)) < D("0.05")   # months 25 to the sale
 
 
 @pytest.mark.asyncio
@@ -227,15 +230,15 @@ async def test_a_new_loan_too_small_is_paid_down_in_cash_and_its_cost_goes_out(s
 
     par = D(str(out["source"]["amount"]))
     owed = _owed(par, "6", 30, 24)
-    assert abs(out["items"][("Senior — paid down when it was replaced", 24)] - (owed - new_loan)) < D("0.02")
-    assert out["items"][("Senior — cost of the new loan", 24)] == D(replaced["cost"])
-    assert abs(out["items"][("Senior — replaced by a new loan", 24)] - new_loan) < D("0.02")
+    assert abs(out["items"][("Senior — paid down when it was replaced", 25)] - (owed - new_loan)) < D("0.02")
+    assert out["items"][("Senior — cost of the new loan", 25)] == D(replaced["cost"])
+    assert abs(out["items"][("Senior — replaced by a new loan", 25)] - new_loan) < D("0.02")
     new_payment = new_loan * level_payment_factor(D("9.5"), 30)
-    assert all(abs(d - new_payment) < D("0.02") for d in out["ds"][24:out["sale"]])
+    assert all(abs(d - new_payment) < D("0.02") for d in out["ds"][25:out["sale"]])
     # That month's cash carries both sums going out.
     plain = await _run(session, None)
     old_payment = par * level_payment_factor(D("6"), 30)
-    moved = plain["ncf"][24] - out["ncf"][24]
+    moved = plain["ncf"][25] - out["ncf"][25]
     assert abs(moved - ((owed - new_loan) + D(replaced["cost"]) + (new_payment - old_payment))) < D("0.05")
 
 
@@ -261,8 +264,8 @@ async def test_the_yearly_fees_end_and_the_reserve_fund_comes_back_that_month(se
     def fee_months(run: dict) -> list[int]:
         return sorted(p for (label, p) in run["items"] if label == "Senior — Servicing")
 
-    assert fee_months(kept)[-1] >= 24 and fee_months(out) == [m for m in fee_months(kept) if m < 24]
+    assert fee_months(kept)[-1] >= 25 and fee_months(out) == [m for m in fee_months(kept) if m < 25]
     released = "Senior — Reserve Fund released"
     assert kept["items"][(released, kept["sale"])] == D("30000")
-    assert out["items"][(released, 24)] == D("30000")
+    assert out["items"][(released, 25)] == D("30000")
     assert (released, out["sale"]) not in out["items"]

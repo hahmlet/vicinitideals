@@ -48,6 +48,7 @@ flags:
   OWNER-HOUSING-AUTHORITY: {ruling: ["2026-11-18-housing-authority-land-yellow"], measure: "the county roll shows a housing authority owns the lot, with no building and no tax"}
   ACCESS-MINOR-STREET-HOMES: {ruling: ["2026-12-12-gresham-dead-end-ten-homes-yellow"], doc: ["or/multnomah/gresham/a5.000.public-facilities.txt#L790-L794"], measure: "the lot's street lines lie on one named street only, along a dead end of that name not proven longer than 250 ft (flats.geom.minor_access.dead_end_only); nobody has counted the homes on it"}
   ACCESS-LIMITED-WAY: {ruling: ["2026-12-05-freeway-line-worse-of-two", "2026-11-27-freeway-line-red-only-yellow", "2026-11-19-freeway-only-lot-yellow", "2026-11-27-bridge-slip-road-limited"], measure: "a street line faces a freeway, a ramp or a street beyond a railroad; the lot was screened with and without that line and the worse answer kept"}
+  LOT-READING-UNSETTLED: {ruling: ["2026-12-23-held-plan-kept-yellow-coordinator-call", "2026-11-27-freeway-line-red-only-yellow"], measure: "the plan shown passes every check on one reading of the lot (a private drive's line, the front or rear line, or an unmeasured depth) and the lot screened the other way misses the checks named"}
   ACCESS-STREET-RANK-UNKNOWN: {ruling: ["2026-10-09-unranked-corner-yellow"], measure: "a corner lot's street line has no street class, so nothing ranks which street is the quieter one"}
   THROUGH-ACCESS-BACK-STREET: {ruling: ["2026-09-30-through-lots"], measure: "through lot whose code sends the driveway to the lowest-class street; the rear street is quieter or unranked, and no plan is drawn off the back street"}
   PARKING-STRIP-UNCONFIRMED: {ruling: ["2026-10-04-planted-strips-yellow"], fields: [parking_lot_line_buffer_ft], measure: "the plan fits only once the city's planted strip between parking and lot lines is dropped"}
@@ -221,6 +222,7 @@ flags:
   ZONE-UNENCODABLE: {ruling: ["2026-09-20-read-every-zone-code-once"], measure: "the lot's zone is ruled unencodable in the jurisdiction file's zone_rulings: its standards are set case by case"}
   ZONE-TO-READ: {ruling: ["2026-09-20-read-every-zone-code-once"], measure: "the lot's zone code is ruled worth reading in the jurisdiction file's zone_rulings and is not yet read"}
   LOT-OUTLINE-CHANGED: {measure: "the outline measured, laid over the newest county lot map held (flats/ingest/lot_map.py); the flag's own words say what was lost"}
+  CEMETERY-ON-LOT: {ruling: ["2026-12-23-cemeteries-are-institutional-land", "2026-10-06-institutional-land-red"], measure: "the lot laid over the cemetery outlines and grave points held (flats/config/cemetery.yaml), and the words of its tax lot record; where the graves lie on it is not measured"}
   LOT-NOT-MEASURED: {measure: "the lot passed every gate, but the measuring pipeline dropped it before a fit"}
   # The unscreened gates' flags (unscreened-colours, Steph 2026-12-05; added in the rel17 coverage pack).
   # ORS 197A.420, which their words name, is held under Johnson City (johnson-city/ors.197a.420.txt).
@@ -239,7 +241,7 @@ binds:
   mapped_open_space: {ruling: ["2026-11-18-clackamas-open-space-red", "2026-11-28-gresham-open-space-red"], measure: "the lot touches a mapped open-space area"}
   roll_red: {ruling: ["2026-10-09-tracts-and-zero-value-red", "2026-11-18-condo-common-ground-red"], measure: "the county roll marks the lot a tract, common ground or a zero-value parcel"}
   PDX_PLAN_VEHICLE_AREA: {ruling: ["2026-12-05-gateway-side-drive-is-between", "2026-12-06-east-corridor-hollywood-same-as-gateway"], doc: ["or/multnomah/portland/33.526.txt#L714-L726", "or/multnomah/portland/33.521.txt#L302-L308,L313-L338", "or/multnomah/portland/33.536.txt#L409-L411,L462-L466"], measure: "a drawn court, lane or drive stands between the building and the lot's only street, in front or past the building's side, on a lot with no alley and no private road, in every placement tried"}
-  institutional_share: {ruling: ["2026-10-06-institutional-land-red", "2026-10-06-church-school-is-school"], measure: "the share of the lot held by a public or institutional owner or use"}
+  institutional_share: {ruling: ["2026-10-06-institutional-land-red", "2026-10-06-church-school-is-school", "2026-12-23-cemeteries-are-institutional-land"], measure: "the share of the lot held by a public or institutional owner or use"}
   pod_footprint_area: {measure: "the lot's buildable area against the pod's footprint", design: "pod 80 x 25 ft (2,000 sq ft)"}
   pod_width: {measure: "the lot's widest buildable span against the pod's width", design: "pod 25 ft wide"}
   historic_listed: {ruling: ["2026-10-14-protected-historic-red"], measure: "the lot matches a protected historic listing"}
