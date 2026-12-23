@@ -34,7 +34,7 @@ from typing import Any
 import yaml
 
 from flats.geom.corner import EQUAL_LINE_FT, two_streets
-from flats.geom.private_street import DRIVE_KINDS, STREET_CLASS, outward
+from flats.geom.private_street import DRIVE_KINDS, OFF_FT, STREET_CLASS, outward
 
 CONFIG = Path(__file__).resolve().parents[1] / "config" / "shared_court.yaml"
 #: The bridge row key: :data:`NO_NEW_PLAT`, :data:`PUBLIC_FRONT` or absent.
@@ -51,9 +51,9 @@ BESIDE_FT = 25.0
 #: A newer plat's ground in that strip that counts as touching it, in square
 #: feet: the maps' own corners overlap by less.
 TOUCH_SQFT = 10.0
-#: How far off the lot, and how far apart, the points along a private line are
-#: set when the tract beside it is measured.
-OFF_FT = 3.0
+#: How far apart the points along a private line are set when the tract beside
+#: it is measured, :data:`flats.geom.private_street.OFF_FT` off the lot (the
+#: city's tracts and the tax lots are drawn up to 4 ft apart).
 STEP_FT = 1.0
 #: Two street lines share the lot's corner where their ends are this close.
 JOIN_FT = 1.0
