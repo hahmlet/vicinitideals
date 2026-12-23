@@ -47,10 +47,12 @@ RED waits on Steph (FOLLOWUPS 142).
 from __future__ import annotations
 
 import dataclasses
+import math
 from collections.abc import Callable, Sequence
 from typing import Any
 
 from flats.geom import lot_line_buffer, others_way, plan_clearances
+from flats.geom.edges import EdgeClass
 from flats.ingest import court_spot, door_spot, drive_elsewhere, passing_plan, turned
 from flats.ingest import foundation_cap as fc
 from flats.score.flags import Colour
@@ -100,6 +102,13 @@ DOORS_MAX = 24
 #: 3 seconds, and hundreds of listings: 25 minutes and not done (2026-12-23).
 #: Once it is spent the lot is searched here no more, and stays as it was.
 SWEPT_MAX = 2.5e9
+#: A wall at this many degrees or less from a street line faces it (Portland
+#: 33.910, Street-facing Facade), and the drawing's rounding on it.
+FACING_DEG = 45.0
+FACING_TOL_DEG = 0.1
+#: Two street lines are one street to a building that looks at both within
+#: this many degrees of the same way, as a cosine.
+SAME_STREET = math.cos(math.radians(FACING_DEG))
 
 
 def may_clear(s: Any, lot: Any, by: drive_elsewhere.DriveTry) -> bool:
@@ -137,7 +146,11 @@ def alone(s: Any) -> bool:
 
 def passes(s: Any, first: Any, lot: Any, by: drive_elsewhere.DriveTry) -> bool:
     """Whether ``s`` may take ``first``'s place (module docstring)."""
-    return drive_elsewhere.passes(s, first, lot, by, SPOT_FLAGS) and court_spot.sound(first, s, lot)
+    return (
+        drive_elsewhere.passes(s, first, lot, by, SPOT_FLAGS)
+        and court_spot.sound(first, s, lot)
+        and walls_near(s)
+    )
 
 
 def ways(s: Any, fronts: Sequence[float]) -> list[tuple[str, str, Any]]:
@@ -158,16 +171,79 @@ def spent(lot: Any) -> bool:
 SEARCH = drive_elsewhere.Search(KEY, may_clear, ways, passes, spent)
 
 
+def walls_near(here: Any) -> bool:
+    """Whether every wall of the drawn building facing a street line it
+    stands within the maximum front setback of has the share of its length
+    the code asks for within that maximum.
+
+    The screen's own measure (:func:`flats.ingest.quadfit.front_max_streets`)
+    reads one wall, the one whose middle is nearest the line. On a building
+    turned some 17 to 45 degrees that is its short end, while the long wall
+    its doors are on faces the street too and runs far past the maximum
+    (Portland 33.130.215.C.1, "50 percent of the length of the ground level
+    street-facing facade"; 1S2E17BA-12400, FOLLOWUPS 357). A plan this search
+    turned is asked for each such wall; the wall the screen read is left to
+    it. A street drawn in several pieces, or bent, is read as one: a piece
+    with every other the building looks at within 45 degrees of the same way,
+    so a wall that runs past one piece's end is not read as far from the street
+    (1N2E28CC-10600), and a street behind the building is another."""
+    from shapely.geometry import LineString, MultiLineString, Polygon
+
+    cap, share = (here.rules.get(k) for k in ("setback_front_max_ft", "setback_front_max_facade_pct"))
+    ring, edges = (here.drawing or {}).get("building"), here.lot.edges
+    if isinstance(cap, bool) or not isinstance(cap, (int, float)) or not ring or edges is None:
+        return True
+    part = float(share) / 100.0 if isinstance(share, (int, float)) and not isinstance(share, bool) else 1.0
+    building, corners = Polygon(ring), [tuple(p[:2]) for p in ring[:4]]
+    walls = [LineString((corners[i], corners[(i + 1) % 4])) for i in range(4)]
+    street = [
+        LineString(((e.x1, e.y1), (e.x2, e.y2)))
+        for e in edges.edges
+        if not e.alley and e.cls in (EdgeClass.front, EdgeClass.street_side)
+    ]
+    for piece in street:
+        if building.distance(piece) > cap:
+            continue
+        out = _outward(piece, building)
+        line = MultiLineString([x for x in street if math.cos(_outward(x, building) - out) >= SAME_STREET])
+        middle = [w.centroid.distance(line) for w in walls]
+        for i, w in enumerate(walls):
+            if middle[i] == min(middle) or middle[i] > middle[i - 2] or _off(w, piece) > FACING_DEG + FACING_TOL_DEG:
+                continue
+            steps = max(1, math.ceil(w.length))
+            within = sum(w.interpolate((n + 0.5) / steps, normalized=True).distance(line) <= cap for n in range(steps))
+            if within < part * steps:
+                return False
+    return True
+
+
+def _outward(line: Any, building: Any) -> float:
+    """The way from the building square to ``line``, in radians."""
+    (ax, ay), (bx, by) = line.coords
+    c, run = building.centroid, math.atan2(by - ay, bx - ax)
+    left = (bx - ax) * (c.y - ay) - (by - ay) * (c.x - ax) > 0
+    return run + (-math.pi / 2 if left else math.pi / 2)
+
+
+def _off(a: Any, b: Any) -> float:
+    """The degrees between two straight lines, either way along them."""
+    (ax, ay), (bx, by), (cx, cy), (dx, dy) = *a.coords, *b.coords
+    off = abs(math.degrees(math.atan2(by - ay, bx - ax) - math.atan2(dy - cy, dx - cx))) % 180.0
+    return min(off, 180.0 - off)
+
+
 def spot_clear(here: Any) -> bool:
     """Whether the plan ``here`` draws clears, on the drawing alone, what
     holds a court, its doors and its court's end, and what stands on a way
-    that is somebody else's (its drive is read at the end)."""
+    that is somebody else's (its drive is read at the end), and stands every
+    wall facing a street near enough to it (:func:`walls_near`)."""
     plan = here.drawing or {}
     return not (
         court_spot._in_front_yard(here, plan)
         or door_spot._doors_turned(here, plan)
         or not door_spot._court_end_clear(here, plan)
         or others_way.stands_on(plan, here.lot.others_way)
+        or not walls_near(here)
     )
 
 
@@ -234,4 +310,7 @@ def spot_checked(
     return s if moved is None else dataclasses.replace(moved, door_moved=True)
 
 
-__all__ = ["KEY", "SEARCH", "SPOT_FLAGS", "alone", "end_clear", "may_clear", "passes", "spent", "spot_checked", "spot_clear", "ways"]
+__all__ = [
+    "KEY", "SEARCH", "SPOT_FLAGS", "alone", "end_clear", "may_clear", "passes", "spent", "spot_checked", "spot_clear",
+    "walls_near", "ways",
+]

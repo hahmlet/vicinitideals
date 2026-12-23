@@ -15778,21 +15778,43 @@ FRONT_MAX_PLACES = 40
 FRONT_MAX_PLACED_ACRES = 2.0
 
 
-def _facade_far(building: Any, lines: Any) -> float:
-    """How far from ``lines`` the far end of the building's wall facing
-    them stands: the wall whose middle is nearest them, at its farther
-    corner. A wall square to the street stands at one distance."""
-    from shapely.geometry import Point
+def _facade_reach(building: Any, segs: Any, share: float, turn: float) -> tuple[float, float]:
+    """How far from the street ``segs`` the building stands along its walls
+    facing it, at the worst of those walls and at the best: the distance
+    ``share`` of the wall's length is within.
 
-    pts = list(building.exterior.coords)[:-1]
-    best: tuple[float, float] | None = None
-    for i, a in enumerate(pts):
-        c = pts[(i + 1) % len(pts)]
-        mid = Point((a[0] + c[0]) / 2, (a[1] + c[1]) / 2).distance(lines)
-        far = max(Point(a).distance(lines), Point(c).distance(lines))
-        if best is None or mid < best[0]:
-            best = (mid, far)
-    return 0.0 if best is None else best[1]
+    A wall faces the street where it is at 45 degrees or less from any of its
+    lot lines, on that line's side (Portland 33.910, "All the wall planes of
+    a structure as seen from one side or view that are at an angle of 45
+    degrees or less from a street lot line",
+    or/multnomah/portland/33.910/33.910.030.txt#L970; FOLLOWUPS 374). On a
+    building turned from a straight street that is one wall, whichever end of
+    the building stands nearest, and the two are one distance. At 45 degrees
+    just, or on a street that bends, it is two: the code counts their length
+    together, or asks it of each street a bend makes, and either answer lies
+    between the two, so only a building within on both is surely within.
+    ``segs`` are the street's lines as :func:`flats.ingest.front_max_place.
+    _off` reads them; ``turn`` is 1 where the lot's boundary runs
+    counter-clockwise, -1 where it runs the other way."""
+    import numpy as np
+
+    pts = np.array(building.exterior.coords)[:, :2]
+    ends = list(zip(pts[:-1], pts[1:], strict=True))
+    round_ = 1.0 if building.exterior.is_ccw else -1.0
+    run = segs[:, 2:4] - segs[:, 0:2]
+    size = np.hypot(run[:, 0], run[:, 1])
+    run = run[size > 0.0] * turn / size[size > 0.0, None]
+    faces = math.cos(math.radians(all_holds.FACING_DEG + all_holds.FACING_TOL_DEG))
+    reach = []
+    for a, c in ends:
+        along = (c - a) * round_
+        length = float(np.hypot(*along))
+        if length == 0.0 or not len(run) or float((run @ along).max()) < faces * length:
+            continue
+        at = np.linspace(0.0, 1.0, 2 * math.ceil(length) + 1)
+        off = front_max_place._off(a[0] + at * (c[0] - a[0]), a[1] + at * (c[1] - a[1]), segs)
+        reach.append(float(np.quantile(off, share)))
+    return (max(reach), min(reach)) if reach else (math.inf, 0.0)
 
 
 def front_max_streets(
@@ -15806,10 +15828,14 @@ def front_max_streets(
     gave up there (:func:`dedicated`): the yards were cut from the line the
     lot keeps once the strip is given, so the maximum is measured from it
     too. Only an envelope FLATS cut gave a strip up; on quadfit's own the
-    line is the lot's. A sidewalk easement the lot may carry
+    line is the lot's. The far figure is the one the walls facing the street
+    (:func:`_facade_reach`) put the code's share of their length within, and,
+    where which of two walls is asked decides it, the nearer reading is the
+    lenient one's. A sidewalk easement the lot may carry
     (:attr:`QuadfitLot.sidewalk_easement_ft`) is the lenient reading's
     alone: nothing says the maximum is measured from it."""
-    from shapely.geometry import LineString, MultiLineString, Polygon
+    import numpy as np
+    from shapely.geometry import LineString, Polygon
 
     drawing = s.drawing or {}
     ring = drawing.get("building")
@@ -15826,6 +15852,10 @@ def front_max_streets(
         return None
     building = Polygon(ring)
     slack = float(lot.sidewalk_easement_ft or 0.0)
+    pct = s.rules.get("setback_front_max_facade_pct")
+    stated = isinstance(pct, (int, float)) and not isinstance(pct, bool) and pct > 0
+    share = float(pct) / 100.0 if stated else 1.0
+    turn = 1.0 if sum(e.x1 * e.y2 - e.x2 * e.y1 for e in edges.edges) >= 0.0 else -1.0
     named_lot = any(e.street_name is not None for chain in chains for e in chain)
     # Quadfit's envelope kept a front yard the code exempts (Washington County
     # TO:R24-40, TO:R40-80, note E's "None"): the building stands behind a line
@@ -15843,17 +15873,18 @@ def front_max_streets(
         near = min(
             building.distance(LineString([(e.x1, e.y1), (e.x2, e.y2)])) - strip(e) for e in chain
         )
-        lines = MultiLineString([[(e.x1, e.y1), (e.x2, e.y2)] for e in chain])
-        far = _facade_far(building, lines) - min(strip(e) for e in chain)
+        segs = np.array([(e.x1, e.y1, e.x2, e.y2, strip(e)) for e in chain], float)
+        worst, best = (max(x, near) for x in _facade_reach(building, segs, share, turn))
+        far = near + (worst - near) / share
         front = any(e.cls is EdgeClass.front for e in chain)
-        far = max(far, near)
         # A stub of a street, or a line within reach of one on a lot whose
         # other streets read a name and this no centreline runs beside: a miss
         # on it is a question, never a failure.
         stub = len(chains) > 1 and sum(e.length_ft for e in chain) < FRONT_MAX_STUB_FT
         unread = named_lot and all(e.street_name is None for e in chain)
         question = stub or unread or yard_unasked
-        out.append((front, round(near, 2), round(far, 2), round(max(far, slack) if question else slack, 2)))
+        lenient = slack + (worst - best if stated else 0.0)
+        out.append((front, round(near, 2), round(far, 2), round(max(far, lenient) if question else lenient, 2)))
     return tuple(out)
 
 
