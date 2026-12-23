@@ -30,6 +30,7 @@ shapely = pytest.importorskip("shapely")
 from flats.geom import driveway_lot_line as dll  # noqa: E402
 from flats.geom.edges import Edge, EdgeClass, LotEdges, Tier, bearing_deg  # noqa: E402
 from flats.ingest.quadfit import DRIVEWAY_LOT_LINE_FLAG, DRIVEWAY_SIDEWALK, driveway_lot_line_checked  # noqa: E402
+from flats.score import flags as flag_plan  # noqa: E402
 from flats.score.screen import (  # noqa: E402
     CLOSER_LOOK_DRIVEWAY_LOT_LINE,
     CLOSER_LOOK_DRIVEWAY_SIDEWALK,
@@ -153,8 +154,9 @@ def test_a_slide_to_six_feet_no_plan_draws_is_yellow(corpus, policies) -> None: 
 
 def test_a_plan_not_green_keeps_its_slide(corpus, policies) -> None:  # noqa: F811
     s = _beaverton(corpus, policies, 10, 90)
-    signed = dataclasses.replace(s.signed, triage=Triage.yellow)
-    s = dataclasses.replace(s, signed=signed, screening=dataclasses.replace(s.screening, triage=Triage.yellow))
+    held = flag_plan.Flag("FOUNDATION-NEAR-CAP", flag_plan.LOT, "FOUNDATION_NEAR_CAP", source="x")
+    views = {k: dataclasses.replace(getattr(s, k), triage=Triage.yellow, flags=(held,)) for k in ("signed", "screening")}
+    s = dataclasses.replace(s, **views)
     assert driveway_lot_line_checked(s) is s
 
 

@@ -245,7 +245,7 @@ def _slid_looks(corpus, monkeypatch, *, near, wide):  # noqa: F811
     monkeypatch.setattr(q, "_stood_nearby", nearby)
     monkeypatch.setattr(q, "_still_passes", lambda b, c, lot: passes[c.drawing["look"]])
     got = q.driveway_lot_line_placed(
-        s, None, object(), None, rules=corpus, policy=None, relief=None, step_deg=30.0,
+        s, None, object(), None, rules=corpus, policy=None, relief=None, step_deg=30.0, roads=None,
     )
     return looked, got.drawing.get("look"), got.slid
 
@@ -267,18 +267,29 @@ def test_with_no_spot_the_plan_is_left_as_drawn(corpus, monkeypatch) -> None:  #
     assert looked == ["near", "wide"] and taken is None
 
 
-def test_still_passes_is_no_worse_colour_and_no_new_failure(corpus) -> None:  # noqa: F811
+def test_still_passes_is_no_worse_colour_and_no_new_failure(corpus, monkeypatch) -> None:  # noqa: F811
     from flats.score import flags as flag_plan
-    from flats.score.screen import Triage
 
+    monkeypatch.setattr(q, "drive_street_checked", lambda s, lot: s)
+    monkeypatch.setattr(q, "drive_spot_checked", lambda s, lot: s)
+    monkeypatch.setattr(q, "_green_once_bounded", lambda s: False)
     s = _screened(corpus, [(0, 0), (120, 0), (120, 220), (0, 220)], ["F", "S", "R", "S"])
-    lot = s.screened_on
-    assert q._still_passes(s, s, lot)
-    red = dataclasses.replace(s.signed, triage=Triage.red)
-    assert not q._still_passes(s, dataclasses.replace(s, signed=red), lot)
-    assert not q._still_passes(s, dataclasses.replace(s, screening=dataclasses.replace(s.screening, triage=Triage.red)), lot)
-    bound = dataclasses.replace(s.signed, binds=(*s.signed.binds, flag_plan.Bind("fit_ft", 1.0, 0.5, 0.5)))
-    assert not q._still_passes(s, dataclasses.replace(s, signed=bound), lot)
+    s = dataclasses.replace(
+        s, signed=dataclasses.replace(s.signed, binds=(), flags=()),
+        screening=dataclasses.replace(s.screening, binds=(), flags=()),
+    )
+    assert q._still_passes(s, s, None)
+    held = flag_plan.Flag(fc.NEAR_FLAG, flag_plan.LOT, fc.NEAR_REASON, source="x")
+    failed = flag_plan.Bind("fit_ft", 1.0, 0.5, 0.5)
+    for view in ("signed", "screening"):
+        for worse in ({"flags": (held,)}, {"binds": (failed,)}):
+            cand = dataclasses.replace(s, **{view: dataclasses.replace(getattr(s, view), **worse)})
+            assert not q._still_passes(s, cand, None), (view, worse)
+            assert q._still_passes(cand, s, None)
+            assert q._still_passes(cand, cand, None)
+    # GREEN once its assumed facts are lowered, and the other is not.
+    monkeypatch.setattr(q, "_green_once_bounded", lambda x: x is s)
+    assert not q._still_passes(s, dataclasses.replace(s), None)
 
 
 # --- the drive drawn clear of the steps ------------------------------------------
