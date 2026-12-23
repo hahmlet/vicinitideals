@@ -6099,6 +6099,11 @@ class Screened:
     #: to slide would give it (FOLLOWUPS 319): searched once more for a spot
     #: that keeps the gap and its doors (:mod:`flats.ingest.passing_plan`).
     gap_undrawn: bool = False
+    #: Whether a check that asks a GREEN triage only would hold this plan,
+    #: shown GREEN past a note its triage is short of green for
+    #: (:func:`note_holds_marked`; FOLLOWUPS 348). Colours nothing itself; it
+    #: keeps the plan from clearing another placement's hold.
+    hold_unasked: bool = False
     #: The parking's share and run of a street frontage where the fit first
     #: put a one-street lot's plan over the zone's cap (:func:`cap_deferred`), the check
     #: waiting for the drawing kept (:func:`cap_settled`); None on every
@@ -9704,6 +9709,31 @@ def l_court_checked(s: Screened) -> Screened:
         return dataclasses.replace(x, triage=Triage.yellow, reasons=reasons, flags=flags)
 
     return dataclasses.replace(s, screening=ask(s.screening), signed=ask(s.signed))
+
+
+def note_holds_marked(s: Screened, lot: QuadfitLot) -> Screened:
+    """``s`` marked (:attr:`Screened.hold_unasked`) where its signed reading
+    is GREEN on the map, its triage short of green for a note, and one of the
+    checks that ask a GREEN triage only -- the buffer owed a neighbour's use,
+    the alley's centreline, the entrance walkway, the court's end, the L
+    court -- would hold it were it asked (FOLLOWUPS 348: 1N1E22DB  -00500, a
+    court fed off a rear alley 105 ft away; 1S3E09CA  -00500, 9.6 ft off a
+    line owed 10). Each is asked of a copy whose triage reads green, on the
+    drawing kept. The colour stands as it was; a marked plan clears no hold
+    of another placement (:func:`flats.ingest.foundation_cap.reconciled`,
+    :func:`flats.ingest.passing_plan.passes_outright`)."""
+    if s.signed.triage is Triage.green or s.signed.colour is not flag_plan.Colour.green:
+        return s
+    asked = dataclasses.replace(
+        s,
+        screening=dataclasses.replace(s.screening, triage=Triage.green),
+        signed=dataclasses.replace(s.signed, triage=Triage.green),
+    )
+    got = lot_line_buffer.checked(asked, lot)
+    got = plan_clearances.alley_centreline_checked(got, lot)
+    got = plan_clearances.entrance_walkway_checked(got, lot)
+    got = l_court_checked(court_end_checked(got))
+    return s if got is asked else dataclasses.replace(s, hold_unasked=True)
 
 
 DRIVEWAY_SIDEWALK = "ACCESS-DRIVEWAY-SIDEWALK-TYPE"
@@ -13539,6 +13569,9 @@ def _screen_lot_once(
             won, lot, rules=rules, policy=policy, relief=relief, step_deg=step_deg,
             roads=roads, bound=bound, terrain=terrain,
         )
+        # What the GREEN-only checks above would hold, on a plan GREEN past a
+        # note (FOLLOWUPS 348).
+        won = note_holds_marked(won, lot)
         # No GREEN without a drawn building and court (undrawn-greens).
         won = plan_drawn_checked(won)
         # Records for the bound, last, on the colour that stands (rel11 G1).
