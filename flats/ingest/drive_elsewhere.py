@@ -1,6 +1,8 @@
 """A plan whose drive stands where the driveway spacing clears wins over one
-held on the spot its drive was drawn at (FOLLOWUPS 318).
+held on the drive it draws (FOLLOWUPS 318, 355).
 
+:func:`flats.ingest.quadfit.drive_street_checked` holds one whose drawing
+shows no drive from the street to its parking (FOLLOWUPS 355), and
 :func:`flats.ingest.quadfit.drive_spot_checked` (fg-drive-spot-313) holds a
 GREEN lot YELLOW where the drawn drive meets the street off the stretch the
 spacing cleared, or inside a distance recorded there. It draws no other plan:
@@ -9,7 +11,7 @@ street, whichever flank the lane fell on. Steph 2026-11-03 (rulings.yaml
 ``2026-11-03-green-plan-beats-yellow-preferred``): "If any layout passes every
 check, show green with that layout."
 
-So where the finished answer is YELLOW on that check alone, or on it and the
+So where the finished answer is YELLOW on those checks alone, or on it and the
 readings that change with the building's spot (:func:`may_clear`), the lot is
 screened again, the whole way (:func:`replaced`), with this search asked for on
 the lot itself (:class:`DriveTry`, :func:`asked`). There a plan whose drive does not stand
@@ -77,7 +79,10 @@ RULING = "Steph 2026-11-03, rulings.yaml 2026-11-03-green-plan-beats-yellow-pref
 KEY = "drive_elsewhere"
 #: What :func:`flats.ingest.quadfit.drive_spot_checked` holds a lot on.
 DRIVE_FLAG = "ACCESS-DRIVEWAY-SPACING-UNREAD"
-DRIVE_HELD = frozenset({DRIVE_FLAG, "DRIVEWAY_SPACING_UNREAD"})
+#: What :func:`flats.ingest.quadfit.drive_street_checked` holds one on whose
+#: drawing shows no way in from a street (FOLLOWUPS 355).
+UNDRAWN_FLAG = "ACCESS-DRIVE-UNDRAWN"
+DRIVE_HELD = frozenset({DRIVE_FLAG, "DRIVEWAY_SPACING_UNREAD", UNDRAWN_FLAG, "CLOSER_LOOK_DRIVE_UNDRAWN"})
 #: Whole screens tried at most, the first (the plan stood elsewhere) included.
 WAYS_MAX = 4
 #: Placements whose doors are read, at most, in one search.
@@ -103,8 +108,8 @@ class DriveTry:
     #: Given a plan and the terrain, the test of whether the plan stood at
     #: another spot has its doors' steps clear there.
     doors: Callable[[Any, Any], Callable[[Any], bool]] | None = None
-    #: Whether a plan's drive has to be routed on a lot, no straight run
-    #: reaching a street (:func:`flats.ingest.quadfit.drive_needs_route`).
+    #: Whether a plan's drive has to be routed on a lot, its drawing showing
+    #: no way in (:func:`flats.ingest.quadfit.drive_needs_route`).
     routed: Callable[[Any, Any], bool] | None = None
     #: The drive charged as a lane off the named front (:func:`fronted`).
     front: bool = False
@@ -245,15 +250,14 @@ _SPOT = ("building", "lane", "court", side_drive.KEY)
 def stands(s: Any, lot: Any, by: DriveTry) -> bool:
     """Whether ``s``'s drive -- the one drawn and the one shown -- stands
     where the spacing clears on ``lot``'s reading (the check's own test) and
-    on a street the code lets it use. A plan whose drawn way in does not run
+    on a street the code lets it use, whether or not the lot is asked for
+    spacing. A plan whose drawn way in does not run
     straight to a street does not stand: the check would route it another over
     the lot, one the drawing does not show and nothing charged for
     (1S2E19BA  -16600: a lane past the lot's corner at one end of the
     building, GREEN on a drive round the other)."""
     if by.routed is not None and by.routed(s, lot):
         return False
-    if not driveway_spacing.spot_asked(tuple(lot.driveway_spacing_at or ())):
-        return True
     return not by.missed(s, lot, street_lets(s, by))
 
 
@@ -286,7 +290,12 @@ def keeping(keep: Callable[[Any, dict[str, Any]], bool], s: Any, lot: Any) -> Ca
 def worth_trying(s: Any, lot: Any, by: DriveTry) -> bool:
     """Whether any frontage of ``lot`` reads clear, with its distances read,
     on a street the code lets the drive use, and holds one drive's width
-    somewhere: with none, no placement can pass and nothing is searched."""
+    somewhere: with none, no placement can pass and nothing is searched. On a
+    lot no spacing is asked of, whether any street lets the drive use it; one
+    whose spacing was asked and not read is held whatever is drawn."""
+    if not driveway_spacing.spot_asked(tuple(lot.driveway_spacing_at or ())):
+        streets = _streets(s, by)
+        return DRIVE_FLAG not in _colouring(s.signed) and (not streets or any(ok for _, ok in streets))
     lets = street_lets(s, by)
     for got in lot.driveway_spacing_at or ():
         lines, answer, needs = got[0], got[1], got[2]
@@ -313,7 +322,7 @@ def may_clear(s: Any) -> bool:
     if not s.drawing or any(fc._red(x) or x.binds for x in (s.screening, s.signed)):
         return False
     on = _colouring(s.signed)
-    if not getattr(s, "drive_held", False) and DRIVE_FLAG not in on:
+    if not getattr(s, "drive_held", False) and not DRIVE_HELD & on:
         return False
     return bool(on) and on <= DRIVE_HELD | passing_plan.SPOT_HELD
 

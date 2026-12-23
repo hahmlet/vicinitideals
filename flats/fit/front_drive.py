@@ -39,7 +39,11 @@ street lines, alleys, a private road): on a skewed or pie-shaped lot the lot's
 side line can cut the run off short of the front (2S108BA01600, 1N128BD00800),
 and where the fit stood the building's street face toward a side line
 (1N231AA00200) the straight run meets only that side line. A car does not come
-in across a neighbour's lot, so such a run is no drive. Where no straight run
+in across a neighbour's lot, so such a run is no drive. Where the lane's run
+is none, the court may still open straight on a street: its band is run out
+each side and out the back as a court with no lane's is (FOLLOWUPS 355: the
+building stood along the street's depth, its lane pointed at a side line and
+its court's end at the street). Where no straight run
 meets a street with its whole width, the drive is routed instead
 (:func:`_route`): the cheapest path, as wide as the drive, from the parking
 over the lot (the building stands in the way, the parking does not) to a
@@ -273,17 +277,23 @@ def _drives(
     if not street_lines:
         return tuple(runs), None
     wide = _width(lane, building) or (width_ft if width_ft and width_ft > 0 else DRIVE_FT)
-    # The street line a run takes in: the run crosses it (a lot polygon may
-    # run a little past its lines) or ends on it, across its whole width.
     street = shapely.union_all(street_lines)
-    full = [r for r in runs if street.intersection(r.buffer(LINE_FT)).length >= wide - TOL_FT]
+    full = _meeting(runs, street, wide)
+    if not full and lane is not None and court is not None:
+        full = _meeting(_straight(building, None, court, room, land, angle_deg), street, wide)
     if full:
-        return tuple(full), True
+        return full, True
     parking = shapely.union_all([g for g in (lane, court) if g is not None])
     routed = _route(parking, building, land, street_lines, wide)
     if routed is not None:
         return (routed,), True
     return tuple(runs), False
+
+
+def _meeting(runs: Sequence[BaseGeometry], street: BaseGeometry, wide: float) -> tuple[BaseGeometry, ...]:
+    """The ``runs`` that take in ``street`` across ``wide``: the run crosses
+    the line (a lot polygon may run a little past its lines) or ends on it."""
+    return tuple(r for r in runs if street.intersection(r.buffer(LINE_FT)).length >= wide - TOL_FT)
 
 
 def straight(
@@ -295,16 +305,20 @@ def straight(
     streets: Iterable[Line] = (),
     width_ft: float | None = None,
     one_drive: bool = False,
+    lane_alone: bool = False,
 ) -> tuple[BaseGeometry, ...]:
     """The straight runs :func:`corridors` keeps because their whole width
-    meets a street line (the lane, or the court's band, run on); empty where
+    meets a street line (the lane run on, else the court's band); empty where
     none does, so the drive is routed (or reaches nothing), or nothing is
     drawn or classified. These are drawn exactly; a route is a raster's.
 
     ``one_drive``: where no lane is drawn, each place across the court's band
     a drive of its own width could run (:data:`DRIVE_STEP_FT` apart, both ends
     of the band among them), not the whole band: the band is the room the
-    drive has, not the drive (FOLLOWUPS 340)."""
+    drive has, not the drive (FOLLOWUPS 340).
+
+    ``lane_alone``: a drawn lane's own run or none, never the court's in its
+    place: what the drawing itself shows."""
     lines = tuple(lines)
     street_lines = [LineString(((x1, y1), (x2, y2))) for x1, y1, x2, y2 in streets]
     if not plan or not plan.get("fits") or not street_lines:
@@ -320,8 +334,11 @@ def straight(
         return ()
     wide = _width(lane, building) or (width_ft if width_ft and width_ft > 0 else DRIVE_FT)
     street = shapely.union_all(street_lines)
-    runs = _straight(building, lane, court, room, land, angle_deg, wide if one_drive else None)
-    return tuple(r for r in runs if street.intersection(r.buffer(LINE_FT)).length >= wide - TOL_FT)
+    one = wide if one_drive else None
+    full = _meeting(_straight(building, lane, court, room, land, angle_deg, one), street, wide)
+    if full or lane is None or court is None or lane_alone:
+        return full
+    return _meeting(_straight(building, None, court, room, land, angle_deg, one), street, wide)
 
 
 def routed(

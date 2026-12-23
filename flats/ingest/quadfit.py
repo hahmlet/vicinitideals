@@ -361,6 +361,7 @@ from flats.score.screen import (
     CLOSER_LOOK_COURT_END,
     CLOSER_LOOK_L_COURT_UNDRAWN,
     CLOSER_LOOK_DRIVE_TOUCH,
+    CLOSER_LOOK_DRIVE_UNDRAWN,
     CLOSER_LOOK_DRIVEWAY_LOT_LINE,
     CLOSER_LOOK_DRIVEWAY_SIDEWALK,
     CLOSER_LOOK_PLAN_OFF_LOT,
@@ -6108,7 +6109,8 @@ class Screened:
     #: (:mod:`flats.ingest.hose_yard`). A plan that ends RED is then read again
     #: with that placement allowed, held YELLOW for its court.
     hose_passed_over: bool = False
-    #: Whether :func:`drive_spot_checked` held this plan, or the first plan
+    #: Whether :func:`drive_spot_checked` or :func:`drive_street_checked`
+    #: (its drive undrawn) held this plan, or the first plan
     #: :func:`foundation_checked` was handed: what
     #: :func:`flats.ingest.drive_elsewhere.replaced` looks for.
     drive_held: bool = False
@@ -8876,15 +8878,43 @@ def _front_drives(s: Screened, lot: QuadfitLot, plan: Mapping[str, Any]) -> tupl
 
 
 def drive_needs_route(s: Screened, lot: QuadfitLot) -> bool:
-    """Whether ``s``'s drive has to be routed over the lot: its way in is not
-    drawn, and no straight run of it meets a street line across its width
-    (:func:`flats.fit.front_drive.straight`)."""
+    """Whether ``s``'s drive has to be routed over the lot: its way in is
+    neither drawn nor a straight one the drawing can be given
+    (:func:`drive_drawn`)."""
+    return bool((s.drawing or {}).get("fits")) and drive_drawn(s, lot) is None
+
+
+def drive_drawn(s: Screened, lot: QuadfitLot) -> Screened | None:
+    """``s``, its fitting drawing showing the way in from a street: as it came
+    where a drive is drawn (a moved court's, a planted strip's route) or its
+    lane, or with no lane its court, runs straight on to a street line across
+    its width; else, where its lane does not and its court opens straight on a
+    street a drive may use, with that drive proven
+    (:func:`flats.ingest.side_drive.opened`) and drawn
+    (:data:`STRIP_ROUTE_KEY`: the row shows it). None where the drawing shows
+    none and none is proven (FOLLOWUPS 355)."""
     from flats.fit.front_drive import straight
 
     plan = s.drawing or {}
-    if plan.get(side_drive.KEY) or not plan.get("fits"):
-        return False
-    return not straight(plan, lot.lot_geom, angle_deg=s.fit.angle_deg, **_drive_lines(s, lot))
+    route = plan.get(STRIP_ROUTE_KEY) or {}
+    if (
+        plan.get(side_drive.KEY)
+        or (route.get("drive") and route.get("building") == plan.get("building"))
+        or pdx_behind.drives_of(plan) is not None
+    ):
+        return s
+    how = _drive_lines(s, lot)
+    if straight(plan, lot.lot_geom, angle_deg=s.fit.angle_deg, lane_alone=True, **how):
+        return s
+    if not plan.get("lane") or not straight(plan, lot.lot_geom, angle_deg=s.fit.angle_deg, **how):
+        return None
+    by = drive_elsewhere.DriveTry(missed=drive_spot_missed, ranks=street_line_ranks)
+    ring = side_drive.opened(s, drive_elsewhere.street_lets(s, by))
+    if ring is None:
+        return None
+    return dataclasses.replace(
+        s, drawing={**plan, STRIP_ROUTE_KEY: {"building": plan.get("building"), "drive": ring}}
+    )
 
 
 def _drive_lines(s: Screened, lot: QuadfitLot) -> dict[str, Any]:
@@ -8907,11 +8937,13 @@ DRIVE_NO_STREET = "ACCESS-DRIVE-NO-STREET"
 #: Steph 2026-12-07 (FOLLOWUPS 245 q27): parking no drive reaches, with the
 #: building placed as the fit placed it, is RED, not a closer look.
 DRIVE_NO_STREET_RULING = "2026-12-07-no-drive-as-placed-red"
+DRIVE_UNDRAWN = drive_elsewhere.UNDRAWN_FLAG
 
 
 def drive_street_checked(s: Screened, lot: QuadfitLot) -> Screened:
     """``s`` failed where no drive reaches the drawn parking from a street
-    (drive-to-side-line, 2026-12-06; RED since Steph 2026-12-07).
+    (drive-to-side-line, 2026-12-06; RED since Steph 2026-12-07), and held
+    YELLOW where one could but the plan does not show it (FOLLOWUPS 355).
 
     The drive is drawn as :func:`_front_drives` draws it: the lane run on
     straight where its whole width meets a street line (a street, an alley
@@ -8928,7 +8960,14 @@ def drive_street_checked(s: Screened, lot: QuadfitLot) -> Screened:
     known: a GREEN with no drawing is MEASURE-PLAN-UNDRAWN's, and
     ``reaches_street`` answers None (nothing asked) where no street line is
     known. A YELLOW or RED on both readings is left as it is. Never moves a
-    lot toward GREEN."""
+    lot toward GREEN.
+
+    Where a drive reaches one, the plan passes only on the drive it draws
+    (:func:`drive_drawn`, which draws the straight one off the court's end
+    where the lane points elsewhere): a drive only routed over the lot is one
+    nobody drew, charged for or measured as built, so the lot is YELLOW with
+    ACCESS-DRIVE-UNDRAWN (1S2E19BA  -16600) and :mod:`flats.ingest.
+    drive_elsewhere` looks for a spot that draws one."""
     from flats.fit.front_drive import DRIVE_FT, _poly, _width, reaches_street
 
     if not _shown_green(s):
@@ -8938,8 +8977,10 @@ def drive_street_checked(s: Screened, lot: QuadfitLot) -> Screened:
         return s
     lines = _drive_lines(s, lot)
     got = reaches_street(plan, lot.lot_geom, angle_deg=s.fit.angle_deg, **lines)
-    if got is not False:
+    if got is None:
         return s
+    if got:
+        return drive_drawn(s, lot) or _drive_undrawn(s)
     building = _poly(plan.get("building"))
     drawn = _width(_poly(plan.get("lane")), building) if building is not None else None
     wide = round(drawn or lines["width_ft"] or DRIVE_FT, 1)
@@ -8964,6 +9005,28 @@ def drive_street_checked(s: Screened, lot: QuadfitLot) -> Screened:
         return dataclasses.replace(x, triage=Triage.red, binds=binds, reasons=reasons)
 
     return dataclasses.replace(s, screening=red(s.screening), signed=red(s.signed))
+
+
+def _drive_undrawn(s: Screened) -> Screened:
+    """``s`` held YELLOW with ACCESS-DRIVE-UNDRAWN (:func:`drive_street_checked`)."""
+    flag = flag_plan.Flag(
+        DRIVE_UNDRAWN,
+        flag_plan.LOT,
+        CLOSER_LOOK_DRIVE_UNDRAWN,
+        source=(
+            "the drawn lane, run on straight, meets no street, alley or private road line across its width, "
+            "no straight drive off the drawn court's end is proven, and no drive is drawn; one could only be "
+            "routed round the lot"
+        ),
+    )
+
+    def ask(x: Screening) -> Screening:
+        reasons = x.reasons if flag.by in x.reasons else (*x.reasons, flag.by)
+        triage = Triage.yellow if x.triage is Triage.green else x.triage
+        flags = x.flags if any(f.code == flag.code for f in x.flags) else (*x.flags, flag)
+        return dataclasses.replace(x, triage=triage, reasons=reasons, flags=flags)
+
+    return dataclasses.replace(s, screening=ask(s.screening), signed=ask(s.signed), drive_held=True)
 
 
 DRIVE_SPOT = "ACCESS-DRIVEWAY-SPACING-UNREAD"
@@ -9055,6 +9118,8 @@ def _drive_spot_missed_on(
     from shapely.geometry import LineString, Polygon
 
     each = tuple(lot.driveway_spacing_at or ())
+    # No spacing asked here: only which street the drive meets.
+    unasked = not driveway_spacing.spot_asked(each)
     whole_clear = any(got[1] == driveway_spacing.CLEAR and not (len(got) > 3 and got[3]) for got in each)
     lines = _drive_lines(s, lot)
     off: list[str] = []
@@ -9089,7 +9154,7 @@ def _drive_spot_missed_on(
                 if lets is not None and not lets(part):
                     missed.append("a drive meets a street the code does not send it to")
                     continue
-                if got is True or (got is None and whole_clear):
+                if unasked or got is True or (got is None and whole_clear):
                     continue
                 front = driveway_spacing.frontage_of(each, part)
                 c = part.interpolate(0.5, normalized=True)
@@ -10878,9 +10943,9 @@ def screen_lot(
     if _COURT_SETBACK.get() is not None:
         return once(designs)
     got = court_setback_settled(lot, designs, once)
-    # A plan held on the spot its drive was drawn at: the whole of that once
-    # more with the plan stood where the drive clears, kept only where every
-    # check passes (FOLLOWUPS 318).
+    # A plan held on the spot its drive was drawn at, or on drawing none: the
+    # whole of that once more with the plan stood where the drive clears, kept
+    # only where every check passes (FOLLOWUPS 318, 355).
     got = drive_elsewhere.replaced(
         lot, got,
         by=drive_elsewhere.DriveTry(
@@ -13412,7 +13477,8 @@ def _screen_lot_once(
         # A court fed across a side yard whose drawn aisle meets no street
         # (or side alley) line along a drive's width (FOLLOWUPS 4(e)(iii)).
         won = court_end_checked(won)
-        # Parking no drive reaches from any street line (drive-to-side-line).
+        # Parking no drive reaches from any street line (drive-to-side-line),
+        # or none the plan draws (FOLLOWUPS 355).
         won = drive_street_checked(won, lot)
         # A spacing cleared on a stretch of a frontage holds only for a drive
         # drawn on it (rel24 read, finding 1).

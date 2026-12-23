@@ -488,3 +488,37 @@ def test_a_lane_past_the_lots_corner_needs_a_route(corpus, policies) -> None:  #
     short = dataclasses.replace(good.lot, lot_geom=box(x0, y0, cut, y1), edges=edges)
     here = dataclasses.replace(good, lot=short, street_edges=None)
     assert quadfit.drive_needs_route(here, short) and not de.stands(here, short, by)
+
+
+def test_a_lot_with_no_spacing_to_keep_is_searched_for_a_drawn_drive(corpus, policies) -> None:  # noqa: F811
+    """FOLLOWUPS 355: held because the drawing shows no way in, on a lot whose
+    city spaces no driveways: only the street the drive meets is asked."""
+    s = _plan(corpus, policies, lane_x=78, at=None)
+    lot = dataclasses.replace(s.lot, edges=_corner(1, 2))
+    for code, front in (("any", True), ("lowest_class", True), ("side", False)):
+        here = dataclasses.replace(s, lot=lot, rules=_access(s, code))
+        assert de.worth_trying(here, lot, BY) is True
+        # The drawn lane comes off the front.
+        assert de.stands(here, lot, BY) is front
+        assert not de.stands(here, lot, dataclasses.replace(BY, routed=lambda at, lot: True))
+    unread = dataclasses.replace(s, lot=lot, rules=_access(s, "lowest_class"))
+    blind = dataclasses.replace(lot, edges=_corner(None, 2))
+    assert de.worth_trying(dataclasses.replace(unread, lot=blind), blind, BY) is False
+    # Its spacing asked and not read: held whatever is drawn.
+    held = flag_plan.Flag(de.DRIVE_FLAG, flag_plan.LOT, "DRIVEWAY_SPACING_UNREAD")
+    asked = dataclasses.replace(s, lot=lot, rules=_access(s, "any"))
+    asked = dataclasses.replace(asked, signed=dataclasses.replace(asked.signed, flags=(held,)))
+    assert de.worth_trying(asked, lot, BY) is False
+
+
+def test_a_plan_held_on_no_drawn_drive_is_taken_from_a_spot_that_draws_one(corpus, policies) -> None:  # noqa: F811
+    s = _plan(corpus, policies, lane_x=78, at=None)
+    first = quadfit._drive_undrawn(s)
+    assert first.drive_held and de.may_clear(first)
+    assert _green(s) and _replaced(first, lambda here, design: dataclasses.replace(s, lot=here)).drawing == s.drawing
+    # An answer that shows none is not taken.
+    by = dataclasses.replace(BY, routed=lambda at, lot: True)
+    assert de.replaced(
+        s.lot, [first], by=by, run=lambda here, design: s, fronts=lambda x: (),
+        fronting=lambda f: contextlib.nullcontext(),
+    ) == [first]
