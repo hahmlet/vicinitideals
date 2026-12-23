@@ -412,6 +412,98 @@ def test_the_record_rides_into_the_bridge_row(corpus, policies) -> None:
     assert result_checks(written)["forms"]["works_as"] == "townhomes"
 
 
+def _turned(s, colour: Colour):
+    """``s`` as a last step that turns it ``colour`` would leave it."""
+    from flats.score import flags as flag_plan
+    from flats.score.screen import CLOSER_LOOK_RESOURCE
+
+    if colour is Colour.green:
+        return s
+    if colour is Colour.yellow:
+        flag = flag_plan.make(
+            "RESOURCE-PERMIT", CLOSER_LOOK_RESOURCE, {"lot": flag_plan.LOT, "fact": "a_late_step"}, source="mapped"
+        )
+        change = {"flags": (*s.signed.flags, flag)}
+    else:
+        bind = flag_plan.Bind(check="foundation_steps_cap", observed=55.2, threshold=51.5, shortfall=3.7, source="late")
+        change = {"binds": (bind,)}
+    return replace(s, screening=replace(s.screening, **change), signed=replace(s.signed, **change))
+
+
+@pytest.mark.parametrize("last", ["stream_checked", "each_reading", "after"])
+@pytest.mark.parametrize("colour", [Colour.yellow, Colour.red])
+def test_the_row_says_of_the_forms_what_the_last_step_left(corpus, policies, monkeypatch, last, colour) -> None:
+    """FOLLOWUPS 364: 569 live lots a late check turned RED or YELLOW still
+    read as working. The lot is GREEN both ways until its last step; whichever
+    step that is -- one after everything the screen does today included -- the
+    row's record follows the row's colour."""
+    monkeypatch.setitem(quadfit._WORKER, "rules", corpus)
+    for name, value in {
+        "designs": [pod()], "policy": policies[0], "relief": policies[1], "step_deg": 30.0, "corridors": (),
+        "roads": None, "terrain": None,
+    }.items():
+        monkeypatch.setitem(quadfit._WORKER, name, value)
+    (before,) = quadfit._work_chunk([row("portland", "RM1")])
+    assert (before["colour"], json.loads(before["forms"])["works_as"]) == ("green", "both")
+
+    if last == "stream_checked":
+        monkeypatch.setattr(quadfit, "stream_checked", lambda s, lot: _turned(s, colour))
+    elif last == "each_reading":
+        monkeypatch.setattr(quadfit.each_reading, "checked", lambda lot, designs, got, ask: [_turned(s, colour) for s in got])
+    else:
+        real = quadfit.screen_lot
+        monkeypatch.setattr(quadfit, "screen_lot", lambda *a, **kw: [_turned(s, colour) for s in real(*a, **kw)])
+    (after,) = quadfit._work_chunk([row("portland", "RM1")])
+
+    forms = json.loads(after["forms"])
+    assert after["colour"] == colour.value
+    assert forms["works_as"] == "neither"
+    worn = forms[forms["kept"]]
+    assert worn["colour"] == colour.value
+    assert [b["check"] for b in worn["binds"]] == [b["check"] for b in json.loads(after["binds"] or "[]")]
+    assert {f["code"] for f in worn["flags"]} == {f["code"] for f in json.loads(after["flags"] or "[]")} - {"LAND-DIVISION"}
+    if last != "stream_checked":  # (that one is asked of each form's own plan)
+        assert forms["townhomes"] == {"colour": "unknown", "unfinished": True}
+
+
+def _hold(name: str, written: dict) -> dict:
+    from flats.geom import cemetery as cem
+    from flats.ingest import cemetery, lot_map
+
+    if name == "cemetery":
+        reading = cem.Reading(answer=cem.HOLD, said="a cemetery is mapped here", source="s", share=0.5, name=None)
+        return cemetery.hold(written, reading)
+    return lot_map.hold(written, {"said": "the outline moved"}, "2026-12-01")
+
+
+@pytest.mark.parametrize("name", ["cemetery", "lot_map"])
+def test_a_hold_put_on_after_the_screen_reaches_the_stored_record(corpus, policies, name) -> None:
+    """The county map holds a finished row; the loader stores the row last."""
+    from scripts.flats_load_bridge import result_checks
+
+    _, got = both(corpus, policies, row("portland", "RM1"))
+    written = quadfit.row_for(got)
+    assert result_checks(written)["forms"]["works_as"] == "both"
+    checks = result_checks(_hold(name, written))
+    assert checks["colour"] == "yellow" and checks["forms"]["works_as"] == "neither"
+    worn = checks["forms"][checks["forms"]["kept"]]
+    assert {f["code"] for f in worn["flags"]} == {f["code"] for f in checks["flags"]}
+
+
+def test_a_form_recorded_no_better_than_the_lot_keeps_its_own_reasons(corpus, policies) -> None:
+    """The other form's own miss is its own: only a colour the finished lot
+    does not reach is taken back."""
+    (got,) = screen_lot(
+        lot_from_row(row("portland", "RM1"), corpus.layers), [pod()], rules=corpus, policy=policies[0],
+        relief=policies[1], step_deg=30.0,
+    )
+    red = {"colour": "red", "binds": [{"check": "min_lot_width_ft"}], "flags": []}
+    late = _turned(replace(got, forms={**got.forms, "townhomes": red}), Colour.yellow)
+    forms = quadfit.finished_forms(late)
+    assert forms["townhomes"] == red and forms["apartment"]["colour"] == "yellow"
+    assert late.forms["apartment"]["colour"] == "green"  # nothing but the record is written
+
+
 @pytest.mark.parametrize(
     ("apartment", "townhomes", "word"),
     [(True, True, "both"), (True, False, "apartment"), (False, True, "townhomes"), (False, False, "neither")],
