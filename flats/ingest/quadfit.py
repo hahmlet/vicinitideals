@@ -6815,26 +6815,56 @@ def _curb_ft(x: float, y: float, roads: Any, layer_id: str | None = None) -> flo
 
     ``roads`` is the worker's tuple, or a :class:`flats.fit.fire_roads.Network`
     (a run with per-place dead-end lengths), read at ``layer_id``'s length."""
-    if roads is not None and hasattr(roads, "at"):
-        net = roads.at(layer_id)
-        roads = (net.tree, net.geoms, roads.edges)
-    if not roads or len(roads) < 3 or roads[2] is None or roads[0] is None:
-        return None
     import numpy as np
-    import shapely
 
     from flats.geom.curbs import Source
 
-    tree, geoms, edges = roads[0], roads[1], roads[2]
-    if not len(geoms):
+    beside = _street_beside(x, y, roads, layer_id)
+    if beside is None or beside[2] is None:
         return None
-    pts = shapely.points(np.array([[x, y]]))
-    lines = np.asarray(geoms, dtype=object)[tree.nearest(pts)]
-    feet = shapely.get_coordinates(shapely.shortest_line(pts, lines)).reshape(-1, 2, 2)[:, 1]
+    lines, feet, edges = beside
     near, src = edges.near(np.array([[x, y]], dtype=float), feet, lines)
     if src[0] != Source.curb or not np.isfinite(near[0]):
         return None
     return float(near[0])
+
+
+def _street_beside(x: float, y: float, roads: Any, layer_id: str | None) -> tuple[Any, Any, Any] | None:
+    """The centreline nearest a point, its nearest point to it, and the curbs
+    and widths the run holds (None where it holds none)."""
+    if roads is not None and hasattr(roads, "at"):
+        net = roads.at(layer_id)
+        roads = (net.tree, net.geoms, roads.edges)
+    if not roads or len(roads) < 3 or roads[0] is None or not len(roads[1]):
+        return None
+    import numpy as np
+    import shapely
+
+    pts = shapely.points(np.array([[x, y]]))
+    lines = np.asarray(roads[1], dtype=object)[roads[0].nearest(pts)]
+    feet = shapely.get_coordinates(shapely.shortest_line(pts, lines)).reshape(-1, 2, 2)[:, 1]
+    return lines, feet, roads[2]
+
+
+def _mouth_curb_ft(mouth: Any, basis: str, roads: Any, layer_id: str | None) -> float:
+    """How far from the lot line the street edge a clear-vision area is
+    measured from stands at a drive's ``mouth``: 0 where the code measures
+    from the lot line itself; the drawn curb where one is held; the least a
+    recorded pavement width leaves (:mod:`flats.geom.pavement`); else 0, the
+    curb at the lot line, the worst it can be."""
+    from flats.geom import pavement
+
+    if basis == "lot_line":
+        return 0.0
+    drawn = _curb_ft(mouth.cx, mouth.cy, roads, layer_id)
+    if drawn is not None or basis not in pavement.BASES:
+        return drawn or 0.0
+    beside = _street_beside(mouth.cx, mouth.cy, roads, layer_id)
+    if beside is None:
+        return 0.0
+    return pavement.edge_at_least_ft(
+        (mouth.cx, mouth.cy), (mouth.tx, mouth.ty), tuple(beside[1][0]), beside[2]
+    ) or 0.0
 
 
 def _sight_drives(s: Screened, lot: QuadfitLot) -> tuple[Any, ...]:
@@ -6878,8 +6908,8 @@ def drive_sight(s: Screened, lot: QuadfitLot, roads: Any = None) -> str | None:
     where the code asks nothing here, or no drive is drawn.
 
     Each drive is read where it meets the street (:func:`_sight_drives`),
-    with the curb at the lot line or, where the curb layer holds the curb, at
-    the curb. The plan is clear where one drive is: a lane has one run, and a
+    with the curb where it is drawn or its road's recorded width leaves it
+    (:func:`_mouth_curb_ft`), else at the lot line. The plan is clear where one drive is: a lane has one run, and a
     court with no lane opens to the street along a whole side, so a drive that
     keeps the area clear is drawn as fully as any other. Where the driveway
     spacing or a state highway is asked about, that drive must be one they
@@ -6928,11 +6958,8 @@ def drive_sight(s: Screened, lot: QuadfitLot, roads: Any = None) -> str | None:
             ])
             if building.distance(line) <= 0.5:
                 return SIGHT_CLEAR
-        d = 0.0
-        if rule.basis != "lot_line":
-            d = _curb_ft(mouth.cx, mouth.cy, roads, lot.layer_id) or 0.0
         area = sight.driveway_area(
-            mouth, rule, d, front_setback_ft=front,
+            mouth, rule, _mouth_curb_ft(mouth, rule.basis, roads, lot.layer_id), front_setback_ft=front,
             drive_ft=drive_width(s.rules, s.design.parking.lane_width_ft), zone=lot.zone,
         )
         if not sight.reaches(area, building, lot.lot_geom):

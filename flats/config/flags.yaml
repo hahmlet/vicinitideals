@@ -644,7 +644,7 @@ types:
     approved_on: null
     raised_from: [SIGHT_CORNER_UNSETTLED]
   SIGHT-DRIVEWAY:
-    description: "The drawn building stands inside the clear-vision area the city keeps where the drive meets the street, at least with the curb at the lot line; moving the drive or the curb's real place may clear it (FOLLOWUPS 161)"
+    description: "The drawn building stands inside the clear-vision area the city keeps where the drive meets the street, with the curb where it is drawn or its road's recorded width leaves it, else at the lot line; moving the drive or the curb's real place may clear it (FOLLOWUPS 161, 373)"
     kind: categorical
     risk: possible
     severity: 5
