@@ -713,8 +713,8 @@ def front_bearings(
     a disputed front to the Manager).
 
     Under ``shortest`` two bearings are either two equal lines, a choice, or
-    a front nobody can name (:func:`front_doubt`): the caller keeps the worse
-    of those, and none is named where the alley would leave only one of them.
+    a front nobody can name (:func:`front_doubt`): the caller holds the plan
+    to both, and none is named where the alley would leave only one of them.
 
     On a lot with an alley edge only a street every alley line runs with is
     offered, and none under ``worse`` or where ``rear_rule`` (the zone's

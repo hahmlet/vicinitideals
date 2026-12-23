@@ -13005,7 +13005,9 @@ def _screen_lot_once(
             ) or fronts
         plans: list[tuple[Any, LotEdges | None, float | None]] = []
         worst = False
-        # Two streets of which nobody can say which is the front (FOLLOWUPS 361).
+        # Two streets of which nobody can say which is the front (FOLLOWUPS 361):
+        # the better plan is shown, and stands GREEN only where the lot passes
+        # with the other the front too (:mod:`flats.ingest.each_reading`).
         doubt = False
         guessed = False
         # Readings whose driveway the code may send to the street at the
@@ -13017,8 +13019,7 @@ def _screen_lot_once(
             # bind its doors to the front (`front_doors`): the worse kept.
             doubt = len(fronts) > 1 and front_doubt(lot.edges, front_lot_line_rule(got))
             worst = len(fronts) > 1 and (
-                doubt
-                or front_lot_line_rule(got) == CORNER_WORSE
+                front_lot_line_rule(got) == CORNER_WORSE
                 or (front_lot_line_rule(got) == CORNER_ENTRANCE and design.door_face != "width")
             )
             # WHICH LINE IS THE REAR (FOLLOWUPS 222): where an official picks
@@ -13195,13 +13196,8 @@ def _screen_lot_once(
         if worst:
             # The worse reading: the lower colour, the tighter fit, and on a
             # tie (the pod's slack is often measured across the lot, which
-            # the ends do not touch) the smaller envelope. Where the front is
-            # in doubt a RED on one street alone is not the lot's: the other
-            # plan is kept, and :func:`flats.ingest.each_reading.checked`
-            # holds it YELLOW for the front nobody can name.
-            red = flag_plan.Colour.red
-            among = [t for t in tried if t[0].signed.colour is not red] if doubt else []
-            won, fitter = max(among or tried, key=lambda t: (*_front_rank(t[0]), -_env_sqft(t[0])))
+            # the ends do not touch) the smaller envelope.
+            won, fitter = max(tried, key=lambda t: (*_front_rank(t[0]), -_env_sqft(t[0])))
         else:
             # A reading held for a driveway off the back street is weighed
             # as held: where the applicant names the front (`owner`), the
@@ -13227,7 +13223,7 @@ def _screen_lot_once(
             at = next(i for i, t in enumerate(view) if t[0] is pick)
             won, fitter = tried[at]
         won_at = next(i for i, t in enumerate(tried) if t[0] is won)
-        others = each_reading.lost_to(lines_read, won, worst=worst)
+        others = each_reading.lost_to(lines_read, won, worst=worst or doubt)
         ask_rank, ask_back = unranked[won_at], held[won_at]
         if access_log and len(access_log) == len(tried):
             won = dataclasses.replace(won, access=_access_won(access_log, tried, won))
