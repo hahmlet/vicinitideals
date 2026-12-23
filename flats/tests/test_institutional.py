@@ -314,7 +314,7 @@ def test_the_bridge_leaves_institutional_lots_out_of_the_scan(tmp_path: Path, mo
     monkeypatch.setattr("flats.geom.curbs.missing", lambda _c: [])
     monkeypatch.setattr(qf, "build_fire_roads", lambda *a, **k: None)
     roads = tmp_path / "s1_streets.parquet"
-    roads.write_bytes(b"")
+    pd.DataFrame({"name": []}).to_parquet(roads)
     (tmp_path / "s1_lots.parquet").write_bytes(b"")
     dem = tmp_path / "raw"
     (dem / "dem").mkdir(parents=True)
@@ -353,7 +353,7 @@ def test_every_scan_reads_the_land_itself_and_assign_answers_red(tmp_path: Path,
     monkeypatch.setattr("flats.geom.sewer.missing", lambda _s: [])
     monkeypatch.setattr(qf, "build_fire_roads", lambda *a, **k: None)
     roads = tmp_path / "s1_streets.parquet"
-    roads.write_bytes(b"")
+    pd.DataFrame({"name": []}).to_parquet(roads)
     (tmp_path / "s1_lots.parquet").write_bytes(b"")
     dem = tmp_path / "raw"
     (dem / "dem").mkdir(parents=True)

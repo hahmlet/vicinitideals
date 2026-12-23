@@ -42,9 +42,10 @@ door may hold both where the room kept for every door does not (FOLLOWUPS
 
 The new answer is taken only where it passes every check outright
 (:func:`passes_outright`: the signed reading, the map's colour, GREEN on
-triage and colour with no bind and no reason; the other reading holding
-nothing the first did not hold besides its spot, which leaves only the
-rules not yet signed), its steps have room and it stands somewhere else;
+triage and colour with no bind and no reason, a reason that colours nothing
+aside; the other reading holding nothing the first did not hold besides its
+spot, which leaves only the rules not yet signed), its steps have room and
+it stands somewhere else;
 otherwise the first answer stands as it came. A RED first answer whose
 plan at the new spot fails nothing but still holds an open question reads
 YELLOW there (:func:`opens_yellow`), never GREEN. So the search never
@@ -150,6 +151,12 @@ def held(x: Any) -> frozenset[str]:
     return frozenset({*x.reasons, *(f.code for f in x.flags if flag_plan.severity_of(f, reg) >= at)})
 
 
+def _colouring(x: Any) -> frozenset[str]:
+    """:func:`held` less the reasons that colour nothing
+    (:func:`flats.score.flags.quiet_reasons`; FOLLOWUPS 348)."""
+    return held(x) - flag_plan.quiet_reasons(x)
+
+
 def may_clear(s: Any) -> bool:
     """Whether ``s``'s map colour (the signed reading) is YELLOW only on what
     its doors' spot reads (:data:`SPOT_HELD`, at least one door reading
@@ -165,7 +172,7 @@ def may_clear(s: Any) -> bool:
         # the map GREEN (a fact unread that only a note rests on) is no bar.
         rest = tuple(f for f in s.signed.flags if f.code not in SPOT_HELD | GAP_HELD)
         return flag_plan.colour((), rest, reg=flag_plan.registry()) is flag_plan.Colour.green
-    on = held(s.signed)
+    on = _colouring(s.signed)
     return bool(on & DOOR_HELD) and on <= SPOT_HELD
 
 
@@ -230,13 +237,15 @@ def passes_outright(s: Any, first: Any) -> bool:
     check: the signed reading GREEN outright
     (:func:`flats.ingest.foundation_cap._clean_green`), its steps with room,
     and the other reading no worse than ``first``'s with nothing held but
-    what ``first``'s held besides its spot (the rules not yet signed)."""
-    if fc.stair_hits(s) or not fc._clean_green(s.signed):
+    what ``first``'s held besides its spot (the rules not yet signed). A plan
+    a note kept from a hold of its own (:attr:`flats.ingest.quadfit.Screened.
+    hold_unasked`) does not."""
+    if fc.stair_hits(s) or getattr(s, "hold_unasked", False) or not fc._clean_green(s.signed):
         return False
     x, before = s.screening, first.screening
     if fc._red(x) or x.binds or fc._rank(x) > fc._rank(before):
         return False
-    return held(x) <= held(before) - SPOT_HELD
+    return _colouring(x) <= _colouring(before) - SPOT_HELD
 
 
 def gap_passes(s: Any, first: Any) -> bool:

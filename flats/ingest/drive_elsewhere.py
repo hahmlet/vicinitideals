@@ -62,6 +62,7 @@ from __future__ import annotations
 import contextlib
 import dataclasses
 import itertools
+import math
 from collections.abc import Callable, Sequence
 from typing import Any
 
@@ -69,7 +70,7 @@ from flats.geom import driveway_spacing
 from flats.geom.edges import BEARING_CLUSTER_TOL_DEG, EdgeClass, bearing_delta
 from flats.geom.street_class import FRONT_ACCESS
 from flats.ingest import foundation_cap as fc
-from flats.ingest import passing_plan, side_drive
+from flats.ingest import passing_plan, side_drive, state_highway
 from flats.score import flags as flag_plan
 
 RULING = "Steph 2026-11-03, rulings.yaml 2026-11-03-green-plan-beats-yellow-preferred"
@@ -77,7 +78,11 @@ RULING = "Steph 2026-11-03, rulings.yaml 2026-11-03-green-plan-beats-yellow-pref
 KEY = "drive_elsewhere"
 #: What :func:`flats.ingest.quadfit.drive_spot_checked` holds a lot on.
 DRIVE_FLAG = "ACCESS-DRIVEWAY-SPACING-UNREAD"
-DRIVE_HELD = frozenset({DRIVE_FLAG, "DRIVEWAY_SPACING_UNREAD"})
+#: The second pair is a drive onto a state highway
+#: (:func:`flats.ingest.state_highway.hold`, FOLLOWUPS 343).
+DRIVE_HELD = frozenset(
+    {DRIVE_FLAG, "DRIVEWAY_SPACING_UNREAD", state_highway.FLAG, state_highway.STATE_HIGHWAY_DRIVEWAY}
+)
 #: Whole screens tried at most, the first (the plan stood elsewhere) included.
 WAYS_MAX = 4
 #: Placements whose doors are read, at most, in one search.
@@ -258,7 +263,7 @@ def stands(s: Any, lot: Any, by: DriveTry) -> bool:
     building, GREEN on a drive round the other)."""
     if by.routed is not None and by.routed(s, lot):
         return False
-    if not driveway_spacing.spot_asked(tuple(lot.driveway_spacing_at or ())):
+    if not lot.state_highway_at and not driveway_spacing.spot_asked(tuple(lot.driveway_spacing_at or ())):
         return True
     return not by.missed(s, lot, street_lets(s, by))
 
@@ -292,15 +297,28 @@ def keeping(keep: Callable[[Any, dict[str, Any]], bool], s: Any, lot: Any) -> Ca
 def worth_trying(s: Any, lot: Any, by: DriveTry) -> bool:
     """Whether any frontage of ``lot`` reads clear, with its distances read,
     on a street the code lets the drive use, and holds one drive's width
-    somewhere: with none, no placement can pass and nothing is searched."""
+    somewhere: with none, no placement can pass and nothing is searched. A
+    line on a state highway holds none (:func:`flats.ingest.state_highway.
+    met`); where only the highway is asked about, any other street the code
+    lets the drive use, or an alley, is somewhere."""
     lets = street_lets(s, by)
+
+    def off_highway(line: Any) -> bool:
+        return state_highway.met(lot.state_highway_at, driveway_spacing.path_of((line,))) is None
+
+    if lot.state_highway_at and not driveway_spacing.spot_asked(tuple(lot.driveway_spacing_at or ())):
+        lines = [line for on, ok in _streets(s, by) if ok for line in on]
+        lines += [(e.x1, e.y1, e.x2, e.y2) for e in (lot.edges.edges if lot.edges is not None else ()) if e.alley]
+        return any(
+            math.dist(line[:2], line[2:]) >= driveway_spacing.PASS_APRON_FT and off_highway(line) for line in lines
+        )
     for got in lot.driveway_spacing_at or ():
         lines, answer, needs = got[0], got[1], got[2]
         if answer != driveway_spacing.CLEAR or needs is None or not lines:
             continue
         # Each stretch of the frontage on a street the drive may use: a bend
         # between two streets' classes is one frontage, but not all of it is.
-        for may, run in itertools.groupby(lines, key=lambda line: lets(driveway_spacing.path_of((line,)))):
+        for may, run in itertools.groupby(lines, key=lambda line: lets(driveway_spacing.path_of((line,))) and off_highway(line)):
             path = driveway_spacing.path_of(tuple(run))
             if may and driveway_spacing.span_clear((got,), path, driveway_spacing.PASS_APRON_FT):
                 return True

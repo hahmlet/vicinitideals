@@ -888,6 +888,10 @@ DRIVEWAY_SPACING_BLOCKED = "DRIVEWAY_SPACING_BLOCKED"
 #: show a place on the frontage that clears it: a street class no map reads,
 #: intersections not found, or a placement between the two bounds.
 DRIVEWAY_SPACING_UNREAD = "DRIVEWAY_SPACING_UNREAD"
+#: The drawn plan's drive opens on a state highway, whose driveway spacing is
+#: measured from the neighbours' driveways, which no map holds: YELLOW, never
+#: RED (:mod:`flats.ingest.state_highway`, FOLLOWUPS 343).
+STATE_HIGHWAY_DRIVEWAY = "STATE_HIGHWAY_DRIVEWAY"
 #: A housing authority owns the lot bare and untaxed, by the county's owner
 #: of record (flats/config/roll_red.yaml, :func:`flats.geom.roll.owner_hold`).
 #: YELLOW with a flag: not RED as other public land is, and never GREEN on
@@ -7887,6 +7891,7 @@ __all__ = [
     "ROAD_RIGHT_ASSUMED",
     "DRIVEWAY_SPACING_BLOCKED",
     "DRIVEWAY_SPACING_UNREAD",
+    "STATE_HIGHWAY_DRIVEWAY",
     "HOUSING_AUTHORITY_LAND",
     "MINOR_ACCESS_HOMES_UNCOUNTED",
     "STREET_LINE_LIMITED_WAY",

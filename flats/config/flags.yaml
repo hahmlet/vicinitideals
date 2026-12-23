@@ -247,7 +247,7 @@ types:
     approved_on: null
     raised_from: [ROAD_RIGHT_ASSUMED]
   ACCESS-DRIVEWAY-SPACING:
-    description: "Every street the lot fronts spaces a new driveway from intersections or other driveways farther than the lot allows"
+    description: "Every street the lot fronts spaces a new driveway from intersections or other driveways farther than the lot allows, or the drawn drive opens on a state highway, where the state's driveway spacing cannot be shown met"
     kind: categorical
     risk: likely
     severity: 6
@@ -260,7 +260,7 @@ types:
     status: pending
     approved_by: null
     approved_on: null
-    raised_from: [DRIVEWAY_SPACING_BLOCKED, DRIVEWAY_NEAR_INTERSECTION_100FT]
+    raised_from: [DRIVEWAY_SPACING_BLOCKED, DRIVEWAY_NEAR_INTERSECTION_100FT, STATE_HIGHWAY_DRIVEWAY]
   ACCESS-DRIVEWAY-SPACING-UNREAD:
     description: "The code spaces driveways by street class here, and no place on the frontage was shown to clear it"
     kind: categorical

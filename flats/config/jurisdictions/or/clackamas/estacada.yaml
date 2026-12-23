@@ -2104,6 +2104,10 @@ zones:
       value: every
       cite: Estacada EMC 16.26.040 (C)(1), maximum front and street-side setbacks
       quote: "or/clackamas/estacada/16.26/16.26.040.txt#L24"
+    setback_front_max_measure:
+      value: structure_share
+      cite: Estacada EMC 16.26.040 (C)(1), the maximum is met when fifty percent of a primary structure is within the required yard area
+      quote: "or/clackamas/estacada/16.26/16.26.040.txt#L25"
     setback_street_side_ft:
       value: 5
       cite: Estacada EMC 16.26.040 (C)(1), front and street side setbacks, five feet minimum abutting 2nd Avenue or OR 224; charged on every lot (conservative)

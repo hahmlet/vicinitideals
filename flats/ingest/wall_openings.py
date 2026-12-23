@@ -65,6 +65,12 @@ BEHIND_TOL_FT = 0.5
 VERIFY_MAX = 6
 #: Placements listed per angle (the listing is thinned evenly).
 LISTED_MAX = 200
+#: Places near one street with no drive proven to them before the search
+#: there stops.
+BARRED_MAX = 60
+#: Angles listed toward a named street, nearest square to it first: a building
+#: standing within a maximum of 10 to 20 ft of it stands along it or end on.
+TOWARD_ANGLES = 3
 
 
 def _interior(edge: Edge, streets: frozenset[tuple[float, float, float, float]]) -> bool:
@@ -283,6 +289,8 @@ def stood_elsewhere(
     side_fed: bool = False,
     across: bool = False,
     way_in: Callable[[Any, dict[str, Any]], bool] | None = None,
+    toward: tuple[Sequence[tuple[float, float, float, float]], float] | None = None,
+    seen: list[Any] | None = None,
     given: Sequence[tuple[Any, dict[str, Any]]] | None = None,
     take: Callable[[Any], bool] | None = None,
     verify_max: int = VERIFY_MAX,
@@ -324,6 +332,13 @@ def stood_elsewhere(
     asked of in a listing, for a ``keep`` that reads the ground
     (:mod:`flats.ingest.passing_plan`). None asks every one.
 
+    ``toward`` names some of the front lines and how far from them the
+    building may stand (feet): only places that near them are listed, each
+    with its building toward them and its court behind, whichever street the
+    drive comes off (:func:`flats.ingest.quadfit.front_max_placed`). ``seen``
+    collects every place kept that then failed the chain, and None where the
+    listing was left with places not asked.
+
     ``given``: the placements to try, ``(at, drawn)`` in the order to try
     them, where the caller has listed its own
     (:func:`flats.ingest.quadfit._stood_nearby`); nothing is listed here.
@@ -351,6 +366,9 @@ def stood_elsewhere(
         passes = ((False, False), (False, True))
     if given is not None:
         passes = passes[:1]
+    elif toward is not None:
+        # One listing of every place there, the courts clear of the yards first.
+        passes = passes[-1:]
     from flats.ingest import quadfit as q
 
     refused = False
@@ -380,7 +398,8 @@ def stood_elsewhere(
                     s, lot, fitter, terrain, ask, rules=rules, policy=policy, relief=relief,
                     step_deg=step_deg, roads=roads, court_anywhere=anywhere,
                     across_sweep=across_sweep, keep_max=keep_max, side_fed=side_fed,
-                    way_in=way_in, given=given, accept=accept, other_way=other_way,
+                    way_in=way_in, toward=toward, seen=seen, given=given, accept=accept,
+                    other_way=other_way,
                     take=take, verify_max=verify_max,
                 )
                 if got is not None:
@@ -405,6 +424,22 @@ def _runs_in(drawn: dict[str, Any], s: Any, street: Sequence[Any]) -> bool:
         bar is None or bar.is_empty or run.intersection(bar).area <= flatter.DRIVE_OVERLAP_SQFT
         for bar in (plan.building, s.lot.carve, s.lot.steep)
     )
+
+
+def _toward_angles(s: Any, fitter: Any, lines: Sequence[tuple[float, float, float, float]]) -> list[float]:
+    """The angles nearest square to the street ``lines`` (its longest), of
+    those the fit holds, at most :data:`TOWARD_ANGLES`; the plan's own first
+    where two are as near."""
+    x1, y1, x2, y2 = max(lines, key=lambda r: math.hypot(r[2] - r[0], r[3] - r[1]))
+    way = math.degrees(math.atan2(y2 - y1, x2 - x1))
+    own = s.fit.angle_deg
+
+    def off(angle: float) -> float:
+        d = (angle - way) % 90.0
+        return round(min(d, 90.0 - d), 3)
+
+    held = dict.fromkeys([own, *(g.angle_deg for g in fitter.grids)])
+    return sorted(held, key=lambda a: (off(a), a != own, a))[:TOWARD_ANGLES]
 
 
 def _way_in(drawn: dict[str, Any], s: Any, street: Sequence[Any]) -> bool:
@@ -432,6 +467,8 @@ def _stood_listed(
     keep_max: int | None = None,
     side_fed: bool = False,
     way_in: Callable[[Any, dict[str, Any]], bool] | None = None,
+    toward: tuple[Sequence[tuple[float, float, float, float]], float] | None = None,
+    seen: list[Any] | None = None,
     given: Sequence[tuple[Any, dict[str, Any]]] | None = None,
     take: Callable[[Any], bool] | None = None,
     verify_max: int = VERIFY_MAX,
@@ -455,16 +492,21 @@ def _stood_listed(
     street = q._street_lines(lot)
     if not street:
         return None
-    cap = flatter._max_front_ft(s, street)
-    lines = MultiLineString([[(x1, y1), (x2, y2)] for x1, y1, x2, y2 in street])
+    named = None if toward is None else tuple(toward[0])
+    near = street if named is None else named
+    cap = flatter._max_front_ft(s, street) if toward is None else toward[1]
+    lines = MultiLineString([[(x1, y1), (x2, y2)] for x1, y1, x2, y2 in near])
 
-    found: list[tuple[float, float, Any, Any]] = []
-    for angle in flatter._angles(s, fitter) if given is None else ():
+    found: list[tuple[Any, ...]] = []
+    angles = () if given is not None else (
+        flatter._angles(s, fitter) if named is None else _toward_angles(s, fitter, named)
+    )
+    for angle in angles:
         at = dataclasses.replace(s, fit=dataclasses.replace(s.fit, angle_deg=angle))
         listing: list[Any] = []
         listed_cap = cap + flatter.FRONT_TOL_FT if across_sweep and cap is not None else cap
         q.drawing_for(
-            at, fitter, listing=listing, max_front_ft=listed_cap,
+            at, fitter, street=named, listing=listing, max_front_ft=listed_cap,
             include_frontmost=cap is not None, court_anywhere=court_anywhere,
             across_sweep=across_sweep,
         )
@@ -472,7 +514,7 @@ def _stood_listed(
             step = (len(listing) - 1) / (LISTED_MAX - 1)
             listing = [listing[round(i * step)] for i in range(LISTED_MAX)]
         for where in listing:
-            drawn = q.drawing_for(at, fitter, where=where)
+            drawn = q.drawing_for(at, fitter, street=named, where=where)
             if not drawn or not drawn.get("fits") or drawn.get("tight"):
                 continue
             ring = drawn.get("building")
@@ -481,16 +523,21 @@ def _stood_listed(
             front = Polygon(ring).distance(lines)
             if cap is not None and front > cap + flatter.FRONT_TOL_FT:
                 continue
-            found.append((front, angle, at, drawn))
-    found.sort(key=lambda r: (r[0], r[1]))
+            yard = toward is not None and q.court_in_front_yard(at, drawn)
+            found.append((yard, front, angle, at, drawn))
+    found.sort(key=lambda r: r[:3])
     if given is not None:
-        found = [(0.0, 0.0, at, drawn) for at, drawn in given]
+        found = [(False, 0.0, 0.0, at, drawn) for at, drawn in given]
     # ``keep`` asked in the listing's order, only until ``verify_max`` are kept:
     # the same placements, in the same order, as asking it of every one.
-    asked = kept = 0
+    asked = kept = barred = 0
     site = side_drive.Site(s)
-    for _, _, at, drawn in found:
-        if (accept is None and kept >= verify_max) or (keep_max is not None and asked >= keep_max):
+    for *_, at, drawn in found:
+        if (accept is None and kept >= verify_max) or (keep_max is not None and asked >= keep_max) or (
+            toward is not None and barred >= BARRED_MAX
+        ):
+            if seen is not None:
+                seen.append(None)
             break
         # A side street's drive is proven first: quick next to ``keep``, which
         # then reads the plan with its drive.
@@ -500,6 +547,7 @@ def _stood_listed(
         elif not drawn.get("lane"):
             proven = side_drive.with_way_in(drawn, at, street, site)
             if proven is None:
+                barred += 1
                 continue
             drawn = proven
         asked += 1
@@ -515,7 +563,7 @@ def _stood_listed(
             continue
         cand = restood(
             s, at, drawn, lot, terrain, rules=rules, policy=policy, relief=relief,
-            step_deg=step_deg, roads=roads, accept=accept,
+            step_deg=step_deg, roads=roads, seen=seen, accept=accept,
         )
         if cand is not None and (take is None or take(cand)):
             return cand
@@ -535,14 +583,15 @@ def restood(
     step_deg: float,
     roads: Any,
     also: dict[str, Any] | None = None,
+    seen: list[Any] | None = None,
     accept: Callable[[Any, Any], bool] | None = None,
 ) -> Any | None:
     """``s``'s plan stood as ``drawn`` (``at``: ``s`` at that placement's
     angle), through the whole chain again: screened, its fire route and its
     ground measured where it now stands. None where it is worse than ``s`` in
-    anything (:func:`flats.ingest.flatter._no_worse`). ``also`` is what else
-    the caller measured on the drawing; ``accept(s, cand)`` is what it must be in
-    place of no worse than ``s``."""
+    anything (:func:`flats.ingest.flatter._no_worse`), and then ``seen``
+    collects it. ``also`` is what else the caller measured on the drawing;
+    ``accept(s, cand)`` is what it must be in place of no worse than ``s``."""
     from flats.ingest import flatter, side_drive
     from flats.ingest import quadfit as q
 
@@ -589,7 +638,11 @@ def restood(
         cand, lot, terrain, rules=rules, policy=policy, relief=relief, step_deg=step_deg,
         roads=roads,
     )
-    return dataclasses.replace(cand, room=s.room) if (accept or flatter._no_worse)(s, cand) else None
+    if (accept or flatter._no_worse)(s, cand):
+        return dataclasses.replace(cand, room=s.room)
+    if seen is not None:
+        seen.append(cand)
+    return None
 
 
 def wall_openings_checked(

@@ -803,6 +803,18 @@ code:
   url: https://oregon.public.law/rules/oar_340-071-0160
   title: OAR 340-071-0160 Permit Application Procedures (onsite systems; sewerage availability)
   allow_thin: true
+# Driveways onto state highways (FOLLOWUPS 343, flats/config/state_highways.yaml).
+# The rule's text is oregon.public.law's (the SOS copy answers this fetcher with
+# its security page); it leaves the rule's Tables 3-10 out, and ODOT's own
+# access-management bulletin prints Tables 3-6.
+- id: oar.734-051-4020
+  url: https://oregon.public.law/rules/oar_734-051-4020
+  title: OAR 734-051-4020 Standards and Criteria for Approval of Private Approaches (state highway driveways)
+  allow_thin: true
+- id: odot.am13-02b.spacing-tables
+  url: https://www.oregon.gov/odot/Engineering/technical-guidance/Shared%20Documents/AM13-02b-Attachment-B.pdf
+  title: ODOT bulletin AM 13-02(B), Spacing Evaluation Worksheet (OAR 734-051-4020 Tables 3-6), 08/24/2017
+  allow_thin: true
 # The Oregon Residential Specialty Code is ICC text behind a reader (403 to the
 # agent, 2026-11-11). BCD's own summary of the 2021 ORSC prints Oregon's
 # R302.1, its one-table Table R302.1 (no 3-5 ft band) and the opening of the

@@ -101,11 +101,14 @@ _OTHER = {
 def worth_turning(s: Any) -> Orientation | None:
     """The other way round, where ``s`` is RED on :data:`PLACED` checks alone
     and its footprint may stand that way; else None."""
-    if s.signed.colour is not flag_plan.Colour.red:
+    # A plan stood at the street its front maximum is owed on, YELLOW there,
+    # was RED where it was first drawn, and is asked what that one was.
+    moved = getattr(s, "front_moved", False) and s.signed.colour is flag_plan.Colour.yellow
+    if s.signed.colour is not flag_plan.Colour.red and not moved:
         return None
     way = other_way(s)
     missed = {b.check for x in (s.screening, s.signed) for b in x.binds}
-    return way if missed and missed <= PLACED else None
+    return way if (missed or moved) and missed <= PLACED else None
 
 
 def other_way(s: Any) -> Orientation | None:
