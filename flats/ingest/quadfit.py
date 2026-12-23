@@ -10772,6 +10772,22 @@ def forms_record(
     }
 
 
+def form_carried(first: Screened, found: Screened) -> Screened:
+    """``found``, ``first``'s townhouse form screened at another spot, with
+    the record of both forms and the land division it needs: a search screens
+    the form kept alone, which records neither."""
+    if found is first or found.design.plat is Plat.one_lot or found.forms is not None:
+        return found
+    found = land_division_flagged(found)
+    if first.forms is None:
+        return found
+    green = flag_plan.Colour.green
+    works = works_as(first.forms[APARTMENT]["colour"] == green.value, found.signed.colour is green)
+    return dataclasses.replace(
+        found, forms={**first.forms, "works_as": works, "kept": TOWNHOMES, TOWNHOMES: form_record(found)}
+    )
+
+
 def townhouse_checked(
     lot: QuadfitLot,
     got: list[Screened],
@@ -10935,6 +10951,7 @@ def screen_lot(
         )
         return next((s for s in found if s.design.key == design.key), None)
 
+    first = list(got)
     got = drive_elsewhere.replaced(
         lot, got, by=by, run=again, fronts=lambda s: _fronts_on_offer(lot, s), fronting=_front_taken,
     )
@@ -10951,6 +10968,7 @@ def screen_lot(
         fronting=lambda way: only_orientation(way) if isinstance(way, Orientation) else _front_taken(way),
         search=all_holds.SEARCH,
     )
+    got = [form_carried(a, b) for a, b in zip(first, got, strict=True)]
     settled = [front_max_held(planner_tie_noted(lot, s)) for s in got]
 
     def alone(here: QuadfitLot, design: Design, yards: Mapping[str, float] | None = None) -> Screened:

@@ -142,6 +142,20 @@ def test_of_two_yellow_forms_the_one_a_spot_may_clear_is_searched(green, monkeyp
     assert kept([DENSITY], [buffer]) == q.APARTMENT  # GREEN still goes first
 
 
+def test_a_townhouse_form_stood_elsewhere_keeps_its_record(green) -> None:  # noqa: F811
+    stuck = _with(green, flag_plan.Flag("FRONTAGE-MORE-BUILDINGS", flag_plan.LOT, "F"))
+    homes = dataclasses.replace(green, design=q.townhouse(green.design), forms=None)
+    held = _with(homes, flag_plan.Flag(lot_line_buffer.FLAG, flag_plan.LOT, "B"))
+    first = dataclasses.replace(held, forms=q.forms_record(stuck, held, kept=q.TOWNHOMES))
+    out = q.form_carried(first, homes)
+    assert out.signed.colour is Colour.green
+    assert q.LAND_DIVISION in {f.code for f in out.signed.flags}
+    assert (out.forms["works_as"], out.forms["kept"]) == (q.TOWNHOMES, q.TOWNHOMES)
+    assert out.forms[q.APARTMENT]["colour"] == "yellow" and out.forms[q.TOWNHOMES] == {"colour": "green"}
+    assert q.form_carried(first, first) is first
+    assert q.form_carried(green, stuck) is stuck  # one building on one lot
+
+
 def test_shown_green_is_either_view_by_triage_or_colour(green) -> None:  # noqa: F811
     note = _with(green, DENSITY)
     loud = _with(green, _fact(), triage=Triage.unknown)
