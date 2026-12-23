@@ -285,6 +285,8 @@ from flats.ingest import (
     strip_lines,
     washington_streams,
 )
+from flats.ingest.finished_forms import APARTMENT, LAND_DIVISION, TOWNHOMES, works_as
+from flats.ingest.finished_forms import finished as forms_finished
 from flats.ingest.normalize import zone_for
 from flats.ingest.shared_court import with_ruled_out
 from flats.ingest.turned import turned_checked
@@ -10758,7 +10760,6 @@ def _bounded(
 #: that form clears the lot (Steph 2026-10-15). Severity 2 in the registry:
 #: below the yellow line, so a lot GREEN as townhouses stays GREEN with the
 #: flag beside it.
-LAND_DIVISION = "LAND-DIVISION"
 LAND_DIVISION_REASON = "TOWNHOUSE_PLAT"
 
 
@@ -10836,11 +10837,6 @@ def land_division_flagged(s: Screened) -> Screened:
     return dataclasses.replace(s, screening=add(s.screening), signed=add(s.signed))
 
 
-#: The two forms, as the lot page and the Lots filter name them.
-APARTMENT = "apartment"
-TOWNHOMES = "townhomes"
-
-
 def form_record(s: Screened, *, screened: bool = True) -> dict[str, Any]:
     """One form's answer: its colour and, where it is not GREEN, what holds
     it there -- the standards it misses and the questions still open, in
@@ -10861,26 +10857,15 @@ def form_record(s: Screened, *, screened: bool = True) -> dict[str, Any]:
     return out
 
 
-def works_as(apartment: bool, townhomes: bool) -> str:
-    """Which forms work, as one word: ``both``, ``apartment``,
-    ``townhomes`` or ``neither``."""
-    if apartment and townhomes:
-        return "both"
-    if apartment:
-        return APARTMENT
-    if townhomes:
-        return TOWNHOMES
-    return "neither"
-
-
 def forms_record(
     apartment: Screened, townhomes: Screened, *, kept: str, screened: bool = True
 ) -> dict[str, Any]:
     """Both forms' answers on one lot x design, and which works. A form
     works when it comes out GREEN; the lot wears the better of the two
-    (``kept``). A stream permit held off the screen is asked of each form's
-    own plan here (:func:`stream_checked`), or a form would read GREEN on a
-    lot the permit holds YELLOW."""
+    (``kept``). Written part way through the screen: :func:`finished_forms`
+    is what the row stores. A stream permit held off the screen is asked of
+    each form's own plan here (:func:`stream_checked`), or a form would read
+    GREEN on a lot the permit holds YELLOW."""
     apartment, townhomes = stream_checked(apartment, apartment.lot), stream_checked(townhomes, townhomes.lot)
     green = flag_plan.Colour.green
     return {
@@ -10897,18 +10882,11 @@ def stream_checked(s: Screened, lot: QuadfitLot) -> Screened:
     return stream_setback.checked(s, lot.stream_setback, shown_drawing(s.drawing))
 
 
-def kept_form_reread(s: Screened) -> Screened:
-    """``s`` whose record of the form the lot wears (:func:`forms_record`)
-    reads as ``s`` does now, and the other form's with it where that is the
-    same answer."""
-    if not s.forms:
-        return s
-    kept = s.forms.get("kept")
-    forms = {k: form_record(s, screened=v.get("screened", True)) if isinstance(v, dict) and (
-        k == kept or v.get("screened") is False) else v for k, v in s.forms.items()}
-    green = flag_plan.Colour.green.value
-    forms["works_as"] = works_as(*(forms[form]["colour"] == green for form in (APARTMENT, TOWNHOMES)))
-    return dataclasses.replace(s, forms=forms)
+def finished_forms(s: Screened) -> dict[str, Any] | None:
+    """The record of both forms as the finished answer ``s`` leaves it, for
+    the row (:func:`flats.ingest.finished_forms.finished`, FOLLOWUPS 364)."""
+    worn = form_record(s)
+    return forms_finished(s.forms, worn["colour"], worn.get("binds", ()), worn.get("flags", ()))
 
 
 def townhouse_checked(
@@ -11113,9 +11091,7 @@ def screen_lot(
     ))
     # Last, on the plan the row shows: every step above may stand it elsewhere
     # (FOLLOWUPS 349). A step added later goes above this line.
-    if not lot.stream_setback:
-        return final
-    return [kept_form_reread(stream_checked(s, lot)) for s in final]
+    return [stream_checked(s, lot) for s in final]
 
 
 def _spot_holds_clear(s: Screened, lot: QuadfitLot, *, policy: SlackPolicy, relief: ReliefPolicy) -> bool:
@@ -16310,9 +16286,7 @@ def front_max_held(s: Screened) -> Screened:
     asks a RED plan alone, and one held sooner would never be given it."""
     if s.front_max_proven or not front_max_place.settled(s.rules, s.facts):
         return s
-    out = front_max_place.held(s, FRONT_MAX)
-    # The form the lot wears reads as the lot does.
-    return s if out is s else kept_form_reread(out)
+    return front_max_place.held(s, FRONT_MAX)
 
 
 def front_max_placed(
@@ -19784,6 +19758,7 @@ def row_for(s: Screened) -> dict[str, Any]:
     # The flag plan's record, on the colour the map shows (as if signed --
     # Steph 2026-10-02). The write gate: an incomplete flag stops here.
     flag_plan.validate(s.signed.flags)
+    forms = finished_forms(s)
     return {
         "TLID": s.lot.tlid,
         "jurisdiction": s.lot.jurisdiction,
@@ -19858,7 +19833,7 @@ def row_for(s: Screened) -> dict[str, Any]:
         "sidewalk_easement_ft": s.lot.sidewalk_easement_ft,
         # Both forms' answers and which works (Steph 2026-10-15); None for
         # a design with one form.
-        "forms": json.dumps(s.forms, separators=(",", ":")) if s.forms is not None else None,
+        "forms": json.dumps(forms, separators=(",", ":")) if forms is not None else None,
         # The six-step cap at the doors (FD8): the colour's own facts.
         "foundation_cap": json.dumps(s.foundation, separators=(",", ":")) if s.foundation is not None else None,
         # The flag-lot shape reading the fact's answer rests on (FOLLOWUPS 247).

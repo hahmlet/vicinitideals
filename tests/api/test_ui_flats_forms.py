@@ -79,6 +79,27 @@ async def test_the_lot_page_says_which_form_works_in_words(client: AsyncClient, 
     assert "the townhomes form fails because lot narrower than the minimum" in neither
 
 
+async def test_a_form_the_last_checks_never_reached_is_not_said_to_work(client: AsyncClient, session: AsyncSession):
+    """FOLLOWUPS 364: a lot a late check turned RED, whose townhouse form was
+    never put through it."""
+    await _login(client, session)
+    run = await _seed(session)
+    await _forms(session, run)
+    row = (await session.execute(
+        select(FlatsLotResult).join(FlatsLot, FlatsLot.id == FlatsLotResult.lot_id).where(
+            FlatsLotResult.run_id == run.id, FlatsLotResult.design_key == DESIGNS[0], FlatsLot.tlid.like("1N1E29DD%"))
+    )).scalar_one()
+    row.checks = {**row.checks, "forms": {
+        "works_as": "neither", "kept": "apartment",
+        "apartment": {"colour": "red", "binds": [WIDTH_BIND], "flags": []},
+        "townhomes": {"colour": "unknown", "unfinished": True}}}
+    await session.commit()
+
+    card = _card((await client.get("/flats/lots/multnomah/1N1E29DD%20%20-05600")).text, DESIGNS[0])
+    assert "Works as: neither" in card
+    assert "the townhomes form was not put through the last checks" in card
+
+
 async def test_a_run_screened_before_both_forms_says_nothing_of_them(
     client: AsyncClient, session: AsyncSession
 ):
