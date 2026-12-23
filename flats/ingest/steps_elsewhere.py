@@ -23,8 +23,9 @@ everything a spot decides at once, the drive and the court included, as
 whose doors only hold a question. Every check then runs on the new spot as on
 any other.
 
-A lot holding what no spot answers is screened the first way only: at best it
-turns YELLOW.
+A very large lot is searched only as far as :data:`flats.ingest.all_holds.
+SWEPT_MAX` lets one be. A lot holding what no spot answers is screened the
+first way only: at best it turns YELLOW.
 
 The answer is taken only where the whole screen of it, and of each reading of
 a doubtful drive alone, is:
@@ -244,7 +245,7 @@ def _grade(s: Any | None, first: Any, lot: Any, by: Any) -> Colour | None:
     """The colour ``s`` may take ``first``'s place at; None where it may not."""
     if s is None or passing_plan._ring(s) == passing_plan._ring(first):
         return None
-    if all_holds.passes(s, first, lot, by) and not getattr(s, "hold_unasked", False):
+    if all_holds.passes(s, first, lot, by):
         return Colour.green
     return Colour.yellow if opens(s, first, lot) else None
 
@@ -281,7 +282,7 @@ def opened(
             continue
         best: tuple[Colour, Any, dict[str, Any]] | None = None
         for n, (way, off, named) in enumerate(all_holds.ways(s, fronts(s))):
-            if n and (not could_be_green(s) or (best is not None and n >= PAST_YELLOW)):
+            if all_holds.spent(lot) or (n and (not could_be_green(s) or (best is not None and n >= PAST_YELLOW))):
                 break
             # (``end`` without ``every``: neither :mod:`flats.ingest.all_holds`
             # nor the drive's own search looks again after this one.)
@@ -359,7 +360,7 @@ def spot_checked(
     ask: Steps | None = None if by is None else by.steps
     if ask is None or fitter is None or terrain is None or s.facts is None or not s.drawing:
         return s
-    if fc._red(s.screening) and fc._red(s.signed):
+    if all_holds.spent(s.lot) or (fc._red(s.screening) and fc._red(s.signed)):
         return s
     if any(b.check.startswith(all_holds.NO_SPOT) for x in (s.screening, s.signed) for b in x.binds):
         return s  # a form of the building the lot does not hold, wherever it stands
@@ -410,6 +411,7 @@ def spot_checked(
     how: dict[str, Any] = {
         "rules": rules, "policy": policy, "relief": relief, "step_deg": step_deg, "roads": roads,
         "side_fed": True, "way_in": court_spot.alley_way_in(s), "verify_max": VERIFY_MAX,
+        "swept_max": all_holds.SWEPT_MAX,
     }
 
     def listed(on: Any, side: Callable[[Any, dict[str, Any]], bool]) -> list[tuple[Any, dict[str, Any]]]:

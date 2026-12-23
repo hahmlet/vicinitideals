@@ -240,6 +240,16 @@ def test_a_spot_on_ground_too_steep_is_not_read(corpus, policies, monkeypatch) -
     assert se.spot_checked(s, lot, object(), object(), **HOW) is s
 
 
+def test_a_lot_that_has_had_its_share_is_searched_no_more(corpus, policies, monkeypatch) -> None:  # noqa: F811
+    first = _red(_plan(corpus, policies), se.fc.CHECK)
+    monkeypatch.setattr(se.all_holds, "spent", lambda lot: True)
+    assert _opened(first, lambda here, design: pytest.fail("screened")) is first
+    monkeypatch.setattr(wall_openings, "stood_elsewhere", lambda *a, **k: pytest.fail("searched"))
+    lot = de.asked(first.lot, _by(steps=_steps()))
+    s = _plan(corpus, policies, court=AHEAD)
+    assert se.spot_checked(s, lot, object(), object(), **HOW) is s
+
+
 def test_a_plan_clear_where_it_stands_and_a_lot_not_asked_stay(corpus, policies, monkeypatch) -> None:  # noqa: F811
     s = _plan(corpus, policies)
     monkeypatch.setattr(wall_openings, "stood_elsewhere", lambda *a, **k: pytest.fail("searched"))
