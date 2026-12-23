@@ -26,6 +26,7 @@ from typing import Any, Iterable
 
 import shapely
 
+from flats.fit.raster import GRID_FT
 from flats.fit.rectangle import Fitter
 from flats.geom.edges import LotEdges
 from flats.geom.envelope import MIN_PART_SQFT, Setbacks, buildable
@@ -66,13 +67,14 @@ class Searches:
             self._grounds.popitem(last=False)
         return got
 
-    def fitter(self, geom: Any, angles: Iterable[float], ground: Any) -> Fitter:
-        """The :class:`Fitter` on this envelope, ground and set of angles."""
+    def fitter(self, geom: Any, angles: Iterable[float], ground: Any, *, res: float = GRID_FT) -> Fitter:
+        """The :class:`Fitter` on this envelope, ground, set of angles and
+        size of cell."""
         angles = tuple(angles)
-        key = (_exact(geom), angles, _exact(ground))
+        key = (_exact(geom), angles, _exact(ground), res)
         got = self._held.pop(key, None)
         if got is None:
-            fitter = Fitter(geom, angles, ground=ground)
+            fitter = Fitter(geom, angles, res=res, ground=ground)
             got = fitter, sum(grid.cells.x.nbytes for grid in fitter.grids)
         self._held[key] = got
         size = sum(held for _fitter, held in self._held.values())
