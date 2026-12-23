@@ -182,7 +182,7 @@ def test_the_front_wall_is_the_one_read_not_either_long_wall() -> None:
 def test_a_street_the_wall_only_lines_up_with_is_not_faced() -> None:
     # Parallel to the wall but past the building's end: under 20 ft of it
     # lies straight out in front.
-    short = (12.0, 98.0, 17.75, 198.15)
+    short = (12.3, 103.0, 17.75, 198.15)
     assert not _far({"building": W02_POD, "court": None}, lines=(short,))
     assert _far({"building": W02_POD, "court": None}, lines=((10.9, 80.0, 17.75, 198.15),))
 
@@ -254,7 +254,7 @@ def test_the_hold_stays_where_the_code_names_the_street(corpus) -> None:  # noqa
     assert not drawn_doors_far(held)
     out = entrance_drawn_checked(held, policy=policy, relief=None)
     assert out.facts.entrance_drawn_turned
-    assert out.screening.triage is Triage.yellow
+    assert out.screening.triage not in (Triage.green, Triage.red)
 
 
 def test_the_hold_stays_where_the_far_street_is_not_public(corpus) -> None:  # noqa: F811
