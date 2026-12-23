@@ -13354,8 +13354,7 @@ def foundation_checked(
                     roads=roads, terrain=terrain,
                 )
                 other = answered(design, first)
-            if _colour_rank(other) > _colour_rank(answer):
-                answer = other
+            answer = _better_read(answer, other)
         if (getattr(s, "door_moved", False) or doors) and _colour_rank(answer) < _GREEN_RANK:
             # The plan stood elsewhere for its doors or its court's end
             # (flats.ingest.door_spot) and not GREEN there: the plan as first
@@ -13371,10 +13370,22 @@ def foundation_checked(
                     roads=roads, terrain=terrain,
                 )
                 other = answered(design, first)
-            if _colour_rank(other) > _colour_rank(answer):
-                answer = other
+            answer = _better_read(answer, other)
         out.append(answer)
     return out
+
+
+def _better_read(answer: Screened, other: Screened) -> Screened:
+    """``answer``, or ``other`` (the same lot read as first drawn) where its
+    colour is the better. Both RED, the YELLOW ``other``'s last tries found
+    (:attr:`Screened.spare`) is carried where ``answer`` found none
+    (12E35AA07600: a spot with room for its steps, lost with the first
+    plan's RED)."""
+    if _colour_rank(other) > _colour_rank(answer):
+        return other
+    if other.spare is not None and answer.spare is None and _colour_rank(answer) == 0:
+        return dataclasses.replace(answer, spare=other.spare)
+    return answer
 
 
 _GREEN_RANK = 2

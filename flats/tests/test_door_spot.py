@@ -34,7 +34,7 @@ from shapely import affinity
 
 from flats.ingest import door_spot, side_drive
 from flats.ingest import wall_openings
-from flats.ingest.quadfit import court_end_source, drawn_door_turned, entrance_drawn_checked
+from flats.ingest.quadfit import court_end_source, drawn_door_turned, entrance_drawn_checked, spared
 from flats.score.screen import Triage
 from flats.tests.test_court_end import (
     BUILDING,
@@ -301,6 +301,21 @@ def test_a_placement_for_the_steps_moved_for_its_doors_gives_way_too(green, monk
     assert asked == [False] and out is green
     out, asked = _first_plan_loop(monkeypatch, held, green, stood=held)
     assert asked == [] and out is not green
+
+
+def test_the_yellow_the_first_plan_kept_beside_its_red_is_carried(green, monkeypatch) -> None:  # noqa: F811
+    """12E35AA07600: moved and first plan both RED on their steps' room, and
+    the first plan's last try found a spot with room for them."""
+    from flats.tests.test_rel21b_read_fixes import _yellow
+    from flats.tests.test_shown_green_gates import held_on_its_own
+
+    red = held_on_its_own(green, Triage.red, "", "")
+    held = _yellow(green)
+    moved = dataclasses.replace(red, door_moved=True)
+    out, _ = _first_plan_loop(monkeypatch, moved, dataclasses.replace(red, spare=held))
+    assert out.door_moved and out.spare is held and spared([out]) == [held]
+    out, _ = _first_plan_loop(monkeypatch, dataclasses.replace(moved, spare=held), red)
+    assert out.spare is held
 
 
 def test_a_plan_not_moved_or_green_is_not_read_again(green, monkeypatch) -> None:  # noqa: F811
