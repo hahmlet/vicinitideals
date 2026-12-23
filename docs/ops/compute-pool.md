@@ -168,6 +168,24 @@ stops lending; `node.sh status` shows it.
 
 The fire roads file is built by the run and sent with the work; nothing else is.
 
+## Proving that a change moves no answer (FOLLOWUPS 300)
+
+For a refactor. Push both commits, then on 137:
+
+```
+cd /root/wt/<sha8> && /root/code/vicinitideals/.venv/bin/python scripts/pool/panel_proof.py OLD NEW
+```
+
+It screens the panel (`data/flats/panel/panel.csv`, about 2,000 lots, each with why it is there) under both commits on
+the whole pool, no answer taken from a cache, and compares every column of every lot. Exit 0: no answer moved; 1:
+something did, printed by column and lot and written whole beside NEW's answers in `/root/panel_proof/`; 3: no proof
+was made. OLD's answers are kept, so later steps against the same OLD screen only NEW; `--fresh` screens both.
+
+- Compare any two runs by hand: `python -m flats.ingest.answers_diff OLD_DIR NEW_DIR`.
+- A change to how truck roads are built, in a file other than `flats/fit/fire.py` or `fire_roads.py`: use `--fresh`,
+  as the kept roads are filed under those two files only.
+- What the panel does not show: `python -m flats.ingest.panel missing --answers DIR --all FULL_DIR`.
+
 ## Traps
 
 - **The answer cache keys on the package list.** Ray and the seven packages it brings

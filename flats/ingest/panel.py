@@ -200,20 +200,30 @@ def shown(folder: Path) -> Iterator[tuple[str, set[str]]]:
             yield row["TLID"], facets(row)
 
 
-def ran(folder: Path) -> tuple[dict[str, set[str]], dict[str, float]]:
+def _records(folder: Path) -> Any:
+    """A traced run's records, a row a lot (``trace/``, as the recorder wrote them)."""
+    import pandas as pd
+
+    parts = sorted((Path(folder) / "trace").glob("*.parquet"))
+    if not parts:
+        raise SystemExit(f"{folder} holds no trace: screen it with FLATS_TRACE=1")
+    return pd.concat([pd.read_parquet(p) for p in parts], ignore_index=True).drop_duplicates("TLID")
+
+
+def ran(folder: Path, code: Path) -> tuple[dict[str, set[str]], dict[str, float]]:
     """What each lot of a traced run (``FLATS_TRACE=1``) ran, as ``ran:unit#statement``, and its seconds."""
     import pandas as pd
 
     from flats.ingest import trace
 
-    index = trace.SourceIndex.of_tree(Path(__file__).resolve().parents[1])
+    index = trace.SourceIndex.of_tree(Path(code) / "flats")
     names: dict[int, str] = {}
     out: dict[str, set[str]] = {}
-    frame = pd.read_parquet(Path(folder) / "timings.parquet")
+    frame = _records(folder)
     for tlid, record in zip(frame["TLID"], frame[trace.COLUMN]):
         got = json.loads(record)
         if got["t"] != index.digest():
-            raise SystemExit(f"{folder} was traced under other code than this checkout's")
+            raise SystemExit(f"{folder} was not traced under the code in {code}")
         lines = set()
         for gid in trace.unpack(got["s"]):
             if gid not in names:
@@ -221,7 +231,8 @@ def ran(folder: Path) -> tuple[dict[str, set[str]], dict[str, float]]:
                 names[gid] = f"ran:{unit.key}#{ordinal}"
             lines.add(names[gid])
         out[tlid] = lines
-    return out, dict(zip(frame["TLID"], frame["seconds"].astype(float)))
+    took = pd.read_parquet(Path(folder) / "timings.parquet", columns=["TLID", "seconds"])
+    return out, dict(zip(took["TLID"], took["seconds"].astype(float)))
 
 
 #: The facets worth a line each in the panel's ``why`` (the rest are counted).
@@ -249,7 +260,7 @@ def build(args: argparse.Namespace) -> int:
     shows = dict(shown(args.answers))
     seconds: dict[str, float] = {}
     if args.traced:
-        steps, seconds = ran(args.traced)
+        steps, seconds = ran(args.traced, args.code)
         shows = {lot: shows[lot] | lines for lot, lines in steps.items() if lot in shows}
     if args.times:
         import pandas as pd
@@ -271,6 +282,37 @@ def build(args: argparse.Namespace) -> int:
     return 0
 
 
+def unrun(traced: Path, code: Path, lots: set[str], most: int) -> None:
+    """The screen's functions no panel lot ran, told apart by whether another lot of the traced run did."""
+    from flats.ingest import trace
+
+    index = trace.SourceIndex.of_tree(Path(code) / "flats")
+    frame = _records(traced)
+    panel_ran: set[int] = set()
+    any_ran: set[int] = set()
+    for tlid, record, news in zip(frame["TLID"], frame[trace.COLUMN], frame[trace.SHARED_COLUMN]):
+        ids = trace.unpack(json.loads(record)["s"])
+        any_ran |= ids
+        if tlid in lots:
+            panel_ran |= ids
+        if isinstance(news, str) and "init" in (told := json.loads(news)):
+            ids = trace.unpack(told["init"])
+            any_ran |= ids
+            panel_ran |= ids
+    here, there = ({index.unit_of_gid(g)[0].key for g in ids} for ids in (panel_ran, any_ran))
+    files = sorted({key.split(":")[0] for key in there})
+    for rel in files:
+        units = [u for u in index.units if u.rel == rel and u.name != trace.MODULE]
+        steps = sum(s.eventful for u in units for s in u.stmts)
+        ran_here = sum(index.gid(u, i) in panel_ran for u in units for i, s in enumerate(u.stmts) if s.eventful)
+        if not steps:
+            continue
+        idle = [u.name + (" (other traced lots ran it)" if u.key in there else "") for u in units if u.key not in here]
+        print(f"{rel}: the panel ran {ran_here:,} of {steps:,} steps; {len(idle)} of {len(units)} functions not entered")
+        for name in idle[:most]:
+            print("   ", name)
+
+
 def missing(args: argparse.Namespace) -> int:
     """What some lot of ``--all`` shows and fewer than two lots of the panel do."""
     everywhere = Counter(f for _, has in shown(args.all) for f in has)
@@ -281,6 +323,8 @@ def missing(args: argparse.Namespace) -> int:
     for f, n in sorted(everywhere.items()):
         if held[f] < min(TWICE, n):
             kinds[f.split(":", 1)[0]].append(f"{f} (panel {held[f]}, all {n})")
+    if args.traced:
+        unrun(args.traced, args.code, lots, args.show)
     for kind, n in sorted(total.items()):
         short = kinds.get(kind, [])
         print(f"{kind}: {n - len(short)} of {n} held twice (or by every lot that shows it)")
@@ -305,8 +349,12 @@ def main(argv: list[str] | None = None) -> int:
     m = sub.add_parser("missing", help="what the panel does not show")
     m.add_argument("--answers", type=Path, required=True)
     m.add_argument("--all", type=Path, required=True, help="the last full answers")
+    m.add_argument("--traced", type=Path, help="a traced run: also list the functions no panel lot ran")
     m.add_argument("--panel", type=Path, default=PANEL)
     m.add_argument("--show", type=int, default=40)
+    for command in (b, m):
+        command.add_argument("--code", type=Path, default=Path(__file__).resolve().parents[2],
+                             help="the checkout the traced run screened with")
     args = ap.parse_args(argv)
     return build(args) if args.command == "build" else missing(args)
 

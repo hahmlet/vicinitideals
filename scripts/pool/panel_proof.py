@@ -216,6 +216,9 @@ def screen(code: Path, out: Path, lots: Sequence[str], law: str, inputs: Inputs,
     for name in ("lots.parquet", "timings.parquet", "meta.json"):
         shutil.move(str(work / "run" / name), str(out / name))
     shutil.move(str(work / "run.log"), str(out / "run.log"))
+    if trace:
+        # The recorder writes beside the parts, a file a chunk.
+        shutil.move(str(work / "run" / "parts" / "trace"), str(out / "trace"))
     shutil.rmtree(work)
 
 
