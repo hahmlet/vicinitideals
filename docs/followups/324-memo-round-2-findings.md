@@ -1,7 +1,8 @@
 # 324. Real-OM round 2 (12-21): engine findings to verify and fix
 
-**Status:** VERIFIED 12-21 (lane memo-fixes-321, branch `finance/bond-leftovers-250`, not pushed).
-Five fixes committed; seven questions wait on Steph (below). Five real OMs (027 Driftwood Terrace
+**Status:** BUILT 12-22 (lane conventions-324, branch `finance/conventions-324`, not pushed): all
+eight answers below are in the engine; see "Built" at the end. Earlier: VERIFIED 12-21 (lane
+memo-fixes-321, branch `finance/bond-leftovers-250`), five fixes committed. Five real OMs (027 Driftwood Terrace
 Milwaukie, 094 Rivercrest Sheridan, 020 Churchill Village Eugene, 001 Roseland Portland, 086
 Pembrook Salem) built through both agency bond templates with the scratch memo runner (specs and
 reports in the session scratchpad `memos/round2/`, not committed; OMs in data/om_corpus, never
@@ -95,3 +96,30 @@ committed). In-place income and NOI matched every OM.
 7. Portland after June 2033: ruled already (Portland stays untaxed for the hold).
 8. (from 250 leftover 5) Two auto-sized loans where a lender limit holds the first back: fix for every
    reserve rule, not only the bond-style ones.
+
+## Built (12-22, conventions-324) -- every deal moves at its next Calculate
+
+Commits: 3 `920f877b2`, 6 `f51dc9b9a`, 5 + 7 `09e1840d6`, 1 + 2 + 4 `cf856fc08`.
+
+1. **First payment a month after closing.** The closing month pays no loan, no yearly fee, and
+   nothing builds up on a leftover-cash loan; loan month 0 is month 1; pre-funded construction
+   interest is sized from month 1 too (the closing month is no month of interest); projection
+   year 1 is months 1-12. The operating reserve is held in full (Driftwood $116,336, was $99,670).
+2. **The sale ends month 120.** The exit month is the hold's last month (the stabilized phase is
+   one month shorter): 121 periods, 10 projection years; the sale month operates, pays and sells;
+   hold length is still the user's setting. Driftwood sale $8,386,677 -> $8,345,466.
+3. **Project cost leaves out the sale's costs** (exit-phase outflows). Driftwood $5,285,434 ->
+   $5,097,650 (selling costs $167,734 and the dropped tax escrow $19,600 out).
+4. **Month 1 equals the OM.** Growth counts from month 2 (rents, costs, lender NOI, refi added
+   tax, lease-up, affordable test, catch-up years). Driftwood month 1 gross $49,116 -> $48,995.
+5. **"Months" reserve = everything paid to lenders each month** (every scheduled loan's current
+   payment and its yearly fees). Churchill reserve $428,063 -> $526,099 (6 x $87,683).
+6. **No tax escrow where the deal is charged its tax.** Driftwood (Milwaukie) $19,600 less to
+   raise. Portland's escrow is unchanged (a known program runs there).
+7. **Held-back first loan, every reserve rule.** Under "months" the next loan now funds the held-
+   back loan's finance costs and its reserve share; Sources = Uses within a dollar.
+8. Portland after 2033: no change (ruled).
+
+Found, not changed: the CDC of Oregon contractor variant repays the contractor's junior bonds
+$72,000 short of par plus interest at P4's sale (before and after this change alike); the legacy
+flat tax/insurance amounts are still charged in the closing month.
