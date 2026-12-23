@@ -351,7 +351,7 @@ def test_a_corner_plan_too_close_to_say_is_stood_elsewhere(corpus, monkeypatch) 
     from flats.ingest import wall_openings
 
     asked = []
-    monkeypatch.setattr(wall_openings, "stood_elsewhere", lambda s, *a, **k: asked.append(s))
+    monkeypatch.setattr(wall_openings, "stood_elsewhere", lambda s, *a, **k: asked.append(k["side_fed"]))
     s = _screen(corpus, "beaverton", "RMC", BEAVERTON_AT, 140.0, 200.0, "corner")
     assert s.facts.parking_frontage_share_pct is not None
     assert not q._one_front_yard(s.lot.edges, s.rules)
@@ -365,7 +365,8 @@ def test_a_corner_plan_too_close_to_say_is_stood_elsewhere(corpus, monkeypatch) 
         close = q._rescreened(s, facts, **_policies())
         asked.clear()
         got = q.frontage_placed(close, close.lot, SimpleNamespace(), None, **how)
-        assert len(asked) == tried, share
+        # A court off the side street is moved too, on a drive proven to it.
+        assert asked == [True] * tried, share
         # Nowhere else found: the plan keeps the question, or the miss.
         assert got.facts == facts
 

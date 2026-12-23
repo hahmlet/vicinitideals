@@ -18375,7 +18375,7 @@ def frontage_placed(
 
         return stood_elsewhere(
             s, lot, fitter, terrain, keep, rules=rules, policy=policy, relief=relief,
-            step_deg=step_deg, roads=roads,
+            step_deg=step_deg, roads=roads, side_fed=True,
         )
 
     moved = stands(_frontage_clear)
