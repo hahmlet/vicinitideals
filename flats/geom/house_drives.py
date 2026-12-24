@@ -343,7 +343,8 @@ def counted(
         return None
     own = max(path.distance(p) for p in _ends(run))
     near = own + TOUCH_FT
-    band = path.buffer(near + DEEP_FT)
+    # Ground past the reach asks nothing, and may lie past the street's ends.
+    band = path.buffer(near + DEEP_FT).intersection(run.buffer(keep, quad_segs=64))
     private = [
         int(i) for i in network.tree.query(run, predicate="dwithin", distance=keep + PAST_FT)
         if types[int(i)] is None or types[int(i)] != types[int(i)] or int(types[int(i)]) in NOT_PUBLIC

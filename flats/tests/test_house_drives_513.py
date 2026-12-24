@@ -175,6 +175,21 @@ def test_a_flag_lots_narrow_line_counts(monkeypatch) -> None:
     assert _read(monkeypatch, lots={1: pole, 1.5: rest})[0][0] == ds.BLOCKED
 
 
+@pytest.mark.parametrize(("keep", "counts"), [(117.0, False), (150.0, True)])
+def test_ground_past_the_streets_end_counts_only_within_the_distance(keep, counts) -> None:
+    # A lot across the street runs on past the street's end, 120 ft past the
+    # lot's line, where neither side can be told.
+    path = LineString(((X0 - 400, STREET_Y), (X0 + WIDE + 120, STREET_Y)))
+    across = box(X0 - 400, Y0 - 180, X0 + 500, Y0 - 60)
+    lots = [*(_lot_box(k) for k in range(-3, 4)), across]
+    network = StreetNetwork.build([path], ["Hawthorne"])
+    got = hd.counted(
+        LineString(((X0, Y0), (X0 + WIDE, Y0))), path, _lot_box(0), keep, ds.Fabric.build(lots),
+        frozenset(range(7)), network, [PUBLIC],
+    )
+    assert got is not None and any(g.intersects(across) for g in got) is counts
+
+
 def _lane(to_y: float) -> LineString:
     return LineString(((X0 + 1.4 * WIDE, STREET_Y), (X0 + 1.4 * WIDE, to_y)))
 
