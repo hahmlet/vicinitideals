@@ -11903,3 +11903,52 @@
     - flats/score/lot_inch.py
     - flats/score/screen.py
     - flats/config/flags.yaml
+
+- id: 2026-12-23-drive-beside-a-corner-lots-rear-line
+  kind: ruling
+  date: 2026-12-23
+  scope: {}
+  question: >-
+    Oregon City, Gladstone and West Linn keep a driveway (or its curb cut) a
+    few feet off "the property line". On a corner lot whose driveway uses the
+    side street, the lot line beside it is the rear line. Does that one count?
+  ruling: >-
+    COORDINATOR CALL 2026-12-23, not a Steph ruling; Steph may overrule. Yes.
+    The three codes say "the property line", not "the side property line", so
+    the rear line counts where it meets a street. Another spot for the plan is
+    looked for first; one that still misses is YELLOW, never RED, because each
+    code lets a shared driveway off. Milwaukie says "the side property line"
+    and keeps to side lines.
+  effect: >-
+    flats/config/driveway_lot_line.yaml `lines: [side, rear_at_street]` for the
+    three: 5 ft in Oregon City, 8 or 11 ft in Gladstone (5 ft plus the drawn
+    wing), 10 ft in West Linn (5 ft plus the drawn wing). An interior lot's
+    rear line meets no street and is still not measured.
+  source: coordinator call 2026-12-23 (lane rear-line-drive-387, FOLLOWUPS 387)
+  encoded_in:
+    - flats/config/driveway_lot_line.yaml
+    - flats/geom/driveway_lot_line.py
+    - flats/ingest/quadfit.py
+
+- id: 2026-12-23-estacada-parking-curb
+  kind: ruling
+  date: 2026-12-23
+  scope:
+    county: clackamas
+    city: estacada
+  question: >-
+    Estacada wants the curb around a group of more than four parking spaces
+    4.5 ft back from the property line (EMC 16.76.010 item 9). Does the pod owe
+    it, and what is a lot that has no room for it?
+  ruling: >-
+    COORDINATOR CALL 2026-12-23, not a Steph ruling; Steph may overrule. It is
+    owed: Estacada asks 1.5 spaces a home, so the pod parks six there, not
+    four. The 4.5 ft is kept off every lot line, the street lines included. A
+    plan that fits only without it is YELLOW, never RED, as with Beaverton's
+    same curb (2026-12-10-beaverton-parking-curb-owed).
+  effect: >-
+    estacada.yaml parking_lot_line_buffer_ft 4.5 in every zone (the drive may
+    still run beside the line), and C-1's parking_street_setback_ft 4.5 (it was
+    0; the other zones' street yards are already deeper).
+  source: coordinator call 2026-12-23 (lane rear-line-drive-387, FOLLOWUPS 387)
+  encoded_in: [flats/config/jurisdictions/or/clackamas/estacada.yaml]

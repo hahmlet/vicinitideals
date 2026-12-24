@@ -10196,6 +10196,19 @@ def _run_out(s: Screened, plan: Mapping[str, Any], *, route: bool) -> tuple[Any,
     return runs or (_ways_out(reaching, plan, s.lot, angle, **how) if route else ())
 
 
+def _drive_neighbours(s: Screened, place: driveway_lot_line.Place) -> LotEdges:
+    """``s``'s lot lines as ``place`` keeps a drive off them: a corner lot's
+    rear line, where it meets a street, read with the side lines
+    (:func:`flats.geom.driveway_lot_line.beside_the_drive`, FOLLOWUPS 387)."""
+    # Read as the plan names the lines and as the code does (a through lot's far street).
+    streets = tuple(
+        (e.x1, e.y1, e.x2, e.y2)
+        for edges in (s.lot.edges, getattr(s, "street_edges", None)) if edges is not None
+        for e in edges.edges if e.cls in (EdgeClass.front, EdgeClass.street_side) and not e.alley
+    )
+    return driveway_lot_line.beside_the_drive(s.lot.edges, place, (*streets, *s.lot.access))
+
+
 def _driveway_measured(
     s: Screened, plan: Mapping[str, Any] | None, *, route: bool = False
 ) -> tuple[Any, Any, float | None] | None:
@@ -10213,9 +10226,9 @@ def _driveway_measured(
     if not plan or not plan.get("fits"):
         return None
     place = driveway_lot_line.place_for(s.lot.layer_id, s.lot.zone)
-    edges = s.lot.edges
-    if place is None or edges is None:
+    if place is None or s.lot.edges is None:
         return None
+    edges = _drive_neighbours(s, place)
     side = s.rules.get("setback_side_ft")
     side_ft = float(side) if isinstance(side, (int, float)) and not isinstance(side, bool) else None
     court_clear = (
@@ -10231,7 +10244,7 @@ def _driveway_measured(
     )
     return kept(
         s.lot, "driveway gap", key,
-        lambda: _driveway_asked(s, plan, place, side_ft=side_ft, court_clear_ft=court_clear, route=route),
+        lambda: _driveway_asked(s, plan, place, edges, side_ft=side_ft, court_clear_ft=court_clear, route=route),
     )
 
 
@@ -10239,13 +10252,13 @@ def _driveway_asked(
     s: Screened,
     plan: Mapping[str, Any],
     place: driveway_lot_line.Place,
+    edges: LotEdges,
     *,
     side_ft: float | None,
     court_clear_ft: float,
     route: bool,
 ) -> tuple[Any, Any, float | None] | None:
     """:func:`_driveway_measured` of these: once a place (rel29-speed)."""
-    edges = s.lot.edges
     building = _ring_poly(plan.get("building"))
     if building is None:
         return None
@@ -10297,7 +10310,10 @@ def _gap_routed(s: Screened, place: Any) -> Screened | None:
 
     plan, most = s.drawing or {}, place.figures_ft[-1]
     lane = _ring_poly(plan.get("lane"))
-    off = None if lane is None or s.lot.edges is None else driveway_lot_line.gap_ft(s.lot.edges, lane, place.lines)
+    off = (
+        None if lane is None or s.lot.edges is None
+        else driveway_lot_line.gap_ft(_drive_neighbours(s, place), lane, place.lines)
+    )
     if off is None or off + DRIVEWAY_GAP_TOL_FT < most:
         return None
     clear = routed(plan, s.lot.lot_geom, keep_ft=most, **_drive_lines(s, s.lot))
@@ -10496,7 +10512,7 @@ def driveway_lot_line_placed(
         if out and there[1].drawn_ft + DRIVEWAY_GAP_TOL_FT >= floor:
             return True
         lane = _ring_poly(drawn.get("lane"))
-        off = None if lane is None else driveway_lot_line.gap_ft(at.lot.edges, lane, place.lines)
+        off = None if lane is None else driveway_lot_line.gap_ft(_drive_neighbours(at, place), lane, place.lines)
         beside = off is not None and off + DRIVEWAY_GAP_TOL_FT >= floor
         lane_only = lane_only or beside
         return beside and not out
