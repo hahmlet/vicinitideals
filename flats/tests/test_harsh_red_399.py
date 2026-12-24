@@ -8,23 +8,42 @@
 * **The yards at the two ends of a street** (Clackamas ZDO 1005.02(L)).
   :func:`flats.score.screen._pods_to_fill` charged the 34.6 ft owed toward the
   north at both ends of every street, the south end of one running north too.
+* **The exact angles.** The building was turned square to the streets its doors
+  may face and to no other, so one as wide as its envelope was missed.
+* **The opened court** kept the room the first plan's steps had needed beside a
+  lane it has none of (:func:`flats.ingest.all_holds.afresh`).
+
+The real lots are the scan's own rows, screened with no truck roads and no
+elevations held.
 """
 
 from __future__ import annotations
 
+import dataclasses
+import json
 import math
+from pathlib import Path
+from types import SimpleNamespace
 
 import pytest
 
+from flats.designs.model import StairRoom, load_catalog
+from flats.encode.load import load_trusted
+from flats.fit.street_angles import line_bearings
 from flats.fit.street_ends import end_yards
 from flats.geom.edges import Edge, EdgeClass, LotEdges, Tier, bearing_deg
 from flats.geom.envelope import Setbacks
+from flats.ingest import all_holds
 from flats.ingest import quadfit as q
+from flats.score import relief, slack
 from flats.score.flags import Colour
 from flats.score.screen import Triage
 from flats.tests.test_building_frontage import codes
 from flats.tests.test_rel22_read_fixes import _DESIGN, _reading, _side_door
 from flats.tests.test_round2_rulings import facts, rules, run
+from flats.tests.test_turn_before_hold_388 import _held_as_read
+
+LOTS = json.loads((Path(__file__).parent / "fixtures" / "harsh_red_real_lots.json").read_text(encoding="utf-8"))["lots"]
 
 pytestmark = pytest.mark.unit
 
@@ -166,3 +185,84 @@ def test_a_street_too_short_for_two_buildings_stays_red() -> None:
     # 12E32AA04900's shape: what is left inside the two ends holds one.
     got = run(facts(street_lines_ft=(118.0,), street_end_yards_ft=((0.0, NORTH),)), rules(**HALF))
     assert got.colour is Colour.red and "FRONTAGE-MORE-BUILDINGS" not in codes(got)
+
+
+# --- the exact angles, and the real lots they cost ------------------------------
+
+
+def test_every_streets_direction_is_searched_the_doors_street_or_not() -> None:
+    edges = _box(80.0, 100.0, (F, SS, R, R))
+    held = dataclasses.replace(
+        edges, edges=tuple(dataclasses.replace(e, door_street=i == 0) for i, e in enumerate(edges.edges))
+    )
+    assert line_bearings(held, 20.0) == line_bearings(edges, 20.0)
+    assert len(line_bearings(held, 20.0)) == 2
+    assert line_bearings(held, 90.0) == (float(edges.edges[1].bearing_deg),)
+    assert line_bearings(None, 20.0) == ()
+
+
+def test_an_alleys_direction_is_not_a_streets() -> None:
+    edges = _box(80.0, 100.0, (F, SS, R, R))
+    alley = dataclasses.replace(
+        edges, edges=tuple(dataclasses.replace(e, alley=i == 1) for i, e in enumerate(edges.edges))
+    )
+    assert line_bearings(alley, 20.0) == (float(edges.edges[0].bearing_deg),)
+
+
+@pytest.fixture(scope="module")
+def trusted():
+    return load_trusted(strict=False).rules
+
+
+def _screen(tlid, rules):
+    q.foundation_cap.forget()  # as the scan does before each lot
+    lot = q.lot_from_row({k: _held_as_read(v) for k, v in LOTS[tlid].items()}, rules.layers)
+    (s,) = q.screen_lot(
+        lot, load_catalog().active(), rules=rules, policy=slack.load_policy(), relief=relief.load_policy(), step_deg=1.0,
+    )
+    return s
+
+
+@pytest.mark.parametrize("tlid", ["1N1E09CC  -04700", "1S2E14BC  -08000"])
+def test_a_lot_that_fits_only_sideways_is_yellow_on_its_doors_not_red(trusted, tlid) -> None:
+    """The first stands only at the street's exact direction, the second only
+    with a court the first look at the side door never tried."""
+    s = _screen(tlid, trusted)
+    assert s.signed.colour is Colour.yellow and not s.signed.binds
+    assert "ENTRANCE-SIDE-DOOR" in {f.code for f in s.signed.flags}
+
+
+def test_a_corner_keeps_the_angle_square_to_the_street_its_doors_may_not_face(trusted, monkeypatch) -> None:
+    s = _screen("1N2E18CD  -05800", trusted)
+    assert s.signed.colour is Colour.green and not s.signed.binds
+    # The doors look at the transit street, the only one they may.
+    may = [e for e in s.lot.edges.edges if e.door_street and e.cls in (EdgeClass.front, EdgeClass.street_side)]
+    assert may and "ENTRANCE-SIDE-DOOR" not in {f.code for f in s.signed.flags}
+    monkeypatch.setattr(all_holds, "COURT_OPENED", dataclasses.replace(all_holds.COURT_OPENED, may=lambda *a: False))
+    assert _screen("1N2E18CD  -05800", trusted).signed.colour is Colour.green
+    monkeypatch.setattr(q, "line_bearings", lambda *a: ())
+    assert _screen("1N2E18CD  -05800", trusted).signed.colour is Colour.red
+
+
+# --- the court opened on the quieter front ----------------------------------------
+
+
+def test_the_opened_court_is_tried_without_the_lanes_room_for_steps() -> None:
+    (pod,) = load_catalog().active()
+    kept = pod.reserving(StairRoom(flank_ft=6.25))
+    assert all_holds.afresh([pod], kept) is pod
+    assert all_holds.afresh([], kept) is kept
+
+
+@pytest.mark.parametrize(
+    ("colour", "missed", "never"),
+    [
+        (Colour.red, ("setback_front_max_ft",), False),
+        (Colour.red, ("setback_front_max_ft", "fit_ft"), True),
+        (Colour.red, ("fit_ft",), True),
+        (Colour.yellow, (), False),
+    ],
+)
+def test_the_opened_court_is_finished_unless_more_than_the_maximum_fails(colour, missed, never) -> None:
+    read = SimpleNamespace(colour=colour, binds=[SimpleNamespace(check=c) for c in missed])
+    assert all_holds.never_opens(SimpleNamespace(screening=read, signed=read), "setback_front_max_ft") is never

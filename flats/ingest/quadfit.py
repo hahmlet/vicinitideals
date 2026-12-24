@@ -11880,11 +11880,12 @@ def _finished(
         return next((s for s in found if s.design.key == design.key), None)
 
     def opened(here: QuadfitLot, design: Design) -> Screened | None:
+        design = all_holds.afresh(designs, design)
         (tried,) = _screen_lot_plain(
             here, [design], rules=rules, policy=policy, relief=relief, step_deg=step_deg,
             roads=roads, terrain=terrain,
         )
-        if tried.signed.colour is flag_plan.Colour.red:
+        if all_holds.never_opens(tried, FRONT_MAX):
             return None
         return all_holds.opened_or_held(again(here, design), red[design.key], lot, by)
 

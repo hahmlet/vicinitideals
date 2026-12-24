@@ -419,6 +419,24 @@ def court_may_open(s: Any, lot: Any, by: drive_elsewhere.DriveTry) -> bool:
     return bool(missed) and missed <= turned.PLACED | {"fit_ft"}
 
 
+def afresh(designs: Sequence[Design], design: Design) -> Design:
+    """``design`` as the screen started it, before the first plan's steps kept
+    room for themselves: that room was for steps beside a lane, and a court
+    opened straight on the street has none (1N1E15AC  -06000: 6.25 ft kept at
+    each end of an 80 ft building on an 85.5 ft line). The new plan's own steps
+    are read, and given room, by the whole screen (FOLLOWUPS 399)."""
+    return next((d for d in designs if d.key == design.key), design)
+
+
+def never_opens(tried: Any, front_max: str) -> bool:
+    """Whether ``tried``, the opened court before its steps are read, is no
+    plan to finish. A miss of the maximum front setback alone is no answer yet:
+    a place within it is taken only where its steps read clear, and the whole
+    screen gives them their room, or holds the miss (FOLLOWUPS 399)."""
+    missed = {b.check for x in (tried.screening, tried.signed) for b in x.binds}
+    return fc._red(tried.signed) and missed != {front_max}
+
+
 def court_opens(s: Any, first: Any, lot: Any, by: drive_elsewhere.DriveTry) -> bool:
     """Whether ``s``, that lot with its court opened straight on the front, is
     the plan to show: failing nothing, and where it is GREEN its drive standing
@@ -542,7 +560,7 @@ def held_turned(
 
 
 __all__ = [
-    "COURT_OPENED", "KEY", "SEARCH", "SPOT_FLAGS", "TURNED_KEY", "TURN_HELD", "alone", "court_may_open", "court_opens",
-    "end_clear", "held_turned", "may_clear", "opened_or_held", "passes",
+    "COURT_OPENED", "KEY", "SEARCH", "SPOT_FLAGS", "TURNED_KEY", "TURN_HELD", "afresh", "alone", "court_may_open", "court_opens",
+    "end_clear", "held_turned", "may_clear", "never_opens", "opened_or_held", "passes",
     "spent", "spot_checked", "spot_clear", "turn_passes", "walls_near", "ways", "worth_turning_held",
 ]
