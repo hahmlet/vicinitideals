@@ -114,7 +114,8 @@ def test_the_file_keeps_each_lots_best_plan_and_the_newest_of_those(tmp_path) ->
 
     def release(name, *lots):
         rows = [{"TLID": t, "design": "pod", "colour": c, "fit_orientation": "depth_facing", "front_deg": 9.0 if t == "B" else None,
-                 "foundation_cap": json.dumps({"stair_room": {"kept": {"court_ft": at, "lot_ft": 5.0} if t == "D" else None}}),
+                 "foundation_cap": json.dumps({"stair_room": {"kept": {"court_ft": at, "lot_ft": 5.0} if t == "D" else None,
+                                                                 "standoff_ft": 6.5 if t == "A  1" else None}}),
                  "drawing": json.dumps({"fits": True, "building": [[at, 0.0], [at + 80, 0], [at + 80, 25], [at, 25]]})}
                 for t, c, at in lots]
         path = tmp_path / f"{name}.parquet"
@@ -130,7 +131,7 @@ def test_the_file_keeps_each_lots_best_plan_and_the_newest_of_those(tmp_path) ->
         "A  1": ("green", "r1", 1.0), "B": ("yellow", "r2", 2.0), "D": ("yellow", "r1", 1.0)}
     assert known_plan.due(out, new[1]) == ["A  1", "D"]
     assert {t: (p["pod"]["front_deg"], p["pod"]["room"]) for t, p in held.items()} == {
-        "A  1": (None, {}), "B": (9.0, {}), "D": (None, {"court_ft": 1.0})}
+        "A  1": (None, {"court_ft": 6.5}), "B": (9.0, {}), "D": (None, {"court_ft": 1.0})}
     rows = [{"TLID": "A  1"}, {"TLID": "C"}]
     assert known_plan.with_plans(rows, out) == 1 and known_plan.KEY not in rows[1]
     assert known_plan.of_row(rows[0]) == held["A  1"] and known_plan.of_row(rows[1]) == {}

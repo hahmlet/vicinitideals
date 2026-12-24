@@ -59,8 +59,8 @@ KEY = "known_plan"
 #: How far each way of the spot the building may stand, tried in turn: on it,
 #: then a few feet about it (1N135BC01100, 12E29CC04300, 1N2E22BC  -11100: the
 #: spot itself lost its ground or its steps' room, and 3 to 4 ft over passes).
-#: Of 98 lots tried at 12 and 40 ft as well, none passed there that did not
-#: at 4.
+#: Of some 40 lots tried at 12 and 40 ft as well, none passed there that did
+#: not at 4.
 NEAR_FT = (0.0, 4.0)
 #: How far a front's bearing may have moved between two releases' lot lines
 #: and be the same street.
@@ -143,6 +143,18 @@ def screened(
     return out
 
 
+def _room_of(cap: Mapping[str, Any]) -> dict[str, Any]:
+    """The room (:data:`ROOM`) a plan whose steps read ``cap`` stood with: what
+    it kept, and the depth it left behind the building, which a plan a search
+    stood elsewhere no longer says it kept (21E34DA00801: 8 ft, and its steps
+    land on a court 5 ft back)."""
+    steps = cap.get("stair_room") or {}
+    kept = steps.get("kept") or {}
+    room = {k: kept[k] for k in ROOM if kept.get(k)}
+    behind = max(room.get("court_ft", 0.0), steps.get("standoff_ft") or 0.0)
+    return {**room, "court_ft": behind} if behind else room
+
+
 def _best(frames: Iterable[tuple[str, Any]]) -> dict[tuple[str, str], tuple[Any, ...]]:
     best: dict[tuple[str, str], tuple[Any, ...]] = {}
     for release, frame in frames:
@@ -154,8 +166,7 @@ def _best(frames: Iterable[tuple[str, Any]]) -> dict[tuple[str, str], tuple[Any,
                 continue
             plan = json.loads(drawing) or {}
             if plan.get("building") and plan.get("fits"):
-                kept = (json.loads(cap).get("stair_room") or {}).get("kept") if isinstance(cap, str) else None
-                room = json.dumps({k: kept[k] for k in ROOM if kept.get(k)}) if kept else "{}"
+                room = json.dumps(_room_of(json.loads(cap) if isinstance(cap, str) else {}))
                 best[(tlid, design)] = (tlid, design, colour, way, front, json.dumps(plan["building"]), room, release)
     return best
 
