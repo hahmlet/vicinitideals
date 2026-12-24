@@ -137,6 +137,34 @@ def stretch_ahead(
     return seen
 
 
+def joined(
+    wall: tuple[Sequence[float], Sequence[float]],
+    lines: Sequence[tuple[float, float, float, float]],
+    turn_deg: float,
+    reach_ft: float,
+) -> list[tuple[float, float, float, float]]:
+    """The street ``lines`` within ``turn_deg`` of the ``wall`` that come
+    within ``reach_ft`` of it, and those within the angle they run on into end
+    to end: a frontage drawn in pieces, as where it rounds a corner, is one
+    street."""
+    from shapely.geometry import LineString
+
+    face = bearing_deg(*wall[0][:2], *wall[1][:2])
+    line = LineString([tuple(p[:2]) for p in wall])
+    turned = [ln for ln in lines if bearing_delta(face, bearing_deg(*ln)) <= turn_deg]
+    got = [ln for ln in turned if line.distance(LineString((ln[:2], ln[2:]))) <= reach_ft]
+    rest = [ln for ln in turned if ln not in got]
+    for near in got:  # grows as pieces join
+        for ln in [ln for ln in rest if _touch(near, ln)]:
+            got.append(ln)
+            rest.remove(ln)
+    return got
+
+
+def _touch(a: Sequence[float], b: Sequence[float]) -> bool:
+    return any(math.dist(p, q) <= _EDGE_TOL_FT for p in (a[:2], a[2:]) for q in (b[:2], b[2:]))
+
+
 def ahead_ft(
     wall: tuple[Sequence[float], Sequence[float]],
     centre: Pt,
@@ -215,4 +243,4 @@ def faces(
     return False
 
 
-__all__ = ["CONFIG", "Section", "ahead_ft", "faces", "reached", "sections", "stretch_ahead"]
+__all__ = ["CONFIG", "Section", "ahead_ft", "faces", "joined", "reached", "sections", "stretch_ahead"]

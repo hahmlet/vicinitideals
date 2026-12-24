@@ -11965,7 +11965,8 @@
     degrees from it, and a wall with no street in front of it does neither. A
     wall faces a street, near or far, where at least 20 ft of street line
     within the code's angle lies straight out in front of it, between the lines
-    square to the wall at its two ends; pieces of the street add up. The 20 ft
+    square to the wall at its two ends; pieces of a street that run on into
+    each other, as where it rounds a corner, are one street. The 20 ft
     is the figure of 2026-12-12-bent-frontage-is-one-street, a judgement: about
     one home's width of the four, no code prints it. A lot whose whole frontage
     is shorter than that is held YELLOW. Read whichever long wall has the

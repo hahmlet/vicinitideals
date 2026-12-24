@@ -373,6 +373,15 @@ def test_a_near_wall_needs_20_ft_of_street_ahead_of_it() -> None:
     assert faced((0.0, 0.0, 20.0, 0.0)) and not faced((0.0, 0.0, 19.0, 0.0))
     # Two pieces of one street add up.
     assert faced((-30.0, 0.0, 12.0, 0.0), (12.0, 0.0, 21.0, 0.0))
+    # Building end-on to one street, 8 ft off it: a short piece at the rounded
+    # corner is in reach and the street it runs on into is 32 ft ahead.
+    side = (-8.0, 60.0, -8.0, 5.0)
+    corner = (-8.0, 5.0, -2.0, -9.0), (-2.0, -9.0, 12.0, -22.0)
+    assert faced(side, *corner, (12.0, -22.0, 200.0, -24.0))
+    # The same street not joined to it is past the reach, and the piece in
+    # reach alone is too short.
+    assert not faced(side, *corner, (20.0, -22.0, 200.0, -24.0))
+    assert not faced(side, *corner)
     # A street beside the wall's end, or running on past the corner, is not
     # ahead of it, however long it is.
     assert not faced((80.0, 0.0, 200.0, 0.0)) and not faced((70.0, 0.0, 200.0, 0.0))

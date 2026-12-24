@@ -4946,7 +4946,8 @@ def _doors_face_a_street(
     (:func:`flats.geom.door_far.ahead_ft`), counting each line within
     ``tol_deg`` (and :data:`DOOR_DRAWN_SLACK_DEG`) of the wall's direction
     and no more than :data:`DOOR_STREET_REACH_FT` further from it than the
-    building's nearest point is from any street line. A line the wall is only
+    building's nearest point is from any street line, with the pieces it runs
+    on into (:func:`flats.geom.door_far.joined`). A line the wall is only
     turned the same way as, beside its end or behind it, is no street it
     faces: the doors there look at the neighbour (rel29 read,
     1S1E07DD  -01600 and 1N2E27AA  -09100). A bent frontage in ``runs``
@@ -4975,10 +4976,9 @@ def _doors_face_a_street(
     centre = (building.centroid.x, building.centroid.y)
     for a, b in walls:
         wall = LineString((a, b))
-        near = [
-            ln for ln, line in zip(lines, streets) if wall.distance(line) <= nearest + DOOR_STREET_REACH_FT
-        ]
-        if door_far.ahead_ft((a, b), centre, near, tol_deg + DOOR_DRAWN_SLACK_DEG, _BAND_FT) >= DOOR_LINE_MIN_FT:
+        turn = tol_deg + DOOR_DRAWN_SLACK_DEG
+        near = door_far.joined((a, b), lines, turn, nearest + DOOR_STREET_REACH_FT)
+        if door_far.ahead_ft((a, b), centre, near, turn, _BAND_FT) >= DOOR_LINE_MIN_FT:
             return True
         for run in runs:
             if _run_faced((a, b), centre, run, tol_deg, nearest + DOOR_STREET_REACH_FT):
