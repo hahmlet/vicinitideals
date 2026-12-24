@@ -201,11 +201,11 @@ def _screened(corpus, row, road_ft: float):
 
 
 def test_the_lot_is_yellow_with_the_reason_and_was_red(corpus) -> None:
-    """The strip is 30 ft, the hose 159 ft from today's street and 129 from
-    the widened one."""
+    """The hose is 159 ft, 21 of them from the middle of today's street. The
+    strip is 30 ft, deeper than that, so the hose starts at the lot line."""
     s, lot, roads = _screened(corpus, _row(15.0), 21.0)
     assert s.facts.fire_route_ft > 155.0
-    assert s.facts.fire_route_widened_ft == pytest.approx(s.facts.fire_route_ft - 30.0, abs=1.0)
+    assert s.facts.fire_route_widened_ft == pytest.approx(s.facts.fire_route_ft - 21.0, abs=0.5)
     for x in (s.screening, s.signed):
         assert x.colour is Colour.yellow and x.triage is not Triage.green
         assert CODE in {f.code for f in x.flags}
