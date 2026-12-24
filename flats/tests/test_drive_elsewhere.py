@@ -340,6 +340,35 @@ def test_the_search_asks_the_drive_then_the_doors_then_the_drive_alone(corpus, p
     assert de.spot_checked(s, lot, object(), object(), **how) is s
 
 
+def test_a_building_in_the_clear_area_is_slid_to_the_nearest_spot_clear_of_it(corpus, policies, monkeypatch) -> None:  # noqa: F811
+    """FOLLOWUPS 373: the listings find none (each spot raised a note the
+    first did not, 21E24BD01800), so the nearest that still passes is taken."""
+    from flats.ingest import wall_openings
+
+    s = _plan(corpus, policies, lane_x=78, at=AT)
+    good = _plan(corpus, policies, lane_x=70, at=AT)
+    how = dict(rules=None, policy=None, relief=None, step_deg=5.0, roads=None)
+    monkeypatch.setattr(wall_openings, "stood_elsewhere", lambda *a, **k: None)
+    monkeypatch.setattr(de, "mirrored", lambda s, fitter: None)
+    asked = []
+
+    def near(at, lot, fitter, terrain, keep):
+        # Only a spot clear of the area is taken.
+        asked.append((keep(at, s.drawing), keep(at, good.drawing)))
+        return good
+
+    by = dataclasses.replace(BY, near=near, sight=lambda x, lot: x.drawing == s.drawing)
+    assert de.spot_checked(s, de.asked(s.lot, by), object(), None, **how) is good
+    assert asked == [(False, True)]
+    # A plan held on its drive's spot alone is not looked for this way.
+    off = _plan(corpus, policies, lane_x=10, at=AT)
+    assert de.spot_checked(off, de.asked(off.lot, by), object(), None, **how) is off
+    assert len(asked) == 1
+    # None near: the plan as it came.
+    none = dataclasses.replace(by, near=lambda *a: None)
+    assert de.spot_checked(s, de.asked(s.lot, none), object(), None, **how) is s
+
+
 # --- the plan mirrored --------------------------------------------------------
 
 
@@ -488,3 +517,37 @@ def test_a_lane_past_the_lots_corner_needs_a_route(corpus, policies) -> None:  #
     short = dataclasses.replace(good.lot, lot_geom=box(x0, y0, cut, y1), edges=edges)
     here = dataclasses.replace(good, lot=short, street_edges=None)
     assert quadfit.drive_needs_route(here, short) and not de.stands(here, short, by)
+
+
+def test_a_lot_with_no_spacing_to_keep_is_searched_for_a_drawn_drive(corpus, policies) -> None:  # noqa: F811
+    """FOLLOWUPS 355: held because the drawing shows no way in, on a lot whose
+    city spaces no driveways: only the street the drive meets is asked."""
+    s = _plan(corpus, policies, lane_x=78, at=())
+    lot = dataclasses.replace(s.lot, edges=_corner(1, 2))
+    for code, front in (("any", True), ("lowest_class", True), ("side", False)):
+        here = dataclasses.replace(s, lot=lot, rules=_access(s, code))
+        assert de.worth_trying(here, lot, BY) is True
+        # The drawn lane comes off the front.
+        assert de.stands(here, lot, BY) is front
+        assert not de.stands(here, lot, dataclasses.replace(BY, routed=lambda at, lot: True))
+    unread = dataclasses.replace(s, lot=lot, rules=_access(s, "lowest_class"))
+    blind = dataclasses.replace(lot, edges=_corner(None, 2))
+    assert de.worth_trying(dataclasses.replace(unread, lot=blind), blind, BY) is False
+    # Its spacing asked and not read: held whatever is drawn.
+    held = flag_plan.Flag(de.DRIVE_FLAG, flag_plan.LOT, "DRIVEWAY_SPACING_UNREAD")
+    asked = dataclasses.replace(s, lot=lot, rules=_access(s, "any"))
+    asked = dataclasses.replace(asked, signed=dataclasses.replace(asked.signed, flags=(held,)))
+    assert de.worth_trying(asked, lot, BY) is False
+
+
+def test_a_plan_held_on_no_drawn_drive_is_taken_from_a_spot_that_draws_one(corpus, policies) -> None:  # noqa: F811
+    s = _plan(corpus, policies, lane_x=78, at=())
+    first = quadfit._drive_undrawn(s)
+    assert first.drive_held and de.may_clear(first)
+    assert _green(s) and _replaced(first, lambda here, design: dataclasses.replace(s, lot=here)).drawing == s.drawing
+    # An answer that shows none is not taken.
+    by = dataclasses.replace(BY, routed=lambda at, lot: True)
+    assert de.replaced(
+        s.lot, [first], by=by, run=lambda here, design: s, fronts=lambda x: (),
+        fronting=lambda f: contextlib.nullcontext(),
+    ) == [first]

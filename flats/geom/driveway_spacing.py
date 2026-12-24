@@ -181,6 +181,7 @@ from typing import Any, Mapping, Sequence
 import numpy as np
 import yaml
 
+from flats.geom import own_line
 from flats.geom.corridor import FRONT_REACH_FT
 from flats.geom.corner_rank import Classed
 from flats.geom.cross_alley import alley_half_width
@@ -707,6 +708,17 @@ class PrivateClass:
 
 
 @dataclass(frozen=True)
+class EitherStreet:
+    """The classes a lot fronting only those may take its driveway off as the
+    owner likes, by the code's own sentence (``corner_rank.either``;
+    :mod:`flats.ingest.either_street`, FOLLOWUPS 365)."""
+
+    classes: tuple[str, ...]
+    cite: str
+    quote: str
+
+
+@dataclass(frozen=True)
 class CornerRank:
     """The code's own sentence sending a lot of more than one street to the
     one of the lowest class (``corner_rank``), on an entry whose classes also
@@ -715,6 +727,7 @@ class CornerRank:
 
     cite: str
     quote: str
+    either: EitherStreet | None = None
 
 
 @dataclass(frozen=True)
@@ -829,6 +842,10 @@ class SpacingRules:
     #: the lowest class, where the classes this entry reads rank its streets
     #: (:mod:`flats.geom.corner_rank`); None: they rank no corner.
     corner_rank: CornerRank | None = None
+    #: The city measures between driveways on one side of the street, so a
+    #: long enough straight street line holds a drive wherever the neighbours'
+    #: are (:mod:`flats.geom.own_line`); None: a ``frontage`` class stays barred.
+    own_line: own_line.OwnLine | None = None
 
     def for_zone(self, zone: str | None) -> SpacingRules:
         """The rules as a lot of ``zone`` reads them: a ``zone_relief`` zone
@@ -914,6 +931,10 @@ class SpacingRules:
             out.append((self.across_t.quote, None, self.across_t.cite))
         if self.corner_rank is not None:
             out.append((self.corner_rank.quote, None, self.corner_rank.cite))
+            if self.corner_rank.either is not None:
+                out.append((self.corner_rank.either.quote, None, self.corner_rank.either.cite))
+        if self.own_line is not None:
+            out.extend(self.own_line.quotes())
         if self.zone_relief is not None:
             out.append((self.zone_relief.quote, None, self.zone_relief.cite))
             if self.zone_relief.across_t is not None:
@@ -1167,8 +1188,20 @@ def _parse(layer: str, raw: Mapping[str, Any]) -> SpacingRules:
         private_roads=private,
         private_class=private_class,
         across_t=across,
-        corner_rank=CornerRank(str(raw["corner_rank"]["cite"]), str(raw["corner_rank"]["quote"]))
-        if raw.get("corner_rank")
+        corner_rank=_corner_rank(raw.get("corner_rank")),
+        own_line=own_line.parse(layer, raw.get("own_line"), rules),
+    )
+
+
+def _corner_rank(raw: Mapping[str, Any] | None) -> CornerRank | None:
+    if not raw:
+        return None
+    either = raw.get("either")
+    return CornerRank(
+        str(raw["cite"]),
+        str(raw["quote"]),
+        EitherStreet(tuple(str(c) for c in either["classes"]), str(either["cite"]), str(either["quote"]))
+        if either
         else None,
     )
 
@@ -3071,6 +3104,20 @@ def read_lot(
                 chain, cls, network, cmap, rules, half_widths, industrial, signals, widths, fabric, ends,
                 needs=needs, curved=i in curved or i in around,
             )
+            if got == BLOCKED and cls in rules.frontage and i not in around:
+                proof = own_line.proved(
+                    chain, given[i], cls, classes, rules,
+                    lambda line: chain_class((line,), cmap, rules, lot),
+                    lambda run, opened, kept: _chain_reading(
+                        run, cls, network, cmap, opened, half_widths, industrial, signals, widths, fabric, ends,
+                        needs=kept, curved=i in curved,
+                    ),
+                )
+                if proof is not None:
+                    if lines_of(proof.run) != lines_of(chain):
+                        whole_of.setdefault(i, lines_of(chain))
+                    chain = chains[i] = proof.run
+                    got, needs, said = CLEAR, proof.needs, proof.said
             if i in curved:
                 said = f"street read along a curve: {said}"
             if i in around:

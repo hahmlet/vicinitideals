@@ -24,11 +24,12 @@ from __future__ import annotations
 
 import dataclasses
 import json
+import math
 from types import SimpleNamespace
 
 import pytest
 import shapely
-from shapely.geometry import box
+from shapely.geometry import Polygon, box
 
 from flats.encode.load import load_trusted
 from flats.fit.frontage import street_chains
@@ -269,6 +270,176 @@ def test_a_wall_turned_from_the_street_is_measured_at_its_far_end() -> None:
     ((_, near, far, _),) = front_max_streets(_drawn(turned, INTERIOR))
     assert near == pytest.approx(30.0, abs=0.01)
     assert far > near + 15
+
+
+HALF = {"setback_front_max_ft": 10, "setback_front_max_facade_pct": 50, "setback_front_max_streets": "every"}
+WIDE_LOT = _edges([(0, 0, 300, 0, F), (300, 0, 300, 200, S), (300, 200, 0, 200, R), (0, 200, 0, 0, S)], [0.0])
+
+
+def _pod(turn: float, near: float = 5.0, at: float = 120.0):
+    """The 80 by 36 building turned about its own middle, its nearest corner
+    ``near`` ft off the south line."""
+    ring = shapely.affinity.rotate(box(0, 0, 80, 36), turn)
+    return shapely.affinity.translate(ring, at, near - ring.bounds[1])
+
+
+def _half(building, edges=WIDE_LOT, rule=HALF):
+    s = _drawn(building, edges)
+    s.rules = rules(**rule)
+    rows = front_max_streets(s)
+    return rows, run(facts(front_max_streets=rows, front_max_tried=True), s.rules)
+
+
+@pytest.mark.parametrize("turn", [0.0, 90.0, 5.0, -5.0, 60.0, 80.0])
+def test_a_building_near_enough_along_the_wall_that_faces_the_street_passes(turn) -> None:
+    """PCC 33.130.215.C.1, half the length of the street-facing facade. Past
+    45 degrees the end wall is the one that faces it: at 60, 36 ft of it at 30
+    degrees off, half within 5 + 18 * sin 30 = 14 ft of a corner 5 ft off."""
+    rows, got = _half(_pod(turn, near=1.0))
+    assert len(rows) == 1 and rows[0][3] == 0.0
+    assert check(got, FRONT_MAX).verdict is Verdict.passes
+
+
+@pytest.mark.parametrize("turn", [20.0, 30.0, 44.0, -30.0])
+def test_a_turned_building_is_read_on_its_long_wall_not_its_near_end(turn) -> None:
+    """FOLLOWUPS 374: the end wall's middle is the nearest from 25 degrees on,
+    and half of it stands within 10 ft; the 80 ft door wall, the only one at 45
+    degrees or less from the street, does not."""
+    ((_, near, far, slack),), got = _half(_pod(turn, near=1.0))
+    assert far - near == pytest.approx(80 * math.sin(math.radians(abs(turn))), abs=0.1)
+    assert slack == 0.0
+    assert check(got, FRONT_MAX).verdict is Verdict.fails
+
+
+def test_at_45_degrees_both_walls_face_the_street_and_the_reading_decides() -> None:
+    ((_, near, far, slack),), got = _half(_pod(45.0, near=0.0))
+    assert far == pytest.approx(80 * math.sin(math.radians(45)), abs=0.1)
+    # Half the end wall: 18 * sin 45 = 12.7 ft; half the long one: 28.3 ft.
+    assert near + 0.5 * (far - near) - slack == pytest.approx(12.73, abs=0.05)
+    assert check(got, FRONT_MAX).verdict is Verdict.fails
+    _, got = _half(_pod(45.0, near=0.0), rule={**HALF, "setback_front_max_ft": 20})
+    assert check(got, FRONT_MAX) is None
+    assert "MEASURE-FRONT-MAX-STREET" in codes(got)
+
+
+def test_a_wall_past_the_end_of_one_line_is_measured_to_the_whole_street() -> None:
+    pieces = _edges(
+        [(0, 0, 120, 0, F), (120, 0, 150, 1, F), (150, 1, 300, 1, F), (300, 1, 300, 200, S), (300, 200, 0, 200, R), (0, 200, 0, 0, S)],
+        [0.0],
+    )
+    ((_, _, far, slack),), got = _half(_pod(0.0, near=9.0, at=100.0), pieces)
+    assert far <= 9.1 and slack == 0.0
+    assert check(got, FRONT_MAX).verdict is Verdict.passes
+
+
+def test_a_street_that_bends_round_the_building_is_asked_of_both_its_walls() -> None:
+    """One name, one street, turning 60 degrees at the building's east end."""
+    lines = [
+        (0, 0, 200, 0, F), (200, 0, 300, 173, F), (300, 173, 0, 173, R), (0, 173, 0, 0, S),
+    ]
+    edges = _edges(lines, [0.0])
+    edges = dataclasses.replace(
+        edges, edges=tuple(dataclasses.replace(e, street_name="OAK" if e.cls is F else None) for e in edges.edges)
+    )
+    # Along the south leg, its end wall 100 ft from the east one: the end wall
+    # looks at that leg too (30 degrees off), so the pass is a question.
+    ((_, near, far, slack),), got = _half(_pod(0.0, near=5.0, at=20.0), edges)
+    assert near == 5.0 and far > 50.0 and slack > 0.0
+    assert check(got, FRONT_MAX) is None and "MEASURE-FRONT-MAX-STREET" in codes(got)
+
+
+def _named(lines, names, bearings):
+    edges = _edges(lines, bearings)
+    return dataclasses.replace(
+        edges, edges=tuple(dataclasses.replace(e, street_name=n) for e, n in zip(edges.edges, names, strict=True))
+    )
+
+
+def test_a_jog_in_the_streets_line_does_not_face_the_buildings_end_to_it() -> None:
+    """1S2E17AA-10700: the street's line steps back 4 ft half way along it, and
+    the step is square to the building's end 60 ft off."""
+    lines = [
+        (0, 0, 200, 0, F), (200, 0, 200, 4, F), (200, 4, 300, 4, F),
+        (300, 4, 300, 200, S), (300, 200, 0, 200, R), (0, 200, 0, 0, S),
+    ]
+    edges = _named(lines, ["OAK", None, "OAK", None, None, None], [0.0])
+    ((_, near, far, slack),), got = _half(_pod(0.0, near=8.0, at=60.0), edges)
+    assert (near, far, slack) == (8.0, 8.0, 0.0)
+    assert check(got, FRONT_MAX).verdict is Verdict.passes
+
+
+R82, RAY, POW, S157 = "82ND AVE", "RAYMOND ST", "POWELL BLVD", "157TH AVE"
+#: Live GREENs whose street line steps or is cut at the corner (FOLLOWUPS 377),
+#: in feet off the drawn building's own corner: zone maximum, building, lines.
+JOGGED = {
+    "1S2E17AA-10700": (10, [(28.1, 80.0), (3.1, 80.9), (0.0, 1.0), (25.0, 0.0)], [
+        (-188.6, 171.9, 42.4, 166.1, R, None), (42.4, 166.1, 42.2, 160.3, F, R82), (42.2, 160.3, 38.6, 160.4, F, None),
+        (38.6, 160.4, 34.7, 57.0, F, R82), (34.7, 57.0, 38.2, 56.9, F, None), (38.2, 56.9, 36.8, 22.2, F, R82),
+        (36.8, 22.2, 31.3, 22.4, F, RAY), (31.3, 22.4, 30.4, -1.3, F, R82), (30.4, -1.3, 28.7, -3.6, F, None),
+        (28.7, -3.6, -195.2, 2.0, F, RAY), (-195.2, 2.0, -188.6, 171.9, R, None),
+    ]),
+    "1S2E16BC-02700": (10, [(27.8, 80.0), (2.8, 80.9), (0.0, 0.9), (25.0, 0.0)], [
+        (103.4, 51.5, 353.3, 44.6, S, None), (353.3, 44.6, 349.0, -67.1, R, None), (349.0, -67.1, 99.0, -60.2, S, None),
+        (99.0, -60.2, 100.0, -35.2, R, None), (100.0, -35.2, -10.4, -32.2, S, None), (-10.4, -32.2, -7.1, 53.2, F, R82),
+        (-7.1, 53.2, -3.6, 53.1, F, None), (-3.6, 53.1, -1.8, 104.4, F, R82), (-1.8, 104.4, 105.2, 101.4, S, None),
+        (105.2, 101.4, 103.4, 51.5, R, None),
+    ]),
+    "1S2E12DB-00700": (20, [(27.8, 79.9), (2.8, 80.8), (0.0, 0.8), (25.0, 0.0)], [
+        (99.1, 95.3, 95.7, -40.4, R, None), (95.7, -40.4, -6.9, -7.6, F, POW), (-6.9, -7.6, -19.4, 11.5, F, None),
+        (-19.4, 11.5, -17.3, 98.7, F, S157), (-17.3, 98.7, 99.1, 95.3, R, None),
+    ]),
+}
+
+
+@pytest.mark.parametrize("lot", sorted(JOGGED))
+def test_a_live_green_beside_a_jog_or_a_cut_corner_stays_within_the_maximum(lot) -> None:
+    cap, ring, lines = JOGGED[lot]
+    edges = _named([line[:5] for line in lines], [line[5] for line in lines], [0.0, 90.0])
+    _, got = _half(Polygon(ring), edges, rule={**HALF, "setback_front_max_ft": cap})
+    assert check(got, FRONT_MAX).verdict is Verdict.passes
+    assert "MEASURE-FRONT-MAX-STREET" not in codes(got)
+
+
+def test_a_corner_cut_off_two_streets_is_read_with_them() -> None:
+    """1S124DC02600: both walls stand near enough to their own streets, and
+    the 40 ft line across the corner between them is no street of its own."""
+    lines = [
+        (30, 0, 300, 0, F), (300, 0, 300, 200, S), (300, 200, 0, 200, R), (0, 200, 0, 27, F), (0, 27, 30, 0, F),
+    ]
+    edges = _named(lines, ["OAK", None, None, "ELM", None], [0.0, 90.0])
+    s = _drawn(box(8, 8, 88, 44), edges)
+    s.rules = rules(**HALF)
+    rows = front_max_streets(s)
+    assert len(rows) == 3 and all(near + 0.5 * (far - near) <= 11.0 for _, near, far, _ in rows)
+
+
+def test_an_unnamed_line_square_to_the_streets_it_joins_is_no_corner_cut() -> None:
+    """1S2E09CB-08801: 225 ft of street nobody named, between two streets 500
+    ft apart. The building's wall on it is the one read, never the wall that
+    looks at the far one."""
+    lines = [
+        (0, 0, 500, 0, F), (500, 0, 500, 225, S), (500, 225, 0, 225, F), (0, 225, 0, 0, F),
+    ]
+    edges = _named(lines, ["OAK", None, "ELM", None], [0.0, 90.0])
+    s = _drawn(box(5, 5, 85, 41), edges)
+    s.rules = rules(**HALF)
+    assert front_max_streets(s) == ((True, 184.0, 184.0, 0.0), (True, 5.0, 5.0, 5.0), (True, 5.0, 5.0, 0.0))
+
+
+def test_the_measure_is_the_same_whichever_way_the_boundary_runs() -> None:
+    back = dataclasses.replace(
+        WIDE_LOT,
+        edges=tuple(dataclasses.replace(e, x1=e.x2, y1=e.y2, x2=e.x1, y2=e.y1) for e in reversed(WIDE_LOT.edges)),
+    )
+    for turn in (0.0, 30.0, 90.0):
+        assert _half(_pod(turn), back)[0] == _half(_pod(turn))[0]
+
+
+def test_a_code_that_states_no_share_asks_the_whole_wall_and_questions_the_turn() -> None:
+    rows, got = _half(_pod(30.0, near=5.0), rule={**HALF, "setback_front_max_facade_pct": None})
+    assert rows[0][2] == pytest.approx(5 + 80 * math.sin(math.radians(30)), abs=0.1)
+    assert rows[0][3] == 0.0
+    assert check(got, FRONT_MAX) is None and "MEASURE-FRONT-MAX-STREET" in codes(got)
 
 
 def test_a_dedicated_strip_moves_the_line_measured_from() -> None:
@@ -701,6 +872,32 @@ def test_the_slide_stops_at_the_maximum_where_the_envelope_lets_it() -> None:
     slid = quadfit._front_max_flush(s, fitter)
     assert slid["building"][0][1] == pytest.approx(20.0, abs=0.1)
     assert slid["room"][0][1] == slid["building"][0][1]
+
+
+def test_a_corner_cut_off_one_street_shows_it_no_other_wall() -> None:
+    """1N2E19DD-07800: a 20 ft line folded back off the west end of Fremont
+    Street stands 43 degrees off the building's back wall, 47 ft away."""
+    lines = [(0, 0, 14, 14, F), (14, 14, 14, 200, R), (14, 200, 300, 200, R), (300, 200, 300, 0, S), (300, 0, 0, 0, F)]
+    edges = _named(lines, [None, None, None, None, "FREMONT"], [0.0])
+    s = _drawn(box(20, 8, 100, 33), edges)
+    s.rules = rules(**HALF)
+    rows = front_max_streets(s)
+    assert len(rows) == 2 and all(near + 0.5 * (far - near) <= 11.0 for _, near, far, _ in rows)
+
+
+def test_the_slide_brings_in_the_share_of_the_wall_the_code_asks_for() -> None:
+    """1S2E08AD-12200: the near corner stood within the maximum and the middle
+    of the wall just past it, so the building was never slid."""
+    s, fitter = _sliding(17.0)
+    ring = _turn([[10, 19.5], [60, 19.5], [60, 55.5], [10, 55.5], [10, 19.5]], 2.0, 10, 19.5)
+    s.drawing = {"fits": True, "building": ring, "room": ring, "lane": None}
+    assert quadfit._front_max_flush(s, fitter) is None  # no share stated: the near corner is within
+    s.rules = rules(setback_front_max_ft=20, setback_front_max_facade_pct=50)
+    ((_, near, far, _),) = front_max_streets(s)
+    assert near < 20.0 < near + 0.5 * (far - near)
+    s.drawing = quadfit._front_max_flush(s, fitter)
+    ((_, near, far, _),) = front_max_streets(s)
+    assert near + 0.5 * (far - near) == pytest.approx(20.0, abs=0.1)
 
 
 def test_the_slide_stops_at_the_envelope() -> None:

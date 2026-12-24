@@ -1,5 +1,6 @@
-"""A plan held on two or more readings of its spot at once, stood where all of
-them clear together (FOLLOWUPS 325, :mod:`flats.ingest.all_holds`).
+"""A plan held on two or more readings of its spot at once, or on one its own
+search left, stood where all of them clear together (FOLLOWUPS 325, 357,
+:mod:`flats.ingest.all_holds`).
 
 Covered: which answers are searched; that a spot is asked every hold at once;
 that a lot whose holds each clear alone, but not both on one plan, stays
@@ -11,16 +12,20 @@ from __future__ import annotations
 
 import contextlib
 import dataclasses
+from types import SimpleNamespace
 
 import pytest
 import shapely
+import shapely.affinity
 
 from flats.designs.model import Orientation
 from flats.geom import driveway_spacing as ds
 from flats.geom import lot_line_buffer, plan_clearances
+from flats.geom.edges import EdgeClass
 from flats.ingest import all_holds, court_spot, quadfit, wall_openings
 from flats.ingest import drive_elsewhere as de
 from flats.score import flags as flag_plan
+from flats.tests.test_court_end import _edge
 from flats.tests.test_drive_spot import FRONT, _box, corpus, policies  # noqa: F401
 from flats.tests.test_drive_spot import _plan as drive_spot_plan
 
@@ -74,14 +79,21 @@ def sound(monkeypatch):
 # --- which answers are searched ----------------------------------------------
 
 
-def test_only_two_or_more_readings_of_the_spot_are_searched(corpus, policies) -> None:  # noqa: F811
+def test_two_or_more_readings_of_the_spot_are_searched(corpus, policies) -> None:  # noqa: F811
     s = _plan(corpus, policies, OFF, AHEAD)
     both = _held(s, *CODES.values())
     assert all_holds.may_clear(both, both.lot, _by())
     assert not all_holds.may_clear(s, s.lot, _by())  # GREEN
-    for code in CODES.values():
+    # One alone only where this search tries what its own does not.
+    for code in (quadfit.DRIVE_SPOT, "SLOPE-GRADE", "MEASURE-FIRE-ROUTE"):
         one = _held(s, code)
         assert not all_holds.may_clear(one, one.lot, _by())
+    for code in all_holds.ONE_HELD:
+        one = _held(s, code)
+        assert all_holds.may_clear(one, one.lot, _by())
+        # Not beside a hold no spot answers.
+        more = _held(one, "PARKING-STRIP-UNCONFIRMED")
+        assert not all_holds.may_clear(more, more.lot, _by())
     # A third hold no spot answers.
     more = _held(both, "PARKING-STRIP-UNCONFIRMED")
     assert not all_holds.may_clear(more, more.lot, _by())
@@ -95,10 +107,48 @@ def test_only_two_or_more_readings_of_the_spot_are_searched(corpus, policies) ->
     assert not all_holds.may_clear(bound, bound.lot, _by())
 
 
-def test_a_through_lot_held_on_its_court_is_left_alone(corpus, policies) -> None:  # noqa: F811
+def test_a_near_miss_of_the_front_maximum_is_the_spots_to_answer(corpus, policies) -> None:  # noqa: F811
+    """1N2E18CB-04900: 21.1 ft off one street with a maximum of 20, and within
+    it on both turned three degrees. A near miss of anything else is no
+    spot's."""
+    s = _plan(corpus, policies, OFF, BEHIND)
+
+    def near(on, *checks):
+        flags = [flag_plan.Flag("MEASURE-TOLERANCE", f"@|pod|{c}", "TOLERANCE") for c in checks]
+        return dataclasses.replace(on, signed=dataclasses.replace(on.signed, flags=(*on.signed.flags, *flags)))
+
+    front = near(s, "front_setback_max_ft")
+    assert all_holds.may_clear(front, front.lot, _by())
+    # The unsigned answer's own hold, the zone nobody has signed, is no other.
+    nobody = flag_plan.Flag("RULE-UNSIGNED", "or/x|R5", "RULE_UNSIGNED")
+    front = dataclasses.replace(front, screening=dataclasses.replace(front.screening, flags=(nobody,)))
+    assert quadfit._front_max_asks_alone(front)
+    for checks in (("coverage_pct",), ("front_setback_max_ft", "coverage_pct")):
+        other = near(s, *checks)
+        assert not all_holds.may_clear(other, other.lot, _by())
+        assert not quadfit._front_max_asks_alone(other)
+
+
+def test_a_site_fact_unread_beside_the_spots_hold_is_no_bar(corpus, policies) -> None:  # noqa: F811
+    """1N2E21AA-00700: the doors' hold with a neighbour's zone unread beside
+    it. The fact alone is no spot's to answer, nor one read true on a note
+    that states no number."""
+    s = _plan(corpus, policies, OFF, BEHIND)
+
+    def fact(on, source):
+        flag = flag_plan.Flag("FACT-ABUTS-NONRESIDENTIAL-ZONE", "x|y", "FACT_UNOBSERVED", source=source)
+        return dataclasses.replace(on, signed=dataclasses.replace(on.signed, flags=(*on.signed.flags, flag)))
+
+    doors = _held(s, "ENTRANCE-DRAWN")
+    assert all_holds.may_clear(fact(doors, "unobserved"), doors.lot, _by())
+    assert not all_holds.may_clear(fact(doors, "held"), doors.lot, _by())
+    assert not all_holds.may_clear(fact(s, "unobserved"), s.lot, _by())
+
+
+def test_a_lot_of_unread_streets_held_on_its_court_is_left_alone(corpus, policies) -> None:  # noqa: F811
     for through in (True, None):
         s = _held(_plan(corpus, policies, OFF, AHEAD, through=through), *CODES.values())
-        assert not all_holds.may_clear(s, s.lot, _by())
+        assert all_holds.may_clear(s, s.lot, _by()) is (through is True)
         doors = _held(_plan(corpus, policies, OFF, through=through), quadfit.DRIVE_SPOT, "ENTRANCE-DRAWN")
         assert all_holds.may_clear(doors, doors.lot, _by())
 
@@ -109,7 +159,67 @@ def test_a_hold_no_other_search_moves_a_plan_off_is_searched_alone(corpus, polic
     assert all_holds.may_clear(s, s.lot, _by())
 
 
+def test_on_a_block_end_only_a_court_behind_the_building_from_every_street_clears(corpus, policies) -> None:  # noqa: F811
+    """FOLLOWUPS 357, 1N1E36CD  -07600's shape: streets west, south and east,
+    each a front. The building along an end street leaves its court facing the
+    other end; along the street between, the court is behind it from all."""
+    s = _plan(corpus, policies, ON, through=True)
+    edges = dataclasses.replace(s.lot.edges, edges=(
+        _edge(0, 0, 100, 0, EdgeClass.front),
+        _edge(100, 0, 100, 150, EdgeClass.front),
+        _edge(100, 150, 0, 150, EdgeClass.side),
+        _edge(0, 150, 0, 0, EdgeClass.front),
+    ))
+    s = dataclasses.replace(s, lot=dataclasses.replace(s.lot, edges=edges))
+
+    def clear(building, court):
+        return court_spot.clear_of_front_yard(dataclasses.replace(s, drawing={
+            **s.drawing, "building": _box(building), "court": _box(court),
+        }))
+
+    assert not clear(shapely.box(10, 10, 35, 90), shapely.box(38, 20, 88, 60))
+    assert clear(shapely.box(10, 10, 90, 35), shapely.box(30, 38, 66, 88))
+    # Reaching past the building toward an end street: in that one's yard.
+    assert not clear(shapely.box(10, 10, 90, 35), shapely.box(56, 38, 98, 88))
+
+
 # --- what a spot is asked ----------------------------------------------------
+
+
+def test_every_wall_facing_a_street_is_near_enough_to_it() -> None:
+    """1S2E17BA-12400: turned 45 degrees, the short end's half stands within
+    10 ft of the street and the 80 ft wall the doors are on does not."""
+    lot = SimpleNamespace(edges=SimpleNamespace(edges=(
+        _edge(-200, 0, 200, 0, EdgeClass.front), _edge(200, 0, 200, 300, EdgeClass.side),
+    )))
+    rules = {"setback_front_max_ft": 10, "setback_front_max_facade_pct": 50}
+
+    def near(turn, rules=rules, lot=lot):
+        box = shapely.affinity.rotate(shapely.box(0, 0, 80, 25), turn, origin=(0, 0))
+        box = shapely.affinity.translate(box, 0, 0.4 - box.bounds[1])
+        ring = [list(p) for p in box.exterior.coords]
+        return all_holds.walls_near(SimpleNamespace(rules=rules, lot=lot, drawing={"building": ring}))
+
+    assert near(0) and near(90)  # square to the street, either way round
+    assert near(-10)  # its long wall is the one the screen reads
+    assert not near(45) and not near(-30)
+    assert near(-60)  # past 45 degrees the long wall faces no street
+    assert near(45, rules={})  # no maximum
+    assert not near(-30, rules={"setback_front_max_ft": 10})  # the whole wall owed
+
+    # The same street in pieces, a wall running past one piece's end, and a
+    # corner's chord: read as the one street they are.
+    pieces = SimpleNamespace(edges=SimpleNamespace(edges=(
+        _edge(-200, 0, 30, 0, EdgeClass.front), _edge(30, 0, 32, 0, EdgeClass.front),
+        _edge(32, 0, 82, 0, EdgeClass.front), _edge(82, 0, 87, 3, EdgeClass.street_side),
+        _edge(87, 3, 87, 200, EdgeClass.street_side),
+    )))
+    assert near(0, lot=pieces) and not near(-30, lot=pieces)
+    # A street behind the building, nearer to it, is another street.
+    through = SimpleNamespace(edges=SimpleNamespace(edges=(
+        _edge(-200, 0, 200, 0, EdgeClass.front), _edge(-200, 62, 200, 62, EdgeClass.street_side),
+    )))
+    assert near(0, lot=through) and not near(-30, lot=through)
 
 
 def test_a_spot_is_asked_for_every_hold_at_once(corpus, policies, monkeypatch) -> None:  # noqa: F811
@@ -202,6 +312,37 @@ def test_a_plan_left_on_any_other_hold_does_not_win(corpus, policies, sound) -> 
     assert _replaced(first, lambda here, design: None) is first
 
 
+def test_the_search_is_bounded_by_work(corpus, policies, monkeypatch) -> None:  # noqa: F811
+    asked = []
+    monkeypatch.setattr(wall_openings, "stood_elsewhere", lambda *a, **k: asked.append((k["swept_max"], k["verify_max"])))
+    s = _plan(corpus, policies, OFF, AHEAD)
+    lot = dataclasses.replace(s.lot, drive_try=_by(end=lambda *a: False, every=lambda *a: False))
+    kw = dict(rules=None, policy=None, relief=None, step_deg=1.0, roads=None)
+    fitter = SimpleNamespace(turned=object)
+    assert all_holds.spot_checked(s, lot, fitter, None, **kw) is s
+    assert set(asked) == {(all_holds.SWEPT_MAX, all_holds.VERIFY_MAX)} and len(asked) == 2
+    lot.searches.sought = all_holds.SWEPT_MAX
+    assert all_holds.spot_checked(s, lot, fitter, None, **kw) is s and len(asked) == 2
+
+
+def test_a_lot_past_its_share_is_left_as_it_was(corpus, policies, sound) -> None:  # noqa: F811
+    first = _held(_plan(corpus, policies, OFF, AHEAD), *CODES.values())
+    good = _plan(corpus, policies, ON, BEHIND)
+    ran = []
+
+    def run(here, design):
+        ran.append(design)
+        here.searches.sought = all_holds.SWEPT_MAX
+        return None
+
+    assert len(all_holds.ways(first, ())) > 1
+    assert _replaced(first, run) is first and len(ran) == 1
+    # Spent before it starts: no whole screen is run at all.
+    assert _replaced(first, lambda here, design: good) is first
+    first.lot.searches.sought = 0
+    assert _replaced(first, lambda here, design: dataclasses.replace(good, lot=here, screened_on=here)) is not first
+
+
 def test_the_way_in_must_be_sound(corpus, policies, monkeypatch) -> None:  # noqa: F811
     first = _held(_plan(corpus, policies, OFF, AHEAD), *CODES.values())
     good = _plan(corpus, policies, ON, BEHIND)
@@ -225,3 +366,26 @@ def test_a_court_whose_end_misses_its_street_is_searched_every_way() -> None:
     """Its own search keeps only a court off the same side street
     (FOLLOWUPS 363: 1S2E12BA  -04500 stands clear elsewhere on the lot)."""
     assert "ACCESS-COURT-END" in all_holds.UNSEARCHED <= all_holds.SPOT_FLAGS
+
+
+def test_a_plan_on_somebody_elses_drive_is_stood_off_it_where_the_drive_was_measured(corpus, policies) -> None:  # noqa: F811
+    """1S2E03CD  -01900, 2026-12-23: held on the strip its plan was drawn on,
+    and no search asked for a spot clear of it."""
+    from flats.geom import others_way
+
+    s = _held(_plan(corpus, policies, ON, BEHIND), others_way.HOLD)
+    strip = shapely.Polygon(s.drawing["court"]).buffer(-1.0)
+    on = others_way.Reading(taken=("x",), off=strip, no_drive=strip)
+    off = others_way.Reading(taken=("x",), off=shapely.affinity.translate(strip, 5000.0), no_drive=None)
+
+    def here(reading):
+        lot = dataclasses.replace(s.lot, others_way=reading)
+        return dataclasses.replace(s, lot=lot, screened_on=lot), lot
+
+    held, lot = here(on)
+    assert all_holds.may_clear(held, lot, _by()) and not all_holds.spot_clear(held)
+    clear, _lot = here(off)
+    assert all_holds.spot_clear(clear) == all_holds.spot_clear(here(others_way.NONE)[0]) is True
+    # A way nobody measured: no spot is known to clear it.
+    unmeasured, lot = here(others_way.Reading(hold=("the private road: not measured",)))
+    assert not all_holds.may_clear(unmeasured, lot, _by())

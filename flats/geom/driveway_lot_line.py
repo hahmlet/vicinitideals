@@ -18,10 +18,12 @@ drawing happened to put it.
 from __future__ import annotations
 
 import functools
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from pathlib import Path
-from typing import Any
+from typing import Any, Sequence
 
+import numpy as np
+import shapely
 import yaml
 
 from flats.geom.edges import EdgeClass, LotEdges, bearing_delta
@@ -39,6 +41,11 @@ PARALLEL_DEG = 30.0
 MISSES = frozenset({"red", "yellow"})
 #: The lot lines a place's figures keep the lane off, by edge class.
 LINES = frozenset({"side", "rear"})
+#: The rear line only where it meets a street: a corner lot's, beside a drive
+#: off the side street (:func:`beside_the_drive`, FOLLOWUPS 387).
+REAR_AT_STREET = "rear_at_street"
+#: How near two lines' ends are read as one corner.
+CORNER_FT = 1.0
 
 
 @dataclass(frozen=True, slots=True)
@@ -49,6 +56,8 @@ class Place:
     quote: str
     #: Edge classes measured to (default side and rear lines).
     lines: frozenset[str] = LINES
+    #: Whether a rear line that meets a street is one of them too.
+    rear_at_street: bool = False
     #: What a plan short of the smaller figure is (see :data:`MISSES`).
     miss: str = "red"
 
@@ -68,10 +77,11 @@ def _figures(place: str, body: Any) -> tuple[float, ...]:
 
 
 def _place(place: str, body: Any) -> Place:
-    lines = frozenset(str(x) for x in body.get("lines") or LINES)
+    named = frozenset(str(x) for x in body.get("lines") or LINES)
+    lines = named - {REAR_AT_STREET}
     miss = str(body.get("miss") or "red")
     if not lines <= LINES or not lines:
-        raise ValueError(f"{place}: lines must be among {sorted(LINES)}")
+        raise ValueError(f"{place}: lines must be among {sorted(LINES | {REAR_AT_STREET})}")
     if miss not in MISSES:
         raise ValueError(f"{place}: miss must be one of {sorted(MISSES)}")
     return Place(
@@ -80,6 +90,7 @@ def _place(place: str, body: Any) -> Place:
         unmeasured=" ".join(str(body.get("unmeasured") or "").split()),
         quote=str(body["quote"]),
         lines=lines,
+        rear_at_street=REAR_AT_STREET in named,
         miss=miss,
     )
 
@@ -127,6 +138,46 @@ class Gap:
     reach_ft: float | None
 
 
+def beside_the_drive(
+    edges: LotEdges, place: Place, streets: Sequence[tuple[float, float, float, float]]
+) -> LotEdges:
+    """``edges`` with each rear line that meets a street read as a side line,
+    where ``place`` keeps a drive off it (:attr:`Place.rear_at_street`,
+    FOLLOWUPS 387): on a corner lot the line beside a drive off the side
+    street is the rear line, and a code that says "the property line" keeps
+    the drive off that one as well (31E12AD02400, 2.5 ft; 22E32CB01200,
+    0.2 ft; Oregon City asks 5). An interior lot's rear line meets no street,
+    and is no drive's neighbour there.
+
+    ``streets`` is every line a car may come in from. A rear line that is one
+    itself (a through lot's far end) is left as it is. A line meets a street
+    where it comes within the place's largest figure of it, so a short jog at
+    the corner hides nothing; the rear lines that carry on from it, end to
+    end, are read with it."""
+    if not place.rear_at_street or not streets:
+        return edges
+    ways = shapely.linestrings([((x1, y1), (x2, y2)) for x1, y1, x2, y2 in streets])
+    lines = {
+        i: shapely.LineString(((e.x1, e.y1), (e.x2, e.y2)))
+        for i, e in enumerate(edges.edges)
+        if e.cls is EdgeClass.rear and not e.alley
+    }
+    lines = {i: g for i, g in lines.items() if not any(w.buffer(CORNER_FT).covers(g) for w in ways)}
+    met = [i for i, g in lines.items() if shapely.distance(g, ways).min() <= place.figures_ft[-1]]
+    todo = list(met)
+    while todo:
+        at = lines[todo.pop()]
+        on = [i for i, g in lines.items() if i not in met and g.distance(at) <= CORNER_FT]
+        met += on
+        todo += on
+    if not met:
+        return edges
+    return replace(
+        edges,
+        edges=tuple(replace(e, cls=EdgeClass.side) if i in met else e for i, e in enumerate(edges.edges)),
+    )
+
+
 def _kept_off(edges: LotEdges, lines_of: frozenset[str]) -> list[tuple[Any, Any]]:
     """The lot lines a drive is kept off, ``(edge, line)``: of the classes
     ``lines_of`` names, never an alley's."""
@@ -144,6 +195,13 @@ def gap_ft(edges: LotEdges, drive: Any, lines_of: frozenset[str] = LINES) -> flo
     """How near ``drive`` comes to a lot line it is kept off, as drawn; None
     where the lot has none."""
     return min((drive.distance(line) for _, line in _kept_off(edges, lines_of)), default=None)
+
+
+def gaps_ft(edges: LotEdges, drives: Sequence[Any], lines_of: frozenset[str] = LINES) -> list[float]:
+    """:func:`gap_ft` of each of ``drives``, the lines drawn once; empty where
+    the lot has none."""
+    lines = [line for _, line in _kept_off(edges, lines_of)] if drives else []
+    return shapely.distance(np.array(drives)[:, None], np.array(lines)).min(axis=1).tolist() if lines else []
 
 
 def measure(

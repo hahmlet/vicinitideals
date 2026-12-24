@@ -33,6 +33,7 @@ cap_layout_placed`).
 from __future__ import annotations
 
 import dataclasses
+import functools
 import math
 from collections.abc import Callable, Iterator, Sequence
 from typing import Any
@@ -42,6 +43,7 @@ import shapely
 from shapely import affinity
 from shapely.geometry import MultiLineString, Polygon
 
+from flats.fit.searches import exact, kept
 from flats.geom.street_class import FRONT_ACCESS
 from flats.ingest import pdx_behind, side_drive
 from flats.score.paper import alley_fed, court_across, court_depth
@@ -107,7 +109,12 @@ class Spot:
     lane: tuple[float, float, float, float] | None = None
 
     def rings(self) -> tuple[Any, ...]:
-        """The building, the court and the lane (or None), as drawn rings."""
+        """The building, the court and the lane (or None), as drawn rings:
+        the caller's own lists."""
+        return tuple(None if ring is None else [point[:] for point in ring] for ring in self._rings)
+
+    @functools.cached_property
+    def _rings(self) -> tuple[Any, ...]:
         lane = None if self.lane is None else affinity.rotate(shapely.box(*self.lane), self.place.turn, origin=(0.0, 0.0))
         return (*map(pdx_behind._ring, self.place.shapes()), None if lane is None else pdx_behind._ring(lane))
 
@@ -212,12 +219,37 @@ def candidates(
     lines = tuple(ln for st in streets for ln in st.lines)
     if not any(math.hypot(ln[2] - ln[0], ln[3] - ln[1]) > 1.0 for ln in lines):
         return Found(whole=False)
-    named = [ln for ln in (side_drive.named_lines(s) if named is None else named) if math.hypot(ln[2] - ln[0], ln[3] - ln[1]) >= side_drive._width(s)]
+    named = tuple(ln for ln in (side_drive.named_lines(s) if named is None else named) if math.hypot(ln[2] - ln[0], ln[3] - ln[1]) >= side_drive._width(s))
+    turns = tuple(pdx_behind._bearings(s, lines))
+    # Each foundation and each way the screen is run asks for the same ones.
+    key = (
+        exact(env), exact(paving), exact(lot), tuple(map(tuple, ring)), tuple(streets), front_max_ft, named, turns,
+        tuple(found),
+    )
+    return kept(
+        s.lot, "cap layouts", key, lambda: _placements(env, paving, lot, ring, streets, front_max_ft, named, turns, found)
+    )
+
+
+def _placements(
+    env: Any,
+    paving: Any,
+    lot: Any,
+    ring: Any,
+    streets: Sequence[Street],
+    front_max_ft: float | None,
+    named: Sequence[Line],
+    turns: Sequence[float],
+    found: Sequence[Court],
+) -> Found:
+    """:func:`candidates`' placements, the building ``ring``'s size, of
+    exactly these."""
+    lines = tuple(ln for st in streets for ln in st.lines)
     (ax, ay), (bx, by), (cx, cy) = (p[:2] for p in ring[:3])
     a, b = math.hypot(bx - ax, by - ay), math.hypot(cx - bx, cy - by)
     here = Polygon(ring).centroid
     groups: list[list[Spot]] = []
-    for turn in pdx_behind._bearings(s, lines):
+    for turn in turns:
         c, n = math.cos(math.radians(-turn)), math.sin(math.radians(-turn))
         heads = _heads(named, turn)
 
@@ -336,13 +368,14 @@ def candidates(
 
 
 def plans(
-    s: Any, spots: Sequence[Spot], keep: Callable[[Any, dict[str, Any]], bool]
+    s: Any, spots: Sequence[Spot], keep: Callable[[Any, dict[str, Any]], bool], site: side_drive.Site | None = None
 ) -> Iterator[tuple[Any, dict[str, Any]]]:
     """Those of ``spots`` (:func:`candidates`) that can be drawn, ``(at,
     drawing)``: the way in proven, the caller's ``keep`` met on the drawing
-    itself, and the ground and the outdoor square the zone asks left by it."""
+    itself, and the ground and the outdoor square the zone asks left by it.
+    ``site`` as :func:`flats.ingest.side_drive.proved`'s."""
     base = {k: v for k, v in s.drawing.items() if k not in ("lane", side_drive.KEY, "tight", "court_shape")}
-    site = side_drive.Site(s)
+    site = site or side_drive.Site(s)
     need = s.rules.get("open_space_min_dimension_ft")
     for spot in spots:
         ring, court, lane = spot.rings()

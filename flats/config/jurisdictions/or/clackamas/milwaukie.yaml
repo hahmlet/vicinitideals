@@ -2749,9 +2749,9 @@ defaults:
   # The class is read off the city's TSP roadway map (street_row_milwaukie:
   # the city's own streets; D.1 sends county and ODOT streets to their own
   # standards: the county's held below, ODOT's not) and the route rows
-  # off its freight and transit maps; a street on the bicycle map keeps
-  # the widest (item 3 widens a lane "where shared lanes or bicycle
-  # boulevards are planned" and prints no full width). A street whose class
+  # off its freight and transit maps; a street on the bicycle map takes its
+  # class row plus item 3's widening, below (FOLLOWUPS 381, 2026-12-23;
+  # until then it kept the widest whatever its class). A street whose class
   # is unread, a state or joint street (a county one takes the county's
   # width, below), a lot in a downtown zone (DMU, OS: 19.708.1.C sends them
   # to the PWS downtown sections, Drawing 506A, not held) and a street line with a
@@ -2779,6 +2779,30 @@ defaults:
     url: "https://www.milwaukieoregon.gov/Documents/Departments/Engineering/Documents/2026%20PWS%20Text%20--%20Clean%20Copy,%20April%202026.pdf"
     retrieved: '2026-11-28'
     quote: "or/clackamas/milwaukie/pws.5-transportation.txt#L112-L130,L228-L230"
+  # A STREET ON THE BICYCLE MAP (FOLLOWUPS 381, read twice 2026-12-23, by two
+  # readers apart; rulings.yaml 2026-12-23-milwaukie-bicycle-street-width).
+  # The table has no bicycle row, and the TSP's four bicycle classes print no
+  # width: the street owes its own class row, whose top already holds a bike
+  # lane each side. Item 3 may add to it: "Where shared lanes or bicycle
+  # boulevards are planned, up to an additional 6 ft of travel lane width".
+  # Item 2 adds 1 ft for a travel lane next to a curb, 2 ft for the pair. It
+  # needs a street with neither parking nor bike lanes, so it should never
+  # join the full width; held on the cautious side. Each figure is held as
+  # printed, 6 and 2; the dedication adds them. Item 14's multiuse path
+  # stands in place of the bike lane and sidewalk. Item 15 lets bike lanes
+  # "vary" to reach BLTS 1 and prints no figure.
+  row_to_centerline_every_street_widened_ft:
+    value: 6
+    cite: Milwaukie PWS 5.0030 item 3, up to an additional 6 ft of travel lane width where shared lanes or bicycle boulevards are planned; it "may increase the width of an individual street element and/or full-width right-of-way dimension"
+    url: "https://www.milwaukieoregon.gov/Documents/Departments/Engineering/Documents/2026%20PWS%20Text%20--%20Clean%20Copy,%20April%202026.pdf"
+    retrieved: '2026-11-28'
+    quote: "or/clackamas/milwaukie/pws.5-transportation.txt#L132-L133,L140-L141"
+  row_to_centerline_every_street_widened_curb_ft:
+    value: 2
+    cite: Milwaukie PWS 5.0030 item 2, an additional 2 ft of travel lane width where a travel lane is located between curbs (1 ft for a lane next to one curb line); it "may increase the width of an individual street element and/or full-width right-of-way dimension"
+    url: "https://www.milwaukieoregon.gov/Documents/Departments/Engineering/Documents/2026%20PWS%20Text%20--%20Clean%20Copy,%20April%202026.pdf"
+    retrieved: '2026-11-28'
+    quote: "or/clackamas/milwaukie/pws.5-transportation.txt#L132-L133,L137-L138"
   row_to_centerline_class_by:
     value: milwaukie
     cite: Milwaukie MMC 19.708.1.D.2, streets designed according to their modal functional classifications in the TSP (TSP roadway, freight, transit and bicycle classification maps)

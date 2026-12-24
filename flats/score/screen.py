@@ -76,6 +76,7 @@ from flats.rules.fields import REQUIRED_FIELDS, SQFT_PER_ACRE
 from flats.rules.net_area import net_span
 from flats.rules.neighbour_driveways import NeighbourGap, gap_for
 from flats.rules.resolver import ALTERNATIVES, Verdict as RuleVerdict, ZoneResolution
+from flats.score import lot_inch
 from flats.score.configure import Configuration
 from flats.score.court_ban import (
     PARKING_COURT,
@@ -102,9 +103,11 @@ from flats.score.paper import (
     drive_in_side_street_yard,
     door_limit,
     door_turned,
+    drawn_door_limit,
     endwise_turned_only,
     endwise_yard_ft,
     entrance_street_named,
+    entrance_street_transit,
     entrance_unsettled,
     faces_the_street,
     home_lot_standard,
@@ -489,6 +492,11 @@ CLOSER_LOOK_DRIVE_TOUCH = "CLOSER_LOOK_DRIVE_TOUCH"
 #: (:func:`flats.ingest.quadfit.court_end_checked`, FOLLOWUPS 4(e)(iii)):
 #: the court as drawn has no way in. Never GREEN on it.
 CLOSER_LOOK_COURT_END = "CLOSER_LOOK_COURT_END"
+#: A court reached straight off the side street by a drive narrower than its
+#: aisle, and no place the drive can meet it was found from which a car gets
+#: in and out of every stall (:func:`flats.ingest.quadfit.court_mouth_checked`,
+#: FOLLOWUPS 385). Never GREEN on it.
+CLOSER_LOOK_COURT_MOUTH = "CLOSER_LOOK_COURT_MOUTH"
 #: No drive as wide as the plan's runs from the drawn parking to a street
 #: line (a street, an alley or a private road a car may come in from) over
 #: the lot, clear of the building: neither the lane run on straight nor any
@@ -498,6 +506,12 @@ CLOSER_LOOK_COURT_END = "CLOSER_LOOK_COURT_END"
 #: longer raised since Steph 2026-12-07: the miss is the failing check
 #: :data:`DRIVE_NO_STREET_CHECK` (RED); kept so a stored reason still reads.
 CLOSER_LOOK_DRIVE_NO_STREET = "CLOSER_LOOK_DRIVE_NO_STREET"
+#: A drive could be routed from the street to the drawn parking, and the
+#: drawing shows none: its lane runs to a lot line that is no street (or past
+#: the lot's corner), its court opens on none, and no drive is drawn
+#: (:func:`flats.ingest.quadfit.drive_street_checked`, FOLLOWUPS 355). Nothing
+#: charged for the route or measured it as built. Never GREEN on it.
+CLOSER_LOOK_DRIVE_UNDRAWN = "CLOSER_LOOK_DRIVE_UNDRAWN"
 #: The fit holds the parking court only as an L -- the court behind the
 #: building narrower than the building and its lane, against the lane's
 #: outer edge (:attr:`flats.fit.rectangle.Fit.court_across_ft`, FOLLOWUPS
@@ -892,6 +906,11 @@ DRIVEWAY_SPACING_UNREAD = "DRIVEWAY_SPACING_UNREAD"
 #: measured from the neighbours' driveways, which no map holds: YELLOW, never
 #: RED (:mod:`flats.ingest.state_highway`, FOLLOWUPS 343).
 STATE_HIGHWAY_DRIVEWAY = "STATE_HIGHWAY_DRIVEWAY"
+#: The drawn plan's drive opens on a street the code does not send it to: not
+#: the lot's alley, or not the street of the lowest class. YELLOW, never RED:
+#: another plan may open on the right one (:mod:`flats.ingest.busier_street`,
+#: FOLLOWUPS 366).
+DRIVE_BUSIER_STREET = "DRIVE_BUSIER_STREET"
 #: A housing authority owns the lot bare and untaxed, by the county's owner
 #: of record (flats/config/roll_red.yaml, :func:`flats.geom.roll.owner_hold`).
 #: YELLOW with a flag: not RED as other public land is, and never GREEN on
@@ -976,10 +995,19 @@ SIGHT_CORNER_UNSETTLED = "SIGHT_CORNER_UNSETTLED"
 #: lot line. The drive's place is not searched, so never RED: YELLOW with a
 #: flag.
 SIGHT_DRIVEWAY = "SIGHT_DRIVEWAY"
+#: A drive is drawn, and the line it comes in from is on no street, alley or
+#: private road the maps hold, so the clear-vision area at its mouth was not
+#: measured (FOLLOWUPS 373). YELLOW with a flag.
+SIGHT_DRIVEWAY_UNREAD = "SIGHT_DRIVEWAY_UNREAD"
 #: Portland's driveway clear zone (PBOT TRN-10.40) reaches the drawn
 #: building: a note only, the colour unchanged (rulings.yaml
 #: 2026-11-09-portland-driveway-clear-zone-note).
 SIGHT_DRIVEWAY_NOTE = "SIGHT_DRIVEWAY_NOTE"
+#: The drive's clear-vision area misses the building only with the curb where
+#: the road's recorded pavement width leaves it, no curb being mapped: a note
+#: only, the colour unchanged (:attr:`LotFacts.sight_curb_recorded`;
+#: rulings.yaml 2026-12-23-recorded-pavement-sight-coordinator-call).
+SIGHT_CURB_RECORDED = "SIGHT_CURB_RECORDED"
 #: The building stands clear of every street corner's clear-vision area but
 #: where a street meets an alley, and this city's area reaches alley corners
 #: (Hillsboro 12.50.260 B.1.a.ii, Oregon City 10.32.040: "street" includes
@@ -1019,8 +1047,10 @@ SIGHT_RULINGS = {
     SIGHT_CORNER_UNSETTLED: "2026-11-09-sight-triangle-corner-check",
     SIGHT_CORNER_ENGINEER: "2026-11-14-oregon-city-engineer-sight-area-green",
     SIGHT_DRIVEWAY: "2026-11-09-curb-position-middle-way",
+    SIGHT_DRIVEWAY_UNREAD: "2026-11-09-curb-position-middle-way",
     SIGHT_DRIVEWAY_ENGINEER: "2026-12-13-hillsboro-driveway-engineer-sight-green",
     SIGHT_DRIVEWAY_NOTE: "2026-11-09-portland-driveway-clear-zone-note",
+    SIGHT_CURB_RECORDED: "2026-12-23-recorded-pavement-sight-coordinator-call",
 }
 #: The drawn court stands closer to the line opposite the front than the rear
 #: yard the code keeps parking out of (:attr:`LotFacts.rear_court_short`).
@@ -1269,6 +1299,12 @@ FIRE_DEAD_END = "fire_dead_end"
 #: 2026-11-10-narrow-street-fire-yellow). Joins ``_checks``'s
 #: ``unmeasured``: held YELLOW, never GREEN.
 FIRE_NARROW_STREET = "fire_narrow_street"
+#: The hose misses on every reading of today's street and reaches from the
+#: truck on the street as the strip this lot gives up will widen it
+#: (:attr:`LotFacts.fire_route_widened_ft`; rulings.yaml
+#: 2026-12-23-fire-truck-on-the-widened-street, a coordinator call). Joins
+#: ``_checks``'s ``unmeasured``: held YELLOW, never GREEN.
+FIRE_WIDENED_STREET = "fire_widened_street"
 #: The hose reaches only with the engine stood on a wide road that has a
 #: second road line close beyond it -- the other carriageway of a divided
 #: highway, or a road with a frontage road beside it -- which the centre
@@ -1857,6 +1893,12 @@ class LotFacts:
     #: (:data:`ENTRANCE_STREET`). False where nothing measured the lot; the
     #: bridge sets it True where the fact went unobserved.
     through_lot: bool = False
+    #: Where the code makes the doors face the lot's transit street
+    #: (``entrance_faces_street: required_transit``): True where the lot has
+    #: one street or the city's map settles which one that is, and the doors
+    #: are held to it; False where it does not; None where nothing read it
+    #: (:func:`flats.ingest.door_transit.held_to_transit`).
+    entrance_street_read: bool | None = None
     #: The bearings of the lot's front lot lines, degrees mod 180, the ones
     #: the fit's angles are read against (:func:`flats.score.paper.door_turned`,
     #: FOLLOWUPS 153). Empty where nothing measured the lot, which leaves a
@@ -2210,6 +2252,12 @@ class LotFacts:
     #: 2026-11-19: "wide main road, I'm good with green") and
     #: FIRE-WIDE-ROAD marks it.
     fire_route_wide_ft: float | None = None
+    #: The same route with the truck on the street as the strip this lot
+    #: gives up will widen it (:mod:`flats.ingest.widened_street`, FOLLOWUPS
+    #: 380). Set only where the route misses on every reading of today's
+    #: street and this reaches: the lot is held YELLOW with
+    #: FIRE-WIDENED-STREET, never cleared on it.
+    fire_route_widened_ft: float | None = None
     #: How far the centre line of the wide road the engine stands on runs
     #: from the lot's street line, in feet (FIRE-WIDE-ROAD's note).
     fire_wide_gap_ft: float | None = None
@@ -2394,7 +2442,14 @@ class LotFacts:
     #: (:data:`SIGHT_DRIVEWAY`), or, where the city's zone is a note only,
     #: :attr:`sight_driveway_note` (:data:`SIGHT_DRIVEWAY_NOTE`).
     sight_driveway_doubt: bool = False
+    #: A drive is drawn and its mouth is on no street line known, so its
+    #: clear-vision area was not measured (:data:`SIGHT_DRIVEWAY_UNREAD`).
+    sight_driveway_unread: bool = False
     sight_driveway_note: bool = False
+    #: The drive's clear-vision area misses the building on the road's recorded
+    #: pavement width, and would reach it with the curb at the lot line
+    #: (:data:`SIGHT_CURB_RECORDED`): noted, never held.
+    sight_curb_recorded: bool = False
     #: The drive's clear-vision area, one the city engineer sizes case by
     #: case (an ``engineer_set`` driveway rule), reaches the drawn building:
     #: flagged on a GREEN, never held (:data:`SIGHT_DRIVEWAY_ENGINEER`).
@@ -3099,7 +3154,9 @@ def _checks(
                 return
             out.append(result)
             return
-        check(name, observed, threshold, is_maximum=name in _LOT_MAXIMA)
+        check(
+            name, observed, threshold, is_maximum=name in _LOT_MAXIMA, tolerance=lot_inch.allowance(name, lot)
+        )
 
     def lifted(name: str) -> bool:
         """Whether the lot-of-record relief lets this lot off ``name`` whatever
@@ -3133,7 +3190,13 @@ def _checks(
         and lot.kept_sqft < min_lot
     )
     if lot_answered and stripped_short:
-        check("min_lot_area_sqft", lot.kept_sqft, min_lot, is_maximum=False)
+        check(
+            "min_lot_area_sqft",
+            lot.kept_sqft,
+            min_lot,
+            is_maximum=False,
+            tolerance=lot_inch.allowance("min_lot_area_sqft", lot),
+        )
     elif lot_answered:
         lot_check("min_lot_area_sqft", lot.lot_sqft if before else lot.kept_sqft, min_lot)
     else:
@@ -3783,6 +3846,16 @@ def _checks(
             # never GREEN.
             unchecked.append("fire_access_ft")
             unmeasured.add(FIRE_ROAD_UNCLEAR)
+        elif (
+            lot.fire_route_tried
+            and missed
+            and lot.fire_route_widened_ft is not None
+            and lot.fire_route_widened_ft <= reach
+        ):
+            # Reached only once the street is widened by the strip this lot
+            # gives up (FOLLOWUPS 380). It is not widened yet: YELLOW.
+            unchecked.append("fire_access_ft")
+            unmeasured.add(FIRE_WIDENED_STREET)
         elif lot.fire_route_ft is not None:
             check("fire_access_ft", lot.fire_route_ft, reach, is_maximum=True)
         else:
@@ -3840,7 +3913,7 @@ def _checks(
     if (
         fit.fits
         and lot.entrance_drawn_turned
-        and door_limit(rules, design) is not None
+        and drawn_door_limit(rules, design) is not None
     ):
         unmeasured.add(ENTRANCE_DRAWN)
     # The street they face (FOLLOWUPS 153 round 2): where the code names
@@ -3850,6 +3923,21 @@ def _checks(
         fit.fits
         and entrance_street_named(rules, design)
         and (lot.corner or lot.through_lot or not lot.street_bearings)
+    ):
+        unmeasured.add(ENTRANCE_STREET)
+    # The same where the code names the transit street of the highest class
+    # (FOLLOWUPS 386): held where the city's map does not settle which one
+    # that is, or nothing read it on a lot that may have several streets.
+    if (
+        fit.fits
+        and entrance_street_transit(rules, design)
+        and lot.entrance_street_read is not True
+        and (
+            lot.entrance_street_read is False
+            or lot.corner
+            or lot.through_lot
+            or not lot.street_bearings
+        )
     ):
         unmeasured.add(ENTRANCE_STREET)
     # Which way the street runs (FOLLOWUPS 164): where the code turns on how
@@ -5709,6 +5797,8 @@ def screen(
             reasons.append(FACT_UNOBSERVED)
         if any(name in config.assumed for name in leaning):
             reasons.append(FACT_ASSUMED)
+    if any(lot_inch.short(c) for c in checks):
+        reasons.append(lot_inch.REASON)
     if lot.landlocked:
         reasons.append(NO_FRONTAGE)
     if lot.geometry is GeometryTier.irregular and not lot.geometry_lines_by:
@@ -5812,6 +5902,8 @@ def screen(
         closer = (*closer, lot.sight_corner_doubt)
     if lot.sight_driveway_doubt:
         closer = (*closer, SIGHT_DRIVEWAY)
+    if lot.sight_driveway_unread:
+        closer = (*closer, SIGHT_DRIVEWAY_UNREAD)
     if lot.sight_corner_parking:
         closer = (*closer, SIGHT_CORNER_PARKING)
 
@@ -5963,7 +6055,7 @@ def _front_max(
 
     Each street the code may hold the building to (:func:`front_max_owed`)
     is read two ways. Strictly: the facade's reach -- the nearest point,
-    plus the share of the wall facing that street the code asks to stand
+    plus the share of the walls facing that street the code asks to stand
     within the maximum (``setback_front_max_facade_pct``; absent, the whole
     wall) -- from the street line less its right-of-way strip. Leniently:
     the nearest point, plus only the share the code states (absent, none),
@@ -7147,6 +7239,7 @@ _MEASURED_FLAG: dict[str, str] = {
     FIRE_DEAD_END: "FIRE-DEAD-END",
     FIRE_NARROW_STREET: "FIRE-NARROW-STREET",
     FIRE_ROAD_UNCLEAR: "FIRE-ROAD-UNCLEAR",
+    FIRE_WIDENED_STREET: "FIRE-WIDENED-STREET",
     SITE_GRADE: "MEASURE-SITE-GRADE",
     COURT_UNDRIVEN: "MEASURE-COURT-TURNS",
     PARKING_LAYOUT: "MEASURE-PARKING-LAYOUT",
@@ -7364,6 +7457,8 @@ def _account(
         )
     if lot.sight_driveway_doubt:
         flag("SIGHT-DRIVEWAY", SIGHT_DRIVEWAY, source=lot.sight_cite or SIGHT_RULINGS[SIGHT_DRIVEWAY])
+    if lot.sight_driveway_unread:
+        flag("SIGHT-DRIVEWAY-UNREAD", SIGHT_DRIVEWAY_UNREAD, source=SIGHT_RULINGS[SIGHT_DRIVEWAY_UNREAD])
     if lot.sight_driveway_engineer:
         # Below the yellow line (Steph 2026-12-13): a flag, not a hold.
         flag(
@@ -7372,6 +7467,8 @@ def _account(
         )
     if lot.sight_driveway_note:
         flag("SIGHT-DRIVEWAY-NOTE", SIGHT_DRIVEWAY_NOTE, source=SIGHT_RULINGS[SIGHT_DRIVEWAY_NOTE])
+    if lot.sight_curb_recorded:
+        flag("SIGHT-CURB-RECORDED", SIGHT_CURB_RECORDED, source=SIGHT_RULINGS[SIGHT_CURB_RECORDED])
     if lot.sight_corner_parking:
         flag(
             "SIGHT-CORNER-PARKING", SIGHT_CORNER_PARKING,
@@ -7393,7 +7490,13 @@ def _account(
     for c in checks:
         if c.verdict is Verdict.tolerated and c.check != "fit_ft":
             span = (min(c.observed, c.threshold), max(c.observed, c.threshold))
-            flag("MEASURE-TOLERANCE", "TOLERATED", check=c.check, bounds=span)
+            inch = lot_inch.short(c)
+            flag(
+                lot_inch.SHORT_FLAG if inch else "MEASURE-TOLERANCE",
+                lot_inch.REASON if inch else "TOLERATED",
+                check=c.check,
+                bounds=span,
+            )
     if tight:
         fit_check = next(c for c in checks if c.check == "fit_ft")
         flag(
@@ -7465,6 +7568,7 @@ def _account(
         FIRE_ROAD_UNCLEAR: lot.fire_route_unclear_ft
         if lot.fire_route_unclear_ft is not None
         else lot.fire_route_ft,
+        FIRE_WIDENED_STREET: lot.fire_route_widened_ft,
     }
     why = next((k for k in held if k in unmeasured), None)
     if fire_code is not None and why is not None:
@@ -7476,6 +7580,7 @@ def _account(
                 FIRE_DEAD_END: "the long dead end driven",
                 FIRE_NARROW_STREET: "the narrow street driven",
                 FIRE_ROAD_UNCLEAR: "the engine on the road not told from a freeway",
+                FIRE_WIDENED_STREET: "the truck on the widened street",
             }[why]
             parts = []
             if on_held is not None and on_held != on_code:
@@ -7787,7 +7892,9 @@ __all__ = [
     "SIGHT_CORNER_CURB",
     "SIGHT_CORNER_UNSETTLED",
     "SIGHT_DRIVEWAY",
+    "SIGHT_DRIVEWAY_UNREAD",
     "SIGHT_DRIVEWAY_NOTE",
+    "SIGHT_CURB_RECORDED",
     "SIGHT_DRIVEWAY_ENGINEER",
     "SIGHT_CORNER_ALLEY",
     "SIGHT_CORNER_PARKING",
@@ -7831,7 +7938,9 @@ __all__ = [
     "DEDICATION_JOG_READ",
     "CLOSER_LOOK_DRIVE_TOUCH",
     "CLOSER_LOOK_COURT_END",
+    "CLOSER_LOOK_COURT_MOUTH",
     "CLOSER_LOOK_DRIVE_NO_STREET",
+    "CLOSER_LOOK_DRIVE_UNDRAWN",
     "CLOSER_LOOK_L_COURT_UNDRAWN",
     "CLOSER_LOOK_DRIVEWAY_SIDEWALK",
     "CLOSER_LOOK_DRIVEWAY_LOT_LINE",
@@ -7892,6 +8001,7 @@ __all__ = [
     "DRIVEWAY_SPACING_BLOCKED",
     "DRIVEWAY_SPACING_UNREAD",
     "STATE_HIGHWAY_DRIVEWAY",
+    "DRIVE_BUSIER_STREET",
     "HOUSING_AUTHORITY_LAND",
     "MINOR_ACCESS_HOMES_UNCOUNTED",
     "STREET_LINE_LIMITED_WAY",

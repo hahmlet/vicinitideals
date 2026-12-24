@@ -35,7 +35,8 @@ of a lot is ground nothing stands on everywhere; where the code runs a yard
 from the easement, the lot's largest yard goes with it. A place not read takes
 the easement answer, the stricter one.
 
-The homes are never assumed to share a neighbour's driveway. A private road
+The homes are never assumed to share a neighbour's driveway; a lot RED for want
+of that alone is YELLOW (:mod:`flats.ingest.shared_drive`). A private road
 is different: the right to use it is assumed (Steph 2026-12-05, rulings.yaml
 2026-12-05-private-road-right-assumed), so the lot's own drive may cross its
 strip to reach it.
@@ -308,6 +309,52 @@ def _moved(value: Any, to: Mapping[tuple[float, float], tuple[float, float]]) ->
     return out if isinstance(value, list) else tuple(out)
 
 
+def _carried(
+    lines: Any, run: list[tuple[float, float, float, float]], by: tuple[float, float]
+) -> tuple[bool, bool, Any]:
+    """Whether any of ``lines`` lies on the cut lot line (``run``, its pieces),
+    whether all do, and the lines moved ``by`` as one: rigidly, so a distance
+    measured along them stays the distance it was."""
+    from shapely.geometry import MultiLineString, Point
+
+    cut_line = MultiLineString([((x1, y1), (x2, y2)) for x1, y1, x2, y2 in run])
+
+    def on(line: Any) -> bool:
+        return all(cut_line.distance(Point(line[k], line[k + 1])) <= MATCH_FT for k in (0, 2)) and math.dist(
+            line[:2], line[2:4]
+        ) > 0
+
+    held = [on(line) for line in lines or ()]
+    dx, dy = by
+    moved = tuple((x1 + dx, y1 + dy, x2 + dx, y2 + dy) for x1, y1, x2, y2 in lines or ())
+    return any(held), all(held), moved
+
+
+def _spacing_carried(
+    each: Any, run: list[tuple[float, float, float, float]], by: tuple[float, float]
+) -> tuple[Any, ...]:
+    """The row's driveway-spacing frontages
+    (:data:`flats.geom.driveway_spacing.FrontageAt`) with each that lies on the
+    cut line moved with it. The whole frontage moves, a stretch of it read
+    alone too, its distances and its answer as they were read: a drive on the
+    new line is held to them as one on the old was. Where a part of a frontage
+    lies off the cut line it stands where it was as well, for a drive on that
+    part. A frontage off the cut line is left alone, one the cut only shortens
+    among them: its distances run from the corner the map draws."""
+    out: list[Any] = []
+    for got in each:
+        whole = got[3] if len(got) > 3 and got[3] else got[0]
+        some, every, _ = _carried(whole, run, by)
+        if not some or not every:
+            out.append(got)
+        if some:
+            new = [_carried(got[0], run, by)[2], *got[1:]]
+            if len(got) > 3 and got[3]:
+                new[3] = _carried(got[3], run, by)[2]
+            out.append(tuple(new))
+    return tuple(out)
+
+
 def cut(row: dict[str, Any], way: Way, *, area_excludes: bool) -> bool:
     """Move the row's lot line ``way.line`` to the way's inner edge, in
     place: the lot polygon and quadfit's envelope lose the strip, the line
@@ -357,8 +404,23 @@ def cut(row: dict[str, Any], way: Way, *, area_excludes: bool) -> bool:
     for key, value in list(row.items()):
         if key.endswith("_json") and isinstance(value, str) and value[:1] in "[{":
             row[key] = json.dumps(_moved(json.loads(value), to))
-        elif key == "driveway_spacing_at" and value:
-            row[key] = _moved(value, to)
+    pieces = [tuple(float(v) for v in edges[i][:4]) for i in run]
+    by = (nx * w, ny * w)
+    if row.get("driveway_spacing_at"):
+        row["driveway_spacing_at"] = _spacing_carried(row["driveway_spacing_at"], pieces, by)  # type: ignore[arg-type]
+    if row.get("driveway_spacing_sans"):
+        # The spacing of s4's readings without a doubtful street line.
+        row["driveway_spacing_sans"] = {
+            k: (*v[:2], _spacing_carried(v[2], pieces, by), *v[3:]) if v and len(v) > 2 and v[2] else v  # type: ignore[arg-type]
+            for k, v in row["driveway_spacing_sans"].items()
+        }
+    if row.get("state_highway_at"):
+        # A drive onto the new line still opens on the highway the old one lay on.
+        row["state_highway_at"] = (
+            *row["state_highway_at"],
+            *((moved[0], words) for line, words in row["state_highway_at"]
+              for some, _, moved in (_carried((line,), pieces, by),) if some),  # type: ignore[arg-type]
+        )
     row["lot_wkb"] = shapely.to_wkb(left)
     if row.get("wkb"):
         # Quadfit's envelope stood its own yard off the old line: the same
@@ -452,7 +514,12 @@ def with_ways(
                 hold.append(f"{way.words}: its lot line is not on the map any more, measure it again ({way.source}, {way.seen})")
                 continue
             strict = any(place.datum(str(edges[i][4])) == EASEMENT for i in run)
+            shut = None
             if strict:
+                if way.kind == NEIGHBOUR_DRIVE and any(str(edges[i][4]) == STREET_CLASS for i in run):
+                    # The neighbour's driveway runs between the lot and its
+                    # street: a drive onto the new line opens on it.
+                    shut = lot.intersection(band(way.line, lot, way.depth_ft or 0.0)).buffer(MATCH_FT)  # type: ignore[arg-type]
                 if not cut(row, way, area_excludes=place.area_excludes):
                     hold.append(f"{way.words}: it takes the whole lot as measured ({way.source}, {way.seen})")
                     continue
@@ -461,7 +528,7 @@ def with_ways(
                 if place.area_excludes and row.get("area_sqft"):
                     row["area_sqft"] = max(0.0, float(row["area_sqft"]) - strip.area)
                 off.append(strip)
-            taken.append(_mark(way, None if strict else off[-1]))
+            taken.append(_mark(way, None if strict else off[-1], shut))
         if hold or taken:
             row[ROW_KEY] = json.dumps({"hold": hold, "taken": taken})
         if off:
@@ -482,15 +549,17 @@ def _through(row: Mapping[str, Any], lot: Any, way: Way, place: Place) -> Any:
     return LineString(way.path).buffer(half, cap_style="square", join_style="mitre").intersection(lot)  # type: ignore[arg-type]
 
 
-def _mark(way: Way, strip: Any) -> dict[str, Any]:
+def _mark(way: Way, strip: Any, shut: Any = None) -> dict[str, Any]:
     """One strip taken off, as the row carries it; ``strip`` None where the
-    lot line moved instead."""
+    lot line moved instead, ``shut`` then the ground beyond the moved line
+    where the lot's own drive would open on a neighbour's driveway."""
     import shapely
 
     return {
         "words": f"{way.words}, {way.size} ({way.source}, {way.seen})",
         "crossable": way.kind == PRIVATE_ROAD,
         "wkb": None if strip is None else shapely.to_wkb(strip, hex=True),
+        **({} if shut is None else {"shut": shapely.to_wkb(shut, hex=True)}),
     }
 
 
@@ -506,7 +575,8 @@ class Reading:
     #: every strip moved its line.
     off: Any = None
     #: The part of :attr:`off` the lot's own drive may not cross either: a
-    #: neighbour's driveway, never a private road.
+    #: neighbour's driveway, never a private road. Beside it, on a lot whose
+    #: street line moved off one, the driveway just past the new line.
     no_drive: Any = None
 
 
@@ -522,6 +592,7 @@ def of_row(row: Mapping[str, Any]) -> Reading:
     got = json.loads(raw)
     strips = [(t, shapely.from_wkb(t["wkb"])) for t in got["taken"] if t.get("wkb")]
     shut = [g for t, g in strips if not t["crossable"]]
+    shut += [shapely.from_wkb(t["shut"]) for t in got["taken"] if t.get("shut")]
     return Reading(
         hold=tuple(got["hold"]),
         taken=tuple(t["words"] for t in got["taken"]),
@@ -551,7 +622,7 @@ def checked(s: Any, reading: Reading, drives: Callable[[], Iterable[Any]]) -> An
         # Shut on something else: the lot stays as it is.
         return s
     why = list(reading.hold)
-    if reading.off is not None and Triage.green.value in shown:
+    if (reading.off is not None or reading.no_drive is not None) and Triage.green.value in shown:
         why += _standing(s.drawing, reading, drives)
     flags: list[flag_plan.Flag] = []
     if why:
@@ -575,6 +646,12 @@ def checked(s: Any, reading: Reading, drives: Callable[[], Iterable[Any]]) -> An
         return dataclasses.replace(x, triage=triage, reasons=reasons, flags=(*x.flags, *new))
 
     return dataclasses.replace(s, screening=ask(s.screening), signed=ask(s.signed))
+
+
+def stands_on(plan: Mapping[str, Any] | None, reading: Reading) -> bool:
+    """Whether the building, lane or court ``plan`` draws stands on a strip
+    measured on this lot; what drives to it is :func:`checked`'s to read."""
+    return reading.off is not None and bool(_standing(plan, reading, lambda: ()))
 
 
 def _standing(plan: Mapping[str, Any] | None, reading: Reading, drives: Callable[[], Iterable[Any]]) -> list[str]:

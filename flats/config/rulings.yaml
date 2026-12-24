@@ -11335,11 +11335,15 @@
     clear) and others_ways_likely.csv the ones only the maps suspect.
     OTHERS-WAY-UNMEASURED (severity 5) holds a would-be GREEN; OTHERS-WAY-TAKEN
     (severity 1) is the note. Never RED on the hold alone; a strip taken off can
-    leave too little lot, which is RED like any other miss.
+    leave too little lot, which is RED like any other miss. But a lot RED only
+    because its homes may not drive on the neighbour's driveway is YELLOW until
+    Steph answers C17 (LOT-READING-UNSETTLED; coordinator call 2026-12-23, lane
+    falls-fix-29), and is never GREEN on it.
   source: coordinator call 2026-12-23 (lane drive-on-lot-336, FOLLOWUPS 336)
   encoded_in:
     - flats/geom/others_way.py
     - flats/ingest/quadfit.py
+    - flats/ingest/shared_drive.py
     - flats/config/others_ways.csv
     - flats/config/others_ways_likely.csv
     - flats/config/others_ways.yaml
@@ -11416,6 +11420,44 @@
     - flats/config/any_front_width.yaml
     - flats/ingest/quadfit.py
 
+- id: 2026-12-23-recorded-pavement-sight-coordinator-call
+  kind: ruling
+  date: 2026-12-23
+  scope: {}
+  question: >-
+    A drive's clear-vision area is measured from the curb or the edge of the
+    pavement, no curb is drawn on the maps, and the road's owner records how
+    wide its pavement is. Is the edge read at the lot line, the worst it can
+    be, or where the recorded width leaves it?
+  ruling: >-
+    COORDINATOR CALL 2026-12-23, not a Steph ruling; Steph may overrule. Where
+    the recorded width leaves it, taken on the cautious side: half the width
+    plus 5 ft off the centreline nearer the lot. It carries Steph's "a real
+    curb layer replaces the assumption where it exists"
+    (2026-11-09-curb-position-middle-way) and his "Trust the record" on a
+    recorded paved width (2026-11-11-narrow-street-recorded-paving-trusted) to
+    the drive's clear-vision area. A street with no recorded width is NOT
+    estimated from its right-of-way: that stays the middle way's YELLOW.
+    Every lot cleared this way carries a plain note, "curb placed from the
+    county's recorded road width; confirm on site" (SIGHT-CURB-RECORDED), that
+    colours nothing. A section whose width is missing or zero, cannot hold the
+    lanes recorded beside it (under 9 ft a lane, 63 lines), or is older than a
+    known widening is not used. NOT CHECKED: the county's layer dates no width
+    and no list of widenings is held, so none was left out for a widening.
+    THE 5 FT was measured in PORTLAND, not Washington County: at 18,537
+    Portland points with both a drawn curb and a recorded width, the width
+    puts the curb no more than 5.1 ft too far from the lot at 97 in 100. That
+    is not proof for the county's record, which is why the note is carried.
+  effect: >-
+    flats/geom/pavement.py reads the widths (Washington County's own roads,
+    flats/config/areas/or/washington/pavement-width.geojson, and the scan's
+    snapshot); flats/ingest/quadfit.py drive_sight asks it. The corner's
+    clear-vision area is not touched and keeps the curb at the lot line.
+  source: lane driveway-sight-373 (FOLLOWUPS 373) on the coordinator's brief of 2026-12-23; the coordinator's call the same day, with these conditions
+  encoded_in:
+    - flats/geom/pavement.py
+    - flats/ingest/quadfit.py
+    - flats/score/screen.py
 - id: 2026-12-23-held-plan-kept-yellow-coordinator-call
   kind: ruling
   date: 2026-12-23
@@ -11767,3 +11809,370 @@
     in flats/config/side_yard_silent.yaml. FOLLOWUPS 362.
   source: coordinator 2026-12-23 (lane side-yard-only-362, FOLLOWUPS 362), reading 2026-11-05-side-yard-parking-silent-codes
   encoded_in: [flats/ingest/each_reading.py, flats/config/side_yard_silent.yaml]
+
+- id: 2026-12-23-long-street-line-holds-a-drive
+  kind: ruling
+  date: 2026-12-23
+  scope:
+    county: clackamas
+  question: >-
+    A busy street is barred whole because the city keeps driveways a set
+    distance apart and nobody has mapped the neighbours' driveways. Where the
+    lot's own street line is longer than twice that distance plus the drive, may
+    a drive in the middle of it stand, since no neighbour's driveway can be
+    nearer than the end of the line?
+  ruling: >-
+    COORDINATOR CALL 2026-12-23, not a Steph ruling; Steph may overrule. Yes,
+    where the city's own text measures between driveways on the same side of the
+    street: West Linn (CDC 48.060 D, and its Public Works standards 5.0070 F.4)
+    and Gladstone (Public Works standards 5.0070 D.3). West Linn's
+    transportation plan prints larger distances without saying which side; they
+    are kept as the figure and read on the same side, the way both of the city's
+    other texts measure. One straight street line at a time, never a corner's two
+    added together. The two driveways' sloped wings are added at each end, since
+    both cities measure wing to wing. The drive as drawn must stand in the proven
+    middle stretch, keep the city's distance from every street corner, and be on
+    the lot's street of the lowest class. On a collector or an arterial, where a
+    drive must also stand beyond the cars waiting at a corner and no length is
+    printed, 150 ft is kept from any corner, across the street too. A county road
+    and a state highway keep their own rules. Held as before: West Linn's
+    arterials (48.030 A); Forest Grove, whose arterials take no new home's
+    driveway (17.8.120 A) and whose collectors gain nothing; every place that
+    counts driveways across the street (Clackamas County, Washington County,
+    Canby, Sherwood, Multnomah County); and every place whose text does not say
+    (Cornelius, Beaverton, Milwaukie, Hillsboro, Happy Valley, Tualatin,
+    Wilsonville, Estacada, Sandy, Molalla, Tigard, Troutdale).
+  effect: >-
+    A barred frontage of such a lot reads clear on that stretch alone
+    (driveway_spacing_at), so a plan whose drive stands elsewhere is YELLOW on
+    the spacing. Toward GREEN only; no code number changes.
+  source: coordinator call 2026-12-23 (lane spacing-long-line-368, FOLLOWUPS 368)
+  encoded_in:
+    - flats/geom/own_line.py
+    - flats/geom/driveway_spacing.py
+    - flats/config/driveway_spacing.yaml
+
+- id: 2026-12-23-drawn-drive-on-the-allowed-street
+  kind: ruling
+  date: 2026-12-23
+  scope: {}
+  question: >-
+    A code sends a lot's driveway to its alley, or to the street of the lowest
+    class. The plan is charged for a drive there, but the plan as finally
+    drawn opens its drive on a busier street. Is the lot GREEN?
+  ruling: >-
+    COORDINATOR CALL 2026-12-23, not a Steph ruling; Steph may overrule. No:
+    YELLOW. The drive that counts is the one drawn. It is refused only on
+    classes the lot's own streets read, or where the code sends the lot to its
+    alley; a street of no class keeps its own rule
+    (2026-10-09-unranked-corner-yellow). Never RED on this: another layout may
+    open on the right street, and one is looked for
+    (2026-11-03-green-plan-beats-yellow-preferred).
+  effect: >-
+    Reason DRIVE_BUSIER_STREET, flag ACCESS-DRIVE-BUSIER-STREET. The search
+    for a plan whose drive stands (flats.ingest.drive_elsewhere) runs on it.
+  source: coordinator call 2026-12-23 (lane street-side-366, FOLLOWUPS 366)
+  encoded_in:
+    - flats/ingest/busier_street.py
+    - flats/ingest/quadfit.py
+    - flats/ingest/drive_elsewhere.py
+
+- id: 2026-12-23-milwaukie-bicycle-street-width
+  kind: ruling
+  date: 2026-12-23
+  scope: {county: clackamas, city: milwaukie}
+  question: >-
+    Milwaukie sets how wide each street must be from its class (Public Works
+    Standards 5.0030: local and neighborhood up to 68 ft, collector 74,
+    arterial 89). A street on the city's bicycle map has no width of its own,
+    and we cut every lot on one back to 89 ft. How wide is it?
+  ruling: >-
+    COORDINATOR CALL 2026-12-23, not a Steph ruling; Steph may overrule. Its
+    class's own width plus 8 ft: note 3's "up to an additional 6 ft" where
+    shared lanes or bicycle boulevards are planned, and note 2's 1 ft for each
+    lane next to a curb. Two readers read the table apart and both found 89
+    wrong; one adds 6 and one 8, and the wider is held. GREEN needs the wider.
+    The narrowest is the class row's printed bottom with nothing added
+    ("up to"), read as 2026-12-04-road-width-range says; and a lot RED at both
+    ends is read once more at the row's own top, since that ruling's "fits
+    only somewhere in between" is YELLOW.
+  effect: >-
+    milwaukie.yaml row_to_centerline_every_street_widened_ft 6 and
+    row_to_centerline_every_street_widened_curb_ft 2, added: local and
+    neighborhood 76 ft, collector 82, arterial, truck and transit routes 97. A
+    line the bicycle map cannot be read on keeps 89 or takes that, whichever
+    is wider. Downtown's stand-in 89 and the county roads' 122 are unchanged.
+  source: coordinator call 2026-12-23 (lane milwaukie-bicycle-streets-381, FOLLOWUPS 381)
+  encoded_in:
+    - flats/config/jurisdictions/or/clackamas/milwaukie.yaml
+    - flats/geom/dedication.py
+    - flats/ingest/quadfit.py
+
+- id: 2026-12-23-lot-short-by-an-inch-yellow
+  kind: ruling
+  date: 2026-12-23
+  scope: {}
+  question: >-
+    A lot measures a hair under the least width, depth or street frontage the
+    code asks, on the county map: 89.98 ft where 90 is asked (Gresham
+    1N3E31BC  -04900). Or a hair under the least area. Is it RED?
+  ruling: >-
+    COORDINATOR CALL 2026-12-23, not a Steph ruling; Steph may overrule. No:
+    YELLOW, "have it surveyed", where the miss is an inch or less, by analogy
+    to 2026-12-14-steps-inch-not-a-failure ("no, missing by about an inch is
+    not a failure", said of outside steps). The map cannot show an inch, so
+    the lot has not been shown to miss; it has not been shown to pass either,
+    so it is never GREEN on this. The same holds of the lot's area, short by
+    no more than one inch times the lot's longest side. This extends Steph's
+    ruling from outside steps to the lot's own measures. Past that the lot
+    stays RED, and so does a lot that misses anything else.
+  effect: >-
+    One inch (1/12 ft) on min_lot_width_ft, min_average_lot_width_ft,
+    min_lot_depth_ft and min_frontage_ft, all lengths between the lot's own
+    lines on the same county map. Reason LOT_SHORT_BY_AN_INCH, flag
+    LOT-SHORT-BY-AN-INCH. Frontage is measured to a tenth of a foot, so 0.1 ft
+    short stays RED. On min_lot_sqft the line is 1/12 ft times the longest of
+    the lot's width, its depth and each street line alone (about 8 sq ft on a
+    100 ft lot): West Linn 31E03AA03009, 9,999.94 of 10,000 sq ft, is a
+    question; Oregon City 32E06CD00113, 23 sq ft short, is RED. A lot with no
+    side measured has no allowance. A lot of record's relief is asked first
+    and lets a short lot off whole, as before.
+  source: coordinator call 2026-12-23 (lane width-short-by-an-inch-384, FOLLOWUPS 384)
+  encoded_in:
+    - flats/score/lot_inch.py
+    - flats/score/screen.py
+    - flats/config/flags.yaml
+
+- id: 2026-12-23-drive-beside-a-corner-lots-rear-line
+  kind: ruling
+  date: 2026-12-23
+  scope: {}
+  question: >-
+    Oregon City, Gladstone and West Linn keep a driveway (or its curb cut) a
+    few feet off "the property line". On a corner lot whose driveway uses the
+    side street, the lot line beside it is the rear line. Does that one count?
+  ruling: >-
+    COORDINATOR CALL 2026-12-23, not a Steph ruling; Steph may overrule. Yes.
+    The three codes say "the property line", not "the side property line", so
+    the rear line counts where it meets a street. Another spot for the plan is
+    looked for first; one that still misses is YELLOW, never RED, because each
+    code lets a shared driveway off. Milwaukie says "the side property line"
+    and keeps to side lines.
+  effect: >-
+    flats/config/driveway_lot_line.yaml `lines: [side, rear_at_street]` for the
+    three: 5 ft in Oregon City, 8 or 11 ft in Gladstone (5 ft plus the drawn
+    wing), 10 ft in West Linn (5 ft plus the drawn wing). An interior lot's
+    rear line meets no street and is still not measured.
+  source: coordinator call 2026-12-23 (lane rear-line-drive-387, FOLLOWUPS 387)
+  encoded_in:
+    - flats/config/driveway_lot_line.yaml
+    - flats/geom/driveway_lot_line.py
+    - flats/ingest/quadfit.py
+
+- id: 2026-12-23-estacada-parking-curb
+  kind: ruling
+  date: 2026-12-23
+  scope:
+    county: clackamas
+    city: estacada
+  question: >-
+    Estacada wants the curb around a group of more than four parking spaces
+    4.5 ft back from the property line (EMC 16.76.010 item 9). Does the pod owe
+    it, and what is a lot that has no room for it?
+  ruling: >-
+    COORDINATOR CALL 2026-12-23, not a Steph ruling; Steph may overrule. It is
+    owed: Estacada asks 1.5 spaces a home, so the pod parks six there, not
+    four. The 4.5 ft is kept off every lot line, the street lines included. A
+    plan that fits only without it is YELLOW, never RED, as with Beaverton's
+    same curb (2026-12-10-beaverton-parking-curb-owed).
+  effect: >-
+    estacada.yaml parking_lot_line_buffer_ft 4.5 in every zone (the drive may
+    still run beside the line), and C-1's parking_street_setback_ft 4.5 (it was
+    0; the other zones' street yards are already deeper).
+  source: coordinator call 2026-12-23 (lane rear-line-drive-387, FOLLOWUPS 387)
+  encoded_in: [flats/config/jurisdictions/or/clackamas/estacada.yaml]
+
+- id: 2026-12-23-zero-value-old-block-yellow
+  kind: ruling
+  date: 2026-12-23
+  scope: {}
+  question: >-
+    Steph screens a $0 parcel with a street address because new lots the
+    county has not valued yet look like that
+    (2026-10-09-zero-value-with-address-screened). A neighbourhood's pool,
+    clubhouse or green has a $0 roll and an address too, and two showed GREEN.
+    What colour is such a lot where nothing around it is new?
+  ruling: >-
+    COORDINATOR CALL 2026-12-23, not a Steph ruling; Steph may overrule.
+    YELLOW, "may be the neighbourhood's common land", unless the block is
+    newly built, by the test Steph set for $0 lots with no address
+    (2026-10-09-zero-value-near-new-houses-screened). Missing evidence is
+    YELLOW too. A $0 lot the state values instead of the county (a utility's
+    or a railroad's land) is YELLOW wherever it stands. Once the owner of
+    record and the aerial are read the lot is settled by name: common land is
+    RED (2026-10-09-tracts-and-zero-value-red), a power substation is RED
+    (2026-10-06-institutional-land-red), a private lot is screened as usual.
+  effect: >-
+    MAY_BE_COMMON_LAND (flag LOT-MAY-BE-COMMON-LAND, severity 8) at the
+    assign step, on every measured lot that is not RED, so no re-scan is
+    needed. Read by name 2026-12-23: eight common areas and four substations
+    RED, three private lots screened. Six telephone company buildings are
+    held YELLOW: Steph's list of institutional land does not name them.
+  source: coordinator call 2026-12-23 (lane zero-roll-389, FOLLOWUPS 389)
+  encoded_in:
+    - flats/config/roll_red.yaml
+    - flats/geom/roll.py
+    - flats/ingest/assign.py
+    - flats/ingest/holds.py
+    - flats/config/flags.yaml
+
+- id: 2026-12-23-portland-doors-public-and-transit-street
+  kind: ruling
+  date: 2026-12-23
+  scope:
+    county: multnomah
+    city: portland
+  question: >-
+    Which street must the front doors face on a Portland lot with more than
+    one, where one of them is a private street or drive, or where the zone is
+    multi-dwelling?
+  ruling: >-
+    COORDINATOR CALL 2026-12-23, not a Steph ruling: the code's own words are
+    followed. Where a public street also touches the lot the doors face the
+    public one (PCC 33.110.230.B.3, 33.120.231.B.3, 33.130.250.B.2,
+    33.140.265.D.2.c). In the multi-dwelling zones the doors of a lot on
+    several public streets face the transit street of the highest class; with
+    none, or all of one class, either (33.120.231.B.3). Where only the private
+    drive touches the lot, 2026-11-28-private-drive-is-the-street-for-doors
+    stands. The drive stays a street for the setbacks, the corner and the car.
+  effect: >-
+    portland.yaml and multnomah/_unincorporated.yaml private_drives doors
+    false; entrance_faces_street required_transit in RM1 to RM4 and RX (CI1
+    takes RM1's). The class is read off the city's transit street map
+    (flats/ingest/door_transit.py); where the map does not settle which street
+    ranks highest the lot is YELLOW on ENTRANCE-STREET, never GREEN. A flag
+    lot is exempt, as the section says. The six steps are measured at the face
+    the doors stand on.
+  source: coordinator call 2026-12-23 (lane pdx-doors-386, FOLLOWUPS 386)
+  encoded_in:
+    - flats/config/jurisdictions/or/multnomah/portland.yaml
+    - flats/config/jurisdictions/or/multnomah/_unincorporated.yaml
+    - flats/ingest/door_transit.py
+    - flats/ingest/quadfit.py
+    - flats/score/screen.py
+
+- id: 2026-12-23-fire-truck-on-the-widened-street
+  kind: ruling
+  date: 2026-12-23
+  scope: {}
+  question: >-
+    Where a code makes a lot give up a strip to widen its street, the building
+    stands behind the new line, but the fire hose was still measured from the
+    truck on today's narrow street. A lot can be RED on nothing else. Where
+    does the truck stand?
+  ruling: >-
+    COORDINATOR CALL 2026-12-23, not a Steph ruling; Steph may overrule. On
+    today's street, for any answer of GREEN: the street is not widened yet.
+    Where the hose is too short from today's street and long enough from the
+    widened one, the lot is YELLOW, never GREEN and no longer RED. The widened
+    street is today's with its curb moved in by the strip, no more: no
+    sidewalk, planting or curb width is assumed, and the hose never starts past
+    today's lot line. It is asked only where the street's half width is
+    measured, the road is public and the truck can stand on it today; the long
+    dead end and the narrow street stay held as they were
+    (2026-12-05-fire-dead-end-held, 2026-12-07-fire-dead-end-held-again). A
+    code that keeps one distance off every street alike (West Linn CDC 38.030
+    C, or/clackamas/west-linn/38.yards.txt#L27) widens no street and is not
+    asked.
+  effect: >-
+    Flag FIRE-WIDENED-STREET. Asked after the whole screen, of a lot RED on the
+    hose alone, so no GREEN or YELLOW lot can move. Codes that write the strip
+    as an added yard (Sherwood, King City, Milwaukie, Tigard) are read the same
+    way as those that take the land, as the lot's area already is.
+  source: coordinator call 2026-12-23 (lane truck-on-widened-street-380, FOLLOWUPS 380)
+  encoded_in:
+    - flats/ingest/widened_street.py
+    - flats/ingest/quadfit.py
+    - flats/score/screen.py
+
+- id: 2026-12-23-doors-face-a-street-across-their-own-yard
+  kind: ruling
+  date: 2026-12-23
+  scope: {}
+  question: >-
+    Where a code makes the main entrance face the street, how far from the
+    street may the wall carrying the doors stand? The screen allowed the door
+    wall 20 ft more than the building's nearest reach to a street
+    (DOOR_STREET_REACH_FT), a figure of our own of 2026-11-08, so a corner
+    building end-on to one street with its doors looking across its own yard at
+    the other was held YELLOW (12E29CC10100, doors 43 ft off Linwood Ave).
+  ruling: >-
+    COORDINATOR CALL, not a Steph ruling; Steph may overrule. No code read
+    prints a distance from the street for a home's main entrance: the entrance
+    sections of Portland (33.110.230, 33.130.250, 33.140.265), Washington
+    County (430-84), Clackamas County (845.02), Beaverton (60.05.60.2 S1),
+    Hillsboro, Oregon City, Forest Grove, Milwaukie, Troutdale, Wilsonville and
+    Sherwood test the door by its place on the longest street-facing wall and
+    by an angle of up to 45 degrees, and Portland defines a street-facing
+    facade by the angle alone (33.910.030). There the doors face the street at
+    whatever distance, where the front wall as drawn, the one the doors and
+    their steps stand on, is within the printed angle of a public street; that
+    street lies straight out in front of at least 20 ft of it (the figure of
+    2026-12-12-bent-frontage-is-one-street, a judgement); and the ground
+    between is the lot's own with no parking court or drive drawn on it. The 20
+    ft reach stays wherever the code names which street the doors face
+    (Portland's multi-dwelling zones, the transit street; Gresham, the front
+    lot line; Beaverton and Milwaukie downtown), says the facade is adjacent to
+    the street (Fairview), or prints no angle. Doors to a side yard stay
+    YELLOW (2026-11-10-side-door-fit-yellow).
+  effect: >-
+    A lot whose finished answer is YELLOW with ENTRANCE-DRAWN among its holds
+    is screened once more, whole, with such a wall counted as facing the
+    street, and that answer kept where its colour is the better or the doors'
+    hold is gone and no hold is new. A lot not held on its doors is not read
+    again, so none can go from GREEN on this reading.
+  source: coordinator call 2026-12-23 (lane door-reach-367, FOLLOWUPS 367)
+  encoded_in:
+    - flats/geom/door_far.py
+    - flats/config/door_street.yaml
+    - flats/ingest/far_doors.py
+    - flats/ingest/quadfit.py
+
+- id: 2026-12-23-a-door-wall-has-20-ft-of-street-ahead-of-it
+  kind: ruling
+  date: 2026-12-23
+  scope: {}
+  question: >-
+    Does a building's door wall face a street it is only turned the same way
+    as? The drawn-door check passed a wall within 20 ft of the building's
+    nearest reach to any street line within the code's angle, wherever that
+    line lay: on GREEN lots read for release 29 a short frontage beside the
+    building's end or behind it passed for a wall that looks at the neighbour
+    (1S1E07DD-01600, 1S2E09DD-08600, 1N2E27AA-09100, 1S2E02DA-07400,
+    1S3E06DB-08900, 1S2E22BC-01400, 1S204AB01400, 1S106AC12300).
+  ruling: >-
+    COORDINATOR CALL, not a Steph ruling; Steph may overrule. No. Portland's
+    33.110.230.C lets each main entrance "Face the street" or stand at up to 45
+    degrees from it, and a wall with no street in front of it does neither. A
+    wall faces a street, near or far, where at least 20 ft of the wall has
+    street line within the code's angle straight out in front of it, between
+    the lines square to the wall at its two ends. The 20 ft is measured along
+    the wall, on a bent frontage too: a street running off at 45 degrees is
+    longer than the wall it stands before (Hillsboro 1S204BA00103, 23 ft of
+    39th Ave ahead of 16 ft of wall). Pieces of a street that run on into
+    each other, as where it rounds a corner, are one street. The 20 ft
+    is the figure of 2026-12-12-bent-frontage-is-one-street, a judgement: about
+    one home's width of the four, no code prints it. A lot whose whole frontage
+    is shorter than that is held YELLOW. Read whichever long wall has the
+    street: which of the two carries the doors is not settled here.
+  effect: >-
+    A drawing with less than 20 ft of street straight ahead of either long wall
+    takes the ENTRANCE-DRAWN hold (YELLOW) where the zone's code requires the
+    main entrance to face the street, and another spot is looked for first. A
+    row of townhouse lots, kept along its front already, is asked the same at
+    any distance. This can take a lot from GREEN; it opens none.
+  source: coordinator call 2026-12-23 (lane door-reach-367, FOLLOWUPS 367; rel29.G1 to G4 reads)
+  encoded_in:
+    - flats/geom/door_far.py
+    - flats/ingest/quadfit.py
+    - flats/score/paper.py
