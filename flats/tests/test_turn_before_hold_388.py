@@ -1,7 +1,7 @@
 """A building is turned round before its lot is held on its drive, and a RED
-that only one way round, or only a lane, gives is asked once more (FOLLOWUPS
-388, :func:`flats.ingest.all_holds.held_turned`, :data:`flats.ingest.all_holds.
-COURT_OPENED`).
+that only a lane beside the building gives is asked once more (FOLLOWUPS
+388, :func:`flats.ingest.all_holds.held_turned`,
+:data:`flats.ingest.all_holds.COURT_OPENED`).
 
 The real lots are the scan's own rows (``fixtures/turned_real_lots.json``),
 screened with no truck roads and no elevations held: 12E32BB00400 (Clackamas
@@ -78,7 +78,7 @@ def test_a_lot_held_on_its_drive_end_on_is_green_broadside(rules, monkeypatch, t
     s = _screen(tlid, rules)
     assert s.signed.colour is Colour.green and s.fit.orientation is WIDE and not s.signed.binds
     facts = s.foundation[all_holds.TURNED_KEY]
-    assert facts["way"] == WIDE.value and hold in facts["first_held"] and facts["first_missed"] == []
+    assert facts["way"] == WIDE.value and hold in facts["first_held"]
     assert orientation_held() is None
     monkeypatch.setattr(all_holds, "held_turned", lambda lot, designs, got, **k: got)
     was = _screen(tlid, rules)
@@ -142,14 +142,6 @@ def test_only_a_lot_held_on_where_its_plan_stands_is_turned(plan) -> None:
     assert ask(_missing(_held(plan, "ACCESS-DRIVE-UNDRAWN"), "foundation_stair_room")) is None
 
 
-def test_a_red_is_turned_only_where_the_spot_decides_it(plan) -> None:
-    ask = all_holds.worth_turning_red
-    assert ask(plan, plan.design) is None
-    assert ask(_missing(plan, "foundation_stair_room", "fire_access_ft"), plan.design) is WIDE
-    for check in ("fit_ft", "min_lot_area_sqft", "far"):
-        assert ask(_missing(plan, "foundation_stair_room", check), plan.design) is None
-
-
 # --- what is taken ------------------------------------------------------------------
 
 
@@ -202,21 +194,9 @@ def test_the_whole_screen_is_spared_where_the_first_pass_turned_is_red(plan, cle
     # Already screened one way round alone: never turned inside a turn.
     with only_orientation(DEEP):
         assert _turn(first, alt) == (first, [])
-    assert _turn(plan, alt) == (plan, [])  # GREEN is never asked
-
-
-def test_a_red_lot_takes_a_yellow_turned_plan_and_no_doubtful_green(plan, clear) -> None:
-    first = _missing(plan, "foundation_stair_room")
-    alt = _way(plan, WIDE)
-    held = _held(alt, "RESOURCE-PERMIT")
-    got, _ = _turn(first, held)
-    assert got.signed.colour is Colour.yellow and got.fit.orientation is WIDE
-    assert got.foundation[all_holds.TURNED_KEY]["first_missed"] == ["foundation_stair_room"]
-    assert _turn(first, alt)[0].signed.colour is Colour.green
-    # Its way in not shown sound: no GREEN, and not RED either.
-    clear["sound"] = False
-    assert _turn(first, alt)[0].signed.colour is Colour.yellow
-    assert _turn(first, _missing(alt, "fire_access_ft"))[0] is first
+    assert _turn(plan, alt) == (plan, [])  # GREEN is never asked, nor RED
+    red = _missing(plan, "foundation_stair_room")
+    assert _turn(red, alt) == (red, [])
 
 
 # --- the court's own ground -----------------------------------------------------------
