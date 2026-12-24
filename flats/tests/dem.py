@@ -12,6 +12,8 @@ from collections.abc import Callable
 from pathlib import Path
 from typing import Any
 
+from flats.geom.ground_grid import to_ground
+
 UTM = "EPSG:26910"
 
 
@@ -30,10 +32,9 @@ def write_dem(
 ) -> Path:
     import numpy as np
     import rasterio
-    from pyproj import Transformer
     from rasterio.transform import from_origin
 
-    tf = Transformer.from_crs("EPSG:2913", UTM, always_xy=True)
+    tf = to_ground(UTM)
     xs, ys = tf.transform(
         [box_2913[0], box_2913[2], box_2913[0], box_2913[2]],
         [box_2913[1], box_2913[1], box_2913[3], box_2913[3]],

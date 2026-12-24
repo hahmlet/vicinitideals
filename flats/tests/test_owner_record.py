@@ -90,7 +90,27 @@ def test_lots_read_on_the_layer(county: str, tlid: str, category: str, expected:
         ("HAPPY VALLEY URBAN RENEWAL AGENCY", "public"),
         ("HOUSING AUTHORITY OF CLACKAMAS COUNTY", "housing_authority"),
         ("HOME FORWARD", "housing_authority"),
-        ("PORTLAND GENERAL ELECTRIC CO", "institution"),
+        ("PORTLAND GENERAL ELECTRIC CO", "utility"),
+        ("LUMEN TECHNOLOGIES INC", "utility"),
+        ("UNION PACIFIC RAILROAD CO", "railroad"),
+        ("OAK LODGE WATER SERVICES", "public_utility"),
+        ("SCHOOL DISTRICT NO 1", "public_school"),
+        ("MT HOOD COMMUNITY COLLEGE", "public_school"),
+        ("OREGON HEALTH & SCIENCE UNIVERSITY", "public_school"),
+        ("THE REED INSTITUTE", "school"),
+        ("LEWIS & CLARK COLLEGE", "school"),
+        ("CENTRAL CATHOLIC HIGH SCHOOL PORTLA", "school"),
+        ("EMANUEL HOSPITAL", "hospital"),
+        ("KAISER FOUNDATION HEALTH PLAN OF TH", "hospital"),
+        # A landlord, a street, a surname, a club, a subdivision: no institution's land.
+        ("COLLEGE STREET PROPERTIES LLC", "institution"),
+        ("SEMINARY,ANTHONY D", "institution"),
+        ("SPRINT JOHN", "institution"),
+        ("GENERAL ELECTRIC CO", "institution"),
+        ("COLUMBIA GORGE MODEL RAILROAD CLUB", "institution"),
+        ("PORTLAND ANIMAL HOSPITAL LLC", "institution"),
+        ("JACKSON SCHOOL HOA", "association"),
+        ("EAST MULTNOMAH SOIL & WATER CONSERVATION DIST", "public"),
         ("CARPENTERS LOCAL ASSN", "institution"),
         ("FIRST BAPTIST CHURCH", "institution"),
         ("A BUILDER LLC", "private"),
@@ -187,6 +207,76 @@ def test_a_public_lot_is_held_only_bare() -> None:
 
 def test_a_private_owner_is_never_held() -> None:
     assert held(HOME) is None
+
+
+# --- a school's, hospital's, utility's or railroad's lot (FOLLOWUPS 506) --------------------
+
+M = "multnomah"
+PORTLAND = "or/multnomah/portland"
+
+
+def owned(kind: str, **row: Any) -> tuple[bool, str | None]:
+    """Whether the lot is a campus (RED), and the kind that holds it YELLOW."""
+    lot = {"county": M, "jurisdiction": PORTLAND, "zone": "R5", "tlid": "T", "PROP_CODE": "101", "BLDGSQFT": 1600.0, **WORTH, **row}
+    fixed = dataclasses.replace(owner_record.load_rules(), records={(str(lot["county"]), "T"): Record(kind, 340_000, True, 5000, "")})
+    got = owner_record.not_private(lot, fixed)
+    return owner_record.campus(lot, fixed) is not None, got[0] if got else None
+
+
+@pytest.mark.parametrize("kind", ["school", "hospital", "utility", "railroad"])
+def test_an_institutions_ordinary_lot_stays_screened(kind: str) -> None:
+    assert owned(kind) == (False, None), "a taxed house on an ordinary street"
+    assert owned(kind, PROP_CODE="100", BLDGSQFT=0.0) == (False, None), "taxed bare land"
+    assert owned(kind, ASSESSVAL=0.0) == (False, kind), "an untaxed house: used for the institution's work"
+    assert owned(kind, ASSESSVAL=None) == (False, kind), "a tax the roll does not carry is not shown"
+    assert owned(kind, PROP_CODE="201") == (False, kind), "a taxed building that is no home"
+    assert owned(kind, PROP_CODE="003", **ZERO) == (False, kind), "land the state values"
+    assert owned(kind, zone="CI1") == (False, kind), "taxed, but in a campus zone"
+
+
+def test_a_county_that_never_shows_an_untaxed_lot_shows_nothing() -> None:
+    clackamas = {"county": "clackamas", "jurisdiction": "or/clackamas/gladstone"}
+    assert owned("school", **clackamas) == (False, "school")
+    assert owned("private", **clackamas) == (False, None)
+
+
+@pytest.mark.parametrize("kind", ["public_school", "public_utility"])
+def test_a_public_bodys_school_or_water_lot_is_never_let_off(kind: str) -> None:
+    assert owned(kind) == (False, kind)
+    assert owned(kind, PROP_CODE="211", ASSESSVAL=0.0) == (False, kind)
+
+
+def test_only_untaxed_school_and_hospital_land_in_a_campus_zone_is_red() -> None:
+    for kind in ("school", "hospital", "public_school"):
+        assert owned(kind, zone="CI1", ASSESSVAL=0.0)[0]
+        assert not owned(kind, ASSESSVAL=0.0)[0]
+        assert not owned(kind, zone="CI1", jurisdiction="or/multnomah/gresham", ASSESSVAL=0.0)[0]
+    for kind in ("utility", "railroad", "public_utility", "public", "association", "private"):
+        assert not owned(kind, zone="CI1", ASSESSVAL=0.0)[0]
+
+
+def test_churches_and_charities_are_on_no_list() -> None:
+    config = owner_record.load_rules()
+    for name in ("FIRST BAPTIST CHURCH", "PORTLAND RESCUE MISSION", "PROUD GROUND", "SALVATION ARMY", "CASCADIA BEHAVIORAL HEALTHCARE INC"):
+        assert owner_record.kind_of(name, config) not in owner_record.INSTITUTIONS
+    assert set(config.institutions) == set(owner_record.INSTITUTIONS)
+
+
+@pytest.mark.parametrize(
+    "tlid, row, expected",
+    [
+        # Read by a person before release: a college's untaxed building on its campus.
+        ("1S1E13BC  -00500", {"zone": "CI1", "PROP_CODE": "200", "BLDGSQFT": 0.0, "ASSESSVAL": 0.0}, "red"),
+        ("1S1E24CA  -09900", {"zone": "R5", "ASSESSVAL": 0.0}, "held"),
+        ("1S1E27CD  -01700", {"zone": "R10", "ASSESSVAL": 354_790.0}, None),
+        ("1S1E01CA  -14900", {"zone": "R5", "PROP_CODE": "211", "ASSESSVAL": 0.0}, "held"),
+    ],
+)
+def test_lots_an_institution_owns(tlid: str, row: dict[str, Any], expected: str | None) -> None:
+    lot = {"county": M, "jurisdiction": PORTLAND, "tlid": tlid, "PROP_CODE": "101", "BLDGSQFT": 1600.0, **WORTH, **row}
+    config = owner_record.load_rules()
+    got = "red" if owner_record.campus(lot, config) else "held" if owner_record.not_private(lot, config) else None
+    assert got == expected
 
 
 # --- the reading step, the splice and assign ------------------------------------------------
@@ -286,6 +376,28 @@ def test_assign_screens_a_lifted_lot_and_holds_what_the_record_doubts(tmp_path: 
     assert "owner of record: 4 lots" in (tmp_path / "out" / "summary.md").read_text(encoding="utf-8")
 
 
+def test_assign_reads_what_an_institution_owns(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    owners = {"CAMPUS": "school", "WARD": "hospital", "CLASS": "school", "RENTAL": "school", "YARD": "utility", "TIGHT": "school"}
+    fixed = dataclasses.replace(owner_record.load_rules(), records={(M, t): Record(k, 340_000, True, 5000, "") for t, k in owners.items()})
+    monkeypatch.setattr(owner_record, "load_rules", lambda *_a, **_k: fixed)
+    base = {"county": M, "jurisdiction": PORTLAND, "zone": "R5", "PROP_CODE": "101", "BLDGSQFT": 1600.0}
+    lots = [
+        {"tlid": "CAMPUS", **base, "zone": "CI1", "ASSESSVAL": 0.0}, {"tlid": "WARD", **base, "zone": "CI2", "ASSESSVAL": 0.0},
+        {"tlid": "CLASS", **base, "ASSESSVAL": 0.0}, {"tlid": "RENTAL", **base}, {"tlid": "YARD", **base, "PROP_CODE": "301"},
+        {"tlid": "TIGHT", **base, "ASSESSVAL": 0.0},
+    ]
+    red = {"triage": "red", "if_signed": "red", "colour": "red"}
+    by, _meta = _assign(tmp_path, lots, [{"TLID": x["tlid"], **(red if x["tlid"] == "TIGHT" else {})} for x in lots])
+    for tlid, words in (("CAMPUS", "a school, college or university campus"), ("WARD", "a hospital")):
+        assert (by.loc[tlid]["colour"], by.loc[tlid]["reasons"]) == ("red", "INSTITUTIONAL_USE")
+        assert words in by.loc[tlid]["binds"] and "a campus zone" in by.loc[tlid]["binds"]
+    for tlid in ("CLASS", "YARD"):
+        assert (by.loc[tlid]["colour"], by.loc[tlid]["reasons"]) == ("yellow", owner_record.INSTITUTION_OWNS_LOT)
+        assert json.loads(by.loc[tlid]["flags"])[0]["code"] == owner_record.INSTITUTION_FLAG
+    assert by.loc["RENTAL"]["colour"] == "green"
+    assert by.loc["TIGHT"]["colour"] == "red" and "INSTITUTION" not in str(by.loc["TIGHT"]["reasons"])
+
+
 def test_the_common_land_holds_are_not_weakened(tmp_path: Path, records: Any) -> None:
     # FOLLOWUPS 389's hold and its lots named RED stand, whatever a record says.
     records(OLD=HOME, **{"1N118DA11300": HOME})
@@ -298,7 +410,7 @@ def test_the_common_land_holds_are_not_weakened(tmp_path: Path, records: Any) ->
 
 def test_the_names_agree() -> None:
     assert owner_record.HOUSING_AUTHORITY_LAND == HOUSING_AUTHORITY_LAND
-    assert set(owner_holds.FLAGS) == {"OUTLINE_OWNER_DISAGREE", "OWNER_NOT_PRIVATE", HOUSING_AUTHORITY_LAND}
+    assert set(owner_holds.FLAGS) == {"OUTLINE_OWNER_DISAGREE", "OWNER_NOT_PRIVATE", "INSTITUTION_OWNS_LOT", HOUSING_AUTHORITY_LAND}
     tiers = {roll.PREFIX + t.key for t in roll.load_rules().tiers}
     assert {c for c in owner_record.load_rules().screened | owner_record.load_rules().housing if c.startswith(roll.PREFIX)} <= tiers
 

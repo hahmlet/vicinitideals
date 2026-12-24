@@ -335,7 +335,7 @@ def test_a_row_naming_an_unregistered_fact_is_refused() -> None:
 
 def test_a_figure_the_page_wrapped_reads_as_printed() -> None:
     """33.140's "2-" / "1/2 feet" joins without a space."""
-    assert "no more than 2-1/2 feet above the ground" in sp.cited_text("or/multnomah/portland/33.140.txt#L692-L693")
+    assert "no more than 2-1/2 feet above the ground" in sp.cited_text("or/multnomah/portland/33.140.txt#L706-L707")
 
 
 def test_the_stair_ground_reads_the_lot_s_facts(plain_lines) -> None:

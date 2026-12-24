@@ -454,7 +454,7 @@ DECLARED_OWING = {
     "or/multnomah/_unincorporated/RF": (
         "min_lot_sqft. Opened 2026-09-30 by the state middle housing path "
         "(ORS 197A.420(2), FOLLOWUPS 21(b)), never GREEN. Not read yet, not "
-        "absent: R20 beside it holds 12,000 from 33.110.txt L1550 and the RF "
+        "absent: R20 beside it holds 12,000 from 33.110.txt L1547 and the RF "
         "figure sits in the same table. Debt for the session that owns 21(b), "
         "declared here so the ledger regeneration can land."
     ),

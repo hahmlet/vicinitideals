@@ -393,7 +393,7 @@ def front_max_reach(
 
 #: A street read TRANSIT only on Regional Transitway segments is a transit
 #: street only where it is not also a Regional Trafficway (33.910.030,
-#: ``33.910/33.910.030.txt#L1014-L1017``), which the map does not say.
+#: ``33.910/33.910.030.txt#L1002-L1005``), which the map does not say.
 RT_ALONE = "(Regional Transitway)"
 
 

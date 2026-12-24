@@ -4760,7 +4760,7 @@
     "Ignore, it ends Jan 1": the visitability rule is not screened.
   effect: >-
     No change. Nothing in the screen holds a lot on 33.110.265.E.3
-    (portland/33.110/33.110.265.txt#L62-L92; deletion at
+    (portland/33.110/33.110.265.txt#L61-L90; deletion at
     portland/amended/ord192241.txt#L1553-L1557): the only mentions are the
     bonus-option and quadplex-permission citations in
     flats/config/jurisdictions/or/multnomah/portland.yaml (grep visitab /
@@ -7514,7 +7514,7 @@
     COORDINATOR CALL, not a Steph ruling; Steph may overrule. Yes, on regular lots, when the
     step is no longer than 10 ft. Every held definition names the front lot line per street:
     "A lot line, or segment of a lot line, that abuts a street" (Portland
-    33.910.definitions.txt#L767-768; Happy Valley 16.12#L900), "The lot line(s) common to
+    33.910.definitions.txt#L770-771; Happy Valley 16.12#L900), "The lot line(s) common to
     the lot and a street" (West Linn 02#L626), "Interior lots have 1 front lot line; corner lots
     have 2" (Hillsboro 12.01.500#L350-351), "That portion of a lot on one side of a street"
     (Multnomah 39.2000 Frontage #L629-631). The edges carry no street name, so "the same
@@ -8073,7 +8073,7 @@
     Steph 2026-12-07 chose "GREEN + flag". The basis: 33.910 never defines
     the phrase; under 33.910.030 a fourplex "on a site that is divided
     through a middle housing land division remains a fourplex"
-    (or/multnomah/portland/33.910/33.910.030.txt#L807-L809), and "Attached
+    (or/multnomah/portland/33.910/33.910.030.txt#L796-L798), and "Attached
     House" excludes units on lots created through a middle housing land
     division (#L781); the section's purpose is transit-supportive levels of
     residential development (33.536.210.txt#L2). So the prohibition does not
@@ -10422,8 +10422,8 @@
     Portland lets "stairways and wheelchair ramps that lead to one entrance
     on the street-facing façade of a building" extend into the setback from a
     street lot line regardless of height above ground
-    (or/multnomah/portland/33.110.txt#L636-L638; the same words in
-    33.120.txt#L1228-L1230 and, uncovered, 33.140.txt#L690-L691). Does
+    (or/multnomah/portland/33.110.txt#L633-L635; the same words in
+    33.120.txt#L1224-L1226 and, uncovered, 33.140.txt#L704-L705). Does
     "one entrance" mean each home's own front steps, so each of the pod's
     four homes may have its steps in the front setback, or one stair for the
     whole building? The screen read it as one stair per building and left it
@@ -10464,7 +10464,7 @@
     word for word, including "stairways and wheelchair ramps that lead to one
     entrance on the street-facing façade of a building are allowed to extend
     into the required setback from a street lot line regardless of height
-    above ground" (or/multnomah/_unincorporated/33.110.txt#L636-L638). Does
+    above ground" (or/multnomah/_unincorporated/33.110.txt#L633-L635). Does
     Steph's reading for Portland (2026-12-14-pdx-stairs-each-entrance: each
     home's own steps) hold there too?
   ruling: >-
@@ -10933,9 +10933,9 @@
     street was taken as a local service street and the 100 ft was not read.
     May the screen read the street's class off the city's Transportation
     System Plan traffic classes (a street ranked above Local Service bars
-    nothing; 33.910.030, 33.910/33.910.030.txt#L985-L986,L995-L996), and
+    nothing; 33.910.030, 33.910/33.910.030.txt#L972-L973,L985-L986), and
     free a drive crossing that lies on or within 100 ft of the lot's own
-    transit street line (the TSP transit map; 33.910/33.910.030.txt#L1014-L1017)?
+    transit street line (the TSP transit map; 33.910/33.910.030.txt#L1002-L1005)?
   ruling: >-
     COORDINATOR CALL (worker pdx-corner-reads), not a Steph ruling; Steph may
     overrule. Yes, on the tight side: an unread street class is Local
@@ -11029,7 +11029,7 @@
     rectangle counts wherever it misses the 36 ft: the lot is then held YELLOW
     (MEASURE-LOT-OF-RECORD), as any narrower lot is. It never opens a lot. On a
     corner lot it stands on the shortest street line, the code's front
-    (33.910.definitions.txt#L768-L769), even where that line is a short end of
+    (33.910.definitions.txt#L771-L772), even where that line is a short end of
     a lot that is wide on its other street. A line under 23.5 ft is a clip or a
     jog, not a front (2026-12-06-regular-lot-width-faults). On a through lot
     one of the two fronts is enough: "The minimum front lot line and minimum
@@ -11038,7 +11038,7 @@
     from). A miss of an inch or less is not a failure, by analogy to
     2026-12-14-steps-inch-not-a-failure. A street line that turns 30 degrees or
     more at one point is read as two lines, the cautious side of the 120 degree
-    curve rule (33.910.definitions.txt#L716-L719).
+    curve rule (33.910.definitions.txt#L719-L722).
   effect: >-
     flats.geom.width_rectangle.measured_cap gives LotFacts.lot_width_cap_ft,
     which the minimum-width check alone reads (flats.score.screen._capped).
@@ -11144,7 +11144,7 @@
     default of an unmeasured street, so a side street 100 ft long failed a
     25 ft rule by a foot or two. The distance itself is still kept from the
     alley as from a street, though Portland's zoning code says a street does
-    not include an alley (PCC 33.910.030, or/multnomah/portland/33.910/33.910.030.txt#L24-L25,L1011).
+    not include an alley (PCC 33.910.030, or/multnomah/portland/33.910/33.910.030.txt#L24-L25,L999).
   effect: >-
     flats.geom.cross_alley reads both sides of the alley at 40, 60 and 80 ft
     from the street and takes the widest side it finds; two places at least,
@@ -11289,7 +11289,7 @@
     edm.210.21.driveways.txt#L40; Wilsonville pws.201.2.23.txt#L9); on a
     double-frontage lot the line behind one is the rear line (Gresham
     3/3.0103.txt#L603-L604). Portland's code does not name them; its street lot
-    line is one that "abuts a street" (33.910.030.txt#L559-L560), and the lot
+    line is one that "abuts a street" (33.910.030.txt#L553-L554), and the lot
     abuts the strip. A strip the record shows is street itself (dedicated, or
     ground a road runs over) stays looked through, and so does one the lot's
     own owner holds.
@@ -11364,8 +11364,8 @@
     Ordinance 179845 brought the shared court into the code as "a new
     definition" (amended/ord179845.txt#L2364) and required each to be in a
     tract (#L2345-L2349); only a land division makes a tract
-    (33.910/33.910.030.txt#L1047). The code says the same today: a street not
-    given to the public "will be in a tract" (33.910/33.910.030.txt#L846-L850)
+    (33.910/33.910.030.txt#L1035). The code says the same today: a street not
+    given to the public "will be in a tract" (33.910/33.910.030.txt#L835-L839)
     and no easement exception reaches a court (33.654.txt#L516-L549). So a
     private road with no such plat is either older than the shared court or
     was built without a land division, as a condominium's drive is, and both
@@ -11378,7 +11378,7 @@
     (subdivisions) lies within 25 ft of any private street line of the lot,
     and no tax lot there names a plat the map lacks. Separately, and by the
     code's own words, False where a plain corner lot's shorter street line is
-    its public street (33.910.030.txt#L543). Every other lot on a private way
+    its public street (33.910.030.txt#L537). Every other lot on a private way
     stays held (FACT-PDX-SHARED-COURT-FRONT).
   source: coordinator call 2026-12-22 (lane shared-court-326, FOLLOWUPS 326)
   encoded_in:
@@ -11695,7 +11695,7 @@
   ruling: >-
     COORDINATOR CALL, not a Steph ruling; Steph may overrule. The line that abuts the
     street is what is measured, as the codes say ("the shortest of the lot lines that
-    abut a street", or/multnomah/portland/33.910/33.910.030.txt#L541-L543; the
+    abut a street", or/multnomah/portland/33.910/33.910.030.txt#L535-L537; the
     "frontage" that "abuts a dedicated public street",
     or/clackamas/oregon-city/17.zoning.txt#L1701-L1704,L1715-L1718). Each run of street
     is a line of its own, never summed with another street's end; a jog stays in its
@@ -12217,3 +12217,178 @@
     - flats/ingest/institutional.py
     - flats/ingest/assign.py
     - flats/config/flags.yaml
+
+- id: 2026-12-24-washington-drainage-hazard-no-height-release
+  kind: ruling
+  date: 2026-12-24
+  scope:
+    county: washington
+    city: _unincorporated
+  question: >-
+    A lot near a stream is held YELLOW as possible drainage hazard ground
+    (2026-11-29-washington-drainage-hazard-yellow-note). Can a building that
+    stands well above the stream be released on its height alone?
+  ruling: >-
+    COORDINATOR CALL 2026-12-24, not a Steph ruling; Steph may overrule. No.
+    The county code prints no height. A drainage hazard area is ground the
+    25-year flood reaches (CDC 106-63); its edge is read off the Army Corps
+    sheets kept at the county, any federal or state flood elevation, or an
+    engineer's flow study, the most restrictive of them (421-1.2), and is
+    drawn by an engineer or surveyor from surface elevations (421-3.1 B). The
+    county's own procedure sheet says it gives no flood elevation: an
+    engineer works out the depth of flow and adds it to the creek bottom. An
+    8 ft margin was tried on paper and is not safe: at 153 of the 251 creek
+    sections in this county where FEMA prints both figures, the 100-year flood
+    stands more than 8 ft above the bed (up to 25.5 ft).
+  effect: >-
+    No lot changes colour. A lot within 250 ft of a mapped stream stays YELLOW
+    until the county's Drainage Hazard Area Information Request says it is not
+    in one, the Army Corps sheets are read, or an engineer's 25-year study
+    puts the plan outside. FEMA's published flood heights do not release a lot
+    alone, since the sheets are unread and the most restrictive source rules.
+  source: >-
+    coordinator call 2026-12-24 (lane drainage-height-502, FOLLOWUPS 502);
+    or/washington/_unincorporated/cdc.421.floodplain-drainage-hazard.txt#L36-L55,L189-L206;
+    Washington County Drainage Hazard Area Information Request, rev. 03/07/25;
+    FEMA NFHL cross-sections, DFIRM 41067C, read 2026-12-24
+  encoded_in:
+    - Lot Analysis/quadfit/config/overlays.yaml
+    - flats/rules/resource_overlays.py
+
+- id: 2026-12-23-drive-wider-than-the-aisle
+  kind: ruling
+  date: 2026-12-23
+  scope: {}
+  question: >-
+    A code asks a wider driveway than the aisle inside its parking court (West
+    Linn: a 24 ft drive, CDC 48.030(E), off a 23 ft aisle, CDC 46.150(E)
+    Figure 2). Can such a drive run straight into the court's end?
+  ruling: >-
+    COORDINATOR CALL 2026-12-23, not a Steph ruling; Steph may overrule. Yes:
+    the two widths are asked of two pieces of paving, the drive outside the
+    court and the aisle inside it. The drive keeps the code's own width all the
+    way, covers the whole of the aisle's mouth, and the rest of it stops
+    against the end of the stall row beside, never past the court's own paved
+    end. It is proven as any other: on the lot, clear of the building and of
+    barred ground, off the corner, its whole width onto the street the code
+    names.
+  effect: >-
+    A court with no lane, or whose lane reaches no street, may pass on that
+    drive (ACCESS-COURT-END, ACCESS-DRIVE-UNDRAWN), and the drive is drawn, so
+    the sight, grade, spacing and lot-line checks read it. West Linn, Molalla,
+    Durham and King City ask a drive wider than their aisle. No code number
+    changes.
+  source: coordinator call 2026-12-23 (lane west-linn-drive-379, FOLLOWUPS 379)
+  encoded_in:
+    - flats/ingest/side_drive.py
+    - flats/ingest/quadfit.py
+
+- id: 2026-12-24-institution-owner-of-record
+  kind: ruling
+  date: 2026-12-24
+  scope: {}
+  question: >-
+    A school, college, hospital, utility or railroad owns a lot that no map
+    outline or roll code marks as institutional land. Steph ruled such land
+    RED (2026-10-06-institutional-land-red). Is every lot they own RED, even
+    a house on an ordinary street?
+  ruling: >-
+    COORDINATOR CALL 2026-12-24, not a Steph ruling; Steph may overrule. The
+    owner's name says who owns a lot, not what it is used for. RED only where
+    the lot is the campus itself: a school or hospital owns it, the county
+    does not tax it, and it stands in a zone the city drew for a campus.
+    Everywhere else it is held YELLOW, built on or not, for a person to look
+    at. An ordinary lot is let off and screened like any other: the county
+    taxes it, it is a home or bare land by its property class, and it is in
+    no campus zone. Tax is the test because Oregon frees a school's or
+    hospital's land from tax only while it is used for that work. A public
+    body's lot (a school district, a community college, a water district) is
+    never let off. Where a county's roll never shows an untaxed lot
+    (Clackamas), nothing shows the lot is ordinary, and it is held. A
+    church's school is a school. Churches, charities, clubs, banks, care homes
+    and land trusts are on no list and stay screened, as Steph ruled.
+  effect: >-
+    INSTITUTIONAL_USE (RED) or INSTITUTION_OWNS_LOT (flag
+    LOT-OWNER-INSTITUTION, severity 8, YELLOW), both at the assign step, so
+    no re-scan is needed. A public school's or water district's lot with a
+    building on it, which stayed screened under
+    2026-12-23-owner-of-record-before-red, is now held YELLOW; a city's,
+    county's or the state's is not.
+  source: coordinator call 2026-12-24 (lane institution-owners-506, FOLLOWUPS 506)
+  encoded_in:
+    - flats/config/owner_records.yaml
+    - flats/config/owner_records.csv
+    - flats/geom/owner_record.py
+    - flats/ingest/owner_holds.py
+    - flats/ingest/assign.py
+    - flats/config/flags.yaml
+
+- id: 2026-12-23-east-corridor-whole-frontage-coordinator-call
+  kind: ruling
+  date: 2026-12-23
+  scope:
+    county: multnomah
+    city: portland
+  question: >-
+    East Corridor (PCC 33.521.290.C.1, 33.521.txt#L302-L312) bars parking
+    between the building and any street, and Steph reads a court beside the
+    building, nearer the street than the building's far face, as between
+    (2026-12-06-east-corridor-hollywood-same-as-gateway). Where the lot's only
+    street bends, which stretch of it is the court read against? From a short
+    stretch turned off the rest, parking square behind the building reads as
+    beside it (1N2E35DB  -04000).
+  ruling: >-
+    COORDINATOR CALL 2026-12-23, not a Steph ruling; Steph may overrule. The
+    whole of the lot's one street frontage, end to end. Parking in front of
+    the building from any stretch is between all the same. And a lot with one
+    street is not RED for this rule until the one plan the code allows there
+    has been looked for: parking wholly behind the building, fed by a straight
+    driveway past its side (C.3.b, 33.521.txt#L332-L336). Parking squarely
+    behind the building, whose street runs at an angle to it so that one corner
+    of the parking is nearer the street than the building's far corner, is
+    neither behind nor beside by any ruling: YELLOW, not RED and not GREEN.
+  effect: >-
+    East Corridor only, on a lot with one street frontage, no alley and no
+    private road. The lot is screened again with the parking stood wholly
+    behind the building; a plan failing nothing replaces the RED, GREEN where
+    nothing is held and YELLOW where something is unread (the light-rail
+    distance among them). Else the RED stands. Gateway is unchanged: it allows
+    a driveway only to parking inside the building.
+  source: coordinator call 2026-12-23 (lane east-corridor-red-search-383, FOLLOWUPS 383)
+  encoded_in:
+    - flats/geom/pdx_plan_parking.py
+    - flats/ingest/pdx_lane_past.py
+    - flats/ingest/pdx_behind.py
+
+- id: 2026-12-23-sherwood-streets-by-the-adopted-map
+  kind: ruling
+  date: 2026-12-23
+  scope: {county: washington, city: sherwood}
+  question: >-
+    Sherwood's adopted street classification map (Figure 17 of its 2014
+    transportation plan) is now held. Does it rank a corner or through lot's
+    streets, and what class does a street take where it and the county's own
+    adopted map differ?
+  ruling: >-
+    COORDINATOR CALL 2026-12-23, not a Steph ruling; Steph may overrule. Yes:
+    the code classes streets by that figure (SZCDC 16.106.020 A) and sends a
+    lot's driveway to "the street with the lowest classification" (16.14.030
+    A.5.a), so 2026-12-23-corner-class-from-the-spacing-reading's clause that
+    Sherwood's map ranks nothing no longer applies. Where the county's
+    adopted map classes a street busier than the figure, or the figure's class
+    cannot be read, the county's class is taken. A street drawn local that
+    Metro types busier, with no county class, stays unread, as does one a
+    coloured line only brushes. The plan's 2018 amendment (Ordinance 2018-003)
+    could not be found to read; a later ordinance says what it did to a class,
+    Brookman Road an arterial, which the figure already shows.
+  effect: >-
+    street_class_sherwood reads
+    flats/config/areas/or/washington/sherwood/street-class.geojson for the
+    additional setback, the driveway spacing, and corner and through lots. An
+    unread street still takes the deepest setback and holds the lot YELLOW.
+  source: coordinator call 2026-12-23 (lane sherwood-streets-393, FOLLOWUPS 393)
+  encoded_in:
+    - flats/config/areas/or/washington/sherwood/street-class.geojson
+    - flats/config/driveway_spacing.yaml
+    - flats/config/jurisdictions/or/washington/sherwood.yaml
+    - flats/geom/street_class.py

@@ -276,59 +276,59 @@ Campus Institutional Zones                                                      
                               the institution’s approved impact mitigation plan;
 
                                                                150-6
-Title 33, Planning and Zoning                                                                                     Chapter 33.150
-11/1/26                                                                                            Campus Institutional Zones
+Title 33, Planning and Zoning                                                                                                           Chapter 33.150
+12/11/26                                                                                                                         Campus Institutional Zones
 
-                        (2)   The office uses allowed are limited to the following:
-                              •          Institutional administrative, faculty, staff, student, and educational
-                                         offices;
-                              •          Blood collection facilities;
-                              •          Medical office space and medical office buildings; and
-                              •          Medical, scientific, educational research and development facilities and
-                                         laboratories.
-                        (3)   Limit the aggregate size of medical, scientific, educational research and
-                              development facilities and laboratories; non institution-owned medical office
-                              buildings; and major event entertainment facilities and their associated
-                              structured parking to 30 percent or less of the campus floor area. Exceptions to
-                              the 30 percent maximum are prohibited.
-           11.   Schools, Colleges, and Medical Centers in the IR zone. This regulation applies to all parts of
-                 Table 150-1 that have a note [11].
-                  a.    Purpose. High Schools, Colleges, and Medical Centers located in IR Zones are limited
-                        to the large institutional campuses the IR Zone is intended to foster. The IR zone was
-                        created in recognition of the role such institutions play in meeting the needs of
-                        Portland’s citizens.
-                  b.    Regulations for institutional campuses. High Schools, Colleges, Hospitals, and Medical
-                        Centers are allowed to develop as institutional campuses when they meet the
-                        following regulations.
-                        (1)   The institution is located or is to be located on a site that is at least 5 acres in
-                              total area. Exceptions to this minimum size requirement are prohibited.
-                        (2)   The institution has an approved impact mitigation plan or conditional use
-                              master plan.
-                        (3)   Trade schools and business schools are commercial uses and are not allowed in
-                              an IR zone through a conditional use.
-                  c.    Regulations for other institutions. Schools, Colleges, Hospitals, and Medical Centers
-                        are allowed as a conditional use only.
-                  d.    Regulations for recreational fields for organized sports. Recreational fields used for
-                        organized sports on a school, school site, or in a park, are subject to the regulations
-                        of Chapter 33.279, Recreational Fields for Organized Sports.
-           12.   Daycare in the IR zone. This regulation applies to all parts of Table 150-1 that have a note
-                 [11]. Daycare facilities are allowed if included in the institution’s approved impact
-                 mitigation plan or conditional use master plan.
-     C.    Conditional uses. Uses that are allowed if approved through the conditional use review process
-           are listed in Table 150-1 with a "CU". These uses are allowed provided they comply with the
-           conditional use approval criteria for that use, the development standards, and other
-           regulations of this Title. Uses listed with a "CU" that also have a footnote number in the table
-           are subject to the regulations cited in the footnote. In addition, a use or development listed in
-           the 200s series of chapters is also subject to the regulations of those chapters. The conditional
-           use review process and approval criteria are stated in Chapter 33.815, Conditional Uses.
+                         (2)    The office uses allowed are limited to the following:
+                                •            Institutional administrative, faculty, staff, student, and educational
+                                          offices;
+                                •            Blood collection facilities;
+                                •            Medical office space and medical office buildings; and
+                                •            Medical, scientific, educational research and development facilities and
+                                          laboratories.
+                         (3)    Limit the aggregate size of medical, scientific, educational research and
+                                development facilities and laboratories; non institution-owned medical office
+                                buildings; and major event entertainment facilities and their associated
+                                structured parking to 30 percent or less of the campus floor area. Exceptions to
+                                the 30 percent maximum are prohibited.
+            11.   Schools, Colleges, and Medical Centers in the IR zone. This regulation applies to all parts of
+                  Table 150-1 that have a note [11].
+                  a.     Purpose. High Schools, Colleges, and Medical Centers located in IR Zones are limited
+                         to the large institutional campuses the IR Zone is intended to foster. The IR zone was
+                         created in recognition of the role such institutions play in meeting the needs of
+                         Portland’s citizens.
+                  b.     Regulations for institutional campuses. High Schools, Colleges, Hospitals, and Medical
+                         Centers are allowed to develop as institutional campuses when they meet the
+                         following regulations.
+                         (1)    The institution is located or is to be located on a site that is at least 5 acres in
+                                total area. Exceptions to this minimum size requirement are prohibited.
+                         (2)    The institution has an approved impact mitigation plan or conditional use
+                                master plan.
+                         (3)    Trade schools and business schools are commercial uses and are not allowed in
+                                an IR zone through a conditional use.
+                  c.     Regulations for other institutions. Schools, Colleges, Hospitals, and Medical Centers
+                         are allowed as a conditional use only.
+                  d.     Regulations for recreational fields for organized sports. Recreational fields used for
+                         organized sports on a school, school site, or in a park, are subject to the regulations
+                         of Chapter 33.279, Recreational Fields for Organized Sports.
+            12.   Daycare in the IR zone. This regulation applies to all parts of Table 150-1 that have a note
+                  [11]. Daycare facilities are allowed if included in the institution’s approved impact
+                  mitigation plan or conditional use master plan.
+     C.     Conditional uses. Uses that are allowed if approved through the conditional use review process
+            are listed in Table 150-1 with a "CU". These uses are allowed provided they comply with the
+            conditional use approval criteria for that use, the development standards, and other
+            regulations of this Title. Uses listed with a "CU" that also have a footnote number in the table
+            are subject to the regulations cited in the footnote. In addition, a use or development listed in
+            the 200s series of chapters is also subject to the regulations of those chapters. The conditional
+            use review process and approval criteria are stated in Chapter 33.815, Conditional Uses.
 
-                                                               150-7
-Chapter 33.150                                                                                    Title 33, Planning and Zoning
-Campus Institutional Zones                                                                                                   11/1/26
+                                                                  150-7
+Chapter 33.150                                                                                                           Title 33, Planning and Zoning
+Campus Institutional Zones                                                                                                                          12/11/26
 
      D.    Prohibited uses. Uses listed in Table 150-1 with an "N" are prohibited. Existing uses in
-           categories listed as prohibited may be subject to the regulations of Chapter 33.258,
-           Nonconforming Uses and Development.
+            categories listed as prohibited may be subject to the regulations of Chapter 33.258,
+            Nonconforming Uses and Development.
 33.150.110 Accessory Uses
 Uses that are accessory to a primary use are allowed if they comply with specific regulations for the
 accessory use and all applicable development standards. In addition, Retail Sales and Service,
@@ -337,37 +337,37 @@ Center in a CI1 or CI2 zone that have exterior access within 150 feet of a publi
 exterior signage are primary uses. Retail Sales and Service, Manufacturing and Production, and Industrial
 Service uses that have exterior access more than 150 from a public right-of-way and do not have
 exterior signage are accessory uses.
-                                                           Table 150-1
-                                       Campus Institutional Zone Primary Uses
-    Use Categories                                      CI1                       CI2                      IR
-    Residential Categories
-    Household Living                                    Y                         Y                        Y
-    Group Living                                        Y                         Y                        Y [9]
-    Commercial Categories
-    Retail Sales And Service                            CU [1]                    Y                        L/CU [10]
-    Office                                              N                         Y                        L/CU [10]
-    Quick Vehicle Servicing                             N                         N                        N
-    Vehicle Repair                                      N                         N                        N
-    Commercial Parking                                  N                         Y                        N
-    Self-Service Storage                                N                         N                        N
-    Commercial Outdoor Recreation                       N                         N                        N
-    Major Event Entertainment                           CU                        CU                       CU
-    Industrial Categories
-    Manufacturing And Production                        L [2]                     L/CU [2]                 CU
-    Warehouse And Freight Movement                      N                         N                        N
-    Wholesale Sales                                     N                         N                        N
-    Industrial Service                                  L [2]                     L/CU [2]                 CU
-    Bulk Fossil Fuel Terminal                           N                         N                        N
-    Railroad Yards                                      N                         N                        N
-    Waste-Related                                       N                         N                        N
-    Y = Yes, Allowed                                                       L = Allowed, But Special Limitations
-    CU = Conditional Use Review Required                                   N = No, Prohibited
-    Notes:
-          •    The use categories are described in Chapter 33.920.
-          •    Regulations that correspond to the bracketed numbers [ ] are stated in 33.150.100.B.
-          •    Specific uses and developments may also be subject to regulations in the 200s series of chapters.
+                                                              Table 150-1
+                                        Campus Institutional Zone Primary Uses
+     Use Categories                                       CI1                         CI2                       IR
+     Residential Categories
+     Household Living                                     Y                           Y                         Y
+     Group Living                                         Y                           Y                         Y [9]
+     Commercial Categories
+     Retail Sales And Service                             CU [1]                      Y                         L/CU [10]
+     Office                                               N                           Y                         L/CU [10]
+     Quick Vehicle Servicing                              N                           N                         N
+     Vehicle Repair                                       N                           N                         N
+     Commercial Parking                                   N                           Y                         N
+     Self-Service Storage                                 N                           N                         N
+     Commercial Outdoor Recreation                        N                           N                         N
+     Major Event Entertainment                            CU                          CU                        CU
+     Industrial Categories
+     Manufacturing And Production                         L [2]                       L/CU [2]                  CU
+     Warehouse And Freight Movement                       N                           N                         N
+     Wholesale Sales                                      N                           N                         N
+     Industrial Service                                   L [2]                       L/CU [2]                  CU
+     Bulk Fuel Terminal                                   N                           N                         N
+     Railroad Yards                                       N                           N                         N
+     Waste-Related                                        N                           N                         N
+     Y = Yes, Allowed                                                         L = Allowed, But Special Limitations
+     CU = Conditional Use Review Required                                     N = No, Prohibited
+     Notes:
+          •     The use categories are described in Chapter 33.920.
+          •     Regulations that correspond to the bracketed numbers [ ] are stated in 33.150.100.B.
+          •     Specific uses and developments may also be subject to regulations in the 200s series of chapters.
 
-                                                                 150-8
+                                                                   150-8
 Title 33, Planning and Zoning                                                                                      Chapter 33.150
 11/1/26                                                                                             Campus Institutional Zones
 
@@ -982,26 +982,26 @@ Drive-through facilities are prohibited in the campus institutional zones.
                  street lot lines or pedestrian connections within the zone.
 
                                                               150-24
-Title 33, Planning and Zoning                                                                                Chapter 33.150
-11/1/26                                                                                        Campus Institutional Zones
+Title 33, Planning and Zoning                                                                                                           Chapter 33.150
+12/11/26                                                                                                                         Campus Institutional Zones
 
-                 a.    Fences that are more than 50 percent sight-obscuring may be up to 3-1/2 feet high.
-                 b.    Fences that are 50 percent or less sight-obscuring may be up to 8 feet high.
-           2.    Fences in all other locations. The height for fences in locations other than described in
+                  a.     Fences that are more than 50 percent sight-obscuring may be up to 3-1/2 feet high.
+                  b.     Fences that are 50 percent or less sight-obscuring may be up to 8 feet high.
+           2.     Fences in all other locations. The height for fences in locations other than described in
                  Paragraphs C.1 and C.2 is the same as the regular height limits of the zone.
-    D.     Reference to other regulations
-           1.    Building permits. Building permits are required by PP&D for certain fences pursuant to the
+     D.    Reference to other regulations
+           1.     Building permits. Building permits are required by PP&D for certain fences pursuant to the
                  building code.
-           2.    Fence materials regulated by other bureaus. Electrified fences are regulated under Title
+           2.     Fence materials regulated by other bureaus. Electrified fences are regulated under Title
                  26, Electrical Regulations. The use of barbed wire is regulated under Title 24, Building
                  Regulations.
 33.150.290 Demolitions
-    A.     Generally. Demolition on a site that requires a demolition permit is subject to the tree
+     A.     Generally. Demolition on a site that requires a demolition permit is subject to the tree
            preservation and protection requirements of Title 11, Trees. See Chapter 11.50, Trees in
            Development Situations.
-    B.     Historic resources. Demolition of a historic resource is regulated by Chapter 33.445, Historic
+     B.     Historic resources. Demolition of a historic resource is regulated by Chapter 33.445, Historic
            Resource Overlay Zone.
-    C.     Landscaping. Sites must be landscaped within 6 months of the demolition of buildings unless
+     C.     Landscaping. Sites must be landscaped within 6 months of the demolition of buildings unless
            there is an approved development for the site. Approved development means a project
            approved through a land use review or building permit. The landscaping must meet at least the
            L1 standard of Chapter 33.248, Landscaping and Screening, except that no shrubs or trees are
@@ -1016,7 +1016,7 @@ Management.
 33.150.305 Signs
 The sign regulations are stated in Title 32, Signs and Related Regulations.
 33.150.310 Superblock Requirements
-Development on land that includes vacated rights             -of-way may be subject to the superblock standards of
+Development on land that includes vacated rights-of-way may be subject to the superblock standards of
 Chapter 33.293, Superblocks.
 33.150.315 Recycling Areas
 Requirements for recycling areas are regulated by the Bureau of Planning and Sustainability. See Section
@@ -1025,20 +1025,21 @@ Requirements for recycling areas are regulated by the Bureau of Planning and Sus
 (Adopted by Ord. No. 188177, effective 5/24/18. Amended by Ord. No. 188958, effective 5/24/18; Ord.
 No. 189137, effective 8/22/18; Ord. No. 189488, effective 12/2/19; Ord. No. 189807, effective 12/18/19;
 
-                                                            150-25
-Chapter 33.150                                                                              Title 33, Planning and Zoning
-Campus Institutional Zones                                                                                            11/1/26
+                                                               150-25
+Chapter 33.150                                                                                                           Title 33, Planning and Zoning
+Campus Institutional Zones                                                                                                                          12/11/26
 
 Ord. No. 189805, effective 3/1/20; Ord. No. 190380, effective 4/30/21 and 8/1/21; Ord. No. 190477,
 effective 8/1/21; Ord. No. 190978, effective 8/31/22; Ord. No. 191310, effective 6/30/23; Ord. No.
-191779, effective 10/1/24; Ord. No. 191961, effective 3/1/25; Ord. 192213, effective 11/1/26.)
+191779, effective 10/1/24; Ord. No. 191961, effective 3/1/25; Ord. 192213, effective 11/1/26; Ord. No.
+192250, effective 12/11/26.)
 
 The City of Portland is committed to providing meaningful access. To request translation, interpretation,
 modifications, accommodations, or other auxiliary aids or services, contact 311, Relay: 711.
-503-823-4000:  Traducción e Interpretación  |  Biên Dịch và Thông Dịch  |  अनुवादन तथा व्याख्या
+503-823-4000:  Traducción e Interpretación  |  Biên Dịch và Thông Dịch  |  अनुवादन तथा �ा�ा
 
 口笔译服务  |  Устный и письменный перевод  |  Turjumaad iyo Fasiraad
 Письмовий і усний переклад  |  Traducere și interpretariat  |   Chiaku me Awewen Kapas
 www.portland.gov/bps/accommodation
 
-                                                            150-26
+                                                                  150-26

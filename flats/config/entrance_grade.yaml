@@ -35,11 +35,11 @@ rules:
       - "or/multnomah/portland/33.110/33.110.230.txt"
   - section: "PCC 33.110.230.D (Multnomah County's urban pockets)"
     max_ft: 4
-    quote: "or/multnomah/_unincorporated/33.110.txt#L800-L802"
+    quote: "or/multnomah/_unincorporated/33.110.txt#L797-L799"
     says: "The main entrance that meets Subsection C must be within 4 feet of"
-    exemptions: "or/multnomah/_unincorporated/33.110.txt#L775-L776,L779-L780"
+    exemptions: "or/multnomah/_unincorporated/33.110.txt#L772-L773,L776-L777"
     applies_to:
-      - "or/multnomah/_unincorporated/33.110.txt#L768"
+      - "or/multnomah/_unincorporated/33.110.txt#L765"
   - section: "PCC 33.120.231.D"
     max_ft: 4
     quote: "or/multnomah/portland/33.120/33.120.231.txt#L44-L45"

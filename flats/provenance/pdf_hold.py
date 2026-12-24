@@ -164,8 +164,47 @@ _HELD: tuple[tuple[str, str, str, str, tuple[str, ...], str], ...] = (
     ),
 )
 
+_FIXED = "pypdf._text_extraction._layout_mode._fixed_width_page"
+_STATE = "pypdf._text_extraction._layout_mode._text_state_params"
+
+#: What a document declared ``extraction: layout-scaled`` is read under instead
+#: (shipped line -> line). Pages edited in Acrobat set the font at size 1, put
+#: the real size in the text matrix, and leave the last string of a text array
+#: with no number after it. The hold's rules then count every gap about eleven
+#: times over, and pypdf starts the next run where that last string began:
+#: Portland's 12/11/26 chapters came out 1,400 characters wide with
+#: "33.110.29 6" and "street- facing". So text set at size 1 is read as the PDF
+#: specification has it: the space width scaled by the matrix (floored, as the
+#: hold floors), the character spacing once per character, and every shown
+#: string moving the position on by its own width. Text at any other size, the
+#: pages the city did not edit, keeps the hold's rules.
+_SCALED: dict[tuple[str, str], dict[str, str]] = {
+    (_FIXED, "recurse_to_target_op"): {
+        "spaces = round(excess_tx / page_space_tx) if excess_tx > 0 and page_space_tx else 0": (
+            "_space = page_space_tx if _tj.font_size == 1 else _tj.space_tx\n"
+            "                    spaces = int(excess_tx // _space) if _space else 0"
+        ),
+        "tj_ops.append(text_state_mgr.text_state_params(operands[0]))": (
+            "tj_ops.append(text_state_mgr.text_state_params(operands[0]))\n"
+            "            if tj_ops[-1].font_size == 1:\n"
+            "                text_state_mgr.add_trm(tj_ops[-1].displacement_matrix())"
+        ),
+        "                    tj_ops.append(_tj)\n": (
+            "                    tj_ops.append(_tj)\n"
+            "                    if _tj.font_size == 1:\n"
+            "                        text_state_mgr.add_trm(_tj.displacement_matrix())\n"
+        ),
+        "_tj.displacement_matrix(td_offset=tj_op)": (
+            '_tj.displacement_matrix("" if _tj.font_size == 1 else None, td_offset=tj_op)'
+        ),
+    },
+    (_STATE, "TextStateParams.word_tx"): {
+        "+ len(word) * self.Tc": "+ (len(word) if self.font_size == 1 else 1) * self.Tc",
+    },
+}
+
 _lock = threading.Lock()
-_compiled: list[tuple[object, str, object, object]] | None = None
+_compiled: dict[bool, list[tuple[object, str, object, object]]] = {}
 
 
 def _rewrite(
@@ -208,34 +247,43 @@ def _rewrite(
     return owner, name, original, replacement
 
 
-def _patches() -> list[tuple[object, str, object, object]]:
-    global _compiled
-    if _compiled is None:
+def _patches(scaled: bool = False) -> list[tuple[object, str, object, object]]:
+    if scaled not in _compiled:
         # One rewrite per function: two held lines in the same function (word_tx
         # holds two) must land in one copy of its source, not two copies that
         # each undo the other.
         grouped: dict[tuple[str, str, str], tuple[list[tuple[str, str]], set[str]]] = {}
-        for module_name, qualname, shipped, held, needs, bound_in in _HELD:
+        rules = _HELD
+        if scaled:
+            changed = {(*where, line) for where, lines in _SCALED.items() for line in lines}
+            rules = tuple(rule for rule in _HELD if rule[:3] not in changed) + tuple(
+                (*where, line, read, (), "")
+                for where, lines in _SCALED.items()
+                for line, read in lines.items()
+            )
+        for module_name, qualname, shipped, held, needs, bound_in in rules:
             lines, wanted = grouped.setdefault((module_name, qualname, bound_in), ([], set()))
             lines.append((shipped, held))
             wanted.update(needs)
-        _compiled = [
+        _compiled[scaled] = [
             _rewrite(module_name, qualname, lines, tuple(sorted(wanted)), bound_in)
             for (module_name, qualname, bound_in), (lines, wanted) in grouped.items()
         ]
-    return _compiled
+    return _compiled[scaled]
 
 
 @contextmanager
-def held_extraction() -> Iterator[None]:
+def held_extraction(*, scaled: bool = False) -> Iterator[None]:
     """Extract inside this block and pypdf reads text as 6.15 did.
+
+    ``scaled`` is the one declared exception (see ``_SCALED``).
 
     Held for the length of the block only, under a lock: the patches are
     module attributes, so two extractions must not interleave with a third
     caller that expects pypdf's own behaviour.
     """
     with _lock:
-        patches = _patches()
+        patches = _patches(scaled)
         for owner, name, _, replacement in patches:
             setattr(owner, name, replacement)
         try:

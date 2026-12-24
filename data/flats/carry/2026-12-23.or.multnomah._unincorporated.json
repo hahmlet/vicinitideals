@@ -1,0 +1,1062 @@
+[
+ {
+  "field": "max_far",
+  "layer": "or/multnomah/_unincorporated",
+  "new_fingerprint": "6d6dda8dc46d920bfee31d2c3742aed59142643bc9f659047284a6549f79eb3c",
+  "new_quote": "or/multnomah/_unincorporated/33.110.txt#L419-L422,L424,L428-L431",
+  "old_fingerprint": "bf8d1732e69bee05a9e0e5f27f7c74b20f4171eca9e485571e1037a2cba93b48",
+  "old_quote": "or/multnomah/_unincorporated/33.110.txt#L423-L426,L428,L432-L435",
+  "when_key": "",
+  "zone": "R10"
+ },
+ {
+  "field": "entrance_faces_street",
+  "layer": "or/multnomah/_unincorporated",
+  "new_fingerprint": "9ec392c2c10f4a533af1d192a25fc9127ef6382fab0a003840fd9580b3963ecf",
+  "new_quote": "or/multnomah/_unincorporated/33.110.txt#L765-L766,L778-L809",
+  "old_fingerprint": "905f218a2dcbed565409edef5bc8b5d9cfe26a84a746019922202b3dacf71d1b",
+  "old_quote": "or/multnomah/_unincorporated/33.110.txt#L768-L769,L781-L812",
+  "when_key": "",
+  "zone": "R10"
+ },
+ {
+  "field": "entrance_angle_max_deg",
+  "layer": "or/multnomah/_unincorporated",
+  "new_fingerprint": "1a7b0b50d228c7deec50de8926eccf6b45264c981980bd2963aaa16dd13adeb1",
+  "new_quote": "or/multnomah/_unincorporated/33.110.txt#L787",
+  "old_fingerprint": "009e4d48d1f71ffb0756510da8949a574a6714a357727df2728a5aa7c3d331ff",
+  "old_quote": "or/multnomah/_unincorporated/33.110.txt#L790",
+  "when_key": "",
+  "zone": "R10"
+ },
+ {
+  "field": "quadplex_allowed",
+  "layer": "or/multnomah/_unincorporated",
+  "new_fingerprint": "593b99b4e7a2161f9ca181fa106e045dd1c318ba402023fbd93fa97f9a8050b6",
+  "new_quote": "or/multnomah/_unincorporated/33.110.txt#L306",
+  "old_fingerprint": "cdc6fd0b757640506d5a5e9f87c2cbcbf9e96f32d2fabd9ea6e7467a775651d8",
+  "old_quote": "or/multnomah/_unincorporated/33.110.txt#L310",
+  "when_key": "",
+  "zone": "R10"
+ },
+ {
+  "field": "quadplex_allowed",
+  "layer": "or/multnomah/_unincorporated",
+  "new_fingerprint": "dafe659caddaeece143509230bacdae866286c1e4a59a011845b03180064802d",
+  "new_quote": "or/multnomah/_unincorporated/33.110.txt#L298-L299",
+  "old_fingerprint": "3775ed9a9c9210d5d024090496f280af3c9ae62ddfa99d666d886ea72f8df70f",
+  "old_quote": "or/multnomah/_unincorporated/33.110.txt#L302-L303",
+  "when_key": "attached_house_division+constrained_sites_overlay",
+  "zone": "R10"
+ },
+ {
+  "field": "max_height_ft",
+  "layer": "or/multnomah/_unincorporated",
+  "new_fingerprint": "49acc757acde2fc6a77828a9cbdb7425ec4be2c2a357522690ea32385f0afcc5",
+  "new_quote": "or/multnomah/_unincorporated/33.110.txt#L422,L441",
+  "old_fingerprint": "828a848c0f4104dce907493a99d46978c3abc5098d06ba2bbc28404ba381b933",
+  "old_quote": "or/multnomah/_unincorporated/33.110.txt#L426,L445",
+  "when_key": "",
+  "zone": "R10"
+ },
+ {
+  "field": "setback_front_ft",
+  "layer": "or/multnomah/_unincorporated",
+  "new_fingerprint": "ef8c55f05b3f5dd0df6968c3a0002b24293104c816783cddb7050755c3890975",
+  "new_quote": "or/multnomah/_unincorporated/33.110.txt#L445",
+  "old_fingerprint": "48224609c699b53912642f5e265de649ca9dc318478be1a4305dfc488b135ab5",
+  "old_quote": "or/multnomah/_unincorporated/33.110.txt#L449",
+  "when_key": "",
+  "zone": "R10"
+ },
+ {
+  "field": "open_space_min_sqft",
+  "layer": "or/multnomah/_unincorporated",
+  "new_fingerprint": "03047e7a1ea0a8764f1351ba7b2e83e27a5f592db75c0ec65e8da06039174b81",
+  "new_quote": "or/multnomah/_unincorporated/33.110.txt#L419-L422,L457-L461,L847-L866",
+  "old_fingerprint": "935e1428cda02aa526e207c40a6c4d6a8836642293c28aaa3069622fff455477",
+  "old_quote": "or/multnomah/_unincorporated/33.110.txt#L423-L426,L461-L465,L851-L870",
+  "when_key": "",
+  "zone": "R10"
+ },
+ {
+  "field": "open_space_min_dimension_ft",
+  "layer": "or/multnomah/_unincorporated",
+  "new_fingerprint": "7f856897f41c8ae090023e55b3c731650c6b6fc1ec20c963881fedc06b2f3056",
+  "new_quote": "or/multnomah/_unincorporated/33.110.txt#L457-L461,L855-L857",
+  "old_fingerprint": "95930c33687519ee4d39e58ae2558f90fa63ef24c8855110adfb3930a091dac2",
+  "old_quote": "or/multnomah/_unincorporated/33.110.txt#L461-L465,L859-L861",
+  "when_key": "",
+  "zone": "R10"
+ },
+ {
+  "field": "setback_side_ft",
+  "layer": "or/multnomah/_unincorporated",
+  "new_fingerprint": "bc51e023e863072f92bf9604c9293728e9bd8edc77f7cf211a3ed6f9ff7852d1",
+  "new_quote": "or/multnomah/_unincorporated/33.110.txt#L447",
+  "old_fingerprint": "1c59e9eab2d792606dbfbaa5a906f07bc3c65483c1fff00405beac1d7aeaccca",
+  "old_quote": "or/multnomah/_unincorporated/33.110.txt#L451",
+  "when_key": "",
+  "zone": "R10"
+ },
+ {
+  "field": "setback_rear_ft",
+  "layer": "or/multnomah/_unincorporated",
+  "new_fingerprint": "50145a375e19ce504cf4b850a49dc6c088b3fadcba202e2cb95339c1ac3531ba",
+  "new_quote": "or/multnomah/_unincorporated/33.110.txt#L449",
+  "old_fingerprint": "ea6d9daf898f85022a9273054007d95eae5b81923489361ef163fad21b03d6be",
+  "old_quote": "or/multnomah/_unincorporated/33.110.txt#L453",
+  "when_key": "",
+  "zone": "R10"
+ },
+ {
+  "field": "setback_rear_ft",
+  "layer": "or/multnomah/_unincorporated",
+  "new_fingerprint": "4e9635cf97f0cae9445ec5568a05cff35bf28f8a5817e487b98b9b953979d105",
+  "new_quote": "or/multnomah/_unincorporated/33.110.txt#L707-L708",
+  "old_fingerprint": "af5b1a979ad1f95f64cf55b102780c140f4cfeb7c74f34fb98ac192ffb2fed9f",
+  "old_quote": "or/multnomah/_unincorporated/33.110.txt#L710-L711",
+  "when_key": "alley_at_rear",
+  "zone": "R10"
+ },
+ {
+  "field": "setback_alley_side_ft",
+  "layer": "or/multnomah/_unincorporated",
+  "new_fingerprint": "898d04c38c7b4e2b3534b7907fd47b1a30d76a8f83b7a1847d2e7e36874e17d2",
+  "new_quote": "or/multnomah/_unincorporated/33.110.txt#L707-L708",
+  "old_fingerprint": "fac0669f5c8b61396435f7d8b0876361e28b0bb1262c306a323bd48ad542be27",
+  "old_quote": "or/multnomah/_unincorporated/33.110.txt#L710-L711",
+  "when_key": "",
+  "zone": "R10"
+ },
+ {
+  "field": "min_lot_sqft",
+  "layer": "or/multnomah/_unincorporated",
+  "new_fingerprint": "16a1636c9b05662b2228bd73921a323f30e2aa4ec37031f51f56d2818a242d9a",
+  "new_quote": "or/multnomah/_unincorporated/33.110.txt#L1447",
+  "old_fingerprint": "7ab2c94066207fc90c05b3d9b11a3ac5289cbf34c5baf0f695d4154d18c7ae2b",
+  "old_quote": "or/multnomah/_unincorporated/33.110.txt#L1450",
+  "when_key": "",
+  "zone": "R10"
+ },
+ {
+  "field": "min_lot_width_ft",
+  "layer": "or/multnomah/_unincorporated",
+  "new_fingerprint": "a1d0828a1ef9859eb8ced41077abde2d304730a600bf786bca94c244766d618d",
+  "new_quote": "or/multnomah/_unincorporated/33.110.txt#L368-L372",
+  "old_fingerprint": "fa1d816e46a21e529f55eb1e72f2eca9dc0d48a3d13aff188545fde5206a8d14",
+  "old_quote": "or/multnomah/_unincorporated/33.110.txt#L372-L376",
+  "when_key": "",
+  "zone": "R10"
+ },
+ {
+  "field": "lot_of_record_relief",
+  "layer": "or/multnomah/_unincorporated",
+  "new_fingerprint": "25836a94e37be33ff3a8f04d00b3d53502143754a840f5acf5c475ff74566fe8",
+  "new_quote": "or/multnomah/_unincorporated/33.110.txt#L336-L337,L347-L350,L356-L363",
+  "old_fingerprint": "06e18c271df306c8b0a9d6727bf8de09046fc46842db87dd7cdc58176d91a174",
+  "old_quote": "or/multnomah/_unincorporated/33.110.txt#L340-L341,L351-L354,L360-L367",
+  "when_key": "",
+  "zone": "R10"
+ },
+ {
+  "field": "lot_of_record_condition",
+  "layer": "or/multnomah/_unincorporated",
+  "new_fingerprint": "a03260310cf7b87e4234d446e73fee8881970799257fa32bf2e04bb56018c919",
+  "new_quote": "or/multnomah/_unincorporated/33.110.txt#L347-L350",
+  "old_fingerprint": "c15aec4e1522842da1434a13ff794a984762a886bb33629e82c2c8483881978c",
+  "old_quote": "or/multnomah/_unincorporated/33.110.txt#L351-L354",
+  "when_key": "",
+  "zone": "R10"
+ },
+ {
+  "field": "coverage_curve",
+  "layer": "or/multnomah/_unincorporated",
+  "new_fingerprint": "e1406f98ef2fd5c0ae32d1b271cd066b1d91611d7c0b1247cbbd29303b4572ee",
+  "new_quote": "or/multnomah/_unincorporated/33.110.txt#L742-L748",
+  "old_fingerprint": "9786cd01f7794e1de1f7e56b463bf91fb7e9b168db1aeb51487938a5b6efa4a3",
+  "old_quote": "or/multnomah/_unincorporated/33.110.txt#L745-L751",
+  "when_key": "",
+  "zone": "R10"
+ },
+ {
+  "field": "setback_garage_entrance_ft",
+  "layer": "or/multnomah/_unincorporated",
+  "new_fingerprint": "d12e30029ac9c40d95d9b6f088a9d3e351cddc1122b9eada01d350139f7c1ab2",
+  "new_quote": "or/multnomah/_unincorporated/33.110.txt#L451",
+  "old_fingerprint": "04f412f7aef2ea2e37b9e800146c5155d8ddbd86e793a16449703ecc5300eef9",
+  "old_quote": "or/multnomah/_unincorporated/33.110.txt#L455",
+  "when_key": "",
+  "zone": "R10"
+ },
+ {
+  "field": "setback_garage_entrance_ft",
+  "layer": "or/multnomah/_unincorporated",
+  "new_fingerprint": "ca44aa90d06ce310bf77103b5cb501d57ca21d38ccbe2c3f5d18667922916b23",
+  "new_quote": "or/multnomah/_unincorporated/33.110.txt#L707-L708",
+  "old_fingerprint": "f52d5acb9a4504a26392fe306ea3d56d7d07fd545ee1a7cd159b921aafc2f9d2",
+  "old_quote": "or/multnomah/_unincorporated/33.110.txt#L710-L711",
+  "when_key": "abuts_alley",
+  "zone": "R10"
+ },
+ {
+  "field": "max_far",
+  "layer": "or/multnomah/_unincorporated",
+  "new_fingerprint": "2d3faa26b58822433181b7f0b28d0d0e18afa7f9ceb97fb25b8f7f03fea091c9",
+  "new_quote": "or/multnomah/_unincorporated/33.110.txt#L419-L422,L424,L428-L431",
+  "old_fingerprint": "fc469c625b40fc7f3169c52d246f5ead126733f3eda17ca5f97dfaeef6978368",
+  "old_quote": "or/multnomah/_unincorporated/33.110.txt#L423-L426,L428,L432-L435",
+  "when_key": "",
+  "zone": "R20"
+ },
+ {
+  "field": "entrance_faces_street",
+  "layer": "or/multnomah/_unincorporated",
+  "new_fingerprint": "e6b015d44b52aff44a2ad30cd36517fdd8faed866a3bd8ed434cc8347edbf194",
+  "new_quote": "or/multnomah/_unincorporated/33.110.txt#L765-L766",
+  "old_fingerprint": "38bae6b578367127cbbbe107ddb7067702cdf1d8e23331105638e99191400fd4",
+  "old_quote": "or/multnomah/_unincorporated/33.110.txt#L768-L769",
+  "when_key": "",
+  "zone": "R20"
+ },
+ {
+  "field": "quadplex_allowed",
+  "layer": "or/multnomah/_unincorporated",
+  "new_fingerprint": "0bd3cf5fdd3a6082c9a347bb16c8fbf5e72c08f969b07c9ced349f485784fc3c",
+  "new_quote": "or/multnomah/_unincorporated/33.110.txt#L306",
+  "old_fingerprint": "6450994089fef41cc73fa8f17ba24402f8b5ee2df2145b654518a8b8ae0d2624",
+  "old_quote": "or/multnomah/_unincorporated/33.110.txt#L310",
+  "when_key": "",
+  "zone": "R20"
+ },
+ {
+  "field": "quadplex_allowed",
+  "layer": "or/multnomah/_unincorporated",
+  "new_fingerprint": "dec1a04a5da743941c99ce02f98dc80b341614a4cc1b6f6d0bac03ed0ca0f5ca",
+  "new_quote": "or/multnomah/_unincorporated/33.110.txt#L298-L299",
+  "old_fingerprint": "9624f6456efb9c1371e68e57ff7af4f15acb11a4a03269986f940c720cf3d93c",
+  "old_quote": "or/multnomah/_unincorporated/33.110.txt#L302-L303",
+  "when_key": "attached_house_division+constrained_sites_overlay",
+  "zone": "R20"
+ },
+ {
+  "field": "max_height_ft",
+  "layer": "or/multnomah/_unincorporated",
+  "new_fingerprint": "e74f454d97f2cb6561a71d146d45d0a9d38f802d20f57281bb66a7e69ede0ea7",
+  "new_quote": "or/multnomah/_unincorporated/33.110.txt#L422,L441",
+  "old_fingerprint": "894e81cfeb183be5835dca91e7ae1868fd2f25b3d7edee6614b963cf52697d30",
+  "old_quote": "or/multnomah/_unincorporated/33.110.txt#L426,L445",
+  "when_key": "",
+  "zone": "R20"
+ },
+ {
+  "field": "setback_front_ft",
+  "layer": "or/multnomah/_unincorporated",
+  "new_fingerprint": "5ce6e4a6e8c5750320a841aa13dc177297e1b276325c48034fd4ccc825dd49eb",
+  "new_quote": "or/multnomah/_unincorporated/33.110.txt#L445",
+  "old_fingerprint": "53498eb388742367781237cdc437ac3f0f4de9f17d629de64900c98dbe6f0a30",
+  "old_quote": "or/multnomah/_unincorporated/33.110.txt#L449",
+  "when_key": "",
+  "zone": "R20"
+ },
+ {
+  "field": "open_space_min_sqft",
+  "layer": "or/multnomah/_unincorporated",
+  "new_fingerprint": "b6384123b6fe91b53af27ef577f2b341804644ddf9209e77245a5b0801231e23",
+  "new_quote": "or/multnomah/_unincorporated/33.110.txt#L419-L422,L457-L461,L847-L866",
+  "old_fingerprint": "5b8b4a37e07b77a04732575b2474d08ed29d920f1609b71d64f0312a9e8148c1",
+  "old_quote": "or/multnomah/_unincorporated/33.110.txt#L423-L426,L461-L465,L851-L870",
+  "when_key": "",
+  "zone": "R20"
+ },
+ {
+  "field": "open_space_min_dimension_ft",
+  "layer": "or/multnomah/_unincorporated",
+  "new_fingerprint": "65f0b110520441b1538ae956eaf09af09f3fa3ad4633b0170159470eb3976b9a",
+  "new_quote": "or/multnomah/_unincorporated/33.110.txt#L457-L461,L855-L857",
+  "old_fingerprint": "0bac869e37572e4b428c5aa6b47b6987afaaf20290ced68ef664795ef62e918e",
+  "old_quote": "or/multnomah/_unincorporated/33.110.txt#L461-L465,L859-L861",
+  "when_key": "",
+  "zone": "R20"
+ },
+ {
+  "field": "setback_side_ft",
+  "layer": "or/multnomah/_unincorporated",
+  "new_fingerprint": "0edf83d4f2dc6d85c5cc9eae5f66d8655dc4e98954c51eabb0794aea31fd911d",
+  "new_quote": "or/multnomah/_unincorporated/33.110.txt#L447",
+  "old_fingerprint": "ce57be96e0ba6a90d76df34a38b243f9a02fca2863d8a26f50000f6cff1f3eb8",
+  "old_quote": "or/multnomah/_unincorporated/33.110.txt#L451",
+  "when_key": "",
+  "zone": "R20"
+ },
+ {
+  "field": "setback_rear_ft",
+  "layer": "or/multnomah/_unincorporated",
+  "new_fingerprint": "2457eb8f05846e25d280d5a5d0dd85834488ee726608f7d3663429c32cb250ce",
+  "new_quote": "or/multnomah/_unincorporated/33.110.txt#L449",
+  "old_fingerprint": "e8b94c5b48ea6bd893a4c52cbad7641b9b8e2a12af9ef8ae5ee0776fa701e814",
+  "old_quote": "or/multnomah/_unincorporated/33.110.txt#L453",
+  "when_key": "",
+  "zone": "R20"
+ },
+ {
+  "field": "setback_rear_ft",
+  "layer": "or/multnomah/_unincorporated",
+  "new_fingerprint": "f3c0bf91c9e38ff2cde5f3423fbd4a921facfeca945a7f352e606206dab51bba",
+  "new_quote": "or/multnomah/_unincorporated/33.110.txt#L707-L708",
+  "old_fingerprint": "5ae6f2427105d6d1ce189a664f73401346e74b64a2d05107f36e9b5d29ad8733",
+  "old_quote": "or/multnomah/_unincorporated/33.110.txt#L710-L711",
+  "when_key": "alley_at_rear",
+  "zone": "R20"
+ },
+ {
+  "field": "setback_alley_side_ft",
+  "layer": "or/multnomah/_unincorporated",
+  "new_fingerprint": "85f2c6aa3793548a7419aaaf7ece5b3c27417593a6871f59d30093b94df36b8a",
+  "new_quote": "or/multnomah/_unincorporated/33.110.txt#L707-L708",
+  "old_fingerprint": "8f5a86c9629388f87fe192ca9744aa8ddd973da3a336beaeb54dff0cf5440344",
+  "old_quote": "or/multnomah/_unincorporated/33.110.txt#L710-L711",
+  "when_key": "",
+  "zone": "R20"
+ },
+ {
+  "field": "min_lot_sqft",
+  "layer": "or/multnomah/_unincorporated",
+  "new_fingerprint": "052649ccb6b9c59fccf2320d4e1f174bbd6852720c6fecc10ea81a8fbc98b27c",
+  "new_quote": "or/multnomah/_unincorporated/33.110.txt#L1446",
+  "old_fingerprint": "738810a1f0f12d9dc7b8dc63001ca4c9ee800874ffb0446d99d4c62d40a41480",
+  "old_quote": "or/multnomah/_unincorporated/33.110.txt#L1449",
+  "when_key": "",
+  "zone": "R20"
+ },
+ {
+  "field": "min_lot_width_ft",
+  "layer": "or/multnomah/_unincorporated",
+  "new_fingerprint": "f66d5c5505a3583838f01fdb67ff79ba583acba9c29226881cc12e8ce3d02bf1",
+  "new_quote": "or/multnomah/_unincorporated/33.110.txt#L368-L372",
+  "old_fingerprint": "b9b1a95c840c8ccb35a71ba62c58fab24a4a372d5a0da28642c132d465a74591",
+  "old_quote": "or/multnomah/_unincorporated/33.110.txt#L372-L376",
+  "when_key": "",
+  "zone": "R20"
+ },
+ {
+  "field": "lot_of_record_relief",
+  "layer": "or/multnomah/_unincorporated",
+  "new_fingerprint": "7372a15e484c6448d9d9288df9d920803618dd2d881027da43c4b899041396d3",
+  "new_quote": "or/multnomah/_unincorporated/33.110.txt#L336-L337,L347-L350,L356-L363",
+  "old_fingerprint": "4ce460c6030384309da99ac964ce010d587926f7002fa32f56ed225d64db7f56",
+  "old_quote": "or/multnomah/_unincorporated/33.110.txt#L340-L341,L351-L354,L360-L367",
+  "when_key": "",
+  "zone": "R20"
+ },
+ {
+  "field": "lot_of_record_condition",
+  "layer": "or/multnomah/_unincorporated",
+  "new_fingerprint": "0252c164c475ed85c14fe2b30b9b16ad810463930d7b202f8758195772b72cff",
+  "new_quote": "or/multnomah/_unincorporated/33.110.txt#L347-L350",
+  "old_fingerprint": "6db70c012e43812a3f559df9fb7a212788d27d32fcdfe3fba94f84bbb572ca17",
+  "old_quote": "or/multnomah/_unincorporated/33.110.txt#L351-L354",
+  "when_key": "",
+  "zone": "R20"
+ },
+ {
+  "field": "coverage_curve",
+  "layer": "or/multnomah/_unincorporated",
+  "new_fingerprint": "c5eb42f10f92fce7c9421a1f86ac4e20757efe0a251e568ad1f0f3b34ccacb11",
+  "new_quote": "or/multnomah/_unincorporated/33.110.txt#L742-L748",
+  "old_fingerprint": "abf5bebae1e58415d53d8dac81e86d16daf79fd33a909aec2c6d30c15f7c3e0c",
+  "old_quote": "or/multnomah/_unincorporated/33.110.txt#L745-L751",
+  "when_key": "",
+  "zone": "R20"
+ },
+ {
+  "field": "setback_garage_entrance_ft",
+  "layer": "or/multnomah/_unincorporated",
+  "new_fingerprint": "909c31f63d5e47e0078f4407b49365966d89614e8651ee79eacad655e309b88a",
+  "new_quote": "or/multnomah/_unincorporated/33.110.txt#L451",
+  "old_fingerprint": "ec65b887f20bd870b0fa83f3630263ddfda7248d6da115b349d9328b72c9d5d3",
+  "old_quote": "or/multnomah/_unincorporated/33.110.txt#L455",
+  "when_key": "",
+  "zone": "R20"
+ },
+ {
+  "field": "setback_garage_entrance_ft",
+  "layer": "or/multnomah/_unincorporated",
+  "new_fingerprint": "066977591eeabae360b46d398dfc94fdf35ac89e4af27a8015168414794dd8dd",
+  "new_quote": "or/multnomah/_unincorporated/33.110.txt#L707-L708",
+  "old_fingerprint": "8fb462b089585b39d6450d49a82d5cd92db83905925c8e6fd86a094454b981ca",
+  "old_quote": "or/multnomah/_unincorporated/33.110.txt#L710-L711",
+  "when_key": "abuts_alley",
+  "zone": "R20"
+ },
+ {
+  "field": "quadplex_allowed",
+  "layer": "or/multnomah/_unincorporated",
+  "new_fingerprint": "a3e22a6d7f7c8134bfcd0a1e83c21b9d68fb442b927a298a4b283766a2200f22",
+  "new_quote": "or/multnomah/_unincorporated/33.110.txt#L75-L77,L292-L295,L306-L307",
+  "old_fingerprint": "c2aac868191c63ce15a1ee6dfffa2184ee0c438e854bdb251462962751b4b5ce",
+  "old_quote": "or/multnomah/_unincorporated/33.110.txt#L75-L77,L296-L299,L310-L311",
+  "when_key": "",
+  "zone": "RF"
+ },
+ {
+  "field": "max_height_ft",
+  "layer": "or/multnomah/_unincorporated",
+  "new_fingerprint": "42337381e2f2aa26521fab4f7088c0178c00f646b51f69a9087d5c2ca3de537c",
+  "new_quote": "or/multnomah/_unincorporated/33.110.txt#L422,L441",
+  "old_fingerprint": "9ab430c019d1bf67a0abb22287310f2d18db0ad5346a89468147c64b9d21b97c",
+  "old_quote": "or/multnomah/_unincorporated/33.110.txt#L426,L445",
+  "when_key": "",
+  "zone": "RF"
+ },
+ {
+  "field": "setback_front_ft",
+  "layer": "or/multnomah/_unincorporated",
+  "new_fingerprint": "37277b80dc7f06128a4dbbc9b50a03841ed9a4c5bb7315f5108556d7b545c9d0",
+  "new_quote": "or/multnomah/_unincorporated/33.110.txt#L445",
+  "old_fingerprint": "fdccdcf339113ae7ba18b0c52a19a8c78e98c524a80266ff10303782874dd136",
+  "old_quote": "or/multnomah/_unincorporated/33.110.txt#L449",
+  "when_key": "",
+  "zone": "RF"
+ },
+ {
+  "field": "open_space_min_sqft",
+  "layer": "or/multnomah/_unincorporated",
+  "new_fingerprint": "c7acc601dd1a4567d6f5e5e8e42be2c8e6ae62f370f2b41c717ebf96c0b85615",
+  "new_quote": "or/multnomah/_unincorporated/33.110.txt#L419-L422,L457-L461,L847-L866",
+  "old_fingerprint": "374d78f02fc17b5e443275d31809c474b538f8495161cb08fb7b06e43b34be3a",
+  "old_quote": "or/multnomah/_unincorporated/33.110.txt#L423-L426,L461-L465,L851-L870",
+  "when_key": "",
+  "zone": "RF"
+ },
+ {
+  "field": "open_space_min_dimension_ft",
+  "layer": "or/multnomah/_unincorporated",
+  "new_fingerprint": "c9f8a36cf919b99ba71cdb658008bfecea2360c779f887e2ccaa3bfe41bcd163",
+  "new_quote": "or/multnomah/_unincorporated/33.110.txt#L457-L461,L855-L857",
+  "old_fingerprint": "4f4bf23238a91ac2063889a000e3f5e4b63f7228aebc6d1e72891151ccee82c3",
+  "old_quote": "or/multnomah/_unincorporated/33.110.txt#L461-L465,L859-L861",
+  "when_key": "",
+  "zone": "RF"
+ },
+ {
+  "field": "setback_garage_entrance_ft",
+  "layer": "or/multnomah/_unincorporated",
+  "new_fingerprint": "c442fc0bad52badf42b784c5dea47022b91366d7dc8a55b1600565e856ab8702",
+  "new_quote": "or/multnomah/_unincorporated/33.110.txt#L451",
+  "old_fingerprint": "938a02a1d363d042a1f33e0cc4c68b6ac26bd64832c5088785c62d503b4beb93",
+  "old_quote": "or/multnomah/_unincorporated/33.110.txt#L455",
+  "when_key": "",
+  "zone": "RF"
+ },
+ {
+  "field": "setback_garage_entrance_ft",
+  "layer": "or/multnomah/_unincorporated",
+  "new_fingerprint": "105917c3d84f3164c49aecd739983c569ab00886efba66f1e43a71eef0cc4d8c",
+  "new_quote": "or/multnomah/_unincorporated/33.110.txt#L707-L708",
+  "old_fingerprint": "080effcec8d6efdce5846f9865b1b09227333fc899e6867c1efe2b8c1a9b273e",
+  "old_quote": "or/multnomah/_unincorporated/33.110.txt#L710-L711",
+  "when_key": "abuts_alley",
+  "zone": "RF"
+ },
+ {
+  "field": "setback_rear_ft",
+  "layer": "or/multnomah/_unincorporated",
+  "new_fingerprint": "f0faf1375b25d4793c0de33df00c2095c58e48029df4254de4f047116d92fca7",
+  "new_quote": "or/multnomah/_unincorporated/33.110.txt#L449",
+  "old_fingerprint": "cf2009856f372c03a1ff34741b31530bae6218cc29ce3720f71d141a8bef2d25",
+  "old_quote": "or/multnomah/_unincorporated/33.110.txt#L453",
+  "when_key": "",
+  "zone": "RF"
+ },
+ {
+  "field": "setback_rear_ft",
+  "layer": "or/multnomah/_unincorporated",
+  "new_fingerprint": "05204bc0dfeaed2ef7bdbc4b20cf7384525ccd58bfa6527fd0d9239b3818a9b8",
+  "new_quote": "or/multnomah/_unincorporated/33.110.txt#L707-L708",
+  "old_fingerprint": "14b8da212b4f8ce15d1370d3bdf8ab6a816ae713ffb254d32243e5d961e4043d",
+  "old_quote": "or/multnomah/_unincorporated/33.110.txt#L710-L711",
+  "when_key": "alley_at_rear",
+  "zone": "RF"
+ },
+ {
+  "field": "setback_alley_side_ft",
+  "layer": "or/multnomah/_unincorporated",
+  "new_fingerprint": "5d7f3f71c16948bc61709728147ecda835ba4df7a67385e68e604e6175b0dffb",
+  "new_quote": "or/multnomah/_unincorporated/33.110.txt#L707-L708",
+  "old_fingerprint": "a02043eac586562ff7f4b3bfa937615d83e3073ae044b8728c21a9fb1b04ef2b",
+  "old_quote": "or/multnomah/_unincorporated/33.110.txt#L710-L711",
+  "when_key": "",
+  "zone": "RF"
+ },
+ {
+  "field": "setback_side_ft",
+  "layer": "or/multnomah/_unincorporated",
+  "new_fingerprint": "8b7f9c6473921fd2dd803cf718d1d802a8ada1cfcbf95d4d10218572cb3e0670",
+  "new_quote": "or/multnomah/_unincorporated/33.110.txt#L447",
+  "old_fingerprint": "1145db71c89393dd8bb300efa1a7594aa7fc0fb0251c7fd9c2cf01cd706024af",
+  "old_quote": "or/multnomah/_unincorporated/33.110.txt#L451",
+  "when_key": "",
+  "zone": "RF"
+ },
+ {
+  "field": "max_far",
+  "layer": "or/multnomah/_unincorporated",
+  "new_fingerprint": "e205ead4ed64e621196633987ac46bbc1fc601701d05d92e43794f8ed50ab354",
+  "new_quote": "or/multnomah/_unincorporated/33.110.txt#L419-L422,L424,L428-L431",
+  "old_fingerprint": "06a507980384ad4ab9f49b4ddd93dd2faf7e1fe1252c81b23adeaf970980e0e6",
+  "old_quote": "or/multnomah/_unincorporated/33.110.txt#L423-L426,L428,L432-L435",
+  "when_key": "",
+  "zone": "R5"
+ },
+ {
+  "field": "entrance_faces_street",
+  "layer": "or/multnomah/_unincorporated",
+  "new_fingerprint": "683cbbbf62e476493b16985800c0d4fd715a73f0a9bdc2706949c8d466551aea",
+  "new_quote": "or/multnomah/_unincorporated/33.110.txt#L765-L766,L778-L809",
+  "old_fingerprint": "af3c4d2be0d92dada83e0ac01d9f75d19af15ccc79bc4acc9615e1be7b5b56b4",
+  "old_quote": "or/multnomah/_unincorporated/33.110.txt#L768-L769,L781-L812",
+  "when_key": "",
+  "zone": "R5"
+ },
+ {
+  "field": "entrance_angle_max_deg",
+  "layer": "or/multnomah/_unincorporated",
+  "new_fingerprint": "11108495c66cd344ffc311e08d6d1696c282a3e03e871a16b2e673f8dbd9fd47",
+  "new_quote": "or/multnomah/_unincorporated/33.110.txt#L787",
+  "old_fingerprint": "56be08760bd55b97ae64a08de8cfe71e31df866ce97a2f582ae6260cdcd9ed58",
+  "old_quote": "or/multnomah/_unincorporated/33.110.txt#L790",
+  "when_key": "",
+  "zone": "R5"
+ },
+ {
+  "field": "quadplex_allowed",
+  "layer": "or/multnomah/_unincorporated",
+  "new_fingerprint": "0504485443330d803eb0929c9dee97960cd2f78b7c9d6d6364bc172a5f5571e3",
+  "new_quote": "or/multnomah/_unincorporated/33.110.txt#L306",
+  "old_fingerprint": "7563221557e1c64b04b0a2a46ad72632a9e106abf694c027104cd1052a780f6a",
+  "old_quote": "or/multnomah/_unincorporated/33.110.txt#L310",
+  "when_key": "",
+  "zone": "R5"
+ },
+ {
+  "field": "quadplex_allowed",
+  "layer": "or/multnomah/_unincorporated",
+  "new_fingerprint": "573643907c6f940eb4cf7414c4d48baee92ce646e719de6bab5e0b48314eaec1",
+  "new_quote": "or/multnomah/_unincorporated/33.110.txt#L298-L299",
+  "old_fingerprint": "7792e0b2de5c5c514b62e57e7a886fd08d4c5dc69d3fe1f20b539775a06c4d1a",
+  "old_quote": "or/multnomah/_unincorporated/33.110.txt#L302-L303",
+  "when_key": "attached_house_division+constrained_sites_overlay",
+  "zone": "R5"
+ },
+ {
+  "field": "max_height_ft",
+  "layer": "or/multnomah/_unincorporated",
+  "new_fingerprint": "6c5ab5212879596731eac6a3b419b65776d48245de88cc07b6028ba0c5d7c3be",
+  "new_quote": "or/multnomah/_unincorporated/33.110.txt#L422,L441",
+  "old_fingerprint": "efd02e7c2d8fd2891b29747da1f752b3c5f76e3b4dd8fba67bc0c8e4701834c8",
+  "old_quote": "or/multnomah/_unincorporated/33.110.txt#L426,L445",
+  "when_key": "",
+  "zone": "R5"
+ },
+ {
+  "field": "setback_front_ft",
+  "layer": "or/multnomah/_unincorporated",
+  "new_fingerprint": "d34de6d316169cb5bc452f3a7ae4669b73cedbc5e6269db7eeadb9a3855e0b15",
+  "new_quote": "or/multnomah/_unincorporated/33.110.txt#L445",
+  "old_fingerprint": "b07a6e4e1475c17050716e672ad3c07ca9ec2a922fd50c78e49f24a6320a24e9",
+  "old_quote": "or/multnomah/_unincorporated/33.110.txt#L449",
+  "when_key": "",
+  "zone": "R5"
+ },
+ {
+  "field": "open_space_min_sqft",
+  "layer": "or/multnomah/_unincorporated",
+  "new_fingerprint": "50850397da374deca849ea153666185fd6689badf4dfff3bff45160bf340761f",
+  "new_quote": "or/multnomah/_unincorporated/33.110.txt#L419-L422,L457-L461,L847-L866",
+  "old_fingerprint": "8d7b4b002800b1c0297c7347135e8cfec703a73c650693f2a2567722b222809e",
+  "old_quote": "or/multnomah/_unincorporated/33.110.txt#L423-L426,L461-L465,L851-L870",
+  "when_key": "",
+  "zone": "R5"
+ },
+ {
+  "field": "open_space_min_dimension_ft",
+  "layer": "or/multnomah/_unincorporated",
+  "new_fingerprint": "beb9c8972fd49ba1ee07211e69a86717d254d2641c67f3a5d7a621abc4b1f534",
+  "new_quote": "or/multnomah/_unincorporated/33.110.txt#L457-L461,L855-L857",
+  "old_fingerprint": "615746bde433e428d765f9ba4532ac90dc5366b652162609be1967f93e169cbe",
+  "old_quote": "or/multnomah/_unincorporated/33.110.txt#L461-L465,L859-L861",
+  "when_key": "",
+  "zone": "R5"
+ },
+ {
+  "field": "setback_side_ft",
+  "layer": "or/multnomah/_unincorporated",
+  "new_fingerprint": "568f6393f759f08ddb142818c78067db0425eb5c6efdaded450ae3773ee9a863",
+  "new_quote": "or/multnomah/_unincorporated/33.110.txt#L447",
+  "old_fingerprint": "07736e6d47442b6fafdf66a9dd55f7bda2c286cd67789137d13c30ba19b10e14",
+  "old_quote": "or/multnomah/_unincorporated/33.110.txt#L451",
+  "when_key": "",
+  "zone": "R5"
+ },
+ {
+  "field": "setback_rear_ft",
+  "layer": "or/multnomah/_unincorporated",
+  "new_fingerprint": "a6947ee45f12ce93cf81d6ea9eb4037417a9ac0d232fd3a3ad079ecfccd86d6e",
+  "new_quote": "or/multnomah/_unincorporated/33.110.txt#L449",
+  "old_fingerprint": "7c58c3b6f75f93bd5d453a889dfa32b1987d8eb0dae42cf0f8b4debb9c636d02",
+  "old_quote": "or/multnomah/_unincorporated/33.110.txt#L453",
+  "when_key": "",
+  "zone": "R5"
+ },
+ {
+  "field": "setback_rear_ft",
+  "layer": "or/multnomah/_unincorporated",
+  "new_fingerprint": "caac28aeae6f4458893fb068bfee3cb687cb84659e60c35346fe6cd5d7237d05",
+  "new_quote": "or/multnomah/_unincorporated/33.110.txt#L707-L708",
+  "old_fingerprint": "1ca88a519f95bdb2af212264503a5d1442ff29f66fcb4893926c1d00e41fe424",
+  "old_quote": "or/multnomah/_unincorporated/33.110.txt#L710-L711",
+  "when_key": "alley_at_rear",
+  "zone": "R5"
+ },
+ {
+  "field": "setback_alley_side_ft",
+  "layer": "or/multnomah/_unincorporated",
+  "new_fingerprint": "95549e42543555e30e4e7a5e72fed164d21e8c23d13f91b6972474164199201e",
+  "new_quote": "or/multnomah/_unincorporated/33.110.txt#L707-L708",
+  "old_fingerprint": "f3a2fc799ad9b92a8918b52f4a77e9c522805773cf8336c386e40d9dc1cd487e",
+  "old_quote": "or/multnomah/_unincorporated/33.110.txt#L710-L711",
+  "when_key": "",
+  "zone": "R5"
+ },
+ {
+  "field": "setback_garage_entrance_ft",
+  "layer": "or/multnomah/_unincorporated",
+  "new_fingerprint": "89a42ce12eeb3a09723115b9361fb1e4aa6e87b3640380ae455531c832636362",
+  "new_quote": "or/multnomah/_unincorporated/33.110.txt#L451",
+  "old_fingerprint": "6d10d245b0f50cbae975e7cc8744a1ea8eff50a62adb7c7b98274cc005998f00",
+  "old_quote": "or/multnomah/_unincorporated/33.110.txt#L455",
+  "when_key": "",
+  "zone": "R5"
+ },
+ {
+  "field": "setback_garage_entrance_ft",
+  "layer": "or/multnomah/_unincorporated",
+  "new_fingerprint": "367f3fc40a3eddc62fc51bb116b3ecab29bf8929c3394d54205b52b69a672ed7",
+  "new_quote": "or/multnomah/_unincorporated/33.110.txt#L707-L708",
+  "old_fingerprint": "efd9aab782cd112c13efc564023f2f4d8faa00efd3206500ff455f53ae0bc75d",
+  "old_quote": "or/multnomah/_unincorporated/33.110.txt#L710-L711",
+  "when_key": "abuts_alley",
+  "zone": "R5"
+ },
+ {
+  "field": "min_lot_sqft",
+  "layer": "or/multnomah/_unincorporated",
+  "new_fingerprint": "9e6d456564e0c5680ebba869049f4876b3b0c86e6486d9fb3e4e0248feb7c66c",
+  "new_quote": "or/multnomah/_unincorporated/33.110.txt#L1449",
+  "old_fingerprint": "587c3bd7a5f421bb23cbea75ae58cc4ba92ba776a7af2b5c9aac4c40feb11a73",
+  "old_quote": "or/multnomah/_unincorporated/33.110.txt#L1452",
+  "when_key": "",
+  "zone": "R5"
+ },
+ {
+  "field": "min_lot_width_ft",
+  "layer": "or/multnomah/_unincorporated",
+  "new_fingerprint": "169ef31445d6de0b7a4431486a2675cf5083b1985336e4bd865039ee04b72bba",
+  "new_quote": "or/multnomah/_unincorporated/33.110.txt#L368-L372",
+  "old_fingerprint": "9574d1772111ca947e7cef288c09b3b1961cf01d5b95695917e4de090fd5f125",
+  "old_quote": "or/multnomah/_unincorporated/33.110.txt#L372-L376",
+  "when_key": "",
+  "zone": "R5"
+ },
+ {
+  "field": "lot_of_record_relief",
+  "layer": "or/multnomah/_unincorporated",
+  "new_fingerprint": "e5d5519c329483912634a87477d21a091d5a4852835a148e68fd6ccb7e32910c",
+  "new_quote": "or/multnomah/_unincorporated/33.110.txt#L336-L337,L347-L350,L356-L363",
+  "old_fingerprint": "346772cb460b43597828ef3d1eff04ef3062b83add78c45377f1e862894cd991",
+  "old_quote": "or/multnomah/_unincorporated/33.110.txt#L340-L341,L351-L354,L360-L367",
+  "when_key": "",
+  "zone": "R5"
+ },
+ {
+  "field": "lot_of_record_condition",
+  "layer": "or/multnomah/_unincorporated",
+  "new_fingerprint": "28a663f077e4de5b47592ceb515b86ea532999160e74deec39cb814b70303f90",
+  "new_quote": "or/multnomah/_unincorporated/33.110.txt#L347-L350",
+  "old_fingerprint": "6f8f6205be6951b9f00243c8a98b619a4ed30a83ec817ccd56c0609a6349ab11",
+  "old_quote": "or/multnomah/_unincorporated/33.110.txt#L351-L354",
+  "when_key": "",
+  "zone": "R5"
+ },
+ {
+  "field": "min_density_trigger_lot_sqft",
+  "layer": "or/multnomah/_unincorporated",
+  "new_fingerprint": "7e6bcc286095fd653f1edff46a9e8d1c06141491646e9304de3e0282a7d67d51",
+  "new_quote": "or/multnomah/_unincorporated/33.110.txt#L410,L411",
+  "old_fingerprint": "2a5c69b277506944dd8644a25ffe2348877fcd4fbeba08817b1dfaad8abf7584",
+  "old_quote": "or/multnomah/_unincorporated/33.110.txt#L414,L415",
+  "when_key": "",
+  "zone": "R5"
+ },
+ {
+  "field": "min_units_at_trigger",
+  "layer": "or/multnomah/_unincorporated",
+  "new_fingerprint": "11d6c14cc254ec1a0d645a058d63675673a2ad2edbfb0b76a3980b5f326f0907",
+  "new_quote": "or/multnomah/_unincorporated/33.110.txt#L410,L411",
+  "old_fingerprint": "6dca6b96dd392ad461b453c0abdb9ebcef706573b0f7146abe9aae324b02f4e3",
+  "old_quote": "or/multnomah/_unincorporated/33.110.txt#L414,L415",
+  "when_key": "",
+  "zone": "R5"
+ },
+ {
+  "field": "coverage_curve",
+  "layer": "or/multnomah/_unincorporated",
+  "new_fingerprint": "1eb0815d1c03615be59d8ae70833a8721130cf4920197971d6a27dca70efc62e",
+  "new_quote": "or/multnomah/_unincorporated/33.110.txt#L742-L748",
+  "old_fingerprint": "c3bff6c0f34d0e521520801e0d1d58c74c3337bb32d7ece00d2893bc759d4ac9",
+  "old_quote": "or/multnomah/_unincorporated/33.110.txt#L745-L751",
+  "when_key": "",
+  "zone": "R5"
+ },
+ {
+  "field": "max_far",
+  "layer": "or/multnomah/_unincorporated",
+  "new_fingerprint": "b41b0784f496b099f204265622ac2d70c0b900e75311d4b78ad2e28dc222c355",
+  "new_quote": "or/multnomah/_unincorporated/33.110.txt#L419-L422,L424,L428-L431",
+  "old_fingerprint": "82d96f90252321515a8b38ffbe95b2f5cd88ae258e541e39615787cda60d6f93",
+  "old_quote": "or/multnomah/_unincorporated/33.110.txt#L423-L426,L428,L432-L435",
+  "when_key": "",
+  "zone": "R7"
+ },
+ {
+  "field": "entrance_faces_street",
+  "layer": "or/multnomah/_unincorporated",
+  "new_fingerprint": "a94e2ee4c0029db50a455e779ad48106ababc36d05de0b9ae66ab7d304783a5f",
+  "new_quote": "or/multnomah/_unincorporated/33.110.txt#L765-L766,L778-L809",
+  "old_fingerprint": "e4ab08a7976553322b82f9d4ccbd329bd1007eab68f112e7b5d18ece21a3da38",
+  "old_quote": "or/multnomah/_unincorporated/33.110.txt#L768-L769,L781-L812",
+  "when_key": "",
+  "zone": "R7"
+ },
+ {
+  "field": "entrance_angle_max_deg",
+  "layer": "or/multnomah/_unincorporated",
+  "new_fingerprint": "5d22ce91886a3c9a5caed650ae05a1f794c94e54e0519cb4255066117ca999d9",
+  "new_quote": "or/multnomah/_unincorporated/33.110.txt#L787",
+  "old_fingerprint": "8cc71e8a1e9ae491d4b9fc2a48b6625b196ad68a15b4f2cf7af7efe4fe7d0446",
+  "old_quote": "or/multnomah/_unincorporated/33.110.txt#L790",
+  "when_key": "",
+  "zone": "R7"
+ },
+ {
+  "field": "quadplex_allowed",
+  "layer": "or/multnomah/_unincorporated",
+  "new_fingerprint": "2dd2a1cf8d40bba53184b71c426f578526eb3c3c89519172c2c1094a4a63d206",
+  "new_quote": "or/multnomah/_unincorporated/33.110.txt#L306",
+  "old_fingerprint": "c64a9e6e0d27b04d1c5109e138326716184bc91ca7d87d091170ceae74800d6a",
+  "old_quote": "or/multnomah/_unincorporated/33.110.txt#L310",
+  "when_key": "",
+  "zone": "R7"
+ },
+ {
+  "field": "quadplex_allowed",
+  "layer": "or/multnomah/_unincorporated",
+  "new_fingerprint": "edff9916e1d19f0bad3246309a9c35a657bec5c77bd89257210b2dd51c42caeb",
+  "new_quote": "or/multnomah/_unincorporated/33.110.txt#L298-L299",
+  "old_fingerprint": "a2c9793a50654ed8c08210574a646f5f58e77abaf03b1bf6f829a039eca43c3b",
+  "old_quote": "or/multnomah/_unincorporated/33.110.txt#L302-L303",
+  "when_key": "attached_house_division+constrained_sites_overlay",
+  "zone": "R7"
+ },
+ {
+  "field": "max_height_ft",
+  "layer": "or/multnomah/_unincorporated",
+  "new_fingerprint": "c93454a97cec1a97717648867701d1c89a54d158ca4755272a061017aa519fa0",
+  "new_quote": "or/multnomah/_unincorporated/33.110.txt#L422,L441",
+  "old_fingerprint": "04ec3f2078a0d0a67330d729bbdf1751703c7a4659990434d5a42ec3eec47cf7",
+  "old_quote": "or/multnomah/_unincorporated/33.110.txt#L426,L445",
+  "when_key": "",
+  "zone": "R7"
+ },
+ {
+  "field": "min_density_trigger_lot_sqft",
+  "layer": "or/multnomah/_unincorporated",
+  "new_fingerprint": "f0c70e40b411066b5b438f83259767a2c85eb21d28b4018587a833e71fa8967b",
+  "new_quote": "or/multnomah/_unincorporated/33.110.txt#L408,L409",
+  "old_fingerprint": "57b555cbb5586b44b2a701104b2efd2f19eadf007917713aeab1e316a52a6a94",
+  "old_quote": "or/multnomah/_unincorporated/33.110.txt#L412,L413",
+  "when_key": "",
+  "zone": "R7"
+ },
+ {
+  "field": "min_units_at_trigger",
+  "layer": "or/multnomah/_unincorporated",
+  "new_fingerprint": "f506dc5b01f78c27dfddff00603c448fbf7525c6538eaabc16d34ebb9e8901ea",
+  "new_quote": "or/multnomah/_unincorporated/33.110.txt#L408,L409",
+  "old_fingerprint": "2414d087beadf98b3ff6ed0c4a2d1110fe48434e96e7953563b31830009c7bc2",
+  "old_quote": "or/multnomah/_unincorporated/33.110.txt#L412,L413",
+  "when_key": "",
+  "zone": "R7"
+ },
+ {
+  "field": "setback_front_ft",
+  "layer": "or/multnomah/_unincorporated",
+  "new_fingerprint": "b9e23c32f4fbd863f40fd24f352f9c2c0b74dbb79c70f47cd8b12c3fba81094f",
+  "new_quote": "or/multnomah/_unincorporated/33.110.txt#L445",
+  "old_fingerprint": "1f184a45e5cac2930141267364b4cc92d7dcb4da3ad0da881ce5dfe2800c8154",
+  "old_quote": "or/multnomah/_unincorporated/33.110.txt#L449",
+  "when_key": "",
+  "zone": "R7"
+ },
+ {
+  "field": "open_space_min_sqft",
+  "layer": "or/multnomah/_unincorporated",
+  "new_fingerprint": "48579413dba304f6f8d13f33e3cceb448e9cb6da13968bc70db171e5d875835b",
+  "new_quote": "or/multnomah/_unincorporated/33.110.txt#L419-L422,L457-L461,L847-L866",
+  "old_fingerprint": "74f0eebbdefa4dc350d69d1d54df9f4c102a99ae6a02e0b2f8f92b361224c614",
+  "old_quote": "or/multnomah/_unincorporated/33.110.txt#L423-L426,L461-L465,L851-L870",
+  "when_key": "",
+  "zone": "R7"
+ },
+ {
+  "field": "open_space_min_dimension_ft",
+  "layer": "or/multnomah/_unincorporated",
+  "new_fingerprint": "48d1f7ecf8435997e6ee83f953a6b109b443eee01d38d41a8b2f6f59c12f0431",
+  "new_quote": "or/multnomah/_unincorporated/33.110.txt#L457-L461,L855-L857",
+  "old_fingerprint": "ce83e227dc1582889be7cae78d7fdb9478b21c21fac21f4d624639e2f2833f11",
+  "old_quote": "or/multnomah/_unincorporated/33.110.txt#L461-L465,L859-L861",
+  "when_key": "",
+  "zone": "R7"
+ },
+ {
+  "field": "setback_side_ft",
+  "layer": "or/multnomah/_unincorporated",
+  "new_fingerprint": "f37803a7ae83852d7c79027505f1134d14ee9d84adccd33ba4fe21412308eb5a",
+  "new_quote": "or/multnomah/_unincorporated/33.110.txt#L447",
+  "old_fingerprint": "5abea651b0320a9f34adfa040245742b915bd6c5c74b8cbf00a30a39370a6310",
+  "old_quote": "or/multnomah/_unincorporated/33.110.txt#L451",
+  "when_key": "",
+  "zone": "R7"
+ },
+ {
+  "field": "setback_rear_ft",
+  "layer": "or/multnomah/_unincorporated",
+  "new_fingerprint": "ea00f33d76d1e2977aee7626b54e9ab2c4a7bcde979452997a741c6c548f25a6",
+  "new_quote": "or/multnomah/_unincorporated/33.110.txt#L449",
+  "old_fingerprint": "232962eb65dd21987d2692b10ab4a49ac6726c552a9e305001598e60271d1fed",
+  "old_quote": "or/multnomah/_unincorporated/33.110.txt#L453",
+  "when_key": "",
+  "zone": "R7"
+ },
+ {
+  "field": "setback_rear_ft",
+  "layer": "or/multnomah/_unincorporated",
+  "new_fingerprint": "39d45317c0812407c7fdf1513439ca1e41ac2fb647ff8afea3671d0e19e7b05b",
+  "new_quote": "or/multnomah/_unincorporated/33.110.txt#L707-L708",
+  "old_fingerprint": "e54b0291b40268a3ad1055f21d8f3d60e30715dd606b9a9bd3e884278ba8532d",
+  "old_quote": "or/multnomah/_unincorporated/33.110.txt#L710-L711",
+  "when_key": "alley_at_rear",
+  "zone": "R7"
+ },
+ {
+  "field": "setback_alley_side_ft",
+  "layer": "or/multnomah/_unincorporated",
+  "new_fingerprint": "5c75ad6b0ddfac0208c5fa78cce10aed85fa2379838dce6d26ad7337aa74e080",
+  "new_quote": "or/multnomah/_unincorporated/33.110.txt#L707-L708",
+  "old_fingerprint": "7a5a6b842568d1ece64ef74d0b1b6216ec2144fac4bfc3c967d13cd3d88c8ca7",
+  "old_quote": "or/multnomah/_unincorporated/33.110.txt#L710-L711",
+  "when_key": "",
+  "zone": "R7"
+ },
+ {
+  "field": "min_lot_sqft",
+  "layer": "or/multnomah/_unincorporated",
+  "new_fingerprint": "b56e55eb54e9ff34379ec029bcc8d54fed24c7745530c0f2b6c554bbdc647acb",
+  "new_quote": "or/multnomah/_unincorporated/33.110.txt#L1448",
+  "old_fingerprint": "7883f36457a7dcfd138f641479515d682bc323a7fefcabdd311b982332782835",
+  "old_quote": "or/multnomah/_unincorporated/33.110.txt#L1451",
+  "when_key": "",
+  "zone": "R7"
+ },
+ {
+  "field": "min_lot_width_ft",
+  "layer": "or/multnomah/_unincorporated",
+  "new_fingerprint": "bfc91b1ad26e058467b4cd5638bf274a587498242f6b24c040d3fa985e9a80a3",
+  "new_quote": "or/multnomah/_unincorporated/33.110.txt#L368-L372",
+  "old_fingerprint": "22625a133ac8307e47242081459938259a50a9e1498e6fce948f5b6e5526c0e0",
+  "old_quote": "or/multnomah/_unincorporated/33.110.txt#L372-L376",
+  "when_key": "",
+  "zone": "R7"
+ },
+ {
+  "field": "lot_of_record_relief",
+  "layer": "or/multnomah/_unincorporated",
+  "new_fingerprint": "2274946803452b3e167018de5c5b011528d4b8a376bacf2f9f25bf40eebdf022",
+  "new_quote": "or/multnomah/_unincorporated/33.110.txt#L336-L337,L347-L350,L356-L363",
+  "old_fingerprint": "c1d60346d8914a0aaae72db550730525451297bac31dbf616e0c4bad172fc283",
+  "old_quote": "or/multnomah/_unincorporated/33.110.txt#L340-L341,L351-L354,L360-L367",
+  "when_key": "",
+  "zone": "R7"
+ },
+ {
+  "field": "lot_of_record_condition",
+  "layer": "or/multnomah/_unincorporated",
+  "new_fingerprint": "51444374be556ae87232def9c862e7d5c2dd99ce81981f36c52f7bb7b0f78cc0",
+  "new_quote": "or/multnomah/_unincorporated/33.110.txt#L347-L350",
+  "old_fingerprint": "f1f491ddaa954acceb387af1b68dab8d3f8bf47cc612fd24c2c56d707a38a7a0",
+  "old_quote": "or/multnomah/_unincorporated/33.110.txt#L351-L354",
+  "when_key": "",
+  "zone": "R7"
+ },
+ {
+  "field": "coverage_curve",
+  "layer": "or/multnomah/_unincorporated",
+  "new_fingerprint": "2d1735734c065b1bf7a8b4fd62618e4eebda253b6caf33a2d36e16eb1ea91dcc",
+  "new_quote": "or/multnomah/_unincorporated/33.110.txt#L742-L748",
+  "old_fingerprint": "d092722102f2b9d5de35a47ec6f51610565e517cb5c9a94464de51a1ccc94e29",
+  "old_quote": "or/multnomah/_unincorporated/33.110.txt#L745-L751",
+  "when_key": "",
+  "zone": "R7"
+ },
+ {
+  "field": "setback_garage_entrance_ft",
+  "layer": "or/multnomah/_unincorporated",
+  "new_fingerprint": "47f9618f5c8eb643ef32c564ff7518f42773ebde02c5675c363e1a7aaa187a76",
+  "new_quote": "or/multnomah/_unincorporated/33.110.txt#L451",
+  "old_fingerprint": "0792a79e6fbe3a45f73ab126487af7b18a4c119c2d58e5ab07399f4bf22b6209",
+  "old_quote": "or/multnomah/_unincorporated/33.110.txt#L455",
+  "when_key": "",
+  "zone": "R7"
+ },
+ {
+  "field": "setback_garage_entrance_ft",
+  "layer": "or/multnomah/_unincorporated",
+  "new_fingerprint": "8826948a59bdbdbc298fb74dee4acf729da7e5ddf2cb916e0fd66928ea1ec30c",
+  "new_quote": "or/multnomah/_unincorporated/33.110.txt#L707-L708",
+  "old_fingerprint": "d6ee6656c360b6c24edca3a6af8c75300614cd794dc5459260def80ce4d3dbc5",
+  "old_quote": "or/multnomah/_unincorporated/33.110.txt#L710-L711",
+  "when_key": "abuts_alley",
+  "zone": "R7"
+ },
+ {
+  "field": "quadplex_allowed",
+  "layer": "or/multnomah/_unincorporated",
+  "new_fingerprint": "e7e4d665381527f5438730b0da581242d8d9f4042e24212b96ced5803823da73",
+  "new_quote": "or/multnomah/_unincorporated/33.140.txt#L194-L204,L330,L332",
+  "old_fingerprint": "27445dc55222717fd7ac133ba75bcff58577b58dc534a390d9b58679959ceed0",
+  "old_quote": "or/multnomah/_unincorporated/33.140.txt#L181-L196,L322,L324",
+  "when_key": "",
+  "zone": "EG2"
+ },
+ {
+  "field": "quadplex_allowed",
+  "layer": "or/multnomah/_unincorporated",
+  "new_fingerprint": "fcded9f29bdae28b2fa1af8385b0931b9f7f252b59d863001e64734600f2a450",
+  "new_quote": "or/multnomah/_unincorporated/33.140.txt#L205-L208,L330,L332",
+  "old_fingerprint": "96adcea03a33989d695388278069842a08b7999df66612ce2c83b038baf046f3",
+  "old_quote": "or/multnomah/_unincorporated/33.140.txt#L197-L200,L322,L324",
+  "when_key": "",
+  "zone": "IG2"
+ },
+ {
+  "field": "front_lot_line_corner",
+  "layer": "or/multnomah/_unincorporated",
+  "new_fingerprint": "aaf62596ac880c369349fd79c4bf9050026ab7288ea731bd61953ab2fcb4b487",
+  "new_quote": "or/multnomah/portland/33.910/33.910.030.txt#L535-L540",
+  "old_fingerprint": "7a0e58f047cdd4151dc12f4bc6818e320615a3985b89f4cba7a2297987b720f8",
+  "old_quote": "or/multnomah/portland/33.910/33.910.030.txt#L541-L546",
+  "when_key": "",
+  "zone": "R10"
+ },
+ {
+  "field": "front_lot_line_through",
+  "layer": "or/multnomah/_unincorporated",
+  "new_fingerprint": "a1d4cc0ed8d42e4dffe7afa1a685b969c247c321a166df8f3c273064d871ab27",
+  "new_quote": "or/multnomah/portland/33.910/33.910.030.txt#L537-L540",
+  "old_fingerprint": "a1e7bad26e390b4491a798792a85b460e811ca956fd79b969719f74310631d3d",
+  "old_quote": "or/multnomah/portland/33.910/33.910.030.txt#L543-L546",
+  "when_key": "",
+  "zone": "R10"
+ },
+ {
+  "field": "front_lot_line_corner",
+  "layer": "or/multnomah/_unincorporated",
+  "new_fingerprint": "301610d8af0c78650df23c1383fe0a3ca7ccc7b051db2ba8d7922a3ecca5cfb9",
+  "new_quote": "or/multnomah/portland/33.910/33.910.030.txt#L535-L540",
+  "old_fingerprint": "172691ba6a433621ff2d6e98b794769a096bad75767502d8a543b8ca419d46f9",
+  "old_quote": "or/multnomah/portland/33.910/33.910.030.txt#L541-L546",
+  "when_key": "",
+  "zone": "R20"
+ },
+ {
+  "field": "front_lot_line_through",
+  "layer": "or/multnomah/_unincorporated",
+  "new_fingerprint": "53c10414f6a26b4aaf0fa44ccc03dc9578f5c3c67347ecc3ad66300b621893f6",
+  "new_quote": "or/multnomah/portland/33.910/33.910.030.txt#L537-L540",
+  "old_fingerprint": "33443e182bc486d4cd01f5815049821ad86e773c2b47fde585d5fa1885977d6a",
+  "old_quote": "or/multnomah/portland/33.910/33.910.030.txt#L543-L546",
+  "when_key": "",
+  "zone": "R20"
+ },
+ {
+  "field": "front_lot_line_corner",
+  "layer": "or/multnomah/_unincorporated",
+  "new_fingerprint": "b8743b4f327aed9812557dc9d145b8946e408595ba0d18e3464b19d8188adead",
+  "new_quote": "or/multnomah/portland/33.910/33.910.030.txt#L535-L540",
+  "old_fingerprint": "966eb048e0b04f8fb18f8272a68ba7423d5eb9d2f9d718bb1403f054b74591b6",
+  "old_quote": "or/multnomah/portland/33.910/33.910.030.txt#L541-L546",
+  "when_key": "",
+  "zone": "RF"
+ },
+ {
+  "field": "front_lot_line_through",
+  "layer": "or/multnomah/_unincorporated",
+  "new_fingerprint": "3215118b3a2a1de95b873a6cc952b078388b17ba35a89d8b67d6d608f0d7284c",
+  "new_quote": "or/multnomah/portland/33.910/33.910.030.txt#L538-L540",
+  "old_fingerprint": "76aa876c43ca4ee5ff3cebb152c04cbf13953f6f6aed8412041d6077cee05385",
+  "old_quote": "or/multnomah/portland/33.910/33.910.030.txt#L544-L546",
+  "when_key": "",
+  "zone": "RF"
+ },
+ {
+  "field": "front_lot_line_corner",
+  "layer": "or/multnomah/_unincorporated",
+  "new_fingerprint": "f17628dbca19c2e4b7b6d95101c821474b745c3ded39784f6056abc808b508e0",
+  "new_quote": "or/multnomah/portland/33.910/33.910.030.txt#L535-L540",
+  "old_fingerprint": "ddb9175128ba19dc3e74221d27aef24af2f22397560cdf1a96d563c127cb3632",
+  "old_quote": "or/multnomah/portland/33.910/33.910.030.txt#L541-L546",
+  "when_key": "",
+  "zone": "R5"
+ },
+ {
+  "field": "front_lot_line_through",
+  "layer": "or/multnomah/_unincorporated",
+  "new_fingerprint": "1918eb7ce2f1e7e77c660a6f7bf6c9fbfe243341f8f5d39c27673cea89d706ea",
+  "new_quote": "or/multnomah/portland/33.910/33.910.030.txt#L537-L540",
+  "old_fingerprint": "62e4bf43d6df151f812eafa7d4cfbe4eca7f32745774c1e643d166ed71ea4de2",
+  "old_quote": "or/multnomah/portland/33.910/33.910.030.txt#L543-L546",
+  "when_key": "",
+  "zone": "R5"
+ },
+ {
+  "field": "front_lot_line_corner",
+  "layer": "or/multnomah/_unincorporated",
+  "new_fingerprint": "3db5292eed9567865f1387e72ccf9be83bd58cff9de5f2b621b646c5719b94db",
+  "new_quote": "or/multnomah/portland/33.910/33.910.030.txt#L535-L540",
+  "old_fingerprint": "08feb9479c67534094c77e6c54c0ed0cff7ad76907fa120fb9f836ea993b6b52",
+  "old_quote": "or/multnomah/portland/33.910/33.910.030.txt#L541-L546",
+  "when_key": "",
+  "zone": "R7"
+ },
+ {
+  "field": "front_lot_line_through",
+  "layer": "or/multnomah/_unincorporated",
+  "new_fingerprint": "67e47055e7a67e3b86ed7dd75800a50f442b58e37eda198812000b6554800b9e",
+  "new_quote": "or/multnomah/portland/33.910/33.910.030.txt#L537-L540",
+  "old_fingerprint": "cf443c9677820800878a43ddbed44df63ee9938787de8ca89bab8b673654c1d7",
+  "old_quote": "or/multnomah/portland/33.910/33.910.030.txt#L543-L546",
+  "when_key": "",
+  "zone": "R7"
+ }
+]

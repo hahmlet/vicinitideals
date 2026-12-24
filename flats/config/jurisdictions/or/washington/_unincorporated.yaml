@@ -10071,7 +10071,14 @@ drawn_areas:
       rendered page and placed by each frame's GeoPDF affine, over the
       county's taxlots and zoning. The file holds the residential lots at
       least 90 percent inside, whole, and the lots the lands cut at their
-      share. Drawn provenance in the file's source block.
+      share. Drawn provenance in the file's source block. Corrected
+      2026-12-23 (FOLLOWUPS 382): Aloha's Map 7.2 (page 21) carries another
+      sheet's position tag, so its lands had been placed 4,992 ft west and
+      8,502 ft north; it is now read in its true place, which page 22 shares.
+      Extended 2026-12-24 (FOLLOWUPS 508): 115 lots whose shading the sheets'
+      own street names, symbols and boundary lines cover, read from the
+      sheets' vector paths and checked on the county's own layer of the lands
+      (GE/PlanningTheme/MapServer/14).
     quote: "or/washington/_unincorporated/community-plan.raleigh-hills-garden-home.txt#L1306-L1312"
     cite: Raleigh Hills - Garden Home, Bull Mountain, Aloha - Reedville - Cooper Mountain, Cedar Hills - Cedar Mill, Sunset West, Bethany (with the North Bethany Subarea Plan's Map 19) and Metzger - Progress Community Plans, Local Street Connectivity (CDC 300-1, 390-3)
     note: >-
