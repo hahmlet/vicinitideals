@@ -807,6 +807,32 @@ async def test_a_dry_run_verifies_and_leaves_nothing_behind(tmp_path: Path, sess
 
 
 @pytest.mark.asyncio
+async def test_a_load_leaves_fresh_statistics_on_the_lots_pages_lookup_tables(
+    tmp_path: Path, session: AsyncSession, _test_db_url: str
+) -> None:
+    """FOLLOWUPS 511: without them the "Works as" filter times out on a new run."""
+    run_dir, s4, s5o, results = _make_run(tmp_path)
+    rows = pd.read_parquet(run_dir / "lots.parquet")
+    rows["forms"] = json.dumps({"apartment": {"colour": "green"}, "townhomes": {"colour": "red"}})
+    rows.to_parquet(run_dir / "lots.parquet", index=False)
+    bundle = tmp_path / "bundle"
+    export(run_dir, bundle, s4=s4, s5o=s5o, quadfit_results=results)
+    copy = await _snapshot(session)
+
+    report = await load(bundle, _test_db_url, snapshot_id=copy)
+
+    assert report["lookups_analyzed"] is True
+    seen = await session.execute(
+        text(
+            "SELECT tablename, most_common_vals::text FROM pg_stats "
+            "WHERE schemaname = 'flats' AND attname = 'run_id' AND tablename IN ('lot_best', 'lot_works_as')"
+        )
+    )
+    # The statistics name the run just loaded, on both tables.
+    assert dict(seen.all()) == {t: f"{{{report['run_id']}}}" for t in ("lot_best", "lot_works_as")}
+
+
+@pytest.mark.asyncio
 async def test_a_lot_with_a_very_long_outline_loads(tmp_path: Path, session: AsyncSession, _test_db_url: str) -> None:
     """The county's largest tracts have outlines whose WKB, written as one
     CSV field, runs past the reader's 128 KB default. The first September

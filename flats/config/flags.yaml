@@ -1445,7 +1445,7 @@ types:
     approved_on: null
     raised_from: [FACT_UNOBSERVED]
   ENTRANCE-SIDE-DOOR:
-    description: "Fits only with doors facing the side; needs a street-facing end door (design change). The code makes the front doors face the street, the pod does not fit with its door face toward a street, and it fits turned sideways with its doors to a side yard (Steph 2026-11-10, rulings.yaml 2026-11-10-side-door-fit-yellow: YELLOW, never GREEN, not RED on this alone; the bounds are the street-facing fit and the fit it needed, feet)"
+    description: "Fits only with doors facing the side; needs a street-facing end door (design change). The code makes the front doors face the street, the pod does not fit with its door face toward a street, and it fits turned sideways with its doors to a side yard (Steph 2026-11-10, rulings.yaml 2026-11-10-side-door-fit-yellow: YELLOW, never GREEN, not RED on this alone; the bounds are the street-facing fit and the fit it needed, feet). Also where the pod fits facing the street and only the steps at its doors fail there (rulings.yaml 2026-12-24-side-doors-where-only-the-steps-fail-coordinator-call; the bounds are then the steps check's own, inches or feet)"
     kind: parametric
     risk: likely
     severity: 6
