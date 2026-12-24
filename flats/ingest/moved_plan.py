@@ -81,8 +81,9 @@ def without(lot: Any, searches: frozenset[str]) -> Any:
 
 def logged(lot: Any, plans: Iterable[Any]) -> None:
     """Note in ``lot.moved_log`` each search that moved one of ``plans``."""
-    if lot.moved_log is not None:
-        lot.moved_log.update((p.design.key, search) for p in plans for search in getattr(p, "moved_by", ()))
+    log = getattr(lot, "moved_log", None)
+    if log is not None:
+        log.update((p.design.key, search) for p in plans for search in getattr(p, "moved_by", ()))
 
 
 def settled(lot: Any, designs: Sequence[Any], screen: Callable[[Any, Sequence[Any]], list[Any]]) -> list[Any]:
