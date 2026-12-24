@@ -11296,9 +11296,9 @@
     control strips, also known as reserve strips, are tracts of land conveyed to
     the City in fee", one foot wide, "to restrict access until a street is fully
     developed"; "The City Administrator may convert access control strips to
-    public right-of-way when there is no longer a need for access control." A strip the record shows is street itself (dedicated, or
-    ground a road runs over) stays looked through, and so does one the lot's
-    own owner holds.
+    public right-of-way when there is no longer a need for access control." A
+    strip the record shows is street itself (dedicated, or ground a road runs
+    over) stays looked through, and so does one the lot's own owner holds.
   effect: >-
     quadfit s4 cuts a street line where another owner's parcel covers a quarter
     of a foot or more of the two feet outside it (s4_edges._strip_mid), and on to
