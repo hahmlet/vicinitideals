@@ -11404,10 +11404,13 @@ def _finished(
             here, [design], rules=rules, policy=policy, relief=relief, step_deg=step_deg,
             roads=roads, terrain=terrain,
         )
-        return None if tried.signed.colour is flag_plan.Colour.red else again(here, design)
+        if tried.signed.colour is flag_plan.Colour.red:
+            return None
+        return all_holds.opened_or_held(again(here, design), red[design.key], lot, by)
 
     # A corner lot RED for want of room for a lane off its quieter front, with
     # the court opened straight on that front instead (FOLLOWUPS 388).
+    red = {s.design.key: s for s in got}
     got = drive_elsewhere.replaced(
         lot, got, by=by, run=opened, fronts=lambda s: (), fronting=_front_taken, search=all_holds.COURT_OPENED,
     )

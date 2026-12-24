@@ -381,6 +381,16 @@ def court_opens(s: Any, first: Any, lot: Any, by: drive_elsewhere.DriveTry) -> b
     return court_spot.sound(first, s, lot, opens_on=MultiLineString(front)) and walls_near(s)
 
 
+def opened_or_held(s: Any, first: Any, lot: Any, by: drive_elsewhere.DriveTry) -> Any:
+    """``s``, or where it is GREEN and may not stand so (:func:`court_opens`),
+    ``s`` held YELLOW for the RED ``first`` it is tried for: a plan that passes
+    every check is never RED for the street its drive is sent to (rulings.yaml
+    ``2026-12-23-drawn-drive-on-the-allowed-street``)."""
+    if s is None or s.signed.colour is not Colour.green or court_opens(s, first, lot, by):
+        return s
+    return held_plan.held_over(s, first, "the court opens straight on the quieter street, its way in not proven")
+
+
 #: A corner lot whose front is the quieter street has its drive charged as a
 #: lane off that front, beside the building. A court whose end opens straight
 #: on the same street needs no lane, and was tried only for a plan held on its
@@ -490,7 +500,7 @@ def held_turned(
 
 __all__ = [
     "COURT_OPENED", "KEY", "SEARCH", "SPOT_FLAGS", "TURNED_KEY", "TURN_HELD", "alone", "court_may_open", "court_opens",
-    "end_clear", "held_turned", "may_clear", "passes",
+    "end_clear", "held_turned", "may_clear", "opened_or_held", "passes",
     "spent", "spot_checked", "spot_clear", "turn_passes", "walls_near", "ways", "worth_turning_held",
     "worth_turning_red",
 ]
