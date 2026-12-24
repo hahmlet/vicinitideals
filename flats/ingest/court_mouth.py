@@ -35,6 +35,7 @@ from typing import Any
 
 from shapely.geometry import LineString
 
+from flats.fit import end_bend
 from flats.fit.turning import END_RUN_FT
 from flats.geom import lot_line_buffer
 from flats.geom.edges import EdgeClass
@@ -119,6 +120,25 @@ class Needs:
                 found.append(Opening(past, past + aisle, past + off, flare))
                 found.append(Opening(by, by + aisle, by + aisle - off - width_ft, flare))
         return tuple(sorted(dict.fromkeys(found), key=lambda o: o.flare_ft))
+
+    def rows(self, length_ft: float, depth_ft: float) -> tuple[end_bend.Row, ...]:
+        """Each way a court drawn ``length_ft`` along its row and ``depth_ft``
+        deep may hold its cars, as :meth:`openings` reads it, the row against
+        the court's far end."""
+        found = []
+        deep = self.shape.stall_d_ft
+        for fix in self.fixes:
+            aisle, pitch = self.shape.aisle_ft + fix.aisle_ft, self.pitch_ft + fix.stall_ft
+            row = self.shape.stalls * pitch + fix.dead_end_ft + self.ends_ft
+            if row > length_ft + TOL_FT or self.gap_ft + deep + aisle > depth_ft + TOL_FT:
+                continue
+            start = max(0.0, length_ft - row) + self.ends_ft / 2
+            past, by = depth_ft - deep - aisle, min(self.gap_ft + deep, depth_ft - aisle)
+            for lo, over in ((past, True), (by, False)):
+                found.append(
+                    end_bend.Row(lo, lo + aisle, over, start, pitch, self.shape.stalls, self.shape.stall_w_ft + fix.stall_ft, deep)
+                )
+        return tuple(found)
 
     def runs_on(self, length_ft: float) -> bool:
         """Whether a court ``length_ft`` along its row runs on past it as far
