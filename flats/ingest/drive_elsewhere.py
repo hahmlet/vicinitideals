@@ -167,6 +167,11 @@ class DriveTry:
     #: What a plan RED on its steps is stood elsewhere for
     #: (:class:`flats.ingest.steps_elsewhere.Steps`, FOLLOWUPS 338).
     steps: Any = None
+    #: Where a corner lot's streets are not all ranked, the drive may use the
+    #: street the reading in hand charges it to: for a search of a plan GREEN
+    #: on that reading, the other reading being screened on its own
+    #: (:mod:`flats.ingest.ground_barred`, FOLLOWUPS 518). False: no street.
+    as_read: bool = False
 
 
 def asked(lot: Any, by: DriveTry | None) -> Any:
@@ -215,6 +220,8 @@ def _streets(s: Any, by: DriveTry) -> list[tuple[tuple[Any, ...], bool]]:
     elif code == "lowest_class":
         ranks = by.ranks(edges)
         read = [r for r in ranks if r is not None]
+        if by.as_read and len(read) < len(ranks):
+            return _as_read(s, chains)
         lets = [len(read) == len(ranks) and r == min(read) for r in ranks]
         # The screen's own reading of the class off every line of both streets
         # (:func:`flats.geom.street_class.measured_access`): the front, lower.
@@ -224,6 +231,21 @@ def _streets(s: Any, by: DriveTry) -> list[tuple[tuple[Any, ...], bool]]:
     else:
         lets = [False] * len(chains)
     return [(tuple((e.x1, e.y1, e.x2, e.y2) for e in c), ok) for c, ok in zip(chains, lets)]
+
+
+def _as_read(s: Any, chains: Sequence[Any]) -> list[tuple[tuple[Any, ...], bool]]:
+    """:func:`_streets` on a corner whose classes are unread: the named front
+    where the plan's rules charge the drive to it, else every other street."""
+    front = s.front_deg
+    if front is None:
+        return [(tuple((e.x1, e.y1, e.x2, e.y2) for e in c), False) for c in chains]
+    off_front = s.rules.values["corner_access_street"].value == FRONT_ACCESS
+    out = []
+    for c in chains:
+        on = [bearing_delta(e.bearing_deg, front) <= BEARING_CLUSTER_TOL_DEG for e in c]
+        # A street that bends off the front's line is neither.
+        out.append((tuple((e.x1, e.y1, e.x2, e.y2) for e in c), all(on) if off_front else not any(on)))
+    return out
 
 
 def street_lets(s: Any, by: DriveTry) -> Callable[[Any], bool]:

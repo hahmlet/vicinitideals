@@ -17,6 +17,7 @@ import pytest
 
 from flats.geom import driveway_spacing as ds
 from flats.geom.edges import EdgeClass, LotEdges, Tier
+from flats.geom.street_class import FRONT_ACCESS
 from flats.ingest import drive_elsewhere as de
 from flats.ingest import quadfit
 from flats.score import flags as flag_plan
@@ -145,6 +146,25 @@ def test_the_drive_off_the_front_only_where_the_code_lets_it(corpus, policies, c
         assert de.access(rules, de.asked(s.lot, BY), edges, front) is rules
         off = de.asked(s.lot, dataclasses.replace(BY, front=True))
         assert de.access(rules, off, edges, front).values["corner_access_street"].value == FRONT_ACCESS
+
+
+def test_an_unranked_corner_is_searched_on_the_street_its_reading_charges(corpus, policies) -> None:  # noqa: F811
+    """1N2E26AB  -06100: GREEN rests on the drive working off either street, and
+    the reading held on its climb had no street to look for another spot on."""
+    s = _plan(corpus, policies, lane_x=78, at=AT)
+    edges = _corner(None, 1)
+    front = next(e.bearing_deg for e in edges.edges if e.cls is EdgeClass.front)
+    lot, as_read = dataclasses.replace(s.lot, edges=edges), dataclasses.replace(BY, as_read=True)
+    side = dataclasses.replace(s, lot=lot, rules=_access(s, "lowest_class"), front_deg=front)
+    held = side.rules.values["corner_access_street"]
+    values = {**side.rules.values, "corner_access_street": dataclasses.replace(held, value=FRONT_ACCESS, shadowed="lowest_class")}
+    off_front = dataclasses.replace(side, rules=dataclasses.replace(side.rules, values=values))
+    for at, lets in ((side, (False, True)), (off_front, (True, False))):
+        got = {lines[0][:2] == (0, 0): ok for lines, ok in de._streets(at, as_read)}
+        assert (got[True], got[False]) == lets
+        # Every other search: an unread class is never taken for the quiet one.
+        assert not any(ok for _, ok in de._streets(at, BY))
+    assert not any(ok for _, ok in de._streets(dataclasses.replace(side, front_deg=None), as_read))
 
 
 def test_the_court_opened_on_the_front_only_where_it_measures_the_quieter(corpus, policies) -> None:  # noqa: F811
