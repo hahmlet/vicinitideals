@@ -24,7 +24,9 @@ import shapely
 import yaml
 from shapely import affinity
 
+from flats.designs.model import Plat
 from flats.geom import door_far
+from flats.geom.envelope import EdgeClass
 from flats.ingest import far_doors
 from flats.ingest.quadfit import (
     _BAND_FT,
@@ -36,6 +38,7 @@ from flats.ingest.quadfit import (
     lot_edges,
 )
 from flats.score import flags as flag_plan
+from flats.score.paper import door_limit, drawn_door_limit
 from flats.score.screen import Triage
 from flats.tests.test_court_front_yard import _green_plan, corpus  # noqa: F401
 
@@ -447,3 +450,30 @@ def test_doors_that_look_at_a_neighbour_do_not_face_the_street(tlid) -> None:
 )
 def test_the_other_codes_ask_the_same_of_the_door(cite, said) -> None:
     assert said in _said(cite) and "45 degrees" in _said(cite)
+
+
+def test_a_townhouse_row_slid_past_the_streets_end_is_held() -> None:
+    # Townhouse lots keep the row's long side along the front, which is not in
+    # front of it: read for street ahead of the wall, at any distance.
+    rules = {"entrance_faces_street": "required", "entrance_angle_max_deg": 45, "orientation_constraint": "axis_required"}
+    design = SimpleNamespace(door_face="width", plat=Plat.unit_lots, footprint=SimpleNamespace(width_ft=80.0))
+    street = SimpleNamespace(
+        x1=0.0, y1=0.0, x2=60.0, y2=0.0, bearing_deg=90.0, length_ft=60.0,
+        door_street=True, public_road=True, alley=False, cls=EdgeClass.front,
+    )
+
+    def turned(x: float, y: float) -> bool:
+        ring = [(x, y), (x + 80.0, y), (x + 80.0, y + 25.0), (x, y + 25.0), (x, y)]
+        lot = SimpleNamespace(
+            edges=SimpleNamespace(edges=(street,)), front_bearings=(90.0,),
+            facts=SimpleNamespace(entrance_side_fit=None),
+        )
+        plan = SimpleNamespace(
+            design=design, rules=rules, lot=lot, front_deg=None, drawing={"fits": True, "building": ring}
+        )
+        return drawn_door_turned(plan)
+
+    assert door_limit(rules, design) is None and drawn_door_limit(rules, design) == 45.0
+    assert not turned(0.0, 20.0) and not turned(40.0, 20.0) and not turned(0.0, 150.0)
+    assert turned(45.0, 20.0) and turned(70.0, 20.0)
+    assert drawn_door_limit({**rules, "entrance_faces_street": "not_required"}, design) is None

@@ -343,6 +343,7 @@ from flats.score.paper import (
     door_rule,
     door_turned,
     doors_to_the_side,
+    drawn_door_limit,
     drive_at_street,
     drive_width,
     entrance_unsettled,
@@ -4938,6 +4939,7 @@ def _doors_face_a_street(
     lines: Sequence[tuple[float, float, float, float]],
     tol_deg: float,
     runs: Sequence[Sequence[tuple[float, float]]] = (),
+    reach_ft: float = DOOR_STREET_REACH_FT,
 ) -> bool:
     """Whether the drawn building ``ring`` stands one of its long walls --
     the faces as long as the design's ``width``, either of which may carry
@@ -4945,8 +4947,8 @@ def _doors_face_a_street(
     :data:`DOOR_LINE_MIN_FT` of them straight out in front of the wall
     (:func:`flats.geom.door_far.ahead_ft`), counting each line within
     ``tol_deg`` (and :data:`DOOR_DRAWN_SLACK_DEG`) of the wall's direction
-    and no more than :data:`DOOR_STREET_REACH_FT` further from it than the
-    building's nearest point is from any street line, with the pieces it runs
+    and no more than ``reach_ft`` further from it than the building's
+    nearest point is from any street line, with the pieces it runs
     on into (:func:`flats.geom.door_far.joined`). A line the wall is only
     turned the same way as, beside its end or behind it, is no street it
     faces: the doors there look at the neighbour (rel29 read,
@@ -4977,11 +4979,11 @@ def _doors_face_a_street(
     for a, b in walls:
         wall = LineString((a, b))
         turn = tol_deg + DOOR_DRAWN_SLACK_DEG
-        near = door_far.joined((a, b), lines, turn, nearest + DOOR_STREET_REACH_FT)
+        near = door_far.joined((a, b), lines, turn, nearest + reach_ft)
         if door_far.ahead_ft((a, b), centre, near, turn, _BAND_FT) >= DOOR_LINE_MIN_FT:
             return True
         for run in runs:
-            if _run_faced((a, b), centre, run, tol_deg, nearest + DOOR_STREET_REACH_FT):
+            if _run_faced((a, b), centre, run, tol_deg, nearest + reach_ft):
                 return True
     return False
 
@@ -5063,10 +5065,18 @@ def drawn_door_turned(s: "Screened", drawing: Mapping[str, Any] | None = None) -
     (:func:`flats.score.paper.door_limit`) -- the fit already stands the
     door face along a street the lot abuts, and the drawing is read for
     whether it holds that face TOWARD one (:func:`_doors_face_a_street`):
-    True where it does not (rel4 move-read finding 2)."""
+    True where it does not (rel4 move-read finding 2).
+
+    A row of townhouse lots keeps its long side along the front by its lots
+    (:func:`flats.score.paper.faces_the_street`), at whatever distance, but
+    along is not in front of: slid past the street's end its doors look at
+    the neighbour, so there the drawing is read for street ahead of the wall
+    and not for how far off it is (1S224CA01500, FOLLOWUPS 367)."""
     if s.design.door_face != "width":
         return False
-    limit = door_limit(s.rules, s.design)
+    limit, reach = door_limit(s.rules, s.design), DOOR_STREET_REACH_FT
+    if limit is None:
+        limit, reach = drawn_door_limit(s.rules, s.design), math.inf
     if limit is not None:
         drawing = s.drawing if drawing is None else drawing
         if not drawing or not drawing.get("fits"):
@@ -5083,7 +5093,7 @@ def drawn_door_turned(s: "Screened", drawing: Mapping[str, Any] | None = None) -
             # Only a bent frontage with no order along it: nothing the
             # doors are seen to face (FOLLOWUPS 261 (b)).
             return True
-        return not _doors_face_a_street(ring, s.design.footprint.width_ft, lines, limit, runs)
+        return not _doors_face_a_street(ring, s.design.footprint.width_ft, lines, limit, runs, reach)
     if not entrance_unsettled(s.rules, s.design):
         return False
     drawing = s.drawing if drawing is None else drawing

@@ -11973,9 +11973,12 @@
     street: which of the two carries the doors is not settled here.
   effect: >-
     A drawing with less than 20 ft of street straight ahead of either long wall
-    takes the ENTRANCE-DRAWN hold (YELLOW) where the zone's entrance rule sets
-    an angle. This can take a lot from GREEN; it opens none.
+    takes the ENTRANCE-DRAWN hold (YELLOW) where the zone's code requires the
+    main entrance to face the street, and another spot is looked for first. A
+    row of townhouse lots, kept along its front already, is asked the same at
+    any distance. This can take a lot from GREEN; it opens none.
   source: coordinator call 2026-12-23 (lane door-reach-367, FOLLOWUPS 367; rel29.G1 to G4 reads)
   encoded_in:
     - flats/geom/door_far.py
     - flats/ingest/quadfit.py
+    - flats/score/paper.py
