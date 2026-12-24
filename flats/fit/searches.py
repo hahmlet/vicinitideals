@@ -103,7 +103,7 @@ class Itself:
 class Searches:
     """One lot's searches, by exactly what each was built on."""
 
-    __slots__ = ("_answers", "_drawn", "_grounds", "_held", "_hose", "_ones", "_outlines", "_told", "sought", "swept")
+    __slots__ = ("_answers", "_drawn", "_grounds", "_cell", "_held", "_hose", "_last_outline", "_ones", "_outlines", "_told", "sought", "swept")
 
     def __init__(self) -> None:
         self._held: OrderedDict[tuple[Any, ...], tuple[Fitter, int]] = OrderedDict()
@@ -116,6 +116,9 @@ class Searches:
         self._hose: OrderedDict[tuple[Any, ...], HoseGround] = OrderedDict()
         self._answers: dict[str, OrderedDict[Hashable, Any]] = {}
         self._told: tuple[Any, Hashable, Any] | None = None
+        # The last asked of each: a search asks the same of window after window.
+        self._cell: tuple[Any, float | None, tuple[float, ...]] | None = None
+        self._last_outline: tuple[Any, list[list[list[float]]]] | None = None
         # By the thing's id, which is its own while it is held here.
         self._ones: OrderedDict[int, tuple[Any, Itself]] = OrderedDict()
         #: The work of every ``across_sweep`` listing of a fit not asked about
@@ -181,7 +184,7 @@ class Searches:
         (:meth:`how`)."""
         grid = where.grid
         key = (
-            how, tuple(g.res for g in _grids_at(fitter, fit.angle_deg)[:1]),
+            how, self._cell_at(fitter, fit.angle_deg),
             grid.angle_deg, grid.res, grid.minx, grid.miny, tuple(grid.origin),
             where.row, where.col, where.d_cells, where.low, where.left,
         )
@@ -194,6 +197,13 @@ class Searches:
         return None if got is None else {
             name: [point[:] for point in v] if isinstance(v, list) else v for name, v in got.items()
         }
+
+    def _cell_at(self, fitter: Fitter, angle_deg: float | None) -> tuple[float, ...]:
+        """The size of cell ``fitter`` was searched at at this angle."""
+        last = self._cell
+        if last is None or last[0]() is not fitter or last[1] != angle_deg:
+            last = self._cell = ref(fitter), angle_deg, tuple(g.res for g in _grids_at(fitter, angle_deg)[:1])
+        return last[2]
 
     def how(self, fit: Fit, asked: Mapping[str, Any]) -> object:
         """One object for every drawing asked for in exactly these words."""
@@ -261,13 +271,17 @@ class Searches:
     def outline(self, envelope: Any) -> list[list[list[float]]]:
         """:func:`flats.fit.draw.outline` of exactly this ground: the caller's
         own lists, as a drawing's are."""
-        key = _exact(envelope)
-        got = self._outlines.pop(key, None)
-        if got is None:
-            got = outline(envelope)
-        self._outlines[key] = got
-        if len(self._outlines) > KEPT_OUTLINES:
-            self._outlines.popitem(last=False)
+        if self._last_outline is not None and self._last_outline[0] is envelope:
+            got = self._last_outline[1]
+        else:
+            key = _exact(envelope)
+            got = self._outlines.pop(key, None)
+            if got is None:
+                got = outline(envelope)
+            self._outlines[key] = got
+            if len(self._outlines) > KEPT_OUTLINES:
+                self._outlines.popitem(last=False)
+            self._last_outline = envelope, got
         return [[point[:] for point in ring] for ring in got]
 
     def hose(self, lot: Any, streets: Iterable[tuple[float, float, float, float]]) -> HoseGround | None:

@@ -10272,6 +10272,11 @@ def court_end_source(s: Screened) -> str | None:
     the drawing ``s`` carries -- or None where its court's end meets what
     feeds it (or it is fed no way this reads), whatever ``s``'s colour.
     Read on a candidate drawing too (:mod:`flats.ingest.door_spot`)."""
+    return place_read.read(s, s.lot, "court end", lambda: _court_end_source(s))
+
+
+def _court_end_source(s: Screened) -> str | None:
+    """:func:`court_end_source`, worked out."""
     from shapely.geometry import Polygon
 
     feed = court_end_feed(s)
