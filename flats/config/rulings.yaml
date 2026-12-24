@@ -12062,6 +12062,8 @@
     - flats/score/screen.py
 
 - id: 2026-12-23-fire-truck-on-the-widened-street
+
+- id: 2026-12-23-bent-drive-car-fits
   kind: ruling
   date: 2026-12-23
   scope: {}
@@ -12217,3 +12219,24 @@
     - flats/ingest/institutional.py
     - flats/ingest/assign.py
     - flats/config/flags.yaml
+
+    The plan drawn for a lot has a driveway that bends on its way to the
+    parking. Is the lot GREEN if nobody checked that a car can make the bend?
+  ruling: >-
+    COORDINATOR CALL 2026-12-23, not a Steph ruling; Steph may overrule. First
+    a spot for the building with a straight driveway is looked for, and taken
+    only where every ordinary check passes. Where there is none, an ordinary
+    passenger car is driven over the drawn paving: it fits, GREEN with a plain
+    note; it does not fit, or it cannot be measured, YELLOW with a plain
+    reason. Never RED on this: a wider bend may fit the lot.
+  effect: >-
+    Note ACCESS-DRIVE-BENDS; hold ACCESS-DRIVE-BEND-TIGHT, reason
+    CLOSER_LOOK_DRIVE_BEND. Only a GREEN is asked. Portland and Clackamas
+    County print that a driveway meets the street square, so only a square
+    approach is tried there (flats/config/drive_angle.yaml).
+  source: coordinator call 2026-12-23 (lane bent-drive-378, FOLLOWUPS 378)
+  encoded_in:
+    - flats/ingest/drive_bends.py
+    - flats/fit/drive_bend.py
+    - flats/config/drive_angle.yaml
+    - flats/ingest/quadfit.py

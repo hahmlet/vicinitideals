@@ -2020,6 +2020,36 @@ types:
     approved_by: null
     approved_on: null
     raised_from: [CLOSER_LOOK_DRIVE_UNDRAWN]
+  ACCESS-DRIVE-BEND-TIGHT:
+    description: "The drive of the plan as drawn bends over the lot on its way to the parking, no other spot for the building gives it a straight one, and an ordinary passenger car (24 ft turning radius) driven over the drawn paving does not get in and out, or could not be measured (FOLLOWUPS 378; coordinator call 2026-12-23, rulings.yaml 2026-12-23-bent-drive-car-fits)"
+    kind: categorical
+    risk: possible
+    severity: 4
+    absorbs: null
+    resolution: measurement
+    scope: per_lot
+    key: [lot]
+    path: "Draw the driveway with a wider bend where the lot has the room (more paving is charged then), and test it with a turning template"
+    priority: next
+    status: pending
+    approved_by: null
+    approved_on: null
+    raised_from: [CLOSER_LOOK_DRIVE_BEND]
+  ACCESS-DRIVE-BENDS:
+    description: "The drive of the plan as drawn bends over the lot on its way to the parking, and an ordinary passenger car (24 ft turning radius) driven over the drawn paving gets in and out. A note only: the colour does not move (FOLLOWUPS 378; coordinator call 2026-12-23, rulings.yaml 2026-12-23-bent-drive-car-fits)"
+    kind: categorical
+    risk: possible
+    severity: 1
+    absorbs: null
+    resolution: measurement
+    scope: per_lot
+    key: [lot]
+    path: "Have the engineer draw the bend with a turning template; a large pickup needs more room than the car measured"
+    priority: later
+    status: pending
+    approved_by: null
+    approved_on: null
+    raised_from: [DRIVE_BENDS]
   PLAN-L-COURT-UNDRAWN:
     description: "The parking court fits only as an L, narrower than the building and its lane and set against the lane's outer edge (FOLLOWUPS 4(a)), and the plan kept for the lot shows no such court drawn on it"
     kind: categorical
