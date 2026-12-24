@@ -345,6 +345,43 @@ def spot_checked(
     return s if moved is None else dataclasses.replace(moved, door_moved=True)
 
 
+def court_may_open(s: Any, lot: Any, by: drive_elsewhere.DriveTry) -> bool:
+    """Whether ``s``, a finished RED, was charged its drive as a lane off the
+    quieter front street of a corner lot (:func:`flats.ingest.drive_elsewhere.
+    court_on_front`) and misses only its room or where it stands."""
+    if s.rules is None or not fc._red(s.signed) or drive_elsewhere.court_on_front(s.rules) is None:
+        return False
+    missed = {b.check for x in (s.screening, s.signed) for b in x.binds}
+    return bool(missed) and missed <= turned.PLACED | {"fit_ft"}
+
+
+def court_opens(s: Any, first: Any, lot: Any, by: drive_elsewhere.DriveTry) -> bool:
+    """Whether ``s``, that lot with its court opened straight on the front, is
+    the plan to show: failing nothing, and where it is GREEN its drive standing
+    on every reading, its way in sound and its walls near enough."""
+    if fc.stair_hits(s) or not (s.drawing or {}).get("fits"):
+        return False
+    if any(fc._red(x) or x.binds for x in (s.screening, s.signed)):
+        return False
+    if s.signed.colour is not Colour.green:
+        return s.signed.colour is Colour.yellow
+    read = [s.screened_on or lot, *drive_elsewhere._readings(lot)]
+    return (
+        all(drive_elsewhere.stands(s, here, by) for here in read) and court_spot.sound(first, s, lot) and walls_near(s)
+    )
+
+
+#: A corner lot whose front is the quieter street has its drive charged as a
+#: lane off that front, beside the building. A court whose end opens straight
+#: on the same street needs no lane, and was tried only for a plan held on its
+#: drive: a lot with no room for the lane read RED though that plan passes
+#: (1N1E15AC  -06000, 1S1E20CD  -09600, FOLLOWUPS 388).
+COURT_OPENED = drive_elsewhere.Search(
+    "court_opened", court_may_open, lambda s, fronts: [("the court opened on the front street", "court", None)],
+    court_opens,
+)
+
+
 def worth_turning_held(s: Any, design: Design, may: Callable[[Any], bool]) -> Orientation | None:
     """The other way round, where ``s``, a finished answer of ``design``, is
     YELLOW on :data:`TURN_HELD` alone and its footprint may stand that way;
@@ -419,6 +456,7 @@ def held_turned(
 
 
 __all__ = [
-    "KEY", "SEARCH", "SPOT_FLAGS", "TURNED_KEY", "TURN_HELD", "alone", "end_clear", "held_turned", "may_clear", "passes",
+    "COURT_OPENED", "KEY", "SEARCH", "SPOT_FLAGS", "TURNED_KEY", "TURN_HELD", "alone", "court_may_open", "court_opens",
+    "end_clear", "held_turned", "may_clear", "passes",
     "spent", "spot_checked", "spot_clear", "turn_passes", "walls_near", "ways", "worth_turning_held",
 ]

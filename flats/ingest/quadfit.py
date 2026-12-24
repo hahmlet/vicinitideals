@@ -11399,6 +11399,18 @@ def _finished(
         )
         return next((s for s in found if s.design.key == design.key), None)
 
+    def opened(here: QuadfitLot, design: Design) -> Screened | None:
+        (tried,) = _screen_lot_plain(
+            here, [design], rules=rules, policy=policy, relief=relief, step_deg=step_deg,
+            roads=roads, terrain=terrain,
+        )
+        return None if tried.signed.colour is flag_plan.Colour.red else again(here, design)
+
+    # A corner lot RED for want of room for a lane off its quieter front, with
+    # the court opened straight on that front instead (FOLLOWUPS 388).
+    got = drive_elsewhere.replaced(
+        lot, got, by=by, run=opened, fronts=lambda s: (), fronting=_front_taken, search=all_holds.COURT_OPENED,
+    )
     first = list(got)
     got = drive_elsewhere.replaced(
         lot, got, by=by, run=again, fronts=lambda s: _fronts_on_offer(lot, s), fronting=_front_taken,
