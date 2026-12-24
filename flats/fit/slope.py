@@ -647,6 +647,30 @@ class Terrain:
             out.append((float(s) * FT_PER_M, float(got_z.mean()) * FT_PER_M))
         return tuple(out)
 
+    def coarse_profile(self, line: Any) -> tuple[tuple[float, float], ...] | None:
+        """:meth:`profile` off the 10 m model alone, along the line itself: a
+        drive is about one cell long, so it says how the hillside falls and no
+        more. For a climb no lidar covers (:mod:`flats.ingest.climb`); never a
+        code's cap on a short stretch. None where that model misses it."""
+        import numpy as np
+
+        if self._fwd is None or self.coarse is None or line is None or line.is_empty:
+            return None
+        line_m = self._to(line, self._fwd)
+        length = float(line_m.length)
+        if length <= 0:
+            return None
+        res, b = self.coarse.res[0], line_m.bounds
+        got = self._read(self.coarse, (b[0] - 2 * res, b[1] - 2 * res, b[2] + 2 * res, b[3] + 2 * res))
+        if got is None:
+            return None
+        stations = np.linspace(0.0, length, max(int(length // PROFILE_STEP_M), 1) + 1)
+        at = [line_m.interpolate(float(s)) for s in stations]
+        z = _bilinear(*got, np.array([p.x for p in at]), np.array([p.y for p in at]))
+        if z is None:
+            return None
+        return tuple((float(s) * FT_PER_M, float(v) * FT_PER_M) for s, v in zip(stations, z, strict=True))
+
     def surface(self, lot: Any) -> "Surface | None":
         """The elevations under ``lot`` (a working-CRS polygon) read once,
         to grade many pads on it (:class:`Surface`); None where no model

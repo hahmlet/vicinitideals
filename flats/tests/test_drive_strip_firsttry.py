@@ -295,7 +295,7 @@ def _routed_past_the_doors(front_ft: float):
     s = SimpleNamespace(
         drawing=plan, design=design, fit=SimpleNamespace(angle_deg=0.0), street_edges=None, rules={},
     )
-    q = SimpleNamespace(edges=SimpleNamespace(edges=edges), lot_geom=lot, access=())
+    q = SimpleNamespace(edges=SimpleNamespace(edges=edges), lot_geom=lot, access=(), steep=None, carve=None)
     return s, q, lot
 
 
