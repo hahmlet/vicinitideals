@@ -11310,6 +11310,10 @@ def screen_lot(
     apartment building is all of it once more as townhouses alone, taken only
     where strictly better (:func:`townhouse_end_checked`, FOLLOWUPS 369).
 
+    A lot all of that leaves YELLOW on where its plan stands is all of it once
+    more with the building turned the other way round, taken only where GREEN
+    outright (:func:`flats.ingest.all_holds.held_turned`, FOLLOWUPS 388).
+
     A lot RED after everything with a neighbour's driveway taken off it is
     asked whether sharing that driveway is all it wants, and is then YELLOW
     (:func:`flats.ingest.shared_drive.checked`)."""
@@ -11319,9 +11323,22 @@ def screen_lot(
             roads=roads, terrain=terrain,
         )
 
+    def every_form(some: Sequence[Design]) -> list[Screened]:
+        return townhouse_end_checked(some, finished(some), again=finished)
+
+    def plain(some: Sequence[Design]) -> list[Screened]:
+        return _screen_lot_plain(
+            lot, some, rules=rules, policy=policy, relief=relief, step_deg=step_deg,
+            roads=roads, terrain=terrain,
+        )
+
+    by = drive_elsewhere.DriveTry(missed=drive_spot_missed, ranks=street_line_ranks)
+    got = all_holds.held_turned(
+        lot, designs, every_form(designs), again=every_form, first=plain,
+        may=lambda s: drive_elsewhere.worth_trying(s, lot, by),
+    )
     return shared_drive.checked(
-        lot, designs, townhouse_end_checked(designs, finished(designs), again=finished),
-        again=lambda here, design: next(iter(finished([design], here)), None),
+        lot, designs, got, again=lambda here, design: next(iter(finished([design], here)), None),
     )
 
 

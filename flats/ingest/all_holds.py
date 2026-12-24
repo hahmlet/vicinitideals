@@ -51,6 +51,14 @@ Not searched (:func:`may_clear`): a lot held on any other reading alone, or on
 anything a spot does not answer; and a lot whose court is held where nothing
 read if it runs street to street (:func:`flats.ingest.court_spot.
 through_unread`).
+
+Last, the building turned round (FOLLOWUPS 388). Every search above starts from
+the plan it is handed, and only the ways of this one turn it, for the holds
+named. rel29 dropped 22 GREEN lots whose drive was undrawn, or opened on the
+busier street, with the building end-on, and which pass every check with it
+broadside. :func:`held_turned` screens a lot still YELLOW on where its plan
+stands once more, every step there is, with the other way round alone searched,
+and takes the answer only where it is GREEN outright (:func:`turn_passes`).
 """
 
 from __future__ import annotations
@@ -60,6 +68,8 @@ import math
 from collections.abc import Callable, Sequence
 from typing import Any
 
+from flats.designs.model import Design, Orientation
+from flats.fit.rectangle import only_orientation, orientation_held
 from flats.geom import lot_line_buffer, others_way, plan_clearances
 from flats.geom.edges import EdgeClass
 from flats.ingest import court_spot, door_spot, drive_elsewhere, passing_plan, turned
@@ -106,6 +116,13 @@ ONE_HELD = UNSEARCHED | {
     "MEASURE-DRIVE-SETBACK-STREET",
     fc.STAIR_MOVED_FLAG,
 }
+#: The holds a plan turned the other way round may be clear of
+#: (:func:`held_turned`): every reading of the spot, and those the building's
+#: place on the lot decides besides (the only plan parks in a side yard the
+#: code is silent on; its paving stands in a planted strip).
+TURN_HELD = SPOT_FLAGS | {"SIDE-YARD-PARKING-SILENT", "PARKING-STRIP-UNCONFIRMED"}
+#: The row facts' key of a plan :func:`held_turned` turned.
+TURNED_KEY = "held_turned"
 #: The checks of the lot and the fit themselves, which no spot answers.
 NO_SPOT = ("fit_ft", "min_")
 #: Whole screens tried at most on one lot.
@@ -173,9 +190,10 @@ def passes(s: Any, first: Any, lot: Any, by: drive_elsewhere.DriveTry) -> bool:
 def ways(s: Any, fronts: Sequence[float]) -> list[tuple[str, str, Any]]:
     """The ways tried, in order: :func:`flats.ingest.drive_elsewhere.replaced`'s
     own, and, second, the building turned the other way round where the code
-    lets it stand so (:func:`flats.ingest.turned.other_way`)."""
+    lets it stand so (:func:`flats.ingest.turned.other_way`): not on a screen
+    already held to one way round (:func:`held_turned`)."""
     first, *rest = drive_elsewhere._ways(s, fronts)
-    way = turned.other_way(s)
+    way = turned.other_way(s) if orientation_held() is None else None
     return [first, *([] if way is None else [("turned the other way round", "", way)]), *rest][:WAYS_MAX]
 
 
@@ -327,7 +345,80 @@ def spot_checked(
     return s if moved is None else dataclasses.replace(moved, door_moved=True)
 
 
+def worth_turning_held(s: Any, design: Design, may: Callable[[Any], bool]) -> Orientation | None:
+    """The other way round, where ``s``, a finished answer of ``design``, is
+    YELLOW on :data:`TURN_HELD` alone and its footprint may stand that way;
+    else None. ``may``: whether another spot could clear its drive at all."""
+    if not (s.drawing or {}).get("fits") or s.signed.colour is not Colour.yellow:
+        return None
+    if any(x.binds or fc._red(x) for x in (s.screening, s.signed)):
+        return None
+    on = drive_elsewhere._colouring(s.signed)
+    if not on or not on <= TURN_HELD or (on & drive_elsewhere.DRIVE_HELD and not may(s)):
+        return None
+    # The form asked for: townhouses kept in its place may stand one way only.
+    return turned.other_way(dataclasses.replace(s, design=design))
+
+
+def turn_passes(s: Any, first: Any, way: Orientation, lot: Any) -> bool:
+    """Whether ``s`` -- ``first``'s lot screened the whole way with the
+    building turned ``way`` -- may take its place: GREEN on the map with
+    nothing bound on either reading and the other reading no worse, the steps
+    with room, the drive to its lane and its court's way in measured
+    (:func:`flats.ingest.court_spot.sound`), and every wall facing a street
+    near enough to it (:func:`walls_near`)."""
+    if s is None or s.fit is None or s.fit.orientation is not way or not (s.drawing or {}).get("fits"):
+        return False
+    if s.signed.colour is not Colour.green or fc.stair_hits(s):
+        return False
+    if any(fc._red(x) or x.binds for x in (s.screening, s.signed)):
+        return False
+    if turned._RANK[s.screening.colour] > turned._RANK[first.screening.colour]:
+        return False
+    return court_spot.sound(first, s, lot) and walls_near(s)
+
+
+def held_turned(
+    lot: Any,
+    designs: Sequence[Design],
+    got: Sequence[Any],
+    *,
+    again: Callable[[Sequence[Design]], list[Any]],
+    first: Callable[[Sequence[Design]], list[Any]],
+    may: Callable[[Any], bool],
+) -> list[Any]:
+    """``got`` -- the lot's finished answers -- with each one held YELLOW on
+    where its plan stands (:func:`worth_turning_held`) taken from the building
+    the other way round, where that passes outright (:func:`turn_passes`;
+    module docstring). ``again`` is every step there is; ``first`` the one
+    pass a plan still RED turned is left at, for the whole costs some ten
+    times as much. A lot that is GREEN or RED is never asked."""
+    out = list(got)
+    if not turned.TURNED or orientation_held() is not None:
+        return out
+    for i, (design, s) in enumerate(zip(designs, out, strict=True)):
+        way = worth_turning_held(s, design, may)
+        if way is None:
+            continue
+        with only_orientation(way):
+            (tried,) = first([design])
+            if tried.signed.colour is Colour.red or tried.fit is None or tried.fit.orientation is not way:
+                continue
+            (alt,) = again([design])
+        if not turn_passes(alt, s, way, lot):
+            continue
+        facts = dict(alt.foundation or {})
+        facts[TURNED_KEY] = {
+            "way": way.value,
+            "first_held": sorted(f.code for f in s.signed.flags if f.code in TURN_HELD),
+            "first_building": (s.drawing or {}).get("building"),
+            "ruling": drive_elsewhere.RULING,
+        }
+        out[i] = dataclasses.replace(alt, foundation=facts)
+    return out
+
+
 __all__ = [
-    "KEY", "SEARCH", "SPOT_FLAGS", "alone", "end_clear", "may_clear", "passes", "spent", "spot_checked", "spot_clear",
-    "walls_near", "ways",
+    "KEY", "SEARCH", "SPOT_FLAGS", "TURNED_KEY", "TURN_HELD", "alone", "end_clear", "held_turned", "may_clear", "passes",
+    "spent", "spot_checked", "spot_clear", "turn_passes", "walls_near", "ways", "worth_turning_held",
 ]
