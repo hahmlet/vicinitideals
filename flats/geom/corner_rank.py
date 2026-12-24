@@ -19,7 +19,8 @@ read, on the same map, so one line never carries two readings. It only fills:
 a rank :func:`flats.geom.street_class.street_ranks` read stands. Only an
 entry that quotes the code's own lowest-class sentence is read so
 (``corner_rank`` in ``flats/config/driveway_spacing.yaml``); a map the city
-has not adopted (Sherwood's) carries none.
+has not adopted carries none (Sherwood's, until its adopted Figure 17 was
+traced on 2026-12-23, FOLLOWUPS 393).
 
 **A private road** takes the lowest class, as the spacing check reads it
 (``private_class``; ruling 2026-12-13-private-road-frontage-read-local).

@@ -1,0 +1,14 @@
+{
+  "status": "traced",
+  "source_url": "https://www.sherwoodoregon.gov/wp-content/uploads/2025/08/sherwood_tsp_volume_1.pdf",
+  "retrieved": "2026-12-23",
+  "sha256": "bcead4601b3b38632538c4d167de4a8ffe29f183059faae7c503244c132b719f",
+  "sha256_scope": "whole source file as downloaded",
+  "source_pages": "56-57",
+  "pages_in_file": 2,
+  "source_pdf_pages": [
+    62,
+    63
+  ],
+  "note": "Sherwood Transportation System Plan, Volume 1 (footer: Adopted June 17, 2014; Ordinance 2014-012). PDF p62 = printed p56 (Table 2, Functional Classification Changes), PDF p63 = printed p57 (Figure 17, Street Functional Classification). Traced into street-class.geojson."
+}
