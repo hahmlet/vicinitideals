@@ -96,6 +96,8 @@ class Run:
     first: LineString
     whole: LineString
     width_ft: float
+    #: Whether the plan draws it: its ground is then the drawn pieces' test's.
+    drawn: bool = False
 
 
 @dataclasses.dataclass(frozen=True)
@@ -245,7 +247,7 @@ def runs(s: Any, lot: Any) -> Iterator[Run]:
     own = polygon(plan.get(side_drive.KEY))
     if own is not None:
         if (got := _run(own, plan, streets, lambda mouth: True)) is not None:
-            yield got
+            yield dataclasses.replace(got, drawn=True)
         return
     allowed = drive_elsewhere.street_lets(s, drive_elsewhere.DriveTry(q.drive_spot_missed, q.street_line_ranks))
     ways = q._run_out(s, plan, route=False)
@@ -326,7 +328,7 @@ def _asked(run: Run, s: Any, lot: Any, terrain: Any, roads: Any) -> Climb | None
     laned = run.whole is not run.first
     read_, nearer, over, coarse = [], [], [], False
     way_in = run.first.buffer(run.width_ft / 2, cap_style="flat")
-    if ground_barred.crosses(lot, way_in):
+    if not run.drawn and ground_barred.crosses(lot, way_in):
         sqft = max(way_in.intersection(g).area for g in ground_barred.barred(lot).values())
         over.append((f"the way in from the street crosses {sqft:,.0f} sq ft of ground too steep to pave", False))
     for line in (run.first, run.whole) if laned else (run.first,):
