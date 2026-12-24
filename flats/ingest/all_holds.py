@@ -208,13 +208,16 @@ def walls_near(here: Any) -> bool:
     the code asks for within that maximum.
 
     The screen's own measure (:func:`flats.ingest.quadfit.front_max_streets`)
-    reads one wall, the one whose middle is nearest the line. On a building
-    turned some 17 to 45 degrees that is its short end, while the long wall
-    its doors are on faces the street too and runs far past the maximum
-    (Portland 33.130.215.C.1, "50 percent of the length of the ground level
-    street-facing facade"; 1S2E17BA-12400, FOLLOWUPS 357). A plan this search
-    turned is asked for each such wall; the wall the screen read is left to
-    it. A street drawn in several pieces, or bent, is read as one: a piece
+    reads every wall facing the street too (FOLLOWUPS 374), so this is a
+    second, stricter reading: to the maximum itself and not the foot the
+    screen allows, and with no jog in the street's line passed over. It costs
+    a place, never lets one by. On a building turned some 17 to 45 degrees the
+    wall whose middle is nearest is its short end, while the long wall its
+    doors are on faces the street and runs far past the maximum (Portland
+    33.130.215.C.1, "50 percent of the length of the ground level
+    street-facing facade"; 1S2E17BA-12400, FOLLOWUPS 357).
+
+    A street drawn in several pieces, or bent, is read as one: a piece
     with every other the building looks at within 45 degrees of the same way,
     so a wall that runs past one piece's end is not read as far from the street
     (1N2E28CC-10600), and a street behind the building is another."""

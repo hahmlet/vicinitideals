@@ -381,6 +381,19 @@ def test_a_corner_cut_off_two_streets_is_read_with_them() -> None:
     assert len(rows) == 3 and all(near + 0.5 * (far - near) <= 11.0 for _, near, far, _ in rows)
 
 
+def test_an_unnamed_line_square_to_the_streets_it_joins_is_no_corner_cut() -> None:
+    """1S2E09CB-08801: 225 ft of street nobody named, between two streets 500
+    ft apart. The building's wall on it is the one read, never the wall that
+    looks at the far one."""
+    lines = [
+        (0, 0, 500, 0, F), (500, 0, 500, 225, S), (500, 225, 0, 225, F), (0, 225, 0, 0, F),
+    ]
+    edges = _named(lines, ["OAK", None, "ELM", None], [0.0, 90.0])
+    s = _drawn(box(5, 5, 85, 41), edges)
+    s.rules = rules(**HALF)
+    assert front_max_streets(s) == ((True, 184.0, 184.0, 0.0), (True, 5.0, 5.0, 5.0), (True, 5.0, 5.0, 0.0))
+
+
 def test_the_measure_is_the_same_whichever_way_the_boundary_runs() -> None:
     back = dataclasses.replace(
         WIDE_LOT,

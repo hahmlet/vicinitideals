@@ -15973,18 +15973,32 @@ def _facade_reach(
 
 def _corner_cut(chain: Sequence[Edge], chains: Sequence[Sequence[Edge]]) -> bool:
     """Whether ``chain``, a street line whose street has no name read, runs
-    from one of the lot's other streets to another, or, shorter than
+    aslant from one of the lot's other streets to another, or, shorter than
     :data:`FRONT_MAX_LEG_FT`, off the end of one: the corner cut off, and no
-    street of its own."""
+    street of its own. A line near square to both the streets it joins is the
+    end of the block, a street nobody named, however short of one it reads."""
     ends = [((e.x1, e.y1), (e.x2, e.y2)) for e in chain]
     loose = [p for pair in ends for p in pair if sum(math.dist(p, x) < 0.5 for two in ends for x in two) == 1]
-    met = [
-        {i for i, c in enumerate(chains) if c is not chain for e in c for x in ((e.x1, e.y1), (e.x2, e.y2)) if math.dist(p, x) < 0.5}
-        for p in loose
-    ]
-    if len(met) != 2 or not (met[0] or met[1]):
+    if len(loose) != 2:
         return False
-    return sum(e.length_ft for e in chain) < FRONT_MAX_LEG_FT or (all(met) and len(met[0] | met[1]) > 1)
+    met: list[list[tuple[int, float]]] = []
+    way = math.degrees(math.atan2(loose[1][1] - loose[0][1], loose[1][0] - loose[0][0]))
+    for p in loose:
+        met.append([])
+        for i, c in enumerate(chains):
+            for e in c if c is not chain else ():
+                if min(math.dist(p, (e.x1, e.y1)), math.dist(p, (e.x2, e.y2))) < 0.5:
+                    off = abs(way - math.degrees(math.atan2(e.y2 - e.y1, e.x2 - e.x1))) % 180.0
+                    met[-1].append((i, min(off, 180.0 - off)))
+    if not (met[0] or met[1]):
+        return False
+    if sum(e.length_ft for e in chain) < FRONT_MAX_LEG_FT:
+        return True
+    return (
+        all(met)
+        and len({i for end in met for i, _ in end}) > 1
+        and all(min(off for _, off in end) <= FRONT_MAX_CUT_DEG for end in met)
+    )
 
 
 def front_max_streets(
@@ -16065,6 +16079,10 @@ def front_max_streets(
 #: meets another, is the corner's chord and not a stretch of the street.
 #: Shorter than this with no name read, it is passed over by the name test too.
 FRONT_MAX_LEG_FT = 30.0
+#: A line joining two streets is the corner cut off them where it lies this
+#: near the way each runs, degrees; past it, square to one, it is a side of the
+#: block (:func:`_corner_cut`).
+FRONT_MAX_CUT_DEG = 75.0
 #: Two long legs of unread name turning this far apart are taken as two streets:
 #: unread is the conservative answer, and only the name makes a bend of a turn.
 FRONT_MAX_TURN_DEG = 30.0
