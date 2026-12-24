@@ -80,7 +80,7 @@ from flats.geom import driveway_spacing
 from flats.geom.edges import BEARING_CLUSTER_TOL_DEG, EdgeClass, bearing_delta
 from flats.geom.street_class import FRONT_ACCESS
 from flats.ingest import foundation_cap as fc
-from flats.ingest import busier_street, passing_plan, side_drive, spot_rank, state_highway
+from flats.ingest import busier_street, passing_plan, place_read, side_drive, spot_rank, state_highway
 from flats.score import flags as flag_plan
 
 RULING = "Steph 2026-11-03, rulings.yaml 2026-11-03-green-plan-beats-yellow-preferred"
@@ -300,9 +300,11 @@ def stands(s: Any, lot: Any, by: DriveTry) -> bool:
     (1S2E19BA  -16600: a lane past the lot's corner at one end of the
     building, GREEN on a drive round the other). Nor does one whose building
     stands in the clear-vision area at its mouth (FOLLOWUPS 373)."""
-    if by.routed is not None and by.routed(s, lot):
-        return False
-    if by.missed(s, lot, street_lets(s, by)):
+    def met() -> bool:
+        return not (by.routed is not None and by.routed(s, lot)) and not by.missed(s, lot, street_lets(s, by))
+
+    # The same place comes up in every search of the lot (FOLLOWUPS 394).
+    if not place_read.read(s, lot, "drive met", met, by.routed, by.missed, by.ranks):
         return False
     return by.sight is None or not by.sight(s, lot)
 

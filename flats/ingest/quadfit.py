@@ -282,6 +282,7 @@ from flats.ingest import (
     hose_yard,
     load_rows,
     passing_plan,
+    place_read,
     pdx_behind,
     porch,
     shared_drive,
@@ -6937,9 +6938,7 @@ def _sight_drives(s: Screened, lot: QuadfitLot) -> tuple[Any, ...]:
     ring = _ring_poly(_route_held(plan) or plan.get(side_drive.KEY))
     if ring is not None:
         return (ring,)
-    runs = straight(
-        plan, lot.lot_geom, angle_deg=s.fit.angle_deg, one_drive=True, lane_alone=True, **_drive_lines(s, lot)
-    )
+    runs = _ways_out(straight, plan, lot, s.fit.angle_deg, one_drive=True, lane_alone=True, **_drive_lines(s, lot))
     if runs:
         return runs
     lane = _ring_poly(plan.get("lane"))
@@ -6974,6 +6973,11 @@ def drive_sight(s: Screened, lot: QuadfitLot, roads: Any = None) -> str | None:
     :mod:`flats.ingest.busier_street`): two checks never pass on two different
     drives. A
     drive to an alley is not asked, as before: the areas read are a street's."""
+    return place_read.read(s, lot, "drive sight", lambda: _drive_sight(s, lot, roads), place_read.Itself(roads))
+
+
+def _drive_sight(s: Screened, lot: QuadfitLot, roads: Any) -> str | None:
+    """:func:`drive_sight`, worked out."""
     from shapely.geometry import LineString, Polygon
 
     from flats.geom import sight_triangle as sight
@@ -15580,7 +15584,7 @@ def _ring_of_shape(shape: Any) -> tuple[tuple[float, float], ...] | None:
 #: lot to keep the planted strip, with the building it was routed past; the
 #: row stores it as the drive (:func:`shown_drawing`), and the drive's spot is
 #: read there too (:func:`drive_spot_missed`).
-STRIP_ROUTE_KEY = "strip_route"
+STRIP_ROUTE_KEY = place_read.STRIP_ROUTE_KEY
 
 
 def _with_route(s: Screened, lot: QuadfitLot, got: StripDrawn | None, tol: float) -> Screened:
@@ -18174,6 +18178,7 @@ def fire_checked(
     # Round a street's end that is a full turning circle the hose starts from
     # the circle's own curb (FOLLOWUPS 358, :mod:`flats.fit.turning_circle`).
     circle = turning_circle.OnLot()
+    held_roads = roads
     if roads is not None and hasattr(roads, "at"):
         net = roads.at(lot.layer_id)
         circle = turning_circle.OnLot.of(roads.circles, streets, _public_street_lines(lot), lot.lot_geom)
@@ -18195,6 +18200,12 @@ def fire_checked(
         tree, geoms, _, walks = roads
         offset = circle.round(offset, tree, geoms, walks)
         from_curb = circle.round(from_curb, tree, geoms, walks, 0.0)
+    # Which truck roads each way of measuring starts the hose from, for the
+    # key: they are made of the run's roads and what is named here alone.
+    asked_of = (
+        place_read.Itself(held_roads), lot.layer_id, streets, tuple(_public_street_lines(lot)), exact(lot.lot_geom),
+    )
+    named = {id(row_offset): "row", id(freed_offset): "freed", id(from_curb): "curb", id(offset): "hose"}
 
     def measure(drawing: dict[str, Any] | None, offset: Any = offset) -> float | None:
         # Only a drawing whose room holds the building and its court stands
@@ -18205,8 +18216,11 @@ def fire_checked(
         ring = (drawing or {}).get("building")
         if not ((drawing or {}).get("fits") and ring and len(ring) >= 4 and lot.lot_geom is not None and streets):
             return None
-        return fire.route_ft(
-            Polygon(ring), lot.lot_geom, streets, offset, lot.searches.hose(lot.lot_geom, streets)
+        return kept(
+            lot, "hose route", (*asked_of, named[id(offset)], rings(drawing, ("building",))),
+            lambda: fire.route_ft(
+                Polygon(ring), lot.lot_geom, streets, offset, lot.searches.hose(lot.lot_geom, streets)
+            ),
         )
 
     route = measure(s.drawing)
@@ -19185,7 +19199,9 @@ def slope_checked(
         court = drawing.get("court")
         if court and len(court) >= 4:
             pads.append(Polygon(court))
-        got = terrain.grade(pads)
+        # Every foundation and form is read on the same ground (FOLLOWUPS 394).
+        land = place_read.Itself(terrain)
+        got = kept(lot, "pad grade", (land, rings(drawing, ("building", "court"))), lambda: terrain.grade(pads))
         facts = dataclasses.replace(
             facts,
             # Unrounded: the band is read off this figure, and 5.004 rounded
@@ -19200,9 +19216,12 @@ def slope_checked(
             # (:func:`drive_drawn`, FOLLOWUPS 355).
             way = (drive_drawn(s, lot) or s).drawing or {}
             off = (way.get(STRIP_ROUTE_KEY) or {}).get(OFF_COURT) and _route_held(way)
-            facts = dataclasses.replace(
-                facts, **_drive_ground(off or lane, court, lot, terrain, side=bool(off) or not drawing.get("lane")),
+            line, side = off or lane, bool(off) or not drawing.get("lane")
+            under = kept(
+                lot, "drive ground", (land, exact(lot.lot_geom), rings({"drive": line, "court": court}, ("drive", "court")), side),
+                lambda: _drive_ground(line, court, lot, terrain, side=side),
             )
+            facts = dataclasses.replace(facts, **under)
     if facts is s.facts:
         return s
     result = screen(s.rules, facts, s.design, s.fit, policy=policy, relief=relief, config=s.config)

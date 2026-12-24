@@ -29,6 +29,11 @@ were worked out four times in five for a place already read, once for each
 foundation and each way the plan is stood. :meth:`Searches.kept` hands back the answer to exactly the
 same question, and nothing else: what the answer rests on is the key.
 
+Much of what an answer rests on is a big thing asked after again and again: a
+zone's rules, the lot, an envelope. :meth:`Searches.one` hands back one small
+object for all that are equal, so a key holds that and is quick to compare
+(FOLLOWUPS 394).
+
 One listing is dear however it is held: the window nearest the street at every
 cell across the lot (``across_sweep``) measures every window against every foot
 of street. :attr:`Searches.swept` counts that work, in windows times street
@@ -72,14 +77,33 @@ DRAWN_OF_FIT = ("across_ft", "angle_deg", "orientation", "court_across_ft")
 T = TypeVar("T")
 #: Outlines of a searched ground kept.
 KEPT_OUTLINES = 32
+#: Things told apart by :meth:`Searches.one`: some dozens on the lots sampled.
+KEPT_ONES = 512
 #: Hose grounds kept: one lot has one lot line and a few sets of streets.
 KEPT_HOSE = 8
+
+
+class Itself:
+    """``it``, alike only to itself: a key's word for what is too big to
+    compare and is the same object all through a run (the roads, the ground's
+    elevations). It holds it, so nothing else is ever taken for it."""
+
+    __slots__ = ("it",)
+
+    def __init__(self, it: Any) -> None:
+        self.it = it
+
+    def __eq__(self, other: object) -> bool:
+        return isinstance(other, Itself) and other.it is self.it
+
+    def __hash__(self) -> int:
+        return id(self.it)
 
 
 class Searches:
     """One lot's searches, by exactly what each was built on."""
 
-    __slots__ = ("_answers", "_drawn", "_grounds", "_held", "_hose", "_outlines", "_told", "sought", "swept")
+    __slots__ = ("_answers", "_drawn", "_grounds", "_held", "_hose", "_ones", "_outlines", "_told", "sought", "swept")
 
     def __init__(self) -> None:
         self._held: OrderedDict[tuple[Any, ...], tuple[Fitter, int]] = OrderedDict()
@@ -92,6 +116,8 @@ class Searches:
         self._hose: OrderedDict[tuple[Any, ...], HoseGround] = OrderedDict()
         self._answers: dict[str, OrderedDict[Hashable, Any]] = {}
         self._told: tuple[Any, Hashable, Any] | None = None
+        # By the thing's id, which is its own while it is held here.
+        self._ones: OrderedDict[int, tuple[Any, Itself]] = OrderedDict()
         #: The work of every ``across_sweep`` listing of a fit not asked about
         #: before.
         self.swept = 0
@@ -114,6 +140,19 @@ class Searches:
         if len(held) > KEPT_ANSWERS:
             held.popitem(last=False)
         return got
+
+    def one(self, value: Any) -> Itself:
+        """One word for ``value`` and all that equal it: the first of them."""
+        got = self._ones.get(id(value))
+        if got is not None:
+            return got[1]
+        word = next(
+            (w for v, w in self._ones.values() if w.it is v and type(v) is type(value) and _equal(v, value)), None
+        ) or Itself(value)
+        self._ones[id(value)] = value, word
+        if len(self._ones) > KEPT_ONES:
+            self._ones.popitem(last=False)
+        return word
 
     def told(self, plan: Any, key: Hashable, ask: Callable[[], T]) -> T:
         """``ask()``, what ``plan`` itself says to a question ``key``, or its
@@ -268,6 +307,14 @@ def kept(lot: Any, kind: str, key: Hashable, ask: Callable[[], T]) -> T:
     one that holds none."""
     held = getattr(lot, "searches", None)
     return ask() if held is None else held.kept(kind, key, ask)
+
+
+def _equal(a: Any, b: Any) -> bool:
+    """Whether two things are equal; those that cannot say are not."""
+    try:
+        return bool(a == b)
+    except (TypeError, ValueError):
+        return False
 
 
 def _fixed(value: Any) -> Any:

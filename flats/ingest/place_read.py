@@ -1,0 +1,58 @@
+"""What one lot's searches read of the place a plan is drawn at, read once a
+place (FOLLOWUPS 394).
+
+A lot held YELLOW is searched for a spot that clears it many times over: once
+for each hold's own search, each foundation, each form and each way the plan
+may be stood. Each asks of the same few hundred spots whether the drive there
+stands, whether the building is in the clear-vision area at its mouth, how far
+the hose runs and what the ground does under it. On the slowest lots of
+2026-12-23 more than half of those answers had been worked out before.
+
+:func:`read` hands back the answer to exactly the same question on the same
+lot (:meth:`flats.fit.searches.Searches.kept`, which is held by the lot and
+gone with it). What the answer may rest on is the key: the plan's rules,
+design, envelope, streets and shape, the lot, and the drawing's own rings.
+Nothing that rests on the plan's other measurements (:attr:`flats.ingest.
+quadfit.Screened.facts`, its colour) may be asked through it.
+"""
+
+from __future__ import annotations
+
+from collections.abc import Callable, Hashable
+from typing import Any, TypeVar
+
+from flats.fit.searches import Itself, rings
+from flats.ingest import pdx_behind, side_drive
+
+T = TypeVar("T")
+#: The drawing's key for a drive routed over the lot past its lane
+#: (:data:`flats.ingest.quadfit.STRIP_ROUTE_KEY`).
+STRIP_ROUTE_KEY = "strip_route"
+#: What a drawing's drive and court are read from.
+DRAWN = ("building", "lane", "court", "room", side_drive.KEY)
+#: What of a fit says how the plan is laid out, wherever and however tight it
+#: stands.
+LAID_OUT = ("angle_deg", "orientation", "across_ft", "column", "beside", "court_fix", "court_across_ft")
+
+
+def read(s: Any, lot: Any, kind: str, ask: Callable[[], T], *also: Hashable) -> T:
+    """``ask()``, a reading named ``kind`` of ``s``'s plan where it is drawn,
+    on ``lot``; ``also`` is whatever else it rests on. The answer is shared:
+    nobody may change it."""
+    plan = s.drawing or {}
+    if pdx_behind.drives_of(plan) is not None:
+        return ask()  # its drive is told by the search it is in, not the drawing
+    held = getattr(lot, "searches", None)
+    if held is None or s.fit is None:
+        return ask()
+    route = plan.get(STRIP_ROUTE_KEY)
+    key = (
+        *map(held.one, (s.rules, s.design, s.envelope, s.lot, s.street_edges, lot)),
+        s.front_deg, s.facts is None, *map(s.fit.__getattribute__, LAID_OUT),
+        bool(plan.get("fits")), rings(plan, DRAWN),
+        None if route is None else (rings(route, ("building", "drive")), tuple(sorted(route))), *also,
+    )
+    return held.kept(kind, key, ask)
+
+
+__all__ = ["Itself", "read"]
