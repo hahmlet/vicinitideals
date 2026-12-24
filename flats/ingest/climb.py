@@ -88,6 +88,11 @@ def switches() -> tuple[bool, float]:
     return held, float(doc["pavement_out_ft"])
 
 
+def ground_error_ft() -> float:
+    """How far off the 1 m ground model may be, feet."""
+    return float(_config()["ground_error_ft"])
+
+
 @dataclasses.dataclass(frozen=True)
 class Run:
     """A drive's middle, street end first: to the parking or lane it meets,
@@ -122,7 +127,7 @@ class Climb:
         off = ", on the coarse 10 m ground map, to be confirmed on site" if self.coarse else ""
         on = "" if self.on_pct is None else f"; {self.on_pct:.0f} percent on along the lane to the parking"
         off += "; the miss is within the ground map's own error, so a survey may clear it" if self.near else ""
-        run = f"average {self.average_pct:.0f} percent, {self.rise_ft:.1f} ft over {self.length_ft:.0f} ft"
+        run = f"average {self.average_pct:.1f} percent, {self.rise_ft:.1f} ft over {self.length_ft:.0f} ft"
         return f"{'; '.join(self.why)} ({run}{on}{off})"
 
 
@@ -319,9 +324,10 @@ def _ground_along(line: LineString, width_ft: float, terrain: Any) -> tuple[Any,
     return (prof, True) if prof is not None and len(prof) > 1 else None
 
 
-def _asked(run: Run, s: Any, lot: Any, terrain: Any, roads: Any) -> Climb | None:
+def _asked(run: Run, s: Any, lot: Any, terrain: Any, roads: Any, off_ft: float = 0.0) -> Climb | None:
     """One run read on the ground (module docstring); None where no model
-    covers it."""
+    covers it. ``off_ft``: held to its limits as if the ground climbed that
+    much more, the numbers said as read (:mod:`flats.ingest.ground_close`)."""
     ruled, caps = load_rules(), _caps(s.rules)
     if run.first.length < LEAST_FT and run.whole is run.first:
         return Climb(0.0, 0.0, 0.0)
@@ -330,7 +336,8 @@ def _asked(run: Run, s: Any, lot: Any, terrain: Any, roads: Any) -> Climb | None
     way_in = run.first.buffer(run.width_ft / 2, cap_style="flat")
     if not run.drawn and ground_barred.crosses(lot, way_in):
         sqft = max(way_in.intersection(g).area for g in ground_barred.barred(lot).values())
-        over.append((f"the way in from the street crosses {sqft:,.0f} sq ft of ground too steep to pave", False))
+        kind = "nearly too steep" if off_ft else "too steep"
+        over.append((f"the way in from the street crosses {sqft:,.0f} sq ft of ground {kind} to pave", False))
     for line in (run.first, run.whole) if laned else (run.first,):
         far = _from_pavement(line, s, lot, roads)
         got = _ground_along(far, run.width_ft, terrain)
@@ -346,15 +353,19 @@ def _asked(run: Run, s: Any, lot: Any, terrain: Any, roads: Any) -> Climb | None
             nearer.append(_average(closer[0]))
         reach = _config()["cap_reach"].get(lot.layer_id, {})
         for way in ((line,) if reach.get("from") == "lot_line" else (line, far)) if caps else ():
-            past = _over_caps(way, run.width_ft, caps, reach, terrain, ruled.run_m * FT_PER_M)
+            past = _over_caps(way, run.width_ft, caps, reach, terrain, ruled.run_m * FT_PER_M, off_ft)
             if past is None:
                 return None
             over += [p for p in past if p not in over]
-    steep = [r for r in (*read_, *nearer) if r[0] > ruled.steep_over_pct and r[1] >= ruled.min_bank_ft]
-    why = [f"over {ruled.steep_over_pct:g} percent on average with {ruled.min_bank_ft:g} ft or more of climb"] if steep else []
+    steep = [
+        r for r in (*read_, *nearer)
+        if (r[1] + off_ft) / r[2] * 100.0 > ruled.steep_over_pct and r[1] + off_ft >= ruled.min_bank_ft
+    ]
+    how = "close to" if off_ft else "over"
+    why = [f"{how} {ruled.steep_over_pct:g} percent on average with {ruled.min_bank_ft:g} ft or more of climb"] if steep else []
     held = bool(over) or (bool(steep) and (bool(caps) or switches()[0]))
-    off = _config()["ground_error_ft"]
-    near = all(rise - off < ruled.min_bank_ft or (rise - off) / long * 100.0 <= ruled.steep_over_pct for _, rise, long in steep)
+    off = ground_error_ft()
+    near = not off_ft and all(rise - off < ruled.min_bank_ft or (rise - off) / long * 100.0 <= ruled.steep_over_pct for _, rise, long in steep)
     said = tuple(why + [text for text, _ in over])
     return Climb(*(steep or read_)[0], said, held, coarse, read_[1][0] if laned else None, bool(said) and near and all(n for _, n in over))
 
@@ -366,7 +377,8 @@ def _average(prof: Any) -> tuple[float, float, float]:
 
 
 def _over_caps(
-    line: LineString, width_ft: float, caps: dict[str, float], reach: dict[str, Any], terrain: Any, run_ft: float
+    line: LineString, width_ft: float, caps: dict[str, float], reach: dict[str, Any], terrain: Any, run_ft: float,
+    off_ft: float = 0.0,
 ) -> list[tuple[str, bool]] | None:
     """The city's printed grades ``line`` is over, as :func:`flats.score.screen.
     _drive_grade` reads them, over the ground ``reach`` says they cover; and
@@ -390,21 +402,22 @@ def _over_caps(
             asked.append((cap, how, dg.steepest(prof, run_ft, up), run_ft))
         end = None if last is None else dg.end_grade(prof, last)
         asked.append((caps.get("driveway_end_grade_pct"), "in its last stretch", end, last or long))
-    off = _config()["ground_error_ft"] * 100.0
+    off, past = ground_error_ft() * 100.0, "close to" if off_ft else "past"
     return [
-        (f"{pct:.1f} percent {how}, past the {cap:g} this city prints", pct - off / over_ft <= cap)
+        (f"{pct:.1f} percent {how}, {past} the {cap:g} this city prints", pct - off / over_ft <= cap)
         for cap, how, pct, over_ft in asked
-        if cap is not None and pct is not None and pct > cap
+        if cap is not None and pct is not None and pct + off_ft * 100.0 / over_ft > cap
     ]
 
 
-def read(s: Any, lot: Any, terrain: Any, roads: Any = None) -> Climb | None:
-    """The kindest climb ``s``'s plan allows; None where none can be read."""
+def read(s: Any, lot: Any, terrain: Any, roads: Any = None, *, off_ft: float = 0.0) -> Climb | None:
+    """The kindest climb ``s``'s plan allows; None where none can be read.
+    ``off_ft`` as in :func:`_asked`."""
     if terrain is None:
         return None
     got = []
     for run in runs(s, lot):
-        at = _asked(run, s, lot, terrain, roads)
+        at = _asked(run, s, lot, terrain, roads, off_ft)
         if at is not None and not at.why:
             return at
         if at is not None:
@@ -458,4 +471,4 @@ def checked(s: Any, lot: Any, terrain: Any, roads: Any = None) -> Any:
     return dataclasses.replace(s, screening=ask(s.screening), signed=ask(s.signed))
 
 
-__all__ = ["Climb", "FLAG", "NOTE", "Run", "checked", "holds", "read", "runs", "switches"]
+__all__ = ["Climb", "FLAG", "NOTE", "Run", "checked", "ground_error_ft", "holds", "read", "runs", "switches"]

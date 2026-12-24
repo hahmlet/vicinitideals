@@ -2080,6 +2080,21 @@ types:
     approved_by: null
     approved_on: null
     raised_from: [STREET_CLIMB_NOTED]
+  GROUND-CLOSE:
+    description: "The ground under a GREEN's drawn plan, or the climb from its street to its parking, clears the slope limit or the city's driveway grade by less than the ground map's own error. A note only: the colour does not move (FOLLOWUPS 518; coordinator call 2026-12-24, rulings.yaml 2026-12-24-ground-inside-the-maps-error)"
+    kind: categorical
+    risk: possible
+    severity: 1
+    absorbs: null
+    resolution: measurement
+    scope: per_lot
+    key: [lot]
+    path: "Confirm the ground by survey before counting on the plan"
+    priority: later
+    status: pending
+    approved_by: null
+    approved_on: null
+    raised_from: [GROUND_CLOSE_NOTED]
   MEASURE-STREET-CLIMB:
     description: "The ground from the street's pavement to the plan's parking climbs or falls more than 15 percent on average and 4 ft or more, or more than a driveway grade the city prints, on the gentlest drive the plan allows, and no gentler spot for the plan was found (FOLLOWUPS 518; coordinator call 2026-12-24, rulings.yaml 2026-12-24-street-to-parking-climb)"
     kind: categorical

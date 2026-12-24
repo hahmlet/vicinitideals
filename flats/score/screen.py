@@ -534,6 +534,10 @@ CLOSER_LOOK_STREET_CLIMB = "CLOSER_LOOK_STREET_CLIMB"
 #: The same where the city prints no driveway grade and ``flats/config/
 #: climb.yaml`` says to note it: the colour unmoved, never among the reasons.
 STREET_CLIMB_NOTED = "STREET_CLIMB_NOTED"
+#: The plan's ground clears its limit by less than the ground map's own error
+#: (:mod:`flats.ingest.ground_close`, FOLLOWUPS 518): confirm by survey. The
+#: colour unmoved, never among the reasons.
+GROUND_CLOSE_NOTED = "GROUND_CLOSE_NOTED"
 #: The fit holds the parking court only as an L -- the court behind the
 #: building narrower than the building and its lane, against the lane's
 #: outer edge (:attr:`flats.fit.rectangle.Fit.court_across_ft`, FOLLOWUPS
@@ -7989,6 +7993,7 @@ __all__ = [
     "CLOSER_LOOK_PLAN_ON_STEEP",
     "CLOSER_LOOK_STREET_CLIMB",
     "STREET_CLIMB_NOTED",
+    "GROUND_CLOSE_NOTED",
     "CLOSER_LOOK_L_COURT_UNDRAWN",
     "CLOSER_LOOK_DRIVEWAY_SIDEWALK",
     "CLOSER_LOOK_DRIVEWAY_LOT_LINE",
