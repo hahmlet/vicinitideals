@@ -655,8 +655,8 @@ def test_milwaukie_lists_all_twenty_nine_rows(rules) -> None:
 #
 # The full width turns on the street's TSP class: Local and Neighborhood
 # 68 ft, Collector 74, Arterial 89; a truck or transit route 89; a street on
-# the bicycle map, a county or state street, a downtown street and an
-# unread one keep 89.
+# the bicycle map its class row plus 8 (item 3's 6, item 2's 2); a state
+# street, a downtown street and an unread one keep 89.
 
 ROW = "street_row_milwaukie"
 TRUCK = "street_route_milwaukie_truck"
@@ -689,7 +689,6 @@ def test_milwaukie_takes_its_class_row(rules, cls, half) -> None:
     [
         {TRUCK: "route", TRANSIT: "", BIKE: "", COUNTY: ""},
         {TRUCK: "", TRANSIT: "route", BIKE: "", COUNTY: ""},
-        {TRUCK: "", TRANSIT: "", BIKE: "route", COUNTY: ""},
         {TRUCK: None, TRANSIT: "", BIKE: "", COUNTY: ""},  # unread on a route map
         {TRANSIT: "", BIKE: "", COUNTY: ""},  # a route map not measured
         {TRUCK: "", TRANSIT: "", BIKE: None, COUNTY: ""},
@@ -705,6 +704,65 @@ def test_milwaukie_a_route_or_an_unread_route_keeps_the_widest(rules, routes) ->
 )
 def test_milwaukie_downtown_and_unread_across_keep_the_widest(rules, zone, across) -> None:
     assert _mil_rule(rules).floor_for({ROW: "local", **OFF_ROUTES}, zone, across) == 44.5
+
+
+@pytest.mark.parametrize(
+    ("cls", "routes", "half"),
+    [
+        # PWS 5.0030: the class row, plus item 3's 6 ft and item 2's 2, halved.
+        ("local", {}, 38.0),
+        ("neighborhood_route", {}, 38.0),
+        ("collector", {}, 41.0),
+        ("arterial", {}, 48.5),
+        # A truck or transit route's row, then the same widening.
+        ("local", {TRUCK: "route"}, 48.5),
+        ("local", {TRANSIT: "route"}, 48.5),
+        ("local", {TRUCK: None}, 48.5),
+        # No class read: the widest row, widened.
+        (None, {}, 48.5),
+    ],
+)
+def test_milwaukie_a_bicycle_street_takes_its_class_row_widened(rules, cls, routes, half) -> None:
+    """FOLLOWUPS 381: until 2026-12-23 every one of these was cut to 89 ft."""
+    classes = {ROW: cls, **OFF_ROUTES, BIKE: "route", **routes}
+    assert _mil_rule(rules).floor_for(classes, "R-MD", ("R-MD",)) == half
+
+
+def test_milwaukie_the_bicycle_widening_is_the_two_items_printed() -> None:
+    path = pathlib.Path(__file__).resolve().parents[1] / "provenance" / "docs" / "or" / "clackamas" / "milwaukie"
+    lines = path.joinpath("pws.5-transportation.txt").read_text(encoding="utf-8").splitlines()
+    text = " ".join(" ".join(lines[131:141]).split())
+    assert "Where travel lanes are next to a curb line, an additional 1 ft of travel lane width" in text
+    assert "Where shared lanes or bicycle boulevards are planned, up to an additional 6 ft" in text
+
+
+def test_milwaukie_unread_on_the_bicycle_map_takes_the_deeper(rules) -> None:
+    rule = _mil_rule(rules)
+    for cls, half in (("local", 44.5), ("collector", 44.5), ("arterial", 48.5), (None, 48.5)):
+        assert rule.floor_for({ROW: cls, **OFF_ROUTES, BIKE: None}, "R-MD", ("R-MD",)) == half, cls
+
+
+def test_milwaukie_downtown_and_county_roads_take_no_bicycle_widening(rules) -> None:
+    on = {ROW: "local", **OFF_ROUTES, BIKE: "route"}
+    rule = _mil_rule(rules)
+    # Downtown's own sections, not 5.0030's (19.708.1.C): 89 stands in.
+    assert rule.floor_for(on, "DMU", ("R-MD",)) == 44.5
+    assert rule.floor_for(on, "R-MD", ("DMU",)) == 44.5
+    # Zones across unread: the widest, and the street is on the map.
+    assert rule.floor_for(on, "R-MD", None) == 48.5
+    # A county road is the county's 122.
+    assert rule.floor_for({**on, ROW: None, COUNTY: "route"}, "R-MD", ("R-MD",)) == 61.0
+
+
+def test_a_bicycle_street_with_no_widening_held_keeps_the_widest() -> None:
+    rule = dedication.rule_of(
+        {
+            dedication.EVERY_STREET_WIDTH_FIELD: 89,
+            dedication.CLASS_BY_FIELD: "milwaukie",
+            dedication.EVERY_STREET_BY_CLASS_FIELD: [["Local", 68]],
+        }
+    )
+    assert rule.floor_for({ROW: "local", **OFF_ROUTES, BIKE: "route"}, "R-MD", ("R-MD",)) == 44.5
 
 
 def test_milwaukie_every_zone_holds_the_class_rows(rules, layers) -> None:

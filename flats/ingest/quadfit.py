@@ -12180,11 +12180,13 @@ def _red(s: Screened) -> bool:
     )
 
 
-def range_narrows(lot: QuadfitLot, s: Screened) -> tuple[float, float] | None:
+def range_narrows(
+    lot: QuadfitLot, s: Screened, reading: str = dedication.BOTTOM
+) -> tuple[float, float] | None:
     """The strip ``s``'s widest-range reading takes and the strip the
-    narrowest takes, feet, on the street line where they differ most -- or
-    None where no line's strip narrows (:func:`flats.geom.dedication.
-    narrowed`): no printed range, a range no read class takes, or a street
+    narrower ``reading`` takes, feet, on the street line where they differ
+    most -- or None where no line's strip narrows (:func:`flats.geom.
+    dedication.narrowed`): no printed range, a range no read class takes, or a street
     already as wide as the narrowest."""
     if s.rules is None:
         return None
@@ -12193,7 +12195,7 @@ def range_narrows(lot: QuadfitLot, s: Screened) -> tuple[float, float] | None:
         if here is None or here.edges is None or here.edges.tier is Tier.landlocked:
             continue
         top = dedicated(here.edges, s.rules, here.zone)
-        with dedication.narrowed():
+        with dedication.narrowed(reading):
             low = dedicated(here.edges, s.rules, here.zone)
         for a, b in zip(top.edges, low.edges):
             if b.dedication_ft < a.dedication_ft - 1e-6 and (
@@ -12201,6 +12203,25 @@ def range_narrows(lot: QuadfitLot, s: Screened) -> tuple[float, float] | None:
             ):
                 best = (a.dedication_ft, b.dedication_ft)
     return best
+
+
+def row_top_differs(lot: QuadfitLot, s: Screened) -> bool:
+    """Whether any street line's strip at its row's printed top (:data:`flats.
+    geom.dedication.ROW_TOP`) is not the strip at the bottom: only a street
+    the code widens past its row, so only there is the lot worth reading
+    between the two."""
+    if s.rules is None:
+        return False
+    for here in (lot, lot.second):
+        if here is None or here.edges is None or here.edges.tier is Tier.landlocked:
+            continue
+        got = []
+        for reading in dedication.READINGS:
+            with dedication.narrowed(reading):
+                got.append([e.dedication_ft for e in dedicated(here.edges, s.rules, here.zone).edges])
+        if any(abs(a - b) > 1e-6 for a, b in zip(*got)):
+            return True
+    return False
 
 
 def range_held(s: Screened, wide: Screened, strips: tuple[float, float]) -> Screened:
@@ -12352,20 +12373,28 @@ def road_range_checked(
     bottom) is screened again with :func:`flats.geom.dedication.narrowed`
     open, by ``again`` -- every search, re-screen and foundation pass inside
     it reads the narrow strips. Not RED there: that answer, held YELLOW with
-    MEASURE-ROW-WIDTH-RANGE (:func:`range_held`). RED there too: the widest
-    reading's answer stands. Only ever RED -> YELLOW."""
+    MEASURE-ROW-WIDTH-RANGE (:func:`range_held`). RED there too: a lot on a
+    street the code widens past its class row is read once more at that
+    row's own printed top (:data:`flats.geom.dedication.ROW_TOP`) -- the
+    ruling's "fits only somewhere in between", since a narrower strip can
+    stand the building where its steps have no room (FOLLOWUPS 381).
+    Otherwise the widest reading's answer stands. Only ever RED -> YELLOW."""
     if not dedication.ranges_for(lot.layer_id):
         return got
-    strips = {i: range_narrows(lot, s) for i, s in enumerate(got) if _red(s)}
-    todo = [i for i, st in strips.items() if st is not None]
-    if not todo:
-        return got
-    with dedication.narrowed():
-        alt = again([designs[i] for i in todo])
     out = list(got)
-    for i, a in zip(todo, alt):
-        if not _red(a):
-            out[i] = range_held(a, got[i], strips[i])  # type: ignore[arg-type]
+    for reading in dedication.READINGS:
+        strips = {
+            i: range_narrows(lot, got[i], reading) for i, s in enumerate(out)
+            if _red(s) and (reading == dedication.BOTTOM or row_top_differs(lot, got[i]))
+        }
+        todo = [i for i, st in strips.items() if st is not None]
+        if not todo:
+            continue
+        with dedication.narrowed(reading):
+            alt = again([designs[i] for i in todo])
+        for i, a in zip(todo, alt):
+            if not _red(a):
+                out[i] = range_held(a, got[i], strips[i])  # type: ignore[arg-type]
     return out
 
 
