@@ -11,6 +11,7 @@ from types import SimpleNamespace
 import pytest
 import shapely
 
+from flats.fit.searches import Searches
 from flats.geom import sight_triangle as sight
 from flats.geom.edges import Edge, EdgeClass
 from flats.ingest import drive_elsewhere as de
@@ -71,6 +72,7 @@ def test_a_plan_clear_on_the_recorded_width_alone_says_so_and_keeps_its_colour(c
     lot = _asked(lot, basis="curb")
     assert quadfit.drive_sight(s, lot) == quadfit.SIGHT_HIT
     monkeypatch.setattr(quadfit, "_mouth_curb_ft", lambda *a: (12.0, True))
+    lot = dataclasses.replace(lot, searches=Searches())  # another curb: nothing read of the last one
     assert quadfit.drive_sight(s, lot) == quadfit.SIGHT_RECORDED
     assert not quadfit.drive_sight_holds(s, lot)
     got = _read(s, lot, policies)
@@ -81,6 +83,7 @@ def test_a_plan_clear_on_the_recorded_width_alone_says_so_and_keeps_its_colour(c
     assert not _read(back, lot, policies).facts.sight_curb_recorded
     # The record too short: held, with no note.
     monkeypatch.setattr(quadfit, "_mouth_curb_ft", lambda *a: (2.0, True))
+    lot = dataclasses.replace(lot, searches=Searches())  # another curb: nothing read of the last one
     held = _read(s, lot, policies)
     assert held.facts.sight_driveway_doubt and not held.facts.sight_curb_recorded
     noted, plain = _screen(sight_curb_recorded=True), _screen()
