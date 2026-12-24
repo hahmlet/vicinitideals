@@ -23,7 +23,8 @@ A drive routed over the lot is first sought clear of that ground
 (:func:`routed_clear`). Never moves a lot toward GREEN by itself: only a GREEN
 is asked.
 
-Not read here: the run from a lane to its street where the row draws none."""
+The run from the parking to its street where the row draws none is
+:mod:`flats.ingest.climb`'s, whose climb is searched past here too."""
 
 from __future__ import annotations
 
@@ -97,25 +98,30 @@ def routed_clear(plan: Mapping[str, Any], lot: Any, *, avoid: Any | None = None,
     return front_drive.routed(plan, lot.lot_geom, avoid=avoid, **how)
 
 
-def needs_clear(needs_route: Callable[[Any, Any], bool]) -> Callable[[Any, Any], bool]:
+def needs_clear(needs_route: Callable[[Any, Any], bool], climbs: Callable[[Any, Any], bool]) -> Callable[[Any, Any], bool]:
     """Whether ``s``'s plan does not stand on ``lot``: ``needs_route``
-    (:func:`flats.ingest.quadfit.drive_needs_route`), or a piece on barred
-    ground."""
-    return lambda s, lot: bool(over(s, lot)) or needs_route(s, lot)
+    (:func:`flats.ingest.quadfit.drive_needs_route`), a piece on barred
+    ground, or too steep a climb from the street (``climbs``,
+    :func:`flats.ingest.climb.holds`)."""
+    return lambda s, lot: bool(over(s, lot)) or needs_route(s, lot) or climbs(s, lot)
 
 
-def search(stays_green: Callable[[Any, Any], bool]) -> drive_elsewhere.Search:
-    """The search for a spot clear of barred ground, for a GREEN that is not:
-    one GREEN outright, and still so past ``stays_green``, the checks its drive
+def search(stays_green: Callable[[Any, Any], bool], climbs: Callable[[Any, Any], bool]) -> drive_elsewhere.Search:
+    """The search for a spot clear of barred ground and of too steep a climb
+    from the street, for a GREEN that is not: one GREEN outright, and still so past ``stays_green``, the checks its drive
     has yet to pass."""
     from flats.ingest import quadfit as q
 
+    def wrong(s: Any, lot: Any) -> bool:
+        here = s.screened_on or lot
+        return bool(over(s, here)) or climbs(s, here)
+
     def may(s: Any, lot: Any, by: drive_elsewhere.DriveTry) -> bool:
-        return q._shown_green(s) and bool(over(s, s.screened_on or lot)) and drive_elsewhere.worth_trying(s, lot, by)
+        return q._shown_green(s) and wrong(s, lot) and drive_elsewhere.worth_trying(s, lot, by)
 
     def passes(s: Any, first: Any, lot: Any, by: drive_elsewhere.DriveTry) -> bool:
         return (
-            not over(s, s.screened_on or lot)
+            not wrong(s, lot)
             and drive_elsewhere.passes(s, first, lot, by, frozenset())
             and stays_green(s, lot)
         )

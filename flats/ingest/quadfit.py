@@ -276,6 +276,7 @@ from flats.ingest import (
     all_holds,
     busier_street,
     cap_layouts,
+    climb,
     court_spot,
     door_spot,
     drive_angles,
@@ -12093,13 +12094,14 @@ def _finished(
         lot, got, by=dataclasses.replace(by, routed=drive_angles.needs_square(drive_bends.needs_bend(drive_needs_route))),
         run=again, fronts=lambda s: _fronts_on_offer(lot, s), fronting=_front_taken, search=drive_angles.SEARCH,
     )
-    # And a GREEN with a drawn piece on ground too steep to build or park on:
-    # the same for a spot clear of it (FOLLOWUPS 518); one left there is held below.
+    climbs = climb.holds(terrain, roads)
+    # And a GREEN with a drawn piece on ground too steep to build or park on, or
+    # too steep a climb from its street: the same for a spot clear of it (FOLLOWUPS 518); one left there is held below.
     got = drive_elsewhere.replaced(
-        lot, got, by=dataclasses.replace(by, routed=ground_barred.needs_clear(drive_needs_route)),
+        lot, got, by=dataclasses.replace(by, routed=ground_barred.needs_clear(drive_needs_route, climbs)),
         run=again, fronts=lambda s: _fronts_on_offer(lot, s), fronting=_front_taken,
         search=ground_barred.search(
-            lambda s, here: _shown_green(drive_angles.checked(drive_bends.checked(s, here), here))
+            lambda s, here: _shown_green(drive_angles.checked(drive_bends.checked(s, here), here)), climbs
         ),
     )
     got = [form_carried(a, b) for a, b in zip(first, got, strict=True)]
@@ -12147,6 +12149,7 @@ def _finished(
         reads = _drive_place_reads(lot, roads, policy=policy, relief=relief)
         final = [drive_angles.shown(s, lot, lambda at: _drive_shown_kept(at, lot, reads)) for s in final]
         final = [ground_barred.checked(drive_angles.checked(drive_bends.checked(s, lot), lot), lot) for s in final]
+        final = [climb.checked(s, lot, terrain, roads) for s in final]
     return [stream_checked(court_mouth_checked(s, lot), lot) for s in final]
 
 

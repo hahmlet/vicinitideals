@@ -12630,3 +12630,36 @@
     - flats/ingest/quadfit.py
     - flats/ingest/drive_angles.py
     - flats/ingest/turned.py
+- id: 2026-12-24-street-to-parking-climb
+  kind: ruling
+  date: 2026-12-24
+  scope: {}
+  question: >-
+    The parking stands well above or below its street, so the driveway would
+    climb or fall steeply, and the city prints no driveway grade or the plan
+    draws no driveway to read one on. Is the lot GREEN?
+  ruling: >-
+    COORDINATOR CALL 2026-12-24, not a Steph ruling; Steph has been asked and
+    may overrule. Not where, from the edge of the pavement to the parking, the
+    ground is over 15 percent on average AND rises or falls 4 ft or more (the
+    slope and the bank of Steph's 2026-10-04 slope rulings), or is over a
+    driveway grade that city prints, whatever the rise. The pavement's edge is
+    the curb or the paving width on record, else 12 ft past the lot line. A lane
+    beside the building carries the average on to the parking, unless something
+    of the way on the lot is ground too steep to pave. The drive drawn is read;
+    where none is, the gentlest one the plan allows, so no lot is held for a
+    drive nobody would build. Never on the steepest foot alone. An alley is a
+    street where it is the way in. Other plans are tried first; else YELLOW,
+    never RED.
+  effect: >-
+    Hold MEASURE-STREET-CLIMB, reason CLOSER_LOOK_STREET_CLIMB. Only a GREEN is
+    asked. One switch, no_printed_cap in flats/config/climb.yaml: yellow now;
+    note leaves the lot GREEN with STREET-CLIMB where the city prints no grade.
+    Where no lidar reaches, the 10 m model answers and the note says so.
+    FOLLOWUPS 518.
+  source: coordinator call 2026-12-24 (lane bent-steep-518, FOLLOWUPS 518)
+  encoded_in:
+    - flats/config/climb.yaml
+    - flats/ingest/climb.py
+    - flats/ingest/ground_barred.py
+    - flats/ingest/quadfit.py

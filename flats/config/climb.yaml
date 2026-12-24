@@ -1,0 +1,14 @@
+# The climb from the street to the parking (flats/ingest/climb.py, FOLLOWUPS 518).
+# The limits themselves are Steph's slope rulings: steep_over_pct and min_bank_ft in slope.yaml.
+
+# THE SWITCH. A climb over those limits in a place that prints no driveway grade:
+#   yellow -- the lot is held for a closer look
+#   note   -- the lot keeps its GREEN, with a note giving the climb
+# Steph has been asked which (2026-12-24); yellow until they answer. A grade the
+# city prints is YELLOW either way.
+no_printed_cap: yellow
+
+# How far past the lot line the pavement starts where no curb and no pavement
+# width is recorded: a sidewalk and its planted strip. A working value, not a
+# source's (coordinator call 2026-12-24).
+pavement_out_ft: 12

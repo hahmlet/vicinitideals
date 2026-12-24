@@ -2065,6 +2065,36 @@ types:
     approved_by: null
     approved_on: null
     raised_from: [DRIVE_BENDS]
+  STREET-CLIMB:
+    description: "The ground from the street's pavement to the plan's parking climbs or falls more than 15 percent on average and 4 ft or more, in a city that prints no driveway grade. A note only: the colour does not move. Raised only where flats/config/climb.yaml says note (FOLLOWUPS 518; rulings.yaml 2026-12-24-street-to-parking-climb)"
+    kind: categorical
+    risk: possible
+    severity: 1
+    absorbs: null
+    resolution: measurement
+    scope: per_lot
+    key: [lot]
+    path: "Price cutting the driveway or the parking into the slope"
+    priority: later
+    status: pending
+    approved_by: null
+    approved_on: null
+    raised_from: [STREET_CLIMB_NOTED]
+  MEASURE-STREET-CLIMB:
+    description: "The ground from the street's pavement to the plan's parking climbs or falls more than 15 percent on average and 4 ft or more, or more than a driveway grade the city prints, on the gentlest drive the plan allows, and no gentler spot for the plan was found (FOLLOWUPS 518; coordinator call 2026-12-24, rulings.yaml 2026-12-24-street-to-parking-climb)"
+    kind: categorical
+    risk: possible
+    severity: 4
+    absorbs: null
+    resolution: measurement
+    scope: per_lot
+    key: [lot]
+    path: "Price cutting the driveway or the parking into the slope, or draw the plan where the ground is gentler"
+    priority: next
+    status: pending
+    approved_by: null
+    approved_on: null
+    raised_from: [CLOSER_LOOK_STREET_CLIMB]
   MEASURE-PLAN-ON-STEEP:
     description: "A piece of the plan as drawn (building, lane, parking or driveway) stands on more than 2 sq ft of ground steeper than 15 percent, or of ground a mapped overlay keeps clear, and no other spot for the plan was found that avoids it (FOLLOWUPS 518; coordinator call 2026-12-24, rulings.yaml 2026-12-24-drawn-pieces-clear-of-steep-ground)"
     kind: categorical

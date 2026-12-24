@@ -527,6 +527,13 @@ CLOSER_LOOK_DRIVE_ANGLE = "CLOSER_LOOK_DRIVE_ANGLE"
 #: or an overlay's, and no other spot was found (:mod:`flats.ingest.
 #: ground_barred`, FOLLOWUPS 518). Never GREEN on it, never RED for it.
 CLOSER_LOOK_PLAN_ON_STEEP = "CLOSER_LOOK_PLAN_ON_STEEP"
+#: The ground from the street to the parking climbs or falls too steeply, and
+#: no gentler spot was found (:mod:`flats.ingest.climb`, FOLLOWUPS 518). Never
+#: GREEN on it, never RED for it.
+CLOSER_LOOK_STREET_CLIMB = "CLOSER_LOOK_STREET_CLIMB"
+#: The same where the city prints no driveway grade and ``flats/config/
+#: climb.yaml`` says to note it: the colour unmoved, never among the reasons.
+STREET_CLIMB_NOTED = "STREET_CLIMB_NOTED"
 #: The fit holds the parking court only as an L -- the court behind the
 #: building narrower than the building and its lane, against the lane's
 #: outer edge (:attr:`flats.fit.rectangle.Fit.court_across_ft`, FOLLOWUPS
@@ -7980,6 +7987,8 @@ __all__ = [
     "DRIVE_BENDS",
     "CLOSER_LOOK_DRIVE_ANGLE",
     "CLOSER_LOOK_PLAN_ON_STEEP",
+    "CLOSER_LOOK_STREET_CLIMB",
+    "STREET_CLIMB_NOTED",
     "CLOSER_LOOK_L_COURT_UNDRAWN",
     "CLOSER_LOOK_DRIVEWAY_SIDEWALK",
     "CLOSER_LOOK_DRIVEWAY_LOT_LINE",

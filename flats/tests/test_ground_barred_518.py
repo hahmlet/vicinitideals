@@ -43,6 +43,10 @@ def green(corpus, policies):  # noqa: F811
     return dataclasses.replace(s, drawing={**s.drawing, quadfit.STRIP_ROUTE_KEY: route})
 
 
+def _level(s, lot):
+    return False
+
+
 def _on(lot, **ground):
     return dataclasses.replace(lot, **ground)
 
@@ -102,12 +106,12 @@ def test_a_clear_spot_is_looked_for_and_only_a_clear_one_taken(green, monkeypatc
     bad = dataclasses.replace(green, lot=lot, screened_on=lot)
     monkeypatch.setattr(drive_elsewhere, "worth_trying", lambda *a: True)
     monkeypatch.setattr(drive_elsewhere, "passes", lambda *a: True)
-    clear = ground_barred.search(lambda s, lot: True)
+    clear = ground_barred.search(lambda s, lot: True, _level)
     assert clear.may(bad, lot, None) and not clear.may(green, green.lot, None)
     assert clear.passes(green, bad, green.lot, None) and not clear.passes(bad, bad, lot, None)
     # One the drive's own checks would then hold is no better.
-    assert not ground_barred.search(lambda s, lot: False).passes(green, bad, green.lot, None)
-    asks = ground_barred.needs_clear(lambda s, lot: False)
+    assert not ground_barred.search(lambda s, lot: False, _level).passes(green, bad, green.lot, None)
+    asks = ground_barred.needs_clear(lambda s, lot: False, _level)
     assert asks(bad, lot) and not asks(green, green.lot)
     # The search for a straight drive takes no spot this one would hold.
     monkeypatch.setattr(drive_angles, "_wrong", lambda s, lot: False)
