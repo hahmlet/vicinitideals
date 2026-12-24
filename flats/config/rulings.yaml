@@ -12570,3 +12570,37 @@
     - flats/config/driveway_spacing.yaml
     - flats/config/areas/or/washington/forest-grove/posted-speed.json
     - flats/config/areas/or/washington/forest-grove/site-addresses.json
+- id: 2026-12-24-recorded-paving-under-20-narrow
+  kind: ruling
+  date: 2026-12-24
+  scope: {}
+  question: >-
+    A street on a wide public strip is recorded by its city or county as 12 to
+    19 ft of paving. A fire truck needs 20 ft. Is the record enough to hold a
+    lot reached only along it?
+  ruling: >-
+    COORDINATOR CALL 2026-12-24, not a Steph ruling; Steph may overrule. Yes:
+    his "Trust the record" (2026-11-11-narrow-street-recorded-paving-trusted)
+    read both ways. Recorded paving under 20 ft (26 ft in Canby) makes the
+    street narrow however wide its strip is: YELLOW, never RED for this alone,
+    and only where no wider street puts the hose in reach. The 12 ft surface
+    the fire guides allow is for three homes or fewer
+    (or/ofc.2025.applications-guide.txt#L174-L175) or two houses or duplexes on
+    a drive (or/tvfr.2025.residential-guide.txt#L177-L178); four homes are
+    neither. MEASURED on the winter 2024 aerial, 30 streets of the record under
+    20 ft: 23 are under 20 ft on the picture, 7 are not. Two causes were found
+    and are read as wider: Portland's paving figure leaves out the concrete
+    parking strips and gutters of a curbed street (its own curb-to-curb figure
+    is read where the drawn curbs agree), and Multnomah County keeps some roads
+    one side at a time.
+  effect: >-
+    flats/fit/narrow_paving.py marks the streets for flats/fit/fire_roads.py
+    (NARROW_PAVED), held as a narrow strip is: FIRE-NARROW-STREET. Washington
+    County's widths, those set aside as not holding their lanes with them, only
+    hold a street here; none clears one. FOLLOWUPS 515.
+  source: coordinator call 2026-12-24 (lane narrow-paving-515, FOLLOWUPS 515)
+  encoded_in:
+    - flats/fit/narrow_paving.py
+    - flats/fit/fire_roads.py
+    - flats/config/fire_roads.yaml
+    - flats/ingest/quadfit.py

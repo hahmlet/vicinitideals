@@ -2252,7 +2252,7 @@ class LotFacts:
     #: never cleared on it.
     fire_route_freed_ft: float | None = None
     #: The same route with the streets too narrow for the road and its
-    #: curbs driven as well (:attr:`flats.fit.fire_roads.Piece.row`). Set
+    #: curbs, or recorded as paved under the road's width, driven as well (:attr:`flats.fit.fire_roads.Piece.row`). Set
     #: only where the route misses on both readings above and this reaches:
     #: the lot is held YELLOW with FIRE-NARROW-STREET (Steph 2026-11-10:
     #: "Very narrow, yes."), never cleared on it.
@@ -3845,7 +3845,8 @@ def _checks(
             unmeasured.add(FIRE_DEAD_END)
         elif lot.fire_route_tried and missed and wide is not None and wide <= reach:
             # Reached only by a street too narrow for the road and its
-            # curbs, its pavement unmeasured (FOLLOWUPS 178(b)): a common
+            # curbs, its pavement unmeasured (FOLLOWUPS 178(b)), or recorded
+            # as paved under the road's width (FOLLOWUPS 515): a common
             # fire-review refusal, held YELLOW.
             unchecked.append("fire_access_ft")
             unmeasured.add(FIRE_NARROW_STREET)
