@@ -375,3 +375,31 @@ def test_a_spot_read_hands_its_wanted_room_to_the_way(corpus, policies, monkeypa
     steps = _steps(doors=lambda at: _no_room(flank_ft=4.0))
     assert se.spot_checked(s, de.asked(s.lot, _by(steps=steps)), object(), object(), **HOW) is s
     assert {r.flank_ft for r in steps.wanted} == {4.0}
+
+
+def test_a_listing_whose_sampled_spots_all_fail_is_left_there(corpus, policies, monkeypatch) -> None:  # noqa: F811
+    s = _plan(corpus, policies, court=AHEAD)
+    spots = [_plan(corpus, policies, court=(*BEHIND[:3], BEHIND[3] - k / 100)) for k in range(30)]
+    monkeypatch.setattr(de, "mirrored", lambda s, fitter: None)
+    read: list[str] = []
+    works: set[str] = set()
+
+    def doors(at):
+        read.append(repr(at.drawing["court"]))
+        return {"state": caps.FITS if read[-1] in works else caps.RED}
+
+    def search():
+        read.clear()
+        asked: list[bool] = []
+        monkeypatch.setattr(wall_openings, "stood_elsewhere", _search(spots, asked))
+        lot = de.asked(s.lot, _by(steps=_steps(doors=doors)))
+        return se.spot_checked(s, lot, object(), object(), **HOW), asked
+
+    got, asked = search()
+    own = repr(s.drawing["court"])
+    assert got is s and not asked and len([r for r in read if r != own]) == se.SAMPLED
+    # The last of the flattest works, or one far down the list: all are asked.
+    for k in (se.SAMPLED // 2 - 1, se.SAMPLED // 2):
+        works = {repr(spots[k].drawing["court"])}
+        got, asked = search()
+        assert got.drawing is spots[k].drawing and asked[-1] is True
