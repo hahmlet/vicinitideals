@@ -192,3 +192,27 @@ def test_the_screen_gives_each_search_its_fitter_unless_it_is_off(green, monkeyp
     )
     for name, got in seen.items():
         assert (True in got) == (name not in off), (name, got)
+
+
+def test_a_lot_that_has_had_its_searching_is_looked_at_no_more(green, monkeypatch) -> None:  # noqa: F811
+    """FOLLOWUPS 526: the plan it stood with by then is the answer, and a search cut short says so."""
+    from flats.fit import searches
+    from flats.ingest import all_holds, wall_openings
+
+    def lot(done):
+        got = dataclasses.replace(green.lot, searches=searches.Searches())
+        got.searches.work.done = done
+        return got
+
+    s = _by(_red(green), EVERY)
+    for done, asks in ((searches.WORK_MAX - 1, [EVERY]), (searches.WORK_MAX, [])):
+        out, asked = _again(dataclasses.replace(s, lot=lot(done)), green)
+        assert asked == asks and (out is green) == bool(asks)
+    spent = dataclasses.replace(green, lot=lot(searches.WORK_MAX))
+    assert all_holds.spent(spent.lot) and moved_plan.without(spent.lot, EVERY).searches.spent
+    monkeypatch.setattr(wall_openings, "_stood_listed", lambda *_a, **_k: pytest.fail("listed"))
+    seen: list = []
+    assert wall_openings.stood_elsewhere(
+        spent, spent.lot, None, None, lambda *_: True, rules=None, policy=None, relief=None, step_deg=1.0,
+        roads=None, seen=seen,
+    ) is None and seen == [None]

@@ -333,3 +333,27 @@ def test_a_copied_lot_starts_with_nothing_held(copied):
     other = copied(held)
     assert other is not held and not other._held and not len(other._drawn)
     assert held.fitter(shapely.box(0, 0, 90, 120), (0.0,), None) is one
+
+
+def test_a_lots_work_is_counted_over_every_screen_of_it_and_stops_the_looking(monkeypatch):
+    """FOLLOWUPS 526: 32E05D 01204 was listed for over two hours, screen after screen of it."""
+    held = Searches()
+    one = held.fitter(shapely.box(0, 0, 90, 120), (0.0,), None)
+    fit = one.fit(30.0, 60.0)
+    k = {"width_ft": 30.0, "depth_ft": 60.0, "lane_ft": 0.0, "court_depth_ft": 20.0, "court_beyond_ft": 20.0,
+         "street": ((0.0, 0.0, 90.0, 0.0),)}
+    cells = sum(g.rows * g.cols for g in one.grids)
+
+    held.drawn(draw, one, fit, listing=[], **k)
+    once = held.work.done
+    assert once == searches.LISTING_WORK + cells > searches.LISTING_WORK
+    held.drawn(draw, one, fit, listing=[], **k)  # held already: no work
+    assert held.work.done == once
+
+    again = held.afresh()
+    assert again.work is held.work and not again._drawn and Searches().work is not held.work
+    monkeypatch.setattr(searches, "WORK_MAX", once + 1)
+    assert not held.spent
+    again.drawn(draw, one, fit, listing=[], **k)
+    assert held.spent and again.spent and held.work.done == 2 * once
+    assert pickle.loads(pickle.dumps(held)).work.done == 0
