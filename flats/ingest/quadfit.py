@@ -106,6 +106,7 @@ from flats.fit.raster import GRID_FT
 from flats.fit.rectangle import Fit, Fitter, only_orientation
 from flats.fit.searches import Searches, exact, kept, rings
 from flats.fit.slope import ONE_M, TEN_M, load_rules as slope_rules
+from flats.fit.street_ends import end_yards
 from flats.geom.alley import (
     ALLEY_CLASS,
     ALLEY_FACTS,
@@ -2259,7 +2260,9 @@ class QuadfitLot:
     #: building strip standing (:func:`court_short`), set on the rectangle's
     #: answer (:func:`side_court_marked`): the swap changes the reason shown,
     #: not what the L and parallel courts are asked (rel22 move read,
-    #: finding A; FOLLOWUPS 298). False on every other lot.
+    #: finding A; FOLLOWUPS 298). True too on a street-facing miss kept over a
+    #: sideways plan that missed on its court alone (FOLLOWUPS 399). False on
+    #: every other lot.
     side_court_short: bool = False
     #: The lot's code's clear-vision areas (``Layer.clear_vision``,
     #: FOLLOWUPS 161; :mod:`flats.geom.sight_triangle`); None where no layer
@@ -7995,6 +7998,7 @@ def _aisle_on(
         # Unobserved is read as a through lot: the named-street hold
         # (ENTRANCE-STREET) is the only reader.
         through_lot=here.observed.get("through_lot") is not False,
+        street_end_yards_ft=end_yards(here.edges, env.setbacks, float(design.footprint.depth_ft)),
     )
 
     def fitted(facts: LotFacts) -> Fit:
@@ -13043,9 +13047,10 @@ def court_short(s: Screened) -> bool:
     :attr:`QuadfitLot.side_court_short`), is read as that plan's miss: the
     swap names the reason shown, and must not hide the miss from the L and
     parallel courts (rel22 move read, finding A: 17 lots lost their rel20b
-    YELLOW L or parallel plan)."""
+    YELLOW L or parallel plan). So is a street-facing miss kept over a
+    sideways plan that missed on its court (:func:`_street_miss_kept`)."""
     if any(getattr(x, "side_court_short", False) for x in (s.lot, getattr(s, "screened_on", None))):
-        if _side_red_elsewhere(s):
+        if _side_red_elsewhere(s) or _street_miss_kept(s):
             return True
     return (
         s.fit is not None
@@ -13566,12 +13571,22 @@ def side_door_checked(
             if seen is not None and court_short(s):
                 seen.add(design.id)
             out[i] = side
+        elif court_short(side):
+            # The building stands turned sideways and misses there on its
+            # court alone: the lot keeps its street-facing miss, whose
+            # building does not stand, and which so never asked for the L or
+            # the parallel court (FOLLOWUPS 399). Each of those passes runs
+            # this search again on its own court, so asking is enough.
+            seen = _SIDE_COURT_SHORT.get()
+            if seen is not None:
+                seen.add(design.id)
     return out
 
 
 #: The designs whose street-facing plan missed on its court, its strip
 #: standing (:func:`court_short`), and was shown as a sideways reading RED on
-#: another check (:func:`side_door_checked`), while
+#: another check (:func:`side_door_checked`), and those whose sideways plan
+#: missed on its court and was dropped for the street-facing miss, while
 #: :func:`_screen_lot_whole_once` screens its rectangle; None elsewhere.
 _SIDE_COURT_SHORT: contextvars.ContextVar[set[str] | None] = contextvars.ContextVar(
     "side_court_short", default=None
@@ -13594,18 +13609,31 @@ def side_court_marked(rect: Sequence[Screened], seen: set[str]) -> list[Screened
     """``rect``, each plan whose street-facing reading missed on its court
     and was shown sideways (``seen``, :data:`_SIDE_COURT_SHORT`) marked where
     the answer kept is still a sideways reading RED on a check that is not
-    its fit (:func:`_side_red_elsewhere`). The later passes may stand the
+    its fit (:func:`_side_red_elsewhere`), or is the street-facing miss a
+    sideways court miss was dropped for (:func:`_street_miss_kept`). The later passes may stand the
     plan again (the steps' room, the alley's other plan) and hand back a new
     reading of it, so the mark is set on the answer, once its rectangle is
     settled (rel22 move read, finding A: 1S115CA00400)."""
     return [
         _court_marked(s)
         if s.design.id in seen
-        and s.lot.facts.entrance_side_fit is not None
-        and _side_red_elsewhere(s)
+        and (_side_miss_dropped(s) or (s.lot.facts.entrance_side_fit is not None and _side_red_elsewhere(s)))
         else s
         for s in rect
     ]
+
+
+def _street_miss_kept(s: Screened) -> bool:
+    """Whether ``s`` is the street-facing plan, RED on its fit
+    (:func:`_street_fit_missed`): what :func:`side_door_checked` leaves where
+    the sideways plan is RED on its fit too."""
+    return s.lot.facts.entrance_side_fit is None and _street_fit_missed(s, s.design) is not None
+
+
+def _side_miss_dropped(s: Screened) -> bool:
+    """A :func:`_street_miss_kept` that does not ask for the L or the
+    parallel court on its own."""
+    return not court_short(s) and _street_miss_kept(s)
 
 
 #: The checks that say a plan does not fit: the street-facing miss's own.

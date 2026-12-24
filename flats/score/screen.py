@@ -2022,6 +2022,12 @@ class LotFacts:
     #: order: what a building share of each street's frontage is read
     #: against (FOLLOWUPS 109). Empty where nothing measured the streets.
     street_lines_ft: tuple[float, ...] = ()
+    #: What a row of buildings loses at the two ends of each of those streets,
+    #: in feet, where the zone draws its yards by the way a lot line faces
+    #: (:func:`flats.fit.street_ends.end_yards`, FOLLOWUPS 399); None on a
+    #: street not read so. Empty in every other zone, whose end yards are the
+    #: side yard's own number.
+    street_end_yards_ft: tuple[tuple[float, float] | None, ...] = ()
     #: Every one of the lot's street lines read clear across the street
     #: (:attr:`flats.geom.edges.Edge.across_clear` on every edge of every
     #: street, :func:`flats.ingest.quadfit.streets_across_clear`): no line
@@ -6577,7 +6583,7 @@ def _building_frontage(
         # Beaverton Downtown, every street typed off Figure 70.15.15.1: each
         # street owes its own row's share and the primary is the highest type.
         _typed_share(
-            rules, lot, design, beside, lines, typed, most, check, unchecked, unmeasured, counted=counted
+            rules, lot, design, beside, kept, lines, typed, most, check, unchecked, unmeasured, counted=counted
         )
         return
     # The best any one placement could do, on the most lenient reading.
@@ -6597,7 +6603,7 @@ def _building_frontage(
     assert best is not None
     margin, primary, second = best
     if margin < 0 and _more_pods_fill(
-        rules, lot, design, beside, lines, need=least, other=other_least, most=most,
+        rules, lot, design, beside, kept, need=least, other=other_least, most=most,
         primaries=primaries,
     ):
         # One pod is short, but enough of them would fill the street.
@@ -6700,6 +6706,7 @@ def _typed_share(
     lot: LotFacts,
     design: Design,
     beside: Beside | None,
+    kept: Sequence[int],
     lines: tuple[float, ...],
     typed: tuple[tuple[float, ...], tuple[int, ...]],
     most: Callable[[float, float], float],
@@ -6736,7 +6743,7 @@ def _typed_share(
     margin, primary, need = best
     if margin < 0 and any(
         _more_pods_fill(
-            rules, lot, design, beside, lines, need=needs[a], other=None, most=most, primaries=(a,)
+            rules, lot, design, beside, kept, need=needs[a], other=None, most=most, primaries=(a,)
         )
         for a in primaries
     ):
@@ -6994,6 +7001,7 @@ def _pods_to_fill(
     lane: float,
     corner: bool,
     first: float | None = None,
+    ends: tuple[float, float] | None = None,
 ) -> int | None:
     """The fewest pods, two or more, that standing side by side along a street
     line ``line`` feet long would fill ``need`` percent of it, or None where
@@ -7017,7 +7025,9 @@ def _pods_to_fill(
 
     ``first`` is what the first pod presents to this street where it is not
     the pod's own choice: on a corner lot's other street, the end of the pod
-    that already stands along the primary one.
+    that already stands along the primary one. ``ends`` are the yards at the
+    two ends of this street, each its own, where the zone draws them by the
+    way a lot line faces (:attr:`LotFacts.street_end_yards_ft`).
     """
     long = float(max(design.footprint.width_ft, design.footprint.depth_ft))
     short = float(min(design.footprint.width_ft, design.footprint.depth_ft))
@@ -7033,6 +7043,8 @@ def _pods_to_fill(
         street = rules.get("setback_street_side_ft")
         if isinstance(street, (int, float)) and not isinstance(street, bool):
             end = max(side, float(street))
+    if ends is not None:
+        side, end = ends
     room = line - side - end
     n = 2
     while True:
@@ -7059,7 +7071,7 @@ def _more_pods_fill(
     lot: LotFacts,
     design: Design,
     beside: Beside | None,
-    lines: tuple[float, ...],
+    kept: Sequence[int],
     *,
     need: float,
     other: float | None,
@@ -7071,25 +7083,31 @@ def _more_pods_fill(
     (:func:`_pods_to_fill`), and at least one needs more than one -- the lot
     Steph's wide-lot ruling makes YELLOW where one pod alone is RED. The
     other streets are counted on their own: the pod at the corner shows them
-    its end, and the pods added along them either side. ``primaries`` (see
-    :func:`_primary_streets`) limits the choice of the primary street."""
+    its end, and the pods added along them either side. ``kept`` are the
+    streets counted, as indices of :attr:`LotFacts.street_lines_ft`;
+    ``primaries`` (see :func:`_primary_streets`), indices of ``kept``, limits
+    the choice of the primary street."""
     w, d = float(design.footprint.width_ft), float(design.footprint.depth_ft)
     lane = drive_at_street(design, rules, lot.alley, corner=lot.corner, beside=beside) or 0.0
 
-    def filled(line: float, share: float, face: float, *, first: float | None = None) -> bool:
+    ends = lot.street_end_yards_ft if len(lot.street_end_yards_ft) == len(lot.street_lines_ft) else None
+
+    def filled(street: int, share: float, face: float, *, first: float | None = None) -> bool:
+        line = float(lot.street_lines_ft[street])
         if most(face, line) >= share:
             return True
         n = _pods_to_fill(
-            rules, design, line, share, most, lane=lane, corner=lot.corner, first=first
+            rules, design, line, share, most, lane=lane, corner=lot.corner, first=first,
+            ends=None if ends is None else ends[street],
         )
         return n is not None
 
-    for a, line in enumerate(lines):
+    for a, street in enumerate(kept):
         if primaries is not None and a not in primaries:
             continue
-        rest = [x for b, x in enumerate(lines) if b != a]
+        rest = [x for b, x in enumerate(kept) if b != a]
         for face, back in ((w, d), (d, w)):
-            if not filled(line, need, face):
+            if not filled(street, need, face):
                 continue
             if other is None or not rest or any(filled(x, other, back, first=back) for x in rest):
                 return True
