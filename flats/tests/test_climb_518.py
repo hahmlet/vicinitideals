@@ -63,11 +63,16 @@ def slope(pct):
 @pytest.fixture()
 def green(corpus, policies):  # noqa: F811
     """The lane x 10-22 from y 20 to 60, its street along y 0, the court from y 65."""
-    return _plan(corpus, policies, lane_x=10, at=())
+    s = _plan(corpus, policies, lane_x=10, at=())
+    return _capped(dataclasses.replace(s, screened_on=s.lot))
 
 
 def _capped(s, **caps):
-    rules = SimpleNamespace(get=lambda k, d=None: caps.get(k, d), values=s.rules.values)
+    """``s`` in a place that prints ``caps`` for a driveway's grade alone."""
+    held = s.rules
+    rules = SimpleNamespace(
+        get=lambda k, d=None: caps.get(k, d) if k.startswith("driveway_") else held.get(k, d), values=held.values
+    )
     return dataclasses.replace(s, rules=rules)
 
 
