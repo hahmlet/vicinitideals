@@ -312,12 +312,13 @@ def test_neither_form_works_where_the_stream_permit_holds_the_lot(screened) -> N
 
 
 @pytest.mark.parametrize("module,name,nth", [
-    ("drive_elsewhere", "replaced", 1), ("drive_elsewhere", "replaced", 2), ("each_reading", "checked", 1),
+    ("drive_elsewhere", "replaced", 1), ("drive_elsewhere", "replaced", 2), ("drive_elsewhere", "replaced", 3),
+    ("drive_elsewhere", "replaced", 4), ("each_reading", "checked", 1),
 ])
 @pytest.mark.parametrize("stream_x,held", [(-60, False), (-560, True)])
 def test_a_plan_a_late_step_moves_is_measured_where_it_ends_up(monkeypatch, screened, module, name, nth, stream_x, held) -> None:
     """The drive search (FOLLOWUPS 318), the search for several holds at once
-    (FOLLOWUPS 325, the same function's second call) and the other readings may show another
+    (325, 376, 388: the same function's later calls) and the other readings may show another
     plan than the first: here each stands it 500 ft west, onto a stream the first
     stood clear of, or off one it stood beside."""
     line = LineString([(X0 + stream_x, Y0 - 3000), (X0 + stream_x, Y0 + 3000)])
@@ -343,7 +344,7 @@ def test_a_plan_a_late_step_moves_is_measured_where_it_ends_up(monkeypatch, scre
     monkeypatch.setattr(module, name, moved)
     got = screened(line)
     # A search added beside these is one more call to move the plan at.
-    assert len(calls) == (2 if name == "replaced" else 1)
+    assert len(calls) == (4 if name == "replaced" else 1)
     assert got.drawing["building"][0][0] == pytest.approx(stays.drawing["building"][0][0] - 500)
     for x in (got.screening, got.signed):
         assert (CLOSER_LOOK_RESOURCE in x.reasons) is held

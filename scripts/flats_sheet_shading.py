@@ -18,11 +18,15 @@ from __future__ import annotations
 import argparse
 import ctypes
 import json
+import sys
 from pathlib import Path
 
 import numpy as np
 
-from flats_sheet_placement import SCALE, viewport
+if str(Path(__file__).parent) not in sys.path:
+    sys.path.insert(0, str(Path(__file__).parent))
+
+from flats_sheet_placement import SCALE, viewport  # noqa: E402
 
 INSET_FT = 6.0
 STEP_FT = 3.0
