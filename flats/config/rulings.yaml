@@ -11420,6 +11420,44 @@
     - flats/config/any_front_width.yaml
     - flats/ingest/quadfit.py
 
+- id: 2026-12-23-recorded-pavement-sight-coordinator-call
+  kind: ruling
+  date: 2026-12-23
+  scope: {}
+  question: >-
+    A drive's clear-vision area is measured from the curb or the edge of the
+    pavement, no curb is drawn on the maps, and the road's owner records how
+    wide its pavement is. Is the edge read at the lot line, the worst it can
+    be, or where the recorded width leaves it?
+  ruling: >-
+    COORDINATOR CALL 2026-12-23, not a Steph ruling; Steph may overrule. Where
+    the recorded width leaves it, taken on the cautious side: half the width
+    plus 5 ft off the centreline nearer the lot. It carries Steph's "a real
+    curb layer replaces the assumption where it exists"
+    (2026-11-09-curb-position-middle-way) and his "Trust the record" on a
+    recorded paved width (2026-11-11-narrow-street-recorded-paving-trusted) to
+    the drive's clear-vision area. A street with no recorded width is NOT
+    estimated from its right-of-way: that stays the middle way's YELLOW.
+    Every lot cleared this way carries a plain note, "curb placed from the
+    county's recorded road width; confirm on site" (SIGHT-CURB-RECORDED), that
+    colours nothing. A section whose width is missing or zero, cannot hold the
+    lanes recorded beside it (under 9 ft a lane, 63 lines), or is older than a
+    known widening is not used. NOT CHECKED: the county's layer dates no width
+    and no list of widenings is held, so none was left out for a widening.
+    THE 5 FT was measured in PORTLAND, not Washington County: at 18,537
+    Portland points with both a drawn curb and a recorded width, the width
+    puts the curb no more than 5.1 ft too far from the lot at 97 in 100. That
+    is not proof for the county's record, which is why the note is carried.
+  effect: >-
+    flats/geom/pavement.py reads the widths (Washington County's own roads,
+    flats/config/areas/or/washington/pavement-width.geojson, and the scan's
+    snapshot); flats/ingest/quadfit.py drive_sight asks it. The corner's
+    clear-vision area is not touched and keeps the curb at the lot line.
+  source: lane driveway-sight-373 (FOLLOWUPS 373) on the coordinator's brief of 2026-12-23; the coordinator's call the same day, with these conditions
+  encoded_in:
+    - flats/geom/pavement.py
+    - flats/ingest/quadfit.py
+    - flats/score/screen.py
 - id: 2026-12-23-held-plan-kept-yellow-coordinator-call
   kind: ruling
   date: 2026-12-23

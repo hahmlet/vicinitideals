@@ -6272,6 +6272,11 @@ class Screened:
     #: :func:`foundation_checked` was handed: what
     #: :func:`flats.ingest.drive_elsewhere.replaced` looks for.
     drive_held: bool = False
+    #: The fact flags :func:`_bounded` left holding this plan only because the
+    #: plan drawn on another reading of them is held on its drive's spot. The
+    #: colour is theirs still; :func:`flats.ingest.drive_elsewhere.may_clear`
+    #: looks for a spot that clears it on every reading (FOLLOWUPS 373).
+    drive_bound: frozenset[str] = frozenset()
     #: Whether something shows this plan's lot cannot meet the maximum front
     #: setback (:func:`_front_max_proven`); :func:`front_max_held` reads it
     #: last, and a settled miss without it is one drawing's alone.
@@ -6854,26 +6859,189 @@ def _curb_ft(x: float, y: float, roads: Any, layer_id: str | None = None) -> flo
 
     ``roads`` is the worker's tuple, or a :class:`flats.fit.fire_roads.Network`
     (a run with per-place dead-end lengths), read at ``layer_id``'s length."""
-    if roads is not None and hasattr(roads, "at"):
-        net = roads.at(layer_id)
-        roads = (net.tree, net.geoms, roads.edges)
-    if not roads or len(roads) < 3 or roads[2] is None or roads[0] is None:
-        return None
     import numpy as np
-    import shapely
 
     from flats.geom.curbs import Source
 
-    tree, geoms, edges = roads[0], roads[1], roads[2]
-    if not len(geoms):
+    beside = _street_beside(x, y, roads, layer_id)
+    if beside is None or beside[2] is None:
         return None
-    pts = shapely.points(np.array([[x, y]]))
-    lines = np.asarray(geoms, dtype=object)[tree.nearest(pts)]
-    feet = shapely.get_coordinates(shapely.shortest_line(pts, lines)).reshape(-1, 2, 2)[:, 1]
+    lines, feet, edges = beside
     near, src = edges.near(np.array([[x, y]], dtype=float), feet, lines)
     if src[0] != Source.curb or not np.isfinite(near[0]):
         return None
     return float(near[0])
+
+
+def _street_beside(x: float, y: float, roads: Any, layer_id: str | None) -> tuple[Any, Any, Any] | None:
+    """The centreline nearest a point, its nearest point to it, and the curbs
+    and widths the run holds (None where it holds none)."""
+    if roads is not None and hasattr(roads, "at"):
+        net = roads.at(layer_id)
+        roads = (net.tree, net.geoms, roads.edges)
+    if not roads or len(roads) < 3 or roads[0] is None or not len(roads[1]):
+        return None
+    import numpy as np
+    import shapely
+
+    pts = shapely.points(np.array([[x, y]]))
+    lines = np.asarray(roads[1], dtype=object)[roads[0].nearest(pts)]
+    feet = shapely.get_coordinates(shapely.shortest_line(pts, lines)).reshape(-1, 2, 2)[:, 1]
+    return lines, feet, roads[2]
+
+
+def _mouth_curb_ft(mouth: Any, basis: str, roads: Any, layer_id: str | None) -> tuple[float, bool]:
+    """How far from the lot line the street edge a clear-vision area is
+    measured from stands at a drive's ``mouth``, and whether a recorded
+    pavement width alone puts it there (:mod:`flats.geom.pavement`): 0 where
+    the code measures from the lot line itself; the drawn curb where one is
+    held; the least a recorded width leaves; else 0, the curb at the lot line,
+    the worst it can be."""
+    from flats.geom import pavement
+
+    if basis == "lot_line":
+        return 0.0, False
+    drawn = _curb_ft(mouth.cx, mouth.cy, roads, layer_id)
+    if drawn is not None or basis not in pavement.BASES:
+        return drawn or 0.0, False
+    beside = _street_beside(mouth.cx, mouth.cy, roads, layer_id)
+    if beside is None:
+        return 0.0, False
+    least = pavement.edge_at_least_ft(
+        (mouth.cx, mouth.cy), (mouth.tx, mouth.ty), tuple(beside[1][0]), beside[2]
+    )
+    return least or 0.0, bool(least)
+
+
+def _sight_drives(s: Screened, lot: QuadfitLot) -> tuple[Any, ...]:
+    """The drives ``s``'s drawing shows, each run on to the street, alley or
+    private road it comes in from (FOLLOWUPS 373): the drive a plan is drawn
+    with; else its lane run on straight past the building; else, with no lane,
+    every place across the court's open side one drive could stand. The lane
+    as drawn where its run meets no street line across its whole width but it
+    touches one itself. Empty where the drawing shows no way in
+    (:func:`drive_street_checked` holds that plan)."""
+    from flats.fit.front_drive import straight
+    from flats.geom import sight_triangle as sight
+
+    plan = s.drawing or {}
+    own = pdx_behind.drives_of(plan)
+    if own is not None:
+        return own
+    ring = _ring_poly(_route_held(plan) or plan.get(side_drive.KEY))
+    if ring is not None:
+        return (ring,)
+    runs = straight(
+        plan, lot.lot_geom, angle_deg=s.fit.angle_deg, one_drive=True, lane_alone=True, **_drive_lines(s, lot)
+    )
+    if runs:
+        return runs
+    lane = _ring_poly(plan.get("lane"))
+    if lane is None or not _lane_in_from_street(s) or sight.drive_mouth(lane, lot.lot_geom, lot.edges) is None:
+        return ()
+    return (lane,)
+
+
+#: The answers of :func:`drive_sight`.
+SIGHT_CLEAR, SIGHT_HIT, SIGHT_UNREAD = "clear", "hit", "unread"
+#: Clear, but only with the curb where the road's recorded width leaves it:
+#: with the curb at the lot line the area reaches the building.
+SIGHT_RECORDED = "recorded"
+
+
+def drive_sight(s: Screened, lot: QuadfitLot, roads: Any = None) -> str | None:
+    """Whether the drawn building stands in the clear-vision area the code
+    keeps at the drive's mouth (``clear_vision.driveway``; FOLLOWUPS 161,
+    373): :data:`SIGHT_CLEAR`, :data:`SIGHT_HIT`, :data:`SIGHT_RECORDED`
+    where it stands clear on the road's recorded width alone, or
+    :data:`SIGHT_UNREAD`
+    where a drive is drawn and the line it comes in from is not known. None
+    where the code asks nothing here, or no drive is drawn.
+
+    Each drive is read where it meets the street (:func:`_sight_drives`),
+    with the curb where it is drawn or its road's recorded width leaves it
+    (:func:`_mouth_curb_ft`), else at the lot line. The plan is clear where one drive is: a lane has one run, and a
+    court with no lane opens to the street along a whole side, so a drive that
+    keeps the area clear is drawn as fully as any other. Where the driveway
+    spacing, a state highway or the street the code sends a drive to is asked
+    about, that drive must be one they clear too (:func:`_run_missed`,
+    :mod:`flats.ingest.busier_street`): two checks never pass on two different
+    drives. A
+    drive to an alley is not asked, as before: the areas read are a street's."""
+    from shapely.geometry import LineString, Polygon
+
+    from flats.geom import sight_triangle as sight
+
+    cv = lot.clear_vision
+    rule = None if cv is None else cv.driveway
+    if s.facts is None or rule is None or rule.status == "none":
+        return None
+    if lot.zone in rule.except_zones or lot.lot_geom is None:
+        return None
+    if rule.exempt_no_setback and s.envelope is not None and _no_street_yards(s.envelope):
+        return None
+    drawing = s.drawing or {}
+    ring = drawing.get("building")
+    if not (drawing.get("fits") and ring and len(ring) >= 4):
+        return None
+    drives = _sight_drives(s, lot)
+    if not drives:
+        return None
+    if len(drives) > 1:
+        asked = [ask for ask in (busier_street.lets(s, lot), busier_street.unranked(s)) if ask is not None]
+        lets = (lambda mouth: all(ask(mouth) for ask in asked)) if asked else None
+        missed_by = _run_missed(s, lot, drawing, lets, tuple(lot.state_highway_at))
+        drives = tuple(d for d in drives if not missed_by(d)) or drives
+    building = Polygon(ring)
+    edges = getattr(s, "street_edges", None) or lot.edges
+    alleys = [LineString([(e.x1, e.y1), (e.x2, e.y2)]) for e in (edges.edges if edges else ()) if e.alley]
+    front = None
+    if s.envelope is not None and s.envelope.setbacks is not None:
+        front = s.envelope.setbacks.front_ft
+    hit = recorded = False
+    for drive in drives:
+        mouth = sight.drive_mouth(drive, lot.lot_geom, edges, tuple(lot.access))
+        if mouth is None:
+            if any(drive.distance(line) <= 2.0 for line in alleys):
+                return SIGHT_CLEAR
+            continue
+        if rule.exempt_at_lot_line:
+            line = LineString([
+                (mouth.cx - mouth.tx * 500, mouth.cy - mouth.ty * 500),
+                (mouth.cx + mouth.tx * 500, mouth.cy + mouth.ty * 500),
+            ])
+            if building.distance(line) <= 0.5:
+                return SIGHT_CLEAR
+        curb_ft, on_record = _mouth_curb_ft(mouth, rule.basis, roads, lot.layer_id)
+
+        def reached(feet: float, mouth: Any = mouth) -> bool:
+            area = sight.driveway_area(
+                mouth, rule, feet, front_setback_ft=front,
+                drive_ft=drive_width(s.rules, s.design.parking.lane_width_ft), zone=lot.zone,
+            )
+            return sight.reaches(area, building, lot.lot_geom)
+
+        if reached(curb_ft):
+            hit = True
+        elif on_record and reached(0.0):
+            recorded = True
+        else:
+            return SIGHT_CLEAR
+    if recorded:
+        return SIGHT_RECORDED
+    return SIGHT_HIT if hit else SIGHT_UNREAD
+
+
+def drive_sight_holds(s: Screened, lot: QuadfitLot, roads: Any = None) -> bool:
+    """Whether :func:`sight_driveway_checked` would hold ``s`` YELLOW, for the
+    search that stands a plan where it does not
+    (:attr:`flats.ingest.drive_elsewhere.DriveTry.sight`). Never where the
+    area only leaves a note or the city engineer's flag."""
+    cv = lot.clear_vision
+    rule = None if cv is None else cv.driveway
+    if rule is None or rule.note_only or rule.engineer_set:
+        return False
+    return drive_sight(s, lot, roads) in (SIGHT_HIT, SIGHT_UNREAD)
 
 
 def sight_driveway_checked(
@@ -6887,88 +7055,93 @@ def sight_driveway_checked(
     """``s`` answered on whether the drive's clear-vision area reaches the
     drawn building (FOLLOWUPS 161; ``clear_vision.driveway``).
 
-    Read on the drawing finally kept, where the plan's lane comes in off a
-    street: the area is drawn at the lane's mouth with the curb at the lot
-    line, or, where the curb layer holds the curb, at the curb. A building
-    it reaches is held YELLOW (``sight_driveway_doubt``) -- never RED: the
-    drive's place along the frontage is not searched, and moving it may
-    clear the area. Where the city's zone is a note only (Portland
-    TRN-10.40, rulings.yaml 2026-11-09-portland-driveway-clear-zone-note)
-    the colour stands and the note is raised; where the city engineer sizes
-    the area case by case (``engineer_set``, Hillsboro, Steph 2026-12-13)
-    the colour stands and its flag is raised
-    (``sight_driveway_engineer``). A plan RED both ways is not read."""
-    from shapely.geometry import LineString, Polygon
-
-    from flats.geom import sight_triangle as sight
-
-    cv = lot.clear_vision
-    rule = None if cv is None else cv.driveway
-    if s.facts is None or rule is None or rule.status == "none":
-        return s
-    if lot.zone in rule.except_zones or lot.lot_geom is None:
-        return s
+    Read on the drawing finally kept, at the street the drive runs on to
+    (:func:`drive_sight`), wherever the drawn lane stops: until FOLLOWUPS 373
+    a lane that stopped short of the street line was never asked, and the lot
+    was GREEN with nothing said. A building the area reaches is held YELLOW
+    (``sight_driveway_doubt``) -- never RED: another spot may clear it, and
+    :mod:`flats.ingest.drive_elsewhere` looks for one. A drive whose street
+    line is not known is held the same way (``sight_driveway_unread``). One
+    clear only on the road's recorded width keeps its colour and says so
+    (``sight_curb_recorded``, rulings.yaml
+    2026-12-23-recorded-pavement-sight-coordinator-call). Where
+    the city's zone is a note only (Portland TRN-10.40, rulings.yaml
+    2026-11-09-portland-driveway-clear-zone-note) the colour stands and the
+    note is raised; where the city engineer sizes the area case by case
+    (``engineer_set``, Hillsboro, Steph 2026-12-13) the colour stands and its
+    flag is raised (``sight_driveway_engineer``). A plan RED both ways is not
+    read, nor one that draws no drive: :func:`drive_street_checked` holds
+    that."""
     if s.signed.triage is Triage.red and s.screening.triage is Triage.red and not _map_green(s):
         return s
-    if rule.exempt_no_setback and s.envelope is not None and _no_street_yards(s.envelope):
+    got = drive_sight(s, lot, roads)
+    if got is None:
         return s
-    drawing = s.drawing or {}
-    lane, ring = drawing.get("lane"), drawing.get("building")
-    # A moved side-street drive is drawn, its end on the street line
-    # (:mod:`flats.ingest.side_drive`): read as the lane is.
-    # So is a drive the plan runs past its lane (:func:`_route_held`), and
-    # that, not the lane, is where the car comes in.
-    side = _route_held(drawing) or (None if lane else drawing.get("drive"))
-    lane = side or lane
-    if not (drawing.get("fits") and lane and len(lane) >= 4 and ring and len(ring) >= 4):
-        return s
-    if not (side or _lane_in_from_street(s)):
-        return s
-    building = Polygon(ring)
-    mouth = sight.drive_mouth(Polygon(lane), lot.lot_geom, lot.edges)
-    if mouth is None:
-        return s
-    if rule.exempt_at_lot_line:
-        line = LineString([
-            (mouth.cx - mouth.tx * 500, mouth.cy - mouth.ty * 500),
-            (mouth.cx + mouth.tx * 500, mouth.cy + mouth.ty * 500),
-        ])
-        if building.distance(line) <= 0.5:
-            return s
-    d = 0.0
-    if rule.basis != "lot_line":
-        d = _curb_ft(mouth.cx, mouth.cy, roads, lot.layer_id) or 0.0
-    front = None
-    if s.envelope is not None and s.envelope.setbacks is not None:
-        front = s.envelope.setbacks.front_ft
-    area = sight.driveway_area(
-        mouth, rule, d, front_setback_ft=front,
-        drive_ft=drive_width(s.rules, s.design.parking.lane_width_ft),
-    )
-    held = sight.reaches(area, building, lot.lot_geom)
+    rule = lot.clear_vision.driveway
+    held = got != SIGHT_CLEAR
     if rule.note_only:
-        if held == s.facts.sight_driveway_note:
-            return s
         facts = dataclasses.replace(s.facts, sight_driveway_note=held)
     elif rule.engineer_set:
         # The city engineer sizes the drive's area case by case (Hillsboro
         # DCS 230.5.1(A)): a building it reaches is flagged on a GREEN, never
         # held (Steph 2026-12-13, rulings.yaml
         # 2026-12-13-hillsboro-driveway-engineer-sight-green).
-        if held == s.facts.sight_driveway_engineer:
-            return s
         facts = dataclasses.replace(s.facts, sight_driveway_engineer=held)
         if held and not facts.sight_cite:
             facts = dataclasses.replace(facts, sight_cite=rule.cite or None)
     else:
-        if held == s.facts.sight_driveway_doubt:
-            return s
-        facts = dataclasses.replace(s.facts, sight_driveway_doubt=held)
+        facts = dataclasses.replace(
+            s.facts, sight_driveway_doubt=got == SIGHT_HIT, sight_driveway_unread=got == SIGHT_UNREAD,
+            sight_curb_recorded=got == SIGHT_RECORDED,
+        )
+        if got in (SIGHT_HIT, SIGHT_UNREAD) and _shown_green(s):
+            if _DRIVE_HOLDS.get().waits:
+                return s
+            _DRIVE_HOLDS.get().raised = True
+    if facts == s.facts:
+        return s
     result = screen(s.rules, facts, s.design, s.fit, policy=policy, relief=relief, config=s.config)
     shadow = _if_signed(
         s.rules, facts, s.design, s.fit, result, policy=policy, relief=relief, config=s.config
     )
-    return dataclasses.replace(s, screening=result, signed=shadow, facts=facts)
+    return dataclasses.replace(
+        s, screening=_lowered_kept(s.screening, result), signed=_lowered_kept(s.signed, shadow), facts=facts
+    )
+
+
+def _lowered_kept(was: Screening, now: Screening) -> Screening:
+    """``now``, the same plan screened again, with the flags :func:`_bounded`
+    lowered to severity 0 on ``was`` still lowered: a fact the plan clears on
+    every answer holds no plan because a note was raised beside it (Portland's
+    clear zone, FOLLOWUPS 373)."""
+    low = {(f.code, f.key) for f in was.flags if f.severity == 0}
+    if not low:
+        return now
+    flags = tuple(dataclasses.replace(f, severity=0) if (f.code, f.key) in low else f for f in now.flags)
+    return dataclasses.replace(now, flags=flags)
+
+
+def _sight_held_last(
+    s: Screened, lot: QuadfitLot, roads: Any = None, *, policy: SlackPolicy, relief: ReliefPolicy
+) -> Screened:
+    """:func:`sight_driveway_checked` on a finished answer
+    (:func:`drive_holds_kept`): its hold laid over what the checks after it
+    left on ``s``, which screening again would drop."""
+    read = sight_driveway_checked(s, lot, roads, policy=policy, relief=relief)
+    if read is s:
+        return s
+
+    def ask(x: Screening, y: Screening) -> Screening:
+        reasons = tuple(r for r in y.reasons if r in drive_elsewhere.SIGHT_HELD and r not in x.reasons)
+        flags = tuple(
+            f for f in y.flags if f.code in drive_elsewhere.SIGHT_HELD and all(f.code != g.code for g in x.flags)
+        )
+        triage = Triage.yellow if x.triage is Triage.green else x.triage
+        return dataclasses.replace(x, triage=triage, reasons=(*x.reasons, *reasons), flags=(*x.flags, *flags))
+
+    return dataclasses.replace(
+        s, screening=ask(s.screening, read.screening), signed=ask(s.signed, read.signed), facts=read.facts
+    )
 
 
 def sight_corner_court_checked(
@@ -7029,7 +7202,9 @@ def sight_corner_court_checked(
         shadow = _if_signed(
             s.rules, facts, s.design, s.fit, result, policy=policy, relief=relief, config=s.config
         )
-        return dataclasses.replace(s, screening=result, signed=shadow, facts=facts)
+        return dataclasses.replace(
+            s, screening=_lowered_kept(s.screening, result), signed=_lowered_kept(s.signed, shadow), facts=facts
+        )
     if held == s.facts.sight_corner_parking:
         return s
     facts = dataclasses.replace(s.facts, sight_corner_parking=held)
@@ -9275,9 +9450,9 @@ def _drive_undrawn(s: Screened) -> Screened:
 
 @dataclasses.dataclass
 class DriveHolds:
-    """How a plan that draws no drive is held while the plans are compared
-    (:func:`drive_holds_kept`): ``waits``, only marked (:attr:`Screened.
-    drive_held`); ``raised``, whether any plan was held."""
+    """How a plan that draws no drive, or stands in the clear-vision area at
+    its drive, is held while the plans are compared (:func:`drive_holds_kept`):
+    ``waits``, not until the end; ``raised``, whether any plan was held."""
 
     waits: bool = False
     raised: bool = False
@@ -9287,12 +9462,17 @@ _DRIVE_HOLDS: contextvars.ContextVar[DriveHolds] = contextvars.ContextVar("drive
 
 
 def drive_holds_kept(
-    lot: QuadfitLot, designs: Sequence[Design], run: Callable[[Sequence[Design]], list[Screened]]
+    lot: QuadfitLot,
+    designs: Sequence[Design],
+    run: Callable[[Sequence[Design]], list[Screened]],
+    sight: Callable[[Screened, QuadfitLot], Screened] = lambda s, lot: s,
 ) -> list[Screened]:
-    """``run(designs)``, with a plan held for drawing no drive never lost to a
-    RED one (FOLLOWUPS 373, the rule of :mod:`flats.ingest.held_plan`).
+    """``run(designs)``, with a plan held for drawing no drive, or for its
+    drive's clear-vision area (``sight``), never lost to a RED one (FOLLOWUPS
+    373, the rule of :mod:`flats.ingest.held_plan`).
 
-    A GREEN plan that draws no drive is YELLOW (:func:`drive_street_checked`).
+    A GREEN plan that draws no drive is YELLOW (:func:`drive_street_checked`),
+    and so is one standing in that area (:func:`sight_driveway_checked`).
     Held while the plans are compared, it can lose to another that ends RED on
     its steps or its fit, and the lot read RED for a plan nobody has to build
     (32E08AC13100). So a lot that ends RED where such a plan was held is
@@ -9315,10 +9495,11 @@ def drive_holds_kept(
     for design, answer in zip(designs, got, strict=True):
         if not held_plan.rank(answer):
             (other,), _ = once([design], True)
-            other = drive_street_checked(other, other.screened_on or lot)
+            here = other.screened_on or lot
+            other = drive_street_checked(sight(other, here), here)
             if held_plan.rank(other) == _GREEN_RANK:
-                # Never GREEN off this pass: a reading whose plan draws no
-                # drive may have been passed over on the way as the better.
+                # Never GREEN off this pass: a reading whose plan this holds
+                # may have been passed over on the way as the better.
                 other = held_plan.held_over(other, answer, "a plan of this lot was held for the drive it draws")
             answer = held_plan.better_of(answer, other)
         out.append(answer)
@@ -9435,13 +9616,9 @@ def _drive_spot_missed_on(
     state: Sequence[state_highway.HighwayAt] = (),
 ) -> tuple[str, ...]:
     """:func:`drive_spot_missed` of one drawing."""
-    import shapely
-    from shapely.geometry import LineString, Polygon
+    from shapely.geometry import Polygon
 
-    each = tuple(lot.driveway_spacing_at or ())
     # Neither asked here (``lets`` alone): only which street the drive meets.
-    spaced = driveway_spacing.spot_asked(each)
-    whole_clear = any(got[1] == driveway_spacing.CLEAR and not (len(got) > 3 and got[3]) for got in each)
     lines = _drive_lines(s, lot)
     off: list[str] = []
     runs: tuple[Any, ...] = ()
@@ -9457,42 +9634,66 @@ def _drive_spot_missed_on(
     elif not runs or not lines["streets"]:
         off.append("no drive drawn from the parking to a street line")
     else:
-        from flats.fit.front_drive import DRIVE_FT, LINE_FT, _poly, _width
-
-        street = shapely.union_all([LineString(((a, b), (c, d))) for a, b, c, d in lines["streets"]])
-        building = _poly(plan.get("building"))
-        lane_w = _width(_poly(plan.get("lane")), building) if building is not None else None
-        wide = max(lane_w or lines["width_ft"] or DRIVE_FT, driveway_spacing.PASS_APRON_FT)
+        missed_by = _run_missed(s, lot, plan, lets, state)
         for run in runs:
-            mouth = shapely.line_merge(street.intersection(run.buffer(LINE_FT)))
-            parts = [g for g in shapely.get_parts(mouth) if g.geom_type == "LineString" and g.length >= 1.0]
-            if not parts:
-                off.append("a drive meets no street line")
-                continue
-            missed: list[str] = []
-            for part in parts:
-                highway = state_highway.met(state, part)
-                if highway is not None:
-                    missed.append(f"a drive meets the lot line {part.length:.0f} ft wide on {highway}")
-                    continue
-                got = driveway_spacing.span_clear(each, part, wide) if spaced else True
-                if lets is not None and not lets(part):
-                    missed.append(busier_street.WRONG)
-                    continue
-                if got is True or (got is None and whole_clear):
-                    continue
-                front = driveway_spacing.frontage_of(each, part)
-                c = part.interpolate(0.5, normalized=True)
-                where = (
-                    "on no frontage the spacing read" if front is None
-                    else f"on a frontage whose spacing reads {front[1]}" if front[1] != driveway_spacing.CLEAR
-                    else "where the frontage read clear does not hold it with its distances"
-                )
-                missed.append(f"a drive meets the lot line {part.length:.0f} ft wide at ({c.x:.0f}, {c.y:.0f}) {where}")
+            missed = missed_by(run)
             if not missed:
                 return ()
             off.extend(missed)
     return tuple(off)
+
+
+def _run_missed(
+    s: Screened,
+    lot: QuadfitLot,
+    plan: Mapping[str, Any],
+    lets: Callable[[Any], bool] | None = None,
+    state: Sequence[state_highway.HighwayAt] = (),
+) -> Callable[[Any], list[str]]:
+    """What reads why one drive of ``plan`` stands nowhere the spacing clears
+    (:func:`drive_spot_missed`), in words; empty where it stands."""
+    import shapely
+    from shapely.geometry import LineString
+
+    from flats.fit.front_drive import DRIVE_FT, LINE_FT, _poly, _width
+
+    each = tuple(lot.driveway_spacing_at or ())
+    spaced = driveway_spacing.spot_asked(each)
+    whole_clear = any(got[1] == driveway_spacing.CLEAR and not (len(got) > 3 and got[3]) for got in each)
+    lines = _drive_lines(s, lot)
+    street = shapely.union_all([LineString(((a, b), (c, d))) for a, b, c, d in lines["streets"]])
+    building = _poly(plan.get("building"))
+    lane_w = _width(_poly(plan.get("lane")), building) if building is not None else None
+    wide = max(lane_w or lines["width_ft"] or DRIVE_FT, driveway_spacing.PASS_APRON_FT)
+
+    def missed_by(run: Any) -> list[str]:
+        mouth = shapely.line_merge(street.intersection(run.buffer(LINE_FT)))
+        parts = [g for g in shapely.get_parts(mouth) if g.geom_type == "LineString" and g.length >= 1.0]
+        if not parts:
+            return ["a drive meets no street line"]
+        missed: list[str] = []
+        for part in parts:
+            highway = state_highway.met(state, part)
+            if highway is not None:
+                missed.append(f"a drive meets the lot line {part.length:.0f} ft wide on {highway}")
+                continue
+            got = driveway_spacing.span_clear(each, part, wide) if spaced else True
+            if lets is not None and not lets(part):
+                missed.append(busier_street.WRONG)
+                continue
+            if got is True or (got is None and whole_clear):
+                continue
+            front = driveway_spacing.frontage_of(each, part)
+            c = part.interpolate(0.5, normalized=True)
+            where = (
+                "on no frontage the spacing read" if front is None
+                else f"on a frontage whose spacing reads {front[1]}" if front[1] != driveway_spacing.CLEAR
+                else "where the frontage read clear does not hold it with its distances"
+            )
+            missed.append(f"a drive meets the lot line {part.length:.0f} ft wide at ({c.x:.0f}, {c.y:.0f}) {where}")
+        return missed
+
+    return missed_by
 
 
 STREET_THROUGH = "MEASURE-STREET-THROUGH-LOT"
@@ -10919,6 +11120,10 @@ def _bounded(
     what the lot's geometry says (its edges, its alley, its corner) is the
     lot's own and is not re-guessed.
 
+    Where a combination's plan is held only on where its drive is drawn
+    (:data:`flats.ingest.drive_elsewhere.DRIVE_HELD`), the flags stay and the
+    plan says so (:attr:`Screened.drive_bound`): another spot may clear it.
+
     A plan held short of GREEN skipped the fire route where no route was
     found (:func:`fire_checked`); one made GREEN here is held to it now, as
     every GREEN is, and keeps its lowered flags through that re-screen.
@@ -10999,6 +11204,7 @@ def _bounded(
     # reading is then no stand-in for the answered one (FOLLOWUPS 68).
     waived = frozenset().union(*(r.waived_by for r in s.rules.values.values()))
     seen = [] if waived & set(names) else [s.rules]
+    drive_bound = False
     # Every answer True first: the worst reading is the likeliest to bind,
     # and the first combination that binds ends the search.
     for combo in itertools.product((True, False), repeat=len(names)):
@@ -11024,15 +11230,18 @@ def _bounded(
             terrain=terrain,
             room=False,
         )
-        if alt.signed.binds or any(
-            (f.code, f.key) not in known
-            and f.code != FIRE_ROUTE_UNFOUND
-            and f.code != ZONE_SPLIT
-            and f.code != DISTRICT_EDGE
-            and flag_plan.severity_of(f, reg) >= line
+        new = {
+            f.code
             for f in alt.signed.flags
-        ):
+            if (f.code, f.key) not in known
+            and f.code not in (FIRE_ROUTE_UNFOUND, ZONE_SPLIT, DISTRICT_EDGE)
+            and flag_plan.severity_of(f, reg) >= line
+        }
+        if alt.signed.binds or new - drive_elsewhere.DRIVE_HELD:
             return s
+        drive_bound = drive_bound or bool(new)
+    if drive_bound:
+        return dataclasses.replace(s, drive_held=True, drive_bound=frozenset(f.code for f in held))
     if s.facts is not None and not s.facts.fire_route_tried:
         placed = s.drawing
         s = fire_checked(s, lot, roads, policy=policy, relief=relief, fitter=fitter, green=True)
@@ -11193,6 +11402,21 @@ def finished_forms(s: Screened) -> dict[str, Any] | None:
     return forms_finished(s.forms, worn["colour"], worn.get("binds", ()), worn.get("flags", ()))
 
 
+#: Whether :func:`townhouse_checked` screens the townhouses as well.
+_BOTH_FORMS: contextvars.ContextVar[bool] = contextvars.ContextVar("both_forms", default=True)
+
+
+@contextlib.contextmanager
+def one_lot_alone() -> Iterator[None]:
+    """Screen the pod on its one lot alone, not as four townhouses too. The
+    caller writes the record of both forms."""
+    token = _BOTH_FORMS.set(False)
+    try:
+        yield
+    finally:
+        _BOTH_FORMS.reset(token)
+
+
 def townhouse_checked(
     lot: QuadfitLot,
     got: list[Screened],
@@ -11231,6 +11455,8 @@ def townhouse_checked(
     answer is the apartment form's, and the record says so.
     """
     out = list(got)
+    if not _BOTH_FORMS.get():
+        return out
     todo: list[int] = []
     for i, s in enumerate(got):
         if s.design.plat is not Plat.one_lot:
@@ -11355,8 +11581,8 @@ def screen_lot(
     stalls in two rows on one aisle, kept only where strictly better
     (:func:`two_rows_checked`, FOLLOWUPS 282).
 
-    A lot RED after that, where a plan was held only for drawing no drive, is
-    screened once more so the hold loses it to no RED (:func:`drive_holds_kept`).
+    A lot RED after that, where a plan was held only for drawing no drive or
+    for its clear-vision area, is screened once more so the hold loses it to no RED (:func:`drive_holds_kept`).
 
     And a GREEN kept as the worse of two readings of the lot is screened with
     each other reading alone, and stands only where that is GREEN too
@@ -11423,12 +11649,16 @@ def _finished(
 
     if _COURT_SETBACK.get() is not None:
         return once(designs)
-    got = drive_holds_kept(lot, designs, lambda some: court_setback_settled(lot, some, once))
+    got = drive_holds_kept(
+        lot, designs, lambda some: court_setback_settled(lot, some, once),
+        lambda s, here: _sight_held_last(s, here, roads, policy=policy, relief=relief),
+    )
     # A plan held on the spot its drive was drawn at, or on drawing none: the
     # whole of that once more with the plan stood where the drive clears, kept
     # only where every check passes (FOLLOWUPS 318, 355).
     by = drive_elsewhere.DriveTry(
         missed=drive_spot_missed, ranks=street_line_ranks, doors=_doors_clear, routed=drive_needs_route,
+        sight=lambda s, here: drive_sight_holds(s, here, roads),
     )
 
     def again(here: QuadfitLot, design: Design) -> Screened | None:
@@ -14358,7 +14588,9 @@ def foundation_checked(
     plan the search for flatter ground moved (:attr:`Screened.flat_moved`),
     itself or at a placement tried above, that is not GREEN after all of that
     is read once more with that search off (:func:`flats.ingest.flatter.
-    first_spot`; FOLLOWUPS 370). Each answer is one plan's own.
+    first_spot`; FOLLOWUPS 370). Four townhouses RED after all of that that were
+    kept over the pod on one lot, held YELLOW, leave that plan beside the RED
+    (:func:`_short_on_townhomes`). Each answer is one plan's own.
     """
     if terrain is None:
         return got
@@ -14552,6 +14784,19 @@ def foundation_checked(
                 roads=roads, terrain=terrain,
             )
             answer = held_plan.beside(answer, answered(design, first, here))
+        if _short_on_townhomes(s, answer):
+            # The townhouses were kept because their plan read better before
+            # its steps, and it has no room for them: the pod on one lot, held
+            # YELLOW, is not lost with it (32E08AC13100). Its own plan, screened
+            # and capped whole.
+            with one_lot_alone():
+                (first,) = _screen_lot_plain(
+                    lot, [design], rules=rules, policy=policy, relief=relief, step_deg=step_deg,
+                    roads=roads, terrain=terrain,
+                )
+                other = answered(design, first)
+            other = dataclasses.replace(other, forms=forms_record(other, answer, kept=APARTMENT))
+            answer = held_plan.beside(answer, other)
         if getattr(s, "drive_held", False) and not answer.drive_held:
             answer = dataclasses.replace(answer, drive_held=True)
         out.append(answer)
@@ -14560,6 +14805,22 @@ def foundation_checked(
 
 _GREEN_RANK = 2
 _YELLOW_RANK = 1
+
+
+def _short_on_townhomes(s: Screened, answer: Screened) -> bool:
+    """Whether ``answer`` is RED on its steps alone, with no plan beside it,
+    for ``s``, four townhouses kept over a pod on one lot that nothing had
+    measured to miss (:mod:`flats.ingest.held_plan`)."""
+    return (
+        not _colour_rank(answer)
+        and bool(_colour_rank(s))
+        and answer.spare is None
+        and s.design.plat is not Plat.one_lot
+        and ((s.forms or {}).get(APARTMENT) or {}).get("colour") in _NOT_RED
+    )
+
+
+_NOT_RED = (flag_plan.Colour.green.value, flag_plan.Colour.yellow.value)
 
 
 def _colour_rank(x: Screened) -> int:
@@ -14920,11 +15181,26 @@ def strip_waived(
     if strip_drawn_clear(alt, lot, s.rules):
         return alt
     if designed_in:
-        return s
+        return _strip_kept_on_a_route(alt, lot, s.rules) or s
     alt = again({"strip_waived": True})
     if alt.signed.binds:
         return s
     return alt
+
+
+def _strip_kept_on_a_route(alt: Screened, lot: QuadfitLot, rules: ZoneResolution) -> Screened | None:
+    """``alt``, the plan read without the strip, with the drive that keeps the
+    strip drawn on it, where its straight run hugs a line and another route
+    over the lot stands the strip's width off every one
+    (:func:`strip_drawn_reading`, the measure a first plan gets in
+    :func:`strip_drive_checked`: "the plan paves whichever route keeps the
+    strip"); None where none does, or its court or lane is what misses
+    (FOLLOWUPS 373: 1N231AA00200 fell RED when its drive was first read
+    straight, 0 ft off the side line, a route 4 ft off it being there)."""
+    got = strip_drawn_reading(alt, lot, rules)
+    if got is None or not got.drive_routed or not got.drive_ring or got.short_ft >= STRIP_PRINT_FT:
+        return None
+    return _with_route(alt, lot, got, 0.0)
 
 
 def strip_drawn_clear(s: Screened, lot: QuadfitLot, rules: ZoneResolution) -> bool:

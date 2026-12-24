@@ -659,7 +659,7 @@ types:
     approved_on: null
     raised_from: [SIGHT_CORNER_UNSETTLED]
   SIGHT-DRIVEWAY:
-    description: "The drawn building stands inside the clear-vision area the city keeps where the drive meets the street, at least with the curb at the lot line; moving the drive or the curb's real place may clear it (FOLLOWUPS 161)"
+    description: "The drawn building stands inside the clear-vision area the city keeps where the drive meets the street, with the curb where it is drawn or its road's recorded width leaves it, else at the lot line; moving the drive or the curb's real place may clear it (FOLLOWUPS 161, 373)"
     kind: categorical
     risk: possible
     severity: 5
@@ -673,6 +673,21 @@ types:
     approved_by: null
     approved_on: null
     raised_from: [SIGHT_DRIVEWAY]
+  SIGHT-DRIVEWAY-UNREAD:
+    description: "A drive is drawn, but the line it comes in from is on no street, alley or private road the maps hold, so the clear-vision area at its mouth was not measured (FOLLOWUPS 373)"
+    kind: categorical
+    risk: possible
+    severity: 5
+    absorbs: null
+    resolution: per_lot_review
+    scope: per_lot
+    key: [lot, design]
+    path: "Find the street line the drive meets, draw the driveway clear-vision area there and check the building stands outside it"
+    priority: next
+    status: pending
+    approved_by: null
+    approved_on: null
+    raised_from: [SIGHT_DRIVEWAY_UNREAD]
   SIGHT-DRIVEWAY-ENGINEER:
     description: "The drawn building stands where the clear-vision area at the drive's mouth might reach; the city engineer sets that area's size case by case (Hillsboro DCS 230.5.1(A), the design of new streets and driveways), so it was drawn at its largest plausible size. Steph 2026-12-13: GREEN with this flag, as for the corner area"
     kind: categorical
@@ -709,6 +724,24 @@ types:
     approved_by: null
     approved_on: null
     raised_from: [SIGHT_DRIVEWAY_NOTE]
+  SIGHT-CURB-RECORDED:
+    description: "Curb placed from the county's recorded road width; confirm on site. No curb is mapped here: the clear-vision area at the drive's mouth misses the building with the pavement at half its recorded width plus 5 ft off the centreline, and would reach it with the curb at the lot line; a note, the colour unchanged (coordinator call 2026-12-23)"
+    kind: categorical
+    risk: unlikely
+    # A note only (rulings.yaml
+    # 2026-12-23-recorded-pavement-sight-coordinator-call): below the yellow
+    # line.
+    severity: 1
+    absorbs: null
+    resolution: per_lot_review
+    scope: per_lot
+    key: [lot, design]
+    path: "On site or on an aerial photo: measure from the lot line to the pavement at the drive and check the building stands outside the clear-vision area"
+    priority: later
+    status: pending
+    approved_by: null
+    approved_on: null
+    raised_from: [SIGHT_CURB_RECORDED]
   SIGHT-CORNER-ALLEY:
     description: "The building stands where the city's clear-vision area at a street-and-alley corner may reach; where the alley's paving runs is not mapped (FOLLOWUPS 161)"
     kind: categorical

@@ -528,7 +528,7 @@ def test_the_bridge_holds_a_court_or_drive_in_the_corner_area(monkeypatch) -> No
             clear_vision=SimpleNamespace(corner=r, driveway=None),
             lot_geom=lot_geom, edges=edges, zone="R",
         )
-        green = SimpleNamespace(triage=Triage.green, colour=None)
+        green = SimpleNamespace(triage=Triage.green, colour=None, flags=())
         s = _S(LotFacts(driveway_spacing="clear", lot_sqft=10000), green, green,
                {"fits": True, "court": court, "lane": lane, "building": _ring(50, 50, 90, 90)})
         return quadfit.sight_corner_court_checked(s, lot, policy=None, relief=None)
@@ -665,12 +665,12 @@ def test_the_bridge_flags_a_building_in_the_engineer_set_drive_area(monkeypatch)
 
     monkeypatch.setattr(quadfit, "screen", lambda *a, **k: "rescreened")
     monkeypatch.setattr(quadfit, "_if_signed", lambda *a, **k: "signed")
-    monkeypatch.setattr(quadfit, "_lane_in_from_street", lambda s: True)
+    monkeypatch.setattr(quadfit, "_sight_drives", lambda s, lot: (s.drawing["lane"],))
     monkeypatch.setattr(quadfit, "drive_width", lambda *a, **k: 12.0)
     monkeypatch.setattr(sight_mod, "drive_mouth", lambda *a, **k: "mouth")
     monkeypatch.setattr(sight_mod, "driveway_area", lambda *a, **k: "area")
     lot_geom, edges = square()
-    green = SimpleNamespace(triage=Triage.green, colour=None)
+    green = SimpleNamespace(triage=Triage.green, colour=None, flags=())
 
     @dataclasses.dataclass(frozen=True)
     class _SE(_S):
@@ -680,7 +680,7 @@ def test_the_bridge_flags_a_building_in_the_engineer_set_drive_area(monkeypatch)
         monkeypatch.setattr(sight_mod, "reaches", lambda *a, **k: reaches)
         lot = SimpleNamespace(
             clear_vision=SimpleNamespace(corner=None, driveway=r), lot_geom=lot_geom,
-            edges=edges, zone="R", layer_id=None,
+            edges=edges, zone="R", layer_id=None, access=(),
         )
         s = _SE(LotFacts(driveway_spacing="clear", lot_sqft=10000), green, green,
                 {"fits": True, "lane": _ring(40, 0, 52, 30), "building": _ring(20, 30, 80, 60)},
@@ -713,7 +713,7 @@ def test_the_bridge_flags_a_court_in_the_engineer_set_area(monkeypatch) -> None:
     lot = SimpleNamespace(
         clear_vision=SimpleNamespace(corner=r, driveway=None), lot_geom=lot_geom, edges=edges, zone="R",
     )
-    green = SimpleNamespace(triage=Triage.green, colour=None)
+    green = SimpleNamespace(triage=Triage.green, colour=None, flags=())
 
     def run(court: list):
         s = _S(LotFacts(driveway_spacing="clear", lot_sqft=10000), green, green,
