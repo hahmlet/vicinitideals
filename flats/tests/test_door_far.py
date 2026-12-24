@@ -393,3 +393,57 @@ def test_the_near_wall_ruling_is_registered() -> None:
     raw = yaml.safe_load((ROOT / "flats/config/rulings.yaml").read_text(encoding="utf-8"))
     got = [r for r in raw if r.get("id") == NEAR_RULING]
     assert len(got) == 1 and "COORDINATOR CALL" in got[0]["ruling"]
+
+
+#: Live GREEN lots of release 29 whose door walls look at a neighbour, as drawn
+#: (feet, the building's corner at 0, 0), with the street lines they passed on.
+LOOK_AT_A_NEIGHBOUR = {
+    # Portland R10, 33.110.230.C: 47th Dr's bend lies behind the wall.
+    "1S1E07DD  -01600": (
+        [(69.7, 15.7), (19.5, 78.0), (0.0, 62.3), (50.2, 0.0)],
+        [
+            (95.3, -24.9, 73.2, -21.6),
+            (73.2, -21.6, 28.5, -20.2),
+            (-35.5, 105.5, -1.8, 132.7),
+            (-1.8, 132.7, 12.9, 148.6),
+        ],
+    ),
+    # Portland R7: a 25 ft street end past the building's own end.
+    "1N2E27AA  -09100": (
+        [(1.9, 80.6), (0.0, 0.7), (25.0, 0.0), (26.9, 80.0)],
+        [(27.5, -40.1, 28.5, -15.1), (28.5, -15.1, -43.6, -13.3)],
+    ),
+    # Hillsboro MR-1, CDC 12.50: Walnut's stub starts 35 ft past the wall.
+    "1S204AB01400": (
+        [(3.0, 80.9), (0.0, 0.9), (25.0, 0.0), (28.0, 79.9)],
+        [(71.7, -40.5, -47.5, -36.0), (-42.4, 116.1, -40.4, 172.2)],
+    ),
+    # Washington County R-6, CDC 430-84: the bulb ends 11 ft before the wall.
+    "1S106AC12300": (
+        [(0.8, 27.4), (0.0, 2.4), (80.0, 0.0), (80.7, 25.0)],
+        [(103.5, 33.7, 100.8, -56.4), (-34.2, 32.8, -20.7, 39.0), (-20.7, 39.0, -10.0, 49.2)],
+    ),
+}
+
+
+@pytest.mark.parametrize("tlid", LOOK_AT_A_NEIGHBOUR)
+def test_doors_that_look_at_a_neighbour_do_not_face_the_street(tlid) -> None:
+    ring, lines = LOOK_AT_A_NEIGHBOUR[tlid]
+    assert not _doors_face_a_street(ring, 80.0, lines, 45.0)
+    # The street carried on in front of the wall would do.
+    (ax, ay), (bx, by) = max(
+        ((ring[i], ring[(i + 1) % 4]) for i in range(4)),
+        key=lambda w: (w[0][0] - w[1][0]) ** 2 + (w[0][1] - w[1][1]) ** 2,
+    )
+    assert _doors_face_a_street(ring, 80.0, [*lines, (ax, ay, bx, by)], 45.0)
+
+
+@pytest.mark.parametrize(
+    "cite, said",
+    [
+        ("or/washington/_unincorporated/cdc.430-84.middle-housing.txt#L156-L165", "street"),
+        ("or/washington/hillsboro/cdc.12.50.700-920.design.txt#L40-L47", "street"),
+    ],
+)
+def test_the_other_codes_ask_the_same_of_the_door(cite, said) -> None:
+    assert said in _said(cite) and "45 degrees" in _said(cite)
