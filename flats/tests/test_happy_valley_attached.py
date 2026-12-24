@@ -36,6 +36,7 @@ import pytest
 import shapely
 from shapely.geometry import box
 
+from flats.ingest.assign import NOT_MEASURED, synthetic_row, use_gate_for
 from flats.ingest.quadfit import lot_from_row, screen_lot
 from flats.provenance.store import ProvenanceStore
 from flats.rules.loader import load_rules
@@ -310,6 +311,18 @@ def test_a_roomy_flat_lot_there_screens_yellow_and_not_green(
     assert got.triage is not Triage.green
     assert USE_PROHIBITED not in got.reasons
     assert got.colour is Colour.yellow, got.reasons
+
+
+@pytest.mark.parametrize("zone", MASTER_PLANNED)
+def test_a_lot_there_that_no_scan_has_measured_is_yellow_too(rules: RuleSet, zone: str) -> None:
+    """How every one of them is answered today: the first quadfit port holds
+    none of the three zones, so no lot there was measured. The use gate no
+    longer answers RED for it, and an unmeasured lot is YELLOW, never GREEN."""
+    assert use_gate_for(rules, relief.load_policy())(HAPPY_VALLEY, zone) is None
+    lot = {"tlid": "13E33AA99999", "jurisdiction": "happy_valley", "zone": zone, "area_sqft": 10000.0}
+    row = synthetic_row(lot, DESIGN.id, NOT_MEASURED, "zone_not_in_rules")
+    assert row["colour"] == Colour.yellow.value
+    assert row["triage"] == "unknown" and row["if_signed"] == "unknown"
 
 
 def test_which_is_when_the_dimensions_would_matter_and_there_are_none(
