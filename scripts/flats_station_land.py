@@ -37,6 +37,10 @@ STATIONS = (
 )
 OVERPASS = "https://overpass-api.de/api/interpreter"
 TAXLOTS = "https://www.portlandmaps.com/arcgis/rest/services/Public/Taxlots/MapServer/0/query"
+#: The same feet as the lots' EPSG:2913 without its datum step: asked for in
+#: 2913 the taxlot server moves a lot 4.2 ft off the held taxlots one way, and
+#: a degree turned into 2913 here moves 4.2 ft the other way (FOLLOWUPS 398).
+FETCH_SRID = 2269
 AGENT = {"User-Agent": "flats-station-land-client"}
 
 #: The MAX stations whose land is traced: every station within reach of a
@@ -75,7 +79,7 @@ def build(today: str) -> dict:
     from shapely.geometry import LineString, Polygon, mapping, shape
     from shapely.ops import unary_union
 
-    to_ft = Transformer.from_crs(4326, 2913, always_xy=True)
+    to_ft = Transformer.from_crs(4326, FETCH_SRID, always_xy=True)
     stations = _get(
         STATIONS,
         {
@@ -91,7 +95,7 @@ def build(today: str) -> dict:
         raise SystemExit(f"RLIS no longer names {missing}; update TRACED")
     traced = {s: points[s] for s in TRACED}
 
-    to_deg = Transformer.from_crs(2913, 4326, always_xy=True)
+    to_deg = Transformer.from_crs(FETCH_SRID, 4326, always_xy=True)
     xs = [p.x for p in traced.values()]
     ys = [p.y for p in traced.values()]
     pad = REACH_FT + 500.0
@@ -175,8 +179,8 @@ def build(today: str) -> dict:
             "where": "COUNTY='W' AND (OWNER1 LIKE 'TRI-COUNTY MET%' OR OWNER1 LIKE 'TRI COUNTY MET%'"
             " OR OWNER1 LIKE 'TRIMET%' OR OWNER1 LIKE 'TRI-MET%' OR OWNER1 LIKE 'TRI MET%')",
             "outFields": "TLID,OWNER1",
-            "outSR": "2913",
-            "inSR": "2913",
+            "outSR": str(FETCH_SRID),
+            "inSR": str(FETCH_SRID),
             "geometryType": "esriGeometryEnvelope",
             "geometry": f"{min(xs) - pad},{min(ys) - pad},{max(xs) + pad},{max(ys) + pad}",
             "f": "geojson",

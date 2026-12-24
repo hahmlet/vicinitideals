@@ -1,4 +1,4 @@
-"""The three districts the city built for this building, and the two that refuse it.
+"""The three districts the city built for this building, and the three with no sizes.
 
 Happy Valley's Chapter 16.22 runs to six use tables. The July port read the
 first four -- FU-10, the very low density trio, the low density trio, R-5 and
@@ -30,12 +30,24 @@ is the one thing in this layer that cannot be encoded at all.
 
 from __future__ import annotations
 
-import pytest
+import json
 
+import pytest
+import shapely
+from shapely.geometry import box
+
+from flats.ingest.assign import NOT_MEASURED, synthetic_row, use_gate_for
+from flats.ingest.quadfit import lot_from_row, screen_lot
 from flats.provenance.store import ProvenanceStore
 from flats.rules.loader import load_rules
 from flats.rules.model import Layer
 from flats.rules.resolver import RuleSet
+from flats.score import relief, slack
+from flats.score.flags import Colour
+from flats.score.screen import USE_PROHIBITED, Triage
+from flats.tests.test_fire import X0, Y0, bridge_row
+from flats.tests.test_quadfit_bridge import wide_streets
+from flats.tests.test_round2_rulings import DESIGN
 
 pytestmark = pytest.mark.unit
 
@@ -43,6 +55,9 @@ HAPPY_VALLEY = "or/clackamas/happy-valley"
 
 #: The three districts of Table 16.22.050, in the column order the table prints.
 ATTACHED = ("SFA", "MURA", "VTH")
+
+#: The three whose sizes are set by a master plan or a design review.
+MASTER_PLANNED = ("MURM", "MURX", "PMU")
 
 #: An acre, for turning an area-per-unit into the units-per-acre the field holds.
 SQFT_PER_ACRE = 43560.0
@@ -226,21 +241,88 @@ def test_the_multifamily_districts_have_no_row_for_this_building(
         assert "quadplex" not in text.lower(), zone
 
 
-def test_the_unit_lot_door_is_closed_by_ruling(
-    rules: RuleSet, happy_valley: Layer
+def test_split_onto_unit_lots_the_townhouse_row_says_yes(
+    rules: RuleSet, happy_valley: Layer, store: ProvenanceStore
 ) -> None:
-    """The table permits townhouses outright, but every dimension behind them
-    is "Variable" and settled by master plan or design review. Not by-right,
-    so the zone is refused (Steph, 2026-10-08; re-ruled red 2026-10-14 under the
-    review rule, every standard a one-off decision) and nothing is left to unsettle
-    the prohibition: the use gate answers it instead of leaving the lot
-    unmeasured."""
+    """The table permits townhouses outright (16.22.060.txt#L31), and the door
+    was shut from 2026-10-08 only by a ruling the 2026-10-15 one narrowed: a
+    zone with no clear standards to judge by is YELLOW, not RED (FOLLOWUPS
+    398). As one building on one lot it stays prohibited."""
+    for zone in MASTER_PLANNED:
+        assert happy_valley.zones[zone].notes.startswith("YELLOW AT BEST, never GREEN"), zone
+        one = rules.resolve(HAPPY_VALLEY, zone).values["quadplex_allowed"]
+        assert one.value is False and "unit_lots" in one.levers, zone
+        split = rules.resolve(HAPPY_VALLEY, zone, conditions={"unit_lots"}).values["quadplex_allowed"]
+        assert split.value is True, zone
     for zone in ("MURM", "MURX"):
-        held = happy_valley.zones[zone].values["quadplex_allowed"]
-        assert held.variants == (), zone
-        assert happy_valley.zones[zone].notes.startswith("RED, RE-RULED 2026-10-14"), zone
-        use = rules.resolve(HAPPY_VALLEY, zone).values["quadplex_allowed"]
-        assert use.value is False and not use.levers, zone
+        (door,) = happy_valley.zones[zone].values["quadplex_allowed"].variants
+        assert "Attached dwellings, (townhouses, attached duplex, rowhouses)" in store.quote(door.prov.quote)
+    (door,) = happy_valley.zones["PMU"].values["quadplex_allowed"].variants
+    assert "attached housing" in store.quote(door.prov.quote)
+
+
+def test_no_master_planned_zone_is_ever_trusted(rules: RuleSet) -> None:
+    """The proof that none of them can be GREEN, for every lot at once: with
+    the townhouse form open, the lot size and the setbacks are required and
+    unanswered, and an untrusted rule set never screens GREEN."""
+    for zone in MASTER_PLANNED:
+        got = rules.resolve(HAPPY_VALLEY, zone, conditions={"unit_lots"})
+        assert not got.trusted, zone
+        assert {"min_lot_sqft", "setback_front_ft", "setback_side_ft", "setback_rear_ft"} <= set(
+            got.missing_required
+        ), zone
+
+
+def _screened(rules: RuleSet, zone: str, width: float, depth: float):
+    edges = [
+        [X0, Y0, X0 + width, Y0, "F"],
+        [X0 + width, Y0, X0 + width, Y0 + depth, "S"],
+        [X0 + width, Y0 + depth, X0, Y0 + depth, "R"],
+        [X0, Y0 + depth, X0, Y0, "S"],
+    ]
+    row = bridge_row(
+        jurisdiction="happy_valley",
+        zone=zone,
+        TLID="13E33AA99999",
+        edges_json=json.dumps(edges),
+        road_widths_json=wide_streets(edges),
+        frontage_ft=width,
+        lot_width_ft=width,
+        lot_depth_ft=depth,
+        area_sqft=width * depth,
+        wkb=shapely.to_wkb(box(X0 + 5, Y0 + 10, X0 + width - 5, Y0 + depth - 5)),
+        lot_wkb=shapely.to_wkb(box(X0, Y0, X0 + width, Y0 + depth)),
+    )
+    lot = lot_from_row(row, rules.layers)
+    (s,) = screen_lot(
+        lot, [DESIGN], rules=rules, policy=slack.load_policy(), relief=relief.load_policy(), step_deg=30.0
+    )
+    return s.screening
+
+
+@pytest.mark.parametrize("zone", ("MURM", "MURM2", "MURX", "PMU"))
+@pytest.mark.parametrize(("width", "depth"), [(100.0, 100.0), (120.0, 160.0)])
+def test_a_roomy_flat_lot_there_screens_yellow_and_not_green(
+    rules: RuleSet, zone: str, width: float, depth: float
+) -> None:
+    """The same thing end to end, on the easiest lots there are."""
+    got = _screened(rules, zone, width, depth)
+    assert got.colour is not Colour.green
+    assert got.triage is not Triage.green
+    assert USE_PROHIBITED not in got.reasons
+    assert got.colour is Colour.yellow, got.reasons
+
+
+@pytest.mark.parametrize("zone", MASTER_PLANNED)
+def test_a_lot_there_that_no_scan_has_measured_is_yellow_too(rules: RuleSet, zone: str) -> None:
+    """How every one of them is answered today: the first quadfit port holds
+    none of the three zones, so no lot there was measured. The use gate no
+    longer answers RED for it, and an unmeasured lot is YELLOW, never GREEN."""
+    assert use_gate_for(rules, relief.load_policy())(HAPPY_VALLEY, zone) is None
+    lot = {"tlid": "13E33AA99999", "jurisdiction": "happy_valley", "zone": zone, "area_sqft": 10000.0}
+    row = synthetic_row(lot, DESIGN.id, NOT_MEASURED, "zone_not_in_rules")
+    assert row["colour"] == Colour.yellow.value
+    assert row["triage"] == "unknown" and row["if_signed"] == "unknown"
 
 
 def test_which_is_when_the_dimensions_would_matter_and_there_are_none(
@@ -255,8 +337,7 @@ def test_which_is_when_the_dimensions_would_matter_and_there_are_none(
     one, and the note says so where a reviewer will meet it.
     """
     for zone in ("MURM", "MURX"):
-        # A settled prohibition owes no standards; the dimensions are simply
-        # not carried, because the code prints none to carry.
+        # The dimensions are not carried, because the code prints none to carry.
         got = rules.resolve(HAPPY_VALLEY, zone)
         assert "min_lot_sqft" not in got.values, zone
         assert "setback_front_ft" not in got.values, zone
@@ -278,14 +359,11 @@ def test_mur_x_states_its_own_column_rather_than_borrowing_mur_m(
     assert "max_height_ft" not in happy_valley.zones["MURX"].values
 
 
-def test_rock_creek_pmu_is_red_by_ruling_and_no_longer_unencodable(
-    happy_valley: Layer,
-) -> None:
+def test_rock_creek_pmu_states_no_figure_at_all(happy_valley: Layer) -> None:
     """16.31 states no use list and no figure: every standard is "determined
-    through the master plan or a design review process" (L73, L85). Nothing is
-    by right, so the district is a zone that refuses the pod instead of a
-    code the layer cannot read."""
+    through the master plan or a design review process" (L73, L85). It does say
+    attached housing is allowed (L19), so the zone is unanswered rather than
+    refused, and nothing but the permission is carried."""
     zone = happy_valley.zones["PMU"]
     assert zone.values["quadplex_allowed"].value is False
-    assert zone.values["quadplex_allowed"].variants == ()
-    assert zone.notes.startswith("RED, RE-RULED 2026-10-14")
+    assert set(zone.values) == {"quadplex_allowed"}

@@ -1761,6 +1761,21 @@ types:
     approved_by: null
     approved_on: null
     raised_from: [FACT_UNOBSERVED]
+  ACCESS-DRIVE-FRONT-YARD:
+    description: "The drive as drawn runs between the front wall of the townhouses and a street, on a site whose public streets are all busy ones, where the code keeps driveways and approaches out of that ground (Washington County CDC 430-84.4 B(5)(b), or/washington/_unincorporated/cdc.430-84.middle-housing.txt#L387-L388,L393-L395), and no placement tried kept it out. Four homes on one lot are not held to it"
+    kind: categorical
+    risk: likely
+    severity: 5
+    absorbs: null
+    resolution: per_lot_review
+    scope: per_lot
+    key: [lot]
+    path: "Draw the drive straight in past the end of the row, or from a side street or an alley (coordinator call 2026-12-24, rulings.yaml 2026-12-24-washco-townhouse-front-busy-streets)"
+    priority: next
+    status: pending
+    approved_by: null
+    approved_on: null
+    raised_from: [CLOSER_LOOK_DRIVE_FRONT_YARD]
   OTHERS-WAY-UNMEASURED:
     description: "Somebody else's road or driveway probably lies on the lot and where it runs is not measured, or the drawn plan stands on one that is: a private road's pavement inside the lot line, or the only driveway of a built neighbour whose own lot touches no road (false-GREEN round 8, W1 and W2). It is not ground the building, the lane or the parking court may stand on, and some codes run the yard from its edge (flats/config/others_ways.yaml). The lot's own driveway, an alley and a condominium unit's drive are not this (coordinator call 2026-12-23, rulings.yaml 2026-12-23-others-way-off-the-lot)"
     kind: categorical

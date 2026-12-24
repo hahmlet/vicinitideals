@@ -530,7 +530,7 @@ def open_layers(extract_dir: Path, registry: Registry, keys: list[str] | None = 
             raise SystemExit(f"{key}: its coverage {spec.coverage} is not in the extract")
         if spec.kind == "raster":
             tif = extract_dir / LAYER_DIR / f"{key}.tif"  # the extract's own copy, wherever it now sits
-            layers.append(RasterLayer(spec, str(tif) if tif.exists() else entry["raster"]["path"], working_srid=OUT_SRID))
+            layers.append(RasterLayer(spec, str(tif) if tif.exists() else entry["raster"]["path"]))
         else:
             layers.append(VectorLayer(spec, read_layer(extract_dir / LAYER_DIR / f"{key}.parquet")))
     return layers, coverages
