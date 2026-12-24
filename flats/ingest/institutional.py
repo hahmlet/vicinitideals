@@ -34,6 +34,7 @@ from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any, Callable, Sequence
 
+from flats.geom import owner_record
 from flats.geom.institutional import Land, classify, load, load_rules, missing
 
 INSTITUTIONAL = "institutional.parquet"
@@ -121,8 +122,8 @@ def mark_whole(frame: Any, tlids: Any) -> Any:
     return frame
 
 
-def read(path: Path | None) -> Any:
-    """The institutional frame, or None when there is no file."""
+def read_file(path: Path | None) -> Any:
+    """The institutional file as written, or None when there is none."""
     import pandas as pd
 
     if path is None:
@@ -136,6 +137,48 @@ def read(path: Path | None) -> Any:
         raise SystemExit(f"{file} lacks {sorted(lacking)}")
     frame["TLID"] = frame["TLID"].astype(str).str.rstrip()
     return frame
+
+
+def lift(category: Any, county: Any, tlid: Any) -> str | None:
+    """What the owner of record makes of a lot's RED (FOLLOWUPS 397): None, it
+    stands (:func:`flats.geom.owner_record.lift`)."""
+    return owner_record.lift(category, county, tlid, owner_record.load_rules())
+
+
+def _lifts(frame: Any) -> list[str | None]:
+    return [lift(*at) for at in zip(frame["category"], frame["county"], frame["TLID"], strict=True)]
+
+
+def read(path: Path | None) -> Any:
+    """The institutional frame less the lots whose owner of record takes the
+    RED away, or None when there is no file. The bridge and assign both read
+    it here, so a lot is never screened by one and left out by the other."""
+    import pandas as pd
+
+    frame = read_file(path)
+    if frame is None:
+        return None
+    stands = pd.Series([answer is None for answer in _lifts(frame)], index=frame.index, dtype=bool)
+    gone = set(frame.loc[~stands, "TLID"])
+    frame["whole_tlid"] = frame["whole_tlid"].astype(bool) & ~frame["TLID"].isin(gone)
+    return frame[stands].reset_index(drop=True)
+
+
+def lifted(path: Path | None) -> dict[tuple[str, str], tuple[str, str]]:
+    """``(county, TLID)`` -> the owner record's answer and what had made the
+    lot RED, for the lots :func:`read` leaves out."""
+    frame = read_file(path)
+    if frame is None:
+        return {}
+    words = load_rules()
+    return {
+        (str(r["county"]), str(r["TLID"])): (
+            answer,
+            "the county roll" if str(r["category"]).startswith("roll_") else f"{words.words(str(r['category']))}, per {r['source']}",
+        )
+        for r, answer in zip(frame.to_dict("records"), _lifts(frame), strict=True)
+        if answer is not None
+    }
 
 
 def skip_tlids(path: Path | None) -> set[str]:
