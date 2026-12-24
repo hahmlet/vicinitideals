@@ -128,9 +128,9 @@ def test_the_portland_pockets_take_the_same_sentence(layers) -> None:
 
 @pytest.mark.parametrize("zone", ["RM1", "RM2", "RM3", "RM4", "RX", "CI1"])
 def test_the_multi_dwelling_zones_name_the_transit_street(layers, zone) -> None:
-    assert dt.zone_names_it(layers[PORTLAND].zones[zone], {})
-    assert not dt.zone_names_it(layers[PORTLAND].zones["CM2"], {})
-    assert not dt.zone_names_it(None, {})
+    assert dt.zone_names_it(layers[PORTLAND], zone, {})
+    assert not dt.zone_names_it(layers[PORTLAND], "CM2", {})
+    assert not dt.zone_names_it(None, "RM1", {})
 
 
 def test_a_multi_dwelling_corner_faces_its_transit_street(layers) -> None:

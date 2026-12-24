@@ -70,11 +70,26 @@ RANKS = {
 }
 
 
-def zone_names_it(block: Any, observed: Mapping[str, bool]) -> bool:
-    """Whether the zone's entrance rule on this lot is
-    :data:`TRANSIT_STREET`: the base value, or the last variant every
-    condition of which reads True."""
-    held = block.values.get(FIELD) if block is not None else None
+def _held(home: Any, zone: str | None, seen: tuple[str, ...] = ()) -> Any:
+    """The entrance value ``zone`` holds: its own, or the one of the zone whose
+    standards it adopts (``like:``, as campus housing takes RM1's), in the
+    order that link says wins."""
+    block = home.zones.get(zone) if home is not None and zone not in seen else None
+    if block is None:
+        return None
+    own = block.values.get(FIELD)
+    if block.like is None:
+        return own
+    adopted = _held(home, block.like.zone, (*seen, block.zone))
+    first, second = (adopted, own) if block.like.wins == "referenced" else (own, adopted)
+    return first if first is not None else second
+
+
+def zone_names_it(home: Any, zone: str | None, observed: Mapping[str, bool]) -> bool:
+    """Whether the entrance rule of ``zone``, in the layer ``home``, is
+    :data:`TRANSIT_STREET` on this lot: the base value, or the last variant
+    every condition of which reads True."""
+    held = _held(home, zone)
     if held is None:
         return False
     got = held.value

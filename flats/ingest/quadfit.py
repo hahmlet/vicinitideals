@@ -2326,12 +2326,6 @@ _EDGE_CLASS: dict[str, EdgeClass] = {
 }
 
 
-def _zone_block(row: Mapping[str, Any], layers: Mapping[str, Layer] | None) -> Any:
-    """The zone the lot is screened under, or None where no code was read."""
-    home = _home_layer(row, layers) if layers is not None else None
-    return home.zones.get(screened_zone(row, layers)) if home is not None else None
-
-
 def _only_drives(row: Mapping[str, Any]) -> bool:
     """Whether s4 read every street line of the lot off a private road or
     drive. False where it recorded no kinds."""
@@ -3779,7 +3773,8 @@ def lot_from_row(
     # The street the doors must face where the code names the transit street
     # (PCC 33.120.231.B.3; FOLLOWUPS 386).
     entrance_street_read: bool | None = None
-    if door_transit.zone_names_it(_zone_block(row, layers), observed):
+    home = _home_layer(row, layers) if layers is not None else None
+    if home is not None and door_transit.zone_names_it(home, screened_zone(row, layers), observed):
         edges, entrance_street_read = door_transit.held_to_transit(
             edges, lot_geom, row.get("jurisdiction"), observed, only_drives=_only_drives(row)
         )
