@@ -251,13 +251,16 @@ def placed(
     """``s`` -- :func:`flats.ingest.quadfit.foundation_checked`'s answer --
     or, where :func:`may_open`, the plan stood behind the building from every
     street, where that passes every check (:func:`passes`); a RED on one
-    street by :mod:`flats.ingest.pdx_lane_past`'s own two. ``again`` and
+    street by :mod:`flats.ingest.pdx_lane_past`'s own two, whose search a
+    YELLOW on one street is given too, its court squarely behind the building
+    on a street at an angle, and answers only with a GREEN. ``again`` and
     ``worse`` as :func:`flats.ingest.passing_plan.passing_spot` takes them:
     each reading of a lot screened twice meets the cap before the worse is
     kept."""
-    one_street = pdx_lane_past.may_open(s)
-    if not one_street and not may_open(s):
+    red = pdx_lane_past.may_open(s)
+    if not red and not may_open(s):
         return s
+    one_street = red or pdx_lane_past.beside(s)
     with behind_pass(one_street) as searched:
         alt = again(s.design)
         readings = tuple(alt) if isinstance(alt, (tuple, list)) else (alt,)
@@ -268,7 +271,7 @@ def placed(
             cur = worse(cur, cap(other))
         if _key(cur.drawing) not in searched.stood:
             return s
-        if not (pdx_lane_past.passes(cur) if one_street else passes(cur, s)):
+        if not (pdx_lane_past.passes(cur) if red else passes(cur, s)):
             return s
     facts = dict(cur.foundation or {})
     facts[KEY] = {

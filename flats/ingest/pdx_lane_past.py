@@ -41,6 +41,7 @@ first, one within it is held on MEASURE-PDX-PLAN-PARKING.
 from __future__ import annotations
 
 import dataclasses
+import math
 from collections.abc import Callable, Iterator, Sequence
 from typing import Any
 
@@ -97,7 +98,19 @@ def may_open(s: Any) -> bool:
     if not (s.drawing or {}).get("fits") or s.fit.beside or s.fit.column:
         return False
     missed = {b.check for b in s.signed.binds}
-    return PDX_PLAN_VEHICLE_AREA in missed and missed <= PLACED
+    return bool(missed) and (PDX_PLAN_VEHICLE_AREA in missed or beside(s)) and missed <= PLACED
+
+
+def beside(s: Any) -> bool:
+    """Whether ``s``'s drawn court stands beside its building from the whole
+    of an East Corridor lot's one street, though perhaps not failed for it
+    (:func:`flats.geom.pdx_plan_parking.parted`)."""
+    here = getattr(s, "screened_on", None) or s.lot
+    drawn = s.drawing or {}
+    if here.plan_parking != districts.EAST_CORRIDOR or not (drawn.get("building") and drawn.get("court")):
+        return False
+    whole = frontage(s)
+    return whole is not None and districts.beside_between(Polygon(drawn["building"]), Polygon(drawn["court"]), (whole,))
 
 
 def passes(s: Any) -> bool:
@@ -120,10 +133,24 @@ def frontage(s: Any) -> Line | None:
     return None if s.lot.access else districts.whole_frontage(lines)
 
 
-def plans(s: Any, lot: Any, fitter: Any, reads: Reads) -> Iterator[tuple[Any, dict[str, Any], bool]]:
+def steps_want(facts: Any) -> tuple[float, float]:
+    """What the steps that had no room on a drawing ask of the next one,
+    feet: off the lane beside the building, and off the front yard."""
+    room = (facts or {}).get("stair_room") or {}
+    lane = max((float(h["run_ft"]) for h in room.get("hits") or () if h["hits"] == fc.LANE), default=0.0)
+    yard = max((float(h["by_ft"]) for h in room.get("hits") or () if h["hits"] == fc.YARD), default=0.0)
+    return math.ceil(lane * 2.0) / 2.0, math.ceil(yard * 2.0) / 2.0
+
+
+def plans(
+    s: Any, lot: Any, fitter: Any, reads: Reads, lane_off_ft: float = 0.0, street_off_ft: float = 0.0
+) -> Iterator[tuple[Any, dict[str, Any], bool]]:
     """The placements that keep the plan district's rule and the yard's,
     ``(at, drawing, clear)``: ``clear`` where they stand clear of the light
-    rail band too."""
+    rail band too. ``lane_off_ft`` and ``street_off_ft`` as
+    :func:`flats.ingest.cap_layouts.candidates` takes them. A street whose
+    driveway spacing nobody read does not end the search: the plan is held on
+    it (:func:`flats.ingest.side_drive.settled`)."""
     whole = frontage(s)
     if whole is None:
         return
@@ -152,9 +179,10 @@ def plans(s: Any, lot: Any, fitter: Any, reads: Reads) -> Iterator[tuple[Any, di
         return districts.misses(lot.plan_parking, lot.lot_geom, Polygon(drawn["building"]), parts, lines, rail)
 
     found = cap_layouts.candidates(
-        s, streets, None if most is None else most + flatter.FRONT_TOL_FT, getattr(fitter, "ground", None)
+        s, streets, None if most is None else most + flatter.FRONT_TOL_FT, getattr(fitter, "ground", None),
+        lane_off_ft=lane_off_ft, street_off_ft=street_off_ft,
     )
-    for at, drawn in cap_layouts.plans(s, found.spots, keep):
+    for at, drawn in cap_layouts.plans(s, found.spots, keep, side_drive.Site(s, spacing_unread=True)):
         yield at, drawn, not _misses(at, drawn)
 
 
@@ -174,7 +202,10 @@ def stood(
 ) -> Any:
     """``s``, or its plan at the first placement of :func:`plans` GREEN
     through the whole chain, else the first that fails nothing: one clear of
-    the light rail band before one within it."""
+    the light rail band before one within it. Where the front doors' steps are
+    all that refused a placement -- landing on the lane past the building's
+    end, or in the front yard -- the placements are asked once more with that
+    room kept."""
     if s.facts is None or s.fit is None or s.fit.beside or s.fit.column or not (s.drawing or {}).get("fits"):
         return s
     if {b.check for b in s.signed.binds} - PLACED:
@@ -184,32 +215,46 @@ def stood(
         return not any(fc._red(x) or x.binds for x in (cand.screening, cand.signed))
 
     held: dict[bool, Any] = {}
-    asked = tried = 0
-    for at, drawn, clear in plans(s, lot, fitter, reads):
-        if asked >= DOORS_MAX or tried >= SCREENED_MAX:
+    kept = (0.0, 0.0)
+    for _ in range(2):
+        asked = tried = 0
+        wants: list[tuple[float, float]] = []
+        for at, drawn, clear in plans(s, lot, fitter, reads, *kept):
+            if asked >= DOORS_MAX or tried >= SCREENED_MAX:
+                break
+            if not clear and held:
+                continue
+            asked += 1
+            facts = fc.facts_of(at, terrain=terrain, **reads.steps(at))
+            if not fc.clear_of(facts):
+                wants.append(steps_want(facts))
+                continue
+            tried += 1
+            drive = drawn.get(side_drive.KEY)
+            # Marked, so the end of the chain proves the way in again.
+            got = restood(
+                side_drive.marked(dataclasses.replace(s, fit=at.fit)), at, drawn, lot, terrain, rules=rules,
+                policy=policy, relief=relief, step_deg=step_deg, roads=roads, accept=stands,
+            )
+            if got is None:
+                continue
+            got = dataclasses.replace(got, fit=at.fit, cap_court=got.drawing.get("court"))
+            # A drive off the court's end is the plan's one drive; a lane's run to
+            # the street is read off the drawing.
+            searched.stood[pdx_behind._key(got.drawing)] = None if drive is None else (Polygon(drive),)
+            if clear and got.signed.colour is flag_plan.Colour.green:
+                return got
+            held.setdefault(clear, got)
+        lanes, yards = [w[0] for w in wants if w[0] > 0], [w[1] for w in wants if w[1] > 0]
+        # The lane's room is the longest steps seen; the yard's, the least any
+        # placement was short by, the front maximum being what it is.
+        kept = (max(lanes, default=0.0), min(yards, default=0.0))
+        if held.get(True) or kept == (0.0, 0.0):
             break
-        if not clear and held:
-            continue
-        asked += 1
-        if not fc.clear_of(fc.facts_of(at, terrain=terrain, **reads.steps(at))):
-            continue
-        tried += 1
-        drive = drawn.get(side_drive.KEY)
-        # Marked, so the end of the chain proves the way in again.
-        got = restood(
-            side_drive.marked(dataclasses.replace(s, fit=at.fit)), at, drawn, lot, terrain, rules=rules, policy=policy,
-            relief=relief, step_deg=step_deg, roads=roads, accept=stands,
-        )
-        if got is None:
-            continue
-        got = dataclasses.replace(got, fit=at.fit, cap_court=got.drawing.get("court"))
-        # A drive off the court's end is the plan's one drive; a lane's run to
-        # the street is read off the drawing.
-        searched.stood[pdx_behind._key(got.drawing)] = None if drive is None else (Polygon(drive),)
-        if clear and got.signed.colour is flag_plan.Colour.green:
-            return got
-        held.setdefault(clear, got)
     return held.get(True) or held.get(False) or s
 
 
-__all__ = ["DOORS_MAX", "PLACED", "Reads", "SCREENED_MAX", "frontage", "may_open", "passes", "plans", "stood"]
+__all__ = [
+    "DOORS_MAX", "PLACED", "Reads", "SCREENED_MAX", "beside", "frontage", "may_open", "passes", "plans", "steps_want",
+    "stood",
+]

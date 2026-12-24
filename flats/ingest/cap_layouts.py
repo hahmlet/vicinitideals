@@ -209,13 +209,18 @@ def candidates(
     front_max_ft: float | None,
     ground: Any = None,
     named: Sequence[Line] | None = None,
+    lane_off_ft: float = 0.0,
+    street_off_ft: float = 0.0,
 ) -> Found:
     """The placements that could keep every cap, by an estimate that reads
     each street as its longest line: best first, taken in turn from each way
     of standing the two (the frame, the building's turn, the wall, the way
     in). ``ground`` is where a court may stand past the envelope (the rear
     yard, :class:`flats.fit.rectangle.Fitter`'s), ``named`` the street lines a
-    drive may cross where not :func:`flats.ingest.side_drive.named_lines`'s."""
+    drive may cross where not :func:`flats.ingest.side_drive.named_lines`'s;
+    ``lane_off_ft`` the room kept between the building's end and its lane, and
+    ``street_off_ft`` how much farther from the streets than the envelope lets
+    it the building stands (room for its steps)."""
     env = None if s.envelope is None else s.envelope.geom
     ring = (s.drawing or {}).get("building")
     found = courts(s)
@@ -234,15 +239,20 @@ def candidates(
     lines = tuple(ln for st in streets for ln in st.lines)
     if not any(math.hypot(ln[2] - ln[0], ln[3] - ln[1]) > 1.0 for ln in lines):
         return Found(whole=False)
+    if street_off_ft > 0:
+        streets_at = MultiLineString([[ln[:2], ln[2:]] for ln in lines])
+        env = env.difference(streets_at.buffer(env.distance(streets_at) + street_off_ft))
+        if env.is_empty:
+            return Found(whole=False)
     named = tuple(ln for ln in (side_drive.named_lines(s) if named is None else named) if math.hypot(ln[2] - ln[0], ln[3] - ln[1]) >= side_drive._width(s))
     turns = tuple(pdx_behind._bearings(s, (*lines, *(st.past for st in streets if st.past is not None))))
     # Each foundation and each way the screen is run asks for the same ones.
     key = (
         exact(env), exact(paving), exact(lot), tuple(map(tuple, ring)), tuple(streets), front_max_ft, named, turns,
-        tuple(found),
+        tuple(found), lane_off_ft,
     )
     return kept(
-        s.lot, "cap layouts", key, lambda: _placements(env, paving, lot, ring, streets, front_max_ft, named, turns, found)
+        s.lot, "cap layouts", key, lambda: _placements(env, paving, lot, ring, streets, front_max_ft, named, turns, found, lane_off_ft)
     )
 
 
@@ -256,6 +266,7 @@ def _placements(
     named: Sequence[Line],
     turns: Sequence[float],
     found: Sequence[Court],
+    lane_off_ft: float = 0.0,
 ) -> Found:
     """:func:`candidates`' placements, the building ``ring``'s size, of
     exactly these."""
@@ -341,7 +352,8 @@ def _placements(
                         wall = wide if flat else deep
                         # The lane past either end of the wall, the court begun
                         # at the lane's own outer edge.
-                        slides = _slides(wall, court.along) if not lane else [-lane, wall + lane - court.along]
+                        out_ft = lane + lane_off_ft
+                        slides = _slides(wall, court.along) if not lane else [-out_ft, wall + out_ft - court.along]
                         for back in BACK_FT:
                             for k, slide in enumerate(slides):
                                 if flat:
@@ -351,7 +363,7 @@ def _placements(
                                 on = shapely.covers(pave, shapely.box(x0, y0, x0 + cw, y0 + ch))
                                 ways = None
                                 if lane:
-                                    edge = -lane if k == 0 else wall
+                                    edge = -out_ft if k == 0 else wall + lane_off_ft
                                     if flat:
                                         ways = (gx + edge, gy if up else gy - back, gx + edge + lane, gy + deep + (back if up else 0.0))
                                     else:

@@ -233,10 +233,13 @@ class Site:
     ``s`` may be the plan at any angle (:attr:`flats.fit.rectangle.Fit.
     angle_deg`): nothing here reads it. ``named``: the street lines the
     drive may cross, where the caller has read them (:func:`opened`); else
-    :func:`named_lines`."""
+    :func:`named_lines`. ``spacing_unread``: a street whose driveway spacing
+    nobody read is let through, for a caller whose plan is held on it
+    (:mod:`flats.ingest.pdx_lane_past`; :func:`settled` lets none)."""
 
-    def __init__(self, s: Any, named: set[Line] | None = None) -> None:
+    def __init__(self, s: Any, named: set[Line] | None = None, spacing_unread: bool = False) -> None:
         self.s = s
+        self.spacing_unread = spacing_unread
         if named is not None:
             self.named = named
 
@@ -246,7 +249,7 @@ class Site:
         (:mod:`flats.ingest.court_mouth`); None where nothing is asked."""
         if self.mouth is None:
             return None
-        plain = Site(self.s, self.named)
+        plain = Site(self.s, self.named, self.spacing_unread)
         plain.mouth = None
         return plain
 
@@ -316,7 +319,7 @@ class Site:
         reads (:meth:`flats.fit.searches.Searches.kept`)."""
         lot = self.s.lot
         reads = (
-            frozenset(self.named), tuple(self.streets), tuple(self.yards_ft), self.width, self.spaced,
+            frozenset(self.named), tuple(self.streets), tuple(self.yards_ft), self.width, self.spaced, self.spacing_unread,
             repr(lot.driveway_spacing_at), repr(lot.state_highway_at), exact(lot.lot_geom),
             tuple(map(exact, self.barred)), _aisle_reads(self.s), self.mouth, self.kept_off,
         )
@@ -340,7 +343,7 @@ def _first_sound(ways: Sequence[_Way], site: Site, building: Any, width: float, 
         left = left[~(others & (shapely.distance(mouths[left], line) < CORNER_CLEAR_FT))]
     if site.spaced:
         mids = shapely.line_interpolate_point(mouths[left], 0.5, normalized=True)
-        left = left[driveway_spacing.spots_clear(site.s.lot.driveway_spacing_at, mids, shapely.length(mouths[left]))]
+        left = left[driveway_spacing.spots_clear(site.s.lot.driveway_spacing_at, mids, shapely.length(mouths[left]), site.spacing_unread)]
     at = site.s.lot.state_highway_at
     if at:  # Never onto a state highway (FOLLOWUPS 343).
         left = left[np.array([state_highway.met(at, m) is None for m in mouths[left]], dtype=bool)]

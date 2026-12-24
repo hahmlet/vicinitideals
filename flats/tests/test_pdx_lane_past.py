@@ -11,7 +11,11 @@ allowed. The contracts:
   of the building still is, and Gateway is read from every piece as before;
 * every plan the search yields clears the district's own reading, its way in
   one straight lane or drive over the lot's own ground;
+* a court squarely behind a building whose street runs at an angle to it is
+  held and not failed, and never passed;
 * Gateway, and a lot with another way in, are not searched;
+* a street whose driveway spacing nobody read does not end the search, and the
+  plan is held on it; one read as blocked ends it;
 * only a RED on where the plan stands is looked at, and only a plan failing
   nothing on either reading replaces it; one within the light rail band is
   held, never passed.
@@ -91,6 +95,30 @@ def test_a_bent_lane_is_still_barred() -> None:
     assert pp.barred(pp.GATEWAY, BUILDING, straight, BENT, **NO_WAY)
 
 
+def _turned(*shapes, deg=20.0):
+    from shapely import affinity
+
+    return [affinity.rotate(g, deg, origin=(40.0, 60.0)) for g in shapes]
+
+
+def test_a_court_squarely_behind_on_an_angled_street_is_held_not_failed() -> None:
+    street = ((0.0, 0.0, 80.0, 0.0),)
+    building, behind, beside = _turned(box(15, 30, 65, 60), box(5, 64, 75, 110), box(67, 30, 100, 75))
+    assert pp.beside_between(building, behind, street)
+    assert pp.parted(building, behind, street)
+    assert pp.barred(pp.EAST_CORRIDOR, building, [("court", behind)], street, **NO_WAY) == []
+    [why] = pp.misses(pp.EAST_CORRIDOR, LOT, building, [("court", behind)], street, rail=FAR_RAIL)
+    assert "squarely behind" in why
+    # Beside it is beside, however the building stands, and past the end of a
+    # short street too; Gateway holds nothing back.
+    for lines in (street, ((20.0, 0.0, 50.0, 0.0),)):
+        assert not pp.parted(building, beside, lines)
+        assert pp.barred(pp.EAST_CORRIDOR, building, [("court", beside)], lines, **NO_WAY)
+    assert pp.barred(pp.GATEWAY, building, [("court", behind)], street, **NO_WAY)
+    # A street running on past the line of the rear wall is not parted from it.
+    assert not pp.parted(building, behind, ((0.0, 0.0, 400.0, 0.0),))
+
+
 # --- the plans --------------------------------------------------------------
 
 
@@ -140,6 +168,41 @@ def test_another_way_in_is_not_this_searchs(one_street) -> None:
     road = dataclasses.replace(s, lot=dataclasses.replace(s.lot, access=((0.0, 0.0, 9.0, 9.0),)))
     assert lane_past.frontage(road) is None
     assert next(lane_past.plans(road, road.lot, None, q._LANE_PAST), None) is None
+
+
+def _spaced(s, answer, needs):
+    at = tuple((lines, answer, needs) for lines, *_ in s.lot.driveway_spacing_at)
+    return dataclasses.replace(s, lot=dataclasses.replace(s.lot, driveway_spacing_at=at))
+
+
+def test_a_street_whose_spacing_nobody_read_is_searched_and_held(one_street) -> None:
+    s = _spaced(one_street, ds.UNREAD, None)
+    at, drawn, _ = next(lane_past.plans(s, s.lot, None, q._LANE_PAST))
+    # The end of the chain proves no way in on it: held, never passed.
+    assert not (side_drive.lane_proved(at, drawn) if drawn.get("lane") else side_drive.proved(at, drawn))
+    blocked = _spaced(one_street, ds.BLOCKED, ())
+    assert next(lane_past.plans(blocked, blocked.lot, None, q._LANE_PAST), None) is None
+
+
+def test_the_steps_room_is_kept_off_the_lane_and_the_front_yard(one_street) -> None:
+    s, env = one_street, one_street.envelope.geom
+    lines = shapely.union_all([LineString([ln[:2], ln[2:]]) for ln in pb.street_lines(s, s.lot)])
+    laned = 0
+    for n, (_, drawn, _) in enumerate(lane_past.plans(s, s.lot, None, q._LANE_PAST, 5.0, 3.0)):
+        building = Polygon(drawn["building"])
+        assert building.distance(lines) >= env.distance(lines) + 3.0 - 0.3
+        if drawn.get("lane"):
+            laned += 1
+            assert Polygon(drawn["lane"]).distance(building) >= 5.0 - 0.2
+        if n >= 30:
+            break
+    assert laned
+
+
+def test_what_the_steps_ask_is_read_off_the_drawing() -> None:
+    hits = [{"hits": "lane", "run_ft": 4.2, "by_ft": 3.0}, {"hits": "yard", "run_ft": 6.0, "by_ft": 1.1}]
+    assert lane_past.steps_want({"stair_room": {"hits": hits}}) == (4.5, 1.5)
+    assert lane_past.steps_want({"stair_room": {"hits": []}}) == lane_past.steps_want(None) == (0.0, 0.0)
 
 
 # --- which answers are searched, and what replaces them ---------------------
@@ -197,6 +260,13 @@ def test_red_stays_unless_the_plan_stood_fails_nothing(one_street) -> None:
     assert _place(first, _clean(one_street), stand=False) is first
     half = dataclasses.replace(_clean(one_street), screening=first.screening)
     assert _place(first, half) is first
+
+
+def test_a_yellow_on_an_angled_street_is_searched_and_takes_only_a_green(one_street, monkeypatch) -> None:
+    first = _clean(one_street, pb.FLAG)
+    monkeypatch.setattr(lane_past, "beside", lambda s: True)
+    assert _place(first, _clean(one_street)).signed.colour is Colour.green
+    assert _place(first, _clean(one_street, pb.FLAG)) is first
 
 
 def test_the_red_says_what_the_plan_does_not_that_none_can(one_street) -> None:

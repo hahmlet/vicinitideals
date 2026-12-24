@@ -100,6 +100,12 @@ lot's only frontage, end to end (:func:`whole_frontage`); a court in front of
 the building from any one piece is between all the same. Gateway is read from
 every piece, as before.
 
+**A street at an angle to the building (same entry).** Where the building
+stands at an angle to its street, a court squarely behind it still comes
+nearer the street at one corner than the building's far corner does, and
+reads as beside. Whether that is "between" no ruling says, so in East
+Corridor such a court (:func:`parted`) is held YELLOW and not failed.
+
 A lot is read here only where it lies at least :data:`flats.geom.drawn.INSIDE_SHARE`
 inside the two districts' outlines together (``plan-districts.geojson``
 GA and EC), so no other plan district's rule rides on its hold; the bridge
@@ -166,12 +172,16 @@ STRAIGHT_RATIO = 1.2
 #: A lane drawn as a rectangle fills this share or more of its smallest
 #: enclosing rectangle; a bent lane does not.
 STRAIGHT_FILL = 0.9
+#: Drawn rings are rounded to a tenth of a foot (:func:`parted`).
+PARTED_TOL_FT = 0.2
 #: The rulings.yaml entries this module rests on.
 STEPH_RULING = "2026-12-05-gateway-side-drive-is-between"
 EC_CALL = "2026-12-05-east-corridor-side-court-between-coordinator-call"
 #: Steph's ruling that replaced the East Corridor and Hollywood coordinator
 #: calls: "Same as Gateway (red)".
 SAME_AS_GATEWAY = "2026-12-06-east-corridor-hollywood-same-as-gateway"
+#: The coordinator call for East Corridor's one frontage.
+EC_WHOLE = "2026-12-23-east-corridor-whole-frontage-coordinator-call"
 
 
 @lru_cache(maxsize=None)
@@ -302,6 +312,44 @@ def _beside_lines(
     return lines if whole is None else (whole,)
 
 
+def parted(building: Any, court: Any, lines: Sequence[tuple[float, float, float, float]]) -> bool:
+    """Whether the line of ``building``'s rear wall -- the one looking away
+    from the whole of the one frontage ``lines`` are, to within 45 degrees --
+    has ``court`` wholly on its far side and every street line wholly on its
+    near one: the court squarely behind the building, though the street runs
+    at an angle to the two and the court's near corner stands nearer it than
+    the building's far one. Neither beside the building nor read as behind it
+    by anyone: held, not failed (module docstring)."""
+    whole = whole_frontage(lines)
+    if whole is None or building is None or building.is_empty or court is None or court.is_empty:
+        return False
+    b, c, *streets = _framed(whole, building, court, *(_line(ln) for ln in lines))
+    ring = list(b.minimum_rotated_rectangle.exterior.coords)[:4]
+    mid = b.centroid
+    for (x1, y1), (x2, y2) in zip(ring, ring[1:] + ring[:1]):
+        long = math.hypot(x2 - x1, y2 - y1)
+        if long <= 0:
+            return False
+        nx, ny = (y2 - y1) / long, -(x2 - x1) / long
+        if nx * (mid.x - x1) + ny * (mid.y - y1) > 0:
+            nx, ny = -nx, -ny
+        if ny <= math.cos(math.radians(45.0)):
+            continue
+
+        def off(shape: Any, x1: float = x1, y1: float = y1, nx: float = nx, ny: float = ny) -> list[float]:
+            points = shape.exterior.coords if shape.geom_type == "Polygon" else shape.coords
+            return [nx * (p[0] - x1) + ny * (p[1] - y1) for p in points]
+
+        return min(off(c)) >= -PARTED_TOL_FT and all(max(off(st)) <= PARTED_TOL_FT for st in streets)
+    return False
+
+
+def _line(line: tuple[float, float, float, float]) -> Any:
+    from shapely.geometry import LineString
+
+    return LineString([line[:2], line[2:]])
+
+
 def straight_enough(
     lane: Any, court: Any, lines: Sequence[tuple[float, float, float, float]]
 ) -> bool:
@@ -384,6 +432,11 @@ def barred(
             continue
         if straight and name != "court":
             continue
+        if (
+            name == "court" and district == EAST_CORRIDOR and not court_between(building, part, street_lines)
+            and parted(building, part, street_lines)
+        ):
+            continue
         out.append(f"the {name} stands between the building and the lot's only street")
     return out
 
@@ -420,7 +473,12 @@ def misses(
         elif street_lines and district == GATEWAY and beside_between(building, part, beside):
             out.append(f"the {name} stands beside the building between it and a street ({STEPH_RULING})")
         elif street_lines and district == EAST_CORRIDOR and beside_between(building, part, beside):
-            if name == "court":
+            if name == "court" and parted(building, part, street_lines):
+                out.append(
+                    f"the {name} stands squarely behind the building, whose street runs at an angle to it, and one "
+                    f"corner of the {name} is nearer that street than the building's far corner: not read ({EC_WHOLE})"
+                )
+            elif name == "court":
                 out.append(f"the {name} stands beside the building between it and a street ({SAME_AS_GATEWAY})")
             elif not straight:
                 out.append(
@@ -443,6 +501,7 @@ __all__ = [
     "DISTRICTS",
     "EAST_CORRIDOR",
     "EC_CALL",
+    "EC_WHOLE",
     "FACT",
     "FRONTS_FT",
     "GATEWAY",
@@ -466,6 +525,7 @@ __all__ = [
     "misses",
     "one_frontage",
     "outlines",
+    "parted",
     "straight_enough",
     "whole_frontage",
 ]
