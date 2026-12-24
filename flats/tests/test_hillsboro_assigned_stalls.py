@@ -278,6 +278,46 @@ def test_a_drive_along_a_side_line_past_its_entrance_still_fails(monkeypatch) ->
     assert not strip_drawn_clear(_plan(), lot, STRIP5)
 
 
+def test_a_drive_that_hugs_a_line_is_drawn_on_the_route_that_keeps_the_strip() -> None:
+    """FOLLOWUPS 373, 1N231AA00200: the drive run straight on to the street
+    ends at the lot's front corner, inside the strip; bent a few feet it
+    stands clear, and that is the drive the plan draws."""
+    import dataclasses
+
+    import shapely
+    from flats.ingest import quadfit as q
+
+    @dataclasses.dataclass(frozen=True)
+    class S:
+        drawing: dict
+        design: object
+        fit: object
+        rules: dict
+        street_edges: object = None
+
+    def plan(building_x1: float, lane=(80.0, 92.0)) -> S:
+        p = _plan()
+        drawing = {**p.drawing, "building": rect(8.0, 20.0, building_x1, 45.0), "lane": rect(lane[0], 20.0, lane[1], 45.0)}
+        return S(drawing, p.design, p.fit, {})
+
+    # The east side line leans out from the front corner at (93, 0).
+    ring = [(0, 0), (93, 0), (110, 60), (110, 150), (0, 150)]
+    cls = [EdgeClass.front, EdgeClass.side, EdgeClass.side, EdgeClass.rear, EdgeClass.side]
+    edges = tuple(
+        _edge(*a, *b, c, **({"street_rank": 0} if c is EdgeClass.front else {}))
+        for a, b, c in zip(ring, ring[1:] + ring[:1], cls)
+    )
+    lot = SimpleNamespace(edges=SimpleNamespace(edges=edges), lot_geom=shapely.Polygon(ring), access=())
+    s = plan(70.0)
+    assert not strip_drawn_clear(s, lot, STRIP5)
+    got = q._strip_kept_on_a_route(s, lot, STRIP5)
+    drive = q._route_held(got.drawing)
+    side = shapely.LineString([(93, 0), (110, 60)])
+    assert shapely.Polygon(drive).distance(side.difference(shapely.box(-1, -1, 111, 1))) >= 5 - 0.1
+    # The lane itself inside the strip: no drive on from it helps.
+    assert q._strip_kept_on_a_route(plan(70.0, lane=(88.0, 100.0)), lot, STRIP5) is None
+
+
 # --- the strip's other readings kept only where no worse (2026-12-06) -------
 
 from flats.score.flags import Colour, Flag  # noqa: E402
