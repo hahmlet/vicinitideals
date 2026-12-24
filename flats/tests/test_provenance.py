@@ -258,6 +258,24 @@ def test_editing_stored_text_is_detected(store: ProvenanceStore) -> None:
     assert store.tampered() == [PORTLAND]
 
 
+def test_every_stored_text_matches_its_recorded_hash() -> None:
+    # The real store, not a sample: Portland 33.415 sat for six weeks with the
+    # layout extraction's hash beside the plain extraction's words, and nothing
+    # looked. Documents, section files and proof copies alike.
+    real = ProvenanceStore()
+    assert len(real.documents()) > 1000  # the store was found
+    bad = real.tampered()
+    assert not bad, "stored text does not match its recorded hash: " + ", ".join(bad)
+
+
+def test_no_stored_text_has_windows_line_ends() -> None:
+    # Reading turns CRLF into LF before hashing, so the hash check alone does
+    # not see a file whose bytes are not the ones that were hashed.
+    root = ProvenanceStore().root
+    bad = [p.relative_to(root).as_posix() for p in root.rglob("*.txt") if b"\r" in p.read_bytes()]
+    assert not bad, "stored text holds a carriage return: " + ", ".join(sorted(bad))
+
+
 # --- drift ------------------------------------------------------------
 
 
