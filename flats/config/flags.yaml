@@ -322,7 +322,7 @@ types:
     approved_on: null
     raised_from: [STREET_LINE_LIMITED_WAY]
   LOT-READING-UNSETTLED:
-    description: "This lot can be read two ways: whether a private drive's line is a street, which line is the front or the rear, or how deep the lot is. The plan shown passes every check read one way. Read the other way the lot fails a check, named in the note, and nothing on hand says which way is right. A person settles the reading before the lot is called buildable or not."
+    description: "This lot can be read two ways: whether a private drive's line is a street, which line is the front or the rear, how deep the lot is, or whether the new homes may share a neighbour's driveway that crosses it. The plan shown passes every check read one way. Read the other way the lot fails a check, named in the note, and nothing on hand says which way is right. A person settles the reading before the lot is called buildable or not."
     kind: categorical
     risk: possible
     severity: 6
@@ -330,7 +330,7 @@ types:
     resolution: per_lot_review
     scope: per_lot
     key: [lot, design]
-    path: "Settle the reading the note names (is the private drive's line a street, which line is the front or rear, how deep is the lot) from the plat, the deed or a survey, and screen the lot that way (FOLLOWUPS 329)"
+    path: "Settle the reading the note names (is the private drive's line a street, which line is the front or rear, how deep is the lot, may the homes use the neighbour's driveway) from the plat, the deed or a survey, and screen the lot that way (FOLLOWUPS 329)"
     priority: next
     status: pending
     approved_by: null

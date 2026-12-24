@@ -538,3 +538,43 @@ def test_the_undrawn_hold_is_said_in_words_and_cited() -> None:
 
     assert "no driveway" in _REASON_WORDS[CLOSER_LOOK_DRIVE_UNDRAWN]
     assert "drawn lane" in cites.register().flags[DRIVE_UNDRAWN].measure
+
+
+def test_a_run_left_out_for_the_street_it_cannot_reach_was_never_kept():
+    """rel29-speed: :class:`flats.fit.front_drive.Crossing` drops a run before
+    it is cut to the lot only where :func:`flats.fit.front_drive._meeting`
+    would have dropped it."""
+    import random
+
+    import shapely
+    from shapely import affinity
+
+    from flats.fit import front_drive as fd
+
+    rng, kept, dropped = random.Random(29), 0, 0
+    for _ in range(400):
+        turn = rng.choice((0.0, 90.0, rng.uniform(0, 180)))
+        lot = affinity.rotate(shapely.box(0, 0, 120, 160), turn, origin=(0, 0))
+        ring = [p[:2] for p in lot.exterior.coords]
+        streets = tuple((*ring[i], *ring[i + 1]) for i in rng.sample(range(4), rng.choice((1, 2))))
+        x, y = rng.uniform(5, 45), rng.uniform(5, 60)
+        off = turn + rng.choice((0.0, rng.uniform(-8, 8)))
+        if rng.random() < 0.3:
+            y, off = 0.0, turn  # the building on the lot's own line (FOLLOWUPS 373)
+
+        def at(*b, off=off):
+            return affinity.rotate(shapely.box(*b), off, origin=(0, 0))
+
+        building, court = at(x, y, x + 60, y + 35), at(x, y + 35, x + 60, y + 78)
+        lane = rng.choice((None, at(x + 60, y, x + 72, y + 35)))
+        lines = [shapely.LineString((s[:2], s[2:])) for s in streets]
+        street, wide = shapely.union_all(lines), 12.0
+        for one in (None, wide):
+            how = (building, lane, court, None, lot, None, one)
+            want = fd._meeting(fd._straight(*how), street, wide)
+            runs = fd._straight(*how, fd.Crossing(lines, wide - fd.TOL_FT))
+            got = fd._meeting(runs, street, wide)
+            assert [g.wkb for g in got] == [w.wkb for w in want]
+            kept += len(want)
+            dropped += len(fd._straight(*how)) - len(runs)
+    assert kept > 500 and dropped > 5000
