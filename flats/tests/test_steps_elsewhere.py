@@ -325,3 +325,53 @@ def test_the_red_stands_where_no_other_plan_does(corpus, policies, sound, monkey
     # Its lane reaching no street.
     monkeypatch.setattr(turned, "approach_held", lambda s, lot: None)
     assert _opened(first, lambda here, design: _held(good, "SLOPE-GRADE")) is first
+
+
+# --- room for the steps at the flatter spot -------------------------------------
+
+
+def _no_room(**need):
+    return {"state": caps.FITS, "stair_room": {"hits": [{"door": "front door 1", "hits": fc.LANE}], "need": need}}
+
+
+def test_a_flatter_spot_lacking_only_room_is_looked_for_with_that_room_kept(
+    corpus, policies, sound,  # noqa: F811
+) -> None:
+    """A plan over the cap was never given room for its steps, so each flatter
+    spot listed for it had them on the lane (1S1E19CA  -09100)."""
+    first = _red(_plan(corpus, policies, lane_x=10, court=AHEAD), fc.CHECK)
+    good = _plan(corpus, policies)
+    kept = []
+
+    def run(here, design):
+        kept.append(design.stairs)
+        if design.stairs is not None:
+            return good
+        for flank in (6.0, 4.5):
+            here.drive_try.steps.wanted.append(se._room_wanted(first, _no_room(flank_ft=flank)))
+        return _red(good, fc.CHECK)
+
+    got = _opened(first, run)
+    assert got.signed.colour is GREEN and kept[0] is None
+    assert [r.flank_ft for r in kept[1:]] == [4.5]  # the least of them, once
+    # Nothing asked for room: the way is not screened again.
+    ran = []
+    assert _opened(first, lambda here, design: ran.append(1) or _red(good, fc.CHECK)) is first
+    assert len(ran) == len(se.all_holds.ways(first, ()))
+
+
+def test_only_a_spot_within_the_cap_asks_for_room(corpus, policies) -> None:  # noqa: F811
+    s = _plan(corpus, policies)
+    assert se._room_wanted(s, _no_room(flank_ft=5.0)).flank_ft == 5.0
+    assert se._room_wanted(s, {**_no_room(flank_ft=5.0), "state": caps.RED}) is None
+    assert se._room_wanted(s, {"state": caps.FITS}) is None and se._room_wanted(s, None) is None
+    assert se.room_for([]) is None
+
+
+def test_a_spot_read_hands_its_wanted_room_to_the_way(corpus, policies, monkeypatch) -> None:  # noqa: F811
+    s, spot = _plan(corpus, policies, court=AHEAD), _plan(corpus, policies)
+    monkeypatch.setattr(de, "mirrored", lambda s, fitter: None)
+    monkeypatch.setattr(wall_openings, "stood_elsewhere", _search([spot], []))
+    steps = _steps(doors=lambda at: _no_room(flank_ft=4.0))
+    assert se.spot_checked(s, de.asked(s.lot, _by(steps=steps)), object(), object(), **HOW) is s
+    assert {r.flank_ft for r in steps.wanted} == {4.0}
