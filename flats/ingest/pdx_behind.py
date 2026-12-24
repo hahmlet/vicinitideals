@@ -52,6 +52,11 @@ stands as it came. "If any layout passes every check, show green with that
 layout" (Steph, rulings.yaml ``2026-11-03-green-plan-beats-yellow-preferred``).
 Where a street the drive could take has no class read, the lot keeps its
 YELLOW (:func:`flats.ingest.side_drive.rank_unread`).
+
+An East Corridor lot with ONE street is RED on this, not YELLOW, and has its
+own way in, a straight driveway past the building's side:
+:mod:`flats.ingest.pdx_lane_past` (FOLLOWUPS 383), asked in the same second
+screen (:attr:`BehindPass.one_street`).
 """
 
 from __future__ import annotations
@@ -71,7 +76,7 @@ from shapely.geometry import MultiLineString, Polygon
 from flats.geom import pdx_plan_parking as districts
 from flats.geom.edges import EdgeClass
 from flats.ingest import foundation_cap as fc
-from flats.ingest import passing_plan, side_drive
+from flats.ingest import passing_plan, pdx_lane_past, side_drive
 
 Line = tuple[float, float, float, float]
 
@@ -108,9 +113,12 @@ EDGE_FT = 0.2
 
 @dataclasses.dataclass
 class BehindPass:
-    """One search: the rings of the plans it stood, and the drive each has."""
+    """One search: the rings of the plans it stood, and the drive each has
+    (None: read off the drawing); ``one_street`` where it is
+    :mod:`flats.ingest.pdx_lane_past`'s."""
 
-    stood: dict[Any, tuple[Any, ...]] = dataclasses.field(default_factory=dict)
+    stood: dict[Any, tuple[Any, ...] | None] = dataclasses.field(default_factory=dict)
+    one_street: bool = False
 
 
 @dataclasses.dataclass(frozen=True)
@@ -135,9 +143,9 @@ _PASS: contextvars.ContextVar[BehindPass | None] = contextvars.ContextVar("pdx_b
 
 
 @contextlib.contextmanager
-def behind_pass() -> Iterator[BehindPass]:
+def behind_pass(one_street: bool = False) -> Iterator[BehindPass]:
     """Screen with :func:`checked` switched on."""
-    got = BehindPass()
+    got = BehindPass(one_street=one_street)
     token = _PASS.set(got)
     try:
         yield got
@@ -242,13 +250,15 @@ def placed(
 ) -> Any:
     """``s`` -- :func:`flats.ingest.quadfit.foundation_checked`'s answer --
     or, where :func:`may_open`, the plan stood behind the building from every
-    street, where that passes every check (:func:`passes`). ``again`` and
+    street, where that passes every check (:func:`passes`); a RED on one
+    street by :mod:`flats.ingest.pdx_lane_past`'s own two. ``again`` and
     ``worse`` as :func:`flats.ingest.passing_plan.passing_spot` takes them:
     each reading of a lot screened twice meets the cap before the worse is
     kept."""
-    if not may_open(s):
+    one_street = pdx_lane_past.may_open(s)
+    if not one_street and not may_open(s):
         return s
-    with behind_pass() as searched:
+    with behind_pass(one_street) as searched:
         alt = again(s.design)
         readings = tuple(alt) if isinstance(alt, (tuple, list)) else (alt,)
         if not searched.stood or not readings or any(a is None for a in readings):
@@ -256,12 +266,14 @@ def placed(
         cur = cap(readings[0])
         for other in readings[1:]:
             cur = worse(cur, cap(other))
-        if _key(cur.drawing) not in searched.stood or not passes(cur, s):
+        if _key(cur.drawing) not in searched.stood:
+            return s
+        if not (pdx_lane_past.passes(cur) if one_street else passes(cur, s)):
             return s
     facts = dict(cur.foundation or {})
     facts[KEY] = {
         "state": "moved",
-        "way_in": "drive" if (cur.drawing or {}).get(side_drive.KEY) else "alley",
+        "way_in": "drive" if (cur.drawing or {}).get(side_drive.KEY) else "lane" if one_street else "alley",
         "first_held": sorted(passing_plan.held(s.signed)),
         "first_building": s.drawing.get("building"),
         "first_court": s.drawing.get("court"),
@@ -560,8 +572,10 @@ def plans(s: Any, lot: Any) -> Iterator[tuple[Any, dict[str, Any], tuple[Any, ..
 def checked(
     s: Any,
     lot: Any,
+    fitter: Any,
     terrain: Any,
     *,
+    reads: Any,
     rules: Any,
     policy: Any,
     relief: Any,
@@ -578,6 +592,11 @@ def checked(
     searched = _PASS.get()
     if searched is None or terrain is None or s.facts is None or not s.drawing or s.fit is None:
         return s
+    if searched.one_street:
+        return pdx_lane_past.stood(
+            s, lot, fitter, terrain, searched, reads=reads, rules=rules, policy=policy, relief=relief,
+            step_deg=step_deg, roads=roads,
+        )
     if lot.plan_parking not in districts.NAMES or s.fit.beside or s.fit.column or not s.drawing.get("fits"):
         return s
     if fc._red(s.screening) or fc._red(s.signed):

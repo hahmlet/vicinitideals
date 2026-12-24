@@ -11903,3 +11903,37 @@
     - flats/score/lot_inch.py
     - flats/score/screen.py
     - flats/config/flags.yaml
+
+- id: 2026-12-23-east-corridor-whole-frontage-coordinator-call
+  kind: ruling
+  date: 2026-12-23
+  scope:
+    county: multnomah
+    city: portland
+  question: >-
+    East Corridor (PCC 33.521.290.C.1, 33.521.txt#L302-L312) bars parking
+    between the building and any street, and Steph reads a court beside the
+    building, nearer the street than the building's far face, as between
+    (2026-12-06-east-corridor-hollywood-same-as-gateway). Where the lot's only
+    street bends, which stretch of it is the court read against? From a short
+    stretch turned off the rest, parking square behind the building reads as
+    beside it (1N2E35DB  -04000).
+  ruling: >-
+    COORDINATOR CALL 2026-12-23, not a Steph ruling; Steph may overrule. The
+    whole of the lot's one street frontage, end to end. Parking in front of
+    the building from any stretch is between all the same. And a lot with one
+    street is not RED for this rule until the one plan the code allows there
+    has been looked for: parking wholly behind the building, fed by a straight
+    driveway past its side (C.3.b, 33.521.txt#L332-L336).
+  effect: >-
+    East Corridor only, on a lot with one street frontage, no alley and no
+    private road. The lot is screened again with the parking stood wholly
+    behind the building; a plan failing nothing replaces the RED, GREEN where
+    nothing is held and YELLOW where something is unread (the light-rail
+    distance among them). Else the RED stands. Gateway is unchanged: it allows
+    a driveway only to parking inside the building.
+  source: coordinator call 2026-12-23 (lane east-corridor-red-search-383, FOLLOWUPS 383)
+  encoded_in:
+    - flats/geom/pdx_plan_parking.py
+    - flats/ingest/pdx_lane_past.py
+    - flats/ingest/pdx_behind.py

@@ -85,9 +85,20 @@ driveway between a building and a street where it is a straight line
 connection to allowed parking, "not more than 20 feet longer or 120 percent
 of the straight line distance from the property line to the parking",
 whichever is less (:func:`straight_enough`); a lane past the side not read
-straight is between. As in Gateway, on one frontage with no alley and no
-private road the lot is RED (:func:`barred`), elsewhere the miss is the
-YELLOW hold.
+straight is between. On one frontage with no alley and no private road a plan
+so drawn is RED (:func:`barred`), elsewhere the miss is the YELLOW hold. That
+RED says what the drawn plan does, not that no plan can: C.3.b leaves one
+lawful, the court wholly behind the building with a straight driveway past
+its side, and :mod:`flats.ingest.pdx_lane_past` looks for it (FOLLOWUPS 383).
+
+**One frontage is one line (FOLLOWUPS 383; rulings.yaml**
+``2026-12-23-east-corridor-whole-frontage-coordinator-call``**).** A street
+front that bends is drawn in pieces, and from a short piece turned off the
+rest a court square behind the building reads as beside it
+(1N2E35DB  -04000). In East Corridor "beside" is read from the whole of a
+lot's only frontage, end to end (:func:`whole_frontage`); a court in front of
+the building from any one piece is between all the same. Gateway is read from
+every piece, as before.
 
 A lot is read here only where it lies at least :data:`flats.geom.drawn.INSIDE_SHARE`
 inside the two districts' outlines together (``plan-districts.geojson``
@@ -264,6 +275,33 @@ def one_frontage(lines: Sequence[tuple[float, float, float, float]]) -> bool:
     return merged.geom_type == "LineString"
 
 
+def whole_frontage(
+    lines: Sequence[tuple[float, float, float, float]]
+) -> tuple[float, float, float, float] | None:
+    """The street ``lines`` of :func:`one_frontage` as the one line from
+    their joined run's one end to its other, or None where they are not one
+    frontage or their ends all but meet."""
+    from shapely.geometry import LineString
+    from shapely.ops import linemerge
+
+    if not one_frontage(lines):
+        return None
+    run = linemerge([
+        LineString([(x1, y1), (x2, y2)]) for x1, y1, x2, y2 in lines if math.hypot(x2 - x1, y2 - y1) > 1e-6
+    ])
+    (x1, y1), (x2, y2) = run.coords[0][:2], run.coords[-1][:2]
+    return (x1, y1, x2, y2) if math.hypot(x2 - x1, y2 - y1) > 1.0 else None
+
+
+def _beside_lines(
+    district: str, lines: Sequence[tuple[float, float, float, float]]
+) -> Sequence[tuple[float, float, float, float]]:
+    """The lines "beside the building" is read from: every piece, but in East
+    Corridor the whole of a lot's one frontage (module docstring)."""
+    whole = whole_frontage(lines) if district == EAST_CORRIDOR else None
+    return lines if whole is None else (whole,)
+
+
 def straight_enough(
     lane: Any, court: Any, lines: Sequence[tuple[float, float, float, float]]
 ) -> bool:
@@ -321,14 +359,15 @@ def barred(
     ``2026-12-05-gateway-side-drive-is-between``,
     ``2026-12-06-east-corridor-hollywood-same-as-gateway``): a vehicle area
     between the building and a street, on a lot whose ``street_lines`` are
-    :func:`one_frontage` with no alley and no private road. There every
-    placement parks the car in front of the building or brings it in past
-    its side, the C.1.a-b exceptions need two or more frontages, and
-    Gateway's C.1.c driveway serves parking inside the building, which the
-    pod has none of. East Corridor's C.3.b grants a straight driveway
-    between (``33.521.txt#L332-L336``): there a lane or drive counts only
-    where it is not :func:`straight_enough` to the court; its court counts as
-    in Gateway. Empty where the lot is not so placed or nothing is between."""
+    :func:`one_frontage` with no alley and no private road. The C.1.a-b
+    exceptions need two or more frontages, and in Gateway every placement
+    there parks the car in front of the building or brings it in past its
+    side: C.1.c's driveway serves parking inside the building, which the pod
+    has none of. East Corridor's C.3.b grants a straight driveway between
+    (``33.521.txt#L332-L336``): there a lane or drive counts only where it is
+    not :func:`straight_enough` to the court, its court counts as in Gateway,
+    and what is named is this plan's miss, not every plan's. Empty where the
+    lot is not so placed or nothing is between."""
     from flats.fit.draw import court_between
 
     if district not in READ or alley or private_road or not one_frontage(street_lines):
@@ -336,11 +375,12 @@ def barred(
     parts = list(parts)
     court = next((p for n, p in parts if n == "court" and p is not None and not p.is_empty), None)
     straight = district == EAST_CORRIDOR and straight_enough(connection(parts), court, street_lines)
+    beside = _beside_lines(district, street_lines)
     out: list[str] = []
     for name, part in parts:
         if part is None or part.is_empty:
             continue
-        if not (court_between(building, part, street_lines) or beside_between(building, part, street_lines)):
+        if not (court_between(building, part, street_lines) or beside_between(building, part, beside)):
             continue
         if straight and name != "court":
             continue
@@ -359,7 +399,8 @@ def misses(
     """What keeps the drawn vehicle areas ``parts`` (named shapely polygons:
     court, lane, drive) from being read clear of ``district``'s location
     rules, around ``building`` on ``lot_geom``; empty where they are clear.
-    ``rail`` is the MAX centrelines (:func:`max_lines` when None)."""
+    ``rail`` is the MAX centrelines (:func:`max_lines` when None; an empty
+    shape asks nothing of them)."""
     from flats.fit.draw import court_between
 
     rail = max_lines() if rail is None else rail
@@ -369,15 +410,16 @@ def misses(
     parts = list(parts)
     court = next((p for n, p in parts if n == "court" and p is not None and not p.is_empty), None)
     straight = district == EAST_CORRIDOR and straight_enough(connection(parts), court, street_lines)
+    beside = _beside_lines(district, street_lines)
     out: list[str] = []
     for name, part in parts:
         if part is None or part.is_empty:
             continue
         if street_lines and court_between(building, part, street_lines):
             out.append(f"the {name} stands between the building and a street")
-        elif street_lines and district == GATEWAY and beside_between(building, part, street_lines):
+        elif street_lines and district == GATEWAY and beside_between(building, part, beside):
             out.append(f"the {name} stands beside the building between it and a street ({STEPH_RULING})")
-        elif street_lines and district == EAST_CORRIDOR and beside_between(building, part, street_lines):
+        elif street_lines and district == EAST_CORRIDOR and beside_between(building, part, beside):
             if name == "court":
                 out.append(f"the {name} stands beside the building between it and a street ({SAME_AS_GATEWAY})")
             elif not straight:
@@ -425,4 +467,5 @@ __all__ = [
     "one_frontage",
     "outlines",
     "straight_enough",
+    "whole_frontage",
 ]

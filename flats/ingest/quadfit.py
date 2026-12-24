@@ -281,6 +281,7 @@ from flats.ingest import (
     load_rows,
     passing_plan,
     pdx_behind,
+    pdx_lane_past,
     porch,
     shared_drive,
     side_drive,
@@ -8757,8 +8758,14 @@ def plan_parking_checked(s: Screened, lot: QuadfitLot) -> Screened:
             if district == pdx_plan_parking.GATEWAY
             else pdx_plan_parking.SAME_AS_GATEWAY
         )
+        # Gateway bars every plan on one street; East Corridor leaves one.
+        rest = "so every placement is barred"
         if district == pdx_plan_parking.EAST_CORRIDOR:
             quote_of += "; a straight driveway as C.3.b grants is not counted (33.521.txt#L332-L336)"
+            rest = (
+                "so the one plan allowed is parking wholly behind the building with a straight driveway past "
+                "its side; the plan drawn is not one"
+            )
         bind = flag_plan.Bind(
             PDX_PLAN_VEHICLE_AREA,
             float(len(barred)),
@@ -8767,7 +8774,7 @@ def plan_parking_checked(s: Screened, lot: QuadfitLot) -> Screened:
             source=(
                 f"{name_of}: vehicle areas are not allowed between the building and the street "
                 f"({quote_of}), a drive or lane past the building's side read as between (Steph, rulings.yaml "
-                f"{ruled}); one street frontage, no alley, no private road, so every placement is barred: "
+                f"{ruled}); one street frontage, no alley, no private road, {rest}: "
                 f"{'; '.join(dict.fromkeys(barred))}"
             ),
         )
@@ -13928,9 +13935,10 @@ def _screen_lot_once(
             step_deg=step_deg, roads=roads,
         )
         # Only on the second screen of a Gateway or East Corridor plan YELLOW
-        # on where its parking stands (FOLLOWUPS 312).
+        # on where its parking stands (FOLLOWUPS 312), or RED on it on East
+        # Corridor's one street (383).
         won = pdx_behind.checked(
-            won, lot, terrain, rules=rules, policy=policy, relief=relief,
+            won, lot, fitter, terrain, reads=_LANE_PAST, rules=rules, policy=policy, relief=relief,
             step_deg=step_deg, roads=roads,
         )
         # The drive lane kept off the lot lines that are not streets
@@ -19640,6 +19648,14 @@ def _cap_streets(s: Screened) -> tuple[cap_layouts.Street, ...]:
             share_pct=share if capped else None, run_ft=run if capped else None,
         ))
     return tuple(out)
+
+
+#: What the search on East Corridor's one street reads a drawing with
+#: (FOLLOWUPS 383).
+_LANE_PAST = pdx_lane_past.Reads(
+    streets=_cap_streets, front_lines=_street_lines, doors_turned=drawn_door_turned, court_barred=court_in_front_yard,
+    faces_clear=_frontage_clear, paves_clear=_paving_clear, drives=_front_drives, steps=cap_inputs,
+)
 
 
 def cap_layout_placed(
