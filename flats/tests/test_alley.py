@@ -636,11 +636,12 @@ def test_the_portland_side_alley_ruling_quotes_lines_that_say_what_it_says() -> 
     name it at all."""
     # 2026-11-10 (a): line pins re-pointed onto the 11/1/26 reprint (RICAP 11,
     # FOLLOWUPS 165); same words, new lines (defs L766/L767/L1375 -> L780/L781/
-    # L1390, 33.130 L552 -> L527).
+    # L1390, 33.130 L552 -> L527). 2026-12-23: defs L783/L784/L1393 on the
+    # 12/11/26 reprint (Ord. 192250); 33.130 unmoved.
     defs = _portland_doc("33.910.definitions.txt")
-    assert "Street lot line does" in defs[779]
-    assert "not include lot lines that abut an alley" in defs[780]
-    assert "street does not include alleys" in defs[1389]
+    assert "Street lot line does" in defs[782]
+    assert "not include lot lines that abut an alley" in defs[783]
+    assert "street does not include alleys" in defs[1392]
     c130 = _portland_doc("33.130.txt")
     assert "alley from" in c130[526] and "residential zone" in c130[526]
     assert sum("alley" in ln.lower() for ln in c130) == 2
