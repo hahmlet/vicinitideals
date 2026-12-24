@@ -123,6 +123,9 @@
   {% if (church or hold) and not church_read %}
   <div class="alert alert-muted" id="church-not-read">Church land has not been read for this copy of the county, so no lot is tagged and none is on hold.</div>
   {% endif %}
+  {% if list_state == "failed" and not too_slow %}
+  <div class="alert alert-warning" id="lots-failed">Something went wrong while reading the lots. Some lots may still match. Try again in a minute.</div>
+  {% endif %}
   {% if too_slow %}
   <div class="alert alert-warning" id="lots-too-slow">This view took too long to work out. Narrow it with a city, a zone or a colour and try again.</div>
   {% endif %}
@@ -130,7 +133,7 @@
   <div id="lot-counts" class="toolbar" style="gap:18px;flex-wrap:wrap;align-items:baseline">
     <div>
       <span class="muted">Lots</span>
-      <strong>{{ "{:,}".format(counts.lots) }}</strong>
+      <strong>{% if list_state == "read" %}{{ "{:,}".format(counts.lots) }}{% elif list_state == "failed" %}could not be counted{% else %}—{% endif %}</strong>
     </div>
     <div>
       <span class="muted">Verdict today</span>
@@ -145,7 +148,7 @@
       {% for c in colours %}
         <a class="btn btn-sm {% if colour == c %}btn-primary{% else %}btn-secondary{% endif %}"
            href="/flats/lots?{{ base_query }}&colour={{ c }}" title="{{ colour_words[c] }}">
-          {{ c }} {{ "{:,}".format(counts.if_signed.get(c, 0)) }}
+          {{ c }}{% if list_state == "read" %} {{ "{:,}".format(counts.if_signed.get(c, 0)) }}{% endif %}
         </a>
       {% endfor %}
     </div>
@@ -204,7 +207,13 @@
           </td>
         </tr>
         {% else %}
+        {% if list_state == "read" %}
         <tr><td colspan="10" class="muted">No lots match.</td></tr>
+        {% elif list_state == "failed" %}
+        <tr><td colspan="10" id="lots-not-loaded"><strong>The list could not be loaded.</strong> Some lots may match. Please try again.</td></tr>
+        {% else %}
+        <tr><td colspan="10" class="muted" id="lots-not-asked">The list was not loaded here. Press Show to see the lots.</td></tr>
+        {% endif %}
         {% endfor %}
       </tbody>
     </table>

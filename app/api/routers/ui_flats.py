@@ -40,6 +40,7 @@ Routes: /flats, /flats/plans, /flats/plans/{design}, /flats/review/{layer},
 from __future__ import annotations
 
 import json
+import logging
 import math
 import re
 from datetime import date, datetime, timezone
@@ -148,6 +149,8 @@ from flats.rules.resolver import RuleSet
 from flats.rules.resource_overlays import AREAS as RESOURCE_PERMITS
 from flats.score import flags as flag_plan
 from flats.score.paper import paper_fit
+
+logger = logging.getLogger(__name__)
 
 router = APIRouter(include_in_schema=False)
 
@@ -2963,7 +2966,7 @@ _REASON_WORDS = {
     "CLOSER_LOOK_STEEP_COARSE": "closer look: the coarse elevation map shows ground too steep to build on where the building and its parking would go — the lot was screened as though it were buildable until the detailed lidar map or a survey checks it",
     "CLOSER_LOOK_ROOF_BOOK": "closer look: the city holds new homes here to the styles of a design book we have not read (the Villebois Architectural Pattern Book in Wilsonville), so we do not know whether a flat roof is allowed -- get the book and check its roof forms",
     "CLOSER_LOOK_ROOF_ELEMENTS": "closer look: the city wants the street face to show three roof design features from its list (Tualatin), half of which need a sloped roof, and this building's flat roof reaches three only with deep eaves, an overhang and roof sections at different heights, none of them in the design yet -- a design change to confirm with the architect",
-    "CLOSER_LOOK_ENTRANCE_SIDE": "closer look: fits only with doors facing the side — the code wants the front doors to face the street, and the building fits only turned sideways with its doors toward a side yard; it needs a street-facing door on the end home (a design change)",
+    "CLOSER_LOOK_ENTRANCE_SIDE": "closer look: fits only with doors facing the side — the code wants the front doors to face the street, and the building fits, or has room for its front steps, only turned sideways with its doors toward a side yard; it needs a street-facing door on the end home (a design change)",
     "CLOSER_LOOK_DRIVEWAY_SIDEWALK": "closer look: the driveway sits between the code's two distances from a neighbour's lot line (Beaverton 3 or 6 ft; Gladstone 8 or 11 ft, the curb cut's 5 ft plus its 3 or 6 ft wing); which one applies depends on the street's sidewalk type, which we do not hold, so it is only clear at the smaller",
     "CLOSER_LOOK_ALLEY_STREET": "closer look: the city's code may count an alley as a street (Milwaukie, Happy Valley, Wood Village, King City), so the alley beside this lot may make it a through lot or a corner-like lot, with bigger yards, and may bar parking between the building and the alley",
     "CLOSER_LOOK_SINGLE_HOUSE_SETBACKS": "closer look: Troutdale may also hold a fourplex to the single-house front and rear yards, which are deeper than the fourplex table's; the plan fits at the fourplex yards but not at the single-house ones (in the Town Center's MDR, the single-house 20 ft of street frontage against the fourplex 16), so the lot stays yellow until that reading is settled (Steph 2026-11-30)",
@@ -4705,6 +4708,7 @@ async def flats_lots(
         "refresh": await _refresh(session),
         "counts": {"verdict": {}, "if_signed": {}, "lots": 0},
         "lots": [],
+        "list_state": "read",
         "zones": [],
         "pages": 0,
     }
@@ -4787,10 +4791,19 @@ async def flats_lots(
             )
             await _tag_rows(session, ctx["lots"], chosen.snapshot_id, church_read=church_read)
     except DBAPIError as exc:
-        if not _timed_out(exc):
-            raise
-        ctx["too_slow"] = True
-    ctx["zones"] = await _zones_in(session, jurisdiction, chosen.snapshot_id)
+        # A list that was not read is never shown as an empty one, and half an
+        # answer (counts, no rows) is not shown at all (FOLLOWUPS 511).
+        ctx["list_state"] = "failed"
+        ctx["too_slow"] = _timed_out(exc)
+        ctx.update(counts={"verdict": {}, "if_signed": {}, "lots": 0}, lots=[], shown=0, pages=0)
+        if not ctx["too_slow"]:
+            logger.exception("the Lots list could not be read (run %s)", chosen.id)
+    try:
+        async with session.begin_nested():
+            ctx["zones"] = await _zones_in(session, jurisdiction, chosen.snapshot_id)
+    except DBAPIError:
+        # The zone box falls back to free text; the list above still stands.
+        logger.exception("the zone choices could not be read (run %s)", chosen.id)
     return templates.TemplateResponse(request, "flats_lots.html", ctx)
 
 
@@ -5269,6 +5282,8 @@ async def flats_lot(
             "refresh": refresh,
             "counts": {"verdict": {}, "if_signed": {}, "lots": 0},
             "lots": [],
+            # Only the one lot was looked for; the list itself was never read.
+            "list_state": "not_asked",
             "zones": [],
             "pages": 0,
             "missing": f"{county} {tlid}",

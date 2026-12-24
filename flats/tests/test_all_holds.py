@@ -85,7 +85,7 @@ def test_two_or_more_readings_of_the_spot_are_searched(corpus, policies) -> None
     assert all_holds.may_clear(both, both.lot, _by())
     assert not all_holds.may_clear(s, s.lot, _by())  # GREEN
     # One alone only where this search tries what its own does not.
-    for code in (quadfit.DRIVE_SPOT, "SLOPE-GRADE", "MEASURE-FIRE-ROUTE"):
+    for code in ("SLOPE-GRADE", "MEASURE-FIRE-ROUTE", "MEASURE-WALL-OPENINGS"):
         one = _held(s, code)
         assert not all_holds.may_clear(one, one.lot, _by())
     for code in all_holds.ONE_HELD:

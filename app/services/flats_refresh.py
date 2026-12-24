@@ -1235,7 +1235,8 @@ async def prune_runs(session: AsyncSession, *, keep: int = 3) -> list[dict[str, 
     re-screen was promoted past it) and is pruned with them. A pruned run is
     marked ``retired`` so the Lots pages stop listing it; the run row, its
     notes and the drift reports stored on its copy stay. A retired copy
-    whose only runs are pruned is pruned whole by :func:`prune`.
+    whose only runs are pruned is pruned whole by :func:`prune`. Its "Works
+    as" rows go after the commit, by :func:`clear_works_as`.
     """
     if keep < 1:
         raise PromotionError("keep at least the run in use (--keep 1 or more)")
@@ -1264,3 +1265,60 @@ async def prune_runs(session: AsyncSession, *, keep: int = 3) -> list[dict[str, 
         pruned.append({"run_id": run.id, "snapshot_id": run.snapshot_id, "results": int(gone.rowcount or 0)})
     await session.flush()
     return pruned
+
+
+#: A run whose "Works as" rows may go: retired, and its results already
+#: dropped. A complete, candidate or running run never matches.
+_DROPPED_RUN = (
+    "r.status = 'retired' AND NOT EXISTS (SELECT 1 FROM flats.lot_results x WHERE x.run_id = r.id)"
+)
+
+
+async def works_as_leftovers(session: AsyncSession) -> list[dict[str, int]]:
+    """The dropped runs that still hold ``flats.lot_works_as`` rows, and how many; reads only."""
+    found = await session.execute(
+        text(
+            "SELECT r.id, (SELECT count(*) FROM flats.lot_works_as w WHERE w.run_id = r.id) "
+            f"FROM flats.runs r WHERE {_DROPPED_RUN} "
+            "AND EXISTS (SELECT 1 FROM flats.lot_works_as w WHERE w.run_id = r.id) ORDER BY r.id"
+        )
+    )
+    return [{"run_id": run_id, "rows": int(rows)} for run_id, rows in found.all()]
+
+
+async def clear_works_as(session: AsyncSession, run_id: int, *, batch: int = 50_000) -> int:
+    """Delete a dropped run's "Works as" rows about ``batch`` at a time; COMMITS after each.
+
+    The table kept every dropped run's rows, 3 GB by run 154 (FOLLOWUPS 511).
+    Short transactions, so the Lots pages never wait on it, and a stopped
+    clean-up is picked up where it left off. Every batch checks again that
+    the run is a dropped one, so a kept or live run loses nothing even if
+    named here.
+    """
+    if batch < 1:
+        raise ValueError("batch must be 1 or more")
+    gone, after = 0, -1
+    while True:
+        # Walked in lot order along the primary key, so a batch never re-reads
+        # the rows the batches before it deleted.
+        last = (
+            await session.execute(
+                text(
+                    "SELECT max(lot_id) FROM (SELECT lot_id FROM flats.lot_works_as "
+                    "WHERE run_id = :run AND lot_id > :after ORDER BY lot_id LIMIT :n) b"
+                ),
+                {"run": run_id, "after": after, "n": batch},
+            )
+        ).scalar_one()
+        if last is None:
+            return gone
+        done = await session.execute(
+            text(
+                "DELETE FROM flats.lot_works_as WHERE run_id = :run AND lot_id > :after AND lot_id <= :last "
+                f"AND EXISTS (SELECT 1 FROM flats.runs r WHERE r.id = :run AND {_DROPPED_RUN})"
+            ),
+            {"run": run_id, "after": after, "last": last},
+        )
+        await session.commit()
+        gone += int(done.rowcount or 0)
+        after = last

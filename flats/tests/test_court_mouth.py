@@ -86,6 +86,19 @@ def test_a_drive_widened_to_the_aisle_lets_the_car_use_a_stall_the_straight_one_
     assert usable(dm.mouth(court, Drive(12.0, 7.5, 10.0)), 0)
 
 
+def test_a_stall_along_the_aisle_is_parked_in_along_it(monkeypatch) -> None:
+    """No car stands nose in in a stall 9 ft deep: asked that way, every
+    parallel court came back unusable."""
+    asked: list[str] = []
+    monkeypatch.setattr(dm.parallel, "usable", lambda court, i: asked.append("along") or True)
+    monkeypatch.setattr(dm.turning, "usable", lambda court, i: asked.append("nose in") or True)
+    assert dm.every_stall((4, 26.0, 9.0, 22.0, 0.0), Drive(12.0, 5.0, 10.0))
+    assert set(asked) == {"along"}
+    asked.clear()
+    assert dm.every_stall((4, 9.0, 18.0, 27.0, 0.0), Drive(12.0, 7.5, 10.0))
+    assert set(asked) == {"nose in"}
+
+
 def test_only_a_place_that_was_asked_about_and_passed_is_held(ledger) -> None:
     key = (4, 9.0, 18.0, 27.0, 0.0)
     ledger((key, [(Drive(12, 7.5, 10), True), (Drive(12, 0, 0), False), (Drive(12, 11.25, 0), True)]))

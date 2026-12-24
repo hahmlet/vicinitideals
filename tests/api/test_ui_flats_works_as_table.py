@@ -4,14 +4,19 @@ answers from the JSON."""
 
 from __future__ import annotations
 
+import re
+
 import pytest
+from httpx import AsyncClient
 from sqlalchemy import select, text
+from sqlalchemy.exc import DBAPIError
 from sqlalchemy.ext.asyncio import AsyncSession
 
+from app.api.routers import ui_flats
 from app.api.routers.ui_flats import _FORM_CHOICES, _works_as
 from app.models.flats import FlatsLot, FlatsLotResult, FlatsLotWorksAs
 from flats.ingest.lot_works_as import DELETE_SQL, FILL_SQL
-from tests.api.test_ui_flats_lots import DESIGNS, _box, _checks, _seed
+from tests.api.test_ui_flats_lots import DESIGNS, _box, _checks, _login, _seed
 
 pytestmark = pytest.mark.asyncio
 
@@ -90,3 +95,69 @@ async def test_a_run_with_no_table_rows_still_answers_from_the_json(session: Asy
     await session.commit()
     assert (await session.execute(select(FlatsLotWorksAs))).first() is None
     assert await _lots(session, run.id, None, "both", stored=False) == {lot_id}
+
+
+def _counts_shown(html: str) -> str:
+    block = "<" + html.split('id="lot-counts"', 1)[1].split('<table', 1)[0]
+    return re.sub(r"\s+", " ", re.sub(r"<[^>]*>", " ", block))
+
+
+@pytest.mark.parametrize("where", ["_lot_counts", "_lot_rows"])
+@pytest.mark.parametrize("why", ["timeout", "error"])
+async def test_a_list_that_could_not_be_read_never_says_no_lots_match(
+    client: AsyncClient, session: AsyncSession, monkeypatch: pytest.MonkeyPatch, where: str, why: str
+):
+    """FOLLOWUPS 511: for 15 minutes after run 154 went live the "Works as"
+    filter timed out and the page said "No lots match", which was untrue."""
+    await _login(client, session)
+    await _seed(session)
+
+    async def fails(session: AsyncSession, *args, **kwargs):
+        if why == "timeout":  # a real one: Postgres stops the statement
+            await session.execute(text("SET LOCAL statement_timeout = 50"))
+            await session.execute(text("SELECT pg_sleep(5)"))
+        await session.execute(text("SELECT 1 / 0"))
+
+    monkeypatch.setattr(ui_flats, where, fails)
+    page = await client.get("/flats/lots?form=townhomes&jurisdiction=or/multnomah/portland")
+
+    assert page.status_code == 200
+    assert "no lots match" not in page.text.lower()  # the live tests skip on these words, any case
+    assert "The list could not be loaded." in page.text and "try again" in page.text
+    assert ("took too long" in page.text) is (why == "timeout")
+    assert ('id="lots-failed"' in page.text) is (why == "error")
+    counts = _counts_shown(page.text)
+    assert "could not be counted" in counts and not re.search(r"\d", counts)
+    assert "Showing" not in page.text
+
+
+async def test_a_list_that_was_read_and_is_empty_still_says_no_lots_match(client: AsyncClient, session: AsyncSession):
+    await _login(client, session)
+    await _seed(session)
+    page = await client.get("/flats/lots?q=NOWHERE-AT-ALL")
+    assert "No lots match." in page.text and "could not be" not in page.text
+    assert "Lots 0" in _counts_shown(page.text)
+
+
+async def test_the_no_such_lot_page_does_not_claim_the_list_is_empty(client: AsyncClient, session: AsyncSession):
+    await _login(client, session)
+    await _seed(session)
+    page = await client.get("/flats/lots/multnomah/NOPE")
+    assert page.status_code == 404 and "No lot called" in page.text
+    assert "No lots match" not in page.text and 'id="lots-not-asked"' in page.text
+    assert not re.search(r"\d", _counts_shown(page.text))
+
+
+async def test_failed_zone_choices_leave_the_list_standing(
+    client: AsyncClient, session: AsyncSession, monkeypatch: pytest.MonkeyPatch
+):
+    await _login(client, session)
+    await _seed(session)
+
+    async def fails(*args, **kwargs):
+        raise DBAPIError("select 1", {}, Exception("canceling statement due to statement timeout"))
+
+    monkeypatch.setattr(ui_flats, "_zones_in", fails)
+    page = await client.get("/flats/lots?jurisdiction=or/multnomah/portland")
+    assert page.status_code == 200
+    assert "could not be" not in page.text and "Showing 1" in page.text

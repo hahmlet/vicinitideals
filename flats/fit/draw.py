@@ -1994,10 +1994,16 @@ def draw(
     l_cells: tuple[int, int] | None = None
     l_len = 0.0
     if l_ft > 0:
-        if beside_band_ft > 0 or court_depth_ft <= 0 or side_drive:
+        if beside_band_ft > 0 or court_depth_ft <= 0 or (side_drive and stretch is not None):
             return None
         if lane_ft <= 0 and stretch is None:
-            return None
+            if not side_drive:
+                return None
+            # Fed off a side street (FOLLOWUPS 376): the strip is the building
+            # alone, no lane or beside court to keep its flank's steps off, so
+            # the court stands flush with one end of the building.
+            fit = replace(fit, across_ft=across_b)
+            w_cells = cells_for(across_b, res)
         c_d = cells_for(court_beyond_ft, res) if court_beyond_ft > 1e-9 else 0
         l_cells = (c_d, cells_for(l_ft, res))
         need = cells_for(deep_b, res)

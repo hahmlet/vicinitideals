@@ -27,7 +27,7 @@ Usage (inside the api container):
     python scripts/flats_promote.py rollback --by "Steph" --reason "..." [--dry-run]
     python scripts/flats_promote.py rollback --run 12 --by "Steph" --reason "..." [--dry-run]
     python scripts/flats_promote.py prune [--keep 1] [--dry-run]
-    python scripts/flats_promote.py prune-runs [--keep 3] [--dry-run]
+    python scripts/flats_promote.py prune-runs [--keep 3] [--write]
 
 ``drift`` stores its report on the candidate's snapshot (``report.drift``)
 and prints it; ``promote`` refuses a standing gate unless ``--override``
@@ -35,7 +35,9 @@ says why; ``rollback`` puts the previous copy back in use; ``prune`` drops
 the lot rows of retired copies older than the ``--keep`` most recent, so the
 database holds the copy in use, the one before it, and any candidates;
 ``prune-runs`` drops the results of every complete run but the ``--keep``
-newest (Steph, 2026-10-01: keep the last 3) and retires them.
+newest (Steph, 2026-10-01: keep the last 3) and retires them, then clears the
+"Works as" lookup rows of every dropped run, earlier ones included, in batches.
+``prune-runs`` is a dry run unless ``--write`` is given.
 
 A re-screen of the copy in use (the rules or the screen changed, the ground
 did not) is a candidate RUN on the current copy, not a candidate copy:
@@ -65,6 +67,7 @@ from app.services.flats_refresh import (  # noqa: E402
     PromotionBlocked,
     PromotionError,
     candidate_run,
+    clear_works_as,
     drift,
     drift_markdown,
     gate,
@@ -74,6 +77,7 @@ from app.services.flats_refresh import (  # noqa: E402
     prune_runs,
     rollback,
     rollback_run,
+    works_as_leftovers,
 )
 
 
@@ -275,13 +279,22 @@ async def _prune_runs(session: AsyncSession, args: argparse.Namespace) -> int:
         print("nothing to prune")
     for row in pruned:
         print(f"run {row['run_id']} (snapshot {row['snapshot_id']}): {row['results']:,} results dropped, retired")
-    if args.dry_run:
+    # Read with the runs above already retired, so a dry run counts theirs too.
+    leftovers = await works_as_leftovers(session)
+    for row in leftovers:
+        print(f"run {row['run_id']}: {row['rows']:,} 'Works as' rows of a dropped run to clear")
+    if not args.write:
         await session.rollback()
-        print("dry run, rolled back")
-    else:
-        await session.commit()
-        if pruned:
-            print("run VACUUM (FULL, ANALYZE) flats.lot_results; to give the space back")
+        print("DRY RUN, rolled back: nothing was deleted. Add --write to do it.")
+        return 0
+    await session.commit()
+    for row in leftovers:
+        cleared = await clear_works_as(session, row["run_id"])
+        print(f"run {row['run_id']}: {cleared:,} 'Works as' rows cleared")
+    if pruned:
+        print("run VACUUM (FULL, ANALYZE) flats.lot_results; to give the space back")
+    if leftovers:
+        print("run VACUUM (ANALYZE) flats.lot_works_as; so the space is used again")
     return 0
 
 
@@ -319,7 +332,9 @@ async def main(argv: list[str] | None = None) -> int:
 
     pr_runs = sub.add_parser("prune-runs", help="drop the results of every complete run but the newest --keep")
     pr_runs.add_argument("--keep", type=int, default=3, help="complete runs to keep whole (default 3, Steph 2026-10-01)")
-    pr_runs.add_argument("--dry-run", action="store_true")
+    how = pr_runs.add_mutually_exclusive_group()
+    how.add_argument("--write", action="store_true", help="do it (default is a dry run)")
+    how.add_argument("--dry-run", action="store_true", help="the default: say what would go, delete nothing")
 
     args = parser.parse_args(argv)
     engine = create_async_engine(args.db_url, echo=False, future=True)
