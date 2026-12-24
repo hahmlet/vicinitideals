@@ -1412,7 +1412,7 @@ types:
     approved_on: null
     raised_from: [CLOSER_LOOK_ENTRANCE_SIDE]
   ENTRANCE-STREET:
-    description: "The front doors must face the street the code names (the address street, the busiest street or a mapped access street), and this lot has more than one street"
+    description: "The front doors must face the street the code names (the address street, the busiest street, the transit street or a mapped access street), and this lot has more than one street"
     kind: categorical
     risk: possible
     severity: 6
@@ -1420,7 +1420,7 @@ types:
     resolution: per_lot_review
     scope: per_lot
     key: [lot, design]
-    path: "Check which street the code names for this lot (its address, foot traffic or the access-street map) and that the building faces it (FOLLOWUPS 153)"
+    path: "Check which street the code names for this lot (its address, foot traffic, the city's transit street map or the access-street map) and that the building faces it (FOLLOWUPS 153)"
     priority: later
     status: pending
     approved_by: null
