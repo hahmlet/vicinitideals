@@ -31,7 +31,8 @@ from typing import Any, NamedTuple
 
 import shapely
 
-from flats.fit.turning import END_RUN_FT, REAR_OVERHANG_FT, Court, Pose, usable
+from flats.fit import parallel, turning
+from flats.fit.turning import END_RUN_FT, REAR_OVERHANG_FT, Court, Pose
 
 LEDGER = Path(__file__).resolve().parents[1] / "config" / "court_drive_mouth.json"
 
@@ -85,9 +86,11 @@ def mouth(court: Court, drive: Drive) -> Court:
 
 def every_stall(key: Key, drive: Drive) -> bool:
     """Whether a car can use every stall of the court off ``drive``: the
-    first and the last asked about before the rest."""
+    first and the last asked about before the rest. A stall along the aisle
+    is parked in along it (:mod:`flats.fit.parallel`)."""
     stalls, wide, deep, aisle, dead = key
     court = mouth(Court(int(stalls), wide, deep, aisle, 0.0, 0.0, extra_ft=dead), drive)
+    usable = parallel.usable if parallel.is_parallel(wide, deep) else turning.usable
     last = int(stalls) - 1
     return all(usable(court, i) for i in dict.fromkeys((0, last, *range(1, last))))
 
