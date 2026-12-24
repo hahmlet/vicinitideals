@@ -11149,11 +11149,7 @@ def _worse(first: Screened, second: Screened) -> Screened:
     kept: the other reading is shown, held YELLOW with ACCESS-LIMITED-WAY
     naming the miss (:func:`_line_held`; Steph 2026-11-27). RED on both
     stays RED.
-
-    So on a lot behind another owner's strip (:func:`_strip_worse`).
     """
-    if any(getattr(getattr(s, "lot", None), "strip_reading", "") for s in (first, second)):
-        return _strip_worse(first, second)
     if second.envelope is not None and second.envelope.source == "quadfit":
         return dataclasses.replace(
             first,
@@ -11184,8 +11180,8 @@ def _worse(first: Screened, second: Screened) -> Screened:
 
 
 def _strip_worse(first: Screened, second: Screened) -> Screened:
-    """The worse of a lot's readings with another owner's strip closed and
-    open (:mod:`flats.ingest.strip_lines`), in that order. A tie of colours
+    """The worse of a lot's two finished answers, another owner's strip closed
+    and open (:func:`flats.ingest.strip_lines.screened`), in that order. A tie of colours
     keeps ``first``, so a GREEN shows the plan whose drive the strip does not
     stop. RED on one alone is the other's plan, held YELLOW. s5o cut its
     envelope with the strip open: a fit on it never read the lot closed, and
@@ -21658,7 +21654,10 @@ def _work_chunk(rows: list[dict[str, Any]]) -> list[dict[str, Any]]:
         # (FOLLOWUPS 371), then one held on its drawn doors is read once more
         # (FOLLOWUPS 367).
         settled = functools.partial(moved_plan.settled, screen=run)
-        for s in far_doors.screened(lot, _WORKER["designs"], settled):
+        whole = functools.partial(far_doors.screened, run=settled)
+        # A lot behind another owner's strip is all of that twice, the strip
+        # closed and as street, the worse kept (FOLLOWUPS 331).
+        for s in strip_lines.screened(lot, _WORKER["designs"], whole, _strip_worse):
             out.append(row_for(s))
     return out
 

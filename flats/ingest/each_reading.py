@@ -19,8 +19,6 @@ OTHER reading as the lot's only one:
 
 * ``drive`` -- the lot with and without a doubtful private drive's line
   (:attr:`flats.ingest.quadfit.QuadfitLot.second`, the worse kept);
-* ``strip`` -- the lot with a line behind another owner's strip a street line
-  and not one (:mod:`flats.ingest.strip_lines`), the same way;
 * ``line`` -- the front, far-end and rear-line readings the worse of which is
   kept, on the front the answer stands on where the owner names it (a through
   lot's end the owner picks is no doubt, and its other end is not asked);
@@ -45,7 +43,7 @@ drive and every check worked again): the building stands there wherever that
 reading lets it, and somewhere else only on a plan that passes all the same.
 One passing plan a reading is enough (Steph 2026-11-03, rulings.yaml
 2026-11-03-green-plan-beats-yellow-preferred). Any other takes the GREEN with
-it. Its own answer is shown where that is YELLOW (``drive``, ``strip``, ``line``,
+it. Its own answer is shown where that is YELLOW (``drive``, ``line``,
 ``access``, ``depth``). RED on that reading alone is not the lot's: the plan
 that passes is kept, YELLOW for the reading nobody settled
 (:mod:`flats.ingest.held_plan`, FOLLOWUPS 329). A RED only the unclassed
@@ -72,7 +70,7 @@ from typing import Any, NamedTuple
 from flats.designs.model import StairRoom
 from flats.fit.rectangle import only_orientation
 from flats.ingest import foundation_cap as fc
-from flats.ingest import held_plan, strip_lines
+from flats.ingest import held_plan
 from flats.score import flags as flag_plan
 
 #: The row facts' key.
@@ -82,7 +80,6 @@ KEY = "other_reading"
 #: is held with where the other reading is RED (:mod:`flats.ingest.held_plan`).
 DOUBT = {
     "drive": "whether the line of a private drive is a street is not settled",
-    "strip": strip_lines.DOUBT,
     "line": "which line is the front or the rear is not settled",
     "depth": "the lot's depth is not measured",
 }
@@ -303,8 +300,7 @@ def _one(lot: Any, design: Any, s: Any, ask: Screen) -> Any:
     for other in others:
         alt = _fails(other, design, s, ask.run)
         if alt is not None:
-            kind = "strip" if other.strip_reading else "drive"
-            return _noted(held_plan.held_over(s, alt, DOUBT[kind]), kind, alt)
+            return _noted(held_plan.held_over(s, alt, DOUBT["drive"]), "drive", alt)
     held = None
     # Never asked again on a lot held to one line reading.
     for reading in s.other_lines if lot.only_line is None else ():

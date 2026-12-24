@@ -12,14 +12,14 @@ import json
 import pandas as pd
 import pytest
 
-from flats.ingest import each_reading, held_plan
+from flats.ingest import held_plan
 from flats.ingest import foundation_cap as fc
 from flats.ingest import quadfit as qf
 from flats.ingest import strip_lines as sl
 from flats.ingest.quadfit import lot_from_row
 from flats.score.flags import Colour
 from flats.score.screen import STREET_UNCONFIRMED
-from flats.tests.test_each_reading_302 import _ask, _checked, _red, green  # noqa: F401 -- the fixture
+from flats.tests.test_each_reading_302 import _red, green  # noqa: F401 -- the fixture
 from flats.tests.test_passing_plan import _held
 from flats.tests.test_quadfit_bridge import row
 
@@ -165,7 +165,7 @@ def _as(s, colour):
 ])
 def test_green_needs_both_and_red_needs_both(green, closed, opened, want):  # noqa: F811
     a, b = _pair(green)
-    out = qf._worse(_as(a, closed), _as(b, opened))
+    out = qf._strip_worse(_as(a, closed), _as(b, opened))
     assert out.signed.colour is Colour(want)
     if {closed, opened} in ({"green", "red"}, {"yellow", "red"}):
         (flag,) = [f for f in out.signed.flags if f.code == held_plan.UNSETTLED]
@@ -175,27 +175,39 @@ def test_green_needs_both_and_red_needs_both(green, closed, opened, want):  # no
 
 def test_a_green_shows_the_plan_the_strip_does_not_stop(green):  # noqa: F811
     a, b = _pair(green)
-    assert qf._worse(a, b).lot.strip_reading == "closed"
+    assert qf._strip_worse(a, b).lot.strip_reading == "closed"
 
 
 def test_a_fit_on_s5os_envelope_is_never_green(green):  # noqa: F811
     """s5o cut it with the strip as street: the closed reading was not fitted."""
     a, b = _pair(green)
     a = dataclasses.replace(a, envelope=dataclasses.replace(a.envelope, source="quadfit"))
-    out = qf._worse(a, b)
+    out = qf._strip_worse(a, b)
     assert out.signed.colour is Colour.yellow and STREET_UNCONFIRMED in out.signed.reasons
 
 
 @pytest.mark.parametrize("alt,want", [("green", Colour.green), ("yellow", Colour.yellow), ("red", Colour.yellow)])
-def test_a_finished_green_is_screened_the_other_way_whole(green, alt, want):  # noqa: F811
+def test_each_reading_is_a_whole_screen_of_its_own(green, alt, want):  # noqa: F811
     """1N2E36CB  -00100 was GREEN closed and YELLOW open, and nothing screened
     it open after the rules moved."""
-    lot = sl.two_readings(green.lot, dataclasses.replace(green.lot, edges=dataclasses.replace(green.lot.edges)))
-    s = dataclasses.replace(green, lot=lot, screened_on=dataclasses.replace(lot, second=None))
-    out = _checked(lot, s, _ask(lambda here, d: _as(dataclasses.replace(green, lot=here), alt)))
-    assert out.signed.colour is want
-    if want is not Colour.green:
-        assert out.foundation[each_reading.KEY]["kind"] == "strip"
+    a, b = _pair(green)
+    lot = dataclasses.replace(a.lot, second=b.lot)
+    asked = []
+
+    def screen(here, designs):
+        asked.append((here.strip_reading, here.second))
+        return [_as(b, alt) if here.strip_reading == "open" else a for _ in designs]
+
+    (out,) = sl.screened(lot, ["a design"], screen, qf._strip_worse)
+    assert asked == [("closed", None), ("open", None)] and out.signed.colour is want
+
+
+def test_a_lot_with_no_strip_is_screened_once_as_it_is(green):  # noqa: F811
+    """A private drive's second reading is the screen's own to settle."""
+    lot = dataclasses.replace(green.lot, second=green.lot)
+    asked = []
+    sl.screened(lot, ["a design"], lambda here, designs: asked.append(here) or [green], qf._strip_worse)
+    assert len(asked) == 1 and asked[0] is lot
 
 
 # --- the file ----------------------------------------------------------------------

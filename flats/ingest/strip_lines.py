@@ -20,10 +20,10 @@ No lot is turned RED on a strip alone, because the owner of a strip can let
 the lot across it, and none is turned GREEN by one, because a street line read
 as a side line sets a smaller yard. So every screen reads the lot BOTH ways: s4's
 own reading (the strip OPEN: it counts as street) rides beside the closed one
-(:data:`OPEN`, :func:`both`), and :func:`two_readings` makes it the lot's
-second reading. GREEN is GREEN on each alone
-(:func:`flats.ingest.each_reading.checked`), RED is RED on both, and any other
-lot is YELLOW (:func:`flats.ingest.quadfit._worse`). Until 2026-12-24 the two
+(:data:`OPEN`, :func:`both`), :func:`two_readings` makes it the lot's second
+reading, and :func:`screened` puts each through the whole screen as the lot's
+only one. GREEN is GREEN on each alone, RED is RED on both, and any other lot
+is YELLOW (:func:`flats.ingest.quadfit._strip_worse`). Until 2026-12-24 the two
 were compared once, in the trial that wrote the file, and later rule changes
 turned the closed reading GREEN on lots nobody had screened open
 (1N2E36CB -00100, 1N2E36DB -04200).
@@ -50,7 +50,7 @@ import hashlib
 import json
 import sys
 from pathlib import Path
-from typing import Any, Mapping, Sequence
+from typing import Any, Callable, Mapping, Sequence
 
 PATH = Path(__file__).resolve().parents[1] / "config" / "strip_lines.jsonl"
 
@@ -189,6 +189,21 @@ def two_readings(closed: Any, opened: Any) -> Any:
         return dataclasses.replace(lot, facts=dataclasses.replace(lot.facts, street_unconfirmed=True))
 
     return dataclasses.replace(held(closed), second=None if closed.second is None else held(closed.second))
+
+
+def screened(
+    lot: Any, designs: Sequence[Any], screen: Callable[[Any, Sequence[Any]], list[Any]],
+    worse: Callable[[Any, Any], Any],
+) -> list[Any]:
+    """``screen(lot, designs)``, every check and search of it; on a lot read
+    both ways, once for each reading as if it were the only one, and the
+    ``worse`` of the two (closed first), design by design. Neither reading
+    sees the other: a plan found for one is never what the other is GREEN on."""
+    if not lot.strip_reading or lot.second is None:
+        return screen(lot, designs)
+    closed = screen(dataclasses.replace(lot, second=None), designs)
+    opened = screen(lot.second, designs)
+    return [worse(a, b) for a, b in zip(closed, opened, strict=True)]
 
 
 def build(

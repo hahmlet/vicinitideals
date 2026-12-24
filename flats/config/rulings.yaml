@@ -11308,7 +11308,7 @@
     affected lots of the scan in use are read again alone
     (flats/config/strip_lines.jsonl), the county-wide s4 file unchanged. Since
     2026-12-24 every screen reads each of them both ways, the strip closed and
-    the strip as street (flats.ingest.strip_lines.two_readings): GREEN needs
+    the strip as street (flats.ingest.strip_lines.screened): GREEN needs
     GREEN on each alone, RED needs RED on both, and any other lot is YELLOW. A
     lot with no other street, or with another second reading of its own (a
     private drive, a freeway), is held YELLOW at best, its street unconfirmed.
@@ -11317,7 +11317,6 @@
     - Lot Analysis/quadfit/s4_edges.py
     - flats/ingest/strip_lines.py
     - flats/ingest/quadfit.py
-    - flats/ingest/each_reading.py
     - flats/config/strip_lines.jsonl
     - flats/config/street_strips.csv
 
