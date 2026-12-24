@@ -59,4 +59,13 @@ def read(
     return held.kept(kind, key, ask)
 
 
-__all__ = ["Itself", "read"]
+def of_plan(s: Any, kind: str, ask: Callable[[], T]) -> T:
+    """``ask()``, a reading named ``kind`` that rests on what ``s`` was
+    screened under and not on where its plan stands."""
+    held = getattr(s.lot, "searches", None)
+    if held is None:
+        return ask()
+    return held.kept(kind, tuple(held.one(getattr(s, name, None)) for name in OF_PLAN), ask)
+
+
+__all__ = ["Itself", "of_plan", "read"]

@@ -11892,7 +11892,13 @@ def _spot_holds_clear(s: Screened, lot: QuadfitLot, *, policy: SlackPolicy, reli
     if not all_holds.spot_clear(s) or lot_line_buffer.stands_in(s, lot) or not plan_clearances.stands_clear(s, lot):
         return False
     if s.facts is not None and s.rules.get("setback_front_max_ft") is not None:
-        if not _front_max_clear(_front_max_screened(s, policy=policy, relief=relief)):
+        # Screened there on the plan's own measurements and this place's.
+        one = lot.searches.one
+        if not place_read.read(
+            s, lot, "front max clear", lambda: _front_max_clear(_front_max_screened(s, policy=policy, relief=relief)),
+            one(s.facts), one(s.config), s.fit, place_read.Itself(policy), place_read.Itself(relief),
+            door_limit(s.rules, s.design), drawn_door_limit(s.rules, s.design),
+        ):
             return False
     read = drive_setback_checked(s, policy=policy, relief=relief)
     return screen_mod.DRIVE_SETBACK_CHECK not in read.signed.unchecked
@@ -16939,6 +16945,11 @@ def front_max_settled(s: Screened) -> bool:
     settles them; outside every district C.2.d, "only ... transit streets"
     (#L88): every one of one or two certain transit streets, the rest read
     CLEAR. No flag-lot exemption is written there."""
+    return place_read.of_plan(s, "front max settled", lambda: _front_max_settled(s))
+
+
+def _front_max_settled(s: Screened) -> bool:
+    """:func:`front_max_settled`, worked out."""
     from flats.geom import pdx_transit
     from flats.score.screen import TRANSIT_ELSE_ONE, TRANSIT_OR_DISTRICT_SETTLED
 
