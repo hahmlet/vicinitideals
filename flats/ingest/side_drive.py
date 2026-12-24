@@ -535,12 +535,16 @@ def mouth_drawn(s: Any, lets: Callable[[dict[str, Any]], bool]) -> Any | None:
     return dataclasses.replace(s, drawing=got) if got is not None and mouth_open(s, got) else None
 
 
-def opened(s: Any, lets: Callable[[Any], bool]) -> list[list[float]] | None:
+def opened(
+    s: Any, lets: Callable[[Any], bool], keeps: Callable[[dict[str, Any]], bool] | None = None
+) -> list[list[float]] | None:
     """The drive of a plan whose drawn lane reaches no street and whose
     court opens straight on one, proven as a moved side-street court's is
     (:func:`proved`, the lane left out of it), or None (FOLLOWUPS 355). It may
     cross the front, which the screen sent the lane to, and any street
-    ``lets`` lets it use (:func:`flats.ingest.drive_elsewhere.street_lets`)."""
+    ``lets`` lets it use (:func:`flats.ingest.drive_elsewhere.street_lets`).
+    With ``keeps``, only one a car can use every stall from whose drawing it
+    keeps, as :func:`mouth_drawn`'s."""
     if s.lot.edges is None:
         return None
     front = {(e.x1, e.y1, e.x2, e.y2) for e in s.lot.edges.edges if e.cls is EdgeClass.front}
@@ -548,7 +552,8 @@ def opened(s: Any, lets: Callable[[Any], bool]) -> list[list[float]] | None:
         line for street in _streets(s) for line in street
         if line in front or lets(LineString((line[:2], line[2:])))
     }
-    got = proved(s, {k: v for k, v in (s.drawing or {}).items() if k != "lane"}, Site(s, named))
+    plan = {k: v for k, v in (s.drawing or {}).items() if k != "lane"}
+    got = proved(s, plan, Site(s, named), None if keeps is None else lambda ring: keeps({**plan, KEY: ring}))
     return None if got is None else got[KEY]
 
 

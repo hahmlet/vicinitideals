@@ -9083,8 +9083,16 @@ def drive_drawn(s: Screened, lot: QuadfitLot) -> Screened | None:
         return s
     if not plan.get("lane") or not _ways_out(straight, plan, lot, s.fit.angle_deg, **how):
         return None
+    return _off_court_drawn(s)
+
+
+def _off_court_drawn(s: Screened, keeps: Callable[[dict[str, Any]], bool] | None = None) -> Screened | None:
+    """``s`` with a drive drawn straight off its court's end though its lane
+    points elsewhere (:func:`drive_drawn`), or None; ``keeps`` as
+    :func:`flats.ingest.side_drive.opened`'s."""
+    plan = s.drawing or {}
     by = drive_elsewhere.DriveTry(missed=drive_spot_missed, ranks=street_line_ranks)
-    ring = side_drive.opened(s, drive_elsewhere.street_lets(s, by))
+    ring = side_drive.opened(s, drive_elsewhere.street_lets(s, by), keeps)
     if ring is None or _setback_bars(s, ring):
         return None
     route = {"building": plan.get("building"), "drive": ring, OFF_COURT: True}
@@ -9127,14 +9135,16 @@ def way_in_drawn(s: Screened, lot: QuadfitLot, reads: Callable[[Screened], Scree
     # A drive to the court's end, where the car cannot use every stall off
     # the one drawn, or off any narrower than the aisle where none is: drawn
     # where it can (FOLLOWUPS 385).
-    if drawn is not None and not plan.get("lane") and not _mouth_open(drawn, lot):
+    if drawn is not None and not _mouth_open(drawn, lot):
+        redraw = functools.partial(_off_court_drawn if plan.get("lane") else side_drive.mouth_drawn, drawn)
+
         def kept(way: dict[str, Any]) -> bool:
             return _drive_ground_kept(drawn, lot, way)
 
         def passed(way: dict[str, Any]) -> bool:
             return kept(way) and _shown_green(reads(dataclasses.replace(drawn, drawing=way)))
 
-        return (reads and side_drive.mouth_drawn(drawn, passed)) or side_drive.mouth_drawn(drawn, kept) or drawn
+        return (reads and redraw(passed)) or redraw(kept) or drawn
     return drawn or s
 
 
