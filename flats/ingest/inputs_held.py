@@ -83,17 +83,17 @@ STATE_DIR = "dem_state"
 #: (``pipeline.yaml`` ``dem_dogami``; made by ``scripts/flats_fetch_state_dem.py``
 #: on 2026-12-24). Names say their ground as the federal ones do.
 TILES_STATE: Mapping[str, int] = {
-    "DOGAMI_1M_10_x52y502_OR_OLCMetro_2014.tif": 14441336,
-    "DOGAMI_1M_10_x53y503_OR_OLCMetro_2014.tif": 36822720,
-    "DOGAMI_1M_10_x53y504_OR_OLCMetro_2014.tif": 115102310,
-    "DOGAMI_1M_10_x53y505_OR_OLCMetro_2014.tif": 114783226,
-    "DOGAMI_1M_10_x54y503_OR_OLCMetro_2014.tif": 32931364,
-    "DOGAMI_1M_10_x54y504_OR_OLCMetro_2014.tif": 157804900,
-    "DOGAMI_1M_10_x54y505_OR_OLCMetro_2014.tif": 139270120,
-    "DOGAMI_1M_10_x55y503_OR_OLCMetro_2014.tif": 62372736,
-    "DOGAMI_1M_10_x55y504_OR_OLCMetro_2014.tif": 17888446,
-    "DOGAMI_1M_10_x55y505_OR_OLCMetro_2014.tif": 2008470,
-    "DOGAMI_1M_10_x56y503_OR_OLCMetro_2014.tif": 7850346,
+    "DOGAMI_1M_10_x52y502_OR_OLCMetro_2014.tif": 14_444_381,
+    "DOGAMI_1M_10_x53y503_OR_OLCMetro_2014.tif": 36_825_175,
+    "DOGAMI_1M_10_x53y504_OR_OLCMetro_2014.tif": 115_108_933,
+    "DOGAMI_1M_10_x53y505_OR_OLCMetro_2014.tif": 114_782_239,
+    "DOGAMI_1M_10_x54y503_OR_OLCMetro_2014.tif": 32_928_265,
+    "DOGAMI_1M_10_x54y504_OR_OLCMetro_2014.tif": 157_804_205,
+    "DOGAMI_1M_10_x54y505_OR_OLCMetro_2014.tif": 139_274_419,
+    "DOGAMI_1M_10_x55y503_OR_OLCMetro_2014.tif": 62_377_889,
+    "DOGAMI_1M_10_x55y504_OR_OLCMetro_2014.tif": 17_888_283,
+    "DOGAMI_1M_10_x55y505_OR_OLCMetro_2014.tif": 2_008_613,
+    "DOGAMI_1M_10_x56y503_OR_OLCMetro_2014.tif": 7_849_919,
 }
 #: The tiles' projection, metres.
 TILES_EPSG = 26910

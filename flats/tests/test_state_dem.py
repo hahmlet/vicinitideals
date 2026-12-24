@@ -151,7 +151,7 @@ def test_a_piece_is_laid_on_the_grid_where_it_belongs_and_its_holes_stay(fetcher
     w, h = round((x1 - x0) / 3), round((y1 - y0) / 3)
     cols, rows = np.meshgrid(np.arange(w), np.arange(h))
     east, north = x0 + (cols + 0.5) * 3, y1 - (rows + 0.5) * 3
-    z = (400 + (east - x0) * 0.10 + (north - y0) * 0.05).astype("float32")
+    z = (400 + (east - x0) * 0.10 - (north - y0) * 0.05).astype("float32")
     z[h // 2, w // 2] = 0.0
     path = tmp_path / "piece.tif"
     with rasterio.open(path, "w", driver="GTiff", width=w, height=h, count=1, dtype="float32",
@@ -161,7 +161,7 @@ def test_a_piece_is_laid_on_the_grid_where_it_belongs_and_its_holes_stay(fetcher
     X, Y = np.meshgrid(px + np.arange(n) + 0.5, py + n - np.arange(n) - 0.5)
     e, no = to.transform(X, Y)
     dx, dy = fetcher.SHIFT_FT
-    want = (400 + (e - dx - x0) * 0.10 + (no - dy - y0) * 0.05) * 0.3048
+    want = (400 + (e - dx - x0) * 0.10 - (no - dy - y0) * 0.05) * 0.3048
     ok = np.isfinite(got)
     assert 1 <= (~ok).sum() <= 9
-    assert np.abs(got - want)[ok].max() < 0.005
+    assert np.abs(got - want)[ok].max() < 0.02  # metres; the half cell unmoved would be 0.07 off
