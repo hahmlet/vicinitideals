@@ -46,52 +46,61 @@
  "streets": [
   {
    "name": "B ST",
+   "centreline": "B",
    "mph": 40,
    "read": "J7785",
    "note": "25, 35 and 40 mph from Pacific Avenue to OR 47; the highest of them, on the whole street"
   },
   {
    "name": "SUNSET DR",
+   "centreline": "SUNSET",
    "mph": 35,
    "read": "J7787",
    "note": "25 mph south of 23rd Place, 35 mph north; the higher, on the whole street"
   },
   {
    "name": "UNIVERSITY AVE",
+   "centreline": "UNIVERSITY",
    "mph": 25,
    "read": "J7787",
    "note": "25 mph, College Way to Sunset Drive"
   },
   {
    "name": "19TH AVE",
+   "centreline": "19TH",
    "mph": 35,
    "read": "J7786",
    "note": "25, 30 and 35 mph on the one-way couplet, 25 on the figure east of it; the highest, on the whole street"
   },
   {
    "name": "OAK ST",
+   "centreline": "OAK",
    "mph": 35,
    "read": "14128",
    "note": "35 mph, OR 47 to 0.11 mile north of 22nd Avenue, 25 on the figure south of it; the higher, on the whole street"
   },
   {
    "name": "NICHOLS LN",
+   "centreline": "NICHOLS",
    "mph": 25,
    "read": "J8665",
    "note": "25 mph, B Street to 200 ft east of Limpus Lane; 25 on the figure west of it"
   },
   {
    "name": "26TH AVE",
+   "centreline": "26TH",
    "mph": 25,
    "read": "TSP Figure 3-8"
   },
   {
    "name": "HAWTHORNE ST",
+   "centreline": "HAWTHORNE",
    "mph": 25,
    "read": "TSP Figure 3-8"
   },
   {
    "name": "MAIN ST",
+   "centreline": "MAIN",
    "mph": 25,
    "read": "TSP Figure 3-8",
    "note": "south of Bonnie Lane, the stretch the figure colours",
@@ -104,6 +113,7 @@
   },
   {
    "name": "ELM ST",
+   "centreline": "ELM",
    "mph": 25,
    "read": "TSP Figure 3-8",
    "note": "south of 26th Avenue, the stretch the figure colours",
@@ -116,6 +126,7 @@
   },
   {
    "name": "WILLAMINA AVE",
+   "centreline": "WILLAMINA",
    "mph": 25,
    "read": "TSP Figure 3-8",
    "note": "west of Sunset Drive, the stretch the figure colours",
@@ -128,6 +139,7 @@
   },
   {
    "name": "22ND AVE",
+   "centreline": "22ND",
    "mph": 25,
    "read": "TSP Figure 3-8",
    "note": "west of Oak Street, the stretch the figure colours",
@@ -140,6 +152,7 @@
   },
   {
    "name": "23RD AVE",
+   "centreline": "23RD",
    "mph": 25,
    "read": "TSP Figure 3-8",
    "note": "west of Hawthorne Street, the stretch the figure colours",
@@ -152,28 +165,28 @@
   },
   {
    "name": "LAUREL ST",
+   "centreline": "LAUREL",
    "mph": 25,
    "read": "TSP Figure 3-8"
   },
   {
    "name": "MAPLE ST",
+   "centreline": "MAPLE",
    "mph": 25,
    "read": "TSP Figure 3-8"
   },
   {
    "name": "GALES WAY",
+   "centreline": "GALES",
    "mph": 25,
    "read": "TSP Figure 3-8"
   },
   {
    "name": "CEDAR ST",
-   "mph": 25,
-   "read": "TSP Figure 3-8"
-  },
-  {
-   "name": "MOUNTAIN VIEW LN",
+   "centreline": "CEDAR",
    "mph": 25,
    "read": "TSP Figure 3-8"
   }
- ]
+ ],
+ "centreline": "The name Metro's street file gives the same street, which leaves the street type off: read only on a collector, and no two of the city's collectors share one (Mountain View Drive and Lane do, and neither is listed)."
 }

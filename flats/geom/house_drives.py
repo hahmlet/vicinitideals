@@ -161,7 +161,7 @@ def parse(layer: str, raw: Mapping[str, Any] | None, rules: Any) -> HouseDrives 
     if not raw:
         return None
     speeds = {
-        street_key(s["name"]): Speed(float(s["mph"]), str(s["read"]), tuple(s["box"]) if s.get("box") else None)
+        street_key(s["centreline"]): Speed(float(s["mph"]), str(s["read"]), tuple(s["box"]) if s.get("box") else None)
         for s in _held_file(str(raw["speeds"]))["streets"]
     }
     homes = _held_file(str(raw["addresses"]))
@@ -292,14 +292,13 @@ def street_along(run: Any, fronted: Sequence[int], network: Any, types: Sequence
                 c = list(line.coords) if forward else list(line.coords)[::-1]
                 return _turn(here, math.degrees(math.atan2(c[1][1] - c[0][1], c[1][0] - c[0][0])))
 
+            straight = [i for i in on if off(i) <= ON_DEG]
             name = street_key(network.names[last])
             same = [i for i in on if name and street_key(network.names[i]) == name]
-            if len(same) > 1:
+            following = same or straight
+            # More than one way on.
+            if len(following) > 1 or (same and any(i not in same for i in straight)):
                 return None
-            straight = sorted((off(i), i) for i in on if off(i) <= ON_DEG)
-            if not same and len(straight) > 1:
-                return None
-            following = same or [i for _, i in straight]
             if not following:
                 break
             last = following[0]
