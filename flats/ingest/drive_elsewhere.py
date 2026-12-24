@@ -80,7 +80,7 @@ from flats.geom import driveway_spacing
 from flats.geom.edges import BEARING_CLUSTER_TOL_DEG, EdgeClass, bearing_delta
 from flats.geom.street_class import FRONT_ACCESS
 from flats.ingest import foundation_cap as fc
-from flats.ingest import busier_street, passing_plan, side_drive, spot_rank, state_highway
+from flats.ingest import busier_street, passing_plan, place_read, side_drive, spot_rank, state_highway
 from flats.score import flags as flag_plan
 
 RULING = "Steph 2026-11-03, rulings.yaml 2026-11-03-green-plan-beats-yellow-preferred"
@@ -158,6 +158,9 @@ class DriveTry:
     #: Every other test a plan is put to at once, on a lot held on two or more
     #: readings of its spot (:mod:`flats.ingest.all_holds`); None here.
     every: Callable[[Any, Any], bool] | None = None
+    #: The part of ``every`` quickest to say no, asked of a plan before its
+    #: drive is: it turns away most spots (FOLLOWUPS 394). None: nothing.
+    quick: Callable[[Any], bool] | None = None
     #: What the checks at the end of the screen read on a plan stood
     #: elsewhere (:mod:`flats.ingest.all_holds`).
     end: Callable[[Any, Any], bool] | None = None
@@ -303,18 +306,24 @@ def stands(s: Any, lot: Any, by: DriveTry) -> bool:
     (1S2E19BA  -16600: a lane past the lot's corner at one end of the
     building, GREEN on a drive round the other). Nor does one whose building
     stands in the clear-vision area at its mouth (FOLLOWUPS 373)."""
-    if by.routed is not None and by.routed(s, lot):
-        return False
-    if by.missed(s, lot, street_lets(s, by)):
+    def met() -> bool:
+        return not (by.routed is not None and by.routed(s, lot)) and not by.missed(s, lot, street_lets(s, by))
+
+    # The same place comes up in every search of the lot (FOLLOWUPS 394).
+    if not place_read.read(s, lot, "drive met", met, by.routed, by.missed, by.ranks):
         return False
     return by.sight is None or not by.sight(s, lot)
 
 
-def keeping(keep: Callable[[Any, dict[str, Any]], bool], s: Any, lot: Any) -> Callable[[Any, dict[str, Any]], bool]:
+def keeping(
+    keep: Callable[[Any, dict[str, Any]], bool], s: Any, lot: Any, keep_first: bool = False
+) -> Callable[[Any, dict[str, Any]], bool]:
     """``keep`` (a re-placement's own test of a spot), the drive's test asked
     first where ``lot`` asks for a drive that stands; else ``keep`` itself.
     A placement whose drive did not stand is not measured again in the same
-    search (its listings overlap)."""
+    search (its listings overlap). ``keep_first``: ``keep`` counts nothing and
+    is quicker than the drive's test, so it is asked before it; the same spots
+    are kept."""
     by = getattr(lot, "drive_try", None)
     if by is None:
         return keep
@@ -325,12 +334,14 @@ def keeping(keep: Callable[[Any, dict[str, Any]], bool], s: Any, lot: Any) -> Ca
         spot = repr([drawn.get(k) for k in _SPOT])
         if spot in missed:
             return False
-        if stands(here, lot, by) and (by.every is None or by.every(here, lot)):
+        if (by.quick is None or by.quick(here)) and stands(here, lot, by) and (by.every is None or by.every(here, lot)):
             return True
         missed.add(spot)
         return False
 
     def both(at: Any, drawn: dict[str, Any]) -> bool:
+        if keep_first:
+            return keep(at, drawn) and drive_stands(at, drawn)
         return drive_stands(at, drawn) and keep(at, drawn)
 
     return both
