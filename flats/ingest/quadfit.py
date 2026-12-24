@@ -9136,7 +9136,14 @@ def way_in_drawn(s: Screened, lot: QuadfitLot, reads: Callable[[Screened], Scree
     # the one drawn, or off any narrower than the aisle where none is: drawn
     # where it can (FOLLOWUPS 385).
     if drawn is not None and not _mouth_open(drawn, lot):
-        redraw = functools.partial(_off_court_drawn if plan.get("lane") else side_drive.mouth_drawn, drawn)
+        # With no lane, a drive drawn anew stands in the place of the one the
+        # planted strip was routed round (:data:`STRIP_ROUTE_KEY`).
+        bare = dataclasses.replace(
+            drawn, drawing={k: v for k, v in drawn.drawing.items() if k != STRIP_ROUTE_KEY}
+        )
+        redraw = functools.partial(*(
+            (_off_court_drawn, drawn) if plan.get("lane") else (side_drive.mouth_drawn, bare)
+        ))
 
         def kept(way: dict[str, Any]) -> bool:
             return _drive_ground_kept(drawn, lot, way)
@@ -9179,9 +9186,10 @@ def _drive_ground_kept(s: Screened, lot: QuadfitLot, drawn: dict[str, Any]) -> b
     """Whether ``s``'s plan, its drive drawn as ``drawn`` has it, paves no more
     of a street yard than the zone lets it (:func:`_paving_clear`), leaves the
     outdoor square the zone asks, or as much of it as the plan passed with
-    (:func:`_kept_ground`), and crosses no setback the code bars a drive
-    through."""
-    if _setback_bars(s, drawn[side_drive.KEY]) or _paving_clear(s, lot, drawn) is False:
+    (:func:`_kept_ground`), keeps the planted strip (:func:`_drive_strip_kept`)
+    and crosses no setback the code bars a drive through."""
+    ring = drawn[side_drive.KEY]
+    if _setback_bars(s, ring) or not _drive_strip_kept(s, lot, ring) or _paving_clear(s, lot, drawn) is False:
         return False
     side = s.rules.get("open_space_min_dimension_ft")
     if side is None or s.facts is None:
@@ -9189,6 +9197,19 @@ def _drive_ground_kept(s: Screened, lot: QuadfitLot, drawn: dict[str, Any]) -> b
     left = getattr(_kept_ground(dataclasses.replace(s, drawing=drawn), lot), "outdoor_square_drawn_ft", None)
     passed = s.facts.outdoor_square_drawn_ft
     return left is None or left >= min(float(side), math.inf if passed is None else passed)
+
+
+def _drive_strip_kept(s: Screened, lot: QuadfitLot, ring: Any) -> bool:
+    """Whether a drive drawn as ``ring`` keeps the planted strip ``s``'s zone
+    designs in off the lot lines, as :func:`strip_drive_checked` measures the
+    drive, or misses it by no more than the plan passed with."""
+    if s.rules.get("parking_lot_line_buffer_binds") is not True or not strip_reaches_lane(s.rules):
+        return True
+    strip = lot_line_buffer_ft(s.rules)
+    if strip <= 0:
+        return True
+    short = strip - _least_ft([_ring_poly(ring)], _strip_lines(s, lot)[1])
+    return short < STRIP_PRINT_FT or short <= float((s.drawing or {}).get(STRIP_SHORT_KEY) or 0.0) + 1e-6
 
 
 #: The flag a court reached at its end carries where no drive found lets a car

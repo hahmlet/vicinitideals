@@ -290,3 +290,29 @@ def test_a_lane_is_the_turning_ledgers_own_but_a_drive_off_the_courts_end_is_ask
         at = dataclasses.replace(s, drawing={**laned, q.STRIP_ROUTE_KEY: route})
         held = q.court_mouth_checked(at, at.lot)
         assert (held.signed.triage is Triage.yellow) is off_court
+
+
+def test_a_drive_drawn_again_keeps_the_planted_strip_or_what_the_plan_passed_with(plan, monkeypatch, ledger) -> None:  # noqa: F811
+    s, key = _short(plan, monkeypatch, parking_lot_line_buffer_binds=True, parking_lot_line_buffer_ft=5.0)
+    ledger((key, [(WIDENED, True)]))
+    x0, y0, _, _ = shapely.Polygon(s.drawing["court"]).bounds
+    drawn = {**s.drawing, sd.KEY: _box(shapely.box(0, y0 + 10, x0, y0 + 22))}
+    line = shapely.LineString(((0, y0 + 6), (x0, y0 + 6)))
+    monkeypatch.setattr(q, "_strip_lines", lambda s, lot: ([line], [line]))
+    assert not q._drive_ground_kept(s, s.lot, drawn)
+    tight = dataclasses.replace(s, drawing={**s.drawing, q.STRIP_SHORT_KEY: 1.0})
+    assert q._drive_ground_kept(tight, s.lot, drawn)
+    monkeypatch.setattr(q, "_strip_lines", lambda s, lot: ([line], []))
+    assert q._drive_ground_kept(s, s.lot, drawn)
+
+
+def test_a_drive_drawn_again_replaces_the_one_routed_round_the_strip(plan, monkeypatch, ledger) -> None:  # noqa: F811
+    s, key = _short(plan, monkeypatch)
+    ledger((key, [(WIDENED, True)]))
+    x0, y0, _, _ = shapely.Polygon(s.drawing["court"]).bounds
+    route = {"building": s.drawing["building"], "drive": _box(shapely.box(0, y0 + 5, x0, y0 + 17))}
+    s = dataclasses.replace(s, drawing={**s.drawing, q.STRIP_ROUTE_KEY: route})
+    monkeypatch.setattr(q, "_shown_green", lambda s: True)
+    assert not q._mouth_open(s, s.lot)
+    drawn = q.way_in_drawn(s, s.lot)
+    assert q.STRIP_ROUTE_KEY not in drawn.drawing and q._mouth_open(drawn, s.lot)
