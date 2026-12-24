@@ -12062,8 +12062,6 @@
     - flats/score/screen.py
 
 - id: 2026-12-23-fire-truck-on-the-widened-street
-
-- id: 2026-12-23-bent-drive-car-fits
   kind: ruling
   date: 2026-12-23
   scope: {}
@@ -12220,6 +12218,11 @@
     - flats/ingest/assign.py
     - flats/config/flags.yaml
 
+- id: 2026-12-23-bent-drive-car-fits
+  kind: ruling
+  date: 2026-12-23
+  scope: {}
+  question: >-
     The plan drawn for a lot has a driveway that bends on its way to the
     parking. Is the lot GREEN if nobody checked that a car can make the bend?
   ruling: >-
