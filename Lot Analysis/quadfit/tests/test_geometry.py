@@ -2489,3 +2489,13 @@ def test_a_street_ending_behind_a_strip_is_seen_past_it(street):
     got = [(round(a), round(b)) for a, b, c, g in _east(r) if g == "street"]
     assert got == ([(200, 240)] if street else [])
     assert not any(g == "unbuilt" for *_, g in _east(r))
+
+
+def test_a_street_end_drawn_to_the_strip_itself_is_seen_too():
+    """1S2E14CA -00200 as drawn: the end lies within reach of the line, whose
+    own street test then stops at the strip."""
+    lots = [shapely.box(100, 200, 103, 240), shapely.box(100, 0, 400, 200), shapely.box(100, 240, 400, 300),
+            shapely.box(-300, 0, 0, 300), shapely.box(-300, 300, 400, 500)]
+    rows = [shapely.box(103, 200, 400, 240), shapely.box(-300, -60, 400, 0)]
+    r = _classify_ground(_DEEP, [_SOUTH, LineString([(400, 220), (103, 220)])], lots, rows)
+    assert [(round(a), round(b)) for a, b, c, g in _east(r) if c == "F"] == [(200, 240)]

@@ -2064,21 +2064,7 @@ def classify_lot(geom, street_tree, street_geoms, threshold_ft: float,
                         continue
                     a, b = public.get(k, span)
                     public[k] = (min(a, span[0]), max(b, span[1]))
-    # Public ground along a line no test above gave a street (FOLLOWUPS 520).
-    ground: dict[int, list] = {}
-    if ground_tree is not None and lot_tree is not None and any(front_flags):
-        for k, (x1, y1, x2, y2, _ln, _b) in enumerate(edges):
-            if front_flags[k] or alley_flags[k] or k in public:
-                continue
-            got = [g for g in _open_ground(x1, y1, x2, y2, outward, lot_tree, lot_geoms, lot_private,
-                                           lot_barrier, ground_tree, ground_geoms)
-                   if unbuilt or g[2] == "street"]
-            if got:
-                ground[k] = got
     first_front = list(front_flags)
-    for k in ground:
-        front_flags[k] = True
-        way_kinds[k] = None
     for k in public:
         front_flags[k] = True
         way_kinds[k] = None
@@ -2106,28 +2092,10 @@ def classify_lot(geom, street_tree, street_geoms, threshold_ft: float,
         ways = (street_tree, alley_tree)
         cut, cut_front, cut_alley, cut_width, cut_beside, cut_kind = [], [], [], [], [], []
         cut_public = []
-        cut_ground: list = []
         for k, (e, is_front, is_alley, width, kind) in enumerate(zip(
             edges, front_flags, alley_flags, alley_widths, way_kinds
         )):
             x1, y1, x2, y2, ln, b = e
-            if k in ground:
-                at = 0.0
-                for t0, t1, what in [*ground[k], (ln, ln, None)]:
-                    for c0, c1, on in ((at, t0, None), (t0, t1, what)):
-                        if c1 - c0 < (STREET_TOUCH_STEP_FT / 2 if on is None else 0.5):
-                            continue
-                        cut.append((x1 + (x2 - x1) * c0 / ln, y1 + (y2 - y1) * c0 / ln,
-                                    x1 + (x2 - x1) * c1 / ln, y1 + (y2 - y1) * c1 / ln, c1 - c0, b))
-                        cut_front.append(on is not None)
-                        cut_alley.append(False)
-                        cut_width.append(None)
-                        cut_beside.append(on is None)
-                        cut_kind.append(None)
-                        cut_public.append(on is not None)
-                        cut_ground.append(on)
-                    at = t1
-                continue
             parts = (
                 _street_touch(x1, y1, x2, y2, outward, lot_tree, lot_geoms, lot_private, ways)
                 if is_front else [(0.0, ln, True)]
@@ -2144,7 +2112,6 @@ def classify_lot(geom, street_tree, street_geoms, threshold_ft: float,
                 cut_beside.append(is_front and not parts[0][2])
                 cut_kind.append(None if parts[0][3] else kind)
                 cut_public.append(parts[0][3])
-                cut_ground.append(None)
                 continue
             for t0, t1, on_street, pub in parts:
                 px1, py1 = x1 + (x2 - x1) * t0 / ln, y1 + (y2 - y1) * t0 / ln
@@ -2156,13 +2123,41 @@ def classify_lot(geom, street_tree, street_geoms, threshold_ft: float,
                 cut_beside.append(not on_street)
                 cut_kind.append(None if pub else kind)
                 cut_public.append(pub)
-                cut_ground.append(None)
         edges, front_flags, alley_flags, alley_widths, beside = (
             cut, cut_front, cut_alley, cut_width, cut_beside
         )
         way_kinds = cut_kind
         public_way = cut_public
-        open_ground = cut_ground
+        open_ground = [None] * len(edges)
+
+    # Public ground along a line, or the part of one, that no street was found
+    # on above (FOLLOWUPS 520).
+    if ground_tree is not None and lot_tree is not None and any(front_flags):
+        pieces = []
+        for e, is_front, is_alley, width, is_beside, kind, is_public in zip(
+            edges, front_flags, alley_flags, alley_widths, beside, way_kinds, public_way
+        ):
+            x1, y1, x2, y2, ln, b = e
+            got = [] if is_front or is_alley else [
+                g for g in _open_ground(x1, y1, x2, y2, outward, lot_tree, lot_geoms, lot_private,
+                                        lot_barrier, ground_tree, ground_geoms)
+                if unbuilt or g[2] == "street"
+            ]
+            if not got:
+                pieces.append((e, is_front, is_alley, width, is_beside, kind, is_public, None))
+                continue
+            at = 0.0
+            for t0, t1, what in [*got, (ln, ln, None)]:
+                for c0, c1, on in ((at, t0, None), (t0, t1, what)):
+                    if c1 - c0 < (STREET_TOUCH_STEP_FT / 2 if on is None else 0.5):
+                        continue
+                    piece = (x1 + (x2 - x1) * c0 / ln, y1 + (y2 - y1) * c0 / ln,
+                             x1 + (x2 - x1) * c1 / ln, y1 + (y2 - y1) * c1 / ln, c1 - c0, b)
+                    pieces.append((piece, on is not None, False, None, on is None, None, on is not None, on))
+                at = t1
+        edges, front_flags, alley_flags, alley_widths, beside, way_kinds, public_way, open_ground = (
+            list(got) for got in zip(*pieces)
+        )
 
     if not any(front_flags):
         return {**none, "alley_edges_demoted": demoted}
