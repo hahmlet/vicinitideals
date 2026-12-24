@@ -15422,7 +15422,7 @@ def strip_drive_checked(s: Screened, lot: QuadfitLot, policy: SlackPolicy | None
 
     * all clear of the strip as printed (:data:`STRIP_PRINT_FT`), ``s``
       unchanged;
-    * short by no more than the fit's tolerance (``policy``'s ``fit_ft``:
+    * short, to the tenth printed, by no more than the tolerance (``fit_ft``:
       the plan is drawn on the fit's raster), ``s`` keeps its colour and
       carries the note :data:`DRIVE_STRIP_TIGHT_FLAG` (Steph, rulings.yaml
       ``2026-09-25-tight-fit-green``: within half a foot either way is GREEN
@@ -15471,7 +15471,10 @@ def strip_drive_checked(s: Screened, lot: QuadfitLot, policy: SlackPolicy | None
     ruled = ", ".join(STRIP_DESIGNED_IN_RULINGS)
     fit_miss, steps_lean = (0.0, 0.0) if got is None else (_fit_misses_ft(s), _steps_lean_ft(s))
     shared = fit_miss + steps_lean
-    if got is not None and got.short_ft + shared <= tol + 1e-6:
+    # Short as printed, to the tenth: 0.53 ft on a half-foot raster is the half
+    # foot itself (1S103CA07500, 4.5 of 5.0 ft; FOLLOWUPS 388).
+    short = 0.0 if got is None else min(got.short_ft, round(got.short_ft, 1))
+    if got is not None and short + shared <= tol + 1e-6:
         # Inside the half foot, with nothing else leaning on it: a note, the
         # colour unmoved. The miss rides on the drawing for the steps' room.
         note = flag_plan.Flag(
@@ -15494,9 +15497,9 @@ def strip_drive_checked(s: Screened, lot: QuadfitLot, policy: SlackPolicy | None
             s,
             screening=noted(s.screening),
             signed=noted(s.signed),
-            drawing={**plan, STRIP_SHORT_KEY: round(got.short_ft, 2)},
+            drawing={**plan, STRIP_SHORT_KEY: round(short, 2)},
         )
-    if got is None or got.short_ft <= tol + 1e-6:
+    if got is None or short <= tol + 1e-6:
         said = (
             "the planted strip the plan draws in could not be measured against the drawn plan "
             "(the lot's lines or the court are not held)"
