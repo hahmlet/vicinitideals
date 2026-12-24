@@ -38,7 +38,8 @@ from flats.score import flags as flag_plan
 UNSETTLED = "LOT-READING-UNSETTLED"
 REASON = "FACT_UNOBSERVED"
 
-_RANK = {flag_plan.Colour.green: 2, flag_plan.Colour.yellow: 1}
+GREEN = 2
+_RANK = {flag_plan.Colour.green: GREEN, flag_plan.Colour.yellow: 1}
 
 
 def rank(s: Any) -> int:

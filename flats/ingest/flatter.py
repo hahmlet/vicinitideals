@@ -21,11 +21,9 @@ no check, no flag the old spot did not have. Otherwise the plan comes back
 as it came.
 
 The checks made after this search (the steps at the doors first of all) are
-not part of that comparison, so a plan it moves is marked
-(:attr:`flats.ingest.quadfit.Screened.flat_moved`). One that is not GREEN after
-them is screened again whole with the search off (:func:`first_spot`), and that
-answer kept where its colour is the better (:func:`flats.ingest.quadfit.
-foundation_checked`; FOLLOWUPS 370).
+not part of that comparison, so a plan it moves is marked, and one not GREEN
+after them is screened again whole with the search off
+(:mod:`flats.ingest.moved_plan`; FOLLOWUPS 370).
 
 Steph's ruling on the grade does not change (``flats/config/slope.yaml``):
 the pad is measured as before, and a flatter spot is only a different pad.
@@ -42,6 +40,7 @@ from shapely.ops import nearest_points
 
 from flats.fit.angles import normalize
 from flats.fit.slope import FINE, ONE_M, load_rules as slope_rules
+from flats.ingest import moved_plan
 from flats.score import flags as flag_plan
 
 #: The models whose grade is searched for a flatter spot. The 10 m model
@@ -221,7 +220,7 @@ def flatter_checked(
     slope_checked` has graded the plan where the drawing first put it."""
     from flats.ingest import quadfit as q
 
-    if not lot.flatter_ground or terrain is None or fitter is None or s.facts is None or lot.lot_geom is None:
+    if moved_plan.FLATTER in lot.searches_off or terrain is None or fitter is None or s.facts is None or lot.lot_geom is None:
         return s
     if s.facts.site_grade_source not in SEARCH_SOURCES or s.facts.outdoor_square_ft is not None:
         return s
@@ -313,11 +312,5 @@ def flatter_checked(
         )
         band = _band(cand)
         if band is not None and band < base_band and _no_worse(s, cand):
-            return dataclasses.replace(cand, room=s.room, flat_moved=True)
+            return moved_plan.stood(s, dataclasses.replace(cand, room=s.room), moved_plan.FLATTER)
     return s
-
-
-def first_spot(lot: Any) -> Any:
-    """``lot``, in each of its readings, with this search off."""
-    second = lot.second and dataclasses.replace(lot.second, flatter_ground=False)
-    return dataclasses.replace(lot, second=second, flatter_ground=False)
