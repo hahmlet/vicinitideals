@@ -540,12 +540,10 @@ def test_townhouses_that_could_not_do_better_are_not_asked(corpus, policies, twi
 
 
 def _hold(name: str, written: dict) -> dict:
-    from flats.geom import cemetery as cem
-    from flats.ingest import cemetery, lot_map
+    from flats.ingest import cemetery, holds, lot_map
 
     if name == "cemetery":
-        reading = cem.Reading(answer=cem.HOLD, said="a cemetery is mapped here", source="s", share=0.5, name=None)
-        return cemetery.hold(written, reading)
+        return holds.hold(written, cemetery.FLAG, cemetery.CEMETERY_ON_LOT, "a cemetery is mapped here, per s")
     return lot_map.hold(written, {"said": "the outline moved"}, "2026-12-01")
 
 
