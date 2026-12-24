@@ -136,7 +136,7 @@ GROUPS: tuple[Group, ...] = (
             "ingest/quadfit.py:_drawn_how",
             # Reads whether the code is a silent one, to leave its full-width yard out when asked: with it
             # left out, the answer is the one the lot had with no line held.
-            "ingest/quadfit.py:court_in_front_yard",
+            "ingest/quadfit.py:_court_in_front_yard",
             # Hands that to the hose's searches (hose_yard.Yard): which spots they refuse, so which spot a
             # plan is stood at. A plan RED there may be read again with the spots allowed (hose_passed_over).
             "ingest/quadfit.py:fire_checked",
