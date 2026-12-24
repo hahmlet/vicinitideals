@@ -39,7 +39,7 @@ from shapely.geometry import LineString, MultiLineString, Polygon
 from shapely.ops import nearest_points
 
 from flats.fit.angles import normalize
-from flats.fit.slope import ONE_M, load_rules as slope_rules
+from flats.fit.slope import FINE, ONE_M, load_rules as slope_rules
 from flats.ingest import moved_plan
 from flats.score import flags as flag_plan
 
@@ -47,7 +47,7 @@ from flats.score import flags as flag_plan
 #: reads a pad a few cells wide, so the fall under one spot differs from the
 #: next by noise as much as by ground, and the flattest of hundreds would be
 #: the luckiest reading rather than the flattest ground.
-SEARCH_SOURCES: tuple[str, ...] = (ONE_M,)
+SEARCH_SOURCES: tuple[str, ...] = FINE
 #: Angles searched, nearest square to a street first (the fit's own first).
 ANGLES_MAX = 7
 #: Spots ranked at most, over every angle: the listing is thinned evenly.

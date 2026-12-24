@@ -21,7 +21,7 @@ What it does, in order:
    with the four renames (``rlis_taxlots`` -> ``taxlots``, ``rlis_streets`` ->
    ``streets``, ``rlis_zoning_metro`` -> ``zoning_metro``, ``ugb_metro`` ->
    ``ugb``). ``rlis_taxlot_change`` is the delta's, not quadfit's, and is skipped.
-3. Links the elevation tiles (``dem``, ``dem10``, ``dem10_utm``) from the July
+3. Links the elevation tiles (``dem``, ``dem_state``, ``dem10``, ``dem10_utm``) from the July
    tree -- terrain does not change quarterly and the tiles are 7 GB.
 4. Derives ``overlay_fema_floodway`` / ``overlay_fema_sfha`` from the fetched
    NFHL layer the way quadfit's s0 does (same function).
@@ -67,7 +67,7 @@ NOT_QUADFIT = {"rlis_taxlot_change"}
 #: The four files a run cannot start without.
 CORE = ("taxlots", "streets", "zoning_metro", "ugb")
 #: Elevation tiles, shared across snapshots.
-DEM_DIRS = ("dem", "dem10", "dem10_utm")
+DEM_DIRS = ("dem", "dem_state", "dem10", "dem10_utm")
 #: quadfit derives these two from ``overlay_fema_flood``; they are never fetched.
 DERIVED = ("overlay_fema_floodway", "overlay_fema_sfha")
 SOURCE_FILE = "SOURCE.json"

@@ -67,7 +67,7 @@ from flats.designs.model import Design, Orientation, ParkingConfig, Plat
 from flats.fit.frontage import STEP_FT as LOOK_FT
 from flats.fit.rectangle import Fit, Fitter
 from flats.fit import drive_grade as dg
-from flats.fit.slope import FT_PER_M
+from flats.fit.slope import FT_PER_M, ONE_M, STATE_1M
 from flats.fit.slope import load_rules as slope_rules
 from flats.geom.edges import Tier as GeometryTier
 from flats.geom.durham_apron import DURHAM_APRON_MIN_CLEARANCE_FT
@@ -7642,7 +7642,8 @@ def _account(
     if lot.steep_unconfirmed:
         flag("SLOPE-STEEP-COARSE", CLOSER_LOOK_STEEP_COARSE, source=lot.steep_source or "")
     if (cross := _drive_cross_over(rules, lot)) is not None:
-        flag("DRIVE-CROSS-SLOPE", DRIVE_CROSS_SLOPE, bounds=cross, source="dem_1m")
+        flag("DRIVE-CROSS-SLOPE", DRIVE_CROSS_SLOPE, bounds=cross,
+             source=STATE_1M if lot.site_grade_source == STATE_1M else ONE_M)
     if lot.entrance_side_fit is not None:
         # The street-facing miss, reported honestly: the fit the code's
         # entrance standard allows, against what it needed (Steph 2026-11-10).

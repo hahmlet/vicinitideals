@@ -3174,6 +3174,7 @@ _WARNING_WORDS = {
 #: The elevation model a slope was read off, said plainly.
 _SLOPE_MAP_WORDS = {
     "dem_1m": "1 m lidar map",
+    "dem_1m_state": "State of Oregon 1 m lidar map, flown 2014",
     "dem_10m": "coarse 10 m elevation map",
 }
 
