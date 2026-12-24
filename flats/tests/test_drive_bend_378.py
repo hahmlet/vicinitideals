@@ -228,11 +228,13 @@ def test_the_places_that_print_an_angle() -> None:
     from pathlib import Path
 
     docs = Path(list(config)[0]).parent / "provenance" / "docs"
-    assert set(drive_bends.square_places()) == {"or/multnomah/portland", "or/clackamas/_unincorporated"}
+    assert set(drive_bends.square_places()) == {
+        "or/multnomah/portland", "or/multnomah/_unincorporated", "or/clackamas/_unincorporated",
+    }
     for source in drive_bends.square_places().values():
         for one in source.split(", "):
             path, line = one.split("#L")
-            said = (docs / path).read_text(encoding="utf-8").splitlines()[int(line) - 1].lower()
+            said = (docs / path).read_text(encoding="utf-8").splitlines()[int(line.split("-L")[-1]) - 1].lower()
             assert "perpendicular" in said or "angle" in said
 
 

@@ -1,0 +1,54 @@
+250.8 Intersections
+
+250.8.1 Minimum Curb Radii
+
+1 Minimum curb radii at intersections within the UGB are shown in Table 2-15.
+
+2 Minimum curb radii at intersections outside the UGB are determined by Engineering.
+
+3 The minimum right-of-way radii shall be sufficient to maintain at least the same distance from right-of-way to edge of pavement or curb as the lower classified roadway.
+
+4 Curb radii shall be designed to accommodate the design and control vehicle per Section 250.1.3.
+
+5 Curb radii shall be approved by Engineering based upon an assessment of design and control vehicle considerations as well as pedestrian and design speed considerations.
+Table 2-15
+
+50.8.2 Intersection Angle
+
+The intersection angle at intersecting roadways shall be kept as near to 90 degrees as possible. Intersection angles from 80 to 85 degrees and 95 to 100 may be considered per Section 170.
+
+250.8.3 Roadway/Lane Offset
+
+New lanes, roadways or driveways intersecting an existing intersection should not be significantly offset from the existing alignment. Minor offsets may be approved where low speed maneuvers are predominant or where otherwise acceptably safe operations would occur.
+
+250.8.4 Tangent Section
+
+In order to improve the safety at intersections, new intersections should conform to the following tangent requirements unless otherwise approved by Engineering. The following tangent sections should be provided per Table 2-16.
+
+Table 2-16
+
+250.8.5 Residential Intersection Design
+
+Four-legged intersections should be considered for neighborhood traffic circles per Section 265.
+
+250.8.6 Roundabouts
+
+1 Roundabout intersections shall be designed in accordance with FHWA's Roundabouts: An Informational Guide.
+
+2 Roundabouts shall be considered per Section 260.1.1 prior to the approval of a traffic signal.
+
+3 Roundabouts with pedestrian facilities shall be designed to comply with ADA requirements as identified in PROWAG Section R306.3.
+
+250.8.7 Intersection Sight Distance
+
+Comply with intersection sight distance requirements of Section 240.
+
+250.8.8 Turn Lane Design
+
+1 The need for left or right turn lanes shall be based upon a traffic study per Section 295.18.1 and/or as dictated by the Comprehensive Plan or CIP.
+
+2 Queue storage estimates shall be based upon a traffic study per Section 295.16.
+
+3 Left turn lanes, when provided, shall have a storage queue of at least 50 feet.
+
+4 Design of left or right turn lanes should be based upon ODOT's Highway Design Manual.

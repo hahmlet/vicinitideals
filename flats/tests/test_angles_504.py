@@ -1,0 +1,212 @@
+"""Doors within the angle the code prints, and drives square to the street
+where the code prints it (FOLLOWUPS 504, 505)."""
+
+from __future__ import annotations
+
+import dataclasses
+from pathlib import Path
+
+import pytest
+
+shapely = pytest.importorskip("shapely")
+
+from shapely import affinity  # noqa: E402
+from shapely.geometry import Polygon  # noqa: E402
+
+from flats.fit import drive_square  # noqa: E402
+from flats.geom.edges import EdgeClass, LotEdges  # noqa: E402
+from flats.ingest import court_spot, drive_angles, drive_bends, quadfit  # noqa: E402
+from flats.score.screen import CLOSER_LOOK_DRIVE_ANGLE, Triage  # noqa: E402
+from flats.tests.test_drive_spot import _plan  # noqa: E402
+from flats.tests.test_quadfit_bridge import (  # noqa: E402
+    corpus,  # noqa: F401  (fixture)
+    policies,  # noqa: F401  (fixture)
+)
+
+pytestmark = pytest.mark.unit
+
+STREET = (-50.0, 0.0, 250.0, 0.0)
+LAND = shapely.box(-50, 0, 250, 190)
+BUILDING = shapely.box(20, 60, 100, 85)
+LANE = shapely.box(100, 60, 112, 85)
+COURT = shapely.box(20, 85, 112, 138)
+
+
+def _stood(deg: float):
+    """The pod turned ``deg`` about its drive, its parking and its drive run on."""
+    b, lane, court = (affinity.rotate(x, deg, origin=(106, 30)) for x in (BUILDING, LANE, COURT))
+    run = affinity.rotate(shapely.box(100, -60, 112, 60.5), deg, origin=(106, 30)).intersection(LAND)
+    return b, lane.union(court), run
+
+
+# --- the measure -------------------------------------------------------------
+
+
+@pytest.mark.parametrize("deg", [0.0, 4.0, 15.0, 40.0])
+def test_the_slant_is_the_turn_of_the_building(deg) -> None:
+    b, parked, run = _stood(deg)
+    assert drive_square.off_square_deg(run, parked, b, [STREET]) == pytest.approx(deg, abs=0.01)
+
+
+def test_a_mouth_over_a_street_that_bends_is_read_across_it() -> None:
+    b, parked, run = _stood(0.0)
+    bent = [(-50.0, 0.0, 106.0, 0.0), (106.0, 0.0, 250.0, 15.0)]
+    at = drive_square.mouth(run, bent)
+    assert 2.0 < at.street_deg < 4.0 and at.length_ft == pytest.approx(13.0, abs=0.1)  # half a foot past each edge
+    # Another street's line beside the mouth is not this one's.
+    assert drive_square.mouth(run, [STREET, (112.0, 0.0, 112.0, -80.0)]).street_deg == pytest.approx(0.0)
+
+
+def test_a_drive_that_meets_no_street_has_no_angle() -> None:
+    b, parked, run = _stood(0.0)
+    assert drive_square.off_square_deg(run, parked, b, [(-50.0, 190.0, 250.0, 190.0)]) is None
+
+
+@pytest.mark.parametrize("deg", [8.0, 25.0, 40.0])
+def test_the_drive_drawn_square_leaves_the_street_square_and_reaches_the_parking(deg) -> None:
+    b, parked, run = _stood(deg)
+    ways = list(drive_square.squared(run, parked, b, LAND, [STREET], 12.0))
+    assert ways
+    for way in ways:
+        assert way.is_valid and LAND.buffer(0.01).covers(way) and way.intersection(b).area < 2.0
+        assert way.intersection(parked).area > 0.0
+        # Straight up from the line, its whole width, for the first 3 ft.
+        foot = way.intersection(shapely.box(-50, 0, 250, drive_square.SQUARE_FT - 0.1))
+        x0, _, x1, _ = foot.bounds
+        assert x1 - x0 == pytest.approx(12.0, abs=0.1)
+
+
+def test_no_square_drive_where_there_is_no_room_to_turn() -> None:
+    # The parking stands two feet off the line.
+    near = [affinity.translate(x, 0, -58) for x in (BUILDING, LANE.union(COURT))]
+    run = shapely.box(100, 0, 112, 2.3)
+    assert list(drive_square.squared(run, near[1], near[0], LAND, [(-50.0, 0.0, 250.0, 60.0)], 12.0)) == []
+
+
+# --- the places --------------------------------------------------------------
+
+
+def test_each_place_cites_the_words_it_prints() -> None:
+    from flats.config import __path__ as config
+
+    docs = Path(list(config)[0]).parent / "provenance" / "docs"
+    assert set(drive_angles.places()) == {
+        "or/multnomah/portland", "or/multnomah/_unincorporated", "or/clackamas/_unincorporated",
+    }
+    for within, source in drive_angles.places().values():
+        assert within == 5.0
+        for one in source.split(", "):
+            path, line = one.split("#L")
+            said = (docs / path).read_text(encoding="utf-8").splitlines()[int(line.split("-L")[-1]) - 1].lower()
+            assert "perpendicular" in said or "angle" in said
+
+
+# --- on the screen -----------------------------------------------------------
+
+
+@pytest.fixture()
+def green(corpus, policies):  # noqa: F811
+    """``_plan``: a lot 100 x 150, its front along the south, the building
+    across it with a 12 ft lane at x = 10 and the court behind."""
+    s = _plan(corpus, policies, lane_x=10, at=())
+    return dataclasses.replace(s, lot=dataclasses.replace(s.lot, layer_id="or/multnomah/portland"), screened_on=None)
+
+
+def _skewed(s, rise: float):
+    """``s`` with its south line rising ``rise`` feet across the lot."""
+    edges = LotEdges(**{
+        **{f.name: getattr(s.lot.edges, f.name) for f in dataclasses.fields(s.lot.edges)},
+        "edges": tuple(
+            dataclasses.replace(e, y1=-rise * e.x1 / 100, y2=-rise * e.x2 / 100) if e.cls is EdgeClass.front else e
+            for e in s.lot.edges.edges
+        ),
+    })
+    ground = Polygon([(0, 0), (100, -rise), (100, 150), (0, 150)])
+    return dataclasses.replace(s, lot=dataclasses.replace(s.lot, edges=edges, lot_geom=ground))
+
+
+def test_a_square_drive_is_left_alone(green) -> None:
+    assert drive_angles.slant_deg(green, green.lot) is None
+    assert drive_angles.checked(green, green.lot) is green
+    assert drive_angles.drawn_square(green, green.lot, lambda at: True) is green
+
+
+def test_a_slanted_drive_is_held_only_where_the_angle_is_printed(green) -> None:
+    s = _skewed(green, 20.0)
+    assert drive_angles.slant_deg(s, s.lot) == pytest.approx(11.3, abs=0.2)
+    got = drive_angles.checked(s, s.lot)
+    assert got.signed.triage is Triage.yellow and CLOSER_LOOK_DRIVE_ANGLE in got.signed.reasons
+    assert [f.code for f in got.signed.flags].count(drive_angles.FLAG) == 1
+    elsewhere = dataclasses.replace(s, lot=dataclasses.replace(s.lot, layer_id="or/washington/beaverton"))
+    assert drive_angles.checked(elsewhere, elsewhere.lot) is elsewhere
+    # Within the 5 degrees, square.
+    near = _skewed(green, 8.0)
+    assert drive_angles.checked(near, near.lot) is near
+
+
+def test_a_slanted_drive_is_drawn_square_first(green, monkeypatch) -> None:
+    s = _skewed(green, 20.0)
+    monkeypatch.setattr(drive_bends, "_car_fits", lambda *a: True)
+    got = drive_angles.drawn_square(s, s.lot, lambda at: True)
+    route = got.drawing[quadfit.STRIP_ROUTE_KEY]
+    assert route[drive_angles.SQUARE] and {k: v for k, v in got.drawing.items() if k in s.drawing} == s.drawing
+    assert drive_angles.slant_deg(got, got.lot) is None
+    assert drive_bends.bend(got) is not None and drive_angles.checked(got, got.lot) is got
+    # No way passes, or no car takes the turn: the plan as it came, and the hold.
+    assert drive_angles.drawn_square(s, s.lot, lambda at: False) is s
+    monkeypatch.setattr(drive_bends, "_car_fits", lambda *a: False)
+    assert drive_angles.drawn_square(s, s.lot, lambda at: True) is s
+
+
+def test_another_spot_is_taken_only_with_a_straight_square_drive(green, monkeypatch) -> None:
+    s = _skewed(green, 20.0)
+    monkeypatch.setattr(drive_angles.drive_elsewhere, "worth_trying", lambda *a: True)
+    monkeypatch.setattr(drive_angles.drive_elsewhere, "passes", lambda *a: True)
+    assert drive_angles._may(s, s.lot, None) and not drive_angles._may(green, green.lot, None)
+    assert drive_angles._passes(green, s, s.lot, None) and not drive_angles._passes(s, s, s.lot, None)
+    asks = drive_angles.needs_square(lambda s, lot: False)
+    assert asks(s, s.lot) and not asks(green, green.lot)
+
+
+def _no_lane(s):
+    """``s`` with no lane, its court in front of the building, 10 ft off the line."""
+    ring = [list(c) for c in shapely.box(10, 10, 90, 55).exterior.coords]
+    away = [list(c) for c in shapely.box(10, 60, 90, 100).exterior.coords]
+    return dataclasses.replace(s, drawing={"fits": True, "building": away, "court": ring})
+
+
+def test_a_court_with_no_drive_drawn_is_shown_one(green) -> None:
+    s = _no_lane(green)
+    assert drive_angles.runs(s, s.lot)
+    got = drive_angles.shown(s, s.lot, lambda at: True)
+    route = got.drawing[quadfit.STRIP_ROUTE_KEY]
+    assert route[quadfit.OFF_COURT] and Polygon(route["drive"]).bounds[1] <= 0.5
+    assert quadfit.shown_drawing(got.drawing)["drive"] == route["drive"]
+    assert drive_bends.bend(got) is None and drive_angles.checked(got, got.lot) is got
+    assert drive_angles.shown(s, s.lot, lambda at: False) is s
+    assert drive_angles.shown(green, green.lot, lambda at: True) is green  # its lane shows the way
+
+
+def test_the_words_are_held() -> None:
+    from app.api.routers.ui_flats import _REASON_WORDS
+
+    assert {CLOSER_LOOK_DRIVE_ANGLE, drive_angles.FLAG} <= court_spot.SPOT_READ
+    assert "square" in _REASON_WORDS[CLOSER_LOOK_DRIVE_ANGLE]
+
+
+# --- the doors ---------------------------------------------------------------
+
+
+@pytest.mark.parametrize(("deg", "faces"), [(44.9, True), (45.0, True), (45.5, False), (46.7, False)])
+def test_doors_past_the_printed_angle_face_no_street(deg, faces) -> None:
+    ring = [
+        (round(x, 1), round(y, 1))
+        for x, y in affinity.rotate(shapely.box(0, 20, 80, 57), deg, origin=(40, 38)).exterior.coords
+    ]
+    lines = ((-300.0, 0.0, 400.0, 0.0),)
+    assert quadfit._doors_face_a_street(ring, 80.0, lines, 45.0, (), 200.0) is faces
+
+
+def test_only_doors_with_no_printed_angle_keep_the_two_degrees() -> None:
+    assert quadfit._door_turn(45.0) == pytest.approx(45.15)
+    assert quadfit._door_turn(0.0) == 2.0
