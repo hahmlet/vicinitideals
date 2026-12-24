@@ -12060,3 +12060,36 @@
     - flats/ingest/door_transit.py
     - flats/ingest/quadfit.py
     - flats/score/screen.py
+
+- id: 2026-12-23-sherwood-streets-by-the-adopted-map
+  kind: ruling
+  date: 2026-12-23
+  scope: {county: washington, city: sherwood}
+  question: >-
+    Sherwood's adopted street classification map (Figure 17 of its 2014
+    transportation plan) is now held. Does it rank a corner or through lot's
+    streets, and what class does a street take where it and the county's own
+    adopted map differ?
+  ruling: >-
+    COORDINATOR CALL 2026-12-23, not a Steph ruling; Steph may overrule. Yes:
+    the code classes streets by that figure (SZCDC 16.106.020 A) and sends a
+    lot's driveway to "the street with the lowest classification" (16.14.030
+    A.5.a), so 2026-12-23-corner-class-from-the-spacing-reading's clause that
+    Sherwood's map ranks nothing no longer applies. Where the county's
+    adopted map classes a street busier than the figure, or the figure's class
+    cannot be read, the county's class is taken. A street drawn local that
+    Metro types busier, with no county class, stays unread, as does one a
+    coloured line only brushes. The plan's 2018 amendment (Ordinance 2018-003)
+    could not be found to read; a later ordinance says what it did to a class,
+    Brookman Road an arterial, which the figure already shows.
+  effect: >-
+    street_class_sherwood reads
+    flats/config/areas/or/washington/sherwood/street-class.geojson for the
+    additional setback, the driveway spacing, and corner and through lots. An
+    unread street still takes the deepest setback and holds the lot YELLOW.
+  source: coordinator call 2026-12-23 (lane sherwood-streets-393, FOLLOWUPS 393)
+  encoded_in:
+    - flats/config/areas/or/washington/sherwood/street-class.geojson
+    - flats/config/driveway_spacing.yaml
+    - flats/config/jurisdictions/or/washington/sherwood.yaml
+    - flats/geom/street_class.py
