@@ -284,6 +284,10 @@ def _finished(colour, binds=(), *, side=False, fits=True, required="required"):
     )
 
 
+#: A pod whose doors are on its long side.
+_DOORS = SimpleNamespace(door_face="width", plat=None)
+
+
 def _sideways(first, side):
     asked = []
 
@@ -291,7 +295,7 @@ def _sideways(first, side):
         asked.append(missed)
         return side
 
-    (out,) = side_door_steps.checked([_DESIGN], [first], again=again)
+    (out,) = side_door_steps.checked([_DOORS], [first], again=again)
     return out, asked
 
 
