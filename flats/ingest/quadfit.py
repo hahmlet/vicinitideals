@@ -251,7 +251,7 @@ from flats.geom.durham_apron import (
     load_street_network,
     maximum_clearance_ft,
 )
-from flats.geom import access_setback, access_strip, corner_rank, driveway_lot_line, driveway_spacing
+from flats.geom import access_setback, access_strip, busy_fronts, corner_rank, driveway_lot_line, driveway_spacing
 from flats.geom.flag_lot import observed_flag_lot, shape_record
 from flats.geom import sewer
 from flats.ingest import door_transit
@@ -2219,6 +2219,10 @@ class QuadfitLot:
     #: :func:`with_driveway_spacing`): what a drive drawn at a known spot is
     #: read on (:mod:`flats.ingest.side_drive`). Empty where nothing read it.
     driveway_spacing_at: tuple[Any, ...] = ()
+    #: The site fronts busy streets alone, in a zone whose code then keeps
+    #: parking out of a townhouse's front yard, or may
+    #: (:mod:`flats.geom.busy_fronts`); None where the rule does not reach it.
+    busy_fronts: busy_fronts.BusyFronts | None = None
     #: Each street line on a state highway, with the highway's words
     #: (:mod:`flats.ingest.state_highway`): a drive opening on one is held.
     state_highway_at: tuple[state_highway.HighwayAt, ...] = ()
@@ -3951,6 +3955,7 @@ def lot_from_row(
     return QuadfitLot(
         tlid=str(row["TLID"]),
         driveway_spacing_at=tuple(row.get("driveway_spacing_at") or ()),
+        busy_fronts=busy_fronts.of_row(row, screened_zone(row, layers), driveway_spacing.rules_for(layer_id)),
         state_highway_at=tuple(row.get(state_highway.ROW_KEY) or ()),
         jurisdiction=juris,
         zone=screened_zone(row, layers),
@@ -4241,7 +4246,10 @@ def court_yard_lines(s: "Screened") -> tuple[tuple[float, float, float, float], 
       outright (``parking_front_prohibited`` true and not waived), EVERY
       street line -- the corner's side street and a through lot's far end
       renamed rear included (:attr:`Screened.street_edges`): the ban says
-      "the street", not "the front yard".
+      "the street", not "the front yard";
+    * four townhouses on a site fronting busy streets alone, in a code that
+      then bars parking from their front yards: every public street line
+      (:mod:`flats.geom.busy_fronts`, Washington County, FOLLOWUPS 507).
 
     NOT a corner's side street (``street_side``) elsewhere: the code names
     that yard a street side yard, not a front yard, and a court reached
@@ -4263,6 +4271,7 @@ def court_yard_lines(s: "Screened") -> tuple[tuple[float, float, float, float], 
         every = (EdgeClass.front, EdgeClass.street_side)
         add(s.lot.edges, every)
         add(getattr(s, "street_edges", None), every)
+    lines.extend(line for line in busy_fronts.townhouse_lines(s) if line not in lines)
     return tuple(lines)
 
 
@@ -5793,7 +5802,10 @@ def with_driveway_spacing(
 
     def answers(
         row: dict[str, Any],
-    ) -> tuple[tuple[str, str, tuple[Any, ...]], dict[str, tuple[str, str, tuple[Any, ...]]] | None, str | None]:
+    ) -> tuple[
+        tuple[str, str, tuple[Any, ...]], dict[str, tuple[str, str, tuple[Any, ...]]] | None, str | None,
+        busy_fronts.BusyFronts | None,
+    ]:
         # A zone whose own code relieves the corner clearance (Beaverton S12).
         spacing = rules[_layer_id(row)].for_zone(row.get("zone"))
         cmap = driveway_spacing.map_for(spacing, maps.get(spacing.map or ""), row.get("zone"))
@@ -5849,10 +5861,11 @@ def with_driveway_spacing(
         return own, {
             key: read(json.dumps(alt.get("edges") or []), json.dumps(alt.get("front_bearings") or []))
             for key, alt in _sans_readings(row).items()
-        } or None, ranks
+        } or None, ranks, busy_fronts.reading(classed, spacing.townhouse_front)
 
     got = load_rows.each(reached, answers, label="driveway spacing", log=log)
-    for row, (own, sans, ranks) in zip(reached, got, strict=True):
+    for row, (own, sans, ranks, busy) in zip(reached, got, strict=True):
+        row[busy_fronts.ROW_KEY] = busy
         if ranks is not None:
             row["street_ranks_json"] = ranks
         row["driveway_spacing"], row["driveway_spacing_why"], row["driveway_spacing_at"] = own
@@ -12062,6 +12075,7 @@ def _end_read(s: Screened, lot: QuadfitLot, roads: Any, *, policy: SlackPolicy, 
     s = plan_on_carve_checked(plan_on_lot_checked(s, lot), lot)
     plan = s
     s = others_way.checked(s, lot.others_way, lambda: _front_drives(plan, lot, plan.drawing or {}))
+    s = busy_fronts.checked(s, shown_drawing(s.drawing))
     s = plan_parking_checked(s, lot)
     s = lot_line_buffer.checked(s, lot)
     s = plan_clearances.entrance_walkway_checked(plan_clearances.alley_centreline_checked(s, lot), lot)
@@ -14622,6 +14636,9 @@ def _screen_lot_once(
         won = others_way.checked(
             won, lot.others_way, lambda: _front_drives(won, lot, won.drawing or {})
         )
+        # A drive before the front doors of townhouses on busy streets alone
+        # (Washington County 430-84.4 B(5)(b), FOLLOWUPS 507).
+        won = busy_fronts.checked(won, shown_drawing(won.drawing))
         # The corner a curb return dedicates (Milwaukie 19.708.1.D.3).
         won = corner_radius_checked(won, lot)
         won = springwater_checked(won, lot)
