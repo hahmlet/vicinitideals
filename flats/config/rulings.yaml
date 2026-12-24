@@ -12392,3 +12392,27 @@
     - flats/config/driveway_spacing.yaml
     - flats/config/jurisdictions/or/washington/sherwood.yaml
     - flats/geom/street_class.py
+
+- id: 2026-12-24-side-doors-where-only-the-steps-fail-coordinator-call
+  kind: ruling
+  date: 2026-12-24
+  scope: {}
+  question: >-
+    A code makes the front doors face a street. The building fits facing it, but
+    its doors there need more than six steps, or have no room for the steps.
+    With its doors to a side yard it passes. Is the lot RED, or YELLOW?
+  ruling: >-
+    COORDINATOR CALL 2026-12-24, not a Steph ruling; Steph may overrule.
+    YELLOW, on the plan with its doors to the side yard, never GREEN. It is
+    Steph's own answer where the building does not fit facing the street
+    (2026-11-10-side-door-fit-yellow, "Yellow: design change"), carried to the
+    steps at the doors. A plan that misses anything else keeps its RED.
+  effect: >-
+    flats/ingest/side_door_steps.py screens a finished RED on the steps alone
+    once more, whole, with the doors free, and takes it only where it is YELLOW
+    with nothing missed (ENTRANCE-SIDE-DOOR).
+  source: coordinator call 2026-12-24 (lane harsh-red-399, FOLLOWUPS 399)
+  encoded_in:
+    - flats/ingest/side_door_steps.py
+    - flats/ingest/quadfit.py
+    - flats/config/flags.yaml

@@ -290,6 +290,7 @@ from flats.ingest import (
     pdx_lane_past,
     porch,
     shared_drive,
+    side_door_steps,
     side_drive,
     stair_slide,
     state_highway,
@@ -11820,6 +11821,10 @@ def screen_lot(
     more with the building turned the other way round, taken only where GREEN
     outright (:func:`flats.ingest.all_holds.held_turned`, FOLLOWUPS 388).
 
+    One RED after that on the steps at its doors alone, its code making them
+    face a street, is all of it once more with the doors to a side yard, taken
+    only where YELLOW (:func:`flats.ingest.side_door_steps.checked`).
+
     A lot RED after everything with a neighbour's driveway taken off it is
     asked whether sharing that driveway is all it wants, and is then YELLOW
     (:func:`flats.ingest.shared_drive.checked`).
@@ -11850,6 +11855,13 @@ def screen_lot(
         lot, designs, every_form(designs), again=every_form, first=plain,
         may=lambda s: drive_elsewhere.worth_trying(s, lot, by),
     )
+
+    def sideways(design: Design, missed: tuple[float, float]) -> Screened | None:
+        with doors_to_the_side():
+            return one(side_doors(lot, missed), design)
+
+    if not lot.facts.landlocked and door_bearings(lot):
+        got = side_door_steps.checked(designs, got, again=sideways)
     return widened_street.checked(
         lot,
         shared_drive.checked(lot, designs, got, again=one),

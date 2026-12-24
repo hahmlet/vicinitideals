@@ -35,6 +35,7 @@ from flats.geom.edges import Edge, EdgeClass, LotEdges, Tier, bearing_deg
 from flats.geom.envelope import Setbacks
 from flats.ingest import all_holds
 from flats.ingest import quadfit as q
+from flats.ingest import side_door_steps
 from flats.score import relief, slack
 from flats.score.flags import Colour
 from flats.score.screen import Triage
@@ -266,3 +267,62 @@ def test_the_opened_court_is_tried_without_the_lanes_room_for_steps() -> None:
 def test_the_opened_court_is_finished_unless_more_than_the_maximum_fails(colour, missed, never) -> None:
     read = SimpleNamespace(colour=colour, triage=None, binds=[SimpleNamespace(check=c) for c in missed])
     assert all_holds.never_opens(SimpleNamespace(screening=read, signed=read), "setback_front_max_ft") is never
+
+
+# --- the side-yard doors where only the steps fail ----------------------------------
+
+
+def _finished(colour, binds=(), *, side=False, fits=True, required="required"):
+    read = SimpleNamespace(
+        colour=colour, triage=None,
+        binds=[SimpleNamespace(check=c, observed=59.9, threshold=51.5) for c in binds],
+    )
+    return SimpleNamespace(
+        signed=read, screening=read, drawing={"fits": fits},
+        rules=rules(entrance_faces_street=required) if required else rules(),
+        lot=SimpleNamespace(facts=SimpleNamespace(entrance_side_fit=(0.0, 1.0) if side else None)),
+    )
+
+
+def _sideways(first, side):
+    asked = []
+
+    def again(design, missed):
+        asked.append(missed)
+        return side
+
+    (out,) = side_door_steps.checked([_DESIGN], [first], again=again)
+    return out, asked
+
+
+def test_a_red_on_its_steps_alone_takes_the_side_yard_doors() -> None:
+    first, side = _finished(Colour.red, ["foundation_steps_cap"]), _finished(Colour.yellow, side=True)
+    out, asked = _sideways(first, side)
+    assert out is side and asked == [(59.9, 51.5)]
+
+
+@pytest.mark.parametrize("first", [
+    _finished(Colour.red, ["foundation_steps_cap", "fire_access_ft"]),
+    _finished(Colour.red, ["fit_ft"]),
+    _finished(Colour.red),
+    _finished(Colour.red, ["foundation_steps_cap"], required=None),
+    _finished(Colour.red, ["foundation_steps_cap"], side=True),
+    _finished(Colour.red, ["foundation_steps_cap"], fits=False),
+    _finished(Colour.yellow),
+    _finished(Colour.green),
+])
+def test_no_other_answer_is_searched_sideways_for_its_steps(first) -> None:
+    out, asked = _sideways(first, _finished(Colour.yellow, side=True))
+    assert out is first and not asked
+
+
+@pytest.mark.parametrize("side", [
+    None,
+    _finished(Colour.green, side=True),
+    _finished(Colour.yellow),
+    _finished(Colour.red, ["foundation_steps_cap"], side=True),
+    _finished(Colour.yellow, ["fire_access_ft"], side=True),
+])
+def test_only_a_yellow_held_on_its_doors_takes_the_reds_place(side) -> None:
+    first = _finished(Colour.red, ["foundation_stair_room"])
+    assert _sideways(first, side)[0] is first
