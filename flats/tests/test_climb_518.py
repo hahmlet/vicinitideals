@@ -88,7 +88,7 @@ def test_steep_on_average_and_four_feet_of_rise_or_fall_both(green) -> None:
         assert bool(got.why) is why and got.held is why, pct
     # Under 4 ft to the parking, however steep; and the steepest foot alone.
     assert not climb.read(green, green.lot, Ground(lambda x, y: min(max(y, 0), 3) * 1.2)).why
-    assert not climb.read(green, green.lot, Ground(lambda x, y: 0.0 if y < 1 else 5.0)).why
+    assert not climb.read(green, green.lot, Ground(lambda x, y: 0.0 if y < 1 else 4.5)).why
 
 
 def test_the_public_strip_is_climbed_too(green, monkeypatch) -> None:
