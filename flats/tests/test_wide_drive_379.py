@@ -86,6 +86,7 @@ def test_an_aisle_that_holds_the_drive_is_left_as_it_was(plan) -> None:  # noqa:
     s = _wide(plan, 20.0)
     assert sd.proved(s, s.drawing) is not None
     assert sd.wide_drive(s) is None
+    s = dataclasses.replace(s, street_edges=None)
     assert q.drive_drawn(s, s.lot) is s
 
 
