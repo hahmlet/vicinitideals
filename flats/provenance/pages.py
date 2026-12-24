@@ -171,29 +171,27 @@ def _pages_of(data: bytes, *, extraction: str, path: str = "") -> list[list[str]
     from pypdf import PdfReader
 
     from flats.provenance.mend import restore, restore_joins
-    from flats.provenance.pdf_hold import held_extraction
+    from flats.provenance.pdf_hold import page_text
 
-    mode = {} if extraction == "plain" else {"extraction_mode": "layout"}
     out = []
     # Under the same held extraction rules as the fetch that stored the text.
-    # Without the hold, pypdf 6.16's spacing changes made every mapped
-    # document "no longer match what the source serves" -- the text had not
-    # moved, the library had.
-    with held_extraction():
-        for page in PdfReader(BytesIO(data)).pages:
-            if "/Contents" not in page:
-                out.append([])
-                continue
-            text = (page.extract_text(**mode) or "").replace("\r\n", "\n")
-            # The glyphs no font maps to Unicode, stored as the replacement
-            # character by the fetch. Left as NUL here, every line holding one
-            # would disagree with its stored twin.
-            text = text.replace("\x00", "�")
-            # And a ligature glyph written out as its letters, as the fetch
-            # stores it (flats-html-text/9).
-            text = restore(text)
-            text = restore_joins(path, text)
-            out.append([line.rstrip() for line in text.split("\n")])
+    # Without the hold, a newer pypdf's spacing made every mapped document "no
+    # longer match what the source serves" -- the text had not moved, the
+    # library had.
+    for page in PdfReader(BytesIO(data)).pages:
+        if "/Contents" not in page:
+            out.append([])
+            continue
+        text = page_text(page, extraction=extraction).replace("\r\n", "\n")
+        # The glyphs no font maps to Unicode, stored as the replacement
+        # character by the fetch. Left as NUL here, every line holding one
+        # would disagree with its stored twin.
+        text = text.replace("\x00", "�")
+        # And a ligature glyph written out as its letters, as the fetch
+        # stores it (flats-html-text/9).
+        text = restore(text)
+        text = restore_joins(path, text)
+        out.append([line.rstrip() for line in text.split("\n")])
     return out
 
 

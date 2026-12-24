@@ -500,48 +500,142 @@ def test_layout_measures_a_remapped_dash_as_its_decoded_character() -> None:
     assert _unheld(data, extraction_mode="layout") == "Note—See"
 
 
-def test_the_hold_is_scoped_to_the_extraction() -> None:
-    # The patches are module attributes of pypdf; outside the block pypdf is
-    # its own shipped self, so nothing else in the process inherits the hold.
+def test_the_reader_is_ours_and_pypdf_is_left_as_shipped(monkeypatch: pytest.MonkeyPatch) -> None:
+    # The hold used to rewrite pypdf in memory; pypdf 7 left nothing to rewrite,
+    # so the reader is our own copy (flats.provenance.pdf_text). pypdf's own
+    # extraction is neither patched nor called: breaking it changes nothing.
+    from pypdf import PageObject
+
+    from flats.provenance.fetch import pdf_to_text
+    from flats.provenance.pages import _pages_of
+
+    def shipped(*_: object, **__: object) -> str:
+        raise AssertionError("pypdf's own text extraction was used")
+
+    monkeypatch.setattr(PageObject, "extract_text", shipped)
+    monkeypatch.setattr(PageObject, "_extract_text", shipped)
+    monkeypatch.setattr(PageObject, "_layout_mode_text", shipped)
+
+    for extraction in ("layout", "plain"):
+        assert "regulations" in pdf_to_text(_two_runs(0.4), extraction=extraction)
+        assert _pages_of(_two_runs(0.4), extraction=extraction) == [["regulations"]]
+
+
+def test_the_reader_does_not_import_pypdfs_own_extraction() -> None:
+    # A pypdf upgrade must reach the parser and the filters, never the rule for
+    # where a space goes. One import from upstream's extraction package would
+    # tie the stored text to the installed version again.
+    from pathlib import Path
+
+    from flats.provenance import pdf_text
+
+    root = Path(pdf_text.__file__).parent
+    sources = list(root.rglob("*.py"))
+
+    assert len(sources) >= 8
+    for source in sources:
+        text = source.read_text(encoding="utf-8")
+        assert "import pypdf._text_extraction" not in text, source.name
+        assert "from pypdf._text_extraction" not in text, source.name
+        assert ".extract_text(" not in text, source.name
+
+
+def _composite_page(declared: int) -> bytes:
+    """Two runs in a composite font that lists "a" and "b", not a space, and
+    declares a default width: what Tualatin's code and the OCR layers carry."""
     from io import BytesIO
 
-    from pypdf import PdfReader
-
-    from flats.provenance.pdf_hold import held_extraction
-
-    def read() -> str:
-        page = PdfReader(BytesIO(_two_runs(0.6))).pages[0]
-        return page.extract_text(extraction_mode="layout").strip()
-
-    with held_extraction():
-        assert read() == "regulations"
-    assert read() == "regulatio ns"
-
-
-def test_a_pypdf_that_moved_the_held_line_fails_loud(monkeypatch: pytest.MonkeyPatch) -> None:
-    # A later pypdf that rewrites one of the held lines must stop extraction,
-    # not quietly read the corpus under a third rule.
-    from flats.provenance import pdf_hold
-
-    monkeypatch.setattr(
-        pdf_hold,
-        "_HELD",
-        (
-            (
-                "pypdf._text_extraction._layout_mode._fixed_width_page",
-                "recurse_to_target_op",
-                "a line pypdf never shipped",
-                "anything",
-                (),
-                "",
-            ),
-        ),
+    from pypdf import PdfWriter
+    from pypdf.generic import (
+        ArrayObject,
+        DecodedStreamObject,
+        DictionaryObject,
+        NameObject,
+        NumberObject,
     )
-    monkeypatch.setattr(pdf_hold, "_compiled", None)
 
-    with pytest.raises(RuntimeError, match="re-verify the stored corpus"):
-        with pdf_hold.held_extraction():
-            pass
+    writer = PdfWriter()
+    page = writer.add_blank_page(width=300, height=200)
+    widths = ArrayObject([NumberObject(97), ArrayObject([NumberObject(400), NumberObject(400)])])
+    descendant = DictionaryObject(
+        {
+            NameObject("/Type"): NameObject("/Font"),
+            NameObject("/Subtype"): NameObject("/CIDFontType2"),
+            NameObject("/BaseFont"): NameObject("/HiddenHorzOCR"),
+            NameObject("/DW"): NumberObject(declared),
+            NameObject("/W"): widths,
+        }
+    )
+    font = DictionaryObject(
+        {
+            NameObject("/Type"): NameObject("/Font"),
+            NameObject("/Subtype"): NameObject("/Type0"),
+            NameObject("/BaseFont"): NameObject("/HiddenHorzOCR"),
+            NameObject("/Encoding"): NameObject("/Identity-H"),
+            NameObject("/DescendantFonts"): ArrayObject([writer._add_object(descendant)]),
+        }
+    )
+    page[NameObject("/Resources")] = DictionaryObject(
+        {NameObject("/Font"): DictionaryObject({NameObject("/F1"): writer._add_object(font)})}
+    )
+    content = DecodedStreamObject()
+    # "a" is 4 wide at 10 pt, so the second run starts 12 past the first's end.
+    content.set_data(b"BT /F1 10 Tf 10 100 Td <0061> Tj 16 0 Td <0062> Tj ET")
+    page[NameObject("/Contents")] = writer._add_object(content)
+    buf = BytesIO()
+    writer.write(buf)
+    return buf.getvalue()
+
+
+def test_a_space_the_font_does_not_list_is_half_the_declared_default() -> None:
+    # pypdf 7 takes half the average of the listed widths (200 here) and reads
+    # the declared default only afterwards; 6.21.4 took half the default (500),
+    # which is what sets the columns of Tualatin's code and of the page scans.
+    from pypdf import PdfReader
+    from io import BytesIO
+
+    from flats.provenance.pdf_text._fonts import font_of
+
+    page = PdfReader(BytesIO(_composite_page(1000))).pages[0]
+    font = font_of(page["/Resources"]["/Font"]["/F1"].get_object())
+
+    assert font.space_width == 500
+    assert font.character_widths["default"] == 1000
+
+
+def test_a_type3_fonts_widths_are_read_as_they_stand() -> None:
+    # pypdf 7 scales a Type3 font's widths by its /FontMatrix; 6.21.4 did not.
+    from pypdf.generic import (
+        ArrayObject,
+        DictionaryObject,
+        FloatObject,
+        NameObject,
+        NumberObject,
+        StreamObject,
+    )
+
+    from flats.provenance.pdf_text._fonts import font_of
+
+    font = DictionaryObject(
+        {
+            NameObject("/Type"): NameObject("/Font"),
+            NameObject("/Subtype"): NameObject("/Type3"),
+            NameObject("/FontMatrix"): ArrayObject(
+                [FloatObject(x) for x in ("0.01", "0", "0", "0.01", "0", "0")]
+            ),
+            NameObject("/FontBBox"): ArrayObject([NumberObject(x) for x in (0, 0, 10, 10)]),
+            NameObject("/CharProcs"): DictionaryObject({NameObject("/a"): StreamObject()}),
+            NameObject("/Encoding"): DictionaryObject(
+                {NameObject("/Differences"): ArrayObject([NumberObject(97), NameObject("/a")])}
+            ),
+            NameObject("/FirstChar"): NumberObject(97),
+            NameObject("/LastChar"): NumberObject(97),
+            NameObject("/Widths"): ArrayObject([FloatObject("45.7")]),
+        }
+    )
+
+    assert font_of(font).character_widths["a"] == 45
+    assert "/FontMatrix" in font, "the caller's font is not changed"
 
 
 def test_a_fused_extraction_is_measured_not_mistaken_for_an_empty_code() -> None:
@@ -766,33 +860,23 @@ def test_the_cell_marker_never_reaches_the_stored_text() -> None:
 # stores clean, parses fine, and is missing the part that named the columns.
 
 
-def test_a_page_that_lost_text_reaches_the_caller(monkeypatch) -> None:
-    # pypdf does not fail on rotated text; it logs a warning on a logger
+def test_a_page_that_lost_text_reaches_the_caller() -> None:
+    # The reader does not fail on rotated text; it logs a warning on a logger
     # nobody listened to and returns a page that looks whole. Gresham prints
     # the column headers of its plan-district setback tables sideways, so
     # eleven columns of setbacks reached the store with nothing naming them
     # and no error anywhere in the pipeline.
-    import logging
-
-    import pypdf
-
     from flats.provenance.fetch import pdf_to_text
 
-    class _Page(dict):
-        def __init__(self) -> None:
-            super().__init__({"/Contents": object()})
-
-        def extract_text(self, **_: object) -> str:
-            logging.getLogger("pypdf").warning(
-                "Rotated text discovered. Output will be incomplete."
-            )
-            return "10 ft. 8 ft. 20 ft. 5 ft."
-
-    monkeypatch.setattr(pypdf, "PdfReader", lambda _stream: type("R", (), {"pages": [_Page()]})())
+    data = _helvetica_page(
+        "BT /F1 12 Tf 10 100 Td (10 ft. 8 ft.) Tj ET BT /F1 12 Tf 0 1 -1 0 60 20 Tm (LDR-5) Tj ET"
+    )
     lost: list[str] = []
 
-    text = pdf_to_text(b"%PDF-not-really", lost=lost)
+    text = pdf_to_text(data, lost=lost)
 
+    assert "LDR-5" not in text, "the page this is about: its column header is dropped"
+    assert "LDR-5" in pdf_to_text(data, extraction="plain")
     assert "10 ft." in text, "the text it did read is still stored"
     assert len(lost) == 1
     assert lost[0].startswith("1 page(s) carry rotated text that layout mode drops")
@@ -806,15 +890,16 @@ def test_the_handler_counts_only_what_it_is_for() -> None:
     import logging
 
     from flats.provenance.fetch import _Dropped
+    from flats.provenance.pdf_hold import READER_LOGGER
 
     handler = _Dropped()
     handler.emit(
         logging.LogRecord(
-            "pypdf", logging.WARNING, "", 0, "Rotated text discovered. Output will be incomplete.", (), None
+            READER_LOGGER, logging.WARNING, "", 0, "Rotated text discovered. Output will be incomplete.", (), None
         )
     )
     handler.emit(
-        logging.LogRecord("pypdf", logging.WARNING, "", 0, "Xref table not zero-indexed.", (), None)
+        logging.LogRecord(READER_LOGGER, logging.WARNING, "", 0, "Xref table not zero-indexed.", (), None)
     )
 
     assert handler.rotated == 1
@@ -946,16 +1031,11 @@ def _one_page(monkeypatch: pytest.MonkeyPatch, text: str) -> None:
     """A PDF of one page that extracts to exactly ``text``."""
     import pypdf
 
-    class _Page(dict):
-        def __init__(self) -> None:
-            super().__init__({"/Contents": object()})
+    from flats.provenance import fetch
 
-        def extract_text(self, **_: object) -> str:
-            return text
-
-    monkeypatch.setattr(
-        pypdf, "PdfReader", lambda _stream: type("R", (), {"pages": [_Page()]})()
-    )
+    page = {"/Contents": object()}
+    monkeypatch.setattr(pypdf, "PdfReader", lambda _stream: type("R", (), {"pages": [page]})())
+    monkeypatch.setattr(fetch, "page_text", lambda _page, *, extraction: text)
 
 
 def test_an_undecodable_glyph_is_stored_as_a_glyph_that_says_so(

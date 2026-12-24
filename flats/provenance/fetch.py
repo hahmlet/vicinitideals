@@ -54,7 +54,7 @@ from flats.provenance.sources import (
     fetch as fetch_source,
 )
 from flats.provenance.mend import glyphs, restore
-from flats.provenance.pdf_hold import held_extraction
+from flats.provenance.pdf_hold import READER_LOGGER, page_text
 from flats.provenance.repoint import (
     config_files,
     line_map,
@@ -509,7 +509,7 @@ def slice_between(text: str, start: str = "", end: str = "", *, nth: int = 1) ->
     return out.strip() + "\n"
 
 
-#: What pypdf says, on a logger nobody was listening to, when layout mode
+#: What the PDF reader says, on a logger nobody was listening to, when layout mode
 #: meets text the page rotates. It does not fail; it drops the text. Gresham
 #: prints the column headers of its plan-district setback tables sideways, so
 #: eleven columns of numbers reached the store with nothing naming them and no
@@ -567,15 +567,14 @@ def pdf_to_text(
 
     from pypdf import PdfReader
 
-    mode = {} if extraction == "plain" else {"extraction_mode": "layout"}
     reader = PdfReader(BytesIO(data))
     pages = []
     dropped = _Dropped()
-    logger = logging.getLogger("pypdf")
+    logger = logging.getLogger(READER_LOGGER)
     logger.addHandler(dropped)
     # Read as pypdf 6.15 read, the rules every stored PDF was extracted under
-    # (see pdf_hold): a newer pypdf re-spaces words and re-breaks lines.
-    with held_extraction():
+    # (see pdf_hold): pypdf's own reader re-spaces words and re-breaks lines.
+    try:
         for page in reader.pages:
             if "/Contents" not in page:
                 # A page with no content stream is a legal, genuinely blank page —
@@ -585,8 +584,9 @@ def pdf_to_text(
                 # any other extraction failure still fails loud.
                 pages.append("")
                 continue
-            pages.append((page.extract_text(**mode) or "").replace("\r\n", "\n"))
-    logger.removeHandler(dropped)
+            pages.append(page_text(page, extraction=extraction).replace("\r\n", "\n"))
+    finally:
+        logger.removeHandler(dropped)
     if lost is not None and dropped.rotated:
         lost.append(
             f"{dropped.rotated} page(s) carry rotated text that layout mode "

@@ -57,7 +57,7 @@ physically on this lot, with its parking and vehicle access?
 | Every `code:` entry declares its own `end:` marker. Reader switches (`extraction: plain`, `allow_thin: true`, `spaced: true` for letter-spaced PDFs) go in the declaration, never only at a command prompt | A re-fetch must reproduce the same text without anyone remembering a flag. Letter-spacing is **declared, never detected** | `flats/provenance/fetch.py`, `flats/tests/test_fetch.py`, `test_despace.py` |
 | `allow_thin` is for sections that are really prose or Y/N tables (few numbers). Record why in a comment | The plausibility gate refuses thin text because that is usually a failed extraction | `code:` blocks in e.g. `or/multnomah/wood-village.yaml` |
 | Read the whole title, not the zoning chapter only. Streets and public-places titles (driveway approach widths, access management) and public-works standards hold standards the zoning chapter points at by name | A driveway width once sat for weeks in Title 12 while the layer claimed "no encodable width" | `python -m flats.encode.crossrefs` lists unread references. Work the rows flagged BINDING before writing any absence |
-| The store hashes **extracted** text. A reader or library change looks exactly like a city amendment | A library upgrade once faked dozens of "amendments". Diff old vs new extraction before deciding a city changed anything | `flats/provenance/pdf_hold.py` (holds PDF extraction to the version the corpus was read under). `fetch.py --repoint` follows a quote to its new lines. `--loose` is for a change of publisher. The option is `--docs`, not `--doc` |
+| The store hashes **extracted** text. A reader or library change looks exactly like a city amendment | A library upgrade once faked dozens of "amendments". Diff old vs new extraction before deciding a city changed anything | `flats/provenance/pdf_hold.py` (holds PDF extraction to the rules the corpus was read under; `scripts/flats_pdf_corpus.py check` proves a new pypdf leaves the text alone). `fetch.py --repoint` follows a quote to its new lines. `--loose` is for a change of publisher. The option is `--docs`, not `--doc` |
 | A jurisdiction can have **two** glossaries, or a glossary hidden inline in a chapter | Terms defined off the definitions chapter decide which noun the pod is | Declare the span with `definitions_at:` (`flats/encode/glossary.py`) |
 
 ## 3. Reading and citing
@@ -366,7 +366,7 @@ Full format: [flats/config/footnotes/README.md](../../flats/config/footnotes/REA
 | Layers | `flats/config/jurisdictions/or/<county>/*.yaml`, `or/_state.yaml` |
 | Footnote rulings | `flats/config/footnotes/or/<county>/<city>.yaml` |
 | Pod designs | `flats/config/pods/`, `flats/designs/model.py` |
-| Fetch / store / drift | `flats/provenance/fetch.py`, `store.py`, `repoint.py`, `pdf_hold.py` |
+| Fetch / store / drift | `flats/provenance/fetch.py`, `store.py`, `repoint.py`, `pdf_hold.py`, `pdf_text/` (our own PDF reader) |
 | Reading tools and ledgers | `flats/encode/` (`readiness`, `columns`, `glossary`, `districts`, `crossrefs`, `missed`, `qualified`, `applied`, `refusals`, `exemptions`, `height`, …) |
 | Lot geometry (site facts) | `flats/geom/` (`alley`, `corner`, `culdesac`, `neighbour`, `corridor`, `envelope`) |
 | Screen and paper lot | `flats/score/screen.py`, `flats/score/paper.py` |

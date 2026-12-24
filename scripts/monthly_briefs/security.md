@@ -8,8 +8,9 @@ The runner's audit (pip-audit against the exported lock, this morning) found:
 
 {AUDIT}
 
-Held on purpose, do NOT move: the pypdf pin in pyproject belongs to the extraction hold
-(flats/provenance/pdf_hold.py; FOLLOWUPS 224 owns it). A pypdf fix outside the pin: report it.
+Held on purpose, do NOT move: the pypdf pin in pyproject. Our own PDF reader (flats/provenance/pdf_hold.py)
+runs on pypdf's parser, so a new minor version can move stored code text. A fix INSIDE the pin: take it. A
+fix outside the pin: report it, saying it needs `scripts/flats_pdf_corpus.py check` first.
 
 Steps:
 1. `uv lock --upgrade-package <name>` per package above, then `uv sync --all-extras`

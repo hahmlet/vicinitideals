@@ -57,7 +57,7 @@ SECURITY_BUDGET = 20.0
 CODE_CHANGES_BUDGET = 10.0
 BUILDING_CODES_BUDGET = 3.0
 # Locked below a fix on purpose; the audit lists them but they do not wake the worker.
-HELD = {"pypdf": "pinned in pyproject by the extraction hold (FOLLOWUPS 224); a fix outside the pin waits for that item"}
+HELD = {"pypdf": "pinned in pyproject under our own PDF reader (FOLLOWUPS 224); a fix outside the pin needs scripts/flats_pdf_corpus.py check first"}
 SWEEP_ARGS = ["--all", "--check", "--pace", "60", "--retry-after", "1800", "--retries", "3"]
 DRY_SWEEP_PATHS = ["or/ors.197.772.txt", "or/ors.92.031.txt"]  # two small state pages
 

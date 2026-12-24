@@ -90,10 +90,10 @@ flats = [
     "pyyaml>=6",
     # Oregon codifiers publish zoning chapters as PDF, not HTML — Portland's
     # Title 33 included. Reading the source means reading PDFs.
-    # 6.21.x only: flats/provenance/pdf_hold.py rewrites exact 6.21.4 extraction lines back
-    # to the rules the corpus was read under. A new release needs every cached book
-    # re-extracted and compared before the cap moves (FOLLOWUPS 224).
-    "pypdf>=6.21.4,<6.22",
+    # Our own frozen reader (flats/provenance/pdf_text) decides where a space or a line goes;
+    # pypdf parses the file under it, through some private names. So a new 7.x minor needs
+    # `scripts/flats_pdf_corpus.py check` before the cap moves (FOLLOWUPS 224).
+    "pypdf>=7.4.2,<7.5",
     # The acquire stage reads Metro RLIS shapefile members straight out of the
     # quarterly ZIP; pure Python, no GDAL.
     "pyshp>=2.3",

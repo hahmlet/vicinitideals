@@ -113,16 +113,12 @@ def test_king_city_decision_making_reads_whole() -> None:
 def test_page_extraction_restores_king_city_word_joins(monkeypatch: pytest.MonkeyPatch) -> None:
     import pypdf
 
+    from flats.provenance import pdf_hold
     from flats.provenance.pages import _pages_of
 
-    class _Page(dict):
-        def __init__(self) -> None:
-            super().__init__({"/Contents": object()})
-
-        def extract_text(self, **_: object) -> str:
-            return "AP ARTMENTS AND TOWNHOUSES ZONE"
-
-    monkeypatch.setattr(pypdf, "PdfReader", lambda _stream: type("R", (), {"pages": [_Page()]})())
+    page = {"/Contents": object()}
+    monkeypatch.setattr(pypdf, "PdfReader", lambda _stream: type("R", (), {"pages": [page]})())
+    monkeypatch.setattr(pdf_hold, "page_text", lambda _page, *, extraction: "AP ARTMENTS AND TOWNHOUSES ZONE")
 
     assert _pages_of(
         b"%PDF-not-really",
@@ -208,16 +204,12 @@ def test_an_older_text_without_glyphs_is_still_current() -> None:
 def test_the_pdf_extraction_restores_the_letters(monkeypatch: pytest.MonkeyPatch) -> None:
     import pypdf
 
+    from flats.provenance import fetch
     from flats.provenance.fetch import pdf_to_text
 
-    class _Page(dict):
-        def __init__(self) -> None:
-            super().__init__({"/Contents": object()})
-
-        def extract_text(self, **_: object) -> str:
-            return f"Ground {FL}oor area, a{FF}ordable"
-
-    monkeypatch.setattr(pypdf, "PdfReader", lambda _stream: type("R", (), {"pages": [_Page()]})())
+    page = {"/Contents": object()}
+    monkeypatch.setattr(pypdf, "PdfReader", lambda _stream: type("R", (), {"pages": [page]})())
+    monkeypatch.setattr(fetch, "page_text", lambda _page, *, extraction: f"Ground {FL}oor area, a{FF}ordable")
 
     text = pdf_to_text(b"%PDF-not-really")
 
