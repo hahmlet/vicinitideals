@@ -79,6 +79,10 @@ TAIL_FACTOR = 3.0
 #: ... and at least this long, in seconds.
 TAIL_MIN_SECONDS = 120.0
 
+#: How long a run whose every chunk is answered still waits for second copies
+#: to cross-check, in seconds: a slow copy held finished trials 20 minutes.
+LATE_COPY_SECONDS = 45.0
+
 #: The cost book (:class:`batch.LotBook`) takes each kept chunk's timings at
 #: once and is written at most this often, in seconds, and when the run ends
 #: however it ends: a run that dies keeps what it learned (FOLLOWUPS 244).
@@ -310,6 +314,7 @@ def run_pool(
     grow_every: float = GROW_SECONDS,
     tail_factor: float = TAIL_FACTOR,
     tail_min: float = TAIL_MIN_SECONDS,
+    late_copy: float = LATE_COPY_SECONDS,
     idle_limit: float | None = 3600.0,
     book_every: float = BOOK_SAVE_SECONDS,
     meter_every: float = METER_SECONDS,
@@ -708,7 +713,15 @@ def run_pool(
         began = last_look = clock()
         busy_for: dict[str, float] = {}
         meter = getattr(backend, "meter", None)
+        answered: float | None = None
         while waiting or running:
+            if waiting or any(n not in kept for n in running):
+                answered = None
+            elif answered is None:
+                answered = clock()
+            elif clock() - answered >= late_copy:
+                log(f"pool: every chunk is answered; {len(running)} second copies not waited for")
+                break
             if meter is not None and clock() - last_meter >= meter_every:
                 for s in list(slots.values()):
                     if s.ready and not s.metering:

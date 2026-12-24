@@ -1489,6 +1489,21 @@ types:
     approved_by: null
     approved_on: null
     raised_from: [TOLERATED]
+  LOT-SHORT-BY-AN-INCH:
+    description: "Have it surveyed: on the county map the lot is an inch or less short of a minimum width, depth or street frontage, or short of its minimum area by no more than an inch along its longest side (FOLLOWUPS 384)"
+    kind: parametric
+    risk: possible
+    severity: 4
+    absorbs: null
+    resolution: per_lot_review
+    scope: per_lot
+    key: [lot, design, check]
+    path: "The lot's survey at acquisition"
+    priority: later
+    status: pending
+    approved_by: null
+    approved_on: null
+    raised_from: [LOT_SHORT_BY_AN_INCH]
   CHECK-OPTIMISTIC:
     description: "A check was computed from a proxy that runs in the lot's favour"
     kind: categorical
@@ -5375,6 +5390,22 @@ types:
     approved_by: null
     approved_on: null
     raised_from: [CEMETERY_ON_LOT]
+  # FOLLOWUPS 389: raised by flats.ingest.assign on a measured lot that is not RED.
+  LOT-MAY-BE-COMMON-LAND:
+    description: "The county's roll values the lot at $0 although its block is not newly built, or the state values it instead of the county: it may be a neighbourhood's common land or a utility's site, which nobody sells"
+    kind: categorical
+    risk: possible
+    severity: 8
+    absorbs: null
+    resolution: per_lot_review
+    scope: per_lot
+    key: [lot]
+    path: "A person reads the owner of record and the aerial: common land and substations are named RED, a private lot is named settled (flats/config/roll_red.yaml; rulings.yaml 2026-12-23-zero-value-old-block-yellow)"
+    priority: later
+    status: pending
+    approved_by: null
+    approved_on: null
+    raised_from: [MAY_BE_COMMON_LAND]
   LOT-NOT-MEASURED:
     description: "The lot passed every gate but the measuring pipeline dropped it before a fit"
     kind: categorical

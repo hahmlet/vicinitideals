@@ -45,6 +45,9 @@ for each lot it cannot colour, why:
   land too, RED on the same terms and at the same share, read here against
   the lot table on every run. Where graves lie, or may, on less of the lot
   its answer stands but is held YELLOW (``CEMETERY_ON_LOT``);
+* a **measured lot the county roll values at $0** in a block that is not new,
+  or that the state values: held YELLOW, it may be common or utility land
+  (``MAY_BE_COMMON_LAND``, :func:`flats.geom.roll.unsold_hold`);
 * a lot the **county tax roll** rules out (:mod:`flats.geom.roll`: public land
   by roll code, a tract or common parcel, open space, a parcel valued at $0
   -- Steph 2026-10-09, FOLLOWUPS 59, "All red") is RED with ``COUNTY_ROLL_RED``
@@ -119,6 +122,10 @@ USE_PROHIBITED = "USE_PROHIBITED"
 #: A lot too small or too narrow for the building, by arithmetic alone.
 POD_CANNOT_FIT = "POD_CANNOT_FIT"
 REASONS = (*GATES, NOT_MEASURED, USE_PROHIBITED, INSTITUTIONAL_USE, ROLL_RED, POD_CANNOT_FIT)
+#: The reason a measured lot the roll values at $0 is held YELLOW on, and its
+#: flag (:func:`flats.geom.roll.unsold_hold`, FOLLOWUPS 389).
+MAY_BE_COMMON_LAND = "MAY_BE_COMMON_LAND"
+COMMON_LAND_FLAG = "LOT-MAY-BE-COMMON-LAND"
 #: The quadfit step named on a pocket lot whose measurement was set aside
 #: because quadfit measured it under another layer or zone than normalize
 #: reads (:func:`pocket_disagreements`).
@@ -626,6 +633,8 @@ def assign(
     from flats.geom.roll import built_lots
     from flats.geom.roll import load_rules as roll_rules
     from flats.geom.roll import read as roll_read
+    from flats.geom.roll import unsold_hold
+    from flats.ingest.holds import held as hold_rows
     from flats.ingest.institutional import ROLL_COLUMNS
 
     columns = ["county", "tlid", "juris_city", "jurisdiction", "zone", "zone_raw", "area_sqft", "gate", "rules_layer", "inside_ugb"]
@@ -810,6 +819,15 @@ def assign(
     else:
         say("newest lot map: NONE GIVEN -- no GREEN was checked against a lot map newer than the one it was measured on")
 
+    # Measured lots only: a lot no scan has measured is not GREEN, and once
+    # it is measured this reads it on the same run.
+    unsold = {
+        t: why for row in lot_rows
+        if (t := str(row["tlid"]).rstrip()) in measured and (why := unsold_hold(row, roll_rules_, built)) is not None
+    }
+    frame, unsold_held = hold_rows(frame, unsold, COMMON_LAND_FLAG, MAY_BE_COMMON_LAND)
+    say(f"county roll: {len(unsold_held):,} lots valued at $0 held YELLOW, common or utility land perhaps")
+
     synthetic_frame = pd.DataFrame(synthetic, columns=list(ROW_COLUMNS))
     both = pd.concat([frame, synthetic_frame], ignore_index=True) if len(synthetic_frame) else frame
     both, graves_held = cemetery.held(both, grave_holds, _said_source)
@@ -854,6 +872,7 @@ def assign(
             "roll_by_tier": dict(sorted((k.removeprefix("roll_"), v) for k, v in by_category.items() if k.startswith("roll_"))),
             "institutional_were_scanned": inst_measured,
             "cemetery_held_lots": graves_held,
+            "roll_held_lots": unsold_held,
             "church_lots": church_lots,
             "ruled_red_were_scanned": ruled_measured,
             "lot_map_date": lot_map_meta.get("map_date"),
@@ -901,6 +920,8 @@ def describe(meta: dict[str, Any]) -> list[str]:
         )
     if a.get("cemetery_held_lots"):
         out.append(f"  - CEMETERY_ON_LOT (held YELLOW, graves on the lot or near): {len(a['cemetery_held_lots']):,}")
+    if a.get("roll_held_lots"):
+        out.append(f"  - MAY_BE_COMMON_LAND (held YELLOW, valued at $0 in a block that is not new, or by the state): {len(a['roll_held_lots']):,}")
     if a.get("roll_by_tier"):
         out.append(
             "  - COUNTY_ROLL_RED, by tier (red, out of the scan): "
