@@ -52,6 +52,7 @@ from typing import Any
 import yaml
 
 from flats.geom.dem_window import elevations
+from flats.geom.ground_grid import from_ground, to_ground
 
 #: The working CRS every geometry here arrives and leaves in (feet).
 CRS_WORKING = "EPSG:2913"
@@ -366,10 +367,7 @@ class Terrain:
         crs = (self.tiles[0] if self.tiles else self.coarse).crs if (self.tiles or self.coarse) else None
         self._fwd = self._back = None
         if crs is not None:
-            from pyproj import Transformer
-
-            self._fwd = Transformer.from_crs(CRS_WORKING, crs, always_xy=True)
-            self._back = Transformer.from_crs(crs, CRS_WORKING, always_xy=True)
+            self._fwd, self._back = to_ground(crs), from_ground(crs)
 
     # -- reading --------------------------------------------------------------
 

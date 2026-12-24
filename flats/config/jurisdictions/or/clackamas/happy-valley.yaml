@@ -4631,25 +4631,27 @@ zones:
       # table it appears in, so its absence here is a distinction the code is
       # drawing rather than an omission.
       #
-      # The unit-lot door (townhouses and rowhouses, permitted outright in the
-      # same table, L1229 and L1232) was a variant until 2026-10-08 and is
-      # closed by ruling, not by the table: see the note.
+      # Split onto unit lots the same table says yes: townhouses and
+      # rowhouses are permitted outright. Closed by the by-right ruling from
+      # 2026-10-08 to 2026-12-23; see the note.
       value: false
       quote: "or/clackamas/happy-valley/16.22/16.22.060.txt#L24,L28,L31-L32"
+      variants:
+        - value: true
+          when: [unit_lots]
+          quote: "or/clackamas/happy-valley/16.22/16.22.060.txt#L24,L28,L31"
     max_height_ft:
       value: 65
       quote: "or/clackamas/happy-valley/16.22/16.22.060.txt#L105,L114"
     notes: >-
-      RED, RE-RULED 2026-10-14 under Steph's review rule (it replaces the
-      by-right-only ruling of 2026-10-08 and keeps this zone red): the review
-      does not check the pod against standards, it writes them -- lot size,
-      width, depth, coverage and every setback are "Variable" until the
-      review sets them, a one-off decision. The 2026-10-08 reading: the only
-      way to a four-unit building here is to put the units on their own lots as townhouses, and the standards
-      for that are "determined through the master plan process or design review
-      application" (Table 16.22.060-2 note 2); a review is not by-right, so this
-      zone is refused. The unit-lot variant was removed with the ruling; it can
-      go back, with the dimensions, if the ruling is reversed.
+      YELLOW AT BEST, never GREEN (2026-12-23, FOLLOWUPS 398). Townhouses are
+      permitted and no size is printed for them, so this is "a zone with no
+      clear standards to judge by" (rulings.yaml
+      2026-10-15-clear-objective-green-flag, "grey, never invented numbers"):
+      the sizes stay unanswered and an unanswered required size holds a lot
+      out of GREEN. It was RED from 2026-10-08 (by-right only) and again from
+      2026-10-14 (a review that writes the standards); the 2026-10-15 ruling
+      narrows both inside an urban growth boundary, where this city is.
       A zone the screen cannot clear and should not pretend to. Table
       16.22.060-2 prints "Variable" for lot size, lot width, lot depth, lot
       coverage and every building setback, and note 2 says why: "Standards are
@@ -4661,11 +4663,17 @@ zones:
 
       So the missing required fields in this zone are not encoding debt. They
       are the answer: a site here is a design-review question, not a screening
-      one. The four-family permission is settled false regardless, which is
-      what actually decides the pod today; the unit-lot variant is what makes
-      the dimensions matter, and it is the variant that cannot be dimensioned.
-      A lot in MUR-M reaching the fit stage under a unit-lot design should come
-      back REVIEW, and it will.
+      one. The four-family permission is false; the unit-lot variant is what
+      makes the dimensions matter, and it is the variant that cannot be
+      dimensioned.
+
+
+      NOT ENCODED, because the zone cannot be GREEN whatever they say: the
+      townhouse density of 25 per net acre in the MUR-M1 column (L107; the map's
+      MURM1, MURM2 and MURM3 all screen under this one block), the
+      minimum densities (L108), and note 4's 45 feet at the front and 49 at
+      the side and rear for attached single-family (L120-L121), which is
+      stricter than the 65 held and above the pod's height.
 
 
       Table 16.22.060-2 splits the district into MUR-M1, MUR-M2 and MUR-M3 by
@@ -4690,10 +4698,13 @@ zones:
       # four-family dwelling anywhere.
       value: false
       quote: "or/clackamas/happy-valley/16.22/16.22.060.txt#L24,L28,L31-L32"
+      variants:
+        - value: true
+          when: [unit_lots]
+          quote: "or/clackamas/happy-valley/16.22/16.22.060.txt#L24,L28,L31"
     notes: >-
-      RED, RE-RULED 2026-10-14 (the same reason as MURM): see MURM, the same
-      table and the same note 2. The unit-lot variant (townhouses permitted outright) is removed
-      for the same reason.
+      YELLOW AT BEST, never GREEN (2026-12-23, FOLLOWUPS 398): townhouses are
+      permitted, no size is stated; see MURM.
       Stated from its own column rather than borrowed from MUR-M, because the
       two districts part company below the use table: 16.22.060-2 is headed
       MUR-M1, MUR-M2 and MUR-M3 and carries no MUR-X column at all. So MUR-X
@@ -5103,13 +5114,22 @@ zones:
       # required over five acres (L37) and design review for the rest.
       value: false
       quote: "or/clackamas/happy-valley/16.31.rock-creek-pmu.txt#L37,L73,L85,L141"
+      variants:
+        # The nearest thing to a use list: the district "allows a mixture of
+        # land use types, including attached housing" (L19) and "a variety of
+        # commercial uses and residential dwelling types and densities" (L33).
+        - value: true
+          when: [unit_lots]
+          quote: "or/clackamas/happy-valley/16.31.rock-creek-pmu.txt#L19,L33"
     notes: >-
-      RED, RE-RULED 2026-10-14 under Steph's review rule: the master plan or
-      design review sets every standard, a one-off decision. The
+      YELLOW AT BEST, never GREEN (2026-12-23, FOLLOWUPS 398): attached housing
+      is allowed and no figure is stated for it, "a zone with no clear
+      standards to judge by" (rulings.yaml
+      2026-10-15-clear-objective-green-flag). RED from 2026-10-08 to then. The
       chapter writes no list of uses and no setback, height or coverage figure;
       all of them are set by a master plan or a design review, which is a
       discretionary approval. No standards are encoded because the code states
-      none; the ruling can be reversed only by reading an approved master plan.
+      none, so a lot is answered only by reading an approved master plan.
 
 # Map codes this layer does not hold as zone blocks, ruled once (2026-09-20,
 # Steph's rule: read every code, write the reason down, never show it again;

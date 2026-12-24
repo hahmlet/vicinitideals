@@ -23,6 +23,7 @@ from pathlib import Path
 from typing import Any
 
 from flats.geom.dem_window import elevations
+from flats.geom.ground_grid import to_ground
 
 CRS_WORKING = "EPSG:2913"
 FT_PER_M = 3.28084
@@ -46,17 +47,13 @@ class Dem:
             if found and found[0].exists():
                 self.coarse = rasterio.open(found[0])
         crs = (self.tiles[0] if self.tiles else self.coarse).crs if (self.tiles or self.coarse) else None
-        self._fwd = None
-        if crs is not None:
-            from pyproj import Transformer
-
-            self._fwd = Transformer.from_crs(CRS_WORKING, crs, always_xy=True)
+        self._fwd = to_ground(crs) if crs is not None else None
 
     @classmethod
     def sharing(cls, other: Any) -> Dem:
         """A reader over another reader's open models (the slope check's
         ``flats.fit.slope.Terrain``: same tiles, same 10 m model, same
-        EPSG:2913 transform), so the screen opens each file once."""
+        step from the lots' grid), so the screen opens each file once."""
         d = cls.__new__(cls)
         d.tiles = list(getattr(other, "tiles", None) or [])
         d.coarse = getattr(other, "coarse", None)

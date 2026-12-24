@@ -180,6 +180,11 @@ ARCGIS_LAYERS: dict[str, tuple[str, list[str]]] = {
 }
 
 OUT_SR = 2913  # request server-side projection to the working CRS
+# FOLLOWUPS 398 (2026-12-23): the same projection without the NAD83-to-HARN
+# step. The servers whose shapes have already had that step add it again when
+# asked for 2913 and land ~4 ft off the tax lots; flats/config/pipeline.yaml
+# (`fetch_srid`, `shift_ft`) holds the measurements.
+OUT_SR_NO_STEP = 2269
 
 # --- Phase 2: overlay / utility layers (see SOURCES_PHASE2.md for the audit).
 # slug -> spec dict: url, fields, optional where, gtype ("polygon"|"polyline").
@@ -274,7 +279,8 @@ PHASE2_LAYERS: dict[str, dict[str, Any]] = {
         "fields": ["OBJECTID"]},
     "overlay_gresham_open_space": {
         "url": f"{_GRE}/Environmental/MapServer/4",
-        "fields": ["OBJECTID"]},
+        "fields": ["OBJECTID"],
+        "shift_ft": (0.4, -1.7)},  # drawn a datum step off (FOLLOWUPS 398)
     # Troutdale Title 3 vegetated corridor (city-hosted RLIS derivative)
     "overlay_troutdale_veco": {
         "url": f"{_TRO}/City_GIS/MapServer/77",
@@ -304,10 +310,12 @@ PHASE2_LAYERS: dict[str, dict[str, Any]] = {
     "overlay_dsl_lwi_wetlands": {
         "url": f"{_DSL}/LWI2024/FeatureServer/4",
         "fields": ["SITENAME", "COWARDIN", "HGM", "Acres", "GOAL_5_17"],
+        "out_sr": OUT_SR_NO_STEP,
         "bbox": DSL_BBOX_4326},
     "overlay_dsl_nwi_wetlands": {
         "url": f"{_DSL}/NWI/FeatureServer/0",
         "fields": ["ATTRIBUTE", "WETLAND_TYPE", "ACRES"],
+        "out_sr": OUT_SR_NO_STEP,
         "where": "WETLAND_TYPE IN ('Freshwater Emergent Wetland', "
                  "'Freshwater Forested/Shrub Wetland', 'Freshwater Pond')",
         "bbox": DSL_BBOX_4326},
@@ -324,16 +332,19 @@ PHASE2_LAYERS: dict[str, dict[str, Any]] = {
     # is the city's extent padded by about 400 m, wider than any buffer read.
     "overlay_nhd_flowline_canby": {
         "url": f"{_NHD}/6",
+        "out_sr": OUT_SR_NO_STEP,
         "fields": ["gnis_name", "ftype", "fcode"],
         "where": "ftype IN (460, 558, 334)", "gtype": "polyline",
         "bbox": (-122.72, 45.24, -122.655, 45.30)},
     "overlay_nhd_flowline_sandy": {
         "url": f"{_NHD}/6",
+        "out_sr": OUT_SR_NO_STEP,
         "fields": ["gnis_name", "ftype", "fcode"],
         "where": "ftype IN (460, 558, 334)", "gtype": "polyline",
         "bbox": (-122.31, 45.375, -122.22, 45.43)},
     "overlay_nhd_flowline_estacada": {
         "url": f"{_NHD}/6",
+        "out_sr": OUT_SR_NO_STEP,
         "fields": ["gnis_name", "ftype", "fcode"],
         "where": "ftype IN (460, 558, 334)", "gtype": "polyline",
         "bbox": (-122.36, 45.275, -122.305, 45.32)},
@@ -341,6 +352,7 @@ PHASE2_LAYERS: dict[str, dict[str, Any]] = {
     # streams and the state's riparian setback (overlays.yaml).
     "overlay_nhd_flowline_molalla": {
         "url": f"{_NHD}/6",
+        "out_sr": OUT_SR_NO_STEP,
         "fields": ["gnis_name", "ftype", "fcode"],
         "where": "ftype IN (460, 558, 334)", "gtype": "polyline",
         "bbox": (-122.62, 45.13, -122.55, 45.17)},
@@ -352,11 +364,13 @@ PHASE2_LAYERS: dict[str, dict[str, Any]] = {
     # a watercourse "either natural or artificial" (pipeline.yaml says why).
     "overlay_pdx_watercourse_nhd": {
         "url": f"{_NHD}/6",
+        "out_sr": OUT_SR_NO_STEP,
         "fields": ["gnis_name", "ftype", "fcode"],
         "where": "ftype IN (460, 558, 334, 336)", "gtype": "polyline",
         "bbox": (-122.84, 45.42, -122.46, 45.66)},
     "overlay_nhd_river_area": {
         "url": f"{_NHD}/9",
+        "out_sr": OUT_SR_NO_STEP,
         "fields": ["GNIS_NAME", "FTYPE", "FCODE"],
         "where": "FTYPE = 460",
         "bbox": (-122.72, 45.24, -122.22, 45.43)},
@@ -368,16 +382,19 @@ PHASE2_LAYERS: dict[str, dict[str, Any]] = {
     # (flats/config/pipeline.yaml says how it was measured).
     "overlay_clackamas_wqra_nhd_lake": {
         "url": f"{_NHD}/12",
+        "out_sr": OUT_SR_NO_STEP,
         "fields": ["GNIS_NAME", "FTYPE", "FCODE"],
         "where": "FTYPE = 390",
         "bbox": _CLACK_UGB_BOX},
     "overlay_clackamas_wqra_nhd": {
         "url": f"{_NHD}/6",
+        "out_sr": OUT_SR_NO_STEP,
         "fields": ["gnis_name", "ftype", "fcode"],
         "where": "ftype IN (460, 558, 334)", "gtype": "polyline",
         "bbox": _CLACK_UGB_BOX},
     "overlay_clackamas_wqra_nhd_area": {
         "url": f"{_NHD}/9",
+        "out_sr": OUT_SR_NO_STEP,
         "fields": ["GNIS_NAME", "FTYPE", "FCODE"],
         "where": "FTYPE = 460",
         "bbox": _CLACK_UGB_BOX},
@@ -389,6 +406,7 @@ PHASE2_LAYERS: dict[str, dict[str, Any]] = {
     # padded about 400 m.
     "overlay_title3_offmap_nhd": {
         "url": f"{_NHD}/6",
+        "out_sr": OUT_SR_NO_STEP,
         "fields": ["gnis_name", "ftype", "fcode", "permanent_identifier"],
         "where": "ftype IN (460, 558, 334)", "gtype": "polyline",
         "bbox": (-122.685, 45.335, -122.365, 45.565)},
@@ -402,6 +420,7 @@ PHASE2_LAYERS: dict[str, dict[str, Any]] = {
     # leave out of overlay_title3_offmap_nhd (overlays.yaml drop_matching).
     "overlay_title3_offmap_nhd_small": {
         "url": f"{_NHDPLUS}/3",
+        "out_sr": OUT_SR_NO_STEP,
         "fields": ["permanent_identifier", "fcode", "totdasqkm"],
         "where": "ftype = 460 AND fcode IN (46003, 46007) AND totdasqkm < 0.2023",
         "gtype": "polyline",
@@ -412,11 +431,13 @@ PHASE2_LAYERS: dict[str, dict[str, Any]] = {
     # reservoirs (436) are constructed.
     "overlay_title3_offmap_nhd_lake": {
         "url": f"{_NHD}/12",
+        "out_sr": OUT_SR_NO_STEP,
         "fields": ["GNIS_NAME", "FTYPE", "FCODE"],
         "where": "FTYPE = 390",
         "bbox": (-122.685, 45.335, -122.365, 45.565)},
     "overlay_title3_offmap_nhd_area": {
         "url": f"{_NHD}/9",
+        "out_sr": OUT_SR_NO_STEP,
         "fields": ["GNIS_NAME", "FTYPE", "FCODE"],
         "where": "FTYPE = 460",
         "bbox": (-122.685, 45.335, -122.365, 45.565)},
@@ -428,11 +449,13 @@ PHASE2_LAYERS: dict[str, dict[str, Any]] = {
     # and Sandy borrow their own city boxes above.
     "overlay_state_riparian_nhd": {
         "url": f"{_NHD}/6",
+        "out_sr": OUT_SR_NO_STEP,
         "fields": ["gnis_name", "ftype", "fcode"],
         "where": "ftype IN (460, 558, 334)", "gtype": "polyline",
         "bbox": (-122.845, 45.42, -122.36, 45.655)},
     "overlay_state_riparian_nhd_area": {
         "url": f"{_NHD}/9",
+        "out_sr": OUT_SR_NO_STEP,
         "fields": ["GNIS_NAME", "FTYPE", "FCODE"],
         "where": "FTYPE = 460",
         "bbox": (-122.845, 45.42, -122.36, 45.655)},
@@ -441,6 +464,7 @@ PHASE2_LAYERS: dict[str, dict[str, Any]] = {
     # water area is a lake or pond's too. One box over every place it reaches.
     "overlay_state_riparian_nhd_lake": {
         "url": f"{_NHD}/12",
+        "out_sr": OUT_SR_NO_STEP,
         "fields": ["GNIS_NAME", "FTYPE", "FCODE"],
         "where": "FTYPE IN (390, 436)",
         "bbox": (-122.845, 45.13, -122.22, 45.655)},
@@ -452,11 +476,13 @@ PHASE2_LAYERS: dict[str, dict[str, Any]] = {
     # from 2026-12-09 for Forest Grove (forest-grove-encode).
     "overlay_cws_offmap_nhd": {
         "url": f"{_NHD}/6",
+        "out_sr": OUT_SR_NO_STEP,
         "fields": ["gnis_name", "ftype", "fcode"],
         "where": "ftype IN (460, 558, 334)", "gtype": "polyline",
         "bbox": (-123.160, 45.338, -122.740, 45.584)},
     "overlay_cws_offmap_nhd_area": {
         "url": f"{_NHD}/9",
+        "out_sr": OUT_SR_NO_STEP,
         "fields": ["GNIS_NAME", "FTYPE", "FCODE"],
         "where": "FTYPE = 460",
         "bbox": (-123.160, 45.338, -122.740, 45.584)},
@@ -468,6 +494,7 @@ PHASE2_LAYERS: dict[str, dict[str, Any]] = {
     # 45.333..45.403), padded about 400 m.
     "overlay_cws_offmap_nhd_lake": {
         "url": f"{_NHD}/12",
+        "out_sr": OUT_SR_NO_STEP,
         "fields": ["GNIS_NAME", "FTYPE", "FCODE"],
         "where": "FTYPE IN (390, 436)",
         "bbox": (-123.160, 45.327, -122.717, 45.584)},
@@ -637,6 +664,7 @@ PHASE2_LAYERS: dict[str, dict[str, Any]] = {
     # the reading, which is the first time a layer has said so out loud.
     "overlay_milwaukie_hca": {
         "url": f"{_MIL}/7",
+        "out_sr": OUT_SR_NO_STEP,
         "fields": ["TOWNSHIP", "Link"]},
     # The vegetated corridor IS the water quality resource: 19.402.3.D.1 says
     # WQRs "include protected water features and their associated vegetated
@@ -645,6 +673,7 @@ PHASE2_LAYERS: dict[str, dict[str, Any]] = {
     # determined in the field" -- which is exactly why this is a flag.
     "overlay_milwaukie_wqr": {
         "url": f"{_MIL}/6",
+        "out_sr": OUT_SR_NO_STEP,
         "fields": ["Id", "Link"]},
     # 26 wetlands from ten different SOURCE values -- MILWAUKIE, GOAL 5, NWI,
     # ESA, TRIMET, NCPRD, PHS, GIVENS, blank, null. Only the Goal 5 subset is
@@ -655,9 +684,11 @@ PHASE2_LAYERS: dict[str, dict[str, Any]] = {
     # on. Over-flags, in the direction a flag is allowed to.
     "overlay_milwaukie_wetlands": {
         "url": f"{_MIL}/5",
+        "out_sr": OUT_SR_NO_STEP,
         "fields": ["SOURCE", "Link"]},
     "overlay_milwaukie_greenway": {
         "url": f"{_MIL}/8",
+        "out_sr": OUT_SR_NO_STEP,
         "fields": ["HIST", "Link"]},
     # ---------------- Oregon City (Clackamas' first wired overlay) ---------
     # OCMC 17.49.030(1): the NROD Map "is a regulatory boundary mapped ten feet
@@ -815,6 +846,9 @@ PHASE2_LAYERS: dict[str, dict[str, Any]] = {
     "overlay_fema_flood": {
         "url": "https://hazards.fema.gov/arcgis/rest/services/public/NFHL/MapServer/28",
         "fields": ["FLD_ZONE", "ZONE_SUBTY", "SFHA_TF", "STATIC_BFE"],
+        # The registry's pull (flats/config/pipeline.yaml) also moves three of
+        # the four studies 1.7 ft; this one, no longer run for the screen, does not.
+        "out_sr": OUT_SR_NO_STEP,
         # NFHL rejects the unquoted/spaceless form intermittently — keep quoted
         "where": "\"DFIRM_ID\" IN ('41051C', '41005C', '41067C', '410183')"},
     # Sewer mains (split-candidate proximity; water skipped — see caveats)
@@ -1057,7 +1091,9 @@ def esri_polyline_to_geojson(esri_geom: dict[str, Any] | None) -> dict[str, Any]
 
 def fetch_arcgis_layer(slug: str, url: str, out_fields: list[str], force: bool,
                        where: str = "1=1", gtype: str = "polygon",
-                       bbox: tuple[float, float, float, float] | None = None) -> None:
+                       bbox: tuple[float, float, float, float] | None = None,
+                       out_sr: int = OUT_SR,
+                       shift_ft: tuple[float, float] | None = None) -> None:
     path = raw_path(slug)
     if path.exists() and not force:
         print(f"{slug}: cache present — skipping")
@@ -1109,7 +1145,7 @@ def fetch_arcgis_layer(slug: str, url: str, out_fields: list[str], force: bool,
                 "objectIds": ",".join(map(str, batch)),
                 "outFields": ",".join(out_fields),
                 "returnGeometry": "true",
-                "outSR": OUT_SR,
+                "outSR": out_sr,
                 "f": "json",
             }
             if offset_ft:
@@ -1147,6 +1183,13 @@ def fetch_arcgis_layer(slug: str, url: str, out_fields: list[str], force: bool,
             fetch_batch(oids[i : i + chunk])
             if (i // chunk) % 10 == 0:
                 print(f"  {len(features):,}/{len(oids):,}")
+    if shift_ft:
+        from shapely.affinity import translate
+        from shapely.geometry import mapping, shape
+
+        for f in features:
+            if f["geometry"]:
+                f["geometry"] = mapping(translate(shape(f["geometry"]), *shift_ft))
     _write_geojson(path, features, slug)
 
 
@@ -1329,7 +1372,9 @@ def main() -> None:
                 fetch_arcgis_layer(slug, spec["url"], spec["fields"], args.force,
                                    where=spec.get("where", "1=1"),
                                    gtype=spec.get("gtype", "polygon"),
-                                   bbox=spec.get("bbox"))
+                                   bbox=spec.get("bbox"),
+                                   out_sr=spec.get("out_sr", OUT_SR),
+                                   shift_ft=spec.get("shift_ft"))
             except Exception as exc:  # one dead host must not sink the rest
                 print(f"  FAILED {slug}: {exc}")
                 failed.append(slug)

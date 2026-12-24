@@ -43,10 +43,11 @@ from pathlib import Path
 import numpy as np
 import rasterio
 import shapely
-from pyproj import Transformer
 from rasterio.merge import merge
 from shapely.geometry import LineString, mapping, shape
 from shapely.ops import substring
+
+from flats.geom.ground_grid import to_ground
 
 STEP_FT = 25.0
 PROFILE_FT = 200.0
@@ -95,7 +96,7 @@ def build(streams: Path, dem_dir: Path) -> tuple[dict, dict]:
     for f in feats:
         g = shape(f["geometry"])
         lines.extend(g.geoms if g.geom_type == "MultiLineString" else [g])
-    to_m = Transformer.from_crs(2913, 26910, always_xy=True)
+    to_m = to_ground(26910)
     minx, miny, maxx, maxy = shapely.union_all(lines).buffer(PROFILE_FT + 50).bounds
     (ax, bx), (ay, by) = to_m.transform([minx, maxx], [miny, maxy])
     tiles = [rasterio.open(p) for p in sorted(glob.glob(str(dem_dir / "*.tif")))]
