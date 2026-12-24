@@ -6,7 +6,7 @@ decides the step count at each one. rulings.yaml
 ``2026-11-20-front-doors-face-parking``:
 
 1. Where the zone requires the main entrance to face the street
-   (``entrance_faces_street`` ``required`` or ``required_named``), the front
+   (``entrance_faces_street`` ``required``, ``required_named`` or ``required_transit``), the front
    doors face the street as placed: the frame's front, the long side nearer
    the street lot lines (:func:`flats.foundation.frame.frame`).
 2. Elsewhere they go on the long face toward the drawn parking (the court and
@@ -131,7 +131,7 @@ def entrance_required(rules: Any, entrance_side_fit: Any = None) -> bool:
         got = rules.get("entrance_faces_street")
     except AttributeError:
         return False
-    return got in ("required", "required_named") and not entrance_side_fit
+    return got in ("required", "required_named", "required_transit") and not entrance_side_fit
 
 
 __all__ = ["AWAY", "RULES", "STREET", "WORDS", "choose", "entrance_required"]
