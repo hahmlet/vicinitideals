@@ -1071,13 +1071,13 @@ EDGE_TRACES = {
     "pdx_flood_edge_wide": (
         "portland", "or/multnomah/portland/flood-edge-24-50-050-wide.geojson",
         "the boundary of the special flood hazard area will be extended until it intercepts the elevation "
-        "contour equal to the base flood elevation", {20.0}, {"dem_trace"},
+        "contour equal to the base flood elevation", {7.0}, {"dem_trace"},
     ),
     "gresham_flood_edge": (
         "gresham", "or/multnomah/gresham/flood-edge-5-0103.geojson",
         "The Manager shall determine the exact location of the boundaries of the areas of special flood "
         "hazards (for example, where there appears to be a conflict between a mapped boundary and actual "
-        "field conditions)", {20.0}, {"dem_trace"},
+        "field conditions)", {7.0}, {"dem_trace"},
     ),
     "beaverton_flood_edge": (
         "beaverton", "or/washington/beaverton/flood-edge-60-10-10.geojson",
@@ -1092,8 +1092,8 @@ def test_the_other_flood_edges_are_traced_the_same_way_and_say_so(key) -> None:
     """Gresham (GDC 5.0103) and Beaverton (BDC 60.10.10.1-2) send a conflict
     between FEMA's line and the ground to the city; Portland's 24.50.050
     extension runs past the 1,000 ft band it was first traced in. Each is
-    traced as pdx_flood_edge is, a closer look, and the file says how; a
-    tracing on the 10 m DEM says so and carries its wider edge."""
+    traced as pdx_flood_edge is, a closer look, and the file says how. All
+    stand on 1 m lidar since 2026-12-24 (FOLLOWUPS 501)."""
     import json
 
     from shapely.geometry import shape
@@ -1113,6 +1113,7 @@ def test_the_other_flood_edges_are_traced_the_same_way_and_say_so(key) -> None:
     assert src["says"] in said and said_words in said
     assert src["stats"]["low"] > 0 and src["stats"]["none"] == 0
     assert ("10 m DEM only" in src["ground"]) == (src["stats"]["lidar"] == 0)
+    assert src["stats"]["coarse"] == 0  # no cell read off the 10 m DEM and its 3 ft tolerance
     feats = doc["features"]
     assert {f["properties"]["EDGE_FT"] for f in feats} == edges
     assert {f["properties"]["HOW"] for f in feats} == hows
@@ -1158,15 +1159,17 @@ EDGE_GREENS = {
     "1S3E07AB  -07200": ("gresham", "gresham_flood_edge", (
         "POLYGON ((7693785.5 676058.4, 7693644.6 676062.3, 7693644.9 676072, 7693649.2 676257, "
         "7693789.8 676253.8, 7693785.5 676058.4))")),
-    "1S2E14DC  -00100": ("portland", "pdx_flood_edge_wide", (
-        "POLYGON ((7683582.3 667231.4, 7683466.6 667230.4, 7683468.9 667376.2, 7683586.6 667372.9, "
-        "7683582.3 667231.4))")),
+    # Lidar replaced the 10 m DEM (2026-12-24, FOLLOWUPS 501): 1S2E14DC  -00100
+    # stood here and is out, as higher ground lies between it and FEMA's area.
+    "1S2E14DA  -00911": ("portland", "pdx_flood_edge_wide", (
+        "POLYGON ((7683726.3 667594.2, 7683613.5 667597.2, 7683616.5 667677.2, 7683729.2 667674.2, "
+        "7683726.3 667594.2))")),
 }
 
 
 @pytest.mark.parametrize("tlid", sorted(EDGE_GREENS))
 def test_the_flood_edge_greens_are_a_closer_look(tlid) -> None:
-    """Each was GREEN; each is reached by its city's traced flood edge, so
+    """Each is reached by its city's traced flood edge, and passes all else, so
     each is YELLOW, never RED. Another city's lot, or one with no shape:
     nothing."""
     import shapely
