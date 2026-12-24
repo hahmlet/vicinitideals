@@ -26,7 +26,7 @@ each, the location of vehicle areas:
 
 A vehicle area is "All the area on a site where vehicles may circulate or
 park including parking areas, driveways" (33.910,
-``or/multnomah/portland/33.910/33.910.030.txt#L1091``). The pod's vehicle
+``or/multnomah/portland/33.910/33.910.030.txt#L1090``). The pod's vehicle
 areas are the drawn court, its lane and the drive out to the street.
 
 **Measured, the tight side of each:**

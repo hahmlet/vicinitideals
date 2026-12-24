@@ -8864,7 +8864,7 @@ def hollywood_fourplex_flagged(s: Screened, lot: QuadfitLot) -> Screened:
                 "Hollywood 33.536.210.B prohibits single-dwelling residential development in "
                 "Subdistrict A (or/multnomah/portland/33.536/33.536.210.txt#L5-L6), a phrase 33.910 "
                 "never defines; a fourplex on a site divided through a middle housing land division "
-                "remains a fourplex (33.910/33.910.030.txt#L807-L809), and an attached house excludes "
+                "remains a fourplex (33.910/33.910.030.txt#L796-L798), and an attached house excludes "
                 "units on lots so created (#L781): the pod is treated as a fourplex -- confirm with the "
                 f"city (Steph, rulings.yaml {pdx_plan_rules.HOLLYWOOD_FOURPLEX_RULING})"
             ),
@@ -12249,7 +12249,7 @@ def court_setback_settled(
     that passes every check (:func:`flats.ingest.court_spot.opens`).
 
     On a corner whose owner may name either street the front (Portland
-    33.910, ``or/multnomah/portland/33.910/33.910.030.txt#L543-L544``: "If
+    33.910, ``or/multnomah/portland/33.910/33.910.030.txt#L537-L538``: "If
     two or more street lot lines are of equal length, then the applicant or
     property owner can choose"), a plan still held is screened again under
     each other front on offer, the whole screen under that one front
@@ -16493,7 +16493,7 @@ def _facade_reach(
     lot lines, on that line's side (Portland 33.910, "All the wall planes of
     a structure as seen from one side or view that are at an angle of 45
     degrees or less from a street lot line",
-    or/multnomah/portland/33.910/33.910.030.txt#L970; FOLLOWUPS 374). On a
+    or/multnomah/portland/33.910/33.910.030.txt#L957; FOLLOWUPS 374). On a
     building turned from a straight street that is one wall, whichever end of
     the building stands nearest, and the two are one distance. At 45 degrees
     just, or on a street that bends, it is two: the code counts their length

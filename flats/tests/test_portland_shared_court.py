@@ -89,7 +89,7 @@ def test_the_quotes_say_what_the_rule_says() -> None:
     for text in (single, multi):
         assert "On a lot with a front lot line on a shared court, housing types are limited to" in text
         assert "plex" not in text.replace("duplex", "")
-    court = store.quote("or/multnomah/portland/33.910/33.910.030.txt#L1003-L1005")
+    court = store.quote("or/multnomah/portland/33.910/33.910.030.txt#L991-L993")
     assert "Shared Court" in court and "A street" in court
 
 

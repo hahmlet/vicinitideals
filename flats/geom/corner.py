@@ -765,7 +765,7 @@ def _named(edges: LotEdges, rule: object, min_depth_ft: float | None) -> tuple[f
 
 #: ``front_lot_line_corner`` values whose front a corner's lot lines fix,
 #: whatever lies behind the lot: the shortest street line (Portland 33.910,
-#: ``or/multnomah/portland/33.910/33.910.030.txt#L543-L544``; unincorporated
+#: ``or/multnomah/portland/33.910/33.910.030.txt#L537-L538``; unincorporated
 #: Multnomah 39.2000, ``or/multnomah/_unincorporated/39.2000.definitions.txt#L847-L849``;
 #: Canby 16.04.320, ``or/clackamas/canby/16.04/16.04.320.txt#L4-L5``), the
 #: owner's choice, or the street that makes the depth (Gresham 3.0100).

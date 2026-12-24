@@ -4760,7 +4760,7 @@
     "Ignore, it ends Jan 1": the visitability rule is not screened.
   effect: >-
     No change. Nothing in the screen holds a lot on 33.110.265.E.3
-    (portland/33.110/33.110.265.txt#L62-L92; deletion at
+    (portland/33.110/33.110.265.txt#L61-L90; deletion at
     portland/amended/ord192241.txt#L1553-L1557): the only mentions are the
     bonus-option and quadplex-permission citations in
     flats/config/jurisdictions/or/multnomah/portland.yaml (grep visitab /
@@ -7514,7 +7514,7 @@
     COORDINATOR CALL, not a Steph ruling; Steph may overrule. Yes, on regular lots, when the
     step is no longer than 10 ft. Every held definition names the front lot line per street:
     "A lot line, or segment of a lot line, that abuts a street" (Portland
-    33.910.definitions.txt#L767-768; Happy Valley 16.12#L900), "The lot line(s) common to
+    33.910.definitions.txt#L770-771; Happy Valley 16.12#L900), "The lot line(s) common to
     the lot and a street" (West Linn 02#L626), "Interior lots have 1 front lot line; corner lots
     have 2" (Hillsboro 12.01.500#L350-351), "That portion of a lot on one side of a street"
     (Multnomah 39.2000 Frontage #L629-631). The edges carry no street name, so "the same
@@ -8073,7 +8073,7 @@
     Steph 2026-12-07 chose "GREEN + flag". The basis: 33.910 never defines
     the phrase; under 33.910.030 a fourplex "on a site that is divided
     through a middle housing land division remains a fourplex"
-    (or/multnomah/portland/33.910/33.910.030.txt#L807-L809), and "Attached
+    (or/multnomah/portland/33.910/33.910.030.txt#L796-L798), and "Attached
     House" excludes units on lots created through a middle housing land
     division (#L781); the section's purpose is transit-supportive levels of
     residential development (33.536.210.txt#L2). So the prohibition does not
@@ -10422,8 +10422,8 @@
     Portland lets "stairways and wheelchair ramps that lead to one entrance
     on the street-facing façade of a building" extend into the setback from a
     street lot line regardless of height above ground
-    (or/multnomah/portland/33.110.txt#L636-L638; the same words in
-    33.120.txt#L1228-L1230 and, uncovered, 33.140.txt#L690-L691). Does
+    (or/multnomah/portland/33.110.txt#L633-L635; the same words in
+    33.120.txt#L1224-L1226 and, uncovered, 33.140.txt#L704-L705). Does
     "one entrance" mean each home's own front steps, so each of the pod's
     four homes may have its steps in the front setback, or one stair for the
     whole building? The screen read it as one stair per building and left it
@@ -10464,7 +10464,7 @@
     word for word, including "stairways and wheelchair ramps that lead to one
     entrance on the street-facing façade of a building are allowed to extend
     into the required setback from a street lot line regardless of height
-    above ground" (or/multnomah/_unincorporated/33.110.txt#L636-L638). Does
+    above ground" (or/multnomah/_unincorporated/33.110.txt#L633-L635). Does
     Steph's reading for Portland (2026-12-14-pdx-stairs-each-entrance: each
     home's own steps) hold there too?
   ruling: >-
@@ -10933,9 +10933,9 @@
     street was taken as a local service street and the 100 ft was not read.
     May the screen read the street's class off the city's Transportation
     System Plan traffic classes (a street ranked above Local Service bars
-    nothing; 33.910.030, 33.910/33.910.030.txt#L985-L986,L995-L996), and
+    nothing; 33.910.030, 33.910/33.910.030.txt#L972-L973,L985-L986), and
     free a drive crossing that lies on or within 100 ft of the lot's own
-    transit street line (the TSP transit map; 33.910/33.910.030.txt#L1014-L1017)?
+    transit street line (the TSP transit map; 33.910/33.910.030.txt#L1002-L1005)?
   ruling: >-
     COORDINATOR CALL (worker pdx-corner-reads), not a Steph ruling; Steph may
     overrule. Yes, on the tight side: an unread street class is Local
@@ -11029,7 +11029,7 @@
     rectangle counts wherever it misses the 36 ft: the lot is then held YELLOW
     (MEASURE-LOT-OF-RECORD), as any narrower lot is. It never opens a lot. On a
     corner lot it stands on the shortest street line, the code's front
-    (33.910.definitions.txt#L768-L769), even where that line is a short end of
+    (33.910.definitions.txt#L771-L772), even where that line is a short end of
     a lot that is wide on its other street. A line under 23.5 ft is a clip or a
     jog, not a front (2026-12-06-regular-lot-width-faults). On a through lot
     one of the two fronts is enough: "The minimum front lot line and minimum
@@ -11038,7 +11038,7 @@
     from). A miss of an inch or less is not a failure, by analogy to
     2026-12-14-steps-inch-not-a-failure. A street line that turns 30 degrees or
     more at one point is read as two lines, the cautious side of the 120 degree
-    curve rule (33.910.definitions.txt#L716-L719).
+    curve rule (33.910.definitions.txt#L719-L722).
   effect: >-
     flats.geom.width_rectangle.measured_cap gives LotFacts.lot_width_cap_ft,
     which the minimum-width check alone reads (flats.score.screen._capped).
@@ -11144,7 +11144,7 @@
     default of an unmeasured street, so a side street 100 ft long failed a
     25 ft rule by a foot or two. The distance itself is still kept from the
     alley as from a street, though Portland's zoning code says a street does
-    not include an alley (PCC 33.910.030, or/multnomah/portland/33.910/33.910.030.txt#L24-L25,L1011).
+    not include an alley (PCC 33.910.030, or/multnomah/portland/33.910/33.910.030.txt#L24-L25,L999).
   effect: >-
     flats.geom.cross_alley reads both sides of the alley at 40, 60 and 80 ft
     from the street and takes the widest side it finds; two places at least,
@@ -11289,7 +11289,7 @@
     edm.210.21.driveways.txt#L40; Wilsonville pws.201.2.23.txt#L9); on a
     double-frontage lot the line behind one is the rear line (Gresham
     3/3.0103.txt#L603-L604). Portland's code does not name them; its street lot
-    line is one that "abuts a street" (33.910.030.txt#L559-L560), and the lot
+    line is one that "abuts a street" (33.910.030.txt#L553-L554), and the lot
     abuts the strip. A strip the record shows is street itself (dedicated, or
     ground a road runs over) stays looked through, and so does one the lot's
     own owner holds.
@@ -11364,8 +11364,8 @@
     Ordinance 179845 brought the shared court into the code as "a new
     definition" (amended/ord179845.txt#L2364) and required each to be in a
     tract (#L2345-L2349); only a land division makes a tract
-    (33.910/33.910.030.txt#L1047). The code says the same today: a street not
-    given to the public "will be in a tract" (33.910/33.910.030.txt#L846-L850)
+    (33.910/33.910.030.txt#L1035). The code says the same today: a street not
+    given to the public "will be in a tract" (33.910/33.910.030.txt#L835-L839)
     and no easement exception reaches a court (33.654.txt#L516-L549). So a
     private road with no such plat is either older than the shared court or
     was built without a land division, as a condominium's drive is, and both
@@ -11378,7 +11378,7 @@
     (subdivisions) lies within 25 ft of any private street line of the lot,
     and no tax lot there names a plat the map lacks. Separately, and by the
     code's own words, False where a plain corner lot's shorter street line is
-    its public street (33.910.030.txt#L543). Every other lot on a private way
+    its public street (33.910.030.txt#L537). Every other lot on a private way
     stays held (FACT-PDX-SHARED-COURT-FRONT).
   source: coordinator call 2026-12-22 (lane shared-court-326, FOLLOWUPS 326)
   encoded_in:
@@ -11695,7 +11695,7 @@
   ruling: >-
     COORDINATOR CALL, not a Steph ruling; Steph may overrule. The line that abuts the
     street is what is measured, as the codes say ("the shortest of the lot lines that
-    abut a street", or/multnomah/portland/33.910/33.910.030.txt#L541-L543; the
+    abut a street", or/multnomah/portland/33.910/33.910.030.txt#L535-L537; the
     "frontage" that "abuts a dedicated public street",
     or/clackamas/oregon-city/17.zoning.txt#L1701-L1704,L1715-L1718). Each run of street
     is a line of its own, never summed with another street's end; a jog stays in its

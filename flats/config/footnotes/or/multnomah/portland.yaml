@@ -322,7 +322,7 @@ notes:
       bonus nobody is entitled to, over a figure this layer does not encode
 
   # --- 33.140 Employment and Industrial Zones ------------------------
-  - quote: "or/multnomah/portland/33.140/33.140.210.txt#L68-L69"
+  - quote: "or/multnomah/portland/33.140/33.140.210.txt#L69-L70"
     digest: "6794b92cbbb4"
     state: dismissed
     reason: >-
@@ -477,7 +477,7 @@ notes:
       another row of the same table
 
   - quote: "or/multnomah/portland/33.100/33.100.100.txt#L35"
-    digest: "3b864c63ca4a"
+    digest: "efad2d9ad57f"
     state: dismissed
     reason: >-
       note 5 treats Basic Utilities serving a development site as
@@ -634,7 +634,7 @@ notes:
 
   # --- 33.140, the employment and industrial table, answered in prose ---
 
-  - quote: "or/multnomah/portland/33.140/33.140.100.txt#L12-L13"
+  - quote: "or/multnomah/portland/33.140/33.140.100.txt#L14-L15"
     digest: "0934825803d9"
     state: encoded
     encoded_as: >-
@@ -652,7 +652,7 @@ notes:
       Group Living use are prohibited." New construction is not a
       conversion, so a pod is prohibited outright
 
-  - quote: "or/multnomah/portland/33.140/33.140.100.txt#L23-L25"
+  - quote: "or/multnomah/portland/33.140/33.140.100.txt#L22-L24"
     digest: "02809b866030"
     state: encoded
     encoded_as: >-
@@ -667,7 +667,7 @@ notes:
       walk through, which is why the value is a settled false rather
       than a conditional
 
-  - quote: "or/multnomah/portland/33.140/33.140.100.txt#L27-L28"
+  - quote: "or/multnomah/portland/33.140/33.140.100.txt#L26-L27"
     digest: "5eb67cc6d307"
     state: dismissed
     reason: >-
@@ -678,7 +678,7 @@ notes:
       Table 140-1's cells are quoted for the permission, and the note
       sits on another row of the same table
 
-  - quote: "or/multnomah/portland/33.140/33.140.100.txt#L35-L36"
+  - quote: "or/multnomah/portland/33.140/33.140.100.txt#L34-L35"
     digest: "d5c6b4c663c2"
     state: dismissed
     reason: >-
@@ -728,7 +728,7 @@ notes:
       and the note sits on another row of the same table
 
   - quote: "or/multnomah/portland/33.140/33.140.100.txt#L89-L92"
-    digest: "553fe2eed2a2"
+    digest: "b4ad8aecc5d4"
     state: dismissed
     reason: >-
       note 9 allows most Community Service uses by right in the E zones
@@ -737,7 +737,7 @@ notes:
       cells are quoted for the permission, and the note sits on another
       row of the same table
 
-  - quote: "or/multnomah/portland/33.140/33.140.100.txt#L159-L160"
+  - quote: "or/multnomah/portland/33.140/33.140.100.txt#L158-L159"
     digest: "58f6158ea2dd"
     state: dismissed
     reason: >-
@@ -748,7 +748,7 @@ notes:
       permission, and the note sits on another row of the same table
       Re-read whole 2026-10-30 (FOLLOWUPS 123): the restored words send outdoor shelters to Chapter 33.285 and allow Daycare and Community Service up to 3,000 sq ft; still those uses only.
 
-  - quote: "or/multnomah/portland/33.140/33.140.100.txt#L167-L169"
+  - quote: "or/multnomah/portland/33.140/33.140.100.txt#L166-L168"
     digest: "59753b578b50"
     state: dismissed
     reason: >-
@@ -758,7 +758,7 @@ notes:
       Table 140-1's cells are quoted for the permission, and the note
       sits on another row of the same table
 
-  - quote: "or/multnomah/portland/33.140/33.140.100.txt#L171-L173"
+  - quote: "or/multnomah/portland/33.140/33.140.100.txt#L170-L172"
     digest: "b8a35e03934e"
     state: dismissed
     reason: >-
@@ -768,7 +768,7 @@ notes:
       140-1's cells are quoted for the permission, and the note sits on
       another row of the same table
 
-  - quote: "or/multnomah/portland/33.140/33.140.100.txt#L179"
+  - quote: "or/multnomah/portland/33.140/33.140.100.txt#L178"
     digest: "eb527b275d14"
     state: dismissed
     reason: >-
@@ -777,7 +777,7 @@ notes:
       governed here because Table 140-1's cells are quoted for the
       permission, and the note sits on another row of the same table
 
-  - quote: "or/multnomah/portland/33.140/33.140.100.txt#L182-L183"
+  - quote: "or/multnomah/portland/33.140/33.140.100.txt#L181-L182"
     digest: "4029f89b83d7"
     state: dismissed
     reason: >-
@@ -787,7 +787,7 @@ notes:
       140-1's cells are quoted for the permission, and the note sits on
       another row of the same table
 
-  - quote: "or/multnomah/portland/33.140/33.140.100.txt#L185"
+  - quote: "or/multnomah/portland/33.140/33.140.100.txt#L184"
     digest: "a64cf143b92d"
     state: dismissed
     reason: >-
@@ -796,13 +796,14 @@ notes:
       here because Table 140-1's cells are quoted for the permission,
       and the note sits on another row of the same table
 
-  - quote: "or/multnomah/portland/33.140/33.140.100.txt#L188"
-    digest: "5f8d2a3bc634"
+  - quote: "or/multnomah/portland/33.140/33.140.100.txt#L187"
+    digest: "beb1cc4d596b"
     state: dismissed
     reason: >-
-      note 16 freezes Bulk Fossil Fuel Terminals at their 31 August 2022
-      storage capacity, prohibits coal storage, and prohibits new
-      terminals outright. a limitation on a use this screen does not
+      note 16 limits Bulk Fuel Terminals to the tank capacity they had on
+      12 November 2026, prohibits coal storage, and prohibits new
+      terminals outright (as amended by Ord. 192250, printed 12/11/26). a
+      limitation on a use this screen does not
       place. It is governed here because Table 140-1's cells are quoted
       for the permission, and the note sits on another row of the same
       table
@@ -1098,7 +1099,7 @@ notes:
       types table, which is what this layer quotes rather than from this
       table
 
-  - quote: "or/multnomah/portland/33.120/33.120.100.txt#L50-L52"
+  - quote: "or/multnomah/portland/33.120/33.120.100.txt#L49-L51"
     digest: "3435a0581088"
     state: dismissed
     reason: >-
@@ -1110,7 +1111,7 @@ notes:
       from this table
       Re-read whole 2026-10-30 (FOLLOWUPS 123): the restored words send shelters to Chapter 33.285; still Community Service only.
 
-  - quote: "or/multnomah/portland/33.120/33.120.100.txt#L55-L57"
+  - quote: "or/multnomah/portland/33.120/33.120.100.txt#L54-L56"
     digest: "81771c9e39ba"
     state: dismissed
     reason: >-
@@ -1126,24 +1127,25 @@ notes:
   # (RICAP 11); its dismissal went with it (pdx-drift, 2026-11-09). The
   # paragraphs after it renumber (6 Radio Frequency, 7 Basic Utilities, 8
   # Agriculture, 9 Retail Sales and Service in RMP) and Table 120-1's
-  # brackets with them, though the paragraphs still print the old [7]-[10].
+  # brackets with them. The 12/11/26 print (Ord. 192250) corrects the
+  # paragraphs, which had kept the old [7]-[10], to [6]-[9].
 
-  - quote: "or/multnomah/portland/33.120/33.120.100.txt#L66"
-    digest: "610421903227"
+  - quote: "or/multnomah/portland/33.120/33.120.100.txt#L65"
+    digest: "9e1c6ebc3f1b"
     state: dismissed
     reason: >-
-      note 7 allows some Radio Frequency Transmission Facilities by
+      note 6 allows some Radio Frequency Transmission Facilities by
       right. a limitation on a use this screen does not place. Table
       120-1's Household Living row carries no bracket at all in the
       zones this layer holds, and the permission for a four-unit
       building is read from Table 120-2, the housing types table, which
       is what this layer quotes rather than from this table
 
-  - quote: "or/multnomah/portland/33.120/33.120.100.txt#L69"
-    digest: "5c5aab108799"
+  - quote: "or/multnomah/portland/33.120/33.120.100.txt#L68"
+    digest: "27ce3f4eb806"
     state: dismissed
     reason: >-
-      note 8 treats site-serving Basic Utilities and small scale energy
+      note 7 treats site-serving Basic Utilities and small scale energy
       production as accessory and makes all other Basic Utilities
       conditional uses. a limitation on a use this screen does not
       place. Table 120-1's Household Living row carries no bracket at
@@ -1151,22 +1153,22 @@ notes:
       unit building is read from Table 120-2, the housing types table,
       which is what this layer quotes rather than from this table
 
-  - quote: "or/multnomah/portland/33.120/33.120.100.txt#L79-L80"
-    digest: "36c85dc20797"
+  - quote: "or/multnomah/portland/33.120/33.120.100.txt#L77-L78"
+    digest: "1ab6f961590d"
     state: dismissed
     reason: >-
-      note 9 prohibits Agriculture where the site fails Chapter 33.237.
+      note 8 prohibits Agriculture where the site fails Chapter 33.237.
       a limitation on a use this screen does not place. Table 120-1's
       Household Living row carries no bracket at all in the zones this
       layer holds, and the permission for a four-unit building is read
       from Table 120-2, the housing types table, which is what this
       layer quotes rather than from this table
 
-  - quote: "or/multnomah/portland/33.120/33.120.100.txt#L81-L82"
-    digest: "0c4280ed5862"
+  - quote: "or/multnomah/portland/33.120/33.120.100.txt#L79-L80"
+    digest: "43c2a86f7060"
     state: dismissed
     reason: >-
-      note 10 allows recreational vehicle parks by right in RMP and
+      note 9 allows recreational vehicle parks by right in RMP and
       prohibits every other Retail Sales And Service use there. a
       limitation on a use this screen does not place. Table 120-1's
       Household Living row carries no bracket at all in the zones this

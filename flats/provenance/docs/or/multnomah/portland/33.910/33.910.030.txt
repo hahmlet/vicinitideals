@@ -299,26 +299,26 @@ Ceiling Height
 
 Floor Area Ratio (FAR). The amount of floor area in relation to the amount of site area, expressed in square feet.
 For example, a floor area ratio of 2 to 1 means two square feet of floor area for every one square foot of site area.
-Food Membership Distribution Site.             A site where items ordered through the following organizations are picked up by the members.
+Food Membership Distribution Site. A site where items ordered through the following organizations are picked up by the members.
 •    Food Buying Clubs are membership organizations.
 The members, as a group, buy food and related products from wholesalers, distributors, growers, and others.
-All products are pre                       - ordered and pre-paid, and at least 70 percent of the products are food.
-•    Community Supported Agriculture Organizations                   are membership organizations.
+All products are pre-ordered and pre-paid, and at least 70 percent of the products are food.
+•    Community Supported Agriculture Organizations are membership organizations.
 Individuals or households become members by purchasing a share or a specified amount of an agricultural producer's output in advance.
 Members receive food items from the producer on a regular schedule.
 
 Fossil Fuel. Fossil fuels are petroleum products (such as crude oil and gasoline), coal, methanol, and gaseous fuels (such as natural gas and propane) that are made from decayed plants and animals that lived millions of years ago and are used as a source of energy.
-Pet                roleum-based products used primarily for non-fuel uses (such as asphalt, plastics, lubricants, fertilizer, roofing, and paints) are not fossil fuels.
-See Renewable Fuel.
+Petroleum-based products used primarily for non-fuel uses (such as asphalt, plastics, lubricants, fertilizer, roofing, and paints) are not fossil fuels.
+See Renewable Fuel and Transloading Facility.
 Front Lot Line. See Lot Lines.
 Front Setback. See Setback.
 Functional Values. Functional values are the benefits provided by resources.
 The functional value may be physical, aesthetic, scenic, educational, or some other nonphysical function, or a combination of these.
-For example, two values of a wetland could be its ability to prov                      ide stormwater detention for x units of water draining y acres, and its ability to provide food and shelter for z varieties of migrating waterfowl.
-As another example, an unusual native species of plant in a
+For example, two values of a wetland could be its ability to provide stormwater detention for x units of water draining y acres, and its ability to provide food and shelter
 
 
-natural resource area could be of educational, heritage, and scientific value.
+for z varieties of migrating waterfowl.
+As another example, an unusual native species of plant in a natural resource area could be of educational, heritage, and scientific value.
 Most natural resources have many functional values.
 Future Division Plan. A document that shows lot, tract and right-of-way boundaries for all future phases of a land division.
 The plan is not binding on the City or the applicant.
@@ -341,15 +341,13 @@ Gross building area includes structured parking but does not include the followi
 •    Roof top mechanical equipment; and
 •    Roofed porches, exterior balconies, or other similar areas, unless they are enclosed by walls that are more than 42 inches in height, for 75 percent or more of their perimeter.
 
-Groundwater Sensitive Areas.           Areas from which groundwater is replenished and the flow enables contaminants to be carried into aquifers (aquifer recharge areas), or areas of an aquifer in which the groundwater level and flow characteristics are influenced by the withdrawal of groundwat                         er (areas of influence).
+Groundwater Sensitive Areas. Areas from which groundwater is replenished and the flow enables contaminants to be carried into aquifers (aquifer recharge areas), or areas of an aquifer in which the groundwater level and flow characteristics are influenced by the withdrawal of groundwater (areas of influence).
 Hazardous Substances. Any substance, material, or waste listed below:
 •    Nuclear or radioactive materials or waste;
-•    Chemicals listed in the List of Lists: Chemicals Subject to the Emergency Planning and Community Right-To-Know Act (EPCRA), Comprehensive Environmental Response,
-Compensation and Liability Act (CERCLA) and Section 112(r) of the Clean Air Act                    , published
-March 15, 2015, U.S. Environmental Protection Agency                , or as subsequently updated or amended; and
-•    Hazardous Materials Table, in the Code of Federal Regulations (CFR), Title 49, Part 172.101                      , or as subsequently updated or amended.
+•    Chemicals listed in the List of Lists: Chemicals Subject to the Emergency Planning and Community Right-To-Know Act (EPCRA), Comprehensive Environmental Response, Compensation and Liability Act (CERCLA) and Section 112(r) of the Clean Air Act, published March 15, 2015, U.S. Environmental Protection Agency, or as subsequently updated or amended; and
+•    Hazardous Materials Table, in the Code of Federal Regulations (CFR), Title 49, Part 172.101, or as subsequently updated or amended.
 
-Heavy Truck.     See Truck under Vehicle Types.
+Heavy Truck. See Truck under Vehicle Types.
 
 
 Helicopter Approach-Departure Flight Path. The approved route used by helicopters when approaching or departing from a helicopter landing facility.
@@ -398,8 +396,7 @@ Information supporting a specific National Register Landmark’s significance an
 National Register Landmarks have boundaries that are described in the nomination provided in support of the federal listing;
 •    Historic District.
 A Historic District is a geographic area that has been designated for its archaeological, architectural, cultural, or historical merit.
-Historic District includes districts listed by the federal Keeper of the National Register of Historic Places on or before                     January
-27, 2017, that have not had their Historic District designation removed.
+Historic District includes districts listed by the federal Keeper of the National Register of Historic Places on or before January 27, 2017, that have not had their Historic District designation removed.
 Information supporting a specific Historic District’s significance and integrity is found in its National Register nomination or the documentation done in support of the City designation.
 Historic Districts have boundaries that are described in the nomination or documentation provided in support of the resource’s City designation or National Register listing;
 •    Conservation District.
@@ -413,7 +410,7 @@ Information supporting a specific National Register District’s significance an
 
 
 National Register Districts have boundaries that are described in the nomination provided in support of the federal listing;
-•    Significant Resource.
+•     Significant Resource.
 A Significant Resource is a building, portion of a building, structure, object, landscape, tree, site, or place that the City has determined to be significant for its archaeological, architectural, cultural, or historical merit but has not been designated by the City as a landmark or district, and has not been listed by the federal Keeper of the National Register of Historic Places.
 Rank I, II, III resources identified in the 1984 Historic Resource Inventory that have not been demolished or removed are Significant Resources; and
 •    Contributing Resource.
@@ -430,16 +427,20 @@ House. See Residential Structure Types.
 Houseboat Moorage. See Residential Structure Types.
 Identified Wetlands, Identified Streams Identified Waterbodies.
 Those streams, wetlands, and waterbodies that are identified in the resource inventory or maps as being significant and in need of protection.
+In-service fuel storage tank.
+An In-service fuel storage tank is a fuel storage tank that is connected to transloading facilities, has undergone the inspections required by American Petroleum Institute
+(API) Standard 653 within the applicable inspection intervals and has been determined to be fit for continued service based on its most recent API 653 inspection.
+In-service fuel storage tank includes a fuel storage tank that is undergoing seismic retrofitting, maintenance, inspections, or repairs.
 Institutional Campus. A medical or educational institution and associated uses, on a site at least 5 acres in area.
 Medical institutional campuses include medical centers and hospitals.
 Educational institutional campuses include universities, colleges, high schools, and other similar institutions offering course of study leading to a high school diploma or degree certified by a recognized accreditation body.
 Associated uses on institutional campuses may include some commercial and light industrial uses, major event entertainment, residential, and other uses.
+
+
 Intensity. The amount or magnitude of a use on a site or allowed in a zone.
 Generally, it is measured by floor area.
 It may also be measured by such things as number of employees, amount of production, trip generation, or hours of operation.
 See also Density.
-
-
 Kennel. Any location where 5 or more dogs or cats aged 6 months or older are boarded or bred.
 The sale of these animals may be a part of the kennel use.
 Establishments where animals are offered for sale as the primary use, such as pet stores, are not classified as kennels.
@@ -472,12 +473,9 @@ See Figure 910-15.
 Figure 910-15
 Calculation of Living Area
 
-Loading Area. The area available for the maneuvering and standing of vehicles engaged in delivering
-
-and loading of passengers, freight, or other articles.
+Loading Area. The area available for the maneuvering and standing of vehicles engaged in delivering and loading of passengers, freight, or other articles.
 Long-Term Bicycle Parking. Long-term bicycle parking serves employees, students, residents, commuters, and others who generally stay at a site for several hours or more.
-See also Short-Term
-Bicycle Parking.
+See also Short-Term Bicycle Parking.
 Long Term Parking. Parking having a duration of more than four hours.
 Longest Street-Facing Wall. The longest wall that faces a street.
 If two or more street-facing walls are of equal length, and are the longest that face the street, then the applicant chooses which is to be the longest street-facing wall for purposes of applying regulations of this Title.
@@ -494,9 +492,7 @@ Figure 910-18
 Adjusted Lots with Equal Lot Areas as the Original Lots
 
 •    Corner Lot.
-A lot, adjusted lot, lot remnant, or lot of record that has frontage on more than
-
-one intersecting street, and where the lot frontages intersect.
+A lot, adjusted lot, lot remnant, or lot of record that has frontage on more than one intersecting street, and where the lot frontages intersect.
 A street that curves with angles that are 120 degrees or less, measured from the center line of the street, is considered two intersecting streets for the purpose of evaluating whether a lot is a corner lot.
 See Figure 910-4.
 A corner lot may also be a through lot.
@@ -504,9 +500,9 @@ A corner lot may also be a through lot.
 A lot, adjusted lot, lot remnant, or lot of record with two distinct parts.
 See Figure 910-5:
 –    The flag, which is the only building site; and is located behind another lot; and
-–    The pole, which connects the flag to the street; provides the only street frontage for the lot; and at any point is less than the minimum lot width for the zone                    .
+–    The pole, which connects the flag to the street; provides the only street frontage for the lot; and at any point is less than the minimum lot width for the zone.
 •    Lot. A lot is a legally defined piece of land other than a tract that is the result of a land division.
-This definition includes the State definition of both lot              , (result of subdividing), and parcel, (result of partitioning).
+This definition includes the State definition of both lot, (result of subdividing), and parcel, (result of partitioning).
 This definition also includes a lot that is smaller than the original platted lot solely because of condemnation or required dedication by a public agency for right-of-way.
 See also Ownership and Site.
 •    Lot of Record.
@@ -526,12 +522,10 @@ A lot, adjusted lot, lot remnant, or lot of record that has frontage on two stre
 See Figure 910-4.
 A through lot may also be a corner lot.
 
-Figure 910-17
-Adjusted Lot and Lot Remnant
+Figure 910-17 Adjusted Lot and Lot Remnant
 
 
-Figure 910-5
-Flag Lot
+Figure 910-5 Flag Lot
 
 
 Figure 910-4
@@ -556,7 +550,7 @@ See Figure 910-6.
 •    Side Street Lot Line.
 A lot line that is both a side lot line and a street lot line.
 See Figures 910-6 and 910-7.
-•    Street Lot Line.
+•     Street Lot Line.
 A lot line, or segment of a lot line, that abuts a street.
 Street lot line does not include lot lines that abut an alley.
 On a corner lot, there are two (or more) street lot lines.
@@ -567,14 +561,11 @@ Lot of Record. See Lot-Related Definitions.
 Lot Remnant. See Lot-Related Definitions.
 
 
-Figure 910-6
-Front and Side Lot Lines
+Figure 910-6 Front and Side Lot Lines
 
-Figure 910-7
-Street Lot Lines
+Figure 910-7 Street Lot Lines
 
-Figure 910-8
-Lot Lines on Irregular Lots
+Figure 910-8 Lot Lines on Irregular Lots
 
 
 Main Entrance. A main entrance is the entrance to a building that most pedestrians are expected to use.
@@ -591,18 +582,17 @@ Assessed value is the value shown on the applicable county assessment and taxati
 Manufactured Dwelling. See Residential Structure Types.
 Manufactured Dwelling Park. Four or more manufactured dwellings which are located on a single site for 30 days or more and intended for residential use.
 Manufactured dwelling park does not include sites where unoccupied manufactured dwellings are offered for sale or lease.
-See also
-Recreational Vehicle Park.
-Manufactured Dwelling Space.           The area occupied by a manufactured dwelling and its accessory uses and structures in a manufactured dwelling park.
+See also Recreational Vehicle Park.
+Manufactured Dwelling Space. The area occupied by a manufactured dwelling and its accessory uses and structures in a manufactured dwelling park.
 Manufactured Home. See Residential Structure Types.
 Marina. A facility which provides secure moorings for recreational or commercial boats.
 The term marina does not include houseboat moorages.
 Market Garden. A site where food is grown to be sold.
 The food may be sold directly to consumers, restaurants, stores, or other buyers, or at Farmers Markets.
-Mass Shelter. A building that contains one or more open sleeping areas,                   or is divided only by non‐ permanent partitions, and furnished with beds, cots, floor mats, or bunks.
+Mass Shelter. A building that contains one or more open sleeping areas, or is divided only by non-permanent partitions, and furnished with beds, cots, floor mats, or bunks.
 Individual bedrooms are not provided.
 The shelter may or may not have food preparation or shower facilities.
-The shelter is managed by a public or non‐profit agency to provide shelter, with or without a fee, with no minimum length of stay.
+The shelter is managed by a public or non-profit agency to provide shelter, with or without a fee, with no minimum length of stay.
 Where individual bedrooms are provided, the facility is a short term shelter.
 See also Outdoor Shelter and Short Term Shelter.
 Mass Shelter Beds. Accommodation provided in a mass shelter.
@@ -646,6 +636,8 @@ Organized Sports. Any athletic team play (scheduled games), by any ages, on a ph
 Includes both scheduled athletic games associated with school programs and non-school programs.
 Examples include T-ball, high-school football, youth baseball, and soccer clubs.
 Organized sports does not include practice or other unstructured play such as pick-up games or impromptu use and does not include play on hard-surfaced courts.
+Out-of-service fuel storage tank.
+An out-of-service fuel storage tank is a fuel storage tank that does not meet the definition of in-service fuel storage tank.
 Outdoor Shelter. Individual shelters grouped together in an outdoor setting.
 Examples of individual shelters include tents, yurts, huts, cabins, vehicles or other similar accommodation that do not contain sanitary or cooking facilities, and recreational vehicles with or without cooking and sanitary facilities.
 The shelter is managed by a public agency or a non-profit agency, with or without a fee, and with no minimum length of stay.
@@ -723,15 +715,12 @@ Figure 910-10
 Property Line Adjustment
 
 Pruning. The cutting away or limbing of tree or shrub branches.
-Pruning does not include the
-
-removal of any portion of the top of the tree, sometimes referred to as “topping”.
+Pruning does not include the removal of any portion of the top of the tree, sometimes referred to as “topping”.
 Topping a tree is considered destruction of the tree.
 Public Access Easement. A public access easement is an easement granted to the public for all the purposes for which a public sidewalk may be used, including but not limited to, pedestrian and bicycle travel.
-Public Safety Facility. A facility necessary to respond to an immediate hazard to the public health and safety, and that is owned, leased, or operated by the City of Portland                   or the Urban Flood Safety
-& Water Quality District.
+Public Safety Facility. A facility necessary to respond to an immediate hazard to the public health and safety, and that is owned, leased, or operated by the City of Portland or the Urban Flood Safety & Water Quality District.
 Public safety facilities include fire and police stations, flood control facilities, water towers and pump stations needed for emergency service, and emergency communication broadcast facilities.
-Radio or Television Broadcast Facility.          A type of Radio Frequency Transmission Facility that disseminates radio and television communications intended to be received by the public, including the direct transmission or by the intermediary of relay stations.
+Radio or Television Broadcast Facility. A type of Radio Frequency Transmission Facility that disseminates radio and television communications intended to be received by the public, including the direct transmission or by the intermediary of relay stations.
 Rail Right-Of-Way. See Right-Of-Way, Rail.
 Rear Lot Line. See Lot Lines.
 Rear Setback. See Setback.
@@ -756,6 +745,7 @@ Recycling operation does not include the processing of yard debris or other deco
 Regional Attractor. A Major Event Entertainment Use, Commercial Outdoor Recreation Use, or Community Service Use with more than 100,000 square feet of net building area.
 Remediation. The restoration and enhancement of resources and/or functional values lost as the result of a violation of the environmental zone regulations.
 Renewable Fuel. Renewable fuels (such as biodiesel, biomethane, and clean hydrogen) are produced from non-petroleum, non-natural gas renewable resources and have less than 5 percent fossil fuel content.
+See Fossil Fuel and Transloading Facility.
 Repair. Actions to fix or mend a damaged or deteriorated structure, or one of its constituent systems, with similar material while retaining sound parts or elements.
 Replacement. Actions to substitute one material or system for another.
 Residential Facility. A residence for 6 to 15 persons with physical or intellectual disabilities, and for staff persons.
@@ -765,7 +755,7 @@ Residential Home. A residence for five or fewer persons with physical or intelle
 The residence may provide residential care alone, or in conjunction with training or treatment.
 This definition includes the State definition of Residential Home.
 Residential Structure Types
-•    Accessory Dwelling Unit.
+•     Accessory Dwelling Unit.
 An additional dwelling unit created on a lot with a primary dwelling unit.
 The additional unit is smaller than the primary dwelling unit except when the accessory dwelling unit is in an existing basement.
 The accessory dwelling unit includes its own independent living facilities including provision for sleeping, cooking, and sanitation, and is designed for residential occupancy by one or more people, independent of the
@@ -788,14 +778,13 @@ See Figure 910-16.
 Figure 910-16
 Attached Houses
 
-•    Congregate Housing Facility.
+•     Congregate Housing Facility.
 A building, buildings, or portion of a building that includes separate bedrooms and individual or shared bathrooms but does not include a kitchen or if it does include a kitchen the number of kitchens is less than one kitchen per 12 bedrooms.
-•    Cottage Cluster.
+•     Cottage Cluster.
 A grouping of no fewer than three and no more than 16 individual detached primary dwelling units on one lot.
 A cottage cluster on a site that is divided through a middle housing land division remains a cottage cluster.
 •    Duplex. A building that contains two primary dwelling units on one lot.
-In this case, the units
-must share a common wall or common floor/ceiling.
+In this case, the units must share a common wall or common floor/ceiling.
 In the single-dwelling zones, a duplex can also be two detached primary dwelling units on one lot.
 A duplex on a site that is divided through a middle housing land division remains a duplex.
 
@@ -889,15 +878,15 @@ In addition, the following setbacks indicate where each setback is measured from
 See Chapter 33.930, Measurements, for measurement information.
 •    Front Setback.
 A setback that is measured from a front lot line.
-•    Garage Entrance Setback.
+•     Garage Entrance Setback.
 A setback that is measured from a street lot line to the entrance to a garage or carport.
 It is essentially a minimum driveway length.
 See Chapter 33.930, Measurements, for more specific measurement information.
 •    Rear Setback.
 A setback that is measured from a rear lot line.
-•    Side Setback.
+•     Side Setback.
 A setback that is measured from a side lot line.
-•    Street Setback.
+•     Street Setback.
 A setback that is measured from a street lot line.
 
 Shallow Water Habitat. Land and riverbed located between the ordinary high water mark and 20 feet below the ordinary low water mark of the Willamette or Columbia Rivers.
@@ -965,8 +954,6 @@ The depression between the banks worn by the regular and usual flow of the water
 The channel need not contain water year-round.
 This definition does not include irrigation ditches, canals, storm or surface water runoff devices, or other entirely artificial watercourses.
 Street. See Street Types.
-Street Lot Line. See Lot Lines.
-Street Setback. See Setback.
 Street-facing Facade. All the wall planes of a structure as seen from one side or view that are at an angle of 45 degrees or less from a street lot line.
 See Figure 910-12.
 
@@ -974,10 +961,10 @@ See Figure 910-12.
 Figure 910-12
 Street-facing Facade
 
+Street Lot Line. See Lot Lines.
+Street Setback. See Setback.
 Streetcar Alignment. A street, right-of-way, or easement that has a streetcar line in it.
-For
-
-comparison, see Light Rail Alignment.
+For comparison, see Light Rail Alignment.
 Streetcar Line. A public rail transit line that generally operates at grade level and that provides local transit service with stops that are close together.
 A streetcar line is designed to share a street with traffic, although it may also use a separate right-of-way or easement.
 For comparison, see also Light Rail Line.
@@ -990,12 +977,13 @@ A common green may function as a community yard.
 Hard and soft landscape features may be included in a common green, such as groundcover, trees, shrubs, surfaced paths, patios, benches, or gazebos.
 •    Dead-End Street.
 A street that connects to another street at only one end, or extends from an existing dead-end street.
-Dead-end streets serve 2 or more lots that have frontage only on the dead-end street.
+Dead-end streets serve 2 or more lots that have frontage only
+
+
+on the dead-end street.
 A pedestrian connection may extend from the end of a dead-end street to connect with another street of any type, or with another pedestrian connection.
-•    Local Service Street.
+•     Local Service Street.
 A street that is a Local Service Traffic Street according to the Transportation System Plan.
-
-
 •    Partial Street.
 A partial street is one or more parts of a dead-end street or through street; each part usually is located on a different site.
 Partial streets are created when a street will be completed in stages, on more than one site.
@@ -1009,9 +997,9 @@ Like a common green, a shared court may function as a community yard.
 Hard and soft landscape features and street furniture may be included in a shared court, such as trees, shrubs, lighting fixtures, and benches.
 •    Street. A right-of-way that is intended for motor vehicle, pedestrian or bicycle travel or for motor vehicle, bicycle or pedestrian access to abutting property.
 For the purposes of this Title, street does not include alleys, rail rights-of-way that do not also allow for motor vehicle access, or the interstate freeways and the Sunset Highway including their ramps.
-•    Through Street.
+•     Through Street.
 A street that connects to other streets at both ends.
-•    Transit Street.
+•     Transit Street.
 A street that is classified in the Transportation System Plan as:
 –    A Major Transit Priority Street, Transit Access Street, or Community Transit Street; or
 –    A Regional Transitway not also classified as a Regional Trafficway, according to the Transportation System Plan.
@@ -1027,12 +1015,12 @@ A structure that is accessory to a house, attached house, duplex, triplex, fourp
 See also Garage, Parking Area, and Underground Parking.
 Superblock. A continuous area, either in single or multiple ownerships, which includes a vacated street and which has a total gross area in private property of at least 75,000 square feet.
 Supermarket. A supermarket is a retail store with more than 20,000 square feet of net building area, selling a complete assortment of food, food preparation and wrapping materials, and household cleaning and servicing items.
+
+
 Surface Parking. A parking area for motor vehicles where there is no gross building area below the parking area and no gross building area or roof above it.
 Area occupied by small, permanent buildings, such as booths used by parking attendants, is not parking area.
 Temporary vending carts are not gross building area.
 Temporary Disturbance Area. See Disturbance Area, Temporary.
-
-
 Through Lot. See Lot-Related Definitions.
 Through Street. See Street Types.
 Top of Bank. The largest decrease in slope that is 10 percent or greater between the ordinary high water mark of a water body and a point 50 feet landward from the ordinary high water mark.
@@ -1051,6 +1039,17 @@ Examples include stormwater management tracts, private street or alley tracts, t
 Transit Station. A location where light rail vehicles stop to load or unload passengers.
 For purposes of measuring, the Transit Station consists of the station platform.
 Transit Street. See Street Types.
+Transloading Facility. Transloading facilities facilitate the transfer of fuel between different modes of transportation such as between pipeline, railcars, trucks and ships/barges.
+Transloading facilities also facilitate the transfer of fuel between storage tanks and different transportation modes.
+See Fossil Fuel and Renewable Fuel. Transloading facility does not include interstate pipelines or pipelines that transfer fuel between terminals or from a terminal to another site.
+The components of a transloading facility include:
+•    Loading racks;
+•    Loading arms and flexible hoses;
+•    Pumps;
+•    Piping to transport fuel within terminal sites; and
+•    Integrated units that include pumps, valves, meters, grounding equipment, filtration, instrumentation, and control systems for transfer operations.
+
+
 Transportation Management Association. An organization devoted to managing transportation or parking within a local community.
 A main goal for a Transit Management Association is to reduce reliance on the automobile for both work and non-work trips.
 A Transit Management Association typically provides information, programs, and activities that encourage the use of carpooling, transit, and other alternative modes of travel along with efficient use of parking resources.
@@ -1060,12 +1059,11 @@ Other trees and understory vegetation located within the grove are considered pa
 A tree grove may be identified by a qualified professional, such as an arborist or environmental scientist, based on the types, configuration, or functions of a grouping of trees.
 Functions include structural support and wind protection for the trees within the grove, microclimate and shade, and habitat such as nesting, foraging, and cover for birds and other wildlife.
 
-
 Tree Types
 •    Dangerous Tree is one where the condition of the tree presents a foreseeable danger of inflicting damage that cannot be alleviated by treatment or pruning.
 A tree may be dangerous because it is likely to injure people or damage vehicles, structures, or development, such as sidewalks or utilities.
 •    Dead Tree is a tree that is dead or has been damaged beyond repair or where not enough live tissue, green leaves, limbs, or branches exist to sustain life as determined by an arborist.
-•    Dying Tree is a tree in an advanced state of decline because it is diseased, infested by insects or rotting and cannot be saved by reasonable treatment or pruning, or must be removed to prevent spread of the infestation or disease to other trees or is imminently likely to become a danger or die.
+•     Dying Tree is a tree in an advanced state of decline because it is diseased, infested by insects or rotting and cannot be saved by reasonable treatment or pruning, or must be removed to prevent spread of the infestation or disease to other trees or is imminently likely to become a danger or die.
 •    Heritage Tree.
 Trees designated as Historic Landmark Trees, Historic Trees, and Heritage Trees by the City of Portland.
 •    Non-Native Non-Nuisance Tree.
@@ -1078,26 +1076,23 @@ See Structured Parking, Gross Building Area, and Floor Area.
 Uplands. Lands not characterized by the presence of riparian areas, water bodies, or wetlands.
 Utilities. Infrastructure services, including those in the Basic Utility Use Category, and structures necessary to deliver those services.
 These services may be provided by a public or a private agency.
-Examples include water, sanitary sewer, electricity, natural g               as, and telephone.
+Examples include water, sanitary sewer, electricity, natural gas, and telephone.
 For the purposes of the 600s series of chapters, utilities are telephone, cable, natural gas, electric, and telecommunication facilities.
-Utility Scale Energy Production.         Energy production that does not meet the definition of Small Scale
-Energy Production.
-Utility Trailer.   See Vehicle Types.
+Utility Scale Energy Production. Energy production that does not meet the definition of Small Scale Energy Production.
+
+
+Utility Trailer. See Vehicle Types.
 Valet Parking. Parking arrangement in which drivers leave and reclaim their cars at a destination site, with the cars parked at an off-site location by employees associated with the destination site.
-The valet parking occurs at the off        -site location where the cars are parked.
+The valet parking occurs at the off-site location where the cars are parked.
 Vegetation. All types of vegetation, including trees, shrubs, forbs, grasses, and other plants.
-Vegetative Maintenance.          Control of vegetation that encroaches or grows into public pathways or public drainageways and where maintenance is required for public safety.
+Vegetative Maintenance. Control of vegetation that encroaches or grows into public pathways or public drainageways and where maintenance is required for public safety.
 The control methods may include vegetation trimming or removal.
 Vehicle Areas. All the area on a site where vehicles may circulate or park including parking areas, driveways, drive-through lanes, and loading areas.
 See also, Driveway and Parking Area.
 Vehicle Types.
 •    Motor Vehicle.
-Vehicles that have their own motive power and that are used for the
-transportation of people or goods on streets.
-Motor vehicle includes motorcycles, passenger
-
-
-vehicles, trucks, and recreational vehicles with motive power.
+Vehicles that have their own motive power and that are used for the transportation of people or goods on streets.
+Motor vehicle includes motorcycles, passenger vehicles, trucks, and recreational vehicles with motive power.
 See also Passenger Vehicle, Recreational Vehicle, and Truck.
 •    Passenger Vehicle.
 A motor vehicle designed to carry ten persons or less including the driver.
@@ -1122,6 +1117,8 @@ Truck includes vehicles commonly called trucks, pick-ups, delivery vans, buses, 
 Truck is intended to cover the vehicles defined as trucks and buses by the National Highway Traffic Safety Administration in Title 49 of the Code of Federal Regulations, Chapter V, Section 571.3.
 Trucks are divided into three categories by size as stated below.
 See also Passenger Vehicle, and Recreational Vehicle.
+
+
 –    Light Truck.
 Light trucks are trucks and similar vehicles with single rear axles and single rear wheels.
 –    Medium Truck.
@@ -1129,7 +1126,7 @@ Medium trucks are trucks and similar vehicles, other than truck tractors, with s
 Truck tractors are in the Heavy Truck category.
 –    Heavy Truck.
 Heavy trucks are trucks, including truck tractors, and similar vehicles with two or more rear axles.
-•    Utility Trailer.
+•     Utility Trailer.
 A vehicle designed to be pulled by a motor vehicle which is used to carry property, trash, or special equipment and that is 16 feet or less in length.
 Boat trailers are included as utility trailers.
 Utility trailers that are longer than 16 feet in length are considered industrial vehicles and are regulated as heavy trucks.
@@ -1138,10 +1135,7 @@ View Corridor. A view corridor is a three-dimensional area extending out from a 
 The width of the view corridor depends on the focus of the view.
 The focus of the view may be a single object, such as Mt. Hood, which would result in a narrow corridor, or a group of objects, such as the downtown skyline, which would result in a wide corridor.
 Panoramic views have very wide corridors and may include a 360-degree perspective.
-Although the view corridor extends from the viewpoint
-
-
-to the focus of the view, the mapped portion of the corridor extends from the viewpoint and is based on the area where base zone heights must be limited in order to protect the view.
+Although the view corridor extends from the viewpoint to the focus of the view, the mapped portion of the corridor extends from the viewpoint and is based on the area where base zone heights must be limited in order to protect the view.
 See also, Scenic Corridor.
 Viewing Area. Part of a site developed for educational or public viewing purposes.
 The viewing area may be hard surfaced or decking, or within a structure such as a duck blind.
@@ -1153,23 +1147,24 @@ The bottom may sometimes be considered nonsoil or the water may be too deep or o
 Water bodies include rivers, streams, creeks, sloughs, drainageways, lakes, and ponds.
 See also Identified Waterbodies.
 Water Quality Resource Area. The water quality resource area is a vegetated corridor and the adjacent protected water feature.
-The functional values of the water quality resource area include: providing a vegetated corridor to separate protected water features from development; maintaining or reducing stream temperatures; maintaining natural stream corridors; minimizing erosion, nutrient and pollutant loading into water; filtering, infiltratio          n and natural water purification; and stabilizing slopes to prevent landslides contributing to sedimentation of water features.
+The functional values of the water quality resource area include: providing a vegetated corridor to separate protected water features from development; maintaining or reducing stream temperatures; maintaining natural stream corridors; minimizing erosion, nutrient and pollutant loading into water; filtering, infiltration and natural water purification; and stabilizing slopes to prevent landslides contributing to sedimentation of water features.
 Wetland. An area that is inundated or saturated by surface or ground water at a frequency and duration sufficient to support, and that under normal circumstances does support, a prevalence of vegetation typically adapted for life in saturated soil conditions.
-Wetl              ands include swamps, marshes, bogs, and similar areas.
+Wetlands include swamps, marshes, bogs, and similar areas.
 See also Identified Wetlands.
-Wildlife Species of Concern.        Wildlife species of concern are those species with a large enough body mass (i.e. raptors, waterfowl, coyote, great blue heron or species with flocking behavior (i.e.
-European starling, gulls) that can result in a high probability of severe impact with air                 craft.
-The wildlife species of concern list is in the Port of Portland's Wildlife Hazard Management Plan, as authorized by the Federal Aviation Administration.
-Wind Turbine or Wind Energy Turbine.              A wind turbine or wind energy turbine converts kinetic wind energy into rotational energy that drives an electrical generator.
-A wind turbine typically consists of a mast or mounting frame and structural supports, electrical generator, transformer, energy                         storage equipment, and a rotor with one or more blades.
+Wildlife Species of Concern. Wildlife species of concern are those species with a large enough body mass (i.e. raptors, waterfowl, coyote, great blue heron or species with flocking behavior (i.e.
+European starling, gulls) that can result in a high probability of severe impact with aircraft.
+The
+
+
+wildlife species of concern list is in the Port of Portland's Wildlife Hazard Management Plan, as authorized by the Federal Aviation Administration.
+Wind Turbine or Wind Energy Turbine. A wind turbine or wind energy turbine converts kinetic wind energy into rotational energy that drives an electrical generator.
+A wind turbine typically consists of a mast or mounting frame and structural supports, electrical generator, transformer, energy storage equipment, and a rotor with one or more blades.
 Some turbines use a vertical axis/helix instead of rotor blades.
-•    Small Wind Turbines or Small Wind Energy Turbines are turbines with an American Wind
-Energy Association (AWEA) rated power output of 10 kW or less.
+•    Small Wind Turbines or Small Wind Energy Turbines are turbines with an American Wind Energy Association (AWEA) rated power output of 10 kW or less.
 They also are certified by the Small Wind Certification Council to meet the American Wind Energy Associations
 (AWEA) Small Wind Turbine Performance and Safety Standards. These turbines may or may not be connected to the power grid.
 •    Large Wind Turbines or Large Wind Energy Turbines are turbines with a rated power output of more than 10kW and up to 300 kW.
 These turbines may or may not be connected to the power grid.
-
 
 (Amended by: Ord. No. 163957, effective 4/12/91; Ord. No. 164899, effective 12/11/91; Ord. No. 165417, effective 6/5/92; Ord. No. 165681, effective 7/15/92; Ord. No. 166313, effective 4/9/93;
 Ord. No. 166702, effective 7/30/93; Ord. No. 167054, effective 10/25/93; Ord. No. 167127, effective 12/17/93; Ord. No. 167186, effective 12/31/93; Ord. No. 167189, effective 1/14/94; Ord. No. 167293, effective 1/19/94; Ord. No. 168698, effective 4/17/95; Ord. No. 169535, effective 1/8/96;
@@ -1180,16 +1175,17 @@ Ord. No. 177082, effective 1/20/03; Ord. No. 177422, effective 6/7/03; Ord. No. 
 Ord. Nos. 179980 and 179994, effective 4/22/06; Ord. No. 180619, effective 12/22/06; Ord. No. 181357, effective 11/9/07; Ord. No. 182429, effective 1/16/09; Ord. No. 183269, effective 10/1/09;
 Ord. No. 183598, effective 4/24/10; Ord. No. 183750, effective 6/4/10; Ord. No. 184016, effective 08/20/10; Ord. No. 184235, effective 11/26/10; Ord. No. 184521, effective 5/13/11; Ord. No. 184524, effective 7/1/11; Ord. No. 185412, effective 6/13/12; Ord. No. 815915, effective 5/1/13;
 Ord. No. 186639, effective 7/11/14; Ord. No. 186736, effective 8/29/14; Ord. No. 186053, effective 1/1/15; Ord. No. 187216, effective 7/24/15; Ord. No. 187471, effective 1/1/16; Ord. No. 188077, effective 12/9/16; Ord. No. 188142, effective 1/13/17; Ord. No. 188259, effective 3/31/17; Ord. No. 188177, effective 5/24/18; Ord. No. 188958, effective 5/24/18; Ord. No. 189000, effective 7/9/18;
-Ord. No. 189807, effective 12/18/19; Ord. No. 189805, effective 3/1/20; Ord. No. 190023, effective 8/10/20 and 8/1/21; Ord. No. 190093, effective 9/11/20 and 8/1/21; Ord. No. 190241, effective 3/1/21; Ord. No. 190380, effective 4/30/21 and 8/1/21; Ord. No. 190687, effective 3/1/22; Ord. No. 190851, effective 6/30/22; Ord. No. 190978, effective 8/31/22; Ord. No. 190834, effective 10/1/22;
-Ord. No. 191164, effective 3/31/23; Ord. No. 191310, effective 6/30/23; Ord. No. 191477, effective 3/1/24; Ord. No. 191779, effective 10/1/24; Ord. No. 192152, effective 7/1/2026; Ord. 192213, effective 11/1/26.)
+Ord. No. 189807, effective 12/18/19; Ord. No. 189805, effective 3/1/20; Ord. No. 190023, effective 8/10/20 and 8/1/21; Ord. No. 190093, effective 9/11/20 and 8/1/21; Ord. No. 190241, effective
 
+
+3/1/21; Ord. No. 190380, effective 4/30/21 and 8/1/21; Ord. No. 190687, effective 3/1/22; Ord. No. 190851, effective 6/30/22; Ord. No. 190978, effective 8/31/22; Ord. No. 190834, effective 10/1/22;
+Ord. No. 191164, effective 3/31/23; Ord. No. 191310, effective 6/30/23; Ord. No. 191477, effective 3/1/24; Ord. No. 191779, effective 10/1/24; Ord. No. 192152, effective 7/1/2026; Ord. 192213, effective 11/1/26; Ord. No. 192250, effective 12/11/26.)
 The City of Portland is committed to providing meaningful access.
 To request translation,
 
 interpretation, modifications, accommodations, or other auxiliary aids or services, contact 311, Relay: 711.
-503-823-4000:  Traducción e Interpretación  |  Biên Dịch và Thông Dịch  |  अनुवादन तथा व्याख्या
+503-823-4000:  Traducción e Interpretación  |  Biên Dịch và Thông Dịch  |  अनुवादन तथा �ा�ा
 
 口笔译服务  |  Устный и письменный перевод  |  Turjumaad iyo Fasiraad
 Письмовий і усний переклад  |  Traducere și interpretariat  |   Chiaku me Awewen Kapas www.portland.gov/bps/accommodation
-
 

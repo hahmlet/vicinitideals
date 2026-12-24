@@ -357,8 +357,8 @@ readings:
     outcome: never
     note: >-
       FOLLOWUPS 240 follow-on (2026-11-30, cards-mult): read whole, 22 unread lines. 33.110.245
-      governs detached and connected accessory structures only (33.110.245.txt#L5, L19, L73, L98,
-      L107); the pod is the primary building and this screen proposes no accessory structure. L26,
+      governs detached and connected accessory structures only (33.110.245.txt#L5, L19, L74, L99,
+      108); the pod is the primary building and this screen proposes no accessory structure. L26,
       L75, L99, L108: 20 ft height caps on covered accessories, uncovered vertical and horizontal
       structures and detached mechanical equipment. L29, L31-L40, L80-L87, L101, L103, L110:
       permissions for accessories to stand in setbacks, with their conditions (40 ft from the
@@ -369,7 +369,10 @@ readings:
       2026-09-08-pod-has-no-garage), 33.700.060 covenant (procedure), 33.110.275 fences
       (portland.yaml#L69). 33.205, 33.248 and 33.299 are not in the corpus and are reached only
       through accessory lines. Same answer as the 33.110.250 card (portland.yaml#L320).
-    fingerprint: 10e28a904b582dd2
+      [2026-12-23, Portland's 12/11/26 edition (Ord. 192250): the card's words are the ones ruled
+      above; only page breaks and line numbers moved, so the ruling stands. A line number above
+      given without a file path is the 11/1/26 edition's.]
+    fingerprint: ed8ee7c8a701f346
   "33.120.280.txt#33.120.280":
     queue: condition
     outcome: never
@@ -423,8 +426,10 @@ readings:
       water datum (river overlays, ruled at portland.yaml#L2240-L2247), L756 regional attractor,
       L779 attached duplex wall share, L1046 radio tower, L1135 utility trailer. The earlier
       ruling on 33.910.definitions.txt#33.910 (portland.yaml#L538, nothing_here) covers the same
-      sentences and still stands.
-    fingerprint: b2ab6fa91a39cfda
+      sentences and still stands. [2026-12-23, Portland's 12/11/26 edition (Ord. 192250): the
+      card's words are the ones ruled above; only page breaks and line numbers moved, so the
+      ruling stands. A line number above given without a file path is the 11/1/26 edition's.]
+    fingerprint: 8224323e0eacd678
   "33.110.215.txt#33.110.215":
     queue: condition
     outcome: never
@@ -559,8 +564,10 @@ readings:
       (33.110.275.txt#L1-L26). Every listed line (L10-L24) sets how tall a fence may be inside a
       setback; none sets how deep the setback is (33.110.275.txt#L9-L17). The pod puts up no
       fence, so the condition is never met. Same answer as the earlier fences ruling
-      (portland.yaml#L69-L79).
-    fingerprint: 3c483647a5530e2d
+      (portland.yaml#L69-L79). [2026-12-23, Portland's 12/11/26 edition (Ord. 192250): the card's
+      words are the ones ruled above; only page breaks and line numbers moved, so the ruling
+      stands. A line number above given without a file path is the 11/1/26 edition's.]
+    fingerprint: 7d4ed62a9c9a9845
   "33.110.270.txt#33.110.270":
     queue: condition
     outcome: never
@@ -571,21 +578,25 @@ readings:
       height, 50% coverage, buffers, rooftop equipment and the 10,000 sq ft new-use site
       (L26-L90). Cross-reference 33.120.220.C (transit setbacks, L17) reaches only institutional
       buildings. Same as the earlier rulings (portland.yaml#L275-L294, footnotes
-      portland.yaml#L137-L193).
-    fingerprint: f6e7255f8d475396
+      portland.yaml#L137-L193). [2026-12-23, Portland's 12/11/26 edition (Ord. 192250): the card's
+      words are the ones ruled above; only page breaks and line numbers moved, so the ruling
+      stands. A line number above given without a file path is the 11/1/26 edition's.]
+    fingerprint: 59e7b1b895e34052
   "33.110.265.txt#33.110.265":
     queue: condition
     outcome: applies
     note: >-
       oldcards-pdx (2026-12-04): Residential infill options. The pod is the triplex/fourplex
-      option of E (33.110.265.txt#L45-L61); its four-unit cap and Table 110-7 lot areas are held
+      option of E (33.110.265.txt#L45-L60); its four-unit cap and Table 110-7 lot areas are held
       (portland.yaml#L4027-L4030, L4147, L4370), and the maintained-street rule is ruled
       (2026-09-30-portland-maintained-street). L83 and L89 are E's visitability rule, which
       reaches the pod and is ruled not screened (2026-11-28-portland-visitability-ends). L28 and
       L42 are attached-house lots and detached duplexes; L103-L123 are the affordable option F, a
       bonus the screen does not take; L168-L286 are cottage clusters (G), a different building.
-      None of those reaches the pod.
-    fingerprint: 4519304fdccdd0b1
+      None of those reaches the pod. [2026-12-23, Portland's 12/11/26 edition (Ord. 192250): the
+      card's words are the ones ruled above; only page breaks and line numbers moved, so the
+      ruling stands. A line number above given without a file path is the 11/1/26 edition's.]
+    fingerprint: a8366fd515fe53ee
   "33.110.263.txt#33.110.263":
     queue: condition
     outcome: cant_tell
@@ -597,7 +608,7 @@ readings:
       area than the held 250 sq ft and 12 ft (L25; portland.yaml#L4011-L4022), and accessory
       structures in the tracts (L34-L39). But the same condition carries C.1, unlisted: on such a
       lot housing is limited to a house, attached house or duplex, so a fourplex is barred
-      (33.110.263.txt#L15-L16). A shared court is a private street (33.910.030.txt#L1003-L1009),
+      (33.110.263.txt#L15-L16). A shared court is a private street (33.910.030.txt#L991-L997),
       and lots fronting one exist from past land divisions. Nothing holds it: grep 'shared
       court|common green' in portland.yaml, flags.yaml, footnotes and conditions.py finds only the
       33.120.282 note (portland.yaml#L296-L306). Lots reached only by a private drive can go GREEN
@@ -608,7 +619,7 @@ readings:
       (s4 street_kind_json) is left unanswered and held out of GREEN by name.
       Sharedcourt-326 (2026-12-22): the lot is answered False too where no plat recorded since
       2006-01-20 reaches the private way, or where a corner lot's front lot line (the shortest
-      street line, 33.910.030.txt#L543) is its public street (flats/config/shared_court.yaml).
+      street line, 33.910.030.txt#L537) is its public street (flats/config/shared_court.yaml).
     fingerprint: 365f93e46629d0a2
   "33.110.280.txt#33.110.280":
     queue: missed
@@ -736,7 +747,7 @@ readings:
       the pod lacks: a lower minimum density (L19), 3 ft setbacks (L21), garage rules (L23-L24,
       L30-L31; ruling 2026-09-08-pod-has-no-garage), 5 points more coverage and less landscaping
       (L26, L28), and accessory structures inside the court (L39-L44). But the trigger is not
-      'never': a shared court is a kind of street (33.910/33.910.030.txt#L1003-L1005), and C.1,
+      'never': a shared court is a kind of street (33.910/33.910.030.txt#L991-L993), and C.1,
       off this card, limits such a lot to a house, attached house or duplex (33.120.282.txt#L17),
       which bars a fourplex. A grep of flats/config for 'shared court' finds nothing that tells a
       shared court from another street, so this overturns the precedent's 'never'
@@ -772,7 +783,7 @@ readings:
     note: >-
       oldcards-pdx (2026-12-04): Development standards for institutions in the multi-dwelling
       zones. They apply only to uses in the institutional group (33.120.275.txt#L6-L8); the pod is
-      Household Living, a residential category (33.120.100.txt#L104-L105). So the outdoor facility
+      Household Living, a residential category (33.120.100.txt#L101-L102). So the outdoor facility
       setbacks (L22-L23), buffer rules (L32-L34), accessory retail access (L41) and Table 120-8
       (L50-L68) never reach it. Same reading as precedent portland.yaml#L165-L174.
     fingerprint: 8cc1515b63de7451
@@ -864,11 +875,14 @@ readings:
     outcome: not_here
     note: >-
       oldcards-pdx (2026-12-04): Primary uses in the multi-dwelling zones. Household Living is a
-      'Y' (allowed) in all six zones (33.120.100.txt#L105). The listed lines limit retail, office,
+      'Y' (allowed) in all six zones (33.120.100.txt#L102). The listed lines limit retail, office,
       community service and basic utility uses (L21-L28, L47, L75-L76): ceilings on
       non-residential floor area the pod does not have. None requires such floor area. Same
-      reading as precedent portland.yaml#L1119-L1130.
-    fingerprint: 91d8a365b566e23e
+      reading as precedent portland.yaml#L1119-L1130. [2026-12-23, Portland's 12/11/26 edition
+      (Ord. 192250): the card's words are the ones ruled above; only page breaks and line numbers
+      moved, so the ruling stands. A line number above given without a file path is the 11/1/26
+      edition's.]
+    fingerprint: 76b984ed3d4a4384
   "33.120.206.txt#33.120.206":
     queue: nofield
     outcome: other_building
@@ -1131,10 +1145,12 @@ readings:
       equipment to rise above the height limit (33.140.210.txt#L10-L16); each only raises a
       ceiling and the pod is a 20 ft flat roof with no parapet or rooftop plant (ruling
       2026-11-12-pod-height-19ft-1in-no-parapet), far under EX's 65 ft
-      (portland.yaml#L8379-L8381). L66 is the EG2/IG2/IH row of Table 140-3 (33.140.210.txt#L66);
-      all three zones refuse the pod (33.140.100.txt#L21-L26, portland.yaml#L8455,L8464,L8482).
-      Nothing here can apply to the pod.
-    fingerprint: b1445639ff2d71cb
+      (portland.yaml#L8379-L8381). L66 is the EG2/IG2/IH row of Table 140-3 (33.140.210.txt#L67);
+      all three zones refuse the pod (33.140.100.txt#L20-L25, portland.yaml#L8455,L8464,L8482).
+      Nothing here can apply to the pod. [2026-12-23, Portland's 12/11/26 edition (Ord. 192250):
+      the card's words are the ones ruled above; only page breaks and line numbers moved, so the
+      ruling stands. A line number above given without a file path is the 11/1/26 edition's.]
+    fingerprint: 1a9b0383963611d0
   "33.100.200.txt#33.100.200":
     queue: condition
     outcome: never
@@ -1153,7 +1169,7 @@ readings:
       oldcards-pdx (2026-12-04): Screening of garbage areas and mechanical equipment in the E and
       I zones (33.140.235.txt#L3-L15). The card lines are the rooftop-equipment rule within 50 ft
       of an R zone: a parapet, a screen, or a roof-edge setback of 3 ft per ft of equipment height
-      (#L12-L15). It reaches EX, where the pod is allowed (33.140.100.txt#L101), but the pod
+      (#L12-L15). It reaches EX, where the pod is allowed (33.140.100.txt#L100), but the pod
       carries no rooftop plant and the setback is measured on the roof, not the lot, so it states
       no number the screen is missing. Same reading as 33.150.260 (portland.yaml#L104-L114).
     fingerprint: 98544db0535d6306
@@ -1166,13 +1182,16 @@ readings:
       instead (33.140.270.txt#L4-L5), so the pod's site never takes it. The card line lets a
       cistern of 6 ft or less stand in side and rear setbacks (#L13): a permission for an object
       the pod does not build. Same answer as the earlier reading (portland.yaml#L251-L259).
-    fingerprint: a67de6049fe15be7
+      [2026-12-23, Portland's 12/11/26 edition (Ord. 192250): the card's words are the ones ruled
+      above; only page breaks and line numbers moved, so the ruling stands. A line number above
+      given without a file path is the 11/1/26 edition's.]
+    fingerprint: 743dd9028929ea99
   "33.140.230.txt#33.140.230":
     queue: nofield
     outcome: design
     note: >-
       oldcards-pdx (2026-12-04): Window standards in the EX zone, where the pod is allowed
-      (33.140.100.txt#L101). L11 and L20 are the 15 percent street-facade glazing rule and its
+      (33.140.100.txt#L100). L11 and L20 are the 15 percent street-facade glazing rule and its
       flag-lot/slope exemption (33.140.230.txt#L10-L20); L28-L35 are the ground-floor window rule,
       which does not apply to the walls of residential units (#L31). Glazing shapes an elevation,
       not a footprint, and unchecked design details do not block GREEN (ruling
@@ -1183,12 +1202,15 @@ readings:
     outcome: design
     note: >-
       oldcards-pdx (2026-12-04): Residential development in the E and I zones, which reaches the
-      pod in EX (33.140.265.txt#L2,L17,L47,L76). The main-entrance rule itself is held as
+      pod in EX (33.140.265.txt#L2,L19,L49,L74). The main-entrance rule itself is held as
       entrance_faces_street in EX (portland.yaml#L8275-L8280). The card lines are the window-share
       exemption (#L49) and the garage rules with their porch alternative (#L78-L94). The pod has
       no garage (ruling 2026-09-08-pod-has-no-garage) and glazing is an unchecked design detail
-      (ruling 2026-10-14-unchecked-design-details).
-    fingerprint: 505edd6fec2af348
+      (ruling 2026-10-14-unchecked-design-details). [2026-12-23, Portland's 12/11/26 edition (Ord.
+      192250): the card's words are the ones ruled above; only page breaks and line numbers moved,
+      so the ruling stands. A line number above given without a file path is the 11/1/26
+      edition's.]
+    fingerprint: c6311e38a00a1d8a
   "33.100.205.txt#33.100.205":
     queue: nofield
     outcome: design
@@ -1214,29 +1236,34 @@ readings:
     outcome: other_building
     note: >-
       oldcards-pdx (2026-12-04): Primary uses in the E and I zones. Table 140-1 allows Household
-      Living outright only in EX (33.140.100.txt#L99-L101); EG1/EG2 allow it only for a converted
+      Living outright only in EX (33.140.100.txt#L98-L100); EG1/EG2 allow it only for a converted
       hotel with a 30-year affordability covenant and otherwise prohibit it (#L12-L22), and
       IG1/IG2/IH prohibit it outside houseboats (#L23-L26), all held
       (portland.yaml#L8309-L8314,L8446,L8455,L8464,L8473,L8482). Every card line is a floor-area
       ceiling on retail, office, community service or public safety uses (#L27-L77,L159-L176), not
       on dwellings. Note: the earlier chapter reading's claim that no E/I zone allows a fourplex
-      (portland.yaml#L1416-L1417) is wrong for EX.
-    fingerprint: 6d533971f53fe2ef
+      (portland.yaml#L1416-L1417) is wrong for EX. [2026-12-23, Portland's 12/11/26 edition (Ord.
+      192250): the card's words are the ones ruled above; only page breaks and line numbers moved,
+      so the ruling stands. A line number above given without a file path is the 11/1/26
+      edition's.]
+    fingerprint: 668167bc342fca49
   "33.140.215.txt#33.140.215":
     queue: nofield
     outcome: design
     note: >-
       PCC 33.140.215 sets setbacks in the E and I zones. The card lines are projection allowances,
       "may extend into a required building setback up to 20 percent"
-      (or/multnomah/portland/33.140/33.140.215.txt#L26-L41), and the porch option for the
+      (or/multnomah/portland/33.140/33.140.215.txt#L23-L38), and the porch option for the
       maximum-setback facade (#L56-L66). The rest are the under-500 sq ft exemption (#L115) and
       the 100,000 sq ft large-retailer option (#L134-L163). All of these loosen or belong to other
       buildings. The one binding piece, the EX maximum setback on transit streets or in a
       Pedestrian District (#L67-L70), is held (portland.yaml, quoting
-      33.140.215.txt#L46-L50,L68-L113). Nothing is owed. The old note's line references still
+      33.140.215.txt#L43-L47,L64-L109). Nothing is owed. The old note's line references still
       match the section file. [Re-read 2026-12-08: the card's words had changed since the ruling
-      (nofield/design).]
-    fingerprint: f74b233ebc3b9579
+      (nofield/design).] [2026-12-23, Portland's 12/11/26 edition (Ord. 192250): the card's words
+      are the ones ruled above; only page breaks and line numbers moved, so the ruling stands. A
+      line number above given without a file path is the 11/1/26 edition's.]
+    fingerprint: 74d53f854c228957
   "33.140.240.txt#33.140.240":
     queue: nofield
     outcome: design
@@ -1255,7 +1282,7 @@ readings:
       oldcards-pdx (2026-12-04): Transit street main entrance in EX and EG1, which applies only to
       the nonresidential uses on a site (33.140.242.txt#L6). Fourplexes and attached houses take
       the residential main entrance rule of 33.140.265.D instead (#L8-L9), followed and held in EX
-      as entrance_faces_street (33.140.265.txt#L17-L31; portland.yaml#L8275-L8280). So L11, L13
+      as entrance_faces_street (33.140.265.txt#L19-L31; portland.yaml#L8275-L8280). So L11, L13
       and L17 never reach the pod.
     fingerprint: 3c9709ceb530ee7f
   "33.140.245.txt#33.140.245":
@@ -1266,7 +1293,7 @@ readings:
       zones (33.140.245.txt#L1-L35). Every card line is a cell of Table 140-4, setbacks and
       landscaping for those outdoor areas (#L38-L71); in EX storage and work are not allowed at
       all (#L24,L30). The pod has no outdoor display, storage or work area, and parking setbacks
-      are in 33.266, not here (33.140.215.txt#L13). The earlier reading under this key described
+      are in 33.266, not here (33.140.215.txt#L10). The earlier reading under this key described
       projections and is not this section (portland.yaml#L1474-L1484).
     fingerprint: 89e9ba021128ad5a
   "33.140.275.txt#33.140.275":
@@ -1903,7 +1930,7 @@ readings:
       oldcards-pdx (2026-12-04): Gateway building height. L146-L148 cap height adjustments, and
       this screen takes none (ruling 2026-10-02-no-variances). L151-L167 step heights down near R7
       to R2.5 land, on sites mapped 75 ft or more (33.526.txt#L150-L154). The lowest step equals
-      the neighbouring zone's height, 30 ft in R7 and R5 and 35 ft in R2.5 (33.110.txt#L445), and
+      the neighbouring zone's height, 30 ft in R7 and R5 and 35 ft in R2.5 (33.110.txt#L441), and
       the next step is 50 ft. The pod is 20 ft, so no step binds. Batch B read it the same way
       (portland.yaml#L2546).
     fingerprint: 72417e9257a2095e
@@ -2065,7 +2092,7 @@ readings:
       (flags.yaml#L1750). L357's 10 ft landscaped strip along a lot line abutting RF-RM1 binds
       too; the flag holds every lot the chapter reaches YELLOW and measures none of it
       (portland.yaml#L1647-L1662). L355 sets the abutting zone's height, 30 ft or more
-      (33.110.txt#L445), above the 20 ft pod.
+      (33.110.txt#L441), above the 20 ft pod.
     fingerprint: ef6f523e479d4a31
   "33.218.txt#33.218.150":
     queue: chapter
@@ -3198,7 +3225,7 @@ readings:
       together (#L9-L11) in Subdistricts A-D. The pod is housing, so neither cap reaches it. The
       next section bars it from A-D anyway: "Household Living in other structure types is
       prohibited" (33.555/33.555.130.txt#L5). A multi-dwelling structure has five or more units
-      (33.910/33.910.030.txt#L827), and the pod is a fourplex (#L807). Every Marquam Hill lot is
+      (33.910/33.910.030.txt#L816), and the pod is a fourplex (#L807). Every Marquam Hill lot is
       held in the plan-district hold ("PB, SA, SS, CC, CCSA and MH every lot",
       plan-district-unmeasured-lots.geojson#L1). A conservative encode of the prohibition would
       only turn held A-D lots RED. [Re-read 2026-12-08 on the section file
@@ -3301,7 +3328,7 @@ readings:
       North Interstate RM1 compatibility standards. "The standards of this section apply to
       multi-dwelling structures in the RM1 zone" (or/multnomah/portland/33.561/33.561.310.txt#L7).
       33.910 defines a multi-dwelling structure as one that "contains five or more dwelling units"
-      (33.910/33.910.030.txt#L827). A fourplex "contains four primary dwelling units on one lot"
+      (33.910/33.910.030.txt#L816). A fourplex "contains four primary dwelling units on one lot"
       (#L807). So the 20 ft maximum front setback (#L10), the entrance cover sizes (#L14-L15), the
       balcony option (#L18) and the material bans (#L24) do not reach the pod. Porch, balcony and
       finish materials would be design details anyway (ruling
@@ -4450,7 +4477,10 @@ readings:
       accessory structures only; the pod is the primary building and places none.
       (flats/provenance/docs/or/multnomah/portland/33.110/33.110.245.txt#L33 "If more than one
       structure is within the setback, the combined length ... is no more than 24 feet")
-    fingerprint: 8d55c78836957a35
+      [2026-12-23, Portland's 12/11/26 edition (Ord. 192250): the card's words are the ones ruled
+      above; only page breaks and line numbers moved, so the ruling stands. A line number above
+      given without a file path is the 11/1/26 edition's.]
+    fingerprint: e93ae17ed97f1dfb
   "33.110.255.txt#33.110.255~prose":
     queue: nofield
     outcome: design
@@ -4479,8 +4509,11 @@ readings:
       agreed): Caps on retail, office and community service floor area in multi-dwelling zones.
       The pod is Household Living only, which is allowed in all six zones.
       (flats/provenance/docs/or/multnomah/portland/33.120/33.120.100.txt#L29 "More than .1 to 1
-      total on the site and more than 1,000 square feet per use is prohibited.")
-    fingerprint: 0e3ce5451eeba3c1
+      total on the site and more than 1,000 square feet per use is prohibited.") [2026-12-23,
+      Portland's 12/11/26 edition (Ord. 192250): the card's words are the ones ruled above; only
+      page breaks and line numbers moved, so the ruling stands. A line number above given without
+      a file path is the 11/1/26 edition's.]
+    fingerprint: 723b053aeb186f5b
   "33.120.230.txt#33.120.230~prose":
     queue: nofield
     outcome: other_building
@@ -4605,8 +4638,11 @@ readings:
       agreed): Rooftop solar panels may rise 5 ft above a flat roof. This only loosens the height
       limit, and the pod has no rooftop solar, so it orders nothing.
       (flats/provenance/docs/or/multnomah/portland/33.140/33.140.210.txt#L20 "For flat roofs ...
-      they may extend up to 5 feet above the top of the highest point")
-    fingerprint: da43539eb59ea001
+      they may extend up to 5 feet above the top of the highest point") [2026-12-23, Portland's
+      12/11/26 edition (Ord. 192250): the card's words are the ones ruled above; only page breaks
+      and line numbers moved, so the ruling stands. A line number above given without a file path
+      is the 11/1/26 edition's.]
+    fingerprint: 299233de4272b7c4
   "33.140.245.txt#33.140.245~prose":
     queue: nofield
     outcome: other_building
@@ -4625,8 +4661,11 @@ readings:
       agreed): 15% of each street-facing facade must be windows or main entrance doors. Glazing
       share is an unchecked design detail (2026-10-14-unchecked-design-details).
       (flats/provenance/docs/or/multnomah/portland/33.140/33.140.265.txt#L51 "At least 15 percent
-      of the area of each facade that faces a street lot line must be windows")
-    fingerprint: b20efc8e90a5e144
+      of the area of each facade that faces a street lot line must be windows") [2026-12-23,
+      Portland's 12/11/26 edition (Ord. 192250): the card's words are the ones ruled above; only
+      page breaks and line numbers moved, so the ruling stands. A line number above given without
+      a file path is the 11/1/26 edition's.]
+    fingerprint: 2907c36734ad809e
   "33.150.txt#33.150~prose":
     queue: nofield
     outcome: other_building
@@ -5711,9 +5750,12 @@ readings:
       agreed): Definitions that bind only through the standards that use them. The ones that touch
       the pod (building coverage over 6 ft; attached-house shared wall of 25%) change nothing for
       a flat-roof row with full shared walls. The rest are other uses or river and flood terms
-      ruled elsewhere. (or/multnomah/portland/33.910/33.910.030.txt#L782 "The common or abutting
-      wall must be shared for at least 25 percent of the length")
-    fingerprint: 3e4f0ebb5af3350c
+      ruled elsewhere. (or/multnomah/portland/33.910/33.910.030.txt#L772 "The common or abutting
+      wall must be shared for at least 25 percent of the length") [2026-12-23, Portland's 12/11/26
+      edition (Ord. 192250): the card's words are the ones ruled above; only page breaks and line
+      numbers moved, so the ruling stands. A line number above given without a file path is the
+      11/1/26 edition's.]
+    fingerprint: e632767b5fa8cc4f
   "33.930.040.txt#33.930.040~prose":
     queue: chapter
     outcome: nothing_here
@@ -5803,7 +5845,7 @@ definitions:
     # own. Steph's coordinator ruled total-turn. The per-bend reading is a
     # one-line config change and would keep 44 lots as corners.
     curve_by: tangent
-    quote: "or/multnomah/portland/33.910/33.910.030.txt#L496-L497,L499-L502"
+    quote: "or/multnomah/portland/33.910/33.910.030.txt#L494-L498"
     cite: "PCC 33.910, Lot-Related Definitions, Corner Lot"
 
 crossrefs:
@@ -5957,7 +5999,7 @@ crossrefs:
     note: >-
       Neighborhood contact steps, required only when development adds 10,000 to 25,000 square feet
       (contact I) or more than 25,000 square feet (contact II) of net building area, to be
-      completed before a building permit application (33.110.txt#L95-L114; 33.120.txt#L163-L173).
+      completed before a building permit application (33.110.txt#L96-L114; 33.120.txt#L163-L173).
       A notice-and-meeting step with no standard in it: no distance, width or area on the lot.
   "33.705":
     outcome: procedure
@@ -5967,19 +6009,19 @@ crossrefs:
     outcome: other_building
     note: >-
       Title 32, Signs: "The sign regulations are stated in Title 32, Signs and Related Regulations"
-      and the "Signs -- See Title 32" rows (33.100.txt#L243; 33.110.txt#L1875, L2006;
-      33.120.txt#L2000, L2561). The pod places no sign.
+      and the "Signs -- See Title 32" rows (33.100.txt#L243; 33.110.txt#L1872, L2002;
+      33.120.txt#L1996, L2557). The pod places no sign.
   "33.279":
     outcome: other_building
     note: >-
       Recreational Fields for Organized Sports, cited from park and school rows and the
-      institutional standards (33.100.txt#L135, L199; 33.110.txt#L175, L1766, L1802, L1893;
-      33.120.txt#L1929, L1949). Not a dwelling.
+      institutional standards (33.100.txt#L135, L199; 33.110.txt#L175, L1763, L1799, L1890;
+      33.120.txt#L1925, L1945). Not a dwelling.
   "30":
     outcome: other_path
     note: >-
       Title 30, Affordable Housing, cited for the affordability level that earns a bonus floor
-      area or density option (33.110.txt#L500, L1513; 33.846.txt). A bonus this screen never
+      area or density option (33.110.txt#L496, L1510; 33.846.txt). A bonus this screen never
       grades against.
   "33.815":
     outcome: other_path
@@ -6000,24 +6042,24 @@ crossrefs:
   # 24: ruling retired 2026-11-29 (rel14 pack) -- Title 24 is now held (24.50.txt, 24.70.txt), so the row no
   #   longer
   # dangles and a ruling on it would be stale. It read: outcome: other_building Title 24, Building Regulations,
-  #   cited only for barbed wire on fences (33.100.txt#L227; 33.110.txt#L1948; 33.120.txt#L2546). A fence
+  #   cited only for barbed wire on fences (33.100.txt#L227; 33.110.txt#L1945; 33.120.txt#L2542). A fence
   #   material, not ground.
   "26":
     outcome: other_building
     note: >-
       Title 26, Electrical Regulations, cited only for electrified fences (33.100.txt#L226;
-      33.110.txt#L1947; 33.120.txt#L2545).
+      33.110.txt#L1944; 33.120.txt#L2541).
   "24.85":
     outcome: other_path
     note: >-
       Interim seismic design requirements, cited for when a historic landmark may SEND unused floor
-      area to another site (33.120.txt#L612-L630; 33.130.txt#L431-L437; 33.510.txt#L957-L964,
+      area to another site (33.120.txt#L608-L626; 33.130.txt#L431-L437; 33.510.txt#L957-L964,
       L1829). A floor-area transfer this screen never makes.
   "17.102.270":
     outcome: later
     note: >-
       Businesses and Multifamily Complexes Required to Recycle, cited "for additional requirements
-      for recycling areas" (33.100.txt#L248; 33.110.txt#L1847, L2010; 33.120.txt#L1707). Not held,
+      for recycling areas" (33.100.txt#L248; 33.110.txt#L1844, L2006; 33.120.txt#L1703). Not held,
       so its threshold for a "multifamily complex" is unread. Parked: a recycling enclosure may take
       a few square feet of the lot, a question for the site plan rather than the envelope.
   "29.40.030":
@@ -6050,7 +6092,7 @@ crossrefs:
   "33.224":
     outcome: other_building
     note: >-
-      Drive-Through Facilities (33.130.txt#L1750, L1763, L1766; 33.140.txt#L1228;
+      Drive-Through Facilities (33.130.txt#L1750, L1763, L1766; 33.140.txt#L1240;
       33.536.210.txt#L19). Not a dwelling.
   "33.224.050":
     outcome: other_building
@@ -6085,22 +6127,24 @@ crossrefs:
     outcome: other_path
     note: >-
       Property line adjustments: footnote [2] to Table 110-3 prints its own figures for an R5 lot
-      adjusted under 33.677.300 (36 ft wide, 1,600 sq ft; 33.110.txt#L395-L397). 33.677 is the
+      adjusted under 33.677.300 (36 ft wide, 1,600 sq ft; 33.110.txt#L391-L393). 33.677 is the
       procedure that makes such a lot; the screen takes the lot as it stands.
   "33.815.040":
     outcome: other_building
     note: >-
       An exemption from the maximum transit street setback inside 33.110.270 Institutional
-      Development Standards (33.110.txt#L1792). Institutional uses only.
+      Development Standards (33.110.txt#L1789). Institutional uses only.
   "17.107":
     outcome: other_path
     note: >-
       Transportation demand management, required when a building has more than 10 dwelling units
       (33.266 TDM standard). The pod has four.
-  "16.60":
+  "33.870":
     outcome: other_building
     note: >-
-      Motor Vehicle Fuels, cited from a fuel-sales use row. Not a dwelling.
+      Bulk Fuel Terminal Reviews, new 2026-12-12 (Ord. 192250), cited from the fuel terminal limits
+      in the industrial zones (33.140/33.140.100.txt#L191, 33.140/33.140.260.txt#L13). It reaches
+      only a Bulk Fuel Terminal, never a dwelling.
   "29.20.010":
     outcome: other_building
     note: >-
@@ -6144,8 +6188,9 @@ code:
   # Portland's HTML route for a chapter serves navigation furniture; the PDF is
   # the artifact. Whole-chapter, unsliced: this one is already the chapter.
   - id: "33.110"
-    url: https://www.portland.gov/sites/default/files/code/110-sd-zone_3.pdf
+    url: https://www.portland.gov/sites/default/files/code/110-sd-zone_2.pdf
     title: Chapter 33.110 Single-Dwelling Zones
+    extraction: layout-scaled
   # Land division in the single-dwelling zones. Read for one number: Table
   # 110-3 lets a house stand on an RF lot that meets Table 610-2's minimum
   # lot area, and the state's middle housing law caps a fourplex's minimum lot
@@ -6178,30 +6223,35 @@ code:
     # (RF's cells, then R20's, ...), not row by row.
     extraction: plain
   - id: "33.120"
-    url: https://www.portland.gov/sites/default/files/code/120-md-zones_2.pdf
+    url: https://www.portland.gov/sites/default/files/code/120-md-zones_3.pdf
     title: Chapter 33.120 Multi-Dwelling Zones
+    extraction: layout-scaled
   # The commercial/mixed-use chapter. CM1, CM2, CM3, CX and CE are the largest
   # block of fourplex-eligible land in the city this screen had never read --
   # 13,225 lots standing at `zone_missing`, which is a verdict of "we do not
   # know" rather than a verdict.
   - id: "33.130"
-    url: https://www.portland.gov/sites/default/files/code/130-c-zones_2.pdf
+    url: https://www.portland.gov/sites/default/files/code/130-c-zones_3.pdf
     title: Chapter 33.130 Commercial/Mixed Use Zones
+    extraction: layout-scaled
   # Employment and industrial. EX belongs to this chapter rather than 33.130,
   # and IG1, IG2 and IH are here to be read out honestly: a zone that does not
   # allow the use is a RED with a citation, which is a different thing from a
   # zone nobody looked up.
   - id: "33.140"
-    url: https://www.portland.gov/sites/default/files/code/140-ind-zones_2.pdf
+    url: https://www.portland.gov/sites/default/files/code/140-ind-zones_1.pdf
     title: Chapter 33.140 Employment and Industrial Zones
+    extraction: layout-scaled
   - id: "33.100"
-    url: https://www.portland.gov/sites/default/files/code/100-os-zone.pdf
+    url: https://www.portland.gov/sites/default/files/code/100-os-zone_0.pdf
     title: Chapter 33.100 Open Space Zone
+    extraction: layout-scaled
   # Campus Institutional. CI1 and CI2 are the last two Portland zones the GIS
   # reports and this file did not carry.
   - id: "33.150"
-    url: https://www.portland.gov/sites/default/files/code/150-campus-inst-zones_0.pdf
+    url: https://www.portland.gov/sites/default/files/code/150-campus-inst-zones_1.pdf
     title: Chapter 33.150 Campus Institutional Zones
+    extraction: layout-scaled
   # 33.910 is the spec for every measurement the other three chapters take.
   # Corner lot, through lot, front lot line, lot depth, lot width, street --
   # each is a defined term here, and each is inferred from shape by the
@@ -6209,8 +6259,9 @@ code:
   # define "corner lot" three incompatible ways; that is a rule, and a rule
   # needs a citation.
   - id: "33.910.definitions"
-    url: https://www.portland.gov/sites/default/files/code/910-definitions_0.pdf
+    url: https://www.portland.gov/sites/default/files/code/910-definitions_1.pdf
     title: Chapter 33.910 Definitions
+    extraction: layout-scaled
   # 33.920 is the other half of 33.910: the definitions chapter says what a
   # word means, this one says which CATEGORY a building falls into, and every
   # zone chapter in the city carries the same bullet -- "The use categories
@@ -6238,8 +6289,9 @@ code:
   # which until today rested on a table row this corpus could not have
   # defended.
   - id: "33.920"
-    url: https://www.portland.gov/sites/default/files/code/920-categories_0.pdf
+    url: https://www.portland.gov/sites/default/files/code/920-categories_1.pdf
     title: Chapter 33.920 Descriptions of the Use Categories
+    extraction: layout-scaled
   # 33.930 is the third of the trio, and the note above 33.910 was wrong about
   # it: the definitions chapter is where a word is *filed*, this one is where a
   # measurement is *taken*. Portland's 296-entry definitions chapter has no
@@ -6257,8 +6309,9 @@ code:
     url: https://www.portland.gov/sites/default/files/code/930-measurements_1.pdf
     title: Chapter 33.930 Measurements
   - id: "33.266"
-    url: https://www.portland.gov/sites/default/files/code/266-parking_2.pdf
+    url: https://www.portland.gov/sites/default/files/code/266-parking_3.pdf
     title: Chapter 33.266 Parking, Loading, and Transportation and Parking Demand Management
+    extraction: layout-scaled
   # Title 11, Trees. 33.100.230, 33.110, 33.120.237 and 33.120.290 all point
   # here and never say what it costs, and the pointer sits in the same breath
   # as building coverage and minimum landscaped area -- which is why the
@@ -6540,7 +6593,7 @@ code:
     extraction: plain
     allow_thin: true
   - id: "33.597"
-    url: https://www.portland.gov/sites/default/files/code/597-york-plan-dist.pdf
+    url: https://www.portland.gov/sites/default/files/code/597-york-plan-dist_0.pdf
     title: "Chapter 33.597 York Plan District"
     extraction: plain
     allow_thin: true
@@ -6583,13 +6636,13 @@ defaults:
   entrance_faces_street:
     value: required
     cite: "Portland PCC 33.110.230 Main Entrances: at least one main entrance within 8 feet of the longest street-facing wall, facing the street, at up to 45 degrees, or opening onto a porch (FOLLOWUPS 153; the pod's doors stay on its 80 ft face and it takes none of the alternatives, rulings.yaml 2026-11-08-no-porch-end-door)"
-    url: https://www.portland.gov/sites/default/files/code/110-sd-zone_3.pdf
+    url: https://www.portland.gov/sites/default/files/code/110-sd-zone_2.pdf
     retrieved: '2026-09-28'
-    quote: "or/multnomah/portland/33.110/33.110.230.txt#L8-L17,L20-L34"
+    quote: "or/multnomah/portland/33.110/33.110.230.txt#L8-L19,L20-L34"
   entrance_angle_max_deg:
     value: 45
     cite: "Portland PCC 33.110.230 Main Entrances: \"b. Be at an angle of up to 45 degrees from the street; or\" -- the angle the main entrance may stand off the street (rel4 move-read finding 2)"
-    url: https://www.portland.gov/sites/default/files/code/110-sd-zone_3.pdf
+    url: https://www.portland.gov/sites/default/files/code/110-sd-zone_2.pdf
     retrieved: '2026-09-28'
     quote: "or/multnomah/portland/33.110/33.110.230.txt#L22"
   # ORS 197A.400(2)(a): the clear and objective rule does not reach "an area
@@ -6630,7 +6683,7 @@ defaults:
   parking_max_per_unit:
     exempt: true
     cite: PCC 33.266.115; Tables 266-1 and 266-2
-    url: "https://www.portland.gov/sites/default/files/code/266-parking_2.pdf"
+    url: "https://www.portland.gov/sites/default/files/code/266-parking_3.pdf"
     retrieved: 2026-08-21
     quote: "or/multnomah/portland/33.266/33.266.115.txt#L26,L38-L40,L42,L44"
   parking_min_per_unit:
@@ -6642,7 +6695,7 @@ defaults:
     # so an absence is what is encoded.
     exempt: true
     cite: "PCC 33.266 — the chapter's own section list: no minimum-parking section exists between 33.266.100 General Regulations and 33.266.115 Maximum Allowed Parking Spaces"
-    url: "https://www.portland.gov/sites/default/files/code/266-parking_2.pdf"
+    url: "https://www.portland.gov/sites/default/files/code/266-parking_3.pdf"
     retrieved: 2026-08-15
     status: draft
     quote: "or/multnomah/portland/33.266.txt#L10-L17"
@@ -6690,7 +6743,7 @@ defaults:
   parking_stall_width_ft:
     value: 9
     cite: PCC 33.266.120.D.1, "A parking space must be at least 9 feet by 18 feet"
-    url: "https://www.portland.gov/sites/default/files/code/266-parking_2.pdf"
+    url: "https://www.portland.gov/sites/default/files/code/266-parking_3.pdf"
     retrieved: '2026-09-01'
     quote: "or/multnomah/portland/33.266/33.266.120.txt#L1,L3-L8,L37-L38"
     variants:
@@ -6701,20 +6754,20 @@ defaults:
       - value: 8.5
         when: [unit_lots]
         cite: PCC Table 266-4, Minimum Parking Space and Aisle Dimensions (90 degrees), reached via 33.266.120.B.1
-        url: "https://www.portland.gov/sites/default/files/code/266-parking_2.pdf"
+        url: "https://www.portland.gov/sites/default/files/code/266-parking_3.pdf"
         retrieved: '2026-09-01'
         quote: "or/multnomah/portland/33.266.txt#L279-L282,L530-L539"
   parking_stall_depth_ft:
     value: 18
     cite: PCC 33.266.120.D.1, "A parking space must be at least 9 feet by 18 feet"
-    url: "https://www.portland.gov/sites/default/files/code/266-parking_2.pdf"
+    url: "https://www.portland.gov/sites/default/files/code/266-parking_3.pdf"
     retrieved: '2026-09-01'
     quote: "or/multnomah/portland/33.266/33.266.120.txt#L1,L3-L8,L37-L38"
     variants:
       - value: 16
         when: [unit_lots]
         cite: PCC Table 266-4, Minimum Parking Space and Aisle Dimensions (90 degrees), reached via 33.266.120.B.1
-        url: "https://www.portland.gov/sites/default/files/code/266-parking_2.pdf"
+        url: "https://www.portland.gov/sites/default/files/code/266-parking_3.pdf"
         retrieved: '2026-09-01'
         quote: "or/multnomah/portland/33.266.txt#L279-L282,L530-L539"
 
@@ -6737,13 +6790,13 @@ defaults:
   parking_aisle_two_way_ft:
     value: 20
     cite: PCC Table 266-4 (33.266.130), 90 degrees, 2-way aisle; adopted for the fourplex by Steph 2026-09-30 (33.266.120 states no aisle)
-    url: "https://www.portland.gov/sites/default/files/code/266-parking_2.pdf"
+    url: "https://www.portland.gov/sites/default/files/code/266-parking_3.pdf"
     retrieved: '2026-09-01'
     quote: "or/multnomah/portland/33.266/33.266.130.txt#L24-L25,L122-L131"
   parking_aisle_one_way_ft:
     value: 20
     cite: PCC Table 266-4 (33.266.130), 90 degrees, 1-way aisle; adopted for the fourplex by Steph 2026-09-30 (33.266.120 states no aisle)
-    url: "https://www.portland.gov/sites/default/files/code/266-parking_2.pdf"
+    url: "https://www.portland.gov/sites/default/files/code/266-parking_3.pdf"
     retrieved: '2026-09-01'
     quote: "or/multnomah/portland/33.266/33.266.130.txt#L24-L25,L122-L131"
   # THE PARALLEL ROW (Steph 2026-12-13, "Yes, build it": the four cars parked
@@ -6763,33 +6816,33 @@ defaults:
   parking_parallel_stall_length_ft:
     value: 18
     cite: PCC 33.266.120.D.1, "A parking space must be at least 9 feet by 18 feet" (laid along the aisle)
-    url: "https://www.portland.gov/sites/default/files/code/266-parking_2.pdf"
+    url: "https://www.portland.gov/sites/default/files/code/266-parking_3.pdf"
     retrieved: '2026-12-13'
     quote: "or/multnomah/portland/33.266/33.266.120.txt#L1,L4,L37-L38"
     variants:
       - value: 22.5
         when: [unit_lots]
         cite: PCC Table 266-4, 0 degrees (Parallel), curb length "22 ft. 6 in.", reached via 33.266.120.B.1
-        url: "https://www.portland.gov/sites/default/files/code/266-parking_2.pdf"
+        url: "https://www.portland.gov/sites/default/files/code/266-parking_3.pdf"
         retrieved: '2026-12-13'
         quote: "or/multnomah/portland/33.266/33.266.130.txt#L122-L127"
   parking_parallel_stall_width_ft:
     value: 9
     cite: PCC 33.266.120.D.1, "A parking space must be at least 9 feet by 18 feet"
-    url: "https://www.portland.gov/sites/default/files/code/266-parking_2.pdf"
+    url: "https://www.portland.gov/sites/default/files/code/266-parking_3.pdf"
     retrieved: '2026-12-13'
     quote: "or/multnomah/portland/33.266/33.266.120.txt#L1,L4,L37-L38"
     variants:
       - value: 8
         when: [unit_lots]
         cite: PCC Table 266-4, 0 degrees (Parallel), width "8 ft.", reached via 33.266.120.B.1
-        url: "https://www.portland.gov/sites/default/files/code/266-parking_2.pdf"
+        url: "https://www.portland.gov/sites/default/files/code/266-parking_3.pdf"
         retrieved: '2026-12-13'
         quote: "or/multnomah/portland/33.266/33.266.130.txt#L122-L127"
   parking_parallel_aisle_two_way_ft:
     value: 20
     cite: PCC Table 266-4 (33.266.130), 0 degrees (Parallel), 2-way aisle "20 ft."; the table adopted for the fourplex by Steph 2026-09-30 (33.266.120 states no aisle)
-    url: "https://www.portland.gov/sites/default/files/code/266-parking_2.pdf"
+    url: "https://www.portland.gov/sites/default/files/code/266-parking_3.pdf"
     retrieved: '2026-12-13'
     quote: "or/multnomah/portland/33.266/33.266.130.txt#L24-L25,L122-L127"
   # RICAP 11 MP4 (exhibit amended/ricap11.txt#L4214-L4219,L4231-L4239), read
@@ -6825,13 +6878,13 @@ defaults:
   driveway_min_width_one_way_ft:
     value: 9
     cite: PCC 33.266.120.D.2, minimum driveway width on private property
-    url: https://www.portland.gov/sites/default/files/code/266-parking_2.pdf
+    url: https://www.portland.gov/sites/default/files/code/266-parking_3.pdf
     retrieved: '2026-08-27'
     quote: "or/multnomah/portland/33.266/33.266.120.txt#L1,L3-L6,L37-L39"
   driveway_min_width_two_way_ft:
     value: 9
     cite: PCC 33.266.120.D.2, minimum driveway width on private property
-    url: https://www.portland.gov/sites/default/files/code/266-parking_2.pdf
+    url: https://www.portland.gov/sites/default/files/code/266-parking_3.pdf
     retrieved: '2026-08-27'
     quote: "or/multnomah/portland/33.266/33.266.120.txt#L1,L3-L6,L37-L39"
   # THE NARROW DRIVE, ruled 2026-11-10 (rulings.yaml
@@ -6856,7 +6909,7 @@ defaults:
   driveway_lane_narrow_ft:
     value: 9
     cite: PCC 33.266.120.D.2, "The minimum driveway width on private property is 9 feet"; Steph's ruling 2026-11-10 that the drive lane may be drawn as narrow as Portland's 9 ft (rulings.yaml 2026-11-10-portland-driveway-9ft)
-    url: https://www.portland.gov/sites/default/files/code/266-parking_2.pdf
+    url: https://www.portland.gov/sites/default/files/code/266-parking_3.pdf
     retrieved: '2026-11-10'
     quote: "or/multnomah/portland/33.266/33.266.120.txt#L1,L3-L6,L37-L39"
   # 33.266.120.C.1.a: "Vehicle area is prohibited between the primary
@@ -6877,7 +6930,7 @@ defaults:
   parking_front_prohibited:
     value: true
     cite: PCC 33.266.120.C.1.a, vehicle area prohibited between the primary structure and the street
-    url: https://www.portland.gov/sites/default/files/code/266-parking_2.pdf
+    url: https://www.portland.gov/sites/default/files/code/266-parking_3.pdf
     retrieved: '2026-08-27'
     quote: "or/multnomah/portland/33.266/33.266.120.txt#L10-L14,L17-L19"
   # The exception's own words, read as geometry (FOLLOWUPS 223, 2026-11-28):
@@ -6893,7 +6946,7 @@ defaults:
   parking_behind_building_lines:
     value: true
     cite: PCC 33.266.120.C.1.a(1), parking spaces allowed only entirely behind the front and side street building lines; building line per 33.910
-    url: https://www.portland.gov/sites/default/files/code/266-parking_2.pdf
+    url: https://www.portland.gov/sites/default/files/code/266-parking_3.pdf
     retrieved: '2026-08-27'
     quote: "or/multnomah/portland/33.266/33.266.120.txt#L13,L17-L18"
     via: "or/multnomah/portland/33.910/33.910.030.txt#L61"
@@ -6912,7 +6965,7 @@ defaults:
   parking_front_yard_max_pct:
     value: 40
     cite: PCC 33.266.120.C.1.b, share of the land between front lot line and front building line usable as vehicle area
-    url: https://www.portland.gov/sites/default/files/code/266-parking_2.pdf
+    url: https://www.portland.gov/sites/default/files/code/266-parking_3.pdf
     retrieved: '2026-08-27'
     quote: "or/multnomah/portland/33.266/33.266.120.txt#L20-L24"
   # 33.266.120.C.1.b, second sentence: "On corner lots, no more than 20
@@ -6927,7 +6980,7 @@ defaults:
   parking_side_street_yard_max_pct:
     value: 20
     cite: PCC 33.266.120.C.1.b, on corner lots the share of the land between the side street lot line and the side street building line usable as vehicle area
-    url: https://www.portland.gov/sites/default/files/code/266-parking_2.pdf
+    url: https://www.portland.gov/sites/default/files/code/266-parking_3.pdf
     retrieved: '2026-08-27'
     quote: "or/multnomah/portland/33.266/33.266.120.txt#L20-L23"
   # 33.266.120.C.2 (C.2.a before the 11/1/26 reprint, RICAP 11): "Except as
@@ -6945,7 +6998,7 @@ defaults:
   parking_street_setback_ft:
     value: 10
     cite: PCC 33.266.120.C.2, parking spaces not allowed within the first 10 feet from a front lot line
-    url: https://www.portland.gov/sites/default/files/code/266-parking_2.pdf
+    url: https://www.portland.gov/sites/default/files/code/266-parking_3.pdf
     retrieved: '2026-08-27'
     quote: "or/multnomah/portland/33.266/33.266.120.txt#L25-L26"
   # The ten is stated of the FRONT lot line; the same sentence holds a corner
@@ -6957,7 +7010,7 @@ defaults:
   parking_street_setback_front_only:
     value: true
     cite: PCC 33.266.120.C.2, parking spaces not allowed within the first 10 feet from a front lot line, and on corner lots not within the side street setback
-    url: https://www.portland.gov/sites/default/files/code/266-parking_2.pdf
+    url: https://www.portland.gov/sites/default/files/code/266-parking_3.pdf
     retrieved: '2026-08-27'
     quote: "or/multnomah/portland/33.266/33.266.120.txt#L25-L26"
   # The Scenic Resource overlay's scenic corridor setback (FOLLOWUPS 204 item
@@ -6995,7 +7048,7 @@ defaults:
   parking_alley_access_required:
     value: true
     cite: PCC 33.266.120.C.3, all parking and vehicle access from the alley where the lot abuts one
-    url: https://www.portland.gov/sites/default/files/code/266-parking_2.pdf
+    url: https://www.portland.gov/sites/default/files/code/266-parking_3.pdf
     retrieved: '2026-08-27'
     quote: "or/multnomah/portland/33.266/33.266.120.txt#L33-L34"
   # THE ALLEY AS THE AISLE. On a lot C.3 sends to the alley, the cars in the
@@ -7028,7 +7081,7 @@ defaults:
   parking_alley_backout_ft:
     value: 20
     cite: PCC 33.266.130.F.1.b(2), 20 ft of maneuvering from the end of each space to the opposite side of the alley, applied to the fourplex by Steph's ruling 2026-09-13
-    url: https://www.portland.gov/sites/default/files/code/266-parking_2.pdf
+    url: https://www.portland.gov/sites/default/files/code/266-parking_3.pdf
     retrieved: '2026-08-27'
     quote: "or/multnomah/portland/33.266/33.266.130.txt#L99-L101"
   # WHERE THE PARKING MAY SIT, THE SIDE HALF. `parking_side_prohibited` is the
@@ -7050,19 +7103,19 @@ defaults:
   parking_side_prohibited:
     exempt: true
     cite: PCC 33.266.120.C.1.a(1), parking spaces behind the front and side street building lines allowed, which leaves the interior side yard open
-    url: https://www.portland.gov/sites/default/files/code/266-parking_2.pdf
+    url: https://www.portland.gov/sites/default/files/code/266-parking_3.pdf
     retrieved: '2026-08-27'
     quote: "or/multnomah/portland/33.266/33.266.120.txt#L17-L19"
   parking_side_yard_allowed:
     value: lane_and_court
     cite: PCC 33.266.120.C.1.a(1), parking spaces and driveways behind the front and side street building lines are allowed
-    url: https://www.portland.gov/sites/default/files/code/266-parking_2.pdf
+    url: https://www.portland.gov/sites/default/files/code/266-parking_3.pdf
     retrieved: '2026-08-27'
     quote: "or/multnomah/portland/33.266/33.266.120.txt#L17-L19"
   parking_side_yard_stated:
     value: lane_and_court
     cite: PCC 33.266.120.C.1.a(1), parking spaces and driveways behind the front and side street building lines are allowed
-    url: https://www.portland.gov/sites/default/files/code/266-parking_2.pdf
+    url: https://www.portland.gov/sites/default/files/code/266-parking_3.pdf
     retrieved: '2026-08-27'
     quote: "or/multnomah/portland/33.266/33.266.120.txt#L17-L19,L26-L27"
   # WHICH STREET THE DRIVEWAY USES on a lot with more than one.
@@ -7108,9 +7161,9 @@ defaults:
   front_lot_line_corner:
     value: shortest
     cite: PCC 33.910, Front Lot Line, the shortest street lot line on a corner lot
-    url: https://www.portland.gov/sites/default/files/code/910-definitions_0.pdf
+    url: https://www.portland.gov/sites/default/files/code/910-definitions_1.pdf
     retrieved: '2026-08-27'
-    quote: "or/multnomah/portland/33.910/33.910.030.txt#L541-L546"
+    quote: "or/multnomah/portland/33.910/33.910.030.txt#L535-L540"
   # WHICH STREET IS THE FRONT on a THROUGH lot -- streets along two opposite
   # lines (FOLLOWUPS 6(i), read 2026-09-29 across all fourteen layers). Every
   # street edge is cut as a front unless this names the far one the rear.
@@ -7121,9 +7174,9 @@ defaults:
   front_lot_line_through:
     value: both
     cite: PCC 33.910, Front Lot Line, a through lot has two front lot lines
-    url: https://www.portland.gov/sites/default/files/code/910-definitions_0.pdf
+    url: https://www.portland.gov/sites/default/files/code/910-definitions_1.pdf
     retrieved: '2026-08-27'
-    quote: "or/multnomah/portland/33.910/33.910.030.txt#L543-L546"
+    quote: "or/multnomah/portland/33.910/33.910.030.txt#L537-L540"
   #
   # NOT ENCODED: 33.266.120.C.4, parking in garages takes the garage setback
   # of the base zone. `setback_garage_entrance_ft` already carries that figure
@@ -7160,7 +7213,7 @@ zones:
     cite_default:
       cite: PCC 33.110.200 Table 110-2 — fourplex prohibited in RF (RIP2 extended middle housing to R10/R20
         only); dimensional standards PCC 33.110.205
-      url: https://www.portland.gov/sites/default/files/code/110-sd-zone_3.pdf
+      url: https://www.portland.gov/sites/default/files/code/110-sd-zone_2.pdf
       retrieved: '2026-07-24'
     # Table 110-4, "Required Outdoor Area -- Minimum area": 250 sq. ft. in RF,
     # R20, R10, R7 and R5, and 200 sq. ft. in R2.5. Per LOT, not per unit, and
@@ -7176,9 +7229,9 @@ zones:
     open_space_min_sqft:
       value: 250
       cite: PCC 33.110 Table 110-4, Required Outdoor Area (minimum area); 33.110.240
-      url: https://www.portland.gov/sites/default/files/code/110-sd-zone_3.pdf
+      url: https://www.portland.gov/sites/default/files/code/110-sd-zone_2.pdf
       retrieved: '2026-08-27'
-      quote: "or/multnomah/portland/33.110.txt#L423-L426,L461-L465,L851-L870"
+      quote: "or/multnomah/portland/33.110.txt#L419-L422,L457-L461,L847-L866"
     # The row under the area in the same table: the square that has to fit
     # entirely inside the outdoor area (33.110.240.B). A shape test on the
     # ground the building and its pavement leave, read by the screen's
@@ -7186,9 +7239,9 @@ zones:
     open_space_min_dimension_ft:
       value: 12
       cite: PCC 33.110 Table 110-4, Required Outdoor Area (minimum dimension), RF through R5 columns; 33.110.240.B
-      url: https://www.portland.gov/sites/default/files/code/110-sd-zone_3.pdf
+      url: https://www.portland.gov/sites/default/files/code/110-sd-zone_2.pdf
       retrieved: '2026-08-27'
-      quote: "or/multnomah/portland/33.110.txt#L461-L465,L859-L861"
+      quote: "or/multnomah/portland/33.110.txt#L457-L461,L855-L857"
     quadplex_allowed:
       # Table 110-2, Fourplex row, RF column: No. No state middle-housing path
       # (Steph 2026-11-09, rulings.yaml 2026-11-09-rf-is-farm-land, FOLLOWUPS
@@ -7211,9 +7264,9 @@ zones:
       # naming RF turns up.
       value: false
       cite: PCC 33.110 Table 110-2, fourplex not allowed in RF -- the city treats RF as farm land, outside the state law (PCC 33.110.020; Ordinance 192241, As Adopted pp. 12, 30, 58)
-      url: https://www.portland.gov/sites/default/files/code/110-sd-zone_3.pdf
+      url: https://www.portland.gov/sites/default/files/code/110-sd-zone_2.pdf
       retrieved: '2026-07-24'
-      quote: "or/multnomah/portland/33.110/33.110.200.txt#L12-L13,L15-L23"
+      quote: "or/multnomah/portland/33.110/33.110.200.txt#L11-L12,L14-L22"
       via: "or/multnomah/portland/amended/ord192241.txt#L317-L319,L940-L941,L1835-L1836"
       qualified_by:
         fact: pdx_plan_district_unmeasured
@@ -7327,25 +7380,25 @@ zones:
     max_far:
       value: 0.7
       cite: PCC 33.110 Table 110-4, Maximum FAR, 4 or more total dwelling units, R20 column; 33.110.210.B
-      quote: "or/multnomah/portland/33.110.txt#L423-L426,L428,L432-L435"
+      quote: "or/multnomah/portland/33.110.txt#L419-L422,L424,L428-L431"
       via: "or/multnomah/portland/33.110/33.110.210.txt#L9-L12"
     entrance_faces_street:
       value: not_required
       cite: "Portland PCC 33.110.230.B.1: the main entrance standards apply in the R10 through R2.5 zones (FOLLOWUPS 153)"
-      url: https://www.portland.gov/sites/default/files/code/110-sd-zone_3.pdf
+      url: https://www.portland.gov/sites/default/files/code/110-sd-zone_2.pdf
       retrieved: '2026-09-28'
       quote: "or/multnomah/portland/33.110/33.110.230.txt#L8"
       via: "or/multnomah/portland/33.110/33.110.020.txt#L7-L12"
     cite_default:
       cite: PCC 33.110 Tables 110-2/110-4/110-5/110-7; 33.110.265.E
-      url: https://www.portland.gov/sites/default/files/code/110-sd-zone_3.pdf
+      url: https://www.portland.gov/sites/default/files/code/110-sd-zone_2.pdf
       retrieved: '2026-07-24'
     open_space_min_sqft:
       value: 250
       cite: PCC 33.110 Table 110-4, Required Outdoor Area (minimum area); 33.110.240
-      url: https://www.portland.gov/sites/default/files/code/110-sd-zone_3.pdf
+      url: https://www.portland.gov/sites/default/files/code/110-sd-zone_2.pdf
       retrieved: '2026-08-27'
-      quote: "or/multnomah/portland/33.110.txt#L423-L426,L461-L465,L851-L870"
+      quote: "or/multnomah/portland/33.110.txt#L419-L422,L457-L461,L847-L866"
     # The row under the area in the same table: the square that has to fit
     # entirely inside the outdoor area (33.110.240.B). A shape test on the
     # ground the building and its pavement leave, read by the screen's
@@ -7353,12 +7406,12 @@ zones:
     open_space_min_dimension_ft:
       value: 12
       cite: PCC 33.110 Table 110-4, Required Outdoor Area (minimum dimension), RF through R5 columns; 33.110.240.B
-      url: https://www.portland.gov/sites/default/files/code/110-sd-zone_3.pdf
+      url: https://www.portland.gov/sites/default/files/code/110-sd-zone_2.pdf
       retrieved: '2026-08-27'
-      quote: "or/multnomah/portland/33.110.txt#L461-L465,L859-L861"
+      quote: "or/multnomah/portland/33.110.txt#L457-L461,L855-L857"
     quadplex_allowed:
       value: true
-      quote: "or/multnomah/portland/33.110/33.110.200.txt#L23"
+      quote: "or/multnomah/portland/33.110/33.110.200.txt#L22"
       via: "or/multnomah/portland/33.110/33.110.265.txt#L45-L49"
       variants:
         # The Constrained Sites overlay (the "z" on the zoning map) takes the
@@ -7381,7 +7434,7 @@ zones:
         - value: true
           when: [constrained_sites_overlay, attached_house_division]
           cite: PCC 33.110 Table 110-2 (Attached house); 33.418.040 lists no attached house
-          quote: "or/multnomah/portland/33.110/33.110.200.txt#L15-L16"
+          quote: "or/multnomah/portland/33.110/33.110.200.txt#L14-L15"
           via: "or/multnomah/portland/33.418.txt#L40-L49"
         # pdx-gaps-1204 (2026-12-04): a lot with a front lot line on a shared
         # court (a street paved as one space for cars and people, 33.910.030)
@@ -7399,7 +7452,7 @@ zones:
           when: [pdx_shared_court_front]
           cite: PCC 33.110.263.C.1, housing types on a lot with a front lot line on a shared court
           quote: "or/multnomah/portland/33.110/33.110.263.txt#L15-L16"
-          via: "or/multnomah/portland/33.910/33.910.030.txt#L1003-L1005"
+          via: "or/multnomah/portland/33.910/33.910.030.txt#L991-L993"
         - value: false
           when: [constrained_sites_overlay, pdx_shared_court_front]
           cite: PCC 33.418.040.B and 33.110.263.C.1
@@ -7412,7 +7465,7 @@ zones:
           when: [attached_house_division, pdx_shared_court_front]
           cite: PCC 33.110.263.C.1 lists the attached house; Table 110-2 (Attached house)
           quote: "or/multnomah/portland/33.110/33.110.263.txt#L15-L16"
-          via: "or/multnomah/portland/33.110/33.110.200.txt#L15-L16"
+          via: "or/multnomah/portland/33.110/33.110.200.txt#L14-L15"
         - value: true
           when: [constrained_sites_overlay, attached_house_division, pdx_shared_court_front]
           cite: PCC 33.110.263.C.1 lists the attached house; 33.418.040 lists no attached house
@@ -7485,7 +7538,7 @@ zones:
       via: "or/multnomah/portland/33.110/33.110.205.txt#L15,L35,L38,L40,L42,L44"
     min_lot_sqft:
       value: 12000
-      quote: "or/multnomah/portland/33.110/33.110.265.txt#L54-L57"
+      quote: "or/multnomah/portland/33.110/33.110.265.txt#L54-L56"
       variants:
         - reduce_pct: 10
           when: [adjustment]
@@ -7553,18 +7606,18 @@ zones:
     max_far:
       value: 0.7
       cite: PCC 33.110 Table 110-4, Maximum FAR, 4 or more total dwelling units, R10 column; 33.110.210.B
-      quote: "or/multnomah/portland/33.110.txt#L423-L426,L428,L432-L435"
+      quote: "or/multnomah/portland/33.110.txt#L419-L422,L424,L428-L431"
       via: "or/multnomah/portland/33.110/33.110.210.txt#L9-L12"
     cite_default:
       cite: PCC 33.110 Tables 110-2/110-4/110-5/110-7; 33.110.265.E
-      url: https://www.portland.gov/sites/default/files/code/110-sd-zone_3.pdf
+      url: https://www.portland.gov/sites/default/files/code/110-sd-zone_2.pdf
       retrieved: '2026-07-24'
     open_space_min_sqft:
       value: 250
       cite: PCC 33.110 Table 110-4, Required Outdoor Area (minimum area); 33.110.240
-      url: https://www.portland.gov/sites/default/files/code/110-sd-zone_3.pdf
+      url: https://www.portland.gov/sites/default/files/code/110-sd-zone_2.pdf
       retrieved: '2026-08-27'
-      quote: "or/multnomah/portland/33.110.txt#L423-L426,L461-L465,L851-L870"
+      quote: "or/multnomah/portland/33.110.txt#L419-L422,L457-L461,L847-L866"
     # The row under the area in the same table: the square that has to fit
     # entirely inside the outdoor area (33.110.240.B). A shape test on the
     # ground the building and its pavement leave, read by the screen's
@@ -7572,12 +7625,12 @@ zones:
     open_space_min_dimension_ft:
       value: 12
       cite: PCC 33.110 Table 110-4, Required Outdoor Area (minimum dimension), RF through R5 columns; 33.110.240.B
-      url: https://www.portland.gov/sites/default/files/code/110-sd-zone_3.pdf
+      url: https://www.portland.gov/sites/default/files/code/110-sd-zone_2.pdf
       retrieved: '2026-08-27'
-      quote: "or/multnomah/portland/33.110.txt#L461-L465,L859-L861"
+      quote: "or/multnomah/portland/33.110.txt#L457-L461,L855-L857"
     quadplex_allowed:
       value: true
-      quote: "or/multnomah/portland/33.110/33.110.200.txt#L23"
+      quote: "or/multnomah/portland/33.110/33.110.200.txt#L22"
       via: "or/multnomah/portland/33.110/33.110.265.txt#L45-L49"
       variants:
         # The Constrained Sites overlay (the "z" on the zoning map) takes the
@@ -7600,7 +7653,7 @@ zones:
         - value: true
           when: [constrained_sites_overlay, attached_house_division]
           cite: PCC 33.110 Table 110-2 (Attached house); 33.418.040 lists no attached house
-          quote: "or/multnomah/portland/33.110/33.110.200.txt#L15-L16"
+          quote: "or/multnomah/portland/33.110/33.110.200.txt#L14-L15"
           via: "or/multnomah/portland/33.418.txt#L40-L49"
         # pdx-gaps-1204 (2026-12-04): a lot with a front lot line on a shared
         # court (a street paved as one space for cars and people, 33.910.030)
@@ -7618,7 +7671,7 @@ zones:
           when: [pdx_shared_court_front]
           cite: PCC 33.110.263.C.1, housing types on a lot with a front lot line on a shared court
           quote: "or/multnomah/portland/33.110/33.110.263.txt#L15-L16"
-          via: "or/multnomah/portland/33.910/33.910.030.txt#L1003-L1005"
+          via: "or/multnomah/portland/33.910/33.910.030.txt#L991-L993"
         - value: false
           when: [constrained_sites_overlay, pdx_shared_court_front]
           cite: PCC 33.418.040.B and 33.110.263.C.1
@@ -7631,7 +7684,7 @@ zones:
           when: [attached_house_division, pdx_shared_court_front]
           cite: PCC 33.110.263.C.1 lists the attached house; Table 110-2 (Attached house)
           quote: "or/multnomah/portland/33.110/33.110.263.txt#L15-L16"
-          via: "or/multnomah/portland/33.110/33.110.200.txt#L15-L16"
+          via: "or/multnomah/portland/33.110/33.110.200.txt#L14-L15"
         - value: true
           when: [constrained_sites_overlay, attached_house_division, pdx_shared_court_front]
           cite: PCC 33.110.263.C.1 lists the attached house; 33.418.040 lists no attached house
@@ -7704,7 +7757,7 @@ zones:
       via: "or/multnomah/portland/33.110/33.110.205.txt#L15,L35,L38,L40,L42,L44"
     min_lot_sqft:
       value: 6000
-      quote: "or/multnomah/portland/33.110/33.110.265.txt#L58"
+      quote: "or/multnomah/portland/33.110/33.110.265.txt#L57"
       variants:
         - reduce_pct: 10
           when: [adjustment]
@@ -7769,18 +7822,18 @@ zones:
     max_far:
       value: 0.7
       cite: PCC 33.110 Table 110-4, Maximum FAR, 4 or more total dwelling units, R7 column; 33.110.210.B
-      quote: "or/multnomah/portland/33.110.txt#L423-L426,L428,L432-L435"
+      quote: "or/multnomah/portland/33.110.txt#L419-L422,L424,L428-L431"
       via: "or/multnomah/portland/33.110/33.110.210.txt#L9-L12"
     cite_default:
       cite: PCC 33.110 Tables 110-2/110-4/110-5/110-7; 33.110.265.E
-      url: https://www.portland.gov/sites/default/files/code/110-sd-zone_3.pdf
+      url: https://www.portland.gov/sites/default/files/code/110-sd-zone_2.pdf
       retrieved: '2026-07-24'
     open_space_min_sqft:
       value: 250
       cite: PCC 33.110 Table 110-4, Required Outdoor Area (minimum area); 33.110.240
-      url: https://www.portland.gov/sites/default/files/code/110-sd-zone_3.pdf
+      url: https://www.portland.gov/sites/default/files/code/110-sd-zone_2.pdf
       retrieved: '2026-08-27'
-      quote: "or/multnomah/portland/33.110.txt#L423-L426,L461-L465,L851-L870"
+      quote: "or/multnomah/portland/33.110.txt#L419-L422,L457-L461,L847-L866"
     # The row under the area in the same table: the square that has to fit
     # entirely inside the outdoor area (33.110.240.B). A shape test on the
     # ground the building and its pavement leave, read by the screen's
@@ -7788,12 +7841,12 @@ zones:
     open_space_min_dimension_ft:
       value: 12
       cite: PCC 33.110 Table 110-4, Required Outdoor Area (minimum dimension), RF through R5 columns; 33.110.240.B
-      url: https://www.portland.gov/sites/default/files/code/110-sd-zone_3.pdf
+      url: https://www.portland.gov/sites/default/files/code/110-sd-zone_2.pdf
       retrieved: '2026-08-27'
-      quote: "or/multnomah/portland/33.110.txt#L461-L465,L859-L861"
+      quote: "or/multnomah/portland/33.110.txt#L457-L461,L855-L857"
     quadplex_allowed:
       value: true
-      quote: "or/multnomah/portland/33.110/33.110.200.txt#L23"
+      quote: "or/multnomah/portland/33.110/33.110.200.txt#L22"
       via: "or/multnomah/portland/33.110/33.110.265.txt#L45-L49"
       variants:
         # The Constrained Sites overlay (the "z" on the zoning map) takes the
@@ -7816,7 +7869,7 @@ zones:
         - value: true
           when: [constrained_sites_overlay, attached_house_division]
           cite: PCC 33.110 Table 110-2 (Attached house); 33.418.040 lists no attached house
-          quote: "or/multnomah/portland/33.110/33.110.200.txt#L15-L16"
+          quote: "or/multnomah/portland/33.110/33.110.200.txt#L14-L15"
           via: "or/multnomah/portland/33.418.txt#L40-L49"
         # pdx-gaps-1204 (2026-12-04): a lot with a front lot line on a shared
         # court (a street paved as one space for cars and people, 33.910.030)
@@ -7834,7 +7887,7 @@ zones:
           when: [pdx_shared_court_front]
           cite: PCC 33.110.263.C.1, housing types on a lot with a front lot line on a shared court
           quote: "or/multnomah/portland/33.110/33.110.263.txt#L15-L16"
-          via: "or/multnomah/portland/33.910/33.910.030.txt#L1003-L1005"
+          via: "or/multnomah/portland/33.910/33.910.030.txt#L991-L993"
         - value: false
           when: [constrained_sites_overlay, pdx_shared_court_front]
           cite: PCC 33.418.040.B and 33.110.263.C.1
@@ -7847,7 +7900,7 @@ zones:
           when: [attached_house_division, pdx_shared_court_front]
           cite: PCC 33.110.263.C.1 lists the attached house; Table 110-2 (Attached house)
           quote: "or/multnomah/portland/33.110/33.110.263.txt#L15-L16"
-          via: "or/multnomah/portland/33.110/33.110.200.txt#L15-L16"
+          via: "or/multnomah/portland/33.110/33.110.200.txt#L14-L15"
         - value: true
           when: [constrained_sites_overlay, attached_house_division, pdx_shared_court_front]
           cite: PCC 33.110.263.C.1 lists the attached house; 33.418.040 lists no attached house
@@ -7988,7 +8041,7 @@ zones:
           quote: "or/multnomah/portland/33.530/33.530.040.txt#L2-L3,L6"
     min_lot_sqft:
       value: 4200
-      quote: "or/multnomah/portland/33.110/33.110.265.txt#L59"
+      quote: "or/multnomah/portland/33.110/33.110.265.txt#L58"
       variants:
         - reduce_pct: 10
           when: [adjustment]
@@ -8101,18 +8154,18 @@ zones:
     max_far:
       value: 0.8
       cite: PCC 33.110 Table 110-4, Maximum FAR, 4 or more total dwelling units, R5 column; 33.110.210.B
-      quote: "or/multnomah/portland/33.110.txt#L423-L426,L428,L432-L435"
+      quote: "or/multnomah/portland/33.110.txt#L419-L422,L424,L428-L431"
       via: "or/multnomah/portland/33.110/33.110.210.txt#L9-L12"
     cite_default:
       cite: PCC 33.110 Tables 110-2/110-4/110-5/110-7; 33.110.265.E
-      url: https://www.portland.gov/sites/default/files/code/110-sd-zone_3.pdf
+      url: https://www.portland.gov/sites/default/files/code/110-sd-zone_2.pdf
       retrieved: '2026-07-24'
     open_space_min_sqft:
       value: 250
       cite: PCC 33.110 Table 110-4, Required Outdoor Area (minimum area); 33.110.240
-      url: https://www.portland.gov/sites/default/files/code/110-sd-zone_3.pdf
+      url: https://www.portland.gov/sites/default/files/code/110-sd-zone_2.pdf
       retrieved: '2026-08-27'
-      quote: "or/multnomah/portland/33.110.txt#L423-L426,L461-L465,L851-L870"
+      quote: "or/multnomah/portland/33.110.txt#L419-L422,L457-L461,L847-L866"
     # The row under the area in the same table: the square that has to fit
     # entirely inside the outdoor area (33.110.240.B). A shape test on the
     # ground the building and its pavement leave, read by the screen's
@@ -8120,12 +8173,12 @@ zones:
     open_space_min_dimension_ft:
       value: 12
       cite: PCC 33.110 Table 110-4, Required Outdoor Area (minimum dimension), RF through R5 columns; 33.110.240.B
-      url: https://www.portland.gov/sites/default/files/code/110-sd-zone_3.pdf
+      url: https://www.portland.gov/sites/default/files/code/110-sd-zone_2.pdf
       retrieved: '2026-08-27'
-      quote: "or/multnomah/portland/33.110.txt#L461-L465,L859-L861"
+      quote: "or/multnomah/portland/33.110.txt#L457-L461,L855-L857"
     quadplex_allowed:
       value: true
-      quote: "or/multnomah/portland/33.110/33.110.200.txt#L23"
+      quote: "or/multnomah/portland/33.110/33.110.200.txt#L22"
       via: "or/multnomah/portland/33.110/33.110.265.txt#L45-L49"
       variants:
         # The Constrained Sites overlay (the "z" on the zoning map) takes the
@@ -8148,7 +8201,7 @@ zones:
         - value: true
           when: [constrained_sites_overlay, attached_house_division]
           cite: PCC 33.110 Table 110-2 (Attached house); 33.418.040 lists no attached house
-          quote: "or/multnomah/portland/33.110/33.110.200.txt#L15-L16"
+          quote: "or/multnomah/portland/33.110/33.110.200.txt#L14-L15"
           via: "or/multnomah/portland/33.418.txt#L40-L49"
         # pdx-gaps-1204 (2026-12-04): a lot with a front lot line on a shared
         # court (a street paved as one space for cars and people, 33.910.030)
@@ -8166,7 +8219,7 @@ zones:
           when: [pdx_shared_court_front]
           cite: PCC 33.110.263.C.1, housing types on a lot with a front lot line on a shared court
           quote: "or/multnomah/portland/33.110/33.110.263.txt#L15-L16"
-          via: "or/multnomah/portland/33.910/33.910.030.txt#L1003-L1005"
+          via: "or/multnomah/portland/33.910/33.910.030.txt#L991-L993"
         - value: false
           when: [constrained_sites_overlay, pdx_shared_court_front]
           cite: PCC 33.418.040.B and 33.110.263.C.1
@@ -8179,7 +8232,7 @@ zones:
           when: [attached_house_division, pdx_shared_court_front]
           cite: PCC 33.110.263.C.1 lists the attached house; Table 110-2 (Attached house)
           quote: "or/multnomah/portland/33.110/33.110.263.txt#L15-L16"
-          via: "or/multnomah/portland/33.110/33.110.200.txt#L15-L16"
+          via: "or/multnomah/portland/33.110/33.110.200.txt#L14-L15"
         - value: true
           when: [constrained_sites_overlay, attached_house_division, pdx_shared_court_front]
           cite: PCC 33.110.263.C.1 lists the attached house; 33.418.040 lists no attached house
@@ -8280,7 +8333,7 @@ zones:
       via: "or/multnomah/portland/33.110/33.110.205.txt#L15,L35,L38,L40,L42,L44"
     min_lot_sqft:
       value: 3000
-      quote: "or/multnomah/portland/33.110/33.110.265.txt#L60"
+      quote: "or/multnomah/portland/33.110/33.110.265.txt#L59"
       variants:
         - reduce_pct: 10
           when: [adjustment]
@@ -8393,20 +8446,20 @@ zones:
     max_far:
       value: 1.0
       cite: PCC 33.110 Table 110-4, Maximum FAR, 4 or more total dwelling units, R2.5 column; 33.110.210.B
-      quote: "or/multnomah/portland/33.110.txt#L423-L426,L428,L432-L435"
+      quote: "or/multnomah/portland/33.110.txt#L419-L422,L424,L428-L431"
       via: "or/multnomah/portland/33.110/33.110.210.txt#L9-L12"
     cite_default:
       cite: PCC 33.110 Tables 110-2/110-4/110-5/110-7; 33.110.265.E
-      url: https://www.portland.gov/sites/default/files/code/110-sd-zone_3.pdf
+      url: https://www.portland.gov/sites/default/files/code/110-sd-zone_2.pdf
       retrieved: '2026-07-24'
     # The narrow column of Table 110-4: 200 sq. ft. rather than 250, and a 10
     # by 10 square rather than 12 by 12. Same section, same requirements.
     open_space_min_sqft:
       value: 200
       cite: PCC 33.110 Table 110-4, Required Outdoor Area (minimum area), R2.5 column; 33.110.240
-      url: https://www.portland.gov/sites/default/files/code/110-sd-zone_3.pdf
+      url: https://www.portland.gov/sites/default/files/code/110-sd-zone_2.pdf
       retrieved: '2026-08-27'
-      quote: "or/multnomah/portland/33.110.txt#L423-L426,L461-L465,L851-L870"
+      quote: "or/multnomah/portland/33.110.txt#L419-L422,L457-L461,L847-L866"
     # The row under the area in the same table: the square that has to fit
     # entirely inside the outdoor area (33.110.240.B). A shape test on the
     # ground the building and its pavement leave, read by the screen's
@@ -8414,12 +8467,12 @@ zones:
     open_space_min_dimension_ft:
       value: 10
       cite: PCC 33.110 Table 110-4, Required Outdoor Area (minimum dimension), R2.5 column; 33.110.240.B
-      url: https://www.portland.gov/sites/default/files/code/110-sd-zone_3.pdf
+      url: https://www.portland.gov/sites/default/files/code/110-sd-zone_2.pdf
       retrieved: '2026-08-27'
-      quote: "or/multnomah/portland/33.110.txt#L461-L465,L859-L861"
+      quote: "or/multnomah/portland/33.110.txt#L457-L461,L855-L857"
     quadplex_allowed:
       value: true
-      quote: "or/multnomah/portland/33.110/33.110.200.txt#L23"
+      quote: "or/multnomah/portland/33.110/33.110.200.txt#L22"
       via: "or/multnomah/portland/33.110/33.110.265.txt#L45-L49"
       variants:
         # The Constrained Sites overlay (the "z" on the zoning map) takes the
@@ -8442,7 +8495,7 @@ zones:
         - value: true
           when: [constrained_sites_overlay, attached_house_division]
           cite: PCC 33.110 Table 110-2 (Attached house); 33.418.040 lists no attached house
-          quote: "or/multnomah/portland/33.110/33.110.200.txt#L15-L16"
+          quote: "or/multnomah/portland/33.110/33.110.200.txt#L14-L15"
           via: "or/multnomah/portland/33.418.txt#L40-L49"
         # pdx-gaps-1204 (2026-12-04): a lot with a front lot line on a shared
         # court (a street paved as one space for cars and people, 33.910.030)
@@ -8460,7 +8513,7 @@ zones:
           when: [pdx_shared_court_front]
           cite: PCC 33.110.263.C.1, housing types on a lot with a front lot line on a shared court
           quote: "or/multnomah/portland/33.110/33.110.263.txt#L15-L16"
-          via: "or/multnomah/portland/33.910/33.910.030.txt#L1003-L1005"
+          via: "or/multnomah/portland/33.910/33.910.030.txt#L991-L993"
         - value: false
           when: [constrained_sites_overlay, pdx_shared_court_front]
           cite: PCC 33.418.040.B and 33.110.263.C.1
@@ -8473,7 +8526,7 @@ zones:
           when: [attached_house_division, pdx_shared_court_front]
           cite: PCC 33.110.263.C.1 lists the attached house; Table 110-2 (Attached house)
           quote: "or/multnomah/portland/33.110/33.110.263.txt#L15-L16"
-          via: "or/multnomah/portland/33.110/33.110.200.txt#L15-L16"
+          via: "or/multnomah/portland/33.110/33.110.200.txt#L14-L15"
         - value: true
           when: [constrained_sites_overlay, attached_house_division, pdx_shared_court_front]
           cite: PCC 33.110.263.C.1 lists the attached house; 33.418.040 lists no attached house
@@ -8559,7 +8612,7 @@ zones:
       via: "or/multnomah/portland/33.110/33.110.205.txt#L15,L35,L38,L40,L42,L44"
     min_lot_sqft:
       value: 1500
-      quote: "or/multnomah/portland/33.110/33.110.265.txt#L61"
+      quote: "or/multnomah/portland/33.110/33.110.265.txt#L60"
       variants:
         - reduce_pct: 10
           when: [adjustment]
@@ -8643,20 +8696,20 @@ zones:
     entrance_faces_street:
       value: required_transit
       cite: "Portland PCC 33.120.231 Main Entrances: facing the street, at up to 45 degrees, or opening onto a porch (FOLLOWUPS 153; the pod's doors stay on its 80 ft face and it takes none of the alternatives, rulings.yaml 2026-11-08-no-porch-end-door)"
-      url: https://www.portland.gov/sites/default/files/code/120-md-zones_2.pdf
+      url: https://www.portland.gov/sites/default/files/code/120-md-zones_3.pdf
       retrieved: '2026-09-28'
       quote: "or/multnomah/portland/33.120/33.120.231.txt#L8-L14,L18-L42"
       via: "or/multnomah/portland/33.120/33.120.231.txt#L7-L8"
     entrance_angle_max_deg:
       value: 45
       cite: "Portland PCC 33.120.231 Main Entrances: \"(2) Be at an angle of up to 45 degrees from the street; or\" -- the angle the main entrance may stand off the street (rel4 move-read finding 2)"
-      url: https://www.portland.gov/sites/default/files/code/120-md-zones_2.pdf
+      url: https://www.portland.gov/sites/default/files/code/120-md-zones_3.pdf
       retrieved: '2026-09-28'
       quote: "or/multnomah/portland/33.120/33.120.231.txt#L29"
       via: "or/multnomah/portland/33.120/33.120.231.txt#L7-L8"
     cite_default:
       cite: PCC 33.120 — Table 120-2 (33.120.200 Housing Types Allowed), Table 120-3 (33.120.205 When Primary Structures are Allowed), Table 120-4 (printed at the end of 33.120.206), 33.120.210 Floor Area Ratio, 33.120.215 Height, 33.120.220 Setbacks, 33.120.225 Building Coverage, 33.120.235 Landscaped Areas
-      url: https://www.portland.gov/sites/default/files/code/120-md-zones_2.pdf
+      url: https://www.portland.gov/sites/default/files/code/120-md-zones_3.pdf
       retrieved: '2026-08-15'
     # Table 266-1 sends every zone but EX to Standard B, and Standard B states
     # no maximum for Household Living -- "except 1.35 per unit on sites that
@@ -8672,7 +8725,7 @@ zones:
     parking_max_per_unit:
       value: 1.35
       cite: PCC 33.266.115; Tables 266-1 and 266-2
-      url: "https://www.portland.gov/sites/default/files/code/266-parking_2.pdf"
+      url: "https://www.portland.gov/sites/default/files/code/266-parking_3.pdf"
       retrieved: 2026-08-21
       quote: "or/multnomah/portland/33.266/33.266.115.txt#L26,L38-L40,L42,L44"
       via: "or/multnomah/portland/33.120/33.120.206.txt#L25-L26"
@@ -8728,7 +8781,7 @@ zones:
     open_space_min_sqft:
       per_dwelling: 48
       cite: PCC 33.120.240.B.1.a, required outdoor area per dwelling unit
-      url: https://www.portland.gov/sites/default/files/code/120-md-zones_2.pdf
+      url: https://www.portland.gov/sites/default/files/code/120-md-zones_3.pdf
       retrieved: '2026-08-27'
       quote: "or/multnomah/portland/33.120/33.120.240.txt#L7-L10,L14-L22"
       variants:
@@ -8749,7 +8802,7 @@ zones:
           when: [pdx_shared_court_front]
           cite: PCC 33.120.282.C.1, housing types on a lot with a front lot line on a shared court
           quote: "or/multnomah/portland/33.120/33.120.282.txt#L17"
-          via: "or/multnomah/portland/33.910/33.910.030.txt#L1003-L1005"
+          via: "or/multnomah/portland/33.910/33.910.030.txt#L991-L993"
       qualified_by:
         fact: pdx_plan_district_unmeasured
         cite: PCC 33.521.220.C, 33.521.290.C, 33.536.210.B, 33.536.240.C, 33.536.280.C.2, 33.536.300.C, 33.538.220.B, 33.538.230, 33.538.250, 33.545.100.C, 33.550.220, 33.561.270, 33.561.300, 33.563.220, 33.595.100.B.1, 33.595.210.C, 33.595.250.C, 33.595.270.B, 33.510.200.C.3, 33.510.210.B, 33.515.210, 33.515.230, 33.515.262, 33.526.220.B, 33.526.340.C, 33.532.220, 33.532.230.C, 33.532.245, 33.555.230, 33.562.100.B, 33.562.210, 33.562.220.B, 33.562.240.E and F, 33.567.040, 33.575.110, 33.580.110 and 33.580.130, 33.530.050, and 33.597.135.A, D.1.a, D.2.a and D.3.a (plan districts, which control over the base zone, 33.500.040) --parking and driveways kept off named streets and light rail, required building lines, minimum floor area ratios printed only on a map or above the pod's on the lots they reach, residential use prohibited in Hollywood Subdistrict A and the West Portland Employment Focus Area, a rear setback of a quarter of the site depth, Macadam's wall-plane and light rail setbacks, the Linnton Hillside lot-of-record rule, and Glendoveer's flag-lot standards (15 ft on every lot line, 25 ft height); and residential use held to 20 percent of a building in part of Northwest, heights printed only on a map below the pod's, walls set parallel to Sandy Boulevard, Powell Boulevard's 8 ft sound wall, South Auditorium's landscaped street edge and tree rule, Hayden Island's commercial height step and floor area rules, and Columbia South Shore's Airport Way setback and archaeology rule; and York's required non-residential floor area on EX sites (at least .5 sq ft per sq ft of site in Subdistricts B through F, adjustments prohibited; held on Subdistricts B, D, E and F, the EX land). Nothing measures which street the court and drive face, the building line, the lot's history, or whether a lot is a flag lot; held only on the lots drawn_areas plan_district_unmeasured traces
@@ -9020,7 +9073,7 @@ zones:
       quote: "or/multnomah/portland/33.120/33.120.206.txt#L25-L26,L37-L39"
     max_density_du_per_acre:
       exempt: true
-      quote: "or/multnomah/portland/33.120.txt#L512,L808-L809"
+      quote: "or/multnomah/portland/33.120.txt#L508,L804-L805"
     notes: 'Lowest-intensity multi-dwelling zone, and the only one that still allows cottage clusters and manufactured dwelling parks. Side and rear are a flat 5 ft here: the 5/10 step in 33.120.220.B.1 is written for RM3 and RM4 only. Garage entrance is a two-band rule rather than a minimum: 33.120.220.E.1.a allows 5 ft or closer OR 18 ft or farther and forbids everything between. 18 is encoded because it is the band that is always available; the near band additionally requires the entrance to sit no closer to the lot line than the residential facade, which is a maximum-shaped standard this field cannot hold. NOT ENCODED, on purpose. Minimum density is now encoded: Table 120-4 states it as an area per unit and `sqft_per_unit` carries that figure, so what is checked against the table is the printed operand and not the units-per-acre quotient nothing prints. The comparison is continuous rather than rounded, which is the conservative reading of a floor -- it never asks for fewer units than the ratio does. Three reliefs in 33.120.213.B are declined, and each lowers a floor: two units off when adding to an existing residential building, the Table 120-7 tree-preservation reduction, and the subtraction of Environmental-zone land from the site area. Group living is exempt and the pod is not group living. NOT ENCODED, on purpose. (1) Maximum front setback: ENCODED 2026-11-27 (FOLLOWUPS 205 item 1) as setback_front_max_streets transit_or_district, held only on a street the city''s transit map does not read clear or, in a Pedestrian District, on every street (33.120.220.C.1). ENCODED 2026-11-01 (FOLLOWUPS 68), both on the City''s own maps: the minimum site frontage of 33.120.206 (#L491-L495; 90 ft on one street for a site more than 160 ft deep on Map 120-2, a short lot held for the unread neighbour exception) and the Eastern Pattern Area rear setback of 33.120.220.B.2 (25 percent of the site depth on Map 120-3, half of it at most vehicle area; corner lots and lots up to 100 ft deep exempt).'
     min_far:
       # PCC 33.526.220.C (Gateway) and 33.521.220.C (East Corridor): the
@@ -9075,7 +9128,7 @@ zones:
     entrance_faces_street:
       value: required_transit
       cite: "Portland PCC 33.120.231 Main Entrances: facing the street, at up to 45 degrees, or opening onto a porch (FOLLOWUPS 153; the pod's doors stay on its 80 ft face and it takes none of the alternatives, rulings.yaml 2026-11-08-no-porch-end-door)"
-      url: https://www.portland.gov/sites/default/files/code/120-md-zones_2.pdf
+      url: https://www.portland.gov/sites/default/files/code/120-md-zones_3.pdf
       retrieved: '2026-09-28'
       quote: "or/multnomah/portland/33.120/33.120.231.txt#L8-L14,L18-L42"
       via: "or/multnomah/portland/33.120/33.120.231.txt#L7-L8"
@@ -9097,7 +9150,7 @@ zones:
     entrance_angle_max_deg:
       value: 45
       cite: "Portland PCC 33.120.231 Main Entrances: \"(2) Be at an angle of up to 45 degrees from the street; or\" -- the angle the main entrance may stand off the street (rel4 move-read finding 2)"
-      url: https://www.portland.gov/sites/default/files/code/120-md-zones_2.pdf
+      url: https://www.portland.gov/sites/default/files/code/120-md-zones_3.pdf
       retrieved: '2026-09-28'
       quote: "or/multnomah/portland/33.120/33.120.231.txt#L29"
       via: "or/multnomah/portland/33.120/33.120.231.txt#L7-L8"
@@ -9111,7 +9164,7 @@ zones:
           quote: "or/multnomah/portland/33.545/33.545.120.txt#L6-L8,L18-L24"
     cite_default:
       cite: PCC 33.120 — Table 120-2 (33.120.200 Housing Types Allowed), Table 120-3 (33.120.205 When Primary Structures are Allowed), Table 120-4 (printed at the end of 33.120.206), 33.120.210 Floor Area Ratio, 33.120.215 Height, 33.120.220 Setbacks, 33.120.225 Building Coverage, 33.120.235 Landscaped Areas
-      url: https://www.portland.gov/sites/default/files/code/120-md-zones_2.pdf
+      url: https://www.portland.gov/sites/default/files/code/120-md-zones_3.pdf
       retrieved: '2026-08-15'
     # Table 266-1 sends every zone but EX to Standard B, and Standard B states
     # no maximum for Household Living -- "except 1.35 per unit on sites that
@@ -9127,7 +9180,7 @@ zones:
     parking_max_per_unit:
       value: 1.35
       cite: PCC 33.266.115; Tables 266-1 and 266-2
-      url: "https://www.portland.gov/sites/default/files/code/266-parking_2.pdf"
+      url: "https://www.portland.gov/sites/default/files/code/266-parking_3.pdf"
       retrieved: 2026-08-21
       quote: "or/multnomah/portland/33.266/33.266.115.txt#L26,L38-L40,L42,L44"
       via: "or/multnomah/portland/33.120/33.120.206.txt#L25-L26"
@@ -9143,7 +9196,7 @@ zones:
     open_space_min_sqft:
       per_dwelling: 48
       cite: PCC 33.120.240.B.1.a, required outdoor area per dwelling unit
-      url: https://www.portland.gov/sites/default/files/code/120-md-zones_2.pdf
+      url: https://www.portland.gov/sites/default/files/code/120-md-zones_3.pdf
       retrieved: '2026-08-27'
       quote: "or/multnomah/portland/33.120/33.120.240.txt#L7-L10,L14-L22"
       variants:
@@ -9164,7 +9217,7 @@ zones:
           when: [pdx_shared_court_front]
           cite: PCC 33.120.282.C.1, housing types on a lot with a front lot line on a shared court
           quote: "or/multnomah/portland/33.120/33.120.282.txt#L17"
-          via: "or/multnomah/portland/33.910/33.910.030.txt#L1003-L1005"
+          via: "or/multnomah/portland/33.910/33.910.030.txt#L991-L993"
       qualified_by:
         fact: pdx_plan_district_unmeasured
         cite: PCC 33.521.220.C, 33.521.290.C, 33.536.210.B, 33.536.240.C, 33.536.280.C.2, 33.536.300.C, 33.538.220.B, 33.538.230, 33.538.250, 33.545.100.C, 33.550.220, 33.561.270, 33.561.300, 33.563.220, 33.595.100.B.1, 33.595.210.C, 33.595.250.C, 33.595.270.B, 33.510.200.C.3, 33.510.210.B, 33.515.210, 33.515.230, 33.515.262, 33.526.220.B, 33.526.340.C, 33.532.220, 33.532.230.C, 33.532.245, 33.555.230, 33.562.100.B, 33.562.210, 33.562.220.B, 33.562.240.E and F, 33.567.040, 33.575.110, 33.580.110 and 33.580.130, 33.530.050, and 33.597.135.A, D.1.a, D.2.a and D.3.a (plan districts, which control over the base zone, 33.500.040) --parking and driveways kept off named streets and light rail, required building lines, minimum floor area ratios printed only on a map or above the pod's on the lots they reach, residential use prohibited in Hollywood Subdistrict A and the West Portland Employment Focus Area, a rear setback of a quarter of the site depth, Macadam's wall-plane and light rail setbacks, the Linnton Hillside lot-of-record rule, and Glendoveer's flag-lot standards (15 ft on every lot line, 25 ft height); and residential use held to 20 percent of a building in part of Northwest, heights printed only on a map below the pod's, walls set parallel to Sandy Boulevard, Powell Boulevard's 8 ft sound wall, South Auditorium's landscaped street edge and tree rule, Hayden Island's commercial height step and floor area rules, and Columbia South Shore's Airport Way setback and archaeology rule; and York's required non-residential floor area on EX sites (at least .5 sq ft per sq ft of site in Subdistricts B through F, adjustments prohibited; held on Subdistricts B, D, E and F, the EX land). Nothing measures which street the court and drive face, the building line, the lot's history, or whether a lot is a flag lot; held only on the lots drawn_areas plan_district_unmeasured traces
@@ -9452,7 +9505,7 @@ zones:
       quote: "or/multnomah/portland/33.120/33.120.206.txt#L25-L26,L37-L39"
     max_density_du_per_acre:
       exempt: true
-      quote: "or/multnomah/portland/33.120.txt#L512,L808-L809"
+      quote: "or/multnomah/portland/33.120.txt#L508,L804-L805"
     notes: 'Table 120-4 prints coverage as "60/70%". 33.120.225.B splits it: 70 percent on a site abutting a Civic or Neighborhood Corridor shown on Map 120-1, 60 on every other RM2 site. 60 is the base and 70 the civic_corridor variant, answered from the city''s corridor layer by flats/geom/corridor.py; a lot the map cannot answer keeps 60, the half that cannot turn a lot green by mistake. Garage entrance is a two-band rule rather than a minimum: 33.120.220.E.1.a allows 5 ft or closer OR 18 ft or farther and forbids everything between. 18 is encoded because it is the band that is always available; the near band additionally requires the entrance to sit no closer to the lot line than the residential facade, which is a maximum-shaped standard this field cannot hold. NOT ENCODED, on purpose. Minimum density is now encoded: Table 120-4 states it as an area per unit and `sqft_per_unit` carries that figure, so what is checked against the table is the printed operand and not the units-per-acre quotient nothing prints. The comparison is continuous rather than rounded, which is the conservative reading of a floor -- it never asks for fewer units than the ratio does. Three reliefs in 33.120.213.B are declined, and each lowers a floor: two units off when adding to an existing residential building, the Table 120-7 tree-preservation reduction, and the subtraction of Environmental-zone land from the site area. Group living is exempt and the pod is not group living. NOT ENCODED, on purpose. (1) Maximum front setback: ENCODED 2026-11-27 (FOLLOWUPS 205 item 1) as setback_front_max_streets transit_or_district, held only on a street the city''s transit map does not read clear or, in a Pedestrian District, on every street (33.120.220.C.1). ENCODED 2026-11-01 (FOLLOWUPS 68), both on the City''s own maps: the minimum site frontage of 33.120.206 (#L491-L495; 90 ft on one street for a site more than 160 ft deep on Map 120-2, a short lot held for the unread neighbour exception) and the Eastern Pattern Area rear setback of 33.120.220.B.2 (25 percent of the site depth on Map 120-3, half of it at most vehicle area; corner lots and lots up to 100 ft deep exempt).'
     min_far:
       # PCC 33.526.220.C (Gateway) and 33.521.220.C (East Corridor): the
@@ -9522,20 +9575,20 @@ zones:
     entrance_faces_street:
       value: required_transit
       cite: "Portland PCC 33.120.231 Main Entrances: facing the street, at up to 45 degrees, or opening onto a porch (FOLLOWUPS 153; the pod's doors stay on its 80 ft face and it takes none of the alternatives, rulings.yaml 2026-11-08-no-porch-end-door)"
-      url: https://www.portland.gov/sites/default/files/code/120-md-zones_2.pdf
+      url: https://www.portland.gov/sites/default/files/code/120-md-zones_3.pdf
       retrieved: '2026-09-28'
       quote: "or/multnomah/portland/33.120/33.120.231.txt#L8-L14,L18-L42"
       via: "or/multnomah/portland/33.120/33.120.231.txt#L7-L8"
     entrance_angle_max_deg:
       value: 45
       cite: "Portland PCC 33.120.231 Main Entrances: \"(2) Be at an angle of up to 45 degrees from the street; or\" -- the angle the main entrance may stand off the street (rel4 move-read finding 2)"
-      url: https://www.portland.gov/sites/default/files/code/120-md-zones_2.pdf
+      url: https://www.portland.gov/sites/default/files/code/120-md-zones_3.pdf
       retrieved: '2026-09-28'
       quote: "or/multnomah/portland/33.120/33.120.231.txt#L29"
       via: "or/multnomah/portland/33.120/33.120.231.txt#L7-L8"
     cite_default:
       cite: PCC 33.120 — Table 120-2 (33.120.200 Housing Types Allowed), Table 120-3 (33.120.205 When Primary Structures are Allowed), Table 120-4 (printed at the end of 33.120.206), 33.120.210 Floor Area Ratio, 33.120.215 Height, 33.120.220 Setbacks, 33.120.225 Building Coverage, 33.120.235 Landscaped Areas
-      url: https://www.portland.gov/sites/default/files/code/120-md-zones_2.pdf
+      url: https://www.portland.gov/sites/default/files/code/120-md-zones_3.pdf
       retrieved: '2026-08-15'
     # Table 266-1 sends every zone but EX to Standard B, and Standard B states
     # no maximum for Household Living -- "except 1.35 per unit on sites that
@@ -9551,7 +9604,7 @@ zones:
     parking_max_per_unit:
       value: 1.35
       cite: PCC 33.266.115; Tables 266-1 and 266-2
-      url: "https://www.portland.gov/sites/default/files/code/266-parking_2.pdf"
+      url: "https://www.portland.gov/sites/default/files/code/266-parking_3.pdf"
       retrieved: 2026-08-21
       quote: "or/multnomah/portland/33.266/33.266.115.txt#L26,L38-L40,L42,L44"
       via: "or/multnomah/portland/33.120/33.120.206.txt#L25-L26"
@@ -9567,7 +9620,7 @@ zones:
     open_space_min_sqft:
       per_dwelling: 48
       cite: PCC 33.120.240.B.1.b, required outdoor area per dwelling unit, sites over 20,000 sq ft
-      url: https://www.portland.gov/sites/default/files/code/120-md-zones_2.pdf
+      url: https://www.portland.gov/sites/default/files/code/120-md-zones_3.pdf
       retrieved: '2026-08-27'
       quote: "or/multnomah/portland/33.120/33.120.240.txt#L7-L10,L14-L22"
       variants:
@@ -9597,7 +9650,7 @@ zones:
           when: [pdx_shared_court_front]
           cite: PCC 33.120.282.C.1, housing types on a lot with a front lot line on a shared court
           quote: "or/multnomah/portland/33.120/33.120.282.txt#L17"
-          via: "or/multnomah/portland/33.910/33.910.030.txt#L1003-L1005"
+          via: "or/multnomah/portland/33.910/33.910.030.txt#L991-L993"
       qualified_by:
         fact: pdx_plan_district_unmeasured
         cite: PCC 33.521.220.C, 33.521.290.C, 33.536.210.B, 33.536.240.C, 33.536.280.C.2, 33.536.300.C, 33.538.220.B, 33.538.230, 33.538.250, 33.545.100.C, 33.550.220, 33.561.270, 33.561.300, 33.563.220, 33.595.100.B.1, 33.595.210.C, 33.595.250.C, 33.595.270.B, 33.510.200.C.3, 33.510.210.B, 33.515.210, 33.515.230, 33.515.262, 33.526.220.B, 33.526.340.C, 33.532.220, 33.532.230.C, 33.532.245, 33.555.230, 33.562.100.B, 33.562.210, 33.562.220.B, 33.562.240.E and F, 33.567.040, 33.575.110, 33.580.110 and 33.580.130, 33.530.050, and 33.597.135.A, D.1.a, D.2.a and D.3.a (plan districts, which control over the base zone, 33.500.040) --parking and driveways kept off named streets and light rail, required building lines, minimum floor area ratios printed only on a map or above the pod's on the lots they reach, residential use prohibited in Hollywood Subdistrict A and the West Portland Employment Focus Area, a rear setback of a quarter of the site depth, Macadam's wall-plane and light rail setbacks, the Linnton Hillside lot-of-record rule, and Glendoveer's flag-lot standards (15 ft on every lot line, 25 ft height); and residential use held to 20 percent of a building in part of Northwest, heights printed only on a map below the pod's, walls set parallel to Sandy Boulevard, Powell Boulevard's 8 ft sound wall, South Auditorium's landscaped street edge and tree rule, Hayden Island's commercial height step and floor area rules, and Columbia South Shore's Airport Way setback and archaeology rule; and York's required non-residential floor area on EX sites (at least .5 sq ft per sq ft of site in Subdistricts B through F, adjustments prohibited; held on Subdistricts B, D, E and F, the EX land). Nothing measures which street the court and drive face, the building line, the lot's history, or whether a lot is a flag lot; held only on the lots drawn_areas plan_district_unmeasured traces
@@ -9871,7 +9924,7 @@ zones:
       quote: "or/multnomah/portland/33.120/33.120.206.txt#L25-L26,L37-L39"
     max_density_du_per_acre:
       exempt: true
-      quote: "or/multnomah/portland/33.120.txt#L512,L808-L809"
+      quote: "or/multnomah/portland/33.120.txt#L508,L804-L805"
     notes: 'Table 120-4 prints side and rear as "5/10 ft.". 33.120.220.B.1 splits it by height: 5 ft for a building up to 55 ft tall, 10 ft above that from a line that is not a street lot line. 10 is the base and 5 is a variant on `low_rise`, so a design that has not stated its height gets the deeper number. A side or rear line that IS a street lot line stays 5 ft in both cases, which is what setback_street_side_ft holds. Garage entrance is a two-band rule rather than a minimum: 33.120.220.E.1.a allows 5 ft or closer OR 18 ft or farther and forbids everything between. 18 is encoded because it is the band that is always available; the near band additionally requires the entrance to sit no closer to the lot line than the residential facade, which is a maximum-shaped standard this field cannot hold. NOT ENCODED, on purpose. Minimum density is now encoded: Table 120-4 states it as an area per unit and `sqft_per_unit` carries that figure, so what is checked against the table is the printed operand and not the units-per-acre quotient nothing prints. The comparison is continuous rather than rounded, which is the conservative reading of a floor -- it never asks for fewer units than the ratio does. Three reliefs in 33.120.213.B are declined, and each lowers a floor: two units off when adding to an existing residential building, the Table 120-7 tree-preservation reduction, and the subtraction of Environmental-zone land from the site area. Group living is exempt and the pod is not group living. NOT ENCODED, on purpose. (1) Maximum front setback: ENCODED 2026-11-27 (FOLLOWUPS 205 item 1) as setback_front_max_streets transit_or_district, held only on a street the city''s transit map does not read clear or, in a Pedestrian District, on every street (33.120.220.C.1). ENCODED 2026-11-01 (FOLLOWUPS 68), both on the City''s own maps: the minimum site frontage of 33.120.206 (#L491-L495; 90 ft on one street for a site more than 160 ft deep on Map 120-2, a short lot held for the unread neighbour exception) and the Eastern Pattern Area rear setback of 33.120.220.B.2 (25 percent of the site depth on Map 120-3, half of it at most vehicle area; corner lots and lots up to 100 ft deep exempt).'
     min_far:
       # PCC 33.526.220.C (Gateway) and 33.521.220.C (East Corridor): the
@@ -9926,20 +9979,20 @@ zones:
     entrance_faces_street:
       value: required_transit
       cite: "Portland PCC 33.120.231 Main Entrances: facing the street, at up to 45 degrees, or opening onto a porch (FOLLOWUPS 153; the pod's doors stay on its 80 ft face and it takes none of the alternatives, rulings.yaml 2026-11-08-no-porch-end-door)"
-      url: https://www.portland.gov/sites/default/files/code/120-md-zones_2.pdf
+      url: https://www.portland.gov/sites/default/files/code/120-md-zones_3.pdf
       retrieved: '2026-09-28'
       quote: "or/multnomah/portland/33.120/33.120.231.txt#L8-L14,L18-L42"
       via: "or/multnomah/portland/33.120/33.120.231.txt#L7-L8"
     entrance_angle_max_deg:
       value: 45
       cite: "Portland PCC 33.120.231 Main Entrances: \"(2) Be at an angle of up to 45 degrees from the street; or\" -- the angle the main entrance may stand off the street (rel4 move-read finding 2)"
-      url: https://www.portland.gov/sites/default/files/code/120-md-zones_2.pdf
+      url: https://www.portland.gov/sites/default/files/code/120-md-zones_3.pdf
       retrieved: '2026-09-28'
       quote: "or/multnomah/portland/33.120/33.120.231.txt#L29"
       via: "or/multnomah/portland/33.120/33.120.231.txt#L7-L8"
     cite_default:
       cite: PCC 33.120 — Table 120-2 (33.120.200 Housing Types Allowed), Table 120-3 (33.120.205 When Primary Structures are Allowed), Table 120-4 (printed at the end of 33.120.206), 33.120.210 Floor Area Ratio, 33.120.215 Height, 33.120.220 Setbacks, 33.120.225 Building Coverage, 33.120.235 Landscaped Areas
-      url: https://www.portland.gov/sites/default/files/code/120-md-zones_2.pdf
+      url: https://www.portland.gov/sites/default/files/code/120-md-zones_3.pdf
       retrieved: '2026-08-15'
     # Table 266-1 sends every zone but EX to Standard B, and Standard B states
     # no maximum for Household Living -- "except 1.35 per unit on sites that
@@ -9955,7 +10008,7 @@ zones:
     parking_max_per_unit:
       value: 1.35
       cite: PCC 33.266.115; Tables 266-1 and 266-2
-      url: "https://www.portland.gov/sites/default/files/code/266-parking_2.pdf"
+      url: "https://www.portland.gov/sites/default/files/code/266-parking_3.pdf"
       retrieved: 2026-08-21
       quote: "or/multnomah/portland/33.266/33.266.115.txt#L26,L38-L40,L42,L44"
       via: "or/multnomah/portland/33.120/33.120.206.txt#L25-L26"
@@ -9971,7 +10024,7 @@ zones:
     open_space_min_sqft:
       per_dwelling: 48
       cite: PCC 33.120.240.B.1.b, required outdoor area per dwelling unit, sites over 20,000 sq ft
-      url: https://www.portland.gov/sites/default/files/code/120-md-zones_2.pdf
+      url: https://www.portland.gov/sites/default/files/code/120-md-zones_3.pdf
       retrieved: '2026-08-27'
       quote: "or/multnomah/portland/33.120/33.120.240.txt#L7-L10,L14-L22"
       variants:
@@ -10001,7 +10054,7 @@ zones:
           when: [pdx_shared_court_front]
           cite: PCC 33.120.282.C.1, housing types on a lot with a front lot line on a shared court
           quote: "or/multnomah/portland/33.120/33.120.282.txt#L17"
-          via: "or/multnomah/portland/33.910/33.910.030.txt#L1003-L1005"
+          via: "or/multnomah/portland/33.910/33.910.030.txt#L991-L993"
       qualified_by:
         fact: pdx_plan_district_unmeasured
         cite: PCC 33.521.220.C, 33.521.290.C, 33.536.210.B, 33.536.240.C, 33.536.280.C.2, 33.536.300.C, 33.538.220.B, 33.538.230, 33.538.250, 33.545.100.C, 33.550.220, 33.561.270, 33.561.300, 33.563.220, 33.595.100.B.1, 33.595.210.C, 33.595.250.C, 33.595.270.B, 33.510.200.C.3, 33.510.210.B, 33.515.210, 33.515.230, 33.515.262, 33.526.220.B, 33.526.340.C, 33.532.220, 33.532.230.C, 33.532.245, 33.555.230, 33.562.100.B, 33.562.210, 33.562.220.B, 33.562.240.E and F, 33.567.040, 33.575.110, 33.580.110 and 33.580.130, 33.530.050, and 33.597.135.A, D.1.a, D.2.a and D.3.a (plan districts, which control over the base zone, 33.500.040) --parking and driveways kept off named streets and light rail, required building lines, minimum floor area ratios printed only on a map or above the pod's on the lots they reach, residential use prohibited in Hollywood Subdistrict A and the West Portland Employment Focus Area, a rear setback of a quarter of the site depth, Macadam's wall-plane and light rail setbacks, the Linnton Hillside lot-of-record rule, and Glendoveer's flag-lot standards (15 ft on every lot line, 25 ft height); and residential use held to 20 percent of a building in part of Northwest, heights printed only on a map below the pod's, walls set parallel to Sandy Boulevard, Powell Boulevard's 8 ft sound wall, South Auditorium's landscaped street edge and tree rule, Hayden Island's commercial height step and floor area rules, and Columbia South Shore's Airport Way setback and archaeology rule; and York's required non-residential floor area on EX sites (at least .5 sq ft per sq ft of site in Subdistricts B through F, adjustments prohibited; held on Subdistricts B, D, E and F, the EX land). Nothing measures which street the court and drive face, the building line, the lot's history, or whether a lot is a flag lot; held only on the lots drawn_areas plan_district_unmeasured traces
@@ -10259,26 +10312,26 @@ zones:
       quote: "or/multnomah/portland/33.120/33.120.206.txt#L25-L26,L37-L39"
     max_density_du_per_acre:
       exempt: true
-      quote: "or/multnomah/portland/33.120.txt#L512,L808-L809"
+      quote: "or/multnomah/portland/33.120.txt#L508,L804-L805"
     notes: 'Table 120-4 prints FAR as "4 to 1 or 3 to 1" and base height as "75/100 ft.". 33.120.210.B gives 4 to 1 except in Historic and Conservation Districts, where it is 3 to 1; 33.120.215.B.1 gives a base height of 75 ft, raised to 100 within 500 ft of a 20-minute transit street or 1,000 ft of a transit station. Both encode the tighter half. Neither binds a two-storey pod, so neither is worth a condition until something downstream reads them. Table 120-4 prints side and rear as "5/10 ft.". 33.120.220.B.1 splits it by height: 5 ft for a building up to 55 ft tall, 10 ft above that from a line that is not a street lot line. 10 is the base and 5 is a variant on `low_rise`, so a design that has not stated its height gets the deeper number. A side or rear line that IS a street lot line stays 5 ft in both cases, which is what setback_street_side_ft holds. Garage entrance is a two-band rule rather than a minimum: 33.120.220.E.1.a allows 5 ft or closer OR 18 ft or farther and forbids everything between. 18 is encoded because it is the band that is always available; the near band additionally requires the entrance to sit no closer to the lot line than the residential facade, which is a maximum-shaped standard this field cannot hold. NOT ENCODED, on purpose. Minimum density is now encoded: Table 120-4 states it as an area per unit and `sqft_per_unit` carries that figure, so what is checked against the table is the printed operand and not the units-per-acre quotient nothing prints. The comparison is continuous rather than rounded, which is the conservative reading of a floor -- it never asks for fewer units than the ratio does. Three reliefs in 33.120.213.B are declined, and each lowers a floor: two units off when adding to an existing residential building, the Table 120-7 tree-preservation reduction, and the subtraction of Environmental-zone land from the site area. Group living is exempt and the pod is not group living. NOT ENCODED, on purpose. (1) Maximum front setback: ENCODED 2026-11-27 (FOLLOWUPS 205 item 1) as setback_front_max_streets transit_or_district, held only on a street the city''s transit map does not read clear or, in a Pedestrian District, on every street (33.120.220.C.1). ENCODED 2026-11-01 (FOLLOWUPS 68), both on the City''s own maps: the minimum site frontage of 33.120.206 (#L491-L495; 90 ft on one street for a site more than 160 ft deep on Map 120-2, a short lot held for the unread neighbour exception) and the Eastern Pattern Area rear setback of 33.120.220.B.2 (25 percent of the site depth on Map 120-3, half of it at most vehicle area; corner lots and lots up to 100 ft deep exempt).'
   RX:
     entrance_faces_street:
       value: required_transit
       cite: "Portland PCC 33.120.231 Main Entrances: facing the street, at up to 45 degrees, or opening onto a porch (FOLLOWUPS 153; the pod's doors stay on its 80 ft face and it takes none of the alternatives, rulings.yaml 2026-11-08-no-porch-end-door)"
-      url: https://www.portland.gov/sites/default/files/code/120-md-zones_2.pdf
+      url: https://www.portland.gov/sites/default/files/code/120-md-zones_3.pdf
       retrieved: '2026-09-28'
       quote: "or/multnomah/portland/33.120/33.120.231.txt#L8-L14,L18-L42"
       via: "or/multnomah/portland/33.120/33.120.231.txt#L7-L8"
     entrance_angle_max_deg:
       value: 45
       cite: "Portland PCC 33.120.231 Main Entrances: \"(2) Be at an angle of up to 45 degrees from the street; or\" -- the angle the main entrance may stand off the street (rel4 move-read finding 2)"
-      url: https://www.portland.gov/sites/default/files/code/120-md-zones_2.pdf
+      url: https://www.portland.gov/sites/default/files/code/120-md-zones_3.pdf
       retrieved: '2026-09-28'
       quote: "or/multnomah/portland/33.120/33.120.231.txt#L29"
       via: "or/multnomah/portland/33.120/33.120.231.txt#L7-L8"
     cite_default:
       cite: PCC 33.120 — Table 120-2 (33.120.200 Housing Types Allowed), Table 120-3 (33.120.205 When Primary Structures are Allowed), Table 120-4 (printed at the end of 33.120.206), 33.120.210 Floor Area Ratio, 33.120.215 Height, 33.120.220 Setbacks, 33.120.225 Building Coverage, 33.120.235 Landscaped Areas
-      url: https://www.portland.gov/sites/default/files/code/120-md-zones_2.pdf
+      url: https://www.portland.gov/sites/default/files/code/120-md-zones_3.pdf
       retrieved: '2026-08-15'
     # Table 266-1 sends every zone but EX to Standard B, and Standard B states
     # no maximum for Household Living -- "except 1.35 per unit on sites that
@@ -10294,7 +10347,7 @@ zones:
     parking_max_per_unit:
       value: 1.35
       cite: PCC 33.266.115; Tables 266-1 and 266-2
-      url: "https://www.portland.gov/sites/default/files/code/266-parking_2.pdf"
+      url: "https://www.portland.gov/sites/default/files/code/266-parking_3.pdf"
       retrieved: 2026-08-21
       quote: "or/multnomah/portland/33.266/33.266.115.txt#L26,L38-L40,L42,L44"
       via: "or/multnomah/portland/33.120/33.120.206.txt#L25-L26"
@@ -10312,7 +10365,7 @@ zones:
     open_space_min_sqft:
       exempt: true
       cite: PCC 33.120.240.B, outdoor and common area requirements do not apply in the RX and RMP zones
-      url: https://www.portland.gov/sites/default/files/code/120-md-zones_2.pdf
+      url: https://www.portland.gov/sites/default/files/code/120-md-zones_3.pdf
       retrieved: '2026-08-27'
       quote: "or/multnomah/portland/33.120/33.120.240.txt#L7-L10"
     quadplex_allowed:
@@ -10328,7 +10381,7 @@ zones:
           when: [pdx_shared_court_front]
           cite: PCC 33.120.282.C.1, housing types on a lot with a front lot line on a shared court
           quote: "or/multnomah/portland/33.120/33.120.282.txt#L17"
-          via: "or/multnomah/portland/33.910/33.910.030.txt#L1003-L1005"
+          via: "or/multnomah/portland/33.910/33.910.030.txt#L991-L993"
       qualified_by:
         fact: pdx_plan_district_unmeasured
         cite: PCC 33.521.220.C, 33.521.290.C, 33.536.210.B, 33.536.240.C, 33.536.280.C.2, 33.536.300.C, 33.538.220.B, 33.538.230, 33.538.250, 33.545.100.C, 33.550.220, 33.561.270, 33.561.300, 33.563.220, 33.595.100.B.1, 33.595.210.C, 33.595.250.C, 33.595.270.B, 33.510.200.C.3, 33.510.210.B, 33.515.210, 33.515.230, 33.515.262, 33.526.220.B, 33.526.340.C, 33.532.220, 33.532.230.C, 33.532.245, 33.555.230, 33.562.100.B, 33.562.210, 33.562.220.B, 33.562.240.E and F, 33.567.040, 33.575.110, 33.580.110 and 33.580.130, 33.530.050, and 33.597.135.A, D.1.a, D.2.a and D.3.a (plan districts, which control over the base zone, 33.500.040) --parking and driveways kept off named streets and light rail, required building lines, minimum floor area ratios printed only on a map or above the pod's on the lots they reach, residential use prohibited in Hollywood Subdistrict A and the West Portland Employment Focus Area, a rear setback of a quarter of the site depth, Macadam's wall-plane and light rail setbacks, the Linnton Hillside lot-of-record rule, and Glendoveer's flag-lot standards (15 ft on every lot line, 25 ft height); and residential use held to 20 percent of a building in part of Northwest, heights printed only on a map below the pod's, walls set parallel to Sandy Boulevard, Powell Boulevard's 8 ft sound wall, South Auditorium's landscaped street edge and tree rule, Hayden Island's commercial height step and floor area rules, and Columbia South Shore's Airport Way setback and archaeology rule; and York's required non-residential floor area on EX sites (at least .5 sq ft per sq ft of site in Subdistricts B through F, adjustments prohibited; held on Subdistricts B, D, E and F, the EX land). Nothing measures which street the court and drive face, the building line, the lot's history, or whether a lot is a flag lot; held only on the lots drawn_areas plan_district_unmeasured traces
@@ -10492,7 +10545,7 @@ zones:
       quote: "or/multnomah/portland/33.120/33.120.206.txt#L25-L26,L37-L39"
     max_density_du_per_acre:
       exempt: true
-      quote: "or/multnomah/portland/33.120.txt#L512,L808-L809"
+      quote: "or/multnomah/portland/33.120.txt#L508,L804-L805"
     notes: 'Central-city residential. The zeroes are read off the table, not placeholders: Table 120-3 states no minimum area for RX at all, only a 10-foot front lot line, and Table 120-4 states 0 ft setbacks, 100 percent coverage and no landscaped area. Nothing dimensional in this zone can fail a fourplex, so a RED here will come from somewhere other than the zone. Garage entrance is a two-band rule rather than a minimum: 33.120.220.E.1.a allows 5 ft or closer OR 18 ft or farther and forbids everything between. 18 is encoded because it is the band that is always available; the near band additionally requires the entrance to sit no closer to the lot line than the residential facade, which is a maximum-shaped standard this field cannot hold. NOT ENCODED, on purpose. Minimum density is now encoded: Table 120-4 states it as an area per unit and `sqft_per_unit` carries that figure, so what is checked against the table is the printed operand and not the units-per-acre quotient nothing prints. The comparison is continuous rather than rounded, which is the conservative reading of a floor -- it never asks for fewer units than the ratio does. Three reliefs in 33.120.213.B are declined, and each lowers a floor: two units off when adding to an existing residential building, the Table 120-7 tree-preservation reduction, and the subtraction of Environmental-zone land from the site area. Group living is exempt and the pod is not group living. NOT ENCODED, on purpose. (1) Maximum front setback: ENCODED 2026-11-27 (FOLLOWUPS 205 item 1) as setback_front_max_streets transit_or_district, held only on a street the city''s transit map does not read clear or, in a Pedestrian District, on every street (33.120.220.C.1). ENCODED 2026-11-01 (FOLLOWUPS 68): the minimum site frontage of 33.120.206 (#L491-L495; 90 ft on one street for a site more than 160 ft deep on Map 120-2, a short lot held for the unread neighbour exception).'
     min_far:
       # PCC 33.526.220.C (Gateway) and 33.521.220.C (East Corridor): the
@@ -10546,7 +10599,7 @@ zones:
   RMP:
     cite_default:
       cite: PCC 33.120 — Table 120-2 (33.120.200 Housing Types Allowed), Table 120-3 (33.120.205 When Primary Structures are Allowed), Table 120-4 (printed at the end of 33.120.206), 33.120.210 Floor Area Ratio, 33.120.215 Height, 33.120.220 Setbacks, 33.120.225 Building Coverage, 33.120.235 Landscaped Areas
-      url: https://www.portland.gov/sites/default/files/code/120-md-zones_2.pdf
+      url: https://www.portland.gov/sites/default/files/code/120-md-zones_3.pdf
       retrieved: '2026-08-15'
     # Table 266-1 sends every zone but EX to Standard B, and Standard B states
     # no maximum for Household Living -- "except 1.35 per unit on sites that
@@ -10562,7 +10615,7 @@ zones:
     parking_max_per_unit:
       value: 1.35
       cite: PCC 33.266.115; Tables 266-1 and 266-2
-      url: "https://www.portland.gov/sites/default/files/code/266-parking_2.pdf"
+      url: "https://www.portland.gov/sites/default/files/code/266-parking_3.pdf"
       retrieved: 2026-08-21
       quote: "or/multnomah/portland/33.266/33.266.115.txt#L26,L38-L40,L42,L44"
       via: "or/multnomah/portland/33.120/33.120.206.txt#L25-L26"
@@ -10580,7 +10633,7 @@ zones:
     open_space_min_sqft:
       exempt: true
       cite: PCC 33.120.240.B, outdoor and common area requirements do not apply in the RX and RMP zones
-      url: https://www.portland.gov/sites/default/files/code/120-md-zones_2.pdf
+      url: https://www.portland.gov/sites/default/files/code/120-md-zones_3.pdf
       retrieved: '2026-08-27'
       quote: "or/multnomah/portland/33.120/33.120.240.txt#L7-L10"
     quadplex_allowed:
@@ -10660,7 +10713,7 @@ zones:
     entrance_faces_street:
       value: required
       cite: "Portland PCC 33.130.250 Main Entrances: facing the street, at up to 45 degrees, or opening onto a porch (FOLLOWUPS 153; the pod's doors stay on its 80 ft face and it takes none of the alternatives, rulings.yaml 2026-11-08-no-porch-end-door)"
-      url: https://www.portland.gov/sites/default/files/code/130-c-zones_2.pdf
+      url: https://www.portland.gov/sites/default/files/code/130-c-zones_3.pdf
       retrieved: '2026-09-28'
       quote: "or/multnomah/portland/33.130/33.130.250.txt#L11-L14,L17-L32"
       via: "or/multnomah/portland/33.130/33.130.250.txt#L10-L11"
@@ -10677,13 +10730,13 @@ zones:
     entrance_angle_max_deg:
       value: 45
       cite: "Portland PCC 33.130.250 Main Entrances: \"(2) Be at an angle of up to 45 degrees from the street; or\" -- the angle the main entrance may stand off the street (rel4 move-read finding 2)"
-      url: https://www.portland.gov/sites/default/files/code/130-c-zones_2.pdf
+      url: https://www.portland.gov/sites/default/files/code/130-c-zones_3.pdf
       retrieved: '2026-09-28'
       quote: "or/multnomah/portland/33.130/33.130.250.txt#L23"
       via: "or/multnomah/portland/33.130/33.130.250.txt#L10-L11"
     cite_default:
       cite: PCC 33.130 — Table 130-1 (33.130.100 Primary Uses), 33.130.200 Lot Size, Table 130-2 (Summary of Development Standards in Commercial/Mixed Use Zones), 33.130.215 Setbacks, 33.130.220 Building Coverage, 33.130.225 Landscaped Areas, 33.130.250 General Requirements for Small Housing Types
-      url: https://www.portland.gov/sites/default/files/code/130-c-zones_2.pdf
+      url: https://www.portland.gov/sites/default/files/code/130-c-zones_3.pdf
       retrieved: '2026-08-19'
     # Table 266-1 sends every zone but EX to Standard B, and Standard B states
     # no maximum for Household Living -- "except 1.35 per unit on sites that
@@ -10699,7 +10752,7 @@ zones:
     parking_max_per_unit:
       value: 1.35
       cite: PCC 33.266.115; Tables 266-1 and 266-2
-      url: "https://www.portland.gov/sites/default/files/code/266-parking_2.pdf"
+      url: "https://www.portland.gov/sites/default/files/code/266-parking_3.pdf"
       retrieved: 2026-08-21
       quote: "or/multnomah/portland/33.266/33.266.115.txt#L26,L38-L40,L42,L44"
       via: "or/multnomah/portland/33.130/33.130.210.txt#L64-L65"
@@ -10721,7 +10774,7 @@ zones:
     open_space_min_sqft:
       per_dwelling: 48
       cite: PCC 33.130 Table 130-2, Required Residential Outdoor Area; 33.130.228.B.1
-      url: https://www.portland.gov/sites/default/files/code/130-c-zones_2.pdf
+      url: https://www.portland.gov/sites/default/files/code/130-c-zones_3.pdf
       retrieved: '2026-08-27'
       quote: "or/multnomah/portland/33.130.txt#L587,L632-L633,L1192-L1197"
       variants:
@@ -10898,7 +10951,7 @@ zones:
     # whole-document grep of every Portland chapter in the store; the plan
     # districts were not part of that grep and could still say more. What
     # governs the line instead: a street lot line "does not include lot lines
-    # that abut an alley" (33.910.030.txt#L559-L562) and a street
+    # that abut an alley" (33.910.030.txt#L553-L556) and a street
     # "does not include alleys" (#L1011), so an alley line is "a lot
     # line that is not a street lot line", and 33.130.215.B.2 sets its
     # setback by the zone it abuts -- the side/rear pair above, one number
@@ -10958,7 +11011,7 @@ zones:
     entrance_faces_street:
       value: required
       cite: "Portland PCC 33.130.250 Main Entrances: facing the street, at up to 45 degrees, or opening onto a porch (FOLLOWUPS 153; the pod's doors stay on its 80 ft face and it takes none of the alternatives, rulings.yaml 2026-11-08-no-porch-end-door)"
-      url: https://www.portland.gov/sites/default/files/code/130-c-zones_2.pdf
+      url: https://www.portland.gov/sites/default/files/code/130-c-zones_3.pdf
       retrieved: '2026-09-28'
       quote: "or/multnomah/portland/33.130/33.130.250.txt#L11-L14,L17-L32"
       via: "or/multnomah/portland/33.130/33.130.250.txt#L10-L11"
@@ -10975,13 +11028,13 @@ zones:
     entrance_angle_max_deg:
       value: 45
       cite: "Portland PCC 33.130.250 Main Entrances: \"(2) Be at an angle of up to 45 degrees from the street; or\" -- the angle the main entrance may stand off the street (rel4 move-read finding 2)"
-      url: https://www.portland.gov/sites/default/files/code/130-c-zones_2.pdf
+      url: https://www.portland.gov/sites/default/files/code/130-c-zones_3.pdf
       retrieved: '2026-09-28'
       quote: "or/multnomah/portland/33.130/33.130.250.txt#L23"
       via: "or/multnomah/portland/33.130/33.130.250.txt#L10-L11"
     cite_default:
       cite: PCC 33.130 — Table 130-1 (33.130.100 Primary Uses), 33.130.200 Lot Size, Table 130-2 (Summary of Development Standards in Commercial/Mixed Use Zones), 33.130.215 Setbacks, 33.130.220 Building Coverage, 33.130.225 Landscaped Areas, 33.130.250 General Requirements for Small Housing Types
-      url: https://www.portland.gov/sites/default/files/code/130-c-zones_2.pdf
+      url: https://www.portland.gov/sites/default/files/code/130-c-zones_3.pdf
       retrieved: '2026-08-19'
     # Table 266-1 sends every zone but EX to Standard B, and Standard B states
     # no maximum for Household Living -- "except 1.35 per unit on sites that
@@ -10997,7 +11050,7 @@ zones:
     parking_max_per_unit:
       value: 1.35
       cite: PCC 33.266.115; Tables 266-1 and 266-2
-      url: "https://www.portland.gov/sites/default/files/code/266-parking_2.pdf"
+      url: "https://www.portland.gov/sites/default/files/code/266-parking_3.pdf"
       retrieved: 2026-08-21
       quote: "or/multnomah/portland/33.266/33.266.115.txt#L26,L38-L40,L42,L44"
       via: "or/multnomah/portland/33.130/33.130.210.txt#L64-L65"
@@ -11013,7 +11066,7 @@ zones:
     open_space_min_sqft:
       per_dwelling: 48
       cite: PCC 33.130 Table 130-2, Required Residential Outdoor Area; 33.130.228.B.1
-      url: https://www.portland.gov/sites/default/files/code/130-c-zones_2.pdf
+      url: https://www.portland.gov/sites/default/files/code/130-c-zones_3.pdf
       retrieved: '2026-08-27'
       quote: "or/multnomah/portland/33.130.txt#L587,L632-L633,L1192-L1197"
       variants:
@@ -11275,7 +11328,7 @@ zones:
     entrance_faces_street:
       value: required
       cite: "Portland PCC 33.130.250 Main Entrances: facing the street, at up to 45 degrees, or opening onto a porch (FOLLOWUPS 153; the pod's doors stay on its 80 ft face and it takes none of the alternatives, rulings.yaml 2026-11-08-no-porch-end-door)"
-      url: https://www.portland.gov/sites/default/files/code/130-c-zones_2.pdf
+      url: https://www.portland.gov/sites/default/files/code/130-c-zones_3.pdf
       retrieved: '2026-09-28'
       quote: "or/multnomah/portland/33.130/33.130.250.txt#L11-L14,L17-L32"
       via: "or/multnomah/portland/33.130/33.130.250.txt#L10-L11"
@@ -11292,13 +11345,13 @@ zones:
     entrance_angle_max_deg:
       value: 45
       cite: "Portland PCC 33.130.250 Main Entrances: \"(2) Be at an angle of up to 45 degrees from the street; or\" -- the angle the main entrance may stand off the street (rel4 move-read finding 2)"
-      url: https://www.portland.gov/sites/default/files/code/130-c-zones_2.pdf
+      url: https://www.portland.gov/sites/default/files/code/130-c-zones_3.pdf
       retrieved: '2026-09-28'
       quote: "or/multnomah/portland/33.130/33.130.250.txt#L23"
       via: "or/multnomah/portland/33.130/33.130.250.txt#L10-L11"
     cite_default:
       cite: PCC 33.130 — Table 130-1 (33.130.100 Primary Uses), 33.130.200 Lot Size, Table 130-2 (Summary of Development Standards in Commercial/Mixed Use Zones), 33.130.215 Setbacks, 33.130.220 Building Coverage, 33.130.225 Landscaped Areas, 33.130.250 General Requirements for Small Housing Types
-      url: https://www.portland.gov/sites/default/files/code/130-c-zones_2.pdf
+      url: https://www.portland.gov/sites/default/files/code/130-c-zones_3.pdf
       retrieved: '2026-08-19'
     # Table 266-1 sends every zone but EX to Standard B, and Standard B states
     # no maximum for Household Living -- "except 1.35 per unit on sites that
@@ -11314,7 +11367,7 @@ zones:
     parking_max_per_unit:
       value: 1.35
       cite: PCC 33.266.115; Tables 266-1 and 266-2
-      url: "https://www.portland.gov/sites/default/files/code/266-parking_2.pdf"
+      url: "https://www.portland.gov/sites/default/files/code/266-parking_3.pdf"
       retrieved: 2026-08-21
       quote: "or/multnomah/portland/33.266/33.266.115.txt#L26,L38-L40,L42,L44"
       via: "or/multnomah/portland/33.130/33.130.210.txt#L64-L65"
@@ -11330,7 +11383,7 @@ zones:
     open_space_min_sqft:
       per_dwelling: 48
       cite: PCC 33.130 Table 130-2, Required Residential Outdoor Area; 33.130.228.B.1
-      url: https://www.portland.gov/sites/default/files/code/130-c-zones_2.pdf
+      url: https://www.portland.gov/sites/default/files/code/130-c-zones_3.pdf
       retrieved: '2026-08-27'
       quote: "or/multnomah/portland/33.130.txt#L587,L632-L633,L1192-L1197"
       variants:
@@ -11747,7 +11800,7 @@ zones:
     entrance_faces_street:
       value: required
       cite: "Portland PCC 33.130.250 Main Entrances: facing the street, at up to 45 degrees, or opening onto a porch (FOLLOWUPS 153; the pod's doors stay on its 80 ft face and it takes none of the alternatives, rulings.yaml 2026-11-08-no-porch-end-door)"
-      url: https://www.portland.gov/sites/default/files/code/130-c-zones_2.pdf
+      url: https://www.portland.gov/sites/default/files/code/130-c-zones_3.pdf
       retrieved: '2026-09-28'
       quote: "or/multnomah/portland/33.130/33.130.250.txt#L11-L14,L17-L32"
       via: "or/multnomah/portland/33.130/33.130.250.txt#L10-L11"
@@ -11764,13 +11817,13 @@ zones:
     entrance_angle_max_deg:
       value: 45
       cite: "Portland PCC 33.130.250 Main Entrances: \"(2) Be at an angle of up to 45 degrees from the street; or\" -- the angle the main entrance may stand off the street (rel4 move-read finding 2)"
-      url: https://www.portland.gov/sites/default/files/code/130-c-zones_2.pdf
+      url: https://www.portland.gov/sites/default/files/code/130-c-zones_3.pdf
       retrieved: '2026-09-28'
       quote: "or/multnomah/portland/33.130/33.130.250.txt#L23"
       via: "or/multnomah/portland/33.130/33.130.250.txt#L10-L11"
     cite_default:
       cite: PCC 33.130 — Table 130-1 (33.130.100 Primary Uses), 33.130.200 Lot Size, Table 130-2 (Summary of Development Standards in Commercial/Mixed Use Zones), 33.130.215 Setbacks, 33.130.220 Building Coverage, 33.130.225 Landscaped Areas, 33.130.250 General Requirements for Small Housing Types
-      url: https://www.portland.gov/sites/default/files/code/130-c-zones_2.pdf
+      url: https://www.portland.gov/sites/default/files/code/130-c-zones_3.pdf
       retrieved: '2026-08-19'
     # Table 266-1 sends every zone but EX to Standard B, and Standard B states
     # no maximum for Household Living -- "except 1.35 per unit on sites that
@@ -11786,7 +11839,7 @@ zones:
     parking_max_per_unit:
       value: 1.35
       cite: PCC 33.266.115; Tables 266-1 and 266-2
-      url: "https://www.portland.gov/sites/default/files/code/266-parking_2.pdf"
+      url: "https://www.portland.gov/sites/default/files/code/266-parking_3.pdf"
       retrieved: 2026-08-21
       quote: "or/multnomah/portland/33.266/33.266.115.txt#L26,L38-L40,L42,L44"
       via: "or/multnomah/portland/33.130/33.130.210.txt#L64-L65"
@@ -11802,7 +11855,7 @@ zones:
     open_space_min_sqft:
       per_dwelling: 48
       cite: PCC 33.130 Table 130-2, Required Residential Outdoor Area; 33.130.228.B.1
-      url: https://www.portland.gov/sites/default/files/code/130-c-zones_2.pdf
+      url: https://www.portland.gov/sites/default/files/code/130-c-zones_3.pdf
       retrieved: '2026-08-27'
       quote: "or/multnomah/portland/33.130.txt#L587,L632-L633,L1192-L1197"
       variants:
@@ -12222,7 +12275,7 @@ zones:
     entrance_faces_street:
       value: required
       cite: "Portland PCC 33.130.250 Main Entrances: facing the street, at up to 45 degrees, or opening onto a porch (FOLLOWUPS 153; the pod's doors stay on its 80 ft face and it takes none of the alternatives, rulings.yaml 2026-11-08-no-porch-end-door)"
-      url: https://www.portland.gov/sites/default/files/code/130-c-zones_2.pdf
+      url: https://www.portland.gov/sites/default/files/code/130-c-zones_3.pdf
       retrieved: '2026-09-28'
       quote: "or/multnomah/portland/33.130/33.130.250.txt#L11-L14,L17-L32"
       via: "or/multnomah/portland/33.130/33.130.250.txt#L10-L11"
@@ -12239,13 +12292,13 @@ zones:
     entrance_angle_max_deg:
       value: 45
       cite: "Portland PCC 33.130.250 Main Entrances: \"(2) Be at an angle of up to 45 degrees from the street; or\" -- the angle the main entrance may stand off the street (rel4 move-read finding 2)"
-      url: https://www.portland.gov/sites/default/files/code/130-c-zones_2.pdf
+      url: https://www.portland.gov/sites/default/files/code/130-c-zones_3.pdf
       retrieved: '2026-09-28'
       quote: "or/multnomah/portland/33.130/33.130.250.txt#L23"
       via: "or/multnomah/portland/33.130/33.130.250.txt#L10-L11"
     cite_default:
       cite: PCC 33.130 — Table 130-1 (33.130.100 Primary Uses), 33.130.200 Lot Size, Table 130-2 (Summary of Development Standards in Commercial/Mixed Use Zones), 33.130.215 Setbacks, 33.130.220 Building Coverage, 33.130.225 Landscaped Areas, 33.130.250 General Requirements for Small Housing Types
-      url: https://www.portland.gov/sites/default/files/code/130-c-zones_2.pdf
+      url: https://www.portland.gov/sites/default/files/code/130-c-zones_3.pdf
       retrieved: '2026-08-19'
     # Table 266-1 sends every zone but EX to Standard B, and Standard B states
     # no maximum for Household Living -- "except 1.35 per unit on sites that
@@ -12261,7 +12314,7 @@ zones:
     parking_max_per_unit:
       value: 1.35
       cite: PCC 33.266.115; Tables 266-1 and 266-2
-      url: "https://www.portland.gov/sites/default/files/code/266-parking_2.pdf"
+      url: "https://www.portland.gov/sites/default/files/code/266-parking_3.pdf"
       retrieved: 2026-08-21
       quote: "or/multnomah/portland/33.266/33.266.115.txt#L26,L38-L40,L42,L44"
       via: "or/multnomah/portland/33.130/33.130.210.txt#L64-L65"
@@ -12277,7 +12330,7 @@ zones:
     open_space_min_sqft:
       per_dwelling: 48
       cite: PCC 33.130 Table 130-2, Required Residential Outdoor Area; 33.130.228.B.1
-      url: https://www.portland.gov/sites/default/files/code/130-c-zones_2.pdf
+      url: https://www.portland.gov/sites/default/files/code/130-c-zones_3.pdf
       retrieved: '2026-08-27'
       quote: "or/multnomah/portland/33.130.txt#L587,L632-L633,L1192-L1197"
       variants:
@@ -12589,7 +12642,7 @@ zones:
     entrance_faces_street:
       value: required
       cite: "Portland PCC 33.130.250 Main Entrances: facing the street, at up to 45 degrees, or opening onto a porch (FOLLOWUPS 153; the pod's doors stay on its 80 ft face and it takes none of the alternatives, rulings.yaml 2026-11-08-no-porch-end-door)"
-      url: https://www.portland.gov/sites/default/files/code/130-c-zones_2.pdf
+      url: https://www.portland.gov/sites/default/files/code/130-c-zones_3.pdf
       retrieved: '2026-09-28'
       quote: "or/multnomah/portland/33.130/33.130.250.txt#L11-L14,L17-L32"
       via: "or/multnomah/portland/33.130/33.130.250.txt#L10-L11"
@@ -12606,13 +12659,13 @@ zones:
     entrance_angle_max_deg:
       value: 45
       cite: "Portland PCC 33.130.250 Main Entrances: \"(2) Be at an angle of up to 45 degrees from the street; or\" -- the angle the main entrance may stand off the street (rel4 move-read finding 2)"
-      url: https://www.portland.gov/sites/default/files/code/130-c-zones_2.pdf
+      url: https://www.portland.gov/sites/default/files/code/130-c-zones_3.pdf
       retrieved: '2026-09-28'
       quote: "or/multnomah/portland/33.130/33.130.250.txt#L23"
       via: "or/multnomah/portland/33.130/33.130.250.txt#L10-L11"
     cite_default:
       cite: PCC 33.130 — Table 130-1 (33.130.100 Primary Uses), 33.130.200 Lot Size, Table 130-2 (Summary of Development Standards in Commercial/Mixed Use Zones), 33.130.215 Setbacks, 33.130.220 Building Coverage, 33.130.225 Landscaped Areas, 33.130.250 General Requirements for Small Housing Types
-      url: https://www.portland.gov/sites/default/files/code/130-c-zones_2.pdf
+      url: https://www.portland.gov/sites/default/files/code/130-c-zones_3.pdf
       retrieved: '2026-08-19'
     # Table 266-1 sends every zone but EX to Standard B, and Standard B states
     # no maximum for Household Living -- "except 1.35 per unit on sites that
@@ -12628,7 +12681,7 @@ zones:
     parking_max_per_unit:
       value: 1.35
       cite: PCC 33.266.115; Tables 266-1 and 266-2
-      url: "https://www.portland.gov/sites/default/files/code/266-parking_2.pdf"
+      url: "https://www.portland.gov/sites/default/files/code/266-parking_3.pdf"
       retrieved: 2026-08-21
       quote: "or/multnomah/portland/33.266/33.266.115.txt#L26,L38-L40,L42,L44"
       via: "or/multnomah/portland/33.130/33.130.210.txt#L64-L65"
@@ -12645,7 +12698,7 @@ zones:
     open_space_min_sqft:
       exempt: true
       cite: PCC 33.130 Table 130-2, Required Residential Outdoor Area, CX column
-      url: https://www.portland.gov/sites/default/files/code/130-c-zones_2.pdf
+      url: https://www.portland.gov/sites/default/files/code/130-c-zones_3.pdf
       retrieved: '2026-08-27'
       quote: "or/multnomah/portland/33.130/33.130.210.txt#L65,L109-L110"
     quadplex_allowed:
@@ -12918,24 +12971,24 @@ zones:
   EX:
     # Lane state-gaps 2026-12-08 (FOLLOWUPS 249, finding 3).
     # Not "Zoned for Residential Use" (660-046-0020, or/660/660-046-0020.txt#L118):
-    # or/multnomah/portland/33.140.txt#L89 "This zone implements the Central Employment map designation of the Comprehensive Plan.". 660-046-0010(2)(a): state relief stops here.
+    # or/multnomah/portland/33.140.txt#L90 "This zone implements the Central Employment map designation of the Comprehensive Plan.". 660-046-0010(2)(a): state relief stops here.
     residential_use: false
     entrance_faces_street:
       value: required
       cite: "Portland PCC 33.140.265 Main Entrances: facing the street, at up to 45 degrees, or opening onto a porch (FOLLOWUPS 153; the pod's doors stay on its 80 ft face and it takes none of the alternatives, rulings.yaml 2026-11-08-no-porch-end-door)"
-      url: https://www.portland.gov/sites/default/files/code/140-ind-zones_2.pdf
+      url: https://www.portland.gov/sites/default/files/code/140-ind-zones_1.pdf
       retrieved: '2026-09-28'
-      quote: "or/multnomah/portland/33.140/33.140.265.txt#L17-L37"
+      quote: "or/multnomah/portland/33.140/33.140.265.txt#L19-L37"
     entrance_angle_max_deg:
       value: 45
       cite: "Portland PCC 33.140.265 Main Entrances: \"(2) Be at an angle of up to 45 degrees from the street; or\" -- the angle the main entrance may stand off the street (rel4 move-read finding 2)"
-      url: https://www.portland.gov/sites/default/files/code/140-ind-zones_2.pdf
+      url: https://www.portland.gov/sites/default/files/code/140-ind-zones_1.pdf
       retrieved: '2026-09-28'
       quote: "or/multnomah/portland/33.140/33.140.265.txt#L29"
-      via: "or/multnomah/portland/33.140/33.140.265.txt#L16-L17"
+      via: "or/multnomah/portland/33.140/33.140.265.txt#L18-L19"
     cite_default:
       cite: PCC 33.140 — Table 140-1 (33.140.100 Primary Uses), 33.140.100.B.1 and .B.2, 33.140.200 Lot Size, Table 140-2 (Development Standards), Table 140-3 (Minimum Building Setbacks From Residential Zone Lot Lines)
-      url: https://www.portland.gov/sites/default/files/code/140-ind-zones_2.pdf
+      url: https://www.portland.gov/sites/default/files/code/140-ind-zones_1.pdf
       retrieved: '2026-08-19'
     # EX is the one zone Table 266-1 sends to Standard A, and Standard A's
     # Household Living cell reads "1 per 2 units" -- two stalls for the pod,
@@ -12951,7 +13004,7 @@ zones:
       # so the citation check reads the figure a reader will find.
       per_units: 2
       cite: PCC 33.266.115; Tables 266-1 and 266-2
-      url: "https://www.portland.gov/sites/default/files/code/266-parking_2.pdf"
+      url: "https://www.portland.gov/sites/default/files/code/266-parking_3.pdf"
       retrieved: 2026-08-21
       quote: "or/multnomah/portland/33.266/33.266.115.txt#L28,L38-L40,L42,L44"
     quadplex_allowed:
@@ -12959,7 +13012,7 @@ zones:
       # limitation, in a chapter whose other five zones either bar it or
       # send it to a conditional use. EX is Central Employment.
       value: true
-      quote: "or/multnomah/portland/33.140/33.140.100.txt#L99,L101"
+      quote: "or/multnomah/portland/33.140/33.140.100.txt#L98,L100"
       qualified_by:
         fact: pdx_plan_district_unmeasured
         cite: PCC 33.521.220.C, 33.521.290.C, 33.536.210.B, 33.536.240.C, 33.536.280.C.2, 33.536.300.C, 33.538.220.B, 33.538.230, 33.538.250, 33.545.100.C, 33.550.220, 33.561.270, 33.561.300, 33.563.220, 33.595.100.B.1, 33.595.210.C, 33.595.250.C, 33.595.270.B, 33.510.200.C.3, 33.510.210.B, 33.515.210, 33.515.230, 33.515.262, 33.526.220.B, 33.526.340.C, 33.532.220, 33.532.230.C, 33.532.245, 33.555.230, 33.562.100.B, 33.562.210, 33.562.220.B, 33.562.240.E and F, 33.567.040, 33.575.110, 33.580.110 and 33.580.130, 33.530.050, and 33.597.135.A, D.1.a, D.2.a and D.3.a (plan districts, which control over the base zone, 33.500.040) --parking and driveways kept off named streets and light rail, required building lines, minimum floor area ratios printed only on a map or above the pod's on the lots they reach, residential use prohibited in Hollywood Subdistrict A and the West Portland Employment Focus Area, a rear setback of a quarter of the site depth, Macadam's wall-plane and light rail setbacks, the Linnton Hillside lot-of-record rule, and Glendoveer's flag-lot standards (15 ft on every lot line, 25 ft height); and residential use held to 20 percent of a building in part of Northwest, heights printed only on a map below the pod's, walls set parallel to Sandy Boulevard, Powell Boulevard's 8 ft sound wall, South Auditorium's landscaped street edge and tree rule, Hayden Island's commercial height step and floor area rules, and Columbia South Shore's Airport Way setback and archaeology rule; and York's required non-residential floor area on EX sites (at least .5 sq ft per sq ft of site in Subdistricts B through F, adjustments prohibited; held on Subdistricts B, D, E and F, the EX land). Nothing measures which street the court and drive face, the building line, the lot's history, or whether a lot is a flag lot; held only on the lots drawn_areas plan_district_unmeasured traces
@@ -12999,7 +13052,7 @@ zones:
       # Standard 1's 50 percent the lenient one, and a pass needs the whole
       # facade within the maximum on every owed street.
       value: transit_or_district
-      quote: "or/multnomah/portland/33.140/33.140.215.txt#L46-L50,L68-L82,L83-L113"
+      quote: "or/multnomah/portland/33.140/33.140.215.txt#L43-L47,L64-L78,L81-L109"
       via: "or/multnomah/portland/33.140/33.140.210.txt#L28,L44-L46"
     setback_side_ft:
       # Table 140-3, the EG1/EX/IG1 row, "16 or more" band: the pod is 26 ft
@@ -13007,7 +13060,7 @@ zones:
       # side lot line of an R zoned lot, and nothing from a lot line abutting
       # an OS, C, E or I zoned lot.
       value: 10
-      quote: "or/multnomah/portland/33.140/33.140.210.txt#L62-L65"
+      quote: "or/multnomah/portland/33.140/33.140.210.txt#L63-L66"
       variants:
         - value: 0
           when: [abuts_nonresidential_zone]
@@ -13020,7 +13073,7 @@ zones:
       # alley line takes this one number -- the ruling is under CR's
       # setback_rear_ft (FOLLOWUPS 12(c)).
       value: 10
-      quote: "or/multnomah/portland/33.140/33.140.210.txt#L62-L65"
+      quote: "or/multnomah/portland/33.140/33.140.210.txt#L63-L66"
       variants:
         - value: 0
           when: [abuts_nonresidential_zone]
@@ -13035,8 +13088,8 @@ zones:
       # disapplies the table against RX, which the neighbour list already
       # puts on the relaxing side; nothing from an OS, C, E or I lot.
       value: 5
-      quote: "or/multnomah/portland/33.140/33.140.210.txt#L59-L60,L64-L65,L68"
-      via: "or/multnomah/portland/33.140/33.140.215.txt#L15-L18"
+      quote: "or/multnomah/portland/33.140/33.140.210.txt#L60-L61,L65-L66,L69"
+      via: "or/multnomah/portland/33.140/33.140.215.txt#L12-L15"
       variants:
         - value: 0
           when: [abuts_nonresidential_zone]
@@ -13115,52 +13168,52 @@ zones:
   IG1:
     cite_default:
       cite: PCC 33.140 — Table 140-1 (33.140.100 Primary Uses), 33.140.100.B.1 and .B.2, 33.140.200 Lot Size, Table 140-2 (Development Standards), Table 140-3 (Minimum Building Setbacks From Residential Zone Lot Lines)
-      url: https://www.portland.gov/sites/default/files/code/140-ind-zones_2.pdf
+      url: https://www.portland.gov/sites/default/files/code/140-ind-zones_1.pdf
       retrieved: '2026-08-19'
     quadplex_allowed:
       value: false
-      quote: "or/multnomah/portland/33.140/33.140.100.txt#L23-L26,L99,L101"
+      quote: "or/multnomah/portland/33.140/33.140.100.txt#L22-L25,L98,L100"
     notes: 'Industrial. Table 140-1 shows Household Living as "CU [2]", and regulation [2] is what settles it: Household and Group Living in houseboats and houseboat moorages are sent to Chapter 33.236, and "Household and Group Living in other structures is prohibited". A four-unit townhome is another structure, so the conditional-use column is not a door this building can walk through and no lever reopens it. The dimensional standards are not encoded: the zone is decided at the use gate and nothing downstream is ever read.'
   IG2:
     cite_default:
       cite: PCC 33.140 — Table 140-1 (33.140.100 Primary Uses), 33.140.100.B.1 and .B.2, 33.140.200 Lot Size, Table 140-2 (Development Standards), Table 140-3 (Minimum Building Setbacks From Residential Zone Lot Lines)
-      url: https://www.portland.gov/sites/default/files/code/140-ind-zones_2.pdf
+      url: https://www.portland.gov/sites/default/files/code/140-ind-zones_1.pdf
       retrieved: '2026-08-19'
     quadplex_allowed:
       value: false
-      quote: "or/multnomah/portland/33.140/33.140.100.txt#L23-L26,L99,L101"
+      quote: "or/multnomah/portland/33.140/33.140.100.txt#L22-L25,L98,L100"
     notes: 'Industrial. Table 140-1 shows Household Living as "CU [2]", and regulation [2] is what settles it: Household and Group Living in houseboats and houseboat moorages are sent to Chapter 33.236, and "Household and Group Living in other structures is prohibited". A four-unit townhome is another structure, so the conditional-use column is not a door this building can walk through and no lever reopens it. The dimensional standards are not encoded: the zone is decided at the use gate and nothing downstream is ever read.'
   IH:
     cite_default:
       cite: PCC 33.140 — Table 140-1 (33.140.100 Primary Uses), 33.140.100.B.1 and .B.2, 33.140.200 Lot Size, Table 140-2 (Development Standards), Table 140-3 (Minimum Building Setbacks From Residential Zone Lot Lines)
-      url: https://www.portland.gov/sites/default/files/code/140-ind-zones_2.pdf
+      url: https://www.portland.gov/sites/default/files/code/140-ind-zones_1.pdf
       retrieved: '2026-08-19'
     quadplex_allowed:
       value: false
-      quote: "or/multnomah/portland/33.140/33.140.100.txt#L23-L26,L99,L101"
+      quote: "or/multnomah/portland/33.140/33.140.100.txt#L22-L25,L98,L100"
     notes: 'Industrial. Table 140-1 shows Household Living as "CU [2]", and regulation [2] is what settles it: Household and Group Living in houseboats and houseboat moorages are sent to Chapter 33.236, and "Household and Group Living in other structures is prohibited". A four-unit townhome is another structure, so the conditional-use column is not a door this building can walk through and no lever reopens it. The dimensional standards are not encoded: the zone is decided at the use gate and nothing downstream is ever read.'
   EG1:
     cite_default:
       cite: PCC 33.140 — Table 140-1 (33.140.100 Primary Uses), 33.140.100.B.1 and .B.2, 33.140.200 Lot Size, Table 140-2 (Development Standards), Table 140-3 (Minimum Building Setbacks From Residential Zone Lot Lines)
-      url: https://www.portland.gov/sites/default/files/code/140-ind-zones_2.pdf
+      url: https://www.portland.gov/sites/default/files/code/140-ind-zones_1.pdf
       retrieved: '2026-08-19'
     quadplex_allowed:
       value: false
-      quote: "or/multnomah/portland/33.140.txt#L181-L196,L322,L324"
+      quote: "or/multnomah/portland/33.140.txt#L194-L204,L330,L332"
     notes: 'Employment. Table 140-1 shows Household Living as "L [1]", and regulation [1] allows it in one circumstance only -- an existing hotel or motel converted to dwelling units, all of them affordable at 60 percent of area median income under a 30-year covenant -- and then says so in the negative: "Except as specified in Subparagraph B.1.a, Household Living and Group Living use are prohibited." New construction of a pod is not that circumstance. Encoded as a settled false rather than as a conditional use, because the condition is a building that already exists and a covenant, not a review anyone could apply for.'
   EG2:
     cite_default:
       cite: PCC 33.140 — Table 140-1 (33.140.100 Primary Uses), 33.140.100.B.1 and .B.2, 33.140.200 Lot Size, Table 140-2 (Development Standards), Table 140-3 (Minimum Building Setbacks From Residential Zone Lot Lines)
-      url: https://www.portland.gov/sites/default/files/code/140-ind-zones_2.pdf
+      url: https://www.portland.gov/sites/default/files/code/140-ind-zones_1.pdf
       retrieved: '2026-08-19'
     quadplex_allowed:
       value: false
-      quote: "or/multnomah/portland/33.140.txt#L181-L196,L322,L324"
+      quote: "or/multnomah/portland/33.140.txt#L194-L204,L330,L332"
     notes: 'Employment. Table 140-1 shows Household Living as "L [1]", and regulation [1] allows it in one circumstance only -- an existing hotel or motel converted to dwelling units, all of them affordable at 60 percent of area median income under a 30-year covenant -- and then says so in the negative: "Except as specified in Subparagraph B.1.a, Household Living and Group Living use are prohibited." New construction of a pod is not that circumstance. Encoded as a settled false rather than as a conditional use, because the condition is a building that already exists and a covenant, not a review anyone could apply for.'
   OS:
     cite_default:
       cite: PCC 33.100 — Table 100-1 (33.100.100 Primary Uses)
-      url: https://www.portland.gov/sites/default/files/code/100-os-zone.pdf
+      url: https://www.portland.gov/sites/default/files/code/100-os-zone_0.pdf
       retrieved: '2026-08-19'
     quadplex_allowed:
       value: false
@@ -13179,7 +13232,7 @@ zones:
     # or/multnomah/portland/amended/ricap11.txt as the record of the change.
     cite_default:
       cite: PCC 33.150 -- Table 150-1 (33.150.100 Primary Uses), 33.150.200 Residential Uses in the CI1 Zone; PCC 33.266.100.B
-      url: https://www.portland.gov/sites/default/files/code/150-campus-inst-zones_0.pdf
+      url: https://www.portland.gov/sites/default/files/code/150-campus-inst-zones_1.pdf
       retrieved: '2026-11-09'
     # 33.150.200: "Household Living and Group Living uses in the CI1 zone are
     # subject to the development standards that apply in the RM1 zone."
@@ -13231,7 +13284,7 @@ zones:
     residential_use: false
     cite_default:
       cite: PCC 33.150 — Table 150-1 (33.150.100 Primary Uses), 33.150.202 Lot Size, Table 150-2 (Summary of Development Standards in Campus Institutional Zones), 33.150.215 Setbacks, 33.150.220 Building Coverage, 33.150.240 Landscaped Areas
-      url: https://www.portland.gov/sites/default/files/code/150-campus-inst-zones_0.pdf
+      url: https://www.portland.gov/sites/default/files/code/150-campus-inst-zones_1.pdf
       retrieved: '2026-08-19'
     quadplex_allowed:
       value: true
@@ -13390,7 +13443,7 @@ zones:
     residential_use: false
     cite_default:
       cite: PCC 33.150 — Table 150-1 (33.150.100 Primary Uses), 33.150.202 Lot Size, Table 150-2 (Summary of Development Standards in Campus Institutional Zones), 33.150.215 Setbacks, 33.150.220 Building Coverage, 33.150.240 Landscaped Areas
-      url: https://www.portland.gov/sites/default/files/code/150-campus-inst-zones_0.pdf
+      url: https://www.portland.gov/sites/default/files/code/150-campus-inst-zones_1.pdf
       retrieved: '2026-08-19'
     quadplex_allowed:
       value: true
@@ -14251,7 +14304,7 @@ private_drives:
   # street the doors face (rulings 2026-11-28-private-drive-is-the-street-for-doors).
   # A flag lot is exempt from the entrance rule and keeps the drive.
   doors: false
-  quote: "or/multnomah/portland/33.910/33.910.030.txt#L846-L850"
+  quote: "or/multnomah/portland/33.910/33.910.030.txt#L835-L839"
   says: "or it may be privately owned"
   cite: "PCC 33.910 (Right-of-Way; Street Types: Street; Tract)"
   note: >-
@@ -14269,7 +14322,7 @@ private_drives:
 # Sunset Highway or one of their ramps.
 freeways:
   street: false
-  quote: "or/multnomah/portland/33.910/33.910.030.txt#L1011"
+  quote: "or/multnomah/portland/33.910/33.910.030.txt#L999"
   says: "street does not include alleys, rail rights-of-way that do not also allow for motor vehicle access, or the interstate freeways and the Sunset Highway including their ramps"
   cite: "PCC 33.910.030 (Street Types: Street)"
   note: >-
@@ -14294,7 +14347,7 @@ freeways:
     to "freeway/highway" ramp), and a line with a freeway on the same rays stay
     screened both ways (s4 ``limited``).
   connectors_street: true
-  connectors_quote: "or/multnomah/portland/33.910/33.910.030.txt#L1010"
+  connectors_quote: "or/multnomah/portland/33.910/33.910.030.txt#L998"
   connectors_says: "Street. A right-of-way that is intended for motor vehicle, pedestrian or bicycle travel"
 
 # Clear-vision areas at corners and drives (FOLLOWUPS 161; flats/geom/sight_triangle.py).

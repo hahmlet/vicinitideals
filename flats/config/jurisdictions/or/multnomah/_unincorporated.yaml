@@ -68,11 +68,15 @@ readings:
       RE-RULED (2026-12-04, new-cards): 33.110.275 fences: fences up to 3-1/2 ft high may stand in
       the required front setback. This is a fence height, not the depth of the building setback,
       so the setback_front_ft guess is a false match. A fence is not part of the pod. The earlier
-      not_here ruling stands. 33.110.txt#L1907-L1910 Earlier (missed/not_here): Fences, the same
+      not_here ruling stands. 33.110.txt#L1904-L1907 Earlier (missed/not_here): Fences, the same
       section of Title 33 as it stands in this layer's own copy. The figures are fence heights
       allowed inside a required building setback; the setback depth itself is set by the zone's
-      table and is untouched here. A fence is not part of what this screen places.
-    fingerprint: 5c7630d5ce3de23a
+      table and is untouched here. A fence is not part of what this screen places. [2026-12-23,
+      Portland's 12/11/26 edition (Ord. 192250) moved page breaks, so lines moved between cards;
+      no word of them changed and each earlier ruling stands. Ten more fence-height lines
+      (L1914-L1933) came over from the chapter card, which had read them as fences the pod does
+      not place. A line number above given without a file path is the 11/1/26 edition's.]
+    fingerprint: 86d4589084b3961d
   "33.110.txt#33.110.280":
     queue: nofield
     outcome: other_building
@@ -81,11 +85,15 @@ readings:
       are exceptions: walls under four feet high, and sites sloping up from the street at 50
       percent or more. They exempt retaining walls from the stepping and landscaping rule. A
       retaining wall is not part of what the screen places. The earlier not_here (now
-      other_building) holds. 33.110.txt#L1955-L1965 Earlier (missed/not_here): Street-facing
+      other_building) holds. 33.110.txt#L1952-L1962 Earlier (missed/not_here): Street-facing
       retaining walls in this layer's copy of Title 33: four feet high, three feet from one
       another. A wall height and a wall-to-wall separation, neither of which is the building
-      height this card matched them against, and neither of which this screen places.
-    fingerprint: 5f77eefd9712d1ec
+      height this card matched them against, and neither of which this screen places. [2026-12-23,
+      Portland's 12/11/26 edition (Ord. 192250) moved page breaks, so lines moved between cards;
+      no word of them changed and each earlier ruling stands. L1973-L1976, the retaining wall
+      heights and spacing, came over from the chapter card, which had read them as retaining
+      walls. A line number above given without a file path is the 11/1/26 edition's.]
+    fingerprint: 8b76df01ed135795
   "33.140.txt#33.140.210":
     queue: missed
     outcome: not_here
@@ -94,12 +102,15 @@ readings:
       10 ft over the limit, parapets 4 ft, rooftop equipment 16 or 10 ft set back 15 ft from roof
       edges). The earlier ruling stands: every line lets something rise above a limit, so it only
       loosens. EG2 and IG2 have no height limit anyway
-      (or/multnomah/_unincorporated/33.140.txt#L598) and refuse the use. Earlier
+      (or/multnomah/_unincorporated/33.140.txt#L613) and refuse the use. Earlier
       (missed/not_here): Height exceptions for projections in this layer's copy of Title 33. Ten
       feet for a chimney or dish, four feet for a parapet, sixteen for elevator equipment: all
       measured above the height limit and all for appurtenances a factory-built pod does not have.
-      The section relaxes a limit it does not set.
-    fingerprint: f3f7934493f5a363
+      The section relaxes a limit it does not set. [2026-12-23, Portland's 12/11/26 edition (Ord.
+      192250): the card's words are the ones ruled above; only page breaks and line numbers moved,
+      so the ruling stands. A line number above given without a file path is the 11/1/26
+      edition's.]
+    fingerprint: b496ab0f83ebd245
   "33.110.txt#33.815.040":
     queue: nofield
     outcome: other_building
@@ -108,7 +119,7 @@ readings:
       filed under 33.815.040, the nearest cross-reference. They set outdoor-activity setbacks from
       R lots (pools, ball diamonds, playgrounds) and rooftop equipment screening within 50 ft of R
       lots, all for institutional uses. A four-unit dwelling is not institutional. The earlier
-      not_here ruling's reasoning stands. 33.110.txt#L1791-L1800, #L1808-L1810 Earlier
+      not_here ruling's reasoning stands. 33.110.txt#L1788-L1797, #L1808-L1810 Earlier
       (missed/not_here): Table 110-9, "Institutional Development Standards", and the paragraphs of
       33.110.240 that feed it. Ten thousand square feet of site, a floor area ratio of 0.5, fifty
       feet of height, a setback of one foot back for every two feet of building height with a
@@ -121,8 +132,12 @@ readings:
       setbacks -- fifty feet from abutting R land for a swimming pool or a ball diamond,
       twenty-five for an unlit playground -- are on the same footing, and so is the
       three-feet-per-foot-of-height rooftop mechanical screening. A four-unit dwelling is not an
-      institution and carries no ball diamond.
-    fingerprint: 82c01009fd7e2472
+      institution and carries no ball diamond. [2026-12-23, Portland's 12/11/26 edition (Ord.
+      192250) moved page breaks, so lines moved between cards; no word of them changed and each
+      earlier ruling stands. Nine more lines of the same institutional standards (L1812-L1857,
+      Table 110-9) came over from the chapter card, which had read them as institutional. A line
+      number above given without a file path is the 11/1/26 edition's.]
+    fingerprint: a1429a6d86e33d37
   "33.140.txt#33.140":
     queue: missed
     outcome: not_here
@@ -134,7 +149,7 @@ readings:
       entrance, facade and garage standards, and the fence heights. The earlier ruling stands: the
       only zones from this chapter encoded in this layer are EG2 and IG2, both quadplex_allowed
       false ("Household and Group Living in other structures is prohibited",
-      or/multnomah/_unincorporated/33.140.txt#L195-L200), and that also covers four attached
+      or/multnomah/_unincorporated/33.140.txt#L203-L208), and that also covers four attached
       houses because Household Living is the refused category (#L324). A grep of
       _unincorporated.yaml for EX, EG1, IG1 and IH as whole words finds nothing, so no zone that
       allows housing (EX is "Y" at #L324) is encoded here. Earlier (missed/not_here): Chapter
@@ -149,8 +164,13 @@ readings:
       are not allowed to put here. The three-thousand and twelve-thousand square foot figures near
       the top are floor-area caps that decide when a retail use becomes conditional, which is a
       use test rather than a dimension. The porch and deck paragraphs at 691-718 are the same
-      chapter's projection allowances and only ever relax a setback.
-    fingerprint: 20e9a1dced68f426
+      chapter's projection allowances and only ever relax a setback. [2026-12-23, Portland's
+      12/11/26 edition (Ord. 192250) moved page breaks, so lines moved between cards; no word of
+      them changed and each earlier ruling stands. L240 (retail floor cap, from 33.140.100) and
+      L691-L694 (bay windows allowed into a setback, from 33.140.245) came over from cards that
+      had ruled them other_building and design; neither binds a building these zones refuse. A
+      line number above given without a file path is the 11/1/26 edition's.]
+    fingerprint: 9f26a5ea547b7509
   "33.100.txt#33.100.200":
     queue: missed
     outcome: not_here
@@ -185,29 +205,36 @@ readings:
       covered accessory structure rules (lines 930-961) and 33.110.250's garage rules (lines
       1098-1133). Both are limits on accessory buildings and garages. The pod is the primary
       building and has no garage (2026-09-08-pod-has-no-garage). The earlier never ruling stands.
-      33.110.txt#L914-L930, #L1111-L1113 Earlier (condition/never): Accessory structure heights in
+      33.110.txt#L910-L926, #L1111-L1113 Earlier (condition/never): Accessory structure heights in
       Portland's residential chapter as adopted for urban unincorporated Multnomah County: the
       ceilings for detached garages, sheds and similar structures, conditioned on where in the
       yard the structure sits. The pod is the primary building on the lot and carries no garage --
       a ruling already standing on this project. An accessory structure this development does not
       propose cannot lower a limit the primary building is measured against, and the primary
       building's own height ceiling is stated separately in the same chapter and is what this
-      corpus holds.
-    fingerprint: 21fc89cc318534d6
+      corpus holds. [2026-12-23, Portland's 12/11/26 edition (Ord. 192250) moved page breaks, so
+      lines moved between cards; no word of them changed and each earlier ruling stands.
+      L965-L996, detached covered accessory structures, came over from the chapter card, which had
+      read them as accessory structures. A line number above given without a file path is the
+      11/1/26 edition's.]
+    fingerprint: bb11fdc5a6c1489e
   "33.140.txt#33.140.270":
     queue: condition
     outcome: never
     note: >-
       RE-RULED (2026-12-04, new-cards): PCC 33.140.270.C.2.b allows water cisterns 6 ft or less in
       side and rear setbacks, including those abutting R zones
-      (or/multnomah/_unincorporated/33.140.txt#L1395-L1396). The earlier never ruling stands. The
+      (or/multnomah/_unincorporated/33.140.txt#L1468-L1469). The earlier never ruling stands. The
       ledger guessed max_height_ft, but this is an allowance for an accessory cistern, not the
       building's height, and the pod proposes none. Earlier (condition/never): A single line
       permitting a rainwater cistern to exceed the height limit under stated conditions. It is a
       relaxation attached to a piece of equipment, in the employment and industrial chapter, and
       it neither lowers a ceiling nor states one the pod must meet. Reading it could only let more
-      through, which is the direction that cannot produce a false green.
-    fingerprint: 459ac373258bd525
+      through, which is the direction that cannot produce a false green. [2026-12-23, Portland's
+      12/11/26 edition (Ord. 192250): the card's words are the ones ruled above; only page breaks
+      and line numbers moved, so the ruling stands. A line number above given without a file path
+      is the 11/1/26 edition's.]
+    fingerprint: 45cb04e62df68f45
   "33.110.txt#33.110.270":
     queue: condition
     outcome: never
@@ -221,7 +248,12 @@ readings:
       FOLLOWUPS 240 (2026-11-30): the card moved because the reader now sees numbers written in
       words; the new lines read: L548 (not the pod): carpool share / height-limit exemption
       detail; not a standard the pod meets or misses. The earlier reading stands for the rest.
-    fingerprint: 51b1323c9e9c5712
+      [2026-12-23, Portland's 12/11/26 edition (Ord. 192250) moved page breaks, so lines moved
+      between cards; no word of them changed and each earlier ruling stands. L568-L578, the
+      steep-lot height options, came over from the chapter card, which had read them as options
+      that only raise or trade a height. A line number above given without a file path is the
+      11/1/26 edition's.]
+    fingerprint: a1fdaa7f95f0e1cc
   "33.110.txt#33.110":
     queue: condition
     outcome: cant_tell
@@ -235,7 +267,7 @@ readings:
       flats/config/flag_lot.yaml), and RF refuses the pod. MR4 and the LR zones are county code
       outside Title 33. The small flag lot standards (L1248-L1259) cannot reach the pod: a flag
       under 3,000 sq ft cannot hold it. Reading the card whole found one standard nothing held:
-      Table 110-4's Maximum FAR for 4 or more units (33.110.txt#L428,L432), 0.7 to 1 in R20, R10
+      Table 110-4's Maximum FAR for 4 or more units (33.110.txt#L424,L428), 0.7 to 1 in R20, R10
       and R7 and 0.8 to 1 in R5, applying to all buildings on the lot with adjustments prohibited
       (L484-L488); the pod's 4,000 sq ft misses it on R7 lots under about 5,714 sq ft and R5 lots
       under 5,000 that building coverage allows. Encoded the same day as max_far in R20, R10, R7
@@ -246,8 +278,16 @@ readings:
       (2026-10-14-unchecked-design-details); L1595-L1751 cottage clusters; L1820-L1887
       institutional; L1917-L1979 fences and retaining walls. Followed 33.910.030 and 33.930.060.
       Left cant_tell only because the condition queue has no closed answer for a condition that
-      applies and is now held.
-    fingerprint: 84c1167020505bcb
+      applies and is now held. [2026-12-23, Portland's 12/11/26 edition (Ord. 192250) moved page
+      breaks, so lines moved between cards; no word of them changed and each earlier ruling
+      stands. It now also carries lines last ruled on their own cards, whose rulings stand:
+      33.110.202 (L364 the 10 percent adjustment, L378 R2.5's 1,500 sq ft), 33.110.220 extensions
+      into setbacks (L608-L632), 33.110.235 the steep-lot window exemption (L836), 33.110.250
+      garages (L1094-L1129) and 33.110.263 shared courts (L1322-L1341, still not told: no layer
+      finds a shared-court front). Fence, retaining wall, institutional and accessory lines went
+      to their own cards. No standard here is new. A line number above given without a file path
+      is the 11/1/26 edition's.]
+    fingerprint: 4c6a8059743f9c1e
   "33.266.txt#33.266.120":
     queue: nofield
     outcome: other_stage
@@ -506,15 +546,17 @@ readings:
       5,000 sq ft or more must have at least two units (R5 at 10,000, R7 at 14,000). The earlier
       note read this as a permission. It is actually a minimum-units floor, and the pod's four
       units always meet it, so it binds only a single-house proposal. The outcome changes from
-      other_stage to other_building. 33.110.txt#L411-L417 Earlier (nofield/other_stage): "5,000
+      other_stage to other_building. 33.110.txt#L407-L413 Earlier (nofield/other_stage): "5,000
       square feet or larger in total site area" -- a threshold inside 33.110.205, which governs
       when primary structures are allowed and how a site of a given size may be developed in the
       single-dwelling zones. The sentence it belongs to sets the size at which an additional
       housing type becomes available, so it is a permission rather than a requirement, and it is a
       statement about how a SITE may be divided or occupied rather than a dimension the pod must
       clear. This layer's own zone table already carries the minimum lot sizes for these zones;
-      the number here is not one of them.
-    fingerprint: 1ea25db0113cb8cc
+      the number here is not one of them. [2026-12-23, Portland's 12/11/26 edition (Ord. 192250):
+      the card's words are the ones ruled above; only page breaks and line numbers moved, so the
+      ruling stands. A line number above given without a file path is the 11/1/26 edition's.]
+    fingerprint: a234182faae4fb6a
   "33.110.txt#33.110.210":
     queue: nofield
     outcome: other_building
@@ -523,8 +565,13 @@ readings:
       county pockets -- the R20 lot-size limb, the 250-square-foot alteration exemption, and the
       affordability bonus at 60 percent of area median family income with no more than 25 percent
       of the added area in one unit. Identical to the Portland card and ruled identically: an
-      earned relaxation the conservative default declines.
-    fingerprint: e38656f9868a1ab0
+      earned relaxation the conservative default declines. [2026-12-23, Portland's 12/11/26
+      edition (Ord. 192250) moved page breaks, so lines moved between cards; no word of them
+      changed and each earlier ruling stands. The FAR relief lines (L483 which lots the maximum
+      reaches, L489 the 250 sq ft alteration, L495 and L509 the affordable bonus) came over from
+      the chapter card. The maximum itself is held as max_far (33.110.txt#L424 onward). A line
+      number above given without a file path is the 11/1/26 edition's.]
+    fingerprint: 229f8c1d9f541b22
   "33.110.txt#33.110.230":
     queue: nofield
     outcome: design
@@ -532,11 +579,13 @@ readings:
       RE-RULED (2026-12-04, new-cards): Main entrance location standards in 33.110.230. The one
       line is exemption B.4: flag lots and lots sloping 20 percent or more are exempt. It loosens
       a door-orientation rule the pod already meets (every door is on the 80 ft face). The earlier
-      design ruling stands. 33.110.txt#L775-L776, #L781-L782 Earlier (nofield/design): Main
+      design ruling stands. 33.110.txt#L772-L773, #L781-L782 Earlier (nofield/design): Main
       entrance orientation -- within 8 feet of the longest street-facing wall, with the
       20-percent-slope frontage exemption. A rule about which way a door points, identical to the
-      Portland copy and ruled identically.
-    fingerprint: 0dabe59d808fe81a
+      Portland copy and ruled identically. [2026-12-23, Portland's 12/11/26 edition (Ord. 192250):
+      the card's words are the ones ruled above; only page breaks and line numbers moved, so the
+      ruling stands. A line number above given without a file path is the 11/1/26 edition's.]
+    fingerprint: afb4af4a5e12118b
   "33.110.txt#33.110.255":
     queue: nofield
     outcome: other_building
@@ -554,7 +603,7 @@ readings:
       RE-RULED (2026-12-04, new-cards): 33.110.260 narrow-lot standards. Only the scope line is
       left: lots under 32 ft wide in R20 to R2.5. The pod is 80 ft wide and cannot stand on one,
       and these zones take the pod as a fourplex, so no 20 ft unit lot is needed. The chapter card
-      already ruled L1311 non-binding. The earlier ruling stands. 33.110.txt#L1288-L1290 Earlier
+      already ruled L1311 non-binding. The earlier ruling stands. 33.110.txt#L1284-L1286 Earlier
       (nofield/other_stage): TWO THINGS ON ONE CARD and they want different sentences. Four lines
       are Table 110-3's required outdoor area rows -- 250 square feet minimum area with a 12-by-12
       minimum dimension across most zones, 200 square feet at 10 by 10 in the tightest column --
@@ -566,8 +615,12 @@ readings:
       from a deed rather than from geometry, and one that loosens where it resolves. The card
       closes on the stage rather than on the area because the area's own gap is already recorded
       against the field, and because 33.110.260 is the section that decides which lots the rest of
-      the chapter even applies to.
-    fingerprint: 74153142c9aba882
+      the chapter even applies to. [2026-12-23, Portland's 12/11/26 edition (Ord. 192250) moved
+      page breaks, so lines moved between cards; no word of them changed and each earlier ruling
+      stands. L1307, the narrow-lot front landscaping share, came over from the chapter card; it
+      applies only to lots under 32 ft wide, where the pod cannot stand. A line number above given
+      without a file path is the 11/1/26 edition's.]
+    fingerprint: d8477f487ba40d67
   "33.110.txt#33.110.265":
     queue: nofield
     outcome: other_stage
@@ -576,20 +629,25 @@ readings:
       coverage across attached-house lots (a land-division loosening), a 25 ft height for the
       second detached unit of a detached duplex (another building), and an optional 10 percent
       lot-area adjustment, which the pod never takes since the screen assumes no variances. The
-      earlier other_stage ruling stands. 33.110.txt#L1409-L1412, #L1430-L1431, #L1442-L1445
+      earlier other_stage ruling stands. 33.110.txt#L1406-L1409, #L1430-L1431, #L1442-L1445
       Earlier (nofield/other_stage): Attached house lot dimensions within a 5 percent band of the
       base zone standard -- a LAND DIVISION rule governing the plat that creates the lots, not the
       building placed on one afterwards. This project screens existing parcels and never draws a
-      lot line. Same ruling as the Portland copy.
-    fingerprint: 00b8e2d4ae57bfa2
+      lot line. Same ruling as the Portland copy. [2026-12-23, Portland's 12/11/26 edition (Ord.
+      192250): the card's words are the ones ruled above; only page breaks and line numbers moved,
+      so the ruling stands. A line number above given without a file path is the 11/1/26
+      edition's.]
+    fingerprint: 4b0d93e07afb00b6
   "33.140.txt#33.140.055":
     queue: nofield
     outcome: other_stage
     note: >-
       Neighborhood contact in the employment and industrial zones as Portland's code reaches the
       county pockets. A procedure at a scale the pod never reaches, in zones that do not allow the
-      pod.
-    fingerprint: 43e0e1608052bcd6
+      pod. [2026-12-23, Portland's 12/11/26 edition (Ord. 192250): the card's words are the ones
+      ruled above; only page breaks and line numbers moved, so the ruling stands. A line number
+      above given without a file path is the 11/1/26 edition's.]
+    fingerprint: e0bbbeb306a43bf9
   "33.140.txt#33.140.100":
     queue: nofield
     outcome: other_building
@@ -598,36 +656,44 @@ readings:
       Sales And Service and Office uses in EG and IG1 (20,000 sq ft or site area, 3,000 sq ft
       exterior activity). The new lines are the historic-landmark and IG1 variants. The earlier
       other_building ruling stands: these are commercial use caps in zones that prohibit Household
-      Living (or/multnomah/_unincorporated/33.140.txt#L195-L200). Earlier
+      Living (or/multnomah/_unincorporated/33.140.txt#L203-L208). Earlier
       (nofield/other_building): Use rationing in the employment and industrial zones -- retail
       sales and service at 20,000 square feet or the site's own area, exterior activity areas at
       3,000 with more conditional. Floorplate caps on commercial uses inside industrial land, in
-      zones where a fourplex is not a permitted use.
-    fingerprint: ee74cfa86e239f66
+      zones where a fourplex is not a permitted use. [2026-12-23, Portland's 12/11/26 edition
+      (Ord. 192250): the card's words are the ones ruled above; only page breaks and line numbers
+      moved, so the ruling stands. A line number above given without a file path is the 11/1/26
+      edition's.]
+    fingerprint: e86c6f7a0a5bad90
   "33.140.txt#33.140.230":
     queue: nofield
     outcome: design
     note: >-
       RE-RULED (2026-12-04, new-cards): PCC 33.140.230.A, the requirement that 15 percent of each
       street-facing facade be windows, applied in the EX zone only
-      (or/multnomah/_unincorporated/33.140.txt#L938-L943). The earlier design ruling stands: it
+      (or/multnomah/_unincorporated/33.140.txt#L951-L956). The earlier design ruling stands: it
       governs glazing on an elevation, and no EX zone is encoded in this layer (whole-word grep of
       the yaml: 0 hits). Earlier (nofield/design): The 15-percent street-facing window standard in
       the employment and industrial zones. A percentage of wall that must be glass constrains an
-      elevation, not a lot, and the zone does not allow this building.
-    fingerprint: 2f6df7eb8f6186d4
+      elevation, not a lot, and the zone does not allow this building. [2026-12-23, Portland's
+      12/11/26 edition (Ord. 192250): the card's words are the ones ruled above; only page breaks
+      and line numbers moved, so the ruling stands. A line number above given without a file path
+      is the 11/1/26 edition's.]
+    fingerprint: 24fca98bd3b2eec4
   "33.140.txt#33.140.235":
     queue: nofield
     outcome: design
     note: >-
       RE-RULED (2026-12-04, new-cards): PCC 33.140.235.C, screening of rooftop mechanical
       equipment within 50 ft of an R zone, by parapet, screen, or a setback of 3 ft per foot of
-      height from roof edges (or/multnomah/_unincorporated/33.140.txt#L1004-L1011). The earlier
+      height from roof edges (or/multnomah/_unincorporated/33.140.txt#L1017-L1024). The earlier
       design ruling stands: this screens equipment on a roof and takes no ground, and the zones
       refuse the use. Earlier (nofield/design): Mechanical equipment screening within 50 feet of
       an R zone, with the 3-feet-per-foot roof-edge setback. A screen on a roof competes with
-      nothing on the ground.
-    fingerprint: 15c696fd68572100
+      nothing on the ground. [2026-12-23, Portland's 12/11/26 edition (Ord. 192250): the card's
+      words are the ones ruled above; only page breaks and line numbers moved, so the ruling
+      stands. A line number above given without a file path is the 11/1/26 edition's.]
+    fingerprint: 2fc63b9bdda3e492
   "33.140.txt#33.140.240":
     queue: nofield
     outcome: design
@@ -635,12 +701,15 @@ readings:
       RE-RULED (2026-12-04, new-cards): PCC 33.140.240.B.1.a, the pedestrian connection from a
       main entrance to the street: no more than 20 ft longer, or 120 percent of the straight-line
       distance, with a Household Living variant
-      (or/multnomah/_unincorporated/33.140.txt#L1029-L1036). The earlier design ruling stands: it
+      (or/multnomah/_unincorporated/33.140.txt#L1042-L1049). The earlier design ruling stands: it
       is a walkway routing rule in EG1/EG2/EX, which are refused or not encoded. Earlier
       (nofield/design): The pedestrian-connection ratio -- no more than 20 feet longer or 120
       percent of the straight-line distance. A rule about the route a walkway takes, measured
-      against whatever straight line the layout produces.
-    fingerprint: 55013c70d5b0967f
+      against whatever straight line the layout produces. [2026-12-23, Portland's 12/11/26 edition
+      (Ord. 192250): the card's words are the ones ruled above; only page breaks and line numbers
+      moved, so the ruling stands. A line number above given without a file path is the 11/1/26
+      edition's.]
+    fingerprint: 1fd88a9c84c848bb
   "33.140.txt#33.140.245":
     queue: nofield
     outcome: design
@@ -648,13 +717,16 @@ readings:
       RE-RULED (2026-12-04, new-cards): These lines are not 33.140.245 (exterior display). They
       are 33.140.215.B.4, features allowed to project into required setbacks: up to 20 percent of
       setback depth, with bays up to 12 ft long, no more than 30 percent of the facade and 30
-      percent glazed (or/multnomah/_unincorporated/33.140.txt#L662-L676). The earlier ruling
+      percent glazed (or/multnomah/_unincorporated/33.140.txt#L676-L695). The earlier ruling
       stands: it is a permission into a setback, so it only loosens, and the bay details are
       design. Earlier (nofield/design): Projections into required setbacks -- eaves and bays up to
       20 percent of the setback depth, each bay up to 12 feet, all bays no more than 30 percent of
       the facade, 30 percent of the bay's street-facing area glazed. Every limb is a permission to
-      put something into a setback otherwise required to be clear, which loosens.
-    fingerprint: 037dbf77e7bbded8
+      put something into a setback otherwise required to be clear, which loosens. [2026-12-23,
+      Portland's 12/11/26 edition (Ord. 192250): the card's words are the ones ruled above; only
+      page breaks and line numbers moved, so the ruling stands. A line number above given without
+      a file path is the 11/1/26 edition's.]
+    fingerprint: 2fc67c3785bc2a45
   "33.140.txt#33.140.265":
     queue: nofield
     outcome: other_building
@@ -662,33 +734,44 @@ readings:
       RE-RULED (2026-12-04, new-cards): These lines are 33.140.242.C, Transit Street Main Entrance
       (within 25 ft of the transit street, at up to 45 degrees), not 33.140.265. The section
       applies to nonresidential tenant spaces in EX and EG1. It sends fourplexes and houses to
-      33.140.265.D instead (or/multnomah/_unincorporated/33.140.txt#L1094-L1101). The earlier
+      33.140.265.D instead (or/multnomah/_unincorporated/33.140.txt#L1106-L1113). The earlier
       ruling (design) stands in effect, refined to other_building: the pod is never subject to it.
       Earlier (nofield/design): Transit-street entrance orientation in the employment and
       industrial zones -- within 25 feet, or at up to 45 degrees. A door rule, gated on a
-      transit-street site fact nothing measures, in zones the pod is not built in.
-    fingerprint: 55c59dc7711ced2c
+      transit-street site fact nothing measures, in zones the pod is not built in. [2026-12-23,
+      Portland's 12/11/26 edition (Ord. 192250) moved page breaks, so lines moved between cards;
+      no word of them changed and each earlier ruling stands. L1340-L1354, the main entrance and
+      porch rules for houses and fourplexes in 33.140.265.D, came over from the chapter card. The
+      zones of this chapter held here (EG2, IG2) refuse the pod. A line number above given without
+      a file path is the 11/1/26 edition's.]
+    fingerprint: 084e0e19df87fe3c
   "33.140.txt#33.285":
     queue: nofield
     outcome: other_building
     note: >-
       RE-RULED (2026-12-04, new-cards): PCC 33.140.100.B.10.b, Daycare and Community Service up to
       3,000 sq ft of net building area allowed in I zones, and B.12, public safety facilities over
-      3,000 sq ft conditional (or/multnomah/_unincorporated/33.140.txt#L389-L398). The new line
+      3,000 sq ft conditional (or/multnomah/_unincorporated/33.140.txt#L397-L406). The new line
       L398 is the Basic Utilities cap. The earlier other_building ruling stands: these are
       institutional use thresholds, not a dwelling. Earlier (nofield/other_building): Daycare and
       other Community Service uses up to 3,000 square feet allowed, larger ones conditional, on a
       card headed 33.285 because the sentence cross-references the conditional-use chapter. A
-      daycare is not a fourplex.
-    fingerprint: 36479caf671b6479
+      daycare is not a fourplex. [2026-12-23, Portland's 12/11/26 edition (Ord. 192250): the
+      card's words are the ones ruled above; only page breaks and line numbers moved, so the
+      ruling stands. A line number above given without a file path is the 11/1/26 edition's.]
+    fingerprint: 8dce297bf814ffbe
   "33.110.txt#33.110.245":
     queue: nofield
     outcome: other_building
     note: >-
       FOLLOWUPS 240 (2026-11-30), the word-number lines (blindspots-3 taught the reader numbers
       written in words). L890 (not the pod): carpool share / height-limit exemption detail; not a
-      standard the pod meets or misses.
-    fingerprint: 1e53182878140293
+      standard the pod meets or misses. [2026-12-23, Portland's 12/11/26 edition (Ord. 192250)
+      moved page breaks, so lines moved between cards; no word of them changed and each earlier
+      ruling stands. L1255, the design rule for accessory structures over 15 ft, came over from
+      the chapter card, which had read it as an accessory structure rule. A line number above
+      given without a file path is the 11/1/26 edition's.]
+    fingerprint: a332460aecb21330
   "39.6570.txt#39.6570":
     queue: condition
     outcome: never
@@ -904,7 +987,7 @@ readings:
     outcome: other_stage
     note: >-
       RE-RULED (2026-12-04, oldcards-mult), after the encode: the 36 ft Table 110-3 width
-      (33.110.txt#L376) is now held as min_lot_width_ft 36 on R20, R10, R7 and R5 with
+      (33.110.txt#L372) is now held as min_lot_width_ft 36 on R20, R10, R7 and R5 with
       lot_of_record_relief lot_width and condition adjoining_ownership (C.1, C.3, C.4.b,
       #L340-L367), Portland's twin (oldcards-pdx 74489aa58), so a narrower lot is YELLOW on
       MEASURE-LOT-OF-RECORD. Left: L368, the 10 percent adjustment to 2032 (an adjustment,
@@ -914,7 +997,7 @@ readings:
       area half is held (R5 3000, R7 4200, R10 6000, R20 12000 = Table 610-2); the 36 ft width is
       not held, and its reliefs (lot made after 1979, no same-owner neighbour, or no env/flood/25%
       slope) need facts the screen lacks. Rare but real on narrow-fronted lots
-      (_unincorporated/33.110.txt#L340-L379).
+      (_unincorporated/33.110.txt#L336-L375).
     fingerprint: daa125a82fe4cf78
   "33.110.txt#33.110.220":
     queue: condition
@@ -923,7 +1006,7 @@ readings:
       oldcards-mult (2026-12-04): PCC 33.110.220.C, extensions into required setbacks (chimneys,
       bays, eaves, low decks, planters, cisterns). Every line lets a feature into a setback; none
       adds depth, and the flat-roofed pod has no bays or eaves. Same reading as Portland's
-      33.110.220 card (portland.yaml#L1774) (_unincorporated/33.110.txt#L609-L638).
+      33.110.220 card (portland.yaml#L1774) (_unincorporated/33.110.txt#L606-L635).
     fingerprint: 1251832f86163362
   "33.110.txt#33.110.235":
     queue: nofield
@@ -932,7 +1015,7 @@ readings:
       oldcards-mult (2026-12-04): PCC 33.110.235 street-facing facades: 15 percent windows/doors
       and no exterior stairs on street facades. The line is the exemption for flag lots and 20
       percent slopes, a relief from a window standard the pod can meet with its door-face glazing
-      (_unincorporated/33.110.txt#L831-L849).
+      (_unincorporated/33.110.txt#L828-L846).
     fingerprint: b18b8fab3ad3f2b1
   "33.110.txt#33.110.263":
     queue: condition
@@ -942,7 +1025,7 @@ readings:
       All 15 card lines loosen or regulate garages/accessory structures. But C.1, off the card,
       limits a shared-court lot to house, attached house or duplex (excludes the fourplex path);
       nothing in the layer detects a shared-court front (grep "shared court" in yaml: none)
-      (_unincorporated/33.110.txt#L1326-L1337).
+      (_unincorporated/33.110.txt#L1322-L1333).
     fingerprint: a2cb672255522ce3
   "33.266.txt#33.266.210":
     queue: nofield
@@ -1738,8 +1821,12 @@ readings:
       stage). L1883-L1886 let towers and rooftop equipment exceed the height limit, in the
       institutional table. Only loosens; not taken.
       (flats/provenance/docs/or/multnomah/_unincorporated/33.110.txt#L1884 "may extend up to 16
-      feet above the height limit")
-    fingerprint: e0ca40c45bde2746
+      feet above the height limit") [2026-12-23, Portland's 12/11/26 edition (Ord. 192250) moved
+      page breaks, so lines moved between cards; no word of them changed and each earlier ruling
+      stands. L839, the 15 percent window share on street-facing facades, came over from the
+      33.110.235 card, ruled there as a glazing design detail the door face can meet. A line
+      number above given without a file path is the 11/1/26 edition's.]
+    fingerprint: 4bbd69dc5e42087f
   "33.110.txt#33.110.235~prose":
     queue: nofield
     outcome: design
@@ -1758,8 +1845,10 @@ readings:
       agreed): Sets where the street-facing retaining wall rules apply (the first 10 ft).
       Retaining walls are not part of what the screen places.
       (flats/provenance/docs/or/multnomah/_unincorporated/33.110.txt#L1958 "the regulations apply
-      to the first 10 feet from the line")
-    fingerprint: 11dc0bb0a68b56cf
+      to the first 10 feet from the line") [2026-12-23, Portland's 12/11/26 edition (Ord. 192250):
+      the card's words are the ones ruled above; only page breaks and line numbers moved, so the
+      ruling stands. A line number above given without a file path is the 11/1/26 edition's.]
+    fingerprint: 1002bfc3186f03ca
   "33.140.txt#33.140~prose":
     queue: nofield
     outcome: other_building
@@ -1768,8 +1857,11 @@ readings:
       EX zone and 33.140 facades. Of this chapter's zones only EG2 and IG2 are encoded in this
       layer, and both refuse the pod. Also a glazing design detail.
       (flats/provenance/docs/or/multnomah/_unincorporated/33.140.txt#L968-L969 "In the EX zone,
-      all exterior walls on the ground level that are 20 feet or closer")
-    fingerprint: c58dc0f1d49862da
+      all exterior walls on the ground level that are 20 feet or closer") [2026-12-23, Portland's
+      12/11/26 edition (Ord. 192250): the card's words are the ones ruled above; only page breaks
+      and line numbers moved, so the ruling stands. A line number above given without a file path
+      is the 11/1/26 edition's.]
+    fingerprint: 49ca63064c0a4db6
   "33.266.txt#33.266~prose":
     queue: nofield
     outcome: other_building
@@ -2126,6 +2218,17 @@ readings:
       (flats/provenance/docs/or/multnomah/_unincorporated/dcm.cross-sections.txt#L42-L43 "will
       have a 6 meter landing of no more than 3%")
     fingerprint: 3925d8de4ed24b19
+  "33.140.txt#33.140.275":
+    queue: nofield
+    outcome: other_building
+    note: >-
+      New card, 2026-12-23 (Portland's 12/11/26 edition, Ord. 192250, moved a page break; the
+      words are not new). 33.140.275 fences in the E and I zones: fences 3-1/2 ft to 8 ft high
+      allowed in street and other setbacks by zone
+      (or/multnomah/_unincorporated/33.140.txt#L1504-L1515). Each line lets a fence into a
+      setback; none sets how deep the setback is. The pod puts up no fence. The chapter card had
+      read the same lines the same way.
+    fingerprint: 9df050cbdd54b4ac
 words:
   "alteration @ 39.5005.txt#l4":
     queue: local
@@ -2313,7 +2416,7 @@ definitions:
     # test too, because definitions belong to the layer (FOLLOWUPS 222
     # mult-uninc item 3). Checked 2026-12-05 (cov-mult) against Portland's
     # (portland.yaml corner_lot: intersecting_frontages, a curve of 120
-    # degrees or less counting as two streets; 33.910.030.txt#L496-L502):
+    # degrees or less counting as two streets; 33.910.030.txt#L494-L498):
     # two street frontages meeting at under 135 degrees intersect, so every
     # lot this test calls a corner Portland calls one too, and where this
     # test would say no it says unknown (`incomplete` above). So a pocket
@@ -2695,38 +2798,38 @@ crossrefs:
     note: >-
       Neighborhood contact steps, required only when development adds 10,000 to 25,000 square feet
       (contact I) or more than 25,000 square feet (contact II) of net building area, and to be
-      completed before a building permit application (33.110.txt#L95-L114; 33.140.txt#L132-L160).
+      completed before a building permit application (33.110.txt#L96-L114; 33.140.txt#L128-L172).
       A notice-and-meeting step with no standard in it: no distance, width or area on the lot.
   "33.258":
     outcome: other_path
     note: >-
       Nonconforming Situations: "categories listed as prohibited may be subject to the regulations
       of Chapter 33.258" and the 33.110.290 / 33.140 nonconforming-development pointers
-      (33.100.txt#L175, L241; 33.110.txt#L210, L1992; 33.140.txt#L436, L1462). It governs an
+      (33.100.txt#L175, L241; 33.110.txt#L210, L1989; 33.140.txt#L451, L1531). It governs an
       existing use or structure that no longer conforms. The pod is new development of a permitted
       use.
   "33.279":
     outcome: other_building
     note: >-
       Recreational Fields for Organized Sports, cited from the Parks and Open Areas / Schools use
-      rows and the institutional standards (33.100.txt#L135, L199, L206; 33.110.txt#L175, L1766,
-      L1802, L1893). Not a dwelling.
+      rows and the institutional standards (33.100.txt#L135, L199, L206; 33.110.txt#L175, L1763,
+      1799, 1890). Not a dwelling.
   "33.274":
     outcome: other_building
     note: >-
       Radio Frequency Transmission Facilities, cited from the Basic Utilities rows of the use
-      tables (33.100.txt#L139; 33.110.txt#L200; 33.140.txt#L394-L407). Not a dwelling.
+      tables (33.100.txt#L139; 33.110.txt#L200; 33.140.txt#L402-L415). Not a dwelling.
   "32":
     outcome: other_building
     note: >-
       Title 32, Signs: "Signs ... See Title 32, Signs and Related Regulations" and "The sign
-      regulations are stated in Title 32" (33.110.txt#L1875, L2006; 33.100.txt#L243;
-      33.140.txt#L1470). The pod places no sign.
+      regulations are stated in Title 32" (33.110.txt#L1872, L2002; 33.100.txt#L243;
+      33.140.txt#L1539). The pod places no sign.
   "33.920":
     outcome: read
     note: >-
       Descriptions of the Use Categories, "The use categories are described in Chapter 33.920"
-      (33.100.txt#L102; 33.110.txt#L273; 33.140.txt#L347, L381). Held in the Portland layer
+      (33.100.txt#L102; 33.110.txt#L273; 33.140.txt#L355, L389). Held in the Portland layer
       (flats/provenance/docs/or/multnomah/portland/33.920.txt#L144-L150, 33.920.110 Household
       Living: "the residential occupancy of a dwelling unit"). It sorts uses into categories; the
       pod is Household Living, and the housing-type table this layer reads (33.110.200) is what
@@ -2734,8 +2837,8 @@ crossrefs:
   "33.930":
     outcome: read
     note: >-
-      Measurements, "stated in Chapter 33.930, Measurements" (33.110.txt#L573, L653, L662;
-      33.140.txt#L659). Held and read in the Portland layer
+      Measurements, "stated in Chapter 33.930, Measurements" (33.110.txt#L570, L650, L659;
+      33.140.txt#L673). Held and read in the Portland layer
       (flats/provenance/docs/or/multnomah/portland/33.930.txt, fetched whole; see the 33.930
       readings in or/multnomah/portland.yaml). It says how setbacks, heights and lot widths are
       measured, the same text Portland's layer already reads; this layer's pockets are
@@ -2744,7 +2847,7 @@ crossrefs:
     outcome: read
     note: >-
       Measuring Lot Widths, cited for cottage cluster lot width ("See 33.930.100",
-      33.110.txt#L1603). Held: flats/provenance/docs/or/multnomah/portland/33.930.txt#L350-L360
+      33.110.txt#L1600). Held: flats/provenance/docs/or/multnomah/portland/33.930.txt#L350-L360
       (a rectangle on the front setback line, as wide as the zone minimum, 40 ft deep or to the
       rear line). The citing sentence is the cottage-cluster row, not the pod's; the measuring
       rule is the 33.930 ruling above.
@@ -2752,29 +2855,29 @@ crossrefs:
     outcome: other_building
     note: >-
       Title 24, Building Regulations, cited only for barbed wire on fences (33.100.txt#L227;
-      33.110.txt#L1948; 33.140.txt#L1451). A fence material, not ground.
+      33.110.txt#L1945; 33.140.txt#L1520). A fence material, not ground.
   "26":
     outcome: other_building
     note: >-
       Title 26, Electrical Regulations, cited only for electrified fences (33.100.txt#L226;
-      33.110.txt#L1947; 33.140.txt#L1450).
+      33.110.txt#L1944; 33.140.txt#L1519).
   "33.237":
     outcome: other_building
     note: >-
       Food Production and Distribution, cited from the Agriculture / Community Service rows of the
-      use tables (33.100.txt#L164; 33.110.txt#L183-L196; 33.140.txt#L414). Not a dwelling.
+      use tables (33.100.txt#L164; 33.110.txt#L183-L196; 33.140.txt#L422). Not a dwelling.
   "33.270":
     outcome: other_path
     note: >-
       Planned Developments, the same rows and the same ruling as the Portland layer: "Attached
       Duplex -- Only in Planned Developments, See Chapter 33.270" and "Multi-dwelling Development --
-      Only in Planned Developments" in Table 110-2 (33.110.txt#L325-L326), and the 33.110.265 H
+      Only in Planned Developments" in Table 110-2 (33.110.txt#L321-L322), and the 33.110.265 H
       pointer (L1754). Neither row is the pod's; the fourplex row of the same table is the one read.
   "33.445":
     outcome: other_path
     note: >-
       Historic Resource Overlay, cited only for demolition: "Demolition of historic resources is
-      regulated by Chapter 33.445" (33.100.txt#L237; 33.110.txt#L1987; 33.140.txt#L1457). Held in
+      regulated by Chapter 33.445" (33.100.txt#L237; 33.110.txt#L1984; 33.140.txt#L1526). Held in
       the Portland layer (flats/provenance/docs/or/multnomah/portland/33.445.txt). Demolition
       review of a listed resource is a different branch from placing the pod on a lot.
   "33.815":
@@ -2782,7 +2885,7 @@ crossrefs:
     note: >-
       Conditional Uses: "Most Community Service uses are regulated by Chapter 33.815" and "The
       conditional use review process and approval criteria are stated in Chapter 33.815"
-      (33.100.txt#L173; 33.110.txt#L161, L207-L208; 33.140.txt#L434). A review reached only from a
+      (33.100.txt#L173; 33.110.txt#L161, L207-L208; 33.140.txt#L449). A review reached only from a
       use-table "CU" cell; the pod's permission is the Household Living / housing-type rows this
       layer reads, and wherever those say otherwise the zone block already holds the answer.
   "33.815.040":
@@ -2790,55 +2893,56 @@ crossrefs:
     note: >-
       Exemption from the maximum transit street setback for development "not subject to
       conditional use review under Section 33.815.040", inside 33.110.270 Institutional Development
-      Standards (33.110.txt#L1756, L1792). Institutional uses only.
+      Standards (33.110.txt#L1753, L1789). Institutional uses only.
   "33.120.220":
     outcome: other_building
     note: >-
       "Buildings on a transit street or in a Pedestrian District must meet the provisions of
-      33.120.220.C" (33.110.txt#L1779-L1781), inside 33.110.270 Institutional Development Standards
+      33.120.220.C" (33.110.txt#L1776-L1778), inside 33.110.270 Institutional Development Standards
       (heading at L1756). Institutional uses only.
   "33.120.255":
     outcome: other_building
     note: >-
-      Pedestrian Standards, cited at 33.110.txt#L1850 inside 33.110.270 Institutional Development
+      Pedestrian Standards, cited at 33.110.txt#L1847 inside 33.110.270 Institutional Development
       Standards (heading at L1756). Institutional uses only.
   "33.120.280":
     outcome: other_building
     note: >-
-      Detached accessory structures on residential sites in the I zones (33.140.txt#L699-L700,
-      L1381). The pod is the primary building.
+      Detached accessory structures on residential sites in the I zones (33.140.txt#L713-L714,
+      1449). The pod is the primary building.
   "33.245.040":
     outcome: narrows_only
     note: >-
-      Inclusionary housing, cited only as the price of a bonus floor area ratio (33.140.txt#L467-
-      L479). Same ruling as the Portland layer: binds at 20 or more units; for four it only buys
+      Inclusionary housing, cited only as the price of a bonus floor area ratio (33.140.txt#L482-
+      L494). Same ruling as the Portland layer: binds at 20 or more units; for four it only buys
       floor area, and this screen never grades against a bonus.
   "33.245.050":
     outcome: narrows_only
     note: >-
-      The other half of the same bonus sentence (33.140.txt#L475). Ruled with 33.245.040.
+      The other half of the same bonus sentence (33.140.txt#L490). Ruled with 33.245.040.
   "33.299":
     outcome: other_building
     note: >-
-      Wind Turbines (33.110.txt#L552, L1018; 33.140.txt#L574). Same ruling as the Portland layer.
+      Wind Turbines (33.110.txt#L549, L1014; 33.140.txt#L589). Same ruling as the Portland layer.
   "33.677.300":
     outcome: other_path
     note: >-
       Property line adjustments: footnote [2] to Table 110-3, "In the R5 zone, the minimum size
       requirements for adjusted lots and lot remnants approved through a property line adjustment
-      under 33.677.300.A.4. or 33.677.300.C. are 36 ft. wide and 1,600 sq. ft." (33.110.txt#L395-
-      L397). The figures are printed in the citing footnote; 33.677 is the procedure that makes
+      under 33.677.300.A.4. or 33.677.300.C. are 36 ft. wide and 1,600 sq. ft." (33.110.txt#L391-
+      L393). The figures are printed in the citing footnote; 33.677 is the procedure that makes
       such a lot. The screen takes the lot as it stands.
   "30":
     outcome: other_path
     note: >-
       Title 30, Affordable Housing, cited for the affordability level that earns a bonus option
-      (33.110.txt#L500, L1513). A bonus this screen never grades against.
-  "16.60":
+      (33.110.txt#L496, L1510). A bonus this screen never grades against.
+  "33.870":
     outcome: other_building
     note: >-
-      Motor Vehicle Fuels, cited from a Vehicle Repair / fuel-sales use row (33.140.txt#L424). Not a
-      dwelling.
+      Bulk Fuel Terminal Reviews, new 2026-12-12 (Ord. 192250), cited from the fuel terminal limits
+      in the industrial zones (33.140.txt#L431, L1257-L1299). It reaches only a Bulk Fuel Terminal,
+      never a dwelling.
   "17.107":
     outcome: other_path
     note: >-
@@ -2861,7 +2965,7 @@ crossrefs:
   "33.284":
     outcome: other_building
     note: >-
-      Self-Service Storage (33.140.txt#L298). Not a dwelling.
+      Self-Service Storage (33.140.txt#L306). Not a dwelling.
   "33.810":
     outcome: other_path
     note: >-
@@ -2871,7 +2975,7 @@ crossrefs:
     outcome: other_building
     note: >-
       Definitions, cited for "The truck categories are defined in Chapter 33.910"
-      (33.140.txt#L1210), an industrial truck-traffic standard. Held in the Portland layer
+      (33.140.txt#L1222), an industrial truck-traffic standard. Held in the Portland layer
       (flats/provenance/docs/or/multnomah/portland/33.910.definitions.txt).
   "33.203":
     outcome: other_building
@@ -3223,8 +3327,9 @@ code:
 # S-1) and RR (MCC 39.4350) cite the Multnomah County Code, which still
 # needs its own declared source.
 - id: "33.110"
-  url: https://www.portland.gov/sites/default/files/code/110-sd-zone_3.pdf
+  url: https://www.portland.gov/sites/default/files/code/110-sd-zone_2.pdf
   title: Chapter 33.110 Single-Dwelling Zones (Portland-administered pockets)
+  extraction: layout-scaled
 # The Constrained Sites overlay over the same pockets: Portland's zoning map
 # carries the "z" letter into the UNINC areas it administers (FOLLOWUPS 42(a)).
 - id: "33.418"
@@ -3296,11 +3401,13 @@ code:
 # area carries Portland's label, so the standards come from Portland's code and
 # the document is fetched into this layer rather than borrowed from that one.
 - id: "33.100"
-  url: https://www.portland.gov/sites/default/files/code/100-os-zone.pdf
+  url: https://www.portland.gov/sites/default/files/code/100-os-zone_0.pdf
   title: PCC Chapter 33.100 Open Space Zone
+  extraction: layout-scaled
 - id: "33.140"
-  url: https://www.portland.gov/sites/default/files/code/140-ind-zones_2.pdf
+  url: https://www.portland.gov/sites/default/files/code/140-ind-zones_1.pdf
   title: PCC Chapter 33.140 Employment and Industrial Zones
+  extraction: layout-scaled
 # The other half of the pocket read. 33.110 gave R20/R10/R7/R5/RF their
 # dimensions in the port; their PARKING chapter is this one, and until
 # 2026-09-01 the county's own 39.6500 stood under them by default -- stricter
@@ -3308,8 +3415,9 @@ code:
 # this layer rather than borrowed from the Portland one for the reason stated
 # above 33.100: a document is evidence in the layer that cites it.
 - id: "33.266"
-  url: https://www.portland.gov/sites/default/files/code/266-parking_2.pdf
+  url: https://www.portland.gov/sites/default/files/code/266-parking_3.pdf
   title: PCC Chapter 33.266 Parking, Loading, and Transportation and Parking Demand Management
+  extraction: layout-scaled
 - id: "39.or"
   url: https://multco.us/file/chapter_39_-_zoning_code/download
   title: MCC 39.4600-39.4645 Orient Rural Center Residential (OR)
@@ -3978,7 +4086,7 @@ zones:
     section: ["33.140"]
     cite_default:
       cite: PCC 33.140 Table 140-1 (33.140.100 Primary Uses) and 33.140.100.B.1
-      url: https://www.portland.gov/sites/default/files/code/140-ind-zones_2.pdf
+      url: https://www.portland.gov/sites/default/files/code/140-ind-zones_1.pdf
       retrieved: '2026-08-20'
     quadplex_allowed:
       # Table 140-1 gives Household Living an L[1] in the EG2 column, and
@@ -3991,7 +4099,7 @@ zones:
       # because an L on its own reads as a yes with conditions and the
       # condition here excludes the whole category of thing being screened.
       value: false
-      quote: "or/multnomah/_unincorporated/33.140.txt#L181-L196,L322,L324"
+      quote: "or/multnomah/_unincorporated/33.140.txt#L194-L204,L330,L332"
     notes: >-
       Five lots, all with Portland addresses, and the same General Employment
       column Portland's own layer reads. Encoded here rather than left to a
@@ -4002,7 +4110,7 @@ zones:
     section: ["33.140"]
     cite_default:
       cite: PCC 33.140 Table 140-1 (33.140.100 Primary Uses) and 33.140.100.B.2
-      url: https://www.portland.gov/sites/default/files/code/140-ind-zones_2.pdf
+      url: https://www.portland.gov/sites/default/files/code/140-ind-zones_1.pdf
       retrieved: '2026-08-20'
     quadplex_allowed:
       # Table 140-1 gives Household Living a CU [2] in the IG2 column, which
@@ -4016,7 +4124,7 @@ zones:
       # factory-built townhome on land is the other structures, and the code
       # says prohibited in as many words.
       value: false
-      quote: "or/multnomah/_unincorporated/33.140.txt#L197-L200,L322,L324"
+      quote: "or/multnomah/_unincorporated/33.140.txt#L205-L208,L330,L332"
     notes: >-
       Three lots. The reason this zone is worth encoding rather than leaving in
       the ledger is the shape of the refusal: a table cell reading CU is the
@@ -4028,7 +4136,7 @@ zones:
     section: ["33.100"]
     cite_default:
       cite: PCC 33.100 Table 100-1 (33.100.100 Primary Uses)
-      url: https://www.portland.gov/sites/default/files/code/100-os-zone.pdf
+      url: https://www.portland.gov/sites/default/files/code/100-os-zone_0.pdf
       retrieved: '2026-08-20'
     quadplex_allowed:
       # Table 100-1 gives Household Living a bare N in the zone's single
@@ -5379,29 +5487,29 @@ zones:
     max_far:
       value: 0.7
       cite: PCC 33.110 Table 110-4, Maximum FAR, 4 or more total dwelling units, R10 column; 33.110.210.B
-      quote: "or/multnomah/_unincorporated/33.110.txt#L423-L426,L428,L432-L435"
-      via: "or/multnomah/_unincorporated/33.110.txt#L484-L488"
+      quote: "or/multnomah/_unincorporated/33.110.txt#L419-L422,L424,L428-L431"
+      via: "or/multnomah/_unincorporated/33.110.txt#L480-L484"
     entrance_faces_street:
       value: required
       cite: "Portland Zoning Code 33.110.230 as Multnomah applies it: at least one main entrance within 8 feet of the longest street-facing wall, facing the street, at up to 45 degrees, or opening onto a porch (FOLLOWUPS 153; the pod's doors stay on its 80 ft face and it takes none of the alternatives, rulings.yaml 2026-11-08-no-porch-end-door)"
-      url: https://www.portland.gov/sites/default/files/code/110-sd-zone_3.pdf
+      url: https://www.portland.gov/sites/default/files/code/110-sd-zone_2.pdf
       retrieved: '2026-08-27'
-      quote: "or/multnomah/_unincorporated/33.110.txt#L768-L769,L781-L812"
+      quote: "or/multnomah/_unincorporated/33.110.txt#L765-L766,L778-L809"
     entrance_angle_max_deg:
       value: 45
       cite: "Portland Zoning Code 33.110.230 as Multnomah applies it: \"b. Be at an angle of up to 45 degrees from the street; or\" -- the angle the main entrance may stand off the street (rel4 move-read finding 2)"
-      url: https://www.portland.gov/sites/default/files/code/110-sd-zone_3.pdf
+      url: https://www.portland.gov/sites/default/files/code/110-sd-zone_2.pdf
       retrieved: '2026-08-27'
-      quote: "or/multnomah/_unincorporated/33.110.txt#L790"
-      via: "or/multnomah/_unincorporated/33.110.txt#L81-L84,L768-L769"
+      quote: "or/multnomah/_unincorporated/33.110.txt#L787"
+      via: "or/multnomah/_unincorporated/33.110.txt#L81-L84,L765-L766"
     cite_default:
       cite: Portland Zoning Code 33.110 Tables 110-2/110-4/110-5/110-7 (Portland-administered pockets);
         33.418
-      url: https://www.portland.gov/sites/default/files/code/110-sd-zone_3.pdf
+      url: https://www.portland.gov/sites/default/files/code/110-sd-zone_2.pdf
       retrieved: '2026-07-24'
     quadplex_allowed:
       value: true
-      quote: "or/multnomah/_unincorporated/33.110.txt#L310"
+      quote: "or/multnomah/_unincorporated/33.110.txt#L306"
       variants:
         # The Constrained Sites overlay (the "z" on the zoning map) takes the
         # allowance away again on any lot it touches in any portion: 33.418.040.B
@@ -5423,7 +5531,7 @@ zones:
         - value: true
           when: [constrained_sites_overlay, attached_house_division]
           cite: PCC 33.110 Table 110-2 (Attached house); 33.418.040 lists no attached house
-          quote: "or/multnomah/_unincorporated/33.110.txt#L302-L303"
+          quote: "or/multnomah/_unincorporated/33.110.txt#L298-L299"
       # PLAN DISTRICTS, held (2026-11-09). Title 33 governs this pocket, so a
       # Portland plan district mapped over it controls over the base zone
       # (33.500.040). Johnson Creek Basin, Northwest Hills and Pleasant Valley
@@ -5446,10 +5554,10 @@ zones:
       # -- a relaxation, and it can only raise the ceiling.
       value: 30
       cite: PCC 33.110 Table 110-4; 33.110.215
-      quote: "or/multnomah/_unincorporated/33.110.txt#L426,L445"
+      quote: "or/multnomah/_unincorporated/33.110.txt#L422,L441"
     setback_front_ft:
       value: 20
-      quote: "or/multnomah/_unincorporated/33.110.txt#L449"
+      quote: "or/multnomah/_unincorporated/33.110.txt#L445"
     # PCC 33.266.120.C.2 (C.2.a before the 11/1/26 reprint), from this layer's own copy of Title 33 (the same
     # file, hash for hash, as the Portland layer's). Re-read 2026-11-09
     # (FOLLOWUPS 112(b), the page-check card that cited the county): this is a
@@ -5462,19 +5570,19 @@ zones:
     parking_street_setback_ft:
       value: 10
       cite: PCC 33.266.120.C.2, parking spaces not allowed within the first 10 feet from a front lot line (Title 33 as the county adopted it for the Portland-administered pockets)
-      url: https://www.portland.gov/sites/default/files/code/266-parking_2.pdf
+      url: https://www.portland.gov/sites/default/files/code/266-parking_3.pdf
       retrieved: '2026-09-01'
       quote: "or/multnomah/_unincorporated/33.266.txt#L272,L275-L277,L309-L311"
-      via: "or/multnomah/_unincorporated/33.110.txt#L79-L83,L2001-L2003"
+      via: "or/multnomah/_unincorporated/33.110.txt#L79-L83,L1997-L1999"
     # Stated of the front lot line; a corner's side street is held to "the
     # side street setback" (2026-12-17, the court-setback hold; as portland.yaml).
     parking_street_setback_front_only:
       value: true
       cite: PCC 33.266.120.C.2, parking spaces not allowed within the first 10 feet from a front lot line, and on corner lots not within the side street setback (Title 33 as the county adopted it for the Portland-administered pockets)
-      url: https://www.portland.gov/sites/default/files/code/266-parking_2.pdf
+      url: https://www.portland.gov/sites/default/files/code/266-parking_3.pdf
       retrieved: '2026-09-01'
       quote: "or/multnomah/_unincorporated/33.266.txt#L272,L275-L277,L309-L311"
-      via: "or/multnomah/_unincorporated/33.110.txt#L79-L83,L2001-L2003"
+      via: "or/multnomah/_unincorporated/33.110.txt#L79-L83,L1997-L1999"
     # TITLE 33 PARKING FOR THIS POCKET (2026-11-09; see `notes:` for whose code
     # this is). Every field `defaults:` takes from MCC 39.6500-39.6600 is
     # overridden here with the PCC 33.266.120 answer, from this layer's own
@@ -5487,25 +5595,25 @@ zones:
     parking_min_per_unit:
       exempt: true
       cite: PCC 33.266, the chapter's own section list -- no minimum-parking section
-      url: https://www.portland.gov/sites/default/files/code/266-parking_2.pdf
+      url: https://www.portland.gov/sites/default/files/code/266-parking_3.pdf
       retrieved: '2026-09-01'
       quote: "or/multnomah/_unincorporated/33.266.txt#L8-L17"
-      via: "or/multnomah/_unincorporated/33.110.txt#L79-L83,L2001-L2003"
+      via: "or/multnomah/_unincorporated/33.110.txt#L79-L83,L1997-L1999"
     # D.1, the same rectangle the county states, now cited to the code that governs.
     parking_stall_width_ft:
       value: 9
       cite: PCC 33.266.120.D.1, "A parking space must be at least 9 feet by 18 feet"
-      url: https://www.portland.gov/sites/default/files/code/266-parking_2.pdf
+      url: https://www.portland.gov/sites/default/files/code/266-parking_3.pdf
       retrieved: '2026-09-01'
       quote: "or/multnomah/_unincorporated/33.266.txt#L272,L275-L277,L331"
-      via: "or/multnomah/_unincorporated/33.110.txt#L79-L83,L2001-L2003"
+      via: "or/multnomah/_unincorporated/33.110.txt#L79-L83,L1997-L1999"
     parking_stall_depth_ft:
       value: 18
       cite: PCC 33.266.120.D.1, "A parking space must be at least 9 feet by 18 feet"
-      url: https://www.portland.gov/sites/default/files/code/266-parking_2.pdf
+      url: https://www.portland.gov/sites/default/files/code/266-parking_3.pdf
       retrieved: '2026-09-01'
       quote: "or/multnomah/_unincorporated/33.266.txt#L272,L275-L277,L331"
-      via: "or/multnomah/_unincorporated/33.110.txt#L79-L83,L2001-L2003"
+      via: "or/multnomah/_unincorporated/33.110.txt#L79-L83,L1997-L1999"
     # THE AISLE. 33.266.120 (L272-L361) never uses the word, and 33.266.130,
     # whose Table 266-4 prints aisles, excludes "residential vehicle areas
     # subject to the standards of 33.266.120" (130.B), so no code number binds
@@ -5518,17 +5626,17 @@ zones:
     parking_aisle_one_way_ft:
       value: 20
       cite: PCC Table 266-4 (33.266.130), 90 degrees, 1-way aisle; adopted for the fourplex in the Portland-administered pockets by Steph 2026-11-09 (33.266.120 states no aisle)
-      url: https://www.portland.gov/sites/default/files/code/266-parking_2.pdf
+      url: https://www.portland.gov/sites/default/files/code/266-parking_3.pdf
       retrieved: '2026-09-01'
       quote: "or/multnomah/_unincorporated/33.266.txt#L398-L399,L508-L509,L530-L532,L539"
-      via: "or/multnomah/_unincorporated/33.110.txt#L79-L83,L2001-L2003"
+      via: "or/multnomah/_unincorporated/33.110.txt#L79-L83,L1997-L1999"
     parking_aisle_two_way_ft:
       value: 20
       cite: PCC Table 266-4 (33.266.130), 90 degrees, 2-way aisle; adopted for the fourplex in the Portland-administered pockets by Steph 2026-11-09 (33.266.120 states no aisle)
-      url: https://www.portland.gov/sites/default/files/code/266-parking_2.pdf
+      url: https://www.portland.gov/sites/default/files/code/266-parking_3.pdf
       retrieved: '2026-09-01'
       quote: "or/multnomah/_unincorporated/33.266.txt#L398-L399,L508-L509,L530-L532,L539"
-      via: "or/multnomah/_unincorporated/33.110.txt#L79-L83,L2001-L2003"
+      via: "or/multnomah/_unincorporated/33.110.txt#L79-L83,L1997-L1999"
     # THE PARALLEL ROW (Steph 2026-12-13, rulings.yaml
     # 2026-12-13-parallel-stalls-along-back-wall), as the Portland layer reads it:
     # 33.266.120.D.1 prints one space size for every angle, 9 by 18, laid along
@@ -5539,38 +5647,38 @@ zones:
     parking_parallel_stall_length_ft:
       value: 18
       cite: PCC 33.266.120.D.1, "A parking space must be at least 9 feet by 18 feet" (laid along the aisle)
-      url: https://www.portland.gov/sites/default/files/code/266-parking_2.pdf
+      url: https://www.portland.gov/sites/default/files/code/266-parking_3.pdf
       retrieved: '2026-12-13'
       quote: "or/multnomah/_unincorporated/33.266.txt#L272,L275-L277,L331"
-      via: "or/multnomah/_unincorporated/33.110.txt#L79-L83,L2001-L2003"
+      via: "or/multnomah/_unincorporated/33.110.txt#L79-L83,L1997-L1999"
     parking_parallel_stall_width_ft:
       value: 9
       cite: PCC 33.266.120.D.1, "A parking space must be at least 9 feet by 18 feet"
-      url: https://www.portland.gov/sites/default/files/code/266-parking_2.pdf
+      url: https://www.portland.gov/sites/default/files/code/266-parking_3.pdf
       retrieved: '2026-12-13'
       quote: "or/multnomah/_unincorporated/33.266.txt#L272,L275-L277,L331"
-      via: "or/multnomah/_unincorporated/33.110.txt#L79-L83,L2001-L2003"
+      via: "or/multnomah/_unincorporated/33.110.txt#L79-L83,L1997-L1999"
     parking_parallel_aisle_two_way_ft:
       value: 20
       cite: PCC Table 266-4 (33.266.130), 0 degrees (Parallel), 2-way aisle "20 ft."; adopted for the fourplex in the Portland-administered pockets by Steph 2026-11-09 (33.266.120 states no aisle)
-      url: https://www.portland.gov/sites/default/files/code/266-parking_2.pdf
+      url: https://www.portland.gov/sites/default/files/code/266-parking_3.pdf
       retrieved: '2026-12-13'
       quote: "or/multnomah/_unincorporated/33.266.txt#L398-L399,L508-L509,L530-L535"
-      via: "or/multnomah/_unincorporated/33.110.txt#L79-L83,L2001-L2003"
+      via: "or/multnomah/_unincorporated/33.110.txt#L79-L83,L1997-L1999"
     driveway_min_width_one_way_ft:
       value: 9
       cite: PCC 33.266.120.D.2, minimum driveway width on private property
-      url: https://www.portland.gov/sites/default/files/code/266-parking_2.pdf
+      url: https://www.portland.gov/sites/default/files/code/266-parking_3.pdf
       retrieved: '2026-09-01'
       quote: "or/multnomah/_unincorporated/33.266.txt#L272,L275-L277,L332"
-      via: "or/multnomah/_unincorporated/33.110.txt#L79-L83,L2001-L2003"
+      via: "or/multnomah/_unincorporated/33.110.txt#L79-L83,L1997-L1999"
     driveway_min_width_two_way_ft:
       value: 9
       cite: PCC 33.266.120.D.2, minimum driveway width on private property
-      url: https://www.portland.gov/sites/default/files/code/266-parking_2.pdf
+      url: https://www.portland.gov/sites/default/files/code/266-parking_3.pdf
       retrieved: '2026-09-01'
       quote: "or/multnomah/_unincorporated/33.266.txt#L272,L275-L277,L332"
-      via: "or/multnomah/_unincorporated/33.110.txt#L79-L83,L2001-L2003"
+      via: "or/multnomah/_unincorporated/33.110.txt#L79-L83,L1997-L1999"
     # THE NARROW DRIVE (rulings.yaml 2026-11-10-portland-driveway-9ft,
     # "9ft in Portland", carried to the pockets as 2026-11-09-multco-
     # pockets-portland-parking carried the aisle): D.2's 9 ft is the only
@@ -5581,10 +5689,10 @@ zones:
     driveway_lane_narrow_ft:
       value: 9
       cite: PCC 33.266.120.D.2, "The minimum driveway width on private property is 9 feet"; Steph's ruling 2026-11-10 that the drive lane may be drawn as narrow as Portland's 9 ft, in the Portland-administered pockets as for the aisle (rulings.yaml 2026-11-10-portland-driveway-9ft)
-      url: https://www.portland.gov/sites/default/files/code/266-parking_2.pdf
+      url: https://www.portland.gov/sites/default/files/code/266-parking_3.pdf
       retrieved: '2026-11-10'
       quote: "or/multnomah/_unincorporated/33.266.txt#L272,L275-L277,L330,L332"
-      via: "or/multnomah/_unincorporated/33.110.txt#L79-L83,L2001-L2003"
+      via: "or/multnomah/_unincorporated/33.110.txt#L79-L83,L1997-L1999"
     # C.1.a: vehicle area barred between the primary structure and the street;
     # the 32-foot escape is for houses, and a fourplex never gets it. What
     # survives is the court behind the front and side-street building lines,
@@ -5592,36 +5700,36 @@ zones:
     parking_front_prohibited:
       value: true
       cite: PCC 33.266.120.C.1.a, vehicle area prohibited between the primary structure and the street
-      url: https://www.portland.gov/sites/default/files/code/266-parking_2.pdf
+      url: https://www.portland.gov/sites/default/files/code/266-parking_3.pdf
       retrieved: '2026-09-01'
       quote: "or/multnomah/_unincorporated/33.266.txt#L272,L275-L277,L286-L288,L294-L297"
-      via: "or/multnomah/_unincorporated/33.110.txt#L79-L83,L2001-L2003"
+      via: "or/multnomah/_unincorporated/33.110.txt#L79-L83,L1997-L1999"
     # C.1.a(1): the court entirely behind the front AND side street building
     # lines, a building line running the lot line's length at the building's
     # closest distance (Title 33's 33.910; FOLLOWUPS 223).
     parking_behind_building_lines:
       value: true
       cite: PCC 33.266.120.C.1.a(1), parking spaces allowed only entirely behind the front and side street building lines (Title 33 as the county adopted it for the Portland-administered pockets)
-      url: https://www.portland.gov/sites/default/files/code/266-parking_2.pdf
+      url: https://www.portland.gov/sites/default/files/code/266-parking_3.pdf
       retrieved: '2026-09-01'
       quote: "or/multnomah/_unincorporated/33.266.txt#L272,L275-L277,L286-L288,L294-L297"
-      via: "or/multnomah/_unincorporated/33.110.txt#L79-L83,L2001-L2003"
+      via: "or/multnomah/_unincorporated/33.110.txt#L79-L83,L1997-L1999"
     # C.1.b: no more than 40 percent of the land between the front lot line and the front building line paved.
     parking_front_yard_max_pct:
       value: 40
       cite: PCC 33.266.120.C.1.b, share of the land between front lot line and front building line usable as vehicle area
-      url: https://www.portland.gov/sites/default/files/code/266-parking_2.pdf
+      url: https://www.portland.gov/sites/default/files/code/266-parking_3.pdf
       retrieved: '2026-09-01'
       quote: "or/multnomah/_unincorporated/33.266.txt#L272,L275-L277,L301-L302"
-      via: "or/multnomah/_unincorporated/33.110.txt#L79-L83,L2001-L2003"
+      via: "or/multnomah/_unincorporated/33.110.txt#L79-L83,L1997-L1999"
     # C.3: where the lot abuts an alley, all parking and vehicle access is from it.
     parking_alley_access_required:
       value: true
       cite: PCC 33.266.120.C.3, all parking and vehicle access from the alley where the lot abuts one
-      url: https://www.portland.gov/sites/default/files/code/266-parking_2.pdf
+      url: https://www.portland.gov/sites/default/files/code/266-parking_3.pdf
       retrieved: '2026-09-01'
       quote: "or/multnomah/_unincorporated/33.266.txt#L272,L275-L277,L326-L327"
-      via: "or/multnomah/_unincorporated/33.110.txt#L79-L83,L2001-L2003"
+      via: "or/multnomah/_unincorporated/33.110.txt#L79-L83,L1997-L1999"
     # THE ALLEY AS THE AISLE (Steph 2026-11-09, "Extend both", carrying
     # 2026-09-13-portland-alley-is-aisle): on a lot C.3 sends to the alley the
     # row of stalls backs straight out into it, with 33.266.130.F.1.b(2)'s 20 ft
@@ -5632,40 +5740,40 @@ zones:
     parking_alley_backout_ft:
       value: 20
       cite: PCC 33.266.130.F.1.b(2), 20 ft of maneuvering from the end of each space to the opposite side of the alley, applied to the fourplex in the Portland-administered pockets by Steph's ruling 2026-11-09
-      url: https://www.portland.gov/sites/default/files/code/266-parking_2.pdf
+      url: https://www.portland.gov/sites/default/files/code/266-parking_3.pdf
       retrieved: '2026-09-01'
       quote: "or/multnomah/_unincorporated/33.266.txt#L499-L502"
-      via: "or/multnomah/_unincorporated/33.110.txt#L79-L83,L2001-L2003"
+      via: "or/multnomah/_unincorporated/33.110.txt#L79-L83,L1997-L1999"
     # C.1.a(1): behind the front and side-street building lines is allowed, so the interior side yard is open.
     parking_side_prohibited:
       exempt: true
       cite: PCC 33.266.120.C.1.a(1), parking spaces behind the front and side street building lines allowed, which leaves the interior side yard open
-      url: https://www.portland.gov/sites/default/files/code/266-parking_2.pdf
+      url: https://www.portland.gov/sites/default/files/code/266-parking_3.pdf
       retrieved: '2026-09-01'
       quote: "or/multnomah/_unincorporated/33.266.txt#L272,L275-L277,L294-L295"
-      via: "or/multnomah/_unincorporated/33.110.txt#L79-L83,L2001-L2003"
+      via: "or/multnomah/_unincorporated/33.110.txt#L79-L83,L1997-L1999"
     parking_side_yard_allowed:
       value: lane_and_court
       cite: PCC 33.266.120.C.1.a(1), parking spaces and driveways behind the front and side street building lines are allowed
-      url: https://www.portland.gov/sites/default/files/code/266-parking_2.pdf
+      url: https://www.portland.gov/sites/default/files/code/266-parking_3.pdf
       retrieved: '2026-09-01'
       quote: "or/multnomah/_unincorporated/33.266.txt#L272,L275-L277,L294-L297"
-      via: "or/multnomah/_unincorporated/33.110.txt#L79-L83,L2001-L2003"
+      via: "or/multnomah/_unincorporated/33.110.txt#L79-L83,L1997-L1999"
     parking_side_yard_stated:
       value: lane_and_court
       cite: PCC 33.266.120.C.1.a(1), parking spaces and driveways behind the front and side street building lines are allowed
-      url: https://www.portland.gov/sites/default/files/code/266-parking_2.pdf
+      url: https://www.portland.gov/sites/default/files/code/266-parking_3.pdf
       retrieved: '2026-09-01'
       quote: "or/multnomah/_unincorporated/33.266.txt#L272,L275-L277,L294-L297"
-      via: "or/multnomah/_unincorporated/33.110.txt#L79-L83,L2001-L2003"
+      via: "or/multnomah/_unincorporated/33.110.txt#L79-L83,L1997-L1999"
     # C.3 names the alley and no street otherwise (the Portland layer's whole-folder grep, 2026-09-19, same text).
     corner_access_street:
       value: any
       cite: PCC 33.266.120.C.3, access from the alley where the lot abuts one, and no street named otherwise
-      url: https://www.portland.gov/sites/default/files/code/266-parking_2.pdf
+      url: https://www.portland.gov/sites/default/files/code/266-parking_3.pdf
       retrieved: '2026-09-01'
       quote: "or/multnomah/_unincorporated/33.266.txt#L272,L275-L277,L326-L327"
-      via: "or/multnomah/_unincorporated/33.110.txt#L79-L83,L2001-L2003"
+      via: "or/multnomah/_unincorporated/33.110.txt#L79-L83,L1997-L1999"
     # NO PERIMETER BUFFER. The county's five feet is 39.8045 reached through
     # 39.6585. Title 33's perimeter landscaping is 33.266.130's, which 130.B
     # keeps off this building's parking; 120's only mention of it is the
@@ -5673,24 +5781,24 @@ zones:
     parking_lot_line_buffer_ft:
       exempt: true
       cite: PCC 33.266.120 states no parking-area landscaping for this building; 33.266.130.B excludes it from 130's perimeter standard
-      url: https://www.portland.gov/sites/default/files/code/266-parking_2.pdf
+      url: https://www.portland.gov/sites/default/files/code/266-parking_3.pdf
       retrieved: '2026-09-01'
       quote: "or/multnomah/_unincorporated/33.266.txt#L272,L275-L282,L398-L399"
-      via: "or/multnomah/_unincorporated/33.110.txt#L79-L83,L2001-L2003"
+      via: "or/multnomah/_unincorporated/33.110.txt#L79-L83,L1997-L1999"
     # Which line is the front: PCC 33.910, Front Lot Line (the Portland layer's stored copy of the same definitions chapter).
     front_lot_line_corner:
       value: shortest
       cite: PCC 33.910, Front Lot Line, the shortest street lot line on a corner lot
-      url: https://www.portland.gov/sites/default/files/code/910-definitions_0.pdf
+      url: https://www.portland.gov/sites/default/files/code/910-definitions_1.pdf
       retrieved: '2026-08-27'
-      quote: "or/multnomah/portland/33.910/33.910.030.txt#L541-L546"
+      quote: "or/multnomah/portland/33.910/33.910.030.txt#L535-L540"
       via: "or/multnomah/portland/33.910/33.910.010.txt#L1-L3"
     front_lot_line_through:
       value: both
       cite: PCC 33.910, Front Lot Line, a through lot has two front lot lines
-      url: https://www.portland.gov/sites/default/files/code/910-definitions_0.pdf
+      url: https://www.portland.gov/sites/default/files/code/910-definitions_1.pdf
       retrieved: '2026-08-27'
-      quote: "or/multnomah/portland/33.910/33.910.030.txt#L543-L546"
+      quote: "or/multnomah/portland/33.910/33.910.030.txt#L537-L540"
       via: "or/multnomah/portland/33.910/33.910.010.txt#L1-L3"
     # REQUIRED OUTDOOR AREA, Title 33's (2026-11-09). Table 110-4 prints 250 sq ft
     # per lot and a 12 by 12 square for RF through R5, and 33.110.240.B says the
@@ -5700,27 +5808,27 @@ zones:
     open_space_min_sqft:
       value: 250
       cite: PCC 33.110 Table 110-4, Required Outdoor Area (minimum area); 33.110.240 (Title 33 as the county adopted it for the Portland-administered pockets)
-      url: https://www.portland.gov/sites/default/files/code/110-sd-zone_3.pdf
+      url: https://www.portland.gov/sites/default/files/code/110-sd-zone_2.pdf
       retrieved: '2026-08-27'
-      quote: "or/multnomah/_unincorporated/33.110.txt#L423-L426,L461-L465,L851-L870"
+      quote: "or/multnomah/_unincorporated/33.110.txt#L419-L422,L457-L461,L847-L866"
     open_space_min_dimension_ft:
       value: 12
       cite: PCC 33.110 Table 110-4, Required Outdoor Area (minimum dimension), RF through R5 columns; 33.110.240.B
-      url: https://www.portland.gov/sites/default/files/code/110-sd-zone_3.pdf
+      url: https://www.portland.gov/sites/default/files/code/110-sd-zone_2.pdf
       retrieved: '2026-08-27'
-      quote: "or/multnomah/_unincorporated/33.110.txt#L461-L465,L859-L861"
+      quote: "or/multnomah/_unincorporated/33.110.txt#L457-L461,L855-L857"
     setback_side_ft:
       value: 10
-      quote: "or/multnomah/_unincorporated/33.110.txt#L451"
+      quote: "or/multnomah/_unincorporated/33.110.txt#L447"
       # FOLLOWUPS 205: the flag-lot standards ride a hold on the fact, as on
       # Portland's own zones (portland.yaml).
       qualified_by:
         fact: pdx_flag_lot
         cite: PCC 33.110.255.B (flag lots), as it reaches the Portland-administered pockets -- a large flag lot's required building setback is the same along all lot lines, 15 feet in RF, R20 and R10 and 10 feet in R7, R5 and R2.5, with a landscaped buffer at least 5 feet deep round a flag of 10,000 square feet or less that the required outdoor area may not enter, and building coverage counted on the flag alone; a small flag lot (flag under 3,000 square feet) has 5 foot setbacks, a 20 foot height and a 0.5 to 1 floor area ratio. Whether a lot is a flag lot is read from its shape only as far as 'plainly not' (flats/config/flag_lot.yaml); any other lot is held on the fact
-        quote: "or/multnomah/_unincorporated/33.110.txt#L1213-L1234,L1248-L1257"
+        quote: "or/multnomah/_unincorporated/33.110.txt#L1209-L1230,L1244-L1253"
     setback_rear_ft:
       value: 10
-      quote: "or/multnomah/_unincorporated/33.110.txt#L453"
+      quote: "or/multnomah/_unincorporated/33.110.txt#L449"
       variants:
         # 33.110.220.D.9 in the county's copy of the chapter, the sentence the
         # garage-entrance exemption on this zone quotes: "Alley. No side, rear,
@@ -5734,8 +5842,8 @@ zones:
         # because `setback_side_ft` is one number for both side lines.
         - exempt: true
           when: [alley_at_rear]
-          quote: "or/multnomah/_unincorporated/33.110.txt#L710-L711"
-          via: "or/multnomah/_unincorporated/33.110.txt#L426,L448,L457"
+          quote: "or/multnomah/_unincorporated/33.110.txt#L707-L708"
+          via: "or/multnomah/_unincorporated/33.110.txt#L422,L444,L453"
     setback_alley_side_ft:
       # The SIDE half of 33.110.220.D.9 in the county's copy of the chapter,
       # held since 2026-09-15 on the line it is about -- the side setback on
@@ -5746,11 +5854,11 @@ zones:
       # its 10. No county lot carries an alley edge in the street file, so
       # like the other two halves this is a matter of record until one does.
       exempt: true
-      quote: "or/multnomah/_unincorporated/33.110.txt#L710-L711"
-      via: "or/multnomah/_unincorporated/33.110.txt#L426,L448,L457"
+      quote: "or/multnomah/_unincorporated/33.110.txt#L707-L708"
+      via: "or/multnomah/_unincorporated/33.110.txt#L422,L444,L453"
     min_lot_sqft:
       value: 6000
-      quote: "or/multnomah/_unincorporated/33.110.txt#L1450"
+      quote: "or/multnomah/_unincorporated/33.110.txt#L1447"
     min_lot_width_ft:
       # The county's copy of PCC 33.110.202, Table 110-3, row "RF through R5
       # Zones": a primary structure needs a lot "36 feet wide and" meeting
@@ -5758,7 +5866,7 @@ zones:
       # (flats/oldcards-pdx 74489aa58, oldcards-mult 2026-12-04). The pod's own
       # area row is Table 110-7's (min_lot_sqft above): only the width is new.
       value: 36
-      quote: "or/multnomah/_unincorporated/33.110.txt#L372-L376"
+      quote: "or/multnomah/_unincorporated/33.110.txt#L368-L372"
     lot_of_record_relief:
       # C.1 (created on or after July 26, 1979), C.3 (no common ownership with
       # an abutting lot since then) and C.4.b (a lot clear of the E, River E
@@ -5766,10 +5874,10 @@ zones:
       # lot off Table 110-3. None of those histories is held: a lot under 36 ft
       # is YELLOW on MEASURE-LOT-OF-RECORD, never GREEN or RED. Width only.
       value: lot_width
-      quote: "or/multnomah/_unincorporated/33.110.txt#L340-L341,L351-L354,L360-L367"
+      quote: "or/multnomah/_unincorporated/33.110.txt#L336-L337,L347-L350,L356-L363"
     lot_of_record_condition:
       value: adjoining_ownership
-      quote: "or/multnomah/_unincorporated/33.110.txt#L351-L354"
+      quote: "or/multnomah/_unincorporated/33.110.txt#L347-L350"
     coverage_curve:
       # Table 110-5, "Maximum Building Coverage Allowed in the RF through R2.5
       # Zones". Each triple is [lot size at which the row starts, square feet
@@ -5781,7 +5889,7 @@ zones:
       - [3000, 1500, 37.5]
       - [5000, 2250, 15]
       - [20000, 4500, 7.5]
-      quote: "or/multnomah/_unincorporated/33.110.txt#L745-L751"
+      quote: "or/multnomah/_unincorporated/33.110.txt#L742-L748"
     notes: 'quadfit confidence: verified | z Constrained Sites overlay voids fourplex allowance — gated
       in s3. Wooded west-hills pockets have heavy z coverage.'
     setback_garage_entrance_ft:
@@ -5793,12 +5901,12 @@ zones:
       # only. No county lot carries an alley edge in the street file
       # (quadfit s4, 2026-09-12), so this is a matter of record until one does.
       value: 18
-      quote: "or/multnomah/_unincorporated/33.110.txt#L455"
+      quote: "or/multnomah/_unincorporated/33.110.txt#L451"
       variants:
         - exempt: true
           when: [abuts_alley]
-          quote: "or/multnomah/_unincorporated/33.110.txt#L710-L711"
-          via: "or/multnomah/_unincorporated/33.110.txt#L426,L448,L457"
+          quote: "or/multnomah/_unincorporated/33.110.txt#L707-L708"
+          via: "or/multnomah/_unincorporated/33.110.txt#L422,L444,L453"
   R20:
     # Table 110-4, Maximum FAR, the "4 or more total dwelling units" row:
     # 0.7 to 1 in R20 (cards-mult, 2026-11-30: found reading the 33.110 card
@@ -5817,23 +5925,23 @@ zones:
     max_far:
       value: 0.7
       cite: PCC 33.110 Table 110-4, Maximum FAR, 4 or more total dwelling units, R20 column; 33.110.210.B
-      quote: "or/multnomah/_unincorporated/33.110.txt#L423-L426,L428,L432-L435"
-      via: "or/multnomah/_unincorporated/33.110.txt#L484-L488"
+      quote: "or/multnomah/_unincorporated/33.110.txt#L419-L422,L424,L428-L431"
+      via: "or/multnomah/_unincorporated/33.110.txt#L480-L484"
     entrance_faces_street:
       value: not_required
       cite: "Portland Zoning Code 33.110.230.B.1 as Multnomah applies it: the main entrance standards apply in the R10 through R2.5 zones (FOLLOWUPS 153)"
-      url: https://www.portland.gov/sites/default/files/code/110-sd-zone_3.pdf
+      url: https://www.portland.gov/sites/default/files/code/110-sd-zone_2.pdf
       retrieved: '2026-08-27'
-      quote: "or/multnomah/_unincorporated/33.110.txt#L768-L769"
-      via: "or/multnomah/_unincorporated/33.110.txt#L80-L84,L768-L769"
+      quote: "or/multnomah/_unincorporated/33.110.txt#L765-L766"
+      via: "or/multnomah/_unincorporated/33.110.txt#L80-L84,L765-L766"
     cite_default:
       cite: Portland Zoning Code 33.110 Tables 110-2/110-4/110-5/110-7 (Dunthorpe-Riverdale is largely
         R20); 33.418
-      url: https://www.portland.gov/sites/default/files/code/110-sd-zone_3.pdf
+      url: https://www.portland.gov/sites/default/files/code/110-sd-zone_2.pdf
       retrieved: '2026-07-24'
     quadplex_allowed:
       value: true
-      quote: "or/multnomah/_unincorporated/33.110.txt#L310"
+      quote: "or/multnomah/_unincorporated/33.110.txt#L306"
       variants:
         # The Constrained Sites overlay (the "z" on the zoning map) takes the
         # allowance away again on any lot it touches in any portion: 33.418.040.B
@@ -5855,7 +5963,7 @@ zones:
         - value: true
           when: [constrained_sites_overlay, attached_house_division]
           cite: PCC 33.110 Table 110-2 (Attached house); 33.418.040 lists no attached house
-          quote: "or/multnomah/_unincorporated/33.110.txt#L302-L303"
+          quote: "or/multnomah/_unincorporated/33.110.txt#L298-L299"
       # PLAN DISTRICTS, held (2026-11-09). Title 33 governs this pocket, so a
       # Portland plan district mapped over it controls over the base zone
       # (33.500.040). Johnson Creek Basin, Northwest Hills and Pleasant Valley
@@ -5878,10 +5986,10 @@ zones:
       # -- a relaxation, and it can only raise the ceiling.
       value: 30
       cite: PCC 33.110 Table 110-4; 33.110.215
-      quote: "or/multnomah/_unincorporated/33.110.txt#L426,L445"
+      quote: "or/multnomah/_unincorporated/33.110.txt#L422,L441"
     setback_front_ft:
       value: 20
-      quote: "or/multnomah/_unincorporated/33.110.txt#L449"
+      quote: "or/multnomah/_unincorporated/33.110.txt#L445"
     # PCC 33.266.120.C.2 (C.2.a before the 11/1/26 reprint), from this layer's own copy of Title 33 (the same
     # file, hash for hash, as the Portland layer's). Re-read 2026-11-09
     # (FOLLOWUPS 112(b), the page-check card that cited the county): this is a
@@ -5894,19 +6002,19 @@ zones:
     parking_street_setback_ft:
       value: 10
       cite: PCC 33.266.120.C.2, parking spaces not allowed within the first 10 feet from a front lot line (Title 33 as the county adopted it for the Portland-administered pockets)
-      url: https://www.portland.gov/sites/default/files/code/266-parking_2.pdf
+      url: https://www.portland.gov/sites/default/files/code/266-parking_3.pdf
       retrieved: '2026-09-01'
       quote: "or/multnomah/_unincorporated/33.266.txt#L272,L275-L277,L309-L311"
-      via: "or/multnomah/_unincorporated/33.110.txt#L79-L83,L2001-L2003"
+      via: "or/multnomah/_unincorporated/33.110.txt#L79-L83,L1997-L1999"
     # Stated of the front lot line; a corner's side street is held to "the
     # side street setback" (2026-12-17, the court-setback hold; as portland.yaml).
     parking_street_setback_front_only:
       value: true
       cite: PCC 33.266.120.C.2, parking spaces not allowed within the first 10 feet from a front lot line, and on corner lots not within the side street setback (Title 33 as the county adopted it for the Portland-administered pockets)
-      url: https://www.portland.gov/sites/default/files/code/266-parking_2.pdf
+      url: https://www.portland.gov/sites/default/files/code/266-parking_3.pdf
       retrieved: '2026-09-01'
       quote: "or/multnomah/_unincorporated/33.266.txt#L272,L275-L277,L309-L311"
-      via: "or/multnomah/_unincorporated/33.110.txt#L79-L83,L2001-L2003"
+      via: "or/multnomah/_unincorporated/33.110.txt#L79-L83,L1997-L1999"
     # TITLE 33 PARKING FOR THIS POCKET (2026-11-09; see `notes:` for whose code
     # this is). Every field `defaults:` takes from MCC 39.6500-39.6600 is
     # overridden here with the PCC 33.266.120 answer, from this layer's own
@@ -5919,25 +6027,25 @@ zones:
     parking_min_per_unit:
       exempt: true
       cite: PCC 33.266, the chapter's own section list -- no minimum-parking section
-      url: https://www.portland.gov/sites/default/files/code/266-parking_2.pdf
+      url: https://www.portland.gov/sites/default/files/code/266-parking_3.pdf
       retrieved: '2026-09-01'
       quote: "or/multnomah/_unincorporated/33.266.txt#L8-L17"
-      via: "or/multnomah/_unincorporated/33.110.txt#L79-L83,L2001-L2003"
+      via: "or/multnomah/_unincorporated/33.110.txt#L79-L83,L1997-L1999"
     # D.1, the same rectangle the county states, now cited to the code that governs.
     parking_stall_width_ft:
       value: 9
       cite: PCC 33.266.120.D.1, "A parking space must be at least 9 feet by 18 feet"
-      url: https://www.portland.gov/sites/default/files/code/266-parking_2.pdf
+      url: https://www.portland.gov/sites/default/files/code/266-parking_3.pdf
       retrieved: '2026-09-01'
       quote: "or/multnomah/_unincorporated/33.266.txt#L272,L275-L277,L331"
-      via: "or/multnomah/_unincorporated/33.110.txt#L79-L83,L2001-L2003"
+      via: "or/multnomah/_unincorporated/33.110.txt#L79-L83,L1997-L1999"
     parking_stall_depth_ft:
       value: 18
       cite: PCC 33.266.120.D.1, "A parking space must be at least 9 feet by 18 feet"
-      url: https://www.portland.gov/sites/default/files/code/266-parking_2.pdf
+      url: https://www.portland.gov/sites/default/files/code/266-parking_3.pdf
       retrieved: '2026-09-01'
       quote: "or/multnomah/_unincorporated/33.266.txt#L272,L275-L277,L331"
-      via: "or/multnomah/_unincorporated/33.110.txt#L79-L83,L2001-L2003"
+      via: "or/multnomah/_unincorporated/33.110.txt#L79-L83,L1997-L1999"
     # THE AISLE. 33.266.120 (L272-L361) never uses the word, and 33.266.130,
     # whose Table 266-4 prints aisles, excludes "residential vehicle areas
     # subject to the standards of 33.266.120" (130.B), so no code number binds
@@ -5950,17 +6058,17 @@ zones:
     parking_aisle_one_way_ft:
       value: 20
       cite: PCC Table 266-4 (33.266.130), 90 degrees, 1-way aisle; adopted for the fourplex in the Portland-administered pockets by Steph 2026-11-09 (33.266.120 states no aisle)
-      url: https://www.portland.gov/sites/default/files/code/266-parking_2.pdf
+      url: https://www.portland.gov/sites/default/files/code/266-parking_3.pdf
       retrieved: '2026-09-01'
       quote: "or/multnomah/_unincorporated/33.266.txt#L398-L399,L508-L509,L530-L532,L539"
-      via: "or/multnomah/_unincorporated/33.110.txt#L79-L83,L2001-L2003"
+      via: "or/multnomah/_unincorporated/33.110.txt#L79-L83,L1997-L1999"
     parking_aisle_two_way_ft:
       value: 20
       cite: PCC Table 266-4 (33.266.130), 90 degrees, 2-way aisle; adopted for the fourplex in the Portland-administered pockets by Steph 2026-11-09 (33.266.120 states no aisle)
-      url: https://www.portland.gov/sites/default/files/code/266-parking_2.pdf
+      url: https://www.portland.gov/sites/default/files/code/266-parking_3.pdf
       retrieved: '2026-09-01'
       quote: "or/multnomah/_unincorporated/33.266.txt#L398-L399,L508-L509,L530-L532,L539"
-      via: "or/multnomah/_unincorporated/33.110.txt#L79-L83,L2001-L2003"
+      via: "or/multnomah/_unincorporated/33.110.txt#L79-L83,L1997-L1999"
     # THE PARALLEL ROW (Steph 2026-12-13, rulings.yaml
     # 2026-12-13-parallel-stalls-along-back-wall), as the Portland layer reads it:
     # 33.266.120.D.1 prints one space size for every angle, 9 by 18, laid along
@@ -5971,38 +6079,38 @@ zones:
     parking_parallel_stall_length_ft:
       value: 18
       cite: PCC 33.266.120.D.1, "A parking space must be at least 9 feet by 18 feet" (laid along the aisle)
-      url: https://www.portland.gov/sites/default/files/code/266-parking_2.pdf
+      url: https://www.portland.gov/sites/default/files/code/266-parking_3.pdf
       retrieved: '2026-12-13'
       quote: "or/multnomah/_unincorporated/33.266.txt#L272,L275-L277,L331"
-      via: "or/multnomah/_unincorporated/33.110.txt#L79-L83,L2001-L2003"
+      via: "or/multnomah/_unincorporated/33.110.txt#L79-L83,L1997-L1999"
     parking_parallel_stall_width_ft:
       value: 9
       cite: PCC 33.266.120.D.1, "A parking space must be at least 9 feet by 18 feet"
-      url: https://www.portland.gov/sites/default/files/code/266-parking_2.pdf
+      url: https://www.portland.gov/sites/default/files/code/266-parking_3.pdf
       retrieved: '2026-12-13'
       quote: "or/multnomah/_unincorporated/33.266.txt#L272,L275-L277,L331"
-      via: "or/multnomah/_unincorporated/33.110.txt#L79-L83,L2001-L2003"
+      via: "or/multnomah/_unincorporated/33.110.txt#L79-L83,L1997-L1999"
     parking_parallel_aisle_two_way_ft:
       value: 20
       cite: PCC Table 266-4 (33.266.130), 0 degrees (Parallel), 2-way aisle "20 ft."; adopted for the fourplex in the Portland-administered pockets by Steph 2026-11-09 (33.266.120 states no aisle)
-      url: https://www.portland.gov/sites/default/files/code/266-parking_2.pdf
+      url: https://www.portland.gov/sites/default/files/code/266-parking_3.pdf
       retrieved: '2026-12-13'
       quote: "or/multnomah/_unincorporated/33.266.txt#L398-L399,L508-L509,L530-L535"
-      via: "or/multnomah/_unincorporated/33.110.txt#L79-L83,L2001-L2003"
+      via: "or/multnomah/_unincorporated/33.110.txt#L79-L83,L1997-L1999"
     driveway_min_width_one_way_ft:
       value: 9
       cite: PCC 33.266.120.D.2, minimum driveway width on private property
-      url: https://www.portland.gov/sites/default/files/code/266-parking_2.pdf
+      url: https://www.portland.gov/sites/default/files/code/266-parking_3.pdf
       retrieved: '2026-09-01'
       quote: "or/multnomah/_unincorporated/33.266.txt#L272,L275-L277,L332"
-      via: "or/multnomah/_unincorporated/33.110.txt#L79-L83,L2001-L2003"
+      via: "or/multnomah/_unincorporated/33.110.txt#L79-L83,L1997-L1999"
     driveway_min_width_two_way_ft:
       value: 9
       cite: PCC 33.266.120.D.2, minimum driveway width on private property
-      url: https://www.portland.gov/sites/default/files/code/266-parking_2.pdf
+      url: https://www.portland.gov/sites/default/files/code/266-parking_3.pdf
       retrieved: '2026-09-01'
       quote: "or/multnomah/_unincorporated/33.266.txt#L272,L275-L277,L332"
-      via: "or/multnomah/_unincorporated/33.110.txt#L79-L83,L2001-L2003"
+      via: "or/multnomah/_unincorporated/33.110.txt#L79-L83,L1997-L1999"
     # THE NARROW DRIVE (rulings.yaml 2026-11-10-portland-driveway-9ft,
     # "9ft in Portland", carried to the pockets as 2026-11-09-multco-
     # pockets-portland-parking carried the aisle): D.2's 9 ft is the only
@@ -6013,10 +6121,10 @@ zones:
     driveway_lane_narrow_ft:
       value: 9
       cite: PCC 33.266.120.D.2, "The minimum driveway width on private property is 9 feet"; Steph's ruling 2026-11-10 that the drive lane may be drawn as narrow as Portland's 9 ft, in the Portland-administered pockets as for the aisle (rulings.yaml 2026-11-10-portland-driveway-9ft)
-      url: https://www.portland.gov/sites/default/files/code/266-parking_2.pdf
+      url: https://www.portland.gov/sites/default/files/code/266-parking_3.pdf
       retrieved: '2026-11-10'
       quote: "or/multnomah/_unincorporated/33.266.txt#L272,L275-L277,L330,L332"
-      via: "or/multnomah/_unincorporated/33.110.txt#L79-L83,L2001-L2003"
+      via: "or/multnomah/_unincorporated/33.110.txt#L79-L83,L1997-L1999"
     # C.1.a: vehicle area barred between the primary structure and the street;
     # the 32-foot escape is for houses, and a fourplex never gets it. What
     # survives is the court behind the front and side-street building lines,
@@ -6024,36 +6132,36 @@ zones:
     parking_front_prohibited:
       value: true
       cite: PCC 33.266.120.C.1.a, vehicle area prohibited between the primary structure and the street
-      url: https://www.portland.gov/sites/default/files/code/266-parking_2.pdf
+      url: https://www.portland.gov/sites/default/files/code/266-parking_3.pdf
       retrieved: '2026-09-01'
       quote: "or/multnomah/_unincorporated/33.266.txt#L272,L275-L277,L286-L288,L294-L297"
-      via: "or/multnomah/_unincorporated/33.110.txt#L79-L83,L2001-L2003"
+      via: "or/multnomah/_unincorporated/33.110.txt#L79-L83,L1997-L1999"
     # C.1.a(1): the court entirely behind the front AND side street building
     # lines, a building line running the lot line's length at the building's
     # closest distance (Title 33's 33.910; FOLLOWUPS 223).
     parking_behind_building_lines:
       value: true
       cite: PCC 33.266.120.C.1.a(1), parking spaces allowed only entirely behind the front and side street building lines (Title 33 as the county adopted it for the Portland-administered pockets)
-      url: https://www.portland.gov/sites/default/files/code/266-parking_2.pdf
+      url: https://www.portland.gov/sites/default/files/code/266-parking_3.pdf
       retrieved: '2026-09-01'
       quote: "or/multnomah/_unincorporated/33.266.txt#L272,L275-L277,L286-L288,L294-L297"
-      via: "or/multnomah/_unincorporated/33.110.txt#L79-L83,L2001-L2003"
+      via: "or/multnomah/_unincorporated/33.110.txt#L79-L83,L1997-L1999"
     # C.1.b: no more than 40 percent of the land between the front lot line and the front building line paved.
     parking_front_yard_max_pct:
       value: 40
       cite: PCC 33.266.120.C.1.b, share of the land between front lot line and front building line usable as vehicle area
-      url: https://www.portland.gov/sites/default/files/code/266-parking_2.pdf
+      url: https://www.portland.gov/sites/default/files/code/266-parking_3.pdf
       retrieved: '2026-09-01'
       quote: "or/multnomah/_unincorporated/33.266.txt#L272,L275-L277,L301-L302"
-      via: "or/multnomah/_unincorporated/33.110.txt#L79-L83,L2001-L2003"
+      via: "or/multnomah/_unincorporated/33.110.txt#L79-L83,L1997-L1999"
     # C.3: where the lot abuts an alley, all parking and vehicle access is from it.
     parking_alley_access_required:
       value: true
       cite: PCC 33.266.120.C.3, all parking and vehicle access from the alley where the lot abuts one
-      url: https://www.portland.gov/sites/default/files/code/266-parking_2.pdf
+      url: https://www.portland.gov/sites/default/files/code/266-parking_3.pdf
       retrieved: '2026-09-01'
       quote: "or/multnomah/_unincorporated/33.266.txt#L272,L275-L277,L326-L327"
-      via: "or/multnomah/_unincorporated/33.110.txt#L79-L83,L2001-L2003"
+      via: "or/multnomah/_unincorporated/33.110.txt#L79-L83,L1997-L1999"
     # THE ALLEY AS THE AISLE (Steph 2026-11-09, "Extend both", carrying
     # 2026-09-13-portland-alley-is-aisle): on a lot C.3 sends to the alley the
     # row of stalls backs straight out into it, with 33.266.130.F.1.b(2)'s 20 ft
@@ -6064,39 +6172,39 @@ zones:
     parking_alley_backout_ft:
       value: 20
       cite: PCC 33.266.130.F.1.b(2), 20 ft of maneuvering from the end of each space to the opposite side of the alley, applied to the fourplex in the Portland-administered pockets by Steph's ruling 2026-11-09
-      url: https://www.portland.gov/sites/default/files/code/266-parking_2.pdf
+      url: https://www.portland.gov/sites/default/files/code/266-parking_3.pdf
       retrieved: '2026-09-01'
       quote: "or/multnomah/_unincorporated/33.266.txt#L499-L502"
     # C.1.a(1): behind the front and side-street building lines is allowed, so the interior side yard is open.
     parking_side_prohibited:
       exempt: true
       cite: PCC 33.266.120.C.1.a(1), parking spaces behind the front and side street building lines allowed, which leaves the interior side yard open
-      url: https://www.portland.gov/sites/default/files/code/266-parking_2.pdf
+      url: https://www.portland.gov/sites/default/files/code/266-parking_3.pdf
       retrieved: '2026-09-01'
       quote: "or/multnomah/_unincorporated/33.266.txt#L272,L275-L277,L294-L295"
-      via: "or/multnomah/_unincorporated/33.110.txt#L79-L83,L2001-L2003"
+      via: "or/multnomah/_unincorporated/33.110.txt#L79-L83,L1997-L1999"
     parking_side_yard_allowed:
       value: lane_and_court
       cite: PCC 33.266.120.C.1.a(1), parking spaces and driveways behind the front and side street building lines are allowed
-      url: https://www.portland.gov/sites/default/files/code/266-parking_2.pdf
+      url: https://www.portland.gov/sites/default/files/code/266-parking_3.pdf
       retrieved: '2026-09-01'
       quote: "or/multnomah/_unincorporated/33.266.txt#L272,L275-L277,L294-L297"
-      via: "or/multnomah/_unincorporated/33.110.txt#L79-L83,L2001-L2003"
+      via: "or/multnomah/_unincorporated/33.110.txt#L79-L83,L1997-L1999"
     parking_side_yard_stated:
       value: lane_and_court
       cite: PCC 33.266.120.C.1.a(1), parking spaces and driveways behind the front and side street building lines are allowed
-      url: https://www.portland.gov/sites/default/files/code/266-parking_2.pdf
+      url: https://www.portland.gov/sites/default/files/code/266-parking_3.pdf
       retrieved: '2026-09-01'
       quote: "or/multnomah/_unincorporated/33.266.txt#L272,L275-L277,L294-L297"
-      via: "or/multnomah/_unincorporated/33.110.txt#L79-L83,L2001-L2003"
+      via: "or/multnomah/_unincorporated/33.110.txt#L79-L83,L1997-L1999"
     # C.3 names the alley and no street otherwise (the Portland layer's whole-folder grep, 2026-09-19, same text).
     corner_access_street:
       value: any
       cite: PCC 33.266.120.C.3, access from the alley where the lot abuts one, and no street named otherwise
-      url: https://www.portland.gov/sites/default/files/code/266-parking_2.pdf
+      url: https://www.portland.gov/sites/default/files/code/266-parking_3.pdf
       retrieved: '2026-09-01'
       quote: "or/multnomah/_unincorporated/33.266.txt#L272,L275-L277,L326-L327"
-      via: "or/multnomah/_unincorporated/33.110.txt#L79-L83,L2001-L2003"
+      via: "or/multnomah/_unincorporated/33.110.txt#L79-L83,L1997-L1999"
     # NO PERIMETER BUFFER. The county's five feet is 39.8045 reached through
     # 39.6585. Title 33's perimeter landscaping is 33.266.130's, which 130.B
     # keeps off this building's parking; 120's only mention of it is the
@@ -6104,24 +6212,24 @@ zones:
     parking_lot_line_buffer_ft:
       exempt: true
       cite: PCC 33.266.120 states no parking-area landscaping for this building; 33.266.130.B excludes it from 130's perimeter standard
-      url: https://www.portland.gov/sites/default/files/code/266-parking_2.pdf
+      url: https://www.portland.gov/sites/default/files/code/266-parking_3.pdf
       retrieved: '2026-09-01'
       quote: "or/multnomah/_unincorporated/33.266.txt#L272,L275-L282,L398-L399"
-      via: "or/multnomah/_unincorporated/33.110.txt#L79-L83,L2001-L2003"
+      via: "or/multnomah/_unincorporated/33.110.txt#L79-L83,L1997-L1999"
     # Which line is the front: PCC 33.910, Front Lot Line (the Portland layer's stored copy of the same definitions chapter).
     front_lot_line_corner:
       value: shortest
       cite: PCC 33.910, Front Lot Line, the shortest street lot line on a corner lot
-      url: https://www.portland.gov/sites/default/files/code/910-definitions_0.pdf
+      url: https://www.portland.gov/sites/default/files/code/910-definitions_1.pdf
       retrieved: '2026-08-27'
-      quote: "or/multnomah/portland/33.910/33.910.030.txt#L541-L546"
+      quote: "or/multnomah/portland/33.910/33.910.030.txt#L535-L540"
       via: "or/multnomah/portland/33.910/33.910.010.txt#L1-L3"
     front_lot_line_through:
       value: both
       cite: PCC 33.910, Front Lot Line, a through lot has two front lot lines
-      url: https://www.portland.gov/sites/default/files/code/910-definitions_0.pdf
+      url: https://www.portland.gov/sites/default/files/code/910-definitions_1.pdf
       retrieved: '2026-08-27'
-      quote: "or/multnomah/portland/33.910/33.910.030.txt#L543-L546"
+      quote: "or/multnomah/portland/33.910/33.910.030.txt#L537-L540"
       via: "or/multnomah/portland/33.910/33.910.010.txt#L1-L3"
     # REQUIRED OUTDOOR AREA, Title 33's (2026-11-09). Table 110-4 prints 250 sq ft
     # per lot and a 12 by 12 square for RF through R5, and 33.110.240.B says the
@@ -6131,44 +6239,44 @@ zones:
     open_space_min_sqft:
       value: 250
       cite: PCC 33.110 Table 110-4, Required Outdoor Area (minimum area); 33.110.240 (Title 33 as the county adopted it for the Portland-administered pockets)
-      url: https://www.portland.gov/sites/default/files/code/110-sd-zone_3.pdf
+      url: https://www.portland.gov/sites/default/files/code/110-sd-zone_2.pdf
       retrieved: '2026-08-27'
-      quote: "or/multnomah/_unincorporated/33.110.txt#L423-L426,L461-L465,L851-L870"
+      quote: "or/multnomah/_unincorporated/33.110.txt#L419-L422,L457-L461,L847-L866"
     open_space_min_dimension_ft:
       value: 12
       cite: PCC 33.110 Table 110-4, Required Outdoor Area (minimum dimension), RF through R5 columns; 33.110.240.B
-      url: https://www.portland.gov/sites/default/files/code/110-sd-zone_3.pdf
+      url: https://www.portland.gov/sites/default/files/code/110-sd-zone_2.pdf
       retrieved: '2026-08-27'
-      quote: "or/multnomah/_unincorporated/33.110.txt#L461-L465,L859-L861"
+      quote: "or/multnomah/_unincorporated/33.110.txt#L457-L461,L855-L857"
     setback_side_ft:
       value: 10
-      quote: "or/multnomah/_unincorporated/33.110.txt#L451"
+      quote: "or/multnomah/_unincorporated/33.110.txt#L447"
       # FOLLOWUPS 205: the flag-lot standards ride a hold on the fact, as on
       # Portland's own zones (portland.yaml).
       qualified_by:
         fact: pdx_flag_lot
         cite: PCC 33.110.255.B (flag lots), as it reaches the Portland-administered pockets -- a large flag lot's required building setback is the same along all lot lines, 15 feet in RF, R20 and R10 and 10 feet in R7, R5 and R2.5, with a landscaped buffer at least 5 feet deep round a flag of 10,000 square feet or less that the required outdoor area may not enter, and building coverage counted on the flag alone; a small flag lot (flag under 3,000 square feet) has 5 foot setbacks, a 20 foot height and a 0.5 to 1 floor area ratio. Whether a lot is a flag lot is read from its shape only as far as 'plainly not' (flats/config/flag_lot.yaml); any other lot is held on the fact
-        quote: "or/multnomah/_unincorporated/33.110.txt#L1213-L1234,L1248-L1257"
+        quote: "or/multnomah/_unincorporated/33.110.txt#L1209-L1230,L1244-L1253"
     setback_rear_ft:
       value: 10
-      quote: "or/multnomah/_unincorporated/33.110.txt#L453"
+      quote: "or/multnomah/_unincorporated/33.110.txt#L449"
       variants:
         # 33.110.220.D.9, the rear half, keyed to the line -- see R10.
         - exempt: true
           when: [alley_at_rear]
-          quote: "or/multnomah/_unincorporated/33.110.txt#L710-L711"
-          via: "or/multnomah/_unincorporated/33.110.txt#L426,L448,L457"
+          quote: "or/multnomah/_unincorporated/33.110.txt#L707-L708"
+          via: "or/multnomah/_unincorporated/33.110.txt#L422,L444,L453"
     setback_alley_side_ft:
       # The SIDE half of the alley sentence quoted on the rear setback above,
       # on the one line it is about: no side setback from a side lot line
       # abutting an alley. Its own field because `setback_side_ft` is one
       # number for both side lines; the far side yard keeps that number.
       exempt: true
-      quote: "or/multnomah/_unincorporated/33.110.txt#L710-L711"
-      via: "or/multnomah/_unincorporated/33.110.txt#L426,L448,L457"
+      quote: "or/multnomah/_unincorporated/33.110.txt#L707-L708"
+      via: "or/multnomah/_unincorporated/33.110.txt#L422,L444,L453"
     min_lot_sqft:
       value: 12000
-      quote: "or/multnomah/_unincorporated/33.110.txt#L1449"
+      quote: "or/multnomah/_unincorporated/33.110.txt#L1446"
     min_lot_width_ft:
       # The county's copy of PCC 33.110.202, Table 110-3, row "RF through R5
       # Zones": a primary structure needs a lot "36 feet wide and" meeting
@@ -6176,7 +6284,7 @@ zones:
       # (flats/oldcards-pdx 74489aa58, oldcards-mult 2026-12-04). The pod's own
       # area row is Table 110-7's (min_lot_sqft above): only the width is new.
       value: 36
-      quote: "or/multnomah/_unincorporated/33.110.txt#L372-L376"
+      quote: "or/multnomah/_unincorporated/33.110.txt#L368-L372"
     lot_of_record_relief:
       # C.1 (created on or after July 26, 1979), C.3 (no common ownership with
       # an abutting lot since then) and C.4.b (a lot clear of the E, River E
@@ -6184,10 +6292,10 @@ zones:
       # lot off Table 110-3. None of those histories is held: a lot under 36 ft
       # is YELLOW on MEASURE-LOT-OF-RECORD, never GREEN or RED. Width only.
       value: lot_width
-      quote: "or/multnomah/_unincorporated/33.110.txt#L340-L341,L351-L354,L360-L367"
+      quote: "or/multnomah/_unincorporated/33.110.txt#L336-L337,L347-L350,L356-L363"
     lot_of_record_condition:
       value: adjoining_ownership
-      quote: "or/multnomah/_unincorporated/33.110.txt#L351-L354"
+      quote: "or/multnomah/_unincorporated/33.110.txt#L347-L350"
     coverage_curve:
       # Table 110-5, "Maximum Building Coverage Allowed in the RF through R2.5
       # Zones". Each triple is [lot size at which the row starts, square feet
@@ -6199,8 +6307,8 @@ zones:
       - [3000, 1500, 37.5]
       - [5000, 2250, 15]
       - [20000, 4500, 7.5]
-      quote: "or/multnomah/_unincorporated/33.110.txt#L745-L751"
-      via: "or/multnomah/_unincorporated/33.110.txt#L426,L458-L460"
+      quote: "or/multnomah/_unincorporated/33.110.txt#L742-L748"
+      via: "or/multnomah/_unincorporated/33.110.txt#L422,L454-L456"
     notes: 'quadfit confidence: verified | Fourplex min lot 12,000 sf. z overlay gated in s3.'
     setback_garage_entrance_ft:
       # 33.110.220.D.9 in the county's copy of the chapter, the same sentence
@@ -6211,16 +6319,16 @@ zones:
       # only. No county lot carries an alley edge in the street file
       # (quadfit s4, 2026-09-12), so this is a matter of record until one does.
       value: 18
-      quote: "or/multnomah/_unincorporated/33.110.txt#L455"
+      quote: "or/multnomah/_unincorporated/33.110.txt#L451"
       variants:
         - exempt: true
           when: [abuts_alley]
-          quote: "or/multnomah/_unincorporated/33.110.txt#L710-L711"
-          via: "or/multnomah/_unincorporated/33.110.txt#L426,L448,L457"
+          quote: "or/multnomah/_unincorporated/33.110.txt#L707-L708"
+          via: "or/multnomah/_unincorporated/33.110.txt#L422,L444,L453"
   RF:
     cite_default:
       cite: Portland Zoning Code 33.110 Table 110-2 — fourplex prohibited in RF
-      url: https://www.portland.gov/sites/default/files/code/110-sd-zone_3.pdf
+      url: https://www.portland.gov/sites/default/files/code/110-sd-zone_2.pdf
       retrieved: '2026-07-24'
     quadplex_allowed:
       # PCC Table 110-2, Fourplex row, RF column: No. Same table prints Yes for
@@ -6240,9 +6348,9 @@ zones:
       # in a sewer district, so it never opened anything, and it is withdrawn.
       value: false
       cite: PCC 33.110 Table 110-2, fourplex not allowed in RF -- the city treats RF as farm land, outside the state law (PCC 33.110.020; Portland Ordinance 192241, As Adopted pp. 12, 30, 58)
-      url: https://www.portland.gov/sites/default/files/code/110-sd-zone_3.pdf
+      url: https://www.portland.gov/sites/default/files/code/110-sd-zone_2.pdf
       retrieved: '2026-07-24'
-      quote: "or/multnomah/_unincorporated/33.110.txt#L75-L77,L296-L299,L310-L311"
+      quote: "or/multnomah/_unincorporated/33.110.txt#L75-L77,L292-L295,L306-L307"
       via: "or/multnomah/portland/amended/ord192241.txt#L317-L319,L940-L941,L1835-L1836"
     notes: 'quadfit confidence: verified. House and ADU only, and the prohibition is quoted as of
       2026-08-16 rather than asserted. No state middle-housing path: Steph ruled 2026-11-09 that
@@ -6251,10 +6359,10 @@ zones:
       Portland-administered pockets, and are never reached while the use gate refuses the pod.'
     max_height_ft:
       value: 30
-      quote: "or/multnomah/_unincorporated/33.110.txt#L426,L445"
+      quote: "or/multnomah/_unincorporated/33.110.txt#L422,L441"
     setback_front_ft:
       value: 20
-      quote: "or/multnomah/_unincorporated/33.110.txt#L449"
+      quote: "or/multnomah/_unincorporated/33.110.txt#L445"
     # TITLE 33 FOR THE RF POCKETS TOO (2026-11-09, FOLLOWUPS 173). RF was held on
     # the county's 39.6580(A) card until the middle-housing ruling; the ruling
     # (rulings.yaml 2026-11-09-rf-is-farm-land) treats pocket RF exactly as
@@ -6267,19 +6375,19 @@ zones:
     parking_street_setback_ft:
       value: 10
       cite: PCC 33.266.120.C.2, parking spaces not allowed within the first 10 feet from a front lot line (Title 33 as the county adopted it for the Portland-administered pockets)
-      url: https://www.portland.gov/sites/default/files/code/266-parking_2.pdf
+      url: https://www.portland.gov/sites/default/files/code/266-parking_3.pdf
       retrieved: '2026-09-01'
       quote: "or/multnomah/_unincorporated/33.266.txt#L272,L275-L277,L309-L311"
-      via: "or/multnomah/_unincorporated/33.110.txt#L79-L83,L2001-L2003"
+      via: "or/multnomah/_unincorporated/33.110.txt#L79-L83,L1997-L1999"
     # Stated of the front lot line; a corner's side street is held to "the
     # side street setback" (2026-12-17, the court-setback hold; as portland.yaml).
     parking_street_setback_front_only:
       value: true
       cite: PCC 33.266.120.C.2, parking spaces not allowed within the first 10 feet from a front lot line, and on corner lots not within the side street setback (Title 33 as the county adopted it for the Portland-administered pockets)
-      url: https://www.portland.gov/sites/default/files/code/266-parking_2.pdf
+      url: https://www.portland.gov/sites/default/files/code/266-parking_3.pdf
       retrieved: '2026-09-01'
       quote: "or/multnomah/_unincorporated/33.266.txt#L272,L275-L277,L309-L311"
-      via: "or/multnomah/_unincorporated/33.110.txt#L79-L83,L2001-L2003"
+      via: "or/multnomah/_unincorporated/33.110.txt#L79-L83,L1997-L1999"
     # TITLE 33 PARKING FOR THIS POCKET (2026-11-09; see `notes:` for whose code
     # this is). Every field `defaults:` takes from MCC 39.6500-39.6600 is
     # overridden here with the PCC 33.266.120 answer, from this layer's own
@@ -6292,25 +6400,25 @@ zones:
     parking_min_per_unit:
       exempt: true
       cite: PCC 33.266, the chapter's own section list -- no minimum-parking section
-      url: https://www.portland.gov/sites/default/files/code/266-parking_2.pdf
+      url: https://www.portland.gov/sites/default/files/code/266-parking_3.pdf
       retrieved: '2026-09-01'
       quote: "or/multnomah/_unincorporated/33.266.txt#L8-L17"
-      via: "or/multnomah/_unincorporated/33.110.txt#L79-L83,L2001-L2003"
+      via: "or/multnomah/_unincorporated/33.110.txt#L79-L83,L1997-L1999"
     # D.1, the same rectangle the county states, now cited to the code that governs.
     parking_stall_width_ft:
       value: 9
       cite: PCC 33.266.120.D.1, "A parking space must be at least 9 feet by 18 feet"
-      url: https://www.portland.gov/sites/default/files/code/266-parking_2.pdf
+      url: https://www.portland.gov/sites/default/files/code/266-parking_3.pdf
       retrieved: '2026-09-01'
       quote: "or/multnomah/_unincorporated/33.266.txt#L272,L275-L277,L331"
-      via: "or/multnomah/_unincorporated/33.110.txt#L79-L83,L2001-L2003"
+      via: "or/multnomah/_unincorporated/33.110.txt#L79-L83,L1997-L1999"
     parking_stall_depth_ft:
       value: 18
       cite: PCC 33.266.120.D.1, "A parking space must be at least 9 feet by 18 feet"
-      url: https://www.portland.gov/sites/default/files/code/266-parking_2.pdf
+      url: https://www.portland.gov/sites/default/files/code/266-parking_3.pdf
       retrieved: '2026-09-01'
       quote: "or/multnomah/_unincorporated/33.266.txt#L272,L275-L277,L331"
-      via: "or/multnomah/_unincorporated/33.110.txt#L79-L83,L2001-L2003"
+      via: "or/multnomah/_unincorporated/33.110.txt#L79-L83,L1997-L1999"
     # NO AISLE. 33.266.120 (L272-L361) never uses the word, and 33.266.130,
     # whose Table 266-4 prints aisles, excludes "residential vehicle areas
     # subject to the standards of 33.266.120" (130.B). An absence read, so the
@@ -6320,17 +6428,17 @@ zones:
     parking_aisle_one_way_ft:
       exempt: true
       cite: PCC 33.266.120 states no aisle for this building; 33.266.130.B excludes it from Table 266-4
-      url: https://www.portland.gov/sites/default/files/code/266-parking_2.pdf
+      url: https://www.portland.gov/sites/default/files/code/266-parking_3.pdf
       retrieved: '2026-09-01'
       quote: "or/multnomah/_unincorporated/33.266.txt#L272,L275-L277,L330-L332,L398-L399"
-      via: "or/multnomah/_unincorporated/33.110.txt#L79-L83,L2001-L2003"
+      via: "or/multnomah/_unincorporated/33.110.txt#L79-L83,L1997-L1999"
     parking_aisle_two_way_ft:
       exempt: true
       cite: PCC 33.266.120 states no aisle for this building; 33.266.130.B excludes it from Table 266-4
-      url: https://www.portland.gov/sites/default/files/code/266-parking_2.pdf
+      url: https://www.portland.gov/sites/default/files/code/266-parking_3.pdf
       retrieved: '2026-09-01'
       quote: "or/multnomah/_unincorporated/33.266.txt#L272,L275-L277,L330-L332,L398-L399"
-      via: "or/multnomah/_unincorporated/33.110.txt#L79-L83,L2001-L2003"
+      via: "or/multnomah/_unincorporated/33.110.txt#L79-L83,L1997-L1999"
     # THE PARALLEL ROW (Steph 2026-12-13, rulings.yaml
     # 2026-12-13-parallel-stalls-along-back-wall). The space is .120.D.1's 9 by
     # 18, laid along the aisle. NO AISLE, as for the 90-degree court above: .120
@@ -6341,39 +6449,39 @@ zones:
     parking_parallel_stall_length_ft:
       value: 18
       cite: PCC 33.266.120.D.1, "A parking space must be at least 9 feet by 18 feet" (laid along the aisle)
-      url: https://www.portland.gov/sites/default/files/code/266-parking_2.pdf
+      url: https://www.portland.gov/sites/default/files/code/266-parking_3.pdf
       retrieved: '2026-12-13'
       quote: "or/multnomah/_unincorporated/33.266.txt#L272,L275-L277,L331"
-      via: "or/multnomah/_unincorporated/33.110.txt#L79-L83,L2001-L2003"
+      via: "or/multnomah/_unincorporated/33.110.txt#L79-L83,L1997-L1999"
     parking_parallel_stall_width_ft:
       value: 9
       cite: PCC 33.266.120.D.1, "A parking space must be at least 9 feet by 18 feet"
-      url: https://www.portland.gov/sites/default/files/code/266-parking_2.pdf
+      url: https://www.portland.gov/sites/default/files/code/266-parking_3.pdf
       retrieved: '2026-12-13'
       quote: "or/multnomah/_unincorporated/33.266.txt#L272,L275-L277,L331"
-      via: "or/multnomah/_unincorporated/33.110.txt#L79-L83,L2001-L2003"
+      via: "or/multnomah/_unincorporated/33.110.txt#L79-L83,L1997-L1999"
     parking_parallel_aisle_two_way_ft:
       exempt: true
       cite: PCC 33.266.120 states no aisle for this building; 33.266.130.B excludes it from Table 266-4
-      url: https://www.portland.gov/sites/default/files/code/266-parking_2.pdf
+      url: https://www.portland.gov/sites/default/files/code/266-parking_3.pdf
       retrieved: '2026-12-13'
       quote: "or/multnomah/_unincorporated/33.266.txt#L272,L275-L277,L330-L332,L398-L399"
-      via: "or/multnomah/_unincorporated/33.110.txt#L79-L83,L2001-L2003"
+      via: "or/multnomah/_unincorporated/33.110.txt#L79-L83,L1997-L1999"
     # D.2: one figure for both directions.
     driveway_min_width_one_way_ft:
       value: 9
       cite: PCC 33.266.120.D.2, minimum driveway width on private property
-      url: https://www.portland.gov/sites/default/files/code/266-parking_2.pdf
+      url: https://www.portland.gov/sites/default/files/code/266-parking_3.pdf
       retrieved: '2026-09-01'
       quote: "or/multnomah/_unincorporated/33.266.txt#L272,L275-L277,L332"
-      via: "or/multnomah/_unincorporated/33.110.txt#L79-L83,L2001-L2003"
+      via: "or/multnomah/_unincorporated/33.110.txt#L79-L83,L1997-L1999"
     driveway_min_width_two_way_ft:
       value: 9
       cite: PCC 33.266.120.D.2, minimum driveway width on private property
-      url: https://www.portland.gov/sites/default/files/code/266-parking_2.pdf
+      url: https://www.portland.gov/sites/default/files/code/266-parking_3.pdf
       retrieved: '2026-09-01'
       quote: "or/multnomah/_unincorporated/33.266.txt#L272,L275-L277,L332"
-      via: "or/multnomah/_unincorporated/33.110.txt#L79-L83,L2001-L2003"
+      via: "or/multnomah/_unincorporated/33.110.txt#L79-L83,L1997-L1999"
     # C.1.a: vehicle area barred between the primary structure and the street;
     # the 32-foot escape is for houses, and a fourplex never gets it. What
     # survives is the court behind the front and side-street building lines,
@@ -6381,66 +6489,66 @@ zones:
     parking_front_prohibited:
       value: true
       cite: PCC 33.266.120.C.1.a, vehicle area prohibited between the primary structure and the street
-      url: https://www.portland.gov/sites/default/files/code/266-parking_2.pdf
+      url: https://www.portland.gov/sites/default/files/code/266-parking_3.pdf
       retrieved: '2026-09-01'
       quote: "or/multnomah/_unincorporated/33.266.txt#L272,L275-L277,L286-L288,L294-L297"
-      via: "or/multnomah/_unincorporated/33.110.txt#L79-L83,L2001-L2003"
+      via: "or/multnomah/_unincorporated/33.110.txt#L79-L83,L1997-L1999"
     # C.1.a(1): the court entirely behind the front AND side street building
     # lines, a building line running the lot line's length at the building's
     # closest distance (Title 33's 33.910; FOLLOWUPS 223).
     parking_behind_building_lines:
       value: true
       cite: PCC 33.266.120.C.1.a(1), parking spaces allowed only entirely behind the front and side street building lines (Title 33 as the county adopted it for the Portland-administered pockets)
-      url: https://www.portland.gov/sites/default/files/code/266-parking_2.pdf
+      url: https://www.portland.gov/sites/default/files/code/266-parking_3.pdf
       retrieved: '2026-09-01'
       quote: "or/multnomah/_unincorporated/33.266.txt#L272,L275-L277,L286-L288,L294-L297"
-      via: "or/multnomah/_unincorporated/33.110.txt#L79-L83,L2001-L2003"
+      via: "or/multnomah/_unincorporated/33.110.txt#L79-L83,L1997-L1999"
     # C.1.b: no more than 40 percent of the land between the front lot line and the front building line paved.
     parking_front_yard_max_pct:
       value: 40
       cite: PCC 33.266.120.C.1.b, share of the land between front lot line and front building line usable as vehicle area
-      url: https://www.portland.gov/sites/default/files/code/266-parking_2.pdf
+      url: https://www.portland.gov/sites/default/files/code/266-parking_3.pdf
       retrieved: '2026-09-01'
       quote: "or/multnomah/_unincorporated/33.266.txt#L272,L275-L277,L301-L302"
-      via: "or/multnomah/_unincorporated/33.110.txt#L79-L83,L2001-L2003"
+      via: "or/multnomah/_unincorporated/33.110.txt#L79-L83,L1997-L1999"
     # C.3: where the lot abuts an alley, all parking and vehicle access is from it.
     parking_alley_access_required:
       value: true
       cite: PCC 33.266.120.C.3, all parking and vehicle access from the alley where the lot abuts one
-      url: https://www.portland.gov/sites/default/files/code/266-parking_2.pdf
+      url: https://www.portland.gov/sites/default/files/code/266-parking_3.pdf
       retrieved: '2026-09-01'
       quote: "or/multnomah/_unincorporated/33.266.txt#L272,L275-L277,L326-L327"
-      via: "or/multnomah/_unincorporated/33.110.txt#L79-L83,L2001-L2003"
+      via: "or/multnomah/_unincorporated/33.110.txt#L79-L83,L1997-L1999"
     # C.1.a(1): behind the front and side-street building lines is allowed, so the interior side yard is open.
     parking_side_prohibited:
       exempt: true
       cite: PCC 33.266.120.C.1.a(1), parking spaces behind the front and side street building lines allowed, which leaves the interior side yard open
-      url: https://www.portland.gov/sites/default/files/code/266-parking_2.pdf
+      url: https://www.portland.gov/sites/default/files/code/266-parking_3.pdf
       retrieved: '2026-09-01'
       quote: "or/multnomah/_unincorporated/33.266.txt#L272,L275-L277,L294-L295"
-      via: "or/multnomah/_unincorporated/33.110.txt#L79-L83,L2001-L2003"
+      via: "or/multnomah/_unincorporated/33.110.txt#L79-L83,L1997-L1999"
     parking_side_yard_allowed:
       value: lane_and_court
       cite: PCC 33.266.120.C.1.a(1), parking spaces and driveways behind the front and side street building lines are allowed
-      url: https://www.portland.gov/sites/default/files/code/266-parking_2.pdf
+      url: https://www.portland.gov/sites/default/files/code/266-parking_3.pdf
       retrieved: '2026-09-01'
       quote: "or/multnomah/_unincorporated/33.266.txt#L272,L275-L277,L294-L297"
-      via: "or/multnomah/_unincorporated/33.110.txt#L79-L83,L2001-L2003"
+      via: "or/multnomah/_unincorporated/33.110.txt#L79-L83,L1997-L1999"
     parking_side_yard_stated:
       value: lane_and_court
       cite: PCC 33.266.120.C.1.a(1), parking spaces and driveways behind the front and side street building lines are allowed
-      url: https://www.portland.gov/sites/default/files/code/266-parking_2.pdf
+      url: https://www.portland.gov/sites/default/files/code/266-parking_3.pdf
       retrieved: '2026-09-01'
       quote: "or/multnomah/_unincorporated/33.266.txt#L272,L275-L277,L294-L297"
-      via: "or/multnomah/_unincorporated/33.110.txt#L79-L83,L2001-L2003"
+      via: "or/multnomah/_unincorporated/33.110.txt#L79-L83,L1997-L1999"
     # C.3 names the alley and no street otherwise (the Portland layer's whole-folder grep, 2026-09-19, same text).
     corner_access_street:
       value: any
       cite: PCC 33.266.120.C.3, access from the alley where the lot abuts one, and no street named otherwise
-      url: https://www.portland.gov/sites/default/files/code/266-parking_2.pdf
+      url: https://www.portland.gov/sites/default/files/code/266-parking_3.pdf
       retrieved: '2026-09-01'
       quote: "or/multnomah/_unincorporated/33.266.txt#L272,L275-L277,L326-L327"
-      via: "or/multnomah/_unincorporated/33.110.txt#L79-L83,L2001-L2003"
+      via: "or/multnomah/_unincorporated/33.110.txt#L79-L83,L1997-L1999"
     # NO PERIMETER BUFFER. The county's five feet is 39.8045 reached through
     # 39.6585. Title 33's perimeter landscaping is 33.266.130's, which 130.B
     # keeps off this building's parking; 120's only mention of it is the
@@ -6448,24 +6556,24 @@ zones:
     parking_lot_line_buffer_ft:
       exempt: true
       cite: PCC 33.266.120 states no parking-area landscaping for this building; 33.266.130.B excludes it from 130's perimeter standard
-      url: https://www.portland.gov/sites/default/files/code/266-parking_2.pdf
+      url: https://www.portland.gov/sites/default/files/code/266-parking_3.pdf
       retrieved: '2026-09-01'
       quote: "or/multnomah/_unincorporated/33.266.txt#L272,L275-L282,L398-L399"
-      via: "or/multnomah/_unincorporated/33.110.txt#L79-L83,L2001-L2003"
+      via: "or/multnomah/_unincorporated/33.110.txt#L79-L83,L1997-L1999"
     # Which line is the front: PCC 33.910, Front Lot Line (the Portland layer's stored copy of the same definitions chapter).
     front_lot_line_corner:
       value: shortest
       cite: PCC 33.910, Front Lot Line, the shortest street lot line on a corner lot
-      url: https://www.portland.gov/sites/default/files/code/910-definitions_0.pdf
+      url: https://www.portland.gov/sites/default/files/code/910-definitions_1.pdf
       retrieved: '2026-08-27'
-      quote: "or/multnomah/portland/33.910/33.910.030.txt#L541-L546"
+      quote: "or/multnomah/portland/33.910/33.910.030.txt#L535-L540"
       via: "or/multnomah/portland/33.910/33.910.010.txt#L1-L3"
     front_lot_line_through:
       value: both
       cite: PCC 33.910, Front Lot Line, a through lot has two front lot lines
-      url: https://www.portland.gov/sites/default/files/code/910-definitions_0.pdf
+      url: https://www.portland.gov/sites/default/files/code/910-definitions_1.pdf
       retrieved: '2026-08-27'
-      quote: "or/multnomah/portland/33.910/33.910.030.txt#L544-L546"
+      quote: "or/multnomah/portland/33.910/33.910.030.txt#L538-L540"
       via: "or/multnomah/portland/33.910/33.910.010.txt#L1-L3"
     # REQUIRED OUTDOOR AREA, Title 33's (2026-11-09). Table 110-4 prints 250 sq ft
     # per lot and a 12 by 12 square for RF through R5, and 33.110.240.B says the
@@ -6475,15 +6583,15 @@ zones:
     open_space_min_sqft:
       value: 250
       cite: PCC 33.110 Table 110-4, Required Outdoor Area (minimum area); 33.110.240 (Title 33 as the county adopted it for the Portland-administered pockets)
-      url: https://www.portland.gov/sites/default/files/code/110-sd-zone_3.pdf
+      url: https://www.portland.gov/sites/default/files/code/110-sd-zone_2.pdf
       retrieved: '2026-08-27'
-      quote: "or/multnomah/_unincorporated/33.110.txt#L423-L426,L461-L465,L851-L870"
+      quote: "or/multnomah/_unincorporated/33.110.txt#L419-L422,L457-L461,L847-L866"
     open_space_min_dimension_ft:
       value: 12
       cite: PCC 33.110 Table 110-4, Required Outdoor Area (minimum dimension), RF through R5 columns; 33.110.240.B
-      url: https://www.portland.gov/sites/default/files/code/110-sd-zone_3.pdf
+      url: https://www.portland.gov/sites/default/files/code/110-sd-zone_2.pdf
       retrieved: '2026-08-27'
-      quote: "or/multnomah/_unincorporated/33.110.txt#L461-L465,L859-L861"
+      quote: "or/multnomah/_unincorporated/33.110.txt#L457-L461,L855-L857"
     setback_garage_entrance_ft:
       # 33.110.220.D.9 in the county's copy of the chapter, the same sentence
       # at the same lines as Portland's: "Alley. No side, rear, or garage
@@ -6493,38 +6601,38 @@ zones:
       # only. No county lot carries an alley edge in the street file
       # (quadfit s4, 2026-09-12), so this is a matter of record until one does.
       value: 18
-      quote: "or/multnomah/_unincorporated/33.110.txt#L455"
+      quote: "or/multnomah/_unincorporated/33.110.txt#L451"
       variants:
         - exempt: true
           when: [abuts_alley]
-          quote: "or/multnomah/_unincorporated/33.110.txt#L710-L711"
-          via: "or/multnomah/_unincorporated/33.110.txt#L426,L448,L457"
+          quote: "or/multnomah/_unincorporated/33.110.txt#L707-L708"
+          via: "or/multnomah/_unincorporated/33.110.txt#L422,L444,L453"
     setback_rear_ft:
       value: 10
-      quote: "or/multnomah/_unincorporated/33.110.txt#L453"
+      quote: "or/multnomah/_unincorporated/33.110.txt#L449"
       variants:
         # 33.110.220.D.9, the rear half, keyed to the line -- see R10.
         - exempt: true
           when: [alley_at_rear]
-          quote: "or/multnomah/_unincorporated/33.110.txt#L710-L711"
-          via: "or/multnomah/_unincorporated/33.110.txt#L426,L448,L457"
+          quote: "or/multnomah/_unincorporated/33.110.txt#L707-L708"
+          via: "or/multnomah/_unincorporated/33.110.txt#L422,L444,L453"
     setback_alley_side_ft:
       # The SIDE half of the alley sentence quoted on the rear setback above,
       # on the one line it is about: no side setback from a side lot line
       # abutting an alley. Its own field because `setback_side_ft` is one
       # number for both side lines; the far side yard keeps that number.
       exempt: true
-      quote: "or/multnomah/_unincorporated/33.110.txt#L710-L711"
-      via: "or/multnomah/_unincorporated/33.110.txt#L426,L448,L457"
+      quote: "or/multnomah/_unincorporated/33.110.txt#L707-L708"
+      via: "or/multnomah/_unincorporated/33.110.txt#L422,L444,L453"
     setback_side_ft:
       value: 10
-      quote: "or/multnomah/_unincorporated/33.110.txt#L451"
+      quote: "or/multnomah/_unincorporated/33.110.txt#L447"
       # FOLLOWUPS 205: the flag-lot standards ride a hold on the fact, as on
       # Portland's own zones (portland.yaml).
       qualified_by:
         fact: pdx_flag_lot
         cite: PCC 33.110.255.B (flag lots), as it reaches the Portland-administered pockets -- a large flag lot's required building setback is the same along all lot lines, 15 feet in RF, R20 and R10 and 10 feet in R7, R5 and R2.5, with a landscaped buffer at least 5 feet deep round a flag of 10,000 square feet or less that the required outdoor area may not enter, and building coverage counted on the flag alone; a small flag lot (flag under 3,000 square feet) has 5 foot setbacks, a 20 foot height and a 0.5 to 1 floor area ratio. Whether a lot is a flag lot is read from its shape only as far as 'plainly not' (flats/config/flag_lot.yaml); any other lot is held on the fact
-        quote: "or/multnomah/_unincorporated/33.110.txt#L1213-L1234,L1248-L1257"
+        quote: "or/multnomah/_unincorporated/33.110.txt#L1209-L1230,L1244-L1253"
   R5:
     # Table 110-4, Maximum FAR, the "4 or more total dwelling units" row:
     # 0.8 to 1 in R5 (cards-mult, 2026-11-30: found reading the 33.110 card
@@ -6540,26 +6648,26 @@ zones:
     max_far:
       value: 0.8
       cite: PCC 33.110 Table 110-4, Maximum FAR, 4 or more total dwelling units, R5 column; 33.110.210.B
-      quote: "or/multnomah/_unincorporated/33.110.txt#L423-L426,L428,L432-L435"
-      via: "or/multnomah/_unincorporated/33.110.txt#L484-L488"
+      quote: "or/multnomah/_unincorporated/33.110.txt#L419-L422,L424,L428-L431"
+      via: "or/multnomah/_unincorporated/33.110.txt#L480-L484"
     entrance_faces_street:
       value: required
       cite: "Portland Zoning Code 33.110.230 as Multnomah applies it: at least one main entrance within 8 feet of the longest street-facing wall, facing the street, at up to 45 degrees, or opening onto a porch (FOLLOWUPS 153; the pod's doors stay on its 80 ft face and it takes none of the alternatives, rulings.yaml 2026-11-08-no-porch-end-door)"
-      url: https://www.portland.gov/sites/default/files/code/110-sd-zone_3.pdf
+      url: https://www.portland.gov/sites/default/files/code/110-sd-zone_2.pdf
       retrieved: '2026-08-27'
-      quote: "or/multnomah/_unincorporated/33.110.txt#L768-L769,L781-L812"
-      via: "or/multnomah/_unincorporated/33.110.txt#L81-L84,L768-L769"
+      quote: "or/multnomah/_unincorporated/33.110.txt#L765-L766,L778-L809"
+      via: "or/multnomah/_unincorporated/33.110.txt#L81-L84,L765-L766"
     entrance_angle_max_deg:
       value: 45
       cite: "Portland Zoning Code 33.110.230 as Multnomah applies it: \"b. Be at an angle of up to 45 degrees from the street; or\" -- the angle the main entrance may stand off the street (rel4 move-read finding 2)"
-      url: https://www.portland.gov/sites/default/files/code/110-sd-zone_3.pdf
+      url: https://www.portland.gov/sites/default/files/code/110-sd-zone_2.pdf
       retrieved: '2026-08-27'
-      quote: "or/multnomah/_unincorporated/33.110.txt#L790"
-      via: "or/multnomah/_unincorporated/33.110.txt#L81-L84,L768-L769"
+      quote: "or/multnomah/_unincorporated/33.110.txt#L787"
+      via: "or/multnomah/_unincorporated/33.110.txt#L81-L84,L765-L766"
     cite_default:
       cite: Portland Zoning Code 33.110 Tables 110-2/110-4/110-5/110-7 (Portland-administered
         pockets); 33.110.205
-      url: https://www.portland.gov/sites/default/files/code/110-sd-zone_3.pdf
+      url: https://www.portland.gov/sites/default/files/code/110-sd-zone_2.pdf
       retrieved: '2026-08-20'
     quadplex_allowed:
       # Table 110-2, Fourplex row, R5 column: Yes. The fifth of the six
@@ -6567,7 +6675,7 @@ zones:
       # unread -- R20, R10, R7 and RF have been encoded off this table since
       # the port.
       value: true
-      quote: "or/multnomah/_unincorporated/33.110.txt#L310"
+      quote: "or/multnomah/_unincorporated/33.110.txt#L306"
       variants:
         # The Constrained Sites overlay (the "z" on the zoning map) takes the
         # allowance away again on any lot it touches in any portion: 33.418.040.B
@@ -6589,7 +6697,7 @@ zones:
         - value: true
           when: [constrained_sites_overlay, attached_house_division]
           cite: PCC 33.110 Table 110-2 (Attached house); 33.418.040 lists no attached house
-          quote: "or/multnomah/_unincorporated/33.110.txt#L302-L303"
+          quote: "or/multnomah/_unincorporated/33.110.txt#L298-L299"
       # PLAN DISTRICTS, held (2026-11-09). Title 33 governs this pocket, so a
       # Portland plan district mapped over it controls over the base zone
       # (33.500.040). Johnson Creek Basin, Northwest Hills and Pleasant Valley
@@ -6612,10 +6720,10 @@ zones:
       # -- a relaxation, and it can only raise the ceiling.
       value: 30
       cite: PCC 33.110 Table 110-4; 33.110.215
-      quote: "or/multnomah/_unincorporated/33.110.txt#L426,L445"
+      quote: "or/multnomah/_unincorporated/33.110.txt#L422,L441"
     setback_front_ft:
       value: 10
-      quote: "or/multnomah/_unincorporated/33.110.txt#L449"
+      quote: "or/multnomah/_unincorporated/33.110.txt#L445"
     # PCC 33.266.120.C.2 (C.2.a before the 11/1/26 reprint), from this layer's own copy of Title 33 (the same
     # file, hash for hash, as the Portland layer's). Re-read 2026-11-09
     # (FOLLOWUPS 112(b), the page-check card that cited the county): this is a
@@ -6628,19 +6736,19 @@ zones:
     parking_street_setback_ft:
       value: 10
       cite: PCC 33.266.120.C.2, parking spaces not allowed within the first 10 feet from a front lot line (Title 33 as the county adopted it for the Portland-administered pockets)
-      url: https://www.portland.gov/sites/default/files/code/266-parking_2.pdf
+      url: https://www.portland.gov/sites/default/files/code/266-parking_3.pdf
       retrieved: '2026-09-01'
       quote: "or/multnomah/_unincorporated/33.266.txt#L272,L275-L277,L309-L311"
-      via: "or/multnomah/_unincorporated/33.110.txt#L79-L83,L2001-L2003"
+      via: "or/multnomah/_unincorporated/33.110.txt#L79-L83,L1997-L1999"
     # Stated of the front lot line; a corner's side street is held to "the
     # side street setback" (2026-12-17, the court-setback hold; as portland.yaml).
     parking_street_setback_front_only:
       value: true
       cite: PCC 33.266.120.C.2, parking spaces not allowed within the first 10 feet from a front lot line, and on corner lots not within the side street setback (Title 33 as the county adopted it for the Portland-administered pockets)
-      url: https://www.portland.gov/sites/default/files/code/266-parking_2.pdf
+      url: https://www.portland.gov/sites/default/files/code/266-parking_3.pdf
       retrieved: '2026-09-01'
       quote: "or/multnomah/_unincorporated/33.266.txt#L272,L275-L277,L309-L311"
-      via: "or/multnomah/_unincorporated/33.110.txt#L79-L83,L2001-L2003"
+      via: "or/multnomah/_unincorporated/33.110.txt#L79-L83,L1997-L1999"
     # TITLE 33 PARKING FOR THIS POCKET (2026-11-09; see `notes:` for whose code
     # this is). Every field `defaults:` takes from MCC 39.6500-39.6600 is
     # overridden here with the PCC 33.266.120 answer, from this layer's own
@@ -6653,25 +6761,25 @@ zones:
     parking_min_per_unit:
       exempt: true
       cite: PCC 33.266, the chapter's own section list -- no minimum-parking section
-      url: https://www.portland.gov/sites/default/files/code/266-parking_2.pdf
+      url: https://www.portland.gov/sites/default/files/code/266-parking_3.pdf
       retrieved: '2026-09-01'
       quote: "or/multnomah/_unincorporated/33.266.txt#L8-L17"
-      via: "or/multnomah/_unincorporated/33.110.txt#L79-L83,L2001-L2003"
+      via: "or/multnomah/_unincorporated/33.110.txt#L79-L83,L1997-L1999"
     # D.1, the same rectangle the county states, now cited to the code that governs.
     parking_stall_width_ft:
       value: 9
       cite: PCC 33.266.120.D.1, "A parking space must be at least 9 feet by 18 feet"
-      url: https://www.portland.gov/sites/default/files/code/266-parking_2.pdf
+      url: https://www.portland.gov/sites/default/files/code/266-parking_3.pdf
       retrieved: '2026-09-01'
       quote: "or/multnomah/_unincorporated/33.266.txt#L272,L275-L277,L331"
-      via: "or/multnomah/_unincorporated/33.110.txt#L79-L83,L2001-L2003"
+      via: "or/multnomah/_unincorporated/33.110.txt#L79-L83,L1997-L1999"
     parking_stall_depth_ft:
       value: 18
       cite: PCC 33.266.120.D.1, "A parking space must be at least 9 feet by 18 feet"
-      url: https://www.portland.gov/sites/default/files/code/266-parking_2.pdf
+      url: https://www.portland.gov/sites/default/files/code/266-parking_3.pdf
       retrieved: '2026-09-01'
       quote: "or/multnomah/_unincorporated/33.266.txt#L272,L275-L277,L331"
-      via: "or/multnomah/_unincorporated/33.110.txt#L79-L83,L2001-L2003"
+      via: "or/multnomah/_unincorporated/33.110.txt#L79-L83,L1997-L1999"
     # THE AISLE. 33.266.120 (L272-L361) never uses the word, and 33.266.130,
     # whose Table 266-4 prints aisles, excludes "residential vehicle areas
     # subject to the standards of 33.266.120" (130.B), so no code number binds
@@ -6684,17 +6792,17 @@ zones:
     parking_aisle_one_way_ft:
       value: 20
       cite: PCC Table 266-4 (33.266.130), 90 degrees, 1-way aisle; adopted for the fourplex in the Portland-administered pockets by Steph 2026-11-09 (33.266.120 states no aisle)
-      url: https://www.portland.gov/sites/default/files/code/266-parking_2.pdf
+      url: https://www.portland.gov/sites/default/files/code/266-parking_3.pdf
       retrieved: '2026-09-01'
       quote: "or/multnomah/_unincorporated/33.266.txt#L398-L399,L508-L509,L530-L532,L539"
-      via: "or/multnomah/_unincorporated/33.110.txt#L79-L83,L2001-L2003"
+      via: "or/multnomah/_unincorporated/33.110.txt#L79-L83,L1997-L1999"
     parking_aisle_two_way_ft:
       value: 20
       cite: PCC Table 266-4 (33.266.130), 90 degrees, 2-way aisle; adopted for the fourplex in the Portland-administered pockets by Steph 2026-11-09 (33.266.120 states no aisle)
-      url: https://www.portland.gov/sites/default/files/code/266-parking_2.pdf
+      url: https://www.portland.gov/sites/default/files/code/266-parking_3.pdf
       retrieved: '2026-09-01'
       quote: "or/multnomah/_unincorporated/33.266.txt#L398-L399,L508-L509,L530-L532,L539"
-      via: "or/multnomah/_unincorporated/33.110.txt#L79-L83,L2001-L2003"
+      via: "or/multnomah/_unincorporated/33.110.txt#L79-L83,L1997-L1999"
     # THE PARALLEL ROW (Steph 2026-12-13, rulings.yaml
     # 2026-12-13-parallel-stalls-along-back-wall), as the Portland layer reads it:
     # 33.266.120.D.1 prints one space size for every angle, 9 by 18, laid along
@@ -6705,38 +6813,38 @@ zones:
     parking_parallel_stall_length_ft:
       value: 18
       cite: PCC 33.266.120.D.1, "A parking space must be at least 9 feet by 18 feet" (laid along the aisle)
-      url: https://www.portland.gov/sites/default/files/code/266-parking_2.pdf
+      url: https://www.portland.gov/sites/default/files/code/266-parking_3.pdf
       retrieved: '2026-12-13'
       quote: "or/multnomah/_unincorporated/33.266.txt#L272,L275-L277,L331"
-      via: "or/multnomah/_unincorporated/33.110.txt#L79-L83,L2001-L2003"
+      via: "or/multnomah/_unincorporated/33.110.txt#L79-L83,L1997-L1999"
     parking_parallel_stall_width_ft:
       value: 9
       cite: PCC 33.266.120.D.1, "A parking space must be at least 9 feet by 18 feet"
-      url: https://www.portland.gov/sites/default/files/code/266-parking_2.pdf
+      url: https://www.portland.gov/sites/default/files/code/266-parking_3.pdf
       retrieved: '2026-12-13'
       quote: "or/multnomah/_unincorporated/33.266.txt#L272,L275-L277,L331"
-      via: "or/multnomah/_unincorporated/33.110.txt#L79-L83,L2001-L2003"
+      via: "or/multnomah/_unincorporated/33.110.txt#L79-L83,L1997-L1999"
     parking_parallel_aisle_two_way_ft:
       value: 20
       cite: PCC Table 266-4 (33.266.130), 0 degrees (Parallel), 2-way aisle "20 ft."; adopted for the fourplex in the Portland-administered pockets by Steph 2026-11-09 (33.266.120 states no aisle)
-      url: https://www.portland.gov/sites/default/files/code/266-parking_2.pdf
+      url: https://www.portland.gov/sites/default/files/code/266-parking_3.pdf
       retrieved: '2026-12-13'
       quote: "or/multnomah/_unincorporated/33.266.txt#L398-L399,L508-L509,L530-L535"
-      via: "or/multnomah/_unincorporated/33.110.txt#L79-L83,L2001-L2003"
+      via: "or/multnomah/_unincorporated/33.110.txt#L79-L83,L1997-L1999"
     driveway_min_width_one_way_ft:
       value: 9
       cite: PCC 33.266.120.D.2, minimum driveway width on private property
-      url: https://www.portland.gov/sites/default/files/code/266-parking_2.pdf
+      url: https://www.portland.gov/sites/default/files/code/266-parking_3.pdf
       retrieved: '2026-09-01'
       quote: "or/multnomah/_unincorporated/33.266.txt#L272,L275-L277,L332"
-      via: "or/multnomah/_unincorporated/33.110.txt#L79-L83,L2001-L2003"
+      via: "or/multnomah/_unincorporated/33.110.txt#L79-L83,L1997-L1999"
     driveway_min_width_two_way_ft:
       value: 9
       cite: PCC 33.266.120.D.2, minimum driveway width on private property
-      url: https://www.portland.gov/sites/default/files/code/266-parking_2.pdf
+      url: https://www.portland.gov/sites/default/files/code/266-parking_3.pdf
       retrieved: '2026-09-01'
       quote: "or/multnomah/_unincorporated/33.266.txt#L272,L275-L277,L332"
-      via: "or/multnomah/_unincorporated/33.110.txt#L79-L83,L2001-L2003"
+      via: "or/multnomah/_unincorporated/33.110.txt#L79-L83,L1997-L1999"
     # THE NARROW DRIVE (rulings.yaml 2026-11-10-portland-driveway-9ft,
     # "9ft in Portland", carried to the pockets as 2026-11-09-multco-
     # pockets-portland-parking carried the aisle): D.2's 9 ft is the only
@@ -6747,10 +6855,10 @@ zones:
     driveway_lane_narrow_ft:
       value: 9
       cite: PCC 33.266.120.D.2, "The minimum driveway width on private property is 9 feet"; Steph's ruling 2026-11-10 that the drive lane may be drawn as narrow as Portland's 9 ft, in the Portland-administered pockets as for the aisle (rulings.yaml 2026-11-10-portland-driveway-9ft)
-      url: https://www.portland.gov/sites/default/files/code/266-parking_2.pdf
+      url: https://www.portland.gov/sites/default/files/code/266-parking_3.pdf
       retrieved: '2026-11-10'
       quote: "or/multnomah/_unincorporated/33.266.txt#L272,L275-L277,L330,L332"
-      via: "or/multnomah/_unincorporated/33.110.txt#L79-L83,L2001-L2003"
+      via: "or/multnomah/_unincorporated/33.110.txt#L79-L83,L1997-L1999"
     # C.1.a: vehicle area barred between the primary structure and the street;
     # the 32-foot escape is for houses, and a fourplex never gets it. What
     # survives is the court behind the front and side-street building lines,
@@ -6758,36 +6866,36 @@ zones:
     parking_front_prohibited:
       value: true
       cite: PCC 33.266.120.C.1.a, vehicle area prohibited between the primary structure and the street
-      url: https://www.portland.gov/sites/default/files/code/266-parking_2.pdf
+      url: https://www.portland.gov/sites/default/files/code/266-parking_3.pdf
       retrieved: '2026-09-01'
       quote: "or/multnomah/_unincorporated/33.266.txt#L272,L275-L277,L286-L288,L294-L297"
-      via: "or/multnomah/_unincorporated/33.110.txt#L79-L83,L2001-L2003"
+      via: "or/multnomah/_unincorporated/33.110.txt#L79-L83,L1997-L1999"
     # C.1.a(1): the court entirely behind the front AND side street building
     # lines, a building line running the lot line's length at the building's
     # closest distance (Title 33's 33.910; FOLLOWUPS 223).
     parking_behind_building_lines:
       value: true
       cite: PCC 33.266.120.C.1.a(1), parking spaces allowed only entirely behind the front and side street building lines (Title 33 as the county adopted it for the Portland-administered pockets)
-      url: https://www.portland.gov/sites/default/files/code/266-parking_2.pdf
+      url: https://www.portland.gov/sites/default/files/code/266-parking_3.pdf
       retrieved: '2026-09-01'
       quote: "or/multnomah/_unincorporated/33.266.txt#L272,L275-L277,L286-L288,L294-L297"
-      via: "or/multnomah/_unincorporated/33.110.txt#L79-L83,L2001-L2003"
+      via: "or/multnomah/_unincorporated/33.110.txt#L79-L83,L1997-L1999"
     # C.1.b: no more than 40 percent of the land between the front lot line and the front building line paved.
     parking_front_yard_max_pct:
       value: 40
       cite: PCC 33.266.120.C.1.b, share of the land between front lot line and front building line usable as vehicle area
-      url: https://www.portland.gov/sites/default/files/code/266-parking_2.pdf
+      url: https://www.portland.gov/sites/default/files/code/266-parking_3.pdf
       retrieved: '2026-09-01'
       quote: "or/multnomah/_unincorporated/33.266.txt#L272,L275-L277,L301-L302"
-      via: "or/multnomah/_unincorporated/33.110.txt#L79-L83,L2001-L2003"
+      via: "or/multnomah/_unincorporated/33.110.txt#L79-L83,L1997-L1999"
     # C.3: where the lot abuts an alley, all parking and vehicle access is from it.
     parking_alley_access_required:
       value: true
       cite: PCC 33.266.120.C.3, all parking and vehicle access from the alley where the lot abuts one
-      url: https://www.portland.gov/sites/default/files/code/266-parking_2.pdf
+      url: https://www.portland.gov/sites/default/files/code/266-parking_3.pdf
       retrieved: '2026-09-01'
       quote: "or/multnomah/_unincorporated/33.266.txt#L272,L275-L277,L326-L327"
-      via: "or/multnomah/_unincorporated/33.110.txt#L79-L83,L2001-L2003"
+      via: "or/multnomah/_unincorporated/33.110.txt#L79-L83,L1997-L1999"
     # THE ALLEY AS THE AISLE (Steph 2026-11-09, "Extend both", carrying
     # 2026-09-13-portland-alley-is-aisle): on a lot C.3 sends to the alley the
     # row of stalls backs straight out into it, with 33.266.130.F.1.b(2)'s 20 ft
@@ -6798,40 +6906,40 @@ zones:
     parking_alley_backout_ft:
       value: 20
       cite: PCC 33.266.130.F.1.b(2), 20 ft of maneuvering from the end of each space to the opposite side of the alley, applied to the fourplex in the Portland-administered pockets by Steph's ruling 2026-11-09
-      url: https://www.portland.gov/sites/default/files/code/266-parking_2.pdf
+      url: https://www.portland.gov/sites/default/files/code/266-parking_3.pdf
       retrieved: '2026-09-01'
       quote: "or/multnomah/_unincorporated/33.266.txt#L499-L502"
-      via: "or/multnomah/_unincorporated/33.110.txt#L79-L83,L2001-L2003"
+      via: "or/multnomah/_unincorporated/33.110.txt#L79-L83,L1997-L1999"
     # C.1.a(1): behind the front and side-street building lines is allowed, so the interior side yard is open.
     parking_side_prohibited:
       exempt: true
       cite: PCC 33.266.120.C.1.a(1), parking spaces behind the front and side street building lines allowed, which leaves the interior side yard open
-      url: https://www.portland.gov/sites/default/files/code/266-parking_2.pdf
+      url: https://www.portland.gov/sites/default/files/code/266-parking_3.pdf
       retrieved: '2026-09-01'
       quote: "or/multnomah/_unincorporated/33.266.txt#L272,L275-L277,L294-L295"
-      via: "or/multnomah/_unincorporated/33.110.txt#L79-L83,L2001-L2003"
+      via: "or/multnomah/_unincorporated/33.110.txt#L79-L83,L1997-L1999"
     parking_side_yard_allowed:
       value: lane_and_court
       cite: PCC 33.266.120.C.1.a(1), parking spaces and driveways behind the front and side street building lines are allowed
-      url: https://www.portland.gov/sites/default/files/code/266-parking_2.pdf
+      url: https://www.portland.gov/sites/default/files/code/266-parking_3.pdf
       retrieved: '2026-09-01'
       quote: "or/multnomah/_unincorporated/33.266.txt#L272,L275-L277,L294-L297"
-      via: "or/multnomah/_unincorporated/33.110.txt#L79-L83,L2001-L2003"
+      via: "or/multnomah/_unincorporated/33.110.txt#L79-L83,L1997-L1999"
     parking_side_yard_stated:
       value: lane_and_court
       cite: PCC 33.266.120.C.1.a(1), parking spaces and driveways behind the front and side street building lines are allowed
-      url: https://www.portland.gov/sites/default/files/code/266-parking_2.pdf
+      url: https://www.portland.gov/sites/default/files/code/266-parking_3.pdf
       retrieved: '2026-09-01'
       quote: "or/multnomah/_unincorporated/33.266.txt#L272,L275-L277,L294-L297"
-      via: "or/multnomah/_unincorporated/33.110.txt#L79-L83,L2001-L2003"
+      via: "or/multnomah/_unincorporated/33.110.txt#L79-L83,L1997-L1999"
     # C.3 names the alley and no street otherwise (the Portland layer's whole-folder grep, 2026-09-19, same text).
     corner_access_street:
       value: any
       cite: PCC 33.266.120.C.3, access from the alley where the lot abuts one, and no street named otherwise
-      url: https://www.portland.gov/sites/default/files/code/266-parking_2.pdf
+      url: https://www.portland.gov/sites/default/files/code/266-parking_3.pdf
       retrieved: '2026-09-01'
       quote: "or/multnomah/_unincorporated/33.266.txt#L272,L275-L277,L326-L327"
-      via: "or/multnomah/_unincorporated/33.110.txt#L79-L83,L2001-L2003"
+      via: "or/multnomah/_unincorporated/33.110.txt#L79-L83,L1997-L1999"
     # NO PERIMETER BUFFER. The county's five feet is 39.8045 reached through
     # 39.6585. Title 33's perimeter landscaping is 33.266.130's, which 130.B
     # keeps off this building's parking; 120's only mention of it is the
@@ -6839,24 +6947,24 @@ zones:
     parking_lot_line_buffer_ft:
       exempt: true
       cite: PCC 33.266.120 states no parking-area landscaping for this building; 33.266.130.B excludes it from 130's perimeter standard
-      url: https://www.portland.gov/sites/default/files/code/266-parking_2.pdf
+      url: https://www.portland.gov/sites/default/files/code/266-parking_3.pdf
       retrieved: '2026-09-01'
       quote: "or/multnomah/_unincorporated/33.266.txt#L272,L275-L282,L398-L399"
-      via: "or/multnomah/_unincorporated/33.110.txt#L79-L83,L2001-L2003"
+      via: "or/multnomah/_unincorporated/33.110.txt#L79-L83,L1997-L1999"
     # Which line is the front: PCC 33.910, Front Lot Line (the Portland layer's stored copy of the same definitions chapter).
     front_lot_line_corner:
       value: shortest
       cite: PCC 33.910, Front Lot Line, the shortest street lot line on a corner lot
-      url: https://www.portland.gov/sites/default/files/code/910-definitions_0.pdf
+      url: https://www.portland.gov/sites/default/files/code/910-definitions_1.pdf
       retrieved: '2026-08-27'
-      quote: "or/multnomah/portland/33.910/33.910.030.txt#L541-L546"
+      quote: "or/multnomah/portland/33.910/33.910.030.txt#L535-L540"
       via: "or/multnomah/portland/33.910/33.910.010.txt#L1-L3"
     front_lot_line_through:
       value: both
       cite: PCC 33.910, Front Lot Line, a through lot has two front lot lines
-      url: https://www.portland.gov/sites/default/files/code/910-definitions_0.pdf
+      url: https://www.portland.gov/sites/default/files/code/910-definitions_1.pdf
       retrieved: '2026-08-27'
-      quote: "or/multnomah/portland/33.910/33.910.030.txt#L543-L546"
+      quote: "or/multnomah/portland/33.910/33.910.030.txt#L537-L540"
       via: "or/multnomah/portland/33.910/33.910.010.txt#L1-L3"
     # REQUIRED OUTDOOR AREA, Title 33's (2026-11-09). Table 110-4 prints 250 sq ft
     # per lot and a 12 by 12 square for RF through R5, and 33.110.240.B says the
@@ -6866,41 +6974,41 @@ zones:
     open_space_min_sqft:
       value: 250
       cite: PCC 33.110 Table 110-4, Required Outdoor Area (minimum area); 33.110.240 (Title 33 as the county adopted it for the Portland-administered pockets)
-      url: https://www.portland.gov/sites/default/files/code/110-sd-zone_3.pdf
+      url: https://www.portland.gov/sites/default/files/code/110-sd-zone_2.pdf
       retrieved: '2026-08-27'
-      quote: "or/multnomah/_unincorporated/33.110.txt#L423-L426,L461-L465,L851-L870"
+      quote: "or/multnomah/_unincorporated/33.110.txt#L419-L422,L457-L461,L847-L866"
     open_space_min_dimension_ft:
       value: 12
       cite: PCC 33.110 Table 110-4, Required Outdoor Area (minimum dimension), RF through R5 columns; 33.110.240.B
-      url: https://www.portland.gov/sites/default/files/code/110-sd-zone_3.pdf
+      url: https://www.portland.gov/sites/default/files/code/110-sd-zone_2.pdf
       retrieved: '2026-08-27'
-      quote: "or/multnomah/_unincorporated/33.110.txt#L461-L465,L859-L861"
+      quote: "or/multnomah/_unincorporated/33.110.txt#L457-L461,L855-L857"
     setback_side_ft:
       value: 5
-      quote: "or/multnomah/_unincorporated/33.110.txt#L451"
+      quote: "or/multnomah/_unincorporated/33.110.txt#L447"
       # FOLLOWUPS 205: the flag-lot standards ride a hold on the fact, as on
       # Portland's own zones (portland.yaml).
       qualified_by:
         fact: pdx_flag_lot
         cite: PCC 33.110.255.B (flag lots), as it reaches the Portland-administered pockets -- a large flag lot's required building setback is the same along all lot lines, 15 feet in RF, R20 and R10 and 10 feet in R7, R5 and R2.5, with a landscaped buffer at least 5 feet deep round a flag of 10,000 square feet or less that the required outdoor area may not enter, and building coverage counted on the flag alone; a small flag lot (flag under 3,000 square feet) has 5 foot setbacks, a 20 foot height and a 0.5 to 1 floor area ratio. Whether a lot is a flag lot is read from its shape only as far as 'plainly not' (flats/config/flag_lot.yaml); any other lot is held on the fact
-        quote: "or/multnomah/_unincorporated/33.110.txt#L1213-L1234,L1248-L1257"
+        quote: "or/multnomah/_unincorporated/33.110.txt#L1209-L1230,L1244-L1253"
     setback_rear_ft:
       value: 5
-      quote: "or/multnomah/_unincorporated/33.110.txt#L453"
+      quote: "or/multnomah/_unincorporated/33.110.txt#L449"
       variants:
         # 33.110.220.D.9, the rear half, keyed to the line -- see R10.
         - exempt: true
           when: [alley_at_rear]
-          quote: "or/multnomah/_unincorporated/33.110.txt#L710-L711"
-          via: "or/multnomah/_unincorporated/33.110.txt#L426,L448,L457"
+          quote: "or/multnomah/_unincorporated/33.110.txt#L707-L708"
+          via: "or/multnomah/_unincorporated/33.110.txt#L422,L444,L453"
     setback_alley_side_ft:
       # The SIDE half of the alley sentence quoted on the rear setback above,
       # on the one line it is about: no side setback from a side lot line
       # abutting an alley. Its own field because `setback_side_ft` is one
       # number for both side lines; the far side yard keeps that number.
       exempt: true
-      quote: "or/multnomah/_unincorporated/33.110.txt#L710-L711"
-      via: "or/multnomah/_unincorporated/33.110.txt#L426,L448,L457"
+      quote: "or/multnomah/_unincorporated/33.110.txt#L707-L708"
+      via: "or/multnomah/_unincorporated/33.110.txt#L422,L444,L453"
     setback_garage_entrance_ft:
       # 33.110.220.D.9 in the county's copy of the chapter, the same sentence
       # at the same lines as Portland's: "Alley. No side, rear, or garage
@@ -6910,12 +7018,12 @@ zones:
       # only. No county lot carries an alley edge in the street file
       # (quadfit s4, 2026-09-12), so this is a matter of record until one does.
       value: 18
-      quote: "or/multnomah/_unincorporated/33.110.txt#L455"
+      quote: "or/multnomah/_unincorporated/33.110.txt#L451"
       variants:
         - exempt: true
           when: [abuts_alley]
-          quote: "or/multnomah/_unincorporated/33.110.txt#L710-L711"
-          via: "or/multnomah/_unincorporated/33.110.txt#L426,L448,L457"
+          quote: "or/multnomah/_unincorporated/33.110.txt#L707-L708"
+          via: "or/multnomah/_unincorporated/33.110.txt#L422,L444,L453"
     min_lot_sqft:
       # Table 110-7, "Triplex and Fourplex Minimum Lot Area Standard": 3,000
       # square feet in R5. The smallest fourplex lot minimum in this layer, and
@@ -6927,7 +7035,7 @@ zones:
       # are prohibited". A relief with an expiry date is a different thing from
       # a relief, and nothing in the value model holds a date.
       value: 3000
-      quote: "or/multnomah/_unincorporated/33.110.txt#L1452"
+      quote: "or/multnomah/_unincorporated/33.110.txt#L1449"
     min_lot_width_ft:
       # The county's copy of PCC 33.110.202, Table 110-3, row "RF through R5
       # Zones": a primary structure needs a lot "36 feet wide and" meeting
@@ -6935,7 +7043,7 @@ zones:
       # (flats/oldcards-pdx 74489aa58, oldcards-mult 2026-12-04). The pod's own
       # area row is Table 110-7's (min_lot_sqft above): only the width is new.
       value: 36
-      quote: "or/multnomah/_unincorporated/33.110.txt#L372-L376"
+      quote: "or/multnomah/_unincorporated/33.110.txt#L368-L372"
     lot_of_record_relief:
       # C.1 (created on or after July 26, 1979), C.3 (no common ownership with
       # an abutting lot since then) and C.4.b (a lot clear of the E, River E
@@ -6943,10 +7051,10 @@ zones:
       # lot off Table 110-3. None of those histories is held: a lot under 36 ft
       # is YELLOW on MEASURE-LOT-OF-RECORD, never GREEN or RED. Width only.
       value: lot_width
-      quote: "or/multnomah/_unincorporated/33.110.txt#L340-L341,L351-L354,L360-L367"
+      quote: "or/multnomah/_unincorporated/33.110.txt#L336-L337,L347-L350,L356-L363"
     lot_of_record_condition:
       value: adjoining_ownership
-      quote: "or/multnomah/_unincorporated/33.110.txt#L351-L354"
+      quote: "or/multnomah/_unincorporated/33.110.txt#L347-L350"
     min_density_trigger_lot_sqft:
       # 33.110.205.C.2: "In the R5 zone, a minimum of two dwelling units are
       # required on sites that are 10,000 square feet or larger in total site
@@ -6955,11 +7063,11 @@ zones:
       # a standard somebody has to be able to see was considered.
       value: 10000
       cite: PCC 33.110.205.C.2
-      quote: "or/multnomah/_unincorporated/33.110.txt#L414,L415"
+      quote: "or/multnomah/_unincorporated/33.110.txt#L410,L411"
     min_units_at_trigger:
       value: 2
       cite: PCC 33.110.205.C.2
-      quote: "or/multnomah/_unincorporated/33.110.txt#L414,L415"
+      quote: "or/multnomah/_unincorporated/33.110.txt#L410,L411"
     coverage_curve:
       # Table 110-5, "Maximum Building Coverage Allowed in the RF through R2.5
       # Zones". Each triple is [lot size at which the row starts, square feet
@@ -6971,8 +7079,8 @@ zones:
       - [3000, 1500, 37.5]
       - [5000, 2250, 15]
       - [20000, 4500, 7.5]
-      quote: "or/multnomah/_unincorporated/33.110.txt#L745-L751"
-      via: "or/multnomah/_unincorporated/33.110.txt#L426,L458-L460"
+      quote: "or/multnomah/_unincorporated/33.110.txt#L742-L748"
+      via: "or/multnomah/_unincorporated/33.110.txt#L422,L454-L456"
     notes: >-
       A Portland-administered pocket, same as R20, R10, R7 and RF above. The
       standards come from PCC Chapter 33.110 rather than from MCC Chapter 39,
@@ -7000,29 +7108,29 @@ zones:
     max_far:
       value: 0.7
       cite: PCC 33.110 Table 110-4, Maximum FAR, 4 or more total dwelling units, R7 column; 33.110.210.B
-      quote: "or/multnomah/_unincorporated/33.110.txt#L423-L426,L428,L432-L435"
-      via: "or/multnomah/_unincorporated/33.110.txt#L484-L488"
+      quote: "or/multnomah/_unincorporated/33.110.txt#L419-L422,L424,L428-L431"
+      via: "or/multnomah/_unincorporated/33.110.txt#L480-L484"
     entrance_faces_street:
       value: required
       cite: "Portland Zoning Code 33.110.230 as Multnomah applies it: at least one main entrance within 8 feet of the longest street-facing wall, facing the street, at up to 45 degrees, or opening onto a porch (FOLLOWUPS 153; the pod's doors stay on its 80 ft face and it takes none of the alternatives, rulings.yaml 2026-11-08-no-porch-end-door)"
-      url: https://www.portland.gov/sites/default/files/code/110-sd-zone_3.pdf
+      url: https://www.portland.gov/sites/default/files/code/110-sd-zone_2.pdf
       retrieved: '2026-08-27'
-      quote: "or/multnomah/_unincorporated/33.110.txt#L768-L769,L781-L812"
-      via: "or/multnomah/_unincorporated/33.110.txt#L81-L84,L768-L769"
+      quote: "or/multnomah/_unincorporated/33.110.txt#L765-L766,L778-L809"
+      via: "or/multnomah/_unincorporated/33.110.txt#L81-L84,L765-L766"
     entrance_angle_max_deg:
       value: 45
       cite: "Portland Zoning Code 33.110.230 as Multnomah applies it: \"b. Be at an angle of up to 45 degrees from the street; or\" -- the angle the main entrance may stand off the street (rel4 move-read finding 2)"
-      url: https://www.portland.gov/sites/default/files/code/110-sd-zone_3.pdf
+      url: https://www.portland.gov/sites/default/files/code/110-sd-zone_2.pdf
       retrieved: '2026-08-27'
-      quote: "or/multnomah/_unincorporated/33.110.txt#L790"
-      via: "or/multnomah/_unincorporated/33.110.txt#L81-L84,L768-L769"
+      quote: "or/multnomah/_unincorporated/33.110.txt#L787"
+      via: "or/multnomah/_unincorporated/33.110.txt#L81-L84,L765-L766"
     cite_default:
       cite: Portland Zoning Code 33.110 Tables 110-2/110-4/110-5/110-7
-      url: https://www.portland.gov/sites/default/files/code/110-sd-zone_3.pdf
+      url: https://www.portland.gov/sites/default/files/code/110-sd-zone_2.pdf
       retrieved: '2026-07-24'
     quadplex_allowed:
       value: true
-      quote: "or/multnomah/_unincorporated/33.110.txt#L310"
+      quote: "or/multnomah/_unincorporated/33.110.txt#L306"
       variants:
         # The Constrained Sites overlay (the "z" on the zoning map) takes the
         # allowance away again on any lot it touches in any portion: 33.418.040.B
@@ -7044,7 +7152,7 @@ zones:
         - value: true
           when: [constrained_sites_overlay, attached_house_division]
           cite: PCC 33.110 Table 110-2 (Attached house); 33.418.040 lists no attached house
-          quote: "or/multnomah/_unincorporated/33.110.txt#L302-L303"
+          quote: "or/multnomah/_unincorporated/33.110.txt#L298-L299"
       # PLAN DISTRICTS, held (2026-11-09). Title 33 governs this pocket, so a
       # Portland plan district mapped over it controls over the base zone
       # (33.500.040). Johnson Creek Basin, Northwest Hills and Pleasant Valley
@@ -7067,7 +7175,7 @@ zones:
       # -- a relaxation, and it can only raise the ceiling.
       value: 30
       cite: PCC 33.110 Table 110-4; 33.110.215
-      quote: "or/multnomah/_unincorporated/33.110.txt#L426,L445"
+      quote: "or/multnomah/_unincorporated/33.110.txt#L422,L441"
     min_density_trigger_lot_sqft:
       # 33.110.205.C.1, one sentence: "In the R7 zone, a minimum of two
       # dwelling units are required on sites that are 14,000 square feet or
@@ -7087,14 +7195,14 @@ zones:
       # count are printed on one, the trigger on the next.
       value: 14000
       cite: PCC 33.110.205.C.1
-      quote: "or/multnomah/_unincorporated/33.110.txt#L412,L413"
+      quote: "or/multnomah/_unincorporated/33.110.txt#L408,L409"
     min_units_at_trigger:
       value: 2
       cite: PCC 33.110.205.C.1
-      quote: "or/multnomah/_unincorporated/33.110.txt#L412,L413"
+      quote: "or/multnomah/_unincorporated/33.110.txt#L408,L409"
     setback_front_ft:
       value: 15
-      quote: "or/multnomah/_unincorporated/33.110.txt#L449"
+      quote: "or/multnomah/_unincorporated/33.110.txt#L445"
     # PCC 33.266.120.C.2 (C.2.a before the 11/1/26 reprint), from this layer's own copy of Title 33 (the same
     # file, hash for hash, as the Portland layer's). Re-read 2026-11-09
     # (FOLLOWUPS 112(b), the page-check card that cited the county): this is a
@@ -7107,19 +7215,19 @@ zones:
     parking_street_setback_ft:
       value: 10
       cite: PCC 33.266.120.C.2, parking spaces not allowed within the first 10 feet from a front lot line (Title 33 as the county adopted it for the Portland-administered pockets)
-      url: https://www.portland.gov/sites/default/files/code/266-parking_2.pdf
+      url: https://www.portland.gov/sites/default/files/code/266-parking_3.pdf
       retrieved: '2026-09-01'
       quote: "or/multnomah/_unincorporated/33.266.txt#L272,L275-L277,L309-L311"
-      via: "or/multnomah/_unincorporated/33.110.txt#L79-L83,L2001-L2003"
+      via: "or/multnomah/_unincorporated/33.110.txt#L79-L83,L1997-L1999"
     # Stated of the front lot line; a corner's side street is held to "the
     # side street setback" (2026-12-17, the court-setback hold; as portland.yaml).
     parking_street_setback_front_only:
       value: true
       cite: PCC 33.266.120.C.2, parking spaces not allowed within the first 10 feet from a front lot line, and on corner lots not within the side street setback (Title 33 as the county adopted it for the Portland-administered pockets)
-      url: https://www.portland.gov/sites/default/files/code/266-parking_2.pdf
+      url: https://www.portland.gov/sites/default/files/code/266-parking_3.pdf
       retrieved: '2026-09-01'
       quote: "or/multnomah/_unincorporated/33.266.txt#L272,L275-L277,L309-L311"
-      via: "or/multnomah/_unincorporated/33.110.txt#L79-L83,L2001-L2003"
+      via: "or/multnomah/_unincorporated/33.110.txt#L79-L83,L1997-L1999"
     # TITLE 33 PARKING FOR THIS POCKET (2026-11-09; see `notes:` for whose code
     # this is). Every field `defaults:` takes from MCC 39.6500-39.6600 is
     # overridden here with the PCC 33.266.120 answer, from this layer's own
@@ -7132,25 +7240,25 @@ zones:
     parking_min_per_unit:
       exempt: true
       cite: PCC 33.266, the chapter's own section list -- no minimum-parking section
-      url: https://www.portland.gov/sites/default/files/code/266-parking_2.pdf
+      url: https://www.portland.gov/sites/default/files/code/266-parking_3.pdf
       retrieved: '2026-09-01'
       quote: "or/multnomah/_unincorporated/33.266.txt#L8-L17"
-      via: "or/multnomah/_unincorporated/33.110.txt#L79-L83,L2001-L2003"
+      via: "or/multnomah/_unincorporated/33.110.txt#L79-L83,L1997-L1999"
     # D.1, the same rectangle the county states, now cited to the code that governs.
     parking_stall_width_ft:
       value: 9
       cite: PCC 33.266.120.D.1, "A parking space must be at least 9 feet by 18 feet"
-      url: https://www.portland.gov/sites/default/files/code/266-parking_2.pdf
+      url: https://www.portland.gov/sites/default/files/code/266-parking_3.pdf
       retrieved: '2026-09-01'
       quote: "or/multnomah/_unincorporated/33.266.txt#L272,L275-L277,L331"
-      via: "or/multnomah/_unincorporated/33.110.txt#L79-L83,L2001-L2003"
+      via: "or/multnomah/_unincorporated/33.110.txt#L79-L83,L1997-L1999"
     parking_stall_depth_ft:
       value: 18
       cite: PCC 33.266.120.D.1, "A parking space must be at least 9 feet by 18 feet"
-      url: https://www.portland.gov/sites/default/files/code/266-parking_2.pdf
+      url: https://www.portland.gov/sites/default/files/code/266-parking_3.pdf
       retrieved: '2026-09-01'
       quote: "or/multnomah/_unincorporated/33.266.txt#L272,L275-L277,L331"
-      via: "or/multnomah/_unincorporated/33.110.txt#L79-L83,L2001-L2003"
+      via: "or/multnomah/_unincorporated/33.110.txt#L79-L83,L1997-L1999"
     # THE AISLE. 33.266.120 (L272-L361) never uses the word, and 33.266.130,
     # whose Table 266-4 prints aisles, excludes "residential vehicle areas
     # subject to the standards of 33.266.120" (130.B), so no code number binds
@@ -7163,17 +7271,17 @@ zones:
     parking_aisle_one_way_ft:
       value: 20
       cite: PCC Table 266-4 (33.266.130), 90 degrees, 1-way aisle; adopted for the fourplex in the Portland-administered pockets by Steph 2026-11-09 (33.266.120 states no aisle)
-      url: https://www.portland.gov/sites/default/files/code/266-parking_2.pdf
+      url: https://www.portland.gov/sites/default/files/code/266-parking_3.pdf
       retrieved: '2026-09-01'
       quote: "or/multnomah/_unincorporated/33.266.txt#L398-L399,L508-L509,L530-L532,L539"
-      via: "or/multnomah/_unincorporated/33.110.txt#L79-L83,L2001-L2003"
+      via: "or/multnomah/_unincorporated/33.110.txt#L79-L83,L1997-L1999"
     parking_aisle_two_way_ft:
       value: 20
       cite: PCC Table 266-4 (33.266.130), 90 degrees, 2-way aisle; adopted for the fourplex in the Portland-administered pockets by Steph 2026-11-09 (33.266.120 states no aisle)
-      url: https://www.portland.gov/sites/default/files/code/266-parking_2.pdf
+      url: https://www.portland.gov/sites/default/files/code/266-parking_3.pdf
       retrieved: '2026-09-01'
       quote: "or/multnomah/_unincorporated/33.266.txt#L398-L399,L508-L509,L530-L532,L539"
-      via: "or/multnomah/_unincorporated/33.110.txt#L79-L83,L2001-L2003"
+      via: "or/multnomah/_unincorporated/33.110.txt#L79-L83,L1997-L1999"
     # THE PARALLEL ROW (Steph 2026-12-13, rulings.yaml
     # 2026-12-13-parallel-stalls-along-back-wall), as the Portland layer reads it:
     # 33.266.120.D.1 prints one space size for every angle, 9 by 18, laid along
@@ -7184,38 +7292,38 @@ zones:
     parking_parallel_stall_length_ft:
       value: 18
       cite: PCC 33.266.120.D.1, "A parking space must be at least 9 feet by 18 feet" (laid along the aisle)
-      url: https://www.portland.gov/sites/default/files/code/266-parking_2.pdf
+      url: https://www.portland.gov/sites/default/files/code/266-parking_3.pdf
       retrieved: '2026-12-13'
       quote: "or/multnomah/_unincorporated/33.266.txt#L272,L275-L277,L331"
-      via: "or/multnomah/_unincorporated/33.110.txt#L79-L83,L2001-L2003"
+      via: "or/multnomah/_unincorporated/33.110.txt#L79-L83,L1997-L1999"
     parking_parallel_stall_width_ft:
       value: 9
       cite: PCC 33.266.120.D.1, "A parking space must be at least 9 feet by 18 feet"
-      url: https://www.portland.gov/sites/default/files/code/266-parking_2.pdf
+      url: https://www.portland.gov/sites/default/files/code/266-parking_3.pdf
       retrieved: '2026-12-13'
       quote: "or/multnomah/_unincorporated/33.266.txt#L272,L275-L277,L331"
-      via: "or/multnomah/_unincorporated/33.110.txt#L79-L83,L2001-L2003"
+      via: "or/multnomah/_unincorporated/33.110.txt#L79-L83,L1997-L1999"
     parking_parallel_aisle_two_way_ft:
       value: 20
       cite: PCC Table 266-4 (33.266.130), 0 degrees (Parallel), 2-way aisle "20 ft."; adopted for the fourplex in the Portland-administered pockets by Steph 2026-11-09 (33.266.120 states no aisle)
-      url: https://www.portland.gov/sites/default/files/code/266-parking_2.pdf
+      url: https://www.portland.gov/sites/default/files/code/266-parking_3.pdf
       retrieved: '2026-12-13'
       quote: "or/multnomah/_unincorporated/33.266.txt#L398-L399,L508-L509,L530-L535"
-      via: "or/multnomah/_unincorporated/33.110.txt#L79-L83,L2001-L2003"
+      via: "or/multnomah/_unincorporated/33.110.txt#L79-L83,L1997-L1999"
     driveway_min_width_one_way_ft:
       value: 9
       cite: PCC 33.266.120.D.2, minimum driveway width on private property
-      url: https://www.portland.gov/sites/default/files/code/266-parking_2.pdf
+      url: https://www.portland.gov/sites/default/files/code/266-parking_3.pdf
       retrieved: '2026-09-01'
       quote: "or/multnomah/_unincorporated/33.266.txt#L272,L275-L277,L332"
-      via: "or/multnomah/_unincorporated/33.110.txt#L79-L83,L2001-L2003"
+      via: "or/multnomah/_unincorporated/33.110.txt#L79-L83,L1997-L1999"
     driveway_min_width_two_way_ft:
       value: 9
       cite: PCC 33.266.120.D.2, minimum driveway width on private property
-      url: https://www.portland.gov/sites/default/files/code/266-parking_2.pdf
+      url: https://www.portland.gov/sites/default/files/code/266-parking_3.pdf
       retrieved: '2026-09-01'
       quote: "or/multnomah/_unincorporated/33.266.txt#L272,L275-L277,L332"
-      via: "or/multnomah/_unincorporated/33.110.txt#L79-L83,L2001-L2003"
+      via: "or/multnomah/_unincorporated/33.110.txt#L79-L83,L1997-L1999"
     # THE NARROW DRIVE (rulings.yaml 2026-11-10-portland-driveway-9ft,
     # "9ft in Portland", carried to the pockets as 2026-11-09-multco-
     # pockets-portland-parking carried the aisle): D.2's 9 ft is the only
@@ -7226,10 +7334,10 @@ zones:
     driveway_lane_narrow_ft:
       value: 9
       cite: PCC 33.266.120.D.2, "The minimum driveway width on private property is 9 feet"; Steph's ruling 2026-11-10 that the drive lane may be drawn as narrow as Portland's 9 ft, in the Portland-administered pockets as for the aisle (rulings.yaml 2026-11-10-portland-driveway-9ft)
-      url: https://www.portland.gov/sites/default/files/code/266-parking_2.pdf
+      url: https://www.portland.gov/sites/default/files/code/266-parking_3.pdf
       retrieved: '2026-11-10'
       quote: "or/multnomah/_unincorporated/33.266.txt#L272,L275-L277,L330,L332"
-      via: "or/multnomah/_unincorporated/33.110.txt#L79-L83,L2001-L2003"
+      via: "or/multnomah/_unincorporated/33.110.txt#L79-L83,L1997-L1999"
     # C.1.a: vehicle area barred between the primary structure and the street;
     # the 32-foot escape is for houses, and a fourplex never gets it. What
     # survives is the court behind the front and side-street building lines,
@@ -7237,36 +7345,36 @@ zones:
     parking_front_prohibited:
       value: true
       cite: PCC 33.266.120.C.1.a, vehicle area prohibited between the primary structure and the street
-      url: https://www.portland.gov/sites/default/files/code/266-parking_2.pdf
+      url: https://www.portland.gov/sites/default/files/code/266-parking_3.pdf
       retrieved: '2026-09-01'
       quote: "or/multnomah/_unincorporated/33.266.txt#L272,L275-L277,L286-L288,L294-L297"
-      via: "or/multnomah/_unincorporated/33.110.txt#L79-L83,L2001-L2003"
+      via: "or/multnomah/_unincorporated/33.110.txt#L79-L83,L1997-L1999"
     # C.1.a(1): the court entirely behind the front AND side street building
     # lines, a building line running the lot line's length at the building's
     # closest distance (Title 33's 33.910; FOLLOWUPS 223).
     parking_behind_building_lines:
       value: true
       cite: PCC 33.266.120.C.1.a(1), parking spaces allowed only entirely behind the front and side street building lines (Title 33 as the county adopted it for the Portland-administered pockets)
-      url: https://www.portland.gov/sites/default/files/code/266-parking_2.pdf
+      url: https://www.portland.gov/sites/default/files/code/266-parking_3.pdf
       retrieved: '2026-09-01'
       quote: "or/multnomah/_unincorporated/33.266.txt#L272,L275-L277,L286-L288,L294-L297"
-      via: "or/multnomah/_unincorporated/33.110.txt#L79-L83,L2001-L2003"
+      via: "or/multnomah/_unincorporated/33.110.txt#L79-L83,L1997-L1999"
     # C.1.b: no more than 40 percent of the land between the front lot line and the front building line paved.
     parking_front_yard_max_pct:
       value: 40
       cite: PCC 33.266.120.C.1.b, share of the land between front lot line and front building line usable as vehicle area
-      url: https://www.portland.gov/sites/default/files/code/266-parking_2.pdf
+      url: https://www.portland.gov/sites/default/files/code/266-parking_3.pdf
       retrieved: '2026-09-01'
       quote: "or/multnomah/_unincorporated/33.266.txt#L272,L275-L277,L301-L302"
-      via: "or/multnomah/_unincorporated/33.110.txt#L79-L83,L2001-L2003"
+      via: "or/multnomah/_unincorporated/33.110.txt#L79-L83,L1997-L1999"
     # C.3: where the lot abuts an alley, all parking and vehicle access is from it.
     parking_alley_access_required:
       value: true
       cite: PCC 33.266.120.C.3, all parking and vehicle access from the alley where the lot abuts one
-      url: https://www.portland.gov/sites/default/files/code/266-parking_2.pdf
+      url: https://www.portland.gov/sites/default/files/code/266-parking_3.pdf
       retrieved: '2026-09-01'
       quote: "or/multnomah/_unincorporated/33.266.txt#L272,L275-L277,L326-L327"
-      via: "or/multnomah/_unincorporated/33.110.txt#L79-L83,L2001-L2003"
+      via: "or/multnomah/_unincorporated/33.110.txt#L79-L83,L1997-L1999"
     # THE ALLEY AS THE AISLE (Steph 2026-11-09, "Extend both", carrying
     # 2026-09-13-portland-alley-is-aisle): on a lot C.3 sends to the alley the
     # row of stalls backs straight out into it, with 33.266.130.F.1.b(2)'s 20 ft
@@ -7277,40 +7385,40 @@ zones:
     parking_alley_backout_ft:
       value: 20
       cite: PCC 33.266.130.F.1.b(2), 20 ft of maneuvering from the end of each space to the opposite side of the alley, applied to the fourplex in the Portland-administered pockets by Steph's ruling 2026-11-09
-      url: https://www.portland.gov/sites/default/files/code/266-parking_2.pdf
+      url: https://www.portland.gov/sites/default/files/code/266-parking_3.pdf
       retrieved: '2026-09-01'
       quote: "or/multnomah/_unincorporated/33.266.txt#L499-L502"
-      via: "or/multnomah/_unincorporated/33.110.txt#L79-L83,L2001-L2003"
+      via: "or/multnomah/_unincorporated/33.110.txt#L79-L83,L1997-L1999"
     # C.1.a(1): behind the front and side-street building lines is allowed, so the interior side yard is open.
     parking_side_prohibited:
       exempt: true
       cite: PCC 33.266.120.C.1.a(1), parking spaces behind the front and side street building lines allowed, which leaves the interior side yard open
-      url: https://www.portland.gov/sites/default/files/code/266-parking_2.pdf
+      url: https://www.portland.gov/sites/default/files/code/266-parking_3.pdf
       retrieved: '2026-09-01'
       quote: "or/multnomah/_unincorporated/33.266.txt#L272,L275-L277,L294-L295"
-      via: "or/multnomah/_unincorporated/33.110.txt#L79-L83,L2001-L2003"
+      via: "or/multnomah/_unincorporated/33.110.txt#L79-L83,L1997-L1999"
     parking_side_yard_allowed:
       value: lane_and_court
       cite: PCC 33.266.120.C.1.a(1), parking spaces and driveways behind the front and side street building lines are allowed
-      url: https://www.portland.gov/sites/default/files/code/266-parking_2.pdf
+      url: https://www.portland.gov/sites/default/files/code/266-parking_3.pdf
       retrieved: '2026-09-01'
       quote: "or/multnomah/_unincorporated/33.266.txt#L272,L275-L277,L294-L297"
-      via: "or/multnomah/_unincorporated/33.110.txt#L79-L83,L2001-L2003"
+      via: "or/multnomah/_unincorporated/33.110.txt#L79-L83,L1997-L1999"
     parking_side_yard_stated:
       value: lane_and_court
       cite: PCC 33.266.120.C.1.a(1), parking spaces and driveways behind the front and side street building lines are allowed
-      url: https://www.portland.gov/sites/default/files/code/266-parking_2.pdf
+      url: https://www.portland.gov/sites/default/files/code/266-parking_3.pdf
       retrieved: '2026-09-01'
       quote: "or/multnomah/_unincorporated/33.266.txt#L272,L275-L277,L294-L297"
-      via: "or/multnomah/_unincorporated/33.110.txt#L79-L83,L2001-L2003"
+      via: "or/multnomah/_unincorporated/33.110.txt#L79-L83,L1997-L1999"
     # C.3 names the alley and no street otherwise (the Portland layer's whole-folder grep, 2026-09-19, same text).
     corner_access_street:
       value: any
       cite: PCC 33.266.120.C.3, access from the alley where the lot abuts one, and no street named otherwise
-      url: https://www.portland.gov/sites/default/files/code/266-parking_2.pdf
+      url: https://www.portland.gov/sites/default/files/code/266-parking_3.pdf
       retrieved: '2026-09-01'
       quote: "or/multnomah/_unincorporated/33.266.txt#L272,L275-L277,L326-L327"
-      via: "or/multnomah/_unincorporated/33.110.txt#L79-L83,L2001-L2003"
+      via: "or/multnomah/_unincorporated/33.110.txt#L79-L83,L1997-L1999"
     # NO PERIMETER BUFFER. The county's five feet is 39.8045 reached through
     # 39.6585. Title 33's perimeter landscaping is 33.266.130's, which 130.B
     # keeps off this building's parking; 120's only mention of it is the
@@ -7318,24 +7426,24 @@ zones:
     parking_lot_line_buffer_ft:
       exempt: true
       cite: PCC 33.266.120 states no parking-area landscaping for this building; 33.266.130.B excludes it from 130's perimeter standard
-      url: https://www.portland.gov/sites/default/files/code/266-parking_2.pdf
+      url: https://www.portland.gov/sites/default/files/code/266-parking_3.pdf
       retrieved: '2026-09-01'
       quote: "or/multnomah/_unincorporated/33.266.txt#L272,L275-L282,L398-L399"
-      via: "or/multnomah/_unincorporated/33.110.txt#L79-L83,L2001-L2003"
+      via: "or/multnomah/_unincorporated/33.110.txt#L79-L83,L1997-L1999"
     # Which line is the front: PCC 33.910, Front Lot Line (the Portland layer's stored copy of the same definitions chapter).
     front_lot_line_corner:
       value: shortest
       cite: PCC 33.910, Front Lot Line, the shortest street lot line on a corner lot
-      url: https://www.portland.gov/sites/default/files/code/910-definitions_0.pdf
+      url: https://www.portland.gov/sites/default/files/code/910-definitions_1.pdf
       retrieved: '2026-08-27'
-      quote: "or/multnomah/portland/33.910/33.910.030.txt#L541-L546"
+      quote: "or/multnomah/portland/33.910/33.910.030.txt#L535-L540"
       via: "or/multnomah/portland/33.910/33.910.010.txt#L1-L3"
     front_lot_line_through:
       value: both
       cite: PCC 33.910, Front Lot Line, a through lot has two front lot lines
-      url: https://www.portland.gov/sites/default/files/code/910-definitions_0.pdf
+      url: https://www.portland.gov/sites/default/files/code/910-definitions_1.pdf
       retrieved: '2026-08-27'
-      quote: "or/multnomah/portland/33.910/33.910.030.txt#L543-L546"
+      quote: "or/multnomah/portland/33.910/33.910.030.txt#L537-L540"
       via: "or/multnomah/portland/33.910/33.910.010.txt#L1-L3"
     # REQUIRED OUTDOOR AREA, Title 33's (2026-11-09). Table 110-4 prints 250 sq ft
     # per lot and a 12 by 12 square for RF through R5, and 33.110.240.B says the
@@ -7345,44 +7453,44 @@ zones:
     open_space_min_sqft:
       value: 250
       cite: PCC 33.110 Table 110-4, Required Outdoor Area (minimum area); 33.110.240 (Title 33 as the county adopted it for the Portland-administered pockets)
-      url: https://www.portland.gov/sites/default/files/code/110-sd-zone_3.pdf
+      url: https://www.portland.gov/sites/default/files/code/110-sd-zone_2.pdf
       retrieved: '2026-08-27'
-      quote: "or/multnomah/_unincorporated/33.110.txt#L423-L426,L461-L465,L851-L870"
+      quote: "or/multnomah/_unincorporated/33.110.txt#L419-L422,L457-L461,L847-L866"
     open_space_min_dimension_ft:
       value: 12
       cite: PCC 33.110 Table 110-4, Required Outdoor Area (minimum dimension), RF through R5 columns; 33.110.240.B
-      url: https://www.portland.gov/sites/default/files/code/110-sd-zone_3.pdf
+      url: https://www.portland.gov/sites/default/files/code/110-sd-zone_2.pdf
       retrieved: '2026-08-27'
-      quote: "or/multnomah/_unincorporated/33.110.txt#L461-L465,L859-L861"
+      quote: "or/multnomah/_unincorporated/33.110.txt#L457-L461,L855-L857"
     setback_side_ft:
       value: 5
-      quote: "or/multnomah/_unincorporated/33.110.txt#L451"
+      quote: "or/multnomah/_unincorporated/33.110.txt#L447"
       # FOLLOWUPS 205: the flag-lot standards ride a hold on the fact, as on
       # Portland's own zones (portland.yaml).
       qualified_by:
         fact: pdx_flag_lot
         cite: PCC 33.110.255.B (flag lots), as it reaches the Portland-administered pockets -- a large flag lot's required building setback is the same along all lot lines, 15 feet in RF, R20 and R10 and 10 feet in R7, R5 and R2.5, with a landscaped buffer at least 5 feet deep round a flag of 10,000 square feet or less that the required outdoor area may not enter, and building coverage counted on the flag alone; a small flag lot (flag under 3,000 square feet) has 5 foot setbacks, a 20 foot height and a 0.5 to 1 floor area ratio. Whether a lot is a flag lot is read from its shape only as far as 'plainly not' (flats/config/flag_lot.yaml); any other lot is held on the fact
-        quote: "or/multnomah/_unincorporated/33.110.txt#L1213-L1234,L1248-L1257"
+        quote: "or/multnomah/_unincorporated/33.110.txt#L1209-L1230,L1244-L1253"
     setback_rear_ft:
       value: 5
-      quote: "or/multnomah/_unincorporated/33.110.txt#L453"
+      quote: "or/multnomah/_unincorporated/33.110.txt#L449"
       variants:
         # 33.110.220.D.9, the rear half, keyed to the line -- see R10.
         - exempt: true
           when: [alley_at_rear]
-          quote: "or/multnomah/_unincorporated/33.110.txt#L710-L711"
-          via: "or/multnomah/_unincorporated/33.110.txt#L426,L448,L457"
+          quote: "or/multnomah/_unincorporated/33.110.txt#L707-L708"
+          via: "or/multnomah/_unincorporated/33.110.txt#L422,L444,L453"
     setback_alley_side_ft:
       # The SIDE half of the alley sentence quoted on the rear setback above,
       # on the one line it is about: no side setback from a side lot line
       # abutting an alley. Its own field because `setback_side_ft` is one
       # number for both side lines; the far side yard keeps that number.
       exempt: true
-      quote: "or/multnomah/_unincorporated/33.110.txt#L710-L711"
-      via: "or/multnomah/_unincorporated/33.110.txt#L426,L448,L457"
+      quote: "or/multnomah/_unincorporated/33.110.txt#L707-L708"
+      via: "or/multnomah/_unincorporated/33.110.txt#L422,L444,L453"
     min_lot_sqft:
       value: 4200
-      quote: "or/multnomah/_unincorporated/33.110.txt#L1451"
+      quote: "or/multnomah/_unincorporated/33.110.txt#L1448"
     min_lot_width_ft:
       # The county's copy of PCC 33.110.202, Table 110-3, row "RF through R5
       # Zones": a primary structure needs a lot "36 feet wide and" meeting
@@ -7390,7 +7498,7 @@ zones:
       # (flats/oldcards-pdx 74489aa58, oldcards-mult 2026-12-04). The pod's own
       # area row is Table 110-7's (min_lot_sqft above): only the width is new.
       value: 36
-      quote: "or/multnomah/_unincorporated/33.110.txt#L372-L376"
+      quote: "or/multnomah/_unincorporated/33.110.txt#L368-L372"
     lot_of_record_relief:
       # C.1 (created on or after July 26, 1979), C.3 (no common ownership with
       # an abutting lot since then) and C.4.b (a lot clear of the E, River E
@@ -7398,10 +7506,10 @@ zones:
       # lot off Table 110-3. None of those histories is held: a lot under 36 ft
       # is YELLOW on MEASURE-LOT-OF-RECORD, never GREEN or RED. Width only.
       value: lot_width
-      quote: "or/multnomah/_unincorporated/33.110.txt#L340-L341,L351-L354,L360-L367"
+      quote: "or/multnomah/_unincorporated/33.110.txt#L336-L337,L347-L350,L356-L363"
     lot_of_record_condition:
       value: adjoining_ownership
-      quote: "or/multnomah/_unincorporated/33.110.txt#L351-L354"
+      quote: "or/multnomah/_unincorporated/33.110.txt#L347-L350"
     coverage_curve:
       # Table 110-5, "Maximum Building Coverage Allowed in the RF through R2.5
       # Zones". Each triple is [lot size at which the row starts, square feet
@@ -7413,8 +7521,8 @@ zones:
       - [3000, 1500, 37.5]
       - [5000, 2250, 15]
       - [20000, 4500, 7.5]
-      quote: "or/multnomah/_unincorporated/33.110.txt#L745-L751"
-      via: "or/multnomah/_unincorporated/33.110.txt#L426,L458-L460"
+      quote: "or/multnomah/_unincorporated/33.110.txt#L742-L748"
+      via: "or/multnomah/_unincorporated/33.110.txt#L422,L454-L456"
     notes: 'quadfit confidence: needs_verification | Zone standards verified from code text, but R7 occurrence
       in the pockets unconfirmed (33 lots observed in Metro layer).'
     setback_garage_entrance_ft:
@@ -7426,12 +7534,12 @@ zones:
       # only. No county lot carries an alley edge in the street file
       # (quadfit s4, 2026-09-12), so this is a matter of record until one does.
       value: 18
-      quote: "or/multnomah/_unincorporated/33.110.txt#L455"
+      quote: "or/multnomah/_unincorporated/33.110.txt#L451"
       variants:
         - exempt: true
           when: [abuts_alley]
-          quote: "or/multnomah/_unincorporated/33.110.txt#L710-L711"
-          via: "or/multnomah/_unincorporated/33.110.txt#L426,L448,L457"
+          quote: "or/multnomah/_unincorporated/33.110.txt#L707-L708"
+          via: "or/multnomah/_unincorporated/33.110.txt#L422,L444,L453"
   LR7:
     # MCC 39.4801(A), the maximum shade point height (cards-mult 2026-11-30;
     # it was refused while no value form could name a side by compass, and
@@ -8025,7 +8133,7 @@ private_drives:
   # Not for the doors where a public street also touches the lot (FOLLOWUPS
   # 386): the entrance rule these zones take is Portland's 33.110.230, whose
   # B.3 applies the standards "to the site frontage on the public street"
-  # (or/multnomah/_unincorporated/33.110.txt#L773-L775).
+  # (or/multnomah/_unincorporated/33.110.txt#L770-L772).
   doors: false
   quote: "or/multnomah/_unincorporated/39.2000.definitions.txt#L1085-L1086"
   says: "any public or"

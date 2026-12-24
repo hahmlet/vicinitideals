@@ -385,8 +385,8 @@ facade of a building would include all of the wall area that would be shown on t
 the building plans. For information on how to measure facades, see Chapter 33.930, Measurements.
 
                                                             910-10
-Title 33, Planning and Zoning                                                                              Chapter 33.910
-11/1/26                                                                                                          Definitions
+Title 33, Planning and Zoning                                                                                                    Chapter 33.910
+12/11/26                                                                                                                                                Definitions
 
 Farmers Market. Farmers Markets are events where farmers, ranchers, and other agricultural
 producers sell food, plants, flowers, and added-value products, such as jams and jellies, they have
@@ -419,43 +419,43 @@ area devoted to garages and structured parking. Floor area does not include the 
 
           See also Net Building Area, Gross Building Area
 
-                                                           910-11
-Chapter 33.910                                                                            Title 33, Planning and Zoning
-Definitions                                                                                                         11/1/26
+                                                              910-11
+Chapter 33.910                                                                                                    Title 33, Planning and Zoning
+Definitions                                                                                                                                                12/11/26
 
-                                                      Figure 910-20
-                                                      Ceiling Height
+                                                         Figure 910-20
+                                                        Ceiling Height
 
 Floor Area Ratio (FAR). The amount of floor area in relation to the amount of site area, expressed in
 square feet. For example, a floor area ratio of 2 to 1 means two square feet of floor area for every
 one square foot of site area.
-Food Membership Distribution Site.             A site where items ordered through the following organizations
+Food Membership Distribution Site. A site where items ordered through the following organizations
 are picked up by the members.
      •    Food Buying Clubs are membership organizations. The members, as a group, buy food and
-          related products from wholesalers, distributors, growers, and others. All products are pre                       -
+          related products from wholesalers, distributors, growers, and others. All products are pre-
           ordered and pre-paid, and at least 70 percent of the products are food.
-     •    Community Supported Agriculture Organizations                   are membership organizations.
+     •    Community Supported Agriculture Organizations are membership organizations.
           Individuals or households become members by purchasing a share or a specified amount of
           an agricultural producer's output in advance. Members receive food items from the
           producer on a regular schedule.
 
 Fossil Fuel. Fossil fuels are petroleum products (such as crude oil and gasoline), coal, methanol, and
 gaseous fuels (such as natural gas and propane) that are made from decayed plants and animals
-that lived millions of years ago and are used as a source of energy. Pet                roleum-based products used
+that lived millions of years ago and are used as a source of energy. Petroleum-based products used
 primarily for non-fuel uses (such as asphalt, plastics, lubricants, fertilizer, roofing, and paints) are not
-fossil fuels. See Renewable Fuel.
+fossil fuels. See Renewable Fuel and Transloading Facility.
 Front Lot Line. See Lot Lines.
 Front Setback. See Setback.
 Functional Values. Functional values are the benefits provided by resources. The functional value
 may be physical, aesthetic, scenic, educational, or some other nonphysical function, or a
-combination of these. For example, two values of a wetland could be its ability to prov                      ide
+combination of these. For example, two values of a wetland could be its ability to provide
 stormwater detention for x units of water draining y acres, and its ability to provide food and shelter
+
+                                                              910-12
+Title 33, Planning and Zoning                                                                                                    Chapter 33.910
+12/11/26                                                                                                                                                Definitions
+
 for z varieties of migrating waterfowl. As another example, an unusual native species of plant in a
-
-                                                           910-12
-Title 33, Planning and Zoning                                                                             Chapter 33.910
-11/1/26                                                                                                         Definitions
-
 natural resource area could be of educational, heritage, and scientific value. Most natural resources
 have many functional values.
 Future Division Plan. A document that shows lot, tract and right-of-way boundaries for all future
@@ -483,25 +483,25 @@ includes structured parking but does not include the following:
      •    Roofed porches, exterior balconies, or other similar areas, unless they are enclosed by walls
           that are more than 42 inches in height, for 75 percent or more of their perimeter.
 
-Groundwater Sensitive Areas.           Areas from which groundwater is replenished and the flow enables
+Groundwater Sensitive Areas. Areas from which groundwater is replenished and the flow enables
 contaminants to be carried into aquifers (aquifer recharge areas), or areas of an aquifer in which the
-groundwater level and flow characteristics are influenced by the withdrawal of groundwat                         er (areas
+groundwater level and flow characteristics are influenced by the withdrawal of groundwater (areas
 of influence).
 Hazardous Substances. Any substance, material, or waste listed below:
      •    Nuclear or radioactive materials or waste;
      •    Chemicals listed in the List of Lists: Chemicals Subject to the Emergency Planning and
           Community Right-To-Know Act (EPCRA), Comprehensive Environmental Response,
-          Compensation and Liability Act (CERCLA) and Section 112(r) of the Clean Air Act                    , published
-          March 15, 2015, U.S. Environmental Protection Agency                , or as subsequently updated or
+          Compensation and Liability Act (CERCLA) and Section 112(r) of the Clean Air Act, published
+          March 15, 2015, U.S. Environmental Protection Agency, or as subsequently updated or
           amended; and
-     •    Hazardous Materials Table, in the Code of Federal Regulations (CFR), Title 49, Part 172.101                      ,
+     •    Hazardous Materials Table, in the Code of Federal Regulations (CFR), Title 49, Part 172.101,
           or as subsequently updated or amended.
 
-Heavy Truck.     See Truck under Vehicle Types.
+Heavy Truck. See Truck under Vehicle Types.
 
-                                                           910-13
-Chapter 33.910                                                                             Title 33, Planning and Zoning
-Definitions                                                                                                           11/1/26
+                                                             910-13
+Chapter 33.910                                                                                                    Title 33, Planning and Zoning
+Definitions                                                                                                                                                12/11/26
 
 Helicopter Approach-Departure Flight Path. The approved route used by helicopters when
 approaching or departing from a helicopter landing facility. In general, the helicopter approach-
@@ -510,8 +510,8 @@ is the same as the width of the landing pad and its outer width is 500 feet at a
 from the landing pad; and 3) it has a slope of 1 (vertical) to 8 (horizontal). See Figure 910-3. See also,
 FAA Heliport Design Guide for more detailed flight path standards and requirements.
 
-                                                        Figure 910-3
-                                   Helicopter Approach-Departure Flight Paths
+                                                          Figure 910-3
+                                     Helicopter Approach-Departure Flight Paths
 
 Helicopter Landing Facility (HLF). Any area used for the landing and take off of helicopters including
 heliports, helipads, and helistops. Peripheral areas, hangars, parking pads, passenger terminals, and
@@ -541,9 +541,9 @@ Resources include:
           January 27, 2017, that have not had their Historic Landmark designation removed.
           Information supporting a specific Historic Landmark’s significance and integrity is found in
 
-                                                            910-14
-Title 33, Planning and Zoning                                                                               Chapter 33.910
-11/1/26                                                                                                           Definitions
+                                                               910-14
+Title 33, Planning and Zoning                                                                                                    Chapter 33.910
+12/11/26                                                                                                                                                Definitions
 
           its National Register nomination or the documentation done in support of the City
           designation. Historic Landmarks have boundaries that are described in the nomination or
@@ -571,7 +571,7 @@ Title 33, Planning and Zoning                                                   
           that are described in the nomination provided in support of the federal listing;
      •    Historic District. A Historic District is a geographic area that has been designated for its
           archaeological, architectural, cultural, or historical merit. Historic District includes districts
-          listed by the federal Keeper of the National Register of Historic Places on or before                     January
+          listed by the federal Keeper of the National Register of Historic Places on or before January
           27, 2017, that have not had their Historic District designation removed. Information
           supporting a specific Historic District’s significance and integrity is found in its National
           Register nomination or the documentation done in support of the City designation. Historic
@@ -593,13 +593,13 @@ Title 33, Planning and Zoning                                                   
           or Conservation District designation removed. Information supporting a specific National
           Register District’s significance and integrity is found in its National Register nomination.
 
-                                                            910-15
-Chapter 33.910                                                                             Title 33, Planning and Zoning
-Definitions                                                                                                           11/1/26
+                                                             910-15
+Chapter 33.910                                                                                                    Title 33, Planning and Zoning
+Definitions                                                                                                                                                12/11/26
 
           National Register Districts have boundaries that are described in the nomination provided in
           support of the federal listing;
-     •    Significant Resource. A Significant Resource is a building, portion of a building, structure,
+     •     Significant Resource. A Significant Resource is a building, portion of a building, structure,
           object, landscape, tree, site, or place that the City has determined to be significant for its
           archaeological, architectural, cultural, or historical merit but has not been designated by the
           City as a landmark or district, and has not been listed by the federal Keeper of the National
@@ -630,20 +630,25 @@ Houseboat Moorage. See Residential Structure Types.
 Identified Wetlands, Identified Streams Identified Waterbodies. Those streams, wetlands, and
 waterbodies that are identified in the resource inventory or maps as being significant and in need of
 protection.
+In-service fuel storage tank. An In-service fuel storage tank is a fuel storage tank that is connected
+to transloading facilities, has undergone the inspections required by American Petroleum Institute
+(API) Standard 653 within the applicable inspection intervals and has been determined to be fit for
+continued service based on its most recent API 653 inspection. In-service fuel storage tank includes
+a fuel storage tank that is undergoing seismic retrofitting, maintenance, inspections, or repairs.
 Institutional Campus. A medical or educational institution and associated uses, on a site at least 5
 acres in area. Medical institutional campuses include medical centers and hospitals. Educational
 institutional campuses include universities, colleges, high schools, and other similar institutions
 offering course of study leading to a high school diploma or degree certified by a recognized
 accreditation body. Associated uses on institutional campuses may include some commercial and
 light industrial uses, major event entertainment, residential, and other uses.
+
+                                                              910-16
+Title 33, Planning and Zoning                                                                                                    Chapter 33.910
+12/11/26                                                                                                                                                Definitions
+
 Intensity. The amount or magnitude of a use on a site or allowed in a zone. Generally, it is measured
 by floor area. It may also be measured by such things as number of employees, amount of
 production, trip generation, or hours of operation. See also Density.
-
-                                                            910-16
-Title 33, Planning and Zoning                                                                                Chapter 33.910
-11/1/26                                                                                                            Definitions
-
 Kennel. Any location where 5 or more dogs or cats aged 6 months or older are boarded or bred. The
 sale of these animals may be a part of the kennel use. Establishments where animals are offered for
 sale as the primary use, such as pet stores, are not classified as kennels.
@@ -678,23 +683,22 @@ Living Area. The total gross building area of a residential structure excluding 
           ceiling height is less than 5 feet; and
      •    area between the outside of exterior walls and the inside of those walls. See Figure 910-15.
 
-                                                            910-17
-Chapter 33.910                                                                             Title 33, Planning and Zoning
-Definitions                                                                                                           11/1/26
+                                                              910-17
+Chapter 33.910                                                                                                    Title 33, Planning and Zoning
+Definitions                                                                                                                                                12/11/26
 
-                                                       Figure 910-15
-                                               Calculation of Living Area
+                                                          Figure 910-15
+                                                  Calculation of Living Area
 
 Loading Area. The area available for the maneuvering and standing of vehicles engaged in delivering
-
 and loading of passengers, freight, or other articles.
 Long-Term Bicycle Parking. Long-term bicycle parking serves employees, students, residents,
-commuters, and others who generally stay at a site for several hours or more.                       See also Short-Term
+commuters, and others who generally stay at a site for several hours or more. See also Short-Term
 Bicycle Parking.
 Long Term Parking. Parking having a duration of more than four hours.
 Longest Street-Facing Wall. The longest wall that faces a street. If two or more street-facing walls
 are of equal length, and are the longest that face the street, then the applicant chooses which is to
-be the longest street-facing wall for purposes of applying regulations of this Title.                   See also, Façade,
+be the longest street-facing wall for purposes of applying regulations of this Title. See also, Façade,
 and Chapter 33.930, Measurements.
 Lot. See Lot-Related Definitions.
 Lot-Related Definitions.
@@ -704,15 +708,14 @@ Lot-Related Definitions.
           adjusted lot has a lot area that is equal to or larger than the original platted lot. See Figures
           910-17 and 910-18.
 
-                                                            910-18
-Title 33, Planning and Zoning                                                                                Chapter 33.910
-11/1/26                                                                                                            Definitions
+                                                                910-18
+Title 33, Planning and Zoning                                                                                                    Chapter 33.910
+12/11/26                                                                                                                                                Definitions
 
-                                                       Figure 910-18
-                             Adjusted Lots with Equal Lot Areas as the Original Lots
+                                                          Figure 910-18
+                              Adjusted Lots with Equal Lot Areas as the Original Lots
 
      •    Corner Lot. A lot, adjusted lot, lot remnant, or lot of record that has frontage on more than
-
           one intersecting street, and where the lot frontages intersect. A street that curves with
           angles that are 120 degrees or less, measured from the center line of the street, is
           considered two intersecting streets for the purpose of evaluating whether a lot is a corner
@@ -721,9 +724,9 @@ Title 33, Planning and Zoning                                                   
           See Figure 910-5:
             –    The flag, which is the only building site; and is located behind another lot; and
             –    The pole, which connects the flag to the street; provides the only street frontage for
-                 the lot; and at any point is less than the minimum lot width for the zone                    .
+                  the lot; and at any point is less than the minimum lot width for the zone.
      •    Lot. A lot is a legally defined piece of land other than a tract that is the result of a land
-          division. This definition includes the State definition of both lot              , (result of subdividing), and
+          division. This definition includes the State definition of both lot, (result of subdividing), and
           parcel, (result of partitioning). This definition also includes a lot that is smaller than the
           original platted lot solely because of condemnation or required dedication by a public
           agency for right-of-way. See also Ownership and Site.
@@ -739,68 +742,68 @@ Title 33, Planning and Zoning                                                   
           does not include lots that are smaller than the original platted lot solely because of
           condemnation or required dedication by a public agency for right-of-way. See Figure 910-17.
 
-                                                             910-19
-Chapter 33.910                                                                            Title 33, Planning and Zoning
-Definitions                                                                                                          11/1/26
+                                                               910-19
+Chapter 33.910                                                                                                    Title 33, Planning and Zoning
+Definitions                                                                                                                                                12/11/26
 
-     •    Through Lot. A lot, adjusted lot, lot remnant, or lot of record that has frontage on two
-          streets, and where the lot frontages do not intersect. See Figure 910-4. A through lot may
-          also be a corner lot.
+      •    Through Lot. A lot, adjusted lot, lot remnant, or lot of record that has frontage on two
+            streets, and where the lot frontages do not intersect. See Figure 910-4. A through lot may
+            also be a corner lot.
 
-                                                      Figure 910-17
-                                            Adjusted Lot and Lot Remnant
+                                                                   Figure 910-17
+                                                     Adjusted Lot and Lot Remnant
 
-                                                            910-20
-Title 33, Planning and Zoning                                                                               Chapter 33.910
-11/1/26                                                                                                          Definitions
+                                                                         910-20
+Title 33, Planning and Zoning                                                                                                    Chapter 33.910
+12/11/26                                                                                                                                                Definitions
 
-                                                       Figure 910-5
-                                                          Flag Lot
+                                                                                Figure 910-5
+                                                                                    Flag Lot
 
-                                                            910-21
-Chapter 33.910                                                                                Title 33, Planning and Zoning
-Definitions                                                                                                               11/1/26
+                                                                                      910-21
+Chapter 33.910                                                                                                    Title 33, Planning and Zoning
+Definitions                                                                                                                                                12/11/26
 
-                                                          Figure 910-4
-                                                 Corner and Through Lots
+                                                             Figure 910-4
+                                                    Corner and Through Lots
 
 Lot Lines. The property lines along the edge of a lot, adjusted lot, lot of record, lot remnant, or site.
      •    Front Lot Line. A lot line, or segment of a lot line, that abuts a street. On a corner lot, the
-          front lot line is the shortest of the lot lines that abut a street. If two or more street lot lines
-          are of equal length, then the applicant or property owner can choose which lot line is to be
-          the front. However, a through lot has two front lot lines regardless of whether the street lot
-          lines are of equal or unequal length. See Figure 910-6.
+           front lot line is the shortest of the lot lines that abut a street. If two or more street lot lines
+           are of equal length, then the applicant or property owner can choose which lot line is to be
+           the front. However, a through lot has two front lot lines regardless of whether the street lot
+           lines are of equal or unequal length. See Figure 910-6.
      •    Rear Lot Line. A lot line that is opposite a front lot line. A triangular lot has two side lot lines
-          but no rear lot line. For other irregularly shaped lots, the rear lot line is all lot lines that are
-          most nearly opposite the front lot line. See Figure 910-8.
+           but no rear lot line. For other irregularly shaped lots, the rear lot line is all lot lines that are
+           most nearly opposite the front lot line. See Figure 910-8.
      •    Side Lot Line. A lot line that is neither a front or rear lot line. On a corner lot, the longer lot
-          line which abuts a street is a side lot line. See Figure 910-6.
+           line which abuts a street is a side lot line. See Figure 910-6.
      •    Side Street Lot Line. A lot line that is both a side lot line and a street lot line. See Figures
-          910-6 and 910-7.
-     •    Street Lot Line. A lot line, or segment of a lot line, that abuts a street. Street lot line does
-          not include lot lines that abut an alley. On a corner lot, there are two (or more) street lot
-          lines. Street lot line can include front lot lines and side lot lines. See Figures 910-6
-          and 910-7.
+           910-6 and 910-7.
+     •     Street Lot Line. A lot line, or segment of a lot line, that abuts a street. Street lot line does
+           not include lot lines that abut an alley. On a corner lot, there are two (or more) street lot
+           lines. Street lot line can include front lot lines and side lot lines. See Figures 910-6
+           and 910-7.
 
 Lot of Record. See Lot-Related Definitions.
 Lot Remnant. See Lot-Related Definitions.
 
-                                                              910-22
-Title 33, Planning and Zoning                                                                               Chapter 33.910
-11/1/26                                                                                                           Definitions
+                                                                  910-22
+Title 33, Planning and Zoning                                                                                                    Chapter 33.910
+12/11/26                                                                                                                                                Definitions
 
-                                                        Figure 910-6
-                                                Front and Side Lot Lines
+                                                                         Figure 910-6
+                                                                Front and Side Lot Lines
 
-                                                        Figure 910-7
-                                                      Street Lot Lines
+                                                                         Figure 910-7
+                                                                       Street Lot Lines
 
-                                                        Figure 910-8
-                                               Lot Lines on Irregular Lots
+                                                                         Figure 910-8
+                                                              Lot Lines on Irregular Lots
 
-                                                            910-23
-Chapter 33.910                                                                           Title 33, Planning and Zoning
-Definitions                                                                                                       11/1/26
+                                                                               910-23
+Chapter 33.910                                                                                                    Title 33, Planning and Zoning
+Definitions                                                                                                                                                12/11/26
 
 Main Entrance. A main entrance is the entrance to a building that most pedestrians are expected to
 use. Generally, each building has one main entrance. Main entrances are the widest entrance of
@@ -822,33 +825,33 @@ records for the current year.
 Manufactured Dwelling. See Residential Structure Types.
 Manufactured Dwelling Park. Four or more manufactured dwellings which are located on a single
 site for 30 days or more and intended for residential use. Manufactured dwelling park does not
-include sites where unoccupied manufactured dwellings are offered for sale or lease.                      See also
+include sites where unoccupied manufactured dwellings are offered for sale or lease. See also
 Recreational Vehicle Park.
-Manufactured Dwelling Space.           The area occupied by a manufactured dwelling and its accessory
+Manufactured Dwelling Space. The area occupied by a manufactured dwelling and its accessory
 uses and structures in a manufactured dwelling park.
 Manufactured Home. See Residential Structure Types.
-Marina. A facility which provides secure moorings for recreational or commercial boats.                       The term
+Marina. A facility which provides secure moorings for recreational or commercial boats. The term
 marina does not include houseboat moorages.
 Market Garden. A site where food is grown to be sold. The food may be sold directly to consumers,
 restaurants, stores, or other buyers, or at Farmers Markets.
-Mass Shelter. A building that contains one or more open sleeping areas,                   or is divided only by non‐
+Mass Shelter. A building that contains one or more open sleeping areas, or is divided only by non-
 permanent partitions, and furnished with beds, cots, floor mats, or bunks. Individual bedrooms are
 not provided. The shelter may or may not have food preparation or shower facilities. The shelter is
-managed by a public or non‐profit agency to provide shelter, with or without a fee, with no
+managed by a public or non-profit agency to provide shelter, with or without a fee, with no
 minimum length of stay. Where individual bedrooms are provided, the facility is a short term
 shelter. See also Outdoor Shelter and Short Term Shelter.
-Mass Shelter Beds. Accommodation provided in a mass shelter.                    The number of beds is determined
+Mass Shelter Beds. Accommodation provided in a mass shelter. The number of beds is determined
 by the maximum number of people who can be given overnight accommodations at one time on the
 site.
 Medium Truck. See Truck under Vehicle Types.
 
-                                                          910-24
-Title 33, Planning and Zoning                                                                            Chapter 33.910
-11/1/26                                                                                                       Definitions
+                                                            910-24
+Title 33, Planning and Zoning                                                                                                    Chapter 33.910
+12/11/26                                                                                                                                                Definitions
 
 Mitigate. To rectify, repair, or compensate for impacts that result from other actions.
-    •    Off-site Mitigation. Mitigation that does not take place on the site where the impact occurs.
-    •    On-site Mitigation. Mitigation that takes place on the site where the impact occurs.
+     •    Off-site Mitigation. Mitigation that does not take place on the site where the impact occurs.
+     •    On-site Mitigation. Mitigation that takes place on the site where the impact occurs.
 Mixed-Use. The combination on a site of residential uses with commercial or industrial uses.
 Mobile Home. See Residential Structure Types.
 Motor Home. See Recreational Vehicle, under Vehicle Types.
@@ -885,9 +888,9 @@ parking requirements.
 Nuisance Plants List. The Nuisance Plants List is part of the Portland Plant List, published by the
 Bureau of Planning and Sustainability.
 
-                                                          910-25
-Chapter 33.910                                                                           Title 33, Planning and Zoning
-Definitions                                                                                                        11/1/26
+                                                            910-25
+Chapter 33.910                                                                                                    Title 33, Planning and Zoning
+Definitions                                                                                                                                                12/11/26
 
 Operator. A person undertaking a development, the proprietor of a use or development, or the
 owner of the land underlying a development. The operator may also be the manager or other
@@ -900,6 +903,8 @@ sports field (natural or synthetic). Includes both scheduled athletic games asso
 programs and non-school programs. Examples include T-ball, high-school football, youth baseball,
 and soccer clubs. Organized sports does not include practice or other unstructured play such as pick-
 up games or impromptu use and does not include play on hard-surfaced courts.
+Out-of-service fuel storage tank. An out-of-service fuel storage tank is a fuel storage tank that does
+not meet the definition of in-service fuel storage tank.
 Outdoor Shelter. Individual shelters grouped together in an outdoor setting. Examples of individual
 shelters include tents, yurts, huts, cabins, vehicles or other similar accommodation that do not
 contain sanitary or cooking facilities, and recreational vehicles with or without cooking and sanitary
@@ -918,12 +923,12 @@ Ownership. An ownership is one or more contiguous lots that are owned by the sam
 partnership, association, or corporation. Ownership also includes lots that are in common
 ownership but are separated by a shared right-of-way. See Figure 910-9. See also, Lot and Site.
 
-                                                          910-26
-Title 33, Planning and Zoning                                                                             Chapter 33.910
-11/1/26                                                                                                         Definitions
+                                                             910-26
+Title 33, Planning and Zoning                                                                                                    Chapter 33.910
+12/11/26                                                                                                                                                Definitions
 
-                                                       Figure 910-9
-                                                        Ownership
+                                                          Figure 910-9
+                                                           Ownership
 
 Parcel. See Lot.
 Parking Area. A parking area is all the area devoted to the standing, maneuvering, and circulation of
@@ -947,9 +952,9 @@ surfaced areas.
 Pedestrian Connection. A pedestrian connection generally provides a through connection for
 bicyclists and pedestrians between two streets or two lots. It may be a sidewalk that is part of a
 
-                                                           910-27
-Chapter 33.910                                                                            Title 33, Planning and Zoning
-Definitions                                                                                                         11/1/26
+                                                              910-27
+Chapter 33.910                                                                                                    Title 33, Planning and Zoning
+Definitions                                                                                                                                                12/11/26
 
 street that also provides vehicle access, or it may be a self-contained street created solely for
 pedestrians and bicyclists.
@@ -992,9 +997,9 @@ between a primary and accessory structure is determined by comparing the size, p
 similarity of design, use of common building materials, and the orientation of the structures on
 a site.
 
-                                                           910-28
-Title 33, Planning and Zoning                                                                              Chapter 33.910
-11/1/26                                                                                                          Definitions
+                                                             910-28
+Title 33, Planning and Zoning                                                                                                    Chapter 33.910
+12/11/26                                                                                                                                                Definitions
 
 Primary Use. An activity or combination of activities of chief importance on the site. One of the
 main purposes for which the land or structures are intended, designed, or ordinarily used. A site
@@ -1004,31 +1009,30 @@ Project. An existing or proposed development.
 Property Line Adjustment. The relocation of a single common property line between two abutting
 properties. Also see Exchange Parcel. See Figure 910-10.
 
-                                                      Figure 910-10
-                                               Property Line Adjustment
+                                                         Figure 910-10
+                                                 Property Line Adjustment
 
 Pruning. The cutting away or limbing of tree or shrub branches. Pruning does not include the
-
 removal of any portion of the top of the tree, sometimes referred to as “topping”. Topping a tree is
 considered destruction of the tree.
 Public Access Easement. A public access easement is an easement granted to the public for all the
 purposes for which a public sidewalk may be used, including but not limited to, pedestrian and
 bicycle travel.
 Public Safety Facility. A facility necessary to respond to an immediate hazard to the public health
-and safety, and that is owned, leased, or operated by the City of Portland                   or the Urban Flood Safety
+and safety, and that is owned, leased, or operated by the City of Portland or the Urban Flood Safety
 & Water Quality District. Public safety facilities include fire and police stations, flood control
 facilities, water towers and pump stations needed for emergency service, and emergency
 communication broadcast facilities.
-Radio or Television Broadcast Facility.          A type of Radio Frequency Transmission Facility that
+Radio or Television Broadcast Facility. A type of Radio Frequency Transmission Facility that
 disseminates radio and television communications intended to be received by the public, including
 the direct transmission or by the intermediary of relay stations.
 Rail Right-Of-Way. See Right-Of-Way, Rail.
 Rear Lot Line. See Lot Lines.
 Rear Setback. See Setback.
 
-                                                            910-29
-Chapter 33.910                                                                            Title 33, Planning and Zoning
-Definitions                                                                                                         11/1/26
+                                                              910-29
+Chapter 33.910                                                                                                    Title 33, Planning and Zoning
+Definitions                                                                                                                                                12/11/26
 
 Recognized Organization. An organization formally recognized by the Office of Community & Civic
 Life pursuant to City Code 3.96.060.
@@ -1056,7 +1060,7 @@ Remediation. The restoration and enhancement of resources and/or functional valu
 result of a violation of the environmental zone regulations.
 Renewable Fuel. Renewable fuels (such as biodiesel, biomethane, and clean hydrogen) are
 produced from non-petroleum, non-natural gas renewable resources and have less than 5 percent
-fossil fuel content.
+fossil fuel content. See Fossil Fuel and Transloading Facility.
 Repair. Actions to fix or mend a damaged or deteriorated structure, or one of its constituent
 systems, with similar material while retaining sound parts or elements.
 Replacement. Actions to substitute one material or system for another.
@@ -1067,15 +1071,15 @@ Residential Home. A residence for five or fewer persons with physical or intelle
 for staff persons. The residence may provide residential care alone, or in conjunction with training
 or treatment. This definition includes the State definition of Residential Home.
 Residential Structure Types
-     •    Accessory Dwelling Unit. An additional dwelling unit created on a lot with a primary
+     •     Accessory Dwelling Unit. An additional dwelling unit created on a lot with a primary
           dwelling unit. The additional unit is smaller than the primary dwelling unit except when the
           accessory dwelling unit is in an existing basement. The accessory dwelling unit includes its
           own independent living facilities including provision for sleeping, cooking, and sanitation,
           and is designed for residential occupancy by one or more people, independent of the
 
-                                                           910-30
-Title 33, Planning and Zoning                                                                              Chapter 33.910
-11/1/26                                                                                                         Definitions
+                                                             910-30
+Title 33, Planning and Zoning                                                                                                    Chapter 33.910
+12/11/26                                                                                                                                                Definitions
 
           primary dwelling unit. Kitchen facilities for cooking in the unit are described in Section
           29.30.160 of Title 29, Property and Maintenance Regulations. The unit may have a separate
@@ -1091,23 +1095,23 @@ Title 33, Planning and Zoning                                                   
           An attached house does not share common floor/ceilings with other dwelling units. An
           attached house is also called a rowhouse or a common-wall house. See Figure 910-16.
 
-                                                      Figure 910-16
-                                                    Attached Houses
+                                                         Figure 910-16
+                                                      Attached Houses
 
-     •    Congregate Housing Facility.         A building, buildings, or portion of a building that includes
+     •     Congregate Housing Facility. A building, buildings, or portion of a building that includes
           separate bedrooms and individual or shared bathrooms but does not include a kitchen or if
           it does include a kitchen the number of kitchens is less than one kitchen per 12 bedrooms.
-     •    Cottage Cluster. A grouping of no fewer than three and no more than 16 individual
+     •     Cottage Cluster. A grouping of no fewer than three and no more than 16 individual
           detached primary dwelling units on one lot. A cottage cluster on a site that is divided
           through a middle housing land division remains a cottage cluster.
-     •    Duplex. A building that contains two primary dwelling units on one lot.                  In this case, the units
-          must share a common wall or common floor/ceiling.                 In the single-dwelling zones, a duplex
+     •    Duplex. A building that contains two primary dwelling units on one lot. In this case, the units
+          must share a common wall or common floor/ceiling. In the single-dwelling zones, a duplex
           can also be two detached primary dwelling units on one lot. A duplex on a site that is
           divided through a middle housing land division remains a duplex.
 
-                                                           910-31
-Chapter 33.910                                                                            Title 33, Planning and Zoning
-Definitions                                                                                                         11/1/26
+                                                              910-31
+Chapter 33.910                                                                                                    Title 33, Planning and Zoning
+Definitions                                                                                                                                                12/11/26
 
      •    Dwelling Unit. A building, or a portion of a building, that has independent living facilities
           including provisions for sleeping, cooking, and sanitation, and that is designed for residential
@@ -1125,16 +1129,16 @@ Definitions                                                                     
      •    Manufactured Dwelling. A dwelling unit constructed off of the site which can be moved on
           the public roadways. Manufactured dwellings include residential trailers, mobile homes, and
           manufactured homes.
-           –    Manufactured Home. A manufactured home is a manufactured dwelling constructed
-                after June 15, 1976 in accordance with federal manufactured housing construction and
-                safety standards (HUD code) in effect at the time of construction.
-           –    Mobile Home. A mobile home is a manufactured dwelling constructed between
-                January 1, 1962, and June 15, 1976, in accordance with the construction requirements
-                of Oregon mobile home law in effect at the time of construction.
-           –    Residential Trailer. A residential trailer is a manufactured dwelling constructed before
-                January 1, 1962, which was not constructed in accordance with federal manufactured
-                housing construction and safety standards (HUD code), or the construction
-                requirements of Oregon mobile home law.
+            –    Manufactured Home. A manufactured home is a manufactured dwelling constructed
+                 after June 15, 1976 in accordance with federal manufactured housing construction and
+                 safety standards (HUD code) in effect at the time of construction.
+            –    Mobile Home. A mobile home is a manufactured dwelling constructed between
+                 January 1, 1962, and June 15, 1976, in accordance with the construction requirements
+                 of Oregon mobile home law in effect at the time of construction.
+            –    Residential Trailer. A residential trailer is a manufactured dwelling constructed before
+                 January 1, 1962, which was not constructed in accordance with federal manufactured
+                 housing construction and safety standards (HUD code), or the construction
+                 requirements of Oregon mobile home law.
      •    Multi-Dwelling Development. Except for cottage clusters, a grouping of individual
           structures where each structure contains 1 or more dwelling units. The land underneath the
           structures is not divided into separate lots. The key characteristic of this housing type is that
@@ -1156,9 +1160,9 @@ and/or increased amount of area devoted to natural habitat. It may also include 
 scenic views and sites, increased capacity for stormwater detention or infiltration, increased or
 improved floodplain function, changes in water quantity or quality, changes in ecosystem type, or
 
-                                                           910-32
-Title 33, Planning and Zoning                                                                             Chapter 33.910
-11/1/26                                                                                                        Definitions
+                                                             910-32
+Title 33, Planning and Zoning                                                                                                    Chapter 33.910
+12/11/26                                                                                                                                                Definitions
 
 other improvements to resources or functional values. A resource enhancement project must result
 in a net gain in total functional value and improvement in the quality or quantity of resources on the
@@ -1202,9 +1206,9 @@ supported by piers or pillars, as opposed to fill, are river-related development
 actions of hazardous substances conducted under ORS 465.200 through 465.510 and 475.900 are
 considered river-related development for the duration of the removal or remedial action.
 
-                                                           910-33
-Chapter 33.910                                                                           Title 33, Planning and Zoning
-Definitions                                                                                                        11/1/26
+                                                             910-33
+Chapter 33.910                                                                                                    Title 33, Planning and Zoning
+Definitions                                                                                                                                                12/11/26
 
 Roadway. The portion of a right-of-way that is improved for motor vehicle travel. Roadway includes
 vehicle travel lanes and on-street parking areas. Roadway does not include area devoted to curbs,
@@ -1235,12 +1239,12 @@ an unspecified setback refers to a building setback. In addition, the following 
 where each setback is measured from. See Chapter 33.930, Measurements, for measurement
 information.
      •    Front Setback. A setback that is measured from a front lot line.
-     •    Garage Entrance Setback. A setback that is measured from a street lot line to the entrance
+     •     Garage Entrance Setback. A setback that is measured from a street lot line to the entrance
           to a garage or carport. It is essentially a minimum driveway length. See Chapter 33.930,
           Measurements, for more specific measurement information.
      •    Rear Setback. A setback that is measured from a rear lot line.
-     •    Side Setback. A setback that is measured from a side lot line.
-     •    Street Setback. A setback that is measured from a street lot line.
+     •     Side Setback. A setback that is measured from a side lot line.
+     •     Street Setback. A setback that is measured from a street lot line.
 
 Shallow Water Habitat. Land and riverbed located between the ordinary high water mark and 20
 feet below the ordinary low water mark of the Willamette or Columbia Rivers.
@@ -1248,9 +1252,9 @@ Shelter Beds. See Mass Shelter Beds.
 Short-Term Bicycle Parking. Short-term bicycle parking serves shoppers, customers, messengers,
 and other visitors to a site who generally stay for a short time. See also Long-Term Bicycle Parking.
 
-                                                           910-34
-Title 33, Planning and Zoning                                                                              Chapter 33.910
-11/1/26                                                                                                          Definitions
+                                                             910-34
+Title 33, Planning and Zoning                                                                                                    Chapter 33.910
+12/11/26                                                                                                                                                Definitions
 
 Short Term Shelter. A building that contains one or more individual bedrooms, and where
 occupancy of all rooms may be arranged with no minimum length of stay. The short term shelter
@@ -1294,15 +1298,15 @@ Small Scale Energy Production. Energy production where the energy is derived fro
           or collected on-site. Up to 10 tons a week of biological material or byproducts from other
           sites may be used where the base zone regulations specifically allow it:
 
-                                                           910-35
-Chapter 33.910                                                                           Title 33, Planning and Zoning
-Definitions                                                                                                        11/1/26
+                                                             910-35
+Chapter 33.910                                                                                                    Title 33, Planning and Zoning
+Definitions                                                                                                                                                12/11/26
 
-           •    Biogas. Generation of energy by breaking down biological material in anaerobic
-                conditions to produce gas that can be used to generate electricity or heat. The process
-                generally occurs inside a closed system such as a tank or container.
-           •    Biomass. Generation of energy through the combustion of biological material to
-                produce heat, steam, or electricity.
+            •    Biogas. Generation of energy by breaking down biological material in anaerobic
+                 conditions to produce gas that can be used to generate electricity or heat. The process
+                 generally occurs inside a closed system such as a tank or container.
+            •    Biomass. Generation of energy through the combustion of biological material to
+                 produce heat, steam, or electricity.
      •    Any of the methods listed here or natural gas used to produce steam, heat or cooling, with
           an output up to 1 megawatt.
 
@@ -1333,20 +1337,19 @@ between the banks worn by the regular and usual flow of the water. The channel n
 water year-round. This definition does not include irrigation ditches, canals, storm or surface water
 runoff devices, or other entirely artificial watercourses.
 Street. See Street Types.
-Street Lot Line. See Lot Lines.
-Street Setback. See Setback.
 Street-facing Facade. All the wall planes of a structure as seen from one side or view that are at an
 angle of 45 degrees or less from a street lot line. See Figure 910-12.
 
-                                                           910-36
-Title 33, Planning and Zoning                                                                              Chapter 33.910
-11/1/26                                                                                                          Definitions
+                                                             910-36
+Title 33, Planning and Zoning                                                                                                    Chapter 33.910
+12/11/26                                                                                                                                                Definitions
 
-                                                      Figure 910-12
-                                                  Street-facing Facade
+                                                          Figure 910-12
+                                                     Street-facing Facade
 
+Street Lot Line. See Lot Lines.
+Street Setback. See Setback.
 Streetcar Alignment. A street, right-of-way, or easement that has a streetcar line in it. For
-
 comparison, see Light Rail Alignment.
 Streetcar Line. A public rail transit line that generally operates at grade level and that provides local
 transit service with stops that are close together. A streetcar line is designed to share a street with
@@ -1363,15 +1366,15 @@ Street Types. See also Alley, Pedestrian Connection, Right-of-Way, and Roadway.
           benches, or gazebos.
      •    Dead-End Street. A street that connects to another street at only one end, or extends from
           an existing dead-end street. Dead-end streets serve 2 or more lots that have frontage only
+
+                                                               910-37
+Chapter 33.910                                                                                                    Title 33, Planning and Zoning
+Definitions                                                                                                                                                12/11/26
+
           on the dead-end street. A pedestrian connection may extend from the end of a dead-end
           street to connect with another street of any type, or with another pedestrian connection.
-     •    Local Service Street. A street that is a Local Service Traffic Street according to the
+     •     Local Service Street. A street that is a Local Service Traffic Street according to the
           Transportation System Plan.
-
-                                                           910-37
-Chapter 33.910                                                                            Title 33, Planning and Zoning
-Definitions                                                                                                          11/1/26
-
      •    Partial Street. A partial street is one or more parts of a dead-end street or through street;
           each part usually is located on a different site. Partial streets are created when a street will
           be completed in stages, on more than one site. Partial streets may include the whole or part
@@ -1389,12 +1392,12 @@ Definitions                                                                     
           motor vehicle, bicycle or pedestrian access to abutting property. For the purposes of this
           Title, street does not include alleys, rail rights-of-way that do not also allow for motor
           vehicle access, or the interstate freeways and the Sunset Highway including their ramps.
-     •    Through Street. A street that connects to other streets at both ends.
-     •    Transit Street. A street that is classified in the Transportation System Plan as:
-           –    A Major Transit Priority Street, Transit Access Street, or Community Transit Street; or
-           –    A Regional Transitway not also classified as a Regional Trafficway, according to the
-                Transportation System Plan.  Regional Transitways that are entirely subsurface are not
-                included for the purposes of this Title.
+     •     Through Street. A street that connects to other streets at both ends.
+     •     Transit Street. A street that is classified in the Transportation System Plan as:
+            –    A Major Transit Priority Street, Transit Access Street, or Community Transit Street; or
+            –    A Regional Transitway not also classified as a Regional Trafficway, according to the
+                 Transportation System Plan.  Regional Transitways that are entirely subsurface are not
+                 included for the purposes of this Title.
 
 Structure. Any object constructed in or on the ground.  Structure includes buildings, decks, fences,
 towers, flag poles, signs, and other similar objects.  Structure does not include paved areas or
@@ -1412,16 +1415,16 @@ street and which has a total gross area in private property of at least 75,000 s
 Supermarket. A supermarket is a retail store with more than 20,000 square feet of net building
 area, selling a complete assortment of food, food preparation and wrapping materials, and
 household cleaning and servicing items.
+
+                                                              910-38
+Title 33, Planning and Zoning                                                                                                    Chapter 33.910
+12/11/26                                                                                                                                                Definitions
+
 Surface Parking. A parking area for motor vehicles where there is no gross building area below the
 parking area and no gross building area or roof above it. Area occupied by small, permanent
 buildings, such as booths used by parking attendants, is not parking area. Temporary vending carts
 are not gross building area.
 Temporary Disturbance Area. See Disturbance Area, Temporary.
-
-                                                            910-38
-Title 33, Planning and Zoning                                                                              Chapter 33.910
-11/1/26                                                                                                         Definitions
-
 Through Lot. See Lot-Related Definitions.
 Through Street. See Street Types.
 Top of Bank. The largest decrease in slope that is 10 percent or greater between the ordinary high
@@ -1447,6 +1450,23 @@ tracts, tree preservation tracts, environmental resource tracts, and open space 
 Transit Station. A location where light rail vehicles stop to load or unload passengers.  For purposes
 of measuring, the Transit Station consists of the station platform.
 Transit Street. See Street Types.
+Transloading Facility. Transloading facilities facilitate the transfer of fuel between different modes
+of transportation such as between pipeline, railcars, trucks and ships/barges. Transloading facilities
+also facilitate the transfer of fuel between storage tanks and different transportation modes. See
+Fossil Fuel and Renewable Fuel. Transloading facility does not include interstate pipelines or
+pipelines that transfer fuel between terminals or from a terminal to another site. The components
+of a transloading facility include:
+     •    Loading racks;
+     •    Loading arms and flexible hoses;
+     •    Pumps;
+     •    Piping to transport fuel within terminal sites; and
+     •    Integrated units that include pumps, valves, meters, grounding equipment, filtration,
+          instrumentation, and control systems for transfer operations.
+
+                                                             910-39
+Chapter 33.910                                                                                                    Title 33, Planning and Zoning
+Definitions                                                                                                                                                12/11/26
+
 Transportation Management Association. An organization devoted to managing transportation or
 parking within a local community. A main goal for a Transit Management Association is to reduce
 reliance on the automobile for both work and non-work trips. A Transit Management Association
@@ -1462,10 +1482,6 @@ configuration, or functions of a grouping of trees. Functions include structural
 protection for the trees within the grove, microclimate and shade, and habitat such as nesting,
 foraging, and cover for birds and other wildlife.
 
-                                                           910-39
-Chapter 33.910                                                                             Title 33, Planning and Zoning
-Definitions                                                                                                          11/1/26
-
 Tree Types
      •    Dangerous Tree is one where the condition of the tree presents a foreseeable danger of
           inflicting damage that cannot be alleviated by treatment or pruning. A tree may be
@@ -1473,7 +1489,7 @@ Tree Types
           development, such as sidewalks or utilities.
      •    Dead Tree is a tree that is dead or has been damaged beyond repair or where not enough
           live tissue, green leaves, limbs, or branches exist to sustain life as determined by an arborist.
-     •    Dying Tree is a tree in an advanced state of decline because it is diseased, infested by
+     •     Dying Tree is a tree in an advanced state of decline because it is diseased, infested by
           insects or rotting and cannot be saved by reasonable treatment or pruning, or must be
           removed to prevent spread of the infestation or disease to other trees or is imminently
           likely to become a danger or die.
@@ -1489,29 +1505,29 @@ Gross Building Area, and Floor Area.
 Uplands. Lands not characterized by the presence of riparian areas, water bodies, or wetlands.
 Utilities. Infrastructure services, including those in the Basic Utility Use Category, and structures
 necessary to deliver those services.  These services may be provided by a public or a private agency.
-Examples include water, sanitary sewer, electricity, natural g               as, and telephone.
+Examples include water, sanitary sewer, electricity, natural gas, and telephone.
 For the purposes of the 600s series of chapters, utilities are telephone, cable, natural gas, electric,
 and telecommunication facilities.
-Utility Scale Energy Production.         Energy production that does not meet the definition of Small Scale
+Utility Scale Energy Production. Energy production that does not meet the definition of Small Scale
 Energy Production.
-Utility Trailer.   See Vehicle Types.
+
+                                                             910-40
+Title 33, Planning and Zoning                                                                                                    Chapter 33.910
+12/11/26                                                                                                                                                Definitions
+
+Utility Trailer. See Vehicle Types.
 Valet Parking. Parking arrangement in which drivers leave and reclaim their cars at a destination
 site, with the cars parked at an off-site location by employees associated with the destination site.
-The valet parking occurs at the off        -site location where the cars are parked.
+The valet parking occurs at the off-site location where the cars are parked.
 Vegetation. All types of vegetation, including trees, shrubs, forbs, grasses, and other plants.
-Vegetative Maintenance.          Control of vegetation that encroaches or grows into public pathways or
+Vegetative Maintenance. Control of vegetation that encroaches or grows into public pathways or
 public drainageways and where maintenance is required for public safety. The control methods may
 include vegetation trimming or removal.
 Vehicle Areas. All the area on a site where vehicles may circulate or park including parking areas,
-driveways, drive-through lanes, and loading areas.               See also, Driveway and Parking Area.
+driveways, drive-through lanes, and loading areas. See also, Driveway and Parking Area.
 Vehicle Types.
-     •    Motor Vehicle.      Vehicles that have their own motive power and that are used for the
-          transportation of people or goods on streets.             Motor vehicle includes motorcycles, passenger
-
-                                                            910-40
-Title 33, Planning and Zoning                                                                              Chapter 33.910
-11/1/26                                                                                                          Definitions
-
+     •    Motor Vehicle. Vehicles that have their own motive power and that are used for the
+          transportation of people or goods on streets. Motor vehicle includes motorcycles, passenger
           vehicles, trucks, and recreational vehicles with motive power. See also Passenger Vehicle,
           Recreational Vehicle, and Truck.
      •    Passenger Vehicle. A motor vehicle designed to carry ten persons or less including the
@@ -1525,16 +1541,16 @@ Title 33, Planning and Zoning                                                   
      •    Recreational Vehicle. A vehicle with or without motive power, which is designed for sport or
           recreational use, or which is designed for human occupancy on an intermittent basis.
           Recreational vehicle is divided into two categories as follows:
-           –    Accessory recreational vehicle. Accessory recreational vehicle includes nonmotorized
-                vehicles designed for human occupancy on an intermittent basis such as travel trailers,
-                park model recreational vehicles, campers, and fifth-wheel trailers. A camper is
-                considered an accessory recreational vehicle when it is standing alone. Accessory
-                recreational vehicle also includes vehicles designed for off-road use, such as off-road
-                vehicles, dune buggies, and recreational boats.
-           –    Motor home. Motor home includes motorized vehicles designed for human occupancy
-                on an intermittent basis. A camper is considered a motor home when it is on the back
-                of a pick-up or truck. Motor homes are regulated as trucks unless the regulations
-                specifically indicate otherwise. See also Truck.
+            –    Accessory recreational vehicle. Accessory recreational vehicle includes nonmotorized
+                 vehicles designed for human occupancy on an intermittent basis such as travel trailers,
+                 park model recreational vehicles, campers, and fifth-wheel trailers. A camper is
+                 considered an accessory recreational vehicle when it is standing alone. Accessory
+                 recreational vehicle also includes vehicles designed for off-road use, such as off-road
+                 vehicles, dune buggies, and recreational boats.
+            –    Motor home. Motor home includes motorized vehicles designed for human occupancy
+                 on an intermittent basis. A camper is considered a motor home when it is on the back
+                 of a pick-up or truck. Motor homes are regulated as trucks unless the regulations
+                 specifically indicate otherwise. See also Truck.
      •    Truck. A motor vehicle which is designed primarily for the movement of property or special
           purpose equipment, or a motor vehicle that is designed to carry more than ten persons.
           Truck includes vehicles commonly called trucks, pick-ups, delivery vans, buses, motor homes
@@ -1542,14 +1558,19 @@ Title 33, Planning and Zoning                                                   
           buses by the National Highway Traffic Safety Administration in Title 49 of the Code of
           Federal Regulations, Chapter V, Section 571.3. Trucks are divided into three categories by
           size as stated below. See also Passenger Vehicle, and Recreational Vehicle.
-           –    Light Truck. Light trucks are trucks and similar vehicles with single rear axles and single
-                rear wheels.
-           –    Medium Truck. Medium trucks are trucks and similar vehicles, other than truck
-                tractors, with single rear axles and dual rear wheels. Truck tractors are in the Heavy
-                Truck category.
-           –    Heavy Truck. Heavy trucks are trucks, including truck tractors, and similar vehicles with
-                two or more rear axles.
-     •    Utility Trailer. A vehicle designed to be pulled by a motor vehicle which is used to carry
+
+                                                             910-41
+Chapter 33.910                                                                                                    Title 33, Planning and Zoning
+Definitions                                                                                                                                                12/11/26
+
+            –    Light Truck. Light trucks are trucks and similar vehicles with single rear axles and single
+                 rear wheels.
+            –    Medium Truck. Medium trucks are trucks and similar vehicles, other than truck
+                 tractors, with single rear axles and dual rear wheels. Truck tractors are in the Heavy
+                 Truck category.
+            –    Heavy Truck. Heavy trucks are trucks, including truck tractors, and similar vehicles with
+                 two or more rear axles.
+     •     Utility Trailer. A vehicle designed to be pulled by a motor vehicle which is used to carry
           property, trash, or special equipment and that is 16 feet or less in length. Boat trailers are
           included as utility trailers. Utility trailers that are longer than 16 feet in length are
           considered industrial vehicles and are regulated as heavy trucks.
@@ -1559,11 +1580,6 @@ width of the view corridor depends on the focus of the view. The focus of the vi
 object, such as Mt. Hood, which would result in a narrow corridor, or a group of objects, such as the
 downtown skyline, which would result in a wide corridor. Panoramic views have very wide corridors
 and may include a 360-degree perspective. Although the view corridor extends from the viewpoint
-
-                                                           910-41
-Chapter 33.910                                                                           Title 33, Planning and Zoning
-Definitions                                                                                                        11/1/26
-
 to the focus of the view, the mapped portion of the corridor extends from the viewpoint and is
 based on the area where base zone heights must be limited in order to protect the view. See also,
 Scenic Corridor.
@@ -1582,34 +1598,35 @@ Water Quality Resource Area. The water quality resource area is a vegetated corr
 adjacent protected water feature. The functional values of the water quality resource area include:
 providing a vegetated corridor to separate protected water features from development; maintaining
 or reducing stream temperatures; maintaining natural stream corridors; minimizing erosion,
-nutrient and pollutant loading into water; filtering, infiltratio          n and natural water purification; and
+nutrient and pollutant loading into water; filtering, infiltration and natural water purification; and
 stabilizing slopes to prevent landslides contributing to sedimentation of water features.
 Wetland. An area that is inundated or saturated by surface or ground water at a frequency and
 duration sufficient to support, and that under normal circumstances does support, a prevalence of
-vegetation typically adapted for life in saturated soil conditions.  Wetl              ands include swamps,
+vegetation typically adapted for life in saturated soil conditions.  Wetlands include swamps,
 marshes, bogs, and similar areas. See also Identified Wetlands.
-Wildlife Species of Concern.        Wildlife species of concern are those species with a large enough body
+Wildlife Species of Concern. Wildlife species of concern are those species with a large enough body
 mass (i.e. raptors, waterfowl, coyote, great blue heron or species with flocking behavior (i.e.
-European starling, gulls) that can result in a high probability of severe impact with air                 craft.  The
+European starling, gulls) that can result in a high probability of severe impact with aircraft.  The
+
+                                                             910-42
+Title 33, Planning and Zoning                                                                                                    Chapter 33.910
+12/11/26                                                                                                                                                Definitions
+
 wildlife species of concern list is in the Port of Portland's Wildlife Hazard Management Plan, as
 authorized by the Federal Aviation Administration.
-Wind Turbine or Wind Energy Turbine.              A wind turbine or wind energy turbine converts kinetic wind
+Wind Turbine or Wind Energy Turbine. A wind turbine or wind energy turbine converts kinetic wind
 energy into rotational energy that drives an electrical generator. A wind turbine typically consists of
-a mast or mounting frame and structural supports, electrical generator, transformer, energy                         storage
+a mast or mounting frame and structural supports, electrical generator, transformer, energy storage
 equipment, and a rotor with one or more blades. Some turbines use a vertical axis/helix instead of
 rotor blades.
      •    Small Wind Turbines or Small Wind Energy Turbines are turbines with an American Wind
-          Energy Association (AWEA) rated power output of 10 kW or less.                   They also are certified by
+          Energy Association (AWEA) rated power output of 10 kW or less. They also are certified by
           the Small Wind Certification Council to meet the American Wind Energy Associations
           (AWEA) Small Wind Turbine Performance and Safety Standards. These turbines may or may
           not be connected to the power grid.
      •    Large Wind Turbines or Large Wind Energy Turbines are turbines with a rated power output
-          of more than 10kW and up to 300 kW.              These turbines may or may not be connected to the
+          of more than 10kW and up to 300 kW. These turbines may or may not be connected to the
           power grid.
-
-                                                           910-42
-Title 33, Planning and Zoning                                                                             Chapter 33.910
-11/1/26                                                                                                        Definitions
 
 (Amended by: Ord. No. 163957, effective 4/12/91; Ord. No. 164899, effective 12/11/91; Ord. No.
 165417, effective 6/5/92; Ord. No. 165681, effective 7/15/92; Ord. No. 166313, effective 4/9/93;
@@ -1640,24 +1657,24 @@ effective 12/9/16; Ord. No. 188142, effective 1/13/17; Ord. No. 188259, effectiv
 188177, effective 5/24/18; Ord. No. 188958, effective 5/24/18; Ord. No. 189000, effective 7/9/18;
 Ord. No. 189807, effective 12/18/19; Ord. No. 189805, effective 3/1/20; Ord. No. 190023, effective
 8/10/20 and 8/1/21; Ord. No. 190093, effective 9/11/20 and 8/1/21; Ord. No. 190241, effective
+
+                                                            910-43
+Chapter 33.910                                                                                                    Title 33, Planning and Zoning
+Definitions                                                                                                                                                12/11/26
+
 3/1/21; Ord. No. 190380, effective 4/30/21 and 8/1/21; Ord. No. 190687, effective 3/1/22; Ord. No.
 190851, effective 6/30/22; Ord. No. 190978, effective 8/31/22; Ord. No. 190834, effective 10/1/22;
 Ord. No. 191164, effective 3/31/23; Ord. No. 191310, effective 6/30/23; Ord. No. 191477, effective
 3/1/24; Ord. No. 191779, effective 10/1/24; Ord. No. 192152, effective 7/1/2026; Ord. 192213,
-effective 11/1/26.)
-
+effective 11/1/26; Ord. No. 192250, effective 12/11/26.)
 The City of Portland is committed to providing meaningful access. To request translation,
 
 interpretation, modifications, accommodations, or other auxiliary aids or services, contact 311,
 Relay: 711.
-503-823-4000:  Traducción e Interpretación  |  Biên Dịch và Thông Dịch  |  अनुवादन तथा व्याख्या
+503-823-4000:  Traducción e Interpretación  |  Biên Dịch và Thông Dịch  |  अनुवादन तथा �ा�ा
 
 口笔译服务  |  Устный и письменный перевод  |  Turjumaad iyo Fasiraad
 Письмовий і усний переклад  |  Traducere și interpretariat  |   Chiaku me Awewen Kapas
 www.portland.gov/bps/accommodation
 
-                                                           910-43
-Chapter 33.910                                                                             Title 33, Planning and Zoning
-Definitions                                                                                                          11/1/26
-
-                                                            910-44
+                                                               910-44

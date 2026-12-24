@@ -53,8 +53,8 @@ places:
     other_yards_from: lot_line
     lot_area_excludes_way: false
     doc:
-      - or/multnomah/portland/33.910.definitions.txt#L767
-      - or/multnomah/portland/33.910.definitions.txt#L1232-L1237
+      - or/multnomah/portland/33.910.definitions.txt#L770
+      - or/multnomah/portland/33.910.definitions.txt#L1236-L1241
   or/clackamas/canby:
     front_yard_from: lot_line
     other_yards_from: lot_line

@@ -3,7 +3,7 @@ to the lowest-class street (lane through-drive-5, 2026-11-30).
 
 Oregon City (17.54.030(A), 17.zoning.txt#L15609-L15611), West Linn (CDC 2,
 Lot line, rear, 02/02.030.txt#L880,L891), Wilsonville (4.169(.01),
-4/4.169.txt#L2) and Portland (33.910, 33.910/33.910.030.txt#L543-L546) give a
+4/4.169.txt#L2) and Portland (33.910, 33.910/33.910.030.txt#L537-L540) give a
 through lot two front lot lines; Clackamas ZDO 202 does unless one end
 precludes access (zdo.202.definitions.txt#L291,L309). Each also sends a lot
 with more than one frontage to the lowest-class street: OCMC 16.12.035.H

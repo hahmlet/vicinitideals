@@ -179,7 +179,7 @@ def _pages_of(data: bytes, *, extraction: str, path: str = "") -> list[list[str]
     # Without the hold, pypdf 6.16's spacing changes made every mapped
     # document "no longer match what the source serves" -- the text had not
     # moved, the library had.
-    with held_extraction():
+    with held_extraction(scaled=extraction == "layout-scaled"):
         for page in PdfReader(BytesIO(data)).pages:
             if "/Contents" not in page:
                 out.append([])
