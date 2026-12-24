@@ -20,8 +20,10 @@ the aisle.
 The widening is paving on the lot, so it is held to what the code says of
 paving there (:meth:`Needs.paves`): the share of the yard it crosses, the
 drive's share of the frontage, and what the plan has to spare of the lot's
-open space, landscaping and impervious cover. At the street the drive is no
-wider than it was.
+open space, landscaping and impervious cover. And it is parking ground where
+it stands (:class:`KeptOff`): out of the strip the code keeps parking off a
+street by, and no nearer any other lot line than the court or the yard there.
+At the street the drive is no wider than it was.
 """
 
 from __future__ import annotations
@@ -31,16 +33,21 @@ import math
 from collections.abc import Sequence
 from typing import Any
 
+from shapely.geometry import LineString
+
 from flats.fit.turning import END_RUN_FT
+from flats.geom import lot_line_buffer
 from flats.geom.edges import EdgeClass
 from flats.score import drive_mouth
-from flats.score.paper import court_across
+from flats.score.paper import court_across, lot_line_buffer_ft
 from flats.score.turns import Fix, Shape, Unsearched, fixes
 
 Line = tuple[float, float, float, float]
 
 #: A drawn court is rounded to a tenth of a foot and found on a half-foot grid.
 TOL_FT = 0.6
+#: And its rings to a tenth.
+DRAWN_FT = 0.1
 #: The shares of a street's yard a drive may pave, and the drive's share of
 #: the street's own length.
 SIDE_YARD, FRONT_YARD = "parking_side_street_yard_max_pct", "parking_front_yard_max_pct"
@@ -129,6 +136,66 @@ class Needs:
         return extra <= self.spare_sqft
 
 
+@dataclasses.dataclass(frozen=True, slots=True)
+class KeptOff:
+    """Where no drive may widen on a lot: what the ground past the drive's own
+    width is measured to."""
+
+    #: Each reading of which street is the front: the street lines parking
+    #: stands back from and how far (:func:`flats.ingest.quadfit.
+    #: street_setback_readings`), as the court is held, but for a street whose
+    #: yard the code states a share of for vehicles: there the share governs.
+    streets: tuple[tuple[tuple[float, float, float, float, float], ...], ...]
+    #: Every lot line no car comes in from, and the widest yard, strip or
+    #: buffer the lot owes along any.
+    lines: tuple[Line, ...]
+    yard_ft: float
+
+    def clear(self, widening: Any, court: Any) -> bool:
+        """Whether ``widening``, the paving either side of the drive, may
+        stand where it does beside ``court``."""
+        if self.streets and all(
+            any(widening.distance(LineString((r[:2], r[2:4]))) < r[4] - DRAWN_FT for r in lines) for lines in self.streets
+        ):
+            return False
+        return all(
+            widening.distance(at) >= min(court.distance(at), self.yard_ft) - DRAWN_FT
+            for at in (LineString((line[:2], line[2:])) for line in self.lines)
+        )
+
+
+def kept_off(s: Any) -> KeptOff:
+    """:class:`KeptOff` of ``s``'s lot."""
+    from flats.ingest import quadfit as q
+
+    edges = s.lot.edges.edges if s.lot.edges is not None else ()
+    side, front, _ = _caps(s)
+    sides = {_line(e) for e in edges if e.cls is EdgeClass.street_side}
+    place = lot_line_buffer.places().get(s.lot.layer_id or "")
+    if place is not None and place.zones and s.lot.zone not in place.zones:
+        place = None
+    yards = [_number(s.rules.get(k)) or 0.0 for k in ("setback_side_ft", "setback_rear_ft")]
+    return KeptOff(
+        streets=tuple(
+            tuple(r for r in lines if (side if r[:4] in sides else front) is None)
+            for lines in q.street_setback_readings(s)
+        ),
+        lines=tuple(_line(e) for e in edges if e.cls in (EdgeClass.side, EdgeClass.rear) and not e.alley),
+        yard_ft=max(*yards, lot_line_buffer_ft(s.rules), 0.0 if place is None else place.width_ft),
+    )
+
+
+def _line(e: Any) -> Line:
+    return (e.x1, e.y1, e.x2, e.y2)
+
+
+def _caps(s: Any) -> tuple[float | None, float | None, float | None]:
+    side, front, share = (
+        None if k in s.rules.exempted else _number(s.rules.get(k)) for k in (SIDE_YARD, FRONT_YARD, FRONTAGE)
+    )
+    return side, front, share
+
+
 def _number(value: Any) -> float | None:
     return float(value) if isinstance(value, (int, float)) and not isinstance(value, bool) else None
 
@@ -146,13 +213,10 @@ def needs(s: Any, gap_ft: float) -> Needs | None:
         return None
     shape = across.turn_shape._replace(lane_ft=0.0, gap_ft=0.0)
     works = fixes(shape)
-    caps = tuple(None if k in s.rules.exempted else _number(s.rules.get(k)) for k in (SIDE_YARD, FRONT_YARD, FRONTAGE))
     return Needs(
         shape=shape, pitch_ft=across.stall_ft - across.fix.stall_ft, ends_ft=across.island_ends_ft,
-        fixes=() if isinstance(works, Unsearched) else tuple(works), gap_ft=gap_ft, caps_pct=caps,  # type: ignore[arg-type]
-        side_lines=frozenset(
-            (e.x1, e.y1, e.x2, e.y2) for e in s.lot.edges.of_class(EdgeClass.street_side) if not e.alley
-        ),
+        fixes=() if isinstance(works, Unsearched) else tuple(works), gap_ft=gap_ft, caps_pct=_caps(s),
+        side_lines=frozenset(_line(e) for e in s.lot.edges.of_class(EdgeClass.street_side) if not e.alley),
         spare_sqft=_spare_sqft(s),
     )
 
@@ -168,4 +232,4 @@ def _spare_sqft(s: Any) -> float:
     return float(math.floor(min(spare, default=math.inf))) if spare else math.inf
 
 
-__all__ = ["Needs", "Opening", "needs"]
+__all__ = ["KeptOff", "Needs", "Opening", "kept_off", "needs"]

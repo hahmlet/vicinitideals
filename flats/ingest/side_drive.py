@@ -276,6 +276,11 @@ class Site:
         return court_mouth.needs(self.s, _aisle_reads(self.s)[0])
 
     @functools.cached_property
+    def kept_off(self) -> court_mouth.KeptOff:
+        """Where the drive may not widen."""
+        return court_mouth.kept_off(self.s)
+
+    @functools.cached_property
     def spaced(self) -> bool:
         from flats.geom import driveway_spacing
 
@@ -303,7 +308,7 @@ class Site:
         reads = (
             frozenset(self.named), tuple(self.streets), tuple(self.yards_ft), self.width, self.spaced,
             repr(lot.driveway_spacing_at), repr(lot.state_highway_at), exact(lot.lot_geom),
-            tuple(map(exact, self.barred)), _aisle_reads(self.s), self.mouth,
+            tuple(map(exact, self.barred)), _aisle_reads(self.s), self.mouth, self.kept_off,
         )
         return kept(lot, "drive site", reads, object)
 
@@ -341,10 +346,12 @@ def _first_sound(ways: Sequence[_Way], site: Site, building: Any, width: float, 
     return drives[0] if len(drives) else None
 
 
-def proved(s: Any, drawn: dict[str, Any] | None, site: Site | None = None) -> dict[str, Any] | None:
+def proved(
+    s: Any, drawn: dict[str, Any] | None, site: Site | None = None, lets: Callable[[Any], bool] | None = None
+) -> dict[str, Any] | None:
     """``drawn`` with its drive, or None where none is proven (module
     docstring). Of the drives found, the shortest. ``site`` is ``s``'s own,
-    from a caller that asks of many spots."""
+    from a caller that asks of many spots; ``lets`` as :func:`_proved`'s."""
     if not drawn or not drawn.get("fits") or drawn.get("tight"):
         return None
     ring, parked = drawn.get("building"), drawn.get("court")
@@ -356,15 +363,18 @@ def proved(s: Any, drawn: dict[str, Any] | None, site: Site | None = None) -> di
     site = site or Site(s)
     if not site.named or not site.streets:
         return None
-    drive = kept(
+    drive = _proved(s, ring, parked, site, lets) if lets is not None else kept(
         s.lot, "drive proved", (site.key, *rings(drawn, ("building", "court"))), lambda: _proved(s, ring, parked, site)
     )
     return None if drive is None else {**drawn, KEY: [[x, y] for x, y in drive]}
 
 
-def _proved(s: Any, ring: Any, parked: Any, site: Site) -> tuple[tuple[float, float], ...] | None:
+def _proved(
+    s: Any, ring: Any, parked: Any, site: Site, lets: Callable[[Any], bool] | None = None
+) -> tuple[tuple[float, float], ...] | None:
     """The drive of the building ``ring`` and the court ``parked``
-    (:func:`proved`), or None."""
+    (:func:`proved`), or None. With ``lets``, only one a car was found to use
+    every stall from, and that ``lets`` lets be drawn."""
     building, court = Polygon(ring), Polygon(parked)
     named, streets = site.named, site.streets
     for line, yard_ft in zip(site.lines, site.yards_ft):
@@ -389,9 +399,16 @@ def _proved(s: Any, ring: Any, parked: Any, site: Site) -> tuple[tuple[float, fl
     ways: list[_Way] = []
     if (asked := _mouth_ways(site, cb, near, up, width, named, frame)) is not None:
         for way in asked:
+            if way.flare is not None and not site.kept_off.clear(world(way.widening(width)), court):
+                continue
             best = _first_sound([way], site, building, width, world)
-            if best is not None and best.distance(site.every_line) <= LINE_FT:
-                return tuple((round(x, 1), round(y, 1)) for x, y in best.exterior.coords)
+            if best is None or best.distance(site.every_line) > LINE_FT:
+                continue
+            found = tuple((round(x, 1), round(y, 1)) for x, y in best.exterior.coords)
+            if lets is None or lets([list(at) for at in found]):
+                return found
+    if lets is not None:
+        return None
     for t0, t1 in _aisles(s, cb[3] - cb[1]):
         lo, hi = sorted((near + t0, near + t1) if up else (near - t0, near - t1))
         if hi - lo + 1e-6 < width:
@@ -486,18 +503,32 @@ def mouth_open(s: Any, drawn: dict[str, Any] | None, drive: Any = None) -> bool:
                 continue
             tips = [(end + way * run, start), (end + way * run, start + site.width)]
             flare = (end + way * min(at.flare_ft, run), min(lo, hi), max(lo, hi)) if at.flare_ft else None
-            need = Polygon(_Way(run, end, start, tips, (), flare).ring(site.width)).buffer(0)
-            if need.difference(paved).area <= GRAZE_SQFT:
+            asks = _Way(run, end, start, tips, (), flare)
+            if Polygon(asks.ring(site.width)).buffer(0).difference(paved).area > GRAZE_SQFT:
+                continue
+            if flare is None or site.kept_off.clear(
+                affinity.rotate(asks.widening(site.width), -turn, origin=(0.0, 0.0)), Polygon(parked)
+            ):
                 return True
     return False
 
 
-def mouth_drawn(s: Any) -> Any | None:
+def mouth_asked(s: Any) -> bool:
+    """Whether the place a drive meets ``s``'s court is asked about at all
+    (:meth:`flats.ingest.court_mouth.Needs.openings`)."""
+    ring, parked = (s.drawing or {}).get("building"), (s.drawing or {}).get("court")
+    if not (ring and parked) or min(len(ring), len(parked)) < 4 or (site := Site(s)).mouth is None:
+        return False
+    x0, y0, x1, y1 = _frame(Polygon(parked), Polygon(ring))[1].bounds
+    return site.mouth.openings(x1 - x0, y1 - y0, site.width) is not None
+
+
+def mouth_drawn(s: Any, lets: Callable[[dict[str, Any]], bool]) -> Any | None:
     """``s`` with a drive drawn that a car was found to use every stall from
-    (:func:`mouth_open`), proven as any other is (:func:`proved`); None where
-    none is."""
+    (:func:`mouth_open`), proven as any other is (:func:`proved`), the first
+    whose drawing ``lets`` lets stand; None where none is."""
     plan = {k: v for k, v in (s.drawing or {}).items() if k != KEY}
-    got = proved(s, plan)
+    got = proved(s, plan, lets=lambda ring: lets({**plan, KEY: ring}))
     return dataclasses.replace(s, drawing=got) if got is not None and mouth_open(s, got) else None
 
 
@@ -655,6 +686,14 @@ class _Way:
         x, lo, hi = self.flare
         return [(self.end, lo), (x, near[1]), *self.mouth, (x, far[1]), (self.end, hi)]
 
+    def widening(self, width: float) -> Any:
+        """The paving :attr:`flare` adds, on either side of the drive."""
+        assert self.flare is not None
+        x, lo, hi = self.flare
+        y0, y1 = self.start, self.start + width
+        sides = ([(self.end, lo), (x, y0), (self.end, y0)], [(self.end, hi), (x, y1), (self.end, y1)])
+        return shapely.union_all([Polygon(p) for p in sides if abs(p[0][1] - p[2][1]) > 1e-9])
+
 
 def _run(
     end: float,
@@ -758,4 +797,4 @@ def settled(s: Any) -> Any:
     return q.court_end_held(held, "the court was stood clear of the building's checks and no drive is proven to it there")
 
 
-__all__ = ["KEY", "Site", "centreline", "lane_proved", "marked", "mouth_drawn", "mouth_open", "moves", "named_lines", "proved", "rank_unread", "settled", "side_fed", "with_way_in"]
+__all__ = ["KEY", "Site", "centreline", "lane_proved", "marked", "mouth_asked", "mouth_drawn", "mouth_open", "moves", "named_lines", "proved", "rank_unread", "settled", "side_fed", "with_way_in"]

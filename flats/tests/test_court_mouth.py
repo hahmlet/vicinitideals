@@ -57,6 +57,10 @@ def _short(plan, monkeypatch, *, off=12.0, **kw):  # noqa: F811
     return dataclasses.replace(s, drawing={**s.drawing, "court": _box(court)}), key
 
 
+def _drawn(s):
+    return sd.mouth_drawn(s, lambda way: q._drive_ground_kept(s, s.lot, way))
+
+
 def _shape(s):
     return shapely.Polygon(s.drawing[sd.KEY])
 
@@ -123,7 +127,7 @@ def test_the_drive_is_drawn_widening_to_the_aisle(plan, monkeypatch, ledger) -> 
     s, key = _short(plan, monkeypatch)
     ledger((key, [(WIDENED, True)]))
     assert not sd.mouth_open(s, s.drawing)
-    got = sd.mouth_drawn(s)
+    got = _drawn(s)
     drive = _shape(got)
     at_street, at_court = (drive.intersection(shapely.box(x, 0, x + 0.1, 200)).bounds for x in (0.1, 11.8))
     assert at_street[3] - at_street[1] == pytest.approx(12.0, abs=0.2)
@@ -164,23 +168,23 @@ def test_a_wider_drive_holds_the_one_asked_about(plan, monkeypatch, ledger) -> N
 def test_a_yard_shorter_than_the_widening_draws_none_and_holds_the_lot(plan, monkeypatch, ledger) -> None:  # noqa: F811
     s, key = _short(plan, monkeypatch, off=9.0)
     ledger((key, [(WIDENED, True)]))
-    assert sd.mouth_drawn(s) is None
-    held = q.court_mouth_checked(s)
+    assert _drawn(s) is None
+    held = q.court_mouth_checked(s, s.lot)
     assert held.signed.triage is Triage.yellow
     assert q.COURT_MOUTH in {f.code for f in held.signed.flags}
     # Held once, not twice, and nothing but a GREEN is asked.
-    assert q.court_mouth_checked(held).signed.reasons == held.signed.reasons
+    assert q.court_mouth_checked(held, s.lot).signed.reasons == held.signed.reasons
 
 
 def test_the_widening_keeps_the_yards_and_the_frontages_shares(plan, monkeypatch, ledger) -> None:  # noqa: F811
     # The side street is 150 ft long: 10 percent of its yard is a 15 ft drive.
     s, key = _short(plan, monkeypatch, parking_side_street_yard_max_pct=10)
     ledger((key, [(WIDENED, True)]))
-    assert sd.mouth_drawn(s) is None
+    assert _drawn(s) is None
     s, _ = _short(plan, monkeypatch, parking_side_street_yard_max_pct=20)
-    assert sd.mouth_drawn(s) is not None
+    assert _drawn(s) is not None
     s, _ = _short(plan, monkeypatch, driveway_max_frontage_pct=10)
-    assert sd.mouth_drawn(s) is None
+    assert _drawn(s) is None
 
 
 def test_the_widening_keeps_the_open_space_the_plan_passed(plan, monkeypatch, ledger) -> None:  # noqa: F811
@@ -192,8 +196,72 @@ def test_the_widening_keeps_the_open_space_the_plan_passed(plan, monkeypatch, le
         checks = (*(c for c in s.signed.checks if c.check not in court_mouth.SHARES), check)
         return dataclasses.replace(s, signed=dataclasses.replace(s.signed, checks=checks))
 
-    assert sd.mouth_drawn(left(20.0)) is None
-    assert sd.mouth_drawn(left(200.0)) is not None
+    assert _drawn(left(20.0)) is None
+    assert _drawn(left(200.0)) is not None
+
+
+def test_the_widening_stays_out_of_the_strip_kept_between_parking_and_the_street(plan, monkeypatch, ledger) -> None:  # noqa: F811
+    """It starts 2 ft off the side street: inside a 5 ft strip, though the
+    court stands 12 ft back and the straight drive may cross it."""
+    s, key = _short(plan, monkeypatch, parking_street_setback_ft=5.0)
+    ledger((key, [(WIDENED, True)]))
+    assert _drawn(s) is None
+    held = q.court_mouth_checked(q.way_in_drawn(s, s.lot), s.lot)
+    assert held.signed.triage is Triage.yellow
+    # Drawn there all the same, it is held.
+    clear, _ = _short(plan, monkeypatch, parking_street_setback_ft=1.0)
+    ring = _drawn(clear).drawing
+    assert sd.mouth_open(clear, ring) and not sd.mouth_open(s, ring)
+    # Where the code states the share of that yard vehicles may take instead, the share is what it keeps.
+    s, _ = _short(plan, monkeypatch, parking_street_setback_ft=5.0, parking_side_street_yard_max_pct=20)
+    assert _drawn(s) is not None
+
+
+def test_the_widening_comes_no_nearer_a_neighbour_than_the_court_or_the_yard() -> None:
+    court = shapely.box(12, 60, 48, 105)
+    widening = shapely.box(4, 60, 12, 70)
+    straight, slanted = (0.0, 50.0, 48.0, 50.0), (0.0, 58.0, 48.0, 48.0)
+    assert court_mouth.KeptOff((), (straight,), 20.0).clear(widening, court)
+    assert not court_mouth.KeptOff((), (slanted,), 20.0).clear(widening, court)
+    # Past the widest yard, strip or buffer owed there, nothing is.
+    assert court_mouth.KeptOff((), (slanted,), 2.0).clear(widening, court)
+
+
+def test_the_yards_share_is_measured_on_the_drive_as_it_is_drawn(plan, monkeypatch, ledger) -> None:  # noqa: F811
+    from flats.fit import kept_plan
+
+    s, key = _short(plan, monkeypatch, parking_side_street_yard_max_pct=50)
+    ledger((key, [(WIDENED, True)]))
+    drawn = _drawn(s).drawing
+    x0, y0, _, _ = shapely.Polygon(s.drawing["court"]).bounds
+    straight = {**s.drawing, sd.KEY: _box(shapely.box(0, y0 + 10, x0, y0 + 22))}
+
+    def share(drawing):
+        at = dataclasses.replace(s, drawing=drawing)
+        return q._paved_facts(at, s.lot, q._kept_rows(at)).side_yard_paved_most_pct
+
+    assert kept_plan.read(drawn).drive is not None
+    assert share(straight) < share(drawn)
+    s, _ = _short(plan, monkeypatch, parking_side_street_yard_max_pct=(share(straight) + share(drawn)) / 2)
+    assert q._drive_ground_kept(s, s.lot, straight) and not q._drive_ground_kept(s, s.lot, drawn)
+
+
+def test_the_outdoor_square_is_measured_on_the_drive_as_it_is_drawn(plan, monkeypatch, ledger) -> None:  # noqa: F811
+    s, key = _short(plan, monkeypatch, open_space_min_dimension_ft=10.0)
+    ledger((key, [(WIDENED, True)]))
+    drawn = _drawn(s).drawing
+    asked = []
+
+    def left(at, lot):
+        asked.append(at.drawing[sd.KEY])
+        return dataclasses.replace(at.facts, outdoor_square_drawn_ft=9.0)
+
+    monkeypatch.setattr(q, "_kept_ground", left)
+    assert not q._drive_ground_kept(s, s.lot, drawn)
+    assert asked == [drawn[sd.KEY]]
+    # No less than the plan had already been let through with.
+    passed = dataclasses.replace(s, facts=dataclasses.replace(s.facts, outdoor_square_drawn_ft=9.0))
+    assert q._drive_ground_kept(passed, s.lot, drawn)
 
 
 def test_a_lane_is_the_turning_ledgers_own_but_a_drive_off_the_courts_end_is_asked(plan, monkeypatch, ledger) -> None:  # noqa: F811
@@ -206,5 +274,5 @@ def test_a_lane_is_the_turning_ledgers_own_but_a_drive_off_the_courts_end_is_ask
     for off_court in (True, False):
         route = {"building": laned["building"], "drive": straight, **({q.OFF_COURT: True} if off_court else {})}
         at = dataclasses.replace(s, drawing={**laned, q.STRIP_ROUTE_KEY: route})
-        held = q.court_mouth_checked(at)
+        held = q.court_mouth_checked(at, at.lot)
         assert (held.signed.triage is Triage.yellow) is off_court
