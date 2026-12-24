@@ -1777,8 +1777,8 @@ class Rule:
         reach (:data:`FULL_WIDTH_ZONES`) or the zones across are unread.
         A line on a route map that widens the street with no row
         (:data:`WIDENED_BY`) adds :attr:`widened` to what it takes, off the
-        zones the rows do not reach; a line unread on that map takes the
-        wider of that and the widest.
+        zones the rows do not reach; a line unread on that map, or with its
+        zones across unread, takes the wider of that and the widest.
         A line on a county street (:data:`COUNTY_FACILITY_MAPS`), or unread
         on that map, reaches :attr:`county` at the least."""
         got = self._city_floor(classes, zone, across)
@@ -1808,14 +1808,14 @@ class Rule:
         on = [classes.get(key) for key in WIDENED_BY.get(by, ())]
         drawn = ON_ROUTE in on
         lows = {} if drawn and self.reading == ROW_TOP else self.narrow_rows
-        got = widest if full and not across else self._row_floor(classes, widest, lows)
-        if all(v == "" for v in on):
-            return got
-        if self.widened is None:
-            return widest
-        if not self.reading:
-            got += self.widened
-        return got if None not in on else max(got, widest)
+        got = self._row_floor(classes, widest, lows)
+        if any(v != "" for v in on):
+            if self.widened is None:
+                return widest
+            if not self.reading:
+                got += self.widened
+        unread = None in on or (full and not across)
+        return max(got, widest) if unread else got
 
     def _row_floor(
         self,

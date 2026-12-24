@@ -748,8 +748,9 @@ def test_milwaukie_downtown_and_county_roads_take_no_bicycle_widening(rules) -> 
     # Downtown's own sections, not 5.0030's (19.708.1.C): 89 stands in.
     assert rule.floor_for(on, "DMU", ("R-MD",)) == 44.5
     assert rule.floor_for(on, "R-MD", ("DMU",)) == 44.5
-    # Zones across unread: the widest, and the street is on the map.
-    assert rule.floor_for(on, "R-MD", None) == 48.5
+    # Zones across unread: its own width or downtown's, whichever is wider.
+    assert rule.floor_for(on, "R-MD", None) == 44.5
+    assert rule.floor_for({**on, ROW: "arterial"}, "R-MD", None) == 48.5
     # A county road is the county's 122.
     assert rule.floor_for({**on, ROW: None, COUNTY: "route"}, "R-MD", ("R-MD",)) == 61.0
 
