@@ -6,6 +6,8 @@ the assign rows, by :func:`flats.ingest.holds.held`: a RED row is left alone.
 * a lot whose RED school or park outline the record took away: outline and
   owner disagree (``OUTLINE_OWNER_DISAGREE``);
 * a lot an association owns, or a public body owns bare (``OWNER_NOT_PRIVATE``);
+* a lot a school, hospital, utility or railroad owns, unless it is an ordinary
+  one the owner pays tax on (``INSTITUTION_OWNS_LOT``, FOLLOWUPS 506);
 * a housing authority's land, RED taken away or bare
   (``HOUSING_AUTHORITY_LAND``, the scan's own reason: a row the scan already
   held for it is not held twice).
@@ -20,6 +22,12 @@ from flats.geom import owner_record
 from flats.ingest.holds import held
 
 
+def _reason(kind: str) -> str:
+    if kind == owner_record.HOUSING:
+        return owner_record.HOUSING_AUTHORITY_LAND
+    return owner_record.INSTITUTION_OWNS_LOT if kind in owner_record.INSTITUTIONS else owner_record.OWNER_NOT_PRIVATE
+
+
 def plan(
     lot_rows: Iterable[Mapping[str, Any]], lifted: Mapping[tuple[str, str], tuple[str, str]], rules: owner_record.Rules
 ) -> dict[str, dict[str, str]]:
@@ -27,7 +35,8 @@ def plan(
     what the record made of the lot's RED, and what had made it RED."""
     layer = f"the region's tax lot layer, {rules.retrieved}"
     holds: dict[str, dict[str, str]] = {
-        owner_record.OUTLINE_OWNER_DISAGREE: {}, owner_record.OWNER_NOT_PRIVATE: {}, owner_record.HOUSING_AUTHORITY_LAND: {},
+        owner_record.OUTLINE_OWNER_DISAGREE: {}, owner_record.OWNER_NOT_PRIVATE: {},
+        owner_record.INSTITUTION_OWNS_LOT: {}, owner_record.HOUSING_AUTHORITY_LAND: {},
     }
     for (_county, tlid), (answer, was) in lifted.items():
         if answer == owner_record.OUTLINE:
@@ -37,14 +46,14 @@ def plan(
     for row in lot_rows:
         if (found := owner_record.not_private(row, rules)) is not None:
             kind, why = found
-            reason = owner_record.HOUSING_AUTHORITY_LAND if kind == owner_record.HOUSING else owner_record.OWNER_NOT_PRIVATE
-            holds[reason].setdefault(str(row["tlid"]).rstrip(), why)
+            holds[_reason(kind)].setdefault(str(row["tlid"]).rstrip(), why)
     return holds
 
 
 FLAGS = {
     owner_record.OUTLINE_OWNER_DISAGREE: owner_record.OUTLINE_FLAG,
     owner_record.OWNER_NOT_PRIVATE: owner_record.NOT_PRIVATE_FLAG,
+    owner_record.INSTITUTION_OWNS_LOT: owner_record.INSTITUTION_FLAG,
     owner_record.HOUSING_AUTHORITY_LAND: owner_record.HOUSING_FLAG,
 }
 

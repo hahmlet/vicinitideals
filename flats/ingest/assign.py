@@ -695,6 +695,7 @@ def assign(
     built = built_lots(lot_rows, roll_rules_)
     # A RED the owner of record takes away (FOLLOWUPS 397): the lot is screened.
     owned = lifted(institutional)
+    owner_rules = owner_record.load_rules()
     roll_hits: dict[tuple[str, str], dict[str, Any]] = {}
     for row in lot_rows:
         key = (str(row.get("county")), str(row["tlid"]).rstrip())
@@ -703,6 +704,9 @@ def assign(
                 roll_hits[key] = got
             else:
                 owned.setdefault(key, (answer, "the county roll"))
+        # A school's or hospital's own campus, by owner of record (FOLLOWUPS 506).
+        if key not in inst and key not in roll_hits and (campus := owner_record.campus(row, owner_rules)) is not None:
+            roll_hits[key] = campus
     for key, got in roll_hits.items():
         shared = by_tlid[key[1]]
         if all((str(r.get("county")), key[1]) in inst or (str(r.get("county")), key[1]) in roll_hits for r in shared):
@@ -844,7 +848,7 @@ def assign(
     both = pd.concat([frame, synthetic_frame], ignore_index=True) if len(synthetic_frame) else frame
     both, graves_held = cemetery.held(both, grave_holds, _said_source)
     say(f"cemeteries: {len(graves_held):,} lots held YELLOW, graves on them or near")
-    both, owner_held = owner_holds.hold(both, owner_holds.plan(lot_rows, owned, owner_record.load_rules()))
+    both, owner_held = owner_holds.hold(both, owner_holds.plan(lot_rows, owned, owner_rules))
     say(f"owner of record: {len(set(owned) - set(roll_hits)):,} lots' RED taken away; held YELLOW: "
         + ", ".join(f"{reason} {len(t):,}" for reason, t in owner_held.items()))
 
