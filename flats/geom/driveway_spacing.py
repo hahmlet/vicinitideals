@@ -182,7 +182,7 @@ import numpy as np
 import yaml
 
 from flats import kept
-from flats.geom import busy_fronts, own_line
+from flats.geom import busy_fronts, house_drives, own_line
 from flats.geom.corridor import FRONT_REACH_FT
 from flats.geom.corner_rank import Classed
 from flats.geom.cross_alley import alley_half_width
@@ -847,6 +847,10 @@ class SpacingRules:
     #: long enough straight street line holds a drive wherever the neighbours'
     #: are (:mod:`flats.geom.own_line`); None: a ``frontage`` class stays barred.
     own_line: own_line.OwnLine | None = None
+    #: The code leaves houses' driveways out of the distance, so a ``frontage``
+    #: class opens where every neighbour in reach is one
+    #: (:mod:`flats.geom.house_drives`); None: it stays barred.
+    house_drives: house_drives.HouseDrives | None = None
     #: Parking barred from a townhouse's front yard where the site fronts busy
     #: streets alone (:mod:`flats.geom.busy_fronts`, Washington County); None
     #: elsewhere.
@@ -940,6 +944,8 @@ class SpacingRules:
                 out.append((self.corner_rank.either.quote, None, self.corner_rank.either.cite))
         if self.own_line is not None:
             out.extend(self.own_line.quotes())
+        if self.house_drives is not None:
+            out.extend(self.house_drives.quotes())
         if self.townhouse_front is not None:
             out.append((self.townhouse_front.quote, None, self.townhouse_front.cite))
             out.append((self.townhouse_front.drive_quote, None, self.townhouse_front.cite))
@@ -1199,6 +1205,7 @@ def _parse(layer: str, raw: Mapping[str, Any]) -> SpacingRules:
         corner_rank=_corner_rank(raw.get("corner_rank")),
         townhouse_front=busy_fronts.parse(raw.get("townhouse_front")),
         own_line=own_line.parse(layer, raw.get("own_line"), rules),
+        house_drives=house_drives.parse(layer, raw.get("house_drives"), rules),
     )
 
 
@@ -1467,6 +1474,8 @@ def wanted_maps(rules: Mapping[str, SpacingRules] | None = None) -> tuple[str, .
     for r in rules.values():
         if r.county_roads is not None and (county := rules.get(r.county_roads.rules_of)) and county.map:
             keys.add(county.map)
+        if r.house_drives is not None:
+            keys.add(r.house_drives.owner_map)
     return tuple(sorted(keys))
 
 
@@ -2919,6 +2928,7 @@ def read_lot(
     ends: StreetEnds | None = None,
     each: list[FrontageAt] | None = None,
     classed: list[Classed] | None = None,
+    houses: house_drives.Ground | None = None,
 ) -> tuple[str, str]:
     """``(answer, why)`` for one lot: :data:`CLEAR`, :data:`BLOCKED` or
     :data:`UNREAD`, and a short account per frontage. ``industrial`` says
@@ -2943,7 +2953,9 @@ def read_lot(
     frontage on its own (:data:`FrontageAt`), in the lot's order, for a
     drive whose spot is known (:func:`spot_clear`); left empty where the lot
     answers before its frontages are read one by one. ``classed`` takes every
-    frontage's class as read here (:mod:`flats.geom.corner_rank`)."""
+    frontage's class as read here (:mod:`flats.geom.corner_rank`). ``houses``
+    is what an entry with ``house_drives`` reads its neighbours on (None: its
+    barred frontages stay barred)."""
     chains = list(frontage_chains(edges_json, bearings))
     if not chains:
         return UNREAD, "no street frontage read"
@@ -3140,13 +3152,16 @@ def read_lot(
                 needs=needs, curved=i in curved or i in around,
             )
             if got == BLOCKED and cls in rules.frontage and i not in around:
-                proof = own_line.proved(
+                asked = (
                     chain, given[i], cls, classes, rules,
                     lambda line: chain_class((line,), cmap, rules, lot),
                     lambda run, opened, kept: _chain_reading(
                         run, cls, network, cmap, opened, half_widths, industrial, signals, widths, fabric, ends,
                         needs=kept, curved=i in curved,
                     ),
+                )
+                proof = own_line.proved(*asked) or house_drives.proved(
+                    *asked, houses, lot, network, fabric, ends.types if ends is not None else (),
                 )
                 if proof is not None:
                     if lines_of(proof.run) != lines_of(chain):
