@@ -4212,8 +4212,8 @@ defaults:
   # (c), so the code names no street for it; `lowest_class` sends the drive
   # to the quieter street, which nothing in 430-84.3 bars, and so it is the
   # reading that holds in every combination (the cautious side either way;
-  # value unchanged). (c)(iii) leaves the choice open between two locals.
-  # Measured from the county's TSP map (street_class_washington).
+  # value unchanged). (c)(iii) leaves the choice open on a lot of locals and
+  # neighborhood routes only: flats/ingest/either_street.py (FOLLOWUPS 365).
   corner_access_street:
     value: lowest_class
     cite: Washington County CDC 430-84.3 B(4)(c) + 501-8.5 B(3), collector access only for non-residential uses with 150 ft of frontage

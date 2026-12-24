@@ -53,6 +53,29 @@ def test_distances_do_not_need_boxes_of_one_size(monkeypatch):
     assert np.array_equal(nearest.box_distance(x0, y0, x1, y1, pts), want)
 
 
+@pytest.mark.parametrize("seed", range(6))
+def test_a_tile_leaves_out_only_points_nearer_to_none_of_its_boxes(seed, monkeypatch):
+    """rel29-speed: a lattice of windows inside a ring of streets, some flush
+    with it and some not, at three sizes of tile and of block."""
+    rng = np.random.default_rng(seed)
+    turn = [0.0, 0.0, 0.003, 0.4, 1.1, np.pi / 4][seed]
+    at = [(-30, -20), (330, -20), (330, 260), (120, 300), (-30, 260), (-30, -20)]
+    ends = [(X + x * np.cos(turn) - y * np.sin(turn), Y + x * np.sin(turn) + y * np.cos(turn)) for x, y in at]
+    pts = np.concatenate([_along(a, b, n=150) for a, b in zip(ends[:-1], ends[1:])])
+    pts = pts[: [None, 300, None, 450, None, 150][seed]]
+    x0, y0 = (g.ravel() for g in np.meshgrid(X + 0.5 * np.arange(400), Y + 0.5 * np.arange(320)))
+    some = rng.random(len(x0)) < [1.0, 0.4, 0.1, 0.4, 0.2, 0.1][seed]
+    x0, y0 = x0[some][:30_000], y0[some][:30_000]
+    x1, y1 = x0 + 76.33, y0 + 35.0
+    want = np.concatenate([_every(x0[i:i + 2000], y0[i:i + 2000], x1[i:i + 2000], y1[i:i + 2000], pts)
+                           for i in range(0, len(x0), 2000)])
+    assert np.array_equal(nearest.box_distance(x0, y0, x1, y1, pts), want)
+    for tiles in ((8.0,), (32.0, 4.0, 2.0)):
+        monkeypatch.setattr(nearest, "TILES_FT", tiles)
+        monkeypatch.setattr(nearest, "BLOCK_CELLS", 3000)
+        assert np.array_equal(nearest.box_distance(x0, y0, x1, y1, pts), want)
+
+
 def test_no_boxes_have_no_distances():
     none = np.zeros(0)
     assert len(nearest.box_distance(none, none, none, none, FLUSH)) == 0

@@ -1092,9 +1092,10 @@ def _shown(kind: str, value: str | None) -> str:
 def money_text(value: Any) -> str:
     """$ and commas for a line amount on the review page (Jinja filter)."""
     try:
-        return "${:,.0f}".format(float(value))
+        text = "${:,.0f}".format(float(value))
     except (TypeError, ValueError):
         return ""
+    return text.replace("$-", "-$")
 
 
 templates.env.filters["money"] = money_text
@@ -1288,10 +1289,12 @@ def _om_line_result(form: Any, prefix: str = "") -> dict | None:
             })
         elif bare.startswith("om_income_"):
             # RUBS, laundry, parking...: a flat monthly income line in the
-            # builder's import step (FOLLOWUPS 268), not a unit type.
+            # builder's import step (FOLLOWUPS 268), not a unit type. The
+            # rent-difference line (Steph 12-23) is negative when the rent
+            # roll comes to more than the statement's rent.
             label = str(form.get(f"{path}__label") or "").strip()
             amount = num(f"{path}__amount")
-            if not label or amount <= 0:
+            if not label or not amount:
                 continue
             stype = str(form.get(f"{path}__type") or "other")
             units.append({

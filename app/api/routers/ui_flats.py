@@ -3046,6 +3046,7 @@ _REASON_WORDS = {
     "DRIVEWAY_SPACING_BLOCKED": "every street the lot fronts is one where the city keeps a new driveway farther from corners or other driveways than the lot allows, so a new driveway needs the city's (or ODOT's) agreement; worth a call about access",
     "DRIVEWAY_SPACING_UNREAD": "the city keeps new driveways a set distance from corners by street type, and the street types or corners here could not be read to show the driveway clears",
     "STATE_HIGHWAY_DRIVEWAY": "the driveway as drawn opens onto a state highway, where the state keeps a new driveway a long way from the neighbours' driveways and no map shows where those are; worth a call to ODOT about access",
+    "DRIVE_BUSIER_STREET": "closer look: the city sends the driveway to the lot's alley or its quietest street, and the plan as drawn puts it on a busier one; another layout may work",
     "PARKING_SETBACK_DOUBT": "fits the neighbour district's quadplex setback but the parking court may also owe the larger single-house setback, a question still open",
     "REAR_COURT_SHORT": "the parking court as drawn stands closer to the line opposite the front than the rear yard the city keeps parking out of",
     "COURT_FRONT_YARD": "the parking court as drawn stands in a front yard (between the building and the street, or nearer a street than the code lets parking stand), and no other spot tried keeps it out",

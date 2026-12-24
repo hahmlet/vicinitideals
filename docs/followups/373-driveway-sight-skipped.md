@@ -1,0 +1,4 @@
+# 373. The driveway sight check is skipped on most lanes, and nothing says so
+
+The check needs the drawn lane to touch the street line, but lanes are drawn only beside the building, so for most the check is skipped with no flag. Running each lane straight on to its street, the building stands inside the clear area on 157 of 2,246 live GREENs outside Portland: Gresham 69, unincorporated Washington 47, Forest Grove 17, West Linn 10, unincorporated Clackamas 7, Beaverton 4, Estacada 2, Troutdale 1. 69 of them overlap by 4 sq ft or less. An upper estimate, not read lot by lot; about 68 more had no straight run and were not judged; Portland not counted.
+Fix: read the lane run on to the street, let the 318 search move the plan before YELLOW, and flag a lane that cannot be judged. Lists on 137: /root/undrawn-355/sight_gap.txt, sv_hits.json, sv.py. Found by lane 355 (12-23).

@@ -80,7 +80,7 @@ from flats.geom import driveway_spacing
 from flats.geom.edges import BEARING_CLUSTER_TOL_DEG, EdgeClass, bearing_delta
 from flats.geom.street_class import FRONT_ACCESS
 from flats.ingest import foundation_cap as fc
-from flats.ingest import passing_plan, side_drive, spot_rank, state_highway
+from flats.ingest import busier_street, passing_plan, side_drive, spot_rank, state_highway
 from flats.score import flags as flag_plan
 
 RULING = "Steph 2026-11-03, rulings.yaml 2026-11-03-green-plan-beats-yellow-preferred"
@@ -105,6 +105,9 @@ DRIVE_HELD = frozenset(
         "CLOSER_LOOK_DRIVE_UNDRAWN",
         state_highway.FLAG,
         state_highway.STATE_HIGHWAY_DRIVEWAY,
+        # A drive on a street the code does not send it to (FOLLOWUPS 366).
+        busier_street.FLAG,
+        busier_street.DRIVE_BUSIER_STREET,
     }
 ) | SIGHT_HELD
 #: Whole screens tried at most, the first (the plan stood elsewhere) included.
@@ -342,7 +345,8 @@ def worth_trying(s: Any, lot: Any, by: DriveTry) -> bool:
     def off_highway(line: Any) -> bool:
         return state_highway.met(lot.state_highway_at, driveway_spacing.path_of((line,))) is None
 
-    if lot.state_highway_at and not driveway_spacing.spot_asked(tuple(lot.driveway_spacing_at or ())):
+    each = tuple(lot.driveway_spacing_at or ())
+    if not driveway_spacing.spot_asked(each):
         lines = [line for on, ok in _streets(s, by) if ok for line in on]
         lines += [(e.x1, e.y1, e.x2, e.y2) for e in (lot.edges.edges if lot.edges is not None else ()) if e.alley]
         return any(

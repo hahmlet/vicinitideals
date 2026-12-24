@@ -11335,11 +11335,15 @@
     clear) and others_ways_likely.csv the ones only the maps suspect.
     OTHERS-WAY-UNMEASURED (severity 5) holds a would-be GREEN; OTHERS-WAY-TAKEN
     (severity 1) is the note. Never RED on the hold alone; a strip taken off can
-    leave too little lot, which is RED like any other miss.
+    leave too little lot, which is RED like any other miss. But a lot RED only
+    because its homes may not drive on the neighbour's driveway is YELLOW until
+    Steph answers C17 (LOT-READING-UNSETTLED; coordinator call 2026-12-23, lane
+    falls-fix-29), and is never GREEN on it.
   source: coordinator call 2026-12-23 (lane drive-on-lot-336, FOLLOWUPS 336)
   encoded_in:
     - flats/geom/others_way.py
     - flats/ingest/quadfit.py
+    - flats/ingest/shared_drive.py
     - flats/config/others_ways.csv
     - flats/config/others_ways_likely.csv
     - flats/config/others_ways.yaml
@@ -11847,3 +11851,58 @@
     - flats/geom/own_line.py
     - flats/geom/driveway_spacing.py
     - flats/config/driveway_spacing.yaml
+
+- id: 2026-12-23-drawn-drive-on-the-allowed-street
+  kind: ruling
+  date: 2026-12-23
+  scope: {}
+  question: >-
+    A code sends a lot's driveway to its alley, or to the street of the lowest
+    class. The plan is charged for a drive there, but the plan as finally
+    drawn opens its drive on a busier street. Is the lot GREEN?
+  ruling: >-
+    COORDINATOR CALL 2026-12-23, not a Steph ruling; Steph may overrule. No:
+    YELLOW. The drive that counts is the one drawn. It is refused only on
+    classes the lot's own streets read, or where the code sends the lot to its
+    alley; a street of no class keeps its own rule
+    (2026-10-09-unranked-corner-yellow). Never RED on this: another layout may
+    open on the right street, and one is looked for
+    (2026-11-03-green-plan-beats-yellow-preferred).
+  effect: >-
+    Reason DRIVE_BUSIER_STREET, flag ACCESS-DRIVE-BUSIER-STREET. The search
+    for a plan whose drive stands (flats.ingest.drive_elsewhere) runs on it.
+  source: coordinator call 2026-12-23 (lane street-side-366, FOLLOWUPS 366)
+  encoded_in:
+    - flats/ingest/busier_street.py
+    - flats/ingest/quadfit.py
+    - flats/ingest/drive_elsewhere.py
+
+- id: 2026-12-23-milwaukie-bicycle-street-width
+  kind: ruling
+  date: 2026-12-23
+  scope: {county: clackamas, city: milwaukie}
+  question: >-
+    Milwaukie sets how wide each street must be from its class (Public Works
+    Standards 5.0030: local and neighborhood up to 68 ft, collector 74,
+    arterial 89). A street on the city's bicycle map has no width of its own,
+    and we cut every lot on one back to 89 ft. How wide is it?
+  ruling: >-
+    COORDINATOR CALL 2026-12-23, not a Steph ruling; Steph may overrule. Its
+    class's own width plus 8 ft: note 3's "up to an additional 6 ft" where
+    shared lanes or bicycle boulevards are planned, and note 2's 1 ft for each
+    lane next to a curb. Two readers read the table apart and both found 89
+    wrong; one adds 6 and one 8, and the wider is held. GREEN needs the wider.
+    The narrowest is the class row's printed bottom with nothing added
+    ("up to"), read as 2026-12-04-road-width-range says; and a lot RED at both
+    ends is read once more at the row's own top, since that ruling's "fits
+    only somewhere in between" is YELLOW.
+  effect: >-
+    milwaukie.yaml row_to_centerline_every_street_widened_ft 8: local and
+    neighborhood 76 ft, collector 82, arterial, truck and transit routes 97. A
+    line the bicycle map cannot be read on keeps 89 or takes that, whichever
+    is wider. Downtown's stand-in 89 and the county roads' 122 are unchanged.
+  source: coordinator call 2026-12-23 (lane milwaukie-bicycle-streets-381, FOLLOWUPS 381)
+  encoded_in:
+    - flats/config/jurisdictions/or/clackamas/milwaukie.yaml
+    - flats/geom/dedication.py
+    - flats/ingest/quadfit.py

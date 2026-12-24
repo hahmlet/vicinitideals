@@ -140,7 +140,7 @@ def test_a_plan_asked_of_a_search_again_is_the_one_already_drawn():
     again: list = []
     ask(listing=again)
     assert len(asked) == 2 and len(again) > 1 and listing == ["kept", *again]
-    # A window the caller names is drawn each time.
+    # A window the caller names is drawn each time here (:meth:`Searches.drawn_at` keeps those).
     assert ask(where=again[-1])[0] == ask(where=again[-1])[1] and len(asked) == 4
     for other in (
         {"court_depth_ft": math.nextafter(20.0, 21)},
@@ -196,6 +196,110 @@ def test_a_sweep_of_every_cell_is_counted_once_by_its_windows_and_its_street():
     both = ask(one.turned(), turned, across_sweep=True)
     assert both == longer + near + work == ask(one.turned(), turned, across_sweep=True)
     assert pickle.loads(pickle.dumps(held)).swept == 0
+
+
+def test_a_fit_of_the_same_room_is_drawn_the_same_and_counted_again():
+    """rel29-speed: two fits that share what the drawing reads share the
+    drawing, and a sweep counts for each, so how far a capped search goes
+    does not rest on what is remembered."""
+
+    class Read:
+        def __init__(self, fit):
+            self.fit, self.asked = fit, set()
+
+        def __getattr__(self, name):
+            self.asked.add(name)
+            return getattr(self.fit, name)
+
+    held, drawn = Searches(), []
+    one = Searches().fitter(shapely.box(0, 0, 90, 120), (0.0,), None)
+    fit = one.fit(30.0, 60.0)
+    k = {"width_ft": 30.0, "depth_ft": 60.0, "lane_ft": 0.0, "court_depth_ft": 20.0, "court_beyond_ft": 20.0,
+         "street": ((0.0, 0.0, 90.0, 0.0),), "across_sweep": True}
+    listing: list = []
+    for where in (None, 0):
+        read = Read(fit)
+        if where is None:
+            draw(one, read, listing=listing, **k)
+        else:
+            draw(one, read, where=listing[0], **{**k, "across_sweep": False})
+        assert read.asked <= set(searches.DRAWN_OF_FIT)
+
+    def draws(*a, **k):
+        drawn.append(k)
+        return draw(*a, **k)
+
+    first: list = []
+    held.drawn(draws, one, fit, listing=first, **k)
+    swept = held.swept
+    assert swept > 0 and len(drawn) == 1
+    other: list = []
+    held.drawn(draws, one, dataclasses.replace(fit, slack_ft=fit.slack_ft + 1), listing=other, **k)
+    assert other == first and len(drawn) == 1 and held.swept == 2 * swept
+    held.drawn(draws, one, fit, listing=other, **k)
+    assert held.swept == 2 * swept
+
+
+def test_a_window_is_drawn_once_for_the_same_words_and_handed_out_as_the_callers_own():
+    held, drawn = Searches(), []
+    one = Searches().fitter(shapely.box(0, 0, 90, 120), (0.0,), None)
+    fit = one.fit(30.0, 60.0)
+    asked = {"width_ft": 30.0, "depth_ft": 60.0, "lane_ft": 0.0, "court_depth_ft": 20.0, "court_beyond_ft": 20.0,
+             "street": ((0.0, 0.0, 90.0, 0.0),)}
+    listing: list = []
+    draw(one, fit, listing=listing, **asked)
+
+    def draws(*a, **k):
+        drawn.append(k)
+        return draw(*a, **k)
+
+    def ask(where, fit=fit, **more):
+        words = {**asked, **more}
+        got = held.drawn_at(draws, one, fit, where=where, how=held.how(fit, words), **words)
+        assert got == draw(one, fit, where=where, **words).to_json()
+        return got
+
+    ask(listing[0])["building"][0][0] = -1.0
+    ask(listing[0])
+    assert len(drawn) == 1
+    for i, other in enumerate((
+        lambda: ask(listing[1]),
+        lambda: ask(dataclasses.replace(listing[0], left=not listing[0].left)),
+        lambda: ask(listing[0], court_depth_ft=21.0),
+        lambda: ask(listing[0], fit=dataclasses.replace(fit, across_ft=fit.across_ft + 1)),
+    )):
+        other()
+        assert len(drawn) == i + 2
+
+
+def test_an_answer_is_kept_for_exactly_its_question_and_no_more_than_a_few(monkeypatch):
+    held, asked = Searches(), []
+
+    def ask(kind, key):
+        return held.kept(kind, key, lambda: asked.append((kind, key)))
+
+    for kind, key in (("a", 1), ("a", 1), ("b", 1), ("a", 2), ("a", 1)):
+        ask(kind, key)  # an answer of None is an answer
+    assert asked == [("a", 1), ("b", 1), ("a", 2)]
+    monkeypatch.setattr(searches, "KEPT_ANSWERS", 2)
+    ask("a", 3)
+    ask("a", 1)
+    assert asked[3:] == [("a", 3)]  # the one asked longest ago went: 2
+    ask("a", 2)
+    assert asked[4:] == [("a", 2)]
+    assert searches.kept(object(), "a", 1, lambda: "asked") == "asked"
+
+
+def test_what_a_plan_says_is_asked_again_of_another_plan():
+    held, asked = Searches(), []
+
+    class Plan:
+        pass
+
+    one, other = Plan(), Plan()
+    for plan, key in ((one, 1), (one, 1), (other, 1), (one, 1), (one, 2)):
+        held.told(plan, key, lambda: asked.append(1))
+    assert len(asked) == 4
 
 
 def test_the_hose_ground_is_shared_only_for_the_same_lot_and_streets():

@@ -458,8 +458,85 @@ def test_the_row_says_of_the_forms_what_the_last_step_left(corpus, policies, mon
     assert worn["colour"] == colour.value
     assert [b["check"] for b in worn["binds"]] == [b["check"] for b in json.loads(after["binds"] or "[]")]
     assert {f["code"] for f in worn["flags"]} == {f["code"] for f in json.loads(after["flags"] or "[]")} - {"LAND-DIVISION"}
-    if last != "stream_checked":  # (that one is asked of each form's own plan)
+    if last == "after":
         assert forms["townhomes"] == {"colour": "unknown", "unfinished": True}
+    else:  # a step of the screen is asked of the townhouses too (FOLLOWUPS 369)
+        assert forms["townhomes"]["colour"] == colour.value
+
+
+def _late(monkeypatch, colours: dict) -> list:
+    """The screen's last steps turn each form (by its plat) that colour;
+    the forms put through them, in order."""
+    asked = []
+
+    def checked(lot, designs, got, ask):
+        asked.extend(s.design.plat for s in got)
+        return [_turned(s, colours[s.design.plat]) for s in got]
+
+    monkeypatch.setattr(quadfit.each_reading, "checked", checked)
+    return asked
+
+
+def _portland(corpus, policies):
+    (got,) = screen_lot(
+        lot_from_row(row("portland", "RM1"), corpus.layers), [pod()], rules=corpus, policy=policies[0],
+        relief=policies[1], step_deg=30.0,
+    )
+    return got
+
+
+@pytest.mark.parametrize("late", [Colour.yellow, Colour.red])
+def test_townhouses_that_pass_to_the_end_carry_a_lot_a_late_check_failed(corpus, policies, monkeypatch, late) -> None:
+    """FOLLOWUPS 369 (1S1E06CB  -02800): the forms tie, the apartment plan is
+    kept, and a check after that fails it alone."""
+    asked = _late(monkeypatch, {Plat.one_lot: late, Plat.unit_lots: Colour.green})
+    got = _portland(corpus, policies)
+
+    assert asked == [Plat.one_lot, Plat.unit_lots]
+    assert got.signed.colour is Colour.green and got.design.plat is Plat.unit_lots
+    assert len(land_division(got)) == 1
+    forms = json.loads(quadfit.row_for(got)["forms"])
+    assert (forms["works_as"], forms["kept"]) == ("townhomes", "townhomes")
+    assert forms["apartment"]["colour"] == late.value and forms["townhomes"]["colour"] == "green"
+
+
+@pytest.mark.parametrize(
+    ("apartment", "townhomes"),
+    [(Colour.yellow, Colour.yellow), (Colour.yellow, Colour.red), (Colour.red, Colour.red)],
+)
+def test_townhouses_the_last_checks_fail_open_nothing(corpus, policies, monkeypatch, apartment, townhomes) -> None:
+    """No GREEN, and no other colour, on a part-way answer: the last checks
+    are asked of the townhouses as of any lot, and the record says how both
+    forms ended."""
+    _late(monkeypatch, {Plat.one_lot: apartment, Plat.unit_lots: townhomes})
+    got = _portland(corpus, policies)
+
+    assert got.signed.colour is apartment and got.design.plat is Plat.one_lot and not land_division(got)
+    forms = json.loads(quadfit.row_for(got)["forms"])
+    assert (forms["works_as"], forms["kept"]) == ("neither", "apartment")
+    assert forms["townhomes"]["colour"] == townhomes.value
+
+
+def test_townhouses_less_red_than_the_lot_are_taken_yellow(corpus, policies, monkeypatch) -> None:
+    _late(monkeypatch, {Plat.one_lot: Colour.red, Plat.unit_lots: Colour.yellow})
+    got = _portland(corpus, policies)
+    assert got.signed.colour is Colour.yellow and len(land_division(got)) == 1
+
+
+def test_a_green_lot_is_never_asked_again(corpus, policies, monkeypatch) -> None:
+    """Its colour cannot fall for what the other form does, and costs no time."""
+    asked = _late(monkeypatch, {Plat.one_lot: Colour.green, Plat.unit_lots: Colour.red})
+    got = _portland(corpus, policies)
+    assert got.signed.colour is Colour.green and asked == [Plat.one_lot]
+
+
+@pytest.mark.parametrize("twin", [{"colour": "red"}, {"colour": "green", "screened": False}])
+def test_townhouses_that_could_not_do_better_are_not_asked(corpus, policies, twin) -> None:
+    """RED part way, or asked nothing the apartment form is not."""
+    got = _portland(corpus, policies)
+    late = _turned(replace(got, forms={**got.forms, "townhomes": twin}), Colour.red)
+    asked = []
+    assert quadfit.townhouse_end_checked([pod()], [late], again=asked.append) == [late] and not asked
 
 
 def _hold(name: str, written: dict) -> dict:

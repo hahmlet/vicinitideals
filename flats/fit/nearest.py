@@ -4,28 +4,31 @@ points: a plan's building and court from the street (FOLLOWUPS 289).
 :mod:`flats.fit.draw` asks it of every window a grid holds, which on a lot of
 many acres is a million boxes against a thousand street points. Boxes that
 stand close together have nearly the same nearest point, so they are read
-a tile at a time: one box of the tile is measured to every point, and the
-others only to the points that could be nearer to one of them. The answer is
-the same, to the last bit, as measuring every box to every point.
+a tile at a time, and each is measured only to the points that could be the
+nearest to a box of its tile. The answer is the same, to the last bit, as
+measuring every box to every point.
 """
 
 from __future__ import annotations
 
 from collections.abc import Callable, Sequence
+from dataclasses import dataclass
 
 import numpy as np
 
 #: Largest box-by-point array built at once: what a processor's cache holds.
 BLOCK_CELLS = 1 << 15
-#: Side of a tile, in feet, by its boxes' low corners.
-TILE_FT = 4.0
+#: Sides of the tiles, in feet, by their boxes' low corners: the points a wide
+#: tile leaves are the only ones a narrow one in it asks about.
+TILES_FT = (32.0, 4.0)
 #: Boxes times points under which every box is measured to every point.
 SMALL_CELLS = 1 << 15
 #: Fewer boxes a tile than this, on the whole, and a tile saves nothing.
 BOXES_A_TILE = 6
-#: Added to how far off a point may be and still be measured: far more than
-#: the arithmetic rounds by at any distance on a lot.
-SLACK_FT = 1e-6
+#: How much further off, in square feet of the distance squared, a point must
+#: be before it is left out: far more than the arithmetic rounds by at any
+#: distance on a lot.
+SLACK_SQFT = 1e-2
 
 
 def _gaps(
@@ -60,55 +63,138 @@ def _blocks(n: int, points: int) -> list[slice]:
     return [slice(s, s + step) for s in range(0, n, step)]
 
 
+def _tiled(x0: np.ndarray, y0: np.ndarray, side_ft: float) -> np.ndarray:
+    """Which tile ``side_ft`` a side each box stands in, by its low corner."""
+    tx = np.floor((x0 - x0.min()) / side_ft).astype(np.int64)
+    ty = np.floor((y0 - y0.min()) / side_ft).astype(np.int64)
+    return ty * (int(tx.max()) + 1) + tx
+
+
+@dataclass(frozen=True, slots=True)
+class _Near:
+    """Of each tile, the points that may be the nearest to a box in it: tile
+    ``i``'s are ``count[i]`` of ``points`` from ``start[i]``."""
+
+    points: np.ndarray
+    start: np.ndarray
+    count: np.ndarray
+
+    def rows(self, tiles: np.ndarray) -> np.ndarray:
+        """The points of ``tiles``, a row each, a short one filled with its
+        own last."""
+        count = self.count[tiles][:, None]
+        return self.points[self.start[tiles][:, None] + np.minimum(np.arange(int(count.max())), count - 1)]
+
+
+def _could(
+    lows: tuple[np.ndarray, ...], highs: tuple[np.ndarray, ...], px: np.ndarray, py: np.ndarray
+) -> np.ndarray:
+    """Which points may be the nearest to a box of each tile (a row each,
+    ``px`` and ``py`` broadcast to it). A tile's boxes have their sides
+    ``x0, y0, x1, y1`` between its ``lows`` and its ``highs``.
+
+    A point is left out for another one that is nearer to every box a tile can
+    hold. That is so where it is further off when each is measured to the best
+    and to the worst place for it; and, of two points that stand on the same
+    side of every box -- both past the same corner, or both square out from
+    the same wall -- where it is further off at each extreme of the corner:
+    the one distance squared less the other is a plain sum of the corner's
+    place across and its place along, so it is least at an extreme. Square out
+    from a wall only the depth counts, and the point nearest the wall is as
+    near to each box as any there."""
+    (x0a, y0a, x1a, y1a), (x0b, y0b, x1b, y1b) = (tuple(v[:, None] for v in w) for w in (lows, highs))
+    sides = []
+    for p, a0, b0, a1, b1 in ((px, x0a, x0b, x1a, x1b), (py, y0a, y0b, y1a, y1b)):
+        near = np.maximum(np.maximum(a0 - p, p - b1), 0.0)
+        far = np.maximum(np.maximum(b0 - p, p - a1), 0.0)
+        sides.append((near * near, far * far, p <= a0, p >= b1, (p >= b0) & (p <= a1)))
+    (xn, xf, *xs), (yn, yf, *ys) = sides
+    worst = xf + yf
+    keep = xn + yn <= np.minimum.reduce(worst, axis=1)[:, None] + SLACK_SQFT
+    rows = np.arange(len(keep))
+    for i, on_x in enumerate(xs):
+        for j, on_y in enumerate(ys):
+            if i == j == 2:
+                continue  # over the boxes themselves
+            here = keep & on_x & on_y
+            if not here.any():
+                continue
+            best = np.argmin(np.where(here, worst, np.inf), axis=1)
+            if 2 in (i, j):
+                keep &= ~here
+                some = here.any(axis=1)
+                keep[rows[some], best[some]] = True
+                continue
+            more = np.minimum(xn - xn[rows, best][:, None], xf - xf[rows, best][:, None])
+            more += np.minimum(yn - yn[rows, best][:, None], yf - yf[rows, best][:, None])
+            keep &= ~(here & (more > SLACK_SQFT))
+    return keep
+
+
+def _nearing(
+    boxes: tuple[np.ndarray, ...], starts: np.ndarray, px: np.ndarray, py: np.ndarray, of: np.ndarray, near: _Near
+) -> _Near:
+    """The points that may be the nearest of each tile of ``boxes`` (the first
+    of each at ``starts``), of those its wider tile ``of`` left in ``near``."""
+    lows = tuple(np.minimum.reduceat(v, starts) for v in boxes)
+    highs = tuple(np.maximum.reduceat(v, starts) for v in boxes)
+    order = np.argsort(near.count[of], kind="stable")
+    wide = near.count[of][order]
+    points, counts, at = [], np.empty(len(starts), dtype=np.int64), 0
+    while at < len(order):
+        # As many tiles at once as their longest row leaves room for.
+        end = at + max(1, BLOCK_CELLS // int(wide[at]))
+        while end - at > 1 and int(wide[min(end, len(order)) - 1]) * (min(end, len(order)) - at) > 2 * BLOCK_CELLS:
+            end = at + (end - at) // 2
+        tiles = order[at:end]
+        rows = near.rows(of[tiles])
+        keep = _could(tuple(v[tiles] for v in lows), tuple(v[tiles] for v in highs), px[rows], py[rows])
+        # A short row's own last point stands in it more than once.
+        keep &= np.arange(rows.shape[1]) < near.count[of[tiles]][:, None]
+        points.append(rows[keep])
+        counts[tiles] = keep.sum(axis=1)
+        at = end
+    start = np.empty(len(starts), dtype=np.int64)
+    start[order] = np.concatenate(([0], np.cumsum(counts[order])[:-1]))
+    return _Near(np.concatenate(points), start, counts)
+
+
 def box_distance(
     x0: np.ndarray, y0: np.ndarray, x1: np.ndarray, y1: np.ndarray, pts: np.ndarray
 ) -> np.ndarray:
     """Distance from each box to the nearest of ``pts`` (0 where one is inside).
 
-    A box whose sides are each within ``a`` across and ``b`` along of another
-    box's is within ``hypot(a, b)`` of it in its distance to ANY point. So
-    with ``r`` the furthest any box of a tile is from the one measured, and
-    ``d`` that one's distance to its nearest point, no box of the tile is
-    further than ``d + r`` from that point, and a point past ``d + 2r`` is
-    nearest to none of them.
+    Read a tile of boxes at a time, the wide tiles first: a tile leaves out
+    each point another one is nearer than to every box in it
+    (:func:`_could`), and a box is measured to the few that are left.
     """
     n, px, py = len(x0), pts[:, 0], pts[:, 1]
     out = np.empty(n, dtype=float)
-
-    def each() -> np.ndarray:
-        for at in _blocks(n, len(pts)):
-            out[at] = _least(x0[at], y0[at], x1[at], y1[at], px, py)
-        return out
-
-    if n * len(pts) <= SMALL_CELLS:
-        return each()
-    tx = np.floor((x0 - x0.min()) / TILE_FT).astype(np.int64)
-    ty = np.floor((y0 - y0.min()) / TILE_FT).astype(np.int64)
-    tile = ty * (int(tx.max()) + 1) + tx
-    order = np.argsort(tile, kind="stable")
-    ordered = tile[order]
-    starts = np.concatenate(([0], np.nonzero(ordered[1:] != ordered[:-1])[0] + 1))
-    if n < BOXES_A_TILE * len(starts):
-        return each()
-    ends = np.concatenate((starts[1:], [n]))
-    a0, b0, a1, b1 = x0[order], y0[order], x1[order], y1[order]
-    mid = (starts + ends) // 2
-    which = np.repeat(np.arange(len(starts)), ends - starts)
-    off_x = np.maximum(np.abs(a0 - a0[mid][which]), np.abs(a1 - a1[mid][which]))
-    off_y = np.maximum(np.abs(b0 - b0[mid][which]), np.abs(b1 - b1[mid][which]))
-    reach = np.maximum.reduceat(np.hypot(off_x, off_y), starts)
-    got = np.empty(n, dtype=float)
-    for tiles in _blocks(len(starts), len(pts)):
-        at = mid[tiles]
-        dx, dy = _gaps(a0[at], b0[at], a1[at], b1[at], px, py)
-        far = np.sqrt(dx * dx + dy * dy)
-        could = far <= (np.minimum.reduce(far, axis=1) + 2.0 * reach[tiles] + SLACK_FT)[:, None]
-        for s, e, ask in zip(starts[tiles].tolist(), ends[tiles].tolist(), could):
-            qx, qy = px[ask], py[ask]
-            for part in _blocks(e - s, len(qx)):
-                part = slice(s + part.start, min(e, s + part.stop))
-                got[part] = _least(a0[part], b0[part], a1[part], b1[part], qx, qy)
-    out[order] = got
+    boxes = (x0, y0, x1, y1)
+    # Every box in one tile, every point left in it.
+    of = np.zeros(n, dtype=np.int64)
+    near = _Near(np.arange(len(pts)), np.zeros(1, dtype=np.int64), np.array([len(pts)]))
+    order = np.arange(n)
+    if n * len(pts) > SMALL_CELLS:
+        for side_ft in TILES_FT:
+            tile = _tiled(x0, y0, side_ft)
+            by = np.argsort(tile, kind="stable")
+            starts = np.concatenate(([0], np.nonzero(np.diff(tile[by]))[0] + 1))
+            if n < BOXES_A_TILE * len(starts):
+                break
+            near = _nearing(tuple(v[by] for v in boxes), starts, px, py, of[by][starts], near)
+            of[by] = np.repeat(np.arange(len(starts)), np.diff(np.append(starts, n)))
+        order = np.argsort(near.count[of], kind="stable")
+    many = near.count[of[order]] if n else order
+    at = 0
+    while at < n:
+        end = min(n, at + max(1, BLOCK_CELLS // int(many[at])))
+        while end - at > 1 and int(many[end - 1]) * (end - at) > 2 * BLOCK_CELLS:
+            end = at + (end - at) // 2
+        some = order[at:end]
+        rows = near.rows(of[some])
+        out[some] = _least(x0[some], y0[some], x1[some], y1[some], px[rows], py[rows])
+        at = end
     return out
 
 
