@@ -64,6 +64,7 @@ from collections.abc import Callable, Iterable, Sequence
 from types import SimpleNamespace
 from typing import Any
 
+from flats.fit.slope import FINE
 from flats.foundation import settings as foundation_settings
 from flats.designs.model import StairRoom
 from flats.foundation import cap as caps
@@ -124,7 +125,7 @@ class Ground:
         self._lot = lot
         if dem is not None and lot is not None and not lot.is_empty:
             z_of, source, _cell = dem.z_reader(list(lot.minimum_rotated_rectangle.exterior.coords))
-            if source == "dem_1m":
+            if source in FINE:
                 self._z = z_of
         long, wide = s.length_ft, s.width_ft
         self._under = np.array([(x, y) for x in np.linspace(0, long, 11) for y in np.linspace(0, wide, 4)])
