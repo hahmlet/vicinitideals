@@ -12254,3 +12254,31 @@
   encoded_in:
     - Lot Analysis/quadfit/config/overlays.yaml
     - flats/rules/resource_overlays.py
+
+- id: 2026-12-23-drive-wider-than-the-aisle
+  kind: ruling
+  date: 2026-12-23
+  scope: {}
+  question: >-
+    A code asks a wider driveway than the aisle inside its parking court (West
+    Linn: a 24 ft drive, CDC 48.030(E), off a 23 ft aisle, CDC 46.150(E)
+    Figure 2). Can such a drive run straight into the court's end?
+  ruling: >-
+    COORDINATOR CALL 2026-12-23, not a Steph ruling; Steph may overrule. Yes:
+    the two widths are asked of two pieces of paving, the drive outside the
+    court and the aisle inside it. The drive keeps the code's own width all the
+    way, covers the whole of the aisle's mouth, and the rest of it stops
+    against the end of the stall row beside, never past the court's own paved
+    end. It is proven as any other: on the lot, clear of the building and of
+    barred ground, off the corner, its whole width onto the street the code
+    names.
+  effect: >-
+    A court with no lane, or whose lane reaches no street, may pass on that
+    drive (ACCESS-COURT-END, ACCESS-DRIVE-UNDRAWN), and the drive is drawn, so
+    the sight, grade, spacing and lot-line checks read it. West Linn, Molalla,
+    Durham and King City ask a drive wider than their aisle. No code number
+    changes.
+  source: coordinator call 2026-12-23 (lane west-linn-drive-379, FOLLOWUPS 379)
+  encoded_in:
+    - flats/ingest/side_drive.py
+    - flats/ingest/quadfit.py

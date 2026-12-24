@@ -9338,6 +9338,9 @@ def drive_drawn(s: Screened, lot: QuadfitLot) -> Screened | None:
     ):
         return s
     how = _drive_lines(s, lot)
+    if (wide := _wide_drive(s)) is not None:
+        # Wider than the aisle it leaves: drawn, so every check reads it.
+        return _off_court(s, wide)
     if _ways_out(straight, plan, lot, s.fit.angle_deg, lane_alone=True, **how):
         return s
     if not plan.get("lane") or not _ways_out(straight, plan, lot, s.fit.angle_deg, **how):
@@ -9354,6 +9357,19 @@ def _off_court_drawn(s: Screened, keeps: Callable[[dict[str, Any]], bool] | None
     ring = side_drive.opened(s, drive_elsewhere.street_lets(s, by), keeps)
     if ring is None or _setback_bars(s, ring):
         return None
+    return _off_court(s, ring)
+
+
+def _wide_drive(s: Screened) -> Any | None:
+    """The drive off ``s``'s court, wider than the aisle it leaves
+    (:func:`flats.ingest.side_drive.wide_drive`), where no setback bars it."""
+    ring = side_drive.wide_drive(s)
+    return None if ring is None or _setback_bars(s, ring) else ring
+
+
+def _off_court(s: Screened, ring: Any) -> Screened:
+    """``s`` with the drive ``ring`` drawn, straight off its court's end."""
+    plan = s.drawing or {}
     route = {"building": plan.get("building"), "drive": ring, OFF_COURT: True}
     return dataclasses.replace(s, drawing={**plan, STRIP_ROUTE_KEY: route})
 
@@ -10340,6 +10356,10 @@ def court_end_source(s: Screened) -> str | None:
 
         opening = opening_on(lines)
         if lines and opening + COURT_END_TOL_FT >= width:
+            return None
+        if kind == "street" and _wide_drive(s) is not None:
+            # No aisle here is as wide as the drive the code asks: the drive
+            # is proven off the court's end and drawn (:func:`drive_drawn`).
             return None
         if kind == "rear alley":
             # Straight out the court's far edge, over the lot's own ground.
@@ -19267,7 +19287,7 @@ def slope_checked(
             site_grade_source=None if got is None else got.source,
             site_grade_tried=True,
         )
-        lane = drawing.get("lane") or drawing.get("drive")
+        lane = drawing.get("lane") or drawing.get("drive") or _wide_drive(s)
         if lane and len(lane) >= 4:
             # The drive that runs to the street, where the lane does not
             # (:func:`drive_drawn`, FOLLOWUPS 355).
