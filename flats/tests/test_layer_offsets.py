@@ -154,6 +154,15 @@ def test_the_layers_found_off_stay_declared() -> None:
     }
 
 
+def test_every_layer_of_a_server_that_adds_the_step_asks_without_it() -> None:
+    """The step is the server's, so a layer added from one of these later owes
+    the same line; one that is measured right would say so here."""
+    servers = ("hydro.nationalmap.gov", "/Milwaukie_Zoning/", "maps.dsl.state.or.us", "gis.odot.state.or.us")
+    held = {k: d for k, d in load_pipeline().datasets.items() if any(s in (d.url or "") for s in servers)}
+    assert len(held) >= 28
+    assert not [k for k, d in held.items() if d.fetch_srid != 2269]
+
+
 def test_a_layer_with_nothing_declared_keeps_its_fingerprint() -> None:
     # The stored snapshots were fetched before the three fields existed; an
     # untouched layer must still read as present, not as edited.
