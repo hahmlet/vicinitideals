@@ -16,7 +16,7 @@ from pathlib import Path
 from types import SimpleNamespace
 
 import pytest
-from shapely.geometry import Polygon
+from shapely.geometry import MultiPolygon, Polygon
 
 from flats.geom import sight_triangle as sight
 from flats.geom.edges import Edge, EdgeClass, LotEdges, Tier, bearing_deg
@@ -221,6 +221,18 @@ def test_the_mouth_of_a_drive_across_a_bend_is_the_whole_of_it() -> None:
     m = sight.drive_mouth(lane, lot, edges)
     assert m.cx == pytest.approx(47.0, abs=0.1) and m.half_ft == pytest.approx(6.0, abs=0.1)
     assert (m.tx, m.ty) == pytest.approx((1.0, 0.0), abs=1e-6)
+
+
+def test_a_drive_drawn_in_two_pieces_has_the_mouth_of_the_piece_at_the_street() -> None:
+    """A drive cut by ground that is not the lot's stopped the whole scan
+    (rel29b, 2026-12-23)."""
+    lot, edges = _lot([(0, 0), (100, 0), (100, 100), (0, 100)], [FRONT, SIDE, REAR, SIDE])
+    street, beyond = Polygon([(40, 0), (52, 0), (52, 20), (40, 20)]), Polygon([(40, 30), (60, 30), (60, 60), (40, 60)])
+    m = sight.drive_mouth(MultiPolygon([beyond, street]), lot, edges)
+    assert m == sight.drive_mouth(street, lot, edges)
+    assert m.cx == pytest.approx(46.0) and m.half_ft == pytest.approx(6.0)
+    # Neither piece at the street: no mouth, as for a drive in one piece.
+    assert sight.drive_mouth(MultiPolygon([beyond, Polygon([(40, 70), (52, 70), (52, 80)])]), lot, edges) is None
 
 
 def test_the_drive_mouth_and_its_triangles() -> None:
