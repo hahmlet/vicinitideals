@@ -356,4 +356,6 @@ def test_a_lots_work_is_counted_over_every_screen_of_it_and_stops_the_looking(mo
     assert not held.spent
     again.drawn(draw, one, fit, listing=[], **k)
     assert held.spent and again.spent and held.work.done == 2 * once
+    again.drawn(draw, one, fit, listing=[], across_sweep=True, **k)  # a sweep counts what it measured too
+    assert again.swept > 0 and held.work.done == 3 * once + again.swept
     assert pickle.loads(pickle.dumps(held)).work.done == 0

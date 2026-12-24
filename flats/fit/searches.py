@@ -82,14 +82,14 @@ KEPT_ANSWERS = 12_000
 #: Fit`: two that share these are drawn alike.
 DRAWN_OF_FIT = ("across_ft", "angle_deg", "orientation", "court_across_ft")
 
-#: What a listing costs beside its cells, and a window drawn, in cells of
-#: ground read. Measured on release 31's slowest lots: some 1.8 million a
-#: second.
-LISTING_WORK = 60_000
-WINDOW_WORK = 10_000
+#: What a listing costs beside its cells and its sweep, and a window drawn, in
+#: cells of ground read. Measured on release 31's slowest lots, where a second
+#: does 5 to 11 million of it.
+LISTING_WORK = 20_000
+WINDOW_WORK = 3_000
 #: How much of it one lot may have before nothing more is looked for: some ten
 #: minutes. Fifteen of release 31's 58,847 lots took longer.
-WORK_MAX = 1.1e9
+WORK_MAX = 5e9
 
 T = TypeVar("T")
 #: Outlines of a searched ground kept.
@@ -295,8 +295,9 @@ class Searches:
                 listed: list[Any] | None = None if listing is None else []
                 work: list[int] = []
                 more = {"swept_work": work} if asked.get("across_sweep") else {}
-                self.work.done += LISTING_WORK + sum(g.rows * g.cols for g in _grids_at(fitter, fit.angle_deg))
                 got = draw(fitter, fit, listing=listed, **asked, **more), tuple(listed or ()), sum(work)
+                cells = sum(g.rows * g.cols for g in _grids_at(fitter, fit.angle_deg))
+                self.work.done += LISTING_WORK + cells + got[2]
             made[same] = got
             if len(made) > KEPT_DRAWINGS:
                 made.popitem(last=False)
