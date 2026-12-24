@@ -49,6 +49,12 @@ def test_a_line_that_moved_on_the_page_is_not_called_lost() -> None:
     assert {what for what, *_ in found} == {"reordered"}
 
 
+def test_a_moved_number_is_named_on_its_own_line() -> None:
+    found = corpus.passages("W aiver\nlots of 1, 500 sq ft", "Waiver\nlots of 1,500 sq ft")
+
+    assert [(what, line) for what, _, line, *_ in found] == [("spacing", 1), ("number re-spaced", 2)]
+
+
 def test_numbers_moved_names_both_sides() -> None:
     assert corpus.numbers_moved("5 ft 1, 500", "5 ft 1,500") == (["1", "500"], ["1,500"])
 

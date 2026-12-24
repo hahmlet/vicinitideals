@@ -86,9 +86,15 @@ def passages(old: str, new: str) -> list[tuple[str, str, int, str, str]]:
         return []
     out = []
     for tag, i, j, k, m in difflib.SequenceMatcher(None, a, b, autojunk=False).get_opcodes():
-        if tag != "equal":
-            before, after = "\n".join(a[i:j]), "\n".join(b[k:m])
-            out.append((kind(before, after), tag, i + 1, before, after))
+        if tag == "equal":
+            continue
+        # Lines that kept their characters one for one are judged one by one, so
+        # a moved number is named on its own line, not on forty.
+        if j - i == m - k and [_solid(x) for x in a[i:j]] == [_solid(y) for y in b[k:m]]:
+            pairs = [(n + 1, x, y) for n, x, y in zip(range(i, j), a[i:j], b[k:m], strict=True)]
+        else:
+            pairs = [(i + 1, "\n".join(a[i:j]), "\n".join(b[k:m]))]
+        out.extend((kind(x, y), tag, n, x, y) for n, x, y in pairs if x != y)
     # A line that moved shows as one passage without it and one with it. On a
     # page that kept every character, nothing was lost or changed.
     if Counter(_solid(old)) == Counter(_solid(new)):
@@ -173,8 +179,9 @@ def _read_pages(path: Path, mode: str, reader: str) -> list[str]:
 def read(args: argparse.Namespace) -> int:
     args.out.mkdir(parents=True, exist_ok=True)
     found = sorted({p.name: p for folder in args.books for p in folder.glob("*.pdf")}.items())
+    found = _shard(found, args.shard)
     failed = 0
-    for name, path in _shard(found, args.shard):
+    for name, path in found:
         target = args.out / f"{path.stem}.json.gz"
         if target.is_file():
             continue
