@@ -2,6 +2,6 @@
 
 **Tags:** [Claude] [scan: YES -- false GREEN risk, 1 so far]
 
-**Status:** NEW 12-24, from the rel31 reading; 1S113BB05100 held in rel31; sweep and county standard being fetched.
+**Status:** 12-24 swept: only 1S113BB05100, held in rel31; county standard read; lane reader-finds-520 RUNNING.
 
 Unincorporated Washington: the county road standard that decides it is not stored. Store it, then test it.
