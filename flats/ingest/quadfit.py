@@ -12125,7 +12125,7 @@ def _finished(
     # And a GREEN with a drawn piece on ground too steep to build or park on, or
     # too steep a climb from its street: the same for a spot clear of it (FOLLOWUPS 518); one left there is held below.
     got = drive_elsewhere.replaced(
-        lot, got, by=dataclasses.replace(by, routed=ground_barred.needs_clear(drive_needs_route, climbs)),
+        lot, got, by=dataclasses.replace(by, routed=ground_barred.needs_clear(drive_needs_route, climbs), as_read=True),
         run=again, fronts=lambda s: _fronts_on_offer(lot, s), fronting=_front_taken,
         search=ground_barred.search(
             lambda s, here: _shown_green(drive_angles.checked(drive_bends.checked(s, here), here)), climbs
