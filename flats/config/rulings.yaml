@@ -12416,3 +12416,34 @@
     - flats/ingest/side_door_steps.py
     - flats/ingest/quadfit.py
     - flats/config/flags.yaml
+
+- id: 2026-12-24-washco-townhouse-front-busy-streets
+  kind: ruling
+  date: 2026-12-24
+  scope: {county: washington, city: _unincorporated}
+  question: >-
+    Washington County bars parking in a townhouse's front yard, and a driveway
+    in front of its front wall, on a site with "frontage(s) only on collector
+    and/or arterial road(s)" (CDC 430-84.4 B(5)(b)). Does a private road beside
+    the lot let it out of that, which of several busy streets has the front
+    yard, and what colour is a plan that breaks it?
+  ruling: >-
+    COORDINATOR CALL 2026-12-24, not a Steph ruling; Steph may overrule. A
+    private road is not a "local street or neighborhood route" that lets the
+    site out, nor a busy one that brings it in: only public streets are
+    counted, though driveway spacing reads a private road's frontage as local
+    (2026-12-13-private-road-frontage-read-local). Where a site fronts two or
+    more busy streets, parking is kept out from between the homes and each of
+    them, since every home becomes its own lot and the code lets its front be
+    the side its door is on (106-221.1). A driveway is read square out from
+    the homes' long wall. A street whose class is not read counts as busy.
+    Either is YELLOW, not RED: another layout may keep the rule.
+  effect: >-
+    Townhouses alone. The fourplex's own section (430-84.3) has no such line,
+    so a lot that works as an apartment building keeps its colour. Every other
+    layout the screen knows is tried before a GREEN is lost.
+  source: coordinator call 2026-12-24 (lane washco-front-parking-507, FOLLOWUPS 507)
+  encoded_in:
+    - flats/geom/busy_fronts.py
+    - flats/config/driveway_spacing.yaml
+    - flats/ingest/quadfit.py
