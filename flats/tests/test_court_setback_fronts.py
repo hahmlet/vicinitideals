@@ -4,7 +4,7 @@
 Finding 1: a Portland corner whose alley runs with the LONGER street names no
 front (:func:`flats.geom.corner.front_bearings`), so both street lines were
 held at 33.266.120.C.2's 10 ft. The code's front is still the shortest street
-line (33.910, ``or/multnomah/portland/33.910/33.910.030.txt#L543``), and the
+line (33.910, ``or/multnomah/portland/33.910/33.910.030.txt#L537``), and the
 hold now reads it (:func:`flats.geom.corner.code_fronts`).
 
 Finding 2: where the owner may choose (``#L544``, equal lines), the court is

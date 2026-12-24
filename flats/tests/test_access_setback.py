@@ -357,8 +357,8 @@ def test_the_yaml_holds_the_two_readings() -> None:
 
     docs = Path(access_setback.__file__).resolve().parents[1] / "provenance" / "docs"
     defs = (docs / "or/multnomah/portland/33.910/33.910.030.txt").read_text(encoding="utf-8").splitlines()
-    assert "A street that is a Local Service Traffic Street" in defs[995]
-    assert defs[1009].strip().startswith("•    Street. A right-of-way")
+    assert "A street that is a Local Service Traffic Street" in defs[985]
+    assert defs[997].strip().startswith("•    Street. A right-of-way")
     setbacks = (docs / "or/multnomah/portland/33.130/33.130.215.txt").read_text(encoding="utf-8").splitlines()
     assert "or on or within 100 feet of a transit street" in setbacks[19]
 

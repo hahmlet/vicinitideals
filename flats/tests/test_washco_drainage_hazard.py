@@ -107,3 +107,19 @@ def test_the_hold_is_registered_for_the_county_only() -> None:
     # is 421-3.1's figure, holding a lot at it the coordinator's choice.
     assert "coordinator call" in entry["source"] and "not a Steph ruling" in entry["source"]
     assert "Lot Analysis/quadfit/config/overlays.yaml" in entry["encoded_in"]
+
+
+def test_no_height_above_the_stream_releases_a_lot() -> None:
+    """The boundary is a study's answer, not a printed height (FOLLOWUPS 502):
+    the most restrictive of the Corps sheets, a published flood elevation or an
+    engineer's flow study, so standing high above a stream clears nothing."""
+    doc = "cdc.421.floodplain-drainage-hazard.txt"
+    sources = _quote(f"{doc}#L36-L55")
+    assert "most restrictive flood boundary information shall be utilized" in sources
+    assert "hydraulic analysis" in sources and "licensed professional engineer" in sources
+    assert "surface elevations for the drainage hazard area" in _quote(f"{doc}#L202-L206")
+    assert "feet" not in sources and "feet" not in _quote("cdc.106.definitions.txt#L414-L416")
+    register = yaml.safe_load(RULINGS.read_text(encoding="utf-8"))
+    [entry] = [e for e in register if e["id"] == "2026-12-24-washington-drainage-hazard-no-height-release"]
+    assert entry["scope"] == {"county": "washington", "city": "_unincorporated"}
+    assert "coordinator call" in entry["source"]

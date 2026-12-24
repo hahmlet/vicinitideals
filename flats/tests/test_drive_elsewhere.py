@@ -551,3 +551,55 @@ def test_a_plan_held_on_no_drawn_drive_is_taken_from_a_spot_that_draws_one(corpu
         s.lot, [first], by=by, run=lambda here, design: s, fronts=lambda x: (),
         fronting=lambda f: contextlib.nullcontext(),
     ) == [first]
+
+
+def test_the_steps_own_move_is_passed_over_on_the_unsigned_reading_alone(corpus, policies) -> None:  # noqa: F811
+    """1S114BD01900 (FOLLOWUPS 390): a plan stood again for its steps, its
+    first placement in the drive's clear area. Signed it is GREEN outright;
+    unsigned it stays YELLOW for the rules nobody has signed, marked as moved."""
+    from flats.ingest import foundation_cap as fc
+
+    def on(x, *held, colour="green"):
+        flags = tuple(flag_plan.Flag(code, flag_plan.LOT, by) for code, by in held)
+        return dataclasses.replace(x, flags=flags, reasons=tuple(by for _, by in held), triage=Triage(colour))
+
+    unsigned, sight = ("RULE-UNSIGNED", "RULE_UNVERIFIED"), ("SIGHT-DRIVEWAY", "SIGHT_DRIVEWAY")
+    moved, strip = (fc.STAIR_MOVED_FLAG, fc.STAIR_MOVED), ("PARKING-STRIP-UNCONFIRMED", "PARKING_STRIP_UNCONFIRMED")
+    s = _plan(corpus, policies, lane_x=10, at=AT)
+    first = quadfit.drive_spot_checked(s, s.lot)
+    first = dataclasses.replace(
+        first, screening=on(first.screening, unsigned, colour="yellow"),
+    )
+    good = _plan(corpus, policies, lane_x=78, at=AT)
+    placed = dataclasses.replace(
+        good, screening=on(good.screening, unsigned, sight, colour="yellow"), signed=on(good.signed, sight, colour="yellow"),
+    )
+    again = dataclasses.replace(good, screening=on(good.screening, unsigned, colour="yellow"), signed=on(good.signed))
+    kept = fc.reconciled(placed, again)
+    # The mark falls on the unsigned reading alone, and holds nothing.
+    assert kept.signed == again.signed and fc.STAIR_MOVED in kept.screening.reasons
+    assert de.moved_unsigned(kept) and not de.moved_unsigned(again)
+    got = _replaced(first, lambda here, design: dataclasses.replace(kept, lot=here))
+    assert got.drawing == good.drawing and got.signed.colour is flag_plan.Colour.green
+    assert got.foundation[de.KEY]["steps_moved_unsigned"] is True
+    # The answer still says the plan was moved.
+    assert fc.STAIR_MOVED in got.screening.reasons
+    # A plan that needed no passing over says nothing of it.
+    plain = _replaced(first, lambda here, design: dataclasses.replace(again, lot=here))
+    assert plain.drawing == good.drawing and "steps_moved_unsigned" not in plain.foundation[de.KEY]
+
+    def refused(here):
+        return _replaced(first, lambda at, design: dataclasses.replace(here, lot=at)) is first
+
+    # On the signed reading it is still refused, whether or not on both.
+    signed = on(good.signed, moved, colour="yellow")
+    assert refused(dataclasses.replace(kept, signed=signed))
+    assert refused(dataclasses.replace(again, signed=signed))
+    # Its reason alone on the signed reading, the colour left GREEN, too.
+    quiet = dataclasses.replace(good.signed, reasons=(fc.STAIR_MOVED,))
+    assert quiet.colour is flag_plan.Colour.green and refused(dataclasses.replace(kept, signed=quiet))
+    # Nothing else new on the unsigned reading rides along with it.
+    more = on(good.screening, unsigned, moved, strip, colour="yellow")
+    assert refused(dataclasses.replace(kept, screening=more))
+    # Nor does a RED one.
+    assert refused(dataclasses.replace(kept, screening=dataclasses.replace(kept.screening, triage=Triage.red)))

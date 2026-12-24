@@ -478,7 +478,7 @@ def test_the_side_half_lives_on_the_line_not_on_the_shared_number(layers) -> Non
                 # 33.110 L746 -> L710; each still reads "...abutting an alley".
                 assert "abutting an" in side_line.prov.quote or any(
                     tag in side_line.prov.quote
-                    for tag in ("33.110.220.txt#L88", "33.120.220.txt#L57", "33.110.txt#L710")
+                    for tag in ("33.110.220.txt#L88", "33.120.220.txt#L57", "33.110.txt#L707")
                 ), (lid, zname, side_line.prov.quote)
                 held_on_the_line.add((lid, zname))
             # The garage half is Portland's sentence only in the two layers
@@ -636,11 +636,12 @@ def test_the_portland_side_alley_ruling_quotes_lines_that_say_what_it_says() -> 
     name it at all."""
     # 2026-11-10 (a): line pins re-pointed onto the 11/1/26 reprint (RICAP 11,
     # FOLLOWUPS 165); same words, new lines (defs L766/L767/L1375 -> L780/L781/
-    # L1390, 33.130 L552 -> L527).
+    # L1390, 33.130 L552 -> L527). 2026-12-23: defs L783/L784/L1393 on the
+    # 12/11/26 reprint (Ord. 192250); 33.130 unmoved.
     defs = _portland_doc("33.910.definitions.txt")
-    assert "Street lot line does" in defs[779]
-    assert "not include lot lines that abut an alley" in defs[780]
-    assert "street does not include alleys" in defs[1389]
+    assert "Street lot line does" in defs[782]
+    assert "not include lot lines that abut an alley" in defs[783]
+    assert "street does not include alleys" in defs[1392]
     c130 = _portland_doc("33.130.txt")
     assert "alley from" in c130[526] and "residential zone" in c130[526]
     assert sum("alley" in ln.lower() for ln in c130) == 2
@@ -651,7 +652,7 @@ def test_the_portland_side_alley_ruling_quotes_lines_that_say_what_it_says() -> 
     ).read_text(encoding="utf-8")
     # 33.910.definitions.txt#L766-L767 until the cut (FOLLOWUPS 73, batch 6);
     # 33.910.030.txt#L544-L547 until the 11/1/26 reprint (2026-11-10 (a)).
-    assert "33.910.030.txt#L559-L562" in yaml_text
+    assert "33.910.030.txt#L553-L556" in yaml_text
     # 33.130.txt#L552-L556 until the cut (FOLLOWUPS 123); 33.130.210.txt#L35-L39
     # until the 11/1/26 reprint (2026-11-10 (a)).
     assert "33.130.210.txt#L30-L33" in yaml_text

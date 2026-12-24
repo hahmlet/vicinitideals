@@ -6,8 +6,8 @@ owner's KIND (``flats/config/owner_records.yaml`` ``kinds``) and writes
 ``flats/config/owner_records.csv``. A row is written only where
 :mod:`flats.geom.owner_record` has a use for it:
 
-* every lot of the lot table an association, a public body or a housing
-  authority owns;
+* every lot of the lot table an association, a public body, a housing
+  authority, or a school, hospital, utility or railroad owns;
 * a privately owned lot only where the roll or a map outline makes the lot
   RED today, and the record is worth something.
 

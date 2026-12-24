@@ -561,7 +561,8 @@ def pdf_to_text(
     ``extraction`` is declared per document (see CodeDocument): ``layout``
     keeps the horizontal geometry tables need; ``plain`` is for the PDFs whose
     font metrics make layout mode fuse words together — Tualatin's whole code
-    reads "areasintheCity..." in layout mode and cleanly in plain.
+    reads "areasintheCity..." in layout mode and cleanly in plain;
+    ``layout-scaled`` is layout for PDFs whose pages set the font at size 1.
     """
     from io import BytesIO
 
@@ -575,7 +576,7 @@ def pdf_to_text(
     logger.addHandler(dropped)
     # Read as pypdf 6.15 read, the rules every stored PDF was extracted under
     # (see pdf_hold): a newer pypdf re-spaces words and re-breaks lines.
-    with held_extraction():
+    with held_extraction(scaled=extraction == "layout-scaled"):
         for page in reader.pages:
             if "/Contents" not in page:
                 # A page with no content stream is a legal, genuinely blank page —
@@ -888,7 +889,7 @@ def fetch_one(
         # way to lose text and the two are fixed differently.
         print(f"note: {path} — {note}", file=sys.stderr)
 
-    if extraction == "layout" and fused(text):
+    if extraction != "plain" and fused(text):
         print(
             f"note: {path} — extraction looks fused (words run together, "
             '"areasintheCity..."). No subject phrase can match fused text, so this '
@@ -1238,10 +1239,11 @@ def main(argv: Sequence[str] | None = None, *, get: Callable[[str], bytes | str]
     )
     parser.add_argument(
         "--extraction",
-        choices=("layout", "plain"),
+        choices=("layout", "layout-scaled", "plain"),
         default="layout",
         help="layout keeps table geometry; plain is for PDFs whose layout "
-        "extraction fuses words together",
+        "extraction fuses words together; layout-scaled for PDFs whose layout "
+        "extraction is far too wide and splits words",
     )
     parser.add_argument("--docs", type=Path, default=None, help="provenance store root")
     parser.add_argument("--rules", type=Path, default=CONFIG_ROOT)

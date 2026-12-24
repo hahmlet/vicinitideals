@@ -279,35 +279,35 @@ Commercial/Mixed Use Zones                                                      
                         constructed on or before May 24, 2018.
 
                                                              130-6
-Title 33, Planning and Zoning                                                                              Chapter 33.130
-11/1/26                                                                                  Commercial/Mixed Use Zones
+Title 33, Planning and Zoning                                                                                                    Chapter 33.130
+12/11/26                                                                                                             Commercial/Mixed Use Zones
 
-                 c.     Commercial Parking is allowed by right on a surface parking lot legally
-                        constructed after May 24, 2018 when all of the following are met:
-                        (1)   The surface parking lot was constructed as accessory parking for other
-                              primary uses on the site; and
-                        (2)   The total number of parking spaces on the site does not exceed the
-                              maximum number of parking spaces allowed for the other primary uses on
-                              the site.
-           9.    Agriculture in the CR and CM1 zones. This regulation applies to all parts of Table 130-1
-                 that have a [9]. If the use and site do not meet the regulations of Chapter 33.237,
-                 Food Production and Distribution, Agriculture is prohibited.
+                  c.      Commercial Parking is allowed by right on a surface parking lot legally
+                         constructed after May 24, 2018 when all of the following are met:
+                         (1)    The surface parking lot was constructed as accessory parking for other
+                               primary uses on the site; and
+                         (2)    The total number of parking spaces on the site does not exceed the
+                               maximum number of parking spaces allowed for the other primary uses on
+                               the site.
+           9.     Agriculture in the CR and CM1 zones. This regulation applies to all parts of Table 130-1
+                  that have a [9]. If the use and site do not meet the regulations of Chapter 33.237,
+                  Food Production and Distribution, Agriculture is prohibited.
            10.   Agriculture in the CM2 and CX zones. This regulation applies to all parts of
-                 Table 130-1 that have a [10]. Agriculture is a conditional use. Where the use and site
-                 meet the regulations of Chapter 33.237, Food Production and Distribution, the
-                 applicant may choose whether it is allowed as a Market Garden, which does not
-                 require a conditional use.
+                  Table 130-1 that have a [10]. Agriculture is a conditional use. Where the use and site
+                  meet the regulations of Chapter 33.237, Food Production and Distribution, the
+                  applicant may choose whether it is allowed as a Market Garden, which does not
+                  require a conditional use.
            11.   Agriculture in the CM3 and CE zones. This regulation applies to all parts of Table 130-1
-                 that have an [11]. Agriculture that is outdoors is a conditional use. Agriculture that is
-                 entirely indoors is allowed up to the following limits. Indoor Agriculture in excess of
-                 the following limits is prohibited. Where the use and site meet the regulations of
-                 Chapter 33.237, Food Production and Distribution, the applicant may choose whether
-                 it is allowed as a Market Garden, which does not require a conditional use:
-                 a.     In the CM3 zone, the total net building area of all indoor Agriculture per site may
-                        not exceed the total square footage of the site; and
-                 b.     In the CE zone, each indoor Agriculture use is limited to 40,000 square feet of net
-                        building area.
-     C.    Conditional uses. Uses that are allowed if approved through the conditional use review
+                  that have an [11]. Agriculture that is outdoors is a conditional use. Agriculture that is
+                  entirely indoors is allowed up to the following limits. Indoor Agriculture in excess of
+                  the following limits is prohibited. Where the use and site meet the regulations of
+                  Chapter 33.237, Food Production and Distribution, the applicant may choose whether
+                  it is allowed as a Market Garden, which does not require a conditional use:
+                  a.     In the CM3 zone, the total net building area of all indoor Agriculture per site may
+                         not exceed the total square footage of the site; and
+                  b.     In the CE zone, each indoor Agriculture use is limited to 40,000 square feet of net
+                         building area.
+     C.     Conditional uses. Uses that are allowed if approved through the conditional use review
            process are listed in Table 130-1 with a "CU". These uses are allowed provided they comply
            with the conditional use approval criteria for that use, the development standards, and
            other regulations of this Title. Uses listed with a "CU" that also have a footnote number in
@@ -323,44 +323,44 @@ Title 33, Planning and Zoning                                                   
 Uses that are accessory to a primary use are allowed if they comply with specific regulations for the
 accessory uses and all development standards.
 
-                                                            130-7
-    Chapter 33.130                                                                                      Title 33, Planning and Zoning
-    Commercial/Mixed Use Zones                                                                                                       11/1/26
+                                                              130-7
+     Chapter 33.130                                                                                                    Title 33, Planning and Zoning
+     Commercial/Mixed Use Zones                                                                                                             12/11/26
 
-                                                                 Table 130-1
-                                         Commercial/Mixed Use Zone Primary Uses
-Use Categories                                       CR            CM1            CM2             CM3             CE                 CX
+                                                                    Table 130-1
+                                           Commercial/Mixed Use Zone Primary Uses
+Use Categories                                         CR             CM1             CM2             CM3               CE                  CX
 Residential Categories
-Household Living                                     Y             Y              Y               Y               Y                  Y
-Group Living                                         Y             Y              Y               Y               Y                  Y
+Household Living                                       Y              Y               Y               Y                 Y                   Y
+Group Living                                           Y              Y               Y               Y                 Y                   Y
 Commercial Categories
-Retail Sales And Service                             L [1]         L [1]          Y               Y               Y                  Y
-Office                                               L [1]         L [1]          Y               Y               Y                  Y
-Quick Vehicle Servicing                              N             L [1]          L [1]           L [1]           Y                  N
-Vehicle Repair                                       N             N              Y               Y               Y                  L [4]
-Commercial Parking                                   N             N              L [8]           L [8]           Y                  CU [8]
-Self-Service Storage                                 N             N              N               L [3]           L [3]              L [3]
-Commercial Outdoor Recreation                        N             N              Y               Y               Y                  Y
-Major Event Entertainment                            N             N              CU              CU              CU                 Y
+Retail Sales And Service                               L [1]          L [1]           Y               Y                 Y                   Y
+Office                                                 L [1]          L [1]           Y               Y                 Y                   Y
+Quick Vehicle Servicing                                N              L [1]           L [1]           L [1]             Y                   N
+Vehicle Repair                                         N              N               Y               Y                 Y                   L [4]
+Commercial Parking                                     N              N               L [8]           L [8]             Y                   CU [8]
+Self-Service Storage                                   N              N               N               L [3]             L [3]               L [3]
+Commercial Outdoor Recreation                          N              N               Y               Y                 Y                   Y
+Major Event Entertainment                              N              N               CU              CU                CU                  Y
 Industrial Categories
-Manufacturing and Production                         N             L/CU [2,4]     L/CU [2,4]      L/CU [2,4]      L/CU [2,4]         L/CU [2,4]
-Warehouse and Freight Movement                       N             N              N               L [2,4]         L [2,4]            N
-Wholesale Sales                                      N             N              L [2,4]         L [2,4]         L [2,4]            L [2,4]
-Industrial Service                                   N             N              CU [2,4]        CU [2,4]        CU [2,4]           CU [2,4]
-Bulk Fossil Fuel Terminal                            N             N              N               N               N                  N
-Railroad Yards                                       N             N              N               N               N                  N
-Waste-Related                                        N             N              N               N               N                  N
+Manufacturing and Production                           N              L/CU [2,4]      L/CU [2,4]      L/CU [2,4]        L/CU [2,4]          L/CU [2,4]
+Warehouse and Freight Movement                         N              N               N               L [2,4]           L [2,4]             N
+Wholesale Sales                                        N              N               L [2,4]         L [2,4]           L [2,4]             L [2,4]
+Industrial Service                                     N              N               CU [2,4]        CU [2,4]          CU [2,4]            CU [2,4]
+Bulk Fuel Terminal                                     N              N               N               N                 N                   N
+Railroad Yards                                         N              N               N               N                 N                   N
+Waste-Related                                          N              N               N               N                 N                   N
 Institutional Categories
-Basic Utilities                                      Y/CU [7]      Y/CU [7]       Y/CU [7]        Y/CU [7]        Y/CU [7]           Y/CU [7]
-Community Service                                    L/CU [5]      L/CU [5]       L/CU [5]        L/CU [5]        L/CU [5]           L/CU [5]
-Parks and Open Areas                                 Y             Y              Y               Y               Y                  Y
-Schools                                              Y             Y              Y               Y               Y                  Y
-Colleges                                             N             Y              Y               Y               Y                  Y
-Medical Centers                                      N             Y              Y               Y               Y                  Y
-Religious Institutions                               Y             Y              Y               Y               Y                  Y
-Daycare                                              Y             Y              Y               Y               Y                  Y
+Basic Utilities                                        Y/CU [7]       Y/CU [7]        Y/CU [7]        Y/CU [7]          Y/CU [7]            Y/CU [7]
+Community Service                                      L/CU [5]       L/CU [5]        L/CU [5]        L/CU [5]          L/CU [5]            L/CU [5]
+Parks and Open Areas                                   Y              Y               Y               Y                 Y                   Y
+Schools                                                Y              Y               Y               Y                 Y                   Y
+Colleges                                               N              Y               Y               Y                 Y                   Y
+Medical Centers                                        N              Y               Y               Y                 Y                   Y
+Religious Institutions                                 Y              Y               Y               Y                 Y                   Y
+Daycare                                                Y              Y               Y               Y                 Y                   Y
 
-                                                                       130-8
+                                                                          130-8
         Title 33, Planning and Zoning                                                                                Chapter 33.130
         11/1/26                                                                                   Commercial/Mixed Use Zones
 
@@ -1868,15 +1868,15 @@ Demand Management.
                        these areas, that pedestrian connection is not required.
 
                                                           130-50
-Title 33, Planning and Zoning                                                                            Chapter 33.130
-11/1/26                                                                                Commercial/Mixed Use Zones
+Title 33, Planning and Zoning                                                                                                    Chapter 33.130
+12/11/26                                                                                                             Commercial/Mixed Use Zones
 
-           5.    Pedestrian connection alignment, width and design. The Bureau of Transportation
+           5.     Pedestrian connection alignment, width and design. The Bureau of Transportation
                  must approve the alignment of the pedestrian connections. The final alignment must
                  ensure that pedestrian connections are located at least 200 feet apart. The Bureau of
                  Transportation must also approve the width of, and configuration of element within,
                  the pedestrian connections.
-    B.     Additional requirements for street and pedestrian/bicycle connections are regulated by the
+     B.     Additional requirements for street and pedestrian/bicycle connections are regulated by the
            Bureau of Transportation. See Section 17.88.040, Through Streets, of the Portland
            City Code.
 
@@ -1909,23 +1909,24 @@ effective 08/20/10; Ord. No. 184524, effective 7/1/11; Ord. No. 185412; effectiv
 Ord. No. 186053, effective 1/1/15; Ord. No. 187216, effective 7/24/15; Ord. No. 187471, effective
 1/1/16; Ord. No. 188142, effective 1/13/17; Ord. No. 188177, effective 5/24/18; Ord. No. 188958,
 effective 5/24/18; Ord. No. 189137, effective 08/22/18; Ord. No. 189488, effective 12/2/19; Ord. No.
-189807, effective 12/18/19; Ord. No. 189805, effective 3/1/20; Ord. No. 189784, effective 3/1/20                       ;
+189807, effective 12/18/19; Ord. No. 189805, effective 3/1/20; Ord. No. 189784, effective 3/1/20;
 Ord. No. 190380, effective 4/30/21 and 8/1/21; Ord. No. 190687, effective 3/1/22; Ord. No. 190978,
 effective 8/31/22; Ord. No. 191164, effective 3/31/23; Ord. No. 191310, effective 6/30/23; Ord. No.
 191609, effective 3/1/24; Ord. No. 191779, effective 10/1/24; Ord. No. 191942, effective 1/1/25;
-Ord. No. 191961, effective 3/1/25; Ord. 192213, effective 11/1/26.)
+Ord. No. 191961, effective 3/1/25; Ord. 192213, effective 11/1/26; Ord. No. 192250, effective
+12/11/26.)
 
-                                                          130-51
-Chapter 33.130                                                                        Title 33, Planning and Zoning
-Commercial/Mixed Use Zones                                                                                     11/1/26
+                                                            130-51
+Chapter 33.130                                                                                                    Title 33, Planning and Zoning
+Commercial/Mixed Use Zones                                                                                                             12/11/26
 
 The City of Portland is committed to providing meaningful access. To request translation,
 interpretation, modifications, accommodations, or other auxiliary aids or services, contact 311,
 Relay: 711.
-503-823-4000:  Traducción e Interpretación  |  Biên Dịch và Thông Dịch  |  अनुवादन तथा व्याख्या
+503-823-4000:  Traducción e Interpretación  |  Biên Dịch và Thông Dịch  |  अनुवादन तथा �ा�ा
 
 口笔译服务  |  Устный и письменный перевод  |  Turjumaad iyo Fasiraad
 Письмовий і усний переклад  |  Traducere și interpretariat  |   Chiaku me Awewen Kapas
 www.portland.gov/bps/accommodation
 
-                                                         130-52
+                                                                130-52

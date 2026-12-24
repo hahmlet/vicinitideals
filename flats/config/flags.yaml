@@ -5512,6 +5512,22 @@ types:
     approved_by: null
     approved_on: null
     raised_from: [OWNER_NOT_PRIVATE]
+  # FOLLOWUPS 506: raised by flats.ingest.owner_holds at assign, on a lot that is not RED.
+  LOT-OWNER-INSTITUTION:
+    description: "The region's tax lot layer shows a school, college, hospital, utility or railroad owns the lot, and the county roll does not show an ordinary home or bare lot it pays tax on: it may be institutional land"
+    kind: categorical
+    risk: possible
+    severity: 8
+    absorbs: null
+    resolution: per_lot_review
+    scope: per_lot
+    key: [lot]
+    path: "A person reads the aerial and what the lot is used for: a school's, hospital's, utility's or railroad's own ground is named RED, a house or bare lot it only owns is screened as usual (flats/config/owner_records.yaml; rulings.yaml 2026-12-24-institution-owner-of-record)"
+    priority: later
+    status: pending
+    approved_by: null
+    approved_on: null
+    raised_from: [INSTITUTION_OWNS_LOT]
   # FOLLOWUPS 503: raised by flats.ingest.reader_holds at assign, on a lot that is not RED.
   READER-HOLD:
     description: "A person read the plan before release and found a fault the screen missed, or a question it could not settle; the flag's own words say which"

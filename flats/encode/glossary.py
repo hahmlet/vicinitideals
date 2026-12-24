@@ -836,7 +836,7 @@ def _bridged(above: str, below: Sequence[str]) -> bool:
 
     Portland's 11/1/26 reprint extracts Corner Lot as "... has frontage on
     more than", a blank line, then "one intersecting street, ...": the page
-    break sits mid-clause (33.910.definitions.txt#L714-L718). Ending the body
+    break sits mid-clause (33.910.definitions.txt#L718-L721). Ending the body
     at the blank filed half a definition, the 120-degree curve rule lost
     (2026-11-10). A blank is stepped over only when the line above stops on a
     word with no sentence ended and the line below opens in lower case, so a
