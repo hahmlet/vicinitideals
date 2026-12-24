@@ -10773,6 +10773,7 @@ def _bounded(
         s = moved_plan.searched(
             s, lot, moved_plan.HOSE, fitter,
             lambda f, s=s: fire_checked(s, lot, roads, policy=policy, relief=relief, fitter=f, green=True),
+            failed="fire_access_ft",
         )
         s = moved_checked(s, placed, policy=policy, relief=relief)
     return dataclasses.replace(
@@ -13517,6 +13518,7 @@ def _screen_lot_once(
         won = moved_plan.searched(
             won, lot, moved_plan.HOSE, fitter,
             lambda f, s=won: fire_checked(s, lot, roads, policy=policy, relief=relief, fitter=f),
+            failed="fire_access_ft",
         )
         won = slope_checked(
             won, lot, terrain, rules=rules, policy=policy, relief=relief, step_deg=step_deg,

@@ -49,10 +49,20 @@ def stood(before: Any, after: Any, search: str) -> Any:
     return dataclasses.replace(after, moved_by=after.moved_by | {search})
 
 
-def searched(s: Any, lot: Any, search: str, fitter: Any, read: Callable[[Any], Any]) -> Any:
+def searched(
+    s: Any, lot: Any, search: str, fitter: Any, read: Callable[[Any], Any], failed: str | None = None
+) -> Any:
     """``read(fitter)``, marked where it moved ``s``; ``read(None)``, which
-    measures ``s`` where it stands, where ``lot`` has ``search`` off."""
-    return read(None) if search in lot.searches_off else stood(s, read(fitter), search)
+    measures ``s`` where it stands, where ``lot`` has ``search`` off. Not
+    marked where ``s`` stands measured to miss the check ``failed`` there: the
+    move is what passed it, and the lot screened without it misses it again."""
+    if search in lot.searches_off:
+        return read(None)
+    moved = read(fitter)
+    marked = stood(s, moved, search)
+    if marked is moved or failed is None:
+        return marked
+    return moved if any(b.check == failed for b in read(None).signed.binds) else marked
 
 
 def without(lot: Any, searches: frozenset[str]) -> Any:

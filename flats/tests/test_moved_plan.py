@@ -125,6 +125,24 @@ def test_a_search_marks_the_plan_it_draws_elsewhere_and_only_measures_when_off(g
     assert got(here, moved_plan.without(s.lot, EACH[0])) == frozenset() and fitters[-1] == "fitter"
 
 
+def test_a_plan_the_search_took_off_a_measured_miss_is_not_marked(green) -> None:  # noqa: F811
+    """RED on the hose where it first stood: the lot screened without the move
+    is RED on it again, so the second look is not worth its time. A first plan
+    whose hose is only a question is still looked at."""
+    s = dataclasses.replace(green, drawing={"building": [[0, 0]]})
+    moved = dataclasses.replace(s, drawing={"building": [[0, 5]]})
+    missed = dataclasses.replace(_red(s), drawing=s.drawing)
+    check = missed.signed.binds[0].check
+
+    def got(here, failed):
+        return moved_plan.searched(
+            s, s.lot, moved_plan.HOSE, "fitter", lambda f: here if f is None else moved, failed,
+        ).moved_by
+
+    assert got(missed, check) == frozenset()
+    assert got(missed, "another_check") == got(missed, None) == got(s, check) == {moved_plan.HOSE}
+
+
 @pytest.mark.parametrize("off", [*EACH, frozenset()])
 def test_the_screen_gives_each_search_its_fitter_unless_it_is_off(green, monkeypatch, off) -> None:  # noqa: F811
     """The call sites: the maximum and the hose are still measured with their
