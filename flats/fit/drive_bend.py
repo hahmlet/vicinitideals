@@ -93,7 +93,7 @@ IN_Y, OUT_Y = -20.65, -10.75
 OFF_FT, SLANT_DEG = 0.5, 3.0
 #: Where across the lane the car may stand coming in, feet from the lane's
 #: inner edge, in the order tried: its middle, then nearer one edge.
-IN_X = (6.0, 7.5, 4.5, 8.0, 4.0)
+IN_X = (6.0, 7.5, 4.5, 8.0, 4.0, 7.0)
 #: The ledger of :func:`prove`, one row a court.
 LEDGER = Path(__file__).resolve().parents[1] / "config" / "court_lane_end.json"
 

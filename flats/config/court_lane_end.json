@@ -1,5 +1,5 @@
 {
- "what": "Where across the lane a car coming in must be able to stand for each stall of a court to be used, with 24.9 ft of straight lane: flats.fit.drive_bend.prove, one row a court (key_of), its four stalls' answers. An empty row was asked and not proven.",
+ "what": "Where across the lane a car coming in must be able to stand for each stall of a court to be used, with 24.9 ft of straight lane: flats.fit.drive_bend.prove, one row a court (key_of), its four stalls' answers. An empty row is one asked and not proven.",
  "courts": {
   "4|10.5|18.5|24|5|12|0": [
    6.0
@@ -50,7 +50,10 @@
    6.0,
    7.5
   ],
-  "4|8.5|18|25|5|12|11": [],
+  "4|8.5|18|25|5|12|11": [
+   6.0,
+   7.0
+  ],
   "4|8.5|18|26|5|12|10": [
    6.0,
    7.5

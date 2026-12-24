@@ -95,17 +95,22 @@ def test_what_cannot_be_asked_is_none() -> None:
 def test_a_drive_into_the_courts_far_end_is_asked_whole(monkeypatch) -> None:
     """Drawn round the building's other end: driven over the drawn court, and
     only where the lot has the ground to pave it."""
-    behind = shapely.box(2, 0, 14, 104).union(shapely.box(2, 90, 26, 104))
+    behind = shapely.box(2, 0, 14, 120).union(shapely.box(2, 85, 26, 120))
     assert _fits(behind) is None
     (way,) = db.ways(PLAN, behind, LOT, [SOUTH], COURT, court_paved=True)
     assert isinstance(way, db.AtCourt)
     # Every other stall is taken, its own is not.
     assert way.ground(3).contains(COURT.stall(3).buffer(-0.1)) and not way.ground(3).intersects(COURT.stall(1).buffer(-0.1))
-    assert db._stall_used(way, 3)
     # The far end of the aisle walled off: no way round to the stall.
     monkeypatch.setattr(db, "MAX_POSES", 2_000)
     walled = dataclasses.replace(way, paved=way.paved.difference(shapely.box(-90, -1, -60, 60)))
     assert not db._stall_used(walled, 3)
+    # A car uses the plan where it uses every stall, whatever the ledger holds.
+    asked = []
+    monkeypatch.setattr(db, "_stall_used", lambda w, i: asked.append(i) or i != 1)
+    assert _fits(behind, court_paved=True) is False and asked[:3] == [3, 2, 1]
+    monkeypatch.setattr(db, "_stall_used", lambda w, i: True)
+    assert _fits(behind, court_paved=True) is True
 
 
 def test_a_mirrored_plan_reads_the_same() -> None:
