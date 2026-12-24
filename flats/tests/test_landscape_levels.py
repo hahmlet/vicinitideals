@@ -135,9 +135,10 @@ def test_the_limitation_that_had_a_page_stamp_in_the_middle_of_it(
     affordable at 60 percent of median income. It read with "3/1/25 Employment
     and Industrial Zones" wedged into the middle of that condition."""
     got = _chapter(store, "33.140")
-    first = next(b for b in got.bodies if b.line == 181)
+    first = next(b for b in got.bodies if b.line == 194)
     assert "converted dwelling units are affordable" in first.text
-    assert "3/1/25" not in first.text
+    assert "12/11/26" not in first.text
+    assert "Title 33, Planning" not in first.text
     assert "Employment and Industrial Zones" not in first.text
 
 

@@ -179,11 +179,12 @@ def test_the_pockets_owe_table_110_4s_outdoor_area_per_lot(
 ) -> None:
     """250 square feet and a 12-foot square, per lot, RF through R5."""
     # 2026-11-10 (a): line pins re-pointed onto the 11/1/26 reprint (RICAP 11, FOLLOWUPS 165):
-    # L435/L471/L903 -> L426/L462/L859, same words.
+    # L435/L471/L903 -> L426/L462/L859, same words. 2026-12-23: L422/L458/L855
+    # on the 12/11/26 reprint (Ord. 192250), same words.
     lines = _lines(store, f"{COUNTY}/33.110.txt")
-    assert lines[425].split()[:6] == ["Standard", "RF", "R20", "R10", "R7", "R5"]
-    assert lines[461].count("250 sq. ft.") == 5
-    assert "per lot" in lines[858]
+    assert lines[421].split()[:6] == ["Standard", "RF", "R20", "R10", "R7", "R5"]
+    assert lines[457].count("250 sq. ft.") == 5
+    assert "per lot" in lines[854]
     for zone in TITLE33_ZONES:
         got = corpus.resolve(COUNTY, zone)
         assert got.get("open_space_min_sqft") == 250

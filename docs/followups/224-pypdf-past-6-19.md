@@ -31,3 +31,6 @@ the re-point once. Exposure is low (we only read our own fetched code PDFs).
 "only our own code PDFs": the finance side now reads offering PDFs that arrive by upload and email (app/services/om_pages.py, om_batch.py).
 **Coordinator call:** make the 7.x move, with the re-point, in the January clean-up (item 300, about 2027-01-11), when no lane is editing
 citations. Until then the finance session was asked to put a memory and time limit round its PDF reading. Alert 187 (Pillow, medium) has no fix yet.
+
+**12-24 BUILT, waits for the January clean-up:** flats/pypdf7-224 at 55860ae30 (pypdf 7.4.2, our own copy of the old text reader, stored text
+does not move, no scan). Steps: ../vicinitideals-worktrees/pypdf7-224.handoff.md. app/ does not use pypdf. 242 has nothing to fold in.

@@ -575,10 +575,9 @@ class RasterLayer:
     worker opens its own handle.
     """
 
-    def __init__(self, spec: LayerSpec, path: str, *, working_srid: int = 2913):
+    def __init__(self, spec: LayerSpec, path: str):
         self.spec = spec
         self.path = path
-        self.working_srid = working_srid
         self._ds = None
         self._fwd = None
         self._inv = None
@@ -586,11 +585,11 @@ class RasterLayer:
     def _open(self) -> Any:
         if self._ds is None:
             import rasterio
-            from pyproj import Transformer
+
+            from flats.geom.ground_grid import from_ground, to_ground
 
             self._ds = rasterio.open(self.path)
-            self._fwd = Transformer.from_crs(self.working_srid, self._ds.crs, always_xy=True)
-            self._inv = Transformer.from_crs(self._ds.crs, self.working_srid, always_xy=True)
+            self._fwd, self._inv = to_ground(self._ds.crs), from_ground(self._ds.crs)
         return self._ds
 
     @staticmethod

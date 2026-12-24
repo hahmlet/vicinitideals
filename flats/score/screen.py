@@ -1306,6 +1306,12 @@ FIRE_DEAD_END = "fire_dead_end"
 #: 2026-11-10-narrow-street-fire-yellow). Joins ``_checks``'s
 #: ``unmeasured``: held YELLOW, never GREEN.
 FIRE_NARROW_STREET = "fire_narrow_street"
+#: The hose misses on every reading of today's street and reaches from the
+#: truck on the street as the strip this lot gives up will widen it
+#: (:attr:`LotFacts.fire_route_widened_ft`; rulings.yaml
+#: 2026-12-23-fire-truck-on-the-widened-street, a coordinator call). Joins
+#: ``_checks``'s ``unmeasured``: held YELLOW, never GREEN.
+FIRE_WIDENED_STREET = "fire_widened_street"
 #: The hose reaches only with the engine stood on a wide road that has a
 #: second road line close beyond it -- the other carriageway of a divided
 #: highway, or a road with a frontage road beside it -- which the centre
@@ -2253,6 +2259,12 @@ class LotFacts:
     #: 2026-11-19: "wide main road, I'm good with green") and
     #: FIRE-WIDE-ROAD marks it.
     fire_route_wide_ft: float | None = None
+    #: The same route with the truck on the street as the strip this lot
+    #: gives up will widen it (:mod:`flats.ingest.widened_street`, FOLLOWUPS
+    #: 380). Set only where the route misses on every reading of today's
+    #: street and this reaches: the lot is held YELLOW with
+    #: FIRE-WIDENED-STREET, never cleared on it.
+    fire_route_widened_ft: float | None = None
     #: How far the centre line of the wide road the engine stands on runs
     #: from the lot's street line, in feet (FIRE-WIDE-ROAD's note).
     fire_wide_gap_ft: float | None = None
@@ -3841,6 +3853,16 @@ def _checks(
             # never GREEN.
             unchecked.append("fire_access_ft")
             unmeasured.add(FIRE_ROAD_UNCLEAR)
+        elif (
+            lot.fire_route_tried
+            and missed
+            and lot.fire_route_widened_ft is not None
+            and lot.fire_route_widened_ft <= reach
+        ):
+            # Reached only once the street is widened by the strip this lot
+            # gives up (FOLLOWUPS 380). It is not widened yet: YELLOW.
+            unchecked.append("fire_access_ft")
+            unmeasured.add(FIRE_WIDENED_STREET)
         elif lot.fire_route_ft is not None:
             check("fire_access_ft", lot.fire_route_ft, reach, is_maximum=True)
         else:
@@ -7224,6 +7246,7 @@ _MEASURED_FLAG: dict[str, str] = {
     FIRE_DEAD_END: "FIRE-DEAD-END",
     FIRE_NARROW_STREET: "FIRE-NARROW-STREET",
     FIRE_ROAD_UNCLEAR: "FIRE-ROAD-UNCLEAR",
+    FIRE_WIDENED_STREET: "FIRE-WIDENED-STREET",
     SITE_GRADE: "MEASURE-SITE-GRADE",
     COURT_UNDRIVEN: "MEASURE-COURT-TURNS",
     PARKING_LAYOUT: "MEASURE-PARKING-LAYOUT",
@@ -7552,6 +7575,7 @@ def _account(
         FIRE_ROAD_UNCLEAR: lot.fire_route_unclear_ft
         if lot.fire_route_unclear_ft is not None
         else lot.fire_route_ft,
+        FIRE_WIDENED_STREET: lot.fire_route_widened_ft,
     }
     why = next((k for k in held if k in unmeasured), None)
     if fire_code is not None and why is not None:
@@ -7563,6 +7587,7 @@ def _account(
                 FIRE_DEAD_END: "the long dead end driven",
                 FIRE_NARROW_STREET: "the narrow street driven",
                 FIRE_ROAD_UNCLEAR: "the engine on the road not told from a freeway",
+                FIRE_WIDENED_STREET: "the truck on the widened street",
             }[why]
             parts = []
             if on_held is not None and on_held != on_code:

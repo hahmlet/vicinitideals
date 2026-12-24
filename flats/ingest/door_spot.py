@@ -97,11 +97,11 @@ def _court_end_clear(s: Any, drawn: dict[str, Any] | None = None) -> bool:
 def _doors_turned(s: Any, drawn: dict[str, Any] | None = None) -> bool:
     """Whether ``drawn`` (``s``'s own where omitted) stands the doors off
     every street the code lets them face, where the code makes them face one
-    (:func:`flats.score.paper.door_limit`); False where no such rule binds."""
+    (:func:`flats.score.paper.drawn_door_limit`); False where no such rule binds."""
     from flats.ingest import quadfit as q
-    from flats.score.paper import door_limit
+    from flats.score.paper import drawn_door_limit
 
-    if door_limit(s.rules, s.design) is None:
+    if drawn_door_limit(s.rules, s.design) is None:
         return False
     return q.drawn_door_turned(s, drawn)
 
@@ -109,7 +109,7 @@ def _doors_turned(s: Any, drawn: dict[str, Any] | None = None) -> bool:
 def _stood(s: Any, lot: Any, fitter: Any, terrain: Any, keep: Any, **kw: Any) -> Any | None:
     from flats.ingest.wall_openings import stood_elsewhere
 
-    return stood_elsewhere(s, lot, fitter, terrain, keep, side_fed=True, **kw)
+    return stood_elsewhere(s, lot, fitter, terrain, keep, side_fed=True, keep_first=True, **kw)
 
 
 def doors_placed(

@@ -342,23 +342,26 @@ CLASS_MAPS: dict[str, ClassSpec] = {
     ),
     # Sherwood 16.106.030 D: additional setbacks from the centre line by the
     # TSP's class (Principle Arterial (99W), Arterial, Collector,
-    # Neighborhood Route, Local). The city publishes no classification
-    # layer; this is the TSP update's map (Kittelson project 30785, the
-    # "Functional Class" layer of its webmap), RLIS centrelines carrying a
-    # kai_func_class. It draws the classified streets only -- its "Local"
-    # lines are private roads and drives (RLIS 1700/1800), and 689 public
-    # minor residential streets carry no class -- so the registry keeps the
-    # classed lines and a street it leaves out ranks local only where Metro
-    # and OpenStreetMap both call it residential, as on the county's map.
-    # Read for the dedication only (``access``): Sherwood's lowest-class
-    # driveway rule keeps its standing reading until the map is adopted.
+    # Neighborhood Route, Local): "functional classification of the street
+    # network as established in the Transportation System Plan, Figure 17"
+    # (16.106.020 A). Figure 17 of the adopted TSP (Ord. 2014-012, June 17,
+    # 2014), a vector map, traced onto Metro's centrelines, with the
+    # county's TSP class where that is busier (FOLLOWUPS 393, 2026-12-23;
+    # the file's ``source`` says how). Until then this read the TSP
+    # update's web map (Kittelson project 30785), which shows the classes
+    # before the 2014 plan's own changes. "Undrawn" ranks nothing. A street
+    # the figure does not draw ranks local only where Metro and
+    # OpenStreetMap both call it residential. ``access`` stays off: a
+    # corner or through lot's streets rank by flats.geom.corner_rank.
     "street_class_sherwood": ClassSpec(
-        field="kai_func_class",
+        field="tsp_class",
         local=frozenset(),
         other=frozenset(),
         rank={"Local": 0, "Neighborhood": 1, "Collector": 2, "Arterial": 3, "Principal Arterial": 4},
         unlisted=0,
         access=False,
+        traced="or/washington/sherwood/street-class.geojson",
+        serves=("or/washington/sherwood",),
     ),
     # Tigard 18.210.030.A.1: setbacks from "the ultimate right-of-way width,
     # as shown in the Transportation System Plan" -- the cross-section of the
@@ -632,11 +635,10 @@ CLASS_MAPS: dict[str, ClassSpec] = {
     # lowest functional classification for vehicle traffic"
     # (hillsboro/12.50/12.50.715.txt#L17); SZCDC 16.14.030 A.5.a, "Lots or
     # parcels must access the street with the lowest classification"
-    # (sherwood/ord.2022-004.16.14.030.txt#L14). Neither city's own map is
-    # held (Sherwood's TSP-update webmap is not adopted). Not Cornelius: the
+    # (sherwood/ord.2022-004.16.14.030.txt#L14). Not Cornelius: the
     # county map is there for busy roads in the driveway-spacing check only
-    # (2026-11-10-cornelius-county-street-map). Its lines, and Hillsboro's,
-    # rank first by the city's own map (flats.geom.corner_rank).
+    # (2026-11-10-cornelius-county-street-map). Its lines, Hillsboro's and
+    # Sherwood's rank first by the city's own map (flats.geom.corner_rank).
     "street_through_washington": ClassSpec(
         field="FClass2",
         local=frozenset(),

@@ -456,8 +456,10 @@ def test_a_bent_frontage_is_one_run(row, drawn, facing, pieces) -> None:
 @pytest.mark.parametrize(("row", "drawn", "facing", "pieces"), BENT)
 def test_a_turned_plan_does_not_face_a_bend_on_one_piece(row, drawn, facing, pieces) -> None:
     lot = _lot(row, _layers(None))
-    # Run 144 passed it: the door wall within 45 degrees of one piece, in reach.
-    assert _doors_face_a_street(drawn, 80.0, _pieces_one_by_one(lot), 45.0)
+    # Run 144 passed it: the door wall within 45 degrees of one piece, in
+    # reach. Read piece by piece it is no longer passed either: under 20 ft
+    # of them lie straight out in front of the wall (FOLLOWUPS 367).
+    assert not _doors_face_a_street(drawn, 80.0, _pieces_one_by_one(lot), 45.0)
     # The stretch of the bend in front of either long wall is a sliver or
     # nothing, or its chord stands more than 45 degrees off: turned.
     assert not _faces(lot, drawn, 45.0)

@@ -74,6 +74,8 @@ from rasterio.windows import Window, from_bounds
 from shapely.geometry import mapping, shape
 from shapely.ops import transform as stransform
 
+from flats.geom.ground_grid import from_ground, to_ground
+
 FT_PER_M = 1 / 0.3048
 NFHL_BFE = "https://hazards.fema.gov/arcgis/rest/services/public/NFHL/MapServer/16/query"
 NO_BFE = -9000.0
@@ -178,8 +180,7 @@ def main() -> int:
     args = ap.parse_args()
     work = Path(args.work)
     work.mkdir(parents=True, exist_ok=True)
-    to_utm = Transformer.from_crs(2913, 26910, always_xy=True)
-    to_ft = Transformer.from_crs(26910, 2913, always_xy=True)
+    to_utm, to_ft = to_ground(26910), from_ground(26910)
     to_ll = Transformer.from_crs(2913, 4326, always_xy=True)
 
     z = pq.read_table(args.zoning, columns=["wkb"]).column("wkb").to_pylist()
@@ -240,7 +241,7 @@ def main() -> int:
     gr = Ground(sorted(f for g in args.lidar for f in glob.glob(g)), args.coarse)
     pg = np.full(len(P), np.nan)
     for r in gr.lidar + ([gr.coarse] if gr.coarse else []):
-        sx, sy = (ux, uy) if r.crs.to_epsg() == 26910 else Transformer.from_crs(26910, r.crs, always_xy=True).transform(ux, uy)
+        sx, sy = to_ground(r.crs).transform(shapely.get_x(P), shapely.get_y(P))
         b = r.bounds
         m = np.isnan(pg) & (sx >= b.left) & (sx < b.right) & (sy > b.bottom) & (sy <= b.top)
         if m.any():

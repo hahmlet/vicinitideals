@@ -792,7 +792,7 @@ class Sources:
             if spec.kind == "raster":
                 tif = extract / mod.LAYER_DIR / f"{key}.tif"
                 path = str(tif) if tif.exists() else meta["layers"][key]["raster"]["path"]
-                self.haz_layers.append(RasterLayer(spec, path, working_srid=mod.OUT_SRID))
+                self.haz_layers.append(RasterLayer(spec, path))
                 self.hazard_meta["layers"][key] = {"raster": path}
             else:
                 self.haz_layers.append(VectorLayer(spec, kept[key]))

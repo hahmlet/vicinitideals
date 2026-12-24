@@ -337,7 +337,7 @@ def court_yard_placed(
 
     moved = stood_elsewhere(
         s, lot, fitter, terrain, keep, rules=rules, policy=policy, relief=relief,
-        step_deg=step_deg, roads=roads, side_fed=True, across=True,
+        step_deg=step_deg, roads=roads, side_fed=True, across=True, keep_first=True,
         way_in=alley_way_in(s),
     )
     return s if moved is None else dataclasses.replace(moved, door_moved=True)

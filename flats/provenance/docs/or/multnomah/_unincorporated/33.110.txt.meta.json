@@ -1,6 +1,6 @@
 {
-  "url": "https://www.portland.gov/sites/default/files/code/110-sd-zone_3.pdf",
-  "retrieved": "2026-11-09",
-  "sha256": "e25551cb12a835431488d8df8e3efdc3f460eb3b1507aa0a7fbe9239b2aaee2d",
+  "url": "https://www.portland.gov/sites/default/files/code/110-sd-zone_2.pdf",
+  "retrieved": "2026-12-23",
+  "sha256": "0dcf26b5354e05d14d31a3a0050f157282e1e866d68054d456f312e68579ae9e",
   "extractor": "flats-html-text/9"
 }

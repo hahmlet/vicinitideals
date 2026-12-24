@@ -81,7 +81,7 @@ from typing import Any
 
 from flats.geom import lot_line_buffer, others_way, plan_clearances
 from flats.geom.edges import EdgeClass
-from flats.ingest import court_spot, door_spot, drive_elsewhere, passing_plan, turned
+from flats.ingest import court_spot, door_spot, drive_elsewhere, passing_plan, place_read, turned
 from flats.ingest import foundation_cap as fc
 from flats.score import flags as flag_plan
 from flats.score.flags import Colour
@@ -124,7 +124,9 @@ UNSEARCHED = frozenset(
 )
 #: Those searched here though the only hold: the above, and those whose own
 #: search leaves the building's way round, the street named the front and the
-#: street the court opens on as first drawn (FOLLOWUPS 357).
+#: street the court opens on as first drawn (FOLLOWUPS 357); and a building in
+#: the clear-vision area at its drive's mouth, whose own search takes the first
+#: spot clear of that, though a lot line's buffer then holds it (FOLLOWUPS 373).
 ONE_HELD = UNSEARCHED | {
     court_spot.COURT_FLAG,
     "ENTRANCE-DRAWN",
@@ -305,6 +307,19 @@ def spot_clear(here: Any) -> bool:
     holds a court, its doors and its court's end, and what stands on a way
     that is somebody else's (its drive is read at the end), and stands every
     wall facing a street near enough to it (:func:`walls_near`)."""
+    # Which hold is on and which doors are asked say the rest of what it rests
+    # on (FOLLOWUPS 394).
+    from flats.ingest import quadfit as q
+    from flats.score.paper import door_limit, drawn_door_limit
+
+    return place_read.read(
+        here, here.lot, "spot clear", lambda: _spot_clear(here), q._COURT_SETBACK.get(),
+        door_limit(here.rules, here.design), drawn_door_limit(here.rules, here.design),
+    )
+
+
+def _spot_clear(here: Any) -> bool:
+    """:func:`spot_clear`, worked out."""
     plan = here.drawing or {}
     return not (
         court_spot._in_front_yard(here, plan)

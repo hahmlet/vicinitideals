@@ -297,6 +297,7 @@ def stood_elsewhere(
     accept: Callable[[Any, Any], bool] | None = None,
     sweep: bool = False,
     swept_max: float | None = None,
+    keep_first: bool = False,
 ) -> Any | None:
     """The plan stood at another placement the fit lists, one ``keep`` takes
     (``keep(at, drawn)``: ``s`` at the listed angle, and the drawing there),
@@ -362,12 +363,15 @@ def stood_elsewhere(
     A placement that gives up a drive gap ``s``'s drawing keeps
     (:func:`flats.ingest.quadfit.drive_gap_kept`, a check only the end of the
     chain colours) is taken only where no other is, whatever ``keep`` asks
-    (FOLLOWUPS 319)."""
+    (FOLLOWUPS 319).
+
+    ``keep_first``: ``keep`` is quick and counts nothing, and is asked before
+    a drive's own test (:func:`flats.ingest.drive_elsewhere.keeping`)."""
     from flats.ingest import drive_elsewhere
 
     # Inside the drive's own search, no step stands the plan where its drive
     # does not stand (FOLLOWUPS 318); elsewhere ``keep`` as it came.
-    keep = drive_elsewhere.keeping(keep, s, lot)
+    keep = drive_elsewhere.keeping(keep, s, lot, keep_first)
     passes = ((False, False), (False, True), (True, True)) if court_anywhere else ((False, False),)
     if (across or sweep) and not court_anywhere:
         passes = ((False, False), (False, True))
@@ -620,6 +624,7 @@ def restood(
         fire_route_freed_ft=None,
         fire_route_row_ft=None,
         fire_route_wide_ft=None,
+        fire_route_widened_ft=None,
         fire_wide_gap_ft=None,
         fire_on_state_road=False,
         fire_road_unclear=False,

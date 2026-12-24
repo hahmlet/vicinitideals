@@ -1896,7 +1896,8 @@ def test_the_districts_still_owed_are_the_ones_we_think() -> None:
 
     Eighteen on 2026-10-08 (zone gaps, FOLLOWUPS 52a): seven fall because the zones are
     now zone blocks -- Milwaukie GMU and DMU, Tualatin RMH, RH, RH-HR and MUC, and
-    Clackamas SCMU -- and Happy Valley PMU left as a RED BY RULING block.
+    Clackamas SCMU -- and Happy Valley PMU left as a RED BY RULING block (YELLOW
+    since 2026-12-23, FOLLOWUPS 398; still a block).
 
     Nine on 2026-10-14 (FOLLOWUPS 61): Clackamas SHD, RCHDR and the six commercial
     districts that borrow their standards (RTL, CC, C-3, OC, RCC, RCO) are zone
