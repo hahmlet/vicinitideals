@@ -289,6 +289,7 @@ from flats.ingest import (
     front_max_place,
     held_plan,
     hose_yard,
+    known_plan,
     load_rows,
     moved_plan,
     passing_plan,
@@ -21858,7 +21859,10 @@ def _work_chunk(rows: list[dict[str, Any]]) -> list[dict[str, Any]]:
         whole = functools.partial(far_doors.screened, run=settled)
         # A lot behind another owner's strip is all of that twice, the strip
         # closed and as street, the worse kept (FOLLOWUPS 331).
-        for s in strip_lines.screened(lot, _WORKER["designs"], whole, _strip_worse):
+        strips = functools.partial(strip_lines.screened, screen=whole, worse=_strip_worse)
+        # And a lot that reads worse than a past release's plan did is all of
+        # that once more where that plan stood (FOLLOWUPS 526).
+        for s in known_plan.screened(lot, _WORKER["designs"], strips, known_plan.of_row(row)):
             out.append(row_for(s))
     return out
 
@@ -22111,6 +22115,7 @@ def run(
     plats: Path | None = None,
     fabric: Path | None = None,
     foundation_classes: Path | None = None,
+    known_plans: Path | None = None,
     log: Any = print,
     pool: str | None = None,
     pool_slots: Mapping[str, int] | None = None,
@@ -22143,6 +22148,9 @@ def run(
     ``plats`` is the Washington County plat reading :mod:`flats.ingest.plats`
     wrote (default: the committed pull, :data:`flats.ingest.plats.CURRENT`);
     without one every lot's standard-plat gate stays unmeasured.
+    ``known_plans`` is each lot's best plan of the past releases
+    (:mod:`flats.ingest.known_plan`; default: the committed file), one more
+    place to look on a lot that reads worse than it did.
     ``roads`` is quadfit s1's street centrelines (``s1_streets.parquet``),
     which the fire route is measured to; it defaults to the file beside
     ``s4`` and a run without one is refused -- measured from the lot line,
@@ -22379,6 +22387,8 @@ def run(
     if rows_only:
         log(f"bridge: wrote the marks of {len(rows):,} rows to {out / 'rows.parquet'}; nothing screened (--rows-only)")
         return out / "rows.parquet"
+    known_plans = known_plans if known_plans is not None else known_plan.CURRENT
+    log(f"bridge: a past release's plan to look at again on {known_plan.with_plans(rows, known_plans):,} lots ({known_plans})")
     # Which streets a fire truck can stand on, read once for the run
     # (FOLLOWUPS 168): too narrow between its lots, or a dead end past 150 ft
     # with no room to turn, and the hose walks from where it can.
@@ -22469,6 +22479,7 @@ def run(
         "curbs": str(curbs) if curbs is not None else None,
         "fabric": str(fabric),
         "foundation_classes": str(foundation_classes) if foundation_classes is not None else None,
+        "known_plans": str(known_plans),
         "institutional": str(institutional),
         "institutional_skipped": skipped,
         **({"asleep": str(asleep), "asleep_left_out": left_asleep} if asleep is not None else {}),
@@ -22535,6 +22546,11 @@ def main(argv: Sequence[str] | None = None) -> int:
         "--plats",
         type=Path,
         help="plats.parquet from flats.ingest.plats (default: the committed Washington County pull)",
+    )
+    ap.add_argument(
+        "--known-plans",
+        type=Path,
+        help="the past releases' best plans from flats.ingest.known_plan (default: the committed file)",
     )
     ap.add_argument(
         "--roads",
@@ -22643,6 +22659,7 @@ def main(argv: Sequence[str] | None = None) -> int:
             sources=args.sources,
             transit=args.transit,
             plats=args.plats,
+            known_plans=args.known_plans,
             roads=args.roads,
             dem=args.dem,
             curbs=args.curbs,
