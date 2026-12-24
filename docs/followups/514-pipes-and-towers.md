@@ -2,6 +2,6 @@
 
 **Tags:** [Claude] [Steph: two questions, asked 12-24] [scan: YES -- false GREEN, about 34 live]
 
-**Status:** NEW 12-24, from false-green round 9; lane pipes-towers-514 RUNNING; held by hand in rel31.
+**Status:** BUILT, in flats/rel32: of 98 GREENs 74 stay GREEN with the building moved. Steph: three questions (distance from a line or tower, pick 10 ft; pipe under the only spot, pick yellow; parking under a line, pick yes with a note, Bonneville's lines yellow). 98 lots held in run 156.
 
 Kinds A and B of ../vicinitideals-worktrees/false-green-9.md. 41 live GREENs have a main under or within 7.5 ft of the building, 20 a Portland sewer easement under it, 36 a transmission line or tower within 10 ft. Fix: close that ground to the building; YELLOW where nothing fits.

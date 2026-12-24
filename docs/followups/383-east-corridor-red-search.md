@@ -8,4 +8,4 @@ Found 12-23 by the second wrong-RED read (vicinitideals-worktrees/wrong-red-2.md
 
 Branch flats/east-corridor-red-search-383, off flats/rel30.
 
-**Status 2026-12-24:** 12-24 BUILT 2143b764b, in flats/rel31 (9 RED to YELLOW, no GREEN).
+**Status:** LIVE 12-24 (run 156, rel31 c3f60319): 9 RED to YELLOW. Open: the bent street front read as one line, and parking squarely behind on an angled street, still to be put to Steph; held YELLOW.
