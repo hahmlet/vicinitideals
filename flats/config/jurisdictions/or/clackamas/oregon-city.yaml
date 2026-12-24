@@ -1979,6 +1979,13 @@ code:
     end: "16.16"
     extraction: plain
     spaced: true
+  # Section B, p. 25: "Under no circumstances shall a building or structure,
+  # tree or fence, be placed over a sanitary sewer main or within a sewer
+  # easement", 15 ft wide at least, 20 ft past 15 inches (FOLLOWUPS 514,
+  # flats/config/utility_ground.yaml).
+  - id: "sewer-standards"
+    url: https://www.orcity.org/DocumentCenter/View/3225
+    title: "Sanitary Sewer Design Standards (Resolution 21-02)"
   - id: "17.zoning"
     url: https://api.municode.com/PublicationPdfDownload/1377
     title: "Title 17 - Zoning"

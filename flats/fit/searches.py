@@ -299,14 +299,16 @@ class Searches:
             self._hose.popitem(last=False)
         return got
 
-    def fitter(self, geom: Any, angles: Iterable[float], ground: Any, *, res: float = GRID_FT) -> Fitter:
+    def fitter(
+        self, geom: Any, angles: Iterable[float], ground: Any, *, res: float = GRID_FT, building_off: Any = None
+    ) -> Fitter:
         """The :class:`Fitter` on this envelope, ground, set of angles and
-        size of cell."""
+        size of cell, with the ground closed to the building alone."""
         angles = tuple(angles)
-        key = (_exact(geom), angles, _exact(ground), res)
+        key = (_exact(geom), angles, _exact(ground), res, _exact(building_off))
         got = self._held.pop(key, None)
         if got is None:
-            fitter = Fitter(geom, angles, res=res, ground=ground)
+            fitter = Fitter(geom, angles, res=res, ground=ground, building_off=building_off)
             got = fitter, sum(grid.cells.x.nbytes for grid in fitter.grids)
         self._held[key] = got
         size = sum(held for _fitter, held in self._held.values())
