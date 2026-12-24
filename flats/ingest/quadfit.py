@@ -290,6 +290,7 @@ from flats.ingest import (
     stream_setback,
     strip_lines,
     washington_streams,
+    widened_street,
 )
 from flats.ingest.finished_forms import APARTMENT, LAND_DIVISION, TOWNHOMES, works_as
 from flats.ingest.finished_forms import finished as forms_finished
@@ -2271,6 +2272,11 @@ class QuadfitLot:
     #: :func:`foundation_checked` takes at a plan that went RED after one was
     #: passed over (:mod:`flats.ingest.hose_yard`, FOLLOWUPS 329).
     hose_full_width: bool = True
+    #: Whether a plan the hose misses is read once more with the truck on the
+    #: street as the lot's strip will widen it. Set only on the second screen
+    #: of a lot RED on the hose alone (:mod:`flats.ingest.widened_street`,
+    #: FOLLOWUPS 380); what passes on it is held YELLOW.
+    street_widened: bool = False
     #: Whether the search for flatter ground (:func:`flats.ingest.flatter.
     #: flatter_checked`) may stand a plan elsewhere. Off on the second look
     #: :func:`foundation_checked` takes at a plan it moved that is not GREEN
@@ -11312,16 +11318,27 @@ def screen_lot(
 
     A lot RED after everything with a neighbour's driveway taken off it is
     asked whether sharing that driveway is all it wants, and is then YELLOW
-    (:func:`flats.ingest.shared_drive.checked`)."""
+    (:func:`flats.ingest.shared_drive.checked`).
+
+    And one RED on the fire hose alone, on a street its strip will widen, is
+    asked whether the hose reaches from the widened street, and is then YELLOW
+    (:func:`flats.ingest.widened_street.checked`)."""
     def finished(some: Sequence[Design], here: QuadfitLot = lot) -> list[Screened]:
         return _finished(
             here, some, rules=rules, policy=policy, relief=relief, step_deg=step_deg,
             roads=roads, terrain=terrain,
         )
 
-    return shared_drive.checked(
-        lot, designs, townhouse_end_checked(designs, finished(designs), again=finished),
-        again=lambda here, design: next(iter(finished([design], here)), None),
+    def one(here: QuadfitLot, design: Design) -> Screened | None:
+        return next(iter(finished([design], here)), None)
+
+    return widened_street.checked(
+        lot,
+        shared_drive.checked(
+            lot, designs, townhouse_end_checked(designs, finished(designs), again=finished), again=one,
+        ),
+        moved=lambda s: _widened_strips(lot, s.rules),
+        again=one,
     )
 
 
@@ -17561,6 +17578,7 @@ def fire_checked(
     # The hose measured from the curb itself (FOLLOWUPS 29): only to flag a
     # red the stricter reading alone makes.
     from_curb = fire.point_offset(*roads, reading="curb") if roads is not None else None
+    plain = offset
     if circle.circles:
         tree, geoms, _, walks = roads
         offset = circle.round(offset, tree, geoms, walks)
@@ -17841,9 +17859,17 @@ def fire_checked(
         )
         if turned is not s:
             out = screened(turned, again)
-    return yard.marked(
-        _wide_road_read(freed(out), lot, roads, state, streets, limit, offset, policy=policy, relief=relief)
-    )
+    out = _wide_road_read(freed(out), lot, roads, state, streets, limit, offset, policy=policy, relief=relief)
+    moved = _widened_strips(lot, s.rules) if lot.street_widened and roads is not None else ()
+    if moved:
+        # The truck on the street the lot's strip will widen (FOLLOWUPS 380):
+        # held YELLOW with FIRE-WIDENED-STREET, never GREEN.
+        start = widened_street.offset(offset, plain, moved, roads[0], roads[1], roads[3] if len(roads) > 3 else None)
+        ft = widened_street.route_ft(out, limit, measure, start)
+        if ft is not None:
+            facts = dataclasses.replace(out.facts, fire_route_widened_ft=ft)
+            out = _rescreened(out, facts, policy=policy, relief=relief)
+    return yard.marked(out)
 
 
 #: How far from a public street line the road it faces may run for the
@@ -17875,6 +17901,15 @@ FIRE_SAME_ROAD_FT = 10.0
 #: five: one ray down a cross street is not a second carriageway).
 FIRE_RAY_SAMPLES = (0.1, 0.3, 0.5, 0.7, 0.9)
 FIRE_RAY_MIN_HIT = 3
+
+
+def _widened_strips(lot: QuadfitLot, rules: ZoneResolution) -> tuple[Any, ...]:
+    """How far each of the lot's streets moves in when it is widened
+    (:func:`flats.ingest.widened_street.strips`); empty where the envelope
+    takes no strip (:func:`dedicated_sqft`)."""
+    if lot.edges is None or lot.edges.tier is Tier.landlocked:
+        return ()
+    return widened_street.strips(dedicated(lot.edges, rules, lot.zone), rules)
 
 
 def _public_street_lines(lot: QuadfitLot) -> list[tuple[float, float, float, float]]:
@@ -19466,6 +19501,7 @@ def _hose_reaches(
         fire_route_freed_ft=None,
         fire_route_row_ft=None,
         fire_route_wide_ft=None,
+        fire_route_widened_ft=None,
         fire_wide_gap_ft=None,
         fire_on_state_road=False,
         fire_road_unclear=False,

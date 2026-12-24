@@ -11838,3 +11838,37 @@
     - flats/ingest/busier_street.py
     - flats/ingest/quadfit.py
     - flats/ingest/drive_elsewhere.py
+
+- id: 2026-12-23-fire-truck-on-the-widened-street
+  kind: ruling
+  date: 2026-12-23
+  scope: {}
+  question: >-
+    Where a code makes a lot give up a strip to widen its street, the building
+    stands behind the new line, but the fire hose was still measured from the
+    truck on today's narrow street. A lot can be RED on nothing else. Where
+    does the truck stand?
+  ruling: >-
+    COORDINATOR CALL 2026-12-23, not a Steph ruling; Steph may overrule. On
+    today's street, for any answer of GREEN: the street is not widened yet.
+    Where the hose is too short from today's street and long enough from the
+    widened one, the lot is YELLOW, never GREEN and no longer RED. The widened
+    street is today's with its curb moved in by the strip, no more: no
+    sidewalk, planting or curb width is assumed, and the hose never starts past
+    today's lot line. It is asked only where the street's half width is
+    measured, the road is public and the truck can stand on it today; the long
+    dead end and the narrow street stay held as they were
+    (2026-12-05-fire-dead-end-held, 2026-12-07-fire-dead-end-held-again). A
+    code that keeps one distance off every street alike (West Linn CDC 38.030
+    C, or/clackamas/west-linn/38.yards.txt#L27) widens no street and is not
+    asked.
+  effect: >-
+    Flag FIRE-WIDENED-STREET. Asked after the whole screen, of a lot RED on the
+    hose alone, so no GREEN or YELLOW lot can move. Codes that write the strip
+    as an added yard (Sherwood, King City, Milwaukie, Tigard) are read the same
+    way as those that take the land, as the lot's area already is.
+  source: coordinator call 2026-12-23 (lane truck-on-widened-street-380, FOLLOWUPS 380)
+  encoded_in:
+    - flats/ingest/widened_street.py
+    - flats/ingest/quadfit.py
+    - flats/score/screen.py
