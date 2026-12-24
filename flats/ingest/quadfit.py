@@ -16458,21 +16458,92 @@ FRONT_MAX_PLACES = 40
 FRONT_MAX_PLACED_ACRES = 2.0
 
 
-def _facade_far(building: Any, lines: Any) -> float:
-    """How far from ``lines`` the far end of the building's wall facing
-    them stands: the wall whose middle is nearest them, at its farther
-    corner. A wall square to the street stands at one distance."""
-    from shapely.geometry import Point
+def _facade_reach(
+    building: Any, segs: Any, share: float, turn: float, others: Any = None
+) -> tuple[float, float]:
+    """How far from the street ``segs`` the building stands along its walls
+    facing it, at the worst of those walls and at the best: the distance
+    ``share`` of the wall's length is within.
 
-    pts = list(building.exterior.coords)[:-1]
-    best: tuple[float, float] | None = None
-    for i, a in enumerate(pts):
-        c = pts[(i + 1) % len(pts)]
-        mid = Point((a[0] + c[0]) / 2, (a[1] + c[1]) / 2).distance(lines)
-        far = max(Point(a).distance(lines), Point(c).distance(lines))
-        if best is None or mid < best[0]:
-            best = (mid, far)
-    return 0.0 if best is None else best[1]
+    A wall faces the street where it is at 45 degrees or less from any of its
+    lot lines, on that line's side (Portland 33.910, "All the wall planes of
+    a structure as seen from one side or view that are at an angle of 45
+    degrees or less from a street lot line",
+    or/multnomah/portland/33.910/33.910.030.txt#L970; FOLLOWUPS 374). On a
+    building turned from a straight street that is one wall, whichever end of
+    the building stands nearest, and the two are one distance. At 45 degrees
+    just, or on a street that bends, it is two: the code counts their length
+    together, or asks it of each street a bend makes, and either answer lies
+    between the two, so only a building within on both is surely within. Each
+    wall is measured to the lines it faces, all of them together: a wall that
+    runs past the end of one is not read as far from the street, nor one round
+    a bend as near the leg it does not look at.
+
+    A jog in the street's line, less than :data:`FRONT_MAX_STUB_FT` of it, is
+    a step in one frontage and shows the building's end to no street: a wall
+    facing no more than that is read only where no wall faces more.
+    ``segs`` are the street's lines as :func:`flats.ingest.front_max_place.
+    _off` reads them; ``turn`` is 1 where the lot's boundary runs
+    counter-clockwise, -1 where it runs the other way. ``others``: the lot's
+    other street lines, where ``segs`` are only the corner cut off one of them
+    (:func:`_corner_cut`): the walls facing those are the ones read, each to
+    all the lines it faces."""
+    import numpy as np
+
+    def along(lines: Any) -> tuple[Any, Any, Any]:
+        run = lines[:, 2:4] - lines[:, 0:2]
+        size = np.hypot(run[:, 0], run[:, 1])
+        return lines[size > 0.0], run[size > 0.0] * turn / size[size > 0.0, None], size[size > 0.0]
+
+    pts = np.array(building.exterior.coords)[:, :2]
+    round_ = 1.0 if building.exterior.is_ccw else -1.0
+    faces = math.cos(math.radians(all_holds.FACING_DEG + all_holds.FACING_TOL_DEG))
+    every, every_run, _ = along(segs if others is None else np.vstack([segs, others]))
+    _, run, size = along(segs if others is None else others)
+    reach = []
+    for a, c in zip(pts[:-1], pts[1:], strict=True):
+        way = (c - a) * round_
+        length = float(np.hypot(*way))
+        faced = float(size[run @ way >= faces * length].sum()) if length > 0.0 else 0.0
+        if faced <= 0.0:
+            continue
+        at = np.linspace(0.0, 1.0, 2 * math.ceil(length) + 1)
+        off = front_max_place._off(
+            a[0] + at * (c[0] - a[0]), a[1] + at * (c[1] - a[1]), every[every_run @ way >= faces * length]
+        )
+        reach.append((faced >= FRONT_MAX_STUB_FT, float(np.quantile(off, share))))
+    kept = [r for faced, r in reach if faced] or [r for _, r in reach]
+    return (max(kept), min(kept)) if kept else (math.inf, 0.0)
+
+
+def _corner_cut(chain: Sequence[Edge], chains: Sequence[Sequence[Edge]]) -> bool:
+    """Whether ``chain``, a street line whose street has no name read, runs
+    aslant from one of the lot's other streets to another, or, shorter than
+    :data:`FRONT_MAX_LEG_FT`, off the end of one: the corner cut off, and no
+    street of its own. A line near square to both the streets it joins is the
+    end of the block, a street nobody named, however short of one it reads."""
+    ends = [((e.x1, e.y1), (e.x2, e.y2)) for e in chain]
+    loose = [p for pair in ends for p in pair if sum(math.dist(p, x) < 0.5 for two in ends for x in two) == 1]
+    if len(loose) != 2:
+        return False
+    met: list[list[tuple[int, float]]] = []
+    way = math.degrees(math.atan2(loose[1][1] - loose[0][1], loose[1][0] - loose[0][0]))
+    for p in loose:
+        met.append([])
+        for i, c in enumerate(chains):
+            for e in c if c is not chain else ():
+                if min(math.dist(p, (e.x1, e.y1)), math.dist(p, (e.x2, e.y2))) < 0.5:
+                    off = abs(way - math.degrees(math.atan2(e.y2 - e.y1, e.x2 - e.x1))) % 180.0
+                    met[-1].append((i, min(off, 180.0 - off)))
+    if not (met[0] or met[1]):
+        return False
+    if sum(e.length_ft for e in chain) < FRONT_MAX_LEG_FT:
+        return True
+    return (
+        all(met)
+        and len({i for end in met for i, _ in end}) > 1
+        and all(min(off for _, off in end) <= FRONT_MAX_CUT_DEG for end in met)
+    )
 
 
 def front_max_streets(
@@ -16486,10 +16557,14 @@ def front_max_streets(
     gave up there (:func:`dedicated`): the yards were cut from the line the
     lot keeps once the strip is given, so the maximum is measured from it
     too. Only an envelope FLATS cut gave a strip up; on quadfit's own the
-    line is the lot's. A sidewalk easement the lot may carry
+    line is the lot's. The far figure is the one the walls facing the street
+    (:func:`_facade_reach`) put the code's share of their length within, and,
+    where which of two walls is asked decides it, the nearer reading is the
+    lenient one's. A sidewalk easement the lot may carry
     (:attr:`QuadfitLot.sidewalk_easement_ft`) is the lenient reading's
     alone: nothing says the maximum is measured from it."""
-    from shapely.geometry import LineString, MultiLineString, Polygon
+    import numpy as np
+    from shapely.geometry import LineString, Polygon
 
     drawing = s.drawing or {}
     ring = drawing.get("building")
@@ -16506,6 +16581,10 @@ def front_max_streets(
         return None
     building = Polygon(ring)
     slack = float(lot.sidewalk_easement_ft or 0.0)
+    pct = s.rules.get("setback_front_max_facade_pct")
+    stated = isinstance(pct, (int, float)) and not isinstance(pct, bool) and pct > 0
+    share = float(pct) / 100.0 if stated else 1.0
+    turn = 1.0 if sum(e.x1 * e.y2 - e.x2 * e.y1 for e in edges.edges) >= 0.0 else -1.0
     named_lot = any(e.street_name is not None for chain in chains for e in chain)
     # Quadfit's envelope kept a front yard the code exempts (Washington County
     # TO:R24-40, TO:R40-80, note E's "None"): the building stands behind a line
@@ -16518,22 +16597,26 @@ def front_max_streets(
     def strip(e: Edge) -> float:
         return e.dedication_ft if cut else 0.0
 
+    def lines_of(edges: Sequence[Edge]) -> Any:
+        return np.array([(e.x1, e.y1, e.x2, e.y2, strip(e)) for e in edges], float)
+
     out = []
     for chain in chains:
         near = min(
             building.distance(LineString([(e.x1, e.y1), (e.x2, e.y2)])) - strip(e) for e in chain
         )
-        lines = MultiLineString([[(e.x1, e.y1), (e.x2, e.y2)] for e in chain])
-        far = _facade_far(building, lines) - min(strip(e) for e in chain)
         front = any(e.cls is EdgeClass.front for e in chain)
-        far = max(far, near)
         # A stub of a street, or a line within reach of one on a lot whose
         # other streets read a name and this no centreline runs beside: a miss
         # on it is a question, never a failure.
         stub = len(chains) > 1 and sum(e.length_ft for e in chain) < FRONT_MAX_STUB_FT
         unread = named_lot and all(e.street_name is None for e in chain)
         question = stub or unread or yard_unasked
-        out.append((front, round(near, 2), round(far, 2), round(max(far, slack) if question else slack, 2)))
+        others = lines_of([e for c in chains if c is not chain for e in c]) if unread and _corner_cut(chain, chains) else None
+        worst, best = (max(x, near) for x in _facade_reach(building, lines_of(chain), share, turn, others))
+        far = near + (worst - near) / share
+        lenient = slack + (worst - best if stated else 0.0)
+        out.append((front, round(near, 2), round(far, 2), round(max(far, lenient) if question else lenient, 2)))
     return tuple(out)
 
 
@@ -16541,6 +16624,10 @@ def front_max_streets(
 #: meets another, is the corner's chord and not a stretch of the street.
 #: Shorter than this with no name read, it is passed over by the name test too.
 FRONT_MAX_LEG_FT = 30.0
+#: A line joining two streets is the corner cut off them where it lies this
+#: near the way each runs, degrees; past it, square to one, it is a side of the
+#: block (:func:`_corner_cut`).
+FRONT_MAX_CUT_DEG = 75.0
 #: Two long legs of unread name turning this far apart are taken as two streets:
 #: unread is the conservative answer, and only the name makes a bend of a turn.
 FRONT_MAX_TURN_DEG = 30.0
@@ -17176,9 +17263,13 @@ def _front_max_flush(
     cut = s.envelope.source == "flats"
     chains = _front_max_chains(dedicated(edges, s.rules, s.lot.zone) if cut else edges)
     owed = _front_max_owed_rows(s, measured)
+    # Where the code states a share of the wall, the slide brings that much of
+    # it in, not one corner (FOLLOWUPS 374).
+    pct = s.rules.get("setback_front_max_facade_pct")
+    share = float(pct) / 100.0 if isinstance(pct, (int, float)) and not isinstance(pct, bool) else 0.0
     over, chain = max(
         (
-            (row[1] - float(cap), c)
+            (row[1] + share * (row[2] - row[1]) - float(cap), c)
             for i, (row, c) in enumerate(zip(measured, chains, strict=True))
             if i in owed
         ),
@@ -17374,12 +17465,18 @@ def front_max_placed(
     fails nothing and only asks something more. Where no place's steps read
     clear, one whose steps are only a question is taken, and the lot stays
     held on them. Where every place tried failed a check outright the miss is
-    proven and stays a fail."""
+    proven and stays a fail.
+
+    A plan the maximum only asks of, or misses by no more than the fit's
+    tolerance, is searched too where nothing else holds it
+    (:func:`_front_max_asks_alone`, FOLLOWUPS 374), and moved only to a place
+    whose steps read clear; else it stays as it was, and nothing is proven."""
     if fitter is None or s.facts is None or not s.drawing or s.fit is None:
         return s
     if (s.facts.lot_sqft or 0.0) > FRONT_MAX_PLACED_ACRES * 43_560 or not front_max_place.settled(s.rules, s.facts):
         return s
-    if not _front_max_failed(s):
+    failed = _front_max_failed(s)
+    if not failed and not _front_max_asks_alone(s):
         return s
     if {c.check for r in (s.screening, s.signed) for c in r.binds} - {FRONT_MAX, "fire_access_ft"}:
         return s
@@ -17434,7 +17531,7 @@ def front_max_placed(
         return dataclasses.replace(there, front_moved=True)
 
     held: Screened | None = None
-    for keep in (clear, open_steps):
+    for keep in (clear, open_steps) if failed else (clear,):
         if keep is open_steps and not tried.stood:
             break
         for lines, near_ft in owed.each(float(cap)):
@@ -17455,9 +17552,11 @@ def front_max_placed(
                     else:
                         tried.stood += 1
                         held = held or x
-        if held is not None:
+        if held is not None and failed:
             # Nothing failed there; what it asks that ``s`` does not holds it.
             return at_street(held)
+    if not failed:
+        return s
     if tried.proven:
         return dataclasses.replace(s, front_max_proven=True)
     return s if tried.stood or not tried.failed else dataclasses.replace(s, front_max_failed=tried.failed)
@@ -17578,6 +17677,23 @@ def _front_max_searched(
 def _front_max_failed(s: Screened) -> bool:
     """Whether ``s`` fails the maximum front setback under either reading."""
     return any(c.check == FRONT_MAX for r in (s.screening, s.signed) for c in r.binds)
+
+
+def _front_max_asks_alone(s: Screened) -> bool:
+    """Whether the maximum front setback, asked or missed inside the fit's
+    tolerance and not failed, is all that holds ``s`` out of GREEN."""
+    reg, at = flag_plan.registry(), flag_plan.colour_rules().yellow_at_severity
+    # The answer as signed: the other also holds every zone nobody has signed.
+    holds = [f for f in s.signed.flags if flag_plan.severity_of(f, reg) >= at]
+    return (
+        bool(holds)
+        and not any(r.binds or r.colour is flag_plan.Colour.red for r in (s.screening, s.signed))
+        and all(
+            f.code == "MEASURE-FRONT-MAX-STREET"
+            or (f.code == "MEASURE-TOLERANCE" and f.key.endswith(flag_plan.SEP + FRONT_MAX))
+            for f in holds
+        )
+    )
 
 
 def _no_worse_but_front(base: Screened, cand: Screened, *, question: bool = False) -> bool:
