@@ -8,7 +8,8 @@ reading, which sets the lot's colour, is GREEN. Seen on Beaverton 1S114BD01900 (
 1 of 257 lots tried. It errs cautious.
 
 **Where.** `flats/ingest/all_holds.py` and `flats/ingest/quadfit.py`: the test that a found plan is no worse than the first.
-The change that brought it in is not traced; it came with rel30, not with 373's commits.
+The gate's blind spot came with the 318 search; 373's driveway check is what set it off on this lot. BUILT 62537b393
+(flats/steps-moved-gate-390), 966-lot trial queued.
 
 **Do.** Find the change, count the lots it holds, then let the gate pass over that hold only when it stands on the
 unsigned reading alone. Nothing the signed reading asks may be passed over.
