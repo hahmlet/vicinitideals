@@ -44,6 +44,9 @@ SEAM_FT = 0.3
 #: The least a drive drawn square runs square, both its edges, before its turn:
 #: a tire's length and more on the lot past the line. No code prints one.
 SQUARE_FT = 3.0
+#: Its width is read across it this far in from the line, feet, and may fall
+#: short by the rounding of a ring: a side lot line may not cut it narrower.
+ACROSS_FT, NARROW_FT = (1.0, SQUARE_FT), 0.2
 #: Where along the drive the turn is tried, feet apart.
 STEP_FT = 2.0
 #: Longer than any drive, feet.
@@ -179,8 +182,20 @@ def squared(
         if inside or drive.intersection(building).area > OFF_SQFT:
             continue
         drive = max(shapely.get_parts(drive.intersection(ground)), key=lambda p: p.area, default=None)
-        if drive is not None and drive.geom_type == "Polygon":
+        if drive is not None and drive.geom_type == "Polygon" and _wide_at_the_street(drive, at, (nx, ny), wide):
             yield drive
+
+
+def _wide_at_the_street(drive: Any, at: Mouth, out: tuple[float, float], wide: float) -> bool:
+    """Whether ``drive`` is ``wide`` across where it comes in at ``at``, the
+    street lying ``out`` from the lot."""
+    (nx, ny), far = out, 2 * wide
+    for back in ACROSS_FT:
+        x, y = at.x - nx * back, at.y - ny * back
+        across = LineString(((x - ny * far, y + nx * far), (x + ny * far, y - nx * far)))
+        if across.intersection(drive).length < wide - NARROW_FT:
+            return False
+    return True
 
 
 def away(deg: float, at: Mouth, parking: Any) -> tuple[float, float]:

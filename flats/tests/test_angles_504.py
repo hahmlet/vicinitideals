@@ -83,6 +83,18 @@ def test_no_square_drive_where_there_is_no_room_to_turn() -> None:
     assert list(drive_square.squared(run, near[1], near[0], LAND, [(-50.0, 0.0, 250.0, 60.0)], 12.0)) == []
 
 
+@pytest.mark.parametrize("cut", [1.0, 1.6, 4.0])
+def test_a_drive_a_side_lot_line_would_narrow_is_not_drawn(cut) -> None:
+    b, parked, run = _stood(25.0)
+    x0, _, x1, _ = next(drive_square.squared(run, parked, b, LAND, [STREET], 12.0)).intersection(
+        shapely.box(-50, 0, 250, 3)
+    ).bounds
+    for cut_lot in (shapely.box(x0 + cut, 0, 400, 400), shapely.box(-400, 0, x1 - cut, 400)):
+        for way in drive_square.squared(run, parked, b, LAND.intersection(cut_lot), [STREET], 12.0):
+            across = way.intersection(shapely.LineString(((-400, 1), (400, 1))))
+            assert across.length == pytest.approx(12.0, abs=0.21)
+
+
 def _end_court(deg: float, wide: float = 20.0, back: float = 60.0):
     """A court with its end ``back`` feet off the street, turned ``deg``, the
     building beside it and a drive ``wide`` across out of its end."""
