@@ -40,6 +40,7 @@ Routes: /flats, /flats/plans, /flats/plans/{design}, /flats/review/{layer},
 from __future__ import annotations
 
 import json
+import logging
 import math
 import re
 from datetime import date, datetime, timezone
@@ -148,6 +149,8 @@ from flats.rules.resolver import RuleSet
 from flats.rules.resource_overlays import AREAS as RESOURCE_PERMITS
 from flats.score import flags as flag_plan
 from flats.score.paper import paper_fit
+
+logger = logging.getLogger(__name__)
 
 router = APIRouter(include_in_schema=False)
 
@@ -4701,6 +4704,7 @@ async def flats_lots(
         "refresh": await _refresh(session),
         "counts": {"verdict": {}, "if_signed": {}, "lots": 0},
         "lots": [],
+        "list_state": "read",
         "zones": [],
         "pages": 0,
     }
@@ -4783,10 +4787,19 @@ async def flats_lots(
             )
             await _tag_rows(session, ctx["lots"], chosen.snapshot_id, church_read=church_read)
     except DBAPIError as exc:
-        if not _timed_out(exc):
-            raise
-        ctx["too_slow"] = True
-    ctx["zones"] = await _zones_in(session, jurisdiction, chosen.snapshot_id)
+        # A list that was not read is never shown as an empty one, and half an
+        # answer (counts, no rows) is not shown at all (FOLLOWUPS 511).
+        ctx["list_state"] = "failed"
+        ctx["too_slow"] = _timed_out(exc)
+        ctx.update(counts={"verdict": {}, "if_signed": {}, "lots": 0}, lots=[], shown=0, pages=0)
+        if not ctx["too_slow"]:
+            logger.exception("the Lots list could not be read (run %s)", chosen.id)
+    try:
+        async with session.begin_nested():
+            ctx["zones"] = await _zones_in(session, jurisdiction, chosen.snapshot_id)
+    except DBAPIError:
+        # The zone box falls back to free text; the list above still stands.
+        logger.exception("the zone choices could not be read (run %s)", chosen.id)
     return templates.TemplateResponse(request, "flats_lots.html", ctx)
 
 
@@ -5265,6 +5278,8 @@ async def flats_lot(
             "refresh": refresh,
             "counts": {"verdict": {}, "if_signed": {}, "lots": 0},
             "lots": [],
+            # Only the one lot was looked for; the list itself was never read.
+            "list_state": "not_asked",
             "zones": [],
             "pages": 0,
             "missing": f"{county} {tlid}",
