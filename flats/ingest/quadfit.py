@@ -11896,7 +11896,7 @@ def _spot_holds_clear(s: Screened, lot: QuadfitLot, *, policy: SlackPolicy, reli
         one = lot.searches.one
         if not place_read.read(
             s, lot, "front max clear", lambda: _front_max_clear(_front_max_screened(s, policy=policy, relief=relief)),
-            one(s.facts), one(s.config), s.fit, place_read.Itself(policy), place_read.Itself(relief),
+            one(s.facts), one(s.config), s.fit, s.fit.side_yard_stated_fit, place_read.Itself(policy), place_read.Itself(relief),
             door_limit(s.rules, s.design), drawn_door_limit(s.rules, s.design),
         ):
             return False
