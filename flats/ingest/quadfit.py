@@ -6309,8 +6309,9 @@ class Screened:
     #: (:mod:`flats.ingest.hose_yard`). A plan that ends RED is then read again
     #: with that placement allowed, held YELLOW for its court.
     hose_passed_over: bool = False
-    #: The searches that stood this plan elsewhere than it was first drawn (for
-    #: flatter ground, the maximum front setback, the fire hose).
+    #: The searches that stood this plan, or another :func:`foundation_checked`
+    #: compared it with, elsewhere than it was first drawn (for flatter ground,
+    #: the maximum front setback, the fire hose).
     #: Where the finished answer is not GREEN the lot is screened once more with
     #: them off (:func:`flats.ingest.moved_plan.settled`).
     moved_by: frozenset[str] = frozenset()
@@ -14795,6 +14796,7 @@ def foundation_checked(
 
     slid: list[bool] = []
     doors: list[bool] = []
+    moves: set[str] = set()
 
     def answered(design: Design, s: Screened, lot: QuadfitLot = lot) -> Screened:
         used: list[bool] = []
@@ -14889,6 +14891,7 @@ def foundation_checked(
 
         slid.extend(True for x in (s, *stood.values()) if getattr(x, "slid", False))
         doors.extend(True for x in stood.values() if getattr(x, "door_moved", False))
+        moves.update(*(getattr(x, "moved_by", ()) for x in (s, *stood.values())))
         answer = passed(answer, rows, street)
         if spare is not None and _colour_rank(answer) < _GREEN_RANK:
             kept = passed(*spare)
@@ -14902,6 +14905,7 @@ def foundation_checked(
     for design, s in zip(designs, got):
         slid.clear()
         doors.clear()
+        moves.clear()
         answer = answered(design, s)
         if (getattr(s, "strip_moved", False) or slid) and _colour_rank(answer) < _GREEN_RANK:
             # The plan stood elsewhere for its planted strip and not GREEN
@@ -14980,6 +14984,10 @@ def foundation_checked(
             answer = held_plan.beside(answer, other)
         if getattr(s, "drive_held", False) and not answer.drive_held:
             answer = dataclasses.replace(answer, drive_held=True)
+        # A search that moved any plan compared here changed what the answer was
+        # chosen from (1N2E19AA  -11200; FOLLOWUPS 370).
+        if not moves <= answer.moved_by:
+            answer = dataclasses.replace(answer, moved_by=answer.moved_by | moves)
         out.append(answer)
     return out
 

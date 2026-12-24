@@ -9,6 +9,7 @@ import pytest
 from flats.ingest import foundation_cap as fc
 from flats.ingest import moved_plan, quadfit
 from flats.score.flags import Colour
+from flats.tests.test_door_spot import _first_plan_loop
 from flats.tests.test_each_reading_302 import _red, green  # noqa: F401 -- the fixture
 from flats.tests.test_passing_plan import _held
 
@@ -141,6 +142,17 @@ def test_a_plan_the_search_took_off_a_measured_miss_is_not_marked(green) -> None
 
     assert got(missed, check) == frozenset()
     assert got(missed, "another_check") == got(missed, None) == got(s, check) == {moved_plan.HOSE}
+
+
+def test_an_unmoved_answer_carries_the_searches_that_moved_a_plan_it_was_compared_with(green, monkeypatch) -> None:  # noqa: F811
+    """1N2E19AA  -11200: the answer kept stands where it was first drawn, but a
+    placement tried beside it had been moved, and with that search off the lot
+    is GREEN."""
+    held = _held(green, fc.NEAR_FLAG)
+    out, _ = _first_plan_loop(monkeypatch, _by(held, EACH[1]), held, stood=_by(held, EACH[0]))
+    assert out.moved_by == EACH[0] | EACH[1]
+    out, _ = _first_plan_loop(monkeypatch, held, held, stood=held)
+    assert out is held
 
 
 @pytest.mark.parametrize("off", [*EACH, frozenset()])
