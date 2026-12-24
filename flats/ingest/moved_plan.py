@@ -32,7 +32,6 @@ import dataclasses
 from collections.abc import Callable, Iterable, Sequence
 from typing import Any
 
-from flats.fit.searches import Searches
 from flats.ingest import held_plan
 
 FLATTER = "flatter-search"
@@ -74,7 +73,7 @@ def without(lot: Any, searches: frozenset[str]) -> Any:
     is allowed is counted there, so a lot read once already was cut short where
     the same lot read alone finds its plan (1N2E19AA  -11200)."""
     def off(one: Any) -> Any:
-        return dataclasses.replace(one, searches_off=one.searches_off | searches, searches=Searches())
+        return dataclasses.replace(one, searches_off=one.searches_off | searches, searches=one.searches.afresh())
 
     return dataclasses.replace(off(lot), second=lot.second and off(lot.second))
 
@@ -95,7 +94,7 @@ def settled(lot: Any, designs: Sequence[Any], screen: Callable[[Any, Sequence[An
     second = lot.second and dataclasses.replace(lot.second, moved_log=log)
     for s in screen(dataclasses.replace(lot, second=second, moved_log=log), designs):
         movers = s.moved_by | {search for key, search in log if key == s.design.key}
-        if movers and held_plan.rank(s) < held_plan.GREEN:
+        if movers and held_plan.rank(s) < held_plan.GREEN and not lot.searches.spent:
             (first,) = screen(without(lot, movers), [s.design])
             s = held_plan.better_of(s, first)
         out.append(s)

@@ -509,7 +509,7 @@ def replaced(
                 continue
             s, lot = ranked
         for way, off, named in search.ways(s, fronts(s)):
-            if search.spent(lot):
+            if lot.searches.spent or search.spent(lot):
                 break
             how = dataclasses.replace(by, front=off == "front", court=off == "court")
 

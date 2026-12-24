@@ -40,6 +40,14 @@ of street. :attr:`Searches.swept` counts that work, in windows times street
 points, and :attr:`Searches.sought` the part of it asked for by a search that
 stops at its share (:data:`flats.ingest.all_holds.SWEPT_MAX`). It counts work and not seconds, so a
 lot is cut at the same place every time.
+
+And one lot is dear however its searches are held: big ones ask for thousands
+of listings (32E05D 01204, over two hours on release 31). :class:`Work` counts
+every listing and drawing made for a lot, over all the times it is screened,
+the same way, and past :data:`WORK_MAX` (:attr:`Searches.spent`) the searches
+that would stand a plan somewhere better look no more (FOLLOWUPS 526). The
+plan drawn by then is read by every check as always; the lot only misses what
+was still to be tried.
 """
 
 from __future__ import annotations
@@ -74,6 +82,15 @@ KEPT_ANSWERS = 12_000
 #: Fit`: two that share these are drawn alike.
 DRAWN_OF_FIT = ("across_ft", "angle_deg", "orientation", "court_across_ft")
 
+#: What a listing costs beside its cells, and a window drawn, in cells of
+#: ground read. Measured on release 31's slowest lots: some 1.8 million a
+#: second.
+LISTING_WORK = 60_000
+WINDOW_WORK = 10_000
+#: How much of it one lot may have before nothing more is looked for: some ten
+#: minutes. Fifteen of release 31's 58,847 lots took longer.
+WORK_MAX = 1.1e9
+
 T = TypeVar("T")
 #: Outlines of a searched ground kept.
 KEPT_OUTLINES = 32
@@ -100,12 +117,23 @@ class Itself:
         return id(self.it)
 
 
+class Work:
+    """The work done for one lot, shared by all the :class:`Searches` it is
+    screened with."""
+
+    __slots__ = ("done",)
+
+    def __init__(self) -> None:
+        self.done = 0
+
+
 class Searches:
     """One lot's searches, by exactly what each was built on."""
 
-    __slots__ = ("_answers", "_drawn", "_grounds", "_cell", "_held", "_hose", "_last_outline", "_ones", "_outlines", "_told", "sought", "swept")
+    __slots__ = ("_answers", "_drawn", "_grounds", "_cell", "_held", "_hose", "_last_outline", "_ones", "_outlines", "_told", "sought", "swept", "work")
 
-    def __init__(self) -> None:
+    def __init__(self, work: Work | None = None) -> None:
+        self.work = work or Work()
         self._held: OrderedDict[tuple[Any, ...], tuple[Fitter, int]] = OrderedDict()
         self._grounds: OrderedDict[tuple[Any, ...], Any] = OrderedDict()
         # By the search itself, and gone with it.
@@ -126,6 +154,16 @@ class Searches:
         self.swept = 0
         #: How much of it a search that stops when it has had its share asked for.
         self.sought = 0
+
+    @property
+    def spent(self) -> bool:
+        """Whether the lot has had all the work it may (:data:`WORK_MAX`)."""
+        return self.work.done >= WORK_MAX
+
+    def afresh(self) -> Searches:
+        """Nothing held, for another screen of the same lot: its work goes on
+        being counted."""
+        return Searches(self.work)
 
     def __reduce__(self) -> tuple[type[Searches], tuple[()]]:
         """A copy of a lot starts with nothing held, and works out the same."""
@@ -190,6 +228,7 @@ class Searches:
         )
 
         def ask() -> dict[str, Any] | None:
+            self.work.done += WINDOW_WORK
             got = draw(fitter, fit, where=where, **asked)
             return None if got is None else got.to_json()
 
@@ -256,6 +295,7 @@ class Searches:
                 listed: list[Any] | None = None if listing is None else []
                 work: list[int] = []
                 more = {"swept_work": work} if asked.get("across_sweep") else {}
+                self.work.done += LISTING_WORK + sum(g.rows * g.cols for g in _grids_at(fitter, fit.angle_deg))
                 got = draw(fitter, fit, listing=listed, **asked, **more), tuple(listed or ()), sum(work)
             made[same] = got
             if len(made) > KEPT_DRAWINGS:

@@ -47,7 +47,6 @@ import shapely
 
 from flats.designs.model import StairRoom
 from flats.fit.rectangle import Orientation, only_orientation
-from flats.fit.searches import Searches
 from flats.geom.edges import bearing_delta
 from flats.ingest import foundation_cap as fc
 from flats.ingest import held_plan
@@ -103,8 +102,8 @@ def _front(plan: Mapping[str, Any], s: Any, others: Callable[[Any], Sequence[flo
 def _afresh(lot: Any) -> Any:
     """``lot`` with no search held from the screen before: what one is allowed
     is counted there (:func:`flats.ingest.moved_plan.without`)."""
-    second = lot.second and dataclasses.replace(lot.second, searches=Searches())
-    return dataclasses.replace(lot, second=second, searches=Searches())
+    second = lot.second and dataclasses.replace(lot.second, searches=lot.second.searches.afresh())
+    return dataclasses.replace(lot, second=second, searches=lot.searches.afresh())
 
 
 def _noted(s: Any, plan: Mapping[str, Any], near: float, first: Any) -> Any:

@@ -10807,7 +10807,7 @@ def _stood_nearby(
     if not (drawing.get("fits") and not drawing.get("tight") and drawing.get("lane")):
         return None
     street = _street_lines(lot)
-    if not _lane_in_from_street(s) or not street:
+    if not _lane_in_from_street(s) or not street or s.lot.searches.spent:
         return None
     # Looking further, no further from the street than the code's maximum.
     cap = flatter._max_front_ft(s, street) if wide else None
@@ -21853,6 +21853,8 @@ def _work_chunk(rows: list[dict[str, Any]]) -> list[dict[str, Any]]:
         foundation_cap.forget()
         lot = lot_from_row(row, _WORKER["rules"].layers, _WORKER["corridors"])
         lot = with_steep(lot, _WORKER.get("terrain"))
+        if lot.second is not None:
+            lot.second.searches.work = lot.searches.work  # one lot's, however many ways it is read
         run = functools.partial(
             screen_lot,
             rules=_WORKER["rules"],
@@ -21875,6 +21877,9 @@ def _work_chunk(rows: list[dict[str, Any]]) -> list[dict[str, Any]]:
         for s in known_plan.screened(
             lot, _WORKER["designs"], strips, known_plan.of_row(row), fronts=_fronts_on_offer, fronting=_front_taken,
         ):
+            if lot.searches.spent and s.foundation is not None:
+                # Cut short where it was (FOLLOWUPS 526): the row says so.
+                s = dataclasses.replace(s, foundation={**s.foundation, "searches_spent": True})
             out.append(row_for(s))
     return out
 
