@@ -8022,6 +8022,11 @@ zone_rulings:
 # 2026-09-29): s4 reads a line within 50 ft of a private road as a street line.
 private_drives:
   street: true
+  # Not for the doors where a public street also touches the lot (FOLLOWUPS
+  # 386): the entrance rule these zones take is Portland's 33.110.230, whose
+  # B.3 applies the standards "to the site frontage on the public street"
+  # (or/multnomah/_unincorporated/33.110.txt#L773-L775).
+  doors: false
   quote: "or/multnomah/_unincorporated/39.2000.definitions.txt#L1085-L1086"
   says: "any public or"
   cite: "MCC 39.2000 (Road; Street; Accessway; Lot (Corner); Lot Line (Front))"
