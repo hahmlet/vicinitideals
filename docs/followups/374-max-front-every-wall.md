@@ -1,3 +1,0 @@
-# 374. The maximum front setback check reads only the wall nearest the street
-
-On a building turned 17 to 45 degrees the nearest wall is the short end, while the 80 ft door wall also faces the street and may stand mostly past the maximum. On rel28b 22 GREENs look wrong on it, about 18 clearly (list: one-hold-357.handoff.md, outside git, "For the coordinator"). Lane 357's all_holds.walls_near reads every street-facing wall: reuse it in front_max_streets. Check each city's own words for which walls count (Portland: a street-facing facade is within 45 degrees). Search another spot or turn before letting a GREEN fall. Found by lane 357 (12-23).
