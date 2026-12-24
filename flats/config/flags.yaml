@@ -659,7 +659,7 @@ types:
     approved_on: null
     raised_from: [SIGHT_CORNER_UNSETTLED]
   SIGHT-DRIVEWAY:
-    description: "The drawn building stands inside the clear-vision area the city keeps where the drive meets the street, at least with the curb at the lot line; moving the drive or the curb's real place may clear it (FOLLOWUPS 161)"
+    description: "The drawn building stands inside the clear-vision area the city keeps where the drive meets the street, with the curb where it is drawn or its road's recorded width leaves it, else at the lot line; moving the drive or the curb's real place may clear it (FOLLOWUPS 161, 373)"
     kind: categorical
     risk: possible
     severity: 5
@@ -673,6 +673,21 @@ types:
     approved_by: null
     approved_on: null
     raised_from: [SIGHT_DRIVEWAY]
+  SIGHT-DRIVEWAY-UNREAD:
+    description: "A drive is drawn, but the line it comes in from is on no street, alley or private road the maps hold, so the clear-vision area at its mouth was not measured (FOLLOWUPS 373)"
+    kind: categorical
+    risk: possible
+    severity: 5
+    absorbs: null
+    resolution: per_lot_review
+    scope: per_lot
+    key: [lot, design]
+    path: "Find the street line the drive meets, draw the driveway clear-vision area there and check the building stands outside it"
+    priority: next
+    status: pending
+    approved_by: null
+    approved_on: null
+    raised_from: [SIGHT_DRIVEWAY_UNREAD]
   SIGHT-DRIVEWAY-ENGINEER:
     description: "The drawn building stands where the clear-vision area at the drive's mouth might reach; the city engineer sets that area's size case by case (Hillsboro DCS 230.5.1(A), the design of new streets and driveways), so it was drawn at its largest plausible size. Steph 2026-12-13: GREEN with this flag, as for the corner area"
     kind: categorical
@@ -709,6 +724,24 @@ types:
     approved_by: null
     approved_on: null
     raised_from: [SIGHT_DRIVEWAY_NOTE]
+  SIGHT-CURB-RECORDED:
+    description: "Curb placed from the county's recorded road width; confirm on site. No curb is mapped here: the clear-vision area at the drive's mouth misses the building with the pavement at half its recorded width plus 5 ft off the centreline, and would reach it with the curb at the lot line; a note, the colour unchanged (coordinator call 2026-12-23)"
+    kind: categorical
+    risk: unlikely
+    # A note only (rulings.yaml
+    # 2026-12-23-recorded-pavement-sight-coordinator-call): below the yellow
+    # line.
+    severity: 1
+    absorbs: null
+    resolution: per_lot_review
+    scope: per_lot
+    key: [lot, design]
+    path: "On site or on an aerial photo: measure from the lot line to the pavement at the drive and check the building stands outside the clear-vision area"
+    priority: later
+    status: pending
+    approved_by: null
+    approved_on: null
+    raised_from: [SIGHT_CURB_RECORDED]
   SIGHT-CORNER-ALLEY:
     description: "The building stands where the city's clear-vision area at a street-and-alley corner may reach; where the alley's paving runs is not mapped (FOLLOWUPS 161)"
     kind: categorical
@@ -1412,7 +1445,7 @@ types:
     approved_on: null
     raised_from: [CLOSER_LOOK_ENTRANCE_SIDE]
   ENTRANCE-STREET:
-    description: "The front doors must face the street the code names (the address street, the busiest street or a mapped access street), and this lot has more than one street"
+    description: "The front doors must face the street the code names (the address street, the busiest street, the transit street or a mapped access street), and this lot has more than one street"
     kind: categorical
     risk: possible
     severity: 6
@@ -1420,7 +1453,7 @@ types:
     resolution: per_lot_review
     scope: per_lot
     key: [lot, design]
-    path: "Check which street the code names for this lot (its address, foot traffic or the access-street map) and that the building faces it (FOLLOWUPS 153)"
+    path: "Check which street the code names for this lot (its address, foot traffic, the city's transit street map or the access-street map) and that the building faces it (FOLLOWUPS 153)"
     priority: later
     status: pending
     approved_by: null
@@ -1927,6 +1960,21 @@ types:
     approved_by: null
     approved_on: null
     raised_from: [CLOSER_LOOK_COURT_END]
+  ACCESS-COURT-MOUTH:
+    description: "The parking court is reached straight off a street by a driveway narrower than its aisle, the court is no longer than its row of stalls, and at no place the driveway can meet it, widened as the yard and the code allow, was a car found to get in and out of every stall in four moves (FOLLOWUPS 385)"
+    kind: categorical
+    risk: possible
+    severity: 4
+    absorbs: null
+    resolution: measurement
+    scope: per_lot
+    key: [lot]
+    path: "Have the turn into the stall nearest the street drawn on the site plan; a wider driveway the city agrees to, a deeper aisle or a longer court may answer it"
+    priority: next
+    status: pending
+    approved_by: null
+    approved_on: null
+    raised_from: [CLOSER_LOOK_COURT_MOUTH]
   ACCESS-DRIVE-NO-STREET:
     description: "No drive as wide as the plan's lane runs from the drawn parking court or lane to a street, alley or private road line over the lot, clear of the building: neither the lane run on straight nor any route the lot leaves reaches one (a flag lot's pole narrower than the drive, a lane boxed in a corner by a skewed side line), so the parking as drawn has no way in (drive-to-side-line, 2026-12-06). No longer raised since Steph 2026-12-07 (rulings.yaml 2026-12-07-no-drive-as-placed-red): the miss is the failing check DRIVE_NO_STREET, RED"
     kind: categorical
@@ -5357,6 +5405,22 @@ types:
     approved_by: null
     approved_on: null
     raised_from: [CEMETERY_ON_LOT]
+  # FOLLOWUPS 389: raised by flats.ingest.assign on a measured lot that is not RED.
+  LOT-MAY-BE-COMMON-LAND:
+    description: "The county's roll values the lot at $0 although its block is not newly built, or the state values it instead of the county: it may be a neighbourhood's common land or a utility's site, which nobody sells"
+    kind: categorical
+    risk: possible
+    severity: 8
+    absorbs: null
+    resolution: per_lot_review
+    scope: per_lot
+    key: [lot]
+    path: "A person reads the owner of record and the aerial: common land and substations are named RED, a private lot is named settled (flats/config/roll_red.yaml; rulings.yaml 2026-12-23-zero-value-old-block-yellow)"
+    priority: later
+    status: pending
+    approved_by: null
+    approved_on: null
+    raised_from: [MAY_BE_COMMON_LAND]
   LOT-NOT-MEASURED:
     description: "The lot passed every gate but the measuring pipeline dropped it before a fit"
     kind: categorical

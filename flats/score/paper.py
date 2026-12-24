@@ -537,6 +537,14 @@ def entrance_street_named(rules: "ZoneResolution", design: Design) -> bool:
     )
 
 
+def entrance_street_transit(rules: "ZoneResolution", design: Design) -> bool:
+    """Whether the zone makes the doors of ``design`` face the lot's transit
+    street of the highest class where it has more than one street
+    (``entrance_faces_street: required_transit``, PCC 33.120.231.B.3;
+    :mod:`flats.ingest.door_transit` reads which street that is)."""
+    return design.door_face is not None and rules.get("entrance_faces_street") == "required_transit"
+
+
 def turns_on_the_street(rules: "ZoneResolution", design: Design) -> bool:
     """Whether a fit of ``design`` here is right or wrong by the way it stands
     to the street: the building must keep its long side to it
@@ -2384,6 +2392,7 @@ def paper_fit(design: Design, rules: "ZoneResolution") -> PaperFit:
                 "row_to_centerline_every_street_width_by_class (right-of-way to centre line; the paper fit has no street lines)",
                 "row_to_centerline_county_facility_width_ft (right-of-way to centre line; the paper fit has no street lines)",
                 "row_to_centerline_every_street_widened_ft (right-of-way to centre line; the paper fit has no street lines)",
+                "row_to_centerline_every_street_widened_curb_ft (right-of-way to centre line; the paper fit has no street lines)",
                 "row_to_centerline_class_by (right-of-way to centre line; the paper fit has no street lines)",
                 "row_to_centerline_stated_as_width (right-of-way to centre line; the paper fit has no street lines)",
                 "row_to_centerline_by_designation (right-of-way to centre line; the paper fit has no street lines)",

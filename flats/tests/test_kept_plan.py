@@ -616,3 +616,42 @@ def test_a_lot_red_on_its_steps_alone_stays_red(green, monkeypatch, undrawn, gap
     first = dataclasses.replace(green, gap_undrawn=undrawn)
     out, asked = _red_after_the_steps(monkeypatch, green, first, gap=gap)
     assert asked == looks and out.signed.colour.value == "red"
+
+
+def _townhomes_short(monkeypatch, green, one, *, colour="yellow"):  # noqa: F811
+    """``foundation_checked`` on four townhouses their steps turn RED, kept over
+    ``one``, the pod on its one lot: the answer, and how it was read again."""
+    from flats.designs.model import Plat
+
+    asked = []
+    red = held_on_its_own(green, Triage.red, "", "")
+    row = dataclasses.replace(
+        green, design=q.townhouse(green.design),
+        forms={"kept": "townhomes", "apartment": {"colour": colour}, "townhomes": {"colour": "green"}},
+    )
+    monkeypatch.setattr(q, "_driveway_measured", lambda *a, **k: None)
+    monkeypatch.setattr(q, "_screen_lot_plain", lambda *a, **k: asked.append(q._BOTH_FORMS.get()) or [one])
+    monkeypatch.setattr(q, "_foundation_one", lambda lot, design, s, **kw: red if s is row else s)
+    monkeypatch.setattr(q.passing_plan, "passing_spot", lambda x, **kw: x)
+    (out,) = q.foundation_checked(green.lot, [green.design], [row], rules=None, policy=None, relief=None,
+                                  step_deg=30.0, roads=None, terrain=object())
+    assert q._BOTH_FORMS.get() is True
+    return out, asked
+
+
+def test_townhouses_with_no_room_for_steps_leave_the_pod_on_one_lot(green, monkeypatch) -> None:  # noqa: F811
+    """32E08AC13100 (Oregon City): the pod on one lot, YELLOW, lost to four
+    townhouses read GREEN before their steps, and RED after them."""
+    out, asked = _townhomes_short(monkeypatch, green, _yellow(green))
+    assert asked == [False] and out.signed.colour.value == "red"
+    (shown,) = q.spared([out])
+    assert shown.signed.colour.value == "yellow" and shown.forms["kept"] == "apartment"
+    assert shown.forms["townhomes"]["colour"] == "red"
+
+
+def test_a_pod_measured_to_miss_is_not_read_again(green, monkeypatch) -> None:  # noqa: F811
+    out, asked = _townhomes_short(monkeypatch, green, _yellow(green), colour="red")
+    assert asked == [] and out.spare is None
+    red = held_on_its_own(green, Triage.red, "", "")
+    out, asked = _townhomes_short(monkeypatch, green, red)
+    assert asked == [False] and out.spare is None and out.signed.colour.value == "red"

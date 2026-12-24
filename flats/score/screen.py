@@ -107,6 +107,7 @@ from flats.score.paper import (
     endwise_turned_only,
     endwise_yard_ft,
     entrance_street_named,
+    entrance_street_transit,
     entrance_unsettled,
     faces_the_street,
     home_lot_standard,
@@ -491,6 +492,11 @@ CLOSER_LOOK_DRIVE_TOUCH = "CLOSER_LOOK_DRIVE_TOUCH"
 #: (:func:`flats.ingest.quadfit.court_end_checked`, FOLLOWUPS 4(e)(iii)):
 #: the court as drawn has no way in. Never GREEN on it.
 CLOSER_LOOK_COURT_END = "CLOSER_LOOK_COURT_END"
+#: A court reached straight off the side street by a drive narrower than its
+#: aisle, and no place the drive can meet it was found from which a car gets
+#: in and out of every stall (:func:`flats.ingest.quadfit.court_mouth_checked`,
+#: FOLLOWUPS 385). Never GREEN on it.
+CLOSER_LOOK_COURT_MOUTH = "CLOSER_LOOK_COURT_MOUTH"
 #: No drive as wide as the plan's runs from the drawn parking to a street
 #: line (a street, an alley or a private road a car may come in from) over
 #: the lot, clear of the building: neither the lane run on straight nor any
@@ -989,10 +995,19 @@ SIGHT_CORNER_UNSETTLED = "SIGHT_CORNER_UNSETTLED"
 #: lot line. The drive's place is not searched, so never RED: YELLOW with a
 #: flag.
 SIGHT_DRIVEWAY = "SIGHT_DRIVEWAY"
+#: A drive is drawn, and the line it comes in from is on no street, alley or
+#: private road the maps hold, so the clear-vision area at its mouth was not
+#: measured (FOLLOWUPS 373). YELLOW with a flag.
+SIGHT_DRIVEWAY_UNREAD = "SIGHT_DRIVEWAY_UNREAD"
 #: Portland's driveway clear zone (PBOT TRN-10.40) reaches the drawn
 #: building: a note only, the colour unchanged (rulings.yaml
 #: 2026-11-09-portland-driveway-clear-zone-note).
 SIGHT_DRIVEWAY_NOTE = "SIGHT_DRIVEWAY_NOTE"
+#: The drive's clear-vision area misses the building only with the curb where
+#: the road's recorded pavement width leaves it, no curb being mapped: a note
+#: only, the colour unchanged (:attr:`LotFacts.sight_curb_recorded`;
+#: rulings.yaml 2026-12-23-recorded-pavement-sight-coordinator-call).
+SIGHT_CURB_RECORDED = "SIGHT_CURB_RECORDED"
 #: The building stands clear of every street corner's clear-vision area but
 #: where a street meets an alley, and this city's area reaches alley corners
 #: (Hillsboro 12.50.260 B.1.a.ii, Oregon City 10.32.040: "street" includes
@@ -1032,8 +1047,10 @@ SIGHT_RULINGS = {
     SIGHT_CORNER_UNSETTLED: "2026-11-09-sight-triangle-corner-check",
     SIGHT_CORNER_ENGINEER: "2026-11-14-oregon-city-engineer-sight-area-green",
     SIGHT_DRIVEWAY: "2026-11-09-curb-position-middle-way",
+    SIGHT_DRIVEWAY_UNREAD: "2026-11-09-curb-position-middle-way",
     SIGHT_DRIVEWAY_ENGINEER: "2026-12-13-hillsboro-driveway-engineer-sight-green",
     SIGHT_DRIVEWAY_NOTE: "2026-11-09-portland-driveway-clear-zone-note",
+    SIGHT_CURB_RECORDED: "2026-12-23-recorded-pavement-sight-coordinator-call",
 }
 #: The drawn court stands closer to the line opposite the front than the rear
 #: yard the code keeps parking out of (:attr:`LotFacts.rear_court_short`).
@@ -1870,6 +1887,12 @@ class LotFacts:
     #: (:data:`ENTRANCE_STREET`). False where nothing measured the lot; the
     #: bridge sets it True where the fact went unobserved.
     through_lot: bool = False
+    #: Where the code makes the doors face the lot's transit street
+    #: (``entrance_faces_street: required_transit``): True where the lot has
+    #: one street or the city's map settles which one that is, and the doors
+    #: are held to it; False where it does not; None where nothing read it
+    #: (:func:`flats.ingest.door_transit.held_to_transit`).
+    entrance_street_read: bool | None = None
     #: The bearings of the lot's front lot lines, degrees mod 180, the ones
     #: the fit's angles are read against (:func:`flats.score.paper.door_turned`,
     #: FOLLOWUPS 153). Empty where nothing measured the lot, which leaves a
@@ -2407,7 +2430,14 @@ class LotFacts:
     #: (:data:`SIGHT_DRIVEWAY`), or, where the city's zone is a note only,
     #: :attr:`sight_driveway_note` (:data:`SIGHT_DRIVEWAY_NOTE`).
     sight_driveway_doubt: bool = False
+    #: A drive is drawn and its mouth is on no street line known, so its
+    #: clear-vision area was not measured (:data:`SIGHT_DRIVEWAY_UNREAD`).
+    sight_driveway_unread: bool = False
     sight_driveway_note: bool = False
+    #: The drive's clear-vision area misses the building on the road's recorded
+    #: pavement width, and would reach it with the curb at the lot line
+    #: (:data:`SIGHT_CURB_RECORDED`): noted, never held.
+    sight_curb_recorded: bool = False
     #: The drive's clear-vision area, one the city engineer sizes case by
     #: case (an ``engineer_set`` driveway rule), reaches the drawn building:
     #: flagged on a GREEN, never held (:data:`SIGHT_DRIVEWAY_ENGINEER`).
@@ -3871,6 +3901,21 @@ def _checks(
         fit.fits
         and entrance_street_named(rules, design)
         and (lot.corner or lot.through_lot or not lot.street_bearings)
+    ):
+        unmeasured.add(ENTRANCE_STREET)
+    # The same where the code names the transit street of the highest class
+    # (FOLLOWUPS 386): held where the city's map does not settle which one
+    # that is, or nothing read it on a lot that may have several streets.
+    if (
+        fit.fits
+        and entrance_street_transit(rules, design)
+        and lot.entrance_street_read is not True
+        and (
+            lot.entrance_street_read is False
+            or lot.corner
+            or lot.through_lot
+            or not lot.street_bearings
+        )
     ):
         unmeasured.add(ENTRANCE_STREET)
     # Which way the street runs (FOLLOWUPS 164): where the code turns on how
@@ -5835,6 +5880,8 @@ def screen(
         closer = (*closer, lot.sight_corner_doubt)
     if lot.sight_driveway_doubt:
         closer = (*closer, SIGHT_DRIVEWAY)
+    if lot.sight_driveway_unread:
+        closer = (*closer, SIGHT_DRIVEWAY_UNREAD)
     if lot.sight_corner_parking:
         closer = (*closer, SIGHT_CORNER_PARKING)
 
@@ -5986,7 +6033,7 @@ def _front_max(
 
     Each street the code may hold the building to (:func:`front_max_owed`)
     is read two ways. Strictly: the facade's reach -- the nearest point,
-    plus the share of the wall facing that street the code asks to stand
+    plus the share of the walls facing that street the code asks to stand
     within the maximum (``setback_front_max_facade_pct``; absent, the whole
     wall) -- from the street line less its right-of-way strip. Leniently:
     the nearest point, plus only the share the code states (absent, none),
@@ -7387,6 +7434,8 @@ def _account(
         )
     if lot.sight_driveway_doubt:
         flag("SIGHT-DRIVEWAY", SIGHT_DRIVEWAY, source=lot.sight_cite or SIGHT_RULINGS[SIGHT_DRIVEWAY])
+    if lot.sight_driveway_unread:
+        flag("SIGHT-DRIVEWAY-UNREAD", SIGHT_DRIVEWAY_UNREAD, source=SIGHT_RULINGS[SIGHT_DRIVEWAY_UNREAD])
     if lot.sight_driveway_engineer:
         # Below the yellow line (Steph 2026-12-13): a flag, not a hold.
         flag(
@@ -7395,6 +7444,8 @@ def _account(
         )
     if lot.sight_driveway_note:
         flag("SIGHT-DRIVEWAY-NOTE", SIGHT_DRIVEWAY_NOTE, source=SIGHT_RULINGS[SIGHT_DRIVEWAY_NOTE])
+    if lot.sight_curb_recorded:
+        flag("SIGHT-CURB-RECORDED", SIGHT_CURB_RECORDED, source=SIGHT_RULINGS[SIGHT_CURB_RECORDED])
     if lot.sight_corner_parking:
         flag(
             "SIGHT-CORNER-PARKING", SIGHT_CORNER_PARKING,
@@ -7816,7 +7867,9 @@ __all__ = [
     "SIGHT_CORNER_CURB",
     "SIGHT_CORNER_UNSETTLED",
     "SIGHT_DRIVEWAY",
+    "SIGHT_DRIVEWAY_UNREAD",
     "SIGHT_DRIVEWAY_NOTE",
+    "SIGHT_CURB_RECORDED",
     "SIGHT_DRIVEWAY_ENGINEER",
     "SIGHT_CORNER_ALLEY",
     "SIGHT_CORNER_PARKING",
@@ -7860,6 +7913,7 @@ __all__ = [
     "DEDICATION_JOG_READ",
     "CLOSER_LOOK_DRIVE_TOUCH",
     "CLOSER_LOOK_COURT_END",
+    "CLOSER_LOOK_COURT_MOUTH",
     "CLOSER_LOOK_DRIVE_NO_STREET",
     "CLOSER_LOOK_DRIVE_UNDRAWN",
     "CLOSER_LOOK_L_COURT_UNDRAWN",

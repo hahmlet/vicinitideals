@@ -38,7 +38,7 @@ from pathlib import Path
 from typing import Any
 
 from flats.geom import cemetery as cem
-from flats.ingest.lot_map import HOLD_COLUMNS
+from flats.ingest.holds import held as hold_rows
 
 ROOT = Path(__file__).resolve().parents[2]
 LAYER = "cemeteries.parquet"
@@ -285,59 +285,17 @@ def split(
     return ruled, {k[1]: r for k, r in readings.items() if k not in whole}
 
 
-def hold(row: Mapping[str, Any], reading: cem.Reading, said_source: Callable[[str], str] = str) -> dict[str, Any]:
-    """An assign ``row`` that is not RED, held YELLOW on ``reading``: the
-    reason and flag are added, and nothing else on it changes."""
-    from flats.score import cites
-    from flats.score import flags as flag_plan
-
-    name = f" ({reading.name})" if reading.name else ""
-    flag = flag_plan.make(
-        FLAG,
-        CEMETERY_ON_LOT,
-        {"lot": str(row["TLID"]).rstrip()},
-        source=f"{reading.said}{name}, per {said_source(reading.source)}",
-    )
-    flag_plan.validate([flag])
-    flags = json.loads(row.get("flags") or "[]") + json.loads(flag_plan.dumps(cites.cited([flag])))
-
-    def and_reason(said: Any) -> str:
-        return ",".join([*(r for r in str(said or "").split(",") if r), CEMETERY_ON_LOT])
-
-    def not_green(said: Any) -> Any:
-        return "unknown" if said == "green" else said
-
-    return {
-        **row,
-        "colour": flag_plan.Colour.yellow.value,
-        "triage": not_green(row.get("triage")),
-        "if_signed": not_green(row.get("if_signed")),
-        "reasons": and_reason(row.get("reasons")),
-        "if_signed_reasons": and_reason(row.get("if_signed_reasons")),
-        "flags": json.dumps(flags, separators=(",", ":")),
-    }
-
-
 def held(
     frame: Any, holds: Mapping[str, cem.Reading], said_source: Callable[[str], str] = str
 ) -> tuple[Any, list[str]]:
     """The assign ``frame`` with every row of a held lot that is not RED held
-    (:func:`hold`), and those lots."""
-    at: dict[Any, dict[str, Any]] = {}
-    lots: set[str] = set()
-    ours = frame["TLID"].map(lambda t: str(t).rstrip() in holds) if len(frame) else []
-    for i in frame.index[ours] if len(frame) else ():
-        if frame.at[i, "colour"] == "red":
-            continue
-        tlid = str(frame.at[i, "TLID"]).rstrip()
-        at[i] = hold({c: frame.at[i, c] for c in HOLD_COLUMNS}, holds[tlid], said_source)
-        lots.add(tlid)
-    if at:
-        frame = frame.copy()
-        for c in HOLD_COLUMNS[1:]:
-            frame[c] = frame[c].astype(object)
-            frame.loc[list(at), c] = [r[c] for r in at.values()]
-    return frame, sorted(lots)
+    YELLOW (:mod:`flats.ingest.holds`), and those lots."""
+
+    def words(reading: cem.Reading) -> str:
+        name = f" ({reading.name})" if reading.name else ""
+        return f"{reading.said}{name}, per {said_source(reading.source)}"
+
+    return hold_rows(frame, {t: words(r) for t, r in holds.items()}, FLAG, CEMETERY_ON_LOT)
 
 
 def main(argv: Sequence[str] | None = None) -> int:

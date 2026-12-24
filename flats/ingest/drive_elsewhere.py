@@ -1,5 +1,5 @@
 """A plan whose drive stands where the driveway spacing clears wins over one
-held on the drive it draws (FOLLOWUPS 318, 355).
+held on the drive it draws (FOLLOWUPS 318, 355, 373).
 
 :func:`flats.ingest.quadfit.drive_street_checked` holds one whose drawing
 shows no drive from the street to its parking (FOLLOWUPS 355), and
@@ -10,6 +10,10 @@ the building and court stand where the first drawing put them, nearest the
 street, whichever flank the lane fell on. Steph 2026-11-03 (rulings.yaml
 ``2026-11-03-green-plan-beats-yellow-preferred``): "If any layout passes every
 check, show green with that layout."
+
+:func:`flats.ingest.quadfit.sight_driveway_checked` holds one whose building
+stands in the clear-vision area at its drive's mouth (FOLLOWUPS 373), which a
+few feet along or back from the street may clear.
 
 So where the finished answer is YELLOW on those checks alone, or on it and the
 readings that change with the building's spot (:func:`may_clear`), the lot is
@@ -87,6 +91,10 @@ DRIVE_FLAG = "ACCESS-DRIVEWAY-SPACING-UNREAD"
 #: What :func:`flats.ingest.quadfit.drive_street_checked` holds one on whose
 #: drawing shows no way in from a street (FOLLOWUPS 355).
 UNDRAWN_FLAG = "ACCESS-DRIVE-UNDRAWN"
+#: What :func:`flats.ingest.quadfit.sight_driveway_checked` holds one on whose
+#: building stands in the clear-vision area at its drive's mouth, or whose
+#: mouth is on no street line known (FOLLOWUPS 373).
+SIGHT_HELD = frozenset({"SIGHT-DRIVEWAY", "SIGHT_DRIVEWAY", "SIGHT-DRIVEWAY-UNREAD", "SIGHT_DRIVEWAY_UNREAD"})
 #: The last pair is a drive onto a state highway
 #: (:func:`flats.ingest.state_highway.hold`, FOLLOWUPS 343).
 DRIVE_HELD = frozenset(
@@ -101,7 +109,7 @@ DRIVE_HELD = frozenset(
         busier_street.FLAG,
         busier_street.DRIVE_BUSIER_STREET,
     }
-)
+) | SIGHT_HELD
 #: Whole screens tried at most, the first (the plan stood elsewhere) included.
 WAYS_MAX = 4
 #: Placements whose doors are read, at most, in one search.
@@ -131,6 +139,15 @@ class DriveTry:
     #: Whether a plan's drive has to be routed on a lot, its drawing showing
     #: no way in (:func:`flats.ingest.quadfit.drive_needs_route`).
     routed: Callable[[Any, Any], bool] | None = None
+    #: Whether a plan's building stands in the clear-vision area at its
+    #: drive's mouth on a lot, where that holds it YELLOW
+    #: (:func:`flats.ingest.quadfit.drive_sight_holds`).
+    sight: Callable[[Any, Any], bool] | None = None
+    #: The plan at the spot nearest the one drawn that a test takes, given the
+    #: plan, the lot, the fitter, the terrain and the test; one that still
+    #: passes everything, though a note comes with it
+    #: (:func:`flats.ingest.quadfit._stood_nearby`). None: not looked for.
+    near: Callable[[Any, Any, Any, Any, Callable[[Any, dict[str, Any]], bool]], Any | None] | None = None
     #: The drive charged as a lane off the named front (:func:`fronted`).
     front: bool = False
     #: The court opened straight on the quieter front (:func:`court_on_front`).
@@ -281,10 +298,13 @@ def stands(s: Any, lot: Any, by: DriveTry) -> bool:
     straight to a street does not stand: the check would route it another over
     the lot, one the drawing does not show and nothing charged for
     (1S2E19BA  -16600: a lane past the lot's corner at one end of the
-    building, GREEN on a drive round the other)."""
+    building, GREEN on a drive round the other). Nor does one whose building
+    stands in the clear-vision area at its mouth (FOLLOWUPS 373)."""
     if by.routed is not None and by.routed(s, lot):
         return False
-    return not by.missed(s, lot, street_lets(s, by))
+    if by.missed(s, lot, street_lets(s, by)):
+        return False
+    return by.sight is None or not by.sight(s, lot)
 
 
 def keeping(keep: Callable[[Any, dict[str, Any]], bool], s: Any, lot: Any) -> Callable[[Any, dict[str, Any]], bool]:
@@ -361,7 +381,11 @@ def may_clear(s: Any) -> bool:
     (2S105BA01001)."""
     if not s.drawing or any(fc._red(x) or x.binds for x in (s.screening, s.signed)):
         return False
-    on = _colouring(s.signed)
+    # A fact flag kept only for another reading's drive is that drive's hold.
+    bound = getattr(s, "drive_bound", frozenset())
+    on = _colouring(s.signed) - bound
+    if bound and not on:
+        return True
     if not getattr(s, "drive_held", False) and not DRIVE_HELD & on:
         return False
     return bool(on) and on <= DRIVE_HELD | passing_plan.SPOT_HELD
@@ -618,6 +642,13 @@ def spot_checked(
         other = mirrored(s, fitter)
         if other is not None:
             moved = stood(lambda at, drawn: clear_of_side(s, lot, drawn), other)
+    if moved is None and by.near is not None and by.sight is not None and by.sight(s, lot):
+        # A building in the clear-vision area is often only a foot or two into
+        # it. The listings above take no spot that raises a note the first did
+        # not (a hose route a foot past 150 ft, GREEN all the same), and look
+        # at a few spots nearest the street; the nearest one that still passes
+        # is taken here (FOLLOWUPS 373).
+        moved = by.near(s, lot, fitter, terrain, keeping(lambda at, drawn: True, s, lot))
     return s if moved is None else moved
 
 
