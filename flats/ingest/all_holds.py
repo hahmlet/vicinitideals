@@ -84,7 +84,7 @@ import math
 from collections.abc import Callable, Sequence
 from typing import Any
 
-from flats.geom import lot_line_buffer, others_way, plan_clearances
+from flats.geom import busy_fronts, lot_line_buffer, others_way, plan_clearances
 from flats.geom.edges import EdgeClass
 from flats.ingest import (
     busier_street, court_spot, door_spot, drive_elsewhere, passing_plan, place_read, side_drive, turned,
@@ -120,6 +120,7 @@ SPOT_FLAGS = drive_elsewhere.DRIVE_HELD | passing_plan.SPOT_HELD | {
     plan_clearances.ALLEY_FLAG,
     plan_clearances.WALKWAY_FLAG,
     others_way.HOLD,
+    busy_fronts.DRIVE_FLAG,
     "MEASURE-WALL-OPENINGS",
     "MEASURE-DRIVE-GRADE",
     "ACCESS-DRIVEWAY-LOT-LINE",
@@ -129,7 +130,10 @@ SPOT_FLAGS = drive_elsewhere.DRIVE_HELD | passing_plan.SPOT_HELD | {
 #: Those of them no other search answers, or not every way (module docstring):
 #: one is searched here alone.
 UNSEARCHED = frozenset(
-    {COURT_END, COURT_MOUTH, lot_line_buffer.FLAG, others_way.HOLD, plan_clearances.ALLEY_FLAG, plan_clearances.WALKWAY_FLAG}
+    {
+        COURT_END, COURT_MOUTH, lot_line_buffer.FLAG, others_way.HOLD, busy_fronts.DRIVE_FLAG,
+        plan_clearances.ALLEY_FLAG, plan_clearances.WALKWAY_FLAG,
+    }
 )
 #: Those searched here though the only hold: the above, and those whose own
 #: search leaves the building's way round, the street named the front and the

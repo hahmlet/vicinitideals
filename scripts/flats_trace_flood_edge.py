@@ -20,7 +20,8 @@ How (all choices lean toward more of the lot being in the flood area):
   two nearest FEMA BFE lines within 2,000 ft (NFHL layer 16, fetched live,
   NAVD88 feet) -- the upper of the lines either side of it -- else, where FEMA
   gives none (Zone A, AO), the ground at the boundary itself;
-* ground is the USGS 1 m lidar DEMs given (first wins), taken to a 2 m grid
+* ground is the 1 m lidar DEMs given (first wins: USGS's, then the state's,
+  ``scripts/flats_fetch_state_dem.py``), taken to a 2 m grid
   by the LOWEST of each 2 x 2 block; where none covers a cell, the 10 m DEM,
   bilinear, with a wider tolerance; a cell no DEM covers is taken as low;
 * the extension runs outward from the mapped line, as 24.50.050 says: a
@@ -56,6 +57,7 @@ import argparse
 import glob
 import json
 import math
+import re
 import sys
 import time
 from datetime import date
@@ -86,7 +88,11 @@ def log(*a: object) -> None:
 
 
 def fetch_bfe_lines(bbox_ll: tuple[float, float, float, float], cache: Path) -> list[dict]:
-    """FEMA's BFE lines over the box, as GeoJSON features in EPSG:2913."""
+    """FEMA's BFE lines over the box, as GeoJSON features on the lots' grid.
+
+    Asked for in EPSG:2269: asked for 2913, FEMA's server adds a datum step
+    that puts them 4 ft off the lots (``overlay_fema_flood`` in pipeline.yaml).
+    """
     if cache.exists():
         return json.loads(cache.read_text())["features"]
     feats: list[dict] = []
@@ -95,7 +101,7 @@ def fetch_bfe_lines(bbox_ll: tuple[float, float, float, float], cache: Path) -> 
         q = {
             "geometry": ",".join(map(str, bbox_ll)), "geometryType": "esriGeometryEnvelope", "inSR": 4326,
             "spatialRel": "esriSpatialRelIntersects", "outFields": "ELEV,LEN_UNIT,V_DATUM,DFIRM_ID",
-            "outSR": 2913, "f": "geojson", "resultOffset": off, "resultRecordCount": 1000,
+            "outSR": 2269, "f": "geojson", "resultOffset": off, "resultRecordCount": 1000,
         }
         j = httpx.get(NFHL_BFE, params=q, timeout=120).json()
         got = j.get("features", [])
@@ -108,12 +114,19 @@ def fetch_bfe_lines(bbox_ll: tuple[float, float, float, float], cache: Path) -> 
     return feats
 
 
+def survey(tile: str) -> str:
+    """The survey a tile is named for: ``USGS_1M_10_x53y503_OR_PortlandMetro_B24.tif`` -> ``USGS OR_PortlandMetro_B24``."""
+    name = Path(tile).stem
+    return f"{name.split('_')[0]} {re.sub(r'^.*?_x\d+y\d+_', '', name)}"
+
+
 class Ground:
     """Ground in feet NAVD88 on a 2 m UTM 10N grid, window by window."""
 
     def __init__(self, lidar: list[str], coarse: str | None) -> None:
         self.lidar = [rasterio.open(f) for f in lidar]
         self.coarse = rasterio.open(coarse) if coarse else None
+        self.read: set[str] = set()
 
     def window(self, x0: float, y1: float, n: int, cell: float) -> tuple[np.ndarray, np.ndarray]:
         """``(ground_ft, level)``: level 1 lidar, 2 the coarse DEM, 0 none."""
@@ -138,6 +151,8 @@ class Ground:
             put = np.isnan(z) & ~np.isnan(m)
             z[put] = m[put] * FT_PER_M
             lvl[put] = 1
+            if put.any():
+                self.read.add(r.name)
         if self.coarse is not None and np.isnan(z).any():
             dst = np.full((n, n), np.nan, dtype=np.float32)
             reproject(
@@ -237,8 +252,7 @@ def main() -> int:
     bfe[use] = top[use]
     how[use] = "lines"
     # ground at the boundary where FEMA gives no BFE
-    ux, uy = to_utm.transform(shapely.get_x(P), shapely.get_y(P))
-    gr = Ground(sorted(f for g in args.lidar for f in glob.glob(g)), args.coarse)
+    gr = Ground([f for g in args.lidar for f in sorted(glob.glob(g))], args.coarse)
     pg = np.full(len(P), np.nan)
     for r in gr.lidar + ([gr.coarse] if gr.coarse else []):
         sx, sy = to_ground(r.crs).transform(shapely.get_x(P), shapely.get_y(P))
@@ -335,16 +349,22 @@ def main() -> int:
             # the water spreads outward, never above the BFE where it arrives, while the ground
             # stays at or below that: water from a low mapped area does not climb to a higher one's
             # BFE, nor a creek's upper BFE run down its valley
-            # only candidate cells ever hold water, so the spread runs on their bounding box (the
-            # same answer: every cell outside it stays dry, as the padding is)
-            box = (slice(rr.min(), rr.max() + 1), slice(cc.min(), cc.max() + 1))
-            lv, ow, gd, tl, cm = level[box], own[box], ground[box], tol[box], cand_m[box]
-            for _ in range(4 * N):
-                reach = np.minimum(nbr_max(lv), ow)
-                grow = cm & (reach > lv + 0.01) & (gd <= reach + tl)
-                if not grow.any():
-                    break
-                lv[grow] = reach[grow]
+            # each round asks only the neighbours of the cells that rose in the last one
+            sides = [d * N + e for d in (-1, 0, 1) for e in (-1, 0, 1) if d or e]
+            inside = np.zeros((N, N), dtype=bool)
+            inside[1:-1, 1:-1] = True
+            can = (cand_m & inside).ravel()
+            lv, ow, gd, tl = level.ravel(), own.ravel(), ground.ravel(), tol.ravel()
+            rose = np.flatnonzero((lv > -np.inf) & inside.ravel())
+            while rose.size:
+                up = []
+                for side in sides:
+                    to = rose + side
+                    v = np.minimum(lv[rose], ow[to])
+                    wet = can[to] & (v > lv[to] + 0.01) & (gd[to] <= v + tl[to])
+                    lv[to[wet]] = v[wet]
+                    up.append(to[wet])
+                rose = np.unique(np.concatenate(up))
             m = (level > -np.inf)[core]
             stats["low"] += int(m.sum())
             both = ci & (lvl[core] == 1)
@@ -404,6 +424,7 @@ def main() -> int:
                     },
                     "geometry": mapping(shapely.set_precision(c, 1.0)),
                 })
+    used = list(dict.fromkeys(survey(r.name) for r in gr.lidar if r.name in gr.read))
     doc = {
         "type": "FeatureCollection",
         "name": args.name,
@@ -416,7 +437,7 @@ def main() -> int:
             "mapped_area": f"FEMA NFHL special flood hazard area as quadfit holds it ({Path(args.sfha).name}, {len(geoms)} features near {args.place})",
             "bfe": f"NFHL MapServer layer 16 BFE lines ({len(lines)}, units {sorted(map(str, units))}); static BFE for AH; boundary ground where FEMA gives none",
             "ground": (
-                f"USGS 1 m lidar DEM (lowest of each block of a {cell:g} m cell), 10 m DEM where no lidar"
+                f"1 m lidar DEMs, first wins: {', '.join(used)} (lowest of each block of a {cell:g} m cell), 10 m DEM where no lidar"
                 if stats["lidar"] else
                 "USGS 10 m DEM only (no 1 m lidar on the scan host covers this band), bilinear to the grid; "
                 "a cell no DEM covers is taken as low"
