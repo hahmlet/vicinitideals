@@ -269,6 +269,7 @@ from flats.ingest.flatter import (
 from flats.ingest import (
     all_holds,
     busier_street,
+    drive_bends,
     cap_layouts,
     court_spot,
     door_spot,
@@ -11400,6 +11401,12 @@ def _finished(
         fronting=lambda way: only_orientation(way) if isinstance(way, Orientation) else _front_taken(way),
         search=all_holds.SEARCH,
     )
+    # And a GREEN whose drive bends over the lot: the same for a spot with a
+    # straight one (FOLLOWUPS 378); one left bent has a car driven over it below.
+    got = drive_elsewhere.replaced(
+        lot, got, by=dataclasses.replace(by, routed=drive_bends.needs_bend(drive_needs_route)),
+        run=again, fronts=lambda s: _fronts_on_offer(lot, s), fronting=_front_taken, search=drive_bends.SEARCH,
+    )
     got = [form_carried(a, b) for a, b in zip(first, got, strict=True)]
     settled = [front_max_held(planner_tie_noted(lot, s)) for s in got]
 
@@ -11440,7 +11447,9 @@ def _finished(
         run_stated=stated, side_yard_held=_side_yard_held,
     ))
     # Last, on the plan the row shows: every step above may stand it elsewhere
-    # (FOLLOWUPS 349). A step added later goes above this line.
+    # (FOLLOWUPS 349, 378). A step added later goes above this line.
+    if getattr(lot, "drive_try", None) is None:
+        final = [drive_bends.checked(s, lot) for s in final]
     return [stream_checked(s, lot) for s in final]
 
 

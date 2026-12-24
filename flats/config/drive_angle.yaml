@@ -1,0 +1,24 @@
+# Places whose code prints the angle a driveway meets the street at (FOLLOWUPS
+# 378). Read by flats/ingest/drive_bends.py: a bent drive is asked for a car on
+# a square approach only here; elsewhere the stored code is silent and an
+# approach that carries on the way the drive runs is tried too.
+#
+# The figure is the ENTRANCE's, in the public right-of-way: a drive may bend
+# once it is on the lot. A straight drive that meets its street at a slant is
+# not held on it (reported, FOLLOWUPS 378; not ruled).
+#
+# NOT HELD, read 2026-12-23: Clackamas County Roadway Standards 230's 50 ft
+# least centreline curve radius is "for driveways subject to fire access
+# requirements" (roadway.230.txt#L43), the fire screen's; Portland's 18 ft
+# centreline turning radius (trn-10.40.txt#L76) is met by the car used, whose
+# rear axle turns at 18.04 ft (flats/fit/turning.py).
+places:
+  or/multnomah/portland:
+    degrees: [90, 90]
+    source: "or/multnomah/portland/trn-10.40.txt#L74"
+    quote: "Driveway entrances must be perpendicular to the public right-of-way."
+  or/clackamas/_unincorporated:
+    # D500, onto paved county roads with no curbs, prints 90; D400 prints 80-100.
+    degrees: [80, 100]
+    source: "or/clackamas/_unincorporated/roadway.d400.txt#L64, or/clackamas/_unincorporated/roadway.d500.txt#L62"
+    quote: "DRIVEWAY SHALL INTERSECT ROAD AT A 80-100 DEGREE ANGLE."

@@ -1,0 +1,202 @@
+"""A GREEN whose driveway bends: a car is driven over it (FOLLOWUPS 378).
+
+89 GREEN lots of run 150 rested on a drive routed over the lot, and nothing
+asked whether a car could take its corners.
+"""
+
+from __future__ import annotations
+
+import dataclasses
+import math
+from types import SimpleNamespace
+
+import pytest
+
+shapely = pytest.importorskip("shapely")
+
+from shapely.geometry import LineString, Polygon  # noqa: E402
+
+from flats.fit import drive_bend as db  # noqa: E402
+from flats.fit.turning import Court, finds, parked_pose  # noqa: E402
+from flats.fit.turning import WAYS, arrives  # noqa: E402
+from flats.ingest import court_spot, drive_bends, quadfit  # noqa: E402
+from flats.score import flags as flag_plan  # noqa: E402
+from flats.score.screen import CLOSER_LOOK_DRIVE_BEND, DRIVE_BENDS, Triage  # noqa: E402
+from flats.tests.test_drive_spot import _plan  # noqa: E402
+from flats.tests.test_quadfit_bridge import (  # noqa: E402
+    corpus,  # noqa: F401  (fixture)
+    policies,  # noqa: F401  (fixture)
+)
+
+pytestmark = pytest.mark.unit
+
+COURT = Court(stalls=4, stall_w_ft=9.0, stall_d_ft=18.0, aisle_ft=28.0, gap_ft=5.0, lane_ft=12.0)
+# A 140 x 190 lot, its street along the south; the pod 60 ft back with its
+# 12 ft lane on the east flank and the court behind.
+LOT = shapely.box(0, 0, 140, 190)
+SOUTH = (0.0, 0.0, 140.0, 0.0)
+
+
+def _ring(shape) -> list[list[float]]:
+    return [list(c) for c in shape.exterior.coords]
+
+
+PLAN = {
+    "fits": True,
+    "building": _ring(shapely.box(20, 60, 100, 85)),
+    "lane": _ring(shapely.box(100, 60, 112, 85)),
+    "court": _ring(shapely.box(20, 85, 112, 136)),
+}
+
+
+def _drive(*path) -> Polygon:
+    """A 12 ft drive along ``path``, from the lane's foot to past the street."""
+    band = LineString(path).buffer(6.0, cap_style="flat", join_style="mitre")
+    return band.intersection(LOT)
+
+
+STRAIGHT = _drive((106, 60), (106, -5))
+#: Seven feet across in sixty: a car follows it.
+EASY = _drive((106, 60), (104, 40), (101, 20), (100, 12), (100, -5))
+#: Out of the lane, square left, square right again: 12 ft of paving at each corner.
+HARD = _drive((106, 60), (106, 40), (60, 40), (60, -5))
+
+
+def _fits(run, **how):
+    return db.car_fits(PLAN, run, LOT, [SOUTH], COURT, **how)
+
+
+def test_the_car_takes_a_straight_drive_and_an_easy_bend_and_not_a_square_one() -> None:
+    assert _fits(STRAIGHT) is True
+    assert _fits(EASY) is True
+    assert _fits(EASY, square_only=True) is True
+    assert _fits(HARD) is False
+
+
+def test_wider_paving_at_the_corners_lets_it_through() -> None:
+    wide = shapely.union_all([HARD, shapely.box(60, 20, 112, 60)])
+    assert _fits(wide) is True
+
+
+def test_a_slanted_mouth_is_only_taken_where_the_code_names_no_angle() -> None:
+    slant = _drive((106, 60), (106, 52), (70, -10))
+    got = db.ways(PLAN, slant, LOT, [SOUTH], COURT)
+    assert [round(math.degrees(w.out)) for w in got] == [-90, -120]
+    assert len(db.ways(PLAN, slant, LOT, [SOUTH], COURT, square_only=True)) == 1
+
+
+def test_what_cannot_be_asked_is_none() -> None:
+    # The drive joins the court's far end, not the lane; a court nobody proved; no street.
+    round_the_back = shapely.box(2, 0, 14, 110).union(shapely.box(2, 98, 26, 110))
+    assert _fits(round_the_back) is None
+    odd = dataclasses.replace(COURT, aisle_ft=22.0)
+    assert not db.proven(odd) and db.car_fits(PLAN, EASY, LOT, [SOUTH], odd) is None
+    assert db.car_fits(PLAN, EASY, LOT, [], COURT) is None
+
+
+def test_a_mirrored_plan_reads_the_same() -> None:
+    def flip(shape):
+        return shapely.transform(shape, lambda xy: xy * [-1, 1] + [140, 0])
+
+    plan = {"fits": True, **{k: _ring(flip(Polygon(PLAN[k]))) for k in ("building", "lane", "court")}}
+    for run, want in ((EASY, True), (HARD, False)):
+        assert db.car_fits(plan, flip(run), LOT, [SOUTH], COURT) is want
+
+
+def test_the_court_end_is_proven_from_the_drawn_lane() -> None:
+    """The nearest and farthest stall of the first court of ``PROVEN``, from
+    the pose the street end starts at and back to it."""
+    court = dataclasses.replace(COURT, lane_len_ft=db.LANE_FT)
+    assert db.proven(court) and court.street_end().y == pytest.approx(db.IN_Y)
+    for i in (0, 3):
+        assert any(
+            arrives(court, i, come, nose_out=out)
+            and finds(
+                court.ground(i), parked_pose(court.stall(i), nose_out=out), lambda p: db.in_lane(p, 12.0), leave,
+                toward=(6.0, db.OUT_Y - 2.0),
+            )
+            for come, leave, out in WAYS
+        )
+
+
+# --- on the screen -----------------------------------------------------------
+
+
+def _bent(s, run, **route):
+    held = {"building": s.drawing["building"], "drive": _ring(run), **route}
+    return dataclasses.replace(s, drawing={**s.drawing, quadfit.STRIP_ROUTE_KEY: held})
+
+
+@pytest.fixture()
+def green(corpus, policies):  # noqa: F811
+    return _plan(corpus, policies, lane_x=10, at=())
+
+
+#: ``_plan``'s lane stands at x = 10 to 22: a route off to one side of it.
+ASIDE = shapely.box(30, 0, 42, 20)
+
+
+def test_only_a_routed_drive_off_the_lanes_line_bends(green) -> None:
+    assert drive_bends.bend(green) is None
+    lane = Polygon(green.drawing["lane"]).bounds
+    assert drive_bends.bend(_bent(green, shapely.box(lane[0], 0, lane[2], lane[1]))) is None
+    assert drive_bends.bend(_bent(green, ASIDE)).equals(ASIDE)
+    assert drive_bends.bend(_bent(green, ASIDE, **{quadfit.OFF_COURT: True})) is None
+    moved = _bent(green, ASIDE)
+    moved.drawing[quadfit.STRIP_ROUTE_KEY]["building"] = []  # another plan's route
+    assert drive_bends.bend(moved) is None
+
+
+@pytest.mark.parametrize("got", [True, False, None])
+def test_the_colour_follows_the_car(green, monkeypatch, got) -> None:
+    monkeypatch.setattr(drive_bends, "_car_fits", lambda *a: got)
+    assert drive_bends.checked(green, green.lot) is green
+    s = drive_bends.checked(_bent(green, ASIDE), green.lot)
+    codes = [f.code for f in s.signed.flags]
+    if got:
+        assert s.signed.triage is green.signed.triage and s.signed.reasons == green.signed.reasons
+        assert codes.count(drive_bends.FLAG) == 1 and drive_bends.HELD not in codes
+        assert s.signed.colour is flag_plan.Colour.green
+    else:
+        assert s.signed.triage is Triage.yellow and CLOSER_LOOK_DRIVE_BEND in s.signed.reasons
+        assert codes.count(drive_bends.HELD) == 1 and s.signed.colour is flag_plan.Colour.yellow
+
+
+def test_a_plan_not_green_is_left_alone(green, monkeypatch) -> None:
+    monkeypatch.setattr(quadfit, "_shown_green", lambda s: False)
+    s = _bent(green, ASIDE)
+    assert drive_bends.checked(s, s.lot) is s
+
+
+def test_a_straight_spot_is_looked_for_and_a_bent_one_never_taken(green, monkeypatch) -> None:
+    s = _bent(green, ASIDE)
+    monkeypatch.setattr(drive_bends.drive_elsewhere, "worth_trying", lambda *a: True)
+    monkeypatch.setattr(drive_bends.drive_elsewhere, "passes", lambda *a: True)
+    assert drive_bends._may(s, s.lot, None) and not drive_bends._may(green, green.lot, None)
+    assert drive_bends._passes(green, s, s.lot, None) and not drive_bends._passes(s, s, s.lot, None)
+    asks = drive_bends.needs_bend(lambda s, lot: False)
+    assert asks(s, s.lot) and not asks(green, green.lot)
+    # A straight drive the planted strip will bend later is no straight one.
+    monkeypatch.setattr(quadfit, "strip_drawn_reading", lambda *a, **k: SimpleNamespace(short_ft=2.0))
+    rules = SimpleNamespace(get=lambda k: True)
+    assert asks(SimpleNamespace(drawing=green.drawing, rules=rules), green.lot)
+
+
+def test_the_places_that_print_an_angle() -> None:
+    from flats.config import __path__ as config
+    from pathlib import Path
+
+    docs = Path(list(config)[0]).parent / "provenance" / "docs"
+    assert set(drive_bends.square_places()) == {"or/multnomah/portland", "or/clackamas/_unincorporated"}
+    for source in drive_bends.square_places().values():
+        for one in source.split(", "):
+            path, line = one.split("#L")
+            said = (docs / path).read_text(encoding="utf-8").splitlines()[int(line) - 1].lower()
+            assert "perpendicular" in said or "angle" in said
+
+
+def test_the_words_are_held() -> None:
+    from app.api.routers.ui_flats import _REASON_WORDS
+
+    assert {CLOSER_LOOK_DRIVE_BEND, drive_bends.HELD} <= court_spot.SPOT_READ
+    assert "bends" in _REASON_WORDS[DRIVE_BENDS] and "bends" in _REASON_WORDS[CLOSER_LOOK_DRIVE_BEND]

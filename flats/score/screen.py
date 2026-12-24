@@ -504,6 +504,13 @@ CLOSER_LOOK_DRIVE_NO_STREET = "CLOSER_LOOK_DRIVE_NO_STREET"
 #: (:func:`flats.ingest.quadfit.drive_street_checked`, FOLLOWUPS 355). Nothing
 #: charged for the route or measured it as built. Never GREEN on it.
 CLOSER_LOOK_DRIVE_UNDRAWN = "CLOSER_LOOK_DRIVE_UNDRAWN"
+#: The drawn drive bends on its way to the parking and a car driven over it
+#: does not get through, or could not be asked (:mod:`flats.ingest.
+#: drive_bends`, FOLLOWUPS 378). Never GREEN on it.
+CLOSER_LOOK_DRIVE_BEND = "CLOSER_LOOK_DRIVE_BEND"
+#: It bends and the car gets through: a note, the colour unmoved. Never among
+#: a lot's reasons: the flag alone carries it.
+DRIVE_BENDS = "DRIVE_BENDS"
 #: The fit holds the parking court only as an L -- the court behind the
 #: building narrower than the building and its lane, against the lane's
 #: outer edge (:attr:`flats.fit.rectangle.Fit.court_across_ft`, FOLLOWUPS
@@ -7844,6 +7851,8 @@ __all__ = [
     "CLOSER_LOOK_COURT_END",
     "CLOSER_LOOK_DRIVE_NO_STREET",
     "CLOSER_LOOK_DRIVE_UNDRAWN",
+    "CLOSER_LOOK_DRIVE_BEND",
+    "DRIVE_BENDS",
     "CLOSER_LOOK_L_COURT_UNDRAWN",
     "CLOSER_LOOK_DRIVEWAY_SIDEWALK",
     "CLOSER_LOOK_DRIVEWAY_LOT_LINE",
