@@ -350,3 +350,37 @@ def test_the_ruling_is_registered() -> None:
     got = [r for r in raw if r.get("id") == RULING]
     assert len(got) == 1 and "COORDINATOR CALL" in got[0]["ruling"]
     assert "flats/geom/door_far.py" in got[0]["encoded_in"]
+
+
+# -- 20 ft of street ahead of any wall, near or far -----------------------------
+
+NEAR_RULING = "2026-12-23-a-door-wall-has-20-ft-of-street-ahead-of-it"
+
+
+def test_portland_asks_the_door_to_face_the_street() -> None:
+    said = _said("or/multnomah/portland/33.110/33.110.230.txt#L15-L24")
+    assert "Face the street" in said and "45 degrees from the street" in said
+
+
+def test_a_near_wall_needs_20_ft_of_street_ahead_of_it() -> None:
+    # An 80 by 25 building, its long wall 10 ft off the street line y = 0.
+    ring = [(0.0, 10.0), (80.0, 10.0), (80.0, 35.0), (0.0, 35.0), (0.0, 10.0)]
+
+    def faced(*lines, at=ring):
+        return _doors_face_a_street(at, 80.0, lines, 45.0)
+
+    assert faced((-20.0, 0.0, 100.0, 0.0))
+    assert faced((0.0, 0.0, 20.0, 0.0)) and not faced((0.0, 0.0, 19.0, 0.0))
+    # Two pieces of one street add up.
+    assert faced((-30.0, 0.0, 12.0, 0.0), (12.0, 0.0, 21.0, 0.0))
+    # A street beside the wall's end, or running on past the corner, is not
+    # ahead of it, however long it is.
+    assert not faced((80.0, 0.0, 200.0, 0.0)) and not faced((70.0, 0.0, 200.0, 0.0))
+    # A wall drawn on its street line still faces it.
+    assert faced((0.0, 10.0, 80.0, 10.0))
+
+
+def test_the_near_wall_ruling_is_registered() -> None:
+    raw = yaml.safe_load((ROOT / "flats/config/rulings.yaml").read_text(encoding="utf-8"))
+    got = [r for r in raw if r.get("id") == NEAR_RULING]
+    assert len(got) == 1 and "COORDINATOR CALL" in got[0]["ruling"]

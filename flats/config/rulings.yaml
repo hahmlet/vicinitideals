@@ -11911,3 +11911,35 @@
     - flats/config/door_street.yaml
     - flats/ingest/far_doors.py
     - flats/ingest/quadfit.py
+
+- id: 2026-12-23-a-door-wall-has-20-ft-of-street-ahead-of-it
+  kind: ruling
+  date: 2026-12-23
+  scope: {}
+  question: >-
+    Does a building's door wall face a street it is only turned the same way
+    as? The drawn-door check passed a wall within 20 ft of the building's
+    nearest reach to any street line within the code's angle, wherever that
+    line lay: on GREEN lots read for release 29 a short frontage beside the
+    building's end or behind it passed for a wall that looks at the neighbour
+    (1S1E07DD-01600, 1S2E09DD-08600, 1N2E27AA-09100, 1S2E02DA-07400,
+    1S3E06DB-08900, 1S2E22BC-01400).
+  ruling: >-
+    COORDINATOR CALL, not a Steph ruling; Steph may overrule. No. Portland's
+    33.110.230.C lets each main entrance "Face the street" or stand at up to 45
+    degrees from it, and a wall with no street in front of it does neither. A
+    wall faces a street, near or far, where at least 20 ft of street line
+    within the code's angle lies straight out in front of it, between the lines
+    square to the wall at its two ends; pieces of the street add up. The 20 ft
+    is the figure of 2026-12-12-bent-frontage-is-one-street, a judgement: about
+    one home's width of the four, no code prints it. A lot whose whole frontage
+    is shorter than that is held YELLOW. Read whichever long wall has the
+    street: which of the two carries the doors is not settled here.
+  effect: >-
+    A drawing with less than 20 ft of street straight ahead of either long wall
+    takes the ENTRANCE-DRAWN hold (YELLOW) where the zone's entrance rule sets
+    an angle. This can take a lot from GREEN; it opens none.
+  source: coordinator call 2026-12-23 (lane door-reach-367, FOLLOWUPS 367; rel29.G1 to G4 reads)
+  encoded_in:
+    - flats/geom/door_far.py
+    - flats/ingest/quadfit.py
