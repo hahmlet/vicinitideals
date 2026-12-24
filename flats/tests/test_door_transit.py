@@ -305,12 +305,10 @@ def _plan(lot: Any, turn: float, plat: Any) -> Any:
 
     x, y = 7591136.0, 666150.0
     pod = affinity.rotate(box(x - 40, y - 12.5, x + 40, y + 12.5), turn)
-    held = SimpleNamespace(**vars(lot))
-    held.facts = SimpleNamespace(entrance_side_fit=None)
     return SimpleNamespace(
         design=POD.model_copy(update={"plat": plat}),
         rules={"entrance_faces_street": "required", "entrance_angle_max_deg": 45, "orientation_constraint": "axis_required"},
-        lot=held, front_deg=None, drawing={"fits": True, "building": [list(c) for c in pod.exterior.coords]},
+        lot=lot, front_deg=None, drawing={"fits": True, "building": [list(c) for c in pod.exterior.coords]},
     )
 
 
