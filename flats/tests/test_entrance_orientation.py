@@ -87,7 +87,7 @@ def test_required_binds_the_doors_to_a_street_not_the_axis() -> None:
     # rel4 move-read finding 2: `required` binds the door face to a street
     # the lot abuts, within the angle the code prints -- it no longer locks
     # the building's axis to the front (a corner's side street counts).
-    for value in ("required", "required_named"):
+    for value in ("required", "required_named", "required_transit"):
         assert not faces_the_street(rules(entrance_faces_street=value), POD)
         assert door_limit(rules(entrance_faces_street=value), POD) == 0.0
         assert door_limit(
@@ -198,7 +198,7 @@ def rule_set() -> RuleSet:
         ("or/clackamas/estacada", "D", "required_named"),
         ("or/clackamas/oregon-city", "R-6", "required"),
         ("or/multnomah/portland", "CM2", "required"),
-        ("or/multnomah/portland", "RM2", "required"),
+        ("or/multnomah/portland", "RM2", "required_transit"),
         ("or/multnomah/portland", "R5", "required"),
         ("or/multnomah/portland", "R20", "not_required"),
         ("or/multnomah/gresham", "LDR-7", "required"),
@@ -347,7 +347,7 @@ def test_required_named_also_confines_the_pod_to_the_street(rule_set: RuleSet) -
         ("or/clackamas/oregon-city", ("R-10", "R-8", "R-6", "R-5", "R-3.5", "R-2"), "oregon_city_park_place", "required"),
         ("or/clackamas/oregon-city", ("R-10", "R-5", "R-2"), "oregon_city_south_end", "required"),
         ("or/multnomah/portland", ("CR", "CM1", "CM2", "CM3", "CE", "CX"), "pdx_hayden_island", "required_named"),
-        ("or/multnomah/portland", ("RM2",), "pdx_lombard_subdistrict_a", "required"),
+        ("or/multnomah/portland", ("RM2",), "pdx_lombard_subdistrict_a", "required_transit"),
     ],
 )
 def test_a_mapped_sub_area_takes_its_own_rule(
@@ -359,7 +359,10 @@ def test_a_mapped_sub_area_takes_its_own_rule(
         outside = rule_set.resolve(where, zone)
         # Round 3 (rulings.yaml 2026-11-08-no-porch-end-door): the base rule is
         # required too, so outside the sub-area only the named street differs.
-        assert outside.get("entrance_faces_street") == "required", zone
+        # Portland's multi-dwelling zones name the transit street, in Lombard's
+        # Subdistrict A as outside it (FOLLOWUPS 386).
+        base = "required_transit" if value == "required_transit" else "required"
+        assert outside.get("entrance_faces_street") == base, zone
 
 
 def test_the_sub_area_outlines_are_held_for_their_zones() -> None:
