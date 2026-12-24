@@ -127,7 +127,7 @@ class Climb:
         off = ", on the coarse 10 m ground map, to be confirmed on site" if self.coarse else ""
         on = "" if self.on_pct is None else f"; {self.on_pct:.0f} percent on along the lane to the parking"
         off += "; the miss is within the ground map's own error, so a survey may clear it" if self.near else ""
-        run = f"average {self.average_pct:.0f} percent, {self.rise_ft:.1f} ft over {self.length_ft:.0f} ft"
+        run = f"average {self.average_pct:.1f} percent, {self.rise_ft:.1f} ft over {self.length_ft:.0f} ft"
         return f"{'; '.join(self.why)} ({run}{on}{off})"
 
 
