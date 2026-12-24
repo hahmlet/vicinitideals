@@ -1959,10 +1959,15 @@ jurisdictions:
     # street's right-of-way line, whatever that street's class (`cross`
     # names every class read; an unread cross street takes the same 20).
     #
+    # E leaves "existing curb cuts, or accesses serving single-family and
+    # two-family dwellings" out of D's measure (#L29): read for a city-owned
+    # collector (`house_drives` below, FOLLOWUPS 513). An arterial stays
+    # barred: "Direct access to arterial streets from a residential dwelling
+    # established after the effective date of this Code is prohibited"
+    # (17.8/17.8.120.txt#L3-L4).
+    #
     # NOT HELD: B.1.c's 30 ft between two curb cuts on one lot (the pod has
-    # one); E's discounting of single-family curb cuts (arterial and
-    # collector frontages only, barred whatever E discounts: a commercial or
-    # multi-family neighbour's curb cut still counts, and none is mapped).
+    # one).
     map: street_class_forest_grove
     # The classes below also rank a corner lot's streets (flats/geom/corner_rank.py, FOLLOWUPS 359).
     corner_rank:
@@ -1991,6 +1996,46 @@ jurisdictions:
         basis: right_of_way_line
         cite: Forest Grove FGDC 17.8.130 C.4, no portion of a curb cut closer to an intersecting street right-of-way line than twenty feet on a local street
         quote: or/washington/forest-grove/17.8/17.8.130.txt#L14-L15,L19
+      # A curb cut on a collector, for `house_drives` below (such a frontage
+      # is barred without it).
+      - driveway_on: [collector]
+        cross: [local, collector, arterial]
+        figure_ft: 50
+        basis: right_of_way_line
+        cite: Forest Grove FGDC 17.8.130 C.3, no portion of a curb cut closer to an intersecting street right-of-way line than fifty feet on a collector street
+        quote: or/washington/forest-grove/17.8/17.8.130.txt#L14-L15,L18
+    # A collector frontage whose neighbours in reach are houses (FOLLOWUPS
+    # 513, flats/geom/house_drives.py). D's figure by the street's speed limit
+    # where ODOT's speed zone orders or the TSP's Figure 3-8 give it one
+    # (posted-speed.json), else the largest. The houses are the county roll's
+    # and its site addresses' (site-addresses.json). Barred still in every
+    # commercial zone, where 17.8.135 C asks a shared drive.
+    house_drives:
+      ruling: 2026-12-24-house-drives-not-counted
+      opens: [collector]
+      order: [local, collector, arterial]
+      cite: Forest Grove FGDC 17.8.130 D-E, on arterial and collector streets a minimum distance between adjacent curb cuts on the same side of the street by its speed limit, curb cuts serving single-family and two-family dwellings not considered
+      quote: or/washington/forest-grove/17.8/17.8.130.txt#L29
+      words: "serving single-family and two-family dwellings shall not be considered"
+      side_quote: or/washington/forest-grove/17.8/17.8.130.txt#L20-L21
+      figures:
+        - {up_to_mph: 20, figure_ft: 85, quote: "or/washington/forest-grove/17.8/17.8.130.txt#L22"}
+        - {up_to_mph: 25, figure_ft: 105, quote: "or/washington/forest-grove/17.8/17.8.130.txt#L23"}
+        - {up_to_mph: 30, figure_ft: 125, quote: "or/washington/forest-grove/17.8/17.8.130.txt#L24"}
+        - {up_to_mph: 35, figure_ft: 150, quote: "or/washington/forest-grove/17.8/17.8.130.txt#L25"}
+        - {up_to_mph: 40, figure_ft: 185, quote: "or/washington/forest-grove/17.8/17.8.130.txt#L26"}
+        - {up_to_mph: 45, figure_ft: 230, quote: "or/washington/forest-grove/17.8/17.8.130.txt#L27"}
+        - {figure_ft: 275, quote: "or/washington/forest-grove/17.8/17.8.130.txt#L28"}
+      # Not a code figure: the city's Standard Detail 102 draws a residential
+      # driveway's wing 3 ft; its other driveways' are not dimensioned, so the
+      # widest any city here draws (Gladstone's, 6 ft) is kept.
+      wing_ft: 6
+      speeds: or/washington/forest-grove/posted-speed.json
+      addresses: or/washington/forest-grove/site-addresses.json
+      owner_map: street_owner_forest_grove
+      held_zones: [NC, CC, NMU, TCC, TCT, TCS]
+      held_cite: Forest Grove FGDC 17.8.135 C, joint access required if feasible in all commercial zones
+      held_quote: or/washington/forest-grove/17.8/17.8.135.txt#L15-L16
     street_end:
       cite: FGDC 17.8.130 C, no portion of a curb cut located closer to an intersecting street right-of-way line than the figures printed
       quote: or/washington/forest-grove/17.8/17.8.130.txt#L15
