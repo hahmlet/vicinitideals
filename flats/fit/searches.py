@@ -43,7 +43,7 @@ lot is cut at the same place every time.
 
 And one lot is dear however its searches are held: big ones ask for thousands
 of listings (32E05D 01204, over two hours on release 31). :class:`Work` counts
-every listing and drawing made for a lot, over all the times it is screened,
+every search, listing and drawing made for a lot, over all the times it is screened,
 the same way, and past :data:`WORK_MAX` (:attr:`Searches.spent`) the searches
 that would stand a plan somewhere better look no more (FOLLOWUPS 526). The
 plan drawn by then is read by every check as always; the lot only misses what
@@ -351,6 +351,7 @@ class Searches:
         if got is None:
             fitter = Fitter(geom, angles, res=res, ground=ground, building_off=building_off)
             got = fitter, sum(grid.cells.x.nbytes for grid in fitter.grids)
+            self.work.done += sum(grid.rows * grid.cols for grid in fitter.grids)
         self._held[key] = got
         size = sum(held for _fitter, held in self._held.values())
         while size > KEPT_BYTES and len(self._held) > 1:
