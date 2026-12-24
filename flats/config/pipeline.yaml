@@ -2326,8 +2326,12 @@ datasets:
     provides: utility
     geometry: polyline
     url: https://www.portlandmaps.com/arcgis/rest/services/Public/Utilities_Sewer/MapServer/3
-    fields: [OWNRSHIP, SERVSTAT, PIPESIZE]
+    fields: [OWNRSHIP, SERVSTAT, PIPESIZE, UNITID]
     serves: [or/multnomah/portland]
+    notes: >-
+      UNITID since 2026-12-24 (FOLLOWUPS 514): it names the one deep tunnel
+      flats/config/utility_ground.yaml leaves out. A copy without it keeps the
+      tunnel in, the cautious answer.
 
   util_sewer_gresham:
     kind: arcgis
@@ -2475,7 +2479,9 @@ datasets:
     notes: >-
       The city's composite utility map, linked from its Base Maps page (1,520
       mains, edited 2026-05-08). No owner field; Abandoned and Dry mains are
-      dropped by flats/geom/sewer.py.
+      dropped by flats/geom/sewer.py. Its place was checked 2026-12-24: the
+      same map's parcels, asked for the same way, lie on our tax lots to 0.0 ft
+      (993 of 1,000).
 
   util_sewer_lake_oswego:
     kind: arcgis
@@ -2488,6 +2494,122 @@ datasets:
     notes: >-
       Lake Oswego is switched off, but its mains are what the unincorporated
       lots on its edge would connect to (7,262 mains, 2026-11-10).
+
+  # What a building may not stand on (FOLLOWUPS 514): flats/geom/utility_ground.py
+  # reads these and the mains above by flats/config/utility_ground.yaml, and the
+  # bridge refuses a snapshot missing any of them. What each drops (an easement
+  # given back, an abandoned or private pipe, a line not built) is listed there.
+  # Only the easement layer states anything on use ("Bureau of Environmental
+  # Services"); no licence is stated on the others (read 2026-12-24).
+  util_sewer_easement_portland:
+    kind: arcgis
+    label: Portland sewer easements
+    provides: utility
+    geometry: polygon
+    url: https://www.portlandmaps.com/arcgis/rest/services/Public/BES_Easements_Sewer/MapServer/0
+    fields: [RwNumber, QuitClaim, Private, EasementID, TrackingNumber]
+    fetch_srid: 2269
+    serves: [or/multnomah/portland]
+    notes: >-
+      8,410 easements (2026-12-24), 428 of them quit-claimed. Asked for in EPSG:2269:
+      asked for EPSG:2913 the server put them (+3.6, -2.2) ft off the mains they
+      are drawn along (measured 2026-12-24); after it they are centred on them.
+
+  util_storm_portland:
+    kind: arcgis
+    label: Portland storm drains
+    provides: utility
+    geometry: polyline
+    url: https://www.portlandmaps.com/arcgis/rest/services/Public/Utilities_Sewer/MapServer/7
+    fields: [OWNRSHIP, SERVSTAT, UNITTYPE]
+    serves: [or/multnomah/portland]
+    notes: >-
+      About 36,500 pipes, off the service the sanitary mains come from; in their
+      true place beside those (2026-12-24).
+
+  util_water_portland:
+    kind: arcgis
+    label: Portland water mains
+    provides: utility
+    geometry: polyline
+    url: https://www.portlandmaps.com/arcgis/rest/services/Public/Utilities_Water/MapServer/8
+    fields: [MATERIAL, MAINSIZE]
+    serves: [or/multnomah/portland]
+    notes: >-
+      133,500 mains (2026-12-24). Their place was not checked against anything:
+      nothing else held draws a water main.
+
+  util_power_pge:
+    kind: arcgis
+    label: PGE overhead transmission lines
+    provides: utility
+    geometry: polyline
+    url: https://services6.arcgis.com/eqsXlDArbs19VWhn/arcgis/rest/services/Public_Data/FeatureServer/19
+    fields: [OBJECTID]
+    bbox_4326: [-123.49, 44.88, -121.65, 45.86]
+    serves: [or/multnomah, or/clackamas, or/washington]
+    notes: >-
+      One feature of many parts (2026-12-24). Drawn about 5 ft beside the utility's
+      own poles in places.
+
+  util_power_pge_structures:
+    kind: arcgis
+    label: PGE transmission towers and poles
+    provides: utility
+    geometry: point
+    url: https://services6.arcgis.com/eqsXlDArbs19VWhn/arcgis/rest/services/Public_Data/FeatureServer/14
+    fields: [CONSTRUCTIONSTATUS]
+    bbox_4326: [-123.49, 44.88, -121.65, 45.86]
+    serves: [or/multnomah, or/clackamas, or/washington]
+    notes: >-
+      22,282 structures (2026-12-24): 20,082 of status 5 (in service) and 2,200
+      of -1 (unknown), both kept. 0 proposed, 40 inactive and 45 decommissioned
+      are dropped; the layer holds none today.
+
+  util_power_pacificorp:
+    kind: arcgis
+    label: PacifiCorp transmission lines
+    provides: utility
+    geometry: polyline
+    url: https://services1.arcgis.com/ePo6UhbBpZFy1wO2/arcgis/rest/services/Transmission_and_Distribution_Public/FeatureServer/3
+    fields: [Line_Name, Line_Type]
+    bbox_4326: [-123.49, 44.88, -121.65, 45.86]
+    fetch_srid: 2269
+    shift_ft: [3.5, -2.1]
+    serves: [or/multnomah, or/clackamas, or/washington]
+    notes: >-
+      44 lines in the three counties. Asked for in EPSG:2269 and moved a further
+      (3.5, -2.1) ft: against PGE's poles on the lines the two share, 298 of 324
+      pairs lay (3.45, -2.12) off (2026-12-24, FOLLOWUPS 514). Drawn loosely: 10
+      ft and more beside the wires on aerials in places.
+
+  util_power_bpa:
+    kind: arcgis
+    label: Bonneville Power transmission lines
+    provides: utility
+    geometry: polyline
+    url: https://services3.arcgis.com/Iz3chmSt4P7oOoZy/arcgis/rest/services/BPA_TransmissionLines_View/FeatureServer/0
+    fields: [OperatingLineNm, VoltageMeas]
+    bbox_4326: [-123.49, 44.88, -121.65, 45.86]
+    fetch_srid: 2269
+    serves: [or/multnomah, or/clackamas, or/washington]
+    notes: >-
+      91 lines in the three counties (2026-12-24). Asked for in EPSG:2269: they
+      then lie on the shared PGE poles.
+
+  util_power_bpa_row:
+    kind: arcgis
+    label: Bonneville Power right-of-way
+    provides: utility
+    geometry: polygon
+    url: https://services3.arcgis.com/Iz3chmSt4P7oOoZy/arcgis/rest/services/BPA_RightofWay_View/FeatureServer/0
+    fields: [OBJECTID]
+    bbox_4326: [-123.49, 44.88, -121.65, 45.86]
+    fetch_srid: 2269
+    serves: [or/multnomah, or/clackamas, or/washington]
+    notes: >-
+      One area, off the same server as BPA's lines and asked for the same way; its
+      own place was not checked (2026-12-24).
 
   # --- terrain -------------------------------------------------------------
 

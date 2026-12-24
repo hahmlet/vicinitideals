@@ -12604,6 +12604,35 @@
     - flats/fit/fire_roads.py
     - flats/config/fire_roads.yaml
     - flats/ingest/quadfit.py
+- id: 2026-12-24-building-clear-of-pipes-and-power-lines
+  kind: ruling
+  date: 2026-12-24
+  scope: {}
+  question: >-
+    How far must the building stand from a public sewer main, a sewer easement,
+    a storm drain, a water main, or a high-voltage line or tower, and what
+    colour is a lot whose only building spot is on one?
+  ruling: >-
+    COORDINATOR CALL 2026-12-24, not a Steph ruling; Steph may overrule. The
+    building only: a drive or a parking court may cross. A sewer main 7.5 ft
+    from the pipe's centre, half of the narrowest easement Clean Water Services
+    and Oregon City print (15 ft); 10 ft in Gresham, whose narrowest is 20 ft,
+    and in Oregon City for a pipe over 15 inches. Portland's mapped sewer
+    easements while in force, and Bonneville Power's right-of-way, as mapped.
+    A transmission line, tower or pole 10 ft, a working figure. Portland's
+    storm drains and water mains, the pipe itself. The plan is stood elsewhere
+    first; where none fits the lot is YELLOW, never GREEN, and never RED for
+    this alone, since the owner may move the pipe or line or allow the building.
+  effect: >-
+    PIPE-UNDER-BUILDING and POWER-LINE-AT-BUILDING, asked last of every plan
+    that is not RED. Found by the false-GREEN read of 100 lots of 2026-12-24.
+  source: coordinator call 2026-12-24 (lane pipes-towers-514, FOLLOWUPS 514)
+  encoded_in:
+    - flats/config/utility_ground.yaml
+    - flats/geom/utility_ground.py
+    - flats/ingest/clear_of_utility.py
+    - flats/fit/draw.py
+
 - id: 2026-12-24-drawn-pieces-clear-of-steep-ground
   kind: ruling
   date: 2026-12-24

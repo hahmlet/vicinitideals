@@ -2399,6 +2399,36 @@ types:
     approved_by: null
     approved_on: null
     raised_from: [SEWER_STREET_MAIN]
+  PIPE-UNDER-BUILDING:
+    description: "The building stands on, or too near, a public sewer main, a mapped city sewer easement, or a Portland storm drain or water main, and no other plan that fits the lot stands clear of it. Oregon City and Gresham print that no building stands over a sewer main or easement; Clean Water Services wants 15 ft of easement for a line and Portland's Title 17 bars building in its easements without its approval. Coordinator call 2026-12-24 (rulings.yaml 2026-12-24-building-clear-of-pipes-and-power-lines, FOLLOWUPS 514), not a Steph ruling: yellow, never green and never red on this alone. A drive or a parking court over the pipe is not held."
+    kind: categorical
+    risk: possible
+    severity: 4
+    absorbs: null
+    resolution: document_review
+    scope: per_lot
+    key: [lot]
+    path: "Ask the pipe's owner (the city or Clean Water Services) where the pipe lies and how wide its easement is, and whether it would move the pipe or allow the building; a refusal ends the lot for this building"
+    priority: next
+    status: pending
+    approved_by: null
+    approved_on: null
+    raised_from: [PIPE_UNDER_BUILDING]
+  POWER-LINE-AT-BUILDING:
+    description: "The building stands within 10 ft of a mapped high-voltage transmission line, tower or pole, or inside Bonneville Power's mapped right-of-way, and no other plan that fits the lot stands clear of it. The 10 ft is a working figure: no utility's printed distance was found. Coordinator call 2026-12-24 (rulings.yaml 2026-12-24-building-clear-of-pipes-and-power-lines, FOLLOWUPS 514), not a Steph ruling: yellow, never green and never red on this alone. A drive or a parking court under the wires is not held, nor one 2 ft or more off a tower."
+    kind: categorical
+    risk: possible
+    severity: 4
+    absorbs: null
+    resolution: document_review
+    scope: per_lot
+    key: [lot]
+    path: "Read the title for the power line easement and ask the utility (PGE, PacifiCorp or Bonneville Power) how far a building must stand from the line and its towers; a line across the only building spot ends the lot for this building"
+    priority: next
+    status: pending
+    approved_by: null
+    approved_on: null
+    raised_from: [POWER_LINE_AT_BUILDING]
   ENTRANCE-GRADE-HELD:
     description: "Portland's main entrance must be within 4 ft of grade, the average ground at the outer corners of the street-facing wall (PCC 33.110.230.D, 33.120.231.D). On the floor the foundation stands the drawn building at, the entrance is over 4 ft, but by 2 in or less (ground heights from the elevation model are good to an inch or two), or the lot may be exempt -- a flag lot, an average slope of 20 percent or more from the street, or any part in the combined flood hazard area -- and that is not read. Coordinator 2026-11-28 (FOLLOWUPS 64 round 5, fg5 F3): yellow, never green."
     kind: categorical

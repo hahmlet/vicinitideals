@@ -223,11 +223,16 @@ class Fitter:
         *,
         res: float = GRID_FT,
         ground: BaseGeometry | None = None,
+        building_off: BaseGeometry | None = None,
     ) -> None:
         self.angles: tuple[float, ...] = tuple(angles) if angles is not None else angles_for()
         self._sweep = Sweep(())
         self.res = res
         self.ground = ground
+        #: Ground no building may stand on though the lane and the court may (a
+        #: public pipe, FOLLOWUPS 514): read where a plan is stood
+        #: (:func:`flats.fit.draw._ways`), not by the fits.
+        self.building_off = building_off
         #: The street directions the doors must face, and how far off them
         #: (:meth:`facing`); None where nothing binds the doors.
         self.doors: tuple[tuple[float, ...], float] | None = None
@@ -264,6 +269,7 @@ class Fitter:
         out._sweep = self._sweep.at(out.angles)
         out.res = self.res
         out.ground = self.ground
+        out.building_off = self.building_off
         out.doors = self.doors
         out._doors_at = {}
         return out
@@ -283,6 +289,7 @@ class Fitter:
         out.angles = tuple(a + 180.0 for a in self.angles)
         out.res = self.res
         out.ground = self.ground
+        out.building_off = self.building_off
         out._doors_at = {}
         out.doors = self.doors
         self._turned = out
@@ -306,6 +313,7 @@ class Fitter:
         out._sweep = self._sweep
         out.res = self.res
         out.ground = self.ground
+        out.building_off = self.building_off
         out._doors_at = {}
         out.doors = (tuple(normalize(b) for b in bearings), max(0.0, float(tol_deg)))
         return out
