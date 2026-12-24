@@ -111,6 +111,22 @@ def test_the_drive_runs_from_the_aisle_to_the_side_street(plan) -> None:
     assert sd.KEY not in s.drawing
 
 
+def test_a_court_no_wider_than_its_row_is_left_by_the_stalls_half_of_the_aisle(plan) -> None:
+    """The first stall stands at the drive's mouth: a drive hard against the
+    aisle's far side leaves a car no way in (FOLLOWUPS 376)."""
+    s = plan()
+    assert _drive(s).bounds[1] == pytest.approx(70.0)
+    narrow = dataclasses.replace(s, fit=dataclasses.replace(s.fit, court_across_ft=80.0))
+    off = (22.0 - sd._width(s)) / 2
+    assert off > 0
+    assert _drive(narrow).bounds[1] == pytest.approx(70.0 + off)
+    # The stalls by the building instead: the aisle is 88..110.
+    built = dataclasses.replace(narrow, lot=dataclasses.replace(narrow.lot, carve=shapely.box(0, 60, 10, 90)))
+    assert 90.0 <= _drive(built).bounds[1] and _drive(built).bounds[3] <= 110.0 - off
+    # One lot's drives are kept by what they were asked of: not each other's.
+    assert _drive(s).bounds[1] == pytest.approx(70.0)
+
+
 def test_a_neighbours_ground_between_the_court_and_the_street_proves_nothing(plan) -> None:
     lot = LOT.difference(shapely.box(0, 60, 4, 120))
     assert _drive(plan(lot=lot)) is None

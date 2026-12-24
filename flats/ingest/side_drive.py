@@ -209,13 +209,27 @@ def _aisle_reads(s: Any) -> tuple[float, float]:
     )
 
 
+def _no_mouth(s: Any) -> bool:
+    """Whether the court stands flush behind the building no wider than its
+    row and room to turn (:attr:`flats.fit.rectangle.Fit.court_across_ft`),
+    so the first stall is at the drive's own mouth. The turning ledger's
+    end-fed court runs out aisle-wide (:class:`flats.fit.turning.Court`); a
+    drive narrower than the aisle, hard against its far side, leaves a car no
+    way into that stall (FOLLOWUPS 376; the same car, the same search)."""
+    return s.fit.court_across_ft is not None and side_fed(s)
+
+
 def _aisles(s: Any, depth: float) -> list[tuple[float, float]]:
     """The depths of the court its aisle may stand at, from its edge by the
-    building: the bands :func:`flats.fit.draw.court_end_opening_ft` reads."""
+    building: the bands :func:`flats.fit.draw.court_end_opening_ft` reads.
+    Of a court drawn no wider than its row (:func:`_no_mouth`), the part of
+    each its drive may leave by: the middle of the aisle or nearer the
+    stalls."""
     gap, stall = _aisle_reads(s)
     aisle = depth - gap - stall
     if 0.0 < aisle < depth - gap:
-        return [(gap, gap + aisle), (depth - aisle, depth)]
+        off = max(0.0, (aisle - _width(s)) / 2) if _no_mouth(s) else 0.0
+        return [(gap + off, gap + aisle), (depth - aisle, depth - off)]
     return [(min(gap, depth), depth)]
 
 
@@ -291,7 +305,7 @@ class Site:
         reads = (
             frozenset(self.named), tuple(self.streets), tuple(self.yards_ft), self.width, self.spaced,
             repr(lot.driveway_spacing_at), repr(lot.state_highway_at), exact(lot.lot_geom),
-            tuple(map(exact, self.barred)), _aisle_reads(self.s),
+            tuple(map(exact, self.barred)), _aisle_reads(self.s), _no_mouth(self.s),
         )
         return kept(lot, "drive site", reads, object)
 
