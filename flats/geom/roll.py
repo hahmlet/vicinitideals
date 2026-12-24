@@ -87,11 +87,18 @@ class Tier:
     #: body's, and per jurisdiction the zones that are campus zones.
     campus_owners: tuple[re.Pattern[str], ...] = ()
     campus_zones: Mapping[str, frozenset[str]] = field(default_factory=dict, compare=False)
+    #: A tier of lots read one by one: ``(county, parcel number)`` -> what the
+    #: reading saw (``common_area``, ``substation``).
+    lots: Mapping[tuple[str, str], str] = field(default_factory=dict, compare=False)
 
 
 @dataclass(frozen=True)
 class RollRules:
     tiers: tuple[Tier, ...]
+    #: ``unsold_hold``: the classes whose value the state sets, not the
+    #: county (None: the hold is off), and the lots a reading settled.
+    hold_central: re.Pattern[str] | None = None
+    hold_settled: Mapping[tuple[str, str], str] = field(default_factory=dict, compare=False)
 
     def words(self, category: str) -> str:
         key = category.removeprefix(PREFIX)
@@ -155,6 +162,11 @@ def _held(body: Mapping[str, Any]) -> frozenset[str]:
     return frozenset({"housing_authority"})
 
 
+def _named(rows: Iterable[Mapping[str, Any]] | None) -> dict[tuple[str, str], str]:
+    """``(county, parcel number) -> why`` off a list of lots read by hand."""
+    return {(str(r["county"]), str(r["tlid"]).rstrip()): str(r["why"]) for r in rows or ()}
+
+
 def load_rules(path: Path = CONFIG) -> RollRules:
     doc = yaml.safe_load(path.read_text(encoding="utf-8"))
     tiers = tuple(
@@ -177,12 +189,19 @@ def load_rules(path: Path = CONFIG) -> RollRules:
             owner_names=_owner_names(path.parent / body["list"]) if body.get("list") else {},
             campus_owners=tuple(re.compile(p) for p in ((body.get("campus") or {}).get("owners") or ())),
             campus_zones={j: frozenset(zs) for j, zs in ((body.get("campus") or {}).get("zones") or {}).items()},
+            lots=_named(body.get("lots")),
         )
         for key, body in (doc.get("tiers") or {}).items()
     )
     if not tiers:
         raise ValueError(f"{path}: no tiers")
-    return RollRules(tiers)
+    kept = doc.get("unsold_hold") or {}
+    on = bool(kept.get("enabled"))
+    return RollRules(
+        tiers,
+        hold_central=re.compile(kept["central_pattern"]) if on else None,
+        hold_settled=_named(kept.get("settled")),
+    )
 
 
 def _number(v: Any) -> float | None:
@@ -271,7 +290,7 @@ def real_address(row: Mapping[str, Any]) -> bool:
     return bool(addr) and addr.lower() != "nan" and not _NO_ADDRESS.search(addr)
 
 
-def _code(row: Mapping[str, Any]) -> str:
+def property_code(row: Mapping[str, Any]) -> str:
     code = row.get("PROP_CODE")
     return "" if code is None or str(code).lower() == "nan" else str(code).strip()
 
@@ -345,7 +364,7 @@ def _public_owner(row: Mapping[str, Any], tier: Tier, groups: frozenset[str], un
     :func:`improved`, whose ``unmapped`` this is), or a public school body
     owns in a campus zone (:func:`_campus`), or None."""
     county = str(row.get("county") or "")
-    code = _code(row)
+    code = property_code(row)
     tlid = str(row.get("tlid") or row.get("TLID") or "").rstrip()
     group = tier.owners.get(tlid) if county in tier.counties else None
     if group not in groups:
@@ -376,6 +395,46 @@ def owner_hold(row: Mapping[str, Any], rules: RollRules, unmapped: str = "value"
     return None
 
 
+def _new_block(
+    row: Mapping[str, Any], tier: Tier, built: Mapping[tuple[str, str], list[tuple[str, Any]]] | None
+) -> bool:
+    """New houses stand around the lot, by ``tier``'s
+    ``keep_checked_when_block_built``. No year, no geometry: it is not shown."""
+    if not built or tier.built_since is None or (own := geometry(row)) is None:
+        return False
+    tlid = str(row.get("tlid") or row.get("TLID") or "").rstrip()
+    near = sum(1 for other, geom in built.get(block(row), ()) if other != tlid and own.distance(geom) <= tier.built_within_ft)
+    return near >= tier.built_lots
+
+
+def unsold_hold(
+    row: Mapping[str, Any],
+    rules: RollRules,
+    built: Mapping[tuple[str, str], list[tuple[str, Any]]] | None = None,
+) -> str | None:
+    """Why a lot :func:`read` lets through at $0 may still be land nobody
+    sells, or None (FOLLOWUPS 389; rulings.yaml
+    2026-12-23-zero-value-old-block-yellow, a coordinator call).
+
+    Steph screens a $0 lot with an address because a lot the county has not
+    valued yet looks like that (2026-10-09). Two $0 lots do not: one the state
+    values instead of the county (a utility's or a railroad's land), and one
+    whose block is not newly built, where the county has had years to value it
+    and a neighbourhood's pool or green looks the same. Call it on a lot
+    :func:`read` does not rule out; the lot is held YELLOW, never RED."""
+    if rules.hold_central is None or not zero_value(row):
+        return None
+    county = str(row.get("county") or "")
+    if (county, str(row.get("tlid") or row.get("TLID") or "").rstrip()) in rules.hold_settled:
+        return None
+    code = property_code(row)
+    if code.isdigit() and rules.hold_central.match(code.zfill(3)):
+        return f"{county} roll, value $0, class {code.zfill(3)}: valued by the state, not the county, as a utility's or a railroad's land is"
+    if real_address(row) and not _new_block(row, rules.tier("no_address"), built):
+        return f"{county} roll, value $0 at a street address, where new houses do not stand around it: it may be the neighbourhood's common land"
+    return None
+
+
 def read(
     row: Mapping[str, Any],
     rules: RollRules,
@@ -396,7 +455,7 @@ def read(
     body's campus land (:func:`_campus`).
     """
     county = str(row.get("county") or "")
-    code = _code(row)
+    code = property_code(row)
     tlid = str(row.get("tlid") or row.get("TLID") or "").rstrip()
     zero = zero_value(row)
 
@@ -406,7 +465,10 @@ def read(
     for tier in rules.tiers:
         if not tier.enabled:
             continue
-        if tier.key == "public_land":
+        if tier.lots:
+            if (why := tier.lots.get((county, tlid))) is not None:
+                return hit(tier.key, why)
+        elif tier.key == "public_land":
             if county in tier.counties and tier.pattern and tier.pattern.match(code):
                 meaning = EXEMPT_MEANING.get(code[1], "public")
                 return hit(tier.key, f"{county} roll code {code} ({meaning})")
@@ -435,10 +497,8 @@ def read(
                 return hit(tier.key, f"{county} roll code {code}, value $0")
         elif tier.key == "no_address":
             if zero and not real_address(row):
-                if built and tier.built_since is not None and (own := geometry(row)) is not None:
-                    near = sum(1 for other, geom in built.get(block(row), ()) if other != tlid and own.distance(geom) <= tier.built_within_ft)
-                    if near >= tier.built_lots:
-                        continue
+                if _new_block(row, tier, built):
+                    continue
                 return hit(tier.key, f"{county} roll, value $0, no street address")
     return None
 
@@ -471,7 +531,7 @@ def no_existing_dwelling(row: Mapping[str, Any]) -> bool | None:
     if bldg is None:
         return None
     landuse = str(row.get("LANDUSE") or "").strip().upper()
-    code = _code(row)
+    code = property_code(row)
     classed = len(code) == 3 and code.isdigit()
     vacant = landuse == "VAC" or (classed and code[1:] == "00")
     residential = landuse in RESIDENTIAL_LANDUSE or (classed and code[0] in "17" and code[1:] != "00")

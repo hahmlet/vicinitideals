@@ -37,11 +37,13 @@ def tier(**kw: Any) -> str | None:
 # --- the ruling, as the config holds it -------------------------------------
 
 
-def test_the_four_tiers_steph_ruled_are_on() -> None:
+def test_the_tiers_steph_ruled_are_on() -> None:
     on = {t.key: t.enabled for t in roll.load_rules().tiers}
     # public_owner: Multnomah's public land by owner of record (FOLLOWUPS
     # 205, flats/tests/test_public_owner.py).
+    # common_area and substation: lots read one by one (FOLLOWUPS 389).
     assert on == {
+        "common_area": True, "substation": True,
         "public_land": True, "public_owner": True, "tract": True, "condo_common": True, "open_space": True, "no_address": True,
     }
 
@@ -273,6 +275,100 @@ def test_new_houses_do_not_spare_a_tract_or_public_land() -> None:
     assert _read_with({**_bare("1S214CD27300"), "PROP_CODE": "940"}, neighbours) == "public_land"
 
 
+# --- a $0 lot with an address in an old block (rulings.yaml 2026-12-23-zero-value-old-block-yellow, FOLLOWUPS 389) ---
+
+
+@pytest.mark.parametrize(
+    ("county", "tlid", "over", "said"),
+    [
+        # The pool and the green rel29 was about to show GREEN, and one with land value but no tax.
+        ("washington", "1N118DA11300", {"PROP_CODE": "000", **ZERO}, "common_area"),
+        ("washington", "1S206DA15300", {"PROP_CODE": "000", **ZERO}, "common_area"),
+        ("washington", "2S116AA05100", {"PROP_CODE": "000", **ZERO, "LANDVAL": 300_470.0, "TOTALVAL": 300_470.0}, "common_area"),
+        ("multnomah", "1S3E21BB  -13500", {"PROP_CODE": "100", **ZERO}, "common_area"),
+        ("clackamas", "32E06AD00400", {"PROP_CODE": "3", **ZERO}, "substation"),
+        ("clackamas", "1N118DA11300", {**ZERO}, None),  # the same number in another county is another lot
+    ],
+)
+def test_a_lot_read_by_name_is_red(county: str, tlid: str, over: dict[str, Any], said: str | None) -> None:
+    assert tier(county=county, tlid=tlid, **over) == said
+
+
+def _held(row: dict[str, Any], others: list[dict[str, Any]] | None = None) -> str | None:
+    rules = roll.load_rules()
+    assert roll.read(row, rules, roll.built_lots([row, *(others or [])], rules)) is None
+    return roll.unsold_hold(row, rules, roll.built_lots([row, *(others or [])], rules))
+
+
+def _addressed(**kw: Any) -> dict[str, Any]:
+    return {**_bare("1S214CD27300"), "site_address": "1 MAIN ST", **kw}
+
+
+def test_a_zero_lot_with_an_address_is_held_unless_its_block_is_new() -> None:
+    new = _block("washington", "1S214CD", [2021, 2022, 2025, 1990])
+    assert _held(_addressed(), new) is None
+    assert "common land" in str(_held(_addressed(), _block("washington", "1S214CD", [2005, 2006, 2007, 2022, 2023])))
+    # Whatever the class: only Washington's roll writes 000 on common land.
+    assert "common land" in str(_held(_addressed(PROP_CODE="100")))
+
+
+@pytest.mark.parametrize("over", [{"wkb": None}, {"wkb": b"junk"}])
+def test_a_zero_lot_with_no_evidence_is_held(over: dict[str, Any]) -> None:
+    assert _held(_addressed(**over), _block("washington", "1S214CD", [2022] * 5)) is not None
+    rules = roll.load_rules()
+    assert roll.unsold_hold(_addressed(), rules) is not None  # no table of built lots at all
+
+
+def test_a_lot_with_any_value_on_the_roll_or_none_shown_is_not_held() -> None:
+    assert _held(_addressed(**WORTH)) is None
+    assert _held(_addressed(LANDVAL=90_000.0, TOTALVAL=90_000.0)) is None
+    assert _held(_addressed(ASSESSVAL=None)) is None
+
+
+@pytest.mark.parametrize("code", ["003", "013", "023", "073", "3"])
+def test_land_the_state_values_is_held_even_among_new_houses(code: str) -> None:
+    """1N1E16AB -04101, a telephone exchange on an infill block, was GREEN: new
+    houses round it spared it, and its roll address is only a levy code."""
+    new = _block("washington", "1S214CD", [2022] * 5)
+    assert "valued by the state" in str(_held(_addressed(PROP_CODE=code, site_address="LEVY CODE 710"), new))
+    assert _held(_addressed(PROP_CODE=code, **WORTH), new) is None
+
+
+def test_a_private_lot_read_by_name_is_not_held() -> None:
+    settled = {"county": "multnomah", "tlid": "1S2E02BA  -14900", "PROP_CODE": "100"}
+    assert _held(_addressed(**settled)) is None
+    assert _held(_addressed(**{**settled, "tlid": "1S2E02BA  -14901"})) is not None
+
+
+def test_assign_holds_a_measured_zero_lot_yellow_and_leaves_red_and_unmeasured_alone(tmp_path: Path) -> None:
+    green = {"design": "d1", "triage": "green", "if_signed": "green", "colour": "green"}
+    bridge = _bridge(
+        tmp_path,
+        [
+            {"TLID": "POOL", **green},
+            {"TLID": "HOUSE", **green},
+            {"TLID": "TIGHT", "design": "d1", "triage": "red", "if_signed": "red", "colour": "red"},
+            {"TLID": "1N118DA11300", **green},
+        ],
+        {},
+    )
+    zero = {"county": "washington", "PROP_CODE": "000", **ZERO}
+    normalized = _normalized(
+        tmp_path,
+        [{"tlid": t, **zero} for t in ("POOL", "TIGHT", "1N118DA11300", "UNSCANNED")] + [{"county": "washington", "tlid": "HOUSE"}],
+    )
+    meta = az.assign(normalized, bridge, tmp_path / "out")
+    by = pd.read_parquet(tmp_path / "out" / "lots.parquet").set_index("TLID")
+    pool = by.loc["POOL"]
+    assert (pool["colour"], pool["triage"], pool["if_signed"], pool["reasons"]) == ("yellow", "unknown", "unknown", "MAY_BE_COMMON_LAND")
+    assert json.loads(pool["flags"])[0]["code"] == "LOT-MAY-BE-COMMON-LAND"
+    assert by.loc["HOUSE"]["colour"] == "green" and by.loc["TIGHT"]["colour"] == "red"
+    assert "MAY_BE_COMMON_LAND" not in str(by.loc["UNSCANNED"]["reasons"])
+    assert by.loc["1N118DA11300"]["colour"] == "red" and "common area" in by.loc["1N118DA11300"]["binds"]
+    assert meta["assign"]["roll_held_lots"] == ["POOL"]
+    assert "MAY_BE_COMMON_LAND" in (tmp_path / "out" / "summary.md").read_text(encoding="utf-8")
+
+
 # --- the reading step and assign -------------------------------------------------
 
 
@@ -325,16 +421,17 @@ def test_assign_answers_a_roll_lot_red_with_no_reading_file(tmp_path: Path) -> N
 
 
 def test_assign_and_the_reading_step_spare_a_bare_lot_among_new_houses(tmp_path: Path) -> None:
+    # An invented lot number: the owner of record of the real one (27300) is an association (FOLLOWUPS 397).
     houses = [{"county": "washington", "tlid": f"1S214CD0{i}000", "YEARBUILT": 2022, "wkb": _box(100.0 + 10 * i, 0)} for i in range(3)]
-    bare = {"county": "washington", "tlid": "1S214CD27300", "PROP_CODE": "000", "site_address": None, "wkb": _box(0, 0), **ZERO}
+    bare = {"county": "washington", "tlid": "1S214CD27999", "PROP_CODE": "000", "site_address": None, "wkb": _box(0, 0), **ZERO}
     bridge = _bridge(
         tmp_path,
-        [{"TLID": "1S214CD27300", "design": "d1", "triage": "green", "if_signed": "green", "colour": "green"}],
+        [{"TLID": "1S214CD27999", "design": "d1", "triage": "green", "if_signed": "green", "colour": "green"}],
         {},
     )
     az.assign(_normalized(tmp_path, [bare, *houses]), bridge, tmp_path / "out")
     frame = pd.read_parquet(tmp_path / "out" / "lots.parquet").set_index("TLID")
-    assert frame.loc["1S214CD27300"]["colour"] == "green"
+    assert frame.loc["1S214CD27999"]["colour"] == "green"
     lots = pd.DataFrame([{**bare, "YEARBUILT": 0}, *[{**h, "PROP_CODE": "100", "site_address": "1 MAIN ST", **WORTH} for h in houses]])
     assert len(step.measure_roll(lots)) == 0
 

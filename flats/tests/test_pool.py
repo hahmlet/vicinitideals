@@ -332,6 +332,14 @@ def test_a_slow_tail_chunk_is_copied_and_checked(tmp_path):
     assert report.tail_copies >= 1
 
 
+def test_an_answered_run_does_not_wait_for_a_slow_second_copy(tmp_path):
+    # The laptop needs 5,000 s for its last lot; 137's copy answers it in 1 s.
+    fake = FakePool({"137": {"slots": 1, "speed": 1.0}, "laptop": {"slots": 1, "speed": 5000.0}})
+    report, order, _, _ = run(fake, rows_of(4), tmp_path, chunk_size=1, tail_min=5.0, tail_factor=2.0, late_copy=45.0)
+    assert sorted(order) == list(range(4)) and report.tail_copies == 1
+    assert report.cross_checked == 0 and fake.now < 120
+
+
 def test_two_copies_that_disagree_fail_the_run(tmp_path):
     fake = FakePool({"137": {"slots": 1, "speed": 30.0}, "odd": {"slots": 1, "speed": 1.0, "garble": True}})
     # 137 is slow; its tail chunk is copied to "odd", which answers differently.

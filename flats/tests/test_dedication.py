@@ -729,12 +729,17 @@ def test_milwaukie_a_bicycle_street_takes_its_class_row_widened(rules, cls, rout
     assert _mil_rule(rules).floor_for(classes, "R-MD", ("R-MD",)) == half
 
 
-def test_milwaukie_the_bicycle_widening_is_the_two_items_printed() -> None:
+def test_milwaukie_the_bicycle_widening_is_the_two_items_printed(rules) -> None:
     path = pathlib.Path(__file__).resolve().parents[1] / "provenance" / "docs" / "or" / "clackamas" / "milwaukie"
     lines = path.joinpath("pws.5-transportation.txt").read_text(encoding="utf-8").splitlines()
     text = " ".join(" ".join(lines[131:141]).split())
     assert "Where travel lanes are next to a curb line, an additional 1 ft of travel lane width" in text
     assert "Where shared lanes or bicycle boulevards are planned, up to an additional 6 ft" in text
+    assert "Where a travel lane is located between curbs, an additional 2 ft of travel lane width" in text
+    # Each held as printed, added by the dedication.
+    held = rules.resolve(MILWAUKIE, "R-MD")
+    assert (held.get(dedication.WIDENED_FIELD), held.get(dedication.WIDENED_CURB_FIELD)) == (6, 2)
+    assert _mil_rule(rules).widened == 4.0
 
 
 def test_milwaukie_unread_on_the_bicycle_map_takes_the_deeper(rules) -> None:

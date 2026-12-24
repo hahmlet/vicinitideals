@@ -16,7 +16,7 @@ from pathlib import Path
 from types import SimpleNamespace
 
 import pytest
-from shapely.geometry import Polygon
+from shapely.geometry import MultiPolygon, Polygon
 
 from flats.geom import sight_triangle as sight
 from flats.geom.edges import Edge, EdgeClass, LotEdges, Tier, bearing_deg
@@ -221,6 +221,18 @@ def test_the_mouth_of_a_drive_across_a_bend_is_the_whole_of_it() -> None:
     m = sight.drive_mouth(lane, lot, edges)
     assert m.cx == pytest.approx(47.0, abs=0.1) and m.half_ft == pytest.approx(6.0, abs=0.1)
     assert (m.tx, m.ty) == pytest.approx((1.0, 0.0), abs=1e-6)
+
+
+def test_a_drive_drawn_in_two_pieces_has_the_mouth_of_the_piece_at_the_street() -> None:
+    """A drive cut by ground that is not the lot's stopped the whole scan
+    (rel29b, 2026-12-23)."""
+    lot, edges = _lot([(0, 0), (100, 0), (100, 100), (0, 100)], [FRONT, SIDE, REAR, SIDE])
+    street, beyond = Polygon([(40, 0), (52, 0), (52, 20), (40, 20)]), Polygon([(40, 30), (60, 30), (60, 60), (40, 60)])
+    m = sight.drive_mouth(MultiPolygon([beyond, street]), lot, edges)
+    assert m == sight.drive_mouth(street, lot, edges)
+    assert m.cx == pytest.approx(46.0) and m.half_ft == pytest.approx(6.0)
+    # Neither piece at the street: no mouth, as for a drive in one piece.
+    assert sight.drive_mouth(MultiPolygon([beyond, Polygon([(40, 70), (52, 70), (52, 80)])]), lot, edges) is None
 
 
 def test_the_drive_mouth_and_its_triangles() -> None:
@@ -528,7 +540,7 @@ def test_the_bridge_holds_a_court_or_drive_in_the_corner_area(monkeypatch) -> No
             clear_vision=SimpleNamespace(corner=r, driveway=None),
             lot_geom=lot_geom, edges=edges, zone="R",
         )
-        green = SimpleNamespace(triage=Triage.green, colour=None)
+        green = SimpleNamespace(triage=Triage.green, colour=None, flags=())
         s = _S(LotFacts(driveway_spacing="clear", lot_sqft=10000), green, green,
                {"fits": True, "court": court, "lane": lane, "building": _ring(50, 50, 90, 90)})
         return quadfit.sight_corner_court_checked(s, lot, policy=None, relief=None)
@@ -665,12 +677,12 @@ def test_the_bridge_flags_a_building_in_the_engineer_set_drive_area(monkeypatch)
 
     monkeypatch.setattr(quadfit, "screen", lambda *a, **k: "rescreened")
     monkeypatch.setattr(quadfit, "_if_signed", lambda *a, **k: "signed")
-    monkeypatch.setattr(quadfit, "_lane_in_from_street", lambda s: True)
+    monkeypatch.setattr(quadfit, "_sight_drives", lambda s, lot: (s.drawing["lane"],))
     monkeypatch.setattr(quadfit, "drive_width", lambda *a, **k: 12.0)
     monkeypatch.setattr(sight_mod, "drive_mouth", lambda *a, **k: "mouth")
     monkeypatch.setattr(sight_mod, "driveway_area", lambda *a, **k: "area")
     lot_geom, edges = square()
-    green = SimpleNamespace(triage=Triage.green, colour=None)
+    green = SimpleNamespace(triage=Triage.green, colour=None, flags=())
 
     @dataclasses.dataclass(frozen=True)
     class _SE(_S):
@@ -680,7 +692,7 @@ def test_the_bridge_flags_a_building_in_the_engineer_set_drive_area(monkeypatch)
         monkeypatch.setattr(sight_mod, "reaches", lambda *a, **k: reaches)
         lot = SimpleNamespace(
             clear_vision=SimpleNamespace(corner=None, driveway=r), lot_geom=lot_geom,
-            edges=edges, zone="R", layer_id=None,
+            edges=edges, zone="R", layer_id=None, access=(),
         )
         s = _SE(LotFacts(driveway_spacing="clear", lot_sqft=10000), green, green,
                 {"fits": True, "lane": _ring(40, 0, 52, 30), "building": _ring(20, 30, 80, 60)},
@@ -713,7 +725,7 @@ def test_the_bridge_flags_a_court_in_the_engineer_set_area(monkeypatch) -> None:
     lot = SimpleNamespace(
         clear_vision=SimpleNamespace(corner=r, driveway=None), lot_geom=lot_geom, edges=edges, zone="R",
     )
-    green = SimpleNamespace(triage=Triage.green, colour=None)
+    green = SimpleNamespace(triage=Triage.green, colour=None, flags=())
 
     def run(court: list):
         s = _S(LotFacts(driveway_spacing="clear", lot_sqft=10000), green, green,

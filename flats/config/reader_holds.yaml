@@ -1,0 +1,24 @@
+# Lots a person read before a release and would not call GREEN, held YELLOW at
+# the assign step (flats/ingest/reader_holds.py) until the fault is fixed or the
+# question answered (FOLLOWUPS 503). A stopgap, never a rule: each lot names the
+# item that will settle it, and is taken off here when that ships. It can only
+# take a GREEN away.
+#
+#   lots:
+#     "<TLID, spelled as the lot table spells it>": {item: <FOLLOWUPS number>, why: "<what the reader found>"}
+# Read 2026-12-24 before the rel29b release (rel29b.*.read.md, outside git).
+lots:
+  "1S123AD01026": {item: 398, why: "within 200 ft of a mapped wetland once the map is laid in its right place"}
+  "1S2E21CD  -00100": {item: 504, why: "its doors stand 46.7 degrees off Crystal Springs Boulevard, and the code allows 45"}
+  "1S3E07CD  -02600": {item: 505, why: "its only driveway meets Naegeli Drive 53.6 degrees off square, and the code asks for a perpendicular entrance"}
+  "1S128AB03400": {item: 504, why: "its door wall stands 46.4 degrees off the street, and the code allows 45"}
+  "1S1E13BC  -00500": {item: 506, why: "a college owns it, in Portland's campus zone, and school land is ruled out"}
+  "21E11DB02100": {item: 505, why: "its drive meets the street at 71 degrees, the county asks 80 to 100, and no square drive reaches the parking"}
+  "12E32DC01700": {item: 505, why: "its drive meets the street at about 30 degrees, and the county asks 80 to 100"}
+  "22E09BC02200": {item: 505, why: "its drive meets the street at about 23 degrees, and the county asks 80 to 100"}
+  "1S119AC07500": {item: 507, why: "its parking fills the front yard on SW 170th Avenue, an arterial, where the county bars townhouse parking"}
+  "1S101DD01500": {item: 336, why: "a paved driveway that serves other homes crosses the lot under the drawn parking"}
+  "1N2E36CB  -00100": {item: 331, why: "a strip the city owns keeps it off the side street, and nobody has screened it with that street counted"}
+  "1N2E36DB  -04200": {item: 331, why: "a strip the city owns keeps it off the side street, and nobody has screened it with that street counted"}
+  "1S2E01BA  -01600": {item: 331, why: "a strip the city owns keeps it off the side street, and nobody has screened it with that street counted"}
+  "1S2E20DA  -05600": {item: 331, why: "a strip the city owns keeps it off the side street, and nobody has screened it with that street counted"}
