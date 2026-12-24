@@ -377,6 +377,7 @@ from flats.score.screen import (
     PARKING_FRONT_SHARE,
     BUILDING_SHARE,
     CLOSER_LOOK_COURT_END,
+    CLOSER_LOOK_COURT_MOUTH,
     CLOSER_LOOK_L_COURT_UNDRAWN,
     CLOSER_LOOK_DRIVE_TOUCH,
     CLOSER_LOOK_DRIVE_UNDRAWN,
@@ -4369,8 +4370,13 @@ def court_setback_readings(
     The court is measured whole, stalls and aisle: the drawing does not seat
     the stalls inside it, so a court whose aisle alone stands in the setback
     is held too (conservative)."""
-    if _COURT_SETBACK.get() is False:
-        return ()
+    return () if _COURT_SETBACK.get() is False else street_setback_readings(s)
+
+
+def street_setback_readings(
+    s: "Screened",
+) -> tuple[tuple[tuple[float, float, float, float, float], ...], ...]:
+    """:func:`court_setback_readings`, whether its hold is on or off."""
     rules = s.rules
     exempted = set(rules.exempted)
     if PARKING_STREET_SETBACK in exempted:
@@ -9292,8 +9298,16 @@ def drive_drawn(s: Screened, lot: QuadfitLot) -> Screened | None:
         return s
     if not plan.get("lane") or not _ways_out(straight, plan, lot, s.fit.angle_deg, **how):
         return None
+    return _off_court_drawn(s)
+
+
+def _off_court_drawn(s: Screened, keeps: Callable[[dict[str, Any]], bool] | None = None) -> Screened | None:
+    """``s`` with a drive drawn straight off its court's end though its lane
+    points elsewhere (:func:`drive_drawn`), or None; ``keeps`` as
+    :func:`flats.ingest.side_drive.opened`'s."""
+    plan = s.drawing or {}
     by = drive_elsewhere.DriveTry(missed=drive_spot_missed, ranks=street_line_ranks)
-    ring = side_drive.opened(s, drive_elsewhere.street_lets(s, by))
+    ring = side_drive.opened(s, drive_elsewhere.street_lets(s, by), keeps)
     if ring is None or _setback_bars(s, ring):
         return None
     route = {"building": plan.get("building"), "drive": ring, OFF_COURT: True}
@@ -9323,14 +9337,131 @@ def _route_held(plan: Mapping[str, Any]) -> Any | None:
     return held.get("drive") if held.get("building") == plan.get("building") else None
 
 
-def way_in_drawn(s: Screened, lot: QuadfitLot) -> Screened:
+def way_in_drawn(s: Screened, lot: QuadfitLot, reads: Callable[[Screened], Screened] | None = None) -> Screened:
     """``s`` with the way in its plan runs drawn (:func:`drive_drawn`), before
     the checks that read where a car comes in, the clear-vision areas first.
-    Colours nothing: :func:`drive_street_checked` holds a plan that shows none."""
+    Colours nothing: :func:`drive_street_checked` holds a plan that shows none.
+    ``reads``: the later checks that read where the drive stands. Of the places
+    a car can use the court from, one they pass is taken first."""
     plan = s.drawing
     if not plan or not plan.get("fits") or not _shown_green(s):
         return s
-    return drive_drawn(s, lot) or s
+    drawn = drive_drawn(s, lot)
+    # A drive to the court's end, where the car cannot use every stall off
+    # the one drawn, or off any narrower than the aisle where none is: drawn
+    # where it can (FOLLOWUPS 385).
+    if drawn is not None and not _mouth_open(drawn, lot):
+        # With no lane, a drive drawn anew stands in the place of the one the
+        # planted strip was routed round (:data:`STRIP_ROUTE_KEY`).
+        bare = dataclasses.replace(
+            drawn, drawing={k: v for k, v in drawn.drawing.items() if k != STRIP_ROUTE_KEY}
+        )
+        redraw = functools.partial(*(
+            (_off_court_drawn, drawn) if plan.get("lane") else (side_drive.mouth_drawn, bare)
+        ))
+
+        def kept(way: dict[str, Any]) -> bool:
+            return _drive_ground_kept(drawn, lot, way)
+
+        def passed(way: dict[str, Any]) -> bool:
+            return kept(way) and _shown_green(reads(dataclasses.replace(drawn, drawing=way)))
+
+        return (reads and redraw(passed)) or redraw(kept) or drawn
+    return drawn or s
+
+
+def _drive_place_reads(
+    lot: QuadfitLot, roads: Any, *, policy: SlackPolicy, relief: ReliefPolicy
+) -> Callable[[Screened], Screened]:
+    """The checks after :func:`way_in_drawn` that another place for the drive
+    into the same court may answer: where along the street the spacing clears,
+    somebody else's way over the lot, its clear-vision area and the lot
+    lines."""
+
+    def read(s: Screened) -> Screened:
+        at = drive_spot_checked(s, lot)
+        at = others_way.checked(at, lot.others_way, lambda: _front_drives(at, lot, at.drawing or {}))
+        return driveway_lot_line_checked(sight_driveway_checked(at, lot, roads, policy=policy, relief=relief), policy)
+
+    return read
+
+
+def _mouth_open(s: Screened, lot: QuadfitLot) -> bool:
+    """:func:`flats.ingest.side_drive.mouth_open` of the drive ``s`` shows,
+    and the plan with it still what the code lets it pave
+    (:func:`_drive_ground_kept`): past a drawn lane, only one that runs off
+    the court's end."""
+    plan = s.drawing or {}
+    route = _route_held(plan)
+    if route and plan.get("lane") and not plan[STRIP_ROUTE_KEY].get(OFF_COURT):
+        return True
+    if not side_drive.mouth_open(s, plan, route):
+        return False
+    drive = route or (None if plan.get("lane") else plan.get(side_drive.KEY))
+    return not drive or not side_drive.mouth_asked(s) or _drive_ground_kept(s, lot, {**plan, side_drive.KEY: drive})
+
+
+def _drive_ground_kept(s: Screened, lot: QuadfitLot, drawn: dict[str, Any]) -> bool:
+    """Whether ``s``'s plan, its drive drawn as ``drawn`` has it, paves no more
+    of a street yard than the zone lets it (:func:`_paving_clear`), leaves the
+    outdoor square the zone asks, or as much of it as the plan passed with
+    (:func:`_kept_ground`), keeps the planted strip (:func:`_drive_strip_kept`)
+    and crosses no setback the code bars a drive through."""
+    ring = drawn[side_drive.KEY]
+    if _setback_bars(s, ring) or not _drive_strip_kept(s, lot, ring) or _paving_clear(s, lot, drawn) is False:
+        return False
+    side = s.rules.get("open_space_min_dimension_ft")
+    if side is None or s.facts is None:
+        return True
+    left = getattr(_kept_ground(dataclasses.replace(s, drawing=drawn), lot), "outdoor_square_drawn_ft", None)
+    passed = s.facts.outdoor_square_drawn_ft
+    return left is None or left >= min(float(side), math.inf if passed is None else passed)
+
+
+def _drive_strip_kept(s: Screened, lot: QuadfitLot, ring: Any) -> bool:
+    """Whether a drive drawn as ``ring`` keeps the planted strip ``s``'s zone
+    designs in off the lot lines, as :func:`strip_drive_checked` measures the
+    drive, or misses it by no more than the plan passed with."""
+    if s.rules.get("parking_lot_line_buffer_binds") is not True or not strip_reaches_lane(s.rules):
+        return True
+    strip = lot_line_buffer_ft(s.rules)
+    if strip <= 0:
+        return True
+    short = strip - _least_ft([_ring_poly(ring)], _strip_lines(s, lot)[1])
+    return short < STRIP_PRINT_FT or short <= float((s.drawing or {}).get(STRIP_SHORT_KEY) or 0.0) + 1e-6
+
+
+#: The flag a court reached at its end carries where no drive found lets a car
+#: use every stall (FOLLOWUPS 385).
+COURT_MOUTH = "ACCESS-COURT-MOUTH"
+
+
+def court_mouth_checked(s: Screened, lot: QuadfitLot) -> Screened:
+    """``s`` held out of GREEN where the car was not found to use every stall
+    of its court off the drive drawn to the court's end
+    (:mod:`flats.ingest.court_mouth`): the drive is narrower than the aisle,
+    the court no longer than its row, and no place along the aisle, widened as
+    the code and the yard allow, was found that a car can turn in from. Never
+    RED: another court or a drive the city lets run wider may answer it."""
+    if not _shown_green(s) or _mouth_open(s, lot):
+        return s
+    flag = flag_plan.Flag(
+        COURT_MOUTH, flag_plan.LOT, CLOSER_LOOK_COURT_MOUTH,
+        source=(
+            "the drive is narrower than the parking aisle and the first stall stands at its mouth: at no place "
+            "it can meet the court was a car found to get in and out of every stall in four moves"
+        ),
+    )
+
+    def ask(x: Screening) -> Screening:
+        if not flag_plan.view_green(x):
+            return x
+        reasons = x.reasons if CLOSER_LOOK_COURT_MOUTH in x.reasons else (*x.reasons, CLOSER_LOOK_COURT_MOUTH)
+        flags = x.flags if any(f.code == flag.code for f in x.flags) else (*x.flags, flag)
+        triage = Triage.yellow if x.triage is Triage.green else x.triage
+        return dataclasses.replace(x, triage=triage, reasons=reasons, flags=flags)
+
+    return dataclasses.replace(s, screening=ask(s.screening), signed=ask(s.signed))
 
 
 def _drive_lines(s: Screened, lot: QuadfitLot) -> dict[str, Any]:
@@ -11759,7 +11890,7 @@ def _finished(
     ))
     # Last, on the plan the row shows: every step above may stand it elsewhere
     # (FOLLOWUPS 349). A step added later goes above this line.
-    return [stream_checked(s, lot) for s in final]
+    return [stream_checked(court_mouth_checked(s, lot), lot) for s in final]
 
 
 def _spot_holds_clear(s: Screened, lot: QuadfitLot, *, policy: SlackPolicy, relief: ReliefPolicy) -> bool:
@@ -11790,7 +11921,7 @@ def _end_read(s: Screened, lot: QuadfitLot, roads: Any, *, policy: SlackPolicy, 
     s = court_yard_checked(s, policy=policy, relief=relief)
     s = alley_court_checked(s, policy=policy, relief=relief)
     s = drive_throat_checked(s, policy=policy, relief=relief)
-    s = way_in_drawn(s, lot)
+    s = way_in_drawn(s, lot, _drive_place_reads(lot, roads, policy=policy, relief=relief))
     s = sight_driveway_checked(s, lot, roads, policy=policy, relief=relief)
     s = sight_corner_court_checked(s, lot, policy=policy, relief=relief)
     s = entrance_drawn_checked(s, policy=policy, relief=relief)
@@ -11801,7 +11932,7 @@ def _end_read(s: Screened, lot: QuadfitLot, roads: Any, *, policy: SlackPolicy, 
     s = plan_parking_checked(s, lot)
     s = lot_line_buffer.checked(s, lot)
     s = plan_clearances.entrance_walkway_checked(plan_clearances.alley_centreline_checked(s, lot), lot)
-    s = court_end_checked(drive_touch_checked(s))
+    s = court_mouth_checked(court_end_checked(drive_touch_checked(s)), lot)
     s = drive_spot_checked(drive_street_checked(s, lot), lot)
     s = access_setback.checked(l_court_checked(s))
     return driveway_lot_line_checked(s, policy)
@@ -14344,7 +14475,7 @@ def _screen_lot_once(
         # A moved side-street court's drive, proven again on the plan kept.
         won = side_drive.settled(won)
         # The way in it runs where its lane points elsewhere (FOLLOWUPS 355).
-        won = way_in_drawn(won, lot)
+        won = way_in_drawn(won, lot, _drive_place_reads(lot, roads, policy=policy, relief=relief))
         won = sight_driveway_checked(won, lot, roads, policy=policy, relief=relief)
         won = sight_corner_court_checked(won, lot, policy=policy, relief=relief)
         won = entrance_drawn_checked(won, policy=policy, relief=relief)
@@ -14382,7 +14513,7 @@ def _screen_lot_once(
         won = drive_touch_checked(won)
         # A court fed across a side yard whose drawn aisle meets no street
         # (or side alley) line along a drive's width (FOLLOWUPS 4(e)(iii)).
-        won = court_end_checked(won)
+        won = court_mouth_checked(court_end_checked(won), lot)
         # Parking no drive reaches from any street line (drive-to-side-line),
         # or none the plan draws (FOLLOWUPS 355).
         won = drive_street_checked(won, lot)
@@ -20049,7 +20180,10 @@ def cap_layout_placed(
     not, else the first that fails nothing: it stands on a question of its
     own, not on the cap. Where there is none ``s`` stays over its cap: a miss
     where every layout listed was tried, else a question
-    (:attr:`flats.score.screen.LotFacts.cap_layout_untried`)."""
+    (:attr:`flats.score.screen.LotFacts.cap_layout_untried`). One a cap
+    refuses only for the widening the car needs at its drive's mouth is tried
+    straight, last: it stands on the question whether the car can use it
+    (:func:`court_mouth_checked`), not on a miss (FOLLOWUPS 385)."""
     if (
         s.facts is None
         or not _STRIP_PLACING.get()
@@ -20085,8 +20219,6 @@ def cap_layout_placed(
     def asks(x: Screening) -> set[str]:
         return {f.code for f in x.flags}
 
-    held: Screened | None = None
-    asked = tried = 0
     front_max = None if most is None else most + FRONT_TOL_FT
     ground = getattr(fitter, "ground", None)
     found = cap_layouts.candidates(s, _cap_streets(s), front_max, ground)
@@ -20095,31 +20227,44 @@ def cap_layout_placed(
         # The drive may owe another street than the one tried here.
         every = tuple(line for street in _cap_streets(s) for line in street.lines)
         whole = not cap_layouts.candidates(s, _cap_streets(s), front_max, ground, named=every).spots
-    for at, drawn in cap_layouts.plans(s, found.spots, keep):
-        if asked >= CAP_DOORS_MAX or tried >= CAP_SCREENED_MAX:
-            whole = False
-            break
-        asked += 1
-        clear = terrain is None or foundation_cap.clear_of(
-            foundation_cap.facts_of(at, terrain=terrain, **cap_inputs(at))
-        )
-        if not clear and (held is not None or asked % 10):
-            continue
-        tried += 1
-        # Marked, so the end of the chain proves the way in again.
-        got = restood(
-            side_drive.marked(dataclasses.replace(s, fit=at.fit)), at, drawn, lot, terrain, rules=rules, policy=policy,
-            relief=relief, step_deg=step_deg, roads=roads, accept=stands,
-        )
-        if got is None:
-            continue
-        got = dataclasses.replace(got, fit=at.fit, cap_court=got.drawing.get("court"))
-        if clear and (got.signed.triage is Triage.green or asks(got.signed) <= asks(s.signed)):
-            return got
-        held = held or got
     # A layout on a question of its own is better than a miss, not than the
     # question ``s`` stands on.
     over = bool(s.signed.binds) or (paving and _paving_clear(s, lot, s.drawing) is False)
+    site = side_drive.Site(s)
+    held: Screened | None = None
+    seen: set[str] = set()
+    for reads in (site, site.unwidened()):
+        if reads is None or (reads is not site and (held is not None or not over)):
+            break
+        asked = tried = 0
+        for at, drawn in cap_layouts.plans(s, found.spots, keep, reads):
+            place = repr((drawn["building"], drawn["court"]))
+            if place in seen:
+                continue
+            if asked >= CAP_DOORS_MAX or tried >= CAP_SCREENED_MAX:
+                whole = False
+                break
+            seen.add(place)
+            asked += 1
+            clear = terrain is None or foundation_cap.clear_of(
+                foundation_cap.facts_of(at, terrain=terrain, **cap_inputs(at))
+            )
+            if not clear and (held is not None or asked % 10):
+                continue
+            tried += 1
+            # Marked, so the end of the chain proves the way in again.
+            got = restood(
+                side_drive.marked(dataclasses.replace(s, fit=at.fit)), at, drawn, lot, terrain, rules=rules,
+                policy=policy, relief=relief, step_deg=step_deg, roads=roads, accept=stands,
+            )
+            if got is None:
+                continue
+            got = dataclasses.replace(got, fit=at.fit, cap_court=got.drawing.get("court"))
+            if clear and (got.signed.triage is Triage.green or asks(got.signed) <= asks(s.signed)):
+                return got
+            held = held or got
+            if reads is not site:
+                break
     if not over:
         return s
     if held is not None:
