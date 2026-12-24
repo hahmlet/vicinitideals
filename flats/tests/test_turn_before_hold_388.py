@@ -186,7 +186,11 @@ def test_a_green_turned_plan_wins_and_nothing_less_does(plan, clear) -> None:
 def test_the_whole_screen_is_spared_where_the_first_pass_turned_is_red(plan, clear) -> None:
     first = _held(plan, "ACCESS-DRIVE-UNDRAWN")
     alt = _way(plan, WIDE)
-    assert _turn(first, alt, plain=_missing(alt, "fit_ft")) == (first, [])
+    assert _turn(first, alt, plain=_missing(alt, "fire_access_ft")) == (first, [])
+    # Short of room for that pass's court alone: the drive as drawn is asked on.
+    assert _turn(first, alt, plain=_missing(alt, "fit_ft"))[1] == [WIDE]
+    other = _held(plan, "SIDE-YARD-PARKING-SILENT")
+    assert _turn(other, alt, plain=_missing(alt, "fit_ft")) == (other, [])
     # Already screened one way round alone: never turned inside a turn.
     with only_orientation(DEEP):
         assert _turn(first, alt) == (first, [])

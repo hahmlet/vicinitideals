@@ -126,6 +126,12 @@ TURN_HELD = SPOT_FLAGS | {
     "SIDE-YARD-PARKING-SILENT", "PARKING-STRIP-UNCONFIRMED",
     "FACT-ABUTS-NONRESIDENTIAL-ZONE", "FACT-PDX-SITE-FRONTAGE-NEIGHBOUR-EXCEPTION",
 }
+#: Those the drive as drawn decides: few lots, and most often clear the other
+#: way round. The one pass short of room there is not the answer for them, for
+#: another court may want less (1S2E12CC  -00804, 1S118AB02000).
+DRIVE_DRAWN = frozenset({
+    "ACCESS-DRIVE-UNDRAWN", "ACCESS-DRIVE-BUSIER-STREET", "ACCESS-COURT-END", "SIGHT-DRIVEWAY",
+})
 #: The checks a finished RED may miss and be turned (:func:`worth_turning_red`).
 TURN_MISSED = turned.PLACED | {"front_yard_vehicle_share"}
 #: The row facts' key of a plan :func:`held_turned` turned.
@@ -446,6 +452,15 @@ def turn_passes(s: Any, first: Any, way: Orientation, lot: Any) -> bool:
     return court_spot.sound(first, s, lot) and walls_near(s)
 
 
+def _spared(tried: Any, s: Any, way: Orientation) -> bool:
+    """Whether ``tried``, the one pass of ``s``'s lot turned ``way``, shows the
+    whole screen is not worth it: RED, or no plan stands that way."""
+    if tried.signed.colour is not Colour.red:
+        return tried.fit is None or tried.fit.orientation is not way
+    short = {b.check for x in (tried.screening, tried.signed) for b in x.binds} <= {"fit_ft"}
+    return not (short and any(f.code in DRIVE_DRAWN for f in s.signed.flags))
+
+
 def held_turned(
     lot: Any,
     designs: Sequence[Design],
@@ -461,7 +476,7 @@ def held_turned(
     module docstring); and each one RED on it (:func:`worth_turning_red`)
     where the other way round is not: YELLOW, held if need be. ``again`` is
     every step there is; ``first`` the one pass a plan still RED turned is left
-    at, for the whole costs some ten times as much. A GREEN lot is never
+    at (:func:`_spared`), for the whole costs some ten times as much. A GREEN lot is never
     asked."""
     out = list(got)
     if not turned.TURNED or orientation_held() is not None:
@@ -473,7 +488,7 @@ def held_turned(
             continue
         with only_orientation(way):
             (tried,) = first([design])
-            if tried.signed.colour is Colour.red or tried.fit is None or tried.fit.orientation is not way:
+            if _spared(tried, s, way):
                 continue
             (alt,) = again([design])
         if not turn_passes(alt, s, way, lot):
