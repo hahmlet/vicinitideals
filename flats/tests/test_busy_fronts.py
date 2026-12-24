@@ -192,13 +192,17 @@ def test_a_court_before_the_doors_is_held_on_this_rules_own_words(corpus) -> Non
     assert "or/q.txt#L1" in flag.source and bf.RULING in flag.source
 
 
-def test_the_hold_is_searched_and_has_words() -> None:
-    from app.api.routers.ui_flats import _REASON_WORDS
+def test_the_hold_is_searched_and_registered() -> None:
     from flats.score import cites
 
     assert bf.DRIVE_FLAG in all_holds.UNSEARCHED and bf.DRIVE_FLAG in all_holds.SPOT_FLAGS
-    assert bf.DRIVE_REASON in _REASON_WORDS and bf.DRIVE_FLAG in flag_plan.registry().types
-    assert bf.RULING in cites.ruling_ids()
+    assert bf.DRIVE_FLAG in flag_plan.registry().types and bf.RULING in cites.ruling_ids()
+
+
+def test_the_reason_has_words() -> None:
+    from app.api.routers.ui_flats import _REASON_WORDS
+
+    assert bf.DRIVE_REASON in _REASON_WORDS
 
 
 # --- the whole screen -----------------------------------------------------------
