@@ -19795,7 +19795,10 @@ def cap_layout_placed(
     not, else the first that fails nothing: it stands on a question of its
     own, not on the cap. Where there is none ``s`` stays over its cap: a miss
     where every layout listed was tried, else a question
-    (:attr:`flats.score.screen.LotFacts.cap_layout_untried`)."""
+    (:attr:`flats.score.screen.LotFacts.cap_layout_untried`). One a cap
+    refuses only for the widening the car needs at its drive's mouth is tried
+    straight, last: it stands on the question whether the car can use it
+    (:func:`court_mouth_checked`), not on a miss (FOLLOWUPS 385)."""
     if (
         s.facts is None
         or not _STRIP_PLACING.get()
@@ -19831,8 +19834,6 @@ def cap_layout_placed(
     def asks(x: Screening) -> set[str]:
         return {f.code for f in x.flags}
 
-    held: Screened | None = None
-    asked = tried = 0
     front_max = None if most is None else most + FRONT_TOL_FT
     ground = getattr(fitter, "ground", None)
     found = cap_layouts.candidates(s, _cap_streets(s), front_max, ground)
@@ -19841,31 +19842,44 @@ def cap_layout_placed(
         # The drive may owe another street than the one tried here.
         every = tuple(line for street in _cap_streets(s) for line in street.lines)
         whole = not cap_layouts.candidates(s, _cap_streets(s), front_max, ground, named=every).spots
-    for at, drawn in cap_layouts.plans(s, found.spots, keep):
-        if asked >= CAP_DOORS_MAX or tried >= CAP_SCREENED_MAX:
-            whole = False
-            break
-        asked += 1
-        clear = terrain is None or foundation_cap.clear_of(
-            foundation_cap.facts_of(at, terrain=terrain, **cap_inputs(at))
-        )
-        if not clear and (held is not None or asked % 10):
-            continue
-        tried += 1
-        # Marked, so the end of the chain proves the way in again.
-        got = restood(
-            side_drive.marked(dataclasses.replace(s, fit=at.fit)), at, drawn, lot, terrain, rules=rules, policy=policy,
-            relief=relief, step_deg=step_deg, roads=roads, accept=stands,
-        )
-        if got is None:
-            continue
-        got = dataclasses.replace(got, fit=at.fit, cap_court=got.drawing.get("court"))
-        if clear and (got.signed.triage is Triage.green or asks(got.signed) <= asks(s.signed)):
-            return got
-        held = held or got
     # A layout on a question of its own is better than a miss, not than the
     # question ``s`` stands on.
     over = bool(s.signed.binds) or (paving and _paving_clear(s, lot, s.drawing) is False)
+    site = side_drive.Site(s)
+    held: Screened | None = None
+    seen: set[str] = set()
+    for reads in (site, site.unwidened()):
+        if reads is None or (reads is not site and (held is not None or not over)):
+            break
+        asked = tried = 0
+        for at, drawn in cap_layouts.plans(s, found.spots, keep, reads):
+            place = repr((drawn["building"], drawn["court"]))
+            if place in seen:
+                continue
+            if asked >= CAP_DOORS_MAX or tried >= CAP_SCREENED_MAX:
+                whole = False
+                break
+            seen.add(place)
+            asked += 1
+            clear = terrain is None or foundation_cap.clear_of(
+                foundation_cap.facts_of(at, terrain=terrain, **cap_inputs(at))
+            )
+            if not clear and (held is not None or asked % 10):
+                continue
+            tried += 1
+            # Marked, so the end of the chain proves the way in again.
+            got = restood(
+                side_drive.marked(dataclasses.replace(s, fit=at.fit)), at, drawn, lot, terrain, rules=rules,
+                policy=policy, relief=relief, step_deg=step_deg, roads=roads, accept=stands,
+            )
+            if got is None:
+                continue
+            got = dataclasses.replace(got, fit=at.fit, cap_court=got.drawing.get("court"))
+            if clear and (got.signed.triage is Triage.green or asks(got.signed) <= asks(s.signed)):
+                return got
+            held = held or got
+            if reads is not site:
+                break
     if not over:
         return s
     if held is not None:

@@ -240,6 +240,16 @@ class Site:
         if named is not None:
             self.named = named
 
+    def unwidened(self) -> Site | None:
+        """This site with nothing asked of a drive's mouth, as straight as a
+        drive was before the car was asked about there
+        (:mod:`flats.ingest.court_mouth`); None where nothing is asked."""
+        if self.mouth is None:
+            return None
+        plain = Site(self.s, self.named)
+        plain.mouth = None
+        return plain
+
     @functools.cached_property
     def side_fed(self) -> bool:
         return side_fed(self.s)
