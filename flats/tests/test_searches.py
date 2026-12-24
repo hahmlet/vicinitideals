@@ -344,7 +344,7 @@ def test_a_lots_work_is_counted_over_every_screen_of_it_and_stops_the_looking(mo
          "street": ((0.0, 0.0, 90.0, 0.0),)}
     cells = sum(g.rows * g.cols for g in one.grids)
 
-    assert held.work.done == cells  # its ground, searched
+    assert held.work.done == cells // searches.SEARCH_SHARE  # its ground, searched
     held.work.done = 0
     held.drawn(draw, one, fit, listing=[], **k)
     once = held.work.done

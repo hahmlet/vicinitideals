@@ -15193,6 +15193,8 @@ def foundation_checked(
         # 2026-11-03-green-plan-beats-yellow-preferred), its steps read by
         # the rows the answer was read by.
         def passed(x: Screened, rows: str, street: bool) -> Screened:
+            if lot.searches.spent:
+                return x
             with reading(rows, street):
                 return passing_plan.passing_spot(
                     x, again=again, cap=lambda y: _capped(y, terrain), worse=_worse, bare=design,
@@ -15388,6 +15390,8 @@ def _foundation_one(
             if foundation_cap.moved_reads_better(first, moved):
                 return moved
     answer = first if cur is first else foundation_cap.reconciled(first, cur)
+    if lot.searches.spent:
+        return answer
     answer = _other_stair_fixes(first, cur, answer, placed)
     if _stair_red(answer) and _red(answer):
         # The last tries: a GREEN stands; a YELLOW is kept beside the RED, for

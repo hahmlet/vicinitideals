@@ -87,6 +87,8 @@ DRAWN_OF_FIT = ("across_ft", "angle_deg", "orientation", "court_across_ft")
 #: does 4 to 11 million of it.
 LISTING_WORK = 20_000
 WINDOW_WORK = 3_000
+#: A search built reads its cells, over every angle, this many times as fast.
+SEARCH_SHARE = 40
 #: How much of it one lot may have before nothing more is looked for: some ten to
 #: fifteen minutes. Fifteen of release 31's 58,847 lots took over ten.
 WORK_MAX = 4e9
@@ -351,7 +353,7 @@ class Searches:
         if got is None:
             fitter = Fitter(geom, angles, res=res, ground=ground, building_off=building_off)
             got = fitter, sum(grid.cells.x.nbytes for grid in fitter.grids)
-            self.work.done += sum(grid.rows * grid.cols for grid in fitter.grids)
+            self.work.done += sum(grid.rows * grid.cols for grid in fitter.grids) // SEARCH_SHARE
         self._held[key] = got
         size = sum(held for _fitter, held in self._held.values())
         while size > KEPT_BYTES and len(self._held) > 1:
