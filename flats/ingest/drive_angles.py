@@ -9,10 +9,10 @@ drive in at a slant, and nothing asked.
 
 * **Drawn square first** (:func:`drawn_square`, where the way in is drawn).
   The building, lane and court stay; the drive leaves the street at a right
-  angle and turns once on the lot into the lane, or into the straight run of a
-  drive to the court's end (:func:`flats.fit.drive_square.squared`), where
-  every check that reads the drive's place passes with it there and a car takes
-  the turn (:mod:`flats.ingest.drive_bends`, which notes the bend).
+  angle and turns once on the lot into the lane, or into the court's end where
+  it has none (:func:`flats.fit.drive_square.squared`), where every check that
+  reads the drive's place passes with it there and a car takes the turn
+  (:mod:`flats.ingest.drive_bends`, which notes the bend).
 * **Then another spot** (:data:`SEARCH`): a GREEN whose drive bends or slants
   is screened again for a spot whose drive is straight and square, taken only
   where it is GREEN outright.
@@ -154,20 +154,24 @@ def drawn_square(s: Any, lot: Any, passed: Callable[[Any], bool]) -> Any:
     asked = 0
     got = runs(s, lot)
     # A court's places stand a foot apart along its end: these spread over it.
-    for run, _ in got[:: -(-len(got) // RUNS_MAX) or 1]:
-        # Into the court's end, the drive runs straight as far as its ledger asks.
-        ends = lane is None or run.distance(lane) > drive_bends.SIDE_FT
-        parked, straight = (court, END_RUN_FT) if ends else (_parking(plan), 0.0)
-        for drive in drive_square.squared(run, parked, building, land, how["streets"], wide, straight):
-            at = _routed(s, drive, SQUARE)
-            if not passed(at):
-                continue
-            turned = drive_bends.bend(at)
-            if turned is None or drive_bends._car_fits(at, s.screened_on or lot, turned, True) is True:
-                return at
-            asked += 1
-            if asked >= CARS_MAX:
-                return s
+    got = got[:: -(-len(got) // RUNS_MAX) or 1]
+    at_end = lane is None or got[0][0].distance(lane) > drive_bends.SIDE_FT
+    # Into the court's end, straight first as far as its ledger's own drive.
+    for straight in (END_RUN_FT, END_RUN_FT / 2, 0.0) if at_end else (0.0,):
+        for run, _ in got:
+            parked = court if at_end else _parking(plan)
+            for drive in drive_square.squared(run, parked, building, land, how["streets"], wide, straight):
+                at = _routed(s, drive, SQUARE)
+                if not passed(at):
+                    continue
+                turned = drive_bends.bend(at)
+                if turned is None or drive_bends._car_fits(at, s.screened_on or lot, turned, True) is True:
+                    return at
+                asked += 1
+                if asked >= CARS_MAX:
+                    return s
+                if at_end:
+                    break
     return s
 
 

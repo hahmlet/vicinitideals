@@ -98,17 +98,45 @@ def test_a_drive_into_a_courts_end_keeps_its_straight_and_a_car_takes_the_turn(d
     assert ways
     straight = run.intersection(court.buffer(20.0, join_style="mitre"))
     assert all(straight.difference(w.buffer(0.1)).area < 0.5 for w in ways)
-    assert any(end_bend.fits(w, court, b, [STREET]) for w in ways)
+    assert any(end_bend.in_two_legs(w, court, b, [STREET]) for w in ways)
 
 
 def test_a_car_does_not_take_a_tight_turn_into_a_courts_end() -> None:
     b, court, run = _end_court(50.0, wide=9.0)
     ways = list(drive_square.squared(run, court, b, LAND, [STREET], 9.0, 20.0))
-    assert ways and not end_bend.fits(ways[0], court, b, [STREET])
-    # A drive that turns inside the ledger's own straight is not asked at all.
+    assert ways and not end_bend.in_two_legs(ways[0], court, b, [STREET])
+    # A drive that turns inside the ledger's own straight is not the ledger's.
     b, court, run = _end_court(25.0)
     early = next(drive_square.squared(run, court, b, LAND, [STREET], 20.0))
-    assert not end_bend.fits(early, court, b, [STREET])
+    assert not end_bend.in_two_legs(early, court, b, [STREET])
+
+
+def _row_court(deg: float, turned_over: bool):
+    """Two 9 x 18 stalls and a 28 ft aisle with 30 ft past the row, its end 14
+    ft off the street, a 20 ft drive mid-aisle; the stalls away from the
+    building, or against it."""
+    aisle = (0.0, 28.0) if not turned_over else (18.0, 46.0)
+    mid = sum(aisle) / 2
+    shapes = (shapely.box(-25, 14, 0, 94), shapely.box(0, 14, 46, 62), shapely.box(mid - 10, -60, mid + 10, 14))
+    b, court, run = (affinity.rotate(x, deg, origin=(mid, 0)) for x in shapes)
+    row = end_bend.Row(*aisle, not turned_over, 0.0, 9.0, 2, 9.0, 18.0)
+    return b, court, run.intersection(LAND), row
+
+
+@pytest.mark.parametrize("turned_over", [False, True])
+def test_a_short_drive_is_driven_the_whole_way_to_every_stall(turned_over) -> None:
+    b, court, run, row = _row_court(8.0, turned_over)
+    way = next(iter(drive_square.squared(run, court, b, LAND, [STREET], 20.0)))
+    assert not end_bend.in_two_legs(way, court, b, [STREET])
+    assert end_bend.every_stall(way, court, b, [STREET], (row,))
+
+
+def test_a_court_whose_aisle_no_car_turns_in_is_refused(monkeypatch) -> None:
+    b, court, run, row = _row_court(8.0, False)
+    way = next(iter(drive_square.squared(run, court, b, LAND, [STREET], 20.0)))
+    narrow = dataclasses.replace(row, hi=8.0)
+    assert not end_bend.every_stall(way, court, b, [STREET], (narrow,))
+    assert not end_bend.every_stall(way, court, b, [STREET], ())
 
 
 # --- the places --------------------------------------------------------------

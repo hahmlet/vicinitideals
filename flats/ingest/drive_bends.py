@@ -163,10 +163,9 @@ def _car_fits(s: Any, lot: Any, run: Any, square: bool) -> bool | None:
 
     held = kept_plan.read(s.drawing)
     if held is not None and (s.drawing.get(q.STRIP_ROUTE_KEY) or {}).get(SQUARE) and joins_court(held, run):
-        # Straight into the court's end as far as its ledger asks, then one turn.
-        lines = tuple(q._drive_lines(s, lot)["streets"])
-        key = (exact(run), q.rings(s.drawing, ("building", "court")), lines)
-        ok = kept(lot, "end bend", key, lambda: end_bend.fits(run, held.court, held.building, lines))
+        lines, rows = tuple(q._drive_lines(s, lot)["streets"]), _rows(s, held)
+        key = (exact(run), q.rings(s.drawing, ("building", "court")), lines, rows)
+        ok = kept(lot, "end bend", key, lambda: end_bend.fits(run, held.court, held.building, lines, rows))
         if ok or held.lane is None:
             return ok
     across = court_across(s.design, s.rules, lot.facts.alley, corner=lot.facts.corner, fix=q._fix(s.fit))
@@ -181,6 +180,19 @@ def _car_fits(s: Any, lot: Any, run: Any, square: bool) -> bool | None:
     return kept(
         lot, "bent drive", key, lambda: car_fits(plan, run, lot.lot_geom, streets, court, square_only=square, court_paved=paved)
     )
+
+
+def _rows(s: Any, plan: Any) -> tuple[Any, ...]:
+    """Each way ``plan``'s court may hold its cars
+    (:meth:`flats.ingest.court_mouth.Needs.rows`); empty where it is not the
+    row behind the building."""
+    from flats.ingest import court_mouth, side_drive
+
+    needs = court_mouth.needs(s, side_drive._aisle_reads(s)[0])
+    if needs is None:
+        return ()
+    x0, y0, x1, y1 = side_drive._frame(plan.court, plan.building)[1].bounds
+    return needs.rows(x1 - x0, y1 - y0)
 
 
 def _court_paved(s: Any, run: Any) -> bool:
