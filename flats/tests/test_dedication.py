@@ -614,8 +614,9 @@ def test_milwaukie_reads_its_major_streets(rules, street, distance) -> None:
 #
 # 19.708.1.D.3 dedicates every street to the Public Works Standards and
 # 19.708.2 makes the default the full-width cross-section; PWS 5.0030 prints
-# up to 89 ft. No Milwaukie class map is held, so every street takes 44.5 ft
-# from its centre line, deeper than every 19.501.2.A row.
+# up to 89 ft, and 8 more on a bicycle street (items 2 and 3). A street read on
+# no map takes both, 48.5 ft from its centre line, deeper than every
+# 19.501.2.A row.
 
 
 @pytest.mark.parametrize(
@@ -623,9 +624,9 @@ def test_milwaukie_reads_its_major_streets(rules, street, distance) -> None:
 )
 def test_milwaukie_every_street_takes_the_full_width_dedication(rules, street) -> None:
     assert rules.resolve(MILWAUKIE, "R-MD").get(dedication.EVERY_STREET_WIDTH_FIELD) == 89
-    assert strip(rules, MILWAUKIE, "R-MD", 0.0, names=street) == 44.5
+    assert strip(rules, MILWAUKIE, "R-MD", 0.0, names=street) == 48.5
     # The strip is the shortfall against the street's existing half-width.
-    assert strip(rules, MILWAUKIE, "R-MD", 30.0, names=street) == pytest.approx(14.5)
+    assert strip(rules, MILWAUKIE, "R-MD", 30.0, names=street) == pytest.approx(18.5)
     assert strip(rules, MILWAUKIE, "R-MD", 50.0, names=street) == 0.0
 
 
@@ -638,10 +639,10 @@ def test_the_every_street_floor_holds_under_a_deeper_named_row() -> None:
 
 
 def test_milwaukie_unread_street_takes_the_deepest(rules) -> None:
-    assert strip(rules, MILWAUKIE, "R-MD", 0.0, names=None) == 44.5
+    assert strip(rules, MILWAUKIE, "R-MD", 0.0, names=None) == 48.5
     # Unread on the county-roads map as well: the county's width.
     assert strip(rules, MILWAUKIE, "R-MD", 0.0, names=None, classes={COUNTY: None}) == 61.0
-    assert strip(rules, MILWAUKIE, "R-MD", None, names=["KING RD"]) == 44.5
+    assert strip(rules, MILWAUKIE, "R-MD", None, names=["KING RD"]) == 48.5
     assert strip(rules, MILWAUKIE, "R-MD", 0.0, names=None, table_only=True) == 40
 
 
