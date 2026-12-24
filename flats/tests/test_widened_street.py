@@ -226,9 +226,10 @@ def test_a_lot_the_hose_reaches_today_never_hears_of_it(corpus) -> None:
 # --- who is asked ------------------------------------------------------------
 
 
-def _answer(colour: Colour, *binds: str, widened: float | None = None):
+def _answer(colour: Colour, *binds: str, widened: float | None = None, route: float | None = 158.0):
     signed = SimpleNamespace(colour=colour, binds=tuple(SimpleNamespace(check=b) for b in binds))
-    return SimpleNamespace(signed=signed, facts=SimpleNamespace(fire_route_widened_ft=widened), design="pod")
+    held = SimpleNamespace(fire_route_widened_ft=widened, fire_route_ft=route)
+    return SimpleNamespace(signed=signed, facts=held, design="pod", rules={"fire_access_max_ft": 150})
 
 
 @dataclasses.dataclass(frozen=True)
@@ -258,6 +259,10 @@ def test_only_a_lot_red_on_the_hose_alone_is_asked() -> None:
     ):
         assert _asked(other, held) == (other, [])
     assert _asked(red, held, moved=()) == (red, [])
+    # The strip in hand is 5 ft: no lot more than that past 155 ft is asked.
+    for route in (160.5, None):
+        long = _answer(Colour.red, ws.CHECK, route=route)
+        assert _asked(long, held) == (long, [])
 
 
 def test_no_answer_but_the_yellow_hold_is_taken() -> None:

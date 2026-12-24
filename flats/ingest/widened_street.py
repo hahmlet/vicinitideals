@@ -48,6 +48,7 @@ import shapely
 from flats.geom import dedication
 from flats.geom.edges import EdgeClass, LotEdges
 from flats.ingest import held_plan
+from flats.score.screen import fire_reach_ft
 from flats.score.slack import Verdict
 
 CHECK = "fire_access_ft"
@@ -137,6 +138,14 @@ def asked(lot: Any) -> Any:
     return dataclasses.replace(lot, second=second, street_widened=True)
 
 
+def _could_reach(s: Any, moved: Sequence[tuple[Line, float]]) -> bool:
+    """Whether the deepest strip is as much as ``s``'s hose is too long by: the
+    hose is never shortened by more than the strip it starts behind."""
+    route = s.facts.fire_route_ft if s.facts is not None else None
+    reach = fire_reach_ft(s.rules)
+    return bool(moved) and route is not None and reach is not None and route - max(ft for _, ft in moved) <= reach
+
+
 def checked(
     lot: Any,
     got: Sequence[Any],
@@ -151,7 +160,7 @@ def checked(
     for s in got:
         binds = s.signed.binds
         alone = not held_plan.rank(s) and bool(binds) and all(b.check == CHECK for b in binds)
-        found = again(asked(lot), s.design) if alone and moved(s) else None
+        found = again(asked(lot), s.design) if alone and _could_reach(s, moved(s)) else None
         holds = (
             found is not None
             and held_plan.rank(found) == 1
