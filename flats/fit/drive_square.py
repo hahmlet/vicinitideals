@@ -124,11 +124,12 @@ def off_square_deg(run: Any, parking: Any, building: Any, streets: Sequence[Line
 
 
 def squared(
-    run: Any, parking: Any, building: Any, land: Any, streets: Sequence[Line], wide: float
+    run: Any, parking: Any, building: Any, land: Any, streets: Sequence[Line], wide: float, straight_ft: float = 0.0
 ) -> Iterator[Any]:
     """The straight drive ``run``, ``wide`` across, drawn to meet its street
     square (module docstring), each place its turn may stand, the one nearest
-    the parking first: the longest square stretch."""
+    the parking first: the longest square stretch. Its first ``straight_ft``
+    off the parking stay as they were, a widening at the court's end included."""
     at, deg = mouth(run, streets), drive_deg(run, parking, building)
     if at is None or deg is None:
         return
@@ -136,8 +137,8 @@ def squared(
     if turn <= 0.0 or turn > math.pi / 3:
         return
     # Out along the drive, and out square to the street, both away from the parking.
-    ux, uy = _away(deg, at, parking)
-    nx, ny = _away(at.street_deg + 90.0, at, parking)
+    ux, uy = away(deg, at, parking)
+    nx, ny = away(at.street_deg + 90.0, at, parking)
     if ux * nx + uy * ny <= 0.0:
         return
     back = LineString(((at.x - ux * REACH_FT, at.y - uy * REACH_FT), (at.x, at.y)))
@@ -149,7 +150,11 @@ def squared(
     ground = shapely.make_valid(land)
     room = ground.buffer(OFF_FT, join_style="mitre")
     street = shapely.union_all([LineString((s[:2], s[2:])) for s in streets])
-    before = corner
+    kept = None
+    if straight_ft:
+        ends = [(at.x - ux * d, at.y - uy * d) for d in (length, length - straight_ft)]
+        kept = run.intersection(LineString(ends).buffer(REACH_FT, cap_style="flat"))
+    before = straight_ft + corner
     while before < length:
         left = (length - before) * math.cos(turn)
         if left - corner < SQUARE_FT:
@@ -159,7 +164,9 @@ def squared(
         last = (px + nx * (left + 2 * wide), py + ny * (left + 2 * wide))
         before += STEP_FT
         way = LineString((first, (px, py), last)).buffer(half, cap_style="flat", join_style="mitre")
-        parts = [p for p in shapely.get_parts(way.intersection(room)) if p.area > 0.0 and p.distance(Point(px, py)) < half]
+        way = way if kept is None else way.union(kept)
+        cut = shapely.get_parts(way.intersection(room))
+        parts = [p for p in cut if p.area > 0.0 and p.distance(Point(px, py)) < half]
         drive = shapely.union_all(parts) if parts else None
         if drive is None or drive.geom_type != "Polygon":
             continue
@@ -176,10 +183,11 @@ def squared(
             yield drive
 
 
-def _away(deg: float, at: Mouth, parking: Any) -> tuple[float, float]:
+def away(deg: float, at: Mouth, parking: Any) -> tuple[float, float]:
+    """The bearing ``deg`` as a step out from ``parking`` toward the mouth ``at``."""
     x, y = math.cos(math.radians(deg)), math.sin(math.radians(deg))
     c = parking.centroid
     return (x, y) if (at.x - c.x) * x + (at.y - c.y) * y >= 0.0 else (-x, -y)
 
 
-__all__ = ["Mouth", "SQUARE_FT", "drive_deg", "mouth", "off_square_deg", "squared"]
+__all__ = ["Mouth", "SQUARE_FT", "away", "drive_deg", "mouth", "off_square_deg", "squared"]

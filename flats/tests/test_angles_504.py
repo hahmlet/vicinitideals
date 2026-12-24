@@ -13,7 +13,7 @@ shapely = pytest.importorskip("shapely")
 from shapely import affinity  # noqa: E402
 from shapely.geometry import Polygon  # noqa: E402
 
-from flats.fit import drive_square  # noqa: E402
+from flats.fit import drive_square, end_bend  # noqa: E402
 from flats.geom.edges import EdgeClass, LotEdges  # noqa: E402
 from flats.ingest import court_spot, drive_angles, drive_bends, quadfit  # noqa: E402
 from flats.score.screen import CLOSER_LOOK_DRIVE_ANGLE, Triage  # noqa: E402
@@ -81,6 +81,34 @@ def test_no_square_drive_where_there_is_no_room_to_turn() -> None:
     near = [affinity.translate(x, 0, -58) for x in (BUILDING, LANE.union(COURT))]
     run = shapely.box(100, 0, 112, 2.3)
     assert list(drive_square.squared(run, near[1], near[0], LAND, [(-50.0, 0.0, 250.0, 60.0)], 12.0)) == []
+
+
+def _end_court(deg: float, wide: float = 20.0, back: float = 60.0):
+    """A court with its end ``back`` feet off the street, turned ``deg``, the
+    building beside it and a drive ``wide`` across out of its end."""
+    shapes = (shapely.box(63, back, 88, back + 80), shapely.box(0, back, 63, back + 90), shapely.box(30 - wide / 2, -90, 30 + wide / 2, back))
+    b, court, run = (affinity.rotate(x, deg, origin=(30, 0)) for x in shapes)
+    return b, court, run.intersection(LAND)
+
+
+@pytest.mark.parametrize("deg", [12.0, 25.0])
+def test_a_drive_into_a_courts_end_keeps_its_straight_and_a_car_takes_the_turn(deg) -> None:
+    b, court, run = _end_court(deg)
+    ways = list(drive_square.squared(run, court, b, LAND, [STREET], 20.0, 20.0))
+    assert ways
+    straight = run.intersection(court.buffer(20.0, join_style="mitre"))
+    assert all(straight.difference(w.buffer(0.1)).area < 0.5 for w in ways)
+    assert any(end_bend.fits(w, court, b, [STREET]) for w in ways)
+
+
+def test_a_car_does_not_take_a_tight_turn_into_a_courts_end() -> None:
+    b, court, run = _end_court(50.0, wide=9.0)
+    ways = list(drive_square.squared(run, court, b, LAND, [STREET], 9.0, 20.0))
+    assert ways and not end_bend.fits(ways[0], court, b, [STREET])
+    # A drive that turns inside the ledger's own straight is not asked at all.
+    b, court, run = _end_court(25.0)
+    early = next(drive_square.squared(run, court, b, LAND, [STREET], 20.0))
+    assert not end_bend.fits(early, court, b, [STREET])
 
 
 # --- the places --------------------------------------------------------------
@@ -185,6 +213,17 @@ def test_a_court_with_no_drive_drawn_is_shown_one(green) -> None:
     assert drive_bends.bend(got) is None and drive_angles.checked(got, got.lot) is got
     assert drive_angles.shown(s, s.lot, lambda at: False) is s
     assert drive_angles.shown(green, green.lot, lambda at: True) is green  # its lane shows the way
+
+
+def test_a_court_without_a_lane_is_asked_of_the_car_at_its_end(green, monkeypatch) -> None:
+    asked = []
+    monkeypatch.setattr(end_bend, "fits", lambda *a: asked.append(a) or True)
+    s = _no_lane(_skewed(green, 20.0))
+    s = dataclasses.replace(s, drawing={**s.drawing, "court": [list(c) for c in shapely.box(10, 25, 90, 55).exterior.coords]})
+    got = drive_angles.drawn_square(s, s.lot, lambda at: True)
+    assert asked and got.drawing[quadfit.STRIP_ROUTE_KEY][drive_angles.SQUARE]
+    assert drive_angles.checked(got, got.lot) is got
+    assert drive_bends.checked(got, got.lot).signed.triage is Triage.green
 
 
 def test_the_words_are_held() -> None:

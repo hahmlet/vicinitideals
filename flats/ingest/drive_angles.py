@@ -9,10 +9,10 @@ drive in at a slant, and nothing asked.
 
 * **Drawn square first** (:func:`drawn_square`, where the way in is drawn).
   The building, lane and court stay; the drive leaves the street at a right
-  angle and turns once on the lot into the lane
-  (:func:`flats.fit.drive_square.squared`), where every check that reads the
-  drive's place passes with it there and a car takes the turn
-  (:mod:`flats.ingest.drive_bends`, which notes the bend).
+  angle and turns once on the lot into the lane, or into the straight run of a
+  drive to the court's end (:func:`flats.fit.drive_square.squared`), where
+  every check that reads the drive's place passes with it there and a car takes
+  the turn (:mod:`flats.ingest.drive_bends`, which notes the bend).
 * **Then another spot** (:data:`SEARCH`): a GREEN whose drive bends or slants
   is screened again for a spot whose drive is straight and square, taken only
   where it is GREEN outright.
@@ -43,6 +43,7 @@ from shapely.geometry import LineString
 
 from flats.fit import drive_square, front_drive
 from flats.fit.kept_plan import polygon
+from flats.fit.turning import END_RUN_FT
 from flats.ingest import drive_bends, drive_elsewhere, side_drive
 from flats.score import flags as flag_plan
 from flats.score.screen import CLOSER_LOOK_DRIVE_ANGLE, Screening, Triage
@@ -52,14 +53,15 @@ RULING = "coordinator call, rulings.yaml 2026-12-24-drive-meets-the-street-squar
 FLAG = "ACCESS-DRIVE-ANGLE"
 #: The row facts' key of a plan stood where its drive is straight and square.
 KEY = "square_drive"
-#: Marks a :data:`flats.ingest.quadfit.STRIP_ROUTE_KEY` drive drawn here to
-#: meet the street square.
-SQUARE = "square"
+#: Marks a drive drawn here.
+SQUARE = drive_bends.SQUARE
 #: A drive with no more ground than this past its parking is the parking's own
 #: end on the line, square feet: nothing is left to draw.
 ON_THE_LINE_SQFT = 6.0
 #: The most turns a car is driven over for one plan: each is a search.
 CARS_MAX = 4
+#: The most places a drive not drawn is tried from.
+RUNS_MAX = 12
 
 
 @functools.lru_cache(maxsize=1)
@@ -133,14 +135,14 @@ def _routed(s: Any, drive: Any, mark: str) -> Any:
 
 
 def drawn_square(s: Any, lot: Any, passed: Callable[[Any], bool]) -> Any:
-    """``s`` with its lane's drive drawn to meet the street square (module
+    """``s`` with its drive drawn to meet the street square (module
     docstring), the first way ``passed`` lets stand and a car takes; ``s``
     where it slants no more than its place allows, or no such way is found."""
     from flats.ingest import quadfit as q
 
     plan = s.drawing or {}
-    lane, building = polygon(plan.get("lane")), polygon(plan.get("building"))
-    if lane is None or slant_deg(s, lot) is None or not drive_bends._green(s):
+    lane, building, court = (polygon(plan.get(k)) for k in ("lane", "building", "court"))
+    if slant_deg(s, lot) is None or not drive_bends._green(s):
         return s
     how = q._drive_lines(s, lot)
     land = front_drive.ground(lot.lot_geom, how["lines"])
@@ -150,8 +152,13 @@ def drawn_square(s: Any, lot: Any, passed: Callable[[Any], bool]) -> Any:
         land = land if bar is None or bar.is_empty else land.difference(bar)
     wide = front_drive._width(lane, building) or side_drive._width(s)
     asked = 0
-    for run, _ in runs(s, lot):
-        for drive in drive_square.squared(run, _parking(plan), building, land, how["streets"], wide):
+    got = runs(s, lot)
+    # A court's places stand a foot apart along its end: these spread over it.
+    for run, _ in got[:: -(-len(got) // RUNS_MAX) or 1]:
+        # Into the court's end, the drive runs straight as far as its ledger asks.
+        ends = lane is None or run.distance(lane) > drive_bends.SIDE_FT
+        parked, straight = (court, END_RUN_FT) if ends else (_parking(plan), 0.0)
+        for drive in drive_square.squared(run, parked, building, land, how["streets"], wide, straight):
             at = _routed(s, drive, SQUARE)
             if not passed(at):
                 continue
