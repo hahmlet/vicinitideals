@@ -51,7 +51,7 @@ def _on(lot, **ground):
 @pytest.mark.parametrize("piece", sorted(UNDER))
 def test_every_drawn_piece_is_read_whatever_its_shape(green, piece, taker) -> None:
     lot = _on(green.lot, **{taker: UNDER[piece]})
-    s = dataclasses.replace(green, lot=lot)
+    s = dataclasses.replace(green, lot=lot, screened_on=lot)
     ((name, why, sqft),) = ground_barred.over(s, lot)
     assert name == piece and sqft == pytest.approx(UNDER[piece].area) and ("15 percent" in why) == (taker == "steep")
     got = ground_barred.checked(s, lot)
@@ -63,13 +63,16 @@ def test_every_drawn_piece_is_read_whatever_its_shape(green, piece, taker) -> No
 
 
 def test_clear_ground_a_graze_and_a_lot_not_green_are_left_alone(green, monkeypatch) -> None:
-    assert ground_barred.checked(green, green.lot) is green
-    graze = _on(green.lot, steep=shapely.box(10, 30, 11, 31.9))
-    assert ground_barred.checked(green, graze) is green
-    away = _on(green.lot, steep=shapely.box(92, 120, 99, 149))
-    assert ground_barred.checked(green, away) is green
+    def on(steep):
+        lot = _on(green.lot, steep=steep)
+        return dataclasses.replace(green, lot=lot, screened_on=lot), lot
+
+    for s, lot in (on(None), on(shapely.box(10, 30, 11, 31.9)), on(shapely.box(92, 120, 99, 149))):
+        assert ground_barred.checked(s, lot) is s
+    s, lot = on(UNDER["lane"])
+    assert ground_barred.checked(s, lot) is not s
     monkeypatch.setattr(quadfit, "_shown_green", lambda s: False)
-    assert ground_barred.checked(green, _on(green.lot, steep=UNDER["lane"])) is green
+    assert ground_barred.checked(s, lot) is s
 
 
 def test_a_straight_drive_and_a_turned_plans_keep_their_own_test(green) -> None:
@@ -85,7 +88,7 @@ def test_a_routed_drive_goes_round_the_steep_ground_where_it_can(green) -> None:
     how = {"lines": (), "streets": ((60.0, 0.0, 100.0, 0.0),), "width_ft": 12.0}
     free = ground_barred.routed_clear(plan, _on(green.lot, lot_geom=LOT), **how)
     assert free is not None
-    x = shapely.box(40, 0, 60, 8)
+    x = shapely.box(30, 14, 50, 20)
     lot = _on(green.lot, lot_geom=LOT, steep=x)
     round_it = ground_barred.routed_clear(plan, lot, **how)
     assert free.intersection(x).area > 2.0 >= round_it.intersection(x).area
@@ -96,7 +99,7 @@ def test_a_routed_drive_goes_round_the_steep_ground_where_it_can(green) -> None:
 
 def test_a_clear_spot_is_looked_for_and_only_a_clear_one_taken(green, monkeypatch) -> None:
     lot = _on(green.lot, steep=UNDER["parking"])
-    bad = dataclasses.replace(green, lot=lot)
+    bad = dataclasses.replace(green, lot=lot, screened_on=lot)
     monkeypatch.setattr(drive_elsewhere, "worth_trying", lambda *a: True)
     monkeypatch.setattr(drive_elsewhere, "passes", lambda *a: True)
     clear = ground_barred.search(lambda s, lot: True)

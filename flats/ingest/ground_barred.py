@@ -46,7 +46,7 @@ FLAG = "MEASURE-PLAN-ON-STEEP"
 KEY = "clear_ground"
 #: The pieces a plan draws, and what the row calls them.
 PIECES = {"building": "building", "lane": "lane", "court": "parking", side_drive.KEY: "driveway"}
-#: How much further than its own half width a routed drive is kept off: the raster's cell.
+#: How much further than its own half width a routed drive is first kept off: the raster's cell.
 ROUTE_OFF_FT = 1.0
 
 
@@ -86,8 +86,9 @@ def over(s: Any, lot: Any) -> tuple[tuple[str, str, float], ...]:
 def routed_clear(plan: Mapping[str, Any], lot: Any, *, avoid: Any | None = None, **how: Any) -> Any | None:
     """:func:`flats.fit.front_drive.routed` of ``plan`` on ``lot``, kept off
     the barred ground too; where no such route is, the one it finds without."""
-    off = [g.buffer(ROUTE_OFF_FT) for g in barred(lot).values()]
-    if off:
+    ground = tuple(barred(lot).values())
+    for off_ft in (ROUTE_OFF_FT, 0.0) if ground else ():
+        off = [g.buffer(off_ft) for g in ground]
         clear = front_drive.routed(
             plan, lot.lot_geom, avoid=union_all([*off, *([] if avoid is None else [avoid])]), **how
         )
