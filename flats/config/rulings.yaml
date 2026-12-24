@@ -11859,7 +11859,8 @@
     ends is read once more at the row's own top, since that ruling's "fits
     only somewhere in between" is YELLOW.
   effect: >-
-    milwaukie.yaml row_to_centerline_every_street_widened_ft 8: local and
+    milwaukie.yaml row_to_centerline_every_street_widened_ft 6 and
+    row_to_centerline_every_street_widened_curb_ft 2, added: local and
     neighborhood 76 ft, collector 82, arterial, truck and transit routes 97. A
     line the bicycle map cannot be read on keeps 89 or takes that, whichever
     is wider. Downtown's stand-in 89 and the county roads' 122 are unchanged.
