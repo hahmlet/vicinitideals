@@ -132,6 +132,11 @@ def _write_manifest(directory: Path, doc: dict[str, Any]) -> None:
 def _spec_sha(ds: Dataset) -> str:
     """Fingerprint of the registry entry, so an edited field list re-fetches."""
     spec = ds.model_dump(mode="json", exclude={"label", "notes"})
+    # Added 2026-12-23 (FOLLOWUPS 398): left out where unset, so the layers
+    # that never needed them keep the fingerprint they were fetched under.
+    for name in ("fetch_srid", "shift_ft", "shift_by"):
+        if spec[name] is None:
+            del spec[name]
     return hashlib.sha256(json.dumps(spec, sort_keys=True).encode()).hexdigest()
 
 
@@ -320,6 +325,20 @@ def _arcgis_ids(client: httpx.Client, ds: Dataset) -> tuple[str, list[int]]:
     return str(last.get("objectIdFieldName") or "OBJECTID"), sorted(last.get("objectIds") or [])
 
 
+def _moved(geometry: dict[str, Any] | None, shift: tuple[float, float]) -> dict[str, Any] | None:
+    """The shape moved ``shift`` feet (east, north)."""
+    if geometry is None or shift == (0.0, 0.0):
+        return geometry
+    dx, dy = shift
+
+    def walk(c: Any) -> Any:
+        if c and isinstance(c[0], (int, float)):
+            return [round(c[0] + dx, 6), round(c[1] + dy, 6), *c[2:]]
+        return [walk(p) for p in c]
+
+    return {**geometry, "coordinates": walk(geometry["coordinates"])}
+
+
 def _fetch_arcgis(
     client: httpx.Client, ds: Dataset, srid: int, sink: _Sink, log: Callable[[str], None]
 ) -> list[int]:
@@ -336,7 +355,7 @@ def _fetch_arcgis(
             "objectIds": ",".join(map(str, ids)),
             "outFields": ",".join(ds.fields),
             "returnGeometry": "true",
-            "outSR": srid,
+            "outSR": ds.fetch_srid or srid,
             "f": "json",
         }
         if offset_ft:
@@ -367,11 +386,12 @@ def _fetch_arcgis(
             batch(ids[mid:], offset_ft, retried)
             return
         for feat in doc.get("features", []):
+            props = feat.get("attributes", {})
             sink.add(
                 {
                     "type": "Feature",
-                    "properties": feat.get("attributes", {}),
-                    "geometry": convert(feat.get("geometry")),
+                    "properties": props,
+                    "geometry": _moved(convert(feat.get("geometry")), ds.shift_of(props)),
                 }
             )
 
@@ -611,6 +631,7 @@ def _fetch_rlis(
             sink.add({"type": "Feature", "properties": props, "geometry": None})
         return names
     reproject = None
+    working_srid = ds.fetch_srid or working_srid
     if ds.native_srid is not None and working_srid is not None and ds.native_srid != working_srid:
         from pyproj import Transformer
 
@@ -683,7 +704,7 @@ def _fetch_overpass(
     log(f"  {len(elements):,} elements")
     skipped: dict[str, int] = {}
     seen: set[str] = set()
-    for feature in overpass.features(elements, ds.fields, overpass.reprojector(srid), skipped):
+    for feature in overpass.features(elements, ds.fields, overpass.reprojector(ds.fetch_srid or srid), skipped):
         seen.update(k for k in feature["properties"] if k != "osm")
         sink.add(feature)
     if skipped:
@@ -711,6 +732,9 @@ def _entry(ds: Dataset, srid: int) -> dict[str, Any]:
         "filter": ds.filter,
         "geometry": ds.geometry.value,
         "srid": srid,
+        "fetch_srid": ds.fetch_srid,
+        "shift_ft": ds.shift_ft and list(ds.shift_ft),
+        "shift_by": ds.shift_by,
         "spec_sha256": _spec_sha(ds),
         "fields": {"declared": list(ds.fields), "present": [], "checked": False},
     }

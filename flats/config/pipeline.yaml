@@ -237,11 +237,14 @@ datasets:
     member: gis_osm_roads_free_1.shp
     geometry: polyline
     native_srid: 4326
+    fetch_srid: 2269
     bbox_4326: [-123.49, 44.88, -121.65, 45.86]
     filter: fclass in (motorway, motorway_link, trunk, trunk_link, primary, primary_link, secondary, secondary_link, tertiary, tertiary_link, unclassified, residential, living_street, service)
     serves: [or/multnomah, or/clackamas, or/washington]
     fields: [osm_id, code, fclass, name]
     notes: >-
+      Reprojected without a datum step (fetch_srid; 2026-12-23, FOLLOWUPS 398):
+      pyproj's WGS84-to-HARN step put the roads 4 ft south-east of Metro's.
       The second source for "this street is quiet" (FOLLOWUPS 60; Steph
       2026-10-09: "yes, when both agree"). Washington County's TSP map draws
       its classified roads only, so a street it leaves out is local only
@@ -1163,8 +1166,10 @@ datasets:
     geometry: point
     fields: [TSSU_ID, HWYNUMB, MP, ODOT_Owned, City_County, Not_Yet_Built]
     bbox_4326: [-122.90, 45.40, -122.40, 45.70]
+    fetch_srid: 2269
     serves: [or/multnomah/portland]
     notes: >-
+      Asked for in EPSG:2269 (FOLLOWUPS 398): see state_highways_odot.
       ODOT's signal inventory, every signal ODOT owns (ODOT_Owned "ODOT" at
       all 288 inside the box, 162 of them City_County PORTLAND, beside
       PBOT's 159 ODOT-owned; counted 2026-11-29). With signals_portland it
@@ -1180,8 +1185,12 @@ datasets:
     geometry: polyline
     fields: [HWYNAME, HWYNUMB, RDWY_TYP]
     bbox_4326: [-122.90, 45.40, -122.40, 45.70]
+    fetch_srid: 2269
     serves: [or/multnomah/portland]
     notes: >-
+      Asked for in EPSG:2269 (2026-12-23, FOLLOWUPS 398): asked for EPSG:2913
+      ODOT's server adds a datum step (-3.7, +2.1 ft) its lines have already
+      had; without it they lie on Metro's streets.
       The state highway system's lines (1,768 inside the box, 2026-11-29),
       mainlines, connections and frontage roads. A Portland corner within
       50 ft of one may be ODOT's signal: it reads unsignalized only where
@@ -1385,7 +1394,16 @@ datasets:
     provides: overlay
     url: https://gis.greshamoregon.gov/ext/rest/services/GME/Environmental/MapServer/4
     fields: [OBJECTID]
+    # Measured 2026-12-23 (FOLLOWUPS 398) against the 2026-12 tax lots.
+    shift_ft: [0.4, -1.7]
     serves: [or/multnomah/gresham]
+    notes: >-
+      The city publishes this one layer as EPSG:2913 but drew it a datum step
+      off: 70.7% of its edges lie on a tax lot line once moved 0.4 ft east and
+      1.7 ft south, 9.6% as published. The amount is the NAD83 (1986) to HARN
+      step here (+0.34, -1.62), left out when the city loaded the file. Its
+      other layers sit on the lots as published. If the city corrects it, the
+      check (scripts/flats_layer_offsets.py) shows this layer off the other way.
 
   # Multnomah County's MCC Chapter 39 Part 5 overlay maps (FOLLOWUPS 232,
   # 2026-11-29; read from the stored articles 39.flood-hazard, 39.sec,
@@ -1508,8 +1526,13 @@ datasets:
     url: https://maps.dsl.state.or.us/arcgis/rest/services/LWI2024/FeatureServer/4
     fields: [SITENAME, COWARDIN, HGM, Acres, GOAL_5_17]
     bbox_4326: [-123.25, 45.12, -122.20, 45.75]
+    fetch_srid: 2269
     serves: [or/multnomah, or/clackamas, or/washington]
     notes: >-
+      Asked for in EPSG:2269 (2026-12-23, FOLLOWUPS 398): asked for EPSG:2913
+      DSL's server adds a datum step (-3.7, +2.1 ft) the shapes have already
+      had. West Linn's copy of the same wetlands, which sits on its tax lots,
+      matches at 99.9% of edges without the step and 2.8% with it.
       FOLLOWUPS 42(d). The state's approved local wetland inventories, laid
       over every jurisdiction as a removal-fill permit flag (ORS 196.810).
       Statewide, so asked for by box; layer 3 (probable wetlands) and 5 (study
@@ -1523,8 +1546,11 @@ datasets:
     fields: [ATTRIBUTE, WETLAND_TYPE, ACRES]
     where: "WETLAND_TYPE IN ('Freshwater Emergent Wetland', 'Freshwater Forested/Shrub Wetland', 'Freshwater Pond')"
     bbox_4326: [-123.25, 45.12, -122.20, 45.75]
+    fetch_srid: 2269
     serves: [or/multnomah, or/clackamas, or/washington]
     notes: >-
+      Asked for in EPSG:2269 (FOLLOWUPS 398), as overlay_dsl_lwi_wetlands is:
+      the same server and the same step.
       FOLLOWUPS 42(d). Everywhere the inventories do not reach. Wetland and
       pond types only: Riverine is the channel and Lake open water, both read
       through the stream maps and FEMA already.
@@ -1914,10 +1940,26 @@ datasets:
     # V_DATUM, DEPTH and LEN_UNIT added 2026-11-18 for the flood note
     # (FOLLOWUPS 198, hazard_notes below): a STATIC_BFE is unreadable without
     # its vertical datum. The screen reads none of the three.
-    fields: [FLD_ZONE, ZONE_SUBTY, SFHA_TF, STATIC_BFE, V_DATUM, DEPTH, LEN_UNIT]
+    # DFIRM_ID added 2026-12-23: shift_by reads it.
+    fields: [FLD_ZONE, ZONE_SUBTY, SFHA_TF, STATIC_BFE, V_DATUM, DEPTH, LEN_UNIT, DFIRM_ID]
+    fetch_srid: 2269
+    shift_by:
+      DFIRM_ID:
+        '41051C': [0.3, -1.7]
+        '41005C': [0.3, -1.7]
+        '410183': [0.3, -1.7]
     where: '"DFIRM_ID" IN (''41051C'', ''41005C'', ''41067C'', ''410183'')'
     serves: [or/multnomah, or/clackamas, or/washington]
     notes: >-
+      Where it lies (FOLLOWUPS 398, measured 2026-12-23). Asked for EPSG:2913
+      FEMA's server adds a step (-3.7, +2.1 ft) that is wrong here, so it is
+      asked for in EPSG:2269. The studies then differ: city lines FEMA files in
+      layer 22 lie on the tax lots as they come for Washington (41067C, 22%
+      of edges), and 0.2 ft east, 1.9 ft south for Portland (410183: 12.6%
+      against 3.7%), Multnomah (7.1% against 5.5%) and Clackamas (2.1% against
+      1.7%), the NAD83 (1986) to HARN step; West Linn's own copy of the
+      Clackamas zones says the same (78.8% of edges). FEMA's own maps are drawn
+      to no better than this, so it is a best placing, not a survey.
       NFHL rejects the unquoted form of the where clause intermittently — keep
       the quoting exactly as written. DFIRM_ID is FEMA's flood study ID. A
       countywide study is the county FIPS plus C: 41051C Multnomah, 41005C

@@ -180,6 +180,11 @@ ARCGIS_LAYERS: dict[str, tuple[str, list[str]]] = {
 }
 
 OUT_SR = 2913  # request server-side projection to the working CRS
+# FOLLOWUPS 398 (2026-12-23): the same projection without the NAD83-to-HARN
+# step. The servers whose shapes have already had that step add it again when
+# asked for 2913 and land ~4 ft off the tax lots; flats/config/pipeline.yaml
+# (`fetch_srid`, `shift_ft`) holds the measurements.
+OUT_SR_NO_STEP = 2269
 
 # --- Phase 2: overlay / utility layers (see SOURCES_PHASE2.md for the audit).
 # slug -> spec dict: url, fields, optional where, gtype ("polygon"|"polyline").
@@ -274,7 +279,8 @@ PHASE2_LAYERS: dict[str, dict[str, Any]] = {
         "fields": ["OBJECTID"]},
     "overlay_gresham_open_space": {
         "url": f"{_GRE}/Environmental/MapServer/4",
-        "fields": ["OBJECTID"]},
+        "fields": ["OBJECTID"],
+        "shift_ft": (0.4, -1.7)},  # drawn a datum step off (FOLLOWUPS 398)
     # Troutdale Title 3 vegetated corridor (city-hosted RLIS derivative)
     "overlay_troutdale_veco": {
         "url": f"{_TRO}/City_GIS/MapServer/77",
@@ -304,10 +310,12 @@ PHASE2_LAYERS: dict[str, dict[str, Any]] = {
     "overlay_dsl_lwi_wetlands": {
         "url": f"{_DSL}/LWI2024/FeatureServer/4",
         "fields": ["SITENAME", "COWARDIN", "HGM", "Acres", "GOAL_5_17"],
+        "out_sr": OUT_SR_NO_STEP,
         "bbox": DSL_BBOX_4326},
     "overlay_dsl_nwi_wetlands": {
         "url": f"{_DSL}/NWI/FeatureServer/0",
         "fields": ["ATTRIBUTE", "WETLAND_TYPE", "ACRES"],
+        "out_sr": OUT_SR_NO_STEP,
         "where": "WETLAND_TYPE IN ('Freshwater Emergent Wetland', "
                  "'Freshwater Forested/Shrub Wetland', 'Freshwater Pond')",
         "bbox": DSL_BBOX_4326},
@@ -815,6 +823,9 @@ PHASE2_LAYERS: dict[str, dict[str, Any]] = {
     "overlay_fema_flood": {
         "url": "https://hazards.fema.gov/arcgis/rest/services/public/NFHL/MapServer/28",
         "fields": ["FLD_ZONE", "ZONE_SUBTY", "SFHA_TF", "STATIC_BFE"],
+        # The registry's pull (flats/config/pipeline.yaml) also moves three of
+        # the four studies 1.7 ft; this one, no longer run for the screen, does not.
+        "out_sr": OUT_SR_NO_STEP,
         # NFHL rejects the unquoted/spaceless form intermittently — keep quoted
         "where": "\"DFIRM_ID\" IN ('41051C', '41005C', '41067C', '410183')"},
     # Sewer mains (split-candidate proximity; water skipped — see caveats)
@@ -1057,7 +1068,9 @@ def esri_polyline_to_geojson(esri_geom: dict[str, Any] | None) -> dict[str, Any]
 
 def fetch_arcgis_layer(slug: str, url: str, out_fields: list[str], force: bool,
                        where: str = "1=1", gtype: str = "polygon",
-                       bbox: tuple[float, float, float, float] | None = None) -> None:
+                       bbox: tuple[float, float, float, float] | None = None,
+                       out_sr: int = OUT_SR,
+                       shift_ft: tuple[float, float] | None = None) -> None:
     path = raw_path(slug)
     if path.exists() and not force:
         print(f"{slug}: cache present — skipping")
@@ -1109,7 +1122,7 @@ def fetch_arcgis_layer(slug: str, url: str, out_fields: list[str], force: bool,
                 "objectIds": ",".join(map(str, batch)),
                 "outFields": ",".join(out_fields),
                 "returnGeometry": "true",
-                "outSR": OUT_SR,
+                "outSR": out_sr,
                 "f": "json",
             }
             if offset_ft:
@@ -1147,6 +1160,13 @@ def fetch_arcgis_layer(slug: str, url: str, out_fields: list[str], force: bool,
             fetch_batch(oids[i : i + chunk])
             if (i // chunk) % 10 == 0:
                 print(f"  {len(features):,}/{len(oids):,}")
+    if shift_ft:
+        from shapely.affinity import translate
+        from shapely.geometry import mapping, shape
+
+        for f in features:
+            if f["geometry"]:
+                f["geometry"] = mapping(translate(shape(f["geometry"]), *shift_ft))
     _write_geojson(path, features, slug)
 
 
@@ -1329,7 +1349,9 @@ def main() -> None:
                 fetch_arcgis_layer(slug, spec["url"], spec["fields"], args.force,
                                    where=spec.get("where", "1=1"),
                                    gtype=spec.get("gtype", "polygon"),
-                                   bbox=spec.get("bbox"))
+                                   bbox=spec.get("bbox"),
+                                   out_sr=spec.get("out_sr", OUT_SR),
+                                   shift_ft=spec.get("shift_ft"))
             except Exception as exc:  # one dead host must not sink the rest
                 print(f"  FAILED {slug}: {exc}")
                 failed.append(slug)
