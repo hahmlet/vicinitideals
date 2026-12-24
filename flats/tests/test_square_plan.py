@@ -61,7 +61,7 @@ def _run(s, answer, first=None):
     return out, asked
 
 
-@pytest.mark.parametrize("check", sorted(square_plan.CHECKS))
+@pytest.mark.parametrize("check", sorted(square_plan.CHECKS - {square_plan.HOSE}))
 def test_a_plan_red_on_where_it_stands_is_tried_square_to_the_street(streeted, check) -> None:
     """32E07A 00300: 45.8 ft of parking along a street that allows 40, and the
     building square to it holds."""
@@ -71,6 +71,16 @@ def test_a_plan_red_on_where_it_stands_is_tried_square_to_the_street(streeted, c
     assert asked == [("first", off), ("again", off)]
     assert out.signed is held.signed
     assert out.foundation[square_plan.KEY]["first_failed"] == [check]
+
+
+def test_the_hose_is_tried_only_beside_another(streeted) -> None:
+    """12E34CA00801, RED on its hose and its steps, stands square; RED on the
+    hose alone opened 2 lots in 285."""
+    held = _held(streeted, HELD)
+    assert _run(_red(streeted, square_plan.HOSE, fc.CHECK), held)[0].signed is held.signed
+    s = _red(streeted, square_plan.HOSE)
+    out, asked = _run(s, held)
+    assert asked == [] and out is s
 
 
 def test_a_red_on_anything_else_is_not_tried(streeted) -> None:
@@ -94,14 +104,14 @@ def test_the_second_look_does_not_look_again(streeted) -> None:
 
 
 def test_a_square_plan_red_too_leaves_the_first_answer(streeted) -> None:
-    s = _red(streeted, "fire_access_ft")
+    s = _red(streeted, fc.STAIR_CHECK)
     out, asked = _run(s, _red(streeted, fc.CHECK))
     assert out is s and len(asked) == 2
 
 
 def test_a_first_pass_red_on_anything_else_ends_the_look(streeted) -> None:
     """The whole screen costs some ten times the first pass."""
-    s = _red(streeted, "fire_access_ft")
+    s = _red(streeted, fc.STAIR_CHECK)
     out, asked = _run(s, streeted, first=_red(streeted, "fit_ft"))
     assert out is s and [n for n, _ in asked] == ["first"]
 

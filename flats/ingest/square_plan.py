@@ -5,11 +5,11 @@ The search turns a building by whole degrees and through the exact directions
 of the streets, and keeps the roomiest plan before a check that reads the
 drawing has run. On a wide lot that is often a plan stood askew, and every
 search after it starts from that one: from its angles, its corner of the lot
-and its way round. Where it then fails on the steps at its doors, the hose's
-reach or the parking along a street, and none of those searches stands it
-better, the lot read RED though the same building square to the street passes
-(32E07A 00300: 45.8 ft of parking along a street that allows 40; 31W22AC00100:
-90 percent of a frontage that allows half).
+and its way round. Where it then fails on the steps at its doors or the parking
+along a street (the hose's reach too, or not), and none of those searches
+stands it better, the lot read RED though the same building square to the
+street passes (32E07A 00300: 45.8 ft of parking along a street that allows 40;
+31W22AC00100: 90 percent of a frontage that allows half).
 
 Such a lot (:func:`worth_trying`) is screened once more, every step there is,
 with the slanted angles off (:data:`SLANTED`, one of
@@ -38,10 +38,12 @@ from flats.score.flags import Colour
 
 #: What of the search is off on the second look: every angle but the streets'.
 SLANTED = "slanted-angles"
+#: The hose's reach, tried only beside another of :data:`CHECKS`: of 285 lots
+#: read RED on it alone 2 were lifted, for some four seconds a lot more
+#: (coordinator, 2026-12-24).
+HOSE = "fire_access_ft"
 #: The checks a plan is tried square for: RED on these, and on nothing else.
-CHECKS = frozenset({
-    fc.CHECK, fc.STAIR_CHECK, "fire_access_ft", "parking_frontage_share", "parking_frontage_width",
-})
+CHECKS = frozenset({fc.CHECK, fc.STAIR_CHECK, HOSE, "parking_frontage_share", "parking_frontage_width"})
 #: The row facts' key.
 KEY = "square_plan"
 RULING = ("Steph 2026-11-03, rulings.yaml 2026-11-03-green-plan-beats-yellow-preferred; coordinator "
@@ -54,10 +56,12 @@ def _binds(s: Any) -> frozenset[str]:
 
 def worth_trying(s: Any, lot: Any) -> bool:
     """Whether ``s``, a finished answer on ``lot``, is a plan that fits and is
-    RED on :data:`CHECKS` alone, on a lot whose streets have a direction."""
+    RED on :data:`CHECKS` alone, more than :data:`HOSE` among them, on a lot
+    whose streets have a direction."""
     if held_plan.rank(s) or not (s.drawing or {}).get("fits") or SLANTED in lot.searches_off:
         return False
-    return bool(lot.front_bearings) and bool(s.signed.binds) and _binds(s) <= CHECKS
+    binds = _binds(s)
+    return bool(lot.front_bearings) and bool(s.signed.binds) and binds <= CHECKS and binds != {HOSE}
 
 
 def stands(s: Any, first: Any, lot: Any) -> Any | None:
