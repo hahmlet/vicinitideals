@@ -15,7 +15,11 @@ Two copies can be short, and each now has a list to be held against:
   a tile the copy lacks (or holds cut short) is refused; a lot no listed tile
   covers is read off the 10 m model as before, and so is one on a listed tile's
   own blank ground (Gresham, Fairview, Troutdale, east Portland). A folder of other tiles
-  altogether is not judged.
+  altogether is not judged. Beside a copy of that set the State's lidar tiles
+  (:data:`TILES_STATE`, ``raw/dem_state``) are owed too, and a lot no federal
+  tile covers is refused where the one it stands on is missing; ground that
+  survey itself never flew is still read off the 10 m model, and says so
+  (FOLLOWUPS 501).
 * **a source snapshot**: its own ``manifest.json``, which names every layer it
   was made with and that file's size.
 
@@ -72,6 +76,25 @@ TILES_1M: Mapping[str, int] = {
     "USGS_1M_10_x55y505_WA_FEMAHQ_2018_D18.tif": 132156837,
     "USGS_1M_10_x55y506_WA_FEMAHQ_2018_D18.tif": 50955916,
 }
+#: Where the State's lidar lies, beside ``dem`` and ``dem10_utm``.
+STATE_DIR = "dem_state"
+#: Every tile of the State's lidar: DOGAMI's OLC Metro 2014 bare earth, flown
+#: July to September 2014, over the ground no federal 1 m tile covers
+#: (``pipeline.yaml`` ``dem_dogami``; made by ``scripts/flats_fetch_state_dem.py``
+#: on 2026-12-24). Names say their ground as the federal ones do.
+TILES_STATE: Mapping[str, int] = {
+    "DOGAMI_1M_10_x52y502_OR_OLCMetro_2014.tif": 14_444_381,
+    "DOGAMI_1M_10_x53y503_OR_OLCMetro_2014.tif": 36_825_175,
+    "DOGAMI_1M_10_x53y504_OR_OLCMetro_2014.tif": 115_108_933,
+    "DOGAMI_1M_10_x53y505_OR_OLCMetro_2014.tif": 114_782_239,
+    "DOGAMI_1M_10_x54y503_OR_OLCMetro_2014.tif": 32_928_265,
+    "DOGAMI_1M_10_x54y504_OR_OLCMetro_2014.tif": 157_804_205,
+    "DOGAMI_1M_10_x54y505_OR_OLCMetro_2014.tif": 139_274_419,
+    "DOGAMI_1M_10_x55y503_OR_OLCMetro_2014.tif": 62_377_889,
+    "DOGAMI_1M_10_x55y504_OR_OLCMetro_2014.tif": 17_888_283,
+    "DOGAMI_1M_10_x55y505_OR_OLCMetro_2014.tif": 2_008_613,
+    "DOGAMI_1M_10_x56y503_OR_OLCMetro_2014.tif": 7_849_919,
+}
 #: The tiles' projection, metres.
 TILES_EPSG = 26910
 #: Ground read beyond a lot's own line, metres: the foundation's window is
@@ -115,15 +138,25 @@ def lacking_tiles(dem_dir: Path, coarse: Path | None = None) -> tuple[str, ...]:
     return tuple(name for name, size in TILES_1M.items() if held.get(name) != size)
 
 
+def lacking_state(state: Path, dem_dir: Path, coarse: Path | None = None) -> tuple[str, ...]:
+    """The State's tiles ``state`` does not hold whole, where ``dem_dir`` is a
+    copy of the federal set they lie beside (:func:`lacking_tiles` says when a
+    folder is one) or ``state`` holds any of them."""
+    held = {p.name: p.stat().st_size for p in Path(state).glob("*.tif")}
+    if not any(name in TILES_STATE for name in held) and not is_the_set(dem_dir) and not lacking_tiles(dem_dir, coarse):
+        return ()
+    return tuple(name for name, size in TILES_STATE.items() if held.get(name) != size)
+
+
 def _refuse_no_coarse(dem_dir: Path, coarse: Path) -> None:
     if not _coarse_held(coarse) and is_the_set(dem_dir):
         raise MissingInput(f"no 10 m elevation model in {coarse}, for the ground no 1 m tile covers (FOLLOWUPS 339)")
 
 
-def _how_to(dem_dir: Path) -> str:
+def _how_to(dem_dir: Path | str) -> str:
     return (
         f"copy the whole set the main server holds into {dem_dir} (a tile fetched again under the same name "
-        "changes its size in flats.ingest.inputs_held.TILES_1M)"
+        "changes its size in flats.ingest.inputs_held)"
     )
 
 
@@ -151,28 +184,36 @@ class AbsentTile:
         self._refuse()
 
 
-def stand_in(reader: Any, dem_dir: Path, coarse: Path | None) -> Any:
+def _without(tiles: list[Any], where: Path, lacking: Sequence[str]) -> list[Any]:
+    """``tiles`` with an :class:`AbsentTile` for each of ``lacking``."""
+    kept = [t for t in tiles if Path(str(getattr(t, "name", ""))).name not in set(lacking)]
+    return kept + [AbsentTile(where, name) for name in lacking]
+
+
+def stand_in(reader: Any, dem_dir: Path, coarse: Path | None, state: Path | None = None) -> Any:
     """``reader`` (a :class:`flats.fit.slope.Terrain` or a
-    :class:`flats.foundation.terrain.Dem` over ``dem_dir`` and ``coarse``)
-    with an :class:`AbsentTile` for each listed tile its copy lacks. Untouched
+    :class:`flats.foundation.terrain.Dem` over ``dem_dir``, ``coarse`` and
+    ``state``) with an :class:`AbsentTile` for each listed tile its copy lacks. Untouched
     where the copy is whole. A copy with no 10 m model at all is refused,
     unless the caller asked for none (``coarse`` None)."""
     if coarse is not None:
         _refuse_no_coarse(dem_dir, Path(coarse))
     if lacking := lacking_tiles(dem_dir, coarse):
-        short = set(lacking)
-        reader.tiles = [t for t in reader.tiles if Path(str(getattr(t, "name", ""))).name not in short]
-        reader.tiles += [AbsentTile(dem_dir, name) for name in lacking]
+        reader.tiles = _without(reader.tiles, dem_dir, lacking)
+    if state is not None and (lacking := lacking_state(state, dem_dir, coarse)):
+        reader.state = _without(reader.state, state, lacking)
     return reader
 
 
 def refuse_short_dem(raw: Path, lots: Iterable[tuple[str, Any]], log: Any = print) -> None:
-    """Refuse a run whose elevation copy (``raw``'s ``dem`` and ``dem10_utm``)
-    lacks a tile one of its ``lots`` (TLID, WKB in the working CRS) stands on.
+    """Refuse a run whose elevation copy (``raw``'s ``dem``, ``dem_state`` and
+    ``dem10_utm``) lacks a tile one of its ``lots`` (TLID, WKB in the working CRS) stands on.
     A tile no lot of the run needs is only named."""
-    dem_dir = Path(raw) / "dem"
-    _refuse_no_coarse(dem_dir, Path(raw) / "dem10_utm")
-    lacking = lacking_tiles(dem_dir, Path(raw) / "dem10_utm")
+    dem_dir, coarse, state = Path(raw) / "dem", Path(raw) / "dem10_utm", Path(raw) / STATE_DIR
+    _refuse_no_coarse(dem_dir, coarse)
+    federal = lacking_tiles(dem_dir, coarse)
+    lacking = federal + lacking_state(state, dem_dir, coarse)
+    where = " and ".join(str(d) for d, short in ((dem_dir, federal), (state, lacking[len(federal):])) if short)
     if not lacking:
         return
     import numpy as np
@@ -195,11 +236,11 @@ def refuse_short_dem(raw: Path, lots: Iterable[tuple[str, Any]], log: Any = prin
             needed.append(f"{name} ({on.size:,} lots, {held[int(on[0])][0]} among them)")
     if needed:
         raise MissingInput(
-            f"{len(needed)} elevation tiles this run's lots stand on are missing from {dem_dir} or cut short: "
+            f"{len(needed)} elevation tiles this run's lots stand on are missing from {where} or cut short: "
             f"{', '.join(needed)}. The coarse 10 m map would answer for them and draw the ground flatter than it is; "
-            + _how_to(dem_dir)
+            + _how_to(where)
         )
-    log(f"bridge: {len(lacking)} elevation tiles are not in {dem_dir}; no lot of this run stands on them")
+    log(f"bridge: {len(lacking)} elevation tiles are not in {where}; no lot of this run stands on them")
 
 
 def absent_layers(sources: Path) -> tuple[str, ...]:
@@ -232,6 +273,6 @@ def refuse_short_snapshot(snapshots: Sequence[Path | None]) -> None:
 
 
 __all__ = [
-    "AbsentTile", "MissingInput", "TILES_1M", "absent_layers", "lacking_tiles", "refuse_short_dem",
-    "refuse_short_snapshot", "stand_in", "tile_bounds",
+    "AbsentTile", "MissingInput", "STATE_DIR", "TILES_1M", "TILES_STATE", "absent_layers", "lacking_state",
+    "lacking_tiles", "refuse_short_dem", "refuse_short_snapshot", "stand_in", "tile_bounds",
 ]

@@ -289,7 +289,7 @@ def elevation_problems(lots: Path, raw: Path) -> list[str]:
     if frame.empty:
         return []
     boxes, crs = [], None
-    for path in [*sorted((raw / "dem").glob("*.tif")), *sorted((raw / "dem10_utm").glob("*.tif"))]:
+    for path in [p for d in ("dem", "dem_state", "dem10_utm") for p in sorted((raw / d).glob("*.tif"))]:
         try:
             with rasterio.open(path) as tile:
                 boxes.append(shapely.box(*tile.bounds))
@@ -357,6 +357,7 @@ def snapshot_problems(
     screened clean, held 71 such (most entries changed in ways that do not
     touch the file, and re-fetching would move the ground)."""
     from flats.geom import curbs
+    from flats.ingest import inputs_held
     from flats.ingest.acquire import _spec_sha, read_manifest
     from flats.ingest.sources import load_pipeline
     from flats_stage_quadfit_raw import check
@@ -404,6 +405,9 @@ def snapshot_problems(
         problems.append(f"no 1 m elevation tiles in {dem_from / 'dem'}")
     if not (dem_from / "dem10_utm").is_dir():
         problems.append(f"no 10 m elevation tiles in {dem_from / 'dem10_utm'}")
+    if short := inputs_held.lacking_state(dem_from / inputs_held.STATE_DIR, dem_from / "dem"):
+        problems.append(f"{len(short)} of the State's lidar tiles are not in {dem_from / inputs_held.STATE_DIR} "
+                        f"(copy the folder the main server holds, FOLLOWUPS 501): {', '.join(short)}")
     return problems
 
 
