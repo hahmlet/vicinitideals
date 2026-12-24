@@ -11839,6 +11839,36 @@
     - flats/ingest/quadfit.py
     - flats/ingest/drive_elsewhere.py
 
+- id: 2026-12-23-milwaukie-bicycle-street-width
+  kind: ruling
+  date: 2026-12-23
+  scope: {county: clackamas, city: milwaukie}
+  question: >-
+    Milwaukie sets how wide each street must be from its class (Public Works
+    Standards 5.0030: local and neighborhood up to 68 ft, collector 74,
+    arterial 89). A street on the city's bicycle map has no width of its own,
+    and we cut every lot on one back to 89 ft. How wide is it?
+  ruling: >-
+    COORDINATOR CALL 2026-12-23, not a Steph ruling; Steph may overrule. Its
+    class's own width plus 8 ft: note 3's "up to an additional 6 ft" where
+    shared lanes or bicycle boulevards are planned, and note 2's 1 ft for each
+    lane next to a curb. Two readers read the table apart and both found 89
+    wrong; one adds 6 and one 8, and the wider is held. GREEN needs the wider.
+    The narrowest is the class row's printed bottom with nothing added
+    ("up to"), read as 2026-12-04-road-width-range says; and a lot RED at both
+    ends is read once more at the row's own top, since that ruling's "fits
+    only somewhere in between" is YELLOW.
+  effect: >-
+    milwaukie.yaml row_to_centerline_every_street_widened_ft 8: local and
+    neighborhood 76 ft, collector 82, arterial, truck and transit routes 97. A
+    line the bicycle map cannot be read on keeps 89 or takes that, whichever
+    is wider. Downtown's stand-in 89 and the county roads' 122 are unchanged.
+  source: coordinator call 2026-12-23 (lane milwaukie-bicycle-streets-381, FOLLOWUPS 381)
+  encoded_in:
+    - flats/config/jurisdictions/or/clackamas/milwaukie.yaml
+    - flats/geom/dedication.py
+    - flats/ingest/quadfit.py
+
 - id: 2026-12-23-doors-face-a-street-across-their-own-yard
   kind: ruling
   date: 2026-12-23
