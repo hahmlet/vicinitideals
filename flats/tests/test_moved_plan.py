@@ -144,15 +144,22 @@ def test_a_plan_the_search_took_off_a_measured_miss_is_not_marked(green) -> None
     assert got(missed, "another_check") == got(missed, None) == got(s, check) == {moved_plan.HOSE}
 
 
-def test_an_unmoved_answer_carries_the_searches_that_moved_a_plan_it_was_compared_with(green, monkeypatch) -> None:  # noqa: F811
-    """1N2E19AA  -11200: the answer kept stands where it was first drawn, but a
-    placement tried beside it had been moved, and with that search off the lot
-    is GREEN."""
+def test_an_unmoved_answer_is_screened_again_where_a_plan_it_was_chosen_from_moved(green, monkeypatch) -> None:  # noqa: F811
+    """1N2E19AA  -11200: the answer kept stands where it was first drawn, from a
+    pass where nothing moved, but plans another pass compared had been moved,
+    and with those searches off the lot is GREEN."""
     held = _held(green, fc.NEAR_FLAG)
-    out, _ = _first_plan_loop(monkeypatch, _by(held, EACH[1]), held, stood=_by(held, EACH[0]))
-    assert out.moved_by == EACH[0] | EACH[1]
-    out, _ = _first_plan_loop(monkeypatch, held, held, stood=held)
-    assert out is held
+    asked: list[frozenset[str]] = []
+
+    def screen(lot, designs):
+        asked.append(lot.searches_off)
+        if lot.searches_off:
+            return [green]
+        _first_plan_loop(monkeypatch, _by(dataclasses.replace(held, lot=lot), EACH[1]), held, stood=_by(held, EACH[0]))
+        return [held]
+
+    assert moved_plan.settled(held.lot, [held.design], screen) == [green]
+    assert asked == [frozenset(), EACH[0] | EACH[1]]
 
 
 @pytest.mark.parametrize("off", [*EACH, frozenset()])

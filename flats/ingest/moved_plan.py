@@ -11,23 +11,25 @@ pass at the first (1S124AC00800: a back door 55.2 in up at the flatter spot,
 35.9 in where the plan first stood).
 
 So each marks the plan it moves (:attr:`flats.ingest.quadfit.Screened.
-moved_by`), and a lot whose finished answer is a moved plan that is not GREEN
-is screened once more, whole, with every search that moved it off
+moved_by`), and a lot whose finished answer is not GREEN is screened once more,
+whole, with every search off that moved a plan its answer was chosen from
 (:func:`settled`), the finished answer of the better colour kept
 (:func:`flats.ingest.held_plan.better_of`). One more screen however many moved
 it, and around the whole screen, not inside each of its passes: a later try can
 start from where the plan stands (1N2E33CC  -09600: the court opened on the
 quieter street is tried only of a plan held on its drive, and passed only where
-the maximum had moved nothing in any pass). That answer passes or misses every
-check itself, the hose and the maximum among them, measured where it stands:
-with its search off a check is still read, and nothing is carried from the
-moved plan.
+the maximum had moved nothing in any pass). A plan any pass compared counts,
+not the one kept alone: the pass whose first plan is GREEN can lose to another
+pass where nothing moved (1N2E19AA  -11200; :func:`logged`). That answer passes
+or misses every check itself, the hose and the maximum among them, measured
+where it stands: with its search off a check is still read, and nothing is
+carried from the moved plan.
 """
 
 from __future__ import annotations
 
 import dataclasses
-from collections.abc import Callable, Sequence
+from collections.abc import Callable, Iterable, Sequence
 from typing import Any
 
 from flats.ingest import held_plan
@@ -71,16 +73,26 @@ def without(lot: Any, searches: frozenset[str]) -> Any:
     return dataclasses.replace(lot, second=second, searches_off=lot.searches_off | searches)
 
 
+def logged(lot: Any, plans: Iterable[Any]) -> None:
+    """Note in ``lot.moved_log`` each search that moved one of ``plans``."""
+    if lot.moved_log is not None:
+        lot.moved_log.update((p.design.key, search) for p in plans for search in getattr(p, "moved_by", ()))
+
+
 def settled(lot: Any, designs: Sequence[Any], screen: Callable[[Any, Sequence[Any]], list[Any]]) -> list[Any]:
-    """``screen(lot, designs)``, the lot's whole screen, with each moved plan
-    that is not GREEN put beside the screen of the lot with its movers off."""
+    """``screen(lot, designs)``, the lot's whole screen, with each answer that
+    is not GREEN and was chosen among moved plans put beside the screen of the
+    lot with their movers off."""
     out: list[Any] = []
-    for s in screen(lot, designs):
-        if s.moved_by and held_plan.rank(s) < held_plan.GREEN:
-            (first,) = screen(without(lot, s.moved_by), [s.design])
+    log: set[tuple[str, str]] = set()
+    second = lot.second and dataclasses.replace(lot.second, moved_log=log)
+    for s in screen(dataclasses.replace(lot, second=second, moved_log=log), designs):
+        movers = s.moved_by | {search for key, search in log if key == s.design.key}
+        if movers and held_plan.rank(s) < held_plan.GREEN:
+            (first,) = screen(without(lot, movers), [s.design])
             s = held_plan.better_of(s, first)
         out.append(s)
     return out
 
 
-__all__ = ["FLATTER", "HOSE", "MAX_FRONT", "searched", "settled", "stood", "without"]
+__all__ = ["FLATTER", "HOSE", "MAX_FRONT", "logged", "searched", "settled", "stood", "without"]
