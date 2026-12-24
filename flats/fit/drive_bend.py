@@ -326,9 +326,10 @@ def in_two_legs(way: Way) -> bool:
     return all(goes_out_from(way, dx, turn) for dx, turn in starts)
 
 
-def _stall_used(way: Way, i: int) -> bool:
+def _stall_used(way: Way, i: int, *, fine: bool = False, max_poses: int = MAX_POSES) -> bool:
     """:func:`flats.fit.turning.usable` of stall ``i`` from the street and
-    back, the nose out first: the quicker to answer."""
+    back, the nose out first: the quicker to answer. ``fine``: over the finer
+    lattice (:func:`flats.fit.turning.drive`)."""
     c, s = math.cos(way.out), math.sin(way.out)
     start = Pose(way.mouth[0] + c * START_FT, way.mouth[1] + s * START_FT, way.out + math.pi)
 
@@ -338,8 +339,8 @@ def _stall_used(way: Way, i: int) -> bool:
     ground, stall = way.ground(i), way.court.stall(i)
     for come, leave, nose_out in reversed(WAYS):
         at = parked_pose(stall, nose_out=nose_out)
-        if drive(ground, at, gone, leave, toward=way.mouth, max_poses=MAX_POSES) and drive(
-            ground, start, parked_in(stall, at.heading), come, toward=(at.x, at.y), max_poses=MAX_POSES
+        if drive(ground, at, gone, leave, toward=way.mouth, max_poses=max_poses, fine=fine) and drive(
+            ground, start, parked_in(stall, at.heading), come, toward=(at.x, at.y), max_poses=max_poses, fine=fine
         ):
             return True
     return False

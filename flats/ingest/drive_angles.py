@@ -60,6 +60,8 @@ SQUARE = drive_bends.SQUARE
 ON_THE_LINE_SQFT = 6.0
 #: The most turns a car is driven over for one plan: each is a search.
 CARS_MAX = 4
+#: And into a court's end, where the car is driven the whole way to every stall.
+CARS_END_MAX = 2
 #: The most places a drive not drawn is tried from.
 RUNS_MAX = 12
 
@@ -168,7 +170,7 @@ def drawn_square(s: Any, lot: Any, passed: Callable[[Any], bool]) -> Any:
                 if turned is None or drive_bends._car_fits(at, s.screened_on or lot, turned, True) is True:
                     return at
                 asked += 1
-                if asked >= CARS_MAX:
+                if asked >= (CARS_END_MAX if at_end else CARS_MAX):
                     return s
                 if at_end:
                     break

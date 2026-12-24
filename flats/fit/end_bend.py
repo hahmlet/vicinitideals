@@ -9,13 +9,13 @@ on the way. The same car (:mod:`flats.fit.turning`) is asked of the drive as it
 is drawn, two ways:
 
 * **In two legs** that meet on the straight (:func:`in_two_legs`), where the
-  drive runs straight off the court as far as the ledger's own: the court's end
-  is the ledger's answer, and only the turn is asked, forward only, from the
+  drive runs straight off the court as far as the ledger's own and stands where
+  it was found to serve: the court's end is the ledger's answer, and only the turn is asked, forward only, from the
   ledger's two ends -- the pose it starts a car coming in at, and rear axle at
   the court's end, nose out, where it lets one go.
 * **The whole way**, street to stall and back, every stall (:func:`every_stall`,
   with the drive-in and three-point moves of :func:`flats.fit.turning.usable`),
-  where the drive is shorter than that.
+  where it does not.
 
 The approach over the street line is square, :data:`flats.fit.drive_bend.
 APRON_FT` long, as wide as the drive. True is a path every pose of which was
@@ -47,6 +47,9 @@ AISLE_FT = 18.0
 OFF_FT, SLANT_DEG = 1.0, 5.0
 #: The rounding of a drawing's rings, feet.
 SEAM_FT = 0.2
+#: Poses the finer second look at a stall may try: the far stall of a court
+#: with a 14 ft dead end is found at some 600,000 (1S2E11AA  -04500).
+FINE_POSES = 1_000_000
 
 
 @dataclasses.dataclass(frozen=True)
@@ -198,7 +201,11 @@ def every_stall(run: Any, parking: Any, building: Any, streets: Sequence[Line], 
         return False
     for row in rows:
         parked = _Parked(way, row)
-        if parked.ground(0).geom_type == "Polygon" and all(_stall_used(parked, i) for i in _ends_first(row.stalls)):
+        if parked.ground(0).geom_type != "Polygon":
+            continue
+        # The quick look at every stall before the finer one at those it missed.
+        missed = [i for i in _ends_first(row.stalls) if not _stall_used(parked, i)]
+        if len(missed) < row.stalls and all(_stall_used(parked, i, fine=True, max_poses=FINE_POSES) for i in missed):
             return True
     return False
 
@@ -207,9 +214,13 @@ def _ends_first(stalls: int) -> tuple[int, ...]:
     return tuple(dict.fromkeys((0, stalls - 1, *range(1, stalls - 1))))
 
 
-def fits(run: Any, parking: Any, building: Any, streets: Sequence[Line], rows: Sequence[Row]) -> bool:
-    """Whether a car uses the court ``parking`` over ``run`` (module docstring)."""
-    return in_two_legs(run, parking, building, streets) or every_stall(run, parking, building, streets, rows)
+def fits(run: Any, parking: Any, building: Any, streets: Sequence[Line], rows: Sequence[Row], held: bool) -> bool:
+    """Whether a car uses the court ``parking`` over ``run`` (module
+    docstring); ``held``: the ledger found every stall used where ``run`` meets
+    the court (:func:`flats.ingest.side_drive.mouth_open`)."""
+    if held and in_two_legs(run, parking, building, streets):
+        return True
+    return every_stall(run, parking, building, streets, rows)
 
 
 __all__ = ["Row", "every_stall", "fits", "in_two_legs"]

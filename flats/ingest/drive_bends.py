@@ -159,13 +159,15 @@ def _car_fits(s: Any, lot: Any, run: Any, square: bool) -> bool | None:
     from flats.fit import end_bend, kept_plan
     from flats.fit.drive_bend import car_fits, joins_court
     from flats.ingest import quadfit as q
+    from flats.ingest import side_drive
     from flats.score.paper import court_across
 
     held = kept_plan.read(s.drawing)
     if held is not None and (s.drawing.get(q.STRIP_ROUTE_KEY) or {}).get(SQUARE) and joins_court(held, run):
         lines, rows = tuple(q._drive_lines(s, lot)["streets"]), _rows(s, held)
-        key = (exact(run), q.rings(s.drawing, ("building", "court")), lines, rows)
-        ok = kept(lot, "end bend", key, lambda: end_bend.fits(run, held.court, held.building, lines, rows))
+        stands = side_drive.mouth_open(s, s.drawing, q._route_held(s.drawing))
+        key = (exact(run), q.rings(s.drawing, ("building", "court")), lines, rows, stands)
+        ok = kept(lot, "end bend", key, lambda: end_bend.fits(run, held.court, held.building, lines, rows, stands))
         if ok or held.lane is None:
             return ok
     across = court_across(s.design, s.rules, lot.facts.alley, corner=lot.facts.corner, fix=q._fix(s.fit))

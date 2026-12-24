@@ -9469,7 +9469,9 @@ def _mouth_open(s: Screened, lot: QuadfitLot) -> bool:
     route = _route_held(plan)
     if route and plan.get("lane") and not plan[STRIP_ROUTE_KEY].get(OFF_COURT):
         return True
-    if not side_drive.mouth_open(s, plan, route):
+    # One drawn square stands only where the car was driven over it itself.
+    square = bool(route) and drive_bends.SQUARE in plan[STRIP_ROUTE_KEY]
+    if not square and not side_drive.mouth_open(s, plan, route):
         return False
     drive = route or (None if plan.get("lane") else plan.get(side_drive.KEY))
     return not drive or not side_drive.mouth_asked(s) or _drive_ground_kept(s, lot, {**plan, side_drive.KEY: drive})
