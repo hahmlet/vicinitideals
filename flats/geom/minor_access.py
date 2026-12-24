@@ -61,7 +61,8 @@ from __future__ import annotations
 from collections import defaultdict
 from typing import Any, Sequence
 
-from flats.geom.street_end import NOT_PUBLIC, REACH_FT
+from flats import kept
+from flats.geom.street_end import NOT_PUBLIC, REACH_FT, street_ends
 
 #: A5.501(F)1, a5.000.public-facilities.txt#L793: "The maximum length of a
 #: minor access street shall be 250 feet."
@@ -135,6 +136,22 @@ class _Network:
     def oriented(self, i: int, node: tuple[int, int]) -> list[tuple[float, float]]:
         c = list(self.lines[i].coords)
         return c if _key(c[0]) == node else c[::-1]
+
+
+def _loaded(streets: Any) -> tuple[_Network, list[tuple[int, int]]]:
+    """s1's file as a network, and every place a street may end in it."""
+
+    def read() -> tuple[_Network, list[tuple[int, int]]]:
+        import pandas as pd
+        import shapely
+
+        roads = pd.read_parquet(streets, columns=["type", "alley", "wkb", "name"])
+        geoms = shapely.from_wkb(roads["wkb"].to_numpy())
+        types = pd.to_numeric(roads["type"], errors="coerce").tolist()
+        alley = roads["alley"].fillna(False).astype(bool).tolist()
+        return _Network(geoms, types, alley, roads["name"].tolist()), street_ends(geoms, types, alley)
+
+    return kept.keep("dead_ends", read, module=__name__, files={"streets": streets})
 
 
 def run_length(net: _Network, end: tuple[int, int]) -> float | None:
@@ -258,11 +275,8 @@ def ends_long_column(frame: Any, streets: Any) -> list[bool | None]:
     Street's end), False where one is not; None on every other row, and
     wherever s1's file lacks RLIS TYPE or street names."""
     import numpy as np
-    import pandas as pd
     import pyarrow.parquet as pq
     import shapely
-
-    from flats.geom.street_end import street_ends
 
     out: list[bool | None] = [None] * len(frame)
     if "lot_wkb" not in frame.columns or "jurisdiction" not in frame.columns:
@@ -272,14 +286,9 @@ def ends_long_column(frame: Any, streets: Any) -> list[bool | None]:
         return out
     if not {"type", "alley", "wkb", "name"} <= set(pq.read_schema(streets).names):
         return out
-    roads = pd.read_parquet(streets, columns=["type", "alley", "wkb", "name"])
-    geoms = shapely.from_wkb(roads["wkb"].to_numpy())
-    types = pd.to_numeric(roads["type"], errors="coerce").tolist()
-    alley = roads["alley"].fillna(False).astype(bool).tolist()
-    ends = street_ends(geoms, types, alley)
+    net, ends = _loaded(streets)
     if not ends:
         return out
-    net = _Network(geoms, types, alley, roads["name"].tolist())
     tree = shapely.STRtree(shapely.points(np.asarray(ends, dtype=float)))
     cache: dict = {}
     wkbs = frame["lot_wkb"].tolist()
@@ -412,12 +421,10 @@ def dead_end_only_column(frame: Any, streets: Any) -> list[bool | None]:
     every other row, on a lot with no geometry, and wherever s1's file lacks
     RLIS TYPE or street names."""
     import numpy as np
-    import pandas as pd
     import pyarrow.parquet as pq
     import shapely
 
     from flats.geom.one_street import REACH_FT as EDGE_REACH_FT
-    from flats.geom.street_end import street_ends
 
     out: list[bool | None] = [None] * len(frame)
     if "lot_wkb" not in frame.columns or "jurisdiction" not in frame.columns:
@@ -427,12 +434,7 @@ def dead_end_only_column(frame: Any, streets: Any) -> list[bool | None]:
         return out
     if not {"type", "alley", "wkb", "name"} <= set(pq.read_schema(streets).names):
         return out
-    roads = pd.read_parquet(streets, columns=["type", "alley", "wkb", "name"])
-    geoms = shapely.from_wkb(roads["wkb"].to_numpy())
-    types = pd.to_numeric(roads["type"], errors="coerce").tolist()
-    alley = roads["alley"].fillna(False).astype(bool).tolist()
-    net = _Network(geoms, types, alley, roads["name"].tolist())
-    ends = street_ends(geoms, types, alley)
+    net, ends = _loaded(streets)
     tree = shapely.STRtree(shapely.points(np.asarray(ends, dtype=float))) if ends else None
     cache: dict = {}
     wkbs = frame["lot_wkb"].tolist()

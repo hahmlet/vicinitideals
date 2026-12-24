@@ -19,49 +19,21 @@ a street of its own name.
 from __future__ import annotations
 
 import collections
-import json
 from collections.abc import Iterable, Sequence
 from pathlib import Path
 from typing import Any
 
-from flats.geom.corridor import STREET_CLASS, STREETS_KEY, Lines, _dataset_path, fronts_of
-from flats.geom.street_class import _samples, _street_label, street_key
-
-#: RLIS's TYPE and FTYPE for an alley (quadfit s1): an alley is not a street,
-#: and a lot line beside both must not take the alley's name.
-_ALLEY_TYPE = 1600
-_ALLEY_FTYPE = "ALY"
-
-
-def _is_alley(props: dict[str, Any]) -> bool:
-    if str(props.get("FTYPE") or "").strip().upper() == _ALLEY_FTYPE:
-        return True
-    try:
-        return int(props.get("TYPE")) == _ALLEY_TYPE
-    except (TypeError, ValueError):
-        return False
-
+from flats.geom.corridor import STREET_CLASS, Lines, fronts_of
+from flats.geom.street_class import _samples, load_roads, street_key
 
 def load(sources: Path) -> Lines | None:
     """The snapshot's RLIS street centrelines with their names, or None where
     the snapshot holds none."""
-    from shapely.geometry import shape
-
-    from flats.ingest.delta import iter_features
-
-    manifest_path = sources / "manifest.json"
-    manifest = json.loads(manifest_path.read_text(encoding="utf-8")) if manifest_path.is_file() else {}
-    path = _dataset_path(sources, manifest, STREETS_KEY)
-    if not path.is_file():
+    roads = load_roads(sources)
+    if roads is None:
         return None
-    lines, names = [], []
-    for f in iter_features(path):
-        props = f.get("properties") or {}
-        if not f.get("geometry") or _is_alley(props):
-            continue
-        lines.append(shape(f["geometry"]))
-        names.append(_street_label(props))
-    return Lines.build(lines, names)
+    street = [i for i, alley in enumerate(roads.alleys) if not alley]
+    return Lines.build([roads.lines.lines[i] for i in street], [roads.labels[i] for i in street])
 
 
 def line_name(edge: Sequence[Any], streets: Lines) -> str | None:

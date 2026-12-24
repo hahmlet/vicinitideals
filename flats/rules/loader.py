@@ -32,6 +32,7 @@ from typing import Any
 
 import yaml
 
+from flats import kept
 from flats.rules.conditions import (
     ACROSS_STREET_CONDITIONS,
     CONDITIONS,
@@ -3298,9 +3299,30 @@ def load_rules(
     :func:`law_on`.
     """
     root = root or CONFIG_ROOT
+    layers, problems = kept.keep(
+        "rules",
+        lambda: _read_rules(root),
+        module=__name__,
+        # The layers' own files, and the traced areas they are checked against.
+        files={
+            **{p.relative_to(root).as_posix(): p for p in root.rglob("*.yaml")},
+            **{f"areas/{p.relative_to(AREAS_ROOT).as_posix()}": p for p in AREAS_ROOT.rglob("*") if p.is_file()},
+        },
+        # A problem names the file it is in, by where this checkout stands.
+        sound=lambda got: not got[1],
+    )
+    if problems and strict:
+        raise RuleLoadError(problems)
+    # Always reassigned, including to empty — a stale list from an earlier
+    # non-strict call would report problems the current rule set does not have.
+    load_rules.last_problems = problems  # type: ignore[attr-defined]
+    return law_in_force(layers, on) if on is not None else layers
+
+
+def _read_rules(root: Path) -> tuple[dict[str, Layer], list[str]]:
+    """Every layer under ``root``, and what is wrong with the files."""
     problems: list[str] = []
     layers: dict[str, Layer] = {}
-
     for path in sorted(root.rglob("*.yaml")):
         layer = load_layer(path, root, problems)
         if layer is None:
@@ -3309,10 +3331,4 @@ def load_rules(
             problems.append(f"{layer.layer}: defined twice (second file {path})")
             continue
         layers[layer.layer] = layer
-
-    if problems and strict:
-        raise RuleLoadError(problems)
-    # Always reassigned, including to empty — a stale list from an earlier
-    # non-strict call would report problems the current rule set does not have.
-    load_rules.last_problems = problems  # type: ignore[attr-defined]
-    return law_in_force(layers, on) if on is not None else layers
+    return layers, problems

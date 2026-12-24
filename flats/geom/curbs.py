@@ -57,6 +57,8 @@ import numpy as np
 import shapely
 from shapely.geometry.base import BaseGeometry
 
+from flats import kept
+
 #: Snapshot datasets holding drawn curb lines.
 CURB_KEYS: tuple[str, ...] = ("curbs_portland",)
 #: Snapshot datasets holding pavement widths -> the width field (ft).
@@ -246,11 +248,23 @@ def missing(sources: Path | None) -> tuple[str, ...]:
 def load(sources: Path) -> StreetEdges | None:
     """The curbs and widths an acquire snapshot holds; None where it holds
     none of them (every street is then taken as the narrowest)."""
+    manifest = _manifest(sources)
+    return kept.keep(
+        "curbs",
+        lambda: _read(sources, manifest),
+        module=__name__,
+        files={
+            "manifest": sources / "manifest.json",
+            **{k: _dataset_path(sources, manifest, k) for k in (*CURB_KEYS, *WIDTH_KEYS)},
+        },
+    )
+
+
+def _read(sources: Path, manifest: dict[str, Any]) -> StreetEdges | None:
     from shapely.geometry import shape
 
     from flats.ingest.delta import iter_features
 
-    manifest = _manifest(sources)
     keys: list[str] = []
     curbs: list[BaseGeometry] = []
     for key in CURB_KEYS:

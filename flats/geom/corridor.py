@@ -147,6 +147,7 @@ from typing import Any, Iterable, Sequence, Union
 
 import yaml
 
+from flats import kept
 from flats.geom.edges import PARALLEL_TOL_DEG, bearing_deg, bearing_delta
 
 #: s4's class letter for a street edge.
@@ -277,6 +278,16 @@ def street_name(name: object) -> str:
     return " ".join(_WORDS.get(w, w) for w in text.split())
 
 
+def drawn_at(geoms: Sequence[Any]) -> list[int]:
+    """Where ``geoms`` holds a shape that is not empty, in order."""
+    import numpy as np
+    import shapely
+
+    held = np.empty(len(geoms), dtype=object)
+    held[:] = geoms
+    return np.flatnonzero(~(shapely.is_missing(held) | shapely.is_empty(held))).tolist()
+
+
 @dataclass(frozen=True)
 class Lines:
     """Named polylines and their index."""
@@ -290,9 +301,17 @@ class Lines:
         from shapely.strtree import STRtree
 
         geoms = list(lines)
-        labels = list(names) if names is not None else [""] * len(geoms)
-        kept = [(g, street_name(n)) for g, n in zip(geoms, labels) if g is not None and not g.is_empty]
-        return cls(tuple(g for g, _ in kept), tuple(n for _, n in kept), STRtree([g for g, _ in kept]))
+        kept = drawn_at(geoms)
+        shapes = tuple(geoms[i] for i in kept)
+        if names is None:
+            return cls(shapes, ("",) * len(shapes), STRtree(shapes))
+        # A street is many lines of one name.
+        labels = list(names)
+        spelled = {n: street_name(n) for n in {labels[i] for i in kept if i < len(labels)}}
+        if len(labels) < len(geoms):
+            kept = [i for i in kept if i < len(labels)]
+            shapes = tuple(geoms[i] for i in kept)
+        return cls(shapes, tuple(spelled[labels[i]] for i in kept), STRtree(shapes))
 
     def near(self, geom: Any, distance: float) -> list[int]:
         return [int(i) for i in self.tree.query(geom, predicate="dwithin", distance=distance)]
@@ -516,11 +535,20 @@ def load_maps(
     from shapely.ops import unary_union
 
     from flats.ingest.delta import iter_features
-    from flats.ingest.sources import load_pipeline
+    from flats.ingest.sources import CONFIG_PATH, load_pipeline
 
-    pipeline = pipeline or load_pipeline()
     manifest_path = sources / "manifest.json"
     manifest = json.loads(manifest_path.read_text(encoding="utf-8")) if manifest_path.is_file() else {}
+    if pipeline is None:
+        names_at = Path(named) if named else NAMED_PATH
+        keys = {*CORRIDOR_MAPS, *LINE_MAPS, STREETS_KEY, *(s.blocks for s in named_specs(named))}
+        return kept.keep(
+            "corridors",
+            lambda: load_maps(sources, load_pipeline(), named),
+            module=__name__,
+            files={"manifest": manifest_path, **{k: _dataset_path(sources, manifest, k) for k in keys}},
+            config=(CONFIG_PATH, names_at),
+        )
     found: list[tuple[str, tuple[str, ...], list[Any], list[str]]] = []
     for key, condition in {**CORRIDOR_MAPS, **LINE_MAPS}.items():
         ds = pipeline.datasets.get(key)
@@ -561,7 +589,7 @@ def load_maps(
 
     for zone in zones:
         shapely.prepare(zone)
-    kept: list[list[Any]] = [[] for _ in zones]
+    near: list[list[Any]] = [[] for _ in zones]
     labels: list[list[str]] = [[] for _ in zones]
     if path.is_file():
         for f in iter_features(path):
@@ -572,9 +600,9 @@ def load_maps(
             label = " ".join(str(p.get(k) or "") for k in ("PREFIX", "STREETNAME", "FTYPE"))
             for k, zone in enumerate(zones):
                 if g.intersects(zone):
-                    kept[k].append(g)
+                    near[k].append(g)
                     labels[k].append(label)
-    nets = [Lines.build(g, n) if path.is_file() else None for g, n in zip(kept, labels)]
+    nets = [Lines.build(g, n) if path.is_file() else None for g, n in zip(near, labels)]
     out: list[Corridor] = [
         CorridorMap.from_lines(c, serves, geoms, names, nets[0]) for c, serves, geoms, names in found
     ]

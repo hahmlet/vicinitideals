@@ -66,6 +66,7 @@ import io
 import itertools
 import json
 import math
+import os
 import sys
 from collections.abc import Callable, Iterable, Iterator, Mapping, Sequence
 from dataclasses import dataclass
@@ -155,6 +156,7 @@ from flats.geom.corner import (
     through_plans,
     two_streets,
 )
+from flats import kept as kept_maps
 from flats.geom import any_front_width, corner_radius, dedication, front_line, row_width
 from flats.geom import private_street, shared_court
 from flats.geom import springwater
@@ -5651,18 +5653,12 @@ def with_row_gaps(rows: list[dict[str, Any]], fabric: Path) -> int:
     rows some line was read. Private is :data:`NOT_A_TAXLOT_RE`'s side, as
     the fire road widths read it: right-of-way, river and rail polygons are
     looked through. A row with no lot outline is left unmeasured."""
-    import pandas as pd
     import shapely
-
-    from flats.ingest.normalize import NOT_A_TAXLOT_RE
 
     reached = [r for r in rows if row_width.applies(_layer_id(r)) and r.get("lot_wkb")]
     if not reached:
         return 0
-    frame = pd.read_parquet(fabric, columns=["TLID", "wkb"])
-    private = ~frame["TLID"].astype(str).str.contains(NOT_A_TAXLOT_RE.pattern, regex=True).to_numpy()
-    polys = shapely.from_wkb(frame.loc[private, "wkb"].to_numpy())
-    tree = shapely.STRtree(polys)
+    polys, tree = driveway_spacing.private_lots(fabric)
     read = 0
     for row in reached:
         lot = shapely.from_wkb(bytes(row["lot_wkb"]))
@@ -5681,18 +5677,12 @@ def with_private_street(rows: list[dict[str, Any]], fabric: Path) -> int:
     :data:`NOT_A_TAXLOT_RE`'s side, as :func:`with_row_gaps` reads it. A row
     with no lot outline is left unread (fg6 leftovers, West Linn CDC
     48.030(D))."""
-    import pandas as pd
     import shapely
-
-    from flats.ingest.normalize import NOT_A_TAXLOT_RE
 
     reached = [r for r in rows if private_street.applies(_layer_id(r)) and r.get("lot_wkb")]
     if not reached:
         return 0
-    frame = pd.read_parquet(fabric, columns=["TLID", "wkb"])
-    private = ~frame["TLID"].astype(str).str.contains(NOT_A_TAXLOT_RE.pattern, regex=True).to_numpy()
-    polys = shapely.from_wkb(frame.loc[private, "wkb"].to_numpy())
-    tree = shapely.STRtree(polys)
+    polys, tree = driveway_spacing.private_lots(fabric)
     read = 0
     for row in reached:
         lot = shapely.from_wkb(bytes(row["lot_wkb"]))
@@ -21456,8 +21446,6 @@ def _pool_runner(
     The hook's ``slots()`` is what the pool's machines offer, for cutting the
     chunks. ``hogs`` names the machines the memory hogs go to (FOLLOWUPS
     292); None is the driver's own machine, and empty lets any take one."""
-    import os
-
     import flats
     from flats.ingest import pool as pool_mod
     from flats.ingest.trace import ENV as trace_env
@@ -21478,7 +21466,8 @@ def _pool_runner(
                 # FLATS_TRACE travels with it, so the other machines record what their lots ran too.
                 ray_init={"runtime_env": {"env_vars": {
                     "PYTHONPATH": str(code_root),
-                    **({trace_env: os.environ[trace_env]} if os.environ.get(trace_env) else {}),
+                    # Each machine keeps the maps its workers read in a folder of its own at this path (flats.kept).
+                    **{name: os.environ[name] for name in (trace_env, kept_maps.ENV, kept_maps.LIMIT_ENV) if os.environ.get(name)},
                 }}},
             ))
         return joined[0]
@@ -22101,8 +22090,9 @@ def run(
         f"bridge: somebody else's road or driveway: taken off {ways[others_way.MEASURED]:,} lots, "
         f"unmeasured on {ways[others_way.LIKELY]:,} (never green)"
     )
-    # The street maps are read for the last time above.
+    # The street maps and the fabric are read for the last time above.
     forget_maps()
+    driveway_spacing.forget_lots()
     batch.write_row_marks(rows, out / "rows.parquet")
     if recorder is not None:
         (out / trace.ROWS_FILE).write_text(json.dumps(recorder.rows_end()), encoding="utf-8")
@@ -22350,37 +22340,42 @@ def main(argv: Sequence[str] | None = None) -> int:
     # "Don't want to lose time to avoidable problems"). Beside --out, runs
     # in one directory share it -- on 137 that is /root/bridge_cache.
     cache = None if args.no_cache else args.cache or args.out.resolve().parent / "bridge_cache"
-    run(
-        args.out,
-        s4=args.s4,
-        s5o=args.s5o,
-        results=args.results,
-        processes=args.processes,
-        limit=args.limit,
-        sample=args.sample,
-        seed=args.seed,
-        jurisdictions=args.jurisdiction,
-        zones=args.zone,
-        tlids=args.tlid,
-        step_deg=args.step_deg,
-        chunk_size=args.chunk_size,
-        sources=args.sources,
-        transit=args.transit,
-        plats=args.plats,
-        roads=args.roads,
-        dem=args.dem,
-        curbs=args.curbs,
-        institutional=args.institutional,
-        cache=cache,
-        fabric=args.fabric,
-        foundation_classes=args.foundation_classes,
-        pool=args.pool,
-        pool_slots=dict(_slot_cap(s) for s in args.pool_slots),
-        lot_times=args.lot_times,
-        rows_only=args.rows_only,
-        asleep=args.asleep,
-        pool_hogs=None if args.pool_hogs is None else [h for h in args.pool_hogs if h != "any"],
-    )
+    # The maps every run reads whole, however short its list, are kept beside
+    # the answers and read again only where one of them, or the code that reads
+    # them, has moved (FOLLOWUPS 509). A folder the caller names is used as is.
+    maps = None if cache is None else Path(os.environ.get(kept_maps.ENV) or cache.resolve() / "maps")
+    with kept_maps.using(maps):
+        run(
+            args.out,
+            s4=args.s4,
+            s5o=args.s5o,
+            results=args.results,
+            processes=args.processes,
+            limit=args.limit,
+            sample=args.sample,
+            seed=args.seed,
+            jurisdictions=args.jurisdiction,
+            zones=args.zone,
+            tlids=args.tlid,
+            step_deg=args.step_deg,
+            chunk_size=args.chunk_size,
+            sources=args.sources,
+            transit=args.transit,
+            plats=args.plats,
+            roads=args.roads,
+            dem=args.dem,
+            curbs=args.curbs,
+            institutional=args.institutional,
+            cache=cache,
+            fabric=args.fabric,
+            foundation_classes=args.foundation_classes,
+            pool=args.pool,
+            pool_slots=dict(_slot_cap(s) for s in args.pool_slots),
+            lot_times=args.lot_times,
+            rows_only=args.rows_only,
+            asleep=args.asleep,
+            pool_hogs=None if args.pool_hogs is None else [h for h in args.pool_hogs if h != "any"],
+        )
     return 0
 
 

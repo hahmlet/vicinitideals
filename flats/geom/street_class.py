@@ -83,6 +83,7 @@ from functools import lru_cache
 from pathlib import Path
 from typing import TYPE_CHECKING, Any, Iterable, Mapping, Sequence
 
+from flats import kept
 from flats.geom.corridor import (
     COINCIDE_FT,
     CORRIDOR_REACH_FT,
@@ -94,6 +95,7 @@ from flats.geom.corridor import (
     _abreast,
     _dataset_path,
     abreast_of,
+    drawn_at,
     feet_of,
     fronted_each,
     fronts_of,
@@ -975,6 +977,18 @@ def _street_label(props: dict[str, Any]) -> str:
     return " ".join(str(props[k]).strip() for k in ("PREFIX", "STREETNAME", "FTYPE") if props.get(k))
 
 
+#: RLIS's TYPE and FTYPE for an alley (quadfit s1): an alley is not a street,
+#: and a lot line beside both must not take the alley's name.
+_ALLEY_TYPE = 1600
+_ALLEY_FTYPE = "ALY"
+
+
+def _is_alley(props: dict[str, Any]) -> bool:
+    if str(props.get("FTYPE") or "").strip().upper() == _ALLEY_FTYPE:
+        return True
+    return _type_of(props) == _ALLEY_TYPE
+
+
 def _type_of(props: dict[str, Any]) -> int | None:
     try:
         return int(props.get("TYPE"))
@@ -1007,19 +1021,19 @@ def build(
     may come already indexed (:class:`~flats.geom.corridor.Lines`, one entry
     of ``types`` or ``osm_classes`` per line kept), so that the maps reading
     one whole file share it."""
-    keep = [i for i, g in enumerate(lines) if g is not None and not g.is_empty]
+    keep = drawn_at(lines)
     held = Lines.build([lines[i] for i in keep], [names[i] for i in keep])
     if isinstance(streets, Lines):
         roads, road_types = streets, tuple(types)
     else:
-        road = [i for i, g in enumerate(streets) if g is not None and not g.is_empty]
+        road = drawn_at(streets)
         roads = Lines.build([streets[i] for i in road], [street_names[i] for i in road])
         road_types = tuple(types[i] for i in road)
     osm_roads: Lines | None
     if isinstance(osm, Lines):
         osm_roads, kept_classes = (osm if osm.lines else None), tuple(osm_classes)
     else:
-        osm_ix = [i for i, g in enumerate(osm) if g is not None and not g.is_empty]
+        osm_ix = drawn_at(osm)
         osm_roads = Lines.build([osm[i] for i in osm_ix]) if osm_ix else None
         kept_classes = tuple(osm_classes[i] for i in osm_ix)
     ranked = list(ranks) if ranks else [None] * len(lines)
@@ -1052,16 +1066,21 @@ def _stamp(path: Path) -> tuple[int, int]:
 @dataclass(frozen=True)
 class _Roads:
     """Metro's street file, indexed: the lines that have a shape, and each
-    one's label (as the file spells it) and type."""
+    one's label (as the file spells it), type, and whether it is an alley."""
 
     lines: Lines
     labels: tuple[str, ...]
     types: tuple[int | None, ...]
+    alleys: tuple[bool, ...] = ()
 
 
 @lru_cache(maxsize=1)
 def _load_roads(path: str, size: int, mtime_ns: int) -> _Roads:
     """Metro's street file, read once for every map of a run."""
+    return kept.keep("roads", lambda: _read_roads(path), module=__name__, files={"streets": Path(path)})
+
+
+def _read_roads(path: str) -> _Roads:
     from shapely.geometry import shape
 
     from flats.ingest.delta import iter_features
@@ -1069,6 +1088,7 @@ def _load_roads(path: str, size: int, mtime_ns: int) -> _Roads:
     geoms: list[Any] = []
     labels: list[str] = []
     types: list[int | None] = []
+    alleys: list[bool] = []
     for f in iter_features(Path(path)):
         if not f.get("geometry"):
             continue
@@ -1079,12 +1099,26 @@ def _load_roads(path: str, size: int, mtime_ns: int) -> _Roads:
         geoms.append(g)
         labels.append(_street_label(p))
         types.append(_type_of(p))
-    return _Roads(Lines.build(geoms, labels), tuple(labels), tuple(types))
+        alleys.append(_is_alley(p))
+    return _Roads(Lines.build(geoms, labels), tuple(labels), tuple(types), tuple(alleys))
+
+
+def load_roads(sources: Path) -> _Roads | None:
+    """Metro's street file in the snapshot at ``sources``, read once for the
+    run; None where the snapshot holds none."""
+    manifest_path = sources / "manifest.json"
+    manifest = json.loads(manifest_path.read_text(encoding="utf-8")) if manifest_path.is_file() else {}
+    path = _dataset_path(sources, manifest, STREETS_KEY)
+    return _load_roads(str(path), *_stamp(path)) if path.is_file() else None
 
 
 @lru_cache(maxsize=1)
 def _load_osm(path: str, size: int, mtime_ns: int) -> tuple[Lines, tuple[str, ...]]:
     """OpenStreetMap's roads, indexed, and each one's ``fclass``, read once."""
+    return kept.keep("osm", lambda: _read_osm(path), module=__name__, files={"osm": Path(path)})
+
+
+def _read_osm(path: str) -> tuple[Lines, tuple[str, ...]]:
     from shapely.geometry import shape
 
     from flats.ingest.delta import iter_features
@@ -1152,14 +1186,36 @@ def load_class_maps(
     from shapely.geometry import shape
 
     from flats.ingest.delta import iter_features
-    from flats.ingest.sources import load_pipeline
+    from flats.ingest.sources import CONFIG_PATH, load_pipeline
 
-    pipeline = pipeline or load_pipeline()
     manifest_path = sources / "manifest.json"
     manifest = json.loads(manifest_path.read_text(encoding="utf-8")) if manifest_path.is_file() else {}
     roads_path = _dataset_path(sources, manifest, STREETS_KEY)
     if not roads_path.is_file():
         return ()
+    if pipeline is None:
+        from flats.rules.loader import AREAS_ROOT
+
+        wanted = CLASS_MAPS if specs is None else specs
+        osm_at = _dataset_path(sources, manifest, OSM_ROADS_KEY)
+        # The two whole street files are held by several maps and asked of by
+        # other readings: every answer holds the one copy.
+        shared = {"roads": lambda: _load_roads(str(roads_path), *_stamp(roads_path)).lines}
+        if osm_at.is_file():
+            shared["osm"] = lambda: _load_osm(str(osm_at), *_stamp(osm_at))[0]
+        return kept.keep(
+            "class_maps",
+            lambda: load_class_maps(sources, load_pipeline(), wanted),
+            module=__name__,
+            files={
+                "manifest": manifest_path, "streets": roads_path, "osm": osm_at,
+                **{f"map {k}": AREAS_ROOT / s.traced if s.traced else _dataset_path(sources, manifest, s.dataset or k)
+                   for k, s in wanted.items()},
+            },
+            config=(CONFIG_PATH,),
+            args=tuple(wanted.items()),
+            shared=shared,
+        )
     roads: _Roads | None = None
     out: list[ClassMap] = []
     for key, spec in (CLASS_MAPS if specs is None else specs).items():

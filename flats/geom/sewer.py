@@ -42,7 +42,6 @@ The bridge refuses a ``--sources`` snapshot missing any layer named here
 from __future__ import annotations
 
 import dataclasses
-import json
 from collections.abc import Iterable, Mapping, Sequence
 from dataclasses import dataclass
 from functools import lru_cache
@@ -51,6 +50,7 @@ from typing import Any
 
 import yaml
 
+from flats.geom.sewer_maps import Maps, Spec, _dataset_path, _manifest, load_maps, parse
 from flats.score import flags as flag_plan
 
 CONFIG = Path(__file__).resolve().parents[1] / "config" / "sewer.yaml"
@@ -88,83 +88,9 @@ STREET_RULING = (
 )
 
 
-@dataclass(frozen=True, slots=True)
-class Spec:
-    """``flats/config/sewer.yaml``, read."""
-
-    reach_ft: float
-    reach_quote: str
-    #: Another provider's main this close holds a lot back from RED.
-    front_ft: float
-    #: Mains layer key -> {field: values that drop a feature}.
-    mains: Mapping[str, Mapping[str, frozenset[str]]]
-    #: Mains layer key -> the place paths its provider serves.
-    serves: Mapping[str, tuple[str, ...]]
-    areas: tuple[str, ...]
-    #: Place path prefix -> what maps it.
-    measured: Mapping[str, str]
-
-    @property
-    def keys(self) -> tuple[str, ...]:
-        return (*self.mains, *self.areas)
-
-    def measures(self, layer_id: str | None) -> bool:
-        """Whether a place's sewer is mapped here: the place itself, or a
-        county path above it, is in ``measured``."""
-        return _under(layer_id, self.measured)
-
-    def own(self, key: str, layer_id: str | None) -> bool:
-        """Whether mains layer ``key`` is the place's own provider's."""
-        return _under(layer_id, self.serves.get(key, ()))
-
-
-def _under(layer_id: str | None, places: Iterable[str]) -> bool:
-    if not layer_id:
-        return False
-    return any(layer_id == p or layer_id.startswith(p.rstrip("/") + "/") for p in places)
-
-
-def parse(doc: Mapping[str, Any]) -> Spec:
-    per = float(doc["reach_ft_per_dwelling"])
-    dwellings = int(doc["dwellings"])
-    if per <= 0 or dwellings <= 0:
-        raise ValueError("sewer reach must be positive")
-    mains = {
-        str(k): {str(f): frozenset(str(v).upper() for v in vals) for f, vals in ((v or {}).get("exclude") or {}).items()}
-        for k, v in (doc.get("mains") or {}).items()
-    }
-    serves = {
-        str(k): tuple(str(p) for p in ((v or {}).get("serves") or ())) for k, v in (doc.get("mains") or {}).items()
-    }
-    areas = tuple(str(k) for k in (doc.get("areas") or {}))
-    if not mains:
-        raise ValueError("sewer.yaml names no mains")
-    if lacking := sorted(k for k, v in serves.items() if not v):
-        raise ValueError(f"sewer.yaml: mains that serve no place: {lacking}")
-    return Spec(
-        reach_ft=per * dwellings,
-        reach_quote=str(doc.get("reach_quote") or ""),
-        front_ft=float(doc["front_ft"]),
-        mains=mains,
-        serves=serves,
-        areas=areas,
-        measured={str(k): str(v) for k, v in (doc.get("measured") or {}).items()},
-    )
-
-
 @lru_cache(maxsize=1)
 def load_spec(path: Path = CONFIG) -> Spec:
     return parse(yaml.safe_load(path.read_text(encoding="utf-8")))
-
-
-def _manifest(sources: Path) -> dict[str, Any]:
-    path = sources / "manifest.json"
-    return json.loads(path.read_text(encoding="utf-8")) if path.is_file() else {}
-
-
-def _dataset_path(sources: Path, manifest: Mapping[str, Any], key: str) -> Path:
-    entry = (manifest.get("datasets") or {}).get(key) or {}
-    return sources / str(entry.get("file") or f"{key}.geojson")
 
 
 def missing(sources: Path | None, spec: Spec | None = None) -> tuple[str, ...]:
@@ -176,59 +102,6 @@ def missing(sources: Path | None, spec: Spec | None = None) -> tuple[str, ...]:
         return spec.keys
     manifest = _manifest(sources)
     return tuple(k for k in spec.keys if not _dataset_path(sources, manifest, k).is_file())
-
-
-def _kept(props: Mapping[str, Any], exclude: Mapping[str, frozenset[str]]) -> bool:
-    return not any(str(props.get(f) or "").strip().upper() in vals for f, vals in exclude.items())
-
-
-@dataclass(frozen=True)
-class Maps:
-    """Every public main and service polygon a snapshot holds, indexed."""
-
-    #: Mains layer key -> STRtree over its lines (a layer with none is left out).
-    mains: Mapping[str, Any]
-    areas: Any  # shapely STRtree over polygons, or None
-    main_count: int
-    area_count: int
-
-
-def load_maps(sources: Path, spec: Spec | None = None) -> Maps:
-    import shapely
-    from shapely.geometry import shape
-    from shapely.strtree import STRtree
-
-    from flats.ingest.delta import iter_features
-
-    spec = spec or load_spec()
-    manifest = _manifest(sources)
-    trees: dict[str, Any] = {}
-    count = 0
-    for key, exclude in spec.mains.items():
-        lines: list[Any] = []
-        path = _dataset_path(sources, manifest, key)
-        for f in iter_features(path) if path.is_file() else ():
-            if f.get("geometry") and _kept(f.get("properties") or {}, exclude):
-                g = shape(f["geometry"])
-                if not g.is_empty:
-                    lines.append(g)
-        if lines:
-            trees[key] = STRtree(lines)
-            count += len(lines)
-    polys: list[Any] = []
-    for key in spec.areas:
-        path = _dataset_path(sources, manifest, key)
-        for f in iter_features(path) if path.is_file() else ():
-            if f.get("geometry"):
-                g = shapely.make_valid(shape(f["geometry"]))
-                if not g.is_empty:
-                    polys.append(g)
-    return Maps(
-        mains=trees,
-        areas=STRtree(polys) if polys else None,
-        main_count=count,
-        area_count=len(polys),
-    )
 
 
 @dataclass(frozen=True, slots=True)
