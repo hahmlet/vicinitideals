@@ -83,6 +83,10 @@ RASTER_FT = 0.5
 LISTED_FT = 2.0
 #: Points read along each wall for its distance from a curved street.
 WALL_POINTS = 5
+#: A wall at this many degrees or less from a street line faces it
+#: (:func:`flats.ingest.quadfit._facade_reach`); the sweep's own half step is
+#: added.
+FACING_DEG = 45.0
 
 
 @dataclasses.dataclass
@@ -193,21 +197,27 @@ def _stands(mask: np.ndarray, high: int, wide: int) -> np.ndarray:
 def _within(
     x0: np.ndarray, y0: np.ndarray, wide: float, high: float, segs: np.ndarray, share: float, line: float
 ) -> np.ndarray:
-    """Which boxes stand within ``line`` of the street ``segs``: the nearest
-    point, plus ``share`` of the way along the wall facing it, as
-    :func:`flats.ingest.quadfit.front_max_streets` measures them."""
+    """Which boxes stand within ``line`` of the street ``segs``: ``share`` of
+    the length of a wall facing it, at 45 degrees or less from one of its
+    lines, as :func:`flats.ingest.quadfit.front_max_streets` measures them;
+    where two walls face it, the nearer one (a place it may be, not a
+    proof)."""
     along = np.linspace(0.0, 1.0, WALL_POINTS)
-    near = np.full(x0.shape, np.inf)
-    mids, fars = [], []
+    turn = np.degrees(np.arctan2(segs[:, 3] - segs[:, 1], segs[:, 2] - segs[:, 0])) % 180.0
+    slant = np.minimum(turn, 180.0 - turn)  # off the frame's own x
+    limit = FACING_DEG + STEP_DEG / 2.0
+    reach = np.full(x0.shape, np.inf)
     for ax, ay, bx, by in ((0, 0, 1, 0), (1, 0, 1, 1), (0, 1, 1, 1), (0, 0, 0, 1)):
-        offs = [
-            _off(x0 + (ax + (bx - ax) * t) * wide, y0 + (ay + (by - ay) * t) * high, segs) for t in along
-        ]
-        near = np.minimum(near, np.minimum.reduce(offs))
-        mids.append(offs[WALL_POINTS // 2])
-        fars.append(np.maximum(offs[0], offs[-1]))
-    far = np.take_along_axis(np.array(fars), np.argmin(np.array(mids), axis=0)[None], axis=0)[0]
-    return near + share * np.maximum(0.0, far - near) <= line
+        if (slant if ay == by else 90.0 - slant).min() > limit:
+            continue
+        offs = np.sort(
+            [_off(x0 + (ax + (bx - ax) * t) * wide, y0 + (ay + (by - ay) * t) * high, segs) for t in along],
+            axis=0,
+        )
+        low = min(int(share * (WALL_POINTS - 1)), WALL_POINTS - 2)
+        part = share * (WALL_POINTS - 1) - low
+        reach = np.minimum(reach, offs[low] + part * (offs[low + 1] - offs[low]))
+    return reach <= line
 
 
 def _beside_court(

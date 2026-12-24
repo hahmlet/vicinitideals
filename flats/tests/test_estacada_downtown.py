@@ -28,6 +28,7 @@ import shapely
 from shapely.geometry import box
 
 from flats.geom.drawn import INSIDE_SHARE, load_area, share_inside
+from flats.ingest import quadfit
 from flats.ingest.quadfit import lot_from_row, screen_lot
 from flats.rules.loader import AREAS_ROOT, load_rules
 from flats.rules.resolver import RuleSet
@@ -202,8 +203,11 @@ def _inside(width: float, depth: float) -> tuple[float, float]:
 
 
 def test_a_back_street_lot_that_fits_is_green_with_the_review_flag(
-    rules, policies
+    rules, policies, monkeypatch
 ) -> None:
+    # The curb measured 12 ft out from the lot line: unmeasured, the driveway's
+    # clear-vision area alone holds the lot (FOLLOWUPS 373).
+    monkeypatch.setattr(quadfit, "_mouth_curb_ft", lambda *a: (12.0, True))
     # 10,500 sq ft: four homes is 16.6 an acre, over the floor.
     got = _screen(rules, policies, *_inside(100, 105), 100, 105)
     assert got.signed.colour is Colour.green

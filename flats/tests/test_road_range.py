@@ -168,6 +168,17 @@ def test_tigard_and_wilsonville_and_milwaukie_take_the_bottom(rules) -> None:
     assert mil.floor_for({row: "collector", **off}, "R-MD", ("R-MD",)) == 20.0
     # On a truck route: that row's bottom too.
     assert mil.floor_for({row: "local", **{**off, truck: "route"}}, "R-MD", ("R-MD",)) == 17.0
+    # On the bicycle map (FOLLOWUPS 381): "up to" 6 ft more is none at the
+    # least, and at the row's own top the class row unwidened.
+    on = {row: "local", **{**off, bike: "route"}}
+    assert mil.floor_for(on, "R-MD", ("R-MD",)) == 10.0
+    assert mil.floor_for({**on, row: None}, "R-MD", ("R-MD",)) == 44.5
+    assert mil.floor_for({**on, bike: None}, "R-MD", ("R-MD",)) == 44.5
+    with dedication.narrowed(dedication.ROW_TOP):
+        between = dedication.rule_of(rules.resolve(MILWAUKIE, "R-MD"))
+    assert between.floor_for(on, "R-MD", ("R-MD",)) == 34.0
+    assert between.floor_for({**on, row: "arterial"}, "R-MD", ("R-MD",)) == 44.5
+    assert between.floor_for({row: "local", **off}, "R-MD", ("R-MD",)) == 10.0
     # Unread on a route map, an unread class, downtown: the widest stays.
     assert mil.floor_for({row: "local", **{**off, truck: None}}, "R-MD", ("R-MD",)) == 44.5
     assert mil.floor_for({row: None, **off}, "R-MD", ("R-MD",)) == 44.5
@@ -228,6 +239,34 @@ def test_red_at_the_narrowest_too_stays_red(screened) -> None:
     got = screened(40.0, whole=True)
     assert quadfit._red(got)
     assert quadfit.ROW_WIDTH_RANGE not in {f.code for f in got.signed.flags}
+
+
+@pytest.mark.parametrize(
+    ("widened", "fits_at", "want", "asked"),
+    [
+        # Fits at the bottom: one more read.
+        (True, "bottom", "yellow", ["bottom"]),
+        # RED at both ends and fits in between (FOLLOWUPS 381).
+        (True, "row_top", "yellow", ["bottom", "row_top"]),
+        (True, None, "red", ["bottom", "row_top"]),
+        # A street nothing widens reads the same strip twice: asked once.
+        (False, "row_top", "red", ["bottom"]),
+    ],
+)
+def test_a_widened_street_red_at_both_ends_is_read_in_between(monkeypatch, widened, fits_at, want, asked) -> None:
+    seen: list[str] = []
+
+    def again(designs):
+        seen.append(dedication._NARROW.get())
+        return ["yellow" if seen[-1] == fits_at else "red" for _ in designs]
+
+    monkeypatch.setattr(quadfit, "_red", lambda s: s == "red")
+    monkeypatch.setattr(quadfit, "range_narrows", lambda lot, s, reading="bottom": (4.0, 1.0))
+    monkeypatch.setattr(quadfit, "row_top_differs", lambda lot, s: widened)
+    monkeypatch.setattr(quadfit, "range_held", lambda a, wide, strips: a)
+    lot = type("Lot", (), {"layer_id": MILWAUKIE})()
+    assert quadfit.road_range_checked(lot, ["d"], ["red"], again=again) == [want]
+    assert seen == asked
 
 
 def test_a_plan_not_red_at_the_widest_is_not_read_again(screened) -> None:
