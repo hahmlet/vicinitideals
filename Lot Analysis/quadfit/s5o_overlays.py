@@ -324,13 +324,11 @@ class DemIndex:
 
     def _to_dem_crs(self, geom):
         import shapely
-        from pyproj import Transformer
 
-        from common import CRS_WORKING
+        from flats.geom.ground_grid import to_ground
 
         if self._transformer is None:
-            self._transformer = Transformer.from_crs(
-                CRS_WORKING, self.crs, always_xy=True)
+            self._transformer = to_ground(self.crs)
 
         def _fn(coords):
             import numpy as np
@@ -428,9 +426,8 @@ def _fill_from_coarse_dem(lots, tiers) -> None:
     """
     import numpy as np
     import rasterio
-    from pyproj import Transformer
 
-    from common import CRS_WORKING
+    from flats.geom.ground_grid import to_ground
 
     tifs = sorted(DEM10_DIR.glob("*.tif")) if DEM10_DIR.exists() else []
     if not tifs:
@@ -446,7 +443,7 @@ def _fill_from_coarse_dem(lots, tiers) -> None:
     gy, gx = np.gradient(elev, ds.res[0])
     slope = (np.sqrt(gx * gx + gy * gy) * 100.0).astype(np.float32)
 
-    tf = Transformer.from_crs(CRS_WORKING, ds.crs, always_xy=True)
+    tf = to_ground(ds.crs)
     targets = [env if env is not None and not env.is_empty else lot_geom
                for env, lot_geom in zip(lots["geom"], lots["lot_geom"])]
     cx = np.array([g.centroid.x if g is not None and not g.is_empty else np.nan

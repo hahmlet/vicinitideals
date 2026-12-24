@@ -330,9 +330,10 @@ def _lots(path: Path, lots: list[tuple[str, tuple[float, float]]]) -> Path:
     """An s4-shaped lot table: a 10 m square lot (in the working CRS) per (jurisdiction, UTM point)."""
     import pandas as pd
     import shapely
-    from pyproj import Transformer
 
-    tf = Transformer.from_crs("EPSG:26910", "EPSG:2913", always_xy=True)
+    from flats.geom.ground_grid import from_ground
+
+    tf = from_ground(26910)
     rows = []
     for n, (jurisdiction, (e, north)) in enumerate(lots):
         x, y = tf.transform(e, north)
