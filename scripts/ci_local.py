@@ -247,7 +247,9 @@ def commands(root: Path, base: str, need: set[str]) -> dict[str, list[str]]:
     cmds = {
         "ruff": uv + ["ruff", "check", "app/", "tests/", "flats/", "scripts/"],
         "firewall": uv + ["python", "scripts/check_flats_firewall.py", "--base", base],
-        "flats": uv + ["pytest", "flats/tests", "-q", "-n", "auto", *SPREAD, "-p", "no:cacheprovider"],
+        # 9 workers, not one a core: 12 beside app_all filled the runner's 12 GB, and the
+        # kernel killed the workers one batch test starts (2026-12-24, two gates in a row).
+        "flats": uv + ["pytest", "flats/tests", "-q", "-n", "9", *SPREAD, "-p", "no:cacheprovider"],
         "quadfit": uv + ["pytest", "Lot Analysis/quadfit/tests", "-q", "-n", "auto",
                          *SPREAD, "-p", "no:cacheprovider"],
         "app_all": uv + ["pytest", "tests/", "-q", "-rs", "--timeout=300",

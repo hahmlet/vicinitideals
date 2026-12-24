@@ -62,7 +62,7 @@ def _db(monkeypatch: pytest.MonkeyPatch) -> _Session:
         (["promote", "--help"], ["--snapshot", "--run", "--by", "--dry-run"]),
         (["rollback", "--help"], ["--by", "--reason", "--dry-run"]),
         (["prune", "--help"], ["--keep", "--dry-run"]),
-        (["prune-runs", "--help"], ["--keep", "--dry-run"]),
+        (["prune-runs", "--help"], ["--keep", "--write", "--dry-run"]),
     ],
 )
 async def test_subcommand_help_exposes_expected_arguments(args, expected, capsys):
@@ -119,6 +119,7 @@ def _rollback_result():
         ["rollback", "--by", "test actor", "--reason", "test", "--dry-run"],
         ["rollback", "--run", "8", "--by", "test actor", "--reason", "test", "--dry-run"],
         ["prune", "--dry-run"],
+        ["prune-runs"],
         ["prune-runs", "--dry-run"],
     ],
 )
@@ -153,6 +154,7 @@ async def test_commands_dispatch_and_dry_runs_roll_back_without_committing(
     monkeypatch.setattr(flats_promote, "rollback_run", _rollback_run)
     monkeypatch.setattr(flats_promote, "prune", _empty)
     monkeypatch.setattr(flats_promote, "prune_runs", _empty)
+    monkeypatch.setattr(flats_promote, "works_as_leftovers", _empty)
 
     assert await flats_promote.main(args) == 0
     assert session.commits == 0

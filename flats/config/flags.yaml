@@ -215,7 +215,7 @@ types:
     approved_on: null
     raised_from: [NO_FRONTAGE]
   ACCESS-STREET-UNCONFIRMED:
-    description: "A street line on this lot is only a private drive the lot may not abut, or the lot's answer rests on a street line that lies behind a strip of land another owner holds (flats/config/strip_lines.jsonl)"
+    description: "A street line on this lot is only a private drive the lot may not abut, or a strip of land another owner holds lies between the lot and its street, and it has no other street or a second doubt beside it (flats/config/strip_lines.jsonl)"
     kind: categorical
     risk: possible
     severity: 5
@@ -322,7 +322,7 @@ types:
     approved_on: null
     raised_from: [STREET_LINE_LIMITED_WAY]
   LOT-READING-UNSETTLED:
-    description: "This lot can be read two ways: whether a private drive's line is a street, which line is the front or the rear, how deep the lot is, or whether the new homes may share a neighbour's driveway that crosses it. The plan shown passes every check read one way. Read the other way the lot fails a check, named in the note, and nothing on hand says which way is right. A person settles the reading before the lot is called buildable or not."
+    description: "This lot can be read two ways: whether a private drive's line is a street, whether a line behind a strip of land another owner holds is one, which line is the front or the rear, how deep the lot is, or whether the new homes may share a neighbour's driveway that crosses it. The plan shown passes every check read one way. Read the other way the lot fails a check, named in the note, and nothing on hand says which way is right. A person settles the reading before the lot is called buildable or not."
     kind: categorical
     risk: possible
     severity: 6
@@ -1445,7 +1445,7 @@ types:
     approved_on: null
     raised_from: [FACT_UNOBSERVED]
   ENTRANCE-SIDE-DOOR:
-    description: "Fits only with doors facing the side; needs a street-facing end door (design change). The code makes the front doors face the street, the pod does not fit with its door face toward a street, and it fits turned sideways with its doors to a side yard (Steph 2026-11-10, rulings.yaml 2026-11-10-side-door-fit-yellow: YELLOW, never GREEN, not RED on this alone; the bounds are the street-facing fit and the fit it needed, feet)"
+    description: "Fits only with doors facing the side; needs a street-facing end door (design change). The code makes the front doors face the street, the pod does not fit with its door face toward a street, and it fits turned sideways with its doors to a side yard (Steph 2026-11-10, rulings.yaml 2026-11-10-side-door-fit-yellow: YELLOW, never GREEN, not RED on this alone; the bounds are the street-facing fit and the fit it needed, feet). Also where the pod fits facing the street and only the steps at its doors fail there (rulings.yaml 2026-12-24-side-doors-where-only-the-steps-fail-coordinator-call; the bounds are then the steps check's own, inches or feet)"
     kind: parametric
     risk: likely
     severity: 6
@@ -2035,6 +2035,51 @@ types:
     approved_by: null
     approved_on: null
     raised_from: [CLOSER_LOOK_DRIVE_UNDRAWN]
+  ACCESS-DRIVE-BEND-TIGHT:
+    description: "The drive of the plan as drawn bends over the lot on its way to the parking, no other spot for the building gives it a straight one, and an ordinary passenger car (24 ft turning radius) driven over the drawn paving does not get in and out, or could not be measured (FOLLOWUPS 378; coordinator call 2026-12-23, rulings.yaml 2026-12-23-bent-drive-car-fits)"
+    kind: categorical
+    risk: possible
+    severity: 4
+    absorbs: null
+    resolution: measurement
+    scope: per_lot
+    key: [lot]
+    path: "Draw the driveway with a wider bend where the lot has the room (more paving is charged then), and test it with a turning template"
+    priority: next
+    status: pending
+    approved_by: null
+    approved_on: null
+    raised_from: [CLOSER_LOOK_DRIVE_BEND]
+  ACCESS-DRIVE-BENDS:
+    description: "The drive of the plan as drawn bends over the lot on its way to the parking, and an ordinary passenger car (24 ft turning radius) driven over the drawn paving gets in and out. A note only: the colour does not move (FOLLOWUPS 378; coordinator call 2026-12-23, rulings.yaml 2026-12-23-bent-drive-car-fits)"
+    kind: categorical
+    risk: possible
+    severity: 1
+    absorbs: null
+    resolution: measurement
+    scope: per_lot
+    key: [lot]
+    path: "Have the engineer draw the bend with a turning template; a large pickup needs more room than the car measured"
+    priority: later
+    status: pending
+    approved_by: null
+    approved_on: null
+    raised_from: [DRIVE_BENDS]
+  ACCESS-DRIVE-ANGLE:
+    description: "The drive of the plan as drawn meets its street more than 5 degrees off square where the place's code prints the angle a driveway meets the street at (Portland perpendicular; Clackamas County 90, or 85 to 95 by right; unincorporated Multnomah County perpendicular), and neither a square drive into the same plan nor another spot for the building was found (FOLLOWUPS 505; coordinator call 2026-12-24, rulings.yaml 2026-12-24-drive-meets-the-street-square)"
+    kind: categorical
+    risk: possible
+    severity: 4
+    absorbs: null
+    resolution: measurement
+    scope: per_lot
+    key: [lot]
+    path: "Draw the driveway to leave the street at a right angle and turn on the lot, or ask the public works office for its driveway exception"
+    priority: next
+    status: pending
+    approved_by: null
+    approved_on: null
+    raised_from: [CLOSER_LOOK_DRIVE_ANGLE]
   PLAN-L-COURT-UNDRAWN:
     description: "The parking court fits only as an L, narrower than the building and its lane and set against the lane's outer edge (FOLLOWUPS 4(a)), and the plan kept for the lot shows no such court drawn on it"
     kind: categorical

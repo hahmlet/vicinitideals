@@ -349,16 +349,22 @@ def main() -> int:
             # the water spreads outward, never above the BFE where it arrives, while the ground
             # stays at or below that: water from a low mapped area does not climb to a higher one's
             # BFE, nor a creek's upper BFE run down its valley
-            # only candidate cells ever hold water, so the spread runs on their bounding box (the
-            # same answer: every cell outside it stays dry, as the padding is)
-            box = (slice(rr.min(), rr.max() + 1), slice(cc.min(), cc.max() + 1))
-            lv, ow, gd, tl, cm = level[box], own[box], ground[box], tol[box], cand_m[box]
-            for _ in range(4 * N):
-                reach = np.minimum(nbr_max(lv), ow)
-                grow = cm & (reach > lv + 0.01) & (gd <= reach + tl)
-                if not grow.any():
-                    break
-                lv[grow] = reach[grow]
+            # each round asks only the neighbours of the cells that rose in the last one
+            sides = [d * N + e for d in (-1, 0, 1) for e in (-1, 0, 1) if d or e]
+            inside = np.zeros((N, N), dtype=bool)
+            inside[1:-1, 1:-1] = True
+            can = (cand_m & inside).ravel()
+            lv, ow, gd, tl = level.ravel(), own.ravel(), ground.ravel(), tol.ravel()
+            rose = np.flatnonzero((lv > -np.inf) & inside.ravel())
+            while rose.size:
+                up = []
+                for side in sides:
+                    to = rose + side
+                    v = np.minimum(lv[rose], ow[to])
+                    wet = can[to] & (v > lv[to] + 0.01) & (gd[to] <= v + tl[to])
+                    lv[to[wet]] = v[wet]
+                    up.append(to[wet])
+                rose = np.unique(np.concatenate(up))
             m = (level > -np.inf)[core]
             stats["low"] += int(m.sum())
             both = ci & (lvl[core] == 1)

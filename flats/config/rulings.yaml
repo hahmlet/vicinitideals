@@ -11288,22 +11288,35 @@
     no driveway across one (Molalla pwds.2020.2.streets.txt#L764; Beaverton
     edm.210.21.driveways.txt#L40; Wilsonville pws.201.2.23.txt#L9); on a
     double-frontage lot the line behind one is the rear line (Gresham
-    3/3.0103.txt#L603-L604). Portland's code does not name them; its street lot
-    line is one that "abuts a street" (33.910.030.txt#L553-L554), and the lot
-    abuts the strip. A strip the record shows is street itself (dedicated, or
-    ground a road runs over) stays looked through, and so does one the lot's
-    own owner holds.
+    3/3.0103.txt#L603-L604). Portland's street lot line is one that "abuts a
+    street" (33.910.030.txt#L553-L554), and the lot abuts the strip.
+    COORDINATOR CORRECTION 2026-12-24 (this entry said Portland's code does not
+    name these strips; it does): Portland City Code 17.82.040, Access Control
+    Strips (https://www.portland.gov/code/17/82/040, read 2026-12-24): "Access
+    control strips, also known as reserve strips, are tracts of land conveyed to
+    the City in fee", one foot wide, "to restrict access until a street is fully
+    developed"; "The City Administrator may convert access control strips to
+    public right-of-way when there is no longer a need for access control." A
+    strip the record shows is street itself (dedicated, or ground a road runs
+    over) stays looked through, and so does one the lot's own owner holds.
   effect: >-
     quadfit s4 cuts a street line where another owner's parcel covers a quarter
-    of a foot or more of the two feet outside it (s4_edges._strip_mid), except
-    the strips flats/config/street_strips.csv reads as street and the last few
-    feet of a wide neighbour's tapering corner. The affected
-    lots of the scan in use are read again alone
-    (flats/config/strip_lines.jsonl), the county-wide s4 file unchanged.
+    of a foot or more of the two feet outside it (s4_edges._strip_mid), and on to
+    that parcel's tip, except the strips flats/config/street_strips.csv reads as
+    street and the last few feet of a wide neighbour's tapering corner. A parcel
+    under 5 ft wide is a strip though a street's centreline runs onto it. The
+    affected lots of the scan in use are read again alone
+    (flats/config/strip_lines.jsonl), the county-wide s4 file unchanged. Since
+    2026-12-24 every screen reads each of them both ways, the strip closed and
+    the strip as street (flats.ingest.strip_lines.screened): GREEN needs
+    GREEN on each alone, RED needs RED on both, and any other lot is YELLOW. A
+    lot with no other street, or with another second reading of its own (a
+    private drive, a freeway), is held YELLOW at best, its street unconfirmed.
   source: coordinator call 2026-12-23 (lane strip-331, FOLLOWUPS 331)
   encoded_in:
     - Lot Analysis/quadfit/s4_edges.py
     - flats/ingest/strip_lines.py
+    - flats/ingest/quadfit.py
     - flats/config/strip_lines.jsonl
     - flats/config/street_strips.csv
 
@@ -12393,6 +12406,30 @@
     - flats/config/jurisdictions/or/washington/sherwood.yaml
     - flats/geom/street_class.py
 
+- id: 2026-12-24-side-doors-where-only-the-steps-fail-coordinator-call
+  kind: ruling
+  date: 2026-12-24
+  scope: {}
+  question: >-
+    A code makes the front doors face a street. The building fits facing it, but
+    its doors there need more than six steps, or have no room for the steps.
+    With its doors to a side yard it passes. Is the lot RED, or YELLOW?
+  ruling: >-
+    COORDINATOR CALL 2026-12-24, not a Steph ruling; Steph may overrule.
+    YELLOW, on the plan with its doors to the side yard, never GREEN. It is
+    Steph's own answer where the building does not fit facing the street
+    (2026-11-10-side-door-fit-yellow, "Yellow: design change"), carried to the
+    steps at the doors. A plan that misses anything else keeps its RED.
+  effect: >-
+    flats/ingest/side_door_steps.py screens a finished RED on the steps alone
+    once more, whole, with the doors free, and takes it only where it is YELLOW
+    with nothing missed (ENTRANCE-SIDE-DOOR).
+  source: coordinator call 2026-12-24 (lane harsh-red-399, FOLLOWUPS 399)
+  encoded_in:
+    - flats/ingest/side_door_steps.py
+    - flats/ingest/quadfit.py
+    - flats/config/flags.yaml
+
 - id: 2026-12-24-washco-townhouse-front-busy-streets
   kind: ruling
   date: 2026-12-24
@@ -12422,4 +12459,78 @@
   encoded_in:
     - flats/geom/busy_fronts.py
     - flats/config/driveway_spacing.yaml
+- id: 2026-12-23-bent-drive-car-fits
+  kind: ruling
+  date: 2026-12-23
+  scope: {}
+  question: >-
+    The plan drawn for a lot has a driveway that bends on its way to the
+    parking. Is the lot GREEN if nobody checked that a car can make the bend?
+  ruling: >-
+    COORDINATOR CALL 2026-12-23, not a Steph ruling; Steph may overrule. First
+    a spot for the building with a straight driveway is looked for, and taken
+    only where every ordinary check passes. Where there is none, an ordinary
+    passenger car is driven over the drawn paving: it fits, GREEN with a plain
+    note; it does not fit, or it cannot be measured, YELLOW with a plain
+    reason. Never RED on this: a wider bend may fit the lot.
+  effect: >-
+    Note ACCESS-DRIVE-BENDS; hold ACCESS-DRIVE-BEND-TIGHT, reason
+    CLOSER_LOOK_DRIVE_BEND. Only a GREEN is asked. Portland and Clackamas
+    County print that a driveway meets the street square, so only a square
+    approach is tried there (flats/config/drive_angle.yaml).
+  source: coordinator call 2026-12-23 (lane bent-drive-378, FOLLOWUPS 378)
+  encoded_in:
+    - flats/ingest/drive_bends.py
+    - flats/fit/drive_bend.py
+    - flats/config/drive_angle.yaml
+    - flats/ingest/quadfit.py
+- id: 2026-12-24-drive-meets-the-street-square
+  kind: ruling
+  date: 2026-12-24
+  scope: {}
+  question: >-
+    Portland, Clackamas County and unincorporated Multnomah County print that a
+    driveway meets the street square. How far off square may a drawn drive be,
+    and what happens to a lot whose drive comes in at a slant?
+  ruling: >-
+    COORDINATOR CALL 2026-12-24, not a Steph ruling; Steph may overrule. Square
+    means within 5 degrees of a right angle: Portland and Multnomah County
+    print no tolerance, and Clackamas County allows 85 to 95 degrees by right
+    and leaves 80 to 85 and 95 to 100 to staff. A drive further off is drawn
+    again to leave the street square and turn on the lot; or the building is
+    stood where its drive is square; only where neither passes every check is
+    the lot YELLOW with a plain reason. Never RED: the public works office may
+    allow another angle.
+  effect: >-
+    Hold ACCESS-DRIVE-ANGLE, reason CLOSER_LOOK_DRIVE_ANGLE, only in the places
+    of flats/config/drive_angle.yaml, only of a GREEN. A drive drawn with a
+    turn has a car driven over it (2026-12-23-bent-drive-car-fits). A court
+    that opens on its street with no drive drawn is given one, the squarest
+    that keeps the plan's ground.
+  source: coordinator call 2026-12-24 (lane angles-504, FOLLOWUPS 505)
+  encoded_in:
+    - flats/config/drive_angle.yaml
+    - flats/ingest/drive_angles.py
+    - flats/fit/drive_square.py
+    - flats/ingest/quadfit.py
+- id: 2026-12-24-doors-within-the-printed-angle
+  kind: ruling
+  date: 2026-12-24
+  scope: {}
+  question: >-
+    Where a code says the front doors stand within 45 degrees of the street,
+    how far past 45 may a drawn plan read and still pass?
+  ruling: >-
+    COORDINATOR CALL 2026-12-24, not a Steph ruling; Steph may overrule. Only
+    what rounding the drawing's corners to a tenth of a foot turns the wall by,
+    0.15 degrees (it was 2, a guess). A plan past that is stood square enough
+    where one fits, and is YELLOW where none does. Where a code prints no angle
+    and the doors are held parallel to the street, the 2 degrees stand: no
+    printed figure is passed.
+  effect: >-
+    DOOR_DRAWN_SLACK_DEG 0.15, DOOR_PARALLEL_SLACK_DEG 2.0. Holds as
+    ENTRANCE-DRAWN, after the search for another spot
+    (flats/ingest/door_spot.py).
+  source: coordinator call 2026-12-24 (lane angles-504, FOLLOWUPS 504)
+  encoded_in:
     - flats/ingest/quadfit.py

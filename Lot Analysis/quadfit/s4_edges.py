@@ -365,6 +365,12 @@ STRIP_MIN_FT = 0.25
 #: strips below, neighbours above.
 STRIP_WIDE_FT = 5.0
 STRIP_ARM_MIN_FT = 25.0
+#: A strip that tapers to a point is in the way to its tip: next to points it
+#: is counted at, it counts wherever it covers this much of the path (1S4E18BC
+#: -00400's drawn drive crossed the last 5.6 ft of Gresham's Tract D, under
+#: `STRIP_MIN_FT` thick there). The map writes a hundredth of a foot; below
+#: this two outlines only touch.
+STRIP_TIP_FT = 0.02
 #: Which such strips a city holds as street, which stay looked through:
 #: ``tlid,reading,...`` with ``reading`` ``street`` (`load_street_strips`).
 STREET_STRIPS_PATH = TOOL_DIR.parents[1] / "flats" / "config" / "street_strips.csv"
@@ -1163,6 +1169,13 @@ def load_street_strips(path: Path | None = None) -> frozenset[str]:
         return frozenset(r["tlid"].rstrip() for r in csv.DictReader(fh) if r["reading"] == "street")
 
 
+def _thin(g) -> bool:
+    """Whether a parcel is a strip, not a lot or a road's tract: under
+    `STRIP_WIDE_FT` wide across its middle (twice its area over its
+    outline)."""
+    return 2 * g.area < STRIP_WIDE_FT * g.length
+
+
 def _strip_mid(outs, ins, lot_tree, lot_geoms, lot_private, is_road,
                step: float | None = None) -> dict[int, float]:
     """The points of a street line with another owner's parcel between the
@@ -1179,7 +1192,11 @@ def _strip_mid(outs, ins, lot_tree, lot_geoms, lot_private, is_road,
     (``is_road``) is between where it covers `STRIP_MIN_FT` of the path past
     the ground this lot or a stacked polygon holds. Two outlines drawn a hair
     over each other cover less, and with ``step`` (the points' spacing) a
-    neighbour's tapering corner does not count (`STRIP_WIDE_FT`).
+    neighbour's tapering corner does not count (`STRIP_WIDE_FT`), and a
+    strip that does (`_thin`) counts on to where it ends (`STRIP_TIP_FT`):
+    ``outs`` is then in order along the line. A neighbour of full width does
+    not: what runs on past its corner is two outlines drawn a hair apart
+    (1N336AA10000 would lose 18 ft of its street to one).
     """
     import shapely
 
@@ -1190,20 +1207,29 @@ def _strip_mid(outs, ins, lot_tree, lot_geoms, lot_private, is_road,
     for p, j in zip(pi.tolist(), gi.tolist()):
         own.setdefault(p, []).append(j)
     between: dict[int, dict[int, float]] = {}
+    tips: dict[int, dict[int, float]] = {}
     for p, j in zip(pp.tolist(), gg.tolist()):
         if p not in own or not lot_private[j] or j in own[p] or is_road(j):
             continue
         over = shapely.intersection(paths[p], lot_geoms[j])
         for k in own[p]:
             over = shapely.difference(over, lot_geoms[k])
-        if over.length < STRIP_MIN_FT:
+        if over.length < STRIP_TIP_FT:
             continue
-        between.setdefault(j, {})[p] = shapely.distance(over.centroid, ins[p])
+        into = between if over.length >= STRIP_MIN_FT else tips
+        into.setdefault(j, {})[p] = shapely.distance(over.centroid, ins[p])
     found: dict[int, float] = {}
     for j, at in between.items():
         g = lot_geoms[j]
-        if step is not None and len(at) * step < STRIP_ARM_MIN_FT and 2 * g.area >= STRIP_WIDE_FT * g.length:
+        thin = step is not None and _thin(g)
+        if step is not None and len(at) * step < STRIP_ARM_MIN_FT and not thin:
             continue
+        if thin:
+            thinner = tips.get(j, {})
+            for way in (1, -1):
+                for p in sorted(at, reverse=way < 0):
+                    while (p := p + way) in thinner:
+                        at[p] = thinner.pop(p)
         for p, mid in at.items():
             found[p] = max(found.get(p, 0.0), mid)
     return found
@@ -1227,7 +1253,9 @@ def _street_touch(x1: float, y1: float, x2: float, y2: float, outward: float,
     samples), is looked up in the fabric: on a private polygon that is not
     this lot nor stacked on it (that polygon also holds the point two feet
     in) and that no street or alley centreline in ``ways`` crosses (a
-    private road's own tract carries its street) the line abuts a
+    private road's own tract carries its street; a strip a side street's
+    centreline runs onto does not, `_thin`: 1S2E12CC -00908, the City of
+    Portland's 3 ft plug at a side street's end) the line abuts a
     neighbour there; anywhere else -- a right-of-way polygon, a gap in the
     fabric, a road tract -- it abuts the street. Runs too short to be what
     they say (`STREET_TOUCH_MIN_NEIGHBOUR_FT`, `STREET_TOUCH_MIN_STREET_FT`)
@@ -1254,7 +1282,7 @@ def _street_touch(x1: float, y1: float, x2: float, y2: float, outward: float,
 
     def is_road(j: int) -> bool:
         if j not in road:
-            road[j] = any(
+            road[j] = not _thin(lot_geoms[j]) and any(
                 tree is not None and len(tree.query(lot_geoms[j], predicate="intersects"))
                 for tree in ways
             )

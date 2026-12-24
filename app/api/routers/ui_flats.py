@@ -40,6 +40,7 @@ Routes: /flats, /flats/plans, /flats/plans/{design}, /flats/review/{layer},
 from __future__ import annotations
 
 import json
+import logging
 import math
 import re
 from datetime import date, datetime, timezone
@@ -148,6 +149,8 @@ from flats.rules.resolver import RuleSet
 from flats.rules.resource_overlays import AREAS as RESOURCE_PERMITS
 from flats.score import flags as flag_plan
 from flats.score.paper import paper_fit
+
+logger = logging.getLogger(__name__)
 
 router = APIRouter(include_in_schema=False)
 
@@ -2963,7 +2966,7 @@ _REASON_WORDS = {
     "CLOSER_LOOK_STEEP_COARSE": "closer look: the coarse elevation map shows ground too steep to build on where the building and its parking would go — the lot was screened as though it were buildable until the detailed lidar map or a survey checks it",
     "CLOSER_LOOK_ROOF_BOOK": "closer look: the city holds new homes here to the styles of a design book we have not read (the Villebois Architectural Pattern Book in Wilsonville), so we do not know whether a flat roof is allowed -- get the book and check its roof forms",
     "CLOSER_LOOK_ROOF_ELEMENTS": "closer look: the city wants the street face to show three roof design features from its list (Tualatin), half of which need a sloped roof, and this building's flat roof reaches three only with deep eaves, an overhang and roof sections at different heights, none of them in the design yet -- a design change to confirm with the architect",
-    "CLOSER_LOOK_ENTRANCE_SIDE": "closer look: fits only with doors facing the side — the code wants the front doors to face the street, and the building fits only turned sideways with its doors toward a side yard; it needs a street-facing door on the end home (a design change)",
+    "CLOSER_LOOK_ENTRANCE_SIDE": "closer look: fits only with doors facing the side — the code wants the front doors to face the street, and the building fits, or has room for its front steps, only turned sideways with its doors toward a side yard; it needs a street-facing door on the end home (a design change)",
     "CLOSER_LOOK_DRIVEWAY_SIDEWALK": "closer look: the driveway sits between the code's two distances from a neighbour's lot line (Beaverton 3 or 6 ft; Gladstone 8 or 11 ft, the curb cut's 5 ft plus its 3 or 6 ft wing); which one applies depends on the street's sidewalk type, which we do not hold, so it is only clear at the smaller",
     "CLOSER_LOOK_ALLEY_STREET": "closer look: the city's code may count an alley as a street (Milwaukie, Happy Valley, Wood Village, King City), so the alley beside this lot may make it a through lot or a corner-like lot, with bigger yards, and may bar parking between the building and the alley",
     "CLOSER_LOOK_SINGLE_HOUSE_SETBACKS": "closer look: Troutdale may also hold a fourplex to the single-house front and rear yards, which are deeper than the fourplex table's; the plan fits at the fourplex yards but not at the single-house ones (in the Town Center's MDR, the single-house 20 ft of street frontage against the fourplex 16), so the lot stays yellow until that reading is settled (Steph 2026-11-30)",
@@ -2986,6 +2989,9 @@ _REASON_WORDS = {
     "CLOSER_LOOK_COURT_MOUTH": "closer look: the driveway into the end of the parking court is narrower than the space cars need to turn in the parking court, and no spot was found for it where a car can get in and out of every stall",
     "CLOSER_LOOK_DRIVE_NO_STREET": "closer look: as the plan is drawn, no driveway as wide as the lane can get from the street to the parking without crossing a neighbour's lot or the building, so the cars would have no way in; another placement of the building may leave room",
     "CLOSER_LOOK_DRIVE_UNDRAWN": "closer look: the plan as drawn shows no driveway from the street to the parking (the drawn one runs into a neighbour's line or past the lot's corner); a bent one might be found, but nobody has drawn it or checked it, and other spots for the building were tried first",
+    "CLOSER_LOOK_DRIVE_BEND": "closer look: the driveway drawn for this lot bends on its way to the parking, and an ordinary car driven over it on paper does not get through (or could not be tested); a wider bend may work where the lot has room, and other spots for the building were tried first",
+    "CLOSER_LOOK_DRIVE_ANGLE": "closer look: this place's code wants a driveway to meet the street square (at a right angle), the one drawn for this lot comes in at a slant, and no square driveway or other spot for the building was found that passes every check; drawn by hand one may, or the public works office may allow the angle",
+    "DRIVE_BENDS": "the driveway bends on its way to the parking; an ordinary car was driven over it on paper and gets in and out (a note; the colour does not move)",
     "CLOSER_LOOK_DISTRICT_EDGE": "closer look: the lot was read as wholly inside (or wholly outside) a mapped district because nearly all of it is, but the building or its parking stands on the part across the district's line, where the other side's rules apply and were not checked",
     "CLOSER_LOOK_PLAN_OFF_LOT": "closer look: the drawn driveway or parking court stands more than a foot past the lot line, so the plan that passed is not one this lot holds; another placement may fit",
     "CLOSER_LOOK_CORNER_RADIUS": "closer look: the drawn building stands too near the rounded corner the city takes for the curb at a street intersection, or the driveway or parking court stands on that corner, or no plan clear of it was drawn; another placement may fit",
@@ -3174,6 +3180,7 @@ _WARNING_WORDS = {
 #: The elevation model a slope was read off, said plainly.
 _SLOPE_MAP_WORDS = {
     "dem_1m": "1 m lidar map",
+    "dem_1m_state": "State of Oregon 1 m lidar map, flown 2014",
     "dem_10m": "coarse 10 m elevation map",
 }
 
@@ -4701,6 +4708,7 @@ async def flats_lots(
         "refresh": await _refresh(session),
         "counts": {"verdict": {}, "if_signed": {}, "lots": 0},
         "lots": [],
+        "list_state": "read",
         "zones": [],
         "pages": 0,
     }
@@ -4783,10 +4791,19 @@ async def flats_lots(
             )
             await _tag_rows(session, ctx["lots"], chosen.snapshot_id, church_read=church_read)
     except DBAPIError as exc:
-        if not _timed_out(exc):
-            raise
-        ctx["too_slow"] = True
-    ctx["zones"] = await _zones_in(session, jurisdiction, chosen.snapshot_id)
+        # A list that was not read is never shown as an empty one, and half an
+        # answer (counts, no rows) is not shown at all (FOLLOWUPS 511).
+        ctx["list_state"] = "failed"
+        ctx["too_slow"] = _timed_out(exc)
+        ctx.update(counts={"verdict": {}, "if_signed": {}, "lots": 0}, lots=[], shown=0, pages=0)
+        if not ctx["too_slow"]:
+            logger.exception("the Lots list could not be read (run %s)", chosen.id)
+    try:
+        async with session.begin_nested():
+            ctx["zones"] = await _zones_in(session, jurisdiction, chosen.snapshot_id)
+    except DBAPIError:
+        # The zone box falls back to free text; the list above still stands.
+        logger.exception("the zone choices could not be read (run %s)", chosen.id)
     return templates.TemplateResponse(request, "flats_lots.html", ctx)
 
 
@@ -5265,6 +5282,8 @@ async def flats_lot(
             "refresh": refresh,
             "counts": {"verdict": {}, "if_signed": {}, "lots": 0},
             "lots": [],
+            # Only the one lot was looked for; the list itself was never read.
+            "list_state": "not_asked",
             "zones": [],
             "pages": 0,
             "missing": f"{county} {tlid}",

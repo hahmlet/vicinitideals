@@ -503,6 +503,16 @@ def test_a_snapshot_holding_every_registered_dataset_passes(wc, tmp_path) -> Non
     assert wc.snapshot_problems(snap, dem, pipeline) == []
 
 
+def test_the_preflight_names_the_state_s_lidar_a_copy_lacks(wc, tmp_path) -> None:
+    """Beside the federal set the State's tiles are owed too (FOLLOWUPS 501)."""
+    from flats.ingest import inputs_held
+
+    snap, dem, pipeline, _ = _snapshot(tmp_path)
+    (dem / "dem" / next(iter(inputs_held.TILES_1M))).write_bytes(b"\0")
+    said = wc.snapshot_problems(snap, dem, pipeline)
+    assert len(said) == 1 and next(iter(inputs_held.TILES_STATE)) in said[0]
+
+
 def test_the_preflight_names_what_the_snapshot_lacks(wc, tmp_path) -> None:
     from flats.geom import curbs
 
