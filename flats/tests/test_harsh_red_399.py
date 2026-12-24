@@ -29,7 +29,7 @@ import pytest
 
 from flats.designs.model import StairRoom, load_catalog
 from flats.encode.load import load_trusted
-from flats.fit.street_angles import line_bearings
+from flats.fit.street_angles import first_look, line_bearings
 from flats.fit.street_ends import end_yards
 from flats.geom.edges import Edge, EdgeClass, LotEdges, Tier, bearing_deg
 from flats.geom.envelope import Setbacks
@@ -330,3 +330,15 @@ def test_no_other_answer_is_searched_sideways_for_its_steps(first) -> None:
 def test_only_a_yellow_held_on_its_doors_takes_the_reds_place(side) -> None:
     first = _finished(Colour.red, ["foundation_stair_room"])
     assert _sideways(first, side)[0] is first
+
+
+@pytest.mark.parametrize(
+    ("asked", "looks"),
+    [(None, True), (SimpleNamespace(court=True), True), (SimpleNamespace(court=False), False)],
+)
+def test_a_search_for_another_spot_takes_no_further_angles(asked, looks):
+    # 1S105AB01400: four more angles spent the spots that search may try, and
+    # the lot lost the one that made it GREEN.
+    from flats.fit.street_angles import first_look
+
+    assert first_look(SimpleNamespace(drive_try=asked)) is looks

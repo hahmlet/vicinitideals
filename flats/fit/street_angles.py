@@ -16,9 +16,15 @@ lost plans by it:
 Which way the doors may look is held apart from this
 (:meth:`flats.fit.rectangle.Fitter.facing`): an angle here opens no plan that
 rule refuses.
+
+A search for another spot for a plan that already stands is handed none of
+them (:func:`first_look`). It tries so many spots and no more, and these spend
+them: 1S105AB01400 lost the spot that made it GREEN.
 """
 
 from __future__ import annotations
+
+from typing import Any
 
 from flats.geom.edges import EdgeClass, LotEdges
 
@@ -37,4 +43,12 @@ def line_bearings(edges: LotEdges | None, min_ft: float) -> tuple[float, ...]:
     )
 
 
-__all__ = ["line_bearings"]
+def first_look(lot: Any) -> bool:
+    """Whether ``lot`` is screened for a plan at all, not for another spot for
+    the one it has (:class:`flats.ingest.drive_elsewhere.DriveTry`). A court
+    opened straight on the front is a new plan, and looks everywhere."""
+    asked = getattr(lot, "drive_try", None)
+    return asked is None or bool(asked.court)
+
+
+__all__ = ["first_look", "line_bearings"]

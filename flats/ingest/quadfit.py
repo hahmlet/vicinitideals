@@ -106,7 +106,7 @@ from flats.fit.raster import GRID_FT
 from flats.fit.rectangle import Fit, Fitter, only_orientation
 from flats.fit.searches import Searches, exact, kept, rings
 from flats.fit.slope import ONE_M, TEN_M, load_rules as slope_rules
-from flats.fit.street_angles import line_bearings
+from flats.fit.street_angles import first_look, line_bearings
 from flats.fit.street_ends import end_yards
 from flats.geom.alley import (
     ALLEY_CLASS,
@@ -14175,7 +14175,7 @@ def _screen_lot_once(
         # And square to every street, the doors' or not: on the side-door
         # search too, whose doors are free (FOLLOWUPS 399). A pod that must
         # stand along its door street (``free`` False) takes no other angle.
-        square = (*streets, *line_bearings(lot.edges, DOOR_LINE_MIN_FT)) if free else streets
+        square = (*streets, *line_bearings(lot.edges, DOOR_LINE_MIN_FT)) if free and first_look(lot) else streets
         doors = tuple(normalize(b + turn) for b in square for turn in (0.0, 90.0))
         angles = angles_for(
             (*lot.front_bearings, *doors),
