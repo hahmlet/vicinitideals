@@ -351,6 +351,8 @@ def test_every_scan_reads_the_land_itself_and_assign_answers_red(tmp_path: Path,
     monkeypatch.setattr("flats.geom.driveway_spacing.missing", lambda _s: [])
     # The sewer layers (Steph 2026-11-10) likewise; this scan is about institutional land.
     monkeypatch.setattr("flats.geom.sewer.missing", lambda _s: [])
+    # The pipes and power lines (FOLLOWUPS 514) likewise.
+    monkeypatch.setattr("flats.geom.utility_ground.missing", lambda _s: [])
     monkeypatch.setattr(qf, "build_fire_roads", lambda *a, **k: None)
     roads = tmp_path / "s1_streets.parquet"
     pd.DataFrame({"name": []}).to_parquet(roads)

@@ -1,0 +1,126 @@
+# Ground a building may not stand on because of what runs under or over it: a
+# public sewer main or its easement, a transmission line or tower, a Portland
+# storm or water main (FOLLOWUPS 514; rulings.yaml
+# 2026-12-24-building-clear-of-pipes-and-power-lines, a coordinator call).
+#
+# The ground is taken from the BUILDING only: a drive or a parking court may
+# cross a pipe or pass under a wire (Oregon City sends easements into "parking
+# lots, private drives, or similar open areas",
+# or/clackamas/oregon-city/sewer-standards.txt). A tower or pole also keeps
+# paving `paving_off_ft` off it.
+#
+# `off_ft` is measured from the line, the pole or the edge of the area as the
+# publisher draws it. A place that prints a distance is held to it (`quote`);
+# where `basis` says "working figure" nobody prints one.
+# Read by flats.geom.utility_ground. Every layer here must be in the bridge's
+# --sources snapshot, or the bridge refuses to run.
+
+layers:
+  # Sanitary mains. What each layer drops (private, abandoned) is sewer.yaml's.
+  util_sewer_portland:
+    kind: main
+    what: a public sewer main
+    off_ft: 7.5
+    basis: >-
+      working figure: the city's rule is its easement (below), and the map does
+      not hold every one; half of the 15 ft its neighbours print
+  util_sewer_gresham:
+    kind: main
+    what: a public sewer main
+    # Table 2.07, all other public utility easements: 20 ft wide at least; "Under
+    # no circumstances shall a building or any other structure be placed over a
+    # utility or easement". Half of it each side of the pipe.
+    off_ft: 10
+    basis: half the city's narrowest easement, 20 ft
+    quote: ["or/multnomah/gresham/pws.txt#L1571-L1572,L1583-L1585"]
+  util_sewer_troutdale: &printed_nowhere
+    kind: main
+    what: a public sewer main
+    off_ft: 7.5
+    basis: "working figure: no distance of this place's own was found in the stored code"
+  util_sewer_fairview: *printed_nowhere
+  util_sewer_wood_village: *printed_nowhere
+  util_sewer_wilsonville: *printed_nowhere
+  util_sewer_west_linn: *printed_nowhere
+  util_sewer_milwaukie: *printed_nowhere
+  util_sewer_gladstone: *printed_nowhere
+  util_sewer_sandy: *printed_nowhere
+  util_sewer_lake_oswego: *printed_nowhere
+  util_sewer_oregon_city:
+    kind: main
+    what: a public sewer main
+    # Section B: no building "over a sanitary sewer main or within a sewer
+    # easement"; the pipe is centred in an easement 15 ft wide at least, 20 ft
+    # past 15 inches.
+    off_ft: 7.5
+    wider: {field: NTG_DIA, over: 15, off_ft: 10}
+    basis: half the city's narrowest easement, 15 ft, or 20 ft for a pipe over 15 inches
+    quote: ["or/clackamas/oregon-city/sewer-standards.txt#L1186-L1190,L1197-L1199"]
+  util_sewer_cws:
+    kind: main
+    what: a public sewer main
+    # 5.03.2(a): "Easements for single lines shall be a minimum of 15-feet
+    # wide"; 5.03.4(a): a structure in one needs an encroachment agreement. No
+    # distance from the pipe itself is printed.
+    off_ft: 7.5
+    basis: half the district's narrowest easement, 15 ft
+    quote: ["or/cws.dc-standards.ch5.txt#L110,L141-L143"]
+
+  # 17.32.030 A.2: nobody may "Encroach into a City sewer easement" without the
+  # city's approval. QuitClaim 1 is an easement given back.
+  util_sewer_easement_portland:
+    kind: easement
+    what: a city sewer easement
+    off_ft: 0
+    exclude: {QuitClaim: ["1"]}
+    name_field: RwNumber
+    basis: the mapped easement itself
+    quote: ["or/multnomah/portland/17.32.030.txt#L5,L9"]
+
+  # Portland's other public pipes: only the pipe's own line. Easements for them
+  # are not mapped, and the city's rule for water mains was not read.
+  util_storm_portland:
+    kind: main
+    what: a public storm drain
+    off_ft: 1
+    exclude: {SERVSTAT: [ABAN, TBAB], OWNRSHIP: [PRIV]}
+    basis: "working figure: the pipe itself"
+  util_water_portland:
+    kind: main
+    what: a public water main
+    off_ft: 1
+    basis: "working figure: the pipe itself"
+
+  # Transmission lines and what carries them. Neither utility prints a distance
+  # we found, and the national code's table is behind a paywall.
+  util_power_pge:
+    kind: power
+    what: a PGE high-voltage line
+    off_ft: 10
+    basis: "working figure: no printed distance was found"
+  util_power_pacificorp:
+    kind: power
+    what: a PacifiCorp high-voltage line
+    off_ft: 10
+    exclude: {Line_Type: [UNDERGROUND]}
+    basis: "working figure: no printed distance was found"
+  util_power_bpa:
+    kind: power
+    what: a BPA high-voltage line
+    off_ft: 10
+    basis: "working figure; BPA's own rule is its right-of-way, below"
+  util_power_bpa_row:
+    kind: power
+    what: BPA's power line right-of-way
+    off_ft: 0
+    basis: >-
+      the mapped right-of-way itself; BPA asks that no building stand in it
+      without its approval (its landowner guide, read 2026-12-24, not stored)
+  util_power_pge_structures:
+    kind: tower
+    what: a high-voltage tower or pole
+    off_ft: 10
+    # Proposed, inactive and decommissioned.
+    exclude: {CONSTRUCTIONSTATUS: ["0", "40", "45"]}
+    paving_off_ft: 2
+    basis: "working figure: no printed distance was found"

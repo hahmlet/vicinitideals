@@ -74,6 +74,10 @@ def _street(y: float, name: str, kind: int = 1500) -> tuple[Any, dict[str, Any]]
 
 SEWER = parse({"reach_ft_per_dwelling": 200, "dwellings": 4, "front_ft": 50,
                "mains": {"util_mains": {"serves": ["or/x"]}}, "areas": {"util_area": {}}})
+PIPES = utility_maps.parse({"layers": {
+    "util_mains": {"kind": "main", "what": "a main", "off_ft": 7.5, "basis": "b"},
+    "util_area": {"kind": "easement", "what": "an easement", "off_ft": 0, "basis": "b"},
+}}, {})
 #: One map with its own street file kept whole, one with the streets near it.
 SPECS = {
     "near_map": street_class.ClassSpec(field="C", local=frozenset({"L", "LL"}), other=frozenset({"A"}),
@@ -133,6 +137,7 @@ READERS = {
     "corridors": lambda snap, streets: corridor.load_maps(snap),
     "curbs": lambda snap, streets: curbs.load(snap),
     "sewer": lambda snap, streets: sewer_maps.load_maps(snap, SEWER),
+    "utility-ground": lambda snap, streets: utility_maps.load_maps(snap, PIPES),
     "street_network": lambda snap, streets: durham_apron.load_street_network(streets),
     "street_ends": lambda snap, streets: street_end.street_end_column(_frame(), streets),
     "stub_ends": lambda snap, streets: stub_end.stub_end_column(_frame(), streets),
@@ -219,6 +224,7 @@ def _touched() -> list[tuple[str, str]]:
         "corridors": {"manifest", corridor.STREETS_KEY, *corridor.CORRIDOR_MAPS, *corridor.LINE_MAPS, *named},
         "curbs": {"manifest", *curbs.CURB_KEYS, *curbs.WIDTH_KEYS},
         "sewer": {"manifest", "util_mains", "util_area"},
+        "utility-ground": {"manifest", "util_mains", "util_area"},
     }
     whole = [(n, "s1_streets") for n in READERS if n not in kinds]
     return sorted((n, k) for n, held in kinds.items() for k in held) + whole

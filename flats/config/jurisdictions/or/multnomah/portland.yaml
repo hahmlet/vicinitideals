@@ -6619,6 +6619,14 @@ code:
     start: "17.28.110 Driveways - Permits and Conditions."
     end: "Upcoming and recent changes"
     allow_thin: true
+  # 17.32.030 A.2: nothing may encroach on a city sewer easement (FOLLOWUPS
+  # 514, flats/config/utility_ground.yaml).
+  - id: "17.32.030"
+    url: https://www.portland.gov/code/17/32/030
+    title: "17.32.030 Protection of the City Sewer and Drainage System"
+    start: "17.32.030 Protection of the City Sewer and Drainage System."
+    end: "Filters"
+    allow_thin: true
   # PBOT administrative rule TRN-10.40, Driveways - Operation and Location,
   # the rule 17.28.110.G names (FOLLOWUPS 227, 2026-11-29). Its page on
   # portland.gov carries the full text (the PDF is the same). Read for D.1

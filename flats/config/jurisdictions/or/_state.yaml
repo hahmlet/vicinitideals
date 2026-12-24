@@ -779,6 +779,13 @@ code:
 - id: cws.dc-standards.ch3
   url: https://cleanwaterservices.org/wp-content/uploads/2026/10/Chapter-3_RO-26-25.pdf
   title: Clean Water Services Design and Construction Standards (R&O 26-25), Chapter 3 Sensitive Areas and Vegetated Corridors (cleanwaterservices.org, October 2026 upload)
+# Chapter 5, 5.03.2(a) and 5.03.4(a): a single sewer line's easement is at
+# least 15 ft wide and a structure in one needs an encroachment agreement
+# (FOLLOWUPS 514, flats/config/utility_ground.yaml).
+- id: cws.dc-standards.ch5
+  url: https://cleanwaterservices.org/wp-content/uploads/2026/10/Chapter-5_RO-26-25.pdf
+  title: Clean Water Services Design and Construction Standards (R&O 26-25), Chapter 5 Conveyance Systems (cleanwaterservices.org, October 2026 upload)
+  extraction: plain
 - id: cws.dc-standards.ch1
   url: https://cleanwaterservices.org/wp-content/uploads/2026/10/Chapter-1_RO-26-25.pdf
   title: Clean Water Services Design and Construction Standards (R&O 26-25), Chapter 1 General Requirements and Administrative Provisions (definitions) (cleanwaterservices.org, October 2026 upload)

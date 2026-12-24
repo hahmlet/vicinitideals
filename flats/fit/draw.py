@@ -648,6 +648,37 @@ def _ways(
     fitter: Fitter | None,
     over_ft: float,
     l_cells: tuple[int, int] | None,
+    *,
+    across_b: float,
+    deep_b: float,
+) -> dict[tuple[bool, bool], np.ndarray] | None:
+    """:func:`_held_ways`, less the windows whose building -- ``across_b`` by
+    ``deep_b``, at the window's end and flank -- stands on ground closed to it
+    (:attr:`Fitter.building_off`, FOLLOWUPS 514). The lane and the court of a
+    window kept may cross that ground."""
+    ways = _held_ways(grid, d_cells, w_cells, fitter, over_ft, l_cells)
+    if ways is None or fitter is None or fitter.building_off is None:
+        return ways
+    off = affinity.rotate(fitter.building_off, -grid.angle_deg, origin=grid.origin)
+    shapely.prepare(off)
+    out: dict[tuple[bool, bool], np.ndarray] = {}
+    for (low, left), way in ways.items():
+        hits = np.argwhere(way)
+        x0 = grid.minx + hits[:, 1] * grid.res + (0.0 if left else w_cells * grid.res - across_b)
+        y0 = grid.miny + hits[:, 0] * grid.res + (0.0 if low else d_cells * grid.res - deep_b)
+        bad = hits[shapely.intersects(off, shapely.box(x0, y0, x0 + across_b, y0 + deep_b))]
+        out[(low, left)] = kept = way.copy()
+        kept[bad[:, 0], bad[:, 1]] = False
+    return out
+
+
+def _held_ways(
+    grid: Grid,
+    d_cells: int,
+    w_cells: int,
+    fitter: Fitter | None,
+    over_ft: float,
+    l_cells: tuple[int, int] | None,
 ) -> dict[tuple[bool, bool], np.ndarray] | None:
     """Which windows hold the plan, keyed ``(low, left)`` (:class:`_Placed`):
     the rectangle's court masks, the same either side; for an L court
@@ -1219,9 +1250,9 @@ def stretch_window(
     if fit.across_ft is None or court_depth_ft <= 0:
         return False
     if fit.orientation is Orientation.depth_facing:
-        deep_b = width_ft
+        deep_b, across_b = width_ft, depth_ft
     else:
-        deep_b = depth_ft
+        deep_b, across_b = depth_ft, width_ft
     over = max(0.0, court_depth_ft - max(court_beyond_ft, 0.0))
     # An L court (FOLLOWUPS 281) stands behind one end of the building's
     # strip: the stretch is read behind the COURT, not the whole strip.
@@ -1238,12 +1269,12 @@ def stretch_window(
                 cells_for(court_beyond_ft, res) if court_beyond_ft > 1e-9 else 0,
                 cells_for(l_ft, res),
             )
-        ways = _ways(grid, need, w_cells, fitter, over, l_cells)
+        ways = _ways(grid, need, w_cells, fitter, over, l_cells, across_b=across_b, deep_b=deep_b)
         if ways is None:
             continue
         segs = _lines_local(stretch.lines, grid)
         for (low, left), way in ways.items():
-            if l_ft is None and not left:
+            if l_ft is None and not left and fitter.building_off is None:
                 continue  # the rectangle's court spans the room either side
             hits = np.argwhere(way)
             if not len(hits):
@@ -1381,7 +1412,7 @@ def _place(
     for grid in grids:
         # Street at the low end, the court past the high end; and the other
         # way; and (an L court) the lane on either side.
-        ways = _ways(grid, d_cells, w_cells, fitter, over_ft, l_cells)
+        ways = _ways(grid, d_cells, w_cells, fitter, over_ft, l_cells, across_b=across_b, deep_b=deep_b)
         if ways is None:
             continue
         sides = (False,) if lane_outside else (True, False)
@@ -1655,7 +1686,7 @@ def _options(
     if not len(street):
         return out
     for grid in grids:
-        ways = _ways(grid, d_cells, w_cells, fitter, over_ft, l_cells)
+        ways = _ways(grid, d_cells, w_cells, fitter, over_ft, l_cells, across_b=across_b, deep_b=deep_b)
         yard_local = _lines_local(yard, grid) if spec is not None else np.empty((0, 4))
         behind_local = _lines_local(behind, grid) if spec is not None else np.empty((0, 4))
         setback_local = _setback_local(setback, grid) if spec is not None else np.empty((0, 6))
