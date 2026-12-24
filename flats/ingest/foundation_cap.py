@@ -509,7 +509,8 @@ def stair_room_of(
 def _terrain_key(terrain: Any) -> Any:
     """Which elevation models ``terrain`` reads, for the cache key: the same
     lot and drawing on other ground is another answer."""
-    tiles = tuple(getattr(x, "name", str(x)) for x in (getattr(terrain, "tiles", None) or ()))
+    held = (*(getattr(terrain, "tiles", None) or ()), *(getattr(terrain, "state", None) or ()))
+    tiles = tuple(getattr(x, "name", str(x)) for x in held)
     coarse = getattr(getattr(terrain, "coarse", None), "name", None)
     return (tiles, coarse) if tiles or coarse is not None else id(terrain)
 

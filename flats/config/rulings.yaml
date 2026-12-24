@@ -12435,4 +12435,78 @@
   encoded_in:
     - flats/geom/busy_fronts.py
     - flats/config/driveway_spacing.yaml
+- id: 2026-12-23-bent-drive-car-fits
+  kind: ruling
+  date: 2026-12-23
+  scope: {}
+  question: >-
+    The plan drawn for a lot has a driveway that bends on its way to the
+    parking. Is the lot GREEN if nobody checked that a car can make the bend?
+  ruling: >-
+    COORDINATOR CALL 2026-12-23, not a Steph ruling; Steph may overrule. First
+    a spot for the building with a straight driveway is looked for, and taken
+    only where every ordinary check passes. Where there is none, an ordinary
+    passenger car is driven over the drawn paving: it fits, GREEN with a plain
+    note; it does not fit, or it cannot be measured, YELLOW with a plain
+    reason. Never RED on this: a wider bend may fit the lot.
+  effect: >-
+    Note ACCESS-DRIVE-BENDS; hold ACCESS-DRIVE-BEND-TIGHT, reason
+    CLOSER_LOOK_DRIVE_BEND. Only a GREEN is asked. Portland and Clackamas
+    County print that a driveway meets the street square, so only a square
+    approach is tried there (flats/config/drive_angle.yaml).
+  source: coordinator call 2026-12-23 (lane bent-drive-378, FOLLOWUPS 378)
+  encoded_in:
+    - flats/ingest/drive_bends.py
+    - flats/fit/drive_bend.py
+    - flats/config/drive_angle.yaml
+    - flats/ingest/quadfit.py
+- id: 2026-12-24-drive-meets-the-street-square
+  kind: ruling
+  date: 2026-12-24
+  scope: {}
+  question: >-
+    Portland, Clackamas County and unincorporated Multnomah County print that a
+    driveway meets the street square. How far off square may a drawn drive be,
+    and what happens to a lot whose drive comes in at a slant?
+  ruling: >-
+    COORDINATOR CALL 2026-12-24, not a Steph ruling; Steph may overrule. Square
+    means within 5 degrees of a right angle: Portland and Multnomah County
+    print no tolerance, and Clackamas County allows 85 to 95 degrees by right
+    and leaves 80 to 85 and 95 to 100 to staff. A drive further off is drawn
+    again to leave the street square and turn on the lot; or the building is
+    stood where its drive is square; only where neither passes every check is
+    the lot YELLOW with a plain reason. Never RED: the public works office may
+    allow another angle.
+  effect: >-
+    Hold ACCESS-DRIVE-ANGLE, reason CLOSER_LOOK_DRIVE_ANGLE, only in the places
+    of flats/config/drive_angle.yaml, only of a GREEN. A drive drawn with a
+    turn has a car driven over it (2026-12-23-bent-drive-car-fits). A court
+    that opens on its street with no drive drawn is given one, the squarest
+    that keeps the plan's ground.
+  source: coordinator call 2026-12-24 (lane angles-504, FOLLOWUPS 505)
+  encoded_in:
+    - flats/config/drive_angle.yaml
+    - flats/ingest/drive_angles.py
+    - flats/fit/drive_square.py
+    - flats/ingest/quadfit.py
+- id: 2026-12-24-doors-within-the-printed-angle
+  kind: ruling
+  date: 2026-12-24
+  scope: {}
+  question: >-
+    Where a code says the front doors stand within 45 degrees of the street,
+    how far past 45 may a drawn plan read and still pass?
+  ruling: >-
+    COORDINATOR CALL 2026-12-24, not a Steph ruling; Steph may overrule. Only
+    what rounding the drawing's corners to a tenth of a foot turns the wall by,
+    0.15 degrees (it was 2, a guess). A plan past that is stood square enough
+    where one fits, and is YELLOW where none does. Where a code prints no angle
+    and the doors are held parallel to the street, the 2 degrees stand: no
+    printed figure is passed.
+  effect: >-
+    DOOR_DRAWN_SLACK_DEG 0.15, DOOR_PARALLEL_SLACK_DEG 2.0. Holds as
+    ENTRANCE-DRAWN, after the search for another spot
+    (flats/ingest/door_spot.py).
+  source: coordinator call 2026-12-24 (lane angles-504, FOLLOWUPS 504)
+  encoded_in:
     - flats/ingest/quadfit.py

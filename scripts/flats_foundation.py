@@ -100,10 +100,12 @@ def _dem_of(args: argparse.Namespace) -> Any:
     """The run's elevation models; a lot on a 1 m tile the copy lacks is refused
     (FOLLOWUPS 339)."""
     from flats.foundation.terrain import Dem
-    from flats.ingest.inputs_held import stand_in
+    from flats.ingest.inputs_held import STATE_DIR, stand_in
 
     dem, coarse = Path(args.dem), Path(args.coarse) if args.coarse else None
-    return stand_in(Dem(dem, coarse), dem, coarse)
+    # The State's lidar lies beside the federal tiles (FOLLOWUPS 501).
+    state = dem.parent / STATE_DIR
+    return stand_in(Dem(dem, coarse, state=state), dem, coarse, state)
 
 
 def _lot_rows(path: Path) -> list[dict[str, str]]:

@@ -2986,6 +2986,9 @@ _REASON_WORDS = {
     "CLOSER_LOOK_COURT_MOUTH": "closer look: the driveway into the end of the parking court is narrower than the space cars need to turn in the parking court, and no spot was found for it where a car can get in and out of every stall",
     "CLOSER_LOOK_DRIVE_NO_STREET": "closer look: as the plan is drawn, no driveway as wide as the lane can get from the street to the parking without crossing a neighbour's lot or the building, so the cars would have no way in; another placement of the building may leave room",
     "CLOSER_LOOK_DRIVE_UNDRAWN": "closer look: the plan as drawn shows no driveway from the street to the parking (the drawn one runs into a neighbour's line or past the lot's corner); a bent one might be found, but nobody has drawn it or checked it, and other spots for the building were tried first",
+    "CLOSER_LOOK_DRIVE_BEND": "closer look: the driveway drawn for this lot bends on its way to the parking, and an ordinary car driven over it on paper does not get through (or could not be tested); a wider bend may work where the lot has room, and other spots for the building were tried first",
+    "CLOSER_LOOK_DRIVE_ANGLE": "closer look: this place's code wants a driveway to meet the street square (at a right angle), the one drawn for this lot comes in at a slant, and no square driveway or other spot for the building was found that passes every check; drawn by hand one may, or the public works office may allow the angle",
+    "DRIVE_BENDS": "the driveway bends on its way to the parking; an ordinary car was driven over it on paper and gets in and out (a note; the colour does not move)",
     "CLOSER_LOOK_DISTRICT_EDGE": "closer look: the lot was read as wholly inside (or wholly outside) a mapped district because nearly all of it is, but the building or its parking stands on the part across the district's line, where the other side's rules apply and were not checked",
     "CLOSER_LOOK_PLAN_OFF_LOT": "closer look: the drawn driveway or parking court stands more than a foot past the lot line, so the plan that passed is not one this lot holds; another placement may fit",
     "CLOSER_LOOK_CORNER_RADIUS": "closer look: the drawn building stands too near the rounded corner the city takes for the curb at a street intersection, or the driveway or parking court stands on that corner, or no plan clear of it was drawn; another placement may fit",
@@ -3174,6 +3177,7 @@ _WARNING_WORDS = {
 #: The elevation model a slope was read off, said plainly.
 _SLOPE_MAP_WORDS = {
     "dem_1m": "1 m lidar map",
+    "dem_1m_state": "State of Oregon 1 m lidar map, flown 2014",
     "dem_10m": "coarse 10 m elevation map",
 }
 

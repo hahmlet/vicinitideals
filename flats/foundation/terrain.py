@@ -5,10 +5,13 @@ the six readings come from the same ground, read the same way:
 
 * :class:`Dem` is ``flats/fit/slope.py`` ``Terrain.__init__``, ``_read`` and
   ``_fine`` (main), reading only: the 1 m lidar tiles (quadfit ``raw/dem``, UTM
-  10N) and the ~10 m USGS model warped beside them (``raw/dem10_utm``);
+  10N), the State's lidar on the same grid where there is no federal tile
+  (``raw/dem_state``, FOLLOWUPS 501) and the ~10 m USGS model warped beside
+  them (``raw/dem10_utm``);
 * :meth:`Dem.z_reader` is ``scripts/flats_fd2_pass1.py`` ``_z_reader()`` (branch
   ``flats/fd2-pass1`` at 56806fe1): a window 120 ft round the footprint, 1 m
-  first, the 10 m model when more than half the 1 m window is blank, bilinear
+  first, the State's lidar and then the 10 m model when more than half the 1 m
+  window is blank, bilinear
   between cell centres, metres to feet.
 
 Opens files lazily and reads one small window per lot, so one process stays far
@@ -28,26 +31,29 @@ from flats.geom.ground_grid import to_ground
 CRS_WORKING = "EPSG:2913"
 FT_PER_M = 3.28084
 PAD_FT = 120.0  # _z_reader's window round the footprint
-ONE_M, TEN_M = "dem_1m", "dem_10m"
+ONE_M, STATE_1M, TEN_M = "dem_1m", "dem_1m_state", "dem_10m"
 
 
 class Dem:
     """The elevation models, opened once per process (reading only)."""
 
-    def __init__(self, dem_dir: Path | None, coarse: Path | None = None) -> None:
+    def __init__(self, dem_dir: Path | None, coarse: Path | None = None, *, state: Path | None = None) -> None:
         import rasterio
 
         self.tiles = []
         if dem_dir is not None and Path(dem_dir).is_dir():
             self.tiles = [rasterio.open(p) for p in sorted(Path(dem_dir).glob("*.tif"))]
+        self.state = []
+        if state is not None and Path(state).is_dir():
+            self.state = [rasterio.open(p) for p in sorted(Path(state).glob("*.tif"))]
         self.coarse = None
         if coarse is not None:
             path = Path(coarse)
             found = sorted(path.glob("*.tif")) if path.is_dir() else [path]
             if found and found[0].exists():
                 self.coarse = rasterio.open(found[0])
-        crs = (self.tiles[0] if self.tiles else self.coarse).crs if (self.tiles or self.coarse) else None
-        self._fwd = to_ground(crs) if crs is not None else None
+        first = next(iter([*self.tiles, *self.state]), self.coarse)
+        self._fwd = to_ground(first.crs) if first is not None else None
 
     @classmethod
     def sharing(cls, other: Any) -> Dem:
@@ -56,6 +62,7 @@ class Dem:
         step from the lots' grid), so the screen opens each file once."""
         d = cls.__new__(cls)
         d.tiles = list(getattr(other, "tiles", None) or [])
+        d.state = list(getattr(other, "state", None) or [])
         d.coarse = getattr(other, "coarse", None)
         d._fwd = getattr(other, "_fwd", None)
         return d
@@ -74,14 +81,15 @@ class Dem:
         a[a < -1000] = np.nan
         return a, ds.window_transform(win)
 
-    def _fine(self, bounds: tuple[float, float, float, float]) -> tuple[Any, Any] | None:
-        """1 m elevations over ``bounds``, stitched across tiles, gaps NaN."""
+    def _fine(self, bounds: tuple[float, float, float, float], tiles: Any = None) -> tuple[Any, Any] | None:
+        """1 m elevations over ``bounds``, stitched across the federal tiles
+        (or ``tiles``), gaps NaN."""
         import numpy as np
 
         left, bottom, right, top = bounds
         hit = [
             ds
-            for ds in self.tiles
+            for ds in (self.tiles if tiles is None else tiles)
             if ds.bounds.left < right and ds.bounds.right > left and ds.bounds.bottom < top and ds.bounds.top > bottom
         ]
         if not hit:
@@ -101,7 +109,9 @@ class Dem:
     def z_reader(self, ring: Any, *, coarse: bool = False) -> tuple[Callable[[Any], Any] | None, str | None, float | None]:
         """A function from (N, 2) EPSG:2913 points to ground (ft) round the
         footprint ``ring``, the model used, and its cell size (m). ``coarse``
-        skips the 1 m model (the slice-4 retry for a 1 m grid with blank cells)."""
+        skips the model asked for first (the slice-4 retry for a 1 m grid with
+        blank cells): the State's lidar where that covers the whole window and
+        the federal one was the first, else the 10 m model."""
         import numpy as np
         import shapely
 
@@ -111,9 +121,20 @@ class Dem:
         b = fp.buffer(PAD_FT).bounds
         fx, fy = self._fwd.transform([b[0], b[2], b[0], b[2]], [b[1], b[1], b[3], b[3]])
         bounds = (min(fx), min(fy), max(fx), max(fy))
-        got = self._fine(bounds) if self.tiles and not coarse else None
-        source = ONE_M
-        if got is None or np.isnan(got[0]).mean() > 0.5:
+
+        def read(tiles: Any, blank: float) -> Any:
+            """One survey's lidar over the window; None past ``blank`` missing."""
+            z = self._fine(bounds, tiles) if tiles else None
+            return None if z is None or np.isnan(z[0]).mean() > blank else z
+
+        federal = read(self.tiles, 0.5)
+        state = None
+        if self.state and (federal is None or coarse):
+            state = read(self.state, 0.5 if federal is None else 0.0)
+        lidar = [(z, name) for z, name in ((federal, ONE_M), (state, STATE_1M)) if z is not None]
+        if len(lidar) > int(coarse):
+            got, source = lidar[int(coarse)]
+        else:
             got = self._read(self.coarse, bounds) if self.coarse is not None else None
             source = TEN_M
             if got is not None and np.isnan(got[0]).all():
