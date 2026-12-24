@@ -29,7 +29,7 @@ from types import SimpleNamespace
 
 import pytest
 import shapely
-from shapely.geometry import box
+from shapely.geometry import Polygon, box
 
 from flats.encode.load import load_trusted
 from flats.fit.frontage import street_chains
@@ -366,6 +366,38 @@ def test_a_jog_in_the_streets_line_does_not_face_the_buildings_end_to_it() -> No
     ((_, near, far, slack),), got = _half(_pod(0.0, near=8.0, at=60.0), edges)
     assert (near, far, slack) == (8.0, 8.0, 0.0)
     assert check(got, FRONT_MAX).verdict is Verdict.passes
+
+
+R82, RAY, POW, S157 = "82ND AVE", "RAYMOND ST", "POWELL BLVD", "157TH AVE"
+#: Live GREENs whose street line steps or is cut at the corner (FOLLOWUPS 377),
+#: in feet off the drawn building's own corner: zone maximum, building, lines.
+JOGGED = {
+    "1S2E17AA-10700": (10, [(28.1, 80.0), (3.1, 80.9), (0.0, 1.0), (25.0, 0.0)], [
+        (-188.6, 171.9, 42.4, 166.1, R, None), (42.4, 166.1, 42.2, 160.3, F, R82), (42.2, 160.3, 38.6, 160.4, F, None),
+        (38.6, 160.4, 34.7, 57.0, F, R82), (34.7, 57.0, 38.2, 56.9, F, None), (38.2, 56.9, 36.8, 22.2, F, R82),
+        (36.8, 22.2, 31.3, 22.4, F, RAY), (31.3, 22.4, 30.4, -1.3, F, R82), (30.4, -1.3, 28.7, -3.6, F, None),
+        (28.7, -3.6, -195.2, 2.0, F, RAY), (-195.2, 2.0, -188.6, 171.9, R, None),
+    ]),
+    "1S2E16BC-02700": (10, [(27.8, 80.0), (2.8, 80.9), (0.0, 0.9), (25.0, 0.0)], [
+        (103.4, 51.5, 353.3, 44.6, S, None), (353.3, 44.6, 349.0, -67.1, R, None), (349.0, -67.1, 99.0, -60.2, S, None),
+        (99.0, -60.2, 100.0, -35.2, R, None), (100.0, -35.2, -10.4, -32.2, S, None), (-10.4, -32.2, -7.1, 53.2, F, R82),
+        (-7.1, 53.2, -3.6, 53.1, F, None), (-3.6, 53.1, -1.8, 104.4, F, R82), (-1.8, 104.4, 105.2, 101.4, S, None),
+        (105.2, 101.4, 103.4, 51.5, R, None),
+    ]),
+    "1S2E12DB-00700": (20, [(27.8, 79.9), (2.8, 80.8), (0.0, 0.8), (25.0, 0.0)], [
+        (99.1, 95.3, 95.7, -40.4, R, None), (95.7, -40.4, -6.9, -7.6, F, POW), (-6.9, -7.6, -19.4, 11.5, F, None),
+        (-19.4, 11.5, -17.3, 98.7, F, S157), (-17.3, 98.7, 99.1, 95.3, R, None),
+    ]),
+}
+
+
+@pytest.mark.parametrize("lot", sorted(JOGGED))
+def test_a_live_green_beside_a_jog_or_a_cut_corner_stays_within_the_maximum(lot) -> None:
+    cap, ring, lines = JOGGED[lot]
+    edges = _named([line[:5] for line in lines], [line[5] for line in lines], [0.0, 90.0])
+    _, got = _half(Polygon(ring), edges, rule={**HALF, "setback_front_max_ft": cap})
+    assert check(got, FRONT_MAX).verdict is Verdict.passes
+    assert "MEASURE-FRONT-MAX-STREET" not in codes(got)
 
 
 def test_a_corner_cut_off_two_streets_is_read_with_them() -> None:
