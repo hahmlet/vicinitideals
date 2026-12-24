@@ -34,6 +34,7 @@ from app.models.flats import (
     FlatsLot,
     FlatsLotChange,
     FlatsLotResult,
+    FlatsLotWorksAs,
     FlatsProbe,
     FlatsReviewDecision,
     FlatsRun,
@@ -47,6 +48,7 @@ from app.services.flats_refresh import (
     attach_report,
     blocks,
     candidate_run,
+    clear_works_as,
     drift,
     drift_markdown,
     facts_moved,
@@ -62,9 +64,11 @@ from app.services.flats_refresh import (
     run_in_use,
     run_probe,
     warns,
+    works_as_leftovers,
 )
 from flats.ingest.acquire import _spec_sha
 from flats.ingest.sources import load_pipeline
+from scripts import flats_promote
 
 pytestmark = pytest.mark.asyncio
 
@@ -1105,3 +1109,70 @@ async def test_a_colour_only_move_a_flag_makes_is_counted_and_attributed(session
     doc = await drift(session, from_run=2, to_run=6)
     assert doc["moved"] == 1 and doc["by_cause"]["rules"] == 1 and doc["unexplained"] == 0
     assert blocks(july, rules) == []
+
+
+async def test_a_dropped_runs_works_as_rows_go_in_batches_and_no_other_runs_do(
+    session: AsyncSession, tmp_path, monkeypatch: pytest.MonkeyPatch, capsys, _test_db_url: str
+) -> None:
+    """FOLLOWUPS 511: about 30 dropped runs still held 3 GB of lookup rows."""
+    w = await _world(session, tmp_path)
+    await drift(session, from_run=2, to_run=4)
+    await promote(session, w["sept"].id, by="Steph")
+    lots = (await session.execute(select(FlatsLot).where(FlatsLot.snapshot_id == w["sept"].id))).scalars().all()
+    # Run 1: dropped by an earlier prune that left its rows. Run 3: marked
+    # retired but its results are still there, so it is not a dropped run.
+    for run_id, status in ((1, "retired"), (3, "retired"), (6, "complete"), (8, "complete"), (10, "candidate"), (11, "running")):
+        session.add(FlatsRun(id=run_id, status=status, snapshot_id=w["sept"].id, design_keys=list(DESIGNS), counties=[]))
+        await session.flush()
+        if run_id != 1:
+            session.add_all([_result(lot, FlatsRun(id=run_id), DESIGNS[0], "unknown", "green") for lot in lots])
+    await session.flush()
+    for run_id in (1, 2, 3, 4, 6, 8, 10, 11):
+        session.add_all([FlatsLotWorksAs(run_id=run_id, lot_id=lot.id, design_key=d) for lot in lots for d in DESIGNS])
+    await session.commit()
+    each = len(lots) * len(DESIGNS)
+
+    async def held() -> dict[int, int]:
+        got = await session.execute(
+            select(FlatsLotWorksAs.run_id, func.count()).group_by(FlatsLotWorksAs.run_id).order_by(FlatsLotWorksAs.run_id)
+        )
+        found = {run_id: n for run_id, n in got.all()}
+        await session.rollback()
+        return found
+
+    everything = {r: each for r in (1, 2, 3, 4, 6, 8, 10, 11)}
+    assert await held() == everything
+
+    # Named outright, a kept, live, waiting or running run still loses nothing.
+    for safe in (3, 4, 8, 10, 11):
+        assert await clear_works_as(session, safe, batch=1) == 0
+    assert await held() == everything
+
+    # The script: a dry run unless told to write. Run 2 is the one that goes this time.
+    assert await flats_promote.main(["--db-url", _test_db_url, "prune-runs"]) == 0
+    said = capsys.readouterr().out
+    assert "DRY RUN" in said and f"run 1: {each:,} 'Works as' rows" in said and f"run 2: {each:,} 'Works as' rows" in said
+    assert await held() == everything
+    assert (await session.execute(select(FlatsRun.status).where(FlatsRun.id == 2))).scalar_one() == "complete"
+    await session.rollback()
+
+    # A small batch really is several short transactions.
+    commits = 0
+    real = session.commit
+
+    async def counted() -> None:
+        nonlocal commits
+        commits += 1
+        await real()
+
+    monkeypatch.setattr(session, "commit", counted)
+    assert await clear_works_as(session, 1, batch=1) == each
+    monkeypatch.undo()
+    assert commits == len(lots) > 1
+    assert [r["run_id"] for r in await works_as_leftovers(session)] == []
+    await session.rollback()
+
+    assert await flats_promote.main(["--db-url", _test_db_url, "prune-runs", "--write"]) == 0
+    assert f"run 2: {each:,} 'Works as' rows cleared" in capsys.readouterr().out
+    assert await held() == {r: each for r in (3, 4, 6, 8, 10, 11)}
+

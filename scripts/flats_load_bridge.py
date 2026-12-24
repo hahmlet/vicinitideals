@@ -1004,6 +1004,10 @@ def _design_row(design: Design) -> tuple[Any, ...]:
     )
 
 
+#: Planner statistics for the per-run tables the Lots page filters by.
+ANALYZE_LOOKUPS_SQL = "ANALYZE flats.lot_best, flats.lot_works_as"
+
+
 class _RolledBack(Exception):
     """Raised inside the transaction on a dry run so it never commits."""
 
@@ -1281,6 +1285,12 @@ async def load(
                 report["warnings"] = warnings(checks)
                 if dry_run:
                     raise _RolledBack()
+                # The Lots page's lookup tables get fresh statistics in this same
+                # transaction, so no run can be seen, or promoted, without them:
+                # with none for the new run the "Works as" filter timed out for
+                # 15 minutes after run 154 went live (FOLLOWUPS 511).
+                await conn.execute(ANALYZE_LOOKUPS_SQL)
+                report["lookups_analyzed"] = True
         except _RolledBack:
             report["rolled_back"] = True
     finally:
