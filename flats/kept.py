@@ -298,7 +298,7 @@ def _key(
         except ValueError:
             return Path(path).name
 
-    stamps = {Path(p): _stamp(Path(p)) for p in files.values() if p is not None}
+    stamps = {Path(p): _stamp(Path(p)) for p in (*files.values(), *config) if p is not None}
     text = json.dumps(
         {
             "format": FORMAT,
