@@ -15,13 +15,16 @@ parking stood 8 ft above a street 15 ft away.
   (:mod:`flats.geom.curbs`), else ``pavement_out_ft`` past the lot line
   (``flats/config/climb.yaml``). At the lot line itself off an alley or a
   private road, paved to its edge.
-* **Too steep** (:func:`read`), along the drive's middle to the parking: over
-  the slope ruling's 15 percent end to end **and** 4 ft or more of rise or fall
-  (``steep_over_pct`` and ``min_bank_ft``, ``flats/config/slope.yaml``). A lane
-  beside the building carries the climb on to the court where nothing of the
-  way on the lot is ground too steep to pave; else it is read to where the lane
-  starts as well. Or over a grade the city prints, read on the lot as the
-  screen reads it, whatever the rise.
+* **Too steep** (:func:`read`), along the drive's middle: over the slope
+  ruling's 15 percent end to end **and** 4 ft or more of rise or fall
+  (``steep_over_pct`` and ``min_bank_ft``, ``flats/config/slope.yaml``). Read to
+  where a lane beside the building starts, and again on to the parking: a flat
+  lane averages the bank at the street away (rel31 passed 23 percent as 9), so
+  either holds, and the note gives the average to the parking for whoever would
+  settle it with a longer ramp. Or over a grade the city prints, whatever the
+  rise, over the ground that city's words cover (``cap_reach``): most leave the
+  public strip out. A miss the ground map's own error could make still holds,
+  and the note says so.
 * **Then** another spot is looked for (:mod:`flats.ingest.ground_barred`), else
   the lot is YELLOW. Never RED: the ground is not the finished drive, which may
   be cut or filled. ``no_printed_cap: note`` in ``flats/config/climb.yaml``
@@ -43,12 +46,13 @@ from typing import Any
 import shapely
 import yaml
 from shapely.geometry import LineString, Point
+from shapely.ops import substring
 
 from flats.fit import drive_grade as dg
 from flats.fit.kept_plan import polygon
 from flats.fit.slope import FT_PER_M, load_rules
 from flats.geom.edges import EdgeClass
-from flats.ingest import drive_elsewhere, ground_barred, side_drive
+from flats.ingest import drive_elsewhere, side_drive
 from flats.score import flags as flag_plan
 from flats.score.screen import CLOSER_LOOK_STREET_CLIMB, STREET_CLIMB_NOTED, Screening, Triage
 
@@ -69,10 +73,14 @@ PLACES_MAX = 12
 
 
 @functools.lru_cache(maxsize=1)
+def _config() -> dict[str, Any]:
+    return yaml.safe_load(CONFIG.read_text(encoding="utf-8"))
+
+
 def switches() -> tuple[bool, float]:
     """Whether a climb over the limits holds a lot where the city prints no
     grade, and how far out the pavement starts where none is recorded."""
-    doc = yaml.safe_load(CONFIG.read_text(encoding="utf-8"))
+    doc = _config()
     held = {"yellow": True, "note": False}[doc["no_printed_cap"]]
     return held, float(doc["pavement_out_ft"])
 
@@ -91,7 +99,9 @@ class Run:
 class Climb:
     """A run's grade end to end (percent), rise or fall and length (feet), and
     what of it is too steep; ``why`` empty where nothing is. ``held``: whether
-    that holds the lot, or is only noted. ``coarse``: off the 10 m model."""
+    that holds the lot, or is only noted. ``coarse``: off the 10 m model.
+    ``on_pct``: the average on along a lane to the parking, where there is one.
+    ``near``: every miss is one the ground map's own error could make."""
 
     average_pct: float
     rise_ft: float
@@ -99,11 +109,16 @@ class Climb:
     why: tuple[str, ...] = ()
     held: bool = False
     coarse: bool = False
+    on_pct: float | None = None
+    near: bool = False
 
     @property
     def said(self) -> str:
         off = ", on the coarse 10 m ground map, to be confirmed on site" if self.coarse else ""
-        return f"{'; '.join(self.why)} (average {self.average_pct:.0f} percent, {self.rise_ft:.1f} ft over {self.length_ft:.0f} ft{off})"
+        on = "" if self.on_pct is None else f"; {self.on_pct:.0f} percent on along the lane to the parking"
+        off += "; the miss is within the ground map's own error, so a survey may clear it" if self.near else ""
+        run = f"average {self.average_pct:.0f} percent, {self.rise_ft:.1f} ft over {self.length_ft:.0f} ft"
+        return f"{'; '.join(self.why)} ({run}{on}{off})"
 
 
 def _middle(shape: Any) -> Point | None:
@@ -304,47 +319,62 @@ def _asked(run: Run, s: Any, lot: Any, terrain: Any, roads: Any) -> Climb | None
     ruled, caps = load_rules(), _caps(s.rules)
     if run.first.length < LEAST_FT and run.whole is run.first:
         return Climb(0.0, 0.0, 0.0)
-    ways = [run.whole]
-    if run.whole is not run.first and ground_barred.crosses(lot, run.whole.buffer(run.width_ft / 2, cap_style="flat")):
-        ways.append(run.first)
-    read_, coarse = [], False
-    for line in ways:
-        got = _ground_along(_from_pavement(line, s, lot, roads), run.width_ft, terrain)
+    laned = run.whole is not run.first
+    read_, over, coarse = [], [], False
+    for line in (run.first, run.whole) if laned else (run.first,):
+        far = _from_pavement(line, s, lot, roads)
+        got = _ground_along(far, run.width_ft, terrain)
         if got is None:
             return None
         prof, rough = got
         rise, long = abs(prof[-1][1] - prof[0][1]), dg.length(prof)
         coarse |= rough
         read_.append((rise / long * 100.0, rise, long))
+        reach = _config()["cap_reach"].get(lot.layer_id, {})
+        for way in ((line,) if reach.get("from") == "lot_line" else (line, far)) if caps else ():
+            past = _over_caps(way, run.width_ft, caps, reach, terrain, ruled.run_m * FT_PER_M)
+            if past is None:
+                return None
+            over += [p for p in past if p not in over]
     steep = [r for r in read_ if r[0] > ruled.steep_over_pct and r[1] >= ruled.min_bank_ft]
     why = [f"over {ruled.steep_over_pct:g} percent on average with {ruled.min_bank_ft:g} ft or more of climb"] if steep else []
-    over = _over_caps(run, caps, terrain, ruled.run_m * FT_PER_M) if caps else []
-    if over is None:
-        return None
     held = bool(over) or (bool(steep) and (bool(caps) or switches()[0]))
-    return Climb(*max(steep or read_[:1]), tuple(why + over), held, coarse)
+    off = _config()["ground_error_ft"]
+    near = all(rise - off < ruled.min_bank_ft or (rise - off) / long * 100.0 <= ruled.steep_over_pct for _, rise, long in steep)
+    said = tuple(why + [text for text, _ in over])
+    return Climb(*(steep or read_)[0], said, held, coarse, read_[1][0] if laned else None, bool(said) and near and all(n for _, n in over))
 
 
-def _over_caps(run: Run, caps: dict[str, float], terrain: Any, run_ft: float) -> list[str] | None:
-    """The city's printed grades the run is over, as :func:`flats.score.screen.
-    _drive_grade` reads them. A drive no longer than :data:`LEAST_FT` owes none."""
-    if run.whole.length < LEAST_FT:
+def _over_caps(
+    line: LineString, width_ft: float, caps: dict[str, float], reach: dict[str, Any], terrain: Any, run_ft: float
+) -> list[tuple[str, bool]] | None:
+    """The city's printed grades ``line`` is over, as :func:`flats.score.screen.
+    _drive_grade` reads them, over the ground ``reach`` says they cover; and
+    whether the ground map's error could make each miss. A drive no longer
+    than :data:`LEAST_FT` owes none."""
+    if line.length < LEAST_FT:
         return []
-    got = _ground_along(_further(run.whole, side_drive.GRADE_RUN_FT), run.width_ft, terrain)
+    if (within := reach.get("within_ft")) is not None and line.length > within:
+        line = substring(line, 0, within)
+    got = _ground_along(_further(line, side_drive.GRADE_RUN_FT), width_ft, terrain)
     if got is None:
         return None
     prof, coarse = got
-    last = caps.get("driveway_end_run_ft")
-    asked = [("driveway_avg_grade_pct", "on average", dg.average(prof))]
+    long, last, top = dg.length(prof), caps.get("driveway_end_run_ft"), caps.get("driveway_max_grade_pct")
+    rising = reach.get("rising_pct", top)
+    asked = [(caps.get("driveway_avg_grade_pct"), "on average", dg.average(prof), long)]
     if coarse:  # a cell is longer than the stretches the others are read over
-        asked.append(("driveway_max_grade_pct", "on average", dg.average(prof)))
+        asked.append((rising if prof[-1][1] >= prof[0][1] else top, "on average", dg.average(prof), long))
     else:
-        asked.append(("driveway_max_grade_pct", "at its steepest", dg.steepest(prof, run_ft)))
-        asked.append(("driveway_end_grade_pct", "in its last stretch", None if last is None else dg.end_grade(prof, last)))
+        for up, cap, how in ((True, rising, "at its steepest"), (False, top, "at its steepest, falling from the street")):
+            asked.append((cap, how, dg.steepest(prof, run_ft, up), run_ft))
+        end = None if last is None else dg.end_grade(prof, last)
+        asked.append((caps.get("driveway_end_grade_pct"), "in its last stretch", end, last or long))
+    off = _config()["ground_error_ft"] * 100.0
     return [
-        f"{pct:.1f} percent {how}, past the {caps[k]:g} this city prints"
-        for k, how, pct in asked
-        if k in caps and pct is not None and pct > caps[k]
+        (f"{pct:.1f} percent {how}, past the {cap:g} this city prints", pct - off / over_ft <= cap)
+        for cap, how, pct, over_ft in asked
+        if cap is not None and pct is not None and pct > cap
     ]
 
 

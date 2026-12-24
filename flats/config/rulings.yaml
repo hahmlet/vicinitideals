@@ -12644,9 +12644,14 @@
     ground is over 15 percent on average AND rises or falls 4 ft or more (the
     slope and the bank of Steph's 2026-10-04 slope rulings), or is over a
     driveway grade that city prints, whatever the rise. The pavement's edge is
-    the curb or the paving width on record, else 12 ft past the lot line. A lane
-    beside the building carries the average on to the parking, unless something
-    of the way on the lot is ground too steep to pave. The drive drawn is read;
+    the curb or the paving width on record, else 12 ft past the lot line. Where
+    a lane runs beside the building it is read to where the lane starts, and on
+    to the parking as well: a flat lane does not average away the bank at the
+    street. The note gives both averages. A printed grade is read over the
+    ground that city's words cover (cap_reach in flats/config/climb.yaml):
+    Beaverton, Oregon City, Estacada and Sandy cap the drive past the lot line,
+    West Linn from the pavement where there is no sidewalk. A miss within the
+    ground map's own error is still YELLOW, and the note says so. The drive drawn is read;
     where none is, the gentlest one the plan allows, so no lot is held for a
     drive nobody would build. Never on the steepest foot alone. An alley is a
     street where it is the way in. Other plans are tried first; else YELLOW,

@@ -108,15 +108,74 @@ def _with_edges(lot, edges):
     return dataclasses.replace(lot, edges=edges)
 
 
-def test_a_lane_carries_the_climb_on_unless_the_way_is_too_steep_to_pave(green) -> None:
-    """Up 6 ft by the lane's start, then flat to the parking: 32 ft at 19
-    percent, 77 ft at 8."""
-    bank = Ground(lambda x, y: min(max(y, -12), 20) / 32 * 6 + 2)
-    assert not climb.read(green, green.lot, bank).why
-    lot = dataclasses.replace(green.lot, steep=shapely.box(0, 0, 100, 18))
-    got = climb.read(green, lot, bank)
+def test_a_flat_lane_does_not_average_the_bank_at_the_street_away(green) -> None:
+    """1S1E26AA  -01900: up 6 ft by the lane's start, then flat to the
+    parking: 32 ft at 19 percent, 77 ft at 8. Held, and the note says both."""
+    got = climb.read(green, green.lot, Ground(lambda x, y: min(max(y, -12), 20) / 32 * 6 + 2))
     assert got.held and got.length_ft == pytest.approx(32, abs=1) and got.rise_ft == pytest.approx(6, abs=0.2)
-    assert "19 percent" in got.said and "ft over 32 ft" in got.said
+    assert "average 19 percent" in got.said and "ft over 32 ft" in got.said
+    assert "8 percent on along the lane to the parking" in got.said
+
+
+def test_a_bank_met_along_the_lane_is_held_too(green) -> None:
+    got = climb.read(green, green.lot, Ground(lambda x, y: max(y - 20, 0) * 0.3))
+    assert got.held and got.length_ft > 60
+
+
+def _in(lot, city):
+    return dataclasses.replace(lot, layer_id=city)
+
+
+def test_a_printed_cap_covers_what_its_city_says(green) -> None:
+    """1S112BA01300: level on the lot, too steep between the pavement and it.
+    Beaverton's cap starts at the lot line; West Linn's may start at the
+    pavement, and so does a city's whose words are not read yet."""
+    s = _capped(green, driveway_max_grade_pct=12.0)
+    strip = Ground(lambda x, y: max(-y, 0) * 0.25)
+    for city, held in (("or/washington/beaverton", False), ("or/clackamas/west-linn", True), ("or/x/unread", True)):
+        assert climb.read(s, _in(green.lot, city), strip).held is held, city
+    # The strip is still asked our own 15 percent and 4 ft.
+    assert climb.read(s, _in(green.lot, "or/washington/beaverton"), Ground(lambda x, y: max(-y, 0) * 0.5)).held
+
+
+def test_beaverton_caps_a_climb_at_15_and_a_fall_at_12(green) -> None:
+    s, lot = _capped(green, driveway_max_grade_pct=12.0), _in(green.lot, "or/washington/beaverton")
+    assert not climb.read(s, lot, slope(14)).why
+    assert "falling from the street, past the 12" in climb.read(s, lot, slope(-14)).why[0]
+
+
+def test_estacada_caps_the_first_forty_feet_alone(green) -> None:
+    s, lot = _capped(green, driveway_max_grade_pct=14.0), _in(green.lot, "or/clackamas/estacada")
+    assert not climb.read(s, lot, Ground(lambda x, y: max(y - 42, 0) * 0.2)).why
+    assert climb.read(s, lot, Ground(lambda x, y: min(max(y, 0), 20) * 0.2)).held
+
+
+def test_a_miss_inside_the_maps_error_is_held_and_said(green) -> None:
+    s = _capped(green, driveway_max_grade_pct=12.0)
+    near, far = (climb.read(s, green.lot, slope(p)) for p in (12.5, 14.9))
+    assert near.held and "a survey may clear it" in near.said
+    assert far.held and "a survey may clear it" not in far.said
+
+
+def test_the_words_a_reach_rests_on_are_held() -> None:
+    from flats.provenance.store import STORE_ROOT
+
+    words = {
+        "or/washington/beaverton": "MAX 15%",
+        "or/clackamas/oregon-city": "within public right",
+        "or/clackamas/west-linn": "to the paved portion of the right-of-way",
+        "or/clackamas/estacada": "within forty (40) feet",
+        "or/clackamas/sandy": "measured from the right-of-way line",
+    }
+    reach = climb._config()["cap_reach"]
+    assert set(reach) == set(words)
+    for city, said in words.items():
+        path, at = reach[city]["quote"].split("#L")
+        first, _, last = at.replace("L", "").partition("-")
+        lines = (STORE_ROOT / path).read_text(encoding="utf-8").split("
+")
+        assert said in "
+".join(lines[int(first) - 1 : int(last or first)]), city
 
 
 def test_a_printed_cap_is_read_whatever_the_rise(green) -> None:
