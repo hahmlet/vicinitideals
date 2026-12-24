@@ -374,6 +374,7 @@ from flats.score.screen import (
     PARKING_FRONT_SHARE,
     BUILDING_SHARE,
     CLOSER_LOOK_COURT_END,
+    CLOSER_LOOK_COURT_MOUTH,
     CLOSER_LOOK_L_COURT_UNDRAWN,
     CLOSER_LOOK_DRIVE_TOUCH,
     CLOSER_LOOK_DRIVE_UNDRAWN,
@@ -9115,7 +9116,56 @@ def way_in_drawn(s: Screened, lot: QuadfitLot) -> Screened:
     plan = s.drawing
     if not plan or not plan.get("fits") or not _shown_green(s):
         return s
-    return drive_drawn(s, lot) or s
+    drawn = drive_drawn(s, lot)
+    # A drive to the court's end, where the car cannot use every stall off
+    # the one drawn, or off any narrower than the aisle where none is: drawn
+    # where it can (FOLLOWUPS 385).
+    if drawn is not None and not plan.get("lane") and not _mouth_open(drawn):
+        return side_drive.mouth_drawn(drawn) or drawn
+    return drawn or s
+
+
+def _mouth_open(s: Screened) -> bool:
+    """:func:`flats.ingest.side_drive.mouth_open` of the drive ``s`` shows:
+    past a drawn lane, only one that runs off the court's end."""
+    plan = s.drawing or {}
+    route = _route_held(plan)
+    if route and plan.get("lane") and not plan[STRIP_ROUTE_KEY].get(OFF_COURT):
+        return True
+    return side_drive.mouth_open(s, plan, route)
+
+
+#: The flag a court reached at its end carries where no drive found lets a car
+#: use every stall (FOLLOWUPS 385).
+COURT_MOUTH = "ACCESS-COURT-MOUTH"
+
+
+def court_mouth_checked(s: Screened) -> Screened:
+    """``s`` held out of GREEN where the car was not found to use every stall
+    of its court off the drive drawn to the court's end
+    (:mod:`flats.ingest.court_mouth`): the drive is narrower than the aisle,
+    the court no longer than its row, and no place along the aisle, widened as
+    the code and the yard allow, was found that a car can turn in from. Never
+    RED: another court or a drive the city lets run wider may answer it."""
+    if not _shown_green(s) or _mouth_open(s):
+        return s
+    flag = flag_plan.Flag(
+        COURT_MOUTH, flag_plan.LOT, CLOSER_LOOK_COURT_MOUTH,
+        source=(
+            "the drive is narrower than the parking aisle and the first stall stands at its mouth: at no place "
+            "it can meet the court was a car found to get in and out of every stall in four moves"
+        ),
+    )
+
+    def ask(x: Screening) -> Screening:
+        if not flag_plan.view_green(x):
+            return x
+        reasons = x.reasons if CLOSER_LOOK_COURT_MOUTH in x.reasons else (*x.reasons, CLOSER_LOOK_COURT_MOUTH)
+        flags = x.flags if any(f.code == flag.code for f in x.flags) else (*x.flags, flag)
+        triage = Triage.yellow if x.triage is Triage.green else x.triage
+        return dataclasses.replace(x, triage=triage, reasons=reasons, flags=flags)
+
+    return dataclasses.replace(s, screening=ask(s.screening), signed=ask(s.signed))
 
 
 def _drive_lines(s: Screened, lot: QuadfitLot) -> dict[str, Any]:
@@ -11441,7 +11491,7 @@ def _finished(
     ))
     # Last, on the plan the row shows: every step above may stand it elsewhere
     # (FOLLOWUPS 349). A step added later goes above this line.
-    return [stream_checked(s, lot) for s in final]
+    return [stream_checked(court_mouth_checked(s), lot) for s in final]
 
 
 def _spot_holds_clear(s: Screened, lot: QuadfitLot, *, policy: SlackPolicy, relief: ReliefPolicy) -> bool:
@@ -11483,7 +11533,7 @@ def _end_read(s: Screened, lot: QuadfitLot, roads: Any, *, policy: SlackPolicy, 
     s = plan_parking_checked(s, lot)
     s = lot_line_buffer.checked(s, lot)
     s = plan_clearances.entrance_walkway_checked(plan_clearances.alley_centreline_checked(s, lot), lot)
-    s = court_end_checked(drive_touch_checked(s))
+    s = court_mouth_checked(court_end_checked(drive_touch_checked(s)))
     s = drive_spot_checked(drive_street_checked(s, lot), lot)
     s = access_setback.checked(l_court_checked(s))
     return driveway_lot_line_checked(s, policy)
@@ -14064,7 +14114,7 @@ def _screen_lot_once(
         won = drive_touch_checked(won)
         # A court fed across a side yard whose drawn aisle meets no street
         # (or side alley) line along a drive's width (FOLLOWUPS 4(e)(iii)).
-        won = court_end_checked(won)
+        won = court_mouth_checked(court_end_checked(won))
         # Parking no drive reaches from any street line (drive-to-side-line),
         # or none the plan draws (FOLLOWUPS 355).
         won = drive_street_checked(won, lot)
