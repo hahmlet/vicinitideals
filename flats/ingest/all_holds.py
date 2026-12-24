@@ -52,6 +52,11 @@ The drive's own holds are among them (FOLLOWUPS 385): its clear-vision area, a
 lot line and a plan that shows no way in are read again of the drive a car can
 use the court from, after the search for each has run.
 
+The court is drawn as wide as the building's strip where the fit holds one
+rectangle. Where no spot clears it so, it is tried once more no wider than its
+own row and room to turn, behind one end of the building (:func:`narrow_court`,
+FOLLOWUPS 376).
+
 A question about the site beside them that nobody observed (:func:`site_asks`)
 is no bar to the search: it is read at its worst answer only on a plan nothing
 else holds (:func:`flats.ingest.quadfit._bounded`), so on a held one it still
@@ -93,10 +98,14 @@ from flats.designs.model import Design, Orientation
 from flats.fit.rectangle import only_orientation, orientation_held
 from flats.geom import busy_fronts, lot_line_buffer, others_way, plan_clearances
 from flats.geom.edges import EdgeClass
-from flats.ingest import court_spot, door_spot, drive_elsewhere, held_plan, passing_plan, place_read, turned
+from flats.ingest import (
+    busier_street, court_spot, door_spot, drive_elsewhere, held_plan, passing_plan, place_read, side_drive, turned,
+)
 from flats.ingest import foundation_cap as fc
 from flats.score import flags as flag_plan
 from flats.score.flags import Colour
+from flats.score.paper import alley_fed, court_across, side_yard_court_overlap_ft
+from flats.score.screen import _fix
 
 #: The row facts' key.
 KEY = "all_holds"
@@ -143,6 +152,10 @@ UNSEARCHED = frozenset(
 #: street the court opens on as first drawn (FOLLOWUPS 357); and a building in
 #: the clear-vision area at its drive's mouth, whose own search takes the first
 #: spot clear of that, though a lot line's buffer then holds it (FOLLOWUPS 373).
+#: The drive's spacing and its street's rank are among them since FOLLOWUPS 376:
+#: 9 of 100 such lots and 7 of 22 passed whole on a way their own search does not
+#: try. The other holds of :data:`SPOT_FLAGS` are not: alone, of the 11 to 100
+#: lots tried of each, 0 to 2 passed.
 ONE_HELD = UNSEARCHED | {
     court_spot.COURT_FLAG,
     "ENTRANCE-DRAWN",
@@ -152,6 +165,8 @@ ONE_HELD = UNSEARCHED | {
     "SIGHT-DRIVEWAY",
     "ACCESS-DRIVEWAY-LOT-LINE",
     drive_elsewhere.UNDRAWN_FLAG,
+    drive_elsewhere.DRIVE_FLAG,
+    busier_street.FLAG,
 }
 #: The holds a plan turned the other way round may be clear of
 #: (:func:`held_turned`): every reading of the spot, and those the building's
@@ -177,6 +192,9 @@ WAYS_MAX = 5
 #: read at most in one search (each read places the foundation on the ground).
 VERIFY_MAX = 20
 DOORS_MAX = 24
+#: How much narrower than its room a court must be to be stood behind one end
+#: of the building (:func:`narrow_court`), feet: a stall's width.
+NARROWER_FT = 9.0
 #: How much listing of every cell across the lot one lot may be asked for here,
 #: windows times street points (:attr:`flats.fit.searches.Searches.sought`).
 #: 1S3E20BD  -13100 (4.9 acres on 970 ft of street) asks some 5e8 a listing, 2 to
@@ -371,6 +389,32 @@ def end_clear(read: Any) -> bool:
     return not drive_elsewhere._colouring(read.signed) & SPOT_FLAGS
 
 
+def narrow_court(s: Any) -> Any | None:
+    """``s`` with its court drawn no wider than the code's own row and room to
+    turn (:func:`flats.score.paper.court_across`), or None where it is drawn no
+    wider already, or stands beside the building or along an alley.
+
+    The fit holds one rectangle, the building's strip and the ground behind it
+    as wide, so a court 36 ft wide is drawn 80 ft wide behind the building's
+    long side. Here it stands behind one end of the strip: against the lane's
+    outer edge where one runs beside the building, or at either end where a
+    street feeds it (:func:`flats.ingest.side_drive.side_fed`), its drive
+    proven there as ever."""
+    fit, facts = s.fit, s.lot.facts
+    if fit is None or fit.across_ft is None or fit.beside or fit.column or fit.court_across_ft is not None:
+        return None
+    if s.lot.edges is None or alley_fed(s.rules, facts.alley):
+        return None
+    court = court_across(s.design, s.rules, facts.alley, corner=facts.corner, fix=_fix(fit))
+    if not court.stalls or not (court.lane_ft > 0 or side_drive.side_fed(s)):
+        return None
+    if side_yard_court_overlap_ft(s.rules, court.width_ft, lane_ft=court.lane_ft, corner=facts.corner) > 0:
+        return None
+    if not 0.0 < court.width_ft <= fit.across_ft - NARROWER_FT:
+        return None
+    return dataclasses.replace(s, fit=dataclasses.replace(fit, court_across_ft=court.width_ft))
+
+
 def spot_checked(
     s: Any,
     lot: Any,
@@ -411,9 +455,9 @@ def spot_checked(
     if drive_elsewhere.stands(s, lot, by) and every(s, lot) and take(s):
         return s
 
-    def stood(keep: Callable[[Any, dict[str, Any]], bool], on: Any = fitter) -> Any | None:
+    def stood(keep: Callable[[Any, dict[str, Any]], bool], on: Any = fitter, plan: Any = s) -> Any | None:
         return stood_elsewhere(
-            s, lot, on, terrain, keep, rules=rules, policy=policy, relief=relief, step_deg=step_deg,
+            plan, lot, on, terrain, keep, rules=rules, policy=policy, relief=relief, step_deg=step_deg,
             roads=roads, side_fed=True, across=True, way_in=court_spot.alley_way_in(s), take=take,
             verify_max=VERIFY_MAX, swept_max=SWEPT_MAX,
         )
@@ -423,6 +467,10 @@ def spot_checked(
         other = drive_elsewhere.mirrored(s, fitter)
         if other is not None:
             moved = stood(lambda at, drawn: drive_elsewhere.clear_of_side(s, lot, drawn), other)
+    if moved is None and not spent(s.lot):
+        slim = narrow_court(s)
+        if slim is not None:
+            moved = stood(lambda at, drawn: True, plan=slim)
     return s if moved is None else dataclasses.replace(moved, door_moved=True)
 
 

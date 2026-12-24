@@ -26,9 +26,9 @@ shapely = pytest.importorskip("shapely")
 
 import yaml  # noqa: E402
 
-from flats.designs.model import Design  # noqa: E402
+from flats.designs.model import Design, Orientation  # noqa: E402
 from flats.fit.draw import draw  # noqa: E402
-from flats.fit.rectangle import Fitter  # noqa: E402
+from flats.fit.rectangle import Fit, Fitter  # noqa: E402
 from flats.ingest import quadfit  # noqa: E402
 from flats.ingest.quadfit import (  # noqa: E402
     L_COURT_UNDRAWN,
@@ -152,6 +152,30 @@ def test_a_court_against_the_lane_edge_fits_as_an_l(high: bool) -> None:
     court_mid = (got.court.bounds[0] + got.court.bounds[2]) / 2
     strip_mid = (STRIP + 1) / 2
     assert (lane_mid > strip_mid) == (court_mid > strip_mid)
+
+
+@pytest.mark.parametrize("high", [True, False], ids=["east", "west"])
+def test_a_side_streets_court_stands_flush_with_an_end_of_the_building(high: bool) -> None:
+    # No lane beside the building: the court, as wide as its row needs, stands
+    # behind one end of it, never past that end into the flank's own reserve
+    # (FOLLOWUPS 376; 1N1E10CD-18300).
+    wide, deep = D.footprint.width_ft, D.footprint.depth_ft
+    x0 = wide + 6 - (ACROSS.width_ft + 0.5) if high else 0.0
+    env = shapely.box(0, 0, wide + 6, deep + 1).union(shapely.box(x0, deep, x0 + ACROSS.width_ft + 0.5, 2 * deep + DEEP))
+    fit = Fit(
+        across_ft=wide + 4.0, angle_deg=0.0, orientation=Orientation.width_facing, court_across_ft=ACROSS.width_ft,
+        fits=True, width_ft=wide, depth_ft=deep, best_depth_ft=deep + DEEP, slack_ft=0.0,
+    )
+    kw = dict(
+        width_ft=wide, depth_ft=deep, lane_ft=0.0, court_depth_ft=DEEP, court_beyond_ft=DEEP, street=[(0, 0, wide, 0)],
+    )
+    assert draw(Fitter(env, angles=[0.0]), fit, **kw) is None  # nothing says what feeds it
+    got = draw(Fitter(env, angles=[0.0]), fit, side_drive=True, **kw)
+    assert got.fits and got.lane is None and got.court_shape == "L"
+    b, c = got.building.bounds, got.court.bounds
+    assert c[2] - c[0] == pytest.approx(ACROSS.width_ft, abs=0.5) and c[2] - c[0] >= ACROSS.width_ft
+    assert (c[2] if high else c[0]) == pytest.approx(b[2] if high else b[0], abs=0.5)
+    assert env.buffer(0.01).covers(got.building) and env.buffer(0.01).covers(got.court)
 
 
 def test_a_court_centred_on_the_strip_is_no_l() -> None:
