@@ -122,6 +122,22 @@ def test_a_bank_met_along_the_lane_is_held_too(green) -> None:
     assert got.held and got.length_ft > 60
 
 
+def test_a_way_in_no_drive_is_drawn_on_keeps_off_ground_too_steep_to_pave(green) -> None:
+    """1N1E33BB  -09300: 14.7 percent on average, over 24 ft of bank."""
+    lot = dataclasses.replace(green.lot, steep=shapely.box(0, 0, 100, 18))
+    got = climb.read(green, lot, slope(10))
+    assert got.held and "ground too steep to pave" in got.said and not got.near
+    assert not climb.read(green, green.lot, slope(10)).why
+
+
+def test_a_wide_flat_verge_does_not_average_a_bank_away(green, monkeypatch) -> None:
+    """1S124DB01600: the pavement's recorded edge is 32 ft out."""
+    curb = SimpleNamespace(near=lambda at, feet, lines: ([32.0], [1]))
+    monkeypatch.setattr(quadfit, "_street_beside", lambda *a: (None, [(16.0, -40.0)], curb))
+    got = climb.read(green, green.lot, Ground(lambda x, y: min(max(y + 12, 0), 32) / 32 * 5.5))
+    assert got.held and got.length_ft == pytest.approx(32, abs=1)
+
+
 def _in(lot, city):
     return dataclasses.replace(lot, layer_id=city)
 

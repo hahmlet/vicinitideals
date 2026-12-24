@@ -12676,7 +12676,8 @@
     the curb or the paving width on record, else 12 ft past the lot line. Where
     a lane runs beside the building it is read to where the lane starts, and on
     to the parking as well: a flat lane does not average away the bank at the
-    street. The note gives both averages. A printed grade is read over the
+    street. The note gives both averages. A way in that no drive is drawn on
+    must be clear of ground too steep to pave, as a drawn one must. A printed grade is read over the
     ground that city's words cover (cap_reach in flats/config/climb.yaml):
     Beaverton, Oregon City, Estacada and Sandy cap the drive past the lot line,
     West Linn from the pavement where there is no sidewalk. A miss within the

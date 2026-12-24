@@ -13,15 +13,18 @@ parking stood 8 ft above a street 15 ft away.
 * **Where it starts** (:func:`_from_pavement`): at the pavement's edge, for a
   car climbs the public strip too -- the drawn curb or recorded paving width
   (:mod:`flats.geom.curbs`), else ``pavement_out_ft`` past the lot line
-  (``flats/config/climb.yaml``). At the lot line itself off an alley or a
-  private road, paved to its edge.
+  (``flats/config/climb.yaml``). Where the recorded edge is farther out than
+  that it is read from there too, so a wide flat verge does not average a bank
+  away. At the lot line itself off an alley or a private road, paved to its edge.
 * **Too steep** (:func:`read`), along the drive's middle: over the slope
   ruling's 15 percent end to end **and** 4 ft or more of rise or fall
   (``steep_over_pct`` and ``min_bank_ft``, ``flats/config/slope.yaml``). Read to
   where a lane beside the building starts, and again on to the parking: a flat
   lane averages the bank at the street away (rel31 passed 23 percent as 9), so
   either holds, and the note gives the average to the parking for whoever would
-  settle it with a longer ramp. Or over a grade the city prints, whatever the
+  settle it with a longer ramp. Or a way in no drive is drawn on that crosses
+  ground nothing is paved on (:func:`flats.ingest.ground_barred.crosses`), the
+  drawn pieces' own test. Or over a grade the city prints, whatever the
   rise, over the ground that city's words cover (``cap_reach``): most leave the
   public strip out. A miss the ground map's own error could make still holds,
   and the note says so.
@@ -52,7 +55,7 @@ from flats.fit import drive_grade as dg
 from flats.fit.kept_plan import polygon
 from flats.fit.slope import FT_PER_M, load_rules
 from flats.geom.edges import EdgeClass
-from flats.ingest import drive_elsewhere, side_drive
+from flats.ingest import drive_elsewhere, ground_barred, side_drive
 from flats.score import flags as flag_plan
 from flats.score.screen import CLOSER_LOOK_STREET_CLIMB, STREET_CLIMB_NOTED, Screening, Triage
 
@@ -277,9 +280,9 @@ def _caps(rules: Any) -> dict[str, float]:
     return {k: float(v) for k, v in got.items() if isinstance(v, (int, float)) and not isinstance(v, bool)}
 
 
-def _from_pavement(line: LineString, s: Any, lot: Any, roads: Any) -> LineString:
+def _from_pavement(line: LineString, s: Any, lot: Any, roads: Any, *, near: bool = False) -> LineString:
     """``line`` begun at the edge of the pavement it comes off (module
-    docstring)."""
+    docstring); ``near``: no farther out than ``pavement_out_ft``."""
     from flats.ingest import quadfit as q
 
     (ax, ay), (bx, by) = line.coords[0], line.coords[1]
@@ -297,6 +300,7 @@ def _from_pavement(line: LineString, s: Any, lot: Any, roads: Any) -> LineString
         (fx, fy), out_ft = feet[0], float(out[0])
         gap = math.hypot(fx - ax, fy - ay)
         if math.isfinite(out_ft) and gap > 0:
+            out_ft = min(out_ft, switches()[1]) if near else out_ft
             if out_ft < NEAR_FT:
                 return line
             return LineString([(ax + (fx - ax) / gap * out_ft, ay + (fy - ay) / gap * out_ft), *line.coords])
@@ -320,29 +324,43 @@ def _asked(run: Run, s: Any, lot: Any, terrain: Any, roads: Any) -> Climb | None
     if run.first.length < LEAST_FT and run.whole is run.first:
         return Climb(0.0, 0.0, 0.0)
     laned = run.whole is not run.first
-    read_, over, coarse = [], [], False
+    read_, nearer, over, coarse = [], [], [], False
+    way_in = run.first.buffer(run.width_ft / 2, cap_style="flat")
+    if ground_barred.crosses(lot, way_in):
+        sqft = max(way_in.intersection(g).area for g in ground_barred.barred(lot).values())
+        over.append((f"the way in from the street crosses {sqft:,.0f} sq ft of ground too steep to pave", False))
     for line in (run.first, run.whole) if laned else (run.first,):
         far = _from_pavement(line, s, lot, roads)
         got = _ground_along(far, run.width_ft, terrain)
         if got is None:
             return None
         prof, rough = got
-        rise, long = abs(prof[-1][1] - prof[0][1]), dg.length(prof)
         coarse |= rough
-        read_.append((rise / long * 100.0, rise, long))
+        read_.append(_average(prof))
+        if (close := _from_pavement(line, s, lot, roads, near=True)).length < far.length - NEAR_FT:
+            closer = _ground_along(close, run.width_ft, terrain)
+            if closer is None:
+                return None
+            nearer.append(_average(closer[0]))
         reach = _config()["cap_reach"].get(lot.layer_id, {})
         for way in ((line,) if reach.get("from") == "lot_line" else (line, far)) if caps else ():
             past = _over_caps(way, run.width_ft, caps, reach, terrain, ruled.run_m * FT_PER_M)
             if past is None:
                 return None
             over += [p for p in past if p not in over]
-    steep = [r for r in read_ if r[0] > ruled.steep_over_pct and r[1] >= ruled.min_bank_ft]
+    steep = [r for r in (*read_, *nearer) if r[0] > ruled.steep_over_pct and r[1] >= ruled.min_bank_ft]
     why = [f"over {ruled.steep_over_pct:g} percent on average with {ruled.min_bank_ft:g} ft or more of climb"] if steep else []
     held = bool(over) or (bool(steep) and (bool(caps) or switches()[0]))
     off = _config()["ground_error_ft"]
     near = all(rise - off < ruled.min_bank_ft or (rise - off) / long * 100.0 <= ruled.steep_over_pct for _, rise, long in steep)
     said = tuple(why + [text for text, _ in over])
     return Climb(*(steep or read_)[0], said, held, coarse, read_[1][0] if laned else None, bool(said) and near and all(n for _, n in over))
+
+
+def _average(prof: Any) -> tuple[float, float, float]:
+    """A profile's grade end to end, percent, and its rise or fall and length."""
+    rise, long = abs(prof[-1][1] - prof[0][1]), dg.length(prof)
+    return rise / long * 100.0, rise, long
 
 
 def _over_caps(
