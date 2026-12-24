@@ -45,3 +45,25 @@ def test_west_linn_landscape_quote_is_the_printed_sentence(corpus: RuleSet) -> N
     lines = (STORE / path).read_text(encoding="utf-8").splitlines()
     said = " ".join(lines[int(first) - 1 : int(last or first)])
     assert "Residential uses (non-single-family). A minimum of 25 percent of the gross site area" in said
+
+
+# --- Estacada EMC 16.76.010 item 9, the curb around the parking (FOLLOWUPS 387) ---
+
+
+ESTACADA = "or/clackamas/estacada"
+
+
+def test_estacada_s_curb_stands_four_and_a_half_feet_off_every_line(corpus) -> None:  # noqa: F811
+    said = (STORE / "or/clackamas/estacada/16.76/16.76.010.txt").read_text(encoding="utf-8").splitlines()[21]
+    assert "Groups of more than four parking spaces" in said
+    assert "set back a minimum of four and one-half feet from the property line" in said
+    for zone in ("C-1", "C-2", "CMU", "R-2", "R-3", "NCR", "D"):
+        r = corpus.resolve(ESTACADA, zone, ("conditional_use",))
+        assert r.get("parking_min_per_unit") == 1.5, zone  # six spaces: more than four
+        assert r.get("parking_lot_line_buffer_ft") == 4.5, zone
+        assert r.get("parking_lot_line_buffer_lane") is False, zone
+        # Only without it is YELLOW, never RED: not bound.
+        assert r.get("parking_lot_line_buffer_binds") is None, zone
+        # The street lines: no zone's court stands nearer one than the curb may.
+        assert r.get("parking_street_setback_ft") >= 4.5, zone
+    assert corpus.resolve(ESTACADA, "C-1", ("conditional_use",)).get("parking_street_setback_ft") == 4.5

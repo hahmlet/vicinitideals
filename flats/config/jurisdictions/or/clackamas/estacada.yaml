@@ -1111,6 +1111,35 @@ defaults:
         when: [unit_lots]
         cite: Estacada EMC 16.76.010, commonwall dwellings 2 for each dwelling
         quote: "or/clackamas/estacada/16.76/16.76.010.txt#L69-L71"
+  # THE CURB AROUND THE PARKING (FOLLOWUPS 387, read whole 2026-12-23).
+  # 16.76.010 item 9: "Groups of more than four parking spaces shall be served
+  # by a driveway ... and shall be contained by a curb or bumper rail at least
+  # four inches high and set back a minimum of four and one-half feet from the
+  # property line" (L22). It reaches the pod: Estacada asks 1.5 spaces a home,
+  # so its fourplex parks SIX (eight on four townhouse lots), not four. The
+  # four spaces of (3) are for a converted house only, and the Downtown reliefs
+  # are not taken. No use is let off: items 7 and 14 except dwellings by name,
+  # item 9 does not. "The property line" is every lot line: the street lines
+  # are parking_street_setback_ft's (C-1 below; every other zone's front and
+  # street-side yards are 5 or 15 ft, more than this). Held, not bound, as
+  # Beaverton's same curb (rulings.yaml 2026-12-23-estacada-parking-curb):
+  # parking_lot_line_buffer_binds is left unset, so a plan that fits only
+  # without it is YELLOW (PARKING-STRIP-UNCONFIRMED), never RED. An alley line
+  # is held to it too, though item 9 lets the cars back into one (stricter).
+  parking_lot_line_buffer_ft:
+    value: 4.5
+    cite: "Estacada EMC 16.76.010 (9), groups of more than four parking spaces shall be contained by a curb or bumper rail set back a minimum of four and one-half feet from the property line"
+    url: https://estacada.municipalcodeonline.com/book/print?type=ordinances&name=Title_16_DEVELOPMENT
+    retrieved: '2026-10-07'
+    quote: "or/clackamas/estacada/16.76/16.76.010.txt#L22"
+  # The sentence sets back the curb around the parking spaces, not the drive
+  # that serves them (as Gladstone 17.48.040(2)(e) and Beaverton 210.21.N.4).
+  parking_lot_line_buffer_lane:
+    value: false
+    cite: "Estacada EMC 16.76.010 (9) names the group of parking spaces and its curb, not the driveway that serves it"
+    url: https://estacada.municipalcodeonline.com/book/print?type=ordinances&name=Title_16_DEVELOPMENT
+    retrieved: '2026-10-07'
+    quote: "or/clackamas/estacada/16.76/16.76.010.txt#L22"
   # THE STALL. 16.08.010: "not less than eighteen (18) feet by eight (8) feet,
   # exclusive of maneuvering and access area" (L318). The code prints no aisle
   # or driveway width for a dwelling court, so none is stated here.
@@ -2240,11 +2269,13 @@ zones:
       value: 0
       cite: Estacada EMC 16.28.040 (3), setbacks none required (the exceptions are side and rear only)
       quote: "or/clackamas/estacada/16.28/16.28.040.txt#L13-L17"
+    # C-1 has no yard, so the curb's own distance is the figure on every
+    # street line (FOLLOWUPS 387; 0 until 2026-12-23: 34E20AC01400 stood its
+    # court 1.1 ft off 6th Ave, 34E20AD00301 0.2 ft off Wade St).
     parking_street_setback_ft:
-      same_as: setback_front_ft
-      cite: Estacada EMC 16.28.040 (3), the front setback (none required)
-      url: https://estacada.municipalcodeonline.com/book/print?type=ordinances&name=Title_16_DEVELOPMENT
-      quote: "or/clackamas/estacada/16.28/16.28.040.txt#L13"
+      value: 4.5
+      cite: "Estacada EMC 16.76.010 (9), groups of more than four parking spaces shall be contained by a curb or bumper rail set back a minimum of four and one-half feet from the property line"
+      quote: "or/clackamas/estacada/16.76/16.76.010.txt#L22"
     setback_street_side_ft:
       value: 0
       cite: Estacada EMC 16.28.040 (3), setbacks none required; 16.08.010 makes every street side frontage, and no front figure is printed
