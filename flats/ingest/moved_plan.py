@@ -32,6 +32,7 @@ import dataclasses
 from collections.abc import Callable, Iterable, Sequence
 from typing import Any
 
+from flats.fit.searches import Searches
 from flats.ingest import held_plan
 
 FLATTER = "flatter-search"
@@ -68,9 +69,14 @@ def searched(
 
 
 def without(lot: Any, searches: frozenset[str]) -> Any:
-    """``lot``, in each of its readings, with ``searches`` off."""
-    second = lot.second and dataclasses.replace(lot.second, searches_off=lot.second.searches_off | searches)
-    return dataclasses.replace(lot, second=second, searches_off=lot.searches_off | searches)
+    """``lot``, in each of its readings, with ``searches`` off and nothing held
+    from the screen before (:class:`flats.fit.searches.Searches`): what a search
+    is allowed is counted there, so a lot read once already was cut short where
+    the same lot read alone finds its plan (1N2E19AA  -11200)."""
+    def off(one: Any) -> Any:
+        return dataclasses.replace(one, searches_off=one.searches_off | searches, searches=Searches())
+
+    return dataclasses.replace(off(lot), second=lot.second and off(lot.second))
 
 
 def logged(lot: Any, plans: Iterable[Any]) -> None:

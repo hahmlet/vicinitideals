@@ -103,6 +103,7 @@ def test_the_searches_are_off_in_both_readings_of_the_lot(green) -> None:  # noq
     assert got.searches_off == got.second.searches_off == EACH[2]
     assert not lot.searches_off and moved_plan.without(green.lot, EACH[2]).second is None
     assert moved_plan.without(got, EACH[0]).searches_off == EACH[0] | EACH[2]
+    assert len({id(x.searches) for x in (lot, got, got.second)}) == 3 and not got.searches.sought
 
 
 def test_a_search_marks_the_plan_it_draws_elsewhere_and_only_measures_when_off(green) -> None:  # noqa: F811
