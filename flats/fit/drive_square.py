@@ -41,6 +41,9 @@ JOIN_FT, JOIN_TURN_DEG = 0.6, 45.0
 GRAZE_FT = 0.3
 #: How near the parking the end of a drive that leaves it stands, feet.
 SEAM_FT = 0.3
+#: A lane run on starts this far off the drawn lane or nearer, feet (rounding
+#: and the strip it is swept along); a drive further off reaches no parking.
+GAP_FT = 1.0
 #: The least a drive drawn square runs square, both its edges, before its turn:
 #: a tire's length and more on the lot past the line. No code prints one.
 SQUARE_FT = 3.0
@@ -97,7 +100,9 @@ def mouth(run: Any, streets: Sequence[Line]) -> Mouth | None:
 def drive_deg(run: Any, parking: Any, building: Any) -> float | None:
     """The bearing the straight drive ``run`` leaves ``parking`` along: the one
     of ``building``'s two axes square to the edge they share. None where they
-    share none."""
+    share none: the drive reaches no parking, and nothing is read of it."""
+    if (gap := run.distance(parking)) > GAP_FT:
+        return None
     a, b = list(building.exterior.coords)[:2]
     axis, at = bearing_deg(*a, *b), building.centroid
 
@@ -110,7 +115,7 @@ def drive_deg(run: Any, parking: Any, building: Any) -> float | None:
         # The parking stands on the line: its last half foot is the drive.
         along, across = bounds(run)
         return axis if along < across else axis + 90.0
-    shared = shapely.union_all(out).boundary.intersection(parking.buffer(SEAM_FT))
+    shared = shapely.union_all(out).boundary.intersection(parking.buffer(gap + SEAM_FT))
     if shared.is_empty:
         return None
     along, across = bounds(shared)

@@ -4,6 +4,7 @@ where the code prints it (FOLLOWUPS 504, 505)."""
 from __future__ import annotations
 
 import dataclasses
+import math
 from pathlib import Path
 
 import pytest
@@ -81,6 +82,16 @@ def test_no_square_drive_where_there_is_no_room_to_turn() -> None:
     near = [affinity.translate(x, 0, -58) for x in (BUILDING, LANE.union(COURT))]
     run = shapely.box(100, 0, 112, 2.3)
     assert list(drive_square.squared(run, near[1], near[0], LAND, [(-50.0, 0.0, 250.0, 60.0)], 12.0)) == []
+
+
+def test_a_drive_a_rounding_off_its_lane_is_still_measured_and_one_further_off_is_not_read() -> None:
+    # 1S1E28CA  -02800: the lane run on starts 0.31 ft off the drawn lane.
+    b, parked, run = _stood(11.0)
+    deg = math.radians(11.0)
+    for off, reads in ((0.32, True), (5.0, False)):
+        away = run.difference(parked.buffer(off, join_style="mitre"))
+        got = drive_square.off_square_deg(away, parked, b, [STREET])
+        assert (got is not None) == reads and (not reads or got == pytest.approx(math.degrees(deg), abs=0.3))
 
 
 @pytest.mark.parametrize("cut", [1.0, 1.6, 4.0])
@@ -212,6 +223,14 @@ def test_a_slanted_drive_is_held_only_where_the_angle_is_printed(green) -> None:
     assert drive_angles.checked(near, near.lot) is near
 
 
+def test_a_drive_whose_angle_cannot_be_read_is_held(green, monkeypatch) -> None:
+    monkeypatch.setattr(drive_square, "off_square_deg", lambda *a: None)
+    got = drive_angles.checked(green, green.lot)
+    assert got.signed.triage is Triage.yellow and CLOSER_LOOK_DRIVE_ANGLE in got.signed.reasons
+    assert "cannot be read" in next(f.source for f in got.signed.flags if f.code == drive_angles.FLAG)
+    assert drive_angles.drawn_square(green, green.lot, lambda at: True) is green
+
+
 def test_a_slanted_drive_is_drawn_square_first(green, monkeypatch) -> None:
     s = _skewed(green, 20.0)
     monkeypatch.setattr(drive_bends, "_car_fits", lambda *a: True)
@@ -231,7 +250,7 @@ def test_another_spot_is_taken_only_with_a_straight_square_drive(green, monkeypa
     monkeypatch.setattr(drive_angles.drive_elsewhere, "worth_trying", lambda *a: True)
     monkeypatch.setattr(drive_angles.drive_elsewhere, "passes", lambda *a: True)
     assert drive_angles._may(s, s.lot, None) and not drive_angles._may(green, green.lot, None)
-    assert drive_angles._passes(green, s, s.lot, None) and not drive_angles._passes(s, s, s.lot, None)
+    assert drive_angles._passes(green, s, green.lot, None) and not drive_angles._passes(s, s, s.lot, None)
     asks = drive_angles.needs_square(lambda s, lot: False)
     assert asks(s, s.lot) and not asks(green, green.lot)
 

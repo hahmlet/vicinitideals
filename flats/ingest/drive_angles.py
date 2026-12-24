@@ -64,6 +64,9 @@ CARS_MAX = 4
 CARS_END_MAX = 2
 #: The most places a drive not drawn is tried from.
 RUNS_MAX = 12
+#: How far off square a drive whose angle cannot be read is taken to be: past
+#: any allowance, never square.
+UNREAD_DEG = float("inf")
 
 
 @functools.lru_cache(maxsize=1)
@@ -87,7 +90,8 @@ def _parking(plan: Mapping[str, Any]) -> Any | None:
 def runs(s: Any, lot: Any) -> tuple[tuple[Any, float], ...]:
     """Each straight drive ``s``'s plan could mean and how far off square it
     meets its street, the squarest first: the one drawn, else the lane run on,
-    else each place along the court's end. Empty where none is straight."""
+    else each place along the court's end (:data:`UNREAD_DEG` where its angle
+    cannot be read). Empty where none is straight."""
     from flats.ingest import quadfit as q
 
     plan = s.drawing or {}
@@ -96,13 +100,14 @@ def runs(s: Any, lot: Any) -> tuple[tuple[Any, float], ...]:
         return ()
     streets = q._drive_lines(s, lot)["streets"]
     out = [(run, drive_square.off_square_deg(run, parked, building, streets)) for run in q._run_out(s, plan, route=False)]
-    return tuple(sorted(((run, off) for run, off in out if off is not None), key=lambda r: r[1]))
+    return tuple(sorted(((run, UNREAD_DEG if off is None else off) for run, off in out), key=lambda r: r[1]))
 
 
 def slant_deg(s: Any, lot: Any) -> float | None:
     """How far off square ``s``'s drive meets its street, where that is more
     than its place takes as square: of the places a drive not drawn could
-    stand, the squarest. None where it is square, or not this module's."""
+    stand, the squarest; :data:`UNREAD_DEG` where none can be read. None where
+    it is square, or not this module's."""
     from flats.ingest import quadfit as q
 
     asked = _asked(s, lot)
@@ -230,12 +235,13 @@ def checked(s: Any, lot: Any) -> Any:
     if not drive_bends._green(s) or (off := slant_deg(s, here)) is None:
         return s
     within, source = places()[str(here.layer_id)]
+    how = "at an angle that cannot be read" if off == UNREAD_DEG else f"{off:.0f} degrees off square"
     flag = flag_plan.Flag(
         FLAG,
         flag_plan.LOT,
         CLOSER_LOOK_DRIVE_ANGLE,
         source=(
-            f"the drawn drive meets its street {off:.0f} degrees off square, past the {within:g} taken as square "
+            f"the drawn drive meets its street {how}, past the {within:g} taken as square "
             f"({source}), and no square one was found for this plan or another ({RULING})"
         ),
     )
