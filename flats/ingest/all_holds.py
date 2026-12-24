@@ -52,6 +52,11 @@ The drive's own holds are among them (FOLLOWUPS 385): its clear-vision area, a
 lot line and a plan that shows no way in are read again of the drive a car can
 use the court from, after the search for each has run.
 
+The court is drawn as wide as the building's strip where the fit holds one
+rectangle. Where no spot clears it so, it is tried once more no wider than its
+own row and room to turn, behind one end of the building (:func:`narrow_court`,
+FOLLOWUPS 376).
+
 A question about the site beside them that nobody observed (:func:`site_asks`)
 is no bar to the search: it is read at its worst answer only on a plan nothing
 else holds (:func:`flats.ingest.quadfit._bounded`), so on a held one it still
@@ -81,7 +86,7 @@ from typing import Any
 
 from flats.geom import lot_line_buffer, others_way, plan_clearances
 from flats.geom.edges import EdgeClass
-from flats.ingest import court_spot, door_spot, drive_elsewhere, passing_plan, side_drive, turned
+from flats.ingest import busier_street, court_spot, door_spot, drive_elsewhere, passing_plan, side_drive, turned
 from flats.ingest import foundation_cap as fc
 from flats.score import flags as flag_plan
 from flats.score.flags import Colour
@@ -129,7 +134,11 @@ UNSEARCHED = frozenset(
 #: street the court opens on as first drawn (FOLLOWUPS 357); and a building in
 #: the clear-vision area at its drive's mouth, whose own search takes the first
 #: spot clear of that, though a lot line's buffer then holds it (FOLLOWUPS 373).
-ONE_HELD = SPOT_FLAGS | {
+#: The drive's spacing and its street's rank are among them since FOLLOWUPS 376:
+#: 9 of 100 such lots and 7 of 22 passed whole on a way their own search does not
+#: try. The other holds of :data:`SPOT_FLAGS` are not: alone, of the 11 to 100
+#: lots tried of each, 0 to 2 passed.
+ONE_HELD = UNSEARCHED | {
     court_spot.COURT_FLAG,
     "ENTRANCE-DRAWN",
     "MEASURE-DRIVE-SETBACK-STREET",
@@ -138,6 +147,8 @@ ONE_HELD = SPOT_FLAGS | {
     "SIGHT-DRIVEWAY",
     "ACCESS-DRIVEWAY-LOT-LINE",
     drive_elsewhere.UNDRAWN_FLAG,
+    drive_elsewhere.DRIVE_FLAG,
+    busier_street.FLAG,
 }
 #: The checks of the lot and the fit themselves, which no spot answers.
 NO_SPOT = ("fit_ft", "min_")
