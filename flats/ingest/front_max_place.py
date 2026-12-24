@@ -194,8 +194,11 @@ def _within(
     x0: np.ndarray, y0: np.ndarray, wide: float, high: float, segs: np.ndarray, share: float, line: float
 ) -> np.ndarray:
     """Which boxes stand within ``line`` of the street ``segs``: the nearest
-    point, plus ``share`` of the way along the wall facing it, as
-    :func:`flats.ingest.quadfit.front_max_streets` measures them."""
+    point, plus ``share`` of the way along the wall whose middle is nearest
+    it. On a turned box that can be the short end, where
+    :func:`flats.ingest.quadfit.front_max_streets` reads the longer wall that
+    faces the street: a place is counted here that the screen would not pass,
+    so the lot is held and never failed on it."""
     along = np.linspace(0.0, 1.0, WALL_POINTS)
     near = np.full(x0.shape, np.inf)
     mids, fars = [], []

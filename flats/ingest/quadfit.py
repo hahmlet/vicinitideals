@@ -15564,22 +15564,52 @@ FRONT_MAX_PLACES = 40
 FRONT_MAX_PLACED_ACRES = 2.0
 
 
+#: A wall is street-facing at this angle or less from the street lot line
+#: (PCC 33.910, "Street-facing Facade": "at an angle of 45 degrees or less from a
+#: street lot line").
+FACING_WALL_DEG = 45.0
+#: Within this of :data:`FACING_WALL_DEG` a drawn angle cannot say which of two
+#: square walls faces the street, and the one that stands farther back is read.
+FACING_WALL_TIE_DEG = 0.5
+
+
 def _facade_far(building: Any, lines: Any) -> float:
     """How far from ``lines`` the far end of the building's wall facing
-    them stands: the wall whose middle is nearest them, at its farther
-    corner. A wall square to the street stands at one distance."""
+    them stands: of the walls at :data:`FACING_WALL_DEG` or less from the
+    line they are nearest, the one whose middle is nearest it, at its farther
+    corner. A wall square to the street stands at one distance.
+
+    Nearness alone picked the wrong wall on a turned building: past about 17
+    degrees the middle of the pod's 25 ft end is nearer the street than the
+    middle of its 80 ft front, and the end's short reach passed a front half
+    of which stood far past the maximum (Portland 1S2E17BA  -06200, FOLLOWUPS
+    371). Where no wall faces its line so (a street that curves round the
+    building), the nearest wall is read."""
     from shapely.geometry import Point
 
     pts = list(building.exterior.coords)[:-1]
-    best: tuple[float, float] | None = None
+    middle = building.centroid
+    parts = list(getattr(lines, "geoms", [lines]))
+    walls: list[tuple[float, float, float]] = []
+    facing: list[tuple[float, float, float]] = []
     for i, a in enumerate(pts):
         c = pts[(i + 1) % len(pts)]
-        mid = Point((a[0] + c[0]) / 2, (a[1] + c[1]) / 2).distance(lines)
-        far = max(Point(a).distance(lines), Point(c).distance(lines))
-        if best is None or mid < best[0]:
-            best = (mid, far)
-    return 0.0 if best is None else best[1]
-
+        mid = Point((a[0] + c[0]) / 2, (a[1] + c[1]) / 2)
+        line = min(parts, key=mid.distance)
+        (x1, y1), (x2, y2) = line.coords[0], line.coords[-1]
+        off = bearing_delta(
+            math.degrees(math.atan2(c[1] - a[1], c[0] - a[0])), math.degrees(math.atan2(y2 - y1, x2 - x1))
+        )
+        wall = (mid.distance(lines), max(Point(a).distance(lines), Point(c).distance(lines)), off)
+        walls.append(wall)
+        # The wall behind is square to the same line, and looks away from it.
+        if off <= FACING_WALL_DEG + FACING_WALL_TIE_DEG and mid.distance(line) <= middle.distance(line):
+            facing.append(wall)
+    if not walls:
+        return 0.0
+    near = min(facing or walls)
+    tied = [w[1] for w in facing if abs(w[2] - FACING_WALL_DEG) <= FACING_WALL_TIE_DEG]
+    return max([near[1], *tied])
 
 def front_max_streets(
     s: Screened,

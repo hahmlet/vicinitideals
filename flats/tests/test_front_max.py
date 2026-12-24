@@ -271,6 +271,46 @@ def test_a_wall_turned_from_the_street_is_measured_at_its_far_end() -> None:
     assert far > near + 15
 
 
+def _pod(deg: float, corner_y: float = 1.0):
+    """The pod with its 80 ft wall turned ``deg`` from a street along y = 0."""
+    from shapely import affinity
+
+    p = affinity.rotate(box(0, 0, 80, 25), deg, origin=(0, 0))
+    return affinity.translate(p, 200.0 - p.centroid.x, corner_y - p.bounds[1])
+
+
+WIDE = _edges([(0, 0, 400, 0, F), (400, 0, 400, 400, S), (400, 400, 0, 400, R), (0, 400, 0, 0, S)], [0.0])
+
+
+@pytest.mark.parametrize(
+    ("deg", "far"),
+    [
+        (0.0, 1.0),
+        (30.0, 1.0 + 80 * 0.5),  # the end's middle is nearer, the front faces the street
+        (39.0, 1.0 + 80 * 0.6293),
+        (44.9, 1.0 + 80 * 0.7059),
+        (45.3, 1.0 + 80 * 0.7108),  # too near 45 to tell: the wall that stands farther back
+        (60.0, 1.0 + 25 * 0.5),  # past 45 the end is the wall that faces it
+        (90.0, 1.0),
+    ],
+)
+def test_the_wall_measured_is_the_one_that_faces_the_street(deg: float, far: float) -> None:
+    ((_, near, got, _),) = front_max_streets(_drawn(_pod(deg), WIDE))
+    assert near == pytest.approx(1.0, abs=0.02)
+    assert got == pytest.approx(far, abs=0.05)
+
+
+def test_half_a_turned_front_past_the_maximum_is_not_within_it() -> None:
+    """Portland 1S2E17BA  -06200: read off its 25 ft end, 10 ft; its 80 ft
+    front, half of which must meet the maximum, 26 ft (33.130.215.C.1)."""
+    measured = front_max_streets(_drawn(_pod(39.0, 0.3), WIDE))
+    got = run(
+        facts(front_max_streets=measured, front_max_tried=True),
+        rules(setback_front_max_facade_pct=50, **{**MAX, "setback_front_max_ft": 10}),
+    )
+    assert check(got, FRONT_MAX).verdict.value != "green"
+
+
 def test_a_dedicated_strip_moves_the_line_measured_from() -> None:
     s = _drawn(box(10, 30, 66, 66), INTERIOR, dedication=10.0)
     # quadfit's own envelope gave no strip up: the lot's line.
