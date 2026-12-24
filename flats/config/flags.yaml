@@ -897,6 +897,21 @@ types:
     approved_by: null
     approved_on: null
     raised_from: [FACT_UNOBSERVED]
+  FIRE-WIDENED-STREET:
+    description: "Street not widened yet: the city or county takes a strip off the front of this lot to widen the street, so the building stands farther back, and the fire hose reaches all round it only with the fire truck on the widened street. From today's street it is too short. The lot is held until the fire marshal or the city says the truck can stand that much nearer (coordinator call 2026-12-23, not a Steph ruling)"
+    kind: categorical
+    risk: possible
+    severity: 5
+    absorbs: null
+    resolution: external_inquiry
+    scope: per_lot
+    key: [lot, design]
+    path: "Ask the city whether the street in front of this lot is widened with the project, and the fire marshal whether the hose may be measured from the new curb (FOLLOWUPS 380)"
+    priority: later
+    status: pending
+    approved_by: null
+    approved_on: null
+    raised_from: [FACT_UNOBSERVED]
   FIRE-WIDE-ROAD:
     description: "Wide road: the fire hose reaches the building with the fire engine stood on a wide main road beside the lot -- an arterial or a state highway whose centre line runs more than 50 ft from the lot line (up to 150 ft, with nothing private, no freeway, ramp or railroad between) -- the hose started 10 ft out from that road's near curb, or at its middle where no curb or width is measured. An engine standing there counts (Steph 2026-11-19: \"wide main road, I'm good with green\"; of a state highway: \"The fire chief makes the call, but I'd say it's green\"). Marks the answers that rest on those rulings; the bounds are the hose route and the 150 ft"
     kind: parametric
@@ -5421,6 +5436,53 @@ types:
     approved_by: null
     approved_on: null
     raised_from: [MAY_BE_COMMON_LAND]
+  # FOLLOWUPS 397: raised by flats.ingest.owner_holds at assign, on a lot that is not RED.
+  LOT-OUTLINE-OWNER-DISAGREE:
+    description: "A map draws a school or park over the lot, but the region's tax lot layer shows a private owner paying tax on it: one of the two is wrong"
+    kind: categorical
+    risk: possible
+    severity: 8
+    absorbs: null
+    resolution: per_lot_review
+    scope: per_lot
+    key: [lot]
+    path: "A person reads the aerial and the owner of record: a lot the school or park uses goes back to RED, a home or bare lot beside it is screened as usual (flats/config/owner_records.yaml; rulings.yaml 2026-12-23-owner-of-record-before-red)"
+    priority: later
+    status: pending
+    approved_by: null
+    approved_on: null
+    raised_from: [OUTLINE_OWNER_DISAGREE]
+  LOT-OWNER-NOT-PRIVATE:
+    description: "The region's tax lot layer shows a homeowners' association or a public body owns the lot, and our copy of the county roll did not say so: it may be common or public land, which nobody sells"
+    kind: categorical
+    risk: possible
+    severity: 8
+    absorbs: null
+    resolution: per_lot_review
+    scope: per_lot
+    key: [lot]
+    path: "A person reads the owner of record: common or public land is named RED (flats/config/roll_red.yaml), a lot its owner has for sale is screened as usual (rulings.yaml 2026-12-23-owner-of-record-before-red)"
+    priority: later
+    status: pending
+    approved_by: null
+    approved_on: null
+    raised_from: [OWNER_NOT_PRIVATE]
+  # FOLLOWUPS 503: raised by flats.ingest.reader_holds at assign, on a lot that is not RED.
+  READER-HOLD:
+    description: "A person read the plan before release and found a fault the screen missed, or a question it could not settle; the flag's own words say which"
+    kind: categorical
+    risk: possible
+    severity: 8
+    absorbs: null
+    resolution: per_lot_review
+    scope: per_lot
+    key: [lot]
+    path: "The item named in the flag fixes the fault or answers the question, and the lot comes off the list (flats/config/reader_holds.yaml)"
+    priority: later
+    status: pending
+    approved_by: null
+    approved_on: null
+    raised_from: [READER_HOLD]
   LOT-NOT-MEASURED:
     description: "The lot passed every gate but the measuring pipeline dropped it before a fit"
     kind: categorical

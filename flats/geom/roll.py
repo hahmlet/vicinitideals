@@ -290,7 +290,7 @@ def real_address(row: Mapping[str, Any]) -> bool:
     return bool(addr) and addr.lower() != "nan" and not _NO_ADDRESS.search(addr)
 
 
-def _code(row: Mapping[str, Any]) -> str:
+def property_code(row: Mapping[str, Any]) -> str:
     code = row.get("PROP_CODE")
     return "" if code is None or str(code).lower() == "nan" else str(code).strip()
 
@@ -364,7 +364,7 @@ def _public_owner(row: Mapping[str, Any], tier: Tier, groups: frozenset[str], un
     :func:`improved`, whose ``unmapped`` this is), or a public school body
     owns in a campus zone (:func:`_campus`), or None."""
     county = str(row.get("county") or "")
-    code = _code(row)
+    code = property_code(row)
     tlid = str(row.get("tlid") or row.get("TLID") or "").rstrip()
     group = tier.owners.get(tlid) if county in tier.counties else None
     if group not in groups:
@@ -427,7 +427,7 @@ def unsold_hold(
     county = str(row.get("county") or "")
     if (county, str(row.get("tlid") or row.get("TLID") or "").rstrip()) in rules.hold_settled:
         return None
-    code = _code(row)
+    code = property_code(row)
     if code.isdigit() and rules.hold_central.match(code.zfill(3)):
         return f"{county} roll, value $0, class {code.zfill(3)}: valued by the state, not the county, as a utility's or a railroad's land is"
     if real_address(row) and not _new_block(row, rules.tier("no_address"), built):
@@ -455,7 +455,7 @@ def read(
     body's campus land (:func:`_campus`).
     """
     county = str(row.get("county") or "")
-    code = _code(row)
+    code = property_code(row)
     tlid = str(row.get("tlid") or row.get("TLID") or "").rstrip()
     zero = zero_value(row)
 
@@ -531,7 +531,7 @@ def no_existing_dwelling(row: Mapping[str, Any]) -> bool | None:
     if bldg is None:
         return None
     landuse = str(row.get("LANDUSE") or "").strip().upper()
-    code = _code(row)
+    code = property_code(row)
     classed = len(code) == 3 and code.isdigit()
     vacant = landuse == "VAC" or (classed and code[1:] == "00")
     residential = landuse in RESIDENTIAL_LANDUSE or (classed and code[0] in "17" and code[1:] != "00")
