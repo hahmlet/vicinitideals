@@ -124,7 +124,9 @@ UNSEARCHED = frozenset(
 )
 #: Those searched here though the only hold: the above, and those whose own
 #: search leaves the building's way round, the street named the front and the
-#: street the court opens on as first drawn (FOLLOWUPS 357).
+#: street the court opens on as first drawn (FOLLOWUPS 357); and a building in
+#: the clear-vision area at its drive's mouth, whose own search takes the first
+#: spot clear of that, though a lot line's buffer then holds it (FOLLOWUPS 373).
 ONE_HELD = UNSEARCHED | {
     court_spot.COURT_FLAG,
     "ENTRANCE-DRAWN",
