@@ -298,11 +298,11 @@ def narrow_court(s: Any) -> Any | None:
     court = q.court_across(s.design, s.rules, facts.alley, corner=facts.corner, fix=q._fix(fit))
     if not court.stalls or not (court.lane_ft > 0 or side_drive.side_fed(s)):
         return None
-    over = side_yard_court_overlap_ft(s.rules, court.width_ft, lane_ft=court.lane_ft, corner=facts.corner)
-    wide = court.width_ft - over
-    if not 0.0 < wide <= fit.across_ft - NARROWER_FT:
+    if side_yard_court_overlap_ft(s.rules, court.width_ft, lane_ft=court.lane_ft, corner=facts.corner) > 0:
         return None
-    return dataclasses.replace(s, fit=dataclasses.replace(fit, court_across_ft=wide))
+    if not 0.0 < court.width_ft <= fit.across_ft - NARROWER_FT:
+        return None
+    return dataclasses.replace(s, fit=dataclasses.replace(fit, court_across_ft=court.width_ft))
 
 
 def spot_checked(

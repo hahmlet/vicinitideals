@@ -20009,6 +20009,7 @@ def drawing_for(
         stretch=stretch,
         flank_gap_ft=s.design.flank_reserve_ft,
         stair_lot=stair_lot_of(s),
+        side_drive=s.fit.court_across_ft is not None and side_drive.side_fed(s),
         across_sweep=across_sweep,
         **_column_draw(s.design, s.rules, alley, s.fit, s.lot),
     )
