@@ -4,36 +4,36 @@ Uses that are accessory to a primary use are allowed if they comply with specifi
 
 Table 130-1
 Commercial/Mixed Use Zone Primary Uses
-Use Categories                                       CR            CM1            CM2             CM3             CE                 CX
+Use Categories                                         CR             CM1             CM2             CM3               CE                  CX
 Residential Categories
-Household Living                                     Y             Y              Y               Y               Y                  Y
-Group Living                                         Y             Y              Y               Y               Y                  Y
+Household Living                                       Y              Y               Y               Y                 Y                   Y
+Group Living                                           Y              Y               Y               Y                 Y                   Y
 Commercial Categories
-Retail Sales And Service                             L [1]         L [1]          Y               Y               Y                  Y
-Office                                               L [1]         L [1]          Y               Y               Y                  Y
-Quick Vehicle Servicing                              N             L [1]          L [1]           L [1]           Y                  N
-Vehicle Repair                                       N             N              Y               Y               Y                  L [4]
-Commercial Parking                                   N             N              L [8]           L [8]           Y                  CU [8]
-Self-Service Storage                                 N             N              N               L [3]           L [3]              L [3]
-Commercial Outdoor Recreation                        N             N              Y               Y               Y                  Y
-Major Event Entertainment                            N             N              CU              CU              CU                 Y
+Retail Sales And Service                               L [1]          L [1]           Y               Y                 Y                   Y
+Office                                                 L [1]          L [1]           Y               Y                 Y                   Y
+Quick Vehicle Servicing                                N              L [1]           L [1]           L [1]             Y                   N
+Vehicle Repair                                         N              N               Y               Y                 Y                   L [4]
+Commercial Parking                                     N              N               L [8]           L [8]             Y                   CU [8]
+Self-Service Storage                                   N              N               N               L [3]             L [3]               L [3]
+Commercial Outdoor Recreation                          N              N               Y               Y                 Y                   Y
+Major Event Entertainment                              N              N               CU              CU                CU                  Y
 Industrial Categories
-Manufacturing and Production                         N             L/CU [2,4]     L/CU [2,4]      L/CU [2,4]      L/CU [2,4]         L/CU [2,4]
-Warehouse and Freight Movement                       N             N              N               L [2,4]         L [2,4]            N
-Wholesale Sales                                      N             N              L [2,4]         L [2,4]         L [2,4]            L [2,4]
-Industrial Service                                   N             N              CU [2,4]        CU [2,4]        CU [2,4]           CU [2,4]
-Bulk Fossil Fuel Terminal                            N             N              N               N               N                  N
-Railroad Yards                                       N             N              N               N               N                  N
-Waste-Related                                        N             N              N               N               N                  N
+Manufacturing and Production                           N              L/CU [2,4]      L/CU [2,4]      L/CU [2,4]        L/CU [2,4]          L/CU [2,4]
+Warehouse and Freight Movement                         N              N               N               L [2,4]           L [2,4]             N
+Wholesale Sales                                        N              N               L [2,4]         L [2,4]           L [2,4]             L [2,4]
+Industrial Service                                     N              N               CU [2,4]        CU [2,4]          CU [2,4]            CU [2,4]
+Bulk Fuel Terminal                                     N              N               N               N                 N                   N
+Railroad Yards                                         N              N               N               N                 N                   N
+Waste-Related                                          N              N               N               N                 N                   N
 Institutional Categories
-Basic Utilities                                      Y/CU [7]      Y/CU [7]       Y/CU [7]        Y/CU [7]        Y/CU [7]           Y/CU [7]
-Community Service                                    L/CU [5]      L/CU [5]       L/CU [5]        L/CU [5]        L/CU [5]           L/CU [5]
-Parks and Open Areas                                 Y             Y              Y               Y               Y                  Y
-Schools                                              Y             Y              Y               Y               Y                  Y
-Colleges                                             N             Y              Y               Y               Y                  Y
-Medical Centers                                      N             Y              Y               Y               Y                  Y
-Religious Institutions                               Y             Y              Y               Y               Y                  Y
-Daycare                                              Y             Y              Y               Y               Y                  Y
+Basic Utilities                                        Y/CU [7]       Y/CU [7]        Y/CU [7]        Y/CU [7]          Y/CU [7]            Y/CU [7]
+Community Service                                      L/CU [5]       L/CU [5]        L/CU [5]        L/CU [5]          L/CU [5]            L/CU [5]
+Parks and Open Areas                                   Y              Y               Y               Y                 Y                   Y
+Schools                                                Y              Y               Y               Y                 Y                   Y
+Colleges                                               N              Y               Y               Y                 Y                   Y
+Medical Centers                                        N              Y               Y               Y                 Y                   Y
+Religious Institutions                                 Y              Y               Y               Y                 Y                   Y
+Daycare                                                Y              Y               Y               Y                 Y                   Y
 
 
 Table 130-1

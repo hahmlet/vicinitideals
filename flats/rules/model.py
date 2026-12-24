@@ -3143,7 +3143,10 @@ class CodeDocument(BaseModel):
     #: is for the PDFs where layout mode fuses words together
     #: ("areasintheCity..."), which blinds every subject phrase; declared by
     #: whoever measured the document, like everything else in this block.
-    extraction: str = Field(default="layout", pattern="^(layout|plain)$")
+    #: ``layout-scaled`` is layout for a PDF whose pages set the font at size 1
+    #: and scale it in the text matrix (Acrobat-edited pages do): plain layout
+    #: counts every gap many times over and splits words (see ``pdf_hold``).
+    extraction: str = Field(default="layout", pattern="^(layout|layout-scaled|plain)$")
     #: True where this document's text layer is letter-spaced — kerning pairs
     #: come out as spaces, so "10,000 square feet" arrives as "1 0 , 000 squ
     #: are f eet" and no reader can key on it. Declared, never guessed: the
@@ -3377,7 +3380,7 @@ class Layer(BaseModel):
 
         Directory names carry a Census GEOID prefix so two Springfields can sit
         side by side; the store drops it, because a quote is a thing a person
-        reads in a review queue and ``or/multnomah/portland/33.110.txt#L445``
+        reads in a review queue and ``or/multnomah/portland/33.110.txt#L441``
         is legible in a way the GEOID form is not.
         """
         return "/".join(part.split("-", 1)[-1] if _GEOID.match(part) else part

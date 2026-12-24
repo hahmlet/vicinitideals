@@ -335,6 +335,11 @@ COURT_BETWEEN_TOL_FT = 1.0
 COURT_BUILDING_LINE_SLIVER_FT = 3.0
 
 
+#: How far inside an answer :func:`_surely_behind` keeps, feet: far more than
+#: its arithmetic and the full reading's can differ by.
+_SURELY_FT = 1e-3
+
+
 def court_between(
     building: BaseGeometry,
     court: BaseGeometry,
@@ -380,6 +385,8 @@ def court_between(
         if length <= tol:
             continue
         turn = -math.degrees(math.atan2(y2 - y1, x2 - x1))
+        if _surely_behind(building, court, (x1, y1), length, turn, tol, building_line):
+            continue
 
         def framed(shape: BaseGeometry) -> BaseGeometry:
             return affinity.rotate(
@@ -406,6 +413,40 @@ def court_between(
         if cw.bounds[1] < bw.bounds[1] - past:
             return True
     return False
+
+
+def _surely_behind(
+    building: BaseGeometry, court: BaseGeometry, start: tuple[float, float], length: float, turn: float,
+    tol: float, building_line: bool,
+) -> bool:
+    """Whether one line of :func:`court_between`, ``length`` from ``start``
+    along the frame turned ``turn``, is passed over on the two shapes' extents
+    in that frame alone: they face no stretch of it together, or no part of the
+    court comes nearer than all of the building it is read against. False says
+    nothing. Most lines are, on the thousands of spots a slow lot asks about
+    (FOLLOWUPS 394)."""
+    c, n = math.cos(turn * math.pi / 180.0), math.sin(turn * math.pi / 180.0)
+
+    def framed(shape: BaseGeometry) -> tuple[float, float, float, float]:
+        x, y = shapely.get_coordinates(shape).T
+        x, y = x - start[0], y - start[1]
+        along, out = c * x - n * y, n * x + c * y
+        return float(along.min()), float(out.min()), float(along.max()), float(out.max())
+
+    if building.is_empty or court.is_empty:
+        return False
+    (bx0, by0, bx1, by1), (cx0, cy0, cx1, cy1) = framed(building), framed(court)
+    if by1 < -_SURELY_FT:
+        by0, by1, cy0 = -by1, -by0, -cy1
+    elif by0 <= _SURELY_FT:
+        return False  # the line runs through it: which side is out is the full reading's
+    if building_line:
+        lo, hi = max(cx0, 0.0), min(cx1, length)
+        near, past = by0, max(tol, COURT_BUILDING_LINE_SLIVER_FT)
+    else:
+        lo, hi = max(bx0, cx0, 0.0), min(bx1, cx1, length)
+        near, past = by1, tol
+    return hi - lo < tol - _SURELY_FT or cy0 > near - past + _SURELY_FT
 
 
 def _lines_local(

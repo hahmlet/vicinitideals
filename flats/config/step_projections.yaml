@@ -67,7 +67,7 @@ jurisdictions:
         street_side: {into: entire}
         side: {into: entire}
         rear: {into: entire}
-      cite: "or/multnomah/portland/33.110.txt#L628-L629,L635"
+      cite: "or/multnomah/portland/33.110.txt#L625-L626,L632"
       quote:
         - "The following minor features of a building may extend into the entire required building setbacks:"
         - "Decks, stairs and ramps that are no more than 2-1/2 feet above the ground."
@@ -79,7 +79,7 @@ jurisdictions:
         street_side: {into: "20 percent of the depth of the setback", from_line: "three feet"}
         side: {into: "20 percent of the depth of the setback", from_line: "three feet"}
         rear: {into: "20 percent of the depth of the setback", from_line: "three feet"}
-      cite: "or/multnomah/portland/33.110.txt#L610-L612,L616-L617,L635"
+      cite: "or/multnomah/portland/33.110.txt#L607-L609,L613-L614,L632"
       quote:
         - "may extend into a required building setback up to 20 percent of the depth of the setback. However, the feature must be at least three feet from a lot line:"
         - "Decks, stairways, wheelchair ramps and uncovered balconies that do not meet the standards of Paragraph C.3"
@@ -97,7 +97,7 @@ jurisdictions:
       yards:
         front: {into: entire}
         street_side: {into: entire}
-      cite: "or/multnomah/portland/33.110.txt#L628-L629,L636-L638"
+      cite: "or/multnomah/portland/33.110.txt#L625-L626,L633-L635"
       quote:
         - "The following minor features of a building may extend into the entire required building setbacks:"
         - "However, stairways and wheelchair ramps that lead to one entrance on the street-facing façade of a building are allowed to extend into the required setback from a street lot line regardless of height above ground"
@@ -109,7 +109,7 @@ jurisdictions:
         street_side: {into: entire}
         side: {into: entire}
         rear: {into: entire}
-      cite: "or/multnomah/portland/33.120.txt#L1215,L1227-L1228"
+      cite: "or/multnomah/portland/33.120.txt#L1211,L1223-L1224"
       quote:
         - "The following minor features may extend into entire required building setbacks:"
         - "Attached decks, stairs, and ramps that are no more than 2-1/2 feet above the ground."
@@ -119,7 +119,7 @@ jurisdictions:
       yards:
         front: {into: "20 percent of the depth of the setback", from_line: "3 feet"}
         street_side: {into: "20 percent of the depth of the setback", from_line: "3 feet"}
-      cite: "or/multnomah/portland/33.120.txt#L1193-L1196,L1200-L1201,L1227-L1228"
+      cite: "or/multnomah/portland/33.120.txt#L1189-L1192,L1196-L1197,L1223-L1224"
       quote:
         - "may extend into a required building setback up to 20 percent of the depth of the setback, except as indicated. However, the feature must be at least 3 feet from a lot line"
         - "Decks, stairways, and uncovered balconies that do not meet the standard for Paragraph D.4, but only along a street lot line"
@@ -137,7 +137,7 @@ jurisdictions:
       yards:
         front: {into: entire}
         street_side: {into: entire}
-      cite: "or/multnomah/portland/33.120.txt#L1215,L1228-L1230"
+      cite: "or/multnomah/portland/33.120.txt#L1211,L1224-L1226"
       quote:
         - "The following minor features may extend into entire required building setbacks:"
         - "However, stairways and wheelchair ramps that lead to one entrance on the street-facing facade of a building are allowed to extend into the required street setbacks regardless of height above ground"
@@ -221,7 +221,7 @@ jurisdictions:
         street_side: {into: entire}
         side: {into: entire, from_line: "5 ft."}
         rear: {into: entire, from_line: "5 ft."}
-      cite: "or/multnomah/portland/33.140.txt#L628-L629,L685-L687,L692-L693"
+      cite: "or/multnomah/portland/33.140.txt#L647-L648,L699-L701,L706-L707"
       quote:
         - "16 or more 10 ft. / 5 ft. @ L3 10 ft. / 5 ft. @ L3"
         - "The following minor features of a building are allowed to extend into required building setbacks but may not project into the landscaped buffer required by Paragraph B.2:"
@@ -234,7 +234,7 @@ jurisdictions:
         street_side: {into: "20 percent of the depth of the setback"}
         side: {into: "20 percent of the depth of the setback", from_line: "5 ft."}
         rear: {into: "20 percent of the depth of the setback", from_line: "5 ft."}
-      cite: "or/multnomah/portland/33.140.txt#L628-L629,L663-L665,L668-L669,L692-L693"
+      cite: "or/multnomah/portland/33.140.txt#L647-L648,L677-L679,L687-L688,L706-L707"
       quote:
         - "16 or more 10 ft. / 5 ft. @ L3 10 ft. / 5 ft. @ L3"
         - "The following features of a building may extend into a required building setback up to 20 percent of the depth of the setback. However, except for building eaves, they may not project into the landscape buffer required by Paragraph B.2."
@@ -246,7 +246,7 @@ jurisdictions:
       yards:
         front: {into: entire}
         street_side: {into: entire}
-      cite: "or/multnomah/portland/33.140.txt#L685-L687,L690-L691"
+      cite: "or/multnomah/portland/33.140.txt#L699-L701,L704-L705"
       quote:
         - "The following minor features of a building are allowed to extend into required building setbacks but may not project into the landscaped buffer required by Paragraph B.2:"
         - "Uncovered stairways and wheelchair ramps that lead to one entrance on the street-facing facade of a building may fully extend into a street setback;"
@@ -261,7 +261,7 @@ jurisdictions:
         street_side: {into: entire}
         side: {into: entire}
         rear: {into: entire}
-      cite: "or/multnomah/_unincorporated/33.110.txt#L628-L629,L635"
+      cite: "or/multnomah/_unincorporated/33.110.txt#L625-L626,L632"
       quote:
         - "The following minor features of a building may extend into the entire required building setbacks:"
         - "Decks, stairs and ramps that are no more than 2-1/2 feet above the ground."
@@ -273,7 +273,7 @@ jurisdictions:
         street_side: {into: "20 percent of the depth of the setback", from_line: "three feet"}
         side: {into: "20 percent of the depth of the setback", from_line: "three feet"}
         rear: {into: "20 percent of the depth of the setback", from_line: "three feet"}
-      cite: "or/multnomah/_unincorporated/33.110.txt#L610-L612,L616-L617,L635"
+      cite: "or/multnomah/_unincorporated/33.110.txt#L607-L609,L613-L614,L632"
       quote:
         - "may extend into a required building setback up to 20 percent of the depth of the setback. However, the feature must be at least three feet from a lot line:"
         - "Decks, stairways, wheelchair ramps and uncovered balconies that do not meet the standards of Paragraph C.3"
@@ -290,7 +290,7 @@ jurisdictions:
       yards:
         front: {into: entire}
         street_side: {into: entire}
-      cite: "or/multnomah/_unincorporated/33.110.txt#L628-L629,L636-L638"
+      cite: "or/multnomah/_unincorporated/33.110.txt#L625-L626,L633-L635"
       quote:
         - "The following minor features of a building may extend into the entire required building setbacks:"
         - "However, stairways and wheelchair ramps that lead to one entrance on the street-facing façade of a building are allowed to extend into the required setback from a street lot line regardless of height above ground"

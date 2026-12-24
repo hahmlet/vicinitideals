@@ -959,16 +959,20 @@ datasets:
     notes: >-
       The "Functional Class" layer of the Sherwood TSP update's webmap
       (Kittelson & Associates project 30785; 1,288 RLIS centrelines, edited
-      2026-01-19, read 2026-10-14). The city publishes no classification
-      layer of its own and the adopted TSP's Figure 17 is not held.
+      2026-01-19, read 2026-10-14). NO LONGER READ since 2026-12-23
+      (FOLLOWUPS 393): it shows the city's classes before the 2014 TSP's own
+      changes (the update's Technical Memorandum 5 says so), and the screen
+      now reads that TSP's Figure 17, traced in the repository
+      (flats/config/areas/or/washington/sherwood/street-class.geojson,
+      street_class.CLASS_MAPS street_class_sherwood ``traced``). Kept
+      registered as the figure's cross-check.
       kai_func_class: Principal Arterial (52 lines, all RLIS 1200, 99W),
       Arterial (156, RLIS 1400), Collector (174), Neighborhood (116), Local
       (99, every one a private road or drive, RLIS 1700/1800); 691 lines
       carry no class (689 of them RLIS 1500 minor residential) and are left
       out by the query, so a street the map does not draw ranks local only
       where Metro and OpenStreetMap both call it residential, as on the
-      county's map. Read only for 16.106.030 D's additional setbacks
-      (flats/geom/dedication.py); no driveway rule reads its ranks.
+      county's map.
 
   street_class_tigard:
     kind: arcgis

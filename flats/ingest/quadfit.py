@@ -283,7 +283,9 @@ from flats.ingest import (
     hose_yard,
     load_rows,
     passing_plan,
+    place_read,
     pdx_behind,
+    pdx_lane_past,
     porch,
     shared_drive,
     side_drive,
@@ -4544,13 +4546,21 @@ def court_in_front_yard(
     drawn, or no court: a fit that fell short shows its shortfall, not a
     place the court would stand. ``full_width`` off leaves out a silent code's
     front yard read across the whole lot (:data:`BEHIND_FRONT`)."""
+    drawing = s.drawing if drawing is None else drawing
+    if not drawing or not drawing.get("fits"):
+        return False
+    return place_read.read(
+        s, s.lot, "court ahead", lambda: _court_in_front_yard(s, drawing, full_width),
+        full_width, _COURT_SETBACK.get(), drawn=drawing,
+    )
+
+
+def _court_in_front_yard(s: "Screened", drawing: Mapping[str, Any], full_width: bool) -> bool:
+    """:func:`court_in_front_yard` of a fitting ``drawing``, worked out."""
     from shapely.geometry import Polygon
 
     from flats.fit.draw import court_between
 
-    drawing = s.drawing if drawing is None else drawing
-    if not drawing or not drawing.get("fits"):
-        return False
     ring, court = drawing.get("building"), drawing.get("court")
     if not (ring and len(ring) >= 4 and court and len(court) >= 4):
         return False
@@ -6978,9 +6988,7 @@ def _sight_drives(s: Screened, lot: QuadfitLot) -> tuple[Any, ...]:
     ring = _ring_poly(_route_held(plan) or plan.get(side_drive.KEY))
     if ring is not None:
         return (ring,)
-    runs = straight(
-        plan, lot.lot_geom, angle_deg=s.fit.angle_deg, one_drive=True, lane_alone=True, **_drive_lines(s, lot)
-    )
+    runs = _ways_out(straight, plan, lot, s.fit.angle_deg, one_drive=True, lane_alone=True, **_drive_lines(s, lot))
     if runs:
         return runs
     lane = _ring_poly(plan.get("lane"))
@@ -7015,6 +7023,11 @@ def drive_sight(s: Screened, lot: QuadfitLot, roads: Any = None) -> str | None:
     :mod:`flats.ingest.busier_street`): two checks never pass on two different
     drives. A
     drive to an alley is not asked, as before: the areas read are a street's."""
+    return place_read.read(s, lot, "drive sight", lambda: _drive_sight(s, lot, roads), place_read.Itself(roads))
+
+
+def _drive_sight(s: Screened, lot: QuadfitLot, roads: Any) -> str | None:
+    """:func:`drive_sight`, worked out."""
     from shapely.geometry import LineString, Polygon
 
     from flats.geom import sight_triangle as sight
@@ -8864,7 +8877,7 @@ def hollywood_fourplex_flagged(s: Screened, lot: QuadfitLot) -> Screened:
                 "Hollywood 33.536.210.B prohibits single-dwelling residential development in "
                 "Subdistrict A (or/multnomah/portland/33.536/33.536.210.txt#L5-L6), a phrase 33.910 "
                 "never defines; a fourplex on a site divided through a middle housing land division "
-                "remains a fourplex (33.910/33.910.030.txt#L807-L809), and an attached house excludes "
+                "remains a fourplex (33.910/33.910.030.txt#L796-L798), and an attached house excludes "
                 "units on lots so created (#L781): the pod is treated as a fourplex -- confirm with the "
                 f"city (Steph, rulings.yaml {pdx_plan_rules.HOLLYWOOD_FOURPLEX_RULING})"
             ),
@@ -9022,8 +9035,14 @@ def plan_parking_checked(s: Screened, lot: QuadfitLot) -> Screened:
             if district == pdx_plan_parking.GATEWAY
             else pdx_plan_parking.SAME_AS_GATEWAY
         )
+        # Gateway bars every plan on one street; East Corridor leaves one.
+        rest = "so every placement is barred"
         if district == pdx_plan_parking.EAST_CORRIDOR:
             quote_of += "; a straight driveway as C.3.b grants is not counted (33.521.txt#L332-L336)"
+            rest = (
+                "so the one plan allowed is parking wholly behind the building with a straight driveway past "
+                "its side; the plan drawn is not one"
+            )
         bind = flag_plan.Bind(
             PDX_PLAN_VEHICLE_AREA,
             float(len(barred)),
@@ -9032,7 +9051,7 @@ def plan_parking_checked(s: Screened, lot: QuadfitLot) -> Screened:
             source=(
                 f"{name_of}: vehicle areas are not allowed between the building and the street "
                 f"({quote_of}), a drive or lane past the building's side read as between (Steph, rulings.yaml "
-                f"{ruled}); one street frontage, no alley, no private road, so every placement is barred: "
+                f"{ruled}); one street frontage, no alley, no private road, {rest}: "
                 f"{'; '.join(dict.fromkeys(barred))}"
             ),
         )
@@ -9338,6 +9357,9 @@ def drive_drawn(s: Screened, lot: QuadfitLot) -> Screened | None:
     ):
         return s
     how = _drive_lines(s, lot)
+    if (wide := _wide_drive(s)) is not None:
+        # Wider than the aisle it leaves: drawn, so every check reads it.
+        return _off_court(s, wide)
     if _ways_out(straight, plan, lot, s.fit.angle_deg, lane_alone=True, **how):
         return s
     if not plan.get("lane") or not _ways_out(straight, plan, lot, s.fit.angle_deg, **how):
@@ -9354,6 +9376,19 @@ def _off_court_drawn(s: Screened, keeps: Callable[[dict[str, Any]], bool] | None
     ring = side_drive.opened(s, drive_elsewhere.street_lets(s, by), keeps)
     if ring is None or _setback_bars(s, ring):
         return None
+    return _off_court(s, ring)
+
+
+def _wide_drive(s: Screened) -> Any | None:
+    """The drive off ``s``'s court, wider than the aisle it leaves
+    (:func:`flats.ingest.side_drive.wide_drive`), where no setback bars it."""
+    ring = side_drive.wide_drive(s)
+    return None if ring is None or _setback_bars(s, ring) else ring
+
+
+def _off_court(s: Screened, ring: Any) -> Screened:
+    """``s`` with the drive ``ring`` drawn, straight off its court's end."""
+    plan = s.drawing or {}
     route = {"building": plan.get("building"), "drive": ring, OFF_COURT: True}
     return dataclasses.replace(s, drawing={**plan, STRIP_ROUTE_KEY: route})
 
@@ -10304,6 +10339,11 @@ def court_end_source(s: Screened) -> str | None:
     the drawing ``s`` carries -- or None where its court's end meets what
     feeds it (or it is fed no way this reads), whatever ``s``'s colour.
     Read on a candidate drawing too (:mod:`flats.ingest.door_spot`)."""
+    return place_read.read(s, s.lot, "court end", lambda: _court_end_source(s))
+
+
+def _court_end_source(s: Screened) -> str | None:
+    """:func:`court_end_source`, worked out."""
     from shapely.geometry import Polygon
 
     feed = court_end_feed(s)
@@ -10340,6 +10380,10 @@ def court_end_source(s: Screened) -> str | None:
 
         opening = opening_on(lines)
         if lines and opening + COURT_END_TOL_FT >= width:
+            return None
+        if kind == "street" and _wide_drive(s) is not None:
+            # No aisle here is as wide as the drive the code asks: the drive
+            # is proven off the court's end and drawn (:func:`drive_drawn`).
             return None
         if kind == "rear alley":
             # Straight out the court's far edge, over the lot's own ground.
@@ -11870,6 +11914,7 @@ def _finished(
         by=dataclasses.replace(
             by,
             every=lambda s, here: _spot_holds_clear(s, here, policy=policy, relief=relief),
+            quick=all_holds.spot_clear,
             end=lambda s, here: all_holds.end_clear(_end_read(s, here, roads, policy=policy, relief=relief)),
         ),
         run=again, fronts=lambda s: _fronts_on_offer(lot, s),
@@ -11929,7 +11974,13 @@ def _spot_holds_clear(s: Screened, lot: QuadfitLot, *, policy: SlackPolicy, reli
     if not all_holds.spot_clear(s) or lot_line_buffer.stands_in(s, lot) or not plan_clearances.stands_clear(s, lot):
         return False
     if s.facts is not None and s.rules.get("setback_front_max_ft") is not None:
-        if not _front_max_clear(_front_max_screened(s, policy=policy, relief=relief)):
+        # Screened there on the plan's own measurements and this place's.
+        one = lot.searches.one
+        if not place_read.read(
+            s, lot, "front max clear", lambda: _front_max_clear(_front_max_screened(s, policy=policy, relief=relief)),
+            one(s.facts), one(s.config), s.fit, s.fit.side_yard_stated_fit, place_read.Itself(policy), place_read.Itself(relief),
+            door_limit(s.rules, s.design), drawn_door_limit(s.rules, s.design),
+        ):
             return False
     read = drive_setback_checked(s, policy=policy, relief=relief)
     return screen_mod.DRIVE_SETBACK_CHECK not in read.signed.unchecked
@@ -12249,7 +12300,7 @@ def court_setback_settled(
     that passes every check (:func:`flats.ingest.court_spot.opens`).
 
     On a corner whose owner may name either street the front (Portland
-    33.910, ``or/multnomah/portland/33.910/33.910.030.txt#L543-L544``: "If
+    33.910, ``or/multnomah/portland/33.910/33.910.030.txt#L537-L538``: "If
     two or more street lot lines are of equal length, then the applicant or
     property owner can choose"), a plan still held is screened again under
     each other front on offer, the whole screen under that one front
@@ -14404,9 +14455,10 @@ def _screen_lot_once(
             step_deg=step_deg, roads=roads,
         )
         # Only on the second screen of a Gateway or East Corridor plan YELLOW
-        # on where its parking stands (FOLLOWUPS 312).
+        # on where its parking stands (FOLLOWUPS 312), or RED on it on East
+        # Corridor's one street (383).
         won = pdx_behind.checked(
-            won, lot, terrain, rules=rules, policy=policy, relief=relief,
+            won, lot, fitter, terrain, reads=_LANE_PAST, rules=rules, policy=policy, relief=relief,
             step_deg=step_deg, roads=roads,
         )
         # The drive lane kept off the lot lines that are not streets
@@ -15635,7 +15687,7 @@ def _ring_of_shape(shape: Any) -> tuple[tuple[float, float], ...] | None:
 #: lot to keep the planted strip, with the building it was routed past; the
 #: row stores it as the drive (:func:`shown_drawing`), and the drive's spot is
 #: read there too (:func:`drive_spot_missed`).
-STRIP_ROUTE_KEY = "strip_route"
+STRIP_ROUTE_KEY = place_read.STRIP_ROUTE_KEY
 
 
 def _with_route(s: Screened, lot: QuadfitLot, got: StripDrawn | None, tol: float) -> Screened:
@@ -16493,7 +16545,7 @@ def _facade_reach(
     lot lines, on that line's side (Portland 33.910, "All the wall planes of
     a structure as seen from one side or view that are at an angle of 45
     degrees or less from a street lot line",
-    or/multnomah/portland/33.910/33.910.030.txt#L970; FOLLOWUPS 374). On a
+    or/multnomah/portland/33.910/33.910.030.txt#L957; FOLLOWUPS 374). On a
     building turned from a straight street that is one wall, whichever end of
     the building stands nearest, and the two are one distance. At 45 degrees
     just, or on a street that bends, it is two: the code counts their length
@@ -16976,6 +17028,11 @@ def front_max_settled(s: Screened) -> bool:
     settles them; outside every district C.2.d, "only ... transit streets"
     (#L88): every one of one or two certain transit streets, the rest read
     CLEAR. No flag-lot exemption is written there."""
+    return place_read.of_plan(s, "front max settled", lambda: _front_max_settled(s))
+
+
+def _front_max_settled(s: Screened) -> bool:
+    """:func:`front_max_settled`, worked out."""
     from flats.geom import pdx_transit
     from flats.score.screen import TRANSIT_ELSE_ONE, TRANSIT_OR_DISTRICT_SETTLED
 
@@ -18229,6 +18286,7 @@ def fire_checked(
     # Round a street's end that is a full turning circle the hose starts from
     # the circle's own curb (FOLLOWUPS 358, :mod:`flats.fit.turning_circle`).
     circle = turning_circle.OnLot()
+    held_roads = roads
     if roads is not None and hasattr(roads, "at"):
         net = roads.at(lot.layer_id)
         circle = turning_circle.OnLot.of(roads.circles, streets, _public_street_lines(lot), lot.lot_geom)
@@ -18251,6 +18309,12 @@ def fire_checked(
         tree, geoms, _, walks = roads
         offset = circle.round(offset, tree, geoms, walks)
         from_curb = circle.round(from_curb, tree, geoms, walks, 0.0)
+    # Which truck roads each way of measuring starts the hose from, for the
+    # key: they are made of the run's roads and what is named here alone.
+    asked_of = (
+        place_read.Itself(held_roads), lot.layer_id, streets, tuple(_public_street_lines(lot)), exact(lot.lot_geom),
+    )
+    named = {id(row_offset): "row", id(freed_offset): "freed", id(from_curb): "curb", id(offset): "hose"}
 
     def measure(drawing: dict[str, Any] | None, offset: Any = offset) -> float | None:
         # Only a drawing whose room holds the building and its court stands
@@ -18261,9 +18325,16 @@ def fire_checked(
         ring = (drawing or {}).get("building")
         if not ((drawing or {}).get("fits") and ring and len(ring) >= 4 and lot.lot_geom is not None and streets):
             return None
-        return fire.route_ft(
-            Polygon(ring), lot.lot_geom, streets, offset, lot.searches.hose(lot.lot_geom, streets)
-        )
+
+        def walked() -> float | None:
+            return fire.route_ft(
+                Polygon(ring), lot.lot_geom, streets, offset, lot.searches.hose(lot.lot_geom, streets)
+            )
+
+        start = named.get(id(offset))
+        if start is None:  # a start of the caller's own (:mod:`flats.ingest.widened_street`)
+            return walked()
+        return lot.searches.kept("hose route", (*asked_of, start, rings(drawing, ("building",))), walked)
 
     route = measure(s.drawing)
     # The code's 150 ft plus the 5 ft allowed for the cautious hose start
@@ -19258,7 +19329,9 @@ def slope_checked(
         court = drawing.get("court")
         if court and len(court) >= 4:
             pads.append(Polygon(court))
-        got = terrain.grade(pads)
+        # Every foundation and form is read on the same ground (FOLLOWUPS 394).
+        land = place_read.Itself(terrain)
+        got = kept(lot, "pad grade", (land, rings(drawing, ("building", "court"))), lambda: terrain.grade(pads))
         facts = dataclasses.replace(
             facts,
             # Unrounded: the band is read off this figure, and 5.004 rounded
@@ -19267,15 +19340,18 @@ def slope_checked(
             site_grade_source=None if got is None else got.source,
             site_grade_tried=True,
         )
-        lane = drawing.get("lane") or drawing.get("drive")
+        lane = drawing.get("lane") or drawing.get("drive") or _wide_drive(s)
         if lane and len(lane) >= 4:
             # The drive that runs to the street, where the lane does not
             # (:func:`drive_drawn`, FOLLOWUPS 355).
             way = (drive_drawn(s, lot) or s).drawing or {}
             off = (way.get(STRIP_ROUTE_KEY) or {}).get(OFF_COURT) and _route_held(way)
-            facts = dataclasses.replace(
-                facts, **_drive_ground(off or lane, court, lot, terrain, side=bool(off) or not drawing.get("lane")),
+            line, side = off or lane, bool(off) or not drawing.get("lane")
+            under = kept(
+                lot, "drive ground", (land, exact(lot.lot_geom), rings({"drive": line, "court": court}, ("drive", "court")), side),
+                lambda: _drive_ground(line, court, lot, terrain, side=side),
             )
+            facts = dataclasses.replace(facts, **under)
     if facts is s.facts:
         return s
     result = screen(s.rules, facts, s.design, s.fit, policy=policy, relief=relief, config=s.config)
@@ -20315,6 +20391,14 @@ def _cap_streets(s: Screened) -> tuple[cap_layouts.Street, ...]:
             share_pct=share if capped else None, run_ft=run if capped else None,
         ))
     return tuple(out)
+
+
+#: What the search on East Corridor's one street reads a drawing with
+#: (FOLLOWUPS 383).
+_LANE_PAST = pdx_lane_past.Reads(
+    streets=_cap_streets, front_lines=_street_lines, doors_turned=drawn_door_turned, court_barred=court_in_front_yard,
+    faces_clear=_frontage_clear, paves_clear=_paving_clear, drives=_front_drives, steps=cap_inputs,
+)
 
 
 def cap_layout_placed(

@@ -192,12 +192,12 @@ def _merge_readings(base: Path | None, partial: Path | None, touched: set[str], 
     """
     import pandas as pd
 
-    from flats.ingest.institutional import INSTITUTIONAL, read
+    from flats.ingest.institutional import INSTITUTIONAL, read_file
 
     if partial is None or (base is not None and base.resolve() == partial.resolve()):
         return base
-    new = read(partial)
-    old = read(base) if base is not None else None
+    new = read_file(partial)
+    old = read_file(base) if base is not None else None
     if old is not None:
         old = old[~old["TLID"].isin(set(new["TLID"]) | touched)]
         new = pd.concat([old, new], ignore_index=True)

@@ -69,9 +69,9 @@ def _resolution(value: str, quote: str) -> SimpleNamespace:
 
 
 def test_rule_for_follows_the_entrance_rules_own_section() -> None:
-    assert eg.rule_for(_resolution("required", "or/multnomah/portland/33.110/33.110.230.txt#L8-L17,L20-L34")) is R110
+    assert eg.rule_for(_resolution("required", "or/multnomah/portland/33.110/33.110.230.txt#L8-L19,L20-L34")) is R110
     assert eg.rule_for(_resolution("required", "or/multnomah/portland/33.120/33.120.231.txt#L8-L14,L18-L42")) is R120
-    assert eg.rule_for(_resolution("required", "or/multnomah/_unincorporated/33.110.txt#L768-L769,L781-L812")) is MULT
+    assert eg.rule_for(_resolution("required", "or/multnomah/_unincorporated/33.110.txt#L765-L766,L778-L809")) is MULT
     # Portland's commercial zones' entrance section holds no grade limit.
     assert eg.rule_for(_resolution("required", "or/multnomah/portland/33.130/33.130.250.txt#L11-L14")) is None
     # Not required (R20): no limit.

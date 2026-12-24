@@ -327,7 +327,7 @@ def test_the_ruling_records_the_sweep() -> None:
 
 def test_the_county_pockets_hold_table_110_3_s_width(corpus) -> None:
     """The county's copy of 33.110.202 prints Table 110-3's "36 feet wide"
-    (_unincorporated/33.110.txt#L376), as Portland's does (oldcards-mult,
+    (_unincorporated/33.110.txt#L372), as Portland's does (oldcards-mult,
     2026-12-04)."""
     store = ProvenanceStore()
     for zone in ("R20", "R10", "R7", "R5"):

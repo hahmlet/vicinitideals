@@ -5436,6 +5436,69 @@ types:
     approved_by: null
     approved_on: null
     raised_from: [MAY_BE_COMMON_LAND]
+  # FOLLOWUPS 397: raised by flats.ingest.owner_holds at assign, on a lot that is not RED.
+  LOT-OUTLINE-OWNER-DISAGREE:
+    description: "A map draws a school or park over the lot, but the region's tax lot layer shows a private owner paying tax on it: one of the two is wrong"
+    kind: categorical
+    risk: possible
+    severity: 8
+    absorbs: null
+    resolution: per_lot_review
+    scope: per_lot
+    key: [lot]
+    path: "A person reads the aerial and the owner of record: a lot the school or park uses goes back to RED, a home or bare lot beside it is screened as usual (flats/config/owner_records.yaml; rulings.yaml 2026-12-23-owner-of-record-before-red)"
+    priority: later
+    status: pending
+    approved_by: null
+    approved_on: null
+    raised_from: [OUTLINE_OWNER_DISAGREE]
+  LOT-OWNER-NOT-PRIVATE:
+    description: "The region's tax lot layer shows a homeowners' association or a public body owns the lot, and our copy of the county roll did not say so: it may be common or public land, which nobody sells"
+    kind: categorical
+    risk: possible
+    severity: 8
+    absorbs: null
+    resolution: per_lot_review
+    scope: per_lot
+    key: [lot]
+    path: "A person reads the owner of record: common or public land is named RED (flats/config/roll_red.yaml), a lot its owner has for sale is screened as usual (rulings.yaml 2026-12-23-owner-of-record-before-red)"
+    priority: later
+    status: pending
+    approved_by: null
+    approved_on: null
+    raised_from: [OWNER_NOT_PRIVATE]
+  # FOLLOWUPS 506: raised by flats.ingest.owner_holds at assign, on a lot that is not RED.
+  LOT-OWNER-INSTITUTION:
+    description: "The region's tax lot layer shows a school, college, hospital, utility or railroad owns the lot, and the county roll does not show an ordinary home or bare lot it pays tax on: it may be institutional land"
+    kind: categorical
+    risk: possible
+    severity: 8
+    absorbs: null
+    resolution: per_lot_review
+    scope: per_lot
+    key: [lot]
+    path: "A person reads the aerial and what the lot is used for: a school's, hospital's, utility's or railroad's own ground is named RED, a house or bare lot it only owns is screened as usual (flats/config/owner_records.yaml; rulings.yaml 2026-12-24-institution-owner-of-record)"
+    priority: later
+    status: pending
+    approved_by: null
+    approved_on: null
+    raised_from: [INSTITUTION_OWNS_LOT]
+  # FOLLOWUPS 503: raised by flats.ingest.reader_holds at assign, on a lot that is not RED.
+  READER-HOLD:
+    description: "A person read the plan before release and found a fault the screen missed, or a question it could not settle; the flag's own words say which"
+    kind: categorical
+    risk: possible
+    severity: 8
+    absorbs: null
+    resolution: per_lot_review
+    scope: per_lot
+    key: [lot]
+    path: "The item named in the flag fixes the fault or answers the question, and the lot comes off the list (flats/config/reader_holds.yaml)"
+    priority: later
+    status: pending
+    approved_by: null
+    approved_on: null
+    raised_from: [READER_HOLD]
   LOT-NOT-MEASURED:
     description: "The lot passed every gate but the measuring pipeline dropped it before a fit"
     kind: categorical

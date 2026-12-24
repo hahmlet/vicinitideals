@@ -3,7 +3,7 @@ one the front (``front_lot_line_corner: shortest``; FOLLOWUPS 361).
 
 The codes measure the lot line along the street: "the shortest of the lot
 lines that abut a street" (Portland 33.910,
-``or/multnomah/portland/33.910/33.910.030.txt#L541-L543``), "that with the
+``or/multnomah/portland/33.910/33.910.030.txt#L535-L537``), "that with the
 narrowest frontage", the frontage being "that portion of a parcel of property
 which abuts a dedicated public street" (Oregon City 17.04.490 and 17.04.495,
 ``or/clackamas/oregon-city/17.zoning.txt#L1701-L1704,L1715-L1718``), "the line
