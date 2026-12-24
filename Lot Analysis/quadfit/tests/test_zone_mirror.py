@@ -1156,7 +1156,8 @@ UNEXPRESSIBLE: dict[str, int] = {
     # 2026-12-11 (rel19 pack): molalla +2 and forest-grove +1 on 114 -> 117.
     # 117 -> 118 on 2026-12-11 (rel19 pack, counted at the merged re-port): Cornelius CMU's 10 ft maximum front (washington-cities-cards).
     # 118 -> 119 (rel20 pack 2026-12-13): fg-tct Forest Grove TCT.
-    "setback_front_max_ft": 119,
+    # +2 on 2026-12-24 (FOLLOWUPS 523): Gresham DRL-1, DRL-2, Table 4.1130.
+    "setback_front_max_ft": 121,
     #: FOLLOWUPS 147 (2026-11-08): which streets a maximum front holds (named
     #: streets, every street, the front) and the share of the facade it binds --
     #: qualifiers of `setback_front_max_ft`, which this pipeline already cannot place.
@@ -1174,7 +1175,8 @@ UNEXPRESSIBLE: dict[str, int] = {
     # with the zones that take them by `like`.
     # 56 -> 58 on 2026-12-11 (rel19 pack): Molalla R-2 and R-3 (molalla-encode, +2 on 44).
     # 58 -> 59 on 2026-12-12 (rel19 pack): Milwaukie GMU `conditional` (MMC 19.303.4.C.2.b).
-    "setback_front_max_streets": 59,
+    # +2 on 2026-12-24 (FOLLOWUPS 523): Gresham DRL-1, DRL-2, Table 4.1130.
+    "setback_front_max_streets": 61,
     # 2026-12-09 +1: Forest Grove encoded (forest-grove-encode).
     "setback_front_max_facade_pct": 17,
     # 2026-12-22 (FOLLOWUPS 323): what the maximum is measured to where it is
