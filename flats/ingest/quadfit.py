@@ -282,6 +282,7 @@ from flats.ingest import (
     passing_plan,
     pdx_behind,
     porch,
+    shared_drive,
     side_drive,
     stair_slide,
     state_highway,
@@ -11308,14 +11309,21 @@ def screen_lot(
 
     A lot all of that (:func:`_finished`) leaves short of GREEN as an
     apartment building is all of it once more as townhouses alone, taken only
-    where strictly better (:func:`townhouse_end_checked`, FOLLOWUPS 369)."""
-    def finished(some: Sequence[Design]) -> list[Screened]:
+    where strictly better (:func:`townhouse_end_checked`, FOLLOWUPS 369).
+
+    A lot RED after everything with a neighbour's driveway taken off it is
+    asked whether sharing that driveway is all it wants, and is then YELLOW
+    (:func:`flats.ingest.shared_drive.checked`)."""
+    def finished(some: Sequence[Design], here: QuadfitLot = lot) -> list[Screened]:
         return _finished(
-            lot, some, rules=rules, policy=policy, relief=relief, step_deg=step_deg,
+            here, some, rules=rules, policy=policy, relief=relief, step_deg=step_deg,
             roads=roads, terrain=terrain,
         )
 
-    return townhouse_end_checked(designs, finished(designs), again=finished)
+    return shared_drive.checked(
+        lot, designs, townhouse_end_checked(designs, finished(designs), again=finished),
+        again=lambda here, design: next(iter(finished([design], here)), None),
+    )
 
 
 def _finished(
