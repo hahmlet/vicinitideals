@@ -9,9 +9,12 @@ for the pod." And for the ground the plan does stand on: up to 5% is GREEN,
 to price), over 15% is RED.
 
 Two measurements, both off the bare-earth elevation models quadfit already
-holds (s0's USGS 3DEP 1 m lidar tiles, and the ~10 m national DEM where no
-1 m product exists -- Gresham, Troutdale, Fairview, Wood Village and the
-eastern third of Portland):
+holds (s0's USGS 3DEP 1 m lidar tiles; the State's own lidar, warped to the
+same 1 m grid, where no federal 1 m product exists -- Gresham, Troutdale,
+Fairview, Wood Village, Happy Valley's east and the eastern third of Portland,
+FOLLOWUPS 501; and the ~10 m national DEM where neither was flown). One
+reading never mixes two surveys: the federal one where it covers the whole
+window, else the State's where that does, else the 10 m model.
 
 * :meth:`Terrain.steep` -- the part of a lot steeper than a grade, taken off
   the ground the pod and its parking may use, the same way a hillside
@@ -35,7 +38,8 @@ eastern third of Portland):
   steepest direction as a percentage. One number for the whole pad, which
   is what a builder grades to; micro-relief inside it averages out.
 
-Both return the model that answered (:data:`ONE_M` or :data:`TEN_M`) so the
+Both return the model that answered (:data:`ONE_M`, :data:`STATE_1M` or
+:data:`TEN_M`) so the
 screen can say how much a number is worth. None where neither model covers
 the ground.
 """
@@ -58,7 +62,10 @@ from flats.geom.ground_grid import from_ground, to_ground
 CRS_WORKING = "EPSG:2913"
 #: Which model answered.
 ONE_M = "dem_1m"
+STATE_1M = "dem_1m_state"
 TEN_M = "dem_10m"
+#: The lidar models, one metre a cell: what either answers, the ground is.
+FINE = (ONE_M, STATE_1M)
 #: Steep patches smaller than this are dropped, square feet: a single
 #: smoothed cell over the line is a wall or a bank, not a hillside.
 MIN_PATCH_SQFT = 100.0
@@ -147,7 +154,7 @@ class SlopeRules:
         if pct <= self.grade_green_max_pct:
             return "green"
         if pct > self.grade_red_over_pct and not (
-            source != ONE_M and self.coarse_red_is_closer_look
+            source not in FINE and self.coarse_red_is_closer_look
         ):
             return "red"
         return "closer"
@@ -345,11 +352,14 @@ class Terrain:
     ``dem_dir`` holds the 1 m tiles (s0's ``raw/dem``); ``coarse`` is the
     ~10 m model warped to the same CRS (s0's ``raw/dem10_utm``, a file or the
     directory holding it). Either may be missing: a lot neither covers gets
-    None from every measurement.
+    None from every measurement. ``state`` holds the State's lidar tiles
+    (``raw/dem_state``, FOLLOWUPS 501), asked where the federal ones do not
+    cover the whole of a window.
     """
 
     def __init__(
-        self, dem_dir: Path | None, coarse: Path | None = None, *, run_m: float | None = None
+        self, dem_dir: Path | None, coarse: Path | None = None, *, state: Path | None = None,
+        run_m: float | None = None,
     ) -> None:
         import rasterio
 
@@ -358,13 +368,17 @@ class Terrain:
         self.tiles = []
         if dem_dir is not None and Path(dem_dir).is_dir():
             self.tiles = [rasterio.open(p) for p in sorted(Path(dem_dir).glob("*.tif"))]
+        self.state = []
+        if state is not None and Path(state).is_dir():
+            self.state = [rasterio.open(p) for p in sorted(Path(state).glob("*.tif"))]
         self.coarse = None
         if coarse is not None:
             path = Path(coarse)
             found = sorted(path.glob("*.tif")) if path.is_dir() else [path]
             if found and found[0].exists():
                 self.coarse = rasterio.open(found[0])
-        crs = (self.tiles[0] if self.tiles else self.coarse).crs if (self.tiles or self.coarse) else None
+        first = next(iter([*self.tiles, *self.state]), self.coarse)
+        crs = first.crs if first is not None else None
         self._fwd = self._back = None
         if crs is not None:
             self._fwd, self._back = to_ground(crs), from_ground(crs)
@@ -398,15 +412,16 @@ class Terrain:
         return a, ds.window_transform(win)
 
     def _fine(
-        self, bounds: tuple[float, float, float, float], *, strict: bool = True
+        self, bounds: tuple[float, float, float, float], *, strict: bool = True, tiles: Any = None
     ) -> tuple[Any, Any] | None:
-        """1 m elevations over ``bounds``, stitched across tiles; None where
-        any cell is uncovered (``strict``; else the gaps stay NaN)."""
+        """1 m elevations over ``bounds``, stitched across the federal tiles
+        (or ``tiles``); None where any cell is uncovered (``strict``; else
+        the gaps stay NaN)."""
         import numpy as np
 
         left, bottom, right, top = bounds
         hit = [
-            ds for ds in self.tiles
+            ds for ds in (self.tiles if tiles is None else tiles)
             if ds.bounds.left < right and ds.bounds.right > left
             and ds.bounds.bottom < top and ds.bounds.top > bottom
         ]
@@ -426,6 +441,17 @@ class Terrain:
             return None
         return a, tf
 
+    def _lidar(self, bounds: tuple[float, float, float, float]) -> tuple[Any, Any, str] | None:
+        """Lidar elevations over the whole of ``bounds`` from ONE survey, and
+        which: the federal tiles, else the State's; None where neither covers
+        every cell. The two are never stitched: a step between two flights
+        would read as a bank."""
+        for source, tiles in ((ONE_M, self.tiles), (STATE_1M, self.state)):
+            got = self._fine(bounds, tiles=tiles) if tiles else None
+            if got is not None:
+                return *got, source
+        return None
+
     def _slope_pct(self, geom_m: Any) -> tuple[Any, Any, str, Any, tuple[Any, Any]] | None:
         """Slope % over the box round ``geom_m`` (model CRS), read over the
         run on 1 m -- the run averaging only the cells whose centres fall
@@ -438,13 +464,13 @@ class Terrain:
         k = max(int(round(self.run_m)) | 1, 3)
         pad = k + 2.0
         b = geom_m.bounds
-        got = self._fine((b[0] - pad, b[1] - pad, b[2] + pad, b[3] + pad)) if self.tiles else None
+        got = self._lidar((b[0] - pad, b[1] - pad, b[2] + pad, b[3] + pad))
         if got is not None:
-            raw, tf = got
+            raw, tf, source = got
             pct, east, south = _own_grade(raw, _cells(geom_m, raw.shape, tf), k, tf.a, abs(tf.e))
             if pct.shape[0] < 3 or pct.shape[1] < 3:
                 return None
-            return pct, tf, ONE_M, raw, (east, south)
+            return pct, tf, source, raw, (east, south)
         elif self.coarse is not None:
             res = self.coarse.res[0]
             got = self._read(self.coarse, (b[0] - 2 * res, b[1] - 2 * res, b[2] + 2 * res, b[3] + 2 * res))
@@ -518,7 +544,7 @@ class Terrain:
             # own sits in is the ground over the line. A 10 m cell is wider
             # than most patches, so every cell touched, highest to lowest.
             across = None
-            if source == ONE_M:
+            if source in FINE:
                 inside = _cells(lot_m, raw.shape, tf) & mask
                 across = _across(raw, inside, east, south, tf.a, abs(tf.e), BANK_WALK_M)
 
@@ -559,22 +585,20 @@ class Terrain:
             return None
         pad_m = self._to(pad, self._fwd)
         b = pad_m.bounds
-        got = self._fine((b[0] - 1, b[1] - 1, b[2] + 1, b[3] + 1)) if self.tiles else None
-        source = ONE_M
+        got = self._lidar((b[0] - 1, b[1] - 1, b[2] + 1, b[3] + 1))
         if got is None and self.coarse is not None:
             # A pad is two or three 10 m cells across: read every cell the
             # pad's box touches, and its neighbours, so the plane is fitted
             # to the hillside the pad sits in rather than to three points.
             res = self.coarse.res[0]
             got = self._read(self.coarse, (b[0] - res, b[1] - res, b[2] + res, b[3] + res))
-            source = TEN_M
             if got is not None:
                 z, tf = got
                 inside = ~np.isnan(z)
-                return self._plane(z, tf, inside, source)
+                return self._plane(z, tf, inside, TEN_M)
         if got is None:
             return None
-        z, tf = got
+        z, tf, source = got
         inside = geometry_mask(
             [pad_m.__geo_interface__], out_shape=z.shape, transform=tf, invert=True, all_touched=True
         ) & ~np.isnan(z)
@@ -591,7 +615,7 @@ class Terrain:
         model misses any of it, None (the caller falls back to the plane)."""
         import numpy as np
 
-        if self._fwd is None or not self.tiles or line is None or line.is_empty:
+        if self._fwd is None or not (self.tiles or self.state) or line is None or line.is_empty:
             return None
         line_m = self._to(line, self._fwd)
         length = float(line_m.length)
@@ -599,10 +623,10 @@ class Terrain:
             return None
         half = max(width_ft / FT_PER_M / 2.0 - 0.5, 0.0)
         b = line_m.buffer(half + 1.0).bounds
-        got = self._fine((b[0] - 2, b[1] - 2, b[2] + 2, b[3] + 2))
+        got = self._lidar((b[0] - 2, b[1] - 2, b[2] + 2, b[3] + 2))
         if got is None:
             return None
-        z, tf = got
+        z, tf, _ = got
         n = max(int(math.floor(length / PROFILE_STEP_M)), 1)
         stations = np.linspace(0.0, length, n + 1)
         offsets = np.arange(-half, half + 1e-9, 1.0) if half > 0 else np.zeros(1)
@@ -655,33 +679,40 @@ class Surface:
 
     :meth:`grade` answers what :meth:`Terrain.grade` answers for the same
     pad -- the same cells, the same plane -- cut from the held window: the
-    1 m model where it covers every cell round the pad, else the 10 m one.
+    federal lidar where it covers every cell round the pad, else the
+    State's, else the 10 m model.
     It ranks candidates; the plan that is kept is graded again by
     :meth:`Terrain.grade` itself.
     """
 
-    def __init__(self, terrain: Terrain, fine: Any, coarse: Any) -> None:
+    def __init__(self, terrain: Terrain, fine: Any, coarse: Any, state: Any = None) -> None:
         self._terrain = terrain
         self._fine = fine
+        self._state = state
         self._coarse = coarse
 
     @classmethod
     def read(cls, terrain: Terrain, lot: Any) -> "Surface | None":
+        import numpy as np
+
         lot_m = terrain._to(lot, terrain._fwd)
         b = lot_m.bounds
-        fine = coarse = None
-        if terrain.tiles:
+        fine = state = coarse = None
+        if terrain.tiles or terrain.state:
             if (b[2] - b[0] + 6) * (b[3] - b[1] + 6) > SURFACE_MAX_CELLS:
                 return None
-            fine = terrain._fine((b[0] - 3, b[1] - 3, b[2] + 3, b[3] + 3), strict=False)
+            around = (b[0] - 3, b[1] - 3, b[2] + 3, b[3] + 3)
+            fine = terrain._fine(around, strict=False)
+            if terrain.state and (fine is None or np.isnan(fine[0]).any()):
+                state = terrain._fine(around, strict=False, tiles=terrain.state)
         if terrain.coarse is not None:
             res = terrain.coarse.res[0]
             coarse = terrain._read(
                 terrain.coarse, (b[0] - 3 * res, b[1] - 3 * res, b[2] + 3 * res, b[3] + 3 * res)
             )
-        if fine is None and coarse is None:
+        if fine is None and state is None and coarse is None:
             return None
-        return cls(terrain, fine, coarse)
+        return cls(terrain, fine, coarse, state)
 
     @staticmethod
     def _cut(held: Any, bounds: tuple[float, float, float, float]) -> tuple[Any, Any] | None:
@@ -704,15 +735,17 @@ class Surface:
             return None
         pad_m = self._terrain._to(pad, self._terrain._fwd)
         b = pad_m.bounds
-        if self._fine is not None:
-            got = self._cut(self._fine, (b[0] - 1, b[1] - 1, b[2] + 1, b[3] + 1))
+        for source, held in ((ONE_M, self._fine), (STATE_1M, self._state)):
+            if held is None:
+                continue
+            got = self._cut(held, (b[0] - 1, b[1] - 1, b[2] + 1, b[3] + 1))
             if got is not None and not np.isnan(got[0]).any():
                 z, tf = got
                 inside = geometry_mask(
                     [pad_m.__geo_interface__], out_shape=z.shape, transform=tf, invert=True,
                     all_touched=True,
                 )
-                return Terrain._plane(z, tf, inside, ONE_M)
+                return Terrain._plane(z, tf, inside, source)
         if self._coarse is not None and self._terrain.coarse is not None:
             res = self._terrain.coarse.res[0]
             got = self._cut(self._coarse, (b[0] - res, b[1] - res, b[2] + res, b[3] + res))
