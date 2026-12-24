@@ -70,12 +70,15 @@ from flats.score.flags import Colour
 KEY = "all_holds"
 #: The hold of a court whose end misses the street or alley feeding it.
 COURT_END = "ACCESS-COURT-END"
+#: The hold of a court no drive drawn lets a car use every stall of.
+COURT_MOUTH = "ACCESS-COURT-MOUTH"
 #: The flags of the holds a building's spot decides: each is read on the
 #: drawing, and another spot may answer it.
 SPOT_FLAGS = drive_elsewhere.DRIVE_HELD | passing_plan.SPOT_HELD | {
     court_spot.COURT_FLAG,
     "ENTRANCE-DRAWN",
     COURT_END,
+    COURT_MOUTH,
     "MEASURE-FRONT-MAX-STREET",
     "MEASURE-DRIVE-SETBACK-STREET",
     "MEASURE-BUILDING-FRONTAGE",
@@ -95,7 +98,7 @@ SPOT_FLAGS = drive_elsewhere.DRIVE_HELD | passing_plan.SPOT_HELD | {
 #: Those of them no other search answers, or not every way (module docstring):
 #: one is searched here alone.
 UNSEARCHED = frozenset(
-    {COURT_END, lot_line_buffer.FLAG, others_way.HOLD, plan_clearances.ALLEY_FLAG, plan_clearances.WALKWAY_FLAG}
+    {COURT_END, COURT_MOUTH, lot_line_buffer.FLAG, others_way.HOLD, plan_clearances.ALLEY_FLAG, plan_clearances.WALKWAY_FLAG}
 )
 #: Those searched here though the only hold: the above, and those whose own
 #: search leaves the building's way round, the street named the front and the

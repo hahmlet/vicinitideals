@@ -104,13 +104,27 @@ def test_the_kept_answers_are_of_drives_inside_their_aisles() -> None:
 # --- where the drive may stand ----------------------------------------------
 
 
-def test_a_court_well_past_its_row_takes_a_drive_anywhere(plan, ledger) -> None:  # noqa: F811
-    ledger()
-    s = plan(parking_max_per_unit=1.0, court=shapely.box(10, 65, 90, 115))
+def test_a_court_well_past_its_row_needs_no_widening_but_a_place_found_to_serve(plan, monkeypatch, ledger) -> None:  # noqa: F811
+    """36 ft of aisle past the row (the Washington County courts of rel29's
+    fifth read), and a drive on the aisle's edge: the car still has to line
+    up with it."""
+    _, key = _short(plan, monkeypatch)
+    s = plan(parking_max_per_unit=1.0, court=shapely.box(10, 60, 95, 110))
+    ledger((key, [(WIDENED, True)]))
     need = sd.Site(s).mouth
-    assert need.openings(80.0, 50.0, 12.0) is None
+    assert need.runs_on(85.0)
+    asked = need.openings(85.0, 50.0, 12.0)
+    assert asked and all(at.flare_ft == 0.0 for at in asked)
+    # None drawn: the ledger's own answer, aisle-wide past the row, stands.
     assert sd.mouth_open(s, s.drawing)
-    assert need.openings(200.0, 50.0, 12.0) is None
+    lo = min(at.lo for at in asked)
+    edge = {**s.drawing, sd.KEY: _box(shapely.box(0, 60 + lo, 10, 72 + lo))}
+    assert not sd.mouth_open(s, edge)
+    got = _drawn(s)
+    assert _shape(got).bounds[3] - _shape(got).bounds[1] == pytest.approx(12.0, abs=0.2)
+    # On the edge too, once that is found to serve.
+    ledger((key, [(WIDENED, True), (Drive(12.0, 0.0, 18.0), True), (Drive(12.0, key[3] - 12.0, 18.0), True)]))
+    assert sd.mouth_open(s, edge)
 
 
 def test_a_drive_as_wide_as_the_aisle_is_the_ledgers_own(plan, monkeypatch, ledger) -> None:  # noqa: F811

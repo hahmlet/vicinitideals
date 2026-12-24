@@ -91,9 +91,10 @@ class Needs:
     def openings(self, length_ft: float, depth_ft: float, width_ft: float) -> tuple[Opening, ...] | None:
         """The places a drive ``width_ft`` wide may meet a court drawn
         ``length_ft`` along its row and ``depth_ft`` deep, the least widened
-        first; None where any place along the aisle serves: the drive is as
-        wide as the aisle, or the court runs far enough past its row for the
-        ledger's own answer to stand."""
+        first; None where the drive is as wide as the aisle and any place
+        serves. Aisle-wide ground past the row is room already widened: a
+        court long enough asks only that the drive stand where it was found
+        to serve."""
         found: list[Opening] = []
         deep = self.shape.stall_d_ft
         for fix in self.fixes:
@@ -101,10 +102,10 @@ class Needs:
             row = self.shape.stalls * (self.pitch_ft + fix.stall_ft) + fix.dead_end_ft + self.ends_ft
             if row > length_ft + TOL_FT or self.gap_ft + deep + aisle > depth_ft + TOL_FT:
                 continue
+            if width_ft >= aisle:
+                return None
             # The aisle runs past the planted end nearest the street too.
             room = max(0.0, length_ft - row) + self.ends_ft / 2
-            if width_ft >= aisle or room >= END_RUN_FT:
-                return None
             key = (float(self.shape.stalls), self.shape.stall_w_ft + fix.stall_ft, deep, aisle, fix.dead_end_ft)
             # The stalls past the aisle, or between it and the building.
             past, by = depth_ft - deep - aisle, min(self.gap_ft + deep, depth_ft - aisle)
@@ -118,6 +119,14 @@ class Needs:
                 found.append(Opening(past, past + aisle, past + off, flare))
                 found.append(Opening(by, by + aisle, by + aisle - off - width_ft, flare))
         return tuple(sorted(dict.fromkeys(found), key=lambda o: o.flare_ft))
+
+    def runs_on(self, length_ft: float) -> bool:
+        """Whether a court ``length_ft`` along its row runs on past it as far
+        as the turning ledger's own court does."""
+        return any(
+            length_ft - self.shape.stalls * (self.pitch_ft + fix.stall_ft) - fix.dead_end_ft - self.ends_ft / 2 >= END_RUN_FT
+            for fix in self.fixes
+        )
 
     def paves(self, opening: Opening, width_ft: float, length_ft: float, street: Sequence[Line]) -> bool:
         """Whether the code lets the drive widen as ``opening`` asks, over a

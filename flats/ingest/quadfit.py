@@ -9114,10 +9114,12 @@ def _route_held(plan: Mapping[str, Any]) -> Any | None:
     return held.get("drive") if held.get("building") == plan.get("building") else None
 
 
-def way_in_drawn(s: Screened, lot: QuadfitLot) -> Screened:
+def way_in_drawn(s: Screened, lot: QuadfitLot, reads: Callable[[Screened], Screened] | None = None) -> Screened:
     """``s`` with the way in its plan runs drawn (:func:`drive_drawn`), before
     the checks that read where a car comes in, the clear-vision areas first.
-    Colours nothing: :func:`drive_street_checked` holds a plan that shows none."""
+    Colours nothing: :func:`drive_street_checked` holds a plan that shows none.
+    ``reads``: the later checks that read where the drive stands. Of the places
+    a car can use the court from, one they pass is taken first."""
     plan = s.drawing
     if not plan or not plan.get("fits") or not _shown_green(s):
         return s
@@ -9126,8 +9128,26 @@ def way_in_drawn(s: Screened, lot: QuadfitLot) -> Screened:
     # the one drawn, or off any narrower than the aisle where none is: drawn
     # where it can (FOLLOWUPS 385).
     if drawn is not None and not plan.get("lane") and not _mouth_open(drawn, lot):
-        return side_drive.mouth_drawn(drawn, lambda way: _drive_ground_kept(drawn, lot, way)) or drawn
+        def kept(way: dict[str, Any]) -> bool:
+            return _drive_ground_kept(drawn, lot, way)
+
+        def passed(way: dict[str, Any]) -> bool:
+            return kept(way) and _shown_green(reads(dataclasses.replace(drawn, drawing=way)))
+
+        return (reads and side_drive.mouth_drawn(drawn, passed)) or side_drive.mouth_drawn(drawn, kept) or drawn
     return drawn or s
+
+
+def _drive_place_reads(
+    lot: QuadfitLot, roads: Any, *, policy: SlackPolicy, relief: ReliefPolicy
+) -> Callable[[Screened], Screened]:
+    """The checks after :func:`way_in_drawn` that another place for the drive
+    into the same court may answer: its clear-vision area and the lot lines."""
+
+    def read(s: Screened) -> Screened:
+        return driveway_lot_line_checked(sight_driveway_checked(s, lot, roads, policy=policy, relief=relief), policy)
+
+    return read
 
 
 def _mouth_open(s: Screened, lot: QuadfitLot) -> bool:
@@ -11548,7 +11568,7 @@ def _end_read(s: Screened, lot: QuadfitLot, roads: Any, *, policy: SlackPolicy, 
     s = court_yard_checked(s, policy=policy, relief=relief)
     s = alley_court_checked(s, policy=policy, relief=relief)
     s = drive_throat_checked(s, policy=policy, relief=relief)
-    s = way_in_drawn(s, lot)
+    s = way_in_drawn(s, lot, _drive_place_reads(lot, roads, policy=policy, relief=relief))
     s = sight_driveway_checked(s, lot, roads, policy=policy, relief=relief)
     s = sight_corner_court_checked(s, lot, policy=policy, relief=relief)
     s = entrance_drawn_checked(s, policy=policy, relief=relief)
@@ -14102,7 +14122,7 @@ def _screen_lot_once(
         # A moved side-street court's drive, proven again on the plan kept.
         won = side_drive.settled(won)
         # The way in it runs where its lane points elsewhere (FOLLOWUPS 355).
-        won = way_in_drawn(won, lot)
+        won = way_in_drawn(won, lot, _drive_place_reads(lot, roads, policy=policy, relief=relief))
         won = sight_driveway_checked(won, lot, roads, policy=policy, relief=relief)
         won = sight_corner_court_checked(won, lot, policy=policy, relief=relief)
         won = entrance_drawn_checked(won, policy=policy, relief=relief)

@@ -352,7 +352,7 @@ def proved(
     """``drawn`` with its drive, or None where none is proven (module
     docstring). Of the drives found, the shortest. ``site`` is ``s``'s own,
     from a caller that asks of many spots; ``lets`` as :func:`_proved`'s."""
-    if not drawn or not drawn.get("fits") or drawn.get("tight"):
+    if not drawn or not drawn.get("fits") or (drawn.get("tight") and lets is None):
         return None
     ring, parked = drawn.get("building"), drawn.get("court")
     lot = s.lot.lot_geom
@@ -374,10 +374,12 @@ def _proved(
 ) -> tuple[tuple[float, float], ...] | None:
     """The drive of the building ``ring`` and the court ``parked``
     (:func:`proved`), or None. With ``lets``, only one a car was found to use
-    every stall from, and that ``lets`` lets be drawn."""
+    every stall from, and that ``lets`` lets be drawn: the plan's drive as it
+    is kept, its court moved nowhere."""
     building, court = Polygon(ring), Polygon(parked)
     named, streets = site.named, site.streets
-    for line, yard_ft in zip(site.lines, site.yards_ft):
+    # Asked of a court being moved: one kept where it stands was read there.
+    for line, yard_ft in zip(site.lines, site.yards_ft) if lets is None else ():
         if court.distance(line) + TOL_FT < yard_ft:
             return None
     width = site.width
@@ -466,7 +468,8 @@ def mouth_open(s: Any, drawn: dict[str, Any] | None, drive: Any = None) -> bool:
     the court, covers one of the ways :func:`_mouth_ways` asks for as far as
     it runs. True where the plan's court is not fed at its end or any place
     along its aisle serves; False where one is asked for and no drive is
-    drawn. A plan with a lane is asked only of a ``drive`` given: its lane is
+    drawn, but for a court that runs on past its row as far as the ledger's
+    own (:meth:`flats.ingest.court_mouth.Needs.runs_on`). A plan with a lane is asked only of a ``drive`` given: its lane is
     the turning ledger's own (:mod:`flats.score.turns`)."""
     ring, parked = (drawn or {}).get("building"), (drawn or {}).get("court")
     if not (drawn and drawn.get("fits") and ring and parked) or min(len(ring), len(parked)) < 4:
@@ -483,7 +486,7 @@ def mouth_open(s: Any, drawn: dict[str, Any] | None, drive: Any = None) -> bool:
     if asked is None:
         return True
     if not drive or len(drive) < 4:
-        return False
+        return site.mouth.runs_on(x1 - x0)
     out = affinity.rotate(Polygon(drive), turn, origin=(0.0, 0.0)).buffer(0)
     paved = shapely.union_all([out, box(x0, y0, x1, y1)]).buffer(TOL_FT)
     up = y0 + y1 >= b.bounds[1] + b.bounds[3]
