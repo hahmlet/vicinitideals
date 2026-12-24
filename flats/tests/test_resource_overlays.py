@@ -1152,10 +1152,9 @@ EDGE_GREENS = {
         "7607953.4 671203.8, 7607954.2 671222.2, 7607947.3 671222.5, 7607950.7 671300.2, 7608100.6 671293.6, "
         "7608096.2 671193.7))")),
     # Past the first 3,000 ft band (flood-202 2026-12-19): ground below the
-    # 273 ft AH zone's level, reached on the 6,500 ft retrace.
-    "1N3E32DC  -11700": ("gresham", "gresham_flood_edge", (
-        "POLYGON ((7698533.1 682070.6, 7698545.8 682070.3, 7698544.6 682017.9, 7698543.3 681960, "
-        "7698411.1 681963.6, 7698413.9 682073.8, 7698533.1 682070.6))")),
+    # 273 ft AH zone's level, reached on the 6,500 ft retrace. 1N3E32DC  -11700
+    # stood here too and is out (2026-12-24, FOLLOWUPS 501): its lowest lidar
+    # ground is 1.95 ft over the flood level; the 10 m DEM's 3 ft tolerance took it.
     "1S3E07AB  -07200": ("gresham", "gresham_flood_edge", (
         "POLYGON ((7693785.5 676058.4, 7693644.6 676062.3, 7693644.9 676072, 7693649.2 676257, "
         "7693789.8 676253.8, 7693785.5 676058.4))")),
