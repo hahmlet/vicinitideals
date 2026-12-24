@@ -9,7 +9,9 @@ the release 29 read found GREEN with their doors on the wrong street.
 
 from __future__ import annotations
 
+import dataclasses
 import json
+from types import SimpleNamespace
 from typing import Any
 
 import pytest
@@ -27,13 +29,15 @@ from flats.ingest.quadfit import (
     _only_drives,
     _street_kinds,
     door_bearings,
+    drawn_door_turned,
     lot_edges,
     lot_from_row,
 )
 from flats.score import relief, slack
+from flats.score.paper import door_limit
 from flats.score.screen import ENTRANCE_STREET, screen
 from flats.tests.test_entrance_orientation import POD, _fit, codes, facts, rules
-from flats.designs.model import Orientation
+from flats.designs.model import Orientation, Plat
 from flats.encode.load import load_trusted
 
 pytestmark = pytest.mark.unit
@@ -276,3 +280,59 @@ def test_the_front_face_is_named_from_the_streets_a_door_may_face(layers) -> Non
     free = SimpleNamespace(rules=rules(entrance_faces_street="not_required"))
     assert len(_front_face_lines(free, lot)) == 2
     assert len(_front_face_lines(s, lot_from_row(DRIVE_ONLY, layers))) == 1
+
+
+# --- a townhouse row keeps to the front, which may be the drive ----------------
+
+#: 1S224CA01500 (Washington County R-9), GREEN in release 29 as townhouses
+#: with both long walls along the private drive.
+WASH_DRIVE = _row(
+    "1S224CA01500", "R-9", "B", "[16.63, 106.63]",
+    [
+        [7591215.0, 666123.0, 7591086.0, 666084.0, "F"],
+        [7591086.0, 666084.0, 7591058.0, 666178.0, "F"],
+        [7591058.0, 666178.0, 7591187.0, 666216.0, "R"],
+        [7591187.0, 666216.0, 7591215.0, 666123.0, "R"],
+    ],
+    ["drive", "street", None, None],
+    jurisdiction="washington_unincorporated",
+)
+
+
+def _plan(lot: Any, turn: float, plat: Any) -> Any:
+    """The pod in the middle of the lot, its long side ``turn`` degrees."""
+    from shapely import affinity
+
+    x, y = 7591136.0, 666150.0
+    pod = affinity.rotate(box(x - 40, y - 12.5, x + 40, y + 12.5), turn)
+    held = SimpleNamespace(**vars(lot))
+    held.facts = SimpleNamespace(entrance_side_fit=None)
+    return SimpleNamespace(
+        design=POD.model_copy(update={"plat": plat}),
+        rules={"entrance_faces_street": "required", "entrance_angle_max_deg": 45, "orientation_constraint": "axis_required"},
+        lot=held, front_deg=None, drawing={"fits": True, "building": [list(c) for c in pod.exterior.coords]},
+    )
+
+
+def test_a_townhouse_row_along_the_drive_is_held(layers) -> None:
+    lot = lot_from_row(WASH_DRIVE, layers)
+    assert [round(e.length_ft) for e in _door_streets(lot.edges)] == [98]
+    assert door_limit(_plan(lot, 16.6, Plat.unit_lots).rules, POD) is None
+    assert drawn_door_turned(_plan(lot, 16.6, Plat.unit_lots))
+    assert not drawn_door_turned(_plan(lot, 106.6, Plat.unit_lots))
+
+
+def test_a_lot_with_no_shut_line_is_read_as_before(layers) -> None:
+    lot = lot_from_row({**WASH_DRIVE, "street_kind_json": json.dumps(["street", "street", None, None])}, layers)
+    assert not drawn_door_turned(_plan(lot, 16.6, Plat.unit_lots))
+    alone = lot_from_row({**WASH_DRIVE, "street_kind_json": json.dumps(["drive", "drive", None, None])}, layers)
+    assert not drawn_door_turned(_plan(alone, 16.6, Plat.unit_lots))
+
+
+def test_the_screen_holds_the_townhouse_row_drawn_off_the_street() -> None:
+    way = _fit(0.0, Orientation.width_facing)
+    pol = {"policy": slack.load_policy(), "relief": relief.load_policy()}
+    zone = {"entrance_faces_street": "required", "entrance_angle_max_deg": 45, "orientation_constraint": "axis_required"}
+    held = screen(rules(**zone), dataclasses.replace(facts(), entrance_drawn_turned=True), POD, way, **pol)
+    free = screen(rules(**zone), facts(), POD, way, **pol)
+    assert "ENTRANCE-DRAWN" in codes(held) and "ENTRANCE-DRAWN" not in codes(free)

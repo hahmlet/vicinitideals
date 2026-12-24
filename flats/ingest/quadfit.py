@@ -344,6 +344,7 @@ from flats.score.paper import (
     door_rule,
     door_turned,
     doors_to_the_side,
+    drawn_door_limit,
     drive_at_street,
     drive_width,
     entrance_unsettled,
@@ -5029,6 +5030,16 @@ def _doors_face_a_street(
     return False
 
 
+def _shut_line(lot: "QuadfitLot") -> bool:
+    """Whether some street line of ``lot`` is one its doors may not face
+    (:attr:`Edge.door_street` False): a private drive beside a public street,
+    or a street other than the one the code names."""
+    return lot.edges is not None and any(
+        e.cls in (EdgeClass.front, EdgeClass.street_side) and not e.alley and not e.door_street
+        for e in lot.edges.edges
+    )
+
+
 def drawn_door_turned(s: "Screened", drawing: Mapping[str, Any] | None = None) -> bool:
     """Whether ``drawing`` (``s``'s own where omitted) stands the building
     with its door face more than :data:`flats.score.paper.ENTRANCE_TURN_DEG`
@@ -5051,6 +5062,9 @@ def drawn_door_turned(s: "Screened", drawing: Mapping[str, Any] | None = None) -
     if s.design.door_face != "width":
         return False
     limit = door_limit(s.rules, s.design)
+    if limit is None and _shut_line(s.lot):
+        # A townhouse row keeps to the front, which may be the shut line.
+        limit = drawn_door_limit(s.rules, s.design)
     if limit is not None:
         drawing = s.drawing if drawing is None else drawing
         if not drawing or not drawing.get("fits"):

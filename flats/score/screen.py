@@ -103,6 +103,7 @@ from flats.score.paper import (
     drive_in_side_street_yard,
     door_limit,
     door_turned,
+    drawn_door_limit,
     endwise_turned_only,
     endwise_yard_ft,
     entrance_street_named,
@@ -3867,7 +3868,7 @@ def _checks(
     if (
         fit.fits
         and lot.entrance_drawn_turned
-        and door_limit(rules, design) is not None
+        and drawn_door_limit(rules, design) is not None
     ):
         unmeasured.add(ENTRANCE_DRAWN)
     # The street they face (FOLLOWUPS 153 round 2): where the code names

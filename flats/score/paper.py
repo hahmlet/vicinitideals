@@ -453,6 +453,25 @@ def door_rule(rules: "ZoneResolution", design: Design) -> float | None:
     return float(got) if isinstance(got, (int, float)) and got > 0 else 0.0
 
 
+def drawn_door_limit(rules: "ZoneResolution", design: Design) -> float | None:
+    """:func:`door_limit` for the plan as drawn: the same angle too where the
+    building already keeps its long side to the front
+    (:func:`faces_the_street`: townhouse lots, or an axis the code fixes).
+    That front may be a line the code gives the doors no credit for -- a
+    private drive (FOLLOWUPS 386: 1S224CA01500, GREEN as townhouses facing
+    only the drive) -- so on a lot with such a line the drawing is read
+    (:func:`flats.ingest.quadfit.drawn_door_turned`)."""
+    got = door_limit(rules, design)
+    if got is not None:
+        return got
+    if _DOORS_TO_THE_SIDE.get() or design.door_face != "width" or not faces_the_street(rules, design):
+        return None
+    if rules.get("entrance_faces_street") not in ENTRANCE_REQUIRED:
+        return None
+    angle = rules.get(ENTRANCE_ANGLE_FIELD)
+    return float(angle) if isinstance(angle, (int, float)) and angle > 0 else 0.0
+
+
 #: Set while a lot is searched with its doors free to face a side yard
 #: (:func:`doors_to_the_side`); read only by :func:`door_limit`.
 _DOORS_TO_THE_SIDE: contextvars.ContextVar[bool] = contextvars.ContextVar(
