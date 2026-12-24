@@ -4,10 +4,12 @@ that only one way round, or only a lane, gives is asked once more (FOLLOWUPS
 COURT_OPENED`).
 
 The real lots are the scan's own rows (``fixtures/turned_real_lots.json``),
-screened with no truck roads and no elevations held: 12E32BB00400 and
-22E07AC03800 (Clackamas County), whose drive was held with the building end-on
-and which pass broadside; 1S1E20CD  -09600 (Portland), a corner RED for want
-of a lane off its quieter front, whose court opens straight on that front.
+screened with no truck roads and no elevations held: 12E32BB00400 (Clackamas
+County), 1S2E12CC  -00804 and 1S118AB02000, whose drive was held with the
+building end-on and which pass broadside, the first by the spots' own search,
+which now turns the building too (FOLLOWUPS 385); 1S1E20CD  -09600 (Portland),
+a corner RED for want of a lane off its quieter front, whose court opens
+straight on that front.
 """
 
 from __future__ import annotations
@@ -70,7 +72,7 @@ def _screen(tlid, rules):
 
 @pytest.mark.parametrize(
     ("tlid", "hold"),
-    [("12E32BB00400", "ACCESS-DRIVE-BUSIER-STREET"), ("22E07AC03800", "ACCESS-DRIVE-UNDRAWN")],
+    [("1S2E12CC  -00804", "ACCESS-DRIVE-UNDRAWN"), ("1S118AB02000", "SIGHT-DRIVEWAY")],
 )
 def test_a_lot_held_on_its_drive_end_on_is_green_broadside(rules, monkeypatch, tlid, hold) -> None:
     s = _screen(tlid, rules)
@@ -84,6 +86,12 @@ def test_a_lot_held_on_its_drive_end_on_is_green_broadside(rules, monkeypatch, t
     assert hold in {f.code for f in was.signed.flags}
     # Its court opens elsewhere: the plan taken is not the held one let through.
     assert Polygon(was.drawing["court"]).symmetric_difference(Polygon(s.drawing["court"])).area > 1000
+
+
+def test_a_corner_held_end_on_is_green_broadside_whichever_search_turns_it(rules) -> None:
+    s = _screen("12E32BB00400", rules)
+    assert s.signed.colour is Colour.green and s.fit.orientation is WIDE and not s.signed.binds
+    assert all_holds.TURNED_KEY in s.foundation or all_holds.KEY in s.foundation
 
 
 def test_a_corner_with_no_room_for_a_lane_opens_its_court_on_the_quiet_front(rules, monkeypatch) -> None:
