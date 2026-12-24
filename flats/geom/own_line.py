@@ -149,6 +149,62 @@ def lowest(cls: str | None, classes: Sequence[str | None], order: Sequence[str])
     return order.index(cls) == min(order.index(c) for c in classes)  # type: ignore[arg-type]
 
 
+def one_line(
+    chain: Sequence[Any],
+    whole: Sequence[Any],
+    cls: str,
+    classes: Sequence[str | None],
+    order: Sequence[str],
+    line_class: Callable[[Any], str | None],
+) -> tuple[Any, ...] | None:
+    """The straight run of a frontage of class ``cls`` a drive may be proved
+    on, or None: the lot's street of the lowest class, the rest of its own
+    line (``whole``) asked too (module docstring)."""
+    from flats.geom.driveway_spacing import MIN_READ_EDGE_FT, corner_pieces
+
+    if not lowest(cls, classes, order):
+        return None
+    run = straight_run(chain)
+    corner = corner_pieces(whole)
+    rest = [
+        e for k, e in enumerate(whole) if e not in run and k not in corner and e.length_ft >= MIN_READ_EDGE_FT
+    ]
+    if rest and not lowest(cls, [cls, *(line_class(e) for e in rest)], order):
+        return None
+    return run
+
+
+def off_corners(
+    run: Sequence[Any],
+    cls: str,
+    rules: "SpacingRules",
+    read: Callable[[Sequence[Any], "SpacingRules", list[tuple[Any, ...]]], tuple[str, str]],
+) -> tuple[list[tuple[Any, ...]], str] | None:
+    """The distances a drive on ``run`` keeps from the street corners by the
+    entry's rules with ``cls`` not barred, and the account; None where they
+    leave no spot, or are not read."""
+    from flats.geom.driveway_spacing import CLEAR
+
+    queue = any(cls in r.on and r.unread_cross for r in rules.intersections)
+    opened = dataclasses.replace(
+        rules,
+        frontage={k: v for k, v in rules.frontage.items() if k != cls},
+        across_t=None if queue else rules.across_t,
+        t_intersection=None,
+    )
+    needs: list[tuple[Any, ...]] = []
+    got, said = read(run, opened, needs)
+    return (needs, said) if got == CLEAR else None
+
+
+def has_room(long: float, needs: Sequence[tuple[Any, ...]]) -> bool:
+    """Whether some spot on a run ``long`` feet keeps every distance."""
+    from flats.geom.driveway_spacing import PASS_APRON_FT, PASS_INSET_FT
+
+    room = _best_clearance_with_allowances(long, [(n[0], n[1]) for n in needs], PASS_APRON_FT, inset=PASS_INSET_FT)
+    return room >= 0.0
+
+
 def proved(
     chain: Sequence[Any],
     whole: Sequence[Any],
@@ -164,37 +220,25 @@ def proved(
     one line of this one is on; ``read`` reads a frontage's
     street corners by the rules it is given, filling the distances kept
     (:func:`flats.geom.driveway_spacing._chain_reading`)."""
-    from flats.geom.driveway_spacing import CLEAR, MIN_READ_EDGE_FT, PASS_APRON_FT, PASS_INSET_FT, corner_pieces
+    from flats.geom.driveway_spacing import PASS_APRON_FT
 
     own = rules.own_line
-    if own is None or cls not in own.figures or not lowest(cls, classes, own.order):
+    if own is None or cls not in own.figures:
         return None
-    run = straight_run(chain)
-    corner = corner_pieces(whole)
-    rest = [
-        e for k, e in enumerate(whole) if e not in run and k not in corner and e.length_ft >= MIN_READ_EDGE_FT
-    ]
-    if rest and not lowest(cls, [cls, *(line_class(e) for e in rest)], own.order):
+    run = one_line(chain, whole, cls, classes, own.order, line_class)
+    if run is None:
         return None
     long = sum(e.length_ft for e in run)
     figure = own.figures[cls].figure_ft
     keep = figure + 2.0 * own.wing_ft
     if long < 2.0 * keep + PASS_APRON_FT:
         return None
-    queue = any(cls in r.on and r.unread_cross for r in rules.intersections)
-    opened = dataclasses.replace(
-        rules,
-        frontage={k: v for k, v in rules.frontage.items() if k != cls},
-        across_t=None if queue else rules.across_t,
-        t_intersection=None,
-    )
-    needs: list[tuple[Any, ...]] = []
-    got, said = read(run, opened, needs)
-    if got != CLEAR:
+    kept = off_corners(run, cls, rules, read)
+    if kept is None:
         return None
+    needs, said = kept
     needs += [(0.0, keep), (long, keep)]
-    room = _best_clearance_with_allowances(long, [(n[0], n[1]) for n in needs], PASS_APRON_FT, inset=PASS_INSET_FT)
-    if room < 0.0:
+    if not has_room(long, needs):
         return None
     return Proof(run, needs, (
         f"{said}; {long:.0f} ft of one straight street line, a drive {keep:.0f} ft in from both ends keeps "
@@ -202,4 +246,7 @@ def proved(
     ))
 
 
-__all__ = ["OwnFigure", "OwnLine", "Proof", "lowest", "parse", "proved", "straight_run"]
+__all__ = [
+    "OwnFigure", "OwnLine", "Proof", "has_room", "lowest", "off_corners", "one_line", "parse", "proved",
+    "straight_run",
+]

@@ -1,0 +1,192 @@
+{
+ "name": "forest_grove_posted_speed",
+ "source": {
+  "orders": {
+   "url": "https://ecmnet.odot.state.or.us/SpeedZone/Search/Index",
+   "what": "Oregon Department of Transportation speed zone order database: the most recent order for a road. A street a statute alone sets the speed of (25 mph in a residence district, ORS 811.111) has no order.",
+   "fetched": "2026-12-24",
+   "licence": "none printed; public orders of a state agency",
+   "documents": {
+    "J7785": {
+     "date": "2006-02-23",
+     "url": "https://ecmnet.odot.state.or.us/SpeedZone/Search/getDoc?docId=6cd6407f-6c5d-4735-b2ce-4768643c616f",
+     "sha256": "a090bc7136a38e34fbec80f93f23a37ece7c8da92788edb43da725889f798c4d"
+    },
+    "J8665": {
+     "date": "2013-09-26",
+     "url": "https://ecmnet.odot.state.or.us/SpeedZone/Search/getDoc?docId=8140c9e9-beb1-424d-85ed-3e740565a5d6",
+     "sha256": "648b576c853157ddd1f001bc9714f6b3db37a3210a3261b120fcaa31ab80f028"
+    },
+    "J7786": {
+     "date": "2006-02-23",
+     "url": "https://ecmnet.odot.state.or.us/SpeedZone/Search/getDoc?docId=4f5ec69e-15f7-455a-8b6a-26af47e832ab",
+     "sha256": "d48b58c1630cdd4bffad3f4e5ca8587535bfbfa017fe1e2a2b5bf009cb114dcc"
+    },
+    "J7787": {
+     "date": "2006-02-23",
+     "url": "https://ecmnet.odot.state.or.us/SpeedZone/Search/getDoc?docId=871d6060-8fe8-4127-a42a-c6aaf8edd04d",
+     "sha256": "0194d431e8d00aec185969e002bea3c4f460165856c4d0fb68007c974502bb7a"
+    },
+    "14128": {
+     "date": "not printed on the order's text layer",
+     "url": "https://ecmnet.odot.state.or.us/SpeedZone/Search/getDoc?docId=faceb227-c30c-cc96-8415-986615a00000",
+     "sha256": "80c4721a4da6c084342146511cab8675881729f0c05d308bcf52e0972388ba3b"
+    }
+   }
+  },
+  "figure": {
+   "map": "Forest Grove Transportation System Plan (Ordinance 2014-03, Exhibit A), Figure 3-8, Existing Speed Zones and Traffic Controls (2013), printed page 40, PDF page 52",
+   "url": "https://www.forestgrove-or.gov/Archive.aspx?ADID=236",
+   "sha256": "198aa6ed9aa7dd1960df40e02f970a27f4bff5b1c89f1d70b2a8813bfead1e77",
+   "fetched": "2026-12-24",
+   "licence": "none printed; the city's adopted plan"
+  },
+  "read": "A street is listed only where an ODOT order names it, or where the figure colours it 25 mph AND a search of the order database by its name on 2026-12-24 found no order on it in Forest Grove: a speed above the statute's needs an order (ORS 810.180), so none set since 2013 raises it. A street whose parts differ takes its highest speed throughout. A street not listed, or off the box given, has no speed read and keeps the code's largest distance."
+ },
+ "streets": [
+  {
+   "name": "B ST",
+   "centreline": "B",
+   "mph": 40,
+   "read": "J7785",
+   "note": "25, 35 and 40 mph from Pacific Avenue to OR 47; the highest of them, on the whole street"
+  },
+  {
+   "name": "SUNSET DR",
+   "centreline": "SUNSET",
+   "mph": 35,
+   "read": "J7787",
+   "note": "25 mph south of 23rd Place, 35 mph north; the higher, on the whole street"
+  },
+  {
+   "name": "UNIVERSITY AVE",
+   "centreline": "UNIVERSITY",
+   "mph": 25,
+   "read": "J7787",
+   "note": "25 mph, College Way to Sunset Drive"
+  },
+  {
+   "name": "19TH AVE",
+   "centreline": "19TH",
+   "mph": 35,
+   "read": "J7786",
+   "note": "25, 30 and 35 mph on the one-way couplet, 25 on the figure east of it; the highest, on the whole street"
+  },
+  {
+   "name": "OAK ST",
+   "centreline": "OAK",
+   "mph": 35,
+   "read": "14128",
+   "note": "35 mph, OR 47 to 0.11 mile north of 22nd Avenue, 25 on the figure south of it; the higher, on the whole street"
+  },
+  {
+   "name": "NICHOLS LN",
+   "centreline": "NICHOLS",
+   "mph": 25,
+   "read": "J8665",
+   "note": "25 mph, B Street to 200 ft east of Limpus Lane; 25 on the figure west of it"
+  },
+  {
+   "name": "26TH AVE",
+   "centreline": "26TH",
+   "mph": 25,
+   "read": "TSP Figure 3-8"
+  },
+  {
+   "name": "HAWTHORNE ST",
+   "centreline": "HAWTHORNE",
+   "mph": 25,
+   "read": "TSP Figure 3-8"
+  },
+  {
+   "name": "MAIN ST",
+   "centreline": "MAIN",
+   "mph": 25,
+   "read": "TSP Figure 3-8",
+   "note": "south of Bonnie Lane, the stretch the figure colours",
+   "box": [
+    7532500,
+    684400,
+    7533200,
+    691375
+   ]
+  },
+  {
+   "name": "ELM ST",
+   "centreline": "ELM",
+   "mph": 25,
+   "read": "TSP Figure 3-8",
+   "note": "south of 26th Avenue, the stretch the figure colours",
+   "box": [
+    7534700,
+    680200,
+    7535400,
+    689110
+   ]
+  },
+  {
+   "name": "WILLAMINA AVE",
+   "centreline": "WILLAMINA",
+   "mph": 25,
+   "read": "TSP Figure 3-8",
+   "note": "west of Sunset Drive, the stretch the figure colours",
+   "box": [
+    7525000,
+    689200,
+    7534000,
+    690700
+   ]
+  },
+  {
+   "name": "22ND AVE",
+   "centreline": "22ND",
+   "mph": 25,
+   "read": "TSP Figure 3-8",
+   "note": "west of Oak Street, the stretch the figure colours",
+   "box": [
+    7530200,
+    686900,
+    7538905,
+    687450
+   ]
+  },
+  {
+   "name": "23RD AVE",
+   "centreline": "23RD",
+   "mph": 25,
+   "read": "TSP Figure 3-8",
+   "note": "west of Hawthorne Street, the stretch the figure colours",
+   "box": [
+    7530200,
+    687200,
+    7536150,
+    688050
+   ]
+  },
+  {
+   "name": "LAUREL ST",
+   "centreline": "LAUREL",
+   "mph": 25,
+   "read": "TSP Figure 3-8"
+  },
+  {
+   "name": "MAPLE ST",
+   "centreline": "MAPLE",
+   "mph": 25,
+   "read": "TSP Figure 3-8"
+  },
+  {
+   "name": "GALES WAY",
+   "centreline": "GALES",
+   "mph": 25,
+   "read": "TSP Figure 3-8"
+  },
+  {
+   "name": "CEDAR ST",
+   "centreline": "CEDAR",
+   "mph": 25,
+   "read": "TSP Figure 3-8"
+  }
+ ],
+ "centreline": "The name Metro's street file gives the same street, which leaves the street type off: read only on a collector, and no two of the city's collectors share one (Mountain View Drive and Lane do, and neither is listed)."
+}

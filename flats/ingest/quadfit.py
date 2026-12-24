@@ -256,6 +256,7 @@ from flats.geom.durham_apron import (
     maximum_clearance_ft,
 )
 from flats.geom import access_setback, access_strip, busy_fronts, corner_rank, driveway_lot_line, driveway_spacing
+from flats.geom import house_drives
 from flats.geom.flag_lot import observed_flag_lot, shape_record
 from flats.geom import sewer
 from flats.geom import utility_ground
@@ -5821,6 +5822,13 @@ def with_driveway_spacing(
             from flats.geom.curbs import load as load_street_edges
 
             widths = load_street_edges(sources)
+    # Which neighbours are houses, where the code leaves their driveways out
+    # of its spacing (Forest Grove, FOLLOWUPS 513).
+    houses = {
+        layer_id: house_drives.Ground(maps.get(held.owner_map), house_drives.house_rows(fabric, held.addressed))
+        for layer_id in sorted({_layer_id(r) for r in reached})
+        if (held := rules[layer_id].house_drives) is not None and fabric is not None and lots is not None
+    }
 
     def answers(
         row: dict[str, Any],
@@ -5855,6 +5863,9 @@ def with_driveway_spacing(
                 ends,
                 each,
                 classed=classed,
+                houses=houses.get(_layer_id(row))
+                if spacing.house_drives is not None and str(row.get("zone") or "") not in spacing.house_drives.held_zones
+                else None,
             )
             if maps.get(spacing.map or "") is None and spacing.map:
                 why = f"no {spacing.map} map in the snapshot; " + why
