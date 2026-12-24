@@ -1,5 +1,7 @@
 # Stage plan for the FLATS screening core (300, option 2)
 
+> The order of steps and the migration order are updated for rel29 in [stage_plan_300b.md](stage_plan_300b.md) (2026-12-23).
+
 Line numbers are `flats/ingest/quadfit.py` on `origin/flats/rel27` (3151958a0) unless a file is named. I read code only and ran no lots.
 
 **Main points**

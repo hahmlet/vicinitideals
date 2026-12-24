@@ -337,6 +337,77 @@ def test_a_green_only_a_routed_drive_reaches_is_held(corpus, policies) -> None: 
     assert drive_street_checked(stale, lot).signed.triage is Triage.yellow
 
 
+@pytest.mark.parametrize("y", [0.0, 0.3, 5.0, -0.3])
+def test_a_lane_on_the_street_line_is_its_own_way_in(y) -> None:
+    """Portland RX and CM1 (no front yard): the building and its lane end on
+    the street line, no ground is left to run a drive over, and the lot was
+    held for drawing none (FOLLOWUPS 373)."""
+    from flats.fit.front_drive import straight
+
+    lot, street = shapely.box(0, 0, 100, 200), (0, 0, 100, 0)
+    how = {"angle_deg": 0.0, "lines": [street, (100, 0, 100, 200), (100, 200, 0, 200), (0, 200, 0, 0)]}
+    plan = {
+        "fits": True,
+        "building": _ring(shapely.box(15, y, 71, y + 36)),
+        "lane": _ring(shapely.box(71, y, 83, y + 36)),
+        "court": _ring(shapely.box(15, y + 36, 83, y + 87)),
+    }
+    (run,) = straight(plan, lot, streets=[street], lane_alone=True, **how)
+    assert (run.bounds[0], run.bounds[2]) == pytest.approx((71, 83)) and run.bounds[1] == pytest.approx(0)
+    # The same lane ending on a neighbour's line is no way in.
+    assert not straight(plan, lot, streets=[(0, 0, 60, 0)], lane_alone=True, **how)
+    # A court with no lane, its end on the street line at the side.
+    side = {**plan, "lane": None, "court": _ring(shapely.box(15, y + 36, 100, y + 87))}
+    runs = straight(side, lot, streets=[(100, 0, 100, 200)], **how)
+    assert runs and all(r.bounds[2] == pytest.approx(100) for r in runs)
+    assert not straight({**side, "court": _ring(shapely.box(15, y + 36, 83, y + 87))}, lot, streets=[(90, 0, 90, 5)], **how)
+
+
+def _compared(lot, s, other, *, kept_red=False, last=None):
+    """:func:`drive_holds_kept` where ``s``, held, loses to ``other``;
+    ``last``, what the pass with the hold left for the end keeps."""
+    from flats.ingest import quadfit as q
+
+    asked = []
+
+    def run(some):
+        asked.append(q._DRIVE_HOLDS.get().waits)
+        got = drive_street_checked(s, lot)
+        if asked[-1] and last is not None:
+            return [last]
+        return [got if q._colour_rank(got) == 2 and not kept_red else other]
+
+    (out,) = q.drive_holds_kept(lot, [s.design], run)
+    return out, asked
+
+
+def test_a_plan_held_for_no_drive_is_not_lost_to_a_red_one(corpus, policies) -> None:  # noqa: F811
+    """32E08AC13100, 1S3E13DB  -02601 and 1N231AA00200 read RED: the plan
+    held lost to one that ended RED (FOLLOWUPS 373, the rule of 329)."""
+    from flats.score.flags import Colour
+
+    lot, s = _flag_lot(corpus, policies, 16.0)
+    red = held_on_its_own(s, Triage.red, "", "")
+    out, asked = _compared(lot, s, red)
+    assert asked == [False, True]
+    assert out.signed.colour is Colour.yellow and out.screening.colour is not Colour.green
+    assert CLOSER_LOOK_DRIVE_UNDRAWN in out.signed.reasons and out.drive_held
+    # RED with the hold left for the end too: measured to miss, it stays RED.
+    out, asked = _compared(lot, s, red, kept_red=True)
+    assert asked == [False, True] and out is red
+    # The plan kept there draws its drive: another reading's was held, so it
+    # is YELLOW for that, never GREEN.
+    _, drawn = _end_on(corpus, policies)
+    drawn = dataclasses.replace(drawn, screened_on=_end_on(corpus, policies)[0])
+    out, _ = _compared(lot, s, red, last=drawn)
+    assert out.signed.colour is Colour.yellow and out.screening.colour is not Colour.green
+    assert "LOT-READING-UNSETTLED" in {f.code for f in out.signed.flags}
+    # Lost to a plan not RED, or nothing held: one screen, as before.
+    near = held_on_its_own(s, Triage.yellow, "FOUNDATION-NEAR-CAP", "FACT_UNOBSERVED")
+    out, asked = _compared(lot, s, near)
+    assert asked == [False] and out is near
+
+
 def _end_on(corpus, policies, court_y0: float = 30.0):  # noqa: F811
     """A 100 x 150 lot, the street along its south: the building stood end to
     the street, its lane pointed at the west line, the court east of it from
@@ -467,3 +538,43 @@ def test_the_undrawn_hold_is_said_in_words_and_cited() -> None:
 
     assert "no driveway" in _REASON_WORDS[CLOSER_LOOK_DRIVE_UNDRAWN]
     assert "drawn lane" in cites.register().flags[DRIVE_UNDRAWN].measure
+
+
+def test_a_run_left_out_for_the_street_it_cannot_reach_was_never_kept():
+    """rel29-speed: :class:`flats.fit.front_drive.Crossing` drops a run before
+    it is cut to the lot only where :func:`flats.fit.front_drive._meeting`
+    would have dropped it."""
+    import random
+
+    import shapely
+    from shapely import affinity
+
+    from flats.fit import front_drive as fd
+
+    rng, kept, dropped = random.Random(29), 0, 0
+    for _ in range(400):
+        turn = rng.choice((0.0, 90.0, rng.uniform(0, 180)))
+        lot = affinity.rotate(shapely.box(0, 0, 120, 160), turn, origin=(0, 0))
+        ring = [p[:2] for p in lot.exterior.coords]
+        streets = tuple((*ring[i], *ring[i + 1]) for i in rng.sample(range(4), rng.choice((1, 2))))
+        x, y = rng.uniform(5, 45), rng.uniform(5, 60)
+        off = turn + rng.choice((0.0, rng.uniform(-8, 8)))
+        if rng.random() < 0.3:
+            y, off = 0.0, turn  # the building on the lot's own line (FOLLOWUPS 373)
+
+        def at(*b, off=off):
+            return affinity.rotate(shapely.box(*b), off, origin=(0, 0))
+
+        building, court = at(x, y, x + 60, y + 35), at(x, y + 35, x + 60, y + 78)
+        lane = rng.choice((None, at(x + 60, y, x + 72, y + 35)))
+        lines = [shapely.LineString((s[:2], s[2:])) for s in streets]
+        street, wide = shapely.union_all(lines), 12.0
+        for one in (None, wide):
+            how = (building, lane, court, None, lot, None, one)
+            want = fd._meeting(fd._straight(*how), street, wide)
+            runs = fd._straight(*how, fd.Crossing(lines, wide - fd.TOL_FT))
+            got = fd._meeting(runs, street, wide)
+            assert [g.wkb for g in got] == [w.wkb for w in want]
+            kept += len(want)
+            dropped += len(fd._straight(*how)) - len(runs)
+    assert kept > 500 and dropped > 5000

@@ -51,6 +51,7 @@ import shapely
 from shapely import affinity
 from shapely.geometry import LineString, MultiLineString, Point, Polygon, box
 
+from flats.fit.searches import exact, kept, rings
 from flats.geom.edges import EdgeClass
 from flats.geom.street_class import FRONT_ACCESS
 
@@ -194,16 +195,24 @@ def street_yard_ft(s: Any, street: Sequence[Line], every: Sequence[Sequence[Line
     return max(need)
 
 
-def _aisles(s: Any, depth: float) -> list[tuple[float, float]]:
-    """The depths of the court its aisle may stand at, from its edge by the
-    building: the bands :func:`flats.fit.draw.court_end_opening_ft` reads."""
+def _aisle_reads(s: Any) -> tuple[float, float]:
+    """How far off the building the court's paving starts and how deep its
+    stalls are: what :func:`_aisles` reads of the plan."""
 
     def stated(field: str, base: float) -> float:
         got = s.rules.get(field)
         return max(base, float(got)) if isinstance(got, (int, float)) and not isinstance(got, bool) else base
 
-    gap = stated("parking_building_buffer_ft", s.design.parking.building_gap_ft)
-    stall = stated("parking_stall_depth_ft", s.design.parking.stall_depth_ft)
+    return (
+        stated("parking_building_buffer_ft", s.design.parking.building_gap_ft),
+        stated("parking_stall_depth_ft", s.design.parking.stall_depth_ft),
+    )
+
+
+def _aisles(s: Any, depth: float) -> list[tuple[float, float]]:
+    """The depths of the court its aisle may stand at, from its edge by the
+    building: the bands :func:`flats.fit.draw.court_end_opening_ft` reads."""
+    gap, stall = _aisle_reads(s)
     aisle = depth - gap - stall
     if 0.0 < aisle < depth - gap:
         return [(gap, gap + aisle), (depth - aisle, depth)]
@@ -273,6 +282,19 @@ class Site:
     def barred(self) -> list[Any]:
         return [g for g in (self.s.lot.carve, self.s.lot.steep) if g is not None and not g.is_empty]
 
+    @functools.cached_property
+    def key(self) -> object:
+        """One object for every site of the lot that proves a drive on the
+        same ground, streets and words of the code: everything here a proof
+        reads (:meth:`flats.fit.searches.Searches.kept`)."""
+        lot = self.s.lot
+        reads = (
+            frozenset(self.named), tuple(self.streets), tuple(self.yards_ft), self.width, self.spaced,
+            repr(lot.driveway_spacing_at), repr(lot.state_highway_at), exact(lot.lot_geom),
+            tuple(map(exact, self.barred)), _aisle_reads(self.s),
+        )
+        return kept(lot, "drive site", reads, object)
+
 
 def _first_sound(ways: Sequence[_Way], site: Site, building: Any, width: float, world: Any) -> Any | None:
     """The drive down the first of ``ways`` that is sound (module docstring),
@@ -319,11 +341,20 @@ def proved(s: Any, drawn: dict[str, Any] | None, site: Site | None = None) -> di
         return None
     if drawn.get("lane"):
         return None
-    building, court = Polygon(ring), Polygon(parked)
     site = site or Site(s)
-    named, streets = site.named, site.streets
-    if not named or not streets:
+    if not site.named or not site.streets:
         return None
+    drive = kept(
+        s.lot, "drive proved", (site.key, *rings(drawn, ("building", "court"))), lambda: _proved(s, ring, parked, site)
+    )
+    return None if drive is None else {**drawn, KEY: [[x, y] for x, y in drive]}
+
+
+def _proved(s: Any, ring: Any, parked: Any, site: Site) -> tuple[tuple[float, float], ...] | None:
+    """The drive of the building ``ring`` and the court ``parked``
+    (:func:`proved`), or None."""
+    building, court = Polygon(ring), Polygon(parked)
+    named, streets = site.named, site.streets
     for line, yard_ft in zip(site.lines, site.yards_ft):
         if court.distance(line) + TOL_FT < yard_ft:
             return None
@@ -364,9 +395,7 @@ def proved(s: Any, drawn: dict[str, Any] | None, site: Site | None = None) -> di
         best = _first_sound(ways[1:], site, building, width, world)
     if best is None or best.distance(site.every_line) > LINE_FT:
         return None
-    out = dict(drawn)
-    out[KEY] = [[round(x, 1), round(y, 1)] for x, y in best.exterior.coords]
-    return out
+    return tuple((round(x, 1), round(y, 1)) for x, y in best.exterior.coords)
 
 
 def opened(s: Any, lets: Callable[[Any], bool]) -> list[list[float]] | None:
@@ -397,6 +426,13 @@ def lane_proved(s: Any, drawn: dict[str, Any], site: Site | None = None) -> bool
     site = site or Site(s)
     if not site.named or not site.streets or (site.spaced and not s.lot.driveway_spacing_at):
         return False
+    return kept(
+        s.lot, "lane proved", (site.key, *rings(drawn, ("building", "court", "lane"))),
+        lambda: _lane_proved(ring, parked, lane, site),
+    )
+
+
+def _lane_proved(ring: Any, parked: Any, lane: Any, site: Site) -> bool:
     building, court = Polygon(ring), Polygon(parked)
     turn = _frame(court, building)[0] + 90.0
     b, c, way_in = (affinity.rotate(g, turn, origin=(0.0, 0.0)) for g in (building, court, Polygon(lane)))
