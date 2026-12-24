@@ -34,6 +34,10 @@ right-of-way"; Clackamas County Standard Drawings D400 and D500, 80 to 100
 and 90 degrees). Elsewhere the code read is silent and an approach carried on
 the way the drive runs serves too.
 
+Where the two legs do not meet, a car that does get into the lane and out of
+it is driven whole too (:func:`fits`): the ledger holds a few places across
+the lane, not every one.
+
 True is a path every pose of which was tested; False is no path found by any
 of the searches, which errs toward refusing (:mod:`flats.fit.turning`). None
 where the plan cannot be laid out to ask: a court not in the ledger or not
@@ -96,8 +100,11 @@ IN_Y, OUT_Y = -20.65, -10.75
 #: it going out: the way out is asked from both sides and both slants.
 OFF_FT, SLANT_DEG = 0.5, 3.0
 #: Where across the lane the car may stand coming in, feet from the lane's
-#: inner edge, in the order tried: its middle, then nearer one edge.
-IN_X = (6.0, 7.5, 4.5, 8.0, 4.0, 7.0)
+#: inner edge: its middle, and nearer one edge or the other.
+MIDDLE_X = 6.0
+IN_X = (MIDDLE_X, 7.5, 4.5, 8.0, 4.0, 7.0, 5.0, 8.4)
+#: The standoff the ledger's courts have behind the building.
+GAP_FT = 5.0
 #: The ledger of :func:`prove`, one row a court.
 LEDGER = Path(__file__).resolve().parents[1] / "config" / "court_lane_end.json"
 
@@ -114,22 +121,30 @@ def key_of(court: Court) -> str:
 
 
 @functools.lru_cache(maxsize=1)
-def _ledger() -> Mapping[str, tuple[float, ...]]:
+def _ledger() -> Mapping[str, tuple[tuple[float, ...], ...]]:
     held = json.loads(LEDGER.read_text(encoding="utf-8"))["courts"]
-    return {key: tuple(at) for key, at in held.items() if at}
+    return {key: tuple(tuple(at) for at in stalls) for key, stalls in held.items()}
 
 
-def proven(court: Court) -> tuple[float, ...]:
-    """Where the car must be able to stand coming in for every stall of
-    ``court`` to be used (:data:`IN_X`); empty where a stall was proven from
-    nowhere, or the court was never asked."""
-    return _ledger().get(key_of(court), ())
+def proven(court: Court) -> tuple[tuple[float, ...], ...]:
+    """For each stall of ``court``, where the car may stand coming in to use
+    it (:data:`IN_X`): any one of them will do. Empty where a stall was proven
+    from nowhere, or the court was never asked.
+
+    A court standing further behind the building than :data:`GAP_FT` is the
+    ledger's own moved back, with that much more straight lane before it
+    (:attr:`Way.deeper_ft`); one nearer is not held."""
+    if court.gap_ft < GAP_FT:
+        return ()
+    stalls = _ledger().get(key_of(dataclasses.replace(court, gap_ft=GAP_FT)), ())
+    return stalls if all(stalls) else ()
 
 
-def prove(court: Court, i: int) -> float | None:
-    """The first of :data:`IN_X` stall ``i`` is used from with only
-    :data:`LANE_FT` of straight lane, and left by back to :func:`in_lane`;
-    None where there is none. Minutes a stall: what the ledger was written by."""
+def prove(court: Court, i: int, at_x: Sequence[float] = IN_X) -> tuple[float, ...]:
+    """Those of ``at_x`` stall ``i`` is used from with only :data:`LANE_FT` of
+    straight lane, and left by back to :func:`in_lane`. Minutes a stall: what
+    the ledger was written by, which stops at the lane's middle where that
+    serves."""
     court = dataclasses.replace(court, lane_len_ft=LANE_FT)
     ground, stall = court.ground(i), court.stall(i)
     ways = []
@@ -137,12 +152,14 @@ def prove(court: Court, i: int) -> float | None:
         at = parked_pose(stall, nose_out=nose_out)
         if finds(ground, at, lambda p: in_lane(p, court.lane_ft), leave, toward=(court.lane_ft / 2, OUT_Y - 2.0)):
             ways.append((come, at))
-    for x in IN_X:
-        start = Pose(x, IN_Y, math.pi / 2)
-        for come, at in ways:
-            if finds(ground, start, parked_in(stall, at.heading), come, toward=(at.x, at.y)):
-                return x
-    return None
+    return tuple(
+        x
+        for x in at_x
+        if any(
+            finds(ground, Pose(x, IN_Y, math.pi / 2), parked_in(stall, at.heading), come, toward=(at.x, at.y))
+            for come, at in ways
+        )
+    )
 
 
 def joins_court(plan: kept_plan.KeptPlan, run: Any) -> bool:
@@ -164,23 +181,32 @@ class Way:
     the paving, the middle of its mouth on the lot line, and the way out."""
 
     lane_ft: float
-    #: Where across the lane it comes in (:func:`proven`).
-    at: tuple[float, ...]
+    #: Where across the lane it may come in for each stall (:func:`proven`).
+    at: tuple[tuple[float, ...], ...]
     paved: Any
     mouth: tuple[float, float]
     out: float
+    court: Court
+
+    @property
+    def deeper_ft(self) -> float:
+        """How much nearer the court than the ledger's the two legs meet."""
+        return self.court.gap_ft - GAP_FT
 
     def past(self, p: Pose) -> float:
         """How far past the lot line the rear axle is."""
         return (p.x - self.mouth[0]) * math.cos(self.out) + (p.y - self.mouth[1]) * math.sin(self.out)
+
+    def ground(self, i: int) -> Any:
+        """All the car may use with stall ``i`` its own: the drive, the lane
+        and the court's aisle."""
+        return self.paved.union(dataclasses.replace(self.court, lane_len_ft=1.0).ground(i))
 
 
 @dataclasses.dataclass(frozen=True)
 class AtCourt(Way):
     """A drive that joins the parking at the court's far end: ``court``'s
     stalls, and ``paved`` the drive, the lane and the drawn court."""
-
-    court: Court
 
     def ground(self, i: int) -> Any:
         others = shapely.union_all([self.court.stall(j) for j in range(self.court.stalls) if j != i])
@@ -260,39 +286,47 @@ def ways(
         whole = whole.buffer(SEAM_FT, join_style="mitre").buffer(-SEAM_FT, join_style="mitre")
         if whole.geom_type != "Polygon":
             return []  # the drive joins neither
-        got.append(AtCourt(wide, at, whole, (mid.x, mid.y), out, court) if far else Way(wide, at, whole, (mid.x, mid.y), out))
+        got.append((AtCourt if far else Way)(wide, at, whole, (mid.x, mid.y), out, court))
     return got
 
 
-def comes_in(way: Way) -> bool:
-    """Whether a car from the street comes into the lane square, forward only,
-    everywhere across it the court's stalls are used from: sought backward
-    from the lane, the same path driven the other way."""
+def comes_in_at(way: Way, x: float) -> bool:
+    """Whether a car from the street comes into the lane square at ``x``
+    across it, forward only: sought backward from the lane, the same path
+    driven the other way."""
 
     def in_street(p: Pose) -> bool:
         return way.past(p) >= LENGTH_AHEAD_FT and facing(p.heading, way.out + math.pi, 10.0)
 
     c, s = math.cos(way.out), math.sin(way.out)
     toward = (way.mouth[0] + c * LENGTH_AHEAD_FT, way.mouth[1] + s * LENGTH_AHEAD_FT)
-    return all(finds(way.paved, Pose(x, IN_Y, math.pi / 2), in_street, (-1,), toward=toward) for x in way.at)
+    return finds(way.paved, Pose(x, IN_Y + way.deeper_ft, math.pi / 2), in_street, (-1,), toward=toward)
 
 
-def goes_out(way: Way) -> bool:
-    """Whether a car back in the lane (:func:`in_lane`) reaches the street
-    forward only, wherever in that leeway it stands."""
+def goes_out_from(way: Way, dx: float, turn: float) -> bool:
+    """Whether a car back in the lane, ``dx`` off its middle and ``turn`` off
+    square, reaches the street forward only."""
 
     def gone(p: Pose) -> bool:
         return way.past(p) >= 4.0 and facing(p.heading, way.out, 10.0)
 
+    start = Pose(way.lane_ft / 2 + dx, OUT_Y + way.deeper_ft, -math.pi / 2 + turn)
+    return finds(way.paved, start, gone, (1,), toward=way.mouth)
+
+
+def in_two_legs(way: Way) -> bool:
+    """Whether the ledger's court end and this drive meet in the lane, both
+    ways: in where each stall is used from (:func:`proven`), out wherever in
+    :func:`in_lane`'s leeway the car stands."""
+    come = functools.cache(lambda x: comes_in_at(way, x))
+    if not all(any(come(x) for x in stall) for stall in way.at):
+        return False
     slant = math.radians(SLANT_DEG)
     starts = [(0.0, 0.0), (-OFF_FT, -slant), (-OFF_FT, slant), (OFF_FT, -slant), (OFF_FT, slant)]
-    return all(
-        finds(way.paved, Pose(way.lane_ft / 2 + dx, OUT_Y, -math.pi / 2 + turn), gone, (1,), toward=way.mouth)
-        for dx, turn in starts
-    )
+    return all(goes_out_from(way, dx, turn) for dx, turn in starts)
 
 
-def _stall_used(way: AtCourt, i: int) -> bool:
+def _stall_used(way: Way, i: int) -> bool:
     """:func:`flats.fit.turning.usable` of stall ``i`` from the street and
     back, the nose out first: the quicker to answer."""
     c, s = math.cos(way.out), math.sin(way.out)
@@ -312,9 +346,18 @@ def _stall_used(way: AtCourt, i: int) -> bool:
 
 
 def fits(way: Way) -> bool:
-    if isinstance(way, AtCourt):
-        return all(_stall_used(way, i) for i in reversed(range(way.court.stalls)))
-    return comes_in(way) and goes_out(way)
+    """The two legs first, a fraction of a second. Where they do not meet but
+    the car does get into the lane somewhere and out from somewhere, it is
+    driven the whole way, street to stall and back, before the answer is no."""
+    if not isinstance(way, AtCourt):
+        if in_two_legs(way):
+            return True
+        slant = math.radians(SLANT_DEG)
+        if not any(comes_in_at(way, x) for x in IN_X) or not any(
+            goes_out_from(way, dx, turn) for dx in (0.0, -OFF_FT, OFF_FT) for turn in (0.0, -slant, slant)
+        ):
+            return False
+    return all(_stall_used(way, i) for i in reversed(range(way.court.stalls)))
 
 
 def car_fits(
@@ -334,6 +377,5 @@ def car_fits(
 
 
 __all__ = [
-    "APRON_FT", "AtCourt", "Way", "car_fits", "comes_in", "fits", "goes_out", "in_lane", "joins_court", "prove", "proven",
-    "ways",
+    "APRON_FT", "AtCourt", "Way", "car_fits", "fits", "in_lane", "in_two_legs", "joins_court", "prove", "proven", "ways",
 ]

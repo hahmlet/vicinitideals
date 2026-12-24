@@ -124,11 +124,40 @@ def test_a_mirrored_plan_reads_the_same() -> None:
 
 def test_the_court_ends_ledger_is_what_the_search_says() -> None:
     """The nearest stall of a court of the ledger, asked again."""
-    assert db.proven(COURT) and COURT.lane_ft / 2 in db.IN_X
+    assert len(db.proven(COURT)) == COURT.stalls and COURT.lane_ft / 2 == db.MIDDLE_X == db.IN_X[0]
     assert dataclasses.replace(COURT, lane_len_ft=db.LANE_FT).street_end().y == pytest.approx(db.IN_Y)
-    assert db.prove(COURT, 2) in db.proven(COURT)
+    assert db.prove(COURT, 2, db.IN_X[:1]) == db.IN_X[:1] and db.MIDDLE_X in db.proven(COURT)[2]
     held = db._ledger()
-    assert all(set(at) <= set(db.IN_X) for at in held.values())
+    assert all(len(stalls) == 4 and all(at and set(at) <= set(db.IN_X) for at in stalls) for stalls in held.values())
+
+
+def test_a_court_further_back_is_the_same_court() -> None:
+    """Hillsboro and Washington County plans stand it 6.25 ft off the building:
+    the ledger's court with more straight lane before it."""
+    back = dataclasses.replace(COURT, gap_ft=6.25)
+    assert db.proven(back) == db.proven(COURT) and not db.proven(dataclasses.replace(COURT, gap_ft=4.0))
+    (way,) = db.ways(PLAN, EASY, LOT, [SOUTH], back)
+    assert way.deeper_ft == 1.25 and db.fits(way)
+
+
+def test_each_stall_takes_any_place_across_the_lane_it_is_used_from(monkeypatch) -> None:
+    (way,) = db.ways(PLAN, EASY, LOT, [SOUTH], COURT)
+    monkeypatch.setattr(db, "goes_out_from", lambda *a: True)
+    monkeypatch.setattr(db, "comes_in_at", lambda way, x: x != 7.5)
+    assert db.in_two_legs(dataclasses.replace(way, at=((6.0,), (7.5, 8.0))))
+    assert not db.in_two_legs(dataclasses.replace(way, at=((6.0,), (7.5,))))
+
+
+def test_no_is_only_said_after_the_whole_trip(monkeypatch) -> None:
+    (way,) = db.ways(PLAN, EASY, LOT, [SOUTH], COURT)
+    ground = way.ground(3)
+    assert ground.contains(COURT.stall(3).buffer(-0.1)) and not ground.intersects(COURT.stall(1).buffer(-0.1))
+    monkeypatch.setattr(db, "in_two_legs", lambda w: False)
+    monkeypatch.setattr(db, "_stall_used", lambda w, i: True)
+    assert db.fits(way)
+    # A drive the car gets nowhere along is not asked again.
+    monkeypatch.setattr(db, "comes_in_at", lambda w, x: False)
+    assert not db.fits(way)
 
 
 # --- on the screen -----------------------------------------------------------
