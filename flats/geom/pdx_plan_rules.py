@@ -98,7 +98,7 @@ the Pedestrian District maximum setbacks to every commercial site
 facing facades within 10 ft of both street lot lines, and no surface parking
 area within 40 ft of the corner: :func:`lombard_misses`. A parking area is
 the standing and manoeuvring area, not the driveway (33.910,
-``33.910/33.910.030.txt#L667-L668``), so the court is asked.
+``33.910/33.910.030.txt#L660``), so the court is asked.
 
 **West Portland Multicultural (33.595; pdx-plan-measures-3).** The trace
 holds every Subdistrict A and B lot, CM2 and CM3 lots on a commercial

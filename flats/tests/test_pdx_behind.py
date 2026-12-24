@@ -318,7 +318,7 @@ def test_nothing_is_read_outside_the_search(green) -> None:
         raise AssertionError("screened again")
 
     assert pb.placed(green, again=boom, cap=boom, worse=boom) is green
-    assert pb.checked(green, None, object(), rules=None, policy=None, relief=None, step_deg=1.0, roads=None) is green
+    assert pb.checked(green, None, None, object(), reads=None, rules=None, policy=None, relief=None, step_deg=1.0, roads=None) is green
     assert pb.drives_of(green.drawing) is None
     with pb.behind_pass() as searched:
         assert pb.drives_of(green.drawing) is None

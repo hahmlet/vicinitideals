@@ -144,10 +144,11 @@ def blocks_wanted(s4: Path, federal: Path) -> set[tuple[int, int]]:
     import pandas as pd
     import rasterio
     import shapely
-    from pyproj import Transformer
+
+    from flats.geom.ground_grid import to_ground
 
     b = shapely.bounds(shapely.from_wkb(pd.read_parquet(s4, columns=["wkb"]).wkb.values))
-    to = Transformer.from_crs("EPSG:2913", LABEL_CRS, always_xy=True)
+    to = to_ground(LABEL_CRS)
     x, y = to.transform((b[:, 0] + b[:, 2]) / 2, (b[:, 1] + b[:, 3]) / 2)
     open_ = np.isfinite(x) & np.isfinite(y)
     for path in sorted(Path(federal).glob("*.tif")):

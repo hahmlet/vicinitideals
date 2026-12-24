@@ -228,6 +228,12 @@ def taxed(row: Mapping[str, Any]) -> bool:
     return n is not None and n > 0
 
 
+def untaxed(row: Mapping[str, Any]) -> bool:
+    """The roll shows an assessed value of exactly 0. A value the roll does
+    not carry is not shown."""
+    return _number(row.get("ASSESSVAL")) == 0
+
+
 #: The row key that carries the footprint map's area on the lot (sq ft, the
 #: occupancy build's ``footprint_sqft``, :mod:`flats.ingest.occupancy`).
 #: Absent or None: the footprint map was not read for this lot.

@@ -100,6 +100,9 @@ OFFICIAL: frozenset[str] = frozenset(
         # Canby's own site: its 2026 TSP, whose Figure 18 classes the streets
         # CMC 16.10.070(B)(9)(g) spaces driveways by.
         "canbyoregon.gov",
+        # Sherwood's own site: its 2014 TSP (Ord. 2014-012), whose Figure 17
+        # SZCDC 16.106.020 A classes streets by, and Ordinance 2022-004.
+        "sherwoodoregon.gov",
         # Sandy's own site: its 2023 TSP, whose Table 4 prints the right-of-way
         # widths SDC 17.84.50 F.7.f dedicates to (lane dedicate-sandy-glad).
         "ci.sandy.or.us",

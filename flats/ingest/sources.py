@@ -29,7 +29,7 @@ from __future__ import annotations
 
 import enum
 from pathlib import Path
-from typing import Any, Iterable
+from typing import Any, Iterable, Literal
 
 import yaml
 from pydantic import BaseModel, ConfigDict, Field, model_validator
@@ -119,6 +119,12 @@ class Part(BaseModel):
     where: str | None = None
 
 
+#: The furthest a declared :attr:`Dataset.shift_ft` may move a layer. The datum
+#: steps it stands for are under 5 ft here; a layer further out than this is
+#: wrong for another reason, and wants reading rather than moving.
+MAX_SHIFT_FT = 5.0
+
+
 class Dataset(BaseModel):
     """One fetchable source."""
 
@@ -145,6 +151,22 @@ class Dataset(BaseModel):
     #: CRS the service publishes in, when it is not the working CRS. Recorded
     #: so the fetch knows to ask for a reprojection.
     native_srid: int | None = None
+    #: Ask for the shapes in this CRS instead of the working one, and take the
+    #: numbers as they come (FOLLOWUPS 398). For a source whose NAD83 or WGS84
+    #: coordinates are already the readjusted ones the tax lots are drawn in
+    #: (NAD83/HARN): asked for EPSG:2913 its server -- or pyproj -- adds a
+    #: 1986-to-HARN step the coordinates have had, and the layer lands about
+    #: 4 ft off. EPSG:2269 is EPSG:2913's twin, the same projection in the same
+    #: feet without that step, so it is the only value there is.
+    fetch_srid: Literal[2269] | None = None
+    #: Feet east and north added to every shape as it is written: a layer whose
+    #: publisher drew it a datum step away from the tax lots, by the measured
+    #: amount (``scripts/flats_layer_offsets.py``), its measurement in ``notes``.
+    shift_ft: tuple[float, float] | None = None
+    #: The same, where one layer holds shapes drawn apart: attribute, then its
+    #: value, then the feet (FEMA's flood studies). A value not named is not
+    #: moved. The attribute must be among ``fields``.
+    shift_by: dict[str, dict[str, tuple[float, float]]] | None = None
     bbox_4326: tuple[float, float, float, float] | None = None
     #: More layers fetched into the same file (:class:`Part`). ArcGIS only.
     parts: tuple[Part, ...] = ()
@@ -159,6 +181,16 @@ class Dataset(BaseModel):
             raise ValueError(
                 f"{self.key}: an ArcGIS layer with no fields returns geometry nobody can use"
             )
+        by = self.shift_by or {}
+        shifts = [s for s in (self.shift_ft, *(s for steps in by.values() for s in steps.values())) if s is not None]
+        if shifts and self.kind is not Kind.arcgis:
+            raise ValueError(f"{self.key}: only an ArcGIS layer is moved by a declared shift")
+        if set(by) - set(self.fields):
+            raise ValueError(f"{self.key}: shift_by names an attribute that is not fetched: {sorted(set(by) - set(self.fields))}")
+        if any(max(abs(v) for v in s) > MAX_SHIFT_FT for s in shifts):
+            raise ValueError(f"{self.key}: a shift over {MAX_SHIFT_FT:g} ft is not a datum step; read the layer")
+        if (shifts or self.fetch_srid) and not self.notes.strip():
+            raise ValueError(f"{self.key}: a layer moved or asked for in another CRS says why in its notes")
         if self.parts and self.kind is not Kind.arcgis:
             raise ValueError(f"{self.key}: only an ArcGIS dataset can have parts")
         if self.parts and self.provides is Provides.zoning and any(not p.zone_field for p in self.parts):
@@ -191,6 +223,15 @@ class Dataset(BaseModel):
         if not self.serves:
             raise ValueError(f"{self.key}: a dataset that serves nothing should not be declared")
         return self
+
+    def shift_of(self, attributes: dict[str, Any]) -> tuple[float, float]:
+        """Feet east and north one shape is moved by as it is written."""
+        dx, dy = self.shift_ft or (0.0, 0.0)
+        for field, steps in (self.shift_by or {}).items():
+            more = steps.get(str(attributes.get(field)))
+            if more:
+                dx, dy = dx + more[0], dy + more[1]
+        return dx, dy
 
     def covers(self, layer_id: str) -> bool:
         """Does this dataset apply to a jurisdiction?

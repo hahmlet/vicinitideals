@@ -521,7 +521,7 @@ OPEN = {
     # 2026-12-05 (rel17 second pack): 33.140.210 -> 33.140.215 now reads followed --
     # holds-pdx cites 33.140.215 for the drive setback and front max. Citing it
     # surfaces 215's own pointer: B.5 sends detached accessory structures on sites
-    # entirely in residential use to 33.120.280 (33.140/33.140.215.txt#L42-L43).
+    # entirely in residential use to 33.120.280 (33.140/33.140.215.txt#L39-L40).
     # Somebody else's rule -- a detached accessory structure, not the attached
     # pod (the same reading that closed 33.130.215 -> 33.120.280 on 2026-11-10).
     "or/multnomah/portland 33.140.215 -> 33.120.280",

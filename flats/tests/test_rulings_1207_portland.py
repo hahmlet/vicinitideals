@@ -77,8 +77,8 @@ def test_the_basis_lines_say_what_the_ruling_cites() -> None:
     assert "Single-Dwelling residential development is prohibited" in _lines(
         "or/multnomah/portland/33.536/33.536.210.txt#L5-L6"
     )
-    assert "remains a fourplex" in _lines("or/multnomah/portland/33.910/33.910.030.txt#L807-L809")
-    assert "middle housing land division" in _lines("or/multnomah/portland/33.910/33.910.030.txt#L781")
+    assert "remains a fourplex" in _lines("or/multnomah/portland/33.910/33.910.030.txt#L796-L798")
+    assert "middle housing land division" in _lines("or/multnomah/portland/33.910/33.910.030.txt#L771")
     assert "minimum floor area ratio in subdistrict A is 1 to 1" in _lines(
         "or/multnomah/portland/33.536/33.536.240.txt#L5-L7"
     )

@@ -9,7 +9,8 @@ Where the bank is steeper than 25 percent the WRA runs to the top of slope plus
 lots from the WRA (#L112-L113), so the lane, court and drive must stay out of
 the wider area as much as the building.
 
-This script measures the bank on the 1 m USGS bare-earth DEM and writes the
+This script measures the bank on the 1 m bare-earth DEMs given (USGS's first,
+the state's where that has a hole) and writes the
 wider area as a traced closer-look area
 (flats/config/areas/or/clackamas/west-linn/ch32-wra-steep-banks.geojson):
 
@@ -43,10 +44,11 @@ from pathlib import Path
 import numpy as np
 import rasterio
 import shapely
-from pyproj import Transformer
 from rasterio.merge import merge
 from shapely.geometry import LineString, mapping, shape
 from shapely.ops import substring
+
+from flats.geom.ground_grid import to_ground
 
 STEP_FT = 25.0
 PROFILE_FT = 200.0
@@ -86,7 +88,7 @@ def _bank_width(z: np.ndarray) -> tuple[float, str]:
     return ROW_C_FT, "C"
 
 
-def build(streams: Path, dem_dir: Path) -> tuple[dict, dict]:
+def build(streams: Path, dem_dirs: list[Path]) -> tuple[dict, dict]:
     feats = [
         f for f in json.loads(streams.read_text())["features"]
         if f.get("geometry") and (f.get("properties") or {}).get("TYPE") == "STREAM"
@@ -95,10 +97,10 @@ def build(streams: Path, dem_dir: Path) -> tuple[dict, dict]:
     for f in feats:
         g = shape(f["geometry"])
         lines.extend(g.geoms if g.geom_type == "MultiLineString" else [g])
-    to_m = Transformer.from_crs(2913, 26910, always_xy=True)
+    to_m = to_ground(26910)
     minx, miny, maxx, maxy = shapely.union_all(lines).buffer(PROFILE_FT + 50).bounds
     (ax, bx), (ay, by) = to_m.transform([minx, maxx], [miny, maxy])
-    tiles = [rasterio.open(p) for p in sorted(glob.glob(str(dem_dir / "*.tif")))]
+    tiles = [rasterio.open(p) for d in dem_dirs for p in sorted(glob.glob(str(d / "*.tif")))]  # first wins
     mosaic, tr = merge(tiles, bounds=(min(ax, bx), min(ay, by), max(ax, bx), max(ay, by)), nodata=np.nan)
     dem = mosaic[0].astype("float64")
     dem[dem < -1000] = np.nan
@@ -153,7 +155,7 @@ def build(streams: Path, dem_dir: Path) -> tuple[dict, dict]:
 def main() -> None:
     ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     ap.add_argument("--streams", type=Path, required=True, help="overlay_west_linn_wra_stream.geojson (EPSG:2913)")
-    ap.add_argument("--dem", type=Path, required=True, help="directory of USGS 1 m DEM tiles (EPSG:26910)")
+    ap.add_argument("--dem", type=Path, nargs="+", required=True, help="directories of 1 m DEM tiles (EPSG:26910), first wins")
     ap.add_argument("--out", type=Path, required=True)
     args = ap.parse_args()
     feature, stats = build(args.streams, args.dem)

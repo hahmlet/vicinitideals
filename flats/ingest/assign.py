@@ -663,7 +663,7 @@ def assign(
 
     from flats.geom.institutional import load_rules as institutional_rules
     from flats.geom import owner_record
-    from flats.ingest import owner_holds
+    from flats.ingest import owner_holds, reader_holds
     from flats.ingest.institutional import by_lot, lift, lifted
 
     institutional = institutional or (Path(meta["institutional"]) if meta.get("institutional") else None)
@@ -695,6 +695,7 @@ def assign(
     built = built_lots(lot_rows, roll_rules_)
     # A RED the owner of record takes away (FOLLOWUPS 397): the lot is screened.
     owned = lifted(institutional)
+    owner_rules = owner_record.load_rules()
     roll_hits: dict[tuple[str, str], dict[str, Any]] = {}
     for row in lot_rows:
         key = (str(row.get("county")), str(row["tlid"]).rstrip())
@@ -703,6 +704,9 @@ def assign(
                 roll_hits[key] = got
             else:
                 owned.setdefault(key, (answer, "the county roll"))
+        # A school's or hospital's own campus, by owner of record (FOLLOWUPS 506).
+        if key not in inst and key not in roll_hits and (campus := owner_record.campus(row, owner_rules)) is not None:
+            roll_hits[key] = campus
     for key, got in roll_hits.items():
         shared = by_tlid[key[1]]
         if all((str(r.get("county")), key[1]) in inst or (str(r.get("county")), key[1]) in roll_hits for r in shared):
@@ -844,9 +848,12 @@ def assign(
     both = pd.concat([frame, synthetic_frame], ignore_index=True) if len(synthetic_frame) else frame
     both, graves_held = cemetery.held(both, grave_holds, _said_source)
     say(f"cemeteries: {len(graves_held):,} lots held YELLOW, graves on them or near")
-    both, owner_held = owner_holds.hold(both, owner_holds.plan(lot_rows, owned, owner_record.load_rules()))
+    both, owner_held = owner_holds.hold(both, owner_holds.plan(lot_rows, owned, owner_rules))
     say(f"owner of record: {len(set(owned) - set(roll_hits)):,} lots' RED taken away; held YELLOW: "
         + ", ".join(f"{reason} {len(t):,}" for reason, t in owner_held.items()))
+
+    both, reader_held = reader_holds.held(both, reader_holds.load())
+    say(f"held by a reader: {len(reader_held):,} lots YELLOW until the item each names is settled")
 
     church_lots = None
     if church is not None:
@@ -890,6 +897,7 @@ def assign(
             "roll_held_lots": unsold_held,
             "owner_lifted_lots": sorted(key[1] for key in owned if key not in roll_hits),
             "owner_held_lots": owner_held,
+            "reader_held_lots": reader_held,
             "church_lots": church_lots,
             "ruled_red_were_scanned": ruled_measured,
             "lot_map_date": lot_map_meta.get("map_date"),
@@ -944,6 +952,8 @@ def describe(meta: dict[str, Any]) -> list[str]:
     for reason, lots in (a.get("owner_held_lots") or {}).items():
         if lots:
             out.append(f"  - {reason} (held YELLOW, by the owner of record): {len(lots):,}")
+    if a.get("reader_held_lots"):
+        out.append(f"  - READER_HOLD (held YELLOW, a person read the plan): {len(a['reader_held_lots']):,}")
     if a.get("roll_by_tier"):
         out.append(
             "  - COUNTY_ROLL_RED, by tier (red, out of the scan): "

@@ -656,9 +656,10 @@ def test_every_connectivity_lot_is_inside_or_cut_inside_the_band() -> None:
     data = _c7_file("washington_local_street_connectivity")
     feats = data["features"]
     # 1027 from chunk 7, 7125 from the chunk 6 re-read (FOLLOWUPS 135), 27 from chunk 8,
-    # 3157 from North Bethany's Map 19 (FOLLOWUPS 246).
-    assert len(feats) == 11336 and sum(data["source"]["counts"].values()) == 11336
-    assert len({f["properties"]["taxlot"] for f in feats}) == 11336
+    # 3157 from North Bethany's Map 19 (FOLLOWUPS 246); less 647 a misplaced Aloha sheet
+    # put in the lands, and 35 the first trace missed (FOLLOWUPS 382).
+    assert len(feats) == 10724 and sum(data["source"]["counts"].values()) == 10724
+    assert len({f["properties"]["taxlot"] for f in feats}) == 10724
     assert {f["properties"]["plan"] for f in feats} == {
         "Raleigh Hills - Garden Home", "Bull Mountain", *C6_PLANS, "Metzger - Progress", "North Bethany"}
     for f in feats:
@@ -759,7 +760,7 @@ def test_the_chunk_6_lots_are_held() -> None:
     lsc = _c7_file("washington_local_street_connectivity")["features"]
     held = collections.Counter(f["properties"]["plan"] for f in lsc)
     assert {p: held[p] for p in C6_PLANS} == {
-        "Aloha - Reedville - Cooper Mountain": 3181,
+        "Aloha - Reedville - Cooper Mountain": 2569,  # 3181 - 647 + 35 (FOLLOWUPS 382)
         "Cedar Hills - Cedar Mill": 2082,
         "Sunset West": 466,
         "Bethany": 1396,

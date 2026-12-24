@@ -1689,80 +1689,80 @@ Historic Resource Overlay Zone                                                  
                         (2)   R5. Maximum FAR in R5 is 0.8 to 1;
 
                                                             445-42
-Title 33, Planning and Zoning                                                                               Chapter 33.445
-11/1/26                                                                                 Historic Resource Overlay Zone
+Title 33, Planning and Zoning                                                                                                    Chapter 33.445
+12/11/26                                                                                                          Historic Resource Overlay Zone
 
-                        (3)   R2.5. Maximum FAR in R2.5 is 1 to 1;
-                        (4)   CR. Maximum FAR in CR is 1 to 1;
-                  c.    Exception. This incentive does not apply to any site where a historic resource was
-                        demolished after September 14, 2020 unless the resource demolished was
-                        exempt from demolition review or 120-day delay, or the resource demolished
-                        was an accessory structure.
-           2.    Accessory dwelling units. Up to two accessory dwelling units are allowed on a site with
-                 a duplex, triplex, fourplex, or multi-dwelling structure in the R7, R5, R2.5, or CR zone.
-           3.    Daycare use in residential and IR zones. Daycare is an allowed use in residential and IR
-                 zones.
-           4.    Conditional uses in R, C, E, CI and IR zones. In R, C, E, CI and IR zones, applications for
-                 conditional uses are processed through a Type II procedure.
-           5.    Exemption from minimum density. Minimum housing density regulations do not
-                 apply.
-           6.    Retail Sales And Service and Office uses in residential zones. In residential zones, Retail
-                 Sales And Service and Office uses are allowed as follows:
-                  a.    The site contains a Historic or Conservation Landmark and the following are met:
-                        (1)   No more than two dwelling units that existed on September 14, 2020 are
-                              removed from the site;
-                        (2)   No more than 5,000 square feet of net building area is occupied by a Retail
-                              Sales And Service or Office use;
-                        (3)   Exterior activities associated with the Retail Sales And Service or Office use
-                              are prohibited except for outdoor seating and outdoor seating is prohibited
-                              between 10 p.m. and 8 a.m.; and
-                        (4)   Retail Sales And Service and Office uses are open to people under the age of
-                              18 during all operating hours.
-                  b.    The site contains a contributing resource in a Historic or Conservation District
-                        that had a legally established nonresidential use in the historic resource in the
-                        past or the site contains a contributing resource in a Historic or Conservation
-                        District and it is located 1500 feet or less from a transit station or 500 feet or less
-                        from a transit street with 20-minute peak hour service. In both cases, the
-                        following must be met:
-                        (1)   There is no reduction in the total number of dwelling units on the site that
-                              existed on September 14, 2020;
-                        (2)   No more than 1,000 square feet of net building area is occupied by a Retail
-                              Sales And Service or Office use;
+                         (3)    R2.5. Maximum FAR in R2.5 is 1 to 1;
+                         (4)    CR. Maximum FAR in CR is 1 to 1;
+                  c.     Exception. This incentive does not apply to any site where a historic resource was
+                         demolished after September 14, 2020 unless the resource demolished was
+                         exempt from demolition review or 120-day delay, or the resource demolished
+                         was an accessory structure.
+           2.     Accessory dwelling units. Up to two accessory dwelling units are allowed on a site with
+                  a duplex, triplex, fourplex, or multi-dwelling structure in the R7, R5, R2.5, or CR zone.
+           3.     Daycare use in residential and IR zones. Daycare is an allowed use in residential and IR
+                  zones.
+           4.     Conditional uses in R, C, E, CI and IR zones. In R, C, E, CI and IR zones, applications for
+                  conditional uses are processed through a Type II procedure.
+           5.     Exemption from minimum density. Minimum housing density regulations do not
+                  apply.
+           6.     Retail Sales And Service and Office uses in residential zones. In residential zones, Retail
+                  Sales And Service and Office uses are allowed as follows:
+                  a.     The site contains a Historic or Conservation Landmark and the following are met:
+                         (1)    No more than two dwelling units that existed on September 14, 2020 are
+                                removed from the site;
+                         (2)    No more than 5,000 square feet of net building area is occupied by a Retail
+                                Sales And Service or Office use;
+                         (3)    Exterior activities associated with the Retail Sales And Service or Office use
+                                are prohibited except for outdoor seating and outdoor seating is prohibited
+                                between 10 p.m. and 8 a.m.; and
+                         (4)    Retail Sales And Service and Office uses are open to people under the age of
+                                18 during all operating hours.
+                  b.     The site contains a contributing resource in a Historic or Conservation District
+                         that had a legally established nonresidential use in the historic resource in the
+                         past or the site contains a contributing resource in a Historic or Conservation
+                         District and it is located 1500 feet or less from a transit station or 500 feet or less
+                         from a transit street with 20-minute peak hour service. In both cases, the
+                         following must be met:
+                         (1)    There is no reduction in the total number of dwelling units on the site that
+                                existed on September 14, 2020;
+                         (2)    No more than 1,000 square feet of net building area is occupied by a Retail
+                                Sales And Service or Office use;
 
-                                                            445-43
-Chapter 33.445                                                                           Title 33, Planning and Zoning
-Historic Resource Overlay Zone                                                                                     11/1/26
+                                                              445-43
+Chapter 33.445                                                                                                    Title 33, Planning and Zoning
+Historic Resource Overlay Zone                                                                                                           12/11/26
 
-                       (3)    Exterior activities associated with the Retail Sales And Service or Office use
-                              are prohibited except for outdoor seating and outdoor seating is prohibited
-                              between 10 p.m. and 8 a.m.; and
-                       (4)    Retail Sales And Service and Office uses are open to people under the age of
-                              18 during all operating hours.
-           7.    Manufacturing and Production and Industrial Service uses in multi-dwelling zones. In
-                 the RM1, RM2, RM3, RM4, and RX zones, if there was a legally established
-                 nonresidential use in the historic resource in the past, then Manufacturing and
-                 Production and Industrial Service uses are allowed uses when there is no reduction in
-                 the total number of dwelling units on the site.
-           8.    Nonresidential uses in the RX zone. In the RX zone Retail Sales And Service, Office,
-                 Major Event Entertainment, and Manufacturing and Production uses may be approved
-                 through historic preservation incentive review. Sites that front on the Park Block
-                 frontages shown on Map 510-14 are not eligible for this incentive.
-           9.    Major adaptive reuse. Except for the following primary uses, primary uses not
-                 otherwise allowed by the base zone may be approved through historic preservation
-                 incentive review. Sites in industrial zones are not eligible for this incentive:
-                 a.    Self-Service Storage;
-                 b.    Bulk Fossil Fuel Terminal;
-                 c.    Basic Utilities;
-                 d.    Waste-Related; and
-                 e.    Detention Facility.
+                        (3)    Exterior activities associated with the Retail Sales And Service or Office use
+                               are prohibited except for outdoor seating and outdoor seating is prohibited
+                               between 10 p.m. and 8 a.m.; and
+                        (4)    Retail Sales And Service and Office uses are open to people under the age of
+                               18 during all operating hours.
+           7.     Manufacturing and Production and Industrial Service uses in multi-dwelling zones. In
+                  the RM1, RM2, RM3, RM4, and RX zones, if there was a legally established
+                  nonresidential use in the historic resource in the past, then Manufacturing and
+                  Production and Industrial Service uses are allowed uses when there is no reduction in
+                  the total number of dwelling units on the site.
+           8.     Nonresidential uses in the RX zone. In the RX zone Retail Sales And Service, Office,
+                  Major Event Entertainment, and Manufacturing and Production uses may be approved
+                  through historic preservation incentive review. Sites that front on the Park Block
+                  frontages shown on Map 510-14 are not eligible for this incentive.
+           9.     Major adaptive reuse. Except for the following primary uses, primary uses not
+                  otherwise allowed by the base zone may be approved through historic preservation
+                  incentive review. Sites in industrial zones are not eligible for this incentive:
+                  a.     Self-Service Storage;
+                  b.     Bulk Fuel Terminal;
+                  c.     Basic Utilities;
+                  d.     Waste-Related; and
+                  e.     Detention Facility.
            10.   Major Event Entertainment and Retail Sales And Service uses in industrial zones. In
-                 industrial zones, Major Event Entertainment and Retail Sales And Service uses,
-                 excluding lodges, hotels, motels, recreational vehicle parks, and other temporary
-                 lodging with an average length of stay of less than 30 days, may be approved through
-                 historic preservation incentive review. Sites in the Prime Industrial overlay zone are
-                 not eligible for this incentive.
+                  industrial zones, Major Event Entertainment and Retail Sales And Service uses,
+                  excluding lodges, hotels, motels, recreational vehicle parks, and other temporary
+                  lodging with an average length of stay of less than 30 days, may be approved through
+                  historic preservation incentive review. Sites in the Prime Industrial overlay zone are
+                  not eligible for this incentive.
 
-                                          Community Design Standards
+                                           Community Design Standards
 
 33.445.500 Purpose
 The Community Design Standards provide a clear and objective alternative to historic resource
@@ -1776,31 +1776,31 @@ approved through the Community Design Standards provides Conservation Landmarks 
 Conservation Districts more options for physical changes than is generally acceptable for Historic
 Landmarks and Historic Districts.
 
-                                                           445-44
-Title 33, Planning and Zoning                                                                             Chapter 33.445
-11/1/26                                                                                Historic Resource Overlay Zone
+                                                             445-44
+Title 33, Planning and Zoning                                                                                                    Chapter 33.445
+12/11/26                                                                                                          Historic Resource Overlay Zone
 
 33.445.510 When Community Design Standards May Be Used
 The Community Design Standards may be used as an alternative to historic resource review for
 proposals within the boundary of a Conservation Landmark or Conservation District except as
 follows:
 
-     A.    Proposals affecting a Conservation Landmark or Conservation District in the Central City
+     A.     Proposals affecting a Conservation Landmark or Conservation District in the Central City
            plan district are not eligible to use the Community Design Standards as an alternative to
            historic resource review;
-     B.    Alterations affecting more than 50 percent of the area of any street-facing façade of a
+     B.     Alterations affecting more than 50 percent of the area of any street-facing façade of a
            Conservation Landmark or contributing resource within a Conservation District are not
            eligible to use the Community Design Standards as an alternative to historic resource
            review;
-     C.    Alterations that increase the height of a Conservation Landmark or contributing resource
+     C.     Alterations that increase the height of a Conservation Landmark or contributing resource
            within a Conservation District by 15 feet or more are not eligible to use the Community
            Design Standards as an alternative to historic resource review;
      D.    Proposals that meet the definition of demolition in this chapter are not eligible to use the
            Community Design Standards as an alternative to historic resource review;
-     E.    Proposals to relocate a Conservation Landmark or relocate a contributing resource in a
+     E.     Proposals to relocate a Conservation Landmark or relocate a contributing resource in a
            Conservation District that is not a detached accessory structure are not eligible to use the
            Community Design Standards as an alternative to historic resource review;
-     F.    Alterations to a Conservation Landmark when the Conservation Landmark is not a building
+     F.     Alterations to a Conservation Landmark when the Conservation Landmark is not a building
            or alterations to a contributing resource within a Conservation District when the
            contributing resource is not a building are not eligible to use the Community Design
            Standards as an alternative to historic resource review.
@@ -1810,25 +1810,26 @@ No. 171589, effective 11/1/97; Ord. No. 174263, effective 4/15/00; Ord. No. 1752
 3/1/01; Ord. No. 175837, effective 9/7/01; Ord. No. 176193, effective 2/1/02; Ord. No. 176587,
 effective 7/20/02; Ord. No. 178832, effective 10/21/04; Ord. No. 178946, effective 1/7/05; Ord. No.
 181357, effective 11/9/07; Ord. No. 182429, effective 1/16/09; Ord. No. 182962, effective 7/31/09;
-Ord. No. 183598, effective 4/24/10; Ord. No. 184016, effective 08/20/10;                    Ord. No. 184016, effective
+Ord. No. 183598, effective 4/24/10; Ord. No. 184016, effective 08/20/10; Ord. No. 184016, effective
 1/2/11; Ord. No. 184842, effective 9/2/11; Ord. No. 185915, effective 3/6/13.; Ord. No. 185915,
 effective 5/1/13; Ord. No. 186639, effective 7/11/14; Ord. No. 186053, effective 1/1/15; Ord. No.
 187216, effective 7/24/15; Ord. No. 188259, effective 3/31/17; Ord. No. 188177, effective 5/24/18;
 Ord. No. 188958, effective 5/24/18; Ord. No. 189000, effective 7/9/18; Ord. No. 189805, effective
 3/1/20; Ord. No. 190093, effective 8/1/21; Ord. No. 190687, effective 3/1/22; Ord. No. 191779,
-effective 10/1/24; Ord. 192213, effective 11/1/26            .)
+effective 10/1/24; Ord. 192213, effective 11/1/26; Ord. No. 192250, effective 12/11/26.)
+
 The City of Portland is committed to providing meaningful access. To request translation,
 
 interpretation, modifications, accommodations, or other auxiliary aids or services, contact 311,
 Relay: 711.
-503-823-4000:  Traducción e Interpretación  |  Biên Dịch và Thông Dịch                    |  अनुवादन तथा व्याख्या
+503-823-4000:  Traducción e Interpretación  |  Biên Dịch và Thông Dịch  |  अनुवादन तथा �ा�ा
 
-                                                           445-45
-Chapter 33.445                                                                      Title 33, Planning and Zoning
-Historic Resource Overlay Zone                                                                              11/1/26
+                                                             445-45
+Chapter 33.445                                                                                                    Title 33, Planning and Zoning
+Historic Resource Overlay Zone                                                                                                           12/11/26
 
 口笔译服务  |  Устный и письменный перевод  |  Turjumaad iyo Fasiraad
 Письмовий і усний переклад  |  Traducere și interpretariat  |   Chiaku me Awewen Kapas
 www.portland.gov/bps/accommodation
 
-                                                       445-46
+                                                                     445-46

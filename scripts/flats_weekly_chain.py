@@ -280,9 +280,8 @@ def elevation_problems(lots: Path, raw: Path) -> list[str]:
     import pandas as pd
     import rasterio
     import shapely
-    from pyproj import Transformer
 
-    from flats.fit.slope import CRS_WORKING
+    from flats.geom.ground_grid import to_ground
 
     if not lots.is_file():
         return [f"{lots}: no lot table to check the elevation against -- run from quadfit (--from quadfit)"]
@@ -301,8 +300,7 @@ def elevation_problems(lots: Path, raw: Path) -> list[str]:
     if not boxes:
         return [f"elevation: no readable elevation model in {raw} for {len(frame):,} measured lots; {fix}"]
     centres = shapely.centroid(shapely.from_wkb(frame["wkb"].to_numpy()))
-    x, y = Transformer.from_crs(CRS_WORKING, crs, always_xy=True).transform(
-        shapely.get_x(centres), shapely.get_y(centres))
+    x, y = to_ground(crs).transform(shapely.get_x(centres), shapely.get_y(centres))
     covered = shapely.union_all(boxes)
     shapely.prepare(covered)
     bare = frame.loc[~shapely.contains_xy(covered, x, y), "jurisdiction"].value_counts()

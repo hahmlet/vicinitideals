@@ -330,9 +330,10 @@ def _lots(path: Path, lots: list[tuple[str, tuple[float, float]]]) -> Path:
     """An s4-shaped lot table: a 10 m square lot (in the working CRS) per (jurisdiction, UTM point)."""
     import pandas as pd
     import shapely
-    from pyproj import Transformer
 
-    tf = Transformer.from_crs("EPSG:26910", "EPSG:2913", always_xy=True)
+    from flats.geom.ground_grid import from_ground
+
+    tf = from_ground(26910)
     rows = []
     for n, (jurisdiction, (e, north)) in enumerate(lots):
         x, y = tf.transform(e, north)
@@ -544,17 +545,19 @@ def test_the_preflight_names_what_the_snapshot_lacks(wc, tmp_path) -> None:
 
 
 def test_the_preflight_refuses_a_snapshot_without_a_street_class_map(wc, tmp_path) -> None:
-    # Road dedication ranks Sherwood, Oregon City and Tigard streets off their own TSP
+    # Road dedication ranks Oregon City and Tigard streets off their own TSP
     # maps; a snapshot without one would screen every street line there at the
     # deepest distance, so the run is refused instead.
     snap, dem, pipeline, datasets = _snapshot(tmp_path)
-    assert {"street_class_sherwood", "street_class_oregon_city", "street_class_washington",
+    assert {"street_class_oregon_city", "street_class_washington",
             "street_class_milwaukie", "street_class_tigard", "rlis_streets"} <= set(wc.dedication_keys())
-    datasets["street_class_sherwood"]["status"] = "failed"
+    # Sherwood's adopted figure is traced in the repository (FOLLOWUPS 393): no snapshot copy is read.
+    assert "street_class_sherwood" not in wc.dedication_keys()
+    datasets["street_class_tigard"]["status"] = "failed"
     (snap / datasets["street_class_oregon_city"]["file"]).unlink()
     (snap / "manifest.json").write_text(json.dumps({"snapshot": snap.name, "datasets": datasets}), encoding="utf-8")
     said = [p for p in wc.snapshot_problems(snap, dem, pipeline) if "road dedication reads it" in p]
-    assert sorted(p.split(":")[0] for p in said) == ["street_class_oregon_city", "street_class_sherwood"]
+    assert sorted(p.split(":")[0] for p in said) == ["street_class_oregon_city", "street_class_tigard"]
     assert all(p.endswith(f"--keys {p.split(':')[0]}") for p in said)
 
 

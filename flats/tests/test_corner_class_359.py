@@ -107,14 +107,14 @@ def test_a_word_for_two_ranks_is_read_off_the_frontages_own_lines() -> None:
 
 
 def test_an_entry_without_the_sentence_ranks_nothing() -> None:
-    """Sherwood's map is not adopted; its corners keep their reading."""
-    rules = ds.rules_for(SHERWOOD)
-    assert rules.corner_rank is None
+    """A map the city has not adopted ranks nothing (Sherwood's entry before
+    its Figure 17 was traced, FOLLOWUPS 393)."""
+    rules = replace(ds.rules_for(SHERWOOD), corner_rank=None)
     cmap = _map(SHERWOOD, (2, 0))
     assert filled(EDGES, None, [Classed((EAST,), "local")], cmap, rules, ds.spec_of(rules.map)) == [None] * 4
 
 
-def test_every_lowest_class_city_but_the_unadopted_one_ranks_its_corners(corpus) -> None:
+def test_every_lowest_class_city_ranks_its_corners(corpus) -> None:
     code = {
         layer_id
         for layer_id, layer in corpus.layers.items()
@@ -123,8 +123,7 @@ def test_every_lowest_class_city_but_the_unadopted_one_ranks_its_corners(corpus)
         and held.value == "lowest_class"
     }
     ranks = {k for k, r in ds.load_rules().items() if r.corner_rank is not None}
-    assert code - ranks == {SHERWOOD}
-    assert ranks <= code
+    assert code == ranks
 
 
 @pytest.mark.parametrize("layer", sorted(k for k, r in ds.load_rules().items() if r.corner_rank is not None))

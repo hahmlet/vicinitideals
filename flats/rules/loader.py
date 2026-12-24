@@ -2226,7 +2226,7 @@ def _parse_freeways(raw: object, *, where: str, problems: list[str]) -> FreewayR
 
         freeways:
           street: false
-          quote: "or/multnomah/portland/33.910/33.910.030.txt#L1011"
+          quote: "or/multnomah/portland/33.910/33.910.030.txt#L999"
           says: "the interstate freeways and the Sunset Highway including their ramps"
           cite: PCC 33.910.030 (Street)
           note: >-

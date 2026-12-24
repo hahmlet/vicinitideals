@@ -44,6 +44,7 @@ from shapely import affinity
 from shapely.geometry import MultiLineString, Polygon
 
 from flats.fit.searches import exact, kept
+from flats.geom.pdx_plan_parking import SIDE_SLIVER_FT
 from flats.geom.street_class import FRONT_ACCESS
 from flats.ingest import pdx_behind, side_drive
 from flats.score.paper import alley_fed, court_across, court_depth
@@ -76,12 +77,15 @@ DRIVES_MAX = 600
 class Street:
     """One street of the lot, its ``lines``, and what binds parking there:
     ``behind``, the code keeps it behind the building; ``share_pct`` and
-    ``run_ft``, the caps on what of it the parking may face."""
+    ``run_ft``, the caps on what of it the parking may face; ``past``, a line
+    the court stands past the building's far face from (Portland's East
+    Corridor, :mod:`flats.ingest.pdx_lane_past`)."""
 
     lines: tuple[Line, ...]
     behind: bool = False
     share_pct: float | None = None
     run_ft: float | None = None
+    past: Line | None = None
 
 
 def _longest(lines: Sequence[Line]) -> Line:
@@ -181,6 +185,17 @@ def _span(xs: np.ndarray, ys: np.ndarray, line: Line, way: np.ndarray) -> tuple[
     return out.min(-1), along.min(-1), along.max(-1)
 
 
+def _past(corners: tuple[np.ndarray, np.ndarray], line: Line) -> tuple[Line, np.ndarray, np.ndarray]:
+    """``line``, which way off it each building given by its corners stands,
+    and how far off it that building's far face is."""
+    xs, ys = corners
+    x1, y1, x2, y2 = line
+    long = math.hypot(x2 - x1, y2 - y1)
+    out = ((ys - y1) * (x2 - x1) - (xs - x1) * (y2 - y1)) / long
+    way = np.where(out.mean(-1) < 0, -1.0, 1.0)
+    return line, way, (out * way[:, None]).max(-1)
+
+
 def _heads(named: Sequence[Line], turn: float) -> tuple[bool, bool]:
     """Whether a drive along x, and one along y, of a frame turned ``turn``
     degrees could cross a line of ``named``: one it does not run beside."""
@@ -194,13 +209,18 @@ def candidates(
     front_max_ft: float | None,
     ground: Any = None,
     named: Sequence[Line] | None = None,
+    lane_off_ft: float = 0.0,
+    street_off_ft: float = 0.0,
 ) -> Found:
     """The placements that could keep every cap, by an estimate that reads
     each street as its longest line: best first, taken in turn from each way
     of standing the two (the frame, the building's turn, the wall, the way
     in). ``ground`` is where a court may stand past the envelope (the rear
     yard, :class:`flats.fit.rectangle.Fitter`'s), ``named`` the street lines a
-    drive may cross where not :func:`flats.ingest.side_drive.named_lines`'s."""
+    drive may cross where not :func:`flats.ingest.side_drive.named_lines`'s;
+    ``lane_off_ft`` the room kept between the building's end and its lane, and
+    ``street_off_ft`` how much farther from the streets than the envelope lets
+    it the building stands (room for its steps)."""
     env = None if s.envelope is None else s.envelope.geom
     ring = (s.drawing or {}).get("building")
     found = courts(s)
@@ -219,15 +239,20 @@ def candidates(
     lines = tuple(ln for st in streets for ln in st.lines)
     if not any(math.hypot(ln[2] - ln[0], ln[3] - ln[1]) > 1.0 for ln in lines):
         return Found(whole=False)
+    if street_off_ft > 0:
+        streets_at = MultiLineString([[ln[:2], ln[2:]] for ln in lines])
+        env = env.difference(streets_at.buffer(env.distance(streets_at) + street_off_ft))
+        if env.is_empty:
+            return Found(whole=False)
     named = tuple(ln for ln in (side_drive.named_lines(s) if named is None else named) if math.hypot(ln[2] - ln[0], ln[3] - ln[1]) >= side_drive._width(s))
-    turns = tuple(pdx_behind._bearings(s, lines))
+    turns = tuple(pdx_behind._bearings(s, (*lines, *(st.past for st in streets if st.past is not None))))
     # Each foundation and each way the screen is run asks for the same ones.
     key = (
         exact(env), exact(paving), exact(lot), tuple(map(tuple, ring)), tuple(streets), front_max_ft, named, turns,
-        tuple(found),
+        tuple(found), lane_off_ft,
     )
     return kept(
-        s.lot, "cap layouts", key, lambda: _placements(env, paving, lot, ring, streets, front_max_ft, named, turns, found)
+        s.lot, "cap layouts", key, lambda: _placements(env, paving, lot, ring, streets, front_max_ft, named, turns, found, lane_off_ft)
     )
 
 
@@ -241,6 +266,7 @@ def _placements(
     named: Sequence[Line],
     turns: Sequence[float],
     found: Sequence[Court],
+    lane_off_ft: float = 0.0,
 ) -> Found:
     """:func:`candidates`' placements, the building ``ring``'s size, of
     exactly these."""
@@ -290,6 +316,7 @@ def _placements(
                 mid = (gy + deep / 2 - y1) * (x2 - x1) - (gx + wide / 2 - x1) * (y2 - y1)
                 way = np.where(mid < 0, -1.0, 1.0)
                 stands.append((st, line, length, way, _span(*corners, line, way)))
+            pasts = [_past(corners, seg(st.past)) for st in streets if st.past is not None]
 
             def keeps(x0: Any, y0: Any, x1: Any, y1: Any, at: np.ndarray) -> np.ndarray:
                 """Of the courts these are, which stand behind the building
@@ -308,6 +335,8 @@ def _placements(
                         ok &= faced <= st.share_pct / 100.0 * length * FACED_SPARE
                     if st.run_ft is not None:
                         ok &= faced <= st.run_ft * FACED_SPARE
+                for line, way, far in pasts:  # noqa: B023
+                    ok &= _span(cxs, cys, line, way[at])[0] >= far[at] - SIDE_SLIVER_FT
                 return ok
 
             for flat in (True, False):
@@ -323,7 +352,8 @@ def _placements(
                         wall = wide if flat else deep
                         # The lane past either end of the wall, the court begun
                         # at the lane's own outer edge.
-                        slides = _slides(wall, court.along) if not lane else [-lane, wall + lane - court.along]
+                        out_ft = lane + lane_off_ft
+                        slides = _slides(wall, court.along) if not lane else [-out_ft, wall + out_ft - court.along]
                         for back in BACK_FT:
                             for k, slide in enumerate(slides):
                                 if flat:
@@ -333,7 +363,7 @@ def _placements(
                                 on = shapely.covers(pave, shapely.box(x0, y0, x0 + cw, y0 + ch))
                                 ways = None
                                 if lane:
-                                    edge = -lane if k == 0 else wall
+                                    edge = -out_ft if k == 0 else wall + lane_off_ft
                                     if flat:
                                         ways = (gx + edge, gy if up else gy - back, gx + edge + lane, gy + deep + (back if up else 0.0))
                                     else:
