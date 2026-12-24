@@ -2065,6 +2065,21 @@ types:
     approved_by: null
     approved_on: null
     raised_from: [DRIVE_BENDS]
+  MEASURE-PLAN-ON-STEEP:
+    description: "A piece of the plan as drawn (building, lane, parking or driveway) stands on more than 2 sq ft of ground steeper than 15 percent, or of ground a mapped overlay keeps clear, and no other spot for the plan was found that avoids it (FOLLOWUPS 518; coordinator call 2026-12-24, rulings.yaml 2026-12-24-drawn-pieces-clear-of-steep-ground)"
+    kind: categorical
+    risk: possible
+    severity: 4
+    absorbs: null
+    resolution: measurement
+    scope: per_lot
+    key: [lot]
+    path: "Draw the plan clear of the steep ground, or price a retaining wall there"
+    priority: next
+    status: pending
+    approved_by: null
+    approved_on: null
+    raised_from: [CLOSER_LOOK_PLAN_ON_STEEP]
   ACCESS-DRIVE-ANGLE:
     description: "The drive of the plan as drawn meets its street more than 5 degrees off square where the place's code prints the angle a driveway meets the street at (Portland perpendicular; Clackamas County 90, or 85 to 95 by right; unincorporated Multnomah County perpendicular), and neither a square drive into the same plan nor another spot for the building was found (FOLLOWUPS 505; coordinator call 2026-12-24, rulings.yaml 2026-12-24-drive-meets-the-street-square)"
     kind: categorical

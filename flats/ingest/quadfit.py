@@ -285,6 +285,7 @@ from flats.ingest import (
     either_street,
     far_doors,
     front_max_place,
+    ground_barred,
     held_plan,
     hose_yard,
     load_rows,
@@ -9572,8 +9573,7 @@ def _drive_shown_kept(s: Screened, lot: QuadfitLot, reads: Callable[[Screened], 
     its ground with it (:func:`_drive_ground_kept`), clear of the ground the lot
     may not use, lets a car use every stall from there (:func:`_mouth_open`),
     and keeps its colour on every reading of where a drive stands."""
-    drive = _ring_poly(_route_held(s.drawing))
-    if any(g is not None and drive.intersection(g).area > side_drive.GRAZE_SQFT for g in (lot.carve, lot.steep)):
+    if ground_barred.crosses(lot, _ring_poly(_route_held(s.drawing))):
         return False
     drawn = {**s.drawing, side_drive.KEY: _route_held(s.drawing)}
     return _mouth_open(s, lot) and _drive_ground_kept(s, lot, drawn) and _shown_green(stream_checked(reads(s), lot))
@@ -10717,8 +10717,6 @@ def _gap_routed(s: Screened, place: Any) -> Screened | None:
     street does not: the plan stands, and the route is the drive it shows
     (:data:`STRIP_ROUTE_KEY`), read as such by the checks that follow. None
     where the lane is the part too near, or no such route keeps the figure."""
-    from flats.fit.front_drive import routed
-
     plan, most = s.drawing or {}, place.figures_ft[-1]
     lane = _ring_poly(plan.get("lane"))
     off = (
@@ -10727,7 +10725,7 @@ def _gap_routed(s: Screened, place: Any) -> Screened | None:
     )
     if off is None or off + DRIVEWAY_GAP_TOL_FT < most:
         return None
-    clear = routed(plan, s.lot.lot_geom, keep_ft=most, **_drive_lines(s, s.lot))
+    clear = ground_barred.routed_clear(plan, s.lot, keep_ft=most, **_drive_lines(s, s.lot))
     ring = _ring_of_shape(clear)
     if ring is None:
         return None
@@ -12095,6 +12093,15 @@ def _finished(
         lot, got, by=dataclasses.replace(by, routed=drive_angles.needs_square(drive_bends.needs_bend(drive_needs_route))),
         run=again, fronts=lambda s: _fronts_on_offer(lot, s), fronting=_front_taken, search=drive_angles.SEARCH,
     )
+    # And a GREEN with a drawn piece on ground too steep to build or park on:
+    # the same for a spot clear of it (FOLLOWUPS 518); one left there is held below.
+    got = drive_elsewhere.replaced(
+        lot, got, by=dataclasses.replace(by, routed=ground_barred.needs_clear(drive_needs_route)),
+        run=again, fronts=lambda s: _fronts_on_offer(lot, s), fronting=_front_taken,
+        search=ground_barred.search(
+            lambda s, here: _shown_green(drive_angles.checked(drive_bends.checked(s, here), here))
+        ),
+    )
     got = [form_carried(a, b) for a, b in zip(first, got, strict=True)]
     settled = [front_max_held(planner_tie_noted(lot, s)) for s in got]
 
@@ -12135,11 +12142,11 @@ def _finished(
         run_stated=stated, side_yard_held=_side_yard_held,
     ))
     # Last, on the plan the row shows: every step above may stand it elsewhere
-    # (FOLLOWUPS 349, 378, 505). A step added later goes above this line.
+    # (FOLLOWUPS 349, 378, 505, 518). A step added later goes above this line.
     if getattr(lot, "drive_try", None) is None:
         reads = _drive_place_reads(lot, roads, policy=policy, relief=relief)
         final = [drive_angles.shown(s, lot, lambda at: _drive_shown_kept(at, lot, reads)) for s in final]
-        final = [drive_angles.checked(drive_bends.checked(s, lot), lot) for s in final]
+        final = [ground_barred.checked(drive_angles.checked(drive_bends.checked(s, lot), lot), lot) for s in final]
     return [stream_checked(court_mouth_checked(s, lot), lot) for s in final]
 
 
@@ -15824,7 +15831,7 @@ def strip_drawn_reading(
 
     None where nothing can be measured: no strip, no fitting drawing, the
     lot's lines not held, or no court drawn on a plan that parks."""
-    from flats.fit.front_drive import routed, straight
+    from flats.fit.front_drive import straight
 
     strip = lot_line_buffer_ft(rules)
     plan = s.drawing
@@ -15860,7 +15867,7 @@ def strip_drawn_reading(
                 nonlocal drive_ft, was_routed, route
                 found = False
                 for shift in (0.0, 0.5):
-                    got = routed(plan, lot.lot_geom, keep_ft=keep, shift=shift, **how)
+                    got = ground_barred.routed_clear(plan, lot, keep_ft=keep, shift=shift, **how)
                     if got is None:
                         continue
                     found = True
@@ -16396,14 +16403,14 @@ def steps_drive_of(s: Screened, lot: QuadfitLot) -> Callable[[Any], Any] | None:
 
         if kept(drives) and misses(drives):
             return outside(drives), wide, *shown(drives[0])
-        clear = routed(plan, lot.lot_geom, keep_ft=strip, avoid=avoid.buffer(1.0), **how)
+        clear = ground_barred.routed_clear(plan, lot, keep_ft=strip, avoid=avoid.buffer(1.0), **how)
         if clear is not None and kept((clear,)) and misses((clear,)):
             return outside((clear,)), wide, *shown(clear)
         if kept(drives):
             return outside(drives), wide
         if strip > 0:
             for keep in (strip, strip + 1.0):
-                alone = routed(plan, lot.lot_geom, keep_ft=keep, **how)
+                alone = ground_barred.routed_clear(plan, lot, keep_ft=keep, **how)
                 if alone is not None and kept((alone,)):
                     return outside((alone,)), wide
         return outside(drives), wide

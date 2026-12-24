@@ -47,7 +47,7 @@ from shapely.geometry import Polygon
 
 from flats.designs.model import Design, Orientation
 from flats.fit.rectangle import only_orientation, orientation_held
-from flats.ingest import front_max_place
+from flats.ingest import front_max_place, ground_barred
 from flats.score import flags as flag_plan
 from flats.score.screen import (
     COURT_FRONT_YARD,
@@ -86,8 +86,6 @@ PLACED: frozenset[str] = frozenset({
 })
 #: A fit this far short at most is one the screen passes tight.
 TIGHT_FT = 0.5
-#: Barred ground a drive may touch, square feet: the drawing's rounding.
-GRAZE_SQFT = 2.0
 
 PAVEMENT = "MEASURE-PAVEMENT"
 REASON = "FACT_UNOBSERVED"
@@ -266,8 +264,7 @@ def approach_held(s: Any, lot: Any) -> Any | None:
 def crosses_barred(s: Any, gap: Any) -> bool:
     """Whether ``gap``, ground a drive paves, crosses ground an overlay or a
     slope takes."""
-    barred = [g for g in (s.lot.carve, s.lot.steep) if g is not None and not g.is_empty]
-    return any(gap.intersection(g).area > GRAZE_SQFT for g in barred)
+    return ground_barred.crosses(s.lot, gap)
 
 
 def leftover_short(s: Any, extra: float) -> list[str]:
