@@ -55,7 +55,7 @@ def test_an_inch_or_less_short_is_yellow_and_asks_for_a_survey(name: str, short:
     assert s.colour is Colour.yellow and not s.binds
     assert s.triage.value != "green"
     assert lot_inch.REASON in s.reasons
-    (f,) = [f for f in s.flags if f.code == lot_inch.FLAG]
+    (f,) = [f for f in s.flags if f.code == lot_inch.SHORT_FLAG]
     assert f.bounds == pytest.approx((90.0 - short, 90.0)) and f.key.endswith(name)
     assert "MEASURE-TOLERANCE" not in codes(s)
     flag_plan.validate(s.flags)
@@ -67,13 +67,13 @@ def test_more_than_an_inch_short_is_red(name: str, short: float) -> None:
     s = screened(measured(name, 90.0 - short), rules(**{name: 90}))
     assert s.colour is Colour.red
     assert {b.check for b in s.binds} == {name}
-    assert lot_inch.REASON not in s.reasons and lot_inch.FLAG not in codes(s)
+    assert lot_inch.REASON not in s.reasons and lot_inch.SHORT_FLAG not in codes(s)
 
 
 @pytest.mark.parametrize("name", sorted(LENGTHS))
 def test_a_length_met_says_nothing(name: str) -> None:
     s = screened(measured(name, 90.0), rules(**{name: 90}))
-    assert s.colour is Colour.green and lot_inch.FLAG not in codes(s)
+    assert s.colour is Colour.green and lot_inch.SHORT_FLAG not in codes(s)
 
 
 def test_a_real_miss_beside_it_keeps_the_lot_red() -> None:
@@ -92,14 +92,14 @@ def test_an_area_short_by_a_hair_is_yellow_and_asks_for_a_survey() -> None:
     s = screened(facts(**HAIR), rules(min_lot_sqft=10_000))
     assert s.colour is Colour.yellow and not s.binds and s.triage.value != "green"
     assert lot_inch.REASON in s.reasons
-    (f,) = [f for f in s.flags if f.code == lot_inch.FLAG]
+    (f,) = [f for f in s.flags if f.code == lot_inch.SHORT_FLAG]
     assert f.bounds == pytest.approx((9999.941, 10_000.0)) and f.key.endswith("min_lot_area_sqft")
 
 
 def test_an_area_23_sq_ft_short_is_red() -> None:
     s = screened(facts(**SHORT_23), rules(min_lot_sqft=10_000))
     assert s.colour is Colour.red and {b.check for b in s.binds} == {"min_lot_area_sqft"}
-    assert lot_inch.FLAG not in codes(s)
+    assert lot_inch.SHORT_FLAG not in codes(s)
 
 
 def test_the_area_line_is_an_inch_along_the_longest_side() -> None:
@@ -128,7 +128,7 @@ def test_a_lot_of_record_is_still_let_off_whole() -> None:
     r = rules(min_frontage_ft=90, lot_of_record_relief="lot_dimensions")
     for feet in (89.98, 60.0):
         s = screened(facts(frontage_ft=feet), r)
-        assert s.colour is Colour.green and lot_inch.FLAG not in codes(s)
+        assert s.colour is Colour.green and lot_inch.SHORT_FLAG not in codes(s)
 
 
 def test_a_home_lot_is_a_design_fact_not_a_measurement() -> None:
@@ -140,6 +140,6 @@ def test_a_home_lot_is_a_design_fact_not_a_measurement() -> None:
 def test_the_flag_holds_the_lot_out_of_green_and_is_said_plainly() -> None:
     from app.api.routers.ui_flats import _REASON_WORDS
 
-    kind = flag_plan.registry()[lot_inch.FLAG]
+    kind = flag_plan.registry()[lot_inch.SHORT_FLAG]
     assert kind.severity >= flag_plan.colour_rules().yellow_at_severity
     assert "have it surveyed" in _REASON_WORDS[lot_inch.REASON]

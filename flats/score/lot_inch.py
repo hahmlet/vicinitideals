@@ -37,7 +37,7 @@ LOT_LENGTHS = frozenset(
 )
 LOT_AREA = "min_lot_area_sqft"
 REASON = "LOT_SHORT_BY_AN_INCH"
-FLAG = "LOT-SHORT-BY-AN-INCH"
+SHORT_FLAG = "LOT-SHORT-BY-AN-INCH"
 
 
 def longest_side_ft(lot: Any) -> float:
@@ -63,4 +63,4 @@ def short(check: CheckResult) -> bool:
     return (check.check in LOT_LENGTHS or check.check == LOT_AREA) and check.verdict is Verdict.tolerated
 
 
-__all__ = ["FLAG", "INCH_FT", "LOT_AREA", "LOT_LENGTHS", "REASON", "allowance", "longest_side_ft", "short"]
+__all__ = ["INCH_FT", "LOT_AREA", "LOT_LENGTHS", "REASON", "SHORT_FLAG", "allowance", "longest_side_ft", "short"]

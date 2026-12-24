@@ -7417,7 +7417,7 @@ def _account(
             span = (min(c.observed, c.threshold), max(c.observed, c.threshold))
             inch = lot_inch.short(c)
             flag(
-                lot_inch.FLAG if inch else "MEASURE-TOLERANCE",
+                lot_inch.SHORT_FLAG if inch else "MEASURE-TOLERANCE",
                 lot_inch.REASON if inch else "TOLERATED",
                 check=c.check,
                 bounds=span,
