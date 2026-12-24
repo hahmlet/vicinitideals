@@ -12217,3 +12217,40 @@
     - flats/ingest/institutional.py
     - flats/ingest/assign.py
     - flats/config/flags.yaml
+
+- id: 2026-12-24-washington-drainage-hazard-no-height-release
+  kind: ruling
+  date: 2026-12-24
+  scope:
+    county: washington
+    city: _unincorporated
+  question: >-
+    A lot near a stream is held YELLOW as possible drainage hazard ground
+    (2026-11-29-washington-drainage-hazard-yellow-note). Can a building that
+    stands well above the stream be released on its height alone?
+  ruling: >-
+    COORDINATOR CALL 2026-12-24, not a Steph ruling; Steph may overrule. No.
+    The county code prints no height. A drainage hazard area is ground the
+    25-year flood reaches (CDC 106-63); its edge is read off the Army Corps
+    sheets kept at the county, any federal or state flood elevation, or an
+    engineer's flow study, the most restrictive of them (421-1.2), and is
+    drawn by an engineer or surveyor from surface elevations (421-3.1 B). The
+    county's own procedure sheet says it gives no flood elevation: an
+    engineer works out the depth of flow and adds it to the creek bottom. An
+    8 ft margin was tried on paper and is not safe: at 153 of the 251 creek
+    sections in this county where FEMA prints both figures, the 100-year flood
+    stands more than 8 ft above the bed (up to 25.5 ft).
+  effect: >-
+    No lot changes colour. A lot within 250 ft of a mapped stream stays YELLOW
+    until the county's Drainage Hazard Area Information Request says it is not
+    in one, the Army Corps sheets are read, or an engineer's 25-year study
+    puts the plan outside. FEMA's published flood heights do not release a lot
+    alone, since the sheets are unread and the most restrictive source rules.
+  source: >-
+    coordinator call 2026-12-24 (lane drainage-height-502, FOLLOWUPS 502);
+    or/washington/_unincorporated/cdc.421.floodplain-drainage-hazard.txt#L36-L55,L189-L206;
+    Washington County Drainage Hazard Area Information Request, rev. 03/07/25;
+    FEMA NFHL cross-sections, DFIRM 41067C, read 2026-12-24
+  encoded_in:
+    - Lot Analysis/quadfit/config/overlays.yaml
+    - flats/rules/resource_overlays.py
