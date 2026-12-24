@@ -12254,3 +12254,43 @@
   encoded_in:
     - Lot Analysis/quadfit/config/overlays.yaml
     - flats/rules/resource_overlays.py
+
+- id: 2026-12-24-institution-owner-of-record
+  kind: ruling
+  date: 2026-12-24
+  scope: {}
+  question: >-
+    A school, college, hospital, utility or railroad owns a lot that no map
+    outline or roll code marks as institutional land. Steph ruled such land
+    RED (2026-10-06-institutional-land-red). Is every lot they own RED, even
+    a house on an ordinary street?
+  ruling: >-
+    COORDINATOR CALL 2026-12-24, not a Steph ruling; Steph may overrule. The
+    owner's name says who owns a lot, not what it is used for. RED only where
+    the lot is the campus itself: a school or hospital owns it, the county
+    does not tax it, and it stands in a zone the city drew for a campus.
+    Everywhere else it is held YELLOW, built on or not, for a person to look
+    at. An ordinary lot is let off and screened like any other: the county
+    taxes it, it is a home or bare land by its property class, and it is in
+    no campus zone. Tax is the test because Oregon frees a school's or
+    hospital's land from tax only while it is used for that work. A public
+    body's lot (a school district, a community college, a water district) is
+    never let off. Where a county's roll never shows an untaxed lot
+    (Clackamas), nothing shows the lot is ordinary, and it is held. A
+    church's school is a school. Churches, charities, clubs, banks, care homes
+    and land trusts are on no list and stay screened, as Steph ruled.
+  effect: >-
+    INSTITUTIONAL_USE (RED) or INSTITUTION_OWNS_LOT (flag
+    LOT-OWNER-INSTITUTION, severity 8, YELLOW), both at the assign step, so
+    no re-scan is needed. A public school's or water district's lot with a
+    building on it, which stayed screened under
+    2026-12-23-owner-of-record-before-red, is now held YELLOW; a city's,
+    county's or the state's is not.
+  source: coordinator call 2026-12-24 (lane institution-owners-506, FOLLOWUPS 506)
+  encoded_in:
+    - flats/config/owner_records.yaml
+    - flats/config/owner_records.csv
+    - flats/geom/owner_record.py
+    - flats/ingest/owner_holds.py
+    - flats/ingest/assign.py
+    - flats/config/flags.yaml
