@@ -2479,7 +2479,9 @@ datasets:
     notes: >-
       The city's composite utility map, linked from its Base Maps page (1,520
       mains, edited 2026-05-08). No owner field; Abandoned and Dry mains are
-      dropped by flats/geom/sewer.py.
+      dropped by flats/geom/sewer.py. Its place was checked 2026-12-24: the
+      same map's parcels, asked for the same way, lie on our tax lots to 0.0 ft
+      (993 of 1,000).
 
   util_sewer_lake_oswego:
     kind: arcgis

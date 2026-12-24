@@ -127,8 +127,11 @@ layers:
     what: BPA's power line right-of-way
     off_ft: 0
     basis: >-
-      the mapped right-of-way itself; BPA asks that no building stand in it
-      without its approval (its landowner guide, read 2026-12-24, not stored)
+      the mapped right-of-way itself; BPA's Landowner's Guide for Compatible
+      Use of BPA Rights-of-Way (DOE/BP-4265, revised February 2025, bpa.gov,
+      read 2026-12-24, not stored) prints "DON'T construct structures or
+      buildings in the right of way without first contacting BPA and
+      submitting a BPA Land Use Application for approval"
   util_power_pge_structures:
     kind: tower
     what: a high-voltage tower or pole
