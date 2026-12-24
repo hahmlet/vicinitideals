@@ -9532,12 +9532,13 @@ def _drive_ground_kept(s: Screened, lot: QuadfitLot, drawn: dict[str, Any]) -> b
 def _drive_shown_kept(s: Screened, lot: QuadfitLot, reads: Callable[[Screened], Screened]) -> bool:
     """Whether ``s``, its plan shown with a drive it was passed without, keeps
     its ground with it (:func:`_drive_ground_kept`), clear of the ground the lot
-    may not use, and its colour on every reading of where a drive stands."""
+    may not use, lets a car use every stall from there (:func:`_mouth_open`),
+    and keeps its colour on every reading of where a drive stands."""
     drive = _ring_poly(_route_held(s.drawing))
     if any(g is not None and drive.intersection(g).area > side_drive.GRAZE_SQFT for g in (lot.carve, lot.steep)):
         return False
     drawn = {**s.drawing, side_drive.KEY: _route_held(s.drawing)}
-    return _drive_ground_kept(s, lot, drawn) and _shown_green(stream_checked(reads(s), lot))
+    return _mouth_open(s, lot) and _drive_ground_kept(s, lot, drawn) and _shown_green(stream_checked(reads(s), lot))
 
 
 def _drive_strip_kept(s: Screened, lot: QuadfitLot, ring: Any) -> bool:

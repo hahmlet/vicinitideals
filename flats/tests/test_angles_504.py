@@ -274,6 +274,16 @@ def test_a_court_with_no_drive_drawn_is_shown_one(green) -> None:
     assert drive_angles.shown(green, green.lot, lambda at: True) is green  # its lane shows the way
 
 
+def test_a_drive_is_shown_only_where_a_car_uses_every_stall_from_it(green, monkeypatch) -> None:
+    # 1S2E18CB  -13100: the squarest place shown was one the court cannot be used from.
+    s = drive_angles.shown(_no_lane(green), green.lot, lambda at: True)
+    monkeypatch.setattr(quadfit, "_drive_ground_kept", lambda *a: True)
+    monkeypatch.setattr(quadfit, "stream_checked", lambda s, lot: s)
+    for opens in (True, False):
+        monkeypatch.setattr(quadfit, "_mouth_open", lambda *a, opens=opens: opens)
+        assert quadfit._drive_shown_kept(s, s.lot, lambda s: s) is opens
+
+
 def test_a_court_without_a_lane_is_asked_of_the_car_at_its_end(green, monkeypatch) -> None:
     asked = []
     monkeypatch.setattr(end_bend, "fits", lambda *a: asked.append(a) or True)

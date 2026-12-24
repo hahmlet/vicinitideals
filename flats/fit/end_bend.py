@@ -47,9 +47,6 @@ AISLE_FT = 18.0
 OFF_FT, SLANT_DEG = 1.0, 5.0
 #: The rounding of a drawing's rings, feet.
 SEAM_FT = 0.2
-#: Poses the finer second look at a stall may try: the far stall of a court
-#: with a 14 ft dead end is found at some 600,000 (1S2E11AA  -04500).
-FINE_POSES = 1_000_000
 
 
 @dataclasses.dataclass(frozen=True)
@@ -203,9 +200,7 @@ def every_stall(run: Any, parking: Any, building: Any, streets: Sequence[Line], 
         parked = _Parked(way, row)
         if parked.ground(0).geom_type != "Polygon":
             continue
-        # The quick look at every stall before the finer one at those it missed.
-        missed = [i for i in _ends_first(row.stalls) if not _stall_used(parked, i)]
-        if len(missed) < row.stalls and all(_stall_used(parked, i, fine=True, max_poses=FINE_POSES) for i in missed):
+        if all(_stall_used(parked, i) for i in _ends_first(row.stalls)):
             return True
     return False
 
