@@ -196,7 +196,8 @@ def _run(drive: Any, plan: dict[str, Any], streets: Any, lets: Any) -> Run | Non
         return None
     whole = first
     if lane is not None and court is not None and lane.distance(at_parking) <= 2 * NEAR_FT:
-        meets = _middle(lane.exterior.intersection(court.buffer(NEAR_FT)))
+        # A drawing may stand the court a few feet off the lane's end.
+        meets = _middle(lane.exterior.intersection(court.buffer(lane.distance(court) + NEAR_FT)))
         if meets is not None and meets.distance(at_parking) > LEAST_FT:
             whole = LineString([*first.coords, (meets.x, meets.y)])
     return Run(first, whole, width)
