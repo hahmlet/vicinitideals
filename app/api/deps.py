@@ -55,7 +55,13 @@ async def get_current_user_id(
     raise HTTPException(status_code=401, detail="Authentication required")
 
 
-DBSession = Annotated[AsyncSession, Depends(get_db)]
+# scope="function": the commit runs before the response is sent. FastAPI's
+# default ("request") runs it after, so a caller could read the old rows right
+# after a 200 (a deal still marked "has edits" after its compute, CI
+# 2026-12-24), and a save that failed at the commit still answered 200.
+# So a streamed body must be built before the route returns, never read from
+# the session while it streams.
+DBSession = Annotated[AsyncSession, Depends(get_db, scope="function")]
 CurrentUserId = Annotated[UUID, Depends(get_current_user_id)]
 
 
