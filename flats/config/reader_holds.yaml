@@ -583,3 +583,5 @@ lots:
   "2S108BA04900": {item: 518, why: "the way in from the street crosses 257 sq ft of ground too steep to pave; no drive is drawn there; the stretch between the street and the lane; 12.8 percent average, 14.1 ft over 110.0 ft"}
   "2S109BA01300": {item: 518, why: "the way in from the street crosses 336 sq ft of ground too steep to pave; no drive is drawn there; the stretch between the street and the lane; 4.0 percent average, 2.0 ft over 50.3 ft"}
   "1S113DA04500": {item: 518, why: "the way in from the street crosses 10 sq ft of ground too steep to pave; no drive is drawn there; the kindest spot read; 7.9 percent average, 3.2 ft over 40.4 ft"}
+  "2S108AB01602": {item: 521, why: "ACCESS-DRIVE-FRONT-YARD (never asked of the drive as finally drawn; bends in front of the homes on a busy street)"}
+  "1S135AD00100": {item: 521, why: "its side door has not been judged against CDC 430-84; the next release reads it YELLOW"}
