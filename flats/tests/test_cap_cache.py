@@ -105,17 +105,18 @@ def test_the_search_reads_the_doors_on_the_lot_the_pass_was_handed(green, monkey
     assert got is elsewhere
 
 
-def test_a_lot_starts_with_nothing_kept(monkeypatch) -> None:
+def test_a_lot_starts_with_nothing_kept(green, monkeypatch) -> None:  # noqa: F811
     """The worker's store is emptied before each lot, so how full the lots
     before left it cannot reach an answer."""
     seen = []
 
     def screen_lot(lot, designs, **kw):
         seen.append(len(fc._CACHE))
-        fc._CACHE[lot] = {}
+        fc._CACHE[lot.tlid] = {}
         return ()
 
-    monkeypatch.setattr(quadfit, "lot_from_row", lambda row, layers, corridors: row["TLID"])
+    monkeypatch.setattr(quadfit, "lot_from_row",
+                        lambda row, layers, corridors: dataclasses.replace(green.lot, tlid=row["TLID"]))
     monkeypatch.setattr(quadfit, "with_steep", lambda lot, terrain: lot)
     monkeypatch.setattr(quadfit, "screen_lot", screen_lot)
     monkeypatch.setattr(quadfit, "_WORKER", {
