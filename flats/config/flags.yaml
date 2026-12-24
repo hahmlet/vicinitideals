@@ -1456,6 +1456,21 @@ types:
     approved_by: null
     approved_on: null
     raised_from: [TOLERATED]
+  LOT-SHORT-BY-AN-INCH:
+    description: "Have it surveyed: on the county map the lot is an inch or less short of a minimum width, depth or street frontage, or short of its minimum area by no more than an inch along its longest side (FOLLOWUPS 384)"
+    kind: parametric
+    risk: possible
+    severity: 4
+    absorbs: null
+    resolution: per_lot_review
+    scope: per_lot
+    key: [lot, design, check]
+    path: "The lot's survey at acquisition"
+    priority: later
+    status: pending
+    approved_by: null
+    approved_on: null
+    raised_from: [LOT_SHORT_BY_AN_INCH]
   CHECK-OPTIMISTIC:
     description: "A check was computed from a proxy that runs in the lot's favour"
     kind: categorical

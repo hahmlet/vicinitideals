@@ -18,7 +18,9 @@
 # (its approach wings, since the cut is measured wing to wing and the screen
 # draws only the throat), each stored as printed with its cite. `zones`
 # empty means every zone. `lines` names the lot lines measured to (side,
-# rear; default both). `miss: yellow` makes a plan short of the smaller
+# rear; default both; rear_at_street is the rear line only where it meets a
+# street, a corner lot's beside a drive off the side street, FOLLOWUPS 387).
+# `miss: yellow` makes a plan short of the smaller
 # figure YELLOW with ACCESS-DRIVEWAY-LOT-LINE instead of RED, where the
 # code offers a way out the screen cannot weigh (default red).
 
@@ -70,8 +72,11 @@ places:
     # the sidewalk's place, which no layer holds: GREEN needs 11.
     #
     # Applies to every zone: 5.0070 governs every driveway approach.
-    # Measured to SIDE lines only: (D)(5) places the curb cut, at the street,
-    # off the property line beside it; a rear line is no curb cut's
+    # Measured to the property line BESIDE THE CUT: (D)(5) places the curb cut,
+    # at the street, off "the property line", whichever that is. That is a side
+    # line, and on a corner lot whose drive uses the side street it is the REAR
+    # line (rear_at_street, FOLLOWUPS 387; side lines only until 2026-12-23).
+    # An interior lot's rear line meets no street and is no curb cut's
     # neighbour. The whole drawn lane is measured, not only its mouth: the
     # stricter answer, as the lane runs straight from the street.
     #
@@ -80,7 +85,7 @@ places:
     # neighbour's agreement), and PWDS 1.0060(D) leaves "any deviations" to
     # the Public Works Director (pwds.1.general is not stored; Section One,
     # printed p.2). Coordinator's brief 2026-11-18: yellow, never red.
-    lines: [side]
+    lines: [side, rear_at_street]
     miss: yellow
     offset_ft:
       value: 5
@@ -119,9 +124,12 @@ places:
     # oregon-city.yaml as a live gap for want of a field (FOLLOWUPS 240 card
     # re-read, cards-clack 2026-11-30); this file is that field.
     #
-    # Measured to SIDE lines only, as Gladstone's: note 3 measures the
-    # table's distances "at the right-of-way" (L21), so the note places the
-    # driveway against the property line beside it at the street; a rear line
+    # Measured to the property line beside the driveway, as Gladstone's: note 3
+    # measures the table's distances "at the right-of-way" (L21), so the note
+    # places the driveway against the line beside it at the street: a side
+    # line, and a corner lot's rear line where it meets the street
+    # (rear_at_street, FOLLOWUPS 387: 31E12AD02400 stood 2.5 ft off it and
+    # 22E32CB01200 0.2 ft, both GREEN on rel29). An interior lot's rear line
     # is no driveway's neighbour there. The whole drawn lane is measured, the
     # stricter answer, as the lane runs straight from the street.
     # One figure, so nothing unmeasured picks between two.
@@ -130,7 +138,7 @@ places:
     # as Gladstone (coordinator's brief 2026-11-18): "except for shared
     # driveways" is a way out the screen cannot weigh (a neighbour's
     # agreement). GREEN needs the full 5 ft either way.
-    lines: [side]
+    lines: [side, rear_at_street]
     miss: yellow
     figures_ft: [5]
     cite: >-
@@ -161,16 +169,17 @@ places:
     # line: 10 ft. One drawing, one figure, so nothing unmeasured picks.
     #
     # Same shape as Gladstone, whose PWDS prints the identical sentence:
-    # every zone (5.0070 governs every driveway in the right-of-way), SIDE
-    # lines only (the cut is placed at the street off the property line
-    # beside it), the whole drawn lane measured (the stricter answer).
+    # every zone (5.0070 governs every driveway in the right-of-way), the
+    # property line beside the cut at the street (a side line, and a corner
+    # lot's rear line where it meets the street: rear_at_street, FOLLOWUPS
+    # 387), the whole drawn lane measured (the stricter answer).
     #
     # Short of 10 ft is YELLOW, never RED (`miss: yellow`): "unless a shared
     # driveway is installed" is a way out the screen cannot weigh, and the
     # wing figure is read off a scanned drawing marked "typ.". COORDINATOR
     # CALL (rulings.yaml 2026-12-05-west-linn-curb-cut-5ft), by analogy with
     # the coordinator's Gladstone brief of 2026-11-18; Steph may overrule.
-    lines: [side]
+    lines: [side, rear_at_street]
     miss: yellow
     offset_ft:
       value: 5
@@ -215,7 +224,9 @@ places:
     #
     # The apron is the lane at the street: E.3 sizes it 12 to 20 ft
     # (#L185), the drive's own width, and no wing is printed (the PWS
-    # standard drawings are not held). SIDE lines only, as the sentence says;
+    # standard drawings are not held). SIDE lines only, as the sentence says
+    # ("the side property line": a corner lot's rear line is not one, so no
+    # rear_at_street here, FOLLOWUPS 387);
     # the whole drawn lane is measured, the stricter answer, as the lane runs
     # straight from the street. Short of the figure is YELLOW, never RED
     # (`miss: yellow`): "does not apply to accessways shared between two or

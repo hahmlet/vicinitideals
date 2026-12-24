@@ -210,7 +210,7 @@ def test_gladstone_s_figures_are_the_cut_s_5_ft_plus_its_printed_wings() -> None
     place = dll.place_for("or/clackamas/gladstone", "R-7.2")
     assert place is not None and dll.place_for("or/clackamas/gladstone", "C-2") is place  # every zone
     assert place.figures_ft == (8.0, 11.0)  # 5 + 3' (503A), 5 + 6' (503B)
-    assert place.lines == frozenset({"side"}) and place.miss == "yellow"
+    assert place.lines == frozenset({"side"}) and place.rear_at_street and place.miss == "yellow"
     path, line = place.quote.split("#L")
     said = (STORE / path).read_text(encoding="utf-8").splitlines()[int(line) - 1]
     assert "Curb cuts shall be a minimum of 5 ft. from the property line, unless a shared driveway is installed" in said
@@ -266,7 +266,7 @@ def test_gladstone_s_miss_never_reads_the_fit_s_tolerance(corpus, policies) -> N
     assert got.signed == driveway_lot_line_checked(s).signed
 
 
-def test_gladstone_measures_side_lines_only(corpus, policies) -> None:  # noqa: F811
+def test_gladstone_does_not_measure_an_interior_lot_s_rear_line(corpus, policies) -> None:  # noqa: F811
     # The rear line a foot off the lane is no curb cut's neighbour: with the
     # side lines far, the plan stands.
     edges = LotEdges(
@@ -292,7 +292,7 @@ def test_oregon_city_s_figure_is_the_printed_five_feet_in_every_zone() -> None:
     place = dll.place_for("or/clackamas/oregon-city", "R-5")
     assert place is not None and dll.place_for("or/clackamas/oregon-city", "MUC-2") is place
     assert place.figures_ft == (5.0,) and place.unmeasured == ""
-    assert place.lines == frozenset({"side"}) and place.miss == "yellow"
+    assert place.lines == frozenset({"side"}) and place.rear_at_street and place.miss == "yellow"
     path, line = place.quote.split("#L")
     said = (STORE / path).read_text(encoding="utf-8").splitlines()[int(line) - 1]
     assert "All driveways, except for shared driveways, shall be placed a minimum of five feet from the property line" in said
@@ -327,7 +327,7 @@ def test_west_linn_s_figure_is_the_cut_s_5_ft_plus_its_drawn_wing() -> None:
     place = dll.place_for("or/clackamas/west-linn", "R-10")
     assert place is not None and dll.place_for("or/clackamas/west-linn", "MU") is place  # every zone
     assert place.figures_ft == (10.0,) and place.unmeasured == ""  # 5 + 5' typ. (RD736)
-    assert place.lines == frozenset({"side"}) and place.miss == "yellow"
+    assert place.lines == frozenset({"side"}) and place.rear_at_street and place.miss == "yellow"
     path, line = place.quote.split("#L")
     text = (STORE / path).read_text(encoding="utf-8").splitlines()
     assert "Curb cuts shall be a minimum of 5 ft. from the property line, unless a shared driveway is installed" in text[int(line) - 1]
@@ -368,6 +368,8 @@ def test_milwaukie_prints_five_feet_in_residential_districts_and_ten_elsewhere()
     res = dll.place_for(MILWAUKIE, "R-MD")
     assert res is not None and dll.place_for(MILWAUKIE, "R-HD") is res
     assert res.figures_ft == (5.0,) and res.lines == frozenset({"side"}) and res.miss == "yellow"
+    # "the side property line": a corner lot's rear line is not one (FOLLOWUPS 387).
+    assert not res.rear_at_street
     other = dll.place_for(MILWAUKIE, "GMU")
     assert other is not None and other.figures_ft == (10.0,) and other.miss == "yellow"
     assert dll.place_for(MILWAUKIE, "DMU") is other and dll.place_for(MILWAUKIE, "C-G") is other
@@ -709,3 +711,81 @@ def test_a_court_with_no_lane_needs_room_for_one_drive_not_its_whole_band() -> N
     assert all(r.bounds[2] - r.bounds[0] == pytest.approx(20.0) for r in runs)
     assert max(100 - r.bounds[2] for r in runs) == pytest.approx(50.0)
     assert straight(plan, lot, angle_deg=0.0, **how)[0].equals(band)
+
+
+# --- a corner lot's rear line beside a drive off the side street (FOLLOWUPS 387) ---
+
+
+def _corner(*, jog: float = 0.0, street: EdgeClass = EdgeClass.street_side) -> LotEdges:
+    """100 x 150, streets on the south and the east; the north line is the
+    rear one, starting ``jog`` ft down the east side where there is a jog."""
+    top = [_edge(100, 0, 100, 150, street), _edge(100, 150, 0, 150, EdgeClass.rear)]
+    if jog:
+        top = [
+            _edge(100, 0, 100, 150 - jog, street), _edge(100, 150 - jog, 96, 150 - jog, EdgeClass.side),
+            _edge(96, 150 - jog, 96, 150, EdgeClass.side), _edge(96, 150, 0, 150, EdgeClass.rear),
+        ]
+    edges = (_edge(0, 0, 100, 0, EdgeClass.front), *top, _edge(0, 150, 0, 0, EdgeClass.side))
+    return LotEdges(Tier.corner, edges, (90.0, 0.0), 250.0, 1.0)
+
+
+def _side_fed(corpus, policies, off_rear: float, layer: str, zone: str, edges: LotEdges | None = None):  # noqa: F811
+    """A corner plan whose court opens on the east street by a 12 ft drive
+    ``off_rear`` ft from the rear line, no lane beside the building."""
+    from flats.ingest import side_drive
+
+    s = _beaverton(corpus, policies, 5, 80, zone=zone, layer=layer, edges=edges or _corner())
+
+    def ring(*b):
+        return [list(p) for p in shapely.box(*b).exterior.coords]
+
+    y = 150 - off_rear
+    drawing = {
+        "fits": True, "building": ring(10, 10, 90, 35), "court": ring(20, y - 45, 70, y), "lane": None,
+        side_drive.KEY: ring(70, y - 12, 100, y),
+    }
+    return dataclasses.replace(s, drawing=drawing, street_edges=None)
+
+
+@pytest.mark.parametrize(
+    ("layer", "zone", "asks"),
+    [
+        ("or/clackamas/oregon-city", "R-10", 5.0),
+        ("or/clackamas/gladstone", "R-7.2", 11.0),
+        ("or/clackamas/west-linn", "R-10", 10.0),
+    ],
+)
+def test_a_side_street_drive_keeps_off_a_corner_lot_s_rear_line(corpus, policies, layer, zone, asks) -> None:  # noqa: F811
+    # 31E12AD02400: 2.5 ft, GREEN on rel29.
+    got = driveway_lot_line_checked(_side_fed(corpus, policies, 2.5, layer, zone))
+    assert got.signed.triage is Triage.yellow and got.screening.triage is Triage.yellow
+    held = [f for f in got.signed.flags if f.code == DRIVEWAY_LOT_LINE_FLAG]
+    assert len(held) == 1 and "drive drawn 2.5 ft from a lot line" in held[0].source
+    s = _side_fed(corpus, policies, asks, layer, zone)
+    assert driveway_lot_line_checked(s) is s
+
+
+def test_a_short_jog_at_the_corner_hides_no_rear_line() -> None:
+    place = dll.place_for("or/clackamas/oregon-city", "R-10")
+    streets = ((0, 0, 100, 0), (100, 0, 100, 147))
+    drive = shapely.box(60, 133, 95, 148)
+    seen = dll.beside_the_drive(_corner(jog=3), place, streets)
+    assert dll.gap_ft(seen, drive, place.lines) == pytest.approx(1.0)
+    assert [e.cls for e in seen.edges].count(EdgeClass.rear) == 0
+
+
+def test_a_rear_line_that_meets_no_street_or_is_one_is_left_alone() -> None:
+    place = dll.place_for("or/clackamas/oregon-city", "R-10")
+    lot = _lot()
+    assert dll.beside_the_drive(lot, place, ((0, 0, 100, 0),)) is lot
+    # A through lot's far end, named the rear: a street, not a neighbour's line.
+    far = _corner()
+    assert dll.beside_the_drive(far, place, ((0, 0, 100, 0), (100, 0, 100, 150), (100, 150, 0, 150))) is far
+    # Milwaukie's sentence names the side line.
+    milwaukie = dll.place_for(MILWAUKIE, "R-MD")
+    assert dll.beside_the_drive(far, milwaukie, ((0, 0, 100, 0), (100, 0, 100, 150))) is far
+
+
+def test_the_rear_line_is_not_measured_in_milwaukie(corpus, policies) -> None:  # noqa: F811
+    s = _side_fed(corpus, policies, 2.5, MILWAUKIE, "R-MD")
+    assert driveway_lot_line_checked(s) is s
