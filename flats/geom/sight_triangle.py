@@ -56,7 +56,7 @@ from shapely.geometry.base import BaseGeometry
 from shapely.ops import unary_union
 
 from flats.fit.frontage import faces_left, street_chains
-from flats.geom.edges import Edge, LotEdges
+from flats.geom.edges import Edge, EdgeClass, LotEdges
 
 #: The curb's distance out from the lot line for the RED test where a code
 #: measures from the curb or pavement edge (rulings.yaml
@@ -436,15 +436,39 @@ class Mouth:
     nx: float
     ny: float
     half_ft: float
+    #: The class rank of the street it is on, where a map gives one.
+    rank: int | None = None
 
 
-def drive_mouth(lane: BaseGeometry, lot: BaseGeometry, edges: LotEdges | None) -> Mouth | None:
-    """The drawn lane's mouth on the nearest street line, or None (no
-    lane, no street line within 2 ft of it)."""
+def drive_mouth(
+    lane: BaseGeometry,
+    lot: BaseGeometry,
+    edges: LotEdges | None,
+    roads: Sequence[tuple[float, float, float, float]] = (),
+) -> Mouth | None:
+    """The drawn drive's mouth on the nearest street line, or None (no
+    drive, no street line within 2 ft of it). ``roads``: the lines of a
+    private road a car may come in from, read as a street's where the drive
+    meets no street line (FOLLOWUPS 373)."""
     if lane is None or lane.is_empty or edges is None:
         return None
+    got = _mouth_on(street_chains(edges), lane, lot)
+    if got is None and roads:
+        got = _mouth_on(
+            [
+                [Edge(x1, y1, x2, y2, math.dist((x1, y1), (x2, y2)), 0.0, EdgeClass.front)]
+                for x1, y1, x2, y2 in roads
+            ],
+            lane,
+            lot,
+        )
+    return got
+
+
+def _mouth_on(chains: Sequence[Sequence[Edge]], lane: BaseGeometry, lot: BaseGeometry) -> Mouth | None:
+    """:func:`drive_mouth` on the streets ``chains``, each its lines in order."""
     best: tuple[float, Edge, list[tuple[Edge, LineString]]] | None = None
-    for chain in street_chains(edges):
+    for chain in chains:
         street = [(e, LineString([(e.x1, e.y1), (e.x2, e.y2)])) for e in chain if e.length_ft > 0]
         for e, seg in street:
             dist = seg.distance(lane)
@@ -473,7 +497,7 @@ def drive_mouth(lane: BaseGeometry, lot: BaseGeometry, edges: LotEdges | None) -
     s = [(x - e.x1) * tx + (y - e.y1) * ty for x, y in near]
     lo, hi = min(s), max(s)
     mid = (lo + hi) / 2
-    return Mouth(e.x1 + tx * mid, e.y1 + ty * mid, tx, ty, nx, ny, max((hi - lo) / 2, 0.0))
+    return Mouth(e.x1 + tx * mid, e.y1 + ty * mid, tx, ty, nx, ny, max((hi - lo) / 2, 0.0), e.street_rank)
 
 
 #: Feet short of a rule's ``wide_from_ft`` a drawn drive mouth may measure and
@@ -492,9 +516,12 @@ def driveway_area(
     *,
     front_setback_ft: float | None = None,
     drive_ft: float | None = None,
+    zone: str | None = None,
 ) -> BaseGeometry:
     """The drive's clear-vision area under ``rule`` with the curb ``d`` ft
-    out from the lot line (lot-line basis: ``d`` is ignored). Unclipped.
+    out from the lot line (lot-line basis: ``d`` is ignored). Unclipped. A
+    figure that turns on the lot's ``zone`` or the street's class is read as
+    :func:`_drive_leg` reads it.
 
     A rule that sizes the area by the drive's width (``wide_from_ft``; West
     Linn CDC 42.040, an accessway 24 ft or wider, against 42.050's under 24)
@@ -504,7 +531,7 @@ def driveway_area(
     (:func:`flats.score.paper.drive_width`): a drive drawn narrower than the
     code's minimum is built at the minimum, and the triangles stand off its
     built edges."""
-    own = _driveway_shape(m, rule, d, front_setback_ft=front_setback_ft)
+    own = _driveway_shape(m, rule, d, front_setback_ft=front_setback_ft, zone=zone)
     wide = getattr(rule, "wide_from_ft", None)
     width = max(2 * m.half_ft, float(drive_ft or 0.0))
     if wide is None or width < float(wide) - WIDE_TOL_FT:
@@ -514,6 +541,23 @@ def driveway_area(
     cx, cy = m.cx - m.nx * d, m.cy - m.ny * d
     built = replace(m, half_ft=width / 2) if width / 2 > m.half_ft else m
     return unary_union([own, _edge_area(built, cx, cy, max(rule.wide_legs_ft))])
+
+
+def _drive_leg(m: Mouth, rule: Any, zone: str | None) -> float:
+    """An ``edge`` rule's leg at this mouth: the zone's own figure where it
+    states one (``zone_legs_ft``), and where the figure turns on the street's
+    class (``class_rank_min``; Tigard 18.930.040, 35 ft at an arterial, 30
+    otherwise) the smallest only on a street ranked below it. The largest
+    everywhere else."""
+    legs = rule.legs_ft
+    if zone is not None:
+        legs = (getattr(rule, "zone_legs_ft", None) or {}).get(zone, legs)
+    if not legs:
+        return 0.0
+    least = getattr(rule, "class_rank_min", None)
+    if least is not None and m.rank is not None and m.rank < least:
+        return float(min(legs))
+    return float(max(legs))
 
 
 def _edge_area(m: Mouth, cx: float, cy: float, leg: float) -> BaseGeometry:
@@ -535,6 +579,7 @@ def _driveway_shape(
     d: float = 0.0,
     *,
     front_setback_ft: float | None = None,
+    zone: str | None = None,
 ) -> BaseGeometry:
     """The area of ``rule``'s own ``kind`` (see :func:`driveway_area`)."""
     if rule.basis == "lot_line":
@@ -564,7 +609,7 @@ def _driveway_shape(
         return unary_union(out)
     # edge: a triangle each side of the drive, legs along the drive's edge
     # (into the lot) and along the street line (away from the drive).
-    return _edge_area(m, cx, cy, max(rule.legs_ft) if rule.legs_ft else 0.0)
+    return _edge_area(m, cx, cy, _drive_leg(m, rule, zone))
 
 
 def reaches(area: BaseGeometry, building: BaseGeometry, lot: BaseGeometry | None = None) -> bool:

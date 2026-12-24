@@ -386,13 +386,14 @@ def _placements(
 
 
 def plans(
-    s: Any, spots: Sequence[Spot], keep: Callable[[Any, dict[str, Any]], bool]
+    s: Any, spots: Sequence[Spot], keep: Callable[[Any, dict[str, Any]], bool], site: side_drive.Site | None = None
 ) -> Iterator[tuple[Any, dict[str, Any]]]:
     """Those of ``spots`` (:func:`candidates`) that can be drawn, ``(at,
     drawing)``: the way in proven, the caller's ``keep`` met on the drawing
-    itself, and the ground and the outdoor square the zone asks left by it."""
+    itself, and the ground and the outdoor square the zone asks left by it.
+    ``site`` as :func:`flats.ingest.side_drive.proved`'s."""
     base = {k: v for k, v in s.drawing.items() if k not in ("lane", side_drive.KEY, "tight", "court_shape")}
-    site = side_drive.Site(s)
+    site = site or side_drive.Site(s)
     need = s.rules.get("open_space_min_dimension_ft")
     for spot in spots:
         ring, court, lane = spot.rings()
