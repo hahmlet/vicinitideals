@@ -18,7 +18,7 @@ quadfit.Screened.facts`, its colour) may be asked through it.
 
 from __future__ import annotations
 
-from collections.abc import Callable, Hashable
+from collections.abc import Callable, Hashable, Mapping
 from typing import Any, TypeVar
 
 from flats.fit.searches import Itself, rings
@@ -30,25 +30,29 @@ T = TypeVar("T")
 STRIP_ROUTE_KEY = "strip_route"
 #: What a drawing's drive and court are read from.
 DRAWN = ("building", "lane", "court", "room", side_drive.KEY)
+#: What the plan was screened under.
+OF_PLAN = ("rules", "design", "envelope", "lot", "street_edges")
 #: What of a fit says how the plan is laid out, wherever and however tight it
 #: stands.
 LAID_OUT = ("angle_deg", "orientation", "across_ft", "column", "beside", "court_fix", "court_across_ft")
 
 
-def read(s: Any, lot: Any, kind: str, ask: Callable[[], T], *also: Hashable) -> T:
-    """``ask()``, a reading named ``kind`` of ``s``'s plan where it is drawn,
-    on ``lot``; ``also`` is whatever else it rests on. The answer is shared:
-    nobody may change it."""
-    plan = s.drawing or {}
+def read(
+    s: Any, lot: Any, kind: str, ask: Callable[[], T], *also: Hashable, drawn: Mapping[str, Any] | None = None
+) -> T:
+    """``ask()``, a reading named ``kind`` of ``s``'s plan where it is drawn
+    (or as ``drawn``), on ``lot``; ``also`` is whatever else it rests on. The
+    answer is shared: nobody may change it."""
+    plan = (s.drawing if drawn is None else drawn) or {}
     if pdx_behind.drives_of(plan) is not None:
         return ask()  # its drive is told by the search it is in, not the drawing
     held = getattr(lot, "searches", None)
-    if held is None or s.fit is None:
+    if held is None or getattr(s, "fit", None) is None:
         return ask()
     route = plan.get(STRIP_ROUTE_KEY)
     key = (
-        *map(held.one, (s.rules, s.design, s.envelope, s.lot, s.street_edges, lot)),
-        s.front_deg, s.facts is None, *map(s.fit.__getattribute__, LAID_OUT),
+        *(held.one(getattr(s, name, None)) for name in OF_PLAN), held.one(lot),
+        getattr(s, "front_deg", None), getattr(s, "facts", None) is None, *map(s.fit.__getattribute__, LAID_OUT),
         bool(plan.get("fits")), rings(plan, DRAWN),
         None if route is None else (rings(route, ("building", "drive")), tuple(sorted(route))), *also,
     )

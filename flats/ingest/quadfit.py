@@ -4534,13 +4534,21 @@ def court_in_front_yard(
     drawn, or no court: a fit that fell short shows its shortfall, not a
     place the court would stand. ``full_width`` off leaves out a silent code's
     front yard read across the whole lot (:data:`BEHIND_FRONT`)."""
+    drawing = s.drawing if drawing is None else drawing
+    if not drawing or not drawing.get("fits"):
+        return False
+    return place_read.read(
+        s, s.lot, "court ahead", lambda: _court_in_front_yard(s, drawing, full_width),
+        full_width, _COURT_SETBACK.get(), drawn=drawing,
+    )
+
+
+def _court_in_front_yard(s: "Screened", drawing: Mapping[str, Any], full_width: bool) -> bool:
+    """:func:`court_in_front_yard` of a fitting ``drawing``, worked out."""
     from shapely.geometry import Polygon
 
     from flats.fit.draw import court_between
 
-    drawing = s.drawing if drawing is None else drawing
-    if not drawing or not drawing.get("fits"):
-        return False
     ring, court = drawing.get("building"), drawing.get("court")
     if not (ring and len(ring) >= 4 and court and len(court) >= 4):
         return False
