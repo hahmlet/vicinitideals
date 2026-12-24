@@ -45,8 +45,9 @@ grade_red_over_pct: 15.0
 # curb, a ditch or the cut round a basement, which pixel-to-pixel slope reads
 # as hillside.
 run_m: 5.0
-# Where only the ~10 m elevation model covers the lot (Gresham, Troutdale,
-# Fairview, Wood Village, east Portland), a grade over the red line is a
+# Where only the ~10 m elevation model covers the lot (Estacada, the edge of
+# Molalla; Gresham, Troutdale, Fairview, Wood Village and east Portland until
+# the State's lidar came in, FOLLOWUPS 501), a grade over the red line is a
 # closer look, never RED: a pad is two or three of its cells across, and the
 # plane is fitted to the hillside round the pad rather than to the pad.
 coarse_red_is_closer_look: true

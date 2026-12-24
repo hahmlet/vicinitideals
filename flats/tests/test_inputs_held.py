@@ -40,6 +40,7 @@ def raw(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> Path:
     write_dem(where / "dem" / OTHER, (X0 - 160_000, Y0 - 30_000, X0 - 159_900, Y0 - 29_900), plane(0.0))
     write_dem(where / "dem10_utm" / "t.tif", (*LOT.bounds[:2], *FAR.bounds[2:]), plane(3.0), res_m=10.0)
     monkeypatch.setattr(held, "TILES_1M", {n: (where / "dem" / n).stat().st_size for n in (HERE, OTHER)})
+    monkeypatch.setattr(held, "TILES_STATE", {})  # the State's tiles: test_state_dem
     return where
 
 

@@ -105,7 +105,7 @@ from flats.fit.outdoor import largest_square, open_ground
 from flats.fit.raster import GRID_FT
 from flats.fit.rectangle import Fit, Fitter, only_orientation
 from flats.fit.searches import Searches, exact, kept, rings
-from flats.fit.slope import ONE_M, TEN_M, load_rules as slope_rules
+from flats.fit.slope import FINE, TEN_M, load_rules as slope_rules
 from flats.geom.alley import (
     ALLEY_CLASS,
     ALLEY_FACTS,
@@ -19067,7 +19067,7 @@ def with_steep(lot: QuadfitLot, terrain: Any) -> QuadfitLot:
 
     The same reading counts the ground over each grade a city's net acre
     deducts (:data:`flats.rules.net_area.SLOPES`) into the lot's measured
-    deductions -- on the 1 m model only, and only beside the overlays s5o
+    deductions -- on lidar only, and only beside the overlays s5o
     measured, so a lot with no measured deductions stays without.
     """
     if terrain is None or lot.lot_geom is None:
@@ -19086,7 +19086,7 @@ def with_steep(lot: QuadfitLot, terrain: Any) -> QuadfitLot:
 
     def cut(one: QuadfitLot) -> QuadfitLot:
         net = one.facts.net_deductions
-        if net is not None and got.source == ONE_M and over:
+        if net is not None and got.source in FINE and over:
             net = {**net, **over}
         facts = dataclasses.replace(
             one.facts, steep_sqft=round(got.sqft, 1), steep_source=got.source,
@@ -21497,13 +21497,15 @@ def _cut_words(key: Any) -> str:
 
 def terrain_at(raw: Path) -> Any:
     """The elevation models under quadfit's raw directory: s0's 1 m tiles
-    (``dem``) and the ~10 m model warped beside them (``dem10_utm``)."""
+    (``dem``), the State's lidar where there are none (``dem_state``,
+    FOLLOWUPS 501) and the ~10 m model warped beside them (``dem10_utm``)."""
     from flats.fit.slope import Terrain
     from flats.ingest import inputs_held
 
     # A tile the copy lacks stands in as one that cannot be read, so its lots
     # are refused, not read off the 10 m model (FOLLOWUPS 339).
-    return inputs_held.stand_in(Terrain(raw / "dem", raw / "dem10_utm"), raw / "dem", raw / "dem10_utm")
+    dem, state, coarse = raw / "dem", raw / inputs_held.STATE_DIR, raw / "dem10_utm"
+    return inputs_held.stand_in(Terrain(dem, coarse, state=state), dem, coarse, state)
 
 
 def _work_chunk(rows: list[dict[str, Any]]) -> list[dict[str, Any]]:
@@ -22087,6 +22089,7 @@ def run(
             "sources": sources, "roads": roads, "curbs": curbs, "fire_roads": fire_roads,
             "dem": Path(dem) / "dem" if dem is not None else None,
             "dem10_utm": Path(dem) / "dem10_utm" if dem is not None else None,
+            "dem_state": Path(dem) / inputs_held.STATE_DIR if dem is not None else None,
         }) if processes > 1 else None,
         pool=pooled,
     )
@@ -22189,7 +22192,7 @@ def main(argv: Sequence[str] | None = None) -> int:
     ap.add_argument(
         "--dem",
         type=Path,
-        help="quadfit raw dir holding dem/ and dem10_utm/ (default: ../quadfit/raw from --s4)",
+        help="quadfit raw dir holding dem/, dem_state/ and dem10_utm/ (default: ../quadfit/raw from --s4)",
     )
     ap.add_argument(
         "--curbs",

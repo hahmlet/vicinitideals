@@ -107,7 +107,7 @@ def july_raw(tmp_path: Path) -> Path:
         "overlay_fema_sfha",
     ):
         _geojson(raw / f"{key}.geojson", [])
-    for name in ("dem", "dem10"):
+    for name in ("dem", "dem_state", "dem10"):
         (raw / name).mkdir()
         (raw / name / "tile.tif").write_bytes(b"tif")
     return raw
@@ -148,7 +148,7 @@ def test_stage_links_renames_derives_and_records(
     )
     # Elevation shared from July; dem10_utm absent there so absent here.
     assert (
-        sorted(doc["dem"]) == ["dem", "dem10"]
+        sorted(doc["dem"]) == ["dem", "dem10", "dem_state"]
         and (raw / "dem" / "tile.tif").read_bytes() == b"tif"
     )
     assert not (raw / "dem10_utm").exists()

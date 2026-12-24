@@ -2382,6 +2382,28 @@ datasets:
       projects overlap the area (OR_OLCMetro_2019, OR_PortlandMetro); newest
       tile wins per cell.
 
+  dem_dogami:
+    # Deferred like dem_3dep: the acquire stage fetches no terrain.
+    # scripts/flats_fetch_state_dem.py makes the tiles (raw/dem_state).
+    kind: tnm_dem
+    label: DOGAMI OLC Metro 2014 lidar, bare earth (3 ft)
+    provides: terrain
+    url: https://gis.dogami.oregon.gov/arcgis/rest/services/lidar/DIGITAL_TERRAIN_MODEL_MOSAIC/ImageServer
+    native_srid: 6557
+    serves: [or/multnomah, or/clackamas]
+    notes: >-
+      Ground under the lots no federal 1 m tile covers: Portland east of about
+      122.49 W, Gresham, Fairview, Wood Village, Troutdale, the east of Happy
+      Valley, Sandy (FOLLOWUPS 501, fetched 2026-12-24). One survey of the
+      State's mosaic, named in the request (raster 90, METRO_2014): flown 9
+      July to 7 September 2014, 3 ft cells, international feet above NAVD88
+      (Geoid 12A), taken to metres on a 1 m UTM grid. Copyright Oregon
+      Department of Geology and Mineral Industries, free to download, "for
+      informational purposes" and not for site-specific engineering. The
+      service sends 0 where the survey has no data; a 0 is a hole. Estacada
+      and Molalla lie outside this survey (only 2007 and 2009 flights) and
+      stay on the 10 m model.
+
 # --- ground-hazard notes (FOLLOWUPS 198) ------------------------------------
 # Mapped landslide, earthquake-liquefaction and flood areas, measured per lot
 # and shown as NOTES on the lot page and in the lot report (Steph 2026-11-18:
