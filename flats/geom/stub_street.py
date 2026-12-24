@@ -56,7 +56,8 @@ import math
 from pathlib import Path
 from typing import Any, Iterable, Sequence
 
-from flats.geom.street_end import NOT_PUBLIC, REACH_FT
+from flats import kept
+from flats.geom.street_end import NOT_PUBLIC, REACH_FT, centrelines
 from flats.geom.stub_end import ABUT_FT, BACK_FT, Ray, _end_rays, decode_rays, rays_near
 
 #: The site fact, named the way the registry names it.
@@ -120,7 +121,6 @@ def stub_street_column(frame: Any, streets: Path) -> list[str | None]:
     ``lot_wkb``, from s1's centrelines (:func:`flats.geom.stub_end.rays_near`).
     None everywhere for a file without RLIS TYPE: with no way to tell a
     public street from a driveway, nothing is read."""
-    import pandas as pd
     import pyarrow.parquet as pq
     import shapely
 
@@ -128,11 +128,8 @@ def stub_street_column(frame: Any, streets: Path) -> list[str | None]:
         return [None] * len(frame)
     if not {"type", "alley", "wkb"} <= set(pq.read_schema(streets).names):
         return [None] * len(frame)
-    roads = pd.read_parquet(streets, columns=["type", "alley", "wkb"])
-    rays = stub_street_rays(
-        shapely.from_wkb(roads["wkb"].to_numpy()),
-        pd.to_numeric(roads["type"], errors="coerce").tolist(),
-        roads["alley"].fillna(False).astype(bool).tolist(),
+    rays = kept.keep(
+        "stub_streets", lambda: stub_street_rays(*centrelines(streets)), module=__name__, files={"streets": streets}
     )
     lots = [shapely.from_wkb(w) if isinstance(w, (bytes, bytearray)) else None for w in frame["lot_wkb"]]
     return rays_near(lots, rays)

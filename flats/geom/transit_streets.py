@@ -59,15 +59,13 @@ from flats.geom.corridor import (
     CORRIDOR_REACH_FT,
     FRONT_REACH_FT,
     STREET_CLASS,
-    STREETS_KEY,
     CorridorMap,
     Lines,
     _dataset_path,
     off_corridor,
     on_corridor,
 )
-from flats.geom.street_class import _street_label
-from flats.geom.street_names import _is_alley
+from flats.geom.street_class import _is_alley, _street_label, load_roads
 from flats.geom.transit import ROUTES_KEY
 
 #: The places whose code orders the primary frontage by transit
@@ -109,15 +107,6 @@ def build(
     there is no route or no street."""
     from shapely.geometry import box, shape
 
-    every: list[Any] = []
-    frequent: list[Any] = []
-    for f in routes:
-        if not f.get("geometry"):
-            continue
-        g = shape(f["geometry"])
-        every.append(g)
-        if _flag((f.get("properties") or {}).get("FREQUENT")):
-            frequent.append(g)
     area = box(*bounds) if bounds is not None else None
     lines: list[Any] = []
     names: list[str] = []
@@ -130,6 +119,22 @@ def build(
             continue
         lines.append(g)
         names.append(_street_label(props))
+    return _on(routes, lines, names)
+
+
+def _on(routes: Iterable[dict[str, Any]], lines: list[Any], names: list[str]) -> TransitStreets | None:
+    """The route maps read against the streets ``lines``."""
+    from shapely.geometry import shape
+
+    every: list[Any] = []
+    frequent: list[Any] = []
+    for f in routes:
+        if not f.get("geometry"):
+            continue
+        g = shape(f["geometry"])
+        every.append(g)
+        if _flag((f.get("properties") or {}).get("FREQUENT")):
+            frequent.append(g)
     if not every or not lines:
         return None
     net = Lines.build(lines, names)
@@ -151,10 +156,19 @@ def load(sources: Path, bounds: tuple[float, float, float, float]) -> TransitStr
     if entry and entry.get("status") not in ("acquired", "present"):
         return None
     routes = _dataset_path(sources, manifest, ROUTES_KEY)
-    streets = _dataset_path(sources, manifest, STREETS_KEY)
-    if not routes.is_file() or not streets.is_file():
+    roads = load_roads(sources) if routes.is_file() else None
+    if roads is None:
         return None
-    return build(iter_features(routes), iter_features(streets), bounds)
+    return _held(iter_features(routes), roads, bounds)
+
+
+def _held(routes: Iterable[dict[str, Any]], roads: Any, bounds: tuple[float, float, float, float]) -> TransitStreets | None:
+    """:func:`build` on Metro's street file as :func:`load_roads` holds it."""
+    import shapely
+
+    inside = shapely.intersects(roads.lines.array, shapely.box(*bounds))
+    at = [i for i, (near, alley) in enumerate(zip(inside.tolist(), roads.alleys)) if near and not alley]
+    return _on(routes, [roads.lines.lines[i] for i in at], [roads.labels[i] for i in at])
 
 
 def edge_transit(edge: Sequence[Any], maps: TransitStreets) -> str | None:

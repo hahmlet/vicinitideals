@@ -6206,6 +6206,15 @@ code:
     # numbers off their text ("418.020 33.Map Symbol", "constraintsWhen");
     # the plain extraction reads in order (pdx-drift, 2026-11-09).
     extraction: plain
+  # The Centers Main Street overlay ("m"), read by pdx_overlays.py.
+  - id: "33.415"
+    url: https://www.portland.gov/sites/default/files/code/415-centers-main-st-overlay.pdf
+    title: Chapter 33.415 Centers Main Street Overlay Zone
+    # The layout extraction moves numbers off their sentences ("at least
+    # percent of the 25 ground level"); plain reads in order. Undeclared, the
+    # sidecar had kept the layout reading's hash beside the plain text
+    # (found 2026-12-24).
+    extraction: plain
   # Rights-of-way in a land division. Read for one street, the shared court
   # (C.3.c: a dead end of 150 ft at most, a private street in a tract;
   # FOLLOWUPS 326). Layout prints its lists a screen's width off their text.

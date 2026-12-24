@@ -66,6 +66,7 @@ import io
 import itertools
 import json
 import math
+import os
 import sys
 from collections.abc import Callable, Iterable, Iterator, Mapping, Sequence
 from dataclasses import dataclass
@@ -157,6 +158,7 @@ from flats.geom.corner import (
     through_plans,
     two_streets,
 )
+from flats import kept as kept_maps
 from flats.geom import any_front_width, corner_radius, dedication, front_line, row_width
 from flats.geom import private_street, shared_court
 from flats.geom import springwater
@@ -254,6 +256,7 @@ from flats.geom.durham_apron import (
     maximum_clearance_ft,
 )
 from flats.geom import access_setback, access_strip, busy_fronts, corner_rank, driveway_lot_line, driveway_spacing
+from flats.geom import house_drives
 from flats.geom.flag_lot import observed_flag_lot, shape_record
 from flats.geom import sewer
 from flats.ingest import door_transit
@@ -2198,6 +2201,9 @@ class QuadfitLot:
     #: The applicant chooses between the two readings (``private_drives.
     #: access_choice``), so :func:`screen_lot` keeps the better.
     second_better: bool = False
+    #: ``closed`` and, on :attr:`second`, ``open``: the lot's two readings of a
+    #: line behind another owner's strip (:func:`strip_lines.two_readings`).
+    strip_reading: str = ""
     #: Set only on the further screens of a lot held on its drive's spot:
     #: the plan is stood where its drive clears (:class:`flats.ingest.
     #: drive_elsewhere.DriveTry`, FOLLOWUPS 318). None on every row's own lot
@@ -3747,6 +3753,13 @@ def lot_from_row(
     """
     import shapely
 
+    opened = row.get(strip_lines.OPEN)
+    if opened:
+        # Another owner's strip between a line and its street (FOLLOWUPS 331).
+        return strip_lines.two_readings(
+            lot_from_row({**row, strip_lines.OPEN: None}, layers, corridors),
+            lot_from_row(opened, layers, corridors),
+        )
     bend = read_as_bend(row, layers)
     if bend:
         row = {**row, "front_bearings_json": json.dumps(json.loads(row["front_bearings_json"])[:1])}
@@ -3926,6 +3939,7 @@ def lot_from_row(
         # A street line only a drive makes, with no reading of the lot
         # without it to screen, or none with a street left (FOLLOWUPS 4).
         # Every street line behind another owner's strip: as doubtful a street.
+        # (:func:`strip_lines.two_readings` sets it too.)
         street_unconfirmed=unconfirmed or _is_true(row.get(strip_lines.UNSURE)),
         # The private road is the only street, its right of use assumed
         # (Steph 2026-12-05): a note for the title report.
@@ -5512,8 +5526,7 @@ def iter_rows(
     # s4's ``wkb`` is the taxlot, s5o's the envelope: the lot's is renamed.
     lot_wkb = ["wkb"] if "wkb" in have4 else []
     left = pd.read_parquet(s4, columns=[c for c in S4_COLUMNS if c in have4] + lot_wkb)
-    # A street line another owner's strip cuts off is not one (FOLLOWUPS 331).
-    left = strip_lines.apply(left).rename(columns={"wkb": "lot_wkb"})
+    left = left.rename(columns={"wkb": "lot_wkb"})
     right = pd.read_parquet(s5o, columns=[c for c in S5O_COLUMNS if c in have5])
     frame = left.merge(right, on="TLID", how="left")
     if transit is not None:
@@ -5534,6 +5547,9 @@ def iter_rows(
         frame = frame.sample(n=sample, random_state=seed)
     if limit is not None:
         frame = frame.head(limit)
+    # A street line behind another owner's strip is read both ways: not a street
+    # line, and as s4 has it, the second row last (FOLLOWUPS 331).
+    frame, opened = strip_lines.both(frame)
     if streets is not None:
         frame = frame.assign(
             street_end_ft=street_end_column(frame, streets),
@@ -5555,7 +5571,7 @@ def iter_rows(
     # Every null -- NaN, NaT, pandas' NA -- leaves as None, so the readers
     # above see one shape of "no answer" whatever dtype the column arrived in.
     frame = frame.astype(object).where(frame.notna(), None)
-    yield from frame.to_dict("records")
+    yield from strip_lines.fold(frame.to_dict("records"), opened)
 
 
 def _durham_apron_clearance_column(
@@ -5685,18 +5701,12 @@ def with_row_gaps(rows: list[dict[str, Any]], fabric: Path) -> int:
     rows some line was read. Private is :data:`NOT_A_TAXLOT_RE`'s side, as
     the fire road widths read it: right-of-way, river and rail polygons are
     looked through. A row with no lot outline is left unmeasured."""
-    import pandas as pd
     import shapely
-
-    from flats.ingest.normalize import NOT_A_TAXLOT_RE
 
     reached = [r for r in rows if row_width.applies(_layer_id(r)) and r.get("lot_wkb")]
     if not reached:
         return 0
-    frame = pd.read_parquet(fabric, columns=["TLID", "wkb"])
-    private = ~frame["TLID"].astype(str).str.contains(NOT_A_TAXLOT_RE.pattern, regex=True).to_numpy()
-    polys = shapely.from_wkb(frame.loc[private, "wkb"].to_numpy())
-    tree = shapely.STRtree(polys)
+    polys, tree = driveway_spacing.private_lots(fabric)
     read = 0
     for row in reached:
         lot = shapely.from_wkb(bytes(row["lot_wkb"]))
@@ -5715,18 +5725,12 @@ def with_private_street(rows: list[dict[str, Any]], fabric: Path) -> int:
     :data:`NOT_A_TAXLOT_RE`'s side, as :func:`with_row_gaps` reads it. A row
     with no lot outline is left unread (fg6 leftovers, West Linn CDC
     48.030(D))."""
-    import pandas as pd
     import shapely
-
-    from flats.ingest.normalize import NOT_A_TAXLOT_RE
 
     reached = [r for r in rows if private_street.applies(_layer_id(r)) and r.get("lot_wkb")]
     if not reached:
         return 0
-    frame = pd.read_parquet(fabric, columns=["TLID", "wkb"])
-    private = ~frame["TLID"].astype(str).str.contains(NOT_A_TAXLOT_RE.pattern, regex=True).to_numpy()
-    polys = shapely.from_wkb(frame.loc[private, "wkb"].to_numpy())
-    tree = shapely.STRtree(polys)
+    polys, tree = driveway_spacing.private_lots(fabric)
     read = 0
     for row in reached:
         lot = shapely.from_wkb(bytes(row["lot_wkb"]))
@@ -5808,6 +5812,13 @@ def with_driveway_spacing(
             from flats.geom.curbs import load as load_street_edges
 
             widths = load_street_edges(sources)
+    # Which neighbours are houses, where the code leaves their driveways out
+    # of its spacing (Forest Grove, FOLLOWUPS 513).
+    houses = {
+        layer_id: house_drives.Ground(maps.get(held.owner_map), house_drives.house_rows(fabric, held.addressed))
+        for layer_id in sorted({_layer_id(r) for r in reached})
+        if (held := rules[layer_id].house_drives) is not None and fabric is not None and lots is not None
+    }
 
     def answers(
         row: dict[str, Any],
@@ -5842,6 +5853,9 @@ def with_driveway_spacing(
                 ends,
                 each,
                 classed=classed,
+                houses=houses.get(_layer_id(row))
+                if spacing.house_drives is not None and str(row.get("zone") or "") not in spacing.house_drives.held_zones
+                else None,
             )
             if maps.get(spacing.map or "") is None and spacing.map:
                 why = f"no {spacing.map} map in the snapshot; " + why
@@ -11215,6 +11229,26 @@ def _worse(first: Screened, second: Screened) -> Screened:
         # the shown row too (FOLLOWUPS 215 F5, 1S1E16CD  -03400). A note on a
         # tie: the colour does not move.
         kept = _tolerance_carried(kept, other)
+    return kept
+
+
+def _strip_worse(first: Screened, second: Screened) -> Screened:
+    """The worse of a lot's two finished answers, another owner's strip closed
+    and open (:func:`flats.ingest.strip_lines.screened`), in that order. A tie of colours
+    keeps ``first``, so a GREEN shows the plan whose drive the strip does not
+    stop. RED on one alone is the other's plan, held YELLOW. s5o cut its
+    envelope with the strip open: a fit on it never read the lot closed, and
+    is a question."""
+    rank = _COLOUR
+    kept, other = (second, first) if rank[second.signed.colour] > rank[first.signed.colour] else (first, second)
+    if rank[kept.signed.colour] == rank[other.signed.colour]:
+        kept = _tolerance_carried(kept, other)
+    else:
+        kept = held_plan.held_over(other, kept, strip_lines.DOUBT)
+    if any(s.envelope is not None and s.envelope.source == "quadfit" for s in (first, second)):
+        kept = dataclasses.replace(
+            kept, screening=_street_unconfirmed(kept.screening), signed=_street_unconfirmed(kept.signed)
+        )
     return kept
 
 
@@ -21639,8 +21673,6 @@ def _pool_runner(
     The hook's ``slots()`` is what the pool's machines offer, for cutting the
     chunks. ``hogs`` names the machines the memory hogs go to (FOLLOWUPS
     292); None is the driver's own machine, and empty lets any take one."""
-    import os
-
     import flats
     from flats.ingest import pool as pool_mod
     from flats.ingest.trace import ENV as trace_env
@@ -21661,7 +21693,8 @@ def _pool_runner(
                 # FLATS_TRACE travels with it, so the other machines record what their lots ran too.
                 ray_init={"runtime_env": {"env_vars": {
                     "PYTHONPATH": str(code_root),
-                    **({trace_env: os.environ[trace_env]} if os.environ.get(trace_env) else {}),
+                    # Each machine keeps the maps its workers read in a folder of its own at this path (flats.kept).
+                    **{name: os.environ[name] for name in (trace_env, kept_maps.ENV, kept_maps.LIMIT_ENV) if os.environ.get(name)},
                 }}},
             ))
         return joined[0]
@@ -21794,7 +21827,10 @@ def _work_chunk(rows: list[dict[str, Any]]) -> list[dict[str, Any]]:
         # (FOLLOWUPS 371), then one held on its drawn doors is read once more
         # (FOLLOWUPS 367).
         settled = functools.partial(moved_plan.settled, screen=run)
-        for s in far_doors.screened(lot, _WORKER["designs"], settled):
+        whole = functools.partial(far_doors.screened, run=settled)
+        # A lot behind another owner's strip is all of that twice, the strip
+        # closed and as street, the worse kept (FOLLOWUPS 331).
+        for s in strip_lines.screened(lot, _WORKER["designs"], whole, _strip_worse):
             out.append(row_for(s))
     return out
 
@@ -22212,6 +22248,10 @@ def run(
         rows = kept
         log(f"bridge: {left_asleep:,} sleeping or on-hold lots left out of the scan ({asleep})")
     inputs_held.refuse_short_dem(dem, ((str(r["TLID"]), r.get("lot_wkb") or r.get("wkb")) for r in rows), log)
+    # The other reading of a lot behind another owner's strip, a row of its own
+    # while the rows are measured off their lines (FOLLOWUPS 331).
+    opened = strip_lines.unfold(rows)
+    log(f"bridge: {opened:,} lots behind another owner's strip read both ways")
     classed = with_local_street(rows, sources, log)
     if classed:
         log(f"bridge: street class read on {classed:,} lots")
@@ -22290,8 +22330,10 @@ def run(
         f"bridge: somebody else's road or driveway: taken off {ways[others_way.MEASURED]:,} lots, "
         f"unmeasured on {ways[others_way.LIKELY]:,} (never green)"
     )
-    # The street maps are read for the last time above.
+    # The street maps and the fabric are read for the last time above.
     forget_maps()
+    driveway_spacing.forget_lots()
+    strip_lines.fold(rows, opened)
     batch.write_row_marks(rows, out / "rows.parquet")
     if recorder is not None:
         (out / trace.ROWS_FILE).write_text(json.dumps(recorder.rows_end()), encoding="utf-8")
@@ -22540,37 +22582,42 @@ def main(argv: Sequence[str] | None = None) -> int:
     # "Don't want to lose time to avoidable problems"). Beside --out, runs
     # in one directory share it -- on 137 that is /root/bridge_cache.
     cache = None if args.no_cache else args.cache or args.out.resolve().parent / "bridge_cache"
-    run(
-        args.out,
-        s4=args.s4,
-        s5o=args.s5o,
-        results=args.results,
-        processes=args.processes,
-        limit=args.limit,
-        sample=args.sample,
-        seed=args.seed,
-        jurisdictions=args.jurisdiction,
-        zones=args.zone,
-        tlids=args.tlid,
-        step_deg=args.step_deg,
-        chunk_size=args.chunk_size,
-        sources=args.sources,
-        transit=args.transit,
-        plats=args.plats,
-        roads=args.roads,
-        dem=args.dem,
-        curbs=args.curbs,
-        institutional=args.institutional,
-        cache=cache,
-        fabric=args.fabric,
-        foundation_classes=args.foundation_classes,
-        pool=args.pool,
-        pool_slots=dict(_slot_cap(s) for s in args.pool_slots),
-        lot_times=args.lot_times,
-        rows_only=args.rows_only,
-        asleep=args.asleep,
-        pool_hogs=None if args.pool_hogs is None else [h for h in args.pool_hogs if h != "any"],
-    )
+    # The maps every run reads whole, however short its list, are kept beside
+    # the answers and read again only where one of them, or the code that reads
+    # them, has moved (FOLLOWUPS 509). A folder the caller names is used as is.
+    maps = None if cache is None else Path(os.environ.get(kept_maps.ENV) or cache.resolve() / "maps")
+    with kept_maps.using(maps):
+        run(
+            args.out,
+            s4=args.s4,
+            s5o=args.s5o,
+            results=args.results,
+            processes=args.processes,
+            limit=args.limit,
+            sample=args.sample,
+            seed=args.seed,
+            jurisdictions=args.jurisdiction,
+            zones=args.zone,
+            tlids=args.tlid,
+            step_deg=args.step_deg,
+            chunk_size=args.chunk_size,
+            sources=args.sources,
+            transit=args.transit,
+            plats=args.plats,
+            roads=args.roads,
+            dem=args.dem,
+            curbs=args.curbs,
+            institutional=args.institutional,
+            cache=cache,
+            fabric=args.fabric,
+            foundation_classes=args.foundation_classes,
+            pool=args.pool,
+            pool_slots=dict(_slot_cap(s) for s in args.pool_slots),
+            lot_times=args.lot_times,
+            rows_only=args.rows_only,
+            asleep=args.asleep,
+            pool_hogs=None if args.pool_hogs is None else [h for h in args.pool_hogs if h != "any"],
+        )
     return 0
 
 

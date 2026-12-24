@@ -50,6 +50,8 @@ from collections import Counter
 from pathlib import Path
 from typing import Any, Iterable, Sequence
 
+from flats import kept
+
 #: RLIS TYPE codes that do not carry a public street on: alley (1600),
 #: private named road (1700), unnamed private road or driveway (1800),
 #: unimproved and unmaintained local access (2000, Portland only), and
@@ -139,11 +141,23 @@ def observed_street_end(distance_ft: float | None, runs_long: bool | None = None
     return {STREET_END_FACT: False}
 
 
+def centrelines(streets: Path) -> tuple[Any, list[Any], list[bool]]:
+    """Every line of s1's file, with its RLIS TYPE and whether it is an alley."""
+    import pandas as pd
+    import shapely
+
+    roads = pd.read_parquet(streets, columns=["type", "alley", "wkb"])
+    return (
+        shapely.from_wkb(roads["wkb"].to_numpy()),
+        pd.to_numeric(roads["type"], errors="coerce").tolist(),
+        roads["alley"].fillna(False).astype(bool).tolist(),
+    )
+
+
 def street_end_column(frame: Any, streets: Path) -> list[float | None]:
     """``street_end_ft`` for every row of a bridge frame holding ``lot_wkb``,
     from s1's centrelines. A file without RLIS TYPE measures nothing: with
     no way to tell a public street from a driveway, every end is unknown."""
-    import pandas as pd
     import pyarrow.parquet as pq
     import shapely
 
@@ -152,11 +166,8 @@ def street_end_column(frame: Any, streets: Path) -> list[float | None]:
     names = set(pq.read_schema(streets).names)
     if not {"type", "alley", "wkb"} <= names:
         return [None] * len(frame)
-    roads = pd.read_parquet(streets, columns=["type", "alley", "wkb"])
-    ends = street_ends(
-        shapely.from_wkb(roads["wkb"].to_numpy()),
-        pd.to_numeric(roads["type"], errors="coerce").tolist(),
-        roads["alley"].fillna(False).astype(bool).tolist(),
+    ends = kept.keep(
+        "street_ends", lambda: street_ends(*centrelines(streets)), module=__name__, files={"streets": streets}
     )
     lots = [shapely.from_wkb(w) if isinstance(w, (bytes, bytearray)) else None for w in frame["lot_wkb"]]
     return end_distances(lots, ends)

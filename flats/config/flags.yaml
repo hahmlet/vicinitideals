@@ -215,7 +215,7 @@ types:
     approved_on: null
     raised_from: [NO_FRONTAGE]
   ACCESS-STREET-UNCONFIRMED:
-    description: "A street line on this lot is only a private drive the lot may not abut, or the lot's answer rests on a street line that lies behind a strip of land another owner holds (flats/config/strip_lines.jsonl)"
+    description: "A street line on this lot is only a private drive the lot may not abut, or a strip of land another owner holds lies between the lot and its street, and it has no other street or a second doubt beside it (flats/config/strip_lines.jsonl)"
     kind: categorical
     risk: possible
     severity: 5
@@ -322,7 +322,7 @@ types:
     approved_on: null
     raised_from: [STREET_LINE_LIMITED_WAY]
   LOT-READING-UNSETTLED:
-    description: "This lot can be read two ways: whether a private drive's line is a street, which line is the front or the rear, how deep the lot is, or whether the new homes may share a neighbour's driveway that crosses it. The plan shown passes every check read one way. Read the other way the lot fails a check, named in the note, and nothing on hand says which way is right. A person settles the reading before the lot is called buildable or not."
+    description: "This lot can be read two ways: whether a private drive's line is a street, whether a line behind a strip of land another owner holds is one, which line is the front or the rear, how deep the lot is, or whether the new homes may share a neighbour's driveway that crosses it. The plan shown passes every check read one way. Read the other way the lot fails a check, named in the note, and nothing on hand says which way is right. A person settles the reading before the lot is called buildable or not."
     kind: categorical
     risk: possible
     severity: 6

@@ -1809,6 +1809,28 @@ def test_a_neighbour_that_tapers_past_where_he_stands_is_measured_past_it():
     assert got["F"] == pytest.approx(30, abs=1)
 
 
+def test_a_strip_that_tapers_is_in_the_way_to_its_tip():
+    """1S4E18BC -00400, 6180 SE Lusted Rd: Gresham's Tract D narrows to
+    nothing along the side street, and the drawn drive crossed its last 6 ft,
+    under STRIP_MIN_FT thick. A neighbour's corner that never counts has no
+    tip to follow."""
+    tip = Polygon([(0, 20), (0, 120), (-2, 120), (-2, 100)])  # 0.25 ft thick at y = 30
+    got = _west(_strip_west(0, 0, own=[tip]))
+    assert got["F"] == pytest.approx(21, abs=1) and got["S"] == pytest.approx(79, abs=1)
+    corner = Polygon([(0, 80), (0, 200), (-40, 200), (-40, 160)])
+    assert _west(_strip_west(0, 0, own=[corner]))["F"] == pytest.approx(100, abs=1)
+
+
+@pytest.mark.parametrize("wide,street", [(3.0, 0), (30.0, 100)])
+def test_a_strip_is_no_road_because_a_centreline_runs_onto_it(wide, street):
+    """1S2E12CC -01000, 14430 SE Center St: the side street's centreline ends
+    on the City of Portland's 3 ft plug. A road's own tract, wide enough to be
+    one, still carries its street."""
+    onto = LineString([(-60, 50), (-1, 50)])
+    got = _west(_strip_west(-wide, 0.0, tract=onto))
+    assert got.get("F", 0) == pytest.approx(street, abs=1)
+
+
 def test_a_strip_under_a_stacked_parcel_is_the_lots_own():
     """A second parcel on the same ground (a roll account stacked on the
     lot) that reaches a foot past the line is not somebody in between."""

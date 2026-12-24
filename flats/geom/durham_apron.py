@@ -23,6 +23,7 @@ from shapely.geometry import LineString, Point
 from shapely.geometry.base import BaseGeometry
 from shapely.strtree import STRtree
 
+from flats import kept
 from flats.fit.frontage import street_chains
 from flats.geom.corridor import FRONT_REACH_FT
 from flats.geom.edges import Edge, EdgeClass, LotEdges, Tier, bearing_deg, bearing_delta
@@ -125,11 +126,17 @@ class StreetNetwork:
 
 def load_street_network(path: Path) -> StreetNetwork | None:
     """Load snapshot street lines; None when the file cannot measure them."""
-    import pandas as pd
     import pyarrow.parquet as pq
 
     if not path.is_file() or "wkb" not in pq.read_schema(path).names:
         return None
+    return kept.keep("street_network", lambda: _read_network(path), module=__name__, files={"streets": path})
+
+
+def _read_network(path: Path) -> StreetNetwork:
+    import pandas as pd
+    import pyarrow.parquet as pq
+
     columns = ["wkb"]
     names = set(pq.read_schema(path).names)
     if "name" in names:

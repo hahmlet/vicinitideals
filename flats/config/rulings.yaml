@@ -11288,22 +11288,35 @@
     no driveway across one (Molalla pwds.2020.2.streets.txt#L764; Beaverton
     edm.210.21.driveways.txt#L40; Wilsonville pws.201.2.23.txt#L9); on a
     double-frontage lot the line behind one is the rear line (Gresham
-    3/3.0103.txt#L603-L604). Portland's code does not name them; its street lot
-    line is one that "abuts a street" (33.910.030.txt#L553-L554), and the lot
-    abuts the strip. A strip the record shows is street itself (dedicated, or
-    ground a road runs over) stays looked through, and so does one the lot's
-    own owner holds.
+    3/3.0103.txt#L603-L604). Portland's street lot line is one that "abuts a
+    street" (33.910.030.txt#L553-L554), and the lot abuts the strip.
+    COORDINATOR CORRECTION 2026-12-24 (this entry said Portland's code does not
+    name these strips; it does): Portland City Code 17.82.040, Access Control
+    Strips (https://www.portland.gov/code/17/82/040, read 2026-12-24): "Access
+    control strips, also known as reserve strips, are tracts of land conveyed to
+    the City in fee", one foot wide, "to restrict access until a street is fully
+    developed"; "The City Administrator may convert access control strips to
+    public right-of-way when there is no longer a need for access control." A
+    strip the record shows is street itself (dedicated, or ground a road runs
+    over) stays looked through, and so does one the lot's own owner holds.
   effect: >-
     quadfit s4 cuts a street line where another owner's parcel covers a quarter
-    of a foot or more of the two feet outside it (s4_edges._strip_mid), except
-    the strips flats/config/street_strips.csv reads as street and the last few
-    feet of a wide neighbour's tapering corner. The affected
-    lots of the scan in use are read again alone
-    (flats/config/strip_lines.jsonl), the county-wide s4 file unchanged.
+    of a foot or more of the two feet outside it (s4_edges._strip_mid), and on to
+    that parcel's tip, except the strips flats/config/street_strips.csv reads as
+    street and the last few feet of a wide neighbour's tapering corner. A parcel
+    under 5 ft wide is a strip though a street's centreline runs onto it. The
+    affected lots of the scan in use are read again alone
+    (flats/config/strip_lines.jsonl), the county-wide s4 file unchanged. Since
+    2026-12-24 every screen reads each of them both ways, the strip closed and
+    the strip as street (flats.ingest.strip_lines.screened): GREEN needs
+    GREEN on each alone, RED needs RED on both, and any other lot is YELLOW. A
+    lot with no other street, or with another second reading of its own (a
+    private drive, a freeway), is held YELLOW at best, its street unconfirmed.
   source: coordinator call 2026-12-23 (lane strip-331, FOLLOWUPS 331)
   encoded_in:
     - Lot Analysis/quadfit/s4_edges.py
     - flats/ingest/strip_lines.py
+    - flats/ingest/quadfit.py
     - flats/config/strip_lines.jsonl
     - flats/config/street_strips.csv
 
@@ -12521,3 +12534,39 @@
   source: coordinator call 2026-12-24 (lane angles-504, FOLLOWUPS 504)
   encoded_in:
     - flats/ingest/quadfit.py
+- id: 2026-12-24-house-drives-not-counted
+  kind: ruling
+  date: 2026-12-24
+  scope:
+    city: forest-grove
+  question: >-
+    Forest Grove keeps driveways on a collector a set distance apart, but does
+    not count driveways that serve one- and two-family houses. Nobody has
+    mapped the driveways. May a lot whose neighbours are all houses take a
+    drive on the collector?
+  ruling: >-
+    COORDINATOR CALL 2026-12-24, not a Steph ruling; Steph may overrule. Yes,
+    on a collector the city owns. A neighbour is a house only where the county
+    roll calls it an improved residence with a building AND the county gives
+    the lot one or two addresses (the roll's class runs to four homes), and
+    nothing shows another use of its drive: no flag lot, no private road or
+    alley on it, no lot beside it without a street of its own. Every other lot,
+    vacant land, private road, or ground in no lot counts as a driveway in the
+    worst place on this side of the street. The distance is the code's for the
+    street's speed limit where a state speed zone order names the street, or the city's
+    transportation plan draws it 25 mph and no state order says otherwise; else
+    the largest, 275 ft. The drive also stands 50 ft from every street corner.
+    Held as before: arterials (17.8.120 A bars a new home's drive), county
+    roads, state highways, and the commercial and town center zones, where the
+    code asks a shared drive if feasible (17.8.135 C).
+  effect: >-
+    A barred collector frontage of such a lot reads clear on the stretches that
+    keep those distances (driveway_spacing_at), so a plan whose drive stands
+    elsewhere is YELLOW on the spacing. Toward GREEN only.
+  source: coordinator call 2026-12-24 (lane fg-spacing-513, FOLLOWUPS 513)
+  encoded_in:
+    - flats/geom/house_drives.py
+    - flats/geom/driveway_spacing.py
+    - flats/config/driveway_spacing.yaml
+    - flats/config/areas/or/washington/forest-grove/posted-speed.json
+    - flats/config/areas/or/washington/forest-grove/site-addresses.json
