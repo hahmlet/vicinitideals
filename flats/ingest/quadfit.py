@@ -18216,8 +18216,8 @@ def fire_checked(
         ring = (drawing or {}).get("building")
         if not ((drawing or {}).get("fits") and ring and len(ring) >= 4 and lot.lot_geom is not None and streets):
             return None
-        return kept(
-            lot, "hose route", (*asked_of, named[id(offset)], rings(drawing, ("building",))),
+        return lot.searches.kept(
+            "hose route", (*asked_of, named[id(offset)], rings(drawing, ("building",))),
             lambda: fire.route_ft(
                 Polygon(ring), lot.lot_geom, streets, offset, lot.searches.hose(lot.lot_geom, streets)
             ),
