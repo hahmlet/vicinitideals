@@ -883,7 +883,7 @@ types:
     approved_on: null
     raised_from: [FACT_UNOBSERVED]
   FIRE-NARROW-STREET:
-    description: "Narrow street: the fire truck reaches the lot only along a street whose right-of-way is too narrow to hold a 20 ft fire road and its curbs (under 22 ft; in Canby, whose fire district asks 26 ft, under 28 ft), and its paved width is not measured; fire review often refuses such a street (Steph 2026-11-10; Canby, coordinator 2026-11-30)"
+    description: "Narrow street: the fire truck reaches the lot only along a street too narrow for a 20 ft fire road: its paving is recorded under 20 ft (26 ft in Canby, whose fire district asks 26), or its right-of-way cannot hold the road and its curbs (under 22 ft; under 28 ft in Canby) and its paved width is not measured; fire review often refuses such a street (Steph 2026-11-10; Canby, coordinator 2026-11-30; recorded paving, coordinator 2026-12-24)"
     kind: categorical
     risk: likely
     severity: 5
