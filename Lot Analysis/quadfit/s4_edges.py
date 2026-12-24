@@ -1196,7 +1196,7 @@ def _strip_mid(outs, ins, lot_tree, lot_geoms, lot_private, is_road,
     strip that does (`_thin`) counts on to where it ends (`STRIP_TIP_FT`):
     ``outs`` is then in order along the line. A neighbour of full width does
     not: what runs on past its corner is two outlines drawn a hair apart
-    (1S2E06AB -02300 lost its last 6 ft of street to one).
+    (1N336AA10000 would lose 18 ft of its street to one).
     """
     import shapely
 
