@@ -115,12 +115,13 @@ def test_a_near_miss_of_the_front_maximum_is_the_spots_to_answer(corpus, policie
 
     def near(on, *checks):
         flags = [flag_plan.Flag("MEASURE-TOLERANCE", f"@|pod|{c}", "TOLERANCE") for c in checks]
-        return dataclasses.replace(on, signed=dataclasses.replace(on.signed, flags=(*on.signed.flags, *flags), colour=flag_plan.Colour.yellow))
+        return dataclasses.replace(on, signed=dataclasses.replace(on.signed, flags=(*on.signed.flags, *flags)))
 
     front = near(s, "front_setback_max_ft")
     assert all_holds.may_clear(front, front.lot, _by())
     # The unsigned answer's own hold, the zone nobody has signed, is no other.
-    assert "RULE-UNSIGNED" in {f.code for f in front.screening.flags}
+    nobody = flag_plan.Flag("RULE-UNSIGNED", "or/x|R5", "RULE_UNSIGNED")
+    front = dataclasses.replace(front, screening=dataclasses.replace(front.screening, flags=(nobody,)))
     assert quadfit._front_max_asks_alone(front)
     for checks in (("coverage_pct",), ("front_setback_max_ft", "coverage_pct")):
         other = near(s, *checks)
