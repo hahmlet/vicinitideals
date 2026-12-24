@@ -11,20 +11,32 @@ s4 now looks for the strip (``s4_edges._strip_mid``), and
 The s4 file a county scan stands on is hours of work and is shared by every
 release since, so it is not rebuilt for this. :data:`PATH` holds the new
 reading of the affected lots only, one lot a line, and :func:`apply` lays it
-over the s4 rows as they are read. Each reading names the lot lines it was
+over the s4 rows as they are read (the strip CLOSED: that line is an ordinary
+lot line). Each reading names the lot lines it was
 made from (``was``): on an s4 file whose lines for the lot are any other, a
 rebuilt one included, the reading is not used and the file speaks for itself.
 
 No lot is turned RED on a strip alone, because the owner of a strip can let
 the lot across it, and none is turned GREEN by one, because a street line read
-as a side line sets a smaller yard. So a lot with no street line left, and a
-lot the screen turns RED or GREEN on the new lines when it was not before
-(:func:`split`: the listed lots screened both ways), keeps its s4 reading and
-is marked (:data:`UNSURE`), and :func:`flats.ingest.quadfit.lot_from_row`
-holds it as a lot whose street is unconfirmed.
+as a side line sets a smaller yard. So every screen reads the lot BOTH ways: s4's
+own reading (the strip OPEN: it counts as street) rides beside the closed one
+(:data:`OPEN`, :func:`both`), and :func:`two_readings` makes it the lot's
+second reading. GREEN is GREEN on each alone
+(:func:`flats.ingest.each_reading.checked`), RED is RED on both, and any other
+lot is YELLOW (:func:`flats.ingest.quadfit._worse`). Until 2026-12-24 the two
+were compared once, in the trial that wrote the file, and later rule changes
+turned the closed reading GREEN on lots nobody had screened open
+(1N2E36CB -00100, 1N2E36DB -04200).
+
+A lot with no street line left has one reading to screen, s4's, and is marked
+(:data:`UNSURE`); a lot that carries another second reading already (a private
+drive's line, a freeway's) is not screened four ways. Both are held as lots
+whose street is unconfirmed.
+
+A GREEN lot shows the closed reading's plan, whose drive never crosses the strip.
 
     python -m flats.ingest.strip_lines --s4 s4_lots.parquet --new subset.parquet \\
-        --strips strips.csv --before lots.parquet --after lots.parquet
+        --strips strips.csv
 
 A strip the lot's own owner holds is not in anybody's way, so a lot with no
 other is left out. s4 itself cannot tell (it holds no owners) and cuts there.
@@ -33,17 +45,22 @@ other is left out. s4 itself cannot tell (it holds no owners) and cuts there.
 from __future__ import annotations
 
 import argparse
+import dataclasses
 import hashlib
 import json
 import sys
 from pathlib import Path
-from typing import Any, Collection, Mapping, Sequence
+from typing import Any, Mapping, Sequence
 
 PATH = Path(__file__).resolve().parents[1] / "config" / "strip_lines.jsonl"
 
-#: The row's mark for a lot whose answer rests on whether a line behind a
-#: strip is a street line.
+#: The row's mark for a lot with no street line but the one behind a strip.
 UNSURE = "strip_unsure"
+#: The row's other reading: the same lot's whole row, on s4's own lines.
+OPEN = "strip_open"
+#: What nobody settled between the two readings, in the words of the flag a
+#: plan is held with where the other reading is RED (:mod:`flats.ingest.held_plan`).
+DOUBT = "whether the lot fronts the street behind another owner's strip is not settled"
 #: The s4 columns a street line's class reaches. Everything else on the row
 #: (the zone, the roll, the outline) is the same lot either way.
 COLUMNS: tuple[str, ...] = (
@@ -119,15 +136,70 @@ def apply(frame: Any, readings: Mapping[str, Mapping[str, Any]] | None = None) -
     return frame
 
 
+def both(frame: Any, readings: Mapping[str, Mapping[str, Any]] | None = None) -> tuple[Any, int]:
+    """:func:`apply`'s frame, with each lot it read again a second time at the
+    end, as s4 wrote it, and how many those are. Every column still to be
+    measured off the lines is then measured on each reading's own."""
+    import pandas as pd
+
+    readings = load() if readings is None else readings
+    got = apply(frame, readings)
+    if got is frame:
+        return frame, 0
+    again = [
+        readings[t]["columns"] is not None and readings[t]["was"] == lines_key(e) if t in readings else False
+        for t, e in zip(frame["TLID"], frame["edges_json"])
+    ]
+    opened = frame[again]
+    return (pd.concat([got, opened], ignore_index=True), len(opened)) if len(opened) else (got, 0)
+
+
+def fold(rows: list[dict[str, Any]], opened: int) -> list[dict[str, Any]]:
+    """``rows`` with each of the last ``opened`` put on its lot's own row
+    (:data:`OPEN`): one row a lot again. In place."""
+    if opened:
+        second = {r["TLID"]: r for r in rows[-opened:]}
+        del rows[-opened:]
+        for r in rows:
+            if r["TLID"] in second:
+                r[OPEN] = second.pop(r["TLID"])
+        if second:
+            raise ValueError(f"strip readings of lots not in the rows: {sorted(second)[:5]}")
+    return rows
+
+
+def unfold(rows: list[dict[str, Any]]) -> int:
+    """:func:`fold` undone in place, so whatever reads a row's lines reads both
+    readings' rows; how many were put at the end."""
+    opened = [r.pop(OPEN) for r in rows if r.get(OPEN)]
+    rows.extend(opened)
+    return len(opened)
+
+
+def two_readings(closed: Any, opened: Any) -> Any:
+    """``closed`` (a :class:`flats.ingest.quadfit.QuadfitLot`) with ``opened``
+    as its second reading, the worse kept; where either has a second reading
+    of its own, ``closed`` held as a lot whose street is unconfirmed."""
+    if closed.second is None and opened.second is None:
+        return dataclasses.replace(
+            closed, strip_reading="closed", second=dataclasses.replace(opened, strip_reading="open")
+        )
+
+    def held(lot: Any) -> Any:
+        return dataclasses.replace(lot, facts=dataclasses.replace(lot.facts, street_unconfirmed=True))
+
+    return dataclasses.replace(held(closed), second=None if closed.second is None else held(closed.second))
+
+
 def build(
     old: Any, new: Any, strips: Mapping[str, Sequence[str]],
-    own: Mapping[str, Sequence[str]] | None = None, unsure: Collection[str] = (),
+    own: Mapping[str, Sequence[str]] | None = None,
 ) -> list[dict[str, Any]]:
     """The readings that differ: ``old`` and ``new`` are s4 frames of the
     same lots, ``strips`` the parcels in the way of each, ``own`` those of
     them the lot's own owner holds. A lot whose lines are the same is left
     out, and so is one with nobody else's strip in its way: that is one
-    owner's ground to the street. ``unsure`` is :func:`split`'s lots."""
+    owner's ground to the street."""
     own = own or {}
     was = {r["TLID"]: r for r in _records(old)}
     out = []
@@ -141,24 +213,9 @@ def build(
             "tlid": row["TLID"],
             "was": lines_key(before["edges_json"]),
             "strips": sorted(between),
-            "columns": None if row["tier"] == "D" or row["TLID"] in unsure else changed,
+            "columns": None if row["tier"] == "D" else changed,
         })
     return sorted(out, key=lambda r: r["tlid"])
-
-
-def split(before: Any, after: Any) -> set[str]:
-    """The lots the screen turned RED or GREEN on the new lines: ``before``
-    and ``after`` are its answers without and with the readings."""
-    def best(frame: Any) -> dict[str, str]:
-        rank = {"green": 0, "yellow": 1, "red": 2}
-        out: dict[str, str] = {}
-        for t, c in zip(frame["TLID"], frame["colour"]):
-            if t not in out or rank[c] < rank[out[t]]:
-                out[t] = c
-        return out
-
-    was = best(before)
-    return {t for t, c in best(after).items() if c != "yellow" and was.get(t) not in (None, c)}
 
 
 def _records(frame: Any) -> list[dict[str, Any]]:
@@ -175,17 +232,10 @@ def main(argv: Sequence[str] | None = None) -> int:
     ap.add_argument("--s4", type=Path, required=True, help="the s4_lots.parquet the scans stand on")
     ap.add_argument("--new", type=Path, required=True, help="s4_edges.py --tlids --out's file")
     ap.add_argument("--strips", type=Path, required=True, help="CSV lot,strip,same_owner (yes or no): the parcels in the way")
-    ap.add_argument("--before", type=Path, help="the listed lots' answers (lots.parquet) without the readings")
-    ap.add_argument("--after", type=Path, help="and with them; without the two, only lots with no street are marked")
     ap.add_argument("--out", type=Path, default=PATH)
     args = ap.parse_args(argv)
     new = pd.read_parquet(args.new)
     old = pd.read_parquet(args.s4, columns=["TLID", *COLUMNS], filters=[("TLID", "in", list(new["TLID"]))])
-    if (args.before is None) != (args.after is None):
-        ap.error("--before and --after go together")
-    answers = ["TLID", "colour"]
-    unsure = split(pd.read_parquet(args.before, columns=answers), pd.read_parquet(args.after, columns=answers)) \
-        if args.before else set()
     strips: dict[str, set[str]] = {}
     own: dict[str, set[str]] = {}
     with args.strips.open(encoding="utf-8", newline="") as fh:
@@ -193,12 +243,12 @@ def main(argv: Sequence[str] | None = None) -> int:
             strips.setdefault(r["lot"], set()).add(r["strip"])
             if r["same_owner"] == "yes":
                 own.setdefault(r["lot"], set()).add(r["strip"])
-    got = build(old, new, {k: sorted(v) for k, v in strips.items()}, {k: sorted(v) for k, v in own.items()}, unsure)
+    got = build(old, new, {k: sorted(v) for k, v in strips.items()}, {k: sorted(v) for k, v in own.items()})
     with args.out.open("w", encoding="utf-8", newline="\n") as fh:
         for r in got:
             fh.write(json.dumps(r, separators=(",", ":"), default=_plain) + "\n")
     print(f"{len(got):,} of {len(new):,} lots read differently; "
-          f"{sum(r['columns'] is None for r in got):,} of them keep their s4 reading, marked unsure")
+          f"{sum(r['columns'] is None for r in got):,} of them have no street line left and keep their s4 reading, marked unsure")
     return 0
 
 

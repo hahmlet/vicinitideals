@@ -1193,8 +1193,10 @@ def _strip_mid(outs, ins, lot_tree, lot_geoms, lot_private, is_road,
     the ground this lot or a stacked polygon holds. Two outlines drawn a hair
     over each other cover less, and with ``step`` (the points' spacing) a
     neighbour's tapering corner does not count (`STRIP_WIDE_FT`), and a
-    parcel that does counts on to where it ends (`STRIP_TIP_FT`): ``outs``
-    is then in order along the line.
+    strip that does (`_thin`) counts on to where it ends (`STRIP_TIP_FT`):
+    ``outs`` is then in order along the line. A neighbour of full width does
+    not: what runs on past its corner is two outlines drawn a hair apart
+    (1S2E06AB -02300 lost its last 6 ft of street to one).
     """
     import shapely
 
@@ -1219,9 +1221,10 @@ def _strip_mid(outs, ins, lot_tree, lot_geoms, lot_private, is_road,
     found: dict[int, float] = {}
     for j, at in between.items():
         g = lot_geoms[j]
-        if step is not None and len(at) * step < STRIP_ARM_MIN_FT and not _thin(g):
+        thin = step is not None and _thin(g)
+        if step is not None and len(at) * step < STRIP_ARM_MIN_FT and not thin:
             continue
-        if step is not None:
+        if thin:
             thinner = tips.get(j, {})
             for way in (1, -1):
                 for p in sorted(at, reverse=way < 0):
