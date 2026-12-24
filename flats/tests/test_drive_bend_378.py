@@ -155,8 +155,11 @@ def test_no_is_only_said_after_the_whole_trip(monkeypatch) -> None:
     monkeypatch.setattr(db, "in_two_legs", lambda w: False)
     monkeypatch.setattr(db, "_stall_used", lambda w, i: True)
     assert db.fits(way)
-    # A drive the car gets nowhere along is not asked again.
+    # Nor is one the car never stands square in the lane on refused unasked.
     monkeypatch.setattr(db, "comes_in_at", lambda w, x: False)
+    monkeypatch.setattr(db, "goes_out_from", lambda *a: False)
+    assert db.fits(way)
+    monkeypatch.setattr(db, "_stall_used", lambda w, i: i != 0)
     assert not db.fits(way)
 
 
