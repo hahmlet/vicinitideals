@@ -9159,10 +9159,14 @@ def _drive_place_reads(
     lot: QuadfitLot, roads: Any, *, policy: SlackPolicy, relief: ReliefPolicy
 ) -> Callable[[Screened], Screened]:
     """The checks after :func:`way_in_drawn` that another place for the drive
-    into the same court may answer: its clear-vision area and the lot lines."""
+    into the same court may answer: where along the street the spacing clears,
+    somebody else's way over the lot, its clear-vision area and the lot
+    lines."""
 
     def read(s: Screened) -> Screened:
-        return driveway_lot_line_checked(sight_driveway_checked(s, lot, roads, policy=policy, relief=relief), policy)
+        at = drive_spot_checked(s, lot)
+        at = others_way.checked(at, lot.others_way, lambda: _front_drives(at, lot, at.drawing or {}))
+        return driveway_lot_line_checked(sight_driveway_checked(at, lot, roads, policy=policy, relief=relief), policy)
 
     return read
 
