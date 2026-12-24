@@ -284,8 +284,9 @@ def test_sherwood_unranked_takes_the_99w_distance(rules) -> None:
     assert strip(rules, SHERWOOD, "MDRL", None, classes={"street_class_sherwood": "local"}) == 26.0
 
 
-def test_sherwoods_map_is_read_for_the_dedication_only() -> None:
+def test_sherwoods_adopted_figure_ranks_the_dedication() -> None:
     spec = CLASS_MAPS["street_class_sherwood"]
+    assert spec.traced == "or/washington/sherwood/street-class.geojson"
     assert spec.access is False
     assert dedication.BUCKETS["street_class_sherwood"] == {
         0: "local",

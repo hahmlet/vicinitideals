@@ -1,0 +1,9 @@
+# Lots a person read before a release and would not call GREEN, held YELLOW at
+# the assign step (flats/ingest/reader_holds.py) until the fault is fixed or the
+# question answered (FOLLOWUPS 503). A stopgap, never a rule: each lot names the
+# item that will settle it, and is taken off here when that ships. It can only
+# take a GREEN away.
+#
+#   lots:
+#     "<TLID, spelled as the lot table spells it>": {item: <FOLLOWUPS number>, why: "<what the reader found>"}
+lots: {}

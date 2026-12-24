@@ -16,3 +16,5 @@ unsigned reading alone. Nothing the signed reading asks may be passed over.
 
 **Test.** 1S114BD01900 GREEN again; a plan whose signed reading carries the hold is still refused. Own trial: the lots
 whose search found a GREEN plan and refused it, plus a control of GREENs.
+
+**Status 2026-12-24:** 12-24 BUILT 62537b393, in flats/rel31.

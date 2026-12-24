@@ -135,7 +135,18 @@ def _diff_mod_180(a: float, b: float) -> float:
 def _bounds(geom: BaseGeometry | None, ang: float, origin: Any) -> tuple[float, float, float, float] | None:
     if geom is None:
         return None
-    return affinity.rotate(geom, -ang, origin=origin).bounds
+    if geom.geom_type != "Polygon" or geom.has_z or geom.is_empty:
+        return affinity.rotate(geom, -ang, origin=origin).bounds
+    # :func:`shapely.affinity.rotate`'s own arithmetic on the ring, without
+    # making the turned shape: asked a million times on a slow lot (FOLLOWUPS 394).
+    turn = -ang * math.pi / 180.0
+    c, n = math.cos(turn), math.sin(turn)
+    c, n = 0.0 if abs(c) < 2.5e-16 else c, 0.0 if abs(n) < 2.5e-16 else n
+    x0, y0 = origin.x, origin.y
+    x, y = shapely.get_coordinates(geom.exterior).T
+    across = c * x + -n * y + (x0 - x0 * c + y0 * n)
+    deep = n * x + c * y + (y0 - x0 * n - y0 * c)
+    return float(across.min()), float(deep.min()), float(across.max()), float(deep.max())
 
 
 def _frames(

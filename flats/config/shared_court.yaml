@@ -12,9 +12,9 @@
 #    concept" (amended/ord179845.txt#L2364): "They must be in a tract"
 #    (#L2345-L2349), a dead-end private street (33.654.txt#L338, #L492-L497).
 #    The code still says so: a street not given to the public "will be in a
-#    tract" (33.910.030.txt#L846-L850), and the easements allowed instead are
+#    tract" (33.910.030.txt#L835-L839), and the easements allowed instead are
 #    for turnarounds, sidewalk pieces and alleys (33.654.txt#L516-L549). A
-#    tract is made by a land division (33.910.030.txt#L1047). So a private way
+#    tract is made by a land division (33.910.030.txt#L1035). So a private way
 #    no plat recorded since then touches is either older than the shared court,
 #    or was built without a land division (a condominium's drive, a driveway)
 #    and lies in no tract; neither is one. A condominium plat is not a land
@@ -41,7 +41,7 @@ places:
     new_concept: "or/multnomah/portland/amended/ord179845.txt#L2364"
     in_a_tract: "or/multnomah/portland/amended/ord179845.txt#L2345-L2349"
     still_in_a_tract: "or/multnomah/portland/33.654.txt#L338,L492-L497,L516-L519"
-    private_way_in_a_tract: "or/multnomah/portland/33.910/33.910.030.txt#L846-L850"
-    tract: "or/multnomah/portland/33.910/33.910.030.txt#L1047-L1050"
-    court: "or/multnomah/portland/33.910/33.910.030.txt#L1003-L1009"
-    front_line: "or/multnomah/portland/33.910/33.910.030.txt#L540-L546"
+    private_way_in_a_tract: "or/multnomah/portland/33.910/33.910.030.txt#L835-L839"
+    tract: "or/multnomah/portland/33.910/33.910.030.txt#L1035-L1038"
+    court: "or/multnomah/portland/33.910/33.910.030.txt#L991-L997"
+    front_line: "or/multnomah/portland/33.910/33.910.030.txt#L534-L540"

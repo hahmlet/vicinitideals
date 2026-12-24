@@ -57,10 +57,10 @@ a.    Commercial Parking is allowed by right in structured parking.
 b.    Commercial Parking is allowed by right on a surface parking lot legally constructed on or before May 24, 2018.
 
 
-c.     Commercial Parking is allowed by right on a surface parking lot legally constructed after May 24, 2018 when all of the following are met:
-(1)   The surface parking lot was constructed as accessory parking for other primary uses on the site; and
-(2)   The total number of parking spaces on the site does not exceed the maximum number of parking spaces allowed for the other primary uses on the site.
-9.    Agriculture in the CR and CM1 zones.
+c.      Commercial Parking is allowed by right on a surface parking lot legally constructed after May 24, 2018 when all of the following are met:
+(1)    The surface parking lot was constructed as accessory parking for other primary uses on the site; and
+(2)    The total number of parking spaces on the site does not exceed the maximum number of parking spaces allowed for the other primary uses on the site.
+9.     Agriculture in the CR and CM1 zones.
 This regulation applies to all parts of Table 130-1 that have a [9].
 If the use and site do not meet the regulations of Chapter 33.237, Food Production and Distribution, Agriculture is prohibited.
 10.   Agriculture in the CM2 and CX zones.
@@ -77,7 +77,7 @@ Where the use and site meet the regulations of
 Chapter 33.237, Food Production and Distribution, the applicant may choose whether it is allowed as a Market Garden, which does not require a conditional use:
 a.     In the CM3 zone, the total net building area of all indoor Agriculture per site may not exceed the total square footage of the site; and
 b.     In the CE zone, each indoor Agriculture use is limited to 40,000 square feet of net building area.
-C.    Conditional uses.
+C.     Conditional uses.
 Uses that are allowed if approved through the conditional use review process are listed in Table 130-1 with a "CU".
 These uses are allowed provided they comply with the conditional use approval criteria for that use, the development standards, and other regulations of this Title.
 Uses listed with a "CU" that also have a footnote number in the table are subject to the regulations cited in the footnote.

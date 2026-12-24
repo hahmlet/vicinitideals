@@ -1199,6 +1199,21 @@ code:
   start: "16.14.030 - Additional Triplex and Quadplex Design Standards"
   end: "Additional Cottage Cluster Development and Design Standards"
   extraction: plain
+# The 2014 Transportation System Plan, Volume 1 (Ordinance 2014-012, June 17,
+# 2014), printed pp.56-57: the paragraph that introduces Figure 17, Table 2's
+# class changes, and the labels of Figure 17, the map 16.106.020 A classes
+# streets on. Stored 2026-12-23 (FOLLOWUPS 393) with the figure's two pages cut
+# and its streets traced (flats/config/areas/or/washington/sherwood/). The
+# first "Functional Classification Changes" is the contents list's.
+- id: "tsp.functional-class"
+  url: https://www.sherwoodoregon.gov/wp-content/uploads/2025/08/sherwood_tsp_volume_1.pdf
+  title: "Sherwood Transportation System Plan (June 2014), Volume 1 - Functional Classification Changes (Table 2) and Figure 17"
+  start: "Functional Classification Changes"
+  nth: 2
+  end: "Figure 17\nStreet"
+  extraction: plain
+  # One paragraph and a table of street names.
+  allow_thin: true
 definitions:
   # Read 2026-09-29 from SZCDC 16.10.020, which is on disk whole
   # (sdc.16.10.definitions.txt runs from 16.10.010 to the Chapter 16.12
@@ -1315,8 +1330,8 @@ defaults:
     quote: "or/washington/sherwood/sdc.16.14.residential-design.txt#L88"
   # ADDITIONAL SETBACK FROM THE CENTRE LINE (16.106.030 D; see the
   # right-of-way note above the zones). The street's class comes from the
-  # city's TSP web map (registry street_class_sherwood, Kittelson's
-  # functional-class layer; read for this and nothing else). A street line
+  # adopted TSP's Figure 17 as traced (street_class_sherwood, FOLLOWUPS 393;
+  # tsp.functional-class.txt#L1-L6). A street line
   # the map does not class takes the deepest, 61 feet: the 99W row.
   row_to_centerline_class_by:
     value: sherwood
@@ -1470,7 +1485,8 @@ defaults:
   # #L74) says it again. The front is NOT ENCODED: 16.60.010 puts the front
   # yard on "the street frontage where the lot receives vehicle access"
   # (sdc.16.60.yards.txt#L9-L11), a front no value holds, so the unread
-  # rule keeps the worse reading. The county's TSP map ranks the two ends
+  # rule keeps the worse reading. The city's TSP Figure 17 ranks the two ends
+  # (street_class_sherwood, FOLLOWUPS 393), then the county's TSP map
   # (street_through_washington); a drive off the busier end, or an unread
   # end, is held.
   # CORNER ACCESS AND THE ALLEY. A.5: "lots or parcels with more than one
