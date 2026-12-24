@@ -2326,8 +2326,12 @@ datasets:
     provides: utility
     geometry: polyline
     url: https://www.portlandmaps.com/arcgis/rest/services/Public/Utilities_Sewer/MapServer/3
-    fields: [OWNRSHIP, SERVSTAT, PIPESIZE]
+    fields: [OWNRSHIP, SERVSTAT, PIPESIZE, UNITID]
     serves: [or/multnomah/portland]
+    notes: >-
+      UNITID since 2026-12-24 (FOLLOWUPS 514): it names the one deep tunnel
+      flats/config/utility_ground.yaml leaves out. A copy without it keeps the
+      tunnel in, the cautious answer.
 
   util_sewer_gresham:
     kind: arcgis
@@ -2556,8 +2560,9 @@ datasets:
     bbox_4326: [-123.49, 44.88, -121.65, 45.86]
     serves: [or/multnomah, or/clackamas, or/washington]
     notes: >-
-      15,741 structures (2026-12-24): 0 proposed, 5 in service, 40 inactive, 45
-      decommissioned, as the layer's own list of values reads.
+      22,282 structures (2026-12-24): 20,082 of status 5 (in service) and 2,200
+      of -1 (unknown), both kept. 0 proposed, 40 inactive and 45 decommissioned
+      are dropped; the layer holds none today.
 
   util_power_pacificorp:
     kind: arcgis
@@ -2571,7 +2576,7 @@ datasets:
     shift_ft: [3.5, -2.1]
     serves: [or/multnomah, or/clackamas, or/washington]
     notes: >-
-      42 lines in the three counties. Asked for in EPSG:2269 and moved a further
+      44 lines in the three counties. Asked for in EPSG:2269 and moved a further
       (3.5, -2.1) ft: against PGE's poles on the lines the two share, 298 of 324
       pairs lay (3.45, -2.12) off (2026-12-24, FOLLOWUPS 514). Drawn loosely: 10
       ft and more beside the wires on aerials in places.
@@ -2587,7 +2592,7 @@ datasets:
     fetch_srid: 2269
     serves: [or/multnomah, or/clackamas, or/washington]
     notes: >-
-      64 lines in the three counties (2026-12-24). Asked for in EPSG:2269: they
+      91 lines in the three counties (2026-12-24). Asked for in EPSG:2269: they
       then lie on the shared PGE poles.
 
   util_power_bpa_row:

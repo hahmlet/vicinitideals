@@ -21,6 +21,12 @@ layers:
     kind: main
     what: a public sewer main
     off_ft: 7.5
+    # One pipe is a deep tunnel, not a trench: 72 inches, 6,979 ft without a
+    # manhole, 109 ft down at its upper end (FRM_DEPTH) and its floor at 45 to
+    # 32 ft above sea level under ground at 157 to 91 ft (USGS elevation, read
+    # every 250 ft 2026-12-24) for the 5,400 ft the easements left out below
+    # stand on: 50 ft or more of ground over it. A building does not reach it.
+    exclude: {UNITID: [APW353 AAD467]}
     basis: >-
       working figure: the city's rule is its easement (below), and the map does
       not hold every one; half of the 15 ft its neighbours print
@@ -72,7 +78,14 @@ layers:
     kind: easement
     what: a city sewer easement
     off_ft: 0
-    exclude: {QuitClaim: ["1"]}
+    exclude:
+      QuitClaim: ["1"]
+      # The Portsmouth tunnel's pieces of city file 2647 (EasementID, below).
+      EasementID:
+        ["89", "90", "91", "107", "1142", "1143", "1144", "1148", "1162", "1209", "1212", "1213", "1214", "1216",
+         "1217", "1218", "1219", "1220", "1222", "1223", "1224", "1225", "1231", "1232", "1233", "1236", "1238", "1239",
+         "1240", "1241", "1243", "1244", "1245", "1247", "1248", "1249", "1250", "1251", "1253", "1257", "1258", "1275",
+         "1277", "1278", "1283", "2074", "2575", "4056"]
     name_field: RwNumber
     basis: the mapped easement itself
     quote: ["or/multnomah/portland/17.32.030.txt#L5,L9"]

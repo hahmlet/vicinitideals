@@ -82,11 +82,12 @@ def test_a_jurisdiction_that_publishes_nothing_falls_back_to_the_region() -> Non
 
 def test_a_county_wide_dataset_reaches_a_city_with_no_local_layer() -> None:
     # Happy Valley is WES-served and publishes no sanitary mains. The county
-    # district polygons are what keep it from reading as unsewered.
+    # district polygons are what keep it from reading as unsewered. The power
+    # lines (FOLLOWUPS 514) cross every county.
     p = load_pipeline()
 
     keys = [d.key for d in p.for_layer("or/clackamas/happy-valley", Provides.utility)]
-    assert keys == ["util_sewer_district_clackamas"]
+    assert [k for k in keys if not k.startswith("util_power_")] == ["util_sewer_district_clackamas"]
 
 
 def test_switching_a_jurisdiction_off_removes_it_from_the_run() -> None:

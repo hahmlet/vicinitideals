@@ -55,7 +55,7 @@ def test_every_layer_is_registered_and_every_main_the_sewer_screen_reads_is_here
     spec = sewer.load_spec()
     assert set(spec.mains) <= set(layers)
     # What the sewer screen drops from a layer is dropped here too.
-    assert all(dict(layers[k].exclude) == dict(drops) for k, drops in spec.mains.items())
+    assert all(drops.items() <= layers[k].exclude.items() for k, drops in spec.mains.items())
 
 
 def test_a_printed_distance_is_the_one_used() -> None:
