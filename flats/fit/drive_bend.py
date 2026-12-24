@@ -13,12 +13,18 @@ else: the bent drive and the lane.
 **The question** is asked in two legs that meet in the drawn lane. The court
 end is the court's own question (:func:`flats.fit.turning.usable`, Steph
 2026-10-02, "THREE POINT is acceptable for now"): the ledger the screen already
-holds the court to answers it for a lane run 36 ft straight, and
-:data:`PROVEN` lists the courts it was answered for again with only the drawn
-lane's :data:`LANE_FT` straight, the car starting square in the lane and coming
-back to it square, nose at the building's street face. The street end is asked
-here, on the plan: from those same poses to the street and back, forward only,
-so no trip gains a move.
+holds the court to answers it for a lane run 36 ft straight, and the ledger
+here (:func:`prove`) lists the courts it was answered for again with only the
+drawn lane's :data:`LANE_FT` straight, the car starting square in the lane and
+coming back to it square, nose at the building's street face. The street end is
+asked here, on the plan: from those same poses to the street and back, forward
+only, so no trip gains a move.
+
+A drive that joins the parking at the court's far end and not at the lane is
+asked whole, from the street into every stall and back, over the court as the
+plan draws it less the other stalls (:class:`AtCourt`). The screen charges only
+the row and its aisle as paved, so the caller says first that the lot keeps its
+ground with the whole drawn court paved (``court_paved``).
 
 **The street end.** The paving goes on past the lot line, the drive's width,
 :data:`APRON_FT` out: first square to the line, the way an approach is built
@@ -30,16 +36,19 @@ the way the drive runs serves too.
 
 True is a path every pose of which was tested; False is no path found by any
 of the searches, which errs toward refusing (:mod:`flats.fit.turning`). None
-where the plan cannot be laid out to ask: a court not in :data:`PROVEN` or not
-fed by a lane behind the building, a drive that joins it elsewhere than at the
-lane, or one that meets no street line.
+where the plan cannot be laid out to ask: a court not in the ledger or not
+fed by a lane behind the building, a drive that joins it at its far end with the
+court not all paved, or one that meets no street line.
 """
 
 from __future__ import annotations
 
 import dataclasses
+import functools
+import json
 import math
 from collections.abc import Mapping, Sequence
+from pathlib import Path
 from typing import Any
 
 import shapely
@@ -47,7 +56,17 @@ from shapely import affinity
 from shapely.geometry import LineString, Point, Polygon, box
 
 from flats.fit import kept_plan
-from flats.fit.turning import FRONT_OVERHANG_FT, WHEELBASE_FT, Court, Pose, facing, finds
+from flats.fit.turning import (
+    FRONT_OVERHANG_FT,
+    WAYS,
+    WHEELBASE_FT,
+    Court,
+    Pose,
+    facing,
+    finds,
+    parked_in,
+    parked_pose,
+)
 
 Line = tuple[float, float, float, float]
 #: From the rear axle to the nose.
@@ -55,6 +74,10 @@ LENGTH_AHEAD_FT = WHEELBASE_FT + FRONT_OVERHANG_FT
 #: How far past the lot line the approach's paving is carried: the car wholly
 #: past the line, and as much again to straighten.
 APRON_FT = 36.0
+#: Where on it a car asked for a drive into the court's far end starts.
+START_FT = 18.0
+#: Poses tried a search there. Running out is a "no", which only refuses.
+MAX_POSES = 1_000_000
 #: The rings of a drawing are rounded to a tenth of a foot and a run starts at
 #: the court's side of its lane: pieces twice this near are one piece.
 SEAM_FT = 0.2
@@ -68,28 +91,60 @@ IN_Y, OUT_Y = -20.65, -10.75
 #: How near the middle of the lane, and how square, the car is brought back to
 #: it going out: the way out is asked from both sides and both slants.
 OFF_FT, SLANT_DEG = 0.5, 3.0
-#: The courts whose every stall is used from those poses and back to them
-#: (module docstring): stalls, stall width and depth, aisle, standoff, lane,
-#: ground past the row's far end, feet. Each by the four full searches of
-#: :data:`flats.fit.turning.SEARCHES`, 2026-12-23; the first is proven again
-#: by ``flats/tests/test_drive_bend_378.py``.
-PROVEN = frozenset(
-    {
-        (4, 9.0, 18.0, 28.0, 5.0, 12.0, 0.0),
-        (4, 8.5, 18.0, 30.0, 5.0, 12.0, 1.0),
-        (4, 9.0, 19.0, 27.0, 5.0, 12.0, 1.0),
-        (4, 8.5, 18.5, 29.0, 5.0, 12.0, 1.0),
-        (4, 9.0, 20.0, 27.0, 5.0, 12.0, 0.0),
-        (4, 8.5, 18.0, 20.0, 5.0, 12.0, 16.0),
-    }
-)
+#: Where across the lane the car may stand coming in, feet from the lane's
+#: inner edge, in the order tried: its middle, then nearer one edge.
+IN_X = (6.0, 7.5, 4.5, 8.0, 4.0)
+#: The ledger of :func:`prove`, one row a court.
+LEDGER = Path(__file__).resolve().parents[1] / "config" / "court_lane_end.json"
 
 
-def proven(court: Court) -> bool:
-    """Whether the court end was answered for ``court`` (:data:`PROVEN`)."""
-    return (
-        court.stalls, court.stall_w_ft, court.stall_d_ft, court.aisle_ft, court.gap_ft, court.lane_ft, court.extra_ft
-    ) in PROVEN
+def key_of(court: Court) -> str:
+    """Stalls, stall width and depth, aisle, standoff, lane, and the ground
+    past the row's far end."""
+    return "|".join(
+        f"{v:g}"
+        for v in (
+            court.stalls, court.stall_w_ft, court.stall_d_ft, court.aisle_ft, court.gap_ft, court.lane_ft, court.extra_ft
+        )
+    )
+
+
+@functools.lru_cache(maxsize=1)
+def _ledger() -> Mapping[str, tuple[float, ...]]:
+    held = json.loads(LEDGER.read_text(encoding="utf-8"))["courts"]
+    return {key: tuple(at) for key, at in held.items() if at}
+
+
+def proven(court: Court) -> tuple[float, ...]:
+    """Where the car must be able to stand coming in for every stall of
+    ``court`` to be used (:data:`IN_X`); empty where a stall was proven from
+    nowhere, or the court was never asked."""
+    return _ledger().get(key_of(court), ())
+
+
+def prove(court: Court, i: int) -> float | None:
+    """The first of :data:`IN_X` stall ``i`` is used from with only
+    :data:`LANE_FT` of straight lane, and left by back to :func:`in_lane`;
+    None where there is none. Minutes a stall: what the ledger was written by."""
+    court = dataclasses.replace(court, lane_len_ft=LANE_FT)
+    ground, stall = court.ground(i), court.stall(i)
+    ways = []
+    for come, leave, nose_out in WAYS:
+        at = parked_pose(stall, nose_out=nose_out)
+        if finds(ground, at, lambda p: in_lane(p, court.lane_ft), leave, toward=(court.lane_ft / 2, OUT_Y - 2.0)):
+            ways.append((come, at))
+    for x in IN_X:
+        start = Pose(x, IN_Y, math.pi / 2)
+        for come, at in ways:
+            if finds(ground, start, parked_in(stall, at.heading), come, toward=(at.x, at.y)):
+                return x
+    return None
+
+
+def joins_court(plan: kept_plan.KeptPlan, run: Any) -> bool:
+    """Whether ``run`` joins the parking at the drawn court and not at its lane."""
+    near = 2 * SEAM_FT
+    return run.distance(plan.court) <= near and (plan.lane is None or run.distance(plan.lane) > near)
 
 
 def in_lane(p: Pose, lane_ft: float) -> bool:
@@ -102,9 +157,11 @@ def in_lane(p: Pose, lane_ft: float) -> bool:
 @dataclasses.dataclass(frozen=True)
 class Way:
     """A bent drive laid out in the court's frame (:class:`flats.fit.turning.Court`):
-    its paving, the middle of its mouth on the lot line, and the way out."""
+    the paving, the middle of its mouth on the lot line, and the way out."""
 
     lane_ft: float
+    #: Where across the lane it comes in (:func:`proven`).
+    at: tuple[float, ...]
     paved: Any
     mouth: tuple[float, float]
     out: float
@@ -114,13 +171,32 @@ class Way:
         return (p.x - self.mouth[0]) * math.cos(self.out) + (p.y - self.mouth[1]) * math.sin(self.out)
 
 
+@dataclasses.dataclass(frozen=True)
+class AtCourt(Way):
+    """A drive that joins the parking at the court's far end: ``court``'s
+    stalls, and ``paved`` the drive, the lane and the drawn court."""
+
+    court: Court
+
+    def ground(self, i: int) -> Any:
+        others = shapely.union_all([self.court.stall(j) for j in range(self.court.stalls) if j != i])
+        return self.paved.difference(others)
+
+
 def ways(
-    drawing: Mapping[str, Any] | None, run: Any, lot: Any, streets: Sequence[Line], court: Court, *, square_only: bool = False
+    drawing: Mapping[str, Any] | None,
+    run: Any,
+    lot: Any,
+    streets: Sequence[Line],
+    court: Court,
+    *,
+    square_only: bool = False,
+    court_paved: bool = False,
 ) -> list[Way]:
     """``run``, the drive ``drawing`` paves from a street to its parking, laid
     out with each approach it may have; empty where it cannot be."""
     plan = kept_plan.read(drawing)
-    if plan is None or plan.lane_up is None or not proven(court) or run is None or run.is_empty or lot is None:
+    if plan is None or plan.lane_up is None or court.end_fed or run is None or run.is_empty or lot is None:
         return []
     bx0, _, bx1, rear = plan.building_up.bounds
     x0, _, x1, _ = plan.lane_up.bounds
@@ -156,8 +232,12 @@ def ways(
             along = math.atan2(mid.y - c.y, mid.x - c.x)
             if not facing(along, outs[0], 2.0) and facing(along, outs[0], 75.0):
                 outs.append(along)
+    at = proven(court)
+    far = joins_court(plan, run)
+    if not (court_paved if far else at):
+        return []
     lane = shapely.union_all([here(plan.lane), box(0.0, -1.0, wide, court.gap_ft)])
-    paved = shapely.union_all([lane, drive_here])
+    paved = shapely.union_all([lane, drive_here, *([here(plan.court)] if far else [])])
     got = []
     for out in outs:
         c, s = math.cos(out), math.sin(out)
@@ -175,21 +255,22 @@ def ways(
         whole = shapely.union_all([paved, apron])
         whole = whole.buffer(SEAM_FT, join_style="mitre").buffer(-SEAM_FT, join_style="mitre")
         if whole.geom_type != "Polygon":
-            return []  # the drive joins the parking somewhere other than its lane
-        got.append(Way(wide, whole, (mid.x, mid.y), out))
+            return []  # the drive joins neither
+        got.append(AtCourt(wide, at, whole, (mid.x, mid.y), out, court) if far else Way(wide, at, whole, (mid.x, mid.y), out))
     return got
 
 
 def comes_in(way: Way) -> bool:
-    """Whether a car from the street comes into the lane square, forward only:
-    sought backward from the lane, the same path driven the other way."""
+    """Whether a car from the street comes into the lane square, forward only,
+    everywhere across it the court's stalls are used from: sought backward
+    from the lane, the same path driven the other way."""
 
     def in_street(p: Pose) -> bool:
         return way.past(p) >= LENGTH_AHEAD_FT and facing(p.heading, way.out + math.pi, 10.0)
 
     c, s = math.cos(way.out), math.sin(way.out)
     toward = (way.mouth[0] + c * LENGTH_AHEAD_FT, way.mouth[1] + s * LENGTH_AHEAD_FT)
-    return finds(way.paved, Pose(way.lane_ft / 2, IN_Y, math.pi / 2), in_street, (-1,), toward=toward)
+    return all(finds(way.paved, Pose(x, IN_Y, math.pi / 2), in_street, (-1,), toward=toward) for x in way.at)
 
 
 def goes_out(way: Way) -> bool:
@@ -207,17 +288,47 @@ def goes_out(way: Way) -> bool:
     )
 
 
+def _stall_used(way: AtCourt, i: int) -> bool:
+    """:func:`flats.fit.turning.usable` of stall ``i`` from the street and back."""
+    c, s = math.cos(way.out), math.sin(way.out)
+    start = Pose(way.mouth[0] + c * START_FT, way.mouth[1] + s * START_FT, way.out + math.pi)
+
+    def gone(p: Pose) -> bool:
+        return way.past(p) >= 4.0 and facing(p.heading, way.out, 10.0)
+
+    ground, stall = way.ground(i), way.court.stall(i)
+    for come, leave, nose_out in WAYS:
+        at = parked_pose(stall, nose_out=nose_out)
+        if finds(ground, at, gone, leave, toward=way.mouth, max_poses=MAX_POSES) and finds(
+            ground, start, parked_in(stall, at.heading), come, toward=(at.x, at.y), max_poses=MAX_POSES
+        ):
+            return True
+    return False
+
+
 def fits(way: Way) -> bool:
+    if isinstance(way, AtCourt):
+        return all(_stall_used(way, i) for i in reversed(range(way.court.stalls)))
     return comes_in(way) and goes_out(way)
 
 
 def car_fits(
-    drawing: Mapping[str, Any] | None, run: Any, lot: Any, streets: Sequence[Line], court: Court, *, square_only: bool = False
+    drawing: Mapping[str, Any] | None,
+    run: Any,
+    lot: Any,
+    streets: Sequence[Line],
+    court: Court,
+    *,
+    square_only: bool = False,
+    court_paved: bool = False,
 ) -> bool | None:
     """Whether a car uses every stall by the drive ``run`` (module docstring);
     None where it cannot be asked."""
-    laid = ways(drawing, run, lot, streets, court, square_only=square_only)
+    laid = ways(drawing, run, lot, streets, court, square_only=square_only, court_paved=court_paved)
     return any(fits(way) for way in laid) if laid else None
 
 
-__all__ = ["APRON_FT", "PROVEN", "Way", "car_fits", "comes_in", "fits", "goes_out", "in_lane", "proven", "ways"]
+__all__ = [
+    "APRON_FT", "AtCourt", "Way", "car_fits", "comes_in", "fits", "goes_out", "in_lane", "joins_court", "prove", "proven",
+    "ways",
+]

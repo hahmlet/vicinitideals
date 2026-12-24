@@ -146,8 +146,8 @@ def checked(s: Any, lot: Any) -> Any:
         "an ordinary passenger car (24 ft turning radius) driven over the drawn paving does not get from the "
         "street to the parking and back"
         if got is False
-        else "the bend in the drawn drive could not be measured for a car: it joins the parking somewhere other than "
-        "the paved lane beside the building, or the parking is not one the turning measure holds"
+        else "the bend in the drawn drive could not be measured for a car: the parking is not one the turning measure "
+        "holds, or the drive joins it at its far end and the lot has not the ground to pave the way across"
     )
     return _held(s, said)
 
@@ -164,10 +164,33 @@ def _car_fits(s: Any, lot: Any, run: Any, square: bool) -> bool | None:
     court = shape.court(across.fix)
     streets = tuple(q._drive_lines(s, lot)["streets"])
     plan = s.drawing or {}
-    key = (exact(run), q.rings(plan, ("building", "lane", "court")), streets, repr(court), square)
+    paved = _court_paved(s, run)
+    key = (exact(run), q.rings(plan, ("building", "lane", "court")), streets, repr(court), square, paved)
     return kept(
-        lot, "bent drive", key, lambda: car_fits(plan, run, lot.lot_geom, streets, court, square_only=square)
+        lot, "bent drive", key, lambda: car_fits(plan, run, lot.lot_geom, streets, court, square_only=square, court_paved=paved)
     )
+
+
+def _court_paved(s: Any, run: Any) -> bool:
+    """Whether ``s``'s lot keeps the ground and the outdoor square the zone
+    asks for with its whole drawn court, the lane and the drive ``run`` paved:
+    asked only of a drive that joins the court's far end."""
+    from shapely import union_all
+
+    from flats.fit import kept_plan
+    from flats.fit.drive_bend import joins_court
+    from flats.ingest import pdx_behind
+
+    plan = kept_plan.read(s.drawing)
+    if plan is None or s.facts is None or not joins_court(plan, run):
+        return False
+    vehicles = union_all([g for g in (plan.court, plan.lane, run) if g is not None])
+    if not pdx_behind.ground_left(s, plan.building, vehicles):
+        return False
+    if not s.rules.get("open_space_min_dimension_ft"):
+        return True
+    need, left = s.rules.get("open_space_min_dimension_ft"), pdx_behind.outdoor_square_ft(s, (plan.building, vehicles))
+    return left is not None and isinstance(need, (int, float)) and left >= float(need)
 
 
 def _noted(s: Any) -> Any:

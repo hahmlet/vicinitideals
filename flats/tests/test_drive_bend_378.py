@@ -17,8 +17,7 @@ shapely = pytest.importorskip("shapely")
 from shapely.geometry import LineString, Polygon  # noqa: E402
 
 from flats.fit import drive_bend as db  # noqa: E402
-from flats.fit.turning import Court, finds, parked_pose  # noqa: E402
-from flats.fit.turning import WAYS, arrives  # noqa: E402
+from flats.fit.turning import Court  # noqa: E402
 from flats.ingest import court_spot, drive_bends, quadfit  # noqa: E402
 from flats.score import flags as flag_plan  # noqa: E402
 from flats.score.screen import CLOSER_LOOK_DRIVE_BEND, DRIVE_BENDS, Triage  # noqa: E402
@@ -30,7 +29,7 @@ from flats.tests.test_quadfit_bridge import (  # noqa: E402
 
 pytestmark = pytest.mark.unit
 
-COURT = Court(stalls=4, stall_w_ft=9.0, stall_d_ft=18.0, aisle_ft=28.0, gap_ft=5.0, lane_ft=12.0)
+COURT = Court(stalls=4, stall_w_ft=8.5, stall_d_ft=18.0, aisle_ft=30.0, gap_ft=5.0, lane_ft=12.0, extra_ft=1.0)
 # A 140 x 190 lot, its street along the south; the pod 60 ft back with its
 # 12 ft lane on the east flank and the court behind.
 LOT = shapely.box(0, 0, 140, 190)
@@ -45,7 +44,7 @@ PLAN = {
     "fits": True,
     "building": _ring(shapely.box(20, 60, 100, 85)),
     "lane": _ring(shapely.box(100, 60, 112, 85)),
-    "court": _ring(shapely.box(20, 85, 112, 136)),
+    "court": _ring(shapely.box(20, 85, 112, 138)),
 }
 
 
@@ -56,8 +55,8 @@ def _drive(*path) -> Polygon:
 
 
 STRAIGHT = _drive((106, 60), (106, -5))
-#: Seven feet across in sixty: a car follows it.
-EASY = _drive((106, 60), (104, 40), (101, 20), (100, 12), (100, -5))
+#: Eight feet across in thirty: a car follows it.
+EASY = _drive((106, 60), (106, 50), (98, 20), (98, -5))
 #: Out of the lane, square left, square right again: 12 ft of paving at each corner.
 HARD = _drive((106, 60), (106, 40), (60, 40), (60, -5))
 
@@ -86,12 +85,26 @@ def test_a_slanted_mouth_is_only_taken_where_the_code_names_no_angle() -> None:
 
 
 def test_what_cannot_be_asked_is_none() -> None:
-    # The drive joins the court's far end, not the lane; a court nobody proved; no street.
-    round_the_back = shapely.box(2, 0, 14, 110).union(shapely.box(2, 98, 26, 110))
-    assert _fits(round_the_back) is None
+    # A court nobody proved; no street; a court with no lane.
     odd = dataclasses.replace(COURT, aisle_ft=22.0)
     assert not db.proven(odd) and db.car_fits(PLAN, EASY, LOT, [SOUTH], odd) is None
     assert db.car_fits(PLAN, EASY, LOT, [], COURT) is None
+    assert db.car_fits(PLAN, EASY, LOT, [SOUTH], dataclasses.replace(COURT, lane_ft=0.0)) is None
+
+
+def test_a_drive_into_the_courts_far_end_is_asked_whole() -> None:
+    """Drawn round the building's other end: driven over the drawn court, and
+    only where the lot has the ground to pave it."""
+    behind = shapely.box(2, 0, 14, 104).union(shapely.box(2, 90, 26, 104))
+    assert _fits(behind) is None
+    (way,) = db.ways(PLAN, behind, LOT, [SOUTH], COURT, court_paved=True)
+    assert isinstance(way, db.AtCourt)
+    # Every other stall is taken, its own is not.
+    assert way.ground(3).contains(COURT.stall(3).buffer(-0.1)) and not way.ground(3).intersects(COURT.stall(1).buffer(-0.1))
+    assert db._stall_used(way, 3)
+    # The far end of the aisle walled off: no way round to the stall.
+    walled = dataclasses.replace(way, paved=way.paved.difference(shapely.box(-90, -1, -60, 60)))
+    assert not db._stall_used(walled, 3)
 
 
 def test_a_mirrored_plan_reads_the_same() -> None:
@@ -103,20 +116,13 @@ def test_a_mirrored_plan_reads_the_same() -> None:
         assert db.car_fits(plan, flip(run), LOT, [SOUTH], COURT) is want
 
 
-def test_the_court_end_is_proven_from_the_drawn_lane() -> None:
-    """The nearest and farthest stall of the first court of ``PROVEN``, from
-    the pose the street end starts at and back to it."""
-    court = dataclasses.replace(COURT, lane_len_ft=db.LANE_FT)
-    assert db.proven(court) and court.street_end().y == pytest.approx(db.IN_Y)
-    for i in (0, 3):
-        assert any(
-            arrives(court, i, come, nose_out=out)
-            and finds(
-                court.ground(i), parked_pose(court.stall(i), nose_out=out), lambda p: db.in_lane(p, 12.0), leave,
-                toward=(6.0, db.OUT_Y - 2.0),
-            )
-            for come, leave, out in WAYS
-        )
+def test_the_court_ends_ledger_is_what_the_search_says() -> None:
+    """The nearest stall of a court of the ledger, asked again."""
+    assert db.proven(COURT) and COURT.lane_ft / 2 in db.IN_X
+    assert dataclasses.replace(COURT, lane_len_ft=db.LANE_FT).street_end().y == pytest.approx(db.IN_Y)
+    assert db.prove(COURT, 2) in db.proven(COURT)
+    held = db._ledger()
+    assert all(set(at) <= set(db.IN_X) for at in held.values())
 
 
 # --- on the screen -----------------------------------------------------------
@@ -200,3 +206,15 @@ def test_the_words_are_held() -> None:
 
     assert {CLOSER_LOOK_DRIVE_BEND, drive_bends.HELD} <= court_spot.SPOT_READ
     assert "bends" in _REASON_WORDS[DRIVE_BENDS] and "bends" in _REASON_WORDS[CLOSER_LOOK_DRIVE_BEND]
+
+
+def test_the_whole_court_is_paved_only_where_the_ground_is_there(green, monkeypatch) -> None:
+    from flats.ingest import pdx_behind
+
+    s = _bent(green, shapely.box(60, 100, 95, 112))
+    run = drive_bends.bend(s)
+    monkeypatch.setattr(pdx_behind, "outdoor_square_ft", lambda *a: 1e3)
+    monkeypatch.setattr(pdx_behind, "ground_left", lambda *a: True)
+    assert drive_bends._court_paved(s, run) and not drive_bends._court_paved(s, ASIDE)
+    monkeypatch.setattr(pdx_behind, "ground_left", lambda *a: False)
+    assert not drive_bends._court_paved(s, run)
