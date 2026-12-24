@@ -313,7 +313,7 @@ def test_neither_form_works_where_the_stream_permit_holds_the_lot(screened) -> N
 
 @pytest.mark.parametrize("module,name,nth", [
     ("drive_elsewhere", "replaced", 1), ("drive_elsewhere", "replaced", 2), ("drive_elsewhere", "replaced", 3),
-    ("drive_elsewhere", "replaced", 4), ("each_reading", "checked", 1),
+    ("drive_elsewhere", "replaced", 4), ("each_reading", "checked", 1), ("steps_elsewhere", "opened", 1),
 ])
 @pytest.mark.parametrize("stream_x,held", [(-60, False), (-560, True)])
 def test_a_plan_a_late_step_moves_is_measured_where_it_ends_up(monkeypatch, screened, module, name, nth, stream_x, held) -> None:

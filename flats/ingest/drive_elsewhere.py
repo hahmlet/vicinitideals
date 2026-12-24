@@ -164,6 +164,9 @@ class DriveTry:
     #: What the checks at the end of the screen read on a plan stood
     #: elsewhere (:mod:`flats.ingest.all_holds`).
     end: Callable[[Any, Any], bool] | None = None
+    #: What a plan RED on its steps is stood elsewhere for
+    #: (:class:`flats.ingest.steps_elsewhere.Steps`, FOLLOWUPS 338).
+    steps: Any = None
 
 
 def asked(lot: Any, by: DriveTry | None) -> Any:

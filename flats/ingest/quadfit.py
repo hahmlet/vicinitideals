@@ -296,6 +296,7 @@ from flats.ingest import (
     side_drive,
     stair_slide,
     state_highway,
+    steps_elsewhere,
     stream_corridor,
     stream_setback,
     strip_lines,
@@ -12034,6 +12035,18 @@ def _finished(
         fronting=lambda way: only_orientation(way) if isinstance(way, Orientation) else _front_taken(way),
         search=all_holds.SEARCH,
     )
+    # And a plan still RED on its front steps alone: the same, stood where the
+    # steps clear (FOLLOWUPS 338). After every search a RED may take, so no
+    # better answer is lost to it.
+    got = steps_elsewhere.opened(
+        lot, got, by=by, run=again, fronts=lambda s: _fronts_on_offer(lot, s),
+        fronting=lambda way: only_orientation(way) if isinstance(way, Orientation) else _front_taken(way),
+        steps=lambda: steps_elsewhere.Steps(
+            doors=_doors_read, clears=lambda s, here: _spot_holds_clear(s, here, policy=policy, relief=relief),
+            end=lambda s, here: _end_read(s, here, roads, policy=policy, relief=relief),
+            ground=steps_elsewhere.Ground(terrain, lot.lot_geom),
+        ),
+    )
     # And a GREEN whose drive bends over the lot, or meets the street at a
     # slant where the code prints the angle: the same for a spot with a straight,
     # square one (FOLLOWUPS 378, 505); one left bent has a car driven over it below.
@@ -12145,9 +12158,15 @@ def _doors_clear(s: Screened, terrain: Any) -> Callable[[Screened], bool]:
     """Whether ``s`` stood at another spot has its doors' steps clear there
     (:func:`flats.ingest.foundation_cap.clear_of`, as
     :func:`flats.ingest.passing_plan.spot_checked` reads it)."""
+    read = _doors_read(s, terrain)
+    return lambda at: foundation_cap.clear_of(read(at))
+
+
+def _doors_read(s: Screened, terrain: Any) -> Callable[[Screened], dict[str, Any] | None]:
+    """The cap's facts on ``s`` stood at another spot."""
     inputs = cap_inputs(s)
 
-    def clear(at: Screened) -> bool:
+    def read(at: Screened) -> dict[str, Any] | None:
         plan = at.drawing or {}
         use = {**inputs, **drive_inputs(at)}
         if not plan.get("lane") and plan.get(side_drive.KEY):
@@ -12156,9 +12175,9 @@ def _doors_clear(s: Screened, terrain: Any) -> Callable[[Screened], bool]:
                 "drive": steps_drive_of(at, at.screened_on or at.lot),
                 "drive_key": (side_drive.KEY, tuple(map(tuple, plan[side_drive.KEY]))),
             }
-        return foundation_cap.clear_of(foundation_cap.facts_of(at, terrain=terrain, **use))
+        return foundation_cap.facts_of(at, terrain=terrain, **use)
 
-    return clear
+    return read
 
 
 @contextlib.contextmanager
@@ -14575,6 +14594,12 @@ def _screen_lot_once(
         # (FOLLOWUPS 325, 357, :mod:`flats.ingest.all_holds`): stood where
         # all of them clear at once, before the searches for one of them.
         won = all_holds.spot_checked(
+            won, lot, fitter, terrain, rules=rules, policy=policy, relief=relief,
+            step_deg=step_deg, roads=roads,
+        )
+        # Only on the further screens of a plan RED on its front steps alone
+        # (FOLLOWUPS 338, :mod:`flats.ingest.steps_elsewhere`).
+        won = steps_elsewhere.spot_checked(
             won, lot, fitter, terrain, rules=rules, policy=policy, relief=relief,
             step_deg=step_deg, roads=roads,
         )
