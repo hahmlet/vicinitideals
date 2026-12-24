@@ -299,6 +299,7 @@ from flats.ingest import (
     shared_drive,
     side_door_steps,
     side_drive,
+    square_plan,
     stair_slide,
     state_highway,
     steps_elsewhere,
@@ -11958,12 +11959,12 @@ def screen_lot(
     def one(here: QuadfitLot, design: Design) -> Screened | None:
         return next(iter(finished([design], here)), None)
 
-    def every_form(some: Sequence[Design]) -> list[Screened]:
-        return townhouse_end_checked(some, finished(some), again=finished)
+    def every_form(some: Sequence[Design], here: QuadfitLot = lot) -> list[Screened]:
+        return townhouse_end_checked(some, finished(some, here), again=lambda more: finished(more, here))
 
-    def plain(some: Sequence[Design]) -> list[Screened]:
+    def plain(some: Sequence[Design], here: QuadfitLot = lot) -> list[Screened]:
         return _screen_lot_plain(
-            lot, some, rules=rules, policy=policy, relief=relief, step_deg=step_deg,
+            here, some, rules=rules, policy=policy, relief=relief, step_deg=step_deg,
             roads=roads, terrain=terrain,
         )
 
@@ -11971,6 +11972,12 @@ def screen_lot(
     got = all_holds.held_turned(
         lot, designs, every_form(designs), again=every_form, first=plain,
         may=lambda s: drive_elsewhere.worth_trying(s, lot, by),
+    )
+    # One RED on where its plan stands, the same whole screen with the building
+    # square to a street alone (FOLLOWUPS 512, :mod:`flats.ingest.square_plan`).
+    got = square_plan.checked(
+        lot, designs, got, again=lambda here, design: next(iter(every_form([design], here)), None),
+        first=lambda here, design: next(iter(plain([design], here)), None),
     )
 
     def sideways(design: Design, missed: tuple[float, float]) -> Screened | None:
@@ -14299,9 +14306,12 @@ def _screen_lot_once(
     # side-square angles separately, after each lot front has been named.
     axis_required = any(faces_the_street(got, design) for design, _, got in resolved)
     limits = [door_limit(got, design) for design, _, got in resolved]
+    # On the second look at a plan RED on where it stands, the streets' own
+    # directions alone (FOLLOWUPS 512, :mod:`flats.ingest.square_plan`).
+    squared = square_plan.SLANTED in lot.searches_off and bool(lot.front_bearings)
     angles = angles_for(
         lot.front_bearings,
-        axis_required=axis_required and bool(lot.front_bearings),
+        axis_required=squared or axis_required and bool(lot.front_bearings),
         step_deg=step_deg,
     )
     if any(door_rule(got, design) is not None for design, _, got in resolved):
@@ -14320,7 +14330,7 @@ def _screen_lot_once(
         doors = tuple(normalize(b + turn) for b in square for turn in (0.0, 90.0))
         angles = angles_for(
             (*lot.front_bearings, *doors),
-            axis_required=bool(streets) and not free,
+            axis_required=squared or bool(streets) and not free,
             step_deg=step_deg,
         )
 
