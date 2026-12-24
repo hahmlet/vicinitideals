@@ -44,7 +44,7 @@ from shapely.geometry import LineString
 from flats.fit import drive_square, front_drive
 from flats.fit.kept_plan import polygon
 from flats.fit.turning import END_RUN_FT
-from flats.ingest import drive_bends, drive_elsewhere, side_drive
+from flats.ingest import drive_bends, drive_elsewhere, ground_barred, side_drive
 from flats.score import flags as flag_plan
 from flats.score.screen import CLOSER_LOOK_DRIVE_ANGLE, Screening, Triage
 
@@ -221,6 +221,8 @@ def _may(s: Any, lot: Any, by: drive_elsewhere.DriveTry) -> bool:
 
 
 def _passes(s: Any, first: Any, lot: Any, by: drive_elsewhere.DriveTry) -> bool:
+    if ground_barred.over(s, s.screened_on or lot):
+        return False  # held for it below, where the one it would replace may not be
     return not _wrong(s, lot) and drive_elsewhere.passes(s, first, lot, by, frozenset())
 
 

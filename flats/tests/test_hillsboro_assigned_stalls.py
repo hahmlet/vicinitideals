@@ -307,7 +307,9 @@ def test_a_drive_that_hugs_a_line_is_drawn_on_the_route_that_keeps_the_strip() -
         _edge(*a, *b, c, **({"street_rank": 0} if c is EdgeClass.front else {}))
         for a, b, c in zip(ring, ring[1:] + ring[:1], cls)
     )
-    lot = SimpleNamespace(edges=SimpleNamespace(edges=edges), lot_geom=shapely.Polygon(ring), access=())
+    lot = SimpleNamespace(
+        edges=SimpleNamespace(edges=edges), lot_geom=shapely.Polygon(ring), access=(), steep=None, carve=None
+    )
     s = plan(70.0)
     assert not strip_drawn_clear(s, lot, STRIP5)
     got = q._strip_kept_on_a_route(s, lot, STRIP5)

@@ -12632,3 +12632,69 @@
     - flats/geom/utility_ground.py
     - flats/ingest/clear_of_utility.py
     - flats/fit/draw.py
+
+- id: 2026-12-24-drawn-pieces-clear-of-steep-ground
+  kind: ruling
+  date: 2026-12-24
+  scope: {}
+  question: >-
+    Ground over 15 percent is not built or parked on (Steph 2026-10-04). The
+    fit keeps off it, but a bent driveway, the lane or the parking as finally
+    drawn may still cross it. Is such a lot GREEN?
+  ruling: >-
+    COORDINATOR CALL 2026-12-24, not a Steph ruling; Steph may overrule. No.
+    One test for every drawn piece, whatever its shape: building, lane, parking
+    and driveway, bent or straight, each on at most 2 sq ft of ground over 15
+    percent or of ground a mapped overlay takes. Other plans are tried first;
+    where none clears, YELLOW with a plain reason, never RED on this alone. The
+    call of 2026-12-10 (2026-12-10-drive-cross-slope-green-with-flag) stands: it
+    covers a fall across the drive read by the drive-grade check.
+  effect: >-
+    Hold MEASURE-PLAN-ON-STEEP, reason CLOSER_LOOK_PLAN_ON_STEEP. Only a GREEN
+    is asked. A driveway routed over the lot is sought clear of that ground
+    first. FOLLOWUPS 518.
+  source: coordinator call 2026-12-24 (lane bent-steep-518, FOLLOWUPS 518)
+  encoded_in:
+    - flats/ingest/ground_barred.py
+    - flats/ingest/quadfit.py
+    - flats/ingest/drive_angles.py
+    - flats/ingest/turned.py
+- id: 2026-12-24-street-to-parking-climb
+  kind: ruling
+  date: 2026-12-24
+  scope: {}
+  question: >-
+    The parking stands well above or below its street, so the driveway would
+    climb or fall steeply, and the city prints no driveway grade or the plan
+    draws no driveway to read one on. Is the lot GREEN?
+  ruling: >-
+    COORDINATOR CALL 2026-12-24, not a Steph ruling; Steph has been asked and
+    may overrule. Not where, from the edge of the pavement to the parking, the
+    ground is over 15 percent on average AND rises or falls 4 ft or more (the
+    slope and the bank of Steph's 2026-10-04 slope rulings), or is over a
+    driveway grade that city prints, whatever the rise. The pavement's edge is
+    the curb or the paving width on record, else 12 ft past the lot line. Where
+    a lane runs beside the building it is read to where the lane starts, and on
+    to the parking as well: a flat lane does not average away the bank at the
+    street. The note gives both averages. A way in that no drive is drawn on
+    must be clear of ground too steep to pave, as a drawn one must. A printed grade is read over the
+    ground that city's words cover (cap_reach in flats/config/climb.yaml):
+    Beaverton, Oregon City, Estacada and Sandy cap the drive past the lot line,
+    West Linn from the pavement where there is no sidewalk. A miss within the
+    ground map's own error is still YELLOW, and the note says so. The drive drawn is read;
+    where none is, the gentlest one the plan allows, so no lot is held for a
+    drive nobody would build. Never on the steepest foot alone. An alley is a
+    street where it is the way in. Other plans are tried first; else YELLOW,
+    never RED.
+  effect: >-
+    Hold MEASURE-STREET-CLIMB, reason CLOSER_LOOK_STREET_CLIMB. Only a GREEN is
+    asked. One switch, no_printed_cap in flats/config/climb.yaml: yellow now;
+    note leaves the lot GREEN with STREET-CLIMB where the city prints no grade.
+    Where no lidar reaches, the 10 m model answers and the note says so.
+    FOLLOWUPS 518.
+  source: coordinator call 2026-12-24 (lane bent-steep-518, FOLLOWUPS 518)
+  encoded_in:
+    - flats/config/climb.yaml
+    - flats/ingest/climb.py
+    - flats/ingest/ground_barred.py
+    - flats/ingest/quadfit.py

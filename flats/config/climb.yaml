@@ -1,0 +1,57 @@
+# The climb from the street to the parking (flats/ingest/climb.py, FOLLOWUPS 518).
+# The limits themselves are Steph's slope rulings: steep_over_pct and min_bank_ft in slope.yaml.
+
+# THE SWITCH. A climb over those limits in a place that prints no driveway grade:
+#   yellow -- the lot is held for a closer look
+#   note   -- the lot keeps its GREEN, with a note giving the climb
+# Steph has been asked which (2026-12-24); yellow until they answer. A grade the
+# city prints is YELLOW either way.
+no_printed_cap: yellow
+
+# How far past the lot line the pavement starts where no curb and no pavement
+# width is recorded: a sidewalk and its planted strip. A working value, not a
+# source's (coordinator call 2026-12-24).
+pavement_out_ft: 12
+
+# How far off the 1 m ground model may be, feet: the 10 cm (0.33 ft) the usual
+# lidar specification allows. A working value, not a held source's. A climb over
+# a limit by less than this could make is still YELLOW, and the note says so.
+ground_error_ft: 0.33
+
+# What each city's printed driveway grade covers (read 2026-12-24). A grade not
+# listed here is read from the pavement AND from the lot line, the cautious way.
+#   from       lot_line: the public strip is left out, and only the 15 percent
+#              and 4 ft above read it. pavement: the strip may be in it.
+#   rising_pct the grade for a drive climbing from its street, where the city
+#              prints one apart; the driveway_max_grade_pct held is for falling.
+#   within_ft  the cap covers only this much of the drive from the lot line.
+# Ways round a cap (an engineer's approval, a variance) are not counted on.
+cap_reach:
+  # The definition splits a driveway at the right-of-way line; Drawing 211 marks
+  # MAX 15% up and MAX 12% down on the PRIVATE DRIVEWAY past it. The apron has
+  # its own 8.33% and 2%, built with the street (beaverton.yaml's own card).
+  # 210.21.G.2 frees a drive under 20 ft, "designed individually": not taken.
+  or/washington/beaverton:
+    from: lot_line
+    rising_pct: 15
+    quote: "or/washington/beaverton/edm.sd.211.residential-driveway.txt#L41-L44"
+    via: "or/washington/beaverton/bdc.90.definitions.txt#L713-L714"
+  # K.3 caps the "driveway"; K.2 leaves the "driveway approach built within
+  # public right-of-way" to the city engineer, apart.
+  or/clackamas/oregon-city:
+    from: lot_line
+    quote: "or/clackamas/oregon-city/16.12/16.12.035.txt#L64-L65"
+  # A driveway's length runs from the back of the sidewalk or, where there is
+  # none, "the paved portion of the right-of-way" (B.4). No sidewalk map is held.
+  or/clackamas/west-linn:
+    from: pavement
+    quote: "or/clackamas/west-linn/48/48.030.txt#L30-L36"
+  # "at any point thereon lying within forty (40) feet of" the right-of-way line.
+  or/clackamas/estacada:
+    from: lot_line
+    within_ft: 40
+    quote: "or/clackamas/estacada/emc.12.12.txt#L15"
+  # "at any point along the driveway length, measured from the right-of-way line".
+  or/clackamas/sandy:
+    from: lot_line
+    quote: "or/clackamas/sandy/17.98/17.98.100.txt#L22"
