@@ -131,7 +131,8 @@ def corpus():
 LAYER = "or/washington/_unincorporated"
 
 
-def _row(half: float | None, bucket: str = "arterial", *, public: bool = True, w: float = 60.0, d: float = 200.0):
+def _row(half: float | None, bucket: str = "arterial", *, public: bool = True, kind: str = "street"):
+    w, d = 60.0, 200.0
     edges = [
         [X0, Y0, X0 + w, Y0, "F"],
         [X0 + w, Y0, X0 + w, Y0 + d, "S"],
@@ -148,6 +149,7 @@ def _row(half: float | None, bucket: str = "arterial", *, public: bool = True, w
         "lot_depth_ft": d,
         "edges_json": json.dumps(edges),
         "road_widths_json": json.dumps([road]),
+        "street_kind_json": json.dumps([kind, None, None, None]),
         "ovl_fema_sfha": False,
         "ovl_fema_floodway": False,
         "sewer_main_dist_ft": 12.0,
@@ -169,6 +171,8 @@ def test_only_a_measured_public_street_the_code_widens_moves(corpus) -> None:
     assert _strips(corpus, _row(45.0)) == []
     assert _strips(corpus, _row(None)) == []
     assert _strips(corpus, _row(15.0, public=False)) == []
+    # A line that is a street's only by the drive running past it.
+    assert _strips(corpus, _row(15.0, kind="drive")) == []
 
 
 def test_one_distance_off_every_street_alike_widens_none(corpus) -> None:
