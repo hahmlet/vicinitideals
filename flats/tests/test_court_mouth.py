@@ -44,7 +44,7 @@ def ledger(monkeypatch, tmp_path):
 def _short(plan, monkeypatch, *, off=12.0, **kw):  # noqa: F811
     """A plan whose court is its row and dead end long, its west end ``off``
     from the side street, and the court's key."""
-    s = plan(parking_min_per_unit=1.0, **kw)
+    s = plan(parking_max_per_unit=1.0, **kw)
     need = sd.Site(s).mouth
     fix = need.fixes[0]
     long = need.shape.stalls * (need.pitch_ft + fix.stall_ft) + fix.dead_end_ft
@@ -102,18 +102,19 @@ def test_the_kept_answers_are_of_drives_inside_their_aisles() -> None:
 
 def test_a_court_well_past_its_row_takes_a_drive_anywhere(plan, ledger) -> None:  # noqa: F811
     ledger()
-    s = plan(parking_min_per_unit=1.0)
+    s = plan(parking_max_per_unit=1.0, court=shapely.box(10, 65, 90, 115))
     need = sd.Site(s).mouth
-    assert need.openings(80.0, 45.0, 12.0) is None
+    assert need.openings(80.0, 50.0, 12.0) is None
     assert sd.mouth_open(s, s.drawing)
-    assert need.openings(200.0, 45.0, 12.0) is None
+    assert need.openings(200.0, 50.0, 12.0) is None
 
 
 def test_a_drive_as_wide_as_the_aisle_is_the_ledgers_own(plan, monkeypatch, ledger) -> None:  # noqa: F811
     ledger()
     s, key = _short(plan, monkeypatch)
     need = sd.Site(s).mouth
-    long, deep = (s.drawing["court"][2][i] - s.drawing["court"][0][i] for i in (0, 1))
+    x0, y0, x1, y1 = shapely.Polygon(s.drawing["court"]).bounds
+    long, deep = x1 - x0, y1 - y0
     assert need.openings(long, deep, key[3]) is None
     assert need.openings(long, deep, 12.0) == ()
 
@@ -148,7 +149,9 @@ def test_a_wider_drive_holds_the_one_asked_about(plan, monkeypatch, ledger) -> N
     s, key = _short(plan, monkeypatch)
     ledger((key, [(WIDENED, True)]))
     need = sd.Site(s).mouth
-    long, deep = (s.drawing["court"][2][i] - s.drawing["court"][0][i] for i in (0, 1))
+    x0, y0, x1, y1 = shapely.Polygon(s.drawing["court"]).bounds
+    long, deep = x1 - x0, y1 - y0
+    assert need.openings(long, deep, 12.0)
     for wide in (12.0, 18.0):
         for at in need.openings(long, deep, wide):
             assert at.lo <= at.start and at.start + wide <= at.hi
