@@ -249,6 +249,7 @@ _LABELS: dict[str, str] = {
     "row_to_centerline_every_street_width_by_class": "right-of-way width every street takes, by class",
     "row_to_centerline_county_facility_width_ft": "right-of-way width of a county road in the city",
     "row_to_centerline_every_street_widened_ft": "right-of-way added where the street is on the bicycle map",
+    "row_to_centerline_every_street_widened_curb_ft": "right-of-way added there for a lane between curbs",
     "row_to_centerline_class_by": "street classes for right-of-way, whose plan",
     "row_to_centerline_stated_as_width": "right-of-way stated as whole width",
     "row_to_centerline_by_designation": "right-of-way by class and plan designation",
@@ -568,9 +569,21 @@ _F: tuple[FieldDef, ...] = (
         "a map of the city's draws the street and no row prints a full width "
         "for it: Milwaukie PWS 5.0030 item 3, \"Where shared lanes or bicycle "
         "boulevards are planned, up to an additional 6 ft of travel lane "
-        "width\", and item 2, 1 ft for each lane next to a curb. Half of it "
-        "is added to a line the bicycle map draws (flats/geom/dedication.py "
-        "WIDENED_BY). "
+        "width\". Half of it, and of "
+        "row_to_centerline_every_street_widened_curb_ft, is added to a line "
+        "the bicycle map draws (flats/geom/dedication.py WIDENED_BY). "
+        + _ROW_TO_CENTERLINE,
+        False,
+    ),
+    FieldDef(
+        "row_to_centerline_every_street_widened_curb_ft",
+        "length_ft",
+        "What the code adds, both sides together, on top of "
+        "row_to_centerline_every_street_widened_ft for a travel lane between "
+        "curbs: Milwaukie PWS 5.0030 item 2, \"Where a travel lane is located "
+        "between curbs, an additional 2 ft of travel lane width will be "
+        "provided\". Read only with that field (flats/geom/dedication.py "
+        "WIDENED_CURB_FIELD). "
         + _ROW_TO_CENTERLINE,
         False,
     ),
@@ -3222,6 +3235,7 @@ OPTIONAL_FIELDS: frozenset[str] = frozenset(
         "row_to_centerline_every_street_width_by_class",
         "row_to_centerline_county_facility_width_ft",
         "row_to_centerline_every_street_widened_ft",
+        "row_to_centerline_every_street_widened_curb_ft",
         "row_to_centerline_class_by",
         "row_to_centerline_stated_as_width",
         "row_to_centerline_by_designation",

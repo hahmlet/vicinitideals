@@ -269,8 +269,11 @@ COUNTY_FACILITY_FIELD = "row_to_centerline_county_facility_width_ft"
 #: :data:`WIDENED_BY` draws it, whole width, both sides together (Milwaukie
 #: PWS 5.0030 items 2 and 3; rulings.yaml 2026-12-23-milwaukie-bicycle-street-
 #: width). Half of it goes on top of the line's rows. Where the field is not
-#: held such a line keeps :data:`EVERY_STREET_WIDTH_FIELD`.
+#: held such a line keeps :data:`EVERY_STREET_WIDTH_FIELD`. The code prints
+#: it in two figures, item 3's 6 ft and item 2's 2 for a lane between curbs;
+#: each is held as printed and they are added here.
 WIDENED_FIELD = "row_to_centerline_every_street_widened_ft"
+WIDENED_CURB_FIELD = "row_to_centerline_every_street_widened_curb_ft"
 
 #: ``row_to_centerline_class_by`` -> the route map (:data:`ROUTE_MAPS`)
 #: drawing only the county's streets: Milwaukie's TSP roadway lines marked
@@ -308,7 +311,7 @@ ARTERIAL_ROW_FIELD = "arterial_setback_from_row_ft"
 FIELDS: tuple[str, ...] = (
     *CLASS_FIELDS.values(), NAMED_FIELD, OTHER_FIELD, CLASS_BY_FIELD, WIDTH_FIELD, DESIGNATION_FIELD,
     EVERY_STREET_WIDTH_FIELD, EVERY_STREET_BY_CLASS_FIELD, ARTERIAL_CENTRE_FIELD, ARTERIAL_ROW_FIELD,
-    COUNTY_FACILITY_FIELD, WIDENED_FIELD,
+    COUNTY_FACILITY_FIELD, WIDENED_FIELD, WIDENED_CURB_FIELD,
 )
 
 #: ``row_to_centerline_class_by`` -> each zone the city maps, spelled as its
@@ -1737,7 +1740,7 @@ class Rule:
     #: half of its printed bottom (read for a line the county map reads on).
     county: float | None = None
     county_low: float | None = None
-    #: Half of :data:`WIDENED_FIELD`: what a line a :data:`WIDENED_BY` map
+    #: Half of :data:`WIDENED_FIELD` and :data:`WIDENED_CURB_FIELD`: what a line a :data:`WIDENED_BY` map
     #: draws adds to its rows. ``reading`` is the :func:`narrowed` reading
     #: open when the rule was read ("" for none): it adds nothing there.
     widened: float | None = None
@@ -2014,6 +2017,8 @@ def rule_of(rules: "ZoneResolution") -> Rule | None:
     county_width = _number(rules.get(COUNTY_FACILITY_FIELD))
     county = county_width / 2.0 if county_width is not None else None
     widened = _number(rules.get(WIDENED_FIELD))
+    if widened is not None:
+        widened += _number(rules.get(WIDENED_CURB_FIELD)) or 0.0
     county_low = _low_of(held, COUNTY_FACILITY_FIELD, county_width) if county_width is not None else None
     if not classes and not named and other is None and floor is None and not floor_rows and county is None:
         return None
@@ -2145,6 +2150,7 @@ __all__ = [
     "STRETCH_MARGIN_FT",
     "STRETCH_REACH_FT",
     "WIDENED_BY",
+    "WIDENED_CURB_FIELD",
     "WIDENED_FIELD",
     "WIDTH_FIELD",
     "WIDTH_ROWS",
