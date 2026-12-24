@@ -379,7 +379,7 @@ def test_a_spot_read_hands_its_wanted_room_to_the_way(corpus, policies, monkeypa
 
 def test_a_listing_whose_sampled_spots_all_fail_is_left_there(corpus, policies, monkeypatch) -> None:  # noqa: F811
     s = _plan(corpus, policies, court=AHEAD)
-    spots = [_plan(corpus, policies, court=(*BEHIND[:3], BEHIND[3] - k / 100)) for k in range(30)]
+    spots = [_plan(corpus, policies, court=shapely.box(10, 65, 90, 110 - k / 100)) for k in range(30)]
     monkeypatch.setattr(de, "mirrored", lambda s, fitter: None)
     read: list[str] = []
     works: set[str] = set()
