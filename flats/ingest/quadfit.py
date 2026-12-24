@@ -273,6 +273,8 @@ from flats.ingest import (
     cap_layouts,
     court_spot,
     door_spot,
+    drive_angles,
+    drive_bends,
     drive_elsewhere,
     each_reading,
     either_street,
@@ -4672,10 +4674,24 @@ DOOR_LINE_MIN_FT = 20.0
 #: entrance rule prints no distance is read once more without it
 #: (:mod:`flats.ingest.far_doors`, FOLLOWUPS 367).
 DOOR_STREET_REACH_FT = 20.0
-#: The drawn wall's bearing may differ from the street line's by the
-#: placement's rounding as well as the code's angle: the fit stands at the
-#: lot's measured front bearing, the drawn ring is rounded to 0.1 ft.
-DOOR_DRAWN_SLACK_DEG = 2.0
+#: How far past the angle the code prints a drawn door wall may read: what
+#: rounding the drawing's corners to 0.1 ft turns a wall by, and nothing more.
+#: Each end moves at most 0.05 ft on each axis, so the two ends at most 0.14 ft
+#: apart across an 80 ft wall: 0.10 degrees. It was 2.0, a guess, and stood
+#: doors 46.7 degrees off a street the code asks for 45 of (1S2E21CD  -00100,
+#: FOLLOWUPS 504; rulings.yaml ``2026-12-24-doors-within-the-printed-angle``).
+DOOR_DRAWN_SLACK_DEG = 0.15
+#: The same where the code prints no angle and the doors are held parallel to
+#: the street (a limit of zero): the lot's measured front bearing is a mean of
+#: its pieces, which the line itself may turn a little from. A judgement; no
+#: printed figure is passed by it.
+DOOR_PARALLEL_SLACK_DEG = 2.0
+
+
+def _door_turn(tol_deg: float) -> float:
+    """The most a drawn door wall may turn off the street line it faces,
+    where the code's angle is ``tol_deg``."""
+    return tol_deg + (DOOR_DRAWN_SLACK_DEG if tol_deg > 0.0 else DOOR_PARALLEL_SLACK_DEG)
 
 
 def _door_streets(edges: "LotEdges") -> tuple[Edge, ...]:
@@ -4877,14 +4893,14 @@ def _run_faced(
     straight out in front of the wall -- between the lines square to the
     wall at its two ends, on the side away from the building -- is in front
     of at least :data:`DOOR_LINE_MIN_FT` of it, its chord stands within
-    ``tol_deg`` (and :data:`DOOR_DRAWN_SLACK_DEG`) of the wall, and it lies
+    ``tol_deg`` (:func:`_door_turn`) of the wall, and it lies
     no further from the wall than ``reach_ft``. A piece of the bend beside
     the building's end, or a sliver of it, is no street the doors face
     (FOLLOWUPS 261 (b); coordinator call 2026-12-12)."""
     from shapely.geometry import LineString
 
     seen = door_far.stretch_ahead(
-        wall, centre, run, tol_deg + DOOR_DRAWN_SLACK_DEG, DOOR_LINE_MIN_FT, _BAND_FT
+        wall, centre, run, _door_turn(tol_deg), DOOR_LINE_MIN_FT, _BAND_FT
     )
     return seen is not None and LineString([tuple(p[:2]) for p in wall]).distance(seen) <= reach_ft
 
@@ -5005,7 +5021,7 @@ def _doors_face_a_street(
     the doors -- toward the street ``lines``: at least
     :data:`DOOR_LINE_MIN_FT` of the wall with them straight out in front
     (:func:`flats.geom.door_far.ahead_ft`), counting each line within
-    ``tol_deg`` (and :data:`DOOR_DRAWN_SLACK_DEG`) of the wall's direction
+    ``tol_deg`` (:func:`_door_turn`) of the wall's direction
     and no more than ``reach_ft`` further from it than the building's
     nearest point is from any street line, with the pieces it runs
     on into (:func:`flats.geom.door_far.joined`). A line the wall is only
@@ -5037,7 +5053,7 @@ def _doors_face_a_street(
     centre = (building.centroid.x, building.centroid.y)
     for a, b in walls:
         wall = LineString((a, b))
-        turn = tol_deg + DOOR_DRAWN_SLACK_DEG
+        turn = _door_turn(tol_deg)
         near = door_far.joined((a, b), lines, turn, nearest + reach_ft)
         if door_far.ahead_ft((a, b), centre, near, turn, _BAND_FT) >= DOOR_LINE_MIN_FT:
             return True
@@ -9438,6 +9454,20 @@ def way_in_drawn(s: Screened, lot: QuadfitLot, reads: Callable[[Screened], Scree
     Colours nothing: :func:`drive_street_checked` holds a plan that shows none.
     ``reads``: the later checks that read where the drive stands. Of the places
     a car can use the court from, one they pass is taken first."""
+    out = _way_in_drawn(s, lot, reads)
+    if reads is None:
+        return out
+    # And one that comes in at a slant where the code prints the angle, square
+    # (FOLLOWUPS 505).
+    return drive_angles.drawn_square(
+        out, lot,
+        lambda at: _drive_ground_kept(at, lot, {**at.drawing, side_drive.KEY: _route_held(at.drawing)})
+        and _shown_green(reads(at)),
+    )
+
+
+def _way_in_drawn(s: Screened, lot: QuadfitLot, reads: Callable[[Screened], Screened] | None) -> Screened:
+    """:func:`way_in_drawn` before its drive's angle to the street is asked."""
     plan = s.drawing
     if not plan or not plan.get("fits") or not _shown_green(s):
         return s
@@ -9490,7 +9520,9 @@ def _mouth_open(s: Screened, lot: QuadfitLot) -> bool:
     route = _route_held(plan)
     if route and plan.get("lane") and not plan[STRIP_ROUTE_KEY].get(OFF_COURT):
         return True
-    if not side_drive.mouth_open(s, plan, route):
+    # One drawn square stands only where the car was driven over it itself.
+    square = bool(route) and drive_bends.SQUARE in plan[STRIP_ROUTE_KEY]
+    if not square and not side_drive.mouth_open(s, plan, route):
         return False
     drive = route or (None if plan.get("lane") else plan.get(side_drive.KEY))
     return not drive or not side_drive.mouth_asked(s) or _drive_ground_kept(s, lot, {**plan, side_drive.KEY: drive})
@@ -9511,6 +9543,18 @@ def _drive_ground_kept(s: Screened, lot: QuadfitLot, drawn: dict[str, Any]) -> b
     left = getattr(_kept_ground(dataclasses.replace(s, drawing=drawn), lot), "outdoor_square_drawn_ft", None)
     passed = s.facts.outdoor_square_drawn_ft
     return left is None or left >= min(float(side), math.inf if passed is None else passed)
+
+
+def _drive_shown_kept(s: Screened, lot: QuadfitLot, reads: Callable[[Screened], Screened]) -> bool:
+    """Whether ``s``, its plan shown with a drive it was passed without, keeps
+    its ground with it (:func:`_drive_ground_kept`), clear of the ground the lot
+    may not use, lets a car use every stall from there (:func:`_mouth_open`),
+    and keeps its colour on every reading of where a drive stands."""
+    drive = _ring_poly(_route_held(s.drawing))
+    if any(g is not None and drive.intersection(g).area > side_drive.GRAZE_SQFT for g in (lot.carve, lot.steep)):
+        return False
+    drawn = {**s.drawing, side_drive.KEY: _route_held(s.drawing)}
+    return _mouth_open(s, lot) and _drive_ground_kept(s, lot, drawn) and _shown_green(stream_checked(reads(s), lot))
 
 
 def _drive_strip_kept(s: Screened, lot: QuadfitLot, ring: Any) -> bool:
@@ -11941,6 +11985,13 @@ def _finished(
         fronting=lambda way: only_orientation(way) if isinstance(way, Orientation) else _front_taken(way),
         search=all_holds.SEARCH,
     )
+    # And a GREEN whose drive bends over the lot, or meets the street at a
+    # slant where the code prints the angle: the same for a spot with a straight,
+    # square one (FOLLOWUPS 378, 505); one left bent has a car driven over it below.
+    got = drive_elsewhere.replaced(
+        lot, got, by=dataclasses.replace(by, routed=drive_angles.needs_square(drive_bends.needs_bend(drive_needs_route))),
+        run=again, fronts=lambda s: _fronts_on_offer(lot, s), fronting=_front_taken, search=drive_angles.SEARCH,
+    )
     got = [form_carried(a, b) for a, b in zip(first, got, strict=True)]
     settled = [front_max_held(planner_tie_noted(lot, s)) for s in got]
 
@@ -11981,7 +12032,11 @@ def _finished(
         run_stated=stated, side_yard_held=_side_yard_held,
     ))
     # Last, on the plan the row shows: every step above may stand it elsewhere
-    # (FOLLOWUPS 349). A step added later goes above this line.
+    # (FOLLOWUPS 349, 378, 505). A step added later goes above this line.
+    if getattr(lot, "drive_try", None) is None:
+        reads = _drive_place_reads(lot, roads, policy=policy, relief=relief)
+        final = [drive_angles.shown(s, lot, lambda at: _drive_shown_kept(at, lot, reads)) for s in final]
+        final = [drive_angles.checked(drive_bends.checked(s, lot), lot) for s in final]
     return [stream_checked(court_mouth_checked(s, lot), lot) for s in final]
 
 
