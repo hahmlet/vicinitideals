@@ -1865,11 +1865,11 @@ datasets:
     fields: [permanent_identifier, fcode, totdasqkm]
     where: "ftype = 460 AND fcode IN (46003, 46007) AND totdasqkm < 0.2023"
     bbox_4326: [-122.685, 45.335, -122.365, 45.565]
-    fetch_srid: 2269
     serves: [or/clackamas/milwaukie, or/multnomah/troutdale, or/multnomah/wood-village]
     notes: >-
-      Asked for in EPSG:2269 (FOLLOWUPS 398): asked for in EPSG:2913 the USGS
-      server moves it up to 4.2 ft, off Metro's copy of the same streams.
+      Asked for in the working grid, unlike the USGS nhd layers (FOLLOWUPS 398):
+      this service's lines meet Metro's copy of the same streams only that way,
+      and asked for in EPSG:2269 they land 4.2 ft south-east of it.
       lakes-drainage. Intermittent (46003) and ephemeral (46007) StreamRiver
       lines only; perennial (46006), unclassified (46000), artificial paths
       and connectors are never named, so they stay flagged. A line NHD holds
@@ -2267,11 +2267,11 @@ datasets:
     url: https://hydro.nationalmap.gov/arcgis/rest/services/NHDPlus_HR/MapServer/3
     fields: [ftype, fcode, gnis_name]
     bbox_4326: [-123.05, 45.30, -122.70, 45.62]
-    fetch_srid: 2269
     serves: [or/washington/_unincorporated]
     notes: >-
-      Asked for in EPSG:2269 (FOLLOWUPS 398): asked for in EPSG:2913 the USGS
-      server moves it up to 4.2 ft, off Metro's copy of the same streams.
+      Asked for in the working grid, unlike the USGS nhd layers (FOLLOWUPS 398):
+      this service's lines meet Metro's copy of the same streams only that way,
+      and asked for in EPSG:2269 they land 4.2 ft south-east of it.
 
   overlay_tualatin_nrpo:
     kind: arcgis
