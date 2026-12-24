@@ -5467,6 +5467,22 @@ types:
     approved_by: null
     approved_on: null
     raised_from: [OWNER_NOT_PRIVATE]
+  # FOLLOWUPS 503: raised by flats.ingest.reader_holds at assign, on a lot that is not RED.
+  READER-HOLD:
+    description: "A person read the plan before release and found a fault the screen missed, or a question it could not settle; the flag's own words say which"
+    kind: categorical
+    risk: possible
+    severity: 8
+    absorbs: null
+    resolution: per_lot_review
+    scope: per_lot
+    key: [lot]
+    path: "The item named in the flag fixes the fault or answers the question, and the lot comes off the list (flats/config/reader_holds.yaml)"
+    priority: later
+    status: pending
+    approved_by: null
+    approved_on: null
+    raised_from: [READER_HOLD]
   LOT-NOT-MEASURED:
     description: "The lot passed every gate but the measuring pipeline dropped it before a fit"
     kind: categorical
