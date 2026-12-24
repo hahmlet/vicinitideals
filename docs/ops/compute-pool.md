@@ -187,6 +187,19 @@ copy is removed or changed while it runs. OLD's answers are kept, so later steps
   as the kept roads are filed under those two files only.
 - What the panel does not show: `python -m flats.ingest.panel missing --answers DIR --all FULL_DIR`.
 
+## The kept maps (FOLLOWUPS 509)
+
+A run reads the same whole-county maps however short its list. `flats/kept.py` keeps what
+those readers make in `<--cache>/maps` (145 MB a set, 3 GB at most, longest unused out first),
+and each helper keeps its own at the same path. Rule 1 stands: these are maps, never answers.
+
+- A kept map is used only where the CONTENT of every file it was read from, the code that reads
+  it (with everything that code imports), the packages and the arguments are all unchanged.
+  Dates and paths do not count, so the folder may be copied between machines.
+- Any doubt reads the maps afresh. Deleting the folder is always safe; the next run fills it.
+- `FLATS_KEPT_MAPS=<folder>` names another folder; `--no-cache` keeps none; `FLATS_TRACE=1` turns it off.
+- A reader that opens a new file must state it where it calls `kept.keep`; `test_kept.py` fails if it does not.
+
 ## Traps
 
 - **The answer cache keys on the package list.** Ray and the seven packages it brings

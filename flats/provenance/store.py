@@ -565,15 +565,38 @@ class ProvenanceStore:
         citing it can no longer be trusted, but the causes need different fixes.
         """
         bad: list[str] = []
+        #: Whether each book section files were cut from loads: asked once a
+        #: book, not read whole again for every section of it.
+        books: dict[str, bool] = {}
         for path in sorted(set(self.documents()) | self.proofs()):
             try:
-                doc = self.load(path)
+                text, recorded = self._text_and_hash(path, books)
             except ProvenanceError:
                 bad.append(path)
                 continue
-            if sha256(doc.text) != doc.sha256:
+            if sha256(text) != recorded:
                 bad.append(path)
         return bad
+
+    def _text_and_hash(self, path: str, books: dict[str, bool]) -> tuple[str, str]:
+        """A document's words and the hash on file for them, as :meth:`load`
+        reads both, refusing what it refuses."""
+        text_path = self.text_path(path)
+        part = None
+        if not self.meta_path(path).is_file() and text_path.is_file():
+            part = self.part_of(path)
+        if part is None:
+            doc = self.load(path)
+            return doc.text, doc.sha256
+        if part.proof not in books:
+            try:
+                self.load(part.proof)
+                books[part.proof] = True
+            except ProvenanceError:
+                books[part.proof] = False
+        if not books[part.proof]:
+            raise ProvenanceError(f"{path!r} was cut from {part.proof!r}, which does not load")
+        return text_path.read_text(encoding="utf-8"), part.sha256
 
 
 @dataclass(frozen=True, slots=True)

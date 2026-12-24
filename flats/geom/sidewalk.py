@@ -50,9 +50,9 @@ from dataclasses import dataclass
 from pathlib import Path
 from typing import TYPE_CHECKING, Any, Iterable, Sequence
 
-from flats.geom.corridor import STREET_CLASS, STREETS_KEY, SAMPLES, Lines, _dataset_path, _fronted
+from flats.geom.corridor import STREET_CLASS, SAMPLES, Lines, _fronted
 from flats.geom.edges import bearing_deg
-from flats.geom.street_class import RLIS_LOCAL, _type_of
+from flats.geom.street_class import RLIS_LOCAL, load_roads
 
 if TYPE_CHECKING:
     from flats.rules.resolver import ZoneResolution
@@ -111,25 +111,14 @@ def build(lines: Sequence[Any], names: Sequence[object], types: Sequence[int | N
 def load_streets(sources: Path, bounds: tuple[float, float, float, float]) -> Streets | None:
     """The snapshot's RLIS streets inside ``bounds`` (minx, miny, maxx, maxy,
     in the lots' feet), or None where the snapshot holds none."""
-    from shapely.geometry import box, shape
+    import numpy as np
+    import shapely
 
-    from flats.ingest.delta import iter_features
-
-    manifest_path = sources / "manifest.json"
-    manifest = json.loads(manifest_path.read_text(encoding="utf-8")) if manifest_path.is_file() else {}
-    path = _dataset_path(sources, manifest, STREETS_KEY)
-    if not path.is_file():
+    roads = load_roads(sources)
+    if roads is None:
         return None
-    area = box(*bounds)
-    lines, types = [], []
-    for f in iter_features(path):
-        if not f.get("geometry"):
-            continue
-        g = shape(f["geometry"])
-        if g.intersects(area):
-            lines.append(g)
-            types.append(_type_of(f.get("properties") or {}))
-    return build(lines, [""] * len(lines), types)
+    at = np.flatnonzero(shapely.intersects(roads.lines.array, shapely.box(*bounds))).tolist()
+    return build([roads.lines.lines[i] for i in at], [""] * len(at), [roads.types[i] for i in at])
 
 
 def _local_line(edge: Sequence[Any], streets: Streets) -> bool:

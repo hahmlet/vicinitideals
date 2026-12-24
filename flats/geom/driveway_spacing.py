@@ -181,6 +181,7 @@ from typing import Any, Mapping, Sequence
 import numpy as np
 import yaml
 
+from flats import kept
 from flats.geom import busy_fronts, own_line
 from flats.geom.corridor import FRONT_REACH_FT
 from flats.geom.corner_rank import Classed
@@ -2408,6 +2409,19 @@ def load_fabric(path: Path | None) -> Fabric | None:
     keeps the width the row holds)."""
     if path is None or not Path(path).is_file():
         return None
+    polys, tree = private_lots(Path(path))
+    return Fabric(tuple(polys), tree)
+
+
+def private_lots(path: Path) -> tuple[Any, Any]:
+    """The private lots of the taxlot fabric at ``path`` and their index, read
+    once for the readings of a run that ask (:func:`forget_lots`)."""
+    st = path.stat()
+    return _private_lots(str(path), st.st_size, st.st_mtime_ns)
+
+
+@functools.lru_cache(maxsize=1)
+def _private_lots(path: str, size: int, mtime_ns: int) -> tuple[Any, Any]:
     import pandas as pd
     import shapely
 
@@ -2415,7 +2429,13 @@ def load_fabric(path: Path | None) -> Fabric | None:
 
     frame = pd.read_parquet(path, columns=["TLID", "wkb"])
     private = ~frame["TLID"].astype(str).str.contains(NOT_A_TAXLOT_RE.pattern, regex=True).to_numpy()
-    return Fabric.build(shapely.from_wkb(frame.loc[private, "wkb"].to_numpy()))
+    polys = shapely.from_wkb(frame.loc[private, "wkb"].to_numpy())
+    return polys, shapely.STRtree(polys)
+
+
+def forget_lots() -> None:
+    """Let go of the fabric :func:`private_lots` holds."""
+    _private_lots.cache_clear()
 
 
 def fabric_half_width(
@@ -3674,12 +3694,23 @@ def load_street_ends(path: Path | None, network: StreetNetwork | None) -> Street
     end)."""
     if path is None or network is None or not Path(path).is_file():
         return None
-    import pandas as pd
     import pyarrow.parquet as pq
-    import shapely
 
     if not {"type", "alley", "wkb"} <= set(pq.read_schema(path).names):
         return None
+    return kept.keep(
+        "street_ends_met",
+        lambda: _read_street_ends(Path(path), network),
+        module=__name__,
+        files={"streets": Path(path)},
+        args=kept.content_of(network.array, network.names) if kept.where() else None,
+    )
+
+
+def _read_street_ends(path: Path, network: StreetNetwork) -> StreetEnds | None:
+    import pandas as pd
+    import shapely
+
     frame = pd.read_parquet(path, columns=["type", "alley", "wkb"])
     geoms = shapely.from_wkb(frame["wkb"].to_numpy())
     types = pd.to_numeric(frame["type"], errors="coerce").tolist()

@@ -47,7 +47,8 @@ from collections import Counter
 from pathlib import Path
 from typing import Any, Iterable, Sequence
 
-from flats.geom.street_end import NOT_PUBLIC, REACH_FT
+from flats import kept
+from flats.geom.street_end import NOT_PUBLIC, REACH_FT, centrelines
 
 #: Half the width of the band the street is carried on in, in feet: a local
 #: street right-of-way of 50-60 ft, widened so a lot whose end line is offset
@@ -152,7 +153,6 @@ def stub_end_column(frame: Any, streets: Path) -> list[str | None]:
     """``stub_ends_json`` for every row of a bridge frame holding ``lot_wkb``,
     from s1's centrelines (:func:`rays_near`). None everywhere for a file
     without RLIS TYPE, as :func:`flats.geom.street_end.street_end_column`."""
-    import pandas as pd
     import pyarrow.parquet as pq
     import shapely
 
@@ -160,11 +160,8 @@ def stub_end_column(frame: Any, streets: Path) -> list[str | None]:
         return [None] * len(frame)
     if not {"type", "alley", "wkb"} <= set(pq.read_schema(streets).names):
         return [None] * len(frame)
-    roads = pd.read_parquet(streets, columns=["type", "alley", "wkb"])
-    rays = stub_end_rays(
-        shapely.from_wkb(roads["wkb"].to_numpy()),
-        pd.to_numeric(roads["type"], errors="coerce").tolist(),
-        roads["alley"].fillna(False).astype(bool).tolist(),
+    rays = kept.keep(
+        "stub_ends", lambda: stub_end_rays(*centrelines(streets)), module=__name__, files={"streets": streets}
     )
     lots = [shapely.from_wkb(w) if isinstance(w, (bytes, bytearray)) else None for w in frame["lot_wkb"]]
     return rays_near(lots, rays)

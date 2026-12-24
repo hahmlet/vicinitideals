@@ -1112,14 +1112,35 @@ def row_digest(row: Mapping[str, Any]) -> str:
 
 def _package_digest(root: Path) -> str:
     """Every file under the ``flats`` package but its tests, by path and content."""
+    from concurrent.futures import ThreadPoolExecutor
+
+    files = _package_files(root)
     h = hashlib.sha256()
-    for path in sorted(p for p in root.rglob("*") if p.is_file()):
-        rel = path.relative_to(root)
-        if rel.parts[0] == "tests" or "__pycache__" in rel.parts or path.suffix == ".pyc":
-            continue
-        h.update(rel.as_posix().encode("utf-8") + b"\0")
-        h.update(hashlib.sha256(path.read_bytes()).digest())
+    # 25,000 files, most of them small: the waiting is on the disk.
+    with ThreadPoolExecutor(8) as pool:
+        each = pool.map(lambda f: hashlib.sha256(Path(f[1]).read_bytes()).digest(), files, chunksize=64)
+        for (rel, _), content in zip(files, each, strict=True):
+            h.update(rel.encode("utf-8") + b"\0")
+            h.update(content)
     return h.hexdigest()
+
+
+def _package_files(root: Path) -> list[tuple[str, str]]:
+    """Every file under the package but its tests and compiled files, in the
+    order paths sort: its path from ``root``, with ``/``, and where it is."""
+    out: list[tuple[str, str]] = []
+    todo = [("", os.fspath(root))]
+    while todo:
+        above, folder = todo.pop()
+        with os.scandir(folder) as held:
+            for entry in held:
+                rel = above + entry.name
+                if entry.is_dir(follow_symlinks=False):
+                    if rel != "tests" and entry.name != "__pycache__":
+                        todo.append((rel + "/", entry.path))
+                elif entry.is_file() and not entry.name.endswith(".pyc") and rel != "tests":
+                    out.append((rel, entry.path))
+    return sorted(out, key=lambda f: os.path.normcase(f[0]).replace("\\", "/").split("/"))
 
 
 def _input_digest(path: Path | None) -> str | None:
@@ -1213,12 +1234,9 @@ def _package_stamp(root: Path) -> str:
     files, by name, size and modification time: what :func:`_package_digest`
     hashes, read in seconds, not a minute."""
     h = hashlib.sha256()
-    for path in sorted(p for p in Path(root).rglob("*") if p.is_file()):
-        rel = path.relative_to(root)
-        if rel.parts[0] == "tests" or "__pycache__" in rel.parts or path.suffix == ".pyc":
-            continue
-        st = path.stat()
-        h.update(f"{rel.as_posix()}\0{st.st_size}\0{st.st_mtime_ns}\n".encode("utf-8"))
+    for rel, path in _package_files(Path(root)):
+        st = os.stat(path)
+        h.update(f"{rel}\0{st.st_size}\0{st.st_mtime_ns}\n".encode("utf-8"))
     return h.hexdigest()
 
 
