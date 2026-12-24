@@ -11846,23 +11846,28 @@
   question: >-
     A lot measures a hair under the least width, depth or street frontage the
     code asks, on the county map: 89.98 ft where 90 is asked (Gresham
-    1N3E31BC  -04900). Is it RED?
+    1N3E31BC  -04900). Or a hair under the least area. Is it RED?
   ruling: >-
     COORDINATOR CALL 2026-12-23, not a Steph ruling; Steph may overrule. No:
     YELLOW, "have it surveyed", where the miss is an inch or less, by analogy
     to 2026-12-14-steps-inch-not-a-failure ("no, missing by about an inch is
     not a failure", said of outside steps). The map cannot show an inch, so
     the lot has not been shown to miss; it has not been shown to pass either,
-    so it is never GREEN on this. More than an inch short stays RED, and so
-    does a lot that misses anything else.
+    so it is never GREEN on this. The same holds of the lot's area, short by
+    no more than one inch times the lot's longest side. This extends Steph's
+    ruling from outside steps to the lot's own measures. Past that the lot
+    stays RED, and so does a lot that misses anything else.
   effect: >-
     One inch (1/12 ft) on min_lot_width_ft, min_average_lot_width_ft,
     min_lot_depth_ft and min_frontage_ft, all lengths between the lot's own
     lines on the same county map. Reason LOT_SHORT_BY_AN_INCH, flag
     LOT-SHORT-BY-AN-INCH. Frontage is measured to a tenth of a foot, so 0.1 ft
-    short stays RED. Lot area is left as it was, RED on any miss: an inch is
-    not an area, and no equivalent has been ruled. A lot of record's relief is
-    asked first and lets a short lot off whole, as before.
+    short stays RED. On min_lot_sqft the line is 1/12 ft times the longest of
+    the lot's width, its depth and each street line alone (about 8 sq ft on a
+    100 ft lot): West Linn 31E03AA03009, 9,999.94 of 10,000 sq ft, is a
+    question; Oregon City 32E06CD00113, 23 sq ft short, is RED. A lot with no
+    side measured has no allowance. A lot of record's relief is asked first
+    and lets a short lot off whole, as before.
   source: coordinator call 2026-12-23 (lane width-short-by-an-inch-384, FOLLOWUPS 384)
   encoded_in:
     - flats/score/lot_inch.py

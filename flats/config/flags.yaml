@@ -1457,7 +1457,7 @@ types:
     approved_on: null
     raised_from: [TOLERATED]
   LOT-SHORT-BY-AN-INCH:
-    description: "Have it surveyed: on the county map the lot is an inch or less short of a minimum width, depth or street frontage (FOLLOWUPS 384)"
+    description: "Have it surveyed: on the county map the lot is an inch or less short of a minimum width, depth or street frontage, or short of its minimum area by no more than an inch along its longest side (FOLLOWUPS 384)"
     kind: parametric
     risk: possible
     severity: 4

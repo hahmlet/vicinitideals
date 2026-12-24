@@ -82,9 +82,46 @@ def test_a_real_miss_beside_it_keeps_the_lot_red() -> None:
     assert {b.check for b in s.binds} == {"min_lot_area_sqft"}
 
 
-def test_area_has_no_allowance() -> None:
-    s = screened(facts(lot_sqft=4999.5), rules(min_lot_sqft=5000))
-    assert s.colour is Colour.red
+#: Two lots as the county map measures them: West Linn 31E03AA03009 and
+#: Oregon City 32E06CD00113, each asked for 10,000 sq ft.
+HAIR = dict(lot_sqft=9999.941, lot_width_ft=64.0, lot_depth_ft=156.25, frontage_ft=64.0)
+SHORT_23 = dict(lot_sqft=9977.047, lot_width_ft=107.0, lot_depth_ft=93.56, frontage_ft=107.0)
+
+
+def test_an_area_short_by_a_hair_is_yellow_and_asks_for_a_survey() -> None:
+    s = screened(facts(**HAIR), rules(min_lot_sqft=10_000))
+    assert s.colour is Colour.yellow and not s.binds and s.triage.value != "green"
+    assert lot_inch.REASON in s.reasons
+    (f,) = [f for f in s.flags if f.code == lot_inch.FLAG]
+    assert f.bounds == pytest.approx((9999.941, 10_000.0)) and f.key.endswith("min_lot_area_sqft")
+
+
+def test_an_area_23_sq_ft_short_is_red() -> None:
+    s = screened(facts(**SHORT_23), rules(min_lot_sqft=10_000))
+    assert s.colour is Colour.red and {b.check for b in s.binds} == {"min_lot_area_sqft"}
+    assert lot_inch.FLAG not in codes(s)
+
+
+def test_the_area_line_is_an_inch_along_the_longest_side() -> None:
+    # 120 ft the longest side: 10 sq ft, and not a tenth more.
+    lot = dict(lot_width_ft=80.0, lot_depth_ft=120.0)
+    for short, want in ((9.9, Colour.yellow), (10.1, Colour.red)):
+        s = screened(facts(lot_sqft=9600.0 - short, **lot), rules(min_lot_sqft=9600))
+        assert s.colour is want, short
+
+
+def test_a_corners_street_lines_are_not_added_up_and_no_side_is_no_allowance() -> None:
+    corner = facts(lot_width_ft=60.0, lot_depth_ft=None, street_lines_ft=(90.0, 100.0), frontage_ft=190.0)
+    assert lot_inch.longest_side_ft(corner) == 100.0
+    bare = facts(lot_width_ft=None, lot_depth_ft=None, street_lines_ft=())
+    assert lot_inch.allowance("min_lot_area_sqft", bare) == 0.0
+
+
+def test_the_road_strip_is_taken_off_before_the_area_is_asked() -> None:
+    lot = dict(lot_width_ft=100.0, lot_depth_ft=100.0, lot_sqft=10_500.0)
+    for strip, want in ((505.0, Colour.yellow), (530.0, Colour.red)):
+        s = screened(facts(dedicated_sqft=strip, **lot), rules(min_lot_sqft=10_000))
+        assert s.colour is want, strip
 
 
 def test_a_lot_of_record_is_still_let_off_whole() -> None:
@@ -96,8 +133,8 @@ def test_a_lot_of_record_is_still_let_off_whole() -> None:
 
 def test_a_home_lot_is_a_design_fact_not_a_measurement() -> None:
     """A townhouse lot is one home wide by design: short is short."""
-    assert lot_inch.allowance(HOME_LOT_WIDTH) is None
-    assert lot_inch.allowance("fit_ft") is None
+    assert lot_inch.allowance(HOME_LOT_WIDTH, facts()) is None
+    assert lot_inch.allowance("fit_ft", facts()) is None
 
 
 def test_the_flag_holds_the_lot_out_of_green_and_is_said_plainly() -> None:

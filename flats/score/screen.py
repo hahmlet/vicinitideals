@@ -3112,7 +3112,7 @@ def _checks(
             out.append(result)
             return
         check(
-            name, observed, threshold, is_maximum=name in _LOT_MAXIMA, tolerance=lot_inch.allowance(name)
+            name, observed, threshold, is_maximum=name in _LOT_MAXIMA, tolerance=lot_inch.allowance(name, lot)
         )
 
     def lifted(name: str) -> bool:
@@ -3147,7 +3147,13 @@ def _checks(
         and lot.kept_sqft < min_lot
     )
     if lot_answered and stripped_short:
-        check("min_lot_area_sqft", lot.kept_sqft, min_lot, is_maximum=False)
+        check(
+            "min_lot_area_sqft",
+            lot.kept_sqft,
+            min_lot,
+            is_maximum=False,
+            tolerance=lot_inch.allowance("min_lot_area_sqft", lot),
+        )
     elif lot_answered:
         lot_check("min_lot_area_sqft", lot.lot_sqft if before else lot.kept_sqft, min_lot)
     else:
