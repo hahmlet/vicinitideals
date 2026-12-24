@@ -265,6 +265,13 @@ CLASS_BY_FIELD = "row_to_centerline_class_by"
 #: (:meth:`Rule.floor_for`); a line it reads off keeps the city's own rows.
 COUNTY_FACILITY_FIELD = "row_to_centerline_county_facility_width_ft"
 
+#: The most the code adds to a street's class row where a route map of
+#: :data:`WIDENED_BY` draws it, whole width, both sides together (Milwaukie
+#: PWS 5.0030 items 2 and 3; rulings.yaml 2026-12-23-milwaukie-bicycle-street-
+#: width). Half of it goes on top of the line's rows. Where the field is not
+#: held such a line keeps :data:`EVERY_STREET_WIDTH_FIELD`.
+WIDENED_FIELD = "row_to_centerline_every_street_widened_ft"
+
 #: ``row_to_centerline_class_by`` -> the route map (:data:`ROUTE_MAPS`)
 #: drawing only the county's streets: Milwaukie's TSP roadway lines marked
 #: JURISDIC COUNTY (FOLLOWUPS 229 leftover, 2026-12-05).
@@ -301,7 +308,7 @@ ARTERIAL_ROW_FIELD = "arterial_setback_from_row_ft"
 FIELDS: tuple[str, ...] = (
     *CLASS_FIELDS.values(), NAMED_FIELD, OTHER_FIELD, CLASS_BY_FIELD, WIDTH_FIELD, DESIGNATION_FIELD,
     EVERY_STREET_WIDTH_FIELD, EVERY_STREET_BY_CLASS_FIELD, ARTERIAL_CENTRE_FIELD, ARTERIAL_ROW_FIELD,
-    COUNTY_FACILITY_FIELD,
+    COUNTY_FACILITY_FIELD, WIDENED_FIELD,
 )
 
 #: ``row_to_centerline_class_by`` -> each zone the city maps, spelled as its
@@ -465,11 +472,12 @@ SOME_POINT_MAPS: frozenset[str] = frozenset({"street_route_milwaukie_county"})
 
 #: ``row_to_centerline_class_by`` -> route maps no row prints a width for
 #: but on which the code widens the street past its class row, so a line on
-#: one (or unread on it) keeps :data:`EVERY_STREET_WIDTH_FIELD`. Milwaukie
-#: PWS 5.0030 item 3 (pws.5-transportation.txt#L140-L141): "Where shared
-#: lanes or bicycle boulevards are planned, up to an additional 6 ft of
-#: travel lane width will be provided" -- the bicycle map; no full width is
-#: printed for it.
+#: one takes its row plus :data:`WIDENED_FIELD`, and a line unread on it the
+#: wider of that and :data:`EVERY_STREET_WIDTH_FIELD`. Milwaukie PWS 5.0030
+#: item 3 (pws.5-transportation.txt#L140-L141): "Where shared lanes or
+#: bicycle boulevards are planned, up to an additional 6 ft of travel lane
+#: width will be provided" -- the bicycle map. Until FOLLOWUPS 381 such a
+#: line kept 89 ft whatever its class.
 WIDENED_BY: dict[str, tuple[str, ...]] = {"milwaukie": ("street_route_milwaukie_bike",)}
 
 #: ``row_to_centerline_class_by`` -> the zones whose streets the class rows
@@ -857,17 +865,28 @@ def ranges_for(layer_id: str | None) -> tuple[Range, ...]:
     return ()
 
 
-#: True while :func:`narrowed` is open: :func:`rule_of` then hands a READ
-#: class the bottom of its printed range.
-_NARROW: ContextVar[bool] = ContextVar("dedication_narrow", default=False)
+#: How narrow :func:`narrowed` reads: every range at its printed bottom, or
+#: that with a line the code widens past its row (:data:`WIDENED_BY`) at the
+#: row's own printed top, a width in between.
+BOTTOM = "bottom"
+ROW_TOP = "row_top"
+READINGS: tuple[str, ...] = (BOTTOM, ROW_TOP)
+
+#: The reading of :data:`READINGS` while :func:`narrowed` is open, else "":
+#: :func:`rule_of` then hands a READ class the bottom of its printed range.
+_NARROW: ContextVar[str] = ContextVar("dedication_narrow", default="")
 
 
 @contextmanager
-def narrowed() -> Iterator[None]:
+def narrowed(reading: str = BOTTOM) -> Iterator[None]:
     """Every :func:`rule_of` inside reads each printed range at its bottom
     for a line whose class is read (:class:`Rule` ``narrow``,
-    ``narrow_rows``); an unread line keeps the deepest the zone states."""
-    token = _NARROW.set(True)
+    ``narrow_rows``); an unread line keeps the deepest the zone states. A
+    line on a map that widens it takes no widening (the code adds "up to"
+    so much), and with ``reading`` :data:`ROW_TOP` its rows' tops."""
+    if reading not in READINGS:
+        raise ValueError(f"narrowed reads {READINGS}, not {reading!r}")
+    token = _NARROW.set(reading)
     try:
         yield
     finally:
@@ -1718,6 +1737,11 @@ class Rule:
     #: half of its printed bottom (read for a line the county map reads on).
     county: float | None = None
     county_low: float | None = None
+    #: Half of :data:`WIDENED_FIELD`: what a line a :data:`WIDENED_BY` map
+    #: draws adds to its rows. ``reading`` is the :func:`narrowed` reading
+    #: open when the rule was read ("" for none): it adds nothing there.
+    widened: float | None = None
+    reading: str = ""
 
     def yard_floor(self, classes: Mapping[str, str | None], from_centre: float) -> float:
         """The least yard one street line takes behind its new lot line for
@@ -1747,11 +1771,14 @@ class Rule:
         (:attr:`floor_rows`). Then a line takes its class row -- the class
         read off the ``row_to_centerline_class_by`` map -- widened to each
         route row it lies on, and keeps the widest where its class is
-        unread or has no row, where it is on (or unread on) a route map that
-        widens the street with no row (:data:`WIDENED_BY`), where a route
-        map with a row is unread or not measured, and where the lot's
+        unread or has no row, where a route map with a row is unread or not
+        measured, and where the lot's
         ``zone`` or a zone ``across`` the street is one the rows do not
         reach (:data:`FULL_WIDTH_ZONES`) or the zones across are unread.
+        A line on a route map that widens the street with no row
+        (:data:`WIDENED_BY`) adds :attr:`widened` to what it takes, off the
+        zones the rows do not reach; a line unread on that map, or with its
+        zones across unread, takes the wider of that and the widest.
         A line on a county street (:data:`COUNTY_FACILITY_MAPS`), or unread
         on that map, reaches :attr:`county` at the least."""
         got = self._city_floor(classes, zone, across)
@@ -1776,25 +1803,43 @@ class Rule:
         widest = self.floor if self.floor is not None else max(self.floor_rows.values())
         by = self.class_by or ""
         full = FULL_WIDTH_ZONES.get(by, frozenset())
-        if full and (zone in full or not across or any(z in full for z in across)):
+        if zone in full or any(z in full for z in across or ()):
             return widest
+        on = [classes.get(key) for key in WIDENED_BY.get(by, ())]
+        drawn = ON_ROUTE in on
+        lows = {} if drawn and self.reading == ROW_TOP else self.narrow_rows
+        got = self._row_floor(classes, widest, lows)
+        if any(v != "" for v in on):
+            if self.widened is None:
+                return widest
+            if not self.reading:
+                got += self.widened
+        unread = None in on or (full and not across)
+        return max(got, widest) if unread else got
+
+    def _row_floor(
+        self,
+        classes: Mapping[str, str | None],
+        widest: float,
+        narrow_rows: Mapping[tuple[str, str], float],
+    ) -> float:
+        """The class and route rows' own answer (:meth:`floor_for`), before
+        any widening, read at ``narrow_rows`` where one is held."""
+        by = self.class_by or ""
         base = CLASS_BY_MAP.get(by, "")
         read = (base, classes.get(base) or "")
         got = self.floor_rows.get(read)
         if got is None:
             return widest
-        got = self.narrow_rows.get(read, got)
+        got = narrow_rows.get(read, got)
         for (key, value), ft in self.floor_rows.items():
             if key == base:
                 continue
             on = classes.get(key)
             if on == value:
-                got = max(got, self.narrow_rows.get((key, value), ft))
+                got = max(got, narrow_rows.get((key, value), ft))
             elif on is None:
                 got = max(got, ft)
-        for key in WIDENED_BY.get(by, ()):
-            if classes.get(key) != "":
-                return widest
         return got
 
     def deepest(self) -> float:
@@ -1913,7 +1958,8 @@ class Rule:
 def rule_of(rules: "ZoneResolution") -> Rule | None:
     """The zone's :class:`Rule`, or None where it states no distance."""
     classes = {c: n for c, f in CLASS_FIELDS.items() if (n := _number(rules.get(f))) is not None}
-    held = ranges_for(rules.jurisdiction) if _NARROW.get() else ()
+    reading = _NARROW.get()
+    held = ranges_for(rules.jurisdiction) if reading else ()
     narrow = {
         c: low for c, f in CLASS_FIELDS.items()
         if c in classes and (low := _low_of(held, f, rules.get(f))) is not None
@@ -1967,6 +2013,7 @@ def rule_of(rules: "ZoneResolution") -> Rule | None:
     behind = _number(rules.get(ARTERIAL_ROW_FIELD))
     county_width = _number(rules.get(COUNTY_FACILITY_FIELD))
     county = county_width / 2.0 if county_width is not None else None
+    widened = _number(rules.get(WIDENED_FIELD))
     county_low = _low_of(held, COUNTY_FACILITY_FIELD, county_width) if county_width is not None else None
     if not classes and not named and other is None and floor is None and not floor_rows and county is None:
         return None
@@ -1989,6 +2036,8 @@ def rule_of(rules: "ZoneResolution") -> Rule | None:
         narrow_rows=narrow_rows,
         county=county,
         county_low=None if county_low is None else county_low / 2.0,
+        widened=None if widened is None else widened / 2.0,
+        reading=reading,
     )
 
 
@@ -2067,6 +2116,7 @@ def strip_sqft(edges: Iterable[Any], lot_geom: Any) -> float:
 
 
 __all__ = [
+    "BOTTOM",
     "BUCKETS",
     "CLASS_BY_FIELD",
     "COUNTY_FACILITY_FIELD",
@@ -2086,13 +2136,16 @@ __all__ = [
     "FULL_WIDTH_ZONES",
     "ON_ROUTE",
     "PRIVATE_TYPES",
+    "READINGS",
     "READS",
     "ROUTE_MAPS",
+    "ROW_TOP",
     "SOME_POINT_MAPS",
     "STREETS_FROM",
     "STRETCH_MARGIN_FT",
     "STRETCH_REACH_FT",
     "WIDENED_BY",
+    "WIDENED_FIELD",
     "WIDTH_FIELD",
     "WIDTH_ROWS",
     "Rule",
