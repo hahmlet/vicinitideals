@@ -11619,6 +11619,10 @@ def _finished(
     by = drive_elsewhere.DriveTry(
         missed=drive_spot_missed, ranks=street_line_ranks, doors=_doors_clear, routed=drive_needs_route,
         sight=lambda s, here: drive_sight_holds(s, here, roads),
+        near=lambda s, here, fitter, land, keep: _stood_nearby(
+            s, here, fitter, land, keep, rules=rules, policy=policy, relief=relief, step_deg=step_deg,
+            roads=roads, wide=True,
+        ),
     )
 
     def again(here: QuadfitLot, design: Design) -> Screened | None:

@@ -143,6 +143,11 @@ class DriveTry:
     #: drive's mouth on a lot, where that holds it YELLOW
     #: (:func:`flats.ingest.quadfit.drive_sight_holds`).
     sight: Callable[[Any, Any], bool] | None = None
+    #: The plan at the spot nearest the one drawn that a test takes, given the
+    #: plan, the lot, the fitter, the terrain and the test; one that still
+    #: passes everything, though a note comes with it
+    #: (:func:`flats.ingest.quadfit._stood_nearby`). None: not looked for.
+    near: Callable[[Any, Any, Any, Any, Callable[[Any, dict[str, Any]], bool]], Any | None] | None = None
     #: The drive charged as a lane off the named front (:func:`fronted`).
     front: bool = False
     #: The court opened straight on the quieter front (:func:`court_on_front`).
@@ -637,6 +642,13 @@ def spot_checked(
         other = mirrored(s, fitter)
         if other is not None:
             moved = stood(lambda at, drawn: clear_of_side(s, lot, drawn), other)
+    if moved is None and by.near is not None and by.sight is not None and by.sight(s, lot):
+        # A building in the clear-vision area is often only a foot or two into
+        # it. The listings above take no spot that raises a note the first did
+        # not (a hose route a foot past 150 ft, GREEN all the same), and look
+        # at a few spots nearest the street; the nearest one that still passes
+        # is taken here (FOLLOWUPS 373).
+        moved = by.near(s, lot, fitter, terrain, keeping(lambda at, drawn: True, s, lot))
     return s if moved is None else moved
 
 
