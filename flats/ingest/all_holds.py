@@ -62,9 +62,11 @@ from typing import Any
 
 from flats.geom import lot_line_buffer, others_way, plan_clearances
 from flats.geom.edges import EdgeClass
-from flats.ingest import court_spot, door_spot, drive_elsewhere, passing_plan, turned
+from flats.ingest import court_spot, door_spot, drive_elsewhere, passing_plan, side_drive, turned
 from flats.ingest import foundation_cap as fc
 from flats.score.flags import Colour
+from flats.score.paper import alley_fed, court_across, side_yard_court_overlap_ft
+from flats.score.screen import _fix
 
 #: The row facts' key.
 KEY = "all_holds"
@@ -286,16 +288,12 @@ def narrow_court(s: Any) -> Any | None:
     outer edge where one runs beside the building, or at either end where a
     street feeds it (:func:`flats.ingest.side_drive.side_fed`), its drive
     proven there as ever."""
-    from flats.ingest import quadfit as q
-    from flats.ingest import side_drive
-    from flats.score.paper import alley_fed, side_yard_court_overlap_ft
-
     fit, facts = s.fit, s.lot.facts
     if fit is None or fit.across_ft is None or fit.beside or fit.column or fit.court_across_ft is not None:
         return None
     if s.lot.edges is None or alley_fed(s.rules, facts.alley):
         return None
-    court = q.court_across(s.design, s.rules, facts.alley, corner=facts.corner, fix=q._fix(fit))
+    court = court_across(s.design, s.rules, facts.alley, corner=facts.corner, fix=_fix(fit))
     if not court.stalls or not (court.lane_ft > 0 or side_drive.side_fed(s)):
         return None
     if side_yard_court_overlap_ft(s.rules, court.width_ft, lane_ft=court.lane_ft, corner=facts.corner) > 0:
