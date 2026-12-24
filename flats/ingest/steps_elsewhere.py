@@ -81,6 +81,11 @@ CHECKS = frozenset({fc.CHECK, fc.STAIR_CHECK})
 #: the foundation on the ground); every other listed is passed over on
 #: :meth:`Ground.clears` alone.
 READ_MAX = 40
+#: Of the spots listed, how many are read before any other is looked at, half
+#: the flattest and half spread over the rest: where the steps fail at every
+#: one, they do at the rest too (the lane or the court lies as near the doors
+#: at each), and the listing is left there.
+SAMPLED = 16
 #: Spots screened at most in one listing, as :data:`flats.ingest.all_holds.
 #: VERIFY_MAX`.
 VERIFY_MAX = 12
@@ -491,6 +496,14 @@ def spot_checked(
         stood_elsewhere(s, free, on, terrain, noted, across=True, **how)
         return flattest(found.values())
 
+    def hopeless(spots: Sequence[tuple[Any, dict[str, Any]]]) -> bool:
+        """Whether the steps fail at each of a few of ``spots`` spread over
+        them (:data:`SAMPLED`)."""
+        half = SAMPLED // 2
+        rest = spots[half:]
+        some = [*spots[:half], *(rest[k * len(rest) // half] for k in range(half if rest else 0))]
+        return not any(unfailed(at, drawn) for at, drawn in some)
+
     def stood(spots: list[Any], tier: int) -> Any | None:
         on_lot, keep, take = tiers[tier]
         kept: list[tuple[Any, dict[str, Any]]] = []
@@ -516,11 +529,15 @@ def spot_checked(
         if moved is not None:
             return moved
     spots = listed(fitter, lambda at, drawn: True)
+    if hopeless(spots):
+        spots = []
     moved = stood(spots, 0)
     if moved is None:
         other = drive_elsewhere.mirrored(s, fitter)
         if other is not None:
             more = listed(other, lambda at, drawn: drive_elsewhere.clear_of_side(s, lot, drawn))
+            if hopeless(more):
+                more = []
             moved = stood(more, 0)
             spots = flattest([*spots, *more])
     for tier in (1, 2):
