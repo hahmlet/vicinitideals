@@ -7216,6 +7216,21 @@ zones:
     setback_front_ft:
       value: 10
       quote: "or/multnomah/gresham/4/4.1130.txt#L96"
+    setback_front_max_ft:
+      # The "Maximum Building Setbacks" row (L109) of the plex and
+      # DRL-townhouse row (L94): 20 on an Urban Boulevard, a Downtown Local
+      # and Cleveland, 15 on Beech, N/A on Main and Stanley (L74-L75). No
+      # DRL-1 or DRL-2 lot is within 500 ft of Beech (Map 4.1140; measured
+      # 2026-12-24), and an unclassified street is Downtown Local
+      # (4/4.1140.txt#L14-L16), so 20 is the figure on every street here.
+      # Note 12 exempts the part of a courtyard development behind its
+      # courtyard, which the pod is not; this row carries no note 16 marker.
+      value: 20
+      quote: "or/multnomah/gresham/4/4.1130.txt#L74-L75,L94-L95,L109,L163"
+    setback_front_max_streets:
+      value: front
+      cite: Gresham Development Code Table 4.1130, maximum front setback
+      quote: "or/multnomah/gresham/4/4.1130.txt#L94,L109"
     setback_side_ft:
       # NOT ENCODED: a party-wall zero. This file carried one, quoted from the
       # cell at L504 that reads "Common (Townhouse): 0" -- and both halves of
@@ -7397,7 +7412,7 @@ zones:
           via: "or/multnomah/gresham/4.1100.downtown.txt#L1,L9-L16,L19-L21"
     notes: 'Read against Table 4.1130 on 2026-08-15. The governing row is the one headed "Single-detached, duplex, triplex, and quadplex dwellings in any district; and Townhouse and Cottage Cluster in DRL-1 and DRL-2" (L492), which names this building twice over, and its numbers hold across every street type the row prints -- so nothing here depends on which street the lot fronts. Front is the facade line (10, L495); the garage face is a separate and much deeper standard (20, L497) and is now encoded rather than left to bind invisibly. Side interior is 5 (L499) with a common-wall 0 (L504) as an `attached_wall` variant; rear is 10 without an alley (L506) and 6 with one (L507). Street side is 10 (L500). Lot area 4,000 (L511), width 35 at the building line with 16 on a townhouse unit lot (L514/L517), frontage 35 (L518). The same row states a 70 ft minimum interior-lot DEPTH (L516) and FLATS has no depth field -- the second jurisdiction where that hole has now surfaced, after the sweep found it in Fairview 19.30. Not encodable until the field exists. quadfit confidence: verified | Downtown. MAXIMUM front setback 15-20 ft + >=50% frontage occupancy
       (7.0420(J)) effectively force the long axis parallel to the street — axis_required. Max-front-setback
-      placement band not modeled (blind spot).'
+      20 ft held since 2026-12-24 (FOLLOWUPS 523).'
   DRL-2:
     section: ["4.11", "7.042"]
     facade_glass_other_pct:
@@ -7482,6 +7497,21 @@ zones:
     setback_front_ft:
       value: 10
       quote: "or/multnomah/gresham/4/4.1130.txt#L96"
+    setback_front_max_ft:
+      # The "Maximum Building Setbacks" row (L109) of the plex and
+      # DRL-townhouse row (L94): 20 on an Urban Boulevard, a Downtown Local
+      # and Cleveland, 15 on Beech, N/A on Main and Stanley (L74-L75). No
+      # DRL-1 or DRL-2 lot is within 500 ft of Beech (Map 4.1140; measured
+      # 2026-12-24), and an unclassified street is Downtown Local
+      # (4/4.1140.txt#L14-L16), so 20 is the figure on every street here.
+      # Note 12 exempts the part of a courtyard development behind its
+      # courtyard, which the pod is not; this row carries no note 16 marker.
+      value: 20
+      quote: "or/multnomah/gresham/4/4.1130.txt#L74-L75,L94-L95,L109,L163"
+    setback_front_max_streets:
+      value: front
+      cite: Gresham Development Code Table 4.1130, maximum front setback
+      quote: "or/multnomah/gresham/4/4.1130.txt#L94,L109"
     setback_side_ft:
       # NOT ENCODED: a party-wall zero. This file carried one, quoted from the
       # cell at L504 that reads "Common (Townhouse): 0" -- and both halves of

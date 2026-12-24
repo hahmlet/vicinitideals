@@ -1,0 +1,149 @@
+"""Streets beside a lot that its map lines missed (FOLLOWUPS 520).
+
+quadfit s4 makes a lot line a street line where a centreline runs near the
+line's middle, where the right-of-way is open across it, or where a street
+ends on it. A street along part of a long line, a turning circle or a street
+drawn on into the lot passed all three by, and the drive was then put on the
+busier street with nothing said (1S2E17BA  -12400: SE Raymond St unseen, the
+drive on Foster). s4 now looks for public ground along such a line
+(``s4_edges._open_ground``), and ``python s4_edges.py --tlids <list> --out
+<file> --unbuilt`` reads the listed lots alone.
+
+The s4 file the scans stand on is not rebuilt for this. :data:`PATH` holds, one
+lot a line:
+
+* a lot GREEN when the file was written: its whole new reading (``columns``),
+  screened beside s4's own, each as if it were the only one, the worse kept
+  (:mod:`flats.ingest.strip_lines`, whose machinery this uses). GREEN is GREEN
+  with the street and without it; RED is RED on both;
+* any other lot such ground lies beside: a mark alone (``columns`` absent).
+  Its answer is what it was, but it is never GREEN on lines known to miss a
+  street: :func:`flats.ingest.quadfit._missed_held` holds it for its reading.
+
+Both ways, because neither reading is the surer: the roll may draw street land
+the street never took, and a line read as a street's sets other yards. On an s4
+file whose lines for a lot are not the ones it was read from, the reading is
+not used and the lot is held as a marked one.
+
+``kind`` says what lies there: ``street``, a built public street seen square
+out from the line, or ``unbuilt``, public ground with none seen on it. Whether
+unbuilt public ground is a street the drive must use waits on Steph;
+:data:`SWITCH` says how it is read until then.
+
+    python -m flats.ingest.missed_streets --s4 s4_lots.parquet --found found.csv \\
+        --new subset.parquet
+"""
+
+from __future__ import annotations
+
+import argparse
+import json
+import sys
+from functools import lru_cache
+from pathlib import Path
+from typing import Any, Mapping, Sequence
+
+CONFIG = Path(__file__).resolve().parents[1] / "config"
+PATH = CONFIG / "missed_streets.jsonl"
+SWITCH = CONFIG / "missed_streets.yaml"
+
+STREET = "street"
+UNBUILT = "unbuilt"
+#: :data:`SWITCH`'s answers for ``unbuilt`` ground: read both ways as a street
+#: is, or no street at all (its lots are then screened on s4's lines alone).
+BOTH = "yellow"
+IGNORE = "ignore"
+
+#: The row's mark for a lot with no reading of its own to screen: its kind.
+MARK = "street_missed"
+#: The row's word for what its second reading is about: its kind.
+KIND = "street_missed_kind"
+#: What is not settled between the two readings, for the flag a plan is held
+#: with where the other is RED (:mod:`flats.ingest.held_plan`).
+DOUBTS = {
+    STREET: "the lot also lies along a public street its map lines do not show",
+    UNBUILT: "whether the public ground along another of the lot's lines is a street is not settled",
+}
+RULING = "rulings.yaml 2026-12-24-missed-street-both-ways-coordinator-call"
+
+
+def unbuilt_as(path: Path = SWITCH) -> str:
+    """:data:`SWITCH`'s answer."""
+    import yaml
+
+    got = (yaml.safe_load(path.read_text(encoding="utf-8")) or {}).get(UNBUILT)
+    if got not in (BOTH, IGNORE):
+        raise ValueError(f"{path}: unbuilt is {BOTH} or {IGNORE}, not {got!r}")
+    return got
+
+
+@lru_cache(maxsize=4)
+def _held(path: Path, unbuilt: str) -> Mapping[str, Mapping[str, Any]]:
+    out: dict[str, dict[str, Any]] = {}
+    with path.open(encoding="utf-8") as fh:
+        for line in fh:
+            if not line.strip():
+                continue
+            got = json.loads(line)
+            if got["kind"] not in DOUBTS:
+                raise ValueError(f"{path}: {got['tlid']} is of no kind known ({got['kind']!r})")
+            if got["tlid"] in out:
+                raise ValueError(f"{path}: {got['tlid']} is read twice")
+            if got["kind"] == UNBUILT and unbuilt == IGNORE:
+                continue
+            out[got["tlid"]] = {"was": None, "columns": None, **got}
+    return out
+
+
+def load(path: Path = PATH, unbuilt: str | None = None) -> Mapping[str, Mapping[str, Any]]:
+    """TLID (as s4 spells it) -> ``{kind, was, columns}``, the lots
+    :data:`SWITCH` leaves out left out."""
+    return _held(path, unbuilt_as() if unbuilt is None else unbuilt)
+
+
+def build(old: Any, found: Mapping[str, str], new: Any) -> list[dict[str, Any]]:
+    """The file's rows: every lot of ``found`` (TLID -> kind), with its reading
+    where ``new`` (s4's subset file) holds one whose lines differ from
+    ``old``'s, else its mark."""
+    from flats.ingest.strip_lines import COLUMNS, _records, lines_key
+
+    was = {r["TLID"]: r for r in _records(old)}
+    rows = []
+    read = {r["TLID"]: r for r in _records(new)}
+    for tlid, kind in sorted(found.items()):
+        row: dict[str, Any] = {"tlid": tlid, "kind": kind}
+        got, before = read.get(tlid), was.get(tlid)
+        if got is not None and before is not None and got["edges_json"] != before["edges_json"] and got["tier"] != "D":
+            row["was"] = lines_key(before["edges_json"])
+            row["columns"] = {c: got[c] for c in COLUMNS if c in got and got[c] != before.get(c)}
+        rows.append(row)
+    return rows
+
+
+def main(argv: Sequence[str] | None = None) -> int:
+    import csv
+
+    import pandas as pd
+
+    from flats.ingest.strip_lines import COLUMNS, _plain
+
+    ap = argparse.ArgumentParser(description=__doc__.split("\n\n", 1)[0])
+    ap.add_argument("--s4", type=Path, required=True, help="the s4_lots.parquet the scans stand on")
+    ap.add_argument("--found", type=Path, required=True, help="CSV tlid,kind: every lot with such ground beside it")
+    ap.add_argument("--new", type=Path, required=True, help="s4_edges.py --tlids --unbuilt's file, of the GREEN ones")
+    ap.add_argument("--out", type=Path, default=PATH)
+    args = ap.parse_args(argv)
+    with args.found.open(encoding="utf-8", newline="") as fh:
+        found = {r["tlid"]: r["kind"] for r in csv.DictReader(fh)}
+    new = pd.read_parquet(args.new)
+    old = pd.read_parquet(args.s4, columns=["TLID", *COLUMNS], filters=[("TLID", "in", list(new["TLID"]))])
+    got = build(old, found, new)
+    with args.out.open("w", encoding="utf-8", newline="\n") as fh:
+        for r in got:
+            fh.write(json.dumps(r, separators=(",", ":"), default=_plain) + "\n")
+    print(f"{len(got):,} lots: {sum('columns' in r for r in got):,} read both ways, the rest marked")
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

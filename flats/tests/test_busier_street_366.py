@@ -167,3 +167,38 @@ def test_another_drive_is_looked_for(corpus, policies, at) -> None:  # noqa: F81
     assert drive_elsewhere.worth_trying(s, s.lot, by)
     right = _streets(s, 0, 1)
     assert drive_elsewhere.stands(right, right.lot, by)
+
+
+@pytest.mark.parametrize(
+    ("ranks", "names", "clear"),
+    [
+        ((3, None), ("185TH AVE", "LAPINE ST"), False),
+        ((3, None), ("185TH AVE", None), False),  # nobody read what it is
+        ((0, None), ("LAPINE ST", None), True),  # none is lower than the lowest
+        ((3, None), ("185TH AVE", "185TH AVE"), None),  # one street, a neighbour before its middle
+        ((None, None), (None, None), None),
+        ((None, None), ("A ST", "B ST"), False),
+        ((3, 1), ("185TH AVE", "LAPINE ST"), None),  # every class read: `lets`
+    ],
+)
+def test_two_streets_whose_lines_do_not_touch_are_two(corpus, policies, ranks, names, clear) -> None:  # noqa: F811
+    """1N224DA15500: 185th Ave and the turning circle of Lapine St meet at an
+    angle neither the corner nor the through test reads (FOLLOWUPS 520)."""
+    s = _streets(_plan(corpus, policies, lane_x=10, at=()), 0, None)
+    ring = [
+        dataclasses.replace(_edge(0, 0, 100, 0, EdgeClass.front), street_rank=ranks[0], street_name=names[0]),
+        _edge(100, 0, 100, 150, EdgeClass.side),
+        dataclasses.replace(_edge(100, 150, 30, 150, EdgeClass.front), street_rank=ranks[1], street_name=names[1]),
+        _edge(30, 150, 0, 0, EdgeClass.side),
+    ]
+    lot = dataclasses.replace(
+        s.lot,
+        edges=dataclasses.replace(s.lot.edges, edges=tuple(ring)),
+        facts=dataclasses.replace(s.lot.facts, corner=False),
+    )
+    s = dataclasses.replace(s, lot=lot)
+    sure = bs.unranked(s)
+    if clear is None:
+        assert sure is None
+        return
+    assert (bs.WRONG not in quadfit.drive_spot_missed(s, s.lot, sure, highways=False)) is clear

@@ -43,7 +43,7 @@ def test_the_tiers_steph_ruled_are_on() -> None:
     # 205, flats/tests/test_public_owner.py).
     # common_area and substation: lots read one by one (FOLLOWUPS 389).
     assert on == {
-        "common_area": True, "substation": True,
+        "common_area": True, "substation": True, "water_tank": True,
         "public_land": True, "public_owner": True, "tract": True, "condo_common": True, "open_space": True, "no_address": True,
     }
 
@@ -286,6 +286,7 @@ def test_new_houses_do_not_spare_a_tract_or_public_land() -> None:
         ("washington", "1S206DA15300", {"PROP_CODE": "000", **ZERO}, "common_area"),
         ("washington", "2S116AA05100", {"PROP_CODE": "000", **ZERO, "LANDVAL": 300_470.0, "TOTALVAL": 300_470.0}, "common_area"),
         ("multnomah", "1S3E21BB  -13500", {"PROP_CODE": "100", **ZERO}, "common_area"),
+        ("multnomah", "1S1E20AD  -03700", {"PROP_CODE": "211", **ZERO, "BLDGVAL": 355_120.0, "TOTALVAL": 830_960.0}, "water_tank"),
         ("clackamas", "32E06AD00400", {"PROP_CODE": "3", **ZERO}, "substation"),
         ("clackamas", "1N118DA11300", {**ZERO}, None),  # the same number in another county is another lot
     ],

@@ -1,0 +1,9 @@
+# How public ground beside a lot with no built street seen on it is read
+# (flats/ingest/missed_streets.py; FOLLOWUPS 520).
+#   yellow: the lot is screened with that line a street line and without it, and
+#           is GREEN only where both are. A lot whose drive opens on its busier
+#           street is then YELLOW, the class of the unbuilt street being unread.
+#   ignore: it is no street; the lot is screened on its map lines alone.
+# Steph's call to make. Until then yellow, a coordinator call (rulings.yaml
+# 2026-12-24-missed-street-both-ways-coordinator-call).
+unbuilt: yellow

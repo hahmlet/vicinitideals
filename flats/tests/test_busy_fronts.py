@@ -238,3 +238,17 @@ def test_no_townhouse_plan_is_green_with_its_court_before_the_doors(corpus) -> N
     )
     assert bf.townhouse_lines(s) and s.drawing
     assert s.signed.colour is not flag_plan.Colour.green or not court_in_front_yard(s)
+
+
+def test_the_drive_shown_round_the_steps_is_asked_too(corpus) -> None:
+    """Unincorporated Washington 2S108AB01602: the lane passed the row's end,
+    and the drive drawn round the back steps in its place bent in front of the
+    homes on a busy street, asked of nothing (FOLLOWUPS 521)."""
+    from flats.ingest import foundation_cap, quadfit
+
+    s, _ = _held(corpus, (X0 + 45, Y0, X0 + 57, Y0 + 55))
+    round_steps = [list(p) for p in shapely.box(X0 + 10, Y0, X0 + 22, Y0 + 15).exterior.coords]
+    s = dataclasses.replace(s, foundation={"stair_room": {foundation_cap.DRIVE_RING: round_steps}})
+    out = quadfit._steps_route_shown(s)
+    assert any(f.code == bf.DRIVE_FLAG for f in out.signed.flags)
+    assert out.screening.triage is Triage.yellow

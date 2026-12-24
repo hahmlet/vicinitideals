@@ -2398,3 +2398,94 @@ def test_without_streets_reads_the_step_as_one_street() -> None:
     alt = without_streets(old, {rear})
     assert alt["tier"] == "A" and len(alt["front_bearings"]) == 1
     assert [e[4] for e in alt["edges"]].count("S") >= 2
+
+
+# ---------------------------------------------------------------------------
+# s4 -- public ground along a line no street was read on (FOLLOWUPS 520)
+# ---------------------------------------------------------------------------
+
+
+def _classify_ground(lot, streets, lots, rows=(), *, barriers=(), unbuilt=False, asked=True):
+    from s4_edges import classify_lot, public_dead_ends
+
+    sg = np.array(streets, dtype=object)
+    lg = np.array([lot, *lots, *rows, *barriers], dtype=object)
+    private = np.array([True] * (1 + len(lots)) + [False] * (len(rows) + len(barriers)))
+    barrier = np.array([False] * (1 + len(lots) + len(rows)) + [True] * len(barriers))
+    pts, brg = public_dead_ends(sg)
+    return classify_lot(
+        lot, STRtree(sg), sg, STREET_THRESHOLD, SIMPLIFY_TOL,
+        lot_tree=STRtree(lg), lot_geoms=lg, lot_private=private,
+        way_tree=STRtree(sg), way_geoms=sg, lot_barrier=barrier,
+        end_tree=STRtree(pts), end_points=pts, end_bearings=brg,
+        unbuilt=unbuilt, **(dict(ground_tree=STRtree(sg), ground_geoms=sg) if asked else {}),
+    )
+
+
+#: 300 ft deep, its front on a street to the south; a neighbour on every other
+#: side but where a test opens the ground.
+_DEEP = Polygon([(0, 0), (100, 0), (100, 300), (0, 300)])
+_SOUTH = LineString([(-300, -30), (400, -30)])
+
+
+def _east(r):
+    return [(min(y1, y2), max(y1, y2), c, g)
+            for (x1, y1, x2, y2, c), g in zip(r["edges"], r["open_ground"]) if x1 == x2 == 100]
+
+
+def test_a_street_along_part_of_a_long_line_is_a_street_line_there():
+    """1S2E17BA -12400: SE Raymond St runs beside 200 of a 507 ft line, its
+    centreline too far from the line's middle for the midpoint test and across
+    two of the five rays."""
+    side = LineString([(125, -30), (125, 100)])
+    lots = [shapely.box(100, 120, 400, 300), shapely.box(-300, 0, 0, 300), shapely.box(-300, 300, 400, 500)]
+    rows = [shapely.box(100, 0, 150, 120), shapely.box(-300, -60, 400, 0)]
+    before = _classify_ground(_DEEP, [_SOUTH, side], lots, rows, asked=False)
+    assert [c for *_, c, _ in _east(before)] == ["S"]
+    r = _classify_ground(_DEEP, [_SOUTH, side], lots, rows)
+    assert sorted(_east(r)) == [(0, pytest.approx(120, abs=1), "F", "street"),
+                                (pytest.approx(120, abs=1), 300, "S", None)]
+    assert [bool(p) for p in r["public_way"]] == [g is not None for g in r["open_ground"]]
+    assert r["tier"] == "B"
+
+
+def test_public_ground_with_no_built_street_is_one_only_where_asked():
+    """1N2E25BA -01100: a 30 ft right-of-way along the side, no pavement."""
+    lots = [shapely.box(130, 0, 400, 300), shapely.box(-300, 0, 0, 300), shapely.box(-300, 300, 400, 500)]
+    rows = [shapely.box(100, 0, 130, 300), shapely.box(-300, -60, 400, 0)]
+    r = _classify_ground(_DEEP, [_SOUTH], lots, rows)
+    assert [(c, g) for *_, c, g in _east(r)] == [("S", None)]
+    r = _classify_ground(_DEEP, [_SOUTH], lots, rows, unbuilt=True)
+    assert [(c, g) for *_, c, g in _east(r)] == [("F", "unbuilt")]
+
+
+@pytest.mark.parametrize("east", [
+    [shapely.box(100, 0, 400, 300)],      # a neighbour
+    [shapely.box(110, 0, 400, 300)],      # a gap no street is as narrow as
+])
+def test_a_neighbour_or_a_narrow_gap_is_no_street(east):
+    lots = [*east, shapely.box(-300, 0, 0, 300), shapely.box(-300, 300, 400, 500)]
+    r = _classify_ground(_DEEP, [_SOUTH], lots, [shapely.box(-300, -60, 400, 0)], unbuilt=True)
+    assert [(c, g) for *_, c, g in _east(r)] == [("S", None)]
+
+
+def test_a_river_is_no_street():
+    lots = [shapely.box(-300, 0, 0, 300), shapely.box(-300, 300, 400, 500)]
+    r = _classify_ground(_DEEP, [_SOUTH], lots, [shapely.box(-300, -60, 400, 0)],
+                         barriers=[shapely.box(100, 0, 400, 300)], unbuilt=True)
+    assert [(c, g) for *_, c, g in _east(r)] == [("S", None)]
+
+
+@pytest.mark.parametrize("street", [True, False])
+def test_a_street_ending_behind_a_strip_is_seen_past_it(street):
+    """1S2E14CA -00200: 131st Ave ends on 40 ft of the rear line, 3 ft short.
+    A strip with no street seen past it is a neighbour like any other."""
+    strip = shapely.box(100, 200, 103, 240)
+    lots = [strip, shapely.box(100, 0, 400, 200), shapely.box(100, 240, 400, 300),
+            shapely.box(-300, 0, 0, 300), shapely.box(-300, 300, 400, 500)]
+    rows = [shapely.box(103, 200, 400, 240), shapely.box(-300, -60, 400, 0)]
+    streets = [_SOUTH, *([LineString([(400, 220), (110, 220)])] if street else [])]
+    r = _classify_ground(_DEEP, streets, lots, rows, unbuilt=True)
+    got = [(round(a), round(b)) for a, b, c, g in _east(r) if g == "street"]
+    assert got == ([(200, 240)] if street else [])
+    assert not any(g == "unbuilt" for *_, g in _east(r))

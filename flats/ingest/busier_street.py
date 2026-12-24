@@ -20,12 +20,15 @@ the lot to its alley. A line of no class refuses nothing here: an unread class
 is the hold of the readings above (rulings.yaml
 ``2026-10-09-unranked-corner-yellow``), which this neither repeats nor lifts.
 
-:func:`unranked` is the same question of a corner lot with a street of no
-class and no named front. A corner with a named front is screened with its
+:func:`unranked` is the same question of a lot on two streets, one of them of
+no class, and no named front. A corner with a named front is screened with its
 drive off each street and the worse kept (:func:`flats.geom.street_class.
 unknown_access`); a lot whose every street is a front was not, so nothing said
 its drive was on the street the code allows. There only a line of the lowest
-class of all, or the alley, will do.
+class of all, or the alley, will do. Two streets that lie along lines
+of the lot that do not touch are two whatever the angle between them
+(:func:`_two_apart`, FOLLOWUPS 520: 1N224DA15500, 185th Ave and the turning
+circle of Lapine St, 26 degrees apart: neither a corner nor a through lot).
 
 :func:`hold` makes the lot YELLOW, never RED: another plan may put its drive
 on the right street, and :mod:`flats.ingest.drive_elsewhere` looks for one.
@@ -73,20 +76,44 @@ def lets(s: Any, lot: Any) -> Callable[[Any], bool] | None:
 
 
 def unranked(s: Any) -> Callable[[Any], bool] | None:
-    """The same test on a corner lot with a street of no class whose drive no
+    """The same test on a lot of two streets, one of no class, whose drive no
     second reading put on each street (module docstring): False on any street
     line not read of the lowest class there is. None on any other lot."""
     from flats.ingest.drive_elsewhere import _code_access
     from flats.score.paper import alley_fed
 
     lot = s.lot
-    if lot.edges is None or not lot.facts.corner or s.front_deg is not None:
+    if lot.edges is None or s.front_deg is not None:
+        return None
+    if not lot.facts.corner and not _two_apart(_streets(lot.edges)):
         return None
     if _code_access(s.rules) != "lowest_class" or alley_fed(s.rules, lot.facts.alley):
         return None
     if all(e.street_rank is not None for e in _streets(lot.edges)):
         return None
     return _off(lot.edges, lambda rank: rank != LOWEST)
+
+
+def _two_apart(streets: Sequence[Any]) -> bool:
+    """Whether a street line of no class lies apart from one of another street:
+    no run of street lines joins the two, and not one name was read on both.
+    With neither classed, only two names tell two streets from one a neighbour
+    stands before the middle of."""
+    run = list(range(len(streets)))
+    ends = [((e.x1, e.y1), (e.x2, e.y2)) for e in streets]
+    for i in range(len(streets)):
+        for j in range(i):
+            if any(abs(p[0] - q[0]) < ON_FT and abs(p[1] - q[1]) < ON_FT for p in ends[i] for q in ends[j]):
+                old, new = run[i], run[j]
+                run = [new if r == old else r for r in run]
+    return any(
+        a.street_rank is None
+        and run[i] != run[j]
+        and not (a.street_name and a.street_name == b.street_name)
+        and (b.street_rank is not None or bool(a.street_name and b.street_name))
+        for i, a in enumerate(streets)
+        for j, b in enumerate(streets)
+    )
 
 
 def _streets(edges: Any) -> list[Any]:

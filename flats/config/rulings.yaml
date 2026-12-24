@@ -12604,3 +12604,57 @@
     - flats/fit/fire_roads.py
     - flats/config/fire_roads.yaml
     - flats/ingest/quadfit.py
+- id: 2026-12-24-public-lot-no-building-measured
+  kind: ruling
+  date: 2026-12-24
+  scope:
+    county: multnomah
+  question: >-
+    A city, county or district owns the lot. The tax roll calls it improved,
+    but measures no building on it. Is it land a fourplex could go on?
+  ruling: >-
+    COORDINATOR CALL 2026-12-24, not a Steph ruling; Steph may overrule. Not
+    shown to be: what stands there may be a water tank, a pump house or a
+    reservoir, none of which the roll measures. YELLOW, never RED for this
+    alone. The four lots of this kind that read GREEN were looked at one by
+    one, each holds a water tank, and those four are RED by name.
+  effect: >-
+    flats/geom/owner_record.py holds a public owner's lot whose class is
+    improved and whose building area is nothing or not stated, in the
+    counties flats/config/owner_records.yaml lists under hold.unmeasured
+    (Multnomah). The four tanks: flats/config/roll_red.yaml, water_tank. A
+    public lot with a measured building stays screened
+    (2026-10-09, an improved exempt class). FOLLOWUPS 506.
+  source: coordinator call 2026-12-24 (lane reader-finds-520, FOLLOWUPS 506)
+  encoded_in:
+    - flats/geom/owner_record.py
+    - flats/config/owner_records.yaml
+    - flats/config/roll_red.yaml
+- id: 2026-12-24-missed-street-both-ways-coordinator-call
+  kind: ruling
+  date: 2026-12-24
+  scope: {}
+  question: >-
+    A lot's map lines show one street, but public ground lies along another of
+    its lines: a street beside part of a long line, a turning circle, or a
+    street drawn on into the lot. How is the lot read? And is public ground
+    with no street built on it a street the drive must use?
+  ruling: >-
+    COORDINATOR CALL 2026-12-24, not a Steph ruling; Steph may overrule. Read
+    both ways, with the street and without it, and the worse answer kept: GREEN
+    is GREEN on both, RED is RED on both (as 2026-12-23-strip-between-lot-and-street). A lot
+    not read again with the street is never GREEN. WAITS ON STEPH: whether
+    unbuilt public ground is a street. Until she says, it is read the same way,
+    so a lot whose answer turns on it is YELLOW.
+  effect: >-
+    flats/config/missed_streets.jsonl holds the lots and
+    flats/config/missed_streets.yaml the switch (unbuilt is yellow or ignore);
+    Lot Analysis/quadfit/s4_edges.py _open_ground finds the ground. Held as
+    ACCESS-STREET-UNCONFIRMED. FOLLOWUPS 520.
+  source: coordinator call 2026-12-24 (lane reader-finds-520, FOLLOWUPS 520)
+  encoded_in:
+    - flats/ingest/missed_streets.py
+    - flats/ingest/strip_lines.py
+    - flats/ingest/quadfit.py
+    - flats/config/missed_streets.jsonl
+    - flats/config/missed_streets.yaml

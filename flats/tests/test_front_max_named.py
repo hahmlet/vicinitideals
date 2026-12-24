@@ -473,3 +473,41 @@ def test_estacada_names_a_lot_s_only_street_line(monkeypatch, tmp_path) -> None:
     assert quadfit.with_street_names([there, elsewhere], tmp_path) == 1
     assert "street_names_json" in there
     assert "street_names_json" not in elsewhere
+
+
+def _notched(notch: str | None):
+    """A building 40 ft behind a 65 ft street line, 10 ft behind a 35 ft line
+    set 30 ft back beside it whose street was read as ``notch``."""
+    ring = [
+        (F, 0, 0, 65, 0, "GLISAN ST"),
+        (S, 65, 0, 65, 30, None),
+        (F, 65, 30, 100, 30, notch),
+        (S, 100, 30, 100, 200, None),
+        (R, 100, 200, 0, 200, None),
+        (S, 0, 200, 0, 0, None),
+    ]
+    edges = _edges([(x1, y1, x2, y2, cls) for cls, x1, y1, x2, y2, _ in ring], [90.0])
+    return SimpleNamespace(
+        drawing={"fits": True, "building": [[15, 40], [95, 40], [95, 65], [15, 65], [15, 40]]},
+        lot=SimpleNamespace(
+            edges=dataclasses.replace(
+                edges, edges=tuple(dataclasses.replace(e, street_name=r[5]) for e, r in zip(edges.edges, ring))
+            ),
+            zone="RM1",
+            sidewalk_easement_ft=None,
+        ),
+        street_edges=None,
+        envelope=None,
+        rules=rules(setback_front_max_ft=20),
+    )
+
+
+def test_a_notch_no_street_was_read_behind_is_not_the_street_a_wall_meets() -> None:
+    """1N2E36AC  -06900 (FOLLOWUPS 525): the deed leaves out a 35 by 30 ft
+    piece at the corner; the wall is 39.4 ft from Glisan."""
+    ((_, _, far, margin),) = front_max_streets(_notched(None))
+    assert far == 50.0  # its far end from the end of the line on Glisan
+    ((_, _, street, lenient),) = front_max_streets(_notched("GLISAN ST"))
+    assert street == 40.0
+    # Within it on the notch alone: a question, as far as it was before.
+    assert far - margin == pytest.approx(street - lenient, abs=0.02)

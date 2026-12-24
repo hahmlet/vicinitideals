@@ -246,6 +246,18 @@ def test_a_public_bodys_school_or_water_lot_is_never_let_off(kind: str) -> None:
     assert owned(kind, PROP_CODE="211", ASSESSVAL=0.0) == (False, kind)
 
 
+def test_a_public_lot_whose_building_nothing_measured_is_held_in_multnomah() -> None:
+    # A water tank on its hill: an improved class, untaxed, no building on the
+    # roll (1S1E20AD  -03700 and three more, FOLLOWUPS 506).
+    tank = {"PROP_CODE": "211", "BLDGSQFT": 0.0, "ASSESSVAL": 0.0}
+    assert owned("public", **tank) == (False, "public")
+    assert owned("public", **{**tank, "BLDGSQFT": None}) == (False, "public")
+    assert owned("public", **{**tank, "BLDGSQFT": 1200.0}) == (False, None), "a measured building is Steph's to say"
+    assert owned("private", **tank) == (False, None)
+    washington = {"county": W, "jurisdiction": "or/washington/tigard"}
+    assert owned("public", **{**tank, "PROP_CODE": "941"}, **washington) == (False, None), "Washington's class says it is built"
+
+
 def test_only_untaxed_school_and_hospital_land_in_a_campus_zone_is_red() -> None:
     for kind in ("school", "hospital", "public_school"):
         assert owned(kind, zone="CI1", ASSESSVAL=0.0)[0]

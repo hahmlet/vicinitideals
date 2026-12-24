@@ -563,8 +563,17 @@ def turn_passes(s: Any, first: Any, way: Orientation, lot: Any) -> bool:
     nothing bound on either reading and the other reading no worse, the steps
     with room, the drive to its lane and its court's way in measured
     (:func:`flats.ingest.court_spot.sound`), and every wall facing a street
-    near enough to it (:func:`walls_near`)."""
+    near enough to it (:func:`walls_near`).
+
+    The turned plan must fit outright (``s.fit.fits``): one drawn on the half
+    foot a tight fit is allowed is never asked its doors or its front steps
+    (:func:`flats.ingest.quadfit.entrance_drawn_checked`,
+    :func:`flats.ingest.foundation_cap.facts_of`), and so stood in for a held
+    plan with both unread (1N2E21AD  -13100, FOLLOWUPS 522). Nor may its doors
+    be turned from every street."""
     if s is None or s.fit is None or s.fit.orientation is not way or not (s.drawing or {}).get("fits"):
+        return False
+    if not s.fit.fits or getattr(s.facts, "entrance_drawn_turned", False):
         return False
     if s.signed.colour is not Colour.green or fc.stair_hits(s):
         return False

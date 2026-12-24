@@ -54,6 +54,13 @@ lift:
 hold:
   enabled: true
   built: '^9\d[1-9]$'
+  # A public body's untaxed lot whose roll values an improvement but measures
+  # no building (0 sq ft): it may be a tank, a pump house or a yard, which the
+  # footprint map draws as a building. Held YELLOW, built or not (FOLLOWUPS
+  # 506; rulings.yaml 2026-12-24-public-lot-no-building-measured). Multnomah
+  # alone: Washington's and Clackamas's rolls measure few public buildings (10 of
+  # the 80 and 11 of the 86 screened, read 2026-12-24), so a 0 there says nothing.
+  unmeasured: [multnomah]
   # A SCHOOL, HOSPITAL, UTILITY OR RAILROAD (FOLLOWUPS 506; rulings.yaml
   # 2026-12-24-institution-owner-of-record). Steph ruled their land RED
   # (2026-10-06-institutional-land-red); an owner's name says who owns a lot,

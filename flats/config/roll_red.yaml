@@ -60,6 +60,17 @@ tiers:
       - {county: clackamas, tlid: "32E06AD00400", why: "owner of record (Portland General Electric) and the 2022 aerial (its equipment yard)"}
       - {county: multnomah, tlid: "1S1E06CB  -02800", why: "owner of record (Portland General Electric) and the 2022 aerial (its equipment yard)"}
       - {county: multnomah, tlid: "1S2E08DD  -06300", why: "owner of record (Portland General Electric) and the 2022 aerial (its equipment yard)"}
+  water_tank:
+    # A city's water tank is institutional land, RED (Steph 2026-10-06; the
+    # utility category of institutional.yaml): the map outlines miss these,
+    # and the footprint map draws the tank as a building (FOLLOWUPS 506).
+    enabled: true
+    words: a public water tank
+    lots:
+      - {county: multnomah, tlid: "1S1E20AD  -03700", why: "owner of record (City of Portland) and the aerial (a water tank, under the building the last plan drew)"}
+      - {county: multnomah, tlid: "1S1E30DC  -00100", why: "owner of record (City of Portland) and the aerial (a water tank)"}
+      - {county: multnomah, tlid: "1S1E21AB  -04100", why: "owner of record (City of Portland) and the aerial (a water tank)"}
+      - {county: multnomah, tlid: "1N1E07CB  -05100", why: "owner of record (City of Portland) and the aerial (a water tank)"}
   public_land:
     enabled: true
     # code: 920 school, 930 cemetery, 940 city, 950 county, 960 state,

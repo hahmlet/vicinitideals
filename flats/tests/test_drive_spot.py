@@ -323,3 +323,83 @@ def test_a_route_that_stands_does_not_clear_a_drive_that_does_not(corpus, polici
     route = {"building": s.drawing["building"], "drive": _box(shapely.box(70, 0, 82, 20))}
     s = dataclasses.replace(s, drawing={**s.drawing, quadfit.STRIP_ROUTE_KEY: route})
     assert _held(quadfit.drive_spot_checked(s, s.lot))
+
+
+# --- a hold is not lost to a later screen (FOLLOWUPS 521) -------------------
+
+
+@pytest.mark.parametrize("lane_x, held", [(5.0, False), (70.0, True)])
+def test_the_places_test_keeps_its_hold_past_the_clear_vision_area(corpus, policies, monkeypatch, lane_x, held) -> None:  # noqa: F811
+    """1S2E16CC-09700: the drive shown stood in the barred corner stretch, and
+    the clear zone's note, read after it, screened the plan again and lost it."""
+    s = _plan(corpus, policies, lane_x=lane_x)
+    monkeypatch.setattr(quadfit, "sight_driveway_checked", lambda x, lot, *a, **k: dataclasses.replace(
+        x, screening=s.screening, signed=s.signed,  # a fresh screen of the plan's facts
+    ))
+    got = quadfit._drive_place_reads(s.lot, None, policy=policies[0], relief=policies[1])(s)
+    assert (DRIVEWAY_SPACING_UNREAD in got.signed.reasons) is held
+    assert quadfit._shown_green(got) is not held
+
+
+# --- the rounded corner between two streets (FOLLOWUPS 524) ------------------
+
+
+def _walk(*legs):
+    """Street lines end to end from (0, 0): (length, heading, street name)."""
+    import math
+
+    x = y = 0.0
+    out = []
+    for length, heading, name in legs:
+        x2 = x + length * math.cos(math.radians(heading))
+        y2 = y + length * math.sin(math.radians(heading))
+        out.append(dataclasses.replace(_edge(x, y, x2, y2, EdgeClass.front), street_name=name))
+        x, y = x2, y2
+    return (*out, _edge(x, y, 0.0, 0.0, EdgeClass.side))
+
+
+#: Washington County 1S113BB05100: Whitepine Ln, a 37 ft curve, Crestwood Dr.
+WHITEPINE = (
+    (44.5, 17, "WHITEPINE LN"), (46.6, 32, "WHITEPINE LN"), (10.6, 20, "WHITEPINE LN"),
+    (8.8, -2, None), (8.9, -22, None), (19.3, -48, "CRESTWOOD DR"),
+)
+
+
+def _of(edges, *at):
+    return tuple((e.x1, e.y1, e.x2, e.y2) for e in (edges[i] for i in at))
+
+
+def test_a_curve_between_two_named_streets_is_a_corner_however_split() -> None:
+    edges = _walk(*WHITEPINE)
+    assert ds.named_corners(edges) == (_of(edges, 3, 4, 5),)
+    # The second street's own long run is left out of it.
+    longer = _walk(*WHITEPINE, (60.0, -72, "CRESTWOOD DR"))
+    assert ds.named_corners(longer) == (_of(longer, 3, 4, 5),)
+    # One street name, or names unread: nothing says a corner is there.
+    assert ds.named_corners(_walk(*((a, b, "WHITEPINE LN") for a, b, _ in WHITEPINE))) == ()
+    assert ds.named_corners(_walk(*((a, b, None) for a, b, _ in WHITEPINE))) == ()
+    # A street that bends and is renamed over more line than a corner has.
+    assert ds.named_corners(_walk((80, 0, "A ST"), (30, -20, None), (30, -40, None), (80, -60, "B ST"))) == ()
+    # A square corner with no curve.
+    assert ds.named_corners(_walk((80, 0, "A ST"), (80, -90, "B ST"))) == ()
+
+
+@pytest.mark.parametrize("lane_x, held", [(60.0, False), (78.0, False), (80.0, True), (88.0, True)])
+def test_a_drive_on_the_rounded_corner_is_held(corpus, policies, lane_x, held) -> None:  # noqa: F811
+    """The front 100 ft, its last 10 ft the corner's curve: a 12 ft lane off it
+    stands, one reaching onto it does not, each frontage read clear or not."""
+    at = (((FRONT,), ds.CLEAR, ()),)
+    s = _plan(corpus, policies, lane_x=lane_x, at=at)
+    edges = (
+        dataclasses.replace(_edge(0, 0, 90, 0, EdgeClass.front), street_name="A ST"),
+        _edge(90, 0, 100, 0, EdgeClass.front),
+        dataclasses.replace(_edge(100, 0, 100, 150, EdgeClass.street_side), street_name="B ST"),
+        _edge(100, 150, 0, 150, EdgeClass.rear),
+        _edge(0, 150, 0, 0, EdgeClass.side),
+    )
+    lot = dataclasses.replace(s.lot, edges=LotEdges(Tier.clean, edges, (90.0,), 100.0, 1.0))
+    s = dataclasses.replace(s, lot=lot)
+    got = quadfit.drive_spot_checked(s, lot)
+    assert _held(got) is held
+    if held:
+        assert "rounded corner" in next(f.source for f in got.signed.flags if f.code == quadfit.DRIVE_SPOT)

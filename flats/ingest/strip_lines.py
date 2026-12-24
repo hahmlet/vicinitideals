@@ -38,6 +38,10 @@ A GREEN lot shows the closed reading's plan, whose drive never crosses the strip
     python -m flats.ingest.strip_lines --s4 s4_lots.parquet --new subset.parquet \\
         --strips strips.csv
 
+The same two readings serve a lot whose map lines missed a street
+(:mod:`flats.ingest.missed_streets`, FOLLOWUPS 520): :func:`readings` holds both
+files' lots, and there the new reading has the street and s4's has not.
+
 A strip the lot's own owner holds is not in anybody's way, so a lot with no
 other is left out. s4 itself cannot tell (it holds no owners) and cuts there.
 """
@@ -51,6 +55,8 @@ import json
 import sys
 from pathlib import Path
 from typing import Any, Callable, Mapping, Sequence
+
+from flats.ingest import missed_streets
 
 PATH = Path(__file__).resolve().parents[1] / "config" / "strip_lines.jsonl"
 
@@ -104,20 +110,56 @@ def load(path: Path = PATH) -> dict[str, dict[str, Any]]:
     return out
 
 
+def readings() -> dict[str, Mapping[str, Any]]:
+    """Every lot read again: :func:`load`'s and :func:`flats.ingest.
+    missed_streets.load`'s. A lot of both keeps its strip's readings and takes
+    the other's mark."""
+    out: dict[str, Mapping[str, Any]] = dict(missed_streets.load())
+    for tlid, got in load().items():
+        also = out.get(tlid)
+        out[tlid] = got if also is None else {**got, "mark": also["kind"]}
+    return out
+
+
+def _used(got: Mapping[str, Any], edges_json: Any) -> bool:
+    """Whether ``got`` was made from the lot lines ``edges_json`` holds."""
+    return got["was"] == lines_key(edges_json)
+
+
+def _mark(got: Mapping[str, Any], edges_json: Any) -> str | None:
+    """The kind of street a lot's lines are known to miss with no reading of it
+    to screen: none was made, or it was made from other lines."""
+    if "kind" in got:
+        return None if got["columns"] is not None and _used(got, edges_json) else got["kind"]
+    return got.get("mark")
+
+
+def _objects(values: Mapping[int, str], frame: Any) -> Any:
+    """A column of ``frame`` holding ``values`` by row and None elsewhere: a
+    NaN there would read as a mark."""
+    import pandas as pd
+
+    return pd.Series([values.get(i) for i in range(len(frame))], index=frame.index, dtype=object)
+
+
 def apply(frame: Any, readings: Mapping[str, Mapping[str, Any]] | None = None) -> Any:
     """``frame`` (s4 rows, any subset of the columns that holds ``TLID`` and
     ``edges_json``) with the affected lots' new readings laid over it."""
-    readings = load() if readings is None else readings
+    readings = _all() if readings is None else readings
     if "edges_json" not in frame.columns or not readings:
         return frame
-    hit = [
-        i for i, t in enumerate(frame["TLID"])
-        if t in readings and readings[t]["was"] == lines_key(frame["edges_json"].iat[i])
-    ]
-    if not hit:
+    named = [(i, readings[t], frame["edges_json"].iat[i]) for i, t in enumerate(frame["TLID"]) if t in readings]
+    hit = [i for i, got, edges in named if _used(got, edges)]
+    marks = {i: mark for i, got, edges in named if (mark := _mark(got, edges))}
+    if not hit and not marks:
         return frame
     frame = frame.copy()
+    if marks:
+        frame[missed_streets.MARK] = _objects(marks, frame)
     tlids = [frame["TLID"].iat[i] for i in hit]
+    kinds = {i: readings[t]["kind"] for i, t in zip(hit, tlids) if "kind" in readings[t]}
+    if kinds:
+        frame[missed_streets.KIND] = _objects(kinds, frame)
     bare = [i for i, t in zip(hit, tlids) if readings[t]["columns"] is None]
     if bare:
         mark = [False] * len(frame)
@@ -142,12 +184,12 @@ def both(frame: Any, readings: Mapping[str, Mapping[str, Any]] | None = None) ->
     measured off the lines is then measured on each reading's own."""
     import pandas as pd
 
-    readings = load() if readings is None else readings
+    readings = _all() if readings is None else readings
     got = apply(frame, readings)
     if got is frame:
         return frame, 0
     again = [
-        readings[t]["columns"] is not None and readings[t]["was"] == lines_key(e) if t in readings else False
+        readings[t]["columns"] is not None and _used(readings[t], e) if t in readings else False
         for t, e in zip(frame["TLID"], frame["edges_json"])
     ]
     opened = frame[again]
@@ -176,19 +218,25 @@ def unfold(rows: list[dict[str, Any]]) -> int:
     return len(opened)
 
 
-def two_readings(closed: Any, opened: Any) -> Any:
+def two_readings(closed: Any, opened: Any, kind: str = "") -> Any:
     """``closed`` (a :class:`flats.ingest.quadfit.QuadfitLot`) with ``opened``
     as its second reading, the worse kept; where either has a second reading
-    of its own, ``closed`` held as a lot whose street is unconfirmed."""
+    of its own, ``closed`` held as a lot whose street is unconfirmed. ``kind``
+    names the street a lot's lines missed, where that is what parts the two."""
     if closed.second is None and opened.second is None:
         return dataclasses.replace(
-            closed, strip_reading="closed", second=dataclasses.replace(opened, strip_reading="open")
+            closed, strip_reading=kind or "closed", second=dataclasses.replace(opened, strip_reading="open")
         )
 
     def held(lot: Any) -> Any:
         return dataclasses.replace(lot, facts=dataclasses.replace(lot.facts, street_unconfirmed=True))
 
     return dataclasses.replace(held(closed), second=None if closed.second is None else held(closed.second))
+
+
+def doubt_of(lot: Any) -> str:
+    """What is not settled between ``lot``'s two readings."""
+    return missed_streets.DOUBTS.get(getattr(lot, "strip_reading", ""), DOUBT)
 
 
 def screened(
@@ -204,6 +252,10 @@ def screened(
     closed = screen(dataclasses.replace(lot, second=None), designs)
     opened = screen(lot.second, designs)
     return [worse(a, b) for a, b in zip(closed, opened, strict=True)]
+
+
+#: :func:`readings`, under a name :func:`apply`'s own argument does not hide.
+_all = readings
 
 
 def build(

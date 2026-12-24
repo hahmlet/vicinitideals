@@ -235,6 +235,30 @@ def test_a_yellow_or_red_miss_keeps_its_colour_and_carries_the_flag(ended, monke
         assert any(f.code == PLAN_PARKING for f in got.screening.flags)
 
 
+def test_the_drive_shown_last_is_asked_and_only_holds(ended, monkeypatch) -> None:
+    """The drive a late step drew is asked as shown, not by the reach of the
+    court's end (1N2E34DB  -12900: a straight 12 ft drive read as a 50 ft
+    slab), and its miss holds, never fails (FOLLOWUPS 521)."""
+    lot, s = ended
+    asked = []
+
+    def misses(district, geom, building, parts, *a, **k):
+        asked.append([p for n, p in parts if n == "drive"])
+        return ["the drive runs beside the building between it and a street"]
+
+    monkeypatch.setattr(quadfit, "_front_drives", lambda *a: pytest.fail("the drive shown is known"))
+    monkeypatch.setattr(pp, "barred", lambda *a, **k: ["the drive stands between the building and the street"])
+    monkeypatch.setattr(pp, "misses", misses)
+    ring = [[0, 0], [12, 0], [12, 30], [0, 30], [0, 0]]
+    got = quadfit._vehicle_area_checked(dataclasses.replace(s, drawing={**s.drawing, "drive": ring}), lot)
+    assert [d.area for d in asked[0]] == [360.0]
+    assert got.signed.triage is Triage.yellow
+    assert any(f.code == PLAN_PARKING for f in got.signed.flags)
+    # With no drive drawn the answer already given stands.
+    bare = dataclasses.replace(s, drawing={**s.drawing, "drive": None})
+    assert quadfit._vehicle_area_checked(bare, lot) is bare
+
+
 def test_nothing_drawn_holds_a_green_and_leaves_any_other_lot(ended) -> None:
     lot, s = ended
     got = plan_parking_checked(dataclasses.replace(s, drawing=None), lot)

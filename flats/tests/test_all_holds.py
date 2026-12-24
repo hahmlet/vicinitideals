@@ -222,6 +222,28 @@ def test_every_wall_facing_a_street_is_near_enough_to_it() -> None:
     assert near(0, lot=through) and not near(-30, lot=through)
 
 
+def test_a_building_turned_round_must_fit_outright_with_its_doors_to_a_street(corpus, policies, monkeypatch) -> None:  # noqa: F811
+    """1N2E21AD-13100: the turned plan stood on the tight fit's half foot, so
+    neither its doors nor its front steps were ever asked, and it took a held
+    plan's place (FOLLOWUPS 522)."""
+    first = _plan(corpus, policies, ON)
+    monkeypatch.setattr(court_spot, "sound", lambda first, s, lot: True)
+    monkeypatch.setattr(all_holds, "walls_near", lambda s: True)
+    monkeypatch.setattr(all_holds.fc, "stair_hits", lambda s: ())
+    green = SimpleNamespace(colour=flag_plan.Colour.green, binds=(), reasons=(), flags=(), triage=None)
+    way = Orientation.width_facing
+
+    def turned(fits=True, doors_off=False):
+        return SimpleNamespace(
+            fit=SimpleNamespace(orientation=way, fits=fits), drawing={"fits": True}, signed=green, screening=green,
+            facts=SimpleNamespace(entrance_drawn_turned=doors_off), foundation=None,
+        )
+
+    assert all_holds.turn_passes(turned(), first, way, first.lot)
+    assert not all_holds.turn_passes(turned(fits=False), first, way, first.lot)
+    assert not all_holds.turn_passes(turned(doors_off=True), first, way, first.lot)
+
+
 def test_a_spot_is_asked_for_every_hold_at_once(corpus, policies, monkeypatch) -> None:  # noqa: F811
     s = _plan(corpus, policies, OFF, AHEAD)
     good = _plan(corpus, policies, ON, BEHIND)
