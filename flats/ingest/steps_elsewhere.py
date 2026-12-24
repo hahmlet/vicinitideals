@@ -24,6 +24,12 @@ everything a spot decides at once, the drive and the court included, as
 whose doors only hold a question. Every check then runs on the new spot as on
 any other.
 
+A plan over the cap where it first stood was never given room for its steps
+(:func:`flats.ingest.quadfit.foundation_checked` stops at the cap), so every
+flatter spot listed for it may have its steps on the court or the lane. Where
+none cleared, and some failed for that room alone, the same way is screened
+once more with the least of those rooms kept (:func:`room_for`).
+
 A very large lot is searched only as far as :data:`flats.ingest.all_holds.
 SWEPT_MAX` lets one be. A lot holding what no spot answers is screened the
 first way only: at best it turns YELLOW.
@@ -55,9 +61,12 @@ import contextlib
 import dataclasses
 import math
 from collections.abc import Callable, Iterable, Sequence
+from types import SimpleNamespace
 from typing import Any
 
 from flats.foundation import settings as foundation_settings
+from flats.designs.model import StairRoom
+from flats.foundation import cap as caps
 from flats.ingest import all_holds, court_spot, drive_elsewhere, passing_plan, turned
 from flats.ingest import foundation_cap as fc
 from flats.score.flags import Colour
@@ -225,6 +234,9 @@ class Steps:
     #: The places taken in it: the plan, how well it cleared, its angle and
     #: its drawing. The same plan met again is stood there first.
     found: list[Any] = dataclasses.field(default_factory=list)
+    #: The room the steps asked for at each spot read within the cap whose
+    #: steps alone had none (:func:`room_for`).
+    wanted: list[StairRoom] = dataclasses.field(default_factory=list)
 
 
 def held_alone(s: Any) -> bool:
@@ -236,6 +248,24 @@ def held_alone(s: Any) -> bool:
     if any(fc._red(x) and not x.binds for x in views):
         return False
     return all(b.check in CHECKS for x in views for b in x.binds)
+
+
+def _room_wanted(s: Any, facts: dict[str, Any] | None) -> StairRoom | None:
+    """The room ``facts``, the cap's on ``s`` stood at another spot, ask for
+    its steps, more than ``s`` keeps; None where the doors are over the cap
+    there, or the steps have room."""
+    if not facts or facts.get("state") == caps.RED:
+        return None
+    return fc.next_room(SimpleNamespace(foundation=facts, design=s.design))
+
+
+def room_for(wanted: Sequence[StairRoom]) -> StairRoom | None:
+    """The least room of those: the likeliest to be found on the lot. The
+    screen asks for more itself where the steps still have none."""
+    if not wanted:
+        return None
+    least = min(wanted, key=lambda r: (r.court_ft + r.flank_ft + r.lot_ft, r.yard_risers))
+    return least.model_copy(update={"passes": 1, "fixes_tried": ()})
 
 
 def _way_deg(s: Any) -> float:
@@ -262,6 +292,12 @@ def _grade(s: Any | None, first: Any, lot: Any, by: Any) -> Colour | None:
     if all_holds.passes(s, first, lot, by):
         return Colour.green
     return Colour.yellow if opens(s, first, lot) else None
+
+
+def _over_cap(s: Any | None) -> bool:
+    """Whether ``s`` is RED on the cap itself, where no room was ever kept
+    for its steps."""
+    return s is not None and any(b.check == fc.CHECK for x in (s.screening, s.signed) for b in x.binds)
 
 
 def could_be_green(s: Any) -> bool:
@@ -302,22 +338,29 @@ def opened(
             # nor the drive's own search looks again after this one.)
             how = dataclasses.replace(
                 by, front=off == "front", court=off == "court", every=None, end=lambda at, here: True,
-                steps=dataclasses.replace(asking, found=[]),
+                steps=dataclasses.replace(asking, found=[], wanted=[]),
             )
+            # The design as the lot came with it: room kept for the steps of
+            # the first spot is not the next one's.
+            bare = s.design.model_copy(update={"stairs": None})
 
-            def once(here: Any) -> Any | None:
+            def once(here: Any, design: Any) -> Any | None:
                 how.steps.missed.clear()  # another reading of the lot may hold it
-                # The design as the lot came with it: room kept for the steps
-                # of the first spot is not the next one's.
                 with contextlib.nullcontext() if named is None else fronting(named):
-                    return run(drive_elsewhere.asked(here, how), s.design.model_copy(update={"stairs": None}))
+                    return run(drive_elsewhere.asked(here, how), design)
 
-            answer = once(lot)
+            design = bare
+            answer = once(lot, design)
             colours = [_grade(answer, s, lot, by)]
+            room = room_for(how.steps.wanted) if colours[0] is None and _over_cap(answer) else None
+            if room is not None:
+                design = bare.reserving(room)
+                answer = once(lot, design)
+                colours = [_grade(answer, s, lot, by)]
             if colours[0] is None:
                 continue
             # A doubtful private drive, with it and without it: each alone too.
-            colours += [_grade(once(here), s, lot, by) for here in drive_elsewhere._readings(lot)]
+            colours += [_grade(once(here, design), s, lot, by) for here in drive_elsewhere._readings(lot)]
             if None in colours:
                 continue
             green = all(c is Colour.green for c in colours)
@@ -395,6 +438,9 @@ def spot_checked(
                 return None
             else:
                 facts[key] = read_doors(dataclasses.replace(at, fit=s.fit, drawing=drawn, screened_on=lot)) or {}
+                room = _room_wanted(s, facts[key])
+                if room is not None:
+                    ask.wanted.append(room)
         return facts[key]
 
     def clear(at: Any, drawn: dict[str, Any]) -> bool:
