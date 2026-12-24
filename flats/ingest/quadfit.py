@@ -4941,10 +4941,15 @@ def _doors_face_a_street(
 ) -> bool:
     """Whether the drawn building ``ring`` stands one of its long walls --
     the faces as long as the design's ``width``, either of which may carry
-    the doors -- toward one of the street ``lines``: within ``tol_deg``
-    (and :data:`DOOR_DRAWN_SLACK_DEG`) of the line's direction, and no more
-    than :data:`DOOR_STREET_REACH_FT` further from it than the building's
-    nearest point is from any street line. A bent frontage in ``runs``
+    the doors -- toward the street ``lines``: at least
+    :data:`DOOR_LINE_MIN_FT` of them straight out in front of the wall
+    (:func:`flats.geom.door_far.ahead_ft`), counting each line within
+    ``tol_deg`` (and :data:`DOOR_DRAWN_SLACK_DEG`) of the wall's direction
+    and no more than :data:`DOOR_STREET_REACH_FT` further from it than the
+    building's nearest point is from any street line. A line the wall is only
+    turned the same way as, beside its end or behind it, is no street it
+    faces: the doors there look at the neighbour (rel29 read,
+    1S1E07DD  -01600 and 1N2E27AA  -09100). A bent frontage in ``runs``
     (:func:`_door_runs`) is faced only by a wall it lies in front of
     (:func:`_run_faced`)."""
     from shapely.geometry import LineString, Polygon
@@ -4970,12 +4975,11 @@ def _doors_face_a_street(
     centre = (building.centroid.x, building.centroid.y)
     for a, b in walls:
         wall = LineString((a, b))
-        face = bearing_deg(a[0], a[1], b[0], b[1])
-        for (x1, y1, x2, y2), line in zip(lines, streets):
-            if bearing_delta(face, bearing_deg(x1, y1, x2, y2)) > tol_deg + DOOR_DRAWN_SLACK_DEG:
-                continue
-            if wall.distance(line) <= nearest + DOOR_STREET_REACH_FT:
-                return True
+        near = [
+            ln for ln, line in zip(lines, streets) if wall.distance(line) <= nearest + DOOR_STREET_REACH_FT
+        ]
+        if door_far.ahead_ft((a, b), centre, near, tol_deg + DOOR_DRAWN_SLACK_DEG, _BAND_FT) >= DOOR_LINE_MIN_FT:
+            return True
         for run in runs:
             if _run_faced((a, b), centre, run, tol_deg, nearest + DOOR_STREET_REACH_FT):
                 return True

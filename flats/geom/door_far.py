@@ -137,6 +137,29 @@ def stretch_ahead(
     return seen
 
 
+def ahead_ft(
+    wall: tuple[Sequence[float], Sequence[float]],
+    centre: Pt,
+    lines: Sequence[tuple[float, float, float, float]],
+    turn_deg: float,
+    band_ft: float,
+) -> float:
+    """How many feet of the street ``lines``, each within ``turn_deg`` of the
+    ``wall``, lie straight out in front of it (:func:`stretch_ahead`). Pieces
+    of one street add up. The band opens :data:`_EDGE_TOL_FT` behind the wall,
+    so a wall drawn on its street line still faces it."""
+    (ax, ay), (bx, by) = wall[0][:2], wall[1][:2]
+    back = math.hypot(centre[0] - (ax + bx) / 2.0, centre[1] - (ay + by) / 2.0)
+    if back <= 0.0:
+        return 0.0
+    # The wall is square to the line from its middle to the centre.
+    ux = (centre[0] - (ax + bx) / 2.0) / back * _EDGE_TOL_FT
+    uy = (centre[1] - (ay + by) / 2.0) / back * _EDGE_TOL_FT
+    set_in = ((ax + ux, ay + uy), (bx + ux, by + uy))
+    seen = (stretch_ahead(set_in, centre, ((x1, y1), (x2, y2)), turn_deg, 0.0, band_ft) for x1, y1, x2, y2 in lines)
+    return sum(s.length for s in seen if s is not None)
+
+
 def _ring(points: Any) -> Any | None:
     from shapely import make_valid
     from shapely.geometry import Polygon
@@ -192,4 +215,4 @@ def faces(
     return False
 
 
-__all__ = ["CONFIG", "Section", "faces", "reached", "sections", "stretch_ahead"]
+__all__ = ["CONFIG", "Section", "ahead_ft", "faces", "reached", "sections", "stretch_ahead"]
