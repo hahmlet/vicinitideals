@@ -160,7 +160,12 @@ def test_every_layer_of_a_server_that_adds_the_step_asks_without_it() -> None:
     servers = ("hydro.nationalmap.gov", "/Milwaukie_Zoning/", "maps.dsl.state.or.us", "gis.odot.state.or.us")
     held = {k: d for k, d in load_pipeline().datasets.items() if any(s in (d.url or "") for s in servers)}
     assert len(held) >= 28
-    assert not [k for k, d in held.items() if d.fetch_srid != 2269]
+    # The USGS network service holds its lines already moved, so the step undoes
+    # it: Ash Creek's corner by 1S124DD00301 is Metro's and the nhd layer's only
+    # when asked for in the working grid.
+    right_as_given = {"overlay_washington_drainage_hazard_nhd", "overlay_title3_offmap_nhd_small"}
+    assert {k for k, d in held.items() if "/NHDPlus_HR/" in d.url} == right_as_given
+    assert {k for k, d in held.items() if d.fetch_srid != 2269} == right_as_given
 
 
 def test_a_layer_with_nothing_declared_keeps_its_fingerprint() -> None:

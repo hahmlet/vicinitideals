@@ -20,6 +20,7 @@ from types import SimpleNamespace
 import pytest
 import shapely
 
+from flats.fit.searches import Searches
 from flats.fit import kept_plan
 from flats.foundation import settings as foundation_settings
 from flats.foundation.frame import frame
@@ -324,10 +325,11 @@ def test_the_hose_is_read_on_the_spot_asked_of(corpus, monkeypatch) -> None:  # 
     from flats.fit import fire
 
     waiting = q.cap_deferred(_over_the_cap(corpus), **_policies())
-    asked = dict(lot=waiting.lot, roads=None, **_policies())
     for route, reaches in ((120.0, True), (400.0, False), (None, False)):
         monkeypatch.setattr(fire, "route_ft", lambda *a, _r=route, **k: _r)
-        assert q._hose_reaches(waiting, waiting.drawing, **asked) is reaches
+        lot = dataclasses.replace(waiting.lot, searches=Searches())  # another route: nothing read of the last one
+        s = dataclasses.replace(waiting, lot=lot)
+        assert q._hose_reaches(s, s.drawing, lot=lot, roads=None, **_policies()) is reaches
 
 
 def test_a_share_the_measuring_cannot_settle_is_a_question_not_a_miss(corpus, monkeypatch) -> None:  # noqa: F811

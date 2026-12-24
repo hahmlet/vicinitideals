@@ -4231,11 +4231,12 @@ defaults:
   # facade feature and driveway approaches (cdc.430-84.middle-housing.txt
   # #L90-L247), and says nothing about where on the lot parking may stand.
   # 413-4 and 413-3 dimension a lot and its landscaping without a front- or
-  # side-yard ban. The townhouse rules in 430-84.4 B(5) keep front-yard
-  # parking off lots fronting only collectors or arterials, which is the
-  # unit-lot path on a street class no parking-placement value reads (the
-  # county map, street_class_washington, feeds driveway spacing; FOLLOWUPS
-  # 232 corrected "nothing measures" 2026-11-29); recorded as a doubt.
+  # side-yard ban. The townhouse rules in 430-84.4 B(5)(b) keep front-yard
+  # parking and driveways off sites fronting only collectors or arterials
+  # (#L387-L388, #L393-L397). That turns on the streets' classes, which no
+  # value here reads, so it is held on the townhouse form by
+  # flats/geom/busy_fronts.py off `townhouse_front` in
+  # flats/config/driveway_spacing.yaml (FOLLOWUPS 507, 2026-12-24).
 
 # THE LAYER-WIDE REFUSALS, one per standard, read 2026-09-29. Each applies in
 # every urban R district below (R-5 to R-25+) and, where noted, beyond.
@@ -10075,6 +10076,10 @@ drawn_areas:
       2026-12-23 (FOLLOWUPS 382): Aloha's Map 7.2 (page 21) carries another
       sheet's position tag, so its lands had been placed 4,992 ft west and
       8,502 ft north; it is now read in its true place, which page 22 shares.
+      Extended 2026-12-24 (FOLLOWUPS 508): 115 lots whose shading the sheets'
+      own street names, symbols and boundary lines cover, read from the
+      sheets' vector paths and checked on the county's own layer of the lands
+      (GE/PlanningTheme/MapServer/14).
     quote: "or/washington/_unincorporated/community-plan.raleigh-hills-garden-home.txt#L1306-L1312"
     cite: Raleigh Hills - Garden Home, Bull Mountain, Aloha - Reedville - Cooper Mountain, Cedar Hills - Cedar Mill, Sunset West, Bethany (with the North Bethany Subarea Plan's Map 19) and Metzger - Progress Community Plans, Local Street Connectivity (CDC 300-1, 390-3)
     note: >-
