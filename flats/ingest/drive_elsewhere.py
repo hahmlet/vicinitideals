@@ -110,6 +110,9 @@ DRIVE_HELD = frozenset(
         busier_street.DRIVE_BUSIER_STREET,
     }
 ) | SIGHT_HELD
+#: The mark a plan stood again for its steps carries
+#: (:func:`flats.ingest.foundation_cap.reconciled`).
+STEPS_MOVED = frozenset({fc.STAIR_MOVED, fc.STAIR_MOVED_FLAG})
 #: Whole screens tried at most, the first (the plan stood elsewhere) included.
 WAYS_MAX = 4
 #: Placements whose doors are read, at most, in one search.
@@ -402,7 +405,9 @@ def passes(
 ) -> bool:
     """Whether ``s`` -- ``first``'s lot screened with its plan stood
     elsewhere -- is GREEN outright and its drive stands on every reading
-    (module docstring), neither reading left on anything ``cleared`` names."""
+    (module docstring), neither reading left on anything ``cleared`` names.
+    The unsigned reading alone may name the steps' own move
+    (:func:`moved_unsigned`)."""
     if fc.stair_hits(s) or not (s.drawing or {}).get("fits"):
         return False
     if s.signed.colour is not flag_plan.Colour.green:
@@ -412,10 +417,27 @@ def passes(
             return False
         # Nothing the first did not hold; a reason that colours nothing (a
         # minimum density missed) rides along as it did.
-        if not passing_plan.held(x) <= passing_plan.held(before) - cleared:
+        holds = passing_plan.held(x)
+        if x is s.screening and moved_unsigned(s):
+            holds -= STEPS_MOVED
+        if not holds <= passing_plan.held(before) - cleared:
             return False
     read = [s.screened_on or lot, *_readings(lot)]
     return all(stands(s, here, by) for here in read)
+
+
+def moved_unsigned(s: Any) -> bool:
+    """Whether ``s`` names its steps' own move (:data:`STEPS_MOVED`) on the
+    unsigned reading and not on the signed one (FOLLOWUPS 390).
+
+    :func:`flats.ingest.foundation_cap.reconciled` compares a plan stood again
+    for its steps with its own first placement. Where that one was held on
+    something the move clears, the signed reading turns GREEN outright and
+    says nothing; the unsigned reading stays YELLOW, for the rules nobody
+    has signed, and is marked as moved because it is now held on less. That
+    names no open question, and refused a plan GREEN on every check
+    (1S114BD01900: its first placement stood in the drive's clear area)."""
+    return bool(STEPS_MOVED & passing_plan.held(s.screening)) and not STEPS_MOVED & passing_plan.held(s.signed)
 
 
 def _readings(lot: Any) -> tuple[Any, ...]:
@@ -496,6 +518,7 @@ def replaced(
                 "first_held": sorted(passing_plan.held(s.signed)),
                 "first_building": (s.drawing or {}).get("building"),
                 "readings": 1 + len(alone),
+                **({"steps_moved_unsigned": True} if moved_unsigned(answer) else {}),
                 **({} if lot is unranked else {"street_class": "read with the driveway spacing"}),
                 "ruling": RULING,
             }
