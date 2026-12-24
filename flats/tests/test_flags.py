@@ -582,13 +582,15 @@ def test_a_flag_raised_with_the_lot_key_alone_is_planned_on_the_lot_alone() -> N
 
     root = Path(flag_plan.__file__).resolve().parents[1]
     sources = {p: p.read_text(encoding="utf-8") for p in root.rglob("*.py") if "tests" not in p.parts}
-    names: dict[str, str] = {}
+    constant = re.compile(r'^([A-Z_][A-Z0-9_]*)\s*=\s*"([A-Z0-9-]+)"', re.M)
+    everywhere: dict[str, str] = {}
     for text in sources.values():
-        for m in re.finditer(r'^([A-Z_][A-Z0-9_]*)\s*=\s*"([A-Z0-9-]+)"', text, re.M):
-            names[m.group(1)] = m.group(2)
+        everywhere.update(constant.findall(text))
     reg = flag_plan.registry()
     wrong = []
     for path, text in sources.items():
+        # Several modules call their own flag FLAG: a file's own name comes first.
+        names = everywhere | dict(constant.findall(text))
         for m in re.finditer(r'Flag\(\s*("?[A-Za-z0-9_\-]+"?),\s*flag_plan\.LOT\b', text):
             code = names.get(m.group(1).strip('"'), m.group(1).strip('"'))
             if code in reg.types and len(reg[code].key) != 1:
