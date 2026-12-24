@@ -162,6 +162,10 @@ def test_a_spot_is_read_on_its_own_ground() -> None:
     assert not bank.clears(_box(shapely.box(10, 60, 90, 85)))
     # The bank's foot under the back wall: 3 ft up, the doors within the cap.
     assert bank.clears(_box(shapely.box(10, 38, 90, 63)))
+    # The flatter it is at the doors, the fewer the risers.
+    flat, near = _box(shapely.box(10, 20, 90, 45)), _box(shapely.box(10, 38, 90, 63))
+    assert 0 <= bank.risers(flat) < bank.risers(near)
+    assert se.Ground(_Ground(BANK.z, "dem_10m"), LOT).risers(near) == 0
 
 
 # --- what a spot is asked -------------------------------------------------------

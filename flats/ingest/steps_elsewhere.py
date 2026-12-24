@@ -17,7 +17,8 @@ So a lot whose finished answer is RED and bound on those checks alone
 lot as :mod:`flats.ingest.drive_elsewhere` carries its own
 (:attr:`flats.ingest.drive_elsewhere.DriveTry.steps`): a plan whose doors do
 not read clear is stood at another placement the fit lists, each angle, then
-with the lane on the other flank (:func:`spot_checked`). First one that clears
+with the lane on the other flank, the flattest ground at the doors first
+(:func:`spot_checked`). First one that clears
 everything a spot decides at once, the drive and the court included, as
 :mod:`flats.ingest.all_holds` asks it; else one whose doors clear; else one
 whose doors only hold a question. Every check then runs on the new spot as on
@@ -53,7 +54,7 @@ from __future__ import annotations
 import contextlib
 import dataclasses
 import math
-from collections.abc import Callable, Sequence
+from collections.abc import Callable, Iterable, Sequence
 from typing import Any
 
 from flats.foundation import settings as foundation_settings
@@ -136,18 +137,31 @@ class Ground:
         drops = [(top[:, None] - z(doors)).max(axis=1) for doors in self._doors]
         return self._s.slab_top_in + 12.0 * np.minimum(*drops)
 
-    def clears(self, ring: Sequence[Sequence[float]]) -> bool:
-        """Whether the building drawn as ``ring`` may have every door within
-        the cap; True where the ground is not read."""
+    def worst_in(self, ring: Sequence[Sequence[float]]) -> float | None:
+        """The least the worst door of the building drawn as ``ring`` can
+        stand above the ground, inches; None where the ground is not read."""
         import numpy as np
 
         if self._z is None:
-            return True
+            return None
         at = np.asarray(ring, dtype=float)[:4, :2]
         sides = np.diff(at, axis=0)
         side = sides[int(np.argmax(np.hypot(*sides.T)))]
         worst = float(self._worst_in(at.mean(axis=0)[None], side / np.hypot(*side))[0])
-        return not worst > self.most_in + GRID_IN  # (Not a number: not read.)
+        return None if np.isnan(worst) else worst
+
+    def clears(self, ring: Sequence[Sequence[float]]) -> bool:
+        """Whether that building may have every door within the cap; True where
+        the ground is not read."""
+        worst = self.worst_in(ring)
+        return worst is None or worst <= self.most_in + GRID_IN
+
+    def risers(self, ring: Sequence[Sequence[float]]) -> int:
+        """How many risers that building's worst door asks for at least: what
+        the spots listed are read in the order of, the flattest first. All
+        alike where the ground is not read."""
+        worst = self.worst_in(ring)
+        return 0 if worst is None else max(0, math.ceil((worst - self._s.landing_drop_in) / self._s.riser_in))
 
     def holds(self, way_deg: float = 0.0) -> bool:
         """Whether any spot on the lot may, the building turned every
@@ -253,7 +267,7 @@ def _grade(s: Any | None, first: Any, lot: Any, by: Any) -> Colour | None:
 def could_be_green(s: Any) -> bool:
     """Whether nothing but what a spot decides stands beside the steps on
     ``s``: another way than the first is worth a whole screen."""
-    return drive_elsewhere._colouring(s.signed) <= all_holds.SPOT_FLAGS | {fc.STAIR_ROOM_FLAG}
+    return all_holds.spot_asks(s.signed) <= all_holds.SPOT_FLAGS | {fc.STAIR_ROOM_FLAG}
 
 
 def opened(
@@ -414,8 +428,13 @@ def spot_checked(
         "swept_max": all_holds.SWEPT_MAX,
     }
 
+    def flattest(spots: Iterable[tuple[Any, dict[str, Any]]]) -> list[tuple[Any, dict[str, Any]]]:
+        return sorted(spots, key=lambda spot: ask.ground.risers(spot[1]["building"]))
+
     def listed(on: Any, side: Callable[[Any, dict[str, Any]], bool]) -> list[tuple[Any, dict[str, Any]]]:
-        """Every place the fit lists on ground its doors may clear, once."""
+        """Every place the fit lists on ground its doors may clear, once: the
+        fewest risers at the worst door first, so the :data:`READ_MAX` read
+        are the likeliest, then the fit's own order, nearest the street."""
         found: dict[str, tuple[Any, dict[str, Any]]] = {}
 
         def noted(at: Any, drawn: dict[str, Any]) -> bool:
@@ -424,7 +443,7 @@ def spot_checked(
             return False
 
         stood_elsewhere(s, free, on, terrain, noted, across=True, **how)
-        return list(found.values())
+        return flattest(found.values())
 
     def stood(spots: list[Any], tier: int) -> Any | None:
         on_lot, keep, take = tiers[tier]
@@ -457,7 +476,7 @@ def spot_checked(
         if other is not None:
             more = listed(other, lambda at, drawn: drive_elsewhere.clear_of_side(s, lot, drawn))
             moved = stood(more, 0)
-            spots += more
+            spots = flattest([*spots, *more])
     for tier in (1, 2):
         # As good where it stands: whatever holds it is no step's.
         if moved is None and not tiers[tier][1](s, s.drawing):
