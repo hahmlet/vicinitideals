@@ -111,20 +111,35 @@ def test_the_drive_runs_from_the_aisle_to_the_side_street(plan) -> None:
     assert sd.KEY not in s.drawing
 
 
-def test_a_court_no_wider_than_its_row_is_left_by_the_stalls_half_of_the_aisle(plan) -> None:
-    """The first stall stands at the drive's mouth: a drive hard against the
-    aisle's far side leaves a car no way in (FOLLOWUPS 376)."""
+def test_a_court_no_wider_than_its_row_is_left_where_a_car_was_seen_to_get_in(plan, monkeypatch) -> None:
+    """The first stall stands at the drive's mouth: a drive narrower than the
+    aisle stands only where the car was found to use every stall
+    (:mod:`flats.score.drive_mouth`; FOLLOWUPS 376)."""
     s = plan()
-    assert _drive(s).bounds[1] == pytest.approx(70.0)
+    gap, stall = sd._aisle_reads(s)
+    aisle, width = 45.0 - gap - stall, sd._width(s)
+    assert _drive(s).bounds[1] == pytest.approx(65.0 + gap)  # hard against the aisle's far side
     narrow = dataclasses.replace(s, fit=dataclasses.replace(s.fit, court_across_ft=80.0))
-    off = (22.0 - sd._width(s)) / 2
-    assert off > 0
-    assert _drive(narrow).bounds[1] == pytest.approx(70.0 + off)
-    # The stalls by the building instead: the aisle is 88..110.
-    built = dataclasses.replace(narrow, lot=dataclasses.replace(narrow.lot, carve=shapely.box(0, 60, 10, 90)))
-    assert 90.0 <= _drive(built).bounds[1] and _drive(built).bounds[3] <= 110.0 - off
-    # One lot's drives are kept by what they were asked of: not each other's.
-    assert _drive(s).bounds[1] == pytest.approx(70.0)
+    asked = []
+
+    def places(key):
+        asked.append(key)
+        return ((3.0, 5.0),)
+
+    monkeypatch.setattr(sd.drive_mouth, "places", places)
+    off = sd.mouth_places(narrow)
+    (key,) = set(asked)
+    assert key[0] == 4 and key[5] == width
+    assert off == ((key[3] - width - 5.0, key[3] - width - 3.0),)
+    drive = _drive(narrow)
+    assert 65.0 + gap + aisle - drive.bounds[3] == pytest.approx(off[0][1])
+    # The stalls by the building instead, the way out behind the aisle barred.
+    built = dataclasses.replace(narrow, lot=dataclasses.replace(narrow.lot, carve=shapely.box(0, 60, 10, 88)))
+    assert _drive(built).bounds[1] - (65.0 + gap + stall) >= off[0][0] - 1e-6
+    # A court nobody searched has no drive; one drawn wider asks nothing.
+    monkeypatch.setattr(sd.drive_mouth, "places", lambda key: ())
+    assert _drive(narrow) is None
+    assert sd.mouth_places(s) is None and _drive(s) is not None
 
 
 def test_a_neighbours_ground_between_the_court_and_the_street_proves_nothing(plan) -> None:

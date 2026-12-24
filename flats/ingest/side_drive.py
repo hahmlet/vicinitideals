@@ -54,6 +54,10 @@ from shapely.geometry import LineString, MultiLineString, Point, Polygon, box
 from flats.fit.searches import exact, kept, rings
 from flats.geom.edges import EdgeClass
 from flats.geom.street_class import FRONT_ACCESS
+from flats.score import drive_mouth
+from flats.score.paper import court_across
+from flats.score.screen import _fix
+from flats.score.turns import Shape
 
 Line = tuple[float, float, float, float]
 
@@ -209,27 +213,48 @@ def _aisle_reads(s: Any) -> tuple[float, float]:
     )
 
 
-def _no_mouth(s: Any) -> bool:
-    """Whether the court stands flush behind the building no wider than its
-    row and room to turn (:attr:`flats.fit.rectangle.Fit.court_across_ft`),
-    so the first stall is at the drive's own mouth. The turning ledger's
-    end-fed court runs out aisle-wide (:class:`flats.fit.turning.Court`); a
-    drive narrower than the aisle, hard against its far side, leaves a car no
-    way into that stall (FOLLOWUPS 376; the same car, the same search)."""
-    return s.fit.court_across_ft is not None and side_fed(s)
+def mouth_places(s: Any) -> tuple[tuple[float, float], ...] | None:
+    """Where across its aisle the drive of ``s``'s court may stand, in feet
+    from the stalls to the drive's nearer edge, or None where nothing asks.
+
+    Asked of a court drawn no wider than its row and room to turn
+    (:attr:`flats.fit.rectangle.Fit.court_across_ft`): the first stall is at
+    the drive's own mouth, and the turning ledger's end-fed court runs out
+    aisle-wide. A drive narrower than the aisle stands only where the car was
+    found to use every stall (:mod:`flats.score.drive_mouth`; FOLLOWUPS 376),
+    and nowhere (an empty answer) in a court nobody searched."""
+    if s.fit.court_across_ft is None or not side_fed(s):
+        return None
+    facts, width = s.lot.facts, _width(s)
+    across = court_across(s.design, s.rules, facts.alley, corner=facts.corner, fix=_fix(s.fit))
+    shape, fix = across.turn_shape, across.fix
+    if not isinstance(shape, Shape):
+        return ()  # no single row the car was asked about
+    aisle = shape.aisle_ft + fix.aisle_ft
+    if width >= aisle:
+        return None
+    key = (shape.stalls, shape.stall_w_ft + fix.stall_ft, shape.stall_d_ft, aisle, fix.dead_end_ft, width)
+    return tuple((aisle - width - hi, aisle - width - lo) for lo, hi in drive_mouth.places(key))
 
 
 def _aisles(s: Any, depth: float) -> list[tuple[float, float]]:
-    """The depths of the court its aisle may stand at, from its edge by the
-    building: the bands :func:`flats.fit.draw.court_end_opening_ft` reads.
-    Of a court drawn no wider than its row (:func:`_no_mouth`), the part of
-    each its drive may leave by: the middle of the aisle or nearer the
-    stalls."""
+    """The depths of the court its drive may leave by, from its edge by the
+    building: the bands :func:`flats.fit.draw.court_end_opening_ft` reads for
+    its aisle, and of a court no wider than its row the part of each
+    :func:`mouth_places` lets a drive stand in."""
     gap, stall = _aisle_reads(s)
     aisle = depth - gap - stall
+    held = mouth_places(s)
+    if held is not None:
+        if not 0.0 < aisle < depth - gap:
+            return []
+        width = _width(s)
+        # The stalls stand behind the aisle, or between it and the building.
+        behind = [(gap + aisle - hi - width, gap + aisle - lo) for lo, hi in held]
+        before = [(gap + stall + lo, gap + stall + hi + width) for lo, hi in held]
+        return [(a, b) for a, b in (*behind, *before) if a >= gap - 1e-6 and b <= depth + 1e-6]
     if 0.0 < aisle < depth - gap:
-        off = max(0.0, (aisle - _width(s)) / 2) if _no_mouth(s) else 0.0
-        return [(gap + off, gap + aisle), (depth - aisle, depth - off)]
+        return [(gap, gap + aisle), (depth - aisle, depth)]
     return [(min(gap, depth), depth)]
 
 
@@ -305,7 +330,7 @@ class Site:
         reads = (
             frozenset(self.named), tuple(self.streets), tuple(self.yards_ft), self.width, self.spaced,
             repr(lot.driveway_spacing_at), repr(lot.state_highway_at), exact(lot.lot_geom),
-            tuple(map(exact, self.barred)), _aisle_reads(self.s), _no_mouth(self.s),
+            tuple(map(exact, self.barred)), _aisle_reads(self.s), mouth_places(self.s),
         )
         return kept(lot, "drive site", reads, object)
 

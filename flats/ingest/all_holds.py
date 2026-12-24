@@ -300,7 +300,10 @@ def narrow_court(s: Any) -> Any | None:
         return None
     if not 0.0 < court.width_ft <= fit.across_ft - NARROWER_FT:
         return None
-    return dataclasses.replace(s, fit=dataclasses.replace(fit, court_across_ft=court.width_ft))
+    slim = dataclasses.replace(s, fit=dataclasses.replace(fit, court_across_ft=court.width_ft))
+    if side_drive.mouth_places(slim) == ():
+        return None  # no place a drive as wide as the code's lets a car reach the first stall
+    return slim
 
 
 def spot_checked(
