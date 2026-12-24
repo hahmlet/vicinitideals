@@ -997,17 +997,17 @@ TRACED: tuple[Traced, ...] = (
     # band's outer edge, where the trace stopped, not the ground. Every
     # Portland GREEN 950-6,000 ft from FEMA's area was screened for ground at
     # or below the nearest boundary sample's BFE plus the tolerance; the 60
-    # that were (all in the lidar gap of outer SE Portland, 1S2E12/14,
-    # 1S3E06/07) were traced again over a 3 sq mi clip with a 6,500 ft band
-    # on the 10 m DEM. The file is that trace. A full-city re-run with a wider
-    # band is still owed (hand-off). Same closer look, never RED.
+    # that were (all in outer SE Portland, 1S2E12/14, 1S3E06/07) were traced
+    # again over a 3 sq mi clip with a 6,500 ft band. The file is that trace,
+    # on the State's lidar since 2026-12-24 (FOLLOWUPS 501; the 10 m DEM and
+    # its 3 ft tolerance before). A full-city re-run with a wider band is
+    # still owed (hand-off). Same closer look, never RED.
     Traced(
         "pdx_flood_edge_wide",
         "ground on this lot is at or below FEMA's 100-year flood elevation and runs, at that "
         "level, from the edge of FEMA's mapped flood area more than 1,000 ft away, so "
         "Portland's flood rule carries the flood area onto the lot though FEMA's map stops "
-        "short of it; the ground there is known only to the coarse 10 m map, so a survey "
-        "settles where the line falls",
+        "short of it; a survey settles where the line falls",
         "PCC 24.50.050 (where ground at the boundary of the special flood hazard area shown on "
         "the FIRM is at or below the base flood elevation, the boundary is extended until it "
         "intercepts the base flood elevation contour); 24.50.060 (flood hazard reduction); "
@@ -1024,18 +1024,11 @@ TRACED: tuple[Traced, ...] = (
     # elevations are the elevations the ground is read against. Ground beside
     # FEMA's line at or below its BFE is that conflict; where the Manager puts
     # the line is the city's call, so the lot is the closer look, as FEMA's
-    # fringe is. Traced by scripts/flats_trace_flood_edge.py, as Portland's;
-    # Gresham has no 1 m lidar on the scan host, so the 10 m DEM (3 ft
-    # tolerance, 6 m cells, EDGE_FT 20) over a 3,000 ft band, in six clipped
-    # pieces dissolved. 1S3E10CA-12200, 4.5 ft off an AE line on ground below
-    # its BFE of 304 ft, was GREEN. The 3,000 ft band stopped short (FOLLOWUPS
-    # 202, flood-202 2026-12-19): nine Gresham GREENs past it stood on ground
-    # at or below the nearest boundary sample's BFE plus the tolerance, so a
-    # clip of Gresham zoning round them was traced again with a 6,500 ft band
-    # (same DEM, cells and tolerance) and the 111 features reaching past the
-    # first tracing appended whole (the file's source "extended" says so).
-    # Eight are reached, most by one Johnson Creek feature off the AH zone at
-    # 273 ft, and are the closer look; 1N3E32AB-07300 is not. Seeded from
+    # fringe is. Traced by scripts/flats_trace_flood_edge.py, as Portland's:
+    # the whole city at once over a 6,500 ft band (a 3,000 ft one stopped
+    # short of nine GREENs, flood-202 2026-12-19), on the State's 1 m lidar
+    # since 2026-12-24 (FOLLOWUPS 501); before that Gresham was read on the
+    # 10 m DEM (3 ft tolerance, 6 m cells). Seeded from
     # Gresham's own mapped area only: Portland's 24.50.050 extends only the
     # area on Portland's FIRMs (24.50.040 B, 24.50.txt#L143), so the same
     # water carried west over the city line is not Portland flood area.
@@ -1064,7 +1057,7 @@ TRACED: tuple[Traced, ...] = (
     # established by the City Engineer" (bdc.60.10.floodplain.txt#L52-L60).
     # Two things follow, both closer looks: ground beside FEMA's line at or
     # below its BFE (the same lidar trace as Portland's, 2 m cells, EDGE_FT
-    # 7, eight clipped pieces dissolved); and a 50 ft ring round every Zone A
+    # 7); and a 50 ft ring round every Zone A
     # and AO polygon, where FEMA gives no elevation and the ground cannot
     # settle the edge (HOW no_bfe_ring; the 50 ft is a judgement, the
     # distance the FOLLOWUPS 202 near-edge read used). 1S116DA06200 (ground
