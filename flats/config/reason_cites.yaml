@@ -115,7 +115,7 @@ flags:
   ENTRANCE-TURNED: {fields: [entrance_faces_street], measure: "the fit stands the doors turned away from the street, and the zone's entrance rule is unread or unclear"}
   ENTRANCE-DRAWN: {fields: [entrance_faces_street], measure: "no drawing shows the building with its doors toward a street the lot touches", design: "front doors along the pod's 80 ft face"}
   ENTRANCE-SIDE-DOOR: {ruling: ["2026-11-10-side-door-fit-yellow", "2026-11-08-no-porch-end-door"], fields: [entrance_faces_street], measure: "the street-facing fit against the fit it needed, feet", design: "doors on the 80 ft face only; no street-facing end door"}
-  ENTRANCE-STREET: {fields: [entrance_faces_street], measure: "the code names one street for the doors and the lot has more than one street, or its streets were not measured"}
+  ENTRANCE-STREET: {fields: [entrance_faces_street], measure: "the code names one street for the doors and the lot has more than one street, or its streets were not measured, or the city's transit map does not settle which one it is"}
   MEASURE-STREET-DIRECTION: {fields: [entrance_faces_street, orientation_constraint], measure: "which way the lot's street line runs was not measured"}
   MEASURE-TOLERANCE: {measure: "a check misses or clears by less than its tolerance (flats/config/slack.yaml or the check's own allowance)"}
   LOT-SHORT-BY-AN-INCH: {ruling: ["2026-12-23-lot-short-by-an-inch-yellow", "2026-12-14-steps-inch-not-a-failure"], fields: [min_lot_width_ft, min_average_lot_width_ft, min_lot_depth_ft, min_frontage_ft, min_lot_sqft], measure: "the lot's length between its lines on the county map, short of the code's minimum by an inch (1/12 ft) or less; or its area, short by no more than an inch times its longest side"}

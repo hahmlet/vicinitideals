@@ -438,12 +438,16 @@ def door_limit(rules: "ZoneResolution", design: Design) -> float | None:
     return door_rule(rules, design)
 
 
+#: The ``entrance_faces_street`` values that make the doors face a street.
+ENTRANCE_REQUIRED = ("required", "required_named", "required_transit")
+
+
 def door_rule(rules: "ZoneResolution", design: Design) -> float | None:
     """:func:`door_limit` as the code states it, whether or not the search
     for a side-door fit (:func:`doors_to_the_side`) is under way."""
     if design.door_face != "width" or faces_the_street(rules, design):
         return None
-    if rules.get("entrance_faces_street") not in ("required", "required_named"):
+    if rules.get("entrance_faces_street") not in ENTRANCE_REQUIRED:
         return None
     got = rules.get(ENTRANCE_ANGLE_FIELD)
     return float(got) if isinstance(got, (int, float)) and got > 0 else 0.0
@@ -512,6 +516,14 @@ def entrance_street_named(rules: "ZoneResolution", design: Design) -> bool:
     return design.door_face is not None and (
         rules.get("entrance_faces_street") == "required_named"
     )
+
+
+def entrance_street_transit(rules: "ZoneResolution", design: Design) -> bool:
+    """Whether the zone makes the doors of ``design`` face the lot's transit
+    street of the highest class where it has more than one street
+    (``entrance_faces_street: required_transit``, PCC 33.120.231.B.3;
+    :mod:`flats.ingest.door_transit` reads which street that is)."""
+    return design.door_face is not None and rules.get("entrance_faces_street") == "required_transit"
 
 
 def turns_on_the_street(rules: "ZoneResolution", design: Design) -> bool:

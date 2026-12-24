@@ -254,8 +254,10 @@ from flats.geom.durham_apron import (
 from flats.geom import access_setback, access_strip, corner_rank, driveway_lot_line, driveway_spacing
 from flats.geom.flag_lot import observed_flag_lot, shape_record
 from flats.geom import sewer
+from flats.ingest import door_transit
 from flats.ingest import foundation_cap
 from flats.foundation import settings as foundation_settings
+from flats.foundation.doors import entrance_required
 from flats.rules import step_projections
 from flats.ingest.flatter import (
     DRIVE_TOL_FT,
@@ -2324,13 +2326,33 @@ _EDGE_CLASS: dict[str, EdgeClass] = {
 }
 
 
+def _zone_block(row: Mapping[str, Any], layers: Mapping[str, Layer] | None) -> Any:
+    """The zone the lot is screened under, or None where no code was read."""
+    home = _home_layer(row, layers) if layers is not None else None
+    return home.zones.get(screened_zone(row, layers)) if home is not None else None
+
+
+def _only_drives(row: Mapping[str, Any]) -> bool:
+    """Whether s4 read every street line of the lot off a private road or
+    drive. False where it recorded no kinds."""
+    raw = json.loads(row.get("edges_json") or "[]")
+    kinds = _street_kinds(row) or []
+    street = [k for e, k in zip(raw, kinds) if e[4] == STREET_CLASS]
+    return len(kinds) == len(raw) and bool(street) and all(k in DRIVE_STREET_KINDS for k in street)
+
+
 def lot_edges(
     row: Mapping[str, Any],
     geom: Any = None,
     corridors: Sequence[Corridor] = (),
     layers: Mapping[str, Layer] | None = None,
+    door_exempt: bool = False,
 ) -> LotEdges | None:
     """s4's edge record as the envelope reads it, or None where s4 traced none.
+
+    ``door_exempt``: the code's entrance rule does not reach the lot (a
+    Portland flag lot, PCC 33.110.230.B.4, 33.120.231.B.4), so a private drive
+    the code counts as a street is one for the doors too.
 
     The class letters map one to one, but for the alley: s4 records it as
     ``A`` whatever side of the lot it runs along, and the corpus holds the
@@ -2407,7 +2429,8 @@ def lot_edges(
     # lot; and not where no code was read -- unless no public street serves
     # the lot (below).
     home = _home_layer(row, layers) if layers is not None else None
-    drives_face = home is not None and home.private_drives is not None and home.private_drives.faces_doors
+    ruled = home.private_drives if home is not None else None
+    drives_face = ruled is not None and (ruled.faces_doors or (door_exempt and ruled.street))
     edges: list[Edge] = []
     for (x1, y1, x2, y2, letter), stretch, off_line, scenic_line, clear_line, rank, end_rank_, kind, faces in zip(
         raw, cover, off, scenic, clear, ranks, end_ranks, kinds, facing, strict=True
@@ -3752,7 +3775,14 @@ def lot_from_row(
     observed = observed_facts(row, layers, corridors)
     lot_wkb = row.get("lot_wkb")
     lot_geom = shapely.from_wkb(lot_wkb) if lot_wkb else None
-    edges = lot_edges(row, lot_geom, corridors, layers)
+    edges = lot_edges(row, lot_geom, corridors, layers, observed.get(door_transit.FLAG_LOT) is True)
+    # The street the doors must face where the code names the transit street
+    # (PCC 33.120.231.B.3; FOLLOWUPS 386).
+    entrance_street_read: bool | None = None
+    if door_transit.zone_names_it(_zone_block(row, layers), observed):
+        edges, entrance_street_read = door_transit.held_to_transit(
+            edges, lot_geom, row.get("jurisdiction"), observed, only_drives=_only_drives(row)
+        )
     observed.update(observed_widening(_layer_id(row), edges))
     off_end = stub_frontage_of(row, edges)
     observed.update(
@@ -3838,6 +3868,7 @@ def lot_from_row(
         # No street line faces an RF-RM2/RMP zone: Portland's bar on a drive
         # through that setback reaches none (33.130.215.B.1.b, FOLLOWUPS 222).
         streets_across_clear=streets_across_clear(edges, _layer_id(row), row.get("zone")),
+        entrance_street_read=entrance_street_read,
         # The same streets each measured only to where the rounded corner
         # begins: Gresham's corner frontage, "from the corner radius end
         # point to the property corner" (FOLLOWUPS 175).
@@ -14179,6 +14210,24 @@ def _street_lot_lines(lot: QuadfitLot) -> tuple[tuple[float, float, float, float
     )
 
 
+def _front_face_lines(s: Screened, here: QuadfitLot) -> tuple[tuple[float, float, float, float], ...]:
+    """The lines the building's front face is named against
+    (:func:`flats.foundation.frame.frame`): every street line, but only the
+    ones a front door may face (:func:`_door_streets`) where the code makes
+    the doors face a street and the lot has a street line they may not --
+    a private drive beside a public street, a street the code does not name
+    -- so the steps are measured at the face the doors stand on (FOLLOWUPS 386)."""
+    every = (*_street_lines(here), *_side_street_lines(here))
+    if here.edges is None or not entrance_required(s.rules, here.facts.entrance_side_fit):
+        return every
+    doors = tuple((e.x1, e.y1, e.x2, e.y2) for e in _door_streets(here.edges))
+    shut = any(
+        not e.door_street and not e.alley and e.cls in (EdgeClass.front, EdgeClass.street_side)
+        for e in here.edges.edges
+    )
+    return doors if shut and doors else every
+
+
 def cap_inputs(s: Screened) -> dict[str, Any]:
     """What :func:`flats.ingest.foundation_cap.checked` reads off ``s``
     besides its drawing: the lot, its ground classes, the street lines of
@@ -14187,7 +14236,7 @@ def cap_inputs(s: Screened) -> dict[str, Any]:
     yards = stair_yards_of(s, here)
     return dict(
         lot_geom=here.lot_geom, classes=here.foundation_classes, tlid=here.tlid,
-        streets=lambda: (*_street_lines(here), *_side_street_lines(here)),
+        streets=lambda: _front_face_lines(s, here),
         yards=None if yards is None else yards.ground, yards_key=None if yards is None else yards.key,
         yard_rule=None if yards is None else yards.rule, strict_yards=None if yards is None else yards.strict,
         street_yards=None if yards is None else yards.street, street_lines=_street_lot_lines(here),

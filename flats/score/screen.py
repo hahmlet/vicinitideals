@@ -106,6 +106,7 @@ from flats.score.paper import (
     endwise_turned_only,
     endwise_yard_ft,
     entrance_street_named,
+    entrance_street_transit,
     entrance_unsettled,
     faces_the_street,
     home_lot_standard,
@@ -1869,6 +1870,12 @@ class LotFacts:
     #: (:data:`ENTRANCE_STREET`). False where nothing measured the lot; the
     #: bridge sets it True where the fact went unobserved.
     through_lot: bool = False
+    #: Where the code makes the doors face the lot's transit street
+    #: (``entrance_faces_street: required_transit``): True where the lot has
+    #: one street or the city's map settles which one that is, and the doors
+    #: are held to it; False where it does not; None where nothing read it
+    #: (:func:`flats.ingest.door_transit.held_to_transit`).
+    entrance_street_read: bool | None = None
     #: The bearings of the lot's front lot lines, degrees mod 180, the ones
     #: the fit's angles are read against (:func:`flats.score.paper.door_turned`,
     #: FOLLOWUPS 153). Empty where nothing measured the lot, which leaves a
@@ -3870,6 +3877,21 @@ def _checks(
         fit.fits
         and entrance_street_named(rules, design)
         and (lot.corner or lot.through_lot or not lot.street_bearings)
+    ):
+        unmeasured.add(ENTRANCE_STREET)
+    # The same where the code names the transit street of the highest class
+    # (FOLLOWUPS 386): held where the city's map does not settle which one
+    # that is, or nothing read it on a lot that may have several streets.
+    if (
+        fit.fits
+        and entrance_street_transit(rules, design)
+        and lot.entrance_street_read is not True
+        and (
+            lot.entrance_street_read is False
+            or lot.corner
+            or lot.through_lot
+            or not lot.street_bearings
+        )
     ):
         unmeasured.add(ENTRANCE_STREET)
     # Which way the street runs (FOLLOWUPS 164): where the code turns on how

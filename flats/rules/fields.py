@@ -2820,10 +2820,15 @@ _F: tuple[FieldDef, ...] = (
         "entrance faces (the official address, the street with the most "
         "foot traffic, a mapped access street) -- which nothing the screen "
         "reads tells, so a corner or through lot, or one whose streets were "
-        "never measured, is held out of GREEN on ENTRANCE-STREET.",
+        "never measured, is held out of GREEN on ENTRANCE-STREET. "
+        "`required_transit`: `required`, and on a lot with more than one "
+        "street the entrance faces the transit street of the highest class "
+        "(PCC 33.120.231.B.3), which the city's transit map names "
+        "(flats.ingest.door_transit); where the map does not settle it the "
+        "lot is held out of GREEN on the same flag.",
         None,
         "building_orientation",
-        choices=("required", "required_named", "alternative", "not_required", "unclear"),
+        choices=("required", "required_named", "required_transit", "alternative", "not_required", "unclear"),
         label="front-door orientation rule",
     ),
     FieldDef(

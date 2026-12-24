@@ -86,11 +86,11 @@ def load(path: Path = CONFIG) -> Rules:
 
 def rule_for(resolution: Any, rules: Rules | None = None) -> Rule | None:
     """The grade rule the zone's main-entrance standard carries, or None:
-    the resolved ``entrance_faces_street`` is ``required`` or
-    ``required_named`` and its quote lies in a section a rule reaches."""
+    the resolved ``entrance_faces_street`` is ``required``,
+    ``required_named`` or ``required_transit`` and its quote lies in a section a rule reaches."""
     rules = load() if rules is None else rules
     try:
-        if resolution.get("entrance_faces_street") not in ("required", "required_named"):
+        if resolution.get("entrance_faces_street") not in ("required", "required_named", "required_transit"):
             return None
         value = resolution.values.get("entrance_faces_street")
     except AttributeError:

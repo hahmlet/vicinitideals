@@ -11903,3 +11903,38 @@
     - flats/score/lot_inch.py
     - flats/score/screen.py
     - flats/config/flags.yaml
+
+- id: 2026-12-23-portland-doors-public-and-transit-street
+  kind: ruling
+  date: 2026-12-23
+  scope:
+    county: multnomah
+    city: portland
+  question: >-
+    Which street must the front doors face on a Portland lot with more than
+    one, where one of them is a private street or drive, or where the zone is
+    multi-dwelling?
+  ruling: >-
+    COORDINATOR CALL 2026-12-23, not a Steph ruling: the code's own words are
+    followed. Where a public street also touches the lot the doors face the
+    public one (PCC 33.110.230.B.3, 33.120.231.B.3, 33.130.250.B.2,
+    33.140.265.D.2.c). In the multi-dwelling zones the doors of a lot on
+    several public streets face the transit street of the highest class; with
+    none, or all of one class, either (33.120.231.B.3). Where only the private
+    drive touches the lot, 2026-11-28-private-drive-is-the-street-for-doors
+    stands. The drive stays a street for the setbacks, the corner and the car.
+  effect: >-
+    portland.yaml and multnomah/_unincorporated.yaml private_drives doors
+    false; entrance_faces_street required_transit in RM1 to RM4 and RX (CI1
+    takes RM1's). The class is read off the city's transit street map
+    (flats/ingest/door_transit.py); where the map does not settle which street
+    ranks highest the lot is YELLOW on ENTRANCE-STREET, never GREEN. A flag
+    lot is exempt, as the section says. The six steps are measured at the face
+    the doors stand on.
+  source: coordinator call 2026-12-23 (lane pdx-doors-386, FOLLOWUPS 386)
+  encoded_in:
+    - flats/config/jurisdictions/or/multnomah/portland.yaml
+    - flats/config/jurisdictions/or/multnomah/_unincorporated.yaml
+    - flats/ingest/door_transit.py
+    - flats/ingest/quadfit.py
+    - flats/score/screen.py
