@@ -118,12 +118,10 @@ def test_a_corners_other_street_answers_with_its_own_setback() -> None:
 
 
 def test_true_north_can_only_add_to_a_yard() -> None:
-    leaning = Setbacks(
-        front_ft=15, side_ft=0, rear_ft=0, north_ft=NORTH, east_west_ft=EAST_WEST, true_north_deg=2.0
-    )
+    # Off the grid's north by 2 degrees the east line faces a little north.
+    leaning = Setbacks(front_ft=15, side_ft=0, rear_ft=0, north_ft=NORTH, true_north_deg=2.0)
     (ends,) = end_yards(_box(200, 180, (F, S, R, S)), leaning, 80)
-    assert ends == pytest.approx((EAST_WEST, EAST_WEST), abs=1.3) and min(ends) >= EAST_WEST - 1e-9
-    assert max(ends) > EAST_WEST
+    assert sorted(ends) == pytest.approx([0.0, NORTH * math.sin(math.radians(2.0))])
 
 
 def test_a_line_that_leans_over_the_street_costs_its_run_along_it() -> None:
