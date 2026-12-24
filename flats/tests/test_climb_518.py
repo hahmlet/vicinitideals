@@ -172,10 +172,8 @@ def test_the_words_a_reach_rests_on_are_held() -> None:
     for city, said in words.items():
         path, at = reach[city]["quote"].split("#L")
         first, _, last = at.replace("L", "").partition("-")
-        lines = (STORE_ROOT / path).read_text(encoding="utf-8").split("
-")
-        assert said in "
-".join(lines[int(first) - 1 : int(last or first)]), city
+        lines = (STORE_ROOT / path).read_text(encoding="utf-8").splitlines()
+        assert said in " ".join(lines[int(first) - 1 : int(last or first)]), city
 
 
 def test_a_printed_cap_is_read_whatever_the_rise(green) -> None:
