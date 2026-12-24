@@ -21862,7 +21862,9 @@ def _work_chunk(rows: list[dict[str, Any]]) -> list[dict[str, Any]]:
         strips = functools.partial(strip_lines.screened, screen=whole, worse=_strip_worse)
         # And a lot that reads worse than a past release's plan did is all of
         # that once more where that plan stood (FOLLOWUPS 526).
-        for s in known_plan.screened(lot, _WORKER["designs"], strips, known_plan.of_row(row)):
+        for s in known_plan.screened(
+            lot, _WORKER["designs"], strips, known_plan.of_row(row), fronts=_fronts_on_offer, fronting=_front_taken,
+        ):
             out.append(row_for(s))
     return out
 

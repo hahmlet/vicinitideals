@@ -15,7 +15,9 @@ best and of those the newest, and a lot whose finished answer is a worse colour
 than its kept plan had is screened again, the whole way, with the building
 asked for on that plan's spot, then within :data:`NEAR_FT` of it
 (:func:`flats.ingest.stair_slide.on_spot`, as :mod:`flats.ingest.each_reading`
-asks for another reading's plan). The better colour is kept.
+asks for another reading's plan), the same way round, with the same room for
+its steps, and with the same street its front where the owner may name it. The
+better colour is kept.
 
 Only where to look is taken from the past, never an answer: the plan is drawn
 on today's ground from a window today's fit lists, and every check reads it as
@@ -32,8 +34,10 @@ lots a new file can move.
 from __future__ import annotations
 
 import argparse
+import contextlib
 import dataclasses
 import json
+import math
 import sys
 from collections.abc import Callable, Iterable, Mapping, Sequence
 from pathlib import Path
@@ -44,6 +48,7 @@ import shapely
 from flats.designs.model import StairRoom
 from flats.fit.rectangle import Orientation, only_orientation
 from flats.fit.searches import Searches
+from flats.geom.edges import bearing_delta
 from flats.ingest import foundation_cap as fc
 from flats.ingest import held_plan
 
@@ -57,9 +62,18 @@ KEY = "known_plan"
 #: Of 98 lots tried at 12 and 40 ft as well, none passed there that did not
 #: at 4.
 NEAR_FT = (0.0, 4.0)
+#: How far a front's bearing may have moved between two releases' lot lines
+#: and be the same street.
+SAME_FRONT_DEG = 5.0
 #: What :mod:`flats.ingest.held_plan` ranks a colour.
 RANK = {"green": 2, "yellow": 1}
-COLUMNS = ("TLID", "design", "colour", "way", "building", "release")
+READ = ("TLID", "design", "colour", "fit_orientation", "front_deg", "drawing", "foundation_cap")
+COLUMNS = ("TLID", "design", "colour", "way", "front_deg", "building", "room", "release")
+#: What of the room a plan kept for its steps is asked for with its spot
+#: (:class:`flats.designs.model.StairRoom`): the court's and the flank's, and
+#: the court turn fixes it passed over, which set how deep the court is
+#: (1S111DD01900). Its long faces' own strips are the spot's to answer.
+ROOM = ("court_ft", "flank_ft", "short_ft", "fixes_tried")
 
 
 def of_row(row: Mapping[str, Any]) -> dict[str, dict[str, Any]]:
@@ -72,7 +86,18 @@ def _asked(design: Any, plan: Mapping[str, Any], near: float) -> Any:
     ring = shapely.Polygon(plan["building"])
     ring = ring.buffer(near, join_style="mitre") if near else ring
     spot = tuple((float(x), float(y)) for x, y in ring.exterior.coords)
-    return design.reserving(StairRoom(passes=fc.STAIR_PASSES, spot=spot, spot_any_angle=True))
+    room = plan.get("room") or {}
+    return design.reserving(StairRoom(**room, passes=fc.STAIR_PASSES, spot=spot, spot_any_angle=True))
+
+
+def _front(plan: Mapping[str, Any], s: Any, others: Callable[[Any], Sequence[float]]) -> float | None:
+    """The front ``plan`` faced, where the owner of ``s``'s lot may name it:
+    ``s``'s own, or one of the ``others`` on offer. None where the code leaves
+    one front, or names it."""
+    was, offered = plan.get("front_deg"), others(s)
+    if was is None or not offered:
+        return None
+    return next((f for f in (s.front_deg, *offered) if bearing_delta(float(f), float(was)) <= SAME_FRONT_DEG), None)
 
 
 def _afresh(lot: Any) -> Any:
@@ -92,21 +117,27 @@ def _noted(s: Any, plan: Mapping[str, Any], near: float, first: Any) -> Any:
 def screened(
     lot: Any, designs: Sequence[Any], run: Callable[[Any, Sequence[Any]], Sequence[Any]],
     plans: Mapping[str, Mapping[str, Any]],
+    *,
+    fronts: Callable[[Any, Any], Sequence[float]],
+    fronting: Callable[[float], contextlib.AbstractContextManager[Any]],
 ) -> list[Any]:
     """``run(lot, designs)``, each answer of a worse colour than its design's
     plan in ``plans`` had put beside the screen of the lot at that plan's spot,
-    and the first of the better colour kept (module docstring)."""
+    and the first of the better colour kept (module docstring). ``fronts`` lists
+    the other streets an owner could name an answer's front, and ``fronting``
+    screens with one named (:func:`flats.ingest.quadfit._fronts_on_offer`,
+    :func:`flats.ingest.quadfit._front_taken`)."""
     out = []
     for design, s in zip(designs, run(lot, designs), strict=True):
         plan, first = plans.get(design.key), s
         for near in NEAR_FT if plan is not None else ():
             if held_plan.rank(s) >= RANK.get(plan["colour"], 0):
                 break
-            with only_orientation(Orientation(plan["way"])):
+            front = _front(plan, first, lambda one: fronts(lot, one))
+            named = contextlib.nullcontext() if front is None else fronting(front)
+            with only_orientation(Orientation(plan["way"])), named:
                 (other,) = run(_afresh(lot), [_asked(design, plan, near)])
             if held_plan.rank(other) > held_plan.rank(s):
-                # The lot's own design, as every other answer of it carries it,
-                # but for the room its steps were kept.
                 s = _noted(other, plan, near, first)
         out.append(s)
     return out
@@ -115,7 +146,7 @@ def screened(
 def _best(frames: Iterable[tuple[str, Any]]) -> dict[tuple[str, str], tuple[Any, ...]]:
     best: dict[tuple[str, str], tuple[Any, ...]] = {}
     for release, frame in frames:
-        for tlid, design, colour, way, drawing in frame.itertuples(index=False):
+        for tlid, design, colour, way, front, drawing, cap in frame.itertuples(index=False):
             rank = RANK.get(colour, 0)
             held = best.get((tlid, design))
             drawn = isinstance(drawing, str) and isinstance(way, str)  # a null is a float off a parquet column
@@ -123,7 +154,9 @@ def _best(frames: Iterable[tuple[str, Any]]) -> dict[tuple[str, str], tuple[Any,
                 continue
             plan = json.loads(drawing) or {}
             if plan.get("building") and plan.get("fits"):
-                best[(tlid, design)] = (tlid, design, colour, way, json.dumps(plan["building"]), release)
+                kept = (json.loads(cap).get("stair_room") or {}).get("kept") if isinstance(cap, str) else None
+                room = json.dumps({k: kept[k] for k in ROOM if kept.get(k)}) if kept else "{}"
+                best[(tlid, design)] = (tlid, design, colour, way, front, json.dumps(plan["building"]), room, release)
     return best
 
 
@@ -131,7 +164,7 @@ def _read(path: Path) -> Any:
     import pandas as pd
 
     kept = [("colour", "in", list(RANK))]
-    return pd.read_parquet(path, columns=["TLID", "design", "colour", "fit_orientation", "drawing"], filters=kept)
+    return pd.read_parquet(path, columns=list(READ), filters=kept)
 
 
 def build(releases: Sequence[tuple[str, Path]], out: Path) -> int:
@@ -151,9 +184,12 @@ def read(path: Path) -> dict[str, dict[str, dict[str, Any]]]:
     import pandas as pd
 
     out: dict[str, dict[str, dict[str, Any]]] = {}
-    for tlid, design, colour, way, building, release in pd.read_parquet(path)[list(COLUMNS)].itertuples(index=False):
+    for tlid, design, *plan in pd.read_parquet(path)[list(COLUMNS)].itertuples(index=False):
+        kept = dict(zip(COLUMNS[2:], plan, strict=True))
+        front = kept["front_deg"]
         out.setdefault(tlid, {})[design] = {
-            "colour": colour, "way": way, "building": json.loads(building), "release": release,
+            **kept, "building": json.loads(kept["building"]), "room": json.loads(kept["room"]),
+            "front_deg": None if front is None or math.isnan(front) else float(front),
         }
     return out
 

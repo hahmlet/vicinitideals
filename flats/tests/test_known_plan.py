@@ -2,9 +2,13 @@
 
 from __future__ import annotations
 
+import contextlib
+import dataclasses
 import json
 
 import pytest
+
+from flats.designs.model import StairRoom
 
 from flats.fit.rectangle import Orientation, orientation_held
 from flats.ingest import foundation_cap as fc
@@ -15,8 +19,24 @@ from flats.tests.test_passing_plan import _held
 pytestmark = pytest.mark.unit
 
 
-def _plan(s, colour: str) -> dict:
-    return {"colour": colour, "way": s.fit.orientation.value, "building": s.drawing["building"], "release": "r1"}
+ROOM = {"court_ft": 7.0, "fixes_tried": [[7.0, 0.0, 1.0]]}
+
+
+def _plan(s, colour: str, front: float | None = None) -> dict:
+    return {"colour": colour, "way": s.fit.orientation.value, "building": s.drawing["building"], "release": "r1",
+            "front_deg": front, "room": ROOM}
+
+
+def _screened(s, run, plans, offered=(), named=None):
+    named = [] if named is None else named
+
+    @contextlib.contextmanager
+    def fronting(front):
+        named.append(front)
+        yield
+
+    (out,) = known_plan.screened(s.lot, [s.design], run, plans, fronts=lambda lot, one: offered, fronting=fronting)
+    return out
 
 
 def _run(first, *others):
@@ -29,6 +49,7 @@ def _run(first, *others):
         room = designs[0].stairs
         if room is None:
             return [first]
+        assert (room.court_ft, room.fixes_tried) == (7.0, ((7.0, 0.0, 1.0),))
         xs = [x for x, _ in room.spot]
         assert room.spot_any_angle and lot.searches is not first.lot.searches  # nothing held from the first screen
         assert orientation_held() is first.fit.orientation
@@ -48,7 +69,7 @@ def test_a_lot_as_good_as_it_was_is_not_asked(green) -> None:  # noqa: F811
     for s, plans in ((green, {green.design.key: _plan(green, "green")}), (held, {held.design.key: _plan(green, "yellow")}),
                      (_red(green), {}), (_red(green), {"another": _plan(green, "green")})):
         run, asked = _run(s)
-        (out,) = known_plan.screened(s.lot, [s.design], run, plans)
+        out = _screened(s, run, plans)
         assert out is s and not asked
 
 
@@ -57,31 +78,43 @@ def test_a_worse_lot_is_screened_on_its_old_spot_then_a_few_feet_about_it(green)
     red, held = _red(green), _held(green, fc.NEAR_FLAG)
     plans = {green.design.key: _plan(green, "green")}
     run, asked = _run(red, red, green)
-    (out,) = known_plan.screened(green.lot, [green.design], run, plans)
+    out = _screened(green, run, plans)
     assert out.signed is green.signed and out.drawing is green.drawing
     assert out.foundation[known_plan.KEY] == {
         "release": "r1", "colour": "green", "near_ft": 4.0, "instead_of": red.signed.colour.value}
     assert [round(w - _wide(green), 3) for w in asked] == [0.0, 8.0]
     # The first that is as good as it was ends it; one better than nothing is kept.
     run, asked = _run(red, green)
-    assert known_plan.screened(green.lot, [green.design], run, plans)[0].signed is green.signed and len(asked) == 1
+    assert _screened(green, run, plans).signed is green.signed and len(asked) == 1
     run, asked = _run(red, held, red)
-    assert known_plan.screened(green.lot, [green.design], run, plans)[0].signed is held.signed and len(asked) == 2
+    assert _screened(green, run, plans).signed is held.signed and len(asked) == 2
 
 
 def test_a_plan_no_better_today_changes_nothing(green) -> None:  # noqa: F811
     """The past says where to look, never what the lot reads."""
     held = _held(green, fc.NEAR_FLAG)
     run, asked = _run(held, held, _red(green))
-    (out,) = known_plan.screened(green.lot, [green.design], run, {green.design.key: _plan(green, "green")})
+    out = _screened(green, run, {green.design.key: _plan(green, "green")})
     assert out is held and len(asked) == 2
+
+
+def test_the_front_it_faced_is_named_again_where_the_owner_may(green) -> None:  # noqa: F811
+    """1S116DD06300: on its old spot, but fronting the other street, whose busier line its drive then opened on."""
+    red = dataclasses.replace(_red(green), front_deg=177.7)
+    for was, offered, want in ((94.8, (94.0,), [94.0]), (177.7, (94.0,), [177.7]), (94.8, (), []), (None, (94.0,), []),
+                               (30.0, (94.0,), [])):
+        named: list[float] = []
+        run, _ = _run(red, green)
+        assert _screened(red, run, {green.design.key: _plan(green, "green", was)}, offered, named).drawing is green.drawing
+        assert named == want
 
 
 def test_the_file_keeps_each_lots_best_plan_and_the_newest_of_those(tmp_path) -> None:
     pd = pytest.importorskip("pandas")
 
     def release(name, *lots):
-        rows = [{"TLID": t, "design": "pod", "colour": c, "fit_orientation": "depth_facing",
+        rows = [{"TLID": t, "design": "pod", "colour": c, "fit_orientation": "depth_facing", "front_deg": 9.0 if t == "B" else None,
+                 "foundation_cap": json.dumps({"stair_room": {"kept": {"court_ft": at, "lot_ft": 5.0} if t == "D" else None}}),
                  "drawing": json.dumps({"fits": True, "building": [[at, 0.0], [at + 80, 0], [at + 80, 25], [at, 25]]})}
                 for t, c, at in lots]
         path = tmp_path / f"{name}.parquet"
@@ -96,6 +129,8 @@ def test_the_file_keeps_each_lots_best_plan_and_the_newest_of_those(tmp_path) ->
     assert {t: (p["pod"]["colour"], p["pod"]["release"], p["pod"]["building"][0][0]) for t, p in held.items()} == {
         "A  1": ("green", "r1", 1.0), "B": ("yellow", "r2", 2.0), "D": ("yellow", "r1", 1.0)}
     assert known_plan.due(out, new[1]) == ["A  1", "D"]
+    assert {t: (p["pod"]["front_deg"], p["pod"]["room"]) for t, p in held.items()} == {
+        "A  1": (None, {}), "B": (9.0, {}), "D": (None, {"court_ft": 1.0})}
     rows = [{"TLID": "A  1"}, {"TLID": "C"}]
     assert known_plan.with_plans(rows, out) == 1 and known_plan.KEY not in rows[1]
     assert known_plan.of_row(rows[0]) == held["A  1"] and known_plan.of_row(rows[1]) == {}
@@ -108,6 +143,7 @@ def test_the_committed_plans_are_ones_the_screen_can_look_for() -> None:
     for designs in held.values():
         for plan in designs.values():
             assert plan["colour"] in known_plan.RANK and Orientation(plan["way"]) and len(plan["building"]) >= 4
+            StairRoom(**plan["room"])
 
 
 def test_the_batch_asks_for_the_rows_own_plan(green, monkeypatch) -> None:  # noqa: F811
