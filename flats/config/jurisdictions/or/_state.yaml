@@ -1394,7 +1394,10 @@ crossrefs:
       0.5 ft curb and a 0.5 ft strip behind it each side; fire_roads.yaml
       narrow_row) with no paved width recorded holds a lot it alone reaches
       YELLOW with FIRE-NARROW-STREET (Steph 2026-11-10, rulings.yaml
-      2026-11-10-narrow-street-fire-yellow).
+      2026-11-10-narrow-street-fire-yellow). So does one whose paving is
+      recorded under 20 feet, however wide the strip (rulings.yaml
+      2026-12-24-recorded-paving-under-20-narrow). The 12 ft surface of
+      L174-L175 is for three dwelling units or fewer; the pod is four.
   "503.2.4":
     outcome: other_path
     note: Turning radii on a fire road on the site -- the screen builds none.

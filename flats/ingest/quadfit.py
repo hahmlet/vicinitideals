@@ -21708,13 +21708,13 @@ def build_fire_roads(
     import pandas as pd
     import shapely
 
-    from flats.fit import fire, fire_roads
+    from flats.fit import fire, fire_roads, narrow_paving
     from flats.ingest.batch import _input_digest
 
     kept = None
     if keep is not None:
-        code = b"".join(Path(m.__file__).read_bytes() for m in (fire, fire_roads))
-        code += fire_roads.CONFIG.read_bytes()
+        code = b"".join(Path(m.__file__).read_bytes() for m in (fire, fire_roads, narrow_paving))
+        code += fire_roads.CONFIG.read_bytes() + narrow_paving.AREA.read_bytes()
         digest = hashlib.sha256(
             code + "|".join(str(_input_digest(p)) for p in (roads, fabric, curbs)).encode("utf-8")
         ).hexdigest()
@@ -21737,10 +21737,12 @@ def build_fire_roads(
     ruled = fire_roads.rules()
     # And the streets too narrow for the road and its curbs, where no
     # pavement width is recorded (rulings.yaml
-    # 2026-11-10-narrow-street-fire-yellow; fire_roads.yaml narrow_row).
+    # 2026-11-10-narrow-street-fire-yellow; fire_roads.yaml narrow_row), or
+    # whose recorded pavement is too narrow whatever the strip (FOLLOWUPS 515).
+    wide = narrow_paving.wider(curbs)
     by_ft: dict[Any, Any] = dict(fire_roads.build_all(
         lines, kinds, links, polys, private, lengths=ruled.lengths, release=ruled.release,
-        row_ft=ruled.row_ft, edges=edges,
+        row_ft=ruled.row_ft, edges=edges, thin=narrow_paving.thin(edges, fire_roads.MIN_WIDTH_FT, wide=wide),
     ))
     # A place whose fire authority prints a wider road reads a cut of its own
     # at that width (fire_roads.yaml narrow_row.clear_ft_by_layer: Canby's
@@ -21748,7 +21750,7 @@ def build_fire_roads(
     for (row_ft, clear_ft), fts in ruled.cuts.items():
         for ft, pieces in fire_roads.build_all(
             lines, kinds, links, polys, private, lengths=fts, release=ruled.release,
-            row_ft=row_ft, edges=edges, paved_ft=clear_ft,
+            row_ft=row_ft, edges=edges, paved_ft=clear_ft, thin=narrow_paving.thin(edges, clear_ft, wide=wide),
         ).items():
             by_ft[(ft, row_ft)] = pieces
     for ft, pieces in by_ft.items():

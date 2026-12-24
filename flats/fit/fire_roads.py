@@ -41,6 +41,9 @@ one. Two kinds of street are not, by the fire code's own words:
   District's 26 feet (coordinator 2026-11-30, rulings.yaml
   ``2026-11-30-canby-fire-road-26``), and its lots read a network cut of
   their own (:attr:`FireRoadRules.row_by_layer`, :meth:`Network.at`).
+* a street whose own record says its pavement is under the 20 feet, however
+  wide its right-of-way (:data:`NARROW_PAVED`, :mod:`flats.fit.narrow_paving`,
+  FOLLOWUPS 515): held in the same way, under the same flag.
 
 A city's adopted fire code amendment states its own length, and the stated
 number governs its lots: Portland's 31.30.010.B lets a dead end run "more
@@ -81,6 +84,9 @@ import shapely
 from shapely.geometry import LineString, Point
 from shapely.geometry.base import BaseGeometry
 from shapely.ops import substring
+
+from flats.fit import narrow_paving
+from flats.geom.curbs import StreetEdges
 
 #: The register of fire-road lengths and the long-dead-end switch.
 CONFIG = Path(__file__).resolve().parents[1] / "config" / "fire_roads.yaml"
@@ -311,10 +317,12 @@ def _split(
     line: LineString,
     spans: Sequence[tuple[float, float]],
     held: Sequence[tuple[float, float]] = (),
+    paved: Sequence[tuple[float, float]] = (),
 ) -> list[tuple[LineString, str]]:
     """``line`` in pieces, each labelled :data:`NARROW` (in ``spans``),
-    :data:`NARROW_ROW` (in ``held`` and not ``spans``) or ``""``."""
-    cuts = sorted({0.0, line.length, *(x for s in (*spans, *held) for x in s)})
+    :data:`NARROW_ROW` (in ``held`` and not ``spans``), :data:`NARROW_PAVED`
+    (in ``paved`` and neither) or ``""``."""
+    cuts = sorted({0.0, line.length, *(x for s in (*spans, *held, *paved) for x in s)})
     labels: list[tuple[float, float, str]] = []
     for a, b in zip(cuts[:-1], cuts[1:]):
         if b - a <= 1e-6:
@@ -324,6 +332,8 @@ def _split(
             kind = NARROW
         elif any(s <= m <= e for s, e in held):
             kind = NARROW_ROW
+        elif any(s <= m <= e for s, e in paved):
+            kind = NARROW_PAVED
         else:
             kind = ""
         if labels and labels[-1][2] == kind and abs(labels[-1][1] - a) <= 1e-6:
@@ -347,6 +357,10 @@ CUT_OFF = "cut_off"
 #: 2026-11-10-narrow-street-fire-yellow): walked on the code's reading and
 #: the dead-end reading, driven on :attr:`Piece.row`.
 NARROW_ROW = "narrow_row"
+#: A street whose recorded pavement is under the road's clear width, however
+#: wide its right-of-way (:mod:`flats.fit.narrow_paving`, FOLLOWUPS 515): held
+#: as :data:`NARROW_ROW` is.
+NARROW_PAVED = "narrow_paving"
 #: Cut off from the network beyond a :data:`NARROW_ROW` stretch, as
 #: :data:`CUT_OFF` is beyond a narrow one: walked and driven as that stretch.
 CUT_OFF_ROW = "cut_off_row"
@@ -486,11 +500,12 @@ def build(
     row_ft: float | None = None,
     edges: object = None,
     paved_ft: float = MIN_WIDTH_FT,
+    thin: StreetEdges | None = None,
 ) -> list[Piece]:
     """:func:`build_all` for one dead-end length."""
     return build_all(
         lines, kinds, links, fabric, private, lengths=(dead_end_ft,), release=release, row_ft=row_ft,
-        edges=edges, paved_ft=paved_ft,
+        edges=edges, paved_ft=paved_ft, thin=thin,
     )[dead_end_ft]
 
 
@@ -506,6 +521,7 @@ def build_all(
     row_ft: float | None = None,
     edges: object = None,
     paved_ft: float = MIN_WIDTH_FT,
+    thin: StreetEdges | None = None,
 ) -> dict[float, list[Piece]]:
     """The truck roads ``lines`` (their RLIS TYPE in ``kinds``) in pieces,
     each standing or walked, for each dead-end length in ``lengths`` (the
@@ -526,14 +542,19 @@ def build_all(
     20 ft wide (:func:`row_spans`): :data:`NARROW_ROW`, still part of the
     network (its dead ends and cut-offs read as before) but walked on every
     reading but :attr:`Piece.row`. None marks none. ``paved_ft`` is the
-    recorded pavement width that clears such a stretch (:func:`row_spans`)."""
+    recorded pavement width that clears such a stretch (:func:`row_spans`).
+
+    ``thin`` (:func:`flats.fit.narrow_paving.thin`) holds the recorded widths
+    under ``paved_ft``: a stretch one runs beside is :data:`NARROW_PAVED`,
+    whatever its right-of-way, and is walked and driven as those are. None
+    holds none."""
     lots = np.asarray([g for g, p in zip(fabric, private) if p], dtype=object)
     tree = shapely.STRtree(lots)
     every = shapely.STRtree(np.asarray(list(fabric), dtype=object))
 
     pieces: list[tuple[LineString, bool, int]] = []
     #: Why a piece the network drives is held (:data:`NARROW_ROW`,
-    #: :data:`CUT_OFF_ROW`), or "".
+    #: :data:`NARROW_PAVED`, :data:`CUT_OFF_ROW`), or "".
     held: list[str] = []
     for g, k in zip(lines, kinds):
         for part in getattr(g, "geoms", [g]):
@@ -542,9 +563,11 @@ def build_all(
             part = LineString(np.asarray(part.coords)[:, :2])
             spans = narrow_spans(part, tree, lots)
             rows = row_spans(part, tree, lots, row_ft, edges, paved_ft) if row_ft else []
-            for seg, kind in _split(part, spans, rows):
+            at = _stations(part)
+            paved = _runs(at, narrow_paving.beside(part, at, thin), part.length)
+            for seg, kind in _split(part, spans, rows, paved):
                 pieces.append((seg, kind == NARROW, int(k)))
-                held.append(NARROW_ROW if kind == NARROW_ROW else "")
+                held.append(kind if kind in (NARROW_ROW, NARROW_PAVED) else "")
 
     # The drivable graph: wide pieces and the links.
     edges: list[tuple[tuple[int, int], tuple[int, int], float, int]] = []
@@ -606,7 +629,7 @@ def build_all(
                 stand[i] = False
                 why[i] = CUT_OFF
 
-    # The same beyond a narrow right-of-way: a small network reached only
+    # The same beyond a narrow right-of-way or pavement: a small network reached only
     # along one is held with it (driven only on :attr:`Piece.row`).
     if any(held):
         row_nodes: set[tuple[int, int]] = set()
@@ -728,8 +751,8 @@ def _walked(
     """Each walked piece's distance from either end to the nearest point a
     truck stands, along walked pieces only; the same with the kinds in
     ``release`` standing (:attr:`Piece.free`); and the same with the
-    :data:`NARROW_ROW` and :data:`CUT_OFF_ROW` stretches (``final``'s last
-    field, their kind or "") standing too (:attr:`Piece.row`)."""
+    :data:`NARROW_ROW`, :data:`NARROW_PAVED` and :data:`CUT_OFF_ROW` stretches
+    (``final``'s last field, their kind or "") standing too (:attr:`Piece.row`)."""
     ends = [(_node(g.coords[0]), _node(g.coords[-1])) for g, _, _, _ in final]
     strict = _distances(ends, [(g, st and not h) for g, st, _, h in final])
     freed = [(g, (st or why in release) and not h) for g, st, why, h in final]
@@ -1039,6 +1062,7 @@ __all__ = [
     "FireRoadRules",
     "MIN_WIDTH_FT",
     "CUT_OFF_ROW",
+    "NARROW_PAVED",
     "NARROW_ROW",
     "Network",
     "Piece",
