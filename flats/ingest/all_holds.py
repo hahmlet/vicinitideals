@@ -75,6 +75,16 @@ Not searched (:func:`may_clear`): a lot held on any other reading alone, or on
 anything a spot does not answer; and a lot whose court is held where nothing
 read if it runs street to street (:func:`flats.ingest.court_spot.
 through_unread`).
+
+Last, the building turned round (FOLLOWUPS 388). Every search above starts from
+the plan it is handed, and only the ways of this one turn it, for the holds
+named. rel29 dropped 22 GREEN lots whose drive was undrawn, or opened on the
+busier street, with the building end-on, and which pass every check with it
+broadside. :func:`held_turned` screens a lot still YELLOW on where its plan
+stands once more, every step there is, with the other way round alone searched,
+and takes the answer only where it is GREEN outright (:func:`turn_passes`). A
+RED lot is not asked: over the county's 11,571 REDs on steps, hose or a share
+that cost some 4.5 machine-hours, and none of 158 tried left RED by it.
 """
 
 from __future__ import annotations
@@ -84,10 +94,12 @@ import math
 from collections.abc import Callable, Sequence
 from typing import Any
 
+from flats.designs.model import Design, Orientation
+from flats.fit.rectangle import only_orientation, orientation_held
 from flats.geom import busy_fronts, lot_line_buffer, others_way, plan_clearances
 from flats.geom.edges import EdgeClass
 from flats.ingest import (
-    busier_street, court_spot, door_spot, drive_elsewhere, passing_plan, place_read, side_drive, turned,
+    busier_street, court_spot, door_spot, drive_elsewhere, held_plan, passing_plan, place_read, side_drive, turned,
 )
 from flats.ingest import foundation_cap as fc
 from flats.score import flags as flag_plan
@@ -156,6 +168,22 @@ ONE_HELD = UNSEARCHED | {
     drive_elsewhere.DRIVE_FLAG,
     busier_street.FLAG,
 }
+#: The holds a plan turned the other way round may be clear of
+#: (:func:`held_turned`): every reading of the spot, and those the building's
+#: place on the lot decides besides (the only plan parks in a side yard the
+#: code is silent on; its paving stands in a planted strip).
+TURN_HELD = SPOT_FLAGS | {
+    "SIDE-YARD-PARKING-SILENT", "PARKING-STRIP-UNCONFIRMED",
+    "FACT-ABUTS-NONRESIDENTIAL-ZONE", "FACT-PDX-SITE-FRONTAGE-NEIGHBOUR-EXCEPTION",
+}
+#: Those the drive as drawn decides: few lots, and most often clear the other
+#: way round. The one pass short of room there is not the answer for them, for
+#: another court may want less (1S2E12CC  -00804, 1S118AB02000).
+DRIVE_DRAWN = frozenset({
+    "ACCESS-DRIVE-UNDRAWN", "ACCESS-DRIVE-BUSIER-STREET", COURT_END, COURT_MOUTH, "SIGHT-DRIVEWAY",
+})
+#: The row facts' key of a plan :func:`held_turned` turned.
+TURNED_KEY = "held_turned"
 #: The checks of the lot and the fit themselves, which no spot answers.
 NO_SPOT = ("fit_ft", "min_")
 #: Whole screens tried at most on one lot.
@@ -245,9 +273,10 @@ def passes(s: Any, first: Any, lot: Any, by: drive_elsewhere.DriveTry) -> bool:
 def ways(s: Any, fronts: Sequence[float]) -> list[tuple[str, str, Any]]:
     """The ways tried, in order: :func:`flats.ingest.drive_elsewhere.replaced`'s
     own, and, second, the building turned the other way round where the code
-    lets it stand so (:func:`flats.ingest.turned.other_way`)."""
+    lets it stand so (:func:`flats.ingest.turned.other_way`): not on a screen
+    already held to one way round (:func:`held_turned`)."""
     first, *rest = drive_elsewhere._ways(s, fronts)
-    way = turned.other_way(s)
+    way = turned.other_way(s) if orientation_held() is None else None
     return [first, *([] if way is None else [("turned the other way round", "", way)]), *rest][:WAYS_MAX]
 
 
@@ -445,7 +474,158 @@ def spot_checked(
     return s if moved is None else dataclasses.replace(moved, door_moved=True)
 
 
+def court_may_open(s: Any, lot: Any, by: drive_elsewhere.DriveTry) -> bool:
+    """Whether ``s``, a finished RED, was charged its drive as a lane off the
+    quieter front street of a corner lot (:func:`flats.ingest.drive_elsewhere.
+    court_on_front`) and misses only its room or where it stands."""
+    if s.rules is None or not fc._red(s.signed) or drive_elsewhere.court_on_front(s.rules) is None:
+        return False
+    missed = {b.check for x in (s.screening, s.signed) for b in x.binds}
+    return bool(missed) and missed <= turned.PLACED | {"fit_ft"}
+
+
+def afresh(designs: Sequence[Design], design: Design) -> Design:
+    """``design`` as the screen started it, before the first plan's steps kept
+    room for themselves: that room was for steps beside a lane, and a court
+    opened straight on the street has none (1N1E15AC  -06000: 6.25 ft kept at
+    each end of an 80 ft building on an 85.5 ft line). The new plan's own steps
+    are read, and given room, by the whole screen (FOLLOWUPS 399)."""
+    return next((d for d in designs if d.key == design.key), design)
+
+
+def never_opens(tried: Any, front_max: str) -> bool:
+    """Whether ``tried``, the opened court before its steps are read, is no
+    plan to finish. A miss of the maximum front setback alone is no answer yet:
+    a place within it is taken only where its steps read clear, and the whole
+    screen gives them their room, or holds the miss (FOLLOWUPS 399)."""
+    missed = {b.check for x in (tried.screening, tried.signed) for b in x.binds}
+    return fc._red(tried.signed) and missed != {front_max}
+
+
+def court_opens(s: Any, first: Any, lot: Any, by: drive_elsewhere.DriveTry) -> bool:
+    """Whether ``s``, that lot with its court opened straight on the front, is
+    the plan to show: failing nothing, and where it is GREEN its drive standing
+    on every reading, its way in sound and its walls near enough."""
+    if fc.stair_hits(s) or not (s.drawing or {}).get("fits"):
+        return False
+    if any(fc._red(x) or x.binds for x in (s.screening, s.signed)):
+        return False
+    if s.signed.colour is not Colour.green:
+        return s.signed.colour is Colour.yellow
+    from shapely.geometry import MultiLineString
+
+    read = [s.screened_on or lot, *drive_elsewhere._readings(lot)]
+    if s.lot.edges is None or not all(drive_elsewhere.stands(s, here, by) for here in read):
+        return False
+    front = [((e.x1, e.y1), (e.x2, e.y2)) for e in s.lot.edges.edges if e.cls is EdgeClass.front and not e.alley]
+    return court_spot.sound(first, s, lot, opens_on=MultiLineString(front)) and walls_near(s)
+
+
+def opened_or_held(s: Any, first: Any, lot: Any, by: drive_elsewhere.DriveTry) -> Any:
+    """``s``, or where it is GREEN and may not stand so (:func:`court_opens`),
+    ``s`` held YELLOW for the RED ``first`` it is tried for: a plan that passes
+    every check is never RED for the street its drive is sent to (rulings.yaml
+    ``2026-12-23-drawn-drive-on-the-allowed-street``)."""
+    if s is None or s.signed.colour is not Colour.green or court_opens(s, first, lot, by):
+        return s
+    return held_plan.held_over(s, first, "the court opens straight on the quieter street, its way in not proven")
+
+
+#: A corner lot whose front is the quieter street has its drive charged as a
+#: lane off that front, beside the building. A court whose end opens straight
+#: on the same street needs no lane, and was tried only for a plan held on its
+#: drive: a lot with no room for the lane read RED though that plan passes
+#: (1N1E15AC  -06000, 1S1E20CD  -09600, FOLLOWUPS 388).
+COURT_OPENED = drive_elsewhere.Search(
+    "court_opened", court_may_open, lambda s, fronts: [("the court opened on the front street", "court", None)],
+    court_opens,
+)
+
+
+def worth_turning_held(s: Any, design: Design, may: Callable[[Any], bool]) -> Orientation | None:
+    """The other way round, where ``s``, a finished answer of ``design``, is
+    YELLOW on :data:`TURN_HELD` alone and its footprint may stand that way;
+    else None. ``may``: whether another spot could clear its drive at all."""
+    if not (s.drawing or {}).get("fits") or s.signed.colour is not Colour.yellow:
+        return None
+    if any(x.binds or fc._red(x) for x in (s.screening, s.signed)):
+        return None
+    on = drive_elsewhere._colouring(s.signed)
+    if not on or not on <= TURN_HELD or (on & drive_elsewhere.DRIVE_HELD and not may(s)):
+        return None
+    # The form asked for: townhouses kept in its place may stand one way only.
+    return turned.other_way(dataclasses.replace(s, design=design))
+
+
+def turn_passes(s: Any, first: Any, way: Orientation, lot: Any) -> bool:
+    """Whether ``s`` -- ``first``'s lot screened the whole way with the
+    building turned ``way`` -- may take its place: GREEN on the map with
+    nothing bound on either reading and the other reading no worse, the steps
+    with room, the drive to its lane and its court's way in measured
+    (:func:`flats.ingest.court_spot.sound`), and every wall facing a street
+    near enough to it (:func:`walls_near`)."""
+    if s is None or s.fit is None or s.fit.orientation is not way or not (s.drawing or {}).get("fits"):
+        return False
+    if s.signed.colour is not Colour.green or fc.stair_hits(s):
+        return False
+    if any(fc._red(x) or x.binds for x in (s.screening, s.signed)):
+        return False
+    if turned._RANK[s.screening.colour] > turned._RANK[first.screening.colour]:
+        return False
+    return court_spot.sound(first, s, lot) and walls_near(s)
+
+
+def _spared(tried: Any, s: Any, way: Orientation) -> bool:
+    """Whether ``tried``, the one pass of ``s``'s lot turned ``way``, shows the
+    whole screen is not worth it: RED, or no plan stands that way."""
+    if tried.signed.colour is not Colour.red:
+        return tried.fit is None or tried.fit.orientation is not way
+    short = {b.check for x in (tried.screening, tried.signed) for b in x.binds} <= {"fit_ft"}
+    return not (short and any(f.code in DRIVE_DRAWN for f in s.signed.flags))
+
+
+def held_turned(
+    lot: Any,
+    designs: Sequence[Design],
+    got: Sequence[Any],
+    *,
+    again: Callable[[Sequence[Design]], list[Any]],
+    first: Callable[[Sequence[Design]], list[Any]],
+    may: Callable[[Any], bool],
+) -> list[Any]:
+    """``got`` -- the lot's finished answers -- with each one held YELLOW on
+    where its plan stands (:func:`worth_turning_held`) taken from the building
+    the other way round, where that passes outright (:func:`turn_passes`;
+    module docstring). ``again`` is every step there is; ``first`` the one pass
+    a plan RED turned is left at (:func:`_spared`), for the whole costs some
+    ten times as much. A GREEN or RED lot is never asked."""
+    out = list(got)
+    if not turned.TURNED or orientation_held() is not None:
+        return out
+    for i, (design, s) in enumerate(zip(designs, out, strict=True)):
+        way = worth_turning_held(s, design, may)
+        if way is None:
+            continue
+        with only_orientation(way):
+            (tried,) = first([design])
+            if _spared(tried, s, way):
+                continue
+            (alt,) = again([design])
+        if not turn_passes(alt, s, way, lot):
+            continue
+        facts = dict(alt.foundation or {})
+        facts[TURNED_KEY] = {
+            "way": way.value,
+            "first_held": sorted(f.code for f in s.signed.flags if f.code in TURN_HELD),
+            "first_building": (s.drawing or {}).get("building"),
+            "ruling": drive_elsewhere.RULING,
+        }
+        out[i] = dataclasses.replace(alt, foundation=facts)
+    return out
+
+
 __all__ = [
-    "KEY", "SEARCH", "SPOT_FLAGS", "alone", "end_clear", "may_clear", "passes", "spent", "spot_checked", "spot_clear",
-    "walls_near", "ways",
+    "COURT_OPENED", "KEY", "SEARCH", "SPOT_FLAGS", "TURNED_KEY", "TURN_HELD", "afresh", "alone", "court_may_open", "court_opens",
+    "end_clear", "held_turned", "may_clear", "never_opens", "opened_or_held", "passes",
+    "spent", "spot_checked", "spot_clear", "turn_passes", "walls_near", "ways", "worth_turning_held",
 ]

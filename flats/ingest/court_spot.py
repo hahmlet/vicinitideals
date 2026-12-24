@@ -157,8 +157,6 @@ def unmeasured_drive(s: Any) -> Any | None:
     off the rear alley and that alley. An empty shape where a lane is drawn
     (:func:`flats.ingest.turned.approach_held` measures it); None where the
     way in is not found."""
-    import shapely
-    from shapely import affinity
     from shapely.geometry import Polygon
 
     from flats.ingest import side_drive
@@ -177,11 +175,21 @@ def unmeasured_drive(s: Any) -> Any | None:
         return None
     if alley_gap_ft(s, drawing) <= AHEAD_TOL_FT:
         return Polygon()
-    # Swept straight on from the court to the far side of the lot, each way
-    # that meets the alley: the widest a car could cross, so never short.
+    return swept_out(s, lines)
+
+
+def swept_out(s: Any, lines: Any) -> Any | None:
+    """The lot's own ground between ``s``'s court and the street or alley
+    ``lines``, swept straight on from the court to the far side of the lot,
+    each way that meets them: the widest a car could cross, so never short.
+    None where no way does without crossing the building."""
+    import shapely
+    from shapely import affinity
+    from shapely.geometry import Polygon
+
+    court, building = Polygon(s.drawing["court"]), Polygon(s.drawing["building"])
     lot = s.lot.lot_geom if s.lot.lot_geom.is_valid else s.lot.lot_geom.buffer(0)
     reach = math.hypot(lot.bounds[2] - lot.bounds[0], lot.bounds[3] - lot.bounds[1])
-    building = Polygon(drawing["building"])
     swept = []
     pts = list(court.exterior.coords)
     for (x1, y1), (x2, y2) in zip(pts, pts[1:]):
@@ -196,13 +204,15 @@ def unmeasured_drive(s: Any) -> Any | None:
     return max(swept, key=lambda g: g.area) if swept else None
 
 
-def sound(first: Any, s: Any, lot: Any) -> bool:
+def sound(first: Any, s: Any, lot: Any, *, opens_on: Any = None) -> bool:
     """Whether ``s``, tried in place of the held plan ``first``, may stand on
     what this module reads of it: its court clear of the whole front yard; a
     court off the rear alley no farther from it than ``first``'s; and the
     ground its way in paves left over by every leftover check and the outdoor
     square (:func:`flats.ingest.turned.approach_held`'s, which reads a
-    lane's), and clear of overlays and steep ground."""
+    lane's), and clear of overlays and steep ground. ``opens_on``: the street
+    lines a court with no lane opens straight on, its ground to them the way
+    in where no other is found."""
     from flats.ingest import turned
     from flats.score.flags import Colour
 
@@ -212,6 +222,8 @@ def sound(first: Any, s: Any, lot: Any) -> bool:
     if held is None or held.signed.colour is not Colour.green:
         return False
     paves = unmeasured_drive(s)
+    if paves is None and opens_on is not None and not opens_on.is_empty:
+        paves = swept_out(s, opens_on)
     if paves is None:
         return False
     if off_rear_alley(s) and off_rear_alley(first):
