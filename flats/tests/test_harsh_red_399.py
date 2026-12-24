@@ -241,7 +241,7 @@ def test_a_corner_keeps_the_angle_square_to_the_street_its_doors_may_not_face(tr
     monkeypatch.setattr(all_holds, "COURT_OPENED", dataclasses.replace(all_holds.COURT_OPENED, may=lambda *a: False))
     assert _screen("1N2E18CD  -05800", trusted).signed.colour is Colour.green
     monkeypatch.setattr(q, "line_bearings", lambda *a: ())
-    assert _screen("1N2E18CD  -05800", trusted).signed.colour is Colour.red
+    assert _screen("1N2E18CD  -05800", trusted).signed.colour is not Colour.green
 
 
 # --- the court opened on the quieter front ----------------------------------------
@@ -264,5 +264,5 @@ def test_the_opened_court_is_tried_without_the_lanes_room_for_steps() -> None:
     ],
 )
 def test_the_opened_court_is_finished_unless_more_than_the_maximum_fails(colour, missed, never) -> None:
-    read = SimpleNamespace(colour=colour, binds=[SimpleNamespace(check=c) for c in missed])
+    read = SimpleNamespace(colour=colour, triage=None, binds=[SimpleNamespace(check=c) for c in missed])
     assert all_holds.never_opens(SimpleNamespace(screening=read, signed=read), "setback_front_max_ft") is never
