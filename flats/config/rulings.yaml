@@ -11335,11 +11335,15 @@
     clear) and others_ways_likely.csv the ones only the maps suspect.
     OTHERS-WAY-UNMEASURED (severity 5) holds a would-be GREEN; OTHERS-WAY-TAKEN
     (severity 1) is the note. Never RED on the hold alone; a strip taken off can
-    leave too little lot, which is RED like any other miss.
+    leave too little lot, which is RED like any other miss. But a lot RED only
+    because its homes may not drive on the neighbour's driveway is YELLOW until
+    Steph answers C17 (LOT-READING-UNSETTLED; coordinator call 2026-12-23, lane
+    falls-fix-29), and is never GREEN on it.
   source: coordinator call 2026-12-23 (lane drive-on-lot-336, FOLLOWUPS 336)
   encoded_in:
     - flats/geom/others_way.py
     - flats/ingest/quadfit.py
+    - flats/ingest/shared_drive.py
     - flats/config/others_ways.csv
     - flats/config/others_ways_likely.csv
     - flats/config/others_ways.yaml

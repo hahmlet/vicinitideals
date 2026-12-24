@@ -148,6 +148,7 @@ TLID,why
 1N127AC04100,rel21 read; zone:washington_unincorporated/R-9; place:washington_unincorporated; flag:FOUNDATION-CAP-CLOSE|FOUNDATION_CAP_CLOSE; flag:FOUNDATION-STAIR-TIGHT|FOUNDATION_STAIR_TIGHT; 32 more shown; 183 steps run
 1N127BB00100,reason:CLOSER_LOOK_DRIVE_STRIP; flag:PARKING-STRIP-DRIVE|CLOSER_LOOK_DRIVE_STRIP; place+flag:washington_unincorporated/PARKING-STRIP-DRIVE; form flag:apartment/PARKING-STRIP-DRIVE
 1N127BD00302,doors:foundation.passing_plan.first_held=CLOSER_LOOK_ENTRANCE_SIDE; doors:foundation.passing_plan.first_held=ENTRANCE-SIDE-DOOR; 1 steps run
+1N127CC00112,"bent drive round the planted strip, FOLLOWUPS 355"
 1N127DD02504,reason:CLOSER_LOOK_OTHERS_WAY; flag:OTHERS-WAY-UNMEASURED|CLOSER_LOOK_OTHERS_WAY; place+flag:washington_unincorporated/OTHERS-WAY-UNMEASURED; form flag:apartment/OTHERS-WAY-UNMEASURED; 1 more shown; 21 steps run
 1N128BB01700,named in 302; zone:washington_unincorporated/R-6; reason:CLOSER_LOOK_RESOURCE; reason:CLOSER_LOOK_SLOPE; place+colour:washington_unincorporated/yellow; 20 more shown; 31 steps run
 1N128BC01100,named in 322; zone:washington_unincorporated/R-5; flag:LAND-DIVISION|TOWNHOUSE_PLAT; place+colour:washington_unincorporated/green; forms:townhomes/townhomes/yellow/green; 10 more shown; 125 steps run
@@ -164,6 +165,7 @@ TLID,why
 1N128CD08400,named in 302; named in 310; named in 313; rel24 read; rel25 read; form flag:townhomes/ACCESS-COURT-END; 22 steps run
 1N128DB01600,routes a drive to keep the planted strip
 1N128DB01700,rel21 read; reason:FOUNDATION_STAIR_MOVED; reason:RELIEF_UNCONFIRMED; flag:FOUNDATION-STAIR-MOVED|FOUNDATION_STAIR_MOVED; flag:MEASURE-WALL-OPENINGS|FACT_UNOBSERVED; 14 more shown; 35 steps run
+1N128DD12800,"bent drive round the planted strip, FOLLOWUPS 355"
 1N1290002200,odd shape: over 10 acres; zone:washington_unincorporated/R-9; reason:COURT_FRONT_YARD; flag:FACT-WASHINGTON-408-ACCESSWAY|FACT_UNOBSERVED; flag:FACT-WASHINGTON-LOCAL-STREET-CONNECTIVITY|FACT_UNOBSERVED; 42 more shown; 84 steps run
 1N129BA09000,place+flag:washington_unincorporated/GEOM-UNREADABLE; 1 steps run
 1N129CA03800,doors:foundation.stair_room.tight.hits=drive; place+flag:washington_unincorporated/FIRE-HOSE-START
@@ -302,6 +304,7 @@ TLID,why
 1N224DC03600,routes a drive to keep the planted strip and reaches the limit on tries
 1N225AB10700,routes a drive to keep the planted strip and reaches the limit on tries
 1N225AB17600,routes a drive to keep the planted strip
+1N225BA01200,"strip-routes run; bent drive, FOLLOWUPS 355"
 1N225CC01700,zone:hillsboro/UC-OR; place+flag:hillsboro/FACT-INSIDE-MAPPED-USE-AREA; place+check:hillsboro/steep_ground
 1N225CC02400,zone:hillsboro/UC-OR
 1N225CD00101,zone:hillsboro/UC-NC
@@ -313,9 +316,12 @@ TLID,why
 1N229CD21500,place+flag:hillsboro/PARKING-STRIP-TIGHT
 1N230AA04800,place+flag:hillsboro/FOUNDATION-NEAR-CAP
 1N230AB04300,place+flag:hillsboro/ACCESS-STREET-RANK-UNKNOWN
+1N230AC01001,"bent drive round the planted strip, FOLLOWUPS 355"
 1N230AC02000,rel24 read; rel25 read; zone:hillsboro/R-10; place:hillsboro; flag:MEASURE-FIRE-ROUTE|FACT_UNOBSERVED; place+colour:hillsboro/yellow; 12 more shown; 123 steps run
 1N230AC03700,place+flag:hillsboro/PARKING-STRIP-TIGHT
 1N230AC03800,place+flag:hillsboro/ACCESS-DRIVE-TOUCH
+1N230DC05100,"bent drive round the planted strip, FOLLOWUPS 355"
+1N231AA00101,"bent drive round the planted strip, FOLLOWUPS 355"
 1N231AA01300,21 steps run
 1N231AA02800,"named in 311; zone:hillsboro/R-10; place:hillsboro; flag:FIT-TIGHT|TIGHT_FIT; drive:front, straight lane, L, fits; 11 more shown; 121 steps run"
 1N231AA03900,doors:foundation.drive_elsewhere.first_held=ACCESS-DRIVEWAY-SPACING-UNREAD; doors:foundation.drive_elsewhere.first_held=DRIVEWAY_SPACING_UNREAD; doors:foundation.drive_elsewhere.way=stood elsewhere; 230 steps run
@@ -329,11 +335,13 @@ TLID,why
 1N231DD03100,zone:hillsboro/SCR-DNC; place+check:hillsboro/historic_listed; 2 steps run
 1N231DD06000,zone:hillsboro/SCR-HD; place+flag:hillsboro/DEDICATION-JOG; place+flag:hillsboro/FACT-ABUTS-LOWER-DENSITY-ZONE; fact:hillsboro_downtown_plan_district=True; 5 more shown; 19 steps run
 1N231DD06200,place+flag:hillsboro/ENTRANCE-DRAWN; fact:hillsboro_downtown_plan_district=True; measured:side_setback_max_ft; 2 steps run
+1N232BA04300,"bent drive round the planted strip, FOLLOWUPS 355"
 1N232CA00171,place+flag:hillsboro/FIRE-HOSE-START
 1N232DC00200,rel24 read; zone:hillsboro/R-7; flag:MEASURE-FIRE-ROUTE|FACT_UNOBSERVED; place+colour:hillsboro/yellow; place+flag:hillsboro/ACCESS-ROAD-RIGHT-ASSUMED; 6 more shown; 14 steps run
 1N232DC00701,place+flag:hillsboro/PARKING-PARALLEL-UNREAD; 1 steps run
 1N233CB11200,6 steps run
 1N233DA05900,place+flag:hillsboro/CORNER-READ-AS-BEND; place+flag:hillsboro/LAND-DIVISION; place+flag:hillsboro/STD-NOT-ENCODED; 1 steps run
+1N233DC01300,"bent drive round the planted strip, FOLLOWUPS 355"
 1N234AA00701,place+check:hillsboro/min_far
 1N234AA01800,flag:SIGHT-DRIVEWAY-ENGINEER|SIGHT_DRIVEWAY_ENGINEER; place+flag:hillsboro/SIGHT-DRIVEWAY-ENGINEER; form flag:apartment/SIGHT-DRIVEWAY-ENGINEER; form flag:townhomes/SIGHT-DRIVEWAY-ENGINEER
 1N234AB70000,odd shape: hole; zone:hillsboro/SCR-V; reason:CLOSER_LOOK_MIN_FAR; flag:FAR-MIN|CLOSER_LOOK_MIN_FAR; doors:foundation.ground_class=SOFT; 13 more shown; 115 steps run
@@ -392,7 +400,6 @@ TLID,why
 1N2E30CC  -12800,2 steps run
 1N2E30DB  -04300,doors:foundation.all_holds.first_held=CLOSER_LOOK_MIN_DENSITY; doors:foundation.all_holds.first_held=COURT_FRONT_YARD; doors:foundation.all_holds.first_held=FACT_UNOBSERVED; doors:foundation.all_holds.first_held=MEASURE-DRIVE-SETBACK-STREET; 1 more shown; 12 steps run
 1N2E31AC  -05600,5 steps run
-1N2E31CD  -10400,rel24 read
 1N2E31CD  -15000,odd shape: flag; 57 steps run
 1N2E31DA  -13400,"doors:foundation.stair_room.yard_rule=pdx-33.120-low, pdx-33.120-high; 1 steps run"
 1N2E33AD  -04200,place+check:portland/wall_opening_gap_ft; 1 steps run
@@ -693,10 +700,13 @@ TLID,why
 1S103BB02800,place+flag:washington_unincorporated/SIDE-YARD-PARKING-SILENT
 1S103BC01300,named in 322; form check:townhomes/steep_ground; 1 steps run
 1S103BC01400,routes a drive to keep the planted strip and reaches the limit on tries
+1S103BD03700,"strip-routes run; bent drive, FOLLOWUPS 355"
+1S103CA07500,"strip-routes run; bent drive, FOLLOWUPS 355"
 1S103CA10900,place+flag:washington_unincorporated/FOUNDATION-STAIR-ROOM; place+check:washington_unincorporated/foundation_stair_room
+1S103DA03800,"bent drive round the planted strip, FOLLOWUPS 355"
+1S104BC00600,"bent drive round the planted strip, FOLLOWUPS 355"
 1S104BD02300,named in 322
 1S105CB00800,zone:beaverton/SC-MU; place+flag:beaverton/FACT-ABUTS-RESIDENTIAL-ZONE; place+flag:beaverton/FIRE-WIDE-ROAD; 26 steps run
-1S106AC01600,rel24 read
 1S106BB05700,place+check:beaverton/parking_frontage_share; 2 steps run
 1S106DC35200,place+check:washington_unincorporated/front_setback_max_ft; 1 steps run
 1S107BB01100,named in 302
@@ -719,7 +729,6 @@ TLID,why
 1S110CC00600,zone:beaverton/RC-DT; place+flag:beaverton/DISTRICT-EDGE; fact:beaverton_downtown_connections_unmeasured=True; 3 steps run
 1S110CD00790,place+check:beaverton/fire_access_ft; 1 steps run
 1S110DC01601,place+flag:beaverton/ACCESS-STREET-UNCONFIRMED
-1S111CB00200,rel21 read
 1S111CB00700,routes a drive to keep the planted strip
 1S111CB00800,routes a drive to keep the planted strip and reaches the limit on tries
 1S111CB00900,routes a drive to keep the planted strip and reaches the limit on tries
@@ -777,7 +786,6 @@ TLID,why
 1S116AD00300,reason:HISTORIC_LISTED; reason:SIGHT_CORNER_UNSETTLED; flag:FACT-BEAVERTON-ACTIVE-FRONTAGE|FACT_UNOBSERVED; flag:FACT-BEAVERTON-DOWNTOWN-CORNER-ENHANCEMENT|FACT_UNOBSERVED; 25 more shown; 36 steps run
 1S116AD04000,1 steps run
 1S116BD01301,zone:beaverton/GC; place+flag:beaverton/ACCESS-ROAD-RIGHT-ASSUMED
-1S116CC00502,rel24 read
 1S116CC00551,named in 302
 1S116DA01900,place+flag:beaverton/ACCESS-COURT-END
 1S117AD00600,named in 319; 2 steps run
@@ -793,6 +801,7 @@ TLID,why
 1S118BD03700,place+flag:washington_unincorporated/ACCESS-COURT-END
 1S118DA00700,form flag:townhomes/PARKING-STRIP-DRIVE; place+check:washington_unincorporated/historic_listed
 1S118DA03402,flag:FIRE-ROAD-UNCLEAR|FACT_UNOBSERVED; place+flag:washington_unincorporated/FIRE-ROAD-UNCLEAR; form flag:apartment/FIRE-ROAD-UNCLEAR; 5 steps run
+1S118DB00701,"bent drive round the planted strip, FOLLOWUPS 355"
 1S118DD02600,doors:foundation.passing_plan.first_held=ENTRANCE-DRAWN; 1 steps run
 1S119AC07500,place+flag:washington_unincorporated/MEASURE-COURT-TURNS; 1 steps run
 1S120AA11900,rel24 read; named in 319; 2 steps run
@@ -803,7 +812,6 @@ TLID,why
 1S121CC01100,place+flag:beaverton/FIRE-HOSE-START
 1S121CD01600,doors:foundation.passing_plan.first_held=FACT-NET-DEVELOPABLE-AREA
 1S121DA06900,place+flag:beaverton/CURVE-ON-THE-LINE; place+check:beaverton/foundation_steps_cap
-1S121DB10600,rel24 read
 1S121DC01201,rel22 read; place+flag:beaverton/ENTRANCE-SIDE-DOOR; place+flag:beaverton/FIRE-DEAD-END; place+flag:beaverton/FIRE-HOSE-VALIDATE; place+flag:beaverton/FOUNDATION-CAP-CLOSE; 1 more shown; 3 steps run
 1S122BB01300,zone:beaverton/NS; place+flag:beaverton/ACCESS-NO-FRONTAGE; place+flag:beaverton/FACT-SITE-SPECIFIC-LIMITATION; place+flag:beaverton/MEASURE-LOT-DEPTH; 1 more shown; 2 steps run
 1S122BB03100,doors:foundation.passing_plan.first_held=ACCESS-DRIVEWAY-SPACING-UNREAD; doors:foundation.passing_plan.first_held=DRIVEWAY_SPACING_UNREAD; doors:foundation.passing_plan.first_held=HISTORIC-LISTING-UNSETTLED; doors:foundation.passing_plan.first_held=HISTORIC_LISTING_UNSETTLED; 1 more shown
@@ -909,10 +917,8 @@ TLID,why
 1S1E18BD  -02400,named in 319; place+flag:portland/MEASURE-TOLERANCE; dominant:side_street_yard_vehicle_share; head:side_street_yard_vehicle_share; 15 steps run
 1S1E18DC  -11800,place+flag:portland/FOUNDATION-PILES
 1S1E19CB  -01601,odd shape: flag; reason:USE_PROHIBITED; flag:FACT-PDX-FLAG-LOT|FACT_UNOBSERVED; check:use; place+flag:portland/FACT-PDX-FLAG-LOT; 10 more shown; 29 steps run
-1S1E20DA  -06400,rel24 read
 1S1E20DB  -04904,odd shape: tiny; flag:FACT-PDX-SHARED-COURT-FRONT|FACT_UNOBSERVED; check:landscaped_pct; check:side_street_yard_vehicle_share; place+flag:portland/FACT-PDX-SHARED-COURT-FRONT; 15 more shown; 10 steps run
 1S1E20DD  -50000,odd shape: sliver; check:steep_ground; place+flag:portland/RESOURCE-PERMIT; check+colour:steep_ground/red; fails:steep_ground; 3 more shown
-1S1E21CC  -01900,rel22 read
 1S1E21DB  -07500,rel24 read; reason:CLOSER_LOOK_COURT_END; flag:ACCESS-COURT-END|CLOSER_LOOK_COURT_END; place+flag:portland/ACCESS-COURT-END; place+flag:portland/ACCESS-STREET-RANK-UNKNOWN; 1 more shown
 1S1E23BD  -17300,place+flag:portland/FOUNDATION-STAIR-SHARED; place+flag:portland/MEASURE-COURT-TURNS; 1 steps run
 1S1E24DB  -00400,unread:pdx_special_building_setback
@@ -972,6 +978,7 @@ TLID,why
 1S205CD03601,place+flag:hillsboro/ACCESS-STREET-UNCONFIRMED
 1S206AD01000,named in 319; zone:hillsboro/SCR-MD; flag:SIGHT-CORNER-ENGINEER|SIGHT_CORNER_ENGINEER; place+flag:hillsboro/MEASURE-TOLERANCE; place+flag:hillsboro/SIGHT-CORNER-ENGINEER; 2 more shown; 23 steps run
 1S206BA12100,place+flag:hillsboro/FOUNDATION-STAIR-ROOM; place+check:hillsboro/foundation_stair_room
+1S206BC03200,"bent drive round the planted strip, FOLLOWUPS 355"
 1S206D000800,place+flag:hillsboro/ACCESS-STREET-RANK-UNKNOWN
 1S206D000900,rel24 read; zone:hillsboro/MR-1; 2 steps run
 1S206D001400,rel21 read; place+flag:hillsboro/FIRE-HOSE-VALIDATE
@@ -982,6 +989,7 @@ TLID,why
 1S208BD03600,place+flag:hillsboro/PARKING-STRIP-DRAWN
 1S208CB22600,odd shape: sliver; flag:FACT-FLAG-LOT|FACT_ASSUMED; place+flag:hillsboro/FACT-FLAG-LOT; assumed:flag_lot; form flag:apartment/FACT-FLAG-LOT; 1 more shown; 4 steps run
 1S208DC04000,rel24 read; flag:MEASURE-COURT-TURNS|FACT_UNOBSERVED; place+flag:hillsboro/FOUNDATION-STAIR-MOVED; place+flag:hillsboro/MEASURE-COURT-TURNS; form flag:apartment/MEASURE-COURT-TURNS; 1 more shown; 1 steps run
+1S209AB00102,"bent drive round the planted strip, FOLLOWUPS 355"
 1S209DA27900,zone:hillsboro/MU-N
 1S209DA28300,zone:hillsboro/MU-N
 1S210AC05000,zone:hillsboro/R-6; place+flag:hillsboro/FOUNDATION-PILES; form flag:apartment/PARKING-STALLS-ASSIGNED; form flag:townhomes/PARKING-STALLS-ASSIGNED
@@ -1046,7 +1054,6 @@ TLID,why
 1S2E03DD  -00400,289 proof
 1S2E04A   -02507,zone:portland/IR
 1S2E04BA  -14900,28 steps run
-1S2E04CC  -06100,rel24 read
 1S2E05AC  -08800,reason:ENTRANCE_GRADE; check:entrance_grade; doors:foundation.alt_ground_class=HAZ-SLIDE; doors:foundation.entrance.state=over; 2 more shown; 4 steps run
 1S2E05BB  -02101,place+check:portland/min_lot_width_ft
 1S2E05DC  -07400,named in 302
@@ -1054,19 +1061,13 @@ TLID,why
 1S2E08AB  -05800,odd shape: curved
 1S2E08BD  -02800,odd shape: curved; 1 steps run
 1S2E08BD  -02900,odd shape: curved
-1S2E09AB  -00300,rel22 read
 1S2E09BB  -08902,rel21 read; rel22 read; form flag:apartment/FACT-PDX-SITE-FRONTAGE-NEIGHBOUR-EXCEPTION; form flag:townhomes/FACT-PDX-SITE-FRONTAGE-NEIGHBOUR-EXCEPTION; place+check:portland/front_setback_max_ft; 40 steps run
 1S2E09BC  -06602,rel22 read; 3 steps run
 1S2E09BD  -04400,flag:FACT-PDX-MIN-SITE-FRONTAGE-AREA|FACT_UNOBSERVED; place+flag:portland/FACT-PDX-MIN-SITE-FRONTAGE-AREA; form flag:apartment/FACT-PDX-MIN-SITE-FRONTAGE-AREA; form flag:townhomes/FACT-PDX-MIN-SITE-FRONTAGE-AREA; 1 more shown
 1S2E09BD  -04900,rel22 read; doors:foundation.alt_ground_class=HAZ-SLIDE; place+flag:portland/FOUNDATION-NEAR-CAP; place+flag:portland/FOUNDATION-STAIR-ROOM; place+check:portland/foundation_stair_room
-1S2E09CA  -07200,rel22 read
 1S2E09CB  -08601,32 steps run
 1S2E10AB  -04000,rel25 read; place+flag:portland/ACCESS-DRIVEWAY-SPACING
-1S2E10AC  -07600,rel24 read
-1S2E10BA  -02502,rel22 read
 1S2E10DB  -12500,reason:STATE_HIGHWAY_DRIVEWAY; flag:ACCESS-DRIVEWAY-SPACING|STATE_HIGHWAY_DRIVEWAY; 22 steps run
-1S2E11AB  -07300,rel22 read
-1S2E11AB  -10700,rel22 read
 1S2E11AC  -00800,named in 313; rel25 read
 1S2E11AD  -12703,place+flag:portland/FIRE-NARROW-STREET
 1S2E11CA  -07900,named in 319
@@ -1075,7 +1076,6 @@ TLID,why
 1S2E11DB  -06300,reason:STATE_HIGHWAY_DRIVEWAY; flag:ACCESS-DRIVEWAY-SPACING|STATE_HIGHWAY_DRIVEWAY; 6 steps run
 1S2E12BC  -09700,place+flag:portland/THROUGH-ACCESS-BACK-STREET
 1S2E12CB  -07902,odd shape: sliver; place+flag:portland/ACCESS-DRIVEWAY-SPACING; 2 steps run
-1S2E12DB  -00700,rel24 read
 1S2E12DB  -03900,named in 311
 1S2E14AA  -03000,9 steps run
 1S2E14BB  -02100,rel25 read; 1 steps run
