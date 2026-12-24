@@ -195,5 +195,8 @@ def test_a_local_curb_cut_keeps_twenty_feet_from_the_corner() -> None:
     entry = spacing()[FG]
     # Ranked for the spacing alone since fg-holds-2 (flats/tests/test_fg_holds_2.py).
     assert entry.map == "street_class_forest_grove"
-    (rule,) = entry.intersections
+    rule, collector = entry.intersections
     assert rule.figure_ft == 20 and rule.on == frozenset({"local"}) and rule.basis == "right_of_way_line"
+    # C.3's, for a collector lot among houses (FOLLOWUPS 513, test_house_drives_513.py).
+    assert collector.figure_ft == 50 and collector.on == frozenset({"collector"})
+    assert collector.basis == "right_of_way_line"

@@ -12534,6 +12534,42 @@
   source: coordinator call 2026-12-24 (lane angles-504, FOLLOWUPS 504)
   encoded_in:
     - flats/ingest/quadfit.py
+- id: 2026-12-24-house-drives-not-counted
+  kind: ruling
+  date: 2026-12-24
+  scope:
+    city: forest-grove
+  question: >-
+    Forest Grove keeps driveways on a collector a set distance apart, but does
+    not count driveways that serve one- and two-family houses. Nobody has
+    mapped the driveways. May a lot whose neighbours are all houses take a
+    drive on the collector?
+  ruling: >-
+    COORDINATOR CALL 2026-12-24, not a Steph ruling; Steph may overrule. Yes,
+    on a collector the city owns. A neighbour is a house only where the county
+    roll calls it an improved residence with a building AND the county gives
+    the lot one or two addresses (the roll's class runs to four homes), and
+    nothing shows another use of its drive: no flag lot, no private road or
+    alley on it, no lot beside it without a street of its own. Every other lot,
+    vacant land, private road, or ground in no lot counts as a driveway in the
+    worst place on this side of the street. The distance is the code's for the
+    street's speed limit where a state speed zone order names the street, or the city's
+    transportation plan draws it 25 mph and no state order says otherwise; else
+    the largest, 275 ft. The drive also stands 50 ft from every street corner.
+    Held as before: arterials (17.8.120 A bars a new home's drive), county
+    roads, state highways, and the commercial and town center zones, where the
+    code asks a shared drive if feasible (17.8.135 C).
+  effect: >-
+    A barred collector frontage of such a lot reads clear on the stretches that
+    keep those distances (driveway_spacing_at), so a plan whose drive stands
+    elsewhere is YELLOW on the spacing. Toward GREEN only.
+  source: coordinator call 2026-12-24 (lane fg-spacing-513, FOLLOWUPS 513)
+  encoded_in:
+    - flats/geom/house_drives.py
+    - flats/geom/driveway_spacing.py
+    - flats/config/driveway_spacing.yaml
+    - flats/config/areas/or/washington/forest-grove/posted-speed.json
+    - flats/config/areas/or/washington/forest-grove/site-addresses.json
 - id: 2026-12-24-recorded-paving-under-20-narrow
   kind: ruling
   date: 2026-12-24
