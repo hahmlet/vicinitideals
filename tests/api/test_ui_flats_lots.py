@@ -1371,6 +1371,12 @@ async def test_the_lot_page_says_how_steep_the_ground_is(
     assert "falls 8.2%" in gentle and "closer look" in gentle and "1 m lidar map" in gentle
     assert "1,450 sq ft of the lot is steeper than 15%" in gentle
     assert "do not fit on the rest" not in gentle
+    # quadfit's stored slope (seeded: 3.5 / 5.7 / 16.1, dem_1m) was read off the
+    # lot's true place and never says so: neither the page nor the API gives it
+    # beside the line the colour rests on (FOLLOWUPS 501, 510).
+    assert "85th" not in page.text and "4% / 6% / 16%" not in page.text
+    told = (await client.get("/api/flats/lot/multnomah/1N1E29DD%20%20-05600")).json()
+    assert told["key_facts"] and not [f for f in told["key_facts"] if "slope" in f["label"].lower()]
     steep = page.text.split('id="slope-pod80x25-2"', 1)[1].split("</tr>", 1)[0]
     assert "5,200 sq ft" in steep and "coarse 10 m elevation map" in steep
     assert "the building and its parking do not fit on the rest" in steep

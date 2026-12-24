@@ -12,3 +12,337 @@ lots:
   # Added for rel31, by the coordinator, 2026-12-24.
   "1S3E05CD  -06900": {item: 501, why: "the new flood edge leaves it dry only by a rise 0.2 ft over the flood level, less than the survey's own error (0.65 ft)"}
   "21E36CB00500": {item: 379, why: "ground that may not be built on was read across its driveway, and nobody has read the new driveway drawn"}
+  # Item 514: pipes, easements and power lines, from rel31's own drawings, 2026-12-24.
+  "11E36DD05300": {item: 514, why: "a public sewer main runs 5.2 ft from the drawn building; 7.5 ft must stay clear"}
+  "1N133BD07800": {item: 514, why: "a public sewer main runs 4.3 ft from the drawn building; 7.5 ft must stay clear"}
+  "1N135AD00500": {item: 514, why: "a public sewer main runs 2.8 ft from the drawn building; 7.5 ft must stay clear"}
+  "1N1E05CC  -06400": {item: 514, why: "the drawn building stands on 2001 sq ft of a city sewer easement (city record 2647, 4101)"}
+  "1N1E07AC  -06000": {item: 514, why: "a PacifiCorp high-voltage line runs 4.6 ft from the drawn building; 10 ft must stay clear; a high-voltage tower or pole stands 9.8 ft from the drawn building; 10 ft must stay clear"}
+  "1N1E07AC  -07600": {item: 514, why: "a PacifiCorp high-voltage line runs 6.5 ft from the drawn building; 10 ft must stay clear"}
+  "1N1E08CB  -09900": {item: 514, why: "a public sewer main runs 6.7 ft from the drawn building; 7.5 ft must stay clear; the drawn building stands on 52 sq ft of a city sewer easement (city record 2357)"}
+  "1N1E08CD  -10801": {item: 514, why: "a public sewer main runs 5.5 ft from the drawn building; 7.5 ft must stay clear"}
+  "1N1E21BA  -01300": {item: 514, why: "a high-voltage tower or pole stands 9.6 ft from the drawn building; 10 ft must stay clear"}
+  "1N1E22AB  -04800": {item: 514, why: "the drawn building stands on 126 sq ft of a city sewer easement (city record 2995)"}
+  "1N1E22AD  -16100": {item: 514, why: "a PacifiCorp high-voltage line runs 7.0 ft from the drawn building; 10 ft must stay clear"}
+  "1N1E23DA  -09900": {item: 514, why: "a PacifiCorp high-voltage line runs 9.2 ft from the drawn building; 10 ft must stay clear"}
+  "1N1E27AB  -02100": {item: 514, why: "a PacifiCorp high-voltage line runs 8.3 ft from the drawn building; 10 ft must stay clear"}
+  "1N1E27AD  -15900": {item: 514, why: "a PacifiCorp high-voltage line runs 9.6 ft from the drawn building; 10 ft must stay clear"}
+  "1N1W01BC  -06100": {item: 514, why: "a PacifiCorp high-voltage line runs 9.5 ft from the drawn building; 10 ft must stay clear"}
+  "1N1W01CD  -13800": {item: 514, why: "a public sewer main runs under 26 ft of the drawn building; the drawn building stands on 260 sq ft of a city sewer easement (city record 2084, 1206)"}
+  "1N1W12AB  -10400": {item: 514, why: "the drawn building stands on 468 sq ft of a city sewer easement (city record 4732)"}
+  "1N2E19AA  -00400": {item: 514, why: "a PacifiCorp high-voltage line runs 4.7 ft from the drawn building; 10 ft must stay clear"}
+  "1N2E20AC  -15500": {item: 514, why: "a PacifiCorp high-voltage line runs 7.9 ft from the drawn building; 10 ft must stay clear"}
+  "1N2E20BA  -12500": {item: 514, why: "a public sewer main runs 5.2 ft from the drawn building; 7.5 ft must stay clear; the drawn building stands on 146 sq ft of a city sewer easement (city record 4315-3); a Portland water main runs under 25 ft of the drawn building"}
+  "1N2E21AD  -14800": {item: 514, why: "a PacifiCorp high-voltage line runs 9.7 ft from the drawn building; 10 ft must stay clear"}
+  "1N2E21CC  -04900": {item: 514, why: "a PacifiCorp high-voltage line runs 8.8 ft from the drawn building; 10 ft must stay clear"}
+  "1N2E22AC  -01200": {item: 514, why: "a PacifiCorp high-voltage line runs 6.1 ft from the drawn building; 10 ft must stay clear"}
+  "1N2E22AD  -02900": {item: 514, why: "a PacifiCorp high-voltage line runs 6.8 ft from the drawn building; 10 ft must stay clear"}
+  "1N2E22BB  -04200": {item: 514, why: "a PacifiCorp high-voltage line runs 2.7 ft from the drawn building; 10 ft must stay clear"}
+  "1N2E22BC  -08100": {item: 514, why: "a PacifiCorp high-voltage line runs 9.2 ft from the drawn building; 10 ft must stay clear"}
+  "1N2E23BC  -01400": {item: 514, why: "a PacifiCorp high-voltage line runs 6.5 ft from the drawn building; 10 ft must stay clear"}
+  "1N2E23CA  -00300": {item: 514, why: "a PacifiCorp high-voltage line runs 8.3 ft from the drawn building; 10 ft must stay clear"}
+  "1N2E23DA  -00800": {item: 514, why: "a PacifiCorp high-voltage line runs 5.3 ft from the drawn building; 10 ft must stay clear; a high-voltage tower or pole stands 8.2 ft from the drawn building; 10 ft must stay clear"}
+  "1N2E25BA  -00200": {item: 514, why: "a public sewer main runs under 41 ft of the drawn building; the drawn building stands on 774 sq ft of a city sewer easement (city record 5672-6)"}
+  "1N2E34AD  -03200": {item: 514, why: "a high-voltage tower or pole stands 7.1 ft from the drawn building; 10 ft must stay clear"}
+  "1N2E35DC  -02300": {item: 514, why: "a PGE high-voltage line runs 5.5 ft from the drawn building; 10 ft must stay clear; a high-voltage tower or pole stands 7.3 ft from the drawn building; 10 ft must stay clear"}
+  "1N2E35DD  -06300": {item: 514, why: "a high-voltage tower or pole stands 6.6 ft from the drawn building; 10 ft must stay clear"}
+  "1N2E35DD  -06400": {item: 514, why: "a PGE high-voltage line runs 9.0 ft from the drawn building; 10 ft must stay clear"}
+  "1N436DD03000": {item: 514, why: "a public sewer main runs under 25 ft of the drawn building"}
+  "1S103BD03700": {item: 514, why: "a public sewer main runs 2.6 ft from the drawn building; 7.5 ft must stay clear"}
+  "1S103DA00900": {item: 514, why: "a public sewer main runs 5.3 ft from the drawn building; 7.5 ft must stay clear"}
+  "1S103DA07200": {item: 514, why: "a public sewer main runs under 80 ft of the drawn building"}
+  "1S104CD09100": {item: 514, why: "a public sewer main runs 3.0 ft from the drawn building; 7.5 ft must stay clear"}
+  "1S110AA03820": {item: 514, why: "a public sewer main runs under 25 ft of the drawn building"}
+  "1S111CB02400": {item: 514, why: "a public sewer main runs under 25 ft of the drawn building"}
+  "1S111DB03300": {item: 514, why: "a public sewer main runs under 17 ft of the drawn building"}
+  "1S113CA02600": {item: 514, why: "a public sewer main runs 7.1 ft from the drawn building; 7.5 ft must stay clear"}
+  "1S113DB01400": {item: 514, why: "a public sewer main runs 2.8 ft from the drawn building; 7.5 ft must stay clear"}
+  "1S113DB04600": {item: 514, why: "a public sewer main runs under 26 ft of the drawn building"}
+  "1S113DD02801": {item: 514, why: "a public sewer main runs 6.8 ft from the drawn building; 7.5 ft must stay clear"}
+  "1S114DA03200": {item: 514, why: "a public sewer main runs 5.4 ft from the drawn building; 7.5 ft must stay clear"}
+  "1S114DD00900": {item: 514, why: "a public sewer main runs 0.3 ft from the drawn building; 7.5 ft must stay clear"}
+  "1S117CB06700": {item: 514, why: "a public sewer main runs 6.5 ft from the drawn building; 7.5 ft must stay clear"}
+  "1S118BC01500": {item: 514, why: "a public sewer main runs under 39 ft of the drawn building"}
+  "1S121BA00101": {item: 514, why: "a public sewer main runs under 25 ft of the drawn building"}
+  "1S121CC04800": {item: 514, why: "a public sewer main runs 6.7 ft from the drawn building; 7.5 ft must stay clear"}
+  "1S123AA04200": {item: 514, why: "a public sewer main runs 3.9 ft from the drawn building; 7.5 ft must stay clear"}
+  "1S124DC02200": {item: 514, why: "a public sewer main runs under 25 ft of the drawn building"}
+  "1S124DC03800": {item: 514, why: "a public sewer main runs under 25 ft of the drawn building"}
+  "1S124DD04300": {item: 514, why: "a public sewer main runs 4.7 ft from the drawn building; 7.5 ft must stay clear"}
+  "1S1E01DA  -07100": {item: 514, why: "a public sewer main runs under 13 ft of the drawn building"}
+  "1S1E07DC  -08000": {item: 514, why: "a Portland storm drain runs under 22 ft of the drawn building"}
+  "1S1E12CA  -03700": {item: 514, why: "a public sewer main runs 3.2 ft from the drawn building; 7.5 ft must stay clear; the drawn building stands on 44 sq ft of a city sewer easement (city record 123, 2594)"}
+  "1S1E12DA  -07900": {item: 514, why: "the drawn building stands on 63 sq ft of a city sewer easement (city record 123, 2365)"}
+  "1S1E13AA  -05600": {item: 514, why: "the drawn building stands on 222 sq ft of a city sewer easement (city record 3702)"}
+  "1S1E13BD  -00900": {item: 514, why: "a high-voltage tower or pole stands 8.3 ft from the drawn building; 10 ft must stay clear"}
+  "1S1E19BB  -07900": {item: 514, why: "the drawn building stands on 63 sq ft of a city sewer easement (city record 3471)"}
+  "1S1E23DD  -08300": {item: 514, why: "a public sewer main runs under 16 ft of the drawn building; the drawn building stands on 2002 sq ft of a city sewer easement (city record 4281)"}
+  "1S1E26AA  -01600": {item: 514, why: "the drawn building stands on 47 sq ft of a city sewer easement (city record 4369)"}
+  "1S1E28BA  -10800": {item: 514, why: "the drawn building stands on 109 sq ft of a city sewer easement (city record 7868)"}
+  "1S1E29BA  -02600": {item: 514, why: "the drawn building stands on 382 sq ft of a city sewer easement (city record 12589)"}
+  "1S1E30BB  -02300": {item: 514, why: "a PGE high-voltage line crosses the drawn building"}
+  "1S1E30CB  -07800": {item: 514, why: "a public sewer main runs 3.4 ft from the drawn building; 7.5 ft must stay clear; the drawn building stands on 60 sq ft of a city sewer easement (city record 6097)"}
+  "1S1E30CB  -08400": {item: 514, why: "a public sewer main runs under 25 ft of the drawn building; the drawn building stands on 132 sq ft of a city sewer easement (city record 6097)"}
+  "1S206BC03200": {item: 514, why: "a public sewer main runs 2.3 ft from the drawn building; 7.5 ft must stay clear"}
+  "1S2E01AA  -03700": {item: 514, why: "a public sewer main runs 5.7 ft from the drawn building; 7.5 ft must stay clear; the drawn building stands on 381 sq ft of a city sewer easement (city record 4960R)"}
+  "1S2E01CC  -13500": {item: 514, why: "a PGE high-voltage line runs 7.2 ft from the drawn building; 10 ft must stay clear"}
+  "1S2E04BA  -15500": {item: 514, why: "a high-voltage tower or pole stands 5.9 ft from the drawn building; 10 ft must stay clear"}
+  "1S2E04CC  -02300": {item: 514, why: "a high-voltage tower or pole stands 0.8 ft from the drawn building; 10 ft must stay clear"}
+  "1S2E05DB  -01700": {item: 514, why: "the drawn building stands on 181 sq ft of a city sewer easement (city record 7207)"}
+  "1S2E06DA  -00800": {item: 514, why: "a Portland storm drain runs under 27 ft of the drawn building"}
+  "1S2E08DD  -05700": {item: 514, why: "a PGE high-voltage line runs 1.3 ft from the drawn building; 10 ft must stay clear"}
+  "1S2E11DB  -05300": {item: 514, why: "a PGE high-voltage line runs 7.1 ft from the drawn building; 10 ft must stay clear"}
+  "1S2E11DB  -06000": {item: 514, why: "a PGE high-voltage line crosses the drawn building"}
+  "1S2E12DA  -04400": {item: 514, why: "a Portland water main runs under 10 ft of the drawn building"}
+  "1S2E14AA  -01600": {item: 514, why: "the drawn building stands on 198 sq ft of a city sewer easement (city record 4956-43)"}
+  "1S2E15AB  -09700": {item: 514, why: "a high-voltage tower or pole stands 3.0 ft from the drawn building; 10 ft must stay clear"}
+  "1S2E16AB  -05000": {item: 514, why: "a public sewer main runs 3.8 ft from the drawn building; 7.5 ft must stay clear; the drawn building stands on 228 sq ft of a city sewer easement (city record 5005-10)"}
+  "1S2E16CB  -15100": {item: 514, why: "a high-voltage tower or pole stands 9.0 ft from the drawn building; 10 ft must stay clear"}
+  "1S2E16CC  -09600": {item: 514, why: "a high-voltage tower or pole stands 8.6 ft from the drawn building; 10 ft must stay clear"}
+  "1S2E18CB  -13100": {item: 514, why: "a PGE high-voltage line runs 9.8 ft from the drawn building; 10 ft must stay clear; a high-voltage tower or pole stands 4.0 ft from the drawn building; 10 ft must stay clear"}
+  "1S2E18DA  -18200": {item: 514, why: "a high-voltage tower or pole stands 5.3 ft from the drawn building; 10 ft must stay clear"}
+  "1S2E18DB  -18600": {item: 514, why: "a high-voltage tower or pole stands 4.6 ft from the drawn building; 10 ft must stay clear"}
+  "1S2E20DB  -04900": {item: 514, why: "the drawn building stands on 105 sq ft of a city sewer easement (city record 5006-1-3)"}
+  "1S3E10CA  -09000": {item: 514, why: "a public sewer main runs 5.2 ft from the drawn building; 7.5 ft must stay clear"}
+  "2N1E34C   -00606": {item: 514, why: "a public sewer main runs under 19 ft of the drawn building; the drawn building stands on 314 sq ft of a city sewer easement (city record 4367-33-52 and 4367-33-46)"}
+  "32E04AA02300": {item: 514, why: "a PGE high-voltage line crosses the drawn building"}
+  "32E07CD05600": {item: 514, why: "a PGE high-voltage line crosses the drawn building; a high-voltage tower or pole stands inside the drawn building"}
+  "32E07DD05200": {item: 514, why: "a PGE high-voltage line runs 7.2 ft from the drawn building; 10 ft must stay clear"}
+  "32E18AB11000": {item: 514, why: "a PGE high-voltage line runs 6.7 ft from the drawn building; 10 ft must stay clear"}
+  "1N2E22BB  -02800": {item: 514, why: "a public water main runs 0.1 ft from the drawn building"}
+  "1S2E15AB  -00300": {item: 514, why: "a power pole stands in the drawn driveway"}
+  # Item 515: the only fire route runs on a street recorded under 20 ft, 2026-12-24.
+  "11E25AA04100": {item: 515, why: "Fire truck reaches it only along SE VAN WATERS CT, recorded 17 ft wide; it needs 20 ft"}
+  "11E25AA04400": {item: 515, why: "Fire truck reaches it only along SE VAN WATERS CT, recorded 17 ft wide; it needs 20 ft"}
+  "12E28BA04000": {item: 515, why: "Fire truck reaches it only along SE 91ST AVE, recorded 18 ft wide; it needs 20 ft"}
+  "1N127CC01501": {item: 515, why: "Fire truck reaches it only along Sunningdale Dr, recorded 16 ft wide; it needs 20 ft"}
+  "1N127CC01700": {item: 515, why: "Fire truck reaches it only along Sunningdale Dr, recorded 16 ft wide; it needs 20 ft"}
+  "1N135BC01400": {item: 515, why: "Fire truck reaches it only along Green View Ln, recorded 18 ft wide; it needs 20 ft"}
+  "1N1E06BD  -03000": {item: 515, why: "Fire truck reaches it only along N MIDWAY AVE, recorded 12 ft wide; it needs 20 ft"}
+  "1N1E07AD  -09000": {item: 515, why: "Fire truck reaches it only along N EASY ST, recorded 14 ft wide; it needs 20 ft"}
+  "1N1E09CB  -14200": {item: 515, why: "Fire truck reaches it only along N BELKNAP AVE, recorded 16 ft wide; it needs 20 ft"}
+  "1N1E14AB  -01200": {item: 515, why: "Fire truck reaches it only along NE STAFFORD ST, recorded 14 ft wide; it needs 20 ft"}
+  "1N1E16AC  -02900": {item: 515, why: "Fire truck reaches it only along N NEWCASTLE AVE, recorded 15 ft wide; it needs 20 ft"}
+  "1N1E17BB  -00700": {item: 515, why: "Fire truck reaches it only along N BUTLER ST, recorded 14 ft wide; it needs 20 ft"}
+  "1N1W12DA  -03600": {item: 515, why: "Fire truck reaches it only along N CRAWFORD ST, recorded 14 ft wide; it needs 20 ft"}
+  "1N1W12DB  -01000": {item: 515, why: "Fire truck reaches it only along N CRAWFORD ST, recorded 14 ft wide; it needs 20 ft"}
+  "1N2E18CA  -08400": {item: 515, why: "Fire truck reaches it only along NE HOLMAN ST, recorded 16 ft wide; it needs 20 ft"}
+  "1N2E18CC  -02900": {item: 515, why: "Fire truck reaches it only along NE SIMPSON CT, recorded 18 ft wide; it needs 20 ft"}
+  "1N2E18CC  -03500": {item: 515, why: "Fire truck reaches it only along NE SIMPSON CT, recorded 18 ft wide; it needs 20 ft"}
+  "1N2E18CD  -08700": {item: 515, why: "Fire truck reaches it only along NE 50TH AVE, recorded 19 ft wide; it needs 20 ft"}
+  "1N2E18DC  -09700": {item: 515, why: "Fire truck reaches it only along NE SIMPSON ST, recorded 18 ft wide; it needs 20 ft"}
+  "1N2E19AD  -04800": {item: 515, why: "Fire truck reaches it only along NE WYGANT ST, recorded 16 ft wide; it needs 20 ft"}
+  "1N2E19AD  -05100": {item: 515, why: "Fire truck reaches it only along NE WYGANT ST, recorded 16 ft wide; it needs 20 ft"}
+  "1N2E19AD  -06300": {item: 515, why: "Fire truck reaches it only along NE WYGANT ST, recorded 16 ft wide; it needs 20 ft"}
+  "1N2E19BD  -06600": {item: 515, why: "Fire truck reaches it only along NE ALBERTA CT, recorded 18 ft wide; it needs 20 ft"}
+  "1N2E19BD  -06900": {item: 515, why: "Fire truck reaches it only along NE ALBERTA CT, recorded 18 ft wide; it needs 20 ft"}
+  "1N2E20CA  -15400": {item: 515, why: "Fire truck reaches it only along NE 72ND AVE, recorded 18 ft wide; it needs 20 ft"}
+  "1N2E22BA  -06000": {item: 515, why: "Fire truck reaches it only along NE KILLINGSWORTH ST, recorded 18 ft wide; it needs 20 ft"}
+  "1N2E27CA  -02500": {item: 515, why: "Fire truck reaches it only along NE 112TH AVE, recorded 12 ft wide; it needs 20 ft"}
+  "1N2E31AA  -02000": {item: 515, why: "Fire truck reaches it only along NE MULTNOMAH ST, recorded 18 ft wide; it needs 20 ft"}
+  "1N2E31BA  -14200": {item: 515, why: "Fire truck reaches it only along NE MULTNOMAH ST, recorded 18 ft wide; it needs 20 ft"}
+  "1N2E33CD  -01100": {item: 515, why: "Fire truck reaches it only along SE ANKENY ST, recorded 14 ft wide; it needs 20 ft"}
+  "1N2E33CD  -03700": {item: 515, why: "Fire truck reaches it only along SE OAK ST, recorded 17 ft wide; it needs 20 ft"}
+  "1N2E33CD  -18600": {item: 515, why: "Fire truck reaches it only along SE 88TH AVE, recorded 12 ft wide; it needs 20 ft"}
+  "1S102DD00400": {item: 515, why: "Fire truck reaches it only along 087th Av, recorded 19 ft wide; it needs 20 ft"}
+  "1S102DD00500": {item: 515, why: "Fire truck reaches it only along 087th Av, recorded 19 ft wide; it needs 20 ft"}
+  "1S110DA02000": {item: 515, why: "Fire truck reaches it only along Sunny Hill Ln, recorded 12 ft wide; it needs 20 ft"}
+  "1S112CB02900": {item: 515, why: "Fire truck reaches it only along Ridgeway Dr, recorded 19 ft wide; it needs 20 ft"}
+  "1S112CB03000": {item: 515, why: "Fire truck reaches it only along Ridgeway Dr, recorded 19 ft wide; it needs 20 ft"}
+  "1S112CB03100": {item: 515, why: "Fire truck reaches it only along 082nd Av, recorded 19 ft wide; it needs 20 ft"}
+  "1S112CB03200": {item: 515, why: "Fire truck reaches it only along Cashmur Ln, recorded 19 ft wide; it needs 20 ft"}
+  "1S112CB04200": {item: 515, why: "Fire truck reaches it only along Cashmur Ln, recorded 19 ft wide; it needs 20 ft"}
+  "1S112CB04600": {item: 515, why: "Fire truck reaches it only along Ridgeway Dr, recorded 19 ft wide; it needs 20 ft"}
+  "1S112CC04200": {item: 515, why: "Fire truck reaches it only along Birchwood Rd, recorded 19 ft wide; it needs 20 ft"}
+  "1S112CC04500": {item: 515, why: "Fire truck reaches it only along Birchwood Rd, recorded 19 ft wide; it needs 20 ft"}
+  "1S113AB02400": {item: 515, why: "Fire truck reaches it only along Newton Pl, recorded 19 ft wide; it needs 20 ft"}
+  "1S113AB03000": {item: 515, why: "Fire truck reaches it only along Newton Pl, recorded 19 ft wide; it needs 20 ft"}
+  "1S113AB04000": {item: 515, why: "Fire truck reaches it only along Newton Pl, recorded 19 ft wide; it needs 20 ft"}
+  "1S113BB03300": {item: 515, why: "Fire truck reaches it only along Crestwood Dr, recorded 19 ft wide; it needs 20 ft"}
+  "1S113BB03400": {item: 515, why: "Fire truck reaches it only along Crestwood Dr, recorded 19 ft wide; it needs 20 ft"}
+  "1S113BB03600": {item: 515, why: "Fire truck reaches it only along Crestwood Dr, recorded 19 ft wide; it needs 20 ft"}
+  "1S113BB03900": {item: 515, why: "Fire truck reaches it only along Crestwood Dr, recorded 19 ft wide; it needs 20 ft"}
+  "1S113BB04000": {item: 515, why: "Fire truck reaches it only along Crestwood Dr, recorded 19 ft wide; it needs 20 ft"}
+  "1S113BB04100": {item: 515, why: "Fire truck reaches it only along Crestwood Dr, recorded 19 ft wide; it needs 20 ft"}
+  "1S113BB04700": {item: 515, why: "Fire truck reaches it only along Crestwood Dr, recorded 19 ft wide; it needs 20 ft"}
+  "1S113BB05200": {item: 515, why: "Fire truck reaches it only along Crestwood Dr, recorded 19 ft wide; it needs 20 ft"}
+  "1S113BB05700": {item: 515, why: "Every way in for a fire truck is a street recorded under 20 ft wide: Crestwood Dr (19 ft), Laurel St (18 ft)"}
+  "1S113BB05800": {item: 515, why: "Every way in for a fire truck is a street recorded under 20 ft wide: Crestwood Dr (19 ft), Laurel St (18 ft)"}
+  "1S113CC01500": {item: 515, why: "Fire truck reaches it only along Merridell Ct, recorded 15 ft wide; it needs 20 ft"}
+  "1S113CC02000": {item: 515, why: "Fire truck reaches it only along Merridell Ct, recorded 15 ft wide; it needs 20 ft"}
+  "1S114AB02000": {item: 515, why: "Fire truck reaches it only along Sunstead Ln, recorded 19 ft wide; it needs 20 ft"}
+  "1S114AB02300": {item: 515, why: "Fire truck reaches it only along Sunstead Ln, recorded 19 ft wide; it needs 20 ft"}
+  "1S118AB00400": {item: 515, why: "Fire truck reaches it only along Pike St, recorded 17 ft wide; it needs 20 ft"}
+  "1S118AB00705": {item: 515, why: "Fire truck reaches it only along Pike St, recorded 17 ft wide; it needs 20 ft"}
+  "1S118BC03401": {item: 515, why: "Fire truck reaches it only along 184th Av, recorded 18 ft wide; it needs 20 ft"}
+  "1S118DD01700": {item: 515, why: "Fire truck reaches it only along 167th Av, recorded 18 ft wide; it needs 20 ft"}
+  "1S118DD01800": {item: 515, why: "Fire truck reaches it only along 167th Av, recorded 18 ft wide; it needs 20 ft"}
+  "1S123AA01700": {item: 515, why: "Fire truck reaches it only along Richey Ln, recorded 18 ft wide; it needs 20 ft"}
+  "1S123AA01800": {item: 515, why: "Fire truck reaches it only along Richey Ln, recorded 18 ft wide; it needs 20 ft"}
+  "1S123AA01901": {item: 515, why: "Fire truck reaches it only along Richey Ln, recorded 18 ft wide; it needs 20 ft"}
+  "1S123DB02300": {item: 515, why: "Fire truck reaches it only along 094th Av, recorded 18 ft wide; it needs 20 ft"}
+  "1S123DD01700": {item: 515, why: "Fire truck reaches it only along Dolph St, recorded 15 ft wide; it needs 20 ft"}
+  "1S123DD04500": {item: 515, why: "Fire truck reaches it only along 089th Av, recorded 19 ft wide; it needs 20 ft"}
+  "1S124CA04000": {item: 515, why: "Fire truck reaches it only along 078th Av, recorded 17 ft wide; it needs 20 ft"}
+  "1S124CA04901": {item: 515, why: "Fire truck reaches it only along 078th Av, recorded 17 ft wide; it needs 20 ft"}
+  "1S124CB00800": {item: 515, why: "Fire truck reaches it only along 081st Av, recorded 18 ft wide; it needs 20 ft"}
+  "1S124CC00101": {item: 515, why: "Every way in for a fire truck is a street recorded under 20 ft wide: 081st Av (18 ft)"}
+  "1S124CC01900": {item: 515, why: "Fire truck reaches it only along 082nd Av, recorded 19 ft wide; it needs 20 ft"}
+  "1S124CC02000": {item: 515, why: "Fire truck reaches it only along 082nd Av, recorded 19 ft wide; it needs 20 ft"}
+  "1S124CC02500": {item: 515, why: "Fire truck reaches it only along 082nd Av, recorded 19 ft wide; it needs 20 ft"}
+  "1S124CD04500": {item: 515, why: "Fire truck reaches it only along Stewart St, recorded 19 ft wide; it needs 20 ft"}
+  "1S124CD04600": {item: 515, why: "Fire truck reaches it only along Stewart St, recorded 19 ft wide; it needs 20 ft"}
+  "1S124CD04700": {item: 515, why: "Fire truck reaches it only along Stewart St, recorded 19 ft wide; it needs 20 ft"}
+  "1S124CD04800": {item: 515, why: "Fire truck reaches it only along Stewart St, recorded 19 ft wide; it needs 20 ft"}
+  "1S124CD05100": {item: 515, why: "Every way in for a fire truck is a street recorded under 20 ft wide: Stewart St (19 ft)"}
+  "1S124CD05200": {item: 515, why: "Fire truck reaches it only along Stewart St, recorded 19 ft wide; it needs 20 ft"}
+  "1S124CD05300": {item: 515, why: "Fire truck reaches it only along Stewart St, recorded 19 ft wide; it needs 20 ft"}
+  "1S124CD05500": {item: 515, why: "Fire truck reaches it only along Stewart St, recorded 19 ft wide; it needs 20 ft"}
+  "1S124CD05600": {item: 515, why: "Fire truck reaches it only along Stewart St, recorded 19 ft wide; it needs 20 ft"}
+  "1S124CD05703": {item: 515, why: "Fire truck reaches it only along Stewart St, recorded 19 ft wide; it needs 20 ft"}
+  "1S124DC01301": {item: 515, why: "Fire truck reaches it only along 071st Av, recorded 19 ft wide; it needs 20 ft"}
+  "1S124DD00302": {item: 515, why: "Fire truck reaches it only along 066th Av, recorded 18 ft wide; it needs 20 ft"}
+  "1S124DD00303": {item: 515, why: "Fire truck reaches it only along 066th Av, recorded 18 ft wide; it needs 20 ft"}
+  "1S124DD00401": {item: 515, why: "Fire truck reaches it only along Mayo St, recorded 18 ft wide; it needs 20 ft"}
+  "1S124DD00501": {item: 515, why: "Fire truck reaches it only along 066th Av, recorded 18 ft wide; it needs 20 ft"}
+  "1S124DD00502": {item: 515, why: "Fire truck reaches it only along 066th Av, recorded 18 ft wide; it needs 20 ft"}
+  "1S124DD00503": {item: 515, why: "Fire truck reaches it only along 066th Av, recorded 18 ft wide; it needs 20 ft"}
+  "1S124DD01500": {item: 515, why: "Fire truck reaches it only along 067th Av, recorded 19 ft wide; it needs 20 ft"}
+  "1S124DD02101": {item: 515, why: "Fire truck reaches it only along 067th Av, recorded 19 ft wide; it needs 20 ft"}
+  "1S124DD02300": {item: 515, why: "Fire truck reaches it only along 067th Av, recorded 19 ft wide; it needs 20 ft"}
+  "1S124DD02600": {item: 515, why: "Fire truck reaches it only along 067th Av, recorded 19 ft wide; it needs 20 ft"}
+  "1S124DD02700": {item: 515, why: "Fire truck reaches it only along 067th Av, recorded 19 ft wide; it needs 20 ft"}
+  "1S124DD02800": {item: 515, why: "Fire truck reaches it only along 067th Av, recorded 19 ft wide; it needs 20 ft"}
+  "1S124DD03600": {item: 515, why: "Fire truck reaches it only along 069th Av, recorded 18 ft wide; it needs 20 ft"}
+  "1S124DD03902": {item: 515, why: "Fire truck reaches it only along 069th Av, recorded 18 ft wide; it needs 20 ft"}
+  "1S125AB01600": {item: 515, why: "Fire truck reaches it only along Alden St, recorded 19 ft wide; it needs 20 ft"}
+  "1S125BA02803": {item: 515, why: "Fire truck reaches it only along Alden St, recorded 19 ft wide; it needs 20 ft"}
+  "1S125BC01400": {item: 515, why: "Fire truck reaches it only along 082nd Av, recorded 18 ft wide; it needs 20 ft"}
+  "1S125BC03305": {item: 515, why: "Fire truck reaches it only along 082nd Av, recorded 18 ft wide; it needs 20 ft"}
+  "1S125BC03306": {item: 515, why: "Fire truck reaches it only along 082nd Av, recorded 18 ft wide; it needs 20 ft"}
+  "1S126DC00301": {item: 515, why: "Fire truck reaches it only along 092nd Av, recorded 19 ft wide; it needs 20 ft"}
+  "1S126DC00600": {item: 515, why: "Every way in for a fire truck is a street recorded under 20 ft wide: 090th Av (19 ft), 092nd Av (19 ft)"}
+  "1S126DC00701": {item: 515, why: "Fire truck reaches it only along 090th Av, recorded 19 ft wide; it needs 20 ft"}
+  "1S126DC01200": {item: 515, why: "Fire truck reaches it only along 092nd Av, recorded 19 ft wide; it needs 20 ft"}
+  "1S126DC01800": {item: 515, why: "Fire truck reaches it only along 092nd Av, recorded 19 ft wide; it needs 20 ft"}
+  "1S126DC01902": {item: 515, why: "Fire truck reaches it only along 092nd Av, recorded 19 ft wide; it needs 20 ft"}
+  "1S126DC02701": {item: 515, why: "Fire truck reaches it only along 092nd Av, recorded 19 ft wide; it needs 20 ft"}
+  "1S126DD00600": {item: 515, why: "Fire truck reaches it only along 090th Av, recorded 19 ft wide; it needs 20 ft"}
+  "1S126DD02402": {item: 515, why: "Fire truck reaches it only along 090th Av, recorded 19 ft wide; it needs 20 ft"}
+  "1S135AD00600": {item: 515, why: "Fire truck reaches it only along Spruce St, recorded 19 ft wide; it needs 20 ft"}
+  "1S136AB02800": {item: 515, why: "Fire truck reaches it only along Mapleleaf St, recorded 18 ft wide; it needs 20 ft"}
+  "1S136BA02900": {item: 515, why: "Fire truck reaches it only along 077th Av, recorded 18 ft wide; it needs 20 ft"}
+  "1S136BA03500": {item: 515, why: "Fire truck reaches it only along 077th Av, recorded 18 ft wide; it needs 20 ft"}
+  "1S136BA08700": {item: 515, why: "Fire truck reaches it only along 075th Av, recorded 12 ft wide; it needs 20 ft"}
+  "1S136BC01900": {item: 515, why: "Fire truck reaches it only along 085th Av, recorded 18 ft wide; it needs 20 ft"}
+  "1S1E08BB  -02300": {item: 515, why: "Every way in for a fire truck is a street recorded under 20 ft wide: SW GREENLEAF DR (18 ft), SW WARRENS WAY (16 ft)"}
+  "1S1E08BB  -02400": {item: 515, why: "Every way in for a fire truck is a street recorded under 20 ft wide: SW GREENLEAF DR (18 ft), SW WARRENS WAY (16 ft)"}
+  "1S1E13BA  -02900": {item: 515, why: "Fire truck reaches it only along SE LONG ST, recorded 19 ft wide; it needs 20 ft"}
+  "1S1E17BB  -07700": {item: 515, why: "Every way in for a fire truck is a street recorded under 20 ft wide: SW LEE ST (10 ft)"}
+  "1S1E17CB  -01800": {item: 515, why: "Fire truck reaches it only along SW FLOWER ST, recorded 14 ft wide; it needs 20 ft"}
+  "1S1E17CB  -02800": {item: 515, why: "Fire truck reaches it only along SW FLOWER ST, recorded 18 ft wide; it needs 20 ft"}
+  "1S1E18BC  -02800": {item: 515, why: "Fire truck reaches it only along SW BOUNDARY ST, recorded 18 ft wide; it needs 20 ft"}
+  "1S1E18BC  -03500": {item: 515, why: "Fire truck reaches it only along SW 65TH AVE, recorded 16 ft wide; it needs 20 ft"}
+  "1S1E18CD  -01000": {item: 515, why: "Fire truck reaches it only along SW NEBRASKA ST, recorded 18 ft wide; it needs 20 ft"}
+  "1S1E19BC  -01100": {item: 515, why: "Fire truck reaches it only along SW NEVADA CT, recorded 19 ft wide; it needs 20 ft"}
+  "1S1E19BD  -00600": {item: 515, why: "Fire truck reaches it only along SW MILES CT, recorded 15 ft wide; it needs 20 ft"}
+  "1S1E19BD  -00700": {item: 515, why: "Fire truck reaches it only along SW MILES CT, recorded 15 ft wide; it needs 20 ft"}
+  "1S1E19BD  -01900": {item: 515, why: "Fire truck reaches it only along SW MILES CT, recorded 15 ft wide; it needs 20 ft"}
+  "1S1E19CB  -05303": {item: 515, why: "Fire truck reaches it only along SW 62ND PL, recorded 16 ft wide; it needs 20 ft"}
+  "1S1E19CD  -05400": {item: 515, why: "Fire truck reaches it only along SW 58TH AVE, recorded 18 ft wide; it needs 20 ft"}
+  "1S1E19CD  -07600": {item: 515, why: "Fire truck reaches it only along SW 56TH AVE, recorded 15 ft wide; it needs 20 ft"}
+  "1S1E19CD  -07800": {item: 515, why: "Fire truck reaches it only along SW 56TH AVE, recorded 15 ft wide; it needs 20 ft"}
+  "1S1E19CD  -07900": {item: 515, why: "Fire truck reaches it only along SW 56TH AVE, recorded 15 ft wide; it needs 20 ft"}
+  "1S1E19CD  -09200": {item: 515, why: "Fire truck reaches it only along SW 56TH AVE, recorded 15 ft wide; it needs 20 ft"}
+  "1S1E19CD  -09500": {item: 515, why: "Fire truck reaches it only along SW 56TH AVE, recorded 15 ft wide; it needs 20 ft"}
+  "1S1E19CD  -09600": {item: 515, why: "Fire truck reaches it only along SW 56TH AVE, recorded 15 ft wide; it needs 20 ft"}
+  "1S1E19CD  -09700": {item: 515, why: "Fire truck reaches it only along SW 56TH AVE, recorded 15 ft wide; it needs 20 ft"}
+  "1S1E19CD  -09800": {item: 515, why: "Fire truck reaches it only along SW 56TH AVE, recorded 15 ft wide; it needs 20 ft"}
+  "1S1E19CD  -09900": {item: 515, why: "Fire truck reaches it only along SW 56TH AVE, recorded 15 ft wide; it needs 20 ft"}
+  "1S1E19CD  -10100": {item: 515, why: "Fire truck reaches it only along SW 56TH AVE, recorded 15 ft wide; it needs 20 ft"}
+  "1S1E19CD  -10200": {item: 515, why: "Fire truck reaches it only along SW 56TH AVE, recorded 15 ft wide; it needs 20 ft"}
+  "1S1E19CD  -10300": {item: 515, why: "Fire truck reaches it only along SW DOLPH CT, recorded 16 ft wide; it needs 20 ft"}
+  "1S1E19DA  -08500": {item: 515, why: "Fire truck reaches it only along SW 47TH AVE, recorded 18 ft wide; it needs 20 ft"}
+  "1S1E19DD  -02100": {item: 515, why: "Fire truck reaches it only along SW 46TH AVE, recorded 14 ft wide; it needs 20 ft"}
+  "1S1E20CC  -09000": {item: 515, why: "Fire truck reaches it only along SW FREEMAN ST, recorded 12 ft wide; it needs 20 ft"}
+  "1S1E20DA  -03700": {item: 515, why: "Fire truck reaches it only along SW MOSS ST, recorded 14 ft wide; it needs 20 ft"}
+  "1S1E21CB  -02100": {item: 515, why: "Fire truck reaches it only along SW MOSS ST, recorded 15 ft wide; it needs 20 ft"}
+  "1S1E24DC  -00300": {item: 515, why: "Fire truck reaches it only along SE TENINO ST, recorded 16 ft wide; it needs 20 ft"}
+  "1S1E29BA  -07800": {item: 515, why: "Every way in for a fire truck is a street recorded under 20 ft wide: SW 40TH AVE (12 ft), SW MARIGOLD ST (16 ft)"}
+  "1S1E29BB  -01700": {item: 515, why: "Fire truck reaches it only along SW 42ND AVE, recorded 16 ft wide; it needs 20 ft"}
+  "1S1E29DC  -03700": {item: 515, why: "Fire truck reaches it only along SW MARICARA ST, recorded 16 ft wide; it needs 20 ft"}
+  "1S1E29DC  -04100": {item: 515, why: "Fire truck reaches it only along SW MARICARA ST, recorded 16 ft wide; it needs 20 ft"}
+  "1S1E30AB  -12100": {item: 515, why: "Fire truck reaches it only along SW 54TH AVE, recorded 12 ft wide; it needs 20 ft"}
+  "1S1E30AC  -20300": {item: 515, why: "Fire truck reaches it only along SW 55TH AVE, recorded 18 ft wide; it needs 20 ft"}
+  "1S1E30BC  -05000": {item: 515, why: "Fire truck reaches it only along SW 65TH AVE, recorded 16 ft wide; it needs 20 ft"}
+  "1S1E30BC  -05200": {item: 515, why: "Fire truck reaches it only along SW BRUGGER ST, recorded 18 ft wide; it needs 20 ft"}
+  "1S1E30BC  -06500": {item: 515, why: "Fire truck reaches it only along SW 65TH AVE, recorded 16 ft wide; it needs 20 ft"}
+  "1S1E30BD  -03100": {item: 515, why: "Fire truck reaches it only along SW 55TH AVE, recorded 18 ft wide; it needs 20 ft"}
+  "1S1E30BD  -03400": {item: 515, why: "Every way in for a fire truck is a street recorded under 20 ft wide: SW 55TH AVE (12 ft), SW 55TH AVE (18 ft), SW BRUGGER ST (18 ft)"}
+  "1S1E30BD  -03500": {item: 515, why: "Every way in for a fire truck is a street recorded under 20 ft wide: SW 55TH AVE (12 ft), SW 55TH AVE (18 ft), SW BRUGGER ST (18 ft)"}
+  "1S1E30BD  -03600": {item: 515, why: "Every way in for a fire truck is a street recorded under 20 ft wide: SW 55TH AVE (12 ft), SW 55TH AVE (18 ft), SW BRUGGER ST (18 ft)"}
+  "1S1E30BD  -03701": {item: 515, why: "Fire truck reaches it only along SW BRUGGER ST, recorded 18 ft wide; it needs 20 ft"}
+  "1S1E30DB  -06600": {item: 515, why: "Fire truck reaches it only along SW 53RD AVE, recorded 18 ft wide; it needs 20 ft"}
+  "1S1E30DB  -08200": {item: 515, why: "Fire truck reaches it only along SW 53RD AVE, recorded 18 ft wide; it needs 20 ft"}
+  "1S1E30DB  -08600": {item: 515, why: "Fire truck reaches it only along SW 53RD AVE, recorded 18 ft wide; it needs 20 ft"}
+  "1S1E30DB  -08700": {item: 515, why: "Fire truck reaches it only along SW 53RD AVE, recorded 18 ft wide; it needs 20 ft"}
+  "1S1E30DC  -01500": {item: 515, why: "Fire truck reaches it only along SW 52ND AVE, recorded 18 ft wide; it needs 20 ft"}
+  "1S1E31AD  -07400": {item: 515, why: "Fire truck reaches it only along SW CORONADO ST, recorded 16 ft wide; it needs 20 ft"}
+  "1S1E31BC  -00700": {item: 515, why: "Fire truck reaches it only along SW 65TH AVE, recorded 19 ft wide; it needs 20 ft"}
+  "1S1E31BC  -01000": {item: 515, why: "Fire truck reaches it only along SW 65TH AVE, recorded 19 ft wide; it needs 20 ft"}
+  "1S1E31CB  -06800": {item: 515, why: "Fire truck reaches it only along SW 60TH AVE, recorded 12 ft wide; it needs 20 ft"}
+  "1S1E31CB  -06900": {item: 515, why: "Fire truck reaches it only along SW 60TH AVE, recorded 12 ft wide; it needs 20 ft"}
+  "1S1E31CC  -00300": {item: 515, why: "Fire truck reaches it only along SW HAINES ST, recorded 16 ft wide; it needs 20 ft"}
+  "1S1E31CC  -00700": {item: 515, why: "Fire truck reaches it only along SW GUNTHER LN, recorded 16 ft wide; it needs 20 ft"}
+  "1S1E31CC  -01000": {item: 515, why: "Fire truck reaches it only along SW 60TH AVE, recorded 16 ft wide; it needs 20 ft"}
+  "1S1E32DA  -03000": {item: 515, why: "Fire truck reaches it only along SW ORCHARD HILL RD, recorded 10 ft wide; it needs 20 ft"}
+  "1S1E33AC  -03200": {item: 515, why: "Fire truck reaches it only along SW STEPHENSON CT, recorded 16 ft wide; it needs 20 ft"}
+  "1S1E33AC  -03800": {item: 515, why: "Fire truck reaches it only along SW STEPHENSON CT, recorded 16 ft wide; it needs 20 ft"}
+  "1S1E33CC  -04000": {item: 515, why: "Fire truck reaches it only along SW 22ND AVE, recorded 15 ft wide; it needs 20 ft"}
+  "1S1E34AB  -02200": {item: 515, why: "Fire truck reaches it only along S ESQUILINE WAY, recorded 12 ft wide; it needs 20 ft"}
+  "1S213BA03203": {item: 515, why: "Fire truck reaches it only along Harlan Ln, recorded 18 ft wide; it needs 20 ft"}
+  "1S213BA03400": {item: 515, why: "Fire truck reaches it only along Kinnaman Rd, recorded 19 ft wide; it needs 20 ft"}
+  "1S224AA00401": {item: 515, why: "Fire truck reaches it only along 190th Av, recorded 19 ft wide; it needs 20 ft"}
+  "1S224AA01001": {item: 515, why: "Fire truck reaches it only along 190th Av, recorded 19 ft wide; it needs 20 ft"}
+  "1S224AA01200": {item: 515, why: "Fire truck reaches it only along 190th Av, recorded 19 ft wide; it needs 20 ft"}
+  "1S2E04BB  -14900": {item: 515, why: "Fire truck reaches it only along SE ALDER ST, recorded 18 ft wide; it needs 20 ft"}
+  "1S2E04BC  -02100": {item: 515, why: "Fire truck reaches it only along SE 86TH AVE, recorded 14 ft wide; it needs 20 ft"}
+  "1S2E04BD  -08300": {item: 515, why: "Fire truck reaches it only along SE 88TH AVE, recorded 14 ft wide; it needs 20 ft"}
+  "1S2E05AD  -05200": {item: 515, why: "Fire truck reaches it only along SE MAIN ST, recorded 12 ft wide; it needs 20 ft"}
+  "1S2E05DB  -09700": {item: 515, why: "Fire truck reaches it only along SE MARKET ST, recorded 12 ft wide; it needs 20 ft"}
+  "1S2E05DC  -06300": {item: 515, why: "Fire truck reaches it only along SE 75TH AVE, recorded 11 ft wide; it needs 20 ft"}
+  "1S2E09BA  -03202": {item: 515, why: "Fire truck reaches it only along SE CLINTON ST, recorded 14 ft wide; it needs 20 ft"}
+  "1S2E11BD  -00500": {item: 515, why: "Fire truck reaches it only along SE 131ST AVE, recorded 19 ft wide; it needs 20 ft"}
+  "1S2E11CC  -00800": {item: 515, why: "Fire truck reaches it only along SE BOISE ST, recorded 19 ft wide; it needs 20 ft"}
+  "1S2E11CC  -01600": {item: 515, why: "Fire truck reaches it only along SE 124TH AVE, recorded 16 ft wide; it needs 20 ft"}
+  "1S2E11CC  -03100": {item: 515, why: "Fire truck reaches it only along SE BOISE ST, recorded 18 ft wide; it needs 20 ft"}
+  "1S2E11CC  -03300": {item: 515, why: "Fire truck reaches it only along SE BOISE ST, recorded 18 ft wide; it needs 20 ft"}
+  "1S2E11CC  -06100": {item: 515, why: "Fire truck reaches it only along SE BOISE ST, recorded 19 ft wide; it needs 20 ft"}
+  "1S2E13CC  -01600": {item: 515, why: "Fire truck reaches it only along SE 142ND AVE, recorded 18 ft wide; it needs 20 ft"}
+  "1S2E14DB  -01700": {item: 515, why: "Fire truck reaches it only along SE 135TH AVE, recorded 16 ft wide; it needs 20 ft"}
+  "1S2E14DB  -01800": {item: 515, why: "Fire truck reaches it only along SE 135TH AVE, recorded 16 ft wide; it needs 20 ft"}
+  "1S2E14DD  -01300": {item: 515, why: "Fire truck reaches it only along SE 141ST AVE, recorded 18 ft wide; it needs 20 ft"}
+  "1S2E14DD  -01400": {item: 515, why: "Fire truck reaches it only along SE KNIGHT ST, recorded 18 ft wide; it needs 20 ft"}
+  "1S2E17AB  -16900": {item: 515, why: "Fire truck reaches it only along SE 75TH AVE, recorded 16 ft wide; it needs 20 ft"}
+  "1S2E18AB  -11500": {item: 515, why: "Fire truck reaches it only along SE SCHILLER ST, recorded 16 ft wide; it needs 20 ft"}
+  "1S2E18AB  -11600": {item: 515, why: "Fire truck reaches it only along SE SCHILLER ST, recorded 16 ft wide; it needs 20 ft"}
+  "1S2E18AB  -11700": {item: 515, why: "Fire truck reaches it only along SE SCHILLER ST, recorded 16 ft wide; it needs 20 ft"}
+  "1S2E18AB  -16800": {item: 515, why: "Fire truck reaches it only along SE LONG ST, recorded 19 ft wide; it needs 20 ft"}
+  "1S2E18BA  -20600": {item: 515, why: "Fire truck reaches it only along SE 50TH AVE, recorded 12 ft wide; it needs 20 ft"}
+  "1S2E18DC  -13800": {item: 515, why: "Fire truck reaches it only along SE TOLMAN ST, recorded 12 ft wide; it needs 20 ft"}
+  "1S2E19BA  -04600": {item: 515, why: "Every way in for a fire truck is a street recorded under 20 ft wide: SE 48TH AVE (18 ft), SE 50TH AVE (18 ft), SE BYBEE BLVD (18 ft)"}
+  "1S2E19BA  -11000": {item: 515, why: "Fire truck reaches it only along SE 48TH AVE, recorded 18 ft wide; it needs 20 ft"}
+  "1S2E19BA  -12600": {item: 515, why: "Every way in for a fire truck is a street recorded under 20 ft wide: SE 48TH AVE (18 ft), SE 50TH AVE (18 ft), SE BYBEE BLVD (18 ft)"}
+  "1S2E19BA  -13000": {item: 515, why: "Every way in for a fire truck is a street recorded under 20 ft wide: SE 48TH AVE (18 ft), SE 50TH AVE (18 ft), SE BYBEE BLVD (18 ft)"}
+  "1S2E19BA  -15100": {item: 515, why: "Every way in for a fire truck is a street recorded under 20 ft wide: SE 48TH AVE (18 ft), SE 50TH AVE (18 ft), SE BYBEE BLVD (18 ft)"}
+  "1S2E21CD  -00700": {item: 515, why: "Fire truck reaches it only along SE TENINO ST, recorded 18 ft wide; it needs 20 ft"}
+  "1S2E21CD  -01100": {item: 515, why: "Fire truck reaches it only along SE TENINO ST, recorded 18 ft wide; it needs 20 ft"}
+  "1S2E22AA  -00100": {item: 515, why: "Fire truck reaches it only along SE FOSTER PL, recorded 16 ft wide; it needs 20 ft"}
+  "1S2E22AA  -00200": {item: 515, why: "Fire truck reaches it only along SE FOSTER PL, recorded 16 ft wide; it needs 20 ft"}
+  "1S2E22AA  -00300": {item: 515, why: "Fire truck reaches it only along SE FOSTER PL, recorded 16 ft wide; it needs 20 ft"}
+  "1S2E22AA  -00400": {item: 515, why: "Fire truck reaches it only along SE FOSTER PL, recorded 16 ft wide; it needs 20 ft"}
+  "1S2E22AA  -00500": {item: 515, why: "Fire truck reaches it only along SE FOSTER PL, recorded 16 ft wide; it needs 20 ft"}
+  "1S2E22AA  -00600": {item: 515, why: "Fire truck reaches it only along SE FOSTER PL, recorded 16 ft wide; it needs 20 ft"}
+  "1S2E22AA  -00700": {item: 515, why: "Fire truck reaches it only along SE FOSTER PL, recorded 16 ft wide; it needs 20 ft"}
+  "1S2E24BB  -03600": {item: 515, why: "Every way in for a fire truck is a street recorded under 20 ft wide: SE 142ND AVE (18 ft)"}
+  "1S3E07DB  -01100": {item: 515, why: "Fire truck reaches it only along SE MARIE ST, recorded 16 ft wide; it needs 20 ft"}
