@@ -498,7 +498,11 @@ def spot_checked(
 
     def hopeless(spots: Sequence[tuple[Any, dict[str, Any]]]) -> bool:
         """Whether the steps fail at each of a few of ``spots`` spread over
-        them (:data:`SAMPLED`)."""
+        them (:data:`SAMPLED`). Never said of a plan that keeps room for its
+        steps: there what fails them is the ground at each, and one far down
+        the listing may clear (1S111BC01500)."""
+        if s.design.stairs is not None:
+            return False
         half = SAMPLED // 2
         rest = spots[half:]
         some = [*spots[:half], *(rest[k * len(rest) // half] for k in range(half if rest else 0))]

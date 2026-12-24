@@ -17,6 +17,7 @@ import numpy as np
 import pytest
 import shapely
 
+from flats.designs.model import StairRoom
 from flats.foundation import cap as caps
 from flats.ingest import court_spot, quadfit, turned, wall_openings
 from flats.ingest import drive_elsewhere as de
@@ -403,3 +404,8 @@ def test_a_listing_whose_sampled_spots_all_fail_is_left_there(corpus, policies, 
         works = {repr(spots[k].drawing["court"])}
         got, asked = search()
         assert got.drawing is spots[k].drawing and asked[-1] is True
+    # A plan keeping room for its steps has every spot read.
+    works = set()
+    s = dataclasses.replace(s, design=s.design.reserving(StairRoom(flank_ft=4.0)))
+    got, asked = search()
+    assert got is s and len(asked) > se.SAMPLED
