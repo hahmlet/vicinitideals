@@ -55,11 +55,11 @@ cites:
     text: "The following development is prohibited within 100 feet of a transit street: A. Drive-through facilities; and B. Houses, attached houses, and duplexes."
   attached_house:
     cite: "PCC 33.910 (Residential Structure Types)"
-    quote: "or/multnomah/portland/33.910.definitions.txt#L1086-L1087"
+    quote: "or/multnomah/portland/33.910.definitions.txt#L1090-L1091"
     text: "Attached House. Except for individual dwelling units on lots created through a middle housing land division, a dwelling unit, located on its own lot"
   transit_street:
     cite: "PCC 33.910 (Street Types)"
-    quote: "or/multnomah/portland/33.910.definitions.txt#L1393-L1394"
+    quote: "or/multnomah/portland/33.910.definitions.txt#L1396-L1397"
     text: "Transit Street. A street that is classified in the Transportation System Plan as:"
   vehicle_area_inner:
     cite: "PCC 33.415.330.B.1"
@@ -71,7 +71,7 @@ cites:
     text: "In the Eastern and Western Pattern areas, no more than 50 percent of any transit street frontage may be used for vehicle areas"
   vehicle_areas:
     cite: "PCC 33.910 (Vehicle Areas)"
-    quote: "or/multnomah/portland/33.910.definitions.txt#L1505-L1506"
+    quote: "or/multnomah/portland/33.910.definitions.txt#L1526-L1527"
     text: "Vehicle Areas. All the area on a site where vehicles may circulate or park including parking areas, driveways"
   max_setback:
     cite: "PCC 33.415.320"
@@ -87,7 +87,7 @@ cites:
     text: "Until January 1, 2029, the increase to 60 percent for 33.130.230.B.2.a(1) does not apply to development that includes a residential use."
   street_facing_facade:
     cite: "PCC 33.910 (Street-facing Facade)"
-    quote: "or/multnomah/portland/33.910.definitions.txt#L1338-L1339"
+    quote: "or/multnomah/portland/33.910.definitions.txt#L1340-L1341"
     text: "All the wall planes of a structure as seen from one side or view that are at an angle of 45 degrees or less from a street lot line."
   historic_district_review:
     cite: "PCC 33.445.200.D.1.b"

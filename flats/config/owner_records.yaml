@@ -54,6 +54,31 @@ lift:
 hold:
   enabled: true
   built: '^9\d[1-9]$'
+  # A SCHOOL, HOSPITAL, UTILITY OR RAILROAD (FOLLOWUPS 506; rulings.yaml
+  # 2026-12-24-institution-owner-of-record). Steph ruled their land RED
+  # (2026-10-06-institutional-land-red); an owner's name says who owns a lot,
+  # not what it is used for. So the lot is held YELLOW, built on or not,
+  # unless the record shows an ordinary lot the owner happens to hold:
+  #   * the county taxes it. Oregon frees a school's or hospital's land from
+  #     tax only while it is used for that work (ORS 307.130, 307.145), and a
+  #     utility's or railroad's working land is valued by the state, $0 on the
+  #     county's roll. A taxed lot is a house rented out or land not in use;
+  #   * AND it is a home or bare land (`outline_classes` above);
+  #   * AND it is not in a campus zone (roll_red.yaml public_owner `campus`).
+  # `ordinary: false`: a public body's lot, never let off so. `campus: true`:
+  # untaxed land in a campus zone is the campus itself, RED outright, as a
+  # public school body's already is.
+  institutions:
+    public_school: {words: "a public school, college or university", ordinary: false, campus: true}
+    public_utility: {words: "a public water, sewer or power body", ordinary: false, campus: false}
+    school: {words: "a school or college", ordinary: true, campus: true}
+    hospital: {words: "a hospital", ordinary: true, campus: true}
+    utility: {words: "a power, gas, water, telephone or cable company", ordinary: true, campus: false}
+    railroad: {words: "a railroad", ordinary: true, campus: false}
+  # The counties whose roll shows an untaxed lot, by an assessed value of 0.
+  # Clackamas's never does (0 of 155,000 valued lots, read 2026-12-24): there
+  # nothing says whether the lot is taxed, so no lot is let off.
+  untaxed_shown: [multnomah, washington]
 
 # Legal words of a parcel the county has retired: it is becoming another lot,
 # mostly condominium ground. Its owner is `unknown`.
@@ -66,6 +91,21 @@ retired: '\bCANCEL INTO\b'
 # `not_kinds`: words that a kind's own names do not carry; a name with one is
 # asked the next kind.
 not_kinds:
+  public_school:
+    - '\b(LLC|L L C|LP|L P|LLP|INC|CORP|BANK|TR|TRUST|INVESTMENTS|CHURCH|FOUNDATION?|FDN|ALUMNI|CREDIT)\b'
+  public_utility:
+    - '\b(LLC|L L C|LP|L P|LLP|INC|CORP|BANK|TR|TRUST|INVESTMENTS|CHURCH|SOIL|CREDIT)\b'
+  school:
+    # A landlord, a credit union, a street or place name, a surname.
+    - '\b(LLC|L L C|LP|L P|LLP|TRUSTEES?|TR|CREDIT|CU|CLUB|OWNERS|BUILDING|PARK|ESTATES|HOMES|EMPLOYEES|ACTIVITIES|TRANSPLANT|SUNDAY)\b'
+    - '^(SEMINARY|COLLEGE|SCHOOL),'
+  hospital:
+    - '\b(LLC|L L C|LL|LP|L P|LLP|ANIMAL|VETERINARY|TR|TRUST|TRUSTEE|EMPLOYEES)\b'
+  utility:
+    - '\b(LOFTS|CREDIT|EMPLOYEES)\b'
+    - '\bLAND (&|AND) WATER\b'
+  railroad:
+    - '\b(LLC|MODEL|CLUB|MUSEUM|HISTORICAL|ESTATES|BUILDING)\b'
   association:
     - '\b(LLC|L L C|LP|L P|LLP|LTD|REALTY|MANOR)\b'
     - '\b(CHURCH\w*|MOSQUE|SANGHA|BUDDHIST|OFFICERS|RETIREMENT|NON-WA)\b'
@@ -96,6 +136,41 @@ kinds:
     - '\bCOMMON (AREA|ELEMENT|GROUND)'
     - '\b(MAINTENANCE|MASTER) (CORP|COMMUNITY)'
     - '\bVILLAGE CENTER MASTER\b'
+  public_school:
+    - '\bSCH(OOL)?S? ?DIST'
+    - '\bSCHOOL DI$'
+    - '\bSCH(OOL)? (NO|#|DIST)'
+    - '\b(SD|SCH\w*) ?#? ?\d+\w*$'
+    - '^(PORTLAND PUBLIC SCHOOLS|PUBLIC SCHOOL)'
+    - '\bCOMM(UNITY)? COLLEGE'
+    - '^(OREGON HEALTH (& |AND )?SCI|UNIVERSITY OF OREGON|PORTLAND STATE UNIV|OREGON STATE UNIV)'
+    - '\bHIGHER ED'
+    - '\bEDUCATION(AL)? SERVICE DIST'
+  public_utility:
+    - '\b(WATER|SEWER|SANITARY|SANITATION)\b.*\b(DISTRICT|DISTR?|DST|SERVICES?|BUREAU|AUTHORITY|COMMISSION|COMM)\b'
+    - '\bWATER ?& ?SEWER'
+    - '\bBUREAU WATER WORKS\b'
+    - '\bWATER SUPPLY\b'
+    - '\b(PEOPLE''?S|PUBLIC) UTILITY'
+    - '\bUTILITY BOARD\b'
+    - '\b(BONNEVILLE POWER|BPA)\b'
+  school:
+    # A church's school is a school (Steph 2026-10-06).
+    - '\b(SCHOOLS?|ACADEMY|COLLEGE|UNIVERSITY|UNIV|SEMINARY|MONTESSORI|HEAD START|PRESCHOOL|KINDERGARTEN|EARLY LEARNING|REED INSTITUTE)\b'
+    - '\bEDUCATION CORP\b'
+    - '\bCHILD DEVELOPMENT\b'
+    - '\bCO(UNTY)? CHILDRENS\b'
+  hospital:
+    - '\bHOSPITALS?\b'
+    - '\bMEDICAL CENTER\b'
+    - '\b(PROVIDENCE HEALTH|LEGACY (HEALTH|EMANUEL|GOOD|MERIDIAN|MOUNT|MT)|KAISER FOUND\w*|KAISER PERM\w*|KFHP|TUALITY (HEALTH\w*|COMM\w*)|ADVENTIST (MED\w*|HEALTH)|OHSU|SHRINERS)\b'
+  utility:
+    - '\bPORTLAND GEN(ERAL)? ELEC'
+    - '\b(PGE|PACIFICORP|PACIFIC POWER|NW NATURAL|NORTHWEST NATURAL|NORTHWEST PIPELINE|NATURAL GAS|PIPE ?LINES|ELECTRIC CO-? ?OP)\b'
+    - '\b(QWEST|CENTURY ?LINK|LUMEN|VERIZON|FRONTIER COMM\w*|ZIPLY|TELEPHONE|US WEST|COMCAST|TCI CABLE\w*|(US )?SPRINT COMM\w*|T-?MOBILE|AT ?& ?T|CASCADE UTILITIES)\b'
+    - '\bWATER (CO|COMPANY|ASSN|ASSOC\w*|USERS|SYSTEM)\b'
+  railroad:
+    - '\b(RAILROAD|RAILWAY|BNSF|UNION PACIFIC|BURLINGTON N\w*|SOUTHERN PACIFIC)\b'
   public:
     - '\b(CITY|TOWN|INHABITANTS) OF\b'
     - '^(THE )?PUBLIC( PARK\w*| USE)?$'
@@ -133,8 +208,10 @@ kinds:
     - '\b(CLACKAMAS|WASHINGTON|MULTNOMAH) (COUNTY )?PARKS\b'
     - '\bBUREAU OF\b'
   institution:
-    # Not private in the sense that matters here: schools, hospitals, churches,
-    # clubs, land trusts, utilities and railroads. They change no answer.
+    # Not private in the sense that matters here: churches, charities, clubs,
+    # land trusts, banks, care homes, and the school, hospital and utility
+    # names the kinds above turn away. They change no answer, and are not
+    # listed: churches and charities stay screened (Steph 2026-10-06).
     - '\b(SCH|SCHOO|SCHOOL|SCHOOLS|HEAD START|INSTITUTE|LEARNING|ACADEMY|COLLEGE|UNIVERSITY|UNIV|SEMINARY|MONTESSORI|EDUCATION\w*)\b'
     - '\b(ASSN|ASSC|ASSO|ASSOC|ASSOCIA(T|TI|TIO|TION)?|ASS''N)\b'
     - '\b(HOSPITAL|HOSPITALS|MEDICAL CENTER|HEALTH (SYSTEM|SERVICES|CARE)|PROVIDENCE HEALTH\w*|LEGACY (HEALTH|EMANUEL|GOOD)|KAISER|KFHP|ADVENTIST|TUALITY|HEALTHCARE|RED CROSS)\b'

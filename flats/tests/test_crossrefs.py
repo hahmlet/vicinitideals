@@ -1014,6 +1014,10 @@ def test_every_document_either_claims_a_chapter_or_is_a_whole_code() -> None:
         # ODOT's access-management bulletin, a worksheet printing OAR
         # 734-051-4020's Tables 3 to 6 (FOLLOWUPS 343, 2026-12-23).
         "or/odot.am13-02b.spacing-tables.txt",
+        # Sherwood's TSP functional classification chapter (FOLLOWUPS 393,
+        # 2026-12-23), kept for its street-class figure, as Canby's above: a plan,
+        # not a codified chapter.
+        "or/washington/sherwood/tsp.functional-class.txt",
     }
     assert _doc_ids(["or/clackamas/_unincorporated/roadway.320.txt"]) == {"320"}
 

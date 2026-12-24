@@ -1,0 +1,38 @@
+33.140.260 Bulk Fuel Terminals
+A.     Purpose. The Bulk Fuel Terminal standards are intended to:
+•      Limit the expansion of Bulk Fuel Terminals fuel storage and transloading capacity;
+•      Allow for maintenance, repair and replacement of existing terminal facilities; and
+•      Support increased safety and resilience of terminal sites.
+B.     Bulk Fuel Terminal standards.
+The following standards apply on sites that have a Bulk Fuel Terminal use.
+Adjustments are prohibited:
+1.     Fuel storage tank standards.
+a.     New fuel storage tanks.
+Adding new tanks to a Bulk Fuel Terminal site for the storage of fossil or renewable fuel is prohibited except as follows:
+(1)    Adding a new fuel storage tank to a site is allowed when the new tank will replace an existing tank on the site and the new fuel storage tank has been approved through a Fuel Storage Tank Replacement review.
+See 33.870, Bulk Fuel Terminal Reviews; and
+(2)    Adding a new fuel storage tank to a site is allowed when the new tank has been approved through a Fuel Storage Tank and Transloading Capacity Expansion Review.
+See 33.870, Bulk Fuel Terminal Reviews; and
+b.     Maintenance and repair of existing fuel storage tanks is allowed when the following are met:
+(1)    When the maintenance or repair does not result in an increase in the storage capacity of the tank being maintained or repaired; and
+(2)    When maintenance or repair will not increase the total amount of fuel storage tank capacity on the site above what is allowed plus or minus storage tank capacity added to or removed from the site through a Fuel Storage Tank and Transloading Capacity Expansion review.
+2.     Transloading facilities.
+a.     New transloading facilities.
+Adding new transloading facilities to a site, or expanding an existing facility, is prohibited except as follows:
+
+
+(1)    Adding new transloading facilities for a replacement tank is allowed when the following are met:
+•    The replacement tank has been approved through a Fuel Storage Tank Replacement Review;
+•    The capacity of the transloading facility for the replacement tank is not greater than the capacity of the transloading facility that serviced the tank being replaced.
+Increasing capacity requires a Fuel Storage Tank and Transloading Capacity Expansion review.
+See 33.870, Bulk Fuel Terminal Reviews; and
+•    There are no more loading racks servicing the replacement tank than serviced the tank being replaced.
+Adding additional loading racks requires a Fuel Storage Tank and Transloading Capacity Expansion review.
+See 33.870, Bulk Fuel Terminal Reviews.
+(2)    Adding new or expanding existing transloading facilities is allowed when approved through a Fuel Storage Tank and Transloading Capacity Expansion review.
+See 33.870, Bulk Fuel Terminal Reviews.
+b.     Maintenance, repair and replacement.
+(1)    Maintenance and repair of an existing transloading facility is allowed;
+(2)    Replacement of individual components of an existing transloading facility is allowed if the replacement is in-kind without an increase in capacity unless the replacement is approved through a Fuel Storage Tank and Transloading Capacity Expansion review.
+See 33.870, Bulk Fuel Terminal Reviews.
+

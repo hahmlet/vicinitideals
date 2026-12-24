@@ -2667,9 +2667,14 @@ def spot_clear(each: Sequence[FrontageAt], at: tuple[float, float], width_ft: fl
     return bool(spots_clear(each, shapely.points([at]), np.array([width_ft]))[0])
 
 
-def spots_clear(each: Sequence[FrontageAt], at: np.ndarray, width_ft: np.ndarray) -> np.ndarray:
+def spots_clear(
+    each: Sequence[FrontageAt], at: np.ndarray, width_ft: np.ndarray, unread: bool = False
+) -> np.ndarray:
     """:func:`spot_clear` of many drives: one of ``width_ft`` centred at each
-    of the points ``at``."""
+    of the points ``at``. ``unread``: a frontage whose spacing nobody read is
+    let through, off whatever intersections of it were read -- for a caller
+    whose plan is held on it (:mod:`flats.ingest.pdx_lane_past`); a frontage
+    read as blocked never is."""
     import shapely
 
     clear = np.zeros(len(at), dtype=bool)
@@ -2686,7 +2691,9 @@ def spots_clear(each: Sequence[FrontageAt], at: np.ndarray, width_ft: np.ndarray
     on = ~(off[own, np.arange(len(at))] > SPOT_LINE_FT)
     for i, (path, got) in enumerate(zip(paths, read)):
         answer, needs = got[1], got[2]
-        if answer != CLEAR or needs is None:
+        if unread and answer == UNREAD:
+            needs = needs or ()
+        elif answer != CLEAR or needs is None:
             continue
         here = np.nonzero(on & (own == i))[0]
         along = shapely.line_locate_point(path, at[here])

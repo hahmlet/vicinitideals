@@ -79,7 +79,7 @@ PLACES: dict[str, Place] = {
 
 #: Layers whose measured lots are capped by the rectangle as well: Portland,
 #: and the county's urban pockets, whose copy of Title 33 states the same 36 ft
-#: (``or/multnomah/_unincorporated/33.110.txt#L372-L376``) and measures by the
+#: (``or/multnomah/_unincorporated/33.110.txt#L368-L372``) and measures by the
 #: same Chapter 33.930 (their unmeasured lots stay held, not opened here).
 CAPPED: dict[str, Place] = {
     "or/multnomah/portland": PLACES["or/multnomah/portland"],
@@ -97,7 +97,7 @@ LINE_DEV_FT = 0.5
 #: A curved street line: consecutive pieces each turning by less than
 #: :data:`CURVE_TURN_DEG` and by less than :data:`CURVE_SWEEP_DEG` in all. "A
 #: street that curves with angles that are 120 degrees or less ... is considered
-#: two intersecting streets" (33.910.definitions.txt#L716-L719), so a line
+#: two intersecting streets" (33.910.definitions.txt#L719-L722), so a line
 #: sweeping 60 degrees or more is never one front.
 CURVE_TURN_DEG = 30.0
 CURVE_SWEEP_DEG = 60.0
@@ -383,7 +383,7 @@ def measured_cap(
     where the place does not measure so or the rectangle was not taken.
 
     The front is the code's: on a corner "the shortest of the lot lines that
-    abut a street" (33.910.definitions.txt#L768-L769). A through lot has two,
+    abut a street" (33.910.definitions.txt#L771-L772). A through lot has two,
     and "the minimum front lot line and minimum width standards apply to one
     frontage of the through lot" (33.610/33.610.300.txt), so the wider
     counts. Where the shortest line on a frontage was not measured, that

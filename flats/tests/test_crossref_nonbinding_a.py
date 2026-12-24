@@ -68,7 +68,7 @@ def test_each_reference_is_ruled_with_its_shape(layers, layer: str, ref: str, ou
 def test_multnomah_cites_portland_chapters_portland_holds() -> None:
     mult = _lines("or/multnomah/_unincorporated/33.110.txt")
     assert "The use categories are described in Chapter 33.920." in mult[272]
-    assert "Chapter 33.930, Measurements" in mult[572]
+    assert "Chapter 33.930, Measurements" in mult[569]
     uses = _lines("or/multnomah/portland/33.920.txt")
     assert uses[143].strip() == "33.920.110 Household Living"
     widths = _lines("or/multnomah/portland/33.930.txt")

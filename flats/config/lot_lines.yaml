@@ -77,9 +77,9 @@ default: fallback
 jurisdictions:
   portland:
     mode: nearly_opposite
-    rear: "or/multnomah/portland/33.910/33.910.030.txt#L548-L550"
-    side: "or/multnomah/portland/33.910/33.910.030.txt#L553"
-    flag: "or/multnomah/portland/33.110.txt#L1216,L1250"
+    rear: "or/multnomah/portland/33.910/33.910.030.txt#L542-L544"
+    side: "or/multnomah/portland/33.910/33.910.030.txt#L547"
+    flag: "or/multnomah/portland/33.110.txt#L1212,L1246"
   wood_village:
     mode: nearly_opposite
     rear: "or/multnomah/wood-village/720.030.definitions.txt#L274"

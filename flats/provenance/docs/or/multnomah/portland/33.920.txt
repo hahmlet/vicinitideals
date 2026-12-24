@@ -1,55 +1,55 @@
-Title 33, Planning and Zoning                                                                         Chapter 33.920
-11/1/26                                                                              Description of Use Categories
+Title 33, Planning and Zoning                                                                                                    Chapter 33.920
+12/11/26                                                                                                             Description of Use Categories
 
 33.920 Description of Use Categories
-                                                                                                             920
+                                                                                                                    920
 Sections:
 Introduction to the Use Categories
-    33.920.010 Purpose
-    33.920.020 Category Titles
-    33.920.030 Classification of Use
+     33.920.010 Purpose
+     33.920.020 Category Titles
+     33.920.030 Classification of Use
 Residential Use Categories
-    33.920.100 Group Living
-    33.920.110 Household Living
+     33.920.100 Group Living
+     33.920.110 Household Living
 Commercial Use Categories
-    33.920.200 Commercial Outdoor Recreation
-    33.920.210 Commercial Parking
-    33.920.220 Quick Vehicle Servicing
-    33.920.230 Major Event Entertainment
-    33.920.240 Office
-    33.920.250 Retail Sales And Service
-    33.920.260 Self-Service Storage
-    33.920.270 Vehicle Repair
+     33.920.200 Commercial Outdoor Recreation
+     33.920.210 Commercial Parking
+     33.920.220 Quick Vehicle Servicing
+     33.920.230 Major Event Entertainment
+     33.920.240 Office
+     33.920.250 Retail Sales And Service
+     33.920.260 Self-Service Storage
+     33.920.270 Vehicle Repair
 Industrial Use Categories
-    33.920.300 Bulk Fossil Fuel Terminal
-    33.920.310 Industrial Service
-    33.920.320 Manufacturing And Production
-    33.920.330 Railroad Yards
-    33.920.340 Warehouse And Freight Movement
-    33.920.350 Waste-Related
-    33.920.360 Wholesale Sales
+     33.920.300 Bulk Fuel Terminal
+     33.920.310 Industrial Service
+     33.920.320 Manufacturing And Production
+     33.920.330 Railroad Yards
+     33.920.340 Warehouse And Freight Movement
+     33.920.350 Waste-Related
+     33.920.360 Wholesale Sales
 Institutional Use Categories
-    33.920.400 Basic Utilities
-    33.920.410 Colleges
-    33.920.420 Community Service
-    33.920.430 Daycare
-    33.920.450 Medical Centers
-    33.920.460 Parks And Open Areas
-    33.920.470 Religious Institutions
-    33.920.480 Schools
+     33.920.400 Basic Utilities
+     33.920.410 Colleges
+     33.920.420 Community Service
+     33.920.430 Daycare
+     33.920.450 Medical Centers
+     33.920.460 Parks And Open Areas
+     33.920.470 Religious Institutions
+     33.920.480 Schools
 Other Use Categories
-    33.920.500 Agriculture
-    33.920.510 Aviation And Surface Passenger Terminals
-    33.920.520 Detention Facilities
-    33.920.530 Mining
-    33.920.540 Radio Frequency Transmission Facilities
-    33.920.550 Rail Lines And Utility Corridors
+     33.920.500 Agriculture
+     33.920.510 Aviation And Surface Passenger Terminals
+     33.920.520 Detention Facilities
+     33.920.530 Mining
+     33.920.540 Radio Frequency Transmission Facilities
+     33.920.550 Rail Lines And Utility Corridors
 
-                                                         920-1
-Chapter 33.920                                                                           Title 33, Planning and Zoning
-Description of Use Categories                                                                                      11/1/26
+                                                             920-1
+Chapter 33.920                                                                                                    Title 33, Planning and Zoning
+Description of Use Categories                                                                                                              12/11/26
 
-                                      Introduction to the Use Categories
+                                        Introduction to the Use Categories
 33.920.010 Purpose
 This Chapter classifies land uses and activities into use categories on the basis of common
 functional, product, or physical characteristics. Characteristics include the type and amount of
@@ -60,38 +60,38 @@ goals and policies of the Comprehensive Plan.
 33.920.020 Category Titles
 The names of the use categories start with capital letters throughout this Title.
 33.920.030 Classification of Uses
-     A.    Considerations.
-           1.    Uses are assigned to the category whose description most closely describes the nature
-                 of the primary use. The "Characteristics" subsection of each use category describes
-                 the characteristics of each use category. Developments may have more than one
-                 primary use. Developments may also have one or more accessory uses. Developments
-                 with more than one primary use are addressed in Subsection B. below. Accessory uses
-                 are addressed in Subsection C. below.
-           2.    The following items are considered to determine what use category the use is in, and
-                 whether the activities constitute primary uses or accessory uses:
+     A.     Considerations.
+           1.     Uses are assigned to the category whose description most closely describes the nature
+                  of the primary use. The "Characteristics" subsection of each use category describes
+                  the characteristics of each use category. Developments may have more than one
+                  primary use. Developments may also have one or more accessory uses. Developments
+                  with more than one primary use are addressed in Subsection B. below. Accessory uses
+                  are addressed in Subsection C. below.
+           2.     The following items are considered to determine what use category the use is in, and
+                  whether the activities constitute primary uses or accessory uses:
                     •    The description of the activity(ies) in relationship to the characteristics of each
-                         use category;
+                          use category;
                     •    The relative amount of site or floor space and equipment devoted to the
-                         activity;
+                          activity;
                     •    Relative amounts of sales from each activity;
                     •    The customer type for each activity;
                     •    The relative number of employees in each activity;
                     •    Hours of operation;
                     •    Building and site arrangement;
                     •    Vehicles used with the activity;
-                    •    The relative number of vehicle trips generated by the activity;
-                    •    Signs;
-                    •    How the use advertises itself; and
-                    •    Whether the activity would be likely to be found independent of the other
-                         activities on the site.
-     B.    Developments with multiple primary uses. When all the primary uses of a development
+                     •    The relative number of vehicle trips generated by the activity;
+                     •    Signs;
+                     •    How the use advertises itself; and
+                     •    Whether the activity would be likely to be found independent of the other
+                          activities on the site.
+     B.     Developments with multiple primary uses. When all the primary uses of a development
            fall within one use category, then the development is assigned to that use category. For
            example, a development that contains a retail bakery and a cafe would be classified in the
            Retail Sales And Service category because all the primary uses are in that category. When
            the primary uses of a development fall within different use categories, each primary use is
            classified in the applicable category and is subject to the regulations for that category.
 
-                                                            920-2
+                                                              920-2
 Title 33, Planning and Zoning                                                                             Chapter 33.920
 11/1/26                                                                                  Description of Use Categories
 
@@ -358,71 +358,71 @@ Description of Use Categories                                                   
            food membership distribution.
 
                                                             920-8
-Title 33, Planning and Zoning                                                                                Chapter 33.920
-11/1/26                                                                                    Description of Use Categories
+Title 33, Planning and Zoning                                                                                                    Chapter 33.920
+12/11/26                                                                                                             Description of Use Categories
 
-     C.    Examples. Examples include vehicle repair, transmission or muffler shop, auto body shop,
+     C.     Examples. Examples include vehicle repair, transmission or muffler shop, auto body shop,
            alignment shop, auto upholstery shop, auto detailing, and tire sales and mounting.
      D.    Exceptions. Repair and service of industrial vehicles and equipment, and of heavy trucks;
            towing and vehicle storage; and vehicle wrecking and salvage are classified as Industrial
            Service.
 
-                                              Industrial Use Categories
-33.920.300 Bulk Fossil Fuel Terminal
-     A.    Characteristics. Bulk Fossil Fuel Terminals are establishments primarily engaged in the
-           transport and bulk storage of fossil fuels. Terminal activities may also include fuel blending,
-           regional distribution, and wholesaling. Terminals have access to marine, railroad, or
-           regional pipeline to transport fuels to or from the site, and either have transloading
+                                                Industrial Use Categories
+33.920.300 Bulk Fuel Terminal
+     A.     Characteristics. Bulk Fuel Terminals are establishments primarily engaged in the transport
+           and bulk storage of fossil and renewable fuels. Terminal activities may also include fuel
+           blending, regional distribution, and wholesaling. Terminals have access to marine, railroad,
+           or regional pipeline to transport fuels to or from the site, and either have transloading
            facilities for transferring a shipment between transport modes, or have transloading
            facilities and storage tank capacity exceeding 2 million gallons. There is minimal on-site
            sales activity with the customer present.
-     B.    Accessory uses. Accessory uses may include retail sales of petroleum products, offices,
+     B.     Accessory uses. Accessory uses may include retail sales of petroleum products, offices,
            food membership distribution, parking, storage, truck fleet parking and maintenance areas,
            rail spur or lead lines, and docks.
-     C.    Examples. Examples include crude oil terminals, petroleum products terminals, natural gas
+     C.     Examples. Examples include crude oil terminals, petroleum products terminals, natural gas
            terminals, propane terminals, and coal terminals.
      D.    Exceptions.
-           1.    Truck or marine freight terminals that do not store, transport or distribute fossil fuels
-                 are classified as Warehouse And Freight Movement uses.
-           2.    Truck or marine freight terminals that have storage capacity of 2 million gallons or less
-                 are classified as Warehouse And Freight Movement uses. However, multiple fossil fuel
-                 facilities, each with 2 million gallons of fossil fuel storage capacity or less but
-                 cumulatively having a fossil fuel storage capacity in excess of 2 million gallons, located
-                 on separate parcels of land will be classified as a Bulk Fossil Fuel Terminal when two or
-                 more of the following factors are present:
-                  a.    The facilities are located or will be located on one or more adjacent parcels of
-                        land. Adjacent includes separated by a shared right-of-way;
-                  b.    The facilities share or will share operating facilities such as driveways, parking,
-                        piping, or storage facilities; or
-                  c.    The facilities are owned or operated by a single parent partnership or
-                        corporation.
-           3.    Gasoline stations and other retail sales of fossil fuels are not Bulk Fossil Fuel
-                 Terminals.
-           4.    Distributors and wholesalers that receive and deliver fossil fuels exclusively by truck
-                 are not Bulk Fossil Fuel Terminals.
-           5.    Industrial, commercial, institutional, and agricultural firms that exclusively store fossil
-                 fuel for use as an input are not Bulk Fossil Fuel Terminals.
+           1.     Truck or marine freight terminals that do not store, transport or distribute fossil or
+                  renewable fuels are classified as Warehouse And Freight Movement uses.
+           2.     Truck or marine freight terminals that have storage capacity of 2 million gallons or less
+                  are classified as Warehouse And Freight Movement uses. However, multiple fuel
+                  facilities, each with 2 million gallons of fossil or renewable fuel storage capacity or less
+                  but cumulatively having a fuel storage capacity in excess of 2 million gallons, located
+                  on separate parcels of land will be classified as a Bulk Fuel Terminal when two or more
+                  of the following factors are present:
+                  a.     The facilities are located or will be located on one or more adjacent parcels of
+                         land. Adjacent includes separated by a shared right-of-way;
+                  b.     The facilities share or will share operating facilities such as driveways, parking,
+                         piping, or storage facilities; or
+                  c.     The facilities are owned or operated by a single parent partnership or
+                         corporation.
+           3.     Gasoline stations and other retail sales of fossil fuels are not Bulk Fuel Terminals.
+           4.     Distributors and wholesalers that receive and deliver fossil or renewable fuels
+                  exclusively by truck are not Bulk Fuel Terminals.
+           5.     Industrial, commercial, institutional, and agricultural firms that exclusively store fossil
+                  or renewable fuel for use as an input are not Bulk Fuel Terminals.
 
-                                                             920-9
-Chapter 33.920                                                                             Title 33, Planning and Zoning
-Description of Use Categories                                                                                        11/1/26
+                                                               920-9
+Chapter 33.920                                                                                                    Title 33, Planning and Zoning
+Description of Use Categories                                                                                                              12/11/26
 
-           6.    Uses that involve the transfer or storage of solid or liquid wastes are classified as
-                 Waste-Related uses.
-           7.    The storage of fossil fuels for exclusive use at an airport, surface passenger terminal,
-                 marine, truck or air freight terminal, drydock, ship or barge servicing facility, rail yard,
-                 or as part of a fleet vehicle servicing facility are not Bulk Fossil Fuel Terminals.
-           8.    Uses that recover or reprocess used petroleum products are not Bulk Fossil Fuel
-                 Terminals.
+           6.     Uses that involve the transfer or storage of solid or liquid wastes are classified as
+                  Waste-Related uses.
+           7.     The storage of fossil or renewable fuels at an airport, surface passenger terminal,
+                  marine, truck or air freight terminal, drydock, ship or barge servicing facility, rail yard,
+                  or as part of a fleet vehicle servicing facility is not a Bulk Fuel Terminal when the fuel
+                  will be used for fueling that occurs exclusively at the facility or on the site where the
+                  fuel is stored.
+           8.     Uses that recover or reprocess used petroleum products are not Bulk Fuel Terminals.
 33.920.310 Industrial Service
-     A.    Characteristics. Industrial Service firms are engaged in the repair or servicing of industrial,
+     A.     Characteristics. Industrial Service firms are engaged in the repair or servicing of industrial,
            business or consumer machinery, equipment, products or by-products. Firms that service
            consumer goods do so by mainly providing centralized services for separate retail outlets.
            Contractors and building maintenance services and similar uses perform services off-site.
            Few customers, especially the general public, come to the site.
-     B.    Accessory uses. Accessory uses may include offices, food membership distribution, parking,
+     B.     Accessory uses. Accessory uses may include offices, food membership distribution, parking,
            storage, rail spur or lead lines, and docks.
-     C.    Examples. Examples include welding shops; machine shops; tool repair; electric motor
+     C.     Examples. Examples include welding shops; machine shops; tool repair; electric motor
            repair; repair of scientific or professional instruments; sales, repair, storage, salvage or
            wrecking of heavy machinery, metal, and building materials; towing and vehicle storage;
            auto and truck salvage and wrecking; heavy truck servicing and repair; tire retreading or
@@ -433,30 +433,30 @@ Description of Use Categories                                                   
            laboratories; drydocks and the repair or dismantling of ships and barges; laundry, dry-
            cleaning, and carpet cleaning plants; and photofinishing laboratories.
      D.    Exceptions.
-           1.    Contractors and others who perform services off-site are included in the Office
-                 category, if equipment and materials are not stored at the site, and fabrication, or
-                 similar work is not carried on at the site.
-           2.    Hotels, restaurants, and other services which are part of a truck stop are considered
-                 accessory to the truck stop.
+           1.     Contractors and others who perform services off-site are included in the Office
+                  category, if equipment and materials are not stored at the site, and fabrication, or
+                  similar work is not carried on at the site.
+           2.     Hotels, restaurants, and other services which are part of a truck stop are considered
+                  accessory to the truck stop.
 33.920.320 Manufacturing And Production
-     A.    Characteristics. Manufacturing And Production firms are involved in the manufacturing,
+     A.     Characteristics. Manufacturing And Production firms are involved in the manufacturing,
            processing, fabrication, packaging, or assembly of goods. Natural, man-made, raw,
            secondary, or partially completed materials may be used. Products may be finished or
            semi-finished and are generally made for the wholesale market, for transfer to other
            plants, or to order for firms or consumers. Goods are generally not displayed or sold on
            site, but if so, they are a subordinate part of sales. Relatively few customers come to the
            manufacturing site.
-     B.    Accessory uses. Accessory uses may include offices, cafeterias, food membership
+     B.     Accessory uses. Accessory uses may include offices, cafeterias, food membership
            distribution, parking, employee recreational facilities, warehouses, storage yards, rail spur
+
+                                                              920-10
+Title 33, Planning and Zoning                                                                                                    Chapter 33.920
+12/11/26                                                                                                             Description of Use Categories
+
            or lead lines, docks, repair facilities, or truck fleets. Living quarters for one caretaker per
-
-                                                            920-10
-Title 33, Planning and Zoning                                                                             Chapter 33.920
-11/1/26                                                                                  Description of Use Categories
-
            site in the E and I zones are allowed. Other living quarters are subject to the regulations for
            Residential Uses in the base zones.
-     C.    Examples. Examples include processing of food and related products; catering
+     C.     Examples. Examples include processing of food and related products; catering
            establishments; breweries, distilleries, and wineries; slaughter houses, and meat packing;
            feed lots and animal dipping; weaving or production of textiles or apparel; lumber mills,
            pulp and paper mills, and other wood products manufacturing; woodworking, including
@@ -469,112 +469,112 @@ Title 33, Planning and Zoning                                                   
            production of prefabricated structures, including manufactured dwellings; and Utility Scale
            Energy production.
      D.    Exceptions.
-           1.    Manufacturing of goods to be sold primarily on-site and to the general public are
-                 classified as Retail Sales And Service.
-           2.    Manufacture and production of goods from composting organic material is classified
-                 as Waste-Related uses.
-           3.    Small Scale Energy Production is a Basic Utility.
-           4.    Solid waste incinerators that generate energy but do not meet the definition of Small
-                 Scale Energy Production are considered Waste Related Uses.
+           1.     Manufacturing of goods to be sold primarily on-site and to the general public are
+                  classified as Retail Sales And Service.
+           2.     Manufacture and production of goods from composting organic material is classified
+                  as Waste-Related uses.
+           3.     Small Scale Energy Production is a Basic Utility.
+           4.     Solid waste incinerators that generate energy but do not meet the definition of Small
+                  Scale Energy Production are considered Waste Related Uses.
 33.920.330 Railroad Yards
-     A.    Characteristics. Railroad yards are areas that contain multiple railroad tracks used for rail
+     A.     Characteristics. Railroad yards are areas that contain multiple railroad tracks used for rail
            car switching, assembling of trains, and transshipment of goods from other transportation
            modes to or from trains.
-     B.    Accessory Uses. Accessory uses include offices, employee facilities, food membership
+     B.     Accessory Uses. Accessory uses include offices, employee facilities, food membership
            distribution, storage areas, and rail car maintenance and repair facilities.
 33.920.340 Warehouse And Freight Movement
-     A.    Characteristics. Warehouse And Freight Movement firms are involved in the storage, or
+     A.     Characteristics. Warehouse And Freight Movement firms are involved in the storage, or
            movement of goods for themselves or other firms. Goods are generally delivered to other
            firms or the final consumer, except for some will-call pickups. There is little on-site sales
            activity with the customer present.
-     B.    Accessory uses. Accessory uses may include offices, food membership distribution, truck
+     B.     Accessory uses. Accessory uses may include offices, food membership distribution, truck
            fleet parking and maintenance areas, rail spur or lead lines, docks, and repackaging
            of goods.
-     C.    Examples. Examples include separate warehouses used by retail stores such as furniture
+     C.     Examples. Examples include separate warehouses used by retail stores such as furniture
            and appliance stores; household moving and general freight storage; cold storage plants,
            including frozen food lockers; storage of weapons and ammunition; major wholesale
            distribution centers; truck, marine, or air freight terminals; bus barns and light rail barns;
 
-                                                           920-11
-Chapter 33.920                                                                            Title 33, Planning and Zoning
-Description of Use Categories                                                                                       11/1/26
+                                                             920-11
+Chapter 33.920                                                                                                    Title 33, Planning and Zoning
+Description of Use Categories                                                                                                              12/11/26
 
            parcel services; major post offices; grain terminals; and the stockpiling of sand, gravel, or
            other aggregate materials.
      D.    Exceptions.
-           1.    Uses that involve the transfer or storage of solid or liquid wastes are classified as
-                 Waste-Related uses.
-           2.    Miniwarehouses are classified as Self-Service Storage uses.
-           3.    Establishments that engage in the transfer or storage of fossil fuels, rely on access by
-                 marine, railroad or regional pipeline to transport fuels to or from the site, and either
-                 have transloading facilities or have transloading facilities and storage capacity
-                 exceeding 2 million gallons for fossil fuels are classified as Bulk Fossil Fuel Terminal
-                 uses.
+           1.     Uses that involve the transfer or storage of solid or liquid wastes are classified as
+                  Waste-Related uses.
+           2.     Miniwarehouses are classified as Self-Service Storage uses.
+           3.     Establishments that engage in the transfer or storage of fossil or renewable fuels, rely
+                  on access by marine, railroad or regional pipeline to transport fuels to or from the site,
+                  and either have transloading facilities or have transloading facilities and storage
+                  capacity exceeding 2 million gallons for fossil or renewable fuels are classified as Bulk
+                  Fuel Terminal uses.
 33.920.350 Waste-Related
-     A.    Characteristics. Waste-Related uses are characterized by uses that receive solid or liquid
+     A.     Characteristics. Waste-Related uses are characterized by uses that receive solid or liquid
            wastes from others for disposal on the site or for transfer to another location, uses that
            collect sanitary wastes, or uses that manufacture or produce goods from the biological
            decomposition of organic material. Waste-Related uses also include uses that receive
            hazardous wastes from others and are subject to the regulations of OAR 340.100-110,
            Hazardous Waste Management.
-     B.    Accessory Uses. Accessory uses may include recycling of materials, offices, food
+     B.     Accessory Uses. Accessory uses may include recycling of materials, offices, food
            membership distribution, and repackaging and transshipment of by-products.
-     C.    Examples. Examples include sanitary landfills, limited use landfills, waste composting, solid
+     C.     Examples. Examples include sanitary landfills, limited use landfills, waste composting, solid
            waste incinerators that generate energy but do not meet the definition of Small Scale
            Energy Production, sewer treatment plants, portable sanitary collection equipment storage
            and pumping, and hazardous-waste-collection sites.
      D.    Exceptions.
-           1.    Disposal of clean fill, as defined in OAR 340-093-0030, is considered a fill, not a Waste-
-                 Related use.
-           2.    Infrastructure services that must be located in or near the area where the service is
-                 provided in order to function are considered Basic Utilities. Examples include sewer
-                 pipes that serve a development or water re-use pipes and tanks, pump stations, and
-                 collection stations necessary for the water re-use that serve a development
-                 or institution.
-           3.    Small Scale Energy Production is considered a Basic Utility.
-           4.    Utility Scale Energy Production, other than solid waste incinerators that generate
-                 energy, is considered a Manufacturing and Production Use.
+           1.     Disposal of clean fill, as defined in OAR 340-093-0030, is considered a fill, not a Waste-
+                  Related use.
+           2.     Infrastructure services that must be located in or near the area where the service is
+                  provided in order to function are considered Basic Utilities. Examples include sewer
+                  pipes that serve a development or water re-use pipes and tanks, pump stations, and
+                  collection stations necessary for the water re-use that serve a development
+                  or institution.
+           3.     Small Scale Energy Production is considered a Basic Utility.
+           4.     Utility Scale Energy Production, other than solid waste incinerators that generate
+                  energy, is considered a Manufacturing and Production Use.
 33.920.360 Wholesale Sales
-     A.    Characteristics. Wholesale Sales firms are involved in the sale, lease, or rent of products
+     A.     Characteristics. Wholesale Sales firms are involved in the sale, lease, or rent of products
            primarily intended for industrial, institutional, or commercial businesses. The uses
            emphasize on-site sales or order taking and often include display areas. Businesses may or
            may not be open to the general public, but sales to the general public are limited as a result
 
-                                                           920-12
-Title 33, Planning and Zoning                                                                               Chapter 33.920
-11/1/26                                                                                   Description of Use Categories
+                                                              920-12
+Title 33, Planning and Zoning                                                                                                    Chapter 33.920
+12/11/26                                                                                                             Description of Use Categories
 
            of the way in which the firm operates. Products may be picked up on site or delivered to
            the customer.
-     B.    Accessory uses. Accessory uses may include offices, food membership distribution, product
+     B.     Accessory uses. Accessory uses may include offices, food membership distribution, product
            repair, warehouses, parking, minor fabrication services, and repackaging of goods.
-     C.    Examples. Examples include sale or rental of machinery, equipment, heavy trucks, building
+     C.     Examples. Examples include sale or rental of machinery, equipment, heavy trucks, building
            materials, special trade tools, welding supplies, machine parts, electrical supplies, janitorial
            supplies, restaurant equipment, and store fixtures; mail order houses; and wholesalers of
            food, clothing, auto parts, building hardware, and office supplies.
      D.    Exceptions.
-           1.    Firms that engage primarily in sales to the general public are classified as Retail Sales
-                 And Service.
-           2.    Firms that engage in sales on a membership basis are classified as either Retail Sales
-                 And Service or Wholesale Sales, based on a consideration of the characteristics of
-                 the use.
-           3.    Firms that are primarily storing goods with little on-site business activity are classified
-                 as Warehouse And Freight Movement.
-           4.    Establishments that engage in the regional wholesaling of fossil fuels, rely on access by
-                 marine, railroad or regional pipeline to transport fuels to or from the site, and either
-                 have transloading facilities or have storage capacity exceeding 2 million gallons for
-                 fossil fuels are classified as Bulk Fossil Fuel Terminal uses.
+           1.     Firms that engage primarily in sales to the general public are classified as Retail Sales
+                  And Service.
+           2.     Firms that engage in sales on a membership basis are classified as either Retail Sales
+                  And Service or Wholesale Sales, based on a consideration of the characteristics of
+                  the use.
+           3.     Firms that are primarily storing goods with little on-site business activity are classified
+                  as Warehouse And Freight Movement.
+           4.     Establishments that engage in the regional wholesaling of fossil or renewable fuels,
+                  rely on access by marine, railroad or regional pipeline to transport fuels to or from the
+                  site, and either have transloading facilities or have storage capacity exceeding 2
+                  million gallons for fossil or renewable fuels are classified as Bulk Fuel Terminal uses.
 
-                                            Institutional Use Categories
+                                             Institutional Use Categories
 33.920.400 Basic Utilities
-     A.    Characteristics. Basic Utilities are infrastructure services which need to be located in or
+     A.     Characteristics. Basic Utilities are infrastructure services which need to be located in or
            near the area where the service is provided. Basic Utility uses generally do not have regular
            employees at the site. Services may be public or privately provided. All public safety
            facilities are Basic Utilities.
-     B.    Accessory uses. Accessory uses may include food membership distribution, parking;
+     B.     Accessory uses. Accessory uses may include food membership distribution, parking;
            control, monitoring, data or transmission equipment; and holding cells within a
            police station.
-     C.    Examples. Examples include water and sewer pump stations; sewage disposal and
+     C.     Examples. Examples include water and sewer pump stations; sewage disposal and
            conveyance systems; electrical substations; water towers and reservoirs; Small Scale
            Energy Production, water quality and flow control facilities; water conveyance systems;
            water harvesting and re-use conveyance systems and pump stations; stormwater facilities
@@ -583,53 +583,53 @@ Title 33, Planning and Zoning                                                   
            facilities, including fire and police stations, and emergency communication
            broadcast facilities.
 
-                                                            920-13
-Chapter 33.920                                                                            Title 33, Planning and Zoning
-Description of Use Categories                                                                                       11/1/26
+                                                              920-13
+Chapter 33.920                                                                                                    Title 33, Planning and Zoning
+Description of Use Categories                                                                                                              12/11/26
 
      D.    Exceptions.
-           1.    Services where people are generally present, other than mass transit stops or turn
-                 arounds, light rail stations, transit centers, and public safety facilities, are classified as
-                 Community Services or Offices.
-           2.    Utility offices where employees or customers are generally present are classified
-                 as Offices.
-           3.    Bus and light rail barns are classified as Warehouse And Freight Movement.
-           4.    Public or private passageways, including easements, for the express purpose of
-                 transmitting or transporting electricity, gas, oil, water, sewage, communication
-                 signals, or other similar services on a regional level are classified as Rail Lines And
-                 Utility Corridors.
-           5.    Utility Scale Energy Production is considered Manufacturing and Production.
-           6.    Solid waste incinerators that generate energy but are not Small Scale Energy
-                 Production are considered Waste Related Uses.
+           1.     Services where people are generally present, other than mass transit stops or turn
+                  arounds, light rail stations, transit centers, and public safety facilities, are classified as
+                  Community Services or Offices.
+           2.     Utility offices where employees or customers are generally present are classified
+                  as Offices.
+           3.     Bus and light rail barns are classified as Warehouse And Freight Movement.
+           4.     Public or private passageways, including easements, for the express purpose of
+                  transmitting or transporting electricity, gas, oil, water, sewage, communication
+                  signals, or other similar services on a regional level are classified as Rail Lines And
+                  Utility Corridors.
+           5.     Utility Scale Energy Production is considered Manufacturing and Production.
+           6.     Solid waste incinerators that generate energy but are not Small Scale Energy
+                  Production are considered Waste Related Uses.
 33.920.410 Colleges
-     A.    Characteristics. This category includes colleges and other institutions of higher learning
+     A.     Characteristics. This category includes colleges and other institutions of higher learning
            which offer courses of general or specialized study leading to a degree. They are certified
            by the State Board of Higher Education or by a recognized accrediting agency. Colleges tend
            to be in campus-like settings or on multiple blocks.
-     B.    Accessory Uses. Accessory uses include offices, housing for faculty, staff and students, food
+     B.     Accessory Uses. Accessory uses include offices, housing for faculty, staff and students, food
            service, food membership distribution, laboratories, health and sports facilities, theaters,
            meeting areas, parking, maintenance facilities, charitable meal service and food
            distribution, and support commercial.
-     C.    Examples. Examples include universities, liberal arts colleges, community colleges, nursing
+     C.     Examples. Examples include universities, liberal arts colleges, community colleges, nursing
            and medical schools not accessory to a hospital, and seminaries.
      D.    Exceptions. Business and trade schools are classified as Retail Sales And Service.
 33.920.420 Community Services
-     A.    Characteristics. Community Services are uses of a public, nonprofit, or charitable nature
+     A.     Characteristics. Community Services are uses of a public, nonprofit, or charitable nature
            generally providing a local service to people of the community. Generally, they provide the
            service on the site or have employees at the site on a regular basis. The service is ongoing,
            not just for special events. Community centers or facilities that have membership
            provisions are open to the general public to join at any time, (for instance, any senior could
            join a senior center). The use may provide mass, outdoor, or short term shelter with no
-           minimum length of stay when operated by a public or non‐profit agency. The use may also
+           minimum length of stay when operated by a public or non-profit agency. The use may also
            provide special counseling, education, or training of a public, nonprofit or charitable
            nature.
-     B.    Accessory uses. Accessory uses may include offices, meeting areas, food preparation areas,
+     B.     Accessory uses. Accessory uses may include offices, meeting areas, food preparation areas,
            food membership distribution, parking, health and hygiene facilities, therapy areas,
            daycare uses, and athletic facilities.
-     C.    Examples. Examples include libraries, museums, senior centers, community centers,
+     C.     Examples. Examples include libraries, museums, senior centers, community centers,
            publicly owned swimming pools, youth club facilities, hospices, ambulance stations, drug
 
-                                                           920-14
+                                                              920-14
 Title 33, Planning and Zoning                                                                              Chapter 33.920
 11/1/26                                                                                   Description of Use Categories
 
@@ -799,24 +799,24 @@ Description of Use Categories                                                   
                  Basic Utilities.
 
                                                            920-18
-Title 33, Planning and Zoning                                                                              Chapter 33.920
-11/1/26                                                                                  Description of Use Categories
+Title 33, Planning and Zoning                                                                                                    Chapter 33.920
+12/11/26                                                                                                             Description of Use Categories
 
 33.920.550 Rail Lines And Utility Corridors
-     A.    Characteristics. This category includes railroad tracks and lines for the movement of trains.
+     A.     Characteristics. This category includes railroad tracks and lines for the movement of trains.
            The land may be owned or leased by the railroad. The category also includes public or
            private passageways, including easements, for the express purpose of transmitting or
            transporting electricity, gas, oil, water, sewage, communication signals, or other similar
            services on a regional level.
-     B.    Examples. Examples include rail trunk and feeder lines; regional electrical transmission
+     B.     Examples. Examples include rail trunk and feeder lines; regional electrical transmission
            lines; and regional gas and oil pipelines.
-     C.    Exceptions.
-           1.    Railroad lead and spur lines for delivery of rail cars to sites or for unloading of rail cars
-                 on specific sites are classified as accessory to the primary use of the site.
-           2.    Rail lines and utility corridors that are located within motor vehicle rights-of-way are
-                 not included.
-           3.    Light rail lines are not included.
-           4.    Railroad yards are classified in the Railroad Yards category.
+     C.     Exceptions.
+           1.     Railroad lead and spur lines for delivery of rail cars to sites or for unloading of rail cars
+                  on specific sites are classified as accessory to the primary use of the site.
+           2.     Rail lines and utility corridors that are located within motor vehicle rights-of-way are
+                  not included.
+           3.     Light rail lines are not included.
+           4.     Railroad yards are classified in the Railroad Yards category.
 
 (Amended by: Ord. No. 165681, effective 7/15/92; Ord. No. 167186, effective 12/31/93; Ord. No.
 167189, effective 1/14/94; Ord. No. 170704, effective 1/1/97; Ord. No. 171718, effective 11/29/97;
@@ -831,19 +831,20 @@ effective 6/13/12; Ord. No. 186639, effective 7/11/14; Ord. No. 186736, effectiv
 Ord. No. 188177, effective 5/24/18; Ord. No. 189000, effective 7/9/18; Ord. No. 189807, effective
 12/18/19; Ord. No. 190023, effective 8/10/20; Ord. No. 190380, effective 4/30/21 and 8/1/21; Ord.
 No. 190978, effective 8/31/22; Ord. No. 191164, effective 3/31/23; Ord. No. 191779, effective
-10/1/24; Ord. 192213, effective 11/1/26           .)
+10/1/24; Ord. 192213, effective 11/1/26; Ord. No. 192250, effective 12/11/26.)
+
 The City of Portland is committed to providing meaningful access. To request translation,
 
 interpretation, modifications, accommodations, or other auxiliary aids or services, contact 311,
 Relay: 711.
-503-823-4000:  Traducción e Interpretación  |  Biên Dịch và Thông Dịch  |  अनुवादन तथा व्याख्या
+503-823-4000:  Traducción e Interpretación  |  Biên Dịch và Thông Dịch  |  अनुवादन तथा �ा�ा
 
 口笔译服务  |  Устный и письменный перевод  |  Turjumaad iyo Fasiraad
 Письмовий і усний переклад  |  Traducere și interpretariat  |   Chiaku me Awewen Kapas
 www.portland.gov/bps/accommodation
 
-                                                           920-19
-Chapter 33.920                                                                           Title 33, Planning and Zoning
-Description of Use Categories                                                                                      11/1/26
+                                                             920-19
+Chapter 33.920                                                                                                    Title 33, Planning and Zoning
+Description of Use Categories                                                                                                              12/11/26
 
-                                                           920-20
+                                                                                     920-20
