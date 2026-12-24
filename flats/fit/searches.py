@@ -84,12 +84,12 @@ DRAWN_OF_FIT = ("across_ft", "angle_deg", "orientation", "court_across_ft")
 
 #: What a listing costs beside its cells and its sweep, and a window drawn, in
 #: cells of ground read. Measured on release 31's slowest lots, where a second
-#: does 5 to 11 million of it.
+#: does 4 to 11 million of it.
 LISTING_WORK = 20_000
 WINDOW_WORK = 3_000
-#: How much of it one lot may have before nothing more is looked for: some ten
-#: minutes. Fifteen of release 31's 58,847 lots took longer.
-WORK_MAX = 5e9
+#: How much of it one lot may have before nothing more is looked for: some ten to
+#: fifteen minutes. Fifteen of release 31's 58,847 lots took over ten.
+WORK_MAX = 4e9
 
 T = TypeVar("T")
 #: Outlines of a searched ground kept.
