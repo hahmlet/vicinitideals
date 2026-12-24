@@ -181,7 +181,7 @@ from typing import Any, Mapping, Sequence
 import numpy as np
 import yaml
 
-from flats.geom import own_line
+from flats.geom import busy_fronts, own_line
 from flats.geom.corridor import FRONT_REACH_FT
 from flats.geom.corner_rank import Classed
 from flats.geom.cross_alley import alley_half_width
@@ -846,6 +846,10 @@ class SpacingRules:
     #: long enough straight street line holds a drive wherever the neighbours'
     #: are (:mod:`flats.geom.own_line`); None: a ``frontage`` class stays barred.
     own_line: own_line.OwnLine | None = None
+    #: Parking barred from a townhouse's front yard where the site fronts busy
+    #: streets alone (:mod:`flats.geom.busy_fronts`, Washington County); None
+    #: elsewhere.
+    townhouse_front: busy_fronts.TownhouseFront | None = None
 
     def for_zone(self, zone: str | None) -> SpacingRules:
         """The rules as a lot of ``zone`` reads them: a ``zone_relief`` zone
@@ -935,6 +939,9 @@ class SpacingRules:
                 out.append((self.corner_rank.either.quote, None, self.corner_rank.either.cite))
         if self.own_line is not None:
             out.extend(self.own_line.quotes())
+        if self.townhouse_front is not None:
+            out.append((self.townhouse_front.quote, None, self.townhouse_front.cite))
+            out.append((self.townhouse_front.drive_quote, None, self.townhouse_front.cite))
         if self.zone_relief is not None:
             out.append((self.zone_relief.quote, None, self.zone_relief.cite))
             if self.zone_relief.across_t is not None:
@@ -1189,6 +1196,7 @@ def _parse(layer: str, raw: Mapping[str, Any]) -> SpacingRules:
         private_class=private_class,
         across_t=across,
         corner_rank=_corner_rank(raw.get("corner_rank")),
+        townhouse_front=busy_fronts.parse(raw.get("townhouse_front")),
         own_line=own_line.parse(layer, raw.get("own_line"), rules),
     )
 

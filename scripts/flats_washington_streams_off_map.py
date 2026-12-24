@@ -63,7 +63,7 @@ def main() -> int:
     whole = shapely.set_precision(shapely.union_all(kept), 0.1)
     west, south, east, north = load_pipeline().datasets[f"overlay_{FEDERAL}"].bbox_4326
     asked = box(west, south, east, north).segmentize(0.01)
-    asked = shapely.transform(asked, Transformer.from_crs(4326, 2913, always_xy=True).transform, interleaved=False)
+    asked = shapely.transform(asked, Transformer.from_crs(4326, 2269, always_xy=True).transform, interleaved=False)
     features = [
         {"type": "Feature", "properties": {"role": "stream"}, "geometry": mapping(p)}
         for p in shapely.get_parts(whole)
