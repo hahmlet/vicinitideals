@@ -26,7 +26,7 @@ from shapely import affinity
 
 from flats.designs.model import Plat
 from flats.geom import door_far
-from flats.geom.envelope import EdgeClass
+from flats.geom.edges import EdgeClass
 from flats.ingest import far_doors
 from flats.ingest.quadfit import (
     _BAND_FT,
