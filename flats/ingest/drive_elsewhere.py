@@ -155,6 +155,9 @@ class DriveTry:
     #: Every other test a plan is put to at once, on a lot held on two or more
     #: readings of its spot (:mod:`flats.ingest.all_holds`); None here.
     every: Callable[[Any, Any], bool] | None = None
+    #: The part of ``every`` quickest to say no, asked of a plan before its
+    #: drive is: it turns away most spots (FOLLOWUPS 394). None: nothing.
+    quick: Callable[[Any], bool] | None = None
     #: What the checks at the end of the screen read on a plan stood
     #: elsewhere (:mod:`flats.ingest.all_holds`).
     end: Callable[[Any, Any], bool] | None = None
@@ -309,11 +312,15 @@ def stands(s: Any, lot: Any, by: DriveTry) -> bool:
     return by.sight is None or not by.sight(s, lot)
 
 
-def keeping(keep: Callable[[Any, dict[str, Any]], bool], s: Any, lot: Any) -> Callable[[Any, dict[str, Any]], bool]:
+def keeping(
+    keep: Callable[[Any, dict[str, Any]], bool], s: Any, lot: Any, keep_first: bool = False
+) -> Callable[[Any, dict[str, Any]], bool]:
     """``keep`` (a re-placement's own test of a spot), the drive's test asked
     first where ``lot`` asks for a drive that stands; else ``keep`` itself.
     A placement whose drive did not stand is not measured again in the same
-    search (its listings overlap)."""
+    search (its listings overlap). ``keep_first``: ``keep`` counts nothing and
+    is quicker than the drive's test, so it is asked before it; the same spots
+    are kept."""
     by = getattr(lot, "drive_try", None)
     if by is None:
         return keep
@@ -324,12 +331,14 @@ def keeping(keep: Callable[[Any, dict[str, Any]], bool], s: Any, lot: Any) -> Ca
         spot = repr([drawn.get(k) for k in _SPOT])
         if spot in missed:
             return False
-        if stands(here, lot, by) and (by.every is None or by.every(here, lot)):
+        if (by.quick is None or by.quick(here)) and stands(here, lot, by) and (by.every is None or by.every(here, lot)):
             return True
         missed.add(spot)
         return False
 
     def both(at: Any, drawn: dict[str, Any]) -> bool:
+        if keep_first:
+            return keep(at, drawn) and drive_stands(at, drawn)
         return drive_stands(at, drawn) and keep(at, drawn)
 
     return both

@@ -11827,6 +11827,7 @@ def _finished(
         by=dataclasses.replace(
             by,
             every=lambda s, here: _spot_holds_clear(s, here, policy=policy, relief=relief),
+            quick=all_holds.spot_clear,
             end=lambda s, here: all_holds.end_clear(_end_read(s, here, roads, policy=policy, relief=relief)),
         ),
         run=again, fronts=lambda s: _fronts_on_offer(lot, s),

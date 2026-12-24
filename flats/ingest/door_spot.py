@@ -109,7 +109,7 @@ def _doors_turned(s: Any, drawn: dict[str, Any] | None = None) -> bool:
 def _stood(s: Any, lot: Any, fitter: Any, terrain: Any, keep: Any, **kw: Any) -> Any | None:
     from flats.ingest.wall_openings import stood_elsewhere
 
-    return stood_elsewhere(s, lot, fitter, terrain, keep, side_fed=True, **kw)
+    return stood_elsewhere(s, lot, fitter, terrain, keep, side_fed=True, keep_first=True, **kw)
 
 
 def doors_placed(
