@@ -11838,3 +11838,33 @@
     - flats/ingest/busier_street.py
     - flats/ingest/quadfit.py
     - flats/ingest/drive_elsewhere.py
+
+- id: 2026-12-23-lot-short-by-an-inch-yellow
+  kind: ruling
+  date: 2026-12-23
+  scope: {}
+  question: >-
+    A lot measures a hair under the least width, depth or street frontage the
+    code asks, on the county map: 89.98 ft where 90 is asked (Gresham
+    1N3E31BC  -04900). Is it RED?
+  ruling: >-
+    COORDINATOR CALL 2026-12-23, not a Steph ruling; Steph may overrule. No:
+    YELLOW, "have it surveyed", where the miss is an inch or less, by analogy
+    to 2026-12-14-steps-inch-not-a-failure ("no, missing by about an inch is
+    not a failure", said of outside steps). The map cannot show an inch, so
+    the lot has not been shown to miss; it has not been shown to pass either,
+    so it is never GREEN on this. More than an inch short stays RED, and so
+    does a lot that misses anything else.
+  effect: >-
+    One inch (1/12 ft) on min_lot_width_ft, min_average_lot_width_ft,
+    min_lot_depth_ft and min_frontage_ft, all lengths between the lot's own
+    lines on the same county map. Reason LOT_SHORT_BY_AN_INCH, flag
+    LOT-SHORT-BY-AN-INCH. Frontage is measured to a tenth of a foot, so 0.1 ft
+    short stays RED. Lot area is left as it was, RED on any miss: an inch is
+    not an area, and no equivalent has been ruled. A lot of record's relief is
+    asked first and lets a short lot off whole, as before.
+  source: coordinator call 2026-12-23 (lane width-short-by-an-inch-384, FOLLOWUPS 384)
+  encoded_in:
+    - flats/score/lot_inch.py
+    - flats/score/screen.py
+    - flats/config/flags.yaml

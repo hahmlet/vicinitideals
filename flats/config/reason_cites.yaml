@@ -118,6 +118,7 @@ flags:
   ENTRANCE-STREET: {fields: [entrance_faces_street], measure: "the code names one street for the doors and the lot has more than one street, or its streets were not measured"}
   MEASURE-STREET-DIRECTION: {fields: [entrance_faces_street, orientation_constraint], measure: "which way the lot's street line runs was not measured"}
   MEASURE-TOLERANCE: {measure: "a check misses or clears by less than its tolerance (flats/config/slack.yaml or the check's own allowance)"}
+  LOT-SHORT-BY-AN-INCH: {ruling: ["2026-12-23-lot-short-by-an-inch-yellow", "2026-12-14-steps-inch-not-a-failure"], fields: [min_lot_width_ft, min_average_lot_width_ft, min_lot_depth_ft, min_frontage_ft], measure: "the lot's length between its lines on the county map, short of the code's minimum by an inch (1/12 ft) or less"}
   CHECK-OPTIMISTIC: {measure: "the check was computed from a proxy that favours the lot, not from the quantity the code names"}
   FIT-TIGHT: {ruling: ["2026-09-25-tight-fit-green"], measure: "the fit's slack is within 0.5 ft either way", design: "pod 80 x 25 ft"}
   SOLAR-SHADE: {ruling: ["2026-10-01-cornelius-solar-shade-warning"], doc: ["or/washington/cornelius/18.160/18.160.020.txt#L3-L4,L15-L29"], fields: [solar_shade_limit], measure: "the north shade point height is not measured"}

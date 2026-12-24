@@ -76,6 +76,7 @@ from flats.rules.fields import REQUIRED_FIELDS, SQFT_PER_ACRE
 from flats.rules.net_area import net_span
 from flats.rules.neighbour_driveways import NeighbourGap, gap_for
 from flats.rules.resolver import ALTERNATIVES, Verdict as RuleVerdict, ZoneResolution
+from flats.score import lot_inch
 from flats.score.configure import Configuration
 from flats.score.court_ban import (
     PARKING_COURT,
@@ -3110,7 +3111,9 @@ def _checks(
                 return
             out.append(result)
             return
-        check(name, observed, threshold, is_maximum=name in _LOT_MAXIMA)
+        check(
+            name, observed, threshold, is_maximum=name in _LOT_MAXIMA, tolerance=lot_inch.allowance(name)
+        )
 
     def lifted(name: str) -> bool:
         """Whether the lot-of-record relief lets this lot off ``name`` whatever
@@ -5720,6 +5723,8 @@ def screen(
             reasons.append(FACT_UNOBSERVED)
         if any(name in config.assumed for name in leaning):
             reasons.append(FACT_ASSUMED)
+    if any(lot_inch.short(c) for c in checks):
+        reasons.append(lot_inch.REASON)
     if lot.landlocked:
         reasons.append(NO_FRONTAGE)
     if lot.geometry is GeometryTier.irregular and not lot.geometry_lines_by:
@@ -7404,7 +7409,13 @@ def _account(
     for c in checks:
         if c.verdict is Verdict.tolerated and c.check != "fit_ft":
             span = (min(c.observed, c.threshold), max(c.observed, c.threshold))
-            flag("MEASURE-TOLERANCE", "TOLERATED", check=c.check, bounds=span)
+            inch = lot_inch.short(c)
+            flag(
+                lot_inch.FLAG if inch else "MEASURE-TOLERANCE",
+                lot_inch.REASON if inch else "TOLERATED",
+                check=c.check,
+                bounds=span,
+            )
     if tight:
         fit_check = next(c for c in checks if c.check == "fit_ft")
         flag(
