@@ -22,7 +22,7 @@ from shapely.strtree import STRtree
 
 from flats import kept
 from flats.geom import corridor, curbs, driveway_spacing, durham_apron, minor_access, sewer_maps
-from flats.geom import street_class, street_end, stub_end, stub_street
+from flats.geom import street_class, street_end, stub_end, stub_street, utility_maps
 from flats.geom.sewer_maps import parse
 from flats.rules import loader
 
