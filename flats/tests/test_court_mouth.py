@@ -44,7 +44,7 @@ def ledger(monkeypatch, tmp_path):
 def _short(plan, monkeypatch, *, off=12.0, **kw):  # noqa: F811
     """A plan whose court is its row and dead end long, its west end ``off``
     from the side street, and the court's key."""
-    s = plan(**kw)
+    s = plan(parking_min_per_unit=1.0, **kw)
     need = sd.Site(s).mouth
     fix = need.fixes[0]
     long = need.shape.stalls * (need.pitch_ft + fix.stall_ft) + fix.dead_end_ft
@@ -102,7 +102,7 @@ def test_the_kept_answers_are_of_drives_inside_their_aisles() -> None:
 
 def test_a_court_well_past_its_row_takes_a_drive_anywhere(plan, ledger) -> None:  # noqa: F811
     ledger()
-    s = plan()
+    s = plan(parking_min_per_unit=1.0)
     need = sd.Site(s).mouth
     assert need.openings(80.0, 45.0, 12.0) is None
     assert sd.mouth_open(s, s.drawing)
