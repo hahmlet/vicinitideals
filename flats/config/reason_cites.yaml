@@ -231,6 +231,9 @@ flags:
   LOT-OUTLINE-CHANGED: {measure: "the outline measured, laid over the newest county lot map held (flats/ingest/lot_map.py); the flag's own words say what was lost"}
   CEMETERY-ON-LOT: {ruling: ["2026-12-23-cemeteries-are-institutional-land", "2026-10-06-institutional-land-red"], measure: "the lot laid over the cemetery outlines and grave points held (flats/config/cemetery.yaml), and the words of its tax lot record; where the graves lie on it is not measured"}
   LOT-MAY-BE-COMMON-LAND: {ruling: ["2026-12-23-zero-value-old-block-yellow", "2026-10-09-tracts-and-zero-value-red", "2026-10-09-zero-value-with-address-screened"], measure: "land, building, total and assessed value all $0 on the county roll, and the year each house on the same tax map page within 500 ft was built (flats/config/roll_red.yaml); who owns the lot is not read"}
+  LOT-OUTLINE-OWNER-DISAGREE: {ruling: ["2026-12-23-owner-of-record-before-red", "2026-10-06-institutional-land-red"], measure: "the school or park outline over half the lot or more, against the kind of owner and the value the region's public tax lot layer holds for it (flats/config/owner_records.yaml)"}
+  LOT-OWNER-NOT-PRIVATE: {ruling: ["2026-12-23-owner-of-record-before-red", "2026-10-06-institutional-land-red", "2026-10-09-tracts-and-zero-value-red"], measure: "the kind of owner the region's public tax lot layer holds for the lot (flats/config/owner_records.yaml), and for a public body whether the county roll shows a building"}
+  READER-HOLD: {measure: "a person's reading of the lot's plan before release, named with its reason in flats/config/reader_holds.yaml"}
   LOT-NOT-MEASURED: {measure: "the lot passed every gate, but the measuring pipeline dropped it before a fit"}
   # The unscreened gates' flags (unscreened-colours, Steph 2026-12-05; added in the rel17 coverage pack).
   # ORS 197A.420, which their words name, is held under Johnson City (johnson-city/ors.197a.420.txt).
