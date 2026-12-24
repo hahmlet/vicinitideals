@@ -32,6 +32,34 @@
 version: 1
 
 tiers:
+  # Lots read one by one, before any test below (FOLLOWUPS 389): the owner of
+  # record on the region's public taxlot layer (PortlandMaps "Regional
+  # Taxlots", the source of public_owner's list) and the 2022 state aerial,
+  # both read 2026-12-23. The $0 lots among the GREENs of rel29 and of the
+  # live run, and two whose land carries a value but no assessed value.
+  common_area:
+    # HOA tracts and common areas are RED (Steph 2026-10-09, "All red").
+    enabled: true
+    words: a neighbourhood's common area
+    lots:
+      - {county: washington, tlid: "1N118DA11300", why: "owner of record (Arbor Lakes HOA) and the 2022 aerial (a pool, clubhouse, playground and sports court)"}
+      - {county: washington, tlid: "1S206DA15300", why: "owner of record (Arbor Roses HOA) and the 2022 aerial (a landscaped green with paths and a seating circle)"}
+      - {county: washington, tlid: "2S116AA05100", why: "owner of record (King City Highlands HOA Inc) and the 2022 aerial (a clubhouse with its parking lot, and strips running behind the houses)"}
+      - {county: washington, tlid: "1N425CC04300", why: "owner of record (Oak Hill Settlement Owners Assoc) and the 2022 aerial (a playground, sports court, shelter and paths)"}
+      - {county: washington, tlid: "1N230CB10800", why: "owner of record (Jackson School Owners Assoc) and the 2022 aerial (a pool, bath house and lawn)"}
+      - {county: clackamas, tlid: "31W24DD03200", why: "owner of record (Charbonneau Homeowners Assn) and the 2022 aerial (a pool and lawn)"}
+      - {county: clackamas, tlid: "31E12DD02200", why: "owner of record (Payson Farms Homeowners Assoc) and the 2022 aerial (a mown green under a power line, with its tower)"}
+      - {county: multnomah, tlid: "1S3E21BB  -13500", why: "owner of record (Willow Hills West Homeowners Assn) and the 2022 aerial (a wooded strip platted as Lot A)"}
+  substation:
+    # A power substation is institutional land, RED (Steph 2026-10-06; the
+    # utility category of institutional.yaml): the map outlines miss these.
+    enabled: true
+    words: a power substation
+    lots:
+      - {county: clackamas, tlid: "21E01BB11500", why: "owner of record (Portland General Electric) and the 2022 aerial (its equipment yard)"}
+      - {county: clackamas, tlid: "32E06AD00400", why: "owner of record (Portland General Electric) and the 2022 aerial (its equipment yard)"}
+      - {county: multnomah, tlid: "1S1E06CB  -02800", why: "owner of record (Portland General Electric) and the 2022 aerial (its equipment yard)"}
+      - {county: multnomah, tlid: "1S2E08DD  -06300", why: "owner of record (Portland General Electric) and the 2022 aerial (its equipment yard)"}
   public_land:
     enabled: true
     # code: 920 school, 930 cemetery, 940 city, 950 county, 960 state,
@@ -198,6 +226,27 @@ tiers:
       since: 2021
       lots: 3
       within_ft: 500
-# A $0 parcel WITH a real street address is screened normally, no red and no
-# flag (Steph RULED 2026-10-09): new lots the county has not valued yet look
-# exactly like this.
+# A $0 parcel WITH a real street address is never red on that alone, and is
+# screened (Steph RULED 2026-10-09): new lots the county has not valued yet
+# look exactly like this. What the county has had years to value does not look
+# like a new lot, so where the block is NOT new the lot is held YELLOW
+# (FOLLOWUPS 389, a COORDINATOR CALL: rulings.yaml
+# 2026-12-23-zero-value-old-block-yellow): two of rel29's new GREENs were a
+# neighbourhood's pool and its green. "New" is keep_checked_when_block_built
+# above, the same lots and feet. Read by flats/geom/roll.py unsold_hold at the
+# assign step, on measured lots, whatever the class: only Washington's roll
+# writes 000 on common land; Clackamas and Multnomah write 100.
+unsold_hold:
+  enabled: true
+  # A property class ending 3 with a leading 0 (003, 013, 023, 073) is
+  # "CENTRALLY ASSESSED" on Multnomah's own record: the state values it, and
+  # the owner is a utility or a railroad. $0 there never means a new lot, so
+  # new houses around it do not spare it. Telephone company buildings land
+  # here: Steph's list of institutional land does not name them.
+  central_pattern: '^0\d3$'
+  # Private lots, by the owner of record and the 2022 aerial (2026-12-23):
+  # screened as usual.
+  settled:
+    - {county: multnomah, tlid: "1S2E08AC  -05401", why: "a home builder's lot, sold 2025-09; the county now values it"}
+    - {county: multnomah, tlid: "1S2E02BA  -14900", why: "a private company's 18 rental homes; the county values it at $5.2 million"}
+    - {county: washington, tlid: "1N230AC01001", why: "a church and its parking lot, sold 2026-03; the county now values it, and churches stay screened"}

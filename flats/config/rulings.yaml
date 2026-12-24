@@ -11952,3 +11952,37 @@
     0; the other zones' street yards are already deeper).
   source: coordinator call 2026-12-23 (lane rear-line-drive-387, FOLLOWUPS 387)
   encoded_in: [flats/config/jurisdictions/or/clackamas/estacada.yaml]
+
+- id: 2026-12-23-zero-value-old-block-yellow
+  kind: ruling
+  date: 2026-12-23
+  scope: {}
+  question: >-
+    Steph screens a $0 parcel with a street address because new lots the
+    county has not valued yet look like that
+    (2026-10-09-zero-value-with-address-screened). A neighbourhood's pool,
+    clubhouse or green has a $0 roll and an address too, and two showed GREEN.
+    What colour is such a lot where nothing around it is new?
+  ruling: >-
+    COORDINATOR CALL 2026-12-23, not a Steph ruling; Steph may overrule.
+    YELLOW, "may be the neighbourhood's common land", unless the block is
+    newly built, by the test Steph set for $0 lots with no address
+    (2026-10-09-zero-value-near-new-houses-screened). Missing evidence is
+    YELLOW too. A $0 lot the state values instead of the county (a utility's
+    or a railroad's land) is YELLOW wherever it stands. Once the owner of
+    record and the aerial are read the lot is settled by name: common land is
+    RED (2026-10-09-tracts-and-zero-value-red), a power substation is RED
+    (2026-10-06-institutional-land-red), a private lot is screened as usual.
+  effect: >-
+    MAY_BE_COMMON_LAND (flag LOT-MAY-BE-COMMON-LAND, severity 8) at the
+    assign step, on every measured lot that is not RED, so no re-scan is
+    needed. Read by name 2026-12-23: eight common areas and four substations
+    RED, three private lots screened. Six telephone company buildings are
+    held YELLOW: Steph's list of institutional land does not name them.
+  source: coordinator call 2026-12-23 (lane zero-roll-389, FOLLOWUPS 389)
+  encoded_in:
+    - flats/config/roll_red.yaml
+    - flats/geom/roll.py
+    - flats/ingest/assign.py
+    - flats/ingest/holds.py
+    - flats/config/flags.yaml
