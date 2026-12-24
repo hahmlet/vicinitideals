@@ -139,11 +139,11 @@ def test_the_industrial_chapter_does_not_swallow_its_own_table(
     """Limitations 1 to 9, then Table 140-1, then limitations 10 to 16. The
     block covers both runs of prose and not the table between them."""
     got = _chapter(store, "33.140")
-    block = next(b for b in got.blocks if b.head == 181)
+    block = next(b for b in got.blocks if b.head == 194)
     assert [b.mark for b in block.bodies] == [str(n) for n in range(1, 17)]
-    assert block.region == (318, 384)
+    assert block.region == (326, 392)
     assert not any(low <= 350 < high for low, high in block.covered)
-    assert all(b.mark not in block.marks or b.line > 384 for b in got.unmarked)
+    assert all(b.mark not in block.marks or b.line > 392 for b in got.unmarked)
     # The chapter's other unmarked body was a screening note a thousand lines
     # down -- "when the F2 + L2 option is used, the fence must be placed along
     # the interior side of the landscaped area" -- and the only thing that
@@ -169,12 +169,14 @@ def test_the_multi_dwelling_chapter_leaves_the_other_table_its_own_notes(
     # 2026-11-10 (a): line pins moved onto the 11/1/26 reprint (RICAP 11,
     # FOLLOWUPS 165): the limitations head 197 -> 199, the Notes head
     # 416 -> 407, regions (331, 385) -> (321, 376) and (0, 415) -> (0, 406).
-    # Same two blocks, same nesting.
+    # Same two blocks, same nesting. 2026-12-23: the 12/11/26 reprint (Ord.
+    # 192250) moves the Notes head 407 -> 403 and the regions to (318, 372)
+    # and (0, 402).
     got = _chapter(store, "33.120")
     declared = next(b for b in got.blocks if b.head == 199)
-    headed = next(b for b in got.blocks if b.head == 407)
-    assert declared.region == (321, 376)
-    assert headed.region == (0, 406)
+    headed = next(b for b in got.blocks if b.head == 403)
+    assert declared.region == (318, 372)
+    assert headed.region == (0, 402)
     assert declared.region[1] - declared.region[0] < headed.region[1] - headed.region[0]
 
 
@@ -187,14 +189,14 @@ def test_the_use_table_limitation_that_decides_two_zones(
     is in the ledger, ruled `encoded`, and a future edit that widened the
     zones would have to answer it."""
     got = _chapter(store, "33.140")
-    first = next(b for b in got.bodies if b.line == 181)
+    first = next(b for b in got.bodies if b.line == 194)
     assert "hotel or motel is converted to dwelling units" in first.text
     assert "are prohibited" in first.text
 
     ruled = {(n.doc, n.line): n for n in dispositions(PORTLAND)}
     # Ruled on the section file since the cut (FOLLOWUPS 123): 33.140.txt
-    # line 181 is line 12 of 33.140.100.
-    ruling = ruled[(f"{PORTLAND}/33.140/33.140.100.txt", 12)]
+    # line 194 is line 14 of 33.140.100.
+    ruling = ruled[(f"{PORTLAND}/33.140/33.140.100.txt", 14)]
     assert ruling.state == "encoded"
     assert "EG1 and EG2" in ruling.encoded_as
 
@@ -260,7 +262,11 @@ def test_every_portland_use_table_limitation_is_ruled_and_none_blocks(qualified_
     # 2026-12-08 (rel18 pack round 2; flats/footnote-scope, FOLLOWUPS 201): 172 with
     # Table 120-3 note [1] (33.120.206, RM1-RM4 Eastern Pattern), now read under its
     # inline "Notes: [1]" heading and encoded.
-    assert len(ruled) == 172
+    # 2026-12-23 (Ord. 192250's 12/11/26 reprint): 176. The city corrected the
+    # misprint above, so 33.120.100.B's notes [6]-[9] (radio frequency, basic
+    # utilities, agriculture, RMP retail) pair with Table 120-1 again. All four
+    # dismissed: none is about dwellings.
+    assert len(ruled) == 176
     assert [row for row in ruled if row.state == "unread"] == []
     assert not [row for row in qualified_rows() if row.blocking]
 

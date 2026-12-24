@@ -90,30 +90,23 @@ def test_the_institutional_table_keeps_its_notes_across_the_page_break(
 ) -> None:
     # 2026-11-10 (FOLLOWUPS 165): the 11/1/26 reprint prints Table 120-8's
     # notes [1]-[4] only; the two Buffering rows still carry a [5] whose note
-    # the city dropped (33.120.txt L1994-L1995). And 33.120.100.B's paragraphs
-    # 6-9 now name markers [7]-[10] while Table 120-1 prints [6]-[9]. Both are
-    # the city's misprints, both reach institutional or non-household uses the
-    # pod never is, and both stay listed here so the next reprint shows up.
+    # the city dropped, and the 12/11/26 reprint still prints it that way
+    # (33.120.txt L1990-L1991). It is the city's misprint, it reaches only
+    # institutional uses the pod never is, and it stays listed here so the next
+    # reprint shows up. The other one is fixed: 33.120.100.B's paragraphs 6-9
+    # named markers [7]-[10] in the 11/1/26 text and name [6]-[9], as Table
+    # 120-1 prints them, since 12/11/26 (Ord. 192250).
     got = _chapter(store, "33.120")
-    block = next(b for b in got.blocks if b.head == 2001)
+    block = next(b for b in got.blocks if b.head == 1997)
     assert [(b.line, b.mark) for b in block.bodies] == [
-        (2002, "1"),
-        (2004, "2"),
-        (2007, "3"),
-        (2009, "4"),
+        (1998, "1"),
+        (2000, "2"),
+        (2003, "3"),
+        (2005, "4"),
     ]
-    assert {(m.line, m.mark) for m in got.unbodied} == {
-        (275, "7"),
-        (277, "8"),
-        (296, "9"),
-        (300, "10"),
-        (329, "9"),
-        (346, "7"),
-        (355, "8"),
-        (360, "6"),
-        (1994, "5"),
-        (1995, "5"),
-    }
+    limits = next(b for b in got.blocks if b.head == 199)
+    assert [b.mark for b in limits.bodies] == [str(n) for n in range(1, 10)]
+    assert {(m.line, m.mark) for m in got.unbodied} == {(1990, "5"), (1991, "5")}
 
 
 def test_five_notes_stop_carrying_the_page_they_were_printed_on(
@@ -122,10 +115,10 @@ def test_five_notes_stop_carrying_the_page_they_were_printed_on(
     def body(name: str, line: int) -> str:
         return next(b for b in _chapter(store, name).bodies if b.line == line).text
 
-    assert body("33.110", 387).endswith("public agency for right-of-way.")
-    assert body("33.110", 468).endswith("See 33.110.265.F.")
-    assert body("33.120", 2007).endswith("comply with the setback standard.")
-    assert body("33.140", 632).endswith("See 33.140.215.B.")
+    assert body("33.110", 383).endswith("public agency for right-of-way.")
+    assert body("33.110", 464).endswith("See 33.110.265.F.")
+    assert body("33.120", 2003).endswith("comply with the setback standard.")
+    assert body("33.140", 651).endswith("See 33.140.215.B.")
     assert body("33.150", 580).endswith("there is no minimum setback.")
 
 

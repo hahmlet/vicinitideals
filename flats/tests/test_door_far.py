@@ -97,10 +97,10 @@ def test_each_section_prints_an_angle_and_no_distance_from_the_street(section) -
 def test_portland_defines_street_facing_by_the_angle_alone() -> None:
     assert (
         "at an angle of 45 degrees or less from a street lot line"
-        in _said("or/multnomah/portland/33.910/33.910.030.txt#L970")
+        in _said("or/multnomah/portland/33.910/33.910.030.txt#L957")
     )
     assert "The longest wall that faces a street" in _said(
-        "or/multnomah/portland/33.910/33.910.030.txt#L482"
+        "or/multnomah/portland/33.910/33.910.030.txt#L480"
     )
 
 

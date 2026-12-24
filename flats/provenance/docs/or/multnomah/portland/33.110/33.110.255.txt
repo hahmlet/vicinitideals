@@ -1,21 +1,21 @@
 33.110.255 Additional Development Standards for Flag Lots
-A.    Purpose. Flag lots encourage additional housing opportunities in a land efficient manner that allows existing homes to be retained.
+A.     Purpose. Flag lots encourage additional housing opportunities in a land efficient manner that allows existing homes to be retained.
 The standards in this section are intended to:
 •    Protect privacy between the flag lots and abutting residences; and
 •    Increase the compatibility of structures on small flag lots.
-B.    Flag lot standards.
 
 
-1.    Large flag lots.
+B.     Flag lot standards.
+1.     Large flag lots.
 The following standards apply to flag lots that are 3,000 square feet or more in area.
 Only the area of the flag portion of the flag lot is included when calculating area.
 The pole portion of the flag lot is not included.
-See Figure 110-11:
+See Figure 110-12:
 a.     Setbacks. Large flag lots have required building setbacks that are the same along all lot lines.
 The required setbacks are:
-Zone                           Setback
-RF, R20, R10                   15 feet
-R7, R5, R2.5                   10 feet
+Zone                            Setback
+RF, R20, R10                    15 feet
+R7, R5, R2.5                    10 feet
 b.     Landscaped buffer area.
 A landscaped area is required around the perimeter of a flag lot that is 10,000 square feet or less in area to buffer the flag portion from surrounding lots.
 The pole portion of the flag lot is not included when calculating area, and the pole and the lot lines that are internal to the original land division site, or are adjacent to an alley, are exempt from the landscaped area requirement.
@@ -35,7 +35,7 @@ However, these structures may not extend into the landscaped buffer area require
 Figure 110-12
 Flag Lot Description and Buffer
 
-2.    Small flag lots.
+2.     Small flag lots.
 The following standards apply to flag lots where the flag portion of the lot is less than 3,000 square feet in area:
 a.     Setbacks. Small flag lots have a 5 foot required building setback along all lot lines;
 b.     Building coverage.
@@ -49,10 +49,10 @@ e.     Design standards.
 In the RF through R5 zones, the following design standards apply to structures that are more than 15 feet high:
 
 
-(1)   The exterior finish material must be the same in type, size and placement as the exterior finish material on the primary structure on the lot in front of the flag lot, or be made from brick, stucco, wood, composite boards, vinyl or aluminum.
+(1)    The exterior finish material must be the same in type, size and placement as the exterior finish material on the primary structure on the lot in front of the flag lot, or be made from brick, stucco, wood, composite boards, vinyl or aluminum.
 Wood, composite boards, vinyl or aluminum siding must be arranged in a shingle, horizontal clapboard, or shiplap pattern.
 The boards in the pattern must be 6 inches or less in width.
-(2)   The pitch of the roof with the highest ridgeline must be the same as the pitch of the roof with the highest ridgeline of the primary structure on the lot in front of the small flag lot or be at least 6/12.
-(3)   The trim around all windows and doors must be the same as the window and door trim on the primary structure on the lot in front of the flag lot or be at least 3-1/2 inches wide.
-(4)   The eaves must project the same as the eaves on the primary structure on the lot in front of the flag lot, or project from the building walls at least 1 foot on all elevations.
+(2)    The pitch of the roof with the highest ridgeline must be the same as the pitch of the roof with the highest ridgeline of the primary structure on the lot in front of the small flag lot or be at least 6/12.
+(3)    The trim around all windows and doors must be the same as the window and door trim on the primary structure on the lot in front of the flag lot or be at least 3-1/2 inches wide.
+(4)    The eaves must project the same as the eaves on the primary structure on the lot in front of the flag lot, or project from the building walls at least 1 foot on all elevations.
 

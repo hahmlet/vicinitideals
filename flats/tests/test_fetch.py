@@ -482,6 +482,25 @@ def test_a_remapped_bullet_is_measured_as_its_decoded_character() -> None:
     assert _unheld(data) == "• Concentrated"
 
 
+def test_layout_scaled_reads_a_page_that_sizes_its_type_in_the_text_matrix() -> None:
+    # A page Acrobat has edited sets its font at size 1 and puts the real size
+    # in the text matrix. pypdf's layout mode measures such a page's strings
+    # at size 1, so every string boundary looked like a gap: Portland's
+    # 12/11/26 chapters (Ord. 192250) read "Table 110-  4" and "street- facing".
+    # ``layout-scaled`` measures them at the size they are shown.
+    from flats.provenance.fetch import pdf_to_text
+
+    data = _helvetica_page(
+        "BT /F1 1 Tf 12 0 0 12 10 100 Tm [(Table 110)] TJ (-) Tj 4.95 0 Td (4) Tj ET"
+    )
+    assert pdf_to_text(data, extraction="layout-scaled").strip() == "Table 110-4"
+    assert pdf_to_text(data, extraction="layout").strip() != "Table 110-4"
+
+    # A page that states its size in Tf reads the same under both.
+    plain = _helvetica_page("BT /F1 12 Tf 10 100 Td (Table 110) Tj 70 0 Td (4 ft) Tj ET")
+    assert pdf_to_text(plain, extraction="layout-scaled") == pdf_to_text(plain, extraction="layout")
+
+
 def test_layout_measures_a_remapped_dash_as_its_decoded_character() -> None:
     # The layout-mode side of the same 6.20 change: Washington County's and
     # King City's "Note— See" lost the space after the em dash (WinAnsi
@@ -537,7 +556,7 @@ def test_a_pypdf_that_moved_the_held_line_fails_loud(monkeypatch: pytest.MonkeyP
             ),
         ),
     )
-    monkeypatch.setattr(pdf_hold, "_compiled", None)
+    monkeypatch.setattr(pdf_hold, "_compiled", {})
 
     with pytest.raises(RuntimeError, match="re-verify the stored corpus"):
         with pdf_hold.held_extraction():
