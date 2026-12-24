@@ -141,7 +141,7 @@ TURN_HELD = SPOT_FLAGS | {
 #: way round. The one pass short of room there is not the answer for them, for
 #: another court may want less (1S2E12CC  -00804, 1S118AB02000).
 DRIVE_DRAWN = frozenset({
-    "ACCESS-DRIVE-UNDRAWN", "ACCESS-DRIVE-BUSIER-STREET", "ACCESS-COURT-END", "SIGHT-DRIVEWAY",
+    "ACCESS-DRIVE-UNDRAWN", "ACCESS-DRIVE-BUSIER-STREET", COURT_END, COURT_MOUTH, "SIGHT-DRIVEWAY",
 })
 #: The checks a finished RED may miss and be turned (:func:`worth_turning_red`).
 TURN_MISSED = turned.PLACED | {"front_yard_vehicle_share"}
