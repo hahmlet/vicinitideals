@@ -62,6 +62,7 @@ from flats.fit.turning import (
     WHEELBASE_FT,
     Court,
     Pose,
+    drive,
     facing,
     finds,
     parked_in,
@@ -76,8 +77,11 @@ LENGTH_AHEAD_FT = WHEELBASE_FT + FRONT_OVERHANG_FT
 APRON_FT = 36.0
 #: Where on it a car asked for a drive into the court's far end starts.
 START_FT = 18.0
-#: Poses tried a search there. Running out is a "no", which only refuses.
-MAX_POSES = 1_000_000
+#: Poses tried a search there, and one search only, the first of
+#: :data:`flats.fit.turning.SEARCHES`: every stall measured on the seven lots
+#: it was set on was found by that one inside 150,000. Running out is a "no",
+#: which only refuses; ten times as many took an hour to say it.
+MAX_POSES = 200_000
 #: The rings of a drawing are rounded to a tenth of a foot and a run starts at
 #: the court's side of its lane: pieces twice this near are one piece.
 SEAM_FT = 0.2
@@ -289,7 +293,8 @@ def goes_out(way: Way) -> bool:
 
 
 def _stall_used(way: AtCourt, i: int) -> bool:
-    """:func:`flats.fit.turning.usable` of stall ``i`` from the street and back."""
+    """:func:`flats.fit.turning.usable` of stall ``i`` from the street and
+    back, the nose out first: the quicker to answer."""
     c, s = math.cos(way.out), math.sin(way.out)
     start = Pose(way.mouth[0] + c * START_FT, way.mouth[1] + s * START_FT, way.out + math.pi)
 
@@ -297,9 +302,9 @@ def _stall_used(way: AtCourt, i: int) -> bool:
         return way.past(p) >= 4.0 and facing(p.heading, way.out, 10.0)
 
     ground, stall = way.ground(i), way.court.stall(i)
-    for come, leave, nose_out in WAYS:
+    for come, leave, nose_out in reversed(WAYS):
         at = parked_pose(stall, nose_out=nose_out)
-        if finds(ground, at, gone, leave, toward=way.mouth, max_poses=MAX_POSES) and finds(
+        if drive(ground, at, gone, leave, toward=way.mouth, max_poses=MAX_POSES) and drive(
             ground, start, parked_in(stall, at.heading), come, toward=(at.x, at.y), max_poses=MAX_POSES
         ):
             return True
