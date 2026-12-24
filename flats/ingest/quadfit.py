@@ -289,6 +289,7 @@ from flats.ingest import (
     far_doors,
     front_max_place,
     ground_barred,
+    ground_close,
     held_plan,
     hose_yard,
     load_rows,
@@ -12175,7 +12176,7 @@ def _finished(
         reads = _drive_place_reads(lot, roads, policy=policy, relief=relief)
         final = [drive_angles.shown(s, lot, lambda at: _drive_shown_kept(at, lot, reads)) for s in final]
         final = [ground_barred.checked(drive_angles.checked(drive_bends.checked(s, lot), lot), lot) for s in final]
-        final = [climb.checked(s, lot, terrain, roads) for s in final]
+        final = [ground_close.noted(climb.checked(s, lot, terrain, roads), lot, terrain, roads) for s in final]
     return [stream_checked(court_mouth_checked(s, lot), lot) for s in final]
 
 
