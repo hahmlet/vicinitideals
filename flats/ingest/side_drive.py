@@ -18,6 +18,8 @@ its end to the street lot line:
   where it says ``lowest_class``; either where it says ``any``. The front
   serves only where :func:`flats.ingest.quadfit.court_front_feed_lines` lets
   it and its yard holds the drive;
+* covering the aisle where the code asks a drive wider than its aisle
+  (:func:`_starts`), the rest of its width on the court's own paved end;
 * over the lot's own ground, clear of the building, of the ground an overlay
   takes and of ground too steep to pave, the whole way and at its full width;
 * with its mouth :data:`CORNER_CLEAR_FT` off every other street (a chamfered
@@ -219,6 +221,21 @@ def _aisles(s: Any, depth: float) -> list[tuple[float, float]]:
     return [(min(gap, depth), depth)]
 
 
+def _starts(lo: float, hi: float, width: float, paved: tuple[float, float]) -> list[float]:
+    """Where across the court's end a drive ``width`` wide may stand: inside
+    the aisle ``lo`` to ``hi``; or, where the code asks a wider drive than its
+    aisle, over the whole aisle and no further than the court's own ``paved``
+    end, so every foot of the aisle's mouth is the drive's and the rest of it
+    stops at the end of the stall row beside (FOLLOWUPS 379)."""
+    if hi - lo + 1e-6 >= width:
+        first, last = lo, hi - width
+    else:
+        first, last = max(hi - width, paved[0]), min(lo, paved[1] - width)
+        if last < first - 1e-6:
+            return []
+    return [first + i * STEP_FT for i in range(int((last - first) / STEP_FT) + 1)] + [last]
+
+
 class Site:
     """What a drive is proven against and no spot changes: the streets, what
     the code asks of them and the ground. A search asks for hundreds of spots
@@ -375,13 +392,12 @@ def _proved(s: Any, ring: Any, parked: Any, site: Site) -> tuple[tuple[float, fl
     # Every way out the lines of travel find, then the shortest that is sound:
     # of two as long, the one found first.
     ways: list[_Way] = []
-    for t0, t1 in _aisles(s, cb[3] - cb[1]):
-        lo, hi = sorted((near + t0, near + t1) if up else (near - t0, near - t1))
-        if hi - lo + 1e-6 < width:
-            continue
-        steps = int((hi - lo - width) / STEP_FT)
-        starts = [lo + i * STEP_FT for i in range(steps + 1)] + [hi - width]
-        for start in starts:
+    aisles = [
+        tuple(sorted((near + t0, near + t1) if up else (near - t0, near - t1))) for t0, t1 in _aisles(s, cb[3] - cb[1])
+    ]
+    paved = min(lo for lo, _ in aisles), max(hi for _, hi in aisles)
+    for lo, hi in aisles:
+        for start in _starts(lo, hi, width, paved):
             for end, way in ((cb[2], 1.0), (cb[0], -1.0)):
                 got = _run(end, way, start, width, named, frame)
                 if got is not None:
@@ -412,6 +428,23 @@ def opened(s: Any, lets: Callable[[Any], bool]) -> list[list[float]] | None:
         if line in front or lets(LineString((line[:2], line[2:])))
     }
     got = proved(s, {k: v for k, v in (s.drawing or {}).items() if k != "lane"}, Site(s, named))
+    return None if got is None else got[KEY]
+
+
+def wide_drive(s: Any) -> list[list[float]] | None:
+    """The drive of a court with no lane drawn, off its end to the street the
+    code names (:func:`proved`), where the code asks it wider than the court's
+    aisle; None where the aisle holds it (the court's end is then the drive,
+    :func:`flats.ingest.quadfit.court_end_source`), where a class the code
+    turns on is unread, or where none is proven (FOLLOWUPS 379)."""
+    drawn = s.drawing or {}
+    ring, parked = drawn.get("building"), drawn.get("court")
+    if drawn.get("lane") or not (ring and parked) or min(len(ring), len(parked)) < 4 or not side_fed(s):
+        return None
+    y0, y1 = _frame(Polygon(parked), Polygon(ring))[1].bounds[1::2]
+    if max(hi - lo for lo, hi in _aisles(s, y1 - y0)) + TOL_FT / 2 >= _width(s) or rank_unread(s):
+        return None
+    got = proved(s, {k: v for k, v in drawn.items() if k != KEY})
     return None if got is None else got[KEY]
 
 
@@ -644,4 +677,4 @@ def settled(s: Any) -> Any:
     return q.court_end_held(held, "the court was stood clear of the building's checks and no drive is proven to it there")
 
 
-__all__ = ["KEY", "Site", "centreline", "lane_proved", "marked", "moves", "named_lines", "proved", "rank_unread", "settled", "side_fed", "with_way_in"]
+__all__ = ["KEY", "Site", "centreline", "lane_proved", "marked", "moves", "named_lines", "proved", "rank_unread", "settled", "side_fed", "wide_drive", "with_way_in"]
