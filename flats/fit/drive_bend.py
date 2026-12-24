@@ -34,9 +34,9 @@ right-of-way"; Clackamas County Standard Drawings D400 and D500, 80 to 100
 and 90 degrees). Elsewhere the code read is silent and an approach carried on
 the way the drive runs serves too.
 
-Where the two legs do not meet, a car that does get into the lane and out of
-it is driven whole too (:func:`fits`): the ledger holds a few places across
-the lane, not every one.
+Where the two legs do not meet the car is driven whole too (:func:`fits`): the
+ledger holds a few places across the lane, not every one, and a car need not
+stand square in the lane at all.
 
 True is a path every pose of which was tested; False is no path found by any
 of the searches, which errs toward refusing (:mod:`flats.fit.turning`). None
@@ -346,17 +346,12 @@ def _stall_used(way: Way, i: int) -> bool:
 
 
 def fits(way: Way) -> bool:
-    """The two legs first, a fraction of a second. Where they do not meet but
-    the car does get into the lane somewhere and out from somewhere, it is
-    driven the whole way, street to stall and back, before the answer is no."""
-    if not isinstance(way, AtCourt):
-        if in_two_legs(way):
-            return True
-        slant = math.radians(SLANT_DEG)
-        if not any(comes_in_at(way, x) for x in IN_X) or not any(
-            goes_out_from(way, dx, turn) for dx in (0.0, -OFF_FT, OFF_FT) for turn in (0.0, -slant, slant)
-        ):
-            return False
+    """The two legs first, a fraction of a second. Where they do not meet, the
+    car is driven the whole way, street to stall and back, before the answer is
+    no: one that never stands square in the lane may still get by, as on
+    Washington County 1S102DC00300."""
+    if not isinstance(way, AtCourt) and in_two_legs(way):
+        return True
     return all(_stall_used(way, i) for i in reversed(range(way.court.stalls)))
 
 
