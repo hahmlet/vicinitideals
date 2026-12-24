@@ -4983,7 +4983,6 @@ def _fact_rows(facts: dict[str, Any]) -> list[tuple[str, str]]:
 
     observed = facts.get("observed") or {}
     envelope = facts.get("envelope") or {}
-    slope = facts.get("slope") or {}
     sewer = facts.get("sewer") or {}
     flood = facts.get("flood") or {}
     transit = facts.get("transit") or {}
@@ -5026,13 +5025,10 @@ def _fact_rows(facts: dict[str, Any]) -> list[tuple[str, str]]:
         ("Buildable envelope", sqft(envelope.get("sqft"))),
         ("Envelope after setbacks", sqft(envelope.get("setback_sqft"))),
         ("Envelope after carving", sqft(envelope.get("carved_sqft"))),
-        (
-            "Slope (mean / 85th / max)",
-            " / ".join(
-                f"{float(slope[k]):.0f}%" for k in ("mean_pct", "p85_pct", "max_pct") if slope.get(k) is not None
-            )
-            + (f" ({str(slope['source']).replace('_', ' ')})" if slope.get("source") else ""),
-        ),
+        # No slope row: ``facts.slope`` is quadfit's stored reading (10 m on the
+        # east side, about 4 ft off elsewhere: FOLLOWUPS 501, 510) and carries
+        # nothing that says which lots were read again. The plan's own slope
+        # line, which the colour rests on, is the only one shown.
         # The screen's own sewer reading (flats.geom.sewer), the one the
         # colour rests on; the two rows after it are quadfit's older proxy,
         # which pools only some cities' mains (fg6 leftovers, 2026-12-12).
