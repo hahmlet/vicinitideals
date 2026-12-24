@@ -1456,6 +1456,21 @@ types:
     approved_by: null
     approved_on: null
     raised_from: [TOLERATED]
+  LOT-SHORT-BY-AN-INCH:
+    description: "Have it surveyed: on the county map the lot is an inch or less short of a minimum width, depth or street frontage, or short of its minimum area by no more than an inch along its longest side (FOLLOWUPS 384)"
+    kind: parametric
+    risk: possible
+    severity: 4
+    absorbs: null
+    resolution: per_lot_review
+    scope: per_lot
+    key: [lot, design, check]
+    path: "The lot's survey at acquisition"
+    priority: later
+    status: pending
+    approved_by: null
+    approved_on: null
+    raised_from: [LOT_SHORT_BY_AN_INCH]
   CHECK-OPTIMISTIC:
     description: "A check was computed from a proxy that runs in the lot's favour"
     kind: categorical
@@ -1912,6 +1927,21 @@ types:
     approved_by: null
     approved_on: null
     raised_from: [CLOSER_LOOK_COURT_END]
+  ACCESS-COURT-MOUTH:
+    description: "The parking court is reached straight off a street by a driveway narrower than its aisle, the court is no longer than its row of stalls, and at no place the driveway can meet it, widened as the yard and the code allow, was a car found to get in and out of every stall in four moves (FOLLOWUPS 385)"
+    kind: categorical
+    risk: possible
+    severity: 4
+    absorbs: null
+    resolution: measurement
+    scope: per_lot
+    key: [lot]
+    path: "Have the turn into the stall nearest the street drawn on the site plan; a wider driveway the city agrees to, a deeper aisle or a longer court may answer it"
+    priority: next
+    status: pending
+    approved_by: null
+    approved_on: null
+    raised_from: [CLOSER_LOOK_COURT_MOUTH]
   ACCESS-DRIVE-NO-STREET:
     description: "No drive as wide as the plan's lane runs from the drawn parking court or lane to a street, alley or private road line over the lot, clear of the building: neither the lane run on straight nor any route the lot leaves reaches one (a flag lot's pole narrower than the drive, a lane boxed in a corner by a skewed side line), so the parking as drawn has no way in (drive-to-side-line, 2026-12-06). No longer raised since Steph 2026-12-07 (rulings.yaml 2026-12-07-no-drive-as-placed-red): the miss is the failing check DRIVE_NO_STREET, RED"
     kind: categorical

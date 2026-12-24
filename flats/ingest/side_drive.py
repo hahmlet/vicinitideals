@@ -28,6 +28,12 @@ its end to the street lot line:
   such distance on that street (:func:`flats.geom.driveway_spacing.spot_clear`);
 * never onto a state highway (:mod:`flats.ingest.state_highway`).
 
+Where the drive is narrower than the court's aisle and the court no longer
+than its row, a drive whose mouth a car was found to use every stall from is
+taken before any other (:mod:`flats.ingest.court_mouth`), widening to the
+aisle's width as it meets the court where the car needs it to
+(:func:`mouth_open`).
+
 The drive goes into the drawing (``drive``), so the sight-triangle, grade and
 map readers see it. A lot whose code sends the drive to the quietest street
 and whose streets are not all classed is moved but never GREEN
@@ -54,10 +60,7 @@ from shapely.geometry import LineString, MultiLineString, Point, Polygon, box
 from flats.fit.searches import exact, kept, rings
 from flats.geom.edges import EdgeClass
 from flats.geom.street_class import FRONT_ACCESS
-from flats.score import drive_mouth
-from flats.score.paper import court_across
-from flats.score.screen import _fix
-from flats.score.turns import Shape
+from flats.ingest import court_mouth
 
 Line = tuple[float, float, float, float]
 
@@ -213,46 +216,11 @@ def _aisle_reads(s: Any) -> tuple[float, float]:
     )
 
 
-def mouth_places(s: Any) -> tuple[tuple[float, float], ...] | None:
-    """Where across its aisle the drive of ``s``'s court may stand, in feet
-    from the stalls to the drive's nearer edge, or None where nothing asks.
-
-    Asked of a court drawn no wider than its row and room to turn
-    (:attr:`flats.fit.rectangle.Fit.court_across_ft`): the first stall is at
-    the drive's own mouth, and the turning ledger's end-fed court runs out
-    aisle-wide. A drive narrower than the aisle stands only where the car was
-    found to use every stall (:mod:`flats.score.drive_mouth`; FOLLOWUPS 376),
-    and nowhere (an empty answer) in a court nobody searched."""
-    if s.fit.court_across_ft is None or not side_fed(s):
-        return None
-    facts, width = s.lot.facts, _width(s)
-    across = court_across(s.design, s.rules, facts.alley, corner=facts.corner, fix=_fix(s.fit))
-    shape, fix = across.turn_shape, across.fix
-    if not isinstance(shape, Shape):
-        return ()  # no single row the car was asked about
-    aisle = shape.aisle_ft + fix.aisle_ft
-    if width >= aisle:
-        return None
-    key = (shape.stalls, shape.stall_w_ft + fix.stall_ft, shape.stall_d_ft, aisle, fix.dead_end_ft, width)
-    return tuple((aisle - width - hi, aisle - width - lo) for lo, hi in drive_mouth.places(key))
-
-
 def _aisles(s: Any, depth: float) -> list[tuple[float, float]]:
-    """The depths of the court its drive may leave by, from its edge by the
-    building: the bands :func:`flats.fit.draw.court_end_opening_ft` reads for
-    its aisle, and of a court no wider than its row the part of each
-    :func:`mouth_places` lets a drive stand in."""
+    """The depths of the court its aisle may stand at, from its edge by the
+    building: the bands :func:`flats.fit.draw.court_end_opening_ft` reads."""
     gap, stall = _aisle_reads(s)
     aisle = depth - gap - stall
-    held = mouth_places(s)
-    if held is not None:
-        if not 0.0 < aisle < depth - gap:
-            return []
-        width = _width(s)
-        # The stalls stand behind the aisle, or between it and the building.
-        behind = [(gap + aisle - hi - width, gap + aisle - lo) for lo, hi in held]
-        before = [(gap + stall + lo, gap + stall + hi + width) for lo, hi in held]
-        return [(a, b) for a, b in (*behind, *before) if a >= gap - 1e-6 and b <= depth + 1e-6]
     if 0.0 < aisle < depth - gap:
         return [(gap, gap + aisle), (depth - aisle, depth)]
     return [(min(gap, depth), depth)]
@@ -271,6 +239,16 @@ class Site:
         self.s = s
         if named is not None:
             self.named = named
+
+    def unwidened(self) -> Site | None:
+        """This site with nothing asked of a drive's mouth, as straight as a
+        drive was before the car was asked about there
+        (:mod:`flats.ingest.court_mouth`); None where nothing is asked."""
+        if self.mouth is None:
+            return None
+        plain = Site(self.s, self.named)
+        plain.mouth = None
+        return plain
 
     @functools.cached_property
     def side_fed(self) -> bool:
@@ -303,6 +281,16 @@ class Site:
         return _width(self.s)
 
     @functools.cached_property
+    def mouth(self) -> court_mouth.Needs | None:
+        """What the plan's court asks of its drive's mouth."""
+        return court_mouth.needs(self.s, _aisle_reads(self.s)[0])
+
+    @functools.cached_property
+    def kept_off(self) -> court_mouth.KeptOff:
+        """Where the drive may not widen."""
+        return court_mouth.kept_off(self.s)
+
+    @functools.cached_property
     def spaced(self) -> bool:
         from flats.geom import driveway_spacing
 
@@ -330,7 +318,7 @@ class Site:
         reads = (
             frozenset(self.named), tuple(self.streets), tuple(self.yards_ft), self.width, self.spaced,
             repr(lot.driveway_spacing_at), repr(lot.state_highway_at), exact(lot.lot_geom),
-            tuple(map(exact, self.barred)), _aisle_reads(self.s), mouth_places(self.s),
+            tuple(map(exact, self.barred)), _aisle_reads(self.s), self.mouth, self.kept_off,
         )
         return kept(lot, "drive site", reads, object)
 
@@ -358,7 +346,7 @@ def _first_sound(ways: Sequence[_Way], site: Site, building: Any, width: float, 
         left = left[np.array([state_highway.met(at, m) is None for m in mouths[left]], dtype=bool)]
     if not len(left):
         return None
-    rings = [[(w.end, w.start), *w.mouth, (w.end, w.start + width)] for w in (ways[i] for i in left)]
+    rings = [shapely.linearrings(ways[i].ring(width)) for i in left]
     drives = shapely.get_parts(world(shapely.multipolygons(shapely.polygons(rings))))
     # The court's end stands on the line itself: no drive to draw.
     drives = drives[shapely.is_valid(drives) & (shapely.area(drives) >= 1.0)]
@@ -368,11 +356,13 @@ def _first_sound(ways: Sequence[_Way], site: Site, building: Any, width: float, 
     return drives[0] if len(drives) else None
 
 
-def proved(s: Any, drawn: dict[str, Any] | None, site: Site | None = None) -> dict[str, Any] | None:
+def proved(
+    s: Any, drawn: dict[str, Any] | None, site: Site | None = None, lets: Callable[[Any], bool] | None = None
+) -> dict[str, Any] | None:
     """``drawn`` with its drive, or None where none is proven (module
     docstring). Of the drives found, the shortest. ``site`` is ``s``'s own,
-    from a caller that asks of many spots."""
-    if not drawn or not drawn.get("fits") or drawn.get("tight"):
+    from a caller that asks of many spots; ``lets`` as :func:`_proved`'s."""
+    if not drawn or not drawn.get("fits") or (drawn.get("tight") and lets is None):
         return None
     ring, parked = drawn.get("building"), drawn.get("court")
     lot = s.lot.lot_geom
@@ -383,18 +373,23 @@ def proved(s: Any, drawn: dict[str, Any] | None, site: Site | None = None) -> di
     site = site or Site(s)
     if not site.named or not site.streets:
         return None
-    drive = kept(
+    drive = _proved(s, ring, parked, site, lets) if lets is not None else kept(
         s.lot, "drive proved", (site.key, *rings(drawn, ("building", "court"))), lambda: _proved(s, ring, parked, site)
     )
     return None if drive is None else {**drawn, KEY: [[x, y] for x, y in drive]}
 
 
-def _proved(s: Any, ring: Any, parked: Any, site: Site) -> tuple[tuple[float, float], ...] | None:
+def _proved(
+    s: Any, ring: Any, parked: Any, site: Site, lets: Callable[[Any], bool] | None = None
+) -> tuple[tuple[float, float], ...] | None:
     """The drive of the building ``ring`` and the court ``parked``
-    (:func:`proved`), or None."""
+    (:func:`proved`), or None. With ``lets``, only one a car was found to use
+    every stall from, and that ``lets`` lets be drawn: the plan's drive as it
+    is kept, its court moved nowhere."""
     building, court = Polygon(ring), Polygon(parked)
     named, streets = site.named, site.streets
-    for line, yard_ft in zip(site.lines, site.yards_ft):
+    # Asked of a court being moved: one kept where it stands was read there.
+    for line, yard_ft in zip(site.lines, site.yards_ft) if lets is None else ():
         if court.distance(line) + TOL_FT < yard_ft:
             return None
     width = site.width
@@ -414,6 +409,18 @@ def _proved(s: Any, ring: Any, parked: Any, site: Site) -> tuple[tuple[float, fl
     # Every way out the lines of travel find, then the shortest that is sound:
     # of two as long, the one found first.
     ways: list[_Way] = []
+    if (asked := _mouth_ways(site, cb, near, up, width, named, frame)) is not None:
+        for way in asked:
+            if way.flare is not None and not site.kept_off.clear(world(way.widening(width)), court):
+                continue
+            best = _first_sound([way], site, building, width, world)
+            if best is None or best.distance(site.every_line) > LINE_FT:
+                continue
+            found = tuple((round(x, 1), round(y, 1)) for x, y in best.exterior.coords)
+            if lets is None or lets([list(at) for at in found]):
+                return found
+    if lets is not None:
+        return None
     for t0, t1 in _aisles(s, cb[3] - cb[1]):
         lo, hi = sorted((near + t0, near + t1) if up else (near - t0, near - t1))
         if hi - lo + 1e-6 < width:
@@ -437,12 +444,117 @@ def _proved(s: Any, ring: Any, parked: Any, site: Site) -> tuple[tuple[float, fl
     return tuple((round(x, 1), round(y, 1)) for x, y in best.exterior.coords)
 
 
-def opened(s: Any, lets: Callable[[Any], bool]) -> list[list[float]] | None:
+def _mouth_ways(
+    site: Site, court: Sequence[float], near: float, up: bool, width: float, named: set[Line], frame: _Turned
+) -> list[_Way] | None:
+    """The ways out off either end of a court of these bounds whose mouth
+    every stall was found usable from, widened where the car needs it, the
+    least widened first and then the shortest; None where any place along the
+    aisle serves (:meth:`flats.ingest.court_mouth.Needs.openings`)."""
+    x0, y0, x1, y1 = court
+    asked = None if site.mouth is None else site.mouth.openings(x1 - x0, y1 - y0, width)
+    if asked is None:
+        return None
+    ways = []
+    for at in asked:
+        lo, hi, start = (near + t if up else near - t for t in (at.lo, at.hi, at.start))
+        start = min(start, start + width if up else start - width)
+        for end, way in ((x1, 1.0), (x0, -1.0)):
+            got = _run(end, way, start, width, named, frame)
+            if got is None:
+                continue
+            shortest = min(way * (x - end) for x, _ in got.mouth)
+            if shortest < at.flare_ft or not site.mouth.paves(at, width, shortest, got.street):
+                continue
+            if at.flare_ft:
+                got = dataclasses.replace(got, flare=(end + way * at.flare_ft, min(lo, hi), max(lo, hi)))
+            ways.append((at.flare_ft, got.length, len(ways), got))
+    return [way for *_, way in sorted(ways, key=lambda w: w[:3])]
+
+
+def mouth_open(s: Any, drawn: dict[str, Any] | None, drive: Any = None) -> bool:
+    """Whether a car was found to use every stall of the court ``drawn`` by
+    the drive drawn to it (``drive``, else the drawing's own): the drive, with
+    the court, covers one of the ways :func:`_mouth_ways` asks for as far as
+    it runs. True where the plan's court is not fed at its end or any place
+    along its aisle serves; False where one is asked for and no drive is
+    drawn, but for a court that runs on past its row as far as the ledger's
+    own (:meth:`flats.ingest.court_mouth.Needs.runs_on`). A plan with a lane is asked only of a ``drive`` given: its lane is
+    the turning ledger's own (:mod:`flats.score.turns`)."""
+    ring, parked = (drawn or {}).get("building"), (drawn or {}).get("court")
+    if not (drawn and drawn.get("fits") and ring and parked) or min(len(ring), len(parked)) < 4:
+        return True
+    drive = drive or (None if drawn.get("lane") else drawn.get(KEY))
+    if not drive and (drawn.get("lane") or not side_fed(s)):
+        return True
+    site = Site(s)
+    if site.mouth is None:
+        return True
+    turn, c, b = _frame(Polygon(parked), Polygon(ring))
+    x0, y0, x1, y1 = c.bounds
+    asked = site.mouth.openings(x1 - x0, y1 - y0, site.width)
+    if asked is None:
+        return True
+    if not drive or len(drive) < 4:
+        return site.mouth.runs_on(x1 - x0)
+    out = affinity.rotate(Polygon(drive), turn, origin=(0.0, 0.0)).buffer(0)
+    paved = shapely.union_all([out, box(x0, y0, x1, y1)]).buffer(TOL_FT)
+    up = y0 + y1 >= b.bounds[1] + b.bounds[3]
+    near = y0 if up else y1
+    for at in asked:
+        lo, hi, start = (near + t if up else near - t for t in (at.lo, at.hi, at.start))
+        start = min(start, start + site.width if up else start - site.width)
+        for end, way in ((x1, 1.0), (x0, -1.0)):
+            far = [
+                max((way * (x - end) for x in (g.bounds[0], g.bounds[2])), default=0.0)
+                for y in (start + TOL_FT, start + site.width - TOL_FT)
+                for g in [out.intersection(LineString([(end, y), (end + way * REACH_FT, y)]))]
+                if not g.is_empty
+            ]
+            run = min(far) if len(far) == 2 else 0.0
+            if run <= 0.0 or run + TOL_FT < at.flare_ft:
+                continue
+            tips = [(end + way * run, start), (end + way * run, start + site.width)]
+            flare = (end + way * min(at.flare_ft, run), min(lo, hi), max(lo, hi)) if at.flare_ft else None
+            asks = _Way(run, end, start, tips, (), flare)
+            if Polygon(asks.ring(site.width)).buffer(0).difference(paved).area > GRAZE_SQFT:
+                continue
+            if flare is None or site.kept_off.clear(
+                affinity.rotate(asks.widening(site.width), -turn, origin=(0.0, 0.0)), Polygon(parked)
+            ):
+                return True
+    return False
+
+
+def mouth_asked(s: Any) -> bool:
+    """Whether the place a drive meets ``s``'s court is asked about at all
+    (:meth:`flats.ingest.court_mouth.Needs.openings`)."""
+    ring, parked = (s.drawing or {}).get("building"), (s.drawing or {}).get("court")
+    if not (ring and parked) or min(len(ring), len(parked)) < 4 or (site := Site(s)).mouth is None:
+        return False
+    x0, y0, x1, y1 = _frame(Polygon(parked), Polygon(ring))[1].bounds
+    return site.mouth.openings(x1 - x0, y1 - y0, site.width) is not None
+
+
+def mouth_drawn(s: Any, lets: Callable[[dict[str, Any]], bool]) -> Any | None:
+    """``s`` with a drive drawn that a car was found to use every stall from
+    (:func:`mouth_open`), proven as any other is (:func:`proved`), the first
+    whose drawing ``lets`` lets stand; None where none is."""
+    plan = {k: v for k, v in (s.drawing or {}).items() if k != KEY}
+    got = proved(s, plan, lets=lambda ring: lets({**plan, KEY: ring}))
+    return dataclasses.replace(s, drawing=got) if got is not None and mouth_open(s, got) else None
+
+
+def opened(
+    s: Any, lets: Callable[[Any], bool], keeps: Callable[[dict[str, Any]], bool] | None = None
+) -> list[list[float]] | None:
     """The drive of a plan whose drawn lane reaches no street and whose
     court opens straight on one, proven as a moved side-street court's is
     (:func:`proved`, the lane left out of it), or None (FOLLOWUPS 355). It may
     cross the front, which the screen sent the lane to, and any street
-    ``lets`` lets it use (:func:`flats.ingest.drive_elsewhere.street_lets`)."""
+    ``lets`` lets it use (:func:`flats.ingest.drive_elsewhere.street_lets`).
+    With ``keeps``, only one a car can use every stall from whose drawing it
+    keeps, as :func:`mouth_drawn`'s."""
     if s.lot.edges is None:
         return None
     front = {(e.x1, e.y1, e.x2, e.y2) for e in s.lot.edges.edges if e.cls is EdgeClass.front}
@@ -450,7 +562,8 @@ def opened(s: Any, lets: Callable[[Any], bool]) -> list[list[float]] | None:
         line for street in _streets(s) for line in street
         if line in front or lets(LineString((line[:2], line[2:])))
     }
-    got = proved(s, {k: v for k, v in (s.drawing or {}).items() if k != "lane"}, Site(s, named))
+    plan = {k: v for k, v in (s.drawing or {}).items() if k != "lane"}
+    got = proved(s, plan, Site(s, named), None if keeps is None else lambda ring: keeps({**plan, KEY: ring}))
     return None if got is None else got[KEY]
 
 
@@ -572,13 +685,32 @@ def _leaves(walls: Sequence[Line], end: float, way: float, y: float) -> float:
 
 @dataclasses.dataclass(frozen=True, slots=True)
 class _Way:
-    """A way out off the court's end at ``x = end``, in the court's frame."""
+    """A way out off the court's end at ``x = end``, in the court's frame;
+    ``flare``, where it widens to meet the court: the ``x`` it starts to, and
+    the aisle's two edges."""
 
     length: float
     end: float
     start: float
     mouth: list[tuple[float, float]]
     street: tuple[Line, ...]
+    flare: tuple[float, float, float] | None = None
+
+    def ring(self, width: float) -> list[tuple[float, float]]:
+        """The drive's outline, from the court's end round to it again."""
+        near, far = (self.end, self.start), (self.end, self.start + width)
+        if self.flare is None:
+            return [near, *self.mouth, far]
+        x, lo, hi = self.flare
+        return [(self.end, lo), (x, near[1]), *self.mouth, (x, far[1]), (self.end, hi)]
+
+    def widening(self, width: float) -> Any:
+        """The paving :attr:`flare` adds, on either side of the drive."""
+        assert self.flare is not None
+        x, lo, hi = self.flare
+        y0, y1 = self.start, self.start + width
+        sides = ([(self.end, lo), (x, y0), (self.end, y0)], [(self.end, hi), (x, y1), (self.end, y1)])
+        return shapely.union_all([Polygon(p) for p in sides if abs(p[0][1] - p[2][1]) > 1e-9])
 
 
 def _run(
@@ -683,4 +815,4 @@ def settled(s: Any) -> Any:
     return q.court_end_held(held, "the court was stood clear of the building's checks and no drive is proven to it there")
 
 
-__all__ = ["KEY", "Site", "centreline", "lane_proved", "marked", "moves", "named_lines", "proved", "rank_unread", "settled", "side_fed", "with_way_in"]
+__all__ = ["KEY", "Site", "centreline", "lane_proved", "marked", "mouth_asked", "mouth_drawn", "mouth_open", "moves", "named_lines", "proved", "rank_unread", "settled", "side_fed", "with_way_in"]

@@ -37,7 +37,9 @@ searched here though one be the only hold: nothing else moves a plan off them.
 So is a court's end off what feeds it: its own search
 (:func:`flats.ingest.door_spot.court_end_placed`) stands the same court
 elsewhere along the side street, and never tries another street or the
-building turned round (FOLLOWUPS 363).
+building turned round (FOLLOWUPS 363). And so is a court no drive as drawn lets
+a car use (:mod:`flats.ingest.court_mouth`): another court, or a yard the drive
+has room to widen in, may.
 
 So is a lot held on one of :data:`ONE_HELD` alone, after that hold's own
 search has had it (FOLLOWUPS 357). Those searches keep the way round the
@@ -46,6 +48,9 @@ this one tries the others (:func:`ways`), and passes over a spot that trades
 the hold for another. On a block end with a street on three sides, the court
 stood behind the building from each of them opens onto an end street only with
 the building along the street between, a plan no search for one hold drew.
+The drive's own holds are among them (FOLLOWUPS 385): its clear-vision area, a
+lot line and a plan that shows no way in are read again of the drive a car can
+use the court from, after the search for each has run.
 
 Not searched (:func:`may_clear`): a lot held on any other reading alone, or on
 anything a spot does not answer; and a lot whose court is held where nothing
@@ -72,12 +77,15 @@ from flats.score.screen import _fix
 KEY = "all_holds"
 #: The hold of a court whose end misses the street or alley feeding it.
 COURT_END = "ACCESS-COURT-END"
+#: The hold of a court no drive drawn lets a car use every stall of.
+COURT_MOUTH = "ACCESS-COURT-MOUTH"
 #: The flags of the holds a building's spot decides: each is read on the
 #: drawing, and another spot may answer it.
 SPOT_FLAGS = drive_elsewhere.DRIVE_HELD | passing_plan.SPOT_HELD | {
     court_spot.COURT_FLAG,
     "ENTRANCE-DRAWN",
     COURT_END,
+    COURT_MOUTH,
     "MEASURE-FRONT-MAX-STREET",
     "MEASURE-DRIVE-SETBACK-STREET",
     "MEASURE-BUILDING-FRONTAGE",
@@ -97,7 +105,7 @@ SPOT_FLAGS = drive_elsewhere.DRIVE_HELD | passing_plan.SPOT_HELD | {
 #: Those of them no other search answers, or not every way (module docstring):
 #: one is searched here alone.
 UNSEARCHED = frozenset(
-    {COURT_END, lot_line_buffer.FLAG, others_way.HOLD, plan_clearances.ALLEY_FLAG, plan_clearances.WALKWAY_FLAG}
+    {COURT_END, COURT_MOUTH, lot_line_buffer.FLAG, others_way.HOLD, plan_clearances.ALLEY_FLAG, plan_clearances.WALKWAY_FLAG}
 )
 #: Those searched here though the only hold: the above, and those whose own
 #: search leaves the building's way round, the street named the front and the
@@ -107,6 +115,9 @@ ONE_HELD = SPOT_FLAGS | {
     "ENTRANCE-DRAWN",
     "MEASURE-DRIVE-SETBACK-STREET",
     fc.STAIR_MOVED_FLAG,
+    "SIGHT-DRIVEWAY",
+    "ACCESS-DRIVEWAY-LOT-LINE",
+    drive_elsewhere.UNDRAWN_FLAG,
 }
 #: The checks of the lot and the fit themselves, which no spot answers.
 NO_SPOT = ("fit_ft", "min_")
@@ -300,10 +311,7 @@ def narrow_court(s: Any) -> Any | None:
         return None
     if not 0.0 < court.width_ft <= fit.across_ft - NARROWER_FT:
         return None
-    slim = dataclasses.replace(s, fit=dataclasses.replace(fit, court_across_ft=court.width_ft))
-    if side_drive.mouth_places(slim) == ():
-        return None  # no place a drive as wide as the code's lets a car reach the first stall
-    return slim
+    return dataclasses.replace(s, fit=dataclasses.replace(fit, court_across_ft=court.width_ft))
 
 
 def spot_checked(
