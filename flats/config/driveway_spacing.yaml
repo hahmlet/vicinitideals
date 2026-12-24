@@ -220,7 +220,7 @@ jurisdictions:
     # 501-8.5 B, Roadway Access (#L897-L902), which 501-8.5 itself points at
     # townhouses through 430-84.4 B(5) (#L876-L878) and which the quadplex
     # sentence prints (430-84.middle-housing.txt#L235-L237). Read as 501-8.5 B.
-    # Nothing below encodes the townhouse sentence; this is the citation only.
+    # Nothing below encodes the townhouse spacing; this is the citation only.
     # Not held, checked 2026-12-10 (cards-live-wash, card-readings work
     # order 7): 501-8.5 B(2)'s Neighborhood Route gate, "Uses with less than
     # 70 feet of frontage shall not be permitted a permanent single or
@@ -238,6 +238,19 @@ jurisdictions:
       quote_also: or/washington/_unincorporated/cdc.430-84.middle-housing.txt#L229-L237
       when: every_frontage_busy
       busy: [collector, arterial, principal_arterial]
+    # The townhouse form alone, on a site fronting busy streets alone (430-84.4
+    # B(5)(b), FOLLOWUPS 507): no parking in a townhouse's front yard and no
+    # driveway between its front facade and the front lot line. The fourplex's
+    # section, 430-84.3, has no such line. `zones`: 430-84's own list
+    # (cdc.430-84.middle-housing.txt#L3-L10, L266-L267). A private road is no
+    # local street here (flats/geom/busy_fronts.py; rulings.yaml
+    # 2026-12-24-washco-townhouse-front-busy-streets).
+    townhouse_front:
+      zones: [R-5, R-6, R-9, R-15, R-24, R-25+, R-6 NB, R-9 NB, R-15 NB, 'TO:R9-12', 'TO:R12-18', 'TO:R18-24']
+      busy: [collector, arterial, principal_arterial]
+      cite: CDC 430-84.4 B(5)(b), Townhouses on a site with frontage(s) only on collector and/or arterial road(s), no off-street parking in the front yard and no driveway between the front facade and front lot line
+      quote: or/washington/_unincorporated/cdc.430-84.middle-housing.txt#L387-L388,L396-L397
+      drive_quote: or/washington/_unincorporated/cdc.430-84.middle-housing.txt#L387-L388,L393-L395
     frontage:
       collector:
         figure_ft: 100
