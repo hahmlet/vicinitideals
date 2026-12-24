@@ -92,8 +92,9 @@ tiers:
     # 2026-10-09), so a public lot with a building stays screened here too,
     # and so does one the roll shows taxed (leased out, or sold since the
     # list was drawn). A value the roll does not carry counts as neither
-    # taxed nor built: the lot is red. Churches, charities, private schools
-    # and colleges are on no pattern: they STAY CHECKED (FOLLOWUPS 47).
+    # taxed nor built: the lot is red. Churches and charities are on no
+    # pattern: they STAY CHECKED (FOLLOWUPS 47). Private schools, colleges and
+    # hospitals are read by owner in owner_records.yaml (FOLLOWUPS 506).
     #
     # The list: scripts/flats_public_owners.py redraws it (run it at each
     # county refresh). Source: PortlandMaps "Regional Taxlots",

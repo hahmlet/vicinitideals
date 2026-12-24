@@ -118,7 +118,7 @@ def test_the_codes_measure_the_line_along_the_street() -> None:
         return " ".join(store.quote(quote).replace("\xad", "").split())
 
     assert "shortest of the lot lines that abut a street" in text(
-        "or/multnomah/portland/33.910/33.910.030.txt#L541-L543"
+        "or/multnomah/portland/33.910/33.910.030.txt#L535-L537"
     )
     assert "that portion of a parcel of property which abuts" in text(
         "or/clackamas/oregon-city/17.zoning.txt#L1715-L1718"

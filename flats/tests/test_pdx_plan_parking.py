@@ -160,7 +160,7 @@ def test_the_max_lines_file_holds_the_citys_light_rail_and_reaches_both_district
     data = json.loads((AREAS_ROOT / pp.MAX_LINES).read_text(encoding="utf-8"))
     assert data["source"]["count"] == len(data["features"]) == 84
     assert all("MAX" in f["properties"]["TYPE"] for f in data["features"])
-    assert "33.910.030.txt#L458-L459" in data["source"]["note"]
+    assert "33.910.030.txt#L459-L460" in data["source"]["note"]
     rail = pp.max_lines()
     got = pp.outlines()
     assert set(got) == {pp.GATEWAY, pp.EAST_CORRIDOR}

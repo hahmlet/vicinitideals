@@ -1172,10 +1172,17 @@ jurisdictions:
 
   or/washington/sherwood:
     map: street_class_sherwood
+    # The classes below also rank a corner lot's streets (flats/geom/corner_rank.py, FOLLOWUPS 359, 393).
+    corner_rank:
+      cite: "Sherwood SZCDC 16.14.030 A.5.a, lots or parcels must access the street with the lowest classification"
+      quote: or/washington/sherwood/ord.2022-004.16.14.030.txt#L12-L16
     private_class: {class: local, ruling: 2026-12-13-private-road-frontage-read-local}
-    # kai_func_class verbatim (the TSP update's webmap); a street the map
-    # does not draw ranks local only where Metro and OpenStreetMap both call
-    # it residential (the map's `unlisted`).
+    # tsp_class verbatim: Figure 17 of the adopted TSP (Ord. 2014-012,
+    # tsp.functional-class.txt#L1-L6), traced onto Metro's centrelines
+    # (flats/config/areas/or/washington/sherwood/street-class.geojson,
+    # FOLLOWUPS 393), the county TSP's class where that is busier. Undrawn is
+    # unread. A street the figure does not draw ranks local only where Metro
+    # and OpenStreetMap both call it residential (the map's `unlisted`).
     #
     # SZCDC 16.106.040.M.2: a local-street access not within 10 ft of
     # Point "B" (25 ft of Point "A" where no radius exists), and beyond the

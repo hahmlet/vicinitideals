@@ -51,6 +51,7 @@ import math
 from dataclasses import dataclass, replace
 from typing import Any, Sequence
 
+import shapely
 from shapely.geometry import LineString, Point, Polygon
 from shapely.geometry.base import BaseGeometry
 from shapely.ops import unary_union
@@ -480,7 +481,9 @@ def _mouth_on(chains: Sequence[Sequence[Edge]], lane: BaseGeometry, lot: BaseGeo
     # The lane's points on its street, which may meet it across the join of two
     # of the short pieces a curve is drawn in: the mouth is read on the piece
     # at its middle, the whole of it (FOLLOWUPS 355).
-    ring = list(lane.exterior.coords) if hasattr(lane, "exterior") else list(lane.coords)
+    # A drive drawn in more than one piece (cut by ground that is not the
+    # lot's) is read whole: its points at the street are what count below.
+    ring = [(x, y) for x, y in shapely.get_coordinates(getattr(lane, "exterior", lane)).tolist()]
     near = [(x, y) for x, y in ring if min(seg.distance(Point(x, y)) for _, seg in street) <= 3.0]
     if len(near) < 2:
         near = ring

@@ -28,7 +28,7 @@
 
 sections:
   - name: Portland 33.110.230
-    faces: "or/multnomah/portland/33.110/33.110.230.txt#L8-L17,L20-L34"
+    faces: "or/multnomah/portland/33.110/33.110.230.txt#L8-L19,L20-L34"
     angle: "or/multnomah/portland/33.110/33.110.230.txt#L22"
     choice: "or/multnomah/portland/33.110/33.110.230.txt#L10-L11"
     says: "On all other sites with more than one street frontage, the applicant may choose on which frontage to meet the standards"
@@ -38,14 +38,14 @@ sections:
     choice: "or/multnomah/portland/33.130/33.130.250.txt#L13-L14,L17"
     says: "one street lot line, the applicant may choose on which frontage to meet the standards."
   - name: Portland 33.140.265.D
-    faces: "or/multnomah/portland/33.140/33.140.265.txt#L17-L37"
+    faces: "or/multnomah/portland/33.140/33.140.265.txt#L19-L37"
     angle: "or/multnomah/portland/33.140/33.140.265.txt#L29"
     choice: "or/multnomah/portland/33.140/33.140.265.txt#L22-L23"
     says: "On all other sites with more than one street frontage, the applicant may choose on which frontage to meet the standards."
   - name: Portland 33.110.230 as Multnomah County applies it
-    faces: "or/multnomah/_unincorporated/33.110.txt#L768-L769,L781-L812"
-    angle: "or/multnomah/_unincorporated/33.110.txt#L790"
-    choice: "or/multnomah/_unincorporated/33.110.txt#L772-L774"
+    faces: "or/multnomah/_unincorporated/33.110.txt#L765-L766,L778-L809"
+    angle: "or/multnomah/_unincorporated/33.110.txt#L787"
+    choice: "or/multnomah/_unincorporated/33.110.txt#L769-L771"
     says: "frontage, the applicant may choose on which frontage to meet the standards;"
   - name: Washington County CDC 430-84
     faces: "or/washington/_unincorporated/cdc.430-84.middle-housing.txt#L156-L171"
