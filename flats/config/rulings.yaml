@@ -12659,6 +12659,29 @@
     - flats/ingest/quadfit.py
     - flats/ingest/drive_angles.py
     - flats/ingest/turned.py
+- id: 2026-12-24-ground-inside-the-maps-error
+  kind: ruling
+  date: 2026-12-24
+  scope: {}
+  question: >-
+    A plan clears the climb limit or the steep-ground limit by less than the
+    ground map can be wrong by (14.9 percent against 15). What colour is it?
+  ruling: >-
+    COORDINATOR CALL 2026-12-24, not a Steph ruling; Steph may overrule. It
+    stays GREEN with a "confirm by survey" note giving the numbers read. A note
+    only: no colour moves. A miss by as little is still YELLOW
+    (2026-12-24-street-to-parking-climb).
+  effect: >-
+    Note GROUND-CLOSE, reason GROUND_CLOSE_NOTED, where the plan would be held
+    with the ground 0.33 ft worse (ground_error_ft in flats/config/climb.yaml, a
+    working value): on a climb, that much more rise; on steep ground, read over
+    5 m, 13 percent for 15 and a bank 0.33 ft lower. FOLLOWUPS 518.
+  source: coordinator call 2026-12-24 (lane bent-steep-518, FOLLOWUPS 518)
+  encoded_in:
+    - flats/config/climb.yaml
+    - flats/ingest/climb.py
+    - flats/ingest/ground_close.py
+    - flats/ingest/quadfit.py
 - id: 2026-12-24-street-to-parking-climb
   kind: ruling
   date: 2026-12-24

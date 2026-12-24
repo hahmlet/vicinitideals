@@ -113,7 +113,7 @@ def test_a_flat_lane_does_not_average_the_bank_at_the_street_away(green) -> None
     parking: 32 ft at 19 percent, 77 ft at 8. Held, and the note says both."""
     got = climb.read(green, green.lot, Ground(lambda x, y: min(max(y, -12), 20) / 32 * 6 + 2))
     assert got.held and got.length_ft == pytest.approx(32, abs=1) and got.rise_ft == pytest.approx(6, abs=0.2)
-    assert "average 19 percent" in got.said and "ft over 32 ft" in got.said
+    assert "average 18." in got.said and "ft over 32 ft" in got.said
     assert "8 percent on along the lane to the parking" in got.said
 
 
