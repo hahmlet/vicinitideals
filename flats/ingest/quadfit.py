@@ -10069,9 +10069,11 @@ def _drive_neighbours(s: Screened, place: driveway_lot_line.Place) -> LotEdges:
     """``s``'s lot lines as ``place`` keeps a drive off them: a corner lot's
     rear line, where it meets a street, read with the side lines
     (:func:`flats.geom.driveway_lot_line.beside_the_drive`, FOLLOWUPS 387)."""
-    edges = getattr(s, "street_edges", None) or s.lot.edges
+    # Read as the plan names the lines and as the code does (a through lot's far street).
     streets = tuple(
-        (e.x1, e.y1, e.x2, e.y2) for e in edges.edges if e.cls in (EdgeClass.front, EdgeClass.street_side) and not e.alley
+        (e.x1, e.y1, e.x2, e.y2)
+        for edges in (s.lot.edges, getattr(s, "street_edges", None)) if edges is not None
+        for e in edges.edges if e.cls in (EdgeClass.front, EdgeClass.street_side) and not e.alley
     )
     return driveway_lot_line.beside_the_drive(s.lot.edges, place, (*streets, *s.lot.access))
 

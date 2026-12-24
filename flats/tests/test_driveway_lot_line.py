@@ -744,7 +744,7 @@ def _side_fed(corpus, policies, off_rear: float, layer: str, zone: str, edges: L
         "fits": True, "building": ring(10, 10, 90, 35), "court": ring(20, y - 45, 70, y), "lane": None,
         side_drive.KEY: ring(70, y - 12, 100, y),
     }
-    return dataclasses.replace(s, drawing=drawing)
+    return dataclasses.replace(s, drawing=drawing, street_edges=None)
 
 
 @pytest.mark.parametrize(
