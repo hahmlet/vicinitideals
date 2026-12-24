@@ -55,6 +55,12 @@ stands, and the answer taken is GREEN with it read or is not taken. Portland
 door wall square to the street, and with a neighbour's zone unread beside that
 no other plan was asked for (FOLLOWUPS 374).
 
+So is a lot held on the maximum front setback alone, asked or missed inside
+the fit's tolerance (:func:`spot_asks`), after its own search
+(:func:`flats.ingest.quadfit.front_max_placed`) has had it: that one keeps the
+building's way round. Portland 1N2E18CB-04900, a corner, stands 21.1 ft off
+one street with a maximum of 20, and within it on both turned three degrees.
+
 Not searched (:func:`may_clear`): a lot held on any other reading alone, or on
 anything a spot does not answer; and a lot whose court is held where nothing
 read if it runs street to street (:func:`flats.ingest.court_spot.
@@ -72,19 +78,22 @@ from flats.geom import lot_line_buffer, others_way, plan_clearances
 from flats.geom.edges import EdgeClass
 from flats.ingest import court_spot, door_spot, drive_elsewhere, passing_plan, turned
 from flats.ingest import foundation_cap as fc
+from flats.score import flags as flag_plan
 from flats.score.flags import Colour
 
 #: The row facts' key.
 KEY = "all_holds"
 #: The hold of a court whose end misses the street or alley feeding it.
 COURT_END = "ACCESS-COURT-END"
+#: The hold of a building one reading of the maximum front setback puts past it.
+FRONT_MAX_ASK = "MEASURE-FRONT-MAX-STREET"
 #: The flags of the holds a building's spot decides: each is read on the
 #: drawing, and another spot may answer it.
 SPOT_FLAGS = drive_elsewhere.DRIVE_HELD | passing_plan.SPOT_HELD | {
     court_spot.COURT_FLAG,
     "ENTRANCE-DRAWN",
     COURT_END,
-    "MEASURE-FRONT-MAX-STREET",
+    FRONT_MAX_ASK,
     "MEASURE-DRIVE-SETBACK-STREET",
     "MEASURE-BUILDING-FRONTAGE",
     "MEASURE-PDX-PLAN-PARKING",
@@ -112,6 +121,7 @@ ONE_HELD = UNSEARCHED | {
     court_spot.COURT_FLAG,
     "ENTRANCE-DRAWN",
     "MEASURE-DRIVE-SETBACK-STREET",
+    FRONT_MAX_ASK,
     fc.STAIR_MOVED_FLAG,
 }
 #: The checks of the lot and the fit themselves, which no spot answers.
@@ -143,17 +153,30 @@ def site_asks(x: Any) -> frozenset[str]:
     return frozenset(f.code for f in x.flags if f.code.startswith("FACT-") and f.source in ("unobserved", "assumed"))
 
 
+def spot_asks(x: Any) -> frozenset[str]:
+    """The codes that hold ``x`` YELLOW, less the site facts nobody observed
+    (:func:`site_asks`). A maximum front setback missed inside the fit's
+    tolerance is read as the question of it (:data:`FRONT_MAX_ASK`): the
+    building's place answers both (FOLLOWUPS 374). A tolerance on any other
+    check keeps its own code."""
+    on = drive_elsewhere._colouring(x) - site_asks(x)
+    close = [f for f in x.flags if f.code == "MEASURE-TOLERANCE"]
+    if close and all(f.key.endswith(flag_plan.SEP + "front_setback_max_ft") for f in close):
+        on = on - {"MEASURE-TOLERANCE"} | {FRONT_MAX_ASK}
+    return on
+
+
 def may_clear(s: Any, lot: Any, by: drive_elsewhere.DriveTry) -> bool:
     """Whether ``s``, a lot's finished answer, is YELLOW on two or more
     readings of its spot, or on one of :data:`ONE_HELD`, and on nothing else
-    but a site fact unread (:func:`site_asks`; module docstring); where its drive is one, on a lot with room for one
+    but a site fact unread (:func:`spot_asks`; module docstring); where its drive is one, on a lot with room for one
     that stands (:func:`flats.ingest.drive_elsewhere.worth_trying`: a spacing
     nothing read is no spot's to clear)."""
     if not (s.drawing or {}).get("fits") or s.signed.colour is not Colour.yellow:
         return False
     if any(fc._red(x) or x.binds for x in (s.screening, s.signed)):
         return False
-    on = drive_elsewhere._colouring(s.signed) - site_asks(s.signed)
+    on = spot_asks(s.signed)
     if not on or not on <= SPOT_FLAGS or (len(on) < 2 and not on <= ONE_HELD):
         return False
     if others_way.HOLD in on and lot.others_way.hold:

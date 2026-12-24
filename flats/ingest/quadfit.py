@@ -17138,7 +17138,8 @@ def _front_max_asks_alone(s: Screened) -> bool:
     """Whether the maximum front setback, asked or missed inside the fit's
     tolerance and not failed, is all that holds ``s`` out of GREEN."""
     reg, at = flag_plan.registry(), flag_plan.colour_rules().yellow_at_severity
-    holds = [f for r in (s.screening, s.signed) for f in r.flags if flag_plan.severity_of(f, reg) >= at]
+    # The answer as signed: the other also holds every zone nobody has signed.
+    holds = [f for f in s.signed.flags if flag_plan.severity_of(f, reg) >= at]
     return (
         bool(holds)
         and not any(r.binds or r.colour is flag_plan.Colour.red for r in (s.screening, s.signed))
