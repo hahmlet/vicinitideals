@@ -116,7 +116,7 @@ def test_a_court_squarely_behind_on_an_angled_street_is_held_not_failed() -> Non
         assert pp.barred(pp.EAST_CORRIDOR, building, [("court", beside)], lines, **NO_WAY)
     assert pp.barred(pp.GATEWAY, building, [("court", behind)], street, **NO_WAY)
     # A street running on past the line of the rear wall is not parted from it.
-    assert not pp.parted(building, behind, ((0.0, 0.0, 400.0, 0.0),))
+    assert not pp.parted(building, behind, ((-400.0, 0.0, 80.0, 0.0),))
 
 
 # --- the plans --------------------------------------------------------------
