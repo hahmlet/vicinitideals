@@ -12020,6 +12020,7 @@ def _end_read(s: Screened, lot: QuadfitLot, roads: Any, *, policy: SlackPolicy, 
     s = plan_on_carve_checked(plan_on_lot_checked(s, lot), lot)
     plan = s
     s = others_way.checked(s, lot.others_way, lambda: _front_drives(plan, lot, plan.drawing or {}))
+    s = busy_fronts.checked(s, shown_drawing(s.drawing))
     s = plan_parking_checked(s, lot)
     s = lot_line_buffer.checked(s, lot)
     s = plan_clearances.entrance_walkway_checked(plan_clearances.alley_centreline_checked(s, lot), lot)
@@ -14580,6 +14581,9 @@ def _screen_lot_once(
         won = others_way.checked(
             won, lot.others_way, lambda: _front_drives(won, lot, won.drawing or {})
         )
+        # A drive before the front doors of townhouses on busy streets alone
+        # (Washington County 430-84.4 B(5)(b), FOLLOWUPS 507).
+        won = busy_fronts.checked(won, shown_drawing(won.drawing))
         # The corner a curb return dedicates (Milwaukie 19.708.1.D.3).
         won = corner_radius_checked(won, lot)
         won = springwater_checked(won, lot)
