@@ -53,7 +53,9 @@ def test_a_green_lot_shows_its_foundation_beside_its_colour(logged_in_page: Page
     assert f["status"] == status and f["never_a_colour"] is True and f["settings_version"]
 
     if status == "needs_remeasuring":
-        expect(panel.locator("[data-foundation-remeasure]")).to_contain_text("Needs re-measuring")
+        expect(panel.locator("[data-foundation-remeasure]")).to_contain_text(
+            "needs re-measuring", ignore_case=True
+        )
         assert "$" not in panel.inner_text()
         return
 

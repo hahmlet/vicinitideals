@@ -146,6 +146,11 @@ def test_the_carver_tracing_and_layer_agree_but_for_two_pieces() -> None:
     assert 100 * acre < pv.area < 108 * acre
 
 
+#: Townhouses on split lots are printed as allowed here, but no size is, so no
+#: lot in them is ever measured or GREEN (test_happy_valley_attached.py).
+MASTER_PLANNED = {"MURM", "MURX", "PMU"}
+
+
 def test_every_opening_zone_is_asked_and_no_standard_leans_on_it(corpus) -> None:
     """Steph 2026-11-30: the fact only carries a flag below the yellow line,
     so it qualifies no standard; the screen applies it (AREA_FLAGS)."""
@@ -163,7 +168,9 @@ def test_every_opening_zone_is_asked_and_no_standard_leans_on_it(corpus) -> None
             continue
         assert q.qualified_by != HOLD, name
         assert HOLD not in q.levers, name
-        if name not in OPENING:
+        if name in MASTER_PLANNED:
+            assert q.value is False, name
+        elif name not in OPENING:
             assert q.value is False and not q.variants, name
 
 
