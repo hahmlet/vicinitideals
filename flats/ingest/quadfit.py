@@ -4848,8 +4848,8 @@ def _run_faced(
     """Whether the door ``wall`` of a building centred on ``centre`` faces
     the bent frontage ``run`` (:func:`_run_points`): the stretch of it
     straight out in front of the wall -- between the lines square to the
-    wall at its two ends, on the side away from the building -- is at
-    least :data:`DOOR_LINE_MIN_FT` long, its chord stands within
+    wall at its two ends, on the side away from the building -- is in front
+    of at least :data:`DOOR_LINE_MIN_FT` of it, its chord stands within
     ``tol_deg`` (and :data:`DOOR_DRAWN_SLACK_DEG`) of the wall, and it lies
     no further from the wall than ``reach_ft``. A piece of the bend beside
     the building's end, or a sliver of it, is no street the doors face
@@ -4976,7 +4976,7 @@ def _doors_face_a_street(
     """Whether the drawn building ``ring`` stands one of its long walls --
     the faces as long as the design's ``width``, either of which may carry
     the doors -- toward the street ``lines``: at least
-    :data:`DOOR_LINE_MIN_FT` of them straight out in front of the wall
+    :data:`DOOR_LINE_MIN_FT` of the wall with them straight out in front
     (:func:`flats.geom.door_far.ahead_ft`), counting each line within
     ``tol_deg`` (and :data:`DOOR_DRAWN_SLACK_DEG`) of the wall's direction
     and no more than ``reach_ft`` further from it than the building's

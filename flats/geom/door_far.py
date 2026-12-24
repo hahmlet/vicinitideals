@@ -22,8 +22,8 @@ where all of these hold (:func:`faces`; rulings.yaml
 * the wall is the one the front doors and their steps are drawn on
   (:func:`flats.foundation.frame.frame`'s front), never merely either long
   wall;
-* a stretch of one public street line at least ``min_ft`` long lies straight
-  out in front of that wall, within the code's printed angle
+* one public street line lies straight out in front of at least ``min_ft`` of
+  that wall, measured along the wall, within the code's printed angle
   (:func:`stretch_ahead`): a street the wall only lines up with, off to one
   side, is not faced;
 * the ground from the wall to that stretch is the lot's own, with neither the
@@ -101,8 +101,9 @@ def stretch_ahead(
     """The part of the street ``line`` (its points in order) straight out in
     front of the ``wall`` of a building centred on ``centre`` -- between the
     lines square to the wall at its two ends, on the side away from the
-    building -- or None where it is shorter than ``min_ft`` or its chord
-    stands more than ``turn_deg`` off the wall."""
+    building -- or None where it lies in front of less than ``min_ft`` of the
+    wall (:func:`_across_ft`) or its chord stands more than ``turn_deg`` off
+    the wall."""
     from shapely.geometry import LineString, Point, Polygon
 
     if len(line) < 2:
@@ -125,7 +126,7 @@ def stretch_ahead(
     )
     street = LineString(line)
     seen = street.intersection(band)
-    if seen.is_empty or seen.length < min_ft:
+    if seen.is_empty or _across_ft((ax, ay), (bx, by), (seen,)) < min_ft:
         return None
     parts = getattr(seen, "geoms", (seen,))
     along = [street.project(Point(p)) for g in parts if hasattr(g, "coords") for p in g.coords]
@@ -135,6 +136,25 @@ def stretch_ahead(
     if bearing_delta(bearing_deg(ax, ay, bx, by), bearing_deg(p0.x, p0.y, p1.x, p1.y)) > turn_deg:
         return None
     return seen
+
+
+def _across_ft(a: Pt, b: Pt, seen: Sequence[Any]) -> float:
+    """How many feet of the wall from ``a`` to ``b`` the street stretches
+    ``seen`` lie in front of, each foot of the wall counted once. A street
+    running off at an angle is longer than the wall it stands before: 23 ft of
+    39th Avenue at 45 degrees is ahead of 16 ft of the wall (1S204BA00103)."""
+    length = math.hypot(b[0] - a[0], b[1] - a[1])
+    ux, uy = (b[0] - a[0]) / length, (b[1] - a[1]) / length
+    spans = []
+    for part in (g for s in seen for g in getattr(s, "geoms", (s,))):
+        if hasattr(part, "coords"):
+            at = [(x - a[0]) * ux + (y - a[1]) * uy for x, y in part.coords]
+            spans.append((min(at), max(at)))
+    total, end = 0.0, -math.inf
+    for lo, hi in sorted(spans):
+        total += max(0.0, hi - max(lo, end))
+        end = max(end, hi)
+    return total
 
 
 def joined(
@@ -172,9 +192,9 @@ def ahead_ft(
     turn_deg: float,
     band_ft: float,
 ) -> float:
-    """How many feet of the street ``lines``, each within ``turn_deg`` of the
-    ``wall``, lie straight out in front of it (:func:`stretch_ahead`). Pieces
-    of one street add up. The band opens :data:`_EDGE_TOL_FT` behind the wall,
+    """How many feet of the ``wall`` have one of the street ``lines``, each
+    within ``turn_deg`` of it, straight out in front (:func:`stretch_ahead`,
+    :func:`_across_ft`). Pieces of one street add up. The band opens :data:`_EDGE_TOL_FT` behind the wall,
     so a wall drawn on its street line still faces it."""
     (ax, ay), (bx, by) = wall[0][:2], wall[1][:2]
     back = math.hypot(centre[0] - (ax + bx) / 2.0, centre[1] - (ay + by) / 2.0)
@@ -185,7 +205,7 @@ def ahead_ft(
     uy = (centre[1] - (ay + by) / 2.0) / back * _EDGE_TOL_FT
     set_in = ((ax + ux, ay + uy), (bx + ux, by + uy))
     seen = (stretch_ahead(set_in, centre, ((x1, y1), (x2, y2)), turn_deg, 0.0, band_ft) for x1, y1, x2, y2 in lines)
-    return sum(s.length for s in seen if s is not None)
+    return _across_ft(*set_in, [s for s in seen if s is not None])
 
 
 def _ring(points: Any) -> Any | None:

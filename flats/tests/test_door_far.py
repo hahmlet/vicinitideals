@@ -15,6 +15,7 @@ with nothing but the lot's yard between.
 from __future__ import annotations
 
 import dataclasses
+import math
 import re
 from pathlib import Path
 from types import SimpleNamespace
@@ -388,8 +389,21 @@ def test_a_near_wall_needs_20_ft_of_street_ahead_of_it() -> None:
     # A street beside the wall's end, or running on past the corner, is not
     # ahead of it, however long it is.
     assert not faced((80.0, 0.0, 200.0, 0.0)) and not faced((70.0, 0.0, 200.0, 0.0))
+    # A street running off at 40 degrees counts by the wall it stands before,
+    # not by its own length: 24 ft of it is ahead of 18 ft of the wall.
+    assert not faced((-10.0, 0.0, 18.0, -23.5)) and faced((-10.0, 0.0, 22.0, -26.9))
     # A wall drawn on its street line still faces it.
     assert faced((0.0, 10.0, 80.0, 10.0))
+
+
+def test_a_curve_off_the_walls_corner_is_not_a_street_ahead_of_it() -> None:
+    # 1S204BA00103 (Hillsboro R-7, CDC 12.50.710.C.1.b) as drawn: 39th Ave
+    # curves past the building's end, 23 ft of it ahead of 16 ft of the wall.
+    ring = [(79.7, 31.9), (0.0, 24.9), (2.1, 0.0), (81.8, 7.0), (79.7, 31.9)]
+    bend = [(-24.7, -27.6), (-22.9, 16.6), (-17.0, 41.8), (-5.4, 64.9), (11.3, 84.6)]
+    assert not _doors_face_a_street(ring, 80.0, [(-24.7, -27.6, -22.9, 16.6)], 45.0, [bend], math.inf)
+    seen = door_far.stretch_ahead(ring[:2], (40.9, 16.0), bend, 47.0, 0.0, _BAND_FT)
+    assert seen is not None and seen.length > DOOR_LINE_MIN_FT
 
 
 def test_the_near_wall_ruling_is_registered() -> None:
