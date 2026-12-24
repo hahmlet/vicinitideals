@@ -12176,3 +12176,44 @@
     - flats/geom/door_far.py
     - flats/ingest/quadfit.py
     - flats/score/paper.py
+
+- id: 2026-12-23-owner-of-record-before-red
+  kind: ruling
+  date: 2026-12-23
+  scope: {}
+  question: >-
+    Our copy of the county roll, or a map outline of a school or park, says a
+    lot is public or common land, and the region's newer public tax lot layer
+    shows a private owner and a value. Which is believed? And what of a lot
+    the layer shows an association or a public body owns, where our roll says
+    nothing?
+  ruling: >-
+    COORDINATOR CALL 2026-12-23, not a Steph ruling; Steph may overrule. The
+    owner of record is asked before a lot is called public or common land. A
+    private owner and a real value take the RED away and the lot is screened;
+    where a school or park outline made it RED it is screened and held YELLOW,
+    for one of the two is wrong. A housing authority's land is YELLOW, as
+    Steph ruled (2026-11-18-housing-authority-land-yellow). A lot an
+    association owns, or a public body owns with no building on it, is YELLOW
+    wherever nothing else makes it RED. A lot the layer has no answer for
+    keeps the answer it had. Condominium ground needs a condominium's lot
+    number: a unit's property code on an ordinary lot number is one owner's
+    lot. A redevelopment agency is a public body, so its land stays RED while
+    that question is open with Steph.
+  effect: >-
+    Lifted only from the roll's public land, condominium and no-address tiers
+    and from school and park outlines; never a tract, open space, a lot named
+    by hand, or any other outline. A real value is above $0 at a street
+    address, or at least $5 a square foot without one (a judgement: no code
+    prints it). No lot is coloured by the record: the scan answers a lifted
+    lot. The holds OUTLINE_OWNER_DISAGREE and OWNER_NOT_PRIVATE act at the
+    assign step.
+  source: coordinator call 2026-12-23 (lane owner-first-397, FOLLOWUPS 397)
+  encoded_in:
+    - flats/config/owner_records.yaml
+    - flats/config/owner_records.csv
+    - flats/geom/owner_record.py
+    - flats/ingest/owner_holds.py
+    - flats/ingest/institutional.py
+    - flats/ingest/assign.py
+    - flats/config/flags.yaml

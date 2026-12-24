@@ -1,0 +1,149 @@
+# Who owns the lot, by the region's public tax lot layer (FOLLOWUPS 397).
+#
+# Our lot table's roll is a copy, and a map outline never asks who owns the
+# land. The region's public tax lot layer (PortlandMaps "Regional Taxlots",
+# Metro RLIS tax lots with the assessor's owner of record) is newer and does.
+# `list` holds its answer for the lots where that answer matters, and NOTHING
+# PRIVATE: the owner's KIND only, never a name (the repository is on
+# GitHub), and whether the lot has a street address, never the address.
+#
+# scripts/flats_owner_records.py redraws the list; run it at each county
+# refresh, and after a pattern below changes. Read by
+# flats/geom/owner_record.py. The rules and why: rulings.yaml
+# 2026-12-23-owner-of-record-before-red (a coordinator call).
+
+version: 1
+list: owner_records.csv
+retrieved: 2026-12-23
+
+# A RED TAKEN AWAY. A lot the roll or an outline makes RED is asked again of
+# the region's record. Only a PRIVATE owner whose record shows the land is
+# worth something lifts it (a housing authority: below), and what the lot gets
+# is the scan, never a colour. No record, two records that disagree, a retired
+# parcel, or a tract's or condominium's own lot number: the RED stands.
+lift:
+  # Worth something: a value above $0 at a street address, or at least this
+  # much a square foot without one. Greenbelt strips and drainage carry token
+  # values ($0.2 to $2.5 a sq ft, read 2026-12-23); the cheapest unaddressed
+  # building lot read that day is $7.1. A judgement: no code prints it.
+  value_per_sqft: 5
+  # The roll's REDs a private, valued record answers (flats/config/roll_red.yaml
+  # tiers). Never: tract, open_space, and the lots read by name.
+  screened: [roll_public_land, roll_public_owner, roll_condo_common, roll_no_address]
+  # Condominium ground needs a condominium's lot number: 20000 to 79999. A
+  # unit's property code on an ordinary lot number is one owner's lot. (80000
+  # and up is a tract's number, and is lifted in no tier.)
+  condo_lots: '^[2-7]\d{4}$'
+  # Outlines (flats/config/institutional.yaml) drawn over private homes and
+  # bare lots: the lot is scanned AND held YELLOW, outline and owner disagree.
+  # Only classes of homes and bare land (OAR 150-308-0310: 1xx, 7xx, and the
+  # vacant 200, 220, 300, 400): a school leases a building of the other
+  # classes from a private owner. Hospitals, malls, marinas, airports, rail
+  # and graves are RED whoever owns them.
+  outlines: [school, park]
+  outline_classes: '^(1\d\d|7\d\d|200|220|300|400)$'
+  # A housing authority's land is YELLOW, not RED (Steph 2026-11-18): scanned
+  # and held, whatever it is worth.
+  housing_authority: [roll_public_land, roll_public_owner, roll_no_address, school, park, municipal, pool_plaza]
+
+# A HOLD. A lot nothing else makes RED is held YELLOW where the record says a
+# homeowners' association owns it (built on or not), or a public body or a
+# housing authority owns it BARE: a vacant class, or no building measured
+# (flats/geom/roll.py improved). A public lot with a building stays screened,
+# as Steph ruled for the improved exempt classes (2026-10-09; `built`).
+hold:
+  enabled: true
+  built: '^9\d[1-9]$'
+
+# Legal words of a parcel the county has retired: it is becoming another lot,
+# mostly condominium ground. Its owner is `unknown`.
+retired: '\bCANCEL INTO\b'
+
+# The owner's kind, off the names as the assessor abbreviates them (upper
+# case, cut at 35 characters). The first kind with a pattern that matches
+# wins, in this order; a name no pattern matches is a private owner. A name
+# that says neither is `unknown`, and an unknown owner changes nothing.
+# `not_kinds`: words that a kind's own names do not carry; a name with one is
+# asked the next kind.
+not_kinds:
+  association:
+    - '\b(LLC|L L C|LP|L P|LLP|LTD|REALTY|MANOR)\b'
+    - '\b(CHURCH\w*|MOSQUE|SANGHA|BUDDHIST|OFFICERS|RETIREMENT|NON-WA)\b'
+    # Hoa is a given name and a surname.
+    - ',.*\bHOA\b'
+    - '\bHOA (THI|T|N|TR)\b'
+  public:
+    - '\b(LLC|L L C|LP|L P|LLP|INC|CORP|BANK|QTIP|TR|TRUST|INVESTMENTS|USA?\)INC)\b'
+    - '\b(CHURCH|WESLEY\w*|GOD|CONFERENCE|PROVINCE|CHILDRENS?|CHILDREN''S|OFFICERS|DEPOT|CHEVRON)\b'
+kinds:
+  unknown:
+    - '^$'
+    - '^PROPERTY OWNER$'
+    - '^(NAN|NONE|UNKNOWN|OWNER UNKNOWN|NO OWNER|NOT AVAILABLE|N/?A|CONFIDENTIAL)\b'
+  housing_authority:
+    - '\bHOUSING AUTH'
+    - '^HOME FORWARD\b'
+  association:
+    - '\bH\.? ?O\.? ?A\.?\b'
+    - '\b(HOME|UNIT|LOT|PROPERTY|CONDO\w*|TOWNHO\w*|BUILDING|PARCEL) ?(O|OW|OWN|OWNE|OWNERS?|WNERS?)$'
+    - '\b(HOME|UNIT|LOT|PROPERTY|CONDO\w*|TOWNHO\w*|BUILDING|PARCEL) ?O?WNE?RS?\b'
+    - '\b(HOMEOWNER|HMOWNER|HMEOWNER|HOMEOWNR|HMOWNR|OWNERS|OWNRS|OWNER''?S'')'
+    - '\b(HOMES?|COMMUNITY|COMMUNITIES|MAINTENANCE|MAINT|TOWNHO\w*|CONDO\w*|VILLAGE|ESTATES?|SUBDIVISION|RESIDENTS?|RESIDENTIAL|NEIGHBORHOOD) (ASSN|ASSC|ASSO|ASSOC|ASSOCIA(T|TI|TIO|TION)?|ASS''N)\b'
+    - '^HOMES ASSOCIATION OF\b'
+    - '\b(OWNERS|HOMEOWNERS) COMMITTEE\b'
+    - '\bCONDO(S|M\w*)?\b'
+    - '\bUNIT OWN'
+    - '\bCOMMON (AREA|ELEMENT|GROUND)'
+    - '\b(MAINTENANCE|MASTER) (CORP|COMMUNITY)'
+    - '\bVILLAGE CENTER MASTER\b'
+  public:
+    - '\b(CITY|TOWN|INHABITANTS) OF\b'
+    - '^(THE )?PUBLIC( PARK\w*| USE)?$'
+    - '\b(MULTNOMAH|CLACKAMAS|WASHINGTON|COLUMBIA|YAMHILL|MARION) (COUNTY|CO)\b(?! (BANK|TITLE))'
+    - '\bCOUNTY OF (MULTNOMAH|CLACKAMAS|WASHINGTON)\b'
+    - '\b(STATE OF OREGON|OREGON STATE|STATE OF|OREGON DEPT|OREGON DEPARTMENT)\b'
+    - '\bDEP(T|ARTMENT) OF\b'
+    - '\b(ODOT|TRI-?MET|USA|BLM|BPA)\b'
+    - '\bUNITED STATES\b'
+    - '\bU ?S (DEPT|DEPARTMENT|POSTAL|GOVERNMENT|FOREST|BUREAU|FISH|ARMY)\b'
+    - '\b(FEDERAL GOVERNMENT|BONNEVILLE POWER|TRI[- ]?COUNTY METRO|POSTAL SERVICE)'
+    - '^METRO($| \d+%| OGC| ET AL| PROPERTY MANAGEMENT| REGIONAL| SERVICE| ?[-(&])'
+    - '^(THE )?PORT OF\b'
+    - '\bSCH(OOL)?S? ?DIST'
+    - '\bSCH(OOL)? (NO|#|DIST)'
+    - '\b(SD|SCH\w*) ?#? ?\d+\w*$'
+    - '^(PORTLAND PUBLIC SCHOOLS|PUBLIC SCHOOL)'
+    - '\bCOMMUNITY COLLEGE'
+    - '^(OREGON HEALTH (&|AND) SCIENCE|UNIVERSITY OF OREGON|PORTLAND STATE UNIV)'
+    - '\b(DISTRICT|DIST|DISTR)\b'
+    - '\b(FIRE (PROTECTION|DEPT)|RURAL FIRE)\b'
+    - '\b(BOARD OF FORESTRY|MILITARY D\w+|UTILITY BOARD)\b'
+    - '\bCLEAN WATER SERVICES'
+    - '\bWATER ENVIRONMENT SERVICES'
+    - '\bTUALATIN (HILLS PARK|VALLEY (FIRE|WATER))'
+    - '\bSOIL (&|AND) WATER\b'
+    - '\bWATER SUPPLY\b'
+    - '\b(PEOPLE''?S|PUBLIC) UTILITY'
+    - '\b(URBAN RENEWAL|REDEVE?LO?P\w* AG|REDEVELOPMENT|DEVELOPMENT COMMISSION|DEVELOPMENT AGENCY)'
+    - '\b(CITY CENTER DEVELOPMENT|(HILLSBORO|BEAVERTON|GRESHAM|TIGARD) ECONOMIC DEVELOPMENT)\b'
+    - '^(PDC|PROSPER PORTLAND)\b'
+    - '\bURBAN FLOOD SAFETY'
+    - '\bWATER (COMMISSION|BUREAU|AUTHORITY)'
+    - '\bPARKS? (&|AND) (REC|NATURE)'
+    - '\b(CLACKAMAS|WASHINGTON|MULTNOMAH) (COUNTY )?PARKS\b'
+    - '\bBUREAU OF\b'
+  institution:
+    # Not private in the sense that matters here: schools, hospitals, churches,
+    # clubs, land trusts, utilities and railroads. They change no answer.
+    - '\b(SCH|SCHOO|SCHOOL|SCHOOLS|HEAD START|INSTITUTE|LEARNING|ACADEMY|COLLEGE|UNIVERSITY|UNIV|SEMINARY|MONTESSORI|EDUCATION\w*)\b'
+    - '\b(ASSN|ASSC|ASSO|ASSOC|ASSOCIA(T|TI|TIO|TION)?|ASS''N)\b'
+    - '\b(HOSPITAL|HOSPITALS|MEDICAL CENTER|HEALTH (SYSTEM|SERVICES|CARE)|PROVIDENCE HEALTH\w*|LEGACY (HEALTH|EMANUEL|GOOD)|KAISER|KFHP|ADVENTIST|TUALITY|HEALTHCARE|RED CROSS)\b'
+    - '\b(CHURCH|CHRISTIAN|CATHOLIC|ARCHDIOCESE|ARCHBISHOP|LUTHERAN|BAPTIST|METHODIST|PRESBYTERIAN|EPISCOPAL|JESUIT|SISTERS OF|CONGREGATION|TEMPLE|SYNAGOGUE|MOSQUE|ISLAMIC|PARISH|DIOCESE|MINISTR\w+|SISTERS|HOLY|BLESSED|JEHOVAH\w*|LATTER|MONASTERY|CONVENT|HOUSE OF GOD|TORAH|CHABAD|SANGHA|BISHOP|PRESBYTERY|FELLOWSHIP|ZEN|BUDDHIST)\b'
+    - '\b(CEMETERY|CEMETERIES|MEMORIAL (PARK|GARDEN)\w*|MAUSOLEUM|MASONIC|SCI MGMT|LODGE|GRANGE|ELKS|EAGLES|VFW|AMERICAN LEGION)\b'
+    - '\bBANK\b'
+    - '\b(FOUNDATION|CONSERVANCY|LAND TRUST|NON-?PROFIT|YMCA|YWCA|BOYS (&|AND) GIRLS|HABITAT FOR|GOODWILL|SALVATION|HERITAGE TR\w*|HISTORICAL|PROUD GROUND|SERENDIPITY|PARROTT CREEK|GUIDE DOGS)\b'
+    - '\b(COUNTRY CLUB|GOLF|CLUB|SWIM|TENNIS|RACQUET|MARINA|MOORAGE)\b'
+    - '\bPORTLAND GEN(ERAL)? ELEC'
+    - '\b(PORTLAND GENERAL|PGE|PACIFICORP|PACIFIC POWER|NW NATURAL|NORTHWEST NATURAL|NORTHWEST PIPELINE|GAS CO|ELECTRIC CO\w*|QWEST|CENTURYLINK|LUMEN|VERIZON|FRONTIER COMM\w*|ZIPLY|TELEPHONE|TELECOM\w*|COMCAST|AT ?& ?T|SPRINT|T-?MOBILE)\b'
+    - '\b(RAILROAD|RAILWAY|RAIL|R R|RR|BURLINGTON|UNION PACIFIC|SOUTHERN PACIFIC)\b'
+    - '\b(COMMUNITY|COMMUNITIES OF|NEIGHBORHOOD|WATER (CO|USERS|ASS)\w*|IRRIGATION|DITCH CO|DRAINAGE)\b'

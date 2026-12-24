@@ -421,16 +421,17 @@ def test_assign_answers_a_roll_lot_red_with_no_reading_file(tmp_path: Path) -> N
 
 
 def test_assign_and_the_reading_step_spare_a_bare_lot_among_new_houses(tmp_path: Path) -> None:
+    # An invented lot number: the owner of record of the real one (27300) is an association (FOLLOWUPS 397).
     houses = [{"county": "washington", "tlid": f"1S214CD0{i}000", "YEARBUILT": 2022, "wkb": _box(100.0 + 10 * i, 0)} for i in range(3)]
-    bare = {"county": "washington", "tlid": "1S214CD27300", "PROP_CODE": "000", "site_address": None, "wkb": _box(0, 0), **ZERO}
+    bare = {"county": "washington", "tlid": "1S214CD27999", "PROP_CODE": "000", "site_address": None, "wkb": _box(0, 0), **ZERO}
     bridge = _bridge(
         tmp_path,
-        [{"TLID": "1S214CD27300", "design": "d1", "triage": "green", "if_signed": "green", "colour": "green"}],
+        [{"TLID": "1S214CD27999", "design": "d1", "triage": "green", "if_signed": "green", "colour": "green"}],
         {},
     )
     az.assign(_normalized(tmp_path, [bare, *houses]), bridge, tmp_path / "out")
     frame = pd.read_parquet(tmp_path / "out" / "lots.parquet").set_index("TLID")
-    assert frame.loc["1S214CD27300"]["colour"] == "green"
+    assert frame.loc["1S214CD27999"]["colour"] == "green"
     lots = pd.DataFrame([{**bare, "YEARBUILT": 0}, *[{**h, "PROP_CODE": "100", "site_address": "1 MAIN ST", **WORTH} for h in houses]])
     assert len(step.measure_roll(lots)) == 0
 
