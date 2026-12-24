@@ -62,7 +62,7 @@ def _get_font_resources(resources: Any) -> DictionaryObject:
 
 
 def plain_text(page: Any) -> str:
-    """``page.extract_text()`` as the corpus was read."""
+    """Plain mode, as the corpus was read."""
     return _extract_text(page, page.pdf, "/Contents", set(), _TraversalState())
 
 
@@ -240,7 +240,7 @@ def _layout_mode_fonts(page: Any) -> dict[str, Font]:
 
 
 def layout_text(page: Any) -> str:
-    """``page.extract_text(extraction_mode="layout")`` as the corpus was read."""
+    """Layout mode, as the corpus was read."""
     fonts = _layout_mode_fonts(page)
 
     contents = page.get("/Contents")
