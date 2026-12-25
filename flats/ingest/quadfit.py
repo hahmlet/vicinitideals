@@ -4934,6 +4934,7 @@ def _run_faced(
     run: Sequence[tuple[float, float]],
     tol_deg: float,
     reach_ft: float,
+    past: Any = None,
 ) -> bool:
     """Whether the door ``wall`` of a building centred on ``centre`` faces
     the bent frontage ``run`` (:func:`_run_points`): the stretch of it
@@ -4943,13 +4944,17 @@ def _run_faced(
     ``tol_deg`` (:func:`_door_turn`) of the wall, and it lies
     no further from the wall than ``reach_ft``. A piece of the bend beside
     the building's end, or a sliver of it, is no street the doors face
-    (FOLLOWUPS 261 (b); coordinator call 2026-12-12)."""
+    (FOLLOWUPS 261 (b); coordinator call 2026-12-12). ``past`` is ground no
+    foot of the wall is counted over (:func:`_doors_face_a_street`)."""
     from shapely.geometry import LineString
 
     seen = door_far.stretch_ahead(
         wall, centre, run, _door_turn(tol_deg), DOOR_LINE_MIN_FT, _BAND_FT
     )
-    return seen is not None and LineString([tuple(p[:2]) for p in wall]).distance(seen) <= reach_ft
+    if seen is None or LineString([tuple(p[:2]) for p in wall]).distance(seen) > reach_ft:
+        return False
+    a, b = (tuple(map(float, p[:2])) for p in wall)
+    return past is None or door_far._across_ft(a, b, (seen,), past) >= DOOR_LINE_MIN_FT
 
 
 def street_directions(lot: "QuadfitLot", edges: "LotEdges | None" = None) -> tuple[float, ...]:
@@ -5055,6 +5060,24 @@ def _door_runs(lot: "QuadfitLot") -> tuple[tuple[tuple[float, float], ...], ...]
     return tuple(_run_points(lines, run) for run in _bent_runs(lines))
 
 
+def _door_walls(
+    ring: Sequence[Sequence[float]], width_ft: float
+) -> list[tuple[tuple[float, ...], tuple[float, ...]]]:
+    """The sides of the drawn building ``ring`` that may carry the doors: the
+    faces as long as the design's ``width``, or the longest it has."""
+    pts = [tuple(p) for p in ring]
+    if pts[0] == pts[-1]:
+        pts = pts[:-1]
+    sides = [(pts[i], pts[(i + 1) % len(pts)]) for i in range(len(pts))]
+    longest = max(math.hypot(b[0] - a[0], b[1] - a[1]) for a, b in sides)
+    return [
+        (a, b)
+        for a, b in sides
+        if abs(math.hypot(b[0] - a[0], b[1] - a[1]) - width_ft) <= 1.0
+        or math.hypot(b[0] - a[0], b[1] - a[1]) >= longest - 1e-6
+    ]
+
+
 def _doors_face_a_street(
     ring: Sequence[Sequence[float]],
     width_ft: float,
@@ -5062,6 +5085,7 @@ def _doors_face_a_street(
     tol_deg: float,
     runs: Sequence[Sequence[tuple[float, float]]] = (),
     reach_ft: float = DOOR_STREET_REACH_FT,
+    court: Sequence[Sequence[float]] | None = None,
 ) -> bool:
     """Whether the drawn building ``ring`` stands one of its long walls --
     the faces as long as the design's ``width``, either of which may carry
@@ -5076,7 +5100,13 @@ def _doors_face_a_street(
     faces: the doors there look at the neighbour (rel29 read,
     1S1E07DD  -01600 and 1N2E27AA  -09100). A bent frontage in ``runs``
     (:func:`_door_runs`) is faced only by a wall it lies in front of
-    (:func:`_run_faced`)."""
+    (:func:`_run_faced`).
+
+    A foot of wall that sees the street only over the drawn parking ``court``
+    is not counted, however near the street is: ``nearest`` is measured to the
+    streets the doors may face, so where the only one lies across the court it
+    is the nearest there is (1S113DB01400, a private road by its end and
+    Dogwood Ln 70 ft off past the cars; FOLLOWUPS 531)."""
     from shapely.geometry import LineString, Polygon
 
     pts = [tuple(p) for p in ring]
@@ -5085,14 +5115,8 @@ def _doors_face_a_street(
     runs = [tuple(r) for r in runs if len(r) >= 2]
     if len(pts) < 3 or not (lines or runs):
         return False
-    sides = [(pts[i], pts[(i + 1) % len(pts)]) for i in range(len(pts))]
-    longest = max(math.hypot(b[0] - a[0], b[1] - a[1]) for a, b in sides)
-    walls = [
-        (a, b)
-        for a, b in sides
-        if abs(math.hypot(b[0] - a[0], b[1] - a[1]) - width_ft) <= 1.0
-        or math.hypot(b[0] - a[0], b[1] - a[1]) >= longest - 1e-6
-    ]
+    walls = _door_walls(pts, width_ft)
+    past = door_far.ground(court)
     streets = [LineString(((x1, y1), (x2, y2))) for x1, y1, x2, y2 in lines]
     bends = [LineString(r) for r in runs]
     building = Polygon(pts)
@@ -5102,10 +5126,10 @@ def _doors_face_a_street(
         wall = LineString((a, b))
         turn = _door_turn(tol_deg)
         near = door_far.joined((a, b), lines, turn, nearest + reach_ft)
-        if door_far.ahead_ft((a, b), centre, near, turn, _BAND_FT) >= DOOR_LINE_MIN_FT:
+        if door_far.ahead_ft((a, b), centre, near, turn, _BAND_FT, past) >= DOOR_LINE_MIN_FT:
             return True
         for run in runs:
-            if _run_faced((a, b), centre, run, tol_deg, nearest + reach_ft):
+            if _run_faced((a, b), centre, run, tol_deg, nearest + reach_ft, past):
                 return True
     return False
 
@@ -5203,15 +5227,20 @@ def drawn_door_turned(s: "Screened", drawing: Mapping[str, Any] | None = None) -
     (:func:`flats.score.paper.faces_the_street`), at whatever distance, but
     along is not in front of: slid past the street's end its doors look at
     the neighbour, so there the drawing is read for street ahead of the wall
-    and not for how far off it is (1S224CA01500, FOLLOWUPS 367)."""
+    (1S224CA01500, FOLLOWUPS 367). Past :data:`DOOR_STREET_REACH_FT` it faces
+    the street only across its own open yard
+    (:func:`flats.geom.door_far.open_ahead`): with nothing asked of the ground
+    between, rows were GREEN whose doors look at the street over their own
+    parking court (1S135AD00100, 58 ft off Pine St; FOLLOWUPS 531). The drawn
+    court is no ground any plan's doors face a street over."""
     if s.design.door_face != "width":
         return False
-    limit, reach = door_limit(s.rules, s.design), DOOR_STREET_REACH_FT
+    limit, far = door_limit(s.rules, s.design), False
     if limit is None:
         # A townhouse row keeps to the front, which may be a line its doors
         # may not face (FOLLOWUPS 386): there the near street alone counts.
         limit = drawn_door_limit(s.rules, s.design)
-        reach = DOOR_STREET_REACH_FT if _shut_line(s.lot) else math.inf
+        far = not _shut_line(s.lot)
     if limit is not None:
         drawing = s.drawing if drawing is None else drawing
         if not drawing or not drawing.get("fits"):
@@ -5228,7 +5257,16 @@ def drawn_door_turned(s: "Screened", drawing: Mapping[str, Any] | None = None) -
             # Only a bent frontage with no order along it: nothing the
             # doors are seen to face (FOLLOWUPS 261 (b)).
             return True
-        return not _doors_face_a_street(ring, s.design.footprint.width_ft, lines, limit, runs, reach)
+        width = s.design.footprint.width_ft
+        if _doors_face_a_street(ring, width, lines, limit, runs, court=drawing.get("court")):
+            return False
+        return not (
+            far
+            and door_far.open_ahead(
+                drawing, _door_walls(ring, width), lines, [r for r in runs if len(r) >= 2],
+                (s.screened_on or s.lot).lot_geom, _door_turn(limit), DOOR_LINE_MIN_FT, _BAND_FT,
+            )
+        )
     if not entrance_unsettled(s.rules, s.design):
         return False
     drawing = s.drawing if drawing is None else drawing
