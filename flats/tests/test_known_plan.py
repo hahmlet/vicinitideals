@@ -137,6 +137,59 @@ def test_the_file_keeps_each_lots_best_plan_and_the_newest_of_those(tmp_path) ->
     assert known_plan.of_row(rows[0]) == held["A  1"] and known_plan.of_row(rows[1]) == {}
 
 
+HOLDS = """lots:
+  # why each is held
+  "A  1": {item: 522, why: "end-on to its only street"}
+  "E": {item: 521, why: "its side door is not judged"}
+"""
+
+
+def test_a_plan_a_person_would_not_pass_is_left_out(tmp_path) -> None:
+    """1N2E21AD  -13100, called wrong and held in release 31, came back GREEN
+    in the next on that very drawing (FOLLOWUPS 530)."""
+    pd = pytest.importorskip("pandas")
+
+    def release(name, *lots):
+        rows = [{"TLID": t, "design": "pod", "colour": c, "fit_orientation": "depth_facing", "front_deg": None,
+                 "foundation_cap": None, "drawing": json.dumps({"fits": True, "building": [[0, 0], [80, 0], [80, 25], [0, 25]]})}
+                for t, c in lots]
+        path = tmp_path / f"{name}.parquet"
+        pd.DataFrame(rows).to_parquet(path)
+        return name, path
+
+    holds, verdicts = tmp_path / "holds.yaml", tmp_path / "r2.verdicts.csv"
+    holds.write_text(HOLDS, encoding="utf-8")
+    verdicts.write_text("tlid,jurisdiction,transition,verdict,why\n"
+                        "B,x,YELLOW>GREEN,wrong,\"the drive, bent\"\nC,x,GREEN>YELLOW,wrong,should be GREEN\n"
+                        "D,x,YELLOW>GREEN,right,\n", encoding="utf-8")
+    assert known_plan.refused(str(holds)) == {"A  1", "E"} and known_plan.refused(str(verdicts)) == {"B"}
+    lots = ("A  1", "B", "C", "D", "E")
+    r1 = release("r1", *((t, "green") for t in lots))
+    r2 = release("r2", *((t, "green" if t != "E" else "yellow") for t in lots))
+    r3 = release("r3", ("A  1", "yellow"), ("B", "red"))
+    out = tmp_path / "known.parquet"
+    read = [("r2", str(holds)), ("r2", str(verdicts))]
+    known_plan.build([r1, r2, r3], out, read)
+    # Not the plan refused, nor one from before it; a later release's stands.
+    assert {t: (p["pod"]["colour"], p["pod"]["release"]) for t, p in known_plan.read(out).items()} == {
+        "A  1": ("yellow", "r3"), "C": ("green", "r2"), "D": ("green", "r2")}
+    with pytest.raises(ValueError, match="no release given"):
+        known_plan.build([r1], out, read)
+
+
+def test_the_holds_are_read_as_they_were_when_they_stood(monkeypatch) -> None:
+    """They come off their file once a release settles them."""
+    asked: list[list[str]] = []
+
+    def git(args, **kw):
+        asked.append(args)
+        return type("Done", (), {"stdout": HOLDS.encode()})()
+
+    monkeypatch.setattr(known_plan.subprocess, "run", git)
+    assert known_plan.refused("c3f603191:flats/config/reader_holds.yaml") == {"A  1", "E"}
+    assert asked[0][-2:] == ["show", "c3f603191:flats/config/reader_holds.yaml"]
+
+
 def test_the_committed_plans_are_ones_the_screen_can_look_for() -> None:
     pytest.importorskip("pandas")
     held = known_plan.read(known_plan.CURRENT)

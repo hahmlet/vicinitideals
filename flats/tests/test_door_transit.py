@@ -35,7 +35,7 @@ from flats.ingest.quadfit import (
 )
 from flats.score import relief, slack
 from flats.score.paper import door_limit
-from flats.score.screen import ENTRANCE_STREET, screen
+from flats.score.screen import ENTRANCE_STREET, Triage, screen
 from flats.tests.test_entrance_orientation import POD, _fit, codes, facts, rules
 from flats.designs.model import Orientation, Plat
 from flats.encode.load import load_trusted
@@ -334,3 +334,23 @@ def test_the_screen_holds_the_townhouse_row_drawn_off_the_street() -> None:
     held = screen(rules(**zone), dataclasses.replace(facts(), entrance_drawn_turned=True), POD, way, **pol)
     free = screen(rules(**zone), facts(), POD, way, **pol)
     assert "ENTRANCE-DRAWN" in codes(held) and "ENTRANCE-DRAWN" not in codes(free)
+
+
+@pytest.mark.parametrize("short, held", [(0.4, True), (0.6, False)])
+def test_doors_drawn_off_the_street_are_held_on_a_tight_fit_too(short, held) -> None:
+    """1N2E21AD  -13100 (FOLLOWUPS 530): GREEN end-on to its only street. Its
+    plan missed the fit by half a foot, which is drawn and may be GREEN, and
+    the doors were asked only of a plan that fits outright. Past the half foot
+    it is a miss, RED on its own account, and its doors are not asked."""
+    way = _fit(0.0, Orientation.width_facing)
+    pol = {"policy": slack.load_policy(), "relief": relief.load_policy()}
+    zone = {"entrance_faces_street": "required", "entrance_angle_max_deg": 45}
+    out_of_line = dataclasses.replace(facts(), entrance_drawn_turned=True)
+    # As much less depth as leaves the building and its court ``short`` of it.
+    less = screen(rules(**zone), out_of_line, POD, way, **pol).fit_slack_ft + short
+    miss = dataclasses.replace(way, fits=False, slack_ft=way.slack_ft - less, best_depth_ft=way.best_depth_ft - less)
+    got = screen(rules(**zone), out_of_line, POD, miss, **pol)
+    assert got.fit_slack_ft == pytest.approx(-short) and got.tight_fit is held
+    assert ("ENTRANCE-DRAWN" in codes(got)) is held
+    if held:
+        assert got.triage is not Triage.green
