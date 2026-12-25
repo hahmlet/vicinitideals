@@ -551,7 +551,7 @@ def test_the_row_says_which_maps_are_missing_or_far(tmp_path: Path, monkeypatch)
         {"lot_wkb": shapely.to_wkb(shapely.box(0, 0, 100, 100)), "p": "or/y/town"},  # no map serves it
     ]
     counts = ug.with_utility(rows, snap, layer_id_of=lambda r: r["p"])
-    assert [ug.unmapped_of(r) for r in rows] == [("storm",), ("water", "storm", "sewer"), ("water", "storm", "sewer")]
+    assert [ug.unmapped_of(r) for r in rows] == [("storm",), ("water", "storm"), ("water", "storm", "sewer")]
     assert counts["unmapped"] == 3
     # A row without the fact (an older run, a test) raises nothing.
     assert ug.unmapped_of({}) == () and ug.with_utility([dict(rows[0])], snap)["main"] == 0
@@ -563,6 +563,9 @@ def test_the_config_names_the_pipe_maps_and_their_places() -> None:
     portland = "or/multnomah/portland"
     assert pipes.missing(portland, dict.fromkeys(("util_water_portland", "util_storm_portland",
                                                   "util_sewer_portland"), True)) == ()
+    # No storm drain or sewer near is no edge of the map: only water has one in every street.
+    assert pipes.missing(portland, {"util_water_portland": True}) == ()
+    assert pipes.missing(portland, {"util_storm_portland": True, "util_sewer_portland": True}) == ("water",)
     assert pipes.missing("or/multnomah/gresham", {"util_sewer_gresham": True}) == ("water", "storm")
     with pytest.raises(ValueError, match="not under layers"):
         ug.parse_pipe_maps({"pipe_maps": {"water": ["nope"], "storm": ["x"], "sewer": ["x"], "near_ft": 1}},

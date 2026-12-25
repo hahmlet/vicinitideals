@@ -178,3 +178,7 @@ pipe_maps:
   # the lot line; 100 ft leaves room for a main drawn off the street. A lot
   # with no feature of its place's map this near lies past the map's edge.
   near_ft: 100
+  # Asked of water alone: every served street has a water main. Many have no
+  # storm drain (a combined sewer, a ditch), and a sewer may run behind the
+  # lots, so none of those nearby is no sign that the map ends.
+  edge: [water]

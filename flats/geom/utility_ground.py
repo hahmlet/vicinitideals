@@ -60,14 +60,19 @@ class PipeMaps:
     #: Layer -> the place paths it serves (pipeline.yaml ``serves:``).
     serves: Mapping[str, tuple[str, ...]]
     near_ft: float
+    #: The kinds every built street has, so none near a lot means the map ends
+    #: short of it. Of the rest, none near only says no such pipe is there.
+    edge: frozenset[str] = frozenset({"water"})
 
     def missing(self, layer_id: str | None, near: Mapping[str, bool]) -> tuple[str, ...]:
         """The kinds of pipe no layer maps by a lot of place ``layer_id``:
-        none serves the place, or none that does came within ``near_ft``
-        (``near``: layer -> whether it did)."""
+        none serves the place, or, for the kinds in ``edge``, none that does
+        came within ``near_ft`` (``near``: layer -> whether it did)."""
         return tuple(
             kind for kind, keys in self.layers.items()
-            if not any(_under(layer_id, self.serves.get(k, ())) and near.get(k, False) for k in keys)
+            if not any(
+                _under(layer_id, self.serves.get(k, ())) and (kind not in self.edge or near.get(k, False)) for k in keys
+            )
         )
 
 
@@ -90,7 +95,10 @@ def parse_pipe_maps(doc: Mapping[str, Any], pipeline: Mapping[str, Any], layers:
     serves = {
         k: tuple(str(p) for p in ((datasets.get(k) or {}).get("serves") or ())) for v in got.values() for k in v
     }
-    return PipeMaps(got, serves, near)
+    edge = frozenset(str(x) for x in (raw.get("edge") or ()))
+    if stray := sorted(edge - set(PIPE_MAPS)):
+        raise ValueError(f"utility_ground.yaml pipe_maps: edge names no such map: {stray}")
+    return PipeMaps(got, serves, near, edge)
 
 
 @lru_cache(maxsize=1)
