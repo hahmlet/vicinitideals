@@ -20,7 +20,7 @@ import shapely
 
 from flats.designs.model import load_catalog
 from flats.encode.load import load_trusted
-from flats.ingest import quadfit
+from flats.ingest import door_spot, quadfit
 from flats.ingest.quadfit import court_in_front_yard, lot_from_row, screen_lot
 from flats.score import relief, slack
 from flats.score.flags import Colour
@@ -30,7 +30,8 @@ from flats.tests.test_quadfit_bridge import X0, Y0, row
 pytestmark = pytest.mark.unit
 
 #: The steps that stand the plan somewhere, in the order _screen_lot_once runs
-#: them. ``drawing_for`` is the first drawing (called inside the module).
+#: them. ``drawing_for`` is the first drawing (called inside the module), and
+#: ``doors_placed`` lives in :mod:`flats.ingest.door_spot`.
 STEPS = (
     "drawing_for",
     "court_turned",
@@ -38,6 +39,7 @@ STEPS = (
     "fire_checked",
     "slope_checked",
     "flatter_checked",
+    "doors_placed",
 )
 
 
@@ -109,7 +111,8 @@ def _court_ahead(s):
 
 
 def _spoil(monkeypatch, name: str) -> None:
-    real = getattr(quadfit, name)
+    where = door_spot if name == "doors_placed" else quadfit
+    real = getattr(where, name)
 
     def spoiled(*args, **kwargs):
         got = real(*args, **kwargs)
@@ -122,7 +125,15 @@ def _spoil(monkeypatch, name: str) -> None:
             return {**got, "court": [list(p) for p in court.exterior.coords]}
         return _court_ahead(got)
 
-    monkeypatch.setattr(quadfit, name, spoiled)
+    monkeypatch.setattr(where, name, spoiled)
+
+
+def _no_doors_placed(monkeypatch) -> None:
+    """Leave the plan where the step before the door search stood it. A court
+    across the front hides the doors from the street besides (FOLLOWUPS 531),
+    so that search now stands the plan again, its court behind, and the spoiled
+    drawing never reached the gate these tests are of."""
+    monkeypatch.setattr(door_spot, "doors_placed", lambda s, *args, **kwargs: s)
 
 
 @pytest.mark.parametrize("shape", [_interior, _corner], ids=["interior", "corner-alley"])
@@ -137,6 +148,8 @@ def test_a_court_any_step_stands_before_the_building_is_held(
         pytest.skip("the lot draws no fitting plan")
     if clean.signed.triage.name == "red" and clean.screening.triage.name == "red":
         pytest.skip("red both ways: the gate does not read it")
+    if step != "doors_placed":
+        _no_doors_placed(monkeypatch)
     _spoil(monkeypatch, step)
     (got,) = screen_lot(lot_from_row(shape(), corpus.layers), designs, **kw)
     if not (got.drawing and got.drawing.get("fits")):
@@ -147,3 +160,17 @@ def test_a_court_any_step_stands_before_the_building_is_held(
     assert got.facts.court_front_yard
     assert COURT_FRONT_YARD in got.signed.reasons or COURT_FRONT_YARD in got.screening.reasons
     assert got.signed.colour is not Colour.green
+
+
+@pytest.mark.parametrize("step", ["court_turned", "flatter_checked"])
+def test_the_door_search_after_it_shows_a_clean_plan_or_a_held_one(corpus, policies, monkeypatch, step) -> None:
+    """With the door search left in: on the interior lot it stands the plan
+    again, and what is shown is then read off the drawing itself, not the gate."""
+    _spoil(monkeypatch, step)
+    (got,) = screen_lot(lot_from_row(_interior(), corpus.layers), load_catalog().active(),
+                        rules=corpus, policy=policies[0], relief=policies[1], step_deg=30.0)
+    building, court = (shapely.Polygon(got.drawing[k]) for k in ("building", "court"))
+    behind = court.bounds[1] >= building.bounds[3] - 1e-6  # the street runs along the south
+    assert behind != court_in_front_yard(got)
+    if not behind:
+        assert got.facts.court_front_yard and got.signed.colour is not Colour.green

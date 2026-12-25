@@ -19,6 +19,8 @@ reaches it (:func:`flats.ingest.quadfit.side_door_checked`).
 
 from __future__ import annotations
 
+import dataclasses
+
 import pytest
 
 from flats.designs.model import Orientation
@@ -137,9 +139,31 @@ def test_a_zone_with_no_orientation_rule_is_unchanged() -> None:
     assert FLAG not in _codes(got)
 
 
+def _missing_by(ft: float):
+    """A search whose deepest window is ``ft`` short of what the screen asks
+    of the building and its court."""
+    whole = _fit(37.0, Orientation.width_facing, fits=False)
+    (asked,) = (c.threshold for c in _run(whole, (37.0,), **AXIS).checks if c.check == "fit_ft")
+    return dataclasses.replace(whole, best_depth_ft=asked - ft, slack_ft=asked - ft - whole.depth_ft)
+
+
 def test_a_fit_that_misses_is_not_flagged() -> None:
-    got = _run(_fit(37.0, Orientation.width_facing, fits=False), (), **AXIS)
-    assert FLAG not in _codes(got)
+    """RED on the fit: no plan stands there for a street's direction to matter
+    to. (This asked a fit 4 ft deeper than the lot needed and marked
+    ``fits=False``, which no search returns; since FOLLOWUPS 530 the depth
+    decides, below.)"""
+    got = _run(_missing_by(1.0), (), **AXIS)
+    assert got.colour is Colour.red and FLAG not in _codes(got)
+
+
+def test_a_fit_that_misses_inside_its_half_foot_is_held_like_one_that_fits() -> None:
+    """Such a plan is drawn and may be GREEN (Steph 2026-09-25), so it is asked
+    which way it stands (FOLLOWUPS 530: 1N2E21AD  -13100 was GREEN with its
+    doors unasked)."""
+    fit = _missing_by(0.3)
+    assert _run(fit, (37.0,), **AXIS).colour is Colour.green
+    got = _run(fit, (), **AXIS)
+    assert got.colour is Colour.yellow and FLAG in _codes(got)
 
 
 # --- the bridge: a door zone, no street line found --------------------------------------

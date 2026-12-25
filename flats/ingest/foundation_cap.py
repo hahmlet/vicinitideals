@@ -73,6 +73,7 @@ from types import SimpleNamespace
 from typing import Any
 
 from flats.designs.model import Orientation, StairRoom
+from flats.fit.searches import Itself
 from flats.foundation import cap as caps
 from flats.foundation import doors as door_face
 from flats.foundation import measure, model, place, support
@@ -510,11 +511,14 @@ def stair_room_of(
 
 def _terrain_key(terrain: Any) -> Any:
     """Which elevation models ``terrain`` reads, for the cache key: the same
-    lot and drawing on other ground is another answer."""
+    lot and drawing on other ground is another answer. One that names none is
+    known by itself, held by the key (:class:`flats.fit.searches.Itself`): its
+    bare ``id`` is the next one's once it is gone, and flat ground's GREEN
+    answered for a steep one so (FOLLOWUPS 530's test, on the full run)."""
     held = (*(getattr(terrain, "tiles", None) or ()), *(getattr(terrain, "state", None) or ()))
     tiles = tuple(getattr(x, "name", str(x)) for x in held)
     coarse = getattr(getattr(terrain, "coarse", None), "name", None)
-    return (tiles, coarse) if tiles or coarse is not None else id(terrain)
+    return (tiles, coarse) if tiles or coarse is not None else Itself(terrain)
 
 
 def forget() -> None:

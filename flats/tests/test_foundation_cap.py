@@ -126,6 +126,14 @@ def test_a_plan_on_a_tight_fit_is_read_like_any_other(green) -> None:
     assert _checked(tight, _Plane(0.3)).signed.colour is flag_plan.Colour.red
 
 
+def test_ground_that_names_no_model_never_answers_for_another() -> None:
+    """Python gives a dead object's ``id`` to the next: keyed by it, flat
+    ground's answer was found for the steep ground asked after it."""
+    kept = {}
+    for i in range(200):
+        assert kept.setdefault(fc._terrain_key(_Plane(float(i))), i) == i
+
+
 def test_no_green_stands_on_doors_nobody_read(green) -> None:
     for drawing in (None, {"fits": True}, {**green.drawing, "building": None}):
         out = _checked(dataclasses.replace(green, drawing=drawing), _Plane(0.0))
