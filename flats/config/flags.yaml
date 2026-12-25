@@ -2489,6 +2489,21 @@ types:
     approved_by: null
     approved_on: null
     raised_from: [POWER_OVER_PAVING_NOTED]
+  PIPE-MAP-NOT-HELD:
+    description: "No water, storm or sewer pipe map measured a GREEN's drawn building: none is held for the lot's place, or the lot lies past the edge of the one that is (more than near_ft in flats/config/utility_ground.yaml from any of its pipes). A note only: the colour does not move (FOLLOWUPS 533)"
+    kind: categorical
+    risk: possible
+    severity: 1
+    absorbs: null
+    resolution: document_review
+    scope: per_lot
+    key: [lot]
+    path: "Ask the water, storm and sewer utilities for their maps of the street and the lot before placing the building"
+    priority: later
+    status: pending
+    approved_by: null
+    approved_on: null
+    raised_from: [PIPE_MAP_NOT_HELD]
   DOORS-AT-STREET-END:
     description: "In Hillsboro, the only street line the drawn building's front doors face is the end of a dead-end street, which the city does not count as frontage (CDC 12.50.110 D.4), and no plan with its doors on another street was found GREEN. Lots like this would probably take several of our buildings, so the single-building plan is not the final word. Steph 2026-12-24 (rulings.yaml 2026-12-24-hillsboro-doors-at-a-street-end, FOLLOWUPS 517): yellow, never green and never red on this alone"
     kind: categorical

@@ -28,6 +28,18 @@ UNFINISHED = "unfinished"
 #: The townhouse form's own note, which no form's record repeats.
 LAND_DIVISION = "LAND-DIVISION"
 
+#: On the record of both forms: how many of the row's :data:`HOMES` homes have
+#: a street their front doors face as drawn, where that is fewer than all and
+#: the zone asks it of each townhouse (FOLLOWUPS 519). Absent, nothing is known
+#: against the townhouse form.
+DOOR_HOMES = "door_homes"
+#: On the record of a lot that works as townhouses only, whose homes' doors do
+#: not all face the street: how many do not. Moves no colour; kept so the lots
+#: can be counted for the colour question it leaves open (FOLLOWUPS 519).
+DOORS_SHORT = "doors_short"
+#: The homes in the pod's row of townhouses.
+HOMES = 4
+
 _RANK = {"green": 0, "yellow": 1, "red": 2}
 
 
@@ -69,8 +81,58 @@ def finished(
             elif _RANK.get(form.get("colour"), 3) < _RANK.get(colour, 1):
                 form = {"colour": "unknown", UNFINISHED: True}
         out[name] = form
+    _doors_checked(out)
     out["works_as"] = works_as(*((out.get(f) or {}).get("colour") == "green" for f in (APARTMENT, TOWNHOMES)))
     return out
 
 
-__all__ = ["APARTMENT", "LAND_DIVISION", "TOWNHOMES", "UNFINISHED", "finished", "works_as"]
+def door_words(homes: int) -> str:
+    """The lot page's sentence for a row whose townhouses' doors do not all
+    face the street (:data:`DOOR_HOMES`)."""
+    some = "None" if homes <= 0 else f"Only {homes}"
+    return (
+        f"{some} of the {HOMES} homes' front doors would face the street; "
+        "this zone needs each townhouse's door to."
+    )
+
+
+def _doors_checked(out: dict[str, Any]) -> None:
+    """``out`` with the townhouse form no longer working where the drawn plan
+    stands fewer than all :data:`HOMES` homes' doors toward a street and the
+    zone asks it of each (:data:`DOOR_HOMES`, written by
+    :func:`flats.ingest.quadfit.finished_forms`; FOLLOWUPS 519). A label, not
+    a colour: where the apartment form works too, the townhouse form's record
+    is YELLOW with the reason; where the townhouses are all that works, the
+    record is left and only marked (:data:`DOORS_SHORT`), for a colour
+    question this does not answer. A record without the count reads as
+    before, and a second pass changes nothing."""
+    homes = out.get(DOOR_HOMES)
+    if isinstance(homes, bool) or not isinstance(homes, int) or homes >= HOMES:
+        return
+    town, flat = out.get(TOWNHOMES), out.get(APARTMENT)
+    if not isinstance(town, Mapping) or town.get("colour") != "green":
+        return
+    if isinstance(flat, Mapping) and flat.get("colour") == "green":
+        out[TOWNHOMES] = {
+            "colour": "yellow",
+            "binds": [],
+            "flags": [],
+            DOOR_HOMES: homes,
+            "reason": door_words(homes),
+        }
+    else:
+        out[DOORS_SHORT] = HOMES - homes
+
+
+__all__ = [
+    "APARTMENT",
+    "DOORS_SHORT",
+    "DOOR_HOMES",
+    "HOMES",
+    "LAND_DIVISION",
+    "TOWNHOMES",
+    "UNFINISHED",
+    "door_words",
+    "finished",
+    "works_as",
+]

@@ -34,7 +34,7 @@
   <div class="q-row q-waiting" id="q-{{ item.q.id }}">
     <div><strong>{{ item.q.question }}</strong></div>
     <div class="muted q-meta">
-      {{ item.what }} · {{ item.key }} ·
+      {{ item.what|plain }} · {{ item.key }} ·
       {% if item.total %}open on {{ "{:,}".format(item.total) }} lot{{ "s" if item.total != 1 }}
         ({% for c in ["green", "yellow", "red", "unknown"] %}{% if item.lots.get(c) %}{{ "{:,}".format(item.lots[c]) }} {{ c }} {% endif %}{% endfor %})
       {% else %}no lot holds it open now{% endif %}
@@ -55,7 +55,7 @@
     <div><strong>{{ item.q.question }}</strong></div>
     <div style="margin-top:4px">{{ item.q.answer }}</div>
     <div class="muted q-meta">
-      {{ item.what }} · {{ item.key }} · answered by {{ item.q.answered_by }}{% if item.q.answered_at %}, {{ item.q.answered_at.strftime("%Y-%m-%d") }}{% endif %}
+      {{ item.what|plain }} · {{ item.key }} · answered by {{ item.q.answered_by }}{% if item.q.answered_at %}, {{ item.q.answered_at.strftime("%Y-%m-%d") }}{% endif %}
       {% if item.total %} · still open on {{ "{:,}".format(item.total) }} lot{{ "s" if item.total != 1 }} until it is encoded{% endif %}
     </div>
   </div>

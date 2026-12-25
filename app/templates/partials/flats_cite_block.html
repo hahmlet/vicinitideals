@@ -1,0 +1,15 @@
+{# What one reason rests on (Steph 2026-12-05): the code lines, the rulings, the measurement.
+   Shown in plain words: a ruling is named by its day ("our ruling of 24 Dec 2026") with its
+   id kept in data-ruling, and our own working references are taken out of every text
+   (app/services/flats_plain.py). The JSON lot report keeps the full text. #}
+{% macro cite_block(c) %}
+<div class="reason-cite muted" style="font-size:11px;margin:1px 0 3px 0">
+  Rests on:
+  {% for p in c.code %}{% if p.link %}<a class="cite-code" href="{{ p.link }}" target="_blank" rel="noopener" title="{{ p.ref }}">{{ p.section or p.ref }}</a>{% else %}<span class="cite-code" title="not held">{{ p.section or p.ref }}</span>{% endif %}{% if not loop.last %}, {% endif %}{% endfor %}
+  {% if c.code and c.ruling %}; {% endif %}
+  {% for r in c.ruling %}<span class="cite-ruling" data-ruling="{{ r.id }}" title="{{ r.ruling|plain }}">{{ r.id|ruling_label }}</span>{% if not loop.last %}, {% endif %}{% endfor %}
+  {% if c.measure %}{% if c.code or c.ruling %}; {% endif %}<span class="cite-measure">measured: {{ c.measure|plain }}</span>{% endif %}
+  {% if c.design %}<span class="cite-design"> (design: {{ c.design|plain }})</span>{% endif %}
+  {% if c.note %}<span class="cite-note" title="the run's citation key {{ c.key }}"> &mdash; {{ c.note|plain }}</span>{% endif %}
+</div>
+{% endmacro %}

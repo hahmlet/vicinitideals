@@ -104,6 +104,7 @@ from flats.encode.load import load_trusted
 from flats.score import cites as reason_cites
 from flats.encode.triage import Card, feed, fields_in, unscreened
 from flats.encode.worklist import KINDS, QUEUES
+from flats.ingest.finished_forms import door_words
 from flats.encode.worklist import Card as ReadingCard
 from flats.encode.worklist import card_key
 from flats.encode.worklist import context as reading_context
@@ -3100,6 +3101,7 @@ _REASON_WORDS = {
     "POWER_LINE_AT_BUILDING": "a high-voltage power line or tower stands on or within 10 ft of where the building would stand, and no other spot on the lot holds the plan: it is yellow until the utility says how far off a building must be",
     "POWER_LINE_APPROVAL": "the driveway or the parking would stand under Bonneville Power's high-voltage line or on its right-of-way, and no other spot on the lot keeps clear of it: Bonneville requires its own approval, so it is yellow until that is given",
     "POWER_OVER_PAVING_NOTED": "the driveway or the parking stands under or within 10 ft of a high-voltage power line, which is allowed (a note; the colour does not move)",
+    "PIPE_MAP_NOT_HELD": "we hold no map of the water, storm or sewer pipes here, so nothing checked the building against them; ask the utility before placing the building (a note; the colour does not move)",
     "DOORS_AT_STREET_END": "front doors: the building's doors would face only the end of a dead-end street, which Hillsboro does not count as street frontage, so it is yellow; a lot like this would probably take several of our buildings, so this one-building plan is not the final word",
     "STREET_UNBUILT_STRIP": "a strip of public street land with no street built on it runs along another side of the lot and counts as a second street, so it is yellow; a lot like this would probably take several of our buildings, so this one-building plan is not the final word",
     "STREET_MISSED_COUNTED": "another side of the lot also lies on a street or an alley that the lot map does not show: a street that runs along it or ends at it, a jog in the lot's own street, or a strip as narrow as an alley; the plan works without counting it and not with it, so it is yellow until someone checks that side",
@@ -3516,6 +3518,9 @@ def _form_fails(name: str, form: Mapping[str, Any]) -> str:
     red, what is still open where it is yellow."""
     if form.get("unfinished"):
         return f"the {name} form was not put through the last checks"
+    if isinstance(form.get("door_homes"), int) and not isinstance(form.get("door_homes"), bool):
+        # Each townhouse's own front door must face the street (FOLLOWUPS 519).
+        return door_words(int(form["door_homes"]))
     colour = str(form.get("colour") or "unknown")
     binds, flags = _bind_rows(form), _flag_rows(form)
     if colour == "red" and binds:

@@ -320,7 +320,7 @@ from flats.ingest import (
     washington_streams,
     widened_street,
 )
-from flats.ingest.finished_forms import APARTMENT, LAND_DIVISION, TOWNHOMES, works_as
+from flats.ingest.finished_forms import APARTMENT, DOOR_HOMES, LAND_DIVISION, TOWNHOMES, works_as
 from flats.ingest.finished_forms import finished as forms_finished
 from flats.ingest.normalize import zone_for
 from flats.ingest.shared_court import with_ruled_out
@@ -2328,6 +2328,11 @@ class QuadfitLot:
     #: they keep a building off (:mod:`flats.geom.utility_ground`, FOLLOWUPS
     #: 514); None where there is none, or nothing read them.
     utility: utility_ground.Reading | None = None
+    #: The pipe maps (water, storm, sewer) that measured nothing by the lot:
+    #: none serves its place, or it lies past the map's edge
+    #: (:data:`flats.geom.utility_ground.UNMAPPED_KEY`, FOLLOWUPS 533). A
+    #: GREEN with any says so in a note; the colour does not move.
+    pipe_maps_missing: tuple[str, ...] = ()
     #: How that ground is closed to the plan (:mod:`flats.ingest.clear_of_utility`,
     #: which sets it on the second screen of a lot whose plan stands on it);
     #: "": not at all, the plan is read against it at the end.
@@ -4050,6 +4055,7 @@ def lot_from_row(
         pdx_overlays=pdx.decode(row.get(pdx.ROW_KEY)),
         sewer=sewer.reading_of(row),
         utility=utility_ground.reading_of(row),
+        pipe_maps_missing=utility_ground.unmapped_of(row),
         stub_ends=() if _is_true(row.get("fronts_cul_de_sac")) else tuple(decode_rays(row.get(STUB_ENDS_KEY)) or ()),
         foundation_classes=foundation_cap.classes_of(row),
         clear_vision=_clear_vision(row, layers),
@@ -5306,6 +5312,151 @@ def drawn_door_turned(s: "Screened", drawing: Mapping[str, Any] | None = None) -
         return False
     runs = [r for r in _door_runs(s.lot) if r]
     return not (runs and _doors_face_a_street(ring, width, (), ENTRANCE_TURN_DEG, runs))
+
+
+#: The homes in a row of the pod's townhouses, each with its own quarter of
+#: the door wall (:func:`townhouse_doors`).
+TOWNHOUSE_HOMES = 4
+#: How much of a home's quarter of the door wall may lack street straight out
+#: in front and the home still face it (:func:`townhouse_doors`). The whole
+#: wall faces a street with :data:`DOOR_LINE_MIN_FT` of it seen: one home's
+#: width, the room for one door wherever it stands in it. A home whose door
+#: stands anywhere in its own quarter is the same measure on that quarter --
+#: all of it -- less the drawing's error (about a foot), so no home loses its
+#: door to a gap the drawing cannot tell (FOLLOWUPS 519).
+HOME_DOOR_SLACK_FT = 1.0
+#: The stored entrance texts (the document of ``entrance_faces_street``'s
+#: quote) whose own townhouse standard asks EACH townhouse's entrance to face
+#: the street, and where it says so (FOLLOWUPS 519). A zone whose text is not
+#: clearly "each" -- Portland's "each structure", Hillsboro's "a dwelling
+#: unit" -- is not here, and its label is left alone. Each also lets the door
+#: open onto a porch or a common open space instead; the pod takes none of
+#: those (rulings.yaml ``2026-11-08-no-porch-end-door``, read for Beaverton).
+EACH_TOWNHOUSE_ENTRY: Mapping[str, str] = {
+    "or/washington/beaverton/bdc.60.05.design-review-standards.txt": (
+        "or/washington/beaverton/bdc.60.05.design-review-standards.txt#L3408"
+    ),
+    "or/washington/_unincorporated/cdc.430-84.middle-housing.txt": (
+        "or/washington/_unincorporated/cdc.430-84.middle-housing.txt#L306"
+    ),
+    "or/clackamas/oregon-city/17.zoning.txt": "or/clackamas/oregon-city/17.zoning.txt#L5230",
+    "or/multnomah/gresham/7/7.0420.txt": "or/multnomah/gresham/7/7.0431.txt#L10",
+}
+
+
+def _each_entry(rules: Any) -> bool:
+    """Whether the zone's entrance standard, as stored, asks each townhouse's
+    own entrance to face the street (:data:`EACH_TOWNHOUSE_ENTRY`)."""
+    values = getattr(rules, "values", None)
+    got = values.get("entrance_faces_street") if isinstance(values, Mapping) else None
+    quote = getattr(getattr(got, "prov", None), "quote", None) or ""
+    return quote.split("#", 1)[0] in EACH_TOWNHOUSE_ENTRY
+
+
+def _home_faces(
+    quarter: tuple[tuple[float, float], tuple[float, float]],
+    wall: tuple[tuple[float, float], tuple[float, float]],
+    centre: tuple[float, float],
+    near: Sequence[tuple[float, float, float, float]],
+    runs: Sequence[Sequence[tuple[float, float]]],
+    faced: Sequence[bool],
+    turn: float,
+    past: Any,
+    need: float,
+) -> bool:
+    """Whether ``need`` feet of one home's ``quarter`` of the door ``wall``
+    have a street of ``near`` straight out in front, or a bent frontage of
+    ``runs`` the whole wall faces (``faced``), not seen over ``past``."""
+    (qa, qb), (wa, wb) = quarter, wall
+    # The building's centre moved square behind the quarter's middle, so the
+    # quarter is read as the wall is (:func:`flats.geom.door_far.ahead_ft`).
+    mid = ((wa[0] + wb[0]) / 2.0, (wa[1] + wb[1]) / 2.0)
+    qmid = ((qa[0] + qb[0]) / 2.0, (qa[1] + qb[1]) / 2.0)
+    back = (qmid[0] + centre[0] - mid[0], qmid[1] + centre[1] - mid[1])
+    if door_far.ahead_ft(quarter, back, near, turn, _BAND_FT, past) >= need:
+        return True
+    for run, ok in zip(runs, faced):
+        seen = door_far.stretch_ahead(quarter, back, run, turn, 0.0, _BAND_FT) if ok else None
+        if seen is not None and door_far._across_ft(qa, qb, (seen,), past) >= need:
+            return True
+    return False
+
+
+def townhouse_doors(s: "Screened") -> int | None:
+    """How many of the row's :data:`TOWNHOUSE_HOMES` homes have a street their
+    front doors face, as ``s``'s plan is drawn, on the best of the walls that
+    may carry the doors -- where the zone asks each townhouse's entrance to face
+    the street (:func:`_each_entry`) and its rule binds the townhouse form
+    (:func:`flats.score.paper.drawn_door_limit`); None where it does not, or
+    nothing fitting is drawn (FOLLOWUPS 519).
+
+    Each home has its own quarter of the door wall. It faces a street where all
+    of its quarter but :data:`HOME_DOOR_SLACK_FT` has one straight out in front,
+    read as :func:`drawn_door_turned` reads the whole wall: the same lines
+    (:func:`_door_faces`), the same angle, the same reach, the court no ground
+    a door looks over, and, for a row kept to its front, the street seen at
+    whatever distance across the row's own open yard
+    (:func:`flats.geom.door_far.open_ahead`). Two streets round a corner add
+    up: each home asks only for its own. Reads the drawing; screens nothing."""
+    if s.design.door_face != "width":
+        return None
+    twin = s.design if s.design.plat is Plat.unit_lots else townhouse(s.design)
+    limit = drawn_door_limit(s.rules, twin)
+    if limit is None or not _each_entry(s.rules):
+        return None
+    drawing = s.drawing
+    if not drawing or not drawing.get("fits"):
+        return None
+    ring = drawing.get("building")
+    if not ring or len(ring) < 4:
+        return None
+    from shapely.geometry import LineString, Polygon
+
+    lines, runs, front_only = _door_faces(s, s.lot)
+    runs = tuple(tuple(r) for r in runs if len(r) >= 2)
+    if not lines and not runs:
+        return 0 if front_only else None
+    pts = [tuple(p) for p in ring]
+    if pts[0] == pts[-1]:
+        pts = pts[:-1]
+    if len(pts) < 3:
+        return None
+    width = s.design.footprint.width_ft
+    walls = _door_walls(pts, width)
+    past = door_far.ground(drawing.get("court"))
+    building = Polygon(pts)
+    nearest = min(
+        building.distance(g)
+        for g in (*(LineString(((x1, y1), (x2, y2))) for x1, y1, x2, y2 in lines), *(LineString(r) for r in runs))
+    )
+    centre = (building.centroid.x, building.centroid.y)
+    turn = _door_turn(limit)
+    far = door_limit(s.rules, twin) is None and not _shut_line(s.lot)
+    lot_geom = (s.screened_on or s.lot).lot_geom
+    best = 0
+    for a, b in walls:
+        wa, wb = (float(a[0]), float(a[1])), (float(b[0]), float(b[1]))
+        reach = nearest + DOOR_STREET_REACH_FT
+        near = door_far.joined((wa, wb), lines, turn, reach)
+        faced = [_run_faced((wa, wb), centre, run, limit, reach, past) for run in runs]
+        cut = [
+            (wa[0] + (wb[0] - wa[0]) * k / TOWNHOUSE_HOMES, wa[1] + (wb[1] - wa[1]) * k / TOWNHOUSE_HOMES)
+            for k in range(TOWNHOUSE_HOMES + 1)
+        ]
+        quarters = list(zip(cut, cut[1:]))
+        need = max(0.0, math.dist(wa, wb) / TOWNHOUSE_HOMES - HOME_DOOR_SLACK_FT)
+        got = sum(
+            _home_faces(q, (wa, wb), centre, near, runs, faced, turn, past, need)
+            or (
+                far
+                and door_far.open_ahead(
+                    drawing, [q], lines, list(runs), lot_geom, turn, need, _BAND_FT
+                )
+            )
+            for q in quarters
+        )
+        best = max(best, int(got))
+    return best
 
 
 #: How far out behind its court a WHOLE rear alley (or a side alley, beside a
@@ -11848,7 +11999,14 @@ def finished_forms(s: Screened) -> dict[str, Any] | None:
     """The record of both forms as the finished answer ``s`` leaves it, for
     the row (:func:`flats.ingest.finished_forms.finished`, FOLLOWUPS 364)."""
     worn = form_record(s)
-    return forms_finished(s.forms, worn["colour"], worn.get("binds", ()), worn.get("flags", ()))
+    forms = s.forms
+    if forms:
+        # Each home's own front door, where the zone asks it of townhouses:
+        # the label, not the colour (FOLLOWUPS 519).
+        homes = townhouse_doors(s)
+        if homes is not None and homes < TOWNHOUSE_HOMES:
+            forms = {**forms, DOOR_HOMES: homes}
+    return forms_finished(forms, worn["colour"], worn.get("binds", ()), worn.get("flags", ()))
 
 
 #: Whether :func:`townhouse_checked` screens the townhouses as well.
@@ -11974,7 +12132,8 @@ def townhouse_end_checked(
     and nothing carried over from the apartment plan. Its answer is taken
     only where strictly better, with the land division beside it, and either
     way both finished answers are recorded. A GREEN lot is never asked, so
-    none can fall."""
+    none can fall; its townhouses' record is finished once the lot's row is
+    written (:func:`other_form_finished`)."""
     out = list(got)
     for i, (design, s) in enumerate(zip(designs, got)):
         if not _townhouse_unfinished(s):
@@ -11985,6 +12144,62 @@ def townhouse_end_checked(
         else:
             out[i] = dataclasses.replace(s, forms=forms_record(s, alt, kept=APARTMENT))
     return out
+
+
+#: Whether a GREEN lot's townhouse form, GREEN part way, is screened to the end
+#: for the record (:func:`other_form_finished`, FOLLOWUPS 369). Off, the record
+#: says what it said before.
+_OTHER_FORM_FINISHED: contextvars.ContextVar[bool] = contextvars.ContextVar("other_form_finished", default=True)
+
+
+@contextlib.contextmanager
+def other_form_part_way() -> Iterator[None]:
+    """Leave a GREEN lot's other form at its part-way answer
+    (:data:`_OTHER_FORM_FINISHED` off)."""
+    token = _OTHER_FORM_FINISHED.set(False)
+    try:
+        yield
+    finally:
+        _OTHER_FORM_FINISHED.reset(token)
+
+
+def _other_form_unfinished(s: Screened) -> bool:
+    """Whether ``s``, a finished GREEN answer on the apartment form, records
+    the townhouses as working on their answer from part way through the
+    screen (``s.forms`` as :func:`townhouse_checked` wrote it), before the last
+    checks. Not where the zone asks nothing different of them (their answer
+    is the lot's own), nor where they were short of GREEN there (they do not
+    claim to work). The other way round does not arise: the townhouses are
+    kept over a GREEN apartment form nowhere (:func:`townhouse_checked` keeps
+    them only strictly better, YELLOW on a tie, or RED both ways)."""
+    forms = s.forms or {}
+    twin = forms.get(TOWNHOMES) or {}
+    green = flag_plan.Colour.green
+    return (
+        _OTHER_FORM_FINISHED.get()
+        and s.signed.colour is green
+        and s.design.plat is Plat.one_lot
+        and forms.get("kept") == APARTMENT
+        and twin.get("screened") is not False
+        and twin.get("colour") == green.value
+    )
+
+
+def other_form_finished(
+    s: Screened, written: dict[str, Any], *, again: Callable[[Design], Screened]
+) -> dict[str, Any]:
+    """``written``, the row of ``s``, with the townhouse form's own finished
+    answer in its record of both forms (FOLLOWUPS 369 leftover: 1N1E36BC
+    -03600 read "both", its townhouses YELLOW to the end). ``again`` is the
+    whole screen of one design, every step the lot's own answer went through.
+    Asked of :func:`_other_form_unfinished` lots only, once each, after the
+    lot's row is written: the lot's answer and everything else on the row
+    stay as they were, and the second screen's plan is never taken."""
+    if not _other_form_unfinished(s):
+        return written
+    alt = again(townhouse(s.design))
+    forms = finished_forms(dataclasses.replace(s, forms=forms_record(s, alt, kept=APARTMENT)))
+    return {**written, "forms": json.dumps(forms, separators=(",", ":")) if forms is not None else None}
 
 
 def screen_lot(
@@ -22088,6 +22303,17 @@ def _work_chunk(rows: list[dict[str, Any]]) -> list[dict[str, Any]]:
         # One whose missed street could not be read beside a second reading of
         # its own is held as a marked one (FOLLOWUPS 520).
         missed = row.get(missed_streets.MARK) or (None if lot.strip_reading else row.get(missed_streets.KIND))
+
+        def last(s: Screened) -> Screened:
+            # And one GREEN on a street the city's paving record does not hold
+            # (FOLLOWUPS 532): asked last, of the plan the row shows.
+            return street_paved.checked(_missed_held(s, missed), _WORKER.get("street_edges"))
+
+        def alone(design: Design) -> Screened:
+            (one,) = strips(lot, [design])
+            return last(one)
+
+        answers = []
         # And a lot that reads worse than a past release's plan did is all of
         # that once more where that plan stood (FOLLOWUPS 526).
         known = functools.partial(
@@ -22101,9 +22327,11 @@ def _work_chunk(rows: list[dict[str, Any]]) -> list[dict[str, Any]]:
             if lot.searches.spent and s.foundation is not None:
                 # Cut short where it was (FOLLOWUPS 526): the row says so.
                 s = dataclasses.replace(s, foundation={**s.foundation, "searches_spent": True})
-            # And one GREEN on a street the city's paving record does not hold
-            # (FOLLOWUPS 532): asked last, of the plan the row shows.
-            out.append(row_for(street_paved.checked(_missed_held(s, missed), _WORKER.get("street_edges"))))
+            s = last(s)
+            answers.append((s, row_for(s)))
+        # A GREEN lot's townhouses, said to work part way, screened to the end
+        # for the record alone, once every row of the lot is written (FOLLOWUPS 369).
+        out.extend(other_form_finished(s, written, again=alone) for s, written in answers)
     return out
 
 
@@ -22580,10 +22808,11 @@ def run(
         f"{sewered[sewer.STREET_MAIN]:,} with another provider's main in the street (yellow), "
         f"{sewered[sewer.UNMEASURED]:,} unmeasured (flag), {sewered[sewer.SERVED]:,} served"
     )
-    piped = utility_ground.with_utility(rows, sources, log)
+    piped = utility_ground.with_utility(rows, sources, log, _layer_id)
     log(
         f"bridge: ground a building must keep off: {piped['main']:,} lots by a public pipe, {piped['easement']:,} "
-        f"by a sewer easement, {piped['power']:,} by a transmission line, {piped['tower']:,} by a tower"
+        f"by a sewer easement, {piped['power']:,} by a transmission line, {piped['tower']:,} by a tower; "
+        f"{piped.get('unmapped', 0):,} with a water, storm or sewer map missing by them"
     )
     classed_ground = foundation_cap.with_classes(rows, foundation_classes)
     log(f"bridge: six-step cap: ground classes read on {classed_ground:,} of {len(rows):,} lots"

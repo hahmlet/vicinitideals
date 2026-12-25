@@ -48,6 +48,8 @@ POWER_REASON = "POWER_LINE_AT_BUILDING"
 APPROVAL_FLAG = "POWER-LINE-APPROVAL"
 APPROVAL_REASON = "POWER_LINE_APPROVAL"
 NOTE_FLAG = "POWER-LINE-OVER-PAVING"
+#: A GREEN with no water, storm or sewer map by it (FOLLOWUPS 533): a note.
+UNMAPPED_FLAG = "PIPE-MAP-NOT-HELD"
 RULING = (
     "rulings.yaml 2026-12-24-building-clear-of-pipes-and-power-lines (coordinator call): "
     "yellow where no other plan clears it, never red for this alone"
@@ -131,6 +133,25 @@ def noted(s: Any, on: Sequence[str]) -> Any:
     return dataclasses.replace(s, screening=add(s.screening), signed=add(s.signed))
 
 
+def unmapped(s: Any, maps: Sequence[str]) -> Any:
+    """``s`` with a note of the pipe ``maps`` (water, storm, sewer) that
+    measured nothing by the lot, where it is GREEN (FOLLOWUPS 533). The colour
+    does not move and nothing is screened again."""
+    from flats.score.screen import PIPE_MAP_NOT_HELD
+
+    if not maps or held_plan.rank(s) != held_plan.GREEN:
+        return s
+    flag = flag_plan.Flag(
+        UNMAPPED_FLAG, flag_plan.LOT, PIPE_MAP_NOT_HELD,
+        source=f"no {' or '.join(maps)} pipe map measured the lot: none is held for its place, or its edge is past it",
+    )
+
+    def add(x: Any) -> Any:
+        return x if any(f.code == UNMAPPED_FLAG for f in x.flags) else dataclasses.replace(x, flags=(*x.flags, flag))
+
+    return dataclasses.replace(s, screening=add(s.screening), signed=add(s.signed))
+
+
 def checked(
     lot: Any,
     designs: Sequence[Any],
@@ -144,8 +165,11 @@ def checked(
     screens one design on another reading of the lot, the whole way; ``shown``
     is a drawing as the row stores it."""
     ground = lot.utility
-    if ground is None or lot.utility_closed:
+    if lot.utility_closed:
         return list(got)
+    gaps = tuple(getattr(lot, "pipe_maps_missing", ()) or ())
+    if ground is None:
+        return [unmapped(x, gaps) for x in got]
 
     def one(s: Any) -> Any:
         if not held_plan.rank(s):
@@ -164,7 +188,7 @@ def checked(
                 return found
         return held(s, on)
 
-    return [noted(x, ground.over_paving(shown(x.drawing))) for x in map(one, got)]
+    return [unmapped(noted(x, ground.over_paving(shown(x.drawing))), gaps) for x in map(one, got)]
 
 
 __all__ = [
@@ -177,6 +201,7 @@ __all__ = [
     "POWER_FLAG",
     "POWER_REASON",
     "ROOM",
+    "UNMAPPED_FLAG",
     "WAYS",
     "building_off",
     "checked",
@@ -184,4 +209,5 @@ __all__ = [
     "held",
     "noted",
     "room",
+    "unmapped",
 ]

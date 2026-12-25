@@ -34,7 +34,7 @@
       {% for q in queue %}
       <tr class="queue-row" data-flag="{{ q.code }}" data-key="{{ q.key }}">
         <td>{{ priority_words.get(q.priority, q.priority) }}</td>
-        <td>{{ q.what }}{% if q.pending %} <span class="badge badge-yellow" title="Nobody has approved this kind's numbers yet">proposed</span>{% endif %}
+        <td>{{ q.what|plain }}{% if q.pending %} <span class="badge badge-yellow" title="Nobody has approved this kind's numbers yet">proposed</span>{% endif %}
           {% if not q.registered %} <span class="badge badge-red">not a registered kind</span>{% endif %}</td>
         <td class="muted">{{ q.key or "each lot" }}</td>
         <td>{{ resolution_words.get(q.resolution, q.resolution) }}</td>
