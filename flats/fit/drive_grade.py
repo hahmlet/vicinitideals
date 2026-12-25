@@ -119,9 +119,10 @@ def _grade(p0: tuple[float, float], p1: tuple[float, float]) -> float:
     return abs(p1[1] - p0[1]) / run * 100.0 if run > 0 else 0.0
 
 
-def steepest(profile: Profile, run_ft: float) -> float | None:
+def steepest(profile: Profile, run_ft: float, up: bool | None = None) -> float | None:
     """The steepest fall over any ``run_ft`` of the profile, percent; None
-    where the profile is shorter than one run."""
+    where the profile is shorter than one run. ``up``: only the stretches that
+    climb from the street, or only those that fall."""
     if length(profile) < run_ft - 1e-6:
         return None
     best = 0.0
@@ -131,7 +132,8 @@ def steepest(profile: Profile, run_ft: float) -> float | None:
             j += 1
         if j >= len(profile):
             break
-        best = max(best, _grade(profile[i], profile[j]))
+        if up is None or (profile[j][1] >= profile[i][1]) is up:
+            best = max(best, _grade(profile[i], profile[j]))
     return best
 
 

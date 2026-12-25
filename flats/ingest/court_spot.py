@@ -402,6 +402,10 @@ SPOT_READ = frozenset(
         "CLOSER_LOOK_DRIVE_BEND", "ACCESS-DRIVE-BEND-TIGHT",
         # A drive that meets its street at a slant (flats.ingest.drive_angles, FOLLOWUPS 505).
         "CLOSER_LOOK_DRIVE_ANGLE", "ACCESS-DRIVE-ANGLE",
+        # A drawn piece on steep ground (flats.ingest.ground_barred, FOLLOWUPS 518).
+        "CLOSER_LOOK_PLAN_ON_STEEP", "MEASURE-PLAN-ON-STEEP",
+        # Too steep a climb from the street (flats.ingest.climb, FOLLOWUPS 518).
+        "CLOSER_LOOK_STREET_CLIMB", "MEASURE-STREET-CLIMB",
     }
 )
 

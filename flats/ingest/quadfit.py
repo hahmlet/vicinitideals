@@ -259,6 +259,7 @@ from flats.geom import access_setback, access_strip, busy_fronts, corner_rank, d
 from flats.geom import house_drives
 from flats.geom.flag_lot import observed_flag_lot, shape_record
 from flats.geom import sewer
+from flats.geom import utility_ground
 from flats.ingest import door_transit
 from flats.ingest import foundation_cap
 from flats.foundation import settings as foundation_settings
@@ -275,7 +276,9 @@ from flats.ingest.flatter import (
 from flats.ingest import (
     all_holds,
     busier_street,
+    clear_of_utility,
     cap_layouts,
+    climb,
     court_spot,
     door_spot,
     drive_angles,
@@ -285,6 +288,8 @@ from flats.ingest import (
     either_street,
     far_doors,
     front_max_place,
+    ground_barred,
+    ground_close,
     held_plan,
     hose_yard,
     load_rows,
@@ -2311,6 +2316,14 @@ class QuadfitLot:
     #: of a lot RED on the hose alone (:mod:`flats.ingest.widened_street`,
     #: FOLLOWUPS 380); what passes on it is held YELLOW.
     street_widened: bool = False
+    #: The public pipes, easements and power lines near the lot and the ground
+    #: they keep a building off (:mod:`flats.geom.utility_ground`, FOLLOWUPS
+    #: 514); None where there is none, or nothing read them.
+    utility: utility_ground.Reading | None = None
+    #: How that ground is closed to the plan (:mod:`flats.ingest.clear_of_utility`,
+    #: which sets it on the second screen of a lot whose plan stands on it);
+    #: "": not at all, the plan is read against it at the end.
+    utility_closed: str = ""
     #: Whether doors across the lot's own yard from a street count as facing it
     #: (:func:`drawn_doors_far`). On only for the second look at a plan held on
     #: its drawn doors (:mod:`flats.ingest.far_doors`, FOLLOWUPS 367).
@@ -3137,7 +3150,7 @@ def envelope_for(
         fallback, lot.facts.envelope_rear_ft, "quadfit", ground=on_lot, yards_read=False
     )
     if lot.lot_geom is None or lot.edges is None or lot.edges.tier is Tier.landlocked:
-        return quadfit
+        return clear_of_utility.room(lot, quadfit)
     edges = dedicated(lot.edges, rules, lot.zone)
     split = rear_off_alley(lot.edges)
     part = alleyed is not None and part_rear_alley(lot)
@@ -3148,7 +3161,7 @@ def envelope_for(
         depth_rear_ft=depth_rear_ft,
     )
     if setbacks is None:
-        return quadfit
+        return clear_of_utility.room(lot, quadfit)
     # A utility easement the code forbids building on, assumed along every
     # street line where Steph's ruling reaches the lot (FOLLOWUPS 43).
     setbacks = easement.floored(setbacks, lot.facts.easement_street_ft)
@@ -3189,10 +3202,10 @@ def envelope_for(
         # Only the rear is in doubt, and the court's ground takes no rear:
         # it is cut from the front and side yards these rules do resolve
         # (FOLLOWUPS 33(c)), not the whole lot.
-        return dataclasses.replace(
+        return clear_of_utility.room(lot, dataclasses.replace(
             quadfit, ground=lot.searches.ground(lot.lot_geom, edges, _open_rear(setbacks, strip), less=taken),
             yards_read=True,
-        )
+        ))
     geom = lot.searches.ground(lot.lot_geom, edges, setbacks, less=taken)
     cut = None if strips else setbacks.largest_ft
     if part and setbacks.alley_rear_ft is not None and setbacks.alley_rear_ft < setbacks.rear_ft:
@@ -3225,7 +3238,7 @@ def envelope_for(
             _open_rear(setbacks, strip), side_ft=strip, side_larger_ft=None, larger_side=None
         )
         side_ground = lot.searches.ground(lot.lot_geom, edges, opened, less=taken)
-    return Envelope(geom, cut, "flats", setbacks, ground, side_ground=side_ground)
+    return clear_of_utility.room(lot, Envelope(geom, cut, "flats", setbacks, ground, side_ground=side_ground))
 
 
 def _open_rear(setbacks: Setbacks, strip: float) -> Setbacks:
@@ -4022,6 +4035,7 @@ def lot_from_row(
         drawn_edges=drawn_edges(row, layers, observed),
         pdx_overlays=pdx.decode(row.get(pdx.ROW_KEY)),
         sewer=sewer.reading_of(row),
+        utility=utility_ground.reading_of(row),
         foundation_classes=foundation_cap.classes_of(row),
         clear_vision=_clear_vision(row, layers),
         road_jogs=_count_json(row.get("road_jogs_json")),
@@ -8019,7 +8033,9 @@ def _aisle_on(
         env = dataclasses.replace(env, ground=env.side_ground)
     key = (*_search_key(env), res)
     if key not in fitters:
-        fitters[key] = here.searches.fitter(env.geom, angles, env.ground, res=res)
+        fitters[key] = here.searches.fitter(
+            env.geom, angles, env.ground, res=res, building_off=clear_of_utility.building_off(here)
+        )
     fitter = fitters[key]
     limit = door_limit(got, design)
     tied = front_doors(here, got, design, front, streets)
@@ -9594,8 +9610,7 @@ def _drive_shown_kept(s: Screened, lot: QuadfitLot, reads: Callable[[Screened], 
     its ground with it (:func:`_drive_ground_kept`), clear of the ground the lot
     may not use, lets a car use every stall from there (:func:`_mouth_open`),
     and keeps its colour on every reading of where a drive stands."""
-    drive = _ring_poly(_route_held(s.drawing))
-    if any(g is not None and drive.intersection(g).area > side_drive.GRAZE_SQFT for g in (lot.carve, lot.steep)):
+    if ground_barred.crosses(lot, _ring_poly(_route_held(s.drawing))):
         return False
     drawn = {**s.drawing, side_drive.KEY: _route_held(s.drawing)}
     return _mouth_open(s, lot) and _drive_ground_kept(s, lot, drawn) and _shown_green(stream_checked(reads(s), lot))
@@ -10749,8 +10764,6 @@ def _gap_routed(s: Screened, place: Any) -> Screened | None:
     street does not: the plan stands, and the route is the drive it shows
     (:data:`STRIP_ROUTE_KEY`), read as such by the checks that follow. None
     where the lane is the part too near, or no such route keeps the figure."""
-    from flats.fit.front_drive import routed
-
     plan, most = s.drawing or {}, place.figures_ft[-1]
     lane = _ring_poly(plan.get("lane"))
     off = (
@@ -10759,7 +10772,7 @@ def _gap_routed(s: Screened, place: Any) -> Screened | None:
     )
     if off is None or off + DRIVEWAY_GAP_TOL_FT < most:
         return None
-    clear = routed(plan, s.lot.lot_geom, keep_ft=most, **_drive_lines(s, s.lot))
+    clear = ground_barred.routed_clear(plan, s.lot, keep_ft=most, **_drive_lines(s, s.lot))
     ring = _ring_of_shape(clear)
     if ring is None:
         return None
@@ -11981,7 +11994,12 @@ def screen_lot(
 
     And one RED on the fire hose alone, on a street its strip will widen, is
     asked whether the hose reaches from the widened street, and is then YELLOW
-    (:func:`flats.ingest.widened_street.checked`)."""
+    (:func:`flats.ingest.widened_street.checked`).
+
+    The very last asks where the plan all of that kept stands: on a public pipe
+    or at a power line, the lot is all of it once more with that ground closed
+    to the building, and is held YELLOW where no plan stands clear
+    (:func:`flats.ingest.clear_of_utility.checked`)."""
     def finished(some: Sequence[Design], here: QuadfitLot = lot) -> list[Screened]:
         return _finished(
             here, some, rules=rules, policy=policy, relief=relief, step_deg=step_deg,
@@ -12018,12 +12036,20 @@ def screen_lot(
 
     if not lot.facts.landlocked and door_bearings(lot):
         got = side_door_steps.checked(designs, got, again=sideways)
-    return widened_street.checked(
+    got = widened_street.checked(
         lot,
         shared_drive.checked(lot, designs, got, again=one),
         moved=lambda s: _widened_strips(lot, s.rules),
         again=one,
     )
+
+    def closed(here: QuadfitLot, design: Design) -> Screened | None:
+        return next(iter(screen_lot(
+            here, [design], rules=rules, policy=policy, relief=relief, step_deg=step_deg,
+            roads=roads, terrain=terrain,
+        )), None)
+
+    return clear_of_utility.checked(lot, designs, got, again=closed, shown=shown_drawing)
 
 
 def _finished(
@@ -12145,6 +12171,16 @@ def _finished(
         lot, got, by=dataclasses.replace(by, routed=drive_angles.needs_square(drive_bends.needs_bend(drive_needs_route))),
         run=again, fronts=lambda s: _fronts_on_offer(lot, s), fronting=_front_taken, search=drive_angles.SEARCH,
     )
+    climbs = climb.holds(terrain, roads)
+    # And a GREEN with a drawn piece on ground too steep to build or park on, or
+    # too steep a climb from its street: the same for a spot clear of it (FOLLOWUPS 518); one left there is held below.
+    got = drive_elsewhere.replaced(
+        lot, got, by=dataclasses.replace(by, routed=ground_barred.needs_clear(drive_needs_route, climbs), as_read=True),
+        run=again, fronts=lambda s: _fronts_on_offer(lot, s), fronting=_front_taken,
+        search=ground_barred.search(
+            lambda s, here: _shown_green(drive_angles.checked(drive_bends.checked(s, here), here)), climbs
+        ),
+    )
     got = [form_carried(a, b) for a, b in zip(first, got, strict=True)]
     settled = [front_max_held(planner_tie_noted(lot, s)) for s in got]
 
@@ -12185,16 +12221,17 @@ def _finished(
         run_stated=stated, side_yard_held=_side_yard_held,
     ))
     # Last, on the plan the row shows: every step above may stand it elsewhere
-    # (FOLLOWUPS 349, 378, 505). A step added later goes above this line.
+    # (FOLLOWUPS 349, 378, 505, 518). A step added later goes above this line.
     if getattr(lot, "drive_try", None) is None:
         reads = _drive_place_reads(lot, roads, policy=policy, relief=relief)
         final = [drive_angles.shown(s, lot, lambda at: _drive_shown_kept(at, lot, reads)) for s in final]
-        final = [drive_angles.checked(drive_bends.checked(s, lot), lot) for s in final]
+        final = [ground_barred.checked(drive_angles.checked(drive_bends.checked(s, lot), lot), lot) for s in final]
         # Where its drive stands, once more on the drawing kept: a step above may
         # have drawn it, or screened the plan again from its facts and lost the
         # hold (FOLLOWUPS 521).
         final = [drive_spot_checked(s, s.screened_on or lot) for s in final]
         final = [_vehicle_area_checked(s, s.screened_on or lot) if _shown_green(s) else s for s in final]
+        final = [ground_close.noted(climb.checked(s, lot, terrain, roads), lot, terrain, roads) for s in final]
     return [stream_checked(court_mouth_checked(s, lot), lot) for s in final]
 
 
@@ -15881,7 +15918,7 @@ def strip_drawn_reading(
 
     None where nothing can be measured: no strip, no fitting drawing, the
     lot's lines not held, or no court drawn on a plan that parks."""
-    from flats.fit.front_drive import routed, straight
+    from flats.fit.front_drive import straight
 
     strip = lot_line_buffer_ft(rules)
     plan = s.drawing
@@ -15917,7 +15954,7 @@ def strip_drawn_reading(
                 nonlocal drive_ft, was_routed, route
                 found = False
                 for shift in (0.0, 0.5):
-                    got = routed(plan, lot.lot_geom, keep_ft=keep, shift=shift, **how)
+                    got = ground_barred.routed_clear(plan, lot, keep_ft=keep, shift=shift, **how)
                     if got is None:
                         continue
                     found = True
@@ -16453,14 +16490,14 @@ def steps_drive_of(s: Screened, lot: QuadfitLot) -> Callable[[Any], Any] | None:
 
         if kept(drives) and misses(drives):
             return outside(drives), wide, *shown(drives[0])
-        clear = routed(plan, lot.lot_geom, keep_ft=strip, avoid=avoid.buffer(1.0), **how)
+        clear = ground_barred.routed_clear(plan, lot, keep_ft=strip, avoid=avoid.buffer(1.0), **how)
         if clear is not None and kept((clear,)) and misses((clear,)):
             return outside((clear,)), wide, *shown(clear)
         if kept(drives):
             return outside(drives), wide
         if strip > 0:
             for keep in (strip, strip + 1.0):
-                alone = routed(plan, lot.lot_geom, keep_ft=keep, **how)
+                alone = ground_barred.routed_clear(plan, lot, keep_ft=keep, **how)
                 if alone is not None and kept((alone,)):
                     return outside((alone,)), wide
         return outside(drives), wide
@@ -22280,6 +22317,12 @@ def run(
             f"no {', '.join(lacking)} for public sewer service in {sources}: run acquire --keys "
             f"{' '.join(lacking)} (rulings.yaml 2026-11-10-no-public-sewer-red)"
         )
+    # Nor the pipes and power lines: a building over one would pass GREEN unread.
+    if sources is not None and (lacking := utility_ground.missing(sources)):
+        raise FileNotFoundError(
+            f"no {', '.join(lacking)} for pipes and power lines in {sources}: run acquire --keys "
+            f"{' '.join(lacking)} (FOLLOWUPS 514)"
+        )
     # A copy that lost a layer its own manifest names would answer as if the
     # city mapped nothing there (FOLLOWUPS 339).
     inputs_held.refuse_short_snapshot((sources, curbs))
@@ -22389,6 +22432,11 @@ def run(
         f"bridge: public sewer: {sewered[sewer.OUTSIDE]:,} lots outside it (red), "
         f"{sewered[sewer.STREET_MAIN]:,} with another provider's main in the street (yellow), "
         f"{sewered[sewer.UNMEASURED]:,} unmeasured (flag), {sewered[sewer.SERVED]:,} served"
+    )
+    piped = utility_ground.with_utility(rows, sources, log)
+    log(
+        f"bridge: ground a building must keep off: {piped['main']:,} lots by a public pipe, {piped['easement']:,} "
+        f"by a sewer easement, {piped['power']:,} by a transmission line, {piped['tower']:,} by a tower"
     )
     classed_ground = foundation_cap.with_classes(rows, foundation_classes)
     log(f"bridge: six-step cap: ground classes read on {classed_ground:,} of {len(rows):,} lots"
