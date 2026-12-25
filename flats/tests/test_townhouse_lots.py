@@ -1000,3 +1000,154 @@ def test_washington_county_townhouse_review_is_the_conditions_tier(corpus) -> No
     for zone in ("TO:BUS", "TO:R24-40", "TO:R40-80"):
         got = corpus.resolve("or/washington/_unincorporated", zone, ("multi_story", "unit_lots"))
         assert got.get("review_discretion") == "conditions", zone
+
+
+# --- each townhouse's own front door (FOLLOWUPS 519) ---------------------------
+#
+# The pod is one 80 ft row of four homes, every front door on one long wall. As
+# an apartment building one entrance facing the street is enough; as townhouses
+# a zone like Beaverton's asks it of each home (BDC 60.05.60.3 S2, "At least
+# one entry to each townhouse"). 1S120DD00600 (RMC) was labelled "both" with
+# about 28 ft of its 80 ft door wall before Arago Pl: one home's door faces the
+# street, three look at the neighbour. The label drops; no colour moves.
+
+from types import SimpleNamespace  # noqa: E402
+
+from flats.geom.edges import EdgeClass, bearing_deg  # noqa: E402
+from flats.ingest import finished_forms as _ff  # noqa: E402
+from flats.score import flags as _flag_plan  # noqa: E402
+
+_BEAVERTON = "or/washington/beaverton/bdc.60.05.design-review-standards.txt#L2397-L2402,L2446-L2469"
+_PORTLAND = "or/multnomah/portland/33.110/33.110.230.txt#L15-L32"
+#: An 80 ft wall along y = 100, the building north of it.
+_ROW = [(0.0, 100.0), (80.0, 100.0), (80.0, 125.0), (0.0, 125.0), (0.0, 100.0)]
+_SAID = "Only 1 of the 4 homes' front doors would face the street; this zone needs each townhouse's door to."
+
+
+class _DoorRules:
+    """A zone's resolution, as far as the door count reads it."""
+
+    def __init__(self, quote: str = _BEAVERTON, entrance: str = "required") -> None:
+        self._v = {
+            "entrance_faces_street": entrance,
+            "entrance_angle_max_deg": 45,
+            "orientation_constraint": "axis_required",
+        }
+        self.values = {"entrance_faces_street": SimpleNamespace(prov=SimpleNamespace(quote=quote))}
+
+    def get(self, name, default=None):
+        return self._v.get(name, default)
+
+
+def _box(x1, y1, x2, y2):
+    return [(x1, y1), (x2, y1), (x2, y2), (x1, y2), (x1, y1)]
+
+
+def _row_plan(lines, *, rules=None, court=None, forms=None):
+    edges = tuple(
+        SimpleNamespace(
+            x1=x1, y1=y1, x2=x2, y2=y2, bearing_deg=bearing_deg(x1, y1, x2, y2),
+            length_ft=math.dist((x1, y1), (x2, y2)), door_street=True, public_road=True, alley=False,
+            cls=EdgeClass.front,
+        )
+        for x1, y1, x2, y2 in lines
+    )
+    lot = SimpleNamespace(
+        edges=SimpleNamespace(edges=edges), front_bearings=(90.0,), facts=SimpleNamespace(entrance_side_fit=None),
+        lot_geom=shapely.box(-50.0, -60.0, 200.0, 300.0), jurisdiction="beaverton",
+    )
+    return SimpleNamespace(
+        design=SimpleNamespace(door_face="width", plat=Plat.unit_lots, footprint=SimpleNamespace(width_ft=80.0)),
+        rules=rules or _DoorRules(), lot=lot, screened_on=None, front_deg=None,
+        drawing={"fits": True, "building": _ROW, "court": court, "lane": None},
+        signed=SimpleNamespace(colour=_flag_plan.Colour.green, binds=(), flags=()),
+        forms=forms,
+    )
+
+
+def _both_green(kept="apartment"):
+    return {
+        "works_as": "both", "kept": kept,
+        "apartment": {"colour": "green"}, "townhomes": {"colour": "green"},
+    }
+
+
+def _arago():
+    """Street before the first 28 ft of the wall only."""
+    return _row_plan([(-50.0, 0.0, 28.0, 0.0)], forms=_both_green())
+
+
+def test_street_before_28_ft_of_the_wall_is_one_home_and_the_label_drops() -> None:
+    s = _arago()
+    assert quadfit.townhouse_doors(s) == 1
+    got = quadfit.finished_forms(s)
+    assert got["works_as"] == "apartment"
+    assert got["apartment"] == {"colour": "green"}
+    town = got["townhomes"]
+    assert town["colour"] == "yellow" and town["door_homes"] == 1 and town["reason"] == _SAID
+    assert s.signed.colour is _flag_plan.Colour.green
+
+
+def test_street_before_the_whole_wall_leaves_both() -> None:
+    s = _row_plan([(-50.0, 0.0, 200.0, 0.0)], forms=_both_green())
+    assert quadfit.townhouse_doors(s) == 4
+    got = quadfit.finished_forms(s)
+    assert got["works_as"] == "both" and "door_homes" not in got
+
+
+def test_two_streets_round_a_bend_cover_all_four_homes() -> None:
+    turn = math.radians(25)
+    bend = (40.0, 0.0, 40.0 + 120.0 * math.cos(turn), -120.0 * math.sin(turn))
+    s = _row_plan([(-50.0, 0.0, 40.0, 0.0), bend], forms=_both_green())
+    assert quadfit.townhouse_doors(s) == 4
+    assert quadfit.finished_forms(s)["works_as"] == "both"
+
+
+@pytest.mark.parametrize("quote,entrance", [(_PORTLAND, "required"), (_BEAVERTON, "not_required")])
+def test_a_zone_asking_one_entry_or_none_is_left_alone(quote, entrance) -> None:
+    s = _row_plan([(-50.0, 0.0, 28.0, 0.0)], rules=_DoorRules(quote, entrance), forms=_both_green())
+    assert quadfit.townhouse_doors(s) is None
+    assert quadfit.finished_forms(s)["works_as"] == "both"
+
+
+def test_a_lot_green_only_as_townhouses_keeps_its_label_and_is_marked() -> None:
+    forms = {
+        "works_as": "townhomes", "kept": "townhomes",
+        "apartment": {"colour": "yellow", "binds": [], "flags": []}, "townhomes": {"colour": "green"},
+    }
+    got = quadfit.finished_forms(_row_plan([(-50.0, 0.0, 28.0, 0.0)], forms=forms))
+    assert got["works_as"] == "townhomes"
+    assert got["townhomes"] == {"colour": "green"}
+    assert got["doors_short"] == 3 and got["door_homes"] == 1
+
+
+def test_finishing_the_door_count_twice_gives_the_same_record() -> None:
+    for kept in ("apartment", "townhomes"):
+        s = _arago()
+        s.forms = _both_green(kept)
+        once = quadfit.finished_forms(s)
+        # The loader re-finishes the stored record (scripts/flats_load_bridge.py).
+        twice = _ff.finished(json.loads(json.dumps(once)), "green", [], [])
+        assert twice == once and once["works_as"] == "apartment"
+    assert _ff.finished(_both_green(), "green", [], [])["works_as"] == "both"
+
+
+def test_the_street_seen_only_over_the_parking_court_does_not_count() -> None:
+    whole = [(-50.0, 0.0, 200.0, 0.0)]
+    assert quadfit.townhouse_doors(_row_plan(whole)) == 4
+    # Cars before the last three homes and a quarter of the second.
+    assert quadfit.townhouse_doors(_row_plan(whole, court=_box(25, 40, 80, 100))) == 1
+
+
+def test_the_stored_codes_that_ask_each_townhouse_door(corpus) -> None:
+    def each(layer, zone):
+        return quadfit._each_entry(corpus.resolve(layer, zone, ("unit_lots",)))
+
+    assert each("or/washington/beaverton", "RMC") and each("or/washington/beaverton", "RMA")
+    assert not each("or/multnomah/portland", "R2.5")
+
+
+def test_the_lot_page_says_the_doors_plainly() -> None:
+    ui = pytest.importorskip("app.api.routers.ui_flats")
+    got = ui._forms_words(quadfit.finished_forms(_arago()))
+    assert got["works_as"] == "apartment" and _SAID in got["text"]
