@@ -222,11 +222,17 @@ def two_readings(closed: Any, opened: Any, kind: str = "") -> Any:
     """``closed`` (a :class:`flats.ingest.quadfit.QuadfitLot`) with ``opened``
     as its second reading, the worse kept; where either has a second reading
     of its own, ``closed`` held as a lot whose street is unconfirmed. ``kind``
-    names the street a lot's lines missed, where that is what parts the two."""
+    names the street a lot's lines missed, where that is what parts the two:
+    there it is s4's own reading that is kept, for
+    :func:`flats.ingest.quadfit._missed_held` to hold as it does a marked lot.
+    The new one alone turned 21E12CD04300 RED on a street nobody has built."""
     if closed.second is None and opened.second is None:
         return dataclasses.replace(
             closed, strip_reading=kind or "closed", second=dataclasses.replace(opened, strip_reading="open")
         )
+
+    if kind:
+        return opened
 
     def held(lot: Any) -> Any:
         return dataclasses.replace(lot, facts=dataclasses.replace(lot.facts, street_unconfirmed=True))

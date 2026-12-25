@@ -77,6 +77,16 @@ def test_red_on_one_reading_says_what_parts_the_two(green):  # noqa: F811
     assert sl.doubt_of(sl.two_readings(lot, lot)) == sl.DOUBT
 
 
+def test_a_lot_with_a_second_reading_of_its_own_keeps_the_maps_lines(green):  # noqa: F811
+    """21E12CD04300: a private drive's line already gave it two readings, and
+    the unbuilt strip read alone turned it RED."""
+    lot = green.lot
+    own = dataclasses.replace(lot, second=lot)
+    for new, old in ((own, lot), (lot, own), (own, own)):
+        assert sl.two_readings(new, old, ms.UNBUILT) is old
+    assert sl.two_readings(own, lot).facts.street_unconfirmed
+
+
 def test_the_switch_leaves_unbuilt_ground_out(tmp_path):
     path = tmp_path / "missed.jsonl"
     path.write_text('{"tlid":"X","kind":"unbuilt"}\n{"tlid":"Y","kind":"street"}\n', encoding="utf-8")

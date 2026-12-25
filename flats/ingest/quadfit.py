@@ -21976,8 +21976,11 @@ def _work_chunk(rows: list[dict[str, Any]]) -> list[dict[str, Any]]:
         whole = functools.partial(far_doors.screened, run=settled)
         # A lot behind another owner's strip is all of that twice, the strip
         # closed and as street, the worse kept (FOLLOWUPS 331).
+        # One whose missed street could not be read beside a second reading of
+        # its own is held as a marked one (FOLLOWUPS 520).
+        missed = row.get(missed_streets.MARK) or (None if lot.strip_reading else row.get(missed_streets.KIND))
         for s in strip_lines.screened(lot, _WORKER["designs"], whole, _strip_worse):
-            out.append(row_for(_missed_held(s, row.get(missed_streets.MARK))))
+            out.append(row_for(_missed_held(s, missed)))
     return out
 
 
