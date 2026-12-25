@@ -12820,6 +12820,31 @@
     - flats/config/ground_read.csv
     - flats/ingest/missed_streets.py
     - flats/config/missed_streets.jsonl
+- id: 2026-12-25-street-not-on-the-paving-record-coordinator-call
+  kind: ruling
+  date: 2026-12-25
+  scope: {}
+  question: >-
+    The street maps draw streets nobody built (1N2E26AB  -06100, 132nd Ave: grass
+    and trees where the drive would open). What colour is a lot whose drive or
+    front doors use a street the city's own paving record does not show?
+  ruling: >-
+    COORDINATOR CALL 2026-12-25, not a Steph ruling; Steph may overrule. YELLOW:
+    whether the street is built is a fact nobody has read, so it takes the
+    cautious answer. Only where the city keeps such a record, Portland and
+    Wilsonville today. A street missing from it may still be there, gravel or
+    not kept up by the city, so never RED, and a street a reader sees on the
+    aerial counts as built. A place with no record is not asked: there a street
+    stands on the maps, as it always has.
+  effect: >-
+    ACCESS-STREET-NOT-ON-RECORD, asked last of every plan that is GREEN.
+    flats/config/streets_seen_built.csv holds the streets seen built, each with
+    what was looked at. FOLLOWUPS 532.
+  source: coordinator call 2026-12-25 (lane doors-across-court-531, FOLLOWUPS 532)
+  encoded_in:
+    - flats/ingest/street_paved.py
+    - flats/ingest/quadfit.py
+    - flats/config/streets_seen_built.csv
 - id: 2026-12-24-building-clear-of-pipes-and-power-lines
   kind: ruling
   date: 2026-12-24

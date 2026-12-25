@@ -2534,6 +2534,21 @@ types:
     approved_by: null
     approved_on: null
     raised_from: [STREET_MISSED_COUNTED]
+  ACCESS-STREET-NOT-ON-RECORD:
+    description: "The drive opens onto a mapped street, or the front doors face one, that the city's own record of its street pavement does not show beside the lot. The map draws streets nobody built. A street missing from the record may still be there -- gravel, or not kept up by the city -- so whether it is built is a fact nobody has read. Asked only in Portland and Wilsonville, which keep such a record. Coordinator 2026-12-25 (rulings.yaml 2026-12-25-street-not-on-the-paving-record-coordinator-call, FOLLOWUPS 532): yellow, never green"
+    kind: categorical
+    risk: possible
+    severity: 4
+    absorbs: null
+    resolution: measurement
+    scope: per_lot
+    key: [lot]
+    path: "Look at the aerial or the street itself: a built street there goes in flats/config/streets_seen_built.csv"
+    priority: next
+    status: pending
+    approved_by: null
+    approved_on: null
+    raised_from: [STREET_NOT_ON_PAVING_RECORD]
   ENTRANCE-GRADE-HELD:
     description: "Portland's main entrance must be within 4 ft of grade, the average ground at the outer corners of the street-facing wall (PCC 33.110.230.D, 33.120.231.D). On the floor the foundation stands the drawn building at, the entrance is over 4 ft, but by 2 in or less (ground heights from the elevation model are good to an inch or two), or the lot may be exempt -- a flag lot, an average slope of 20 percent or more from the street, or any part in the combined flood hazard area -- and that is not read. Coordinator 2026-11-28 (FOLLOWUPS 64 round 5, fg5 F3): yellow, never green."
     kind: categorical

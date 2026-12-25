@@ -312,6 +312,7 @@ from flats.ingest import (
     steps_elsewhere,
     stream_corridor,
     stream_setback,
+    street_paved,
     strip_lines,
     washington_streams,
     widened_street,
@@ -21841,6 +21842,7 @@ def _init_worker(
     _WORKER["step_deg"] = step_deg
     _WORKER["corridors"] = load_corridor_maps(sources) if sources is not None else ()
     street_edges = load_street_edges(curbs) if curbs is not None and roads is not None else None
+    _WORKER["street_edges"] = street_edges
     if fire_roads is not None and roads is not None:
         from flats.fit import fire_roads as fire_roads_mod
 
@@ -22050,7 +22052,9 @@ def _work_chunk(rows: list[dict[str, Any]]) -> list[dict[str, Any]]:
             if lot.searches.spent and s.foundation is not None:
                 # Cut short where it was (FOLLOWUPS 526): the row says so.
                 s = dataclasses.replace(s, foundation={**s.foundation, "searches_spent": True})
-            out.append(row_for(_missed_held(s, missed)))
+            # And one GREEN on a street the city's paving record does not hold
+            # (FOLLOWUPS 532): asked last, of the plan the row shows.
+            out.append(row_for(street_paved.checked(_missed_held(s, missed), _WORKER.get("street_edges"))))
     return out
 
 
