@@ -139,6 +139,7 @@ def test_a_way_in_over_steep_ground_is_judged_by_its_climb_and_noted(green) -> N
     assert climb.read(green, dataclasses.replace(green.lot, steep=bank), slope(35)).verdict == climb.RED
     # An overlay's ground still holds it.
     assert climb.read(green, dataclasses.replace(green.lot, carve=bank), slope(10)).verdict == climb.HELD
+    assert climb.read(green, dataclasses.replace(green.lot, carve=bank), slope(35)).verdict == climb.RED
 
 
 def test_a_wide_flat_verge_does_not_average_a_bank_away(green, monkeypatch) -> None:
@@ -216,7 +217,7 @@ def test_a_printed_cap_is_read_whatever_the_rise(green) -> None:
 
 
 def test_francis_street_is_green_with_a_note(green) -> None:
-    """Steph 2026-12-24, 1S1E12DA  -10300: 21 percent "looks fine"."""
+    """Steph 2026-12-24, 1S1E12DA  -10300, given as 21 percent: "looks fine"."""
     got = climb.checked(green, green.lot, slope(21))
     assert got.signed.colour is flag_plan.Colour.green and got.signed.reasons == green.signed.reasons
     assert [f.code for f in got.signed.flags].count(climb.NOTE) == 1

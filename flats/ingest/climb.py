@@ -18,8 +18,8 @@ parking stood 8 ft above a street 15 ft away.
   away. At the lot line itself off an alley or a private road, paved to its edge.
 * **How steep** (:func:`read`), the average along the drive's middle to where
   the lane or the parking starts (Steph 2026-12-24: "over 30% is red with flag.
-  I looked at Francis St and it looks fine."; 1S1E12DA  -10300 climbs 6 ft over
-  28 ft, 21 percent). A lane beside the building is its own piece, kept off
+  I looked at Francis St and it looks fine."; 1S1E12DA  -10300 averages 17
+  percent from the pavement, 21 on the lot itself). A lane beside the building is its own piece, kept off
   steep ground by :mod:`flats.ingest.ground_barred`.
 
   * Over ``note_over_pct`` (15) with ``min_bank_ft`` (4 ft, ``flats/config/
@@ -353,10 +353,10 @@ def _asked(run: Run, s: Any, lot: Any, terrain: Any, roads: Any, off_ft: float =
     laned = run.whole is not run.first
     if run.first.length < LEAST_FT and not laned:
         return Climb(0.0, 0.0, 0.0)
-    over, coarse, reads, on = [], False, [], None
+    over, taken, coarse, reads, on = [], [], False, [], None
     way_in = run.first.buffer(run.width_ft / 2, cap_style="flat")
     if not run.drawn and lot.carve is not None and (sqft := way_in.intersection(lot.carve).area) > side_drive.GRAZE_SQFT:
-        over.append((f"the way in from the street crosses {sqft:,.0f} sq ft of ground a mapped overlay takes", False))
+        taken.append(f"the way in from the street crosses {sqft:,.0f} sq ft of ground a mapped overlay takes")
     for line in (run.first, run.whole) if laned else (run.first,):
         far = _from_pavement(line, s, lot, roads)
         ways = [far]
@@ -382,13 +382,13 @@ def _asked(run: Run, s: Any, lot: Any, terrain: Any, roads: Any, off_ft: float =
         return [r for r in reads if (r[1] + off_ft) / r[2] * 100.0 > pct and r[1] + off_ft >= ruled.min_bank_ft]
 
     bank = f"on average with {ruled.min_bank_ft:g} ft or more of climb"
-    why, steep, verdict = [text for text, _ in over], past_pct(red_over), CLEAR
+    why, steep, verdict = [*(text for text, _ in over), *taken], past_pct(red_over), CLEAR
     if steep:
         verdict = HELD if over or coarse or len(steep) < len(reads) else RED
         why.append(f"{'close to' if off_ft else 'over'} {red_over:g} percent {bank}")
         if len(steep) < len(reads):
             why.append("read from one edge of the pavement and not from another: " + " and ".join(f"{p:.1f} percent over {long:.0f} ft" for p, _, long in reads))
-    elif over:
+    elif over or taken:
         verdict = HELD
     elif not off_ft:
         if past_pct(note_over):
@@ -397,7 +397,7 @@ def _asked(run: Run, s: Any, lot: Any, terrain: Any, roads: Any, off_ft: float =
             why.append(f"the way in crosses {sqft:,.0f} sq ft of ground steeper than {ruled.steep_over_pct:g} percent, a bank to cut or to hold with a wall")
         verdict = NOTED if why else CLEAR
     off = ground_error_ft()
-    near = verdict >= HELD and not off_ft and all(n for _, n in over) and all(
+    near = verdict >= HELD and not off_ft and not taken and all(n for _, n in over) and all(
         rise - off < ruled.min_bank_ft or (rise - off) / long * 100.0 <= red_over for _, rise, long in steep
     )
     here = _ground_along(run.first, run.width_ft, terrain) if run.first.length >= LEAST_FT else None
