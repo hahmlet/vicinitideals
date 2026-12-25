@@ -317,7 +317,7 @@ from flats.ingest import (
     washington_streams,
     widened_street,
 )
-from flats.ingest.finished_forms import APARTMENT, DOOR_HOMES, LAND_DIVISION, TOWNHOMES, works_as
+from flats.ingest.finished_forms import APARTMENT, DOOR_HOMES, DOORS_SHORT, LAND_DIVISION, TOWNHOMES, works_as
 from flats.ingest.finished_forms import finished as forms_finished
 from flats.ingest.normalize import zone_for
 from flats.ingest.shared_court import with_ruled_out
@@ -12005,6 +12005,45 @@ def finished_forms(s: Screened) -> dict[str, Any] | None:
     return forms_finished(forms, worn["colour"], worn.get("binds", ()), worn.get("flags", ()))
 
 
+#: A lot GREEN only as four townhouses, one of whose own front doors has no
+#: street in front of it as drawn, where the zone asks it of each.
+HOME_DOOR_FLAG = "TOWNHOUSE-DOOR-OFF-STREET"
+HOME_DOOR_REASON = "TOWNHOUSE_DOOR_OFF_STREET"
+
+
+def home_doors_checked(s: Screened) -> Screened:
+    """``s`` held out of GREEN where it works as four townhouses only and the
+    drawn plan stands fewer than all four front doors toward the street its
+    zone asks each to face (:func:`townhouse_doors`, rulings.yaml
+    ``2026-12-25-townhouse-only-door-off-street-coordinator-call``). The other
+    ways those codes allow are not the drawn plan's: a porch it has not got, and
+    an open space or drive with dwellings on two sides of it, where it is one
+    building. Where the apartment form works too only the label moves
+    (:func:`finished_forms`). No other colour moves."""
+    if not flag_plan.shown_green(s):
+        return s
+    record = finished_forms(s)
+    short = (record or {}).get(DOORS_SHORT)
+    if not short:
+        return s
+    quote = s.rules.values["entrance_faces_street"].prov.quote
+    flag = flag_plan.Flag(
+        HOME_DOOR_FLAG, flag_plan.LOT, HOME_DOOR_REASON,
+        source=f"as drawn, {short} of the {TOWNHOUSE_HOMES} homes' front doors do not have the street in front of them, and the lot works "
+        f"only as townhouses, whose doors must each face it ({EACH_TOWNHOUSE_ENTRY[quote.split('#', 1)[0]]})",
+    )
+
+    def ask(x: Any) -> Any:
+        if not flag_plan.view_green(x):
+            return x
+        return dataclasses.replace(
+            x, triage=Triage.yellow if x.triage is Triage.green else x.triage, flags=(*x.flags, flag),
+            reasons=x.reasons if HOME_DOOR_REASON in x.reasons else (*x.reasons, HOME_DOOR_REASON),
+        )
+
+    return dataclasses.replace(s, screening=ask(s.screening), signed=ask(s.signed))
+
+
 #: Whether :func:`townhouse_checked` screens the townhouses as well.
 _BOTH_FORMS: contextvars.ContextVar[bool] = contextvars.ContextVar("both_forms", default=True)
 
@@ -22295,8 +22334,9 @@ def _work_chunk(rows: list[dict[str, Any]]) -> list[dict[str, Any]]:
 
         def last(s: Screened) -> Screened:
             # And one GREEN on a street the city's paving record does not hold
-            # (FOLLOWUPS 532): asked last, of the plan the row shows.
-            return street_paved.checked(_missed_held(s, missed), _WORKER.get("street_edges"))
+            # (FOLLOWUPS 532), or on townhouses whose doors do not all face the
+            # street (FOLLOWUPS 519): asked last, of the plan the row shows.
+            return home_doors_checked(street_paved.checked(_missed_held(s, missed), _WORKER.get("street_edges")))
 
         def alone(design: Design) -> Screened:
             (one,) = strips(lot, [design])

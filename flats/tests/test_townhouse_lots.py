@@ -1201,6 +1201,25 @@ def test_a_lot_green_only_as_townhouses_keeps_its_label_and_is_marked() -> None:
     assert got["doors_short"] == 3 and got["door_homes"] == 1
 
 
+def _only_townhouses(edges):
+    forms = {
+        "works_as": "townhomes", "kept": "townhomes",
+        "apartment": {"colour": "yellow", "binds": [], "flags": []}, "townhomes": {"colour": "green"},
+    }
+    return _row_plan(edges, forms=forms)
+
+
+def test_a_lot_green_only_as_townhouses_with_a_door_off_the_street_is_held_yellow() -> None:
+    held = quadfit.home_doors_checked(_only_townhouses([(-50.0, 0.0, 28.0, 0.0)]))
+    assert held.signed.colour is _flag_plan.Colour.yellow and "TOWNHOUSE_DOOR_OFF_STREET" in held.signed.reasons
+    flag = held.signed.flags[-1]
+    assert flag.code == "TOWNHOUSE-DOOR-OFF-STREET" and "3 of the 4 homes" in flag.source and "#L" in flag.source
+    assert quadfit.finished_forms(held)["works_as"] == "neither"
+    # Every door on the street, or the building works as apartments too: untouched.
+    for s in (_only_townhouses([(-50.0, 0.0, 200.0, 0.0)]), _arago()):
+        assert quadfit.home_doors_checked(s) is s
+
+
 def test_finishing_the_door_count_twice_gives_the_same_record() -> None:
     for kept in ("apartment", "townhomes"):
         s = _arago()

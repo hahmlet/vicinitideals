@@ -2594,6 +2594,21 @@ types:
     approved_by: null
     approved_on: null
     raised_from: [DRIVE_ONTO_GRAVEL_STREET]
+  TOWNHOUSE-DOOR-OFF-STREET:
+    description: "The lot works only as four townhouses, and in the drawn plan at least one home's front door does not have the street in front of it, where the zone asks each townhouse's main entrance to face the street. The code's other ways -- a porch, or a shared open space or drive with dwellings on two sides -- are not in the plan. A home counts as facing only where all but 1 ft of its own 20 ft of wall has the lot's street line straight out in front, so a street that runs on past the lot's corner is not credited. Coordinator 2026-12-25 (rulings.yaml 2026-12-25-townhouse-only-door-off-street-coordinator-call, FOLLOWUPS 519): yellow, never green"
+    kind: categorical
+    risk: possible
+    severity: 4
+    absorbs: null
+    resolution: per_lot_review
+    scope: per_lot
+    key: [lot]
+    path: "See whether the street runs on in front of that home, or the building can shift so all four doors face it"
+    priority: next
+    status: pending
+    approved_by: null
+    approved_on: null
+    raised_from: [TOWNHOUSE_DOOR_OFF_STREET]
   ENTRANCE-GRADE-HELD:
     description: "Portland's main entrance must be within 4 ft of grade, the average ground at the outer corners of the street-facing wall (PCC 33.110.230.D, 33.120.231.D). On the floor the foundation stands the drawn building at, the entrance is over 4 ft, but by 2 in or less (ground heights from the elevation model are good to an inch or two), or the lot may be exempt -- a flag lot, an average slope of 20 percent or more from the street, or any part in the combined flood hazard area -- and that is not read. Coordinator 2026-11-28 (FOLLOWUPS 64 round 5, fg5 F3): yellow, never green."
     kind: categorical
