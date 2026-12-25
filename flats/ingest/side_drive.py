@@ -850,7 +850,9 @@ def settled(s: Any) -> Any:
     from flats.fit.rectangle import orientation_held
     from flats.ingest import quadfit as q
 
-    if s.facts is not None and orientation_held() is not None and s.fit is not None and s.fit.fits and side_fed(s):
+    # On the half foot of a tight fit too: the drawing is what is fed (FOLLOWUPS 530).
+    fits = s.fit is not None and (s.fit.fits or bool((s.drawing or {}).get("fits")))
+    if s.facts is not None and orientation_held() is not None and fits and side_fed(s):
         s = marked(s)
     if s.facts is None or not s.facts.side_court_moved:
         return s
