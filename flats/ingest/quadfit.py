@@ -365,6 +365,7 @@ from flats.score.paper import (
     backs_out_within_share,
     _row_ft,
     alley_fed,
+    asked_once,
     court_across,
     court_depth,
     door_limit,
@@ -22094,7 +22095,9 @@ def _work_chunk(rows: list[dict[str, Any]]) -> list[dict[str, Any]]:
         )
         # One RED on its steps alone after all of that is read with its floor
         # set lower into the slope (FOLLOWUPS 528).
-        for s in lower_floor.screened(lot, _WORKER["designs"], known, _WORKER.get("terrain")):
+        with asked_once():
+            screens = lower_floor.screened(lot, _WORKER["designs"], known, _WORKER.get("terrain"))
+        for s in screens:
             if lot.searches.spent and s.foundation is not None:
                 # Cut short where it was (FOLLOWUPS 526): the row says so.
                 s = dataclasses.replace(s, foundation={**s.foundation, "searches_spent": True})

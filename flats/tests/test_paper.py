@@ -845,3 +845,29 @@ def test_fairview_va_costs_its_waived_yards_and_its_landscaping() -> None:
     assert got.min_width_ft is not None and got.min_depth_ft is not None
     assert got.min_area_sqft > design.ground_sqft * 100.0 / 65.0 + 1000
     assert got.binding == BY_LEFTOVER
+
+
+def test_a_lots_screen_works_each_court_out_once_and_says_the_same(tmp_path: Path, monkeypatch) -> None:
+    """FOLLOWUPS 528: one lot's screen asks for the same courts some hundred
+    thousand times. Another design, zone, alley, corner or fix is asked afresh,
+    and nothing is held once the lot is done."""
+    from flats.score import paper
+    from flats.score.turns import Fix
+
+    asked, real = [], paper._court_across
+    monkeypatch.setattr(paper, "_court_across", lambda *a, **k: asked.append(1) or real(*a, **k))
+    zone, other = (
+        rules(tmp_path, "", {"parking_min_per_unit": n}).resolve(GRESHAM, "R5", POD.conditions) for n in (1, 1.5)
+    )
+    ways = [
+        ((POD, zone), {}), ((POD, other), {}), ((POD.model_copy(), zone), {}), ((POD, zone), {"corner": True}),
+        ((POD, zone), {"turning": False}), ((POD, zone), {"fix": Fix(aisle_ft=4.0)}),
+        ((POD, zone, paper.Alley(at_rear=True)), {}),
+    ]
+    plain = [paper.court_across(*a, **k) for a, k in ways]
+    assert len(asked) == len(ways)
+    with paper.asked_once():
+        assert [paper.court_across(*a, **k) for a, k in ways * 3] == plain * 3
+        assert len(asked) == 2 * len(ways)
+    paper.court_across(POD, zone)
+    assert len(asked) == 2 * len(ways) + 1
