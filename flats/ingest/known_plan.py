@@ -132,7 +132,7 @@ def _afresh(lot: Any) -> Any:
 def _noted(s: Any, plan: Mapping[str, Any], near: float, first: Any) -> Any:
     facts = dict(s.foundation or {})
     facts[KEY] = {"release": plan["release"], "colour": plan["colour"], "near_ft": near,
-                  "instead_of": first.signed.colour.value}
+                  "instead_of": first.signed.colour.value, "room": plan.get("room") or {}}
     return dataclasses.replace(s, foundation=facts)
 
 
@@ -169,10 +169,12 @@ def _room_of(cap: Mapping[str, Any]) -> dict[str, Any]:
     """The room (:data:`ROOM`) a plan whose steps read ``cap`` stood with: what
     it kept, and the depth it left behind the building, which a plan a search
     stood elsewhere no longer says it kept (21E34DA00801: 8 ft, and its steps
-    land on a court 5 ft back)."""
+    land on a court 5 ft back). A plan that was itself a past release's stands
+    with the room it was asked for with, which its steps do not say either
+    (1S117CB02300: 4.42 ft of flank)."""
     steps = cap.get("stair_room") or {}
     kept = steps.get("kept") or {}
-    room = {k: kept[k] for k in ROOM if kept.get(k)}
+    room = {**((cap.get(KEY) or {}).get("room") or {}), **{k: kept[k] for k in ROOM if kept.get(k)}}
     behind = max(room.get("court_ft", 0.0), steps.get("standoff_ft") or 0.0)
     return {**room, "court_ft": behind} if behind else room
 
@@ -224,6 +226,11 @@ def _offered(building: Sequence[Any], read: Sequence[tuple[Sequence[Any] | None,
     return True
 
 
+def _newest_best(plans: Sequence[tuple[Any, ...]]) -> tuple[Any, ...] | None:
+    """Of ``plans``, oldest first, the best colour's newest."""
+    return max(enumerate(plans), key=lambda at: (RANK[at[1][2]], at[0]), default=(0, None))[1]
+
+
 def _best(
     frames: Iterable[tuple[str, Any]], said: Mapping[str, Mapping[str, bool]] | None = None,
     shown: Iterable[str] = (),
@@ -256,7 +263,14 @@ def _best(
                 unseen[release].pop(lot, None)
             if release in shown:
                 continue
-            room = json.dumps(_room_of(json.loads(cap) if isinstance(cap, str) else {}))
+            steps = json.loads(cap) if isinstance(cap, str) else {}
+            past = steps.get(KEY)
+            if past is not None and "room" not in past:
+                # Release 32's did not say (FOLLOWUPS 530): it is the room of
+                # the plan it was given, the best there was.
+                given = _newest_best(plans.get(key, ())) if judged else held
+                past["room"] = json.loads(given[6]) if given else {}
+            room = json.dumps(_room_of(steps))
             kept = (tlid, design, colour, way, front, json.dumps(plan["building"]), room, release)
             if judged:
                 plans.setdefault(key, []).append(kept)
@@ -271,7 +285,7 @@ def _best(
     for key, some in plans.items():
         left = [p for p in some if _offered(json.loads(p[5]), read.get(key, ()))]
         if left:
-            best[key] = max(enumerate(left), key=lambda at: (RANK[at[1][2]], at[0]))[1]
+            best[key] = _newest_best(left)
     return best
 
 

@@ -137,6 +137,28 @@ def test_the_file_keeps_each_lots_best_plan_and_the_newest_of_those(tmp_path) ->
     assert known_plan.of_row(rows[0]) == held["A  1"] and known_plan.of_row(rows[1]) == {}
 
 
+def test_a_plan_taken_from_a_past_release_keeps_the_room_it_was_asked_with(tmp_path) -> None:
+    """1S117CB02300: release 32 stood it on its old plan with 4.42 ft of flank,
+    said nothing of the flank, and offered without it the plan fails its steps
+    (FOLLOWUPS 530)."""
+    pd = pytest.importorskip("pandas")
+    kept = {"stair_room": {"kept": {"court_ft": 7.0, "flank_ft": 4.42, "fixes_tried": [[7, 0, 1]]}}}
+    past = {"stair_room": {"standoff_ft": 8.0}, known_plan.KEY: {"release": "r1"}}
+    names = []
+    for name, cap in (("r1", kept), ("r2", past), ("r3", {known_plan.KEY: {"release": "r2", "room": {"flank_ft": 3.0}}})):
+        _, path = _release(tmp_path, name, read=("green", 0), unread=("green", 0))
+        pd.read_parquet(path).assign(foundation_cap=json.dumps(cap)).to_parquet(path)
+        names.append((name, path))
+    good = _said(tmp_path, "r2", ("read", "YELLOW>GREEN", "right"))
+    out = tmp_path / "known.parquet"
+    known_plan.build(names[:2], out, [("r2", good)])
+    room = {"court_ft": 8.0, "flank_ft": 4.42, "fixes_tried": [[7, 0, 1]]}
+    assert {(p["pod"]["release"], json.dumps(p["pod"]["room"], sort_keys=True)) for p in known_plan.read(out).values()} == {
+        ("r2", json.dumps(room, sort_keys=True))}
+    known_plan.build(names, out)  # one that says its room is taken at its word
+    assert [p["pod"]["room"] for p in known_plan.read(out).values()] == [{"flank_ft": 3.0}] * 2
+
+
 HOLDS = """lots:
   # why each is held
   "A  1": {item: 522, why: "end-on to its only street"}
@@ -242,4 +264,4 @@ def test_the_batch_asks_for_the_rows_own_plan(green, monkeypatch) -> None:  # no
     plans = json.dumps({green.design.key: _plan(green, "green")})
     assert quadfit._work_chunk([{}])[0]["colour"] == "red"
     row = quadfit._work_chunk([{known_plan.KEY: plans}])[0]
-    assert row["colour"] == "green" and known_plan.KEY in json.loads(row["foundation_cap"])
+    assert row["colour"] == "green" and json.loads(row["foundation_cap"])[known_plan.KEY]["room"] == ROOM
