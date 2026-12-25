@@ -439,7 +439,7 @@ def _runs_in(drawn: dict[str, Any], s: Any, street: Sequence[Any]) -> bool:
         return False
     return all(
         bar is None or bar.is_empty or run.intersection(bar).area <= flatter.DRIVE_OVERLAP_SQFT
-        for bar in (plan.building, s.lot.carve, s.lot.steep)
+        for bar in (plan.building, s.lot.carve)
     )
 
 

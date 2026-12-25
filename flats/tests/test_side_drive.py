@@ -116,10 +116,18 @@ def test_a_neighbours_ground_between_the_court_and_the_street_proves_nothing(pla
     assert _drive(plan(lot=lot)) is None
 
 
-def test_overlay_and_steep_ground_in_the_way_prove_nothing(plan) -> None:
+def test_overlay_ground_in_the_way_proves_nothing(plan) -> None:
     strip = shapely.box(3, 0, 7, 150)
     assert _drive(plan(carve=strip)) is None
-    assert _drive(plan(steep=strip)) is None
+
+
+def test_steep_ground_is_gone_round_where_it_can_be_and_crossed_where_not(plan) -> None:
+    """Its climb judges the one that crosses it (Steph 2026-12-24)."""
+    free = _drive(plan())
+    x0, y0, x1, y1 = free.bounds
+    beside = shapely.box(3, y0, 7, y0 + 1)
+    assert _drive(plan(steep=beside)).intersection(beside).area <= sd.GRAZE_SQFT
+    assert _drive(plan(steep=shapely.box(3, 0, 7, 150))).equals(free)
 
 
 def test_the_building_in_the_way_proves_nothing(plan) -> None:
@@ -361,7 +369,9 @@ def test_the_drive_proven_is_the_one_drawing_every_way_out_finds(plan) -> None:
                     for k, g in (("building", BUILDING), ("court", COURT))
                 },
             }
-            want = _every_drive(s, drawn)
+            # Off the steep ground, else over it.
+            over = dataclasses.replace(s, lot=dataclasses.replace(s.lot, steep=None))
+            want = _every_drive(s, drawn) or _every_drive(over, drawn)
             assert sd.proved(s, drawn) == want
             turned = dataclasses.replace(s, fit=dataclasses.replace(s.fit, angle_deg=turn))
             assert sd.with_way_in(drawn, turned, (), site) == want

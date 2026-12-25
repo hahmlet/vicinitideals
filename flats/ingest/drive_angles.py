@@ -165,15 +165,27 @@ def drawn_square(s: Any, lot: Any, passed: Callable[[Any], bool]) -> Any:
     from flats.ingest import quadfit as q
 
     plan = s.drawing or {}
-    lane, building, court = (polygon(plan.get(k)) for k in ("lane", "building", "court"))
     if slant_deg(s, lot) is None or not drive_bends._green(s):
         return s
     how = q._drive_lines(s, lot)
     land = front_drive.ground(lot.lot_geom, how["lines"])
     if land is None:
         return s
-    for bar in (lot.carve, lot.steep):
-        land = land if bar is None or bar.is_empty else land.difference(bar)
+    if lot.carve is not None:
+        land = land.difference(lot.carve)
+    # Off the steep ground first; one that must cross it is judged by its climb
+    # at the end (:mod:`flats.ingest.climb`, Steph 2026-12-24).
+    steep = lot.steep is not None and not lot.steep.is_empty
+    for ground in (land.difference(lot.steep), land) if steep else (land,):
+        if (at := _square_on(s, lot, passed, ground, how["streets"])) is not None:
+            return at
+    return s
+
+
+def _square_on(s: Any, lot: Any, passed: Callable[[Any], bool], land: Any, streets: Any) -> Any | None:
+    """:func:`drawn_square` over ``land``; None where no way is found."""
+    plan = s.drawing
+    lane, building, court = (polygon(plan.get(k)) for k in ("lane", "building", "court"))
     wide = front_drive._width(lane, building) or side_drive._width(s)
     asked = 0
     got = runs(s, lot)
@@ -184,7 +196,7 @@ def drawn_square(s: Any, lot: Any, passed: Callable[[Any], bool]) -> Any:
     for straight in (END_RUN_FT, END_RUN_FT / 2, 0.0) if at_end else (0.0,):
         for run, _ in got:
             parked = court if at_end else _parking(plan)
-            for drive in drive_square.squared(run, parked, building, land, how["streets"], wide, straight):
+            for drive in drive_square.squared(run, parked, building, land, streets, wide, straight):
                 at = _routed(s, drive, SQUARE)
                 if not passed(at):
                     continue
@@ -193,10 +205,10 @@ def drawn_square(s: Any, lot: Any, passed: Callable[[Any], bool]) -> Any:
                     return at
                 asked += 1
                 if asked >= (CARS_END_MAX if at_end else CARS_MAX):
-                    return s
+                    return None
                 if at_end:
                     break
-    return s
+    return None
 
 
 def shown(s: Any, lot: Any, keeps: Callable[[Any], bool]) -> Any:
@@ -212,7 +224,8 @@ def shown(s: Any, lot: Any, keeps: Callable[[Any], bool]) -> Any:
     parked = _parking(plan)
     if parked is None or not drive_bends._green(s):
         return s
-    for run, _ in runs(s, lot):
+    # One off the steep ground first, the rest as squared.
+    for run, _ in sorted(runs(s, lot), key=lambda r: ground_barred.steep_sqft(lot, r[0]) > side_drive.GRAZE_SQFT):
         out = run.difference(parked)
         if out.area <= ON_THE_LINE_SQFT or run.geom_type != "Polygon":
             continue

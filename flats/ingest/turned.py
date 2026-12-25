@@ -238,8 +238,8 @@ def approach_held(s: Any, lot: Any) -> Any | None:
             "the turned building's lane does not run straight on to a street: only a drive that bends "
             "round the lot reaches one, and nobody has drawn or driven it",
         )
-    if crosses_barred(s, gap):
-        return _unpaved(s, "the turned building's drive to the street crosses ground an overlay or a slope takes")
+    if ground_barred.crosses_carve(s.lot, gap):
+        return _unpaved(s, "the turned building's drive to the street crosses ground an overlay takes")
     front = _yard(s.rules, "setback_front_ft")
     extra = max(0.0, gap.area - (front or 0.0) * wide)
     short = leftover_short(s, extra)
@@ -262,8 +262,8 @@ def approach_held(s: Any, lot: Any) -> Any | None:
 
 
 def crosses_barred(s: Any, gap: Any) -> bool:
-    """Whether ``gap``, ground a drive paves, crosses ground an overlay or a
-    slope takes."""
+    """Whether ``gap``, ground a court or its lane paves, crosses ground an
+    overlay or a slope takes."""
     return ground_barred.crosses(s.lot, gap)
 
 

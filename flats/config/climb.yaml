@@ -1,12 +1,20 @@
 # The climb from the street to the parking (flats/ingest/climb.py, FOLLOWUPS 518).
-# The limits themselves are Steph's slope rulings: steep_over_pct and min_bank_ft in slope.yaml.
-
-# THE SWITCH. A climb over those limits in a place that prints no driveway grade:
-#   yellow -- the lot is held for a closer look
-#   note   -- the lot keeps its GREEN, with a note giving the climb
-# Steph has been asked which (2026-12-24); yellow until they answer. A grade the
-# city prints is YELLOW either way.
-no_printed_cap: yellow
+#
+# Steph, 2026-12-24: "over 30% is red with flag. I looked at Francis St and it
+# looks fine." (3725 SE Francis St, 1S1E12DA  -10300, shown to them as 21 percent,
+# 6 ft over 28 ft: the climb on the lot itself. From the pavement it is 17.)
+#
+# Over this on the lot itself, from the lot line to where the lane or the parking
+# starts, is RED, once the other plans are tried. Steph's number. Over it only
+# from the edge of the pavement is YELLOW: the bank in the public strip is not
+# the owner's to cut (coordinator call 2026-12-24).
+red_over_pct: 30
+# Over this by either measure, up to the number above, the lot stays GREEN with a
+# note giving both. COORDINATOR READING of the same two sentences, not Steph's own number.
+note_over_pct: 15
+# Both ask min_bank_ft (4 ft, slope.yaml) of rise or fall as well: a COORDINATOR
+# READING of Steph's 2026-10-04 "Ignore banks under 4 ft".
+# A grade the city prints holds the lot YELLOW whatever these say.
 
 # How far past the lot line the pavement starts where no curb and no pavement
 # width is recorded: a sidewalk and its planted strip. A working value, not a
@@ -20,8 +28,8 @@ ground_error_ft: 0.33
 
 # What each city's printed driveway grade covers (read 2026-12-24). A grade not
 # listed here is read from the pavement AND from the lot line, the cautious way.
-#   from       lot_line: the public strip is left out, and only the 15 percent
-#              and 4 ft above read it. pavement: the strip may be in it.
+#   from       lot_line: the public strip is left out, and only the two numbers
+#              above read it. pavement: the strip may be in it.
 #   rising_pct the grade for a drive climbing from its street, where the city
 #              prints one apart; the driveway_max_grade_pct held is for falling.
 #   within_ft  the cap covers only this much of the drive from the lot line.

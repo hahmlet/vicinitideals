@@ -11,7 +11,9 @@ not, nor were the lane and the court (55 GREEN lots of rel31: 6 drives, 49 lanes
 or courts).
 
 One test (:func:`over`) reads every piece the plan draws, whatever its shape:
-building, lane, court, and the drive the row shows. More than
+building, lane and court on either ground, and the drive the row shows on an
+overlay's alone: the steep ground a drive crosses is judged by its climb from
+the street (Steph 2026-12-24, :mod:`flats.ingest.climb`). More than
 :data:`flats.ingest.side_drive.GRAZE_SQFT` of one on such ground and
 
 * the lot is screened again for a spot whose pieces are all clear
@@ -51,10 +53,24 @@ PIECES = {"building": "building", "lane": "lane", "court": "parking", side_drive
 ROUTE_OFF_FT = 1.0
 
 
+STEEP = "steeper than 15 percent"
+
+
 def barred(lot: Any) -> dict[str, Any]:
-    """The ground nothing is built, parked or driven on, by what takes it."""
-    ground = {"steeper than 15 percent": lot.steep, "taken by a mapped overlay": lot.carve}
+    """The ground nothing is built or parked on, by what takes it."""
+    ground = {STEEP: lot.steep, "taken by a mapped overlay": lot.carve}
     return {why: g for why, g in ground.items() if g is not None and not g.is_empty}
+
+
+def steep_sqft(lot: Any, shape: Any) -> float:
+    """How much of ``shape`` is on ``lot``'s steep ground."""
+    return 0.0 if lot.steep is None else shape.intersection(lot.steep).area
+
+
+def crosses_carve(lot: Any, drive: Any) -> bool:
+    """Whether ``drive`` is on more of an overlay's ground than the drawing's
+    rounding. The steep ground it crosses is its climb's to judge."""
+    return lot.carve is not None and drive.intersection(lot.carve).area > side_drive.GRAZE_SQFT
 
 
 def crosses(lot: Any, shape: Any) -> bool:
@@ -78,6 +94,8 @@ def over(s: Any, lot: Any) -> tuple[tuple[str, str, float], ...]:
         if shape is None:
             continue
         for why, g in ground.items():
+            if why == STEEP and key == side_drive.KEY:
+                continue
             on = shape.intersection(g).area
             if on > side_drive.GRAZE_SQFT:
                 out.append((name, why, on))
@@ -153,4 +171,4 @@ def checked(s: Any, lot: Any) -> Any:
     return dataclasses.replace(s, screening=ask(s.screening), signed=ask(s.signed))
 
 
-__all__ = ["FLAG", "KEY", "barred", "checked", "crosses", "needs_clear", "over", "routed_clear", "search"]
+__all__ = ["FLAG", "KEY", "barred", "checked", "crosses", "crosses_carve", "needs_clear", "over", "routed_clear", "search", "steep_sqft"]

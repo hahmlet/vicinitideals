@@ -90,12 +90,12 @@ def test_an_aisle_that_holds_the_drive_is_left_as_it_was(plan) -> None:  # noqa:
     assert q.drive_drawn(s, s.lot) is s
 
 
-@pytest.mark.parametrize("why", ["neighbour", "steep", "building", "corner", "short street", "too wide", "unranked"])
+@pytest.mark.parametrize("why", ["neighbour", "overlay", "building", "corner", "short street", "too wide", "unranked"])
 def test_it_is_proven_like_any_other_drive(plan, why) -> None:  # noqa: F811
     kw = {
         # Ground missing only beside the aisle: the 22 ft aisle would have run out clear.
         "neighbour": dict(lot=LOT.difference(shapely.box(0, 92.5, 4, 111)).difference(shapely.box(0, 60, 4, 87.5))),
-        "steep": dict(steep=shapely.box(3, 0, 7, 150)),
+        "overlay": dict(carve=shapely.box(3, 0, 7, 150)),
         # An arm of the building between the court's end and the street.
         "building": dict(building=shapely.union_all([shapely.box(2, 20, 90, 60), shapely.box(2, 60, 8, 112)])),
         # A third street at y = 150: the aisle alone keeps 25 ft off it, the drive does not.
@@ -129,8 +129,8 @@ def test_the_courts_end_passes_on_the_drive_drawn_and_on_nothing_less(plan) -> N
     ring = q.shown_drawing(drawn.drawing)["drive"]
     assert shapely.Polygon(ring).equals(_ring(s))
     assert q._run_out(s, drawn.drawing, route=False)[0].equals(_ring(s))
-    # Steep ground in the way: nothing proven, held as before.
-    held = _wide(plan, steep=shapely.box(3, 0, 7, 150))
+    # Overlay ground in the way: nothing proven, held as before.
+    held = _wide(plan, carve=shapely.box(3, 0, 7, 150))
     assert "the narrowest drive allowed here is 24 ft" in q.court_end_source(held)
 
 
