@@ -2,6 +2,9 @@
 (FOLLOWUPS 518; COORDINATOR CALL 2026-12-24, rulings.yaml
 ``2026-12-24-ground-inside-the-maps-error``).
 
+The climb's limits here are the 30 percent a lot is RED over and the grades a
+city prints; the ground under the building, lane and parking, the 15 percent.
+
 A search for a gentler spot stops at the first one that passes, so some stand
 a hair inside: 1S1E15CD  -09500 at 14.9 percent. :func:`noted` asks a GREEN
 the two questions of :mod:`flats.ingest.climb` and :mod:`flats.ingest.
@@ -48,8 +51,8 @@ def close(s: Any, lot: Any, terrain: Any, roads: Any = None) -> tuple[str, ...]:
     limit = f"{near_pct(error_ft):.0f} percent or more, against {load_rules().steep_over_pct:g}"
     said = [f"the drawn {name} is on {sqft:,.0f} sq ft of ground of {limit}" for name, _, sqft in ground_barred.over(s, near)]
     got = climb.read(s, near, terrain, roads, off_ft=error_ft)
-    if got is not None and got.why:
-        said.append(f"from the pavement to the parking: {got.said}")
+    if got is not None and got.held:
+        said.append(f"the way in from the street to the parking: {got.said}")
     return tuple(said)
 
 
@@ -58,7 +61,7 @@ def noted(s: Any, lot: Any, terrain: Any, roads: Any = None) -> Any:
     (module docstring)."""
     from flats.ingest import quadfit as q
 
-    if terrain is None or not q._shown_green(s) or any(f.code == climb.NOTE for f in s.signed.flags):
+    if terrain is None or not q._shown_green(s):
         return s
     if not (said := close(s, s.screened_on or lot, terrain, roads)):
         return s

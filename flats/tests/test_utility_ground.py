@@ -323,7 +323,7 @@ class _Lot:
     utility: ug.Reading | None = ug.Reading((_part(LineString([(-9, 10), (99, 10)])),))
     utility_closed: str = ""
     second: _Lot | None = None
-    searches: object = None
+    searches: Searches = dataclasses.field(default_factory=Searches, compare=False)
 
 
 OFF = {"building": _box(0, 40, 80, 65)}

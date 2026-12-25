@@ -87,7 +87,9 @@ def on_spot(s: Any, fitter: Any, first: dict[str, Any] | None, draw: Callable[..
     stood_elsewhere`); on the spot itself first, then within
     :data:`SPOT_NEAR_FT` of it. ``first`` where none does."""
     room = s.design.stairs
-    if room is None or not room.spot_any_angle or not room.spot or s.fit is None or fitter is None:
+    if room is None or not room.spot_any_angle or not room.spot or fitter is None:
+        return first
+    if s.fit is None or s.fit.angle_deg is None:  # nothing fits: no plan of it to stand anywhere
         return first
     sides = np.diff(np.asarray(room.spot, dtype=float), axis=0)
     side = sides[int(np.argmax(np.hypot(*sides.T)))]

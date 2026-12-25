@@ -28,7 +28,6 @@ from collections.abc import Callable, Sequence
 from typing import Any
 
 from flats.fit.frontage import street_chains
-from flats.fit.searches import Searches
 from flats.geom import door_far
 from flats.geom.stub_end import stub_end_edges
 from flats.ingest import held_plan
@@ -62,7 +61,7 @@ def shut(lot: Any) -> Any:
     """``lot``, in each of its readings, with the lines at a street's end no
     lines its doors may face, and nothing held from the screen before."""
     def off(one: Any) -> Any:
-        return dataclasses.replace(_without(one, end_lines(one)), door_ends_shut=True, searches=Searches())
+        return dataclasses.replace(_without(one, end_lines(one)), door_ends_shut=True, searches=one.searches.afresh())
 
     return dataclasses.replace(off(lot), second=lot.second and off(lot.second))
 

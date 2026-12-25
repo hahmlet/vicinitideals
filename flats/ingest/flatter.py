@@ -180,10 +180,8 @@ def _drive_clear(
         return False
     if drive.intersection(building).area > DRIVE_OVERLAP_SQFT:
         return False
-    for bar in (lot.carve, lot.steep):
-        if bar is not None and not bar.is_empty and drive.intersection(bar).area > DRIVE_OVERLAP_SQFT:
-            return False
-    return True
+    # Steep ground it crosses is its climb's to judge (flats.ingest.climb).
+    return lot.carve is None or drive.intersection(lot.carve).area <= DRIVE_OVERLAP_SQFT
 
 
 def _angles(s: Any, fitter: Any) -> list[float]:
@@ -225,7 +223,7 @@ def flatter_checked(
     if s.facts.site_grade_source not in SEARCH_SOURCES or s.facts.outdoor_square_ft is not None:
         return s
     base_band = _band(s)
-    if not base_band or s.fit.angle_deg is None:
+    if not base_band or s.fit.angle_deg is None or s.lot.searches.spent:
         return s
     drawing = s.drawing or {}
     if not (drawing.get("fits") and not drawing.get("tight") and drawing.get("lane")):

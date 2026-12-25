@@ -357,7 +357,9 @@ def stood_elsewhere(
     ``swept_max`` is how much ``across_sweep`` listing a lot may be asked for
     in all by the searches that name one (:attr:`flats.fit.searches.Searches.
     sought`): past it no angle more is listed that way, and only what was
-    listed is tried. A plan
+    listed is tried. Nor is any angle listed once the lot has had all its work
+    (:attr:`flats.fit.searches.Searches.spent`), nor anything tried from the
+    start then. A plan
     not found is only a plan not found: ``s`` stands as it did.
 
     A placement that gives up a drive gap ``s``'s drawing keeps
@@ -369,6 +371,10 @@ def stood_elsewhere(
     a drive's own test (:func:`flats.ingest.drive_elsewhere.keeping`)."""
     from flats.ingest import drive_elsewhere
 
+    if s.lot.searches.spent:
+        if seen is not None:
+            seen.append(None)
+        return None
     # Inside the drive's own search, no step stands the plan where its drive
     # does not stand (FOLLOWUPS 318); elsewhere ``keep`` as it came.
     keep = drive_elsewhere.keeping(keep, s, lot, keep_first)
@@ -433,7 +439,7 @@ def _runs_in(drawn: dict[str, Any], s: Any, street: Sequence[Any]) -> bool:
         return False
     return all(
         bar is None or bar.is_empty or run.intersection(bar).area <= flatter.DRIVE_OVERLAP_SQFT
-        for bar in (plan.building, s.lot.carve, s.lot.steep)
+        for bar in (plan.building, s.lot.carve)
     )
 
 
@@ -515,7 +521,7 @@ def _stood_listed(
         flatter._angles(s, fitter) if named is None else _toward_angles(s, fitter, named)
     )
     for angle in angles:
-        if across_sweep and swept_max is not None and searches.sought >= swept_max:
+        if searches.spent or (across_sweep and swept_max is not None and searches.sought >= swept_max):
             if seen is not None:
                 seen.append(None)
             break

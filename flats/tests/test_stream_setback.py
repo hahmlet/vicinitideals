@@ -313,7 +313,8 @@ def test_neither_form_works_where_the_stream_permit_holds_the_lot(screened) -> N
 
 @pytest.mark.parametrize("module,name,nth", [
     ("drive_elsewhere", "replaced", 1), ("drive_elsewhere", "replaced", 2), ("drive_elsewhere", "replaced", 3),
-    ("drive_elsewhere", "replaced", 4), ("drive_elsewhere", "replaced", 5), ("each_reading", "checked", 1), ("steps_elsewhere", "opened", 1),
+    ("drive_elsewhere", "replaced", 4), ("drive_elsewhere", "replaced", 5), ("drive_elsewhere", "replaced", 6),
+    ("each_reading", "checked", 1), ("steps_elsewhere", "opened", 1),
 ])
 @pytest.mark.parametrize("stream_x,held", [(-60, False), (-560, True)])
 def test_a_plan_a_late_step_moves_is_measured_where_it_ends_up(monkeypatch, screened, module, name, nth, stream_x, held) -> None:
@@ -344,7 +345,7 @@ def test_a_plan_a_late_step_moves_is_measured_where_it_ends_up(monkeypatch, scre
     monkeypatch.setattr(module, name, moved)
     got = screened(line)
     # A search added beside these is one more call to move the plan at.
-    assert len(calls) == (5 if name == "replaced" else 1)
+    assert len(calls) == (6 if name == "replaced" else 1)
     assert got.drawing["building"][0][0] == pytest.approx(stays.drawing["building"][0][0] - 500)
     for x in (got.screening, got.signed):
         assert (CLOSER_LOOK_RESOURCE in x.reasons) is held
