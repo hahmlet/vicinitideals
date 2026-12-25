@@ -2519,6 +2519,21 @@ types:
     approved_by: null
     approved_on: null
     raised_from: [STREET_UNBUILT_STRIP]
+  ACCESS-STREET-MISSED:
+    description: "A street, a jog of the lot's own street or an alley runs along a side of the lot the map lines do not show as one. The lot is GREEN without it and not with it: its yards change, or its drive would have to open elsewhere. The map cannot settle which lines are right, so the worse of the two is kept. Coordinator 2026-12-25 (rulings.yaml 2026-12-24-missed-street-both-ways-coordinator-call and 2026-12-25-what-is-no-unbuilt-street-coordinator-call, FOLLOWUPS 520 and 534): yellow, never green"
+    kind: categorical
+    risk: possible
+    severity: 4
+    absorbs: null
+    resolution: per_lot_review
+    scope: per_lot
+    key: [lot]
+    path: "Check on the plat and the aerial what lies along that side, and lay the building out for it"
+    priority: next
+    status: pending
+    approved_by: null
+    approved_on: null
+    raised_from: [STREET_MISSED_COUNTED]
   ENTRANCE-GRADE-HELD:
     description: "Portland's main entrance must be within 4 ft of grade, the average ground at the outer corners of the street-facing wall (PCC 33.110.230.D, 33.120.231.D). On the floor the foundation stands the drawn building at, the entrance is over 4 ft, but by 2 in or less (ground heights from the elevation model are good to an inch or two), or the lot may be exempt -- a flag lot, an average slope of 20 percent or more from the street, or any part in the combined flood hazard area -- and that is not read. Coordinator 2026-11-28 (FOLLOWUPS 64 round 5, fg5 F3): yellow, never green."
     kind: categorical

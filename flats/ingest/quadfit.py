@@ -11347,8 +11347,8 @@ def _strip_worse(first: Screened, second: Screened) -> Screened:
         kept = dataclasses.replace(
             kept, screening=_street_unconfirmed(kept.screening), signed=_street_unconfirmed(kept.signed)
         )
-    if first.lot.strip_reading == missed_streets.UNBUILT and _shown_green(second):
-        kept = missed_streets.flagged(kept)
+    if first.lot.strip_reading in missed_streets.DOUBTS and _shown_green(second):
+        kept = missed_streets.flagged(kept, first.lot.strip_reading)
     return kept
 
 
@@ -11368,7 +11368,7 @@ def _missed_held(s: Screened, kind: str | None) -> Screened:
         return _street_unconfirmed(dataclasses.replace(x, flags=(*x.flags, flag)))
 
     held = dataclasses.replace(s, screening=ask(s.screening), signed=ask(s.signed))
-    return missed_streets.flagged(held) if kind == missed_streets.UNBUILT else held
+    return missed_streets.flagged(held, kind)
 
 
 #: The ruling a lot RED on only one reading of its freeway-side line is held

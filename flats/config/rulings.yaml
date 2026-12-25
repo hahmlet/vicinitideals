@@ -12762,11 +12762,13 @@
     not read again with the street is never GREEN. Whether unbuilt public ground
     is a street Steph answered the same day, yes
     (2026-12-24-unbuilt-street-strip-is-a-street), so it is read the same way.
+    What is no unbuilt street: 2026-12-25-what-is-no-unbuilt-street-coordinator-call.
   effect: >-
     flats/config/missed_streets.jsonl holds the lots and
     flats/config/missed_streets.yaml the switch (unbuilt is yellow or ignore);
     Lot Analysis/quadfit/s4_edges.py _open_ground finds the ground. Held as
-    ACCESS-STREET-UNCONFIRMED. FOLLOWUPS 520.
+    ACCESS-STREET-UNCONFIRMED. A lot a built street, a jog or an alley takes out
+    of GREEN is flagged ACCESS-STREET-MISSED. FOLLOWUPS 520, 534.
   source: coordinator call 2026-12-24 (lane reader-finds-520, FOLLOWUPS 520)
   encoded_in:
     - flats/ingest/missed_streets.py
@@ -12774,6 +12776,42 @@
     - flats/ingest/quadfit.py
     - flats/config/missed_streets.jsonl
     - flats/config/missed_streets.yaml
+- id: 2026-12-25-what-is-no-unbuilt-street-coordinator-call
+  kind: ruling
+  date: 2026-12-25
+  scope: {}
+  question: >-
+    Public ground with no street built on it counts as a second street. Is every
+    strip of public ground a street? (The false-RED read of the 157 lots rel32
+    took out of GREEN: 97 were jogs of the lot's own street, alleys, railroad and
+    trail land, or somebody's parcel our lot file had dropped a piece of.)
+  ruling: >-
+    COORDINATOR CALL 2026-12-25, not a Steph ruling; Steph may overrule. No. A
+    strip shown by the records to be something else is not counted as one. A jog
+    of the lot's own street (45 ft of line at most, from the lot's street corner
+    to where the next lot begins) is more of that street and no second street. An
+    even strip no wider than 20.5 ft that lines up with no named street is an
+    alley: an alley line. A railroad's strip, and Metro's trail or open land,
+    where no street lines up with it, is no way in and no street front; the line
+    stays an ordinary lot line with the yard it owes, and never the lot's ground.
+    A dropped piece of somebody's parcel is a neighbour. Where the records settle
+    none of these the strip is an unbuilt street, YELLOW, as Steph ruled
+    (2026-12-24-unbuilt-street-strip-is-a-street).
+  effect: >-
+    Lot Analysis/quadfit/s4_edges.py _what_ground sorts the ground,
+    flats/config/ground_read.csv names the railroad strips read by hand, and the
+    lots are still read both ways, the worse answer kept, so letting a strip go
+    never makes a GREEN of a lot that is not GREEN on the map's own lines. In
+    Cornelius an alley line owes the 5 ft side yard, not the 10 ft of a street
+    side: "on corner lots the side yard facing the street"
+    (or/washington/cornelius/18.20/18.20.050.txt#L55), and a corner lot is one on
+    two streets other than an alley (cmc.18.195.definitions.txt#L418). FOLLOWUPS 534.
+  source: coordinator call 2026-12-25 (lane doors-across-court-531, FOLLOWUPS 534)
+  encoded_in:
+    - Lot Analysis/quadfit/s4_edges.py
+    - flats/config/ground_read.csv
+    - flats/ingest/missed_streets.py
+    - flats/config/missed_streets.jsonl
 - id: 2026-12-24-building-clear-of-pipes-and-power-lines
   kind: ruling
   date: 2026-12-24

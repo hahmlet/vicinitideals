@@ -141,5 +141,28 @@ def test_the_flag_is_for_unbuilt_ground_on_a_yellow_lot_alone(green):  # noqa: F
     assert ms.FLAG not in codes(qf._missed_held(green, ms.STREET))
     street = dataclasses.replace(_as(green, "yellow"), lot=dataclasses.replace(green.lot, strip_reading=ms.STREET))
     assert ms.FLAG not in codes(qf._strip_worse(street, green))
+    assert ms.MISSED_FLAG not in codes(qf._missed_held(green, ms.UNBUILT))
     for s in (green, _as(green, "red")):
         assert ms.flagged(s) is s
+
+
+@pytest.mark.parametrize("kind", [ms.STREET, ms.ALLEY, ms.JOG])
+def test_any_kind_that_costs_a_lot_its_green_says_so(green, kind):  # noqa: F811
+    """1S2E11AC  -01300 and 1S2E23BA  -01500 (FOLLOWUPS 534): YELLOW in rel32
+    with an empty reasons column."""
+    from flats.score.flags import registry as flags
+
+    lot = dataclasses.replace(green.lot, strip_reading=kind)
+    out = qf._strip_worse(dataclasses.replace(_as(green, "yellow"), lot=lot), green)
+    for x in (out.screening, out.signed):
+        (flag,) = [f for f in x.flags if f.code == ms.MISSED_FLAG]
+        assert ms.DOUBTS[kind] in flag.source and "rulings.yaml" in flag.source
+        assert x.reasons.count(ms.MISSED_REASON) == 1
+    assert flags()[ms.MISSED_FLAG].severity >= 1
+    # Not where the lot is not GREEN without it either.
+    out = qf._strip_worse(dataclasses.replace(_as(green, "yellow"), lot=lot), _as(green, "yellow"))
+    assert ms.MISSED_REASON not in out.signed.reasons
+
+
+def test_every_kind_has_its_place_in_the_order():
+    assert set(ms.ORDER) == set(ms.DOUBTS) == {ms.STREET, ms.UNBUILT, ms.ALLEY, ms.JOG}

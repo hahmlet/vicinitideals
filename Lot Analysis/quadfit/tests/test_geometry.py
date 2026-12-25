@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import json
 import math
 
 import pytest
@@ -2405,7 +2406,7 @@ def test_without_streets_reads_the_step_as_one_street() -> None:
 # ---------------------------------------------------------------------------
 
 
-def _classify_ground(lot, streets, lots, rows=(), *, barriers=(), unbuilt=False, asked=True):
+def _classify_ground(lot, streets, lots, rows=(), *, barriers=(), unbuilt=False, asked=True, known=None, tlid=""):
     from s4_edges import classify_lot, public_dead_ends
 
     sg = np.array(streets, dtype=object)
@@ -2416,9 +2417,9 @@ def _classify_ground(lot, streets, lots, rows=(), *, barriers=(), unbuilt=False,
     return classify_lot(
         lot, STRtree(sg), sg, STREET_THRESHOLD, SIMPLIFY_TOL,
         lot_tree=STRtree(lg), lot_geoms=lg, lot_private=private,
-        way_tree=STRtree(sg), way_geoms=sg, lot_barrier=barrier,
+        way_tree=STRtree(sg), way_geoms=sg, lot_barrier=barrier, alley_tree=STRtree([]), alley_geoms=[],
         end_tree=STRtree(pts), end_points=pts, end_bearings=brg,
-        unbuilt=unbuilt, **(dict(ground_tree=STRtree(sg), ground_geoms=sg) if asked else {}),
+        unbuilt=unbuilt, known=known, tlid=tlid, **(dict(ground_tree=STRtree(sg), ground_geoms=sg) if asked else {}),
     )
 
 
@@ -2499,3 +2500,134 @@ def test_a_street_end_drawn_to_the_strip_itself_is_seen_too():
     rows = [shapely.box(103, 200, 400, 240), shapely.box(-300, -60, 400, 0)]
     r = _classify_ground(_DEEP, [_SOUTH, LineString([(400, 220), (103, 220)])], lots, rows)
     assert [(round(a), round(b)) for a, b, c, g in _east(r) if c == "F"] == [(200, 240)]
+
+
+# ---------------------------------------------------------------------------
+# s4 -- public ground that is no unbuilt street (FOLLOWUPS 534)
+# ---------------------------------------------------------------------------
+
+_WEST, _NORTH = shapely.box(-300, 0, 0, 300), shapely.box(-300, 300, 400, 500)
+_ROW = shapely.box(-300, -60, 400, 0)
+
+
+def _known(**kinds):
+    from s4_edges import Ground
+
+    return Ground(**kinds)
+
+
+def _ground_kinds(r):
+    return {(c, g) for e, g in zip(r["edges"], r["open_ground"]) if g for c in [e[4]]}
+
+
+@pytest.mark.parametrize("names", [None, ("SE 136TH AVE",)])
+def test_a_jog_in_the_lots_own_street_is_more_of_it_and_no_second_street(names):
+    """1S124DB00400: the street's land is 30 ft wider in front of the next
+    lot. 1S2E11AC -01300: the same with the lot's own street seen square out."""
+    lots = [shapely.box(100, 30, 400, 300), _WEST, _NORTH]
+    streets = [_SOUTH] if names is None else [LineString([(-300, -30), (150, -30), (150, 25)])]
+    known = _known(names=names or ())
+    r = _classify_ground(_DEEP, streets, lots, [_ROW, shapely.box(100, 0, 400, 30)], unbuilt=True, known=known)
+    assert _ground_kinds(r) == {("F", "jog")}
+    assert len(r["front_bearings"]) == 1  # not a corner lot
+    assert [c for *_, c, g in _east(r) if g is None] == ["S"]
+
+
+def test_a_longer_run_or_one_the_ground_goes_on_past_is_no_jog():
+    known = _known()
+    long = [shapely.box(100, 60, 400, 300), _WEST, _NORTH]
+    r = _classify_ground(_DEEP, [_SOUTH], long, [_ROW, shapely.box(100, 0, 400, 60)], unbuilt=True, known=known)
+    assert _ground_kinds(r) == {("F", "unbuilt")}
+    # The strip turns behind the next lot's corner: it goes somewhere.
+    bent = [shapely.box(100, 30, 115, 300), shapely.box(190, 30, 400, 300), _WEST, _NORTH]
+    r = _classify_ground(_DEEP, [_SOUTH], bent, [_ROW, shapely.box(100, 0, 400, 30)], unbuilt=True, known=known)
+    assert _ground_kinds(r) == {("F", "unbuilt")}
+
+
+def test_an_alley_wide_strip_is_an_alley_line_unless_it_lines_up_with_a_street():
+    """Cornelius: 20 ft of public ground between two rows of lots."""
+    lots = [shapely.box(100, 0, 400, 300), _WEST, shapely.box(-300, 320, 400, 500)]
+    rows = [_ROW, shapely.box(-300, 300, 400, 320)]
+    r = _classify_ground(_DEEP, [_SOUTH], lots, rows, unbuilt=True, known=_known())
+    assert _ground_kinds(r) == {("A", "alley")}
+    assert r["alley_width_ft"] == pytest.approx(20, abs=0.2)
+    assert len(r["front_bearings"]) == 1
+    ahead = LineString([(900, 312), (1200, 312)])
+    r = _classify_ground(_DEEP, [_SOUTH], lots, rows, unbuilt=True, known=_known(streets=[ahead]))
+    assert _ground_kinds(r) == {("F", "unbuilt")}
+    aside = LineString([(900, 380), (1200, 380)])
+    r = _classify_ground(_DEEP, [_SOUTH], lots, rows, unbuilt=True, known=_known(streets=[aside]))
+    assert _ground_kinds(r) == {("A", "alley")}
+
+
+@pytest.mark.parametrize("wide", [25, 50])
+def test_a_wider_strip_is_still_an_unbuilt_street(wide):
+    lots = [shapely.box(100, 0, 400, 300), _WEST, shapely.box(-300, 300 + wide, 400, 500)]
+    rows = [_ROW, shapely.box(-300, 300, 400, 300 + wide)]
+    r = _classify_ground(_DEEP, [_SOUTH], lots, rows, unbuilt=True, known=_known())
+    assert _ground_kinds(r) == {("F", "unbuilt")}
+
+
+def test_a_railroads_or_a_trails_land_is_no_street_and_its_line_an_ordinary_one():
+    """11E26AB01200: the track in a 60 ft strip behind the lot. The line keeps
+    the yard it had: it is not the lot's ground and no way in."""
+    lots = [shapely.box(160, 0, 400, 300), _WEST, _NORTH]
+    rows = [_ROW, shapely.box(100, 0, 160, 300)]
+    track = LineString([(130, -400), (130, 700)])
+    for known in (_known(tracks=[track]), _known(open_land=[rows[1]])):
+        r = _classify_ground(_DEEP, [_SOUTH], lots, rows, unbuilt=True, known=known)
+        assert _ground_kinds(r) == set() and [c for *_, c, _ in _east(r)] == ["S"]
+        assert r["edges"] == _classify_ground(_DEEP, [_SOUTH], lots, rows)["edges"]
+    ahead = LineString([(130, 900), (130, 1200)])
+    known = _known(tracks=[track], streets=[ahead])
+    r = _classify_ground(_DEEP, [_SOUTH], lots, rows, unbuilt=True, known=known, tlid="X")
+    assert _ground_kinds(r) == {("F", "unbuilt")}  # it may be half of that street
+    known.rail = frozenset({"X"})  # read by hand
+    r = _classify_ground(_DEEP, [_SOUTH], lots, rows, unbuilt=True, known=known, tlid="X  ")
+    assert _ground_kinds(r) == set()
+
+
+def test_a_parcels_second_piece_is_somebodys_land(tmp_path):
+    """32E08AD00400: the lot behind is drawn as two pieces, and s1 kept one."""
+    from s4_edges import lost_parts
+
+    lots = [shapely.box(160, 0, 400, 300), _WEST, _NORTH]
+    lost = shapely.box(100, 0, 160, 300)
+    path = tmp_path / "taxlots.geojson"
+
+    def feature(tlid, *parts):
+        return {"type": "Feature", "properties": {"TLID": tlid}, "geometry": shapely.MultiPolygon(parts).__geo_interface__}
+
+    path.write_text(json.dumps({"type": "FeatureCollection", "features": [
+        feature("32E08AD00100", shapely.box(1000, 0, 2000, 1000), lost), feature("32E08AD00200", _WEST),
+        feature("32E08AD-STR", shapely.box(0, 0, 9, 9), shapely.box(20, 0, 25, 5)),
+    ]}), encoding="utf-8")
+    owned = lost_parts(path)
+    assert [round(g.area) for g in owned] == [60 * 300]
+    r = _classify_ground(_DEEP, [_SOUTH], lots, [_ROW], unbuilt=True, known=_known(owned=owned))
+    assert _ground_kinds(r) == set() and [c for *_, c, _ in _east(r)] == ["S"]
+
+
+def test_a_built_street_drawn_into_the_ground_is_a_street():
+    """1S4E19BB -06700: 33rd ends in the ground beside the run, not square out
+    of any point of it that sees it: a corner of the next lot is between."""
+    lots = [shapely.box(100, 0, 400, 200), shapely.box(181, 200, 400, 250), shapely.box(100, 250, 140, 300),
+            shapely.box(120, 226, 130, 250), shapely.box(160, 250, 400, 300), _WEST, _NORTH]
+    rows = [_ROW, shapely.box(100, 200, 181, 250), shapely.box(140, 250, 160, 300)]
+
+    def kinds(end):
+        streets = [_SOUTH, LineString([(150, 299), (150, end)])]
+        return _ground_kinds(_classify_ground(_DEEP, streets, lots, rows, unbuilt=True, known=_known()))
+
+    assert kinds(243) == {("F", "street")}
+    assert kinds(256) == {("F", "unbuilt")}
+
+
+def test_the_strips_read_by_hand_are_rail_and_say_why():
+    import csv
+
+    from s4_edges import GROUND_READ_PATH
+
+    rows = list(csv.DictReader(GROUND_READ_PATH.open(encoding="utf-8", newline="")))
+    assert rows and all(r["is"] == "rail" and "read 20" in r["why"] for r in rows)
+    assert len({r["tlid"] for r in rows}) == len(rows)

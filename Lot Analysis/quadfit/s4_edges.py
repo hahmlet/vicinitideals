@@ -264,6 +264,10 @@ OPEN_GROUND_ROUND_COS = 0.5
 #: is; one farther round, or none, leaves the ground public with no built
 #: street seen on it.
 OPEN_GROUND_SQUARE_COS = 0.8
+#: A public centreline drawn this far into the ground open beside the run is a
+#: built street that ends there, though none runs square out of the line
+#: (`_enters`, FOLLOWUPS 534: 1S4E19BB -06700, SE 33rd).
+GROUND_ENTERED_MIN_FT = 5.0
 #: What public ground is when it is no street of its own (`Ground`,
 #: `_what_ground`, FOLLOWUPS 534). A run no longer than this whose one end is
 #: on a street line of the lot, the ground ending with the run at the other, is
@@ -1761,6 +1765,18 @@ def _is_jog(a: float, b: float, at, depths: list, private, own: tuple[bool, bool
                for i in range(steps))
 
 
+def _enters(a: float, b: float, at, depths: list, ground_tree, ground_geoms) -> bool:
+    """Whether a public street's centreline is drawn into the ground open
+    beside the run (`GROUND_ENTERED_MIN_FT`), as deep as its middle ray went.
+    Arguments as `_what_ground`."""
+    from shapely.geometry import Polygon
+
+    deep = min(sorted(depths)[len(depths) // 2], OPEN_GROUND_REACH_FT)
+    room = Polygon([at(a, 0.0), at(b, 0.0), at(b, deep), at(a, deep)])
+    return any(room.intersection(ground_geoms[j]).length >= GROUND_ENTERED_MIN_FT
+               for j in ground_tree.query(room, predicate="intersects"))
+
+
 def _what_ground(a: float, b: float, at, along: tuple[float, float],
                  depths: list, private, known: Ground, own: tuple[bool, bool], tlid: str) -> str | None:
     """What the public ground beside the run ``a`` to ``b`` of a lot line is
@@ -1820,7 +1836,8 @@ def _open_ground(x1: float, y1: float, x2: float, y2: float, outward: float,
       run, about square out of it (`OPEN_GROUND_SQUARE_COS`), nothing private
       between;
     * ``unbuilt`` -- none is: public ground with no built street seen on it.
-      With ``known`` the ground is asked what else it may be (`_what_ground`):
+      With ``known`` it is ``street`` too where one is drawn into the ground
+      (`_enters`), and is asked what else it may be (`_what_ground`):
       ``jog`` or ``alley``, or a railroad's or trail's and no run at all.
       ``own`` holds the lot's street line that meets this line's start and the
       one at its end, each or None. The street seen from a jog is often the
@@ -1899,6 +1916,8 @@ def _open_ground(x1: float, y1: float, x2: float, y2: float, outward: float,
             if kind == "unbuilt":
                 kind = _what_ground(a, b, at_ft, (ex, ey), depths, private, known,
                                     (meets[0] is not None, meets[1] is not None), tlid)
+                if kind == "unbuilt" and _enters(a, b, at_ft, depths, ground_tree, ground_geoms):
+                    kind = "street"
             else:
                 line = meets[0] or meets[1]
                 if line is not None and _is_jog(a, b, at_ft, depths, private,
