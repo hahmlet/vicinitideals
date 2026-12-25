@@ -2,18 +2,8 @@
 {% block title %}{{ lot.address or lot.tlid }} — Lots — Viciniti Deals{% endblock %}
 
 {% block content %}
-{# What one reason rests on (Steph 2026-12-05): the code lines, the rulings, the measurement. #}
-{% macro cite_block(c) %}
-<div class="reason-cite muted" style="font-size:11px;margin:1px 0 3px 0">
-  Rests on:
-  {% for p in c.code %}{% if p.link %}<a class="cite-code" href="{{ p.link }}" target="_blank" rel="noopener" title="{{ p.ref }}">{{ p.section or p.ref }}</a>{% else %}<span class="cite-code" title="not held">{{ p.section or p.ref }}</span>{% endif %}{% if not loop.last %}, {% endif %}{% endfor %}
-  {% if c.code and c.ruling %}; {% endif %}
-  {% for r in c.ruling %}<span class="cite-ruling" title="{{ r.ruling }}">ruling {{ r.id }}</span>{% if not loop.last %}, {% endif %}{% endfor %}
-  {% if c.measure %}{% if c.code or c.ruling %}; {% endif %}<span class="cite-measure">measured: {{ c.measure }}</span>{% endif %}
-  {% if c.design %}<span class="cite-design"> (design: {{ c.design }})</span>{% endif %}
-  {% if c.note %}<span class="cite-note" title="the run's citation key {{ c.key }}"> &mdash; {{ c.note }}</span>{% endif %}
-</div>
-{% endmacro %}
+{# What one reason rests on: the code lines, the rulings, the measurement (in plain words). #}
+{% from "partials/flats_cite_block.html" import cite_block %}
 <div class="topbar">
 </div>
 
@@ -47,7 +37,7 @@
   <div id="lot-on-hold" class="alert alert-warning" style="font-size:13px;margin:0 0 8px">
     <span class="badge badge-orange">ON HOLD</span>
     <strong>{{ on_hold.words }}.</strong>
-    <span class="muted">{{ on_hold.why }}</span>
+    <span class="muted">{{ on_hold.why|plain }}</span>
   </div>
   {% endif %}
   {% if church %}
@@ -140,7 +130,7 @@
 
       {% if r.forms %}
       <div class="lot-forms" id="forms-{{ r.design|replace('@', '-') }}" data-works-as="{{ r.forms.works_as }}" style="margin-bottom:8px;font-size:13px">
-        <strong>{{ r.forms.text }}</strong>
+        <strong>{{ r.forms.text|plain }}</strong>
         <div class="muted" style="font-size:12px">Apartment building on the one lot: {{ r.forms.apartment }} · four townhouses on four lots: {{ r.forms.townhomes }}{% if r.forms.kept == 'townhomes' %} · the colour below is the townhouse form's{% endif %}</div>
       </div>
       {% endif %}
@@ -150,7 +140,7 @@
         <span class="badge {{ badges.get(r.verdict, 'badge-gray') }}">{{ r.verdict }}</span>
         <span class="muted" style="font-size:12px">{{ r.verdict_words }}</span>
         {% if r.reasons %}
-          <ul style="margin:4px 0 0 18px;font-size:12px">{% for why in r.reasons %}<li>{{ why }}</li>{% endfor %}</ul>
+          <ul style="margin:4px 0 0 18px;font-size:12px">{% for why in r.reasons %}<li>{{ why|plain }}</li>{% endfor %}</ul>
         {% endif %}
       </div>
 
@@ -169,9 +159,9 @@
             <strong>Misses</strong>
             <ul style="margin:2px 0 0 18px">
               {% for b in r.binds %}
-              <li class="rule-bind" data-check="{{ b.check }}">{{ b.words }}{% if b.shortfall is not none %}
+              <li class="rule-bind" data-check="{{ b.check }}">{{ b.words|plain }}{% if b.shortfall is not none %}
                 — short by {{ "{:,.1f}".format(b.shortfall) }}{{ b.units }}{% if b.observed is not none and b.threshold is not none %} <span class="muted">({{ "{:,.1f}".format(b.observed) }} where {{ "{:,.1f}".format(b.threshold) }} is the line)</span>{% endif %}{% endif %}
-                {% if b.source %}<span class="muted">· {{ b.source }}</span>{% endif %}
+                {% if b.source %}<span class="muted">· {{ b.source|plain }}</span>{% endif %}
                 {% if b.relief %}<div class="muted">The code offers a way round it ({{ b.relief }}{% if b.relief_tier %}, {{ b.relief_tier }}{% endif %}). Logged, not counted on: no variances for now.</div>{% endif %}
                 {% if b.cite %}{{ cite_block(b.cite) }}{% endif %}
               </li>
@@ -184,7 +174,7 @@
             <strong>Open questions</strong>
             <ul style="margin:2px 0 0 18px">
               {% for f in r.flags %}
-              <li class="rule-flag" data-flag="{{ f.code }}" data-counts="{{ 'yes' if f.counts else 'no' }}">{{ f.what }}
+              <li class="rule-flag" data-flag="{{ f.code }}" data-counts="{{ 'yes' if f.counts else 'no' }}">{{ f.what|plain }}
                 <span class="muted">· {{ f.key }}{% if f.severity is not none %} · severity {{ f.severity }}{% endif %}</span>
                 {% if f.counts %}<span class="badge badge-yellow">holds it at yellow</span>{% elif f.severity == 0 %}<span class="muted">· clears whatever the answer: screened both ways, it never misses</span>{% else %}<span class="muted">· too small to change the colour</span>{% endif %}
                 {% if f.cite %}{{ cite_block(f.cite) }}{% endif %}
@@ -197,7 +187,7 @@
           <div class="muted" style="font-size:12px;margin-top:4px">Nothing missed and nothing open.</div>
           {% endif %}
         {% elif r.colour_reasons %}
-          <ul style="margin:4px 0 0 18px;font-size:12px">{% for why in r.colour_reasons %}<li>{{ why }}</li>{% endfor %}</ul>
+          <ul style="margin:4px 0 0 18px;font-size:12px">{% for why in r.colour_reasons %}<li>{{ why|plain }}</li>{% endfor %}</ul>
         {% endif %}
       </div>
 
@@ -414,9 +404,9 @@
         {% for h in flag_history %}
         <tr class="flag-history-row" data-flag="{{ h.code }}" data-status="{{ 'open' if h.open else 'cleared' }}">
           <td>{% if h.open %}<span class="badge badge-yellow">open</span>{% else %}<span class="badge badge-green">cleared</span>{% endif %}</td>
-          <td>{{ h.what }} <span class="muted">· {{ h.key }} · {{ h.design }}{% if h.severity is not none %} · severity {{ h.severity }}{% endif %}</span></td>
+          <td>{{ h.what|plain }} <span class="muted">· {{ h.key }} · {{ h.design }}{% if h.severity is not none %} · severity {{ h.severity }}{% endif %}</span></td>
           <td class="muted">
-            opened in run {{ h.opened_run }}{% if h.open %}, still raised in run {{ h.last_seen_run }}{% else %}, cleared in run {{ h.cleared_run }}{% if h.note %}: {{ h.note }}{% endif %}{% endif %}
+            opened in run {{ h.opened_run }}{% if h.open %}, still raised in run {{ h.last_seen_run }}{% else %}, cleared in run {{ h.cleared_run }}{% if h.note %}: {{ h.note|plain }}{% endif %}{% endif %}
           </td>
         </tr>
         {% endfor %}

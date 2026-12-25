@@ -6,13 +6,13 @@
 <div class="flag-row flag-{{ row.state }}" id="flag-{{ row.code }}" data-flag="{{ row.code }}" data-state="{{ row.state }}">
   <div class="flag-head">
     <div>
-      <strong>{{ row.description }}</strong>
+      <strong>{{ row.description|plain }}</strong>
       {% if row.state == "proposed" %}<span class="badge badge-gray">In force as proposed</span>
       {% elif row.state == "waiting" %}<span class="badge badge-blue">Approved · in force at the next write-in</span>
       {% else %}<span class="badge badge-green">Approved</span>{% endif %}
     </div>
     <div class="muted" style="font-size:11px;margin-top:2px">
-      {{ row.code }} · {{ row.scope }} · Answered by: {{ row.path }}
+      {{ row.code }} · {{ row.scope }} · Answered by: {{ row.path|plain }}
       {% if row.approved_by %} · approved by {{ row.approved_by }}{% if row.approved_on %}, {{ row.approved_on }}{% endif %}{% endif %}
     </div>
     {% if row.open %}
