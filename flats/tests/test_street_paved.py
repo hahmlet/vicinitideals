@@ -63,6 +63,18 @@ def test_a_record_that_ends_short_of_the_mouth_is_no_street_there():
     assert not sp.built(*mouth, _record(LineString([(-200.0, -30.0), (40.0, -30.0)])))
 
 
+def test_a_drive_drawn_short_of_the_line_opens_onto_the_street_ahead_of_it():
+    """1N2E18CC  -06500: the drive stops at the building's front, 9 ft off a
+    jog in the street line to its side and 21 ft off the street it runs to."""
+    plan = {**PLAN, "drive": [[84, 20], [96, 20], [96, 60], [84, 60], [84, 20]],
+            "court": [[80, 60], [96, 60], [96, 110], [80, 110], [80, 60]]}
+    (mouth,) = sp.mouths(_lot(FRONT, EDGE_E), plan)
+    assert mouth[1:] == pytest.approx((0.0, 0.0, -1.0))
+    assert 80 < mouth[0] < 100
+    alley = _edge(0, 0, 100, 0, EdgeClass.rear, alley=True)
+    assert list(sp.mouths(_lot(alley, EDGE_E), plan)) == []
+
+
 def test_an_alley_a_private_road_or_a_private_drive_is_not_asked_about():
     alley = _edge(0, 0, 100, 0, EdgeClass.rear, alley=True)
     private = _edge(0, 0, 100, 0, public=False)
