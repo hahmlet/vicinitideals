@@ -565,7 +565,7 @@ def _red(s: Any, got: Climb, said: str) -> Any:
     limit = limits()[1]
     source = f"{said}, and no plan with a gentler way in was found ({RULING})"
     pct = round(got.average_pct, 1)
-    bind = flag_plan.Bind(STREET_CLIMB_CHECK, pct, limit, round(limit - pct, 1), source=source)
+    bind = flag_plan.Bind(STREET_CLIMB_CHECK, pct, limit, round(pct - limit, 1), source=source)
     flag = flag_plan.Flag(RED_FLAG, flag_plan.LOT, STREET_CLIMB_CHECK, source=source)
     return _each(s, lambda x: dataclasses.replace(
         x,

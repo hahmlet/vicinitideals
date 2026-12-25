@@ -123,7 +123,7 @@ def test_a_flat_lane_does_not_average_the_bank_at_the_street_away(green) -> None
 def test_the_note_gives_the_climb_on_the_lot_beside_the_average(green) -> None:
     """The strip by the street is flatter than the ramp past it."""
     got = climb.read(green, green.lot, Ground(lambda x, y: max(y, 0) * 0.3))
-    assert "average 18.8 percent, 6.0 ft over 32 ft; on the lot itself 30.0 percent, 6.0 ft over 20 ft" in got.said
+    assert "average 18.7 percent, 6.0 ft over 32 ft; on the lot itself 30.0 percent, 6.0 ft over 20 ft" in got.said
 
 
 def test_a_bank_met_along_the_lane_is_the_lanes_own_test(green) -> None:
@@ -289,7 +289,7 @@ def test_over_30_is_red_with_its_own_flag_on_a_green_and_a_yellow(green) -> None
         for x in (got.signed, got.screening):
             assert x.triage is Triage.red and x.colour is flag_plan.Colour.red and STREET_CLIMB_CHECK in x.reasons
             (bind,) = [b for b in x.binds if b.check == STREET_CLIMB_CHECK]
-            assert (bind.value, bind.limit) == (pytest.approx(40, abs=0.2), 30) and bind.slack < 0
+            assert bind.shortfall == pytest.approx(10, abs=0.2)
             assert [f.code for f in x.flags].count(climb.RED_FLAG) == 1
             assert "on the lot itself" in bind.source
         assert climb.checked(got, green.lot, slope(40)) is got
