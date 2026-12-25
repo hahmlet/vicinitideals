@@ -138,12 +138,31 @@ def _shape(ring: Any) -> Any | None:
     return make_valid(Polygon(ring)) if ring and len(ring) >= 4 else None
 
 
+def _onward(court: Any, drive: Any) -> Any | None:
+    """The line a car leaves by: from where the drawn ``drive`` meets the
+    ``court``, on through the drive and past it. None where the two do not
+    meet, or the drive has no length to tell a direction by."""
+    from shapely.geometry import LineString
+
+    met = drive.buffer(_TOUCH_FT).intersection(court)
+    if met.is_empty:
+        return None
+    a, b = met.centroid, drive.centroid
+    length = math.hypot(b.x - a.x, b.y - a.y)
+    if length <= _TOUCH_FT:
+        return None
+    k = _LOOK_FT / length
+    return LineString([(b.x, b.y), (b.x + (b.x - a.x) * k, b.y + (b.y - a.y) * k)])
+
+
 def mouths(lot: Any, plan: Mapping[str, Any]) -> Iterator[tuple[float, float, float, float]]:
     """Where the drawn ``plan``'s cars come in from a public street, as a point
     on its lot line and the direction out of the lot: the drive's meeting with
-    it, else the lane's, else the court's; the street line the court stands
-    nearest where none of them is drawn to one. Nothing where they come in from
+    it, else the lane's, else the court's. Where none of them is drawn to one,
+    the street line straight on from the court through the drive, else the
+    nearest. Nothing where they come in from
     an alley or a private road."""
+    from shapely.geometry import Point
     from shapely.ops import nearest_points
 
     public, other = _streets(lot)
@@ -163,6 +182,15 @@ def mouths(lot: Any, plan: Mapping[str, Any]) -> Iterator[tuple[float, float, fl
         if off > _TOUCH_FT * 2:
             return
     last = parts[0]
+    if len(parts) > 1 and (way := _onward(parts[-1], last)) is not None:
+        ahead = [(way.intersection(line).distance(Point(way.coords[0])), n, e) for n, (e, line) in enumerate(
+            [*public, *((None, line) for line in other)]) if way.intersects(line)]
+        if ahead:
+            d, _n, e = min(ahead, key=lambda h: h[:2])
+            if e is not None:
+                at = way.interpolate(d)
+                yield (at.x, at.y, *_outward(lot, e))
+            return
     e, line = min(public, key=lambda p: p[1].distance(last))
     if any(o.distance(last) <= line.distance(last) for o in other):
         return
