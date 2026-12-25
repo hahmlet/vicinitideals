@@ -2422,7 +2422,13 @@ def classify_lot(geom, street_tree, street_geoms, threshold_ft: float,
 
     # How much of each alley edge the alley runs along (`_alley_cover`);
     # None on every other edge, and on every edge where the fabric was not
-    # given -- nothing measured it, which is not the same as no alley.
+    # given -- nothing measured it, which is not the same as no alley. A strip
+    # read as an alley (`_what_ground`) with no centreline in it reads 0 all
+    # along: a line with an alley's yard, and no way in for a car.
+    if alley_tree is None:
+        from shapely.strtree import STRtree
+
+        alley_tree, alley_geoms = STRtree([]), []
     cover = [
         _alley_cover(c[0], c[1], c[2], c[3], outward, lot_tree, lot_geoms,
                      lot_private, alley_tree, alley_geoms)

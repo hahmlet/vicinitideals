@@ -2417,7 +2417,7 @@ def _classify_ground(lot, streets, lots, rows=(), *, barriers=(), unbuilt=False,
     return classify_lot(
         lot, STRtree(sg), sg, STREET_THRESHOLD, SIMPLIFY_TOL,
         lot_tree=STRtree(lg), lot_geoms=lg, lot_private=private,
-        way_tree=STRtree(sg), way_geoms=sg, lot_barrier=barrier, alley_tree=STRtree([]), alley_geoms=[],
+        way_tree=STRtree(sg), way_geoms=sg, lot_barrier=barrier,
         end_tree=STRtree(pts), end_points=pts, end_bearings=brg,
         unbuilt=unbuilt, known=known, tlid=tlid, **(dict(ground_tree=STRtree(sg), ground_geoms=sg) if asked else {}),
     )
@@ -2551,6 +2551,7 @@ def test_an_alley_wide_strip_is_an_alley_line_unless_it_lines_up_with_a_street()
     r = _classify_ground(_DEEP, [_SOUTH], lots, rows, unbuilt=True, known=_known())
     assert _ground_kinds(r) == {("A", "alley")}
     assert r["alley_width_ft"] == pytest.approx(20, abs=0.2)
+    assert set("".join(c for c in r["alley_cover"] if c)) == {"0"}  # nothing says a car may use it
     assert len(r["front_bearings"]) == 1
     ahead = LineString([(900, 312), (1200, 312)])
     r = _classify_ground(_DEEP, [_SOUTH], lots, rows, unbuilt=True, known=_known(streets=[ahead]))
