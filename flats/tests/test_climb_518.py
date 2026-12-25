@@ -91,7 +91,7 @@ def test_noted_from_15_percent_and_red_over_30_with_four_feet_of_rise_or_fall(gr
         assert climb.read(green, green.lot, slope(pct)).verdict == verdict, pct
     # Under 4 ft to the parking, however steep; and the steepest foot alone.
     assert not climb.read(green, green.lot, Ground(lambda x, y: min(max(y, 0), 3) * 1.2)).why
-    assert not climb.read(green, green.lot, Ground(lambda x, y: 0.0 if y < 1 else 4.5)).why
+    assert climb.read(green, green.lot, Ground(lambda x, y: 0.0 if y < 1 else 4.5)).verdict == climb.NOTED
 
 
 def test_the_public_strip_is_climbed_too(green, monkeypatch) -> None:
