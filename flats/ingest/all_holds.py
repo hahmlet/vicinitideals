@@ -566,12 +566,11 @@ def turn_passes(s: Any, first: Any, way: Orientation, lot: Any) -> bool:
     (:func:`flats.ingest.court_spot.sound`), and every wall facing a street
     near enough to it (:func:`walls_near`).
 
-    The turned plan must fit outright (``s.fit.fits``): one drawn on the half
-    foot a tight fit is allowed is never asked its doors or its front steps
-    (:func:`flats.ingest.quadfit.entrance_drawn_checked`,
-    :func:`flats.ingest.foundation_cap.facts_of`), and so stood in for a held
-    plan with both unread (1N2E21AD  -13100, FOLLOWUPS 522). Nor may its doors
-    be turned from every street."""
+    The turned plan must fit outright (``s.fit.fits``), not on the half foot a
+    tight fit is allowed: 1N2E21AD  -13100 stood in for a held plan that way
+    (FOLLOWUPS 522). Its doors and front steps are read there too since
+    FOLLOWUPS 530; the bar is kept because a turned plan replaces one that
+    fits. Nor may its doors be turned from every street."""
     if s is None or s.fit is None or s.fit.orientation is not way or not (s.drawing or {}).get("fits"):
         return False
     if not s.fit.fits or getattr(s.facts, "entrance_drawn_turned", False):

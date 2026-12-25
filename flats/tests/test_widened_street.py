@@ -52,6 +52,14 @@ def test_a_lot_reached_only_from_the_widened_street_is_yellow_never_green() -> N
     assert registry()[CODE].severity >= 5
 
 
+def test_a_narrow_street_the_strip_widens_says_both() -> None:
+    result = run(facts(fire_route_ft=700.0, fire_route_tried=True, fire_route_row_ft=160.0, fire_route_widened_ft=150.0))
+    assert result.colour is Colour.yellow and {CODE, "FIRE-NARROW-STREET"} <= set(_codes(result))
+    # Too long with the narrow street driven, and no strip: RED.
+    result = run(facts(fire_route_ft=700.0, fire_route_tried=True, fire_route_row_ft=160.0))
+    assert result.colour is Colour.red and not {CODE, "FIRE-NARROW-STREET"} & set(_codes(result))
+
+
 def test_the_widened_street_never_answers_for_a_hose_that_reaches_or_misses_anyway() -> None:
     # Reached from today's street: the pass stands and nothing is said.
     result = run(facts(fire_route_ft=152.0, fire_route_tried=True, fire_route_widened_ft=140.0))
@@ -188,10 +196,26 @@ def test_one_distance_off_every_street_alike_widens_none(corpus) -> None:
 # --- the whole screen --------------------------------------------------------
 
 
-def _screened(corpus, row, road_ft: float):
-    """The lot with its street's middle ``road_ft`` off the lot line."""
+class _Every(dict):
+    """The same streets, whatever dead end a place states."""
+
+    def __init__(self, roads) -> None:
+        super().__init__()
+        self.roads = roads
+
+    def get(self, key, default=None):
+        return self.roads
+
+
+def _screened(corpus, row, road_ft: float, *, driven: tuple[bool, bool, bool] | None = None):
+    """The lot with its street's middle ``road_ft`` off the lot line, and
+    whether a truck drives it today, with the long dead ends driven, and with
+    the narrow streets too; where not, the hose is walked from 500 ft off."""
     geoms = np.array([LineString([(X0 - 500, Y0 - road_ft), (X0 + 500, Y0 - road_ft)])], dtype=object)
     roads = (shapely.STRtree(geoms), geoms)
+    if driven is not None:
+        walks = [fire_roads.Walks(np.array([d]), np.zeros(1), np.zeros(1)) for d in driven]
+        roads = fire_roads.Network(_Every(fire_roads.Roads(*roads, *walks)), fire_roads.rules())
     lot = lot_from_row(row, corpus.layers)
     (s,) = screen_lot(
         lot, [load_catalog().latest("pod80x25")], rules=corpus, policy=slack.load_policy(),
@@ -223,12 +247,29 @@ def test_a_lot_the_hose_reaches_today_never_hears_of_it(corpus) -> None:
     assert CODE not in {f.code for f in s.signed.flags}
 
 
+def test_a_street_too_narrow_for_the_truck_is_widened_too(corpus) -> None:
+    """1N135BC01507 and 1S224AA01101 (FOLLOWUPS 535): RED at 700 ft of hose
+    from the next street, on a street recorded under 20 ft that the lot's own
+    strip brings within reach. Narrow paving alone is never RED."""
+    s, _, _ = _screened(corpus, _row(15.0), 21.0, driven=(False, False, True))
+    assert s.facts.fire_route_ft > 600.0 and s.facts.fire_route_row_ft > 155.0
+    assert s.facts.fire_route_widened_ft == pytest.approx(s.facts.fire_route_row_ft - 21.0, abs=0.5)
+    for x in (s.screening, s.signed):
+        assert x.colour is Colour.yellow and x.triage is not Triage.green
+        assert {CODE, "FIRE-NARROW-STREET"} <= {f.code for f in x.flags}
+    # A street whose own width nobody measured, and a dead end the truck may
+    # not drive, which no strip lifts: RED as they were.
+    assert _screened(corpus, _row(None), 21.0, driven=(False, False, True))[0].signed.colour is Colour.red
+    assert _screened(corpus, _row(15.0), 21.0, driven=(False, True, True))[0].signed.colour is Colour.red
+
+
 # --- who is asked ------------------------------------------------------------
 
 
-def _answer(colour: Colour, *binds: str, widened: float | None = None, route: float | None = 158.0):
+def _answer(colour: Colour, *binds: str, widened: float | None = None, route: float | None = 158.0,
+            row: float | None = None):
     signed = SimpleNamespace(colour=colour, binds=tuple(SimpleNamespace(check=b) for b in binds))
-    held = SimpleNamespace(fire_route_widened_ft=widened, fire_route_ft=route)
+    held = SimpleNamespace(fire_route_widened_ft=widened, fire_route_ft=route, fire_route_row_ft=row)
     return SimpleNamespace(signed=signed, facts=held, design="pod", rules={"fire_access_max_ft": 150})
 
 
