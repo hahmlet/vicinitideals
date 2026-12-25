@@ -229,7 +229,7 @@ def test_code_citations_survive() -> None:
     for before in _texts():
         after = plain(before)
         # A full library path is shown in its short form ("or/...").
-        lost = {c.removeprefix("flats/provenance/docs/") for c in _cites(before)} - _cites(after)
+        lost = _cites(before.replace("flats/provenance/docs/", "")) - _cites(after)
         assert not lost, (before, after, lost)
 
 
