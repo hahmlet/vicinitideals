@@ -320,7 +320,7 @@ from flats.ingest import (
     washington_streams,
     widened_street,
 )
-from flats.ingest.finished_forms import APARTMENT, DOOR_HOMES, LAND_DIVISION, TOWNHOMES, works_as
+from flats.ingest.finished_forms import APARTMENT, DOOR_HOMES, DOORS_SHORT, LAND_DIVISION, TOWNHOMES, works_as
 from flats.ingest.finished_forms import finished as forms_finished
 from flats.ingest.normalize import zone_for
 from flats.ingest.shared_court import with_ruled_out
@@ -12009,6 +12009,45 @@ def finished_forms(s: Screened) -> dict[str, Any] | None:
     return forms_finished(forms, worn["colour"], worn.get("binds", ()), worn.get("flags", ()))
 
 
+#: A lot GREEN only as four townhouses, one of whose own front doors has no
+#: street in front of it as drawn, where the zone asks it of each.
+HOME_DOOR_FLAG = "TOWNHOUSE-DOOR-OFF-STREET"
+HOME_DOOR_REASON = "TOWNHOUSE_DOOR_OFF_STREET"
+
+
+def home_doors_checked(s: Screened) -> Screened:
+    """``s`` held out of GREEN where it works as four townhouses only and the
+    drawn plan stands fewer than all four front doors toward the street its
+    zone asks each to face (:func:`townhouse_doors`, rulings.yaml
+    ``2026-12-25-townhouse-only-door-off-street-coordinator-call``). The other
+    ways those codes allow are not the drawn plan's: a porch it has not got, and
+    an open space or drive with dwellings on two sides of it, where it is one
+    building. Where the apartment form works too only the label moves
+    (:func:`finished_forms`). No other colour moves."""
+    if not flag_plan.shown_green(s):
+        return s
+    record = finished_forms(s)
+    short = (record or {}).get(DOORS_SHORT)
+    if not short:
+        return s
+    quote = s.rules.values["entrance_faces_street"].prov.quote
+    flag = flag_plan.Flag(
+        HOME_DOOR_FLAG, flag_plan.LOT, HOME_DOOR_REASON,
+        source=f"as drawn, {short} of the {TOWNHOUSE_HOMES} homes' front doors do not have the street in front of them, and the lot works "
+        f"only as townhouses, whose doors must each face it ({EACH_TOWNHOUSE_ENTRY[quote.split('#', 1)[0]]})",
+    )
+
+    def ask(x: Any) -> Any:
+        if not flag_plan.view_green(x):
+            return x
+        return dataclasses.replace(
+            x, triage=Triage.yellow if x.triage is Triage.green else x.triage, flags=(*x.flags, flag),
+            reasons=x.reasons if HOME_DOOR_REASON in x.reasons else (*x.reasons, HOME_DOOR_REASON),
+        )
+
+    return dataclasses.replace(s, screening=ask(s.screening), signed=ask(s.signed))
+
+
 #: Whether :func:`townhouse_checked` screens the townhouses as well.
 _BOTH_FORMS: contextvars.ContextVar[bool] = contextvars.ContextVar("both_forms", default=True)
 
@@ -18952,7 +18991,7 @@ def fire_checked(
     # dead ends driven -- a reading only the fire marshal can grant (Steph
     # 2026-11-10: "Yellow.").
     freed_offset = None
-    row_offset = row_plain = net = None
+    row_offset = row_plain = gravel_offset = net = None
     # Which of the truck roads are state highways (`_wide_road_read`).
     state = getattr(roads, "state_roads", None)
     # Round a street's end that is a full turning circle the hose starts from
@@ -18965,6 +19004,12 @@ def fire_checked(
         freed_offset = circle.round(
             fire.point_offset(net.tree, net.geoms, roads.edges, net.freed), net.tree, net.geoms, net.freed
         )
+        # The same with the streets the city's record alone calls gravel driven
+        # (FOLLOWUPS 540).
+        if net.gravel is not None and net.gravel is not net.freed:
+            gravel_offset = circle.round(
+                fire.point_offset(net.tree, net.geoms, roads.edges, net.gravel), net.tree, net.geoms, net.gravel
+            )
         # The same with the streets too narrow for the road and its curbs
         # driven as well (rulings.yaml 2026-11-10-narrow-street-fire-yellow).
         if net.row is not None and net.row is not net.freed:
@@ -18985,7 +19030,7 @@ def fire_checked(
     asked_of = (
         place_read.Itself(held_roads), lot.layer_id, streets, tuple(_public_street_lines(lot)), exact(lot.lot_geom),
     )
-    named = {id(row_offset): "row", id(freed_offset): "freed", id(from_curb): "curb", id(offset): "hose"}
+    named = {id(row_offset): "row", id(gravel_offset): "gravel", id(freed_offset): "freed", id(from_curb): "curb", id(offset): "hose"}
 
     def measure(drawing: dict[str, Any] | None, offset: Any = offset) -> float | None:
         # Only a drawing whose room holds the building and its court stands
@@ -19063,6 +19108,14 @@ def fire_checked(
         if out.facts.fire_route_ft is not None and out.facts.fire_route_ft <= limit:
             return out
         loose = measure(out.drawing, freed_offset)
+        paved = None if loose is not None and loose <= limit or gravel_offset is None else measure(out.drawing, gravel_offset)
+        if paved is not None and paved <= limit:
+            # Reached only if a street the city's record calls gravel has been
+            # paved since: YELLOW with FIRE-GRAVEL-STREET (rulings.yaml
+            # 2026-12-25-gravel-street-by-the-citys-record-coordinator-call),
+            # never GREEN.
+            facts = dataclasses.replace(out.facts, fire_route_gravel_ft=paved)
+            return _rescreened(out, facts, policy=policy, relief=relief)
         if loose is None or loose > limit:
             # Reached only with a street too narrow for the road and its
             # curbs driven too, its pavement unmeasured: YELLOW with
@@ -19441,7 +19494,9 @@ def _wide_road_read(
         return route is not None and route <= limit
 
     reaches = within(facts.fire_route_ft)
-    if not reaches and (within(facts.fire_route_freed_ft) or within(facts.fire_route_row_ft)):
+    if not reaches and any(
+        within(ft) for ft in (facts.fire_route_freed_ft, facts.fire_route_gravel_ft, facts.fire_route_row_ft)
+    ):
         return read()
     drawing = out.drawing or {}
     ring = drawing.get("building")
@@ -20924,6 +20979,7 @@ def _hose_reaches(
         fire_route_curb_ft=None,
         fire_route_freed_ft=None,
         fire_route_row_ft=None,
+        fire_route_gravel_ft=None,
         fire_route_wide_ft=None,
         fire_route_widened_ft=None,
         fire_wide_gap_ft=None,
@@ -22195,12 +22251,15 @@ def build_fire_roads(
     import shapely
 
     from flats.fit import fire, fire_roads, narrow_paving
+    from flats.geom import street_surface
     from flats.ingest.batch import _input_digest
 
     kept = None
     if keep is not None:
-        code = b"".join(Path(m.__file__).read_bytes() for m in (fire, fire_roads, narrow_paving))
-        code += fire_roads.CONFIG.read_bytes() + narrow_paving.AREA.read_bytes()
+        code = b"".join(Path(m.__file__).read_bytes() for m in (fire, fire_roads, narrow_paving, street_surface))
+        code += b"".join(p.read_bytes() for p in (
+            fire_roads.CONFIG, narrow_paving.AREA, street_surface.AREA, street_surface.SEEN_PATH,
+        ))
         digest = hashlib.sha256(
             code + "|".join(str(_input_digest(p)) for p in (roads, fabric, curbs)).encode("utf-8")
         ).hexdigest()
@@ -22226,9 +22285,13 @@ def build_fire_roads(
     # 2026-11-10-narrow-street-fire-yellow; fire_roads.yaml narrow_row), or
     # whose recorded pavement is too narrow whatever the strip (FOLLOWUPS 515).
     wide = narrow_paving.wider(curbs)
+    # And the streets the city's own record calls gravel or impassable
+    # (FOLLOWUPS 540).
+    rough = street_surface.Beside.of(edges)
     by_ft: dict[Any, Any] = dict(fire_roads.build_all(
         lines, kinds, links, polys, private, lengths=ruled.lengths, release=ruled.release,
         row_ft=ruled.row_ft, edges=edges, thin=narrow_paving.thin(edges, fire_roads.MIN_WIDTH_FT, wide=wide),
+        rough=rough,
     ))
     # A place whose fire authority prints a wider road reads a cut of its own
     # at that width (fire_roads.yaml narrow_row.clear_ft_by_layer: Canby's
@@ -22237,6 +22300,7 @@ def build_fire_roads(
         for ft, pieces in fire_roads.build_all(
             lines, kinds, links, polys, private, lengths=fts, release=ruled.release,
             row_ft=row_ft, edges=edges, paved_ft=clear_ft, thin=narrow_paving.thin(edges, clear_ft, wide=wide),
+            rough=rough,
         ).items():
             by_ft[(ft, row_ft)] = pieces
     for ft, pieces in by_ft.items():
@@ -22306,8 +22370,9 @@ def _work_chunk(rows: list[dict[str, Any]]) -> list[dict[str, Any]]:
 
         def last(s: Screened) -> Screened:
             # And one GREEN on a street the city's paving record does not hold
-            # (FOLLOWUPS 532): asked last, of the plan the row shows.
-            return street_paved.checked(_missed_held(s, missed), _WORKER.get("street_edges"))
+            # (FOLLOWUPS 532), or on townhouses whose doors do not all face the
+            # street (FOLLOWUPS 519): asked last, of the plan the row shows.
+            return home_doors_checked(street_paved.checked(_missed_held(s, missed), _WORKER.get("street_edges")))
 
         def alone(s: Screened, design: Design) -> Screened:
             # On the floor its own plan stands on (FOLLOWUPS 528).

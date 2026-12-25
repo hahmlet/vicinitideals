@@ -1,0 +1,180 @@
+"""Portland's streets on record as gravel or impassable (FOLLOWUPS 540,
+:mod:`flats.geom.street_surface`): no fire truck road where a second source
+agrees, YELLOW with the question named where the old record stands alone, and
+no built street under a drive where the record says impassable."""
+
+from __future__ import annotations
+
+import csv
+import json
+
+import numpy as np
+import pytest
+import shapely
+from shapely.geometry import LineString, box
+
+from flats.fit import fire, fire_roads
+from flats.geom import street_surface as ss
+from flats.geom.curbs import StreetEdges
+from flats.ingest import street_paved as sp
+from flats.score.flags import registry
+from flats.score.screen import FACT_UNOBSERVED, Triage
+from flats.tests.test_each_reading_302 import green  # noqa: F401 -- the fixture
+from flats.tests.test_fire import check, facts, run
+from flats.tests.test_fire_roads import MAIN, _main_road_lots
+from flats.tests.test_street_paved import FRONT, PLAN, SOUTH, _lot, _record, _shown
+
+pytestmark = pytest.mark.unit
+
+LANE = LineString([(0, 0), (0, 300)])
+LOTS = [*_main_road_lots((-25, 25)), box(25, 125, 100, 300), box(-100, 125, -25, 300)]
+
+
+def _surfaces(*lines, kind=ss.GRAVEL, seen=()):
+    return ss.Surfaces(np.asarray(lines, dtype=object), np.asarray([kind] * len(lines), dtype=object), seen)
+
+
+def _said(kind, *, paved=(), seen=(), surfaces=None):
+    edges = StreetEdges.build(widths=[(ln, 28.0) for ln in (LANE, *paved)])
+    beside = ss.Beside.of(edges, surfaces or _surfaces(LANE, seen=seen))
+    return set(beside.at(LANE, np.asarray([50.0, 150.0, 250.0]), kind))
+
+
+def test_the_records_own_gravel_width_is_no_pavement() -> None:
+    """The snapshot keeps a width for a gravel street: read as pavement beside
+    it, it cleared the street for the truck."""
+    other = LineString([(4, 0), (4, 300)])
+    widths = np.asarray([LANE, other], dtype=object)
+    assert _surfaces(LANE).own(widths).tolist() == [True, False]
+
+
+def test_two_sources_settle_it_and_one_does_not() -> None:
+    assert _said(2000) == {ss.KNOWN}
+    assert _said(1500) == {ss.UNSURE}
+    assert _said(1500, seen=((0.0, 100.0),)) == {ss.KNOWN, ss.UNSURE}  # no farther than SEEN_FT along it
+    # Another street of the record, paved, runs there too: not settled.
+    assert _said(2000, paved=[LineString([(5, 0), (5, 300)])]) == {ss.UNSURE}
+    # Paved nearer the centreline than the gravel one is: that is the street.
+    aside = _surfaces(LineString([(12, 0), (12, 300)]))
+    assert _said(2000, paved=[LineString([(1, 0), (1, 300)])], surfaces=aside) == {""}
+    # A cross street is not beside it.
+    assert _said(2000, surfaces=_surfaces(LineString([(-200, 150), (200, 150)]))) == {""}
+
+
+def _pieces(kind):
+    # The lane runs on to a paved street at its far end: no dead end.
+    lines = [*MAIN, LANE, LineString([(0, 300), (500, 300)]), LineString([(500, 300), (500, 0)])]
+    kinds = [1400, 1400, kind, 1500, 1500]
+    return fire_roads.build(
+        lines, kinds, [], LOTS, [True] * len(LOTS), rough=ss.Beside.of(None, _surfaces(LANE)),
+    )
+
+
+def _start(pieces, stand, a, b):
+    """How far the hose starts from beside the middle of the lane."""
+    geoms = np.asarray([p.geom for p in pieces], dtype=object)
+    walks = fire_roads.Walks(
+        np.asarray([getattr(p, stand) for p in pieces]),
+        np.asarray([getattr(p, a) for p in pieces], dtype=float),
+        np.asarray([getattr(p, b) for p in pieces], dtype=float),
+    )
+    return fire.hose_offsets(np.array([[25.0, 150.0]]), shapely.STRtree(geoms), geoms, None, walks)[0][0]
+
+
+def test_known_gravel_is_walked_on_every_reading() -> None:
+    pieces = _pieces(2000)
+    held = [p for p in pieces if not p.stand]
+    assert held and {p.why for p in held} == {fire_roads.GRAVEL}
+    assert not any(p.free or p.gravel or p.row for p in held)
+    for reading in (("stand", "walk0", "walk1"), ("gravel", "gravel0", "gravel1"), ("row", "row0", "row1")):
+        assert _start(pieces, *reading) > 150.0
+
+
+def test_gravel_on_the_record_alone_is_driven_only_on_its_own_reading(tmp_path) -> None:
+    pieces = _pieces(1500)
+    held = [p for p in pieces if not p.stand]
+    assert held and {p.why for p in held} == {fire_roads.GRAVEL_UNSURE}
+    assert not any(p.free for p in held) and all(p.gravel and p.row for p in held)
+    assert _start(pieces, "stand", "walk0", "walk1") > 150.0
+    assert _start(pieces, "gravel", "gravel0", "gravel1") == pytest.approx(25.0)
+    roads = fire_roads.load_all(fire_roads.write({150.0: pieces}, tmp_path / "f.parquet"))[150.0]
+    assert roads.gravel.stand.all() and not roads.freed.stand.all() and not roads.walks.stand.all()
+
+
+def test_a_street_reached_only_over_doubtful_gravel_is_held_with_it() -> None:
+    lines = [*MAIN, LineString([(0, 0), (0, 150)]), LineString([(0, 150), (0, 280)])]
+    pieces = fire_roads.build(
+        lines, [1400, 1400, 1500, 1500], [], LOTS, [True] * len(LOTS),
+        rough=ss.Beside.of(None, _surfaces(lines[2])),
+    )
+    whys = {p.why for p in pieces if not p.stand}
+    assert whys == {fire_roads.GRAVEL_UNSURE, fire_roads.CUT_OFF_GRAVEL}
+
+
+def test_the_screen_holds_a_lot_reached_only_from_doubtful_gravel_yellow() -> None:
+    codes = lambda r: {f.code for f in r.flags}  # noqa: E731
+    result = run(facts(fire_route_ft=260.0, fire_route_tried=True, fire_route_gravel_ft=120.0))
+    assert check(result, "fire_access_ft") is None and FACT_UNOBSERVED in result.reasons
+    assert result.triage not in (Triage.green, Triage.red) and "FIRE-GRAVEL-STREET" in codes(result)
+    # Missed with it paved too: RED, the ordinary rule.
+    assert run(facts(fire_route_ft=260.0, fire_route_tried=True, fire_route_gravel_ft=170.0)).triage is Triage.red
+    # Reached from a paved street: the question is never asked.
+    result = run(facts(fire_route_ft=120.0, fire_route_tried=True, fire_route_gravel_ft=100.0))
+    assert result.triage is Triage.green and "FIRE-GRAVEL-STREET" not in codes(result)
+
+
+MOUTH = (66.0, 0.0, 0.0, -1.0)
+
+
+def test_an_impassable_street_is_no_built_street_whatever_its_width(monkeypatch) -> None:
+    monkeypatch.setattr(ss, "load", lambda: _surfaces(SOUTH, kind=ss.IMPASSABLE))
+    assert sp.street(*MOUTH, _record(SOUTH)) == ss.IMPASSABLE
+    assert not sp.built(*MOUTH, _record(SOUTH)) and not sp.built(*MOUTH, _record(SOUTH), kept=False)
+    # A paved street as near is the street; one across the block is not.
+    assert sp.street(*MOUTH, _record(SOUTH, LineString([(-100, -30), (300, -30)]))) == "paved"
+    assert sp.street(*MOUTH, _record(SOUTH, LineString([(-200, -70), (300, -70)]))) == ss.IMPASSABLE
+    monkeypatch.setattr(sp, "seen", lambda: ((66.0, -20.0),))
+    assert sp.built(*MOUTH, _record(SOUTH))
+
+
+def test_a_place_with_no_record_is_asked_only_of_an_impassable_street() -> None:
+    empty = _record(LineString([(5000, 0), (5000, 100)]))
+    assert not sp.built(*MOUTH, empty) and sp.built(*MOUTH, empty, kept=False)
+
+
+def test_a_drive_onto_gravel_keeps_its_green_with_a_note(green, monkeypatch):  # noqa: F811
+    monkeypatch.setattr(ss, "load", lambda: _surfaces(SOUTH))
+    assert sp.street(*MOUTH, _record(SOUTH)) == ss.GRAVEL and sp.built(*MOUTH, _record(SOUTH))
+    here = _shown(green)
+    monkeypatch.setattr(sp, "why", lambda s, lot, edges: "")
+    monkeypatch.setattr(sp, "gravel", lambda s, lot, edges: True)
+    out = sp.checked(here, _record(SOUTH))
+    for was, x in ((here.screening, out.screening), (here.signed, out.signed)):
+        assert x.triage is was.triage and x.colour is was.colour and x.reasons == was.reasons
+        assert sp.GRAVEL_FLAG in {f.code for f in x.flags}
+    assert registry()[sp.GRAVEL_FLAG].severity < registry()[sp.FLAG].severity
+
+
+def test_the_stored_record_is_portlands_two_unpaved_kinds() -> None:
+    data = json.loads(ss.AREA.read_text(encoding="utf-8"))
+    assert data["source"]["fetched"] and data["source"]["url"].startswith("https://")
+    kinds = [f["properties"]["SURFACE"] for f in data["features"]]
+    assert {k: kinds.count(k) for k in ss.KINDS} == {"GRAVEL": 1060, "UNKNOWN": 1032}
+    assert len(ss.load().geoms) == len(kinds) == 2092
+
+
+def test_each_street_seen_unpaved_is_one_of_the_records() -> None:
+    held = ss.load()
+    with ss.SEEN_PATH.open(encoding="utf-8", newline="") as fh:
+        rows = list(csv.DictReader(fh))
+    assert len(rows) == len(held.seen) > 0
+    for r in rows:
+        assert r["street"] and "aerial" in r["why"], r
+        assert held.tree.query(shapely.Point(float(r["x"]), float(r["y"])), "dwithin", 60.0).size, r
+
+
+def test_a_lot_is_asked_only_beside_the_record() -> None:
+    lot = _lot(FRONT)
+    lot.jurisdiction = "gresham"
+    assert not sp._asked(lot, _record(SOUTH))
+    assert PLAN["drive"] and sp._asked(_lot(FRONT), _record(SOUTH))

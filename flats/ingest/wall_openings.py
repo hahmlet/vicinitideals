@@ -629,6 +629,7 @@ def restood(
         fire_route_curb_ft=None,
         fire_route_freed_ft=None,
         fire_route_row_ft=None,
+        fire_route_gravel_ft=None,
         fire_route_wide_ft=None,
         fire_route_widened_ft=None,
         fire_wide_gap_ft=None,

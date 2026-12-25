@@ -44,6 +44,7 @@ def test_the_tiers_steph_ruled_are_on() -> None:
     # common_area and substation: lots read one by one (FOLLOWUPS 389).
     assert on == {
         "common_area": True, "substation": True, "water_tank": True, "public_use": True,
+        "private_school": True, "shopping_centre": True,  # read one by one (FOLLOWUPS 536 and 540)
         "public_land": True, "public_owner": True, "tract": True, "condo_common": True, "open_space": True, "no_address": True,
     }
 
@@ -292,6 +293,10 @@ def test_new_houses_do_not_spare_a_tract_or_public_land() -> None:
         ("multnomah", "1N1E15BB  -08600", {"PROP_CODE": "201", **ZERO, "BLDGVAL": 2_416_000.0}, "public_use"),
         ("washington", "2N331BB01703", {"PROP_CODE": "941", **ZERO, "BLDGVAL": 910_290.0}, "public_use"),
         ("multnomah", "1N2E19AD  -09400", {"PROP_CODE": "211", **ZERO, "BLDGVAL": 628_040.0, "BLDGSQFT": 5_803.0}, None),  # no use shown: held YELLOW
+        # A church's school and a shopping centre's car park the map outlines miss (FOLLOWUPS 536, 540).
+        ("washington", "1S115CC03000", {}, "private_school"),
+        ("washington", "1S124DB01400", {}, "shopping_centre"),
+        ("multnomah", "1S1E26AB  -01400", {}, None),  # a school that rents: held YELLOW
         ("clackamas", "1N118DA11300", {**ZERO}, None),  # the same number in another county is another lot
     ],
 )

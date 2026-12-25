@@ -897,6 +897,21 @@ types:
     approved_by: null
     approved_on: null
     raised_from: [FACT_UNOBSERVED]
+  FIRE-GRAVEL-STREET:
+    description: "Gravel or paved? The fire truck reaches this lot only from a street the city's own surface record calls gravel or impassable, and a fire truck does not use gravel (Steph 2026-10-01). The record is from 2002 to 2018 and nothing else settles it: another map says paved, or nobody has looked, so the street may have been paved since. The lot is held until someone looks at the street (rulings.yaml 2026-12-25-gravel-street-by-the-citys-record-coordinator-call, a coordinator call, not a Steph ruling)"
+    kind: categorical
+    risk: likely
+    severity: 5
+    absorbs: null
+    resolution: measurement
+    scope: per_lot
+    key: [lot, design]
+    path: "Look at the street on the newest aerial or on site. Unpaved: write the point in flats/config/streets_seen_unpaved.csv, and the hose is measured from the nearest paved street (FOLLOWUPS 540)"
+    priority: next
+    status: pending
+    approved_by: null
+    approved_on: null
+    raised_from: [FACT_UNOBSERVED]
   FIRE-WIDENED-STREET:
     description: "Street not widened yet: the city or county takes a strip off the front of this lot to widen the street, so the building stands farther back, and the fire hose reaches all round it only with the fire truck on the widened street. From today's street it is too short. The lot is held until the fire marshal or the city says the truck can stand that much nearer (coordinator call 2026-12-23, not a Steph ruling)"
     kind: categorical
@@ -2550,7 +2565,7 @@ types:
     approved_on: null
     raised_from: [STREET_MISSED_COUNTED]
   ACCESS-STREET-NOT-ON-RECORD:
-    description: "The drive opens onto a mapped street, or the front doors face one, that the city's own record of its street pavement does not show beside the lot. The map draws streets nobody built. A street missing from the record may still be there -- gravel, or not kept up by the city -- so whether it is built is a fact nobody has read. Asked only in Portland and Wilsonville, which keep such a record. Coordinator 2026-12-25 (rulings.yaml 2026-12-25-street-not-on-the-paving-record-coordinator-call, FOLLOWUPS 532): yellow, never green"
+    description: "The drive opens onto a mapped street, or the front doors face one, that the city's own record of its street pavement does not show beside the lot, or calls impassable (\"mapped, but no passable road surface exists\"). The map draws streets nobody built. A street missing from the record may still be there -- gravel, or not kept up by the city -- so whether it is built is a fact nobody has read. Asked only in Portland and Wilsonville, which keep such a record. Coordinator 2026-12-25 (rulings.yaml 2026-12-25-street-not-on-the-paving-record-coordinator-call, FOLLOWUPS 532 and 540): yellow, never green"
     kind: categorical
     risk: possible
     severity: 4
@@ -2564,6 +2579,36 @@ types:
     approved_by: null
     approved_on: null
     raised_from: [STREET_NOT_ON_PAVING_RECORD]
+  ACCESS-GRAVEL-STREET:
+    description: "The drive opens onto a street Portland's own surface record calls gravel: passable, but a dirt or gravel surface. The record is from 2002 to 2018, so it may have been paved since. A note only, the colour is not moved: whether gravel will do under a drive is asked of Steph (rulings.yaml 2026-12-25-gravel-street-by-the-citys-record-coordinator-call, FOLLOWUPS 540). The fire hose is another check and is never measured from gravel"
+    kind: categorical
+    risk: unlikely
+    severity: 2
+    absorbs: null
+    resolution: per_lot_review
+    scope: per_lot
+    key: [lot]
+    path: "Look at the street; if it is gravel, ask the city whether it asks this project to pave its half of it"
+    priority: later
+    status: pending
+    approved_by: null
+    approved_on: null
+    raised_from: [DRIVE_ONTO_GRAVEL_STREET]
+  TOWNHOUSE-DOOR-OFF-STREET:
+    description: "The lot works only as four townhouses, and in the drawn plan at least one home's front door does not have the street in front of it, where the zone asks each townhouse's main entrance to face the street. The code's other ways -- a porch, or a shared open space or drive with dwellings on two sides -- are not in the plan. A home counts as facing only where all but 1 ft of its own 20 ft of wall has the lot's street line straight out in front, so a street that runs on past the lot's corner is not credited. Coordinator 2026-12-25 (rulings.yaml 2026-12-25-townhouse-only-door-off-street-coordinator-call, FOLLOWUPS 519): yellow, never green"
+    kind: categorical
+    risk: possible
+    severity: 4
+    absorbs: null
+    resolution: per_lot_review
+    scope: per_lot
+    key: [lot]
+    path: "See whether the street runs on in front of that home, or the building can shift so all four doors face it"
+    priority: next
+    status: pending
+    approved_by: null
+    approved_on: null
+    raised_from: [TOWNHOUSE_DOOR_OFF_STREET]
   ENTRANCE-GRADE-HELD:
     description: "Portland's main entrance must be within 4 ft of grade, the average ground at the outer corners of the street-facing wall (PCC 33.110.230.D, 33.120.231.D). On the floor the foundation stands the drawn building at, the entrance is over 4 ft, but by 2 in or less (ground heights from the elevation model are good to an inch or two), or the lot may be exempt -- a flag lot, an average slope of 20 percent or more from the street, or any part in the combined flood hazard area -- and that is not read. Coordinator 2026-11-28 (FOLLOWUPS 64 round 5, fg5 F3): yellow, never green."
     kind: categorical

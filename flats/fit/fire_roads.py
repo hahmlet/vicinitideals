@@ -44,6 +44,13 @@ one. Two kinds of street are not, by the fire code's own words:
 * a street whose own record says its pavement is under the 20 feet, however
   wide its right-of-way (:data:`NARROW_PAVED`, :mod:`flats.fit.narrow_paving`,
   FOLLOWUPS 515): held in the same way, under the same flag.
+* a street Portland's own record calls gravel or impassable
+  (:mod:`flats.geom.street_surface`, FOLLOWUPS 540; Steph 2026-10-01: gravel
+  is no truck road). Where a second source agrees, no truck drives it on any
+  reading (:data:`GRAVEL`), as on a street under 20 ft. Where the record
+  stands alone it may have been paved since (:data:`GRAVEL_UNSURE`): walked,
+  and driven only on a reading of its own (:attr:`Piece.gravel`), which the
+  screen holds YELLOW with FIRE-GRAVEL-STREET.
 
 A city's adopted fire code amendment states its own length, and the stated
 number governs its lots: Portland's 31.30.010.B lets a dead end run "more
@@ -86,6 +93,7 @@ from shapely.geometry.base import BaseGeometry
 from shapely.ops import substring
 
 from flats.fit import narrow_paving
+from flats.geom import street_surface
 from flats.geom.curbs import StreetEdges
 
 #: The register of fire-road lengths and the long-dead-end switch.
@@ -185,6 +193,12 @@ class Piece:
     row: bool | None = None
     row0: float = 0.0
     row1: float = 0.0
+    #: As ``free``, with the :data:`GRAVEL_UNSURE` streets driven as well: the
+    #: reading the screen holds YELLOW with FIRE-GRAVEL-STREET. ``row`` drives
+    #: them too. ``gravel`` None means as ``free``.
+    gravel: bool | None = None
+    gravel0: float = 0.0
+    gravel1: float = 0.0
 
 
 def _node(xy: Sequence[float]) -> tuple[int, int]:
@@ -318,24 +332,23 @@ def _split(
     spans: Sequence[tuple[float, float]],
     held: Sequence[tuple[float, float]] = (),
     paved: Sequence[tuple[float, float]] = (),
+    gravel: Sequence[tuple[float, float]] = (),
+    unsure: Sequence[tuple[float, float]] = (),
 ) -> list[tuple[LineString, str]]:
-    """``line`` in pieces, each labelled :data:`NARROW` (in ``spans``),
-    :data:`NARROW_ROW` (in ``held`` and not ``spans``), :data:`NARROW_PAVED`
-    (in ``paved`` and neither) or ``""``."""
-    cuts = sorted({0.0, line.length, *(x for s in (*spans, *held, *paved) for x in s)})
+    """``line`` in pieces, each labelled with the first it is in of:
+    ``spans`` (:data:`NARROW`), ``gravel`` (:data:`GRAVEL`), ``unsure``
+    (:data:`GRAVEL_UNSURE`), ``held`` (:data:`NARROW_ROW`), ``paved``
+    (:data:`NARROW_PAVED`); else ``""``."""
+    ranked = (
+        (NARROW, spans), (GRAVEL, gravel), (GRAVEL_UNSURE, unsure), (NARROW_ROW, held), (NARROW_PAVED, paved),
+    )
+    cuts = sorted({0.0, line.length, *(x for _, got in ranked for s in got for x in s)})
     labels: list[tuple[float, float, str]] = []
     for a, b in zip(cuts[:-1], cuts[1:]):
         if b - a <= 1e-6:
             continue
         m = (a + b) / 2.0
-        if any(s <= m <= e for s, e in spans):
-            kind = NARROW
-        elif any(s <= m <= e for s, e in held):
-            kind = NARROW_ROW
-        elif any(s <= m <= e for s, e in paved):
-            kind = NARROW_PAVED
-        else:
-            kind = ""
+        kind = next((name for name, got in ranked if any(s <= m <= e for s, e in got)), "")
         if labels and labels[-1][2] == kind and abs(labels[-1][1] - a) <= 1e-6:
             labels[-1] = (labels[-1][0], b, kind)
         else:
@@ -364,6 +377,20 @@ NARROW_PAVED = "narrow_paving"
 #: Cut off from the network beyond a :data:`NARROW_ROW` stretch, as
 #: :data:`CUT_OFF` is beyond a narrow one: walked and driven as that stretch.
 CUT_OFF_ROW = "cut_off_row"
+#: A street two sources call gravel or impassable
+#: (:data:`flats.geom.street_surface.KNOWN`): no truck drives it, on any
+#: reading, and none reaches what lies only beyond it.
+GRAVEL = "gravel"
+#: A street the city's record alone calls so
+#: (:data:`flats.geom.street_surface.UNSURE`): walked, and driven on
+#: :attr:`Piece.gravel` and :attr:`Piece.row`.
+GRAVEL_UNSURE = "gravel_unsure"
+#: Cut off from the network beyond a :data:`GRAVEL_UNSURE` stretch.
+CUT_OFF_GRAVEL = "cut_off_gravel"
+#: The kinds no truck drives, whatever is asked.
+_SHUT = frozenset({NARROW, GRAVEL})
+#: The kinds :attr:`Piece.gravel` drives.
+_IF_PAVED = frozenset({GRAVEL_UNSURE, CUT_OFF_GRAVEL})
 DEAD_END = "dead_end"
 DEAD_END_UNSURE = "dead_end_unsure"
 #: What :func:`_room_to_turn` finds at a dead end.
@@ -501,11 +528,12 @@ def build(
     edges: object = None,
     paved_ft: float = MIN_WIDTH_FT,
     thin: StreetEdges | None = None,
+    rough: street_surface.Beside | None = None,
 ) -> list[Piece]:
     """:func:`build_all` for one dead-end length."""
     return build_all(
         lines, kinds, links, fabric, private, lengths=(dead_end_ft,), release=release, row_ft=row_ft,
-        edges=edges, paved_ft=paved_ft, thin=thin,
+        edges=edges, paved_ft=paved_ft, thin=thin, rough=rough,
     )[dead_end_ft]
 
 
@@ -522,6 +550,7 @@ def build_all(
     edges: object = None,
     paved_ft: float = MIN_WIDTH_FT,
     thin: StreetEdges | None = None,
+    rough: street_surface.Beside | None = None,
 ) -> dict[float, list[Piece]]:
     """The truck roads ``lines`` (their RLIS TYPE in ``kinds``) in pieces,
     each standing or walked, for each dead-end length in ``lengths`` (the
@@ -547,15 +576,22 @@ def build_all(
     ``thin`` (:func:`flats.fit.narrow_paving.thin`) holds the recorded widths
     under ``paved_ft``: a stretch one runs beside is :data:`NARROW_PAVED`,
     whatever its right-of-way, and is walked and driven as those are. None
-    holds none."""
+    holds none.
+
+    ``rough`` (:class:`flats.geom.street_surface.Beside`) says which streets
+    the city's record calls gravel or impassable: :data:`GRAVEL` and
+    :data:`GRAVEL_UNSURE`. None says none."""
     lots = np.asarray([g for g, p in zip(fabric, private) if p], dtype=object)
     tree = shapely.STRtree(lots)
     every = shapely.STRtree(np.asarray(list(fabric), dtype=object))
 
     pieces: list[tuple[LineString, bool, int]] = []
     #: Why a piece the network drives is held (:data:`NARROW_ROW`,
-    #: :data:`NARROW_PAVED`, :data:`CUT_OFF_ROW`), or "".
+    #: :data:`NARROW_PAVED`, :data:`GRAVEL_UNSURE`, :data:`CUT_OFF_ROW`,
+    #: :data:`CUT_OFF_GRAVEL`), or "".
     held: list[str] = []
+    #: Why a piece no truck drives is not driven, or "".
+    shut: list[str] = []
     for g, k in zip(lines, kinds):
         for part in getattr(g, "geoms", [g]):
             if part.is_empty or part.length <= 0:
@@ -565,9 +601,13 @@ def build_all(
             rows = row_spans(part, tree, lots, row_ft, edges, paved_ft) if row_ft else []
             at = _stations(part)
             paved = _runs(at, narrow_paving.beside(part, at, thin), part.length)
-            for seg, kind in _split(part, spans, rows, paved):
-                pieces.append((seg, kind == NARROW, int(k)))
-                held.append(kind if kind in (NARROW_ROW, NARROW_PAVED) else "")
+            said = np.full(len(at), "", dtype=object) if rough is None else rough.at(part, at, k)
+            known = _runs(at, said == street_surface.KNOWN, part.length)
+            unsure = _runs(at, said == street_surface.UNSURE, part.length)
+            for seg, kind in _split(part, spans, rows, paved, known, unsure):
+                pieces.append((seg, kind in _SHUT, int(k)))
+                held.append("" if kind in _SHUT else kind)
+                shut.append(kind if kind in _SHUT else "")
 
     # The drivable graph: wide pieces and the links.
     edges: list[tuple[tuple[int, int], tuple[int, int], float, int]] = []
@@ -596,7 +636,7 @@ def build_all(
             deg[n] += 1
 
     stand = [not narrow for _, narrow, _ in pieces]
-    why = [NARROW if narrow else "" for _, narrow, _ in pieces]
+    why = list(shut)
 
     # Where a narrow stretch begins or ends.
     cut_nodes = set()
@@ -629,14 +669,18 @@ def build_all(
                 stand[i] = False
                 why[i] = CUT_OFF
 
-    # The same beyond a narrow right-of-way or pavement: a small network reached only
-    # along one is held with it (driven only on :attr:`Piece.row`).
+    # The same beyond a narrow right-of-way or pavement, or a street that may be
+    # gravel: a small network reached only along one is held with it (driven
+    # only on :attr:`Piece.row`, or on :attr:`Piece.gravel`).
     if any(held):
         row_nodes: set[tuple[int, int]] = set()
+        rough_nodes: set[tuple[int, int]] = set()
         for (g, _, _), h in zip(pieces, held):
             if h:
                 c = g.coords
                 row_nodes.update((_node(c[0]), _node(c[-1])))
+                if h == GRAVEL_UNSURE:
+                    rough_nodes.update((_node(c[0]), _node(c[-1])))
         open_adj: dict[tuple[int, int], list[tuple[tuple[int, int], int]]] = {}
         for a, b, _, i in edges:
             if stand[i] and not held[i]:
@@ -659,8 +703,9 @@ def build_all(
             total = sum(pieces[i][0].length for i in members)
             joined = any(n in link_nodes for n in comp) or any(pieces[i][2] in TRUNK_TYPES for i in members)
             if not joined and total < ISLAND_FT and any(n in row_nodes for n in comp):
+                beyond = CUT_OFF_GRAVEL if any(n in rough_nodes for n in comp) else CUT_OFF_ROW
                 for i in members:
-                    held[i] = CUT_OFF_ROW
+                    held[i] = beyond
 
     # Dead ends: from each end, back through plain joins to an intersection.
     found: list[tuple[list[tuple[int, bool]], float, str]] = []
@@ -750,25 +795,32 @@ def _walked(
 ) -> list[Piece]:
     """Each walked piece's distance from either end to the nearest point a
     truck stands, along walked pieces only; the same with the kinds in
-    ``release`` standing (:attr:`Piece.free`); and the same with the
-    :data:`NARROW_ROW`, :data:`NARROW_PAVED` and :data:`CUT_OFF_ROW` stretches
-    (``final``'s last field, their kind or "") standing too (:attr:`Piece.row`)."""
+    ``release`` standing (:attr:`Piece.free`); the same with the held
+    stretches (``final``'s last field, their kind or "") that may be gravel
+    standing too (:attr:`Piece.gravel`); and with every held one
+    (:attr:`Piece.row`)."""
     ends = [(_node(g.coords[0]), _node(g.coords[-1])) for g, _, _, _ in final]
     strict = _distances(ends, [(g, st and not h) for g, st, _, h in final])
     freed = [(g, (st or why in release) and not h) for g, st, why, h in final]
     loose = _distances(ends, freed)
     rowed = [(g, st or why in release) for g, st, why, _ in final]
     wide = _distances(ends, rowed)
+    ifs = [(g, (st or why in release) and (not h or h in _IF_PAVED)) for g, st, why, h in final]
+    paved = _distances(ends, ifs)
     out = []
-    for (a, b), (g, st, why, h), (_, free), (_, row) in zip(ends, final, freed, rowed):
+    for (a, b), (g, st, why, h), (_, free), (_, row), (_, gravel) in zip(ends, final, freed, rowed, ifs):
         f0, f1 = (0.0, 0.0) if free else (loose.get(a, math.inf), loose.get(b, math.inf))
         r0, r1 = (0.0, 0.0) if row else (wide.get(a, math.inf), wide.get(b, math.inf))
+        g0, g1 = (0.0, 0.0) if gravel else (paved.get(a, math.inf), paved.get(b, math.inf))
         if st and not h:
-            out.append(Piece(g, True, free=True, row=True))
+            out.append(Piece(g, True, free=True, row=True, gravel=True))
         else:
             kind = why or h
             out.append(
-                Piece(g, False, strict.get(a, math.inf), strict.get(b, math.inf), kind, free, f0, f1, row, r0, r1)
+                Piece(
+                    g, False, strict.get(a, math.inf), strict.get(b, math.inf), kind,
+                    free, f0, f1, row, r0, r1, gravel, g0, g1,
+                )
             )
     return out
 
@@ -833,6 +885,11 @@ def write(pieces: Sequence[Piece] | Mapping[CutKey, Sequence[Piece]], path: Path
                     ],
                     "row0": [p.free0 if p.row is None else p.row0 for p in got],
                     "row1": [p.free1 if p.row is None else p.row1 for p in got],
+                    "gravel": [
+                        (p.stand if p.free is None else p.free) if p.gravel is None else p.gravel for p in got
+                    ],
+                    "gravel0": [p.free0 if p.gravel is None else p.gravel0 for p in got],
+                    "gravel1": [p.free1 if p.gravel is None else p.gravel1 for p in got],
                 }
             )
         )
@@ -854,14 +911,16 @@ class Walks:
 class Roads:
     """One dead-end length's pieces, indexed as :mod:`flats.fit.fire`
     takes them: the code's reading (``walks``), the reading with the
-    released dead ends driven (``freed``), and the same with the
-    :data:`NARROW_ROW` streets driven too (``row``; None: as ``freed``)."""
+    released dead ends driven (``freed``), the same with the
+    :data:`NARROW_ROW` streets driven too (``row``; None: as ``freed``), and
+    with those that may be gravel (``gravel``; None: as ``freed``)."""
 
     tree: shapely.STRtree
     geoms: np.ndarray
     walks: Walks
     freed: Walks
     row: Walks | None = None
+    gravel: Walks | None = None
 
 
 def load_all(path: Path) -> dict[CutKey, Roads]:
@@ -876,31 +935,20 @@ def load_all(path: Path) -> dict[CutKey, Roads]:
     out: dict[CutKey, Roads] = {}
     for (ft, row_ft), part in frame.groupby(["dead_end_ft", "row_ft"], sort=True, dropna=False):
         geoms = shapely.from_wkb(part["wkb"].to_numpy())
-        walks = Walks(
-            part["stand"].to_numpy(dtype=bool),
-            part["walk0"].to_numpy(dtype=float),
-            part["walk1"].to_numpy(dtype=float),
-        )
-        freed = (
-            Walks(
-                part["free"].to_numpy(dtype=bool),
-                part["free0"].to_numpy(dtype=float),
-                part["free1"].to_numpy(dtype=float),
+        def read(name: str, else_: Walks | None, ends: tuple[str, str]) -> Walks:
+            if name not in part.columns:
+                assert else_ is not None
+                return else_
+            return Walks(
+                part[name].to_numpy(dtype=bool), *(part[c].to_numpy(dtype=float) for c in ends)
             )
-            if "free" in part.columns
-            else walks
-        )
-        row = (
-            Walks(
-                part["row"].to_numpy(dtype=bool),
-                part["row0"].to_numpy(dtype=float),
-                part["row1"].to_numpy(dtype=float),
-            )
-            if "row" in part.columns
-            else freed
-        )
+
+        walks = read("stand", None, ("walk0", "walk1"))
+        freed = read("free", walks, ("free0", "free1"))
+        row = read("row", freed, ("row0", "row1"))
+        gravel = read("gravel", freed, ("gravel0", "gravel1"))
         key: CutKey = float(ft) if math.isnan(row_ft) else (float(ft), float(row_ft))
-        out[key] = Roads(shapely.STRtree(geoms), geoms, walks, freed, row)
+        out[key] = Roads(shapely.STRtree(geoms), geoms, walks, freed, row, gravel)
     return out
 
 
@@ -1061,7 +1109,10 @@ __all__ = [
     "DEAD_END_FT",
     "FireRoadRules",
     "MIN_WIDTH_FT",
+    "CUT_OFF_GRAVEL",
     "CUT_OFF_ROW",
+    "GRAVEL",
+    "GRAVEL_UNSURE",
     "NARROW_PAVED",
     "NARROW_ROW",
     "Network",
