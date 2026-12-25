@@ -264,6 +264,28 @@ OPEN_GROUND_ROUND_COS = 0.5
 #: is; one farther round, or none, leaves the ground public with no built
 #: street seen on it.
 OPEN_GROUND_SQUARE_COS = 0.8
+#: What public ground is when it is no street of its own (`Ground`,
+#: `_what_ground`, FOLLOWUPS 534). A run no longer than this whose one end is
+#: on a street line of the lot, the ground ending with the run at the other, is
+#: a jog in that street's own line (the longest of the 36 read by hand on
+#: 2026-12-25 is 42.9 ft) ...
+JOG_RUN_MAX_FT = 45.0
+#: ... the ground looked at past the run's far end this deep out of the line.
+JOG_DEPTH_FT = 50.0
+#: A strip between two rows of lots no wider than this is an alley or a
+#: walkway: Cornelius' mid-block alleys measure 20.0 ft, Portland's 15 to 16.
+#: The half foot is the taxlot file's own error.
+ALLEY_STRIP_MAX_FT = 20.5
+#: ... unless it lines up with a named street: one running the strip's way, its
+#: centreline within `IN_LINE_OFF_FT` of the strip's own middle and no more than
+#: `IN_LINE_REACH_FT` from its end. Then it may be half of that street, and
+#: nothing here says it is not. A railroad's strip is asked the same.
+IN_LINE_OFF_FT = 30.0
+IN_LINE_REACH_FT = 1500.0
+IN_LINE_TOL_DEG = 7.0
+#: Lots whose rail strip lines up with a street and was read by hand as the
+#: railroad's all the same: ``tlid,is,why`` with ``is`` ``rail``.
+GROUND_READ_PATH = TOOL_DIR.parents[1] / "flats" / "config" / "ground_read.csv"
 #: Metro RLIS "Outdoor Recreation and Conservation Areas", the FLATS acquire
 #: key and so the raw file's name (`flats/config/pipeline.yaml` rlis_orca).
 ORCA_KEY = "rlis_orca"
@@ -1646,9 +1668,139 @@ class _PastStrips(_Closed):
         return super().__getitem__(j) and not _thin(self.geoms[j])
 
 
+class Ground:
+    """What tells public ground that is no unbuilt street from ground that may
+    be one (FOLLOWUPS 534): ``owned``, the pieces of private parcels the lot
+    file does not hold (`lost_parts`); ``tracks``, the railroads and light rail;
+    ``open_land``, Metro's parks, trails and other conservation land;
+    ``streets``, the named streets' centrelines (`IN_LINE_REACH_FT`); ``rail``,
+    the lots of `GROUND_READ_PATH`; ``names``, the street name on each of the
+    ground centrelines `_open_ground` is given."""
+
+    def __init__(self, owned=(), tracks=(), open_land=(), streets=(), rail=frozenset(), names=()) -> None:
+        from shapely.strtree import STRtree
+
+        self.owned, self.tracks, self.open_land, self.streets = (
+            (list(g), STRtree(list(g))) for g in (owned, tracks, open_land, streets)
+        )
+        self.rail, self.names = rail, names
+
+    def same_street(self, i: int, j: int) -> bool:
+        """Whether two ground centrelines carry one street's name."""
+        a, b = (str(self.names[k] or "").strip() for k in (i, j)) if len(self.names) else ("", "")
+        return bool(a) and a == b
+
+    def in_line(self, x: float, y: float, ex: float, ey: float, half: float) -> bool:
+        """Whether a named street lines up with the strip ``half`` long either
+        way from ``(x, y)`` along ``(ex, ey)``."""
+        from shapely.geometry import Point
+
+        geoms, tree = self.streets
+        most = math.sin(math.radians(IN_LINE_TOL_DEG))
+        for j in tree.query(Point(x, y), predicate="dwithin", distance=IN_LINE_REACH_FT + half):
+            coords = list(geoms[j].coords)
+            for (ax, ay), (bx, by) in zip(coords[:-1], coords[1:]):
+                ln = math.hypot(bx - ax, by - ay)
+                if ln < 1.0 or abs((bx - ax) * ey - (by - ay) * ex) > most * ln:
+                    continue
+                near = min((math.hypot(px - x, py - y), px, py) for px, py in ((ax, ay), (bx, by)))
+                if abs((near[1] - x) * ey - (near[2] - y) * ex) <= IN_LINE_OFF_FT:
+                    return True
+        return False
+
+
+def lost_parts(path: Path) -> list:
+    """The pieces of private parcels the lot file leaves out: s1 keeps the
+    largest polygon of a parcel drawn as several, and the rest then read as
+    ground nobody owns (32E08AD00400: 32E08AD00100's second piece; a power
+    company's corridor, a golf course and a school's field the same way)."""
+    import re
+
+    import shapely
+    from shapely.geometry import shape
+
+    out = []
+    for f in load_geojson_features(path):
+        g = f.get("geometry") or {}
+        tlid = str((f.get("properties") or {}).get("TLID") or "")
+        if g.get("type") != "MultiPolygon" or not tlid.strip() or re.search(NOT_A_TAXLOT_RE, tlid):
+            continue
+        parts = [p for p in shapely.get_parts(shapely.make_valid(shape(g))) if p.geom_type == "Polygon" and p.area > 0]
+        if len(parts) > 1:
+            big = max(range(len(parts)), key=lambda i: parts[i].area)
+            out.extend(p for i, p in enumerate(parts) if i != big)
+    return out
+
+
+def load_ground(raw: Path, streets, names=(), read: Path | None = None) -> Ground:
+    """`Ground` from the raw files of the run and the named ``streets``. A file
+    that is absent tells nothing apart: its ground stays what it was."""
+    import csv
+
+    from shapely.geometry import shape
+
+    lots, osm, orca = (raw / f"{k}.geojson" for k in ("taxlots", RAIL_KEY, ORCA_KEY))
+    with (read or GROUND_READ_PATH).open(encoding="utf-8", newline="") as fh:
+        rail = frozenset(r["tlid"].rstrip() for r in csv.DictReader(fh) if r["is"] == "rail")
+    tracks = load_rail(osm, ("rail", "light_rail"))
+    land = [shape(f["geometry"]) for f in load_geojson_features(orca) if f.get("geometry")] if orca.exists() else []
+    return Ground(lost_parts(lots) if lots.exists() else (), () if tracks is None else tracks, land, streets, rail, names)
+
+
+def _is_jog(a: float, b: float, at, depths: list, private, own: tuple[bool, bool]) -> bool:
+    """Whether the run ``a`` to ``b`` is a jog in the street line it meets
+    (`JOG_RUN_MAX_FT`): somebody's land lies past its far end as deep out of
+    the line as the ground beside it is open (`JOG_DEPTH_FT` at most), so the
+    ground goes nowhere but along that street. Arguments as `_what_ground`."""
+    if b - a > JOG_RUN_MAX_FT or own[0] == own[1]:
+        return False
+    past = b + NEIGHBOUR_OFFSET_FT * 2 if own[0] else a - NEIGHBOUR_OFFSET_FT * 2
+    deep = min(JOG_DEPTH_FT, max(depths))
+    steps = max(2, int(deep // 5))
+    return all(private(at(past, NEIGHBOUR_OFFSET_FT + i * (deep - 2 * NEIGHBOUR_OFFSET_FT) / (steps - 1)))
+               for i in range(steps))
+
+
+def _what_ground(a: float, b: float, at, along: tuple[float, float],
+                 depths: list, private, known: Ground, own: tuple[bool, bool], tlid: str) -> str | None:
+    """What the public ground beside the run ``a`` to ``b`` of a lot line is
+    where no built street is seen on it: ``unbuilt``, a street's land for all
+    the records say; ``jog``, more of the street the lot already fronts;
+    ``alley``, a strip of an alley's or a walkway's width (`ALLEY_STRIP_MAX_FT`);
+    None, a railroad's or a trail's land, no street and no way in.
+
+    ``at(t, d)`` is the point ``t`` along the line and ``d`` out of it,
+    ``depths`` how far out the ground is open at each of `ALLEY_SAMPLES`,
+    ``private(p)`` whether ``p`` is on somebody's land, ``own`` whether the
+    run's start and end are on a street line of the lot."""
+    ln = b - a
+    if _is_jog(a, b, at, depths, private, own):
+        return "jog"
+    least, most = min(depths), max(depths)
+    wide = min(sorted(depths)[len(depths) // 2], OPEN_GROUND_REACH_FT)
+    mid = at((a + b) / 2, wide / 2)
+    lined = known.in_line(mid.x, mid.y, *along, ln / 2)
+    if most <= ALLEY_STRIP_MAX_FT and most - least <= 2.0 and ln >= 2 * most and not lined:
+        return "alley"
+    from shapely.geometry import LineString
+
+    geoms, tree = known.tracks
+    if len(geoms) and (not lined or tlid.rstrip() in known.rail):
+        rays = [LineString([at(a + s * ln, 0.0), at(a + s * ln, min(d, OPEN_GROUND_REACH_FT))])
+                for s, d in zip(ALLEY_SAMPLES, depths)]
+        if sum(bool(len(tree.query(r, predicate="intersects"))) for r in rays) >= ALLEY_SAMPLES_MIN_HIT:
+            return None
+    _geoms, tree = known.open_land
+    if not lined and sum(bool(len(tree.query(at(a + s * ln, 2 * NEIGHBOUR_OFFSET_FT), predicate="intersects")))
+                         for s in ALLEY_SAMPLES) >= ALLEY_SAMPLES_MIN_HIT:
+        return None
+    return "unbuilt"
+
+
 def _open_ground(x1: float, y1: float, x2: float, y2: float, outward: float,
                  lot_tree, lot_geoms, lot_private, lot_barrier,
-                 ground_tree, ground_geoms) -> list[tuple[float, float, str]]:
+                 ground_tree, ground_geoms, known: Ground | None = None,
+                 own: tuple = (None, None), tlid: str = "") -> list[tuple[float, float, str]]:
     """The stretches of one lot line that no street was read on and that lie
     on public ground all the same, as ``(start_ft, end_ft, kind)``
     (FOLLOWUPS 520).
@@ -1668,6 +1820,11 @@ def _open_ground(x1: float, y1: float, x2: float, y2: float, outward: float,
       run, about square out of it (`OPEN_GROUND_SQUARE_COS`), nothing private
       between;
     * ``unbuilt`` -- none is: public ground with no built street seen on it.
+      With ``known`` the ground is asked what else it may be (`_what_ground`):
+      ``jog`` or ``alley``, or a railroad's or trail's and no run at all.
+      ``own`` holds the lot's street line that meets this line's start and the
+      one at its end, each or None. The street seen from a jog is often the
+      very one it steps (1S2E11AC -01300: SE 136th): that is a jog too.
 
     Another owner's strip (`_thin`) is looked past (1S2E14CA -00200: 131st
     Ave ends 3 ft short of the line). A run behind one counts only where the
@@ -1704,6 +1861,12 @@ def _open_ground(x1: float, y1: float, x2: float, y2: float, outward: float,
                     if x.is_empty or (lot_private[j] and x.length <= WIDE_ROAD_CROSS_MIN_FT):
                         continue
                     least = min(least, x.distance(p))
+                if known is not None:
+                    geoms, tree = known.owned
+                    for j in tree.query(path, predicate="intersects"):
+                        x = path.intersection(geoms[j])
+                        if x.length > WIDE_ROAD_CROSS_MIN_FT:
+                            least = min(least, x.distance(p))
                 return least
 
             depths.append(stopped(LineString([p, (p.x + OPEN_GROUND_REACH_FT * nx, p.y + OPEN_GROUND_REACH_FT * ny)])))
@@ -1717,14 +1880,50 @@ def _open_ground(x1: float, y1: float, x2: float, y2: float, outward: float,
                 if square < OPEN_GROUND_ROUND_COS or (best is not None and best[0] <= d):
                     continue
                 if d < 1.0 or stopped(LineString([p, q])) == math.inf:
-                    best = (d, square)
+                    best = (d, square, int(j))
         if sorted(depths)[len(depths) // 2] < STREET_ACROSS_MIN_FT:
             continue
         kind = "street" if best is not None and best[1] >= OPEN_GROUND_SQUARE_COS else "unbuilt"
         if kind == "unbuilt" and strip >= ALLEY_SAMPLES_MIN_HIT:
             continue
+        if known is not None:
+            def private(p) -> bool:
+                return any(lot_private[j] for j in lot_tree.query(p, predicate="within")) or bool(
+                    len(known.owned[1].query(p, predicate="within")))
+
+            def at_ft(t: float, d: float):
+                return Point(x1 + t * ex + d * nx, y1 + t * ey + d * ny)
+
+            meets = (own[0] if a <= STREET_TOUCH_STEP_FT else None,
+                     own[1] if b >= ln - STREET_TOUCH_STEP_FT else None)
+            if kind == "unbuilt":
+                kind = _what_ground(a, b, at_ft, (ex, ey), depths, private, known,
+                                    (meets[0] is not None, meets[1] is not None), tlid)
+            else:
+                line = meets[0] or meets[1]
+                if line is not None and _is_jog(a, b, at_ft, depths, private,
+                                                (meets[0] is not None, meets[1] is not None)):
+                    mid = Point((line[0] + line[2]) / 2, (line[1] + line[3]) / 2)
+                    if known.same_street(int(ground_tree.nearest(mid)), best[2]):
+                        kind = "jog"
+            if kind is None:
+                continue
         out.append((a, b, kind))
     return out
+
+
+def _strip_width(piece, outward: float, lot_tree, lot_geoms, lot_private) -> float:
+    """How wide the strip beside ``piece`` is across its middle, the lots of
+    the file alone."""
+    from shapely.geometry import LineString, Point
+
+    x1, y1, x2, y2, ln = piece[:5]
+    x, y = (x1 + x2) / 2, (y1 + y2) / 2
+    nx, ny = outward * (y2 - y1) / ln, -outward * (x2 - x1) / ln
+    p = Point(x, y)
+    ray = LineString([(x + nx, y + ny), (x + OPEN_GROUND_REACH_FT * nx, y + OPEN_GROUND_REACH_FT * ny)])
+    return round(min((ray.intersection(lot_geoms[j]).distance(p) for j in lot_tree.query(ray, predicate="intersects")
+                      if lot_private[j]), default=ALLEY_STRIP_MAX_FT), 1)
 
 
 def _split_at(parts: list, span: tuple[float, float], keep_outside: bool) -> list:
@@ -1750,11 +1949,13 @@ def _split_at(parts: list, span: tuple[float, float], keep_outside: bool) -> lis
     return [tuple(p) for p in out]
 
 
-def load_rail(path: Path):
+def load_rail(path: Path, kinds: tuple[str, ...] = ("rail",)):
     """The railroads of the OpenStreetMap extract (`RAIL_KEY`) as an array
     of lines in the working CRS, or None when the raw file is absent.
     ``railway=rail`` only, and not in a tunnel: light rail and streetcars
-    run in streets, and a line underground is in nobody's way."""
+    run in streets, and a line underground is in nobody's way. `load_ground`
+    asks for both ``kinds``: a strip of ground beside no built street with
+    light rail along it is the light rail's."""
     import numpy as np
     from shapely.geometry import shape
 
@@ -1764,7 +1965,7 @@ def load_rail(path: Path):
     for f in load_geojson_features(path):
         p = f.get("properties") or {}
         g = f.get("geometry")
-        if p.get("railway") != "rail" or not g or p.get("tunnel") not in (None, "", "no"):
+        if p.get("railway") not in kinds or not g or p.get("tunnel") not in (None, "", "no"):
             continue
         if g.get("type") not in ("LineString", "MultiLineString"):
             continue
@@ -1844,7 +2045,7 @@ def classify_lot(geom, street_tree, street_geoms, threshold_ft: float,
                  street_limited=None, street_plain=None, way_limited=None,
                  rail_tree=None, rail_geoms=None, end_tree=None, end_points=None,
                  end_bearings=None, ground_tree=None, ground_geoms=None,
-                 unbuilt: bool = False) -> dict:
+                 unbuilt: bool = False, known: Ground | None = None, tlid: str = "") -> dict:
     """Classify one lot polygon. Returns dict of edge/tier attributes.
 
     ``alley_tree``/``alley_geoms`` hold the alley centerlines separately from
@@ -1911,7 +2112,11 @@ def classify_lot(geom, street_tree, street_geoms, threshold_ft: float,
     ``edges``) says ``street`` or ``unbuilt`` there. Ground with no built
     street seen on it is read so only with ``unbuilt``: whether it is a street
     is the code's question, and FLATS screens such a lot both ways
-    (`flats.ingest.missed_streets`).
+    (`flats.ingest.missed_streets`). With ``known`` (and ``tlid``, the lot's
+    own) ground that is no street of its own is told apart (`_what_ground`,
+    FOLLOWUPS 534): a ``jog`` is a street line that gives the lot no second
+    street, an ``alley`` an alley line no drive is known to run on, and a
+    railroad's or trail's strip leaves the line as it was.
     """
     import shapely
     from shapely.geometry import LineString, Point
@@ -2134,13 +2339,16 @@ def classify_lot(geom, street_tree, street_geoms, threshold_ft: float,
     # on above (FOLLOWUPS 520).
     if ground_tree is not None and lot_tree is not None and any(front_flags):
         pieces = []
-        for e, is_front, is_alley, width, is_beside, kind, is_public in zip(
+        n = len(edges)
+        for k, (e, is_front, is_alley, width, is_beside, kind, is_public) in enumerate(zip(
             edges, front_flags, alley_flags, alley_widths, beside, way_kinds, public_way
-        ):
+        )):
             x1, y1, x2, y2, ln, b = e
             got = [] if is_front or is_alley else [
                 g for g in _open_ground(x1, y1, x2, y2, outward, lot_tree, lot_geoms, lot_private,
-                                        lot_barrier, ground_tree, ground_geoms)
+                                        lot_barrier, ground_tree, ground_geoms, known,
+                                        tuple(edges[i][:4] if front_flags[i] else None
+                                              for i in ((k - 1) % n, (k + 1) % n)), tlid)
                 if unbuilt or g[2] == "street"
             ]
             if not got:
@@ -2153,7 +2361,9 @@ def classify_lot(geom, street_tree, street_geoms, threshold_ft: float,
                         continue
                     piece = (x1 + (x2 - x1) * c0 / ln, y1 + (y2 - y1) * c0 / ln,
                              x1 + (x2 - x1) * c1 / ln, y1 + (y2 - y1) * c1 / ln, c1 - c0, b)
-                    pieces.append((piece, on is not None, False, None, on is None, None, on is not None, on))
+                    street, alley = on not in (None, "alley"), on == "alley"
+                    wide = _strip_width(piece, outward, lot_tree, lot_geoms, lot_private) if alley else None
+                    pieces.append((piece, street, alley, wide, on is None, None, street, on))
                 at = t1
         edges, front_flags, alley_flags, alley_widths, beside, way_kinds, public_way, open_ground = (
             list(got) for got in zip(*pieces)
@@ -2168,6 +2378,7 @@ def classify_lot(geom, street_tree, street_geoms, threshold_ft: float,
     # direction, on a lot regular by shape (odd shapes keep today's reading,
     # as the widths do).
     steps = frozenset() if shape_odd(geom, len(edges)) else joined_steps(edges, front_flags)
+    steps |= {i for i, what in enumerate(open_ground) if what == "jog"}
     front_bearings = cluster_bearings(
         [(e[5], e[4]) for i, (e, f) in enumerate(zip(edges, front_flags)) if f and i not in steps]
     )
@@ -3066,6 +3277,14 @@ def main() -> None:
         tree_end = STRtree(end_points) if end_points else None
         ground_geoms = all_geoms[is_public & np.array([k is None for k in all_limited])]
         tree_ground = STRtree(ground_geoms)
+        # Read only with --unbuilt: nothing else asks what such ground is.
+        known = None
+        if args.unbuilt:
+            named = np.array([bool(str(n or "").strip()) for n in _name])
+            known = load_ground(DATA_DIR / "raw", all_geoms[is_public & named],
+                                np.array(_name, dtype=object)[is_public & np.array([k is None for k in all_limited])])
+            print(f"s4: {len(known.owned[0]):,} parcel pieces the lot file leaves out, "
+                  f"{len(known.tracks[0]):,} tracks, {len(known.open_land[0]):,} open land units")
         print(f"s4: {len(end_points):,} public street ends")
         rail_geoms = load_rail(DATA_DIR / "raw" / f"{RAIL_KEY}.geojson")
         if rail_geoms is None:
@@ -3078,7 +3297,7 @@ def main() -> None:
         way_geoms, tree_ways = None, None
         all_limited = all_plain = way_limited = rail_geoms = tree_rail = None
         end_points, end_bearings, tree_end = [], None, None
-        ground_geoms = tree_ground = None
+        ground_geoms = tree_ground = known = None
     thr = rules.defaults.street_threshold_ft
     tol = rules.defaults.simplify_tolerance_ft
     alley_is_street = {
@@ -3092,7 +3311,7 @@ def main() -> None:
         f"{int((~lot_private).sum()):,} right-of-way polygons"
     )
     results = []
-    for n, (geom, juris) in enumerate(zip(lots["geom"], lots["jurisdiction"])):
+    for n, (geom, juris, tlid) in enumerate(zip(lots["geom"], lots["jurisdiction"], lots["TLID"].astype(str))):
         if alley_is_street.get(juris, False):
             # No alley is told apart here, but the street lines are still
             # cut where they stop abutting the street (`_street_touch`).
@@ -3104,6 +3323,7 @@ def main() -> None:
                 rail_tree=tree_rail, rail_geoms=rail_geoms,
                 end_tree=tree_end, end_points=end_points, end_bearings=end_bearings,
                 ground_tree=tree_ground, ground_geoms=ground_geoms, unbuilt=args.unbuilt,
+                known=known, tlid=tlid,
             ))
         else:
             results.append(classify_lot(
@@ -3116,6 +3336,7 @@ def main() -> None:
                 way_limited=way_limited, rail_tree=tree_rail, rail_geoms=rail_geoms,
                 end_tree=tree_end, end_points=end_points, end_bearings=end_bearings,
                 ground_tree=tree_ground, ground_geoms=ground_geoms, unbuilt=args.unbuilt,
+                known=known, tlid=tlid,
             ))
         if n and n % 20000 == 0:
             print(f"  {n:,}/{len(lots):,}")
@@ -3158,8 +3379,9 @@ def main() -> None:
     # that found the alley (1) or did not (0); null on every other edge.
     lots["alley_cover_json"] = [json.dumps(r["alley_cover"]) for r in results]
 
-    # Parallel to edges_json: ``street`` or ``unbuilt`` on a line only the
-    # public ground along it made a street line (`_open_ground`).
+    # Parallel to edges_json: ``street``, ``unbuilt`` or ``jog`` on a line only
+    # the public ground along it made a street line, ``alley`` on one it made
+    # an alley line (`_open_ground`, `_what_ground`).
     lots["open_ground_json"] = [json.dumps(r.get("open_ground") or [None] * len(r["edges"])) for r in results]
 
     # What kind of way makes each street edge one: a public street, a
