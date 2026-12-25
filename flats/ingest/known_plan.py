@@ -25,8 +25,18 @@ it reads any other. A plan that was GREEN by a mistake since put right fails
 the check that put it right. A lot that reads as well as it ever did is not
 asked, and costs nothing.
 
+Nor is a plan a person read and would not pass offered again (FOLLOWUPS 530):
+what they found wrong may be nothing the screen measures. ``build`` is given
+each release's holds and verdicts (:func:`refused`), and leaves out every plan
+such a lot had up to that release. A later release's plan is its own.
+
 ``build`` makes the file from the screens' own answers (``lots.parquet`` of
-each release, oldest first), and is run once a release is out. ``due`` lists
+each release, oldest first), and is run once a release is out:
+
+    python -m flats.ingest.known_plan rel31=.../lots.parquet rel32=.../lots.parquet
+        --read rel31=c3f603191:flats/config/reader_holds.yaml --read rel31=rel31.N4.verdicts.csv
+
+``due`` lists
 the lots whose kept plan had a better colour than a release gives them: the
 lots a new file can move.
 """
@@ -35,15 +45,18 @@ from __future__ import annotations
 
 import argparse
 import contextlib
+import csv
 import dataclasses
 import json
 import math
+import subprocess
 import sys
 from collections.abc import Callable, Iterable, Mapping, Sequence
 from pathlib import Path
 from typing import Any
 
 import shapely
+import yaml
 
 from flats.designs.model import StairRoom
 from flats.fit.rectangle import Orientation, only_orientation
@@ -154,10 +167,42 @@ def _room_of(cap: Mapping[str, Any]) -> dict[str, Any]:
     return {**room, "court_ft": behind} if behind else room
 
 
-def _best(frames: Iterable[tuple[str, Any]]) -> dict[tuple[str, str], tuple[Any, ...]]:
+def _text(where: str) -> str:
+    """The file at ``where``, or, written ``REV:PATH``, as this repository had
+    it then: the holds are taken off their file once a release settles them."""
+    if Path(where).exists():
+        return Path(where).read_text(encoding="utf-8-sig")
+    root = Path(__file__).resolve().parents[2]
+    return subprocess.run(["git", "-C", str(root), "show", where], check=True, capture_output=True).stdout.decode("utf-8")
+
+
+def refused(where: str) -> set[str]:
+    """The lots whose plan a person read and would not pass, by the file at
+    ``where`` (:func:`_text`): every lot of a list of holds
+    (``flats/config/reader_holds.yaml``), or those of a reader's verdicts
+    (``.csv``: ``tlid``, ``transition``, ``verdict``) that read GREEN and were
+    called wrong. A wrong RED or YELLOW is no fault of a GREEN plan's."""
+    text = _text(where)
+    if where.endswith(".csv"):
+        rows = list(csv.DictReader(text.splitlines()))
+        lots = {r["tlid"] for r in rows if r["verdict"] == "wrong" and r["transition"].endswith(">GREEN")}
+    else:
+        lots = set(yaml.safe_load(text)["lots"] or ())
+    return {str(tlid).rstrip() for tlid in lots}
+
+
+def _best(
+    frames: Iterable[tuple[str, Any]], out: Mapping[str, set[str]] | None = None,
+) -> dict[tuple[str, str], tuple[Any, ...]]:
+    """Each lot and design's best plan of ``frames`` (release, answers), less
+    those of the lots in ``out`` for that release, and every one before it."""
     best: dict[tuple[str, str], tuple[Any, ...]] = {}
     for release, frame in frames:
+        gone = (out or {}).get(release, set())
+        best = {key: plan for key, plan in best.items() if key[0].rstrip() not in gone}
         for tlid, design, colour, way, front, drawing, cap in frame.itertuples(index=False):
+            if tlid.rstrip() in gone:
+                continue
             rank = RANK.get(colour, 0)
             held = best.get((tlid, design))
             drawn = isinstance(drawing, str) and isinstance(way, str)  # a null is a float off a parquet column
@@ -177,12 +222,18 @@ def _read(path: Path) -> Any:
     return pd.read_parquet(path, columns=list(READ), filters=kept)
 
 
-def build(releases: Sequence[tuple[str, Path]], out: Path) -> int:
+def build(releases: Sequence[tuple[str, Path]], out: Path, read: Sequence[tuple[str, str]] = ()) -> int:
     """Write each lot's best plan of ``releases`` (name, ``lots.parquet``), of
-    those as good the last named, to ``out``; how many there are."""
+    those as good the last named, to ``out``, less those a person refused
+    (``read``: release, file of :func:`refused`); how many there are."""
     import pandas as pd
 
-    best = _best((name, _read(path)) for name, path in releases)
+    gone: dict[str, set[str]] = {}
+    for name, where in read:
+        if name not in dict(releases):
+            raise ValueError(f"{where} reads {name!r}, no release given")
+        gone.setdefault(name, set()).update(refused(where))
+    best = _best(((name, _read(path)) for name, path in releases), gone)
     frame = pd.DataFrame([best[k] for k in sorted(best)], columns=list(COLUMNS))
     out.parent.mkdir(parents=True, exist_ok=True)
     frame.to_parquet(out, index=False, compression="zstd")
@@ -232,18 +283,21 @@ def due(path: Path, answers: Path) -> list[str]:
 def main(argv: Sequence[str] | None = None) -> int:
     ap = argparse.ArgumentParser(description="The past releases' best plans, as places to look (FOLLOWUPS 526).")
     ap.add_argument("releases", nargs="*", metavar="NAME=LOTS_PARQUET", help="oldest first; without any, only --due")
+    ap.add_argument("--read", action="append", default=[], metavar="NAME=FILE",
+                    help="a release's reader holds (.yaml, or REV:PATH in git) or verdicts (.csv): plans left out")
     ap.add_argument("--out", type=Path, default=CURRENT)
     ap.add_argument("--due", type=Path, metavar="LOTS_PARQUET", help="print the lots the plans can lift there")
     args = ap.parse_args(argv)
     if args.releases:
         named = [(name, Path(path)) for name, _, path in (r.partition("=") for r in args.releases)]
-        print(f"{build(named, args.out):,} plans in {args.out}", file=sys.stderr)
+        said = [(name, where) for name, _, where in (r.partition("=") for r in args.read)]
+        print(f"{build(named, args.out, said):,} plans in {args.out}", file=sys.stderr)
     if args.due:
         print("\n".join(due(args.out, args.due)))
     return 0
 
 
-__all__ = ["CURRENT", "KEY", "NEAR_FT", "build", "due", "of_row", "read", "screened", "with_plans"]
+__all__ = ["CURRENT", "KEY", "NEAR_FT", "build", "due", "of_row", "read", "refused", "screened", "with_plans"]
 
 if __name__ == "__main__":
     raise SystemExit(main())

@@ -3941,17 +3941,21 @@ def _checks(
     if lot.corridor_strip_failed:
         unmeasured.add(SPRINGWATER_STRIP)
 
+    # A plan the fit misses by no more than its half foot is drawn and may be
+    # GREEN (Steph 2026-09-25), so its doors are asked what any other plan's
+    # are: its fit read as no fit at all, they went unasked (FOLLOWUPS 530).
+    stood = fit if fit.fits or fitted.verdict is Verdict.fails else dataclasses.replace(fit, fits=True)
     # The front doors (FOLLOWUPS 153): a fit that stands the building turned,
     # its doors off the street, where nobody has read whether the code lets
     # the main entrance face a side yard. Unread is never a pass.
     if entrance_unsettled(rules, design) and (
-        door_turned(design, fit, lot.street_bearings) or lot.entrance_drawn_turned
+        door_turned(design, stood, lot.street_bearings) or lot.entrance_drawn_turned
     ):
         unmeasured.add(ENTRANCE_TURNED)
     # The doors the code makes face a street, drawn away from every street
     # the lot abuts (rel4 move-read finding 2).
     if (
-        fit.fits
+        stood.fits
         and lot.entrance_drawn_turned
         and drawn_door_limit(rules, design) is not None
     ):
@@ -3960,7 +3964,7 @@ def _checks(
     # one of several streets, a lot with more than one -- or one whose
     # streets nobody measured -- cannot be shown to face the named one.
     if (
-        fit.fits
+        stood.fits
         and entrance_street_named(rules, design)
         and (lot.corner or lot.through_lot or not lot.street_bearings)
     ):
@@ -3969,7 +3973,7 @@ def _checks(
     # (FOLLOWUPS 386): held where the city's map does not settle which one
     # that is, or nothing read it on a lot that may have several streets.
     if (
-        fit.fits
+        stood.fits
         and entrance_street_transit(rules, design)
         and lot.entrance_street_read is not True
         and (
@@ -3987,7 +3991,7 @@ def _checks(
     # all is not this case: it keeps its own answer (NO_FRONTAGE, RED on
     # access or fit; coordinator 2026-11-10, no ruling opens landlocked lots).
     if (
-        fit.fits
+        stood.fits
         and not lot.street_bearings
         and not lot.landlocked
         and fit.angle_deg is not None

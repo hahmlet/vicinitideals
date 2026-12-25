@@ -5158,6 +5158,20 @@ def drawn_doors_far(s: "Screened") -> bool:
         s.lot.edges, edges=tuple(e for e in s.lot.edges.edges if e.public_road)
     )
     lines, runs, _ = _door_faces(s, dataclasses.replace(s.lot, edges=public))
+    return _across_own_yard(s, drawing, lines, runs, limit)
+
+
+def _across_own_yard(
+    s: "Screened",
+    drawing: Mapping[str, Any],
+    lines: Sequence[tuple[float, float, float, float]],
+    runs: Sequence[Sequence[tuple[float, float]]],
+    limit: float,
+) -> bool:
+    """Whether the front doors ``drawing`` shows look at one of the street
+    ``lines`` or bent ``runs`` across the lot's own ground, with no parking
+    court or drive drawn on it (:func:`flats.geom.door_far.faces`)."""
+    here = s.screened_on or s.lot
     return door_far.faces(
         drawing,
         _front_face_lines(s, here),
@@ -5203,7 +5217,12 @@ def drawn_door_turned(s: "Screened", drawing: Mapping[str, Any] | None = None) -
     (:func:`flats.score.paper.faces_the_street`), at whatever distance, but
     along is not in front of: slid past the street's end its doors look at
     the neighbour, so there the drawing is read for street ahead of the wall
-    and not for how far off it is (1S224CA01500, FOLLOWUPS 367)."""
+    and not for how far off it is (1S224CA01500, FOLLOWUPS 367). Past the
+    distance the same building on one lot is held to, that street counts only
+    across the row's own open yard, as it does there
+    (:func:`_across_own_yard`): doors that look at it over the parking court,
+    with a nearer street at the building's end, are held (1S135AD00100,
+    FOLLOWUPS 530)."""
     if s.design.door_face != "width":
         return False
     limit, reach = door_limit(s.rules, s.design), DOOR_STREET_REACH_FT
@@ -5228,7 +5247,12 @@ def drawn_door_turned(s: "Screened", drawing: Mapping[str, Any] | None = None) -
             # Only a bent frontage with no order along it: nothing the
             # doors are seen to face (FOLLOWUPS 261 (b)).
             return True
-        return not _doors_face_a_street(ring, s.design.footprint.width_ft, lines, limit, runs, reach)
+        width = s.design.footprint.width_ft
+        if _doors_face_a_street(ring, width, lines, limit, runs):
+            return False
+        if reach == DOOR_STREET_REACH_FT or not _doors_face_a_street(ring, width, lines, limit, runs, reach):
+            return True
+        return not _across_own_yard(s, drawing, lines, runs, limit)
     if not entrance_unsettled(s.rules, s.design):
         return False
     drawing = s.drawing if drawing is None else drawing

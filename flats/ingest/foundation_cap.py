@@ -217,6 +217,8 @@ ROW_COLUMN = "foundation_cap"
 ROW_CLASS = "foundation_ground_class"
 ROW_ALT_CLASS = "foundation_alt_ground_class"
 UNMEASURED = "unmeasured"
+#: Said of a GREEN whose drawing gave the foundation nothing to read.
+UNREAD_WORDS = "foundation: not measured (no building drawn to read the doors of)"
 
 #: This lot's facts by everything :func:`facts_for` reads. One lot's only
 #: (:func:`forget`), and an entry must never answer for another reading of the
@@ -910,7 +912,10 @@ def checked(
         strict_yards=strict_yards, street_yards=street_yards, street_lines=street_lines,
     )
     if facts is None:
-        return s
+        if terrain is None or flag_plan.Colour.green not in (s.screening.colour, s.signed.colour):
+            return s
+        # No GREEN stands on doors nobody read (FOLLOWUPS 530).
+        facts = {"state": UNMEASURED, "words": UNREAD_WORDS}
     judged = _judged_flag(s, facts)
     return dataclasses.replace(s, foundation=facts, screening=_apply(s.screening, facts, judged),
                                signed=_apply(s.signed, facts, judged))
@@ -935,8 +940,12 @@ def facts_of(
     street_lines: Sequence[tuple[float, float, float, float]] = (),
 ) -> dict[str, Any] | None:
     """The cap's facts on ``s``'s drawing, as :func:`checked` reads them,
-    with no colour applied; None where nothing is drawn or nothing read."""
-    if terrain is None or not s.drawing or not getattr(s.fit, "fits", False) or _ring_of(s.drawing) is None:
+    with no colour applied; None where nothing is drawn or nothing read. A
+    plan drawn on the half foot a tight fit is allowed is drawn, and read
+    (FOLLOWUPS 530)."""
+    if terrain is None or not s.drawing or _ring_of(s.drawing) is None:
+        return None
+    if not getattr(s.fit, "fits", False) and not s.drawing.get("fits"):
         return None
     side = getattr(s.facts, "entrance_side_fit", None) if s.facts is not None else None
     return facts_for(
