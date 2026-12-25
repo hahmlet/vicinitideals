@@ -322,6 +322,18 @@ def test_any_plan_not_red_beats_a_red(green, monkeypatch) -> None:
     assert not gentle.passes(red, green, green.lot, None) and not steep.may(red, green.lot, None)
 
 
+def test_red_only_where_the_search_ran_and_saw_no_gentler_place(green, monkeypatch) -> None:
+    """1N134BC03600: 868 places farther back with a gentler drive, none taken;
+    1S1E18BA  -07600: RED on its front line when the search was asked."""
+    monkeypatch.setattr(climb.drive_elsewhere, "worth_trying", lambda *a: True)
+    red = lambda looked: climb.checked(green, green.lot, slope(40), tried=looked.none_gentler).signed.colour  # noqa: E731
+    looked = climb.Looked()
+    assert red(looked) is flag_plan.Colour.yellow
+    assert climb.search(climb.red(slope(40), None), lambda *a: False, looked).may(green, green.lot, None)
+    assert red(looked) is flag_plan.Colour.red
+    assert looked.seen(green, green.lot) and red(looked) is flag_plan.Colour.yellow
+
+
 def test_the_search_asks_for_a_gentler_spot(green, monkeypatch) -> None:
     monkeypatch.setattr(ground_barred.drive_elsewhere, "worth_trying", lambda *a: True)
     monkeypatch.setattr(ground_barred.drive_elsewhere, "passes", lambda *a: True)

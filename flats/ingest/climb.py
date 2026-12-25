@@ -25,8 +25,10 @@ parking stood 8 ft above a street 15 ft away.
   ``min_bank_ft`` (4 ft, ``flats/config/slope.yaml``) of rise or fall as well.
 
   * Over ``red_over_pct`` (30) on the lot itself: RED (:data:`STREET_CLIMB_
-    CHECK`), once :func:`search` has tried the other plans and none gentler was
-    found. YELLOW where that search could not run, where only the coarse 10 m
+    CHECK`), once :func:`search` has tried the other plans and no place it asked
+    had a gentler way in (:class:`Looked`). YELLOW where that search did not
+    run, where a gentler place was seen but not taken through every check
+    (1N134BC03600: hundreds, farther back), where only the coarse 10 m
     model answers, or where another way in could not be read.
   * Not that, but over it from the pavement, by either reading of its edge:
     YELLOW. The bank in the public strip is not the owner's to cut.
@@ -506,8 +508,28 @@ def _is_red(s: Any) -> bool:
     return any(fc._red(x) or x.binds for x in (s.screening, s.signed))
 
 
+@dataclasses.dataclass
+class Looked:
+    """What :func:`search` saw of a lot, by design: whether it ran, and whether
+    any place it asked of had a gentler way in, taken or not."""
+
+    ran: set[str] = dataclasses.field(default_factory=set)
+    gentler: set[str] = dataclasses.field(default_factory=set)
+
+    def seen(self, s: Any, lot: Any) -> bool:
+        """:attr:`flats.ingest.drive_elsewhere.DriveTry.every` of the search:
+        asked of a place once its drive stands, its climb among the tests."""
+        self.gentler.add(s.design.key)
+        return True
+
+    def none_gentler(self, s: Any, lot: Any) -> bool:
+        return s.design.key in self.ran and not self.gentler
+
+
 def search(
-    steep: Callable[[Any, Any], bool], green: Callable[[Any, Any, Any, drive_elsewhere.DriveTry], bool]
+    steep: Callable[[Any, Any], bool],
+    green: Callable[[Any, Any, Any, drive_elsewhere.DriveTry], bool],
+    looked: Looked | None = None,
 ) -> drive_elsewhere.Search:
     """The search for any plan that is not RED, for a lot whose own would be
     RED on its climb (``steep``, :func:`red`): the lot is RED only where none
@@ -516,7 +538,11 @@ def search(
     from flats.ingest import quadfit as q
 
     def may(s: Any, lot: Any, by: drive_elsewhere.DriveTry) -> bool:
-        return not _is_red(s) and steep(s, s.screened_on or lot) and drive_elsewhere.worth_trying(s, lot, by)
+        if _is_red(s) or not steep(s, s.screened_on or lot) or not drive_elsewhere.worth_trying(s, lot, by):
+            return False
+        if looked is not None:
+            looked.ran.add(s.design.key)
+        return True
 
     def passes(s: Any, first: Any, lot: Any, by: drive_elsewhere.DriveTry) -> bool:
         if not (s.drawing or {}).get("fits") or _is_red(s) or steep(s, s.screened_on or lot):
@@ -531,7 +557,8 @@ def checked(
 ) -> Any:
     """``s``, a finished answer, with the kindest climb its plan allows judged
     (module docstring): a GREEN noted, held or RED, a YELLOW one RED or left.
-    ``tried``: whether another plan could be looked for."""
+    ``tried``: whether the other plans were looked for and none was gentler
+    (:meth:`Looked.none_gentler`)."""
     from flats.ingest import quadfit as q
 
     green = q._shown_green(s)
@@ -547,7 +574,7 @@ def checked(
     if not green or got.verdict == CLEAR:
         return s
     if got.held:
-        return _held(s, f"{said}, and no gentler spot was found ({RULING})")
+        return _held(s, f"{said}, and no gentler spot was found that passes every other check ({RULING})")
     note = flag_plan.Flag(NOTE, flag_plan.LOT, STREET_CLIMB_NOTED, source=f"{said} ({RULING})")
     return _each(s, lambda x: dataclasses.replace(x, flags=_with(x.flags, note)))
 
@@ -586,6 +613,6 @@ def _red(s: Any, got: Climb, said: str) -> Any:
 
 
 __all__ = [
-    "Climb", "FLAG", "NOTE", "RED_FLAG", "Run", "checked", "ground_error_ft", "holds", "limits", "pavement_out_ft", "read",
+    "Climb", "FLAG", "Looked", "NOTE", "RED_FLAG", "Run", "checked", "ground_error_ft", "holds", "limits", "pavement_out_ft", "read",
     "red", "runs", "search",
 ]

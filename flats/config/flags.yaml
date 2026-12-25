@@ -2111,7 +2111,7 @@ types:
     approved_on: null
     raised_from: [street_climb_pct]
   MEASURE-STREET-CLIMB:
-    description: "The way in from the street to the plan's parking climbs or falls more than a driveway grade the city prints, or more than 30 percent from the pavement but not on the lot itself, or more than 30 percent on the lot on a reading in doubt (the coarse ground map, or no other plan could be looked for), or could not be read, on the gentlest drive the plan allows (FOLLOWUPS 518; Steph 2026-12-24, rulings.yaml 2026-12-24-street-to-parking-climb)"
+    description: "The way in from the street to the plan's parking climbs or falls more than a driveway grade the city prints, or more than 30 percent from the pavement but not on the lot itself, or more than 30 percent on the lot on a reading in doubt (the coarse ground map, or a gentler place seen that did not pass every other check, or no other plan could be looked for), or could not be read, on the gentlest drive the plan allows (FOLLOWUPS 518; Steph 2026-12-24, rulings.yaml 2026-12-24-street-to-parking-climb)"
     kind: categorical
     risk: possible
     severity: 4

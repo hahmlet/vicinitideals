@@ -12129,6 +12129,7 @@ def _finished(
     climbs, too_steep = climb.holds(terrain, roads), climb.red(terrain, roads)
     # And a GREEN with a drawn piece on ground too steep to build or park on, or
     # too steep a climb from its street: the same for a spot clear of it (FOLLOWUPS 518); one left there is held below.
+    looked = climb.Looked()
     clear = ground_barred.search(
         lambda s, here: _shown_green(drive_angles.checked(drive_bends.checked(s, here), here)), climbs
     )
@@ -12140,9 +12141,11 @@ def _finished(
     # is not RED (Steph 2026-12-24: over 30 percent is RED).
     got = drive_elsewhere.replaced(
         lot, got,
-        by=dataclasses.replace(by, routed=lambda s, here: drive_needs_route(s, here) or too_steep(s, here), as_read=True),
+        by=dataclasses.replace(
+            by, routed=lambda s, here: drive_needs_route(s, here) or too_steep(s, here), every=looked.seen, as_read=True
+        ),
         run=again, fronts=lambda s: _fronts_on_offer(lot, s), fronting=_front_taken,
-        search=climb.search(too_steep, clear.passes),
+        search=climb.search(too_steep, clear.passes, looked),
     )
     got = [form_carried(a, b) for a, b in zip(first, got, strict=True)]
     settled = [front_max_held(planner_tie_noted(lot, s)) for s in got]
@@ -12189,9 +12192,7 @@ def _finished(
         reads = _drive_place_reads(lot, roads, policy=policy, relief=relief)
         final = [drive_angles.shown(s, lot, lambda at: _drive_shown_kept(at, lot, reads, climbs)) for s in final]
         final = [ground_barred.checked(drive_angles.checked(drive_bends.checked(s, lot), lot), lot) for s in final]
-        as_read = dataclasses.replace(by, as_read=True)
-        tried = functools.partial(drive_elsewhere.worth_trying, by=as_read)
-        final = [climb.checked(s, lot, terrain, roads, tried=tried) for s in final]
+        final = [climb.checked(s, lot, terrain, roads, tried=looked.none_gentler) for s in final]
         final = [ground_close.noted(s, lot, terrain, roads) for s in final]
     return [stream_checked(court_mouth_checked(s, lot), lot) for s in final]
 
