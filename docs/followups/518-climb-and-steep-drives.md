@@ -2,7 +2,7 @@
 
 **Tags:** [Claude] [scan: YES -- false GREEN, about 145, most of them live]
 
-**Status:** BUILT, in flats/rel32. Steph 12-24: a climb over 30 percent is RED with a flag; follow-up lane climb-ruling-518 RUNNING. Lots held in run 156.
+**Status:** BUILT with Steph's climb ruling, in flats/rel32 (over 30 percent on the lot itself is RED, 15 to 30 GREEN with a note): 206 of 236 held lots GREEN, 28 YELLOW.
 
 Straight drives were tested on steep or cut ground; bent drives, courts and their lanes were not (over 15 percent, more than 2 sq ft: 55 GREENs). The climb from street to parking was tested only where a side lane is drawn (over 15 percent on average with 4 ft or more of rise, or a printed city cap: 60 GREENs from the lot line, 41 more from the pavement).
 
