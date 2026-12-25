@@ -341,6 +341,8 @@ from urllib.parse import quote_plus
 import app as _pkg
 from fastapi.templating import Jinja2Templates
 
+from app.services import flats_plain
+
 _PACKAGE_DIR = Path(_pkg.__file__).parent
 _TEMPLATES_DIR = _PACKAGE_DIR / "templates"
 
@@ -353,6 +355,10 @@ templates.env.filters["irr_pct"] = _fmt_irr
 templates.env.filters["multiple"] = _fmt_multiple
 templates.env.filters["number_fmt"] = _fmt_number
 templates.env.filters["urlencode"] = quote_plus
+# FLATS pages: our own working references (FOLLOWUPS items, rulings.yaml keys,
+# coordinator stamps) taken out of flag and reason texts as they are shown.
+templates.env.filters["plain"] = flats_plain.plain
+templates.env.filters["ruling_label"] = flats_plain.ruling_label
 # Cost groups (dev-fee basis buckets) for the debt drawer's funding limit
 # (FOLLOWUPS 250 F).
 from app.engines.dev_fee import BASIS_BUCKETS as _BASIS_BUCKETS  # noqa: E402
