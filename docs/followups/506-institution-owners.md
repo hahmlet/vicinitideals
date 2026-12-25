@@ -2,7 +2,7 @@
 
 **Tags:** [Claude] [scan: NO -- assign step]
 
-**Status:** LIVE 12-24 (run 156, rel31). BUILT 12-24, branch flats/reader-finds-520, for rel32: 70 public buildings in use and 8 water tanks RED by name (flats/config/roll_red.yaml), every other built public lot YELLOW (Steph 12-24).
+**Status:** LIVE 12-25 (run 158, rel32 e6c258b10): public buildings in use and water tanks RED. 1S121BA00600 held: a school on a church lot, see 536.
 
 Hand-off: ../vicinitideals-worktrees/institution-owners-506.handoff.md. Left as is: 14 GREEN lots with a city, county or state building, kept by Steph's 2026-10-09 ruling (improved exempt lots stay in the scan). Church-run schools on church land are not caught.
 

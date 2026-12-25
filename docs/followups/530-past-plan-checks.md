@@ -2,7 +2,7 @@
 
 [Claude] [scan: YES -- toward YELLOW]
 
-**Status:** BUILT 12-25, merged in flats/rel32; 1,320 lots being rescanned, then ships with rel32.
+**Status:** LIVE 12-25 (run 158, rel32 e6c258b10). Left with 526: past plans rebuilt after each release.
 
 The rel32 scan brought 1S135AD00100 and 1N2E21AD  -13100 back to GREEN on exactly the rel31 drawing readers had held.
 The first should be YELLOW by rule (521: side door not judged against CDC 430-84); the second stands end-on to its only

@@ -2,7 +2,7 @@
 
 [Claude] [scan: YES -- toward green, up to about 97]
 
-**Status:** BUILT 12-25, merged in flats/rel32; 1,320 lots being rescanned, then ships with rel32. About 46 of the 97 come back GREEN; 51 stay YELLOW for another open question.
+**Status:** LIVE 12-25 (run 158, rel32 e6c258b10). Left: 4 lots held where the new alley reading conflicts with Portland's alley access rule, see 537.
 
 Reader L judged 97 of the 157 GREENs rel32 lost to the rule from 520 wrong: 36 a jog of the lot's own built street, 36 alleys or
 walkways (21 in Cornelius), 13 rail, freeway or trail land, 12 an owned parcel missing from our lot map. 23 more strips

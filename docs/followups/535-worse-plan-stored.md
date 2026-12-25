@@ -2,7 +2,7 @@
 
 [Claude] [scan: YES -- RED to YELLOW]
 
-**Status:** BUILT 12-25, merged in flats/rel32; 1,320 lots being rescanned, then ships with rel32. 5 of the 8 return to YELLOW; 22E03AA00600, 22E05B 01200, 22E32AD00301 are rightly RED.
+**Status:** LIVE 12-25 (run 158, rel32 e6c258b10). Left: two more too-harsh REDs, see 538.
 
 - A worse plan stored than rel31's, all with the climb rule: 22E05B 01200, 22E03AA00600, 1S129DB00600, 1N3E36A   -01002,
   2S123DC00600, 22E32AD00301.
