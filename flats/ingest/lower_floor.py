@@ -12,7 +12,8 @@ steps_elsewhere.held_alone`) -- the lot is screened again, the whole way, once a
 depth: the building stood wherever the screen looks, its steps, the wall and the
 steps up read on the dug ground (:mod:`flats.foundation.lowered`,
 :mod:`flats.ingest.low_wall`). The first depth that is GREEN is kept; with none,
-the first that is not RED (coordinator reading, from Steph 2026-11-03
+the first YELLOW one within the six steps, else the
+first YELLOW one at all (coordinator reading, from Steph 2026-11-03
 ``2026-11-03-green-plan-beats-yellow-preferred``). Else the RED stands, object for
 object. A lot with a GREEN or YELLOW answer is never asked, so none can move.
 
@@ -51,6 +52,11 @@ def _way_deg(s: Any) -> float:
     return float(s.fit.angle_deg) if s.fit is not None else 0.0
 
 
+def _near(s: Any) -> bool:
+    """Still over the six steps, by the 2 in that hold a lot YELLOW."""
+    return any(f.code == fc.NEAR_FLAG for f in s.signed.flags)
+
+
 def screened(
     lot: Any, designs: Sequence[Any], run: Callable[[Any, Sequence[Any]], Sequence[Any]], terrain: Any,
 ) -> list[Any]:
@@ -84,7 +90,7 @@ def _lowered(
         rank = held_plan.rank(got)
         if not rank or not (got.foundation or {}).get(fc.LOWER):
             continue
-        if best is None or rank == GREEN:
+        if best is None or rank == GREEN or (_near(best) and not _near(got)):
             best = _noted(got, first, tried, searches)
         # A place whose rule on walls is not read is held at every depth.
         if rank == GREEN or any(f.code == fc.LOWER_UNREAD_FLAG for f in got.signed.flags):

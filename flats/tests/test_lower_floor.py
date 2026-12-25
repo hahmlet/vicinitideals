@@ -275,6 +275,12 @@ def test_with_no_green_the_least_yellow_and_with_neither_the_red_stands(green, a
     red = _red(green)
     (out,) = _screen(red, asked, {12: _opened(green, "yellow"), 24: _opened(green, "yellow")})
     assert out.signed.colour is Colour.yellow and out.foundation[fc.LOWER]["tried"] == [6, 12]
+    # One within the six steps before a shallower one still just over them.
+    clean = _opened(green, "yellow")
+    clean = dataclasses.replace(clean, signed=dataclasses.replace(
+        clean.signed, flags=(fc._flag(fc.STAIR_MOVED_FLAG, fc.STAIR_MOVED, "moved"),)))
+    (out,) = _screen(red, asked, {6: _opened(green, "yellow"), 12: clean, 18: clean})
+    assert out.signed.colour is Colour.yellow and out.foundation[fc.LOWER]["tried"] == [6, 12]
     (out,) = _screen(red, asked, {})
     assert out is red and lowered.ACTIVE.get() == 0
 
