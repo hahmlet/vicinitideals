@@ -103,7 +103,10 @@ def test_the_rules_are_the_stored_text() -> None:
         assert "On arterial and collector streets" in text
         assert "Eighty-five feet where the speed limit is 20 mph or less" in text
         assert "Two hundred seventy-five feet where the speed limit is 50 mph or greater" in text
-    (rule,) = entry.intersections
+    rule, collector = entry.intersections
+    # A collector's own figure, read for house drives (FOLLOWUPS 513).
+    assert (collector.figure_ft, collector.basis, set(collector.on)) == (50, "right_of_way_line", {"collector"})
+    assert "Fifty feet on a collector street" in _text(collector.quote)
     assert (rule.figure_ft, rule.basis, set(rule.on)) == (20, "right_of_way_line", {"local"})
     # C.4 measures from EVERY intersecting street, whatever its class.
     assert set(rule.cross) == {"local", "collector", "arterial"}
