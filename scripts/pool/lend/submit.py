@@ -42,7 +42,7 @@ def send_commit(repo: str, ref: str) -> str:
     at = f"{ROOT}/commits/{sha}.tar"
     if ssh(f"test -s {at} && echo yes || echo no").strip() == b"no":
         tar = subprocess.run([*git, "archive", "--format=tar", sha], check=True, capture_output=True)
-        ssh(f"cat > {at}.$$ && mv {at}.$$ {at}", tar.stdout)
+        ssh(f"umask 077; cat > {at}.$$ && mv {at}.$$ {at}", tar.stdout)
     return sha
 
 

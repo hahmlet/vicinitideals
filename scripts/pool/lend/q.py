@@ -31,7 +31,7 @@ ENDED = ("done", "failed", "cancelled")
 @contextmanager
 def locked():
     (ROOT / "jobs").mkdir(parents=True, exist_ok=True)
-    with (ROOT / "queue.lock").open("w") as f:
+    with (ROOT / "jobs/queue.lock").open("w") as f:
         fcntl.flock(f, fcntl.LOCK_EX)
         yield
 
