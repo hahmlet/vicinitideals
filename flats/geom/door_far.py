@@ -61,6 +61,10 @@ ANGLE_FIELD = "entrance_angle_max_deg"
 #: this near the outline, or this thin a touch of the court, is no gap.
 _EDGE_TOL_FT = 0.5
 _AREA_TOL_SQFT = 1.0
+#: A gently curved frontage is read as one straight line, and the outline bows
+#: in from it: 1.3 ft on 22E28CA00702's 81 ft, 20 sq ft that are nobody's yard
+#: but the street line's own error.
+_BOW_FT = 2.0
 
 Pt = tuple[float, float]
 
@@ -265,17 +269,20 @@ def _ring(points: Any) -> Any | None:
     return make_valid(Polygon(points)) if points and len(points) >= 4 else None
 
 
-def _open_yard(wall: tuple[Pt, Pt], seen: Any, lot: Any, drawn: Sequence[Any]) -> bool:
+def _open_yard(wall: tuple[Pt, Pt], seen: Any, lot: Any, drawn: Sequence[Any], bow_ft: float = 0.0) -> bool:
     """Whether the ground between ``wall`` and the street stretch ``seen`` is
     all the lot's own and carries none of the ``drawn`` rings: the hull of
-    the stretch and the part of the wall it lies straight in front of."""
+    the stretch and the part of the wall it lies straight in front of. Ground
+    within ``bow_ft`` of the stretch itself is the street line's
+    (:data:`_BOW_FT`)."""
     from shapely.geometry import LineString, MultiPoint, Point
 
     line = LineString(wall)
     pts = [p for g in getattr(seen, "geoms", (seen,)) if hasattr(g, "coords") for p in g.coords]
     foot = [line.interpolate(line.project(Point(p))) for p in pts]
     yard = MultiPoint([*pts, *((p.x, p.y) for p in foot)]).convex_hull
-    if yard.difference(lot.buffer(_EDGE_TOL_FT)).area > _AREA_TOL_SQFT:
+    past = yard.difference(lot.buffer(_EDGE_TOL_FT))
+    if (past.difference(seen.buffer(bow_ft)) if bow_ft else past).area > _AREA_TOL_SQFT:
         return False
     return all(ring is None or yard.intersection(ring).area <= _AREA_TOL_SQFT for ring in drawn)
 
@@ -308,7 +315,7 @@ def open_ahead(
         near = [s for s in ahead if s is not None]
         bends = [stretch_ahead((a, b), centre, run, turn_deg, min_ft, band_ft) for run in runs]
         for seen in (near, *([s] for s in bends if s is not None)):
-            if _across_ft(a, b, seen) >= min_ft and all(_open_yard((a, b), s, lot, drawn) for s in seen):
+            if _across_ft(a, b, seen) >= min_ft and all(_open_yard((a, b), s, lot, drawn, _BOW_FT) for s in seen):
                 return True
     return False
 
