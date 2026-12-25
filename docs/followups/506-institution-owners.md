@@ -2,7 +2,7 @@
 
 **Tags:** [Claude] [scan: NO -- assign step]
 
-**Status:** LIVE 12-24 (run 156, rel31 c3f60319). Left: four water-tank lots held by hand (lane reader-finds-520); in-use city, county or state buildings are RED (Steph 12-24), lane building it.
+**Status:** LIVE 12-24 (run 156, rel31). BUILT 12-24, branch flats/reader-finds-520, for rel32: 70 public buildings in use and 8 water tanks RED by name (flats/config/roll_red.yaml), every other built public lot YELLOW (Steph 12-24).
 
 Hand-off: ../vicinitideals-worktrees/institution-owners-506.handoff.md. Left as is: 14 GREEN lots with a city, county or state building, kept by Steph's 2026-10-09 ruling (improved exempt lots stay in the scan). Church-run schools on church land are not caught.
 
