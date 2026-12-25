@@ -1,8 +1,8 @@
 # 517. Hillsboro: front doors that face only the end of a dead-end street
 
-**Tags:** [Claude] [Steph: asked 12-24] [scan: YES -- false GREEN, 2]
+**Tags:** [Claude] [scan: YES -- false GREEN, 2]
 
-**Status:** NEW 12-24, from the rel31 reading; 1N235CD02000 and 1S204AB01400 held in rel31. Pick: does not count.
+**Status:** Steph 12-24: YELLOW with a flag (1N235CD02000, 1S204AB01400, held in run 156); lane reader-finds-520 building it.
 
 Hillsboro says a street's end is not lot frontage (or/washington/hillsboro/12.50/12.50.110.txt#L35) and that the entry must face the street or be within 45 degrees (cdc.12.50.700-920.design.txt#L40-L47). All 216 Hillsboro GREENs swept: only these two. No other city in the three counties prints it.
 
