@@ -332,7 +332,8 @@ def test_the_words_are_held() -> None:
 
 
 def test_the_ruling_is_stephs_and_the_readings_are_labelled() -> None:
-    from flats.score import cites, rulings
+    from flats import rulings
+    from flats.score import cites
 
     (held,) = [e for e in rulings.load() if e.id == "2026-12-24-street-to-parking-climb"]
     assert "over 30% is red with flag. I looked at Francis St and it looks fine." in held.ruling
