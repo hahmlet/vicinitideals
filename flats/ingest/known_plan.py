@@ -27,11 +27,15 @@ asked, and costs nothing.
 
 Nor is a plan a person read and would not pass offered again (FOLLOWUPS 530):
 what they found wrong may be nothing the screen measures. ``build`` is given
-each release's holds and verdicts (:func:`refused`), and leaves out every plan
-such a lot had up to that release. A later release's plan is its own.
+each release's holds and verdicts (:func:`verdicts`), and the newest on the
+same drawing decides (:func:`_offered`): one refused stays out, in whatever
+release it was drawn, until a later release's reader calls that drawing right.
+A hold taken off its list says nothing by itself, for a rule may have changed
+and nobody have looked again.
 
 ``build`` makes the file from the screens' own answers (``lots.parquet`` of
-each release, oldest first), and is run once a release is out:
+each release), and is run once a release is out. The order the releases are
+named in, oldest first, is the order they and their readers count in:
 
     python -m flats.ingest.known_plan rel31=.../lots.parquet rel32=.../lots.parquet
         --read rel31=c3f603191:flats/config/reader_holds.yaml --read rel31=rel31.N4.verdicts.csv
@@ -74,6 +78,12 @@ KEY = "known_plan"
 #: Of some 40 lots tried at 12 and 40 ft as well, none passed there that did
 #: not at 4.
 NEAR_FT = (0.0, 4.0)
+#: How far apart two drawings of a building may be and a refusal of the one be
+#: the other's too: a plan is looked for :data:`NEAR_FT` each way of its spot,
+#: so one offered there could be drawn on the refused one again.
+REFUSED_FT = math.hypot(NEAR_FT[-1], NEAR_FT[-1])
+#: And for a reader's yes to one to be a yes to the other: the same drawing.
+SAME_FT = 0.5
 #: How far a front's bearing may have moved between two releases' lot lines
 #: and be the same street.
 SAME_FRONT_DEG = 5.0
@@ -176,42 +186,92 @@ def _text(where: str) -> str:
     return subprocess.run(["git", "-C", str(root), "show", where], check=True, capture_output=True).stdout.decode("utf-8")
 
 
-def refused(where: str) -> set[str]:
-    """The lots whose plan a person read and would not pass, by the file at
-    ``where`` (:func:`_text`): every lot of a list of holds
-    (``flats/config/reader_holds.yaml``), or those of a reader's verdicts
-    (``.csv``: ``tlid``, ``transition``, ``verdict``) that read GREEN and were
-    called wrong. A wrong RED or YELLOW is no fault of a GREEN plan's."""
+def verdicts(where: str) -> dict[str, bool]:
+    """What the file at ``where`` (:func:`_text`) says of the plans a person
+    read, by lot: False, would not pass it; True, called it right. A list of
+    holds (``flats/config/reader_holds.yaml``, or a ``.tsv`` with the lot
+    first) refuses every lot on it. Of a reader's verdicts (``.csv``: ``tlid``,
+    ``transition``, ``verdict``) only those on a GREEN count: a wrong RED or
+    YELLOW is no fault of the plan's, a right one no praise, and one they could
+    not tell says neither."""
     text = _text(where)
+    said: dict[str, bool] = {}
     if where.endswith(".csv"):
-        rows = list(csv.DictReader(text.splitlines()))
-        lots = {r["tlid"] for r in rows if r["verdict"] == "wrong" and r["transition"].endswith(">GREEN")}
+        for row in csv.DictReader(text.splitlines()):
+            if row["verdict"] in ("right", "wrong") and row["transition"].upper().endswith("GREEN"):
+                lot = row["tlid"].rstrip()
+                said[lot] = row["verdict"] == "right" and said.get(lot, True)
+    elif where.endswith(".tsv"):
+        said = {line.split("\t")[0].rstrip(): False for line in text.splitlines() if line.strip()}
     else:
-        lots = set(yaml.safe_load(text)["lots"] or ())
-    return {str(tlid).rstrip() for tlid in lots}
+        said = {str(tlid).rstrip(): False for tlid in yaml.safe_load(text)["lots"] or ()}
+    return said
+
+
+def _apart(a: Sequence[Any], b: Sequence[Any]) -> float:
+    """How far apart two drawn buildings stand, by their corners."""
+    return float(shapely.hausdorff_distance(shapely.MultiPoint(a), shapely.MultiPoint(b)))
+
+
+def _offered(building: Sequence[Any], read: Sequence[tuple[Sequence[Any] | None, bool]]) -> bool:
+    """Whether a plan drawn at ``building`` may be offered, by the lot's
+    drawings its readers ``read``, oldest first, and whether they called each
+    right: the newest that speaks of this one decides. A refusal with no
+    drawing left to compare is of every plan."""
+    for ring, right in reversed(read):
+        if _apart(building, ring) <= (SAME_FT if right else REFUSED_FT) if ring is not None else not right:
+            return right
+    return True
 
 
 def _best(
-    frames: Iterable[tuple[str, Any]], out: Mapping[str, set[str]] | None = None,
+    frames: Iterable[tuple[str, Any]], said: Mapping[str, Mapping[str, bool]] | None = None,
+    shown: Iterable[str] = (),
 ) -> dict[tuple[str, str], tuple[Any, ...]]:
-    """Each lot and design's best plan of ``frames`` (release, answers), less
-    those of the lots in ``out`` for that release, and every one before it."""
+    """Each lot and design's best plan of ``frames`` (release, answers), of
+    those as good the newest, that its readers' verdicts (``said``: release,
+    lot, whether right) leave to offer (:func:`_offered`). The plans of a
+    release in ``shown`` are what its readers read, and not offered."""
+    said, shown = said or {}, set(shown)
+    read_of = {lot for by_lot in said.values() for lot in by_lot}
     best: dict[tuple[str, str], tuple[Any, ...]] = {}
+    #: Of the lots anybody read: every plan, and every drawing read.
+    plans: dict[tuple[str, str], list[tuple[Any, ...]]] = {}
+    read: dict[tuple[str, str], list[tuple[Any, bool]]] = {}
+    unseen: dict[str, dict[str, bool]] = {name: dict(by_lot) for name, by_lot in said.items()}
     for release, frame in frames:
-        gone = (out or {}).get(release, set())
-        best = {key: plan for key, plan in best.items() if key[0].rstrip() not in gone}
         for tlid, design, colour, way, front, drawing, cap in frame.itertuples(index=False):
-            if tlid.rstrip() in gone:
-                continue
+            key, lot = (tlid, design), tlid.rstrip()
             rank = RANK.get(colour, 0)
-            held = best.get((tlid, design))
+            held = best.get(key)
             drawn = isinstance(drawing, str) and isinstance(way, str)  # a null is a float off a parquet column
-            if not rank or not drawn or (held is not None and RANK[held[2]] > rank):
+            judged = lot in read_of
+            if not rank or not drawn or (not judged and (release in shown or (held is not None and RANK[held[2]] > rank))):
                 continue
             plan = json.loads(drawing) or {}
-            if plan.get("building") and plan.get("fits"):
-                room = json.dumps(_room_of(json.loads(cap) if isinstance(cap, str) else {}))
-                best[(tlid, design)] = (tlid, design, colour, way, front, json.dumps(plan["building"]), room, release)
+            if not (plan.get("building") and plan.get("fits")):
+                continue
+            if judged and lot in said.get(release, {}):
+                read.setdefault(key, []).append((plan["building"], said[release][lot]))
+                unseen[release].pop(lot, None)
+            if release in shown:
+                continue
+            room = json.dumps(_room_of(json.loads(cap) if isinstance(cap, str) else {}))
+            kept = (tlid, design, colour, way, front, json.dumps(plan["building"]), room, release)
+            if judged:
+                plans.setdefault(key, []).append(kept)
+            else:
+                best[key] = kept
+        # A plan refused that the release's answers no longer draw: which one
+        # it was cannot be said, so it is every one there was.
+        for lot in [lot for lot, right in unseen.get(release, {}).items() if not right]:
+            for key in plans:
+                if key[0].rstrip() == lot:
+                    read.setdefault(key, []).append((None, False))
+    for key, some in plans.items():
+        left = [p for p in some if _offered(json.loads(p[5]), read.get(key, ()))]
+        if left:
+            best[key] = max(enumerate(left), key=lambda at: (RANK[at[1][2]], at[0]))[1]
     return best
 
 
@@ -222,18 +282,26 @@ def _read(path: Path) -> Any:
     return pd.read_parquet(path, columns=list(READ), filters=kept)
 
 
-def build(releases: Sequence[tuple[str, Path]], out: Path, read: Sequence[tuple[str, str]] = ()) -> int:
-    """Write each lot's best plan of ``releases`` (name, ``lots.parquet``), of
-    those as good the last named, to ``out``, less those a person refused
-    (``read``: release, file of :func:`refused`); how many there are."""
+def build(
+    releases: Sequence[tuple[str, Path]], out: Path, read: Sequence[tuple[str, str]] = (), shown: Sequence[str] = (),
+) -> int:
+    """Write each lot's best plan of ``releases`` (name, ``lots.parquet``,
+    oldest first) to ``out``, less those a person refused (``read``: release,
+    file of :func:`verdicts`), and with none of the releases named in
+    ``shown``; how many there are. Of one release's files a refusal in any
+    stands."""
     import pandas as pd
 
-    gone: dict[str, set[str]] = {}
+    said: dict[str, dict[str, bool]] = {}
+    names = {name for name, _ in releases}
+    for name in (*(name for name, _ in read), *shown):
+        if name not in names:
+            raise ValueError(f"{name!r} is read, and no release given")
     for name, where in read:
-        if name not in dict(releases):
-            raise ValueError(f"{where} reads {name!r}, no release given")
-        gone.setdefault(name, set()).update(refused(where))
-    best = _best(((name, _read(path)) for name, path in releases), gone)
+        of = said.setdefault(name, {})
+        for lot, right in verdicts(where).items():
+            of[lot] = right and of.get(lot, True)
+    best = _best(((name, _read(path)) for name, path in releases), said, shown)
     frame = pd.DataFrame([best[k] for k in sorted(best)], columns=list(COLUMNS))
     out.parent.mkdir(parents=True, exist_ok=True)
     frame.to_parquet(out, index=False, compression="zstd")
@@ -284,20 +352,22 @@ def main(argv: Sequence[str] | None = None) -> int:
     ap = argparse.ArgumentParser(description="The past releases' best plans, as places to look (FOLLOWUPS 526).")
     ap.add_argument("releases", nargs="*", metavar="NAME=LOTS_PARQUET", help="oldest first; without any, only --due")
     ap.add_argument("--read", action="append", default=[], metavar="NAME=FILE",
-                    help="a release's reader holds (.yaml, or REV:PATH in git) or verdicts (.csv): plans left out")
+                    help="a release's reader holds (.yaml, .tsv, or REV:PATH in git) or verdicts (.csv)")
+    ap.add_argument("--shown", action="append", default=[], metavar="NAME",
+                    help="a release named for what its readers read, whose plans are not offered")
     ap.add_argument("--out", type=Path, default=CURRENT)
     ap.add_argument("--due", type=Path, metavar="LOTS_PARQUET", help="print the lots the plans can lift there")
     args = ap.parse_args(argv)
     if args.releases:
         named = [(name, Path(path)) for name, _, path in (r.partition("=") for r in args.releases)]
         said = [(name, where) for name, _, where in (r.partition("=") for r in args.read)]
-        print(f"{build(named, args.out, said):,} plans in {args.out}", file=sys.stderr)
+        print(f"{build(named, args.out, said, args.shown):,} plans in {args.out}", file=sys.stderr)
     if args.due:
         print("\n".join(due(args.out, args.due)))
     return 0
 
 
-__all__ = ["CURRENT", "KEY", "NEAR_FT", "build", "due", "of_row", "read", "refused", "screened", "with_plans"]
+__all__ = ["CURRENT", "KEY", "NEAR_FT", "build", "due", "of_row", "read", "screened", "verdicts", "with_plans"]
 
 if __name__ == "__main__":
     raise SystemExit(main())

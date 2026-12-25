@@ -144,37 +144,68 @@ HOLDS = """lots:
 """
 
 
-def test_a_plan_a_person_would_not_pass_is_left_out(tmp_path) -> None:
-    """1N2E21AD  -13100, called wrong and held in release 31, came back GREEN
-    in the next on that very drawing (FOLLOWUPS 530)."""
+def _release(tmp_path, name, **lots):
+    """A release's answers: each lot's colour, and where its building stands."""
     pd = pytest.importorskip("pandas")
+    rows = [{"TLID": t, "design": "pod", "colour": c, "fit_orientation": "depth_facing", "front_deg": None,
+             "foundation_cap": None, "drawing": json.dumps(
+                 {"fits": True, "building": [[x, 0], [x + 80, 0], [x + 80, 25], [x, 25]]})}
+            for t, (c, x) in lots.items()]
+    path = tmp_path / f"{name}.parquet"
+    pd.DataFrame(rows).to_parquet(path)
+    return name, path
 
-    def release(name, *lots):
-        rows = [{"TLID": t, "design": "pod", "colour": c, "fit_orientation": "depth_facing", "front_deg": None,
-                 "foundation_cap": None, "drawing": json.dumps({"fits": True, "building": [[0, 0], [80, 0], [80, 25], [0, 25]]})}
-                for t, c in lots]
-        path = tmp_path / f"{name}.parquet"
-        pd.DataFrame(rows).to_parquet(path)
-        return name, path
 
-    holds, verdicts = tmp_path / "holds.yaml", tmp_path / "r2.verdicts.csv"
+def _said(tmp_path, name, *rows):
+    path = tmp_path / f"{name}.verdicts.csv"
+    path.write_text("tlid,jurisdiction,transition,verdict,why\n" + "".join(f"{t},x,{m},{v},\"a, b\"\n" for t, m, v in rows),
+                    encoding="utf-8")
+    return str(path)
+
+
+def test_what_a_file_says_of_the_plans_read(tmp_path) -> None:
+    holds, more = tmp_path / "holds.yaml", tmp_path / "new.tsv"
     holds.write_text(HOLDS, encoding="utf-8")
-    verdicts.write_text("tlid,jurisdiction,transition,verdict,why\n"
-                        "B,x,YELLOW>GREEN,wrong,\"the drive, bent\"\nC,x,GREEN>YELLOW,wrong,should be GREEN\n"
-                        "D,x,YELLOW>GREEN,right,\n", encoding="utf-8")
-    assert known_plan.refused(str(holds)) == {"A  1", "E"} and known_plan.refused(str(verdicts)) == {"B"}
-    lots = ("A  1", "B", "C", "D", "E")
-    r1 = release("r1", *((t, "green") for t in lots))
-    r2 = release("r2", *((t, "green" if t != "E" else "yellow") for t in lots))
-    r3 = release("r3", ("A  1", "yellow"), ("B", "red"))
+    more.write_text("1N2E  -1\t530\twhy\nB\t531\twhy\n", encoding="utf-8")
+    said = _said(tmp_path, "r", ("B", "YELLOW>GREEN", "wrong"), ("C", "GREEN>YELLOW", "wrong"),
+                 ("D", "YELLOW>GREEN", "right"), ("E", "RED>GREEN", "can't tell"), ("F", "GREEN>YELLOW", "right"))
+    assert known_plan.verdicts(str(holds)) == {"A  1": False, "E": False}
+    assert known_plan.verdicts(str(more)) == {"1N2E  -1": False, "B": False}
+    assert known_plan.verdicts(said) == {"B": False, "D": True}
+
+
+def test_the_newest_verdict_on_a_drawing_decides(tmp_path) -> None:
+    """1N2E21AD  -13100, refused in release 31, came back GREEN in the next on
+    that very drawing; 1N2E28DC  -01100, held in 29, was read again in 32 and
+    called right (FOLLOWUPS 530)."""
+    green = lambda x: ("green", x)  # noqa: E731
+    r1 = _release(tmp_path, "r1", stays=green(0), back=green(0), near=green(5), apart=green(40), other=green(0),
+                  lifted=green(0), unread=green(0), fell=green(0), gone=green(0))
+    r2 = _release(tmp_path, "r2", stays=green(0), back=green(0), near=green(0), apart=green(0), other=green(0),
+                  lifted=green(0), unread=green(9), fell=green(0))
+    r3 = _release(tmp_path, "r3", stays=green(0), back=green(0), near=("yellow", 90), other=green(3),
+                  lifted=green(0), fell=green(0))
+    bad = _said(tmp_path, "r2", *((t, "YELLOW>GREEN", "wrong") for t in ("stays", "back", "near", "apart", "other", "lifted", "gone")),
+                ("fell", "YELLOW>GREEN", "right"))
+    good = _said(tmp_path, "r3", ("back", "YELLOW>GREEN", "right"), ("other", "YELLOW>GREEN", "right"),
+                 ("lifted", "YELLOW>GREEN", "can't tell"), ("fell", "YELLOW>GREEN", "right"))
+    late = tmp_path / "late.tsv"
+    late.write_text("fell\t530\twhy\n", encoding="utf-8")
+    read = [("r3", good), ("r2", bad), ("r3", str(late))]  # the releases' order counts, not the files'
     out = tmp_path / "known.parquet"
-    read = [("r2", str(holds)), ("r2", str(verdicts))]
     known_plan.build([r1, r2, r3], out, read)
-    # Not the plan refused, nor one from before it; a later release's stands.
-    assert {t: (p["pod"]["colour"], p["pod"]["release"]) for t, p in known_plan.read(out).items()} == {
-        "A  1": ("yellow", "r3"), "C": ("green", "r2"), "D": ("green", "r2")}
+    got = {t: (p["pod"]["release"], p["pod"]["colour"]) for t, p in known_plan.read(out).items()}
+    assert got == {
+        "back": ("r3", "green"), "other": ("r3", "green"), "unread": ("r2", "green"),
+        "apart": ("r1", "green"),  # another drawing, that nobody refused
+        "near": ("r3", "yellow"),  # and one so near the refused that it could be drawn there again
+    }
+    # What a release's readers read counts though its plans are not offered.
+    known_plan.build([r1, r2], out, [("r2", bad)], shown=["r2"])
+    assert {t: p["pod"]["release"] for t, p in known_plan.read(out).items()} == {
+        "apart": "r1", "unread": "r1", "fell": "r1"}
     with pytest.raises(ValueError, match="no release given"):
-        known_plan.build([r1], out, read)
+        known_plan.build([r1], out, [("r2", bad)])
 
 
 def test_the_holds_are_read_as_they_were_when_they_stood(monkeypatch) -> None:
@@ -186,7 +217,7 @@ def test_the_holds_are_read_as_they_were_when_they_stood(monkeypatch) -> None:
         return type("Done", (), {"stdout": HOLDS.encode()})()
 
     monkeypatch.setattr(known_plan.subprocess, "run", git)
-    assert known_plan.refused("c3f603191:flats/config/reader_holds.yaml") == {"A  1", "E"}
+    assert known_plan.verdicts("c3f603191:flats/config/reader_holds.yaml") == {"A  1": False, "E": False}
     assert asked[0][-2:] == ["show", "c3f603191:flats/config/reader_holds.yaml"]
 
 
