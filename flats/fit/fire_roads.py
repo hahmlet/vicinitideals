@@ -46,9 +46,10 @@ one. Two kinds of street are not, by the fire code's own words:
   FOLLOWUPS 515): held in the same way, under the same flag.
 * a street Portland's own record calls gravel or impassable
   (:mod:`flats.geom.street_surface`, FOLLOWUPS 540; Steph 2026-10-01: gravel
-  is no truck road). Where a second source agrees, no truck drives it on any
-  reading (:data:`GRAVEL`), as on a street under 20 ft. Where the record
-  stands alone it may have been paved since (:data:`GRAVEL_UNSURE`): walked,
+  is no truck road). Where the city's list of gravel streets it regrades, or a
+  dated photo, agrees, no truck drives it on any reading (:data:`GRAVEL`), as
+  on a street under 20 ft. Where one of them stands alone it may have been
+  paved since (:data:`GRAVEL_UNSURE`): walked,
   and driven only on a reading of its own (:attr:`Piece.gravel`), which the
   screen holds YELLOW with FIRE-GRAVEL-STREET.
 
@@ -381,7 +382,7 @@ CUT_OFF_ROW = "cut_off_row"
 #: (:data:`flats.geom.street_surface.KNOWN`): no truck drives it, on any
 #: reading, and none reaches what lies only beyond it.
 GRAVEL = "gravel"
-#: A street the city's record alone calls so
+#: A street the city's record alone calls so, or its upkeep list alone
 #: (:data:`flats.geom.street_surface.UNSURE`): walked, and driven on
 #: :attr:`Piece.gravel` and :attr:`Piece.row`.
 GRAVEL_UNSURE = "gravel_unsure"
@@ -601,7 +602,7 @@ def build_all(
             rows = row_spans(part, tree, lots, row_ft, edges, paved_ft) if row_ft else []
             at = _stations(part)
             paved = _runs(at, narrow_paving.beside(part, at, thin), part.length)
-            said = np.full(len(at), "", dtype=object) if rough is None else rough.at(part, at, k)
+            said = np.full(len(at), "", dtype=object) if rough is None else rough.at(part, at)
             known = _runs(at, said == street_surface.KNOWN, part.length)
             unsure = _runs(at, said == street_surface.UNSURE, part.length)
             for seg, kind in _split(part, spans, rows, paved, known, unsure):

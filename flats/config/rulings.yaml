@@ -12908,31 +12908,40 @@
     (2026-10-01-gravel-roads-not-fire-roads). Portland's street-surface record
     says which streets are gravel or impassable, but its inspections are of
     2002 to 2018 and a street may have been paved since. How much does the
-    record decide?
+    record decide, and what settles it?
   ruling: >-
     COORDINATOR CALL 2026-12-25, not a Steph ruling; Steph may overrule. (1) Two
     sources agree -- the city's record calls the street gravel or impassable,
-    and the regional street map types it unimproved (TYPE 2000) or a reader saw
-    it unpaved on a dated photo -- and no paved street of the record runs there:
+    and it is on the city's current list of gravel streets its crews regrade
+    (PBOT_Maintenance layer 7, "Gravel Street Maintenance") or a reader saw it
+    unpaved on a dated photo -- and no paved street of the record runs there:
     no fire truck uses it. The hose is measured from the nearest street that is
     a truck road, and the ordinary hose rule colours the lot, RED with the rest.
-    (2) The city's record stands alone, or another record beside the street says
-    paved: the surface is not settled. A lot the hose reaches only from such a
+    The regional street map's unimproved type (TYPE 2000) is no second source: it
+    may be copied from the record. (2) The surface is not settled where the
+    record stands alone, where the upkeep list stands alone (the record says
+    paved, or has no such street), where another record beside the street says
+    paved, or where a reader found the street paved in part, or paved-looking,
+    whatever the list says. A lot the hose reaches only from such a
     street is YELLOW with the question named, never GREEN, and never RED on the
-    old record alone. (3) An impassable street under the drive or before the
+    old record alone. A street of the record a reader saw paved from end to end
+    is a paved street, and the ordinary checks decide. (3) An impassable street under the drive or before the
     front doors is an unbuilt street: YELLOW
     (2026-12-25-street-not-on-the-paving-record-coordinator-call), unless a
     reader saw it built. (4) A drive onto gravel stays GREEN with a note until
     Steph says whether gravel will do there.
   effect: >-
     flats/geom/street_surface.py reads
-    flats/config/areas/or/multnomah/portland/street-surface.geojson against the
-    street map; flats/fit/fire_roads.py takes the settled streets off the truck
+    flats/config/areas/or/multnomah/portland/street-surface.geojson,
+    gravel-street-upkeep.geojson beside it and the readings in
+    flats/config/street_surface_read.csv against the street map; flats/fit/fire_roads.py takes the settled streets off the truck
     network (GRAVEL) and holds the rest (GRAVEL_UNSURE, FIRE-GRAVEL-STREET);
     flats/ingest/street_paved.py asks the drive and the doors
     (ACCESS-STREET-NOT-ON-RECORD, ACCESS-GRAVEL-STREET). Before it 1,113 widths
     the same record keeps for gravel and impassable streets were read as
-    pavement, which cleared unimproved streets for the truck. FOLLOWUPS 540.
+    pavement, which cleared unimproved streets for the truck. FOLLOWUPS 540. The
+    upkeep list took the place of the regional type the same day (lane
+    gravel-540-b).
   source: coordinator call 2026-12-25 (lane gravel-540, FOLLOWUPS 540)
   encoded_in:
     - flats/geom/street_surface.py
@@ -12940,7 +12949,9 @@
     - flats/ingest/street_paved.py
     - flats/ingest/quadfit.py
     - flats/config/areas/or/multnomah/portland/street-surface.geojson
+    - flats/config/areas/or/multnomah/portland/gravel-street-upkeep.geojson
     - flats/config/streets_seen_unpaved.csv
+    - flats/config/street_surface_read.csv
 - id: 2026-12-24-building-clear-of-pipes-and-power-lines
   kind: ruling
   date: 2026-12-24

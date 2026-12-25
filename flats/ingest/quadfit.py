@@ -22223,6 +22223,7 @@ def build_fire_roads(
         code = b"".join(Path(m.__file__).read_bytes() for m in (fire, fire_roads, narrow_paving, street_surface))
         code += b"".join(p.read_bytes() for p in (
             fire_roads.CONFIG, narrow_paving.AREA, street_surface.AREA, street_surface.SEEN_PATH,
+            street_surface.READ_PATH, street_surface.UPKEEP,
         ))
         digest = hashlib.sha256(
             code + "|".join(str(_input_digest(p)) for p in (roads, fabric, curbs)).encode("utf-8")
@@ -22249,7 +22250,7 @@ def build_fire_roads(
     # 2026-11-10-narrow-street-fire-yellow; fire_roads.yaml narrow_row), or
     # whose recorded pavement is too narrow whatever the strip (FOLLOWUPS 515).
     wide = narrow_paving.wider(curbs)
-    # And the streets the city's own record calls gravel or impassable
+    # And the streets the city's own records call gravel or impassable
     # (FOLLOWUPS 540).
     rough = street_surface.Beside.of(edges)
     by_ft: dict[Any, Any] = dict(fire_roads.build_all(
