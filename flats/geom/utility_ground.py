@@ -22,7 +22,7 @@ import shapely
 import yaml
 
 from flats.geom import sewer
-from flats.geom.utility_maps import APPROVAL, KINDS, NOTE, Layer, load_maps, parse
+from flats.geom.utility_maps import APPROVAL, KINDS, NOTE, Layer, load_maps, parse, query_ft
 from flats.geom.utility_maps import missing as _missing
 
 CONFIG = Path(__file__).resolve().parents[1] / "config" / "utility_ground.yaml"
@@ -36,9 +36,87 @@ PAVING = ("court", "lane", "drive")
 _PAVED = {"court": "parking court", "lane": "drive", "drive": "drive"}
 
 
+#: The row's second record (FOLLOWUPS 533): the pipe maps, of
+#: :data:`PIPE_MAPS`, that measured nothing by the lot -- none serves its place,
+#: or the lot lies past the edge of the one that does. Written only where one
+#: is missing; a row without it raises nothing.
+UNMAPPED_KEY = "pipe_maps_missing"
+PIPE_MAPS = ("water", "storm", "sewer")
+PIPELINE = CONFIG.parent / "pipeline.yaml"
+
+
 @lru_cache(maxsize=1)
 def load_layers(path: Path = CONFIG) -> tuple[Layer, ...]:
     return parse(yaml.safe_load(path.read_text(encoding="utf-8")), sewer.load_spec().mains)
+
+
+@dataclass(frozen=True)
+class PipeMaps:
+    """``pipe_maps`` in the config: which layers map each kind of pipe, which
+    places each layer serves, and how near a lot its place's map must come."""
+
+    #: Kind of pipe -> its layers.
+    layers: Mapping[str, tuple[str, ...]]
+    #: Layer -> the place paths it serves (pipeline.yaml ``serves:``).
+    serves: Mapping[str, tuple[str, ...]]
+    near_ft: float
+    #: The kinds every built street has, so none near a lot means the map ends
+    #: short of it. Of the rest, none near only says no such pipe is there.
+    edge: frozenset[str] = frozenset({"water"})
+
+    def missing(self, layer_id: str | None, near: Mapping[str, bool]) -> tuple[str, ...]:
+        """The kinds of pipe no layer maps by a lot of place ``layer_id``:
+        none serves the place, or, for the kinds in ``edge``, none that does
+        came within ``near_ft`` (``near``: layer -> whether it did)."""
+        return tuple(
+            kind for kind, keys in self.layers.items()
+            if not any(
+                _under(layer_id, self.serves.get(k, ())) and (kind not in self.edge or near.get(k, False)) for k in keys
+            )
+        )
+
+
+def _under(layer_id: str | None, places: Iterable[str]) -> bool:
+    return bool(layer_id) and any(layer_id == p or layer_id.startswith(p.rstrip("/") + "/") for p in places)
+
+
+def parse_pipe_maps(doc: Mapping[str, Any], pipeline: Mapping[str, Any], layers: tuple[Layer, ...]) -> PipeMaps:
+    raw = doc.get("pipe_maps") or {}
+    known = {layer.key for layer in layers}
+    got = {k: tuple(str(x) for x in (raw.get(k) or ())) for k in PIPE_MAPS}
+    if lacking := sorted(k for k, v in got.items() if not v):
+        raise ValueError(f"utility_ground.yaml pipe_maps: no layer named for {lacking}")
+    if stray := sorted({x for v in got.values() for x in v} - known):
+        raise ValueError(f"utility_ground.yaml pipe_maps: layers not under layers: {stray}")
+    near = float(raw.get("near_ft") or 0)
+    if near <= 0:
+        raise ValueError("utility_ground.yaml pipe_maps: near_ft must be a positive distance")
+    datasets = pipeline.get("datasets") or {}
+    serves = {
+        k: tuple(str(p) for p in ((datasets.get(k) or {}).get("serves") or ())) for v in got.values() for k in v
+    }
+    edge = frozenset(str(x) for x in (raw.get("edge") or ()))
+    if stray := sorted(edge - set(PIPE_MAPS)):
+        raise ValueError(f"utility_ground.yaml pipe_maps: edge names no such map: {stray}")
+    return PipeMaps(got, serves, near, edge)
+
+
+@lru_cache(maxsize=1)
+def load_pipe_maps(path: Path = CONFIG, pipeline: Path = PIPELINE) -> PipeMaps:
+    return parse_pipe_maps(
+        yaml.safe_load(path.read_text(encoding="utf-8")),
+        yaml.safe_load(pipeline.read_text(encoding="utf-8")),
+        load_layers(path),
+    )
+
+
+def unmapped_of(row: Mapping[str, Any]) -> tuple[str, ...]:
+    """The pipe maps that measured nothing by the lot (:data:`UNMAPPED_KEY`);
+    empty on a row without the fact."""
+    raw = row.get(UNMAPPED_KEY)
+    if not isinstance(raw, str) or not raw:
+        return ()
+    return tuple(k for k in PIPE_MAPS if k in raw.split(","))
 
 
 def missing(sources: Path | None) -> tuple[str, ...]:
@@ -76,7 +154,7 @@ class Part:
         """Where it runs by ``body``, a drawn building."""
         ft = self.geom.distance(body)
         if ft >= 0.1:
-            return f"{self.what} is {ft:.1f} ft from the drawn building, which keeps {self.off_ft:g} ft off it"
+            return f"{self.what} is {ft:.1f} ft from the drawn building, which keeps {round(self.off_ft, 2):g} ft off it"
         return f"{self.what} is under the drawn building" if self.kind in ("main", "easement") else (
             f"{self.what} is on or over the drawn building"
         )
@@ -122,7 +200,7 @@ class Reading:
         (:data:`~flats.geom.utility_maps.NOTE`), in words."""
         paved = _paved(plan)
         return tuple(dict.fromkeys(
-            f"{p.what} is over or within {p.off_ft:g} ft of the drawn {_PAVED[n]}"
+            f"{p.what} is over or within {round(p.off_ft, 2):g} ft of the drawn {_PAVED[n]}"
             for p in self.parts if p.paving == NOTE
             for n, g in paved if p.building_off.intersection(g).area > TOUCH_SQFT
         ))
@@ -143,41 +221,73 @@ def _shape(plan: Mapping[str, Any] | None, name: str) -> Any:
     return got if got.is_valid else got.buffer(0)
 
 
-def with_utility(rows: Iterable[dict[str, Any]], sources: Path | None, log: Any = None) -> dict[str, int]:
+def with_utility(
+    rows: Iterable[dict[str, Any]], sources: Path | None, log: Any = None, layer_id_of: Any = None
+) -> dict[str, int]:
     """Write :data:`ROW_KEY` onto every row a part's ground reaches, in place;
-    how many lots each kind reaches. Nothing without a snapshot (the bridge
-    refuses one missing a layer)."""
+    how many lots each kind reaches. With ``layer_id_of`` (row -> place path),
+    :data:`UNMAPPED_KEY` too where a pipe map measured nothing by the lot,
+    counted under ``unmapped``. Nothing without a snapshot (the bridge refuses
+    one missing a layer)."""
     counts = dict.fromkeys(KINDS, 0)
     if sources is None:
         return counts
+    if layer_id_of is not None:
+        counts["unmapped"] = 0
     from flats.ingest import load_rows
 
     layers = load_layers()
     maps = load_maps(sources, layers)
     shaped = [r for r in rows if r.get("lot_wkb")]
-    if not maps or not shaped:
+    if not shaped:
         return counts
+    pipes = load_pipe_maps() if layer_id_of is not None else None
     found = load_rows.each_run(
         shaped,
-        lambda run: _near([shapely.from_wkb(bytes(r["lot_wkb"])) for r in run], layers, maps),
+        lambda run: _near(
+            [shapely.from_wkb(bytes(r["lot_wkb"])) for r in run], layers, maps, pipes,
+            [layer_id_of(r) for r in run] if pipes is not None else None,
+        ),
         label="pipes and power lines",
         log=log,
     )
-    for row, parts in zip(shaped, found, strict=True):
+    for row, (parts, unmapped) in zip(shaped, found, strict=True):
         if parts:
             row[ROW_KEY] = json.dumps(parts, separators=(",", ":"))
             for kind in {p["kind"] for p in parts}:
                 counts[kind] += 1
+        if unmapped:
+            row[UNMAPPED_KEY] = ",".join(unmapped)
+            counts["unmapped"] += 1
     return counts
 
 
-def _near(lots: list[Any], layers: tuple[Layer, ...], maps: Mapping[str, Any]) -> list[list[dict[str, Any]]]:
+def _near(
+    lots: list[Any], layers: tuple[Layer, ...], maps: Mapping[str, Any],
+    pipes: PipeMaps | None = None, layer_ids: list[str | None] | None = None,
+) -> list[tuple[list[dict[str, Any]], tuple[str, ...]]]:
+    parts = _parts(lots, layers, maps)
+    if pipes is None or layer_ids is None:
+        return [(p, ()) for p in parts]
+    near: list[dict[str, bool]] = [{} for _ in lots]
+    for key in {k for keys in pipes.layers.values() for k in keys}:
+        held = maps.get(key)
+        if held is None:
+            continue
+        at, _ = held.tree.query(lots, predicate="dwithin", distance=pipes.near_ft)
+        for i in set(at.tolist()):
+            near[i][key] = True
+    return [(p, pipes.missing(layer_ids[i], near[i])) for i, p in enumerate(parts)]
+
+
+def _parts(lots: list[Any], layers: tuple[Layer, ...], maps: Mapping[str, Any]) -> list[list[dict[str, Any]]]:
     out: list[list[dict[str, Any]]] = [[] for _ in lots]
     for layer in layers:
         held = maps.get(layer.key)
         if held is None:
             continue
-        at, which = held.tree.query(lots, predicate="dwithin", distance=layer.reach_ft)
+        # Out to the biggest pipe read, not only the config's figure.
+        at, which = held.tree.query(lots, predicate="dwithin", distance=query_ft(layer, held))
         for i, j in sorted(zip(at.tolist(), which.tolist())):
             geom = held.tree.geometries[j]
             reach = max(held.off_ft[j], layer.paving_off_ft or 0.0)
@@ -205,4 +315,7 @@ def reading_of(row: Mapping[str, Any]) -> Reading | None:
     ))
 
 
-__all__ = ["PAVING", "ROW_KEY", "Part", "Reading", "load_layers", "missing", "reading_of", "with_utility"]
+__all__ = [
+    "PAVING", "PIPE_MAPS", "ROW_KEY", "UNMAPPED_KEY", "Part", "PipeMaps", "Reading", "load_layers", "load_pipe_maps",
+    "missing", "parse_pipe_maps", "reading_of", "unmapped_of", "with_utility",
+]

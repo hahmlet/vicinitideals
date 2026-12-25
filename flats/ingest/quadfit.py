@@ -2324,6 +2324,11 @@ class QuadfitLot:
     #: they keep a building off (:mod:`flats.geom.utility_ground`, FOLLOWUPS
     #: 514); None where there is none, or nothing read them.
     utility: utility_ground.Reading | None = None
+    #: The pipe maps (water, storm, sewer) that measured nothing by the lot:
+    #: none serves its place, or it lies past the map's edge
+    #: (:data:`flats.geom.utility_ground.UNMAPPED_KEY`, FOLLOWUPS 533). A
+    #: GREEN with any says so in a note; the colour does not move.
+    pipe_maps_missing: tuple[str, ...] = ()
     #: How that ground is closed to the plan (:mod:`flats.ingest.clear_of_utility`,
     #: which sets it on the second screen of a lot whose plan stands on it);
     #: "": not at all, the plan is read against it at the end.
@@ -4046,6 +4051,7 @@ def lot_from_row(
         pdx_overlays=pdx.decode(row.get(pdx.ROW_KEY)),
         sewer=sewer.reading_of(row),
         utility=utility_ground.reading_of(row),
+        pipe_maps_missing=utility_ground.unmapped_of(row),
         stub_ends=() if _is_true(row.get("fronts_cul_de_sac")) else tuple(decode_rays(row.get(STUB_ENDS_KEY)) or ()),
         foundation_classes=foundation_cap.classes_of(row),
         clear_vision=_clear_vision(row, layers),
@@ -22691,10 +22697,11 @@ def run(
         f"{sewered[sewer.STREET_MAIN]:,} with another provider's main in the street (yellow), "
         f"{sewered[sewer.UNMEASURED]:,} unmeasured (flag), {sewered[sewer.SERVED]:,} served"
     )
-    piped = utility_ground.with_utility(rows, sources, log)
+    piped = utility_ground.with_utility(rows, sources, log, _layer_id)
     log(
         f"bridge: ground a building must keep off: {piped['main']:,} lots by a public pipe, {piped['easement']:,} "
-        f"by a sewer easement, {piped['power']:,} by a transmission line, {piped['tower']:,} by a tower"
+        f"by a sewer easement, {piped['power']:,} by a transmission line, {piped['tower']:,} by a tower; "
+        f"{piped.get('unmapped', 0):,} with a water, storm or sewer map missing by them"
     )
     classed_ground = foundation_cap.with_classes(rows, foundation_classes)
     log(f"bridge: six-step cap: ground classes read on {classed_ground:,} of {len(rows):,} lots"

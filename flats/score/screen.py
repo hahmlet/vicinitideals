@@ -545,6 +545,10 @@ GROUND_CLOSE_NOTED = "GROUND_CLOSE_NOTED"
 #: high-voltage line that is not Bonneville Power's (Steph 2026-12-24;
 #: :mod:`flats.ingest.clear_of_utility`).
 POWER_OVER_PAVING_NOTED = "POWER_OVER_PAVING_NOTED"
+#: A note, not a hold: no water, storm or sewer pipe map measured a GREEN's
+#: building -- none is held for its place, or the lot is past its edge
+#: (FOLLOWUPS 533; :func:`flats.ingest.clear_of_utility.unmapped`).
+PIPE_MAP_NOT_HELD = "PIPE_MAP_NOT_HELD"
 #: The fit holds the parking court only as an L -- the court behind the
 #: building narrower than the building and its lane, against the lane's
 #: outer edge (:attr:`flats.fit.rectangle.Fit.court_across_ft`, FOLLOWUPS
@@ -8011,6 +8015,7 @@ __all__ = [
     "STREET_CLIMB_NOTED",
     "GROUND_CLOSE_NOTED",
     "POWER_OVER_PAVING_NOTED",
+    "PIPE_MAP_NOT_HELD",
     "CLOSER_LOOK_L_COURT_UNDRAWN",
     "CLOSER_LOOK_DRIVEWAY_SIDEWALK",
     "CLOSER_LOOK_DRIVEWAY_LOT_LINE",
