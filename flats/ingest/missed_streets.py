@@ -26,10 +26,19 @@ file whose lines for a lot are not the ones it was read from, the reading is
 not used and the lot is held as a marked one.
 
 ``kind`` says what lies there: ``street``, a built public street seen square
-out from the line, or ``unbuilt``, public ground with none seen on it. An
-unbuilt strip counts as a second street, and a lot it takes out of GREEN is
-YELLOW with a flag that says so (:func:`flagged`; Steph 2026-12-24,
-:data:`UNBUILT_RULING`). :data:`SWITCH` holds that answer.
+out from the line or drawn into the ground beside it, or ``unbuilt``, public
+ground with none seen on it. An unbuilt strip counts as a second street, and a
+lot it takes out of GREEN is YELLOW with a flag that says so (:func:`flagged`;
+Steph 2026-12-24, :data:`UNBUILT_RULING`). :data:`SWITCH` holds that answer.
+
+Not all public ground is an unbuilt street (FOLLOWUPS 534). ``jog`` is a step
+in the line of the very street the lot fronts: street line, and no second
+street. ``alley`` is a strip of an alley's or a walkway's width that lines up
+with no street: an alley line, with the yard an alley line owes. Ground that is
+a railroad's, a freeway's or a trail's, or a piece of somebody's parcel the lot
+file dropped, is no kind at all: the line stays the ordinary lot line s4 made
+it. Where the records settle none of these it is ``unbuilt``. A lot any kind
+takes out of GREEN says so in its reasons.
 
     python -m flats.ingest.missed_streets --s4 s4_lots.parquet --found found.csv \\
         --new subset.parquet
@@ -51,6 +60,8 @@ SWITCH = CONFIG / "missed_streets.yaml"
 
 STREET = "street"
 UNBUILT = "unbuilt"
+JOG = "jog"
+ALLEY = "alley"
 #: :data:`SWITCH`'s answers for ``unbuilt`` ground: read both ways as a street
 #: is (Steph's rule), or no street at all (its lots are then screened on s4's lines alone).
 BOTH = "yellow"
@@ -65,7 +76,12 @@ KIND = "street_missed_kind"
 DOUBTS = {
     STREET: "the lot also lies along a public street its map lines do not show",
     UNBUILT: "an unbuilt public street strip runs along another of the lot's lines and counts as a street",
+    ALLEY: "a strip as narrow as an alley or a walkway runs along another of the lot's lines, which its map lines do "
+    "not show",
+    JOG: "the lot's own street runs along one more of its lines than its map lines show",
 }
+#: Which kind a lot with several is filed under, first come first.
+ORDER = (STREET, UNBUILT, ALLEY, JOG)
 RULING = "rulings.yaml 2026-12-24-missed-street-both-ways-coordinator-call"
 
 
@@ -73,24 +89,33 @@ RULING = "rulings.yaml 2026-12-24-missed-street-both-ways-coordinator-call"
 FLAG = "ACCESS-STREET-UNBUILT"
 REASON = "STREET_UNBUILT_STRIP"
 UNBUILT_RULING = "rulings.yaml 2026-12-24-unbuilt-street-strip-is-a-street"
+#: ... and one that any other kind took out of it.
+MISSED_FLAG = "ACCESS-STREET-MISSED"
+MISSED_REASON = "STREET_MISSED_COUNTED"
+KINDS_RULING = "rulings.yaml 2026-12-25-what-is-no-unbuilt-street-coordinator-call"
 
 
-def flagged(s: Any) -> Any:
-    """``s``, the YELLOW answer of a lot GREEN but for an unbuilt strip counted
-    as a second street, saying so. Any other colour is left as it is."""
+def flagged(s: Any, kind: str = UNBUILT) -> Any:
+    """``s``, the YELLOW answer of a lot GREEN but for ground of ``kind`` beside
+    it, saying so. Any other colour is left as it is."""
     from flats.score import flags as flag_plan
 
     if s.signed.colour is not flag_plan.Colour.yellow:
         return s
-    flag = flag_plan.Flag(
-        FLAG, flag_plan.LOT, REASON,
-        source="public street land with no street built on it runs along another side of the lot, and counts as a "
-        f"second street -- {UNBUILT_RULING}",
-    )
+    if kind == UNBUILT:
+        code, reason, source = FLAG, REASON, (
+            "public street land with no street built on it runs along another side of the lot, and counts as a "
+            f"second street -- {UNBUILT_RULING}"
+        )
+    else:
+        code, reason, source = MISSED_FLAG, MISSED_REASON, (
+            f"{DOUBTS[kind]}; GREEN on the map's lines alone -- {RULING if kind == STREET else KINDS_RULING}"
+        )
+    flag = flag_plan.Flag(code, flag_plan.LOT, reason, source=source)
 
     def add(x: Any) -> Any:
         return dataclasses.replace(
-            x, flags=(*x.flags, flag), reasons=x.reasons if REASON in x.reasons else (*x.reasons, REASON)
+            x, flags=(*x.flags, flag), reasons=x.reasons if reason in x.reasons else (*x.reasons, reason)
         )
 
     return dataclasses.replace(s, screening=add(s.screening), signed=add(s.signed))

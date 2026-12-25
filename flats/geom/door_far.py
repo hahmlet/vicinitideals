@@ -30,6 +30,12 @@ where all of these hold (:func:`faces`; rulings.yaml
   drawn parking court nor the drawn lane on it.
 
 Anything else keeps the nearer reading and its hold.
+
+At every distance the ground between is asked about too (FOLLOWUPS 531): a
+foot of wall that sees the street only over the drawn parking court is no foot
+of wall facing it (``past`` of :func:`ahead_ft`), and a row of townhouse lots,
+which is held to no distance, faces a street past the 20 ft only across open
+yard (:func:`open_ahead`).
 """
 
 from __future__ import annotations
@@ -55,6 +61,10 @@ ANGLE_FIELD = "entrance_angle_max_deg"
 #: this near the outline, or this thin a touch of the court, is no gap.
 _EDGE_TOL_FT = 0.5
 _AREA_TOL_SQFT = 1.0
+#: A gently curved frontage is read as one straight line, and the outline bows
+#: in from it: 1.3 ft on 22E28CA00702's 81 ft, 20 sq ft that are nobody's yard
+#: but the street line's own error.
+_BOW_FT = 2.0
 
 Pt = tuple[float, float]
 
@@ -138,23 +148,65 @@ def stretch_ahead(
     return seen
 
 
-def _across_ft(a: Pt, b: Pt, seen: Sequence[Any]) -> float:
+def _across_ft(a: Pt, b: Pt, seen: Sequence[Any], past: Any = None) -> float:
     """How many feet of the wall from ``a`` to ``b`` the street stretches
     ``seen`` lie in front of, each foot of the wall counted once. A street
     running off at an angle is longer than the wall it stands before: 23 ft of
-    39th Avenue at 45 degrees is ahead of 16 ft of the wall (1S204BA00103)."""
+    39th Avenue at 45 degrees is ahead of 16 ft of the wall (1S204BA00103).
+    Where the ground ``past`` (the parking court) is given, a foot of wall that
+    sees the stretch only over it is not counted (FOLLOWUPS 531)."""
     length = math.hypot(b[0] - a[0], b[1] - a[1])
     ux, uy = (b[0] - a[0]) / length, (b[1] - a[1]) / length
     spans = []
     for part in (g for s in seen for g in getattr(s, "geoms", (s,))):
         if hasattr(part, "coords"):
             at = [(x - a[0]) * ux + (y - a[1]) * uy for x, y in part.coords]
-            spans.append((min(at), max(at)))
+            shut = () if past is None else _shut_spans(a, (ux, uy), at, part, past)
+            spans.extend(_less((min(at), max(at)), shut))
     total, end = 0.0, -math.inf
     for lo, hi in sorted(spans):
         total += max(0.0, hi - max(lo, end))
         end = max(end, hi)
     return total
+
+
+def _shut_spans(a: Pt, u: Pt, at: Sequence[float], part: Any, past: Any) -> list[tuple[float, float]]:
+    """The spans of the wall through ``a`` along ``u`` that have ``past``
+    between them and the street stretch ``part``, whose points stand ``at``
+    feet along it."""
+    from shapely import make_valid
+    from shapely.geometry import Polygon
+
+    foot = [(a[0] + u[0] * t, a[1] + u[1] * t) for t in at]
+    if len(foot) < 2 or max(at) - min(at) <= 1e-6:
+        return []
+    cut = make_valid(Polygon([*part.coords, *reversed(foot)])).intersection(past)
+    out = []
+    for g in getattr(cut, "geoms", (cut,)):
+        if g.area > 0.0:
+            t = [(x - a[0]) * u[0] + (y - a[1]) * u[1] for x, y in g.exterior.coords]
+            out.append((min(t), max(t)))
+    return out
+
+
+def _less(span: tuple[float, float], shut: Sequence[tuple[float, float]]) -> list[tuple[float, float]]:
+    """``span`` with the ``shut`` spans taken out of it."""
+    left, at = [], span[0]
+    for lo, hi in sorted(shut):
+        if lo > at:
+            left.append((at, min(lo, span[1])))
+        at = max(at, hi)
+    if at < span[1]:
+        left.append((at, span[1]))
+    return left
+
+
+def ground(ring: Any) -> Any | None:
+    """The drawn ``ring`` (the parking court) as ground a door may not look
+    over, drawn in by :data:`_EDGE_TOL_FT` so that a touch of it, or the wall
+    it is drawn against, is nothing between; None where none is drawn."""
+    shape = _ring(ring)
+    return None if shape is None else shape.buffer(-_EDGE_TOL_FT)
 
 
 def joined(
@@ -191,11 +243,13 @@ def ahead_ft(
     lines: Sequence[tuple[float, float, float, float]],
     turn_deg: float,
     band_ft: float,
+    past: Any = None,
 ) -> float:
     """How many feet of the ``wall`` have one of the street ``lines``, each
     within ``turn_deg`` of it, straight out in front (:func:`stretch_ahead`,
     :func:`_across_ft`). Pieces of one street add up. The band opens :data:`_EDGE_TOL_FT` behind the wall,
-    so a wall drawn on its street line still faces it."""
+    so a wall drawn on its street line still faces it. A foot of wall that sees
+    the street only over the ground ``past`` (:func:`ground`) is not counted."""
     (ax, ay), (bx, by) = wall[0][:2], wall[1][:2]
     back = math.hypot(centre[0] - (ax + bx) / 2.0, centre[1] - (ay + by) / 2.0)
     if back <= 0.0:
@@ -205,7 +259,7 @@ def ahead_ft(
     uy = (centre[1] - (ay + by) / 2.0) / back * _EDGE_TOL_FT
     set_in = ((ax + ux, ay + uy), (bx + ux, by + uy))
     seen = (stretch_ahead(set_in, centre, ((x1, y1), (x2, y2)), turn_deg, 0.0, band_ft) for x1, y1, x2, y2 in lines)
-    return _across_ft(*set_in, [s for s in seen if s is not None])
+    return _across_ft(*set_in, [s for s in seen if s is not None], past)
 
 
 def _ring(points: Any) -> Any | None:
@@ -215,19 +269,55 @@ def _ring(points: Any) -> Any | None:
     return make_valid(Polygon(points)) if points and len(points) >= 4 else None
 
 
-def _open_yard(wall: tuple[Pt, Pt], seen: Any, lot: Any, drawn: Sequence[Any]) -> bool:
+def _open_yard(wall: tuple[Pt, Pt], seen: Any, lot: Any, drawn: Sequence[Any], bow_ft: float = 0.0) -> bool:
     """Whether the ground between ``wall`` and the street stretch ``seen`` is
     all the lot's own and carries none of the ``drawn`` rings: the hull of
-    the stretch and the part of the wall it lies straight in front of."""
+    the stretch and the part of the wall it lies straight in front of. Ground
+    within ``bow_ft`` of the stretch itself is the street line's
+    (:data:`_BOW_FT`)."""
     from shapely.geometry import LineString, MultiPoint, Point
 
     line = LineString(wall)
     pts = [p for g in getattr(seen, "geoms", (seen,)) if hasattr(g, "coords") for p in g.coords]
     foot = [line.interpolate(line.project(Point(p))) for p in pts]
     yard = MultiPoint([*pts, *((p.x, p.y) for p in foot)]).convex_hull
-    if yard.difference(lot.buffer(_EDGE_TOL_FT)).area > _AREA_TOL_SQFT:
+    past = yard.difference(lot.buffer(_EDGE_TOL_FT))
+    if (past.difference(seen.buffer(bow_ft)) if bow_ft else past).area > _AREA_TOL_SQFT:
         return False
     return all(ring is None or yard.intersection(ring).area <= _AREA_TOL_SQFT for ring in drawn)
+
+
+def open_ahead(
+    drawing: Mapping[str, Any],
+    walls: Sequence[tuple[Pt, Pt]],
+    lines: Sequence[tuple[float, float, float, float]],
+    runs: Sequence[Sequence[Pt]],
+    lot: Any,
+    turn_deg: float,
+    min_ft: float,
+    band_ft: float,
+) -> bool:
+    """Whether one of the door ``walls`` of a row of townhouse lots has the
+    street ``lines`` (each within ``turn_deg`` of it), or one bent frontage of
+    ``runs``, straight out in front of ``min_ft`` of it at whatever distance,
+    all the ground between open yard of the row's own (:func:`_open_yard`):
+    every home of the row has its door on that wall, so what stands before any
+    of them counts (FOLLOWUPS 531)."""
+    building = _ring(drawing.get("building"))
+    if building is None or lot is None:
+        return False
+    centre = (building.centroid.x, building.centroid.y)
+    drawn = [_ring(drawing.get("court")), _ring(drawing.get("lane"))]
+    for wall in walls:
+        a, b = (float(wall[0][0]), float(wall[0][1])), (float(wall[1][0]), float(wall[1][1]))
+        ways = [((x1, y1), (x2, y2)) for x1, y1, x2, y2 in lines]
+        ahead = [stretch_ahead((a, b), centre, way, turn_deg, 0.0, band_ft) for way in ways]
+        near = [s for s in ahead if s is not None]
+        bends = [stretch_ahead((a, b), centre, run, turn_deg, min_ft, band_ft) for run in runs]
+        for seen in (near, *([s] for s in bends if s is not None)):
+            if _across_ft(a, b, seen) >= min_ft and all(_open_yard((a, b), s, lot, drawn, _BOW_FT) for s in seen):
+                return True
+    return False
 
 
 def faces(
@@ -263,4 +353,4 @@ def faces(
     return False
 
 
-__all__ = ["CONFIG", "Section", "ahead_ft", "faces", "joined", "reached", "sections", "stretch_ahead"]
+__all__ = ["CONFIG", "Section", "ahead_ft", "faces", "ground", "joined", "open_ahead", "reached", "sections", "stretch_ahead"]
