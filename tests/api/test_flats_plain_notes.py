@@ -127,7 +127,7 @@ CASES = [
      "foundation shows 14.7 in on the uphill side (the right end wall) on A dry, over the 12 in limit (GMC 17.12.060(5), or/clackamas/gladstone/17.12/17.12.060.txt#L94,L98,L102); set 2.7 in into the slope it meets it, leaving a bank under 4 ft (regraded, a note); a cut under 4 ft read as the regrading of our ruling of 4 Oct 2026"),
     # HISTORIC-DEMOLITION-DELAY: a survey id with a date in it is not a ruling key
     ("Fairview may delay a demolition up to 4 months -- flats/provenance/docs/or/multnomah/fairview/18.20/18.20.250.txt#L6-L10: Fairview's board may only approve or postpone a historic property's demolition, for 120 days at most -- Cooper, Gary & Shauna, House at 343 2nd St (shpo-2026-11-06 shpo-54019) (Steph 2026-12-07, 2026-12-07-fairview-demolition-delay-green-flag: unprotected, GREEN with this flag)",
-     "Fairview may delay a demolition up to 4 months -- flats/provenance/docs/or/multnomah/fairview/18.20/18.20.250.txt#L6-L10: Fairview's board may only approve or postpone a historic property's demolition, for 120 days at most -- Cooper, Gary & Shauna, House at 343 2nd St (shpo-2026-11-06 shpo-54019) (unprotected, GREEN with this flag)"),
+     "Fairview may delay a demolition up to 4 months -- or/multnomah/fairview/18.20/18.20.250.txt#L6-L10: Fairview's board may only approve or postpone a historic property's demolition, for 120 days at most -- Cooper, Gary & Shauna, House at 343 2nd St (shpo-2026-11-06 shpo-54019) (unprotected, GREEN with this flag)"),
     # PARKING-STRIP-TIGHT: a bracket of nothing but references goes whole
     ("the drawn paving's least distance to a lot line that is not a street: court 4.9 ft; the planted strip is 5 ft: short by 0.1 ft, inside the fit's 0.5 ft tolerance (coordinator call, rulings.yaml 2026-12-17-tight-fit-covers-planted-strip, on Steph's 2026-09-25-tight-fit-green and 2026-12-14-steps-inch-not-a-failure; 2026-12-05-planted-strip-designed-in-unincorporated, 2026-12-05-planted-strip-designed-in-hillsboro, 2026-12-05-planted-strip-designed-in-tualatin, 2026-12-05-planted-strip-designed-in-gladstone)",
      "the drawn paving's least distance to a lot line that is not a street: court 4.9 ft; the planted strip is 5 ft: short by 0.1 ft, inside the fit's 0.5 ft tolerance"),
@@ -228,7 +228,8 @@ def _cites(text: str) -> Counter:
 def test_code_citations_survive() -> None:
     for before in _texts():
         after = plain(before)
-        lost = _cites(before) - _cites(after)
+        # A full library path is shown in its short form ("or/...").
+        lost = {c.removeprefix("flats/provenance/docs/") for c in _cites(before)} - _cites(after)
         assert not lost, (before, after, lost)
 
 
@@ -253,3 +254,14 @@ def test_the_view_helpers_keep_the_full_text_for_the_api() -> None:
     (flag,) = _flag_rows({"flags": [{"code": "GROUND-CLOSE"}]})
     assert flag["what"] == reg["GROUND-CLOSE"].description
     assert ui_flats._said_reason("steep_ground") == _REASON_WORDS.get("steep_ground", "steep ground")
+
+
+def test_a_hold_that_opens_with_its_follow_up_number():
+    text = "534 calls the narrow strip beside it an alley, but the plan drives in from the street"
+    assert plain(text) == "our street check calls the narrow strip beside it an alley, but the plan drives in from the street"
+    assert plain("534 sq ft of paving") == "534 sq ft of paving"
+
+
+def test_a_code_library_path_keeps_its_file_and_lines():
+    text = "flats/provenance/docs/or/oar.660-023-0200.txt#L23: the state's inventory surveyed this"
+    assert plain(text) == "or/oar.660-023-0200.txt#L23: the state's inventory surveyed this"

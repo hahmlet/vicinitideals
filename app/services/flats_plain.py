@@ -68,6 +68,10 @@ def ruling_label(key: str | None) -> str:
 
 _FOLLOWUP_NUM = r"\d+[A-Za-z]?(?:\([a-z0-9]+\))?"
 _SUBS: tuple[tuple[re.Pattern[str], Callable[[re.Match[str]], str]], ...] = (
+    # A code library file by its full path: the short form the page uses elsewhere.
+    (re.compile(r"(?<![\w/.-])flats/provenance/docs/"), lambda m: ""),
+    # A hold that opens with its follow-up number: "534 calls the narrow strip ...".
+    (re.compile(r"^\d{3}(?= calls the )"), lambda m: "our street check"),
     # "Steph's 2026-10-14 ruling" -> a ruling of that day.
     (re.compile(rf"\bSteph's\s+{_DATE}\s+ruling\b"), _dated),
     # "Steph 2026-10-04 slope ruling", "Steph's silent-code ruling" -> "our slope ruling".
@@ -156,7 +160,7 @@ def _named(m: re.Match[str]) -> str:
 
 _TELL = re.compile(
     r"FOLLOWUPS|HUMAN_TODO|rulings?\b|\.yaml|[Cc]oordinator|\bfg\d|\bitem \d|\bSteph\b"
-    r"|\b(?:flats|app|scripts|docs)/|\.json|\.geojson|\.py\b|" + _KEY
+    r"|^\d{3} calls the |\b(?:flats|app|scripts|docs)/|\.json|\.geojson|\.py\b|" + _KEY
 )
 
 
