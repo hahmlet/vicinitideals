@@ -529,8 +529,9 @@ def stair_room_of(
         # The fit's miss is shared by a landing on any paving -- court, lane
         # or drive -- as the strip's is (coordinator 2026-12-18, rel21b read
         # finding 1: 1S112BC01600, fit 0.5 ft short, steps 0.4 ft on the lane).
-        # A wall past the lot line is dug into the neighbour's: no half foot.
-        if h.get("wall") and h["hits"] == LOT_LINE:
+        # A wall past the lot line is dug into the neighbour's, and one on a
+        # public pipe down to the pipe: no half foot.
+        if h.get("wall") and (h["hits"] == LOT_LINE or h.get("pipe")):
             return 2 * STAIR_TIGHT_FT
         return (fit_miss_ft + paved_miss_ft) if h["hits"] in PAVED else 0.0
 
@@ -1268,7 +1269,9 @@ def _hit_words(hits: Sequence[Mapping[str, Any]]) -> str:
                  LOT_LINE: "past the lot line",
                  YARD: "in a required yard, past what the code lets steps project"}[h["hits"]]
         if h.get("wall"):
-            where = "in a yard where the place lets no such wall stand" if h["hits"] == YARD else where
+            if h["hits"] == YARD:
+                where = ("on ground kept clear for a public pipe or tower" if h.get("pipe")
+                         else "in a yard where the place lets no such wall stand")
             said.append(f"{h['door']}, holding {h['held_in']:.0f} in of ground, stands {h['run_ft']:.0f} ft out and lands "
                         f"{h['by_ft']:.1f} ft {where}")
             continue

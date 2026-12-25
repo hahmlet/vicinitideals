@@ -15411,11 +15411,14 @@ def _wall_ground(s: Screened, here: QuadfitLot) -> low_wall.WallGround:
     import shapely
 
     rule = yard_walls.rule_for(s.rules.jurisdiction)
+    # Nor does the ground a public pipe or a tower keeps a building off.
+    pipes = here.utility.no_wall if getattr(here, "utility", None) is not None else None
     env = s.envelope
     if env is None or env.setbacks is None or here.lot_geom is None or here.edges is None:
         ring = env.geom if env is not None and env.geom is not None else shapely.Polygon()
         whole = here.lot_geom if here.lot_geom is not None else shapely.Polygon()
-        return low_wall.WallGround(rule, ring, ring, whole, (rule.place, "quadfit", ring.wkb, whole.wkb))
+        return low_wall.WallGround(
+            rule, ring, ring, whole, (rule.place, "quadfit", ring.wkb, whole.wkb, pipes.wkb if pipes is not None else None), pipes)
     sb = env.setbacks
     strip = lot_line_buffer_ft(s.rules)
     no_sides = dict(side_ft=0.0, side_larger_ft=None, rear_ft=0.0, depth_rear_ft=None, alley_side_ft=None,
@@ -15428,7 +15431,8 @@ def _wall_ground(s: Screened, here: QuadfitLot) -> low_wall.WallGround:
         sb, **no_sides, **{k: max(v, rule.street_first_ft) for k in streets if (v := getattr(sb, k)) is not None})
     other = dataclasses.replace(sb, front_ft=0.0, **dict.fromkeys(streets[1:]))
     grounds = [_stair_ground(s, here, x) for x in (street, other, kept)]
-    return low_wall.WallGround(rule, *grounds, (rule.place, *(g.wkb for g in grounds)))
+    return low_wall.WallGround(
+        rule, *grounds, (rule.place, *(g.wkb for g in grounds), pipes.wkb if pipes is not None else None), pipes)
 
 
 def drive_inputs(s: Screened) -> dict[str, Any]:

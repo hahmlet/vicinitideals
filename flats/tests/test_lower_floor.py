@@ -190,6 +190,29 @@ def test_no_wall_stands_in_the_utility_easement_the_screen_assumes(monkeypatch) 
     assert kept("or/washington/sherwood", None) == 8.0  # its own bar beside the street
 
 
+def test_no_wall_stands_on_or_across_a_public_pipe() -> None:
+    """The building keeps off it (FOLLOWUPS 514, 533) and the wall 5 ft further
+    out is dug as deep: a main in that gap, or under the wall, takes no wall,
+    and no half foot is let pass. Wires overhead are no bar."""
+    from flats.geom.utility_ground import Part, Reading
+
+    def said(kind, at, off, paving=""):
+        main = Part(kind, "a public main", off, None, shapely.LineString([(-50, at), (150, at)]), paving)
+        low, r = _low()
+        ground = Reading((main,)).no_wall
+        return _room(dataclasses.replace(low, ground=dataclasses.replace(low.ground, pipes=ground)), r)
+
+    # The wall is dug from the back, at 25 ft, to 30 ft.
+    for at, off in ((27.5, 1.0), (31.0, 1.4), (35.0, 7.5)):
+        room = said("main", at, off)
+        assert room["hits"] and "tight" not in room, at
+        assert all(h["hits"] == fc.YARD and h["pipe"] for h in room["hits"])
+        assert "a public pipe or tower" in fc._hit_words(room["hits"])
+    assert said("main", 40.0, 7.5)["hits"] == []
+    assert said("power", 27.5, 10.0, "note")["hits"] == []
+    assert said("power", 27.5, 10.0, "approval")["hits"]
+
+
 def test_portland_s_street_wall_rule_stops_where_the_site_falls_from_the_street() -> None:
     """33.110.280: 4 ft from the bottom of the footing, so 36 in held; a
     street yard on ground that slopes down from the street is let off."""

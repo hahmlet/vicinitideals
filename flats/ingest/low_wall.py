@@ -13,7 +13,7 @@ stair_room_of`) and says the rest of it on the lot:
   assumed utility easement), with
   the place's own rule (:mod:`flats.rules.yard_walls`);
 * :func:`landings` -- where the wall lands on the parking, the drive, past the
-  lot line or in a yard its place keeps it out of;
+  lot line, on a public pipe or in a yard its place keeps it out of;
 * :func:`facts_of` -- the dig, the wall, the doors, the cars behind it, the street
   against the drain and the cost, for the lot's flag.
 
@@ -51,6 +51,10 @@ class WallGround:
     kept: Any
     #: The setbacks and grounds themselves (the cache key).
     key: Any
+    #: The ground a public pipe, a sewer easement or a tower keeps a building
+    #: off (:func:`flats.geom.utility_ground.Reading.no_wall`): no wall is dug
+    #: or stands there, nor across it.
+    pipes: Any = None
 
 
 @dataclass(frozen=True)
@@ -102,6 +106,7 @@ def landings(
     held = low.held
     lines = lines_of(fr, held, s)
     worst: dict[tuple[str, str], tuple[float, float]] = {}
+    piped: set[str] = set()
 
     def hit(st: Station, kind: str, by: float) -> None:
         if by > worst.get((st.side, kind), (0.0, 0.0))[0]:
@@ -130,6 +135,10 @@ def landings(
             continue
         if g is None:
             continue
+        over = 0.0 if g.pipes is None else float(line.intersection(g.pipes).length)
+        if over > tol_ft:
+            piped.add(st.side)
+            hit(st, yard, over)
         by = off(g.kept, end, line)
         if g.rule.read:
             for where, ground in ((STREET, g.street), (OTHER, g.other)):
@@ -140,7 +149,8 @@ def landings(
         if by > 0:
             hit(st, yard, by)
     return [{"door": f"{WALL}, {side}", "risers": 0, "run_ft": round(s.lower_out_ft, 2), "hits": kind,
-             "by_ft": max(round(by, 2), tol_ft), "wall": True, "held_in": round(h, 1)}
+             "by_ft": max(round(by, 2), tol_ft), "wall": True, "held_in": round(h, 1),
+             **({"pipe": True} if kind == yard and side in piped else {})}
             for (side, kind), (by, h) in sorted(worst.items())]
 
 
