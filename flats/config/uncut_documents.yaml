@@ -67,6 +67,7 @@ or/clackamas/oregon-city/17.zoning.txt: whole
 or/clackamas/oregon-city/historic-preservation.city-page.txt: whole
 or/clackamas/oregon-city/historic-resources.city-page.txt: whole
 or/clackamas/oregon-city/landmarks-outside-districts.city-page.txt: whole
+or/clackamas/oregon-city/sewer-standards.txt: whole
 or/clackamas/sandy/sdc.17.64.txt: whole
 or/clackamas/sandy/tmp.2020.transit-street.txt: whole
 or/clackamas/sandy/tsp.2023.access-spacing.txt: whole
@@ -87,6 +88,7 @@ or/clackamas/wilsonville/pws.txt: whole
 or/clackamas/wilsonville/tsp.txt: whole
 or/cws.dc-standards.ch1.txt: whole
 or/cws.dc-standards.ch3.txt: whole
+or/cws.dc-standards.ch5.txt: whole
 or/hb.2138.2025.txt: whole
 or/multnomah/_unincorporated/33.100.txt: whole
 or/multnomah/_unincorporated/33.110.txt: whole
@@ -99,6 +101,7 @@ or/multnomah/gresham/6.0500.middle-housing-land-division.txt: whole
 or/multnomah/gresham/a5.000.public-facilities.txt: whole
 or/multnomah/gresham/pws.6.03-6.04.txt: whole
 or/multnomah/gresham/pws.txt: whole
+or/multnomah/portland/17.32.030.txt: whole
 or/multnomah/portland/33.150.txt: whole
 or/multnomah/portland/33.218.txt: whole
 or/multnomah/portland/33.405.txt: whole
