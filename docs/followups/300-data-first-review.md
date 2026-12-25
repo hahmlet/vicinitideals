@@ -16,3 +16,5 @@ Order if both: 2's stage boundaries are what 1 caches, so design them together.
 
 ## Timing (proposed to Steph 12-20, awaiting yes)
 Steph: this is pause-other-development work. Proposal: plan the stage layout on paper now (no pause); freeze new screen features ~1 week before the full check sweep (~2027-01-18) and do option 2 then; the sweep's full scan doubles as the no-change proof (fingerprint must equal the pre-refactor answers, except what the sweep itself is meant to find -- compare the refactor on the old code's skipped-lot answers separately); then build option 1 on the new stages.
+
+- Left from 377 (12-24): the January clean-up measures two of the five safety tests on the paved row.
