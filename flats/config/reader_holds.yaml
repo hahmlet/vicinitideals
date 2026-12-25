@@ -12,3 +12,576 @@ lots:
   # Added for rel31, by the coordinator, 2026-12-24.
   "1S3E05CD  -06900": {item: 501, why: "the new flood edge leaves it dry only by a rise 0.2 ft over the flood level, less than the survey's own error (0.65 ft)"}
   "21E36CB00500": {item: 379, why: "ground that may not be built on was read across its driveway, and nobody has read the new driveway drawn"}
+  # Item 514: pipes, easements and power lines, from rel31's own drawings, 2026-12-24.
+  "11E36DD05300": {item: 514, why: "a public sewer main runs 5.2 ft from the drawn building; 7.5 ft must stay clear"}
+  "1N133BD07800": {item: 514, why: "a public sewer main runs 4.3 ft from the drawn building; 7.5 ft must stay clear"}
+  "1N135AD00500": {item: 514, why: "a public sewer main runs 2.8 ft from the drawn building; 7.5 ft must stay clear"}
+  "1N1E05CC  -06400": {item: 514, why: "the drawn building stands on 2001 sq ft of a city sewer easement (city record 2647, 4101)"}
+  "1N1E07AC  -06000": {item: 514, why: "a PacifiCorp high-voltage line runs 4.6 ft from the drawn building; 10 ft must stay clear; a high-voltage tower or pole stands 9.8 ft from the drawn building; 10 ft must stay clear"}
+  "1N1E07AC  -07600": {item: 514, why: "a PacifiCorp high-voltage line runs 6.5 ft from the drawn building; 10 ft must stay clear"}
+  "1N1E08CB  -09900": {item: 514, why: "a public sewer main runs 6.7 ft from the drawn building; 7.5 ft must stay clear; the drawn building stands on 52 sq ft of a city sewer easement (city record 2357)"}
+  "1N1E08CD  -10801": {item: 514, why: "a public sewer main runs 5.5 ft from the drawn building; 7.5 ft must stay clear"}
+  "1N1E21BA  -01300": {item: 514, why: "a high-voltage tower or pole stands 9.6 ft from the drawn building; 10 ft must stay clear"}
+  "1N1E22AB  -04800": {item: 514, why: "the drawn building stands on 126 sq ft of a city sewer easement (city record 2995)"}
+  "1N1E22AD  -16100": {item: 514, why: "a PacifiCorp high-voltage line runs 7.0 ft from the drawn building; 10 ft must stay clear"}
+  "1N1E23DA  -09900": {item: 514, why: "a PacifiCorp high-voltage line runs 9.2 ft from the drawn building; 10 ft must stay clear"}
+  "1N1E27AB  -02100": {item: 514, why: "a PacifiCorp high-voltage line runs 8.3 ft from the drawn building; 10 ft must stay clear"}
+  "1N1E27AD  -15900": {item: 514, why: "a PacifiCorp high-voltage line runs 9.6 ft from the drawn building; 10 ft must stay clear"}
+  "1N1W01BC  -06100": {item: 514, why: "a PacifiCorp high-voltage line runs 9.5 ft from the drawn building; 10 ft must stay clear"}
+  "1N1W01CD  -13800": {item: 514, why: "a public sewer main runs under 26 ft of the drawn building; the drawn building stands on 260 sq ft of a city sewer easement (city record 2084, 1206)"}
+  "1N1W12AB  -10400": {item: 514, why: "the drawn building stands on 468 sq ft of a city sewer easement (city record 4732)"}
+  "1N2E19AA  -00400": {item: 514, why: "a PacifiCorp high-voltage line runs 4.7 ft from the drawn building; 10 ft must stay clear"}
+  "1N2E20AC  -15500": {item: 514, why: "a PacifiCorp high-voltage line runs 7.9 ft from the drawn building; 10 ft must stay clear"}
+  "1N2E20BA  -12500": {item: 514, why: "a public sewer main runs 5.2 ft from the drawn building; 7.5 ft must stay clear; the drawn building stands on 146 sq ft of a city sewer easement (city record 4315-3); a Portland water main runs under 25 ft of the drawn building"}
+  "1N2E21AD  -14800": {item: 514, why: "a PacifiCorp high-voltage line runs 9.7 ft from the drawn building; 10 ft must stay clear"}
+  "1N2E21CC  -04900": {item: 514, why: "a PacifiCorp high-voltage line runs 8.8 ft from the drawn building; 10 ft must stay clear"}
+  "1N2E22AC  -01200": {item: 514, why: "a PacifiCorp high-voltage line runs 6.1 ft from the drawn building; 10 ft must stay clear"}
+  "1N2E22AD  -02900": {item: 514, why: "a PacifiCorp high-voltage line runs 6.8 ft from the drawn building; 10 ft must stay clear"}
+  "1N2E22BB  -04200": {item: 514, why: "a PacifiCorp high-voltage line runs 2.7 ft from the drawn building; 10 ft must stay clear"}
+  "1N2E22BC  -08100": {item: 514, why: "a PacifiCorp high-voltage line runs 9.2 ft from the drawn building; 10 ft must stay clear"}
+  "1N2E23BC  -01400": {item: 514, why: "a PacifiCorp high-voltage line runs 6.5 ft from the drawn building; 10 ft must stay clear"}
+  "1N2E23CA  -00300": {item: 514, why: "a PacifiCorp high-voltage line runs 8.3 ft from the drawn building; 10 ft must stay clear"}
+  "1N2E23DA  -00800": {item: 514, why: "a PacifiCorp high-voltage line runs 5.3 ft from the drawn building; 10 ft must stay clear; a high-voltage tower or pole stands 8.2 ft from the drawn building; 10 ft must stay clear"}
+  "1N2E25BA  -00200": {item: 514, why: "a public sewer main runs under 41 ft of the drawn building; the drawn building stands on 774 sq ft of a city sewer easement (city record 5672-6)"}
+  "1N2E34AD  -03200": {item: 514, why: "a high-voltage tower or pole stands 7.1 ft from the drawn building; 10 ft must stay clear"}
+  "1N2E35DC  -02300": {item: 514, why: "a PGE high-voltage line runs 5.5 ft from the drawn building; 10 ft must stay clear; a high-voltage tower or pole stands 7.3 ft from the drawn building; 10 ft must stay clear"}
+  "1N2E35DD  -06300": {item: 514, why: "a high-voltage tower or pole stands 6.6 ft from the drawn building; 10 ft must stay clear"}
+  "1N2E35DD  -06400": {item: 514, why: "a PGE high-voltage line runs 9.0 ft from the drawn building; 10 ft must stay clear"}
+  "1N436DD03000": {item: 514, why: "a public sewer main runs under 25 ft of the drawn building"}
+  "1S103BD03700": {item: 514, why: "a public sewer main runs 2.6 ft from the drawn building; 7.5 ft must stay clear"}
+  "1S103DA00900": {item: 514, why: "a public sewer main runs 5.3 ft from the drawn building; 7.5 ft must stay clear"}
+  "1S103DA07200": {item: 514, why: "a public sewer main runs under 80 ft of the drawn building"}
+  "1S104CD09100": {item: 514, why: "a public sewer main runs 3.0 ft from the drawn building; 7.5 ft must stay clear"}
+  "1S110AA03820": {item: 514, why: "a public sewer main runs under 25 ft of the drawn building"}
+  "1S111CB02400": {item: 514, why: "a public sewer main runs under 25 ft of the drawn building"}
+  "1S111DB03300": {item: 514, why: "a public sewer main runs under 17 ft of the drawn building"}
+  "1S113CA02600": {item: 514, why: "a public sewer main runs 7.1 ft from the drawn building; 7.5 ft must stay clear"}
+  "1S113DB01400": {item: 514, why: "a public sewer main runs 2.8 ft from the drawn building; 7.5 ft must stay clear"}
+  "1S113DB04600": {item: 514, why: "a public sewer main runs under 26 ft of the drawn building"}
+  "1S113DD02801": {item: 514, why: "a public sewer main runs 6.8 ft from the drawn building; 7.5 ft must stay clear"}
+  "1S114DA03200": {item: 514, why: "a public sewer main runs 5.4 ft from the drawn building; 7.5 ft must stay clear"}
+  "1S114DD00900": {item: 514, why: "a public sewer main runs 0.3 ft from the drawn building; 7.5 ft must stay clear"}
+  "1S117CB06700": {item: 514, why: "a public sewer main runs 6.5 ft from the drawn building; 7.5 ft must stay clear"}
+  "1S118BC01500": {item: 514, why: "a public sewer main runs under 39 ft of the drawn building"}
+  "1S121BA00101": {item: 514, why: "a public sewer main runs under 25 ft of the drawn building"}
+  "1S121CC04800": {item: 514, why: "a public sewer main runs 6.7 ft from the drawn building; 7.5 ft must stay clear"}
+  "1S123AA04200": {item: 514, why: "a public sewer main runs 3.9 ft from the drawn building; 7.5 ft must stay clear"}
+  "1S124DC02200": {item: 514, why: "a public sewer main runs under 25 ft of the drawn building"}
+  "1S124DC03800": {item: 514, why: "a public sewer main runs under 25 ft of the drawn building"}
+  "1S124DD04300": {item: 514, why: "a public sewer main runs 4.7 ft from the drawn building; 7.5 ft must stay clear"}
+  "1S1E01DA  -07100": {item: 514, why: "a public sewer main runs under 13 ft of the drawn building"}
+  "1S1E07DC  -08000": {item: 514, why: "a Portland storm drain runs under 22 ft of the drawn building"}
+  "1S1E12CA  -03700": {item: 514, why: "a public sewer main runs 3.2 ft from the drawn building; 7.5 ft must stay clear; the drawn building stands on 44 sq ft of a city sewer easement (city record 123, 2594)"}
+  "1S1E12DA  -07900": {item: 514, why: "the drawn building stands on 63 sq ft of a city sewer easement (city record 123, 2365)"}
+  "1S1E13AA  -05600": {item: 514, why: "the drawn building stands on 222 sq ft of a city sewer easement (city record 3702)"}
+  "1S1E13BD  -00900": {item: 514, why: "a high-voltage tower or pole stands 8.3 ft from the drawn building; 10 ft must stay clear"}
+  "1S1E19BB  -07900": {item: 514, why: "the drawn building stands on 63 sq ft of a city sewer easement (city record 3471)"}
+  "1S1E23DD  -08300": {item: 514, why: "a public sewer main runs under 16 ft of the drawn building; the drawn building stands on 2002 sq ft of a city sewer easement (city record 4281)"}
+  "1S1E26AA  -01600": {item: 514, why: "the drawn building stands on 47 sq ft of a city sewer easement (city record 4369)"}
+  "1S1E28BA  -10800": {item: 514, why: "the drawn building stands on 109 sq ft of a city sewer easement (city record 7868)"}
+  "1S1E29BA  -02600": {item: 514, why: "the drawn building stands on 382 sq ft of a city sewer easement (city record 12589)"}
+  "1S1E30BB  -02300": {item: 514, why: "a PGE high-voltage line crosses the drawn building"}
+  "1S1E30CB  -07800": {item: 514, why: "a public sewer main runs 3.4 ft from the drawn building; 7.5 ft must stay clear; the drawn building stands on 60 sq ft of a city sewer easement (city record 6097)"}
+  "1S1E30CB  -08400": {item: 514, why: "a public sewer main runs under 25 ft of the drawn building; the drawn building stands on 132 sq ft of a city sewer easement (city record 6097)"}
+  "1S206BC03200": {item: 514, why: "a public sewer main runs 2.3 ft from the drawn building; 7.5 ft must stay clear"}
+  "1S2E01AA  -03700": {item: 514, why: "a public sewer main runs 5.7 ft from the drawn building; 7.5 ft must stay clear; the drawn building stands on 381 sq ft of a city sewer easement (city record 4960R)"}
+  "1S2E01CC  -13500": {item: 514, why: "a PGE high-voltage line runs 7.2 ft from the drawn building; 10 ft must stay clear"}
+  "1S2E04BA  -15500": {item: 514, why: "a high-voltage tower or pole stands 5.9 ft from the drawn building; 10 ft must stay clear"}
+  "1S2E04CC  -02300": {item: 514, why: "a high-voltage tower or pole stands 0.8 ft from the drawn building; 10 ft must stay clear"}
+  "1S2E05DB  -01700": {item: 514, why: "the drawn building stands on 181 sq ft of a city sewer easement (city record 7207)"}
+  "1S2E06DA  -00800": {item: 514, why: "a Portland storm drain runs under 27 ft of the drawn building"}
+  "1S2E08DD  -05700": {item: 514, why: "a PGE high-voltage line runs 1.3 ft from the drawn building; 10 ft must stay clear"}
+  "1S2E11DB  -05300": {item: 514, why: "a PGE high-voltage line runs 7.1 ft from the drawn building; 10 ft must stay clear"}
+  "1S2E11DB  -06000": {item: 514, why: "a PGE high-voltage line crosses the drawn building"}
+  "1S2E12DA  -04400": {item: 514, why: "a Portland water main runs under 10 ft of the drawn building"}
+  "1S2E14AA  -01600": {item: 514, why: "the drawn building stands on 198 sq ft of a city sewer easement (city record 4956-43)"}
+  "1S2E15AB  -09700": {item: 514, why: "a high-voltage tower or pole stands 3.0 ft from the drawn building; 10 ft must stay clear"}
+  "1S2E16AB  -05000": {item: 514, why: "a public sewer main runs 3.8 ft from the drawn building; 7.5 ft must stay clear; the drawn building stands on 228 sq ft of a city sewer easement (city record 5005-10)"}
+  "1S2E16CB  -15100": {item: 514, why: "a high-voltage tower or pole stands 9.0 ft from the drawn building; 10 ft must stay clear"}
+  "1S2E16CC  -09600": {item: 514, why: "a high-voltage tower or pole stands 8.6 ft from the drawn building; 10 ft must stay clear"}
+  "1S2E18CB  -13100": {item: 514, why: "a PGE high-voltage line runs 9.8 ft from the drawn building; 10 ft must stay clear; a high-voltage tower or pole stands 4.0 ft from the drawn building; 10 ft must stay clear"}
+  "1S2E18DA  -18200": {item: 514, why: "a high-voltage tower or pole stands 5.3 ft from the drawn building; 10 ft must stay clear"}
+  "1S2E18DB  -18600": {item: 514, why: "a high-voltage tower or pole stands 4.6 ft from the drawn building; 10 ft must stay clear"}
+  "1S2E20DB  -04900": {item: 514, why: "the drawn building stands on 105 sq ft of a city sewer easement (city record 5006-1-3)"}
+  "1S3E10CA  -09000": {item: 514, why: "a public sewer main runs 5.2 ft from the drawn building; 7.5 ft must stay clear"}
+  "2N1E34C   -00606": {item: 514, why: "a public sewer main runs under 19 ft of the drawn building; the drawn building stands on 314 sq ft of a city sewer easement (city record 4367-33-52 and 4367-33-46)"}
+  "32E04AA02300": {item: 514, why: "a PGE high-voltage line crosses the drawn building"}
+  "32E07CD05600": {item: 514, why: "a PGE high-voltage line crosses the drawn building; a high-voltage tower or pole stands inside the drawn building"}
+  "32E07DD05200": {item: 514, why: "a PGE high-voltage line runs 7.2 ft from the drawn building; 10 ft must stay clear"}
+  "32E18AB11000": {item: 514, why: "a PGE high-voltage line runs 6.7 ft from the drawn building; 10 ft must stay clear"}
+  "1N2E22BB  -02800": {item: 514, why: "a public water main runs 0.1 ft from the drawn building"}
+  "1S2E15AB  -00300": {item: 514, why: "a power pole stands in the drawn driveway"}
+  # Item 515: the only fire route runs on a street recorded under 20 ft, 2026-12-24.
+  "11E25AA04100": {item: 515, why: "Fire truck reaches it only along SE VAN WATERS CT, recorded 17 ft wide; it needs 20 ft"}
+  "11E25AA04400": {item: 515, why: "Fire truck reaches it only along SE VAN WATERS CT, recorded 17 ft wide; it needs 20 ft"}
+  "12E28BA04000": {item: 515, why: "Fire truck reaches it only along SE 91ST AVE, recorded 18 ft wide; it needs 20 ft"}
+  "1N127CC01501": {item: 515, why: "Fire truck reaches it only along Sunningdale Dr, recorded 16 ft wide; it needs 20 ft"}
+  "1N127CC01700": {item: 515, why: "Fire truck reaches it only along Sunningdale Dr, recorded 16 ft wide; it needs 20 ft"}
+  "1N135BC01400": {item: 515, why: "Fire truck reaches it only along Green View Ln, recorded 18 ft wide; it needs 20 ft"}
+  "1N1E06BD  -03000": {item: 515, why: "Fire truck reaches it only along N MIDWAY AVE, recorded 12 ft wide; it needs 20 ft"}
+  "1N1E07AD  -09000": {item: 515, why: "Fire truck reaches it only along N EASY ST, recorded 14 ft wide; it needs 20 ft"}
+  "1N1E09CB  -14200": {item: 515, why: "Fire truck reaches it only along N BELKNAP AVE, recorded 16 ft wide; it needs 20 ft"}
+  "1N1E14AB  -01200": {item: 515, why: "Fire truck reaches it only along NE STAFFORD ST, recorded 14 ft wide; it needs 20 ft"}
+  "1N1E16AC  -02900": {item: 515, why: "Fire truck reaches it only along N NEWCASTLE AVE, recorded 15 ft wide; it needs 20 ft"}
+  "1N1E17BB  -00700": {item: 515, why: "Fire truck reaches it only along N BUTLER ST, recorded 14 ft wide; it needs 20 ft"}
+  "1N1W12DA  -03600": {item: 515, why: "Fire truck reaches it only along N CRAWFORD ST, recorded 14 ft wide; it needs 20 ft"}
+  "1N1W12DB  -01000": {item: 515, why: "Fire truck reaches it only along N CRAWFORD ST, recorded 14 ft wide; it needs 20 ft"}
+  "1N2E18CA  -08400": {item: 515, why: "Fire truck reaches it only along NE HOLMAN ST, recorded 16 ft wide; it needs 20 ft"}
+  "1N2E18CC  -02900": {item: 515, why: "Fire truck reaches it only along NE SIMPSON CT, recorded 18 ft wide; it needs 20 ft"}
+  "1N2E18CC  -03500": {item: 515, why: "Fire truck reaches it only along NE SIMPSON CT, recorded 18 ft wide; it needs 20 ft"}
+  "1N2E18CD  -08700": {item: 515, why: "Fire truck reaches it only along NE 50TH AVE, recorded 19 ft wide; it needs 20 ft"}
+  "1N2E18DC  -09700": {item: 515, why: "Fire truck reaches it only along NE SIMPSON ST, recorded 18 ft wide; it needs 20 ft"}
+  "1N2E19AD  -04800": {item: 515, why: "Fire truck reaches it only along NE WYGANT ST, recorded 16 ft wide; it needs 20 ft"}
+  "1N2E19AD  -05100": {item: 515, why: "Fire truck reaches it only along NE WYGANT ST, recorded 16 ft wide; it needs 20 ft"}
+  "1N2E19AD  -06300": {item: 515, why: "Fire truck reaches it only along NE WYGANT ST, recorded 16 ft wide; it needs 20 ft"}
+  "1N2E19BD  -06600": {item: 515, why: "Fire truck reaches it only along NE ALBERTA CT, recorded 18 ft wide; it needs 20 ft"}
+  "1N2E19BD  -06900": {item: 515, why: "Fire truck reaches it only along NE ALBERTA CT, recorded 18 ft wide; it needs 20 ft"}
+  "1N2E20CA  -15400": {item: 515, why: "Fire truck reaches it only along NE 72ND AVE, recorded 18 ft wide; it needs 20 ft"}
+  "1N2E22BA  -06000": {item: 515, why: "Fire truck reaches it only along NE KILLINGSWORTH ST, recorded 18 ft wide; it needs 20 ft"}
+  "1N2E27CA  -02500": {item: 515, why: "Fire truck reaches it only along NE 112TH AVE, recorded 12 ft wide; it needs 20 ft"}
+  "1N2E31AA  -02000": {item: 515, why: "Fire truck reaches it only along NE MULTNOMAH ST, recorded 18 ft wide; it needs 20 ft"}
+  "1N2E31BA  -14200": {item: 515, why: "Fire truck reaches it only along NE MULTNOMAH ST, recorded 18 ft wide; it needs 20 ft"}
+  "1N2E33CD  -01100": {item: 515, why: "Fire truck reaches it only along SE ANKENY ST, recorded 14 ft wide; it needs 20 ft"}
+  "1N2E33CD  -03700": {item: 515, why: "Fire truck reaches it only along SE OAK ST, recorded 17 ft wide; it needs 20 ft"}
+  "1N2E33CD  -18600": {item: 515, why: "Fire truck reaches it only along SE 88TH AVE, recorded 12 ft wide; it needs 20 ft"}
+  "1S102DD00400": {item: 515, why: "Fire truck reaches it only along 087th Av, recorded 19 ft wide; it needs 20 ft"}
+  "1S102DD00500": {item: 515, why: "Fire truck reaches it only along 087th Av, recorded 19 ft wide; it needs 20 ft"}
+  "1S110DA02000": {item: 515, why: "Fire truck reaches it only along Sunny Hill Ln, recorded 12 ft wide; it needs 20 ft"}
+  "1S112CB02900": {item: 515, why: "Fire truck reaches it only along Ridgeway Dr, recorded 19 ft wide; it needs 20 ft"}
+  "1S112CB03000": {item: 515, why: "Fire truck reaches it only along Ridgeway Dr, recorded 19 ft wide; it needs 20 ft"}
+  "1S112CB03100": {item: 515, why: "Fire truck reaches it only along 082nd Av, recorded 19 ft wide; it needs 20 ft"}
+  "1S112CB03200": {item: 515, why: "Fire truck reaches it only along Cashmur Ln, recorded 19 ft wide; it needs 20 ft"}
+  "1S112CB04200": {item: 515, why: "Fire truck reaches it only along Cashmur Ln, recorded 19 ft wide; it needs 20 ft"}
+  "1S112CB04600": {item: 515, why: "Fire truck reaches it only along Ridgeway Dr, recorded 19 ft wide; it needs 20 ft"}
+  "1S112CC04200": {item: 515, why: "Fire truck reaches it only along Birchwood Rd, recorded 19 ft wide; it needs 20 ft"}
+  "1S112CC04500": {item: 515, why: "Fire truck reaches it only along Birchwood Rd, recorded 19 ft wide; it needs 20 ft"}
+  "1S113AB02400": {item: 515, why: "Fire truck reaches it only along Newton Pl, recorded 19 ft wide; it needs 20 ft"}
+  "1S113AB03000": {item: 515, why: "Fire truck reaches it only along Newton Pl, recorded 19 ft wide; it needs 20 ft"}
+  "1S113AB04000": {item: 515, why: "Fire truck reaches it only along Newton Pl, recorded 19 ft wide; it needs 20 ft"}
+  "1S113BB03300": {item: 515, why: "Fire truck reaches it only along Crestwood Dr, recorded 19 ft wide; it needs 20 ft"}
+  "1S113BB03400": {item: 515, why: "Fire truck reaches it only along Crestwood Dr, recorded 19 ft wide; it needs 20 ft"}
+  "1S113BB03600": {item: 515, why: "Fire truck reaches it only along Crestwood Dr, recorded 19 ft wide; it needs 20 ft"}
+  "1S113BB03900": {item: 515, why: "Fire truck reaches it only along Crestwood Dr, recorded 19 ft wide; it needs 20 ft"}
+  "1S113BB04000": {item: 515, why: "Fire truck reaches it only along Crestwood Dr, recorded 19 ft wide; it needs 20 ft"}
+  "1S113BB04100": {item: 515, why: "Fire truck reaches it only along Crestwood Dr, recorded 19 ft wide; it needs 20 ft"}
+  "1S113BB04700": {item: 515, why: "Fire truck reaches it only along Crestwood Dr, recorded 19 ft wide; it needs 20 ft"}
+  "1S113BB05200": {item: 515, why: "Fire truck reaches it only along Crestwood Dr, recorded 19 ft wide; it needs 20 ft"}
+  "1S113BB05700": {item: 515, why: "Every way in for a fire truck is a street recorded under 20 ft wide: Crestwood Dr (19 ft), Laurel St (18 ft)"}
+  "1S113BB05800": {item: 515, why: "Every way in for a fire truck is a street recorded under 20 ft wide: Crestwood Dr (19 ft), Laurel St (18 ft)"}
+  "1S113CC01500": {item: 515, why: "Fire truck reaches it only along Merridell Ct, recorded 15 ft wide; it needs 20 ft"}
+  "1S113CC02000": {item: 515, why: "Fire truck reaches it only along Merridell Ct, recorded 15 ft wide; it needs 20 ft"}
+  "1S114AB02000": {item: 515, why: "Fire truck reaches it only along Sunstead Ln, recorded 19 ft wide; it needs 20 ft"}
+  "1S114AB02300": {item: 515, why: "Fire truck reaches it only along Sunstead Ln, recorded 19 ft wide; it needs 20 ft"}
+  "1S118AB00400": {item: 515, why: "Fire truck reaches it only along Pike St, recorded 17 ft wide; it needs 20 ft"}
+  "1S118AB00705": {item: 515, why: "Fire truck reaches it only along Pike St, recorded 17 ft wide; it needs 20 ft"}
+  "1S118BC03401": {item: 515, why: "Fire truck reaches it only along 184th Av, recorded 18 ft wide; it needs 20 ft"}
+  "1S118DD01700": {item: 515, why: "Fire truck reaches it only along 167th Av, recorded 18 ft wide; it needs 20 ft"}
+  "1S118DD01800": {item: 515, why: "Fire truck reaches it only along 167th Av, recorded 18 ft wide; it needs 20 ft"}
+  "1S123AA01700": {item: 515, why: "Fire truck reaches it only along Richey Ln, recorded 18 ft wide; it needs 20 ft"}
+  "1S123AA01800": {item: 515, why: "Fire truck reaches it only along Richey Ln, recorded 18 ft wide; it needs 20 ft"}
+  "1S123AA01901": {item: 515, why: "Fire truck reaches it only along Richey Ln, recorded 18 ft wide; it needs 20 ft"}
+  "1S123DB02300": {item: 515, why: "Fire truck reaches it only along 094th Av, recorded 18 ft wide; it needs 20 ft"}
+  "1S123DD01700": {item: 515, why: "Fire truck reaches it only along Dolph St, recorded 15 ft wide; it needs 20 ft"}
+  "1S123DD04500": {item: 515, why: "Fire truck reaches it only along 089th Av, recorded 19 ft wide; it needs 20 ft"}
+  "1S124CA04000": {item: 515, why: "Fire truck reaches it only along 078th Av, recorded 17 ft wide; it needs 20 ft"}
+  "1S124CA04901": {item: 515, why: "Fire truck reaches it only along 078th Av, recorded 17 ft wide; it needs 20 ft"}
+  "1S124CB00800": {item: 515, why: "Fire truck reaches it only along 081st Av, recorded 18 ft wide; it needs 20 ft"}
+  "1S124CC00101": {item: 515, why: "Every way in for a fire truck is a street recorded under 20 ft wide: 081st Av (18 ft)"}
+  "1S124CC01900": {item: 515, why: "Fire truck reaches it only along 082nd Av, recorded 19 ft wide; it needs 20 ft"}
+  "1S124CC02000": {item: 515, why: "Fire truck reaches it only along 082nd Av, recorded 19 ft wide; it needs 20 ft"}
+  "1S124CC02500": {item: 515, why: "Fire truck reaches it only along 082nd Av, recorded 19 ft wide; it needs 20 ft"}
+  "1S124CD04500": {item: 515, why: "Fire truck reaches it only along Stewart St, recorded 19 ft wide; it needs 20 ft"}
+  "1S124CD04600": {item: 515, why: "Fire truck reaches it only along Stewart St, recorded 19 ft wide; it needs 20 ft"}
+  "1S124CD04700": {item: 515, why: "Fire truck reaches it only along Stewart St, recorded 19 ft wide; it needs 20 ft"}
+  "1S124CD04800": {item: 515, why: "Fire truck reaches it only along Stewart St, recorded 19 ft wide; it needs 20 ft"}
+  "1S124CD05100": {item: 515, why: "Every way in for a fire truck is a street recorded under 20 ft wide: Stewart St (19 ft)"}
+  "1S124CD05200": {item: 515, why: "Fire truck reaches it only along Stewart St, recorded 19 ft wide; it needs 20 ft"}
+  "1S124CD05300": {item: 515, why: "Fire truck reaches it only along Stewart St, recorded 19 ft wide; it needs 20 ft"}
+  "1S124CD05500": {item: 515, why: "Fire truck reaches it only along Stewart St, recorded 19 ft wide; it needs 20 ft"}
+  "1S124CD05600": {item: 515, why: "Fire truck reaches it only along Stewart St, recorded 19 ft wide; it needs 20 ft"}
+  "1S124CD05703": {item: 515, why: "Fire truck reaches it only along Stewart St, recorded 19 ft wide; it needs 20 ft"}
+  "1S124DC01301": {item: 515, why: "Fire truck reaches it only along 071st Av, recorded 19 ft wide; it needs 20 ft"}
+  "1S124DD00302": {item: 515, why: "Fire truck reaches it only along 066th Av, recorded 18 ft wide; it needs 20 ft"}
+  "1S124DD00303": {item: 515, why: "Fire truck reaches it only along 066th Av, recorded 18 ft wide; it needs 20 ft"}
+  "1S124DD00401": {item: 515, why: "Fire truck reaches it only along Mayo St, recorded 18 ft wide; it needs 20 ft"}
+  "1S124DD00501": {item: 515, why: "Fire truck reaches it only along 066th Av, recorded 18 ft wide; it needs 20 ft"}
+  "1S124DD00502": {item: 515, why: "Fire truck reaches it only along 066th Av, recorded 18 ft wide; it needs 20 ft"}
+  "1S124DD00503": {item: 515, why: "Fire truck reaches it only along 066th Av, recorded 18 ft wide; it needs 20 ft"}
+  "1S124DD01500": {item: 515, why: "Fire truck reaches it only along 067th Av, recorded 19 ft wide; it needs 20 ft"}
+  "1S124DD02101": {item: 515, why: "Fire truck reaches it only along 067th Av, recorded 19 ft wide; it needs 20 ft"}
+  "1S124DD02300": {item: 515, why: "Fire truck reaches it only along 067th Av, recorded 19 ft wide; it needs 20 ft"}
+  "1S124DD02600": {item: 515, why: "Fire truck reaches it only along 067th Av, recorded 19 ft wide; it needs 20 ft"}
+  "1S124DD02700": {item: 515, why: "Fire truck reaches it only along 067th Av, recorded 19 ft wide; it needs 20 ft"}
+  "1S124DD02800": {item: 515, why: "Fire truck reaches it only along 067th Av, recorded 19 ft wide; it needs 20 ft"}
+  "1S124DD03600": {item: 515, why: "Fire truck reaches it only along 069th Av, recorded 18 ft wide; it needs 20 ft"}
+  "1S124DD03902": {item: 515, why: "Fire truck reaches it only along 069th Av, recorded 18 ft wide; it needs 20 ft"}
+  "1S125AB01600": {item: 515, why: "Fire truck reaches it only along Alden St, recorded 19 ft wide; it needs 20 ft"}
+  "1S125BA02803": {item: 515, why: "Fire truck reaches it only along Alden St, recorded 19 ft wide; it needs 20 ft"}
+  "1S125BC01400": {item: 515, why: "Fire truck reaches it only along 082nd Av, recorded 18 ft wide; it needs 20 ft"}
+  "1S125BC03305": {item: 515, why: "Fire truck reaches it only along 082nd Av, recorded 18 ft wide; it needs 20 ft"}
+  "1S125BC03306": {item: 515, why: "Fire truck reaches it only along 082nd Av, recorded 18 ft wide; it needs 20 ft"}
+  "1S126DC00301": {item: 515, why: "Fire truck reaches it only along 092nd Av, recorded 19 ft wide; it needs 20 ft"}
+  "1S126DC00600": {item: 515, why: "Every way in for a fire truck is a street recorded under 20 ft wide: 090th Av (19 ft), 092nd Av (19 ft)"}
+  "1S126DC00701": {item: 515, why: "Fire truck reaches it only along 090th Av, recorded 19 ft wide; it needs 20 ft"}
+  "1S126DC01200": {item: 515, why: "Fire truck reaches it only along 092nd Av, recorded 19 ft wide; it needs 20 ft"}
+  "1S126DC01800": {item: 515, why: "Fire truck reaches it only along 092nd Av, recorded 19 ft wide; it needs 20 ft"}
+  "1S126DC01902": {item: 515, why: "Fire truck reaches it only along 092nd Av, recorded 19 ft wide; it needs 20 ft"}
+  "1S126DC02701": {item: 515, why: "Fire truck reaches it only along 092nd Av, recorded 19 ft wide; it needs 20 ft"}
+  "1S126DD00600": {item: 515, why: "Fire truck reaches it only along 090th Av, recorded 19 ft wide; it needs 20 ft"}
+  "1S126DD02402": {item: 515, why: "Fire truck reaches it only along 090th Av, recorded 19 ft wide; it needs 20 ft"}
+  "1S135AD00600": {item: 515, why: "Fire truck reaches it only along Spruce St, recorded 19 ft wide; it needs 20 ft"}
+  "1S136AB02800": {item: 515, why: "Fire truck reaches it only along Mapleleaf St, recorded 18 ft wide; it needs 20 ft"}
+  "1S136BA02900": {item: 515, why: "Fire truck reaches it only along 077th Av, recorded 18 ft wide; it needs 20 ft"}
+  "1S136BA03500": {item: 515, why: "Fire truck reaches it only along 077th Av, recorded 18 ft wide; it needs 20 ft"}
+  "1S136BA08700": {item: 515, why: "Fire truck reaches it only along 075th Av, recorded 12 ft wide; it needs 20 ft"}
+  "1S136BC01900": {item: 515, why: "Fire truck reaches it only along 085th Av, recorded 18 ft wide; it needs 20 ft"}
+  "1S1E08BB  -02300": {item: 515, why: "Every way in for a fire truck is a street recorded under 20 ft wide: SW GREENLEAF DR (18 ft), SW WARRENS WAY (16 ft)"}
+  "1S1E08BB  -02400": {item: 515, why: "Every way in for a fire truck is a street recorded under 20 ft wide: SW GREENLEAF DR (18 ft), SW WARRENS WAY (16 ft)"}
+  "1S1E13BA  -02900": {item: 515, why: "Fire truck reaches it only along SE LONG ST, recorded 19 ft wide; it needs 20 ft"}
+  "1S1E17BB  -07700": {item: 515, why: "Every way in for a fire truck is a street recorded under 20 ft wide: SW LEE ST (10 ft)"}
+  "1S1E17CB  -01800": {item: 515, why: "Fire truck reaches it only along SW FLOWER ST, recorded 14 ft wide; it needs 20 ft"}
+  "1S1E17CB  -02800": {item: 515, why: "Fire truck reaches it only along SW FLOWER ST, recorded 18 ft wide; it needs 20 ft"}
+  "1S1E18BC  -02800": {item: 515, why: "Fire truck reaches it only along SW BOUNDARY ST, recorded 18 ft wide; it needs 20 ft"}
+  "1S1E18BC  -03500": {item: 515, why: "Fire truck reaches it only along SW 65TH AVE, recorded 16 ft wide; it needs 20 ft"}
+  "1S1E18CD  -01000": {item: 515, why: "Fire truck reaches it only along SW NEBRASKA ST, recorded 18 ft wide; it needs 20 ft"}
+  "1S1E19BC  -01100": {item: 515, why: "Fire truck reaches it only along SW NEVADA CT, recorded 19 ft wide; it needs 20 ft"}
+  "1S1E19BD  -00600": {item: 515, why: "Fire truck reaches it only along SW MILES CT, recorded 15 ft wide; it needs 20 ft"}
+  "1S1E19BD  -00700": {item: 515, why: "Fire truck reaches it only along SW MILES CT, recorded 15 ft wide; it needs 20 ft"}
+  "1S1E19BD  -01900": {item: 515, why: "Fire truck reaches it only along SW MILES CT, recorded 15 ft wide; it needs 20 ft"}
+  "1S1E19CB  -05303": {item: 515, why: "Fire truck reaches it only along SW 62ND PL, recorded 16 ft wide; it needs 20 ft"}
+  "1S1E19CD  -05400": {item: 515, why: "Fire truck reaches it only along SW 58TH AVE, recorded 18 ft wide; it needs 20 ft"}
+  "1S1E19CD  -07600": {item: 515, why: "Fire truck reaches it only along SW 56TH AVE, recorded 15 ft wide; it needs 20 ft"}
+  "1S1E19CD  -07800": {item: 515, why: "Fire truck reaches it only along SW 56TH AVE, recorded 15 ft wide; it needs 20 ft"}
+  "1S1E19CD  -07900": {item: 515, why: "Fire truck reaches it only along SW 56TH AVE, recorded 15 ft wide; it needs 20 ft"}
+  "1S1E19CD  -09200": {item: 515, why: "Fire truck reaches it only along SW 56TH AVE, recorded 15 ft wide; it needs 20 ft"}
+  "1S1E19CD  -09500": {item: 515, why: "Fire truck reaches it only along SW 56TH AVE, recorded 15 ft wide; it needs 20 ft"}
+  "1S1E19CD  -09600": {item: 515, why: "Fire truck reaches it only along SW 56TH AVE, recorded 15 ft wide; it needs 20 ft"}
+  "1S1E19CD  -09700": {item: 515, why: "Fire truck reaches it only along SW 56TH AVE, recorded 15 ft wide; it needs 20 ft"}
+  "1S1E19CD  -09800": {item: 515, why: "Fire truck reaches it only along SW 56TH AVE, recorded 15 ft wide; it needs 20 ft"}
+  "1S1E19CD  -09900": {item: 515, why: "Fire truck reaches it only along SW 56TH AVE, recorded 15 ft wide; it needs 20 ft"}
+  "1S1E19CD  -10100": {item: 515, why: "Fire truck reaches it only along SW 56TH AVE, recorded 15 ft wide; it needs 20 ft"}
+  "1S1E19CD  -10200": {item: 515, why: "Fire truck reaches it only along SW 56TH AVE, recorded 15 ft wide; it needs 20 ft"}
+  "1S1E19CD  -10300": {item: 515, why: "Fire truck reaches it only along SW DOLPH CT, recorded 16 ft wide; it needs 20 ft"}
+  "1S1E19DA  -08500": {item: 515, why: "Fire truck reaches it only along SW 47TH AVE, recorded 18 ft wide; it needs 20 ft"}
+  "1S1E19DD  -02100": {item: 515, why: "Fire truck reaches it only along SW 46TH AVE, recorded 14 ft wide; it needs 20 ft"}
+  "1S1E20CC  -09000": {item: 515, why: "Fire truck reaches it only along SW FREEMAN ST, recorded 12 ft wide; it needs 20 ft"}
+  "1S1E20DA  -03700": {item: 515, why: "Fire truck reaches it only along SW MOSS ST, recorded 14 ft wide; it needs 20 ft"}
+  "1S1E21CB  -02100": {item: 515, why: "Fire truck reaches it only along SW MOSS ST, recorded 15 ft wide; it needs 20 ft"}
+  "1S1E24DC  -00300": {item: 515, why: "Fire truck reaches it only along SE TENINO ST, recorded 16 ft wide; it needs 20 ft"}
+  "1S1E29BA  -07800": {item: 515, why: "Every way in for a fire truck is a street recorded under 20 ft wide: SW 40TH AVE (12 ft), SW MARIGOLD ST (16 ft)"}
+  "1S1E29BB  -01700": {item: 515, why: "Fire truck reaches it only along SW 42ND AVE, recorded 16 ft wide; it needs 20 ft"}
+  "1S1E29DC  -03700": {item: 515, why: "Fire truck reaches it only along SW MARICARA ST, recorded 16 ft wide; it needs 20 ft"}
+  "1S1E29DC  -04100": {item: 515, why: "Fire truck reaches it only along SW MARICARA ST, recorded 16 ft wide; it needs 20 ft"}
+  "1S1E30AB  -12100": {item: 515, why: "Fire truck reaches it only along SW 54TH AVE, recorded 12 ft wide; it needs 20 ft"}
+  "1S1E30AC  -20300": {item: 515, why: "Fire truck reaches it only along SW 55TH AVE, recorded 18 ft wide; it needs 20 ft"}
+  "1S1E30BC  -05000": {item: 515, why: "Fire truck reaches it only along SW 65TH AVE, recorded 16 ft wide; it needs 20 ft"}
+  "1S1E30BC  -05200": {item: 515, why: "Fire truck reaches it only along SW BRUGGER ST, recorded 18 ft wide; it needs 20 ft"}
+  "1S1E30BC  -06500": {item: 515, why: "Fire truck reaches it only along SW 65TH AVE, recorded 16 ft wide; it needs 20 ft"}
+  "1S1E30BD  -03100": {item: 515, why: "Fire truck reaches it only along SW 55TH AVE, recorded 18 ft wide; it needs 20 ft"}
+  "1S1E30BD  -03400": {item: 515, why: "Every way in for a fire truck is a street recorded under 20 ft wide: SW 55TH AVE (12 ft), SW 55TH AVE (18 ft), SW BRUGGER ST (18 ft)"}
+  "1S1E30BD  -03500": {item: 515, why: "Every way in for a fire truck is a street recorded under 20 ft wide: SW 55TH AVE (12 ft), SW 55TH AVE (18 ft), SW BRUGGER ST (18 ft)"}
+  "1S1E30BD  -03600": {item: 515, why: "Every way in for a fire truck is a street recorded under 20 ft wide: SW 55TH AVE (12 ft), SW 55TH AVE (18 ft), SW BRUGGER ST (18 ft)"}
+  "1S1E30BD  -03701": {item: 515, why: "Fire truck reaches it only along SW BRUGGER ST, recorded 18 ft wide; it needs 20 ft"}
+  "1S1E30DB  -06600": {item: 515, why: "Fire truck reaches it only along SW 53RD AVE, recorded 18 ft wide; it needs 20 ft"}
+  "1S1E30DB  -08200": {item: 515, why: "Fire truck reaches it only along SW 53RD AVE, recorded 18 ft wide; it needs 20 ft"}
+  "1S1E30DB  -08600": {item: 515, why: "Fire truck reaches it only along SW 53RD AVE, recorded 18 ft wide; it needs 20 ft"}
+  "1S1E30DB  -08700": {item: 515, why: "Fire truck reaches it only along SW 53RD AVE, recorded 18 ft wide; it needs 20 ft"}
+  "1S1E30DC  -01500": {item: 515, why: "Fire truck reaches it only along SW 52ND AVE, recorded 18 ft wide; it needs 20 ft"}
+  "1S1E31AD  -07400": {item: 515, why: "Fire truck reaches it only along SW CORONADO ST, recorded 16 ft wide; it needs 20 ft"}
+  "1S1E31BC  -00700": {item: 515, why: "Fire truck reaches it only along SW 65TH AVE, recorded 19 ft wide; it needs 20 ft"}
+  "1S1E31BC  -01000": {item: 515, why: "Fire truck reaches it only along SW 65TH AVE, recorded 19 ft wide; it needs 20 ft"}
+  "1S1E31CB  -06800": {item: 515, why: "Fire truck reaches it only along SW 60TH AVE, recorded 12 ft wide; it needs 20 ft"}
+  "1S1E31CB  -06900": {item: 515, why: "Fire truck reaches it only along SW 60TH AVE, recorded 12 ft wide; it needs 20 ft"}
+  "1S1E31CC  -00300": {item: 515, why: "Fire truck reaches it only along SW HAINES ST, recorded 16 ft wide; it needs 20 ft"}
+  "1S1E31CC  -00700": {item: 515, why: "Fire truck reaches it only along SW GUNTHER LN, recorded 16 ft wide; it needs 20 ft"}
+  "1S1E31CC  -01000": {item: 515, why: "Fire truck reaches it only along SW 60TH AVE, recorded 16 ft wide; it needs 20 ft"}
+  "1S1E32DA  -03000": {item: 515, why: "Fire truck reaches it only along SW ORCHARD HILL RD, recorded 10 ft wide; it needs 20 ft"}
+  "1S1E33AC  -03200": {item: 515, why: "Fire truck reaches it only along SW STEPHENSON CT, recorded 16 ft wide; it needs 20 ft"}
+  "1S1E33AC  -03800": {item: 515, why: "Fire truck reaches it only along SW STEPHENSON CT, recorded 16 ft wide; it needs 20 ft"}
+  "1S1E33CC  -04000": {item: 515, why: "Fire truck reaches it only along SW 22ND AVE, recorded 15 ft wide; it needs 20 ft"}
+  "1S1E34AB  -02200": {item: 515, why: "Fire truck reaches it only along S ESQUILINE WAY, recorded 12 ft wide; it needs 20 ft"}
+  "1S213BA03203": {item: 515, why: "Fire truck reaches it only along Harlan Ln, recorded 18 ft wide; it needs 20 ft"}
+  "1S213BA03400": {item: 515, why: "Fire truck reaches it only along Kinnaman Rd, recorded 19 ft wide; it needs 20 ft"}
+  "1S224AA00401": {item: 515, why: "Fire truck reaches it only along 190th Av, recorded 19 ft wide; it needs 20 ft"}
+  "1S224AA01001": {item: 515, why: "Fire truck reaches it only along 190th Av, recorded 19 ft wide; it needs 20 ft"}
+  "1S224AA01200": {item: 515, why: "Fire truck reaches it only along 190th Av, recorded 19 ft wide; it needs 20 ft"}
+  "1S2E04BB  -14900": {item: 515, why: "Fire truck reaches it only along SE ALDER ST, recorded 18 ft wide; it needs 20 ft"}
+  "1S2E04BC  -02100": {item: 515, why: "Fire truck reaches it only along SE 86TH AVE, recorded 14 ft wide; it needs 20 ft"}
+  "1S2E04BD  -08300": {item: 515, why: "Fire truck reaches it only along SE 88TH AVE, recorded 14 ft wide; it needs 20 ft"}
+  "1S2E05AD  -05200": {item: 515, why: "Fire truck reaches it only along SE MAIN ST, recorded 12 ft wide; it needs 20 ft"}
+  "1S2E05DB  -09700": {item: 515, why: "Fire truck reaches it only along SE MARKET ST, recorded 12 ft wide; it needs 20 ft"}
+  "1S2E05DC  -06300": {item: 515, why: "Fire truck reaches it only along SE 75TH AVE, recorded 11 ft wide; it needs 20 ft"}
+  "1S2E09BA  -03202": {item: 515, why: "Fire truck reaches it only along SE CLINTON ST, recorded 14 ft wide; it needs 20 ft"}
+  "1S2E11BD  -00500": {item: 515, why: "Fire truck reaches it only along SE 131ST AVE, recorded 19 ft wide; it needs 20 ft"}
+  "1S2E11CC  -00800": {item: 515, why: "Fire truck reaches it only along SE BOISE ST, recorded 19 ft wide; it needs 20 ft"}
+  "1S2E11CC  -01600": {item: 515, why: "Fire truck reaches it only along SE 124TH AVE, recorded 16 ft wide; it needs 20 ft"}
+  "1S2E11CC  -03100": {item: 515, why: "Fire truck reaches it only along SE BOISE ST, recorded 18 ft wide; it needs 20 ft"}
+  "1S2E11CC  -03300": {item: 515, why: "Fire truck reaches it only along SE BOISE ST, recorded 18 ft wide; it needs 20 ft"}
+  "1S2E11CC  -06100": {item: 515, why: "Fire truck reaches it only along SE BOISE ST, recorded 19 ft wide; it needs 20 ft"}
+  "1S2E13CC  -01600": {item: 515, why: "Fire truck reaches it only along SE 142ND AVE, recorded 18 ft wide; it needs 20 ft"}
+  "1S2E14DB  -01700": {item: 515, why: "Fire truck reaches it only along SE 135TH AVE, recorded 16 ft wide; it needs 20 ft"}
+  "1S2E14DB  -01800": {item: 515, why: "Fire truck reaches it only along SE 135TH AVE, recorded 16 ft wide; it needs 20 ft"}
+  "1S2E14DD  -01300": {item: 515, why: "Fire truck reaches it only along SE 141ST AVE, recorded 18 ft wide; it needs 20 ft"}
+  "1S2E14DD  -01400": {item: 515, why: "Fire truck reaches it only along SE KNIGHT ST, recorded 18 ft wide; it needs 20 ft"}
+  "1S2E17AB  -16900": {item: 515, why: "Fire truck reaches it only along SE 75TH AVE, recorded 16 ft wide; it needs 20 ft"}
+  "1S2E18AB  -11500": {item: 515, why: "Fire truck reaches it only along SE SCHILLER ST, recorded 16 ft wide; it needs 20 ft"}
+  "1S2E18AB  -11600": {item: 515, why: "Fire truck reaches it only along SE SCHILLER ST, recorded 16 ft wide; it needs 20 ft"}
+  "1S2E18AB  -11700": {item: 515, why: "Fire truck reaches it only along SE SCHILLER ST, recorded 16 ft wide; it needs 20 ft"}
+  "1S2E18AB  -16800": {item: 515, why: "Fire truck reaches it only along SE LONG ST, recorded 19 ft wide; it needs 20 ft"}
+  "1S2E18BA  -20600": {item: 515, why: "Fire truck reaches it only along SE 50TH AVE, recorded 12 ft wide; it needs 20 ft"}
+  "1S2E18DC  -13800": {item: 515, why: "Fire truck reaches it only along SE TOLMAN ST, recorded 12 ft wide; it needs 20 ft"}
+  "1S2E19BA  -04600": {item: 515, why: "Every way in for a fire truck is a street recorded under 20 ft wide: SE 48TH AVE (18 ft), SE 50TH AVE (18 ft), SE BYBEE BLVD (18 ft)"}
+  "1S2E19BA  -11000": {item: 515, why: "Fire truck reaches it only along SE 48TH AVE, recorded 18 ft wide; it needs 20 ft"}
+  "1S2E19BA  -12600": {item: 515, why: "Every way in for a fire truck is a street recorded under 20 ft wide: SE 48TH AVE (18 ft), SE 50TH AVE (18 ft), SE BYBEE BLVD (18 ft)"}
+  "1S2E19BA  -13000": {item: 515, why: "Every way in for a fire truck is a street recorded under 20 ft wide: SE 48TH AVE (18 ft), SE 50TH AVE (18 ft), SE BYBEE BLVD (18 ft)"}
+  "1S2E19BA  -15100": {item: 515, why: "Every way in for a fire truck is a street recorded under 20 ft wide: SE 48TH AVE (18 ft), SE 50TH AVE (18 ft), SE BYBEE BLVD (18 ft)"}
+  "1S2E21CD  -00700": {item: 515, why: "Fire truck reaches it only along SE TENINO ST, recorded 18 ft wide; it needs 20 ft"}
+  "1S2E21CD  -01100": {item: 515, why: "Fire truck reaches it only along SE TENINO ST, recorded 18 ft wide; it needs 20 ft"}
+  "1S2E22AA  -00100": {item: 515, why: "Fire truck reaches it only along SE FOSTER PL, recorded 16 ft wide; it needs 20 ft"}
+  "1S2E22AA  -00200": {item: 515, why: "Fire truck reaches it only along SE FOSTER PL, recorded 16 ft wide; it needs 20 ft"}
+  "1S2E22AA  -00300": {item: 515, why: "Fire truck reaches it only along SE FOSTER PL, recorded 16 ft wide; it needs 20 ft"}
+  "1S2E22AA  -00400": {item: 515, why: "Fire truck reaches it only along SE FOSTER PL, recorded 16 ft wide; it needs 20 ft"}
+  "1S2E22AA  -00500": {item: 515, why: "Fire truck reaches it only along SE FOSTER PL, recorded 16 ft wide; it needs 20 ft"}
+  "1S2E22AA  -00600": {item: 515, why: "Fire truck reaches it only along SE FOSTER PL, recorded 16 ft wide; it needs 20 ft"}
+  "1S2E22AA  -00700": {item: 515, why: "Fire truck reaches it only along SE FOSTER PL, recorded 16 ft wide; it needs 20 ft"}
+  "1S2E24BB  -03600": {item: 515, why: "Every way in for a fire truck is a street recorded under 20 ft wide: SE 142ND AVE (18 ft)"}
+  "1S3E07DB  -01100": {item: 515, why: "Fire truck reaches it only along SE MARIE ST, recorded 16 ft wide; it needs 20 ft"}
+  # Found by the rel31 readers, 2026-12-24 (rel31.*.read.md, outside git).
+  "1N235CD02000": {item: 517, why: "the front doors face only the dead end of a side street; Hillsboro may not count that as the street"}
+  "1S112AC04600": {item: 518, why: "the drawn bent drive crosses 252 sq ft of ground steeper than 15 percent (limit 2 sq ft); a straight drive there is refused"}
+  "1N128DC01601": {item: 518, why: "the drawn bent drive crosses 1,340 sq ft of ground steeper than 15 percent (limit 2 sq ft); a straight drive there is refused"}
+  "1N127AC05700": {item: 518, why: "the drawn bent drive crosses 2,643 sq ft of ground steeper than 15 percent (limit 2 sq ft); a straight drive there is refused"}
+  "1N128DD12800": {item: 518, why: "the drawn bent drive crosses 625 sq ft of ground steeper than 15 percent (limit 2 sq ft); a straight drive there is refused"}
+  "1S102AD00501": {item: 518, why: "the drawn bent drive crosses 749 sq ft of ground steeper than 15 percent (limit 2 sq ft); a straight drive there is refused"}
+  "1N128DC01503": {item: 518, why: "the drawn bent drive crosses 253 sq ft of ground steeper than 15 percent (limit 2 sq ft); a straight drive there is refused"}
+  "1S1E07DB  -00700": {item: 518, why: "the drawn parking stands on 161 sq ft of ground steeper than 15 percent, and its lane on 30 sq ft (limit 2 sq ft)"}
+  "1S2E06AB  -09300": {item: 518, why: "the drawn lane crosses 12.1 sq ft of ground steeper than 15 percent (limit 2 sq ft)"}
+  "1N2E25BA  -01700": {item: 518, why: "the drawn parking stands on 99.5 sq ft of ground steeper than 15 percent (limit 2 sq ft)"}
+  "1N1E14AB  -08900": {item: 518, why: "the drawn parking stands on 0.4 sq ft and the drawn lane crosses 38 sq ft of ground steeper than 15 percent (limit 2 sq ft)"}
+  "1N2E28AD  -01600": {item: 518, why: "the drawn parking stands on 10.2 sq ft of ground steeper than 15 percent (limit 2 sq ft)"}
+  "1S1E18BB  -03800": {item: 518, why: "the drawn parking stands on 6.9 sq ft of ground steeper than 15 percent (limit 2 sq ft)"}
+  "1S2E21DC  -04500": {item: 518, why: "the drawn parking stands on 80.3 sq ft of ground steeper than 15 percent (limit 2 sq ft)"}
+  "32E08AD00800": {item: 518, why: "the drawn parking stands on 14.2 sq ft of ground steeper than 15 percent (limit 2 sq ft)"}
+  "1N2E32DC  -07500": {item: 518, why: "the drawn parking stands on 20.6 sq ft of ground steeper than 15 percent (limit 2 sq ft)"}
+  "1S1E18BB  -04200": {item: 518, why: "the drawn parking stands on 6.9 sq ft of ground steeper than 15 percent (limit 2 sq ft)"}
+  "1N2E32CB  -08200": {item: 518, why: "the drawn lane crosses 10.7 sq ft of ground steeper than 15 percent (limit 2 sq ft)"}
+  "1N1E35DD  -06400": {item: 518, why: "the drawn lane crosses 15.6 sq ft of ground steeper than 15 percent (limit 2 sq ft)"}
+  "1S2E19DC  -01300": {item: 518, why: "the drawn parking stands on 17 sq ft of ground steeper than 15 percent (limit 2 sq ft)"}
+  "1S1E19BA  -11300": {item: 518, why: "the drawn parking stands on 43.9 sq ft and the drawn lane crosses 34.2 sq ft of ground steeper than 15 percent (limit 2 sq ft)"}
+  "1N2E18DD  -04600": {item: 518, why: "the drawn parking stands on 5.7 sq ft of ground steeper than 15 percent (limit 2 sq ft)"}
+  "32E08BC00602": {item: 518, why: "the drawn parking stands on 36.1 sq ft of ground steeper than 15 percent (limit 2 sq ft)"}
+  "1S2E21BA  -10800": {item: 518, why: "the drawn parking stands on 16.4 sq ft and the drawn lane crosses 60.7 sq ft of ground steeper than 15 percent (limit 2 sq ft)"}
+  "1S1E07DC  -03700": {item: 518, why: "the drawn parking stands on 7.1 sq ft of ground steeper than 15 percent (limit 2 sq ft)"}
+  "1S1E27BC  -01700": {item: 518, why: "the drawn lane crosses 14.2 sq ft of ground steeper than 15 percent (limit 2 sq ft)"}
+  "12E27BD01900": {item: 518, why: "the drawn lane crosses 16.5 sq ft of ground steeper than 15 percent (limit 2 sq ft)"}
+  "1S1E12CC  -11700": {item: 518, why: "the drawn lane crosses 53.6 sq ft of ground steeper than 15 percent (limit 2 sq ft)"}
+  "1S1E28CC  -00500": {item: 518, why: "the drawn parking stands on 126.1 sq ft and the drawn lane crosses 37.1 sq ft of ground steeper than 15 percent (limit 2 sq ft)"}
+  "1S1E28BB  -01700": {item: 518, why: "the drawn parking stands on 3.8 sq ft and the drawn lane crosses 52.2 sq ft of ground steeper than 15 percent (limit 2 sq ft)"}
+  "1N1E25AA  -20200": {item: 518, why: "the drawn lane crosses 3.6 sq ft of ground steeper than 15 percent (limit 2 sq ft)"}
+  "1S1E01BB  -05800": {item: 518, why: "the drawn parking stands on 9 sq ft of ground steeper than 15 percent (limit 2 sq ft)"}
+  "21E23BB03300": {item: 518, why: "the drawn parking stands on 91.1 sq ft of ground steeper than 15 percent (limit 2 sq ft)"}
+  "1N1E08AA  -16800": {item: 518, why: "the drawn lane crosses 3.2 sq ft of ground steeper than 15 percent (limit 2 sq ft)"}
+  "21E11AB06802": {item: 518, why: "the drawn lane crosses 12.7 sq ft of ground steeper than 15 percent (limit 2 sq ft)"}
+  "1S1E31CB  -04000": {item: 518, why: "the drawn parking stands on 70.5 sq ft of ground steeper than 15 percent (limit 2 sq ft)"}
+  "21E02DC07600": {item: 518, why: "the drawn lane crosses 78.1 sq ft of ground steeper than 15 percent (limit 2 sq ft)"}
+  "1S1E02AD  -04500": {item: 518, why: "the drawn parking stands on 68.6 sq ft of ground steeper than 15 percent (limit 2 sq ft)"}
+  "1S1E29AC  -00800": {item: 518, why: "the drawn parking stands on 3.7 sq ft of ground steeper than 15 percent (limit 2 sq ft)"}
+  "1S1E27CA  -01900": {item: 518, why: "the drawn lane crosses 15.2 sq ft of ground steeper than 15 percent (limit 2 sq ft)"}
+  "1S1E27BC  -00700": {item: 518, why: "the drawn parking stands on 52.5 sq ft of ground steeper than 15 percent (limit 2 sq ft)"}
+  "1S1E07DB  -01000": {item: 518, why: "the drawn parking stands on 408.2 sq ft and the drawn lane crosses 66.1 sq ft of ground steeper than 15 percent (limit 2 sq ft)"}
+  "1N1E35DC  -17100": {item: 518, why: "the drawn parking stands on 13 sq ft of ground steeper than 15 percent (limit 2 sq ft)"}
+  "1S2E07BC  -06200": {item: 518, why: "the drawn lane crosses 6 sq ft of ground steeper than 15 percent (limit 2 sq ft)"}
+  "1S1E30BC  -07200": {item: 518, why: "the drawn lane crosses 9.6 sq ft of ground steeper than 15 percent (limit 2 sq ft)"}
+  "1S2E06AA  -07702": {item: 518, why: "the drawn lane crosses 51.4 sq ft of ground steeper than 15 percent (limit 2 sq ft)"}
+  "1N1E33BD  -12500": {item: 518, why: "the drawn lane crosses 87.2 sq ft of ground steeper than 15 percent (limit 2 sq ft)"}
+  "1S2E06DB  -23000": {item: 518, why: "the drawn lane crosses 5.1 sq ft of ground steeper than 15 percent (limit 2 sq ft)"}
+  "1N2E19AB  -01400": {item: 518, why: "the drawn parking stands on 24.3 sq ft and the drawn lane crosses 13.9 sq ft of ground steeper than 15 percent (limit 2 sq ft)"}
+  "22E19AA06502": {item: 518, why: "the drawn lane crosses 6.6 sq ft of ground steeper than 15 percent (limit 2 sq ft)"}
+  "1S1E18BB  -03300": {item: 518, why: "the drawn parking stands on 28.8 sq ft and the drawn lane crosses 228.7 sq ft of ground steeper than 15 percent (limit 2 sq ft)"}
+  "1S204AB01400": {item: 517, why: "Hillsboro MR-1: front doors face only the end of Walnut Ct, which dead-ends square into the 56 ft piece of the west line with no turning circle; building 52.6 ft away, 29 of 80 ft of door wall looks at it, the rest at the neighbour; Cedar St is 101.7 ft off the 25 ft end. A street's end is not lot frontage (or/washington/hillsboro/12.50/12.50.110.txt#L35); the entry must face the street (cdc.12.50.700-920.design.txt#L40-L47)"}
+  "1N224DA15500": {item: 520, why: "the drive opens onto an arterial (185th Ave) while a second street, the 186th turning circle, went unseen because the two street lines do not touch"}
+  "1S1E20AD  -03700": {item: 506, why: "a City of Portland water tank stands on the lot, under the drawn building"}
+  "1S1E30DC  -00100": {item: 506, why: "a city water tank stands on the lot"}
+  "1S1E21AB  -04100": {item: 506, why: "a city water tank stands on the lot"}
+  "1N1E07CB  -05100": {item: 506, why: "a city water tank stands on the lot"}
+  "1S2E16CC  -09700": {item: 521, why: "the drawn drive is on Woodstock Blvd, inside the barred corner stretch, and the lot has an alley"}
+  "1S2E16CC  -12500": {item: 521, why: "the drawn drive is on a street and the lot has an alley, which Portland asks for first"}
+  "1N1E16BB  -05500": {item: 521, why: "the drawn drive is on a street and the lot has an alley, which Portland asks for first"}
+  "1S2E16CC  -13300": {item: 521, why: "the drawn drive is on a street and the lot has an alley, which Portland asks for first"}
+  "1N1E15BC  -10600": {item: 521, why: "the drawn drive is on a street and the lot has an alley, which Portland asks for first"}
+  "1N1E17BB  -08800": {item: 521, why: "the drawn drive is on a street and the lot has an alley, which Portland asks for first"}
+  "1N2E21AD  -13100": {item: 522, why: "the building stands end-on to its only street, so no front door faces it"}
+  "1S113BB05100": {item: 524, why: "the only drive lands on the rounded corner of two streets, and the county road standard that decides it is not stored"}
+  "1N2E36AC  -06900": {item: 525, why: "the wall is 39.4 ft from Glisan where 20 ft is allowed; it passed on a notch cut out of the lot for a footbridge landing, read as street"}
+  "1N120DD01200": {item: 518, why: "25.7 percent average, 5 ft over 19.5 ft, street line to parking or its lane (stored drive); limit 15 percent and 4 ft"}
+  "1N127AC02500": {item: 518, why: "20.1 percent average, 5.5 ft over 27.2 ft, street line to parking or its lane (no drive drawn: kindest place read); limit 15 percent and 4 ft"}
+  "1N127AC04200": {item: 518, why: "15 percent average, 5.2 ft over 34.9 ft, street line to parking or its lane (lane run straight on to the street); limit 15 percent and 4 ft"}
+  "1N128CD03900": {item: 518, why: "17 percent average, 4 ft over 23.8 ft, street line to parking or its lane (lane run straight on to the street); limit 15 percent and 4 ft"}
+  "1N128DD12700": {item: 518, why: "30.1 percent average, 10.6 ft over 35.1 ft, street line to parking or its lane (lane run straight on to the street); limit 15 percent and 4 ft"}
+  "1N1E14AD  -20000": {item: 518, why: "22.6 percent average, 4.1 ft over 18.1 ft, street line to parking or its lane (lane run straight on to the street); limit 15 percent and 4 ft"}
+  "1N1E25AA  -12700": {item: 518, why: "15.7 percent average, 4.1 ft over 26.1 ft, street line to parking or its lane (lane run straight on to the street); limit 15 percent and 4 ft"}
+  "1N1E32AD  -11100": {item: 518, why: "41.8 percent average, 11.7 ft over 28 ft, street line to parking or its lane (lane run straight on to the street); limit 15 percent and 4 ft"}
+  "1N1E33BB  -09300": {item: 518, why: "16.7 percent average, 6.3 ft over 38 ft, street line to parking or its lane (no drive drawn: kindest place read); limit 15 percent and 4 ft"}
+  "1N1E36CD  -18100": {item: 518, why: "28.6 percent average, 4.4 ft over 15.5 ft, street line to parking or its lane (no drive drawn: kindest place read); limit 15 percent and 4 ft"}
+  "1N2E21CD  -04500": {item: 518, why: "16.5 percent average, 4.6 ft over 27.9 ft, street line to parking or its lane (lane run straight on to the street); limit 15 percent and 4 ft"}
+  "1N2E26BA  -08500": {item: 518, why: "22 percent average, 4.5 ft over 20.5 ft, street line to parking or its lane (lane run straight on to the street); limit 15 percent and 4 ft"}
+  "1N2E31DC  -18801": {item: 518, why: "36.6 percent average, 6.2 ft over 17 ft, street line to parking or its lane (lane run straight on to the street); limit 15 percent and 4 ft"}
+  "1N2E36BA  -01200": {item: 518, why: "19.3 percent average, 4.4 ft over 22.7 ft, street line to parking or its lane (stored drive); limit 15 percent and 4 ft"}
+  "1N435AA03100": {item: 518, why: "16.3 percent average, 4.6 ft over 28.4 ft, street line to parking or its lane (lane run straight on to the street); limit 15 percent and 4 ft"}
+  "1S103DB00300": {item: 518, why: "19 percent average, 5.3 ft over 27.7 ft, street line to parking or its lane (lane run straight on to the street); limit 15 percent and 4 ft"}
+  "1S110AB00500": {item: 518, why: "27 percent average, 6.8 ft over 25 ft, street line to parking or its lane (lane run straight on to the street); limit 15 percent and 4 ft"}
+  "1S111CA06600": {item: 518, why: "18.8 percent average, 4.1 ft over 21.9 ft, street line to parking or its lane (lane run straight on to the street); limit 15 percent and 4 ft"}
+  "1S113BA07600": {item: 518, why: "12.1 percent at its steepest, past the 12 this city prints; 8.8 percent average, 2.8 ft over 31.6 ft (stored drive)"}
+  "1S113BA07700": {item: 518, why: "16.1 percent at its steepest, past the 12 this city prints; 12 percent average, 2.9 ft over 24.4 ft (no drive drawn: kindest place read)"}
+  "1S121BA00600": {item: 518, why: "42.2 percent at its steepest, past the 12 this city prints; 3.5 percent average, 9.5 ft over 274.6 ft (no drive drawn: kindest place read)"}
+  "1S121CB02000": {item: 518, why: "21.4 percent at its steepest, past the 12 this city prints; 23.4 percent average, 3 ft over 12.6 ft (no drive drawn: kindest place read)"}
+  "1S122BD00100": {item: 518, why: "16.9 percent at its steepest, past the 12 this city prints; 17.7 percent average, 2.4 ft over 13.7 ft (no drive drawn: kindest place read)"}
+  "1S123AA00600": {item: 518, why: "23 percent average, 8 ft over 34.7 ft, street line to parking or its lane (lane run straight on to the street); limit 15 percent and 4 ft"}
+  "1S129CA00300": {item: 518, why: "20.2 percent at its steepest, past the 12 this city prints; 9.1 percent average, 9.6 ft over 105.1 ft (no drive drawn: kindest place read)"}
+  "1S132CB03300": {item: 518, why: "19.3 percent average, 5 ft over 25.8 ft, street line to parking or its lane (no drive drawn: kindest place read); limit 15 percent and 4 ft"}
+  "1S136BA02701": {item: 518, why: "21.8 percent average, 4.5 ft over 20.5 ft, street line to parking or its lane (lane run straight on to the street); limit 15 percent and 4 ft"}
+  "1S1E02AB  -04500": {item: 518, why: "19.4 percent average, 4.2 ft over 21.5 ft, street line to parking or its lane (lane run straight on to the street); limit 15 percent and 4 ft"}
+  "1S1E11AA  -08201": {item: 518, why: "19 percent average, 4.1 ft over 21.7 ft, street line to parking or its lane (lane run straight on to the street); limit 15 percent and 4 ft"}
+  "1S1E12CA  -03000": {item: 518, why: "32.8 percent average, 4.9 ft over 14.9 ft, street line to parking or its lane (no drive drawn: kindest place read); limit 15 percent and 4 ft"}
+  "1S1E12DA  -10300": {item: 518, why: "21.2 percent average, 6 ft over 28.4 ft, street line to parking or its lane (lane run straight on to the street); limit 15 percent and 4 ft; cars are parked up by the house at about this place today (reader N6)"}
+  "1S1E28CC  -00700": {item: 518, why: "20.6 percent average, 6.5 ft over 31.5 ft, street line to parking or its lane (lane run straight on to the street); limit 15 percent and 4 ft"}
+  "1S1E30BA  -01500": {item: 518, why: "25.1 percent average, 4 ft over 16 ft, street line to parking or its lane (no drive drawn: kindest place read); limit 15 percent and 4 ft"}
+  "1S1E32DA  -05300": {item: 518, why: "21.4 percent average, 4.4 ft over 20.5 ft, street line to parking or its lane (no drive drawn: kindest place read); limit 15 percent and 4 ft"}
+  "1S225BB03800": {item: 518, why: "26.8 percent average, 8.1 ft over 30.4 ft, street line to parking or its lane (lane run straight on to the street); limit 15 percent and 4 ft"}
+  "1S2E06AB  -09400": {item: 518, why: "32.6 percent average, 4.6 ft over 14.1 ft, street line to parking or its lane (no drive drawn: kindest place read); limit 15 percent and 4 ft"}
+  "2S108BD08100": {item: 518, why: "20.5 percent average, 5.1 ft over 25 ft, street line to parking or its lane (no drive drawn: kindest place read); limit 15 percent and 4 ft"}
+  "2S131BB05500": {item: 518, why: "17.4 percent average, 5.5 ft over 31.6 ft, street line to parking or its lane (no drive drawn: kindest place read); limit 15 percent and 4 ft"}
+  "32E07BC02700": {item: 518, why: "16.2 percent at its steepest, past the 15 this city prints; 10.8 percent average, 3.4 ft over 31.5 ft (stored drive)"}
+  "1N135BC00800": {item: 518, why: "15.1 percent average, 4.5 ft over 29.9 ft, read from 12 ft out in the street; from the lot line 8.9 percent, 1.6 ft over 17.9 ft, under the limit"}
+  "1N1E06CB  -09800": {item: 518, why: "21 percent average, 4.7 ft over 22.4 ft, read from 12 ft out in the street; from the lot line 10.6 percent, 1.1 ft over 10.5 ft, under the limit"}
+  "1N1E07DB  -01100": {item: 518, why: "21.2 percent average, 5.1 ft over 24 ft, read from 12 ft out in the street; from the lot line 26 percent, 3.1 ft over 12 ft, under the limit"}
+  "1N1E10CA  -05000": {item: 518, why: "22.4 percent average, 4.9 ft over 22 ft, read from 12 ft out in the street; from the lot line 23.2 percent, 2.3 ft over 10 ft, under the limit"}
+  "1N1E10CA  -06000": {item: 518, why: "26.8 percent average, 5.9 ft over 22 ft, read from 12 ft out in the street; from the lot line 26.4 percent, 2.6 ft over 10 ft, under the limit"}
+  "1N1E10CC  -12600": {item: 518, why: "18.1 percent average, 4 ft over 22 ft, read from 12 ft out in the street; from the lot line 24.4 percent, 2.4 ft over 10 ft, under the limit"}
+  "1N1E13AD  -04900": {item: 518, why: "21.7 percent average, 4.9 ft over 22.4 ft, read from 12 ft out in the street; from the lot line 29.5 percent, 3.1 ft over 10.4 ft, under the limit"}
+  "1N1E13BD  -07300": {item: 518, why: "27.4 percent average, 6.2 ft over 22.7 ft, read from 12 ft out in the street; from the lot line 20 percent, 2.1 ft over 10.7 ft, under the limit"}
+  "1N1E14CC  -07300": {item: 518, why: "19.1 percent average, 4.4 ft over 23 ft, read from 12 ft out in the street; from the lot line 23.2 percent, 2.6 ft over 11 ft, under the limit"}
+  "1N1E21AD  -10700": {item: 518, why: "21.2 percent average, 4.7 ft over 22.3 ft, read from 12 ft out in the street; from the lot line 25.7 percent, 2.6 ft over 10.3 ft, under the limit"}
+  "1N1E21DA  -14800": {item: 518, why: "19.1 percent average, 4.3 ft over 22.7 ft, read from 12 ft out in the street; from the lot line 20.4 percent, 2.2 ft over 10.8 ft, under the limit"}
+  "1N1E23CA  -01400": {item: 518, why: "19.3 percent average, 4.4 ft over 23 ft, read from 12 ft out in the street; from the lot line 15 percent, 1.7 ft over 11 ft, under the limit"}
+  "1N1E24CC  -03600": {item: 518, why: "16.4 percent average, 4.3 ft over 26.4 ft, read from 12 ft out in the street; from the lot line 26.2 percent, 3.7 ft over 14.2 ft, under the limit"}
+  "1N1E24CC  -05300": {item: 518, why: "19.9 percent average, 5.1 ft over 25.5 ft, read from 12 ft out in the street; from the lot line 24.5 percent, 3.3 ft over 13.5 ft, under the limit"}
+  "1N1E26BB  -05400": {item: 518, why: "20 percent average, 4.4 ft over 22.2 ft, read from 12 ft out in the street; from the lot line 30.6 percent, 3.1 ft over 10.2 ft, under the limit"}
+  "1S114BB00600": {item: 518, why: "20.8 percent average, 5.2 ft over 25 ft, read from 12 ft out in the street; from the lot line 25.6 percent, 3.3 ft over 13 ft, under the limit"}
+  "1S117DA01200": {item: 518, why: "18.2 percent average, 4.5 ft over 24.5 ft, read from 12 ft out in the street; from the lot line 10.8 percent, 1.3 ft over 12.3 ft, under the limit"}
+  "1S123AA04100": {item: 518, why: "19.3 percent average, 4.8 ft over 24.8 ft, read from 12 ft out in the street; from the lot line 16.9 percent, 2.3 ft over 13.5 ft, under the limit"}
+  "1S1E01BA  -00103": {item: 518, why: "19.7 percent average, 4.3 ft over 22 ft, read from 12 ft out in the street; from the lot line 28.5 percent, 2.8 ft over 10 ft, under the limit"}
+  "1S1E02AD  -17100": {item: 518, why: "18.3 percent average, 4.7 ft over 25.5 ft, read from 12 ft out in the street; from the lot line 22.8 percent, 3.1 ft over 13.5 ft, under the limit"}
+  "1S1E02AD  -20400": {item: 518, why: "20.9 percent average, 4.6 ft over 21.9 ft, read from 12 ft out in the street; from the lot line 24.8 percent, 2.5 ft over 9.9 ft, under the limit"}
+  "1S1E02DA  -11400": {item: 518, why: "19.2 percent average, 4.7 ft over 24.3 ft, read from 12 ft out in the street; from the lot line 23.1 percent, 2.8 ft over 12.3 ft, under the limit"}
+  "1S1E11BC  -04800": {item: 518, why: "24.2 percent average, 5.9 ft over 24.2 ft, read from 12 ft out in the street; from the lot line 32.3 percent, 3.9 ft over 12.2 ft, under the limit"}
+  "1S1E12CA  -07200": {item: 518, why: "18.5 percent average, 4 ft over 21.7 ft, read from 12 ft out in the street; from the lot line 29.2 percent, 2.8 ft over 9.7 ft, under the limit"}
+  "1S1E14DB  -11800": {item: 518, why: "19.4 percent average, 4.3 ft over 22 ft, read from 12 ft out in the street; from the lot line 12.7 percent, 1.3 ft over 10 ft, under the limit"}
+  "1S1E20BA  -02000": {item: 518, why: "18.2 percent average, 4.9 ft over 27.2 ft, read from 12 ft out in the street; from the lot line 16.5 percent, 2.5 ft over 15.2 ft, under the limit"}
+  "1S1E22BC  -05500": {item: 518, why: "24.6 percent average, 5.5 ft over 22.5 ft, read from 12 ft out in the street; from the lot line 7.4 percent, 0.8 ft over 10.5 ft, under the limit"}
+  "1S1E22BC  -05600": {item: 518, why: "23 percent average, 5.1 ft over 22.4 ft, read from 12 ft out in the street; from the lot line 23.2 percent, 2.4 ft over 10.4 ft, under the limit"}
+  "1S1E23CC  -07400": {item: 518, why: "21.3 percent average, 4.8 ft over 22.4 ft, read from 12 ft out in the street; from the lot line 33.1 percent, 3.4 ft over 10.4 ft, under the limit"}
+  "1S1E28CC  -00200": {item: 518, why: "22.5 percent average, 7.5 ft over 33.3 ft, read from 12 ft out in the street; from the lot line 14.4 percent, 3.1 ft over 21.3 ft, under the limit"}
+  "1S1E30AD  -11300": {item: 518, why: "19 percent average, 4.3 ft over 22.5 ft, read from 12 ft out in the street; from the lot line 3.2 percent, 0.3 ft over 10.5 ft, under the limit"}
+  "1S1E30CA  -00800": {item: 518, why: "16.9 percent average, 4.6 ft over 27.1 ft, read from 12 ft out in the street; from the lot line 12.4 percent, 1.9 ft over 15.1 ft, under the limit"}
+  "1S1E32DA  -01400": {item: 518, why: "17.1 percent average, 5.5 ft over 32.1 ft, read from 12 ft out in the street; from the lot line 19.4 percent, 3.9 ft over 20.3 ft, under the limit"}
+  "1S213DB01200": {item: 518, why: "20.5 percent average, 4.8 ft over 23.3 ft, read from 12 ft out in the street; from the lot line 6.8 percent, 0.8 ft over 11.3 ft, under the limit"}
+  "1S2E06AD  -07100": {item: 518, why: "20.7 percent average, 4.6 ft over 22.1 ft, read from 12 ft out in the street; from the lot line 30.7 percent, 3.1 ft over 10.1 ft, under the limit"}
+  "1S2E06CB  -04900": {item: 518, why: "20.6 percent average, 4.9 ft over 24 ft, read from 12 ft out in the street; from the lot line 21.7 percent, 2.6 ft over 12 ft, under the limit"}
+  "1S2E12AC  -01100": {item: 518, why: "17.8 percent average, 4.8 ft over 27.3 ft, read from 12 ft out in the street; from the lot line 23.9 percent, 3.6 ft over 15.3 ft, under the limit"}
+  "1S2E18CB  -07500": {item: 518, why: "26.9 percent average, 6.8 ft over 25.4 ft, read from 12 ft out in the street; from the lot line 30 percent but 3.8 to 5.1 ft over 13.3 ft depending on where the drive stands: the kindest place is just under the 4 ft limit"}
+  "31E03AD00202": {item: 518, why: "18.5 percent average, 6 ft over 32.3 ft, read from 12 ft out in the street; from the lot line 9.4 percent, 1.9 ft over 20.4 ft, under the limit"}
+  "32E08CA00100": {item: 518, why: "17.4 percent average, 4.3 ft over 24.8 ft, read from 12 ft out in the street; from the lot line 7.3 percent, 0.9 ft over 12.8 ft, under the limit"}
+  "1S2E22CB  -04800": {item: 518, why: "a reader could not say whether the 18 to 21 percent bank between street and parking can be driven"}
+  "1S1E26AA  -01900": {item: 518, why: "23 percent climb from street to lane, 5.4 ft over 23.5 ft"}
+  "1S110AD01500": {item: 518, why: "20.5 percent climb from street to lane, 8.3 ft over 40 ft"}
+  "1S2E19DC  -08000": {item: 505, why: "no drive is drawn and its lane meets 57th Ave 8.1 degrees off square, over the 5 allowed"}
+  "1S2E19DD  -07500": {item: 505, why: "the drive is 14.4 degrees off square and its mouth could not be shown to be square"}
+  "1S3E04AB  -10500": {item: 518, why: "15.1 percent average, 4.8 ft over 31.9 ft, from 12 ft out; 15.1 percent, 4.8 ft over 31.9 ft, from the pavement edge used by the permanent fix; read to the start of the lane (on to the parking 9.2 percent)"}
+  "1S1E14AC  -04400": {item: 518, why: "16.5 percent average, 5.0 ft over 30.3 ft, from 12 ft out; read to the start of the lane (on to the parking 8.9 percent)"}
+  "1S3E10CA  -07600": {item: 518, why: "15.5 percent average, 4.9 ft over 31.4 ft, from 12 ft out; 15.5 percent, 4.9 ft over 31.4 ft, from the pavement edge used by the permanent fix; read to the start of the lane (on to the parking 9.7 percent)"}
+  "1N2E26AB  -13200": {item: 518, why: "15.1 percent average, 4.2 ft over 27.7 ft, from 12 ft out; 15.7 percent, 4.0 ft over 25.7 ft, from the pavement edge used by the permanent fix; read to the start of the lane (on to the parking 11.1 percent)"}
+  "1N1E21AC  -04400": {item: 518, why: "17.5 percent average, 4.0 ft over 23.0 ft, from 12 ft out; 17.5 percent, 4.0 ft over 23.0 ft, from the pavement edge used by the permanent fix; read to the start of the lane (on to the parking 9.6 percent)"}
+  "1N1E22DA  -05200": {item: 518, why: "19.3 percent average, 4.7 ft over 24.5 ft, from 12 ft out; 27.2 percent, 4.6 ft over 17.0 ft, from the pavement edge used by the permanent fix; read to the start of the lane"}
+  "1S2E06BA  -07500": {item: 518, why: "18.0 percent average, 4.2 ft over 23.6 ft, from 12 ft out; 21.8 percent, 4.2 ft over 19.4 ft, from the pavement edge used by the permanent fix; read to the start of the lane"}
+  "1S2E14CA  -00200": {item: 518, why: "20.6 percent average, 5.6 ft over 27.4 ft, from 12 ft out; 22.5 percent, 5.4 ft over 23.8 ft, from the pavement edge used by the permanent fix; read to the start of the lane"}
+  "1S1E18AB  -04600": {item: 518, why: "15.8 percent average, 4.4 ft over 27.5 ft, from 12 ft out; 16.2 percent, 4.1 ft over 25.5 ft, from the pavement edge used by the permanent fix; read to the start of the lane (on to the parking 11.1 percent)"}
+  "1N2E17CC  -03200": {item: 518, why: "18.1 percent average, 4.0 ft over 22.3 ft, from 12 ft out; 17.3 percent, 4.3 ft over 24.7 ft, from the pavement edge used by the permanent fix; read to the start of the lane (on to the parking 7.5 percent)"}
+  "2S108BB03600": {item: 518, why: "20.0 percent average, 7.8 ft over 39.0 ft, from 12 ft out; 20.0 percent, 7.8 ft over 39.0 ft, from the pavement edge used by the permanent fix; read to the start of the lane (on to the parking 13.5 percent)"}
+  "1S1E32AB  -03100": {item: 518, why: "18.8 percent average, 5.2 ft over 27.5 ft, from 12 ft out; 21.5 percent, 5.1 ft over 23.6 ft, from the pavement edge used by the permanent fix; read to the start of the lane (on to the parking 9.3 percent)"}
+  "1S2E18CD  -08000": {item: 518, why: "15.9 percent, 4.2 ft over 26.2 ft, from the pavement edge used by the permanent fix; read to the start of the parking"}
+  "1S2E08AD  -11900": {item: 518, why: "23.5 percent average, 4.1 ft over 17.5 ft, from 12 ft out; 25.1 percent, 4.1 ft over 16.3 ft, from the pavement edge used by the permanent fix; read to the start of the lane (on to the parking 7.9 percent)"}
+  "1S111CB01500": {item: 518, why: "15.3 percent average, 4.4 ft over 28.6 ft, from 12 ft out; 15.3 percent, 4.4 ft over 28.6 ft, from the pavement edge used by the permanent fix; read to the start of the lane (on to the parking 9.0 percent)"}
+  "1S113CD01200": {item: 518, why: "16.1 percent average, 5.1 ft over 31.3 ft, from 12 ft out; 16.1 percent, 5.1 ft over 31.3 ft, from the pavement edge used by the permanent fix; read to the start of the lane (on to the parking 11.8 percent)"}
+  "1N128CB02200": {item: 518, why: "16.5 percent average, 4.8 ft over 29.3 ft, from 12 ft out; 16.5 percent, 4.8 ft over 29.3 ft, from the pavement edge used by the permanent fix; read to the start of the lane"}
+  "1S1E18BB  -02700": {item: 518, why: "15.1 percent average, 4.9 ft over 32.6 ft, from 12 ft out; 15.7 percent, 4.8 ft over 30.7 ft, from the pavement edge used by the permanent fix; read to the start of the lane (on to the parking 9.5 percent)"}
+  "1S1E15CD  -09500": {item: 518, why: "17.9 percent average, 4.0 ft over 22.5 ft, from 12 ft out; 17.9 percent, 4.1 ft over 22.6 ft, from the pavement edge used by the permanent fix; read to the start of the lane (on to the parking 8.9 percent)"}
+  "1N2E23CC  -00200": {item: 518, why: "16.5 percent average, 5.0 ft over 30.6 ft, from 12 ft out; 18.0 percent, 4.8 ft over 26.7 ft, from the pavement edge used by the permanent fix; read to the start of the lane (on to the parking 9.6 percent)"}
+  "1S1E18AC  -07700": {item: 518, why: "15.3 percent average, 4.2 ft over 27.5 ft, from 12 ft out; read to the start of the lane (on to the parking 8.7 percent)"}
+  "1S2E24DA  -01100": {item: 518, why: "15.5 percent, 4.8 ft over 30.9 ft, from the pavement edge used by the permanent fix; read to the start of the parking"}
+  "1S1E19DD  -05000": {item: 518, why: "18.8 percent average, 6.3 ft over 33.5 ft, from 12 ft out; 17.2 percent, 6.5 ft over 37.9 ft, from the pavement edge used by the permanent fix; read to the start of the lane (on to the parking 12.1 percent)"}
+  "1S113DC01200": {item: 518, why: "15.9 percent average, 4.4 ft over 27.5 ft, from 12 ft out; 15.9 percent, 4.4 ft over 27.5 ft, from the pavement edge used by the permanent fix; read to the start of the lane (on to the parking 8.5 percent)"}
+  "1N2E18CC  -01500": {item: 518, why: "15.9 percent average, 5.6 ft over 35.2 ft, from 12 ft out; 18.5 percent, 5.5 ft over 29.4 ft, from the pavement edge used by the permanent fix; read to the start of the lane (on to the parking 11.4 percent)"}
+  "1S124DB01600": {item: 518, why: "29.0 percent average, 5.9 ft over 20.5 ft, from 12 ft out; 18.2 percent, 7.4 ft over 40.8 ft, from the pavement edge used by the permanent fix; read to the start of the lane (on to the parking 11.5 percent)"}
+  "1N1E24CC  -04300": {item: 518, why: "18.3 percent average, 4.2 ft over 23.0 ft, from 12 ft out; 16.7 percent, 4.5 ft over 26.9 ft, from the pavement edge used by the permanent fix; read to the start of the lane (on to the parking 9.8 percent)"}
+  "1N224CB07100": {item: 518, why: "16.0 percent average, 5.4 ft over 33.5 ft, from 12 ft out; 16.0 percent, 5.4 ft over 33.5 ft, from the pavement edge used by the permanent fix; read to the start of the lane (on to the parking 11.7 percent)"}
+  "1S113AC01503": {item: 518, why: "20.4 percent average, 5.8 ft over 28.6 ft, from 12 ft out; 20.4 percent, 5.8 ft over 28.6 ft, from the pavement edge used by the permanent fix; read to the start of the lane (on to the parking 11.8 percent)"}
+  "1S1E18BD  -03900": {item: 518, why: "19.4 percent average, 5.4 ft over 28.1 ft, from 12 ft out; 18.7 percent, 6.8 ft over 36.1 ft, from the pavement edge used by the permanent fix; read to the start of the lane (on to the parking 11.1 percent)"}
+  "1S1E23AC  -17700": {item: 518, why: "15.7 percent, 4.1 ft over 26.3 ft, from the pavement edge used by the permanent fix; read to the start of the parking"}
+  "1N135CC00500": {item: 518, why: "16.2 percent average, 6.2 ft over 38.3 ft, from 12 ft out; 16.2 percent, 6.2 ft over 38.3 ft, from the pavement edge used by the permanent fix; read to the start of the lane (on to the parking 10.9 percent)"}
+  "1N1E16DA  -13200": {item: 518, why: "20.4 percent average, 4.6 ft over 22.5 ft, from 12 ft out; 21.9 percent, 4.5 ft over 20.6 ft, from the pavement edge used by the permanent fix; read to the start of the lane (on to the parking 10.6 percent)"}
+  "21E14DD00600": {item: 518, why: "10.3 percent on average, past the 10 this city prints; read from the lot line (2.5 ft over 24.7 ft); from the pavement it is under; to the start of the lane"}
+  "21E13CC01200": {item: 518, why: "10.2 percent on average, past the 10 this city prints; read from the lot line (2.7 ft over 26.2 ft); from the pavement it is under; to the start of the lane"}
+  "1S112BB01700": {item: 518, why: "12.1 percent at its steepest, past the 12 this city prints; read from the lot line (1.5 ft over 13.8 ft); from the pavement it is under; to the start of the lane"}
+  "1S128DA06000": {item: 518, why: "14.0 percent at its steepest, past the 12 this city prints; read from the pavement (2.7 ft over 27.2 ft, 9.7 percent average); also over from the lot line; to the start of the lane"}
+  "1S211AB07900": {item: 520, why: "second street missed: the north line is the turning circle of 210th (39 ft, the existing house drives there, class unread); the drive opens onto Johnson St, a collector"}
+  "1S2E17BA  -12400": {item: 520, why: "second street missed: SE Raymond St runs along 200 ft of the rear line (class unread); the drive opens onto Foster, an arterial"}
+  "1S2E01CB  -03200": {item: 520, why: "second street missed: SE Stephens St ends on 50 ft of the west line and 147th Ave touches 25 ft of the south line; the drive opens onto Mill, a neighborhood collector"}
+  "1S3E07DB  -05700": {item: 520, why: "second street missed: SE Bush/Rhone right-of-way touches 31 ft of the rear line, a local street; the drive opens onto 174th, a neighborhood collector"}
+  "1S130DC02600": {item: 520, why: "second street missed: Crest St ends on 17 ft of the rear line (class unread); the drive opens onto 170th, a collector"}
+  "1S1E01BA  -00102": {item: 520, why: "second street missed: SE Alder/32nd right-of-way touches 50 ft at the southeast (class unread); the drive opens onto Stark, a neighborhood collector"}
+  "1S1E13DA  -00900": {item: 520, why: "UNBUILT second street missed: the 60 ft SE Ellis St right-of-way runs along the 100 ft south line, no pavement, class unread; the drive opens onto Cesar Chavez, a neighborhood collector"}
+  "1N2E25BA  -01100": {item: 520, why: "UNBUILT second street missed: a 30 ft public right-of-way runs along the 284 ft side line, no pavement, class unread; the drive opens onto 148th, a collector"}
+  "1S2E01BA  -06600": {item: 520, why: "UNBUILT second street missed: a 23 ft piece of the 149th line runs along the 101 ft rear line, not a city street on the ground, class unread; the drive opens onto 148th, a collector"}
+  "32E06DB02203": {item: 520, why: "UNBUILT second street missed: a 20 ft public right-of-way runs along the 307 ft side line, no pavement, class unread; the drive opens onto Central Point, a neighborhood collector"}
+  "1S3E10AC  -05100": {item: 523, why: "Gresham DRL-2 prints a 20 ft maximum front setback on Downtown Local streets (Table 4.1130, or/multnomah/gresham/4/4.1130.txt#L94,L109); the zone stores none. The building stands 97.9 ft from 4th St (83.9 ft after the street widening); 5th St 22.1 ft (13.6) and Linden Ave 25.5 ft (11.7) pass only after widening"}
+  "1S2E08DD  -03900": {item: 521, why: "drawn drive on Boise St is about 3 ft too near the 82nd Ave corner (80 ft asked)"}
+  "1S2E08DD  -05800": {item: 521, why: "drawn drive on Holgate Blvd is about 23 ft too near the 82nd Ave corner (108 ft asked)"}
+  "12E28BA02500": {item: 518, why: "the way in from the street crosses 164 sq ft of ground too steep to pave; no drive is drawn there; the kindest spot read; 10.5 percent average, 3.4 ft over 32.6 ft"}
+  "1N128DC01502": {item: 518, why: "the way in from the street crosses 257 sq ft of ground too steep to pave; no drive is drawn there; the stretch between the street and the lane; 13.1 percent average, 6.5 ft over 49.8 ft"}
+  "1N135AB01900": {item: 518, why: "the way in from the street crosses 148 sq ft of ground too steep to pave; no drive is drawn there; the kindest spot read; 11.7 percent average, 4.1 ft over 34.9 ft"}
+  "1N135AB02200": {item: 518, why: "the way in from the street crosses 186 sq ft of ground too steep to pave; no drive is drawn there; the stretch between the street and the lane; 11.1 percent average, 6.1 ft over 54.7 ft"}
+  "1N135AC01401": {item: 518, why: "the way in from the street crosses 16 sq ft of ground too steep to pave; no drive is drawn there; the stretch between the street and the lane; 12.5 percent average, 5.4 ft over 43.4 ft"}
+  "1N1E03AD  -06700": {item: 518, why: "the way in from the street crosses 234 sq ft of ground too steep to pave; no drive is drawn there; the stretch between the street and the lane; 9.2 percent average, 5.5 ft over 60.1 ft"}
+  "1N1E06CB  -16600": {item: 518, why: "the way in from the street crosses 91 sq ft of ground too steep to pave; no drive is drawn there; the kindest spot read; 13.1 percent average, 3.1 ft over 23.4 ft"}
+  "1N1E10CD  -09300": {item: 518, why: "the way in from the street crosses 117 sq ft of ground too steep to pave; no drive is drawn there; the stretch between the street and the lane; 12.4 percent average, 4.7 ft over 37.9 ft"}
+  "1N1E13CA  -16900": {item: 518, why: "the way in from the street crosses 53 sq ft of ground too steep to pave; no drive is drawn there; the kindest spot read; 5.7 percent average, 1.7 ft over 30.0 ft"}
+  "1N1E13DC  -03200": {item: 518, why: "the way in from the street crosses 63 sq ft of ground too steep to pave; no drive is drawn there; the stretch between the street and the lane; 9.2 percent average, 2.5 ft over 27.5 ft"}
+  "1N1E14CB  -16300": {item: 518, why: "the way in from the street crosses 188 sq ft of ground too steep to pave; no drive is drawn there; the stretch between the street and the lane; 14.8 percent average, 4.8 ft over 32.2 ft"}
+  "1N1E25AA  -03500": {item: 518, why: "the way in from the street crosses 138 sq ft of ground too steep to pave; no drive is drawn there; the stretch between the street and the lane; 9.2 percent average, 3.9 ft over 42.9 ft"}
+  "1N2E24CD  -00800": {item: 518, why: "the way in from the street crosses 216 sq ft of ground too steep to pave; no drive is drawn there; the stretch between the street and the lane; 4.8 percent average, 3.1 ft over 63.9 ft"}
+  "1N2E30BB  -08400": {item: 518, why: "the way in from the street crosses 43 sq ft of ground too steep to pave; no drive is drawn there; the kindest spot read; 10.0 percent average, 2.8 ft over 28.1 ft"}
+  "1N2E31CD  -04100": {item: 518, why: "the way in from the street crosses 142 sq ft of ground too steep to pave; no drive is drawn there; the stretch between the street and the lane; 11.9 percent average, 4.8 ft over 40.0 ft"}
+  "1N2E31DB  -21700": {item: 518, why: "the way in from the street crosses 282 sq ft of ground too steep to pave; no drive is drawn there; the kindest spot read; 7.3 percent average, 3.9 ft over 54.2 ft"}
+  "1S113DB06200": {item: 518, why: "the way in from the street crosses 233 sq ft of ground too steep to pave; no drive is drawn there; the stretch between the street and the lane; 14.6 percent average, 5.2 ft over 36.0 ft"}
+  "1S114DB05300": {item: 518, why: "the way in from the street crosses 123 sq ft of ground too steep to pave; no drive is drawn there; the stretch between the street and the lane; 9.1 percent average, 4.4 ft over 48.7 ft"}
+  "1S114DC02200": {item: 518, why: "the way in from the street crosses 20 sq ft of ground too steep to pave; no drive is drawn there; the stretch between the street and the lane; 5.2 percent average, 3.1 ft over 58.7 ft"}
+  "1S123AB01502": {item: 518, why: "the way in from the street crosses 100 sq ft of ground too steep to pave; no drive is drawn there; the stretch between the street and the lane; 7.0 percent average, 2.7 ft over 39.0 ft"}
+  "1S124CC05800": {item: 518, why: "the way in from the street crosses 103 sq ft of ground too steep to pave; no drive is drawn there; the stretch between the street and the lane; 5.0 percent average, 3.1 ft over 62.8 ft"}
+  "1S1E02AB  -04300": {item: 518, why: "the way in from the street crosses 105 sq ft of ground too steep to pave; no drive is drawn there; the stretch between the street and the lane; 14.9 percent average, 5.2 ft over 34.8 ft"}
+  "1S1E02AD  -20800": {item: 518, why: "the way in from the street crosses 124 sq ft of ground too steep to pave; no drive is drawn there; the stretch between the street and the lane; 8.1 percent average, 4.5 ft over 56.1 ft"}
+  "1S1E12AC  -12200": {item: 518, why: "the way in from the street crosses 22 sq ft of ground too steep to pave; no drive is drawn there; the stretch between the street and the lane; 12.9 percent average, 3.6 ft over 28.0 ft"}
+  "1S1E12DD  -17300": {item: 518, why: "the way in from the street crosses 375 sq ft of ground too steep to pave; no drive is drawn there; the stretch between the street and the lane; 8.5 percent average, 6.5 ft over 76.1 ft"}
+  "1S1E13DD  -14300": {item: 518, why: "the way in from the street crosses 26 sq ft of ground too steep to pave; no drive is drawn there; the kindest spot read; 9.2 percent average, 4.2 ft over 45.2 ft"}
+  "1S2E03AB  -14900": {item: 518, why: "the way in from the street crosses 164 sq ft of ground too steep to pave; no drive is drawn there; the stretch between the street and the lane; 9.3 percent average, 2.7 ft over 28.6 ft"}
+  "1S2E06AB  -08900": {item: 518, why: "the way in from the street crosses 93 sq ft of ground too steep to pave; no drive is drawn there; the stretch between the street and the lane; 13.6 percent average, 3.1 ft over 22.9 ft"}
+  "1S2E06AD  -03200": {item: 518, why: "the way in from the street crosses 244 sq ft of ground too steep to pave; no drive is drawn there; the stretch between the street and the lane; 8.6 percent average, 3.7 ft over 42.9 ft"}
+  "1S2E12BA  -04300": {item: 518, why: "the way in from the street crosses 64 sq ft of ground too steep to pave; no drive is drawn there; the stretch between the street and the lane; 16.1 percent average, 3.6 ft over 22.3 ft"}
+  "1S2E18CB  -02900": {item: 518, why: "the way in from the street crosses 135 sq ft of ground too steep to pave; no drive is drawn there; the kindest spot read; 12.3 percent average, 3.6 ft over 28.9 ft"}
+  "21E24BD01501": {item: 518, why: "the way in from the street crosses 10 sq ft of ground too steep to pave; no drive is drawn there; the stretch between the street and the lane; 4.3 percent average, 2.8 ft over 64.2 ft"}
+  "2S108AA01200": {item: 518, why: "the way in from the street crosses 28 sq ft of ground too steep to pave; no drive is drawn there; the kindest spot read; 10.7 percent average, 5.2 ft over 48.4 ft"}
+  "2S108BA04900": {item: 518, why: "the way in from the street crosses 257 sq ft of ground too steep to pave; no drive is drawn there; the stretch between the street and the lane; 12.8 percent average, 14.1 ft over 110.0 ft"}
+  "2S109BA01300": {item: 518, why: "the way in from the street crosses 336 sq ft of ground too steep to pave; no drive is drawn there; the stretch between the street and the lane; 4.0 percent average, 2.0 ft over 50.3 ft"}
+  "1S113DA04500": {item: 518, why: "the way in from the street crosses 10 sq ft of ground too steep to pave; no drive is drawn there; the kindest spot read; 7.9 percent average, 3.2 ft over 40.4 ft"}
+  "2S108AB01602": {item: 521, why: "ACCESS-DRIVE-FRONT-YARD (never asked of the drive as finally drawn; bends in front of the homes on a busy street)"}
+  "1S135AD00100": {item: 521, why: "its side door has not been judged against CDC 430-84; the next release reads it YELLOW"}

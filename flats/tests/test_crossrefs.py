@@ -928,6 +928,10 @@ def test_every_document_either_claims_a_chapter_or_is_a_whole_code() -> None:
         # resolution and order numbered by its own chapters, not a city's code.
         "or/cws.dc-standards.ch1.txt",
         "or/cws.dc-standards.ch3.txt",
+        # Its Chapter 5 and Oregon City's sewer standards print the width of a
+        # public pipe's easement (FOLLOWUPS 514); standards, not code chapters.
+        "or/cws.dc-standards.ch5.txt",
+        "or/clackamas/oregon-city/sewer-standards.txt",
         # The evidence for Troutdale's visual-runway ruling (rulings.yaml
         # 2026-11-30-troutdale-ttd-visual-runway; FOLLOWUPS 232): two
         # sections of a federal regulation (14 CFR 77.3, 77.19), the FAA's
