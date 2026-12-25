@@ -281,7 +281,7 @@ def test_a_drive_is_shown_only_where_a_car_uses_every_stall_from_it(green, monke
     monkeypatch.setattr(quadfit, "stream_checked", lambda s, lot: s)
     for opens in (True, False):
         monkeypatch.setattr(quadfit, "_mouth_open", lambda *a, opens=opens: opens)
-        assert quadfit._drive_shown_kept(s, s.lot, lambda s: s) is opens
+        assert quadfit._drive_shown_kept(s, s.lot, lambda s: s, lambda s, lot: False) is opens
 
 
 def test_a_court_without_a_lane_is_asked_of_the_car_at_its_end(green, monkeypatch) -> None:
