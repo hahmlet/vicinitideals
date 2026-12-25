@@ -338,3 +338,35 @@ def test_the_batch_asks_for_the_rows_own_plan(green, monkeypatch) -> None:  # no
     assert quadfit._work_chunk([{}])[0]["colour"] == "red"
     row = quadfit._work_chunk([{known_plan.KEY: plans}])[0]
     assert row["colour"] == "green" and json.loads(row["foundation_cap"])[known_plan.KEY]["room"] == ROOM
+
+
+def test_a_plan_moved_off_the_spot_it_was_asked_for_is_asked_for_there_too(green, tmp_path) -> None:  # noqa: F811
+    """1S2E20AB  -08000: release 32 asked for release 31's plan and a later
+    check stood it 19 ft over, where one reading of the lot has no plan
+    (FOLLOWUPS 538)."""
+    pd = pytest.importorskip("pandas")
+    lots = ("moved", "stayed", "named", "refused")
+    was = _release(tmp_path, "r1", **{t: ("yellow", 0) for t in lots})
+    now = _release(tmp_path, "r2", moved=("yellow", 90), stayed=("yellow", 0), named=("yellow", 90), refused=("yellow", 90))
+    frame = pd.read_parquet(now[1])
+    past = {"release": "r1", "room": {}}
+    there = [[7.0, 0.0], [87.0, 0.0], [87.0, 25.0], [7.0, 25.0]]
+    frame["foundation_cap"] = [
+        json.dumps({known_plan.KEY: {**past, "asked": there} if t == "named" else past}) for t in frame["TLID"]]
+    frame.to_parquet(now[1])
+    bad = _said(tmp_path, "r1", ("refused", "YELLOW>GREEN", "wrong"))
+    out = tmp_path / "known.parquet"
+    known_plan.build([was, now], out, [("r1", bad)])
+    kept = {t: p["pod"] for t, p in known_plan.read(out).items()}
+    assert {t: p["asked"] and p["asked"][0][0] for t, p in kept.items()} == {
+        "moved": 0, "stayed": None, "named": 7.0, "refused": None}
+    assert {p["release"] for p in kept.values()} == {"r2"}
+
+    # Looked for where it was drawn first, the whole way, and then there.
+    red = _red(green)
+    plan = {**_plan(green, "green"), "asked": there}
+    run, asked = _run(red, *[red] * 4, green)
+    out = _screened(green, run, {green.design.key: plan})
+    assert out.signed is green.signed and len(asked) == 5
+    note = out.foundation[known_plan.KEY]
+    assert (note["near_ft"], note["asked"]) == (0.0, there)

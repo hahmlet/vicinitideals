@@ -19,6 +19,12 @@ asks for another reading's plan), the same way round, with the same room for
 its steps, and with the same street its front where the owner may name it. The
 better colour is kept.
 
+A plan that was itself a past release's may stand away from where it was asked
+for: a later check moved it. It is asked for where it was drawn, and then where
+the plan it came of was, for only that spot may answer every way the lot is
+read (1S2E20AB  -08000: 19 ft over, and with a private drive no street the hose
+reaches from the first spot alone; FOLLOWUPS 538).
+
 Only where to look is taken from the past, never an answer: the plan is drawn
 on today's ground from a window today's fit lists, and every check reads it as
 it reads any other. A plan that was GREEN by a mistake since put right fails
@@ -57,6 +63,8 @@ import argparse
 import contextlib
 import csv
 import dataclasses
+import functools
+import itertools
 import json
 import math
 import subprocess
@@ -101,7 +109,7 @@ SAME_FRONT_DEG = 5.0
 #: What :mod:`flats.ingest.held_plan` ranks a colour.
 RANK = {"green": 2, "yellow": 1}
 READ = ("TLID", "design", "colour", "fit_orientation", "front_deg", "drawing", "foundation_cap")
-COLUMNS = ("TLID", "design", "colour", "way", "front_deg", "building", "room", "release", "held")
+COLUMNS = ("TLID", "design", "colour", "way", "front_deg", "building", "room", "release", "asked", "held")
 #: What a person said of a plan (:func:`verdicts`), least good first: called it
 #: wrong; held its lot, for what the plan alone may not have done; called it
 #: right.
@@ -149,10 +157,17 @@ def _afresh(lot: Any, work: Work) -> Any:
     return dataclasses.replace(lot, second=second, searches=Searches(work))
 
 
+def _spots(plan: Mapping[str, Any]) -> list[Mapping[str, Any]]:
+    """``plan`` where it was drawn, then where it had been asked for."""
+    return [plan, {**plan, "building": plan["asked"]}] if plan.get("asked") else [plan]
+
+
 def _noted(s: Any, plan: Mapping[str, Any], near: float, first: Any) -> Any:
     facts = dict(s.foundation or {})
     facts[KEY] = {"release": plan["release"], "colour": plan["colour"], "near_ft": near,
                   "instead_of": first.signed.colour.value, "room": plan.get("room") or {}}
+    if plan["building"] is plan.get("asked"):
+        facts[KEY]["asked"] = plan["asked"]
     if plan.get("held"):
         facts[KEY]["held"] = True
         s = _capped(s, plan)
@@ -194,15 +209,15 @@ def screened(
     out = []
     for design, s in zip(designs, run(lot, designs), strict=True):
         plan, first, work = plans.get(design.key), s, Work()
-        for near in NEAR_FT if plan is not None else ():
+        for spot, near in itertools.product(_spots(plan), NEAR_FT) if plan is not None else ():
             if held_plan.rank(s) >= RANK.get(plan["colour"], 0):
                 break
             front = _front(plan, first, lambda one: fronts(lot, one))
             named = contextlib.nullcontext() if front is None else fronting(front)
             with only_orientation(Orientation(plan["way"])), named:
-                (other,) = run(_afresh(lot, work), [_asked(design, plan, near)])
+                (other,) = run(_afresh(lot, work), [_asked(design, spot, near)])
             if held_plan.rank(other) > held_plan.rank(s):
-                s = _noted(other, plan, near, first)
+                s = _noted(other, spot, near, first)
         out.append(s)
     return out
 
@@ -317,13 +332,18 @@ def _best(
                 continue
             steps = json.loads(cap) if isinstance(cap, str) else {}
             past = steps.get(KEY)
-            if past is not None and "room" not in past:
-                # Release 32's did not say (FOLLOWUPS 530): it is the room of
-                # the plan it was given, the best there was.
+            asked = None
+            if past is not None:
+                # The plan it was given: the best there was.
                 given = _newest_best(plans.get(key, ())) if judged else held
-                past["room"] = json.loads(given[6]) if given else {}
+                if "room" not in past:  # release 32's did not say (FOLLOWUPS 530)
+                    past["room"] = json.loads(given[6]) if given else {}
+                asked = past.get("asked") or (json.loads(given[5]) if given and given[7] == past["release"] else None)
+                if asked is not None and _apart(asked, plan["building"]) <= SAME_FT:
+                    asked = None
             room = json.dumps(_room_of(steps))
-            kept = (tlid, design, colour, way, front, json.dumps(plan["building"]), room, release, False)
+            asked = asked and json.dumps(asked)
+            kept = (tlid, design, colour, way, front, json.dumps(plan["building"]), room, release, asked, False)
             if judged:
                 plans.setdefault(key, []).append(kept)
             else:
@@ -335,7 +355,13 @@ def _best(
                 if key[0].rstrip() == lot:
                     read.setdefault(key, []).append((None, what))
     for key, some in plans.items():
-        stands = [(p, _said_of(json.loads(p[5]), read.get(key, ()))) for p in some]
+        of = functools.partial(_said_of, read=read.get(key, ()))
+        stands = [(p, of(json.loads(p[5]))) for p in some]
+        # Nor is a spot asked for that they said worse of than of the plan.
+        stands = [
+            ((*p[:8], None, p[9]), what) if p[8] and _worse(of(json.loads(p[8])), what) != what else (p, what)
+            for p, what in stands
+        ]
         left = [(*p[:2], "yellow", *p[3:-1], True) if what == HELD else p for p, what in stands if what != WRONG]
         if left:
             best[key] = _newest_best(left)
@@ -386,6 +412,7 @@ def read(path: Path) -> dict[str, dict[str, dict[str, Any]]]:
         out.setdefault(tlid, {})[design] = {
             **kept, "building": json.loads(kept["building"]), "room": json.loads(kept["room"]),
             "front_deg": None if front is None or math.isnan(front) else float(front), "held": bool(kept["held"]),
+            "asked": json.loads(kept["asked"]) if isinstance(kept["asked"], str) else None,
         }
     return out
 
