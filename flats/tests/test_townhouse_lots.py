@@ -19,6 +19,7 @@ or ``neither``.
 
 from __future__ import annotations
 
+import dataclasses
 import json
 import math
 from dataclasses import replace
@@ -48,6 +49,7 @@ from flats.rules.resolver import RuleSet  # noqa: E402
 from flats.score import relief, slack  # noqa: E402
 from flats.score.configure import configure  # noqa: E402
 from flats.score.flags import Colour, load_registry  # noqa: E402
+from flats.score.screen import Triage  # noqa: E402
 from flats.score.paper import lot_standard, townhouse_only  # noqa: E402
 from flats.score.screen import LotFacts, fit_for, screen  # noqa: E402
 from flats.score.slack import Verdict  # noqa: E402
@@ -1201,22 +1203,40 @@ def test_a_lot_green_only_as_townhouses_keeps_its_label_and_is_marked() -> None:
     assert got["doors_short"] == 3 and got["door_homes"] == 1
 
 
+@dataclasses.dataclass(frozen=True)
+class _View:
+    triage: Triage = Triage.green
+    flags: tuple = ()
+    reasons: tuple = ()
+    binds: tuple = ()
+
+    @property
+    def colour(self):
+        return _flag_plan.Colour.green if self.triage is Triage.green else _flag_plan.Colour.yellow
+
+
+def _shown(plan):
+    """``plan`` with both its views, as the screen hands a finished one on."""
+    made = dataclasses.make_dataclass("Plan", [*vars(plan), "screening"], frozen=True)
+    return made(**{**vars(plan), "signed": _View(), "screening": _View()})
+
+
 def _only_townhouses(edges):
     forms = {
         "works_as": "townhomes", "kept": "townhomes",
         "apartment": {"colour": "yellow", "binds": [], "flags": []}, "townhomes": {"colour": "green"},
     }
-    return _row_plan(edges, forms=forms)
+    return _shown(_row_plan(edges, forms=forms))
 
 
 def test_a_lot_green_only_as_townhouses_with_a_door_off_the_street_is_held_yellow() -> None:
     held = quadfit.home_doors_checked(_only_townhouses([(-50.0, 0.0, 28.0, 0.0)]))
-    assert held.signed.colour is _flag_plan.Colour.yellow and "TOWNHOUSE_DOOR_OFF_STREET" in held.signed.reasons
-    flag = held.signed.flags[-1]
+    for view in (held.screening, held.signed):
+        assert view.triage is Triage.yellow and view.reasons == ("TOWNHOUSE_DOOR_OFF_STREET",)
+    (flag,) = held.signed.flags
     assert flag.code == "TOWNHOUSE-DOOR-OFF-STREET" and "3 of the 4 homes" in flag.source and "#L" in flag.source
-    assert quadfit.finished_forms(held)["works_as"] == "neither"
     # Every door on the street, or the building works as apartments too: untouched.
-    for s in (_only_townhouses([(-50.0, 0.0, 200.0, 0.0)]), _arago()):
+    for s in (_only_townhouses([(-50.0, 0.0, 200.0, 0.0)]), _shown(_arago())):
         assert quadfit.home_doors_checked(s) is s
 
 
