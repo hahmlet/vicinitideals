@@ -44,7 +44,7 @@ def test_a_climb_just_inside_is_noted_with_its_numbers_and_stays_green(green) ->
     assert got.signed.colour is flag_plan.Colour.green
     assert (got.signed.reasons, got.signed.triage) == (green.signed.reasons, green.signed.triage)
     (flag,) = [f for f in got.signed.flags if f.code == ground_close.FLAG]
-    assert "average 29.5 percent, 9.4 ft over 32 ft" in flag.source and "confirm by survey" in flag.source
+    assert "from the pavement 29.5 percent, 9.4 ft over 32 ft" in flag.source and "confirm by survey" in flag.source
     assert "close to 30 percent" in flag.source and "a survey may clear it" not in flag.source
 
 

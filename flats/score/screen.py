@@ -531,10 +531,10 @@ CLOSER_LOOK_PLAN_ON_STEEP = "CLOSER_LOOK_PLAN_ON_STEEP"
 #: city prints, or its climb is in doubt, and no gentler spot was found
 #: (:mod:`flats.ingest.climb`, FOLLOWUPS 518). Never GREEN on it, never RED.
 CLOSER_LOOK_STREET_CLIMB = "CLOSER_LOOK_STREET_CLIMB"
-#: It averages over 30 percent on the kindest way in of every plan tried: RED
+#: It is over 30 percent on the lot itself on the kindest way in of every plan tried: RED
 #: (Steph 2026-12-24, rulings.yaml ``2026-12-24-street-to-parking-climb``).
 STREET_CLIMB_CHECK = "street_climb_pct"
-#: It averages 15 to 30 percent, or the way in crosses a bank: the colour
+#: It is 15 to 30 percent, or the way in crosses a bank: the colour
 #: unmoved, never among the reasons.
 STREET_CLIMB_NOTED = "STREET_CLIMB_NOTED"
 #: The plan's ground clears its limit by less than the ground map's own error

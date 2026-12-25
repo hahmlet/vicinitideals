@@ -16,22 +16,23 @@ parking stood 8 ft above a street 15 ft away.
   (``flats/config/climb.yaml``). Where the recorded edge is farther out than
   that it is read from there too, so a wide flat verge does not average a bank
   away. At the lot line itself off an alley or a private road, paved to its edge.
-* **How steep** (:func:`read`), the average along the drive's middle to where
-  the lane or the parking starts (Steph 2026-12-24: "over 30% is red with flag.
-  I looked at Francis St and it looks fine."; 1S1E12DA  -10300 averages 17
-  percent from the pavement, 21 on the lot itself). A lane beside the building is its own piece, kept off
-  steep ground by :mod:`flats.ingest.ground_barred`.
+* **How steep** (:func:`read`), averaged along the drive's middle to where the
+  lane or the parking starts, on the lot itself (from the lot line) and from the
+  pavement (Steph 2026-12-24: "over 30% is red with flag. I looked at Francis St
+  and it looks fine."; 1S1E12DA  -10300, shown as 21 percent, 6 ft over 28 ft,
+  its climb on the lot itself). A lane beside the building is its own piece,
+  kept off steep ground by :mod:`flats.ingest.ground_barred`. Each asks
+  ``min_bank_ft`` (4 ft, ``flats/config/slope.yaml``) of rise or fall as well.
 
-  * Over ``note_over_pct`` (15) with ``min_bank_ft`` (4 ft, ``flats/config/
-    slope.yaml``) or more of rise or fall: GREEN with a note giving the
-    average, the rise and the length, and the climb on the lot itself.
-  * A drive over ground steeper than 15 percent, or a bank beside it, is the
-    same note: judged by this average, no longer by the ground it crosses.
-  * Over ``red_over_pct`` (30) with that much rise: RED (:data:`STREET_CLIMB_
+  * Over ``red_over_pct`` (30) on the lot itself: RED (:data:`STREET_CLIMB_
     CHECK`), once :func:`search` has tried the other plans and none gentler was
     found. YELLOW where that search could not run, where only the coarse 10 m
-    model answers, where one reading of the pavement's edge is over and the
-    other is not, or where another way in could not be read.
+    model answers, or where another way in could not be read.
+  * Not that, but over it from the pavement, by either reading of its edge:
+    YELLOW. The bank in the public strip is not the owner's to cut.
+  * Over ``note_over_pct`` (15) by either: GREEN with a note giving both.
+  * A drive over ground steeper than 15 percent, or a bank beside it, is the
+    same note: judged by its climb, no longer by the ground it crosses.
   * Over a grade the city prints: YELLOW, whatever the average, over the ground
     that city's words cover (``cap_reach``): most leave the public strip out. A
     miss the ground map's own error could make still holds; the note says so.
@@ -90,7 +91,7 @@ def _config() -> dict[str, Any]:
 
 
 def limits() -> tuple[float, float]:
-    """The average climb a lot is noted over, and RED over, percent."""
+    """The climb a lot is noted over, and RED over, percent."""
     doc = _config()
     return float(doc["note_over_pct"]), float(doc["red_over_pct"])
 
@@ -119,11 +120,12 @@ class Run:
 
 @dataclasses.dataclass(frozen=True)
 class Climb:
-    """A run's average (percent), rise or fall and length (feet), what is to be
-    said of it (``why``) and how it reads (``verdict``). ``coarse``: off the
-    10 m model. ``on_pct``: the average on along a lane to the parking, where
-    there is one. ``lot``: the same three for the part on the lot itself.
-    ``near``: every miss is one the ground map's own error could make."""
+    """A run's average from the pavement (percent), its rise or fall and length
+    (feet), what is to be said of it (``why``) and how it reads (``verdict``).
+    ``coarse``: off the 10 m model. ``on_pct``: the average on along a lane to
+    the parking, where there is one. ``lot``: the same three on the lot itself,
+    from the lot line; None where the parking or lane starts there. ``near``:
+    every miss is one the ground map's own error could make."""
 
     average_pct: float
     rise_ft: float
@@ -141,9 +143,8 @@ class Climb:
 
     @property
     def said(self) -> str:
-        run = f"average {self.average_pct:.1f} percent, {self.rise_ft:.1f} ft over {self.length_ft:.0f} ft"
-        if self.lot is not None:
-            run += "; on the lot itself {:.1f} percent, {:.1f} ft over {:.0f} ft".format(*self.lot)
+        run = "" if self.lot is None else "on the lot itself {:.1f} percent, {:.1f} ft over {:.0f} ft; ".format(*self.lot)
+        run += f"from the pavement {self.average_pct:.1f} percent, {self.rise_ft:.1f} ft over {self.length_ft:.0f} ft"
         if self.on_pct is not None:
             run += f"; {self.on_pct:.0f} percent on along the lane to the parking"
         run += ", on the coarse 10 m ground map, to be confirmed on site" if self.coarse else ""
@@ -378,20 +379,29 @@ def _asked(run: Run, s: Any, lot: Any, terrain: Any, roads: Any, off_ft: float =
                 return None
             over += [p for p in past if p not in over]
 
-    def past_pct(pct: float) -> list[tuple[float, float, float]]:
-        return [r for r in reads if (r[1] + off_ft) / r[2] * 100.0 > pct and r[1] + off_ft >= ruled.min_bank_ft]
+    here = _ground_along(run.first, run.width_ft, terrain) if run.first.length >= LEAST_FT else None
+    if here is None and run.first.length >= LEAST_FT:
+        return None
+    ramp = None if here is None else _average(here[0])
 
-    bank = f"on average with {ruled.min_bank_ft:g} ft or more of climb"
-    why, steep, verdict = [*(text for text, _ in over), *taken], past_pct(red_over), CLEAR
-    if steep:
-        verdict = HELD if over or coarse or len(steep) < len(reads) else RED
-        why.append(f"{'close to' if off_ft else 'over'} {red_over:g} percent {bank}")
+    def past_pct(pct: float, of: list[Any]) -> list[tuple[float, float, float]]:
+        return [r for r in of if r and (r[1] + off_ft) / r[2] * 100.0 > pct and r[1] + off_ft >= ruled.min_bank_ft]
+
+    bank = f"with {ruled.min_bank_ft:g} ft or more of climb"
+    how = "close to" if off_ft else "over"
+    why, verdict = [*(text for text, _ in over), *taken], CLEAR
+    if steep := past_pct(red_over, [ramp]):
+        verdict = HELD if over or coarse else RED
+        why.append(f"{how} {red_over:g} percent on the lot itself {bank}")
+    elif steep := past_pct(red_over, reads):
+        verdict = HELD
+        why.append(f"{how} {red_over:g} percent from the pavement {bank}, where the public strip is not the owner's to cut")
         if len(steep) < len(reads):
             why.append("read from one edge of the pavement and not from another: " + " and ".join(f"{p:.1f} percent over {long:.0f} ft" for p, _, long in reads))
     elif over or taken:
         verdict = HELD
     elif not off_ft:
-        if past_pct(note_over):
+        if past_pct(note_over, [ramp, *reads]):
             why.append(f"over {note_over:g} percent {bank}")
         if (sqft := ground_barred.steep_sqft(lot, way_in)) > side_drive.GRAZE_SQFT:
             why.append(f"the way in crosses {sqft:,.0f} sq ft of ground steeper than {ruled.steep_over_pct:g} percent, a bank to cut or to hold with a wall")
@@ -400,8 +410,7 @@ def _asked(run: Run, s: Any, lot: Any, terrain: Any, roads: Any, off_ft: float =
     near = verdict >= HELD and not off_ft and not taken and all(n for _, n in over) and all(
         rise - off < ruled.min_bank_ft or (rise - off) / long * 100.0 <= red_over for _, rise, long in steep
     )
-    here = _ground_along(run.first, run.width_ft, terrain) if run.first.length >= LEAST_FT else None
-    return Climb(*(max(reads) if why else reads[0]), tuple(why), verdict, coarse, on, near, None if here is None else _average(here[0]))
+    return Climb(*(max(reads) if why else reads[0]), tuple(why), verdict, coarse, on, near, ramp)
 
 
 def _average(prof: Any) -> tuple[float, float, float]:
@@ -460,7 +469,7 @@ def read(s: Any, lot: Any, terrain: Any, roads: Any = None, *, off_ft: float = 0
             got.append(at)
     if not got:
         return Climb(0.0, 0.0, 0.0) if _on_the_street(s, lot) else None
-    best = min(got, key=lambda c: (c.verdict, len(c.why), c.average_pct))
+    best = min(got, key=lambda c: (c.verdict, len(c.why), max(c.average_pct, c.lot[0] if c.lot else 0.0)))
     if best.verdict == RED and unread:
         return dataclasses.replace(best, verdict=HELD, why=(*best.why, "and another way in could not be read"))
     return best
@@ -532,7 +541,7 @@ def checked(
     got = read(s, here, terrain, roads)
     if got is None:
         return _held(s, f"the climb from the pavement to the parking could not be read on the ground map ({RULING})") if green else s
-    said = f"from the pavement to the parking the ground is {got.said}"
+    said = f"the way in from the street to the parking climbs or falls {got.said}"
     if got.verdict == RED and tried(s, lot):
         return _red(s, got, said)
     if not green or got.verdict == CLEAR:
@@ -564,7 +573,7 @@ def _held(s: Any, source: str) -> Any:
 def _red(s: Any, got: Climb, said: str) -> Any:
     limit = limits()[1]
     source = f"{said}, and no plan with a gentler way in was found ({RULING})"
-    pct = round(got.average_pct, 1)
+    pct = round(got.lot[0], 1)
     bind = flag_plan.Bind(STREET_CLIMB_CHECK, pct, limit, round(pct - limit, 1), source=source)
     flag = flag_plan.Flag(RED_FLAG, flag_plan.LOT, STREET_CLIMB_CHECK, source=source)
     return _each(s, lambda x: dataclasses.replace(

@@ -52,7 +52,7 @@ def close(s: Any, lot: Any, terrain: Any, roads: Any = None) -> tuple[str, ...]:
     said = [f"the drawn {name} is on {sqft:,.0f} sq ft of ground of {limit}" for name, _, sqft in ground_barred.over(s, near)]
     got = climb.read(s, near, terrain, roads, off_ft=error_ft)
     if got is not None and got.held:
-        said.append(f"from the pavement to the parking: {got.said}")
+        said.append(f"the way in from the street to the parking: {got.said}")
     return tuple(said)
 
 

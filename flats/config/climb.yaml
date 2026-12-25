@@ -1,14 +1,16 @@
 # The climb from the street to the parking (flats/ingest/climb.py, FOLLOWUPS 518).
 #
 # Steph, 2026-12-24: "over 30% is red with flag. I looked at Francis St and it
-# looks fine." (3725 SE Francis St, 1S1E12DA  -10300: 21 percent on the
-# lot itself, 6 ft over 28 ft; 17 percent from the pavement, 7 ft over 40 ft.)
+# looks fine." (3725 SE Francis St, 1S1E12DA  -10300, shown to them as 21 percent,
+# 6 ft over 28 ft: the climb on the lot itself. From the pavement it is 17.)
 #
-# An average climb or fall over this, from the edge of the pavement to where the
-# lane or the parking starts, is RED, once the other plans are tried. Steph's number.
+# Over this on the lot itself, from the lot line to where the lane or the parking
+# starts, is RED, once the other plans are tried. Steph's number. Over it only
+# from the edge of the pavement is YELLOW: the bank in the public strip is not
+# the owner's to cut (coordinator call 2026-12-24).
 red_over_pct: 30
-# Over this, up to the number above, the lot stays GREEN with a note giving the
-# climb. COORDINATOR READING of the same two sentences, not Steph's own number.
+# Over this by either measure, up to the number above, the lot stays GREEN with a
+# note giving both. COORDINATOR READING of the same two sentences, not Steph's own number.
 note_over_pct: 15
 # Both ask min_bank_ft (4 ft, slope.yaml) of rise or fall as well: a COORDINATOR
 # READING of Steph's 2026-10-04 "Ignore banks under 4 ft".

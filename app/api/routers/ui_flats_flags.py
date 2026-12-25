@@ -308,7 +308,7 @@ CHECK_WORDS: dict[str, tuple[str, str]] = {
     "private_open_space_shape": ("Private patio, its narrowest side", "ft"),
     "fire_access_ft": ("Fire hose reach", "ft"),
     "site_grade_pct": ("Slope under the building", "%"),
-    "street_climb_pct": ("Climb from the street to the parking", "%"),
+    "street_climb_pct": ("Climb on the lot from the street to the parking", "%"),
 }
 
 

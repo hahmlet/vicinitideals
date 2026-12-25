@@ -12693,33 +12693,33 @@
     climb or fall steeply. What colour is the lot?
   ruling: >-
     Steph 2026-12-24: "over 30% is red with flag. I looked at Francis St and it
-    looks fine." (3725 SE Francis St, 1S1E12DA  -10300: Steph was given 21
-    percent, 6 ft over 28 ft, the climb on the lot itself; from the pavement it
-    averages 17 percent, 7 ft over 40 ft.) On steep lots people park at street level and take stairs up; Steph
-    does not want that built.
+    looks fine." (3725 SE Francis St, 1S1E12DA  -10300, shown to Steph as 21
+    percent, 6 ft over 28 ft: the climb on the lot itself.) On steep lots people
+    park at street level and take stairs up; Steph does not want that built.
     COORDINATOR READINGS of it, not Steph's words; Steph may overrule. (1) The
-    30 percent is the average from the pavement, not the lot's own ramp. Up
-    to 30 percent is GREEN, with a note of the average, the rise and the length
-    from 15 percent, and of the climb on the lot itself. (2) Both numbers ask
-    4 ft or more of rise or fall, from Steph's 2026-10-04 "Ignore banks under
-    4 ft". (3) Where the recorded pavement edge is farther out than 12 ft the
-    climb is read from both: RED only where both are over 30, GREEN only where
-    neither is, else YELLOW. (4) RED only after the other plans are tried and
-    the kindest way in is still over 30. (5) A climb that cannot be read, or is
-    over 30 on the coarse 10 m map alone, is YELLOW, never RED. (6) A driveway
-    grade a city prints decides in that city: over it is YELLOW, whatever the
-    average (2026-12-10-driveway-grade-held-yellow). (7) A drive that crosses
-    ground over 15 percent is judged by this climb and not by that ground; a
-    bank beside it is a cost to note (2026-12-10-drive-cross-slope-green-with-
-    flag). The parking, and a lane beside the building, keep off it as before
-    (2026-10-04-steep-ground-before-placement).
+    30 percent is of the lot's own ramp, from the lot line to where the lane or
+    the parking starts, as the numbers Steph was shown were; and a drive crosses
+    the sidewalk nearly flat, so the public strip cannot take up the climb.
+    (2) Up to 30 on the lot but over 30 from the edge of the pavement is YELLOW:
+    the bank in the public strip is not the owner's to cut. Where the recorded
+    edge is farther out than 12 ft it is read from 12 ft too, and either holds.
+    (3) Otherwise GREEN, with a note of both climbs from 15 percent by either.
+    (4) Every one of these asks 4 ft or more of rise or fall, from Steph's
+    2026-10-04 "Ignore banks under 4 ft". (5) RED only after the other plans are
+    tried and the kindest way in is still over 30. (6) A climb that cannot be
+    read, or is over 30 on the coarse 10 m map alone, is YELLOW, never RED.
+    (7) A driveway grade a city prints decides in that city: over it is YELLOW,
+    whatever the climb (2026-12-10-driveway-grade-held-yellow). (8) A drive that
+    crosses ground over 15 percent is judged by this climb and not by that
+    ground; a bank beside it is a cost to note (2026-12-10-drive-cross-slope-
+    green-with-flag). The parking, and a lane beside the building, keep off it
+    as before (2026-10-04-steep-ground-before-placement).
   effect: >-
-    The average is taken from the edge of the pavement (the curb or the paving
-    width on record, else 12 ft past the lot line) to where the lane or the
-    parking starts, on the drive drawn, else the gentlest one the plan allows;
-    an alley is a street where it is the way in. RED: check street_climb_pct and
-    its flag STREET-CLIMB-STEEP. GREEN with STREET-CLIMB. YELLOW with
-    MEASURE-STREET-CLIMB. A printed grade is read over the ground that city's
+    Read on the drive drawn, else the gentlest one the plan allows; an alley is
+    a street where it is the way in. The pavement's edge is the curb or the
+    paving width on record, else 12 ft past the lot line. RED: check
+    street_climb_pct and its flag STREET-CLIMB-STEEP. GREEN with STREET-CLIMB.
+    YELLOW with MEASURE-STREET-CLIMB. A printed grade is read over the ground that city's
     words cover (cap_reach in flats/config/climb.yaml): Beaverton, Oregon City,
     Estacada and Sandy cap the drive past the lot line, West Linn from the
     pavement where there is no sidewalk. FOLLOWUPS 518.

@@ -116,14 +116,23 @@ def test_a_flat_lane_does_not_average_the_bank_at_the_street_away(green) -> None
     parking: 32 ft at 19 percent, 77 ft at 8. The note says both."""
     got = climb.read(green, green.lot, Ground(lambda x, y: min(max(y, -12), 20) / 32 * 6 + 2))
     assert got.verdict == climb.NOTED and got.length_ft == pytest.approx(32, abs=1) and got.rise_ft == pytest.approx(6, abs=0.2)
-    assert "average 18." in got.said and "ft over 32 ft" in got.said
+    assert "from the pavement 18." in got.said and "ft over 32 ft" in got.said
     assert "8 percent on along the lane to the parking" in got.said
 
 
-def test_the_note_gives_the_climb_on_the_lot_beside_the_average(green) -> None:
-    """The strip by the street is flatter than the ramp past it."""
-    got = climb.read(green, green.lot, Ground(lambda x, y: max(y, 0) * 0.3))
-    assert "average 18.7 percent, 6.0 ft over 32 ft; on the lot itself 30.0 percent, 6.0 ft over 20 ft" in got.said
+def test_the_lots_own_ramp_makes_it_red_and_the_public_strips_bank_holds_it(green) -> None:
+    """The strip by the street is flatter than the ramp past it, or steeper."""
+    got = climb.read(green, green.lot, Ground(lambda x, y: max(y, 0) * 0.29))
+    assert got.verdict == climb.NOTED
+    assert "on the lot itself 29.0 percent, 5.8 ft over 20 ft; from the pavement 18.1 percent, 5.8 ft over 32 ft" in got.said
+    got = climb.read(green, green.lot, Ground(lambda x, y: max(y, 0) * 0.4))
+    assert got.verdict == climb.RED and got.average_pct < 30 < got.lot[0]
+    # The bank in the public strip is not the owner's to cut.
+    got = climb.read(green, green.lot, Ground(lambda x, y: min(y, 0) * 0.9))
+    assert got.verdict == climb.HELD and got.lot[0] < 1 and "not the owner's to cut" in got.said
+    # Under 4 ft on the lot, whatever the grade: 3.8 ft over 10.
+    got = climb.read(green, green.lot, Ground(lambda x, y: min(max(y, 0), 20) * 0.19))
+    assert got.verdict == climb.CLEAR
 
 
 def test_a_bank_met_along_the_lane_is_the_lanes_own_test(green) -> None:
@@ -149,7 +158,7 @@ def test_a_wide_flat_verge_does_not_average_a_bank_away(green, monkeypatch) -> N
     got = climb.read(green, green.lot, Ground(lambda x, y: min(max(y + 12, 0), 32) / 32 * 5.5))
     assert got.verdict == climb.NOTED and got.length_ft == pytest.approx(32, abs=1)
     # Over 30 from one edge and not the other: in doubt, never RED.
-    got = climb.read(green, green.lot, Ground(lambda x, y: min(max(y + 12, 0), 32) / 32 * 11))
+    got = climb.read(green, green.lot, Ground(lambda x, y: min(max(y + 12, 0), 12) / 12 * 10))
     assert got.verdict == climb.HELD and "from one edge of the pavement and not from another" in got.said
     assert climb.read(green, green.lot, slope(35)).verdict == climb.RED
 

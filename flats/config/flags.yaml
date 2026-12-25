@@ -2066,7 +2066,7 @@ types:
     approved_on: null
     raised_from: [DRIVE_BENDS]
   STREET-CLIMB:
-    description: "The ground from the street's pavement to the plan's parking climbs or falls 15 to 30 percent on average and 4 ft or more, or the drive crosses ground steeper than 15 percent. A note only: the colour does not move (FOLLOWUPS 518; Steph 2026-12-24, rulings.yaml 2026-12-24-street-to-parking-climb)"
+    description: "The way in from the street to the plan's parking climbs or falls 15 to 30 percent and 4 ft or more, on the lot itself or from the pavement, or the drive crosses ground steeper than 15 percent. A note only: the colour does not move (FOLLOWUPS 518; Steph 2026-12-24, rulings.yaml 2026-12-24-street-to-parking-climb)"
     kind: categorical
     risk: possible
     severity: 1
@@ -2096,7 +2096,7 @@ types:
     approved_on: null
     raised_from: [GROUND_CLOSE_NOTED]
   STREET-CLIMB-STEEP:
-    description: "The ground from the street's pavement to the plan's parking climbs or falls more than 30 percent on average and 4 ft or more, on the gentlest drive any plan tried allows: RED (FOLLOWUPS 518; Steph 2026-12-24 'over 30% is red with flag', rulings.yaml 2026-12-24-street-to-parking-climb)"
+    description: "The way in to the plan's parking climbs or falls more than 30 percent and 4 ft or more on the lot itself, on the gentlest drive any plan tried allows: RED (FOLLOWUPS 518; Steph 2026-12-24 'over 30% is red with flag', rulings.yaml 2026-12-24-street-to-parking-climb)"
     kind: categorical
     risk: likely
     severity: 8
@@ -2111,7 +2111,7 @@ types:
     approved_on: null
     raised_from: [street_climb_pct]
   MEASURE-STREET-CLIMB:
-    description: "The ground from the street's pavement to the plan's parking climbs or falls more than a driveway grade the city prints, or more than 30 percent on average on a reading in doubt (the coarse ground map, one edge of the pavement and not the other, or no other plan could be looked for), or could not be read, on the gentlest drive the plan allows (FOLLOWUPS 518; Steph 2026-12-24, rulings.yaml 2026-12-24-street-to-parking-climb)"
+    description: "The way in from the street to the plan's parking climbs or falls more than a driveway grade the city prints, or more than 30 percent from the pavement but not on the lot itself, or more than 30 percent on the lot on a reading in doubt (the coarse ground map, or no other plan could be looked for), or could not be read, on the gentlest drive the plan allows (FOLLOWUPS 518; Steph 2026-12-24, rulings.yaml 2026-12-24-street-to-parking-climb)"
     kind: categorical
     risk: possible
     severity: 4
