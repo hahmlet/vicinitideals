@@ -892,7 +892,9 @@ def _apply_cap(x: Any, facts: Mapping[str, Any]) -> Any:
                       f"{piles.get('words')} -- {PILES_RULING}"))
     low = facts.get(LOWER)
     if low:
-        notes.append((LOWER_FLAG, LOWER_REASON, f"{low.get('words')} -- {LOWER_RULING}"))
+        # The place's own lines on walls, where a wall is needed.
+        cited = ["; ".join(low["cite"])] if low.get("wall_ft") and low.get("cite") else []
+        notes.append((LOWER_FLAG, LOWER_REASON, " -- ".join([str(low.get("words")), *cited, LOWER_RULING])))
     for code, reason, source in notes:
         if not any(f.code == code for f in out.flags):
             out = dataclasses.replace(out, flags=(*out.flags, _flag(code, reason, source)))
