@@ -568,7 +568,7 @@ def checked(
     got = read(s, here, terrain, roads)
     if got is None:
         return _held(s, f"the climb from the pavement to the parking could not be read on the ground map ({RULING})") if green else s
-    said = f"the way in from the street to the parking climbs or falls {got.said}"
+    said = f"the way in from the street to the parking: {got.said}"
     if got.verdict == RED and tried(s, lot):
         return _red(s, got, said)
     if not green or got.verdict == CLEAR:
