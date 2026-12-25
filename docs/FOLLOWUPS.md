@@ -206,7 +206,7 @@ the full one.)
 
 ## 2. Waiting on Steph
 
-529. [Claude] [Steph: go + three answers] [scan: NO] **Share compute between FLATS and Factory-Sim** -- PLAN ONLY 12-25: each keeps its own home machine, helpers are lent with rules, Factory speed-up and a Linux equality test come first. [file](followups/529-share-compute-with-factory.md)
+529. [Claude] [scan: NO] **Share compute between FLATS and Factory-Sim** -- LIVE 12-25 on laptop, predator and treehouse (own queue, stops for scans). Left: treehouse to Factory at rel33, read the first real hand-back, side-by-side trial. [file](followups/529-share-compute-with-factory.md)
 
 293. [Claude] [scan: the 01-18 sweep] **Sleeping reds, grey big lots, church tag: check the logic with one true full scan** -- all LIVE (run 150, 12-23; 1,402 church lots tagged). Left: the true full scan of every original lot about 2027-01-18 (Steph 12-18), then report how many sleepers changed. [file](followups/293-scan-only-what-can-move.md)
 291. [Claude] [Steph: yes/no] [scan: NO] **Move reads on the API batch tier, paid from the monthly credit** -- offered 12-18: per-lot packets built on 137, Opus batch ~$0.10/lot (~$35 a rel20-sized read); frees subscription usage, adds up to 24 h wait. [file](followups/291-move-read-on-api-batch.md)
