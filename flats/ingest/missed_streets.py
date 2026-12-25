@@ -34,7 +34,9 @@ Steph 2026-12-24, :data:`UNBUILT_RULING`). :data:`SWITCH` holds that answer.
 Not all public ground is an unbuilt street (FOLLOWUPS 534). ``jog`` is a step
 in the line of the very street the lot fronts: street line, and no second
 street. ``alley`` is a strip of an alley's or a walkway's width that lines up
-with no street: an alley line, with the yard an alley line owes. Ground that is
+with no street: an alley line, with the yard an alley line owes. Nothing shows
+an alley built on it, so where the code sends a lot on an alley to it for all
+its access the lot is never GREEN (FOLLOWUPS 537). Ground that is
 a railroad's, a freeway's or a trail's, or a piece of somebody's parcel the lot
 file dropped, is no kind at all: the line stays the ordinary lot line s4 made
 it. Where the records settle none of these it is ``unbuilt``. A lot any kind
