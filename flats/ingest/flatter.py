@@ -180,10 +180,8 @@ def _drive_clear(
         return False
     if drive.intersection(building).area > DRIVE_OVERLAP_SQFT:
         return False
-    for bar in (lot.carve, lot.steep):
-        if bar is not None and not bar.is_empty and drive.intersection(bar).area > DRIVE_OVERLAP_SQFT:
-            return False
-    return True
+    # Steep ground it crosses is its climb's to judge (flats.ingest.climb).
+    return lot.carve is None or drive.intersection(lot.carve).area <= DRIVE_OVERLAP_SQFT
 
 
 def _angles(s: Any, fitter: Any) -> list[float]:

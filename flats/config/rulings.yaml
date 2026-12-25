@@ -12643,9 +12643,11 @@
     drawn may still cross it. Is such a lot GREEN?
   ruling: >-
     COORDINATOR CALL 2026-12-24, not a Steph ruling; Steph may overrule. No.
-    One test for every drawn piece, whatever its shape: building, lane, parking
-    and driveway, bent or straight, each on at most 2 sq ft of ground over 15
-    percent or of ground a mapped overlay takes. Other plans are tried first;
+    One test for every drawn piece, whatever its shape: building, lane and
+    parking, each on at most 2 sq ft of ground over 15 percent or of ground a
+    mapped overlay takes; the driveway, of the overlay's alone since Steph's
+    ruling the same day (2026-12-24-street-to-parking-climb judges the steep
+    ground it crosses by its climb). Other plans are tried first;
     where none clears, YELLOW with a plain reason, never RED on this alone. The
     call of 2026-12-10 (2026-12-10-drive-cross-slope-green-with-flag) stands: it
     covers a fall across the drive read by the drive-grade check.
@@ -12665,11 +12667,11 @@
   scope: {}
   question: >-
     A plan clears the climb limit or the steep-ground limit by less than the
-    ground map can be wrong by (14.9 percent against 15). What colour is it?
+    ground map can be wrong by (29.5 percent of climb against 30). What colour is it?
   ruling: >-
     COORDINATOR CALL 2026-12-24, not a Steph ruling; Steph may overrule. It
     stays GREEN with a "confirm by survey" note giving the numbers read. A note
-    only: no colour moves. A miss by as little is still YELLOW
+    only: no colour moves. A miss by as little still counts as a miss
     (2026-12-24-street-to-parking-climb).
   effect: >-
     Note GROUND-CLOSE, reason GROUND_CLOSE_NOTED, where the plan would be held
@@ -12688,36 +12690,41 @@
   scope: {}
   question: >-
     The parking stands well above or below its street, so the driveway would
-    climb or fall steeply, and the city prints no driveway grade or the plan
-    draws no driveway to read one on. Is the lot GREEN?
+    climb or fall steeply. What colour is the lot?
   ruling: >-
-    COORDINATOR CALL 2026-12-24, not a Steph ruling; Steph has been asked and
-    may overrule. Not where, from the edge of the pavement to the parking, the
-    ground is over 15 percent on average AND rises or falls 4 ft or more (the
-    slope and the bank of Steph's 2026-10-04 slope rulings), or is over a
-    driveway grade that city prints, whatever the rise. The pavement's edge is
-    the curb or the paving width on record, else 12 ft past the lot line. Where
-    a lane runs beside the building it is read to where the lane starts, and on
-    to the parking as well: a flat lane does not average away the bank at the
-    street. The note gives both averages. A way in that no drive is drawn on
-    must be clear of ground too steep to pave, as a drawn one must. A printed grade is read over the
-    ground that city's words cover (cap_reach in flats/config/climb.yaml):
-    Beaverton, Oregon City, Estacada and Sandy cap the drive past the lot line,
-    West Linn from the pavement where there is no sidewalk. A miss within the
-    ground map's own error is still YELLOW, and the note says so. The drive drawn is read;
-    where none is, the gentlest one the plan allows, so no lot is held for a
-    drive nobody would build. Never on the steepest foot alone. An alley is a
-    street where it is the way in. Other plans are tried first; else YELLOW,
-    never RED.
+    Steph 2026-12-24: "over 30% is red with flag. I looked at Francis St and it
+    looks fine." (3725 SE Francis St, 1S1E12DA  -10300: 21 percent, 6 ft over
+    28 ft.) On steep lots people park at street level and take stairs up; Steph
+    does not want that built.
+    COORDINATOR READINGS of it, not Steph's words; Steph may overrule. (1) Up
+    to 30 percent is GREEN, with a note of the average, the rise and the length
+    from 15 percent, and of the climb on the lot itself. (2) Both numbers ask
+    4 ft or more of rise or fall, from Steph's 2026-10-04 "Ignore banks under
+    4 ft". (3) Where the recorded pavement edge is farther out than 12 ft the
+    climb is read from both: RED only where both are over 30, GREEN only where
+    neither is, else YELLOW. (4) RED only after the other plans are tried and
+    the kindest way in is still over 30. (5) A climb that cannot be read, or is
+    over 30 on the coarse 10 m map alone, is YELLOW, never RED. (6) A driveway
+    grade a city prints decides in that city: over it is YELLOW, whatever the
+    average (2026-12-10-driveway-grade-held-yellow). (7) A drive that crosses
+    ground over 15 percent is judged by this climb and not by that ground; a
+    bank beside it is a cost to note (2026-12-10-drive-cross-slope-green-with-
+    flag). The parking, and a lane beside the building, keep off it as before
+    (2026-10-04-steep-ground-before-placement).
   effect: >-
-    Hold MEASURE-STREET-CLIMB, reason CLOSER_LOOK_STREET_CLIMB. Only a GREEN is
-    asked. One switch, no_printed_cap in flats/config/climb.yaml: yellow now;
-    note leaves the lot GREEN with STREET-CLIMB where the city prints no grade.
-    Where no lidar reaches, the 10 m model answers and the note says so.
-    FOLLOWUPS 518.
-  source: coordinator call 2026-12-24 (lane bent-steep-518, FOLLOWUPS 518)
+    The average is taken from the edge of the pavement (the curb or the paving
+    width on record, else 12 ft past the lot line) to where the lane or the
+    parking starts, on the drive drawn, else the gentlest one the plan allows;
+    an alley is a street where it is the way in. RED: check street_climb_pct and
+    its flag STREET-CLIMB-STEEP. GREEN with STREET-CLIMB. YELLOW with
+    MEASURE-STREET-CLIMB. A printed grade is read over the ground that city's
+    words cover (cap_reach in flats/config/climb.yaml): Beaverton, Oregon City,
+    Estacada and Sandy cap the drive past the lot line, West Linn from the
+    pavement where there is no sidewalk. FOLLOWUPS 518.
+  source: Steph 2026-12-24 in chat (lane climb-ruling-518, FOLLOWUPS 518)
   encoded_in:
     - flats/config/climb.yaml
     - flats/ingest/climb.py
     - flats/ingest/ground_barred.py
+    - flats/ingest/side_drive.py
     - flats/ingest/quadfit.py

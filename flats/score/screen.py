@@ -527,12 +527,15 @@ CLOSER_LOOK_DRIVE_ANGLE = "CLOSER_LOOK_DRIVE_ANGLE"
 #: or an overlay's, and no other spot was found (:mod:`flats.ingest.
 #: ground_barred`, FOLLOWUPS 518). Never GREEN on it, never RED for it.
 CLOSER_LOOK_PLAN_ON_STEEP = "CLOSER_LOOK_PLAN_ON_STEEP"
-#: The ground from the street to the parking climbs or falls too steeply, and
-#: no gentler spot was found (:mod:`flats.ingest.climb`, FOLLOWUPS 518). Never
-#: GREEN on it, never RED for it.
+#: The ground from the street to the parking climbs or falls past a grade the
+#: city prints, or its climb is in doubt, and no gentler spot was found
+#: (:mod:`flats.ingest.climb`, FOLLOWUPS 518). Never GREEN on it, never RED.
 CLOSER_LOOK_STREET_CLIMB = "CLOSER_LOOK_STREET_CLIMB"
-#: The same where the city prints no driveway grade and ``flats/config/
-#: climb.yaml`` says to note it: the colour unmoved, never among the reasons.
+#: It averages over 30 percent on the kindest way in of every plan tried: RED
+#: (Steph 2026-12-24, rulings.yaml ``2026-12-24-street-to-parking-climb``).
+STREET_CLIMB_CHECK = "street_climb_pct"
+#: It averages 15 to 30 percent, or the way in crosses a bank: the colour
+#: unmoved, never among the reasons.
 STREET_CLIMB_NOTED = "STREET_CLIMB_NOTED"
 #: The plan's ground clears its limit by less than the ground map's own error
 #: (:mod:`flats.ingest.ground_close`, FOLLOWUPS 518): confirm by survey. The
@@ -7992,6 +7995,7 @@ __all__ = [
     "CLOSER_LOOK_DRIVE_ANGLE",
     "CLOSER_LOOK_PLAN_ON_STEEP",
     "CLOSER_LOOK_STREET_CLIMB",
+    "STREET_CLIMB_CHECK",
     "STREET_CLIMB_NOTED",
     "GROUND_CLOSE_NOTED",
     "CLOSER_LOOK_L_COURT_UNDRAWN",

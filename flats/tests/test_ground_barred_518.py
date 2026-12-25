@@ -56,6 +56,9 @@ def _on(lot, **ground):
 def test_every_drawn_piece_is_read_whatever_its_shape(green, piece, taker) -> None:
     lot = _on(green.lot, **{taker: UNDER[piece]})
     s = dataclasses.replace(green, lot=lot, screened_on=lot)
+    if (piece, taker) == ("driveway", "steep"):  # its climb judges it (Steph 2026-12-24)
+        assert ground_barred.over(s, lot) == () and ground_barred.checked(s, lot) is s
+        return
     ((name, why, sqft),) = ground_barred.over(s, lot)
     assert name == piece and sqft == pytest.approx(UNDER[piece].area) and ("15 percent" in why) == (taker == "steep")
     got = ground_barred.checked(s, lot)
@@ -83,7 +86,9 @@ def test_a_straight_drive_and_a_turned_plans_keep_their_own_test(green) -> None:
     lot = _on(green.lot, steep=UNDER["driveway"])
     assert ground_barred.crosses(lot, BENT) and not ground_barred.crosses(green.lot, BENT)
     assert turned.crosses_barred(dataclasses.replace(green, lot=lot), BENT)
-    assert not quadfit._drive_shown_kept(green, lot, lambda s: s)
+    assert not ground_barred.crosses_carve(lot, BENT)
+    lot = _on(green.lot, carve=UNDER["driveway"])
+    assert ground_barred.crosses_carve(lot, BENT) and not quadfit._drive_shown_kept(green, lot, lambda s: s)
 
 
 def test_a_routed_drive_goes_round_the_steep_ground_where_it_can(green) -> None:

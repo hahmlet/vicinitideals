@@ -39,20 +39,19 @@ def codes(s):
 
 
 def test_a_climb_just_inside_is_noted_with_its_numbers_and_stays_green(green) -> None:  # noqa: F811
-    """1S1E15CD  -09500: 14.9 percent and 4.2 ft."""
-    got = ground_close.noted(green, green.lot, land(14.9))
+    got = ground_close.noted(green, green.lot, land(29.5))
     assert codes(got).count(ground_close.FLAG) == 2
     assert got.signed.colour is flag_plan.Colour.green
     assert (got.signed.reasons, got.signed.triage) == (green.signed.reasons, green.signed.triage)
     (flag,) = [f for f in got.signed.flags if f.code == ground_close.FLAG]
-    assert "average 14.9 percent, 4.8 ft over 32 ft" in flag.source and "confirm by survey" in flag.source
-    assert "close to 15 percent" in flag.source and "a survey may clear it" not in flag.source
+    assert "average 29.5 percent, 9.4 ft over 32 ft" in flag.source and "confirm by survey" in flag.source
+    assert "close to 30 percent" in flag.source and "a survey may clear it" not in flag.source
 
 
 def test_a_comfortable_climb_and_a_rise_well_under_four_feet_are_not(green) -> None:  # noqa: F811
     assert ground_close.noted(green, green.lot, land(8)) is green
-    # 3.8 ft over 32 ft is close on neither: 12 percent.
-    assert ground_close.noted(green, green.lot, land(12)) is green
+    # 14.9 percent is no limit's edge any more, only the note's.
+    assert ground_close.noted(green, green.lot, land(14.9)) is green
     assert ground_close.noted(green, green.lot, None) is green
 
 
@@ -75,12 +74,11 @@ def test_ground_that_may_be_too_steep_under_a_drawn_piece_is_noted(green) -> Non
     assert ground_close.noted(green, green.lot, land(0, steep=near.ground, source="10m")) is green
 
 
-def test_only_a_green_and_never_beside_the_climb_note(green, monkeypatch) -> None:  # noqa: F811
-    noted = flag_plan.Flag(climb.NOTE, flag_plan.LOT, "STREET_CLIMB_NOTED", source="")
-    s = dataclasses.replace(green, signed=dataclasses.replace(green.signed, flags=(*green.signed.flags, noted)))
-    assert ground_close.noted(s, green.lot, land(14.9)) is s
+def test_only_a_green_and_beside_the_climb_note(green, monkeypatch) -> None:  # noqa: F811
+    s = climb.checked(green, green.lot, land(29.5))
+    assert {climb.NOTE, ground_close.FLAG} <= set(codes(ground_close.noted(s, green.lot, land(29.5))))
     monkeypatch.setattr(quadfit, "_shown_green", lambda s: False)
-    assert ground_close.noted(green, green.lot, land(14.9)) is green
+    assert ground_close.noted(green, green.lot, land(29.5)) is green
 
 
 def test_the_words_are_held() -> None:

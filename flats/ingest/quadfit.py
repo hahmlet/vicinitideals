@@ -9588,7 +9588,7 @@ def _drive_shown_kept(s: Screened, lot: QuadfitLot, reads: Callable[[Screened], 
     its ground with it (:func:`_drive_ground_kept`), clear of the ground the lot
     may not use, lets a car use every stall from there (:func:`_mouth_open`),
     and keeps its colour on every reading of where a drive stands."""
-    if ground_barred.crosses(lot, _ring_poly(_route_held(s.drawing))):
+    if ground_barred.crosses_carve(lot, _ring_poly(_route_held(s.drawing))):
         return False
     drawn = {**s.drawing, side_drive.KEY: _route_held(s.drawing)}
     return _mouth_open(s, lot) and _drive_ground_kept(s, lot, drawn) and _shown_green(stream_checked(reads(s), lot))
@@ -12121,15 +12121,23 @@ def _finished(
         lot, got, by=dataclasses.replace(by, routed=drive_angles.needs_square(drive_bends.needs_bend(drive_needs_route))),
         run=again, fronts=lambda s: _fronts_on_offer(lot, s), fronting=_front_taken, search=drive_angles.SEARCH,
     )
-    climbs = climb.holds(terrain, roads)
+    climbs, too_steep = climb.holds(terrain, roads), climb.red(terrain, roads)
     # And a GREEN with a drawn piece on ground too steep to build or park on, or
     # too steep a climb from its street: the same for a spot clear of it (FOLLOWUPS 518); one left there is held below.
+    clear = ground_barred.search(
+        lambda s, here: _shown_green(drive_angles.checked(drive_bends.checked(s, here), here)), climbs
+    )
     got = drive_elsewhere.replaced(
         lot, got, by=dataclasses.replace(by, routed=ground_barred.needs_clear(drive_needs_route, climbs), as_read=True),
+        run=again, fronts=lambda s: _fronts_on_offer(lot, s), fronting=_front_taken, search=clear,
+    )
+    # And one whose climb would make it RED: any plan with a gentler way in that
+    # is not RED (Steph 2026-12-24: over 30 percent is RED).
+    got = drive_elsewhere.replaced(
+        lot, got,
+        by=dataclasses.replace(by, routed=lambda s, here: drive_needs_route(s, here) or too_steep(s, here), as_read=True),
         run=again, fronts=lambda s: _fronts_on_offer(lot, s), fronting=_front_taken,
-        search=ground_barred.search(
-            lambda s, here: _shown_green(drive_angles.checked(drive_bends.checked(s, here), here)), climbs
-        ),
+        search=climb.search(too_steep, clear.passes),
     )
     got = [form_carried(a, b) for a, b in zip(first, got, strict=True)]
     settled = [front_max_held(planner_tie_noted(lot, s)) for s in got]
@@ -12176,7 +12184,10 @@ def _finished(
         reads = _drive_place_reads(lot, roads, policy=policy, relief=relief)
         final = [drive_angles.shown(s, lot, lambda at: _drive_shown_kept(at, lot, reads)) for s in final]
         final = [ground_barred.checked(drive_angles.checked(drive_bends.checked(s, lot), lot), lot) for s in final]
-        final = [ground_close.noted(climb.checked(s, lot, terrain, roads), lot, terrain, roads) for s in final]
+        as_read = dataclasses.replace(by, as_read=True)
+        tried = functools.partial(drive_elsewhere.worth_trying, by=as_read)
+        final = [climb.checked(s, lot, terrain, roads, tried=tried) for s in final]
+        final = [ground_close.noted(s, lot, terrain, roads) for s in final]
     return [stream_checked(court_mouth_checked(s, lot), lot) for s in final]
 
 

@@ -327,7 +327,14 @@ class Site:
 
     @functools.cached_property
     def barred(self) -> list[Any]:
-        return [g for g in (self.s.lot.carve, self.s.lot.steep) if g is not None and not g.is_empty]
+        return [g for g in (self.s.lot.carve,) if g is not None and not g.is_empty]
+
+    @functools.cached_property
+    def steep(self) -> list[Any]:
+        """Ground a drive keeps off where it can; the climb of one that
+        cannot is judged at the end (:mod:`flats.ingest.climb`, Steph
+        2026-12-24)."""
+        return [g for g in (self.s.lot.steep,) if g is not None and not g.is_empty]
 
     @functools.cached_property
     def key(self) -> object:
@@ -338,14 +345,16 @@ class Site:
         reads = (
             frozenset(self.named), tuple(self.streets), tuple(self.yards_ft), self.width, self.spaced, self.spacing_unread,
             repr(lot.driveway_spacing_at), repr(lot.state_highway_at), exact(lot.lot_geom),
-            tuple(map(exact, self.barred)), _aisle_reads(self.s), self.mouth, self.kept_off,
+            tuple(map(exact, self.barred)), tuple(map(exact, self.steep)), _aisle_reads(self.s), self.mouth, self.kept_off,
         )
         return kept(lot, "drive site", reads, object)
 
 
-def _first_sound(ways: Sequence[_Way], site: Site, building: Any, width: float, world: Any) -> Any | None:
-    """The drive down the first of ``ways`` that is sound (module docstring),
-    in the lot's own coordinates (``world``), or None."""
+def _first_sound(
+    ways: Sequence[_Way], site: Site, building: Any, width: float, world: Any, off: Sequence[Any] = ()
+) -> Any | None:
+    """The drive down the first of ``ways`` that is sound (module docstring)
+    and clear of ``off``, in the lot's own coordinates (``world``), or None."""
     from flats.geom import driveway_spacing
     from flats.ingest import state_highway
 
@@ -371,7 +380,7 @@ def _first_sound(ways: Sequence[_Way], site: Site, building: Any, width: float, 
     # The court's end stands on the line itself: no drive to draw.
     drives = drives[shapely.is_valid(drives) & (shapely.area(drives) >= 1.0)]
     drives = drives[shapely.covers(site.land, drives)]
-    for ground in (building, *site.barred):
+    for ground in (building, *site.barred, *off):
         drives = drives[shapely.area(shapely.intersection(drives, ground)) <= GRAZE_SQFT]
     return drives[0] if len(drives) else None
 
@@ -430,10 +439,10 @@ def _proved(
     # of two as long, the one found first.
     ways: list[_Way] = []
     if (asked := _mouth_ways(site, cb, near, up, width, named, frame)) is not None:
-        for way in asked:
+        for way, off in ((way, off) for off in _rounds(site) for way in asked):
             if way.flare is not None and not site.kept_off.clear(world(way.widening(width)), court):
                 continue
-            best = _first_sound([way], site, building, width, world)
+            best = _first_sound([way], site, building, width, world, off)
             if best is None or best.distance(site.every_line) > LINE_FT:
                 continue
             found = tuple((round(x, 1), round(y, 1)) for x, y in best.exterior.coords)
@@ -455,12 +464,18 @@ def _proved(
     # The shortest alone, then the rest at once: where one is sound it is
     # mostly the first, and where none is they are all asked about.
     ways.sort(key=lambda way: way.length)
-    best = _first_sound(ways[:1], site, building, width, world)
-    if best is None:
-        best = _first_sound(ways[1:], site, building, width, world)
+    best = None
+    for off in _rounds(site):
+        for some in (ways[:1], ways[1:]):
+            best = best if best is not None else _first_sound(some, site, building, width, world, off)
     if best is None or best.distance(site.every_line) > LINE_FT:
         return None
     return tuple((round(x, 1), round(y, 1)) for x, y in best.exterior.coords)
+
+
+def _rounds(site: Site) -> tuple[Sequence[Any], ...]:
+    """What a drive is kept off, in turn: the steep ground, then nothing."""
+    return (site.steep, ()) if site.steep else ((),)
 
 
 def _mouth_ways(
