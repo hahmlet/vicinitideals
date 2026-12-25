@@ -858,9 +858,9 @@ def test_a_spot_asked_for_at_any_angle_is_drawn_at_its_own(green) -> None:
     away = {"fits": True, "building": [[0, 0], [43, 25], [30, 47], [-13, 22], [0, 0]]}
     asked = []
 
-    def at(room, *, first=away, square=there):
+    def at(room, *, first=away, square=there, angle=30.0):
         s = dataclasses.replace(
-            green, design=green.design.reserving(room), fit=dataclasses.replace(green.fit, angle_deg=30.0),
+            green, design=green.design.reserving(room), fit=dataclasses.replace(green.fit, angle_deg=angle),
         )
         return stair_slide.on_spot(s, fitter, first, lambda x, f: asked.append(x.fit.angle_deg) or square)
 
@@ -883,6 +883,9 @@ def test_a_spot_asked_for_at_any_angle_is_drawn_at_its_own(green) -> None:
     assert at(room, square={**there, "tight": True}) is away
     asked.clear()
     assert at(StairRoom(spot=ring)) is away and at(StairRoom()) is away
+    # Nor where this lot's fit holds no plan at any angle (FOLLOWUPS 526's
+    # first trial stopped on one).
+    assert at(room, first=None, angle=None) is None
     assert asked == []
 
 

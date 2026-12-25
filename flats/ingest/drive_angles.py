@@ -119,12 +119,29 @@ def slant_deg(s: Any, lot: Any) -> float | None:
     return got[0][1]
 
 
+def _stands_along(court: Any, line: Any) -> bool:
+    """Whether one whole side of ``court`` lies on ``line``: as much of the
+    line as the court's shorter side, less a foot for a ring drawn to a tenth
+    of one. A court that only touches it with a corner, or slants off it more
+    than a degree or two, has less."""
+    ring = list(court.minimum_rotated_rectangle.exterior.coords)
+    side = min(LineString(ring[k:k + 2]).length for k in (0, 1))
+    return line.intersection(court.buffer(drive_square.LINE_FT)).length >= side - 1.0
+
+
 def _backs_into_alley(s: Any, lot: Any, got: tuple[tuple[Any, float], ...]) -> bool:
+    """Whether ``s``'s cars back out of their stalls into an alley: its way in
+    is the court's own end on the alley's line, or the court has no lane and
+    stands along the alley with one whole side, where the strip of it run on
+    to the next lot line lies beside the alley and is no drive (FOLLOWUPS 527:
+    1N1E15BC  -05600, read as a drive 90 degrees off)."""
     edges = getattr(s, "street_edges", None) or lot.edges
     alleys = [] if edges is None else [LineString(((e.x1, e.y1), (e.x2, e.y2))) for e in edges.edges if e.alley]
-    court = polygon((s.drawing or {}).get("court"))
+    plan = s.drawing or {}
+    court = polygon(plan.get("court"))
     return court is not None and any(
-        run.difference(court).area <= ON_THE_LINE_SQFT and run.distance(a) <= drive_square.LINE_FT
+        run.distance(a) <= drive_square.LINE_FT
+        and (run.difference(court).area <= ON_THE_LINE_SQFT or (not plan.get("lane") and _stands_along(court, a)))
         for run, _ in got
         for a in alleys
     )

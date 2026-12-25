@@ -79,7 +79,11 @@ def test_an_altered_document_is_still_found(tmp_path, monkeypatch) -> None:
     store = ProvenanceStore()
     store.save("or/x/1.txt", url="https://example.com", text="a 10 ft yard\n", retrieved=date(2026, 1, 1))
     assert store.tampered() == [] == store.tampered()
-    (tmp_path / "or/x/1.txt").write_text("a 15 ft yard\n", encoding="utf-8", newline="")
+    path = tmp_path / "or/x/1.txt"
+    path.write_text("a 15 ft yard\n", encoding="utf-8", newline="")
+    # The edit is the same length, and the disk's clock ticks every few ms: date it a tick later.
+    later = path.stat().st_mtime_ns + 1_000_000_000
+    os.utime(path, ns=(later, later))
     assert store.tampered() == ["or/x/1.txt"]
 
 

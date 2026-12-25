@@ -282,8 +282,9 @@ def ways(s: Any, fronts: Sequence[float]) -> list[tuple[str, str, Any]]:
 
 #: What :func:`flats.ingest.drive_elsewhere.replaced` is asked for here.
 def spent(lot: Any) -> bool:
-    """Whether ``lot`` has had its share of this search (:data:`SWEPT_MAX`)."""
-    return lot.searches.sought >= SWEPT_MAX
+    """Whether ``lot`` has had its share of this search (:data:`SWEPT_MAX`),
+    or of all searching (:attr:`flats.fit.searches.Searches.spent`)."""
+    return lot.searches.spent or lot.searches.sought >= SWEPT_MAX
 
 
 SEARCH = drive_elsewhere.Search(KEY, may_clear, ways, passes, spent)

@@ -594,22 +594,32 @@ def _route(
     here = np.flatnonzero(on)
     pts = shapely.points(flat_x[here], flat_y[here])
 
-    def far(geom: BaseGeometry) -> np.ndarray:
-        """How far each cell on the lot is from ``geom``."""
-        out = np.full(len(flat_x), np.inf)
-        out[here] = shapely.distance(pts, geom)
+    def within(geom: BaseGeometry, reach: float) -> np.ndarray:
+        """The cells on the lot no more than ``reach`` from ``geom``. How far
+        is not asked: measuring every cell of a big lot against broken ground
+        took two seconds a drive, and 1N1E27BA -03500 asks for hundreds."""
+        out = np.zeros(len(flat_x), dtype=bool)
+        shapely.prepare(geom)
+        out[here] = shapely.dwithin(geom, pts, reach)
         return out
+
+    def nearer(geom: BaseGeometry, reach: float) -> np.ndarray:
+        """The cells on the lot less than ``reach`` from ``geom``."""
+        return within(geom, math.nextafter(reach, -math.inf))
 
     street = shapely.union_all(list(streets))
     walls = land.boundary.difference(street.buffer(TOL_FT))
-    off_building = far(building)
-    clear = np.full(len(flat_x), np.inf) if walls.is_empty else far(walls)
+    # Past the room the drive keeps and the spare it likes, no matter how far.
+    clear = np.full(len(flat_x), np.inf)
+    if not walls.is_empty:
+        by = within(walls, half + max(keep_ft, PREFER_CLEAR_FT))[here]
+        clear[here[by]] = shapely.distance(pts[by], walls)
     shapely.prepare(parking)
     inside = shapely.contains_xy(parking, flat_x, flat_y) & on
     slack = 0.0 if strict else TOL_FT
-    ok = on & (clear >= half + keep_ft - slack) & (off_building >= half - slack)
+    ok = on & (clear >= half + keep_ft - slack) & ~nearer(building, half - slack)
     if avoid is not None and not avoid.is_empty:
-        ok &= inside | (far(avoid) >= half)
+        ok &= inside | ~nearer(avoid, half)
     # The drive leaves from where the parking holds its whole width; a lane
     # drawn narrower than the drive, or hard on a line, still starts it.
     paved = inside & ok
@@ -618,7 +628,7 @@ def _route(
         ok = ok | inside
     # The drive's centre comes onto the street line: its end spans the line
     # across its whole width, clear of the lines either side.
-    target = ok & (far(street) <= res)
+    target = ok & within(street, res)
     if not paved.any() or not target.any():
         return None
     spare = np.clip((half + PREFER_CLEAR_FT - clear) / PREFER_CLEAR_FT, 0.0, 1.0)

@@ -223,7 +223,7 @@ def flatter_checked(
     if s.facts.site_grade_source not in SEARCH_SOURCES or s.facts.outdoor_square_ft is not None:
         return s
     base_band = _band(s)
-    if not base_band or s.fit.angle_deg is None:
+    if not base_band or s.fit.angle_deg is None or s.lot.searches.spent:
         return s
     drawing = s.drawing or {}
     if not (drawing.get("fits") and not drawing.get("tight") and drawing.get("lane")):

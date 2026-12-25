@@ -6,6 +6,7 @@ from __future__ import annotations
 import dataclasses
 import math
 from pathlib import Path
+from types import SimpleNamespace
 
 import pytest
 
@@ -293,6 +294,26 @@ def test_a_court_without_a_lane_is_asked_of_the_car_at_its_end(green, monkeypatc
     assert asked and got.drawing[quadfit.STRIP_ROUTE_KEY][drive_angles.SQUARE]
     assert drive_angles.checked(got, got.lot) is got
     assert drive_bends.checked(got, got.lot).signed.triage is Triage.green
+
+
+def _by_an_alley(court, lane=None, alley=(0.0, 0.0, 0.0, 73.0), street=False):
+    """1N1E15BC  -05600: a 36 by 30 ft court standing on the alley at the lot's
+    end, and the strip of it run on beside the alley to the next lot's line."""
+    line = SimpleNamespace(x1=alley[0], y1=alley[1], x2=alley[2], y2=alley[3], alley=not street)
+    s = SimpleNamespace(street_edges=None, drawing={"court": [list(c) for c in court.exterior.coords], "lane": lane})
+    run = shapely.box(court.bounds[0], court.bounds[3], court.bounds[0] + 11.7, 73.0)
+    return drive_angles._backs_into_alley(s, SimpleNamespace(edges=SimpleNamespace(edges=[line])), ((run, 89.8),))
+
+
+def test_parking_along_an_alley_has_no_drive_to_ask_about() -> None:
+    on = shapely.box(-0.4, 7.5, 29.6, 43.5)
+    assert _by_an_alley(on) and _by_an_alley(affinity.rotate(on, 0.5))
+    # A street is no alley, a lane beside the building leads somewhere else,
+    # and a court off the line or slanted to it has a way in to measure.
+    assert not _by_an_alley(on, street=True)
+    assert not _by_an_alley(on, lane=[[29.6, 7.5], [110, 7.5], [110, 19], [29.6, 19]])
+    assert not _by_an_alley(affinity.translate(on, 1.5, 0))
+    assert not _by_an_alley(affinity.translate(affinity.rotate(on, 10), 2.0, 0))
 
 
 def test_the_words_are_held() -> None:
