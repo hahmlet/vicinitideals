@@ -73,7 +73,8 @@ def without(lot: Any, searches: frozenset[str]) -> Any:
     is allowed is counted there, so a lot read once already was cut short where
     the same lot read alone finds its plan (1N2E19AA  -11200)."""
     def off(one: Any) -> Any:
-        return dataclasses.replace(one, searches_off=one.searches_off | searches, searches=one.searches.afresh())
+        held = one.searches.afresh("off", searches)
+        return dataclasses.replace(one, searches_off=one.searches_off | searches, searches=held)
 
     return dataclasses.replace(off(lot), second=lot.second and off(lot.second))
 

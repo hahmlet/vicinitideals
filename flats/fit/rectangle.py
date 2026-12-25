@@ -285,7 +285,7 @@ class Fitter:
         if self._turned is not None:
             return self._turned
         out = object.__new__(Fitter)
-        out._sweep = Sweep([g.turned() for g in self.grids], self.ground)
+        out._sweep = self._sweep.turned()
         out.angles = tuple(a + 180.0 for a in self.angles)
         out.res = self.res
         out.ground = self.ground

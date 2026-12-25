@@ -9,6 +9,7 @@ from types import SimpleNamespace
 import pytest
 import shapely
 
+from flats.fit.searches import Searches
 from flats.foundation import cap as caps
 from flats.foundation import ground as grounds
 from flats.foundation import lot, lowered, measure, model, record, support
@@ -315,6 +316,24 @@ def test_ground_too_steep_at_a_depth_is_not_screened_there(green, monkeypatch) -
     asked: list[float] = []
     (out,) = _screen(_red(green), asked, {})
     assert asked == [18, 24]
+
+
+def test_each_depth_starts_with_nothing_held_and_is_handed_what_is_read_alike(green, asked) -> None:  # noqa: F811
+    """The scan's cost: the ground and the drives are the same at every depth.
+    The count that stops a search is every depth's, as if each had worked it all out."""
+    red, seen, worked = _red(green), [], []
+
+    def run(lot_, designs):
+        held = lot_.searches
+        assert held.sought == 0 and not held._answers
+        held.kept("place", 1, lambda: worked.append(1), 100)
+        seen.append((held.work, held.work.done))
+        return [red]
+
+    lower_floor.screened(dataclasses.replace(green.lot, searches=Searches()), [green.design], run, object())
+    base, *depths = seen
+    assert len(worked) == 1 and [done for _work, done in depths] == [100, 200, 300, 400]
+    assert len({id(work) for work, _done in depths}) == 1 and depths[0][0] is not base[0]
 
 
 def test_the_bare_ground_reads_the_lowered_floor() -> None:

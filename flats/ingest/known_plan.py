@@ -64,7 +64,7 @@ import yaml
 
 from flats.designs.model import StairRoom
 from flats.fit.rectangle import Orientation, only_orientation
-from flats.fit.searches import Searches, Work
+from flats.fit.searches import Work
 from flats.geom.edges import bearing_delta
 from flats.ingest import foundation_cap as fc
 from flats.ingest import held_plan
@@ -124,15 +124,16 @@ def _front(plan: Mapping[str, Any], s: Any, others: Callable[[Any], Sequence[flo
     return next((f for f in (s.front_deg, *offered) if bearing_delta(float(f), float(was)) <= SAME_FRONT_DEG), None)
 
 
-def _afresh(lot: Any, work: Work) -> Any:
+def _afresh(lot: Any, work: Work, *way: Any) -> Any:
     """``lot`` with no search held from the screen before, its searching
     counted on ``work``: the looks at its past plan have a share of their own
     (:data:`flats.fit.searches.WORK_MAX`). A lot whose first screen had used up
     its share stood its past plan and could then try no room for the steps and
     no way in, so it failed what it had passed (1N3E36A   -01002, 1S129DB00600:
-    YELLOW to RED, and eight GREENs lost, in release 32; FOLLOWUPS 535)."""
-    second = lot.second and dataclasses.replace(lot.second, searches=Searches(work))
-    return dataclasses.replace(lot, second=second, searches=Searches(work))
+    YELLOW to RED, and eight GREENs lost, in release 32; FOLLOWUPS 535). ``way``
+    is how the plan is asked to stand (:meth:`flats.fit.searches.Searches.afresh`)."""
+    second = lot.second and dataclasses.replace(lot.second, searches=lot.second.searches.afresh("past", *way, work=work))
+    return dataclasses.replace(lot, second=second, searches=lot.searches.afresh("past", *way, work=work))
 
 
 def _noted(s: Any, plan: Mapping[str, Any], near: float, first: Any) -> Any:
@@ -164,7 +165,7 @@ def screened(
             front = _front(plan, first, lambda one: fronts(lot, one))
             named = contextlib.nullcontext() if front is None else fronting(front)
             with only_orientation(Orientation(plan["way"])), named:
-                (other,) = run(_afresh(lot, work), [_asked(design, plan, near)])
+                (other,) = run(_afresh(lot, work, plan["way"], front), [_asked(design, plan, near)])
             if held_plan.rank(other) > held_plan.rank(s):
                 s = _noted(other, plan, near, first)
         out.append(s)

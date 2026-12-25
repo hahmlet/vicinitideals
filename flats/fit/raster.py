@@ -286,6 +286,14 @@ class Sweep:
         #: place in :attr:`grids`, and the rows that answer.
         self._stacks: dict[int, list[tuple[np.ndarray, Runs | Bits]]] = {}
         self._best: dict[tuple[str, int, int], tuple[int, Grid | None]] = {}
+        self._turned: Sweep | None = None
+
+    def turned(self) -> "Sweep":
+        """Every grid half a turn round (:meth:`Grid.turned`), on the same
+        ground."""
+        if self._turned is None:
+            self._turned = Sweep([g.turned() for g in self.grids], self._onto)
+        return self._turned
 
     def at(self, angles: Iterable[float]) -> "Sweep":
         """The grids at these angles, folded into [0, 180)."""

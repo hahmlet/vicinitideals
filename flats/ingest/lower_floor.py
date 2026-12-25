@@ -23,7 +23,10 @@ the lot could have its doors within the cap is not screened.
 
 It is the last thing done with a lot (:func:`flats.ingest.quadfit._work_chunk`),
 its searches counted by themselves: how much was looked for before it does not
-cut it short, and all its depths share one lot's allowance.
+cut it short, and all its depths share one lot's allowance. The ground, the
+drives and the hose are the same at every depth, so what one screen worked out
+of them the next is handed (:class:`flats.fit.searches.Behind`), counted as if
+it had worked it out: no answer is another for it.
 """
 
 from __future__ import annotations
@@ -32,7 +35,7 @@ import dataclasses
 from collections.abc import Callable, Sequence
 from typing import Any
 
-from flats.fit.searches import Searches
+from flats.fit.searches import Behind, Searches
 from flats.foundation import lowered
 from flats.foundation import settings as foundation_settings
 from flats.ingest import foundation_cap as fc
@@ -43,9 +46,12 @@ GREEN, YELLOW = 2, 1
 
 def _afresh(lot: Any, searches: Searches) -> Any:
     """``lot`` with nothing held from another depth, all of it counted on
-    ``searches``' work."""
-    second = lot.second and dataclasses.replace(lot.second, searches=searches.afresh())
-    return dataclasses.replace(lot, second=second, searches=searches.afresh())
+    ``searches``' work; what is read alike at every depth is not worked out
+    again (:class:`flats.fit.searches.Behind`)."""
+    def held(one: Any) -> Any:
+        return dataclasses.replace(one, searches=Searches(searches.work, one.searches.behind))
+
+    return dataclasses.replace(held(lot), second=lot.second and held(lot.second))
 
 
 def _way_deg(s: Any) -> float:
@@ -62,6 +68,9 @@ def screened(
 ) -> list[Any]:
     """``run(lot, designs)``, each answer RED on its steps alone put lower into
     the slope where the whole lot is RED (module docstring)."""
+    lot.searches.behind = Behind()
+    if lot.second is not None:
+        lot.second.searches.behind = lot.searches.behind.part("second")
     out = list(run(lot, designs))
     if terrain is None or not out or not all(fc._red(s.signed) for s in out):
         return out
