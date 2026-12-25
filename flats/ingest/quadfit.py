@@ -9583,14 +9583,19 @@ def _drive_ground_kept(s: Screened, lot: QuadfitLot, drawn: dict[str, Any]) -> b
     return left is None or left >= min(float(side), math.inf if passed is None else passed)
 
 
-def _drive_shown_kept(s: Screened, lot: QuadfitLot, reads: Callable[[Screened], Screened]) -> bool:
+def _drive_shown_kept(
+    s: Screened, lot: QuadfitLot, reads: Callable[[Screened], Screened], climbs: Callable[[Any, Any], bool]
+) -> bool:
     """Whether ``s``, its plan shown with a drive it was passed without, keeps
     its ground with it (:func:`_drive_ground_kept`), clear of the ground the lot
     may not use, lets a car use every stall from there (:func:`_mouth_open`),
-    and keeps its colour on every reading of where a drive stands."""
+    climbs no more than ``climbs`` lets it (a gentler way in may be left:
+    1S1E11BC  -04800), and keeps its colour on every reading of where a drive stands."""
     if ground_barred.crosses_carve(lot, _ring_poly(_route_held(s.drawing))):
         return False
     drawn = {**s.drawing, side_drive.KEY: _route_held(s.drawing)}
+    if climbs(s, s.screened_on or lot):
+        return False
     return _mouth_open(s, lot) and _drive_ground_kept(s, lot, drawn) and _shown_green(stream_checked(reads(s), lot))
 
 
@@ -12182,7 +12187,7 @@ def _finished(
     # (FOLLOWUPS 349, 378, 505, 518). A step added later goes above this line.
     if getattr(lot, "drive_try", None) is None:
         reads = _drive_place_reads(lot, roads, policy=policy, relief=relief)
-        final = [drive_angles.shown(s, lot, lambda at: _drive_shown_kept(at, lot, reads)) for s in final]
+        final = [drive_angles.shown(s, lot, lambda at: _drive_shown_kept(at, lot, reads, climbs)) for s in final]
         final = [ground_barred.checked(drive_angles.checked(drive_bends.checked(s, lot), lot), lot) for s in final]
         as_read = dataclasses.replace(by, as_read=True)
         tried = functools.partial(drive_elsewhere.worth_trying, by=as_read)

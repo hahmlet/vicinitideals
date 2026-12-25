@@ -88,7 +88,15 @@ def test_a_straight_drive_and_a_turned_plans_keep_their_own_test(green) -> None:
     assert turned.crosses_barred(dataclasses.replace(green, lot=lot), BENT)
     assert not ground_barred.crosses_carve(lot, BENT)
     lot = _on(green.lot, carve=UNDER["driveway"])
-    assert ground_barred.crosses_carve(lot, BENT) and not quadfit._drive_shown_kept(green, lot, lambda s: s)
+    assert ground_barred.crosses_carve(lot, BENT) and not quadfit._drive_shown_kept(green, lot, lambda s: s, _level)
+
+
+def test_a_drive_too_steep_is_not_drawn_where_a_gentler_way_may_be_left(green, monkeypatch) -> None:
+    """1S1E11BC  -04800: 3.9 ft of climb by one way in, 4.9 by the squarest."""
+    monkeypatch.setattr(quadfit, "_mouth_open", lambda s, lot: True)
+    monkeypatch.setattr(quadfit, "_drive_ground_kept", lambda s, lot, drawn: True)
+    assert quadfit._drive_shown_kept(green, green.lot, lambda s: s, _level)
+    assert not quadfit._drive_shown_kept(green, green.lot, lambda s: s, lambda s, lot: True)
 
 
 def test_a_routed_drive_goes_round_the_steep_ground_where_it_can(green) -> None:
