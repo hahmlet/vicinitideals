@@ -64,6 +64,7 @@ import yaml
 
 from flats.designs.model import StairRoom
 from flats.fit.rectangle import Orientation, only_orientation
+from flats.fit.searches import Searches, Work
 from flats.geom.edges import bearing_delta
 from flats.ingest import foundation_cap as fc
 from flats.ingest import held_plan
@@ -122,11 +123,15 @@ def _front(plan: Mapping[str, Any], s: Any, others: Callable[[Any], Sequence[flo
     return next((f for f in (s.front_deg, *offered) if bearing_delta(float(f), float(was)) <= SAME_FRONT_DEG), None)
 
 
-def _afresh(lot: Any) -> Any:
-    """``lot`` with no search held from the screen before: what one is allowed
-    is counted there (:func:`flats.ingest.moved_plan.without`)."""
-    second = lot.second and dataclasses.replace(lot.second, searches=lot.second.searches.afresh())
-    return dataclasses.replace(lot, second=second, searches=lot.searches.afresh())
+def _afresh(lot: Any, work: Work) -> Any:
+    """``lot`` with no search held from the screen before, its searching
+    counted on ``work``: the looks at its past plan have a share of their own
+    (:data:`flats.fit.searches.WORK_MAX`). A lot whose first screen had used up
+    its share stood its past plan and could then try no room for the steps and
+    no way in, so it failed what it had passed (1N3E36A   -01002, 1S129DB00600:
+    YELLOW to RED, and eight GREENs lost, in release 32; FOLLOWUPS 535)."""
+    second = lot.second and dataclasses.replace(lot.second, searches=Searches(work))
+    return dataclasses.replace(lot, second=second, searches=Searches(work))
 
 
 def _noted(s: Any, plan: Mapping[str, Any], near: float, first: Any) -> Any:
@@ -151,14 +156,14 @@ def screened(
     :func:`flats.ingest.quadfit._front_taken`)."""
     out = []
     for design, s in zip(designs, run(lot, designs), strict=True):
-        plan, first = plans.get(design.key), s
+        plan, first, work = plans.get(design.key), s, Work()
         for near in NEAR_FT if plan is not None else ():
             if held_plan.rank(s) >= RANK.get(plan["colour"], 0):
                 break
             front = _front(plan, first, lambda one: fronts(lot, one))
             named = contextlib.nullcontext() if front is None else fronting(front)
             with only_orientation(Orientation(plan["way"])), named:
-                (other,) = run(_afresh(lot), [_asked(design, plan, near)])
+                (other,) = run(_afresh(lot, work), [_asked(design, plan, near)])
             if held_plan.rank(other) > held_plan.rank(s):
                 s = _noted(other, plan, near, first)
         out.append(s)

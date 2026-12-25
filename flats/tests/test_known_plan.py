@@ -10,6 +10,7 @@ import pytest
 
 from flats.designs.model import StairRoom
 
+from flats.fit import searches
 from flats.fit.rectangle import Orientation, orientation_held
 from flats.ingest import foundation_cap as fc
 from flats.ingest import known_plan, quadfit
@@ -88,6 +89,26 @@ def test_a_worse_lot_is_screened_on_its_old_spot_then_a_few_feet_about_it(green)
     assert _screened(green, run, plans).signed is green.signed and len(asked) == 1
     run, asked = _run(red, held, red)
     assert _screened(green, run, plans).signed is held.signed and len(asked) == 2
+
+
+def test_the_looks_at_a_past_plan_have_their_own_share_of_work(green) -> None:  # noqa: F811
+    """1N3E36A   -01002: the first screen had used the lot's share up, and its
+    past plan was stood with no room to be looked for (FOLLOWUPS 535)."""
+    red, seen = _red(green), []
+    lot = dataclasses.replace(red.lot, searches=searches.Searches(), second=dataclasses.replace(red.lot))
+    lot.searches.work.done = searches.WORK_MAX
+
+    def run(here, designs):
+        seen.append((here.searches.spent, here.searches.work, here.second.searches.work))
+        here.searches.work.done += 5
+        return [red]
+
+    plans = {red.design.key: _plan(green, "green")}
+    known_plan.screened(lot, [red.design], run, plans, fronts=lambda lot, one: (), fronting=lambda f: contextlib.nullcontext())
+    (first, on, near) = seen
+    assert first[0] and not on[0] and not near[0]
+    # One share between them, and between the lot's two readings.
+    assert on[1] is near[1] is on[2] is near[2] and on[1] is not first[1] and near[1].done == 10
 
 
 def test_a_plan_no_better_today_changes_nothing(green) -> None:  # noqa: F811
