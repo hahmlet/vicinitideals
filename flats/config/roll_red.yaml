@@ -60,12 +60,111 @@ tiers:
       - {county: clackamas, tlid: "32E06AD00400", why: "owner of record (Portland General Electric) and the 2022 aerial (its equipment yard)"}
       - {county: multnomah, tlid: "1S1E06CB  -02800", why: "owner of record (Portland General Electric) and the 2022 aerial (its equipment yard)"}
       - {county: multnomah, tlid: "1S2E08DD  -06300", why: "owner of record (Portland General Electric) and the 2022 aerial (its equipment yard)"}
+  water_tank:
+    # A city's water tank is institutional land, RED (Steph 2026-10-06; the
+    # utility category of institutional.yaml): the map outlines miss these,
+    # and the footprint map draws the tank as a building (FOLLOWUPS 506).
+    enabled: true
+    words: a public water tank
+    lots:
+      - {county: multnomah, tlid: "1S1E20AD  -03700", why: "owner of record (City of Portland) and the aerial (a water tank, under the building the last plan drew)"}
+      - {county: multnomah, tlid: "1S1E30DC  -00100", why: "owner of record (City of Portland) and the aerial (a water tank)"}
+      - {county: multnomah, tlid: "1S1E21AB  -04100", why: "owner of record (City of Portland) and the aerial (a water tank)"}
+      - {county: multnomah, tlid: "1N1E07CB  -05100", why: "owner of record (City of Portland) and the aerial (a water tank)"}
+      - {county: clackamas, tlid: "11E25DD02500", why: "owner of record (City of Milwaukie) and OpenStreetMap (node 10875961561: a water tank)"}
+      - {county: clackamas, tlid: "22E16CB00400", why: "owner of record (City of Gladstone) and OpenStreetMap (way 1078962168: a water tower)"}
+      - {county: clackamas, tlid: "22E27BB08900", why: "owner of record (City of Oregon City) and OpenStreetMap (way 352028071: a water tower)"}
+      - {county: washington, tlid: "3S101CD00700", why: "owner of record (City of Wilsonville) and OpenStreetMap (way 35837610: water tanks)"}
+  public_use:
+    # A public body's building or ground still in use is RED (Steph
+    # 2026-12-24, FOLLOWUPS 506; rulings.yaml
+    # 2026-12-24-public-building-in-use-red). For a public OWNER it replaces
+    # his 2026-10-09 ruling that improved exempt lots stay screened. No roll
+    # says whether a building is in use, so each lot is read by name: every
+    # screened lot whose owner of record is a public body, asked of
+    # OpenStreetMap (2026-12-24) for a public use in a building on the lot.
+    # What neither source shows in use -- a house, flats, a vacant or leased
+    # building -- is held YELLOW by its owner (flats/geom/owner_record.py).
+    enabled: true
+    words: a public body's building or ground, in use
+    lots:
+      - {county: clackamas, tlid: "11E36AB03700", why: "owner of record (City of Milwaukie) and OpenStreetMap (node 13090483095: the police and fire departments, in the Public Safety Building)"}
+      - {county: clackamas, tlid: "21E01BA09800", why: "owner of record (TriMet) and OpenStreetMap (way 370046324: the SE Park Ave park-and-ride garage)"}
+      - {county: clackamas, tlid: "21E12BA04800", why: "owner of record (Oak Lodge Fire District) and OpenStreetMap (way 350686007: a fire station)"}
+      - {county: clackamas, tlid: "21E26A 00700", why: "owner of record (City of West Linn) and OpenStreetMap (way 144463102: the Adult Community Center)"}
+      - {county: clackamas, tlid: "22E04B 05100", why: "owner of record (Clackamas County) and OpenStreetMap (way 371677998: the Sheriff's office)"}
+      - {county: clackamas, tlid: "22E04BB04503", why: "owner of record (Clackamas County) and OpenStreetMap (way 371677690: the Public Safety Training Center)"}
+      - {county: clackamas, tlid: "22E05CB00100", why: "owner of record (Clackamas Fire District #1) and OpenStreetMap (way 371802863: a fire station)"}
+      - {county: clackamas, tlid: "22E19AA02000", why: "owner of record (City of Gladstone) and OpenStreetMap (way 1099789544: the Civic Center: city hall and police)"}
+      - {county: clackamas, tlid: "22E19AA02100", why: "owner of record (City of Gladstone) and OpenStreetMap (node 1971062426: the Public Works building)"}
+      - {county: clackamas, tlid: "22E20BC08901", why: "owner of record (City of Gladstone) and OpenStreetMap (way 348347521: the Community Center)"}
+      - {county: clackamas, tlid: "22E28BA00801", why: "owner of record (Clackamas Fire District #1) and OpenStreetMap (way 352014482: a fire station)"}
+      - {county: clackamas, tlid: "22E31CA03600", why: "owner of record (Clackamas County) and OpenStreetMap (node 5598003321: the Museum of the Oregon Territory)"}
+      - {county: clackamas, tlid: "31E01DC00403", why: "owner of record (Clackamas Fire District #1) and OpenStreetMap (way 351526577: a fire station)"}
+      - {county: clackamas, tlid: "32E05BA02700", why: "owner of record (City of Oregon City) and OpenStreetMap (relation 19402110: Mountain View Cemetery)"}
+      - {county: clackamas, tlid: "32E05C 00201", why: "owner of record (Clackamas County Vector Control) and OpenStreetMap (way 368094635: the Vector Control office)"}
+      - {county: clackamas, tlid: "34E20AC00300", why: "owner of record (City of Estacada) and OpenStreetMap (node 12809992301: the city's community room, with the public library's lot)"}
+      - {county: multnomah, tlid: "1N1E08AD  -03600", why: "owner of record (State of Oregon) and OpenStreetMap (way 1369845501: the Oregon National Guard)"}
+      - {county: multnomah, tlid: "1N1E15BB  -08600", why: "owner of record (City of Portland) and OpenStreetMap (way 367336181: a fire station)"}
+      - {county: multnomah, tlid: "1N1E22AA  -00100", why: "owner of record (Multnomah County) and OpenStreetMap (way 40478691: the county's Walnut Park Complex, a health center)"}
+      - {county: multnomah, tlid: "1N1E22AB  -09900", why: "owner of record (State of Oregon) and OpenStreetMap (way 254456168: the state office building)"}
+      - {county: multnomah, tlid: "1N1E22AB  -10000", why: "owner of record (State of Oregon) and OpenStreetMap (node 7512195826: the state Department of Human Services)"}
+      - {county: multnomah, tlid: "1N1E22AB  -10200", why: "owner of record (State of Oregon) and OpenStreetMap (node 7545588665: the state employment office)"}
+      - {county: multnomah, tlid: "1N1E22BC  -04000", why: "owner of record (City of Portland) and OpenStreetMap (way 367514052: a fire station)"}
+      - {county: multnomah, tlid: "1N1E23BB  -07100", why: "owner of record (City of Portland) and OpenStreetMap (way 25710310: the police bureau's North Precinct)"}
+      - {county: multnomah, tlid: "1N1E27AD  -13600", why: "owner of record (City of Portland) and OpenStreetMap (way 143127607: the Matt Dishman Community Center)"}
+      - {county: multnomah, tlid: "1N2E20DD  -01900", why: "owner of record (the library district) and OpenStreetMap (way 368223972: the Gregory Heights Library)"}
+      - {county: multnomah, tlid: "1N2E21CB  -00200", why: "owner of record (City of Portland) and OpenStreetMap (node 365786611: a fire station)"}
+      - {county: multnomah, tlid: "1N2E34DA  -00103", why: "owner of record (Multnomah County) and OpenStreetMap (way 146603697: the library's Operations Center)"}
+      - {county: multnomah, tlid: "1N2E36DA  -02000", why: "owner of record (Multnomah County) and OpenStreetMap (way 1507976109: a public shelter)"}
+      - {county: multnomah, tlid: "1N3E25CB  -02603", why: "owner of record (City of Troutdale) and OpenStreetMap (node 3726524527: a police station)"}
+      - {county: multnomah, tlid: "1N3E31DD  -05700", why: "owner of record (the library district) and OpenStreetMap (way 32353155: the Rockwood Library)"}
+      - {county: multnomah, tlid: "1N3E35AA  -00100", why: "owner of record (Rural Fire Protection District 10) and OpenStreetMap (way 368847048: a fire station)"}
+      - {county: multnomah, tlid: "1S1E04BB  -00100", why: "owner of record (TriMet) and OpenStreetMap (way 368336248: light-rail track and its substation)"}
+      - {county: multnomah, tlid: "1S1E09AB  -04400", why: "owner of record (City of Portland) and OpenStreetMap (way 344195469: the Sam Jackson pump station and its water tanks)"}
+      - {county: multnomah, tlid: "1S1E12DB  -03900", why: "owner of record (Multnomah County) and OpenStreetMap (way 367939094: the Southeast Health Center)"}
+      - {county: multnomah, tlid: "1S1E20DD  -09600", why: "owner of record (City of Portland) and OpenStreetMap (way 340192179: a fire station)"}
+      - {county: multnomah, tlid: "1S1E22BA  -03900", why: "owner of record (City of Portland) and OpenStreetMap (way 321355019: a pumping station)"}
+      - {county: multnomah, tlid: "1S1E30DD  -03700", why: "owner of record (the library district) and OpenStreetMap (way 32353149: the Capitol Hill Library)"}
+      - {county: multnomah, tlid: "1S2E03AD  -08500", why: "owner of record (Multnomah County) and OpenStreetMap (node 7593631074: a public shelter in a county building)"}
+      - {county: multnomah, tlid: "1S2E07CA  -13500", why: "owner of record (United States Postal Service) and OpenStreetMap (way 210896838: a post office)"}
+      - {county: multnomah, tlid: "1S2E07DC  -11500", why: "owner of record (City of Portland) and OpenStreetMap (way 369072644: a fire station)"}
+      - {county: multnomah, tlid: "1S2E08DD  -10500", why: "owner of record (the library district) and OpenStreetMap (way 32353143: the Holgate Library)"}
+      - {county: multnomah, tlid: "1S2E09CA  -10000", why: "owner of record (Oregon Department of Transportation) and OpenStreetMap (way 146835860: the state motor vehicle office)"}
+      - {county: multnomah, tlid: "1S2E11BA  -11400", why: "owner of record (Multnomah County) and OpenStreetMap (way 703482975: the Mid-County Health Center)"}
+      - {county: multnomah, tlid: "1S2E14DC  -04100", why: "owner of record (City of Portland) and OpenStreetMap (way 369710148: a fire station)"}
+      - {county: multnomah, tlid: "1S3E06DB  -10403", why: "owner of record (City of Portland) and OpenStreetMap (way 370986232: a fire station)"}
+      - {county: multnomah, tlid: "1S3E17CA  -07500", why: "owner of record (City of Gresham) and OpenStreetMap (way 371287694: a fire station)"}
+      - {county: multnomah, tlid: "2N1E34CA  -01700", why: "owner of record (City of Portland) and OpenStreetMap (way 368094112: a fire station)"}
+      - {county: washington, tlid: "1N130CD00203", why: "owner of record (Washington County) and OpenStreetMap (way 100104618: the county's Center for Addictions Triage and Treatment)"}
+      - {county: washington, tlid: "1N301DB06800", why: "owner of record (City of North Plains) and OpenStreetMap (way 322143544: city hall)"}
+      - {county: washington, tlid: "1N301DB06802", why: "owner of record (City of North Plains) and OpenStreetMap (way 322143545: the public library)"}
+      - {county: washington, tlid: "1N333DD05000", why: "owner of record (City of Cornelius) and OpenStreetMap (way 317136634: the Civic Center: city hall, and a fire station)"}
+      - {county: washington, tlid: "1N436B004300", why: "owner of record (Oregon Department of Forestry) and OpenStreetMap (way 1429393893: its offices and yard)"}
+      - {county: washington, tlid: "1N436B004400", why: "owner of record (Oregon Department of Forestry) and OpenStreetMap (way 1429393893: its offices and yard)"}
+      - {county: washington, tlid: "1S1080002500", why: "owner of record (TriMet) and OpenStreetMap (way 51190751: the light-rail line and its park-and-ride)"}
+      - {county: washington, tlid: "1S102CB00200", why: "owner of record (TriMet) and OpenStreetMap (way 23514070: the Sunset Transit Center)"}
+      - {county: washington, tlid: "1S109CC04600", why: "owner of record (Washington County) and OpenStreetMap (way 173093688: the county's Service Center East, with the Sheriff)"}
+      - {county: washington, tlid: "1S109DD90200", why: "owner of record (City of Beaverton) and OpenStreetMap (way 1027654720: the Reser Center for the Arts)"}
+      - {county: washington, tlid: "1S111DA08200", why: "owner of record (United States Postal Service) and OpenStreetMap (way 331408360: a post office)"}
+      - {county: washington, tlid: "1S115BD00300", why: "owner of record (City of Beaverton) and OpenStreetMap (way 70653572: the Griffith Park Building, with the municipal court)"}
+      - {county: washington, tlid: "1S115BD05400", why: "owner of record (City of Beaverton) and OpenStreetMap (way 1110129499: the city's shelter)"}
+      - {county: washington, tlid: "1S121AA05600", why: "owner of record (City of Beaverton) and OpenStreetMap (way 352705908: the Public Safety Center)"}
+      - {county: washington, tlid: "1S306AB02600", why: "owner of record (City of Forest Grove) and OpenStreetMap (node 6067443956: the Senior and Community Center)"}
+      - {county: washington, tlid: "1S306BA05400", why: "owner of record (City of Forest Grove) and OpenStreetMap (way 80497272: the city library and police department)"}
+      - {county: washington, tlid: "1S306BA06400", why: "owner of record (City of Forest Grove) and OpenStreetMap (way 80220940: a fire station)"}
+      - {county: washington, tlid: "2N331BB01703", why: "owner of record (City of Banks) and OpenStreetMap (way 322794036: the public library)"}
+      - {county: washington, tlid: "2N331BC02300", why: "owner of record (Banks Fire District) and OpenStreetMap (way 322794011: a fire station)"}
+      - {county: washington, tlid: "2S131CB11500", why: "owner of record (City of Sherwood) and OpenStreetMap (way 32490514: the city's recreation center)"}
+      - {county: washington, tlid: "2S132BC05300", why: "owner of record (City of Sherwood) and OpenStreetMap (way 353116443: the Heritage Center, a museum)"}
+      - {county: washington, tlid: "2S132BD06900", why: "owner of record (City of Sherwood) and OpenStreetMap (way 32334085: the public library and city hall)"}
   public_land:
     enabled: true
     # code: 920 school, 930 cemetery, 940 city, 950 county, 960 state,
     # 970 federal, 990 port or other public body. The x1 variants (921, 941,
     # 943, 951, 961, 971, 991, 993) carry values, buildings and addresses
-    # and stay screened (Steph RULED 2026-10-09).
+    # and stay in the scan (Steph RULED 2026-10-09); where a public body
+    # owns the lot, public_use or owner_record.py answers them.
     pattern: '^9[2-79]0$'
     counties: [washington]
     words: public land
@@ -87,11 +186,11 @@ tiers:
     # (flats/geom/roll.py improved). Where the footprint map was not read,
     # the final reading (assign) takes the roll's building area alone.
     # That is Washington's
-    # vacant exempt code (940 city, 950 county ...): its improved x1 codes
-    # "carry values, buildings and addresses and stay screened" (ruled
-    # 2026-10-09), so a public lot with a building stays screened here too,
-    # and so does one the roll shows taxed (leased out, or sold since the
-    # list was drawn). A value the roll does not carry counts as neither
+    # vacant exempt code (940 city, 950 county ...). A public lot with a
+    # building, or one the roll shows taxed (leased out, or sold since the
+    # list was drawn), is not red here: public_use above names the ones in
+    # use, and the rest are held YELLOW by owner
+    # (flats/geom/owner_record.py; Steph 2026-12-24). A value the roll does not carry counts as neither
     # taxed nor built: the lot is red. Churches and charities are on no
     # pattern: they STAY CHECKED (FOLLOWUPS 47). Private schools, colleges and
     # hospitals are read by owner in owner_records.yaml (FOLLOWUPS 506).

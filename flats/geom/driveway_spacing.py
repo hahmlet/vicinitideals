@@ -196,7 +196,7 @@ from flats.geom.durham_apron import (
     chain_junctions,
     frontage_chains,
 )
-from flats.geom.edges import Edge, bearing_deg, bearing_delta
+from flats.geom.edges import Edge, EdgeClass, bearing_deg, bearing_delta
 from flats.geom.one_class_around import rank_around
 from flats.geom.spacing_spot import agreed_rank, clears, edges_to_try, half_width, open_stretch
 from flats.geom.street_class import (
@@ -242,6 +242,11 @@ CORNER_PIECE_FT = 20.0
 #: frontage's longest line); a line running on straight is the street itself,
 #: and an unread one leaves the frontage unread. Not a code figure.
 CORNER_TURN_DEG = 15.0
+#: The rounded corner where two differently named streets join
+#: (:func:`named_corners`) runs longer than :data:`CORNER_PIECE_FT`: a square
+#: corner's curve of 30 ft radius is 47 ft of line. Past this much the line is
+#: a street that bends and is renamed, not a corner. Not a code figure.
+NAMED_CORNER_FT = 50.0
 #: How far, by an intersection rule's basis, a cross street of an
 #: ``unread_cross`` class holds a driveway unread: not a code figure. The
 #: codes that ask it (a standing queue, a controlled intersection's TSP
@@ -1640,6 +1645,69 @@ def corner_pieces(chain: Sequence[Edge]) -> frozenset[int]:
                 break
             out.add(k)
     return frozenset(out)
+
+
+def named_corners(edges: Sequence[Any]) -> tuple[tuple[tuple[float, float, float, float], ...], ...]:
+    """The rounded corners of a lot, each where the lot line turns from one
+    street onto another of a different name: the lines of the curve between
+    the two streets' own runs, ``edges`` being the whole ring's
+    (:attr:`flats.geom.edges.LotEdges.edges`), in order.
+
+    :func:`corner_pieces` reads one frontage's end and stops at
+    :data:`CORNER_PIECE_FT`; a frontage split in the middle of a curve leaves
+    each half too long or too straight for it. Here the names say where the
+    corner is, so the curve is followed both ways from it: every line no name
+    was read on, and each line turned at least :data:`CORNER_TURN_DEG` off its
+    street's run (its longest line, where longer than
+    :data:`CORNER_PIECE_FT`; else every line that short). A curve longer than
+    :data:`NAMED_CORNER_FT` is no corner. No lot line's name read, none
+    found (FOLLOWUPS 524: unincorporated Washington 1S113BB05100, a drive on
+    the curve of Whitepine Ln and Crestwood Dr, 37 ft long)."""
+    n = len(edges)
+
+    def street(e: Any) -> bool:
+        return e.cls in (EdgeClass.front, EdgeClass.street_side) and not e.alley
+
+    def turned(start: int, step: int, name: str) -> list[int]:
+        run = max((e for e in edges if street(e) and e.street_name == name), key=lambda e: e.length_ft)
+        out: list[int] = []
+        k = start
+        while len(out) < n and street(edges[k]) and edges[k].street_name == name:
+            straight = edges[k].length_ft > CORNER_PIECE_FT
+            if run.length_ft > CORNER_PIECE_FT:
+                straight = bearing_delta(edges[k].bearing_deg, run.bearing_deg) < CORNER_TURN_DEG
+            if straight:
+                break
+            out.append(k)
+            k = (k + step) % n
+        return out
+
+    found: list[tuple[tuple[float, float, float, float], ...]] = []
+    for i, e in enumerate(edges):
+        if not street(e) or not e.street_name:
+            continue
+        between: list[int] = []
+        k = (i + 1) % n
+        while len(between) < n and street(edges[k]) and not edges[k].street_name:
+            between.append(k)
+            k = (k + 1) % n
+        if k == i or not street(edges[k]) or not edges[k].street_name or edges[k].street_name == e.street_name:
+            continue
+        curve = [edges[m] for m in (*turned(i, -1, e.street_name)[::-1], *between, *turned(k, 1, edges[k].street_name))]
+        if curve and sum(x.length_ft for x in curve) <= NAMED_CORNER_FT:
+            found.append(tuple((x.x1, x.y1, x.x2, x.y2) for x in curve))
+    return tuple(found)
+
+
+def off_corner_ft(corners: Sequence[Sequence[Sequence[float]]], mouth: Any) -> float:
+    """The longest unbroken part of ``mouth`` (a drive's, along the lot line)
+    on none of ``corners`` (:func:`named_corners`), in feet."""
+    import shapely
+    from shapely.geometry import LineString
+
+    curves = [LineString((line[:2], line[2:])).buffer(SPOT_LINE_FT, cap_style="flat") for c in corners for line in c]
+    left = shapely.line_merge(mouth.difference(shapely.union_all(curves))) if curves else mouth
+    return max((g.length for g in shapely.get_parts(left)), default=0.0)
 
 
 def _curve_streets(segment: Any, cmap: ClassMap) -> list[tuple[Any, frozenset[int]]]:

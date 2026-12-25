@@ -1,0 +1,8 @@
+# How public ground beside a lot with no built street seen on it is read
+# (flats/ingest/missed_streets.py; FOLLOWUPS 520).
+#   yellow: the strip counts as a second street. The lot is screened with that
+#           line a street line and without it, and is GREEN only where both are;
+#           one it takes out of GREEN is YELLOW with the flag ACCESS-STREET-UNBUILT.
+#   ignore: it is no street; the lot is screened on its map lines alone.
+# Steph 2026-12-24 (rulings.yaml 2026-12-24-unbuilt-street-strip-is-a-street).
+unbuilt: yellow

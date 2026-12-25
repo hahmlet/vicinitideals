@@ -381,3 +381,58 @@ def test_a_worse_colour_or_a_plan_still_on_it_is_not_taken() -> None:
         assert [x.utility_closed for x in seen] == [cu.BUILDING, cu.ROOM]
         assert got.signed.triage is Triage.yellow and got.signed.reasons == (cu.PIPE_REASON,)
         assert got.drawing is green.drawing
+
+
+# --- paving under a power line (Steph, 2026-12-24) ---------------------------
+
+
+def _line(paving: str, off=10.0) -> ug.Part:
+    return dataclasses.replace(_part(LineString([(-50, 50), (150, 50)]), "power", off, None, "a power line"), paving=paving)
+
+
+def test_paving_under_a_line_is_noted_or_wants_approval() -> None:
+    """The line runs over the court and the lane, clear of the building."""
+    note, ask = ug.Reading((_line(um.NOTE),)), ug.Reading((_line(um.APPROVAL),))
+    assert not list(note.stands_on(PLAN))
+    assert note.over_paving(PLAN) == (
+        "a power line is over or within 10 ft of the drawn parking court",
+        "a power line is over or within 10 ft of the drawn drive",
+    )
+    assert ask.over_paving(PLAN) == ()
+    assert [(p.kind, w) for p, w in ask.stands_on(PLAN)] == [
+        (um.APPROVAL, "the drawn parking court is on or under a power line"),
+    ]
+    clear = {**PLAN, "court": _box(0, 25, 80, 39), "lane": _box(80, 0, 92, 39)}
+    assert not note.over_paving(clear) and not list(ask.stands_on(clear))
+    # Only the approval kind closes its ground to the paving.
+    assert note.paving_off is None and ask.paving_off is not None
+
+
+def test_bonnevilles_ground_wants_approval_and_the_others_lines_a_note() -> None:
+    every = {x.key: x for x in ug.load_layers()}
+    said = {k: x.paving for k, x in every.items() if x.paving}
+    assert {v for k, v in said.items() if "bpa" in k} == {um.APPROVAL}
+    assert {v for k, v in said.items() if "bpa" not in k} == {um.NOTE}
+    assert {k for k, x in every.items() if x.kind == "power"} <= set(said)
+
+
+def test_a_note_moves_no_colour_and_a_missing_approval_is_yellow() -> None:
+    green = _said(Colour.green)
+    got, seen = _ask(green, lot=_Lot(utility=ug.Reading((_line(um.NOTE),))))
+    assert seen == [] and got.signed.triage is Triage.green and got.signed.reasons == ()
+    assert [f.code for f in got.signed.flags] == [cu.NOTE_FLAG]
+    yellow = _said(Colour.yellow)
+    assert _ask(yellow, lot=_Lot(utility=ug.Reading((_line(um.NOTE),))))[0] is yellow
+    bpa = _Lot(utility=ug.Reading((_line(um.APPROVAL),)))
+    got, seen = _ask(green, None, None, lot=bpa)
+    assert len(seen) == 2 and got.signed.triage is Triage.yellow
+    assert got.signed.reasons == (cu.APPROVAL_REASON,) and [f.code for f in got.signed.flags] == [cu.APPROVAL_FLAG]
+    clear = _said(Colour.green, {**PLAN, "court": _box(0, 25, 80, 39), "lane": _box(80, 0, 92, 39)})
+    assert _ask(green, clear, lot=bpa)[0] is clear
+
+
+def test_a_layer_says_note_or_approval_only() -> None:
+    line = {"kind": "power", "what": "a power line", "off_ft": 10, "basis": "b"}
+    with pytest.raises(ValueError, match="neither approval nor note"):
+        um.parse({"layers": {"x": {**line, "paving": "fine"}}}, {})
+    assert [x.paving for x in um.parse({"layers": {"x": {**line, "paving": um.NOTE}, "y": line}}, {})] == [um.NOTE, ""]

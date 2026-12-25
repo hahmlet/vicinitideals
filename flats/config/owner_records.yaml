@@ -47,13 +47,22 @@ lift:
   housing_authority: [roll_public_land, roll_public_owner, roll_no_address, school, park, municipal, pool_plaza]
 
 # A HOLD. A lot nothing else makes RED is held YELLOW where the record says a
-# homeowners' association owns it (built on or not), or a public body or a
+# homeowners' association or a public body owns it, built on or not, or a
 # housing authority owns it BARE: a vacant class, or no building measured
-# (flats/geom/roll.py improved). A public lot with a building stays screened,
-# as Steph ruled for the improved exempt classes (2026-10-09; `built`).
+# (flats/geom/roll.py improved; `built`). A public body's building in use is
+# RED by name (roll_red.yaml public_use); where nothing read tells a building
+# in use from a vacant one or from a house the body owns, the lot is YELLOW
+# (Steph 2026-12-24, rulings.yaml 2026-12-24-public-building-in-use-red).
 hold:
   enabled: true
   built: '^9\d[1-9]$'
+  # A public body's untaxed lot whose roll values an improvement but measures
+  # no building (0 sq ft): it may be a tank, a pump house or a yard, which the
+  # footprint map draws as a building. Its hold says so (FOLLOWUPS
+  # 506; rulings.yaml 2026-12-24-public-lot-no-building-measured). Multnomah
+  # alone: Washington's and Clackamas's rolls measure few public buildings (10 of
+  # the 80 and 11 of the 86 screened, read 2026-12-24), so a 0 there says nothing.
+  unmeasured: [multnomah]
   # A SCHOOL, HOSPITAL, UTILITY OR RAILROAD (FOLLOWUPS 506; rulings.yaml
   # 2026-12-24-institution-owner-of-record). Steph ruled their land RED
   # (2026-10-06-institutional-land-red); an owner's name says who owns a lot,

@@ -2445,7 +2445,7 @@ types:
     approved_on: null
     raised_from: [PIPE_UNDER_BUILDING]
   POWER-LINE-AT-BUILDING:
-    description: "The building stands within 10 ft of a mapped high-voltage transmission line, tower or pole, or inside Bonneville Power's mapped right-of-way, and no other plan that fits the lot stands clear of it. The 10 ft is a working figure: no utility's printed distance was found. Coordinator call 2026-12-24 (rulings.yaml 2026-12-24-building-clear-of-pipes-and-power-lines, FOLLOWUPS 514), not a Steph ruling: yellow, never green and never red on this alone. A drive or a parking court under the wires is not held, nor one 2 ft or more off a tower."
+    description: "The building stands within 10 ft of a mapped high-voltage transmission line, tower or pole, or inside Bonneville Power's mapped right-of-way, and no other plan that fits the lot stands clear of it. The 10 ft is a working figure: no utility's printed distance was found. Coordinator call 2026-12-24 (rulings.yaml 2026-12-24-building-clear-of-pipes-and-power-lines, FOLLOWUPS 514), not a Steph ruling: yellow, never green and never red on this alone. A drive or a parking court under the wires is POWER-LINE-APPROVAL's or POWER-LINE-OVER-PAVING's; one 2 ft or more off a tower is not held."
     kind: categorical
     risk: possible
     severity: 4
@@ -2459,6 +2459,66 @@ types:
     approved_by: null
     approved_on: null
     raised_from: [POWER_LINE_AT_BUILDING]
+  POWER-LINE-APPROVAL:
+    description: "The drive or the parking stands under Bonneville Power's high-voltage line or on its mapped right-of-way, and no other plan that fits the lot stands clear of it. Bonneville's own guide wants its approval of any driveway or parking lot there. Steph 2026-12-24 (rulings.yaml 2026-12-24-parking-under-power-lines, FOLLOWUPS 514): yellow, never green and never red on this alone"
+    kind: categorical
+    risk: possible
+    severity: 4
+    absorbs: null
+    resolution: document_review
+    scope: per_lot
+    key: [lot]
+    path: "Send Bonneville Power the plan with its Land Use Application and get its written approval"
+    priority: next
+    status: pending
+    approved_by: null
+    approved_on: null
+    raised_from: [POWER_LINE_APPROVAL]
+  POWER-LINE-OVER-PAVING:
+    description: "The drive or the parking of a GREEN's drawn plan stands under a PGE or PacifiCorp high-voltage line, or within 10 ft of one. A note only: the colour does not move (Steph 2026-12-24, rulings.yaml 2026-12-24-parking-under-power-lines, FOLLOWUPS 514)"
+    kind: categorical
+    risk: possible
+    severity: 1
+    absorbs: null
+    resolution: document_review
+    scope: per_lot
+    key: [lot]
+    path: "Read the title for the power line easement and what it lets stand under the wires"
+    priority: later
+    status: pending
+    approved_by: null
+    approved_on: null
+    raised_from: [POWER_OVER_PAVING_NOTED]
+  DOORS-AT-STREET-END:
+    description: "In Hillsboro, the only street line the drawn building's front doors face is the end of a dead-end street, which the city does not count as frontage (CDC 12.50.110 D.4), and no plan with its doors on another street was found GREEN. Lots like this would probably take several of our buildings, so the single-building plan is not the final word. Steph 2026-12-24 (rulings.yaml 2026-12-24-hillsboro-doors-at-a-street-end, FOLLOWUPS 517): yellow, never green and never red on this alone"
+    kind: categorical
+    risk: possible
+    severity: 4
+    absorbs: null
+    resolution: per_lot_review
+    scope: per_lot
+    key: [lot]
+    path: "Lay out several buildings on the lot with their own street, or ask Hillsboro whether doors at the street's end count as facing a street"
+    priority: next
+    status: pending
+    approved_by: null
+    approved_on: null
+    raised_from: [DOORS_AT_STREET_END]
+  ACCESS-STREET-UNBUILT:
+    description: "Public street land with no street built on it runs along another side of the lot. It counts as a second street, and with it the lot is not GREEN: its yards change, or its drive would have to open on the strip. Lots like this would probably take several of our buildings, so the single-building plan is not the final word. Steph 2026-12-24 (rulings.yaml 2026-12-24-unbuilt-street-strip-is-a-street, FOLLOWUPS 520): yellow"
+    kind: categorical
+    risk: possible
+    severity: 4
+    absorbs: null
+    resolution: per_lot_review
+    scope: per_lot
+    key: [lot]
+    path: "Lay out several buildings on the lot, or ask the city whether the strip will be built or given up"
+    priority: next
+    status: pending
+    approved_by: null
+    approved_on: null
+    raised_from: [STREET_UNBUILT_STRIP]
   ENTRANCE-GRADE-HELD:
     description: "Portland's main entrance must be within 4 ft of grade, the average ground at the outer corners of the street-facing wall (PCC 33.110.230.D, 33.120.231.D). On the floor the foundation stands the drawn building at, the entrance is over 4 ft, but by 2 in or less (ground heights from the elevation model are good to an inch or two), or the lot may be exempt -- a flag lot, an average slope of 20 percent or more from the street, or any part in the combined flood hazard area -- and that is not read. Coordinator 2026-11-28 (FOLLOWUPS 64 round 5, fg5 F3): yellow, never green."
     kind: categorical
@@ -5626,7 +5686,7 @@ types:
     resolution: per_lot_review
     scope: per_lot
     key: [lot]
-    path: "A person reads the owner of record: common or public land is named RED (flats/config/roll_red.yaml), a lot its owner has for sale is screened as usual (rulings.yaml 2026-12-23-owner-of-record-before-red)"
+    path: "A person reads the owner of record and what the lot is used for: common land, bare public land and a public building in use are named RED (flats/config/roll_red.yaml), a lot its owner has for sale is screened as usual (rulings.yaml 2026-12-23-owner-of-record-before-red and 2026-12-24-public-building-in-use-red)"
     priority: later
     status: pending
     approved_by: null

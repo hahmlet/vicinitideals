@@ -9,6 +9,12 @@
 # or/clackamas/oregon-city/sewer-standards.txt). A tower or pole also keeps
 # paving `paving_off_ft` off it.
 #
+# `paving` says what a drive or a court under a high-voltage line does (Steph
+# 2026-12-24, rulings.yaml 2026-12-24-parking-under-power-lines). `note`: the
+# lot may be GREEN and the plan says the line is there. `approval`: Bonneville
+# Power's own guide wants its approval first, so the plan is moved off that
+# ground, and the lot is YELLOW where it cannot be.
+#
 # `off_ft` is measured from the line, the pole or the edge of the area as the
 # publisher draws it. A place that prints a distance is held to it (`quote`);
 # where `basis` says "working figure" nobody prints one.
@@ -110,28 +116,34 @@ layers:
     kind: power
     what: a PGE high-voltage line
     off_ft: 10
+    paving: note
     basis: "working figure: no printed distance was found"
   util_power_pacificorp:
     kind: power
     what: a PacifiCorp high-voltage line
     off_ft: 10
+    paving: note
     exclude: {Line_Type: [UNDERGROUND]}
     basis: "working figure: no printed distance was found"
   util_power_bpa:
     kind: power
     what: a BPA high-voltage line
     off_ft: 10
+    paving: approval
     basis: "working figure; BPA's own rule is its right-of-way, below"
   util_power_bpa_row:
     kind: power
     what: BPA's power line right-of-way
     off_ft: 0
+    paving: approval
     basis: >-
       the mapped right-of-way itself; BPA's Landowner's Guide for Compatible
       Use of BPA Rights-of-Way (DOE/BP-4265, revised February 2025, bpa.gov,
       read 2026-12-24, not stored) prints "DON'T construct structures or
       buildings in the right of way without first contacting BPA and
-      submitting a BPA Land Use Application for approval"
+      submitting a BPA Land Use Application for approval", and "Driveways,
+      parking lots and other improvements may also be acceptable if plans have
+      been reviewed and approved by BPA"
   util_power_pge_structures:
     kind: tower
     what: a high-voltage tower or pole

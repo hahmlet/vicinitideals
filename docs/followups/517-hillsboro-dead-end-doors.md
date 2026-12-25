@@ -2,7 +2,7 @@
 
 **Tags:** [Claude] [scan: YES -- false GREEN, 2]
 
-**Status:** Steph 12-24: YELLOW with a flag (1N235CD02000, 1S204AB01400, held in run 156); lane reader-finds-520 building it.
+**Status:** BUILT 12-24, branch flats/reader-finds-520, for rel32 (flats/ingest/door_end.py): 1N235CD02000 and 1S204AB01400 YELLOW with a flag (Steph 12-24), held in run 156.
 
 Hillsboro says a street's end is not lot frontage (or/washington/hillsboro/12.50/12.50.110.txt#L35) and that the entry must face the street or be within 45 degrees (cdc.12.50.700-920.design.txt#L40-L47). All 216 Hillsboro GREENs swept: only these two. No other city in the three counties prints it.
 

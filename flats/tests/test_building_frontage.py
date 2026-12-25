@@ -531,6 +531,18 @@ def test_gresham_downtown_townhouses_owe_no_share(corpus: RuleSet, zone: str) ->
     assert town.get("orientation_constraint") == "entrance_only"
 
 
+@pytest.mark.parametrize("zone", ("DRL-1", "DRL-2"))
+@pytest.mark.parametrize("levers", ((), ("unit_lots",)))
+def test_gresham_downtown_houses_stand_within_20_ft_of_the_street(corpus: RuleSet, zone: str, levers) -> None:
+    """FOLLOWUPS 523: the row naming the plex, and the townhouse in these two
+    districts, prints a front maximum on Downtown Local streets."""
+    got = corpus.resolve(GRESHAM, zone, levers)
+    assert got.get("setback_front_max_ft") == 20
+    assert got.get("setback_front_max_streets") == "front"
+    text = quoted(got.values["setback_front_max_ft"].prov.quote)
+    assert "Downtown" in text and "quadplex" in text and "Maximum" in text
+
+
 @pytest.mark.parametrize("zone", ("MDR-12", "MDR-24", "OFR", "CMF", "CMU", "SC", "SC-RJ"))
 def test_gresham_names_the_corner_primary_by_class_on_both_forms(corpus: RuleSet, zone: str) -> None:
     for levers in ((), ("unit_lots",), ("rockwood_design_district",), ("unit_lots", "rockwood_design_district")):
