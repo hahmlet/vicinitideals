@@ -101,6 +101,7 @@ layers:
   util_storm_portland:
     kind: main
     what: a public storm drain
+    # Its size field is not in the snapshot (pipeline.yaml fields), so not by_size.
     off_ft: 1
     exclude: {SERVSTAT: [ABAN, TBAB], OWNRSHIP: [PRIV]}
     basis: "working figure: the pipe itself"
@@ -108,7 +109,15 @@ layers:
     kind: main
     what: a public water main
     off_ft: 1
-    basis: "working figure: the pipe itself"
+    # The map draws the pipe's centre line, so 1 ft from it at every size put a
+    # building on a 50 inch main (1S2E12DA -04400, FOLLOWUPS 533). Half the
+    # pipe (MAINSIZE, inches) plus 1 ft: 50 in 3.08 ft, 8 in 1.33 ft.
+    # unknown_ft: a main whose size is missing, zero or unreadable is taken as
+    # 72 inches, the biggest allowed for (no Portland main in the snapshot was
+    # checked past it; a bigger one with a size read keeps its own distance):
+    # 36/12 + 1 = 4 ft.
+    by_size: {field: MAINSIZE, unit: in, plus_ft: 1, unknown_ft: 4}
+    basis: "working figure: the pipe itself, half its size each side of the line drawn, and 1 ft"
 
   # Transmission lines and what carries them. Neither utility prints a distance
   # we found, and the national code's table is behind a paywall.
@@ -152,3 +161,20 @@ layers:
     exclude: {CONSTRUCTIONSTATUS: ["0", "40", "45"]}
     paving_off_ft: 2
     basis: "working figure: no printed distance was found"
+
+# Where no pipe map is held (FOLLOWUPS 533 part 3). A GREEN lot whose place no
+# water map, no storm map or no sewer main map serves (pipeline.yaml `serves:`),
+# or that lies past the edge of the one it has, says so in a note: nothing
+# measured the building against those pipes. The colour does not move.
+pipe_maps:
+  water: [util_water_portland]
+  storm: [util_storm_portland]
+  sewer:
+    [util_sewer_portland, util_sewer_gresham, util_sewer_troutdale, util_sewer_fairview, util_sewer_wood_village,
+     util_sewer_wilsonville, util_sewer_west_linn, util_sewer_milwaukie, util_sewer_gladstone, util_sewer_sandy,
+     util_sewer_lake_oswego, util_sewer_oregon_city, util_sewer_cws]
+  # Working figure: a lot a map serves has a main in its street. The far side
+  # of an 80 ft right-of-way, Portland's widest common street, is 80 ft from
+  # the lot line; 100 ft leaves room for a main drawn off the street. A lot
+  # with no feature of its place's map this near lies past the map's edge.
+  near_ft: 100

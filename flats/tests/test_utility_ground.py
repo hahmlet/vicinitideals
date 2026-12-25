@@ -322,6 +322,7 @@ def test_no_clear_spot_is_yellow_with_its_reason_and_never_red(corpus, lot, plai
 class _Lot:
     utility: ug.Reading | None = ug.Reading((_part(LineString([(-9, 10), (99, 10)])),))
     utility_closed: str = ""
+    pipe_maps_missing: tuple[str, ...] = ()
     second: _Lot | None = None
     searches: Searches = dataclasses.field(default_factory=Searches, compare=False)
 
@@ -436,3 +437,133 @@ def test_a_layer_says_note_or_approval_only() -> None:
     with pytest.raises(ValueError, match="neither approval nor note"):
         um.parse({"layers": {"x": {**line, "paving": "fine"}}}, {})
     assert [x.paving for x in um.parse({"layers": {"x": {**line, "paving": um.NOTE}, "y": line}}, {})] == [um.NOTE, ""]
+
+
+# --- a pipe keeps half its width and 1 ft (FOLLOWUPS 533) ---------------------
+
+WATER = {"kind": "main", "what": "a public water main", "off_ft": 1, "basis": "b",
+         "by_size": {"field": "MAINSIZE", "unit": "in", "plus_ft": 1, "unknown_ft": 4}}
+
+
+def _water() -> um.Layer:
+    (layer,) = um.parse({"layers": {"water": WATER}}, {})
+    return layer
+
+
+def _main_at(gap: float, size) -> ug.Part:
+    """A water main of ``size`` running ``gap`` ft above PLAN's building."""
+    return _part(LineString([(-50, 25 + gap), (150, 25 + gap)]), off=um._off(_water(), {"MAINSIZE": size}),
+                 what="a public water main")
+
+
+def test_a_pipe_keeps_half_its_size_and_a_foot_off_the_building() -> None:
+    assert um._off(_water(), {"MAINSIZE": 50}) == pytest.approx(25 / 12 + 1)
+    assert um._off(_water(), {"MAINSIZE": "8"}) == pytest.approx(8 / 24 + 1)
+    assert _on(_main_at(2.9, 50)) and not _on(_main_at(3.2, 50)) and not _on(_main_at(1.5, 8))
+    got, _ = _ask(_said(Colour.green), None, None, lot=_Lot(utility=ug.Reading((_main_at(2.9, 50),))))
+    assert got.signed.triage is Triage.yellow and got.signed.reasons == (cu.PIPE_REASON,)
+    assert "which keeps 3.08 ft off it" in _on(_main_at(2.9, 50))[0]
+    # Every other layer keeps its own figure; Portland's water main is sized.
+    layers = {x.key: x for x in ug.load_layers()}
+    assert layers["util_water_portland"].by_size is not None
+    assert {k for k, x in layers.items() if x.by_size} == {"util_water_portland"}
+    assert layers["util_storm_portland"].off_ft == 1.0
+
+
+@pytest.mark.parametrize("props", [{}, {"MAINSIZE": None}, {"MAINSIZE": 0}, {"MAINSIZE": "unknown"},
+                                   {"MAINSIZE": float("nan")}, {"MAINSIZE": -6}])
+def test_a_pipe_of_no_size_takes_the_cautious_distance(props) -> None:
+    assert um._off(_water(), props) == 4.0 == _water().reach_ft
+
+
+def test_by_size_with_wider_or_without_a_field_is_refused() -> None:
+    with pytest.raises(ValueError, match="two ways"):
+        um.parse({"layers": {"w": {**WATER, "wider": {"field": "X", "over": 1, "off_ft": 2}}}}, {})
+    for bad in ({"unit": "in", "unknown_ft": 4}, {"field": " ", "unit": "in", "unknown_ft": 4}):
+        with pytest.raises(ValueError, match="names no field"):
+            um.parse({"layers": {"w": {**WATER, "by_size": bad}}}, {})
+    with pytest.raises(ValueError, match="unit"):
+        um.parse({"layers": {"w": {**WATER, "by_size": {**WATER["by_size"], "unit": "cm"}}}}, {})
+    with pytest.raises(ValueError, match="unknown_ft"):
+        um.parse({"layers": {"w": {**WATER, "by_size": {"field": "MAINSIZE", "unit": "in", "plus_ft": 1}}}}, {})
+
+
+def _water_snap(tmp_path: Path, monkeypatch, feats) -> Path:
+    (tmp_path / "water.geojson").write_text(json.dumps({"type": "FeatureCollection", "features": [
+        {"type": "Feature", "geometry": shapely.geometry.mapping(g), "properties": p} for g, p in feats
+    ]}), encoding="utf-8")
+    layers = um.parse({"layers": {"water": WATER}}, {})
+    monkeypatch.setattr(ug, "load_layers", lambda: layers)
+    return tmp_path
+
+
+def test_the_query_finds_a_big_pipe_past_a_foot_and_one_bigger_than_expected(tmp_path: Path, monkeypatch) -> None:
+    snap = _water_snap(tmp_path, monkeypatch, [
+        (LineString([(0, 102.5), (100, 102.5)]), {"MAINSIZE": 50}),  # 2.5 ft off the lot, keeps 3.08
+        (LineString([(500, 108), (600, 108)]), {"MAINSIZE": 144}),  # 8 ft off, keeps 7: past unknown_ft
+        (LineString([(1000, 103), (1100, 103)]), {"MAINSIZE": 8}),  # 3 ft off, keeps 1.33
+    ])
+    rows = [{"lot_wkb": shapely.to_wkb(shapely.box(x, 0, x + 100, 100))} for x in (0, 500, 1000)]
+    rows.append({"lot_wkb": shapely.to_wkb(shapely.box(500, 0, 600, 101.5))})  # 6.5 ft off the 144 in main
+    ug.with_utility(rows, snap)
+    got = [ug.reading_of(r) for r in rows]
+    assert got[0] is not None and got[0].parts[0].off_ft == pytest.approx(25 / 12 + 1)
+    assert got[1] is None and got[2] is None
+    assert got[3] is not None and got[3].parts[0].off_ft == pytest.approx(7.0)
+    drawn = um.load_maps(snap, ug.load_layers())["water"]
+    assert um.query_ft(_water(), drawn) == pytest.approx(7.0) and um.query_ft(_water(), drawn) >= max(drawn.off_ft)
+
+
+# --- a note where no pipe map is held (FOLLOWUPS 533) --------------------------
+
+
+def test_a_green_with_no_pipe_map_says_so_and_nothing_else_moves() -> None:
+    green, yellow, red = _said(Colour.green), _said(Colour.yellow), _said(Colour.red)
+    for utility in (None, ug.Reading((_line(um.NOTE),))):
+        got, seen = _ask(green, lot=_Lot(utility=utility, pipe_maps_missing=("water", "storm")))
+        assert seen == [] and got.signed.triage is green.signed.triage and got.signed.reasons == ()
+        assert got.signed.colour is green.signed.colour
+        assert cu.UNMAPPED_FLAG in [f.code for f in got.signed.flags]
+        (flag,) = [f for f in got.signed.flags if f.code == cu.UNMAPPED_FLAG]
+        assert "water or storm" in flag.source
+    for s in (yellow, red):
+        got, _ = _ask(s, lot=_Lot(utility=None, pipe_maps_missing=("water",)))
+        assert got is s
+    assert _ask(green, lot=_Lot(utility=None))[0] is green
+
+
+def test_the_note_is_registered_below_the_yellow_line() -> None:
+    from flats.score import screen
+
+    flag = registry()[cu.UNMAPPED_FLAG]
+    assert flag.severity < registry()[cu.PIPE_FLAG].severity and flag.severity == registry()[cu.NOTE_FLAG].severity
+    assert screen.PIPE_MAP_NOT_HELD in flag.raised_from
+
+
+def test_the_row_says_which_maps_are_missing_or_far(tmp_path: Path, monkeypatch) -> None:
+    snap = _water_snap(tmp_path, monkeypatch, [(LineString([(0, 130), (100, 130)]), {"MAINSIZE": 8})])
+    pipes = ug.PipeMaps({"water": ("water",), "storm": ("storm",), "sewer": ("water",)},
+                        {"water": ("or/x/city",), "storm": ()}, 100.0)
+    monkeypatch.setattr(ug, "load_pipe_maps", lambda: pipes)
+    rows = [
+        {"lot_wkb": shapely.to_wkb(shapely.box(0, 0, 100, 100)), "p": "or/x/city"},  # 30 ft from the main
+        {"lot_wkb": shapely.to_wkb(shapely.box(0, -500, 100, -400)), "p": "or/x/city"},  # past its edge
+        {"lot_wkb": shapely.to_wkb(shapely.box(0, 0, 100, 100)), "p": "or/y/town"},  # no map serves it
+    ]
+    counts = ug.with_utility(rows, snap, layer_id_of=lambda r: r["p"])
+    assert [ug.unmapped_of(r) for r in rows] == [("storm",), ("water", "storm", "sewer"), ("water", "storm", "sewer")]
+    assert counts["unmapped"] == 3
+    # A row without the fact (an older run, a test) raises nothing.
+    assert ug.unmapped_of({}) == () and ug.with_utility([dict(rows[0])], snap)["main"] == 0
+
+
+def test_the_config_names_the_pipe_maps_and_their_places() -> None:
+    pipes = ug.load_pipe_maps()
+    assert pipes.layers["water"] == ("util_water_portland",) and pipes.near_ft > 0
+    portland = "or/multnomah/portland"
+    assert pipes.missing(portland, dict.fromkeys(("util_water_portland", "util_storm_portland",
+                                                  "util_sewer_portland"), True)) == ()
+    assert pipes.missing("or/multnomah/gresham", {"util_sewer_gresham": True}) == ("water", "storm")
+    with pytest.raises(ValueError, match="not under layers"):
+        ug.parse_pipe_maps({"pipe_maps": {"water": ["nope"], "storm": ["x"], "sewer": ["x"], "near_ft": 1}},
+                           {}, um.parse({"layers": {"x": WATER}}, {}))
