@@ -2533,6 +2533,19 @@ def test_a_jog_in_the_lots_own_street_is_more_of_it_and_no_second_street(names):
     assert [c for *_, c, g in _east(r) if g is None] == ["S"]
 
 
+def test_a_jog_on_a_street_at_a_slant_ends_where_the_streets_own_land_begins():
+    """1S104BD01200: past the jog the next lot is 36 ft deep, and then Murray
+    Blvd's own land again."""
+    slant = LineString([(-300, -230), (400, 340)])
+    row = shapely.box(-300, -60, 400, 500)
+    lot = Polygon([(0, 60), (30, 85), (30, 300), (0, 300)])
+    near = shapely.box(30, 115, 66, 130)
+    r = _classify_ground(lot, [slant], [near, Polygon([(30, 130), (66, 130), (150, 215), (150, 300), (30, 300)]),
+                                        shapely.box(-300, 60, 0, 500), shapely.box(0, 300, 400, 500)],
+                         [row], unbuilt=True, known=_known(names=("MURRAY BLVD",)))
+    assert _ground_kinds(r) == {("F", "jog")}
+
+
 def test_a_longer_run_or_one_the_ground_goes_on_past_is_no_jog():
     known = _known()
     long = [shapely.box(100, 60, 400, 300), _WEST, _NORTH]
@@ -2586,6 +2599,13 @@ def test_a_railroads_or_a_trails_land_is_no_street_and_its_line_an_ordinary_one(
     known.rail = frozenset({"X"})  # read by hand
     r = _classify_ground(_DEEP, [_SOUTH], lots, rows, unbuilt=True, known=known, tlid="X  ")
     assert _ground_kinds(r) == set()
+    # 11E26AB00900: Exeter Dr ends past the track.
+    past = LineString([(400, 150), (164, 150)])
+    lots = [shapely.box(160, 0, 400, 130), shapely.box(160, 170, 400, 300), _WEST, _NORTH]
+    rows = [*rows, shapely.box(160, 130, 400, 170)]
+    for tlid, want in (("X", set()), ("Y", {("F", "street")})):
+        r = _classify_ground(_DEEP, [_SOUTH, past], lots, rows, unbuilt=True, known=known, tlid=tlid)
+        assert _ground_kinds(r) == want
 
 
 def test_a_parcels_second_piece_is_somebodys_land(tmp_path):

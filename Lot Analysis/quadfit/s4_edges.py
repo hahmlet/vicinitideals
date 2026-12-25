@@ -276,6 +276,9 @@ GROUND_ENTERED_MIN_FT = 5.0
 JOG_RUN_MAX_FT = 45.0
 #: ... the ground looked at past the run's far end this deep out of the line.
 JOG_DEPTH_FT = 50.0
+#: Ground no farther from the street's centreline than the lot's own street line
+#: is, and this much, is that street's land.
+JOG_ROW_FT = 5.0
 #: A strip between two rows of lots no wider than this is an alley or a
 #: walkway: Cornelius' mid-block alleys measure 20.0 ft, Portland's 15 to 16.
 #: The half foot is the taxlot file's own error.
@@ -283,9 +286,12 @@ ALLEY_STRIP_MAX_FT = 20.5
 #: ... unless it lines up with a named street: one running the strip's way, its
 #: centreline within `IN_LINE_OFF_FT` of the strip's own middle and no more than
 #: `IN_LINE_REACH_FT` from its end. Then it may be half of that street, and
-#: nothing here says it is not. A railroad's strip is asked the same.
+#: nothing here says it is not. A railroad's or a trail's strip is asked the
+#: same farther out (1N1W12BD -05800: a track in N Bradford St's own land, the
+#: next drawn piece of the street 1,576 ft along).
 IN_LINE_OFF_FT = 30.0
 IN_LINE_REACH_FT = 1500.0
+RAIL_LINE_REACH_FT = 2000.0
 IN_LINE_TOL_DEG = 7.0
 #: Lots whose rail strip lines up with a street and was read by hand as the
 #: railroad's all the same: ``tlid,is,why`` with ``is`` ``rail``.
@@ -1694,14 +1700,15 @@ class Ground:
         a, b = (str(self.names[k] or "").strip() for k in (i, j)) if len(self.names) else ("", "")
         return bool(a) and a == b
 
-    def in_line(self, x: float, y: float, ex: float, ey: float, half: float) -> bool:
-        """Whether a named street lines up with the strip ``half`` long either
-        way from ``(x, y)`` along ``(ex, ey)``."""
+    def in_line(self, x: float, y: float, ex: float, ey: float, half: float,
+                reach: float = IN_LINE_REACH_FT) -> bool:
+        """Whether a named street within ``reach`` lines up with the strip
+        ``half`` long either way from ``(x, y)`` along ``(ex, ey)``."""
         from shapely.geometry import Point
 
         geoms, tree = self.streets
         most = math.sin(math.radians(IN_LINE_TOL_DEG))
-        for j in tree.query(Point(x, y), predicate="dwithin", distance=IN_LINE_REACH_FT + half):
+        for j in tree.query(Point(x, y), predicate="dwithin", distance=reach + half):
             coords = list(geoms[j].coords)
             for (ax, ay), (bx, by) in zip(coords[:-1], coords[1:]):
                 ln = math.hypot(bx - ax, by - ay)
@@ -1751,18 +1758,36 @@ def load_ground(raw: Path, streets, names=(), read: Path | None = None) -> Groun
     return Ground(lost_parts(lots) if lots.exists() else (), () if tracks is None else tracks, land, streets, rail, names)
 
 
-def _is_jog(a: float, b: float, at, depths: list, private, own: tuple[bool, bool]) -> bool:
+def _is_jog(a: float, b: float, at, depths: list, private, own: tuple[bool, bool], in_row=None) -> bool:
     """Whether the run ``a`` to ``b`` is a jog in the street line it meets
     (`JOG_RUN_MAX_FT`): somebody's land lies past its far end as deep out of
     the line as the ground beside it is open (`JOG_DEPTH_FT` at most), so the
-    ground goes nowhere but along that street. Arguments as `_what_ground`."""
+    ground goes nowhere but along that street. Beyond `STREET_ACROSS_MIN_FT`
+    what lies there may be the street's own land too (``in_row(p)``,
+    `JOG_ROW_FT`: 1S104BD01200, Murray Blvd at a slant). Arguments as
+    `_what_ground`."""
     if b - a > JOG_RUN_MAX_FT or own[0] == own[1]:
         return False
     past = b + NEIGHBOUR_OFFSET_FT * 2 if own[0] else a - NEIGHBOUR_OFFSET_FT * 2
     deep = min(JOG_DEPTH_FT, max(depths))
     steps = max(2, int(deep // 5))
-    return all(private(at(past, NEIGHBOUR_OFFSET_FT + i * (deep - 2 * NEIGHBOUR_OFFSET_FT) / (steps - 1)))
-               for i in range(steps))
+    for i in range(steps):
+        d = NEIGHBOUR_OFFSET_FT + i * (deep - 2 * NEIGHBOUR_OFFSET_FT) / (steps - 1)
+        p = at(past, d)
+        if not private(p) and (d <= STREET_ACROSS_MIN_FT or in_row is None or not in_row(p)):
+            return False
+    return True
+
+
+def _track_in(a: float, b: float, at, depths: list, known: Ground) -> bool:
+    """Whether a railroad runs along in the ground open beside the run.
+    Arguments as `_what_ground`."""
+    from shapely.geometry import LineString
+
+    _geoms, tree = known.tracks
+    rays = [LineString([at(a + s * (b - a), 0.0), at(a + s * (b - a), min(d, OPEN_GROUND_REACH_FT))])
+            for s, d in zip(ALLEY_SAMPLES, depths)]
+    return sum(bool(len(tree.query(r, predicate="intersects"))) for r in rays) >= ALLEY_SAMPLES_MIN_HIT
 
 
 def _enters(a: float, b: float, at, depths: list, ground_tree, ground_geoms) -> bool:
@@ -1778,7 +1803,8 @@ def _enters(a: float, b: float, at, depths: list, ground_tree, ground_geoms) -> 
 
 
 def _what_ground(a: float, b: float, at, along: tuple[float, float],
-                 depths: list, private, known: Ground, own: tuple[bool, bool], tlid: str) -> str | None:
+                 depths: list, private, known: Ground, own: tuple[bool, bool], tlid: str,
+                 in_row=None) -> str | None:
     """What the public ground beside the run ``a`` to ``b`` of a lot line is
     where no built street is seen on it: ``unbuilt``, a street's land for all
     the records say; ``jog``, more of the street the lot already fronts;
@@ -1790,7 +1816,7 @@ def _what_ground(a: float, b: float, at, along: tuple[float, float],
     ``private(p)`` whether ``p`` is on somebody's land, ``own`` whether the
     run's start and end are on a street line of the lot."""
     ln = b - a
-    if _is_jog(a, b, at, depths, private, own):
+    if _is_jog(a, b, at, depths, private, own, in_row):
         return "jog"
     least, most = min(depths), max(depths)
     wide = min(sorted(depths)[len(depths) // 2], OPEN_GROUND_REACH_FT)
@@ -1798,14 +1824,9 @@ def _what_ground(a: float, b: float, at, along: tuple[float, float],
     lined = known.in_line(mid.x, mid.y, *along, ln / 2)
     if most <= ALLEY_STRIP_MAX_FT and most - least <= 2.0 and ln >= 2 * most and not lined:
         return "alley"
-    from shapely.geometry import LineString
-
-    geoms, tree = known.tracks
-    if len(geoms) and (not lined or tlid.rstrip() in known.rail):
-        rays = [LineString([at(a + s * ln, 0.0), at(a + s * ln, min(d, OPEN_GROUND_REACH_FT))])
-                for s, d in zip(ALLEY_SAMPLES, depths)]
-        if sum(bool(len(tree.query(r, predicate="intersects"))) for r in rays) >= ALLEY_SAMPLES_MIN_HIT:
-            return None
+    lined = known.in_line(mid.x, mid.y, *along, ln / 2, RAIL_LINE_REACH_FT)
+    if not lined and _track_in(a, b, at, depths, known):
+        return None
     _geoms, tree = known.open_land
     if not lined and sum(bool(len(tree.query(at(a + s * ln, 2 * NEIGHBOUR_OFFSET_FT), predicate="intersects")))
                          for s in ALLEY_SAMPLES) >= ALLEY_SAMPLES_MIN_HIT:
@@ -1913,18 +1934,26 @@ def _open_ground(x1: float, y1: float, x2: float, y2: float, outward: float,
 
             meets = (own[0] if a <= STREET_TOUCH_STEP_FT else None,
                      own[1] if b >= ln - STREET_TOUCH_STEP_FT else None)
+            line, row = meets[0] or meets[1], None
+            if line is not None:
+                mid = Point((line[0] + line[2]) / 2, (line[1] + line[3]) / 2)
+                way = ground_geoms[int(ground_tree.nearest(mid))]
+                row = way.distance(mid) + JOG_ROW_FT
+
+            def in_row(p) -> bool:
+                return row is not None and way.distance(p) <= row
+
+            if tlid.rstrip() in known.rail and _track_in(a, b, at_ft, depths, known):
+                continue  # read by hand, whatever street is seen past the track
             if kind == "unbuilt":
                 kind = _what_ground(a, b, at_ft, (ex, ey), depths, private, known,
-                                    (meets[0] is not None, meets[1] is not None), tlid)
+                                    (meets[0] is not None, meets[1] is not None), tlid, in_row)
                 if kind == "unbuilt" and _enters(a, b, at_ft, depths, ground_tree, ground_geoms):
                     kind = "street"
-            else:
-                line = meets[0] or meets[1]
-                if line is not None and _is_jog(a, b, at_ft, depths, private,
-                                                (meets[0] is not None, meets[1] is not None)):
-                    mid = Point((line[0] + line[2]) / 2, (line[1] + line[3]) / 2)
-                    if known.same_street(int(ground_tree.nearest(mid)), best[2]):
-                        kind = "jog"
+            elif line is not None and _is_jog(a, b, at_ft, depths, private,
+                                              (meets[0] is not None, meets[1] is not None), in_row):
+                if known.same_street(int(ground_tree.nearest(mid)), best[2]):
+                    kind = "jog"
             if kind is None:
                 continue
         out.append((a, b, kind))
