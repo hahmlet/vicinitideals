@@ -16,6 +16,9 @@ from flats import kept
 from flats.geom.sewer_maps import _dataset_path, _kept, _manifest
 
 KINDS = ("main", "easement", "power", "tower")
+#: What a drive or a parking court over the ground does: it needs the owner's
+#: approval, or the plan says it is there.
+APPROVAL, NOTE = "approval", "note"
 
 
 @dataclass(frozen=True, slots=True)
@@ -30,6 +33,8 @@ class Layer:
     off_ft: float
     #: How far paving does; None where paving may stand on it.
     paving_off_ft: float | None = None
+    #: :data:`APPROVAL`, :data:`NOTE` or "": what paving over it does.
+    paving: str = ""
     #: {field: values that drop a feature}.
     exclude: Mapping[str, frozenset[str]] | None = None
     #: (field, more than, feet): a bigger pipe's own distance.
@@ -51,11 +56,14 @@ def parse(doc: Mapping[str, Any], sewer_drops: Mapping[str, Mapping[str, frozens
             raise ValueError(f"utility_ground.yaml {key}: kind {v['kind']!r} is none of {KINDS}")
         if float(v["off_ft"]) < 0 or not str(v.get("basis") or "").strip():
             raise ValueError(f"utility_ground.yaml {key}: a distance, and what it rests on, are both needed")
+        if v.get("paving", "") not in ("", APPROVAL, NOTE):
+            raise ValueError(f"utility_ground.yaml {key}: paving {v['paving']!r} is neither {APPROVAL} nor {NOTE}")
         drops = {str(f): frozenset(str(x).upper() for x in vals) for f, vals in (v.get("exclude") or {}).items()}
         wider = v.get("wider")
         out.append(Layer(
             key=str(key), kind=str(v["kind"]), what=str(v["what"]), off_ft=float(v["off_ft"]),
             paving_off_ft=None if v.get("paving_off_ft") is None else float(v["paving_off_ft"]),
+            paving=str(v.get("paving") or ""),
             exclude={**(sewer_drops.get(str(key)) or {}), **drops},
             wider=(str(wider["field"]), float(wider["over"]), float(wider["off_ft"])) if wider else None,
             name_field=v.get("name_field"),

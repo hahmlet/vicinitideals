@@ -196,13 +196,30 @@ def test_an_association_is_held_built_or_bare() -> None:
     assert held(record, PROP_CODE="101", BLDGSQFT=3000.0, **WORTH) == "association"
 
 
-def test_a_public_lot_is_held_only_bare() -> None:
+def test_a_public_lot_is_held_built_or_bare() -> None:
     record = Record("public", 0, True, 9000, "100")
     assert held(record) == "public"
     assert held(record, PROP_CODE="940") == "public"
-    assert held(record, PROP_CODE="941") is None, "an improved exempt class stays screened (Steph 2026-10-09)"
-    assert held(record, PROP_CODE="201", BLDGSQFT=3000.0) is None
+    assert held(record, PROP_CODE="941") == "public", "nothing shows whether its building is in use (Steph 2026-12-24)"
+    assert held(record, PROP_CODE="201", BLDGSQFT=3000.0) == "public"
+    assert held(record, PROP_CODE="101", BLDGSQFT=1500.0, **WORTH) == "public", "a house the public body owns"
     assert held(record, PROP_CODE="100", BLDGSQFT=3000.0) == "public", "a vacant class is bare whatever the building area says"
+
+
+def test_a_housing_authority_lot_is_held_only_bare() -> None:
+    record = Record("housing_authority", 0, True, 9000, "100")
+    assert held(record) == "housing_authority"
+    assert held(record, PROP_CODE="941") is None
+    assert held(record, PROP_CODE="701", BLDGSQFT=9000.0) is None
+
+
+def test_the_hold_says_what_was_seen() -> None:
+    said = {}
+    for code, sqft in (("940", 0.0), ("941", 5000.0)):
+        lot = {"county": W, "tlid": "T", **ZERO, "PROP_CODE": code, "BLDGSQFT": sqft}
+        said[code] = owner_record.not_private(lot, rules(T=Record("public", 0, True, 9000, "")))[1]
+    assert "no building on it" in said["940"]
+    assert "whether that building is in use" in said["941"]
 
 
 def test_a_private_owner_is_never_held() -> None:
@@ -252,10 +269,7 @@ def test_a_public_lot_whose_building_nothing_measured_is_held_in_multnomah() -> 
     tank = {"PROP_CODE": "211", "BLDGSQFT": 0.0, "ASSESSVAL": 0.0}
     assert owned("public", **tank) == (False, "public")
     assert owned("public", **{**tank, "BLDGSQFT": None}) == (False, "public")
-    assert owned("public", **{**tank, "BLDGSQFT": 1200.0}) == (False, None), "a measured building is Steph's to say"
     assert owned("private", **tank) == (False, None)
-    washington = {"county": W, "jurisdiction": "or/washington/tigard"}
-    assert owned("public", **{**tank, "PROP_CODE": "941"}, **washington) == (False, None), "Washington's class says it is built"
 
 
 def test_only_untaxed_school_and_hospital_land_in_a_campus_zone_is_red() -> None:
@@ -378,12 +392,13 @@ def test_assign_screens_a_lifted_lot_and_holds_what_the_record_doubts(tmp_path: 
         ("YARD", owner_record.OUTLINE_OWNER_DISAGREE, owner_record.OUTLINE_FLAG),
         ("POOL", owner_record.OWNER_NOT_PRIVATE, owner_record.NOT_PRIVATE_FLAG),
         ("BARE", owner_record.OWNER_NOT_PRIVATE, owner_record.NOT_PRIVATE_FLAG),
+        ("HALL", owner_record.OWNER_NOT_PRIVATE, owner_record.NOT_PRIVATE_FLAG),
     ):
         assert (by.loc[tlid]["colour"], by.loc[tlid]["reasons"]) == ("yellow", reason)
         assert json.loads(by.loc[tlid]["flags"])[0]["code"] == flag
     assert "public park" in by.loc["YARD"]["flags"]
     assert by.loc["HA"]["colour"] == "yellow" and by.loc["HA"]["reasons"].split(",").count(HOUSING_AUTHORITY_LAND) == 1
-    assert by.loc["HALL"]["colour"] == "green" and by.loc["HOUSE"]["colour"] == "green"
+    assert by.loc["HOUSE"]["colour"] == "green"
     assert meta["owner_lifted_lots"] == ["HA", "STALE", "TIGHT", "YARD"]
     assert "owner of record: 4 lots" in (tmp_path / "out" / "summary.md").read_text(encoding="utf-8")
 

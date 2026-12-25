@@ -12579,9 +12579,9 @@
     19 ft of paving. A fire truck needs 20 ft. Is the record enough to hold a
     lot reached only along it?
   ruling: >-
-    COORDINATOR CALL 2026-12-24, not a Steph ruling; Steph may overrule. Yes:
-    his "Trust the record" (2026-11-11-narrow-street-recorded-paving-trusted)
-    read both ways. Recorded paving under 20 ft (26 ft in Canby) makes the
+    COORDINATOR CALL 2026-12-24 on how to apply a Steph ruling
+    (2026-12-24-recorded-width-both-ways: trust the record both ways, too narrow
+    is YELLOW). Recorded paving under 20 ft (26 ft in Canby) makes the
     street narrow however wide its strip is: YELLOW, never RED for this alone,
     and only where no wider street puts the hose in reach. The 12 ft surface
     the fire guides allow is for three homes or fewer
@@ -12604,6 +12604,122 @@
     - flats/fit/fire_roads.py
     - flats/config/fire_roads.yaml
     - flats/ingest/quadfit.py
+- id: 2026-12-24-public-building-in-use-red
+  kind: ruling
+  date: 2026-12-24
+  scope: {}
+  question: >-
+    A city, county or state owns the lot and a building of its own stands on it.
+    Is it land to screen, in case it is sold?
+  ruling: >-
+    A lot with a city, county or state building still in use (a fire station, an
+    office, a library and the like) is RED. For PUBLIC OWNERS ONLY this replaces
+    the part of Steph's 2026-10-09 ruling that keeps improved exempt lots in the
+    scan. Where the records cannot tell a building in use from a vacant one, or
+    from a house the public body owns, the lot is YELLOW. Water tanks are RED.
+  effect: >-
+    No tax roll says whether a building is in use, so the lots are named one by
+    one: flats/config/roll_red.yaml public_use (70 lots) and water_tank (8),
+    each with its owner of record and the public use OpenStreetMap maps in it
+    (read 2026-12-24). COORDINATOR-SIDE READING, not Steph's words: fire, library
+    and transit districts and the Postal Service are read as public bodies too,
+    and a museum, shelter, cemetery or community center the body owns as in use;
+    a building leased to a private group is YELLOW. Every other built lot of a
+    public body is held YELLOW, OWNER_NOT_PRIVATE (flats/geom/owner_record.py).
+    A housing authority's land keeps 2026-11-18-housing-authority-land-yellow.
+    FOLLOWUPS 506.
+  source: Steph 2026-12-24 (chat, via the coordinator)
+  encoded_in:
+    - flats/config/roll_red.yaml
+    - flats/config/owner_records.yaml
+    - flats/geom/owner_record.py
+- id: 2026-12-24-recorded-width-both-ways
+  kind: ruling
+  date: 2026-12-24
+  scope: {}
+  question: >-
+    A city's or county's record says a street is paved too narrow for a fire
+    truck, though the public strip it lies in is wide. Is the record trusted
+    when it says too narrow, as it is when it says wide enough?
+  ruling: >-
+    Trust the recorded street width both ways. Too narrow means YELLOW.
+  effect: >-
+    Reads 2026-11-11-narrow-street-recorded-paving-trusted both ways. How it is
+    applied (the widths, the concrete strips Portland's figure leaves out):
+    2026-12-24-recorded-paving-under-20-narrow. FOLLOWUPS 515.
+  source: Steph 2026-12-24 (chat, via the coordinator)
+  encoded_in:
+    - flats/fit/narrow_paving.py
+    - flats/fit/fire_roads.py
+- id: 2026-12-24-parking-under-power-lines
+  kind: ruling
+  date: 2026-12-24
+  scope: {}
+  question: >-
+    May the parking and the driveway lie under a high-voltage power line, with
+    the building clear of it?
+  ruling: >-
+    Yes: GREEN with a note. Under Bonneville Power's lines YELLOW, because
+    Bonneville requires its own approval.
+  effect: >-
+    flats/config/utility_ground.yaml `paving`: `note` on the power companies'
+    lines (flag POWER-LINE-OVER-PAVING, which changes no colour), `approval` on
+    Bonneville's line and its mapped right-of-way: a plan that keeps its drive
+    and parking off that ground is looked for first, and where none is found the
+    lot is YELLOW, POWER-LINE-APPROVAL. The building itself:
+    2026-12-24-building-clear-of-pipes-and-power-lines. FOLLOWUPS 514.
+  source: Steph 2026-12-24 (chat, via the coordinator)
+  encoded_in:
+    - flats/config/utility_ground.yaml
+    - flats/geom/utility_ground.py
+    - flats/ingest/clear_of_utility.py
+- id: 2026-12-24-unbuilt-street-strip-is-a-street
+  kind: ruling
+  date: 2026-12-24
+  scope: {}
+  question: >-
+    A public strip mapped as a street runs along a second side of the lot, but
+    no street is built on it (asked about Cesar Chavez Blvd and SE Ellis St,
+    1S1E13DA  -00900). Is it a second street?
+  ruling: >-
+    Yes, the strip counts as a second street: YELLOW with a flag. Steph's
+    reason: these lots would probably take several of our buildings, so the
+    single-building plan is not the final word.
+  effect: >-
+    The lot is read with the strip as a street and without it, and the worse
+    answer kept (2026-12-24-missed-street-both-ways-coordinator-call). Where the
+    strip is what keeps it off GREEN it is YELLOW with the flag
+    ACCESS-STREET-UNBUILT. flats/config/missed_streets.yaml. FOLLOWUPS 520.
+  source: Steph 2026-12-24 (chat, via the coordinator)
+  encoded_in:
+    - flats/config/missed_streets.yaml
+    - flats/ingest/missed_streets.py
+    - flats/ingest/strip_lines.py
+- id: 2026-12-24-hillsboro-doors-at-a-street-end
+  kind: ruling
+  date: 2026-12-24
+  scope:
+    county: washington
+    city: hillsboro
+  question: >-
+    Hillsboro says the end of a dead-end street is not lot frontage. Are front
+    doors that face only such an end good enough (1N235CD02000, 1S204AB01400)?
+  ruling: >-
+    No: YELLOW with a flag. Doors a street runs past are fine, even where the
+    street-end reading marks the line: 1S206D000800 and 1S206D000900, where 8th
+    Ave runs past the doors, are right as they are. Steph's reason: these lots
+    would probably take several of our buildings, so the single-building plan is
+    not the final word.
+  effect: >-
+    or/washington/hillsboro/12.50/12.50.110.txt#L35 (a street's end is not lot
+    frontage) and or/washington/hillsboro/cdc.12.50.700-920.design.txt#L40-L47
+    (the entry faces the street or is within 45 degrees of it). A plan whose
+    doors face another street is looked for first; where none is found the lot is
+    YELLOW, DOORS-AT-STREET-END. FOLLOWUPS 517.
+  source: Steph 2026-12-24 (chat, via the coordinator)
+  encoded_in:
+    - flats/ingest/door_end.py
+    - flats/ingest/quadfit.py
 - id: 2026-12-24-public-lot-no-building-measured
   kind: ruling
   date: 2026-12-24
@@ -12623,8 +12739,8 @@
     improved and whose building area is nothing or not stated, in the
     counties flats/config/owner_records.yaml lists under hold.unmeasured
     (Multnomah). The four tanks: flats/config/roll_red.yaml, water_tank. A
-    public lot with a measured building stays screened
-    (2026-10-09, an improved exempt class). FOLLOWUPS 506.
+    public lot with a measured building is answered by
+    2026-12-24-public-building-in-use-red. FOLLOWUPS 506.
   source: coordinator call 2026-12-24 (lane reader-finds-520, FOLLOWUPS 506)
   encoded_in:
     - flats/geom/owner_record.py
@@ -12643,9 +12759,9 @@
     COORDINATOR CALL 2026-12-24, not a Steph ruling; Steph may overrule. Read
     both ways, with the street and without it, and the worse answer kept: GREEN
     is GREEN on both, RED is RED on both (as 2026-12-23-strip-between-lot-and-street). A lot
-    not read again with the street is never GREEN. WAITS ON STEPH: whether
-    unbuilt public ground is a street. Until she says, it is read the same way,
-    so a lot whose answer turns on it is YELLOW.
+    not read again with the street is never GREEN. Whether unbuilt public ground
+    is a street Steph answered the same day, yes
+    (2026-12-24-unbuilt-street-strip-is-a-street), so it is read the same way.
   effect: >-
     flats/config/missed_streets.jsonl holds the lots and
     flats/config/missed_streets.yaml the switch (unbuilt is yellow or ignore);
@@ -12668,7 +12784,8 @@
     colour is a lot whose only building spot is on one?
   ruling: >-
     COORDINATOR CALL 2026-12-24, not a Steph ruling; Steph may overrule. The
-    building only: a drive or a parking court may cross. A sewer main 7.5 ft
+    building only: a drive or a parking court may cross, except on Bonneville
+    Power's ground (2026-12-24-parking-under-power-lines). A sewer main 7.5 ft
     from the pipe's centre, half of the narrowest easement Clean Water Services
     and Oregon City print (15 ft); 10 ft in Gresham, whose narrowest is 20 ft,
     and in Oregon City for a pipe over 15 inches. Portland's mapped sewer

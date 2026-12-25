@@ -12,12 +12,15 @@ it three questions (``flats/config/owner_records.yaml`` holds the rules):
 * :func:`campus`: is the lot a school's or hospital's own campus? It is RED;
 * :func:`not_private`: does the record say an association, a public body, or
   a school, hospital, utility or railroad owns a lot nothing else made RED?
-  It is held YELLOW, unless it is an ordinary lot its owner pays tax on
-  (:func:`ordinary`).
+  It is held YELLOW, built on or not; a public body's building in use is RED
+  by name before that (``roll_red.yaml`` ``public_use``). Let off: an
+  institution's ordinary lot it pays tax on (:func:`ordinary`), and a housing
+  authority's lot with a building.
 
 A lot the list lacks is answered as before. The rules are coordinator calls,
 rulings.yaml 2026-12-23-owner-of-record-before-red and
-2026-12-24-institution-owner-of-record.
+2026-12-24-institution-owner-of-record, and for public buildings Steph's,
+2026-12-24-public-building-in-use-red.
 """
 
 from __future__ import annotations
@@ -244,9 +247,9 @@ def unmeasured(record: Record, row: Mapping[str, Any], rules: Rules) -> bool:
 def not_private(row: Mapping[str, Any], rules: Rules) -> tuple[str, str] | None:
     """``(kind, why)`` where the record says the lot is not a private owner's
     to sell: an association's, an institution's that is not :func:`ordinary`,
-    a public body's lot whose building nothing measured (:func:`unmeasured`),
-    or a public body's or housing authority's bare land. ``row`` is the lot table's, with the footprint map's area where that
-    was read (:data:`flats.geom.roll.FOOTPRINT_FIELD`)."""
+    a public body's, or a housing authority's bare land. ``row`` is the lot
+    table's, with the footprint map's area where that was read
+    (:data:`flats.geom.roll.FOOTPRINT_FIELD`)."""
     record = _record(row, rules)
     if not rules.hold or record is None:
         return None
@@ -263,6 +266,8 @@ def not_private(row: Mapping[str, Any], rules: Rules) -> tuple[str, str] | None:
         return record.kind, f"{said}: a public body owns the lot, and the roll values an improvement but measures no building on it: it may be a tank or a yard"
     code = roll.property_code(row)
     if not roll.vacant_class(code) and (rules.built.match(code) or roll.improved(row)):
-        return None
+        if record.kind == HOUSING:
+            return None
+        return record.kind, f"{said}: a public body owns the lot, a building stands on it, and nothing read shows whether that building is in use"
     body = "a housing authority" if record.kind == HOUSING else "a public body"
     return record.kind, f"{said}: {body} owns the lot, and the roll shows no building on it"

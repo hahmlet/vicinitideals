@@ -538,6 +538,10 @@ STREET_CLIMB_NOTED = "STREET_CLIMB_NOTED"
 #: (:mod:`flats.ingest.ground_close`, FOLLOWUPS 518): confirm by survey. The
 #: colour unmoved, never among the reasons.
 GROUND_CLOSE_NOTED = "GROUND_CLOSE_NOTED"
+#: A note, not a hold: a GREEN's drive or parking court stands under a
+#: high-voltage line that is not Bonneville Power's (Steph 2026-12-24;
+#: :mod:`flats.ingest.clear_of_utility`).
+POWER_OVER_PAVING_NOTED = "POWER_OVER_PAVING_NOTED"
 #: The fit holds the parking court only as an L -- the court behind the
 #: building narrower than the building and its lane, against the lane's
 #: outer edge (:attr:`flats.fit.rectangle.Fit.court_across_ft`, FOLLOWUPS
@@ -7994,6 +7998,7 @@ __all__ = [
     "CLOSER_LOOK_STREET_CLIMB",
     "STREET_CLIMB_NOTED",
     "GROUND_CLOSE_NOTED",
+    "POWER_OVER_PAVING_NOTED",
     "CLOSER_LOOK_L_COURT_UNDRAWN",
     "CLOSER_LOOK_DRIVEWAY_SIDEWALK",
     "CLOSER_LOOK_DRIVEWAY_LOT_LINE",

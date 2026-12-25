@@ -4,6 +4,7 @@ GREEN (:mod:`flats.ingest.missed_streets`)."""
 
 from __future__ import annotations
 
+import dataclasses
 import json
 
 import pandas as pd
@@ -12,7 +13,7 @@ import pytest
 from flats.ingest import missed_streets as ms
 from flats.ingest import quadfit as qf
 from flats.ingest import strip_lines as sl
-from flats.score.flags import Colour
+from flats.score.flags import Colour, registry
 from flats.score.screen import STREET_UNCONFIRMED
 from flats.tests.test_each_reading_302 import green  # noqa: F401 -- the fixture
 from flats.tests.test_strip_lines import NEW, OLD, _as, _frame, _reading
@@ -85,7 +86,7 @@ def test_the_switch_leaves_unbuilt_ground_out(tmp_path):
     odd.write_text("unbuilt: green\n", encoding="utf-8")
     with pytest.raises(ValueError, match="unbuilt is yellow or ignore"):
         ms.unbuilt_as(odd)
-    assert ms.unbuilt_as() == ms.BOTH  # Steph's call to make
+    assert ms.unbuilt_as() == ms.BOTH  # Steph, 2026-12-24
 
 
 def test_build_reads_the_lots_given_a_reading_and_marks_the_rest():
@@ -108,3 +109,27 @@ def test_the_file_adds_street_and_takes_none():
         lines = json.loads(got["columns"]["edges_json"])
         assert any(e[4] == "F" for e in lines), got["tlid"]
     assert pd.Series([r["kind"] for r in readings.values()]).isin(ms.DOUBTS).all()
+
+
+def test_an_unbuilt_strip_that_costs_a_lot_its_green_is_flagged(green):  # noqa: F811
+    """Steph, 2026-12-24 (1S1E13DA  -00900, Cesar Chavez and SE Ellis): the
+    strip counts as a second street, YELLOW with a flag."""
+    here = dataclasses.replace(green, lot=dataclasses.replace(green.lot, strip_reading=ms.UNBUILT))
+    out = qf._strip_worse(here, _as(green, Colour.yellow))
+    assert out.signed.colour is not Colour.yellow or ms.REASON not in out.signed.reasons  # the strip is not what holds it
+    out = qf._strip_worse(dataclasses.replace(_as(green, "yellow"), lot=here.lot), green)
+    for x in (out.screening, out.signed):
+        (flag,) = [f for f in x.flags if f.code == ms.FLAG]
+        assert "no street built on it" in flag.source and ms.UNBUILT_RULING in flag.source
+        assert x.reasons.count(ms.REASON) == 1
+    assert registry()[ms.FLAG].severity >= 1
+
+
+def test_the_flag_is_for_unbuilt_ground_on_a_yellow_lot_alone(green):  # noqa: F811
+    codes = lambda s: {f.code for f in s.signed.flags}  # noqa: E731
+    assert ms.FLAG in codes(qf._missed_held(green, ms.UNBUILT))
+    assert ms.FLAG not in codes(qf._missed_held(green, ms.STREET))
+    street = dataclasses.replace(_as(green, "yellow"), lot=dataclasses.replace(green.lot, strip_reading=ms.STREET))
+    assert ms.FLAG not in codes(qf._strip_worse(street, green))
+    for s in (green, _as(green, "red")):
+        assert ms.flagged(s) is s

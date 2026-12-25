@@ -241,6 +241,7 @@ from flats.geom.roll import load_rules as load_roll_rules
 from flats.geom.minor_access import dead_end_only_column, ends_long_column
 from flats.geom.street_end import STREET_END_FACT, observed_street_end, street_end_column
 from flats.geom.stub_end import ROW_KEY as STUB_ENDS_KEY
+from flats.geom.stub_end import Ray as StubRay
 from flats.geom.stub_end import (
     STREET_END_FRONTAGE_FACT,
     decode_rays,
@@ -280,6 +281,7 @@ from flats.ingest import (
     cap_layouts,
     climb,
     court_spot,
+    door_end,
     door_spot,
     drive_angles,
     drive_bends,
@@ -2324,6 +2326,12 @@ class QuadfitLot:
     #: which sets it on the second screen of a lot whose plan stands on it);
     #: "": not at all, the plan is read against it at the end.
     utility_closed: str = ""
+    #: The street ends near the lot (:mod:`flats.geom.stub_end`); empty on a
+    #: cul-de-sac lot and where nobody measured them.
+    stub_ends: tuple[StubRay, ...] = ()
+    #: Whether the lines at those ends are already shut to the front doors
+    #: (:func:`flats.ingest.door_end.shut`).
+    door_ends_shut: bool = False
     #: Whether doors across the lot's own yard from a street count as facing it
     #: (:func:`drawn_doors_far`). On only for the second look at a plan held on
     #: its drawn doors (:mod:`flats.ingest.far_doors`, FOLLOWUPS 367).
@@ -4036,6 +4044,7 @@ def lot_from_row(
         pdx_overlays=pdx.decode(row.get(pdx.ROW_KEY)),
         sewer=sewer.reading_of(row),
         utility=utility_ground.reading_of(row),
+        stub_ends=() if _is_true(row.get("fronts_cul_de_sac")) else tuple(decode_rays(row.get(STUB_ENDS_KEY)) or ()),
         foundation_classes=foundation_cap.classes_of(row),
         clear_vision=_clear_vision(row, layers),
         road_jogs=_count_json(row.get("road_jogs_json")),
@@ -11294,6 +11303,8 @@ def _strip_worse(first: Screened, second: Screened) -> Screened:
         kept = dataclasses.replace(
             kept, screening=_street_unconfirmed(kept.screening), signed=_street_unconfirmed(kept.signed)
         )
+    if first.lot.strip_reading == missed_streets.UNBUILT and _shown_green(second):
+        kept = missed_streets.flagged(kept)
     return kept
 
 
@@ -11312,7 +11323,8 @@ def _missed_held(s: Screened, kind: str | None) -> Screened:
     def ask(x: Screening) -> Screening:
         return _street_unconfirmed(dataclasses.replace(x, flags=(*x.flags, flag)))
 
-    return dataclasses.replace(s, screening=ask(s.screening), signed=ask(s.signed))
+    held = dataclasses.replace(s, screening=ask(s.screening), signed=ask(s.signed))
+    return missed_streets.flagged(held) if kind == missed_streets.UNBUILT else held
 
 
 #: The ruling a lot RED on only one reading of its freeway-side line is held
@@ -11996,6 +12008,10 @@ def screen_lot(
     asked whether the hose reaches from the widened street, and is then YELLOW
     (:func:`flats.ingest.widened_street.checked`).
 
+    A GREEN in Hillsboro whose doors face only the end of a dead-end street is
+    all of it once more with that line shut to them, and is held YELLOW where
+    that finds none (:func:`flats.ingest.door_end.checked`, FOLLOWUPS 517).
+
     The very last asks where the plan all of that kept stands: on a public pipe
     or at a power line, the lot is all of it once more with that ground closed
     to the building, and is held YELLOW where no plan stands clear
@@ -12049,6 +12065,7 @@ def screen_lot(
             roads=roads, terrain=terrain,
         )), None)
 
+    got = door_end.checked(lot, designs, got, again=closed, roads=roads)
     return clear_of_utility.checked(lot, designs, got, again=closed, shown=shown_drawing)
 
 

@@ -13,7 +13,7 @@ from __future__ import annotations
 
 import json
 from collections.abc import Iterable, Mapping
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from functools import cached_property, lru_cache
 from pathlib import Path
 from typing import Any
@@ -22,7 +22,7 @@ import shapely
 import yaml
 
 from flats.geom import sewer
-from flats.geom.utility_maps import KINDS, Layer, load_maps, parse
+from flats.geom.utility_maps import APPROVAL, KINDS, NOTE, Layer, load_maps, parse
 from flats.geom.utility_maps import missing as _missing
 
 CONFIG = Path(__file__).resolve().parents[1] / "config" / "utility_ground.yaml"
@@ -33,6 +33,7 @@ ROW_KEY = "utility_ground_json"
 TOUCH_SQFT = 1.0
 #: The parts of a drawing that are paving.
 PAVING = ("court", "lane", "drive")
+_PAVED = {"court": "parking court", "lane": "drive", "drive": "drive"}
 
 
 @lru_cache(maxsize=1)
@@ -56,6 +57,9 @@ class Part:
     paving_off_ft: float | None
     #: As its publisher draws it, cut to the lot's surroundings.
     geom: Any
+    #: What a drive or a parking court on its ground does
+    #: (:data:`~flats.geom.utility_maps.APPROVAL`, ``NOTE`` or "").
+    paving: str = ""
 
     @cached_property
     def building_off(self) -> Any:
@@ -64,6 +68,8 @@ class Part:
 
     @cached_property
     def paving_off(self) -> Any:
+        if self.paving == APPROVAL:
+            return self.building_off
         return None if self.paving_off_ft is None else self.geom.buffer(self.paving_off_ft)
 
     def words(self, body: Any) -> str:
@@ -95,7 +101,7 @@ class Reading:
         body = _shape(plan, "building")
         if body is None:
             return tuple((p, f"{p.what} is on the lot and no building is drawn to measure from it") for p in self.parts)
-        paved = [(n, g) for n in PAVING if (g := _shape(plan, n)) is not None]
+        paved = _paved(plan)
         out = []
         for p in self.parts:
             if p.building_off.intersection(body).area > TOUCH_SQFT:
@@ -103,8 +109,27 @@ class Reading:
             elif p.paving_off is not None and (
                 on := next((n for n, g in paved if p.paving_off.intersection(g).area > TOUCH_SQFT), None)
             ):
-                out.append((p, f"{p.what} stands in the drawn {'parking court' if on == 'court' else 'drive'}"))
+                name = _PAVED[on]
+                if p.paving == APPROVAL:
+                    # Not the building's ground: its own kind, its own flag.
+                    out.append((replace(p, kind=APPROVAL), f"the drawn {name} is on or under {p.what}"))
+                else:
+                    out.append((p, f"{p.what} stands in the drawn {name}"))
         return tuple(out)
+
+    def over_paving(self, plan: Mapping[str, Any] | None) -> tuple[str, ...]:
+        """The lines the plan's paving stands under that only want saying so
+        (:data:`~flats.geom.utility_maps.NOTE`), in words."""
+        paved = _paved(plan)
+        return tuple(dict.fromkeys(
+            f"{p.what} is over or within {p.off_ft:g} ft of the drawn {_PAVED[n]}"
+            for p in self.parts if p.paving == NOTE
+            for n, g in paved if p.building_off.intersection(g).area > TOUCH_SQFT
+        ))
+
+
+def _paved(plan: Mapping[str, Any] | None) -> list[tuple[str, Any]]:
+    return [(n, g) for n in PAVING if (g := _shape(plan, n)) is not None]
 
 
 def _shape(plan: Mapping[str, Any] | None, name: str) -> Any:
@@ -164,6 +189,7 @@ def _near(lots: list[Any], layers: tuple[Layer, ...], maps: Mapping[str, Any]) -
             out[i].append({
                 "kind": layer.kind, "what": f"{layer.what}{name}", "off": held.off_ft[j],
                 **({} if layer.paving_off_ft is None else {"paving_off": layer.paving_off_ft}),
+                **({"paving": layer.paving} if layer.paving else {}),
                 "wkb": shapely.to_wkb(part, hex=True),
             })
     return out
@@ -174,7 +200,7 @@ def reading_of(row: Mapping[str, Any]) -> Reading | None:
     if not isinstance(raw, str) or not raw:
         return None
     return Reading(tuple(
-        Part(p["kind"], p["what"], float(p["off"]), p.get("paving_off"), shapely.from_wkb(p["wkb"]))
+        Part(p["kind"], p["what"], float(p["off"]), p.get("paving_off"), shapely.from_wkb(p["wkb"]), p.get("paving", ""))
         for p in json.loads(raw)
     ))
 

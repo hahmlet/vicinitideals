@@ -43,7 +43,7 @@ def test_the_tiers_steph_ruled_are_on() -> None:
     # 205, flats/tests/test_public_owner.py).
     # common_area and substation: lots read one by one (FOLLOWUPS 389).
     assert on == {
-        "common_area": True, "substation": True, "water_tank": True,
+        "common_area": True, "substation": True, "water_tank": True, "public_use": True,
         "public_land": True, "public_owner": True, "tract": True, "condo_common": True, "open_space": True, "no_address": True,
     }
 
@@ -288,6 +288,10 @@ def test_new_houses_do_not_spare_a_tract_or_public_land() -> None:
         ("multnomah", "1S3E21BB  -13500", {"PROP_CODE": "100", **ZERO}, "common_area"),
         ("multnomah", "1S1E20AD  -03700", {"PROP_CODE": "211", **ZERO, "BLDGVAL": 355_120.0, "TOTALVAL": 830_960.0}, "water_tank"),
         ("clackamas", "32E06AD00400", {"PROP_CODE": "3", **ZERO}, "substation"),
+        # A public body's building in use (Steph 2026-12-24, FOLLOWUPS 506): a fire station and a library.
+        ("multnomah", "1N1E15BB  -08600", {"PROP_CODE": "201", **ZERO, "BLDGVAL": 2_416_000.0}, "public_use"),
+        ("washington", "2N331BB01703", {"PROP_CODE": "941", **ZERO, "BLDGVAL": 910_290.0}, "public_use"),
+        ("multnomah", "1N2E19AD  -09400", {"PROP_CODE": "211", **ZERO, "BLDGVAL": 628_040.0, "BLDGSQFT": 5_803.0}, None),  # no use shown: held YELLOW
         ("clackamas", "1N118DA11300", {**ZERO}, None),  # the same number in another county is another lot
     ],
 )

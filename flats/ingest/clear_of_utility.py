@@ -18,6 +18,12 @@ answer. Where neither is, the lot keeps its plan and is YELLOW with the flag
 coordinator call): **never RED for this alone**, since the owner of a pipe or
 line may move it or allow the building, and never GREEN. A RED lot is RED on
 something else and is left as it is.
+
+A drive or a parking court may stand under a high-voltage line, and a GREEN
+whose does says so (:func:`noted`). Under Bonneville Power's it may not without
+Bonneville's own approval, so there the paving is moved off as the building is,
+and the lot is YELLOW where it cannot be (Steph 2026-12-24, rulings.yaml
+``2026-12-24-parking-under-power-lines``).
 """
 
 from __future__ import annotations
@@ -27,6 +33,7 @@ from collections.abc import Callable, Sequence
 from typing import Any
 
 from flats.fit.searches import Searches
+from flats.geom.utility_maps import APPROVAL
 from flats.ingest import held_plan
 from flats.score import flags as flag_plan
 
@@ -39,10 +46,18 @@ PIPE_REASON = "PIPE_UNDER_BUILDING"
 POWER_FLAG = "POWER-LINE-AT-BUILDING"
 POWER_REASON = "POWER_LINE_AT_BUILDING"
 #: What kind of ground each flag is for.
-_HELD = ((PIPE_FLAG, PIPE_REASON, ("main", "easement")), (POWER_FLAG, POWER_REASON, ("power", "tower")))
+APPROVAL_FLAG = "POWER-LINE-APPROVAL"
+APPROVAL_REASON = "POWER_LINE_APPROVAL"
+NOTE_FLAG = "POWER-LINE-OVER-PAVING"
 RULING = (
     "rulings.yaml 2026-12-24-building-clear-of-pipes-and-power-lines (coordinator call): "
     "yellow where no other plan clears it, never red for this alone"
+)
+PAVING_RULING = "rulings.yaml 2026-12-24-parking-under-power-lines (Steph)"
+_HELD = (
+    (PIPE_FLAG, PIPE_REASON, ("main", "easement"), RULING),
+    (POWER_FLAG, POWER_REASON, ("power", "tower"), RULING),
+    (APPROVAL_FLAG, APPROVAL_REASON, (APPROVAL,), PAVING_RULING),
 )
 
 
@@ -84,11 +99,11 @@ def held(s: Any, on: Sequence[tuple[Any, str]]) -> Any:
     from flats.score.screen import Triage
 
     def hold(x: Any) -> Any:
-        for code, reason, kinds in _HELD:
+        for code, reason, kinds, ruling in _HELD:
             words = list(dict.fromkeys(w for p, w in on if p.kind in kinds))
             if not words or any(f.code == code for f in x.flags):
                 continue
-            flag = flag_plan.Flag(code, flag_plan.LOT, reason, source=f"{'; '.join(words)} -- {RULING}")
+            flag = flag_plan.Flag(code, flag_plan.LOT, reason, source=f"{'; '.join(words)} -- {ruling}")
             x = dataclasses.replace(
                 x,
                 triage=Triage.yellow if x.triage is Triage.green else x.triage,
@@ -98,6 +113,23 @@ def held(s: Any, on: Sequence[tuple[Any, str]]) -> Any:
         return x
 
     return dataclasses.replace(s, screening=hold(s.screening), signed=hold(s.signed))
+
+
+def noted(s: Any, on: Sequence[str]) -> Any:
+    """``s`` with a note of the lines its paving stands under, ``on``, where it
+    is GREEN. The colour does not move."""
+    from flats.score.screen import POWER_OVER_PAVING_NOTED
+
+    if not on or held_plan.rank(s) != held_plan.GREEN:
+        return s
+    flag = flag_plan.Flag(
+        NOTE_FLAG, flag_plan.LOT, POWER_OVER_PAVING_NOTED, source=f"{'; '.join(on)} -- {PAVING_RULING}"
+    )
+
+    def add(x: Any) -> Any:
+        return dataclasses.replace(x, flags=(*x.flags, flag))
+
+    return dataclasses.replace(s, screening=add(s.screening), signed=add(s.signed))
 
 
 def checked(
@@ -133,11 +165,14 @@ def checked(
                 return found
         return held(s, on)
 
-    return [one(s) for s in got]
+    return [noted(x, ground.over_paving(shown(x.drawing))) for x in map(one, got)]
 
 
 __all__ = [
+    "APPROVAL_FLAG",
+    "APPROVAL_REASON",
     "BUILDING",
+    "NOTE_FLAG",
     "PIPE_FLAG",
     "PIPE_REASON",
     "POWER_FLAG",
@@ -148,5 +183,6 @@ __all__ = [
     "checked",
     "closed",
     "held",
+    "noted",
     "room",
 ]

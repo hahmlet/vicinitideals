@@ -26,9 +26,10 @@ file whose lines for a lot are not the ones it was read from, the reading is
 not used and the lot is held as a marked one.
 
 ``kind`` says what lies there: ``street``, a built public street seen square
-out from the line, or ``unbuilt``, public ground with none seen on it. Whether
-unbuilt public ground is a street the drive must use waits on Steph;
-:data:`SWITCH` says how it is read until then.
+out from the line, or ``unbuilt``, public ground with none seen on it. An
+unbuilt strip counts as a second street, and a lot it takes out of GREEN is
+YELLOW with a flag that says so (:func:`flagged`; Steph 2026-12-24,
+:data:`UNBUILT_RULING`). :data:`SWITCH` holds that answer.
 
     python -m flats.ingest.missed_streets --s4 s4_lots.parquet --found found.csv \\
         --new subset.parquet
@@ -37,6 +38,7 @@ unbuilt public ground is a street the drive must use waits on Steph;
 from __future__ import annotations
 
 import argparse
+import dataclasses
 import json
 import sys
 from functools import lru_cache
@@ -50,7 +52,7 @@ SWITCH = CONFIG / "missed_streets.yaml"
 STREET = "street"
 UNBUILT = "unbuilt"
 #: :data:`SWITCH`'s answers for ``unbuilt`` ground: read both ways as a street
-#: is, or no street at all (its lots are then screened on s4's lines alone).
+#: is (Steph's rule), or no street at all (its lots are then screened on s4's lines alone).
 BOTH = "yellow"
 IGNORE = "ignore"
 
@@ -62,9 +64,36 @@ KIND = "street_missed_kind"
 #: with where the other is RED (:mod:`flats.ingest.held_plan`).
 DOUBTS = {
     STREET: "the lot also lies along a public street its map lines do not show",
-    UNBUILT: "whether the public ground along another of the lot's lines is a street is not settled",
+    UNBUILT: "an unbuilt public street strip runs along another of the lot's lines and counts as a street",
 }
 RULING = "rulings.yaml 2026-12-24-missed-street-both-ways-coordinator-call"
+
+
+#: What a lot an unbuilt strip took out of GREEN is flagged with.
+FLAG = "ACCESS-STREET-UNBUILT"
+REASON = "STREET_UNBUILT_STRIP"
+UNBUILT_RULING = "rulings.yaml 2026-12-24-unbuilt-street-strip-is-a-street"
+
+
+def flagged(s: Any) -> Any:
+    """``s``, the YELLOW answer of a lot GREEN but for an unbuilt strip counted
+    as a second street, saying so. Any other colour is left as it is."""
+    from flats.score import flags as flag_plan
+
+    if s.signed.colour is not flag_plan.Colour.yellow:
+        return s
+    flag = flag_plan.Flag(
+        FLAG, flag_plan.LOT, REASON,
+        source="public street land with no street built on it runs along another side of the lot, and counts as a "
+        f"second street -- {UNBUILT_RULING}",
+    )
+
+    def add(x: Any) -> Any:
+        return dataclasses.replace(
+            x, flags=(*x.flags, flag), reasons=x.reasons if REASON in x.reasons else (*x.reasons, REASON)
+        )
+
+    return dataclasses.replace(s, screening=add(s.screening), signed=add(s.signed))
 
 
 def unbuilt_as(path: Path = SWITCH) -> str:
