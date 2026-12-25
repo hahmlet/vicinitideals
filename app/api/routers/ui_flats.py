@@ -104,6 +104,7 @@ from flats.encode.load import load_trusted
 from flats.score import cites as reason_cites
 from flats.encode.triage import Card, feed, fields_in, unscreened
 from flats.encode.worklist import KINDS, QUEUES
+from flats.ingest.finished_forms import door_words
 from flats.encode.worklist import Card as ReadingCard
 from flats.encode.worklist import card_key
 from flats.encode.worklist import context as reading_context
@@ -3514,6 +3515,9 @@ def _form_fails(name: str, form: Mapping[str, Any]) -> str:
     red, what is still open where it is yellow."""
     if form.get("unfinished"):
         return f"the {name} form was not put through the last checks"
+    if isinstance(form.get("door_homes"), int) and not isinstance(form.get("door_homes"), bool):
+        # Each townhouse's own front door must face the street (FOLLOWUPS 519).
+        return door_words(int(form["door_homes"]))
     colour = str(form.get("colour") or "unknown")
     binds, flags = _bind_rows(form), _flag_rows(form)
     if colour == "red" and binds:
