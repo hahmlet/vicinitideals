@@ -46,6 +46,7 @@ from collections.abc import Mapping, Sequence
 from dataclasses import dataclass
 
 from flats.foundation.ground import Ground, high_low
+from flats.foundation.lowered import Dug, Lowered, describe
 from flats.foundation.settings import Settings
 
 #: The settings a measured record depends on. Change one and every record must be
@@ -277,6 +278,10 @@ class Measured:
     #: (:mod:`flats.foundation.doors`); None on a lot-file row or a test lot.
     door_face: str | None = None
     door_face_rule: str | None = None
+    #: The slab set lower into the slope (FOLLOWUPS 528): the dig, the low wall
+    #: and the steps up; every drop here is then below the dug level. None on a
+    #: building at today's floor.
+    lowered: Lowered | None = None
 
     def line(self, name: str) -> LineMeasure:
         return next(ln for ln in self.lines if ln.name == name)
@@ -443,6 +448,25 @@ def measure(
         door_face=_str(inputs.get("door_face")),
         door_face_rule=_str(inputs.get("door_face_rule")),
     )
+
+
+def measure_lowered(
+    ground: Ground,
+    lower_in: float,
+    s: Settings,
+    *,
+    tlid: str | None = None,
+    county: str | None = None,
+    inputs: Mapping[str, object] | None = None,
+) -> Measured:
+    """:func:`measure` with the slab set ``lower_in`` lower: on the finished
+    ground, dug to that far below the natural high point, with what the dig
+    takes (:class:`flats.foundation.lowered.Lowered`). The steepest ground is
+    still the natural ground's."""
+    high, _low = high_low(ground, s)
+    top = high + ground.lump_ft
+    m = measure(Dug(ground, top - lower_in / 12.0), s, tlid=tlid, county=county, inputs=inputs)
+    return dataclasses.replace(m, steep_slope_max=steepest(ground, s), lowered=describe(ground, top, lower_in, s))
 
 
 def _opt(v: object) -> float | None:

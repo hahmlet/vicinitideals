@@ -432,6 +432,56 @@ flat_lot:
     value: 30
     source: "FD3 [est] about 30 crawlspace vents (13.4 sq ft net)"
 
+# The slab set lower into a slope, with a low wall on the uphill side
+# (FOLLOWUPS 528; flats/foundation/lowered.py). Steph 2026-12-24, rulings.yaml
+# 2026-12-24-lower-floor-green-with-flags: "I'm good with our guesses on
+# everything. Green, with flags", and 2026-12-24-lower-floor-24-inches. Every
+# [est] here is one of those guesses, not engineering. None of these is a
+# geometric setting: a stored record carries its own dig and wall.
+lowered:
+  lower_steps_in:
+    value: [6, 12, 18, 24]
+    source: "[Steph] 2026-12-24, \"no, do the 24 inches to\": how far down the floor is tried, least first; the least that works is kept"
+  lower_out_ft:
+    value: 5
+    source: "[est] the dig and the wall's outer face stand 5 ft out from the building all round: the clear ground kept between a building and its parking, and room for a 36 in landing and steps up of three risers"
+  lower_wall_min_in:
+    value: 2
+    source: "[est] ground up to 2 in above the dug level at the wall's line is graded, not walled, and a door there needs no step up (the ground is known to an inch or two)"
+  lower_wall_t_in:
+    value: 8
+    source: "[est] the wall's thickness, plain cast concrete"
+  lower_footing_t_in:
+    value: 8
+    source: "[est] the wall's footing thickness"
+  lower_footing_w_ft:
+    value: 2
+    source: "[est] the wall's footing is at least 2 ft wide"
+  lower_footing_share:
+    value: 0.6
+    source: "[est] the wall's footing is at least 0.6 of the ground held back"
+  lower_embed_in:
+    value: 12
+    source: "[est] the underside of the wall's footing below the dug level: 12 in, the frost depth the slab's edge takes"
+  lower_landing_in:
+    value: 36
+    source: "[code R311.3, 2023 ORSC] the landing outside a door that faces dug ground, 36 in; the steps up start from it"
+  lower_swell:
+    value: 1.25
+    source: "[est] dug ground takes 25 percent more room on the truck"
+  lower_bar_lb_per_yd3:
+    value: 100
+    source: "[est] bars in the low wall, pounds per cubic yard of its concrete"
+  lower_cars_ft:
+    value: 5
+    source: "[est] parking or a drive within 5 ft behind the wall loads it: said on the lot, and an engineer's to size [code R404.4, 2023 ORSC]"
+  lower_drain_above_in:
+    value: 12
+    source: "[code R403.1.9.3, 2023 ORSC] the top of the foundation at least 12 in plus 2 percent above the street gutter where the water goes; below it the drain needs another outlet, said on the lot"
+  lower_drain_fall:
+    value: 0.02
+    source: "[code R403.1.9.3, 2023 ORSC] the 2 percent of that rule, over the distance to the street"
+
 # Section 6 prices, low and high.
 prices:
   concrete_yd3:

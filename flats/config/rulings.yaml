@@ -12902,3 +12902,65 @@
     - flats/ingest/ground_barred.py
     - flats/ingest/side_drive.py
     - flats/ingest/quadfit.py
+- id: 2026-12-24-lower-floor-green-with-flags
+  kind: ruling
+  date: 2026-12-24
+  scope: {}
+  question: >-
+    A sloped lot is RED only because a door needs more than six steps, or the
+    steps have no room. The slab could sit lower into the slope with a low wall
+    on the uphill side. Is that a plan we would build, and what colour is it?
+  ruling: >-
+    Steph 2026-12-24, on the idea: "yes, but lets scope out the ask. It's yellow
+    until we have a better understanding". Steph 2026-12-24, after the scope
+    (dig, wall, drain, permit and cost, all our guesses): "I'm good with our
+    guesses on everything. Green, with flags". The second replaces the first's
+    yellow.
+    COORDINATOR READINGS of it, not Steph's words; Steph may overrule. (1) A lot
+    that opens this way and passes every other check is GREEN with a note of the
+    dig, the wall, the doors with steps up, the cars behind the wall, the street
+    uphill of the drain, the permit assumed and the cost. (2) The accepted guesses
+    are the scope's: the figures under lowered in flats/config/foundation.yaml.
+    None of them is a hold. (3) What is still tested: the wall, its landings and
+    the steps up against the lot line, the parking, the drive and the yards; six
+    steps up at most, as down; a place's own limit on a wall in a yard. (4) A
+    place whose wall rule is not in the stored code is YELLOW
+    (flats/config/yard_walls.yaml). (5) Only a lot RED on its steps alone, with
+    no other answer, is asked: a GREEN or YELLOW lot never moves. (6) A GREEN at a
+    greater depth is kept over a YELLOW at a lesser one
+    (2026-11-03-green-plan-beats-yellow-preferred). (7) The slab alone: a raised
+    floor set 24 in lower is no lower than today's slab. (8) The rulings on
+    landslide, flood, soft ground and slope stand as they were.
+  effect: >-
+    Narrows 2026-11-20-foundation-six-step-cap-red and
+    2026-11-20-stair-no-room-red-flag: RED on either only after the floor is tried
+    lower too. GREEN with FOUNDATION-LOWER-FLOOR; YELLOW with
+    FOUNDATION-LOWER-WALL-UNREAD where the wall rule is not read. The per-lot
+    foundation cost follows the lowered floor. FOLLOWUPS 528.
+  source: Steph 2026-12-24 in chat (lane lower-floor-528, FOLLOWUPS 528)
+  encoded_in:
+    - flats/config/foundation.yaml
+    - flats/config/yard_walls.yaml
+    - flats/foundation/lowered.py
+    - flats/ingest/lower_floor.py
+    - flats/ingest/low_wall.py
+    - flats/ingest/foundation_cap.py
+- id: 2026-12-24-lower-floor-24-inches
+  kind: ruling
+  date: 2026-12-24
+  scope: {}
+  question: >-
+    How far down may the floor go: stop at 18 inches, where a landing and three
+    steps up still fit the 5 ft kept beside parking, or go to 24?
+  ruling: >-
+    Steph 2026-12-24: "no, do the 24 inches to."
+    COORDINATOR READING, not Steph's words: 6, 12, 18, then 24 in are tried and
+    the least that works is kept; at each the landing and the steps up are drawn
+    at their real depth, and the fit decides.
+  effect: >-
+    lower_steps_in in flats/config/foundation.yaml is [6, 12, 18, 24]. Same green
+    with flags as 2026-12-24-lower-floor-green-with-flags. FOLLOWUPS 528.
+  source: Steph 2026-12-24 in chat (lane lower-floor-528, FOLLOWUPS 528)
+  encoded_in:
+    - flats/config/foundation.yaml
+    - flats/ingest/lower_floor.py

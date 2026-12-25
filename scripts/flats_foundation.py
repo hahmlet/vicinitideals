@@ -581,6 +581,8 @@ def population(assign: Path, colours: set[str], out: Path, batch: int = 20000) -
                          "court": json.dumps(drawn.get("court")), "lane": json.dumps(drawn.get("lane")),
                          # the screen's own door face (FD8), where the run's assign output holds it
                          "door_face_rule": (cap or {}).get("door_face_rule"),
+                         # the floor the screen set lower into the slope (FOLLOWUPS 528)
+                         "lower_in": float(((cap or {}).get("lowered") or {}).get("lower_in") or 0.0),
                          "drawing_hash": record.ring_hash(ring)})
     seen = Counter(r["TLID"] for r in recs)
     dup = sorted(t for t, k in seen.items() if k > 1)
@@ -995,7 +997,8 @@ def measure_lot(p: Mapping[str, Any], row: Mapping[str, Any] | None, src: Source
     else:
         required = doors.entrance_required(_zone_rules(layers, layer_id, ql.zone))
     placed = place(ring, streets, dem, s, required=required, court=json.loads(p.get("court") or "null"),
-                   lane=json.loads(p.get("lane") or "null"), lot=ql.lot_geom, tlid=tlid, county=county, grid=grid)
+                   lane=json.loads(p.get("lane") or "null"), lot=ql.lot_geom, tlid=tlid, county=county, grid=grid,
+                   lower_in=float(p.get("lower_in") or 0.0))
     if placed.measured is None:
         return None, _status(p, error=placed.error)
     m, fr = placed.measured, placed.street_frame

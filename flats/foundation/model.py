@@ -32,7 +32,9 @@ import math
 from dataclasses import dataclass
 
 from flats.foundation import cost as costing
+from flats.foundation import lowered as lowering
 from flats.foundation.ground import Ground
+from flats.foundation.lowered import UpDoor
 from flats.foundation.measure import (
     DoorMeasure,
     LineMeasure,
@@ -213,6 +215,14 @@ class MethodResult:
     over_cap: bool = False
     #: Engineered, not priced by this model (FD8 2b), in words; None = priced.
     stop: str | None = None
+    #: The steps up at the doors that face dug ground, the slab set lower into
+    #: the slope (FOLLOWUPS 528); empty at today's floor.
+    up_doors: tuple[UpDoor, ...] = ()
+
+    def up_over_cap(self, cap_risers: int) -> UpDoor | None:
+        """The door with more than ``cap_risers`` steps up, the worst of them."""
+        over = [d for d in self.up_doors if d.risers > cap_risers]
+        return max(over, key=lambda d: d.rise_in) if over else None
 
     @property
     def usable(self) -> bool:
@@ -339,6 +349,11 @@ def door_name(d: DoorResult, doors) -> str:
     """'front door 2': the second front door from the left, as the plan reads."""
     same = [x for x in doors if x.face == d.face]
     return f"{d.face} door {same.index(d) + 1}"
+
+
+def up_door_name(up: UpDoor, doors) -> str:
+    """:func:`door_name` of the door the steps up stand at."""
+    return door_name(next(d for d in doors if d.face == up.face and d.x_ft == up.x_ft), doors)
 
 
 def _cap(door_res, flags: list[str], words: list[str], s: Settings) -> bool:
@@ -592,6 +607,11 @@ def slab(src: Measured | Ground, s: Settings, *, wet: bool = False) -> MethodRes
     door_res = door_results(m, s.slab_top_in, s)
     _guard_flag(door_res, flags, words, s)
     over_cap = _cap(door_res, flags, words, s)
+    low = m.lowered
+    if low is not None and any(d.risers > s.cap_risers for d in low.doors) and not over_cap:
+        over_cap = True
+        flags.append(OVER_CAP)
+        words.append(f"a door facing the dug ground needs more than {s.cap_risers} steps up (not used on this lot)")
     fill_ton = _yd3(m.fill_volume_ft3) * s.rock_ton_per_yd3
     flat = costing.flat_lot(s)
     conc_extra_net = _yd3(edge_ft3)
@@ -605,6 +625,8 @@ def slab(src: Measured | Ground, s: Settings, *, wet: bool = False) -> MethodRes
         extra_bars_lb=extra_bars_lb,
         form_sf=form,
         door_res=door_res,
+        up_doors=() if low is None else low.doors,
+        works=None if low is None else lowering.works(low, s),
     )
     return MethodResult(
         method="A wet" if wet else "A dry",
@@ -633,4 +655,5 @@ def slab(src: Measured | Ground, s: Settings, *, wet: bool = False) -> MethodRes
         simplifications=() if s.stepped_footing else (SLOPED_FOOTING,),
         over_cap=over_cap,
         stop=stop,
+        up_doors=() if low is None else low.doors,
     )

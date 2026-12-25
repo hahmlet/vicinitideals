@@ -34,6 +34,7 @@ from flats.foundation import classify, model, support
 from flats.foundation import doors as door_face
 from flats.foundation import infill as infill_mod
 from flats.foundation.ground import Ground, six_readings
+from flats.foundation.lowered import Lowered
 from flats.foundation.measure import Measured, measure
 from flats.foundation.settings import Settings
 
@@ -148,7 +149,8 @@ def assess(m: Measured, s: Settings, *, group: str | None = None) -> LotResult:
         "A dry": model.slab(m, s),
         "A wet": model.slab(m, s, wet=True),
     }
-    applicable = support.APPLICABLE[group]
+    # Set lower into the slope the building is the slab's only (FOLLOWUPS 528).
+    applicable = support.APPLICABLE[group] if m.lowered is None else ("A dry", "A wet")
     flags: list[str] = []
     words: list[str] = []
     for code, text in support.group_flags(group):
@@ -171,6 +173,8 @@ def assess(m: Measured, s: Settings, *, group: str | None = None) -> LotResult:
             f"over {s.steep_run_ft:g} ft, steeper than 1 in {s.steep_slope_one_in:g}) [code R403.1.9]"
         )
     notes = (door_face.WORDS[m.door_face_rule],) if m.door_face_rule in door_face.WORDS else ()
+    if m.lowered is not None:
+        notes = (*notes, lowered_words(m.lowered))
     embed = model.embed_of(m, s)
     old = infill_mod.assess(m, model.lot_settings(m, s), embed)
     if old.wall_crossed:
@@ -189,9 +193,17 @@ def assess(m: Measured, s: Settings, *, group: str | None = None) -> LotResult:
         challenges=classify.challenges(m, group, methods, applicable, s, old),
         easy=classify.easy_parts(m, group, methods, applicable, s),
         infill=old,
-        cap=caps.cap_of(methods, group, s),
+        cap=caps.cap_of(methods, group, s, open_methods=None if m.lowered is None else caps.LOWERED_OPEN),
         notes=notes,
     )
+
+
+def lowered_words(low: Lowered) -> str:
+    """The lowered floor in a line, for the lot page."""
+    up = f"{len(low.doors)} door{'' if len(low.doors) == 1 else 's'} facing dug ground, with steps up"
+    return (f"The floor is set {low.lower_in:g} in lower into the slope: about {low.dig_yd3:.0f} cu yd dug, a low wall "
+            f"about {low.wall_ft:.0f} ft long holding up to {low.wall_max_in / 12:.1f} ft, {up}. Drain, engineer, "
+            "permits and crew are not in the cost.")
 
 
 def run_lot(

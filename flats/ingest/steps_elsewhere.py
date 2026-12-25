@@ -68,6 +68,7 @@ from flats.fit.slope import FINE
 from flats.foundation import settings as foundation_settings
 from flats.designs.model import StairRoom
 from flats.foundation import cap as caps
+from flats.foundation import lowered
 from flats.ingest import all_holds, court_spot, drive_elsewhere, passing_plan, turned
 from flats.ingest import foundation_cap as fc
 from flats.score.flags import Colour
@@ -148,8 +149,13 @@ class Ground:
             at = (points[:, :1] - half[0]) * along + (points[:, 1:] - half[1]) * over
             return self._z((middles[:, None] + at[None]).reshape(-1, 2)).reshape(len(middles), -1)
 
-        top = z(self._under).max(axis=1)
+        # Set lower into the slope the slab stands that much lower, and no door
+        # below the dug ground it stands on (FOLLOWUPS 528).
+        lower_ft = lowered.ACTIVE.get() / 12.0
+        top = z(self._under).max(axis=1) - lower_ft
         drops = [(top[:, None] - z(doors)).max(axis=1) for doors in self._doors]
+        if lower_ft:
+            drops = [np.maximum(d, 0.0) for d in drops]
         return self._s.slab_top_in + 12.0 * np.minimum(*drops)
 
     def worst_in(self, ring: Sequence[Sequence[float]]) -> float | None:

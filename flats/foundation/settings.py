@@ -163,6 +163,22 @@ SECTIONS: dict[str, tuple[str, ...]] = {
         "edge_board_sf_per_ft",
         "vents",
     ),
+    "lowered": (
+        "lower_steps_in",
+        "lower_out_ft",
+        "lower_wall_min_in",
+        "lower_wall_t_in",
+        "lower_footing_t_in",
+        "lower_footing_w_ft",
+        "lower_footing_share",
+        "lower_embed_in",
+        "lower_landing_in",
+        "lower_swell",
+        "lower_bar_lb_per_yd3",
+        "lower_cars_ft",
+        "lower_drain_above_in",
+        "lower_drain_fall",
+    ),
 }
 
 PRICES: tuple[str, ...] = (
@@ -204,7 +220,7 @@ PER_RISER_PRICES: tuple[str, ...] = ("riser", "rail_ft")
 #: The step rules (``doors.steps_rule``).
 STEPS_RULES = ("precast", "per_riser")
 
-_LISTS = {"party_x_ft", "door_x_front_ft", "door_x_back_ft", "fill_bands_in", "wall_bands_ft", "own_look_classes", "piles_classes", "footing_classes"}
+_LISTS = {"party_x_ft", "door_x_front_ft", "door_x_back_ft", "fill_bands_in", "wall_bands_ft", "own_look_classes", "piles_classes", "footing_classes", "lower_steps_in"}
 _INTS = {
     "vert_bars_extra_per_line",
     "level_bars_base",
@@ -363,6 +379,21 @@ class Settings:
     crawl_membrane_factor: float
     edge_board_sf_per_ft: float
     vents: int
+    # the slab set lower into a slope (FOLLOWUPS 528)
+    lower_steps_in: tuple[float, ...]
+    lower_out_ft: float
+    lower_wall_min_in: float
+    lower_wall_t_in: float
+    lower_footing_t_in: float
+    lower_footing_w_ft: float
+    lower_footing_share: float
+    lower_embed_in: float
+    lower_landing_in: float
+    lower_swell: float
+    lower_bar_lb_per_yd3: float
+    lower_cars_ft: float
+    lower_drain_above_in: float
+    lower_drain_fall: float
     # prices and labels
     prices: dict[str, Price] = field(compare=False)
     sources: dict[str, str] = field(compare=False)

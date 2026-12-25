@@ -53,6 +53,14 @@ on the new placement; where it still has no room after
 is RED with :data:`STAIR_ROOM_FLAG` naming the door, what it lands on and by
 how much (:func:`no_room`), the facts kept in the row's ``foundation_cap``.
 
+The floor set lower into the slope (FOLLOWUPS 528; Steph 2026-12-24,
+rulings.yaml ``2026-12-24-lower-floor-green-with-flags``): while
+:data:`flats.foundation.lowered.ACTIVE` is above 0 -- only inside
+:mod:`flats.ingest.lower_floor`'s screens of a lot RED on its steps alone -- the
+slab is read that much lower, on the dug ground; the low wall and the steps up
+are read for room as the steps are (:mod:`flats.ingest.low_wall`), and the lot
+carries :data:`LOWER_FLAG` with the numbers.
+
 Only a drawn lot (a fit and a building ring) is read, and only a colour that
 is not RED already moves; nothing here makes a lot GREEN. It is the last step
 of a lot's screen, worked once on the answer every search between readings
@@ -75,10 +83,11 @@ from typing import Any
 from flats.designs.model import Orientation, StairRoom
 from flats.foundation import cap as caps
 from flats.foundation import doors as door_face
-from flats.foundation import measure, model, place, support
+from flats.foundation import lowered, measure, model, place, support
 from flats.foundation import settings as foundation_settings
 from flats.ingest import entrance_grade
 from flats.ingest import foundation_exposure as exposure_rules
+from flats.ingest import low_wall
 from flats.score import flags as flag_plan
 from flats.score.paper import side_court
 
@@ -151,15 +160,25 @@ JUDGED_RULING = ("coordinator call, rulings.yaml 2026-12-13-steps-judgement-clea
 #: (Portland 33.110.220.C.3.e; Steph 2026-12-14, rulings.yaml
 #: 2026-12-14-pdx-stairs-each-entrance). A record, not a flag.
 STREET_ENTRANCE = "street_entrance"
+#: The floor set lower into the slope (FOLLOWUPS 528): a note with the dig, the
+#: wall, the doors with steps up and the cost; and the hold where the place's
+#: rule on a wall in a yard is not read.
+LOWER = "lowered"
+LOWER_REASON = "FOUNDATION_LOWER_FLOOR"
+LOWER_FLAG = "FOUNDATION-LOWER-FLOOR"
+LOWER_UNREAD_REASON = "FOUNDATION_LOWER_WALL_UNREAD"
+LOWER_UNREAD_FLAG = "FOUNDATION-LOWER-WALL-UNREAD"
+LOWER_RULING = ("Steph 2026-12-24, rulings.yaml 2026-12-24-lower-floor-green-with-flags and "
+                "2026-12-24-lower-floor-24-inches")
 REASONS: tuple[str, ...] = (
     FOUNDATION_STEPS_CAP, NEAR_REASON, CLASS_UNREAD_REASON, UNMEASURED_REASON, CLOSE_REASON, STAIR_ROOM,
     STAIR_MOVED, STAIR_SHARED, ENTRANCE_GRADE, ENTRANCE_HELD, PILES_REASON, PILES_UNREAD_REASON, STAIR_TIGHT,
-    *exposure_rules.REASONS,
+    LOWER_REASON, LOWER_UNREAD_REASON, *exposure_rules.REASONS,
 )
 #: The flags that hold a GREEN lot YELLOW, and the notes that do not.
 YELLOW_FLAGS = (NEAR_FLAG, CLASS_UNREAD_FLAG, UNMEASURED_FLAG, STAIR_MOVED_FLAG, STAIR_SHARED_FLAG,
-                ENTRANCE_HELD_FLAG, EXPOSED_HELD_FLAG)
-NOTE_FLAGS = (CLOSE_FLAG, PILES_FLAG, PILES_UNREAD_FLAG, STAIR_TIGHT_FLAG, EXPOSED_CUT_FLAG)
+                ENTRANCE_HELD_FLAG, EXPOSED_HELD_FLAG, LOWER_UNREAD_FLAG)
+NOTE_FLAGS = (CLOSE_FLAG, PILES_FLAG, PILES_UNREAD_FLAG, STAIR_TIGHT_FLAG, EXPOSED_CUT_FLAG, LOWER_FLAG)
 #: Rides with the stair-room bind on a red lot.
 RED_FLAGS = (STAIR_ROOM_FLAG,)
 
@@ -225,6 +244,9 @@ UNMEASURED = "unmeasured"
 _CACHE: dict[Any, dict[str, Any]] = {}
 _CACHE_MAX = 512
 _DEMS: dict[int, tuple[Any, Any]] = {}
+#: The ground along this lot's street lines (:func:`_street_ground`); one lot's
+#: only, as :data:`_CACHE`.
+_STREETS: dict[Any, list[tuple[float, float, float]]] = {}
 
 
 # --- the ground classes -------------------------------------------------------
@@ -321,6 +343,7 @@ def stair_room_of(
     street_lines: Sequence[tuple[float, float, float, float]] = (),
     fit_miss_ft: float = 0.0,
     paved_miss_ft: float = 0.0,
+    low: low_wall.Low | None = None,
 ) -> dict[str, Any]:
     """Where each door's precast unit lands on the drawing (FOLLOWUPS 213).
 
@@ -381,7 +404,13 @@ def stair_room_of(
     strip by inside that half foot (:func:`paved_miss_of`). A landing on the
     court, the lane or the drive squeezes the same paving from the other
     side, so it shares the half foot the same way (the same call, read for
-    the strip; lost-green-fix 2026-12-17)."""
+    the strip; lost-green-fix 2026-12-17).
+
+    ``low`` is the floor set lower into the slope (FOLLOWUPS 528): the steps
+    up from the dug ground at a door facing it are read as one more unit, as
+    deep as its landing and risers need, and the low wall as :func:`flats.
+    ingest.low_wall.landings` lays it. The drive to the street keeps off both.
+    A wall past the lot line is outside the half foot, always."""
     import shapely
 
     from flats.rules.step_projections import faces_a_street
@@ -405,30 +434,32 @@ def stair_room_of(
         return max(off, STAIR_TOL_FT)
 
     half = UNIT_WIDTH_FT / 2
-    units: list[tuple[Any, float, Any, Any, Any, Any]] = []
-    for d in r.doors:
-        if not d.units:
-            continue
-        run_ft = model.unit_run_in(d.units, s) / 12.0
-        y0, y1 = (0.0, -run_ft) if d.face == "front" else (s.width_ft, s.width_ft + run_ft)
-        xs = [d.x_ft - half, d.x_ft + half, d.x_ft]
+    units: list[tuple[str, int, bool, float, Any, Any, Any, Any]] = []
+    asked = [(d.face, d.x_ft, model.door_name(d, r.doors), int(d.units), model.unit_run_in(d.units, s) / 12.0, False)
+             for d in r.doors if d.units]
+    asked += [(u.face, u.x_ft, model.up_door_name(u, r.doors), int(u.risers), u.run_in / 12.0, True)
+              for u in (low.low.doors if low is not None else ())]
+    for face, x_ft, name, risers, run_ft, up in asked:
+        y0, y1 = (0.0, -run_ft) if face == "front" else (s.width_ft, s.width_ft + run_ft)
+        xs = [x_ft - half, x_ft + half, x_ft]
         pts = fr.world(xs + xs, [y0] * 3 + [y1] * 3, s.length_ft, s.width_ft, s.box_ft)
         wall, foot = pts[:3], pts[3:]
         # The frame stretches the pod's plan onto the drawn ring; the unit
         # runs its own length out of the wall, in feet on the ground.
         foot = [w + (f - w) * (run_ft / max(float(((f - w) ** 2).sum()) ** 0.5, 1e-9)) for w, f in zip(wall, foot)]
         box = shapely.Polygon([tuple(wall[0]), tuple(wall[1]), tuple(foot[1]), tuple(foot[0])])
-        units.append((d, run_ft, wall, foot, box, [shapely.LineString([tuple(wall[i]), tuple(foot[i])]) for i in range(3)]))
+        units.append((name, risers, up, run_ft, wall, foot, box,
+                      [shapely.LineString([tuple(wall[i]), tuple(foot[i])]) for i in range(3)]))
+    dug = low_wall.strip_of(fr, low, s) if low is not None else None
     drive_wide = 0.0
     drive_ring: Any = None
-    if drive is not None and units:
-        got_drive = drive(shapely.union_all([u[4] for u in units]))
+    if drive is not None and (units or dug is not None):
+        got_drive = drive(shapely.union_all([*(u[6] for u in units), *(() if dug is None else (dug,))]))
         if got_drive is not None:
             shape, drive_wide, *rest = got_drive
             drive_ring = rest[0] if rest else None
             paving.append((DRIVE, shape if shape is not None and not shape.is_empty else None, 0.0))
-    for d, run_ft, wall, foot, box, lines in units:
-        name = model.door_name(d, r.doors)
+    for name, risers, up, run_ft, wall, foot, box, lines in units:
         got: list[tuple[str, float]] = []
         facing = street_yards is not None and faces_a_street(
             (*map(float, wall[0]), *map(float, wall[1])), tuple(map(float, foot[2] - wall[2])), street_lines)
@@ -445,12 +476,12 @@ def stair_room_of(
             past = max(max(float(shapely.Point(tuple(p)).distance(lot)) for p in foot), STAIR_TOL_FT)
             got.append((LOT_LINE, past))
             need["lot_ft"] = max(need["lot_ft"], run_ft)
-        ground = None if yards is None or past > STAIR_TIGHT_FT else yards.get(int(d.units), yards.get(0))
+        ground = None if yards is None or past > STAIR_TIGHT_FT else yards.get(risers, yards.get(0))
         if ground is not None:
-            seen = {"door": name, "risers": int(d.units), "run_ft": round(run_ft, 2)}
+            seen = {"door": name, "risers": risers, "run_ft": round(run_ft, 2)}
             corners = (*wall, *foot)
             off = off_ground(ground, box, corners, run_ft)
-            wide = street_yards.get(int(d.units), street_yards.get(0)) if facing else None
+            wide = street_yards.get(risers, street_yards.get(0)) if facing else None
             by_street = False
             if off > 0 and wide is not None and wide is not ground:
                 # Clear on the street entrance's ground, or within the half
@@ -464,16 +495,26 @@ def stair_room_of(
                 # already listed as past the line.)
                 got.append((YARD, off))
                 need["lot_ft"] = max(need["lot_ft"], run_ft)
-                yard_risers = max(yard_risers, int(d.units))
+                yard_risers = max(yard_risers, risers)
             if strict_yards is not None and not by_street and off <= STAIR_TIGHT_FT:
-                strict = strict_yards.get(int(d.units), strict_yards.get(0))
+                strict = strict_yards.get(risers, strict_yards.get(0))
                 if strict is not None and strict is not ground and (
                     off_ground(strict, box, corners, run_ft) > (STAIR_TIGHT_FT if off > 0 else 0.0)
                 ):
                     judged.append(seen)
         for kind, by in got:
-            hits.append({"door": name, "risers": int(d.units), "run_ft": round(run_ft, 2), "hits": kind,
-                         "by_ft": round(by, 2)})
+            hits.append({"door": name, "risers": risers, "run_ft": round(run_ft, 2), "hits": kind,
+                         "by_ft": round(by, 2), **({"up": True} if up else {})})
+    for h in () if low is None else low_wall.landings(
+        fr, low, s, lot=lot, paving=paving, tol_ft=STAIR_TOL_FT, lot_line=LOT_LINE, yard=YARD,
+    ):
+        kept, wanted = room_wanted(h["hits"], h["run_ft"], beside=beside, standoff_ft=standoff_ft)
+        need[kept] = max(need[kept], wanted + (drive_wide if h["hits"] == DRIVE else 0.0))
+        if h["hits"] == YARD:
+            # No yard lets a wall in as it lets steps: kept off as far as one
+            # riser is.
+            yard_risers = max(yard_risers, 1)
+        hits.append(h)
     out: dict[str, Any] = {k: round(v, 2) for k, v in need.items()}
     if yard_risers:
         out[YARD_RISERS] = yard_risers
@@ -482,6 +523,9 @@ def stair_room_of(
         # The fit's miss is shared by a landing on any paving -- court, lane
         # or drive -- as the strip's is (coordinator 2026-12-18, rel21b read
         # finding 1: 1S112BC01600, fit 0.5 ft short, steps 0.4 ft on the lane).
+        # A wall past the lot line is dug into the neighbour's: no half foot.
+        if h.get("wall") and h["hits"] == LOT_LINE:
+            return 2 * STAIR_TIGHT_FT
         return (fit_miss_ft + paved_miss_ft) if h["hits"] in PAVED else 0.0
 
     tight = [h for h in hits if h["by_ft"] + leaned(h) <= STAIR_TIGHT_FT + 1e-9]
@@ -492,7 +536,9 @@ def stair_room_of(
         # (a judgement, a street entrance) still rides with it.
         room = {"hits": [], "tight": tight, "need": {k: 0.0 for k in out if k != YARD_RISERS},
                 "standoff_ft": standoff_ft}
-    elif hits and (fit_miss_ft > 0 or paved_miss_ft > 0) and all(h["by_ft"] <= STAIR_TIGHT_FT + 1e-9 for h in hits):
+    elif hits and (fit_miss_ft > 0 or paved_miss_ft > 0) and all(
+        h["by_ft"] <= STAIR_TIGHT_FT + 1e-9 and not (h.get("wall") and h["hits"] == LOT_LINE) for h in hits
+    ):
         # Each landing is inside its own half foot; only what the fit (or
         # the paving, against its strip) misses by on the same ground takes
         # it past (:func:`shared_only`).
@@ -503,6 +549,8 @@ def stair_room_of(
         room[STREET_ENTRANCE] = street_entrance
     if drive_ring:
         room[DRIVE_RING] = [list(p) for p in drive_ring]
+    if low is not None:
+        room[LOWER] = low_wall.facts_of(fr, low, r, s, paving=paving)
     return room
 
 
@@ -520,6 +568,20 @@ def forget() -> None:
     reads can turn on which lots its worker screened first (FOLLOWUPS 310).
     The key holds the lot, so no answer was ever shared between lots."""
     _CACHE.clear()
+    _STREETS.clear()
+
+
+def _street_ground(terrain: Any, lot: Any, lines: Sequence[tuple[float, float, float, float]]) -> list[
+        tuple[float, float, float]]:
+    """The ground along the lot's street lines, read once a lot."""
+    key = (None if lot is None else lot.wkb, tuple(lines), _terrain_key(terrain))
+    if key not in _STREETS:
+        dem = dem_of(terrain)
+        z_of = None
+        if dem is not None and lot is not None and not lot.is_empty and lines:
+            z_of, *_ = dem.z_reader(list(lot.minimum_rotated_rectangle.exterior.coords))
+        _STREETS[key] = low_wall.street_ground(z_of, lines)
+    return _STREETS[key]
 
 
 def facts_for(
@@ -546,6 +608,7 @@ def facts_for(
     street_lines: Sequence[tuple[float, float, float, float]] = (),
     fit_miss_ft: float = 0.0,
     paved_miss_ft: float = 0.0,
+    wall_ground: low_wall.WallGround | None = None,
 ) -> dict[str, Any] | None:
     """The cap on one drawn building, as plain facts; None where nothing is drawn.
     ``standoff_ft`` is the clear ground the drawn court keeps off the
@@ -564,7 +627,9 @@ def facts_for(
     ``exposure`` -- the place's limit on foundation showing above grade
     (:func:`exposure_for`) -- is read on the method the cap stands the
     building on (``facts["exposure"]``). ``fit_miss_ft`` is
-    :func:`stair_room_of`'s, and ``paved_miss_ft``."""
+    :func:`stair_room_of`'s, and ``paved_miss_ft``. ``wall_ground`` is where
+    the place lets a low wall stand, read only while the floor is set lower
+    (:data:`flats.foundation.lowered.ACTIVE`)."""
     ring = _ring_of(drawing)
     if ring is None or terrain is None:
         return None
@@ -575,12 +640,13 @@ def facts_for(
            None if drive is None else ("drive", drive_key),
            exposure,
            None if street_yards is None else tuple(street_lines),
-           round(fit_miss_ft, 3), round(paved_miss_ft, 3))
+           round(fit_miss_ft, 3), round(paved_miss_ft, 3),
+           lower_in := lowered.ACTIVE.get(), None if wall_ground is None or not lower_in else wall_ground.key)
     if key in _CACHE:
         return _CACHE[key]
     s = foundation_settings.load()
     placed = place.place(ring, streets, dem_of(terrain), s, required=required, court=court, lane=lane, lot=lot,
-                         tlid=tlid, county=county)
+                         tlid=tlid, county=county, lower_in=lower_in)
     gc, alt = classes if classes is not None else (None, None)
     rule = placed.rule
     base = {"door_face": door_face.AWAY if placed.turned else door_face.STREET, "door_face_rule": rule,
@@ -595,28 +661,50 @@ def facts_for(
         # floor is a foundation cost, noted, never a colour.
         as_group = caps.judged(group)
         methods: dict[str, model.MethodResult] = {}
-        for name in caps.CAP_OPEN[as_group]:
+        # Set lower into the slope the building is the slab's only.
+        open_methods = caps.CAP_OPEN[as_group] if m.lowered is None else caps.LOWERED_OPEN
+        for name in open_methods:
             methods[name] = model.slab(m, s) if name.startswith("A") else model.raised(m, s, piles=name == "B+P")
-        c = caps.cap_of(methods, as_group, s)
+        c = caps.cap_of(methods, as_group, s, open_methods=open_methods)
+        low = None
+        if m.lowered is not None:
+            street = _street_ground(terrain, lot, street_lines)
+            low = low_wall.Low(
+                m.lowered, placed.wall, wall_ground, ring=ring, street=street,
+                slab_z=m.lowered.level_z + s.slab_top_in / 12.0,
+                below_street=bool(street) and min(z for _, _, z in street) >= m.lowered.natural_high_z)
         if as_group != group:
             c = dataclasses.replace(c, group=group)
         room = stair_room_of(placed.frame, methods[c.best], s, lot=lot, court=court, lane=lane,
                              standoff_ft=standoff_ft, beside=beside, yards=yards, drive=drive, strict_yards=strict_yards,
                              street_yards=street_yards, street_lines=street_lines, fit_miss_ft=fit_miss_ft,
-                             paved_miss_ft=paved_miss_ft)
+                             paved_miss_ft=paved_miss_ft, low=low)
         if yards is not None:
             room["yard_rule"] = yard_rule or "none"
         facts = {**base, **c.facts(), "stair_room": room}
         if as_group != group:
             facts["piles"] = piles_of(m, c, group, as_group, s)
+        if low is not None:
+            facts[LOWER] = room.pop(LOWER)
         if entrance is not None:
-            facts["entrance"] = entrance_of(placed, m, methods, c, group, s, entrance, terrain=terrain, lot=lot)
+            grounds = [placed]
+            if low is not None and placed.ground is not None:
+                # The entrance is within the limit of the ground as it lies and
+                # as it is dug: whether "grade" is the one or the other is not said.
+                grounds.append(dataclasses.replace(placed, ground=lowered.Dug(placed.ground, low.low.level_z)))
+            read = [entrance_of(p, m, methods, c, group, s, entrance, terrain=terrain, lot=lot) for p in grounds]
+            facts["entrance"] = max(
+                read, key=lambda e: (_ENTRANCE_WORST.get((e or {}).get("state"), 0), (e or {}).get("height_in") or 0.0))
         if exposure is not None:
             facts["exposure"] = exposure_rules.exposure_facts(methods[c.best], exposure)
     if len(_CACHE) >= _CACHE_MAX:
         _CACHE.clear()
     _CACHE[key] = facts
     return facts
+
+
+#: The entrance's worse reading of two, off the lowered floor.
+_ENTRANCE_WORST = {entrance_grade.OVER: 3, entrance_grade.HELD: 2, entrance_grade.EXEMPT: 1}
 
 
 def piles_of(m: Any, c: caps.Cap, group: str, as_group: str, s: Any) -> dict[str, Any]:
@@ -628,7 +716,8 @@ def piles_of(m: Any, c: caps.Cap, group: str, as_group: str, s: Any) -> dict[str
     on = (f"on piles (B+P) {door} is {h:.1f} in above the ground, {rise:.0f} in higher than "
           f"{caps.SHORT.get(c.best, c.best)}'s worst door, "
           + (f"{h - s.cap_in:.1f} in over" if pm.over_cap else f"{s.cap_in - h:.1f} in under")
-          + f" the {s.cap_in:g} in cap")
+          + f" the {s.cap_in:g} in cap" + ("" if m.lowered is None else
+                                            f", the floor set {m.lowered.lower_in:g} in lower with the slab's"))
     if group == support.NOT_SORTED:
         words = (f"foundation: the ground class is not read and the ground may need piles; {on}; the cap and the "
                  "steps' room are judged on A or B door heights, confirm the steps once the soil is read")
@@ -801,9 +890,19 @@ def _apply_cap(x: Any, facts: Mapping[str, Any]) -> Any:
         unread = piles.get("group") == support.NOT_SORTED
         notes.append((PILES_UNREAD_FLAG if unread else PILES_FLAG, PILES_UNREAD_REASON if unread else PILES_REASON,
                       f"{piles.get('words')} -- {PILES_RULING}"))
+    low = facts.get(LOWER)
+    if low:
+        notes.append((LOWER_FLAG, LOWER_REASON, f"{low.get('words')} -- {LOWER_RULING}"))
     for code, reason, source in notes:
         if not any(f.code == code for f in out.flags):
             out = dataclasses.replace(out, flags=(*out.flags, _flag(code, reason, source)))
+    if low and low.get("unread") and not any(f.code == LOWER_UNREAD_FLAG for f in out.flags):
+        source = (f"foundation: the floor set {low['lower_in']:g} in lower needs a low wall, and whether the place lets one "
+                  f"stand in a yard is not read: {low['unread']} -- held YELLOW, never GREEN ({LOWER_RULING})")
+        reasons = out.reasons if LOWER_UNREAD_REASON in out.reasons else (*out.reasons, LOWER_UNREAD_REASON)
+        triage = Triage.yellow if out.triage is Triage.green else out.triage
+        out = dataclasses.replace(out, triage=triage, reasons=tuple(reasons),
+                                  flags=(*out.flags, _flag(LOWER_UNREAD_FLAG, LOWER_UNREAD_REASON, source)))
     return out
 
 
@@ -898,16 +997,17 @@ def checked(
     strict_yards: Mapping[int, Any] | None = None,
     street_yards: Mapping[int, Any] | None = None,
     street_lines: Sequence[tuple[float, float, float, float]] = (),
+    wall_ground: low_wall.WallGround | None = None,
 ) -> Any:
     """``s`` with the six-step cap applied and its steps' room read (see the
     module docstring); the room is acted on by
     :func:`flats.ingest.quadfit.foundation_checked`. ``yards`` and the two
     after it, ``strict_yards``, ``street_yards``, ``street_lines``,
-    ``drive`` and ``drive_key`` are :func:`facts_for`'s."""
+    ``drive``, ``drive_key`` and ``wall_ground`` are :func:`facts_for`'s."""
     facts = facts_of(
         s, terrain=terrain, streets=streets, lot_geom=lot_geom, classes=classes, tlid=tlid, county=county,
         yards=yards, yards_key=yards_key, yard_rule=yard_rule, drive=drive, drive_key=drive_key,
-        strict_yards=strict_yards, street_yards=street_yards, street_lines=street_lines,
+        strict_yards=strict_yards, street_yards=street_yards, street_lines=street_lines, wall_ground=wall_ground,
     )
     if facts is None:
         return s
@@ -933,6 +1033,7 @@ def facts_of(
     strict_yards: Mapping[int, Any] | None = None,
     street_yards: Mapping[int, Any] | None = None,
     street_lines: Sequence[tuple[float, float, float, float]] = (),
+    wall_ground: low_wall.WallGround | None = None,
 ) -> dict[str, Any] | None:
     """The cap's facts on ``s``'s drawing, as :func:`checked` reads them,
     with no colour applied; None where nothing is drawn or nothing read."""
@@ -949,6 +1050,7 @@ def facts_of(
         strict_yards=strict_yards, street_yards=street_yards, street_lines=tuple(street_lines),
         fit_miss_ft=fit_miss_of(s),
         paved_miss_ft=paved_miss_of(s),
+        wall_ground=wall_ground,
     )
 
 
@@ -1129,6 +1231,15 @@ def _hit_words(hits: Sequence[Mapping[str, Any]]) -> str:
                  DRIVE: "onto the drive to the street, with no route round it",
                  LOT_LINE: "past the lot line",
                  YARD: "in a required yard, past what the code lets steps project"}[h["hits"]]
+        if h.get("wall"):
+            where = "in a yard where the place lets no such wall stand" if h["hits"] == YARD else where
+            said.append(f"{h['door']}, holding {h['held_in']:.0f} in of ground, stands {h['run_ft']:.0f} ft out and lands "
+                        f"{h['by_ft']:.1f} ft {where}")
+            continue
+        if h.get("up"):
+            said.append(f"{h['door']}'s {h['risers']} steps up from the dug ground run {h['run_ft']:.1f} ft out and land "
+                        f"{h['by_ft']:.1f} ft {where}")
+            continue
         said.append(f"{h['door']}'s {h['risers']}-riser unit runs {h['run_ft']:.1f} ft out and lands "
                     f"{h['by_ft']:.1f} ft {where}")
     return "; ".join(said)
@@ -1399,6 +1510,11 @@ __all__ = [
     "ENTRANCE_HELD",
     "ENTRANCE_HELD_FLAG",
     "FOUNDATION_STEPS_CAP",
+    "LOWER",
+    "LOWER_FLAG",
+    "LOWER_REASON",
+    "LOWER_UNREAD_FLAG",
+    "LOWER_UNREAD_REASON",
     "NEAR_FLAG",
     "REASONS",
     "ROW_COLUMN",
