@@ -250,6 +250,9 @@ _DEMS: dict[int, tuple[Any, Any]] = {}
 #: The ground along this lot's street lines (:func:`_street_ground`); one lot's
 #: only, as :data:`_CACHE`.
 _STREETS: dict[Any, list[tuple[float, float, float]]] = {}
+#: This lot's buildings measured where they stand (:func:`_placed`); one lot's
+#: only, as :data:`_CACHE`.
+_PLACED: dict[Any, place.Placed] = {}
 
 
 # --- the ground classes -------------------------------------------------------
@@ -575,6 +578,7 @@ def forget() -> None:
     The key holds the lot, so no answer was ever shared between lots."""
     _CACHE.clear()
     _STREETS.clear()
+    _PLACED.clear()
 
 
 def _street_ground(terrain: Any, lot: Any, lines: Sequence[tuple[float, float, float, float]]) -> list[
@@ -588,6 +592,23 @@ def _street_ground(terrain: Any, lot: Any, lines: Sequence[tuple[float, float, f
             z_of, *_ = dem.z_reader(list(lot.minimum_rotated_rectangle.exterior.coords))
         _STREETS[key] = low_wall.street_ground(z_of, lines)
     return _STREETS[key]
+
+
+def _placed(
+    ring: Any, streets: Sequence[tuple[float, float, float, float]], terrain: Any, s: Any, *, court: Any, lane: Any,
+    lot: Any, lower_in: float, **asked: Any,
+) -> place.Placed:
+    """:func:`flats.foundation.place.place` of exactly these, once a lot: the
+    facts of one building are asked for many yards and drives, and the ground
+    under it is the same for all of them."""
+    key = (json.dumps((ring, court, lane)), tuple(streets), _terrain_key(terrain), Itself(s),
+           None if lot is None else lot.wkb, lower_in, tuple(sorted(asked.items())))
+    if (got := _PLACED.get(key)) is None:
+        if len(_PLACED) >= _CACHE_MAX:
+            _PLACED.clear()
+        got = _PLACED[key] = place.place(
+            ring, streets, dem_of(terrain), s, court=court, lane=lane, lot=lot, lower_in=lower_in, **asked)
+    return got
 
 
 def facts_for(
@@ -651,8 +672,8 @@ def facts_for(
     if key in _CACHE:
         return _CACHE[key]
     s = foundation_settings.load()
-    placed = place.place(ring, streets, dem_of(terrain), s, required=required, court=court, lane=lane, lot=lot,
-                         tlid=tlid, county=county, lower_in=lower_in)
+    placed = _placed(ring, streets, terrain, s, required=required, court=court, lane=lane, lot=lot,
+                     tlid=tlid, county=county, lower_in=lower_in)
     gc, alt = classes if classes is not None else (None, None)
     rule = placed.rule
     base = {"door_face": door_face.AWAY if placed.turned else door_face.STREET, "door_face_rule": rule,

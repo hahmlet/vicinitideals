@@ -99,8 +99,19 @@ def runs(s: Any, lot: Any) -> tuple[tuple[Any, float], ...]:
     if building is None or parked is None or drive_bends.bend(s) is not None:
         return ()
     streets = q._drive_lines(s, lot)["streets"]
-    out = [(run, drive_square.off_square_deg(run, parked, building, streets)) for run in q._run_out(s, plan, route=False)]
-    return tuple(sorted(((run, UNREAD_DEG if off is None else off) for run, off in out), key=lambda r: r[1]))
+    out = tuple(q._run_out(s, plan, route=False))
+    return tuple(sorted(zip(out, _offs(drive_square.off_square_deg, out, parked, building, tuple(streets))), key=lambda r: r[1]))
+
+
+@functools.lru_cache(maxsize=256)
+def _offs(
+    ask: Callable[..., float | None], out: tuple[Any, ...], parked: Any, building: Any, streets: tuple[Any, ...]
+) -> tuple[float, ...]:
+    """How far off square each of ``out`` is (:data:`UNREAD_DEG` where it
+    cannot be read), as ``ask`` says. Read of these shapes alone, and asked of one plan some
+    twenty times over."""
+    offs = (ask(run, parked, building, streets) for run in out)
+    return tuple(UNREAD_DEG if off is None else off for off in offs)
 
 
 def slant_deg(s: Any, lot: Any) -> float | None:
