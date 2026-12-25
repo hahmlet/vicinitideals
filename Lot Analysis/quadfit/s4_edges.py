@@ -277,7 +277,8 @@ JOG_RUN_MAX_FT = 45.0
 #: ... the ground looked at past the run's far end this deep out of the line.
 JOG_DEPTH_FT = 50.0
 #: Ground no farther from the street's centreline than the lot's own street line
-#: is, and this much, is that street's land.
+#: is, or the jog's far end where the next lot's frontage begins, and this much,
+#: is that street's land, where somebody's land or more of it lies behind.
 JOG_ROW_FT = 5.0
 #: A strip between two rows of lots no wider than this is an alley or a
 #: walkway: Cornelius' mid-block alleys measure 20.0 ft, Portland's 15 to 16.
@@ -1938,10 +1939,17 @@ def _open_ground(x1: float, y1: float, x2: float, y2: float, outward: float,
             if line is not None:
                 mid = Point((line[0] + line[2]) / 2, (line[1] + line[3]) / 2)
                 way = ground_geoms[int(ground_tree.nearest(mid))]
-                row = way.distance(mid) + JOG_ROW_FT
+                far = at_ft(b, 0.0) if meets[0] is not None else at_ft(a, 0.0)
+                row = max(way.distance(mid), way.distance(far)) + JOG_ROW_FT
 
             def in_row(p) -> bool:
-                return row is not None and way.distance(p) <= row
+                """Whether ``p`` is on the lot's own street's land, and that
+                land does not run on away from the street there."""
+                if row is None or not 0.0 < (off := way.distance(p)) <= row:
+                    return False
+                n, k = nearest_points(way, p)[0], STREET_ACROSS_MIN_FT / off
+                back = Point(p.x + (p.x - n.x) * k, p.y + (p.y - n.y) * k)
+                return way.distance(back) <= row or private(back)
 
             if tlid.rstrip() in known.rail and _track_in(a, b, at_ft, depths, known):
                 continue  # read by hand, whatever street is seen past the track
