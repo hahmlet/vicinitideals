@@ -165,6 +165,30 @@ def test_a_place_that_lets_no_wall_in_a_yard_keeps_it_out() -> None:
     assert {h["hits"] for h in _room(low, r)["hits"]} == {fc.YARD}
 
 
+def test_no_wall_stands_in_the_utility_easement_the_screen_assumes(monkeypatch) -> None:
+    """The steps keep out of it (step_projections.setbacks_kept) and so does the
+    wall: Beaverton lets nothing of the kind into one without an encroachment
+    permit (60.50.15.txt#L4). Read 2026-12-25 off four opened lots whose
+    wall stood in the 10 ft along the street."""
+    from flats.geom.envelope import Setbacks
+    from flats.ingest import quadfit as q
+
+    cut = []
+    monkeypatch.setattr(q, "_stair_ground", lambda s, here, sb: cut.append(sb) or WIDE)
+    monkeypatch.setattr(q, "lot_line_buffer_ft", lambda rules: 0.0)
+
+    def kept(place, easement_ft):
+        cut.clear()
+        s = SimpleNamespace(rules=SimpleNamespace(jurisdiction=place),
+                            envelope=SimpleNamespace(setbacks=Setbacks(front_ft=15.0, side_ft=5.0), geom=WIDE))
+        q._wall_ground(s, SimpleNamespace(lot_geom=WIDE, edges=[], facts=SimpleNamespace(easement_street_ft=easement_ft)))
+        return cut[-1].front_ft
+
+    assert kept("or/washington/beaverton", 10.0) == 10.0
+    assert kept("or/washington/beaverton", None) == 0.0
+    assert kept("or/washington/sherwood", None) == 8.0  # its own bar beside the street
+
+
 def test_portland_s_street_wall_rule_stops_where_the_site_falls_from_the_street() -> None:
     """33.110.280: 4 ft from the bottom of the footing, so 36 in held; a
     street yard on ground that slopes down from the street is let off."""

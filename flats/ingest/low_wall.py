@@ -9,7 +9,8 @@ stair_room_of`) and says the rest of it on the lot:
 
 * :class:`WallGround` -- the ground a wall may stand on here: the lot less the
   street yards, less the other yards, and less what no wall may stand on (land
-  given up to the street, a planted strip, a place's bar beside the street), with
+  given up to the street, a planted strip, a place's bar beside the street, an
+  assumed utility easement), with
   the place's own rule (:mod:`flats.rules.yard_walls`);
 * :func:`landings` -- where the wall lands on the parking, the drive, past the
   lot line or in a yard its place keeps it out of;

@@ -15111,7 +15111,8 @@ def _wall_ground(s: Screened, here: QuadfitLot) -> low_wall.WallGround:
     """Where the lot's place lets a low retaining wall stand
     (:mod:`flats.rules.yard_walls`): the lot less its street yards, less its
     other yards, and less what no wall may stand on -- land given up to the
-    street, the planted strip, a bar beside the street. Quadfit's envelope,
+    street, the planted strip, a bar beside the street, the utility easement
+    the screen assumes along it. Quadfit's envelope,
     whose setbacks nobody resolved, is one yard under both limits."""
     import shapely
 
@@ -15126,7 +15127,9 @@ def _wall_ground(s: Screened, here: QuadfitLot) -> low_wall.WallGround:
     no_sides = dict(side_ft=0.0, side_larger_ft=None, rear_ft=0.0, depth_rear_ft=None, alley_side_ft=None,
                     alley_rear_ft=None, north_ft=0.0, east_west_ft=0.0)
     streets = ("front_ft", "street_side_ft", "street_off_corridor_ft", "scenic_corridor_ft", "street_clear_ft")
-    kept = Setbacks(front_ft=rule.street_bar_ft, side_ft=strip)
+    # An assumed utility easement takes no wall, as it takes no steps
+    # (flats/config/easements.yaml; step_projections.setbacks_kept).
+    kept = Setbacks(front_ft=max(rule.street_bar_ft, float(here.facts.easement_street_ft or 0.0)), side_ft=strip)
     street = dataclasses.replace(
         sb, **no_sides, **{k: max(v, rule.street_first_ft) for k in streets if (v := getattr(sb, k)) is not None})
     other = dataclasses.replace(sb, front_ft=0.0, **dict.fromkeys(streets[1:]))
