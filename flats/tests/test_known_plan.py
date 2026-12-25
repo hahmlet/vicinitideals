@@ -81,7 +81,7 @@ def test_a_worse_lot_is_screened_on_its_old_spot_then_a_few_feet_about_it(green)
     out = _screened(green, run, plans)
     assert out.signed is green.signed and out.drawing is green.drawing
     assert out.foundation[known_plan.KEY] == {
-        "release": "r1", "colour": "green", "near_ft": 4.0, "instead_of": red.signed.colour.value}
+        "release": "r1", "colour": "green", "near_ft": 4.0, "instead_of": red.signed.colour.value, "room": ROOM}
     assert [round(w - _wide(green), 3) for w in asked] == [0.0, 8.0]
     # The first that is as good as it was ends it; one better than nothing is kept.
     run, asked = _run(red, green)
