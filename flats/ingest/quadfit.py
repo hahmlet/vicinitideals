@@ -18772,6 +18772,7 @@ def fire_checked(
     # :func:`flats.score.screen.fire_reach_ft`): every keep, drop and retry
     # below is made against the line the fire check passes to.
     limit = fire_reach_ft(s.rules)
+    first = s
     yard = hose_yard.Yard(
         court_in_front_yard, lot.hose_full_width, s.rules.get(PARKING_BEHIND_STREET) == BEHIND_FRONT,
         reached=lambda drawn: measure(drawn) is not None,
@@ -19047,7 +19048,17 @@ def fire_checked(
         if ft is not None:
             facts = dataclasses.replace(out.facts, fire_route_widened_ft=ft)
             out = _rescreened(out, facts, policy=policy, relief=relief)
-    return yard.marked(out)
+    out = yard.marked(out)
+    if fitter is not None and out.signed.triage is Triage.red and out.drawing != first.drawing:
+        # Stood elsewhere for a shorter hose that misses all the same, off a
+        # spot the hose reaches with a question open (Portland 1S2E20AB
+        # -08000: 484 ft, and 103 with the narrow street behind it driven,
+        # moved to where every reading is 212). The question is the lot's
+        # answer, not the miss (FOLLOWUPS 538).
+        stayed = fire_checked(first, lot, held_roads, policy=policy, relief=relief, green=green)
+        if held_plan.rank(stayed) > held_plan.rank(out):
+            return stayed
+    return out
 
 
 #: How far from a public street line the road it faces may run for the
