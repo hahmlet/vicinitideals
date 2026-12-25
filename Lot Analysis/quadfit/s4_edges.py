@@ -295,7 +295,8 @@ IN_LINE_REACH_FT = 1500.0
 RAIL_LINE_REACH_FT = 2000.0
 IN_LINE_TOL_DEG = 7.0
 #: Lots whose rail strip lines up with a street and was read by hand as the
-#: railroad's all the same: ``tlid,is,why`` with ``is`` ``rail``.
+#: railroad's all the same (``is`` ``rail``), or whose track runs in what may
+#: be a street's own right-of-way (``is`` ``unbuilt``): ``tlid,is,why``.
 GROUND_READ_PATH = TOOL_DIR.parents[1] / "flats" / "config" / "ground_read.csv"
 #: Metro RLIS "Outdoor Recreation and Conservation Areas", the FLATS acquire
 #: key and so the raw file's name (`flats/config/pipeline.yaml` rlis_orca).
@@ -1685,16 +1686,18 @@ class Ground:
     file does not hold (`lost_parts`); ``tracks``, the railroads and light rail;
     ``open_land``, Metro's parks, trails and other conservation land;
     ``streets``, the named streets' centrelines (`IN_LINE_REACH_FT`); ``rail``,
-    the lots of `GROUND_READ_PATH`; ``names``, the street name on each of the
+    the lots `GROUND_READ_PATH` reads as the railroad's, ``street`` the ones it
+    leaves a street's; ``names``, the street name on each of the
     ground centrelines `_open_ground` is given."""
 
-    def __init__(self, owned=(), tracks=(), open_land=(), streets=(), rail=frozenset(), names=()) -> None:
+    def __init__(self, owned=(), tracks=(), open_land=(), streets=(), rail=frozenset(), names=(),
+                 street=frozenset()) -> None:
         from shapely.strtree import STRtree
 
         self.owned, self.tracks, self.open_land, self.streets = (
             (list(g), STRtree(list(g))) for g in (owned, tracks, open_land, streets)
         )
-        self.rail, self.names = rail, names
+        self.rail, self.names, self.street = rail, names, street
 
     def same_street(self, i: int, j: int) -> bool:
         """Whether two ground centrelines carry one street's name."""
@@ -1753,10 +1756,11 @@ def load_ground(raw: Path, streets, names=(), read: Path | None = None) -> Groun
 
     lots, osm, orca = (raw / f"{k}.geojson" for k in ("taxlots", RAIL_KEY, ORCA_KEY))
     with (read or GROUND_READ_PATH).open(encoding="utf-8", newline="") as fh:
-        rail = frozenset(r["tlid"].rstrip() for r in csv.DictReader(fh) if r["is"] == "rail")
+        by_hand = {r["tlid"].rstrip(): r["is"] for r in csv.DictReader(fh)}
+    rail, street = (frozenset(t for t, k in by_hand.items() if k == want) for want in ("rail", "unbuilt"))
     tracks = load_rail(osm, ("rail", "light_rail"))
     land = [shape(f["geometry"]) for f in load_geojson_features(orca) if f.get("geometry")] if orca.exists() else []
-    return Ground(lost_parts(lots) if lots.exists() else (), () if tracks is None else tracks, land, streets, rail, names)
+    return Ground(lost_parts(lots) if lots.exists() else (), () if tracks is None else tracks, land, streets, rail, names, street)
 
 
 def _is_jog(a: float, b: float, at, depths: list, private, own: tuple[bool, bool], in_row=None) -> bool:
@@ -1827,7 +1831,7 @@ def _what_ground(a: float, b: float, at, along: tuple[float, float],
         return "alley"
     lined = known.in_line(mid.x, mid.y, *along, ln / 2, RAIL_LINE_REACH_FT)
     if not lined and _track_in(a, b, at, depths, known):
-        return None
+        return "unbuilt" if tlid.rstrip() in known.street else None
     _geoms, tree = known.open_land
     if not lined and sum(bool(len(tree.query(at(a + s * ln, 2 * NEIGHBOUR_OFFSET_FT), predicate="intersects")))
                          for s in ALLEY_SAMPLES) >= ALLEY_SAMPLES_MIN_HIT:

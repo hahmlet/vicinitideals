@@ -2644,11 +2644,21 @@ def test_a_built_street_drawn_into_the_ground_is_a_street():
     assert kinds(256) == {("F", "unbuilt")}
 
 
-def test_the_strips_read_by_hand_are_rail_and_say_why():
+def test_a_track_in_a_streets_own_right_of_way_leaves_it_a_street():
+    """1N1W12BD -05800: the track runs in N Bradford St's 60 ft."""
+    lots = [shapely.box(160, 0, 400, 300), _WEST, _NORTH]
+    track = LineString([(130, 0), (130, 300)])
+    known = _known(tracks=[track], street=frozenset({"X"}))
+    for tlid, want in (("X  ", {("F", "unbuilt")}), ("Y  ", set())):
+        r = _classify_ground(_DEEP, [_SOUTH], lots, [_ROW], unbuilt=True, known=known, tlid=tlid)
+        assert _ground_kinds(r) == want
+
+
+def test_the_strips_read_by_hand_say_what_and_why():
     import csv
 
     from s4_edges import GROUND_READ_PATH
 
     rows = list(csv.DictReader(GROUND_READ_PATH.open(encoding="utf-8", newline="")))
-    assert rows and all(r["is"] == "rail" and "read 20" in r["why"] for r in rows)
+    assert rows and all(r["is"] in ("rail", "unbuilt") and "read 20" in r["why"] for r in rows)
     assert len({r["tlid"] for r in rows}) == len(rows)
