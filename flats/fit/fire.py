@@ -94,6 +94,11 @@ TRUCK_TYPES: frozenset[int] = frozenset(
 #: Erikson Drive is the one with no pavement. Such a line counts as a truck road where
 #: recorded pavement :data:`TRUCK_MIN_WIDTH_FT` wide runs within
 #: :data:`PAVED_REACH_FT` of at least :data:`PAVED_SHARE` of its length.
+#: That record is a list of street segments, not of pavement: it keeps a width
+#: for its gravel and impassable ones too, 1,113 of them, most beside a TYPE
+#: 2000 line. They come in here with the rest, and
+#: :mod:`flats.geom.street_surface` then says which are no pavement, so that no
+#: truck is stood on one (:data:`flats.fit.fire_roads.GRAVEL`, FOLLOWUPS 540).
 PAVED_IF_WIDE_TYPES: frozenset[int] = frozenset({2000})
 #: The narrowest road a fire truck may use (the same 20 ft a street with no
 #: recorded width is taken as).

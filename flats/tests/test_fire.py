@@ -395,6 +395,7 @@ def test_a_route_past_155_ft_is_red_and_still_noted() -> None:
     [
         ("FIRE-DEAD-END", {"fire_route_freed_ft": 152.0}, None),
         ("FIRE-NARROW-STREET", {"fire_route_row_ft": 153.0}, None),
+        ("FIRE-GRAVEL-STREET", {"fire_route_gravel_ft": 153.0}, None),
         ("FIRE-ROAD-UNCLEAR", {"fire_road_unclear": True, "fire_route_unclear_ft": 154.0}, None),
         # The code's reading reaches and the road beside it is unclear.
         ("FIRE-ROAD-UNCLEAR", {"fire_road_unclear": True}, 151.0),
