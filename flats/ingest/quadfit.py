@@ -11970,7 +11970,8 @@ def townhouse_end_checked(
     and nothing carried over from the apartment plan. Its answer is taken
     only where strictly better, with the land division beside it, and either
     way both finished answers are recorded. A GREEN lot is never asked, so
-    none can fall."""
+    none can fall; its townhouses' record is finished once the lot's row is
+    written (:func:`other_form_finished`)."""
     out = list(got)
     for i, (design, s) in enumerate(zip(designs, got)):
         if not _townhouse_unfinished(s):
@@ -11981,6 +11982,62 @@ def townhouse_end_checked(
         else:
             out[i] = dataclasses.replace(s, forms=forms_record(s, alt, kept=APARTMENT))
     return out
+
+
+#: Whether a GREEN lot's townhouse form, GREEN part way, is screened to the end
+#: for the record (:func:`other_form_finished`, FOLLOWUPS 369). Off, the record
+#: says what it said before.
+_OTHER_FORM_FINISHED: contextvars.ContextVar[bool] = contextvars.ContextVar("other_form_finished", default=True)
+
+
+@contextlib.contextmanager
+def other_form_part_way() -> Iterator[None]:
+    """Leave a GREEN lot's other form at its part-way answer
+    (:data:`_OTHER_FORM_FINISHED` off)."""
+    token = _OTHER_FORM_FINISHED.set(False)
+    try:
+        yield
+    finally:
+        _OTHER_FORM_FINISHED.reset(token)
+
+
+def _other_form_unfinished(s: Screened) -> bool:
+    """Whether ``s``, a finished GREEN answer on the apartment form, records
+    the townhouses as working on their answer from part way through the
+    screen (``s.forms`` as :func:`townhouse_checked` wrote it), before the last
+    checks. Not where the zone asks nothing different of them (their answer
+    is the lot's own), nor where they were short of GREEN there (they do not
+    claim to work). The other way round does not arise: the townhouses are
+    kept over a GREEN apartment form nowhere (:func:`townhouse_checked` keeps
+    them only strictly better, YELLOW on a tie, or RED both ways)."""
+    forms = s.forms or {}
+    twin = forms.get(TOWNHOMES) or {}
+    green = flag_plan.Colour.green
+    return (
+        _OTHER_FORM_FINISHED.get()
+        and s.signed.colour is green
+        and s.design.plat is Plat.one_lot
+        and forms.get("kept") == APARTMENT
+        and twin.get("screened") is not False
+        and twin.get("colour") == green.value
+    )
+
+
+def other_form_finished(
+    s: Screened, written: dict[str, Any], *, again: Callable[[Design], Screened]
+) -> dict[str, Any]:
+    """``written``, the row of ``s``, with the townhouse form's own finished
+    answer in its record of both forms (FOLLOWUPS 369 leftover: 1N1E36BC
+    -03600 read "both", its townhouses YELLOW to the end). ``again`` is the
+    whole screen of one design, every step the lot's own answer went through.
+    Asked of :func:`_other_form_unfinished` lots only, once each, after the
+    lot's row is written: the lot's answer and everything else on the row
+    stay as they were, and the second screen's plan is never taken."""
+    if not _other_form_unfinished(s):
+        return written
+    alt = again(townhouse(s.design))
+    forms = finished_forms(dataclasses.replace(s, forms=forms_record(s, alt, kept=APARTMENT)))
+    return {**written, "forms": json.dumps(forms, separators=(",", ":")) if forms is not None else None}
 
 
 def screen_lot(
@@ -22052,6 +22109,17 @@ def _work_chunk(rows: list[dict[str, Any]]) -> list[dict[str, Any]]:
         # One whose missed street could not be read beside a second reading of
         # its own is held as a marked one (FOLLOWUPS 520).
         missed = row.get(missed_streets.MARK) or (None if lot.strip_reading else row.get(missed_streets.KIND))
+
+        def last(s: Screened) -> Screened:
+            # And one GREEN on a street the city's paving record does not hold
+            # (FOLLOWUPS 532): asked last, of the plan the row shows.
+            return street_paved.checked(_missed_held(s, missed), _WORKER.get("street_edges"))
+
+        def alone(design: Design) -> Screened:
+            (one,) = strips(lot, [design])
+            return last(one)
+
+        answers = []
         # And a lot that reads worse than a past release's plan did is all of
         # that once more where that plan stood (FOLLOWUPS 526).
         for s in known_plan.screened(
@@ -22060,9 +22128,11 @@ def _work_chunk(rows: list[dict[str, Any]]) -> list[dict[str, Any]]:
             if lot.searches.spent and s.foundation is not None:
                 # Cut short where it was (FOLLOWUPS 526): the row says so.
                 s = dataclasses.replace(s, foundation={**s.foundation, "searches_spent": True})
-            # And one GREEN on a street the city's paving record does not hold
-            # (FOLLOWUPS 532): asked last, of the plan the row shows.
-            out.append(row_for(street_paved.checked(_missed_held(s, missed), _WORKER.get("street_edges"))))
+            s = last(s)
+            answers.append((s, row_for(s)))
+        # A GREEN lot's townhouses, said to work part way, screened to the end
+        # for the record alone, once every row of the lot is written (FOLLOWUPS 369).
+        out.extend(other_form_finished(s, written, again=alone) for s, written in answers)
     return out
 
 

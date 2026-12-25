@@ -530,6 +530,86 @@ def test_a_green_lot_is_never_asked_again(corpus, policies, monkeypatch) -> None
     assert got.signed.colour is Colour.green and asked == [Plat.one_lot]
 
 
+def _written(corpus, policies, monkeypatch, *, part_way: bool = False) -> dict:
+    """The Portland RM1 lot's row as the batch writes it; ``part_way``, with
+    a GREEN lot's other form left at its part-way answer."""
+    monkeypatch.setitem(quadfit._WORKER, "rules", corpus)
+    for name, value in {
+        "designs": [pod()], "policy": policies[0], "relief": policies[1], "step_deg": 30.0, "corridors": (),
+        "roads": None, "terrain": None,
+    }.items():
+        monkeypatch.setitem(quadfit._WORKER, name, value)
+    if part_way:
+        with quadfit.other_form_part_way():
+            (got,) = quadfit._work_chunk([row("portland", "RM1")])
+    else:
+        (got,) = quadfit._work_chunk([row("portland", "RM1")])
+    return got
+
+
+def _all_but_forms(written: dict) -> dict:
+    return {k: v for k, v in written.items() if k != "forms"}
+
+
+def test_a_green_lot_whose_townhouses_fail_a_last_check_works_as_an_apartment(corpus, policies, monkeypatch) -> None:
+    """FOLLOWUPS 369 leftover (1N1E36BC  -03600): GREEN both ways part way,
+    the townhouses YELLOW to the end. The lot's row is what it was, field by
+    field; only the record says the townhouses do not work."""
+    asked = _late(monkeypatch, {Plat.one_lot: Colour.green, Plat.unit_lots: Colour.yellow})
+    before = _written(corpus, policies, monkeypatch, part_way=True)
+    assert asked == [Plat.one_lot]
+    assert json.loads(before["forms"])["works_as"] == "both"  # today's record, switched off
+    asked.clear()
+
+    after = _written(corpus, policies, monkeypatch)
+    assert asked == [Plat.one_lot, Plat.unit_lots]
+    assert after["colour"] == "green"
+    assert _all_but_forms(after) == _all_but_forms(before)
+    forms = json.loads(after["forms"])
+    assert (forms["works_as"], forms["kept"]) == ("apartment", "apartment")
+    assert forms["apartment"] == {"colour": "green"}
+    assert forms["townhomes"]["colour"] == "yellow"
+    assert {f["code"] for f in forms["townhomes"]["flags"]} >= {"RESOURCE-PERMIT"}
+
+    from scripts.flats_load_bridge import result_checks
+
+    assert result_checks(after)["forms"] == forms  # the loader's re-finish keeps it
+
+
+def test_a_green_lot_whose_townhouses_pass_to_the_end_works_both_ways(corpus, policies, monkeypatch) -> None:
+    """The townhouses are put through every last check, and pass them."""
+    asked = _late(monkeypatch, {Plat.one_lot: Colour.green, Plat.unit_lots: Colour.green})
+    before = _written(corpus, policies, monkeypatch, part_way=True)
+    asked.clear()
+    after = _written(corpus, policies, monkeypatch)
+    assert asked == [Plat.one_lot, Plat.unit_lots]
+    assert after == before
+    assert json.loads(after["forms"]) == {
+        "works_as": "both", "kept": "apartment", "apartment": {"colour": "green"}, "townhomes": {"colour": "green"},
+    }
+
+
+def test_a_green_lot_whose_zone_says_nothing_of_unit_lots_is_not_screened_again(corpus, policies, monkeypatch) -> None:
+    monkeypatch.setattr(quadfit, "_plat_matters", lambda *a, **k: False)
+    asked = _late(monkeypatch, {Plat.one_lot: Colour.green, Plat.unit_lots: Colour.yellow})
+    after = _written(corpus, policies, monkeypatch)
+    assert asked == [Plat.one_lot]
+    forms = json.loads(after["forms"])
+    assert forms["works_as"] == "both" and forms["townhomes"] == {"colour": "green", "screened": False}
+
+
+@pytest.mark.parametrize(
+    ("apartment", "townhomes"),
+    [(Colour.yellow, Colour.green), (Colour.yellow, Colour.yellow), (Colour.red, Colour.red)],
+)
+def test_a_lot_short_of_green_is_asked_as_before(corpus, policies, monkeypatch, apartment, townhomes) -> None:
+    asked = _late(monkeypatch, {Plat.one_lot: apartment, Plat.unit_lots: townhomes})
+    before = _written(corpus, policies, monkeypatch, part_way=True)
+    was = list(asked)
+    asked.clear()
+    assert _written(corpus, policies, monkeypatch) == before and asked == was
+
+
 @pytest.mark.parametrize("twin", [{"colour": "red"}, {"colour": "green", "screened": False}])
 def test_townhouses_that_could_not_do_better_are_not_asked(corpus, policies, twin) -> None:
     """RED part way, or asked nothing the apartment form is not."""
