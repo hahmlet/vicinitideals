@@ -1336,6 +1336,13 @@ FIRE_DEAD_END = "fire_dead_end"
 #: 2026-11-10-narrow-street-fire-yellow). Joins ``_checks``'s
 #: ``unmeasured``: held YELLOW, never GREEN.
 FIRE_NARROW_STREET = "fire_narrow_street"
+#: The hose misses on the readings above bar the narrow street's, and reaches
+#: only from a street the city's own record calls gravel or impassable, that
+#: record standing alone and perhaps out of date
+#: (:attr:`LotFacts.fire_route_gravel_ft`; rulings.yaml
+#: 2026-12-25-gravel-street-by-the-citys-record-coordinator-call). Joins
+#: ``_checks``'s ``unmeasured``: held YELLOW, never GREEN.
+FIRE_GRAVEL_STREET = "fire_gravel_street"
 #: The hose misses on every reading of today's street and reaches from the
 #: truck on the street as the strip this lot gives up will widen it
 #: (:attr:`LotFacts.fire_route_widened_ft`; rulings.yaml
@@ -2284,6 +2291,12 @@ class LotFacts:
     #: YELLOW with FIRE-NARROW-STREET (Steph 2026-11-10: "Very narrow,
     #: yes."), never cleared on it.
     fire_route_row_ft: float | None = None
+    #: The same route with the streets the city's record alone calls gravel or
+    #: impassable driven, as if paved since
+    #: (:attr:`flats.fit.fire_roads.Piece.gravel`, FOLLOWUPS 540). Set only
+    #: where the code's reading and the dead-end one miss and this reaches: the
+    #: lot is held YELLOW with FIRE-GRAVEL-STREET, never cleared on it.
+    fire_route_gravel_ft: float | None = None
     #: The same route with the engine stood on the wide main road a public
     #: street line faces across a right-of-way wider than
     #: :data:`flats.fit.fire.MAX_GAP_FT` (quadfit s4's wide-road street
@@ -3864,12 +3877,20 @@ def _checks(
     if reach is not None:
         freed = lot.fire_route_freed_ft
         wide = lot.fire_route_row_ft
+        rough = lot.fire_route_gravel_ft
         missed = lot.fire_route_ft is None or lot.fire_route_ft > reach
         if lot.fire_route_tried and missed and freed is not None and freed <= reach:
             # Reached only up a long dead end with no turnaround seen
             # (FOLLOWUPS 168): the fire marshal's question, not a miss.
             unchecked.append("fire_access_ft")
             unmeasured.add(FIRE_DEAD_END)
+        elif lot.fire_route_tried and missed and rough is not None and rough <= reach:
+            # Reached only from a street the city's record calls gravel, an
+            # old record nothing else settles (FOLLOWUPS 540): gravel is no
+            # truck road (Steph 2026-10-01), so whether it is paved is the
+            # question, held YELLOW.
+            unchecked.append("fire_access_ft")
+            unmeasured.add(FIRE_GRAVEL_STREET)
         elif lot.fire_route_tried and missed and wide is not None and wide <= reach:
             # Reached only by a street too narrow for the road and its
             # curbs, its pavement unmeasured (FOLLOWUPS 178(b)), or recorded
@@ -7283,8 +7304,8 @@ def held_open(
 def fire_on_wide_road(lot: LotFacts, reach: float) -> bool:
     """Whether the fire check is made on the route with the engine stood on
     a wide main road (:attr:`LotFacts.fire_route_wide_ft`): the code's
-    reading misses, that route reaches, and neither the long dead end's nor
-    the narrow street's question is the lot's -- a lot they hold stays
+    reading misses, that route reaches, and none of the long dead end's, the
+    gravel street's and the narrow street's questions is the lot's -- a lot they hold stays
     held."""
     wide = lot.fire_route_wide_ft
     if not lot.fire_route_tried or lot.fire_road_unclear or wide is None or wide > reach:
@@ -7292,7 +7313,8 @@ def fire_on_wide_road(lot: LotFacts, reach: float) -> bool:
     if lot.fire_route_ft is not None and lot.fire_route_ft <= reach:
         return False
     return not any(
-        v is not None and v <= reach for v in (lot.fire_route_freed_ft, lot.fire_route_row_ft)
+        v is not None and v <= reach
+        for v in (lot.fire_route_freed_ft, lot.fire_route_gravel_ft, lot.fire_route_row_ft)
     )
 
 
@@ -7302,6 +7324,7 @@ _MEASURED_FLAG: dict[str, str] = {
     FIRE_ROUTE: "MEASURE-FIRE-ROUTE",
     FIRE_DEAD_END: "FIRE-DEAD-END",
     FIRE_NARROW_STREET: "FIRE-NARROW-STREET",
+    FIRE_GRAVEL_STREET: "FIRE-GRAVEL-STREET",
     FIRE_ROAD_UNCLEAR: "FIRE-ROAD-UNCLEAR",
     FIRE_WIDENED_STREET: "FIRE-WIDENED-STREET",
     SITE_GRADE: "MEASURE-SITE-GRADE",
@@ -7629,6 +7652,7 @@ def _account(
     held = {
         FIRE_DEAD_END: lot.fire_route_freed_ft,
         FIRE_NARROW_STREET: lot.fire_route_row_ft,
+        FIRE_GRAVEL_STREET: lot.fire_route_gravel_ft,
         FIRE_ROAD_UNCLEAR: lot.fire_route_unclear_ft
         if lot.fire_route_unclear_ft is not None
         else lot.fire_route_ft,
@@ -7643,6 +7667,7 @@ def _account(
             words = {
                 FIRE_DEAD_END: "the long dead end driven",
                 FIRE_NARROW_STREET: "the narrow street driven",
+                FIRE_GRAVEL_STREET: "the street on record as gravel driven",
                 FIRE_ROAD_UNCLEAR: "the engine on the road not told from a freeway",
                 FIRE_WIDENED_STREET: "the truck on the widened street",
             }[why]

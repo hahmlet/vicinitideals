@@ -24,6 +24,15 @@ the far half of the widest city street and short of the next one. In it must
 lie a recorded pavement line, or a street seen built and written down
 (:data:`SEEN_PATH`: the point, who looked and at what).
 
+**Portland's record also says what the surface is** (FOLLOWUPS 540,
+:mod:`flats.geom.street_surface`), and keeps a width for streets it calls
+gravel or impassable. The street it calls impassable, "mapped, but no passable
+road surface exists", is no built street, whatever width it carries: it is
+asked about as one the record does not show, on a lot of any place beside it.
+A drive onto one it calls gravel keeps its GREEN with a note
+(:data:`GRAVEL_FLAG`): whether gravel will do under a drive is Steph's to
+answer, and a hose is another check's (:mod:`flats.fit.fire_roads`).
+
 An alley, a private road and a private drive are on no such record and are not
 asked about. Nor is any place that keeps none: there the street stands on the
 maps alone, as it always has.
@@ -38,6 +47,7 @@ from functools import lru_cache
 from pathlib import Path
 from typing import Any, Iterator, Mapping, Sequence
 
+from flats.geom import street_surface
 from flats.geom.edges import EdgeClass
 
 #: The places whose record is of every street the city keeps, by jurisdiction,
@@ -67,6 +77,10 @@ _OUT_FT = 10.0
 FLAG = "ACCESS-STREET-NOT-ON-RECORD"
 REASON = "STREET_NOT_ON_PAVING_RECORD"
 RULING = "rulings.yaml 2026-12-25-street-not-on-the-paving-record-coordinator-call"
+#: The note on a GREEN whose drive opens onto a street on record as gravel.
+GRAVEL_FLAG = "ACCESS-GRAVEL-STREET"
+GRAVEL_REASON = "DRIVE_ONTO_GRAVEL_STREET"
+GRAVEL_RULING = "rulings.yaml 2026-12-25-gravel-street-by-the-citys-record-coordinator-call"
 
 
 @lru_cache(maxsize=2)
@@ -76,19 +90,39 @@ def seen(path: Path = SEEN_PATH) -> tuple[tuple[float, float], ...]:
         return tuple((float(r["x"]), float(r["y"])) for r in csv.DictReader(fh))
 
 
-def built(x: float, y: float, nx: float, ny: float, edges: Any, half: float = HALF_FT) -> bool:
-    """Whether the record ``edges`` (:class:`flats.geom.curbs.StreetEdges`), or
-    a reader, shows a street straight out of the lot line at ``(x, y)``."""
+def street(x: float, y: float, nx: float, ny: float, edges: Any, half: float = HALF_FT) -> str:
+    """What the records show straight out of the lot line at ``(x, y)``:
+    "paved", :data:`~flats.geom.street_surface.GRAVEL`,
+    :data:`~flats.geom.street_surface.IMPASSABLE`, or "" for no street.
+    ``edges`` (:class:`flats.geom.curbs.StreetEdges`) holds the widths. A
+    street a reader saw built is "paved" where it would be neither of the
+    first two."""
     import shapely
     from shapely.geometry import Polygon
 
     tx, ty = -ny, nx
     corners = ((half, 0.0), (-half, 0.0), (-half, OUT_FT), (half, OUT_FT))
     box = Polygon([(x + tx * w + nx * d, y + ty * w + ny * d) for w, d in corners])
+    surfaces = street_surface.load()
     lines = edges.width_geoms
-    if len(lines) and bool(shapely.intersects(lines[_near(edges, box)], box).any()):
-        return True
-    return any(math.dist((x, y), p) <= SEEN_FT + OUT_FT and box.distance(shapely.Point(p)) <= SEEN_FT for p in seen())
+    if len(lines):
+        lines = lines[_near(edges, box)]
+        lines = lines[shapely.intersects(lines, box)]
+    got = surfaces.ahead(x, y, box, lines[~surfaces.own(lines)] if len(lines) else lines)
+    if got == street_surface.GRAVEL or (not got and len(lines)):
+        return got or "paved"
+    if any(math.dist((x, y), p) <= SEEN_FT + OUT_FT and box.distance(shapely.Point(p)) <= SEEN_FT for p in seen()):
+        return "paved"
+    return got
+
+
+def built(x: float, y: float, nx: float, ny: float, edges: Any, half: float = HALF_FT, *, kept: bool = True) -> bool:
+    """Whether the record ``edges``, or a reader, shows a street straight out
+    of the lot line at ``(x, y)`` (:func:`street`). In a place that keeps no
+    record of its streets (``kept`` False) only one Portland's calls
+    impassable is no street."""
+    got = street(x, y, nx, ny, edges, half)
+    return got != street_surface.IMPASSABLE and (bool(got) or not kept)
 
 
 def _near(edges: Any, box: Any) -> Any:
@@ -199,7 +233,7 @@ def mouths(lot: Any, plan: Mapping[str, Any]) -> Iterator[tuple[float, float, fl
     yield (at.x, at.y, *_outward(lot, e))
 
 
-def doors_ft(walls: Sequence[Any], centre: tuple[float, float], lines: Sequence[Any], turn_cos: float, edges: Any) -> tuple[float, float]:
+def doors_ft(walls: Sequence[Any], centre: tuple[float, float], lines: Sequence[Any], turn_cos: float, edges: Any, kept: bool = True) -> tuple[float, float]:
     """For the best of the door ``walls``: how many feet of it look at one of
     the street ``lines``, and how many of those at a street on the record."""
     from shapely.geometry import LineString, Point
@@ -229,9 +263,36 @@ def doors_ft(walls: Sequence[Any], centre: tuple[float, float], lines: Sequence[
             if hits:
                 _d, at = min(hits, key=lambda h: h[0])
                 sees += length / n
-                paved += length / n * built(at.x, at.y, nx, ny, edges, STEP_FT)
+                paved += length / n * built(at.x, at.y, nx, ny, edges, STEP_FT, kept=kept)
         best = max(best, (paved, sees))
     return best[1], best[0]
+
+
+def _kept(lot: Any, edges: Any) -> bool:
+    """Whether the lot's place keeps a record of its streets and it is held."""
+    key = RECORDS.get(lot.jurisdiction)
+    return key is not None and key in edges.keys
+
+
+def _asked(lot: Any, edges: Any) -> bool:
+    """Whether a record says anything of the lot's streets: its place's own,
+    or Portland's of a street it calls gravel or impassable beside the lot."""
+    return _kept(lot, edges) or bool(
+        len(street_surface.load().tree.query(lot.lot_geom, predicate="dwithin", distance=OUT_FT))
+    )
+
+
+def gravel(s: Any, lot: Any, edges: Any) -> bool:
+    """Whether the plan ``s`` shows brings its cars in from a street the
+    city's record calls gravel."""
+    from flats.ingest import quadfit as q
+
+    if edges is None or lot.edges is None or not _asked(lot, edges):
+        return False
+    plan = q.shown_drawing(s.drawing) or {}
+    return bool(plan.get("building")) and any(
+        street(*m, edges) == street_surface.GRAVEL for m in mouths(lot, plan)
+    )
 
 
 def why(s: Any, lot: Any, edges: Any) -> str:
@@ -239,14 +300,14 @@ def why(s: Any, lot: Any, edges: Any) -> str:
     words; empty where nothing does, or nothing is asked."""
     from flats.ingest import quadfit as q
 
-    key = RECORDS.get(lot.jurisdiction)
-    if key is None or edges is None or key not in edges.keys or lot.edges is None:
+    if edges is None or lot.edges is None or not _asked(lot, edges):
         return ""
+    kept = _kept(lot, edges)
     plan = q.shown_drawing(s.drawing) or {}
     if not plan.get("building"):
         return ""
     out = []
-    if any(not built(*m, edges) for m in mouths(lot, plan)):
+    if any(not built(*m, edges, kept=kept) for m in mouths(lot, plan)):
         out.append("the drive opens onto")
     limit = q.drawn_door_limit(s.rules, s.design)
     if limit is not None and s.design.door_face == "width":
@@ -257,7 +318,7 @@ def why(s: Any, lot: Any, edges: Any) -> str:
         g = _shape(ring)
         if g is not None and lines:
             turn = math.cos(math.radians(q._door_turn(limit)))
-            sees, paved = doors_ft(q._door_walls(ring, s.design.footprint.width_ft), (g.centroid.x, g.centroid.y), lines, turn, edges)
+            sees, paved = doors_ft(q._door_walls(ring, s.design.footprint.width_ft), (g.centroid.x, g.centroid.y), lines, turn, edges, kept)
             if sees >= DOORS_MIN_FT > paved:
                 out.append("the front doors face")
     return " and ".join(out)
@@ -265,7 +326,8 @@ def why(s: Any, lot: Any, edges: Any) -> str:
 
 def checked(s: Any, edges: Any) -> Any:
     """``s`` held out of GREEN where its plan uses a street the city's paving
-    record does not show (module docstring). No other colour moves."""
+    record does not show, or calls impassable, and a GREEN noted where its
+    drive opens onto gravel (module docstring). No other colour moves."""
     from flats.ingest import quadfit as q
     from flats.score import flags as flag_plan
     from flats.score.screen import Triage
@@ -275,11 +337,11 @@ def checked(s: Any, edges: Any) -> Any:
     lot = s.screened_on or s.lot
     uses = why(s, lot, edges)
     if not uses:
-        return s
+        return _noted(s) if gravel(s, lot, edges) else s
     flag = flag_plan.Flag(
         FLAG, flag_plan.LOT, REASON,
-        source=f"{uses} a mapped street that the city's paving record does not show beside the lot: whether it is "
-        f"built is not read ({RULING})",
+        source=f"{uses} a mapped street that the city's paving record does not show beside the lot, or calls impassable: "
+        f"whether it is built is not read ({RULING})",
     )
 
     def ask(x: Any) -> Any:
@@ -293,4 +355,20 @@ def checked(s: Any, edges: Any) -> Any:
     return dataclasses.replace(s, screening=ask(s.screening), signed=ask(s.signed))
 
 
-__all__ = ["FLAG", "REASON", "RECORDS", "SEEN_PATH", "built", "checked", "doors_ft", "mouths", "seen", "why"]
+def _noted(s: Any) -> Any:
+    """``s`` with :data:`GRAVEL_FLAG` on each GREEN view: a note, no colour."""
+    from flats.score import flags as flag_plan
+
+    flag = flag_plan.Flag(
+        GRAVEL_FLAG, flag_plan.LOT, GRAVEL_REASON,
+        source=f"the drive opens onto a street the city's surface record calls gravel ({GRAVEL_RULING})",
+    )
+
+    def note(x: Any) -> Any:
+        return dataclasses.replace(x, flags=(*x.flags, flag)) if flag_plan.view_green(x) else x
+
+    return dataclasses.replace(s, screening=note(s.screening), signed=note(s.signed))
+
+
+__all__ = ["FLAG", "GRAVEL_FLAG", "GRAVEL_REASON", "REASON", "RECORDS", "SEEN_PATH", "built", "checked", "doors_ft", "gravel", "mouths",
+           "seen", "street", "why"]

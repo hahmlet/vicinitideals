@@ -379,7 +379,7 @@
   ruling: Gravel and unimproved roads are not truck roads.
   effect: The hose route is not measured from a gravel or unimproved road.
   source: Steph answered 2026-10-01 (memory project_flats_fire_access.md)
-  encoded_in: [flats/fit/fire.py]
+  encoded_in: [flats/fit/fire.py, flats/fit/fire_roads.py, flats/geom/street_surface.py]
 
 - id: 2026-10-01-pod-ground-floor-12ft
   kind: ruling
@@ -12848,6 +12848,99 @@
     - flats/ingest/street_paved.py
     - flats/ingest/quadfit.py
     - flats/config/streets_seen_built.csv
+- id: 2026-12-25-townhouse-only-door-off-street-coordinator-call
+  kind: ruling
+  date: 2026-12-25
+  scope: {}
+  question: >-
+    Unincorporated Washington County, Beaverton, Oregon City and Gresham ask
+    each townhouse's main entrance to face the street. Eighteen lots are GREEN
+    only as four townhouses, with a home whose door has no street in front of
+    it as drawn. Do they stay GREEN?
+  ruling: >-
+    COORDINATOR CALL 2026-12-25, not a Steph ruling; Steph may overrule. No:
+    YELLOW, with a flag that says so. The codes' other ways were read and none
+    is the drawn plan: a porch (it has none, 2026-11-08-no-porch-end-door), and
+    a common open space, private access or driveway "abutted by dwellings on at
+    least two sides" (it is one building). An angle of up to 45 degrees is
+    counted as facing. Gresham also lets off townhouses on the flag portion of
+    a flag lot and those with no public street frontage (7.0431.A.1, d); its one
+    lot here has 200 ft of public street. Where the building works as
+    apartments too, only the townhouse label goes and the lot stays GREEN.
+  effect: >-
+    TOWNHOUSE_DOOR_OFF_STREET (flag TOWNHOUSE-DOOR-OFF-STREET), asked last of a
+    GREEN plan (flats/ingest/quadfit.py home_doors_checked). A home's door may
+    stand anywhere in its own 20 ft of wall, so all but 1 ft of it is asked for,
+    and only the lot's own street lines are counted. FOLLOWUPS 519.
+  source: coordinator call 2026-12-25 (lane gravel-540, FOLLOWUPS 519)
+  encoded_in:
+    - flats/ingest/quadfit.py
+- id: 2026-12-25-schools-and-shopping-centres-by-name-coordinator-call
+  kind: ruling
+  date: 2026-12-25
+  scope: {}
+  question: >-
+    Steph ruled schools, malls and shopping centers RED
+    (2026-10-06-institutional-land-red). The map outlines miss private schools
+    in church and community buildings, and shopping centers drawn as shop ground
+    and not as a mall. Which of the lots read by name does the ruling reach?
+  ruling: >-
+    COORDINATOR CALL 2026-12-25, not a Steph ruling; Steph may overrule. RED: a
+    school that teaches any grade from 1 to 12 on ground it or its own church
+    owns, and a lot at least half on ground OpenStreetMap names as one shopping
+    center of 2 acres or more with several shops. YELLOW until Steph answers: a
+    school in rooms it rents from someone else, a preschool or kindergarten
+    alone, a lot where the reading does not say, a lone supermarket and a small
+    strip of shops.
+  effect: >-
+    Read lot by lot: roll_red.yaml private_school and shopping_centre (RED),
+    reader_holds.yaml (YELLOW). FOLLOWUPS 536 and 540.
+  source: coordinator call 2026-12-25 (lane gravel-540, FOLLOWUPS 536 and 540)
+  encoded_in:
+    - flats/config/roll_red.yaml
+    - flats/config/reader_holds.yaml
+- id: 2026-12-25-gravel-street-by-the-citys-record-coordinator-call
+  kind: ruling
+  date: 2026-12-25
+  scope: {city: Portland}
+  question: >-
+    Steph ruled that a gravel or unimproved road is no fire truck road
+    (2026-10-01-gravel-roads-not-fire-roads). Portland's street-surface record
+    says which streets are gravel or impassable, but its inspections are of
+    2002 to 2018 and a street may have been paved since. How much does the
+    record decide?
+  ruling: >-
+    COORDINATOR CALL 2026-12-25, not a Steph ruling; Steph may overrule. (1) Two
+    sources agree -- the city's record calls the street gravel or impassable,
+    and the regional street map types it unimproved (TYPE 2000) or a reader saw
+    it unpaved on a dated photo -- and no paved street of the record runs there:
+    no fire truck uses it. The hose is measured from the nearest street that is
+    a truck road, and the ordinary hose rule colours the lot, RED with the rest.
+    (2) The city's record stands alone, or another record beside the street says
+    paved: the surface is not settled. A lot the hose reaches only from such a
+    street is YELLOW with the question named, never GREEN, and never RED on the
+    old record alone. (3) An impassable street under the drive or before the
+    front doors is an unbuilt street: YELLOW
+    (2026-12-25-street-not-on-the-paving-record-coordinator-call), unless a
+    reader saw it built. (4) A drive onto gravel stays GREEN with a note until
+    Steph says whether gravel will do there.
+  effect: >-
+    flats/geom/street_surface.py reads
+    flats/config/areas/or/multnomah/portland/street-surface.geojson against the
+    street map; flats/fit/fire_roads.py takes the settled streets off the truck
+    network (GRAVEL) and holds the rest (GRAVEL_UNSURE, FIRE-GRAVEL-STREET);
+    flats/ingest/street_paved.py asks the drive and the doors
+    (ACCESS-STREET-NOT-ON-RECORD, ACCESS-GRAVEL-STREET). Before it 1,113 widths
+    the same record keeps for gravel and impassable streets were read as
+    pavement, which cleared unimproved streets for the truck. FOLLOWUPS 540.
+  source: coordinator call 2026-12-25 (lane gravel-540, FOLLOWUPS 540)
+  encoded_in:
+    - flats/geom/street_surface.py
+    - flats/fit/fire_roads.py
+    - flats/ingest/street_paved.py
+    - flats/ingest/quadfit.py
+    - flats/config/areas/or/multnomah/portland/street-surface.geojson
+    - flats/config/streets_seen_unpaved.csv
 - id: 2026-12-24-building-clear-of-pipes-and-power-lines
   kind: ruling
   date: 2026-12-24

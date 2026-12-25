@@ -75,6 +75,52 @@ tiers:
       - {county: clackamas, tlid: "22E16CB00400", why: "owner of record (City of Gladstone) and OpenStreetMap (way 1078962168: a water tower)"}
       - {county: clackamas, tlid: "22E27BB08900", why: "owner of record (City of Oregon City) and OpenStreetMap (way 352028071: a water tower)"}
       - {county: washington, tlid: "3S101CD00700", why: "owner of record (City of Wilsonville) and OpenStreetMap (way 35837610: water tanks)"}
+  private_school:
+    # A school's land is RED (Steph 2026-10-06), and a church's school is a
+    # school (rulings.yaml 2026-10-06-church-school-is-school). The map outlines
+    # name only the church or community centre these stand on, and no roll marks
+    # a private school, so each lot is read by name (FOLLOWUPS 536): the
+    # school's own page gives this lot's address, it teaches some grade from 1
+    # to 12, and it or its own church owns the ground (the owner of record). A
+    # school that rents from someone else, or teaches kindergarten at most, is
+    # held YELLOW in reader_holds.yaml. All read 2026-12-25.
+    enabled: true
+    words: a school
+    lots:
+      - {county: washington, tlid: "1S115CC03000", why: "Pilgrim Lutheran Christian School (https://school.pilgrimbeaverton.com/), on its church's lot"}
+      - {county: washington, tlid: "1S129DD01000", why: "Southwest Christian School (https://www.swchristianschool.org/), on its church's 24 acre lot with its buildings and field"}
+      - {county: washington, tlid: "2S125AB07000", why: "Horizon Christian School's Sagert campus, kindergarten to 8th grade (https://www.horizonchristian.school/about/)"}
+      - {county: clackamas, tlid: "22E03DA00100", why: "Spring Mountain Christian Academy's elementary campus, kindergarten to 5th grade (https://smcak12.com/contact), on its church's lot"}
+      - {county: multnomah, tlid: "1N2E35AB  -09400", why: "St Therese School (https://www.privateschoolreview.com/st-therese-school-profile/97230), on its parish's lot"}
+      - {county: multnomah, tlid: "1S1E17DD  -07700", why: "Portland Jewish Academy (https://www.pjaproud.org/about-us/why-pja), in the community centre that shares its campus"}
+      - {county: multnomah, tlid: "1S2E04DC  -03100", why: "Grace Lutheran School, to 8th grade (https://www.gracepdx.com/), on its church's lot"}
+      - {county: multnomah, tlid: "1S2E07BC  -05901", why: "St Ignatius School (https://www.sispdx.org/), on its parish's lot"}
+      - {county: multnomah, tlid: "1S2E16AB  -06500", why: "Portland YouthBuilders, which owns the lot: a school to the high school diploma for ages 17 to 24 (https://pybpdx.org/contact/)"}
+  shopping_centre:
+    # Malls and shopping centres are RED (Steph 2026-10-06; the mall category
+    # of institutional.yaml). That category asks OpenStreetMap for shop=mall
+    # alone, and most of the county's shopping centres are drawn there as
+    # landuse=retail with a name (FOLLOWUPS 540: a GREEN stood on the car park of
+    # Garden Home Marketplace). landuse=retail also covers single stores, so it
+    # is not read as a rule: these are the GREENs of run 158 at least half on
+    # ground OpenStreetMap names as one centre, of 2 acres or more, with several
+    # shops on it. Read 2026-12-25.
+    enabled: true
+    words: a mall or shopping center
+    lots:
+      - {county: washington, tlid: "1S124DB01000", why: "OpenStreetMap (way 758756830: Garden Home Marketplace, 5.6 acres of shops)"}
+      - {county: washington, tlid: "1S124DB01400", why: "OpenStreetMap (way 758756830: Garden Home Marketplace, 5.6 acres of shops)"}
+      - {county: washington, tlid: "1S124DB01600", why: "OpenStreetMap (way 758756830: Garden Home Marketplace, 5.6 acres of shops)"}
+      - {county: multnomah, tlid: "1N2E26CC  -03403", why: "OpenStreetMap (way 482071365: San Rafael Center, 14.1 acres of shops)"}
+      - {county: multnomah, tlid: "1N2E26CC  -04300", why: "OpenStreetMap (way 482071365: San Rafael Center, 14.1 acres of shops)"}
+      - {county: multnomah, tlid: "1N2E35BC  -03800", why: "OpenStreetMap (way 500320869: Menlo Park Plaza, 9.7 acres of shops)"}
+      - {county: multnomah, tlid: "1N2E35BC  -06103", why: "OpenStreetMap (way 500320869: Menlo Park Plaza, 9.7 acres of shops)"}
+      - {county: multnomah, tlid: "1S1E17CC  -10700", why: "OpenStreetMap (way 289415599: Vermont Hills Shopping Center, 2.3 acres of shops)"}
+      - {county: multnomah, tlid: "1S2E09CB  -08900", why: "OpenStreetMap (way 93292071: Eastport Plaza, 44.4 acres of shops)"}
+      - {county: multnomah, tlid: "1S2E12AA  -00200", why: "OpenStreetMap (way 475413696: Big Dollar Shopping Center, 2.8 acres of shops)"}
+      - {county: multnomah, tlid: "1S2E18CB  -13900", why: "OpenStreetMap (way 459788607: Woodstock Shopping Center, 8.2 acres of shops)"}
+      - {county: multnomah, tlid: "1S3E07CD  -02100", why: "OpenStreetMap (way 558341720: Meadowland Center, 14.6 acres of shops)"}
+      - {county: multnomah, tlid: "2N1E34C   -00606", why: "OpenStreetMap (way 388358951: Harbor Shops, 6.4 acres of shops)"}
   public_use:
     # A public body's building or ground still in use is RED (Steph
     # 2026-12-24, FOLLOWUPS 506; rulings.yaml

@@ -69,6 +69,10 @@ long_dead_end: yellow
 # 2026-12-24-recorded-paving-under-20-narrow). Which records count, and the two
 # that say less than the road is: flats/fit/narrow_paving.py.
 #
+# Portland keeps a width for its gravel and impassable streets too. Those are no
+# pavement at any width: flats/geom/street_surface.py takes them off the truck's
+# roads, or holds them (FIRE-GRAVEL-STREET, FOLLOWUPS 540).
+#
 # The width is derived, never stored: clear_ft + 2 x (curb_ft + edge_ft) =
 # 20 + 2 x (0.5 + 0.5) = 22 ft. The 20 ft clear is the fire code's; the curb
 # and the strip behind it are the narrowest any street section we hold

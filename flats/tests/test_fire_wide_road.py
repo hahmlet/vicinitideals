@@ -289,7 +289,11 @@ def test_the_screen_passes_a_lot_reached_from_a_wide_road() -> None:
     result = run(facts(fire_route_ft=None, fire_route_tried=False, fire_route_wide_ft=120.0))
     assert check(result, "fire_access_ft") is None and "FIRE-WIDE-ROAD" not in _flags(result)
     # The dead end's and the narrow street's questions come first.
-    for held, code in (("fire_route_freed_ft", "FIRE-DEAD-END"), ("fire_route_row_ft", "FIRE-NARROW-STREET")):
+    for held, code in (
+        ("fire_route_freed_ft", "FIRE-DEAD-END"),
+        ("fire_route_gravel_ft", "FIRE-GRAVEL-STREET"),
+        ("fire_route_row_ft", "FIRE-NARROW-STREET"),
+    ):
         result = run(facts(fire_route_ft=208.0, fire_route_tried=True, fire_route_wide_ft=110.0, **{held: 120.0}))
         codes = set(_flags(result))
         assert code in codes and "FIRE-WIDE-ROAD" not in codes
