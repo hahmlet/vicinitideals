@@ -108,6 +108,19 @@ def _lowered(
     return first if best is None else best
 
 
+def stood_as(
+    s: Any, lot: Any, designs: Sequence[Any], run: Callable[[Any, Sequence[Any]], Sequence[Any]],
+) -> Sequence[Any]:
+    """``run(lot, designs)`` with the floor as low as ``s``'s plan has it: the
+    lot's other form, asked about for the record of a plan already kept."""
+    depth = ((s.foundation or {}).get(fc.LOWER) or {}).get("lower_in")
+    if not depth:
+        return run(lot, designs)
+    with lowered.to(depth):
+        fc.forget()
+        return run(_afresh(lot, Searches()), designs)
+
+
 def _noted(s: Any, first: Any, tried: Sequence[float], searches: Searches) -> Any:
     facts = dict(s.foundation)
     facts[fc.LOWER] = {**facts[fc.LOWER], "tried": list(tried),
@@ -117,4 +130,4 @@ def _noted(s: Any, first: Any, tried: Sequence[float], searches: Searches) -> An
     return dataclasses.replace(s, foundation=facts)
 
 
-__all__ = ["screened"]
+__all__ = ["screened", "stood_as"]

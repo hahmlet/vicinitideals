@@ -22309,8 +22309,9 @@ def _work_chunk(rows: list[dict[str, Any]]) -> list[dict[str, Any]]:
             # (FOLLOWUPS 532): asked last, of the plan the row shows.
             return street_paved.checked(_missed_held(s, missed), _WORKER.get("street_edges"))
 
-        def alone(design: Design) -> Screened:
-            (one,) = strips(lot, [design])
+        def alone(s: Screened, design: Design) -> Screened:
+            # On the floor its own plan stands on (FOLLOWUPS 528).
+            (one,) = lower_floor.stood_as(s, lot, [design], strips)
             return last(one)
 
         answers = []
@@ -22331,7 +22332,7 @@ def _work_chunk(rows: list[dict[str, Any]]) -> list[dict[str, Any]]:
             answers.append((s, row_for(s)))
         # A GREEN lot's townhouses, said to work part way, screened to the end
         # for the record alone, once every row of the lot is written (FOLLOWUPS 369).
-        out.extend(other_form_finished(s, written, again=alone) for s, written in answers)
+        out.extend(other_form_finished(s, written, again=functools.partial(alone, s)) for s, written in answers)
     return out
 
 

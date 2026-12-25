@@ -336,6 +336,22 @@ def test_each_depth_starts_with_nothing_held_and_is_handed_what_is_read_alike(gr
     assert len({id(work) for work, _done in depths}) == 1 and depths[0][0] is not base[0]
 
 
+def test_the_other_form_is_asked_on_the_floor_the_plan_stands_on(green) -> None:  # noqa: F811
+    """A lot opened 12 in lower has its townhouses screened to the end for the
+    record (FOLLOWUPS 369) 12 in lower too, with nothing held from today's
+    floor; any other lot's as it stood."""
+    lot_, seen = dataclasses.replace(green.lot, searches=Searches()), []
+
+    def run(here, designs):
+        seen.append((lowered.ACTIVE.get(), here.searches is lot_.searches))
+        return [green]
+
+    lower = dataclasses.replace(green, foundation={fc.LOWER: {"lower_in": 12.0}})
+    assert lower_floor.stood_as(lower, lot_, [green.design], run) == [green]
+    assert lower_floor.stood_as(green, lot_, [green.design], run) == [green]
+    assert seen == [(12.0, False), (0.0, True)] and lowered.ACTIVE.get() == 0
+
+
 def test_the_bare_ground_reads_the_lowered_floor() -> None:
     from flats.fit.slope import FINE
     from flats.ingest.steps_elsewhere import Ground
