@@ -14,6 +14,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import re
 import subprocess
 import sys
 import time
@@ -49,6 +50,13 @@ def send_commit(repo: str, ref: str) -> str:
     return sha
 
 
+def job_id(text: str) -> str:
+    """A job's number, and nothing else: it goes into a command on the other machine."""
+    if not re.fullmatch(r"[0-9]+(-[0-9]+)*", text):
+        raise argparse.ArgumentTypeError(f"not a job number: {text!r}")
+    return text
+
+
 def line(j: dict) -> str:
     last = j["attempts"][-1] if j["attempts"] else {}
     if last:
@@ -77,9 +85,9 @@ def main() -> int:
     a.add_argument("command", nargs="+")
     sub.add_parser("list")
     for op in ("show", "log", "cancel"):
-        sub.add_parser(op).add_argument("id")
+        sub.add_parser(op).add_argument("id", type=job_id)
     g = sub.add_parser("get")
-    g.add_argument("id")
+    g.add_argument("id", type=job_id)
     g.add_argument("folder")
     o = ap.parse_args()
     if o.op == "add":
@@ -94,12 +102,13 @@ def main() -> int:
             print(line(j))
     elif o.op == "log":
         j = json.loads(q(f"show {o.id}"))
-        at = f"{ROOT}/jobs/{j['id']}/attempt-{len(j['attempts'])}/log.txt"
-        sys.stdout.write(ssh(f"tail -n 60 {at} 2>/dev/null || echo 'not back from {line(j)}'").decode())
+        at = f"{ROOT}/jobs/{job_id(j['id'])}/attempt-{len(j['attempts'])}/log.txt"
+        text = ssh(f"test -f {at} && tail -n 60 {at} || true").decode("utf-8", "replace")
+        sys.stdout.write(text or f"nothing back yet from {line(j)}\n")
     elif o.op == "get":
         j = json.loads(q(f"show {o.id}"))
         Path(o.folder).mkdir(parents=True, exist_ok=True)
-        subprocess.run(["scp", "-q", "-r", f"{HOST}:{ROOT}/jobs/{j['id']}", o.folder], check=True)
+        subprocess.run(["scp", "-q", "-r", f"{HOST}:{ROOT}/jobs/{job_id(j['id'])}", o.folder], check=True)
         print(line(j))
     else:
         print(q(f"{o.op} {o.id}"))

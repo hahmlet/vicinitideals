@@ -27,7 +27,7 @@ def q(tmp_path, monkeypatch):
 
 
 def job(**kw) -> dict:
-    base = {"commit": "c", "command": "x", "cores": 4, "mem_gb": 4, "priority": "normal"}
+    base = {"commit": "c" * 40, "command": "x", "cores": 4, "mem_gb": 4, "priority": "normal"}
     return {**base, "machines": [], **kw}
 
 
@@ -70,6 +70,19 @@ def test_a_lost_machine_gives_its_job_up_and_is_told_to_stop(q):
     assert q.beat(i, 1, 60.0) == "go"
     assert q.claim("n", 8, 10, 60.0 + q.LOST_S + 1)["id"] == i
     assert q.beat(i, 1, 700.0) == "stop"
+
+
+@pytest.mark.parametrize("bad", ["", "../x", "1;id", "1225-1\n", "a'b", "1 2"])
+def test_a_job_number_or_commit_that_could_be_a_path_or_a_command_is_refused(q, bad):
+    with pytest.raises(SystemExit):
+        q.path(bad)
+    with pytest.raises(SystemExit):
+        q.add(job(commit=bad), 0.0)
+
+
+def test_a_job_name_is_only_ever_text(q):
+    i = q.add(job(name="Steph's $(id); rm"), 0.0)
+    assert q.load(i)["name"] == "Steph's $(id); rm"
 
 
 RAYLET = (0, 140, "/root/x/raylet/raylet --raylet_socket_name")

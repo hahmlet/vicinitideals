@@ -16,6 +16,7 @@ from __future__ import annotations
 import fcntl
 import json
 import os
+import re
 import sys
 import time
 from contextlib import contextmanager
@@ -37,7 +38,7 @@ def locked():
 
 
 def path(job_id: str) -> Path:
-    if not job_id.replace("-", "").isalnum():
+    if not re.fullmatch(r"[0-9]+(-[0-9]+)*", job_id):
         raise SystemExit(f"not a job id: {job_id}")
     return ROOT / "jobs" / job_id / "job.json"
 
@@ -70,6 +71,8 @@ def add(job: dict, now: float) -> str:
         raise SystemExit(f"priority is one of {list(RANK)}")
     if not (job["cores"] > 0 and job["mem_gb"] > 0 and job["command"] and job["commit"]):
         raise SystemExit("a job needs commit, command, cores and mem_gb")
+    if not re.fullmatch(r"[0-9a-f]{40}", job["commit"]):  # it names files here and in copies
+        raise SystemExit("commit is the full 40-letter number")
     stamp = time.strftime("%m%d-%H%M%S", time.gmtime(now))
     n = 0
     while path(f"{stamp}-{n}").exists():
