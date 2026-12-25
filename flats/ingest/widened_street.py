@@ -16,13 +16,21 @@ the hose never starts past the old lot line. A line gains nothing where
 
 * its street's half width is not measured. The strip is then the whole distance
   the code states, not a shortfall anyone measured;
-* the truck cannot stand on the street today: a dead end or a street too narrow
-  for it (:class:`flats.fit.fire_roads.Walks`), or no road within reach. Those
-  holds are the fire marshal's and a wider front of one lot does not lift them;
+* the truck cannot stand on the street today: a dead end
+  (:class:`flats.fit.fire_roads.Walks`), or no road within reach. That hold is
+  the fire marshal's and a wider front of one lot does not lift it;
 * the road is private; or
 * the code keeps one distance off every street whatever its class (West Linn
   CDC 38.030 C). That is a yard measured from the middle of the road, not a
   street to be widened (:func:`widens`).
+
+A street too narrow for the truck, by its record or its public strip, is YELLOW
+and never RED for that alone (rulings.yaml
+``2026-12-24-recorded-paving-under-20-narrow``). So where the hose does not
+reach from the streets a truck drives today, the strip is asked for again with
+the narrow ones driven (:func:`with_narrow`, FOLLOWUPS 535): 1N135BC01507 and
+1S224AA01101, 160 ft of hose up a street recorded under 20 ft and 5 to 12 ft of
+strip, went RED at 700 ft from the next street. The lot then says both things.
 
 **Never GREEN.** The street is not widened yet, so a lot that passes only this
 way is held YELLOW with FIRE-WIDENED-STREET
@@ -118,6 +126,14 @@ def offset(
     return read
 
 
+def with_narrow(net: Any) -> Any:
+    """``net``'s (:class:`flats.fit.fire_roads.Roads`) streets as the truck
+    walks them with the narrow ones driven, standing on those and on the ones
+    it stands on today: the long dead ends that reading drives too move by no
+    strip."""
+    return dataclasses.replace(net.row, stand=net.walks.stand | (net.row.stand & ~net.freed.stand))
+
+
 def _misses(screening: Any) -> bool:
     return any(c.check == CHECK and c.verdict is Verdict.fails for c in screening.checks)
 
@@ -139,9 +155,11 @@ def asked(lot: Any) -> Any:
 
 
 def _could_reach(s: Any, moved: Sequence[tuple[Line, float]]) -> bool:
-    """Whether the deepest strip is as much as ``s``'s hose is too long by: the
-    hose is never shortened by more than the strip it starts behind."""
-    route = s.facts.fire_route_ft if s.facts is not None else None
+    """Whether the deepest strip is as much as ``s``'s hose is too long by, on
+    today's street or with the narrow ones driven: the hose is never shortened
+    by more than the strip it starts behind."""
+    got = () if s.facts is None else (s.facts.fire_route_ft, s.facts.fire_route_row_ft)
+    route = min((ft for ft in got if ft is not None), default=None)
     reach = fire_reach_ft(s.rules)
     return bool(moved) and route is not None and reach is not None and route - max(ft for _, ft in moved) <= reach
 
@@ -171,4 +189,4 @@ def checked(
     return out
 
 
-__all__ = ["CHECK", "asked", "checked", "offset", "route_ft", "strips", "widens"]
+__all__ = ["CHECK", "asked", "checked", "offset", "route_ft", "strips", "widens", "with_narrow"]

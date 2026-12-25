@@ -18662,7 +18662,7 @@ def fire_checked(
     # dead ends driven -- a reading only the fire marshal can grant (Steph
     # 2026-11-10: "Yellow.").
     freed_offset = None
-    row_offset = None
+    row_offset = row_plain = net = None
     # Which of the truck roads are state highways (`_wide_road_read`).
     state = getattr(roads, "state_roads", None)
     # Round a street's end that is a full turning circle the hose starts from
@@ -18678,9 +18678,8 @@ def fire_checked(
         # The same with the streets too narrow for the road and its curbs
         # driven as well (rulings.yaml 2026-11-10-narrow-street-fire-yellow).
         if net.row is not None and net.row is not net.freed:
-            row_offset = circle.round(
-                fire.point_offset(net.tree, net.geoms, roads.edges, net.row), net.tree, net.geoms, net.row
-            )
+            row_plain = fire.point_offset(net.tree, net.geoms, roads.edges, net.row)
+            row_offset = circle.round(row_plain, net.tree, net.geoms, net.row)
         roads = (net.tree, net.geoms, roads.edges, net.walks)
     offset = fire.point_offset(*roads) if roads is not None else None
     # The hose measured from the curb itself (FOLLOWUPS 29): only to flag a
@@ -18780,8 +18779,12 @@ def fire_checked(
             # FIRE-NARROW-STREET (rulings.yaml
             # 2026-11-10-narrow-street-fire-yellow), never GREEN.
             wide = measure(out.drawing, row_offset) if row_offset is not None else None
-            if wide is None or wide > limit:
+            if wide is None:
                 return out
+            if wide > limit:
+                # Too long that way too, by perhaps no more than the strip
+                # the street will take (:mod:`flats.ingest.widened_street`).
+                return dataclasses.replace(out, facts=dataclasses.replace(out.facts, fire_route_row_ft=wide))
             facts = dataclasses.replace(out.facts, fire_route_row_ft=wide)
             result = screen(out.rules, facts, out.design, out.fit, policy=policy, relief=relief, config=out.config)
             shadow = _if_signed(
@@ -18987,6 +18990,11 @@ def fire_checked(
         # held YELLOW with FIRE-WIDENED-STREET, never GREEN.
         start = widened_street.offset(offset, plain, moved, roads[0], roads[1], roads[3] if len(roads) > 3 else None)
         ft = widened_street.route_ft(out, limit, measure, start)
+        if ft is None and row_offset is not None:
+            # And with the streets too narrow for it driven (FOLLOWUPS 535).
+            stands = widened_street.with_narrow(net)
+            start = widened_street.offset(row_offset, row_plain, moved, net.tree, net.geoms, stands)
+            ft = widened_street.route_ft(out, limit, measure, start)
         if ft is not None:
             facts = dataclasses.replace(out.facts, fire_route_widened_ft=ft)
             out = _rescreened(out, facts, policy=policy, relief=relief)

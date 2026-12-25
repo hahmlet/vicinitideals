@@ -2274,10 +2274,11 @@ class LotFacts:
     #: never cleared on it.
     fire_route_freed_ft: float | None = None
     #: The same route with the streets too narrow for the road and its
-    #: curbs, or recorded as paved under the road's width, driven as well (:attr:`flats.fit.fire_roads.Piece.row`). Set
-    #: only where the route misses on both readings above and this reaches:
-    #: the lot is held YELLOW with FIRE-NARROW-STREET (Steph 2026-11-10:
-    #: "Very narrow, yes."), never cleared on it.
+    #: curbs, or recorded as paved under the road's width, driven as well
+    #: (:attr:`flats.fit.fire_roads.Piece.row`). Set only where the route
+    #: misses on both readings above. Where this reaches, the lot is held
+    #: YELLOW with FIRE-NARROW-STREET (Steph 2026-11-10: "Very narrow,
+    #: yes."), never cleared on it.
     fire_route_row_ft: float | None = None
     #: The same route with the engine stood on the wide main road a public
     #: street line faces across a right-of-way wider than
@@ -3896,6 +3897,9 @@ def _checks(
             # gives up (FOLLOWUPS 380). It is not widened yet: YELLOW.
             unchecked.append("fire_access_ft")
             unmeasured.add(FIRE_WIDENED_STREET)
+            if wide is not None and lot.fire_route_ft != wide:
+                # ... and is too narrow for the truck besides (FOLLOWUPS 535).
+                unmeasured.add(FIRE_NARROW_STREET)
         elif lot.fire_route_ft is not None:
             check("fire_access_ft", lot.fire_route_ft, reach, is_maximum=True)
         else:
