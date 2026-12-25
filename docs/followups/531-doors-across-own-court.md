@@ -2,7 +2,7 @@
 
 [Claude] [scan: YES -- toward YELLOW]
 
-**Status:** BUILDING 2026-12-25, branch flats/doors-across-court-531, cut from flats/rel32 (8cff4443).
+**Status:** BUILT 12-25, merged in flats/rel32; 1,320 lots being rescanned, then ships with rel32.
 
 Found reading rel32: 1S113DB01400 and 1S135AD00100 (Washington County R-5) are GREEN though the only door wall with a
 street ahead looks at it 58 to 70 ft off, across the lot's own parking court. Ruling (coordinator call)
