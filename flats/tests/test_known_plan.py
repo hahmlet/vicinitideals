@@ -74,7 +74,7 @@ def test_a_lot_as_good_as_it_was_is_not_asked(green) -> None:  # noqa: F811
         assert out is s and not asked
 
 
-def test_a_worse_lot_is_screened_on_its_old_spot_then_a_few_feet_about_it(green) -> None:  # noqa: F811
+def test_a_worse_lot_is_screened_on_its_old_spot_then_further_and_further_about_it(green) -> None:  # noqa: F811
     """1N135BC01100: the spot itself lost, 3.6 ft over GREEN."""
     red, held = _red(green), _held(green, fc.NEAR_FLAG)
     plans = {green.design.key: _plan(green, "green")}
@@ -87,8 +87,10 @@ def test_a_worse_lot_is_screened_on_its_old_spot_then_a_few_feet_about_it(green)
     # The first that is as good as it was ends it; one better than nothing is kept.
     run, asked = _run(red, green)
     assert _screened(green, run, plans).signed is green.signed and len(asked) == 1
-    run, asked = _run(red, held, red)
-    assert _screened(green, run, plans).signed is held.signed and len(asked) == 2
+    run, asked = _run(red, held, *[red] * 3)
+    assert _screened(green, run, plans).signed is held.signed
+    # Nothing nearer passing, it is looked for further off: 2S123DC00600 12 ft, 1S129DB00600 40 (FOLLOWUPS 535).
+    assert [round(w - _wide(green), 3) for w in asked] == [0.0, 8.0, 24.0, 80.0]
 
 
 def test_the_looks_at_a_past_plan_have_their_own_share_of_work(green) -> None:  # noqa: F811
@@ -105,18 +107,18 @@ def test_the_looks_at_a_past_plan_have_their_own_share_of_work(green) -> None:  
 
     plans = {red.design.key: _plan(green, "green")}
     known_plan.screened(lot, [red.design], run, plans, fronts=lambda lot, one: (), fronting=lambda f: contextlib.nullcontext())
-    (first, on, near) = seen
+    (first, on, *_, near) = seen
     assert first[0] and not on[0] and not near[0]
     # One share between them, and between the lot's two readings.
-    assert on[1] is near[1] is on[2] is near[2] and on[1] is not first[1] and near[1].done == 10
+    assert on[1] is near[1] is on[2] is near[2] and on[1] is not first[1] and near[1].done == 5 * len(known_plan.NEAR_FT)
 
 
 def test_a_plan_no_better_today_changes_nothing(green) -> None:  # noqa: F811
     """The past says where to look, never what the lot reads."""
     held = _held(green, fc.NEAR_FLAG)
-    run, asked = _run(held, held, _red(green))
+    run, asked = _run(held, held, *[_red(green)] * 3)
     out = _screened(green, run, {green.design.key: _plan(green, "green")})
-    assert out is held and len(asked) == 2
+    assert out is held and len(asked) == len(known_plan.NEAR_FT)
 
 
 def test_the_front_it_faced_is_named_again_where_the_owner_may(green) -> None:  # noqa: F811
@@ -222,7 +224,7 @@ def test_the_newest_verdict_on_a_drawing_decides(tmp_path) -> None:
     that very drawing; 1N2E28DC  -01100, held in 29, was read again in 32 and
     called right (FOLLOWUPS 530)."""
     green = lambda x: ("green", x)  # noqa: E731
-    r1 = _release(tmp_path, "r1", stays=green(0), back=green(0), near=green(5), apart=green(40), other=green(0),
+    r1 = _release(tmp_path, "r1", stays=green(0), back=green(0), near=green(5), apart=green(80), other=green(0),
                   lifted=green(0), unread=green(0), fell=green(0), gone=green(0))
     r2 = _release(tmp_path, "r2", stays=green(0), back=green(0), near=green(0), apart=green(0), other=green(0),
                   lifted=green(0), unread=green(9), fell=green(0))

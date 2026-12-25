@@ -75,10 +75,11 @@ CURRENT = Path(__file__).resolve().parents[2] / "data" / "flats" / "known_plans"
 KEY = "known_plan"
 #: How far each way of the spot the building may stand, tried in turn: on it,
 #: then a few feet about it (1N135BC01100, 12E29CC04300, 1N2E22BC  -11100: the
-#: spot itself lost its ground or its steps' room, and 3 to 4 ft over passes).
-#: Of some 40 lots tried at 12 and 40 ft as well, none passed there that did
-#: not at 4.
-NEAR_FT = (0.0, 4.0)
+#: spot itself lost its ground or its steps' room, and 3 to 4 ft over passes),
+#: then further, where corrected ground took the room those steps had
+#: (2S123DC00600 stands again within 12 ft, 1S129DB00600 within 40; FOLLOWUPS
+#: 535). Each look is the whole screen, so a wider one finds or it does not.
+NEAR_FT = (0.0, 4.0, 12.0, 40.0)
 #: How far apart two drawings of a building may be and a refusal of the one be
 #: the other's too: a plan is looked for :data:`NEAR_FT` each way of its spot,
 #: so one offered there could be drawn on the refused one again.
