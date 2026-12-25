@@ -2,7 +2,7 @@
 
 [Claude] [scan: YES -- toward YELLOW]
 
-**Status:** BUILDING 2026-12-25, branch flats/past-plan-checks-530, cut from flats/rel32 (8cff4443).
+**Status:** BUILT 12-25, merged in flats/rel32; 1,320 lots being rescanned, then ships with rel32.
 
 The rel32 scan brought 1S135AD00100 and 1N2E21AD  -13100 back to GREEN on exactly the rel31 drawing readers had held.
 The first should be YELLOW by rule (521: side door not judged against CDC 430-84); the second stands end-on to its only
