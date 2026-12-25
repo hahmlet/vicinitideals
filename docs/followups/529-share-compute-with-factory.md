@@ -17,6 +17,14 @@ critical work gets done; not one shared queue. Steph also expects Factory to spe
   12-60 sizes, year-long runs with no checkpoint. Python 3.13.11 + pyarrow, pyyaml. Never run on Linux; answers must
   match byte for byte. Two config files hold Steph's price data.
 
+- Correction (later 12-25): the PC load above was partly waste. Six stuck `python -` processes used about 6 of 16
+  threads (Factory's 5 s sample): three were Factory's, now stopped; three (PIDs 1494988, 1514448, 1999612) are
+  attributed to the FLATS coordinator's session, which was asked to check them. So "all Factory" was wrong. Measure
+  CPU-hours per job type before sizing any hardware or moving the PC to Linux.
+- Factory speed-2 (Factory's measurements; full test run still going, not merged): one home size 40 s -> 10 s for
+  today's size, 126 s -> 33 s for the slowest tested, byte-equal at 24 sizes. Factory tests 68+91 min -> 32 min cold,
+  13 min warm. Next: a cost-ordered queue and shared homes for the product suite.
+
 ## Rules proposed
 1. Homes: 137 and 138 are always FLATS's; the PC is always Factory's. Neither can be taken by the other.
 2. Helpers (laptop, predator, treehouse) are shared. During a release scan FLATS has first call on the laptops and
