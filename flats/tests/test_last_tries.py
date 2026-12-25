@@ -134,6 +134,7 @@ def test_a_green_found_later_wins_over_the_yellow_spare(green, monkeypatch) -> N
     yellow = _held(green, fc.NEAR_FLAG)
     red = dataclasses.replace(_red(green), spare=yellow)
     there = dataclasses.replace(green, drawing=THERE)
+    monkeypatch.setattr(q.ground_close, "noted", lambda s, *_: s)  # there is no ground here to read
     for alt, want in ((there, there), (_red(green, "fire_access_ft"), yellow)):
         _turned_to(monkeypatch, alt)
         monkeypatch.setattr(

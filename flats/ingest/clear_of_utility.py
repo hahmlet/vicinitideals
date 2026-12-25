@@ -26,7 +26,6 @@ import dataclasses
 from collections.abc import Callable, Sequence
 from typing import Any
 
-from flats.fit.searches import Searches
 from flats.ingest import held_plan
 from flats.score import flags as flag_plan
 
@@ -50,7 +49,7 @@ def closed(lot: Any, way: str) -> Any:
     """``lot``, in each of its readings, with that ground closed ``way`` and
     nothing held from the screen before."""
     def off(one: Any) -> Any:
-        return dataclasses.replace(one, utility_closed=way, searches=Searches())
+        return dataclasses.replace(one, utility_closed=way, searches=one.searches.afresh())
 
     return dataclasses.replace(off(lot), second=lot.second and off(lot.second))
 

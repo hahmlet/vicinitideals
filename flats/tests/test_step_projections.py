@@ -868,15 +868,21 @@ def test_a_street_entrance_stair_never_costs_a_lot_its_colour(monkeypatch) -> No
     monkeypatch.setattr(quadfit.passing_plan, "passing_spot", spot)
     monkeypatch.setattr(quadfit, "_foundation_one", one)
     kw = dict(rules=None, policy=None, relief=None, terrain=object())
-    got = quadfit.foundation_checked(None, [None], [None], **kw)
+    lot = SimpleNamespace(searches=SimpleNamespace(spent=False))
+    got = quadfit.foundation_checked(lot, [None], [None], **kw)
     assert [g.tag for g in got] == ["without"] and spots == [False]
 
     def unused(lot, design, s, **kw):
         return answer(flag_plan.Colour.yellow, "on" if quadfit._STREET_ENTRANCE_ON.get() else "off")
 
     monkeypatch.setattr(quadfit, "_foundation_one", unused)
-    got = quadfit.foundation_checked(None, [None], [None], **kw)
+    got = quadfit.foundation_checked(lot, [None], [None], **kw)
     assert [g.tag for g in got] == ["on"] and spots == [False, True]  # not used: one search only
+
+    # A lot that has had its share of looking keeps the answer it has (FOLLOWUPS 526).
+    lot.searches.spent = True
+    got = quadfit.foundation_checked(lot, [None], [None], **kw)
+    assert [g.tag for g in got] == ["on"] and spots == [False, True]
 
 
 # --- the half foot, the street entrance and the judgement together (rel20) ----------------------
