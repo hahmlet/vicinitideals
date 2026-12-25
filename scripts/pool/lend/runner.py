@@ -95,6 +95,28 @@ def cgroup() -> Path:
     return base
 
 
+def as_checkout(tree: Path, note: Path, sha: str) -> None:
+    """Make the snapshot a checkout of its one commit, with no history. The commit's own number
+    comes out only if every file is exactly as committed, so this also proves the copy."""
+
+    def git(*args: str, data: bytes | None = None) -> str:
+        cmd = ["git", "-c", "core.autocrlf=false", *args]
+        r = subprocess.run(cmd, cwd=tree, input=data, capture_output=True, check=True)
+        return r.stdout.decode().strip()
+
+    git("init", "-q")
+    git("add", "-A", "-f")
+    text = note.read_bytes()
+    want = text.split(b"\n", 1)[0].decode().removeprefix("tree ")
+    if (got := git("write-tree")) != want:
+        raise OSError(f"the snapshot is not commit {sha}: tree {got}, not {want}")
+    git("hash-object", "-t", "commit", "-w", "--stdin", data=text)
+    (tree / ".git/shallow").write_text(sha + "\n")
+    git("update-ref", "--no-deref", "HEAD", sha)
+    if git("rev-parse", "HEAD") != sha or git("status", "--porcelain"):
+        raise OSError(f"the snapshot is not a clean commit {sha}")
+
+
 def environment(tree: Path) -> Path:
     """The packages the commit's uv.lock names, installed once per lock file."""
     lock = (tree / "uv.lock").read_bytes()
@@ -121,6 +143,7 @@ class Running:
         self.out.mkdir(parents=True, exist_ok=True)
         with tarfile.open(queue.fetch(job["commit"] + ".tar")) as t:
             t.extractall(self.work, filter="data")
+        as_checkout(self.work, queue.fetch(job["commit"] + ".commit"), job["commit"])
         env = environment(self.work)
         self.group.mkdir()
         (self.group / "cpu.max").write_text(f"{int(self.cores * 100000)} 100000")
