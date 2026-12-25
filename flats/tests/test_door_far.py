@@ -27,7 +27,7 @@ from shapely import affinity
 
 from flats.designs.model import Plat
 from flats.geom import door_far
-from flats.geom.edges import EdgeClass
+from flats.geom.edges import EdgeClass, bearing_deg
 from flats.ingest import far_doors
 from flats.ingest.quadfit import (
     _BAND_FT,
@@ -480,10 +480,11 @@ def test_a_townhouse_row_slid_past_the_streets_end_is_held() -> None:
         ring = [(x, y), (x + 80.0, y), (x + 80.0, y + 25.0), (x, y + 25.0), (x, y)]
         lot = SimpleNamespace(
             edges=SimpleNamespace(edges=(street,)), front_bearings=(90.0,),
-            facts=SimpleNamespace(entrance_side_fit=None),
+            facts=SimpleNamespace(entrance_side_fit=None), lot_geom=shapely.box(-50.0, 0.0, 200.0, 300.0),
         )
         plan = SimpleNamespace(
-            design=design, rules=rules, lot=lot, front_deg=None, drawing={"fits": True, "building": ring}
+            design=design, rules=rules, lot=lot, screened_on=None, front_deg=None,
+            drawing={"fits": True, "building": ring},
         )
         return drawn_door_turned(plan)
 
@@ -491,3 +492,90 @@ def test_a_townhouse_row_slid_past_the_streets_end_is_held() -> None:
     assert not turned(0.0, 20.0) and not turned(40.0, 20.0) and not turned(0.0, 150.0)
     assert turned(45.0, 20.0) and turned(70.0, 20.0)
     assert drawn_door_limit({**rules, "entrance_faces_street": "not_required"}, design) is None
+
+
+# --- the ground between (FOLLOWUPS 531) -------------------------------------------
+
+#: An 80 ft wall along y = 100 with the building north of it, and the street
+#: along y = 0.
+ROW = [(0.0, 100.0), (80.0, 100.0), (80.0, 125.0), (0.0, 125.0), (0.0, 100.0)]
+SOUTH_ST = (-50.0, 0.0, 200.0, 0.0)
+
+
+def _rect(x1, y1, x2, y2):
+    return [(x1, y1), (x2, y1), (x2, y2), (x1, y2), (x1, y1)]
+
+
+def _turned(court=None, *, row=True, lane=None, building=ROW, lines=(SOUTH_ST,), lot=None) -> bool:
+    """Whether the plan is held on its doors, as a row of townhouse lots or as
+    one building of four homes."""
+    rules = {"entrance_faces_street": "required", "entrance_angle_max_deg": 45}
+    if row:
+        rules["orientation_constraint"] = "axis_required"
+    design = SimpleNamespace(
+        door_face="width", plat=Plat.unit_lots if row else Plat.one_lot, footprint=SimpleNamespace(width_ft=80.0)
+    )
+    edges = tuple(
+        SimpleNamespace(
+            x1=x1, y1=y1, x2=x2, y2=y2, bearing_deg=bearing_deg(x1, y1, x2, y2), length_ft=math.dist((x1, y1), (x2, y2)),
+            door_street=True, public_road=True, alley=False, cls=EdgeClass.front,
+        )
+        for x1, y1, x2, y2 in lines
+    )
+    here = SimpleNamespace(
+        edges=SimpleNamespace(edges=edges), front_bearings=(90.0,), facts=SimpleNamespace(entrance_side_fit=None),
+        lot_geom=lot or shapely.box(-50.0, 0.0, 200.0, 300.0),
+    )
+    assert (door_limit(rules, design) is None) == row
+    return drawn_door_turned(SimpleNamespace(
+        design=design, rules=rules, lot=here, screened_on=None, front_deg=None,
+        drawing={"fits": True, "building": building, "court": court, "lane": lane},
+    ))
+
+
+def test_a_row_across_its_own_parking_court_does_not_face_the_street() -> None:
+    """1S135AD00100: a row of townhouse lots 58 ft off Pine St, its cars
+    between. 1S213BA01800 and the rest of the eight are the same."""
+    assert _turned(_rect(0, 40, 80, 100))
+    assert not _turned(None)
+    assert not _turned(_rect(0, 125, 80, 185))  # the court behind the row
+
+
+def test_homes_whose_only_street_is_across_the_court_do_not_face_it() -> None:
+    """1S113DB01400: the nearest street the doors may face is the one past the
+    cars, so "20 ft more than the nearest" let it by."""
+    for row in (True, False):
+        assert _turned(_rect(0, 40, 80, 100), row=row)
+    assert not _turned(None, row=False)
+
+
+def test_a_court_before_part_of_the_wall_leaves_the_rest_of_it() -> None:
+    assert not _turned(_rect(25, 40, 80, 100)) and _turned(_rect(15, 40, 80, 100))
+    assert not _turned(_rect(25, 40, 80, 100), row=False) and _turned(_rect(15, 40, 80, 100), row=False)
+
+
+def test_a_lane_across_the_front_within_reach_is_no_bar() -> None:
+    """1N131DC00100, 1S2E01CC  -08800, 21E02BB02200: the drive crosses before
+    the doors, as a front walk crosses any drive."""
+    near = [(x, y - 80.0) for x, y in ROW]
+    drive = _rect(-50, 5, 80, 15)
+    assert not _turned(building=near, lane=drive, row=False)
+    assert not _turned(building=near, lane=drive, lines=(SOUTH_ST, (-50.0, 0.0, -50.0, 300.0)))
+
+
+def test_a_far_row_faces_the_street_across_its_own_open_yard() -> None:
+    """1S3E09BB  -00900 (Division St) and 22E28CA00702: beside a street at
+    the building's end, the doors look at the other over 100 ft of yard."""
+    beside = (-10.0, 0.0, -10.0, 300.0)
+    assert not _turned(lines=(SOUTH_ST, beside))
+    assert _turned(lines=(SOUTH_ST, beside), lane=_rect(-10, 40, 90, 60))  # over the drive
+    # Somebody else's ground before them.
+    assert _turned(lines=(SOUTH_ST, beside), lot=shapely.box(-50, 0, 200, 300).difference(shapely.box(-50, 30, 200, 60)))
+
+
+def test_a_frontage_that_bows_in_from_its_line_is_no_gap_in_the_yard() -> None:
+    """22E28CA00702: 81 ft of a gentle curve read as one line, 1.3 ft out."""
+    beside = (-10.0, 0.0, -10.0, 300.0)
+    bowed = lambda ft: shapely.Polygon([(-50, 0), (40, ft), (200, 0), (200, 300), (-50, 300)])  # noqa: E731
+    assert not _turned(lines=(SOUTH_ST, beside), lot=bowed(1.8))
+    assert _turned(lines=(SOUTH_ST, beside), lot=bowed(6.0))
