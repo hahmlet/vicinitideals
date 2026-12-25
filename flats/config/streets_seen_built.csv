@@ -1,8 +1,8 @@
 x,y,street,why
 7656602,661203,the street west of 11E25AA01700,paved: seen on the Esri aerial beside 11E25AA01700 (read 2026-12-25)
 7656605,661293,the street west of 11E25AA01700,paved: seen on the Esri aerial beside 11E25AA01700 (read 2026-12-25)
-7656580,660530,the street west of 11E25AA05200,"paved, cars parked along it: seen on the Esri aerial beside 11E25AA05200 (read 2026-12-25)"
 7656677,660436,SE Roswell St,paved: seen on the Esri aerial beside 11E25AA05200 (read 2026-12-25)
+7656580,660530,the street west of 11E25AA05200,"paved, cars parked along it: seen on the Esri aerial beside 11E25AA05200 (read 2026-12-25)"
 7656698,660436,SE Roswell St,paved: seen on the Esri aerial beside 11E25AA05300 (read 2026-12-25)
 7656776,660434,SE Roswell St,paved: seen on the Esri aerial beside 11E25AA05300 (read 2026-12-25)
 7656794,660433,SE Roswell St,paved: seen on the Esri aerial beside 11E25AA05400 (read 2026-12-25)
@@ -50,6 +50,7 @@ x,y,street,why
 7684946,675428,SE Woodward St,"paved end at the lot's north, cars parked: seen on the Esri aerial beside 1S2E11AA  -02500 (read 2026-12-25)"
 7686331,672019,SE 148th Ave,paved: seen on the Esri aerial beside 1S2E12CC  -00100 (read 2026-12-25)
 7686370,672059,SE 148th Ave,paved: seen on the Esri aerial beside 1S2E12CC  -00100 (read 2026-12-25)
+7683850,667410,the street north of 1S2E14DD  -02800,"paved, past the drive's mouth and the west half of the lot: seen on the Esri aerial beside 1S2E14DD  -02800 (read 2026-12-25)"
 7684740,666336,SE 142nd Ave,paved: seen on the Esri aerial beside 1S2E14DD  -07400 (read 2026-12-25)
 7684741,666395,SE 142nd Ave,paved: seen on the Esri aerial beside 1S2E14DD  -07400 (read 2026-12-25)
 7658305,668214,SE Knight St,"gravel, cars parked along it: seen on the Esri aerial beside 1S2E18CB  -07500 (read 2026-12-25)"
