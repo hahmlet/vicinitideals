@@ -10,6 +10,7 @@ import pytest
 
 from flats.designs.model import StairRoom
 
+from flats.fit import searches
 from flats.fit.rectangle import Orientation, orientation_held
 from flats.ingest import foundation_cap as fc
 from flats.ingest import known_plan, quadfit
@@ -73,7 +74,7 @@ def test_a_lot_as_good_as_it_was_is_not_asked(green) -> None:  # noqa: F811
         assert out is s and not asked
 
 
-def test_a_worse_lot_is_screened_on_its_old_spot_then_a_few_feet_about_it(green) -> None:  # noqa: F811
+def test_a_worse_lot_is_screened_on_its_old_spot_then_further_and_further_about_it(green) -> None:  # noqa: F811
     """1N135BC01100: the spot itself lost, 3.6 ft over GREEN."""
     red, held = _red(green), _held(green, fc.NEAR_FLAG)
     plans = {green.design.key: _plan(green, "green")}
@@ -81,21 +82,43 @@ def test_a_worse_lot_is_screened_on_its_old_spot_then_a_few_feet_about_it(green)
     out = _screened(green, run, plans)
     assert out.signed is green.signed and out.drawing is green.drawing
     assert out.foundation[known_plan.KEY] == {
-        "release": "r1", "colour": "green", "near_ft": 4.0, "instead_of": red.signed.colour.value}
+        "release": "r1", "colour": "green", "near_ft": 4.0, "instead_of": red.signed.colour.value, "room": ROOM}
     assert [round(w - _wide(green), 3) for w in asked] == [0.0, 8.0]
     # The first that is as good as it was ends it; one better than nothing is kept.
     run, asked = _run(red, green)
     assert _screened(green, run, plans).signed is green.signed and len(asked) == 1
-    run, asked = _run(red, held, red)
-    assert _screened(green, run, plans).signed is held.signed and len(asked) == 2
+    run, asked = _run(red, held, *[red] * 3)
+    assert _screened(green, run, plans).signed is held.signed
+    # Nothing nearer passing, it is looked for further off: 2S123DC00600 12 ft, 1S129DB00600 40 (FOLLOWUPS 535).
+    assert [round(w - _wide(green), 3) for w in asked] == [0.0, 8.0, 24.0, 80.0]
+
+
+def test_the_looks_at_a_past_plan_have_their_own_share_of_work(green) -> None:  # noqa: F811
+    """1N3E36A   -01002: the first screen had used the lot's share up, and its
+    past plan was stood with no room to be looked for (FOLLOWUPS 535)."""
+    red, seen = _red(green), []
+    lot = dataclasses.replace(red.lot, searches=searches.Searches(), second=dataclasses.replace(red.lot))
+    lot.searches.work.done = searches.WORK_MAX
+
+    def run(here, designs):
+        seen.append((here.searches.spent, here.searches.work, here.second.searches.work))
+        here.searches.work.done += 5
+        return [red]
+
+    plans = {red.design.key: _plan(green, "green")}
+    known_plan.screened(lot, [red.design], run, plans, fronts=lambda lot, one: (), fronting=lambda f: contextlib.nullcontext())
+    (first, on, *_, near) = seen
+    assert first[0] and not on[0] and not near[0]
+    # One share between them, and between the lot's two readings.
+    assert on[1] is near[1] is on[2] is near[2] and on[1] is not first[1] and near[1].done == 5 * len(known_plan.NEAR_FT)
 
 
 def test_a_plan_no_better_today_changes_nothing(green) -> None:  # noqa: F811
     """The past says where to look, never what the lot reads."""
     held = _held(green, fc.NEAR_FLAG)
-    run, asked = _run(held, held, _red(green))
+    run, asked = _run(held, held, *[_red(green)] * 3)
     out = _screened(green, run, {green.design.key: _plan(green, "green")})
-    assert out is held and len(asked) == 2
+    assert out is held and len(asked) == len(known_plan.NEAR_FT)
 
 
 def test_the_front_it_faced_is_named_again_where_the_owner_may(green) -> None:  # noqa: F811
@@ -137,6 +160,112 @@ def test_the_file_keeps_each_lots_best_plan_and_the_newest_of_those(tmp_path) ->
     assert known_plan.of_row(rows[0]) == held["A  1"] and known_plan.of_row(rows[1]) == {}
 
 
+def test_a_plan_taken_from_a_past_release_keeps_the_room_it_was_asked_with(tmp_path) -> None:
+    """1S117CB02300: release 32 stood it on its old plan with 4.42 ft of flank,
+    said nothing of the flank, and offered without it the plan fails its steps
+    (FOLLOWUPS 530)."""
+    pd = pytest.importorskip("pandas")
+    kept = {"stair_room": {"kept": {"court_ft": 7.0, "flank_ft": 4.42, "fixes_tried": [[7, 0, 1]]}}}
+    past = {"stair_room": {"standoff_ft": 8.0}, known_plan.KEY: {"release": "r1"}}
+    names = []
+    for name, cap in (("r1", kept), ("r2", past), ("r3", {known_plan.KEY: {"release": "r2", "room": {"flank_ft": 3.0}}})):
+        _, path = _release(tmp_path, name, read=("green", 0), unread=("green", 0))
+        pd.read_parquet(path).assign(foundation_cap=json.dumps(cap)).to_parquet(path)
+        names.append((name, path))
+    good = _said(tmp_path, "r2", ("read", "YELLOW>GREEN", "right"))
+    out = tmp_path / "known.parquet"
+    known_plan.build(names[:2], out, [("r2", good)])
+    room = {"court_ft": 8.0, "flank_ft": 4.42, "fixes_tried": [[7, 0, 1]]}
+    assert {(p["pod"]["release"], json.dumps(p["pod"]["room"], sort_keys=True)) for p in known_plan.read(out).values()} == {
+        ("r2", json.dumps(room, sort_keys=True))}
+    known_plan.build(names, out)  # one that says its room is taken at its word
+    assert [p["pod"]["room"] for p in known_plan.read(out).values()] == [{"flank_ft": 3.0}] * 2
+
+
+HOLDS = """lots:
+  # why each is held
+  "A  1": {item: 522, why: "end-on to its only street"}
+  "E": {item: 521, why: "its side door is not judged"}
+"""
+
+
+def _release(tmp_path, name, **lots):
+    """A release's answers: each lot's colour, and where its building stands."""
+    pd = pytest.importorskip("pandas")
+    rows = [{"TLID": t, "design": "pod", "colour": c, "fit_orientation": "depth_facing", "front_deg": None,
+             "foundation_cap": None, "drawing": json.dumps(
+                 {"fits": True, "building": [[x, 0], [x + 80, 0], [x + 80, 25], [x, 25]]})}
+            for t, (c, x) in lots.items()]
+    path = tmp_path / f"{name}.parquet"
+    pd.DataFrame(rows).to_parquet(path)
+    return name, path
+
+
+def _said(tmp_path, name, *rows):
+    path = tmp_path / f"{name}.verdicts.csv"
+    path.write_text("tlid,jurisdiction,transition,verdict,why\n" + "".join(f"{t},x,{m},{v},\"a, b\"\n" for t, m, v in rows),
+                    encoding="utf-8")
+    return str(path)
+
+
+def test_what_a_file_says_of_the_plans_read(tmp_path) -> None:
+    holds, more = tmp_path / "holds.yaml", tmp_path / "new.tsv"
+    holds.write_text(HOLDS, encoding="utf-8")
+    more.write_text("1N2E  -1\t530\twhy\nB\t531\twhy\n", encoding="utf-8")
+    said = _said(tmp_path, "r", ("B", "YELLOW>GREEN", "wrong"), ("C", "GREEN>YELLOW", "wrong"),
+                 ("D", "YELLOW>GREEN", "right"), ("E", "RED>GREEN", "can't tell"), ("F", "GREEN>YELLOW", "right"))
+    assert known_plan.verdicts(str(holds)) == {"A  1": False, "E": False}
+    assert known_plan.verdicts(str(more)) == {"1N2E  -1": False, "B": False}
+    assert known_plan.verdicts(said) == {"B": False, "D": True}
+
+
+def test_the_newest_verdict_on_a_drawing_decides(tmp_path) -> None:
+    """1N2E21AD  -13100, refused in release 31, came back GREEN in the next on
+    that very drawing; 1N2E28DC  -01100, held in 29, was read again in 32 and
+    called right (FOLLOWUPS 530)."""
+    green = lambda x: ("green", x)  # noqa: E731
+    r1 = _release(tmp_path, "r1", stays=green(0), back=green(0), near=green(5), apart=green(80), other=green(0),
+                  lifted=green(0), unread=green(0), fell=green(0), gone=green(0))
+    r2 = _release(tmp_path, "r2", stays=green(0), back=green(0), near=green(0), apart=green(0), other=green(0),
+                  lifted=green(0), unread=green(9), fell=green(0))
+    r3 = _release(tmp_path, "r3", stays=green(0), back=green(0), near=("yellow", 90), other=green(3),
+                  lifted=green(0), fell=green(0))
+    bad = _said(tmp_path, "r2", *((t, "YELLOW>GREEN", "wrong") for t in ("stays", "back", "near", "apart", "other", "lifted", "gone")),
+                ("fell", "YELLOW>GREEN", "right"))
+    good = _said(tmp_path, "r3", ("back", "YELLOW>GREEN", "right"), ("other", "YELLOW>GREEN", "right"),
+                 ("lifted", "YELLOW>GREEN", "can't tell"), ("fell", "YELLOW>GREEN", "right"))
+    late = tmp_path / "late.tsv"
+    late.write_text("fell\t530\twhy\n", encoding="utf-8")
+    read = [("r3", good), ("r2", bad), ("r3", str(late))]  # the releases' order counts, not the files'
+    out = tmp_path / "known.parquet"
+    known_plan.build([r1, r2, r3], out, read)
+    got = {t: (p["pod"]["release"], p["pod"]["colour"]) for t, p in known_plan.read(out).items()}
+    assert got == {
+        "back": ("r3", "green"), "other": ("r3", "green"), "unread": ("r2", "green"),
+        "apart": ("r1", "green"),  # another drawing, that nobody refused
+        "near": ("r3", "yellow"),  # and one so near the refused that it could be drawn there again
+    }
+    # What a release's readers read counts though its plans are not offered.
+    known_plan.build([r1, r2], out, [("r2", bad)], shown=["r2"])
+    assert {t: p["pod"]["release"] for t, p in known_plan.read(out).items()} == {
+        "apart": "r1", "unread": "r1", "fell": "r1"}
+    with pytest.raises(ValueError, match="no release given"):
+        known_plan.build([r1], out, [("r2", bad)])
+
+
+def test_the_holds_are_read_as_they_were_when_they_stood(monkeypatch) -> None:
+    """They come off their file once a release settles them."""
+    asked: list[list[str]] = []
+
+    def git(args, **kw):
+        asked.append(args)
+        return type("Done", (), {"stdout": HOLDS.encode()})()
+
+    monkeypatch.setattr(known_plan.subprocess, "run", git)
+    assert known_plan.verdicts("c3f603191:flats/config/reader_holds.yaml") == {"A  1": False, "E": False}
+    assert asked[0][-2:] == ["show", "c3f603191:flats/config/reader_holds.yaml"]
+
+
 def test_the_committed_plans_are_ones_the_screen_can_look_for() -> None:
     pytest.importorskip("pandas")
     held = known_plan.read(known_plan.CURRENT)
@@ -158,4 +287,4 @@ def test_the_batch_asks_for_the_rows_own_plan(green, monkeypatch) -> None:  # no
     plans = json.dumps({green.design.key: _plan(green, "green")})
     assert quadfit._work_chunk([{}])[0]["colour"] == "red"
     row = quadfit._work_chunk([{known_plan.KEY: plans}])[0]
-    assert row["colour"] == "green" and known_plan.KEY in json.loads(row["foundation_cap"])
+    assert row["colour"] == "green" and json.loads(row["foundation_cap"])[known_plan.KEY]["room"] == ROOM

@@ -81,6 +81,7 @@ from types import SimpleNamespace
 from typing import Any
 
 from flats.designs.model import Orientation, StairRoom
+from flats.fit.searches import Itself
 from flats.foundation import cap as caps
 from flats.foundation import doors as door_face
 from flats.foundation import lowered, measure, model, place, support
@@ -236,6 +237,8 @@ ROW_COLUMN = "foundation_cap"
 ROW_CLASS = "foundation_ground_class"
 ROW_ALT_CLASS = "foundation_alt_ground_class"
 UNMEASURED = "unmeasured"
+#: Said of a GREEN whose drawing gave the foundation nothing to read.
+UNREAD_WORDS = "foundation: not measured (no building drawn to read the doors of)"
 
 #: This lot's facts by everything :func:`facts_for` reads. One lot's only
 #: (:func:`forget`), and an entry must never answer for another reading of the
@@ -556,11 +559,14 @@ def stair_room_of(
 
 def _terrain_key(terrain: Any) -> Any:
     """Which elevation models ``terrain`` reads, for the cache key: the same
-    lot and drawing on other ground is another answer."""
+    lot and drawing on other ground is another answer. One that names none is
+    known by itself, held by the key (:class:`flats.fit.searches.Itself`): its
+    bare ``id`` is the next one's once it is gone, and flat ground's GREEN
+    answered for a steep one so (FOLLOWUPS 530's test, on the full run)."""
     held = (*(getattr(terrain, "tiles", None) or ()), *(getattr(terrain, "state", None) or ()))
     tiles = tuple(getattr(x, "name", str(x)) for x in held)
     coarse = getattr(getattr(terrain, "coarse", None), "name", None)
-    return (tiles, coarse) if tiles or coarse is not None else id(terrain)
+    return (tiles, coarse) if tiles or coarse is not None else Itself(terrain)
 
 
 def forget() -> None:
@@ -1012,7 +1018,10 @@ def checked(
         strict_yards=strict_yards, street_yards=street_yards, street_lines=street_lines, wall_ground=wall_ground,
     )
     if facts is None:
-        return s
+        if terrain is None or flag_plan.Colour.green not in (s.screening.colour, s.signed.colour):
+            return s
+        # No GREEN stands on doors nobody read (FOLLOWUPS 530).
+        facts = {"state": UNMEASURED, "words": UNREAD_WORDS}
     judged = _judged_flag(s, facts)
     return dataclasses.replace(s, foundation=facts, screening=_apply(s.screening, facts, judged),
                                signed=_apply(s.signed, facts, judged))
@@ -1038,8 +1047,12 @@ def facts_of(
     wall_ground: low_wall.WallGround | None = None,
 ) -> dict[str, Any] | None:
     """The cap's facts on ``s``'s drawing, as :func:`checked` reads them,
-    with no colour applied; None where nothing is drawn or nothing read."""
-    if terrain is None or not s.drawing or not getattr(s.fit, "fits", False) or _ring_of(s.drawing) is None:
+    with no colour applied; None where nothing is drawn or nothing read. A
+    plan drawn on the half foot a tight fit is allowed is drawn, and read
+    (FOLLOWUPS 530)."""
+    if terrain is None or not s.drawing or _ring_of(s.drawing) is None:
+        return None
+    if not getattr(s.fit, "fits", False) and not s.drawing.get("fits"):
         return None
     side = getattr(s.facts, "entrance_side_fit", None) if s.facts is not None else None
     return facts_for(

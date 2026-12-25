@@ -117,6 +117,32 @@ def test_unread_ground_is_yellow_never_green(green) -> None:
     assert [f.code for f in out.signed.flags] == [fc.UNMEASURED_FLAG]
 
 
+def test_a_plan_on_a_tight_fit_is_read_like_any_other(green) -> None:
+    """1N2E21AD  -13100 (FOLLOWUPS 530): drawn on the half foot a tight fit is
+    allowed, it was GREEN with no door measured, 51.8 in where the cap is 51.5."""
+    tight = dataclasses.replace(green, fit=dataclasses.replace(green.fit, fits=False), drawing={**green.drawing, "fits": True})
+
+    assert _checked(tight, _Plane(0.0)).foundation == _checked(green, _Plane(0.0)).foundation
+    assert _checked(tight, _Plane(0.3)).signed.colour is flag_plan.Colour.red
+
+
+def test_ground_that_names_no_model_never_answers_for_another() -> None:
+    """Python gives a dead object's ``id`` to the next: keyed by it, flat
+    ground's answer was found for the steep ground asked after it."""
+    kept = {}
+    for i in range(200):
+        assert kept.setdefault(fc._terrain_key(_Plane(float(i))), i) == i
+
+
+def test_no_green_stands_on_doors_nobody_read(green) -> None:
+    for drawing in (None, {"fits": True}, {**green.drawing, "building": None}):
+        out = _checked(dataclasses.replace(green, drawing=drawing), _Plane(0.0))
+        assert out.foundation["state"] == fc.UNMEASURED and out.signed.colour is flag_plan.Colour.yellow
+        assert [f.code for f in out.signed.flags] == [fc.UNMEASURED_FLAG]
+        # What is not GREEN keeps its own reasons, and is given none here.
+        assert _checked(dataclasses.replace(out, drawing=drawing, foundation=None), _Plane(0.0)).foundation is None
+
+
 def _facts(state: str, **more):
     return {"state": state, "words": f"foundation: {state}", "height_in": 53.0, "cap_in": 51.5,
             "over_by_in": 1.5, **more}

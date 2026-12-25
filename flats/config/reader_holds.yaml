@@ -8,9 +8,27 @@
 #     "<TLID, spelled as the lot table spells it>": {item: <FOLLOWUPS number>, why: "<what the reader found>"}
 # Read 2026-12-24 before the rel29b release (rel29b.*.read.md, outside git).
 lots:
-  # Left after rel32 (its lanes settle the other 568): nothing merged answers these five.
+  # Left after rel32 (its lanes settle the other 568): nothing merged answers these.
   "1S101DD01500": {item: 336, why: "a paved driveway that serves other homes crosses the lot under the drawn parking"}
   "1S3E05CD  -06900": {item: 501, why: "the new flood edge leaves it dry only by a rise 0.2 ft over the flood level, less than the survey's own error (0.65 ft)"}
   "21E36CB00500": {item: 379, why: "ground that may not be built on was read across its driveway, and nobody has read the new driveway drawn"}
   "1S2E19DC  -08000": {item: 505, why: "no drive is drawn and its lane meets 57th Ave 8.1 degrees off square, over the 5 allowed"}
   "1S2E19DD  -07500": {item: 505, why: "the drive is 14.4 degrees off square and its mouth could not be shown to be square"}
+  "1N235CD02000": {item: 517, why: "Steph named it YELLOW 2026-12-24: the site would likely take several buildings, so one plan is not the final word"}
+  # Found by the rel32 readers, 2026-12-25 (rel32.*.read.md, outside git).
+  "1N1E36CD  -18100": {item: 518, why: "the drive climbs 29 to 31.7 percent depending on where it is read; the line is 30"}
+  "1S2E12DA  -04400": {item: 533, why: "the building stands about 0.8 ft over a 50 inch city water main"}
+  "1N1E07AC  -06000": {item: 533, why: "the building stands on a city sewer easement over a deep tunnel; the city's paper has not been read"}
+  "1N1E07CA  -05900": {item: 533, why: "the building stands on a city sewer easement over a deep tunnel; the city's paper has not been read"}
+  "1N1E07BD  -04900": {item: 533, why: "the building stands on a city sewer easement over a deep tunnel; the city's paper has not been read"}
+  "1N3E33DC  -07400": {item: 532, why: "drive and doors on Ankeny St (Gresham), not built beside the lot: no road on OpenStreetMap (nearest 160 ft), woods on the aerial"}
+  "1S3E09AA  -00400": {item: 532, why: "drive and doors on 8th St (Gresham), not built beside the lot: no road on OpenStreetMap (nearest 68 ft), trees on the aerial"}
+  "1S121BA00600": {item: 506, why: "a K-12 school works on this lot: Valor Christian School International gives 13600 SW Allen Blvd, this lot's address, on its own website (valorschool.org), and web school listings agree. A school's land is RED, a church's school too (rulings 2026-10-06-institutional-land-red and 2026-10-06-church-school-is-school); the map outline names only the church, so the screen never saw the school. Expected RED, or YELLOW until looked at"}
+  "1N128CD04600": {item: 531, why: "its doors see Burton St, 68 ft off, only across its own parking (32 ft of wall) and its own drive (46 ft); 2 of 80 ft are clear, and the wall is 45 ft past the building's nearest street"}
+  "1S1E24AA  -06000": {item: 534, why: "534 calls the narrow strip beside it an alley, but the plan drives in from the street; Portland says a lot on an alley must take all its access from the alley (33.266.120.txt#L33-L34), and no alley is seen built there. YELLOW until settled"}
+  "1S1E24AA  -01600": {item: 534, why: "534 calls the narrow strip beside it an alley, but the plan drives in from the street; Portland says a lot on an alley must take all its access from the alley (33.266.120.txt#L33-L34), and no alley is seen built there. YELLOW until settled. Not in Reader RP's batch; same fault"}
+  "1S1E24AA  -05300": {item: 534, why: "534 calls the narrow strip beside it an alley, but the plan drives in from the street; Portland says a lot on an alley must take all its access from the alley (33.266.120.txt#L33-L34), and no alley is seen built there. YELLOW until settled. Not in Reader RP's batch; same fault"}
+  "1S1E18BD  -01200": {item: 534, why: "534 calls the narrow strip beside it an alley, but the plan drives in from the street; Portland says a lot on an alley must take all its access from the alley (33.266.120.txt#L33-L34), and no alley is seen built there. YELLOW until settled. Not in Reader RP's batch; same fault"}
+  "1N1E08BA  -09200": {item: 397, why: "housing authority land with apartments on it; Steph ruled housing-authority land yellow (2026-11-18), and whether apartments change that is not answered"}
+  "1S2E12BA  -04300": {item: 397, why: "housing authority land with apartments on it; Steph ruled housing-authority land yellow (2026-11-18), and whether apartments change that is not answered"}
+  "1S2E11AC  -01300": {item: 397, why: "housing authority land with apartments on it; Steph ruled housing-authority land yellow (2026-11-18), and whether apartments change that is not answered"}

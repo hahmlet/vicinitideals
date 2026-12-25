@@ -260,6 +260,18 @@ def test_a_moved_court_is_proven_again_where_it_ends(plan) -> None:
     assert lost.signed.colour is Colour.yellow and lost.screening.triage is Triage.yellow
 
 
+def test_a_turned_plan_on_a_tight_fit_is_asked_its_drive_too(plan) -> None:
+    """The half foot of a tight fit skipped the question (FOLLOWUPS 530)."""
+    from flats.fit.rectangle import only_orientation
+
+    s = plan()
+    stale = {**s.drawing, "court": _box(shapely.box(2, 65, 90, 110)), "fits": True}
+    tight = dataclasses.replace(s, fit=dataclasses.replace(s.fit, fits=False), drawing=stale)
+    with only_orientation(s.fit.orientation):
+        lost = sd.settled(tight)
+    assert COURT_END in _flags(lost) and lost.signed.colour is Colour.yellow
+
+
 def test_the_drives_grade_is_read_along_it_not_across(plan) -> None:
     s = sd.settled(sd.marked(plan()))
     line, width = sd.centreline(s.drawing[sd.KEY])

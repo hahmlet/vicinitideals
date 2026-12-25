@@ -536,7 +536,7 @@ def plans(s: Any, lot: Any) -> Iterator[tuple[Any, dict[str, Any], tuple[Any, ..
     asked = 0
     for place in _spread(candidates(s, lot), PLACED_MAX):
         (building, court), fix = place.shapes(), place.fix
-        if doors_ok and q.drawn_door_turned(s, {**s.drawing, "building": _ring(building)}):
+        if doors_ok and q.drawn_door_turned(s, {**s.drawing, "building": _ring(building), "court": _ring(court)}):
             continue
         asked += 1
         if asked > DRIVES_MAX:

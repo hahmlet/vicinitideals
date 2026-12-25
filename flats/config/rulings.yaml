@@ -12092,8 +12092,11 @@
     sidewalk, planting or curb width is assumed, and the hose never starts past
     today's lot line. It is asked only where the street's half width is
     measured, the road is public and the truck can stand on it today; the long
-    dead end and the narrow street stay held as they were
+    dead end stays held as it was
     (2026-12-05-fire-dead-end-held, 2026-12-07-fire-dead-end-held-again). A
+    street too narrow for the truck is widened too, and the lot says both
+    (coordinator 2026-12-25, FOLLOWUPS 535): narrow paving is YELLOW, never RED
+    for this alone (2026-12-24-recorded-paving-under-20-narrow). A
     code that keeps one distance off every street alike (West Linn CDC 38.030
     C, or/clackamas/west-linn/38.yards.txt#L27) widens no street and is not
     asked.
@@ -12137,14 +12140,22 @@
     (Portland's multi-dwelling zones, the transit street; Gresham, the front
     lot line; Beaverton and Milwaukie downtown), says the facade is adjacent to
     the street (Fairview), or prints no angle. Doors to a side yard stay
-    YELLOW (2026-11-10-side-door-fit-yellow).
+    YELLOW (2026-11-10-side-door-fit-yellow). COORDINATOR CALL 2026-12-25: at
+    any distance, a foot of door wall that sees the street only over the drawn
+    parking court does not face it, so a building whose only street lies past
+    its own cars is YELLOW (1S113DB01400); and a row of townhouse lots, which
+    is held to no distance, faces a street past the 20 ft only across open yard
+    of its own (1S135AD00100 no, 1S3E09BB  -00900 and 22E28CA00702 yes). A
+    drive across the front within the 20 ft is no bar.
   effect: >-
     A lot whose finished answer is YELLOW with ENTRANCE-DRAWN among its holds
     is screened once more, whole, with such a wall counted as facing the
     street, and that answer kept where its colour is the better or the doors'
     hold is gone and no hold is new. A lot not held on its doors is not read
-    again, so none can go from GREEN on this reading.
-  source: coordinator call 2026-12-23 (lane door-reach-367, FOLLOWUPS 367)
+    again, so none can go from GREEN on this reading. The parking court is asked
+    about on every drawn plan (ENTRANCE-DRAWN; FOLLOWUPS 531), which takes a
+    GREEN out where no other plan has its doors to a street.
+  source: coordinator call 2026-12-23 (lane door-reach-367, FOLLOWUPS 367) and 2026-12-25 (lane doors-across-court-531, FOLLOWUPS 531)
   encoded_in:
     - flats/geom/door_far.py
     - flats/config/door_street.yaml
@@ -12762,11 +12773,13 @@
     not read again with the street is never GREEN. Whether unbuilt public ground
     is a street Steph answered the same day, yes
     (2026-12-24-unbuilt-street-strip-is-a-street), so it is read the same way.
+    What is no unbuilt street: 2026-12-25-what-is-no-unbuilt-street-coordinator-call.
   effect: >-
     flats/config/missed_streets.jsonl holds the lots and
     flats/config/missed_streets.yaml the switch (unbuilt is yellow or ignore);
     Lot Analysis/quadfit/s4_edges.py _open_ground finds the ground. Held as
-    ACCESS-STREET-UNCONFIRMED. FOLLOWUPS 520.
+    ACCESS-STREET-UNCONFIRMED. A lot a built street, a jog or an alley takes out
+    of GREEN is flagged ACCESS-STREET-MISSED. FOLLOWUPS 520, 534.
   source: coordinator call 2026-12-24 (lane reader-finds-520, FOLLOWUPS 520)
   encoded_in:
     - flats/ingest/missed_streets.py
@@ -12774,6 +12787,67 @@
     - flats/ingest/quadfit.py
     - flats/config/missed_streets.jsonl
     - flats/config/missed_streets.yaml
+- id: 2026-12-25-what-is-no-unbuilt-street-coordinator-call
+  kind: ruling
+  date: 2026-12-25
+  scope: {}
+  question: >-
+    Public ground with no street built on it counts as a second street. Is every
+    strip of public ground a street? (The false-RED read of the 157 lots rel32
+    took out of GREEN: 97 were jogs of the lot's own street, alleys, railroad and
+    trail land, or somebody's parcel our lot file had dropped a piece of.)
+  ruling: >-
+    COORDINATOR CALL 2026-12-25, not a Steph ruling; Steph may overrule. No. A
+    strip shown by the records to be something else is not counted as one. A jog
+    of the lot's own street (45 ft of line at most, from the lot's street corner
+    to where the next lot begins) is more of that street and no second street. An
+    even strip no wider than 20.5 ft that lines up with no named street is an
+    alley: an alley line. A railroad's strip, and Metro's trail or open land,
+    where no street lines up with it, is no way in and no street front; the line
+    stays an ordinary lot line with the yard it owes, and never the lot's ground.
+    A dropped piece of somebody's parcel is a neighbour. Where the records settle
+    none of these the strip is an unbuilt street, YELLOW, as Steph ruled
+    (2026-12-24-unbuilt-street-strip-is-a-street).
+  effect: >-
+    Lot Analysis/quadfit/s4_edges.py _what_ground sorts the ground,
+    flats/config/ground_read.csv names the railroad strips read by hand, and the
+    lots are still read both ways, the worse answer kept, so letting a strip go
+    never makes a GREEN of a lot that is not GREEN on the map's own lines. In
+    Cornelius an alley line owes the 5 ft side yard, not the 10 ft of a street
+    side: "on corner lots the side yard facing the street"
+    (or/washington/cornelius/18.20/18.20.050.txt#L55), and a corner lot is one on
+    two streets other than an alley (cmc.18.195.definitions.txt#L418). FOLLOWUPS 534.
+  source: coordinator call 2026-12-25 (lane doors-across-court-531, FOLLOWUPS 534)
+  encoded_in:
+    - Lot Analysis/quadfit/s4_edges.py
+    - flats/config/ground_read.csv
+    - flats/ingest/missed_streets.py
+    - flats/config/missed_streets.jsonl
+- id: 2026-12-25-street-not-on-the-paving-record-coordinator-call
+  kind: ruling
+  date: 2026-12-25
+  scope: {}
+  question: >-
+    The street maps draw streets nobody built (1N2E26AB  -06100, 132nd Ave: grass
+    and trees where the drive would open). What colour is a lot whose drive or
+    front doors use a street the city's own paving record does not show?
+  ruling: >-
+    COORDINATOR CALL 2026-12-25, not a Steph ruling; Steph may overrule. YELLOW:
+    whether the street is built is a fact nobody has read, so it takes the
+    cautious answer. Only where the city keeps such a record, Portland and
+    Wilsonville today. A street missing from it may still be there, gravel or
+    not kept up by the city, so never RED, and a street a reader sees on the
+    aerial counts as built. A place with no record is not asked: there a street
+    stands on the maps, as it always has.
+  effect: >-
+    ACCESS-STREET-NOT-ON-RECORD, asked last of every plan that is GREEN.
+    flats/config/streets_seen_built.csv holds the streets seen built, each with
+    what was looked at. FOLLOWUPS 532.
+  source: coordinator call 2026-12-25 (lane doors-across-court-531, FOLLOWUPS 532)
+  encoded_in:
+    - flats/ingest/street_paved.py
+    - flats/ingest/quadfit.py
+    - flats/config/streets_seen_built.csv
 - id: 2026-12-24-building-clear-of-pipes-and-power-lines
   kind: ruling
   date: 2026-12-24
