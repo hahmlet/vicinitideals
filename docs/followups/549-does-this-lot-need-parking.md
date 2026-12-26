@@ -2,7 +2,7 @@
 
 **Tags:** [Claude] [Steph: street parking alone for 4 homes?] [scan: NO]
 
-**Status:** TRIAL DONE 12-26 (report ../vicinitideals-worktrees/parking-need-549/report.md): an aerial-photo count can say "room nearby", never "full"; 82 to 98 percent of 300 Portland lots have room for 4 more cars. Next: check driveways on about 100 outer block sides, then a Portland run. Steph: is street parking alone good enough for 4 homes (asked 12-26).
+**Status:** TRIAL DONE and driveway fault fixed 12-26 (report ../vicinitideals-worktrees/parking-need-549/report.md): one car per 36 ft of curb, half on narrow roads, none where there is no room; on 46 test block sides the overcount fell from 76 to 6 percent (10 still over 2 spaces too high). 85 percent of 300 Portland lots have room for 4 more cars within two blocks. The answer can be "room nearby", never "full". Next: our own car counter (the trial's program, Ultralytics YOLO11m-OBB, is AGPL and needs a paid licence for business; coordinator pick: train our own), then an all-Portland run, 7 to 8 hours. Steph: is street parking alone good enough for 4 homes (asked 12-26).
 
 Steph 12-26 asked whether this can be known systematically (walkability score, street parking supply, a metric of our own, others' work).
 
