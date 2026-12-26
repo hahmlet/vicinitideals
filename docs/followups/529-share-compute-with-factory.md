@@ -4,10 +4,10 @@
 not to wait for Factory's speed-ups (which still go on). How it works: [factory-helpers.md](../ops/factory-helpers.md).
 - Proven 12-25: 31 of 31 home sizes byte-identical to the PC on each machine (Factory c23fc823); a fake scan slot
   cleared the laptop within 7 s and the job was requeued and finished right.
-- Left: (1) FLATS takes treehouse out of its scan list when it cuts rel33, then set `yields` to false there and
-  restart `factory-runner`; (2) read the log of the first real scan's hand-back; (3) Factory's test suites on Linux (its
-  own code change); (4) a timed trial of side-by-side use of the laptops during a scan (slowdown under ~5%); (5) PC to
-  Linux only if FLATS should borrow it; (6) drop Factory's work on the PC to almost nothing while gaming (suggested to
+- 12-25 evening: treehouse is Factory's full time (`yields` false). Chrome, FreeCAD, Node and matching letters on all
+  three (`tools.sh`); all 149 browser and FreeCAD tests pass on treehouse. FLATS trials cleared all three in seconds.
+- Left: (1) read the log of the first full scan's hand-back (rel33, laptop and predator); (2) a timed trial of side-by-side use of the laptops during a scan (slowdown under ~5%); (3) PC to
+  Linux only if FLATS should borrow it; (4) drop Factory's work on the PC to almost nothing while gaming (suggested to
   Steph; the yes to 60% did not mention it).
 
 **Goal (Steph):** Factory gets more compute; the PC runs flat out when idle and at X% when used; both projects'
