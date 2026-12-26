@@ -1,8 +1,8 @@
 # 549. A per-lot answer to "do we need parking here?"
 
-**Tags:** [Claude] [scan: NO for the trial]
+**Tags:** [Claude] [Steph: street parking alone for 4 homes?] [scan: NO]
 
-**Status:** STARTED 12-26 (Steph: yes, as a parallel investigation): Portland trial, working folder ../vicinitideals-worktrees/parking-need-549/; no scan, no product code yet.
+**Status:** TRIAL DONE 12-26 (report ../vicinitideals-worktrees/parking-need-549/report.md): an aerial-photo count can say "room nearby", never "full"; 82 to 98 percent of 300 Portland lots have room for 4 more cars. Next: check driveways on about 100 outer block sides, then a Portland run. Steph: is street parking alone good enough for 4 homes (asked 12-26).
 
 Steph 12-26 asked whether this can be known systematically (walkability score, street parking supply, a metric of our own, others' work).
 
