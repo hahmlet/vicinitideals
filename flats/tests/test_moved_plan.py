@@ -57,7 +57,46 @@ def test_the_better_colour_is_kept_and_the_moved_plan_on_a_tie(green) -> None:  
     red, moved = _by(_red(green), EVERY), _by(held, EVERY)
     for s, first, want in ((red, held, held), (red, _red(green), red), (moved, _red(green), moved), (moved, held, moved)):
         out, asked = _again(s, first)
-        assert asked == [EVERY] and out is want
+        assert asked[0] == EVERY and out is want
+        # RED both ways, and the hose's search in it: one look more (538).
+        assert asked[1:] == ([frozenset({moved_plan.KEEP_REACHED})] if want is red else [])
+
+
+@pytest.mark.parametrize("last, colour", [("held", Colour.yellow), ("red", Colour.red)])
+def test_a_lot_red_with_the_hose_search_on_and_off_is_read_once_keeping_what_it_reached(green, last, colour) -> None:  # noqa: F811
+    """Portland 1S2E20AB  -08000 (FOLLOWUPS 538): one reading of the lot needs
+    the hose's search, and on the other it moves a plan the hose reaches with a
+    question open to one it misses."""
+    red = _by(_red(green), EACH[2])
+    answers = {frozenset(): red, EACH[2]: _red(green), frozenset({moved_plan.KEEP_REACHED}): (
+        _held(green, fc.NEAR_FLAG) if last == "held" else _red(green)
+    )}
+    asked: list[frozenset[str]] = []
+
+    def screen(lot, designs):
+        asked.append(lot.searches_off)
+        return [answers[lot.searches_off]]
+
+    (out,) = moved_plan.settled(red.lot, [red.design], screen)
+    assert asked == list(answers) and out.signed.colour is colour
+    assert out is red or colour is Colour.yellow
+
+
+def test_a_plan_the_hose_reached_is_kept_over_a_miss_only_on_that_look(green) -> None:  # noqa: F811
+    here = dataclasses.replace(_held(green, fc.NEAR_FLAG), drawing={"building": [[0, 0]]})
+    over = {"building": [[0, 5]]}
+    miss, better = (dataclasses.replace(x, drawing=over) for x in (_red(green), green))
+    look = moved_plan.without(here.lot, frozenset({moved_plan.KEEP_REACHED}))
+    missed = dataclasses.replace(_red(here), drawing=here.drawing)
+    check = missed.signed.binds[0].check
+
+    def got(moved, lot, there=here, search=moved_plan.HOSE, failed=check):
+        return moved_plan.searched(here, lot, search, "fitter", lambda f: there if f is None else moved, failed)
+
+    assert got(miss, look) is here
+    assert got(miss, here.lot).drawing == over  # as before, on every other look
+    assert got(better, look).drawing == over  # a move that passes is taken
+    assert got(miss, look, there=missed) is miss  # it misses where it stood too: the shorter miss
 
 
 def test_a_green_or_unmoved_plan_is_not_screened_again(green) -> None:  # noqa: F811

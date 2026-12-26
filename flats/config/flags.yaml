@@ -5798,7 +5798,8 @@ types:
     approved_by: null
     approved_on: null
     raised_from: [INSTITUTION_OWNS_LOT]
-  # FOLLOWUPS 503: raised by flats.ingest.reader_holds at assign, on a lot that is not RED.
+  # FOLLOWUPS 503: raised by flats.ingest.reader_holds at assign, on a lot that is not RED;
+  # and by flats.ingest.known_plan on a lot standing on a past plan a person held (538).
   READER-HOLD:
     description: "A person read the plan before release and found a fault the screen missed, or a question it could not settle; the flag's own words say which"
     kind: categorical

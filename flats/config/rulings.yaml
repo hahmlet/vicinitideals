@@ -13069,3 +13069,49 @@
     - flats/ingest/ground_barred.py
     - flats/ingest/side_drive.py
     - flats/ingest/quadfit.py
+- id: 2026-12-25-strip-read-as-an-alley-access-coordinator-call
+  kind: ruling
+  date: 2026-12-25
+  scope: {}
+  question: >-
+    A strip beside a lot as narrow as an alley is read as an alley
+    (2026-12-25-what-is-no-unbuilt-street-coordinator-call), and the code sends a
+    lot on an alley to it for all its vehicle access. The plan drives in from the
+    street, and nothing shows an alley built. What colour is the lot?
+  ruling: >-
+    COORDINATOR CALL 2026-12-25, not a Steph ruling; Steph may overrule. YELLOW,
+    never GREEN and never RED on this. The plan must meet the alley access rule;
+    where it is not settled whether the strip is an alley, or no alley is built on
+    it, a person looks. A plat that shows a walkway, or a parcel, settles it.
+  effect: >-
+    Portland's words: "If the lot abuts an alley, all parking and vehicle access
+    to the site must be from the alley"
+    (or/multnomah/portland/33.266/33.266.120.txt#L33-L34). Asked wherever the
+    zone's parking_alley_access_required is true, of any alley line of the lot, not
+    only of an alley long enough beside it to feed the parking: a drive onto a
+    street is DRIVE_BUSIER_STREET, a drive onto the strip itself is
+    STREET_UNCONFIRMED. Cornelius asks no such thing: access is "primarily from
+    local streets or alleyways when the alleyway is developed to current public
+    works standards" (or/washington/cornelius/18.20/18.20.060.txt#L28). FOLLOWUPS 537.
+  source: coordinator call 2026-12-25 (lane past-plans-rel33, FOLLOWUPS 537)
+  encoded_in:
+    - flats/ingest/busier_street.py
+    - flats/ingest/quadfit.py
+- id: 2026-12-25-held-past-plan-is-yellow-coordinator-call
+  kind: ruling
+  date: 2026-12-25
+  scope: {}
+  question: >-
+    A lot is RED today and had a better plan in a past release, but a person
+    reading that plan held the lot YELLOW for a question and nobody has answered
+    it. May the plan be offered again?
+  ruling: >-
+    COORDINATOR CALL 2026-12-25, not a Steph ruling; Steph may overrule. Yes, as a
+    YELLOW: a plan only held may be offered, and the lot that stands on it is
+    YELLOW, never GREEN on that plan. A plan a person called wrong is not offered.
+  effect: >-
+    data/flats/known_plans/known_plans.parquet marks such a plan (held). A lot
+    standing on one carries READER_HOLD, flag READER-HOLD, whatever the screen
+    makes of it, until a later reader calls that drawing right. FOLLOWUPS 538.
+  source: coordinator call 2026-12-25 (lane past-plans-rel33, FOLLOWUPS 538)
+  encoded_in: [flats/ingest/known_plan.py]
