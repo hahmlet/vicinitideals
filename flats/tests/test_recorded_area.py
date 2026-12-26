@@ -10,7 +10,6 @@ import pandas as pd
 import pytest
 from shapely.geometry import Polygon, box
 
-from flats.ingest import reader_holds
 from flats.ingest import recorded_area as ra
 from flats.ingest.lot_map import HOLD_COLUMNS
 
@@ -131,6 +130,6 @@ def test_a_reading_that_says_nothing_is_refused(tmp_path: Path, said: str) -> No
 def test_the_committed_lists_agree() -> None:
     readings, recorded = ra.load(), ra.records()
     assert not set(readings) - set(recorded), "a lot was read that is not drawn over its record"
-    # The two lots FOLLOWUPS 540 held by name are the check's now.
+    # The two lots FOLLOWUPS 540 held by name are the check's too.
     for tlid in ("1N2E19CB  -12300", "1N2E27AC  -03800"):
-        assert readings[tlid].lost and tlid not in reader_holds.load()
+        assert readings[tlid].lost

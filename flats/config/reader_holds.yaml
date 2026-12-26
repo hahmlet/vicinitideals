@@ -53,5 +53,128 @@ lots:
   "1S122AD02100": {item: 536, why: "a school was listed here as an office tenant in 2023-24, and elsewhere since. A school's land is RED, so this must be known first"}
   "1S2E16CB  -12800": {item: 536, why: "a parish owns the lot and OpenStreetMap draws a school on it, unnamed; no school was found working there. A school's land is RED, so this must be known first"}
   "1S1E14BA  -00400": {item: 536, why: "Trackers owns the lot and runs camps and a forest preschool; no full-time school was found. A school's land is RED, so this must be known first"}
-  # Lot sizes, read 2026-12-25 (FOLLOWUPS 540). Two lots drawn wider than their deeds are in recorded_area.yaml now (542), the shops in retail_land.yaml (543).
+  # Shops and lot sizes, read 2026-12-25 (FOLLOWUPS 540). retail_land.yaml (543) and recorded_area.yaml (542)
+  # hold these four too: taken off here once an assign shows that.
+  "1N2E32DD  -00500": {item: 540, why: "OpenStreetMap names this Hong Plaza, 2.9 acres with two shops mapped. Steph ruled shopping centers RED; whether a strip of shops is one is not answered"}
+  "1N2E19DA  -11501": {item: 540, why: "a lone supermarket and its car park. Steph ruled shopping centers RED; whether a single large store is one is not answered"}
+  "1N2E19CB  -12300": {item: 540, why: "the county's legal description makes the lot 75 ft wide (W 25' of lot 31, E 50' of lot 32) and the map draws 100 ft; the county's own area, 10,500 sq ft, is 75 ft too"}
+  "1N2E27AC  -03800": {item: 540, why: "the county's legal description makes the lot 91.2 ft wide (W 48.7' of lot 14, E 42.5' of lot 15) and the map draws 100.7 ft; the county's own area, 9,100 sq ft, is 91 ft too"}
   "1N1E17BB  -08800": {item: 540, why: "the county's legal description gives the N 22.43' of lot 11 and the map draws 55.4 ft; the county's own area agrees with the map, so the description may be cut short"}
+  # Found 2026-12-25 and 26 before the rel33 release (street photos, the API credit read, Reader-N33; outside git).
+  "1S121BA01006": {item: 532, why: "drive and doors face trees where Fisher Ave was never built (March 2026 photo)"}
+  "21E02DA02000": {item: 532, why: "the paved lane stops at the lot's east end; drive and doors face a hedge (March 2026 photo)"}
+  "1S209AA04400": {item: 532, why: "the doors face an unbuilt strip (March 2026 photo)"}
+  "1N128CC02200": {item: 532, why: "doubtful: the private lane stops about 10 ft short of the drive"}
+  "1S203BD01500": {item: 532, why: "doubtful: the doors face the wooded half of 59th Ave"}
+  "22E19AC02900": {item: 532, why: "doubtful: Kay St is worn asphalt and dirt and fades out about halfway along the doors"}
+  "32E07A 00216": {item: 532, why: "doubtful: the doors look over 25 to 40 ft of grass to a private drive"}
+  "1S1E19DC  -05600": {item: 540, why: "the hose (107 ft) is measured from a stretch of SW 54th Ave north of the lot that has no surface on record; the stretch south of it is on record as gravel, and from sure pavement the hose is at least 183 ft against 155"}
+  "1S3E13AC  -02500": {item: 540, why: "doubtful: Salquist Rd and Eagle Ln are two named streets, so this is a corner lot, and the screen read it as one bending street"}
+  "1N128BC01600": {item: 540, why: "doubtful: a second private road on a shared tract runs along the west side, 5.4 ft from the drawn building; it may be a street that needs a front yard"}
+  "1S133BA03901": {item: 540, why: "doubtful: the door wall is 44.5 degrees off one piece of the street line and 50 to 52 off the other two; the limit is 45"}
+  "1N1E36CC  -21000": {item: 540, why: "doubtful: the only visible way to the car park behind crosses this lot, and the drawn plan closes it; whether a right is recorded is not known"}
+  "22E19BA01500": {item: 532, why: "doubtful: trees hide whether River Dr is built in front of the lot"}
+  "1N2E26DD  -11300": {item: 506, why: "wrong: public works in use: A raised water tank on legs stands under the plan, at San Rafael St and 137th Ave."}
+  "1N2E22CB  -05401": {item: 546, why: "wrong: neighbour's drive crosses the lot, on no map: The drive on the east edge runs up to the house on the lot to the north, which shows no street of its own; the plan's parking and drive cover it."}
+  "1N3E31CD  -00900": {item: 546, why: "wrong: neighbour's drive crosses the lot, on no map: A gravel drive crosses this lot to the vehicle yard and building on the lot to the north; no other way to it is seen."}
+  "1S2E23AB  -03300": {item: 546, why: "wrong: neighbour's drive crosses the lot, on no map: A fenced-off paved drive along the south edge, partly inside the line, serves the house to the south; the plan's drive and parking sit on it."}
+  "22E19BA02200": {item: 546, why: "wrong: neighbour's drive crosses the lot, on no map: The house to the east is reached by a paved drive over this lot, under the plan's parking (partly under trees)."}
+  "12E30AA00100": {item: 546, why: "doubtful: neighbour's drive crosses the lot, on no map: The mobile home park lane on this lot runs on into the next lot."}
+  "1N1E23AA  -08300": {item: 546, why: "doubtful: neighbour's drive crosses the lot, on no map: A drive with arrows runs along the north and west to the car park on the next lot; probably the same church uses both."}
+  "1S110DD04600": {item: 546, why: "doubtful: neighbour's drive crosses the lot, on no map: The neighbour's drive lies about 8 ft inside the south edge."}
+  "1S2E03DD  -00700": {item: 546, why: "doubtful: neighbour's drive crosses the lot, on no map: The car park runs west onto a lot that may be reachable only through this one."}
+  "1N2E33BD  -08900": {item: 546, why: "wrong: 'street' at the drive is a neighbour's private ground: North side: lawn and trees of the next complex. Fronts 90th Ave."}
+  "1S2E02BB  -00200": {item: 546, why: "wrong: 'street' at the drive is a neighbour's private ground: West side: hedge, then the private drive of the next complex. Fronts Stark St."}
+  "1S2E02DC  -06600": {item: 546, why: "wrong: 'street' at the drive is a neighbour's private ground: South side: carport roof and parking of the next complex. Fronts 135th Ave."}
+  "1S2E10AB  -04100": {item: 546, why: "wrong: 'street' at the drive is a neighbour's private ground: North side: the next building's parking lot. Fronts 112th Ave."}
+  "1S2E14CA  -05300": {item: 546, why: "wrong: 'street' at the drive is a neighbour's private ground: East side: a strip and the school's parking lot. Fronts Ramona St."}
+  "22E07CB00300": {item: 546, why: "wrong: 'street' at the drive is a neighbour's private ground: West side: the paved yard of the next building. Fronts Meadowlark Ln."}
+  "1S105AB01400": {item: 546, why: "doubtful: 'street' at the drive is a neighbour's private ground: The drive opens onto the private lane of the house to the northwest; this lot already seems to use it. Fronts 150th Ave."}
+  "1S3E06CD  -05600": {item: 546, why: "doubtful: 'street' at the drive is a neighbour's private ground: The drive opens onto what looks like a mobile home park entrance road."}
+  "22E07CD07800": {item: 546, why: "doubtful: 'street' at the drive is a neighbour's private ground: The side line called a street is a gravel lane with parked cars; the drive itself is at the paved street end."}
+  "22E18AA00801": {item: 546, why: "doubtful: 'street' at the drive is a neighbour's private ground: The drive meets Jessica Erin Ln past the end of its visible paving. Fronts McNary Rd."}
+  "1S2E11DA  -11500": {item: 546, why: "wrong: unbuilt street at the drive: The drive opens west onto a tree-covered dirt strip. The lot fronts paved Center St."}
+  "1S2E20CB  -07700": {item: 546, why: "wrong: unbuilt street at the drive: The drive opens south onto a grass and tree strip with a short gravel stub. The lot fronts paved 62nd Ave."}
+  "11E26AB01700": {item: 546, why: "doubtful: unbuilt street at the drive: Exeter Dr is a wooded strip here; no paving seen."}
+  "1N2E35BC  -05400": {item: 546, why: "doubtful: unbuilt street at the drive: Hoyt St ends in brush at the drive."}
+  "1S2E12CA  -14500": {item: 546, why: "doubtful: unbuilt street at the drive: About 50 ft of wooded strip lies between the lot and the paving of 148th Ave. Also fronts Bush St."}
+  "22E21CD01000": {item: 546, why: "doubtful: unbuilt street at the drive: Ames St is one narrow gravel lane here."}
+  "1N1E06CA  -00900": {item: 545, why: "question: mapped alley not open on the ground: Trees, hedge, lawn, garden or a shed fill the alley where the drive would leave."}
+  "1N1E06DB  -06700": {item: 545, why: "question: mapped alley not open on the ground: Trees, hedge, lawn, garden or a shed fill the alley where the drive would leave."}
+  "1N1E07AD  -09800": {item: 545, why: "question: mapped alley not open on the ground: Trees, hedge, lawn, garden or a shed fill the alley where the drive would leave."}
+  "1N1E07CD  -03900": {item: 545, why: "question: mapped alley not open on the ground: Trees, hedge, lawn, garden or a shed fill the alley where the drive would leave."}
+  "1N1E08AC  -03900": {item: 545, why: "question: mapped alley not open on the ground: Trees, hedge, lawn, garden or a shed fill the alley where the drive would leave."}
+  "1N1E08BD  -00400": {item: 545, why: "question: mapped alley not open on the ground: Trees, hedge, lawn, garden or a shed fill the alley where the drive would leave."}
+  "1N1E08CA  -04400": {item: 545, why: "question: mapped alley not open on the ground: Trees, hedge, lawn, garden or a shed fill the alley where the drive would leave."}
+  "1N1E08CA  -14900": {item: 545, why: "question: mapped alley not open on the ground: Trees, hedge, lawn, garden or a shed fill the alley where the drive would leave."}
+  "1N1E08DA  -03500": {item: 545, why: "question: mapped alley not open on the ground: Trees, hedge, lawn, garden or a shed fill the alley where the drive would leave."}
+  "1N1E08DA  -07300": {item: 545, why: "question: mapped alley not open on the ground: Trees, hedge, lawn, garden or a shed fill the alley where the drive would leave."}
+  "1N1E08DB  -07600": {item: 545, why: "question: mapped alley not open on the ground: Trees, hedge, lawn, garden or a shed fill the alley where the drive would leave."}
+  "1N1E08DB  -10500": {item: 545, why: "question: mapped alley not open on the ground: Trees, hedge, lawn, garden or a shed fill the alley where the drive would leave."}
+  "1N1E13CA  -08600": {item: 545, why: "question: mapped alley not open on the ground: Trees, hedge, lawn, garden or a shed fill the alley where the drive would leave."}
+  "1N1E13CB  -05200": {item: 545, why: "question: mapped alley not open on the ground: Trees, hedge, lawn, garden or a shed fill the alley where the drive would leave."}
+  "1N1E13CB  -09400": {item: 545, why: "question: mapped alley not open on the ground: Trees, hedge, lawn, garden or a shed fill the alley where the drive would leave."}
+  "1N1E13CC  -10300": {item: 545, why: "question: mapped alley not open on the ground: Trees, hedge, lawn, garden or a shed fill the alley where the drive would leave."}
+  "1N1E13CC  -13900": {item: 545, why: "question: mapped alley not open on the ground: Trees, hedge, lawn, garden or a shed fill the alley where the drive would leave."}
+  "1N1E14AB  -11300": {item: 545, why: "question: mapped alley not open on the ground: Trees, hedge, lawn, garden or a shed fill the alley where the drive would leave."}
+  "1N1E14AD  -23000": {item: 545, why: "question: mapped alley not open on the ground: Trees, hedge, lawn, garden or a shed fill the alley where the drive would leave."}
+  "1N1E14AD  -23100": {item: 545, why: "question: mapped alley not open on the ground: Trees, hedge, lawn, garden or a shed fill the alley where the drive would leave."}
+  "1N1E15BC  -05800": {item: 545, why: "question: mapped alley not open on the ground: Trees, hedge, lawn, garden or a shed fill the alley where the drive would leave."}
+  "1N1E16AB  -01700": {item: 545, why: "question: mapped alley not open on the ground: Trees, hedge, lawn, garden or a shed fill the alley where the drive would leave."}
+  "1N1E16BA  -00300": {item: 545, why: "question: mapped alley not open on the ground: Trees, hedge, lawn, garden or a shed fill the alley where the drive would leave."}
+  "1N1E17BB  -10000": {item: 545, why: "question: mapped alley not open on the ground: Trees, hedge, lawn, garden or a shed fill the alley where the drive would leave."}
+  "1N1E17BB  -10300": {item: 545, why: "question: mapped alley not open on the ground: Trees, hedge, lawn, garden or a shed fill the alley where the drive would leave."}
+  "1N1E24BC  -20800": {item: 545, why: "question: mapped alley not open on the ground: Trees, hedge, lawn, garden or a shed fill the alley where the drive would leave."}
+  "1N1W01BB  -01900": {item: 545, why: "question: mapped alley not open on the ground: Trees, hedge, lawn, garden or a shed fill the alley where the drive would leave."}
+  "1N1W01BC  -12100": {item: 545, why: "question: mapped alley not open on the ground: Trees, hedge, lawn, garden or a shed fill the alley where the drive would leave."}
+  "1N1W01DC  -01100": {item: 545, why: "question: mapped alley not open on the ground: Trees, hedge, lawn, garden or a shed fill the alley where the drive would leave."}
+  "1S2E07CC  -01700": {item: 545, why: "question: mapped alley not open on the ground: Trees, hedge, lawn, garden or a shed fill the alley where the drive would leave."}
+  "1S2E08CA  -18200": {item: 545, why: "question: mapped alley not open on the ground: Trees, hedge, lawn, garden or a shed fill the alley where the drive would leave."}
+  "1S2E08CC  -00700": {item: 545, why: "question: mapped alley not open on the ground: Trees, hedge, lawn, garden or a shed fill the alley where the drive would leave."}
+  "1S2E16CB  -14200": {item: 545, why: "question: mapped alley not open on the ground: Trees, hedge, lawn, garden or a shed fill the alley where the drive would leave."}
+  "1S2E16CB  -18100": {item: 545, why: "question: mapped alley not open on the ground: Trees, hedge, lawn, garden or a shed fill the alley where the drive would leave."}
+  "1S2E17BB  -07000": {item: 545, why: "question: mapped alley not open on the ground: Trees, hedge, lawn, garden or a shed fill the alley where the drive would leave."}
+  "1S2E17CA  -04200": {item: 545, why: "question: mapped alley not open on the ground: Trees, hedge, lawn, garden or a shed fill the alley where the drive would leave."}
+  "1S2E17CC  -07800": {item: 545, why: "question: mapped alley not open on the ground: Trees, hedge, lawn, garden or a shed fill the alley where the drive would leave."}
+  "1S2E18AC  -08300": {item: 545, why: "question: mapped alley not open on the ground: Trees, hedge, lawn, garden or a shed fill the alley where the drive would leave."}
+  "1S2E18AC  -13000": {item: 545, why: "question: mapped alley not open on the ground: Trees, hedge, lawn, garden or a shed fill the alley where the drive would leave."}
+  "1S2E18AD  -04000": {item: 545, why: "question: mapped alley not open on the ground: Trees, hedge, lawn, garden or a shed fill the alley where the drive would leave."}
+  "1S2E18AD  -04700": {item: 545, why: "question: mapped alley not open on the ground: Trees, hedge, lawn, garden or a shed fill the alley where the drive would leave."}
+  "1S2E18AD  -09000": {item: 545, why: "question: mapped alley not open on the ground: Trees, hedge, lawn, garden or a shed fill the alley where the drive would leave."}
+  "1N1E15AD  -11700": {item: 546, why: "doubtful: school or preschool use: Play yard with sand and tyres behind the building, under the parking: looks like day care."}
+  "1S1E23CA  -06500": {item: 546, why: "doubtful: school or preschool use: St. Agatha church (OpenStreetMap) with a playground on the lot; a parish school is thought to be nearby. Check whether the school uses this lot."}
+  "1S2E18DB  -11300": {item: 546, why: "doubtful: school or preschool use: Fenced play yard of Sunstone Montessori Preschool (OpenStreetMap)."}
+  "1N2E34AB  -00100": {item: 546, why: "doubtful: mast on the lot: A single-pole mast stands at the east edge of the plan or its parking."}
+  "1N232BA03900": {item: 546, why: "wrong: the drive crosses a planted strip about 20 ft wide that belongs to the neighbourhood (tract 1N232BA10000), not Barberry Dr itself; the lot also fronts 17th Ave"}
+  "1S119BC01100": {item: 546, why: "wrong: the drive crosses a row of trees into the parking lane of the townhouse complex next door (its common tract 1S119BC29500); the lot also fronts Broad Oak Blvd and 185th Ave"}
+  "1S201DD03900": {item: 546, why: "wrong: the drive crosses about 35 ft of somebody else's bare lot (1S201DD03800) to reach Mobile Ln; the lot also fronts 187th Ave"}
+  "1S113DB01400": {item: 546, why: "doubtful: Dogwood Pl here is a private lane on the house lot to the north (1S113DB00100); the lot also fronts Dogwood Ln, where its own driveway is"}
+  "21E12BC09305": {item: 546, why: "doubtful: Wildwood Ct here is the driveway strip of the house lot behind (21E12BC09302), with a hedge along it; the lot also fronts Swain Ave, where its own driveway is"}
+  "1S213BB00200": {item: 546, why: "doubtful: the drive opens through a hedge onto the unnamed private lane of the homes behind (1S213BA09200); nothing shows this lot may use it; it also fronts Kinnaman Rd and 202nd Ave"}
+  "1S110BD12100": {item: 546, why: "doubtful: the drive opens through a hedge onto the unnamed private lane of the homes behind (1S110BD18100); nothing shows this lot may use it; it also fronts Walker Rd, where its own driveway is"}
+  "1S2E11AC  -04300": {item: 546, why: "doubtful: the unnamed lane is three driveway strips owned by the three house lots behind; the lot also fronts 134th Ave"}
+  "1N331CB03800": {item: 542, why: "the plan needs ground in doubt: 1822 26th Ave, Forest Grove, neighbour 3900 short, W 18.5 ft"}
+  "1N1E13CB  -03800": {item: 542, why: "the plan needs ground in doubt: 6304 NE 25th Ave, N 19 ft, part of plat lot 5"}
+  "22E07DC01700": {item: 542, why: "the plan needs ground in doubt: 16529 SE Hampshire Ln, SW sliver up to 20 ft"}
+  "1S2E03CA  -05800": {item: 542, why: "the plan needs ground in doubt: 1906 SE 111th Ave, 9.3 ft, N or S"}
+  "1S118AD00200": {item: 542, why: "the plan needs ground in doubt: 16745 SW Vincent St, 19.5 ft, E or W"}
+  "1S213AB01200": {item: 542, why: "the plan needs ground in doubt: 19400 SW Kinnaman Rd, N 20 ft, road side"}
+  "1S1E19CD  -00300": {item: 542, why: "the plan needs ground in doubt: 5537 SW Garden Home Rd, S 25 ft, road side"}
+  "1S2E04DC  -01400": {item: 542, why: "the plan needs ground in doubt: 2244 SE 96th Dr, S 18 ft, road side"}
+  "34E20AC00901": {item: 542, why: "the plan needs ground in doubt: 525 NW 6th Ave, Estacada, S 30 ft, road side"}
+  "1S2E03DC  -09500": {item: 546, why: "the drive as drawn leaves over somebody else's ground; rel34's check redraws or holds it"}
+  "1S2E11DB  -05200": {item: 546, why: "the drive as drawn leaves over somebody else's ground; rel34's check redraws or holds it"}
+  "1N2E18CD  -04100": {item: 546, why: "the drive as drawn leaves over somebody else's ground; rel34's check redraws or holds it"}
+  "22E19BD01000": {item: 546, why: "the drive as drawn leaves over somebody else's ground; rel34's check redraws or holds it"}
+  "1S2E14CA  -05100": {item: 546, why: "the drive as drawn leaves over somebody else's ground; rel34's check redraws or holds it"}
+  "1S2E14CB  -13700": {item: 546, why: "the drive as drawn leaves over somebody else's ground; rel34's check redraws or holds it"}
+  "1N2E22CD  -08300": {item: 546, why: "the drive as drawn leaves over somebody else's ground; rel34's check redraws or holds it"}
+  "1S124DA00300": {item: 546, why: "the drive as drawn leaves over somebody else's ground; rel34's check redraws or holds it"}
+  "1S107BB01100": {item: 546, why: "the drive as drawn leaves over somebody else's ground; rel34's check redraws or holds it"}
+  "22E07BD09100": {item: 546, why: "the drive as drawn leaves over somebody else's ground; rel34's check redraws or holds it"}
+  "12E29AB02000": {item: 546, why: "the drive as drawn leaves over somebody else's ground; rel34's check redraws or holds it"}
+  "1N2E22CB  -03700": {item: 546, why: "the drive as drawn leaves over somebody else's ground; rel34's check redraws or holds it"}
+  "1S3E13CD  -00500": {item: 546, why: "the drive as drawn leaves over somebody else's ground; rel34's check redraws or holds it"}
+  "1S1E33CC  -01800": {item: 546, why: "the drive lands on tract 1S1E33CC -TR-A, a tree-covered strip with no pavement and no street name; the lot fronts Orchard Hill Rd"}
+  "1N224CB07000": {item: 542, why: "the outline is 15% over the recorded area (11,508 against 10,019 sq ft) and the plan has no room to lose the ground on either side; the plat settles it"}
+  "1N2E26CC  -04300": {item: 543, why: "a bank that owns its own building and lot inside San Rafael Center. Steph ruled shopping centers RED; whether a separately owned lot inside one counts is not answered"}
