@@ -12167,27 +12167,12 @@ def _townhouse_unfinished(s: Screened) -> bool:
     )
 
 
-def _apartment_unfinished(s: Screened) -> bool:
-    """Whether ``s``, a finished answer short of GREEN, is the townhouse form
-    kept over an apartment form that had come out as well or better part way
-    through: :func:`_townhouse_unfinished` the other way round."""
-    forms = s.forms or {}
-    colour = (forms.get(APARTMENT) or {}).get("colour")
-    return (
-        s.signed.colour is not flag_plan.Colour.green
-        and s.design.plat is not Plat.one_lot
-        and forms.get("kept") == TOWNHOMES
-        and colour in (flag_plan.Colour.green.value, flag_plan.Colour.yellow.value)
-        and _COLOUR[flag_plan.Colour(colour)] <= _COLOUR[s.signed.colour]
-    )
-
-
 def townhouse_end_checked(
     designs: Sequence[Design], got: Sequence[Screened], *, again: Callable[[Sequence[Design]], list[Screened]]
 ) -> list[Screened]:
     """``got`` -- the whole screen's finished answers -- with each lot short of
-    GREEN on one form put through the whole screen on the other too, wherever
-    that one tied or beat it part way (FOLLOWUPS 369).
+    GREEN on the apartment form put through the whole screen as townhouses
+    too, wherever those tied or beat it part way (FOLLOWUPS 369).
 
     :func:`townhouse_checked` compares the forms before the last checks and a
     tie keeps the apartment plan. Where a last check then fails that plan (the
@@ -12199,21 +12184,9 @@ def townhouse_end_checked(
     only where strictly better, with the land division beside it, and either
     way both finished answers are recorded. A GREEN lot is never asked, so
     none can fall; its townhouses' record is finished once the lot's row is
-    written (:func:`other_form_finished`).
-
-    The townhouses are kept part way too, where they alone were GREEN or held
-    on what another spot clears, and may fail the same last checks
-    (1S1E19BC  -05200, the steps): the pod on its one lot is then asked, alone
-    (:func:`one_lot_alone`), on the same terms and with no land division."""
+    written (:func:`other_form_finished`)."""
     out = list(got)
     for i, (design, s) in enumerate(zip(designs, got)):
-        if _apartment_unfinished(s):
-            with one_lot_alone():
-                (alt,) = again([design])
-            better = _COLOUR[alt.signed.colour] < _COLOUR[s.signed.colour]
-            forms = forms_record(alt, s, kept=APARTMENT if better else TOWNHOMES)
-            out[i] = dataclasses.replace(alt if better else s, forms=forms)
-            continue
         if not _townhouse_unfinished(s):
             continue
         (alt,) = again([townhouse(design)])
