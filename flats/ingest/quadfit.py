@@ -302,6 +302,7 @@ from flats.ingest import (
     lower_floor,
     missed_streets,
     moved_plan,
+    others_ground,
     passing_plan,
     place_read,
     pdx_behind,
@@ -2251,7 +2252,9 @@ class QuadfitLot:
     #: (:mod:`flats.geom.busy_fronts`); None where the rule does not reach it.
     busy_fronts: busy_fronts.BusyFronts | None = None
     #: Each street line on a state highway, with the highway's words
-    #: (:mod:`flats.ingest.state_highway`): a drive opening on one is held.
+    #: (:mod:`flats.ingest.state_highway`): a drive opening on one is held. And
+    #: each stretch of one with somebody else's ground outside it
+    #: (:mod:`flats.ingest.others_ground`), held the same way.
     state_highway_at: tuple[state_highway.HighwayAt, ...] = ()
     #: How far inside the street lot lines a sidewalk easement is taken to
     #: reach, at its worst (:func:`with_sidewalk_easement`): every street
@@ -10098,7 +10101,8 @@ def drive_spot_checked(s: Screened, lot: QuadfitLot) -> Screened:
     too (:mod:`flats.ingest.busier_street`, FOLLOWUPS 366).
 
     Then, in every place, a plan none of whose drives stands clear of a state
-    highway is YELLOW too (:func:`flats.ingest.state_highway.hold`). That is
+    highway, or of somebody else's ground (:mod:`flats.ingest.others_ground`,
+    FOLLOWUPS 546), is YELLOW too (:func:`flats.ingest.state_highway.hold`). That is
     asked too of a plan an unanswered fact alone holds YELLOW: each answer
     stops at the same highway, so :func:`_bounded` could not clear the fact,
     and the row would show the fact and never the highway."""
@@ -10111,6 +10115,8 @@ def drive_spot_checked(s: Screened, lot: QuadfitLot) -> Screened:
         if busier_street.WRONG in wrong:
             return busier_street.hold(s, wrong)
         opens = drive_spot_missed(s, lot, lets) if lot.state_highway_at else ()
+        if others_ground.said(opens):
+            return others_ground.hold(s, opens)
         return state_highway.hold(s, opens) if opens else s
     flag = flag_plan.Flag(
         DRIVE_SPOT,
@@ -22920,6 +22926,8 @@ def run(
         log(f"bridge: driveway spacing read on {spaced:,} lots")
     fronted = state_highway.mark(rows, load_street_network(roads))
     log(f"bridge: a street line on a state highway on {fronted:,} lots")
+    landed = others_ground.mark(rows, fabric, roads, log)
+    log(f"bridge: a street line no drive may leave by, somebody else's ground outside it, on {landed['lots']:,} lots {dict(landed)}")
     owned = with_owner_hold(rows)
     beside = with_public_beside(rows, fabric, skip)
     log(f"bridge: lot-line buffers: a public or institutional neighbour beside {beside:,} lots")

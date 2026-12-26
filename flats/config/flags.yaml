@@ -381,6 +381,21 @@ types:
     approved_by: null
     approved_on: null
     raised_from: [DRIVE_BUSIER_STREET]
+  ACCESS-DRIVE-OTHERS-GROUND:
+    description: "The drive of the plan as drawn leaves the lot onto another owner's lot, a strip between the lot and the street, or a private lane with no name, and the lot has another street (FOLLOWUPS 546)"
+    kind: categorical
+    risk: likely
+    severity: 6
+    absorbs: null
+    resolution: per_lot_review
+    scope: per_lot
+    key: [lot]
+    path: "Draw the plan with its drive on the lot's other street; else a recorded easement over the ground the drive crosses (a title report)"
+    priority: next
+    status: pending
+    approved_by: null
+    approved_on: null
+    raised_from: [DRIVE_ON_OTHERS_GROUND]
   PARKING-STRIP-UNCONFIRMED:
     description: "The plan fits only without the planted strip the city keeps between parking and the lot lines; whether a townhome project owes it is open"
     kind: categorical

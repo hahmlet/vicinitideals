@@ -948,6 +948,11 @@ STATE_HIGHWAY_DRIVEWAY = "STATE_HIGHWAY_DRIVEWAY"
 #: another plan may open on the right one (:mod:`flats.ingest.busier_street`,
 #: FOLLOWUPS 366).
 DRIVE_BUSIER_STREET = "DRIVE_BUSIER_STREET"
+#: The drawn plan's drive leaves the lot over a line it fronts a street on, but
+#: onto another's lot, a strip or an unnamed private lane lying before it, and
+#: the lot has another street. YELLOW, never RED
+#: (:mod:`flats.ingest.others_ground`, FOLLOWUPS 546).
+DRIVE_ON_OTHERS_GROUND = "DRIVE_ON_OTHERS_GROUND"
 #: A housing authority owns the lot bare and untaxed, by the county's owner
 #: of record (flats/config/roll_red.yaml, :func:`flats.geom.roll.owner_hold`).
 #: YELLOW with a flag: not RED as other public land is, and never GREEN on
@@ -8102,6 +8107,7 @@ __all__ = [
     "DRIVEWAY_SPACING_UNREAD",
     "STATE_HIGHWAY_DRIVEWAY",
     "DRIVE_BUSIER_STREET",
+    "DRIVE_ON_OTHERS_GROUND",
     "HOUSING_AUTHORITY_LAND",
     "MINOR_ACCESS_HOMES_UNCOUNTED",
     "STREET_LINE_LIMITED_WAY",
