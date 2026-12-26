@@ -7,6 +7,9 @@ formulas) and changes no arithmetic:
 
 * the loans: amount, share of all debt, rate, how each is paid, its
   reserve fund;
+* a junior loan's bond rules (FOLLOWUPS 401): the deposit ahead of it, the
+  fees behind it and what each was paid, its target paydown, a current-pay
+  rate, overdue interest, redemption from surplus, the reserves it holds;
 * how a loan with its lender's own tests was sized: the lender's NOI, what
   each test allows, which one binds;
 * coverage by loan year for a loan tested every year;
@@ -172,6 +175,77 @@ def _how_paid(src: dict) -> str:
     if isinstance(fund, dict) and fund.get("pays_interest"):
         what += "; its reserve fund pays the interest first, until it is used up"
     return f"From leftover cash: {share:g}% {of}, {what}" if share is not None else f"From leftover cash, {what}"
+
+
+def _pct_text(value: Any) -> str:
+    n = _num(value)
+    return f"{n:g}%" if n is not None else ""
+
+
+def _junior_rules(w: _Writer, loan: Any) -> None:
+    """A leftover-cash loan's bond rules (FOLLOWUPS 401), as set, and
+    what the last Calculate paid. The app applies them month by month; the
+    Cash Flow sheet carries their result (its reserves row and the loans'
+    repayments), not a formula for each rule."""
+    from app.engines.equity_flows import fee_after_raw
+
+    src = loan.source or {}
+    lc = src.get("leftover_cash")
+    if not isinstance(lc, dict):
+        return
+    rows: list[tuple[str, list[Any], str]] = []
+    dep = lc.get("deposit_before")
+    if isinstance(dep, dict):
+        paid = src.get("leftover_cash_deposit_paid") or {}
+        rows.append((f"Taken ahead of it: {dep.get('label') or 'Deposit'}, first year",
+                     [_num(dep.get("annual_amount")), f"grows {_pct_text(dep.get('growth_pct') or 0)} a year",
+                      "paid in all", _num(paid.get("total"))], ACCOUNTING))
+    fees = fee_after_raw(lc)
+    record = src.get("leftover_cash_fee_paid") or {}
+    by_fee = record.get("by_fee") or ([{"total": record.get("total")}] if len(fees) == 1 else [])
+    for k, fee in enumerate(fees):
+        total = by_fee[k].get("total") if k < len(by_fee) else None
+        what = []
+        if _num(fee.get("annual_amount")):
+            what.append(f"{_num(fee.get('annual_amount')):,.0f} a year, grows {_pct_text(fee.get('growth_pct') or 0)}")
+        if _num(fee.get("revenue_pct")):
+            what.append(f"{_pct_text(fee.get('revenue_pct'))} of income")
+        rows.append((f"Paid behind it ({k + 1}): {fee.get('label') or 'Fee'}",
+                     ["; ".join(what), "paid in all", _num(total)], ACCOUNTING))
+    target = lc.get("target_balances")
+    if isinstance(target, dict) and target.get("balances"):
+        bal = [b for b in (_num(x) for x in target["balances"]) if b is not None]
+        every = int(_num(target.get("every_months")) or 6)
+        first = int(_num(target.get("first_month")) or every)
+        if bal:
+            rows.append(("Paid down to a target balance on each payment date",
+                         [f"{len(bal)} dates, every {every} months from loan month {first}",
+                          "first", bal[0], "last", bal[-1]], ACCOUNTING))
+    if _num(lc.get("current_rate_pct")) is not None:
+        rows.append(("Cash pays it at most (a year, on principal plus deferred interest)",
+                     [_num(lc.get("current_rate_pct")), "the rest builds up at the loan's rate, paid at the sale"],
+                     _PCT))
+    if _num(lc.get("overdue_spread_pct")):
+        rows.append(("Overdue interest bears the loan's rate plus",
+                     [_num(lc.get("overdue_spread_pct"))], _PCT))
+    if lc.get("redeemed_from_surplus"):
+        rows.append(("Paid down from what the share has left once every junior and fee is paid", ["yes"],
+                     ACCOUNTING))
+    res = lc.get("reserves")
+    if isinstance(res, dict) and _num(res.get("amount")):
+        amount = _num(res.get("amount")) or 0.0
+        rate = _num(res.get("earnings_rate_pct")) or 0.0
+        rows.append(("Reserves held with it", [amount, f"earning {rate:g}% a year",
+                                                amount * rate / 100,
+                                                "handed back at payoff" if res.get("released_at_payoff")
+                                                else "not handed back"], ACCOUNTING))
+    if not rows:
+        return
+    w.section(f"{loan.label}: junior bond rules", 6)
+    for label, values, fmt in rows:
+        w.line(label, values, fmt=fmt)
+    w.note("These rules are applied by the app each month. The Cash Flow sheet shows what they come to (the "
+           "reserves' row, the loans' repayments); it has no formula for them.", 6)
 
 
 def _loans(w: _Writer, ctx: dict) -> None:
@@ -455,6 +529,7 @@ def build_financing_tables(ws: Worksheet, ctx: dict) -> None:
     w.row = 2
     _loans(w, ctx)
     for loan in _debt(ctx):
+        _junior_rules(w, loan)
         _sizing(w, loan)
         _coverage_by_loan_year(w, loan)
         _by_property(w, loan)

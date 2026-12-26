@@ -468,3 +468,29 @@ def test_issue_price_discount_and_premium(raw, expected) -> None:
     from app.services.model_builder_forms.capital_module import parse_issue_price_form
 
     assert parse_issue_price_form(FormData([("source_issue_price_pct", raw)])) == expected
+
+
+def test_the_junior_papers_rules_store_nothing_when_blank() -> None:
+    """FOLLOWUPS 401: blank or nonsense boxes store nothing; one fee stays a
+    single fee (not a list), so a deal saved before keeps its shape."""
+    from app.services.model_builder_forms.capital_module import parse_leftover_cash_form
+
+    base = [("source_payment_type", "leftover_cash"), ("source_leftover_share_pct", "75")]
+    assert parse_leftover_cash_form(FormData(base + [
+        ("source_leftover_fee2_label", "Asset manager fee"), ("source_leftover_fee2_amount", ""),
+        ("source_leftover_deposit_label", "Deposit"), ("source_leftover_deposit_amount", "0"),
+        ("source_leftover_target_balances", "  "), ("source_leftover_current_rate_pct", "250"),
+        ("source_leftover_overdue_spread_pct", ""), ("source_leftover_reserves_amount", "5000"),
+    ])) == {"share_pct": 75.0}
+    one = parse_leftover_cash_form(FormData(base + [
+        ("source_leftover_fee2_label", "Asset manager fee"),
+        ("source_leftover_fee2_amount", "150000"),
+    ]))
+    assert one["fee_after"] == {"label": "Asset manager fee", "annual_amount": 150000.0}
+
+
+def test_target_balances_typed_any_usual_way() -> None:
+    from app.services.model_builder_forms.capital_module import _balance_tokens
+
+    assert _balance_tokens("15,250,000, 15,190,000\n$15,110,000") == ["15250000", "15190000", "15110000"]
+    assert _balance_tokens("15250000,15190000;15110000") == ["15250000", "15190000", "15110000"]

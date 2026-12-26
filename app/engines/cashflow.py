@@ -64,6 +64,7 @@ from app.engines.equity_flows import (
     PAYOFF_LABEL_PREFIX,
     equity_series as _equity_series,
     funders_in_stack_order as _funders_in_stack_order,
+    held_reserves as _held_reserves,
     leftover_cash_terms as _leftover_cash_terms,
     unlevered_series as _unlevered_series,
 )
@@ -1436,6 +1437,14 @@ async def _compute_project_cashflow(
     _release_reserve_funds(
         deal_uuid, capital_modules, use_lines, cash_flow_rows,
         net_cash_flow_series, line_item_rows, phases,
+    )
+    # Reserves held with a junior loan earn interest until it is paid off
+    # and may come back then (FOLLOWUPS 401).
+    _book_held_reserves(
+        deal_uuid, capital_modules, cash_flow_rows, net_cash_flow_series, line_item_rows, phases,
+        await _loan_shares(session, {
+            m.id: m for m in capital_modules if _is_debt_cm(m) and _held_reserves(m.source)
+        }, project.id),
     )
     # A tax escrow comes back when the exemption is granted, at the latest
     # when its loan is paid off (FOLLOWUPS 285).
@@ -3799,6 +3808,64 @@ def _release_reserve_funds(
              "capital_module_id": str(mid)},
         ))
         total += held
+    return total
+
+
+#: Reserves held with a junior loan (FOLLOWUPS 401): their earnings, and
+#: their coming back when the loan is paid off.
+HELD_RESERVES_EARNINGS_SUFFIX = " — Interest earned on reserves held"
+HELD_RESERVES_RELEASE_SUFFIX = " — Reserves held released"
+
+
+def _book_held_reserves(
+    deal_uuid, capital_modules: list, cash_flow_rows: list, net_cash_flow_series: list,
+    line_item_rows: list, phases: list, shares: dict | None = None,
+) -> Decimal:
+    """Reserves held with a loan paid from leftover cash
+    (``leftover_cash.reserves``, FOLLOWUPS 401): the reserve funds a junior
+    indenture holds (a debt service reserve, an operating reserve), raised
+    at closing as ordinary cost lines. Each month from the loan's first
+    month through the month it is paid off (``_payoff_row``) they earn a
+    twelfth of their yearly rate, an inflow below NOI; when
+    ``released_at_payoff`` the dollars come back in that month, an inflow
+    the junior loans are repaid from. Both reach the leftover cash, so the
+    juniors' share counts them, as the memoranda's projections do. A loan
+    several properties share splits the amount by ``shares``. Mutates the
+    rows; returns the total booked."""
+    total = ZERO
+    if not cash_flow_rows:
+        return total
+    for m in capital_modules:
+        held = _held_reserves(getattr(m, "source", None)) if _is_debt_cm(m) else None
+        if held is None:
+            continue
+        amount = _q(held.amount * (shares or {}).get(m.id, ONE))
+        if amount <= ZERO:
+            continue
+        loan = getattr(m, "label", None) or "Loan"
+        mid = str(getattr(m, "id", ""))
+        payoff = _payoff_row(m, capital_modules, cash_flow_rows, phases)
+        start = _loan_start_abs_month(m, phases)
+        monthly = _q(amount * held.earnings_rate / Decimal("12"))
+        bookings: list[tuple[object, Decimal, str, str]] = []
+        if monthly > ZERO:
+            bookings += [
+                (row, monthly, HELD_RESERVES_EARNINGS_SUFFIX, "held_reserves_earnings")
+                for row in cash_flow_rows if start <= row.period <= payoff.period
+                and not (row.period == start and row.period_type == PeriodType.acquisition)
+            ]
+        if held.released_at_payoff:
+            bookings.append((payoff, amount, HELD_RESERVES_RELEASE_SUFFIX, "held_reserves_released"))
+        for row, value, suffix, detail in bookings:
+            row.net_cash_flow = _q(_to_decimal(row.net_cash_flow) + value)
+            idx = cash_flow_rows.index(row)
+            net_cash_flow_series[idx] = _q(_to_decimal(net_cash_flow_series[idx]) + value)
+            line_item_rows.append(_expense_line_item(
+                deal_uuid, row.period, LineItemCategory.capital_event, f"{loan}{suffix}", value,
+                {"phase": row.period_type.value, "direction": "inflow", "detail": detail,
+                 "capital_module_id": mid},
+            ))
+            total += value
     return total
 
 

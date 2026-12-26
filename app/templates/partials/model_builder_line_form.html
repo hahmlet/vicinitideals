@@ -1211,9 +1211,17 @@ function ulTimingChanged(val) {
   </div>
   {# Junior bond terms (FOLLOWUPS 285 slice 5): a shared slice of leftover
      cash, interest only, interest that lapses, and a yearly fee behind the loan. #}
-  {%- set _lcf = _lc.get('fee_after') if _lc and _lc.get('fee_after') is mapping else {} -%}
-  {%- set _lc_junior = _lc and (_lc.get('share_of') == 'pool' or _lc.get('pays') == 'interest' or _lc.get('cumulative') is sameas false or _lcf) -%}
+  {#- fee_after is one fee, or a list paid in order (FOLLOWUPS 401). -#}
+  {%- set _lcfa = _lc.get('fee_after') if _lc else none -%}
+  {%- set _lcfs = ([_lcfa] if _lcfa is mapping else ((_lcfa | select('mapping') | list) if _lcfa is iterable and _lcfa is not string else [])) -%}
+  {%- set _lcf = _lcfs[0] if _lcfs else {} -%}
+  {%- set _lcdep = _lc.get('deposit_before') if _lc and _lc.get('deposit_before') is mapping else {} -%}
+  {%- set _lctb = _lc.get('target_balances') if _lc and _lc.get('target_balances') is mapping else {} -%}
+  {%- set _lcres = _lc.get('reserves') if _lc and _lc.get('reserves') is mapping else {} -%}
+  {%- set _lc_rules = _lc and (_lcfs | length > 1 or _lcdep or _lctb or _lcres or _lc.get('current_rate_pct') is not none or _lc.get('overdue_spread_pct') is not none or _lc.get('redeemed_from_surplus')) -%}
+  {%- set _lc_junior = _lc and (_lc.get('share_of') == 'pool' or _lc.get('pays') == 'interest' or _lc.get('cumulative') is sameas false or _lcf or _lc_rules) -%}
   {%- set _lcp = src.get('leftover_cash_fee_paid') if src.get('leftover_cash_fee_paid') is mapping else none -%}
+  {%- set _lcdp = src.get('leftover_cash_deposit_paid') if src.get('leftover_cash_deposit_paid') is mapping else none -%}
   <div class="form-row leftover-cash-only" data-testid="junior-terms-row" {% if _lc is none %}style="display:none"{% endif %}>
     <div class="form-field">
       <details {% if _lc_junior %}open{% endif %}>
@@ -1274,8 +1282,113 @@ function ulTimingChanged(val) {
         </label>
         <div class="form-hint">For junior bonds under their own indenture. Shared: several junior loans and fees draw on one slice (say 75%) of each month's leftover cash, in Stack Position order, and the rest stays with the owner; give each of them the same share. The fee is paid monthly from that same slice, after this loan and before the next (e.g. a sponsor's administration fee payable after the first junior class).</div>
         {% if _lcp %}
-        <div class="form-hint" data-testid="lc-fee-paid">From the last compute: {{ _lcp.get('label') }} paid {{ (_lcp.get('total') or 0) | float | currency }} in all{% if _lcp.get('by_year') %} (by year: {% for y in _lcp.get('by_year') %}{{ (y or 0) | float | currency }}{% if not loop.last %}, {% endif %}{% endfor %}){% endif %}.</div>
+        <div class="form-hint" data-testid="lc-fee-paid">From the last compute: {{ _lcp.get('label') }} paid {{ (_lcp.get('total') or 0) | float | currency }} in all{% if _lcp.get('by_year') %} (by year: {% for y in _lcp.get('by_year') %}{{ (y or 0) | float | currency }}{% if not loop.last %}, {% endif %}{% endfor %}){% endif %}.{% if _lcp.get('by_fee') %} Of it: {% for f in _lcp.get('by_fee') %}{{ f.get('label') }} {{ (f.get('total') or 0) | float | currency }}{% if not loop.last %}; {% endif %}{% endfor %}.{% endif %}</div>
         {% endif %}
+        {# The junior papers' own rules (FOLLOWUPS 401), each off until filled in. #}
+        <details style="margin-top:10px" data-testid="lc-rules" {% if _lc_rules %}open{% endif %}>
+          <summary style="cursor:pointer;font-size:13px;font-weight:600">More rules from the bond papers{% if _lc_rules %} (on){% endif %}</summary>
+          {% for _n in [2, 3] %}
+          {%- set _fx = _lcfs[_n - 1] if _lcfs | length >= _n else {} -%}
+          <div style="font-size:13px;margin-top:8px">Fee {{ _n }} behind this loan, paid after the one above</div>
+          <div style="display:grid;grid-template-columns:2fr 1fr 1fr 1fr;gap:6px 10px;margin-top:4px">
+            <label style="font-size:13px">What it is
+              <input class="form-input" type="text" name="source_leftover_fee{{ _n }}_label" maxlength="120" data-testid="lc-fee{{ _n }}-label"
+                     value="{{ _fx.get('label') or '' }}" placeholder="e.g. Asset manager fee">
+            </label>
+            <label style="font-size:13px">First year ($)
+              <input class="form-input" type="number" name="source_leftover_fee{{ _n }}_amount" step="1" min="0" data-testid="lc-fee{{ _n }}-amount"
+                     value="{{ _fx.get('annual_amount') | int if _fx.get('annual_amount') is not none else '' }}" placeholder="no fee">
+            </label>
+            <label style="font-size:13px">Grows (% a year)
+              <input class="form-input" type="number" name="source_leftover_fee{{ _n }}_growth_pct" step="0.01" min="0" max="100"
+                     value="{{ _fx.get('growth_pct') if _fx.get('growth_pct') is not none else '' }}" placeholder="0">
+            </label>
+            <label style="font-size:13px">Plus % of income
+              <input class="form-input" type="number" name="source_leftover_fee{{ _n }}_revenue_pct" step="0.01" min="0" max="25"
+                     value="{{ _fx.get('revenue_pct') if _fx.get('revenue_pct') is not none else '' }}" placeholder="none">
+            </label>
+          </div>
+          <div style="display:flex;gap:16px;font-size:13px;margin-top:4px">
+            <label style="display:flex;gap:6px;align-items:center">
+              <input type="checkbox" name="source_leftover_fee{{ _n }}_cumulative" value="1" {% if _fx.get('cumulative') %}checked{% endif %}>
+              Still owed later when not paid in its month
+            </label>
+            <label style="display:flex;gap:6px;align-items:center">
+              <input type="checkbox" name="source_leftover_fee{{ _n }}_to_sponsor" value="1" {% if _fx.get('to_sponsor') %}checked{% endif %}>
+              Paid to the sponsor's side
+            </label>
+          </div>
+          {% endfor %}
+          <div style="font-size:13px;margin-top:10px">A deposit taken ahead of this loan (e.g. a capital expense account's $50 a unit)</div>
+          <div style="display:grid;grid-template-columns:2fr 1fr 1fr;gap:6px 10px;margin-top:4px">
+            <label style="font-size:13px">What it is
+              <input class="form-input" type="text" name="source_leftover_deposit_label" maxlength="120" data-testid="lc-deposit-label"
+                     value="{{ _lcdep.get('label') or '' }}" placeholder="e.g. Capital expense deposit">
+            </label>
+            <label style="font-size:13px">First year ($)
+              <input class="form-input" type="number" name="source_leftover_deposit_amount" step="1" min="0" data-testid="lc-deposit-amount"
+                     value="{{ _lcdep.get('annual_amount') | int if _lcdep.get('annual_amount') is not none else '' }}" placeholder="none">
+            </label>
+            <label style="font-size:13px">Grows (% a year)
+              <input class="form-input" type="number" name="source_leftover_deposit_growth_pct" step="0.01" min="0" max="100"
+                     value="{{ _lcdep.get('growth_pct') if _lcdep.get('growth_pct') is not none else '' }}" placeholder="0">
+            </label>
+          </div>
+          <label style="display:flex;gap:6px;align-items:center;font-size:13px;margin-top:4px">
+            <input type="checkbox" name="source_leftover_deposit_cumulative" value="1" {% if _lcdep.get('cumulative') %}checked{% endif %}>
+            Still owed later when not paid in its month
+          </label>
+          {% if _lcdp %}
+          <div class="form-hint" data-testid="lc-deposit-paid">From the last compute: {{ _lcdp.get('label') }} took {{ (_lcdp.get('total') or 0) | float | currency }} in all.</div>
+          {% endif %}
+          <div style="font-size:13px;margin-top:10px">Paid down to a target balance on each payment date, from cash right after its interest</div>
+          <div style="display:grid;grid-template-columns:3fr 1fr 1fr;gap:6px 10px;margin-top:4px">
+            <label style="font-size:13px">Balance after each date, in order
+              <textarea class="form-input" name="source_leftover_target_balances" rows="2" data-testid="lc-target-balances"
+                        placeholder="e.g. 15250000, 15190000, 15110000">{{ (_lctb.get('balances') or []) | map('int') | join(', ') }}</textarea>
+            </label>
+            <label style="font-size:13px">Dates every (months)
+              <input class="form-input" type="number" name="source_leftover_target_every_months" step="1" min="1" max="12"
+                     value="{{ _lctb.get('every_months') or '' }}" placeholder="6">
+            </label>
+            <label style="font-size:13px">First date (loan month)
+              <input class="form-input" type="number" name="source_leftover_target_first_month" step="1" min="1"
+                     value="{{ _lctb.get('first_month') or '' }}" placeholder="6">
+            </label>
+          </div>
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:6px 10px;margin-top:10px">
+            <label style="font-size:13px">Cash pays it at most (% a year, on principal plus unpaid interest)
+              <input class="form-input" type="number" name="source_leftover_current_rate_pct" step="0.01" min="0" max="100" data-testid="lc-current-rate"
+                     value="{{ _lc.get('current_rate_pct') if _lc and _lc.get('current_rate_pct') is not none else '' }}" placeholder="the loan's rate">
+              <span class="form-hint" style="display:block">e.g. 7 on a 10% bond: the rest builds up at 10% and is paid at the sale.</span>
+            </label>
+            <label style="font-size:13px">Overdue interest bears the rate plus (%)
+              <input class="form-input" type="number" name="source_leftover_overdue_spread_pct" step="0.01" min="0" max="25" data-testid="lc-overdue-spread"
+                     value="{{ _lc.get('overdue_spread_pct') if _lc and _lc.get('overdue_spread_pct') is not none else '' }}" placeholder="none">
+              <span class="form-hint" style="display:block">e.g. 2: a Default Rate of the coupon plus 2%.</span>
+            </label>
+          </div>
+          <label style="display:flex;gap:6px;align-items:center;font-size:13px;margin-top:6px">
+            <input type="checkbox" name="source_leftover_surplus" value="1" data-testid="lc-surplus" {% if _lc and _lc.get('redeemed_from_surplus') %}checked{% endif %}>
+            Paid down from what the shared slice has left once every junior loan and fee is paid (a Surplus Fund)
+          </label>
+          <div style="font-size:13px;margin-top:10px">Reserves held with this loan (raised as cost lines above), and what they earn</div>
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:6px 10px;margin-top:4px">
+            <label style="font-size:13px">Held ($)
+              <input class="form-input" type="number" name="source_leftover_reserves_amount" step="0.01" min="0" data-testid="lc-reserves-amount"
+                     value="{{ _lcres.get('amount') if _lcres.get('amount') is not none else '' }}" placeholder="none">
+            </label>
+            <label style="font-size:13px">Earning (% a year)
+              <input class="form-input" type="number" name="source_leftover_reserves_rate_pct" step="0.01" min="0" max="25" data-testid="lc-reserves-rate"
+                     value="{{ _lcres.get('earnings_rate_pct') if _lcres.get('earnings_rate_pct') is not none else '' }}" placeholder="0">
+            </label>
+          </div>
+          <label style="display:flex;gap:6px;align-items:center;font-size:13px;margin-top:4px">
+            <input type="checkbox" name="source_leftover_reserves_released" value="1" data-testid="lc-reserves-released" {% if _lcres.get('released_at_payoff') %}checked{% endif %}>
+            Handed back when this loan is paid off
+          </label>
+          <div class="form-hint">The earnings come into the cash each month, so the shared slice counts them, as bond projections do.</div>
+        </details>
       </details>
     </div>
   </div>

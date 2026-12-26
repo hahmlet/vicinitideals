@@ -1735,3 +1735,91 @@ async def test_rent_drawer_shows_occupancy_for_per_unit_and_flat_streams(
     assert "rev-perunit-row" in parsed.found["amount_per_unit_monthly"]
     assert "rev-flat-row" in parsed.found["amount_fixed_monthly"]
     assert not {"rev-flat-row", "rev-perunit-row"} & set(parsed.found["stabilized_occupancy_pct"])
+
+
+async def test_debt_drawer_sets_the_junior_papers_rules(
+    client: AsyncClient, session: AsyncSession
+) -> None:
+    """FOLLOWUPS 401: the junior papers' rules on a loan paid from leftover
+    cash - a second and third fee behind it, a deposit ahead of it, a target
+    paydown schedule, a current-pay rate, overdue interest at a spread,
+    redemption from surplus, reserves held. Saved, shown again, read by the
+    engine as entered, and cleared by blanking the boxes."""
+    from app.engines.equity_flows import held_reserves, leftover_cash_terms
+
+    user, deal_model, _, _ = await _seed_scenario(session)
+    module = _debt_module(deal_model.id, label="Class A", source={
+        "interest_rate_pct": 7.5, "leftover_cash": {"share_pct": 85, "share_of": "pool"},
+    })
+    session.add(module)
+    await session.commit()
+    module_id, model_id = module.id, deal_model.id
+    await _auth(client, user.id)
+
+    async def drawer() -> str:
+        return (await client.get(f"/ui/models/{model_id}/line-form",
+                                 params={"type": "capital_modules", "id": str(module_id)})).text
+
+    async def save(**fields) -> dict:
+        resp = await client.put(
+            f"/ui/forms/{model_id}/capital-modules/{module_id}",
+            data=_debt_put_payload(
+                label="Class A", payments_section="1", source_payment_type="leftover_cash",
+                source_leftover_share_pct="85", source_leftover_share_of="pool",
+                source_leftover_interest_only="1", **fields),
+        )
+        assert resp.status_code in (200, 204), resp.text
+        session.expire_all()
+        return dict((await session.get(CapitalModule, module_id)).source)
+
+    html = await drawer()
+    assert 'data-testid="lc-rules"' in html and "More rules from the bond papers</summary>" in html
+
+    src = await save(
+        source_leftover_fee_label="Managing Member fee", source_leftover_fee_amount="55,296",
+        source_leftover_fee_growth_pct="3", source_leftover_fee_cumulative="1",
+        source_leftover_fee2_label="Incentive fee", source_leftover_fee2_revenue_pct="1",
+        source_leftover_fee3_label="Asset manager fee", source_leftover_fee3_amount="$150,000",
+        source_leftover_fee3_to_sponsor="1",
+        source_leftover_deposit_label="Capital expense deposit",
+        source_leftover_deposit_amount="28800", source_leftover_deposit_growth_pct="3",
+        source_leftover_deposit_cumulative="1",
+        source_leftover_target_balances="15,250,000 15190000\n15110000",
+        source_leftover_target_every_months="6", source_leftover_target_first_month="12",
+        source_leftover_current_rate_pct="7", source_leftover_overdue_spread_pct="2",
+        source_leftover_surplus="1",
+        source_leftover_reserves_amount="1770958.25", source_leftover_reserves_rate_pct="4.79",
+        source_leftover_reserves_released="1",
+    )
+    lc = src["leftover_cash"]
+    assert [f["label"] for f in lc["fee_after"]] == [
+        "Managing Member fee", "Incentive fee", "Asset manager fee"]
+    assert lc["fee_after"][2] == {"label": "Asset manager fee", "annual_amount": 150000.0,
+                                  "to_sponsor": True}
+    assert lc["deposit_before"] == {"label": "Capital expense deposit", "annual_amount": 28800.0,
+                                    "growth_pct": 3.0, "cumulative": True}
+    assert lc["target_balances"] == {"every_months": 6, "first_month": 12,
+                                     "balances": [15250000.0, 15190000.0, 15110000.0]}
+    assert (lc["current_rate_pct"], lc["overdue_spread_pct"], lc["redeemed_from_surplus"]) == (
+        7.0, 2.0, True)
+    assert lc["reserves"] == {"amount": 1770958.25, "earnings_rate_pct": 4.79,
+                              "released_at_payoff": True}
+    # The engine reads what was stored.
+    terms = leftover_cash_terms(src)
+    assert len(terms.fees) == 3 and terms.deposit is not None and terms.target is not None
+    assert terms.current_rate is not None and terms.surplus is True
+    assert held_reserves(src).released_at_payoff is True
+
+    html = await drawer()
+    assert "More rules from the bond papers (on)" in html
+    assert 'name="source_leftover_fee3_label"' in html and 'value="Asset manager fee"' in html
+    assert 'value="Capital expense deposit"' in html
+    assert "15250000, 15190000, 15110000</textarea>" in html
+    box = html[html.index('data-testid="lc-current-rate"'):]
+    assert 'value="7.0"' in box[:box.index(">")]
+    box = html[html.index('data-testid="lc-reserves-released"'):]
+    assert "checked" in box[:box.index(">")]
+
+    # Blank boxes on a later save: the rules go, the plain junior terms stay.
+    src = await save()
+    assert src["leftover_cash"] == {"share_pct": 85.0, "share_of": "pool", "pays": "interest"}

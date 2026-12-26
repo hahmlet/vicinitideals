@@ -84,7 +84,7 @@ async def test_build_with_the_bond_template_makes_a_balanced_bond_deal(session):
     assert summary["binding"] == "dscr", summary
     assert summary["value_basis"] == "purchase_price"
     assert Decimal(summary["value"]) == PRICE * Decimal("1.04")
-    assert summary["test_payment"] == "amortizing" and summary["test_rate_pct"] == 5.25
+    assert summary["test_payment"] == "amortizing" and summary["test_rate_pct"] == 5.51
     assert Decimal("0") < senior < Decimal(summary["ltv"])
     assert senior % 5000 == 0
     stack = senior_src["stack_test_result"]

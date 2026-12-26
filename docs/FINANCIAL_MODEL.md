@@ -1486,7 +1486,8 @@ joins the same test and matches the same way: interest only until its first
 of three sinking fund dates, a $52,035,000 balloon, Class B sized to its par
 with $7,000,000 issued in kind, the 0.5% incentive fee behind Class A and
 the $200,000 administrator fee behind Class B. Its share of Available Cash
-Flow is not printed (75% assumed).
+Flow is not printed (75% assumed). The junior papers' own rules (reserves' earnings, target paydown, current-pay
+rate, overdue spread, surplus, several fees and a deposit) are §2.34.
 
 A fifth rebuild (`tests/engines/test_os_rebuild_nyc_pact.py`) checks the first
 closing with a large taxable series: NYC HDC Housing Impact Bonds 2025 C/D
@@ -2607,6 +2608,95 @@ any loan holds one.
 - An exemption that never comes is not modelled: Freddie can then require a
   partial prepayment of the bonds (Guide 8.19), and a precedent turned the
   leftover escrow into replacement reserve deposits. Neither is applied.
+
+### 2.34 The junior papers' own rules (Dec 2026, FOLLOWUPS 401)
+
+Five real closings' junior memoranda (Elliot Baymeadows, Clipper Cove,
+Evergreen Heights, Paddock Club & Fairways, 4252 Crenshaw) print six rules
+§2.21 could not express. Each is one more key on `source.leftover_cash`, off
+by default: a loan without them computes exactly as before.
+
+| `source.leftover_cash` key | Meaning |
+|---|---|
+| `reserves` | `{amount, earnings_rate_pct, released_at_payoff}`: reserve funds the junior indenture holds (a debt service reserve, an operating reserve), raised at closing as ordinary cost lines. They earn `earnings_rate_pct` a year from the loan's first month through the month it is paid off (`_payoff_row`), and when `released_at_payoff` the `amount` comes back in that month |
+| `target_balances` | `{balances, every_months (6), first_month (every_months)}`: the balance the loan should be down to after each payment date; dates are loan months `first_month`, `first_month + every_months`, ... (loan month 1 = its first month after funding) |
+| `current_rate_pct` | the most cash pays a month: this rate a year on principal plus the interest deferred before the month. The loan's own rate keeps accruing; the rest is deferred and paid at the sale. No principal is paid from cash (except from surplus) |
+| `overdue_spread_pct` | unpaid interest bears the loan's rate plus this (a Default Rate), whether or not the loan `compounds` |
+| `redeemed_from_surplus` | what the share has left once every leftover-cash loan and fee in the month is paid pays down this loan's principal; several marked loans in stack order |
+| `fee_after` as a list | several fees behind the loan, paid in the order listed (one dict is one fee, as before) |
+| `deposit_before` | a fee-shaped deposit (`label, annual_amount, growth_pct, cumulative, revenue_pct`) taken from the share ahead of the loan, e.g. a capital expense account's $50 a unit growing 3%. Not paid to anyone in the waterfall; not taken at the sale |
+
+**Reserves: earnings and release.** `_book_held_reserves` (cashflow.py)
+books each month's earnings, `amount x rate / 12` in cents, as an inflow
+capital event "<loan> — Interest earned on reserves held", and the release
+as "<loan> — Reserves held released". Both are in `net_cash_flow` below NOI,
+so they reach the leftover cash before the share is taken, as the
+memoranda's projections count them (Excess Cash Flow = NOI + investment
+earnings − senior debt service; Available Cash Flow = the share of it). The
+indentures' own definition adds investment income to the junior share in
+full; the projections' reading is used. Senior sizing and coverage use NOI
+and do not count them (the projections' senior coverage does). A loan
+several properties share splits the amount by each property's share.
+
+**One month on a junior loan** (`app/engines/equity_flows.py`, used by both
+the waterfall and the equity series):
+
+```
+junior_accrue (after the closing month):
+    base      = interest_base(...) + target_pending      # paid toward a date bears interest until it
+    current   = base_with_deferred × current_rate / 12   # the month's cap, if any
+    interest += base × rate / 12  (+ unpaid × (rate + spread) / 12, or × rate when compounding)
+    fees / deposit due += their twelfth (from the month the loan funds)
+    months += 1
+    target_due += the next date's amount × (1 / months in its window)   # cents that add up
+junior_pay (before the sale), each within leftover_cash_budget:
+    deposit ahead
+    loan budget (worked out once): interest (≤ current cap), target_due, then principal
+        unless interest only or current-pay
+    each fee behind, in order
+then, after every loan in the month: surplus_redemption for marked loans
+junior_month_end: non-cumulative fees and deposits lapse; on a target date
+    target_pending → 0 (the balance, and the interest, step down)
+```
+
+A target amount the cash cannot pay is carried into later months. At the
+sale each loan is repaid what it owes (deferred and overdue interest
+included) and the fees still owed are settled; a deposit still owed is not.
+
+**Outputs.** `leftover_cash_fee_paid` totals every fee behind the loan
+(label "A, B and C"), with `by_fee` when there are several;
+`leftover_cash_deposit_paid = {label, total, by_year}`. The yearly cash
+table lists the deposit before the loan and each fee after it; the sponsor
+earnings table counts each fee marked `to_sponsor`.
+
+**Workbook.** The Underwriting Cash Flow sheet has a "Reserves Held for
+Junior Bonds: Interest Earned & Released" row inside its Levered and
+Unlevered formulas; the Financing Tables sheet lists each loan's rules and
+what was paid, and says the app applies them month by month.
+
+**In the app:** debt drawer, payment type "from leftover cash" → "Junior
+bond terms" → "More rules from the bond papers". Saved templates and
+presets drop the target balances and the reserves' amount (one deal's
+dollars); the rate and the release tick travel.
+
+**Validation.** `tests/engines/test_os_rebuilds.py` and
+`tests/engines/test_crenshaw_rebuild.py` enter the five closings' rules as
+printed. Clipper's Class A interest falls $1,141,500 (year 2) to $1,007,438
+(year 9) and its balance is $13,250,000 after year 9, as printed; the
+printed coverage ratios match from each projection's steady years (Elliot
+2.10x, Evergreen 2.10x, Clipper 2.16x, Paddock 1.54x in year 9); Class B's
+payments match Clipper's, Evergreen's and Paddock's printed rows. Still
+different on purpose: the projections pay Class B and fees partly from the
+borrower's share (the indentures do not), and Crenshaw's indenture puts its
+administrator fee ahead of B-2, so B-2 lags its printed paydown. Unit tests:
+`tests/engines/test_junior_rules_401.py`; workbook
+`tests/exporters/test_junior_rules_export.py`.
+
+**Not modelled.** The Surplus Fund redeems monthly, not on interest dates.
+Crenshaw's surplus order (B-2 ahead of the senior-ranking B-1) is not
+expressible: marked loans are redeemed in stack order. Unpaid target
+principal bears no Default Rate. The incentive fee's $2,500-a-month floor
+with the management fee is not entered.
 
 ## 3. Reserves
 
