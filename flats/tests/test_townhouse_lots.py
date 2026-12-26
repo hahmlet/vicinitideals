@@ -532,6 +532,60 @@ def test_a_green_lot_is_never_asked_again(corpus, policies, monkeypatch) -> None
     assert got.signed.colour is Colour.green and asked == [Plat.one_lot]
 
 
+def _townhouses_kept(monkeypatch) -> None:
+    """Part way through the screen the townhouses are the form kept, the pod
+    on its one lot having read as well (:func:`quadfit.townhouse_checked`'s
+    tie, FOLLOWUPS 363)."""
+    real = quadfit.townhouse_checked
+
+    def kept(lot, got, **kw):
+        out = real(lot, got, **kw)
+        if any(s.forms is None for s in out):  # one form alone was asked for
+            return out
+        twins = quadfit._screen_plat(lot, [townhouse(s.design) for s in got], **kw)
+        return [
+            replace(quadfit.land_division_flagged(twin), forms={**s.forms, "kept": "townhomes"})
+            for s, twin in zip(out, twins)
+        ]
+
+    monkeypatch.setattr(quadfit, "townhouse_checked", kept)
+
+
+@pytest.mark.parametrize("ends", [Colour.green, Colour.yellow])
+def test_a_pod_on_one_lot_is_not_lost_to_townhouses_a_late_check_failed(corpus, policies, monkeypatch, ends) -> None:
+    """FOLLOWUPS 369 the other way round (1S1E19BC  -05200): the townhouses
+    are kept, the steps fail them, and the pod on its one lot had read as well."""
+    _townhouses_kept(monkeypatch)
+    asked = _late(monkeypatch, {Plat.one_lot: ends, Plat.unit_lots: Colour.red})
+    got = _portland(corpus, policies)
+
+    assert asked == [Plat.unit_lots, Plat.one_lot]
+    assert got.signed.colour is ends and got.design.plat is Plat.one_lot and not land_division(got)
+    forms = json.loads(quadfit.row_for(got)["forms"])
+    assert forms["kept"] == "apartment" and forms["apartment"]["colour"] == ends.value
+    assert forms["townhomes"]["colour"] == "red"
+
+
+@pytest.mark.parametrize("late", [Colour.yellow, Colour.red])
+def test_a_pod_on_one_lot_that_ends_no_better_leaves_the_townhouses(corpus, policies, monkeypatch, late) -> None:
+    """No colour on a part-way answer: both forms' records say how they ended."""
+    _townhouses_kept(monkeypatch)
+    _late(monkeypatch, {Plat.one_lot: Colour.red, Plat.unit_lots: late})
+    got = _portland(corpus, policies)
+
+    assert got.signed.colour is late and got.design.plat is Plat.unit_lots and len(land_division(got)) == 1
+    forms = json.loads(quadfit.row_for(got)["forms"])
+    assert forms["kept"] == "townhomes" and forms["townhomes"]["colour"] == late.value
+    assert forms["apartment"]["colour"] == "red"  # not "unknown": it was put to the end
+
+
+def test_green_townhouses_are_kept_without_asking_the_pod_on_one_lot(corpus, policies, monkeypatch) -> None:
+    _townhouses_kept(monkeypatch)
+    asked = _late(monkeypatch, {Plat.one_lot: Colour.red, Plat.unit_lots: Colour.green})
+    got = _portland(corpus, policies)
+    assert got.signed.colour is Colour.green and asked == [Plat.unit_lots]
+
+
 def _written(corpus, policies, monkeypatch, *, part_way: bool = False) -> dict:
     """The Portland RM1 lot's row as the batch writes it; ``part_way``, with
     a GREEN lot's other form left at its part-way answer."""
