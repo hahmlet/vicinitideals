@@ -27,17 +27,22 @@ from flats.tests.test_street_paved import FRONT, PLAN, SOUTH, _lot, _record, _sh
 pytestmark = pytest.mark.unit
 
 LANE = LineString([(0, 0), (0, 300)])
+#: As the upkeep list draws some streets: off the centreline.
+ASIDE = LineString([(17, 0), (17, 300)])
 LOTS = [*_main_road_lots((-25, 25)), box(25, 125, 100, 300), box(-100, 125, -25, 300)]
 
 
-def _surfaces(*lines, kind=ss.GRAVEL, seen=()):
-    return ss.Surfaces(np.asarray(lines, dtype=object), np.asarray([kind] * len(lines), dtype=object), seen)
+def _surfaces(*lines, kind=ss.GRAVEL, seen=(), listed=(), read=""):
+    return ss.Surfaces(
+        np.asarray(lines, dtype=object), np.asarray([kind] * len(lines), dtype=object), seen,
+        np.asarray([read] * len(lines), dtype=object), np.asarray(listed, dtype=object),
+    )
 
 
-def _said(kind, *, paved=(), seen=(), surfaces=None):
+def _said(*, paved=(), surfaces=None, **kw):
     edges = StreetEdges.build(widths=[(ln, 28.0) for ln in (LANE, *paved)])
-    beside = ss.Beside.of(edges, surfaces or _surfaces(LANE, seen=seen))
-    return set(beside.at(LANE, np.asarray([50.0, 150.0, 250.0]), kind))
+    beside = ss.Beside.of(edges, surfaces or _surfaces(LANE, **kw))
+    return set(beside.at(LANE, np.asarray([50.0, 150.0, 250.0])))
 
 
 def test_the_records_own_gravel_width_is_no_pavement() -> None:
@@ -49,24 +54,54 @@ def test_the_records_own_gravel_width_is_no_pavement() -> None:
 
 
 def test_two_sources_settle_it_and_one_does_not() -> None:
-    assert _said(2000) == {ss.KNOWN}
-    assert _said(1500) == {ss.UNSURE}
-    assert _said(1500, seen=((0.0, 100.0),)) == {ss.KNOWN, ss.UNSURE}  # no farther than SEEN_FT along it
+    assert _said(listed=[LANE]) == _said(listed=[ASIDE]) == {ss.KNOWN}
+    assert _said() == {ss.UNSURE}
+    assert _said(seen=((0.0, 100.0),)) == {ss.KNOWN, ss.UNSURE}  # no farther than SEEN_FT along it
+    assert _said(read=ss.UNPAVED) == {ss.KNOWN}
     # Another street of the record, paved, runs there too: not settled.
-    assert _said(2000, paved=[LineString([(5, 0), (5, 300)])]) == {ss.UNSURE}
+    assert _said(listed=[LANE], paved=[LineString([(5, 0), (5, 300)])]) == {ss.UNSURE}
+    # Paved in part, or paved-looking, on a photo: not settled, listed or not.
+    assert _said(listed=[LANE], read=ss.UNSETTLED) == {ss.UNSURE}
     # Paved nearer the centreline than the gravel one is: that is the street.
-    aside = _surfaces(LineString([(12, 0), (12, 300)]))
-    assert _said(2000, paved=[LineString([(1, 0), (1, 300)])], surfaces=aside) == {""}
+    aside = _surfaces(LineString([(12, 0), (12, 300)]), listed=[LineString([(12, 0), (12, 300)])])
+    assert _said(paved=[LineString([(1, 0), (1, 300)])], surfaces=aside) == {""}
     # A cross street is not beside it.
-    assert _said(2000, surfaces=_surfaces(LineString([(-200, 150), (200, 150)]))) == {""}
+    cross = LineString([(-200, 150), (200, 150)])
+    assert _said(surfaces=_surfaces(cross, listed=[cross])) == {""}
 
 
-def _pieces(kind):
+def test_the_upkeep_list_alone_settles_nothing() -> None:
+    """A street the record calls paved, or lacks, on the city's gravel list."""
+    far = LineString([(900, 0), (900, 300)])
+    listed = _surfaces(far, listed=[ASIDE])
+    assert _said(surfaces=listed) == {ss.UNSURE}
+    assert _said(surfaces=_surfaces(far, listed=[LineString([(25, 0), (25, 300)])])) == {""}
+    front, off = box(-12, 0, 12, 75), LineString([(-100, 40), (100, 40)])
+    assert _surfaces(far, listed=[off]).ahead(0, 0, front, [LineString([(-100, 30), (100, 30)])]) == ss.GRAVEL
+    assert _surfaces(far, listed=[off]).ahead(0, 0, front, [LineString([(-100, 15), (100, 15)])]) == ""
+
+
+def test_a_street_seen_paved_is_on_neither_record() -> None:
+    said = ss.read()
+    held = ss.load()
+    every = json.loads(ss.AREA.read_text(encoding="utf-8"))["features"]
+    paved = {k for k, v in said.items() if v == ss.PAVED}
+    assert paved and set(said) <= {f["properties"]["ASSET"] for f in every}
+    for f in every:
+        g = shapely.geometry.shape(f["geometry"])
+        if f["properties"]["ASSET"] in paved:
+            assert not any(g.equals(h) for h in held.geoms)
+            assert all(g.hausdorff_distance(h) > ss.UPKEEP_FT for h in held.listed)
+    assert sorted(set(held.reads)) == ["", ss.UNPAVED, ss.UNSETTLED]
+
+
+def _pieces(listed):
     # The lane runs on to a paved street at its far end: no dead end.
     lines = [*MAIN, LANE, LineString([(0, 300), (500, 300)]), LineString([(500, 300), (500, 0)])]
-    kinds = [1400, 1400, kind, 1500, 1500]
+    kinds = [1400, 1400, 2000 if listed else 1500, 1500, 1500]
+    surfaces = _surfaces(LANE, listed=[LANE] if listed else ())
     return fire_roads.build(
-        lines, kinds, [], LOTS, [True] * len(LOTS), rough=ss.Beside.of(None, _surfaces(LANE)),
+        lines, kinds, [], LOTS, [True] * len(LOTS), rough=ss.Beside.of(None, surfaces),
     )
 
 
@@ -82,7 +117,7 @@ def _start(pieces, stand, a, b):
 
 
 def test_known_gravel_is_walked_on_every_reading() -> None:
-    pieces = _pieces(2000)
+    pieces = _pieces(True)
     held = [p for p in pieces if not p.stand]
     assert held and {p.why for p in held} == {fire_roads.GRAVEL}
     assert not any(p.free or p.gravel or p.row for p in held)
@@ -91,7 +126,7 @@ def test_known_gravel_is_walked_on_every_reading() -> None:
 
 
 def test_gravel_on_the_record_alone_is_driven_only_on_its_own_reading(tmp_path) -> None:
-    pieces = _pieces(1500)
+    pieces = _pieces(False)
     held = [p for p in pieces if not p.stand]
     assert held and {p.why for p in held} == {fire_roads.GRAVEL_UNSURE}
     assert not any(p.free for p in held) and all(p.gravel and p.row for p in held)
@@ -109,6 +144,45 @@ def test_a_street_reached_only_over_doubtful_gravel_is_held_with_it() -> None:
     )
     whys = {p.why for p in pieces if not p.stand}
     assert whys == {fire_roads.GRAVEL_UNSURE, fire_roads.CUT_OFF_GRAVEL}
+
+
+@pytest.mark.parametrize("starts", [0, 22])
+@pytest.mark.parametrize("listed", [False, True])
+def test_a_street_whose_other_way_out_may_be_gravel_is_a_dead_end(listed, starts) -> None:
+    """SE 47th Ave, Portland (1S2E18CD  -10700): 260 ft from its corner to a
+    street the record calls impassable, and past it only gravel. Counted as a
+    way out, that street stood the truck at the far end, and so did the few
+    feet of it inside the crossing, where the record has not started."""
+    lane = LineString([(0, 0), (0, 300)])
+    out = LineString([(0, 300), (500, 300)])
+    west = LineString([(0, 300), (-500, 300)])
+    lines = [*MAIN, lane, out, LineString([(500, 300), (500, 0)]), west]
+    record = [LineString([(starts, 300), (500, 300)]), LineString([(-starts, 300), (-500, 300)])]
+    pieces = fire_roads.build(
+        lines, [1400, 1400, 1500, 1500, 1500, 1500], [], LOTS, [True] * len(LOTS),
+        rough=ss.Beside.of(None, _surfaces(*record, listed=record if listed else ())),
+    )
+    past = [p for p in pieces if p.geom.within(lane.buffer(1)) and p.geom.interpolate(0.5, normalized=True).y > 150]
+    why, free = (fire_roads.DEAD_END, True) if listed else (fire_roads.DEAD_END_GRAVEL, False)
+    assert [(p.why, p.stand, p.free, p.gravel, p.row) for p in past] == [(why, False, free, True, True)]
+    # The first 150 ft are the truck's either way.
+    assert any(p.stand and p.geom.length == pytest.approx(150.0) for p in pieces if p.geom.within(lane.buffer(1)))
+
+
+def test_a_label_at_one_station_leaves_the_truck_nowhere_to_stand() -> None:
+    """SE Henry St at SE 47th Ave (1S2E18CD  -10700): the next street's listed
+    record reached over the corner to the first station of Henry St, which the
+    record alone calls impassable, and the truck stood on those 5 ft."""
+    at = np.arange(0.0, 60.0, 10.0)
+    said = lambda *x: list(fire_roads._to_the_ends(np.array(x, dtype=object), at))  # noqa: E731
+    k, u = ss.KNOWN, ss.UNSURE
+    assert said(k, u, u, u, u, u) == [u] * 6
+    assert said(u, u, u, u, u, k) == [u] * 6
+    assert said(k, k, u, k, k, k) == [k] * 6
+    assert said(k, k, k, u, u, u) == [k, k, k, u, u, u]
+    # Nothing beside it says anything: one station is no stretch.
+    at = np.arange(0.0, 90.0, 10.0)
+    assert said("", "", "", "", u, "", "", "", "") == ["", "", "", "", u, "", "", "", ""]
 
 
 def test_the_screen_holds_a_lot_reached_only_from_doubtful_gravel_yellow() -> None:
@@ -160,7 +234,17 @@ def test_the_stored_record_is_portlands_two_unpaved_kinds() -> None:
     assert data["source"]["fetched"] and data["source"]["url"].startswith("https://")
     kinds = [f["properties"]["SURFACE"] for f in data["features"]]
     assert {k: kinds.count(k) for k in ss.KINDS} == {"GRAVEL": 1060, "UNKNOWN": 1032}
-    assert len(ss.load().geoms) == len(kinds) == 2092
+    paved = sum(v == ss.PAVED for v in ss.read().values())
+    assert len(ss.load().geoms) + paved == len(kinds) == 2092
+
+
+def test_the_stored_upkeep_list_is_the_citys_whole_layer() -> None:
+    data = json.loads(ss.UPKEEP.read_text(encoding="utf-8"))
+    assert data["source"]["fetched"] and "Gravel Street Maintenance" in data["source"]["map"]
+    assert len({f["properties"]["ID"] for f in data["features"]}) == 1033
+    assert sum(bool(f["properties"]["WORKED"]) for f in data["features"]) == 142
+    held = ss.load()
+    assert 40 < len(held.alone) < 80  # on streets the record calls paved, or lacks
 
 
 def test_each_street_seen_unpaved_is_one_of_the_records() -> None:

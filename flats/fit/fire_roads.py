@@ -46,11 +46,13 @@ one. Two kinds of street are not, by the fire code's own words:
   FOLLOWUPS 515): held in the same way, under the same flag.
 * a street Portland's own record calls gravel or impassable
   (:mod:`flats.geom.street_surface`, FOLLOWUPS 540; Steph 2026-10-01: gravel
-  is no truck road). Where a second source agrees, no truck drives it on any
-  reading (:data:`GRAVEL`), as on a street under 20 ft. Where the record
-  stands alone it may have been paved since (:data:`GRAVEL_UNSURE`): walked,
-  and driven only on a reading of its own (:attr:`Piece.gravel`), which the
-  screen holds YELLOW with FIRE-GRAVEL-STREET.
+  is no truck road). Where the city's list of gravel streets it regrades, or a
+  dated photo, agrees, no truck drives it on any reading (:data:`GRAVEL`), as
+  on a street under 20 ft. Where one of them stands alone it may have been
+  paved since (:data:`GRAVEL_UNSURE`): walked, no way out of the street that
+  runs into it (:data:`DEAD_END_GRAVEL`), and driven only on a reading of its
+  own (:attr:`Piece.gravel`), which the screen holds YELLOW with
+  FIRE-GRAVEL-STREET.
 
 A city's adopted fire code amendment states its own length, and the stated
 number governs its lots: Portland's 31.30.010.B lets a dead end run "more
@@ -84,7 +86,7 @@ import heapq
 import math
 from dataclasses import dataclass, field
 from pathlib import Path
-from typing import Mapping, Sequence
+from typing import Collection, Mapping, Sequence
 
 import numpy as np
 import shapely
@@ -323,6 +325,27 @@ def row_spans(
     return _runs(at, held, line.length)
 
 
+def _to_the_ends(said: np.ndarray, at: np.ndarray) -> np.ndarray:
+    """``said`` at the stations ``at``, with what is said nearest each end of
+    the line said to the end too, where no more than :data:`GRAVEL_MOUTH_FT`
+    is left bare. A single station said otherwise than those beside it is where
+    the next street's record reaches over the corner, and is said as they are:
+    :func:`_runs` would drop it, and leave the truck a few feet to stand on
+    (SE Henry St at SE 47th Ave, Portland, 1S2E18CD  -10700)."""
+    got = np.flatnonzero(said != "")
+    if len(got):
+        first, last = got[0], got[-1]
+        if at[first] <= GRAVEL_MOUTH_FT:
+            said[:first] = said[first]
+        if at[-1] - at[last] <= GRAVEL_MOUTH_FT:
+            said[last + 1:] = said[last]
+    for i in np.flatnonzero(said != ""):
+        beside = {said[k] for k in (i - 1, i + 1) if 0 <= k < len(said)} - {""}
+        if beside and said[i] not in beside:
+            said[i] = street_surface.UNSURE if street_surface.UNSURE in beside else beside.pop()
+    return said
+
+
 def _cut(line: LineString, a: float, b: float) -> LineString:
     return substring(line, a, b)
 
@@ -381,18 +404,28 @@ CUT_OFF_ROW = "cut_off_row"
 #: (:data:`flats.geom.street_surface.KNOWN`): no truck drives it, on any
 #: reading, and none reaches what lies only beyond it.
 GRAVEL = "gravel"
-#: A street the city's record alone calls so
+#: A street the city's record alone calls so, or its upkeep list alone
 #: (:data:`flats.geom.street_surface.UNSURE`): walked, and driven on
 #: :attr:`Piece.gravel` and :attr:`Piece.row`.
 GRAVEL_UNSURE = "gravel_unsure"
 #: Cut off from the network beyond a :data:`GRAVEL_UNSURE` stretch.
 CUT_OFF_GRAVEL = "cut_off_gravel"
+#: Past the length into a street that is a dead end unless the
+#: :data:`GRAVEL_UNSURE` street it runs on into is paved: walked and driven as
+#: that one is.
+DEAD_END_GRAVEL = "dead_end_gravel"
 #: The kinds no truck drives, whatever is asked.
 _SHUT = frozenset({NARROW, GRAVEL})
 #: The kinds :attr:`Piece.gravel` drives.
-_IF_PAVED = frozenset({GRAVEL_UNSURE, CUT_OFF_GRAVEL})
+_IF_PAVED = frozenset({GRAVEL_UNSURE, CUT_OFF_GRAVEL, DEAD_END_GRAVEL})
 DEAD_END = "dead_end"
 DEAD_END_UNSURE = "dead_end_unsure"
+#: The record's gravel starts at the edge of the street it leaves, not at the
+#: middle of it: this much bare centreline at the end of a gravel street is the
+#: crossing's own width. Left standing, five feet of it made a corner of the
+#: place where SE 47th Ave meets the gravel of SE Henry St, Portland, and SE
+#: 47th's dead end was counted from there (1S2E18CD  -10700).
+GRAVEL_MOUTH_FT = 30.0
 #: What :func:`_room_to_turn` finds at a dead end.
 ROOM = "room"
 NO_ROOM = "no_room"
@@ -601,7 +634,7 @@ def build_all(
             rows = row_spans(part, tree, lots, row_ft, edges, paved_ft) if row_ft else []
             at = _stations(part)
             paved = _runs(at, narrow_paving.beside(part, at, thin), part.length)
-            said = np.full(len(at), "", dtype=object) if rough is None else rough.at(part, at, k)
+            said = np.full(len(at), "", dtype=object) if rough is None else _to_the_ends(rough.at(part, at), at)
             known = _runs(at, said == street_surface.KNOWN, part.length)
             unsure = _runs(at, said == street_surface.UNSURE, part.length)
             for seg, kind in _split(part, spans, rows, paved, known, unsure):
@@ -624,16 +657,25 @@ def build_all(
             c = part.coords
             link_nodes.update((_node(c[0]), _node(c[-1])))
             link_parts.append(part)
-    deg: dict[tuple[int, int], int] = {}
-    adj: dict[tuple[int, int], list[tuple[tuple[int, int], float, int]]] = {}
-    for a, b, length, i in edges:
-        deg[a] = deg.get(a, 0) + 1
-        deg[b] = deg.get(b, 0) + 1
-        adj.setdefault(a, []).append((b, length, i))
-        adj.setdefault(b, []).append((a, length, i))
-    for n in link_nodes:
-        if n in deg:
-            deg[n] += 1
+
+    def graph(skip: frozenset[str] = frozenset()) -> tuple[dict, dict]:
+        """How many ways meet at each node, and which, but the held kinds in
+        ``skip``."""
+        deg: dict[tuple[int, int], int] = {}
+        adj: dict[tuple[int, int], list[tuple[tuple[int, int], float, int]]] = {}
+        for a, b, length, i in edges:
+            if held[i] in skip:
+                continue
+            deg[a] = deg.get(a, 0) + 1
+            deg[b] = deg.get(b, 0) + 1
+            adj.setdefault(a, []).append((b, length, i))
+            adj.setdefault(b, []).append((a, length, i))
+        for n in link_nodes:
+            if n in deg:
+                deg[n] += 1
+        return deg, adj
+
+    deg, adj = graph()
 
     stand = [not narrow for _, narrow, _ in pieces]
     why = list(shut)
@@ -708,84 +750,99 @@ def build_all(
                     held[i] = beyond
 
     # Dead ends: from each end, back through plain joins to an intersection.
-    found: list[tuple[list[tuple[int, bool]], float, str]] = []
     body = shapely.STRtree(np.asarray([g for g, _, _ in pieces] + link_parts, dtype=object))
     shortest = min(lengths)
-    for leaf, d in deg.items():
-        if d != 1 or leaf in link_nodes:
-            continue
-        # An end on the body of another line is a junction the file did not
-        # node, not a dead end.
-        here = Point(leaf[0] * SNAP_FT, leaf[1] * SNAP_FT)
-        near = body.geometries[body.query(here, predicate="dwithin", distance=SNAP_FT)]
-        ends = shapely.distance(here, shapely.get_point(near, 0)), shapely.distance(here, shapely.get_point(near, -1))
-        if ((ends[0] > SNAP_FT) & (ends[1] > SNAP_FT)).any():
-            continue
-        chain: list[tuple[int, bool]] = []  # (piece, the leaf side is its last coordinate)
-        n, prev_piece, length = leaf, None, 0.0
-        while True:
-            nxt = [(m, ln, i) for m, ln, i in adj.get(n, []) if i != prev_piece]
-            if len(nxt) != 1:
-                break
-            m, ln, i = nxt[0]
-            if not stand[i]:
-                chain = []
-                break
-            c = pieces[i][0].coords
-            chain.append((i, _node(c[-1]) == n))
-            length += ln
-            prev_piece, n = i, m
-            if deg.get(n, 0) != 2:
-                break
-        if not chain or deg.get(n, 0) < 3 or length <= shortest:
-            continue
-        road = LineString(
-            np.vstack(
-                [
-                    np.asarray(pieces[i][0].coords)[::-1, :2] if last else np.asarray(pieces[i][0].coords)[:, :2]
-                    for i, last in chain
-                ]
-            )
-        )
-        room = NO_ROOM if leaf in cut_nodes else _room_to_turn(road, tree, lots, every)
-        if room in (ROOM, SILENT):
-            continue
-        found.append((chain, length, room))
+    Chain = list[tuple[int, bool]]  # (piece, the dead end's side is its last coordinate)
 
-    out: dict[float, list[Piece]] = {}
-    for ft in sorted(set(lengths)):
-        split_at: dict[int, list[tuple[float, bool]]] = {}
-        unsure: set[int] = set()
-        for chain, length, room in found:
-            if length <= ft:
+    def dead_ends(deg: dict, adj: dict, cut_nodes: set, known: Collection[Chain] = ()) -> list[tuple[Chain, float, str]]:
+        found: list[tuple[Chain, float, str]] = []
+        for leaf, d in deg.items():
+            if d != 1 or leaf in link_nodes:
                 continue
-            # Everything more than ``ft`` from the intersection -- within
-            # (length - ft) of the dead end -- is walked.
-            deep = length - ft
+            # An end on the body of another line is a junction the file did not
+            # node, not a dead end.
+            here = Point(leaf[0] * SNAP_FT, leaf[1] * SNAP_FT)
+            near = body.geometries[body.query(here, predicate="dwithin", distance=SNAP_FT)]
+            ends = shapely.distance(here, shapely.get_point(near, 0)), shapely.distance(here, shapely.get_point(near, -1))
+            if ((ends[0] > SNAP_FT) & (ends[1] > SNAP_FT)).any():
+                continue
+            chain: Chain = []
+            n, prev_piece, length = leaf, None, 0.0
+            while True:
+                nxt = [(m, ln, i) for m, ln, i in adj.get(n, []) if i != prev_piece]
+                if len(nxt) != 1:
+                    break
+                m, ln, i = nxt[0]
+                if not stand[i]:
+                    chain = []
+                    break
+                c = pieces[i][0].coords
+                chain.append((i, _node(c[-1]) == n))
+                length += ln
+                prev_piece, n = i, m
+                if deg.get(n, 0) != 2:
+                    break
+            if not chain or deg.get(n, 0) < 3 or length <= shortest or chain in known:
+                continue
+            road = LineString(
+                np.vstack(
+                    [
+                        np.asarray(pieces[i][0].coords)[::-1, :2] if last else np.asarray(pieces[i][0].coords)[:, :2]
+                        for i, last in chain
+                    ]
+                )
+            )
+            room = NO_ROOM if leaf in cut_nodes else _room_to_turn(road, tree, lots, every)
+            if room not in (ROOM, SILENT):
+                found.append((chain, length, room))
+        return found
+
+    found = dead_ends(deg, adj, cut_nodes)
+    # And the streets that are dead ends unless a street that may be gravel, the
+    # other way out of them, is paved (:data:`DEAD_END_GRAVEL`).
+    maybe: list[tuple[Chain, float, str]] = []
+    if any(h in _IF_PAVED for h in held):
+        ends_at = {_node(g.coords[k]) for (g, _, _), h in zip(pieces, held) if h in _IF_PAVED for k in (0, -1)}
+        maybe = dead_ends(*graph(_IF_PAVED), cut_nodes | ends_at, [chain for chain, _, _ in found])
+
+    def deep(chains: list[tuple[Chain, float, str]], ft: float) -> dict[int, tuple[float, bool, str]]:
+        """Where on each piece the walked part of a dead end stops, from which
+        side, and what its end is: everything more than ``ft`` from the
+        intersection, within (length - ft) of the dead end."""
+        out: dict[int, tuple[float, bool, str]] = {}
+        for chain, length, room in chains:
             run = 0.0
             for i, from_last in chain:
                 ln = pieces[i][0].length
-                if run >= deep:
+                if run >= length - ft:
                     break
-                take = min(ln, deep - run)
-                at = ln - take if from_last else take
-                split_at.setdefault(i, []).append((at, from_last))
-                if room == UNSURE:
-                    unsure.add(i)
+                take = min(ln, length - ft - run)
+                out.setdefault(i, (ln - take if from_last else take, from_last, room))
                 run += ln
+        return out
 
+    out: dict[float, list[Piece]] = {}
+    for ft in sorted(set(lengths)):
+        ended, doubted = deep(found, ft), deep(maybe, ft)
         # Re-cut the dead-end pieces at the length's point.
         final: list[tuple[LineString, bool, str, str]] = []
         for i, (g, _, _) in enumerate(pieces):
-            cuts = split_at.get(i)
-            if not cuts:
+            if i not in ended and i not in doubted:
                 final.append((g, stand[i], why[i], held[i]))
                 continue
-            at, from_last = cuts[0]
-            kind = DEAD_END_UNSURE if i in unsure else DEAD_END
-            a, b = _cut(g, 0.0, at), _cut(g, at, g.length)
-            parts = [(a, True, ""), (b, False, kind)] if from_last else [(a, False, kind), (b, True, "")]
-            final.extend((*p, held[i]) for p in parts if p[0].length > 1e-6)
+            walked = [
+                (at, g.length) if from_last else (0.0, at)
+                for at, from_last, _ in (got[i] if i in got else (0.0, False, "") for got in (ended, doubted))
+            ]
+            kind = DEAD_END_UNSURE if i in ended and ended[i][2] == UNSURE else DEAD_END
+            cuts = sorted({0.0, g.length, *(x for span in walked for x in span)})
+            for a, b in zip(cuts[:-1], cuts[1:]):
+                if b - a <= 1e-6:
+                    continue
+                dead, doubt = (lo <= (a + b) / 2 <= hi for lo, hi in walked)
+                final.append((
+                    _cut(g, a, b), not dead, kind if dead else "", held[i] or (DEAD_END_GRAVEL if doubt and not dead else ""),
+                ))
         out[ft] = _walked(final, release)
     return out
 

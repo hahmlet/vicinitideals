@@ -295,6 +295,7 @@ from flats.ingest import (
     ground_close,
     held_plan,
     hose_yard,
+    if_paved,
     known_plan,
     load_rows,
     low_wall,
@@ -20974,6 +20975,36 @@ def paving_placed(
     return dataclasses.replace(moved, slid=True)
 
 
+#: What :func:`fire_checked` measures from the roads it is given.
+_HOSE_UNMEASURED: dict[str, Any] = {
+    "fire_route_ft": None,
+    "fire_route_tried": False,
+    "fire_route_curb_ft": None,
+    "fire_route_freed_ft": None,
+    "fire_route_row_ft": None,
+    "fire_route_gravel_ft": None,
+}
+
+
+def _hose_again(s: Screened, roads: Any, *, policy: SlackPolicy, relief: ReliefPolicy) -> Screened:
+    """``s``'s plan where it stands, its hose measured from ``roads``, and
+    held for everything it was held for before."""
+    if s.facts is None or s.lot is None or not held_plan.rank(s):
+        return s
+    at = _rescreened(s, dataclasses.replace(s.facts, **_HOSE_UNMEASURED), policy=policy, relief=relief)
+    at = fire_checked(at, s.lot, roads, policy=policy, relief=relief, fitter=None)
+
+    def held(now: Screening, was: Screening) -> Screening:
+        said = {f.code for f in now.flags}
+        return dataclasses.replace(
+            now,
+            reasons=(*now.reasons, *(r for r in was.reasons if r not in now.reasons)),
+            flags=(*now.flags, *(f for f in was.flags if f.code not in said)),
+        )
+
+    return dataclasses.replace(at, screening=held(at.screening, s.screening), signed=held(at.signed, s.signed))
+
+
 def _hose_reaches(
     s: Screened,
     drawn: dict[str, Any],
@@ -20989,12 +21020,7 @@ def _hose_reaches(
     facts = dataclasses.replace(
         s.facts,
         **dict.fromkeys(_CAP_FACTS, 0.0),
-        fire_route_ft=None,
-        fire_route_tried=False,
-        fire_route_curb_ft=None,
-        fire_route_freed_ft=None,
-        fire_route_row_ft=None,
-        fire_route_gravel_ft=None,
+        **_HOSE_UNMEASURED,
         fire_route_wide_ft=None,
         fire_route_widened_ft=None,
         fire_wide_gap_ft=None,
@@ -22180,6 +22206,7 @@ def _init_worker(
             fire_roads_mod.load_all(fire_roads), fire_roads_mod.rules(), street_edges,
             state_roads=state_roads(roads), circles=turning_circle.load(roads, street_edges),
         )
+        _WORKER["roads_if_paved"] = if_paved.driven(_WORKER["roads"])
     elif roads is not None:
         plain = TruckRoads((*load_truck_roads(roads, street_edges), street_edges))
         plain.state_roads = state_roads(roads)
@@ -22274,6 +22301,7 @@ def build_fire_roads(
         code = b"".join(Path(m.__file__).read_bytes() for m in (fire, fire_roads, narrow_paving, street_surface))
         code += b"".join(p.read_bytes() for p in (
             fire_roads.CONFIG, narrow_paving.AREA, street_surface.AREA, street_surface.SEEN_PATH,
+            street_surface.READ_PATH, street_surface.UPKEEP,
         ))
         digest = hashlib.sha256(
             code + "|".join(str(_input_digest(p)) for p in (roads, fabric, curbs)).encode("utf-8")
@@ -22300,7 +22328,7 @@ def build_fire_roads(
     # 2026-11-10-narrow-street-fire-yellow; fire_roads.yaml narrow_row), or
     # whose recorded pavement is too narrow whatever the strip (FOLLOWUPS 515).
     wide = narrow_paving.wider(curbs)
-    # And the streets the city's own record calls gravel or impassable
+    # And the streets the city's own records call gravel or impassable
     # (FOLLOWUPS 540).
     rough = street_surface.Beside.of(edges)
     by_ft: dict[Any, Any] = dict(fire_roads.build_all(
@@ -22371,14 +22399,18 @@ def _work_chunk(rows: list[dict[str, Any]]) -> list[dict[str, Any]]:
             roads=_WORKER.get("roads"),
             terrain=_WORKER.get("terrain"),
         )
-        # A plan a search moved is put beside the one found without it
-        # (FOLLOWUPS 371), then one held on its drawn doors is read once more
-        # (FOLLOWUPS 367).
-        settled = functools.partial(moved_plan.settled, screen=run)
-        whole = functools.partial(far_doors.screened, run=settled)
-        # A lot behind another owner's strip is all of that twice, the strip
-        # closed and as street, the worse kept (FOLLOWUPS 331).
-        strips = functools.partial(strip_lines.screened, screen=whole, worse=_strip_worse)
+
+        def read_with(run: Callable[..., list[Screened]]) -> Callable[..., list[Screened]]:
+            # A plan a search moved is put beside the one found without it
+            # (FOLLOWUPS 371), then one held on its drawn doors is read once
+            # more (FOLLOWUPS 367).
+            settled = functools.partial(moved_plan.settled, screen=run)
+            whole = functools.partial(far_doors.screened, run=settled)
+            # A lot behind another owner's strip is all of that twice, the strip
+            # closed and as street, the worse kept (FOLLOWUPS 331).
+            return functools.partial(strip_lines.screened, screen=whole, worse=_strip_worse)
+
+        strips = read_with(run)
         # One whose missed street could not be read beside a second reading of
         # its own is held as a marked one (FOLLOWUPS 520).
         missed = row.get(missed_streets.MARK) or (None if lot.strip_reading else row.get(missed_streets.KIND))
@@ -22394,6 +22426,12 @@ def _work_chunk(rows: list[dict[str, Any]]) -> list[dict[str, Any]]:
             (one,) = lower_floor.stood_as(s, lot, [design], strips)
             return last(one)
 
+        def paved(lot: QuadfitLot, design: Design, roads: Any, run: Any = run) -> Screened:
+            # The truck on ``roads``, the plan it finds then measured from the
+            # roads as they are known (FOLLOWUPS 540).
+            (one,) = read_with(functools.partial(run, roads=roads))(lot, [design])
+            return last(_hose_again(one, _WORKER["roads"], policy=_WORKER["policy"], relief=_WORKER["relief"]))
+
         answers = []
         # And a lot that reads worse than a past release's plan did is all of
         # that once more where that plan stood (FOLLOWUPS 526).
@@ -22408,7 +22446,9 @@ def _work_chunk(rows: list[dict[str, Any]]) -> list[dict[str, Any]]:
             if lot.searches.spent and s.foundation is not None:
                 # Cut short where it was (FOLLOWUPS 526): the row says so.
                 s = dataclasses.replace(s, foundation={**s.foundation, "searches_spent": True})
-            s = last(s)
+            # And one RED beside a street only an old record calls gravel is read
+            # once more as if it were paved (FOLLOWUPS 540).
+            s = if_paved.settled(last(s), lot, _WORKER.get("roads_if_paved"), paved)
             answers.append((s, row_for(s)))
         # A GREEN lot's townhouses, said to work part way, screened to the end
         # for the record alone, once every row of the lot is written (FOLLOWUPS 369).

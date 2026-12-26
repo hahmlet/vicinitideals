@@ -898,7 +898,7 @@ types:
     approved_on: null
     raised_from: [FACT_UNOBSERVED]
   FIRE-GRAVEL-STREET:
-    description: "Gravel or paved? The fire truck reaches this lot only from a street the city's own surface record calls gravel or impassable, and a fire truck does not use gravel (Steph 2026-10-01). The record is from 2002 to 2018 and nothing else settles it: another map says paved, or nobody has looked, so the street may have been paved since. The lot is held until someone looks at the street (rulings.yaml 2026-12-25-gravel-street-by-the-citys-record-coordinator-call, a coordinator call, not a Steph ruling)"
+    description: "Gravel or paved? The fire truck reaches this lot only from a street one of the city's own records calls gravel or impassable, and a fire truck does not use gravel (Steph 2026-10-01). Nothing settles it: the surface record is from 2002 to 2018, and the city's list of gravel streets it regrades does not agree with it, another map says paved, or part of the street looks paved on the newest photo. The lot is held until someone looks at the street (rulings.yaml 2026-12-25-gravel-street-by-the-citys-record-coordinator-call, a coordinator call, not a Steph ruling)"
     kind: categorical
     risk: likely
     severity: 5
@@ -906,7 +906,7 @@ types:
     resolution: measurement
     scope: per_lot
     key: [lot, design]
-    path: "Look at the street on the newest aerial or on site. Unpaved: write the point in flats/config/streets_seen_unpaved.csv, and the hose is measured from the nearest paved street (FOLLOWUPS 540)"
+    path: "Look at the street on the newest aerial or on site. Unpaved: write the segment in flats/config/street_surface_read.csv, and the hose is measured from the nearest paved street (FOLLOWUPS 540)"
     priority: next
     status: pending
     approved_by: null
@@ -2580,7 +2580,7 @@ types:
     approved_on: null
     raised_from: [STREET_NOT_ON_PAVING_RECORD]
   ACCESS-GRAVEL-STREET:
-    description: "The drive opens onto a street Portland's own surface record calls gravel: passable, but a dirt or gravel surface. The record is from 2002 to 2018, so it may have been paved since. A note only, the colour is not moved: whether gravel will do under a drive is asked of Steph (rulings.yaml 2026-12-25-gravel-street-by-the-citys-record-coordinator-call, FOLLOWUPS 540). The fire hose is another check and is never measured from gravel"
+    description: "The drive opens onto a street Portland's own surface record, or its list of gravel streets it regrades, calls gravel: passable, but a dirt or gravel surface. The record is from 2002 to 2018, so it may have been paved since. A note only, the colour is not moved: whether gravel will do under a drive is asked of Steph (rulings.yaml 2026-12-25-gravel-street-by-the-citys-record-coordinator-call, FOLLOWUPS 540). The fire hose is another check and is never measured from gravel"
     kind: categorical
     risk: unlikely
     severity: 2
