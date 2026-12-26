@@ -393,6 +393,49 @@ def test_with_no_green_the_least_yellow_and_with_neither_the_red_stands(green, a
     assert out is red and lowered.ACTIVE.get() == 0
 
 
+def test_of_the_yellow_depths_one_not_held_for_its_side_door_is_kept(green, asked) -> None:  # noqa: F811
+    """1S101DD02200: held for its side door 12 in down, and at 18 and 24 in its
+    doors face the street with another hold left. The six steps come first."""
+    def at(*codes):
+        s = _held(green, *codes)
+        return dataclasses.replace(s, foundation={**s.foundation, fc.LOWER: {"lower_in": 0}})
+
+    side, clear, near = at(lower_floor.SIDE_DOOR), at(fc.STAIR_MOVED_FLAG), at(fc.NEAR_FLAG)
+    for answers, kept, tried in (
+        ({12: side, 18: clear, 24: clear}, clear, [6, 12, 18]),
+        ({6: near, 12: side, 18: side}, side, [6, 12]),
+        ({6: side, 12: near}, side, [6]),
+        ({6: clear, 12: side}, clear, [6]),
+    ):
+        (out,) = _screen(_red(green), asked, answers)
+        assert out.signed is kept.signed and out.foundation[fc.LOWER]["tried"] == tried
+    (out,) = _screen(_red(green), asked, {6: side, 24: _opened(green, "green")})
+    assert out.signed.colour is Colour.green
+
+
+def test_townhouses_kept_over_a_building_red_on_its_steps_have_the_floor_asked(green, asked) -> None:  # noqa: F811
+    """FOLLOWUPS 369: the YELLOW townhouses were kept over the apartment
+    building's RED, so the floor that lot would have been asked never was."""
+    lot_ = dataclasses.replace(green.lot, searches=Searches())
+    lot_.searches.work.on_steps[green.design.id] = {90.0}
+
+    def first(kept, colour):
+        return dataclasses.replace(
+            _held(green, "SLOPE-GRADE"), lot=lot_, forms={"kept": kept, "apartment": {"colour": colour}, "townhomes": {"colour": "yellow"}})
+
+    ours, opened = first("townhomes", "red"), {6: _opened(green, "yellow"), 12: _opened(green, "green")}
+    (out,) = _screen(ours, asked, opened)
+    assert out.signed.colour is Colour.green and asked == [6, 12]
+    # For a GREEN alone: with none the townhouses stand as they came.
+    (out,) = _screen(ours, asked, {6: _opened(green, "yellow")})
+    assert out is ours
+    asked.clear()
+    for other in (first("apartment", "red"), first("townhomes", "yellow")):
+        assert _screen(other, asked, opened) == [other]
+    lot_.searches.work.on_steps.clear()  # its building never came down to its steps
+    assert _screen(ours, asked, opened) == [ours] and asked == []
+
+
 def test_ground_too_steep_at_a_depth_is_not_screened_there(green, monkeypatch) -> None:  # noqa: F811
     monkeypatch.setattr(lower_floor.steps_elsewhere, "Ground",
                         lambda terrain, lot: SimpleNamespace(holds=lambda way: lowered.ACTIVE.get() >= 18))

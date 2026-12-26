@@ -12,8 +12,9 @@ steps_elsewhere.held_alone`) -- the lot is screened again, the whole way, once a
 depth: the building stood wherever the screen looks, its steps, the wall and the
 steps up read on the dug ground (:mod:`flats.foundation.lowered`,
 :mod:`flats.ingest.low_wall`). The first depth that is GREEN is kept; with none,
-the first YELLOW one within the six steps, else the
-first YELLOW one at all (coordinator reading, from Steph 2026-11-03
+the first YELLOW one within the six steps, and of those one not held for its side
+door before one that is (1S101DD02200: held for it 12 in down, not at 18), else
+the first YELLOW one at all (coordinator reading, from Steph 2026-11-03
 ``2026-11-03-green-plan-beats-yellow-preferred``). Else the RED stands, object for
 object.
 
@@ -27,8 +28,14 @@ And where no answer is GREEN and one is YELLOW on nothing but a door within 2 in
 over its limit (:func:`held_near`), the same, for a GREEN alone: a door 8 in over
 the six steps was lowered to a GREEN and one 1 in over was left YELLOW, unasked
 (rulings.yaml ``2026-12-26-lower-floor-for-a-near-miss-lane-reading``; 1N1E25CB
--01500, 1.2 in over). With no GREEN depth the YELLOW stands, object for object. A
-lot with a GREEN answer, or YELLOW on anything more, is never asked, nor one no
+-01500, 1.2 in over). With no GREEN depth the YELLOW stands, object for object.
+
+The same again for a lot YELLOW as four townhouses whose apartment building
+stood RED on its steps alone: the YELLOW was kept over that RED, so the floor was
+never asked of it, though the lot would have been asked had the townhouses been
+RED too (:func:`_apartment_ways`, FOLLOWUPS 369).
+
+A lot with a GREEN answer, or YELLOW on anything more, is never asked, nor one no
 plan of which came down to its steps, so none of those can move.
 
 Most of these lots are too steep at any depth, and the bare ground says so first
@@ -46,7 +53,7 @@ it had worked it out: no answer is another for it.
 from __future__ import annotations
 
 import dataclasses
-from collections.abc import Callable, Iterable, Sequence
+from collections.abc import Callable, Iterable, Mapping, Sequence
 from typing import Any
 
 from flats.fit.searches import Behind, Searches
@@ -54,6 +61,7 @@ from flats.foundation import lowered
 from flats.foundation import settings as foundation_settings
 from flats.ingest import foundation_cap as fc
 from flats.ingest import held_plan, steps_elsewhere
+from flats.ingest.finished_forms import APARTMENT, TOWNHOMES
 from flats.score import flags as flag_plan
 
 GREEN, YELLOW = 2, 1
@@ -61,6 +69,8 @@ GREEN, YELLOW = 2, 1
 #: or a place's own limit on the main entrance's height. An inch lower is an
 #: inch off either.
 DOOR_NEAR = frozenset({fc.NEAR_FLAG, fc.ENTRANCE_HELD_FLAG})
+#: What holds a lot whose front doors open on a side yard.
+SIDE_DOOR = "ENTRANCE-SIDE-DOOR"
 
 
 def _afresh(lot: Any, searches: Searches) -> Any:
@@ -73,9 +83,22 @@ def _afresh(lot: Any, searches: Searches) -> Any:
     return dataclasses.replace(held(lot), second=lot.second and held(lot.second))
 
 
-def _near(s: Any) -> bool:
-    """Still over the six steps, by the 2 in that hold a lot YELLOW."""
-    return any(f.code == fc.NEAR_FLAG for f in s.signed.flags)
+def _preferred(s: Any) -> tuple[bool, bool, bool]:
+    """How good a finished answer is beside another depth's, best last: GREEN,
+    then not over the six steps by the 2 in that hold a lot YELLOW, then not
+    held for its side door."""
+    on = {f.code for f in s.signed.flags}
+    return held_plan.rank(s) == GREEN, fc.NEAR_FLAG not in on, SIDE_DOOR not in on
+
+
+def _apartment_ways(s: Any, design: Any, seen: Mapping[str, set[float]]) -> set[float]:
+    """The ways round the apartment ``design`` stood RED on its steps alone,
+    where ``s``, the lot's YELLOW answer, is its townhouses' kept over that RED."""
+    forms = getattr(s, "forms", None) or {}
+    one = forms.get(APARTMENT) or {}
+    if held_plan.rank(s) != YELLOW or forms.get("kept") != TOWNHOMES or one.get("colour") != "red":
+        return set()
+    return seen.get(design.id, set())
 
 
 def held_near(s: Any) -> bool:
@@ -94,7 +117,8 @@ def screened(
 ) -> list[Any]:
     """``run(lot, designs)``, each answer RED on its steps alone, or RED beside
     a plan that was, put lower into the slope where the whole lot is RED, and
-    each held on a door just over its limit where none is GREEN (module
+    each held on a door just over its limit, or on townhouses kept over an
+    apartment building RED on its steps, where none is GREEN (module
     docstring)."""
     lot.searches.behind = Behind()
     if lot.second is not None:
@@ -108,7 +132,7 @@ def screened(
         """The ways round a plan the floor may open stood."""
         if (steps_elsewhere.held_alone if red else held_near)(s):
             return {steps_elsewhere.way_deg(s)}
-        return seen.get(design.id, set()) if red else set()
+        return seen.get(design.id, set()) if red else _apartment_ways(s, design, seen)
 
     ask = {i: at for i, (s, design) in enumerate(zip(out, designs)) if (at := ways(s, design))}
     if not ask:
@@ -135,7 +159,7 @@ def _lowered(
         rank = held_plan.rank(got)
         if not rank or not (got.foundation or {}).get(fc.LOWER):
             continue
-        if rank >= least and (best is None or rank == GREEN or (_near(best) and not _near(got))):
+        if rank >= least and (best is None or _preferred(got) > _preferred(best)):
             best = _noted(got, first, tried, searches)
         # A place whose rule on walls is not read is held at every depth.
         if rank == GREEN or any(f.code == fc.LOWER_UNREAD_FLAG for f in got.signed.flags):
