@@ -74,12 +74,12 @@ async def test_build_with_the_variable_template_makes_a_balanced_floating_bond_d
     assert amount > 0 and amount % 5000 == 0
 
     # It pays SIFMA plus 0.10% (3.10%); at the cap, 5.10%. The lender tests
-    # it at 3.10% + 0.95% of yearly fees + 2% = 6.05%, which already covers
+    # it at 3.10% + 1.21% of yearly fees + 2% = 6.31%, which already covers
     # the capped rate with its fees: the test the Guide's add-on is for.
     result = senior["variable_rate_result"]
     assert result["pay_rate_pct"] == 3.1 and result["max_rate_pct"] == 5.1
-    assert senior["sizing_summary"]["test_rate_pct"] == 6.05
-    assert result["max_rate_with_fees_pct"] == 6.05 and result["test_covers_cap"] is True
+    assert senior["sizing_summary"]["test_rate_pct"] == 6.31
+    assert result["max_rate_with_fees_pct"] == 6.31 and result["test_covers_cap"] is True
     assert senior["interest_rate_pct"] == 3.1
 
     # The cap is a cost at closing: 1% of the bonds.
@@ -123,8 +123,8 @@ async def test_build_with_the_variable_template_makes_a_balanced_floating_bond_d
 
 @pytest.mark.asyncio
 async def test_floating_borrows_less_than_fixed_on_the_same_property(session):
-    """The same OM built on both templates: tested at 6.05% the floating
-    senior bonds come out smaller than the fixed ones tested at 5.25%, and
+    """The same OM built on both templates: tested at 6.31% the floating
+    senior bonds come out smaller than the fixed ones tested at 5.51%, and
     the sponsor's piece fills the difference."""
     sponsor = "Subordinate bonds (sponsor's affiliate)"
 

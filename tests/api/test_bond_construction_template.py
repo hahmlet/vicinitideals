@@ -321,13 +321,13 @@ async def test_the_senior_bonds_can_float_under_a_rate_cap(
     # It pays the index plus what is added to it, in every phase of the loan.
     assert src["interest_rate_pct"] == 3.35
     assert [p["rate_pct"] for p in loan.carry["schedule"]] == [3.35, 3.35, 3.35]
-    # Tested at 3.35% + the 0.75% of fees it keeps after converting + 2 points;
-    # the most it can pay under the cap, with those fees, is 5.35%.
+    # Tested at 3.35% + the 1.01% of fees it keeps after converting + 2 points;
+    # the most it can pay under the cap, with those fees, is 5.61%.
     result = src["variable_rate_result"]
-    assert src["sizing_summary"]["test_rate_pct"] == 6.1
-    assert result["test_rate_pct"] == 6.1 and result["max_rate_with_fees_pct"] == 5.35
+    assert src["sizing_summary"]["test_rate_pct"] == 6.36
+    assert result["test_rate_pct"] == 6.36 and result["max_rate_with_fees_pct"] == 5.61
     assert result["test_covers_cap"] is True and result["max_rate_pct"] == 4.6
-    # The harder test allows a smaller loan than the fixed 4.5% one (tested at 5.25%).
+    # The harder test allows a smaller loan than the fixed 4.5% one (tested at 5.51%).
     assert D("0") < amount < fixed and amount % 5000 == 0
 
     session.expire_all()
