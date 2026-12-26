@@ -16,6 +16,13 @@ drive in at a slant, and nothing asked.
 * **Then another spot** (:data:`SEARCH`): a GREEN whose drive bends or slants
   is screened again for a spot whose drive is straight and square, taken only
   where it is GREEN outright.
+* **Then a spot whose drive can be drawn square** (:data:`TURNED`): the same
+  for one whose drive leaves the street square and takes its one turn on the
+  lot, a car driven over it (FOLLOWUPS 526). A building set along side lines
+  askew to the street has no straight, square drive anywhere, and with its
+  lane against the side line that leans the wrong way the square drive would
+  cross the neighbour's land; on the other flank, or a few feet over, it runs
+  over the front yard. Asked only of an answer still held.
 * **Else held** (:func:`checked`): YELLOW, :data:`FLAG`. Never RED: the public
   works office may let another angle by, and a drive nobody drew may do.
 
@@ -173,27 +180,35 @@ def drawn_square(s: Any, lot: Any, passed: Callable[[Any], bool]) -> Any:
     """``s`` with its drive drawn to meet the street square (module
     docstring), the first way ``passed`` lets stand and a car takes; ``s``
     where it slants no more than its place allows, or no such way is found."""
-    from flats.ingest import quadfit as q
-
-    plan = s.drawing or {}
     if slant_deg(s, lot) is None or not drive_bends._green(s):
         return s
+    return _squared(s, lot, passed) or s
+
+
+def _squared(s: Any, lot: Any, passed: Callable[[Any], bool], legs_only: bool = False) -> Any | None:
+    """``s``, whose drive slants, with its drive drawn square; None where no
+    way ``passed`` lets stand and a car takes (``legs_only``: is quickly seen to
+    take, :func:`flats.fit.drive_bend.fits`) is found."""
+    from flats.ingest import quadfit as q
+
     how = q._drive_lines(s, lot)
     land = front_drive.ground(lot.lot_geom, how["lines"])
     if land is None:
-        return s
+        return None
     if lot.carve is not None:
         land = land.difference(lot.carve)
     # Off the steep ground first; one that must cross it is judged by its climb
     # at the end (:mod:`flats.ingest.climb`, Steph 2026-12-24).
     steep = lot.steep is not None and not lot.steep.is_empty
     for ground in (land.difference(lot.steep), land) if steep else (land,):
-        if (at := _square_on(s, lot, passed, ground, how["streets"])) is not None:
+        if (at := _square_on(s, lot, passed, ground, how["streets"], legs_only)) is not None:
             return at
-    return s
+    return None
 
 
-def _square_on(s: Any, lot: Any, passed: Callable[[Any], bool], land: Any, streets: Any) -> Any | None:
+def _square_on(
+    s: Any, lot: Any, passed: Callable[[Any], bool], land: Any, streets: Any, legs_only: bool = False
+) -> Any | None:
     """:func:`drawn_square` over ``land``; None where no way is found."""
     plan = s.drawing
     lane, building, court = (polygon(plan.get(k)) for k in ("lane", "building", "court"))
@@ -212,7 +227,7 @@ def _square_on(s: Any, lot: Any, passed: Callable[[Any], bool], land: Any, stree
                 if not passed(at):
                     continue
                 turned = drive_bends.bend(at)
-                if turned is None or drive_bends._car_fits(at, s.screened_on or lot, turned, True) is True:
+                if turned is None or drive_bends._car_fits(at, s.screened_on or lot, turned, True, legs_only) is True:
                     return at
                 asked += 1
                 if asked >= (CARS_END_MAX if at_end else CARS_MAX):
@@ -271,6 +286,58 @@ def _passes(s: Any, first: Any, lot: Any, by: drive_elsewhere.DriveTry) -> bool:
 SEARCH = drive_elsewhere.Search(KEY, _may, drive_elsewhere._ways, _passes)
 
 
+def _taken(s: Any, lot: Any, legs_only: bool = False) -> bool:
+    """Whether ``s``'s plan shows a drive that bends and a car takes the bend
+    (:func:`flats.ingest.drive_bends.checked`'s own test): on ``lot``, square
+    to the street where its place prints the angle."""
+    if (run := drive_bends.bend(s)) is None:
+        return False
+    here = s.screened_on or lot
+    return drive_bends._car_fits(s, here, run, str(here.layer_id or "") in places(), legs_only) is True
+
+
+def _held(s: Any, lot: Any) -> bool:
+    """Whether ``s``, as its drive is drawn, would be held for its angle or
+    its bend."""
+    return slant_deg(s, lot) is not None or (drive_bends.bend(s) is not None and not _taken(s, lot))
+
+
+def needs_turn(needs_bend: Callable[[Any, Any], bool]) -> Callable[[Any, Any], bool]:
+    """Whether ``s``'s drive is neither straight and square on ``lot``
+    (:func:`needs_square`) nor one that can be drawn to leave the street
+    square, its turn taken by a car: a plan not finished yet has its drive as
+    it slants, and is drawn square by the screen (:func:`drawn_square`). Asked
+    of every place listed, so of a car only what is quick to say; one place
+    more is missed, and the plan a place gives is asked the whole of it
+    (:func:`_held`)."""
+    from flats.ingest import quadfit as q
+
+    def kept(at: Any, lot: Any) -> bool:
+        return q._drive_ground_kept(at, lot, {**at.drawing, side_drive.KEY: q._route_held(at.drawing)})
+
+    def asks(s: Any, lot: Any) -> bool:
+        if needs_bend(s, lot) and not _taken(s, lot, True):
+            return True
+        return slant_deg(s, lot) is not None and _squared(s, lot, lambda at: kept(at, lot), True) is None
+
+    return asks
+
+
+def _may_turn(s: Any, lot: Any, by: drive_elsewhere.DriveTry) -> bool:
+    return drive_bends._green(s) and _held(s, lot) and drive_elsewhere.worth_trying(s, lot, by)
+
+
+def _turned(s: Any, first: Any, lot: Any, by: drive_elsewhere.DriveTry) -> bool:
+    if ground_barred.over(s, s.screened_on or lot):
+        return False  # as :func:`_passes`
+    return not _held(s, lot) and drive_elsewhere.passes(s, first, lot, by, frozenset())
+
+
+#: :data:`SEARCH` for an answer it left held: a drive that leaves the street
+#: square and turns once on the lot will do (FOLLOWUPS 526).
+TURNED = drive_elsewhere.Search(KEY, _may_turn, drive_elsewhere._ways, _turned)
+
+
 def checked(s: Any, lot: Any) -> Any:
     """``s``, a finished answer, held out of GREEN where its drive still meets
     the street at a slant its place's code does not print."""
@@ -301,5 +368,6 @@ def checked(s: Any, lot: Any) -> Any:
 
 
 __all__ = [
-    "FLAG", "KEY", "SEARCH", "SQUARE", "checked", "drawn_square", "needs_square", "places", "runs", "shown", "slant_deg",
+    "FLAG", "KEY", "SEARCH", "SQUARE", "TURNED", "checked", "drawn_square", "needs_square", "needs_turn", "places", "runs",
+    "shown", "slant_deg",
 ]

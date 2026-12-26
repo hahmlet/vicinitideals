@@ -307,12 +307,69 @@ def _screen(first, asked, answers):
 
 
 def test_a_lot_not_red_on_its_steps_alone_is_never_asked(green, asked) -> None:  # noqa: F811
-    for first in (green, _opened(green, "yellow"), _red(green, "fit_ft")):
+    slope, both = _held(green, "SLOPE-GRADE"), _held(green, fc.NEAR_FLAG, "SLOPE-GRADE")
+    for first in (green, slope, both, _held(green, fc.STAIR_MOVED_FLAG), _red(green, "fit_ft")):
         assert _screen(first, asked, {6: _opened(green, "green")}) == [first]
     # Nor where another answer of the lot is not RED.
     red = _red(green)
-    got = lower_floor.screened(green.lot, [green.design] * 2, lambda lot_, d: [red, _opened(green, "yellow")], object())
+    got = lower_floor.screened(green.lot, [green.design] * 2, lambda lot_, d: [red, slope], object())
     assert got[0] is red and asked == []
+
+
+def test_a_plan_passed_over_red_on_its_steps_alone_has_the_floor_asked(green, asked) -> None:  # noqa: F811
+    """1N1E09BC  -11600 (parallel stalls, 2.8 in over the six steps): the RED kept
+    was the 90-degree court's, 'no room for the cars', so no lower floor was tried."""
+    lot_ = dataclasses.replace(green.lot, searches=Searches())
+    first = dataclasses.replace(_red(green, "fit_ft"), lot=lot_)
+    lot_.searches.work.on_steps["another design"] = {0.0}
+    assert _screen(first, asked, {6: _opened(green, "green")}) == [first] and asked == []
+    lot_.searches.work.on_steps[green.design.id] = {90.0}
+    (out,) = _screen(first, asked, {6: _red(green, "fit_ft"), 12: _opened(green, "green")})
+    assert out.signed.colour is Colour.green and asked == [6, 12]
+    # A lot that is not RED is left as it is.
+    asked.clear()
+    slope = dataclasses.replace(_held(green, "SLOPE-GRADE"), lot=lot_)
+    assert _screen(slope, asked, {6: _opened(green, "green")}) == [slope] and asked == []
+
+
+def _held(s, *codes):
+    """``s`` YELLOW on ``codes`` alone."""
+    from flats.score.screen import Triage
+
+    x = dataclasses.replace(s.signed, triage=Triage.yellow, reasons=("X",), flags=tuple(fc._flag(c, "X", "y") for c in codes))
+    return dataclasses.replace(s, signed=x, screening=x, foundation={"state": caps.NEAR, "over_by_in": 1.2},
+                               drawing={**s.drawing, "fits": True})
+
+
+@pytest.mark.parametrize("codes", [(fc.NEAR_FLAG,), (fc.ENTRANCE_HELD_FLAG,), (fc.NEAR_FLAG, fc.STAIR_MOVED_FLAG)])
+def test_a_door_an_inch_over_is_lowered_as_one_a_foot_over_is(green, asked, codes) -> None:  # noqa: F811
+    """1N1E25CB  -01500 (2751 NE Brazee St): a front door 1.2 in over the six
+    steps stayed YELLOW, while a lot 8 in over opened 12 in lower."""
+    first = _held(green, *codes)
+    assert first.signed.colour is Colour.yellow
+    (out,) = _screen(first, asked, {6: _opened(green, "yellow"), 12: _opened(green, "green")})
+    assert out.signed.colour is Colour.green and asked == [6, 12]
+    assert out.foundation[fc.LOWER]["first_over_in"] == 1.2
+
+
+def test_a_near_miss_is_kept_as_it_came_where_no_depth_is_green(green, asked) -> None:  # noqa: F811
+    first = _held(green, fc.NEAR_FLAG)
+    other = _held(green, fc.STAIR_MOVED_FLAG)
+    other = dataclasses.replace(other, foundation={**other.foundation, fc.LOWER: {"lower_in": 0}})
+    (out,) = _screen(first, asked, {6: other, 12: _red(green), 18: other})
+    assert out is first and asked == [6, 12, 18, 24]
+    # A place whose wall rule is not read is held at every depth: one is enough.
+    unread = dataclasses.replace(other, signed=dataclasses.replace(
+        other.signed, flags=(fc._flag(fc.LOWER_UNREAD_FLAG, fc.LOWER_UNREAD_REASON, "unread"),)))
+    asked.clear()
+    (out,) = _screen(first, asked, {6: unread, 12: unread})
+    assert out is first and asked == [6]
+
+
+def test_a_near_miss_beside_a_green_answer_is_not_asked(green, asked) -> None:  # noqa: F811
+    first = _held(green, fc.NEAR_FLAG)
+    got = lower_floor.screened(green.lot, [green.design] * 2, lambda lot_, d: [first, green], object())
+    assert got == [first, green] and asked == []
 
 
 def test_the_least_depth_that_is_green_is_kept(green, asked) -> None:  # noqa: F811

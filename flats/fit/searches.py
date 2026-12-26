@@ -127,10 +127,14 @@ class Work:
     """The work done for one lot, shared by all the :class:`Searches` it is
     screened with."""
 
-    __slots__ = ("done",)
+    __slots__ = ("done", "on_steps")
 
     def __init__(self) -> None:
         self.done = 0
+        #: The ways round, by design, that a plan of the lot stood RED on
+        #: nothing but its steps, whichever plan was kept: what
+        #: :mod:`flats.ingest.lower_floor` may open.
+        self.on_steps: dict[str, set[float]] = {}
 
 
 class Behind:

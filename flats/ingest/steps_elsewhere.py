@@ -280,7 +280,7 @@ def room_for(wanted: Sequence[StairRoom]) -> StairRoom | None:
     return least.model_copy(update={"passes": 1, "fixes_tried": ()})
 
 
-def _way_deg(s: Any) -> float:
+def way_deg(s: Any) -> float:
     return float(s.fit.angle_deg) if s.fit is not None else 0.0
 
 
@@ -340,7 +340,7 @@ def opened(
         if not held_alone(s):
             continue
         asking = asking or steps()
-        if not asking.ground.holds(_way_deg(s)):
+        if not asking.ground.holds(way_deg(s)):
             continue
         best: tuple[Colour, Any, dict[str, Any]] | None = None
         for n, (way, off, named) in enumerate(all_holds.ways(s, fronts(s))):

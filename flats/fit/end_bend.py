@@ -209,13 +209,17 @@ def _ends_first(stalls: int) -> tuple[int, ...]:
     return tuple(dict.fromkeys((0, stalls - 1, *range(1, stalls - 1))))
 
 
-def fits(run: Any, parking: Any, building: Any, streets: Sequence[Line], rows: Sequence[Row], held: bool) -> bool:
+def fits(
+    run: Any, parking: Any, building: Any, streets: Sequence[Line], rows: Sequence[Row], held: bool,
+    legs_only: bool = False,
+) -> bool:
     """Whether a car uses the court ``parking`` over ``run`` (module
     docstring); ``held``: the ledger found every stall used where ``run`` meets
-    the court (:func:`flats.ingest.side_drive.mouth_open`)."""
+    the court (:func:`flats.ingest.side_drive.mouth_open`). ``legs_only``: only where it
+    is quickly seen to (:func:`flats.fit.drive_bend.fits`)."""
     if held and in_two_legs(run, parking, building, streets):
         return True
-    return every_stall(run, parking, building, streets, rows)
+    return not legs_only and every_stall(run, parking, building, streets, rows)
 
 
 __all__ = ["Row", "every_stall", "fits", "in_two_legs"]

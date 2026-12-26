@@ -131,6 +131,24 @@ def test_the_court_ends_ledger_is_what_the_search_says() -> None:
     assert all(len(stalls) == 4 and all(at and set(at) <= set(db.IN_X) for at in stalls) for stalls in held.values())
 
 
+def test_the_court_of_a_nine_foot_lane_is_held_too() -> None:
+    """The narrowest drive Portland lets a plan have (33.266.120.D.2), with
+    the deeper aisle its court needs: every bend off it went unmeasured
+    (FOLLOWUPS 526). A gentle bend is taken, a square one is not. The ledger's
+    row is ``prove``'s answer of 2026-12-26, one to seven minutes a stall."""
+    court = Court(stalls=4, stall_w_ft=9.0, stall_d_ft=18.0, aisle_ft=32.0, gap_ft=5.0, lane_ft=9.0, extra_ft=0.0)
+    assert db.proven(court) == ((4.5,),) * 4
+    plan = {**PLAN, "lane": _ring(shapely.box(100, 60, 109, 85)), "court": _ring(shapely.box(20, 85, 109, 140))}
+
+    def drive(*path) -> Polygon:
+        return LineString(path).buffer(4.5, cap_style="flat", join_style="mitre").intersection(LOT)
+
+    slight = drive((104.5, 60), (104.5, 30), (99.5, 0), (98.7, -5))
+    square = drive((104.5, 60), (104.5, 40), (60, 40), (60, -5))
+    assert db.car_fits(plan, slight, LOT, [SOUTH], court) is True
+    assert db.car_fits(plan, square, LOT, [SOUTH], court) is False
+
+
 def test_a_court_further_back_is_the_same_court() -> None:
     """Hillsboro and Washington County plans stand it 6.25 ft off the building:
     the ledger's court with more straight lane before it."""
@@ -178,6 +196,26 @@ def green(corpus, policies):  # noqa: F811
 
 #: ``_plan``'s lane stands at x = 10 to 22: a route off to one side of it.
 ASIDE = shapely.box(30, 0, 42, 20)
+
+
+def test_a_search_of_many_places_asks_only_what_is_quick(monkeypatch) -> None:
+    """1S2E10CC  -06000: the whole trip took the car a minute and more to refuse
+    at each place, and the lot over fifteen (FOLLOWUPS 526)."""
+    from flats.fit import end_bend
+
+    driven = []
+    monkeypatch.setattr(db, "in_two_legs", lambda way: False)
+    monkeypatch.setattr(db, "_stall_used", lambda way, i: driven.append(i) or True)
+    assert _fits(EASY, legs_only=True) is False and not driven
+    assert _fits(EASY) is True and driven
+    monkeypatch.setattr(db, "in_two_legs", lambda way: True)
+    assert _fits(EASY, legs_only=True) is True
+    driven.clear()
+    monkeypatch.setattr(end_bend, "in_two_legs", lambda *a: True)
+    monkeypatch.setattr(end_bend, "every_stall", lambda *a: driven.append("end") or True)
+    for held, quick, said in ((True, True, True), (False, True, False), (False, False, True)):
+        assert end_bend.fits(None, None, None, (), (), held, quick) is said
+    assert driven == ["end"]
 
 
 def test_only_a_routed_drive_off_the_lanes_line_bends(green) -> None:

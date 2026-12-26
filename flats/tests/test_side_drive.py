@@ -272,6 +272,20 @@ def test_a_turned_plan_on_a_tight_fit_is_asked_its_drive_too(plan) -> None:
     assert COURT_END in _flags(lost) and lost.signed.colour is Colour.yellow
 
 
+def test_a_drive_proven_on_a_tight_fit_is_no_hold(plan) -> None:
+    """``proved`` refuses any drawing marked tight, as a spot to move a plan to,
+    so every plan kept on one read YELLOW, its drive proven or not
+    (1N2E19CA  -14800; FOLLOWUPS 526)."""
+    from flats.fit.rectangle import only_orientation
+
+    s = plan()
+    tight = dataclasses.replace(s, fit=dataclasses.replace(s.fit, fits=False), drawing={**s.drawing, "tight": True})
+    with only_orientation(s.fit.orientation):
+        kept = sd.settled(tight)
+    assert COURT_END not in _flags(kept) and kept.signed.colour is s.signed.colour
+    assert kept.drawing["tight"] and kept.drawing[sd.KEY] == sd.settled(sd.marked(s)).drawing[sd.KEY]
+
+
 def test_the_drives_grade_is_read_along_it_not_across(plan) -> None:
     s = sd.settled(sd.marked(plan()))
     line, width = sd.centreline(s.drawing[sd.KEY])
