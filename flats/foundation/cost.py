@@ -218,6 +218,8 @@ def slab_cost(
     extra_bars_lb: float,
     form_sf: float,
     door_res,
+    up_doors=(),
+    works=None,
 ) -> Cost:
     p = s.prices
     flat = flat_lot(s)
@@ -237,4 +239,27 @@ def slab_cost(
         priced("forms", form_sf, p["form_sf"]),
     ]
     lines += _steps(s, door_res, slab=True)
+    if works is not None:
+        lines += lowered_lines(s, up_doors, works)
     return Cost(tuple(lines))
+
+
+def lowered_lines(s: Settings, up_doors, works) -> list[CostLine]:
+    """What setting the slab lower adds (FOLLOWUPS 528): the dig hauled away,
+    the low wall's materials, and the steps up, each priced as the precast unit
+    of as many risers. The drain and its outlet, an engineer, permits and the
+    crew are not in it."""
+    p = s.prices
+    low = high = Decimal(0)
+    n = 0
+    for d in up_doors:
+        if d.risers <= s.cap_risers:
+            lo, hi = unit_door_cost(s, d.risers, 1 if d.risers >= s.handrail_risers else 0)
+            low, high, n = low + lo, high + hi, n + 1
+    return [
+        priced("digging hauled away, lower floor", works.haul_yd3, p["haul_yd3"]),
+        priced("concrete, low wall", works.concrete_yd3, p["concrete_yd3"]),
+        priced("bars, low wall", works.bars_lb, p["bar_lb"]),
+        priced("forms, low wall", works.form_sf, p["form_sf"]),
+        CostLine("steps up from the dug ground", float(n), "per door", low, high),
+    ]

@@ -14,6 +14,7 @@ from flats.fit import searches
 from flats.fit.rectangle import Orientation, orientation_held
 from flats.ingest import foundation_cap as fc
 from flats.ingest import known_plan, quadfit
+from flats.score.flags import Colour
 from flats.tests.test_each_reading_302 import _red, green  # noqa: F401 -- the fixture
 from flats.tests.test_passing_plan import _held
 
@@ -214,9 +215,9 @@ def test_what_a_file_says_of_the_plans_read(tmp_path) -> None:
     more.write_text("1N2E  -1\t530\twhy\nB\t531\twhy\n", encoding="utf-8")
     said = _said(tmp_path, "r", ("B", "YELLOW>GREEN", "wrong"), ("C", "GREEN>YELLOW", "wrong"),
                  ("D", "YELLOW>GREEN", "right"), ("E", "RED>GREEN", "can't tell"), ("F", "GREEN>YELLOW", "right"))
-    assert known_plan.verdicts(str(holds)) == {"A  1": False, "E": False}
-    assert known_plan.verdicts(str(more)) == {"1N2E  -1": False, "B": False}
-    assert known_plan.verdicts(said) == {"B": False, "D": True}
+    assert known_plan.verdicts(str(holds)) == {"A  1": "held", "E": "held"}
+    assert known_plan.verdicts(str(more)) == {"1N2E  -1": "held", "B": "held"}
+    assert known_plan.verdicts(said) == {"B": "wrong", "D": "right"}
 
 
 def test_the_newest_verdict_on_a_drawing_decides(tmp_path) -> None:
@@ -244,13 +245,62 @@ def test_the_newest_verdict_on_a_drawing_decides(tmp_path) -> None:
         "back": ("r3", "green"), "other": ("r3", "green"), "unread": ("r2", "green"),
         "apart": ("r1", "green"),  # another drawing, that nobody refused
         "near": ("r3", "yellow"),  # and one so near the refused that it could be drawn there again
+        "fell": ("r3", "yellow"),  # called right and held all the same: a YELLOW (FOLLOWUPS 538)
     }
+    assert [t for t, p in known_plan.read(out).items() if p["pod"]["held"]] == ["fell"]
     # What a release's readers read counts though its plans are not offered.
     known_plan.build([r1, r2], out, [("r2", bad)], shown=["r2"])
     assert {t: p["pod"]["release"] for t, p in known_plan.read(out).items()} == {
         "apart": "r1", "unread": "r1", "fell": "r1"}
     with pytest.raises(ValueError, match="no release given"):
         known_plan.build([r1], out, [("r2", bad)])
+
+
+def test_a_plan_only_held_is_kept_as_a_yellow(tmp_path) -> None:
+    """1S1E01BA  -00102 and 1S2E20AB  -08000 (FOLLOWUPS 538)."""
+    green = lambda x: ("green", x)  # noqa: E731
+    lots = ("held", "wrong_first", "right_since", "right_before", "gone", "free")
+    r1 = _release(tmp_path, "r1", **{t: green(0) for t in lots}, two=green(0))
+    r2 = _release(tmp_path, "r2", **{t: green(0) for t in lots if t != "gone"}, two=("yellow", 90))
+    r3 = _release(tmp_path, "r3", **{t: green(0) for t in lots if t != "gone"})
+    early = _said(tmp_path, "r1", ("wrong_first", "YELLOW>GREEN", "wrong"), ("right_before", "YELLOW>GREEN", "right"))
+    late = _said(tmp_path, "r3", ("right_since", "YELLOW>GREEN", "right"))
+    holds = tmp_path / "holds.tsv"
+    holds.write_text("".join(f"{t}\t520\twhy\n" for t in (*lots[:-1], "two")), encoding="utf-8")
+    out = tmp_path / "known.parquet"
+    # "two" is held on the drawing of its first release.
+    said = [("r1", early), ("r2", str(holds)), ("r3", late), ("r1", str(_only(tmp_path, "two")))]
+    known_plan.build([r1, r2, r3], out, said)
+    got = {t: (p["pod"]["colour"], p["pod"]["held"]) for t, p in known_plan.read(out).items()}
+    assert got == {
+        "held": ("yellow", True), "right_before": ("yellow", True), "gone": ("yellow", True), "two": ("yellow", True),
+        "right_since": ("green", False), "free": ("green", False),
+    }  # "wrong_first" was called wrong, and a hold that still stands does not lift that
+
+
+def _only(tmp_path, tlid):
+    path = tmp_path / f"{tlid}.tsv"
+    path.write_text(f"{tlid}\t520\twhy\n", encoding="utf-8")
+    return path
+
+
+def test_a_lot_standing_on_a_held_plan_is_never_green(green) -> None:  # noqa: F811
+    """Whatever the screen makes of it (FOLLOWUPS 538)."""
+    red, held = _red(green), _held(green, fc.NEAR_FLAG)
+    plans = {green.design.key: {**_plan(green, "yellow"), "held": True}}
+    for found in (green, held):
+        run, asked = _run(red, found)
+        out = _screened(green, run, plans)
+        assert len(asked) == 1 and out.drawing is green.drawing and out.foundation[known_plan.KEY]["held"] is True
+        for x in (out.signed, out.screening):
+            assert x.colour is not Colour.green and x.reasons.count("READER_HOLD") == 1
+            assert [f.code for f in x.flags].count("READER-HOLD") == 1
+        assert out.signed.colour is Colour.yellow
+    # A lot no worse than a held plan is not asked, and a RED stays RED.
+    run, asked = _run(held)
+    assert _screened(green, run, plans) is held and not asked
+    run, asked = _run(red, *[red] * 4)
+    assert _screened(green, run, plans) is red
 
 
 def test_the_holds_are_read_as_they_were_when_they_stood(monkeypatch) -> None:
@@ -262,7 +312,7 @@ def test_the_holds_are_read_as_they_were_when_they_stood(monkeypatch) -> None:
         return type("Done", (), {"stdout": HOLDS.encode()})()
 
     monkeypatch.setattr(known_plan.subprocess, "run", git)
-    assert known_plan.verdicts("c3f603191:flats/config/reader_holds.yaml") == {"A  1": False, "E": False}
+    assert known_plan.verdicts("c3f603191:flats/config/reader_holds.yaml") == {"A  1": "held", "E": "held"}
     assert asked[0][-2:] == ["show", "c3f603191:flats/config/reader_holds.yaml"]
 
 
@@ -288,3 +338,35 @@ def test_the_batch_asks_for_the_rows_own_plan(green, monkeypatch) -> None:  # no
     assert quadfit._work_chunk([{}])[0]["colour"] == "red"
     row = quadfit._work_chunk([{known_plan.KEY: plans}])[0]
     assert row["colour"] == "green" and json.loads(row["foundation_cap"])[known_plan.KEY]["room"] == ROOM
+
+
+def test_a_plan_moved_off_the_spot_it_was_asked_for_is_asked_for_there_too(green, tmp_path) -> None:  # noqa: F811
+    """1S2E20AB  -08000: release 32 asked for release 31's plan and a later
+    check stood it 19 ft over, where one reading of the lot has no plan
+    (FOLLOWUPS 538)."""
+    pd = pytest.importorskip("pandas")
+    lots = ("moved", "stayed", "named", "refused")
+    was = _release(tmp_path, "r1", **{t: ("yellow", 0) for t in lots})
+    now = _release(tmp_path, "r2", moved=("yellow", 90), stayed=("yellow", 0), named=("yellow", 90), refused=("yellow", 90))
+    frame = pd.read_parquet(now[1])
+    past = {"release": "r1", "room": {}}
+    there = [[7.0, 0.0], [87.0, 0.0], [87.0, 25.0], [7.0, 25.0]]
+    frame["foundation_cap"] = [
+        json.dumps({known_plan.KEY: {**past, "asked": there} if t == "named" else past}) for t in frame["TLID"]]
+    frame.to_parquet(now[1])
+    bad = _said(tmp_path, "r1", ("refused", "YELLOW>GREEN", "wrong"))
+    out = tmp_path / "known.parquet"
+    known_plan.build([was, now], out, [("r1", bad)])
+    kept = {t: p["pod"] for t, p in known_plan.read(out).items()}
+    assert {t: p["asked"] and p["asked"][0][0] for t, p in kept.items()} == {
+        "moved": 0, "stayed": None, "named": 7.0, "refused": None}
+    assert {p["release"] for p in kept.values()} == {"r2"}
+
+    # Looked for where it was drawn first, the whole way, and then there.
+    red = _red(green)
+    plan = {**_plan(green, "green"), "asked": there}
+    run, asked = _run(red, *[red] * 4, green)
+    out = _screened(green, run, {green.design.key: plan})
+    assert out.signed is green.signed and len(asked) == 5
+    note = out.foundation[known_plan.KEY]
+    assert (note["near_ft"], note["asked"]) == (0.0, there)

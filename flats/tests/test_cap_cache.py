@@ -24,6 +24,7 @@ import pytest
 import shapely
 
 from flats.foundation import cap as caps
+from flats.foundation import lowered
 from flats.geom.envelope import Setbacks
 from flats.ingest import foundation_cap as fc
 from flats.ingest import passing_plan as pp
@@ -126,3 +127,31 @@ def test_a_lot_starts_with_nothing_kept(green, monkeypatch) -> None:  # noqa: F8
     fc._CACHE["a lot before"] = {}
     quadfit._work_chunk([{"TLID": "1N1E01AA  -00100"}, {"TLID": "1N1E01AA  -00200"}])
     assert seen == [0, 0]
+
+
+def test_the_ground_under_a_building_is_measured_once(monkeypatch) -> None:
+    """The same building asked for two standoffs is measured once, and one
+    lower floor, another ring or the next lot are each measured for
+    themselves (FOLLOWUPS 528)."""
+    asked = []
+    measured = fc.place.place
+
+    def place(ring, *a, **kw):
+        asked.append((ring[0], kw["lower_in"]))
+        return measured(ring, *a, **kw)
+
+    monkeypatch.setattr(fc.place, "place", place)
+    terrain, lot = _Plane(0.02), shapely.box(0, 0, 100, 100)
+
+    def facts(plan=PLAN, **kw):
+        return fc.facts_for(plan, terrain=terrain, streets=STREET, lot=lot, required=False, classes=("B", None), **kw)
+
+    near, far = facts(), facts(standoff_ft=3.0)
+    assert len(asked) == 1
+    fc.forget()
+    assert facts(standoff_ft=3.0) == far and facts() == near
+    assert len(asked) == 2
+    with lowered.to(12):
+        assert facts() != near
+    facts({**PLAN, "building": [[x, y + 1] for x, y in PLAN["building"]]})
+    assert asked[2:] == [([10, 14], 12), ([10, 15], 0.0)]

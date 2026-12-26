@@ -66,7 +66,7 @@ def closed(lot: Any, way: str) -> Any:
     """``lot``, in each of its readings, with that ground closed ``way`` and
     nothing held from the screen before."""
     def off(one: Any) -> Any:
-        return dataclasses.replace(one, utility_closed=way, searches=one.searches.afresh())
+        return dataclasses.replace(one, utility_closed=way, searches=one.searches.afresh("closed", way))
 
     return dataclasses.replace(off(lot), second=lot.second and off(lot.second))
 

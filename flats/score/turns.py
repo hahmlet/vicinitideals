@@ -84,6 +84,7 @@ from __future__ import annotations
 
 import argparse
 import json
+from functools import lru_cache
 from pathlib import Path
 from typing import NamedTuple
 
@@ -285,17 +286,18 @@ def fixes(shape: Shape) -> tuple[Fix, ...] | Unsearched:
             return UNSEARCHED
         if AS_DRAWN in found:
             return (AS_DRAWN,)
-        return _least_first(shape, found)
+        return _least_first(shape, tuple(found))
     if any(held.get(lever) == 0.0 for lever in LEVERS):
         return (AS_DRAWN,)
     found = [Fix(**{lever: held[lever]}) for lever in LEVERS if held.get(lever) is not None]
     for aisle, dead in dict(held.get("mixed") or {}).items():
         if dead is not None:
             found.append(Fix(aisle_ft=float(aisle), dead_end_ft=dead))
-    return _least_first(shape, found)
+    return _least_first(shape, tuple(found))
 
 
-def _least_first(shape: Shape, found: list[Fix]) -> tuple[Fix, ...]:
+@lru_cache(maxsize=4096)
+def _least_first(shape: Shape, found: tuple[Fix, ...]) -> tuple[Fix, ...]:
     # A fix that asks at least as much of every lever as another is never
     # the one a lot holds when the other is not.
     kept = set()

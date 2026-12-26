@@ -61,7 +61,8 @@ def shut(lot: Any) -> Any:
     """``lot``, in each of its readings, with the lines at a street's end no
     lines its doors may face, and nothing held from the screen before."""
     def off(one: Any) -> Any:
-        return dataclasses.replace(_without(one, end_lines(one)), door_ends_shut=True, searches=one.searches.afresh())
+        held = one.searches.afresh("ends shut")
+        return dataclasses.replace(_without(one, end_lines(one)), door_ends_shut=True, searches=held)
 
     return dataclasses.replace(off(lot), second=lot.second and off(lot.second))
 

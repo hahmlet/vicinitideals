@@ -20,6 +20,7 @@ import json
 from typing import Any
 
 from flats.foundation.lot import LotResult
+from flats.foundation.lowered import Lowered
 from flats.foundation.measure import GEOMETRIC, DoorMeasure, LineMeasure, Measured, OldBuilding, Stretch
 from flats.foundation.model import MethodResult
 
@@ -77,6 +78,10 @@ def measured_rows(m: Measured) -> tuple[dict[str, Any], list[dict[str, Any]], li
         door_face_rule=m.door_face_rule,
         geometry=json.dumps(geometry, sort_keys=True),
     )
+    if m.lowered is not None:
+        # Only where the slab is set lower (FOLLOWUPS 528): every other lot's
+        # row is as it was.
+        lot["lowered"] = m.lowered.text()
     lines = [
         {
             "tlid": m.tlid,
@@ -214,6 +219,7 @@ def from_measured_rows(
         steep_slope_max=lot.get("steep_slope_max"),
         door_face=lot.get("door_face"),
         door_face_rule=lot.get("door_face_rule"),
+        lowered=Lowered.of(lot.get("lowered")),
     )
 
 

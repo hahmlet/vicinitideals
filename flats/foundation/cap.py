@@ -57,6 +57,10 @@ CAP_OPEN: dict[str, tuple[str, ...]] = {
     support.PILES: ("B+P",),
 }
 
+#: The slab set lower into the slope (FOLLOWUPS 528) is the slab alone: the
+#: raised floor 24 in lower stands no lower than today's slab.
+LOWERED_OPEN: tuple[str, ...] = ("A dry",)
+
 #: The group whose methods the screen judges the cap on (Steph 2026-12-04,
 #: rulings.yaml 2026-12-04-pile-ground-green-with-flag, and the coordinator
 #: call 2026-12-04-unread-soil-green-with-flag): pile ground and ground not
@@ -117,24 +121,32 @@ class Cap:
         }
 
 
-def worst(r: MethodResult) -> tuple[str, float]:
-    """A method's worst door and its floor above the ground the stair is tested on (in)."""
+def worst(r: MethodResult, s: Settings | None = None) -> tuple[str, float]:
+    """A method's worst door and its floor above the ground the stair is tested
+    on (in). With ``s``, a door facing dug ground (FOLLOWUPS 528) whose steps
+    **up** pass the cap counts as as many steps down would."""
     d = r.worst_door()
+    up = r.up_over_cap(s.cap_risers) if s is not None and getattr(r, "up_doors", ()) else None
+    if up is not None and up.rise_in + s.landing_drop_in > (d.cap_height_in if d.cap_height_in is not None else d.height_in):
+        return model.up_door_name(up, r.doors), up.rise_in + s.landing_drop_in
     return model.door_name(d, r.doors), d.cap_height_in if d.cap_height_in is not None else d.height_in
 
 
 _worst = worst
 
 
-def cap_of(methods: dict[str, MethodResult], group: str, s: Settings) -> Cap:
-    """The cap on one lot from its priced methods (:func:`flats.foundation.lot.assess`)."""
+def cap_of(methods: dict[str, MethodResult], group: str, s: Settings, *,
+           open_methods: tuple[str, ...] | None = None) -> Cap:
+    """The cap on one lot from its priced methods (:func:`flats.foundation.lot.assess`).
+    ``open_methods`` names them where they are not the group's own
+    (:data:`LOWERED_OPEN`)."""
     if group not in CAP_OPEN:
         raise ValueError(f"unknown ground-support group {group!r}")
-    open_methods = CAP_OPEN[group]
+    open_methods = open_methods or CAP_OPEN[group]
     clear = tuple(name for name in open_methods if not methods[name].over_cap)
-    ranked = sorted(open_methods, key=lambda name: _worst(methods[name])[1])
+    ranked = sorted(open_methods, key=lambda name: _worst(methods[name], s)[1])
     best = ranked[0]
-    door, height = _worst(methods[best])
+    door, height = _worst(methods[best], s)
     over_by = height - s.cap_in
     where = f"{SHORT[best]}: {door} is {height:.1f} in above the ground"
     if not clear:
@@ -163,5 +175,5 @@ def cap_of(methods: dict[str, MethodResult], group: str, s: Settings) -> Cap:
     return Cap(state, group, open_methods, clear, best, door, height, over_by, s.cap_in, words)
 
 
-__all__ = ["CAP_OPEN", "CLASS_UNREAD", "CLOSE", "FITS", "JUDGED_AS", "NEAR", "RED", "STATES", "Cap", "cap_of", "judged",
+__all__ = ["CAP_OPEN", "CLASS_UNREAD", "CLOSE", "FITS", "JUDGED_AS", "LOWERED_OPEN", "NEAR", "RED", "STATES", "Cap", "cap_of", "judged",
            "worst"]

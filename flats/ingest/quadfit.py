@@ -264,8 +264,9 @@ from flats.geom import utility_ground
 from flats.ingest import door_transit
 from flats.ingest import foundation_cap
 from flats.foundation import settings as foundation_settings
+from flats.foundation import lowered as lowered_floor
 from flats.foundation.doors import entrance_required
-from flats.rules import step_projections
+from flats.rules import step_projections, yard_walls
 from flats.ingest.flatter import (
     DRIVE_TOL_FT,
     _angles as _flatter_angles,
@@ -296,6 +297,8 @@ from flats.ingest import (
     hose_yard,
     known_plan,
     load_rows,
+    low_wall,
+    lower_floor,
     missed_streets,
     moved_plan,
     passing_plan,
@@ -362,6 +365,7 @@ from flats.score.paper import (
     backs_out_within_share,
     _row_ft,
     alley_fed,
+    asked_once,
     court_across,
     court_depth,
     door_limit,
@@ -11499,6 +11503,16 @@ def _strip_worse(first: Screened, second: Screened) -> Screened:
         kept = dataclasses.replace(
             kept, screening=_street_unconfirmed(kept.screening), signed=_street_unconfirmed(kept.signed)
         )
+    if (
+        first.lot.strip_reading == missed_streets.ALLEY
+        and _shown_green(kept)
+        and kept.rules.get("parking_alley_access_required") is True
+    ):
+        # A drive off the street is held already (busier_street.to_alley). One
+        # off the strip opens on an alley nothing shows built (FOLLOWUPS 537).
+        kept = dataclasses.replace(
+            kept, screening=_street_unconfirmed(kept.screening), signed=_street_unconfirmed(kept.signed)
+        )
     if first.lot.strip_reading in missed_streets.DOUBTS and _shown_green(second):
         kept = missed_streets.flagged(kept, first.lot.strip_reading)
     return kept
@@ -15391,8 +15405,45 @@ def cap_inputs(s: Screened) -> dict[str, Any]:
         yards=None if yards is None else yards.ground, yards_key=None if yards is None else yards.key,
         yard_rule=None if yards is None else yards.rule, strict_yards=None if yards is None else yards.strict,
         street_yards=None if yards is None else yards.street, street_lines=_street_lot_lines(here),
+        # Asked only where the floor is set lower into the slope (FOLLOWUPS 528).
+        wall_ground=_wall_ground(s, here) if lowered_floor.ACTIVE.get() else None,
         **drive_inputs(s),
     )
+
+
+def _wall_ground(s: Screened, here: QuadfitLot) -> low_wall.WallGround:
+    """Where the lot's place lets a low retaining wall stand
+    (:mod:`flats.rules.yard_walls`): the lot less its street yards, less its
+    other yards, and less what no wall may stand on -- land given up to the
+    street, the planted strip, a bar beside the street, the utility easement
+    the screen assumes along it. Quadfit's envelope,
+    whose setbacks nobody resolved, is one yard under both limits."""
+    import shapely
+
+    rule = yard_walls.rule_for(s.rules.jurisdiction)
+    # The ground a public pipe or a tower keeps a building off holds a lot whose
+    # wall is dug on it.
+    pipes = here.utility.no_wall if getattr(here, "utility", None) is not None else ()
+    dug = tuple(g.wkb for _, g in pipes)
+    env = s.envelope
+    if env is None or env.setbacks is None or here.lot_geom is None or here.edges is None:
+        ring = env.geom if env is not None and env.geom is not None else shapely.Polygon()
+        whole = here.lot_geom if here.lot_geom is not None else shapely.Polygon()
+        return low_wall.WallGround(
+            rule, ring, ring, whole, (rule.place, "quadfit", ring.wkb, whole.wkb, dug), pipes)
+    sb = env.setbacks
+    strip = lot_line_buffer_ft(s.rules)
+    no_sides = dict(side_ft=0.0, side_larger_ft=None, rear_ft=0.0, depth_rear_ft=None, alley_side_ft=None,
+                    alley_rear_ft=None, north_ft=0.0, east_west_ft=0.0)
+    streets = ("front_ft", "street_side_ft", "street_off_corridor_ft", "scenic_corridor_ft", "street_clear_ft")
+    # An assumed utility easement takes no wall, as it takes no steps
+    # (flats/config/easements.yaml; step_projections.setbacks_kept).
+    kept = Setbacks(front_ft=max(rule.street_bar_ft, float(here.facts.easement_street_ft or 0.0)), side_ft=strip)
+    street = dataclasses.replace(
+        sb, **no_sides, **{k: max(v, rule.street_first_ft) for k in streets if (v := getattr(sb, k)) is not None})
+    other = dataclasses.replace(sb, front_ft=0.0, **dict.fromkeys(streets[1:]))
+    grounds = [_stair_ground(s, here, x) for x in (street, other, kept)]
+    return low_wall.WallGround(rule, *grounds, (rule.place, *(g.wkb for g in grounds), dug), pipes)
 
 
 def drive_inputs(s: Screened) -> dict[str, Any]:
@@ -22339,16 +22390,22 @@ def _work_chunk(rows: list[dict[str, Any]]) -> list[dict[str, Any]]:
             # street (FOLLOWUPS 519): asked last, of the plan the row shows.
             return home_doors_checked(street_paved.checked(_missed_held(s, missed), _WORKER.get("street_edges")))
 
-        def alone(design: Design) -> Screened:
-            (one,) = strips(lot, [design])
+        def alone(s: Screened, design: Design) -> Screened:
+            # On the floor its own plan stands on (FOLLOWUPS 528).
+            (one,) = lower_floor.stood_as(s, lot, [design], strips)
             return last(one)
 
         answers = []
         # And a lot that reads worse than a past release's plan did is all of
         # that once more where that plan stood (FOLLOWUPS 526).
-        for s in known_plan.screened(
-            lot, _WORKER["designs"], strips, known_plan.of_row(row), fronts=_fronts_on_offer, fronting=_front_taken,
-        ):
+        known = functools.partial(
+            known_plan.screened, run=strips, plans=known_plan.of_row(row), fronts=_fronts_on_offer, fronting=_front_taken,
+        )
+        # One RED on its steps alone after all of that is read with its floor
+        # set lower into the slope (FOLLOWUPS 528).
+        with asked_once():
+            screens = lower_floor.screened(lot, _WORKER["designs"], known, _WORKER.get("terrain"))
+        for s in screens:
             if lot.searches.spent and s.foundation is not None:
                 # Cut short where it was (FOLLOWUPS 526): the row says so.
                 s = dataclasses.replace(s, foundation={**s.foundation, "searches_spent": True})
@@ -22356,7 +22413,7 @@ def _work_chunk(rows: list[dict[str, Any]]) -> list[dict[str, Any]]:
             answers.append((s, row_for(s)))
         # A GREEN lot's townhouses, said to work part way, screened to the end
         # for the record alone, once every row of the lot is written (FOLLOWUPS 369).
-        out.extend(other_form_finished(s, written, again=alone) for s, written in answers)
+        out.extend(other_form_finished(s, written, again=functools.partial(alone, s)) for s, written in answers)
     return out
 
 

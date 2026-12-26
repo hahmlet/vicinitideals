@@ -169,6 +169,14 @@ class Reading:
         return shapely.union_all([p.building_off for p in self.parts])
 
     @cached_property
+    def no_wall(self) -> tuple[tuple[str, Any], ...]:
+        """What no low retaining wall is dug or stands on (FOLLOWUPS 528), each
+        with its ground: a pipe, a sewer easement, a tower, and a line whose
+        owner approves what stands under it. Another line's wires pass over a
+        wall as over parking."""
+        return tuple((p.what, p.building_off) for p in self.parts if p.kind != "power" or p.paving == APPROVAL)
+
+    @cached_property
     def paving_off(self) -> Any:
         off = [p.paving_off for p in self.parts if p.paving_off is not None]
         return shapely.union_all(off) if off else None

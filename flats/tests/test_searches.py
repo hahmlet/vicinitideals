@@ -361,3 +361,105 @@ def test_a_lots_work_is_counted_over_every_screen_of_it_and_stops_the_looking(mo
     again.drawn(draw, one, fit, listing=[], across_sweep=True, **k)  # a sweep counts what it measured too
     assert again.swept > 0 and held.work.done == 3 * once + again.swept
     assert pickle.loads(pickle.dumps(held)).work.done == 0
+
+
+def _asks_at_random(held: Searches, seed: int, worked: list) -> list:
+    """What one screen reads, some hundred questions of a lot's few grounds."""
+    import random
+
+    pick, said = random.Random(seed), []
+    lot, k = shapely.box(0, 0, 60, 100), {
+        "width_ft": 30.0, "depth_ft": 60.0, "lane_ft": 0.0, "court_depth_ft": 20.0, "court_beyond_ft": 20.0,
+        "street": ((0.0, 0.0, 90.0, 0.0),),
+    }
+
+    def draws(*a, **more):
+        worked.append("drawn")
+        return draw(*a, **more)
+
+    for _ in range(120):
+        what, n = pick.choice(("fit", "fit", "ground", "kept", "nested", "outline", "hose")), pick.randrange(4)
+        if what == "fit":
+            fitter = held.fitter(shapely.box(0, 0, 90, 120 + n), (0.0, 30.0), None)
+            fitter = pick.choice((fitter, fitter.facing((0.0,), 5.0), fitter.only((0.0,)), fitter.turned()))
+            fit = Searches().fitter(shapely.box(0, 0, 90, 120), (0.0,), None).fit(30.0, 60.0)
+            fit = dataclasses.replace(fit, angle_deg=fitter.angles[0], slack_ft=float(pick.randrange(2)))
+            listing: list = []
+            held.drawn(draws, fitter, fit, listing=listing, across_sweep=True, **k)
+            said.append((fitter.angles, [(w.grid.angle_deg, w.grid.minx, w.grid.origin, w.row, w.col, w.left) for w in listing]))
+            if listing:
+                said.append(held.drawn_at(draws, fitter, fit, where=listing[0], how=held.how(fit, k), **k))
+        elif what == "ground":
+            said.append(shapely.to_wkb(held.ground(lot, _edges(), Setbacks(10, n, 15))))
+        elif what == "kept":
+            said.append(held.kept("a", (held.one([n]), n), lambda: worked.append("kept") or n * 7, 11))
+        elif what == "nested":
+            said.append(held.kept("b", n, lambda: shapely.to_wkb(held.ground(lot, _edges(), Setbacks(n, 5, 15)))))
+        elif what == "outline":
+            said.append(held.outline(shapely.box(0, 0, 60 + n, 60)))
+        else:
+            said.append(held.hose(lot, ((0.0, 0.0, 60.0, float(n)),)) is not None)
+        said.append((held.work.done, held.swept, len(held._held), list(held._grounds), list(held._answers.get("b", ()))))
+    return said
+
+
+@pytest.mark.parametrize("small", [False, True])
+def test_a_screen_with_others_behind_it_says_and_counts_what_it_would_alone(monkeypatch, small):
+    """FOLLOWUPS 528: four depths are four screens of one ground. Whatever the
+    ones before worked out, and however little is kept, a screen answers, counts
+    and lets go as one with nothing behind it does; it only works less out."""
+    if small:
+        for name, most in (("KEPT_BYTES", 1), ("KEPT_GROUNDS", 2), ("KEPT_DRAWINGS", 2), ("KEPT_ANSWERS", 2)):
+            monkeypatch.setattr(searches, name, most)
+    behind, alone_worked, worked = searches.Behind(), [], []
+    alone, after = Searches(), Searches()
+    for seed in range(4):
+        one = _asks_at_random(Searches(alone.work), seed, alone_worked)
+        assert _asks_at_random(Searches(after.work, behind), seed, worked) == one, seed
+    assert len(worked) < len(alone_worked) * (1 if small else 0.6)
+
+
+def test_only_a_question_that_asked_nothing_else_is_answered_from_behind():
+    """One that asked the lot's searches on the way has their work to count."""
+    behind, asked = searches.Behind(), []
+    lot = shapely.box(0, 0, 60, 100)
+
+    def leaf():
+        asked.append("leaf")
+
+    for _screen in range(2):
+        held = Searches(None, behind)
+        held.kept("a", 1, leaf)
+        held.kept("a", 2, lambda: asked.append("asks") or held.ground(lot, _edges(), Setbacks(10, 5, 15)))
+    assert asked == ["leaf", "asks", "asks"]
+
+
+def test_a_screen_made_another_way_has_its_own_answers_and_the_same_ground(monkeypatch):
+    cuts, asked = [], []
+    monkeypatch.setattr(searches, "buildable", lambda *a, **k: cuts.append(1) or buildable(*a, **k))
+    behind, lot = searches.Behind(), shapely.box(0, 0, 60, 100)
+
+    def ask(held):
+        held.ground(lot, _edges(), Setbacks(10, 5, 15))
+        held.kept("a", 1, lambda: asked.append(1))
+
+    first = Searches(None, behind)
+    ask(first)
+    off = first.afresh("off", frozenset({"hose"}))
+    assert off.work is first.work
+    ask(off)
+    assert (len(cuts), len(asked)) == (1, 2)
+    ask(first.afresh("off", frozenset({"hose"})))
+    assert (len(cuts), len(asked)) == (1, 2)
+    ask(first.afresh("off", frozenset({"flatter"})))
+    assert (len(cuts), len(asked)) == (1, 3)
+    ask(first.afresh())  # no way named: nothing is known to be alike
+    assert (len(cuts), len(asked)) == (2, 4)
+
+
+def test_a_search_from_behind_is_the_screens_own_on_the_same_grids():
+    behind = searches.Behind()
+    env = shapely.box(0, 0, 90, 120)
+    one, other = (Searches(None, behind).fitter(env, (0.0,), None) for _ in range(2))
+    assert one is not other and one._sweep is other._sweep
+    assert one.turned() is not other.turned() and one.turned()._sweep is other.turned()._sweep

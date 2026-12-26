@@ -13084,3 +13084,135 @@
     - flats/ingest/ground_barred.py
     - flats/ingest/side_drive.py
     - flats/ingest/quadfit.py
+- id: 2026-12-24-lower-floor-green-with-flags
+  kind: ruling
+  date: 2026-12-24
+  scope: {}
+  question: >-
+    A sloped lot is RED only because a door needs more than six steps, or the
+    steps have no room. The slab could sit lower into the slope with a low wall
+    on the uphill side. Is that a plan we would build, and what colour is it?
+  ruling: >-
+    Steph 2026-12-24, on the idea: "yes, but lets scope out the ask. It's yellow
+    until we have a better understanding". Steph 2026-12-24, after the scope
+    (dig, wall, drain, permit and cost, all our guesses): "I'm good with our
+    guesses on everything. Green, with flags". The second replaces the first's
+    yellow.
+    COORDINATOR READINGS of it, not Steph's words; Steph may overrule. (1) A lot
+    that opens this way and passes every other check is GREEN with a note of the
+    dig, the wall, the doors with steps up, the cars behind the wall, the street
+    uphill of the drain, the permit assumed and the cost. (2) The accepted guesses
+    are the scope's: the figures under lowered in flats/config/foundation.yaml.
+    None of them is a hold. (3) What is still tested: the wall, its landings and
+    the steps up against the lot line, the parking, the drive and the yards; six
+    steps up at most, as down; a place's own limit on a wall in a yard. (4) A
+    place whose wall rule is not in the stored code is YELLOW
+    (flats/config/yard_walls.yaml). (5) Only a lot RED on its steps alone, with
+    no other answer, is asked: a GREEN or YELLOW lot never moves. (6) A GREEN at a
+    greater depth is kept over a YELLOW at a lesser one
+    (2026-11-03-green-plan-beats-yellow-preferred). (7) The slab alone: a raised
+    floor set 24 in lower is no lower than today's slab. (8) The rulings on
+    landslide, flood, soft ground and slope stand as they were.
+  effect: >-
+    Narrows 2026-11-20-foundation-six-step-cap-red and
+    2026-11-20-stair-no-room-red-flag: RED on either only after the floor is tried
+    lower too. GREEN with FOUNDATION-LOWER-FLOOR; YELLOW with
+    FOUNDATION-LOWER-WALL-UNREAD where the wall rule is not read. The per-lot
+    foundation cost follows the lowered floor. FOLLOWUPS 528.
+  source: Steph 2026-12-24 in chat (lane lower-floor-528, FOLLOWUPS 528)
+  encoded_in:
+    - flats/config/foundation.yaml
+    - flats/config/yard_walls.yaml
+    - flats/foundation/lowered.py
+    - flats/ingest/lower_floor.py
+    - flats/ingest/low_wall.py
+    - flats/ingest/foundation_cap.py
+- id: 2026-12-25-low-wall-clear-of-pipes-coordinator-call
+  kind: ruling
+  date: 2026-12-25
+  scope: {}
+  question: >-
+    A floor set lower into the slope needs a low wall 5 ft out from the building.
+    The building stands clear of a public pipe, but the wall would be dug on the
+    pipe's own ground. What colour is the lot?
+  ruling: >-
+    LANE READING 2026-12-25, not a Steph ruling; the coordinator or Steph may
+    overrule. The wall keeps off the ground the building does
+    (2026-12-24-building-clear-of-pipes-and-power-lines): it is dug nearly as
+    deep and nothing may be built over most of those easements. YELLOW, never
+    GREEN, and never RED for this alone, since the owner may let a wall stand
+    there. Wires overhead are no bar to a wall, except Bonneville Power's.
+  effect: >-
+    FOUNDATION-LOWER-WALL-PIPE. A deeper floor whose wall is clear is kept first.
+    Found on 1403 Douglas St, Forest Grove (1S306DB01400): the building 9.5 ft
+    from a sewer main, its wall 4.5 ft. FOLLOWUPS 528.
+  source: lane lower-floor-528, 2026-12-25
+  encoded_in:
+    - flats/geom/utility_ground.py
+    - flats/ingest/low_wall.py
+    - flats/ingest/foundation_cap.py
+- id: 2026-12-24-lower-floor-24-inches
+  kind: ruling
+  date: 2026-12-24
+  scope: {}
+  question: >-
+    How far down may the floor go: stop at 18 inches, where a landing and three
+    steps up still fit the 5 ft kept beside parking, or go to 24?
+  ruling: >-
+    Steph 2026-12-24: "no, do the 24 inches to."
+    COORDINATOR READING, not Steph's words: 6, 12, 18, then 24 in are tried and
+    the least that works is kept; at each the landing and the steps up are drawn
+    at their real depth, and the fit decides.
+  effect: >-
+    lower_steps_in in flats/config/foundation.yaml is [6, 12, 18, 24]. Same green
+    with flags as 2026-12-24-lower-floor-green-with-flags. FOLLOWUPS 528.
+  source: Steph 2026-12-24 in chat (lane lower-floor-528, FOLLOWUPS 528)
+  encoded_in:
+    - flats/config/foundation.yaml
+    - flats/ingest/lower_floor.py
+- id: 2026-12-25-strip-read-as-an-alley-access-coordinator-call
+  kind: ruling
+  date: 2026-12-25
+  scope: {}
+  question: >-
+    A strip beside a lot as narrow as an alley is read as an alley
+    (2026-12-25-what-is-no-unbuilt-street-coordinator-call), and the code sends a
+    lot on an alley to it for all its vehicle access. The plan drives in from the
+    street, and nothing shows an alley built. What colour is the lot?
+  ruling: >-
+    COORDINATOR CALL 2026-12-25, not a Steph ruling; Steph may overrule. YELLOW,
+    never GREEN and never RED on this. The plan must meet the alley access rule;
+    where it is not settled whether the strip is an alley, or no alley is built on
+    it, a person looks. A plat that shows a walkway, or a parcel, settles it.
+  effect: >-
+    Portland's words: "If the lot abuts an alley, all parking and vehicle access
+    to the site must be from the alley"
+    (or/multnomah/portland/33.266/33.266.120.txt#L33-L34). Asked wherever the
+    zone's parking_alley_access_required is true, of any alley line of the lot, not
+    only of an alley long enough beside it to feed the parking: a drive onto a
+    street is DRIVE_BUSIER_STREET, a drive onto the strip itself is
+    STREET_UNCONFIRMED. Cornelius asks no such thing: access is "primarily from
+    local streets or alleyways when the alleyway is developed to current public
+    works standards" (or/washington/cornelius/18.20/18.20.060.txt#L28). FOLLOWUPS 537.
+  source: coordinator call 2026-12-25 (lane past-plans-rel33, FOLLOWUPS 537)
+  encoded_in:
+    - flats/ingest/busier_street.py
+    - flats/ingest/quadfit.py
+- id: 2026-12-25-held-past-plan-is-yellow-coordinator-call
+  kind: ruling
+  date: 2026-12-25
+  scope: {}
+  question: >-
+    A lot is RED today and had a better plan in a past release, but a person
+    reading that plan held the lot YELLOW for a question and nobody has answered
+    it. May the plan be offered again?
+  ruling: >-
+    COORDINATOR CALL 2026-12-25, not a Steph ruling; Steph may overrule. Yes, as a
+    YELLOW: a plan only held may be offered, and the lot that stands on it is
+    YELLOW, never GREEN on that plan. A plan a person called wrong is not offered.
+  effect: >-
+    data/flats/known_plans/known_plans.parquet marks such a plan (held). A lot
+    standing on one carries READER_HOLD, flag READER-HOLD, whatever the screen
+    makes of it, until a later reader calls that drawing right. FOLLOWUPS 538.
+  source: coordinator call 2026-12-25 (lane past-plans-rel33, FOLLOWUPS 538)
+  encoded_in: [flats/ingest/known_plan.py]

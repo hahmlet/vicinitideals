@@ -52,6 +52,7 @@ was still to be tried.
 
 from __future__ import annotations
 
+import copy
 from collections import OrderedDict
 from typing import Any, Callable, Hashable, Iterable, Mapping, TypeVar
 from weakref import WeakKeyDictionary, ref
@@ -100,6 +101,9 @@ KEPT_OUTLINES = 32
 KEPT_ONES = 512
 #: Hose grounds kept: one lot has one lot line and a few sets of streets.
 KEPT_HOSE = 8
+#: How many times as much of each :class:`Behind` keeps for the screens to
+#: come, but for the searches themselves: they are the big ones.
+KEPT_BEHIND = 3
 
 
 class Itself:
@@ -129,13 +133,100 @@ class Work:
         self.done = 0
 
 
+class Behind:
+    """What earlier screens of ONE lot worked out, for the next screen of it
+    (FOLLOWUPS 528: the floor set at four depths is four screens, and all but
+    the steps is read alike at each). A :class:`Searches` that has one behind
+    it still starts with nothing held, and counts its work, lets go and asks
+    again exactly as it would alone: only where it would then work an answer
+    out does it look here first, and what it finds was counted at the same
+    price. So no answer rests on whether there is one.
+
+    An answer is taken only where its question asked nothing of the lot's
+    searches on the way (:attr:`asked`): one that did has their work to count
+    and is asked again. A screen of the lot made another way (:meth:`part`)
+    shares the grounds and what is drawn on them, which say all they rest on,
+    and never the answers."""
+
+    __slots__ = ("_answers", "_drawn", "_grounds", "_hose", "_held", "_ones", "_outlines", "_parts", "_root", "asked")
+
+    def __init__(self, root: Behind | None = None) -> None:
+        self._root = root or self
+        #: How many questions the lot's searches were asked so far.
+        self.asked = 0
+        self._answers: dict[str, OrderedDict[Hashable, Any]] = {}
+        self._ones: list[Itself] = []
+        self._parts: dict[Hashable, Behind] = {}
+        self._held: OrderedDict[tuple[Any, ...], tuple[Fitter, int]] = OrderedDict()
+        # By the grids themselves, and gone with them: every search made of
+        # one (:meth:`Fitter.facing`) stands on the same.
+        self._drawn: WeakKeyDictionary[Any, OrderedDict[tuple[Any, ...], Any]] = WeakKeyDictionary()
+        self._grounds: OrderedDict[Hashable, Any] = OrderedDict()
+        self._outlines: OrderedDict[Hashable, Any] = OrderedDict()
+        self._hose: OrderedDict[Hashable, Any] = OrderedDict()
+
+    def part(self, way: Hashable) -> Behind:
+        """The same lot screened ``way``: with what is named closed or off."""
+        return self._parts.setdefault(way, Behind(self._root))
+
+    def tell(self) -> None:
+        self._root.asked += 1
+
+    def answer(self, kind: str, key: Hashable, ask: Callable[[], T]) -> T:
+        return self._leaf(self._answers.setdefault(kind, OrderedDict()), key, ask, KEPT_ANSWERS)
+
+    def one(self, value: Any) -> Itself:
+        word = next((w for w in self._ones if w.it is value or (type(w.it) is type(value) and _equal(w.it, value))), None)
+        if word is None:
+            word = Itself(value)
+            self._ones.append(word)
+            del self._ones[:-KEPT_ONES]
+        return word
+
+    def ground(self, key: Hashable, ask: Callable[[], T]) -> T:
+        return self._leaf(self._root._grounds, key, ask, KEPT_GROUNDS)
+
+    def outline(self, key: Hashable, ask: Callable[[], T]) -> T:
+        return self._leaf(self._root._outlines, key, ask, KEPT_OUTLINES)
+
+    def hose(self, key: Hashable, ask: Callable[[], T]) -> T:
+        return self._leaf(self._root._hose, key, ask, KEPT_HOSE)
+
+    def drawn(self, fitter: Fitter, key: tuple[Any, ...], ask: Callable[[], T]) -> T:
+        held = self._root._drawn.setdefault(fitter._sweep, OrderedDict())
+        return self._leaf(held, (fitter.angles, fitter.res, fitter.doors, *key), ask, KEPT_DRAWINGS)
+
+    def fitter(self, key: tuple[Any, ...], build: Callable[[], tuple[Fitter, int]]) -> tuple[Fitter, int]:
+        """The search itself, as one of the asker's own: what a screen is told
+        of it is told apart by the search, so it is never another screen's."""
+        held = self._root._held
+        got = held.pop(key, None) or build()
+        held[key] = got
+        _let_go(held)
+        return copy.copy(got[0]), got[1]
+
+    def _leaf(self, held: OrderedDict[Any, Any], key: Hashable, ask: Callable[[], T], most: int) -> T:
+        if key in held:
+            held.move_to_end(key)
+            return held[key]
+        before = self._root.asked
+        got = ask()
+        if self._root.asked == before:
+            held[key] = got
+            if len(held) > most * KEPT_BEHIND:
+                held.popitem(last=False)
+        return got
+
+
 class Searches:
     """One lot's searches, by exactly what each was built on."""
 
-    __slots__ = ("_answers", "_drawn", "_grounds", "_cell", "_held", "_hose", "_last_outline", "_ones", "_outlines", "_told", "sought", "swept", "work")
+    __slots__ = ("_answers", "_drawn", "_grounds", "_cell", "_held", "_hose", "_last_outline", "_ones", "_outlines", "_told", "behind", "sought", "swept", "work")
 
-    def __init__(self, work: Work | None = None) -> None:
+    def __init__(self, work: Work | None = None, behind: Behind | None = None) -> None:
         self.work = work or Work()
+        #: What earlier screens of the lot worked out, where it is asked again.
+        self.behind = behind
         self._held: OrderedDict[tuple[Any, ...], tuple[Fitter, int]] = OrderedDict()
         self._grounds: OrderedDict[tuple[Any, ...], Any] = OrderedDict()
         # By the search itself, and gone with it.
@@ -162,36 +253,47 @@ class Searches:
         """Whether the lot has had all the work it may (:data:`WORK_MAX`)."""
         return self.work.done >= WORK_MAX
 
-    def afresh(self) -> Searches:
+    def afresh(self, *way: Hashable, work: Work | None = None) -> Searches:
         """Nothing held, for another screen of the same lot: its work goes on
-        being counted."""
-        return Searches(self.work)
+        being counted (or is counted on ``work``). ``way`` is all that sets
+        that screen apart from this one; with none named, nothing worked out
+        for this one is looked for there (:class:`Behind`)."""
+        behind = self.behind.part(way) if self.behind is not None and way else None
+        return Searches(work or self.work, behind)
+
+    def _tell(self) -> None:
+        if self.behind is not None:
+            self.behind.tell()
 
     def __reduce__(self) -> tuple[type[Searches], tuple[()]]:
         """A copy of a lot starts with nothing held, and works out the same."""
         return Searches, ()
 
-    def kept(self, kind: str, key: Hashable, ask: Callable[[], T]) -> T:
+    def kept(self, kind: str, key: Hashable, ask: Callable[[], T], work: int = 0) -> T:
         """``ask()``, or its answer where this ``kind`` of question was asked
         with exactly this ``key``: everything the answer rests on. What comes
-        back is shared, so ``ask`` answers with something nobody changes."""
+        back is shared, so ``ask`` answers with something nobody changes.
+        ``work`` is what working it out counts for."""
+        self._tell()
         held = self._answers.setdefault(kind, OrderedDict())
         if key in held:
             held.move_to_end(key)
             return held[key]
-        got = held[key] = ask()
+        self.work.done += work
+        got = held[key] = ask() if self.behind is None else self.behind.answer(kind, key, ask)
         if len(held) > KEPT_ANSWERS:
             held.popitem(last=False)
         return got
 
     def one(self, value: Any) -> Itself:
         """One word for ``value`` and all that equal it: the first of them."""
+        self._tell()
         got = self._ones.get(id(value))
         if got is not None:
             return got[1]
         word = next(
             (w for v, w in self._ones.values() if w.it is v and type(v) is type(value) and _equal(v, value)), None
-        ) or Itself(value)
+        ) or (Itself(value) if self.behind is None else self.behind.one(value))
         self._ones[id(value)] = value, word
         if len(self._ones) > KEPT_ONES:
             self._ones.popitem(last=False)
@@ -202,6 +304,7 @@ class Searches:
         answer where that was the last thing asked: a search stands one plan
         at hundreds of windows in a row. ``plan`` is told apart as an object
         and is never held."""
+        self._tell()
         if self._told is not None and self._told[0]() is plan and self._told[1] == key:
             return self._told[2]
         got = ask()
@@ -230,11 +333,10 @@ class Searches:
         )
 
         def ask() -> dict[str, Any] | None:
-            self.work.done += WINDOW_WORK
             got = draw(fitter, fit, where=where, **asked)
             return None if got is None else got.to_json()
 
-        got = self.kept("window", key, ask)
+        got = self.kept("window", key, ask, WINDOW_WORK)
         return None if got is None else {
             name: [point[:] for point in v] if isinstance(v, list) else v for name, v in got.items()
         }
@@ -261,10 +363,14 @@ class Searches:
         less: Any = None,
     ) -> Any:
         """:func:`~flats.geom.envelope.buildable` of exactly these."""
+        self._tell()
         key = (_exact(lot), edges, setbacks, min_part_sqft, _exact(less))
         got = self._grounds.pop(key, None)
         if got is None:
-            got = buildable(lot, edges, setbacks, min_part_sqft=min_part_sqft, less=less)
+            def cut() -> Any:
+                return buildable(lot, edges, setbacks, min_part_sqft=min_part_sqft, less=less)
+
+            got = cut() if self.behind is None else self.behind.ground(key, cut)
         self._grounds[key] = got
         if len(self._grounds) > KEPT_GROUNDS:
             self._grounds.popitem(last=False)
@@ -285,6 +391,7 @@ class Searches:
         drawn again."""
         if where is not None and listing is None:
             return draw(fitter, fit, where=where, **asked)
+        self._tell()
         held, made = self._drawn.setdefault(fitter, (OrderedDict(), OrderedDict()))
         how = (listing is None, *((name, _fixed(asked[name])) for name in sorted(asked)))
         got = held.pop((fit, how), None)
@@ -294,10 +401,13 @@ class Searches:
             same = (*map(fit.__getattribute__, DRAWN_OF_FIT), how)
             got = made.pop(same, None)
             if got is None:
-                listed: list[Any] | None = None if listing is None else []
-                work: list[int] = []
-                more = {"swept_work": work} if asked.get("across_sweep") else {}
-                got = draw(fitter, fit, listing=listed, **asked, **more), tuple(listed or ()), sum(work)
+                def ask() -> tuple[Any, tuple[Any, ...], int]:
+                    listed: list[Any] | None = None if listing is None else []
+                    work: list[int] = []
+                    more = {"swept_work": work} if asked.get("across_sweep") else {}
+                    return draw(fitter, fit, listing=listed, **asked, **more), tuple(listed or ()), sum(work)
+
+                got = ask() if self.behind is None else self.behind.drawn(fitter, same, ask)
                 cells = sum(g.rows * g.cols for g in _grids_at(fitter, fit.angle_deg))
                 self.work.done += LISTING_WORK + cells + got[2]
             made[same] = got
@@ -314,13 +424,14 @@ class Searches:
     def outline(self, envelope: Any) -> list[list[list[float]]]:
         """:func:`flats.fit.draw.outline` of exactly this ground: the caller's
         own lists, as a drawing's are."""
+        self._tell()
         if self._last_outline is not None and self._last_outline[0] is envelope:
             got = self._last_outline[1]
         else:
             key = _exact(envelope)
             got = self._outlines.pop(key, None)
             if got is None:
-                got = outline(envelope)
+                got = outline(envelope) if self.behind is None else self.behind.outline(key, lambda: outline(envelope))
             self._outlines[key] = got
             if len(self._outlines) > KEPT_OUTLINES:
                 self._outlines.popitem(last=False)
@@ -333,10 +444,13 @@ class Searches:
         streets = tuple(streets)
         if lot is None or lot.is_empty or not streets:
             return None
+        self._tell()
         key = (_exact(lot), streets)
         got = self._hose.pop(key, None)
         if got is None:
-            got = HoseGround(lot, streets)
+            got = HoseGround(lot, streets) if self.behind is None else self.behind.hose(
+                key, lambda: HoseGround(lot, streets)
+            )
         self._hose[key] = got
         if len(self._hose) > KEPT_HOSE:
             self._hose.popitem(last=False)
@@ -347,19 +461,28 @@ class Searches:
     ) -> Fitter:
         """The :class:`Fitter` on this envelope, ground, set of angles and
         size of cell, with the ground closed to the building alone."""
+        self._tell()
         angles = tuple(angles)
         key = (_exact(geom), angles, _exact(ground), res, _exact(building_off))
         got = self._held.pop(key, None)
         if got is None:
-            fitter = Fitter(geom, angles, res=res, ground=ground, building_off=building_off)
-            got = fitter, sum(grid.cells.x.nbytes for grid in fitter.grids)
-            self.work.done += sum(grid.rows * grid.cols for grid in fitter.grids) // SEARCH_SHARE
+            def build() -> tuple[Fitter, int]:
+                fitter = Fitter(geom, angles, res=res, ground=ground, building_off=building_off)
+                return fitter, sum(grid.cells.x.nbytes for grid in fitter.grids)
+
+            got = build() if self.behind is None else self.behind.fitter(key, build)
+            self.work.done += sum(grid.rows * grid.cols for grid in got[0].grids) // SEARCH_SHARE
         self._held[key] = got
-        size = sum(held for _fitter, held in self._held.values())
-        while size > KEPT_BYTES and len(self._held) > 1:
-            _key, (_fitter, gone) = self._held.popitem(last=False)
-            size -= gone
+        _let_go(self._held)
         return got[0]
+
+
+def _let_go(held: OrderedDict[tuple[Any, ...], tuple[Fitter, int]]) -> None:
+    """The searches asked longest ago gone, past :data:`KEPT_BYTES`."""
+    size = sum(n for _fitter, n in held.values())
+    while size > KEPT_BYTES and len(held) > 1:
+        _key, (_fitter, gone) = held.popitem(last=False)
+        size -= gone
 
 
 def kept(lot: Any, kind: str, key: Hashable, ask: Callable[[], T]) -> T:
