@@ -159,6 +159,7 @@ class Running:
             "HOME": str(ROOT / "home"),
             "LANG": "C.UTF-8",
             "PYTHONPATH": str(self.work / "src"),
+            "FREECADCMD": "/usr/local/bin/freecadcmd",  # tools.sh puts it there
             "FACTORY_OUT": str(self.out),
             "FACTORY_COMMIT": job["commit"],
             "FACTORY_CORES": str(int(self.cores)),
