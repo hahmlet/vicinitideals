@@ -100,7 +100,9 @@ lots:
   "22E17BA00202": {cause: part_left_out, saw: "the record leaves out a strip about 26 by 199 ft to the road that the tax map prints as part of the lot"}
   "32E07AC01700": {cause: record_short, saw: "partition plat 2016-103 parcel 1, printed 0.47 acre, as drawn"}
   "32E07AD06900": {cause: street, saw: "printed 168 by 109.13 ft, street vacated in 2000, as drawn; the 0.19 acre recorded is its neighbour 6801's"}
+  "22E17CA02700": {cause: street, saw: "takes in a 10 ft strip along Angus Way the street gave to the lot; the county tax map prints the sides as drawn"}
   "32E07DD02000": {cause: record_short, saw: "printed 200 by 210 ft, as drawn"}
+  "32E08AC13100": {cause: record_short, saw: "the county tax map prints the sides the outline has"}
   # Ground in doubt: the plan must stand without it.
   "1N1E13CB  -03800": {cause: not_settled, lost: {N: 19}, saw: "the record is 58 of the 77 ft drawn: the north 17 to 19 ft, part of plat lot 5, is not in it, and no other lot has it"}
   "1N2E19CB  -12300": {cause: map_error, lost: {W: 25}, saw: "the legal description makes it 75 ft wide (W 25' of lot 31, E 50' of lot 32), the recorded area is 75 ft too, and the neighbour 12100 is drawn 25 ft narrower than it records: the line between them is drawn 25 ft too far west"}
