@@ -318,6 +318,7 @@ from flats.ingest import (
     stream_setback,
     street_paved,
     strip_lines,
+    turned_last,
     washington_streams,
     widened_street,
 )
@@ -22469,6 +22470,8 @@ def _work_chunk(rows: list[dict[str, Any]]) -> list[dict[str, Any]]:
         # set lower into the slope (FOLLOWUPS 528).
         with asked_once():
             screens = lower_floor.screened(lot, _WORKER["designs"], known, _WORKER.get("terrain"))
+            # Or, still RED, turned the other way round (FOLLOWUPS 369).
+            screens = turned_last.screened(lot, _WORKER["designs"], screens, known, _WORKER.get("terrain"))
         for s in screens:
             if lot.searches.spent and s.foundation is not None:
                 # Cut short where it was (FOLLOWUPS 526): the row says so.
