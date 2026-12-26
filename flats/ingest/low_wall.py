@@ -13,7 +13,7 @@ stair_room_of`) and says the rest of it on the lot:
   assumed utility easement), with
   the place's own rule (:mod:`flats.rules.yard_walls`);
 * :func:`landings` -- where the wall lands on the parking, the drive, past the
-  lot line, on a public pipe or in a yard its place keeps it out of;
+  lot line or in a yard its place keeps it out of;
 * :func:`facts_of` -- the dig, the wall, the doors, the cars behind it, the street
   against the drain and the cost, for the lot's flag.
 
@@ -37,6 +37,9 @@ from flats.rules.yard_walls import OTHER, STREET, YardWall
 WALL = "the low wall"
 #: Feet between the points the street's ground is read at.
 STREET_STEP_FT = 5.0
+#: Feet of a pipe's ground the wall may cut and be clear of it: the drawing's
+#: corners are rounded to a tenth of a foot.
+PIPE_TOUCH_FT = 0.1
 
 
 @dataclass(frozen=True)
@@ -51,10 +54,10 @@ class WallGround:
     kept: Any
     #: The setbacks and grounds themselves (the cache key).
     key: Any
-    #: The ground a public pipe, a sewer easement or a tower keeps a building
-    #: off (:func:`flats.geom.utility_ground.Reading.no_wall`): no wall is dug
-    #: or stands there, nor across it.
-    pipes: Any = None
+    #: What a public pipe, a sewer easement or a tower keeps a building off, as
+    #: (what it is, the ground) (:meth:`flats.geom.utility_ground.Reading.no_wall`):
+    #: a wall dug on it or across it holds the lot YELLOW.
+    pipes: Sequence[tuple[str, Any]] = ()
 
 
 @dataclass(frozen=True)
@@ -106,7 +109,6 @@ def landings(
     held = low.held
     lines = lines_of(fr, held, s)
     worst: dict[tuple[str, str], tuple[float, float]] = {}
-    piped: set[str] = set()
 
     def hit(st: Station, kind: str, by: float) -> None:
         if by > worst.get((st.side, kind), (0.0, 0.0))[0]:
@@ -135,10 +137,6 @@ def landings(
             continue
         if g is None:
             continue
-        over = 0.0 if g.pipes is None else float(line.intersection(g.pipes).length)
-        if over > tol_ft:
-            piped.add(st.side)
-            hit(st, yard, over)
         by = off(g.kept, end, line)
         if g.rule.read:
             for where, ground in ((STREET, g.street), (OTHER, g.other)):
@@ -149,8 +147,7 @@ def landings(
         if by > 0:
             hit(st, yard, by)
     return [{"door": f"{WALL}, {side}", "risers": 0, "run_ft": round(s.lower_out_ft, 2), "hits": kind,
-             "by_ft": max(round(by, 2), tol_ft), "wall": True, "held_in": round(h, 1),
-             **({"pipe": True} if kind == yard and side in piped else {})}
+             "by_ft": max(round(by, 2), tol_ft), "wall": True, "held_in": round(h, 1)}
             for (side, kind), (by, h) in sorted(worst.items())]
 
 
@@ -216,11 +213,20 @@ def facts_of(
         "place": rule.place if rule is not None else None,
         "unread": None if not ends or (rule is not None and rule.read) else (
             rule.why if rule is not None else "the place's rule on walls is not read"),
+        "pipes": on_pipes(lines, ground.pipes) if ground is not None else [],
         "say": rule.say if rule is not None and ends else None,
         "cite": list(rule.cite) if rule is not None else [],
     }
     out["words"] = words(out)
     return out
+
+
+def on_pipes(lines: Sequence[Any], pipes: Sequence[tuple[str, Any]]) -> list[str]:
+    """The public pipes, easements and towers whose own ground the wall is dug
+    on or across."""
+    return list(dict.fromkeys(
+        what for what, ground in pipes if any(ln.intersection(ground).length > PIPE_TOUCH_FT for ln in lines)
+    ))
 
 
 #: The cost lines the lowered floor adds (:func:`flats.foundation.cost.lowered_lines`).

@@ -13112,6 +13112,30 @@
     - flats/ingest/lower_floor.py
     - flats/ingest/low_wall.py
     - flats/ingest/foundation_cap.py
+- id: 2026-12-25-low-wall-clear-of-pipes-coordinator-call
+  kind: ruling
+  date: 2026-12-25
+  scope: {}
+  question: >-
+    A floor set lower into the slope needs a low wall 5 ft out from the building.
+    The building stands clear of a public pipe, but the wall would be dug on the
+    pipe's own ground. What colour is the lot?
+  ruling: >-
+    LANE READING 2026-12-25, not a Steph ruling; the coordinator or Steph may
+    overrule. The wall keeps off the ground the building does
+    (2026-12-24-building-clear-of-pipes-and-power-lines): it is dug nearly as
+    deep and nothing may be built over most of those easements. YELLOW, never
+    GREEN, and never RED for this alone, since the owner may let a wall stand
+    there. Wires overhead are no bar to a wall, except Bonneville Power's.
+  effect: >-
+    FOUNDATION-LOWER-WALL-PIPE. A deeper floor whose wall is clear is kept first.
+    Found on 1403 Douglas St, Forest Grove (1S306DB01400): the building 9.5 ft
+    from a sewer main, its wall 4.5 ft. FOLLOWUPS 528.
+  source: lane lower-floor-528, 2026-12-25
+  encoded_in:
+    - flats/geom/utility_ground.py
+    - flats/ingest/low_wall.py
+    - flats/ingest/foundation_cap.py
 - id: 2026-12-24-lower-floor-24-inches
   kind: ruling
   date: 2026-12-24

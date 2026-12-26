@@ -162,23 +162,27 @@ JUDGED_RULING = ("coordinator call, rulings.yaml 2026-12-13-steps-judgement-clea
 #: 2026-12-14-pdx-stairs-each-entrance). A record, not a flag.
 STREET_ENTRANCE = "street_entrance"
 #: The floor set lower into the slope (FOLLOWUPS 528): a note with the dig, the
-#: wall, the doors with steps up and the cost; and the hold where the place's
-#: rule on a wall in a yard is not read.
+#: wall, the doors with steps up and the cost; the hold where the place's rule
+#: on a wall in a yard is not read; and the hold where the wall is dug on a
+#: public pipe's ground, which keeps a building off it (FOLLOWUPS 514, 533).
 LOWER = "lowered"
 LOWER_REASON = "FOUNDATION_LOWER_FLOOR"
 LOWER_FLAG = "FOUNDATION-LOWER-FLOOR"
 LOWER_UNREAD_REASON = "FOUNDATION_LOWER_WALL_UNREAD"
 LOWER_UNREAD_FLAG = "FOUNDATION-LOWER-WALL-UNREAD"
+LOWER_PIPE_REASON = "FOUNDATION_LOWER_WALL_PIPE"
+LOWER_PIPE_FLAG = "FOUNDATION-LOWER-WALL-PIPE"
+LOWER_PIPE_RULING = "rulings.yaml 2026-12-25-low-wall-clear-of-pipes-coordinator-call"
 LOWER_RULING = ("Steph 2026-12-24, rulings.yaml 2026-12-24-lower-floor-green-with-flags and "
                 "2026-12-24-lower-floor-24-inches")
 REASONS: tuple[str, ...] = (
     FOUNDATION_STEPS_CAP, NEAR_REASON, CLASS_UNREAD_REASON, UNMEASURED_REASON, CLOSE_REASON, STAIR_ROOM,
     STAIR_MOVED, STAIR_SHARED, ENTRANCE_GRADE, ENTRANCE_HELD, PILES_REASON, PILES_UNREAD_REASON, STAIR_TIGHT,
-    LOWER_REASON, LOWER_UNREAD_REASON, *exposure_rules.REASONS,
+    LOWER_REASON, LOWER_UNREAD_REASON, LOWER_PIPE_REASON, *exposure_rules.REASONS,
 )
 #: The flags that hold a GREEN lot YELLOW, and the notes that do not.
 YELLOW_FLAGS = (NEAR_FLAG, CLASS_UNREAD_FLAG, UNMEASURED_FLAG, STAIR_MOVED_FLAG, STAIR_SHARED_FLAG,
-                ENTRANCE_HELD_FLAG, EXPOSED_HELD_FLAG, LOWER_UNREAD_FLAG)
+                ENTRANCE_HELD_FLAG, EXPOSED_HELD_FLAG, LOWER_UNREAD_FLAG, LOWER_PIPE_FLAG)
 NOTE_FLAGS = (CLOSE_FLAG, PILES_FLAG, PILES_UNREAD_FLAG, STAIR_TIGHT_FLAG, EXPOSED_CUT_FLAG, LOWER_FLAG)
 #: Rides with the stair-room bind on a red lot.
 RED_FLAGS = (STAIR_ROOM_FLAG,)
@@ -529,9 +533,8 @@ def stair_room_of(
         # The fit's miss is shared by a landing on any paving -- court, lane
         # or drive -- as the strip's is (coordinator 2026-12-18, rel21b read
         # finding 1: 1S112BC01600, fit 0.5 ft short, steps 0.4 ft on the lane).
-        # A wall past the lot line is dug into the neighbour's, and one on a
-        # public pipe down to the pipe: no half foot.
-        if h.get("wall") and (h["hits"] == LOT_LINE or h.get("pipe")):
+        # A wall past the lot line is dug into the neighbour's: no half foot.
+        if h.get("wall") and h["hits"] == LOT_LINE:
             return 2 * STAIR_TIGHT_FT
         return (fit_miss_ft + paved_miss_ft) if h["hits"] in PAVED else 0.0
 
@@ -926,13 +929,20 @@ def _apply_cap(x: Any, facts: Mapping[str, Any]) -> Any:
     for code, reason, source in notes:
         if not any(f.code == code for f in out.flags):
             out = dataclasses.replace(out, flags=(*out.flags, _flag(code, reason, source)))
-    if low and low.get("unread") and not any(f.code == LOWER_UNREAD_FLAG for f in out.flags):
-        source = (f"foundation: the floor set {low['lower_in']:g} in lower needs a low wall, and whether the place lets one "
-                  f"stand in a yard is not read: {low['unread']} -- held YELLOW, never GREEN ({LOWER_RULING})")
-        reasons = out.reasons if LOWER_UNREAD_REASON in out.reasons else (*out.reasons, LOWER_UNREAD_REASON)
-        triage = Triage.yellow if out.triage is Triage.green else out.triage
-        out = dataclasses.replace(out, triage=triage, reasons=tuple(reasons),
-                                  flags=(*out.flags, _flag(LOWER_UNREAD_FLAG, LOWER_UNREAD_REASON, source)))
+    holds = []
+    if low and low.get("unread"):
+        holds.append((LOWER_UNREAD_FLAG, LOWER_UNREAD_REASON,
+                      f"foundation: the floor set {low['lower_in']:g} in lower needs a low wall, and whether the place lets one "
+                      f"stand in a yard is not read: {low['unread']} -- held YELLOW, never GREEN ({LOWER_RULING})"))
+    if low and low.get("pipes"):
+        holds.append((LOWER_PIPE_FLAG, LOWER_PIPE_REASON,
+                      f"foundation: the floor set {low['lower_in']:g} in lower needs a low wall, dug on the ground kept clear "
+                      f"for {' and '.join(low['pipes'])} -- held YELLOW, never GREEN ({LOWER_PIPE_RULING})"))
+    for code, reason, source in holds:
+        if not any(f.code == code for f in out.flags):
+            reasons = out.reasons if reason in out.reasons else (*out.reasons, reason)
+            triage = Triage.yellow if out.triage is Triage.green else out.triage
+            out = dataclasses.replace(out, triage=triage, reasons=tuple(reasons), flags=(*out.flags, _flag(code, reason, source)))
     return out
 
 
@@ -1269,9 +1279,7 @@ def _hit_words(hits: Sequence[Mapping[str, Any]]) -> str:
                  LOT_LINE: "past the lot line",
                  YARD: "in a required yard, past what the code lets steps project"}[h["hits"]]
         if h.get("wall"):
-            if h["hits"] == YARD:
-                where = ("on ground kept clear for a public pipe or tower" if h.get("pipe")
-                         else "in a yard where the place lets no such wall stand")
+            where = "in a yard where the place lets no such wall stand" if h["hits"] == YARD else where
             said.append(f"{h['door']}, holding {h['held_in']:.0f} in of ground, stands {h['run_ft']:.0f} ft out and lands "
                         f"{h['by_ft']:.1f} ft {where}")
             continue
@@ -1552,6 +1560,8 @@ __all__ = [
     "LOWER",
     "LOWER_FLAG",
     "LOWER_REASON",
+    "LOWER_PIPE_FLAG",
+    "LOWER_PIPE_REASON",
     "LOWER_UNREAD_FLAG",
     "LOWER_UNREAD_REASON",
     "NEAR_FLAG",

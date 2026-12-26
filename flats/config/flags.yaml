@@ -2729,6 +2729,21 @@ types:
     approved_by: null
     approved_on: null
     raised_from: [FOUNDATION_LOWER_WALL_UNREAD]
+  FOUNDATION-LOWER-WALL-PIPE:
+    description: "The building passes only with its floor set lower into the slope, and the low wall that needs, dug 5 ft out from the building, stands on the ground a building keeps clear of a public pipe, a sewer easement or a tower (flats/config/utility_ground.yaml). Held YELLOW, never GREEN, and never RED for this alone (rulings.yaml 2026-12-25-low-wall-clear-of-pipes-coordinator-call)."
+    kind: categorical
+    risk: possible
+    severity: 4
+    absorbs: null
+    resolution: measurement
+    scope: per_lot
+    key: [lot]
+    path: "Ask the pipe's owner how near a low retaining wall may be dug, and have the pipe located"
+    priority: next
+    status: pending
+    approved_by: null
+    approved_on: null
+    raised_from: [FOUNDATION_LOWER_WALL_PIPE]
   FOUNDATION-PILES:
     description: "The lot's ground class (from the soil survey) is soft or swelling, so the building needs screw piles (B+P), which stand the floors about 25 in higher than a slab. Steph 2026-12-04 (rulings.yaml 2026-12-04-pile-ground-green-with-flag): needing piles is a foundation cost, not a screen failure, so the six-step cap and the steps' room are judged on A or B door heights as on ordinary ground, and the lot keeps its colour with this note giving the B+P floor at the worst door. A note only: the colour does not move."
     kind: categorical

@@ -190,27 +190,26 @@ def test_no_wall_stands_in_the_utility_easement_the_screen_assumes(monkeypatch) 
     assert kept("or/washington/sherwood", None) == 8.0  # its own bar beside the street
 
 
-def test_no_wall_stands_on_or_across_a_public_pipe() -> None:
+def test_a_wall_dug_on_or_across_a_public_pipe_is_said() -> None:
     """The building keeps off it (FOLLOWUPS 514, 533) and the wall 5 ft further
-    out is dug as deep: a main in that gap, or under the wall, takes no wall,
-    and no half foot is let pass. Wires overhead are no bar."""
+    out is dug as deep: a main in that gap, or under the wall. Wires overhead
+    are no bar."""
     from flats.geom.utility_ground import Part, Reading
 
     def said(kind, at, off, paving=""):
         main = Part(kind, "a public main", off, None, shapely.LineString([(-50, at), (150, at)]), paving)
         low, r = _low()
-        ground = Reading((main,)).no_wall
-        return _room(dataclasses.replace(low, ground=dataclasses.replace(low.ground, pipes=ground)), r)
+        low = dataclasses.replace(low, ground=dataclasses.replace(low.ground, pipes=Reading((main,)).no_wall))
+        room = _room(low, r)
+        assert room["hits"] == []  # never RED for this alone
+        return room[fc.LOWER]["pipes"]
 
     # The wall is dug from the back, at 25 ft, to 30 ft.
     for at, off in ((27.5, 1.0), (31.0, 1.4), (35.0, 7.5)):
-        room = said("main", at, off)
-        assert room["hits"] and "tight" not in room, at
-        assert all(h["hits"] == fc.YARD and h["pipe"] for h in room["hits"])
-        assert "a public pipe or tower" in fc._hit_words(room["hits"])
-    assert said("main", 40.0, 7.5)["hits"] == []
-    assert said("power", 27.5, 10.0, "note")["hits"] == []
-    assert said("power", 27.5, 10.0, "approval")["hits"]
+        assert said("main", at, off) == ["a public main"], at
+    assert said("main", 40.0, 7.5) == []
+    assert said("power", 27.5, 10.0, "note") == []
+    assert said("power", 27.5, 10.0, "approval") == ["a public main"]
 
 
 def test_portland_s_street_wall_rule_stops_where_the_site_falls_from_the_street() -> None:
@@ -242,9 +241,9 @@ def test_a_street_above_the_drain_is_said() -> None:
 # --- the colour ---------------------------------------------------------------------
 
 
-def _checked(s, depth, place, rise=0.1):
+def _checked(s, depth, place, rise=0.1, pipes=()):
     whole = shapely.box(7649900, 679900, 7650150, 680150)
-    ground = low_wall.WallGround(yard_walls.rule_for(place), whole, whole, whole, place)
+    ground = low_wall.WallGround(yard_walls.rule_for(place), whole, whole, whole, (place, bool(pipes)), pipes)
     with lowered.to(depth):
         return fc.checked(s, terrain=_Plane(rise), streets=lambda: SOUTH, street_lines=SOUTH, lot_geom=whole,
                           classes=("FIRM", None), tlid="x", wall_ground=ground)
@@ -257,6 +256,10 @@ def test_opened_lower_is_green_with_its_note_and_yellow_where_walls_are_unread(g
     assert out.foundation[fc.LOWER]["lower_in"] == 24 and "cu yd" in out.signed.flags[0].source
     out = _checked(green, 24, "or/multnomah/gresham")
     assert out.signed.colour is Colour.yellow and fc.LOWER_UNREAD_REASON in out.signed.reasons
+    everywhere = (("a public sewer main", shapely.box(7649900, 679900, 7650150, 680150)),)
+    out = _checked(green, 24, "or/clackamas/milwaukie", pipes=everywhere)
+    assert out.signed.colour is Colour.yellow and fc.LOWER_PIPE_REASON in out.signed.reasons
+    assert "a public sewer main" in out.signed.flags[-1].source
 
 
 def test_one_depth_never_answers_for_another(green) -> None:  # noqa: F811
