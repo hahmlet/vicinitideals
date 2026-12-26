@@ -13127,6 +13127,29 @@
     - flats/ingest/lower_floor.py
     - flats/ingest/low_wall.py
     - flats/ingest/foundation_cap.py
+- id: 2026-12-26-lower-floor-for-a-near-miss-lane-reading
+  kind: ruling
+  date: 2026-12-26
+  scope: {}
+  question: >-
+    A lot RED because a door is 8 in too high is tried with the floor set lower
+    and can turn GREEN. A lot YELLOW because a door is 1 in too high was never
+    tried, and stayed YELLOW. Is it tried too?
+  ruling: >-
+    LANE READING 2026-12-26, not a Steph ruling; the coordinator or Steph may
+    overrule. Yes. Steph's words (2026-12-24-lower-floor-green-with-flags,
+    "Green, with flags") are of the plan, and it is the same plan, dug less.
+    Reading (5) there, that a YELLOW lot is not asked, is narrowed by this: a
+    lot YELLOW only on a door within 2 in over the six steps, or over a place's
+    limit on the main entrance's height, is asked as a RED one is. Only a GREEN
+    is taken; with none the YELLOW stands as it was. A lot YELLOW on anything
+    more is still not asked.
+  effect: >-
+    GREEN with FOUNDATION-LOWER-FLOOR in place of FOUNDATION-NEAR-CAP or
+    ENTRANCE-GRADE-HELD. FOLLOWUPS 526, 528.
+  source: lane once-green-526, 2026-12-26
+  encoded_in:
+    - flats/ingest/lower_floor.py
 - id: 2026-12-25-low-wall-clear-of-pipes-coordinator-call
   kind: ruling
   date: 2026-12-25
