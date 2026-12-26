@@ -39,11 +39,14 @@ def mark(rows: Sequence[dict[str, Any]], fabric: Path, roads: Path, log: Callabl
     (module docstring), and count the lots by why."""
     import shapely
 
+    counts: Counter[str] = Counter()
+    street = f'"{drive_ground.STREET_CLASS}"'
+    reached = [r for r in rows if r.get("lot_wkb") and street in (r.get("edges_json") or "")]
+    if not reached:
+        return counts
     ground = drive_ground.load(fabric, roads)
 
     def read(row: dict[str, Any]) -> list[list[Any]]:
-        if not row.get("lot_wkb"):
-            return []
         return drive_ground.barred(
             json.loads(row.get("edges_json") or "[]"),
             json.loads(row.get("street_kind_json") or "null"),
@@ -52,8 +55,7 @@ def mark(rows: Sequence[dict[str, Any]], fabric: Path, roads: Path, log: Callabl
             ground,
         )
 
-    counts: Counter[str] = Counter()
-    for row, got in zip(rows, load_rows.each(rows, read, label="ground a drive lands on", log=log), strict=True):
+    for row, got in zip(reached, load_rows.each(reached, read, label="ground a drive lands on", log=log), strict=True):
         if got:
             row[state_highway.ROW_KEY] = (
                 *(row.get(state_highway.ROW_KEY) or ()),
