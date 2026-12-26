@@ -171,10 +171,12 @@ def _why(x: float, y: float, own: Any, inside: Any, outside: Sequence[Any], addr
     far = shapely.distance(g.ways[near], p)
     public = ~np.isin(g.types[near], list(PRIVATE_TYPES))
     pick = np.flatnonzero(public) if public.any() else np.arange(len(near))
-    # Any street of the kind that would do, will do: two may meet here.
-    if any(addressed(address, g.names[near[k]], g.suffixes[near[k]]) for k in pick):
-        return ""
     k = min(pick, key=lambda k: far[k])
+    # Any street of the kind that would do, will do: two may meet here. So will
+    # the private street in the lot's address, where a public one lies past it.
+    mine = [*pick, *(j for j in range(len(near)) if far[j] <= far[k])]
+    if any(addressed(address, g.names[near[j]], g.suffixes[near[j]]) for j in mine):
+        return ""
     way, d = g.ways[near[k]], float(far[k])
     at = way.interpolate(way.project(p))
     carried = g.polys[on].distance(at) < 0.5

@@ -68,6 +68,14 @@ CASES = {
     "a neighbour's drive": ([(BEHIND, False)], [("", "", 1800, 129.5)], "", ["lot"]),
     # 1S110BD12100: the paved lane of the homes behind, a tract with no name.
     "an unnamed lane": ([(BEHIND, True)], [("", "", 1800, 108.0)], "", ["lane"]),
+    # 1S206D000800, 990 SE 8th Ave: its own private street, Hollow St past it.
+    "the address's lane before a public street": (
+        [(BEHIND, True)], [("8TH", "AVE", 1700, 128.0), ("HOLLOW", "ST", 1500, 132.0)], "990 SE 8TH AVE", [],
+    ),
+    "the address's lane past a public street": (
+        [(box(-50, 100, 150, 120), True)], [("HOLLOW", "ST", 1500, 128.0), ("8TH", "AVE", 1700, 132.0)],
+        "990 SE 8TH AVE", ["strip"],
+    ),
     # 1N232BA03900: a planted strip before a public street.
     "a strip before a street": ([(box(-50, 100, 150, 120), True)], [("BARBERRY", "DR", 1500, 148.0)], "", ["strip"]),
     # 1S201DD03900: another's bare lot before a private street.
