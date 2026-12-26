@@ -112,7 +112,6 @@ tiers:
       - {county: washington, tlid: "1S124DB01400", why: "OpenStreetMap (way 758756830: Garden Home Marketplace, 5.6 acres of shops)"}
       - {county: washington, tlid: "1S124DB01600", why: "OpenStreetMap (way 758756830: Garden Home Marketplace, 5.6 acres of shops)"}
       - {county: multnomah, tlid: "1N2E26CC  -03403", why: "OpenStreetMap (way 482071365: San Rafael Center, 14.1 acres of shops)"}
-      - {county: multnomah, tlid: "1N2E26CC  -04300", why: "OpenStreetMap (way 482071365: San Rafael Center, 14.1 acres of shops)"}
       - {county: multnomah, tlid: "1N2E35BC  -03800", why: "OpenStreetMap (way 500320869: Menlo Park Plaza, 9.7 acres of shops)"}
       - {county: multnomah, tlid: "1N2E35BC  -06103", why: "OpenStreetMap (way 500320869: Menlo Park Plaza, 9.7 acres of shops)"}
       - {county: multnomah, tlid: "1S1E17CC  -10700", why: "OpenStreetMap (way 289415599: Vermont Hills Shopping Center, 2.3 acres of shops)"}
