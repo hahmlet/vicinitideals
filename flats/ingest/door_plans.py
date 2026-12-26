@@ -13,7 +13,8 @@ So before the lot is held its building is stood about its yards, on a lattice
 streets, and every spot where all four doors have a street in front of them
 (the check's own count, :func:`flats.ingest.quadfit.townhouse_doors`) is a
 place to look. The nearest :data:`TRIES`, no two :data:`APART_FT` or less
-apart, are screened the whole way, the building asked for on that spot
+apart, are screened the whole way, the building asked for on that spot, then
+within a couple of feet of it
 (:mod:`flats.ingest.known_plan` asks the same way), the held check last of all.
 The first plan the map would show GREEN is taken, as drawn there. Where none
 is, the lot keeps the answer it had.
@@ -44,9 +45,12 @@ STEP_FT = 4.0
 TRIES = 14
 #: How far apart two of those stand, centre to centre, or they are one look.
 APART_FT = 9.0
-#: How far each way of the spot the building may stand: enough to square to the
-#: screen's own angles and to where its windows' limits put it.
-NEAR_FT = 2.0
+#: How far each way of the spot the building may stand, tried in turn: as near
+#: it as the screen's own steps land, then loose enough to square to the
+#: screen's angles and its windows' limits. The first is needed where the doors
+#: have a foot or two to spare: left loose the screen picks its own best place,
+#: which is back where they failed (22E28CA00702).
+NEAR_FT = (0.0, 2.0)
 #: How far over its yards' line the drawn outline may read.
 TOL_FT = 0.25
 #: The shortest street line the building is stood along.
@@ -129,9 +133,10 @@ def tried(
     looked = 0
     for off, turn, there in spots(s, streets, doors, homes):
         looked += 1
-        other = screen(known_plan._asked(design, {"building": list(there.exterior.coords), "room": room}, NEAR_FT))
-        if held_plan.rank(other) == held_plan.GREEN:
-            return _noted(other, {"tried": looked, "moved_ft": round(off, 1), "turned_deg": round(turn, 1)})
+        for near in NEAR_FT:
+            other = screen(known_plan._asked(design, {"building": list(there.exterior.coords), "room": room}, near))
+            if held_plan.rank(other) == held_plan.GREEN:
+                return _noted(other, {"tried": looked, "moved_ft": round(off, 1), "turned_deg": round(turn, 1)})
     return _noted(s, {"tried": looked})
 
 

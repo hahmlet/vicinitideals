@@ -39,9 +39,15 @@ def _held(yards=(-50.0, 90.0, 150.0, 160.0)):
     return placed, held
 
 
+def _near(placed, asked):
+    """How far each way of the spot it was asked for with."""
+    return (shapely.Polygon(asked.stairs.spot).length - shapely.Polygon(placed.drawing["building"]).length) / 8
+
+
 def _there(placed, asked):
     """The plan the screen finds where it was asked for, its late check on."""
-    ring = [list(p) for p in shapely.Polygon(asked.stairs.spot).buffer(-door_plans.NEAR_FT, join_style="mitre").exterior.coords]
+    near = _near(placed, asked)
+    ring = [list(p) for p in shapely.Polygon(asked.stairs.spot).buffer(-near, join_style="mitre").exterior.coords]
     return quadfit.home_doors_checked(dataclasses.replace(placed, drawing={**placed.drawing, "building": ring}))
 
 
@@ -72,13 +78,32 @@ def test_a_place_that_fails_any_other_rule_is_passed_over() -> None:
         return dataclasses.replace(got, signed=short)
 
     out = _tried(held, screen)
-    assert flag_plan.shown_green(out) and out.foundation[door_plans.KEY]["tried"] == 3
-    assert min(seen[0].distance(p) for p in seen[1:]) > door_plans.APART_FT
+    # Two looks at each spot: on it, then loosely about it.
+    assert flag_plan.shown_green(out) and out.foundation[door_plans.KEY]["tried"] == 2
+    assert seen[0].distance(seen[1]) < 1e-6 and seen[0].distance(seen[2]) > door_plans.APART_FT
 
     seen.clear()
     out = _tried(held, lambda asked: screen(asked, passes=0))
-    assert 1 < len(seen) <= door_plans.TRIES
+    assert 2 < len(seen) <= door_plans.TRIES * len(door_plans.NEAR_FT)
     assert out.signed is held.signed and out.drawing is held.drawing
+
+
+def test_the_spot_itself_is_tried_before_the_ground_about_it() -> None:
+    """Asked for loosely, the screen can put the building back where its doors
+    failed (22E28CA00702: GREEN on the spot, YELLOW within 2 ft of it)."""
+    placed, held = _held()
+    nears = []
+
+    def screen(asked):
+        nears.append(round(_near(placed, asked), 3))
+        return _there(placed, asked) if nears[-1] == 0.0 else held
+
+    out = _tried(held, screen)
+    assert nears == [0.0] and flag_plan.shown_green(out)
+
+    nears.clear()
+    out = _tried(held, lambda asked: held if _near(placed, asked) < 1e-6 else _there(placed, asked))
+    assert flag_plan.shown_green(out)
 
 
 def test_yards_with_no_such_place_cost_no_screen() -> None:
