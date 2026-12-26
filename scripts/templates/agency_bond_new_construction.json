@@ -43,7 +43,7 @@
             },
             {
               "label": "Credit enhancement and servicing",
-              "rate_pct": 0.67,
+              "rate_pct": 0.93,
               "basis": "outstanding",
               "counts_in_coverage": true
             },
@@ -77,7 +77,7 @@
           },
           "tax_status": "tax_exempt",
           "financing_group": "Senior lender",
-          "placeholder_note": "The property pays the senior bonds monthly, as the borrower pays the servicer in the Freddie precedents (the bondholders are paid twice a year from those deposits). Rate, yearly fees, the lender's NOI rules, the sizing tests, the conversion test and the limits are placeholders from the Freddie Mac Guide's forward commitment chapter and general practice. No lender has quoted them. The letter of credit fee is charged until the loan converts; the conversion is set at the end of lease-up, tested at the same coverage and loan-to-value the loan was sized on, and any shortfall is paid down in cash that month. Replace them when a lender quotes.",
+          "placeholder_note": "The property pays the senior bonds monthly, as the borrower pays the servicer in the Freddie precedents (the bondholders are paid twice a year from those deposits). Rate, yearly fees, the lender's NOI rules, the sizing tests, the conversion test and the limits are placeholders from the Freddie Mac Guide's forward commitment chapter and general practice. No lender has quoted them. The letter of credit fee is charged until the loan converts; the conversion is set at the end of lease-up, tested at the same coverage and loan-to-value the loan was sized on, and any shortfall is paid down in cash that month. Replace them when a lender quotes. The credit enhancement and servicing fee, 0.93% a year, is a starting figure: the average of five real closings (0.83% to 0.99%). A lender's quote replaces it.",
           "reserve_returned_at_payoff": true
         },
         "carry": {

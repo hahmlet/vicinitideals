@@ -36,7 +36,7 @@
           "annual_fees": [
             {
               "label": "Credit enhancement and servicing",
-              "rate_pct": 0.67,
+              "rate_pct": 0.93,
               "basis": "outstanding",
               "counts_in_coverage": true
             },
@@ -82,7 +82,7 @@
             "released_month": 12,
             "no_tax": true
           },
-          "placeholder_note": "Every number here is a placeholder. The rate floats on SIFMA (assumed 3.00%, plus 0.10% for remarketing) under a 5-year rate cap at 5.00% that costs 1% of the loan, with 125% of the next cap's cost set aside over each cap's term (Freddie Mac Guide 28.12(k): cap term of at least 5 years, a cap escrow of about 125% of the renewal cost). The lender tests the loan at the rate plus the yearly fees plus 2% (Guide 28.2(a): 52-week SIFMA plus the fee stack plus 200 basis points). Yearly fees, the liquidity fee, the lender's NOI rules and the limits are placeholders from the 4252 Crenshaw precedent; Freddie does not publish its fee levels. Replace them when a lender quotes. The tax escrow (six months of the property tax the OM shows, else of 1% of the price, handed back twelve months in, when the nonprofit exemption is expected) is a placeholder too: the precedents held three to eight months of full taxes until the exemption was granted. The exemption is taken to reach back to closing, so the deal pays no property tax.",
+          "placeholder_note": "Every number here is a placeholder. The rate floats on SIFMA (assumed 3.00%, plus 0.10% for remarketing) under a 5-year rate cap at 5.00% that costs 1% of the loan, with 125% of the next cap's cost set aside over each cap's term (Freddie Mac Guide 28.12(k): cap term of at least 5 years, a cap escrow of about 125% of the renewal cost). The lender tests the loan at the rate plus the yearly fees plus 2% (Guide 28.2(a): 52-week SIFMA plus the fee stack plus 200 basis points). Yearly fees, the liquidity fee, the lender's NOI rules and the limits are placeholders from the 4252 Crenshaw precedent; Freddie does not publish its fee levels. Replace them when a lender quotes. The tax escrow (six months of the property tax the OM shows, else of 1% of the price, handed back twelve months in, when the nonprofit exemption is expected) is a placeholder too: the precedents held three to eight months of full taxes until the exemption was granted. The exemption is taken to reach back to closing, so the deal pays no property tax. The credit enhancement and servicing fee, 0.93% a year, is a starting figure: the average of five real closings (0.83% to 0.99%). A lender's quote replaces it.",
           "reserve_returned_at_payoff": true,
           "variable_rate": {
             "index_pct": 3.0,
@@ -136,23 +136,32 @@
           "hold_term_years": 10,
           "auto_size": false,
           "amount_pct_of_price": 3,
-          "interest_rate_pct": 6.5,
+          "interest_rate_pct": 5.75,
           "amort_term_years": 30,
           "finance_cost_pct": 0,
           "par_round_to": 5000,
           "tax_status": "taxable",
           "financing_group": "Senior lender",
-          "placeholder_note": "The share of the purchase price and the rate are placeholders from the 4252 Crenshaw precedent. Replace them with the real terms."
+          "placeholder_note": "The share of the purchase price is a placeholder from the 4252 Crenshaw precedent. The rate (5.75%) and the terms (interest only for seven years, then paid down over 30) are placeholders too, starting figures from five real closings (5.44% to 6.02%, seven to ten years interest only). Replace them with the real terms."
         },
         "carry": {
           "schedule": [
+            {
+              "label": "Interest only",
+              "carry_type": "io_only",
+              "duration": {
+                "type": "months",
+                "months": 84
+              },
+              "rate_pct": 5.75
+            },
             {
               "label": "Paying down",
               "carry_type": "pi",
               "duration": {
                 "type": "remainder"
               },
-              "rate_pct": 6.5,
+              "rate_pct": 5.75,
               "amort_term_years": 30
             }
           ]
@@ -244,14 +253,15 @@
         "source": {
           "hold_term_years": 10,
           "auto_size": true,
-          "interest_rate_pct": 8,
+          "interest_rate_pct": 10,
           "finance_cost_pct": 0,
           "tax_status": "tax_exempt",
           "leftover_cash": {
             "share_pct": 75,
-            "share_of": "pool"
+            "share_of": "pool",
+            "compounds": true
           },
-          "placeholder_note": "The rate is a placeholder. The amount is whatever the costs still need after every other piece.",
+          "placeholder_note": "The rate is a placeholder: 10% a year with unpaid interest compounding, a starting figure from five real closings (10% compounding on four, 8% compounding on one). Replace it with the real terms. The amount is whatever the costs still need after every other piece.",
           "held_by_sponsor": true
         },
         "carry": {
