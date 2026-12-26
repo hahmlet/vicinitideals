@@ -185,9 +185,10 @@ def drawn_square(s: Any, lot: Any, passed: Callable[[Any], bool]) -> Any:
     return _squared(s, lot, passed) or s
 
 
-def _squared(s: Any, lot: Any, passed: Callable[[Any], bool]) -> Any | None:
+def _squared(s: Any, lot: Any, passed: Callable[[Any], bool], legs_only: bool = False) -> Any | None:
     """``s``, whose drive slants, with its drive drawn square; None where no
-    way ``passed`` lets stand and a car takes is found."""
+    way ``passed`` lets stand and a car takes (``legs_only``: is quickly seen to
+    take, :func:`flats.fit.drive_bend.fits`) is found."""
     from flats.ingest import quadfit as q
 
     how = q._drive_lines(s, lot)
@@ -200,12 +201,14 @@ def _squared(s: Any, lot: Any, passed: Callable[[Any], bool]) -> Any | None:
     # at the end (:mod:`flats.ingest.climb`, Steph 2026-12-24).
     steep = lot.steep is not None and not lot.steep.is_empty
     for ground in (land.difference(lot.steep), land) if steep else (land,):
-        if (at := _square_on(s, lot, passed, ground, how["streets"])) is not None:
+        if (at := _square_on(s, lot, passed, ground, how["streets"], legs_only)) is not None:
             return at
     return None
 
 
-def _square_on(s: Any, lot: Any, passed: Callable[[Any], bool], land: Any, streets: Any) -> Any | None:
+def _square_on(
+    s: Any, lot: Any, passed: Callable[[Any], bool], land: Any, streets: Any, legs_only: bool = False
+) -> Any | None:
     """:func:`drawn_square` over ``land``; None where no way is found."""
     plan = s.drawing
     lane, building, court = (polygon(plan.get(k)) for k in ("lane", "building", "court"))
@@ -224,7 +227,7 @@ def _square_on(s: Any, lot: Any, passed: Callable[[Any], bool], land: Any, stree
                 if not passed(at):
                     continue
                 turned = drive_bends.bend(at)
-                if turned is None or drive_bends._car_fits(at, s.screened_on or lot, turned, True) is True:
+                if turned is None or drive_bends._car_fits(at, s.screened_on or lot, turned, True, legs_only) is True:
                     return at
                 asked += 1
                 if asked >= (CARS_END_MAX if at_end else CARS_MAX):
@@ -283,14 +286,14 @@ def _passes(s: Any, first: Any, lot: Any, by: drive_elsewhere.DriveTry) -> bool:
 SEARCH = drive_elsewhere.Search(KEY, _may, drive_elsewhere._ways, _passes)
 
 
-def _taken(s: Any, lot: Any) -> bool:
+def _taken(s: Any, lot: Any, legs_only: bool = False) -> bool:
     """Whether ``s``'s plan shows a drive that bends and a car takes the bend
     (:func:`flats.ingest.drive_bends.checked`'s own test): on ``lot``, square
     to the street where its place prints the angle."""
     if (run := drive_bends.bend(s)) is None:
         return False
     here = s.screened_on or lot
-    return drive_bends._car_fits(s, here, run, str(here.layer_id or "") in places()) is True
+    return drive_bends._car_fits(s, here, run, str(here.layer_id or "") in places(), legs_only) is True
 
 
 def _held(s: Any, lot: Any) -> bool:
@@ -303,16 +306,19 @@ def needs_turn(needs_bend: Callable[[Any, Any], bool]) -> Callable[[Any, Any], b
     """Whether ``s``'s drive is neither straight and square on ``lot``
     (:func:`needs_square`) nor one that can be drawn to leave the street
     square, its turn taken by a car: a plan not finished yet has its drive as
-    it slants, and is drawn square by the screen (:func:`drawn_square`)."""
+    it slants, and is drawn square by the screen (:func:`drawn_square`). Asked
+    of every place listed, so of a car only what is quick to say; one place
+    more is missed, and the plan a place gives is asked the whole of it
+    (:func:`_held`)."""
     from flats.ingest import quadfit as q
 
     def kept(at: Any, lot: Any) -> bool:
         return q._drive_ground_kept(at, lot, {**at.drawing, side_drive.KEY: q._route_held(at.drawing)})
 
     def asks(s: Any, lot: Any) -> bool:
-        if needs_bend(s, lot) and not _taken(s, lot):
+        if needs_bend(s, lot) and not _taken(s, lot, True):
             return True
-        return slant_deg(s, lot) is not None and _squared(s, lot, lambda at: kept(at, lot)) is None
+        return slant_deg(s, lot) is not None and _squared(s, lot, lambda at: kept(at, lot), True) is None
 
     return asks
 

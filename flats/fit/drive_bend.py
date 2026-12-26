@@ -345,14 +345,15 @@ def _stall_used(way: Way, i: int) -> bool:
     return False
 
 
-def fits(way: Way) -> bool:
+def fits(way: Way, legs_only: bool = False) -> bool:
     """The two legs first, a fraction of a second. Where they do not meet, the
     car is driven the whole way, street to stall and back, before the answer is
     no: one that never stands square in the lane may still get by, as on
-    Washington County 1S102DC00300."""
+    Washington County 1S102DC00300. That takes a minute and more to say no, so
+    a search with many places to read asks for the ``legs_only``."""
     if not isinstance(way, AtCourt) and in_two_legs(way):
         return True
-    return all(_stall_used(way, i) for i in reversed(range(way.court.stalls)))
+    return not legs_only and all(_stall_used(way, i) for i in reversed(range(way.court.stalls)))
 
 
 def car_fits(
@@ -364,11 +365,13 @@ def car_fits(
     *,
     square_only: bool = False,
     court_paved: bool = False,
+    legs_only: bool = False,
 ) -> bool | None:
-    """Whether a car uses every stall by the drive ``run`` (module docstring);
-    None where it cannot be asked."""
+    """Whether a car uses every stall by the drive ``run`` (module docstring),
+    or, ``legs_only``, is quickly seen to (:func:`fits`); None where it cannot
+    be asked."""
     laid = ways(drawing, run, lot, streets, court, square_only=square_only, court_paved=court_paved)
-    return any(fits(way) for way in laid) if laid else None
+    return any(fits(way, legs_only) for way in laid) if laid else None
 
 
 __all__ = [

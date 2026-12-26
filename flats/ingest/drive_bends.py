@@ -155,7 +155,7 @@ def checked(s: Any, lot: Any) -> Any:
     return _held(s, said)
 
 
-def _car_fits(s: Any, lot: Any, run: Any, square: bool) -> bool | None:
+def _car_fits(s: Any, lot: Any, run: Any, square: bool, legs_only: bool = False) -> bool | None:
     from flats.fit import end_bend, kept_plan
     from flats.fit.drive_bend import car_fits, joins_court
     from flats.ingest import quadfit as q
@@ -166,8 +166,8 @@ def _car_fits(s: Any, lot: Any, run: Any, square: bool) -> bool | None:
     if held is not None and (s.drawing.get(q.STRIP_ROUTE_KEY) or {}).get(SQUARE) and joins_court(held, run):
         lines, rows = tuple(q._drive_lines(s, lot)["streets"]), _rows(s, held)
         stands = side_drive.mouth_open(s, s.drawing, q._route_held(s.drawing))
-        key = (exact(run), q.rings(s.drawing, ("building", "court")), lines, rows, stands)
-        ok = kept(lot, "end bend", key, lambda: end_bend.fits(run, held.court, held.building, lines, rows, stands))
+        key = (exact(run), q.rings(s.drawing, ("building", "court")), lines, rows, stands, legs_only)
+        ok = kept(lot, "end bend", key, lambda: end_bend.fits(run, held.court, held.building, lines, rows, stands, legs_only))
         if ok or held.lane is None:
             return ok
     across = court_across(s.design, s.rules, lot.facts.alley, corner=lot.facts.corner, fix=q._fix(s.fit))
@@ -178,9 +178,12 @@ def _car_fits(s: Any, lot: Any, run: Any, square: bool) -> bool | None:
     streets = tuple(q._drive_lines(s, lot)["streets"])
     plan = s.drawing or {}
     paved = _court_paved(s, run)
-    key = (exact(run), q.rings(plan, ("building", "lane", "court")), streets, repr(court), square, paved)
+    key = (exact(run), q.rings(plan, ("building", "lane", "court")), streets, repr(court), square, paved, legs_only)
     return kept(
-        lot, "bent drive", key, lambda: car_fits(plan, run, lot.lot_geom, streets, court, square_only=square, court_paved=paved)
+        lot, "bent drive", key,
+        lambda: car_fits(
+            plan, run, lot.lot_geom, streets, court, square_only=square, court_paved=paved, legs_only=legs_only
+        ),
     )
 
 

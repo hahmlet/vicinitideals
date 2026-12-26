@@ -198,6 +198,26 @@ def green(corpus, policies):  # noqa: F811
 ASIDE = shapely.box(30, 0, 42, 20)
 
 
+def test_a_search_of_many_places_asks_only_what_is_quick(monkeypatch) -> None:
+    """1S2E10CC  -06000: the whole trip took the car a minute and more to refuse
+    at each place, and the lot over fifteen (FOLLOWUPS 526)."""
+    from flats.fit import end_bend
+
+    driven = []
+    monkeypatch.setattr(db, "in_two_legs", lambda way: False)
+    monkeypatch.setattr(db, "_stall_used", lambda way, i: driven.append(i) or True)
+    assert _fits(EASY, legs_only=True) is False and not driven
+    assert _fits(EASY) is True and driven
+    monkeypatch.setattr(db, "in_two_legs", lambda way: True)
+    assert _fits(EASY, legs_only=True) is True
+    driven.clear()
+    monkeypatch.setattr(end_bend, "in_two_legs", lambda *a: True)
+    monkeypatch.setattr(end_bend, "every_stall", lambda *a: driven.append("end") or True)
+    for held, quick, said in ((True, True, True), (False, True, False), (False, False, True)):
+        assert end_bend.fits(None, None, None, (), (), held, quick) is said
+    assert driven == ["end"]
+
+
 def test_only_a_routed_drive_off_the_lanes_line_bends(green) -> None:
     assert drive_bends.bend(green) is None
     lane = Polygon(green.drawing["lane"]).bounds
