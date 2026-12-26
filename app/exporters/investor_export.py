@@ -3451,6 +3451,14 @@ def _build_uw_cashflow(ws, registry: CellRegistry, ctx: dict) -> None:
             {y: -v for y, v in _eq_annual["repaid"].items()},
             "r_uw_cf_loan_repayments", series_key="loan_repayments",
         )
+    # A junior loan's held reserves (FOLLOWUPS 401): their interest
+    # earnings each month and their release at payoff, inside NCF below NOI.
+    held_by_year = _held_reserves_by_year(cash_flow_items)
+    if any(abs(v) > Decimal(1) for v in held_by_year.values()):
+        write_series(
+            "Reserves Held for Junior Bonds: Interest Earned & Released", held_by_year,
+            "r_uw_cf_held_reserves", series_key="held_reserves",
+        )
     # Interest earned on bond proceeds held during construction: below
     # NOI, outside NCF, paid to equity at its waterfall milestone.
     if any(abs(v) > Decimal(1) for v in _eq_annual["found_money"].values()):
@@ -3493,6 +3501,7 @@ def _build_uw_cashflow(ws, registry: CellRegistry, ctx: dict) -> None:
     debt_proceeds_row = series_row.get("debt_proceeds")
     repay_row = series_row.get("loan_repayments")
     found_row = series_row.get("float_earnings")
+    held_row = series_row.get("held_reserves")
     am_fee_row = series_row.get("am_fee")
     financing_row = series_row.get("financing")
     ds_row = series_row["debt_service"]
@@ -3505,6 +3514,8 @@ def _build_uw_cashflow(ws, registry: CellRegistry, ctx: dict) -> None:
             terms.append(f"+{col_letter}{repay_row}")
         if found_row is not None:
             terms.append(f"+{col_letter}{found_row}")
+        if held_row is not None:
+            terms.append(f"+{col_letter}{held_row}")
         if am_fee_row is not None:
             terms.append(f"+{col_letter}{am_fee_row}")
         terms.append(f"-{col_letter}{ds_row}")
@@ -3522,6 +3533,8 @@ def _build_uw_cashflow(ws, registry: CellRegistry, ctx: dict) -> None:
 
     def _unlevered_formula(col_letter: str) -> str:
         formula = f"={col_letter}{noi_row}+{col_letter}{capevt_row}"
+        if held_row is not None:
+            formula += f"+{col_letter}{held_row}"
         if financing_row is not None:
             formula += f"-{col_letter}{financing_row}"
         return formula
@@ -5176,6 +5189,21 @@ def _aggregate_scenario_line_items_by_category(
 
 
 _CAPITAL_EVENT_PREFIXES = ("Refi —", "Acquisition", "Sale", "Prepay", "Exit", "Purchase Price", "Closing Costs")
+#: Cash a junior loan's held reserves bring in (FOLLOWUPS 401): their
+#: interest earnings and their release at payoff. Its own row on the Cash
+#: Flow sheet, never a capital event whatever the loan is called.
+_HELD_RESERVE_DETAILS = ("held_reserves_earnings", "held_reserves_released")
+
+
+def _held_reserves_by_year(items_by_project: dict[UUID, list[CashFlowLineItem]]) -> dict[int, Decimal]:
+    """Scenario-wide yearly cash from junior loans' held reserves (always inflows)."""
+    out: dict[int, Decimal] = {}
+    for items in items_by_project.values():
+        for li in items:
+            if (li.adjustments or {}).get("detail") in _HELD_RESERVE_DETAILS:
+                year = _period_to_year(li.period)
+                out[year] = out.get(year, Decimal(0)) + _coerce_decimal(li.net_amount or 0)
+    return out
 
 
 def _capital_events_by_year(
@@ -5225,6 +5253,8 @@ def _signed_capital_events_by_year_for_project(
             continue
         amount = _coerce_decimal(li.net_amount or 0)
         adjustments = li.adjustments or {}
+        if adjustments.get("detail") in _HELD_RESERVE_DETAILS:
+            continue   # its own row (_held_reserves_by_year)
         if adjustments.get("direction") == "informational":
             # "Loan Payoff Balance — Acquisition Loan" names a prefix but is
             # not cash in NCF (the levered rows repay it).

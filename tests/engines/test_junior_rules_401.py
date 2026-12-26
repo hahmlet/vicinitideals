@@ -267,11 +267,12 @@ async def _paid(session, dm_id, module_id) -> dict[int, Decimal]:
     return out
 
 
-@pytest.mark.asyncio
-@pytest.mark.integration
-async def test_the_waterfall_and_the_levered_series_apply_every_rule_alike(
-    session: AsyncSession,
-) -> None:
+async def seed_all_rules(session: AsyncSession) -> dict:
+    """A deal with every rule on: a senior loan, Class A (interest only,
+    a deposit ahead, a target schedule, reserves held that earn and come
+    back, overdue at 2% more, redeemed from surplus, a fee behind) and Class
+    B (10% paid at 7%, two fees behind, redeemed from surplus), 75% of the
+    leftover cash shared. Computed; returns ids and Equity Required."""
     org, user = await seed_org(session)
     opp = await seed_opportunity(session, org, user, name="Junior rules 401")
     dm, inputs, _s, _o = await seed_deal_model_with_financials(session, opp, user)
@@ -302,14 +303,25 @@ async def test_the_waterfall_and_the_levered_series_apply_every_rule_alike(
         session.add(CapitalModuleProject(capital_module_id=m.id, project_id=project.id,
                                          amount=D(amt), auto_size=False))
     await session.flush()
-    dm_id, a_id, b_id, senior_id = dm.id, class_a.id, class_b.id, senior.id
-    await compute_cash_flows(dm_id, session)
-    eq_required = D(str((await session.execute(
-        select(OperationalOutputs.equity_required).where(OperationalOutputs.scenario_id == dm_id)
+    ids = {"dm": dm.id, "a": class_a.id, "b": class_b.id, "senior": senior.id}
+    await compute_cash_flows(dm.id, session)
+    ids["equity_required"] = D(str((await session.execute(
+        select(OperationalOutputs.equity_required).where(OperationalOutputs.scenario_id == dm.id)
     )).scalar_one() or 0))
-    await compute_waterfall(dm_id, session)
+    await compute_waterfall(dm.id, session)
     await session.commit()
     session.expire_all()
+    return ids
+
+
+@pytest.mark.asyncio
+@pytest.mark.integration
+async def test_the_waterfall_and_the_levered_series_apply_every_rule_alike(
+    session: AsyncSession,
+) -> None:
+    ids = await seed_all_rules(session)
+    dm_id, a_id, b_id, senior_id = ids["dm"], ids["a"], ids["b"], ids["senior"]
+    eq_required = ids["equity_required"]
 
     rows = (await session.execute(
         select(CashFlow).where(CashFlow.scenario_id == dm_id).order_by(CashFlow.period)
