@@ -13216,3 +13216,31 @@
     makes of it, until a later reader calls that drawing right. FOLLOWUPS 538.
   source: coordinator call 2026-12-25 (lane past-plans-rel33, FOLLOWUPS 538)
   encoded_in: [flats/ingest/known_plan.py]
+- id: 2026-12-26-drive-lands-on-a-street-coordinator-call
+  kind: ruling
+  date: 2026-12-26
+  scope: {}
+  question: >-
+    The map draws a street line wherever a street runs within 50 ft of the lot,
+    and the drawn driveway leaves the lot over it. A tax lot lies between: a
+    neighbour's lot, a planted strip, a private lane. May the driveway land there?
+  ruling: >-
+    COORDINATOR CALL 2026-12-26, not a Steph ruling; Steph may overrule. Only
+    where that ground is a street. It is where a public street runs in it and the
+    roll gives it no value or a public body holds it; where the street runs along
+    the lot line itself; where it is a named private street's own ground (a tract
+    of no value, the line within half a fifty-foot street); or where the street is
+    the one in the lot's own address. Anything else is somebody else's ground, and
+    so is a private lane with no name. A lot with another street is drawn with its
+    driveway on that one; where no such plan passes it is YELLOW, never RED. A lot
+    with no other way in keeps the one it has: the right is assumed (Steph,
+    2026-12-05-private-road-right-assumed). An alley is not asked here.
+  effect: >-
+    Read off the photos of the 100 GREEN lots of run 158 whose driveway left onto
+    another tax lot: 9 of 52 unread ones wrong or doubtful, 43 right. The barred
+    stretch stays a street line for every yard. FOLLOWUPS 546.
+  source: coordinator call 2026-12-26 (lane drive-onto-lot-546, FOLLOWUPS 546)
+  encoded_in:
+    - flats/geom/drive_ground.py
+    - flats/ingest/others_ground.py
+    - flats/ingest/quadfit.py

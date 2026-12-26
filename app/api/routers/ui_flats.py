@@ -3067,6 +3067,7 @@ _REASON_WORDS = {
     "STATE_HIGHWAY_DRIVEWAY": "the driveway as drawn opens onto a state highway, where the state keeps a new driveway a long way from the neighbours' driveways and no map shows where those are; worth a call to ODOT about access",
     "LOT_SHORT_BY_AN_INCH": "have it surveyed: on the county map the lot is an inch or less short of the minimum width, depth or street frontage, or short of the minimum area by no more than an inch along its longest side, which is closer than the map can tell",
     "DRIVE_BUSIER_STREET": "closer look: the city sends the driveway to the lot's alley or its quietest street, and the plan as drawn puts it on a busier one; another layout may work",
+    "DRIVE_ON_OTHERS_GROUND": "closer look: the driveway as drawn leaves the lot over a neighbour's land, a strip between the lot and the street, or a private lane nobody has shown the lot may use; the lot has another street, and another layout may work",
     "PARKING_SETBACK_DOUBT": "fits the neighbour district's quadplex setback but the parking court may also owe the larger single-house setback, a question still open",
     "REAR_COURT_SHORT": "the parking court as drawn stands closer to the line opposite the front than the rear yard the city keeps parking out of",
     "COURT_FRONT_YARD": "the parking court as drawn stands in a front yard (between the building and the street, or nearer a street than the code lets parking stand), and no other spot tried keeps it out",

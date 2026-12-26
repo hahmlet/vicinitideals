@@ -26,6 +26,10 @@ line it joins, and so does a line that runs straight on from one: the same road
 past the place where the state's ownership ends, where a drive is still as near
 the highway's driveways (1S224CA01400, SW Farmington Rd). Each on the cautious
 side.
+
+The row's lines also hold the stretches with somebody else's ground outside
+them (:mod:`flats.ingest.others_ground`, FOLLOWUPS 546), which a drive keeps
+off the same way and for its own reason.
 """
 
 from __future__ import annotations
@@ -252,6 +256,16 @@ def met(at: Sequence[HighwayAt], mouth: Any) -> str | None:
         if mouth.intersection(beside).length >= min(ON_LEAST_FT, mouth.length / 2.0):
             return words
     return None
+
+
+def left_ft(at: Sequence[HighwayAt], line: Sequence[float]) -> float:
+    """How many feet of a lot ``line`` lie on no line of ``at``, all told."""
+    from shapely.geometry import LineString
+
+    rest = LineString((line[:2], line[2:4]))
+    for (x1, y1, x2, y2), _ in at:
+        rest = rest.difference(LineString(((x1, y1), (x2, y2))).buffer(ON_LINE_FT, cap_style="flat"))
+    return float(rest.length)
 
 
 def hold(s: Any, off: Sequence[str]) -> Any:

@@ -417,3 +417,7 @@ tlid,status,kind,x1,y1,x2,y2,depth_ft,path,width_ft,serves,source,seen,note
 32E16B 02000,clear,neighbour_drive,,,,,,,,,OSIP 2022 aerial,2026-12-23,
 32E16B 02001,clear,neighbour_drive,,,,,,,,,OSIP 2022 aerial,2026-12-23,
 34E29AB01300,clear,neighbour_drive,,,,,,,,,OSIP 2022 aerial,2026-12-23,
+1N2E22CB  -05401,likely,neighbour_drive,,,,,,,,,Esri World Imagery (FOLLOWUPS 546),2026-12-26,the gravel drive of the house behind leaves its own strip onto the lot's southeast corner; the rest is under trees
+1N3E31CD  -00900,measured,neighbour_drive,,,,,,7692490.9 682777.9; 7692490.9 682839.9; 7692485.9 682879.9; 7692469.9 682914.9; 7692459.9 682955.9,24,,Esri World Imagery (FOLLOWUPS 546),2026-12-26,gravel drive to the yard and building behind
+1S2E23AB  -03300,measured,neighbour_drive,7682411.32,665356.42,7682118.16,665362.88,15,,,,Esri World Imagery (FOLLOWUPS 546),2026-12-26,"paved drive inside the south line, a fence on its far side"
+22E19BA02200,likely,neighbour_drive,,,,,,,,,Esri World Imagery (FOLLOWUPS 546),2026-12-26,"the paved drive of the house east runs out over the lot, under trees"

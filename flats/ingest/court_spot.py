@@ -398,6 +398,8 @@ SPOT_READ = frozenset(
         "SIGHT_DRIVEWAY", "SIGHT-DRIVEWAY",
         # A drive on a street the code does not send it to (flats.ingest.busier_street, FOLLOWUPS 366).
         "DRIVE_BUSIER_STREET", "ACCESS-DRIVE-BUSIER-STREET",
+        # A drive off the lot onto somebody else's ground (flats.ingest.others_ground, FOLLOWUPS 546).
+        "DRIVE_ON_OTHERS_GROUND", "ACCESS-DRIVE-OTHERS-GROUND",
         # A bent drive no car follows (flats.ingest.drive_bends, FOLLOWUPS 378).
         "CLOSER_LOOK_DRIVE_BEND", "ACCESS-DRIVE-BEND-TIGHT",
         # A drive that meets its street at a slant (flats.ingest.drive_angles, FOLLOWUPS 505).

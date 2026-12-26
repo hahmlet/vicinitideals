@@ -99,7 +99,7 @@ from flats.fit.rectangle import only_orientation, orientation_held
 from flats.geom import busy_fronts, lot_line_buffer, others_way, plan_clearances
 from flats.geom.edges import EdgeClass
 from flats.ingest import (
-    busier_street, court_spot, door_spot, drive_elsewhere, held_plan, passing_plan, place_read, side_drive, turned,
+    busier_street, court_spot, door_spot, drive_elsewhere, held_plan, others_ground, passing_plan, place_read, side_drive, turned,
 )
 from flats.ingest import foundation_cap as fc
 from flats.score import flags as flag_plan
@@ -167,6 +167,7 @@ ONE_HELD = UNSEARCHED | {
     drive_elsewhere.UNDRAWN_FLAG,
     drive_elsewhere.DRIVE_FLAG,
     busier_street.FLAG,
+    others_ground.FLAG,
 }
 #: The holds a plan turned the other way round may be clear of
 #: (:func:`held_turned`): every reading of the spot, and those the building's
@@ -180,7 +181,7 @@ TURN_HELD = SPOT_FLAGS | {
 #: way round. The one pass short of room there is not the answer for them, for
 #: another court may want less (1S2E12CC  -00804, 1S118AB02000).
 DRIVE_DRAWN = frozenset({
-    "ACCESS-DRIVE-UNDRAWN", "ACCESS-DRIVE-BUSIER-STREET", COURT_END, COURT_MOUTH, "SIGHT-DRIVEWAY",
+    "ACCESS-DRIVE-UNDRAWN", "ACCESS-DRIVE-BUSIER-STREET", others_ground.FLAG, COURT_END, COURT_MOUTH, "SIGHT-DRIVEWAY",
 })
 #: The row facts' key of a plan :func:`held_turned` turned.
 TURNED_KEY = "held_turned"

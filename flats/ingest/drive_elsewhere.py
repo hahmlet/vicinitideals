@@ -80,7 +80,7 @@ from flats.geom import driveway_spacing
 from flats.geom.edges import BEARING_CLUSTER_TOL_DEG, EdgeClass, bearing_delta
 from flats.geom.street_class import FRONT_ACCESS
 from flats.ingest import foundation_cap as fc
-from flats.ingest import busier_street, passing_plan, place_read, side_drive, spot_rank, state_highway
+from flats.ingest import busier_street, others_ground, passing_plan, place_read, side_drive, spot_rank, state_highway
 from flats.score import flags as flag_plan
 
 RULING = "Steph 2026-11-03, rulings.yaml 2026-11-03-green-plan-beats-yellow-preferred"
@@ -108,6 +108,9 @@ DRIVE_HELD = frozenset(
         # A drive on a street the code does not send it to (FOLLOWUPS 366).
         busier_street.FLAG,
         busier_street.DRIVE_BUSIER_STREET,
+        # A drive off the lot onto somebody else's ground (FOLLOWUPS 546).
+        others_ground.FLAG,
+        others_ground.DRIVE_ON_OTHERS_GROUND,
     }
 ) | SIGHT_HELD
 #: The mark a plan stood again for its steps carries
@@ -387,7 +390,13 @@ def worth_trying(s: Any, lot: Any, by: DriveTry) -> bool:
     lets = street_lets(s, by)
 
     def off_highway(line: Any) -> bool:
-        return state_highway.met(lot.state_highway_at, driveway_spacing.path_of((line,))) is None
+        # What is left of a line somebody else's ground lies along part of
+        # (flats.ingest.others_ground) is somewhere too.
+        at = lot.state_highway_at
+        return (
+            state_highway.met(at, driveway_spacing.path_of((line,))) is None
+            or state_highway.left_ft(at, line) >= driveway_spacing.PASS_APRON_FT
+        )
 
     each = tuple(lot.driveway_spacing_at or ())
     if not driveway_spacing.spot_asked(each):
