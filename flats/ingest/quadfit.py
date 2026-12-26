@@ -5399,7 +5399,15 @@ def townhouse_doors(s: "Screened") -> int | None:
     a door looks over, and, for a row kept to its front, the street seen at
     whatever distance across the row's own open yard
     (:func:`flats.geom.door_far.open_ahead`). Two streets round a corner add
-    up: each home asks only for its own. Reads the drawing; screens nothing."""
+    up: each home asks only for its own. Reads the drawing; screens nothing.
+
+    The street a home faces is the lot's own line in front of its door, whole
+    (FOLLOWUPS 544). Where the wall faces a street, the short pieces it runs on
+    into -- a corner's rounding, a bend drawn in chords -- are the same line in
+    front of the next door, each within the angle on its own
+    (:func:`flats.geom.door_far.run_on`); a street line seen only over ground
+    that is not the lot's is not in front of the door
+    (:func:`flats.geom.door_far.not_own`)."""
     if s.design.door_face != "width":
         return None
     twin = s.design if s.design.plat is Plat.unit_lots else townhouse(s.design)
@@ -5425,7 +5433,9 @@ def townhouse_doors(s: "Screened") -> int | None:
         return None
     width = s.design.footprint.width_ft
     walls = _door_walls(pts, width)
-    past = door_far.ground(drawing.get("court"))
+    # The lot the street lines were traced on, before any strip it gives up.
+    past = door_far.not_own(s.lot.lot_geom, door_far.ground(drawing.get("court")))
+    own = () if front_only else tuple((e.x1, e.y1, e.x2, e.y2) for e in _door_streets(s.lot.edges))
     building = Polygon(pts)
     nearest = min(
         building.distance(g)
@@ -5441,6 +5451,9 @@ def townhouse_doors(s: "Screened") -> int | None:
         reach = nearest + DOOR_STREET_REACH_FT
         near = door_far.joined((wa, wb), lines, turn, reach)
         faced = [_run_faced((wa, wb), centre, run, limit, reach, past) for run in runs]
+        bent = [(*p, *q) for run, ok in zip(runs, faced) if ok for p, q in zip(run, run[1:])]
+        if own:
+            near = door_far.run_on((wa, wb), [*near, *bent], own, turn)
         cut = [
             (wa[0] + (wb[0] - wa[0]) * k / TOWNHOUSE_HOMES, wa[1] + (wb[1] - wa[1]) * k / TOWNHOUSE_HOMES)
             for k in range(TOWNHOUSE_HOMES + 1)

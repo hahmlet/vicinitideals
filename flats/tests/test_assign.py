@@ -383,3 +383,29 @@ def test_a_cemetery_is_red_and_graves_on_part_of_a_lot_hold_it(world, tmp_path):
 
     with pytest.raises(SystemExit, match="no lot was checked for a cemetery"):
         assign(world["normalized"], world["bridge"], world["out"], cemeteries=tmp_path / "none")
+
+
+def test_a_green_on_a_shops_ground_goes_out_yellow(world, tmp_path):
+    """FOLLOWUPS 543: a GREEN stood on a working shopping centre's car park. Read
+    against the lot table on every run; without a layer nothing goes out."""
+    shapely = pytest.importorskip("shapely")
+    from flats.ingest import retail_land
+
+    lots = pd.read_parquet(world["normalized"] / "lots.parquet")
+    lots["wkb"] = [shapely.to_wkb(shapely.box(200 * i, 0, 200 * i + 100, 100)) for i in range(len(lots))]
+    lots.to_parquet(world["normalized"] / "lots.parquet", index=False)
+    before = assign(world["normalized"], world["bridge"], world["out"])
+    assert before["assign"]["retail_held_lots"] == []
+
+    layer = tmp_path / "shops"
+    layer.mkdir()
+    ground = {"source": "osm:way/1", "name": "Hill Shops", "wkb": shapely.to_wkb(shapely.box(-50, 0, 100, 100))}
+    pd.DataFrame([ground]).to_parquet(layer / retail_land.LAYER)
+    meta = assign(world["normalized"], world["bridge"], world["out"], retail_land=layer)
+    ours = pd.read_parquet(world["out"] / "lots.parquet").query("TLID == @MEASURED")
+    assert set(ours["colour"]) == {"yellow"} and all("RETAIL_LAND" in r for r in ours["reasons"])
+    assert meta["assign"]["retail_held_lots"] == [MEASURED]
+    assert "RETAIL_LAND (held YELLOW" in (world["out"] / "summary.md").read_text(encoding="utf-8")
+
+    with pytest.raises(SystemExit, match="no lot was checked for a shop's ground"):
+        assign(world["normalized"], world["bridge"], world["out"], retail_land=tmp_path / "none")

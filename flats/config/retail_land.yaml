@@ -1,0 +1,214 @@
+# Ground OpenStreetMap draws as shops, landuse=retail (FOLLOWUPS 543). Read by
+# flats/ingest/retail_land.py on every assign, against the lot table.
+#
+# Steph ruled malls and shopping centres RED (2026-10-06). A centre OpenStreetMap
+# names is RED by name in roll_red.yaml (shopping_centre). Every other lot at
+# least half on shop ground is held YELLOW here until somebody looks at it, and a
+# lot looked at is held or cleared by its kind (rulings.yaml
+# 2026-12-26-shop-ground-is-held-coordinator-call).
+#
+# STEPH'S OPEN QUESTION is the answer of `strip`, `one_shop` and `car_business`:
+# is a small strip of shops, a single shop on its own lot, or a car business a
+# "shopping center"? If not, turn that kind's answer to `clear` and its lots go
+# back to what they measured. If so, they are RED and belong in roll_red.yaml.
+version: 1
+
+# The committed pull: retail_land.parquet and retail_land.json (address, date and
+# licence). Re-pulled with the county refresh, row 7d.
+layer: data/flats/retail_land/2026-12-26
+
+# The share of the lot on shop ground, the institutional ruling's own measure.
+min_share: 0.5
+
+# answer: hold = YELLOW; clear = the lot keeps what it measured.
+kinds:
+  unread: {answer: hold, words: "the map draws this lot as shop ground, and nobody has looked at whether a working shop or its car park stands on it"}
+  centre: {answer: hold, words: "the ground or car park of a working shopping center"}
+  strip: {answer: hold, words: "a small strip of shops, or its car park, in use; whether that is a shopping center (RED) is not answered"}
+  one_shop: {answer: hold, words: "one shop or restaurant, or its car park, in use; whether that is a shopping center (RED) is not answered"}
+  car_business: {answer: hold, words: "a car lot, garage, fuel station or car wash in use; whether that is a shopping center (RED) is not answered"}
+  yard: {answer: hold, words: "a storage yard inside the outline of a shopping center"}
+  not_a_shop: {answer: clear, words: "the building is not a shop"}
+  vacant: {answer: clear, words: "empty land"}
+
+# Every GREEN of run 158 at least half on shop ground, read 2026-12-26 on the
+# 2024 aerials (the doubtful ones on the March 2026 photo too), with the shops
+# OpenStreetMap marks and the county's use code. `saw` starts with the county's
+# address.
+looked:
+  - {county: multnomah, tlid: "1N2E23CB  -10300", kind: centre, saw: "4110 NE 122ND AVE, 7-Eleven and other shops on one car park"}
+  - {county: multnomah, tlid: "1N1E22AA  -10900", kind: centre, saw: "W/ 5015-5055 NE M L KING BLVD, the marked car park of the shops at 5015 to 5055, full of cars"}
+  - {county: multnomah, tlid: "1S2E12BB  -06400", kind: centre, saw: "2520 SE 145TH AVE, Papa John's and its share of a 10.9 acre centre's car park"}
+  - {county: multnomah, tlid: "1S2E09CA  -00103", kind: centre, saw: "9132 SE POWELL BLVD, Jiffy Lube and a large store on one car park"}
+  - {county: multnomah, tlid: "1S1E20DB  -06100", kind: strip, saw: "7705 SW CAPITOL HWY, Unitus, Spielman Bagels, Tito’s Taquitos Multnomah Village"}
+  - {county: multnomah, tlid: "1S1E23AB  -15100", kind: strip, saw: "6701-6707 SE MILWAUKIE AVE, Cosmo Lounge, Westmoreland Cleaners"}
+  - {county: multnomah, tlid: "1S1E01CA  -03400", kind: strip, saw: "1520 SE 32ND AVE, Bazi, Magis Nails & Spa, Hawthorne Cutlery"}
+  - {county: multnomah, tlid: "1S1E01CA  -04800", kind: strip, saw: "3130 SE HAWTHORNE BLVD, El Cubo de Cuba, Mud Bay"}
+  - {county: multnomah, tlid: "1S1E12CA  -00400", kind: strip, saw: "2929 SE POWELL BLVD, LexiDog, Oregon Afghan Halal Market, Division Vapor"}
+  - {county: multnomah, tlid: "1N1E14DC  -16800", kind: strip, saw: "1601-1621 NE KILLINGSWORTH ST, Hat Yai, No Saint, Upcycles"}
+  - {county: multnomah, tlid: "1S2E09CB  -06900", kind: strip, saw: "3612 SE 82ND AVE, Habanero Burrito"}
+  - {county: multnomah, tlid: "1S1E12CA  -03600", kind: strip, saw: "3138 SE POWELL BLVD, Taqueria Torres de Morelos, Taqueria Torres De Morelos, Impact Automotive"}
+  - {county: multnomah, tlid: "1S1E02AD  -22400", kind: strip, saw: "2209-2211 SE HAWTHORNE BLVD, Hotlips Pizza, 5 Star Cleaners"}
+  - {county: multnomah, tlid: "1S1E02AD  -22500", kind: strip, saw: "1431 SE 23RD AVE, Hawthorne Hideaway, Jam on Hawthorne, Hawthorne Veterinary Clinic"}
+  - {county: multnomah, tlid: "1S2E06BA  -05600", kind: strip, saw: "4721-4735 SE BELMONT ST, Jae's Market, Belmont Eco Laundry"}
+  - {county: multnomah, tlid: "1N2E22BB  -04200", kind: strip, saw: "10209 NE SANDY BLVD, Barista Brews, Better Bargains Thrift Store"}
+  - {county: multnomah, tlid: "1S1E01DA  -12200", kind: strip, saw: "3730-3746 SE HAWTHORNE BLVD, Nick's Famous Coney Island, Rudy's Barbershop, Crossroads Trading"}
+  - {county: multnomah, tlid: "1S2E04CC  -02300", kind: strip, saw: "2446 SE 87TH AVE, 82 Seafood Co, Hair By Tony, Toast La Tea"}
+  - {county: multnomah, tlid: "1S1E21DD  -09300", kind: strip, saw: "8602-8610 SW TERWILLIGER BLVD, Tryon Creek Grill, Crown Cleaners"}
+  - {county: multnomah, tlid: "1S2E15BB  -15200", kind: strip, saw: "10318-10326 SE HOLGATE BLVD, Time Out Pub, Coronas Gourmet Tacos, The Takahashi"}
+  - {county: multnomah, tlid: "1S2E05DA  -06600", kind: strip, saw: "1919-1937 SE 82ND AVE, Pho Van"}
+  - {county: multnomah, tlid: "1S2E06CD  -14200", kind: strip, saw: "5008-5022 SE DIVISION ST, DC Vegetarian, Logik, Trouble Bar"}
+  - {county: multnomah, tlid: "1N2E22BD  -04400", kind: strip, saw: "10832 NE SANDY BLVD, Be Van Sports Bar, El Sombrero Mexican Cocina"}
+  - {county: multnomah, tlid: "1N2E22BD  -04500", kind: strip, saw: "10802-10820 NE SANDY BLVD"}
+  - {county: multnomah, tlid: "1S3E07BB  -10700", kind: strip, saw: "2602-2628 SE 162ND AVE, Happy Deli"}
+  - {county: multnomah, tlid: "1S1E11BA  -02200", kind: strip, saw: "1212 SE DIVISION ST, Apex, Los Gorditos"}
+  - {county: multnomah, tlid: "1S2E18DC  -05600", kind: strip, saw: "6030 SE 52ND AVE, Ate-Oh-Ate Grill, Senestraro Family Orthodontics, NVS Glassworks"}
+  - {county: multnomah, tlid: "1N1E26BC  -10500", kind: strip, saw: "2701-2723 NE 7TH AVE, Strange Powers, The Pocket Pub, TwentySix Cafe"}
+  - {county: multnomah, tlid: "1S2E18AC  -13000", kind: strip, saw: "5209 SE STEELE ST, Cultiv8, Toast"}
+  - {county: multnomah, tlid: "1N2E30DD  -17300", kind: strip, saw: "6035 NE HALSEY ST, food carts and a beer hall"}
+  - {county: multnomah, tlid: "1S2E01BB  -08700", kind: strip, saw: "14210-14270 SE STARK ST, Portland Fireplace Shop, Stark Street Pub & Grill"}
+  - {county: multnomah, tlid: "1S2E01BB  -00100", kind: strip, saw: "600 WI/ SE 146TH AVE"}
+  - {county: multnomah, tlid: "1N1E24BA  -00100", kind: strip, saw: "3276-3286 NE KILLINGSWORTH ST, Mary Jane's House of Glass, Concordia Ale House"}
+  - {county: multnomah, tlid: "1N2E30DB  -04300", kind: strip, saw: "5222-5232 NE SACRAMENTO ST"}
+  - {county: multnomah, tlid: "1S2E11BB  -00500", kind: strip, saw: "12540-12550 SE DIVISION ST, The Flowershop"}
+  - {county: multnomah, tlid: "1N1E25CD  -04000", kind: strip, saw: "1821 WI/ NE 33RD AVE"}
+  - {county: multnomah, tlid: "1S2E08DD  -04000", kind: strip, saw: "4225 SE 82ND AVE, Adore Nails and Spa, Ốc House"}
+  - {county: multnomah, tlid: "1S2E08DD  -02800", kind: strip, saw: "4105 SE 82ND AVE, Good Neighbor, Domino's"}
+  - {county: multnomah, tlid: "1S2E18DC  -14900", kind: strip, saw: "5122 SE WOODSTOCK BLVD, Sherwin-Williams, 7-Eleven"}
+  - {county: multnomah, tlid: "1S2E18DC  -04200", kind: strip, saw: "5412-5414 SE WOODSTOCK BLVD, Plaid Pantry, Bridge City Pizza"}
+  - {county: multnomah, tlid: "1N2E32AD  -13500", kind: strip, saw: "7831-7839 NE GLISAN ST, Metro by T-Mobile, Speedy Market & Deli"}
+  - {county: multnomah, tlid: "1N2E32DD  -00500", kind: strip, saw: "8135 SE ASH ST, Little Saigon Noodle & Grill"}
+  - {county: multnomah, tlid: "1S2E04CD  -04900", kind: strip, saw: "2440 SE 89TH AVE"}
+  - {county: multnomah, tlid: "1S2E08DA  -14100", kind: strip, saw: "3905 WI/ SE 82ND AVE, food carts"}
+  - {county: multnomah, tlid: "1S2E08DD  -00100", kind: strip, saw: "3905 SE 82ND AVE, food carts"}
+  - {county: multnomah, tlid: "1S1E13DD  -00100", kind: one_shop, saw: "4030 SE WOODSTOCK BLVD, Woodstock Wine & Deli"}
+  - {county: multnomah, tlid: "1S2E21BB  -08700", kind: one_shop, saw: "6514 WI/ SE 82ND AVE, the marked car park of the shop next door"}
+  - {county: multnomah, tlid: "1S2E16CC  -12200", kind: one_shop, saw: "6130 WI/ SE 82ND AVE, one shop and its marked car park"}
+  - {county: multnomah, tlid: "1S2E16BB  -16000", kind: one_shop, saw: "8226 SE LIEBE ST"}
+  - {county: multnomah, tlid: "1S2E16BC  -03000", kind: one_shop, saw: "5028 SE 82ND AVE, 82nd Street Bar & Grill"}
+  - {county: multnomah, tlid: "1N2E33CB  -07500", kind: one_shop, saw: "234 NE 82ND AVE, Wendy's"}
+  - {county: multnomah, tlid: "1N2E33CB  -06200", kind: one_shop, saw: "8218 WI/ NE GLISAN ST"}
+  - {county: multnomah, tlid: "1N2E20AC  -15500", kind: one_shop, saw: "7215 NE PRESCOTT ST, Samo's Bistro"}
+  - {county: multnomah, tlid: "1S2E09CB  -07901", kind: one_shop, saw: "3554 SE 82ND AVE, Street Bar & Restaurant"}
+  - {county: multnomah, tlid: "1S2E09CB  -07000", kind: one_shop, saw: "3580 SE 82ND AVE"}
+  - {county: multnomah, tlid: "1S2E08AD  -12300", kind: one_shop, saw: "3335 SE 82ND AVE, Papa Murphy's"}
+  - {county: multnomah, tlid: "1N2E22BB  -04100", kind: one_shop, saw: "10209 WI/ NE SANDY BLVD"}
+  - {county: multnomah, tlid: "1N2E22BB  -02800", kind: one_shop, saw: "10505 NE SANDY BLVD, Sandy O's"}
+  - {county: multnomah, tlid: "1S1E11BD  -00800", kind: one_shop, saw: "3120 SE MILWAUKIE AVE, Botto's BBQ"}
+  - {county: multnomah, tlid: "1S2E05DA  -05700", kind: one_shop, saw: "1815 SE 82ND AVE, Sushi Yummy"}
+  - {county: multnomah, tlid: "1N2E22BC  -01300", kind: one_shop, saw: "10602 S/ NE SANDY BLVD, a marked car park in use"}
+  - {county: multnomah, tlid: "1N2E22BD  -04700", kind: one_shop, saw: "4800-4808 NE 108TH AVE"}
+  - {county: multnomah, tlid: "1N1E25DD  -01400", kind: one_shop, saw: "2000 NE 40TH AVE, Chameleon Restaurant"}
+  - {county: multnomah, tlid: "1N1E25DD  -01100", kind: one_shop, saw: "1905 NE 41ST AVE, Dania"}
+  - {county: multnomah, tlid: "1N1E09CD  -19200", kind: one_shop, saw: "2721 N LOMBARD ST, El Yike Oaxaqueno"}
+  - {county: multnomah, tlid: "1S2E12AA  -03600", kind: one_shop, saw: "15908 SE DIVISION ST, Fortune Star Lounge"}
+  - {county: multnomah, tlid: "1S2E01DD  -12500", kind: one_shop, saw: "16101 SE DIVISION ST, Smokers Zone"}
+  - {county: multnomah, tlid: "1S2E08DD  -05800", kind: one_shop, saw: "4325 SE 82ND AVE, Walgreens"}
+  - {county: multnomah, tlid: "1S2E17AA  -10700", kind: one_shop, saw: "4931 SE 82ND AVE, IHOP"}
+  - {county: multnomah, tlid: "1S2E17AA  -10400", kind: one_shop, saw: "4829 SE 82ND AVE, Don Pedro"}
+  - {county: multnomah, tlid: "1S2E11AB  -00300", kind: one_shop, saw: "13608 SE DIVISION ST, DQ Grill & Chill"}
+  - {county: multnomah, tlid: "1S1E12DD  -07300", kind: one_shop, saw: "3909 SE HOLGATE BLVD, Walgreens"}
+  - {county: multnomah, tlid: "1S2E01BB  -00200", kind: one_shop, saw: "600 SE 146TH AVE, Everyday Deals"}
+  - {county: multnomah, tlid: "1N2E32DA  -17400", kind: one_shop, saw: "8141 WI/ E BURNSIDE ST, Walgreens"}
+  - {county: multnomah, tlid: "1N2E32DA  -17300", kind: one_shop, saw: "8141 WI/ E BURNSIDE ST"}
+  - {county: multnomah, tlid: "1N2E32DA  -18300", kind: one_shop, saw: "8141 E BURNSIDE ST"}
+  - {county: multnomah, tlid: "1S2E11BB  -00600", kind: one_shop, saw: "12510 SE DIVISION ST, Rachel's Bar & Grill"}
+  - {county: multnomah, tlid: "1S2E03CD  -02800", kind: one_shop, saw: "11121 SE DIVISION ST, Lifted Northwest"}
+  - {county: multnomah, tlid: "1N1E07AC  -13100", kind: one_shop, saw: "6221 N LOMBARD ST, Grab & Go Mart"}
+  - {county: multnomah, tlid: "1N1E07AD  -10900", kind: one_shop, saw: "5903-5907 N LOMBARD ST, Drunken Noodle"}
+  - {county: multnomah, tlid: "1S2E09CD  -13200", kind: one_shop, saw: "4415 SE 92ND AVE, Lents Park Market"}
+  - {county: multnomah, tlid: "1N2E23BC  -01400", kind: one_shop, saw: "12500 NE SANDY BLVD, Wooden Chicken Pub"}
+  - {county: multnomah, tlid: "1S2E01BB  -08200", kind: one_shop, saw: "14410 SE STARK ST"}
+  - {county: multnomah, tlid: "1S2E01BB  -08100", kind: one_shop, saw: "14508-14510 SE STARK ST, Franz Bakery Outlet"}
+  - {county: multnomah, tlid: "1S1E18AC  -02000", kind: one_shop, saw: "5482 SW BEAVERTON HILLSDALE HWY, Dutch Bros. Coffee"}
+  - {county: multnomah, tlid: "1N2E22AC  -01100", kind: one_shop, saw: "11205 NE SANDY BLVD, Baxter Auto Parts"}
+  - {county: multnomah, tlid: "1N1E13CD  -21400", kind: one_shop, saw: "3275 NE KILLINGSWORTH ST, Mud Bay"}
+  - {county: multnomah, tlid: "1N1E15DD  -00100", kind: one_shop, saw: "5949 NE M L KING BLVD, Popeyes"}
+  - {county: multnomah, tlid: "1N2E30AD  -14600", kind: one_shop, saw: "5830 WI/ NE ALAMEDA ST, a marked car park, full of cars"}
+  - {county: multnomah, tlid: "1S3E06CD  -05600", kind: one_shop, saw: "16721 SE DIVISION ST, China Hut"}
+  - {county: multnomah, tlid: "1S2E12BA  -03700", kind: one_shop, saw: "14836 SE DIVISION ST, Carl's Jr."}
+  - {county: multnomah, tlid: "1S2E12BA  -03800", kind: one_shop, saw: "14836 WI/ SE DIVISION ST"}
+  - {county: multnomah, tlid: "1S2E02DC  -07200", kind: one_shop, saw: "13511 SE DIVISION ST, Foxys"}
+  - {county: multnomah, tlid: "1S2E03CD  -07100", kind: one_shop, saw: "10949 SE DIVISION ST, Truax Builders Supply"}
+  - {county: multnomah, tlid: "1S2E03CD  -03100", kind: one_shop, saw: "11003 SE DIVISION ST, Kyoto Sushi"}
+  - {county: multnomah, tlid: "1S2E03DD  -07400", kind: one_shop, saw: "2411 SE 122ND AVE, Sunny Sushi"}
+  - {county: multnomah, tlid: "1S2E02BC  -05300", kind: one_shop, saw: "1600 SE 122ND AVE, Domino's"}
+  - {county: multnomah, tlid: "1S2E04BA  -00100", kind: one_shop, saw: "515 SE 92ND AVE, 7-Eleven"}
+  - {county: multnomah, tlid: "1N1E15BD  -09100", kind: one_shop, saw: "809 N ROSA PARKS WAY, The E-Bike Store"}
+  - {county: multnomah, tlid: "1N1E15BD  -10800", kind: one_shop, saw: "729 N ROSA PARKS WAY, Civic Food Mart"}
+  - {county: multnomah, tlid: "1S2E08DA  -11500", kind: one_shop, saw: "3737 SE 82ND AVE, Black Bear Diner"}
+  - {county: multnomah, tlid: "1N1W01DA  -13300", kind: one_shop, saw: "8109 N FESSENDEN ST, Shamrock Market"}
+  - {county: multnomah, tlid: "1S2E08BD  -06800", kind: one_shop, saw: "7115 SE POWELL BLVD, 7-Eleven"}
+  - {county: multnomah, tlid: "1N2E19AD  -10800", kind: one_shop, saw: "5745 NE PRESCOTT ST, Pinches Burritos"}
+  - {county: multnomah, tlid: "1N2E19DA  -11501", kind: one_shop, saw: "5850 WI/ NE PRESCOTT ST, the car park of a lone supermarket"}
+  - {county: multnomah, tlid: "1N2E19AD  -11400", kind: one_shop, saw: "4523 NE 60TH AVE"}
+  - {county: multnomah, tlid: "1N2E29DA  -00200", kind: one_shop, saw: "2247 NE 82ND AVE, Taco Bell"}
+  - {county: multnomah, tlid: "1N1E23CC  -20900", kind: one_shop, saw: "707 NE FREMONT ST, ReRun"}
+  - {county: multnomah, tlid: "1N2E30AB  -00100", kind: one_shop, saw: "3443 NE 57TH AVE, Fire On the Mountain"}
+  - {county: multnomah, tlid: "1N1E15DA  -12000", kind: one_shop, saw: "6003 WI/ NE M L KING BLVD"}
+  - {county: clackamas, tlid: "34E20AD00301", kind: one_shop, saw: "990 NW WADE ST, Brax Laundry"}
+  - {county: multnomah, tlid: "1N2E19CB  -15400", kind: one_shop, saw: "4048-4060 NE 42ND AVE, Wilshire Tavern"}
+  - {county: multnomah, tlid: "1N1E21AB  -00100", kind: one_shop, saw: "2010 N KILLINGSWORTH ST, Plaid Pantry"}
+  - {county: multnomah, tlid: "1N1W12AA  -14300", kind: one_shop, saw: "7741 N LOMBARD ST, Grocery Outlet"}
+  - {county: multnomah, tlid: "1N1E06CD  -18400", kind: one_shop, saw: "7240 WI/ N FESSENDEN ST"}
+  - {county: multnomah, tlid: "1N1E07AC  -14300", kind: one_shop, saw: "6300 N LOMBARD ST, New Seasons Market"}
+  - {county: multnomah, tlid: "1S2E16CB  -04300", kind: one_shop, saw: "8401-8409 SE ELLIS ST, Mt. Scott Animal Clinic"}
+  - {county: multnomah, tlid: "1N2E20BA  -00100", kind: one_shop, saw: "7144 NE LOMBARD ST, Plaid Pantry"}
+  - {county: multnomah, tlid: "1N1E22CB  -07600", kind: one_shop, saw: "NWC/ MASON & N MONTANA AVE, the marked car park of the stores next door"}
+  - {county: multnomah, tlid: "1S3E07BA  -00500", kind: one_shop, saw: "17020 SE DIVISION ST"}
+  - {county: multnomah, tlid: "1S3E07BB  -09500", kind: one_shop, saw: "16330 SE DIVISION ST"}
+  - {county: multnomah, tlid: "1S2E01DD  -08700", kind: one_shop, saw: "2434 SE 158TH AVE"}
+  - {county: multnomah, tlid: "1S2E01DC  -13300", kind: one_shop, saw: "15231 SE DIVISION ST, one business building with cars at it in March 2026"}
+  - {county: multnomah, tlid: "1S2E11BA  -00300", kind: one_shop, saw: "13110 SE DIVISION ST"}
+  - {county: multnomah, tlid: "1N1E16AB  -02000", kind: one_shop, saw: "2052-2056 N LOMBARD ST"}
+  - {county: multnomah, tlid: "1N1W12AA  -14000", kind: one_shop, saw: "7741 E/ N LOMBARD ST"}
+  - {county: multnomah, tlid: "1S2E16CC  -12500", kind: car_business, saw: "6302 SE 82ND AVE"}
+  - {county: multnomah, tlid: "1S2E16CC  -14200", kind: car_business, saw: "6302 WI/ SE 82ND AVE"}
+  - {county: multnomah, tlid: "1S2E21BB  -10000", kind: car_business, saw: "6614 SE 82ND AVE, 82nd Auto Glass & Tires"}
+  - {county: multnomah, tlid: "1S2E16CC  -12400", kind: car_business, saw: "6214 SE 82ND AVE"}
+  - {county: multnomah, tlid: "1S2E16CC  -11700", kind: car_business, saw: "8230 SE WOODSTOCK BLVD, Caliber Collision"}
+  - {county: multnomah, tlid: "1N2E23CB  -10000", kind: car_business, saw: "4224 NE 122ND AVE, Chevron, ExtraMile"}
+  - {county: multnomah, tlid: "1S2E16BB  -13800", kind: car_business, saw: "8218 SE HOLGATE BLVD"}
+  - {county: multnomah, tlid: "1S2E16BC  -02700", kind: car_business, saw: "5020 SE 82ND AVE, Washman"}
+  - {county: multnomah, tlid: "1S2E16BB  -15700", kind: car_business, saw: "4860 SE 82ND AVE, Pacific Pride"}
+  - {county: multnomah, tlid: "1N2E33CB  -09100", kind: car_business, saw: "20 NE 82ND AVE, Cars To Go"}
+  - {county: multnomah, tlid: "1S2E09CB  -05700", kind: car_business, saw: "3630 SE 82ND AVE, Darrel's Mufflers"}
+  - {county: multnomah, tlid: "1S1E12CA  -05400", kind: car_business, saw: "3234 SE POWELL BLVD, TNT Auto Group"}
+  - {county: multnomah, tlid: "1N1E07DA  -05700", kind: car_business, saw: "5510 N LOMBARD ST, Les Schwab Tire Center"}
+  - {county: multnomah, tlid: "1N1E25CC  -12300", kind: car_business, saw: "2810 NE BROADWAY, iDrive Autohaus"}
+  - {county: multnomah, tlid: "1S2E16CB  -05500", kind: car_business, saw: "5720 SE 82ND AVE"}
+  - {county: multnomah, tlid: "1N1E13DC  -10700", kind: car_business, saw: "3323 NE KILLINGSWORTH ST, 76"}
+  - {county: multnomah, tlid: "1N2E35BB  -01600", kind: car_business, saw: "1212 NE 122ND AVE"}
+  - {county: multnomah, tlid: "1N2E35BB  -01900", kind: car_business, saw: "1212-1240 NE 122ND AVE, Rustom Nissan of Portland"}
+  - {county: multnomah, tlid: "1N1E08CD  -15000", kind: car_business, saw: "4604-4620 N LOMBARD ST, Don Lee Motors"}
+  - {county: multnomah, tlid: "1N1E08CD  -14900", kind: car_business, saw: "4650 N LOMBARD ST"}
+  - {county: multnomah, tlid: "1S1E13BB  -05900", kind: car_business, saw: "4525 SE 28TH AVE, Shell Food Mart, Shell"}
+  - {county: multnomah, tlid: "1S2E05CD  -06100", kind: car_business, saw: "6702 SE DIVISION ST, Astro Express Mart, Astro"}
+  - {county: multnomah, tlid: "1N2E23CA  -00300", kind: car_business, saw: "13040 NE SANDY BLVD"}
+  - {county: clackamas, tlid: "22E20AD05100", kind: car_business, saw: "810 E ARLINGTON ST, 76, ampm"}
+  - {county: multnomah, tlid: "1N2E32DD  -00100", kind: car_business, saw: "9 SE 82ND AVE, ExtraMile, Chevron"}
+  - {county: multnomah, tlid: "1N2E32AD  -21200", kind: car_business, saw: "611 NE 82ND AVE, Shell, Jacksons"}
+  - {county: multnomah, tlid: "1N2E21AD  -14800", kind: car_business, saw: "4513 NE 102ND AVE, Chevron, ExtraMile"}
+  - {county: multnomah, tlid: "1N2E19AA  -00400", kind: car_business, saw: "6010 NE KILLINGSWORTH ST, Best Food Mart"}
+  - {county: multnomah, tlid: "1S2E16AB  -04400", kind: car_business, saw: "9220 SE HOLGATE BLVD, ampm, Arco"}
+  - {county: multnomah, tlid: "1N1E15DD  -00400", kind: car_business, saw: "5829 WI/ NE M L KING BLVD, Jacksons Food Store, Shell"}
+  - {county: multnomah, tlid: "1S2E02BB  -01700", kind: car_business, saw: "750 S/ SE 122ND AVE"}
+  - {county: clackamas, tlid: "22E19DA03600", kind: car_business, saw: "500 W GLOUCESTER ST"}
+  - {county: multnomah, tlid: "1S2E07AD  -19400", kind: car_business, saw: "5727 SE POWELL BLVD, Chevron"}
+  - {county: multnomah, tlid: "1S2E09BA  -00100", kind: car_business, saw: "9150 SE DIVISION ST, 76"}
+  - {county: multnomah, tlid: "1S2E09AB  -03100", kind: car_business, saw: "9220 SE DIVISION ST, Shell"}
+  - {county: multnomah, tlid: "1N2E32DD  -00300", kind: car_business, saw: "145 SE 82ND AVE, ZenTech Auto Repair"}
+  - {county: multnomah, tlid: "1S2E10AA  -06300", kind: car_business, saw: "11838 SE DIVISION ST, Washman"}
+  - {county: clackamas, tlid: "22E19DD02600", kind: car_business, saw: "19505 MCLOUGHLIN BLVD"}
+  - {county: multnomah, tlid: "1N2E30AA  -08300", kind: car_business, saw: "5710 NE FREMONT ST, Rose City Speedway Fuel"}
+  - {county: multnomah, tlid: "1S2E03AA  -01400", kind: car_business, saw: "12030 SE STARK ST, Dick Hannah's Acura of Portland"}
+  - {county: multnomah, tlid: "1S2E03AA  -01300", kind: car_business, saw: "12030 WI/ SE STARK ST"}
+  - {county: multnomah, tlid: "1S2E09AC  -00900", kind: car_business, saw: "9215 SE POWELL BLVD, Shell"}
+  - {county: multnomah, tlid: "1N1E07AC  -07500", kind: car_business, saw: "6408 N LOMBARD ST, U-Haul"}
+  - {county: multnomah, tlid: "1S2E17AA  -10200", kind: car_business, saw: "4721 SE 82ND AVE, Japanese Auto Sales"}
+  - {county: multnomah, tlid: "1S2E08DA  -12600", kind: car_business, saw: "SWC/ 82ND & SE BUSH ST"}
+  - {county: multnomah, tlid: "1S2E15BB  -01900", kind: car_business, saw: "10402 SE HOLGATE BLVD"}
+  - {county: multnomah, tlid: "1N2E35BC  -03800", kind: yard, saw: "12301 WI/ NE GLISAN ST, a fenced yard of sheds, trailers and stacked material beside Menlo Park Plaza, not its car park; whether it belongs to the plaza is not shown"}
+  - {county: multnomah, tlid: "1S2E01CC  -05600", kind: not_a_shop, saw: "14601 SE DIVISION ST, a Planned Parenthood clinic in its own building"}
+  - {county: multnomah, tlid: "1S1E12CA  -07200", kind: vacant, saw: "3314 SE POWELL BLVD, bare ground, no pavement or car on it on the photos of 2024 and March 2026; the county calls it vacant"}
+  - {county: multnomah, tlid: "1N2E23DA  -00800", kind: vacant, saw: "4290 NE 141ST DR, open gravel with two small sheds and a few parked vehicles, no shop on it on the photos of 2024 and March 2026; the county calls it vacant"}

@@ -45,6 +45,9 @@ for each lot it cannot colour, why:
   land too, RED on the same terms and at the same share, read here against
   the lot table on every run. Where graves lie, or may, on less of the lot
   its answer stands but is held YELLOW (``CEMETERY_ON_LOT``);
+* **shop ground** (:mod:`flats.ingest.retail_land`, FOLLOWUPS 543: OpenStreetMap's
+  ``landuse=retail``) over half the lot or more holds its answer YELLOW
+  (``RETAIL_LAND``) until a person has looked at what stands there;
 * a **measured lot the county roll values at $0** in a block that is not new,
   or that the state values: held YELLOW, it may be common or utility land
   (``MAY_BE_COMMON_LAND``, :func:`flats.geom.roll.unsold_hold`);
@@ -600,6 +603,7 @@ def assign(
     church: Path | None = None,
     lot_map: Path | None = None,
     cemeteries: Path | None = None,
+    retail_land: Path | None = None,
 ) -> dict[str, Any]:
     """Join the bridge run to the normalized lot table; returns ``meta.json``'s content.
 
@@ -620,6 +624,7 @@ def assign(
     YELLOW until it is measured again.
     ``cemeteries`` is :mod:`flats.ingest.cemetery`'s layer; the committed one
     ``flats/config/cemetery.yaml`` names is read when none is given.
+    ``retail_land`` is :mod:`flats.ingest.retail_land`'s layer, on the same terms.
     """
     import pandas as pd
 
@@ -852,9 +857,16 @@ def assign(
     say(f"owner of record: {len(set(owned) - set(roll_hits)):,} lots' RED taken away; held YELLOW: "
         + ", ".join(f"{reason} {len(t):,}" for reason, t in owner_held.items()))
 
+    # Before the shops' hold: this one asks only the GREENs, and a lot can need both.
     ground = recorded_area.plan(both, recorded_area.records(), recorded_area.load(), recorded_area.outlines_of(normalized))
     both, ground_held = recorded_area.held(both, ground)
     say(f"recorded area: {len(ground_held):,} GREEN lots held YELLOW, the plan needs ground the county does not record")
+
+    from flats.ingest import retail_land as shops
+
+    shop_rules = shops.load_rules()
+    both, shops_held = shops.held(both, shops.read(lot_rows, shops.load(retail_land, shop_rules), shop_rules), shop_rules)
+    say(f"shop ground: {len(shops_held):,} lots held YELLOW, a shop or its car park on them or nobody has looked")
 
     both, reader_held = reader_holds.held(both, reader_holds.load())
     say(f"held by a reader: {len(reader_held):,} lots YELLOW until the item each names is settled")
@@ -901,6 +913,7 @@ def assign(
             "roll_held_lots": unsold_held,
             "owner_lifted_lots": sorted(key[1] for key in owned if key not in roll_hits),
             "owner_held_lots": owner_held,
+            "retail_held_lots": shops_held,
             "reader_held_lots": reader_held,
             "recorded_area_held_lots": ground_held,
             "church_lots": church_lots,
@@ -959,6 +972,8 @@ def describe(meta: dict[str, Any]) -> list[str]:
             out.append(f"  - {reason} (held YELLOW, by the owner of record): {len(lots):,}")
     if a.get("recorded_area_held_lots"):
         out.append(f"  - PLAN_NEEDS_UNPROVEN_GROUND (held YELLOW, drawn larger than recorded): {len(a['recorded_area_held_lots']):,}")
+    if a.get("retail_held_lots"):
+        out.append(f"  - RETAIL_LAND (held YELLOW, on ground the map draws as shops): {len(a['retail_held_lots']):,}")
     if a.get("reader_held_lots"):
         out.append(f"  - READER_HOLD (held YELLOW, a person read the plan): {len(a['reader_held_lots']):,}")
     if a.get("roll_by_tier"):
@@ -1032,6 +1047,12 @@ def main(argv: list[str] | None = None) -> int:
         default=None,
         help="flats.ingest.cemetery's layer (default: the committed one flats/config/cemetery.yaml names)",
     )
+    ap.add_argument(
+        "--retail-land",
+        type=Path,
+        default=None,
+        help="flats.ingest.retail_land's layer (default: the committed one flats/config/retail_land.yaml names)",
+    )
     args = ap.parse_args(argv)
     # Before anything is read: a table older than the rules answers "city not
     # encoded" for a city we hold (FOLLOWUPS 356).
@@ -1050,6 +1071,7 @@ def main(argv: list[str] | None = None) -> int:
         church=args.church,
         lot_map=args.lot_map,
         cemeteries=args.cemeteries,
+        retail_land=args.retail_land,
     )
     print()
     for line in describe(meta):

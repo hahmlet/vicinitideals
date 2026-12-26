@@ -224,13 +224,50 @@ def joined(
     face = bearing_deg(*wall[0][:2], *wall[1][:2])
     line = LineString([tuple(p[:2]) for p in wall])
     turned = [ln for ln in lines if bearing_delta(face, bearing_deg(*ln)) <= turn_deg]
-    got = [ln for ln in turned if line.distance(LineString((ln[:2], ln[2:]))) <= reach_ft]
-    rest = [ln for ln in turned if ln not in got]
+    return _grown([ln for ln in turned if line.distance(LineString((ln[:2], ln[2:]))) <= reach_ft], turned)
+
+
+def run_on(
+    wall: tuple[Sequence[float], Sequence[float]],
+    seen: Sequence[tuple[float, float, float, float]],
+    lines: Sequence[tuple[float, float, float, float]],
+    turn_deg: float,
+) -> list[tuple[float, float, float, float]]:
+    """The street pieces ``seen`` a ``wall`` is already found to face, with every
+    piece of the lot's own street ``lines`` within ``turn_deg`` of it that they
+    run on into end to end, however short: the rounding of a corner, a bend's
+    chords beside a straight stretch (FOLLOWUPS 544)."""
+    face = bearing_deg(*wall[0][:2], *wall[1][:2])
+    return _grown(seen, [ln for ln in lines if bearing_delta(face, bearing_deg(*ln)) <= turn_deg])
+
+
+def _grown(
+    seeds: Sequence[tuple[float, float, float, float]], lines: Sequence[tuple[float, float, float, float]]
+) -> list[tuple[float, float, float, float]]:
+    """``seeds`` and the ``lines`` they reach, touching end to end."""
+    got = list(seeds)
+    rest = [ln for ln in lines if ln not in got]
     for near in got:  # grows as pieces join
         for ln in [ln for ln in rest if _touch(near, ln)]:
             got.append(ln)
             rest.remove(ln)
     return got
+
+
+def not_own(lot: Any, court: Any = None) -> Any | None:
+    """Ground a home's door may not look across to a street: the drawn parking
+    ``court`` (as :func:`ground` gives it), and all that is not the ``lot``'s own.
+    A street the door sees only over a neighbour's land runs past the lot, not in
+    front of the door along the lot's own line (FOLLOWUPS 544). The lot is taken
+    out to :data:`_BOW_FT`, the street line's own error."""
+    from shapely import box, union
+
+    if lot is None:
+        return court
+    x1, y1, x2, y2 = lot.bounds
+    far = max(x2 - x1, y2 - y1)
+    others = box(x1 - far, y1 - far, x2 + far, y2 + far).difference(lot.buffer(_BOW_FT))
+    return others if court is None else union(others, court)
 
 
 def _touch(a: Sequence[float], b: Sequence[float]) -> bool:
@@ -353,4 +390,4 @@ def faces(
     return False
 
 
-__all__ = ["CONFIG", "Section", "ahead_ft", "faces", "ground", "joined", "open_ahead", "reached", "sections", "stretch_ahead"]
+__all__ = ["CONFIG", "Section", "ahead_ft", "faces", "ground", "joined", "not_own", "open_ahead", "reached", "run_on", "sections", "stretch_ahead"]
