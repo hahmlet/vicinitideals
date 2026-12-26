@@ -5843,6 +5843,22 @@ types:
     approved_by: null
     approved_on: null
     raised_from: [INSTITUTION_OWNS_LOT]
+  # FOLLOWUPS 543: raised by flats.ingest.retail_land at assign, on a lot that is not RED.
+  RETAIL-LAND:
+    description: "OpenStreetMap draws half the lot or more as shop ground: a shop, a strip of shops or their car park works here, or nobody has looked"
+    kind: categorical
+    risk: possible
+    severity: 8
+    absorbs: null
+    resolution: per_lot_review
+    scope: per_lot
+    key: [lot]
+    path: "A person looks at the photo and the shops on the map and lists the lot by what stands there (flats/config/retail_land.yaml); Steph says whether a small strip or a single shop is a shopping center (rulings.yaml 2026-12-26-shop-ground-is-held-coordinator-call)"
+    priority: later
+    status: pending
+    approved_by: null
+    approved_on: null
+    raised_from: [RETAIL_LAND]
   # FOLLOWUPS 503: raised by flats.ingest.reader_holds at assign, on a lot that is not RED;
   # and by flats.ingest.known_plan on a lot standing on a past plan a person held (538).
   READER-HOLD:

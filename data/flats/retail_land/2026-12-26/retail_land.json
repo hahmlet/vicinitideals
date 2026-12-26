@@ -1,0 +1,14 @@
+{
+  "label": "OpenStreetMap landuse=retail",
+  "url": "https://overpass-api.de/api/interpreter",
+  "licence": "Open Database License 1.0, (c) OpenStreetMap contributors",
+  "fetched_at": "2026-12-26T09:10:16+00:00",
+  "srid": 2913,
+  "bbox_4326": [
+    -123.49,
+    44.88,
+    -121.65,
+    45.86
+  ],
+  "kept": 2106
+}

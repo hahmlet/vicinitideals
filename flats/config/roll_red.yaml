@@ -104,7 +104,9 @@ tiers:
     # Garden Home Marketplace). landuse=retail also covers single stores, so it
     # is not read as a rule: these are the GREENs of run 158 at least half on
     # ground OpenStreetMap names as one centre, of 2 acres or more, with several
-    # shops on it. Read 2026-12-25.
+    # shops on it. Read 2026-12-25. Shop ground with no such name is held YELLOW by
+    # retail_land.yaml (FOLLOWUPS 543), where 1N2E35BC -03800 went 2026-12-26: a
+    # fenced storage yard beside Menlo Park Plaza, not its car park.
     enabled: true
     words: a mall or shopping center
     lots:
@@ -113,7 +115,6 @@ tiers:
       - {county: washington, tlid: "1S124DB01600", why: "OpenStreetMap (way 758756830: Garden Home Marketplace, 5.6 acres of shops)"}
       - {county: multnomah, tlid: "1N2E26CC  -03403", why: "OpenStreetMap (way 482071365: San Rafael Center, 14.1 acres of shops)"}
       - {county: multnomah, tlid: "1N2E26CC  -04300", why: "OpenStreetMap (way 482071365: San Rafael Center, 14.1 acres of shops)"}
-      - {county: multnomah, tlid: "1N2E35BC  -03800", why: "OpenStreetMap (way 500320869: Menlo Park Plaza, 9.7 acres of shops)"}
       - {county: multnomah, tlid: "1N2E35BC  -06103", why: "OpenStreetMap (way 500320869: Menlo Park Plaza, 9.7 acres of shops)"}
       - {county: multnomah, tlid: "1S1E17CC  -10700", why: "OpenStreetMap (way 289415599: Vermont Hills Shopping Center, 2.3 acres of shops)"}
       - {county: multnomah, tlid: "1S2E09CB  -08900", why: "OpenStreetMap (way 93292071: Eastport Plaza, 44.4 acres of shops)"}

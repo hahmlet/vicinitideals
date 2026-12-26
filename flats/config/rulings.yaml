@@ -13216,3 +13216,29 @@
     makes of it, until a later reader calls that drawing right. FOLLOWUPS 538.
   source: coordinator call 2026-12-25 (lane past-plans-rel33, FOLLOWUPS 538)
   encoded_in: [flats/ingest/known_plan.py]
+- id: 2026-12-26-shop-ground-is-held-coordinator-call
+  kind: ruling
+  date: 2026-12-26
+  scope: {}
+  question: >-
+    Steph ruled malls and shopping centers RED (2026-10-06-institutional-land-red).
+    OpenStreetMap draws most shops as shop ground (landuse=retail) with no name, and
+    does not say whether a working center, one store or empty land is there. What
+    colour is a lot on such ground?
+  ruling: >-
+    COORDINATOR CALL 2026-12-26, not a Steph ruling; Steph may overrule. A center
+    the map names stays RED by name. Any other lot at least half on shop ground is
+    YELLOW, never GREEN, until a person has looked at it. Looked at: the car park or
+    ground of a working center is YELLOW; empty land, or a building that is no shop,
+    keeps what it measured. YELLOW until Steph answers: a small strip of shops, a
+    single shop or restaurant on its own lot, and a car business (car lot, garage,
+    fuel station, car wash).
+  effect: >-
+    RETAIL_LAND, flag RETAIL-LAND, put on at the assign step, so no re-scan. Read on
+    every run, so a lot that turns GREEN on shop ground later is held until somebody
+    looks. FOLLOWUPS 543.
+  source: coordinator call 2026-12-26 (lane retail-land-543, FOLLOWUPS 543)
+  encoded_in:
+    - flats/config/retail_land.yaml
+    - flats/ingest/retail_land.py
+    - flats/ingest/assign.py
