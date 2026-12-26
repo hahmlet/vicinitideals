@@ -861,9 +861,12 @@ def settled(s: Any) -> Any:
             return s
         return q.court_end_held(s, "the court was stood behind the building on a lane and no street the drive may use is proven at its end")
     drawing = {k: v for k, v in (s.drawing or {}).items() if k != KEY}
-    got = proved(s, drawing)
+    # A tight fit is no spot to move a plan to, which is what :func:`proved`
+    # refuses it as; the plan kept on one is asked its drive like any other
+    # (1N2E19CA  -14800: proven, and held for a drive not proven; FOLLOWUPS 526).
+    got = proved(s, {k: v for k, v in drawing.items() if k != "tight"})
     if got is not None:
-        return dataclasses.replace(s, drawing=got)
+        return dataclasses.replace(s, drawing={**drawing, KEY: got[KEY]})
     held = dataclasses.replace(s, drawing=drawing)
     return q.court_end_held(held, "the court was stood clear of the building's checks and no drive is proven to it there")
 
