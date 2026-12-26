@@ -28,7 +28,7 @@ _DEAL_ONLY_SOURCE = frozenset({
     "amount", "fixed_amount", "maximum", "construction_retirement",
     "coverage_by_year", "dscr_binding_year", "binding_constraint", "fund_cap_excess",
     "loan_cost", "underwriting_noi", "sizing_summary", "refi_test_result",
-    "leftover_cash_fee_paid", "stack_test_result", "results_by_project", "issue_summary",
+    "leftover_cash_fee_paid", "leftover_cash_deposit_paid", "stack_test_result", "results_by_project", "issue_summary",
     "conversion_result", "tax_check_result", "variable_rate_result",
     # Names one of the deal's own properties.
     "pass_extra",
@@ -53,7 +53,7 @@ _DEAL_ONLY_TAX_CHECKS = frozenset({"private_use_amount"})
 #: never a setting (a saved template drops them too).
 ENGINE_OUTPUT_SOURCE_KEYS = frozenset({
     "coverage_by_year", "dscr_binding_year", "fund_cap_excess", "loan_cost",
-    "underwriting_noi", "sizing_summary", "refi_test_result", "leftover_cash_fee_paid",
+    "underwriting_noi", "sizing_summary", "refi_test_result", "leftover_cash_fee_paid", "leftover_cash_deposit_paid",
     "stack_test_result", "results_by_project", "issue_summary", "conversion_result",
     "tax_check_result", "variable_rate_result",
 })
@@ -114,6 +114,18 @@ def program_from_loan(source: dict | None, carry: dict | None, exit_terms: dict 
             src["tax_escrow"] = escrow
         else:
             src.pop("tax_escrow", None)
+    lc = src.get("leftover_cash")
+    if isinstance(lc, dict) and ("target_balances" in lc or isinstance(lc.get("reserves"), dict)):
+        # One deal's dollars (FOLLOWUPS 401): the target balances and the
+        # reserves held. The reserves' rate and release tick travel.
+        lc = {k: v for k, v in lc.items() if k != "target_balances"}
+        if isinstance(lc.get("reserves"), dict):
+            reserves = {k: v for k, v in lc["reserves"].items() if k != "amount"}
+            if reserves:
+                lc["reserves"] = reserves
+            else:
+                lc.pop("reserves")
+        src["leftover_cash"] = lc
     facts = src.get("tax_checks")
     if isinstance(facts, dict):
         facts = {k: v for k, v in facts.items() if k not in _DEAL_ONLY_TAX_CHECKS}

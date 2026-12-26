@@ -72,27 +72,109 @@ def parse_leftover_cash_form(form) -> dict | None:
         out["pays"] = "interest"
     if form.get("source_leftover_lapses") in ("1", "on", "true"):
         out["cumulative"] = False
-    fee = _parse_leftover_fee(form)
-    if fee:
-        out["fee_after"] = fee
+    # Several fees behind the loan, in order (FOLLOWUPS 401): a list once
+    # there is more than one.
+    fees = [f for f in (_parse_leftover_fee(form, prefix)
+                        for prefix in ("source_leftover_fee", *LEFTOVER_MORE_FEE_PREFIXES)) if f]
+    if fees:
+        out["fee_after"] = fees[0] if len(fees) == 1 else fees
+    out.update(_parse_junior_rules(form))
     return out
 
 
-def _parse_leftover_fee(form) -> dict:
+#: The drawer's rows for a second and third fee behind a junior loan.
+LEFTOVER_MORE_FEE_PREFIXES = ("source_leftover_fee2", "source_leftover_fee3")
+
+
+def _money(form, name: str):
+    return _fd(str(form.get(name) or "").replace(",", "").replace("$", "").strip())
+
+
+def _ticked(form, name: str) -> bool:
+    return form.get(name) in ("1", "on", "true")
+
+
+def _parse_junior_rules(form) -> dict:
+    """The junior papers' rules from the drawer (FOLLOWUPS 401): a deposit
+    ahead of the loan, a target paydown schedule, a current-pay rate,
+    overdue interest at a spread, redemption from surplus, reserves held.
+    Blank boxes store nothing; each is read back by the engine's reader."""
+    from app.engines.equity_flows import held_reserves, leftover_fee, target_schedule
+
+    out: dict = {}
+    raw_dep = {
+        "label": str(form.get("source_leftover_deposit_label") or "").strip(),
+        "annual_amount": _money(form, "source_leftover_deposit_amount"),
+        "growth_pct": _money(form, "source_leftover_deposit_growth_pct"),
+        "cumulative": _ticked(form, "source_leftover_deposit_cumulative"),
+    }
+    dep = leftover_fee(raw_dep, "Deposit")
+    if dep is not None and dep.annual_amount > 0:
+        out["deposit_before"] = {"label": dep.label, "annual_amount": float(dep.annual_amount)}
+        if dep.growth > 0:
+            out["deposit_before"]["growth_pct"] = float(dep.growth * 100)
+        if dep.cumulative:
+            out["deposit_before"]["cumulative"] = True
+    text = str(form.get("source_leftover_target_balances") or "")
+    balances = [float(b) for b in (_fd(x) for x in _balance_tokens(text)) if b is not None]
+    if balances:
+        every = _fi(form.get("source_leftover_target_every_months"), 6) or 6
+        first = _fi(form.get("source_leftover_target_first_month"), every) or every
+        raw_t = {"every_months": every, "first_month": first, "balances": balances}
+        if target_schedule(raw_t) is not None:
+            out["target_balances"] = raw_t
+    for key, hi in (("current_rate_pct", 100), ("overdue_spread_pct", 25)):
+        v = _fd(form.get(f"source_leftover_{key}"))
+        if v is not None and 0 <= Decimal(str(v)) <= hi:
+            out[key] = float(v)
+    if _ticked(form, "source_leftover_surplus"):
+        out["redeemed_from_surplus"] = True
+    raw_r = {
+        "amount": _money(form, "source_leftover_reserves_amount"),
+        "earnings_rate_pct": _fd(form.get("source_leftover_reserves_rate_pct")),
+        "released_at_payoff": _ticked(form, "source_leftover_reserves_released"),
+    }
+    held = held_reserves({"leftover_cash": {"reserves": raw_r}})
+    if held is not None:
+        out["reserves"] = {"amount": float(held.amount)}
+        if held.earnings_rate > 0:
+            out["reserves"]["earnings_rate_pct"] = float(held.earnings_rate * 100)
+        if held.released_at_payoff:
+            out["reserves"]["released_at_payoff"] = True
+    return out
+
+
+def _balance_tokens(text: str) -> list[str]:
+    """Figures typed one per line, or separated by spaces, semicolons or
+    commas; a comma inside a figure ("15,250,000") groups thousands."""
+    import re
+
+    out: list[str] = []
+    for token in text.replace("$", "").replace(";", " ").split():
+        token = token.strip(",")
+        if re.fullmatch(r"\d{1,3}(,\d{3})+(\.\d+)?", token):
+            out.append(token.replace(",", ""))
+        else:
+            out.extend(t for t in token.split(",") if t)
+    return out
+
+
+def _parse_leftover_fee(form, prefix: str = "source_leftover_fee") -> dict:
     """``leftover_cash.fee_after`` from the drawer; {} without an amount.
-    Normalised by the engine's own reader so the two never disagree."""
+    Normalised by the engine's own reader so the two never disagree.
+    ``prefix`` names the row (the first fee, or a second or third)."""
     from app.engines.equity_flows import leftover_fee
 
     def number(name: str):
-        return _fd(str(form.get(name) or "").replace(",", "").replace("$", "").strip())
+        return _money(form, f"{prefix}_{name}")
 
     raw: dict = {
-        "label": str(form.get("source_leftover_fee_label") or "").strip(),
-        "annual_amount": number("source_leftover_fee_amount"),
-        "growth_pct": number("source_leftover_fee_growth_pct"),
-        "growth_years": number("source_leftover_fee_growth_years"),
-        "cumulative": form.get("source_leftover_fee_cumulative") in ("1", "on", "true"),
-        "revenue_pct": number("source_leftover_fee_revenue_pct"),
+        "label": str(form.get(f"{prefix}_label") or "").strip(),
+        "annual_amount": number("amount"),
+        "growth_pct": number("growth_pct"),
+        "growth_years": number("growth_years"),
+        "cumulative": _ticked(form, f"{prefix}_cumulative"),
+        "revenue_pct": number("revenue_pct"),
     }
     fee = leftover_fee(raw)
     if fee is None:
@@ -107,7 +189,7 @@ def _parse_leftover_fee(form) -> dict:
     if fee.cumulative:
         out["cumulative"] = True
     # Counted in the sponsor earnings table (app/engines/sponsor_earnings.py).
-    if form.get("source_leftover_fee_to_sponsor") in ("1", "on", "true"):
+    if _ticked(form, f"{prefix}_to_sponsor"):
         out["to_sponsor"] = True
     return out
 
@@ -820,7 +902,7 @@ async def save_capital_module(
             # Engine-written coverage outputs survive an edit until the next compute.
             for _k in ("coverage_by_year", "dscr_binding_year", "fund_cap_excess", "loan_cost",
                        "underwriting_noi", "sizing_summary", "refi_test_result",
-                       "leftover_cash_fee_paid", "stack_test_result",
+                       "leftover_cash_fee_paid", "leftover_cash_deposit_paid", "stack_test_result",
                        "results_by_project", "issue_summary", "conversion_result",
                        "tax_check_result", "variable_rate_result"):
                 if (row.source or {}).get(_k) is not None and _k not in source_d:

@@ -509,9 +509,10 @@ def test_debt_drawer_junior_bond_terms_roundtrip(logged_in_page: Page, base_url:
     assert not page.locator(terms).is_visible()
     page.select_option(ready, "leftover_cash")
     page.locator(terms).wait_for(state="visible", timeout=3_000)
-    assert page.locator(f"{terms} details").get_attribute("open") is None
+    # The outer section (the papers' rules nest inside it, FOLLOWUPS 401).
+    assert page.locator(f"{terms} details").first.get_attribute("open") is None
     page.fill(f'{_D} input[name="source_leftover_share_pct"]', "75")
-    page.click(f"{terms} summary")
+    page.locator(f"{terms} summary").first.click()
     page.select_option(f'{_D} [data-testid="lc-share-of"]', "pool")
     page.check(f'{_D} [data-testid="lc-interest-only"]')
     page.fill(f'{_D} [data-testid="lc-fee-label"]', "Administrator fee")
@@ -538,9 +539,9 @@ def test_debt_drawer_junior_bond_terms_roundtrip(logged_in_page: Page, base_url:
 
     _open_edit_drawer(page, "Junior Class A", ready)
     assert page.locator(ready).input_value() == "leftover_cash"
-    assert page.locator(f"{terms} details").get_attribute("open") is not None
+    assert page.locator(f"{terms} details").first.get_attribute("open") is not None
     # The label is styled in capitals, and inner_text returns it as shown.
-    assert "(on)" in page.locator(f"{terms} summary").inner_text().lower()
+    assert "(on)" in page.locator(f"{terms} summary").first.inner_text().lower()
     assert page.locator(f'{_D} [data-testid="lc-share-of"]').input_value() == "pool"
     assert page.locator(f'{_D} [data-testid="lc-interest-only"]').is_checked()
     assert not page.locator(f'{_D} [data-testid="lc-lapses"]').is_checked()
