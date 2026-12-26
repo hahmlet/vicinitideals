@@ -16,3 +16,5 @@ Sizing on run 158, 5 percent sample of 340,289 lots where the zone lets four hom
 - A 2-home building is 40 ft, exactly a 50 ft lot less two 5 ft yards, so the 2-home count is low (67,000 of these lots are 50 ft wide).
 
 Shape of the work if Steph says go: price gate; 3 homes first (codes mostly treat 3 and 4 alike); then 2 (duplex rules to be read in every city); 1 only on vacant lots, if at all. Best after the January clean-up (300), whose saved steps are shared by every unit count.
+
+Steph 12-26, after the sizing: "Keep the plan going as we had it." The current queue and the January clean-up come first. Parking need: 549.
