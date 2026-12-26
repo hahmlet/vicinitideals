@@ -26,6 +26,9 @@ the same absolute paths. Each slot proves this with its stamp before it gets a
 chunk (code digest, package list, Python, input digests); a machine that differs
 is refused for the run and named in the log and `meta.json` (`batch.pool.refused`).
 
+Between scans the three helpers also run Factory-Sim's jobs, which stop when a scan's slots
+appear: [factory-helpers.md](factory-helpers.md).
+
 ## Rules
 
 1. **Helpers screen chunks, nothing else.** No cache, parts, DB, release or splice
