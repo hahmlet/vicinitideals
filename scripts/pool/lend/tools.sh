@@ -40,11 +40,13 @@ if [ ! -s $F/selawk.ttf ]; then
     3f62c51e05e3b5a1e6241cf92a371f0be2ea1183aa87b30718bbd40832a8d423
   mkdir -p $F; /usr/bin/python3 -I -m zipfile -e s.zip fonts; install -m 644 fonts/*.ttf $F/
 fi
-{ echo '<?xml version="1.0"?><!DOCTYPE fontconfig SYSTEM "fonts.dtd"><fontconfig>'
-  for n in system-ui "Segoe UI" sans-serif sans; do
-    echo "<match target=\"pattern\"><test name=\"family\"><string>$n</string></test>"
-    echo '<edit name="family" mode="prepend" binding="strong"><string>Selawik</string></edit></match>'
-  done; echo '</fontconfig>'; } > /etc/fonts/conf.d/10-factory-selawik.conf
-fc-cache -f; fc-match :family=system-ui; fc-match Arial
+rule() { echo "<?xml version=\"1.0\"?><!DOCTYPE fontconfig SYSTEM \"fonts.dtd\"><fontconfig>$1</fontconfig>"; }
+rule '<match target="pattern"><test name="family"><string>Segoe UI</string></test><edit name="family"
+  mode="prepend" binding="strong"><string>Selawik</string></edit></match>' > /etc/fonts/conf.d/10-factory-selawik.conf
+# Chrome without a desktop asks for its system letter by no known name: after 49-sansserif.conf that is
+# sans-serif, so this must come after it
+rule '<alias><family>sans-serif</family><prefer><family>Selawik</family></prefer></alias>' \
+  > /etc/fonts/conf.d/50-factory-selawik.conf
+fc-cache -f; fc-match :family=system-ui; fc-match ""; fc-match Arial
 
 node --version; google-chrome --version; runuser -u factory -- env HOME=/srv/factory/home freecadcmd --version

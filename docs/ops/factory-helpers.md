@@ -30,6 +30,9 @@ Factory never share a queue, and each always has machines the other cannot take.
 - Set up or update one: copy `scripts/pool/lend/` to it, then as root
   `setup.sh NAME CORES MEM_GB true QUEUE` (QUEUE is `local` on treehouse, `factory@<treehouse>`
   elsewhere, whose key goes into treehouse's `/srv/factory/home/.ssh/authorized_keys`).
+- `tools.sh` (as root, after setup.sh) adds Chrome, FreeCAD 1.1.4, Node 24 and a free font with the widths
+  of the PC's Segoe UI, for Factory's browser and FreeCAD tests. When the PC moves to a new version, change
+  it there and run it again; Chrome itself moves with `apt-get install google-chrome-stable`.
 - Start and stop times, for matching against a failed lot: `journalctl -u factory-runner` on the machine.
 - Pause one: `touch /srv/factory/etc/pause`. Take it away: `setup.sh remove`.
 - `yields` in `/srv/factory/etc/machine.json`: `true` keeps off FLATS. Only treehouse may be set to
