@@ -12902,7 +12902,7 @@
 - id: 2026-12-25-gravel-street-by-the-citys-record-coordinator-call
   kind: ruling
   date: 2026-12-25
-  scope: {city: Portland}
+  scope: {county: multnomah, city: portland}
   question: >-
     Steph ruled that a gravel or unimproved road is no fire truck road
     (2026-10-01-gravel-roads-not-fire-roads). Portland's street-surface record
