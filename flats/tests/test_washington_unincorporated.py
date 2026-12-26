@@ -658,9 +658,11 @@ def test_every_connectivity_lot_is_inside_or_cut_inside_the_band() -> None:
     # 1027 from chunk 7, 7125 from the chunk 6 re-read (FOLLOWUPS 135), 27 from chunk 8,
     # 3157 from North Bethany's Map 19 (FOLLOWUPS 246); less 647 a misplaced Aloha sheet
     # put in the lands, and 35 the first trace missed (FOLLOWUPS 382); 115 whose shading
-    # the sheets' own labels and lines covered (FOLLOWUPS 508, 2026-12-24).
-    assert len(feats) == 10839 and sum(data["source"]["counts"].values()) == 10839
-    assert len({f["properties"]["taxlot"] for f in feats}) == 10839
+    # the sheets' own labels and lines covered (FOLLOWUPS 508, 2026-12-24). Read from the
+    # county's own layer since 2026-12-26: 10347 inside, 675 cut, and the shaded edge of
+    # 683 lots that are off the lands (test_washco_county_layer_508.py).
+    assert len(feats) == 11705 and sum(data["source"]["counts"].values()) == 11705
+    assert len({f["properties"]["taxlot"] for f in feats}) == 11705
     assert {f["properties"]["plan"] for f in feats} == {
         "Raleigh Hills - Garden Home", "Bull Mountain", *C6_PLANS, "Metzger - Progress", "North Bethany"}
     for f in feats:
@@ -668,6 +670,8 @@ def test_every_connectivity_lot_is_inside_or_cut_inside_the_band() -> None:
         assert p["zone"] in (*CONNECTIVITY_ZONES, *NB_CONNECTIVITY_ZONES) and p["why"] and "#L" in p["quote"]
         if p["answer"] == "inside":
             assert p["drawn_share_of_lot"] == 1
+        elif p["answer"] == "edge":
+            assert 0 < p["drawn_share_of_lot"] <= 0.101
         else:
             # A cut lot's share keeps clear of both band edges, so it is never read outside.
             assert p["answer"] == "unanswered" and 0.12 < p["drawn_share_of_lot"] < 0.88
@@ -695,8 +699,7 @@ def test_north_bethany_lots_are_read_on_its_own_map_19() -> None:
     assert "9c22e330fc22f4daeb9635dbb1cc5f7286cc38dfec8b2f934af3f8bcb5ae4a65" in data["source"]["map"]
     nb = {k: v for k, v in data["source"]["counts"].items() if k.startswith("North Bethany|")}
     assert nb == {
-        "North Bethany|R-6 NB|inside": 1570,
-        "North Bethany|R-6 NB|unanswered": 2,
+        "North Bethany|R-6 NB|inside": 1572,  # the county's layer settles the two cut lots (508)
         "North Bethany|R-9 NB|inside": 507,
         "North Bethany|R-15 NB|inside": 703,
         "North Bethany|R-24 NB|inside": 375,
@@ -708,8 +711,7 @@ def test_north_bethany_lots_are_read_on_its_own_map_19() -> None:
         f = next(f for f in feats if f["properties"]["zone"] == zone and f["properties"]["answer"] == "inside"
                  and shape(f["geometry"]).geom_type == "Polygon")
         assert _nb_facts(zone, shape(f["geometry"]))["washington_local_street_connectivity"] is True, zone
-    assert sorted(f["properties"]["taxlot"] for f in feats if f["properties"]["answer"] == "unanswered") == [
-        "1N117CA25800", "1N117CA27300"]
+    assert {f["properties"]["answer"] for f in feats} == {"inside"}
 
 
 def test_a_connectivity_lot_is_held_a_cut_lot_unknown_and_a_far_lot_clear() -> None:
@@ -759,12 +761,13 @@ def test_the_chunk_6_lots_are_held() -> None:
     from shapely.geometry import shape
 
     lsc = _c7_file("washington_local_street_connectivity")["features"]
-    held = collections.Counter(f["properties"]["plan"] for f in lsc)
+    held = collections.Counter(f["properties"]["plan"] for f in lsc if f["properties"]["answer"] != "edge")
+    # Read from the county's own layer since 2026-12-26 (FOLLOWUPS 508).
     assert {p: held[p] for p in C6_PLANS} == {
-        "Aloha - Reedville - Cooper Mountain": 2591,  # 3181 - 647 + 35 (FOLLOWUPS 382) + 22 (508)
-        "Cedar Hills - Cedar Mill": 2121,  # + 39 (FOLLOWUPS 508)
-        "Sunset West": 470,  # + 4 (508)
-        "Bethany": 1409,  # + 13 (508)
+        "Aloha - Reedville - Cooper Mountain": 2663,
+        "Cedar Hills - Cedar Mill": 2178,
+        "Sunset West": 482,
+        "Bethany": 1418,
     }
     pr = {f["properties"]["taxlot"]: f for f in _c7_file("washington_plan_rule_unmeasured")["features"]}
     for tl, words in (
@@ -877,8 +880,9 @@ def test_the_chunk_8_lots_are_held() -> None:
     zone = pr["1S126AC02400"]["properties"]["zone"]
     assert _nb_facts(zone, lot)["washington_plan_rule_unmeasured"] is True
     lsc = collections.Counter(
-        f["properties"]["plan"] for f in _c7_file("washington_local_street_connectivity")["features"])
-    assert lsc["Metzger - Progress"] == 27
+        f["properties"]["plan"] for f in _c7_file("washington_local_street_connectivity")["features"]
+        if f["properties"]["answer"] != "edge")
+    assert lsc["Metzger - Progress"] == 28  # 27, + 1 on the county's layer (FOLLOWUPS 508)
 
 
 def test_137_arterial_frontage_and_the_master_plan_ascs_are_reviews() -> None:
