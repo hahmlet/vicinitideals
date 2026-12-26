@@ -45,6 +45,6 @@ fi
     echo "<match target=\"pattern\"><test name=\"family\"><string>$n</string></test>"
     echo '<edit name="family" mode="prepend" binding="strong"><string>Selawik</string></edit></match>'
   done; echo '</fontconfig>'; } > /etc/fonts/conf.d/10-factory-selawik.conf
-fc-cache -f; fc-match system-ui; fc-match Arial
+fc-cache -f; fc-match :family=system-ui; fc-match Arial
 
 node --version; google-chrome --version; runuser -u factory -- env HOME=/srv/factory/home freecadcmd --version
