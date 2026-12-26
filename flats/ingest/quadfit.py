@@ -15736,6 +15736,9 @@ def foundation_checked(
             answer = held_plan.beside(answer, other)
         if getattr(s, "drive_held", False) and not answer.drive_held:
             answer = dataclasses.replace(answer, drive_held=True)
+        if steps_elsewhere.held_alone(answer):
+            # Told to :mod:`flats.ingest.lower_floor`, whatever is kept over it.
+            lot.searches.work.on_steps.setdefault(design.id, set()).add(steps_elsewhere.way_deg(answer))
         out.append(answer)
     return out
 

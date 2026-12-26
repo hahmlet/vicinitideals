@@ -89,6 +89,18 @@ def test_a_green_last_try_stands_at_once(green, steps) -> None:  # noqa: F811
     assert out.signed.colour is Colour.green and out.spare is None
 
 
+def test_a_red_on_its_steps_alone_is_told_whatever_is_kept_over_it(green, steps) -> None:  # noqa: F811
+    """The floor may be set lower for it (FOLLOWUPS 526: 1N1E09BC  -11600's
+    parallel court gave way to the 90-degree court's RED, and was never asked)."""
+    told = green.lot.searches.work.on_steps
+    told.clear()
+    steps(green)
+    assert told == {}
+    steps(_red(green, "fire_access_ft"))
+    assert told == {green.design.id: {green.fit.angle_deg}}
+    told.clear()
+
+
 def test_a_red_last_try_is_nothing(green, steps) -> None:  # noqa: F811
     out, _ = steps(_red(green, "fire_access_ft"))
     assert out.signed.colour is Colour.red and out.spare is None

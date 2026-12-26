@@ -316,6 +316,22 @@ def test_a_lot_not_red_on_its_steps_alone_is_never_asked(green, asked) -> None: 
     assert got[0] is red and asked == []
 
 
+def test_a_plan_passed_over_red_on_its_steps_alone_has_the_floor_asked(green, asked) -> None:  # noqa: F811
+    """1N1E09BC  -11600 (parallel stalls, 2.8 in over the six steps): the RED kept
+    was the 90-degree court's, 'no room for the cars', so no lower floor was tried."""
+    lot_ = dataclasses.replace(green.lot, searches=Searches())
+    first = dataclasses.replace(_red(green, "fit_ft"), lot=lot_)
+    lot_.searches.work.on_steps["another design"] = {0.0}
+    assert _screen(first, asked, {6: _opened(green, "green")}) == [first] and asked == []
+    lot_.searches.work.on_steps[green.design.id] = {90.0}
+    (out,) = _screen(first, asked, {6: _red(green, "fit_ft"), 12: _opened(green, "green")})
+    assert out.signed.colour is Colour.green and asked == [6, 12]
+    # A lot that is not RED is left as it is.
+    asked.clear()
+    slope = dataclasses.replace(_held(green, "SLOPE-GRADE"), lot=lot_)
+    assert _screen(slope, asked, {6: _opened(green, "green")}) == [slope] and asked == []
+
+
 def _held(s, *codes):
     """``s`` YELLOW on ``codes`` alone."""
     from flats.score.screen import Triage

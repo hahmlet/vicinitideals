@@ -219,6 +219,8 @@ def screened(
                 (other,) = run(_afresh(lot, work, plan["way"], front), [_asked(design, spot, near)])
             if held_plan.rank(other) > held_plan.rank(s):
                 s = _noted(other, spot, near, first)
+        for key, ways in work.on_steps.items():
+            lot.searches.work.on_steps.setdefault(key, set()).update(ways)
         out.append(s)
     return out
 

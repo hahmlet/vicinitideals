@@ -114,6 +114,22 @@ def test_the_looks_at_a_past_plan_have_their_own_share_of_work(green) -> None:  
     assert on[1] is near[1] is on[2] is near[2] and on[1] is not first[1] and near[1].done == 5 * len(known_plan.NEAR_FT)
 
 
+def test_a_past_plan_red_on_its_steps_alone_is_told_to_the_lower_floor(green) -> None:  # noqa: F811
+    """1S2E11DA  -00500: no better a colour than the lot's own RED, so it is not
+    kept, but the floor may be set lower for it (FOLLOWUPS 526)."""
+    red = _red(green)
+    lot = dataclasses.replace(red.lot, searches=searches.Searches())
+
+    def run(here, designs):
+        if designs[0].stairs is not None:
+            here.searches.work.on_steps["pod"] = {30.0}
+        return [red]
+
+    plans = {red.design.key: _plan(green, "green")}
+    (out,) = known_plan.screened(lot, [red.design], run, plans, fronts=lambda lot, one: (), fronting=lambda f: contextlib.nullcontext())
+    assert out is red and lot.searches.work.on_steps == {"pod": {30.0}}
+
+
 def test_a_plan_no_better_today_changes_nothing(green) -> None:  # noqa: F811
     """The past says where to look, never what the lot reads."""
     held = _held(green, fc.NEAR_FLAG)
