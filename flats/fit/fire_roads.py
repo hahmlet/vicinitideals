@@ -325,6 +325,20 @@ def row_spans(
     return _runs(at, held, line.length)
 
 
+def _to_the_ends(said: np.ndarray, at: np.ndarray) -> np.ndarray:
+    """``said`` at the stations ``at``, with what is said nearest each end of
+    the line said to the end too, where no more than :data:`GRAVEL_MOUTH_FT`
+    is left bare."""
+    got = np.flatnonzero(said != "")
+    if len(got):
+        first, last = got[0], got[-1]
+        if at[first] <= GRAVEL_MOUTH_FT:
+            said[:first] = said[first]
+        if at[-1] - at[last] <= GRAVEL_MOUTH_FT:
+            said[last + 1:] = said[last]
+    return said
+
+
 def _cut(line: LineString, a: float, b: float) -> LineString:
     return substring(line, a, b)
 
@@ -399,6 +413,12 @@ _SHUT = frozenset({NARROW, GRAVEL})
 _IF_PAVED = frozenset({GRAVEL_UNSURE, CUT_OFF_GRAVEL, DEAD_END_GRAVEL})
 DEAD_END = "dead_end"
 DEAD_END_UNSURE = "dead_end_unsure"
+#: The record's gravel starts at the edge of the street it leaves, not at the
+#: middle of it: this much bare centreline at the end of a gravel street is the
+#: crossing's own width. Left standing, five feet of it made a corner of the
+#: place where SE 47th Ave meets the gravel of SE Henry St, Portland, and SE
+#: 47th's dead end was counted from there (1S2E18CD  -10700).
+GRAVEL_MOUTH_FT = 30.0
 #: What :func:`_room_to_turn` finds at a dead end.
 ROOM = "room"
 NO_ROOM = "no_room"
@@ -607,7 +627,7 @@ def build_all(
             rows = row_spans(part, tree, lots, row_ft, edges, paved_ft) if row_ft else []
             at = _stations(part)
             paved = _runs(at, narrow_paving.beside(part, at, thin), part.length)
-            said = np.full(len(at), "", dtype=object) if rough is None else rough.at(part, at)
+            said = np.full(len(at), "", dtype=object) if rough is None else _to_the_ends(rough.at(part, at), at)
             known = _runs(at, said == street_surface.KNOWN, part.length)
             unsure = _runs(at, said == street_surface.UNSURE, part.length)
             for seg, kind in _split(part, spans, rows, paved, known, unsure):

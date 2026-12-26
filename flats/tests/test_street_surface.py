@@ -146,17 +146,21 @@ def test_a_street_reached_only_over_doubtful_gravel_is_held_with_it() -> None:
     assert whys == {fire_roads.GRAVEL_UNSURE, fire_roads.CUT_OFF_GRAVEL}
 
 
+@pytest.mark.parametrize("starts", [0, 22])
 @pytest.mark.parametrize("listed", [False, True])
-def test_a_street_whose_other_way_out_may_be_gravel_is_a_dead_end(listed) -> None:
+def test_a_street_whose_other_way_out_may_be_gravel_is_a_dead_end(listed, starts) -> None:
     """SE 47th Ave, Portland (1S2E18CD  -10700): 260 ft from its corner to a
     street the record calls impassable, and past it only gravel. Counted as a
-    way out, that street stood the truck at the far end."""
+    way out, that street stood the truck at the far end, and so did the few
+    feet of it inside the crossing, where the record has not started."""
     lane = LineString([(0, 0), (0, 300)])
     out = LineString([(0, 300), (500, 300)])
-    lines = [*MAIN, lane, out, LineString([(500, 300), (500, 0)])]
+    west = LineString([(0, 300), (-500, 300)])
+    lines = [*MAIN, lane, out, LineString([(500, 300), (500, 0)]), west]
+    record = [LineString([(starts, 300), (500, 300)]), LineString([(-starts, 300), (-500, 300)])]
     pieces = fire_roads.build(
-        lines, [1400, 1400, 1500, 1500, 1500], [], LOTS, [True] * len(LOTS),
-        rough=ss.Beside.of(None, _surfaces(out, listed=[out] if listed else ())),
+        lines, [1400, 1400, 1500, 1500, 1500, 1500], [], LOTS, [True] * len(LOTS),
+        rough=ss.Beside.of(None, _surfaces(*record, listed=record if listed else ())),
     )
     past = [p for p in pieces if p.geom.within(lane.buffer(1)) and p.geom.interpolate(0.5, normalized=True).y > 150]
     why, free = (fire_roads.DEAD_END, True) if listed else (fire_roads.DEAD_END_GRAVEL, False)
