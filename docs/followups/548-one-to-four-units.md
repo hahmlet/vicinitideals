@@ -18,3 +18,6 @@ Sizing on run 158, 5 percent sample of 340,289 lots where the zone lets four hom
 Shape of the work if Steph says go: price gate; 3 homes first (codes mostly treat 3 and 4 alike); then 2 (duplex rules to be read in every city); 1 only on vacant lots, if at all. Best after the January clean-up (300), whose saved steps are shared by every unit count.
 
 Steph 12-26, after the sizing: "Keep the plan going as we had it." The current queue and the January clean-up come first. Parking need: 549.
+
+**Steph, 12-26: fewer homes turned to face the street is the other answer to the side door.** Tested on the drawings of the 9,044 YELLOWs held by the side door alone (turn.py; shape only). Most homes that fit facing the street: no parking 3 homes 5,944, 2 homes 2,835, 1 home 265; with a small lot behind 3,347 / 4,629 / 1,068. Of the 1,332 worth 400k or less in all: no parking 645 / 637 / 50; with parking 272 / 858 / 202. No lot fits none. County value a home rises from under 100k (4) to under 133k (3) or 200k (2).
+GREENs worth 400k or less today: 305 (65 vacant). YELLOWs: 3,716, held by the side door alone 1,332, a small city not made to allow fourplexes alone 687 (cities of 2,500 to 25,000 must allow duplexes).
