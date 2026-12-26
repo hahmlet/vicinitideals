@@ -1,6 +1,14 @@
 # Share compute between FLATS and Factory-Sim
 
-**Status:** PLAN ONLY (Steph 2026-12-25: "investigate and plan on this, do not execute"). Waits on Steph's go and three answers.
+**Status:** LIVE on laptop, predator and treehouse since 2026-12-25. Steph answered yes to (a), (b) and (c), and said
+not to wait for Factory's speed-ups (which still go on). How it works: [factory-helpers.md](../ops/factory-helpers.md).
+- Proven 12-25: 31 of 31 home sizes byte-identical to the PC on each machine (Factory c23fc823); a fake scan slot
+  cleared the laptop within 7 s and the job was requeued and finished right.
+- 12-25 evening: treehouse is Factory's full time (`yields` false). Chrome, FreeCAD, Node and matching letters on all
+  three (`tools.sh`); all 149 browser and FreeCAD tests pass on treehouse. FLATS trials cleared all three in seconds.
+- Left: (1) read the log of the first full scan's hand-back (rel33, laptop and predator); (2) a timed trial of side-by-side use of the laptops during a scan (slowdown under ~5%); (3) PC to
+  Linux only if FLATS should borrow it; (4) drop Factory's work on the PC to almost nothing while gaming (suggested to
+  Steph; the yes to 60% did not mention it).
 
 **Goal (Steph):** Factory gets more compute; the PC runs flat out when idle and at X% when used; both projects'
 critical work gets done; not one shared queue. Steph also expects Factory to speed up its own code first.
@@ -47,7 +55,3 @@ critical work gets done; not one shared queue. Steph also expects Factory to spe
 4. Side-by-side trial during a scan.
 5. PC to Linux only if FLATS should borrow it, or steps 2-3 show it pays: BIOS setting, WSL2, reboot, idle-aware
    thread count, ~6 GB kept free for Windows, FLATS identical-answers proof (AVX-512 pin).
-
-## Steph to answer
-(a) May the price files sit on the other home machines? (b) Is rule 2 the right split when both are busy?
-(c) Keep 60% while the PC is in use?
