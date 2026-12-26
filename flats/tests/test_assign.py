@@ -325,10 +325,11 @@ def test_a_green_the_newest_lot_map_cut_is_held_on_the_way_out(world, tmp_path):
     assert "NOT checked against a newer county lot map" in (world["out"] / "summary.md").read_text(encoding="utf-8")
 
 
-def test_a_green_that_needs_ground_the_county_does_not_record_is_held(world, monkeypatch):
-    """FOLLOWUPS 542: drawn 100 by 50 ft, recorded 75 by 50, and the plan in the doubtful 25 ft."""
+def test_a_green_that_needs_ground_the_county_does_not_record_is_held(world, monkeypatch, tmp_path):
+    """FOLLOWUPS 542: drawn 100 by 50 ft, recorded 75 by 50, and the plan in the doubtful 25 ft.
+    On shop ground too (FOLLOWUPS 543) it says both: clearing one hold does not clear the lot."""
     import shapely
-    from flats.ingest import recorded_area
+    from flats.ingest import recorded_area, retail_land
 
     path = world["normalized"] / "lots.parquet"
     lots = pd.read_parquet(path)
@@ -347,6 +348,14 @@ def test_a_green_that_needs_ground_the_county_does_not_record_is_held(world, mon
     assert "PLAN_NEEDS_UNPROVEN_GROUND" in (world["out"] / "summary.md").read_text(encoding="utf-8")
     out = pd.read_parquet(world["out"] / "lots.parquet")
     assert "green" not in set(out[out["TLID"] == MEASURED]["colour"])
+
+    ground = {"source": "osm:way/1", "name": "Hill Shops", "wkb": shapely.to_wkb(shapely.box(0, 0, 100, 50))}
+    pd.DataFrame([ground]).to_parquet(tmp_path / retail_land.LAYER)
+    meta = assign(world["normalized"], world["bridge"], world["out"], retail_land=tmp_path)
+    assert MEASURED in meta["assign"]["retail_held_lots"] and meta["assign"]["recorded_area_held_lots"] == [MEASURED]
+    ours = pd.read_parquet(world["out"] / "lots.parquet").query("TLID == @MEASURED")
+    green = ours[ours["reasons"].str.contains("PLAN_NEEDS_UNPROVEN_GROUND")]
+    assert len(green) and all("RETAIL_LAND" in r for r in green["reasons"]) and set(green["colour"]) == {"yellow"}
 
 
 def test_a_cemetery_is_red_and_graves_on_part_of_a_lot_hold_it(world, tmp_path):
