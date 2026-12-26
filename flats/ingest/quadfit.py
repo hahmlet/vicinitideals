@@ -105,7 +105,7 @@ from flats.fit.frontage import (
 from flats.fit.outdoor import largest_square, open_ground
 from flats.fit.raster import GRID_FT
 from flats.fit.rectangle import Fit, Fitter, only_orientation
-from flats.fit.searches import Searches, exact, kept, rings
+from flats.fit.searches import Searches, Work, exact, kept, rings
 from flats.fit.slope import FINE, TEN_M, load_rules as slope_rules
 from flats.fit.street_angles import first_look, line_bearings
 from flats.fit.street_ends import end_yards
@@ -283,6 +283,7 @@ from flats.ingest import (
     climb,
     court_spot,
     door_end,
+    door_plans,
     door_spot,
     drive_angles,
     drive_bends,
@@ -22461,6 +22462,16 @@ def _work_chunk(rows: list[dict[str, Any]]) -> list[dict[str, Any]]:
             (one,) = read_with(functools.partial(run, roads=roads))(lot, [design])
             return last(_hose_again(one, _WORKER["roads"], policy=_WORKER["policy"], relief=_WORKER["relief"]))
 
+        def doors_met(s: Screened, design: Design) -> Screened:
+            # The answer, or one held on the doors of its drawn plan alone put
+            # where all of them face a street, and screened whole there.
+            def there(asked: Design) -> Screened:
+                (one,) = lower_floor.stood_as(s, known_plan._afresh(lot, Work()), [asked], strips)
+                return last(one)
+
+            streets = [(e.x1, e.y1, e.x2, e.y2) for e in _door_streets(s.lot.edges)]
+            return door_plans.tried(last(s), design, HOME_DOOR_FLAG, streets, townhouse_doors, TOWNHOUSE_HOMES, there)
+
         answers = []
         # And a lot that reads worse than a past release's plan did is all of
         # that once more where that plan stood (FOLLOWUPS 526).
@@ -22473,13 +22484,13 @@ def _work_chunk(rows: list[dict[str, Any]]) -> list[dict[str, Any]]:
             screens = lower_floor.screened(lot, _WORKER["designs"], known, _WORKER.get("terrain"))
             # Or, still RED, turned the other way round (FOLLOWUPS 369).
             screens = turned_last.screened(lot, _WORKER["designs"], screens, known, _WORKER.get("terrain"))
-        for s in screens:
+        for design, s in zip(_WORKER["designs"], screens, strict=True):
             if lot.searches.spent and s.foundation is not None:
                 # Cut short where it was (FOLLOWUPS 526): the row says so.
                 s = dataclasses.replace(s, foundation={**s.foundation, "searches_spent": True})
             # And one RED beside a street only an old record calls gravel is read
             # once more as if it were paved (FOLLOWUPS 540).
-            s = if_paved.settled(last(s), lot, _WORKER.get("roads_if_paved"), paved)
+            s = if_paved.settled(doors_met(s, design), lot, _WORKER.get("roads_if_paved"), paved)
             answers.append((s, row_for(s)))
         # A GREEN lot's townhouses, said to work part way, screened to the end
         # for the record alone, once every row of the lot is written (FOLLOWUPS 369).

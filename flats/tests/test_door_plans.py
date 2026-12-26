@@ -1,0 +1,125 @@
+"""A building held on its townhouses' doors is stood where they face a street
+(:mod:`flats.ingest.door_plans`)."""
+
+from __future__ import annotations
+
+import dataclasses
+import json
+from types import SimpleNamespace
+
+import pytest
+import shapely
+
+from flats.ingest import door_plans, quadfit
+from flats.score import flags as flag_plan
+from flats.score.screen import Triage
+from flats.tests.test_known_plan import green  # noqa: F401
+from flats.tests.test_townhouse_lots import _only_townhouses
+
+FLAG = quadfit.HOME_DOOR_FLAG
+#: The street in front of the first of the four homes only, as drawn.
+STREET = (-50.0, 0.0, 35.0, 0.0)
+
+
+class _Asked:
+    """A design, and the places it was asked for."""
+
+    key = "pod"
+
+    def reserving(self, room):
+        return SimpleNamespace(stairs=room)
+
+
+def _held(yards=(-50.0, 90.0, 150.0, 160.0)):
+    s = _only_townhouses([STREET])
+    made = dataclasses.make_dataclass("Placed", [*vars(s), "envelope", "foundation"], frozen=True)
+    placed = made(**vars(s), envelope=SimpleNamespace(geom=shapely.box(*yards)), foundation=None)
+    held = quadfit.home_doors_checked(placed)
+    assert held.signed.colour is flag_plan.Colour.yellow
+    return placed, held
+
+
+def _there(placed, asked):
+    """The plan the screen finds where it was asked for, its late check on."""
+    ring = [list(p) for p in shapely.Polygon(asked.stairs.spot).buffer(-door_plans.NEAR_FT, join_style="mitre").exterior.coords]
+    return quadfit.home_doors_checked(dataclasses.replace(placed, drawing={**placed.drawing, "building": ring}))
+
+
+def _tried(held, screen):
+    return door_plans.tried(held, _Asked(), FLAG, [STREET], quadfit.townhouse_doors, quadfit.TOWNHOUSE_HOMES, screen)
+
+
+def test_the_building_is_stood_where_every_door_faces_the_street() -> None:
+    placed, held = _held()
+    out = _tried(held, lambda asked: _there(placed, asked))
+    assert flag_plan.shown_green(out) and quadfit.townhouse_doors(out) == 4
+    note = out.foundation[door_plans.KEY]
+    assert note["tried"] == 1 and note["moved_ft"] > 0
+
+
+def test_a_place_that_fails_any_other_rule_is_passed_over() -> None:
+    """GREEN is the whole screen's word on that plan, not the doors' alone."""
+    placed, held = _held()
+    seen = []
+
+    def screen(asked, passes=3):
+        seen.append(shapely.Polygon(asked.stairs.spot).centroid)
+        got = _there(placed, asked)
+        if len(seen) == passes:
+            return got
+        # GREEN on the plain view alone is not the map's GREEN.
+        short = dataclasses.replace(got.signed, triage=Triage.yellow)
+        return dataclasses.replace(got, signed=short)
+
+    out = _tried(held, screen)
+    assert flag_plan.shown_green(out) and out.foundation[door_plans.KEY]["tried"] == 3
+    assert min(seen[0].distance(p) for p in seen[1:]) > door_plans.APART_FT
+
+    seen.clear()
+    out = _tried(held, lambda asked: screen(asked, passes=0))
+    assert 1 < len(seen) <= door_plans.TRIES
+    assert out.signed is held.signed and out.drawing is held.drawing
+
+
+def test_yards_with_no_such_place_cost_no_screen() -> None:
+    _, held = _held(yards=(-1.0, 95.0, 82.0, 130.0))
+    out = _tried(held, lambda asked: pytest.fail("nowhere to look"))
+    assert out.signed is held.signed and out.foundation[door_plans.KEY] == {"tried": 0}
+
+
+def test_a_lot_the_doors_do_not_hold_is_not_asked() -> None:
+    placed, _ = _held()
+    assert _tried(placed, lambda asked: pytest.fail("asked")) is placed
+
+
+def test_the_building_is_turned_square_and_along_each_long_street() -> None:
+    ring = [(0, 0), (80, 0), (80, 25), (0, 25), (0, 0)]
+    turns = door_plans._turns(ring, [(0, 0, 100, 0), (0, 0, 60, 60), (100, 100, 40, 40), (0, 0, 5, 9)])
+    assert turns == pytest.approx([0.0, 90.0, 45.0])
+
+
+def test_the_batch_screens_the_other_places(green, monkeypatch) -> None:  # noqa: F811
+    """The row is the plan found there, the late checks run on it too."""
+    held = dataclasses.replace(green, signed=_yellow(green.signed), screening=_yellow(green.screening))
+    asked = []
+
+    def screen_lot(lot, designs, **kw):
+        asked.append(designs[0].stairs)
+        return [green if designs[0].stairs is not None else held]
+
+    monkeypatch.setattr(quadfit, "screen_lot", screen_lot)
+    monkeypatch.setattr(quadfit, "lot_from_row", lambda *a: green.lot)
+    monkeypatch.setattr(quadfit, "with_steep", lambda lot, terrain: lot)
+    monkeypatch.setattr(quadfit, "townhouse_doors", lambda s: 4)
+    monkeypatch.setattr(quadfit, "_WORKER", {
+        "rules": type("R", (), {"layers": {}})(), "corridors": {}, "designs": [green.design],
+        "policy": None, "relief": None, "step_deg": 1.0})
+    monkeypatch.setattr(door_plans, "spots", lambda *a: [(4.0, shapely.Polygon(green.drawing["building"]))])
+    row = quadfit._work_chunk([{}])[0]
+    assert row["colour"] == "green" and json.loads(row["foundation_cap"])[door_plans.KEY] == {"tried": 1, "moved_ft": 4.0}
+    assert asked[0] is None and asked[-1].spot_any_angle
+
+
+def _yellow(view):
+    flag = flag_plan.Flag(FLAG, flag_plan.LOT, quadfit.HOME_DOOR_REASON, source="one door")
+    return dataclasses.replace(view, triage=Triage.yellow, flags=(*view.flags, flag), reasons=(*view.reasons, quadfit.HOME_DOOR_REASON))
