@@ -1,8 +1,8 @@
 # 549. A per-lot answer to "do we need parking here?"
 
-**Tags:** [Claude] [Steph: go or no on a Portland pilot, asked 12-26] [scan: NO for the pilot]
+**Tags:** [Claude] [scan: NO for the trial]
 
-**Status:** NEW 12-26: judged feasible, nothing started; goes with 548.
+**Status:** STARTED 12-26 (Steph: yes, as a parallel investigation): Portland trial, working folder ../vicinitideals-worktrees/parking-need-549/; no scan, no product code yet.
 
 Steph 12-26 asked whether this can be known systematically (walkability score, street parking supply, a metric of our own, others' work).
 
