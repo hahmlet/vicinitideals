@@ -169,6 +169,22 @@ def test_a_street_whose_other_way_out_may_be_gravel_is_a_dead_end(listed, starts
     assert any(p.stand and p.geom.length == pytest.approx(150.0) for p in pieces if p.geom.within(lane.buffer(1)))
 
 
+def test_a_label_at_one_station_leaves_the_truck_nowhere_to_stand() -> None:
+    """SE Henry St at SE 47th Ave (1S2E18CD  -10700): the next street's listed
+    record reached over the corner to the first station of Henry St, which the
+    record alone calls impassable, and the truck stood on those 5 ft."""
+    at = np.arange(0.0, 60.0, 10.0)
+    said = lambda *x: list(fire_roads._to_the_ends(np.array(x, dtype=object), at))  # noqa: E731
+    k, u = ss.KNOWN, ss.UNSURE
+    assert said(k, u, u, u, u, u) == [u] * 6
+    assert said(u, u, u, u, u, k) == [u] * 6
+    assert said(k, k, u, k, k, k) == [k] * 6
+    assert said(k, k, k, u, u, u) == [k, k, k, u, u, u]
+    # Nothing beside it says anything: one station is no stretch.
+    at = np.arange(0.0, 90.0, 10.0)
+    assert said("", "", "", "", u, "", "", "", "") == ["", "", "", "", u, "", "", "", ""]
+
+
 def test_the_screen_holds_a_lot_reached_only_from_doubtful_gravel_yellow() -> None:
     codes = lambda r: {f.code for f in r.flags}  # noqa: E731
     result = run(facts(fire_route_ft=260.0, fire_route_tried=True, fire_route_gravel_ft=120.0))

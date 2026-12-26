@@ -328,7 +328,10 @@ def row_spans(
 def _to_the_ends(said: np.ndarray, at: np.ndarray) -> np.ndarray:
     """``said`` at the stations ``at``, with what is said nearest each end of
     the line said to the end too, where no more than :data:`GRAVEL_MOUTH_FT`
-    is left bare."""
+    is left bare. A single station said otherwise than those beside it is where
+    the next street's record reaches over the corner, and is said as they are:
+    :func:`_runs` would drop it, and leave the truck a few feet to stand on
+    (SE Henry St at SE 47th Ave, Portland, 1S2E18CD  -10700)."""
     got = np.flatnonzero(said != "")
     if len(got):
         first, last = got[0], got[-1]
@@ -336,6 +339,10 @@ def _to_the_ends(said: np.ndarray, at: np.ndarray) -> np.ndarray:
             said[:first] = said[first]
         if at[-1] - at[last] <= GRAVEL_MOUTH_FT:
             said[last + 1:] = said[last]
+    for i in np.flatnonzero(said != ""):
+        beside = {said[k] for k in (i - 1, i + 1) if 0 <= k < len(said)} - {""}
+        if beside and said[i] not in beside:
+            said[i] = street_surface.UNSURE if street_surface.UNSURE in beside else beside.pop()
     return said
 
 
