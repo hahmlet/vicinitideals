@@ -11,7 +11,10 @@ may run out to the other street, and two streets that meet at a sharp corner
 are neither a corner nor a through lot to those checks. The drive's spot was
 read for its spacing alone, and a busier street can be spaced clear
 (Washington County 1S113BA04100: charged off the quiet front, drawn onto the
-Neighborhood Route). The same holds of a lot the code sends to its alley.
+Neighborhood Route). The same holds of a lot the code sends to its alley,
+whether or not the alley could feed its court (:func:`to_alley`, FOLLOWUPS
+537): "If the lot abuts an alley, all parking and vehicle access to the site
+must be from the alley" (or/multnomah/portland/33.266/33.266.120.txt#L33-L34).
 
 :func:`lets` is that question, of one place a drive meets the lot line. It
 refuses only what the lot's own readings show: a street of a class read
@@ -58,16 +61,28 @@ MEETS_FT = 1.0
 LOWEST = 0
 
 
+def to_alley(s: Any, lot: Any) -> bool:
+    """Whether the code sends ``lot``'s drive to an alley it has a line on. An
+    alley too little of which was measured beside the lot to feed its court
+    (:func:`flats.score.paper.alley_fed`) leaves the plan its lane from the
+    street, and the rule none the less: 1S1E24AA  -06000, on a strip read as an
+    alley that nothing shows built."""
+    from flats.score.paper import alley_fed
+
+    if s.rules.get("parking_alley_access_required") is not True:
+        return False
+    return alley_fed(s.rules, lot.facts.alley) or any(e.alley for e in lot.edges.edges)
+
+
 def lets(s: Any, lot: Any) -> Callable[[Any], bool] | None:
     """The test of a drive's mouth (a shapely line on the lot line) on
     ``lot``: False where the code sends the drive to another street (module
     docstring). None where nothing is asked."""
     from flats.ingest.drive_elsewhere import _code_access
-    from flats.score.paper import alley_fed
 
     if lot.edges is None:
         return None
-    if alley_fed(s.rules, lot.facts.alley):
+    if to_alley(s, lot):
         return _off(lot.edges, lambda rank: True)
     if _code_access(s.rules) != "lowest_class":
         return None
@@ -80,14 +95,13 @@ def unranked(s: Any) -> Callable[[Any], bool] | None:
     second reading put on each street (module docstring): False on any street
     line not read of the lowest class there is. None on any other lot."""
     from flats.ingest.drive_elsewhere import _code_access
-    from flats.score.paper import alley_fed
 
     lot = s.lot
     if lot.edges is None or s.front_deg is not None:
         return None
     if not lot.facts.corner and not _two_apart(_streets(lot.edges)):
         return None
-    if _code_access(s.rules) != "lowest_class" or alley_fed(s.rules, lot.facts.alley):
+    if _code_access(s.rules) != "lowest_class" or to_alley(s, lot):
         return None
     if all(e.street_rank is not None for e in _streets(lot.edges)):
         return None
@@ -155,4 +169,4 @@ def hold(s: Any, off: Sequence[str]) -> Any:
     return dataclasses.replace(s, screening=ask(s.screening), signed=ask(s.signed), drive_held=True)
 
 
-__all__ = ["FLAG", "RULING", "WRONG", "hold", "lets", "unranked"]
+__all__ = ["FLAG", "RULING", "WRONG", "hold", "lets", "to_alley", "unranked"]

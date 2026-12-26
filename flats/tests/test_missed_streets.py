@@ -6,6 +6,7 @@ from __future__ import annotations
 
 import dataclasses
 import json
+from types import SimpleNamespace
 
 import pandas as pd
 import pytest
@@ -162,6 +163,22 @@ def test_any_kind_that_costs_a_lot_its_green_says_so(green, kind):  # noqa: F811
     # Not where the lot is not GREEN without it either.
     out = qf._strip_worse(dataclasses.replace(_as(green, "yellow"), lot=lot), _as(green, "yellow"))
     assert ms.MISSED_REASON not in out.signed.reasons
+
+
+@pytest.mark.parametrize("required", [True, False, None])
+def test_a_drive_onto_a_strip_nothing_shows_built_is_not_green(green, required):  # noqa: F811
+    """Portland 33.266.120.C.3 (FOLLOWUPS 537): a plan off the street is held by
+    flats.ingest.busier_street; one off the strip itself is a question too."""
+    values = {**green.rules.values, "parking_alley_access_required": SimpleNamespace(value=required)}
+    green = dataclasses.replace(green, envelope=None, rules=dataclasses.replace(green.rules, values=values))
+    for kind in ms.DOUBTS:
+        both = dataclasses.replace(green, lot=dataclasses.replace(green.lot, strip_reading=kind))
+        out = qf._strip_worse(both, green)
+        if kind == ms.ALLEY and required:
+            assert out.signed.colour is Colour.yellow and out.screening.colour is not Colour.green
+            assert {STREET_UNCONFIRMED, ms.MISSED_REASON} <= set(out.signed.reasons)
+        else:
+            assert out.signed.colour is Colour.green
 
 
 def test_every_kind_has_its_place_in_the_order():

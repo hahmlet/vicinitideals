@@ -119,6 +119,25 @@ def test_a_lot_sent_to_its_alley_is_not_green_off_a_street(corpus, policies) -> 
     assert ok(LineString(((10, 150), (22, 150))))  # the rear, the alley's line
 
 
+def test_an_alley_too_short_to_feed_the_parking_still_takes_the_drive(corpus, policies) -> None:  # noqa: F811
+    """1S1E24AA  -06000 (FOLLOWUPS 537): a strip read as an alley, none of it
+    measured beside the lot, so the plan kept its lane from the street."""
+
+    def plan(required, *, alley):
+        s = _streets(_plan(corpus, policies, lane_x=10, at=()), 0, 0, access="any", alley_required=required)
+        lines = tuple(dataclasses.replace(e, alley=alley and e.cls is EdgeClass.rear) for e in s.lot.edges.edges)
+        return dataclasses.replace(
+            s, lot=dataclasses.replace(s.lot, edges=dataclasses.replace(s.lot.edges, edges=lines))
+        )
+
+    s = plan(True, alley=True)
+    assert s.lot.facts.alley is None and bs.to_alley(s, s.lot)
+    assert _held(quadfit.drive_spot_checked(s, s.lot))
+    for other in (plan(True, alley=False), plan(None, alley=True), plan(False, alley=True)):
+        assert not bs.to_alley(other, other.lot)
+        assert quadfit.drive_spot_checked(other, other.lot) is other
+
+
 @pytest.mark.parametrize(
     ("front", "side", "corner", "named", "clear"),
     [

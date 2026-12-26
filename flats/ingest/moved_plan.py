@@ -24,6 +24,15 @@ pass where nothing moved (1N2E19AA  -11200; :func:`logged`). That answer passes
 or misses every check itself, the hose and the maximum among them, measured
 where it stands: with its search off a check is still read, and nothing is
 carried from the moved plan.
+
+A lot read more than one way can need the hose's search on one reading and not
+on another. Where the hose reaches a plan only with a question open, a narrow
+street driven, the search still stands it nearer, and what it finds may miss on
+every count: 1S2E20AB  -08000 was 484 ft by the code's reading and 103 with the
+street behind it driven, and was moved to 212 on both. With the search off, the
+other reading misses. So a lot RED still is screened once more with the search
+on and its RED never taken over the plan it moved (:data:`KEEP_REACHED`,
+FOLLOWUPS 538), and that answer too is kept only where its colour is the better.
 """
 
 from __future__ import annotations
@@ -37,6 +46,9 @@ from flats.ingest import held_plan
 FLATTER = "flatter-search"
 MAX_FRONT = "front-max-search"
 HOSE = "hose-search"
+#: Not a search: with it among a lot's searches off, a plan :data:`HOSE` moves
+#: to a RED is left where it was, if it is not RED there.
+KEEP_REACHED = "hose-search-to-a-miss"
 
 #: What of a drawing says where the plan stands.
 _PARTS = ("building", "lane", "court")
@@ -64,7 +76,12 @@ def searched(
     marked = stood(s, moved, search)
     if marked is moved or failed is None:
         return marked
-    return moved if any(b.check == failed for b in read(None).signed.binds) else marked
+    there = read(None)
+    if any(b.check == failed for b in there.signed.binds):
+        return moved
+    if KEEP_REACHED in lot.searches_off and not held_plan.rank(moved) and held_plan.rank(there):
+        return there
+    return marked
 
 
 def without(lot: Any, searches: frozenset[str]) -> Any:
@@ -89,7 +106,8 @@ def logged(lot: Any, plans: Iterable[Any]) -> None:
 def settled(lot: Any, designs: Sequence[Any], screen: Callable[[Any, Sequence[Any]], list[Any]]) -> list[Any]:
     """``screen(lot, designs)``, the lot's whole screen, with each answer that
     is not GREEN and was chosen among moved plans put beside the screen of the
-    lot with their movers off."""
+    lot with their movers off, and one RED still that the hose's search moved
+    beside the screen that keeps the plans the hose reached."""
     out: list[Any] = []
     log: set[tuple[str, str]] = set()
     second = lot.second and dataclasses.replace(lot.second, moved_log=log)
@@ -98,6 +116,9 @@ def settled(lot: Any, designs: Sequence[Any], screen: Callable[[Any, Sequence[An
         if movers and held_plan.rank(s) < held_plan.GREEN and not lot.searches.spent:
             (first,) = screen(without(lot, movers), [s.design])
             s = held_plan.better_of(s, first)
+            if HOSE in movers and not held_plan.rank(s):
+                (first,) = screen(without(lot, frozenset({KEEP_REACHED})), [s.design])
+                s = held_plan.better_of(s, first)
         out.append(s)
     return out
 
