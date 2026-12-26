@@ -8,6 +8,7 @@ from __future__ import annotations
 import uuid as _uuid_mod
 from datetime import UTC, date, datetime
 from decimal import Decimal, InvalidOperation
+from types import SimpleNamespace
 from uuid import UUID
 
 from fastapi import APIRouter, Depends, Form, HTTPException, Query, Request, Response
@@ -82,10 +83,97 @@ def _levered_profit(noi: float | None, dscr: float | None) -> float | None:
     return None
 
 
-def _build_deal_row(deal: Deal) -> dict:
+def _figures_of_one(outputs: object | None) -> dict:
+    """The list's figures from one OperationalOutputs row (or none)."""
+    noi = getattr(outputs, "noi_stabilized", None)
+    dscr = getattr(outputs, "dscr", None)
+    equity = getattr(outputs, "equity_required", None)
+    irr, no_equity = levered_irr(outputs)
+    return {
+        "noi": float(noi) if noi is not None else None,
+        "profit": _levered_profit(
+            float(noi) if noi is not None else None,
+            float(dscr) if dscr is not None else None,
+        ),
+        "irr": irr,
+        "no_equity": no_equity,
+        "equity_required": float(equity) if equity is not None else None,
+    }
+
+
+async def _deal_figures_by_scenario(
+    session: AsyncSession, scenario_ids: list[UUID]
+) -> dict[UUID, dict]:
+    """The whole deal's NOI, profit, levered IRR and equity, per scenario.
+
+    A scenario stores one OperationalOutputs row per property (migration
+    0051), and ``Scenario.operational_outputs`` is a single-row relationship,
+    so on a deal with several properties it handed the list one property's
+    figures (FOLLOWUPS 400). Here a one-property scenario keeps its own row's
+    figures; a deal with several gets the same deal-level figures as its
+    Underwriting tab (``app/engines/underwriting_rollup.py``):
+
+    - levered IRR: ``rollup_irr``, the "Combined Levered IRR" there;
+    - equity: Σ ``equity_required``, its "Equity Required";
+    - NOI: Σ stabilized NOI; profit: Σ each property's NOI − its debt
+      service, undefined if any property's is.
+
+    One query for the rows; ``rollup_irr`` runs only for multi-property
+    deals that have been computed.
+    """
+    from app.engines.underwriting_rollup import rollup_irr
+    from app.models.cashflow import OperationalOutputs
+
+    out: dict[UUID, dict] = {}
+    if not scenario_ids:
+        return out
+    by_scn: dict[UUID, list] = {}
+    for row in (
+        await session.execute(
+            select(OperationalOutputs).where(OperationalOutputs.scenario_id.in_(scenario_ids))
+        )
+    ).scalars():
+        by_scn.setdefault(row.scenario_id, []).append(row)
+
+    for scn_id in scenario_ids:
+        rows = by_scn.get(scn_id, [])
+        if len(rows) <= 1:
+            out[scn_id] = _figures_of_one(rows[0] if rows else None)
+            continue
+        parts = [_figures_of_one(r) for r in rows]
+        nois = [p["noi"] for p in parts if p["noi"] is not None]
+        profits = [p["profit"] for p in parts if p["noi"] is not None]
+        equities = [Decimal(str(r.equity_required)) for r in rows if r.equity_required is not None]
+        combined_irr = None
+        if any(r.project_irr_levered is not None for r in rows):
+            combined_irr = await rollup_irr(scn_id, session)
+        unlevered = next(
+            (r.project_irr_unlevered for r in rows if r.project_irr_unlevered), None
+        )
+        irr, no_equity = levered_irr(
+            None if combined_irr is None else SimpleNamespace(
+                project_irr_levered=combined_irr,
+                project_irr_unlevered=unlevered,
+                equity_required=sum(equities, Decimal("0")),
+            )
+        )
+        out[scn_id] = {
+            "noi": sum(nois) if nois else None,
+            "profit": (
+                sum(profits) if profits and all(p is not None for p in profits) else None
+            ),
+            "irr": irr,
+            "no_equity": no_equity,
+            "equity_required": float(sum(equities, Decimal("0"))) if equities else None,
+        }
+    return out
+
+
+def _build_deal_row(deal: Deal, figures: dict | None = None) -> dict:
+    """One row of the deals list; ``figures`` from ``_deal_figures_by_scenario``."""
     scenario = _primary_scenario(deal)
     opp = _first_opportunity(deal)
-    outputs = scenario.operational_outputs if scenario else None
+    figures = figures or _figures_of_one(None)
     status_key = str(opp.status.value if opp and hasattr(opp.status, "value") else (opp.status if opp else "active"))
     status_display, status_badge = _STATUS_DISPLAY.get(status_key, ("Unknown", "badge-gray"))
     type_key = str(scenario.project_type.value if scenario and hasattr(scenario.project_type, "value") else (scenario.project_type if scenario else ""))
@@ -100,13 +188,11 @@ def _build_deal_row(deal: Deal) -> dict:
         "primary_model_id": str(scenario.id) if scenario else None,
         "address": _deal_address(deal),
         "building_description": _deal_building_description(deal),
-        "noi": float(outputs.noi_stabilized) if outputs and outputs.noi_stabilized is not None else None,
-        "profit": _levered_profit(
-            float(outputs.noi_stabilized) if outputs and outputs.noi_stabilized is not None else None,
-            float(outputs.dscr) if outputs and outputs.dscr is not None else None,
-        ),
-        "irr": levered_irr(outputs)[0],
-        "no_equity": levered_irr(outputs)[1],
+        "noi": figures["noi"],
+        "profit": figures["profit"],
+        "irr": figures["irr"],
+        "no_equity": figures["no_equity"],
+        "equity_required": figures["equity_required"],
         "equity_multiple": None,  # TODO: load from SensitivityResult (needs join)
         "last_updated_fmt": _fmt_day(deal.created_at) if deal.created_at else None,
     }
@@ -236,7 +322,6 @@ async def _build_deal_rows(session: DBSession, loaded_deals: list[Deal]) -> list
     Gap data is loaded in one batched pass keyed by primary-scenario id so the
     deals list stays a fixed number of queries regardless of row count.
     """
-    rows = [_build_deal_row(d) for d in loaded_deals]
     scn_of_row: list[UUID | None] = []
     scn_ids: list[UUID] = []
     for d in loaded_deals:
@@ -245,6 +330,11 @@ async def _build_deal_rows(session: DBSession, loaded_deals: list[Deal]) -> list
         scn_of_row.append(sid)
         if sid is not None:
             scn_ids.append(sid)
+    figures = await _deal_figures_by_scenario(session, scn_ids)
+    rows = [
+        _build_deal_row(d, figures.get(sid) if sid is not None else None)
+        for d, sid in zip(loaded_deals, scn_of_row)
+    ]
     gap_map = await _gap_adj_by_scenario(session, scn_ids)
     for row, sid in zip(rows, scn_of_row):
         info = gap_map.get(sid) if sid is not None else None
@@ -279,7 +369,6 @@ async def _load_deals(
             selectinload(Deal.scenarios)
                 .selectinload(Scenario.projects)
                 .selectinload(Project.opportunity),
-            selectinload(Deal.scenarios).selectinload(Scenario.operational_outputs),
         )
         .order_by(Deal.created_at.desc())
     )
@@ -480,11 +569,8 @@ async def deals_page(
     avg_irr = sum(irr_values) / len(irr_values) if irr_values else None
     equity_values = [d["noi"] for d in deals if d.get("noi") is not None]  # use NOI as pipeline proxy
     # pipeline_value = total equity required across deals with outputs
-    equity_req_values: list[float] = []
-    for loaded_deal in loaded_deals:
-        scenario = _primary_scenario(loaded_deal)
-        if scenario and scenario.operational_outputs and scenario.operational_outputs.equity_required is not None:
-            equity_req_values.append(float(scenario.operational_outputs.equity_required))
+    # (each deal's whole equity, every property, not its first property's).
+    equity_req_values = [d["equity_required"] for d in deals if d["equity_required"] is not None]
     pipeline_value = sum(equity_req_values) if equity_req_values else None
 
     return templates.TemplateResponse(
