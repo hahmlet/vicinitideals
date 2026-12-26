@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Chrome, FreeCAD and Node for Factory-Sim's jobs, at the versions on Steph's PC (Chrome: today's
+# Chrome, FreeCAD, Node and the PC's letter widths for Factory-Sim's jobs, at the versions on Steph's PC (Chrome: today's
 # stable). Run ON the machine, as root. Safe to run again: what is there already is left alone.
 set -euo pipefail
 FREECAD=1.1.4 FREECAD_SHA=f6dc6ba676e5ac96a565ebc8d657232f94c6158e85b4352141bd1a46f6b43434
@@ -31,5 +31,20 @@ if ! command -v google-chrome >/dev/null; then
   apt-get -qq update; apt-get -qq install -y google-chrome-stable >/dev/null
 fi
 ln -sfn "$(command -v google-chrome)" /usr/local/bin/chrome  # one test looks for this name
+
+# The pages ask for the system's own letter, Segoe UI on the PC. Selawik is Microsoft's free one of the
+# same widths; without it labels are measured wider here, and the page picks its shorter wording.
+F=/usr/local/share/fonts/selawik
+if [ ! -s $F/selawk.ttf ]; then
+  fetch https://github.com/microsoft/Selawik/releases/download/1.01/Selawik_Release.zip s.zip \
+    3f62c51e05e3b5a1e6241cf92a371f0be2ea1183aa87b30718bbd40832a8d423
+  mkdir -p $F; /usr/bin/python3 -I -m zipfile -e s.zip fonts; install -m 644 fonts/*.ttf $F/
+fi
+{ echo '<?xml version="1.0"?><!DOCTYPE fontconfig SYSTEM "fonts.dtd"><fontconfig>'
+  for n in system-ui "Segoe UI" sans-serif sans; do
+    echo "<match target=\"pattern\"><test name=\"family\"><string>$n</string></test>"
+    echo '<edit name="family" mode="prepend" binding="strong"><string>Selawik</string></edit></match>'
+  done; echo '</fontconfig>'; } > /etc/fonts/conf.d/10-factory-selawik.conf
+fc-cache -f; fc-match system-ui; fc-match Arial
 
 node --version; google-chrome --version; runuser -u factory -- env HOME=/srv/factory/home freecadcmd --version
