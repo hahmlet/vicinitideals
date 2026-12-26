@@ -12871,7 +12871,10 @@
     TOWNHOUSE_DOOR_OFF_STREET (flag TOWNHOUSE-DOOR-OFF-STREET), asked last of a
     GREEN plan (flats/ingest/quadfit.py home_doors_checked). A home's door may
     stand anywhere in its own 20 ft of wall, so all but 1 ft of it is asked for,
-    and only the lot's own street lines are counted. FOLLOWUPS 519.
+    and only the lot's own street lines are counted. FOLLOWUPS 519. The line is
+    read whole: the short pieces it runs on into (a corner's rounding, a bend)
+    count before the next door, each within the 45 degrees; a street seen only
+    over ground that is not the lot's does not. FOLLOWUPS 544.
   source: coordinator call 2026-12-25 (lane gravel-540, FOLLOWUPS 519)
   encoded_in:
     - flats/ingest/quadfit.py

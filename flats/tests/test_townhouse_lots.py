@@ -1258,6 +1258,28 @@ def test_the_street_seen_only_over_the_parking_court_does_not_count() -> None:
     assert quadfit.townhouse_doors(_row_plan(whole, court=_box(25, 40, 80, 100))) == 1
 
 
+def test_the_rounding_of_a_corner_is_the_street_before_the_last_door() -> None:
+    """FOLLOWUPS 544 (1S118DB01400, 5240 SW 175th): the frontage runs straight
+    before three homes and is cut 27 degrees across the corner before the
+    fourth. The cut is short, and the lot's own street line in front of that
+    door."""
+    straight = (-50.0, 0.0, 71.0, 0.0)
+    assert quadfit.townhouse_doors(_row_plan([straight])) == 3
+    assert quadfit.townhouse_doors(_row_plan([straight, (71.0, 0.0, 85.0, 7.3)])) == 4
+    # A chord turned past the code's 45 degrees is the side street, not this one.
+    assert quadfit.townhouse_doors(_row_plan([straight, (71.0, 0.0, 85.0, 18.0)])) == 3
+
+
+def test_a_street_past_the_lots_corner_is_not_before_the_door() -> None:
+    """FOLLOWUPS 544: the street line goes on before the last two homes, but the
+    ground between is the neighbour's: it runs past the lot's corner."""
+    whole = [(-50.0, 0.0, 200.0, 0.0)]
+    s = _row_plan(whole)
+    assert quadfit.townhouse_doors(s) == 4
+    s.lot.lot_geom = s.lot.lot_geom.difference(shapely.box(40.0, -60.0, 200.0, 90.0))
+    assert quadfit.townhouse_doors(s) == 2
+
+
 def test_the_stored_codes_that_ask_each_townhouse_door(corpus) -> None:
     def each(layer, zone):
         return quadfit._each_entry(corpus.resolve(layer, zone, ("unit_lots",)))
