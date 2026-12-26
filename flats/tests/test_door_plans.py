@@ -114,9 +114,9 @@ def test_the_batch_screens_the_other_places(green, monkeypatch) -> None:  # noqa
     monkeypatch.setattr(quadfit, "_WORKER", {
         "rules": type("R", (), {"layers": {}})(), "corridors": {}, "designs": [green.design],
         "policy": None, "relief": None, "step_deg": 1.0})
-    monkeypatch.setattr(door_plans, "spots", lambda *a: [(4.0, shapely.Polygon(green.drawing["building"]))])
+    monkeypatch.setattr(door_plans, "spots", lambda *a: [(4.0, 90.0, shapely.Polygon(green.drawing["building"]))])
     row = quadfit._work_chunk([{}])[0]
-    assert row["colour"] == "green" and json.loads(row["foundation_cap"])[door_plans.KEY] == {"tried": 1, "moved_ft": 4.0}
+    assert row["colour"] == "green" and json.loads(row["foundation_cap"])[door_plans.KEY] == {"tried": 1, "moved_ft": 4.0, "turned_deg": 90.0}
     assert asked[0] is None and asked[-1].spot_any_angle
 
 

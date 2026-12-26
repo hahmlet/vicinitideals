@@ -386,3 +386,32 @@ def test_a_plan_moved_off_the_spot_it_was_asked_for_is_asked_for_there_too(green
     assert out.signed is green.signed and len(asked) == 5
     note = out.foundation[known_plan.KEY]
     assert (note["near_ft"], note["asked"]) == (0.0, there)
+
+
+def test_a_plan_a_reader_found_is_offered_before_a_past_release_s_no_better_one(tmp_path, monkeypatch) -> None:
+    """1N1E11CC  -01600: the kept plan is the one the hose does not reach."""
+    past = {"a": {"pod": {"colour": "yellow", "release": "r1"}}, "b": {"pod": {"colour": "green", "release": "r1"}}}
+    monkeypatch.setattr(known_plan, "read", lambda path: past)
+    line = {"design": "pod", "colour": "yellow", "way": "width_facing", "building": [[0, 0], [80, 0], [80, 25], [0, 25]],
+            "release": "read", "why": "found by hand"}
+    where = tmp_path / "found.jsonl"
+    where.write_text("".join(json.dumps({"tlid": t, **line}) + "\n" for t in "abc"), encoding="utf-8")
+    read = known_plan.found
+    monkeypatch.setattr(known_plan, "found", lambda: read(where))
+    rows = [{"TLID": t} for t in "abcd"]
+    assert known_plan.with_plans(rows, tmp_path / "any.parquet") == 3
+    assert [known_plan.of_row(r).get("pod", {}).get("release") for r in rows] == ["read", "r1", "read", None]
+    mine = known_plan.of_row(rows[2])["pod"]
+    assert mine["room"] == {} and mine["held"] is False and mine["asked"] is None and "why" not in mine
+    where.write_text(where.read_text(encoding="utf-8") * 2, encoding="utf-8")
+    with pytest.raises(ValueError, match="given twice"):
+        read(where)
+
+
+def test_the_committed_found_plans_are_ones_the_screen_can_look_for() -> None:
+    found = known_plan.found()
+    assert "1N1E11CC  -01600" in found
+    for designs in found.values():
+        for plan in designs.values():
+            assert plan["colour"] in known_plan.RANK and Orientation(plan["way"]) and len(plan["building"]) >= 4
+            StairRoom(**plan["room"])

@@ -1980,7 +1980,7 @@
 {"tlid":"1N2E27CC  -01601","kind":"street"}
 {"tlid":"1N2E27CC  -03000","kind":"unbuilt"}
 {"tlid":"1N2E27CC  -03500","kind":"jog"}
-{"tlid":"1N2E27DC  -12100","kind":"street"}
+{"tlid":"1N2E27DC  -12100","kind":"street","was":"2a42a728504b","columns":{"frontage_ft":90.0,"lot_width_ft":null,"lot_depth_ft":null,"edges_json":"[[7677593.04, 688082.3, 7677589.35, 687962.38, \"S\"], [7677589.35, 687962.38, 7677587.81, 687912.41, \"F\"], [7677587.81, 687912.41, 7677452.68, 687914.41, \"S\"], [7677452.68, 687914.41, 7677453.88, 687952.41, \"S\"], [7677453.88, 687952.41, 7677455.14, 687992.4, \"F\"], [7677455.14, 687992.4, 7677458.03, 688084.4, \"S\"], [7677458.03, 688084.4, 7677593.04, 688082.3, \"S\"]]","front_bearings_json":"[88.22]","neighbour_zones_json":"[{\"z\": [[\"portland\", \"R7\"]], \"split\": 0, \"none\": 0}, null, {\"z\": [[\"portland\", \"RM2\"]], \"split\": 0, \"none\": 0}, {\"z\": [[\"portland\", \"R7\"]], \"split\": 0, \"none\": 0}, null, {\"z\": [[\"portland\", \"R7\"]], \"split\": 0, \"none\": 0}, {\"z\": [[\"portland\", \"R7\"]], \"split\": 0, \"none\": 0}]","park_across_json":"[{\"k\": [], \"none\": 5}, null, {\"k\": [], \"none\": 5}, {\"k\": [], \"none\": 5}, null, {\"k\": [], \"none\": 5}, {\"k\": [], \"none\": 5}]","alley_cover_json":"[null, null, null, null, null, null, null]","street_across_json":"[null, {\"z\": [], \"split\": 0, \"none\": 5, \"near\": 0}, null, null, {\"z\": [], \"split\": 0, \"none\": 5, \"near\": 0}, null, null]","street_kind_json":"[null, \"street\", null, null, \"street\", null, null]"}}
 {"tlid":"1N2E28AB  -02400","kind":"street"}
 {"tlid":"1N2E28BC  -00600","kind":"jog"}
 {"tlid":"1N2E28BD  -12400","kind":"unbuilt"}

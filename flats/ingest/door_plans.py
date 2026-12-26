@@ -73,10 +73,10 @@ def _turns(ring: Sequence[Any], streets: Sequence[Sequence[float]]) -> list[floa
 
 def spots(
     s: Any, streets: Sequence[Sequence[float]], doors: Callable[[Any], int | None], homes: int,
-) -> list[tuple[float, Any]]:
+) -> list[tuple[float, float, Any]]:
     """Where ``s``'s building could stand in its yards with all ``homes`` of
-    its doors on a street by ``doors``, and how far off each is: nearest first,
-    thinned to :data:`TRIES`."""
+    its doors on a street by ``doors``, how far off each is and how far turned:
+    nearest first, thinned to :data:`TRIES`."""
     drawing = s.drawing or {}
     ground = getattr(s.envelope, "geom", None)
     if not drawing.get("building") or ground is None or ground.is_empty:
@@ -109,7 +109,7 @@ def spots(
         kept.append((off, turn, there))
         if len(kept) == TRIES:
             break
-    return [(off, there) for off, _, there in kept]
+    return kept
 
 
 def _noted(s: Any, facts: Mapping[str, Any]) -> Any:
@@ -127,11 +127,11 @@ def tried(
         return s
     room = known_plan._room_of(s.foundation or {})
     looked = 0
-    for off, there in spots(s, streets, doors, homes):
+    for off, turn, there in spots(s, streets, doors, homes):
         looked += 1
         other = screen(known_plan._asked(design, {"building": list(there.exterior.coords), "room": room}, NEAR_FT))
         if held_plan.rank(other) == held_plan.GREEN:
-            return _noted(other, {"tried": looked, "moved_ft": round(off, 1)})
+            return _noted(other, {"tried": looked, "moved_ft": round(off, 1), "turned_deg": round(turn, 1)})
     return _noted(s, {"tried": looked})
 
 

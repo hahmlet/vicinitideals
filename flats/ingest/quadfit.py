@@ -6577,6 +6577,11 @@ class Screened:
     #: the RED (:func:`spared`): a YELLOW found here never hides a GREEN the
     #: alley's other plan, the strip read again or the building turned has.
     spare: "Screened | None" = None
+    #: On a plan RED for want of room for its court, the same lot with its
+    #: stalls parallel, which stands and misses the fire hose alone
+    #: (:func:`parallel_court_kept`): the row's reason, where the lot ends RED
+    #: on the plan with no room (:func:`hose_said`).
+    hose_alone: "Screened | None" = None
     #: Whether :func:`strip_drive_placed` stood this plan elsewhere to keep
     #: the planted strip. :func:`foundation_checked` then also reads the plan
     #: as first drawn, whole, where the moved one is not GREEN on its doors
@@ -6651,6 +6656,29 @@ def spared(got: Sequence[Screened]) -> list[Screened]:
         s.spare if s.spare is not None and _red(s) and _colour_rank(s.spare) > _colour_rank(s) else s
         for s in got
     ]
+
+
+def hose_said(s: Screened) -> Screened:
+    """``s``, a lot's finished answer, or where it is RED on a plan with no
+    room the plan that stands there and only the fire hose stops
+    (:attr:`Screened.hose_alone`): the row then names the hose, which is what
+    keeps the lot RED, and not that the building does not fit (rel33 reading
+    L, cause 4: 1N2E20BD  -04700). RED either way."""
+    said, red = s.hose_alone, flag_plan.Colour.red
+    if said is None or s.signed.colour is not red or not any(b.check == "fit_ft" for b in s.signed.binds):
+        return s
+    return said if said.signed.colour is red and said.screening.colour is red else s
+
+
+def _head(s: Screened) -> str | None:
+    """The tightest blocker of ``s`` (:attr:`flats.score.screen.Screening.
+    head`), of those that colour it where it is RED: a minimum density or
+    floor area no single building owes is a note, and named the reason of lots
+    the fire hose alone keeps RED (1N1E03AD  -02600)."""
+    head, counted = s.screening.head, {b.check for b in s.signed.binds}
+    if not counted or head in counted:
+        return head
+    return next((c.check for c in s.screening.binding if c.check in counted), head)
 
 
 def _room(s: Screened, fitter: Fitter) -> Room | None:
@@ -13865,11 +13893,14 @@ def parallel_court_kept(plan: Screened, alt: Screened) -> Screened:
     """``plan``, or ``alt`` -- the same lot with its stalls parallel, flagged
     -- where ``alt`` stands a searched parallel court it draws
     (:func:`parallel_court_drawn`) and is the better colour on the map:
-    signed strictly better, unsigned no worse, as :func:`l_court_kept`."""
+    signed strictly better, unsigned no worse, as :func:`l_court_kept`. A RED
+    ``alt`` the fire hose alone stops is carried beside a RED ``plan``
+    (:attr:`Screened.hose_alone`)."""
     if not parallel_court_drawn(alt):
         return plan
     if _l_colour(alt.signed) >= _l_colour(plan.signed):
-        return plan
+        hose = _red(plan) and {b.check for b in alt.signed.binds} == {"fire_access_ft"}
+        return dataclasses.replace(plan, hose_alone=alt) if hose else plan
     if _l_colour(alt.screening) > _l_colour(plan.screening):
         return plan
     return alt
@@ -22096,7 +22127,7 @@ def row_for(s: Screened) -> dict[str, Any]:
         "if_signed": s.signed.triage.value,
         "reasons": ",".join(s.screening.reasons),
         "if_signed_reasons": ",".join(s.signed.reasons),
-        "head": s.screening.head,
+        "head": _head(s),
         "dominant": s.screening.dominant,
         "failing": ",".join(failing),
         "unchecked": ",".join(s.screening.unchecked),
@@ -22491,7 +22522,7 @@ def _work_chunk(rows: list[dict[str, Any]]) -> list[dict[str, Any]]:
             # And one RED beside a street only an old record calls gravel is read
             # once more as if it were paved (FOLLOWUPS 540).
             s = if_paved.settled(doors_met(s, design), lot, _WORKER.get("roads_if_paved"), paved)
-            answers.append((s, row_for(s)))
+            answers.append((s, row_for(hose_said(s))))
         # A GREEN lot's townhouses, said to work part way, screened to the end
         # for the record alone, once every row of the lot is written (FOLLOWUPS 369).
         out.extend(other_form_finished(s, written, again=functools.partial(alone, s)) for s, written in answers)

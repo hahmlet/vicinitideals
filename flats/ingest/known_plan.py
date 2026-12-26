@@ -45,6 +45,12 @@ that stands on it is YELLOW at best, whatever the screen makes of it
 (:func:`_capped`). 1S1E01BA  -00102 was RED on its steps with a plan 444 ft off
 that passes them, held for a street its lines had missed.
 
+A reader who finds a place the screen never looked at gives it here the same
+way (:data:`FOUND`, one lot a line): 1N1E11CC  -01600 was RED on its fire hose,
+205 ft to where it was drawn and 142 ft to another spot in its yards. It is
+offered before a past release's plan of no better colour, and is only a place
+to look like any other.
+
 ``build`` makes the file from the screens' own answers (``lots.parquet`` of
 each release), and is run once a release is out. The order the releases are
 named in, oldest first, is the order they and their readers count in:
@@ -88,6 +94,9 @@ from flats.score.screen import Screening, Triage
 
 #: The plans the bridge reads when it is given none (committed).
 CURRENT = Path(__file__).resolve().parents[2] / "data" / "flats" / "known_plans" / "known_plans.parquet"
+#: Plans a reader found where the screen had not looked, in the same words:
+#: ``why`` says who found it and what stopped the screen.
+FOUND = Path(__file__).resolve().parents[1] / "config" / "found_plans.jsonl"
 #: The row's and the row facts' key.
 KEY = "known_plan"
 #: How far each way of the spot the building may stand, tried in turn: on it,
@@ -420,12 +429,30 @@ def read(path: Path) -> dict[str, dict[str, dict[str, Any]]]:
     return out
 
 
+def found(path: Path = FOUND) -> dict[str, dict[str, dict[str, Any]]]:
+    """The plans readers found (:data:`FOUND`), as :func:`read` gives a
+    release's."""
+    out: dict[str, dict[str, dict[str, Any]]] = {}
+    for line in path.read_text(encoding="utf-8").splitlines():
+        if line.strip():
+            plan = {"front_deg": None, "room": {}, "held": False, "asked": None, **json.loads(line)}
+            tlid, design, _ = plan.pop("tlid"), plan.pop("design"), plan.pop("why")
+            if out.setdefault(tlid, {}).setdefault(design, plan) is not plan:
+                raise ValueError(f"{path}: {tlid} {design} is given twice")
+    return out
+
+
 def with_plans(rows: Sequence[dict[str, Any]], path: Path | None) -> int:
     """Each row's kept plans put on it under :data:`KEY`; how many have any.
     Put on after the rows' marks are written (:func:`flats.ingest.batch.
     write_row_marks`): a plan is where to look on a lot that reads worse, not
     something measured of the lot, and :func:`due` lists what it can move."""
     plans = read(path) if path is not None else {}
+    for tlid, designs in found().items() if path is not None else ():
+        mine = plans.setdefault(tlid, {})
+        for design, plan in designs.items():
+            if RANK[plan["colour"]] >= RANK.get(mine.get(design, {}).get("colour"), 0):
+                mine[design] = plan
     held = 0
     for row in rows:
         mine = plans.get(str(row["TLID"]))
@@ -464,7 +491,7 @@ def main(argv: Sequence[str] | None = None) -> int:
     return 0
 
 
-__all__ = ["CURRENT", "KEY", "NEAR_FT", "build", "due", "of_row", "read", "screened", "verdicts", "with_plans"]
+__all__ = ["CURRENT", "FOUND", "KEY", "NEAR_FT", "build", "due", "found", "of_row", "read", "screened", "verdicts", "with_plans"]
 
 if __name__ == "__main__":
     raise SystemExit(main())
