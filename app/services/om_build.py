@@ -187,6 +187,7 @@ def om_rows(om_result: dict | None) -> tuple[list[dict], list[dict] | None]:
         "market_rent": "",
         "mode": u.get("mode") or "unit",
         "stream_type": u.get("stream_type") or "residential_rent",
+        "made": u.get("made") or "",
     } for u in om_result.get("unit_types") or []]
     expenses = [{
         "orig_label": e.get("original_label") or "",

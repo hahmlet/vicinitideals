@@ -8,6 +8,7 @@ have the default settings apply the future steps and their timing".
 from __future__ import annotations
 
 import datetime as dt
+from decimal import Decimal
 from unittest.mock import AsyncMock, patch
 
 import pytest
@@ -192,10 +193,15 @@ async def test_the_rent_difference_line_reaches_the_deal_as_other_income(session
     assert 'name="om_income_1__on" value="1" checked' in resp.text
     assert f'name="om_income_1__amount" value="{amount}"' in resp.text
     assert "made from the OM: the statement&#39;s rent is $539,961 a year" in resp.text
+    # The page carries the line's mark to the build.
+    assert f'name="om_income_1__made" value="{RENT_GAP}"' in resp.text
 
     form = _form(build="1", template_id="", offer_date=OFFER, **{
         "om_income_1__on": "1", "om_income_1__label": label, "om_income_1__type": "other",
-        "om_income_1__amount": amount})
+        "om_income_1__amount": amount, "om_income_1__made": RENT_GAP,
+        # A printed other-income line beside it stays whole.
+        "om_income_2__on": "1", "om_income_2__label": "Parking", "om_income_2__type": "parking",
+        "om_income_2__amount": "$1,200"})
     with patch("app.api.routers.models.compute_model_cashflows", AsyncMock()):
         resp = await _call(session, user, "POST", f"/ui/deals/email/{row.id}/create-deals", {}, data=form)
     assert resp.status_code == 303, resp.text
@@ -206,7 +212,42 @@ async def test_the_rent_difference_line_reaches_the_deal_as_other_income(session
     line = streams[label]
     assert line.stream_type == "other" and float(line.amount_fixed_monthly) == monthly
     # The units keep the rent roll's rent.
-    assert float(streams["2BR/1BA Rent"].amount_per_unit_monthly) == 1450
+    rent = streams["2BR/1BA Rent"]
+    assert float(rent.amount_per_unit_monthly) == 1450
+    # Steph 12-26 "Yes, take vacancy off it": the line is rent, so it takes
+    # the rent's vacancy (the organization's 95% occupancy); other income
+    # stays at 100%.
+    assert line.stabilized_occupancy_pct == rent.stabilized_occupancy_pct == Decimal("95")
+    assert streams["Parking"].stabilized_occupancy_pct == Decimal("100")
+
+    # The deal's income and NOI take the 5% off the line, as off the rent.
+    from app.engines.cashflow import compute_cash_flows
+    from app.models.cashflow import CashFlow, CashFlowLineItem
+
+    await compute_cash_flows(deal_model_id=project.scenario_id, session=session)
+    items = (await session.execute(
+        select(CashFlowLineItem).where(CashFlowLineItem.income_stream_id == line.id)
+    )).scalars().all()
+    stab = [i for i in items if (i.adjustments or {}).get("phase") == "stabilized"]
+    assert stab, [(i.adjustments or {}).get("phase") for i in items]
+    item = stab[0]
+    gross = Decimal(str(item.adjustments["vacancy_loss"])) + Decimal(str(item.net_amount))
+    assert abs(gross - Decimal(str(monthly))) < Decimal("0.02")  # month 1 is the OM's figure
+    assert Decimal(str(item.adjustments["occupancy_pct"])) == Decimal("95")
+    assert abs(Decimal(str(item.net_amount)) - gross * Decimal("0.95")) < Decimal("0.02")
+    month = (await session.execute(select(CashFlow).where(
+        CashFlow.project_id == project.id, CashFlow.period == item.period))).scalar_one()
+    rows = (await session.execute(select(CashFlowLineItem).where(
+        CashFlowLineItem.project_id == project.id, CashFlowLineItem.period == item.period,
+        CashFlowLineItem.category == "income"))).scalars().all()
+    # The month's vacancy is each income line's own; the line's is in it.
+    assert Decimal(str(month.vacancy_loss)) == sum(
+        (Decimal(str((r.adjustments or {}).get("vacancy_loss") or 0)) for r in rows), Decimal(0))
+    assert Decimal(str(month.effective_gross_income)) == sum(
+        (Decimal(str(r.net_amount)) for r in rows), Decimal(0))
+    assert Decimal(str(month.noi)) == (Decimal(str(month.effective_gross_income))
+                                       - Decimal(str(month.operating_expenses))
+                                       - Decimal(str(month.capex_reserve)))
 
 
 @pytest.mark.asyncio

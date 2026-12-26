@@ -24,6 +24,7 @@ from sqlalchemy.orm.attributes import flag_modified
 from app.models.deal import IncomeStream, IncomeStreamType, OperatingExpenseLine
 from app.models.project import Project
 from app.services import replacement_reserve
+from app.services.om_rent import is_rent_gap
 
 #: The one line written for an OM set that prints only its total operating
 #: expenses (no lines): the total holds the property management fee too, so
@@ -72,6 +73,7 @@ async def write_proforma_lines(
                     "label": name,
                     "stream_type": r.get("stream_type") or "residential_rent",
                     "flat_monthly": flat_amt,
+                    "rent_gap": is_rent_gap(r.get("made"), name),
                 })
             continue
         try:
@@ -115,7 +117,9 @@ async def write_proforma_lines(
     if unit_mix_rows or flat_income_rows:
         await session.execute(delete(IncomeStream).where(IncomeStream.project_id == project_id))
         # Rent starts at the organization's Stabilized Occupancy (Steph
-        # 12-14); other income (flat rows) stays at 100%, as OMs do.
+        # 12-14); other income (flat rows) stays at 100%, as OMs do -- all
+        # but the OM's rent-difference line, which is rent and takes the
+        # rent's vacancy (Steph 12-26).
         from app.settings.resolver import stabilized_occupancy  # noqa: PLC0415
 
         occ = await stabilized_occupancy(user, session)
@@ -149,7 +153,7 @@ async def write_proforma_lines(
                 amount_fixed_monthly=flat["flat_monthly"],
                 unit_count=None,
                 amount_per_unit_monthly=None,
-                stabilized_occupancy_pct=Decimal("100"),
+                stabilized_occupancy_pct=occ if flat["rent_gap"] else Decimal("100"),
                 escalation_rate_pct_annual=Decimal("3"),
                 active_in_phases=["lease_up", "stabilized"],
             ))
