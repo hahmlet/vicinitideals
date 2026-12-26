@@ -27,7 +27,7 @@ How much each takes (rulings.yaml
   that is one.
 * :data:`UNSURE`: the record alone; the list alone, where the record says paved
   or has no such street; another record beside it that says paved; or a street
-  a reader found paved in part, or could not tell from pavement. Whether it is
+  a reader found paved in part or too narrowly, or could not tell from pavement. Whether it is
   paved is a question: a lot the hose reaches only from it is YELLOW
   (FIRE-GRAVEL-STREET), never GREEN and never RED for this alone.
 

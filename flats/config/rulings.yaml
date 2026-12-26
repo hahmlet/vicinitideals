@@ -12921,12 +12921,14 @@
     may be copied from the record. (2) The surface is not settled where the
     record stands alone, where the upkeep list stands alone (the record says
     paved, or has no such street), where another record beside the street says
-    paved, or where a reader found the street paved in part, or paved-looking,
-    whatever the list says. A lot the hose reaches only from such a
-    street is YELLOW with the question named, never GREEN, and never RED on the
-    old record alone. A street of the record a reader saw paved from end to end
-    is a paved street, and the ordinary checks decide. (3) An impassable street under the drive or before the
-    front doors is an unbuilt street: YELLOW
+    paved, or where a reader found the street paved in part, paved-looking, or
+    paved too narrowly for a truck, whatever the list says. A lot the hose
+    reaches only from such a street, or from past the length into a street with
+    no other way out, is YELLOW with the question named, never GREEN, and never
+    RED on the old record alone. A street of the record a reader saw paved from
+    end to end is a paved street, and the ordinary checks decide. (3) An
+    impassable street under the drive or before the front doors is an unbuilt
+    street: YELLOW
     (2026-12-25-street-not-on-the-paving-record-coordinator-call), unless a
     reader saw it built. (4) A drive onto gravel stays GREEN with a note until
     Steph says whether gravel will do there.
@@ -12934,8 +12936,10 @@
     flats/geom/street_surface.py reads
     flats/config/areas/or/multnomah/portland/street-surface.geojson,
     gravel-street-upkeep.geojson beside it and the readings in
-    flats/config/street_surface_read.csv against the street map; flats/fit/fire_roads.py takes the settled streets off the truck
-    network (GRAVEL) and holds the rest (GRAVEL_UNSURE, FIRE-GRAVEL-STREET);
+    flats/config/street_surface_read.csv against the street map;
+    flats/fit/fire_roads.py takes the settled streets off the truck network
+    (GRAVEL) and holds the rest (GRAVEL_UNSURE, DEAD_END_GRAVEL,
+    FIRE-GRAVEL-STREET);
     flats/ingest/street_paved.py asks the drive and the doors
     (ACCESS-STREET-NOT-ON-RECORD, ACCESS-GRAVEL-STREET). Before it 1,113 widths
     the same record keeps for gravel and impassable streets were read as
