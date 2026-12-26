@@ -10,7 +10,6 @@ import pytest
 
 from flats.ingest import quadfit
 from flats.score import flags as flag_plan
-from flats.score.screen import Triage
 from flats.tests.test_known_plan import _red, green  # noqa: F401
 
 pytestmark = pytest.mark.unit
@@ -49,13 +48,11 @@ def test_a_miss_both_plans_share_does_not_hide_the_hose(green, monkeypatch) -> N
     assert quadfit.hose_said(quadfit.parallel_court_kept(no_room, hose)) is hose
 
 
-def test_the_hose_is_said_where_the_plain_view_is_yellow_on_both(green) -> None:  # noqa: F811
-    """1N2E20BD  -04700: RED as signed, YELLOW on the plain view, as most RED lots are. One better there is not said."""
+def test_the_hose_is_said_where_the_plain_view_of_both_is_better_than_red(green) -> None:  # noqa: F811
+    """1N2E20BD  -04700: RED as signed and not on the plain view, as most RED lots are. One better there is not said."""
     no_room, hose = _missing(green, "fit_ft"), _missing(green, "fire_access_ft")
-    yellow = dataclasses.replace(green.screening, triage=Triage.yellow)
-    assert yellow.colour is flag_plan.Colour.yellow
-    said = dataclasses.replace(hose, screening=yellow)
-    plan = dataclasses.replace(no_room, screening=yellow, hose_alone=said)
+    said = dataclasses.replace(hose, screening=green.screening)
+    plan = dataclasses.replace(no_room, screening=green.screening, hose_alone=said)
     assert quadfit.hose_said(plan) is said
     plan = dataclasses.replace(no_room, hose_alone=said)
     assert quadfit.hose_said(plan) is plan
