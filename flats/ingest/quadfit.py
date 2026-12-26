@@ -12502,6 +12502,12 @@ def _finished(
         lot, got, by=dataclasses.replace(by, routed=drive_angles.needs_square(drive_bends.needs_bend(drive_needs_route))),
         run=again, fronts=lambda s: _fronts_on_offer(lot, s), fronting=_front_taken, search=drive_angles.SEARCH,
     )
+    # And one still held for its drive's angle or its bend: the same for a spot
+    # whose drive leaves the street square and turns once on the lot (FOLLOWUPS 526).
+    got = drive_elsewhere.replaced(
+        lot, got, by=dataclasses.replace(by, routed=drive_angles.needs_turn(drive_bends.needs_bend(drive_needs_route))),
+        run=again, fronts=lambda s: _fronts_on_offer(lot, s), fronting=_front_taken, search=drive_angles.TURNED,
+    )
     climbs, too_steep = climb.holds(terrain, roads), climb.red(terrain, roads)
     # And a GREEN with a drawn piece on ground too steep to build or park on, or
     # too steep a climb from its street: the same for a spot clear of it (FOLLOWUPS 518); one left there is held below.

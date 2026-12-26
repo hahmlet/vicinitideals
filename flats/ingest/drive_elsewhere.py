@@ -615,6 +615,23 @@ def mirrored(s: Any, fitter: Any) -> Any | None:
     return fitter.turned()
 
 
+def turned_about(s: Any, other: Any) -> Any | None:
+    """``s`` at its own angle half a turn round, as ``other``
+    (:func:`mirrored`) lists it; None where ``other`` does not. The angles a
+    search tries start at the plan's own (:func:`flats.ingest.flatter.
+    _angles`), which a listing half a turn round does not hold: with it come
+    only the few nearest square to a street, and on a lot whose side lines run
+    askew to its street none of those need have the room (FOLLOWUPS 526,
+    1N2E26DA  -06600: no mirrored place was listed at all)."""
+    own = s.fit.angle_deg
+    if own is None:
+        return None
+    for turn in (180.0, -180.0):
+        if any(math.isclose(g.angle_deg, own + turn, abs_tol=1e-6) for g in other.grids):
+            return dataclasses.replace(s, fit=dataclasses.replace(s.fit, angle_deg=own + turn))
+    return None
+
+
 def clear_of_side(s: Any, lot: Any, drawn: dict[str, Any]) -> bool:
     """Whether the lane and court ``drawn`` stand on the lot, and off its
     side lines by the strip the code keeps there
@@ -675,10 +692,10 @@ def spot_checked(
     if stands(s, lot, by) or not worth_trying(s, lot, by):
         return s
 
-    def stood(keep: Callable[[Any, dict[str, Any]], bool], on: Any = fitter) -> Any | None:
+    def stood(keep: Callable[[Any, dict[str, Any]], bool], on: Any = fitter, plan: Any = s) -> Any | None:
         # (:func:`keeping`, inside the search, asks the drive first.)
         return stood_elsewhere(
-            s, lot, on, terrain, keep, rules=rules, policy=policy, relief=relief,
+            plan, lot, on, terrain, keep, rules=rules, policy=policy, relief=relief,
             step_deg=step_deg, roads=roads, court_anywhere=True, side_fed=True,
         )
 
@@ -701,6 +718,9 @@ def spot_checked(
         other = mirrored(s, fitter)
         if other is not None:
             moved = stood(lambda at, drawn: clear_of_side(s, lot, drawn), other)
+            if moved is None and (about := turned_about(s, other)) is not None:
+                moved = stood(lambda at, drawn: clear_of_side(s, lot, drawn), other, about)
+                moved = moved and dataclasses.replace(moved, fit=s.fit)
     if moved is None and by.near is not None and by.sight is not None and by.sight(s, lot):
         # A building in the clear-vision area is often only a foot or two into
         # it. The listings above take no spot that raises a note the first did
@@ -713,5 +733,5 @@ def spot_checked(
 
 __all__ = [
     "DRIVE_HELD", "DriveTry", "KEY", "RULING", "Search", "access", "asked", "clear_of_side", "court_on_front", "fronted", "keeping", "may_clear",
-    "mirrored", "passes", "replaced", "spot_checked", "stands", "street_lets", "worth_trying",
+    "mirrored", "passes", "replaced", "spot_checked", "stands", "street_lets", "turned_about", "worth_trying",
 ]

@@ -131,6 +131,24 @@ def test_the_court_ends_ledger_is_what_the_search_says() -> None:
     assert all(len(stalls) == 4 and all(at and set(at) <= set(db.IN_X) for at in stalls) for stalls in held.values())
 
 
+def test_the_court_of_a_nine_foot_lane_is_held_too() -> None:
+    """The narrowest drive Portland lets a plan have (33.266.120.D.2), with
+    the deeper aisle its court needs: every bend off it went unmeasured
+    (FOLLOWUPS 526). A gentle bend is taken, a square one is not. The ledger's
+    row is ``prove``'s answer of 2026-12-26, one to seven minutes a stall."""
+    court = Court(stalls=4, stall_w_ft=9.0, stall_d_ft=18.0, aisle_ft=32.0, gap_ft=5.0, lane_ft=9.0, extra_ft=0.0)
+    assert db.proven(court) == ((4.5,),) * 4
+    plan = {**PLAN, "lane": _ring(shapely.box(100, 60, 109, 85)), "court": _ring(shapely.box(20, 85, 109, 140))}
+
+    def drive(*path) -> Polygon:
+        return LineString(path).buffer(4.5, cap_style="flat", join_style="mitre").intersection(LOT)
+
+    slight = drive((104.5, 60), (104.5, 30), (99.5, 0), (98.7, -5))
+    square = drive((104.5, 60), (104.5, 40), (60, 40), (60, -5))
+    assert db.car_fits(plan, slight, LOT, [SOUTH], court) is True
+    assert db.car_fits(plan, square, LOT, [SOUTH], court) is False
+
+
 def test_a_court_further_back_is_the_same_court() -> None:
     """Hillsboro and Washington County plans stand it 6.25 ft off the building:
     the ledger's court with more straight lane before it."""

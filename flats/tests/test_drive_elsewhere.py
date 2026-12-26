@@ -12,6 +12,7 @@ from __future__ import annotations
 
 import contextlib
 import dataclasses
+from types import SimpleNamespace
 
 import pytest
 
@@ -449,6 +450,39 @@ def test_a_lane_in_the_side_yard_is_drawn_on_the_other_flank_too() -> None:
     one, other = lanes(fitter, 0.0), lanes(fitter.turned(), 180.0)
     assert one == {(0, 12)}
     assert other == {(85, 97)}
+
+
+@dataclasses.dataclass(frozen=True)
+class _Fit:
+    angle_deg: float | None
+
+
+@dataclasses.dataclass(frozen=True)
+class _Fitted:
+    fit: _Fit
+    lot: SimpleNamespace
+
+
+def test_the_mirrored_plan_is_asked_for_at_its_own_angle() -> None:
+    """Half a turn round, the plan's own angle is no angle the listing holds:
+    asked for as it was, no place at it was ever listed (FOLLOWUPS 526)."""
+    import shapely
+
+    from flats.fit.rectangle import Fitter
+    from flats.ingest import flatter
+
+    # Side lines 20 degrees off square to the street: the angles nearest
+    # square to it come first, and the plan's own is not among them.
+    fitter = Fitter(shapely.box(5, 10, 92, 140), tuple(float(a) for a in range(0, 90, 5)), res=5.0)
+    s = _Fitted(fit=_Fit(60.0), lot=SimpleNamespace(front_bearings=(0.0,)))
+    turned = fitter.turned()
+    held = {g.angle_deg for g in turned.grids}
+    assert 240.0 in held and not {60.0, 240.0} & (set(flatter._angles(s, turned)) & held)
+    about = de.turned_about(s, turned)
+    assert flatter._angles(about, turned)[0] == 240.0 and about.lot is s.lot
+    assert de.turned_about(about, fitter).fit.angle_deg == 60.0
+    assert de.turned_about(_Fitted(fit=_Fit(62.5), lot=s.lot), turned) is None
+    assert de.turned_about(_Fitted(fit=_Fit(None), lot=s.lot), turned) is None
 
 
 def test_the_mirror_is_asked_only_where_the_lane_overlaps_a_side_yard(corpus, policies) -> None:  # noqa: F811

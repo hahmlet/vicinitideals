@@ -256,6 +256,44 @@ def test_another_spot_is_taken_only_with_a_straight_square_drive(green, monkeypa
     assert asks(s, s.lot) and not asks(green, green.lot)
 
 
+def _mirrored(s):
+    """``s`` with its plan turned over left to right on the lot."""
+    over = {k: [[100.0 - x, y] for x, y in s.drawing[k]] for k in ("building", "lane", "court") if s.drawing.get(k)}
+    return dataclasses.replace(s, drawing={**s.drawing, **over})
+
+
+def test_a_spot_whose_drive_can_be_drawn_square_is_looked_for_after(green, monkeypatch) -> None:
+    """Follow-up 526, 1N2E35AB  -02600: side lines 19 degrees off square to the
+    street and the lane along the one the square drive would cross. The plan
+    turned over drives out over its own front yard, and was never tried."""
+    monkeypatch.setattr(drive_angles.drive_elsewhere, "worth_trying", lambda *a: True)
+    monkeypatch.setattr(drive_angles.drive_elsewhere, "passes", lambda *a: True)
+    monkeypatch.setattr(quadfit, "_drive_ground_kept", lambda *a: True)
+    monkeypatch.setattr(drive_bends, "_car_fits", lambda *a: True)
+    over = _skewed(green, -20.0)
+    s = _mirrored(over)  # its lane against the side the square drive would cross
+    straight = drive_angles.needs_square(lambda s, lot: False)
+    asks = drive_angles.needs_turn(lambda s, lot: drive_bends.bend(s) is not None)
+    assert drive_angles.drawn_square(s, s.lot, lambda at: True) is s
+    assert straight(s, s.lot) and straight(over, s.lot)
+    assert asks(s, s.lot) and not asks(over, s.lot)
+    # As the screen finishes it: drawn square, which only the later search takes.
+    done = drive_angles.drawn_square(over, s.lot, lambda at: True)
+    assert done is not over and not asks(done, s.lot)
+    assert drive_angles._turned(done, s, s.lot, None) and not drive_angles._passes(done, s, s.lot, None)
+    assert not drive_angles._turned(over, s, s.lot, None)
+    # Asked of an answer still held, and of no other.
+    assert drive_angles._may_turn(s, s.lot, None)
+    assert not drive_angles._may_turn(done, s.lot, None) and not drive_angles._may_turn(green, green.lot, None)
+    # A turn no car takes, or ground the zone keeps the drive off, is no way in.
+    monkeypatch.setattr(drive_bends, "_car_fits", lambda *a: False)
+    assert asks(over, s.lot) and asks(done, s.lot)
+    assert drive_angles._may_turn(done, s.lot, None) and not drive_angles._turned(done, s, s.lot, None)
+    monkeypatch.setattr(drive_bends, "_car_fits", lambda *a: True)
+    monkeypatch.setattr(quadfit, "_drive_ground_kept", lambda *a: False)
+    assert asks(over, s.lot)
+
+
 def _no_lane(s):
     """``s`` with no lane, its court in front of the building, 10 ft off the line."""
     ring = [list(c) for c in shapely.box(10, 10, 90, 55).exterior.coords]
