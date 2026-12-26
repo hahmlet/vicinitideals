@@ -325,6 +325,30 @@ def test_a_green_the_newest_lot_map_cut_is_held_on_the_way_out(world, tmp_path):
     assert "NOT checked against a newer county lot map" in (world["out"] / "summary.md").read_text(encoding="utf-8")
 
 
+def test_a_green_that_needs_ground_the_county_does_not_record_is_held(world, monkeypatch):
+    """FOLLOWUPS 542: drawn 100 by 50 ft, recorded 75 by 50, and the plan in the doubtful 25 ft."""
+    import shapely
+    from flats.ingest import recorded_area
+
+    path = world["normalized"] / "lots.parquet"
+    lots = pd.read_parquet(path)
+    lots["wkb"] = [shapely.to_wkb(shapely.box(0, 0, 100, 50))] * len(lots)
+    lots.to_parquet(path)
+    rows = pd.read_parquet(world["bridge"] / "lots.parquet")
+    rows["drawing"] = json.dumps({
+        "building": [[5, 5], [30, 5], [30, 45], [5, 45], [5, 5]], "envelope": [[[5, 5], [95, 5], [95, 45], [5, 45], [5, 5]]],
+    })
+    rows.to_parquet(world["bridge"] / "lots.parquet")
+    monkeypatch.setattr(recorded_area, "records", lambda: {MEASURED: 3750.0})
+    west = recorded_area.Reading("map_error", "the deed says 75 ft", (("W", 25.0),))
+    monkeypatch.setattr(recorded_area, "load", lambda: {MEASURED: west})
+    meta = assign(world["normalized"], world["bridge"], world["out"])
+    assert meta["assign"]["recorded_area_held_lots"] == [MEASURED]
+    assert "PLAN_NEEDS_UNPROVEN_GROUND" in (world["out"] / "summary.md").read_text(encoding="utf-8")
+    out = pd.read_parquet(world["out"] / "lots.parquet")
+    assert "green" not in set(out[out["TLID"] == MEASURED]["colour"])
+
+
 def test_a_cemetery_is_red_and_graves_on_part_of_a_lot_hold_it(world, tmp_path):
     """FOLLOWUPS 347: read against the lot table on every run, so a GREEN the
     screen gave a graveyard goes out RED, and one with graves on a part of it

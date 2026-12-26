@@ -1,0 +1,118 @@
+# Lots drawn over 10% larger than the area their county records, read by hand
+# (flats/ingest/recorded_area.py, FOLLOWUPS 542). It can only take a GREEN away.
+#
+#   "<TLID, spelled as the lot table spells it>":
+#     cause: which number is wrong --
+#       record_short   the county's figure is less than the sides its own map prints
+#       rounded        the county's figure is a round one
+#       combined       the lot is several plat lots and the figure counts some
+#       street         the lot took in a vacated street the figure leaves out
+#       part_left_out  the figure leaves out a part the lot has, or another account holds it
+#       map_error      a line is drawn on a neighbour's ground
+#       shared         the outline takes in ground the lot only shares
+#       not_settled    nothing read says whose the extra ground is
+#     lost: {<side>: <feet>}, each side that may end sooner and how far. None: the outline is sound.
+#     saw: what the reading rests on. The hold's own words end with it.
+#
+# A lot of recorded_area.csv not named here is asked whether building and
+# parking still fit whichever side is lost. Two GREENs were read and left to
+# that test on purpose, since a side does not say it: 1S2E06BA  -05600 (the part
+# not recorded is the north 45 ft of its east wing only; the plan stands 17 ft
+# south of it) and 1S101DD00600 (every neighbour matches its record, so about 12
+# ft of the curved street side is what is open).
+#
+# Read 2026-12-26 on run 158: county tax maps for Multnomah and Clackamas, plat
+# and vacation notes on them, and for Washington the neighbours' outlines
+# against their records.
+lots:
+  # The outline is sound.
+  "1N119BD05600": {cause: part_left_out, saw: "two tax accounts on one lot: the county's own lot layer says 3.53 acres, as drawn"}
+  "1N1E02CB  -01800": {cause: record_short, saw: "the county tax map prints the sides the outline has"}
+  "1N1E07DA  -07700": {cause: combined, saw: "plat lots 1 to 3, 105 ft deep, as drawn; the record counts part of them"}
+  "1N1E08CD  -14800": {cause: combined, saw: "plat lots 21 (less the south 5 ft), 22 and 23, as drawn; the record counts part of them"}
+  "1N1E22DD  -04000": {cause: combined, saw: "plat lots 8 to 10, as drawn; the record counts part of them"}
+  "1N1E26CB  -06900": {cause: combined, saw: "plat lots 25 to 27, as drawn"}
+  "1N2E19AA  -11200": {cause: record_short, saw: "the county tax map prints the sides the outline has"}
+  "1N2E20BC  -07301": {cause: record_short, saw: "partition plat 1999-97 parcel 1, 77.02 by 127 ft, as drawn"}
+  "1N2E21CB  -08400": {cause: record_short, saw: "the county tax map prints the sides the outline has"}
+  "1N2E22BD  -06600": {cause: record_short, saw: "plat lot F and lot E less its south 200 ft, printed 130 by 400 ft, as drawn"}
+  "1N2E22CC  -05900": {cause: record_short, saw: "plat lot F, printed 130 by 320.8 ft, as drawn; the record holds half of it"}
+  "1N2E25AD  -06300": {cause: record_short, saw: "the county tax map prints the sides the outline has"}
+  "1N2E26DC  -03700": {cause: record_short, saw: "the county tax map prints the sides the outline has"}
+  "1N2E27CA  -02100": {cause: street, saw: "the lots and the vacated 20 ft of street the legal description names, as drawn"}
+  "1N2E30BC  -03800": {cause: record_short, saw: "the county tax map prints the sides the outline has"}
+  "1N2E31DA  -13700": {cause: record_short, saw: "the county tax map prints the sides the outline has"}
+  "1N2E32AD  -10100": {cause: street, saw: "takes in vacated Irving St (ordinance 87054) printed on the tax map, as drawn"}
+  "1N2E34BD  -08200": {cause: record_short, saw: "the county tax map prints the sides the outline has"}
+  "1N2E34BD  -12300": {cause: record_short, saw: "the county tax map prints the sides the outline has"}
+  "1N2E35AB  -02300": {cause: record_short, saw: "the county tax map prints the sides the outline has"}
+  "1N2E35AB  -04500": {cause: record_short, saw: "the county tax map prints the sides the outline has"}
+  "1N2E35DA  -11300": {cause: record_short, saw: "the county tax map prints the sides the outline has"}
+  "1N3E32CB  -02400": {cause: record_short, saw: "the county tax map prints the sides the outline has"}
+  "1N3E33DC  -01900": {cause: street, saw: "takes in the vacated street (county order 4567, 1978) its legal description names, as drawn"}
+  "1N3E33DC  -02000": {cause: street, saw: "takes in the vacated street (county order 4567, 1978) its legal description names, as drawn"}
+  "1N3E33DC  -03300": {cause: street, saw: "takes in the vacated street (county order 4567, 1978) its legal description names, as drawn"}
+  "1S115CB02400": {cause: rounded, saw: "100 by 120 ft, as its neighbours are drawn and recorded; the record is a quarter acre rounded"}
+  "1S1E09CB  -05200": {cause: combined, saw: "the county tax map prints the sides the outline has"}
+  "1S1E09CB  -05900": {cause: record_short, saw: "the county tax map prints the sides the outline has"}
+  "1S1E12AC  -05200": {cause: record_short, saw: "the county tax map prints the sides the outline has"}
+  "1S1E13DD  -14300": {cause: street, saw: "takes in the vacated street (ordinance 68894) its legal description names, as drawn"}
+  "1S1E20DA  -07600": {cause: record_short, saw: "the county tax map prints the sides the outline has"}
+  "1S1E20DB  -01200": {cause: record_short, saw: "the county tax map prints the sides the outline has"}
+  "1S1E24AA  -05600": {cause: record_short, saw: "the county tax map prints the sides the outline has"}
+  "1S1E24DD  -01000": {cause: record_short, saw: "the county tax map prints the sides the outline has"}
+  "1S206D000900": {cause: part_left_out, saw: "two tax accounts on one lot: the county's own lot layer says 1.0 acre, as drawn"}
+  "1S2E01AB  -01100": {cause: record_short, saw: "the county tax map prints the sides the outline has"}
+  "1S2E02AA  -10800": {cause: record_short, saw: "the county tax map prints the sides the outline has"}
+  "1S2E02BB  -03600": {cause: record_short, saw: "the county tax map prints the sides the outline has"}
+  "1S2E03AC  -00400": {cause: record_short, saw: "the county tax map prints the sides the outline has"}
+  "1S2E03CD  -07100": {cause: record_short, saw: "the county tax map prints the sides the outline has"}
+  "1S2E07CC  -09400": {cause: combined, saw: "plat lots 7 to 9, 35 by 142.7 ft each, as drawn; the record counts part of them"}
+  "1S2E09BB  -07600": {cause: record_short, saw: "the county tax map prints the sides the outline has"}
+  "1S2E10DB  -07200": {cause: record_short, saw: "the county tax map prints the sides the outline has"}
+  "1S2E12AB  -08700": {cause: record_short, saw: "the county tax map prints the sides the outline has"}
+  "1S2E12CA  -13300": {cause: record_short, saw: "the county tax map prints the sides the outline has"}
+  "1S2E12CD  -02100": {cause: record_short, saw: "the county tax map prints the sides the outline has"}
+  "1S2E14DB  -02300": {cause: record_short, saw: "the county tax map prints the sides the outline has"}
+  "1S2E15AB  -00300": {cause: record_short, saw: "the county tax map prints the sides the outline has"}
+  "1S2E15AB  -00400": {cause: record_short, saw: "the county tax map prints the sides the outline has"}
+  "1S2E15BA  -02100": {cause: record_short, saw: "the county tax map prints the sides the outline has"}
+  "1S2E15BA  -03800": {cause: record_short, saw: "the county tax map prints the sides the outline has"}
+  "1S2E15BC  -08300": {cause: record_short, saw: "the county tax map prints the sides the outline has"}
+  "1S2E15BD  -08500": {cause: record_short, saw: "the county tax map prints the sides the outline has"}
+  "1S2E15DA  -06200": {cause: record_short, saw: "the county tax map prints the sides the outline has"}
+  "1S2E16AD  -02300": {cause: record_short, saw: "the county tax map prints the sides the outline has"}
+  "1S2E17AB  -01400": {cause: street, saw: "takes in vacated Firenze St (ordinance 140444), as its legal description says, as drawn"}
+  "1S2E19CB  -14100": {cause: combined, saw: "plat lots 15 to 18, 115 by 100 ft in all, as drawn; the record counts part of them"}
+  "1S2E20BA  -07400": {cause: record_short, saw: "west half of plat lot 10, printed 50 by 144.24 ft, as drawn"}
+  "1S2E20BB  -16300": {cause: record_short, saw: "the county tax map prints the sides the outline has"}
+  "1S2E20BD  -14500": {cause: record_short, saw: "the county tax map prints the sides the outline has"}
+  "1S2E20DA  -08900": {cause: record_short, saw: "the county tax map prints the sides the outline has"}
+  "1S2E22CB  -03600": {cause: record_short, saw: "the county tax map prints the sides the outline has"}
+  "1S3E06CB  -00700": {cause: record_short, saw: "printed 77 by 141.9 ft, as drawn"}
+  "1S3E06CB  -00800": {cause: record_short, saw: "printed 77 by 141.9 ft, as drawn; the twin lot 00700 records 9,840"}
+  "1S3E08AD  -00400": {cause: street, saw: "takes in the vacated street (ordinance 794) printed on the tax map, as drawn"}
+  "1S3E09AB  -04500": {cause: record_short, saw: "the county tax map prints the sides the outline has"}
+  "1S3E15DB  -05300": {cause: record_short, saw: "the county tax map prints the sides the outline has"}
+  "1S3E24AA  -02800": {cause: record_short, saw: "the county tax map prints the sides the outline has"}
+  "21E11DA02700": {cause: record_short, saw: "the county tax map prints the sides the outline has"}
+  "21E11DB03300": {cause: record_short, saw: "the county tax map prints the sides the outline has"}
+  "22E17BA00202": {cause: part_left_out, saw: "the record leaves out a strip about 26 by 199 ft to the road that the tax map prints as part of the lot"}
+  "32E07AC01700": {cause: record_short, saw: "partition plat 2016-103 parcel 1, printed 0.47 acre, as drawn"}
+  "32E07AD06900": {cause: street, saw: "printed 168 by 109.13 ft, street vacated in 2000, as drawn; the 0.19 acre recorded is its neighbour 6801's"}
+  "32E07DD02000": {cause: record_short, saw: "printed 200 by 210 ft, as drawn"}
+  # Ground in doubt: the plan must stand without it.
+  "1N1E13CB  -03800": {cause: not_settled, lost: {N: 19}, saw: "the record is 58 of the 77 ft drawn: the north 17 to 19 ft, part of plat lot 5, is not in it, and no other lot has it"}
+  "1N2E19CB  -12300": {cause: map_error, lost: {W: 25}, saw: "the legal description makes it 75 ft wide (W 25' of lot 31, E 50' of lot 32), the recorded area is 75 ft too, and the neighbour 12100 is drawn 25 ft narrower than it records: the line between them is drawn 25 ft too far west"}
+  "1N2E27AC  -03800": {cause: map_error, lost: {W: 6.5, E: 3}, saw: "the legal description makes it 91.2 ft wide (W 48.7' of lot 14, E 42.5' of lot 15) and the map draws 100.7; the neighbours 03700 and 04000 are both drawn short of their records"}
+  "1N331CB03800": {cause: map_error, lost: {W: 18.5}, saw: "the neighbour 3900 is drawn 1,650 sq ft short of its record: the line between them is drawn up to 18.5 ft too far west"}
+  "1S118AD00200": {cause: not_settled, lost: {E: 19.5, W: 19.5}, saw: "19.5 ft of its width is in no record, and which end it is off is not known"}
+  "1S1E12CA  -03700": {cause: not_settled, lost: {S: 22}, saw: "the deed runs 196 ft, a survey 207 and the map draws 218; the neighbour fixes the north line, so the loss is at the south"}
+  "1S1E19CD  -00300": {cause: not_settled, lost: {S: 25}, saw: "17 to 25 ft next to Garden Home Rd is in no record, on this lot and on its neighbour 00200: it may be the road's"}
+  "1S1E27CD  -01800": {cause: shared, lost: {W: 20, N: 20}, saw: "the outline takes in access tracts A and B, which the legal description gives it only a share of"}
+  "1S213AB01200": {cause: not_settled, lost: {N: 20}, saw: "its width is what its neighbours leave, so the ground not recorded is the 8 to 20 ft next to the road"}
+  "1S213DA03400": {cause: not_settled, lost: {S: 28}, saw: "the record is 193 by 150 ft, as its neighbour's: the south 28 ft is not in it"}
+  "1S2E03CA  -05800": {cause: not_settled, lost: {N: 9.3, S: 9.3}, saw: "the deed on the tax map runs 100 ft and the map draws 109; the neighbours match their records, so the 9 ft may be off either end"}
+  "1S2E04DC  -01400": {cause: not_settled, lost: {S: 18}, saw: "14 to 18 ft next to the road is in no record, on this lot and on its neighbour 01300: it may be the road's"}
+  "22E07DC01700": {cause: not_settled, lost: {SW: 20}, saw: "the deed line on the tax map (N 50 36' W, 159.10 ft) cuts off a sliver up to 20 ft wide that the map draws in the lot"}
+  "34E20AC00901": {cause: not_settled, lost: {S: 30}, saw: "the tax map prints 130 by 150 ft and the map draws 160 deep; 0.39 acre is 130 deep, less the road"}

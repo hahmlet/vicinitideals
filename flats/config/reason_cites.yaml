@@ -259,6 +259,7 @@ flags:
   LOT-OWNER-NOT-PRIVATE: {ruling: ["2026-12-23-owner-of-record-before-red", "2026-10-06-institutional-land-red", "2026-10-09-tracts-and-zero-value-red"], measure: "the kind of owner the region's public tax lot layer holds for the lot (flats/config/owner_records.yaml), and for a public body whether the county roll shows a building"}
   LOT-OWNER-INSTITUTION: {ruling: ["2026-12-24-institution-owner-of-record", "2026-10-06-institutional-land-red", "2026-10-06-church-school-is-school"], measure: "the kind of owner the region's public tax lot layer holds for the lot (flats/config/owner_records.yaml), and the assessed value and property class on the county roll; what the lot is used for is not measured"}
   READER-HOLD: {measure: "a person's reading of the lot's plan before release, named with its reason in flats/config/reader_holds.yaml"}
+  PLAN-ON-UNPROVEN-GROUND: {ruling: ["2026-12-26-outline-over-recorded-area-coordinator-call"], measure: "the lot's mapped outline against the area its county records (flats/config/recorded_area.csv), and the plan laid on what is left; a person's reading of the tax map, where there is one, is in flats/config/recorded_area.yaml"}
   LOT-NOT-MEASURED: {measure: "the lot passed every gate, but the measuring pipeline dropped it before a fit"}
   # The unscreened gates' flags (unscreened-colours, Steph 2026-12-05; added in the rel17 coverage pack).
   # ORS 197A.420, which their words name, is held under Johnson City (johnson-city/ors.197a.420.txt).
