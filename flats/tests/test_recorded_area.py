@@ -1,0 +1,136 @@
+"""A GREEN whose plan needs ground the county does not record is held; a stale
+county figure alone holds nothing (FOLLOWUPS 542)."""
+
+from __future__ import annotations
+
+import json
+from pathlib import Path
+
+import pandas as pd
+import pytest
+from shapely.geometry import Polygon, box
+
+from flats.ingest import reader_holds
+from flats.ingest import recorded_area as ra
+from flats.ingest.lot_map import HOLD_COLUMNS
+
+LOT = "1N1E01AA  -00100"
+
+
+def _ring(x0: float, y0: float, x1: float, y1: float) -> list[list[float]]:
+    return [[x0, y0], [x1, y0], [x1, y1], [x0, y1], [x0, y0]]
+
+
+def _row(lot: Polygon, building: list, court: list, **more: object) -> dict:
+    """A GREEN row: 5 ft setbacks, a 12 ft drive in over the south line."""
+    x0, y0, x1, y1 = lot.bounds
+    drawing = {
+        "building": building, "court": court, "drive": _ring(60, 0, 72, 30),
+        "envelope": [_ring(x0 + 5, y0 + 5, x1 - 5, y1 - 5)],
+    }
+    return {
+        **dict.fromkeys(HOLD_COLUMNS, ""), "TLID": LOT, "colour": "green", "triage": "green", "if_signed": "green",
+        "flags": "[]", "drawing": json.dumps(drawing), "margins": "{}", "lot_sqft": lot.area,
+        "lot_width_ft": x1 - x0, "lot_depth_ft": y1 - y0, **more,
+    }
+
+
+def _held(row: dict, lot: Polygon, recorded: float, reading: ra.Reading | None = None) -> dict[str, str]:
+    readings = {LOT: reading} if reading else {}
+    return ra.plan(pd.DataFrame([row]), {LOT: recorded}, readings, lambda ts: {LOT: lot})
+
+
+# 1N2E19CB  -12300: 75 by 140 ft by its deed, drawn 100 wide, the building against the west line.
+WIDE = box(0, 0, 100, 140)
+AT_WEST = _row(WIDE, _ring(5, 40, 30, 120), _ring(35, 40, 75, 120))
+WEST = ra.Reading("map_error", "the deed says 75 ft", (("W", 25.0),))
+
+
+def test_a_plan_on_ground_the_deed_does_not_give_is_held() -> None:
+    held = _held(AT_WEST, WIDE, 10500, WEST)
+    assert "25 ft sooner on its west side, the building" in held[LOT] and "the deed says 75 ft" in held[LOT]
+    frame, lots = ra.held(pd.DataFrame([AT_WEST]), held)
+    assert lots == [LOT] and frame.at[0, "colour"] == "yellow" and frame.at[0, "reasons"] == ra.UNPROVEN_GROUND
+    assert json.loads(frame.at[0, "flags"])[0]["code"] == ra.FLAG
+
+
+def test_the_same_plan_clear_of_the_doubt_stays_green() -> None:
+    clear = _row(WIDE, _ring(35, 40, 60, 120), _ring(60, 40, 90, 120))
+    assert _held(clear, WIDE, 10500, WEST) == {}
+
+
+def test_a_sound_outline_beats_an_old_county_figure() -> None:
+    assert _held(AT_WEST, WIDE, 5250, ra.Reading("record_short", "printed 100 by 140 ft")) == {}
+
+
+def test_parking_that_lies_on_the_lost_ground_is_held() -> None:
+    # 1N1E13CB  -03800: the parking stood on the line, so no room was asked of it and the lot passed.
+    row = _row(WIDE, _ring(60, 40, 85, 120), _ring(0, 40, 40, 120))
+    assert "the parking" in _held(row, WIDE, 12000, ra.Reading("not_settled", "x", (("W", 10.0),)))[LOT]
+
+
+def test_the_drive_may_cross_the_road_side_and_may_not_lie_along_it() -> None:
+    south = ra.Reading("not_settled", "x", (("S", 20.0),))
+    row = _row(WIDE, _ring(5, 60, 30, 130), _ring(35, 60, 75, 130))
+    assert _held(row, WIDE, 12000, south) == {}
+    along = json.loads(row["drawing"]) | {"drive": _ring(5, 0, 90, 12)}
+    assert "the drive" in _held({**row, "drawing": json.dumps(along)}, WIDE, 12000, south)[LOT]
+
+
+def test_an_unread_lot_is_held_only_where_no_room_is_left() -> None:
+    assert "nobody has read" in _held(AT_WEST, WIDE, 9000)[LOT]
+    # The same plan on a lot with ground to spare on every side.
+    roomy = box(0, 0, 200, 250)
+    assert _held(_row(roomy, _ring(5, 40, 30, 120), _ring(35, 40, 75, 120)), roomy, 44000) == {}
+
+
+@pytest.mark.parametrize(
+    ("margins", "standard"),
+    [
+        ({"min_lot_area_sqft": [50000, 46000, 4000]}, "min lot area"),
+        ({"coverage_pct": [39, 40, 1]}, "coverage"),
+        ({"landscaped_pct": [22, 20, 2]}, "landscaped"),
+        ({"min_lot_width_ft": [200, 190, 10]}, "min lot width"),
+        ({"min_lot_area_sqft": [50000, 40000, 10000], "coverage_pct": [20, 40, 20]}, None),
+    ],
+)
+def test_the_lot_s_own_sizes_are_asked_of_the_recorded_area(margins: dict, standard: str | None) -> None:
+    roomy = box(0, 0, 200, 250)
+    row = _row(roomy, _ring(5, 40, 30, 120), _ring(35, 40, 75, 120), margins=json.dumps(margins))
+    held = _held(row, roomy, 44000)
+    assert (standard in held[LOT]) if standard else held == {}
+
+
+def test_only_greens_drawn_over_their_record_are_asked() -> None:
+    def never(_tlids: list[str]) -> dict:
+        raise AssertionError("no outline was needed")
+
+    frame = pd.DataFrame([AT_WEST, {**AT_WEST, "colour": "yellow"}])
+    assert ra.plan(frame.iloc[[1]], {LOT: 9000}, {}, never) == {}
+    assert ra.plan(frame, {}, {LOT: WEST}, never) == {}  # no recorded area
+    assert ra.plan(frame, {LOT: 13000}, {LOT: WEST}, never) == {}  # under the line: redrawn since it was read
+
+
+def test_a_lot_with_no_plan_or_no_outline_to_lay_is_held() -> None:
+    assert "not drawn" in _held({**AT_WEST, "drawing": "{}"}, WIDE, 9000)[LOT]
+    assert LOT in ra.plan(pd.DataFrame([AT_WEST]), {LOT: 9000}, {}, lambda ts: {})
+
+
+@pytest.mark.parametrize(
+    "said",
+    ["{cause: rounded}", "{saw: x}", "{cause: guess, saw: x}", "{cause: map_error, saw: x}",
+     "{cause: rounded, saw: x, lost: {UP: 3}}", "{cause: rounded, saw: x, lost: {N: 0}}"],
+)
+def test_a_reading_that_says_nothing_is_refused(tmp_path: Path, said: str) -> None:
+    path = tmp_path / "recorded_area.yaml"
+    path.write_text(f'lots:\n  "{LOT}": {said}\n', encoding="utf-8")
+    with pytest.raises(ValueError, match=LOT):
+        ra.load(path)
+
+
+def test_the_committed_lists_agree() -> None:
+    readings, recorded = ra.load(), ra.records()
+    assert not set(readings) - set(recorded), "a lot was read that is not drawn over its record"
+    # The two lots FOLLOWUPS 540 held by name are the check's now.
+    for tlid in ("1N2E19CB  -12300", "1N2E27AC  -03800"):
+        assert readings[tlid].lost and tlid not in reader_holds.load()

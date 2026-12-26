@@ -5860,6 +5860,22 @@ types:
     approved_by: null
     approved_on: null
     raised_from: [READER_HOLD]
+  # FOLLOWUPS 542: raised by flats.ingest.recorded_area at assign, on a GREEN lot.
+  PLAN-ON-UNPROVEN-GROUND:
+    description: "The map draws the lot more than 10% larger than the area the county records, and the plan needs the extra ground; the flag's own words say which side is in doubt"
+    kind: categorical
+    risk: possible
+    severity: 8
+    absorbs: null
+    resolution: per_lot_review
+    scope: per_lot
+    key: [lot]
+    path: "A person reads the lot's sides off the county tax map, the plat or the deed, and its neighbours' recorded areas, and names the outline sound or the side in doubt (flats/config/recorded_area.yaml)"
+    priority: later
+    status: pending
+    approved_by: null
+    approved_on: null
+    raised_from: [PLAN_NEEDS_UNPROVEN_GROUND]
   LOT-NOT-MEASURED:
     description: "The lot passed every gate but the measuring pipeline dropped it before a fit"
     kind: categorical

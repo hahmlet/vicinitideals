@@ -13216,3 +13216,28 @@
     makes of it, until a later reader calls that drawing right. FOLLOWUPS 538.
   source: coordinator call 2026-12-25 (lane past-plans-rel33, FOLLOWUPS 538)
   encoded_in: [flats/ingest/known_plan.py]
+- id: 2026-12-26-outline-over-recorded-area-coordinator-call
+  kind: ruling
+  date: 2026-12-26
+  scope: {}
+  question: >-
+    We measure a lot on its mapped outline. On 91 GREENs of run 158 the outline is
+    over 10% larger than the area the county records: 75 of 4,721 in Multnomah, 8 of
+    693 in Clackamas, 8 of 1,746 in Washington. Which number is believed?
+  ruling: >-
+    COORDINATOR CALL 2026-12-26, not a Steph ruling; Steph may overrule. Neither
+    alone. A GREEN turns YELLOW only where the plan needs the ground in doubt. All
+    91 were read: on 75 the outline is sound (an old or rounded figure, a vacated
+    street, several plat lots counted as one) and they stay GREEN. Where a reader
+    found ground in doubt, the plan must stand as drawn without it. On a lot
+    nobody has read, building and parking must still fit whichever side is lost.
+  effect: >-
+    PLAN_NEEDS_UNPROVEN_GROUND (flag PLAN-ON-UNPROVEN-GROUND), at the assign step.
+    It holds 11 of the 91. Not asked: a lot drawn 5 to 10% over (97 GREENs), since
+    two counties round to 0.01 acre, and a lot with no recorded area (451 GREENs in
+    Clackamas, 187 in Washington). FOLLOWUPS 542.
+  source: coordinator call 2026-12-26 (lane outline-area-542, FOLLOWUPS 542)
+  encoded_in:
+    - flats/ingest/recorded_area.py
+    - flats/config/recorded_area.yaml
+    - flats/config/recorded_area.csv

@@ -53,9 +53,7 @@ lots:
   "1S122AD02100": {item: 536, why: "a school was listed here as an office tenant in 2023-24, and elsewhere since. A school's land is RED, so this must be known first"}
   "1S2E16CB  -12800": {item: 536, why: "a parish owns the lot and OpenStreetMap draws a school on it, unnamed; no school was found working there. A school's land is RED, so this must be known first"}
   "1S1E14BA  -00400": {item: 536, why: "Trackers owns the lot and runs camps and a forest preschool; no full-time school was found. A school's land is RED, so this must be known first"}
-  # Shops and lot sizes, read 2026-12-25 (FOLLOWUPS 540).
+  # Shops and lot sizes, read 2026-12-25 (FOLLOWUPS 540). Two lots drawn wider than their deeds are in recorded_area.yaml now.
   "1N2E32DD  -00500": {item: 540, why: "OpenStreetMap names this Hong Plaza, 2.9 acres with two shops mapped. Steph ruled shopping centers RED; whether a strip of shops is one is not answered"}
   "1N2E19DA  -11501": {item: 540, why: "a lone supermarket and its car park. Steph ruled shopping centers RED; whether a single large store is one is not answered"}
-  "1N2E19CB  -12300": {item: 540, why: "the county's legal description makes the lot 75 ft wide (W 25' of lot 31, E 50' of lot 32) and the map draws 100 ft; the county's own area, 10,500 sq ft, is 75 ft too"}
-  "1N2E27AC  -03800": {item: 540, why: "the county's legal description makes the lot 91.2 ft wide (W 48.7' of lot 14, E 42.5' of lot 15) and the map draws 100.7 ft; the county's own area, 9,100 sq ft, is 91 ft too"}
   "1N1E17BB  -08800": {item: 540, why: "the county's legal description gives the N 22.43' of lot 11 and the map draws 55.4 ft; the county's own area agrees with the map, so the description may be cut short"}
