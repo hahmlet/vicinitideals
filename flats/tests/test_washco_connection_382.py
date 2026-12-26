@@ -37,7 +37,7 @@ INSIDE = {
     "1S130BD15100": ("R-6", [(7597379.5, 661126.3), (7597311.7, 661128.8), (7597311.0, 661096.4),
                              (7597378.8, 661094.0)]),
 }
-#: "KEMMER RD" is printed over it, against the lands.
+#: "KEMMER RD" is printed over it: unanswered on the sheets, on the lands by the county's layer (508).
 HIDDEN = ("R-6", [(7594909.7, 660325.4), (7594899.8, 660329.1), (7594897.2, 660250.9), (7594795.3, 660253.9),
                   (7594764.9, 660243.8), (7594763.0, 660184.8), (7594904.9, 660180.7)])
 
@@ -59,9 +59,9 @@ def test_a_lot_truly_in_the_lands_is_still_held(lot: str) -> None:
     assert _nb_facts(zone, Polygon(ring))[FACT] is True
 
 
-def test_a_lot_the_map_hides_stays_unanswered() -> None:
+def test_a_lot_a_street_name_hides_is_read_from_the_countys_layer() -> None:
     zone, ring = HIDDEN
-    assert FACT not in _nb_facts(zone, Polygon(ring))
+    assert _nb_facts(zone, Polygon(ring))[FACT] is True
 
 
 def test_no_aloha_land_is_left_where_only_the_bad_tag_put_it(data: dict) -> None:
@@ -91,7 +91,9 @@ def test_every_traced_sheet_meets_the_countys_taxlot_lines(data: dict) -> None:
         assert max(s["best_share_at_tag"], s.get("best_share_at_placed", 0)) > 0.6, s
 
 
-def test_an_unanswered_hidden_lot_carries_half_so_it_is_neither_in_nor_out(data: dict) -> None:
+def test_only_a_hidden_lot_the_lot_table_dropped_keeps_the_old_trace(data: dict) -> None:
+    """26 were held for a label over them; the county's layer has since read every one still in the table."""
     hidden = [f["properties"] for f in data["features"] if "hides the lot on the map" in f["properties"]["why"]]
-    assert len(hidden) == 26 and {p["plan"] for p in hidden} == {ALOHA}
-    assert {(p["answer"], p["drawn_share_of_lot"]) for p in hidden} == {("unanswered", 0.5)}
+    assert [p["taxlot"] for p in hidden] == ["1S130BD11700"]
+    assert (hidden[0]["answer"], hidden[0]["drawn_share_of_lot"], hidden[0]["read_from"]) == (
+        "unanswered", 0.5, "adopted map")

@@ -3,16 +3,16 @@
 The Local Street Connectivity Lands were first read off the printed page, where
 a street name, a red dot or a boundary line over the green hid it. Read as the
 sheet's own paths, and on the county's own layer of the lands, 115 more lots
-are on them. A missed lot is the false-GREEN side.
+are on them. A missed lot is the false-GREEN side. The lots are now read from
+that layer: test_washco_county_layer_508.py.
 """
 
 from __future__ import annotations
 
-import collections
 import json
 
 import pytest
-from shapely.geometry import Polygon, shape
+from shapely.geometry import Polygon
 
 from flats.rules.loader import AREAS_ROOT
 from flats.tests.test_washington_unincorporated import _nb_facts
@@ -51,11 +51,6 @@ def data() -> dict:
     return json.loads(FILE.read_text(encoding="utf-8"))
 
 
-@pytest.fixture(scope="module")
-def added(data: dict) -> list[dict]:
-    return [f for f in data["features"] if "(FOLLOWUPS 508)" in f["properties"]["why"]]
-
-
 @pytest.mark.parametrize("lot", INSIDE)
 def test_a_lot_whose_shading_a_label_covers_is_held(lot: str) -> None:
     zone, ring = INSIDE[lot]
@@ -71,27 +66,6 @@ def test_a_lot_the_lands_cut_stays_unanswered() -> None:
 def test_a_lot_beside_the_lands_is_not_held(lot: str) -> None:
     zone, ring = BESIDE[lot]
     assert _nb_facts(zone, Polygon(ring))[FACT] is False
-
-
-def test_what_each_plan_gained(added: list[dict]) -> None:
-    got = collections.Counter((f["properties"]["plan"].split(" ")[0], f["properties"]["answer"]) for f in added)
-    assert got == {
-        ("Raleigh", "inside"): 1,
-        ("Bull", "inside"): 11, ("Bull", "unanswered"): 25,
-        ("Aloha", "inside"): 1, ("Aloha", "unanswered"): 21,
-        ("Cedar", "inside"): 27, ("Cedar", "unanswered"): 12,
-        ("Sunset", "inside"): 1, ("Sunset", "unanswered"): 3,
-        ("Bethany", "inside"): 1, ("Bethany", "unanswered"): 12,
-    }
-
-
-def test_no_added_cut_lot_can_read_as_clear(added: list[dict]) -> None:
-    """The screen reads a lot as off the lands at a tenth: every stand-in keeps well over it."""
-    for f in added:
-        p = f["properties"]
-        assert not shape(f["geometry"]).is_empty
-        if p["answer"] == "unanswered":
-            assert 0.14 < p["drawn_share_of_lot"] < 0.86, p["taxlot"]
 
 
 def test_the_countys_own_layer_draws_the_lands_where_the_sheets_do(data: dict) -> None:

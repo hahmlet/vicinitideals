@@ -10079,7 +10079,14 @@ drawn_areas:
       Extended 2026-12-24 (FOLLOWUPS 508): 115 lots whose shading the sheets'
       own street names, symbols and boundary lines cover, read from the
       sheets' vector paths and checked on the county's own layer of the lands
-      (GE/PlanningTheme/MapServer/14).
+      (GE/PlanningTheme/MapServer/14). Since 2026-12-26 (FOLLOWUPS 508) the
+      lots are read from that layer, each checked against every adopted sheet
+      that covers it; the adopted map governs where the two differ (14 lots,
+      11 of them at North Bethany's west edge), a lot neither settles is
+      unanswered, and shaded ground of 100 sq ft or more on a lot off the
+      lands is carried so a plan standing on it is seen. Every lot carries
+      both readings and which one its answer rests on; the layer's date,
+      terms and check are in the file's county_layer block.
     quote: "or/washington/_unincorporated/community-plan.raleigh-hills-garden-home.txt#L1306-L1312"
     cite: Raleigh Hills - Garden Home, Bull Mountain, Aloha - Reedville - Cooper Mountain, Cedar Hills - Cedar Mill, Sunset West, Bethany (with the North Bethany Subarea Plan's Map 19) and Metzger - Progress Community Plans, Local Street Connectivity (CDC 300-1, 390-3)
     note: >-
@@ -10095,8 +10102,8 @@ drawn_areas:
       plan (390/390-3.txt#L1-L3). Map 19 shades the North Bethany land
       round the unshaded Arbor Oaks Subarea north of NW Springville Road
       (community-plan.north-bethany-subarea.txt#L144-L146; no NB zoning);
-      3,155 of the 3,158
-      R-6 NB, R-9 NB, R-15 NB and R-24 NB lots are inside, two are cut, one
+      3,157 of the 3,158
+      R-6 NB, R-9 NB, R-15 NB and R-24 NB lots are inside, one
       659 sq ft strip reads outside. The R-9 NB and R-24 NB pod is not Middle
       Housing (Attached Dwelling Units, Type II), so 408-2.1 B reaches it
       directly as well as C.
