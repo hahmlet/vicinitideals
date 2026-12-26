@@ -2896,6 +2896,12 @@ code:
   - id: "9.0900.projections"
     url: https://www.greshamoregon.gov/globalassets/government/city-codes-and-policies/development-code/dc-section-9.0900.pdf
     title: "Section 9.0900 - Projections"
+  # Fences and walls in required yards. Read 2026-12-26 for FOLLOWUPS 528
+  # (flats/config/yard_walls.yaml, where Gresham stays unread): it caps fences
+  # and never says whether a retaining wall is one.
+  - id: "9.0400.fences"
+    url: https://www.greshamoregon.gov/globalassets/government/city-codes-and-policies/development-code/dc-section-9.0400.pdf
+    title: "Section 9.0400 - Fencing"
   - id: "10.1700.affordable"
     url: https://www.greshamoregon.gov/globalassets/government/city-codes-and-policies/development-code/dc-section-10.1700.pdf
     title: "Section 10.1700 - Affordable Housing with Height and Density Bonuses"

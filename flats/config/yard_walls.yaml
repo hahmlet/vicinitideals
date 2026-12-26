@@ -4,7 +4,10 @@
 # 2026-12-24-lower-floor-green-with-flags) a low wall about 5 ft out holds the
 # uphill ground. This file says what each place's stored code lets that wall do
 # in a required yard. Read 2026-12-24 from the stored text of every place under
-# flats/config/jurisdictions/or.
+# flats/config/jurisdictions/or. Gresham, Troutdale, Wood Village, Maywood Park,
+# Durham, Rivergrove and Johnson City were read again 2026-12-26, against each
+# city's own published code; Troutdale's rule was found, the other six are still
+# unread, each for the reason given.
 #
 # Each place:
 #   street_in / other_in: the tallest wall allowed in a required street yard
@@ -62,18 +65,47 @@ places:
     quote:
       - "The maximum allowable height of fences and walls is six feet, as measured from the lowest grade at the base of the wall"
       - "The height of fences and walls within a front yard setback shall not exceed four feet"
+  # The fencing section (stored 2026-12-26) caps a fence at 4 ft forward of the
+  # front setback and 6 ft elsewhere (or/multnomah/gresham/9.0400.fences.txt#L34-L38)
+  # and never says retaining wall. A fence is a barrier "erected to enclose, screen,
+  # or separate areas", and "for purposes of Section 9.0100, walls are a type of
+  # fence" (3.0100.definitions.txt#L1061) -- 9.0100 is the buffer section, not this
+  # one. A yard is what is "unoccupied by structures above grade" (#L2233), and a
+  # structure is anything built "on or under the ground" (#L2013); the list of what
+  # may project into a yard (9.0900) names no wall. Read as a fence the wall is
+  # allowed at 48 / 72 in; read as a structure it is barred from the yard. Neither
+  # is settled by the code.
   or/multnomah/gresham:
     status: unread
-    why: "Gresham's fence and wall chapter is not in the stored code"
+    why: "Gresham limits fences in yards but does not say whether a retaining wall counts as a fence or as a structure kept out of the yard"
+  # Two limits, the tighter kept in each yard: residential lots 4 ft front and 7 ft
+  # side and rear (#L5-L9), commercial and industrial 3 1/2 and 6 (#L15-L18). The
+  # Town Center overlay's 3 1/2 ft front limit is the same
+  # (4.zoning-district-overlays.txt#L1452). A street side yard is not named; it is
+  # held to the front limit, the tighter.
   or/multnomah/troutdale:
-    status: unread
-    why: "Troutdale keeps yards clear from the ground up except as authorized, and no general fence or wall rule is in the stored code"
+    street_in: 42
+    other_in: 72
+    measured: face
+    say: "of wood, brick, masonry or similar, and nothing over 3 ft in the clear-vision corner"
+    cite: ["or/multnomah/troutdale/5.050.fences-walls.txt#L2-L19"]
+    quote:
+      - "Fences and retaining walls on lots zoned residential shall comply with the following"
+      - "Shall not exceed four (4) feet in height if located in a required front yard setback"
+      - "Shall not exceed three and one-half (3½) feet in height if located in a required front yard setback."
+      - "Shall not exceed six (6) feet in height if located in a required side or rear yard setback area."
+      - "shall be measured from the ground on which the fence, wall or windscreen is located to the top of the fence or retaining wall"
+  # WVDC 210.370 and 220.370 (fences, walls of all types). The city's 2022 middle
+  # housing exhibit prints 3 1/2 ft in the front setback and at a corner's street
+  # side, 6 ft (MR 8 ft) at the side and rear, but it is the marked-up draft: the
+  # sections beside it differ from the adopted ones stored here (210.375). The code
+  # publisher's page asks for a bot check, so the adopted words are not read.
   or/multnomah/wood-village:
     status: unread
-    why: "Wood Village's fence chapter is not in the stored code"
+    why: "Wood Village's adopted fence sections (WVDC 210.370 and 220.370) are not in the stored code"
   or/multnomah/maywood-park:
     status: unread
-    why: "no Maywood Park code is stored"
+    why: "no Maywood Park code is stored (its fence and wall section is MPMC 18.25.060)"
   or/washington/_unincorporated:
     street_in: 84
     other_in: 84
@@ -141,9 +173,13 @@ places:
       - "property of any kind, retaining walls, stairways"
       - "means an open space on a lot which is unobstructed from the ground upward."
       - "fences and hedges may be located within yards as follows"
+  # Fences to 6 ft may stand in any setback (ddc.3.site-design.txt#L38-L41); an
+  # accessory use may not stand in a front or side one
+  # (ddc.2.zoning-districts.txt#L296-L299). Neither says what a retaining wall is,
+  # "structure" is defined for flood ground alone and "yard" not at all.
   or/washington/durham:
     status: unread
-    why: "Durham's stored code lets fences into setbacks and is silent on walls"
+    why: "Durham lets fences into setbacks and keeps accessory uses out of the front and side ones, and does not say which a retaining wall is"
   or/clackamas/_unincorporated:
     street_in: null
     other_in: null
@@ -233,10 +269,10 @@ places:
     quote: ["An open space on a lot which is unobstructed by buildings or structures from the ground upward and is the minimum horizontal distance"]
   or/clackamas/rivergrove:
     status: unread
-    why: "no rule on walls was found in Rivergrove's stored code"
+    why: "Rivergrove measures its setbacks to a building's roof edge and has no rule on walls in them"
   or/clackamas/johnson-city:
     status: unread
-    why: "no rule on walls was found in Johnson City's stored code"
+    why: "Johnson City publishes no code"
   or/clackamas/lake-oswego:
     status: unread
     why: "Lake Oswego is not read"
