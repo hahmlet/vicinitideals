@@ -30,7 +30,16 @@ if ! command -v google-chrome >/dev/null; then
     > /etc/apt/sources.list.d/google-chrome.list
   apt-get -qq update; apt-get -qq install -y google-chrome-stable >/dev/null
 fi
-ln -sfn "$(command -v google-chrome)" /usr/local/bin/chrome  # one test looks for this name
+rm -f /usr/local/bin/chrome  # the name Factory's tests look for first
+if [ -e /dev/dri/renderD128 ] && ! grep -qi microsoft /proc/version; then
+  # a real graphics chip: without it Chrome draws in software, too slowly for some tests. The runner
+  # is in the group only after its next restart
+  usermod -aG render factory
+  printf '#!/bin/sh\nexec /usr/bin/google-chrome --use-angle=gl-egl --ignore-gpu-blocklist "$@"\n' > /usr/local/bin/chrome
+  chmod 755 /usr/local/bin/chrome
+else
+  ln -s /usr/bin/google-chrome /usr/local/bin/chrome
+fi
 
 # The pages ask for the system's own letter, Segoe UI on the PC. Selawik is Microsoft's free one of the
 # same widths; without it labels are measured wider here, and the page picks its shorter wording.
