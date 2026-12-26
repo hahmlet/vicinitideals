@@ -10,7 +10,7 @@ from types import SimpleNamespace
 import pytest
 import shapely
 
-from flats.ingest import door_plans, quadfit
+from flats.ingest import door_plans, held_plan, quadfit
 from flats.score import flags as flag_plan
 from flats.score.screen import Triage
 from flats.tests.test_known_plan import green  # noqa: F401
@@ -66,6 +66,7 @@ def test_the_building_is_stood_where_every_door_faces_the_street() -> None:
 def test_a_place_that_fails_any_other_rule_is_passed_over() -> None:
     """GREEN is the whole screen's word on that plan, not the doors' alone."""
     placed, held = _held()
+    held = dataclasses.replace(held, forms=None)
     seen = []
 
     def screen(asked, passes=3):
@@ -106,8 +107,27 @@ def test_the_spot_itself_is_tried_before_the_ground_about_it() -> None:
     assert flag_plan.shown_green(out)
 
 
+def test_a_building_held_only_as_drawn_is_tried_where_the_doors_do_not_face() -> None:
+    """The doors bind the townhouses: a lot may work as one apartment building
+    a few feet over (1N119DB03600). Asked only where that building misses
+    nothing as drawn, and never before the spots the doors face."""
+    placed, held = _held(yards=(-1.0, 95.0, 140.0, 130.0))  # no room west, where the street is
+    apartment = {"colour": "yellow", "binds": []}
+    for forms, looks in (({"apartment": {**apartment, "binds": ["fit_ft"]}}, 0), ({"apartment": apartment}, 2)):
+        asked = []
+
+        def screen(design, asked=asked):
+            asked.append(design)
+            got = _there(placed, design)
+            return dataclasses.replace(got, signed=placed.signed) if len(asked) == 2 else got
+
+        out = _tried(dataclasses.replace(held, forms=forms), screen)
+        assert len(asked) == looks and (held_plan.rank(out) == held_plan.GREEN) is bool(looks)
+
+
 def test_yards_with_no_such_place_cost_no_screen() -> None:
     _, held = _held(yards=(-1.0, 95.0, 82.0, 130.0))
+    held = dataclasses.replace(held, forms=None)
     out = _tried(held, lambda asked: pytest.fail("nowhere to look"))
     assert out.signed is held.signed and out.foundation[door_plans.KEY] == {"tried": 0}
 

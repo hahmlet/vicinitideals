@@ -19,6 +19,11 @@ within a couple of feet of it
 The first plan the map would show GREEN is taken, as drawn there. Where none
 is, the lot keeps the answer it had.
 
+The doors bind the townhouses alone. A lot whose one apartment building is held
+YELLOW where it is drawn, and misses nothing, may work as that a few feet over,
+its doors not asked (1N119DB03600, 15 ft over): after the spots where the doors
+all face a street, the nearest :data:`NEXT_TRIES` others are screened as well.
+
 Only where to look is worked out here, never an answer: the count on the moved
 building leaves out its court, which only the screen draws, so it can offer a
 spot that fails, and the screen of that spot says so.
@@ -43,6 +48,9 @@ STEP_FT = 4.0
 #: How many of them are screened. Each is the whole screen of the lot, and
 #: some 20 lots of the three counties are asked.
 TRIES = 14
+#: How many more, where the doors do not all face a street, for a lot its
+#: apartment building may yet be GREEN on.
+NEXT_TRIES = 8
 #: How far apart two of those stand, centre to centre, or they are one look.
 APART_FT = 9.0
 #: How far each way of the spot the building may stand, tried in turn: as near
@@ -76,11 +84,12 @@ def _turns(ring: Sequence[Any], streets: Sequence[Sequence[float]]) -> list[floa
 
 
 def spots(
-    s: Any, streets: Sequence[Sequence[float]], doors: Callable[[Any], int | None], homes: int,
+    s: Any, streets: Sequence[Sequence[float]], doors: Callable[[Any], int | None], homes: int, more: int = 0,
 ) -> list[tuple[float, float, Any]]:
     """Where ``s``'s building could stand in its yards with all ``homes`` of
     its doors on a street by ``doors``, how far off each is and how far turned:
-    nearest first, thinned to :data:`TRIES`."""
+    nearest first, thinned to :data:`TRIES`. Then as it is turned now, the
+    nearest ``more`` where they are not."""
     drawing = s.drawing or {}
     ground = getattr(s.envelope, "geom", None)
     if not drawing.get("building") or ground is None or ground.is_empty:
@@ -103,17 +112,27 @@ def spots(
                     if inside.covers(there):
                         yield STEP_FT * math.hypot(a, b), turn, there
 
+    def far(turn: float, there: Any, spots: Sequence[tuple[float, float, Any]]) -> bool:
+        return all(turn != t or there.centroid.distance(k.centroid) > APART_FT for _, t, k in spots)
+
     kept: list[tuple[float, float, Any]] = []
+    others: list[tuple[float, float, Any]] = []
     for off, turn, there in sorted(standing(), key=lambda at: at[:2]):
-        if any(turn == t and there.centroid.distance(k.centroid) <= APART_FT for _, t, k in kept):
+        if len(kept) == TRIES or not far(turn, there, kept):
             continue
         ring = [[float(x), float(y)] for x, y in there.exterior.coords]
-        if doors(dataclasses.replace(s, drawing={**drawing, "building": ring, "court": None})) != homes:
-            continue
-        kept.append((off, turn, there))
-        if len(kept) == TRIES:
-            break
-    return kept
+        if doors(dataclasses.replace(s, drawing={**drawing, "building": ring, "court": None})) == homes:
+            kept.append((off, turn, there))
+        elif not turn and len(others) < more and far(turn, there, others):
+            others.append((off, turn, there))
+    return [*kept, *others]
+
+
+def _apartment_held(s: Any) -> bool:
+    """Whether ``s`` works as townhouses with its apartment building only held
+    YELLOW, on no miss (:attr:`flats.ingest.quadfit.Screened.forms`)."""
+    building = (getattr(s, "forms", None) or {}).get("apartment") or {}
+    return building.get("colour") == "yellow" and not building.get("binds")
 
 
 def _noted(s: Any, facts: Mapping[str, Any]) -> Any:
@@ -131,7 +150,7 @@ def tried(
         return s
     room = known_plan._room_of(s.foundation or {})
     looked = 0
-    for off, turn, there in spots(s, streets, doors, homes):
+    for off, turn, there in spots(s, streets, doors, homes, NEXT_TRIES if _apartment_held(s) else 0):
         looked += 1
         for near in NEAR_FT:
             other = screen(known_plan._asked(design, {"building": list(there.exterior.coords), "room": room}, near))
@@ -140,4 +159,4 @@ def tried(
     return _noted(s, {"tried": looked})
 
 
-__all__ = ["APART_FT", "KEY", "NEAR_FT", "STEP_FT", "TRIES", "spots", "tried"]
+__all__ = ["APART_FT", "KEY", "NEAR_FT", "NEXT_TRIES", "STEP_FT", "TRIES", "spots", "tried"]

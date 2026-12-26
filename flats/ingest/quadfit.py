@@ -6578,7 +6578,7 @@ class Screened:
     #: alley's other plan, the strip read again or the building turned has.
     spare: "Screened | None" = None
     #: On a plan RED for want of room for its court, the same lot with its
-    #: stalls parallel, which stands and misses the fire hose alone
+    #: stalls parallel, which stands and misses the fire hose instead
     #: (:func:`parallel_court_kept`): the row's reason, where the lot ends RED
     #: on the plan with no room (:func:`hose_said`).
     hose_alone: "Screened | None" = None
@@ -6667,7 +6667,7 @@ def hose_said(s: Screened) -> Screened:
     said, red = s.hose_alone, flag_plan.Colour.red
     if said is None or s.signed.colour is not red or not any(b.check == "fit_ft" for b in s.signed.binds):
         return s
-    return said if said.signed.colour is red and said.screening.colour is red else s
+    return said if said.signed.colour is red and _l_colour(said.screening) >= _l_colour(s.screening) else s
 
 
 def _head(s: Screened) -> str | None:
@@ -6678,7 +6678,7 @@ def _head(s: Screened) -> str | None:
     head, counted = s.screening.head, {b.check for b in s.signed.binds}
     if not counted or head in counted:
         return head
-    return next((c.check for c in s.screening.binding if c.check in counted), head)
+    return next((c.check for c in s.screening.binding if c.check in counted), s.signed.binds[0].check)
 
 
 def _room(s: Screened, fitter: Fitter) -> Room | None:
@@ -13894,12 +13894,14 @@ def parallel_court_kept(plan: Screened, alt: Screened) -> Screened:
     -- where ``alt`` stands a searched parallel court it draws
     (:func:`parallel_court_drawn`) and is the better colour on the map:
     signed strictly better, unsigned no worse, as :func:`l_court_kept`. A RED
-    ``alt`` the fire hose alone stops is carried beside a RED ``plan``
-    (:attr:`Screened.hose_alone`)."""
+    ``alt`` the fire hose stops, with nothing else ``plan`` does not miss too,
+    is carried beside a ``plan`` RED for want of room (:attr:`Screened.
+    hose_alone`)."""
     if not parallel_court_drawn(alt):
         return plan
     if _l_colour(alt.signed) >= _l_colour(plan.signed):
-        hose = _red(plan) and {b.check for b in alt.signed.binds} == {"fire_access_ft"}
+        both, there = ({b.check for b in x.signed.binds} for x in (plan, alt))
+        hose = _red(plan) and "fit_ft" in both - there and there - both == {"fire_access_ft"}
         return dataclasses.replace(plan, hose_alone=alt) if hose else plan
     if _l_colour(alt.screening) > _l_colour(plan.screening):
         return plan
