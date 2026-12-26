@@ -42,37 +42,43 @@ Freddie's credit enhancement and servicing (each "all-in" senior rate less
 the coupon) and for the Conventional Loan are the borrower's assumptions as
 printed, not the loan documents.
 
-What the engine cannot represent, left out on purpose (FOLLOWUPS 314; the
-checks add back what they move, and say so):
+The junior papers' own rules, entered since FOLLOWUPS 401 (each an opt-in
+setting on the junior loan, ``app/engines/equity_flows.py``):
 
 1. Investment earnings on the debt service and operating reserves (each
-   memorandum's "Investment Earnings" row, part of Available Cash Flow): the
-   engine's held reserves earn nothing.
-2. Target amortization of Class A paid from Available Cash Flow ahead of the
-   fees and Class B (Clipper and Evergreen): a junior paid from leftover cash
-   either pays only interest or puts its whole share into principal. Class A
-   here pays interest only and is repaid at the sale, so its printed interest
-   falls each year and the engine's does not.
+   memorandum's "Investment Earnings" row, at its projection's rate) are in
+   the cash the share is taken of, as the projections count them, and the
+   reserves come back at the end (Elliot's $1,235,503.27, which the
+   memorandum redeems as $1,235,000 of Class A; Clipper $1,770,000, Paddock
+   $2,140,000, Evergreen $2,020,000 of its year-10 $2,375,000). With them the
+   printed coverage ratios match from each projection's steady years (year
+   9: Elliot 2.10x, Evergreen 2.10x, Clipper 2.16x, Paddock 1.54x), where the
+   engine read 0.06x low before (Elliot 2.04x, Paddock 1.48x), and more with
+   the target paydown missing too (Evergreen 1.90x, Clipper 1.84x).
+2. Class A's target paydown (Clipper, Evergreen) from Available Cash Flow
+   ahead of the fees and Class B: Class A's interest falls as printed
+   (Clipper $1,141,500 in year 2 to $1,007,438 in year 9) and its balance
+   is the Target Outstanding Balance on each date ($13,250,000 after year 9).
 3. Class B's current interest capped at 7% (plus 7% on deferred interest)
-   while it accrues 10%, the deferred part payable only at the sale or the
-   tender: one rate here, 10%, compounding. Where the cap would bind, the
-   excess goes to the Surplus Fund and redeems Class A; the engine pays it
-   to Class B instead. Not tested: Elliot's Class B is always paid under 7%
-   of par, the others at times above it (the cap also counts 7% on the
-   deferred interest).
-4. Overdue Class A interest at a Default Rate of the coupon plus 2%
-   (Clipper; Evergreen's and Paddock's indentures too): it compounds at the
-   coupon here, as the Elliot paper and the other bodies print it.
-5. The projections pay Class B and the fees partly out of the borrower's
-   own share (Elliot's 25%, Paddock's 25%, Evergreen's 15% in years 1-2); the
-   indentures pay them from Available Cash Flow, as entered.
-6. The reserves released at the tender to redeem Class A (Elliot $1,235,000,
-   Clipper $1,770,000, Paddock $2,140,000, Evergreen with its year-10
-   redemption): the reserves are entered as spent uses.
-7. Paddock's Managing Member Fee ($55,296 growing 3%, first of the three fees
-   behind Class B) and its $50-a-unit Capital Expense deposit ahead of Class
-   A: the engine takes one fee behind each loan (here the asset manager's
-   $150,000 and the manager's 1%) and no deposit inside the share.
+   while it accrues 10%, the excess to the Surplus Fund, which redeems Class
+   A, then Class B. Never binds at these figures (each Class B is paid less
+   than 7%).
+4. Overdue Class A interest at the Default Rate, the coupon plus 2%
+   (Clipper; the others' bodies print "the rate borne", entered as that).
+5. Paddock's three fees behind Class B in the printed order (the Managing
+   Member's $55,296 growing 3%, the manager's 1%, the asset manager's
+   $150,000), and its $50-a-unit Capital Expense deposit ahead of Class A:
+   Class B's payments from Available Cash Flow match the print ($544,887 in
+   year 3, $1,083,069 in year 7).
+
+Still different from the print, on purpose: the projections pay Class B
+and the fees partly out of the borrower's own share (Elliot's 25%, Paddock's
+25%, Evergreen's 15% in years 1-2); the indentures pay them from Available
+Cash Flow, as entered (so Elliot's printed Class B, $970,428 in year 4, is
+$502,539 here, and Paddock's fees get nothing before the sale). Evergreen's
+administrator fee steps on fiscal years, the engine's on loan years: its
+fees and Class B agree from year 4. The printed senior coverage counts the
+reserves' earnings; the senior loan's own coverage here does not.
 
 Not entered either: the incentive fee's $2,500 a month floor with the
 management fee (Elliot, Clipper, Paddock), which never binds at these rents.
@@ -80,14 +86,18 @@ management fee (Elliot, Clipper, Paddock), which never binds at these rents.
 from __future__ import annotations
 
 from dataclasses import dataclass
-from decimal import ROUND_HALF_UP, Decimal
+from decimal import ROUND_DOWN, ROUND_HALF_UP, Decimal
 
 import pytest
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.engines.cashflow import DEBT_SERVICE_LINE_LABEL
-from app.engines.cashflow import OID_LABEL_SUFFIX, compute_cash_flows
+from app.engines.cashflow import (
+    HELD_RESERVES_RELEASE_SUFFIX,
+    OID_LABEL_SUFFIX,
+    compute_cash_flows,
+)
 from app.engines.waterfall import compute_waterfall
 from app.models.capital import CapitalModule, CapitalModuleProject, VehicleType
 from app.models.cashflow import CashFlow, CashFlowLineItem, PeriodType
@@ -101,6 +111,7 @@ from tests.engines.test_crenshaw_rebuild import (
     by_year,
     check_projection,
     enter_projection,
+    junior_months,
     loan_carry,
     loan_payment,
 )
@@ -111,6 +122,10 @@ CENT = D("0.01")
 # interest bearing 10% (Elliot LOM pdf 29, 147; Clipper pdf 28, 149;
 # Evergreen pdf 30, 159; Paddock pdf 31, 131).
 CLASS_B_RATE = D("10")
+# ... paid currently at 7% on principal plus deferred interest, the rest
+# deferred to the sale (Elliot pdf 30, 127; Clipper pdf 28-29; Evergreen
+# pdf 30, 139; Paddock pdf 31, 121).
+CLASS_B_CURRENT = 7
 
 
 @dataclass
@@ -149,6 +164,17 @@ class Closing:
     sinking_gap: int = 0         # half years between the last sinking payment and the end
     printed_fees: tuple[range, list[int]] | None = None   # the fees row, years read back
     class_a_targets: list[int] | None = None   # Target Outstanding Balances, each date
+    # The reserves the junior indenture holds (use labels), what the
+    # projection says they earn, and what the projection redeems Class A
+    # with when they are released at the end (in $5,000 units).
+    held: tuple[str, ...] = ()
+    earnings_pct: str = "0"
+    release_printed: int = 0
+    overdue_spread: int = 0      # overdue Class A interest at the coupon plus this
+    fees_b: list[dict] | None = None   # several fees behind Class B, in order
+    deposit: dict | None = None  # a deposit ahead of Class A
+    printed_class_b: tuple[range, list[int]] | None = None   # Class B paid from the share, years read
+    printed_class_a: tuple[int, int] | None = None   # (year, Class A outstanding at its end)
 
 
 ELLIOT = Closing(
@@ -195,6 +221,11 @@ ELLIOT = Closing(
     issuer_fee_pct=0.03, issuer_fee_basis="all_bonds",
     printed_fees=(range(4, 10), [132425, 137293, 142038, 146592, 150990, 155520, 160185,
                                  164991, 169941, 175039]),
+    # LOM pdf 40, 101-103: the DSRF and the Operating Reserve at the
+    # projection's 4.50% ($55,598 a year), released at the tender to
+    # redeem $1,235,000 of Class A.
+    held=("Class A Debt Service Reserve Fund", "Operating Reserve Fund"),
+    earnings_pct="4.5", release_printed=1235000,
     projection=Projection(
         page="Elliot LOM pdf 103", fit=4, years=range(4, 10),
         gpr=6155016, vacancy=345974, bad_debt=61550,
@@ -259,6 +290,16 @@ EVERGREEN = Closing(
     class_a_targets=[19155000, 19125000, 19090000, 19050000, 19005000, 18950000, 18885000,
                      18815000, 18735000, 18645000, 18550000, 18445000, 18330000, 18205000,
                      18075000, 17930000, 17780000, 17615000, 17445000, 17260000],
+    printed_class_a=(9, 17615000),
+    # Class B Interest Paid Current (pdf 117), once the fee's fiscal-year
+    # steps line up with the engine's loan years (year 4).
+    printed_class_b=(range(4, 10), [0, 33900, 144535, 255436, 373050, 502700, 629313, 768421,
+                                    910158, 1059864]),
+    # LOM pdf 43, 115-117: the DSRF and the Operating Reserve at 5.25%
+    # ($106,261 a year); the year-10 redemption of $2,375,000 is the
+    # $355,000 target plus $2,020,000 of the released reserves.
+    held=("2026 Series H-S-A Debt Service Reserve Fund", "Operating Reserve Fund"),
+    earnings_pct="5.25", release_printed=2020000,
     projection=Projection(
         page="Evergreen LOM pdf 117", fit=2, years=range(2, 10),
         gpr=7372433, vacancy=442346, bad_debt=165880,
@@ -317,6 +358,26 @@ PADDOCK = Closing(
     # (pdf 49) are entered; the Managing Member Fee is not (engine gap 7).
     fee_label="Asset manager and incentive fees", fee_annual=150000, fee_growth=0,
     fee_after="b", fee_revenue_pct="1",
+    # ... in that order: the Managing Member's $55,296 growing 3% each year
+    # (pdf 126), the manager's 1% (pdf 49), the asset manager's $150,000.
+    # Unpaid months carry forward (pdf 36).
+    fees_b=[
+        {"label": "Managing Member Fee", "annual_amount": 55296, "growth_pct": 3,
+         "cumulative": True},
+        {"label": "Incentive Management Fee", "revenue_pct": 1, "cumulative": True},
+        {"label": "Asset Manager Fee", "annual_amount": 150000, "cumulative": True},
+    ],
+    # Revenue Fund clause 1 (pdf 35, 120): the Capital Expense Account's $50
+    # a unit, growing 3%, ahead of Class A interest, carried forward.
+    deposit={"label": "Capital Expense Account deposit", "annual_amount": 50 * 576,
+             "growth_pct": 3, "cumulative": True},
+    # B-4 (pdf 110): Class B gets the rest of Available Cash Flow.
+    printed_class_b=(range(3, 10), [288021, 405067, 544887, 673527, 806027, 942501, 1083069,
+                                    474083, 619761, 771878]),
+    # pdf 42, 107, 110: both reserves at the 4.49% GIC ($96,162 a year),
+    # released at the tender to redeem $2,140,000 of Class A.
+    held=("Series 2025 Class A Debt Service Reserve Fund", "Operating Reserve Fund"),
+    earnings_pct="4.49", release_printed=2140000,
     in_kind="Asset Manager Fee (Subordinate Bonds)",
     # The greater of $500 and 1.5 bp, never over $10,000 (pdf 119); the
     # projection charges the $10,000 (pdf 110).
@@ -391,6 +452,17 @@ CLIPPER = Closing(
     class_a_targets=[15250000, 15250000, 15190000, 15110000, 15025000, 14925000, 14820000,
                      14705000, 14585000, 14450000, 14315000, 14165000, 14010000, 13845000,
                      13675000, 13490000, 13375000, 13250000, 13120000, 12950000],
+    printed_class_a=(9, 13250000),
+    # Class B paid current (pdf 107), after Class A's interest, its target
+    # paydown and the fees.
+    printed_class_b=(range(5, 10), [187728, 310139, 471803, 600654, 707294, 818324, 929996,
+                                    1047381, 626488, 818233]),
+    # Overdue interest "at the Default Rate" (pdf 24), the coupon plus 2% (pdf 130).
+    overdue_spread=2,
+    # pdf 39, 105-107: the DSRF and the Operating Reserve at the 4.79% GIC
+    # ($84,829 a year), released to redeem $1,770,000 of Class A in year 10.
+    held=("Class A Debt Service Reserve Fund", "Operating Reserve Fund"),
+    earnings_pct="4.79", release_printed=1770000,
     projection=Projection(
         page="Clipper LOM pdf 107", fit=5, years=range(5, 10),
         gpr=8587244, vacancy=429362, bad_debt=171745,
@@ -493,18 +565,34 @@ async def _seed(session: AsyncSession, c: Closing) -> dict:
         fee["growth_years"] = 10
     if D(c.fee_revenue_pct):
         fee["revenue_pct"] = float(c.fee_revenue_pct)
-    behind = {k: ({"fee_after": fee} if c.fee_after == k else {}) for k in ("a", "b")}
+    behind = {k: ({"fee_after": c.fees_b or fee} if c.fee_after == k else {}) for k in ("a", "b")}
     par_a = D(c.class_a)
+    # The junior papers' own rules (FOLLOWUPS 401), each as printed: the
+    # reserves' earnings and their release, the target paydown, overdue
+    # interest at the Default Rate, the deposit ahead of Class A; the
+    # Surplus Fund redeems Class A, then Class B.
+    rules_a: dict = {"redeemed_from_surplus": True, "reserves": {
+        "amount": str(sum((D(c.uses[k]) for k in c.held), D("0"))),
+        "earnings_rate_pct": float(c.earnings_pct), "released_at_payoff": True}}
+    if c.class_a_targets:
+        rules_a["target_balances"] = {"every_months": 6, "first_month": 6,
+                                      "balances": c.class_a_targets}
+    if c.overdue_spread:
+        rules_a["overdue_spread_pct"] = c.overdue_spread
+    if c.deposit:
+        rules_a["deposit_before"] = c.deposit
     # Unpaid interest on both classes builds up and itself bears interest.
     class_a = _loan(
         dm.id, "Subordinate Class A", 3, par_a, D(c.class_a_rate), carry={"carry_type": "pi"},
         issue_price_pct=float(100 - D(c.class_a_discount) / par_a * 100),
-        leftover_cash={**pool, "pays": "interest", "compounds": True, **behind["a"]},
+        leftover_cash={**pool, "pays": "interest", "compounds": True, **behind["a"], **rules_a},
     )
     # The sponsor's class is left for the app to size: whatever the costs
     # still need once the other pieces are in.
     class_b = _loan(dm.id, "Subordinate Class B", 4, 0, CLASS_B_RATE, carry={"carry_type": "pi"},
-                    leftover_cash={**pool, "compounds": True, **behind["b"]})
+                    leftover_cash={**pool, "compounds": True, **behind["b"],
+                                   "current_rate_pct": CLASS_B_CURRENT,
+                                   "redeemed_from_surplus": True})
     class_b.source.pop("amount")
     class_b.source.update({"auto_size": True, "binding_constraint": "gap_fill"})
     equity = CapitalModule(
@@ -642,31 +730,66 @@ async def _check(session: AsyncSession, c: Closing) -> None:
     paid = {k: await _paid(session, dm_id, ids[k]) for k in ("a", "b", "equity")}
     holder = await session.get(CapitalModule, ids[c.fee_after])
     fee_years = [D(x) for x in (holder.source.get("leftover_cash_fee_paid") or {}).get("by_year", [])]
+    a_mod = await session.get(CapitalModule, ids["a"])
+    deposit_years = [D(x) for x in (a_mod.source.get("leftover_cash_deposit_paid") or {}).get(
+        "by_year", [])]
     income = {y: by_year(rows, "effective_gross_income", y) for y in range(1, 11)}
     a_month = (D(c.class_a) * D(c.class_a_rate) / 100 / 12).quantize(CENT, rounding=ROUND_HALF_UP)
     by_period = {r.period: r for r in rows}
     share = D(c.share_pct) / 100
     pct = D(c.fee_revenue_pct) / 100
+
+    def year_of(values: list[Decimal], year: int) -> Decimal:
+        return values[year - 1] if year - 1 < len(values) else D("0")
+
     # Year 10 ends with the sale month (FOLLOWUPS 324 ruling 2), where the
     # payoffs and what built up are paid from the sale: years 2 to 9 here.
     for year in range(2, 10):
         months = range(12 * (year - 1) + 1, 12 * year + 1)
         left = sum((D(str(by_period[p].net_cash_flow)) for p in months), D("0"))
         juniors = sum((paid["a"].get(p, 0) + paid["b"].get(p, 0) for p in months), D("0"))
-        fee = fee_years[year - 1] if year - 1 < len(fee_years) else D("0")
-        # Never more than the share of what is left; the owner keeps the rest.
-        assert abs(juniors + fee - left * share) < 1, (c.name, year)
+        taken = juniors + year_of(fee_years, year) + year_of(deposit_years, year)
+        # Never more than the share of what is left (the reserves' earnings
+        # included); the owner keeps the rest.
+        assert abs(taken - left * share) < 1, (c.name, year)
         assert abs(sum((paid["equity"].get(p, 0) for p in months), D("0")) - left * (1 - share)) < 1
+
+    # Class A month by month, replayed from the levered series (which pays
+    # the juniors as the waterfall does): interest charged, and principal.
+    modules = (await session.execute(
+        select(CapitalModule).where(CapitalModule.scenario_id == dm_id))).scalars().all()
+    replay = junior_months(modules, [D(str(r.net_cash_flow)) for r in rows], D("0"), 119)
+    a_interest = {y: sum((replay[p][0][0] for p in range(12 * (y - 1) + 1, 12 * y + 1)), D("0"))
+                  for y in range(1, 10)}
+    a_owed = {y: replay[12 * y][0][1] for y in range(1, 10)}
     for p in range(13, 120):
-        # Class A is paid its interest, and only its interest, every month.
-        assert paid["a"].get(p, 0) == a_month, (c.name, p)
+        if not c.class_a_targets:
+            # Class A is paid its interest, and only its interest, every month.
+            assert paid["a"].get(p, 0) == a_month, (c.name, p)
+    if c.class_a_targets:
+        # Paid down to the target balance on each date from cash, interest
+        # then on the lower balance (FOLLOWUPS 401 rule 2): year 2's interest
+        # 3.75% x (15,250,000 + 15,190,000) = 1,141,500 at Clipper, falling to
+        # 1,007,438 in year 9 as printed.
+        t = c.class_a_targets
+        for year in range(2, 10):
+            assert abs(a_interest[year] - _target_interest(c, year)) <= 1, (c.name, year)
+            assert abs(a_interest[year] - c.projection.junior_interest[year - 1]) <= 1, (c.name, year)
+            assert a_owed[year] == t[2 * year - 1], (c.name, year)
+        year, balance = c.printed_class_a
+        assert a_owed[year] == balance
+    else:
+        for year in range(2, 10):
+            assert abs(a_interest[year] - c.projection.junior_interest[year - 1]) <= 1, (c.name, year)
+            assert a_owed[year] == D(c.class_a)
     if c.fee_after == "a":
         # The fees are paid in full behind Class A: the fixed fee growing
         # yearly, and the manager's percent of each month's income (the
         # record is in whole dollars). What the early months cannot pay is
         # carried forward (the indentures carry unpaid installments into
-        # later months) and never paid ahead: Evergreen's year 1 falls
-        # $119,925 short, as its projection's does, and is whole by year 3.
+        # later months) and never paid ahead: Evergreen's year 1 falls short
+        # behind Class A's interest and target paydown, as its projection's
+        # does (it pays $44,566 from the borrower's 15%), and is whole by year 3.
         def due(year: int) -> Decimal:
             fixed = (D(c.fee_annual) * (1 + D(c.fee_growth) / 100) ** (year - 1)).quantize(D("1"))
             return fixed + income[year] * pct
@@ -678,35 +801,59 @@ async def _check(session: AsyncSession, c: Closing) -> None:
             if year >= 3:
                 assert abs(owed) <= 3, (c.name, year)
     else:
-        # Behind Class B the fees get what the share has left, never more
-        # than the fixed fee plus the percent of the year's income. (At the
-        # printed figures Class B takes the whole share: the fees get nothing
-        # until the sale, as the indenture's order allows.)
+        # Behind Class B the three fees get what the share has left, never
+        # more than they are owed. (At the printed figures Class B takes the
+        # whole share: the fees get nothing until the sale, as the
+        # indenture's order allows; the projection pays them from the
+        # borrower's 25%.)
         for year in range(1, 10):
-            assert D(0) <= fee_years[year - 1] <= D(c.fee_annual) + income[year] * pct + 1
+            assert year_of(fee_years, year) == 0, (c.name, year)
+        record = holder.source["leftover_cash_fee_paid"]
+        assert [f["label"] for f in record["by_fee"]] == [f["label"] for f in c.fees_b]
+    if c.deposit:
+        # Paddock's Capital Expense deposit, $50 a unit growing 3%, ahead of
+        # Class A (B-4: 28,800, 29,664, 30,554, ...).
+        for year in range(1, 10):
+            want = (D(c.deposit["annual_amount"]) * D("1.03") ** (year - 1)).quantize(D("1"))
+            assert abs(deposit_years[year - 1] - want) <= 1, (c.name, year)
+    if c.printed_class_b:
+        # Class B gets the rest of Available Cash Flow, as printed: the
+        # reserves' earnings in it; whatever is ahead of it (a deposit,
+        # Class A's interest and target paydown, the fees) out.
+        years, row = c.printed_class_b
+        for year in years:
+            b_year = sum((paid["b"].get(p, 0) for p in range(12 * (year - 1) + 1, 12 * year + 1)),
+                         D("0"))
+            assert abs(b_year - row[year - 1]) <= 500, (c.name, year)
     if c.issuer_fee_bounds and c.issuer_fee_bounds[1]:
         # Paddock: 1.5 bp of $67,000,000 is $10,050 a year: the cap holds it to $10,000.
         issuer = _series("Senior Credit Enhanced Bonds — Issuer fee")
         assert abs(abs(sum((issuer.get(p, D(0)) for p in range(1, 13)), D("0"))) - 10000) < CENT
-    # At the sale Class A gets its par back with that month's interest.
-    assert paid["a"][120] == D(c.class_a) + a_month
+
+    # ── The end: the reserves come back and Class A is repaid ───────────────
+    held = sum((D(c.uses[k]) for k in c.held), D("0"))
+    released = _series(f"Subordinate Class A{HELD_RESERVES_RELEASE_SUFFIX}")
+    assert released == {120: held}
+    # The memorandum redeems Class A with them in $5,000 units.
+    assert (held / 5000).to_integral_value(rounding=ROUND_DOWN) * 5000 == c.release_printed
+    # At the sale Class A gets what it still owes back with that month's
+    # interest (its par, less what its target schedule paid down; what was
+    # set aside toward the last date bears interest until then).
+    left_a = replay[119][0][1]
+    month_120 = (replay[114][0][1] * D(c.class_a_rate) / 1200).quantize(CENT)
+    assert abs(paid["a"][120] - left_a - month_120) <= CENT, (c.name, paid["a"][120] - left_a)
 
     # ── The memorandum's projection, read back ──────────────────────────────
     pr = c.projection
-    check_projection(pr, rows, share)
-    a_year = 12 * a_month
+    check_projection(pr, rows, share, earnings_entered=True)
     for year in range(2, 10):
-        # The Coverage Test: Available Cash Flow over the year's Class A
-        # interest (here without the reserves' earnings, engine gap 1).
+        # The Coverage Test as the projection prints it: Available Cash Flow
+        # (the reserves' earnings in it) over the year's Class A interest,
+        # the printed ratio from the projection's steady years on.
         acf = share * by_year(rows, "net_cash_flow", year)
-        assert acf / a_year >= D(c.coverage_test), (c.name, year)
-        if c.class_a_targets:
-            # The printed interest is the target schedule's; the engine pays
-            # interest on the full par (engine gap 2).
-            assert abs(_target_interest(c, year) - pr.junior_interest[year - 1]) <= 1, (c.name, year)
-            assert a_year > pr.junior_interest[year - 1]
-        else:
-            assert abs(a_year - pr.junior_interest[year - 1]) <= 1, (c.name, year)
+        assert acf / a_interest[year] >= D(c.coverage_test), (c.name, year)
+        if year in pr.years:
+            assert abs(acf / a_interest[year] - D(pr.dscr[year - 1])) <= D("0.006"), (c.name, year)
     if c.printed_fees:
         years, row = c.printed_fees
         for year in years:

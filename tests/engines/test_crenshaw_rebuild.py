@@ -47,15 +47,19 @@ statement did not, and is the second answer key. Pages are cited "LOM pdf N"
   Loan (5.44%, interest only for 7 years, then 35-year amortization) are read
   from its dollar rows.
 
-What the engine cannot represent, left out on purpose (the checks say so):
-investment earnings on the reserves ($28,806 a year in the projection's
-Available Cash Flow; the engine's reserves earn nothing); B-2's printed
-paydown schedule from cash flow ahead of Series C (pdf 39; B-2 pays interest
-only here and is repaid at the sale); overdue interest at the coupon plus 2%
-(pdf 114, 144; it compounds at the coupon here); the projection's $20,000
-nonprofit fee and asset manager fee paid from the borrower's 25%, which the
-indenture does not have (the indenture's Project Administrator fee is
-entered, behind B-1); the reserves released at the tender.
+The memorandum's own rules, entered since FOLLOWUPS 401: the reserves'
+investment earnings ($28,806 a year at 3.77%) are in Available Cash Flow, as
+the projection counts them, so B-1's printed coverage matches; B-2's printed
+paydown schedule (pdf 39) from cash flow ahead of Series C, B-2 redeemed
+first from the Surplus Fund; overdue B-1 and B-2 interest at the Default
+Rate, the coupon plus 2% (pdf 114, 144). Still different, on purpose: the
+indenture's Project Administrator fee sits behind B-1 and ahead of B-2,
+while the projection pays its $20,000 nonprofit fee and its asset manager
+fee from the borrower's 25%; so at the printed figures B-2 is short of its
+interest in years 1-3 and its paydown lags (2,135,000 still owed in year 6,
+printed 1,655,000), and Series C is paid nothing before the sale. The second
+test enters the fee where the projection has it and follows the printed B-2
+rows. The projection releases no reserves at the end, and none is entered.
 
 Known differences: the document's first coupon covers a short period (Dec 5
 to June 1); the app pays a full six months. The closing month earns no rent
@@ -116,6 +120,16 @@ B1_RATE, B2_RATE = D("7.5"), D("9")          # LOM pdf 2
 SERIES_C_RATE = D("8")                         # LOM pdf 28
 POOL = {"share_pct": 75, "share_of": "pool"}  # "Available Cash Flow"
 ADMIN_FEE, ADMIN_GROWTH = D("55000"), D("1.03")
+# LOM pdf 39 (definition pdf 110): B-2's Minimum Amortization, the balance
+# after each Jun 1 and Dec 1 from 6/1/2026 (loan months 6, 12, ... 120);
+# nothing until 6/1/2028.
+B2_TARGETS = [2135000] * 4 + [2115000, 2095000, 2050000, 2005000, 1935000, 1860000, 1760000,
+                              1655000, 1520000, 1380000, 1305000, 1230000, 1125000, 1010000,
+                              870000, 725000]
+# LOM pdf 41, 99: the two DSR accounts and the Operating Reserve Fund in a
+# money market fund at 3.77% ($28,806 a year).
+HELD_RESERVES = ("B-1 Debt Service Reserve Account", "B-2 Debt Service Reserve Account",
+                 "Operating Reserve Fund")
 OID_LABEL = f"Mezzanine Series B-1{OID_LABEL_SUFFIX}"
 # The projection's Conventional Loan (LOM pdf 99): 5.44%, interest only for
 # 84 months, then 35-year amortization (year 8 principal $10,795 as printed).
@@ -167,7 +181,7 @@ class Projection:
     revenue: list[int]           # total revenue (EGI)
     noi: list[int]               # Net Operating Income
     issuer: list[int]            # the issuer fee inside it (the engine's is a loan fee)
-    investment: list[int]        # Investment Earnings on the reserve funds (NOT entered)
+    investment: list[int]        # Investment Earnings on the reserve funds
     excess: list[int]            # Excess Cash Flow = NOI + earnings - senior debt service
     acf: list[int]               # the share of it that is "Available Cash Flow"
     junior_interest: list[int]   # the interest the printed coverage ratio divides by
@@ -219,8 +233,11 @@ def by_year(rows: list, attr: str, year: int) -> Decimal:
                D("0"))
 
 
-def check_projection(p: Projection, rows: list, share: Decimal) -> None:
+def check_projection(p: Projection, rows: list, share: Decimal, earnings_entered: bool = False) -> None:
     """The engine's years ``p.years`` read back against the printed rows.
+    ``earnings_entered``: the reserves' investment earnings are in the
+    engine's cash (FOLLOWUPS 401, ``leftover_cash.reserves``); otherwise
+    they are added back here.
 
     Tolerances: every printed figure is rounded to the dollar and each row
     grows from a rounded figure, so revenue is held to $10 and NOI before
@@ -233,15 +250,39 @@ def check_projection(p: Projection, rows: list, share: Decimal) -> None:
         k = y - 1
         assert abs(by_year(rows, "effective_gross_income", y) - p.revenue[k]) <= 10, (p.page, y)
         assert abs(by_year(rows, "noi", y) - p.issuer[k] - p.noi[k]) <= 25, (p.page, y)
-        # The reserves' investment earnings are in the print's cash and not
-        # the engine's (the engine's reserves earn nothing): added back here.
-        left = by_year(rows, "net_cash_flow", y)
-        assert abs(left + p.investment[k] - p.excess[k]) <= 500, (p.page, y)
-        assert abs(share * (left + p.investment[k]) - p.acf[k]) <= 500, (p.page, y)
+        # The reserves' investment earnings are in the print's cash; in the
+        # engine's when entered, else added back here.
+        left = by_year(rows, "net_cash_flow", y) + (0 if earnings_entered else p.investment[k])
+        assert abs(left - p.excess[k]) <= 500, (p.page, y)
+        assert abs(share * left - p.acf[k]) <= 500, (p.page, y)
     for k in range(10):
         # The printed coverage ratio is the printed share over the printed interest.
         ratio = (D(p.acf[k]) / p.junior_interest[k]).quantize(D("0.01"), rounding=ROUND_HALF_UP)
         assert ratio == D(p.dscr[k]), (p.page, k + 1)
+
+
+def junior_months(modules: list, ncf: list[Decimal], equity_first: Decimal, last: int) -> list[list]:
+    """Replay the levered series (which pays the juniors as the waterfall
+    does, ``tests/engines/test_junior_rules_401.py``) month by month to
+    period ``last``: for each period, one ``(interest charged, principal
+    owed after)`` per leftover-cash loan, in stack order."""
+    from app.engines.equity_flows import equity_series, funders_in_stack_order
+
+    funders = funders_in_stack_order(modules, {})
+    juniors = [f for f in funders if f.leftover is not None]
+    out = []
+    for period in range(last + 1):
+        before = [(f.interest_owed, f.principal_owed, f.paid_from_cash) for f in juniors]
+        equity_series([ncf[period]], funders, None,
+                      equity_first=equity_first if period == 0 else D("0"),
+                      closing_index=0 if period == 0 else None)
+        month = []
+        for f, (owed, principal, paid) in zip(juniors, before, strict=True):
+            principal_paid = principal - f.principal_owed if period else D("0")
+            interest_paid = (f.paid_from_cash - paid) - principal_paid
+            month.append((interest_paid + f.interest_owed - owed, f.principal_owed))
+        out.append(month)
+    return out
 
 
 def loan_payment(par: Decimal, rate: Decimal, io_months: int, years: int, month: int) -> Decimal:
@@ -292,7 +333,7 @@ B2_PRINTED_INTEREST = [190015, 192150, 191250, 186525, 177300, 162900, 142875, 1
 B_DSCR_PRINTED = ["0.96", "1.00", "1.07", "1.15", "1.24", "1.35", "1.49", "1.28", "1.42", "1.57"]
 
 
-async def _seed(session: AsyncSession) -> dict:
+async def _seed(session: AsyncSession, admin_fee_in_share: bool = True) -> dict:
     org, user = await seed_org(session)
     opp = await seed_opportunity(session, org, user, name="4252 Crenshaw rebuild")
     dm, inputs, income, admin_line = await seed_deal_model_with_financials(session, opp, user)
@@ -346,17 +387,34 @@ async def _seed(session: AsyncSession) -> dict:
         amort_term_years=CONV_YEARS, tax_status="taxable", financing_group="Freddie Mac",
         carry=loan_carry(CONV_RATE, CONV_IO, CONV_YEARS),
     )
-    # Unpaid interest on every junior builds up and itself bears interest;
-    # an unpaid fee installment is carried forward (LOM pdf 33-34).
+    # Unpaid interest on every junior builds up and itself bears interest,
+    # overdue interest on B-1 and B-2 at the Default Rate, the coupon plus 2%
+    # (pdf 114, 144); an unpaid fee installment is carried forward (LOM pdf
+    # 33-34). The reserves' earnings are in Available Cash Flow (pdf 42);
+    # the projection releases none of them (pdf 99). B-2 is paid down on its
+    # Minimum Amortization ahead of Series C and redeemed first from the
+    # Surplus Fund (pdf 34, 39).
     b1 = _loan(
         dm.id, "Mezzanine Series B-1", 3, B1, B1_RATE, carry={"carry_type": "pi"},
         issue_price_pct=98.225,
-        leftover_cash={**POOL, "pays": "interest", "compounds": True, "fee_after": {
-            "label": "Project Administrator fee", "annual_amount": 55000, "growth_pct": 3,
-            "cumulative": True}},
+        leftover_cash={**POOL, "pays": "interest", "compounds": True, "overdue_spread_pct": 2,
+                       "reserves": {"amount": str(sum(D(USES[k]) for k in HELD_RESERVES)),
+                                    "earnings_rate_pct": 3.77},
+                       **({"fee_after": {
+                           "label": "Project Administrator fee", "annual_amount": 55000,
+                           "growth_pct": 3, "cumulative": True}} if admin_fee_in_share else {})},
     )
     b2 = _loan(dm.id, "Mezzanine Series B-2", 4, B2, B2_RATE, carry={"carry_type": "pi"},
-               leftover_cash={**POOL, "pays": "interest", "compounds": True})
+               leftover_cash={**POOL, "pays": "interest", "compounds": True,
+                              "overdue_spread_pct": 2, "redeemed_from_surplus": True,
+                              "target_balances": {"every_months": 6, "first_month": 6,
+                                                  "balances": B2_TARGETS}})
+    if not admin_fee_in_share:
+        # The projection's reading: the B-2 Capitalized Interest Account pays
+        # B-2's first interest (pdf 35; B-1 row "release (25,409)"), the
+        # existing fund that pays a loan's interest (FINANCIAL_MODEL 2.28).
+        b2.source["reserve_fund"] = {"amount": float(USES["B-2 Capitalized Interest Account"]),
+                                     "pays_interest": True}
     # The last piece is left for the app to size: whatever the costs still
     # need once the four entered pieces are in.
     c = _loan(dm.id, "Subordinate Series C", 5, 0, SERIES_C_RATE, carry={"carry_type": "pi"},
@@ -371,6 +429,8 @@ async def _seed(session: AsyncSession) -> dict:
     loans = [senior, conventional, b1, b2, c]
     session.add_all([*loans, equity])
     for label, amount in USES.items():
+        if label == "B-2 Capitalized Interest Account" and not admin_fee_in_share:
+            continue   # the engine writes it as B-2's own fund line
         session.add(UseLine(
             project_id=project.id, label=label, amount=D(amount), phase="acquisition",
             cost_category="acquisition" if label.startswith("Acquisition") else "soft",
@@ -505,7 +565,7 @@ async def test_4252_crenshaw_rebuilt_in_the_app(session: AsyncSession) -> None:
         assert abs(sum(issuer[p] for p in range(12 * year + 1, 12 * year + 13)) - D("18012.50")) < D("0.05")
 
     # ── LOM pdf 99: the memorandum's projection, read back ──────────────────
-    check_projection(CRENSHAW_PROJECTION, rows, D("0.75"))
+    check_projection(CRENSHAW_PROJECTION, rows, D("0.75"), earnings_entered=True)
     b_year = B1 * B1_RATE / 100 + B2 * B2_RATE / 100           # $620,775
     for k in range(10):
         ratio = D(CRENSHAW_PROJECTION.acf[k]) / (
@@ -516,7 +576,7 @@ async def test_4252_crenshaw_rebuilt_in_the_app(session: AsyncSession) -> None:
     # 41); the projection itself misses it in years 1 and 2 (0.96, 1.00),
     # and so does the rebuild, even with the reserves' earnings added back.
     assert abs(b_year - CRENSHAW_PROJECTION.junior_interest[1] - B2_PRINTED_INTEREST[1]) < 1
-    acf2 = D("0.75") * (by_year(rows, "net_cash_flow", 2) + CRENSHAW_PROJECTION.investment[1])
+    acf2 = D("0.75") * by_year(rows, "net_cash_flow", 2)
     assert abs(acf2 / b_year - D(CRENSHAW_PROJECTION.acf[1]) / b_year) < D("0.001")
     assert acf2 / b_year < D("1.05")
 
@@ -551,15 +611,66 @@ async def test_4252_crenshaw_rebuilt_in_the_app(session: AsyncSession) -> None:
         if paid["c"].get(p, 0) > 0:
             assert paid["b2"].get(p, 0) >= b2_month, p
         c_paid_before_sale += paid["c"].get(p, 0)
-    # At the printed figures B-2 is paid less than its interest until year 10
-    # (the indenture's administrator fee sits ahead of it; the projection pays
-    # its fees from the borrower's 25% instead): C is paid nothing in years 1
-    # to 9, then a little in year 10 before the sale. (The projection pays C a
-    # little every year from year 2: $1,546, $5,090, ...)
-    assert all(paid["c"].get(p, 0) == 0 for p in range(1, 109))
-    assert c_paid_before_sale > 0
+    # At the printed figures the indenture's administrator fee sits ahead of
+    # B-2 (the projection pays its fees from the borrower's 25% instead): B-2
+    # is paid less than its interest in years 1 to 3, then catches up and
+    # pays down behind its Minimum Amortization, so C is paid nothing before
+    # the sale. (The projection pays C a little every year from year 2:
+    # $1,546, $5,090, ...; the variant below takes the fee out and matches.)
+    assert c_paid_before_sale == 0
+    modules = (await session.execute(
+        select(CapitalModule).where(CapitalModule.scenario_id == dm_id))).scalars().all()
+    replay = junior_months(modules, [D(str(r.net_cash_flow)) for r in rows], D("0"), 119)
+    b2_owed = [replay[12 * y][1][1] for y in range(1, 10)]
+    assert b2_owed[:6] == [B2] * 6                       # printed: down to 1,655,000 by year 6
+    assert B2_PRINTED_BALANCE[8] < b2_owed[8] < B2       # behind its schedule, catching up
 
-    # At the sale each mezzanine piece gets its par back with that month's interest.
-    assert paid["b1"][120] == B1 + b1_month
-    assert paid["b2"][120] == B2 + b2_month
-    assert paid["c"][120] > SERIES_C     # par plus the interest that built up
+
+# Appendix B's B-2 balance at each year end (pdf 99), and what it pays.
+B2_PRINTED_BALANCE = [2135000, 2135000, 2095000, 2005000, 1860000, 1655000, 1380000, 1230000,
+                      1010000]
+
+
+@pytest.mark.asyncio
+@pytest.mark.integration
+async def test_crenshaw_b2_follows_its_printed_schedule_with_the_fee_where_the_projection_has_it(
+    session: AsyncSession,
+) -> None:
+    """The projection pays the administrator from the borrower's 25%, not
+    ahead of B-2 as the indenture does, and pays B-2's first interest from
+    its Capitalized Interest Account. Entered that way, B-2's Minimum
+    Amortization (FOLLOWUPS 401 rule 2) follows the printed B-2 rows: its
+    balance falls on the schedule, its interest with it, and the combined
+    Series B coverage is the printed one.
+
+    Known difference: the engine's first year is twelve full months of
+    interest (the print's first coupon runs Dec 5 to Jun 1, and its year 1
+    pays B-1 $423,863 rather than $428,625), so B-2 starts about $16,000
+    short. It makes that up from year 3 and is paid down behind the
+    schedule: within $35,000 of the printed balance every year ($25,976 in
+    year 9), the interest within $4,000 (the higher balance, and what was
+    overdue at the Default Rate). Series C, paid only once B-2 is
+    current, gets nothing in years 2 to 9 (the print: $1,546 to $9,671)."""
+    ids = await _seed(session, admin_fee_in_share=False)
+    dm_id = ids["dm"]
+    rows = (await session.execute(
+        select(CashFlow).where(CashFlow.scenario_id == dm_id).order_by(CashFlow.period)
+    )).scalars().all()
+    modules = (await session.execute(
+        select(CapitalModule).where(CapitalModule.scenario_id == dm_id))).scalars().all()
+    replay = junior_months(modules, [D(str(r.net_cash_flow)) for r in rows], D("0"), 119)
+    for year in range(2, 10):
+        months = range(12 * (year - 1) + 1, 12 * year + 1)
+        b2_interest = sum((replay[p][1][0] for p in months), D("0"))
+        owed = replay[12 * year][1][1]
+        assert B2_PRINTED_BALANCE[year - 1] <= owed <= B2_PRINTED_BALANCE[year - 1] + 35000, year
+        assert abs(b2_interest - B2_PRINTED_INTEREST[year - 1]) <= 4000, year
+        acf = D("0.75") * by_year(rows, "net_cash_flow", year)
+        b1_interest = sum((replay[p][0][0] for p in months), D("0"))
+        assert abs(acf / (b1_interest + b2_interest) - D(B_DSCR_PRINTED[year - 1])) <= D("0.015"), year
+    # From year 3 B-2 is paid more than its interest: the schedule's principal.
+    paid_b2 = await _paid(session, dm_id, ids["b2"])
+    for year in range(3, 10):
+        months = range(12 * (year - 1) + 1, 12 * year + 1)
+        assert sum((paid_b2.get(p, D("0")) for p in months), D("0")) > sum(
+            (replay[p][1][0] for p in months), D("0")), year
