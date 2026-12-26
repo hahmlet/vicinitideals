@@ -1469,7 +1469,53 @@ def court_shape(design: Design, rules: "ZoneResolution") -> "Shape | None":
     return court_across(design, rules, turning=False).turn_shape
 
 
+#: The courts :func:`court_across` answered for the lot being screened, by the
+#: very design and rules asked of (each held, so its id stays its own); None
+#: outside :func:`asked_once`.
+_COURTS: contextvars.ContextVar[dict[tuple, tuple] | None] = contextvars.ContextVar("courts_asked", default=None)
+
+
+@contextlib.contextmanager
+def asked_once() -> Iterator[None]:
+    """One lot's screen, which asks :func:`court_across` the same thing some
+    hundred times over: it is worked out once. Nothing screened changes a
+    design or a zone's rules once made."""
+    token = _COURTS.set({})
+    try:
+        yield
+    finally:
+        _COURTS.reset(token)
+
+
 def court_across(
+    design: Design,
+    rules: "ZoneResolution",
+    alley: Alley | None = None,
+    *,
+    corner: bool = False,
+    turning: bool = True,
+    fix: Fix | None = None,
+) -> Across:
+    """:func:`_court_across`, once for the same question inside :func:`asked_once`."""
+    held = _COURTS.get()
+    if held is None:
+        return _court_across(design, rules, alley, corner=corner, turning=turning, fix=fix)
+    key = (id(design), id(rules), alley, corner, turning, fix)
+    got = held.get(key)
+    if got is None:
+        got = held[key] = (
+            _court_across(design, rules, alley, corner=corner, turning=turning, fix=fix), design, rules
+        )
+        if len(held) > COURTS_KEPT:
+            del held[next(iter(held))]
+    return got[0]
+
+
+#: Courts one lot keeps (:func:`asked_once`).
+COURTS_KEPT = 4096
+
+
+def _court_across(
     design: Design,
     rules: "ZoneResolution",
     alley: Alley | None = None,

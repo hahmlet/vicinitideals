@@ -56,6 +56,7 @@ nothing is classified and every run is kept, as before.
 
 from __future__ import annotations
 
+import functools
 import heapq
 import math
 from typing import Any, Callable, Iterable, Mapping, Sequence
@@ -393,15 +394,37 @@ def routed(
     the shape it gets (the raster is half a foot a cell, or coarser on a
     big lot), never trusts it. ``shift`` moves the raster that fraction of a
     cell along both axes: a band narrower than a cell that one raster steps
-    over, the other lands in."""
-    lines = tuple(lines)
-    street_lines = [LineString(((x1, y1), (x2, y2))) for x1, y1, x2, y2 in streets]
-    if not plan or not plan.get("fits") or not street_lines:
+    over, the other lands in. The same drive on the same ground is asked for
+    some ten times over: it is routed once."""
+    if not plan or not plan.get("fits"):
         return None
-    building = _poly(plan.get("building"))
+    building, lane, court = (tuple(map(tuple, plan.get(k) or ())) for k in ("building", "lane", "court"))
+    return _routed(
+        building, lane, court, lot, tuple(map(tuple, lines)), tuple(map(tuple, streets)), width_ft, keep_ft, avoid, shift
+    )
+
+
+@functools.lru_cache(maxsize=256)
+def _routed(
+    building_ring: tuple[Any, ...],
+    lane_ring: tuple[Any, ...],
+    court_ring: tuple[Any, ...],
+    lot: BaseGeometry | None,
+    lines: tuple[Line, ...],
+    streets: tuple[Line, ...],
+    width_ft: float | None,
+    keep_ft: float,
+    avoid: BaseGeometry | None,
+    shift: float,
+) -> BaseGeometry | None:
+    """:func:`routed` of one plan's rings; read of these alone."""
+    street_lines = [LineString(((x1, y1), (x2, y2))) for x1, y1, x2, y2 in streets]
+    if not street_lines:
+        return None
+    building = _poly(building_ring)
     if building is None:
         return None
-    lane, court = (_poly(plan.get(k)) for k in ("lane", "court"))
+    lane, court = _poly(lane_ring), _poly(court_ring)
     if lane is None and court is None:
         return None
     land = ground(lot, lines)

@@ -9,8 +9,10 @@ import math
 
 import numpy as np
 import pytest
+import shapely
 
 from flats.geom.dem_window import elevations
+from flats.fit import front_drive
 from flats.fit.front_drive import _cheapest
 from flats.score import turns
 
@@ -112,3 +114,29 @@ def test_a_courts_fixes_come_in_the_same_order():
         assert got == tuple(sorted(kept, key=lambda fix: (turns.paving(shape, fix), fix)))
         asked += len(found) > 1
     assert asked > 10
+
+
+def test_a_drive_is_routed_once_and_again_for_anything_it_is_read_from(monkeypatch):
+    """FOLLOWUPS 528: the same drive on the same ground, asked for again, is
+    the one found; another strip, place to avoid, raster, lot or plan is not."""
+    routes = []
+    route = front_drive._route
+    monkeypatch.setattr(front_drive, "_route", lambda *a, **kw: routes.append(kw) or route(*a, **kw))
+    front_drive._routed.cache_clear()
+    plan = {
+        "fits": True,
+        "building": [[20, 40], [60, 40], [60, 70], [20, 70], [20, 40]],
+        "court": [[20, 80], [60, 80], [60, 98], [20, 98], [20, 80]],
+    }
+    lot, how = shapely.box(0, 0, 80, 100), {"streets": ((0.0, 0.0, 80.0, 0.0),), "width_ft": 10.0}
+    first = front_drive.routed(plan, lot, **how)
+    assert first is not None and front_drive.routed(dict(plan), shapely.box(0, 0, 80, 100), **how).equals(first)
+    assert len(routes) == 1
+    others = (
+        (plan, lot, {"keep_ft": 3.0}), (plan, lot, {"shift": 0.5}), (plan, lot, {"avoid": shapely.box(60, 40, 80, 45)}),
+        (plan, lot, {"width_ft": 9.0}), (plan, shapely.box(0, 0, 81, 100), {}), ({**plan, "lane": plan["court"]}, lot, {}),
+    )
+    for n, (at, on, more) in enumerate(others, 2):
+        assert front_drive.routed(at, on, **{**how, **more}) is not None
+        assert len(routes) == n
+    assert front_drive.routed({**plan, "fits": False}, lot, **how) is None and len(routes) == 7

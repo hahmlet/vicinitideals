@@ -2699,6 +2699,51 @@ types:
     approved_by: null
     approved_on: null
     raised_from: [FOUNDATION_STAIR_TIGHT]
+  FOUNDATION-LOWER-FLOOR:
+    description: "At today's floor a door needs more than six steps, or the steps have no room; with the slab set 6 to 24 in lower into the slope they do not. The ground is dug 5 ft out all round, a low wall holds the uphill side, and a door facing it has a landing and steps up. The note gives the dig, the wall, the doors with steps up, whether cars stand behind the wall, whether the street is uphill of the drain, and the cost. Steph 2026-12-24 (rulings.yaml 2026-12-24-lower-floor-green-with-flags): \"I'm good with our guesses on everything. Green, with flags\". A note only: the colour does not move."
+    kind: categorical
+    risk: possible
+    severity: 1
+    absorbs: null
+    resolution: measurement
+    scope: per_lot
+    key: [lot]
+    path: "Have a civil engineer size the low wall and the drain, survey the uphill ground, and ask the building department whether the wall needs its own permit"
+    priority: later
+    status: pending
+    approved_by: null
+    approved_on: null
+    raised_from: [FOUNDATION_LOWER_FLOOR]
+  FOUNDATION-LOWER-WALL-UNREAD:
+    description: "The building passes only with its floor set lower into the slope behind a low wall, and the place's rule on a wall in a yard is not in the stored code (flats/config/yard_walls.yaml: Gresham, Troutdale, Wood Village, Durham, Rivergrove, Johnson City, Maywood Park, Lake Oswego). Held YELLOW, never GREEN, until that rule is read."
+    kind: categorical
+    risk: possible
+    severity: 4
+    absorbs: null
+    resolution: document_review
+    scope: per_lot
+    key: [lot]
+    path: "Fetch and read the place's fence and wall chapter, and enter it in flats/config/yard_walls.yaml"
+    priority: next
+    status: pending
+    approved_by: null
+    approved_on: null
+    raised_from: [FOUNDATION_LOWER_WALL_UNREAD]
+  FOUNDATION-LOWER-WALL-PIPE:
+    description: "The building passes only with its floor set lower into the slope, and the low wall that needs, dug 5 ft out from the building, stands on the ground a building keeps clear of a public pipe, a sewer easement or a tower (flats/config/utility_ground.yaml). Held YELLOW, never GREEN, and never RED for this alone (rulings.yaml 2026-12-25-low-wall-clear-of-pipes-coordinator-call)."
+    kind: categorical
+    risk: possible
+    severity: 4
+    absorbs: null
+    resolution: measurement
+    scope: per_lot
+    key: [lot]
+    path: "Ask the pipe's owner how near a low retaining wall may be dug, and have the pipe located"
+    priority: next
+    status: pending
+    approved_by: null
+    approved_on: null
+    raised_from: [FOUNDATION_LOWER_WALL_PIPE]
   FOUNDATION-PILES:
     description: "The lot's ground class (from the soil survey) is soft or swelling, so the building needs screw piles (B+P), which stand the floors about 25 in higher than a slab. Steph 2026-12-04 (rulings.yaml 2026-12-04-pile-ground-green-with-flag): needing piles is a foundation cost, not a screen failure, so the six-step cap and the steps' room are judged on A or B door heights as on ordinary ground, and the lot keeps its colour with this note giving the B+P floor at the worst door. A note only: the colour does not move."
     kind: categorical

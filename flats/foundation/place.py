@@ -22,7 +22,7 @@ from typing import Any
 
 from flats.foundation import doors as door_face
 from flats.foundation import ground as grounds
-from flats.foundation import measure
+from flats.foundation import lowered, measure
 from flats.foundation.frame import Frame, frame
 from flats.foundation.measure import Measured
 from flats.foundation.settings import Settings
@@ -48,6 +48,10 @@ class Placed:
     #: coordinates), for the main entrance's distance from grade
     #: (:mod:`flats.ingest.entrance_grade`). None where nothing was measured.
     ground: Any = None
+    #: The low wall's line round a building set lower into the slope
+    #: (:func:`flats.foundation.lowered.wall_line`; FOLLOWUPS 528), on
+    #: ``ground``, the natural ground. Empty at today's floor.
+    wall: tuple[lowered.Station, ...] = ()
 
 
 def grid_xy(s: Settings) -> tuple[Any, Any]:
@@ -70,8 +74,10 @@ def place(
     tlid: str | None = None,
     county: str | None = None,
     grid: tuple[Any, Any] | None = None,
+    lower_in: float = 0.0,
 ) -> Placed:
-    """MEASURE the building drawn as ``ring`` (EPSG:2913 ft)."""
+    """MEASURE the building drawn as ``ring`` (EPSG:2913 ft), its slab
+    ``lower_in`` lower than today's (:mod:`flats.foundation.lowered`)."""
     import numpy as np
 
     street = frame(ring, streets)
@@ -92,8 +98,11 @@ def place(
     if z is None:
         return Placed(fr, street, turned, rule, None, "LookupError: no elevation model covers the whole grid")
     g = grounds.cell_grid(z.tolist(), s, cell, f"{src_name} grid")
-    m = measure.measure(g, s, tlid=tlid, county=county,
-                        inputs={"door_face": door_face.AWAY if turned else door_face.STREET, "door_face_rule": rule})
+    inputs = {"door_face": door_face.AWAY if turned else door_face.STREET, "door_face_rule": rule}
+    if lower_in > 0:
+        m = measure.measure_lowered(g, lower_in, s, tlid=tlid, county=county, inputs=inputs)
+        return Placed(fr, street, turned, rule, m, ground=g, wall=tuple(lowered.wall_line(g, m.lowered.level_z, s)))
+    m = measure.measure(g, s, tlid=tlid, county=county, inputs=inputs)
     return Placed(fr, street, turned, rule, m, ground=g)
 
 

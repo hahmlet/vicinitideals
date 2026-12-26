@@ -272,8 +272,15 @@ def _load_registry_cached(path: str, mtime_ns: int) -> Registry:
     return parse_registry(Path(path).read_text(encoding="utf-8"))
 
 
+@lru_cache(maxsize=8)
+def _resolved(path: Path) -> Path:
+    """Where a whole path leads, asked of the disk once: a screen reads the
+    rule set thousands of times a lot. The file itself is looked at every time."""
+    return path.resolve()
+
+
 def load_registry(path: Path = REGISTRY_PATH) -> Registry:
-    path = path.resolve()
+    path = _resolved(path) if path.is_absolute() else path.resolve()
     return _load_registry_cached(str(path), path.stat().st_mtime_ns)
 
 
@@ -284,7 +291,7 @@ def _load_rules_cached(path: str, mtime_ns: int) -> ColourRules:
 
 
 def load_rules(path: Path = COLOUR_PATH) -> ColourRules:
-    path = path.resolve()
+    path = _resolved(path) if path.is_absolute() else path.resolve()
     return _load_rules_cached(str(path), path.stat().st_mtime_ns)
 
 
