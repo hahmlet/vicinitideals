@@ -50,3 +50,11 @@ def test_a_wall_is_measured_as_the_place_measures_it() -> None:
     # A place that lets no wall into a yard lets a low one in no more than a high one.
     assert not canby.allows(yw.OTHER, 1, 12)
     assert yw.rule_for("or/clackamas/milwaukie").allows(yw.STREET, 90, 12)
+
+
+def test_troutdale_keeps_the_tighter_of_its_two_limits() -> None:
+    """TDC 5.050: 4 and 7 ft on a residential lot, 3 1/2 and 6 on a commercial one."""
+    troutdale = yw.rule_for("or/multnomah/troutdale")
+    assert troutdale.read
+    assert troutdale.allows(yw.STREET, 42, 12) and not troutdale.allows(yw.STREET, 43, 12)
+    assert troutdale.allows(yw.OTHER, 72, 12) and not troutdale.allows(yw.OTHER, 73, 12)

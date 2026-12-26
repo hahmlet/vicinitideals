@@ -1048,6 +1048,20 @@ code:
     extraction: plain
     # One section, so the thinness guard would read it as a landing page.
     allow_thin: true
+  # TDC 5.050, Fences, Walls and Windscreens: how tall a low retaining wall may
+  # stand in a required yard. Read 2026-12-26 for FOLLOWUPS 528
+  # (flats/config/yard_walls.yaml), cut from the held copy of the code book
+  # (Supplement No. 1, November 2025), whose fingerprint is the one the stored
+  # page maps carry; the publisher's site asks for a bot check. The contents list
+  # prints one space after the number, the section itself two.
+  - id: "5.050.fences-walls"
+    url: https://api.municode.com/PublicationPdfDownload/1813
+    title: "TDC 5.050 Fences, Walls and Windscreens"
+    start: "5.050  Fences, Walls and Windscreens."
+    end: "5.060  Decks."
+    extraction: plain
+    # One section, so the thinness guard would read it as a landing page.
+    allow_thin: true
   # FOLLOWUPS 105 round 6 (2026-11-29): the section the residential district
   # standards send accessory structures to (3/3.130.txt#L22, L50, L76, L98,
   # L160; 3/3.230.txt#L45). It governs "accessory structures affiliated with
