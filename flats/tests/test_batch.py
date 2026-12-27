@@ -1198,3 +1198,17 @@ def test_the_command_screens_in_workers_set_up_by_the_module_that_screens(tmp_pa
     assert bridge()["cached_lots"] == 2
     afresh = bridge("--no-cache")
     assert afresh["cache"] is None and afresh["computed_lots"] == 2
+
+
+def test_a_heavy_lot_is_collected_before_the_next_is_booked(monkeypatch) -> None:
+    """2026-12-26: the two lots after 1S102BD03800 were booked at its 12 GB."""
+    swept = []
+    monkeypatch.setattr(quadfit, "_work_chunk", lambda rows: _fake_records(rows[0]))
+    monkeypatch.setattr(batch, "_reset_peak", lambda: True)
+    monkeypatch.setattr(batch.gc, "collect", lambda: swept.append("collect"))
+    monkeypatch.setattr(batch, "_trim", lambda: swept.append("trim"))
+    for peak, want in ((900.0, []), (1_500.0, ["trim"]), (12_000.0, ["collect", "trim"])):
+        swept.clear()
+        monkeypatch.setattr(batch, "_peak_mb", lambda peak=peak: peak)
+        batch.screen_one(0, _row("a", 0.2))
+        assert swept == want
