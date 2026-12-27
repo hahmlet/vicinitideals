@@ -785,10 +785,10 @@
   question: Should land price per home screen lots out?
   ruling: >-
     A label, never a screen: price per home is shown and filtered on the
-    Lots page (starting at $30,000 a home); it does not change a lot's
-    colour.
+    Lots page (starting at $100,000 a home since 2026-12-27, "For now, make
+    it $100k per home"; $30,000 before); it does not change a lot's colour.
   effect: Colour is unchanged; the Lots page carries a price-per-home label and filter.
-  source: Steph 2026-10-10, FOLLOWUPS 66 (flats/config/price.yaml)
+  source: Steph 2026-10-10, amount 2026-12-27, FOLLOWUPS 66 and 550 (flats/config/price.yaml)
   encoded_in: [flats/config/price.yaml]
 
 - id: 2026-10-14-existing-buildings-stay-green
