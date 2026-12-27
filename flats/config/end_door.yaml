@@ -1,0 +1,151 @@
+# The street-end front door: where one entrance on the 25 ft end wall meets the
+# place's own entrance rule (FOLLOWUPS 179; flats/rules/end_door.py).
+#
+# Steph 2026-12-27 (rulings.yaml 2026-12-27-street-end-front-door): "Side door
+# entrance is approved." The building may stand end-on to the street, the end
+# home's front door on the 25 ft end wall. A plan drawn that way passes the
+# street-door rule only where the place is listed under `places` here; anywhere
+# else it stays YELLOW, with the reason under `held` or, failing one, `unread`.
+#
+# Read 2026-12-27 from the stored text of every place whose entrance rule binds.
+# What each entry was read for:
+#   * the text is met by ONE entrance on the building (not one a home);
+#   * the entrance may face the street from the end wall: no porch, no distance
+#     the end wall cannot keep;
+#   * nothing asked of the street end is known to be missed by it.
+# How much glass a place asks of that wall is not read here: that is the window
+# check's own (FOLLOWUPS 187), run on every lot's drawn plan. The factory's wall
+# with its door on it holds 15.2 percent, the whole door counted (Factory-Sim
+# glazing-by-face 2026-12-27), so a text known to ask for more is held below.
+#
+# Each place:
+#   section:  the place's section, for the flag.
+#   entrance: the stored text of the rule. The zone's own entrance_faces_street
+#             quote must be of this document (`#Lnn` taken off), so a district
+#             with an entrance rule of its own is never read under this one.
+#   says:     its deciding words, verbatim, whitespace aside.
+#   zones:    only these zones; every zone the document governs where left out.
+#   wall:     what the code measures the entrance's 8 or 10 ft from -- `home`
+#             (the longest street-facing wall of the dwelling unit: on the end
+#             home that is the end wall) or `building` (the structure's: on a
+#             corner lot that is the 80 ft side facing the other street, so a
+#             corner lot is held YELLOW).
+#   asks:     what else the text wants of the end wall, for the flag.
+places:
+  - layer: or/multnomah/portland
+    section: "PCC 33.110.230.C"
+    entrance: "or/multnomah/portland/33.110/33.110.230.txt#L15-L24"
+    says: "At least one main entrance for each structure must"
+    wall: home
+  - layer: or/multnomah/portland
+    section: "PCC 33.120.231.C"
+    entrance: "or/multnomah/portland/33.120/33.120.231.txt#L11-L30"
+    says: "At least one main entrance for each structure must"
+    wall: building
+  - layer: or/multnomah/portland
+    section: "PCC 33.130.250.C"
+    entrance: "or/multnomah/portland/33.130/33.130.250.txt#L11-L25"
+    says: "At least one main entrance for each structure must"
+    wall: building
+  - layer: or/multnomah/_unincorporated
+    section: "PCC 33.110.230.C (Multnomah County's urban pockets)"
+    entrance: "or/multnomah/_unincorporated/33.110.txt#L778-L799"
+    says: "At least one main entrance for each structure must"
+    wall: home
+  - layer: or/washington/_unincorporated
+    section: "CDC 430-84.3 B(1)"
+    entrance: "or/washington/_unincorporated/cdc.430-84.middle-housing.txt#L156-L171"
+    says: "At least one main entrance for each Triplex or Quadplex structure must meet the standards"
+    wall: home
+  - layer: or/washington/beaverton
+    section: "BDC 60.05 middle housing design standards, S2"
+    entrance: "or/washington/beaverton/bdc.60.05.design-review-standards.txt#L2446-L2469"
+    says: "At least one entry to each structure containing at least one dwelling shall meet the standards"
+    zones: [RMA, RMB, RMC, CM-RM]
+    wall: home
+  - layer: or/clackamas/_unincorporated
+    section: "ZDO 845.02"
+    entrance: "or/clackamas/_unincorporated/zdo.845.txt#L25-L41"
+    says: "At least one external door that enters into a common room of the triplex or quadplex shall comply"
+    wall: home
+    asks: "the end door opens into a shared room of the home (living, dining, kitchen)"
+  - layer: or/clackamas/milwaukie
+    section: "MMC 19.505.1"
+    entrance: "or/clackamas/milwaukie/19.505/19.505.1.txt#L228-L238"
+    says: "At least one main entrance must meet both of the following standards."
+    wall: building
+  - layer: or/multnomah/troutdale
+    section: "TDC 8.120.C.2"
+    entrance: "or/multnomah/troutdale/8/8.120.txt#L42-L46"
+    says: "At least one (1) main entrance for each triplex or quadplex structure must"
+    zones: [LDR-1, LDR-2, MDR]
+    wall: home
+  - layer: or/multnomah/fairview
+    section: "FMC 19.30.040"
+    entrance: "or/multnomah/fairview/19.30/19.30.040.txt#L16-L51"
+    says: "At least one main entrance for each single-unit dwelling, duplex, triplex or quadplex structure must meet the standards"
+    wall: home
+    asks: "two of the design features the section lists, on the street end"
+  - layer: or/clackamas/oregon-city
+    section: "OCMC 17.16.060"
+    entrance: "or/clackamas/oregon-city/17.zoning.txt#L5400-L5413"
+    says: "At least one main entrance for each triplex or quadplex structure must"
+    wall: home
+    asks: "five of the design elements in OCMC 17.14.040.A on the street end"
+  - layer: or/clackamas/wilsonville
+    section: "WDC 4.113"
+    entrance: "or/clackamas/wilsonville/4/4.113.txt#L319-L332"
+    says: "At least one main entrance for each triplex or quadplex must meet the standards"
+    wall: home
+  - layer: or/washington/forest-grove
+    section: "FGDC 17.8.710"
+    entrance: "or/washington/forest-grove/17.8/17.8.710.txt#L131-L145"
+    says: "At least one main entrance for each structure containing at least one dwelling unit must meet the following standards"
+    wall: home
+    asks: "the end door has glass in it"
+  - layer: or/washington/sherwood
+    section: "SDC 16.14"
+    entrance: "or/washington/sherwood/sdc.16.14.residential-design.txt#L70-L104"
+    says: "At least one main entrance for each residential structure, or each townhome unit, must meet the following standards."
+    wall: home
+
+# Read, and not met by one door on the street end: the reason, for the flag.
+# `document` is the start of the zone's own entrance_faces_street quote.
+held:
+  - document: "or/multnomah/gresham/7/7.0420.txt"
+    quote: "or/multnomah/gresham/7/7.0420.txt#L154-L160"
+    says: "shall occupy a minimum of 17 percent of the total"
+    why: "Gresham wants 17 percent of the street end in glass and its door, and the factory's wall has 15.2"
+  - document: "or/washington/hillsboro/cdc.12.50.700-920.design.txt"
+    quote: "or/washington/hillsboro/cdc.12.50.700-920.design.txt#L40-L43"
+    says: "At least one main entrance to a dwelling"
+    why: "Hillsboro's text can be read as one street door for the building or one for each home"
+  - document: "or/washington/_unincorporated/cdc.392.mixed-use.txt"
+    quote: "or/washington/_unincorporated/cdc.392.mixed-use.txt#L336-L338"
+    says: "Buildings must have at least one primary entrance door facing a public sidewalk."
+    why: "this district wants more glass on the street end than the factory's wall has"
+  - document: "or/washington/_unincorporated/cdc.431.transit-design.txt"
+    quote: "or/washington/_unincorporated/cdc.431.transit-design.txt#L518-L529"
+    says: "In no case shall the primary entry be accessed through a side yard"
+    why: "each townhouse needs its own door straight from the street, never through a side yard"
+  - document: "or/washington/beaverton/bdc.70.downtown.txt"
+    quote: "or/washington/beaverton/bdc.70.downtown.txt#L2410-L2445"
+    says: "At least one primary building entrance shall face the primary"
+    why: "downtown Beaverton sets the entry's place and width on each street front, which one end door is not shown to meet"
+  - document: "or/washington/tigard/18.280/18.280.040.txt"
+    quote: "or/washington/tigard/18.280/18.280.040.txt#L159-L162"
+    says: "The main entrance of each rowhouse must face the street."
+    why: "Tigard's rule here is written for each home's own entrance"
+  - document: "or/clackamas/canby/16.21/16.21.040.txt"
+    quote: "or/clackamas/canby/16.21/16.21.040.txt#L5-L12"
+    says: "At least one main entrance for each structure must"
+    why: "Canby's stored text is written for one and two homes and is not clear for four"
+  - document: "or/clackamas/milwaukie/19.508/19.508.4.txt"
+    quote: "or/clackamas/milwaukie/19.508/19.508.4.txt#L459"
+    says: "Twenty-five percent of the total street-facing façade for all floors must consist of glazing."
+    why: "downtown Milwaukie wants a quarter of the street end in glass, more than the factory's wall has"
+  - document: "or/multnomah/wood-village/"
+    quote: "or/multnomah/wood-village/210/210.375.txt#L5-L10"
+    says: "All street-facing units shall have the main entry facing the street"
+    why: "Wood Village wants every home that faces the street to have its own door on its address street"
+unread: "whether one front door on the street end meets this zone's entrance rule has not been read"

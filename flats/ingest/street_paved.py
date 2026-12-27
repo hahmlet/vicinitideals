@@ -49,6 +49,7 @@ from typing import Any, Iterator, Mapping, Sequence
 
 from flats.geom import street_surface
 from flats.geom.edges import EdgeClass
+from flats.ingest import end_door
 
 #: The places whose record is of every street the city keeps, by jurisdiction,
 #: and the snapshot dataset it is. A county's own roads are no such record: a
@@ -309,7 +310,8 @@ def why(s: Any, lot: Any, edges: Any) -> str:
     out = []
     if any(not built(*m, edges, kept=kept) for m in mouths(lot, plan)):
         out.append("the drive opens onto")
-    limit = q.drawn_door_limit(s.rules, s.design)
+    end = end_door.wall_of(s, plan) if end_door.stands(s) else None
+    limit = q.drawn_door_limit(s.rules, s.design) if end is None else q.door_rule(s.rules, s.design)
     if limit is not None and s.design.door_face == "width":
         public = dataclasses.replace(lot.edges, edges=tuple(_public(lot)))
         lines, runs, _ = q._door_faces(s, dataclasses.replace(lot, edges=public))
@@ -318,7 +320,8 @@ def why(s: Any, lot: Any, edges: Any) -> str:
         g = _shape(ring)
         if g is not None and lines:
             turn = math.cos(math.radians(q._door_turn(limit)))
-            sees, paved = doors_ft(q._door_walls(ring, s.design.footprint.width_ft), (g.centroid.x, g.centroid.y), lines, turn, edges, kept)
+            walls = q._door_walls(ring, s.design.footprint.width_ft) if end is None else [end[0]]
+            sees, paved = doors_ft(walls, (g.centroid.x, g.centroid.y), lines, turn, edges, kept)
             if sees >= DOORS_MIN_FT > paved:
                 out.append("the front doors face")
     return " and ".join(out)

@@ -86,7 +86,7 @@ from flats.foundation import cap as caps
 from flats.foundation import doors as door_face
 from flats.foundation import lowered, measure, model, place, support
 from flats.foundation import settings as foundation_settings
-from flats.ingest import entrance_grade
+from flats.ingest import end_door, entrance_grade
 from flats.ingest import foundation_exposure as exposure_rules
 from flats.ingest import low_wall
 from flats.score import flags as flag_plan
@@ -450,9 +450,10 @@ def stair_room_of(
     asked += [(u.face, u.x_ft, model.up_door_name(u, r.doors), int(u.risers), u.run_in / 12.0, True)
               for u in (low.low.doors if low is not None else ())]
     for face, x_ft, name, risers, run_ft, up in asked:
-        y0, y1 = (0.0, -run_ft) if face == "front" else (s.width_ft, s.width_ft + run_ft)
-        xs = [x_ft - half, x_ft + half, x_ft]
-        pts = fr.world(xs + xs, [y0] * 3 + [y1] * 3, s.length_ft, s.width_ft, s.box_ft)
+        (x0, y0), (ox, oy) = measure.door_at(face, x_ft, s), measure.door_out(face)
+        across = (-half, half, 0.0)
+        at = [(x0 + abs(oy) * k + ox * run, y0 + abs(ox) * k + oy * run) for run in (0.0, run_ft) for k in across]
+        pts = fr.world([p[0] for p in at], [p[1] for p in at], s.length_ft, s.width_ft, s.box_ft)
         wall, foot = pts[:3], pts[3:]
         # The frame stretches the pod's plan onto the drawn ring; the unit
         # runs its own length out of the wall, in feet on the ground.
@@ -646,6 +647,7 @@ def facts_for(
     fit_miss_ft: float = 0.0,
     paved_miss_ft: float = 0.0,
     wall_ground: low_wall.WallGround | None = None,
+    end: tuple[float, float] | None = None,
 ) -> dict[str, Any] | None:
     """The cap on one drawn building, as plain facts; None where nothing is drawn.
     ``standoff_ft`` is the clear ground the drawn court keeps off the
@@ -666,7 +668,10 @@ def facts_for(
     building on (``facts["exposure"]``). ``fit_miss_ft`` is
     :func:`stair_room_of`'s, and ``paved_miss_ft``. ``wall_ground`` is where
     the place lets a low wall stand, read only while the floor is set lower
-    (:data:`flats.foundation.lowered.ACTIVE`)."""
+    (:data:`flats.foundation.lowered.ACTIVE`). ``end`` is the way the
+    building's street end looks where home 1's front door stands on it
+    (:func:`flats.ingest.end_door.looks`): its steps, and the main entrance's
+    height, are then read at that wall."""
     ring = _ring_of(drawing)
     if ring is None or terrain is None:
         return None
@@ -678,12 +683,13 @@ def facts_for(
            exposure,
            None if street_yards is None else tuple(street_lines),
            round(fit_miss_ft, 3), round(paved_miss_ft, 3),
-           lower_in := lowered.ACTIVE.get(), None if wall_ground is None or not lower_in else wall_ground.key)
+           lower_in := lowered.ACTIVE.get(), None if wall_ground is None or not lower_in else wall_ground.key,
+           end)
     if key in _CACHE:
         return _CACHE[key]
-    s = foundation_settings.load()
+    s = foundation_settings.load() if end is None else foundation_settings.end_door()
     placed = _placed(ring, streets, terrain, s, required=required, court=court, lane=lane, lot=lot,
-                     tlid=tlid, county=county, lower_in=lower_in)
+                     tlid=tlid, county=county, lower_in=lower_in, end=end)
     gc, alt = classes if classes is not None else (None, None)
     rule = placed.rule
     base = {"door_face": door_face.AWAY if placed.turned else door_face.STREET, "door_face_rule": rule,
@@ -795,6 +801,17 @@ def entrance_of(
                    for name in c.open_methods if name != low]
     sf = placed.street_frame
     toward = (sf.bl[0] - sf.fl[0], sf.bl[1] - sf.fl[1])
+    if s.street_end_door:
+        # The street-facing wall is the end wall, x = 0: the building is one
+        # structure (townhouses never stand this way), its grade the average at
+        # that wall's two corners.
+        ground, fr = placed.ground, placed.frame
+        return entrance_grade.entrance_facts(
+            lambda along, _y: ground(0.0, along), length_ft=s.width_ft, homes=1, per_home=False, facade_y=0.0,
+            floors=floors, rule=rule, near_in=s.near_cap_in + s.tolerance_in, exempt=exempt,
+            slope_of=lambda: entrance_grade.lot_slope_pct(
+                dem_of(terrain), lot, (fr.fr[0] - fr.fl[0], fr.fr[1] - fr.fl[1])),
+        )
     return entrance_grade.entrance_facts(
         placed.ground, length_ft=s.length_ft, homes=s.homes, per_home=per_home,
         facade_y=s.width_ft if placed.turned else 0.0, floors=floors, rule=rule,
@@ -1103,6 +1120,7 @@ def facts_of(
         fit_miss_ft=fit_miss_of(s),
         paved_miss_ft=paved_miss_of(s),
         wall_ground=wall_ground,
+        end=end_door.looks(s),
     )
 
 

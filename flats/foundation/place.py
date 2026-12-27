@@ -75,13 +75,18 @@ def place(
     county: str | None = None,
     grid: tuple[Any, Any] | None = None,
     lower_in: float = 0.0,
+    end: tuple[float, float] | None = None,
 ) -> Placed:
     """MEASURE the building drawn as ``ring`` (EPSG:2913 ft), its slab
-    ``lower_in`` lower than today's (:mod:`flats.foundation.lowered`)."""
+    ``lower_in`` lower than today's (:mod:`flats.foundation.lowered`). ``end``
+    is the way its street end looks where home 1's front door stands there;
+    ``s`` then has that door (:func:`flats.foundation.settings.end_door`)."""
     import numpy as np
 
+    if s.street_end_door is not (end is not None):
+        raise ValueError("a street-end door and the end it stands on are given together")
     street = frame(ring, streets)
-    turned, rule = door_face.choose(street, required=required, court=court, lane=lane, lot=lot)
+    turned, rule = door_face.choose(street, required=required, court=court, lane=lane, lot=lot, end=end)
     fr = street.turned() if turned else street
     gx, gy = grid if grid is not None else grid_xy(s)
     pts = fr.world(gx.ravel(), gy.ravel(), s.length_ft, s.width_ft, s.box_ft)

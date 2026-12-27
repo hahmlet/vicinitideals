@@ -1474,8 +1474,23 @@ types:
     approved_by: null
     approved_on: null
     raised_from: [FACT_UNOBSERVED]
+  END-DOOR:
+    description: "The building stands end-on to the street, home 1's front door on its 25 ft street end, where the place's own text takes one front door on the building (flats/config/end_door.yaml; the source names it and what else it asks). The door stands on home 1 only, counting left to right along the front, so seen from the street the other three front doors face right; the plan is never mirrored, and the drawing's end_door says which end and which way. Steph 2026-12-27 (rulings.yaml 2026-12-27-street-end-front-door): \"Side door entrance is approved.\" A note: the colour does not move"
+    kind: categorical
+    risk: possible
+    severity: 2
+    absorbs: null
+    resolution: per_lot_review
+    scope: per_lot
+    key: [lot, design]
+    path: "Order the side-door version of home 1, and draw it to the street, before applying (FOLLOWUPS 179)"
+    priority: later
+    status: pending
+    approved_by: null
+    approved_on: null
+    raised_from: [END_DOOR]
   ENTRANCE-SIDE-DOOR:
-    description: "Fits only with doors facing the side; needs a street-facing end door (design change). The code makes the front doors face the street, the pod does not fit with its door face toward a street, and it fits turned sideways with its doors to a side yard (Steph 2026-11-10, rulings.yaml 2026-11-10-side-door-fit-yellow: YELLOW, never GREEN, not RED on this alone; the bounds are the street-facing fit and the fit it needed, feet). Also where the pod fits facing the street and only the steps at its doors fail there (rulings.yaml 2026-12-24-side-doors-where-only-the-steps-fail-coordinator-call; the bounds are then the steps check's own, inches or feet)"
+    description: "Fits only with doors facing the side. The code makes the front doors face the street, the pod does not fit with its door face toward a street, and it fits turned sideways with its doors to a side yard (Steph 2026-11-10, rulings.yaml 2026-11-10-side-door-fit-yellow: YELLOW, never GREEN, not RED on this alone; the bounds are the street-facing fit and the fit it needed, feet). Also where the pod fits facing the street and only the steps at its doors fail there (rulings.yaml 2026-12-24-side-doors-where-only-the-steps-fail-coordinator-call; the bounds are then the steps check's own, inches or feet). Since Steph 2026-12-27 (2026-12-27-street-end-front-door) the building may carry a front door on its street end: this holds only where the place's text is not met by one such door on the building, or no plan with it was found that passes; the source says which"
     kind: parametric
     risk: likely
     severity: 6
@@ -1483,7 +1498,7 @@ types:
     resolution: per_lot_review
     scope: per_lot
     key: [lot, design]
-    path: "A pod design with a street-facing door on the end home, or a plan that stands the doors toward the street (FOLLOWUPS 177)"
+    path: "Read whether one street-end front door meets the place's text, or a plan that stands the doors toward the street (FOLLOWUPS 177, 179)"
     priority: later
     status: pending
     approved_by: null

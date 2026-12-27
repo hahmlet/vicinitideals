@@ -9,6 +9,9 @@ ENTRANCE-SIDE-DOOR ("fits only with doors facing the side; needs a
 street-facing end door (design change)"): never GREEN, not RED on this
 ground alone. A lot that fits facing the street, or misses both ways, is
 unchanged (:func:`flats.ingest.quadfit.side_door_checked`).
+
+Since Steph 2026-12-27 such a lot is looked at once more with a front door on
+the building's street end (:mod:`flats.ingest.end_door`, test_end_door.py).
 """
 
 from __future__ import annotations
@@ -50,6 +53,15 @@ def _wide_lane_only(monkeypatch) -> None:
     from flats.ingest import quadfit
 
     monkeypatch.setattr(quadfit, "narrow_lane_checked", lambda lot, designs, got, **kw: got)
+
+
+@pytest.fixture(autouse=True)
+def _no_end_door(monkeypatch) -> None:
+    """What the first search leaves, before the last look with a front door on
+    the building's street end (Steph 2026-12-27), which test_end_door.py covers."""
+    from flats.ingest import end_door
+
+    monkeypatch.setattr(end_door, "checked", lambda lot, designs, got, **kw: list(got))
 
 
 def _street_only(monkeypatch) -> None:

@@ -1,0 +1,155 @@
+"""One front door on the street end of the building, and where that is enough
+(FOLLOWUPS 179).
+
+Steph 2026-12-27 (rulings.yaml ``2026-12-27-street-end-front-door``): "Side
+door entrance is approved." The building may stand end-on to the street with
+the end home's front door on the 25 ft end wall. That one door meets the
+place's street-door rule only where the place's own text asks for one entrance
+on the building, not one a home, and asks for nothing the end wall is known to
+miss; ``flats/config/end_door.yaml`` says where, from the stored text. Anywhere
+else, and wherever the building is townhouses on their own lots -- each home
+its own building, with its own entrance -- the plan is held YELLOW as before,
+with the reason.
+
+:func:`read` answers for one zone's standards. The glass a place asks of that
+wall is the window check's (FOLLOWUPS 187), never read here. Nothing here looks
+at a drawing: that the end wall faces the street, and that its door has room
+for its steps, is measured on the plan (:mod:`flats.ingest.end_door`).
+"""
+
+from __future__ import annotations
+
+from collections.abc import Mapping
+from dataclasses import dataclass
+from functools import lru_cache
+from pathlib import Path
+from typing import Any
+
+import yaml
+
+PATH = Path(__file__).parents[1] / "config" / "end_door.yaml"
+RULING = "2026-12-27-street-end-front-door"
+
+HOME, BUILDING = "home", "building"
+_PLACE_KEYS = {"layer", "section", "entrance", "says", "zones", "wall", "asks"}
+
+TOWNHOUSES = "as townhouses each home needs its own front door to the street, and one end door serves one home"
+CORNER = ("the place measures the front door from the building's longest wall on a street, which on a corner lot is "
+          "the 80 ft side: whether an end door is near enough to it is not settled")
+NAMED = "the place names which street the front door must face, and which one that is has not been read"
+
+
+@dataclass(frozen=True, slots=True)
+class Place:
+    """One place's entrance rule, read as met by one door on the street end."""
+
+    layer: str
+    section: str
+    entrance: str
+    says: str
+    zones: frozenset[str]
+    wall: str
+    asks: str | None = None
+
+    @property
+    def document(self) -> str:
+        return self.entrance.split("#", 1)[0]
+
+
+@dataclass(frozen=True, slots=True)
+class Held:
+    """An entrance text one end door does not meet, or is not shown to."""
+
+    document: str
+    quote: str
+    says: str
+    why: str
+
+
+@dataclass(frozen=True, slots=True)
+class Table:
+    places: tuple[Place, ...]
+    held: tuple[Held, ...]
+    unread: str
+
+
+@dataclass(frozen=True, slots=True)
+class Answer:
+    """Whether one street-end door meets the zone's rule: the place whose text
+    it meets, or why it does not (exactly one is held)."""
+
+    place: Place | None = None
+    why: str | None = None
+
+    @property
+    def passes(self) -> bool:
+        return self.place is not None
+
+
+def _place(raw: Mapping[str, Any]) -> Place:
+    unknown = set(raw) - _PLACE_KEYS
+    if unknown:
+        raise ValueError(f"end_door {raw.get('section')}: unknown {sorted(unknown)}")
+    for key in ("layer", "section", "entrance", "says", "wall"):
+        if not raw.get(key):
+            raise ValueError(f"end_door {raw.get('section')}: {key} is missing")
+    if raw["wall"] not in (HOME, BUILDING):
+        raise ValueError(f"end_door {raw['section']}: wall is {HOME} or {BUILDING}")
+    return Place(
+        layer=str(raw["layer"]), section=str(raw["section"]), entrance=str(raw["entrance"]), says=str(raw["says"]),
+        zones=frozenset(str(z) for z in raw.get("zones") or ()), wall=str(raw["wall"]),
+        asks=raw.get("asks"),
+    )
+
+
+@lru_cache(maxsize=4)
+def load(path: Path = PATH) -> Table:
+    doc = yaml.safe_load(Path(path).read_text(encoding="utf-8"))
+    return Table(
+        tuple(_place(raw) for raw in doc["places"]),
+        tuple(Held(**{k: str(raw[k]) for k in ("document", "quote", "says", "why")}) for raw in doc["held"]),
+        str(doc["unread"]),
+    )
+
+
+def _quote(rules: Any) -> str:
+    value = (getattr(rules, "values", None) or {}).get("entrance_faces_street")
+    return str(getattr(getattr(value, "prov", None), "quote", None) or "")
+
+
+def read(rules: Any, design: Any, *, corner: bool = False) -> Answer:
+    """Whether one front door on the street end meets the entrance rule of
+    ``rules`` for ``design``. Only a zone that makes the main entrance face a
+    street is asked; a place the table does not hold never passes."""
+    from flats.designs.model import Plat
+    from flats.score.paper import townhouse_only
+
+    if design.plat is Plat.unit_lots or "unit_lots" in tuple(rules.conditions or ()) or townhouse_only(rules):
+        return Answer(why=TOWNHOUSES)
+    faces, quote, table = rules.get("entrance_faces_street"), _quote(rules), load()
+    for one in table.held:
+        if quote.startswith(one.document):
+            return Answer(why=f"{one.why} ({one.quote})")
+    if faces == "required_named":
+        return Answer(why=NAMED)
+    if faces not in ("required", "required_transit"):
+        return Answer(why=table.unread)
+    document = quote.split("#", 1)[0]
+    for place in table.places:
+        if place.layer != rules.jurisdiction or place.document != document:
+            continue
+        if place.zones and rules.zone not in place.zones:
+            continue
+        if place.wall == BUILDING and corner:
+            return Answer(why=f"{CORNER} ({place.entrance})")
+        return Answer(place=place)
+    return Answer(why=table.unread)
+
+
+def words(place: Place) -> str:
+    """Whose text one door on the street end meets, for the flag."""
+    asks = f"; it also needs {place.asks}" if place.asks else ""
+    return f"{place.section} takes one front door on the building{asks} -- {place.entrance}"
+
+
+__all__ = ["Answer", "Held", "PATH", "Place", "RULING", "Table", "load", "read", "words"]

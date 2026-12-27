@@ -991,12 +991,14 @@ def measure_lot(p: Mapping[str, Any], row: Mapping[str, Any] | None, src: Source
     streets = tuple(dict.fromkeys(quadfit._street_lines(ql) + quadfit._side_street_lines(ql)))
     # Which face takes the front doors (FD8, Steph 2026-11-20): the screen's
     # answer where the assign output holds it, else worked here the same way.
-    rule = p.get("door_face_rule")
+    rule, end = p.get("door_face_rule"), None
     if rule:
         required = rule == doors.REQUIRED
+        if rule == doors.STREET_END:
+            end = doors.street_end(ring, streets)
     else:
         required = doors.entrance_required(_zone_rules(layers, layer_id, ql.zone))
-    placed = place(ring, streets, dem, s, required=required, court=json.loads(p.get("court") or "null"),
+    placed = place(ring, streets, dem, s if end is None else s.replace(street_end_door=True), required=required, end=end, court=json.loads(p.get("court") or "null"),
                    lane=json.loads(p.get("lane") or "null"), lot=ql.lot_geom, tlid=tlid, county=county, grid=grid,
                    lower_in=float(p.get("lower_in") or 0.0))
     if placed.measured is None:
