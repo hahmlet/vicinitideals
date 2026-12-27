@@ -8,15 +8,17 @@ the lot check is :mod:`flats.ingest.window_check`, and the shares both read are 
 same file.
 
 * ``flats/config/window_sizes.yaml`` and the factory's own table beside it: every
-  size, its wall heights and its windows. Not checked for strength by anyone. The table
-  does not say which floor a window is on, so what a floor has is told at one size only.
+  size, its wall heights and its windows. Not checked for strength by anyone. Which floor
+  a window is on is told for most walls; where it is not, what a floor has is not told.
 * ``flats/config/window_rules.yaml``: the shares the lot check asks (``lot check``).
 * ``flats/config/window_rules_more.yaml``: the other window rules we have read
   (``read only``), each off ``design_catalog.yaml``, and those it does not work out.
 
 A wall is asked about three ways: facing the front street, facing a side street, and
 facing none. Where a code does not say how a window is measured its glass is counted,
-the smaller, and where it does not say whether bare foundation is wall it is counted.
+the smaller, and where it does not say whether bare foundation is wall it is counted. A share of a
+band of the wall (``2 to 10 ft up``) is measured from the finished ground, which stands
+below the slab by the foundation showing, and a window counts for the part of it inside.
 
 **The one set** (:func:`one_set`) is the least window, by glass alone, that answers
 every place of the lot check at once whichever wall faces a street; :func:`left` is
@@ -51,7 +53,9 @@ FRONT_STREET, SIDE_STREET, NO_STREET = "front street", "side street", "no street
 FACINGS = (FRONT_STREET, SIDE_STREET, NO_STREET)
 ENDS = ("stair_end", "plumbing_end")
 LONG = ("front", "back")
-WALL, GROUND, UPPER = "wall", "ground", "upper"
+WALL, GROUND, UPPER, BAND, LENGTH = "wall", "ground", "upper", "band", "length"
+#: A band that stops at the ground floor's ceiling or a height, whichever is less.
+CEILING = "ceiling"
 FINISHED, FRAMING = "finished", "framing"
 STANDARD, SIDE_DOOR = wc.STANDARD, wc.SIDE_DOOR
 CHECKED, READ_ONLY = "lot check", "read only"
@@ -60,6 +64,8 @@ APART = "gresham"
 #: What a share says of bare foundation, past window_check's own three.
 NOT_WALL = "not_wall"
 NOT_LOOKED = "not_looked"
+#: How wide each window's opening is, ft.
+WIDE_FT = {"w36x60": 3.0, "w60x60": 5.0}
 #: The factory's names for a wall, and how many of the four homes a row stands for.
 FACTORY_WALLS = {
     "front home 1": ("front", 1), "front homes 2-4 each": ("front", 3), "back home 1": ("back", 1),
@@ -86,8 +92,10 @@ class Size:
     wide: Mapping[str, Mapping[str, float]]
     wall_ft: float
     floor_ft: float
-    #: Whether the ground floor's height is the factory's, or half the wall's.
-    floor_known: bool = False
+    ceiling_ft: float = 0.0
+    #: Sill and head above the slab, ft: True the ground floor's windows, False the
+    #: upstairs ones, "door" a door.
+    heights: Mapping[Any, tuple[float, float]] = field(default_factory=dict)
     #: building -> its walls' windows and doors.
     built: Mapping[str, Pieces] = field(default_factory=dict)
 
@@ -100,6 +108,22 @@ class Size:
         floor."""
         high = {GROUND: self.floor_ft, UPPER: self.wall_ft - self.floor_ft, WALL: self.wall_ft + showing_in / 12.0}[of]
         return self.wide[face][wall] * high
+
+    def band(self, ask: Ask, showing_in: float) -> tuple[float, float]:
+        """The bottom and top of ``ask``'s band, ft above the finished ground."""
+        up = showing_in / 12.0
+        top = self.wall_ft + up
+        if ask.high == CEILING:
+            top = min(self.ceiling_ft + up, ask.high_ft)
+        elif ask.high_ft:
+            top = min(top, ask.high_ft)
+        return ask.low_ft, top
+
+    def inside(self, name: str, low: Any, ask: Ask, showing_in: float) -> float:
+        """The part of a window or door that stands in ``ask``'s band, by its height."""
+        sill, head = (h + showing_in / 12.0 for h in self.heights[low if name in WIDE_FT else "door"])
+        bottom, top = self.band(ask, showing_in)
+        return max(0.0, min(head, top) - max(sill, bottom)) / (head - sill)
 
 
 @dataclass(frozen=True)
@@ -142,6 +166,23 @@ def disagreements(
     return out
 
 
+def _told(doc: Mapping[str, Any], row: Mapping[str, str], size: str, has: Mapping[str, int]) -> Mapping[str, int] | None:
+    """How many of a wall's windows stand on the ground floor, a home; None: not told."""
+    if not any(has.values()):
+        return {}
+    for f in doc["floors"]:
+        if (
+            f["design"] == row["design"] and row["wall"].startswith(f["wall"]) and size in f.get("sizes", (size,))
+            and float(row["finished_depth_ft"]) in f.get("depths", (float(row["finished_depth_ft"]),))
+            and f.get("windows", has) in (has, {k: v for k, v in has.items() if v})
+        ):
+            ground = {**f["ground"], **f.get("but", {}).get(size, {})}
+            if any(n > has[k] for k, n in ground.items()):
+                raise ValueError(f"{size}: {row['design']} {row['wall']} has fewer windows than are told of its ground floor")
+            return ground
+    return None
+
+
 def load_sizes(path: Path = SIZES, glass: Path = wc.GLASS) -> Sizes:
     doc, held = yaml.safe_load(path.read_text(encoding="utf-8")), yaml.safe_load(glass.read_text(encoding="utf-8"))
     windows, doors = held["windows"], held["doors"]
@@ -159,7 +200,12 @@ def load_sizes(path: Path = SIZES, glass: Path = wc.GLASS) -> Sizes:
         for r in mine:
             wall, homes = FACTORY_WALLS[r["wall"]]
             door = "back" if wall == "back" else "front"
-            pieces = ((door, int(r["doors"]), True), ("w60x60", int(r["windows_60x60"]), None), ("w36x60", int(r["windows_36x60"]), None))
+            has = {"w60x60": int(r["windows_60x60"]), "w36x60": int(r["windows_36x60"])}
+            told = _told(doc, r, f"{width:g}x{depth:g}", has)
+            pieces: list[tuple[str, int, bool | None]] = [(door, int(r["doors"]), True)]
+            for n, k in has.items():
+                low = None if told is None else told.get(n, 0)
+                pieces += [(n, k, None)] if low is None else [(n, low, True), (n, k - low, False)]
             built[FACTORY_DESIGNS[r["design"]]][wall] += tuple((n, homes * k, low) for n, k, low in pieces if k)
         if len(mine) != len(FACTORY_WALLS) * len(FACTORY_DESIGNS):
             raise ValueError(f"{doc['walls']}: {width:g}x{depth:g} has {len(mine)} rows")
@@ -171,26 +217,31 @@ def load_sizes(path: Path = SIZES, glass: Path = wc.GLASS) -> Sizes:
                     if _tally(told[wall]) != _tally(built[name][wall]):
                         raise ValueError(f"{doc['walls']}: {wall} of the {name} building is not building_glass.yaml's {doc['by_floor'][name]}")
                 built[name] = dict(told)
-        built[corner["name"]] = {**built[SIDE_DOOR], "plumbing_end": tuple((n, k, None) for n, k in corner["windows"].items())}
+        built[corner["name"]] = {**built[SIDE_DOOR], "plumbing_end": tuple(
+            (n, k, low) for n, all_ in corner["windows"].items()
+            for k, low in ((corner["ground"][n], True), (all_ - corner["ground"][n], False)) if k
+        )}
         first = mine[0]
         framing = {
             **dict.fromkeys(LONG, int(doc["homes"]) * float(first["framing_width_a_home_in"]) / 12),
             **dict.fromkeys(ENDS, float(first["framing_depth_in"]) / 12),
         }
-        high, floor = float(first["wall_height_above_slab_ft"]), doc["floor_height_in"].get(depth)
+        heights = {"door": doc["heights_in"]["door"], True: doc["heights_in"]["ground"], False: doc["heights_in"]["upstairs"][depth]}
         got.append(Size(
             width, depth, {FINISHED: {**dict.fromkeys(LONG, width), **dict.fromkeys(ENDS, depth)}, FRAMING: framing},
-            high, high / 2 if floor is None else floor / 12, floor is not None, built,
+            float(first["wall_height_above_slab_ft"]), doc["floor_height_in"][depth] / 12, built=built,
+            ceiling_ft=doc["ceiling_in"] / 12, heights={k: (low / 12, high / 12) for k, (low, high) in heights.items()},
         ))
     return Sizes(
         int(doc["homes"]), tuple(map(float, doc["showing_in"])), tuple(map(float, doc["headline_showing_in"])), tuple(got), windows, doors,
     )
 
 
-def _tally(pieces: Iterable[tuple[str, int, Any]]) -> dict[str, int]:
-    out: dict[str, int] = {}
-    for name, n, _ in pieces:
-        out[name] = out.get(name, 0) + n
+def _tally(pieces: Iterable[tuple[str, int, Any]]) -> dict[tuple[str, Any], int]:
+    """How many of each window and door, floor by floor."""
+    out: dict[tuple[str, Any], int] = {}
+    for name, n, low in pieces:
+        out[name, low] = out.get((name, low), 0) + n
     return out
 
 
@@ -208,6 +259,11 @@ class Ask:
     sqft: float = 0.0
     every_ft: float = 0.0
     together: bool = False
+    #: Of a band: from and to, ft above the finished ground (0: the wall's top), and
+    #: whether it stops at the ground floor's ceiling where that is lower.
+    low_ft: float = 0.0
+    high_ft: float = 0.0
+    high: str = ""
     cite: str = ""
 
     def reaches(self, wall: str, facing: str) -> bool:
@@ -263,11 +319,13 @@ def _more(doc: Mapping[str, Any], catalog: Mapping[str, Mapping[str, Any]]) -> l
             seen.append(source)
             ask = Ask(
                 o["walls"], o.get("window", wc.UNSAID), o.get("door", "none"), o.get("of", WALL), float(o.get("share", 0)),
-                float(o.get("at_least_sqft", 0)), float(o.get("every_ft", 0)), bool(o.get("together")), STORED + source["quote"],
+                float(o.get("at_least_sqft", 0)), float(o.get("every_ft", 0)), bool(o.get("together")),
+                float(o.get("from_ft", 0)), float(o.get("to_ft", 0)), CEILING if o.get("or_ceiling") else "",
+                STORED + source["quote"] + (f"; {STORED}{o['figure_cite']}" if "figure_cite" in o else ""),
             )
             if (
                 ask.walls not in GROUPS or ask.window not in wc.WINDOW or ask.door not in DOORS
-                or ask.of not in (WALL, GROUND, UPPER) or sum(map(bool, (ask.share, ask.sqft, ask.every_ft))) != 1
+                or ask.of not in (WALL, GROUND, UPPER, BAND, LENGTH) or sum(map(bool, (ask.share, ask.sqft, ask.every_ft))) != 1
                 or not 0 <= ask.share < 1
             ):
                 raise ValueError(f"{row['id']}: {o} is no rule this table can read")
@@ -295,26 +353,36 @@ def load_places() -> tuple[Place, ...]:
 # --- what counts, and what is owed ---------------------------------------------------
 
 
-def counts(pieces: Sequence[tuple[str, int, bool | None]], ask: Ask, sizes: Sizes) -> float | None:
-    """What a wall of ``pieces`` has the way ``ask`` counts it: sq ft, or for a count of
-    windows the emptier floor's. None: it turns on a floor nobody has told."""
+def counts(
+    pieces: Sequence[tuple[str, int, bool | None]], ask: Ask, sizes: Sizes, size: Size | None = None, showing_in: float = 0.0,
+) -> float | None:
+    """What a wall of ``pieces`` has the way ``ask`` counts it: sq ft; for a share of the
+    wall's length, ft of windows; for a count of windows the emptier floor's. A band is
+    read on ``size``, ``showing_in`` above the ground. None: it turns on a floor nobody
+    has told."""
     if any(low is None for _, _, low in pieces) and (ask.of != WALL or ask.every_ft):
         return None
     got, number = 0.0, {True: 0, False: 0}
     for name, homes, low in pieces:
         if name in sizes.windows and low is not None:
             number[low] += homes
-        if ask.of != WALL and low != (ask.of == GROUND):
+        part = 1.0
+        if ask.of in (BAND, LENGTH):
+            part = size.inside(name, low, ask, showing_in)
+        elif ask.of != WALL and low != (ask.of == GROUND):
+            continue
+        if ask.of == LENGTH:
+            got += homes * WIDE_FT.get(name, 0.0) if part else 0.0
             continue
         if name in sizes.windows:
-            got += homes * sizes.windows[name]["frame" if ask.window == "frame" else "glass"]
+            got += part * homes * sizes.windows[name]["frame" if ask.window == "frame" else "glass"]
             continue
         door = sizes.doors[name]
         whole = {
             "slab": door["entrance"], "slab_if_glazed": door["entrance"] and door["glass"] > 0,
             "any_glazed": door["glass"] > 0,
         }.get(ask.door, False)
-        got += homes * (door["slab"] if whole else door["glass"] if ask.door == "glass" else 0.0)
+        got += part * homes * (door["slab"] if whole else door["glass"] if ask.door == "glass" else 0.0)
     return float(min(number.values())) if ask.every_ft else got
 
 
@@ -324,6 +392,11 @@ def owes(size: Size, wall: str, ask: Ask, showing_in: float, base: str, face: st
         return float(math.ceil(size.wide[face][wall] / ask.every_ft - 1e-9))
     if ask.sqft:
         return ask.sqft
+    if ask.of == LENGTH:
+        return ask.share * size.wide[face][wall]
+    if ask.of == BAND:
+        low, high = size.band(ask, showing_in)
+        return ask.share * size.wide[face][wall] * (high - low)
     return ask.share * size.area(wall, ask.of, 0.0 if base == NOT_WALL else showing_in, face)
 
 
@@ -345,11 +418,17 @@ DOOR_WORDS = {
 def _share(ask: Ask) -> str:
     if ask.every_ft:
         return f"a window every {ask.every_ft:g} ft, each floor"
-    where = {WALL: "", GROUND: " of the ground floor", UPPER: " of the wall above the ground floor"}[ask.of]
+    top = f"to {ask.high_ft:g} ft up" + (" or the ceiling" if ask.high else "") if ask.high_ft else "up"
+    band = f"from {ask.low_ft:g} ft {top}"
+    where = {
+        WALL: "", GROUND: " of the ground floor", UPPER: " of the wall above the ground floor", BAND: f" of the wall {band}",
+        LENGTH: f" of the wall's length, {band}",
+    }[ask.of]
     more = ", added up with the other walls it reaches" if ask.together else ""
     return (f"{ask.sqft:g} sq ft" if ask.sqft else f"{ask.share * 100:g}%") + where + more
 
 
+FROM_GROUND = "the code measures from the finished ground"
 NOT_TOLD = "not told: which floor each window is on"
 
 
@@ -368,24 +447,24 @@ def table(sizes: Sizes, places: Sequence[Place]) -> list[dict[str, Any]]:
             for wall in wc.WALLS:
                 for facing in FACINGS:
                     for ask in (a for a in p.asks if a.reaches(wall, facing)):
-                        floor_only = ask.of != WALL or ask.every_ft or ask.sqft
+                        banded = ask.of in (BAND, LENGTH)
+                        floor_only = ask.of in (GROUND, UPPER) or ask.every_ft or ask.sqft
                         for showing in sizes.showing_in[:1] if floor_only else sizes.showing_in:
                             need, framed = (owes(size, wall, ask, showing, p.base, face) for face in (FINISHED, FRAMING))
-                            guessed = ask.of != WALL and ask.share and not size.floor_known
                             row = {
                                 **head, "cite": ask.cite, "wall": wc.WORDS[wall], "facing": facing, "asks": _share(ask),
                                 "foundation showing, in": "any" if floor_only else f"{showing:g}",
                                 "needed": f"{need:.1f}",
                                 "needed, by the framing": f"{framed:.1f}",
-                                "unit": "windows on each floor" if ask.every_ft else "sq ft",
+                                "unit": "windows on each floor" if ask.every_ft else "ft of windows" if ask.of == LENGTH else "sq ft",
                                 "windows count as": "" if ask.every_ft else WINDOWS[ask.window],
                                 "doors": "" if ask.every_ft else DOOR_WORDS[ask.door],
-                                "foundation": "not part of a floor" if floor_only else FOUNDATION[p.base],
-                                "state": "worked out: the ground floor taken as half the wall, not told" if guessed else "worked out",
+                                "foundation": "not part of a floor" if floor_only else FROM_GROUND if banded else FOUNDATION[p.base],
+                                "state": "worked out",
                                 "note": p.note,
                             }
                             for name, walls in size.built.items():
-                                has = counts(walls[wall], ask, sizes)
+                                has = counts(walls[wall], ask, sizes, size, showing)
                                 row[f"has: {name}"] = NOT_TOLD if has is None else f"{has:.1f}"
                                 row[f"short: {name}"] = NOT_TOLD if has is None else f"{max(0.0, need - has):.1f}"
                             out.append(row)
@@ -471,12 +550,12 @@ def _of_set(wall: Wall, ask: Ask) -> float:
 
 
 def left(size: Size, places: Iterable[Place], got: Mapping[str, Wall], showing_in: float) -> list[Left]:
-    """The places ``got`` still misses, and where. A count of windows is not told by area
-    and is left out."""
+    """The places ``got`` still misses, and where. A count of windows and a band of
+    the wall are not told by area, and are left out."""
     short = []
     for p in places:
         for ask in p.asks:
-            if ask.every_ft:
+            if ask.every_ft or ask.of in (BAND, LENGTH):
                 continue
             reached = [(w, f) for w in wc.WALLS for f in FACINGS if ask.reaches(w, f)]
             if ask.together and ask.walls == "ends":
@@ -557,7 +636,6 @@ def sets(sizes: Sizes, places: Sequence[Place]) -> tuple[list[dict[str, Any]], l
                     row = {
                         **head, "wall": wc.WORDS[wall], "needed": f"{need.all:.1f}", "needed, by the framing": f"{framed[wall].all:.1f}",
                         "of it on the ground floor": f"{need.ground:.1f}",
-                        "ground floor height": "the factory's" if size.floor_known else "taken as half the wall, not told",
                         "needed if it never faces a street": f"{quiet[wall].all:.1f}",
                         "strictest": " ".join(need.strictest),
                     }

@@ -21,7 +21,7 @@ SIZES, PLACES, DESIGNS = n.load_sizes(), n.load_places(), w.load_glass()
 BY_ID = {p.id: p for p in PLACES}
 CATALOG = {r["id"]: r for r in design_catalog.load()["rules"]}
 MORE = n.load_more()
-CORNER = "side_door with five far end windows (not approved)"
+CORNER = "side_door with five far end windows"
 CHECKED = [p for p in PLACES if p.source == n.CHECKED and p.id != n.APART]
 
 
@@ -51,8 +51,11 @@ def test_every_window_rule_of_the_catalog_is_worked_out_held_or_said_to_be_left_
 def test_every_figure_is_one_the_catalog_prints(row):
     source = CATALOG[row["from"]]
     says = f"{source.get('figure')} {source['rule']} {source['text']}".lower()
+    if "figure_cite" in row:
+        path, _, line = row["figure_cite"].partition("#L")
+        says = (n.ROOT / n.STORED / path).read_text(encoding="utf-8").splitlines()[int(line) - 1]
     figure = f"{row['share'] * 100:g}" if "share" in row else f"{row.get('at_least_sqft') or row['every_ft']}"
-    words = {"8": "eight", "10": "ten", "15": "fifteen", "20": "twenty"}
+    words = {"8": "eight", "10": "ten", "15": "fifteen", "20": "twenty", "25": "twenty-five"}
     assert re.search(rf"\b{figure}\b|\b{words.get(figure, figure)}\b", says)
 
 
@@ -67,8 +70,7 @@ def test_a_place_that_leaves_the_foundation_out_quotes_its_code():
 def test_the_factory_sizes_are_there_with_the_wall_height_of_each_depth():
     assert len(SIZES.sizes) == 31 and {s.width_ft for s in SIZES.sizes} == {77.98, 79.98, 80.65, 83.98, 87.98, 91.98, 97.65}
     assert {s.depth_ft: round(s.wall_ft, 1) for s in SIZES.sizes} == {25: 18.6, 26: 19.0, 28: 19.3, 31: 19.6, 34: 20.0, 36.67: 20.3}
-    assert {s.depth_ft for s in SIZES.sizes if s.floor_known} == {25}
-    assert all(s.floor_ft == s.wall_ft / 2 for s in SIZES.sizes if not s.floor_known)
+    assert {s.depth_ft: round(s.floor_ft * 12, 1) for s in SIZES.sizes} == {25: 111.8, 26: 113.8, 28: 115.8, 31: 117.8, 34: 119.8, 36.67: 121.8}
 
 
 @pytest.mark.parametrize(("column", "value", "said"), [
@@ -89,10 +91,46 @@ def test_a_factory_row_that_disagrees_stops_the_run_and_is_named(tmp_path, colum
 def test_a_floor_nobody_told_is_no_figure_and_no_pass():
     ground = next(a for a in BY_ID["hillsboro"].asks if a.of == n.GROUND)
     assert n.counts(_size(NOW).built[n.STANDARD]["front"], ground, SIZES) is not None
-    rows = [r for r in n.table(replace(SIZES, sizes=(_size("79.98x28"),)), PLACES) if r.get("needed")]
-    floors = [r for r in rows if r["facing"] != n.NO_STREET and "ground floor" in r["asks"] and r["wall"] == "the front"]
-    assert floors and {r["state"] for r in floors if "%" in r["asks"]} == {"worked out: the ground floor taken as half the wall, not told"}
-    assert {r[k] for r in floors for k in ("has: standard", "short: standard")} == {n.NOT_TOLD}
+    # The side-door wall was checked at 25 and 28 ft, and at two bigger sizes.
+    told = {s.name for s in SIZES.sizes if n.counts(s.built[n.SIDE_DOOR]["stair_end"], ground, SIZES) is not None}
+    assert told == {s.name for s in SIZES.sizes if s.depth_ft in (25, 28)} | {"79.98x31", "97.65x36.67"}
+    rows = [r for r in n.table(replace(SIZES, sizes=(_size("79.98x34"),)), PLACES) if r.get("needed")]
+    floors = [r for r in rows if r["facing"] != n.NO_STREET and "ground floor" in r["asks"] and r["wall"] == w.WORDS["stair_end"]]
+    assert floors and {r[k] for r in floors for k in ("has: side_door", "short: side_door")} == {n.NOT_TOLD}
+    assert n.NOT_TOLD not in {r["has: standard"] for r in floors}
+
+
+def test_the_floors_are_the_factorys_word():
+    def floors(size, design, wall):
+        got = {True: {}, False: {}}
+        for name, k, low in _size(size).built[design][wall]:
+            got[low][name] = got[low].get(name, 0) + k
+        return got[True], got[False]
+
+    assert floors("77.98x34", n.STANDARD, "front") == ({"front": 4, "w60x60": 4}, {"w60x60": 4, "w36x60": 4})
+    assert floors("97.65x31", n.STANDARD, "front") == ({"front": 4, "w60x60": 4, "w36x60": 4}, {"w60x60": 4, "w36x60": 4})
+    assert floors("97.65x36.67", n.SIDE_DOOR, "front") == ({"front": 3, "w60x60": 4, "w36x60": 5}, {"w60x60": 5, "w36x60": 3})
+    assert floors("79.98x31", n.SIDE_DOOR, "stair_end") == ({"front": 1, "w36x60": 2}, {"w60x60": 2, "w36x60": 1})
+    assert floors("97.65x36.67", n.SIDE_DOOR, "stair_end") == ({"front": 1, "w36x60": 1, "w60x60": 1}, {"w60x60": 2, "w36x60": 2})
+    assert floors("91.98x34", CORNER, "plumbing_end") == ({"w60x60": 2, "w36x60": 1}, {"w60x60": 1, "w36x60": 1})
+
+
+def test_a_band_of_the_wall_is_read_from_the_finished_ground():
+    size, front = _size(NOW), _size(NOW).built[n.STANDARD]["front"]
+    two_to_ten = BY_ID["beaverton-commercial-mixed-use"].asks[0]
+    assert n.owes(size, "front", two_to_ten, 8.0, "") == n.owes(size, "front", two_to_ten, 36.0, "") == pytest.approx(0.3 * 79.98 * 8)
+    # Every ground-floor pane is inside it, the part of each door above 2 ft, and no window upstairs:
+    # their sills are 142.3 in up. At 36 in the panes start at 58.5 and end at 118.5, under 120.
+    assert n.counts(front, two_to_ten, SIZES, size, 8.0) == pytest.approx(4 * 19.9 + 4 * 3.0 * (90.5 - 24) / 82.5)
+    assert n.counts(front, two_to_ten, SIZES, size, 36.0) == pytest.approx(4 * 19.9 + 4 * 3.0)
+    low, high = BY_ID["washington-county-nmu-ccmu"].asks
+    assert size.band(low, 8.0) == pytest.approx((0, 105.1 / 12)) and size.band(high, 8.0) == pytest.approx((14, 18.64 + 8 / 12))
+    # Upstairs panes run 142.3 to 202.3 in up: 34.3 of their 60 in are over 14 ft.
+    assert n.counts(front, high, SIZES, size, 8.0) == pytest.approx(4 * (19.9 + 10.5) * 34.3 / 60)
+    length = BY_ID["fairview-village-commercial"].asks[1]
+    assert n.owes(size, "front", length, 8.0, "") == pytest.approx(39.99) and n.counts(front, length, SIZES, size, 8.0) == 20
+    row = next(r for r in n.table(replace(SIZES, sizes=(size,)), PLACES) if r["place"] == "washington-county-nmu-ccmu" and r.get("needed"))
+    assert row["asks"] == "25% of the wall from 0 ft to 14 ft up or the ceiling" and row["foundation"] == n.FROM_GROUND
 
 
 def test_a_place_not_read_is_never_a_pass():
