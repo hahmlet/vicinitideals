@@ -2,7 +2,7 @@
 
 [Claude] [scan: YES -- toward green, up to about 97]
 
-**Status:** LIVE 12-25 (run 158, rel32 e6c258b10). Left: 4 lots held where the new alley reading conflicts with Portland's alley access rule; the alley check (537) is live in run 160, and the rel34 assign shows which can come off.
+**Status:** LIVE 12-27 UTC (run 162, rel34b 1f617c522): 3 of 4 holds came off; 1S1E24AA  -06000 stays held (driveway spacing).
 
 Reader L judged 97 of the 157 GREENs rel32 lost to the rule from 520 wrong: 36 a jog of the lot's own built street, 36 alleys or
 walkways (21 in Cornelius), 13 rail, freeway or trail land, 12 an owned parcel missing from our lot map. 23 more strips
