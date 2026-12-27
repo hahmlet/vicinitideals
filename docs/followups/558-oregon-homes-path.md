@@ -14,3 +14,5 @@ What it does: a city must approve, by checklist, "notwithstanding any comprehens
 - No window share and no design feature list.
 - THE CATCH: the building's plans must be approved by the state building agency under ORS 455.063 (0010(7)(d), 0020(4)(b)). The final text asks this of every project, not only teardowns as the draft did.
 - Still local: fire code, public works, utilities, traffic study.
+
+**STEPH 2026-12-27:** "Oregon Homes is huge, and I'd want a broader industry opinion before we let it overwrite a ton of rules." So: counted as a separate what-if, no colour from it, until Steph has that opinion and says so. Published opinions are being gathered; Steph asks people, we contact nobody.
