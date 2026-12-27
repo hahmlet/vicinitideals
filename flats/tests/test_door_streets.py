@@ -582,7 +582,7 @@ def _screened(row: dict[str, Any], ring: list[list[float]], entrance: str | None
 
     lot = _lot(row, _layers(None))
     lot = SimpleNamespace(**vars(lot))
-    lot.facts = SimpleNamespace(entrance_side_fit=None)
+    lot.facts = SimpleNamespace(entrance_side_fit=None, end_door=False)
     values: dict[str, Any] = {}
     if entrance is not None:
         values["entrance_faces_street"] = entrance
