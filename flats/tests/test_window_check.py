@@ -119,7 +119,7 @@ def test_the_options_stand_together_on_either_building():
 
 def test_only_what_steph_agreed_and_the_design_holds_is_approved():
     # Upstairs windows alone in the far end wall were not put to Steph.
-    assert w.load_rules().approved == {w.SIDE_DOOR, w.FRONT, w.HOME1_END, "far_end_ab"}
+    assert w.load_rules().approved == {w.SIDE_DOOR, w.FRONT, w.HOME1_END}
 
 
 def test_the_three_places_steph_was_asked_about_rest_on_his_answer():

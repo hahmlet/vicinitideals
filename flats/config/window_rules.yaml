@@ -24,8 +24,8 @@ side_door_only: hold
 # 2026-12-27 (rulings.yaml 2026-12-27-street-end-front-door). Steph agreed to front_70
 # (rulings.yaml 2026-12-27-larger-upstairs-front-window) and to stair_end_4 (rulings.yaml
 # 2026-12-27-more-end-windows), and the factory has both in the design (Factory-Sim main
-# 02f7d5ba, 2026-12-27). far_end_ab is agreed in the same ruling: five windows, built
-# by the factory and not in its main yet on 2026-12-27. far_end_a was not put to Steph. Adding one here is the whole
+# 02f7d5ba, 2026-12-27). far_end_ab, agreed in the same ruling, is NOT here until the
+# factory's main design holds it. far_end_a was not put to Steph. Adding one here is the whole
 # change: a lot it clears, alone or with the others listed, is then never held.
 #
 # Two limits stand on all of them. The side-door building keeps a lot GREEN where it was
@@ -33,7 +33,7 @@ side_door_only: hold
 # (flats/ingest/end_door_swap.py), and a plan turned end for end never does: its doors
 # would stand on ground nobody measured. Windows in the far end wall are offered only on
 # a true corner, by the place's own test as the screen reads it (`corner_lot`).
-approved: [side_door, front_70, stair_end_4, far_end_ab]
+approved: [side_door, front_70, stair_end_4]
 
 # A wall faces a street where the way it looks out is within this many degrees of
 # the way a street lot line of the lot looks out. Portland prints 45 (33.910
