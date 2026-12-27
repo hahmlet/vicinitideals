@@ -1874,8 +1874,8 @@ tables are for all the properties together.
 **Limits.** Properties that sell in different months: the whole shared
 loan is still due at the first sale (no release price per property yet).
 A row's leftover cash is not netted against another property's shortfall
-in the same month. `total_project_cost` in the waterfall reads one
-property's outputs row.
+in the same month. (`total_project_cost` in the waterfall is every
+property's added up since FOLLOWUPS 404; see §7.1.)
 
 ### 2.27 A reserve held with a loan and handed back (Dec 2026, FOLLOWUPS 285)
 
@@ -4357,6 +4357,8 @@ specific takeout source).
 - `lp_split_pct`, `gp_split_pct`: split ratios (for splittable tiers)
 - `irr_hurdle_pct`: hurdle rate (for `irr_hurdle_split`)
 - `capital_module_id`: optional link to a specific module
+
+**A module's commitment** (`_resolve_commitment`) is its `source.amount`; failing that, `source.pct_of_total_cost` × the deal's total project cost; failing that, the sum of its `source.draws`. The deal's total project cost (`_resolve_total_project_cost`) is every property's `OperationalOutputs.total_project_cost` added up, as `underwriting_rollup.rollup_summary` totals it; until every property's row has one, it is the sum of every negative `net_cash_flow` row, all properties' rows together. A one-property deal takes its own row's cost, as before. Before FOLLOWUPS 404 (2026-12-26) the waterfall read the scenario's one-row `operational_outputs` link, so on a deal with several properties a %-of-cost source was sized off whichever property's row loaded first (`tests/engines/test_waterfall_pct_of_cost.py`).
 
 ### 7.2 Asset management fee (pre-distribution deduction)
 
