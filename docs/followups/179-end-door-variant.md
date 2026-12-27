@@ -36,4 +36,4 @@ Steph 2026-11-14: "We are working on it. First, we are perfecting doors on the l
 
 - 2026-12-20: sizer (rel22 output) -- ENTRANCE-SIDE-DOOR is the sole YELLOW hold on 7,977 lots (Portland 5,992), the biggest single lever. Steph: the manufacturing app is being brought to where it can judge side-door buildability; Steph hopes to revisit. Re-size from the newest output when reopened.
 
-**Status:** Steph 12-27: "Side door entrance is approved." STARTED 12-27, branch flats/side-door-179: the end-on building with a street door on home 1's end wall may pass where one street-facing entrance is enough. Handed (other doors face right seen from the street), whole re-screen of about 9,000 lots, never flipped from a list. Window counts per place become a flag.
+**Status:** CORRECTED 12-27 (b9b429cac): door near the back corner, opens into the kitchen, no back door on home 1. SCANNING for rel36, about 20,000 lots, sample first. Held YELLOW: Oregon City, Milwaukie, Fairview, Sherwood, Wilsonville (listed design features the end wall lacks) and any that miss the window share (about 2,150 expected, mostly Washington and Clackamas counties) until the extra window is confirmed.
