@@ -13340,15 +13340,23 @@
     "Side door entrance is approved." The facts Steph gave with it, 2026-12-26:
     the end door is easy on home 1 only, counting left to right. So the building
     is handed: seen from the street the other three front doors face right, and
-    the plan is never mirrored.
+    the plan is never mirrored. The factory's answers, 2026-12-27, for a trial
+    product: the door stands near the building's back corner, so on the left
+    seen from the street (71.9 in from that corner to its centre, a 36 in leaf);
+    it has some glass; it opens into the kitchen, open to dining and living; and
+    home 1 then has no back door, one outside door being allowed.
   effect: >-
     Replaces 2026-11-08-no-porch-end-door (its no-porch half stands: the
     building has no porch) and 2026-11-10-side-door-fit-yellow. A lot held for
     its side door is screened once more, whole, with home 1's front door on the
     street end, its steps in the front yard and the other three front doors on
-    the right; GREEN where that plan passes everything. FOLLOWUPS 179.
-  source: Steph 2026-12-27 and 2026-12-26 (chat), docs/followups/179
+    the right; GREEN where that plan passes everything. The door's place is one
+    line of foundation.yaml. FOLLOWUPS 179.
+  source: >-
+    Steph 2026-12-27 and 2026-12-26 (chat), docs/followups/179; the factory's
+    answers of 2026-12-27 through the coordinator
   encoded_in:
+    - flats/config/foundation.yaml
     - flats/config/end_door.yaml
     - flats/rules/end_door.py
     - flats/ingest/end_door.py
@@ -13368,20 +13376,26 @@
     building. Townhouses on their own lots never pass: each home needs its own.
     A text that wants more (each street-facing home's door, a named street, an
     entry of set width, more glass than the factory's end wall has),
-    is unclear, or is unread stays YELLOW with the reason. A place that measures
-    the door from the building's longest wall on a street is held on a corner
-    lot, where that wall is the 80 ft side. The glass a place asks of the wall
+    is unclear, or is unread stays YELLOW with the reason. So does one that
+    wants a set number of listed design features on the street end: the
+    factory's wall has only trim and board and batten siding. Portland's
+    apartment and commercial zones measure the door from the building's longest
+    wall on a street, which on a corner lot is the 80 ft side. Where that side
+    is the building's back, the end door is 7.6 ft from it, within the 8 ft;
+    where it is the front, the other three front doors must face that street.
+    Clackamas County's door into "a common room" is met by the open kitchen,
+    dining and living room. The glass a place asks of the wall
     is not read here but by the window check (FOLLOWUPS 187), against the
     factory's own figure (15.2 percent, the whole door counted).
   effect: >-
     flats/config/end_door.yaml, one entry a place, each citing the stored text.
     The lane worked the places from it: Portland's homes, apartment and
     commercial zones, Multnomah County's pockets, Washington County's middle
-    housing, Beaverton RMA to RMC, Clackamas County, Milwaukie, Troutdale,
-    Fairview, Oregon City, Wilsonville, Forest Grove and Sherwood
-    pass; Gresham (17 percent glass), Hillsboro, the town center and transit
-    districts, downtown Beaverton and Milwaukie, Tigard, Canby and Wood Village
-    are held. FOLLOWUPS 179.
+    housing, Beaverton RMA to RMC, Clackamas County, Troutdale and Forest Grove
+    pass; Oregon City, Milwaukie, Fairview, Sherwood and Wilsonville (listed
+    design features), Gresham (17 percent glass), Hillsboro, the town center and
+    transit districts, downtown Beaverton and Milwaukie, Tigard, Canby and Wood
+    Village are held. FOLLOWUPS 179.
   source: coordinator call 2026-12-27 (lane side-door-179, FOLLOWUPS 179)
   encoded_in:
     - flats/config/end_door.yaml

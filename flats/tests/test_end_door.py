@@ -14,6 +14,7 @@ import json
 import math
 from types import SimpleNamespace
 
+import numpy as np
 import pytest
 import shapely
 from shapely.geometry import box
@@ -79,21 +80,20 @@ def test_every_place_and_every_held_text_answers_some_zone(corpus) -> None:
 
 
 @pytest.mark.parametrize(
-    ("layer", "zone", "corner", "passes"),
+    ("layer", "zone", "passes"),
     [
-        ("or/multnomah/portland", "R5", False, True),
-        ("or/multnomah/portland", "R5", True, True),
-        ("or/multnomah/portland", "RM1", False, True),
-        # The door is measured from the structure's longest street wall there:
-        # the 80 ft side, on a corner lot.
-        ("or/multnomah/portland", "RM1", True, False),
-        ("or/washington/hillsboro", "R-7", False, False),
-        ("or/multnomah/gresham", "LDR-5", False, False),
-        ("or/clackamas/milwaukie", "DMU", False, False),
+        ("or/multnomah/portland", "R5", True),
+        ("or/multnomah/portland", "RM1", True),
+        ("or/washington/hillsboro", "R-7", False),
+        ("or/multnomah/gresham", "LDR-5", False),
+        ("or/clackamas/milwaukie", "DMU", False),
+        # Five listed design features on the street end, which has only trim.
+        ("or/clackamas/oregon-city", "R-6", False),
+        ("or/clackamas/milwaukie", "R-MD", False),
     ],
 )
-def test_where_one_door_is_enough(corpus, layer, zone, corner, passes) -> None:
-    got = table.read(corpus.resolve(layer, zone), POD, corner=corner)
+def test_where_one_door_is_enough(corpus, layer, zone, passes) -> None:
+    got = table.read(corpus.resolve(layer, zone), POD)
     assert got.passes is passes and (got.why is None) is passes
 
 
@@ -139,17 +139,54 @@ def test_the_other_doors_face_right_as_seen_from_the_street(turn, end, street) -
     assert out[0] * right[0] + out[1] * right[1] == pytest.approx(25.0, abs=0.5)
 
 
-def test_home_ones_front_door_is_on_the_end_and_nowhere_else() -> None:
+def test_home_ones_one_door_is_on_the_end_near_the_back_corner() -> None:
+    """The factory's answers of 2026-12-27: 225.0 in from the front corner of
+    the framing, 71.9 in from the back one, and no back door on home 1."""
     s = foundation_settings.end_door()
     got = measure.door_points(s)
     plain = measure.door_points(foundation_settings.load())
-    assert len(got) == len(plain)
-    assert (measure.STREET_END, 0.0, s.width_ft / 2.0) in got
-    fronts = [p for p in plain if p[0] == "front"]
-    assert [p for p in got if p[0] == "front"] == fronts[1:]
+    (end,) = [p for p in got if p[0] == measure.STREET_END]
+    assert end[1] == 0.0 and end[2] * 12 == pytest.approx(225.0, abs=0.1)
+    assert (s.width_ft - end[2]) * 12 == pytest.approx(71.9)
+    assert measure.door_at(*end[:2], s) == end[1:]
+    for face in ("front", "back"):
+        assert [p for p in got if p[0] == face] == [p for p in plain if p[0] == face][1:]
     results = [_door(face, x, 2) for face, x, _ in got]
-    names = [model.door_name(d, results) for d in results if d.face != "back"]
-    assert names == ["front door 1, on the street end", "front door 2", "front door 3", "front door 4"]
+    assert [model.door_name(d, results) for d in results] == [
+        "front door 1, on the street end", "front door 2", "front door 3", "front door 4",
+        "back door 2", "back door 3", "back door 4"]
+
+
+def test_the_doors_place_is_the_design_files() -> None:
+    """Moved there, it moves everywhere; and it keeps its distance from the
+    back corner, not the front one."""
+    s = foundation_settings.end_door()
+    moved = s.replace(end_door_from_back_in=60.0)
+    assert measure.door_points(moved)[0][2] == pytest.approx(s.width_ft - 5.0)
+    assert moved.end_door_edge_ft < s.end_door_edge_ft == pytest.approx(7.62, abs=0.01)
+
+
+def test_a_record_measured_with_the_end_door_is_read_as_one() -> None:
+    """A record without the door never depends on where it is; one with it does."""
+    from flats.foundation import record
+
+    plain, end = foundation_settings.load(), foundation_settings.end_door()
+    assert measure.geometry_of(plain) == measure.geometry_of(plain.replace(end_door_from_back_in=60.0))
+    doc = {"record_version": record.RECORD_VERSION, "lot": {"geometry": json.dumps(dict(measure.geometry_of(end)))}}
+    assert record.staleness(doc, plain) is None
+    assert record.staleness(doc, plain.replace(end_door_from_back_in=60.0)) == ("end_door_from_back_in",)
+
+
+def test_the_steps_search_reads_the_ground_at_the_end_door() -> None:
+    """The search for a spot whose steps clear asks the same doors, either way round."""
+    from flats.ingest.steps_elsewhere import Ground
+    from flats.tests.test_steps_elsewhere import FLAT, LOT
+
+    s = foundation_settings.end_door()
+    one, other = Ground(FLAT, LOT, end=True)._doors
+    assert [tuple(p) for p in one] == [(x, y) for _face, x, y in measure.door_points(s)]
+    assert np.allclose(other, np.array([s.length_ft, s.width_ft]) - one)
+    assert len(Ground(FLAT, LOT)._doors[0]) == 8
 
 
 # --- its steps -----------------------------------------------------------------------
@@ -257,6 +294,49 @@ def test_the_drawing_is_held_where_no_end_faces_the_street(end_on) -> None:
     assert drawn_door_turned(end_on, {**end_on.drawing, "court": court}) is True
 
 
+def _on_a_corner(corpus, s, side: str | None, zone: str = "RM1"):
+    """``s``, its street end south and its front east, on a corner of ``zone``
+    whose other street runs along its ``side`` line."""
+    from flats.geom.edges import EdgeClass
+
+    middle = sum(x for x, _ in s.drawing["building"][:4]) / 4
+    edges = s.lot.edges
+
+    def kind(e):
+        there = abs(e.x1 - e.x2) < 1.0 and (e.x1 < middle) == (side == "west")
+        return dataclasses.replace(e, cls=EdgeClass.street_side) if side and there else e
+
+    lot = dataclasses.replace(
+        s.lot, facts=dataclasses.replace(s.lot.facts, corner=True),
+        edges=dataclasses.replace(edges, edges=tuple(kind(e) for e in edges.edges)))
+    return dataclasses.replace(s, lot=lot, rules=corpus.resolve("or/multnomah/portland", zone))
+
+
+def test_the_end_door_on_a_corner_lot_where_the_longest_wall_counts(corpus, end_on) -> None:
+    """Portland's apartment zones: a main entrance within 8 ft of the longest
+    street-facing wall, on a corner the 80 ft side."""
+    # The back faces the other street: the door is 7.6 ft from it.
+    assert end_door.wall_of(_on_a_corner(corpus, end_on, "west"))
+    # The front does: homes 2 to 4's doors are on it, and face that street...
+    east = _on_a_corner(corpus, end_on, "east")
+    assert end_door.wall_of(east)
+    # ... but not across their own parking court.
+    xs, ys = zip(*end_on.drawing["building"][:4], strict=True)
+    x, y0, y1 = max(xs), min(ys), max(ys)
+    court = [[x, y0], [x + 9, y0], [x + 9, y1], [x, y1], [x, y0]]
+    assert end_door.wall_of(east, {**end_on.drawing, "court": court}) is None
+    # A corner whose other street is on neither side is not understood.
+    assert end_door.wall_of(_on_a_corner(corpus, end_on, None)) is None
+    # Portland's homes measure it from the home's own wall: the end itself.
+    assert end_door.wall_of(_on_a_corner(corpus, end_on, None, "R5"))
+
+
+def test_a_door_moved_too_far_from_the_back_corner_fails_there(corpus, end_on, monkeypatch) -> None:
+    middle = foundation_settings.end_door().replace(end_door_from_back_in=148.5)
+    monkeypatch.setattr(foundation_settings, "end_door", lambda: middle)
+    assert end_door.wall_of(_on_a_corner(corpus, end_on, "west")) is None
+
+
 def _as(s, colour: Colour, **facts):
     from flats.score.screen import Triage
 
@@ -294,6 +374,10 @@ def test_a_held_lot_takes_the_green_drawn_with_its_end_to_the_street(end_on) -> 
     assert _checked(end_on, held, loose)[0] is held
     # Nor a RED: the lot keeps what it had.
     assert _checked(end_on, held, _as(end_on, Colour.red))[0] is held
+    # A YELLOW says what else holds the lot, only where its end faces the street.
+    assert _checked(end_on, held, _as(end_on, Colour.yellow))[0] is not held
+    away = dataclasses.replace(_as(end_on, Colour.yellow), drawing={**end_on.drawing, "building": _ring(0.0)})
+    assert _checked(end_on, held, away)[0] is held
 
 
 def test_a_place_whose_text_is_not_met_is_never_asked(corpus, end_on) -> None:

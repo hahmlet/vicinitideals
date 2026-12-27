@@ -80,7 +80,7 @@ def test_only_a_red_never_turned_on_ground_that_may_hold_it_is_asked(red, corpus
         assert got is first and not ways
     assert _asked(red, end_on, ground=STEEP) == (red, [])
     # A lot whose other design stands.
-    lot = SimpleNamespace(lot_geom=LOT)
+    lot = SimpleNamespace(lot_geom=LOT, facts=SimpleNamespace(end_door=False))
     assert turned_last.screened(lot, [1, 2], [red, good], None, FLAT) == [red, good]
     monkeypatch.setattr(turned, "other_way", lambda s: None)
     assert _asked(red, end_on) == (red, [])

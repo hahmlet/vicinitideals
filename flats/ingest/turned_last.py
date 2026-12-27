@@ -46,7 +46,7 @@ def screened(
         if not steps_elsewhere.held_alone(s) or steps_elsewhere.could_be_green(s):
             continue
         way = turned.other_way(s)
-        if way is None or not steps_elsewhere.Ground(terrain, lot.lot_geom).holds():
+        if way is None or not steps_elsewhere.Ground(terrain, lot.lot_geom, end=lot.facts.end_door).holds():
             continue
         with only_orientation(way):
             (alt,) = run(known_plan._afresh(lot, Work(), way, None), [design])

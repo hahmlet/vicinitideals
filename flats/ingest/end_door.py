@@ -7,7 +7,8 @@ fits only end-on, home 1's front door stands on the 25 ft end wall toward that
 street, and the other three front doors keep the long side. Home 1 is the first
 from the left along the front, so the building is handed: seen from the street
 the other three doors face right, and it is never mirrored
-(:mod:`flats.foundation.doors`).
+(:mod:`flats.foundation.doors`). Its place on the wall, near the building's
+back corner, is ``flats/config/foundation.yaml``'s.
 
 :func:`wall_of` finds the end wall that faces the street on a drawing;
 :func:`looks` says which way it looks, for the doors' steps
@@ -26,6 +27,7 @@ from collections.abc import Callable, Mapping, Sequence
 from typing import Any
 
 from flats.foundation import doors
+from flats.foundation import settings as foundation_settings
 from flats.rules import end_door
 from flats.score import flags as flag_plan
 
@@ -34,6 +36,10 @@ END_TOL_FT = 1.0
 #: The drawing's key for the street end shown (:func:`shown`), read by the
 #: window check (FOLLOWUPS 187).
 KEY = "end_door"
+#: A street line this near parallel to a long wall, on that wall's side of the
+#: building, is a street the wall faces: read wide, so that no long wall on a
+#: corner is missed.
+WALL_TURN_DEG = 45.0
 
 Wall = tuple[tuple[float, float], tuple[float, float]]
 
@@ -60,7 +66,17 @@ def wall_of(s: Any, drawing: Mapping[str, Any] | None = None) -> tuple[Wall, tup
     (unit): read as :func:`flats.ingest.quadfit.drawn_door_turned` reads a long
     wall, with 20 ft of street straight out in front, within the code's angle,
     not over the parking court. The nearer the street where both ends face one.
-    None where neither does."""
+    None where neither does.
+
+    Nor where the door stands too far from the building's longest street wall,
+    in a place that measures it from there (Portland's apartment and commercial
+    zones, 8 ft: :attr:`flats.rules.end_door.Place.within_ft`). Off a corner
+    that wall is the street end itself. On one, an 80 ft side faces the other
+    street. Where it is the building's back, the end door is by its corner and
+    near enough. Where it is the front, the end door is not, and the other
+    three front doors, which stand on it, must face that street as the code
+    asks. Where no long side is found to face a street the plan is not
+    understood, and it fails."""
     from shapely.geometry import LineString
 
     from flats.ingest import quadfit as q
@@ -79,13 +95,55 @@ def wall_of(s: Any, drawing: Mapping[str, Any] | None = None) -> tuple[Wall, tup
         return None
     streets = [LineString(((x1, y1), (x2, y2))) for x1, y1, x2, y2 in lines]
     streets += [LineString(r) for r in runs if len(r) >= 2]
-    near = min(faced, key=lambda w: min(LineString(w).distance(line) for line in streets))
-    far = next(w for w in ends if w != near)
-    (ax, ay), (bx, by) = near
-    (cx, cy), (dx, dy) = far
-    ox, oy = (ax + bx - cx - dx) / 2.0, (ay + by - cy - dy) / 2.0
-    size = math.hypot(ox, oy)
-    return near, (ox / size, oy / size)
+    within = getattr(end_door.read(s.rules, s.design).place, "within_ft", None)
+    for near in sorted(faced, key=lambda w: min(LineString(w).distance(line) for line in streets)):
+        far = next(w for w in ends if w != near)
+        (ax, ay), (bx, by) = near
+        (cx, cy), (dx, dy) = far
+        ox, oy = (ax + bx - cx - dx) / 2.0, (ay + by - cy - dy) / 2.0
+        size = math.hypot(ox, oy)
+        out = (ox / size, oy / size)
+        if within is None or not s.lot.facts.corner:
+            return near, out
+        # The front is on the right as seen from the street: a quarter turn.
+        ahead = (-out[1], out[0])
+        back, front = _long_walls(near, far, ahead)
+        if _on_a_street(s.lot, back, (-ahead[0], -ahead[1])):
+            stands_near = foundation_settings.end_door().end_door_edge_ft <= within
+        else:
+            stands_near = _on_a_street(s.lot, front, ahead) and bool(
+                q.walls_facing(ring, [front], lines, limit, runs, court=plan.get("court")))
+        if stands_near:
+            return near, out
+    return None
+
+
+def _long_walls(near: Wall, far: Wall, ahead: tuple[float, float]) -> tuple[Wall, Wall]:
+    """The building's back and front walls, given its two ends and the way its
+    front looks."""
+    ends = [sorted(wall, key=lambda p: p[0] * ahead[0] + p[1] * ahead[1]) for wall in (near, far)]
+    return (ends[0][0], ends[1][0]), (ends[0][1], ends[1][1])
+
+
+def _on_a_street(lot: Any, wall: Wall, looks: tuple[float, float]) -> bool:
+    """Whether a street line (never an alley) runs along ``wall``, within
+    :data:`WALL_TURN_DEG`, on the side it ``looks``."""
+    from flats.geom.edges import EdgeClass
+
+    at = ((wall[0][0] + wall[1][0]) / 2.0, (wall[0][1] + wall[1][1]) / 2.0)
+    lines = list(lot.access)
+    if lot.edges is not None:
+        for kind in (EdgeClass.front, EdgeClass.street_side):
+            lines += [(e.x1, e.y1, e.x2, e.y2) for e in lot.edges.of_class(kind) if not e.alley]
+    for x1, y1, x2, y2 in lines:
+        size = math.hypot(x2 - x1, y2 - y1)
+        if not size:
+            continue
+        turned = abs((x2 - x1) * looks[0] + (y2 - y1) * looks[1]) / size
+        ahead = ((x1 + x2) / 2.0 - at[0]) * looks[0] + ((y1 + y2) / 2.0 - at[1]) * looks[1]
+        if turned <= math.sin(math.radians(WALL_TURN_DEG)) and ahead > 0.0:
+            return True
+    return False
 
 
 def looks(s: Any, drawing: Mapping[str, Any] | None = None) -> tuple[float, float] | None:
@@ -106,7 +164,7 @@ def marked(lot: Any, missed: tuple[float, float]) -> Any:
     return dataclasses.replace(lot, facts=facts, second=second)
 
 
-def _asks(s: Any, lot: Any) -> bool:
+def _asks(s: Any) -> bool:
     """Whether ``s`` is a finished answer held for its street-facing door in a
     place whose text takes one on the street end."""
     facts = getattr(s.lot, "facts", None)
@@ -114,7 +172,7 @@ def _asks(s: Any, lot: Any) -> bool:
         s.signed.colour is not flag_plan.Colour.green
         and getattr(facts, "entrance_side_fit", None) is not None
         and not facts.end_door
-        and end_door.read(s.rules, s.design, corner=bool(lot.facts.corner)).passes
+        and end_door.read(s.rules, s.design).passes
     )
 
 
@@ -152,13 +210,13 @@ def checked(
     """``got``, the lot's finished answers, each held for its street-facing door
     (:func:`_asks`) screened the whole way once more with a front door on the
     street end. That answer is taken where it is GREEN (:func:`_proven`), or
-    where it fits and is YELLOW: it then says what holds the lot besides its
-    door. A lot with a GREEN is never asked, so none can lose one here."""
+    where it is YELLOW and stands that end to the street: it then says what
+    holds the lot besides its door. A RED takes any YELLOW. A lot with a GREEN is never asked, so none can lose one here."""
     out = list(got)
     if lot.facts.end_door:
         return out
     for i, (design, s) in enumerate(zip(designs, out, strict=True)):
-        if not _asks(s, lot):
+        if not _asks(s):
             continue
         side = again(marked(lot, s.lot.facts.entrance_side_fit), design)
         if side is None or not (side.drawing or {}).get("fits"):
@@ -167,7 +225,9 @@ def checked(
         if colour is flag_plan.Colour.green:
             if _proven(side):
                 out[i] = shown(side)
-        elif colour is flag_plan.Colour.yellow:
+        elif colour is flag_plan.Colour.yellow and (
+            looks(side) is not None or s.signed.colour is flag_plan.Colour.red
+        ):
             out[i] = shown(side)
     return out
 

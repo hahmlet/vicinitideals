@@ -31,7 +31,7 @@ from typing import Any
 
 from flats.foundation import rows
 from flats.foundation import settings as settings_mod
-from flats.foundation.measure import Measured, geometry_of
+from flats.foundation.measure import Measured, geometry_of, settings_for
 from flats.foundation.settings import Settings
 
 #: The layout of the stored document; bump it when :func:`document` changes shape.
@@ -56,7 +56,8 @@ SAME_RING_FT = 0.15
 #: under others was measured on a different footprint (``measured_on.footprint``
 #: names the one it was).
 FOOTPRINT_KEYS = frozenset({"finished_length_ft", "finished_width_ft", "length_ft", "width_ft", "party_x_ft",
-                            "door_x_ft", "door_x_front_ft", "door_x_back_ft"})
+                            "door_x_ft", "door_x_front_ft", "door_x_back_ft",
+                            "end_door_from_back_in"})
 
 
 def _plain(geometry: Mapping[str, Any]) -> dict[str, Any]:
@@ -188,7 +189,7 @@ def staleness(doc: Mapping[str, Any], s: Settings) -> tuple[str, ...] | None:
         have = json.loads(doc["lot"]["geometry"])
     except (KeyError, TypeError, ValueError):
         return ("geometry",)
-    want = _plain(dict(geometry_of(s)))
+    want = _plain(dict(geometry_of(settings_for(have, s))))
     changed = tuple(sorted(k for k in have.keys() | want.keys() if have.get(k) != want.get(k)))
     return changed or None
 

@@ -7417,7 +7417,7 @@ def _end_door(rules: ZoneResolution, lot: LotFacts, design: Design) -> end_doors
     """Whether the front door on the building's street end meets the zone's
     street-door rule, on a lot searched with one (:attr:`LotFacts.end_door`);
     never on one that was not."""
-    got = end_doors.read(rules, design, corner=lot.corner)
+    got = end_doors.read(rules, design)
     return got if lot.end_door or not got.passes else end_doors.Answer(why=END_DOOR_NO_PLAN)
 
 
