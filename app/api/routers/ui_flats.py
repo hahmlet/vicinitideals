@@ -2952,7 +2952,11 @@ _VERDICT_WORDS = {
 
 #: Reason codes, said to somebody who will not open ``flats/score/screen.py``.
 _REASON_WORDS = {
-    "WINDOWS_SHORT": "a wall facing a street has less window than the code asks for",
+    "WINDOWS_SHORT": "a wall facing a street has less window than the code asks for, and neither the side-door building nor windows in the far end wall fixes it",
+    "WINDOWS_SIDE_DOOR": "a wall facing a street has less window than the code asks for: the side-door building, or the plan turned end for end, fixes it",
+    "WINDOWS_FAR_END": "a wall facing a street has less window than the code asks for: it needs windows in the far end wall",
+    "WINDOWS_BARE_BASE": "every wall facing a street has enough window unless bare foundation counts as wall, which the code does not say",
+    "WINDOWS_UNCHECKED": "the building's windows could not be checked against the place's rule",
     "RULE_UNVERIFIED": "a rule this rests on has not been signed",
     "RELIEF_UNCONFIRMED": "the exception it would ask for has not been read",
     "SUSPECT_CONDO_UNKNOWN_AREA": "condominium interest; parcel area is not known",
@@ -3709,6 +3713,11 @@ def _flag_rows(checks: Mapping[str, Any], cite_of: CiteOf | None = None) -> list
         what = kind.description if kind is not None else code.replace("-", " ").lower()
         if code == "RESOURCE-PERMIT":
             what = _resource_words(what, str(f.get("key") or ""))
+        if code == _WINDOWS_FLAG and f.get("source"):
+            # Which wall, how far short and what fixes it (FOLLOWUPS 187). The
+            # rule's own passage, in brackets at the end, is shown below them.
+            said = str(f["source"]).rpartition(" (flats/")[0] or str(f["source"])
+            what = said[:1].upper() + said[1:]
         out.append(
             {
                 "code": code,
@@ -4412,6 +4421,18 @@ def _run_card(run: FlatsRun) -> dict[str, Any]:
     }
 
 
+#: The windows flag, and the lots page's choices by what would fix it
+#: (:mod:`flats.ingest.window_check`, FOLLOWUPS 187): a filter, never a colour.
+_WINDOWS_FLAG = "WINDOWS-SHORT"
+_WINDOWS_CHOICES = {
+    "short": ("Any wall short of window", None),
+    "side-door": ("The side-door building fixes it", "WINDOWS_SIDE_DOOR"),
+    "far-end": ("Needs windows in the far end wall", "WINDOWS_FAR_END"),
+    "neither": ("Neither fixes it", "WINDOWS_SHORT"),
+    "foundation": ("Short only if bare foundation counts", "WINDOWS_BARE_BASE"),
+}
+
+
 def _lots_ctx(
     runs: list[FlatsRun],
     run: FlatsRun | None,
@@ -4429,6 +4450,7 @@ def _lots_ctx(
     occupancy: str = "",
     church: bool = False,
     hold: bool = False,
+    windows: str = "",
 ) -> dict[str, Any]:
     cities = sorted(
         ((layer_id, layer.label) for layer_id, layer in _layers().items()), key=lambda kv: kv[1]
@@ -4453,6 +4475,8 @@ def _lots_ctx(
         # Church land and the on-hold marker (FOLLOWUPS 293): filters, never a colour.
         "church": church,
         "hold": hold,
+        "windows": windows if windows in _WINDOWS_CHOICES else "",
+        "windows_choices": [(key, words) for key, (words, _by) in _WINDOWS_CHOICES.items()],
         "hold_words": scan_sleep.HOLD_WORDS,
         "hold_why": scan_sleep.HOLD_WHY,
         "page": page,
@@ -4714,6 +4738,7 @@ async def flats_lots(
     occupancy: str = Query(""),
     church: str = Query(""),
     hold: str = Query(""),
+    windows: str = Query(""),
     run: int | None = Query(None),
     page: int = Query(1, ge=1, le=100000),
 ) -> HTMLResponse:
@@ -4730,7 +4755,7 @@ async def flats_lots(
         **_lots_ctx(
             runs, chosen, jurisdiction=jurisdiction, zone=zone, colour=colour, design=design, q=q,
             tight=tight_only, page=page, price=price, cheapest_first=cheapest, form=form,
-            occupancy=occupancy, church=church == "1", hold=hold == "1",
+            occupancy=occupancy, church=church == "1", hold=hold == "1", windows=windows,
         ),
         "refresh": await _refresh(session),
         "counts": {"verdict": {}, "if_signed": {}, "lots": 0},
@@ -4762,6 +4787,19 @@ async def flats_lots(
         if picked:
             flagged = flagged.where(FlatsLotResult.design_key == picked)
         conditions.append(lot_id_col.in_(flagged))
+    if windows in _WINDOWS_CHOICES:
+        by = _WINDOWS_CHOICES[windows][1]
+        flag = {"code": _WINDOWS_FLAG, **({"by": by} if by else {})}
+        short = select(FlatsLotResult.lot_id).where(
+            FlatsLotResult.run_id == chosen.id, FlatsLotResult.checks["flags"].contains([flag])
+        )
+        if by is None:
+            # A lot whose windows could not be checked is not known to be short.
+            unchecked = {**flag, "by": "WINDOWS_UNCHECKED"}
+            short = short.where(~FlatsLotResult.checks["flags"].contains([unchecked]))
+        if picked:
+            short = short.where(FlatsLotResult.design_key == picked)
+        conditions.append(lot_id_col.in_(short))
     if form in _FORM_CHOICES:
         has_rows = (
             await session.execute(select(FlatsLotWorksAs.lot_id).where(FlatsLotWorksAs.run_id == chosen.id).limit(1))

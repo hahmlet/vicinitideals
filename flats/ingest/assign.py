@@ -883,7 +883,8 @@ def assign(
         green = {str(t).rstrip() for t in both.loc[both["colour"] == "green", "TLID"]}
         window_rules = window_check.load_rules()
         both, windows = window_check.run(
-            both, window_check.street_table(quadfit_dir, green), window_rules, window_check.load_glass()
+            both, window_check.street_table(quadfit_dir, green), window_rules, window_check.load_glass(),
+            window_check.ground_at(meta.get("dem")),
         )
         say(f"windows: {len(windows['lots']):,} GREEN lots miss their place's window rule or were not judged ({window_rules.colour})")
     else:

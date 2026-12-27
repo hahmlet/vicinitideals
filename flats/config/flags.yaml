@@ -2139,7 +2139,7 @@ types:
     status: pending
     approved_by: null
     approved_on: null
-    raised_from: [WINDOWS_SHORT]
+    raised_from: [WINDOWS_SHORT, WINDOWS_SIDE_DOOR, WINDOWS_FAR_END, WINDOWS_BARE_BASE, WINDOWS_UNCHECKED]
   STREET-CLIMB-STEEP:
     description: "The way in to the plan's parking climbs or falls more than 30 percent and 4 ft or more on the lot itself, on the gentlest drive any plan tried allows: RED (FOLLOWUPS 518; Steph 2026-12-24 'over 30% is red with flag', rulings.yaml 2026-12-24-street-to-parking-climb)"
     kind: categorical

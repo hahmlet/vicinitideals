@@ -824,6 +824,34 @@ async def test_a_tight_fit_is_flagged_on_the_list_and_explained_on_the_lot_page(
     assert "1S2E08BA  -09500" not in other.text.split('id="lot-table"', 1)[1]
 
 
+async def test_a_lot_short_of_window_says_which_wall_and_what_fixes_it_and_is_found_by_it(
+    client: AsyncClient, session: AsyncSession
+):
+    # FOLLOWUPS 187: a note on the lot, and a filter by what would fix it. No colour moves.
+    await _login(client, session)
+    await _seed(session)
+    words = ("too little window for the code on the last home's end (right, seen from the front): 0 sq ft of the 74 "
+             "asked, 74 short. Three windows in the far end wall fix it "
+             "(flats/provenance/docs/or/multnomah/portland/33.110/33.110.235.txt#L14)")
+    lot = (await session.execute(select(FlatsLot).where(FlatsLot.tlid == "1S2E08BA  -09500"))).scalar_one()
+    for r in (await session.execute(select(FlatsLotResult).where(FlatsLotResult.lot_id == lot.id))).scalars():
+        flag = {"code": "WINDOWS-SHORT", "key": lot.tlid, "by": "WINDOWS_FAR_END", "source": words, "severity": 1}
+        r.checks = {**r.checks, "flags": [flag], "binds": [], "colour": "green"}
+    await session.commit()
+
+    page = (await client.get("/flats/lots/multnomah/1S2E08BA%20%20-09500")).text
+    said = page.split('data-flag="WINDOWS-SHORT"', 1)[1].split("</li>", 1)[0]
+    assert "Too little window for the code on the last home&#39;s end" in said
+    assert "Three windows in the far end wall fix it" in said and "too small to change the colour" in said
+
+    for choice, found in (("short", True), ("far-end", True), ("side-door", False), ("neither", False), ("foundation", False)):
+        got = (await client.get(f"/flats/lots?windows={choice}")).text
+        assert ("1S2E08BA  -09500" in got.split('id="lot-table"', 1)[-1]) is found, choice
+        assert "1N1E29DD  -05600" not in got.split('id="lot-table"', 1)[-1]
+        assert re.search(rf"windows={choice}(&amp;|&)colour=green", got)
+    assert "1N1E29DD  -05600" in (await client.get("/flats/lots?windows=nonsense")).text
+
+
 async def test_a_tight_fit_seating_none_exactly_says_the_cars_sit_in_the_margin(
     client: AsyncClient, session: AsyncSession
 ):

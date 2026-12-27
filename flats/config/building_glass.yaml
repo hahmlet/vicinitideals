@@ -23,10 +23,13 @@ home_width_in: 238.25            # one home along the front or back, 4 to a buil
 end_width_in: 296.9
 homes: 4
 
-# Square feet of one window: `frame` its whole frame, `glass` what is glazed.
+# Square feet of one window: `opening` the hole in the wall, which the name gives;
+# `frame` the window itself, to the outside of its frame, half an inch smaller all
+# told (Factory, 2026-12-27: about 59.5 x 59.5); `glass` what is glazed. A rule that
+# counts the whole window is held to `frame`, the smaller.
 windows:
-  w36x60: {frame: 15.0, glass: 10.5}
-  w60x60: {frame: 25.0, glass: 19.9}
+  w36x60: {opening: 15.0, frame: 14.7, glass: 10.5}
+  w60x60: {opening: 25.0, frame: 24.6, glass: 19.9}
 # `slab` the moving part, `glass` its glazing. `entrance`: a front door.
 doors:
   front: {slab: 20.0, glass: 3.0, entrance: true}
@@ -51,3 +54,15 @@ buildings:
     stair_end:                                                      # home 1's front door
       - {homes: 1, ground: [w36x60, front], upper: [w60x60, w60x60]}
     plumbing_end: []
+
+# Changes to either building nobody has decided on, tried on a lot that misses, the
+# least change first. Which of them count is window_rules.yaml `approved`.
+#   far_end_3, far_end_4   three, or four, windows in the last home's outside end.
+#             Factory, 2026-12-27: they fit. Not an option until Steph says so.
+options:
+  far_end_3:
+    plumbing_end:
+      - {homes: 1, ground: [w60x60], upper: [w60x60, w60x60]}
+  far_end_4:
+    plumbing_end:
+      - {homes: 1, ground: [w36x60], upper: [w60x60, w60x60, w60x60]}
