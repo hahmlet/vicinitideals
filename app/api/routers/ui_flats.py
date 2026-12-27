@@ -4224,6 +4224,21 @@ async def _county_as_of(session: DBSession, snapshot_id: int | None) -> str:
     return f"{release}county copy of {snap.snapshot_date.isoformat()}"
 
 
+#: A recorded amount under this is a transfer on paper ($0, $1), not a price.
+_MIN_SALE = Decimal(1000)
+
+
+def _last_sale(roll: Mapping[str, Any]) -> dict[str, Any] | None:
+    """The county's last recorded sale as an amount and a month, or ``None``
+    when the roll holds no real price. Shown beside the price per home, never used in it."""
+    amount = price_calc.as_decimal(roll.get("sale_price"))
+    if amount is None or amount < _MIN_SALE:
+        return None
+    digits = str(roll.get("sale_date") or "").strip()
+    month = f"{digits[:4]}-{digits[4:6]}" if digits.isdigit() and len(digits) in (6, 8) else ""
+    return {"amount": float(amount), "month": month}
+
+
 def _price_label(lot: FlatsLot, colour: int, cfg: price_calc.PriceSettings, as_of: str) -> dict[str, Any]:
     """The lot's price per home and how it was reached, for the page."""
     facts = lot.facts or {}
@@ -4253,6 +4268,7 @@ def _price_label(lot: FlatsLot, colour: int, cfg: price_calc.PriceSettings, as_o
         "as_of": got.quote.as_of if got.quote else "",
         "sale_price": roll.get("sale_price"),
         "sale_date": _roll_date(roll["sale_date"]) if roll.get("sale_date") else "",
+        "last_sale": _last_sale(roll),
         "pod_sqft": float(cfg.pod_sqft),
         "road_pct": float(cfg.road_share_pct),
         "density_du_per_acre": float(cap.du_per_acre) if cap and cap.du_per_acre is not None else None,
@@ -4456,7 +4472,7 @@ def _lots_ctx(
         "hold_why": scan_sleep.HOLD_WHY,
         "page": page,
         "price_on": bool(price and price["on"]),
-        "price_ceiling": f"{price['ceiling_value']:.0f}" if price else "30000",
+        "price_ceiling": f"{price['ceiling_value']:.0f}" if price else f"{price_calc.settings().default_per_home_max:.0f}",
         "price_pod": f"{price['cfg'].pod_sqft:.0f}" if price else "4500",
         "price_road": f"{price['cfg'].road_share_pct:g}" if price else "25",
         "cheapest_first": cheapest_first,

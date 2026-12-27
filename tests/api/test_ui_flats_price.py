@@ -94,6 +94,31 @@ async def test_the_lots_page_shows_a_price_per_home_for_every_lot(client: AsyncC
     assert "no price" in page.text
 
 
+async def test_the_lots_page_names_the_price_source_and_shows_the_last_sale(
+    client: AsyncClient, session: AsyncSession
+):
+    await _login(client, session)
+    await _seed(session)
+    await _price(session, A, {"total_value": 600_000, "sale_price": 250_000, "sale_date": "20190305"})
+    await _price(session, B, {"total_value": 100_000, "sale_price": 1, "sale_date": "199212"})
+    await _price(session, C, {"sale_price": 90_000, "sale_date": "202311"})
+    await _refresh(session)
+    await session.commit()
+
+    page = await client.get("/flats/lots")
+    rows = {t: page.text.split(t, 1)[1].split("</tr>", 1)[0] for t in (A, B, C)}
+
+    assert 'value="100000"' in page.text.split('id="ppu-max"', 1)[1][:60]
+    assert "County real market value" in rows[A].split("ppu-source", 1)[1].split("</div>", 1)[0]
+    sale = {t: r.split("sale-cell", 1)[1].split("</td>", 1)[0] for t, r in rows.items()}
+    assert "$250,000" in sale[A] and "2019-03" in sale[A]
+    # A $1 transfer is not a price.
+    assert "$" not in sale[B] and "1992" not in sale[B]
+    # A sale alone never fills in the price per home.
+    assert "$90,000" in sale[C] and "2023-11" in sale[C]
+    assert "no price" in rows[C] and "ppu-source" not in rows[C]
+
+
 async def test_the_filter_keeps_cheap_lots_and_lots_with_no_price_and_never_changes_a_colour(
     client: AsyncClient, session: AsyncSession
 ):

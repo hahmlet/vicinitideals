@@ -33,7 +33,7 @@ def _per_home(cell_text: str) -> int | None:
     return int(found.group(1).replace(",", "")) if found else None
 
 
-def test_every_lot_row_carries_a_price_per_home_and_the_filter_defaults_to_30000(
+def test_every_lot_row_carries_a_price_per_home_and_the_filter_defaults_to_100000(
     logged_in_page: Page, base_url: str
 ) -> None:
     page = logged_in_page
@@ -41,8 +41,10 @@ def test_every_lot_row_carries_a_price_per_home_and_the_filter_defaults_to_30000
     _skip_if_empty(page)
 
     expect(page.get_by_role("columnheader", name="Price per home")).to_be_visible()
-    expect(page.locator("#ppu-max")).to_have_value("30000")
+    expect(page.locator("#ppu-max")).to_have_value("100000")
     expect(page.locator("#ppu-on")).not_to_be_checked()
+    expect(page.get_by_role("columnheader", name="Last sale")).to_be_visible()
+    assert page.locator("#lot-table tbody tr td.sale-cell").count() == page.locator("#lot-table tbody tr").count()
     cells = page.locator("#lot-table tbody tr td.ppu-cell")
     assert cells.count() == page.locator("#lot-table tbody tr").count()
     for i in range(cells.count()):
