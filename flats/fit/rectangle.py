@@ -69,6 +69,15 @@ def only_orientation(way: Orientation) -> Iterator[None]:
 HELD_LONG: contextvars.ContextVar[frozenset[int] | None] = contextvars.ContextVar("held_long", default=None)
 
 
+def stands_held(orientation: Orientation, angle: float | None) -> bool:
+    """TRIAL ONLY (187): whether a building this way round at ``angle`` stands as held."""
+    held = HELD_LONG.get()
+    if held is None or angle is None:
+        return True
+    turn = 0.0 if orientation is Orientation.width_facing else 90.0
+    return any(bearing_delta(angle + turn, h) <= 0.5 for h in held)
+
+
 def orientation_held() -> Orientation | None:
     """The way round :func:`only_orientation` holds, None where both are open."""
     return _ONLY.get()

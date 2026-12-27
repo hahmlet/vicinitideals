@@ -2025,6 +2025,10 @@ def draw(
     """
     if fit.across_ft is None or fit.angle_deg is None:
         return None
+    from flats.fit.rectangle import stands_held
+
+    if not stands_held(fit.orientation, fit.angle_deg):
+        return None
     grids = _grids_at(fitter, fit.angle_deg)
     if not grids:
         return None

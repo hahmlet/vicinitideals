@@ -455,7 +455,9 @@ def _toward_angles(s: Any, fitter: Any, lines: Sequence[tuple[float, float, floa
         d = (angle - way) % 90.0
         return round(min(d, 90.0 - d), 3)
 
-    held = dict.fromkeys([own, *(g.angle_deg for g in fitter.grids)])
+    from flats.fit.rectangle import stands_held
+
+    held = dict.fromkeys([own, *(g.angle_deg for g in fitter.grids if stands_held(s.fit.orientation, g.angle_deg))])
     return sorted(held, key=lambda a: (off(a), a != own, a))[:TOWARD_ANGLES]
 
 

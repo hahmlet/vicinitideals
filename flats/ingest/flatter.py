@@ -194,8 +194,11 @@ def _angles(s: Any, fitter: Any) -> list[float]:
         return min(d, 180.0 - d)
 
     own = s.fit.angle_deg
+    from flats.fit.rectangle import stands_held
+
     others = sorted(
-        {g.angle_deg for g in fitter.grids if not math.isclose(g.angle_deg, own, abs_tol=1e-6)},
+        {g.angle_deg for g in fitter.grids if not math.isclose(g.angle_deg, own, abs_tol=1e-6)
+         and stands_held(s.fit.orientation, g.angle_deg)},
         key=lambda a: (off(a), a),
     )
     return [own, *others][:ANGLES_MAX]
