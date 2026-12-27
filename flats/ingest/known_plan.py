@@ -45,6 +45,10 @@ that stands on it is YELLOW at best, whatever the screen makes of it
 (:func:`_capped`). 1S1E01BA  -00102 was RED on its steps with a plan 444 ft off
 that passes them, held for a street its lines had missed.
 
+A lot on the list of holds in force when the file is made can be left out of
+it whole (``without``): it reads YELLOW by its hold whatever plan is found, and
+a plan is offered again once the hold is off and the file made anew.
+
 A reader who finds a place the screen never looked at gives it here the same
 way (:data:`FOUND`, one lot a line): 1N1E11CC  -01600 was RED on its fire hose,
 205 ft to where it was drawn and 142 ft to another spot in its yards. It is
@@ -389,11 +393,13 @@ def _read(path: Path) -> Any:
 
 def build(
     releases: Sequence[tuple[str, Path]], out: Path, read: Sequence[tuple[str, str]] = (), shown: Sequence[str] = (),
+    without: Sequence[str] = (),
 ) -> int:
     """Write each lot's best plan of ``releases`` (name, ``lots.parquet``,
     oldest first) to ``out``, less those a person called wrong and with those
     they held marked so (``read``: release, file of :func:`verdicts`), and with
-    none of the releases named in ``shown``; how many there are. Of one
+    none of the releases named in ``shown`` or of the lots held on a list in
+    ``without`` (as :func:`verdicts` reads one); how many there are. Of one
     release's files the worst any says stands."""
     import pandas as pd
 
@@ -407,7 +413,8 @@ def build(
         for lot, what in verdicts(where).items():
             of[lot] = _worse(what, of.get(lot, RIGHT))
     best = _best(((name, _read(path)) for name, path in releases), said, shown)
-    frame = pd.DataFrame([best[k] for k in sorted(best)], columns=list(COLUMNS))
+    barred = {lot for where in without for lot, what in verdicts(where).items() if what != RIGHT}
+    frame = pd.DataFrame([best[k] for k in sorted(best) if k[0].rstrip() not in barred], columns=list(COLUMNS))
     out.parent.mkdir(parents=True, exist_ok=True)
     frame.to_parquet(out, index=False, compression="zstd")
     return len(frame)
@@ -479,13 +486,15 @@ def main(argv: Sequence[str] | None = None) -> int:
                     help="a release's reader holds (.yaml, .tsv, or REV:PATH in git) or verdicts (.csv)")
     ap.add_argument("--shown", action="append", default=[], metavar="NAME",
                     help="a release named for what its readers read, whose plans are not offered")
+    ap.add_argument("--without", action="append", default=[], metavar="FILE",
+                    help="a list of holds in force, whose lots are offered no plan")
     ap.add_argument("--out", type=Path, default=CURRENT)
     ap.add_argument("--due", type=Path, metavar="LOTS_PARQUET", help="print the lots the plans can lift there")
     args = ap.parse_args(argv)
     if args.releases:
         named = [(name, Path(path)) for name, _, path in (r.partition("=") for r in args.releases)]
         said = [(name, where) for name, _, where in (r.partition("=") for r in args.read)]
-        print(f"{build(named, args.out, said, args.shown):,} plans in {args.out}", file=sys.stderr)
+        print(f"{build(named, args.out, said, args.shown, args.without):,} plans in {args.out}", file=sys.stderr)
     if args.due:
         print("\n".join(due(args.out, args.due)))
     return 0

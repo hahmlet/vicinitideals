@@ -294,6 +294,18 @@ def test_a_plan_only_held_is_kept_as_a_yellow(tmp_path) -> None:
     }  # "wrong_first" was called wrong, and a hold that still stands does not lift that
 
 
+def test_a_lot_on_the_hold_list_in_force_is_offered_no_plan(tmp_path) -> None:
+    """The coordinator's word on the file for run 162: its hold keeps it YELLOW
+    whatever plan is found."""
+    r1 = _release(tmp_path, "r1", **{"A  1": ("green", 0), "E": ("yellow", 0), "free": ("green", 0)})
+    holds, out = tmp_path / "holds.yaml", tmp_path / "known.parquet"
+    holds.write_text(HOLDS, encoding="utf-8")
+    known_plan.build([r1], out)
+    assert set(known_plan.read(out)) == {"A  1", "E", "free"}
+    known_plan.main([f"r1={r1[1]}", "--without", str(holds), "--out", str(out)])
+    assert set(known_plan.read(out)) == {"free"}
+
+
 def _only(tmp_path, tlid):
     path = tmp_path / f"{tlid}.tsv"
     path.write_text(f"{tlid}\t520\twhy\n", encoding="utf-8")
