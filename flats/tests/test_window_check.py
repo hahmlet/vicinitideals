@@ -209,6 +209,16 @@ def test_where_the_code_does_not_say_the_foundation_is_counted_and_said():
     assert "with one more window in home 1's end wall fixes it. The side-door building fixes it if bare foundation is not counted" in w.said(a)
 
 
+def test_three_places_only_draw_the_foundation_as_wall_and_say_where_that_was_seen():
+    drawn = {r.id for r in RULES.rules if r.base == w.DRAWN}
+    assert drawn == {"washington-county", "beaverton", "clackamas-county"}
+    row = next(r for r in yaml.safe_load(w.RULES.read_text(encoding="utf-8"))["rules"] if r["id"] == "beaverton")
+    with pytest.raises(ValueError, match="where it was seen"):
+        w._rule({**row, "drawn": None})
+    hillsboro = _ask(_lot(SOUTH), _flat(9.0), place=("or/washington/hillsboro", "R-7"))
+    assert hillsboro.rule.base == w.UNSAID and "and the code does not say" in w.said(hillsboro)
+
+
 def test_ground_that_was_not_read_is_the_worst_door_all_round_and_18_inches_at_least():
     row = _row()
     a = w.check(row, _lot(SOUTH, EAST), RULES, GLASS)
@@ -343,7 +353,7 @@ def test_a_lot_green_only_through_the_side_door_is_held_where_it_misses():
     assert codes == [[], *[[w.HELD_FLAG]] * 4, [w.FLAG]]
     words = [[f["source"] for f in json.loads(x)] for x in got["flags"]]
     assert words[0] == [] and len(words[5]) == 1  # the standard building's miss stays a note
-    assert "It has enough if bare foundation is not counted as wall, and the code does not say" in words[2][0]
+    assert "It has enough if bare foundation is not counted as wall: the code's figure counts it" in words[2][0]
     assert said["held"] == ["A  -2", "A  -3", "A  -4", "A  -5"] and said["side_door_only"] == w.HOLD
 
 

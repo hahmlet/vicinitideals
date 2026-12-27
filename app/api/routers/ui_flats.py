@@ -2956,7 +2956,7 @@ _REASON_WORDS = {
     "WINDOWS_HOME1_END": "a wall facing a street has less window than the code asks for: it needs one more window in home 1's end wall",
     "WINDOWS_SIDE_DOOR": "a wall facing a street has less window than the code asks for: the side-door building, or the plan turned end for end, fixes it",
     "WINDOWS_FAR_END": "a wall facing a street has less window than the code asks for: it needs windows in the far end wall",
-    "WINDOWS_BARE_BASE": "every wall facing a street has enough window unless bare foundation counts as wall, which the code does not say",
+    "WINDOWS_BARE_BASE": "every wall facing a street has enough window unless bare foundation counts as wall, which the code's words do not say",
     "WINDOWS_UNCHECKED": "the building's windows could not be checked against the place's rule",
     "RULE_UNVERIFIED": "a rule this rests on has not been signed",
     "RELIEF_UNCONFIRMED": "the exception it would ask for has not been read",

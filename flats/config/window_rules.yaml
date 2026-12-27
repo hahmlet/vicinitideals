@@ -50,11 +50,18 @@ not_a_street: [freeway, connector, limited, rail]
 #     door     slab: a front door's whole moving part (its glass does not matter)
 #              slab_if_glazed: the same, only a door with glass in it
 #              glass: the glass of any door
+#              Clackamas County and Beaverton write "the area of all street-facing
+#              facades" and never say whether each wall owes the share or all owe
+#              it together; their figures draw one wall. Read wall by wall, the
+#              cautious way (coordinator, 2026-12-27).
 #     together the walls are added up and owe one share between them
 #   base: whether the bare foundation under a wall is part of the wall's area
 #     counted    the place says so, or all but says so
 #     unsaid     the code does not say: counted, the cautious answer, and a miss that
 #                rests on nothing else says so
+#     drawn      the code's own figure shades it as wall and its words do not say
+#                (`drawn`: which figure, where it was seen): counted, and a miss
+#                that rests on nothing else says so
 #   A ground floor's area starts at the floor, so no foundation is in it.
 # `guide`: a page of the place's own that says what its text does not. It is not
 # code: `says` holds how far it goes.
@@ -117,7 +124,12 @@ rules:
     owes:
       - {walls: front_street, share: 0.15, window: unsaid, door: slab}
       - {walls: side_street, share: 0.05, window: unsaid, door: slab}
-    base: unsaid
+    base: drawn
+    drawn:
+      figure: "Figure 5. Window Coverage"
+      seen: "the county's adopted A-Engrossed Ordinance 885 (June 28, 2022), Exhibit 1 page 130 of 174: https://washingtoncountyor.gov/lut/documents/885aadopted/download . The code book of today prints the same words and caption; its own picture was not seen"
+      read: 2026-12-27
+      says: "drawn, not worded: the wall is shaded down to the ground line, with no strip left out for a foundation, and a window is hatched inside its frame"
     cite: flats/provenance/docs/or/washington/_unincorporated/cdc.430-84.middle-housing.txt#L191-L194
     quote: "15% of the total area of the street-facing façade. (b) Street side yard façade: At least 5% of the total area of the street-facing façade."
     note: "the front street of a corner lot is its narrowest frontage (cdc.106.definitions.txt, 106-113.1)"
@@ -136,7 +148,12 @@ rules:
     layer: or/washington/beaverton
     zones: [RMA, RMB, RMC]
     owes: [{walls: street, share: 0.15, window: unsaid, door: slab}]
-    base: unsaid
+    base: drawn
+    drawn:
+      figure: "Figure 6. Street-Facing Windows"
+      seen: "the Development Code printed September 28, 2026, Chapter 60 page SR-58: https://online.encodeplus.com/regs/beaverton-or/export2doc.aspx?pdf=1&tocid=001&file=doc-001-pid-607.pdf"
+      read: 2026-12-27
+      says: "drawn, not worded: the wall is shaded down to the ground line, with no strip left out for a foundation, and a window is hatched inside its frame"
     cite: flats/provenance/docs/or/washington/beaverton/bdc.60.05.design-review-standards.txt#L2556-L2558
     quote: "A minimum of 15 percent of the area of all public or private street-facing façades shall include windows or entrance doors."
   - id: forest-grove-town-center
@@ -178,7 +195,12 @@ rules:
     layer: or/clackamas/_unincorporated
     zones: ["*"]
     owes: [{walls: street, share: 0.15, window: unsaid, door: slab}]
-    base: unsaid
+    base: drawn
+    drawn:
+      figure: "Figure 845-1, Window Coverage"
+      seen: "the county's own page of ZDO 845: https://www.clackamas.us/sites/default/files/2026-09/Figure%20845-1.png"
+      read: 2026-12-27
+      says: "drawn, not worded: the wall is shaded down to the ground line, with no strip left out for a foundation, and a window is hatched inside its frame"
     cite: flats/provenance/docs/or/clackamas/_unincorporated/zdo.845.txt#L23
     quote: "A minimum of 15 percent of the area of all street-facing facades shall include windows or entrance doors."
   - id: milwaukie

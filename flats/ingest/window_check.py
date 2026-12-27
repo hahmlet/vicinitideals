@@ -83,7 +83,7 @@ NEEDS: dict[str, frozenset[str]] = {
     STANDARD: frozenset(), SIDE_DOOR: frozenset({SIDE_DOOR}), **{f: frozenset({f}) for f in FAR_ENDS},
     **{f"{SIDE_DOOR}+{f}": frozenset({SIDE_DOOR, f}) for f in OPTIONS},
 }
-COUNTED, UNSAID = "counted", "unsaid"
+COUNTED, UNSAID, DRAWN = "counted", "unsaid", "drawn"
 SQIN = 144.0
 #: A wall is short only past this many sq ft: under it is the sums' own rounding.
 TIE_SQFT = 0.05
@@ -189,7 +189,8 @@ class Rule:
     not_where: tuple[str, ...] = ()
     cite: str = ""
     quote: str = ""
-    #: Whether bare foundation is wall: COUNTED, or UNSAID (counted, and said so).
+    #: Whether bare foundation is wall: COUNTED, or UNSAID or only DRAWN so in the
+    #: code's figure (counted, and said so).
     base: str = ""
 
 
@@ -227,8 +228,10 @@ def _rule(row: Mapping[str, Any]) -> Rule:
         raise ValueError(f"{row['id']}: says one of owes, none, unread")
     if not (row.get("cite") or row.get("ruling") or row.get("unread")):
         raise ValueError(f"{row['id']}: cites nothing")
-    if (row.get("base") in (COUNTED, UNSAID)) != bool(owes):
-        raise ValueError(f"{row['id']}: a share says whether bare foundation is wall, {COUNTED} or {UNSAID}")
+    if (row.get("base") in (COUNTED, UNSAID, DRAWN)) != bool(owes):
+        raise ValueError(f"{row['id']}: a share says whether bare foundation is wall, {COUNTED}, {UNSAID} or {DRAWN}")
+    if (row.get("base") == DRAWN) != bool((row.get("drawn") or {}).get("seen")):
+        raise ValueError(f"{row['id']}: {DRAWN} says which figure and where it was seen")
     if bad := set(row.get("exempt") or ()) - {"flag_lot"}:
         raise ValueError(f"{row['id']}: nothing tells {sorted(bad)}")
     return Rule(
@@ -616,30 +619,34 @@ def check(
     to_street = drawn == SIDE_DOOR or cap.get("door_face_rule") == DOORS_TO_STREET
     clears = tuple(tries(rule, glass, at, drawn=drawn, door_to_street=to_street))
     unless, more = False, ()
-    if rule.base == UNSAID:
+    if rule.base in (UNSAID, DRAWN):
         left_out = replace(at, bare={})
         unless = not misses(rule, glass[drawn], left_out)
         more = tuple(tries(rule, glass, left_out, drawn=drawn, door_to_street=to_street))
     return Answer("misses", "", rule, at, tuple(short), clears, unless, more, not read)
 
 
-BARE = "bare foundation is not counted as wall, and the code does not say"
+BARE = {
+    UNSAID: "bare foundation is not counted as wall, and the code does not say",
+    DRAWN: "bare foundation is not counted as wall: the code's figure counts it, its words do not say",
+}
 
 
 def said(a: Answer) -> str:
     """The flag's own words, for a plan that misses or could not be judged."""
     if a.state != "misses":
         return f"the building's windows were not checked: {a.why}"
+    bare = BARE.get(a.rule.base if a.rule else "", BARE[UNSAID])
     words = "too little window for the code on " + "; ".join(m.text() for m in a.short)
     if a.guessed:
         words += " (the ground along the wall was not read, so its bare foundation is a cautious stand-in)"
     if a.unless_bare:
-        words += f". It has enough if {BARE}"
+        words += f". It has enough if {bare}"
     if a.clears:
         words += f". {_fix(a.clears).capitalize()}"
     less = a.clears_unless_bare[:1] if not a.unless_bare else ()
     if less and (not a.clears or len(_asks(less[0])) < len(_asks(a.clears[0]))):
-        words += f". {_fix(a.clears_unless_bare).capitalize()} if {BARE}"
+        words += f". {_fix(a.clears_unless_bare).capitalize()} if {bare}"
     elif not a.clears and not a.unless_bare:
         words += (
             ". Nothing tried fixes it: not the side-door building, one more window in home 1's end, "
