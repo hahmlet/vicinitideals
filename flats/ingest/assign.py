@@ -49,7 +49,8 @@ for each lot it cannot colour, why:
   ``landuse=retail``) over half the lot or more holds its answer YELLOW
   (``RETAIL_LAND``) until a person has looked at what stands there; a **car
   business** is held (``GROUND_CLEANUP``), and a **small shop** is held
-  (``SHOP_VALUE_IN_BUSINESS``) unless the county's values put the worth in the land;
+  (``SHOP_VALUE_IN_BUSINESS``) unless the county's values put the worth in the land
+  or the building is mainly homes;
 * a lot whose only way in is a **mapped alley no car can get through** is RED
   (:mod:`flats.ingest.blocked_alley`, ``ALLEY_BLOCKED``);
 * a **measured lot the county roll values at $0** in a block that is not new,
@@ -873,7 +874,7 @@ def assign(
     shop_rules = shops.load_rules()
     shop_ground, shop_marks = shops.load(retail_land, shop_rules), shops.load_marks(shop_rules, shop_marks_dir)
     both, shop_lots = shops.held(both, shops.read(lot_rows, shop_ground, shop_rules, shop_marks), shop_rules)
-    say("shops: " + ", ".join(f"{k} {len(v):,}" for k, v in shop_lots.items()) + f" (all but {shops.SHOP_BUYOUT} held YELLOW)")
+    say("shops: " + ", ".join(f"{k} {len(v):,}" for k, v in shop_lots.items()) + f" (held YELLOW, bar the last two)")
 
     both, reader_held = reader_holds.held(both, reader_holds.load())
     say(f"held by a reader: {len(reader_held):,} lots YELLOW until the item each names is settled")
@@ -1036,7 +1037,7 @@ def describe(meta: dict[str, Any]) -> list[str]:
         out.append(f"  - RETAIL_LAND (held YELLOW, on ground the map draws as shops): {len(a['retail_held_lots']):,}")
     for reason, lots in (a.get("shop_lots") or {}).items():
         if lots:
-            how = "a note" if reason == "SHOP_BUYOUT" else "held YELLOW"
+            how = "a note" if reason in ("SHOP_BUYOUT", "SHOP_BELOW_HOMES") else "held YELLOW"
             out.append(f"  - {reason} ({how}, shops and car businesses): {len(lots):,}")
     if a.get("blocked_alley_lots"):
         out.append(f"  - ALLEY_BLOCKED (RED, no car can get through the alley): {len(a['blocked_alley_lots']):,}")

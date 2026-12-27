@@ -30,8 +30,16 @@ min_share: 0.5
 # 10,000 sq ft of building. A value the county does not hold is a no (YELLOW).
 land_value: {min_land_share: 0.5, max_building_sqft: 10000}
 
-# The marks that mean the ground may need cleaning up. Dry cleaners are our reading
-# of Steph's reason (solvent in the ground), not her words.
+# A lot the county classes 7xx (multi-family) with a building on it is an apartment
+# building with a shop downstairs. It is not asked the test: it keeps its colour with a
+# note. COORDINATOR'S READING, not Steph's words: existing buildings stay green
+# (2026-10-14), and what she was asked on 2026-12-27 was about small shops. A car
+# business or dry cleaner in it is still held. Self-storage is class 2xx and is tested.
+homes_class: "7"
+
+# The marks that mean the ground may need cleaning up. Tire shops, parts stores and dry
+# cleaners (solvent in the ground) are Steph's reason applied by the coordinator, not
+# her words.
 cleanup_tags:
   - shop=car
   - shop=car_repair

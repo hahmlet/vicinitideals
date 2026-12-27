@@ -3087,6 +3087,7 @@ _REASON_WORDS = {
     "GROUND_CLEANUP": "a car business (or a dry cleaner) is on this lot — the ground may be contaminated and need cleaning up, so it is held yellow",
     "SHOP_VALUE_IN_BUSINESS": "a shop or other business works on this lot, and its value is in the building and the business rather than the land, or the county has no figures to say — held yellow",
     "SHOP_BUYOUT": "a working shop stands on this lot, so buying it means buying the shop out — the county puts most of the value in the land, so this changes no color",
+    "SHOP_BELOW_HOMES": "a shop works in the apartment building on this lot — the building is mainly homes, and an existing building changes no color",
     "ALLEY_BLOCKED": "the lot must take its cars in from the alley behind, and no car can get through that alley — trees, hedge, lawn or a shed stand in it — so it is red until the alley is opened",
     "COUNTY_DRIVE_WIDTH": "the plan's driveway is the 12 ft the county asks of a house, and one county drawing shows 20 ft for a private drive serving four homes — state law holds four homes to the house's standard, so this changes no color",
     "READER_HOLD": "a person read this lot's plan before it went live and found something the screen had missed or could not settle — it is held yellow until that is fixed or answered, or for good where the owner has ruled it yellow",

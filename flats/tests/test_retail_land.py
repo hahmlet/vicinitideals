@@ -67,6 +67,7 @@ def test_a_lot_nobody_looked_at_is_held_and_a_red_one_is_left_alone():
         ("min_share: 0.5", "min_share: 0", "not a share"),
         ("unread: {answer: hold", "unread: {answer: clear", "nobody has looked at is held"),
         ("vacant: {answer: clear", "vacant: {answer: green", "need an answer"),
+        ("homes_class: 7", "homes_class: ''", "first digit"),
         ("min_land_share: 0.5", "min_land_share: 0.4", "worth at least the building"),
         ("max_building_sqft: 9", "max_building_sqft: 0", "worth at least the building"),
         ("kind: a, saw: x", "kind: a, saw: x, with: []", "names no other lot"),
@@ -79,7 +80,7 @@ def test_a_lot_nobody_looked_at_is_held_and_a_red_one_is_left_alone():
 )
 def test_a_config_that_could_open_a_lot_by_mistake_is_refused(tmp_path, was, now, said):
     text = (
-        "min_share: 0.5\nlayer: x\nmarks: y\ncleanup_tags: [shop=car]\nland_value: {min_land_share: 0.5, max_building_sqft: 9}\n"
+        "min_share: 0.5\nlayer: x\nmarks: y\nhomes_class: 7\ncleanup_tags: [shop=car]\nland_value: {min_land_share: 0.5, max_building_sqft: 9}\n"
         "kinds:\n  unread: {answer: hold, words: w}\n  a: {answer: land_value, words: w}\n"
         "  vacant: {answer: clear, words: w}\nlooked:\n  - {county: c, tlid: T, kind: a, saw: x}\n"
     )
@@ -158,6 +159,22 @@ def test_a_shop_the_map_marks_is_asked_and_a_house_with_one_is_not():
     assert _marked((50, False), BLDGVAL=900_000.0).reason == shops.SHOP_VALUE
     assert _marked((150, False)) is None and _marked() is None  # next door; nothing marked
     assert _marked((50, False), STATECLASS="101") is None  # a business run from home
+
+
+def test_a_shop_below_homes_keeps_its_colour_by_what_stands_there():
+    """The coordinator's reading of 2026-12-27: existing buildings stay green. By the
+    county's class, and only where a building stands; self-storage (2xx) is still tested."""
+    dear = {"BLDGVAL": 9_000_000.0, "BLDGSQFT": 40_000.0}
+    flats = _marked((50, False), STATECLASS="701", **dear)
+    assert flats.reason == shops.SHOP_HOMES and "apartments" in flats.said and "Ann's" in flats.said
+    assert _marked(looked=("strip", "cafes below"), STATECLASS="701", **dear).reason == shops.SHOP_HOMES
+    assert _marked((50, False), STATECLASS="201", **dear).reason == shops.SHOP_VALUE
+    assert _marked((50, False), STATECLASS="700", BLDGVAL=0.0, BLDGSQFT=0.0).reason == shops.SHOP_VALUE
+    assert _marked((50, True), STATECLASS="701", **dear).reason == shops.CLEANUP
+    assert _marked(looked=("big_store", "a supermarket"), STATECLASS="701", **dear).reason == shops.RETAIL_LAND
+    got, lots = shops.held(pd.DataFrame([_row("A  -1", "green")]), {KEY: flats}, RULES)
+    assert list(got["colour"]) == ["green"] and lots[shops.SHOP_HOMES] == [KEY[1]] and not lots[shops.SHOP_BUYOUT]
+    assert [f["code"] for f in json.loads(got["flags"].iloc[0])] == ["SHOP-BELOW-HOMES"]
 
 
 def test_a_car_business_is_held_whatever_the_land_is_worth():

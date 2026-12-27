@@ -13499,7 +13499,9 @@
     out a working shop (SHOP_BUYOUT). One that fails is YELLOW (SHOP_VALUE_IN_BUSINESS). It
     is asked of the strips and single shops a person has looked at, and of any lot still
     GREEN with a shop marked on it on OpenStreetMap, whether or not the map draws shop
-    ground there. A house by the county's class with a shop marked at it is not asked. The
+    ground there. A house by the county's class with a shop marked at it is not asked, nor
+    is an apartment building (2026-12-27-shop-below-homes-stays-green-coordinator-call).
+    Self-storage is asked: its value is the business. The
     county values the building, not the business, so the test is a stand-in. A big store, a
     car park several shops share and a building nobody could tell is a shop stay YELLOW
     (2026-12-26-shop-ground-is-held-coordinator-call). FOLLOWUPS 543.
@@ -13508,6 +13510,27 @@
     - flats/config/retail_land.yaml
     - flats/ingest/retail_land.py
     - flats/ingest/assign.py
+
+- id: 2026-12-27-shop-below-homes-stays-green-coordinator-call
+  kind: ruling
+  date: 2026-12-27
+  scope: {}
+  question: >-
+    An apartment building has a shop downstairs. Is it a small shop, judged on where its
+    value is, or an existing building?
+  ruling: >-
+    COORDINATOR READING 2026-12-27, not a Steph ruling; Steph may overrule. An existing
+    building: it stays GREEN (2026-10-14-existing-buildings-stay-green). What Steph was
+    asked on 2026-12-27 was about small shops, not apartments.
+  effect: >-
+    A lot the county classes as multi-family (7xx), with a building it values, keeps the
+    colour it measured and carries a note that a shop works there (SHOP_BELOW_HOMES). By
+    the class, not by a list. A car business or dry cleaner in the building is still held
+    (2026-12-27-car-business-stays-yellow). FOLLOWUPS 543.
+  source: coordinator call 2026-12-27 (lane answers-1227, FOLLOWUPS 543)
+  encoded_in:
+    - flats/config/retail_land.yaml
+    - flats/ingest/retail_land.py
 
 - id: 2026-12-27-car-business-stays-yellow
   kind: ruling
@@ -13522,9 +13545,9 @@
     YELLOW, never GREEN, whatever the land is worth: the ground may be contaminated and
     need cleaning up (GROUND_CLEANUP). It reaches a lot a person has looked at, and any lot
     still GREEN with a car business marked on it on OpenStreetMap. YELLOW and not RED is the
-    coordinator's reading of "no": the building fits and the zoning allows it. Two more
-    readings of the coordinator's lane, not her words: a parts store or tire shop counts as
-    a car business, and a dry cleaner is held for the same reason (solvent in the ground).
+    coordinator's reading of "no": the building fits and the zoning allows it. Tire shops,
+    parts stores and dry cleaners (solvent in the ground) are held too: Steph's reason,
+    applied by the coordinator, not her words; she may overrule.
     FOLLOWUPS 543.
   source: Steph 2026-12-27, a comment on the start-here page (FOLLOWUPS 543)
   encoded_in:

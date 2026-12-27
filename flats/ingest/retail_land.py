@@ -66,8 +66,13 @@ FLAG = "RETAIL-LAND"
 CLEANUP = "GROUND_CLEANUP"
 SHOP_VALUE = "SHOP_VALUE_IN_BUSINESS"
 SHOP_BUYOUT = "SHOP_BUYOUT"
-#: reason -> flag. The last is a note: it never moves a colour.
-FLAGS = {RETAIL_LAND: FLAG, CLEANUP: "GROUND-CLEANUP", SHOP_VALUE: "SHOP-VALUE", SHOP_BUYOUT: "SHOP-BUYOUT"}
+SHOP_HOMES = "SHOP_BELOW_HOMES"
+#: reason -> flag.
+FLAGS = {
+    RETAIL_LAND: FLAG, CLEANUP: "GROUND-CLEANUP", SHOP_VALUE: "SHOP-VALUE", SHOP_BUYOUT: "SHOP-BUYOUT", SHOP_HOMES: "SHOP-BELOW-HOMES",
+}
+#: The notes: they never move a colour.
+NOTES = (SHOP_BUYOUT, SHOP_HOMES)
 #: What a kind does to a lot: held; keeps what it measured; held for ground that
 #: may need cleaning up; judged on its land value.
 HOLD, CLEAR, DIRTY, VALUE = "hold", "clear", "cleanup", "land_value"
@@ -118,6 +123,8 @@ class Rules:
     value: Value
     marks: str
     cleanup_tags: frozenset[str]
+    #: The county class of a building that is mainly homes: its first digit.
+    homes_class: str
     #: A shop's car park -> the other lots of the same shop, bought with it.
     joined: Mapping[tuple[str, str], tuple[str, ...]]
 
@@ -155,6 +162,9 @@ def load_rules(path: Path = CONFIG) -> Rules:
         raise ValueError(f"{path.name}: {bad} need an answer (hold, clear, cleanup or land_value) and words")
     if kinds[UNREAD].answer != HOLD:
         raise ValueError(f"{path.name}: a lot nobody has looked at is held")
+    homes = str(doc["homes_class"])
+    if len(homes) != 1 or not homes.isdigit():
+        raise ValueError(f"{path.name}: homes_class {homes!r} is not the first digit of a county class")
     looked: dict[tuple[str, str], tuple[str, str]] = {}
     joined: dict[tuple[str, str], tuple[str, ...]] = {}
     for row in doc.get("looked") or ():
@@ -168,7 +178,7 @@ def load_rules(path: Path = CONFIG) -> Rules:
             joined[key] = tuple(str(t).rstrip() for t in row["with"])
             if not joined[key] or key[1] in joined[key] or kinds[row["kind"]].answer != VALUE:
                 raise ValueError(f"{path.name}: {key} names no other lot of its shop, or is not judged on value")
-    return Rules(share, str(doc["layer"]), kinds, looked, value, str(doc["marks"]), frozenset(doc["cleanup_tags"]), joined)
+    return Rules(share, str(doc["layer"]), kinds, looked, value, str(doc["marks"]), frozenset(doc["cleanup_tags"]), homes, joined)
 
 
 # --- the pull -------------------------------------------------------------------
@@ -329,6 +339,13 @@ def value_answer(lots: Sequence[Mapping[str, Any] | None], rules: Rules) -> tupl
     return True, figures
 
 
+def mostly_homes(lot: Mapping[str, Any], rules: Rules) -> bool:
+    """An apartment building with a shop in it: the county classes the lot as
+    multi-family and values a building on it. Not the small shop Steph was asked about,
+    and existing buildings stay green (2026-10-14)."""
+    return str(lot.get("STATECLASS") or "").strip().startswith(rules.homes_class) and (_number(lot.get("BLDGVAL")) or 0) > 0
+
+
 def _marks_on(shapes: Any, marks: Sequence[Mark]) -> dict[int, list[Mark]]:
     """Which lot (by position) each mark stands on."""
     import shapely
@@ -387,6 +404,8 @@ def read(
             dirty = sorted({m.name or "one with no name" for m in here if m.dirty})
             if dirty:
                 reason, said = CLEANUP, f"{said}; the map marks a car business or dry cleaner on it: {', '.join(dirty)}"
+            elif mostly_homes(row, rules):
+                reason, said = SHOP_HOMES, f"{said}; the county classes the lot as apartments"
             else:
                 yes, figures = value_answer([row, *(beside.get((key[0], t)) for t in rules.joined.get(key, ()))], rules)
                 whole = ", its other lots counted with it" if key in rules.joined else ""
@@ -403,14 +422,17 @@ def _of_marks(row: Mapping[str, Any], share: float, here: Sequence[Mark], rules:
         return Reading("car_business", share, f"the map marks a car business or dry cleaner on this lot: {names}", CLEANUP, True)
     if str(row.get("STATECLASS") or "").startswith("1"):
         return None  # a house: a business run from home
+    said = f"the map marks a shop or other business open to customers on this lot: {names}"
+    if mostly_homes(row, rules):
+        return Reading("one_shop", share, f"{said}; the county classes the lot as apartments", SHOP_HOMES, True)
     yes, figures = value_answer([row], rules)
-    said = f"the map marks a shop or other business open to customers on this lot: {names}; {figures}"
+    said = f"{said}; {figures}"
     return Reading("one_shop", share, said, SHOP_BUYOUT if yes else SHOP_VALUE, True)
 
 
 def held(frame: Any, readings: Mapping[tuple[str, str], Reading], rules: Rules) -> tuple[Any, dict[str, list[str]]]:
     """The assign ``frame`` with every such lot that is not RED held YELLOW, bar the
-    ones cleared, and a note on each cleared shop; and the lots under each reason.
+    ones cleared, and a note on each cleared shop and each shop below homes; and the lots under each reason.
     A lot read off a mark alone is asked only while it is GREEN: a YELLOW one meets
     the question on the day its other reasons go."""
     green = {str(t).rstrip() for t in frame.loc[frame["colour"] == "green", "TLID"]} if len(frame) else set()
@@ -420,12 +442,15 @@ def held(frame: Any, readings: Mapping[tuple[str, str], Reading], rules: Rules) 
         holds = {t: r.said for t, r in asked.items() if r.reason == reason}
         frame, out[reason] = hold_rows(frame, holds, FLAGS[reason], reason)
     notes = {
-        i: (SHOP_BUYOUT, asked[t].said)
+        i: (asked[t].reason, asked[t].said)
         for i, t in frame["TLID"].map(lambda t: str(t).rstrip()).items()
-        if frame.at[i, "colour"] != "red" and t in asked and asked[t].reason == SHOP_BUYOUT
+        if frame.at[i, "colour"] != "red" and t in asked and asked[t].reason in NOTES
     } if len(frame) else {}
-    out[SHOP_BUYOUT] = sorted({str(frame.at[i, "TLID"]).rstrip() for i in notes})
-    return noted(frame, notes, FLAGS[SHOP_BUYOUT]), out
+    for reason in NOTES:
+        own = {i: n for i, n in notes.items() if n[0] == reason}
+        out[reason] = sorted({str(frame.at[i, "TLID"]).rstrip() for i in own})
+        frame = noted(frame, own, FLAGS[reason])
+    return frame, out
 
 
 def main(argv: Sequence[str] | None = None) -> int:
