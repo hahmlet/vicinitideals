@@ -244,6 +244,8 @@ looked:
   - {county: multnomah, tlid: "1S2E03AA  -01300", kind: car_business, saw: "12030 WI/ SE STARK ST"}
   - {county: multnomah, tlid: "1S2E09AC  -00900", kind: car_business, saw: "9215 SE POWELL BLVD, Shell"}
   - {county: multnomah, tlid: "1N1E07AC  -07500", kind: car_business, saw: "6408 N LOMBARD ST, U-Haul"}
+  # Off all shop ground, GREEN until 2026-12-27: the map marks the tire shop on the lot beside it.
+  - {county: multnomah, tlid: "1N2E22AD  -04100", kind: car_business, saw: "the bare yard of the tire shop next door (Point S), whose building crosses the line; tires on the ground"}
   - {county: multnomah, tlid: "1S2E17AA  -10200", kind: car_business, saw: "4721 SE 82ND AVE, Japanese Auto Sales"}
   - {county: multnomah, tlid: "1S2E08DA  -12600", kind: car_business, saw: "SWC/ 82ND & SE BUSH ST"}
   - {county: multnomah, tlid: "1S2E15BB  -01900", kind: car_business, saw: "10402 SE HOLGATE BLVD"}
