@@ -907,6 +907,7 @@ def feed(
     ruled: bool = False,
     overrides: Mapping[tuple[str, str], Ruling] | None = None,
     store: ProvenanceStore | None = None,
+    layers: Mapping[str, Layer] | None = None,
 ) -> list[Card]:
     """The worklist, filtered the four ways a reviewer picks a session.
 
@@ -919,7 +920,7 @@ def feed(
     again is a decision nobody can overturn.
     """
     store = store or ProvenanceStore()
-    layers = load_rules()
+    layers = layers if layers is not None else load_rules()
     # A layer nobody has is an empty queue, not a crash. The filter arrives
     # from a query string -- a stale bookmark, a typo, a city that has since
     # been renamed -- and indexing straight into the hierarchy turned any of

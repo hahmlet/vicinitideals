@@ -3398,3 +3398,45 @@ async def test_a_permit_area_flag_names_its_area() -> None:
     assert "ZDO 706.02" in row["what"] and "706.05" in row["what"]
     [other] = _flag_rows({"flags": [{"code": "RESOURCE-PERMIT", "key": "unheard_of"}]})
     assert "Here:" not in other["what"]
+
+
+async def test_the_hand_off_does_not_parse_the_rule_files_again(
+    client: AsyncClient, session: AsyncSession, monkeypatch
+):
+    """Two parses an open were 5 of the 32 s the page took (FOLLOWUPS 559)."""
+    from app.api.routers import ui_flats as ui
+    from flats.encode import triage, words, worklist
+
+    _org, user = await seed_org(session)
+    await session.commit()
+    set_client_auth(client, user.id)
+    ui._read_layers()
+
+    def again(*_a, **_k):
+        raise AssertionError("the rule files were parsed again")
+
+    for module in (triage, words, worklist):
+        monkeypatch.setattr(module, "load_rules", again)
+    assert (await client.get("/flats/feedback")).status_code == 200
+
+
+async def test_the_server_keeps_what_the_code_library_answers(monkeypatch):
+    """Startup freezes the store before the first thread asks it anything."""
+    import threading
+
+    from app.api.main import app
+    from flats.provenance import store
+
+    monkeypatch.setattr(store, "_FROZEN", None)
+    frozen_at_start: list[bool] = []
+
+    class NoThread:
+        def __init__(self, **_k):
+            pass
+
+        def start(self):
+            frozen_at_start.append(store._FROZEN is not None)
+
+    monkeypatch.setattr(threading, "Thread", NoThread)
+    next(f for f in app.router.on_startup if f.__name__ == "_warm_flats_check")()
+    assert frozen_at_start and all(frozen_at_start)

@@ -230,8 +230,20 @@ def frozen() -> Iterator[None]:
         _FROZEN = outer
 
 
+def freeze() -> None:
+    """Remember what the store answers for the life of this process.
+
+    For the web server alone: its store is part of the image, so nothing can
+    write to it while the process lives. Asked afresh, one open of the Hand-off
+    page listed the store about 200 times and took 32 s (FOLLOWUPS 559).
+    """
+    global _FROZEN
+    if _FROZEN is None:
+        _FROZEN = {}
+
+
 def remembered(key: tuple[object, ...], make: Callable[[], T]) -> T:
-    """``make()``, computed once per frozen run; always computed when not frozen."""
+    """``make()``, computed once per frozen run or process; always computed when not frozen."""
     if _FROZEN is None:
         return make()
     if key not in _FROZEN:

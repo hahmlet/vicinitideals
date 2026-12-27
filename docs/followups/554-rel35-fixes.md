@@ -2,7 +2,7 @@
 
 **Tags:** [Claude] [scan: YES -- speed, and a few toward green]
 
-**Status:** STARTED 12-26, branch flats/rel35-fixes (on 1f617c522).
+**Status:** LIVE 12-27 UTC (run 164, rel35b dc2fd3c36). Left: 32E05D 01204 and 1S128CC12100 unanswered in 45 min (in the rel36 scan with a longer limit); street classes blanked by the drive reading (quadfit.py, false YELLOW possible); private-lane rule should ask whose ground first; 1N127DC03000 fits by 0.47 ft only.
 
 1. The lower townhouse floor makes 32E05D 00209, 00600, 01204, 01206 and 1S306AA01301 run past 75 minutes, and 1S102BD03800 took 12 GB. These five kept their run 160 answers (../vicinitideals-worktrees/rel34.unanswered.txt); the next scan must take them.
 2. The plan never tries to stay off a shaded strip at the lot's edge: 1N127DC03000 is GREEN kept off it.
