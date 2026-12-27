@@ -1475,7 +1475,7 @@ types:
     approved_on: null
     raised_from: [FACT_UNOBSERVED]
   END-DOOR:
-    description: "The building stands end-on to the street, home 1's front door on its 25 ft street end, where the place's own text takes one front door on the building (flats/config/end_door.yaml; the source names it and what else it asks). The door stands on home 1 only, counting left to right along the front, so seen from the street the other three front doors face right; the plan is never mirrored, and the drawing's end_door says which end and which way. Steph 2026-12-27 (rulings.yaml 2026-12-27-street-end-front-door): \"Side door entrance is approved.\" A note: the colour does not move"
+    description: "The building stands end-on to the street, home 1's front door on its 25 ft street end, where the place's own text takes one front door on the building (flats/config/end_door.yaml; the source names it). The door stands on home 1 only, counting left to right along the front, near the building's back corner and in place of home 1's front and back doors, so seen from the street the other three front doors face right; the plan is never mirrored, and the drawing's end_door says which end and which way. Steph 2026-12-27 (rulings.yaml 2026-12-27-street-end-front-door): \"Side door entrance is approved.\" A note: the colour does not move"
     kind: categorical
     risk: possible
     severity: 2

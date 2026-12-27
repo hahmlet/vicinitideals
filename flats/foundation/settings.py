@@ -45,6 +45,8 @@ SECTIONS: dict[str, tuple[str, ...]] = {
         "party_x_ft",
         "door_x_front_ft",
         "door_x_back_ft",
+        "end_door_from_back_in",
+        "end_door_leaf_in",
     ),
     "raised": (
         "clear_in",
@@ -257,6 +259,11 @@ class Settings:
     #: is "left" does not move a door.
     door_x_front_ft: tuple[float, ...]
     door_x_back_ft: tuple[float, ...]
+    #: Home 1's front door on the building's street end, where a plan has one
+    #: (:attr:`street_end_door`): its centre from the framing's back corner,
+    #: and its leaf's width.
+    end_door_from_back_in: float
+    end_door_leaf_in: float
     # raised (B)
     clear_in: float
     floor_depth_in: float
@@ -398,7 +405,7 @@ class Settings:
     prices: dict[str, Price] = field(compare=False)
     sources: dict[str, str] = field(compare=False)
     #: Home 1's front door stands on the building's street end, not on its long
-    #: front (Steph 2026-12-27, rulings.yaml 2026-12-27-street-end-front-door):
+    #: front, and home 1 has no back door (Steph 2026-12-27, rulings.yaml 2026-12-27-street-end-front-door):
     #: a plan's own, never read from the file (:func:`end_door`).
     street_end_door: bool = False
 
@@ -413,6 +420,19 @@ class Settings:
 
     def price(self, key: str) -> Price:
         return self.prices[key]
+
+    @property
+    def end_door_y_ft(self) -> float:
+        """How far back from the framing's front face the street end's door
+        stands, its centre."""
+        return self.width_ft - self.end_door_from_back_in / 12.0
+
+    @property
+    def end_door_edge_ft(self) -> float:
+        """The far edge of that door from the finished back face: the siding,
+        the distance to its centre and half its leaf."""
+        siding_ft = (self.finished_width_ft - self.width_ft) / 2.0
+        return siding_ft + (self.end_door_from_back_in + self.end_door_leaf_in / 2.0) / 12.0
 
     @property
     def cap_in(self) -> float:

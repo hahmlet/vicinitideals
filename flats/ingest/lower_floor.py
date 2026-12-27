@@ -138,7 +138,7 @@ def screened(
     if not ask:
         return out
     searches = Searches()
-    ground = steps_elsewhere.Ground(terrain, lot.lot_geom)
+    ground = steps_elsewhere.Ground(terrain, lot.lot_geom, end=lot.facts.end_door)
     for i, at in ask.items():
         out[i] = _lowered(out[i], designs[i], lot, run, ground, searches, at)
     return out

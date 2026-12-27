@@ -69,7 +69,7 @@ from flats.fit.slope import FINE
 from flats.foundation import settings as foundation_settings
 from flats.designs.model import StairRoom
 from flats.foundation import cap as caps
-from flats.foundation import lowered
+from flats.foundation import lowered, measure
 from flats.ingest import all_holds, court_spot, drive_elsewhere, passing_plan, turned
 from flats.ingest import foundation_cap as fc
 from flats.score.flags import Colour
@@ -122,10 +122,12 @@ class Ground:
     the ground at the foot of the steps too: a spot passed over here fails
     there."""
 
-    def __init__(self, terrain: Any, lot: Any) -> None:
+    def __init__(self, terrain: Any, lot: Any, *, end: bool = False) -> None:
+        """``end``: home 1's front door stands on the building's street end
+        (:mod:`flats.ingest.end_door`), and is read there."""
         import numpy as np
 
-        s = self._s = foundation_settings.load()
+        s = self._s = foundation_settings.end_door() if end else foundation_settings.load()
         self._z: Any = None
         dem = fc.dem_of(terrain)
         self._lot = lot
@@ -136,7 +138,7 @@ class Ground:
                 self._z = z_of
         long, wide = s.length_ft, s.width_ft
         self._under = np.array([(x, y) for x in np.linspace(0, long, 11) for y in np.linspace(0, wide, 4)])
-        doors = np.array([*((x, 0.0) for x in s.door_x_front_ft), *((x, wide) for x in s.door_x_back_ft)])
+        doors = np.array([(x, y) for _face, x, y in measure.door_points(s)])
         # The front doors on either long face.
         self._doors = (doors, np.array([long, wide]) - doors)
         #: The highest the worst door may stand: over that it is RED, not held
@@ -147,9 +149,9 @@ class Ground:
     def of(cls, terrain: Any, lot: Any) -> Ground:
         """The ground of ``lot`` (:class:`flats.ingest.quadfit.QuadfitLot`),
         one for all that is screened of it."""
-        shape = lot.lot_geom
-        return kept(lot, "steps ground", (Itself(terrain), None if shape is None else exact(shape)),
-                    lambda: cls(terrain, shape))
+        shape, end = lot.lot_geom, bool(lot.facts.end_door)
+        return kept(lot, "steps ground", (Itself(terrain), None if shape is None else exact(shape), end),
+                    lambda: cls(terrain, shape, end=end))
 
     def _worst_in(self, middles: Any, along: Any) -> Any:
         """The worst door above the ground, inches, of the building with its

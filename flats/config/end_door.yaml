@@ -13,6 +13,12 @@
 #   * the entrance may face the street from the end wall: no porch, no distance
 #     the end wall cannot keep;
 #   * nothing asked of the street end is known to be missed by it.
+# The door, by the factory's answers of 2026-12-27 (a trial product): on the end
+# wall near the building's back corner (flats/config/foundation.yaml,
+# end_door_from_back_in), some glass in it, opening into the kitchen, which is
+# one room with the dining and living rooms. That wall has window and door trim
+# and board and batten siding, and none of the other features a design list may
+# ask for, so a text that wants a set number of them on the street end is held.
 # How much glass a place asks of that wall is not read here: that is the window
 # check's own (FOLLOWUPS 187), run on every lot's drawn plan. The factory's wall
 # with its door on it holds 15.2 percent, the whole door counted (Factory-Sim
@@ -28,9 +34,9 @@
 #   wall:     what the code measures the entrance's 8 or 10 ft from -- `home`
 #             (the longest street-facing wall of the dwelling unit: on the end
 #             home that is the end wall) or `building` (the structure's: on a
-#             corner lot that is the 80 ft side facing the other street, so a
-#             corner lot is held YELLOW).
-#   asks:     what else the text wants of the end wall, for the flag.
+#             corner lot that is the 80 ft side facing the other street).
+#   within_ft: with `building` alone, that distance: measured on the plan of a
+#             corner lot (flats/ingest/end_door.py, wall_of).
 places:
   - layer: or/multnomah/portland
     section: "PCC 33.110.230.C"
@@ -42,11 +48,13 @@ places:
     entrance: "or/multnomah/portland/33.120/33.120.231.txt#L11-L30"
     says: "At least one main entrance for each structure must"
     wall: building
+    within_ft: 8
   - layer: or/multnomah/portland
     section: "PCC 33.130.250.C"
     entrance: "or/multnomah/portland/33.130/33.130.250.txt#L11-L25"
     says: "At least one main entrance for each structure must"
     wall: building
+    within_ft: 8
   - layer: or/multnomah/_unincorporated
     section: "PCC 33.110.230.C (Multnomah County's urban pockets)"
     entrance: "or/multnomah/_unincorporated/33.110.txt#L778-L799"
@@ -63,50 +71,25 @@ places:
     says: "At least one entry to each structure containing at least one dwelling shall meet the standards"
     zones: [RMA, RMB, RMC, CM-RM]
     wall: home
+  # "Common room" is not defined in the stored code; 845.03 and 845.04 use it of
+  # each townhouse and each dwelling, so it is the home's own shared room. The
+  # door opens into the kitchen, open to the dining and living rooms with no
+  # wall between: one shared room.
   - layer: or/clackamas/_unincorporated
     section: "ZDO 845.02"
     entrance: "or/clackamas/_unincorporated/zdo.845.txt#L25-L41"
     says: "At least one external door that enters into a common room of the triplex or quadplex shall comply"
     wall: home
-    asks: "the end door opens into a shared room of the home (living, dining, kitchen)"
-  - layer: or/clackamas/milwaukie
-    section: "MMC 19.505.1"
-    entrance: "or/clackamas/milwaukie/19.505/19.505.1.txt#L228-L238"
-    says: "At least one main entrance must meet both of the following standards."
-    wall: building
   - layer: or/multnomah/troutdale
     section: "TDC 8.120.C.2"
     entrance: "or/multnomah/troutdale/8/8.120.txt#L42-L46"
     says: "At least one (1) main entrance for each triplex or quadplex structure must"
     zones: [LDR-1, LDR-2, MDR]
     wall: home
-  - layer: or/multnomah/fairview
-    section: "FMC 19.30.040"
-    entrance: "or/multnomah/fairview/19.30/19.30.040.txt#L16-L51"
-    says: "At least one main entrance for each single-unit dwelling, duplex, triplex or quadplex structure must meet the standards"
-    wall: home
-    asks: "two of the design features the section lists, on the street end"
-  - layer: or/clackamas/oregon-city
-    section: "OCMC 17.16.060"
-    entrance: "or/clackamas/oregon-city/17.zoning.txt#L5400-L5413"
-    says: "At least one main entrance for each triplex or quadplex structure must"
-    wall: home
-    asks: "five of the design elements in OCMC 17.14.040.A on the street end"
-  - layer: or/clackamas/wilsonville
-    section: "WDC 4.113"
-    entrance: "or/clackamas/wilsonville/4/4.113.txt#L319-L332"
-    says: "At least one main entrance for each triplex or quadplex must meet the standards"
-    wall: home
   - layer: or/washington/forest-grove
     section: "FGDC 17.8.710"
     entrance: "or/washington/forest-grove/17.8/17.8.710.txt#L131-L145"
     says: "At least one main entrance for each structure containing at least one dwelling unit must meet the following standards"
-    wall: home
-    asks: "the end door has glass in it"
-  - layer: or/washington/sherwood
-    section: "SDC 16.14"
-    entrance: "or/washington/sherwood/sdc.16.14.residential-design.txt#L70-L104"
-    says: "At least one main entrance for each residential structure, or each townhome unit, must meet the following standards."
     wall: home
 
 # Read, and not met by one door on the street end: the reason, for the flag.
@@ -148,4 +131,25 @@ held:
     quote: "or/multnomah/wood-village/210/210.375.txt#L5-L10"
     says: "All street-facing units shall have the main entry facing the street"
     why: "Wood Village wants every home that faces the street to have its own door on its address street"
+  # The street end's own features: the factory's wall has trim and one siding.
+  - document: "or/clackamas/oregon-city/17.zoning.txt"
+    quote: "or/clackamas/oregon-city/17.zoning.txt#L4833-L4837"
+    says: "five of the residential design elements in OCMC 17.14.040.A on the front facade of the structure."
+    why: "Oregon City wants five of its listed design features on the street end, and the factory's wall has only trim and board and batten siding"
+  - document: "or/clackamas/milwaukie/19.505/19.505.1.txt"
+    quote: "or/clackamas/milwaukie/19.505/19.505.1.txt#L263"
+    says: "All buildings shall include at least 5 of the following features on any street-facing"
+    why: "Milwaukie wants five of its listed design features on the street end, and the factory's wall has only trim and board and batten siding"
+  - document: "or/multnomah/fairview/19.30/19.30.040.txt"
+    quote: "or/multnomah/fairview/19.30/19.30.040.txt#L61"
+    says: "Each street-facing facade must include at least two of the following"
+    why: "Fairview wants two of its listed design features on the street end, and the factory's wall is not shown to have them"
+  - document: "or/washington/sherwood/sdc.16.14.residential-design.txt"
+    quote: "or/washington/sherwood/sdc.16.14.residential-design.txt#L170-L175"
+    says: "quadplexes shall incorporate at least five (5) of the fol"
+    why: "Sherwood wants five of its listed design features on the street end, and the factory's wall has only trim and board and batten siding"
+  - document: "or/clackamas/wilsonville/4/4.113.txt"
+    quote: "or/clackamas/wilsonville/4/4.113.txt#L268-L269"
+    says: "shall incorporate the following design elements at a minimum interval of every 30 feet"
+    why: "Wilsonville wants a porch, a recess, a balcony or the like on the street end, and the factory's wall has none"
 unread: "whether one front door on the street end meets this zone's entrance rule has not been read"

@@ -21,10 +21,10 @@ from typing import Any
 
 from flats.foundation.lot import LotResult
 from flats.foundation.lowered import Lowered
-from flats.foundation.measure import GEOMETRIC, DoorMeasure, LineMeasure, Measured, OldBuilding, Stretch
+from flats.foundation.measure import END_GEOMETRIC, GEOMETRIC, DoorMeasure, LineMeasure, Measured, OldBuilding, Stretch
 from flats.foundation.model import MethodResult
 
-_ORDER = {name: i for i, name in enumerate(GEOMETRIC)}
+_ORDER = {name: i for i, name in enumerate(GEOMETRIC + END_GEOMETRIC)}
 READING_COLUMNS = ("z_front_left", "z_front_mid", "z_front_right", "z_back_left", "z_back_mid", "z_back_right")
 METHOD_KEYS = {"B": "b", "B+P": "bp", "A dry": "a_dry", "A wet": "a_wet"}
 

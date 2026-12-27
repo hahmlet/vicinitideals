@@ -13,8 +13,9 @@ with the reason.
 
 :func:`read` answers for one zone's standards. The glass a place asks of that
 wall is the window check's (FOLLOWUPS 187), never read here. Nothing here looks
-at a drawing: that the end wall faces the street, and that its door has room
-for its steps, is measured on the plan (:mod:`flats.ingest.end_door`).
+at a drawing: that the end wall faces the street, that its door is near enough
+to the building's longest street wall on a corner lot, and that it has room for
+its steps, is measured on the plan (:mod:`flats.ingest.end_door`).
 """
 
 from __future__ import annotations
@@ -31,11 +32,9 @@ PATH = Path(__file__).parents[1] / "config" / "end_door.yaml"
 RULING = "2026-12-27-street-end-front-door"
 
 HOME, BUILDING = "home", "building"
-_PLACE_KEYS = {"layer", "section", "entrance", "says", "zones", "wall", "asks"}
+_PLACE_KEYS = {"layer", "section", "entrance", "says", "zones", "wall", "within_ft"}
 
 TOWNHOUSES = "as townhouses each home needs its own front door to the street, and one end door serves one home"
-CORNER = ("the place measures the front door from the building's longest wall on a street, which on a corner lot is "
-          "the 80 ft side: whether an end door is near enough to it is not settled")
 NAMED = "the place names which street the front door must face, and which one that is has not been read"
 
 
@@ -49,7 +48,10 @@ class Place:
     says: str
     zones: frozenset[str]
     wall: str
-    asks: str | None = None
+    #: How near the building's longest street wall the door must stand, where
+    #: ``wall`` is the building's: measured on the plan of a corner lot, whose
+    #: 80 ft side faces a street too (:func:`flats.ingest.end_door.wall_of`).
+    within_ft: float | None = None
 
     @property
     def document(self) -> str:
@@ -95,10 +97,12 @@ def _place(raw: Mapping[str, Any]) -> Place:
             raise ValueError(f"end_door {raw.get('section')}: {key} is missing")
     if raw["wall"] not in (HOME, BUILDING):
         raise ValueError(f"end_door {raw['section']}: wall is {HOME} or {BUILDING}")
+    if (raw["wall"] == BUILDING) is not (raw.get("within_ft") is not None):
+        raise ValueError(f"end_door {raw['section']}: within_ft goes with wall {BUILDING}")
     return Place(
         layer=str(raw["layer"]), section=str(raw["section"]), entrance=str(raw["entrance"]), says=str(raw["says"]),
         zones=frozenset(str(z) for z in raw.get("zones") or ()), wall=str(raw["wall"]),
-        asks=raw.get("asks"),
+        within_ft=None if raw.get("within_ft") is None else float(raw["within_ft"]),
     )
 
 
@@ -117,7 +121,7 @@ def _quote(rules: Any) -> str:
     return str(getattr(getattr(value, "prov", None), "quote", None) or "")
 
 
-def read(rules: Any, design: Any, *, corner: bool = False) -> Answer:
+def read(rules: Any, design: Any) -> Answer:
     """Whether one front door on the street end meets the entrance rule of
     ``rules`` for ``design``. Only a zone that makes the main entrance face a
     street is asked; a place the table does not hold never passes."""
@@ -140,16 +144,13 @@ def read(rules: Any, design: Any, *, corner: bool = False) -> Answer:
             continue
         if place.zones and rules.zone not in place.zones:
             continue
-        if place.wall == BUILDING and corner:
-            return Answer(why=f"{CORNER} ({place.entrance})")
         return Answer(place=place)
     return Answer(why=table.unread)
 
 
 def words(place: Place) -> str:
     """Whose text one door on the street end meets, for the flag."""
-    asks = f"; it also needs {place.asks}" if place.asks else ""
-    return f"{place.section} takes one front door on the building{asks} -- {place.entrance}"
+    return f"{place.section} takes one front door on the building -- {place.entrance}"
 
 
 __all__ = ["Answer", "Held", "PATH", "Place", "RULING", "Table", "load", "read", "words"]

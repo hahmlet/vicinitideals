@@ -55,6 +55,18 @@ building:
   door_x_back_ft:
     value: [2.5, 37.3125, 42.416666666666664, 77.22916666666667]
     source: "FD8 2b: Factory-Sim product model config/product.yaml, back door centre 30.0 in from each home's stair-side end: 30.0, 447.75, 509.0, 926.75 in from the framing's left end [est, snapped to the stud grid]"
+  # Home 1's front door where the building stands end-on to the street: on the
+  # 25 ft end wall, near its BACK corner (the front is the long wall with the
+  # other three front doors, on the right as seen from the street, so this door
+  # is left of the wall's middle). It keeps its distance from the back corner.
+  # Home 1 then has no back door: door_x_back_ft's first is left out. A door
+  # moved by the factory is moved here, and nowhere else.
+  end_door_from_back_in:
+    value: 71.9
+    source: "the factory's answer 2026-12-27, a trial product (FOLLOWUPS 179): door centre 71.9 in from the framing's back corner, 225.0 in from its front corner"
+  end_door_leaf_in:
+    value: 36
+    source: "the factory's answer 2026-12-27, a trial product (FOLLOWUPS 179): 36 in leaf, its near edge 4 ft 6 in from the back corner"
 
 # B: raised floor of twelve factory cassettes on one concrete wall on a strip footing.
 raised:

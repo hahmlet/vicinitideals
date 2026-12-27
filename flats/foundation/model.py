@@ -43,6 +43,7 @@ from flats.foundation.measure import (
     WallLine,
     geometry_of,
     measure,
+    settings_for,
     stations,
     wall_lines,
 )
@@ -86,7 +87,8 @@ def _over(value: float, limit: float, s: Settings) -> bool:
 
 def _record(src: Measured | Ground, s: Settings) -> Measured:
     if isinstance(src, Measured):
-        have, want = dict(src.geometry), dict(geometry_of(s))
+        have = dict(src.geometry)
+        want = dict(geometry_of(settings_for(have, s)))
         if have != want:
             changed = sorted(k for k in have.keys() | want.keys() if have.get(k) != want.get(k))
             raise ValueError(f"record measured under other geometric settings ({', '.join(changed)}): re-measure")
@@ -351,8 +353,9 @@ def door_name(d: DoorResult, doors) -> str:
     same = [x for x in doors if x.face == d.face]
     if d.face == STREET_END:
         return "front door 1, on the street end"
-    # Home 1's front door stands on the street end: the front's first is home 2's.
-    first = 2 if d.face == "front" and any(x.face == STREET_END for x in doors) else 1
+    # Home 1's one door stands on the street end: the front's first, and the
+    # back's, are home 2's.
+    first = 2 if any(x.face == STREET_END for x in doors) else 1
     return f"{d.face} door {same.index(d) + first}"
 
 

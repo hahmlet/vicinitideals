@@ -292,7 +292,7 @@ def _opened(s, colour):
 def asked(monkeypatch):
     """The depths screened, with ground that lets every one be."""
     monkeypatch.setattr(lower_floor.steps_elsewhere, "Ground",
-                        lambda terrain, lot: SimpleNamespace(holds=lambda way: True))
+                        lambda terrain, lot, end: SimpleNamespace(holds=lambda way: True))
     return []
 
 
@@ -438,7 +438,7 @@ def test_townhouses_kept_over_a_building_red_on_its_steps_have_the_floor_asked(g
 
 def test_ground_too_steep_at_a_depth_is_not_screened_there(green, monkeypatch) -> None:  # noqa: F811
     monkeypatch.setattr(lower_floor.steps_elsewhere, "Ground",
-                        lambda terrain, lot: SimpleNamespace(holds=lambda way: lowered.ACTIVE.get() >= 18))
+                        lambda terrain, lot, end: SimpleNamespace(holds=lambda way: lowered.ACTIVE.get() >= 18))
     asked: list[float] = []
     (out,) = _screen(_red(green), asked, {})
     assert asked == [18, 24]

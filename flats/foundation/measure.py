@@ -75,8 +75,20 @@ GEOMETRIC: tuple[str, ...] = (
 )
 
 
+#: ... and, on a building with home 1's front door on its street end alone, that
+#: it has one and where: a record measured without one does not depend on it.
+END_GEOMETRIC: tuple[str, ...] = ("street_end_door", "end_door_from_back_in")
+
+
 def geometry_of(s: Settings) -> tuple[tuple[str, object], ...]:
-    return tuple((name, getattr(s, name)) for name in GEOMETRIC)
+    names = GEOMETRIC + (END_GEOMETRIC if s.street_end_door else ())
+    return tuple((name, getattr(s, name)) for name in names)
+
+
+def settings_for(geometry: Mapping[str, object], s: Settings) -> Settings:
+    """``s`` with the front door on the street end where a record's ``geometry``
+    has one: the settings that record is read against."""
+    return s.replace(street_end_door=bool(geometry.get("street_end_door")))
 
 
 @dataclass(frozen=True, slots=True)
@@ -128,13 +140,14 @@ def door_points(s: Settings) -> list[tuple[str, float, float]]:
     (:func:`flats.foundation.doors.choose`).
 
     With a front door on the street end (``street_end_door``) home 1, the first
-    from the left, has that door in place of its one on the front: in the
-    middle of the end wall at x = 0, an assumption until the plan is drawn."""
-    first = [(STREET_END, 0.0, s.width_ft / 2.0)] if s.street_end_door else []
+    from the left, has that door on the end wall at x = 0
+    (:attr:`~flats.foundation.settings.Settings.end_door_y_ft`) and no other:
+    seven doors, homes 2 to 4 keeping both of theirs."""
+    first = 1 if s.street_end_door else 0
     return [
-        *first,
-        *(("front", x, 0.0) for x in (s.door_x_front_ft[1:] if first else s.door_x_front_ft)),
-        *(("back", x, s.width_ft) for x in s.door_x_back_ft),
+        *([(STREET_END, 0.0, s.end_door_y_ft)] if first else []),
+        *(("front", x, 0.0) for x in s.door_x_front_ft[first:]),
+        *(("back", x, s.width_ft) for x in s.door_x_back_ft[first:]),
     ]
 
 
@@ -149,7 +162,7 @@ def door_out(face: str) -> tuple[float, float]:
 
 def door_at(face: str, x: float, s: Settings) -> tuple[float, float]:
     """Where the door ``x`` along on ``face`` stands, in the model."""
-    return {"front": (x, 0.0), "back": (x, s.width_ft), STREET_END: (0.0, s.width_ft / 2.0)}[face]
+    return {"front": (x, 0.0), "back": (x, s.width_ft), STREET_END: (0.0, s.end_door_y_ft)}[face]
 
 
 def out_steps(s: Settings) -> int:
