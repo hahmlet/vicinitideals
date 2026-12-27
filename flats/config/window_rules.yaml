@@ -127,7 +127,7 @@ rules:
     layer: or/multnomah/portland
     zones: [CM1, CM2, CM3, CE, CR, CX]
     not_where: [pdx_gateway_min_far, pdx_hollywood_min_far, pdx_nw_min_far_cm2, pdx_nw_min_far_cm3]
-    none: "a fourplex owes neither window share of 33.130.230 (rulings.yaml 2026-11-12-portland-commercial-windows-fourplex-exempt). The Gateway, Hollywood and Northwest plan districts print a share of their own for upper floors facing homes: a lot there is not judged"
+    none: "a fourplex owes neither window share of 33.130.230 (rulings.yaml 2026-11-12-portland-commercial-windows-fourplex-exempt). Not judged in three plan districts. Gateway: every ground-level street wall 'must meet the Ground Floor Window requirements of the CX zone' (33.526.txt#L566-L568), and it does not say whether the CX zone's fourplex exemption comes with them. Hollywood and Northwest: a share of their own for upper floors facing homes"
     ruling: 2026-11-12-portland-commercial-windows-fourplex-exempt
   - id: multnomah-pockets
     layer: or/multnomah/_unincorporated
@@ -181,7 +181,7 @@ rules:
     quote: "A minimum of 15 percent of the area of all public or private street-facing façades shall include windows or entrance doors."
   - id: forest-grove-town-center
     layer: or/washington/forest-grove
-    zones: [CC]
+    zones: [TCC, TCT]                # not CC, which is Community Commercial (fgdc.art3.txt#L847-L854)
     unread: "the town centre's own window and door shares are measured between 2 and 10 ft above the sidewalk (fgdc.art8.txt#L2435-L2438): this check does not measure that band"
   - id: forest-grove
     layer: or/washington/forest-grove

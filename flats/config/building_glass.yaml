@@ -32,14 +32,16 @@ doors:
 # ONE BLOCK PER DESIGN, under the name a lot's result carries (`design`). The lot
 # check judges only a design listed here: a building of any other size or version is
 # never read off this one's walls and windows (FOLLOWUPS 560). To add a size, copy the
-# block and give the factory's own sizes and windows for it. Sizes are the framing's,
-# as the factory's table counts them; the finished faces stand about 1.5 in further out.
+# block and give the factory's own sizes and windows for it. Widths are to the FINISHED
+# faces, 79.98 x 25 ft, not the framing's 238.25 and 296.9 in of the factory's table:
+# no code we hold says which counts, and the bigger wall asks for more glass
+# (coordinator, 2026-12-27, the cautious choice).
 designs:
   pod80x25@3:
     wall_height_in: 223.7            # slab to top of siding; no parapet
     floor_height_in: 111.84          # the ground floor's share of a wall
-    home_width_in: 238.25            # one home along the front or back, 4 to a building
-    end_width_in: 296.9
+    home_width_in: 239.94            # one home along the front or back, 4 to a building
+    end_width_in: 300
     homes: 4
 
     # Each wall: {ground: [...], upper: [...]}, window and door names.
