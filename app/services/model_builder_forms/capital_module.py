@@ -133,6 +133,7 @@ def _parse_junior_rules(form) -> dict:
         "amount": _money(form, "source_leftover_reserves_amount"),
         "earnings_rate_pct": _fd(form.get("source_leftover_reserves_rate_pct")),
         "released_at_payoff": _ticked(form, "source_leftover_reserves_released"),
+        "counts_in_senior_coverage": _ticked(form, "source_leftover_reserves_in_coverage"),
     }
     held = held_reserves({"leftover_cash": {"reserves": raw_r}})
     if held is not None:
@@ -141,6 +142,8 @@ def _parse_junior_rules(form) -> dict:
             out["reserves"]["earnings_rate_pct"] = float(held.earnings_rate * 100)
         if held.released_at_payoff:
             out["reserves"]["released_at_payoff"] = True
+        if held.counts_in_coverage:
+            out["reserves"]["counts_in_senior_coverage"] = True
     return out
 
 
@@ -175,6 +178,9 @@ def _parse_leftover_fee(form, prefix: str = "source_leftover_fee") -> dict:
         "growth_years": number("growth_years"),
         "cumulative": _ticked(form, f"{prefix}_cumulative"),
         "revenue_pct": number("revenue_pct"),
+        # FOLLOWUPS 405b: paid from the owner's part; steps each January 1.
+        "from_owner_share": _ticked(form, f"{prefix}_owner_share"),
+        "steps_on": "calendar_year" if _ticked(form, f"{prefix}_calendar_steps") else None,
     }
     fee = leftover_fee(raw)
     if fee is None:
@@ -188,6 +194,10 @@ def _parse_leftover_fee(form, prefix: str = "source_leftover_fee") -> dict:
         out["growth_years"] = fee.growth_years
     if fee.cumulative:
         out["cumulative"] = True
+    if fee.from_owner_share:
+        out["from_owner_share"] = True
+    if fee.calendar_steps:
+        out["steps_on"] = "calendar_year"
     # Counted in the sponsor earnings table (app/engines/sponsor_earnings.py).
     if _ticked(form, f"{prefix}_to_sponsor"):
         out["to_sponsor"] = True

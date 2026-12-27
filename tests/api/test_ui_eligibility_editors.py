@@ -1823,3 +1823,86 @@ async def test_debt_drawer_sets_the_junior_papers_rules(
     # Blank boxes on a later save: the rules go, the plain junior terms stay.
     src = await save()
     assert src["leftover_cash"] == {"share_pct": 85.0, "share_of": "pool", "pays": "interest"}
+
+
+async def test_debt_drawer_sets_the_three_more_bond_rules(
+    client: AsyncClient, session: AsyncSession
+) -> None:
+    """FOLLOWUPS 405b: under 'More rules from the bond papers', the fee
+    paid from the owner's part, the fee growing each January 1 (for the
+    first fee and the second and third), and the reserves' earnings counted
+    in the senior coverage. Saved, shown again ticked, read by the engine,
+    and cleared by unticking."""
+    from app.engines.equity_flows import held_reserves, leftover_cash_terms
+
+    user, deal_model, _, _ = await _seed_scenario(session)
+    module = _debt_module(deal_model.id, label="Series B-1", source={
+        "interest_rate_pct": 7.5, "leftover_cash": {"share_pct": 75, "share_of": "pool"},
+    })
+    session.add(module)
+    await session.commit()
+    module_id, model_id = module.id, deal_model.id
+    await _auth(client, user.id)
+
+    async def drawer() -> str:
+        return (await client.get(f"/ui/models/{model_id}/line-form",
+                                 params={"type": "capital_modules", "id": str(module_id)})).text
+
+    fees = dict(
+        source_leftover_fee_label="Asset manager fee", source_leftover_fee_amount="75000",
+        source_leftover_fee_growth_pct="3", source_leftover_fee_cumulative="1",
+        source_leftover_fee2_label="Administrator fee", source_leftover_fee2_amount="55000",
+        source_leftover_fee2_growth_pct="3",
+        source_leftover_reserves_amount="764087.22", source_leftover_reserves_rate_pct="3.77",
+    )
+
+    async def save(**fields) -> dict:
+        resp = await client.put(
+            f"/ui/forms/{model_id}/capital-modules/{module_id}",
+            data=_debt_put_payload(
+                label="Series B-1", payments_section="1", source_payment_type="leftover_cash",
+                source_leftover_share_pct="75", source_leftover_share_of="pool",
+                source_leftover_interest_only="1", **fees, **fields),
+        )
+        assert resp.status_code in (200, 204), resp.text
+        session.expire_all()
+        return dict((await session.get(CapitalModule, module_id)).source)
+
+    html = await drawer()
+    for testid in ("lc-fee-owner-share", "lc-fee-calendar-steps", "lc-fee2-owner-share",
+                   "lc-reserves-in-coverage"):
+        assert f'data-testid="{testid}"' in html, testid
+
+    # Fees and reserves alone: none of the three rules is stored.
+    src = await save()
+    lc = src["leftover_cash"]
+    assert "from_owner_share" not in lc["fee_after"][0] and "steps_on" not in lc["fee_after"][1]
+    assert "counts_in_senior_coverage" not in lc["reserves"]
+    assert "More rules from the bond papers (on)" in await drawer()   # the second fee and reserves
+
+    src = await save(source_leftover_fee_owner_share="1", source_leftover_fee2_calendar_steps="1",
+                     source_leftover_reserves_in_coverage="1")
+    lc = src["leftover_cash"]
+    assert lc["fee_after"][0]["from_owner_share"] is True and "steps_on" not in lc["fee_after"][0]
+    assert lc["fee_after"][1]["steps_on"] == "calendar_year"
+    assert "from_owner_share" not in lc["fee_after"][1]
+    assert lc["reserves"] == {"amount": 764087.22, "earnings_rate_pct": 3.77,
+                              "counts_in_senior_coverage": True}
+    terms = leftover_cash_terms(src)
+    assert terms.fees[0].from_owner_share and terms.fees[1].calendar_steps
+    assert held_reserves(src).counts_in_coverage is True
+
+    html = await drawer()
+    for testid in ("lc-fee-owner-share", "lc-reserves-in-coverage"):
+        box = html[html.index(f'data-testid="{testid}"'):]
+        assert "checked" in box[:box.index(">")], testid
+    box = html[html.index('data-testid="lc-fee-calendar-steps"'):]
+    assert "checked" not in box[:box.index(">")]
+    box = html[html.index('name="source_leftover_fee2_calendar_steps"'):]
+    assert "checked" in box[:box.index(">")]
+
+    # Unticked on a later save: the three rules go, the fees stay.
+    src = await save()
+    lc = src["leftover_cash"]
+    assert [set(f) & {"from_owner_share", "steps_on"} for f in lc["fee_after"]] == [set(), set()]
+    assert "counts_in_senior_coverage" not in lc["reserves"]

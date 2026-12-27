@@ -10,6 +10,8 @@ formulas) and changes no arithmetic:
 * a junior loan's bond rules (FOLLOWUPS 401): the deposit ahead of it, the
   fees behind it and what each was paid, its target paydown, a current-pay
   rate, overdue interest, redemption from surplus, the reserves it holds;
+  a fee paid from the owner's part or growing each January 1, and reserve
+  earnings counted in the senior coverage (FOLLOWUPS 405b);
 * how a loan with its lender's own tests was sized: the lender's NOI, what
   each test allows, which one binds;
 * coverage by loan year for a loan tested every year;
@@ -210,7 +212,14 @@ def _junior_rules(w: _Writer, loan: Any) -> None:
             what.append(f"{_num(fee.get('annual_amount')):,.0f} a year, grows {_pct_text(fee.get('growth_pct') or 0)}")
         if _num(fee.get("revenue_pct")):
             what.append(f"{_pct_text(fee.get('revenue_pct'))} of income")
-        rows.append((f"Paid behind it ({k + 1}): {fee.get('label') or 'Fee'}",
+        if str(fee.get("steps_on") or "") == "calendar_year":
+            # FOLLOWUPS 405b: grows each January 1 (from the loan's first month).
+            first = src.get("leftover_cash_first_month")
+            what.append("grows each January 1" + (f" (first month {first})" if first else
+                                                    " (no start date: on the loan's anniversaries)"))
+        where = ("Paid from the owner's part, after every junior" if fee.get("from_owner_share")
+                 else "Paid behind it")
+        rows.append((f"{where} ({k + 1}): {fee.get('label') or 'Fee'}",
                      ["; ".join(what), "paid in all", _num(total)], ACCOUNTING))
     target = lc.get("target_balances")
     if isinstance(target, dict) and target.get("balances"):
@@ -239,6 +248,11 @@ def _junior_rules(w: _Writer, loan: Any) -> None:
                                                 amount * rate / 100,
                                                 "handed back at payoff" if res.get("released_at_payoff")
                                                 else "not handed back"], ACCOUNTING))
+        if res.get("counts_in_senior_coverage") and rate:
+            # FOLLOWUPS 405b: the senior loans' coverage counts the earnings.
+            rows.append(("Its earnings counted in the senior loans' coverage (a year)",
+                         [amount * rate / 100, "added to NOI in each coverage figure; not in a value"],
+                         ACCOUNTING))
     if not rows:
         return
     w.section(f"{loan.label}: junior bond rules", 6)

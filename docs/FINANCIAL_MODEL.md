@@ -2625,6 +2625,9 @@ by default: a loan without them computes exactly as before.
 | `redeemed_from_surplus` | what the share has left once every leftover-cash loan and fee in the month is paid pays down this loan's principal; several marked loans in stack order |
 | `fee_after` as a list | several fees behind the loan, paid in the order listed (one dict is one fee, as before) |
 | `deposit_before` | a fee-shaped deposit (`label, annual_amount, growth_pct, cumulative, revenue_pct`) taken from the share ahead of the loan, e.g. a capital expense account's $50 a unit growing 3%. Not paid to anyone in the waterfall; not taken at the sale |
+| a fee's `from_owner_share` | (FOLLOWUPS 405b) the fee is paid from the owner's part: after every junior loan and surplus redemption in the month, from whatever cash is left, with no share limit, instead of from the shared slice right behind its loan. Unpaid amounts carry (if `cumulative`) and are settled at the sale like any fee. Not on a deposit |
+| a fee's `steps_on: "calendar_year"` | (405b) the growth steps each January 1, not on the loan's anniversary; the first (part) calendar year is year one, and `growth_years` counts calendar steps. Also read on a deposit |
+| `reserves.counts_in_senior_coverage` | (405b) the scheduled loans' coverage adds these reserves' earnings to NOI (see below); only when they earn |
 
 **Reserves: earnings and release.** `_book_held_reserves` (cashflow.py)
 books each month's earnings, `amount x rate / 12` in cents, as an inflow
@@ -2635,7 +2638,9 @@ memoranda's projections count them (Excess Cash Flow = NOI + investment
 earnings − senior debt service; Available Cash Flow = the share of it). The
 indentures' own definition adds investment income to the junior share in
 full; the projections' reading is used. Senior sizing and coverage use NOI
-and do not count them (the projections' senior coverage does). A loan
+and do not count them unless the reserves are marked
+`counts_in_senior_coverage` (405b, below), as the projections' senior
+coverage does. A loan
 several properties share splits the amount by each property's share.
 
 **One month on a junior loan** (`app/engines/equity_flows.py`, used by both
@@ -2663,6 +2668,42 @@ A target amount the cash cannot pay is carried into later months. At the
 sale each loan is repaid what it owes (deferred and overdue interest
 included) and the fees still owed are settled; a deposit still owed is not.
 
+**Three more, from where the projections differ from the papers
+(FOLLOWUPS 405b, Steph 12-27: "Build them as options for how the deal might
+work. So it's accurate per deal and an option for the future.")** Each is
+off by default.
+
+* *A fee from the owner's part.* `junior_pay` skips such a fee; after the
+  surplus redemptions `junior_owner_fees` pays each, in stack order, out of
+  the cash still in hand (the owner's share and anything the juniors left),
+  in the waterfall in the last debt tier paying a leftover-cash loan (cash
+  that leaves the deal, `pool.tier_fees`), in the equity series the same
+  way. Crenshaw's projection pays its Non Profit Member and Asset Manager
+  fees ($75,000 growing 3%) from the borrower's 25% (pdf 99); its indenture
+  puts the Project Administrator fee behind B-1 and ahead of B-2 (Revenue
+  Fund (4)). A fee ahead of a particular junior is already `fee_after` on
+  the loan just above it (or `deposit_before` on that loan).
+* *Calendar-year steps.* `LeftoverFee.fee_year(m)` =
+  `(first_calendar_month − 1 + m) // 12` instead of `m // 12`. The cash
+  flow engine writes `source.leftover_cash_first_month` ("YYYY-MM", an
+  engine output) on each loan with such a fee: the deal's first dated start
+  milestone (pre-construction, acquisition, construction, lease-up) moved
+  on by `_loan_start_abs_month`. No date: the key is removed and the fee
+  steps on the loan's anniversaries. A loan whose first month is January
+  steps as before either way.
+* *Reserve earnings in the senior coverage.* `_coverage_earnings_by_period`
+  books, for coverage only, what `_book_held_reserves` books in cash (a
+  twelfth of `amount × rate`, from the loan's first month to the end; a
+  shared loan by the property's share). With any reserves so marked the
+  NOI of every scheduled loan's coverage figure counts them: the
+  year-by-year coverage table (`coverage_by_year`), the stack checks'
+  coverage (`stack_test_result.noi`, plus `reserve_earnings` = the year
+  counted) and coverage sizing (the stabilized-year cap gets a year of the
+  earnings from the first stabilized month; the every-year cap each year's).
+  A value (cap rate on NOI, loan-to-value) is still taken from NOI alone,
+  and the refinance and conversion tests (a future lender's) do not count
+  them. No cash moves.
+
 **Outputs.** `leftover_cash_fee_paid` totals every fee behind the loan
 (label "A, B and C"), with `by_fee` when there are several;
 `leftover_cash_deposit_paid = {label, total, by_year}`. The yearly cash
@@ -2672,12 +2713,20 @@ earnings table counts each fee marked `to_sponsor`.
 **Workbook.** The Underwriting Cash Flow sheet has a "Reserves Held for
 Junior Bonds: Interest Earned & Released" row inside its Levered and
 Unlevered formulas; the Financing Tables sheet lists each loan's rules and
-what was paid, and says the app applies them month by month.
+what was paid, and says the app applies them month by month. A fee from the
+owner's part is listed "Paid from the owner's part, after every junior";
+a calendar-step fee says "grows each January 1 (first month YYYY-MM)"; the
+reserves counted in the coverage get "Its earnings counted in the senior
+loans' coverage (a year)".
 
 **In the app:** debt drawer, payment type "from leftover cash" → "Junior
 bond terms" → "More rules from the bond papers". Saved templates and
 presets drop the target balances and the reserves' amount (one deal's
-dollars); the rate and the release tick travel.
+dollars); the rate and the release tick travel. 405b adds, in the same
+section: for the first fee, "Paid from the owner's part" and "Grows each
+January 1"; the same two ticks on the second and third fees; and on the
+reserves, "The senior loans' coverage counts these earnings as income too".
+The ticks travel in templates; `leftover_cash_first_month` does not.
 
 **Validation.** `tests/engines/test_os_rebuilds.py` and
 `tests/engines/test_crenshaw_rebuild.py` enter the five closings' rules as
@@ -2686,11 +2735,35 @@ printed. Clipper's Class A interest falls $1,141,500 (year 2) to $1,007,438
 printed coverage ratios match from each projection's steady years (Elliot
 2.10x, Evergreen 2.10x, Clipper 2.16x, Paddock 1.54x in year 9); Class B's
 payments match Clipper's, Evergreen's and Paddock's printed rows. Still
-different on purpose: the projections pay Class B and fees partly from the
-borrower's share (the indentures do not), and Crenshaw's indenture puts its
-administrator fee ahead of B-2, so B-2 lags its printed paydown. Unit tests:
+different on purpose: the projections pay Class B partly from the
+borrower's share (the indentures do not). Unit tests:
 `tests/engines/test_junior_rules_401.py`; workbook
 `tests/exporters/test_junior_rules_export.py`.
+
+405b, read back against the papers:
+
+* Crenshaw, the indenture's order (the fee behind B-1, ahead of B-2): B-2
+  still owes $1,903,630 after year 9 (printed $1,010,000). The
+  projection's order (its fees from the borrower's 25%, the new tick; B-2's
+  first interest from its Capitalized Interest Account): B-2 within $35,000
+  of the printed balance every year ($1,035,976 after year 9, $25,976 over:
+  the engine's first coupon is a full six months, the print's runs Dec 5 to
+  Jun 1), the fees paid in full, and the borrower's remaining cash the
+  printed row to the dollar in years 2-9 ($130,238 ... $157,544).
+* Senior coverage with the reserves' earnings: Crenshaw's printed Senior
+  DSCR (1.77x year 2 ... 1.76x year 9) and Paddock's (1.69x year 3 ...
+  1.56x year 9) read back within 0.006 once the issuer fee is put where the
+  print has it (inside NOI); without the earnings each reads 0.02x-0.03x
+  under. Elliot, Evergreen and Clipper print no senior coverage.
+* Evergreen's fee on calendar years: the memorandum says "for the first ten
+  fiscal years" and the Borrower's fiscal year ends December 31, but the
+  projection's fees row steps on bond years (year 4 on is the loan-year
+  figure exactly, $300,500 ... $348,362); calendar steps give $307,261 in
+  year 4, $6,000-$8,000 a year over the print. Its years 2 and 3 ($295,620
+  and $279,378 against $283,250 and $291,748) are a $12,370 shift that nets
+  to nothing, which no step rule makes. The rebuild keeps loan years;
+  `test_evergreen_fee_on_calendar_years_is_not_how_the_projection_steps`
+  pins the calendar figures. Unit tests: `tests/engines/test_bond_rules_405b.py`.
 
 **Not modelled.** The Surplus Fund redeems monthly, not on interest dates.
 Crenshaw's surplus order (B-2 ahead of the senior-ranking B-1) is not
