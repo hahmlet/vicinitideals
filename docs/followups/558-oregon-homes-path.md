@@ -2,7 +2,7 @@
 
 **Tags:** [Claude] [Steph: get the building's plans state-approved (HUMAN_TODO 26)] [scan: YES -- toward green, being sized]
 
-**Status:** FOUND ADOPTED 12-27: OAR 660-047, LCDD 13-2026, approved 2026-10-22, filed 2026-11-09, in force 2027-01-01. FLATS still held draft v5 and waited (21c). Being sized (../vicinitideals-worktrees/oregon-homes-558/).
+**Status:** SIZED 12-27: about 600 bare lots at or under $100k a home could qualify (range 78 to 735), 686 more with an old house to take down; 1,431 of the 3,174 REDs that pass (all prices) are RED only on our 4 spaces on the lot, not on city rules. Never a colour before Steph's industry opinion. Needs first: easements, today's trees, street parking measured; whether a home without on-site parking is acceptable (549).
 
 Text: https://www.oregon.gov/lcd/LAR/Documents/LCDD_13-2026TrackedChanges.pdf (copy in the folder above). Replace `or/oar.660-047.draft-v5.txt` with it.
 
@@ -16,3 +16,5 @@ What it does: a city must approve, by checklist, "notwithstanding any comprehens
 - Still local: fire code, public works, utilities, traffic study.
 
 **STEPH 2026-12-27:** "Oregon Homes is huge, and I'd want a broader industry opinion before we let it overwrite a ton of rules." So: counted as a separate what-if, no colour from it, until Steph has that opinion and says so. Published opinions are being gathered; Steph asks people, we contact nobody.
+
+Read and sized 2026-12-27: ../vicinitideals-worktrees/oregon-homes-558/report.md and lots.csv (3,686 lots). Trees: 0050(1) has no exception for a dead 20 in tree. Plans: the state's bulletin (https://www.oregon.gov/bcd/Documents/infob-oregonhomes-planapproval.pdf) against Portland's and the League of Oregon Cities' reading, which dispute it. If built: a separate label 'may qualify under the state path', from our own fit, slope and fire checks. People for Steph to ask: a land-use lawyer, a fourplex builder or permit runner in Portland or Gresham, a factory builder or architect with state-approved plans; questions in the report.
