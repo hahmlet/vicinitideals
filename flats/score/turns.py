@@ -73,6 +73,13 @@ given room the same three ways, each alone (never the mixed fix,
 :func:`mixed_wanted`). Until then nobody asked, and an end-on court exactly
 the row's width read GREEN on that silence.
 
+**A lane outboard of its court** (``inset_ft``; FOLLOWUPS 351). Where a place
+lets the drive alone into the side yard, the row and the aisle begin at the
+setback line and the lane's outer edge stands that far outside them
+(:attr:`flats.fit.turning.Court.inset_ft`): the car turns in across what is
+left of the lane, and a fix that serves the flush court may not serve this
+one. It is a shape of its own, asked the three levers alone.
+
 **What it does not ask.** A court fed from an alley behind it (the row backs
 into it, or meets it along the row), a court beside the building (its aisle
 runs straight to the street), the column along a side alley, and the seats
@@ -128,10 +135,12 @@ class Shape(NamedTuple):
     aisle_ft: float
     lane_ft: float
     gap_ft: float
+    #: How far the lane's outer edge stands outside the row's near end.
+    inset_ft: float = 0.0
 
     @property
     def key(self) -> str:
-        return "|".join(f"{v:g}" for v in self)
+        return "|".join(f"{v:g}" for v in (self if self.inset_ft else self[:-1]))
 
     def court(self, fix: Fix = AS_DRAWN) -> Court:
         return Court(
@@ -142,6 +151,7 @@ class Shape(NamedTuple):
             gap_ft=self.gap_ft,
             lane_ft=self.lane_ft,
             extra_ft=fix.dead_end_ft,
+            inset_ft=self.inset_ft,
         )
 
 
@@ -212,10 +222,11 @@ def mixed_wanted(held: dict[str, object], shape: Shape | None = None) -> list[in
     the mixed rows are some thirty of them a shape (2026-11-30). Not asked,
     not offered (:func:`fixes`): a lot that would hold only a part-deeper
     aisle with a dead end reads as one neither alone saves -- a yellow or
-    red too many, never a green too many."""
+    red too many, never a green too many. Nor, for the same reason, for a lane
+    outboard of its court (``inset_ft``)."""
     if shape is None and isinstance(key := held.get("shape"), str):
         shape = parse(key)
-    if shape is not None and not shape.lane_ft:
+    if shape is not None and (not shape.lane_ft or shape.inset_ft):
         return []
     aisle, dead = held.get("aisle_ft"), held.get("dead_end_ft")
     if not isinstance(aisle, float) or not isinstance(dead, float) or not aisle or not dead:
@@ -321,7 +332,7 @@ def measured(shape: Shape) -> Shape | None:
         if "carried" in held:
             continue
         other = parse(key)
-        if other[:5] != shape[:5] or not other.gap_ft < shape.gap_ft:
+        if other._replace(gap_ft=shape.gap_ft) != shape or not other.gap_ft < shape.gap_ft:
             continue
         found = fixes(other)
         if isinstance(found, Unsearched) or not found:
@@ -359,9 +370,10 @@ def parse(key: str) -> Shape:
 def corpus_shapes() -> set[Shape]:
     """Every lane-fed court shape the active designs draw in any encoded zone."""
     from flats.designs.model import load_catalog
+    from flats.ingest import silent_drive
     from flats.rules.loader import load_rules
     from flats.rules.resolver import RuleSet
-    from flats.score.paper import court_shape, narrow_lane_rungs
+    from flats.score.paper import court_shape, lot_line_buffer_ft, narrow_lane_rungs, side_yard_gaps
 
     layers = load_rules()
     rules = RuleSet(layers)
@@ -377,6 +389,13 @@ def corpus_shapes() -> set[Shape]:
                 if (shape := court_shape(design, resolved)) is not None:
                     out.add(shape)
                 out |= end_fed_shapes(design, resolved)
+                # The drive stood off the side line in a side yard its code is
+                # silent on, where a ruling lets it (FOLLOWUPS 351).
+                if layer_id in side_yard_gaps() and not lot_line_buffer_ft(resolved):
+                    for gap_ft in side_yard_gaps()[layer_id][0]:
+                        held = silent_drive.LaneAt(rules, gap_ft).resolve(layer_id, zone)
+                        if (shape := court_shape(design, held)) is not None:
+                            out.add(shape)
                 # The narrower drives a ruling lets the second screen try
                 # (Portland's 9 ft, rulings.yaml 2026-11-10-portland-driveway-9ft),
                 # narrowest first, up to the first the car is known to use or

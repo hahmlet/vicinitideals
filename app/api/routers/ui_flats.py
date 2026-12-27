@@ -3136,6 +3136,7 @@ _REASON_WORDS = {
     "POWER_LINE_APPROVAL": "the driveway or the parking would stand under Bonneville Power's high-voltage line or on its right-of-way, and no other spot on the lot keeps clear of it: Bonneville requires its own approval, so it is yellow until that is given",
     "POWER_OVER_PAVING_NOTED": "the driveway or the parking stands under or within 10 ft of a high-voltage power line, which is allowed (a note; the colour does not move)",
     "PIPE_MAP_NOT_HELD": "we hold no map of the water, storm or sewer pipes here, so nothing checked the building against them; ask the utility before placing the building (a note; the colour does not move)",
+    "DRIVE_IN_SIDE_YARD": "the driveway stands in the side yard, close to the side lot line, and the county's code does not say whether it may; Steph allowed it 2026-12-27, no nearer than the 2 ft the county prints for a driveway and with the parking kept out of that yard, so confirm it with the county at permit (a note; the colour does not move)",
     "DOORS_AT_STREET_END": "front doors: the building's doors would face only the end of a dead-end street, which Hillsboro does not count as street frontage, so it is yellow; a lot like this would probably take several of our buildings, so this one-building plan is not the final word",
     "STREET_UNBUILT_STRIP": "a strip of public street land with no street built on it runs along another side of the lot and counts as a second street, so it is yellow; a lot like this would probably take several of our buildings, so this one-building plan is not the final word",
     "STREET_MISSED_COUNTED": "another side of the lot also lies on a street or an alley that the lot map does not show: a street that runs along it or ends at it, a jog in the lot's own street, or a strip as narrow as an alley; the plan works without counting it and not with it, so it is yellow until someone checks that side",
@@ -3797,6 +3798,10 @@ def _flag_rows(checks: Mapping[str, Any], cite_of: CiteOf | None = None) -> list
             # design rule and what asking takes (FOLLOWUPS 557). A rule's
             # own passage, in brackets at the end, is shown below them.
             said = str(f["source"]).rpartition(" (flats/")[0] or str(f["source"])
+            what = said[:1].upper() + said[1:]
+        if code == _SIDE_DRIVE_FLAG and f.get("source"):
+            # How far off the line this lot's driveway stands (FOLLOWUPS 351).
+            said = str(f["source"]).partition(" -- ")[0]
             what = said[:1].upper() + said[1:]
         out.append(
             {
@@ -4560,6 +4565,7 @@ def _run_card(run: FlatsRun) -> dict[str, Any]:
 #: The windows flag, and the lots page's choices by what would fix it
 #: (:mod:`flats.ingest.window_check`, FOLLOWUPS 187): a filter, never a colour.
 _WINDOWS_FLAGS = ("WINDOWS-SHORT", "WINDOWS-HELD")  # a note on the lot, and a hold
+_SIDE_DRIVE_FLAG = "DRIVE-IN-SIDE-YARD"  # a note: the driveway in a side yard the code is silent on
 _WINDOWS_NEAR = "WINDOWS-NEAR"  # enough or not, by a margin inside the glass estimate
 _WINDOWS_CHOICES = {
     "short": ("Any wall short of window", None),

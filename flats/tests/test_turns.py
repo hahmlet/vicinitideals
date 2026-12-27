@@ -316,7 +316,7 @@ def test_the_shape_is_what_the_car_drives() -> None:
     )
     shape = court_shape(pod(), rules)
     assert shape is not None
-    assert shape[1:] == (9.0, 18.5, 22.0, 30.0, 5.0)
+    assert shape[1:] == (9.0, 18.5, 22.0, 30.0, 5.0, 0.0)
     assert shape.stalls == court_across(pod(), rules, turning=False).stalls
 
 

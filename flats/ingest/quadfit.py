@@ -314,6 +314,7 @@ from flats.ingest import (
     shared_drive,
     side_door_steps,
     side_drive,
+    silent_drive,
     square_plan,
     stair_slide,
     state_highway,
@@ -10991,6 +10992,9 @@ def _driveway_measured(
     place = driveway_lot_line.place_for(s.lot.layer_id, s.lot.zone)
     if place is None or s.lot.edges is None:
         return None
+    if (gap_ft := getattr(s.rules, "lane_gap_ft", None)) is not None:
+        # Screened with the drive stood further off (FOLLOWUPS 351): drawn there.
+        place = dataclasses.replace(place, figures_ft=(max(gap_ft, place.figures_ft[-1]),))
     edges = _drive_neighbours(s, place)
     side = s.rules.get("setback_side_ft")
     side_ft = float(side) if isinstance(side, (int, float)) and not isinstance(side, bool) else None
@@ -12454,7 +12458,39 @@ def screen_lot(
     And a lot all of that leaves held for a street-facing door, in a place whose
     text takes one front door on the street end of the building, is all of it
     once more with that door on it (:func:`flats.ingest.end_door.checked`,
-    FOLLOWUPS 179)."""
+    FOLLOWUPS 179).
+
+    All of that (:func:`_screen_lot_at`) is once more, where a ruling lets the
+    drive into a side yard the code is silent on, for each distance off the
+    side line (:func:`flats.ingest.silent_drive.checked`, FOLLOWUPS 351)."""
+
+    def screened(here: QuadfitLot, some: Sequence[Design], held: Any = rules) -> list[Screened]:
+        return _screen_lot_at(
+            here, some, rules=held, policy=policy, relief=relief, step_deg=step_deg, roads=roads, terrain=terrain,
+        )
+
+    return silent_drive.checked(
+        lot, designs, screened(lot, designs),
+        again=lambda here, design, gap_ft: next(
+            iter(screened(here, [design], silent_drive.LaneAt(rules, gap_ft))), None
+        ),
+        in_yard=_in_silent_side_yard,
+    )
+
+
+def _screen_lot_at(
+    lot: QuadfitLot,
+    designs: Sequence[Design],
+    *,
+    rules: RuleSet,
+    policy: SlackPolicy,
+    relief: ReliefPolicy,
+    step_deg: float = DEFAULT_STEP_DEG,
+    roads: Any = None,
+    terrain: Any = None,
+) -> list[Screened]:
+    """Every step :func:`screen_lot` describes, up to its last, with the drive
+    where ``rules`` let it stand."""
 
     def finished(some: Sequence[Design], here: QuadfitLot = lot) -> list[Screened]:
         return _finished(
@@ -12500,7 +12536,7 @@ def screen_lot(
     )
 
     def closed(here: QuadfitLot, design: Design) -> Screened | None:
-        return next(iter(screen_lot(
+        return next(iter(_screen_lot_at(
             here, [design], rules=rules, policy=policy, relief=relief, step_deg=step_deg,
             roads=roads, terrain=terrain,
         )), None)

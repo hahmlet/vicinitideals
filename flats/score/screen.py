@@ -559,6 +559,10 @@ POWER_OVER_PAVING_NOTED = "POWER_OVER_PAVING_NOTED"
 #: building -- none is held for its place, or the lot is past its edge
 #: (FOLLOWUPS 533; :func:`flats.ingest.clear_of_utility.unmapped`).
 PIPE_MAP_NOT_HELD = "PIPE_MAP_NOT_HELD"
+#: A note, not a hold: the drive stands in a side yard its code says nothing
+#: about, at a distance off the line a ruling allows (Steph 2026-12-27,
+#: FOLLOWUPS 351; :mod:`flats.ingest.silent_drive`).
+DRIVE_IN_SIDE_YARD = "DRIVE_IN_SIDE_YARD"
 #: The fit holds the parking court only as an L -- the court behind the
 #: building narrower than the building and its lane, against the lane's
 #: outer edge (:attr:`flats.fit.rectangle.Fit.court_across_ft`, FOLLOWUPS
@@ -8085,6 +8089,7 @@ __all__ = [
     "GROUND_CLOSE_NOTED",
     "POWER_OVER_PAVING_NOTED",
     "PIPE_MAP_NOT_HELD",
+    "DRIVE_IN_SIDE_YARD",
     "CLOSER_LOOK_L_COURT_UNDRAWN",
     "CLOSER_LOOK_DRIVEWAY_SIDEWALK",
     "CLOSER_LOOK_DRIVEWAY_LOT_LINE",

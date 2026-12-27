@@ -7,7 +7,8 @@
   "stall_d_ft",
   "aisle_ft",
   "lane_ft",
-  "gap_ft"
+  "gap_ft",
+  "inset_ft"
  ],
  "levers": [
   "aisle_ft",
@@ -219,6 +220,18 @@
     "2": 6.0,
     "3": 8.0
    }
+  },
+  {
+   "shape": "4|9|18|24|12|5|2",
+   "aisle_ft": 7.0,
+   "stall_ft": 2.0,
+   "dead_end_ft": 18.0
+  },
+  {
+   "shape": "4|9|18|24|12|5|3",
+   "aisle_ft": 7.0,
+   "stall_ft": 2.0,
+   "dead_end_ft": 18.0
   },
   {
    "shape": "4|9|18|24|12|7",

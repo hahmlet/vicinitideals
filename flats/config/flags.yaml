@@ -2624,6 +2624,21 @@ types:
     approved_by: null
     approved_on: null
     raised_from: [PIPE_MAP_NOT_HELD]
+  DRIVE-IN-SIDE-YARD:
+    description: "The driveway stands in the side yard, where the code says nothing about a driveway either way. Steph 2026-12-27 allowed it in unincorporated Clackamas County (FOLLOWUPS 351), no nearer the side lot line than the 2 ft the county prints for a driveway and with the parking out of the side yard. A note only: the colour does not move"
+    kind: categorical
+    risk: possible
+    severity: 2
+    absorbs: null
+    resolution: per_lot_review
+    scope: per_lot
+    key: [lot]
+    path: "Confirm with Clackamas County at permit that the driveway may stand in the side yard at the distance drawn"
+    priority: later
+    status: pending
+    approved_by: null
+    approved_on: null
+    raised_from: [DRIVE_IN_SIDE_YARD]
   DOORS-AT-STREET-END:
     description: "In Hillsboro, the only street line the drawn building's front doors face is the end of a dead-end street, which the city does not count as frontage (CDC 12.50.110 D.4), and no plan with its doors on another street was found GREEN. Lots like this would probably take several of our buildings, so the single-building plan is not the final word. Steph 2026-12-24 (rulings.yaml 2026-12-24-hillsboro-doors-at-a-street-end, FOLLOWUPS 517): yellow, never green and never red on this alone"
     kind: categorical

@@ -47,7 +47,7 @@ from flats.fit.searches import exact, kept
 from flats.geom.pdx_plan_parking import SIDE_SLIVER_FT
 from flats.geom.street_class import FRONT_ACCESS
 from flats.ingest import pdx_behind, side_drive
-from flats.score.paper import alley_fed, court_across, court_depth
+from flats.score.paper import alley_fed, court_across, court_depth, side_yard_mode
 from flats.score.turns import AS_DRAWN
 
 Line = tuple[float, float, float, float]
@@ -142,6 +142,8 @@ def courts(s: Any) -> list[Court]:
     alley = s.lot.facts.alley
     if s.lot.facts.alley_at_rear or alley_fed(s.rules, alley) or not side_drive.named_lines(s):
         return []
+    if getattr(s.rules, "lane_gap_ft", None) is not None and side_yard_mode(s.rules) != "none":
+        return []  # laid flush with its lane here, which is not the court the car was asked (FOLLOWUPS 351)
     held = s.rules.values.get("corner_access_street")
     # A front measured the lowest-classed street feeds a court's end as a side
     # street does; the fed end is read off the code's own word for it.
