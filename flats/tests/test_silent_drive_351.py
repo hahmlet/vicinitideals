@@ -250,9 +250,13 @@ def _noteable(**kw):
 
 
 def test_the_lot_page_says_the_distance() -> None:
-    from app.api.routers.ui_flats import _REASON_WORDS
+    from app.api.routers.ui_flats import _REASON_WORDS, _flag_rows
 
     assert "confirm it with the county" in _REASON_WORDS["DRIVE_IN_SIDE_YARD"]
+    said = "the driveway stands 2.4 ft off the side lot line; confirm it with the county at permit -- a-ruling"
+    (row,) = _flag_rows({"flags": [{"code": silent_drive.FLAG, "key": "lot", "source": said}]})
+    assert row["what"] == "The driveway stands 2.4 ft off the side lot line; confirm it with the county at permit"
+    assert not row["counts"]
 
 
 # --- the whole screen -------------------------------------------------------
