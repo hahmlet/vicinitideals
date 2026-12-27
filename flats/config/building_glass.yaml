@@ -17,12 +17,6 @@
 #   plumbing_end  the last home's outside end, on the RIGHT: BLANK in both
 #               buildings, by Steph's choice (2026-12-27)
 
-wall_height_in: 223.7            # slab to top of siding; no parapet
-floor_height_in: 111.84          # the ground floor's share of a wall
-home_width_in: 238.25            # one home along the front or back, 4 to a building
-end_width_in: 296.9
-homes: 4
-
 # Square feet of one window: `opening` the hole in the wall, which the name gives;
 # `frame` the window itself, to the outside of its frame, half an inch smaller all
 # told (Factory, 2026-12-27: about 59.5 x 59.5); `glass` what is glazed. A rule that
@@ -35,61 +29,78 @@ doors:
   front: {slab: 20.0, glass: 3.0, entrance: true}
   back: {slab: 20.0, glass: 4.0, entrance: false}
 
-# Each wall: {ground: [...], upper: [...]}, window and door names.
-buildings:
-  standard:
-    front:
-      - {homes: 4, ground: [w60x60, front], upper: [w36x60, w36x60]}
-    back:
-      - {homes: 4, ground: [back], upper: [w36x60]}
-    stair_end: []
-    plumbing_end: []
-  side_door:
-    front:
-      - {homes: 1, ground: [w60x60], upper: [w60x60, w60x60]}      # home 1, no door
-      - {homes: 3, ground: [w60x60, front], upper: [w36x60, w36x60]}
-    back:
-      - {homes: 1, ground: [], upper: [w36x60]}                    # home 1, no door
-      - {homes: 3, ground: [back], upper: [w36x60]}
-    stair_end:                                                      # home 1's front door
-      - {homes: 1, ground: [w36x60, front], upper: [w60x60, w60x60]}
-    plumbing_end: []
+# ONE BLOCK PER DESIGN, under the name a lot's result carries (`design`). The lot
+# check judges only a design listed here: a building of any other size or version is
+# never read off this one's walls and windows (FOLLOWUPS 560). To add a size, copy the
+# block and give the factory's own sizes and windows for it. Widths are to the FINISHED
+# faces, 79.98 x 25 ft, not the framing's 238.25 and 296.9 in of the factory's table:
+# no code we hold says which counts, and the bigger wall asks for more glass
+# (coordinator, 2026-12-27, the cautious choice).
+designs:
+  pod80x25@3:
+    wall_height_in: 223.7            # slab to top of siding; no parapet
+    floor_height_in: 111.84          # the ground floor's share of a wall
+    home_width_in: 239.94            # one home along the front or back, 4 to a building
+    end_width_in: 300
+    homes: 4
 
-# Changes to a building, tried on a lot that misses, alone and together, windows
-# in the far end wall last. Which of them count is window_rules.yaml `approved`: one not listed
-# there is an idea, not a building we have. Each names the building it is drawn on
-# (`either`: the same on both) and the walls it redraws.
-#   front_70      every home: one of the two upstairs front windows 36x60 becomes
-#                 60x60 (70.3 sq ft a home by glass, 60.9 as drawn). Home 1 of the
-#                 side-door building has two already.
-#   stair_end_4   one more 36x60 upstairs in home 1's outside end, on the side-door
-#                 building only (80.8 by glass). Factory, 2026-12-27: it fits (a
-#                 60x60 in place of the ground-floor window does not, the stair
-#                 crosses it).
-#   far_end_a     the last home's outside end: one 60x60 and one 36x60 upstairs,
-#                 nothing downstairs (30.4 by glass, 40 by openings).
-#   far_end_ab    the same, and two 60x60 and one 36x60 downstairs (80.7 and 105):
-#                 five windows (Factory, 2026-12-27). No more fits upstairs.
-#                 Both only on a lot with walls on two streets or more, and only
-#                 where nothing else tried works.
-options:
-  front_70:
-    standard:
-      front:
-        - {homes: 4, ground: [w60x60, front], upper: [w60x60, w36x60]}
-    side_door:
-      front:
-        - {homes: 1, ground: [w60x60], upper: [w60x60, w60x60]}
-        - {homes: 3, ground: [w60x60, front], upper: [w60x60, w36x60]}
-  stair_end_4:
-    side_door:
-      stair_end:
-        - {homes: 1, ground: [w36x60, front], upper: [w60x60, w60x60, w36x60]}
-  far_end_a:
-    either:
-      plumbing_end:
-        - {homes: 1, ground: [], upper: [w60x60, w36x60]}
-  far_end_ab:
-    either:
-      plumbing_end:
-        - {homes: 1, ground: [w60x60, w60x60, w36x60], upper: [w60x60, w36x60]}
+    # Each wall: {ground: [...], upper: [...]}, window and door names.
+    buildings:
+      standard:
+        front:
+          - {homes: 4, ground: [w60x60, front], upper: [w36x60, w36x60]}
+        back:
+          - {homes: 4, ground: [back], upper: [w36x60]}
+        stair_end: []
+        plumbing_end: []
+      side_door:
+        front:
+          - {homes: 1, ground: [w60x60], upper: [w60x60, w60x60]}      # home 1, no door
+          - {homes: 3, ground: [w60x60, front], upper: [w36x60, w36x60]}
+        back:
+          - {homes: 1, ground: [], upper: [w36x60]}                    # home 1, no door
+          - {homes: 3, ground: [back], upper: [w36x60]}
+        stair_end:                                                      # home 1's front door
+          - {homes: 1, ground: [w36x60, front], upper: [w60x60, w60x60]}
+        plumbing_end: []
+
+    # Changes to a building, tried on a lot that misses, alone and together, windows
+    # in the far end wall last. Which of them count is window_rules.yaml `approved`: one not listed
+    # there is an idea, not a building we have. Each names the building it is drawn on
+    # (`either`: the same on both) and the walls it redraws.
+    #   front_70      every home: one of the two upstairs front windows 36x60 becomes
+    #                 60x60 (70.3 sq ft a home by glass, 60.9 as drawn). Home 1 of the
+    #                 side-door building has two already.
+    #   stair_end_4   one more 36x60 upstairs in home 1's outside end, on the side-door
+    #                 building only (80.8 by glass). Factory, 2026-12-27: it fits (a
+    #                 60x60 in place of the ground-floor window does not, the stair
+    #                 crosses it). In the design (Factory-Sim main 02f7d5ba), and Steph
+    #                 agreed to it (rulings.yaml 2026-12-27-more-end-windows).
+    #   far_end_a     the last home's outside end: one 60x60 and one 36x60 upstairs,
+    #                 nothing downstairs (30.4 by glass, 40 by openings).
+    #   far_end_ab    the same, and two 60x60 and one 36x60 downstairs (80.7 and 105):
+    #                 five windows (Factory, 2026-12-27: built, not yet in its main).
+    #                 No more fits upstairs. Steph agreed to it (the same ruling) on
+    #                 corner lots, only where nothing else works.
+    #                 Both only on a true corner, and only where nothing else tried works.
+    options:
+      front_70:
+        standard:
+          front:
+            - {homes: 4, ground: [w60x60, front], upper: [w60x60, w36x60]}
+        side_door:
+          front:
+            - {homes: 1, ground: [w60x60], upper: [w60x60, w60x60]}
+            - {homes: 3, ground: [w60x60, front], upper: [w60x60, w36x60]}
+      stair_end_4:
+        side_door:
+          stair_end:
+            - {homes: 1, ground: [w36x60, front], upper: [w60x60, w60x60, w36x60]}
+      far_end_a:
+        either:
+          plumbing_end:
+            - {homes: 1, ground: [], upper: [w60x60, w36x60]}
+      far_end_ab:
+        either:
+          plumbing_end:
+            - {homes: 1, ground: [w60x60, w60x60, w36x60], upper: [w60x60, w36x60]}

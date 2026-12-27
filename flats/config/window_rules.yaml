@@ -3,26 +3,37 @@
 # Read by flats/ingest/window_check.py at the assign step, against the drawn plan
 # and the building's glass (building_glass.yaml). It runs on the GREENs only.
 #
-# THE SWITCH. `colour: note` puts a flag on a lot that misses and leaves its
-# colour. `colour: hold` holds it YELLOW. Whether a miss moves a lot is Steph's
-# decision; until she makes it this stays `note`.
-colour: note
+# THE SWITCH. `colour: hold`: a GREEN lot that misses, and that no approved building
+# below clears, is YELLOW, never RED (Steph, 2026-12-27: "Yes"; rulings.yaml
+# 2026-12-27-window-miss-turns-yellow). A lot whose rule nobody has read, or whose plan
+# cannot be judged, is no miss: it keeps its colour and says so. `colour: note` puts the
+# flag on a miss and leaves its colour.
+colour: hold
 # THE SIDE-DOOR SWITCH, on its own. A lot is GREEN only through the side-door
 # building (home 1's front door on the street end, FOLLOWUPS 179) where its plan is
 # drawn with that door. `hold`: such a lot that misses a share as it stands, or
 # cannot be judged, is YELLOW unless more glass listed under `approved` clears it
 # where it stands (turning the plan does not count); a miss that rests only on bare
 # foundation the code does not mention holds too, and says so. `note`: the flag
-# alone. Every other GREEN follows `colour`. The coordinator's call of 2026-12-27,
-# until Steph decides.
+# alone. Every other GREEN follows `colour`. That one which cannot be judged is held,
+# not noted, is the coordinator's call of 2026-12-27: the building is new to the lot, and
+# the window check is all that has looked at its end wall.
 side_door_only: hold
 # The building options Steph has approved and the design holds (building_glass.yaml):
 # under `hold`, a miss one of them clears keeps its colour. The side-door building:
 # 2026-12-27 (rulings.yaml 2026-12-27-street-end-front-door). Steph agreed to front_70
-# (rulings.yaml 2026-12-27-larger-upstairs-front-window) and the factory has it in the
-# design (Factory-Sim main 02f7d5ba, 2026-12-27). stair_end_4, far_end_a and far_end_ab are not agreed. Adding one here is
-# the whole change: a lot it clears, alone or with the others listed, is then never held.
-approved: [side_door, front_70]
+# (rulings.yaml 2026-12-27-larger-upstairs-front-window) and to stair_end_4 (rulings.yaml
+# 2026-12-27-more-end-windows), and the factory has both in the design (Factory-Sim main
+# 02f7d5ba, 2026-12-27). far_end_ab is agreed in the same ruling: five windows, built
+# by the factory and not in its main yet on 2026-12-27. far_end_a was not put to Steph. Adding one here is the whole
+# change: a lot it clears, alone or with the others listed, is then never held.
+#
+# Two limits stand on all of them. The side-door building keeps a lot GREEN where it was
+# not drawn only if the steps at its end door are shown to fit there
+# (flats/ingest/end_door_swap.py), and a plan turned end for end never does: its doors
+# would stand on ground nobody measured. Windows in the far end wall are offered only on
+# a true corner, by the place's own test as the screen reads it (`corner_lot`).
+approved: [side_door, front_70, stair_end_4, far_end_ab]
 
 # A wall faces a street where the way it looks out is within this many degrees of
 # the way a street lot line of the lot looks out. Portland prints 45 (33.910
@@ -53,7 +64,10 @@ not_a_street: [freeway, connector, limited, rail]
 #     of       wall (the default) | ground (its ground floor)
 #     window   frame: to the outside of the window's frame
 #              glass: the glazed part only
-#              unsaid: the code does not say; read as glass, the smaller
+#              unsaid: the code does not say; read as glass, the smaller, which is
+#                      the State's rule. In Washington County, Clackamas County and
+#                      Beaverton that is settled (Steph, 2026-12-27: "Yes"; rulings.yaml
+#                      2026-12-27-silent-window-count-is-glass-*), and the row says `ruling`
 #     door     slab: a front door's whole moving part (its glass does not matter)
 #              slab_if_glazed: the same, only a door with glass in it
 #              glass: the glass of any door
@@ -113,7 +127,7 @@ rules:
     layer: or/multnomah/portland
     zones: [CM1, CM2, CM3, CE, CR, CX]
     not_where: [pdx_gateway_min_far, pdx_hollywood_min_far, pdx_nw_min_far_cm2, pdx_nw_min_far_cm3]
-    none: "a fourplex owes neither window share of 33.130.230 (rulings.yaml 2026-11-12-portland-commercial-windows-fourplex-exempt). The Gateway, Hollywood and Northwest plan districts print a share of their own for upper floors facing homes: a lot there is not judged"
+    none: "a fourplex owes neither window share of 33.130.230 (rulings.yaml 2026-11-12-portland-commercial-windows-fourplex-exempt). Not judged in three plan districts. Gateway: every ground-level street wall 'must meet the Ground Floor Window requirements of the CX zone' (33.526.txt#L566-L568), and it does not say whether the CX zone's fourplex exemption comes with them. Hollywood and Northwest: a share of their own for upper floors facing homes"
     ruling: 2026-11-12-portland-commercial-windows-fourplex-exempt
   - id: multnomah-pockets
     layer: or/multnomah/_unincorporated
@@ -137,6 +151,7 @@ rules:
       seen: "the county's adopted A-Engrossed Ordinance 885 (June 28, 2022), Exhibit 1 page 130 of 174: https://washingtoncountyor.gov/lut/documents/885aadopted/download . The code book of today prints the same words and caption; its own picture was not seen"
       read: 2026-12-27
       says: "drawn, not worded: the wall is shaded down to the ground line, with no strip left out for a foundation, and a window is hatched inside its frame"
+    ruling: 2026-12-27-silent-window-count-is-glass-washington-county
     cite: flats/provenance/docs/or/washington/_unincorporated/cdc.430-84.middle-housing.txt#L191-L194
     quote: "15% of the total area of the street-facing façade. (b) Street side yard façade: At least 5% of the total area of the street-facing façade."
     note: "the front street of a corner lot is its narrowest frontage (cdc.106.definitions.txt, 106-113.1)"
@@ -161,11 +176,12 @@ rules:
       seen: "the Development Code printed September 28, 2026, Chapter 60 page SR-58: https://online.encodeplus.com/regs/beaverton-or/export2doc.aspx?pdf=1&tocid=001&file=doc-001-pid-607.pdf"
       read: 2026-12-27
       says: "drawn, not worded: the wall is shaded down to the ground line, with no strip left out for a foundation, and a window is hatched inside its frame"
+    ruling: 2026-12-27-silent-window-count-is-glass-beaverton
     cite: flats/provenance/docs/or/washington/beaverton/bdc.60.05.design-review-standards.txt#L2556-L2558
     quote: "A minimum of 15 percent of the area of all public or private street-facing façades shall include windows or entrance doors."
   - id: forest-grove-town-center
     layer: or/washington/forest-grove
-    zones: [CC]
+    zones: [TCC, TCT]                # not CC, which is Community Commercial (fgdc.art3.txt#L847-L854)
     unread: "the town centre's own window and door shares are measured between 2 and 10 ft above the sidewalk (fgdc.art8.txt#L2435-L2438): this check does not measure that band"
   - id: forest-grove
     layer: or/washington/forest-grove
@@ -208,6 +224,7 @@ rules:
       seen: "the county's own page of ZDO 845: https://www.clackamas.us/sites/default/files/2026-09/Figure%20845-1.png"
       read: 2026-12-27
       says: "drawn, not worded: the wall is shaded down to the ground line, with no strip left out for a foundation, and a window is hatched inside its frame"
+    ruling: 2026-12-27-silent-window-count-is-glass-clackamas-county
     cite: flats/provenance/docs/or/clackamas/_unincorporated/zdo.845.txt#L23
     quote: "A minimum of 15 percent of the area of all street-facing facades shall include windows or entrance doors."
   - id: milwaukie

@@ -23,6 +23,14 @@ checks:
   front_porch_depth_ft: {kind: porch, law: "s.38(5)(h)(C), balconies and porches"}
   townhouse_offset: {kind: offset, law: "s.38(5)(h)(D), recesses and offsets"}
 
+# The window share a city must lower on request: section 38(5)(g), "Total window area,
+# for up to a 30 percent adjustment, provided the application includes at least 12 percent
+# of the total facade as window area." The window check says so on a lot it holds
+# YELLOW, where that share would cure it (rulings.yaml 2026-12-27-window-miss-turns-yellow).
+# The lot stays YELLOW. "As window area": whether a door counts toward the 12 percent is
+# not said, so a lot that needs its doors for it says that.
+windows: {most: 0.30, floor: 0.12, law: "s.38(5)(g), total window area"}
+
 # The density the law asks (section 38(2) by section 55(3)(a)(C)), as the most ground
 # four homes may stand on: 43,560 x 4 / homes per net acre. The net acre leaves out
 # streets and protected ground; the lot's whole area is used, which asks more.
