@@ -71,6 +71,7 @@ from app.models.flats import (
     FlatsSoilMapUnit,
     FlatsLotPrice,
     FlatsLotResult,
+    FlatsLotVacant,
     FlatsLotWorksAs,
     FlatsReadingRuling,
     FlatsReviewDecision,
@@ -130,6 +131,7 @@ from flats.provenance.store import ProvenanceError, ProvenanceStore
 from flats.rules.fields import FIELDS
 from flats.rules.net_area import SHOWN as net_area_shown
 from flats.rules.ledger import CoverageRow, read_coverage
+from flats.ingest import vacant as vacant_check
 from flats.score import price as price_calc
 from flats.rules.loader import MIN_RULING, law_on
 from flats.rules.model import (
@@ -3371,7 +3373,59 @@ _FORM_CHOICES = ("both", "townhomes", "apartment", "neither")
 
 #: What stands on the lot (FOLLOWUPS 125): a label and a filter, never a
 #: colour (ruling 2026-10-14-existing-buildings-stay-green).
-_OCCUPANCY_CHOICES = OCCUPANCY_LABELS
+#: "Vacant" is what later records confirm; the two others are what they do not
+#: (FOLLOWUPS 550, ruling 2026-12-27-vacant-means-no-economic-value).
+_OCCUPANCY_CHOICES = (*vacant_check.STATUSES, *(k for k in OCCUPANCY_LABELS if k != "vacant"))
+_OCCUPANCY_CHOICE_WORDS = {**OCCUPANCY_SHORT, **vacant_check.STATUS_SHORT}
+
+
+def _occupancy_lots(choice: str) -> Any:
+    """The ids of the lots one choice of the "what stands there" filter keeps."""
+    label = "vacant" if choice in vacant_check.STATUSES else choice
+    stmt = select(FlatsLotOccupancy.lot_id).where(FlatsLotOccupancy.label == label)
+    if choice in ("vacant", "not_vacant"):
+        return stmt.join(FlatsLotVacant, FlatsLotVacant.lot_id == FlatsLotOccupancy.lot_id).where(
+            FlatsLotVacant.status == choice
+        )
+    if choice == "vacant_unconfirmed":
+        # A vacant lot nobody checked yet is not confirmed either.
+        return stmt.outerjoin(FlatsLotVacant, FlatsLotVacant.lot_id == FlatsLotOccupancy.lot_id).where(
+            FlatsLotVacant.status.is_(None) | (FlatsLotVacant.status == choice)
+        )
+    return stmt
+
+
+def _vacancy(row: FlatsLotVacant | None) -> dict[str, Any]:
+    """The second look at a lot the building map calls vacant, in words."""
+    status = row.status if row is not None else "vacant_unconfirmed"
+    reason = row.reason if row is not None else "not_checked"
+    return {
+        "status": status,
+        "short": vacant_check.STATUS_SHORT.get(status, status),
+        "words": vacant_check.STATUS_WORDS.get(status, status),
+        "reason": reason,
+        "reason_words": vacant_check.REASON_WORDS.get(reason, reason),
+        "parking": bool(row and row.parking),
+        "next_door": bool(row and row.next_door),
+        "checked_on": row.checked_on.isoformat() if row is not None and row.checked_on else None,
+        "source": row.source if row is not None else None,
+    }
+
+
+def _nearby_sales(row: FlatsLotVacant | None) -> dict[str, Any] | None:
+    """What land sales near a vacant lot say it is worth, beside the county's
+    value; ``None`` for a lot that was not priced that way."""
+    if row is None or row.near_amount is None:
+        return None
+    return {
+        "amount": float(row.near_amount),
+        "low": float(row.near_low) if row.near_low is not None else None,
+        "high": float(row.near_high) if row.near_high is not None else None,
+        "count": row.near_count,
+        "miles": float(row.near_miles) if row.near_miles is not None else None,
+        "as_of": row.near_as_of or "",
+        "agrees": row.agrees,
+    }
 
 
 async def _lot_occupancy(session: DBSession, lot_id: int) -> dict[str, Any] | None:
@@ -3400,6 +3454,7 @@ async def _lot_occupancy(session: DBSession, lot_id: int) -> dict[str, Any] | No
         "year_built": row.year_built,
         "roll_building_sqft": num(row.roll_building_sqft),
         "source": row.source,
+        "vacancy": _vacancy(await session.get(FlatsLotVacant, lot_id)) if row.label == "vacant" else None,
         "never_a_colour": True,
     }
 
@@ -4046,8 +4101,15 @@ async def _lot_counts(
         stmt = stmt.join(FlatsLot, FlatsLot.id == best.c.lot_id).where(*conditions)
     if price is not None and price.get("ceiling") is not None:
         pods = flats_price.pods_column(price["cfg"], best.c.colour)
-        stmt = stmt.outerjoin(FlatsLotPrice, FlatsLotPrice.lot_id == best.c.lot_id).where(
-            flats_price.within(flats_price.per_home_column(price["cfg"], pods), pods, price["ceiling"])
+        amount = flats_price.amount_column()
+        stmt = (
+            stmt.outerjoin(FlatsLotPrice, FlatsLotPrice.lot_id == best.c.lot_id)
+            .outerjoin(FlatsLotVacant, FlatsLotVacant.lot_id == best.c.lot_id)
+            .where(
+                flats_price.within(
+                    flats_price.per_home_column(price["cfg"], pods, amount), pods, price["ceiling"], amount
+                )
+            )
         )
     stmt = stmt.group_by(best.c.verdict, colour)
     verdicts = {c: 0 for c in _COLOURS}
@@ -4240,13 +4302,26 @@ def _last_sale(roll: Mapping[str, Any]) -> dict[str, Any] | None:
     return {"amount": float(amount), "month": month}
 
 
-def _price_label(lot: FlatsLot, colour: int, cfg: price_calc.PriceSettings, as_of: str) -> dict[str, Any]:
-    """The lot's price per home and how it was reached, for the page."""
+def _price_label(
+    lot: FlatsLot,
+    colour: int,
+    cfg: price_calc.PriceSettings,
+    as_of: str,
+    vacant: FlatsLotVacant | None = None,
+) -> dict[str, Any]:
+    """The lot's price per home and how it was reached, for the page. A vacant
+    parking lot is priced off nearby land sales where there are enough."""
     facts = lot.facts or {}
+    near = _nearby_sales(vacant)
+    sources = price_calc.PRICE_SOURCES
+    parking = bool(vacant and vacant.parking)
+    if parking and near:
+        facts = {**facts, "nearby_sales": near}
+        sources = (price_calc.NEARBY_LAND_SALES, *sources)
     cap = _zone_caps().get((_pocket_of(facts) or lot.jurisdiction, lot.zone or ""))
     net_area = price_calc.as_decimal(facts.get("net_area_sqft"))
     got = price_calc.price_per_home(
-        lot.area_sqft, facts, cfg, cap=cap, keep_one=colour <= 1, county_as_of=as_of
+        lot.area_sqft, facts, cfg, cap=cap, keep_one=colour <= 1, county_as_of=as_of, sources=sources
     )
     if got.per_home is not None:
         text = f"${got.per_home:,.0f}"
@@ -4270,6 +4345,17 @@ def _price_label(lot: FlatsLot, colour: int, cfg: price_calc.PriceSettings, as_o
         "sale_price": roll.get("sale_price"),
         "sale_date": _roll_date(roll["sale_date"]) if roll.get("sale_date") else "",
         "last_sale": _last_sale(roll),
+        # What nearby land sales say, beside the county's value (vacant lots only).
+        "nearby": near,
+        "nearby_per_home": near["amount"] / got.homes if near and got.homes else None,
+        "county_amount": float(county) if (county := price_calc.as_decimal(roll.get("total_value"))) else None,
+        # The two disagree: the asking price settles it.
+        "check_asking": bool(near and near["agrees"] is False),
+        # A parking lot is vacant only while its price holds (Steph 2026-12-27):
+        # doubtful where the two disagree, or where only the county's value is held.
+        "doubtful": parking and (near is None or near["agrees"] is not True),
+        # A live listing's asking price goes here (FOLLOWUPS 556); nothing fills it yet.
+        "asking": None,
         "pod_sqft": float(cfg.pod_sqft),
         "road_pct": float(cfg.road_share_pct),
         "density_du_per_acre": float(cap.du_per_acre) if cap and cap.du_per_acre is not None else None,
@@ -4287,6 +4373,7 @@ def _lot_row(
     colour: int,
     results: list[dict[str, Any]],
     price: Mapping[str, Any] | None = None,
+    vacant: FlatsLotVacant | None = None,
 ) -> dict[str, Any]:
     facts = lot.facts or {}
     words = _RULE_COLOUR_WORDS if any(r.get("ruled") for r in results) else _COLOUR_WORDS
@@ -4313,7 +4400,7 @@ def _lot_row(
         "results": results,
         "quadfit": facts.get("quadfit") or {},
         "href": _lot_href(lot.county, lot.tlid),
-        "price": _price_label(lot, colour, price["cfg"], price["as_of"]) if price is not None else None,
+        "price": _price_label(lot, colour, price["cfg"], price["as_of"], vacant) if price is not None else None,
     }
 
 
@@ -4332,7 +4419,8 @@ async def _lot_rows(
 ) -> list[dict[str, Any]]:
     best = _best(run_id, design, stored=stored, conditions=conditions if conditions_on_best else ())
     pods = flats_price.pods_column(price["cfg"], best.c.colour)
-    per_home = flats_price.per_home_column(price["cfg"], pods)
+    amount = flats_price.amount_column()
+    per_home = flats_price.per_home_column(price["cfg"], pods, amount)
     ceiling = price.get("ceiling")
     base = select(best.c.lot_id).select_from(best)
     joined_lots = False
@@ -4344,12 +4432,14 @@ async def _lot_rows(
             base = base.join(FlatsLot, FlatsLot.id == best.c.lot_id)
             joined_lots = True
     if cheapest_first or ceiling is not None:
-        base = base.outerjoin(FlatsLotPrice, FlatsLotPrice.lot_id == best.c.lot_id)
+        base = base.outerjoin(FlatsLotPrice, FlatsLotPrice.lot_id == best.c.lot_id).outerjoin(
+            FlatsLotVacant, FlatsLotVacant.lot_id == best.c.lot_id
+        )
     display_colour = _display_colour(best)
     if colour in _COLOURS:
         base = base.where(display_colour == _COLOURS.index(colour))
     if ceiling is not None:
-        base = base.where(flats_price.within(per_home, pods, ceiling))
+        base = base.where(flats_price.within(per_home, pods, ceiling, amount))
     if cheapest_first:
         # Cheapest first never reads the wide lot row to sort: the page's
         # fifty ids come off the stored price columns, then the lots are fetched.
@@ -4389,10 +4479,15 @@ async def _lot_rows(
             if design and row.design_key != design:
                 continue
             by_lot.setdefault(row.lot_id, []).append(_result_card(row))
+    vacant = {
+        row.lot_id: row
+        for row in (await session.execute(select(FlatsLotVacant).where(FlatsLotVacant.lot_id.in_(ids)))).scalars()
+    } if ids else {}
     open_marks = await _tree_mark_rows(session, ids, open_only=True)
     cards = []
     for lot, verdict, colour_rank in lots:
-        card = _lot_row(lot, verdict, colour_rank, by_lot.get(lot.id, []), price)
+        card = _lot_row(lot, verdict, colour_rank, by_lot.get(lot.id, []), price, vacant.get(lot.id))
+        card["vacancy"] = _vacancy(vacant[lot.id]) if lot.id in vacant else None
         _apply_tree_mark(card, next(iter(open_marks.get(lot.id, [])), None))
         cards.append(card)
     return cards
@@ -4445,6 +4540,7 @@ def _lots_ctx(
     occupancy: str = "",
     church: bool = False,
     hold: bool = False,
+    nearby: bool = False,
 ) -> dict[str, Any]:
     cities = sorted(
         ((layer_id, layer.label) for layer_id, layer in _layers().items()), key=lambda kv: kv[1]
@@ -4465,10 +4561,12 @@ def _lots_ctx(
         "form_choices": _FORM_CHOICES,
         # What stands on the lot (FOLLOWUPS 125): a filter, never a colour.
         "occupancy": occupancy if occupancy in _OCCUPANCY_CHOICES else "",
-        "occupancy_choices": [(key, OCCUPANCY_SHORT[key]) for key in _OCCUPANCY_CHOICES],
+        "occupancy_choices": [(key, _OCCUPANCY_CHOICE_WORDS[key]) for key in _OCCUPANCY_CHOICES],
         # Church land and the on-hold marker (FOLLOWUPS 293): filters, never a colour.
         "church": church,
         "hold": hold,
+        # Vacant lots whose county value nearby land sales back (FOLLOWUPS 550).
+        "nearby": nearby,
         "hold_words": scan_sleep.HOLD_WORDS,
         "hold_why": scan_sleep.HOLD_WHY,
         "page": page,
@@ -4730,6 +4828,7 @@ async def flats_lots(
     occupancy: str = Query(""),
     church: str = Query(""),
     hold: str = Query(""),
+    nearby: str = Query(""),
     run: int | None = Query(None),
     page: int = Query(1, ge=1, le=100000),
 ) -> HTMLResponse:
@@ -4746,7 +4845,7 @@ async def flats_lots(
         **_lots_ctx(
             runs, chosen, jurisdiction=jurisdiction, zone=zone, colour=colour, design=design, q=q,
             tight=tight_only, page=page, price=price, cheapest_first=cheapest, form=form,
-            occupancy=occupancy, church=church == "1", hold=hold == "1",
+            occupancy=occupancy, church=church == "1", hold=hold == "1", nearby=nearby == "1",
         ),
         "refresh": await _refresh(session),
         "counts": {"verdict": {}, "if_signed": {}, "lots": 0},
@@ -4785,9 +4884,9 @@ async def flats_lots(
         conditions.append(lot_id_col.in_(_works_as(chosen.id, picked, form, stored=has_rows)))
     if occupancy in _OCCUPANCY_CHOICES:
         # A label filter only: the colours and counts of the lots it keeps are untouched.
-        conditions.append(
-            lot_id_col.in_(select(FlatsLotOccupancy.lot_id).where(FlatsLotOccupancy.label == occupancy))
-        )
+        conditions.append(lot_id_col.in_(_occupancy_lots(occupancy)))
+    if nearby == "1":
+        conditions.append(lot_id_col.in_(select(FlatsLotVacant.lot_id).where(FlatsLotVacant.agrees.is_(True))))
     church_read = await _church_read(session, chosen.snapshot_id)
     ctx["church_read"] = church_read
     if church == "1":
@@ -5282,7 +5381,10 @@ async def _lot_view(
     verdicts = [_COLOURS.index(r["verdict"]) if r["verdict"] in _COLOURS else len(_COLOURS) for r in results]
     price = _price_params("", "", pod, road)
     price["as_of"] = await _county_as_of(session, lot.snapshot_id)
-    card = _lot_row(lot, min(verdicts) if verdicts else 2, min(ranks) if ranks else 2, results, price)
+    card = _lot_row(
+        lot, min(verdicts) if verdicts else 2, min(ranks) if ranks else 2, results, price,
+        await session.get(FlatsLotVacant, lot.id),
+    )
     open_marks = await _tree_mark_rows(session, [lot.id], open_only=True)
     _apply_tree_mark(card, next(iter(open_marks.get(lot.id, [])), None))
     return lot, geojson, lat, lon, card

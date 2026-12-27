@@ -1,0 +1,133 @@
+county,tlid,reading,next_door,photo_year,note,set
+clackamas,11E25DC05000,bare,0,2024,,green60
+clackamas,21E02DB03700,bare,0,2025,,green60
+clackamas,21E11CA03201,bare,0,2024,,green60
+clackamas,21E26D 00402,bare,0,2024,,green60
+clackamas,22E09CB01100,parking,1,2024,,green60
+multnomah,1N1E03AD  -06700,bare,0,2024,,green60
+multnomah,1N1E03AD  -07000,bare,0,2024,,green60
+multnomah,1N1E14CC  -18100,parking,1,2024,,green60
+multnomah,1N1E15AD  -11500,built,0,2025,building stands (2025 photo),green60
+multnomah,1N1E22DD  -04100,in_use,0,2024,playground and play lawn in use,green60
+multnomah,1N1E23AA  -07900,parking,1,2024,,green60
+multnomah,1N1E26BC  -04200,parking,0,2024,,green60
+multnomah,1N1W12AB  -11100,parking,1,2025,,green60
+multnomah,1N2E18CA  -02100,bare,0,2024,,green60
+multnomah,1N2E25BA  -01300,bare,0,2024,,green60
+multnomah,1N2E27BD  -03500,parking,1,2024,,green60
+multnomah,1N2E29CD  -01600,bare,0,2024,,green60
+multnomah,1N2E32AC  -02900,parking,1,2025,,green60
+multnomah,1N2E33CA  -12900,parking,1,2024,,green60
+multnomah,1N2E34BC  -09600,parking,1,2024,,green60
+multnomah,1N2E35AB  -07700,bare,0,2025,house demolished 2025,green60
+multnomah,1N2E36DD  -02500,parking,1,2024,,green60
+multnomah,1S1E02AD  -21300,parking,1,2024,,green60
+multnomah,1S1E12DB  -06000,parking,1,2024,,green60
+multnomah,1S1E27CD  -00100,bare,0,2024,,green60
+multnomah,1S2E01AB  -01100,bare,0,2024,,green60
+multnomah,1S2E02DD  -00200,bare,0,2024,,green60
+multnomah,1S2E04AC  -07200,parking,1,2024,,green60
+multnomah,1S2E08AB  -05800,bare,0,2025,building demolished 2025,green60
+multnomah,1S2E11AC  -01900,bare,0,2024,,green60
+multnomah,1S2E11AD  -07700,bare,0,2024,,green60
+multnomah,1S2E12AB  -08700,bare,0,2024,,green60
+multnomah,1S2E12CC  -00804,bare,0,2024,,green60
+multnomah,1S2E14BB  -02600,bare,0,2024,,green60
+multnomah,1S2E14DD  -00600,bare,0,2024,,green60
+multnomah,1S2E15AA  -00200,bare,0,2024,,green60
+multnomah,1S2E15AA  -03841,bare,0,2024,,green60
+multnomah,1S2E15AA  -06000,bare,0,2024,,green60
+multnomah,1S2E15DA  -00600,parking,1,2024,,green60
+multnomah,1S2E16CB  -11500,bare,0,2024,,green60
+multnomah,1S2E17BA  -07900,parking,0,2024,,green60
+multnomah,1S2E17BA  -08400,parking,0,2024,,green60
+multnomah,1S2E20AB  -06600,being_built,0,2024,12 townhouse permits issued 2026-11,green60
+multnomah,1S2E20BA  -19200,bare,0,2024,,green60
+multnomah,1S2E21CD  -03700,parking,1,2025,,green60
+multnomah,1S2E21DA  -03900,bare,0,2024,,green60
+multnomah,1S3E05AB  -00400,bare,0,2024,,green60
+multnomah,1S3E07BA  -06500,bare,0,2024,,green60
+multnomah,1S3E07DC  -00200,bare,0,2024,,green60
+multnomah,1S3E07DC  -00300,bare,0,2024,,green60
+multnomah,1S3E12BC  -12900,bare,0,2024,,green60
+multnomah,1S3E13DB  -02601,bare,0,2024,,green60
+multnomah,1S3E20BD  -09200,bare,0,2024,,green60
+washington,1S116DC02501,yard,0,2024,"gravel yard, box trucks",green60
+washington,1S118AB03701,bare,0,2024,,green60
+washington,1S123CC02600,bare,0,2025,house gone in the 2025 photo,green60
+washington,1S203DA00300,bare,0,2024,,green60
+washington,1S206D001400,bare,0,2024,,green60
+washington,1S212CC00802,bare,0,2024,,green60
+washington,1S304AB02600,bare,0,2024,,green60
+clackamas,13E31BD15000,cannot_tell,0,2025,"new subdivision, bare in the photo",yellow40
+clackamas,13E31BD16300,cannot_tell,0,2025,"new subdivision, bare in the photo",yellow40
+clackamas,13E31BD18900,built,0,2025,house on the November 2026 roll,yellow40
+clackamas,21E19AC00613,bare,0,2025,,yellow40
+clackamas,22E01CB04300,bare,0,2025,,yellow40
+clackamas,22E21DD00900,in_use,0,2025,stormwater pond,yellow40
+clackamas,23E06A 00501,bare,0,2025,,yellow40
+clackamas,34E20AD00900,cannot_tell,0,2024,food stand and paving,yellow40
+clackamas,41E03CB15000,built,0,2024,house on the roll,yellow40
+clackamas,41E03CC02000,built,0,2024,house on the roll,yellow40
+clackamas,41E03CC02300,built,0,2024,house on the roll,yellow40
+clackamas,41E03CC04300,cannot_tell,0,2024,"new subdivision, bare in the photo",yellow40
+multnomah,1N2E19CA  -02100,being_built,0,2025,new-home permit issued 2026-04,yellow40
+multnomah,1N2E22AD  -04000,built,0,2025,part of a shop building,yellow40
+multnomah,1N2E23CA  -00200,parking,1,2025,,yellow40
+multnomah,1S2E03CD  -07000,bare,0,2025,,yellow40
+multnomah,1S2E10DB  -12300,parking,1,2025,,yellow40
+multnomah,1S2E11DB  -04700,bare,0,2025,,yellow40
+multnomah,1S2E14CC  -04500,bare,0,2025,,yellow40
+multnomah,1S3E07CB  -07100,yard,0,2025,,yellow40
+washington,1N128BA03600,bare,0,2025,,yellow40
+washington,1N206DC14600,bare,0,2025,,yellow40
+washington,1N301BA02200,built,0,2025,,yellow40
+washington,1N301BA05700,built,0,2025,,yellow40
+washington,1N301BA07200,built,0,2025,house on the roll; bare in the photo,yellow40
+washington,1N301BA08600,built,0,2025,house on the roll; bare in the photo,yellow40
+washington,1N301BA09900,built,0,2025,house size on the roll; bare in the photo,yellow40
+washington,1N301DB01300,bare,0,2025,,yellow40
+washington,1N301DB07000,bare,0,2025,,yellow40
+washington,1N301DC04300,bare,0,2025,,yellow40
+washington,1N301DC06700,bare,0,2025,,yellow40
+washington,1N330CB00600,built,0,2025,,yellow40
+washington,1S102CC03500,built,0,2025,shopping centre,yellow40
+washington,1S109AC15300,bare,0,2025,,yellow40
+washington,1S114BC03500,parking,1,2025,,yellow40
+washington,1S116AC00900,bare,0,2025,,yellow40
+washington,1S124CB04500,bare,0,2025,,yellow40
+washington,1S435DB00403,bare,0,2024,,yellow40
+washington,2N331BB00401,bare,0,2024,,yellow40
+washington,2N331BC03900,bare,0,2024,,yellow40
+clackamas,12E28AC07019,bare,0,2025,,check36
+clackamas,12E32CB00100,bare,0,2025,,check36
+clackamas,12E33AD00501,being_built,0,2025,digger clearing the ground,check36
+clackamas,21E12BA04400,bare,0,2025,,check36
+clackamas,21E19AC01217,bare,0,2025,,check36
+clackamas,21E19BD03500,bare,0,2025,,check36
+clackamas,23E06A 01200,bare,0,2025,,check36
+clackamas,31W13B 02604,bare,0,2025,,check36
+clackamas,31W24CB10200,bare,0,2025,,check36
+multnomah,1N2E21DA  -14400,bare,0,2025,,check36
+multnomah,1N2E22AC  -03500,parking,1,2025,,check36
+multnomah,1N2E32DA  -17300,parking,1,2025,,check36
+multnomah,1S1E16CD  -02400,parking,1,2025,,check36
+multnomah,1S1E18AC  -01300,bare,0,2025,,check36
+multnomah,1S1E19BC  -04100,bare,0,2025,,check36
+multnomah,1S1E19BD  -00800,bare,0,2025,,check36
+multnomah,1S2E02AB  -05902,bare,0,2025,,check36
+multnomah,1S2E11CB  -03000,bare,0,2025,vegetable plots and a hoop house,check36
+multnomah,1S2E12CC  -00802,bare,0,2025,,check36
+multnomah,1S2E14BC  -06000,bare,0,2025,,check36
+multnomah,1S2E15BB  -14900,yard,1,2025,nursery plant beds,check36
+multnomah,1S2E16BB  -15600,bare,0,2025,,check36
+multnomah,1S2E17DD  -06600,bare,0,2025,,check36
+multnomah,1S2E21CB  -00300,bare,0,2025,small sheds,check36
+multnomah,1S3E06DC  -07300,bare,0,2025,,check36
+multnomah,2N1E34CA  -01100,in_use,0,2025,the lot is a street,check36
+washington,1N301DA04900,bare,0,2025,,check36
+washington,1N333DC06001,yard,0,2025,gravel and a small stand,check36
+washington,1S109CC02500,bare,0,2025,,check36
+washington,1S111DC00101,bare,0,2025,garden and a shed,check36
+washington,1S306AA03901,bare,0,2025,,check36
+washington,2S135BA04900,bare,0,2025,,check36

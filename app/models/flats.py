@@ -525,6 +525,52 @@ class FlatsLotOccupancy(Base):
     source: Mapped[str | None] = mapped_column(String(160), nullable=True)
 
 
+class FlatsLotVacant(Base):
+    """A lot the building map calls ``vacant``, checked again (FOLLOWUPS 550,
+    :mod:`flats.ingest.vacant`): is it really, and do nearby land sales back
+    the county's value?
+
+    LABELS, never a colour (ruling 2026-12-27-vacant-means-no-economic-value).
+    One row per lot whose :class:`FlatsLotOccupancy` label is ``vacant``;
+    a vacant lot with no row reads as "vacant, not confirmed". Filled by
+    ``scripts/flats_vacant_lots.py load``.
+    """
+
+    __tablename__ = "lot_vacant"
+    __table_args__ = (
+        Index("ix_flats_lot_vacant_snapshot_status", "snapshot_id", "status"),
+        {"schema": SCHEMA},
+    )
+
+    lot_id: Mapped[int] = mapped_column(
+        BigInteger, ForeignKey(f"{SCHEMA}.lots.id", ondelete="CASCADE"), primary_key=True
+    )
+    snapshot_id: Mapped[int] = mapped_column(
+        BigInteger, ForeignKey(f"{SCHEMA}.snapshots.id", ondelete="CASCADE"), nullable=False
+    )
+    #: ``vacant`` / ``vacant_unconfirmed`` / ``not_vacant``.
+    status: Mapped[str] = mapped_column(String(20), nullable=False)
+    #: A key of ``flats.ingest.vacant.REASON_WORDS``.
+    reason: Mapped[str] = mapped_column(String(40), nullable=False)
+    #: A parking lot or yard: priced off nearby sales, not the county's value.
+    parking: Mapped[bool] = mapped_column(Boolean, nullable=False, default=False, server_default="false")
+    #: Used by the building next door.
+    next_door: Mapped[bool] = mapped_column(Boolean, nullable=False, default=False, server_default="false")
+    #: The nearby-sales figure for the whole lot; NULL when too few sales are near.
+    near_amount: Mapped[float | None] = mapped_column(Numeric(16, 2), nullable=True)
+    near_low: Mapped[float | None] = mapped_column(Numeric(16, 2), nullable=True)
+    near_high: Mapped[float | None] = mapped_column(Numeric(16, 2), nullable=True)
+    near_count: Mapped[int | None] = mapped_column(Integer, nullable=True)
+    #: Middle distance to the sales used.
+    near_miles: Mapped[float | None] = mapped_column(Numeric(6, 2), nullable=True)
+    #: The newest sale used, ``YYYY-MM``.
+    near_as_of: Mapped[str | None] = mapped_column(String(7), nullable=True)
+    #: The county's value and the figure agree; NULL when either is missing.
+    agrees: Mapped[bool | None] = mapped_column(Boolean, nullable=True)
+    source: Mapped[str | None] = mapped_column(String(160), nullable=True)
+    checked_on: Mapped[date | None] = mapped_column(Date, nullable=True)
+
+
 class FlatsLotChurch(Base):
     """Church land (FOLLOWUPS 293, :mod:`flats.ingest.church`): a place of
     worship stands on the lot, read off OpenStreetMap.

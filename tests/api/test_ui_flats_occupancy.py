@@ -18,7 +18,7 @@ from shapely.geometry import box
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.models.flats import FlatsLot, FlatsLotOccupancy, FlatsLotResult
+from app.models.flats import FlatsLot, FlatsLotOccupancy, FlatsLotResult, FlatsLotVacant
 from scripts.flats_lot_occupancy import FOOTPRINTS_FILE, META_FILE, build, load
 from tests.api.test_ui_flats_lots import _login, _seed
 
@@ -51,6 +51,10 @@ async def test_the_filter_keeps_only_lots_with_that_label(client: AsyncClient, s
     run = await _seed(session)
     await _label(session, run, A, "teardown")
     await _label(session, run, B, "vacant", building_count=0, building_value=0)
+    # "Vacant" keeps only lots newer records confirm (FOLLOWUPS 550).
+    lot = (await session.execute(select(FlatsLot).where(FlatsLot.tlid == B))).scalar_one()
+    session.add(FlatsLotVacant(lot_id=lot.id, snapshot_id=run.snapshot_id, status="vacant", reason="records_agree"))
+    await session.commit()
 
     teardown = await client.get("/flats/lots", params={"occupancy": "teardown"})
     vacant = await client.get("/flats/lots", params={"occupancy": "vacant"})

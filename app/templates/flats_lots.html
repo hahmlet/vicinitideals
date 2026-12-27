@@ -100,6 +100,10 @@
       <input type="checkbox" name="ppu" id="ppu-on" value="1" {% if price_on %}checked{% endif %}> Price per home at or under $
       <input type="text" name="ppu_max" id="ppu-max" value="{{ price_ceiling }}" inputmode="numeric" style="width:84px">
     </label>
+    <label style="display:flex;align-items:center;gap:4px;font-size:12px" class="muted"
+           title="Vacant lots where land sales nearby and the county's value come out close. The county's value is much more reliable on these.">
+      <input type="checkbox" name="nearby" id="nearby-filter" value="1" {% if nearby %}checked{% endif %}> Price backed by nearby sales
+    </label>
     <label style="display:flex;flex-direction:column;gap:2px;font-size:12px" class="muted"
            title="One pod (four homes) plus its parking and share of yard.">Sq ft per pod
       <input type="text" name="pod" id="ppu-pod" value="{{ price_pod }}" inputmode="numeric" style="width:70px">
@@ -113,12 +117,12 @@
     </label>
     <input type="hidden" name="colour" value="{{ colour }}">
     <button class="btn btn-sm btn-primary" type="submit">Show</button>
-    {% if jurisdiction or zone or q or colour or design or tight or form or occupancy or church or hold or price_on or cheapest_first %}
+    {% if jurisdiction or zone or q or colour or design or tight or form or occupancy or church or hold or nearby or price_on or cheapest_first %}
       <a class="btn btn-sm btn-secondary" href="/flats/lots?run={{ run.id }}">Clear</a>
     {% endif %}
   </form>
 
-  {% set base_query = "run=" ~ run.id ~ "&jurisdiction=" ~ (jurisdiction|urlencode) ~ "&zone=" ~ (zone|urlencode) ~ "&design=" ~ (design|urlencode) ~ "&q=" ~ (q|urlencode) ~ ("&ppu=1" if price_on else "") ~ "&ppu_max=" ~ price_ceiling ~ "&pod=" ~ price_pod ~ "&road=" ~ price_road ~ ("&sort=ppu" if cheapest_first else "") ~ ("&tight=1" if tight else "") ~ ("&form=" ~ form if form else "") ~ ("&occupancy=" ~ occupancy if occupancy else "") ~ ("&church=1" if church else "") ~ ("&hold=1" if hold else "") %}
+  {% set base_query = "run=" ~ run.id ~ "&jurisdiction=" ~ (jurisdiction|urlencode) ~ "&zone=" ~ (zone|urlencode) ~ "&design=" ~ (design|urlencode) ~ "&q=" ~ (q|urlencode) ~ ("&ppu=1" if price_on else "") ~ "&ppu_max=" ~ price_ceiling ~ "&pod=" ~ price_pod ~ "&road=" ~ price_road ~ ("&sort=ppu" if cheapest_first else "") ~ ("&tight=1" if tight else "") ~ ("&form=" ~ form if form else "") ~ ("&occupancy=" ~ occupancy if occupancy else "") ~ ("&church=1" if church else "") ~ ("&hold=1" if hold else "") ~ ("&nearby=1" if nearby else "") %}
 
   {% if (church or hold) and not church_read %}
   <div class="alert alert-muted" id="church-not-read">Church land has not been read for this copy of the county, so no lot is tagged and none is on hold.</div>
@@ -177,6 +181,7 @@
           <td><a href="{{ lot.href }}?run={{ run.id }}">{{ lot.address or "(no address)" }}</a>
             {% if lot.on_hold %}<span class="badge badge-orange lot-on-hold" title="{{ hold_words }}. {{ hold_why }}">ON HOLD</span>{% endif %}
             {% if lot.church %}<span class="badge badge-gray lot-church" title="A place of worship stands on the lot (OpenStreetMap). A tag, never a colour.">church land</span>{% endif %}
+            {% if lot.vacancy %}<span class="badge badge-gray lot-vacancy" title="{{ lot.vacancy.words }}. Why: {{ lot.vacancy.reason_words }}.">{{ lot.vacancy.short|lower }}{% if lot.vacancy.parking %}, parking lot{% endif %}</span>{% if lot.vacancy.next_door %} <span class="muted" style="font-size:11px">used by the building next door</span>{% endif %}{% endif %}
           </td>
           <td class="col-mono">{{ lot.tlid }}</td>
           <td>{{ lot.city }}</td>
@@ -189,6 +194,10 @@
             {{ lot.price.text }}{% if lot.price.estimate and lot.price.per_home is not none %} <span class="badge badge-orange" title="More than one pod: new roads or a land division may need a review.">ESTIMATE</span>{% endif %}
             {% if lot.price.homes %}<div class="muted" style="font-size:11px">{{ lot.price.homes }} homes</div>{% endif %}
             {% if lot.price.source %}<div class="muted ppu-source" style="font-size:11px">{{ lot.price.source }}</div>{% endif %}
+            {% if lot.price.nearby and lot.price.nearby_per_home %}<div class="muted near-cell" style="font-size:11px" title="{{ lot.price.nearby.count }} land sales near it, newest {{ lot.price.nearby.as_of }}">nearby sales ${{ "{:,.0f}".format(lot.price.nearby_per_home) }}{% if lot.price.nearby.agrees %}, agrees{% elif lot.price.check_asking %}, disagrees: check the asking price{% endif %}</div>{% endif %}
+            {% if lot.price.doubtful %}<span class="badge badge-orange price-doubtful" title="A parking lot counts as vacant only while its price holds, and nearby land sales do not back the county's value. Check the asking price.">price doubtful</span>{% endif %}
+            {# A live listing's asking price shows here once something fills it (FOLLOWUPS 556). #}
+            {% if lot.price.asking %}<div class="asking-price" style="font-size:11px">asking ${{ "{:,.0f}".format(lot.price.asking.amount) }}</div>{% endif %}
           </td>
           <td class="col-right sale-cell" style="font-size:12px">
             {% if lot.price.last_sale %}${{ "{:,.0f}".format(lot.price.last_sale.amount) }}{% if lot.price.last_sale.month %}<div class="muted" style="font-size:11px">{{ lot.price.last_sale.month }}</div>{% endif %}{% else %}<span class="muted">—</span>{% endif %}
