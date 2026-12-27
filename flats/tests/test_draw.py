@@ -308,3 +308,40 @@ def test_the_boxes_near_enough_are_the_ones_measured_one_by_one():
         assert at.tolist() == want.tolist()
         assert (got == far[want]).all()
     assert 0 < len(_within_ft(x0, y0, x0 + 76, y0 + 35, street, 10.0)[0]) < 5000
+
+
+def test_the_nearest_standing_window_is_found_without_asking_about_the_rest(monkeypatch):
+    """A listing's one front window is the nearest that stands: the windows past
+    it were each asked for their steps, court and yards too (32E05D 01204, over
+    75 minutes). The answer is what asking every one gives."""
+    import numpy as np
+
+    from flats.fit import draw as drawing
+
+    rng = np.random.default_rng(5)
+    for share in (0.0, 0.02, 0.6, 1.0):
+        far = np.round(rng.uniform(0, 60, 4000), 1)
+        stands = rng.random(4000) < share
+        got = drawing._nearest_standing(far, (lambda at: ~stands[at],), 0.5)
+        want = np.nonzero(stands & (far <= far[stands].min() + 0.5 + 1e-9))[0] if stands.any() else []
+        assert got.tolist() == list(want)
+
+    asked: list[int] = []
+    real = drawing._stairs_bad
+
+    def counted(bx0, *rest, **kw):
+        asked.append(len(bx0))
+        return real(bx0, *rest, **kw)
+
+    monkeypatch.setattr(drawing, "_stairs_bad", counted)
+    lot = shapely.box(0, 0, 300, 200)
+    fitter = Fitter(shapely.box(0, 0, 300, 200), angles=(0.0,))
+    fit = fitter.fit(36.0, 40.0, allow_flip=False, placement=False, lane_ft=12.0)
+    kw = dict(width_ft=36.0, depth_ft=40.0, lane_ft=12.0, court_depth_ft=30.0, court_beyond_ft=10.0,
+              street=((0.0, 0.0, 300.0, 0.0),), stair_lot=drawing.StairLot(lot, 4.0))
+    listing: list = []
+    draw(fitter, fit, listing=listing, max_front_ft=60.0, include_frontmost=True, **kw)
+    first = draw(fitter, fit, where=listing[0], **kw).building.bounds
+    # On the street, and off the side line by the steps at the building's flank.
+    assert first[1] == pytest.approx(0.0) and first[0] == pytest.approx(4.0)
+    assert sum(asked) < 20_000, asked  # every window near enough: 224,860

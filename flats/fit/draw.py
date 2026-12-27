@@ -35,7 +35,7 @@ from __future__ import annotations
 
 import math
 from dataclasses import dataclass, replace
-from typing import Callable, Iterable, Sequence
+from typing import Any, Callable, Iterable, Sequence
 
 import numpy as np
 import shapely
@@ -1497,6 +1497,37 @@ def _place(
     return None if held is None else held[-1]
 
 
+def _nearest_standing(
+    dist: np.ndarray, skip: Sequence[Callable[[np.ndarray], np.ndarray]], res: float
+) -> np.ndarray:
+    """Of the windows none of ``skip`` rules out, the nearest by ``dist`` and
+    those that tie with it (:func:`_near_tie`), as first listed; none where
+    every one is ruled out. The nearest are asked about first, a few at a
+    time, and no more of them once the tie is past."""
+    order = np.argsort(dist, kind="stable")
+    kept: list[np.ndarray] = []
+    edge = math.inf
+    start, step = 0, 64
+    while start < len(order):
+        at = order[start:start + step]
+        start, step = start + step, step * 4
+        ended = dist[at[-1]] > edge
+        at = at[dist[at] <= edge]
+        for bad in skip:
+            if not len(at):
+                break
+            at = at[~bad(at)]
+        if len(at):
+            if not kept:
+                edge = _tied_to(float(dist[at[0]]), res)
+                ended = ended or dist[order[min(start, len(order)) - 1]] > edge
+                at = at[dist[at] <= edge]
+            kept.append(at)
+        if ended:
+            break
+    return np.sort(np.concatenate(kept)) if kept else np.zeros(0, dtype=np.intp)
+
+
 class _Windows:
     """The windows of one grid that hold the plan one way round, and what
     :func:`_place` ranks them by, each worked out only for the windows it is
@@ -1590,29 +1621,54 @@ class _Windows:
         out: the least, and of the ones that tie with it (:func:`_near_tie`)
         the least :meth:`spread`, then the furthest court, then the first
         listed. None where every one is ruled out."""
-        order = np.argsort(dist, kind="stable")
-        kept: list[np.ndarray] = []
-        edge = math.inf
-        start, step = 0, 64
-        while start < len(order):
-            at = order[start:start + step]
-            start, step = start + step, step * 4
-            ended = dist[at[-1]] > edge
-            at = at[dist[at] <= edge]
-            for bad in skip:
-                at = at[~bad(at)]
-            if len(at):
-                if not kept:
-                    edge = _tied_to(float(dist[at[0]]), self.res)
-                    ended = ended or dist[order[min(start, len(order)) - 1]] > edge
-                    at = at[dist[at] <= edge]
-                kept.append(at)
-            if ended:
-                break
-        if not kept:
+        at = _nearest_standing(dist, skip, self.res)
+        if not len(at):
             return None
-        at = np.sort(np.concatenate(kept))
         return int(at[np.lexsort((-self.court_ft(at), self.spread(at)))[0]])
+
+
+def _ruled_out(
+    window: tuple[np.ndarray, ...],
+    building: tuple[np.ndarray, ...],
+    building_ft: np.ndarray,
+    pts: np.ndarray,
+    *,
+    low: bool,
+    left: bool,
+    across_b: float,
+    deep_b: float,
+    res: float,
+    l_cells: tuple[int, int] | None,
+    l_len_ft: float,
+    court: _Court | None,
+    yard: np.ndarray,
+    behind: np.ndarray,
+    setback: np.ndarray | None,
+    stretch: AlleyStretch | None,
+    segs: np.ndarray,
+    stair_lot: BaseGeometry | None,
+    stair_ft: float,
+) -> tuple[Callable[[np.ndarray], np.ndarray], ...]:
+    """What rules a listed window out, each asked of some windows' places:
+    the court as near the street as the building (``building_ft`` away), the
+    court in a yard or off the alley's stretch, a stair strip off the lot."""
+    wx0, wy0, wx1, wy1 = window
+    bx0, by0, bx1, by1 = building
+    sides: dict[str, Any] = dict(low=low, left=left, across_b=across_b, deep_b=deep_b, court=court)
+    return (
+        lambda at: ~(building_ft[at] < box_distance(
+            *_court_box(
+                wx0[at], wy0[at], wx1[at], wy1[at], low=low, left=left, deep_b=deep_b, res=res,
+                l_cells=l_cells, l_len_ft=l_len_ft,
+            ),
+            pts,
+        )),
+        lambda at: _yard_bad(
+            wx0[at], wy0[at], wy1[at], yard=yard, behind=behind, setback=setback, **sides
+        ),
+        lambda at: _stretch_bad(wx0[at], wy0[at], wy1[at], stretch=stretch, segs=segs, **sides),
+        lambda at: _stairs_bad(bx0[at], by0[at], bx1[at], by1[at], lot=stair_lot, depth_ft=stair_ft),
+    )
 
 
 #: At most this many windows are kept per grid when the alternatives are
@@ -1707,6 +1763,11 @@ def _options(
             lattice = lattice[np.linspace(0, len(lattice) - 1, OPTIONS_PER_GRID).astype(int)]
         pts = _local(street, grid)
         res = grid.res
+        plan: dict[str, Any] = dict(
+            across_b=across_b, deep_b=deep_b, res=res, l_cells=l_cells, l_len_ft=l_len_ft,
+            court=spec, yard=yard_local, behind=behind_local, setback=setback_local,
+            stretch=stretch, segs=segs, stair_lot=stair_lot, stair_ft=stair_ft,
+        )
         wx0 = grid.minx + lattice[:, 1] * res
         wy0 = grid.miny + lattice[:, 0] * res
         wx1 = wx0 + w_cells * res
@@ -1717,41 +1778,33 @@ def _options(
                 way = ways[(low, left)][lattice[:, 0], lattice[:, 1]]
                 if not way.any():
                     continue
-                court = box_distance(
-                    *_court_box(
-                        wx0, wy0, wx1, wy1, low=low, left=left, deep_b=deep_b, res=res,
-                        l_cells=l_cells, l_len_ft=l_len_ft,
-                    ),
-                    pts,
-                )
                 bx0, bx1 = (wx0, wx0 + across_b) if left else (wx1 - across_b, wx1)
                 building = box_distance(bx0, by0, bx1, by1, pts)
-                ok = way & (building < court) & ~_yard_bad(
-                    wx0, wy0, wy1, low=low, left=left, across_b=across_b, deep_b=deep_b,
-                    court=spec, yard=yard_local, behind=behind_local, setback=setback_local,
-                ) & ~_stretch_bad(
-                    wx0, wy0, wy1, low=low, left=left, across_b=across_b, deep_b=deep_b,
-                    court=spec, stretch=stretch, segs=segs,
-                ) & ~_stairs_bad(bx0, by0, bx1, by1, lot=stair_lot, depth_ft=stair_ft)
                 if max_front_ft is not None:
-                    ok &= building <= max_front_ft
-                for i in np.nonzero(ok)[0]:
-                    hit = lattice[i]
+                    way = way & (building <= max_front_ft)
+                at = np.nonzero(way)[0]
+                for bad in _ruled_out(
+                    (wx0, wy0, wx1, wy1), (bx0, by0, bx1, by1), building, pts, low=low, left=left, **plan
+                ):
+                    if len(at):
+                        at = at[~bad(at)]
+                for hit in lattice[at]:
                     out.append(_Placed(grid, int(hit[0]), int(hit[1]), d_cells, low, left))
         if include_frontmost and max_front_ft is not None:
-            pts = _local(street, grid)
             gpts = [_local(g, grid) for g in groups]
-            res = grid.res
+            # The windows each mask holds: both ends and both flanks share one
+            # unless the plan is an L or the building has ground closed to it.
+            boxed: dict[int, tuple[np.ndarray, ...]] = {}
             for low in (True, False):
                 for left in (True, False):
-                    way = ways[(low, left and not lane_outside)][all_hits[:, 0], all_hits[:, 1]]
-                    if not way.any():
+                    side = left and not lane_outside
+                    way = ways[(low, side)]
+                    if id(way) not in boxed:
+                        held = all_hits[way[all_hits[:, 0], all_hits[:, 1]]]
+                        boxed[id(way)] = (held, *_boxes(grid, held, d_cells, w_cells))
+                    hits, wx0, wy0, wx1, wy1 = boxed[id(way)]
+                    if not len(hits):
                         continue
-                    hits = all_hits[way]
-                    wx0 = grid.minx + hits[:, 1] * res
-                    wy0 = grid.miny + hits[:, 0] * res
-                    wx1 = wx0 + w_cells * res
-                    wy1 = wy0 + d_cells * res
                     by0, by1 = (wy0, wy0 + deep_b) if low else (wy1 - deep_b, wy1)
                     bx0, bx1 = (wx0, wx0 + across_b) if left else (wx1 - across_b, wx1)
                     # The few near enough the street first: the rest is costly.
@@ -1761,39 +1814,18 @@ def _options(
                     hits = hits[near]
                     wx0, wy0, wx1, wy1 = (a[near] for a in (wx0, wy0, wx1, wy1))
                     bx0, by0, bx1, by1 = (a[near] for a in (bx0, by0, bx1, by1))
-                    court = box_distance(
-                        *_court_box(
-                            wx0, wy0, wx1, wy1, low=low, left=left and not lane_outside,
-                            deep_b=deep_b, res=res, l_cells=l_cells, l_len_ft=l_len_ft,
-                        ),
-                        pts,
+                    # Only the nearest that stands is taken, so no window past
+                    # it is asked whether it stands.
+                    skip = _ruled_out(
+                        (wx0, wy0, wx1, wy1), (bx0, by0, bx1, by1), building, pts, low=low, left=side, **plan
                     )
-                    valid = (
-                        (building < court)
-                        & ~_yard_bad(
-                            wx0, wy0, wy1, low=low, left=left and not lane_outside,
-                            across_b=across_b, deep_b=deep_b, court=spec, yard=yard_local,
-                            behind=behind_local, setback=setback_local,
-                        )
-                        & ~_stretch_bad(
-                            wx0, wy0, wy1, low=low, left=left and not lane_outside,
-                            across_b=across_b, deep_b=deep_b, court=spec, stretch=stretch,
-                            segs=segs,
-                        )
-                        & ~_stairs_bad(bx0, by0, bx1, by1, lot=stair_lot, depth_ft=stair_ft)
-                    )
-                    candidates = np.nonzero(valid)[0]
-                    if not len(candidates):
+                    tied = _nearest_standing(building, skip, res)
+                    if not len(tied):
                         continue
-                    spread = _spread(
-                        bx0[candidates], by0[candidates], bx1[candidates], by1[candidates], gpts
-                    )
-                    j = int(
-                        np.lexsort((spread, _near_tie(building[candidates], grid.res)))[0]
-                    )
-                    i = candidates[j]
-                    hit = hits[i]
-                    placed = _Placed(grid, int(hit[0]), int(hit[1]), d_cells, low, left)
+                    spread = _spread(bx0[tied], by0[tied], bx1[tied], by1[tied], gpts)
+                    j = int(np.argmin(spread))
+                    i = int(tied[j])
+                    placed = _Placed(grid, int(hits[i][0]), int(hits[i][1]), d_cells, low, left)
                     fronts.append((float(building[i]), float(spread[j]), placed))
         if across_sweep:
             swept.extend(
@@ -1860,23 +1892,11 @@ def _swept(
             wx0, wy0, wx1, wy1, bx0, by0, bx1, by1 = (
                 a[near] for a in (wx0, wy0, wx1, wy1, bx0, by0, bx1, by1)
             )
-            tests = (
-                lambda at: ~(building[at] < box_distance(
-                    *_court_box(
-                        wx0[at], wy0[at], wx1[at], wy1[at], low=low, left=left, deep_b=deep_b, res=res,
-                        l_cells=l_cells, l_len_ft=l_len_ft,
-                    ),
-                    pts,
-                )),
-                lambda at: _yard_bad(
-                    wx0[at], wy0[at], wy1[at], low=low, left=left, across_b=across_b, deep_b=deep_b,
-                    court=court, yard=yard, behind=behind, setback=setback,
-                ),
-                lambda at: _stretch_bad(
-                    wx0[at], wy0[at], wy1[at], low=low, left=left, across_b=across_b, deep_b=deep_b,
-                    court=court, stretch=stretch, segs=segs,
-                ),
-                lambda at: _stairs_bad(bx0[at], by0[at], bx1[at], by1[at], lot=stair_lot, depth_ft=stair_ft),
+            tests = _ruled_out(
+                (wx0, wy0, wx1, wy1), (bx0, by0, bx1, by1), building, pts, low=low, left=left,
+                across_b=across_b, deep_b=deep_b, res=res, l_cells=l_cells, l_len_ft=l_len_ft,
+                court=court, yard=yard, behind=behind, setback=setback, stretch=stretch, segs=segs,
+                stair_lot=stair_lot, stair_ft=stair_ft,
             )
             for hit in here[first_in_each(here[:, 1], tests)]:
                 out.append(_Placed(grid, int(hit[0]), int(hit[1]), d_cells, low, left))
