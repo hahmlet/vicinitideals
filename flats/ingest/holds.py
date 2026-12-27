@@ -23,12 +23,13 @@ def hold(row: Mapping[str, Any], flag_code: str, reason: str, source: str) -> di
     from flats.score import cites
     from flats.score import flags as flag_plan
 
-    flag = flag_plan.make(flag_code, reason, {"lot": str(row["TLID"]).rstrip()}, source=source)
+    parts = {"lot": str(row["TLID"]).rstrip(), "design": row.get("design")}
+    flag = flag_plan.make(flag_code, reason, parts, source=source)
     flag_plan.validate([flag])
     flags = json.loads(row.get("flags") or "[]") + json.loads(flag_plan.dumps(cites.cited([flag])))
 
     def and_reason(said: Any) -> str:
-        return ",".join([*(r for r in str(said or "").split(",") if r), reason])
+        return ",".join(dict.fromkeys([*(r for r in str(said or "").split(",") if r), reason]))
 
     def not_green(said: Any) -> Any:
         return "unknown" if said == "green" else said
