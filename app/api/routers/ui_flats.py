@@ -2952,6 +2952,7 @@ _VERDICT_WORDS = {
 
 #: Reason codes, said to somebody who will not open ``flats/score/screen.py``.
 _REASON_WORDS = {
+    "WINDOWS_SHORT": "a wall facing a street has less window than the code asks for",
     "RULE_UNVERIFIED": "a rule this rests on has not been signed",
     "RELIEF_UNCONFIRMED": "the exception it would ask for has not been read",
     "SUSPECT_CONDO_UNKNOWN_AREA": "condominium interest; parcel area is not known",

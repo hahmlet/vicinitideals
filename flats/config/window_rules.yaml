@@ -1,0 +1,206 @@
+# How much window each place asks for on each wall (FOLLOWUPS 187).
+#
+# Read by flats/ingest/window_check.py at the assign step, against the drawn plan
+# and the building's glass (building_glass.yaml). It runs on the GREENs only.
+#
+# THE SWITCH. `colour: note` puts a flag on a lot that misses and leaves its
+# colour. `colour: hold` holds it YELLOW. Whether a miss moves a lot is Steph's
+# decision; until she makes it this stays `note`.
+colour: note
+
+# A wall faces a street where the way it looks out is within this many degrees of
+# the way a street lot line of the lot looks out. Portland prints 45 (33.910
+# "Street-facing facade"); Milwaukie, Hillsboro and Gresham print 45 for doors.
+# Places that print none are read the same way.
+facing_deg: 45
+# Street line that must face the wall, in all (ft): a shorter piece is a corner
+# cut or a survey jog, not a street the wall faces. Ours, no code prints it.
+facing_min_ft: 5
+# Lines in a street's bearing that no wall is measured to (the street_kind of the
+# lot table). A private drive, and a drive nobody has settled, count as a street:
+# the cautious answer.
+not_a_street: [freeway, connector, limited, rail]
+
+# ONE ROW PER RULE. `layer` and `zones` ("*" is every zone; the first row naming
+# the zone wins). `form`: the row reaches only lots kept as that form.
+#   owes: each a wall group, a share and what counts
+#     walls    street       every wall facing a street
+#              front_street the walls facing the FRONT street (narrowest frontage)
+#              side_street  the walls facing any other street
+#              door_street  the front wall, where it faces a street
+#              other_street the other walls facing a street
+#              not_street   every wall facing no street
+#     of       wall (the default) | ground (its ground floor)
+#     window   frame | glass   | unsaid: read as glass, the smaller, and said so
+#     door     slab: a front door's whole moving part (its glass does not matter)
+#              slab_if_glazed: the same, only a door with glass in it
+#              glass: the glass of any door
+#     together the walls are added up and owe one share between them
+# `exempt: [flag_lot]`: the code lets a flag lot off. A steep lot is let off in
+# Portland too (20 percent up or down from the street); nothing measures that
+# slope from the street, so no lot is let off for it here.
+# `not_where`: lot facts that put the lot under another text, so it is not judged.
+# A row with no `owes` says why the place asks for no share (`none`), or that
+# its text is not judged here (`unread`).
+rules:
+  - id: portland-houses
+    layer: or/multnomah/portland
+    zones: [R2.5, R5, R7, R10]
+    owes: [{walls: street, share: 0.15, window: unsaid, door: slab}]
+    exempt: [flag_lot]
+    cite: flats/provenance/docs/or/multnomah/portland/33.110/33.110.235.txt#L14
+    quote: "At least 15 percent of the area of each facade that faces a street lot line must be windows or main entrance doors."
+  - id: portland-r20
+    layer: or/multnomah/portland
+    zones: [R20]
+    none: "the rule reaches the R10 through R2.5 zones only"
+    cite: flats/provenance/docs/or/multnomah/portland/33.110/33.110.235.txt#L9
+    quote: "apply to all residential structure types in the R10 through R2.5 zones"
+  - id: portland-multi-dwelling
+    layer: or/multnomah/portland
+    zones: [RM1, RM2, RM3, RM4, RX]
+    owes: [{walls: street, share: 0.15, window: unsaid, door: slab}]
+    exempt: [flag_lot]
+    cite: flats/provenance/docs/or/multnomah/portland/33.120.txt#L1425-L1426
+    quote: "At least 15 percent of the area of each facade that faces a street lot line must be windows or main entrance doors."
+  - id: portland-commercial
+    layer: or/multnomah/portland
+    zones: [CM1, CM2, CM3, CE, CR, CX]
+    not_where: [pdx_gateway_min_far, pdx_hollywood_min_far, pdx_nw_min_far_cm2, pdx_nw_min_far_cm3]
+    none: "a fourplex owes neither window share of 33.130.230 (rulings.yaml 2026-11-12-portland-commercial-windows-fourplex-exempt). The Gateway, Hollywood and Northwest plan districts print a share of their own for upper floors facing homes: a lot there is not judged"
+    ruling: 2026-11-12-portland-commercial-windows-fourplex-exempt
+  - id: multnomah-pockets
+    layer: or/multnomah/_unincorporated
+    zones: [R2.5, R5, R7, R10]
+    owes: [{walls: street, share: 0.15, window: unsaid, door: slab}]
+    exempt: [flag_lot]
+    cite: flats/provenance/docs/or/multnomah/_unincorporated/33.110.txt#L839-L840
+    quote: "At least 15 percent of the area of each facade that faces a street lot line must be windows or main entrance doors."
+
+  - id: washington-county
+    layer: or/washington/_unincorporated
+    zones: [R-5, R-6, R-9, R-15, R-24, R-25+]
+    owes:
+      - {walls: front_street, share: 0.15, window: unsaid, door: slab}
+      - {walls: side_street, share: 0.05, window: unsaid, door: slab}
+    cite: flats/provenance/docs/or/washington/_unincorporated/cdc.430-84.middle-housing.txt#L191-L194
+    quote: "15% of the total area of the street-facing façade. (b) Street side yard façade: At least 5% of the total area of the street-facing façade."
+    note: "the front street of a corner lot is its narrowest frontage (cdc.106.definitions.txt, 106-113.1)"
+  - id: hillsboro
+    layer: or/washington/hillsboro
+    zones: ["*"]
+    not_where: [south_hillsboro_plan_district, hillsboro_downtown_plan_district]
+    owes:
+      - {walls: street, share: 0.15, window: frame, door: slab_if_glazed}
+      - {walls: street, share: 0.20, of: ground, window: frame, door: slab_if_glazed}
+    cite: flats/provenance/docs/or/washington/hillsboro/cdc.12.50.700-920.design.txt#L55-L57
+    quote: "At least 15% of the area of each façade facing a street or commonly-accessible open space, and 20% of the ground floor facing those 2 features, shall be glazing or entry doors with glazing insets"
+    note: "South Hillsboro prints its own shares (cdc.12.65.south-hillsboro.txt): a lot there is judged by the city's"
+  - id: beaverton
+    layer: or/washington/beaverton
+    zones: [RMA, RMB, RMC]
+    owes: [{walls: street, share: 0.15, window: unsaid, door: slab}]
+    cite: flats/provenance/docs/or/washington/beaverton/bdc.60.05.design-review-standards.txt#L2556-L2558
+    quote: "A minimum of 15 percent of the area of all public or private street-facing façades shall include windows or entrance doors."
+  - id: forest-grove-town-center
+    layer: or/washington/forest-grove
+    zones: [CC]
+    unread: "the town centre's own window and door shares are measured between 2 and 10 ft above the sidewalk (fgdc.art8.txt#L2435-L2438): this check does not measure that band"
+  - id: forest-grove
+    layer: or/washington/forest-grove
+    zones: ["*"]
+    owes: [{walls: street, share: 0.15, window: glass, door: slab_if_glazed}]
+    cite: flats/provenance/docs/or/washington/forest-grove/fgdc.art8.txt#L2507
+    quote: "A minimum 15% of the area of all street facing facades must include windows or entrance doors with windows."
+  - id: sherwood
+    layer: or/washington/sherwood
+    zones: ["*"]
+    owes:
+      - {walls: door_street, share: 0.15, window: glass, door: slab}
+      - {walls: other_street, share: 0.10, window: glass, door: slab}
+    cite: flats/provenance/docs/or/washington/sherwood/sdc.16.14.residential-design.txt#L143-L148
+    quote: "A minimum of 15 percent of the area of the primary build- ing elevation adjacent to a public right-of-way, or common courtyard elevations must include windows or entrance doors. For side building elevations, adjacent to a public right-of-way or public accessway, a minimum of 10 percent of area is required."
+    note: "window trim and shutters may count too (L149); ours are not drawn, so none is counted"
+  - id: cornelius
+    layer: or/washington/cornelius
+    zones: ["*"]
+    none: "design features are picked from a list, and windows are one choice of it"
+    cite: flats/provenance/docs/or/washington/cornelius/cmc.18.100.site-design.txt#L411
+    quote: "Front door surface made of at least 25 percent glass or window."
+  - id: durham
+    layer: or/washington/durham
+    zones: ["*"]
+    none: "the code asks this building for no share of window (every stored chapter searched)"
+    cite: flats/provenance/docs/or/washington/durham/ddc.7.supplemental.txt#L806
+    quote: "Cottages within 20 feet of a street property line must meet any window coverage"
+
+  - id: clackamas-county
+    layer: or/clackamas/_unincorporated
+    zones: ["*"]
+    owes: [{walls: street, share: 0.15, window: unsaid, door: slab}]
+    cite: flats/provenance/docs/or/clackamas/_unincorporated/zdo.845.txt#L23
+    quote: "A minimum of 15 percent of the area of all street-facing facades shall include windows or entrance doors."
+  - id: milwaukie
+    layer: or/clackamas/milwaukie
+    zones: ["*"]
+    owes: [{walls: street, share: 0.15, window: frame, door: slab}]
+    cite: flats/provenance/docs/or/clackamas/milwaukie/19.505/19.505.1.txt#L196
+    quote: "At least 15% of the area of each street-facing façade must be windows or entrance doors."
+  - id: wilsonville
+    layer: or/clackamas/wilsonville
+    zones: ["*"]
+    owes: [{walls: street, share: 0.15, window: glass, door: slab}]
+    cite: flats/provenance/docs/or/clackamas/wilsonville/4.planning.txt#L3556-L3557
+    quote: "A minimum of 15 percent of the area of all street-facing façades must include windows or entrance doors."
+  - id: oregon-city
+    layer: or/clackamas/oregon-city
+    zones: ["*"]
+    none: "design features are picked from a list, and windows are one choice of it. South End asks a window every 15 ft on every wall (17.22.080), and no South End lot is GREEN"
+    cite: flats/provenance/docs/or/clackamas/oregon-city/17.zoning.txt#L4834-L4836
+    quote: "five of the residential design elements in OCMC 17.14.040.A on the front facade of the structure."
+  - id: molalla
+    layer: or/clackamas/molalla
+    zones: ["*"]
+    none: "four features are picked from a list, and windows (30 percent) are one choice of it"
+    cite: flats/provenance/docs/or/clackamas/molalla/mdc.17-3.2.txt#L120
+    quote: "Dwelling designs shall incorporate not fewer than four architectural features per dwelling unit"
+  - id: canby
+    layer: or/clackamas/canby
+    zones: ["*"]
+    none: "windows earn points and are not required"
+    cite: flats/provenance/docs/or/clackamas/canby/cmc.16.21.070.txt#L150
+    quote: "A minimum of 15% of street façade areas contains windows or doors."
+  - id: gladstone
+    layer: or/clackamas/gladstone
+    zones: ["*"]
+    none: "design features are picked from a list, and windows are one choice of it"
+    cite: flats/provenance/docs/or/clackamas/gladstone/17.44.siting-design.txt#L249
+    quote: "shall include a minimum of two of the following"
+  - id: west-linn
+    layer: or/clackamas/west-linn
+    zones: ["*"]
+    none: "the code asks this building for no share of window (every stored chapter searched)"
+    cite: flats/provenance/docs/or/clackamas/west-linn/11.r-10.txt#L207
+    quote: "The provisions of Chapter 55 CDC, Design Review, apply to all uses except"
+  - id: estacada
+    layer: or/clackamas/estacada
+    zones: [C-1, R-2, R-3, CMU]
+    none: "the code asks this building for no share of window; the Downtown zone's shares stop there"
+    cite: flats/provenance/docs/or/clackamas/estacada/emc.16.zones.txt#L1189
+    quote: "Fifty (50) percent of the face of a building's ground floor, and forty (40) percent of the face of all upper floors along a street shall be transparent elements."
+
+  - id: gresham
+    layer: or/multnomah/gresham
+    zones: ["*"]
+    owes:
+      - {walls: street, share: 0.17, together: true, window: glass, door: slab}
+      - {walls: not_street, share: 0.05, window: glass, door: glass}
+    cite: flats/provenance/docs/or/multnomah/gresham/7/7.0420.txt#L154
+    quote: "Windows and/or doors (not including garage doors) utilizing clear glass and entry doors of any material shall occupy a minimum of 17 percent of the total street- facing facade area(s)."
+    note: "each wall owes its own 5 percent (rulings.yaml 2026-11-12-gresham-glass-each-facade); glass must pass 60 percent of light, and ours is not known to"
+  - id: troutdale
+    layer: or/multnomah/troutdale
+    zones: ["*"]
+    owes: [{walls: street, share: 0.15, window: glass, door: slab}]
+    cite: flats/provenance/docs/or/multnomah/troutdale/8/8.130.txt#L73
+    quote: "A minimum of fifteen percent (15%) of the area of all street-facing facades on each individual unit must include windows or entrance doors."

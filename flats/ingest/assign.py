@@ -875,6 +875,20 @@ def assign(
     both, hose_held, hose_green = hose_unread.held(both)
     say(f"fire hose: {len(hose_held):,} YELLOW lots say it was not measured; {len(hose_green):,} of them were GREEN")
 
+    # After every hold: it asks only what is still GREEN (FOLLOWUPS 187).
+    from flats.ingest import window_check
+
+    windows: dict[str, Any] | None = None
+    if quadfit_dir is not None and (quadfit_dir / window_check.LOTS).is_file():
+        green = {str(t).rstrip() for t in both.loc[both["colour"] == "green", "TLID"]}
+        window_rules = window_check.load_rules()
+        both, windows = window_check.run(
+            both, window_check.street_table(quadfit_dir, green), window_rules, window_check.load_glass()
+        )
+        say(f"windows: {len(windows['lots']):,} GREEN lots miss their place's window rule or were not judged ({window_rules.colour})")
+    else:
+        say("windows: NOT CHECKED -- no quadfit lot table to read the street lines from")
+
     church_lots = None
     if church is not None:
         from flats.ingest.church import keys as church_keys
@@ -922,6 +936,7 @@ def assign(
             "recorded_area_held_lots": ground_held,
             "hose_unread_lots": len(hose_held),
             "hose_unread_were_green": hose_green,
+            "windows": windows,
             "church_lots": church_lots,
             "ruled_red_were_scanned": ruled_measured,
             "lot_map_date": lot_map_meta.get("map_date"),
