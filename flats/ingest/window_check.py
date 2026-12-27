@@ -527,7 +527,7 @@ MORE = {
     FRONT: "a bigger upstairs front window in each home",
     HOME1_END: "one more window in home 1's end wall",
     FAR_ENDS[0]: "two upstairs windows in the far end wall",
-    FAR_ENDS[1]: "two upstairs and two downstairs windows in the far end wall",
+    FAR_ENDS[1]: "two upstairs and three downstairs windows in the far end wall",
 }
 
 
