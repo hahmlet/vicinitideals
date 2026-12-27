@@ -141,7 +141,7 @@ def test_a_place_not_read_is_never_a_pass():
 # --- the sums ---------------------------------------------------------------------------
 
 
-def test_by_the_framing_the_table_asks_what_the_lot_check_asks():
+def test_by_the_finished_faces_the_table_asks_what_the_lot_check_asks():
     size, rules, seen = _size(NOW), {r.id: r for r in w.load_rules().rules}, 0
     for mine, name in ((n.STANDARD, "front_70"), (n.SIDE_DOOR, "side_door+front_70+stair_end_4")):
         glass = DESIGNS["pod80x25@3"][name]
@@ -153,7 +153,7 @@ def test_by_the_framing_the_table_asks_what_the_lot_check_asks():
                     theirs = [m for _, m in w.owed(rules[p.id], glass, at) if m.walls == (wall,)]
                     ours = [a for a in p.asks if a.reaches(wall, facing)]
                     assert [n.counts(size.built[mine][wall], a, SIZES) for a in ours] == pytest.approx([m.has for m in theirs])
-                    assert [n.owes(size, wall, a, 18.0, p.base, n.FRAMING) for a in ours] == pytest.approx([m.owes for m in theirs], abs=0.1)
+                    assert [n.owes(size, wall, a, 18.0, p.base, n.FINISHED) for a in ours] == pytest.approx([m.owes for m in theirs], abs=0.1)
                     seen += len(ours)
     assert seen > 200
 
