@@ -2,7 +2,7 @@
 
 **Tags:** [Claude] [Steph: raised it 12-26; no go yet] [scan: YES -- toward green, large]
 
-**Status:** NEW 12-26: sized and first law read, nothing built; decide with 548 after the January clean-up.
+**Status:** Steph asked 12-27 what it unlocks that the end-on building does not. Shape test only, upper limits: with parking about 12,300 REDs fit this and no single building with parking (1,700 at or under $100k a home); without parking about 48,400 fit this and not the end-on (4,100), and 27,300 the other way round. Script: scratch cmp.py over dd.pkl and fit.pkl. Nothing built; after the January clean-up.
 
 Steph 12-26: some southern cities allow double deep buildings: 2 homes facing the street, 2 behind with no street exposure, a courtyard or parking pad between, driveway up the side.
 
@@ -16,3 +16,5 @@ Law, first read:
 - Portland's stored text still defines a fourplex as one structure with shared walls (33.910) and asks 6 ft between homes in a cottage cluster (33.110.265.G). Whether the city has changed it must be checked. 249's build did not cover the detached plex.
 
 To check before any build: which cities' own text differs after 2027-01-01; fire hose to the far wall of the back pair (about 75 to 85 ft in, no deeper than today's end-on building); wall rating between buildings; open space; setting the back pair by crane; two foundations; how a 50 ft lot with no parking sells (549).
+
+**Mixed layouts, Steph 12-27 (1 front 3 back, 3 and 1, front homes sideways):** shape test on the same sample (mix.py, mixsum.py in ../vicinitideals-worktrees/unit-counts-548/), REDs, all lots / at or under $100k a home. No parking: one building fits 161,800 / 15,600; two pairs add 39,900 / 3,800; all four mixed layouts together add 5,400 / 500 more, nearly all from one sideways in front and three behind. With parking: two pairs or one building 25,800 / 3,200; one in front with the parking beside it and three behind adds 23,300 / 2,000; three in front and two sideways in front add almost nothing on top. Upper limits; parking beside the front home is barred in some places. Coordinator pick: build the two-building placement once, with two pairs, 1+3 with parking beside, and 1 sideways + 3; skip the rest.

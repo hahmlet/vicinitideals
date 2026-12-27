@@ -218,17 +218,19 @@ async def test_new_deal_with_the_template_builds_a_forward_bond_deal(
     # at the sale.
     assert junior["reserve_fund"] == {"months": 24, "pays_interest": True}
     assert junior["reserve_returned_at_payoff"] is True
-    assert abs(uses[f"{JUNIOR} \u2014 Reserve Fund"] - amt(JUNIOR) * D("0.075") * 2) < 3
+    # Steph 12-27: 10% a year with unpaid interest compounding (7.5% simple before).
+    assert junior["interest_rate_pct"] == 10 and junior["leftover_cash"]["compounds"] is True
+    assert abs(uses[f"{JUNIOR} \u2014 Reserve Fund"] - amt(JUNIOR) * D("0.10") * 2) < 3
     assert not [label for label in paid if label.endswith("Reserve Fund released")]
     to_junior: dict[int, Decimal] = {}
     for w in (await session.execute(select(WaterfallResult).where(
             WaterfallResult.scenario_id == b["model_id"],
             WaterfallResult.capital_module_id == mods[JUNIOR].id))).scalars():
         to_junior[w.period] = to_junior.get(w.period, D("0")) + D(str(w.cash_distributed))
-    # (Two years of interest left unpaid would be 15% of the bonds; all the
+    # (Two years of interest left unpaid would be 20% of the bonds; all the
     # cash they see in that time is a little lease-up cash toward principal.)
     early = sum(v for p, v in to_junior.items() if p < 24)
-    assert to_junior and early < amt(JUNIOR) * D("0.075") / 12, early
+    assert to_junior and early < amt(JUNIOR) * D("0.10") / 12, early
     assert sum(v for p, v in to_junior.items() if 24 <= p < first["exit"]) > early
 
     # Calculate kept its snapshot (the lease-up reserve line is stored with a

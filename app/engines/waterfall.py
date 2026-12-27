@@ -187,7 +187,16 @@ async def compute_waterfall(
         delete(WaterfallResult).where(WaterfallResult.scenario_id == deal_uuid)
     )
 
-    total_project_cost = _resolve_total_project_cost(deal_model.operational_outputs, cash_flows)
+    # Every property (Project) stores its own outputs row; the scenario's
+    # one-row `operational_outputs` link would hand back only one of them.
+    _outputs_rows = list(
+        (
+            await session.execute(
+                select(OperationalOutputs).where(OperationalOutputs.scenario_id == deal_uuid)
+            )
+        ).scalars()
+    )
+    total_project_cost = _resolve_total_project_cost(_outputs_rows, cash_flows)
     module_states = _build_module_states(capital_modules, total_project_cost)
     _payoff_fractions = await _load_payoff_fractions(session, deal_uuid)
     for _st in module_states:
@@ -253,14 +262,9 @@ async def compute_waterfall(
     # topups are applied first at their target period (priority rule
     # mirrors `compute_deferred_balance_schedule`).
     _deferred_at_close = _read_deferred_dev_fee_at_close(deal_model)
-    # Every property's outputs row can carry found money: add them up (the
-    # scenario's single `operational_outputs` handle sees only one row).
+    # Every property's outputs row can carry found money: add them up.
     _found_money_by_period: dict[int, Decimal] = {}
-    for _oo_row in (
-        await session.execute(
-            select(OperationalOutputs).where(OperationalOutputs.scenario_id == deal_uuid)
-        )
-    ).scalars():
+    for _oo_row in _outputs_rows:
         for _fm_period, _fm_value in _read_found_money_periods(_oo_row).items():
             _found_money_by_period[_fm_period] = (
                 _found_money_by_period.get(_fm_period, ZERO) + _fm_value
@@ -1141,7 +1145,6 @@ async def _load_deal_context(session: AsyncSession, deal_model_id: UUID) -> Scen
             selectinload(Scenario.capital_modules),
             selectinload(Scenario.waterfall_tiers),
             selectinload(Scenario.cash_flows),
-            selectinload(Scenario.operational_outputs),
             selectinload(Scenario.projects).selectinload(Project.operational_inputs),
             # Phase B: deferred Dev Fee balance is read from the auto Dev Fee
             # UseLine's dev_fee_binding_context["deferred"] field.
@@ -1182,8 +1185,7 @@ def _read_found_money_periods(
     to a period number and persists the aggregate as
     `float_earnings_series["found_money_periods"] = {str(period): amount}`.
 
-    Single OO row only — Scenario.operational_outputs is `uselist=False`,
-    matching the multi-project limitation called out in `_apply_levered_metrics`.
+    One property's row; `compute_waterfall` adds up every property's.
     """
     series = (outputs.float_earnings_series or {}) if outputs else {}
     raw = series.get("found_money_periods") or {}
@@ -1396,10 +1398,19 @@ async def _persist_sponsor_earnings(
 
 
 def _resolve_total_project_cost(
-    outputs: OperationalOutputs | None, cash_flows: list[CashFlow]
+    outputs_rows: list[OperationalOutputs], cash_flows: list[CashFlow]
 ) -> Decimal:
-    if outputs is not None and outputs.total_project_cost is not None:
-        return _to_decimal(outputs.total_project_cost)
+    """The deal's total project cost, which sizes a source given as a share
+    of it (`pct_of_total_cost`).
+
+    Each property's outputs row holds its own cost; the deal's is their sum,
+    as `underwriting_rollup.rollup_summary` totals it (FOLLOWUPS 404: before,
+    a deal with several properties took one property's). Until every row
+    has a cost, it is what the cash flow rows run short, every property's
+    rows together. One property: its own row's cost, as always.
+    """
+    if outputs_rows and all(row.total_project_cost is not None for row in outputs_rows):
+        return sum((_to_decimal(row.total_project_cost) for row in outputs_rows), ZERO)
 
     negative_periods = [
         -_to_decimal(row.net_cash_flow)
