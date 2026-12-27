@@ -2,7 +2,7 @@
 
 **Tags:** [Claude] [Steph: does a window miss turn a lot YELLOW] [scan: NO -- assign step]
 
-**Status:** RE-SCREENED 12-27: of 1,279 corner GREENs hanging on the far end wall, 438 pass by fronting the other street, 72 more should with side doors, about 769 need windows there (Portland 546, Washington County 129, Clackamas County 53, Beaverton 38). Four windows do for nearly all, three for about a third. Flag built on flats/glazing-187, colour switch off. Steph: allow far-end windows, and does a miss turn a lot YELLOW (pick: flag until the wall is decided). Washington County, Clackamas County and Beaverton are silent on measuring: worst reading fails even fronts.
+**Status:** MERGING into rel36 12-27 (flats/glazing-187): a flag on each street wall that misses, no colour (switch off); side-door GREENs that miss are held YELLOW. Factory reports Steph's yes to: one 60x60 upstairs front window in every home, a third upstairs window in the side-door wall, five windows in the far end wall on corner lots only and only where nothing else works. With all three 5,639 of 5,956 judged GREENs pass; miss: Gresham 209 (set aside), Hillsboro 47, Washington County 25, Clackamas County 15, Beaverton 13, Portland 8. Waits: Steph's yes to me and the factory saying it is built, then one line, `approved:` in flats/config/window_rules.yaml. Also open: does a miss turn a lot YELLOW.
 
 Steph 12-27: "you govern what lots we comply with. Discuss with it [the Factory agent] simple tweaks that would unlock lots."
 Factory's figures by face: C:/Users/Steph/Repos/Factory-Sim/docs/results/glazing-by-face-2026-12-27.md. Rules already read 11-12: ../vicinitideals-worktrees/glazing-pdx.findings.md, glazing-rest.findings.md.

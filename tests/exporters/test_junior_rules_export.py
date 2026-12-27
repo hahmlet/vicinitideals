@@ -93,3 +93,27 @@ async def test_the_financing_tables_state_each_rule(session: AsyncSession) -> No
     assert reserves[0] == 60000 and abs(reserves[2] - 2700) < 0.01
     assert reserves[3] == "handed back at payoff"
     assert any(k.startswith("These rules are applied by the app each month") for k in rows)
+
+
+async def test_the_financing_tables_state_the_three_more_rules(session: AsyncSession) -> None:
+    """FOLLOWUPS 405b: a fee paid from the owner's part, a fee growing each
+    January 1 (with the loan's first month), reserve earnings counted in
+    the senior coverage; none of them stated when off."""
+    from tests.engines.test_bond_rules_405b import _seed
+
+    for on in (False, True):
+        ids = await _seed(session, on=on)
+        blob = await export_investor_workbook(ids["dm"], session)
+        ws = load_workbook(BytesIO(blob))["Financing Tables"]
+        rows = {str(r[0]): list(r[1:]) for r in ws.iter_rows(values_only=True) if r[0]}
+        owner = "Paid from the owner's part, after every junior (1): Asset manager fee"
+        counted = "Its earnings counted in the senior loans' coverage (a year)"
+        admin = rows["Paid behind it (1): Administrator fee"]
+        if not on:
+            assert "Paid behind it (1): Asset manager fee" in rows and owner not in rows
+            assert counted not in rows
+            assert "January" not in admin[0]
+            continue
+        assert owner in rows and rows[owner][1] == "paid in all" and rows[owner][2] > 0
+        assert "grows each January 1 (first month 2026-10)" in admin[0]
+        assert abs(rows[counted][0] - 2700) < 0.01

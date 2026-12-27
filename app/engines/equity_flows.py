@@ -62,6 +62,24 @@ by default:
   and their release at payoff are booked in the cash flow
   (``app/engines/cashflow.py``), so they reach this share like rent.
 
+Three more (FOLLOWUPS 405b, Steph 12-27: "Build them as options for how the
+deal might work"), each off by default:
+
+* **a fee paid from the owner's part** (a fee's ``from_owner_share``): not
+  from the shared slice right behind the loan, but after every junior loan
+  and surplus redemption in the month, from whatever cash is left (the
+  owner's share), as bond projections often show it (Crenshaw pdf 99);
+* **a fee that steps up each calendar year** (a fee's ``steps_on:
+  "calendar_year"``): the growth steps each January 1 instead of on the
+  loan's anniversary; the first (part) calendar year is year one. The cash
+  flow engine writes the loan's first month (``leftover_cash_first_month``,
+  "YYYY-MM") from the deal's start date; without a date the fee steps on
+  loan anniversaries, as before;
+* **reserves counted in the senior coverage** (``reserves.
+  counts_in_senior_coverage``): the scheduled loans' coverage figures and
+  coverage sizing add the reserves' interest earnings to NOI
+  (``app/engines/cashflow.py``).
+
 An **asset management fee** (``OperationalInputs.asset_mgmt_fee_pct``) is
 taken the way the waterfall takes it: that percent of each month's positive
 net cash flow, before Found Money is added and before any leftover-cash loan
@@ -91,6 +109,9 @@ PAYOFF_LABEL_PREFIX = "Loan Payoff Balance — "
 CAPPED_FUNDER_TYPES = {"debt", "grant", "forgivable_loan"}
 # Exit types under which a leftover-cash loan is repaid at sale.
 LEFTOVER_REPAID_EXIT_TYPES = {"full_payoff", "tranche_payoff"}
+#: Engine output on a junior loan (FOLLOWUPS 405b): its first month, "YYYY-MM",
+#: written by the cash flow engine for a fee that steps on calendar years.
+FIRST_MONTH_KEY = "leftover_cash_first_month"
 
 
 @dataclass(frozen=True)
@@ -109,9 +130,26 @@ class LeftoverFee:
     label: str = "Fee"
     #: A fraction of the month's income (effective gross income) due on top.
     revenue_share: Decimal = ZERO
+    #: Paid from the owner's part, after every junior loan in the month,
+    #: not from the shared slice behind the loan (FOLLOWUPS 405b).
+    from_owner_share: bool = False
+    #: The growth steps each January 1, not on the loan's anniversary:
+    #: the calendar month (1-12) of the fee's first month, when known.
+    calendar_steps: bool = False
+    first_calendar_month: int | None = None
+
+    def fee_year(self, months_since_funded: int) -> int:
+        """Which year of the fee loan month ``months_since_funded`` (0 = the
+        fee's first month) falls in: by the loan's anniversaries, or, with
+        ``calendar_steps`` and a known first month, by calendar years (the
+        first part year is year 0)."""
+        months = max(0, months_since_funded)
+        if self.calendar_steps and self.first_calendar_month is not None:
+            return (self.first_calendar_month - 1 + months) // 12
+        return months // 12
 
     def due_in_month(self, months_since_funded: int, revenue: Decimal = ZERO) -> Decimal:
-        year = max(0, months_since_funded) // 12
+        year = self.fee_year(months_since_funded)
         if self.growth_years is not None:
             year = min(year, self.growth_years)
         fixed = _cents(self.annual_amount * (Decimal("1") + self.growth) ** year / _TWELVE)
@@ -192,15 +230,26 @@ class LeftoverCashTerms:
         """Every fee behind the loan, in the order they are paid."""
         return ((self.fee,) if self.fee is not None else ()) + self.more_fees
 
+    @property
+    def owner_fees(self) -> bool:
+        """Whether any fee behind the loan is paid from the owner's part."""
+        return any(f.from_owner_share for f in self.fees)
+
 
 def _cents(value: Decimal) -> Decimal:
     return value.quantize(_CENT, rounding=ROUND_HALF_UP)
 
 
-def leftover_fee(raw: object, default_label: str = "Fee") -> LeftoverFee | None:
+def leftover_fee(
+    raw: object, default_label: str = "Fee", *, first_calendar_month: int | None = None,
+    owner_share_allowed: bool = True,
+) -> LeftoverFee | None:
     """Read ``leftover_cash.fee_after`` = ``{"annual_amount", "growth_pct",
-    "growth_years", "cumulative", "label", "revenue_pct"}``; None without a
-    positive amount or percent of income."""
+    "growth_years", "cumulative", "label", "revenue_pct", "from_owner_share",
+    "steps_on"}``; None without a positive amount or percent of income.
+    ``first_calendar_month`` = the calendar month of the loan's first month,
+    for a fee that steps on calendar years; ``owner_share_allowed`` is
+    False for a deposit (always taken ahead of its loan)."""
     if not isinstance(raw, dict):
         return None
     try:
@@ -222,7 +271,31 @@ def leftover_fee(raw: object, default_label: str = "Fee") -> LeftoverFee | None:
         cumulative=bool(raw.get("cumulative")),
         label=str(raw.get("label") or "").strip()[:120] or default_label,
         revenue_share=share,
+        from_owner_share=owner_share_allowed and bool(raw.get("from_owner_share")),
+        calendar_steps=str(raw.get("steps_on") or "") == "calendar_year",
+        first_calendar_month=first_calendar_month,
     )
+
+
+def first_calendar_month(source: dict | None) -> int | None:
+    """The calendar month (1-12) of a junior loan's first month, as the
+    cash flow engine wrote it (``source.leftover_cash_first_month`` =
+    "YYYY-MM"); None when unknown."""
+    raw = (source or {}).get(FIRST_MONTH_KEY)
+    try:
+        month = int(str(raw).split("-")[1])
+    except (IndexError, ValueError):
+        return None
+    return month if 1 <= month <= 12 else None
+
+
+def calendar_step_fees(source: dict | None) -> bool:
+    """Whether a loan has a fee or deposit that steps on calendar years."""
+    lc = (source or {}).get("leftover_cash")
+    if not isinstance(lc, dict):
+        return False
+    raws = [*fee_after_raw(lc), lc.get("deposit_before")]
+    return any(isinstance(r, dict) and str(r.get("steps_on") or "") == "calendar_year" for r in raws)
 
 
 def fee_after_raw(lc: object) -> list[dict]:
@@ -291,7 +364,9 @@ def leftover_cash_terms(source: dict | None) -> LeftoverCashTerms | None:
         share = Decimal(str(100 if raw_share in (None, "") else raw_share)) / _HUNDRED
     except ArithmeticError:
         return None
-    fees = [f for f in (leftover_fee(raw) for raw in fee_after_raw(lc)) if f is not None]
+    month0 = first_calendar_month(src)
+    fees = [f for f in (leftover_fee(raw, first_calendar_month=month0) for raw in fee_after_raw(lc))
+            if f is not None]
     return LeftoverCashTerms(
         annual_rate=max(rate, ZERO),
         share=min(max(share, ZERO), Decimal("1")),
@@ -301,7 +376,8 @@ def leftover_cash_terms(source: dict | None) -> LeftoverCashTerms | None:
         cumulative=lc.get("cumulative") is not False,
         fee=fees[0] if fees else None,
         more_fees=tuple(fees[1:]),
-        deposit=leftover_fee(lc.get("deposit_before"), "Deposit"),
+        deposit=leftover_fee(lc.get("deposit_before"), "Deposit", first_calendar_month=month0,
+                             owner_share_allowed=False),
         target=target_schedule(lc.get("target_balances")),
         current_rate=_fraction(lc.get("current_rate_pct")),
         overdue_spread=_fraction(lc.get("overdue_spread_pct"), hi=Decimal("0.25")) or ZERO,
@@ -319,12 +395,15 @@ class HeldReserves:
     amount: Decimal
     earnings_rate: Decimal = ZERO
     released_at_payoff: bool = False
+    #: The scheduled loans' coverage counts the earnings (FOLLOWUPS 405b).
+    counts_in_coverage: bool = False
 
 
 def held_reserves(source: dict | None) -> HeldReserves | None:
     """Read ``leftover_cash.reserves`` = ``{"amount", "earnings_rate_pct",
-    "released_at_payoff"}`` on a loan paid from leftover cash; None when it
-    has no amount, or neither earns nor comes back."""
+    "released_at_payoff", "counts_in_senior_coverage"}`` on a loan paid from
+    leftover cash; None when it has no amount, or neither earns nor comes
+    back."""
     if leftover_cash_terms(source) is None:
         return None
     raw = ((source or {}).get("leftover_cash") or {}).get("reserves")
@@ -338,7 +417,8 @@ def held_reserves(source: dict | None) -> HeldReserves | None:
     released = bool(raw.get("released_at_payoff"))
     if not amount.is_finite() or amount <= ZERO or (rate <= ZERO and not released):
         return None
-    return HeldReserves(amount=amount, earnings_rate=rate, released_at_payoff=released)
+    return HeldReserves(amount=amount, earnings_rate=rate, released_at_payoff=released,
+                        counts_in_coverage=bool(raw.get("counts_in_senior_coverage")) and rate > ZERO)
 
 
 def leftover_cash_accrue(
@@ -520,13 +600,37 @@ def junior_pay(
         to_principal += max(ZERO, min(room, principal - to_target))
     spent += to_interest + to_principal
     fees = []
+    behind = terms.fees
     for k, owed in enumerate(book.fees_owed):
-        paid = min(owed, budget()) if owed > ZERO else ZERO
+        # A fee paid from the owner's part waits for ``junior_owner_fees``.
+        from_owner = k < len(behind) and behind[k].from_owner_share
+        paid = min(owed, budget()) if owed > ZERO and not from_owner else ZERO
         book.fees_owed[k] -= paid
         spent += paid
         fees.append(paid)
     return JuniorPayment(deposit=deposit, interest=to_interest, principal=to_principal,
                          target=to_target, fees=tuple(fees))
+
+
+def junior_owner_fees(
+    book: JuniorBook, terms: LeftoverCashTerms, cash: Decimal,
+) -> tuple[Decimal, ...]:
+    """The fees behind a loan paid from the owner's part (FOLLOWUPS
+    405b), before the sale: after every junior loan and surplus redemption
+    in the month, each in order out of ``cash`` (what is left), with no
+    share limit. One amount per fee (0 for the others); updates ``book``."""
+    out: list[Decimal] = []
+    behind = terms.fees
+    left = max(cash, ZERO)
+    for k, owed in enumerate(book.fees_owed):
+        if k < len(behind) and behind[k].from_owner_share and owed > ZERO and left > ZERO:
+            paid = min(owed, left)
+            book.fees_owed[k] -= paid
+            left -= paid
+            out.append(paid)
+        else:
+            out.append(ZERO)
+    return tuple(out)
 
 
 def surplus_redemption(
@@ -705,6 +809,14 @@ def equity_series(
                     eq -= extra
                     taken += extra
                     f.paid_from_cash += extra
+            # Then the fees paid from the owner's part (FOLLOWUPS 405b).
+            for f in funders:
+                if f.leftover is None or eq <= ZERO or not f.leftover.owner_fees:
+                    continue
+                paid = sum(junior_owner_fees(f.book, f.leftover, eq), ZERO)
+                eq -= paid
+                fee_paid += paid
+                f.fee_paid += paid
         if is_exit:
             for f in funders:
                 if f.kind == "equity":

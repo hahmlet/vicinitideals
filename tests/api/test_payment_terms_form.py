@@ -494,3 +494,22 @@ def test_target_balances_typed_any_usual_way() -> None:
 
     assert _balance_tokens("15,250,000, 15,190,000\n$15,110,000") == ["15250000", "15190000", "15110000"]
     assert _balance_tokens("15250000,15190000;15110000") == ["15250000", "15190000", "15110000"]
+
+
+def test_the_three_more_rules_need_a_fee_or_reserves_that_earn() -> None:
+    """FOLLOWUPS 405b: a tick with no fee, or reserves that earn nothing,
+    stores nothing; on a fee the ticks are stored as the engine reads them."""
+    from app.services.model_builder_forms.capital_module import parse_leftover_cash_form
+
+    base = [("source_payment_type", "leftover_cash"), ("source_leftover_share_pct", "75")]
+    assert parse_leftover_cash_form(FormData(base + [
+        ("source_leftover_fee_owner_share", "1"), ("source_leftover_fee_calendar_steps", "1"),
+        ("source_leftover_reserves_amount", "5000"), ("source_leftover_reserves_released", "1"),
+        ("source_leftover_reserves_in_coverage", "1"),
+    ])) == {"share_pct": 75.0, "reserves": {"amount": 5000.0, "released_at_payoff": True}}
+    got = parse_leftover_cash_form(FormData(base + [
+        ("source_leftover_fee_label", "Asset manager fee"), ("source_leftover_fee_amount", "75000"),
+        ("source_leftover_fee_owner_share", "1"), ("source_leftover_fee_calendar_steps", "1"),
+    ]))
+    assert got["fee_after"] == {"label": "Asset manager fee", "annual_amount": 75000.0,
+                                "from_owner_share": True, "steps_on": "calendar_year"}

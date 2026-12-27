@@ -1218,7 +1218,9 @@ function ulTimingChanged(val) {
   {%- set _lcdep = _lc.get('deposit_before') if _lc and _lc.get('deposit_before') is mapping else {} -%}
   {%- set _lctb = _lc.get('target_balances') if _lc and _lc.get('target_balances') is mapping else {} -%}
   {%- set _lcres = _lc.get('reserves') if _lc and _lc.get('reserves') is mapping else {} -%}
-  {%- set _lc_rules = _lc and (_lcfs | length > 1 or _lcdep or _lctb or _lcres or _lc.get('current_rate_pct') is not none or _lc.get('overdue_spread_pct') is not none or _lc.get('redeemed_from_surplus')) -%}
+  {#- FOLLOWUPS 405b: a fee from the owner's part, or stepping each January 1. -#}
+  {%- set _lcf_405 = (_lcfs | selectattr('from_owner_share') | list | length > 0) or (_lcfs | selectattr('steps_on', 'equalto', 'calendar_year') | list | length > 0) -%}
+  {%- set _lc_rules = _lc and (_lcfs | length > 1 or _lcdep or _lctb or _lcres or _lcf_405 or _lc.get('current_rate_pct') is not none or _lc.get('overdue_spread_pct') is not none or _lc.get('redeemed_from_surplus')) -%}
   {%- set _lc_junior = _lc and (_lc.get('share_of') == 'pool' or _lc.get('pays') == 'interest' or _lc.get('cumulative') is sameas false or _lcf or _lc_rules) -%}
   {%- set _lcp = src.get('leftover_cash_fee_paid') if src.get('leftover_cash_fee_paid') is mapping else none -%}
   {%- set _lcdp = src.get('leftover_cash_deposit_paid') if src.get('leftover_cash_deposit_paid') is mapping else none -%}
@@ -1287,6 +1289,17 @@ function ulTimingChanged(val) {
         {# The junior papers' own rules (FOLLOWUPS 401), each off until filled in. #}
         <details style="margin-top:10px" data-testid="lc-rules" {% if _lc_rules %}open{% endif %}>
           <summary style="cursor:pointer;font-size:13px;font-weight:600">More rules from the bond papers{% if _lc_rules %} (on){% endif %}</summary>
+          {# FOLLOWUPS 405b: how the fee above is paid, and when it steps up. #}
+          <div style="font-size:13px;margin-top:8px">The fee above</div>
+          <label style="display:flex;gap:6px;align-items:center;font-size:13px;margin-top:4px">
+            <input type="checkbox" name="source_leftover_fee_owner_share" value="1" data-testid="lc-fee-owner-share" {% if _lcf.get('from_owner_share') %}checked{% endif %}>
+            Paid from the owner's part, once every junior loan is paid, not from the shared slice (as bond projections often show it)
+          </label>
+          <label style="display:flex;gap:6px;align-items:center;font-size:13px;margin-top:4px">
+            <input type="checkbox" name="source_leftover_fee_calendar_steps" value="1" data-testid="lc-fee-calendar-steps" {% if _lcf.get('steps_on') == 'calendar_year' %}checked{% endif %}>
+            Grows each January 1 (calendar or fiscal years), not on the loan's anniversary
+          </label>
+          <div class="form-hint">The first part year is year one. The month comes from the deal's start date; without one the fee grows on the loan's anniversaries.</div>
           {% for _n in [2, 3] %}
           {%- set _fx = _lcfs[_n - 1] if _lcfs | length >= _n else {} -%}
           <div style="font-size:13px;margin-top:8px">Fee {{ _n }} behind this loan, paid after the one above</div>
@@ -1316,6 +1329,16 @@ function ulTimingChanged(val) {
             <label style="display:flex;gap:6px;align-items:center">
               <input type="checkbox" name="source_leftover_fee{{ _n }}_to_sponsor" value="1" {% if _fx.get('to_sponsor') %}checked{% endif %}>
               Paid to the sponsor's side
+            </label>
+          </div>
+          <div style="display:flex;gap:16px;font-size:13px;margin-top:4px">
+            <label style="display:flex;gap:6px;align-items:center">
+              <input type="checkbox" name="source_leftover_fee{{ _n }}_owner_share" value="1" data-testid="lc-fee{{ _n }}-owner-share" {% if _fx.get('from_owner_share') %}checked{% endif %}>
+              Paid from the owner's part
+            </label>
+            <label style="display:flex;gap:6px;align-items:center">
+              <input type="checkbox" name="source_leftover_fee{{ _n }}_calendar_steps" value="1" {% if _fx.get('steps_on') == 'calendar_year' %}checked{% endif %}>
+              Grows each January 1
             </label>
           </div>
           {% endfor %}
@@ -1387,7 +1410,11 @@ function ulTimingChanged(val) {
             <input type="checkbox" name="source_leftover_reserves_released" value="1" data-testid="lc-reserves-released" {% if _lcres.get('released_at_payoff') %}checked{% endif %}>
             Handed back when this loan is paid off
           </label>
-          <div class="form-hint">The earnings come into the cash each month, so the shared slice counts them, as bond projections do.</div>
+          <label style="display:flex;gap:6px;align-items:center;font-size:13px;margin-top:4px">
+            <input type="checkbox" name="source_leftover_reserves_in_coverage" value="1" data-testid="lc-reserves-in-coverage" {% if _lcres.get('counts_in_senior_coverage') %}checked{% endif %}>
+            The senior loans' coverage counts these earnings as income too
+          </label>
+          <div class="form-hint">The earnings come into the cash each month, so the shared slice counts them, as bond projections do. Ticked, the coverage of the loans on a payment schedule (each year's coverage, the checks across all the loans, and a loan sized by its coverage) adds them to NOI, as the projections' senior coverage does; a value is still taken from NOI alone.</div>
         </details>
       </details>
     </div>

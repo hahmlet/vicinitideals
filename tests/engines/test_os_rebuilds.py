@@ -75,16 +75,22 @@ Still different from the print, on purpose: the projections pay Class B
 and the fees partly out of the borrower's own share (Elliot's 25%, Paddock's
 25%, Evergreen's 15% in years 1-2); the indentures pay them from Available
 Cash Flow, as entered (so Elliot's printed Class B, $970,428 in year 4, is
-$502,539 here, and Paddock's fees get nothing before the sale). Evergreen's
-administrator fee steps on fiscal years, the engine's on loan years: its
-fees and Class B agree from year 4. The printed senior coverage counts the
-reserves' earnings; the senior loan's own coverage here does not.
+$502,539 here, and Paddock's fees get nothing before the sale; a fee can be
+paid from the owner's part since FOLLOWUPS 405b, as the Crenshaw rebuild's
+second test does). Evergreen's fees and Class B agree with the print from
+year 4, on loan years; a fee stepping each January 1 (FOLLOWUPS 405b) moves
+them away from it (``test_evergreen_fee_on_calendar_years_...``).
+
+Since FOLLOWUPS 405b the senior loan's coverage counts the reserves'
+earnings, as the projections' senior coverage does: Paddock's printed
+Senior DSCR (1.69x in year 3 to 1.56x in year 9) is read back.
 
 Not entered either: the incentive fee's $2,500 a month floor with the
 management fee (Elliot, Clipper, Paddock), which never binds at these rents.
 """
 from __future__ import annotations
 
+import dataclasses
 from dataclasses import dataclass
 from decimal import ROUND_DOWN, ROUND_HALF_UP, Decimal
 
@@ -175,6 +181,12 @@ class Closing:
     deposit: dict | None = None  # a deposit ahead of Class A
     printed_class_b: tuple[range, list[int]] | None = None   # Class B paid from the share, years read
     printed_class_a: tuple[int, int] | None = None   # (year, Class A outstanding at its end)
+    # FOLLOWUPS 405b: the closing date (the deal's start), the fee stepping
+    # each January 1 rather than on the loan's anniversary, and the printed
+    # senior coverage ((NOI + investment earnings) / senior debt service).
+    closing_date: str | None = None
+    fee_calendar_steps: bool = False
+    senior_dscr: list[str] | None = None
 
 
 ELLIOT = Closing(
@@ -291,6 +303,9 @@ EVERGREEN = Closing(
                      18815000, 18735000, 18645000, 18550000, 18445000, 18330000, 18205000,
                      18075000, 17930000, 17780000, 17615000, 17445000, 17260000],
     printed_class_a=(9, 17615000),
+    # Delivered 9/11/2026: the deal's start, so a fee can step on calendar
+    # years (FOLLOWUPS 405b; the rebuild keeps the loan years, see below).
+    closing_date="2026-09-11",
     # Class B Interest Paid Current (pdf 117), once the fee's fiscal-year
     # steps line up with the engine's loan years (year 4).
     printed_class_b=(range(4, 10), [0, 33900, 144535, 255436, 373050, 502700, 629313, 768421,
@@ -382,6 +397,9 @@ PADDOCK = Closing(
     # The greater of $500 and 1.5 bp, never over $10,000 (pdf 119); the
     # projection charges the $10,000 (pdf 110).
     issuer_fee_pct=0.015, issuer_fee_bounds=(500, 10000),
+    # pdf 110: (NOI + investment earnings) / (the senior interest all-in, its
+    # sinking fund and the Conventional Loan).
+    senior_dscr=["1.60", "1.64", "1.69", "1.75", "1.80", "1.85", "1.90", "1.52", "1.56", "1.61"],
     projection=Projection(
         page="Paddock LOM pdf 110", fit=3, years=range(3, 10),
         gpr=8847472, vacancy=530848, bad_debt=88475,
@@ -528,6 +546,8 @@ async def _seed(session: AsyncSession, c: Closing) -> dict:
     inputs.operation_reserve_sizing = "fixed"     # the reserves are the statement's
     inputs.operation_reserve_fixed_amount = D("0")
     inputs.mgmt_fee_pct = D(c.mgmt_pct)
+    if c.closing_date:
+        inputs.milestone_dates = {"acquisition_start": c.closing_date}
     # The memorandum's projection (nonprofit owner: no property tax line
     # beyond what the projection prints).
     enter_projection(session, project.id, inputs, income, opex, c.units, c.projection)
@@ -543,6 +563,8 @@ async def _seed(session: AsyncSession, c: Closing) -> dict:
         dm.id, "Senior Credit Enhanced Bonds", 1, D(c.senior), D(c.senior_rate),
         amort_term_years=30,
         tax_status="tax_exempt", financing_group="Freddie Mac",
+        # Its coverage laid out by bond year (the projections' Senior DSCR).
+        dscr_test="every_year",
         stack_tests={"taxable_share_max_pct": 25, "combined_dscr_min": 1.10,
                      "combined_ltv_max_pct": 100},
         annual_fees=[
@@ -565,6 +587,8 @@ async def _seed(session: AsyncSession, c: Closing) -> dict:
         fee["growth_years"] = 10
     if D(c.fee_revenue_pct):
         fee["revenue_pct"] = float(c.fee_revenue_pct)
+    if c.fee_calendar_steps:
+        fee["steps_on"] = "calendar_year"
     behind = {k: ({"fee_after": c.fees_b or fee} if c.fee_after == k else {}) for k in ("a", "b")}
     par_a = D(c.class_a)
     # The junior papers' own rules (FOLLOWUPS 401), each as printed: the
@@ -573,7 +597,9 @@ async def _seed(session: AsyncSession, c: Closing) -> dict:
     # Surplus Fund redeems Class A, then Class B.
     rules_a: dict = {"redeemed_from_surplus": True, "reserves": {
         "amount": str(sum((D(c.uses[k]) for k in c.held), D("0"))),
-        "earnings_rate_pct": float(c.earnings_pct), "released_at_payoff": True}}
+        "earnings_rate_pct": float(c.earnings_pct), "released_at_payoff": True,
+        # The projections' senior coverage counts the earnings (FOLLOWUPS 405b).
+        "counts_in_senior_coverage": True}}
     if c.class_a_targets:
         rules_a["target_balances"] = {"every_months": 6, "first_month": 6,
                                       "balances": c.class_a_targets}
@@ -859,6 +885,25 @@ async def _check(session: AsyncSession, c: Closing) -> None:
         for year in years:
             assert abs(fee_years[year - 1] - row[year - 1]) <= 5, (c.name, year)
 
+    # ── FOLLOWUPS 405b: the senior coverage counts the reserves' earnings ──
+    senior_mod = await session.get(CapitalModule, ids["senior"])
+    cov = {r["year"]: r for r in senior_mod.source["coverage_by_year"]}
+    monthly = (held * D(c.earnings_pct) / 1200).quantize(CENT)
+    for y in range(1, 11):
+        assert abs(D(cov[y]["noi"]) - by_year(rows, "noi", y) - 12 * monthly) <= 1, (c.name, y)
+    if c.senior_dscr:
+        # Read against the print: its NOI has the issuer fee inside (the
+        # engine charges it as the senior's fee), its senior debt service is
+        # the bonds' payments with Freddie's fees plus the Conventional Loan's.
+        ce = _series("Senior Credit Enhanced Bonds — Credit enhancement and servicing")
+        for y in pr.years:
+            months = range(12 * (y - 1) + 1, 12 * y + 1)
+            ds = sum((both.get(p, D(0)) + ce.get(p, D(0)) for p in months), D("0"))
+            noi_print = D(cov[y]["noi"]) - pr.issuer[y - 1]
+            assert abs(noi_print / ds - D(c.senior_dscr[y - 1])) <= D("0.006"), (c.name, y)
+            # Without the earnings it reads under the print.
+            assert (noi_print - 12 * monthly) / ds < D(c.senior_dscr[y - 1]) - D("0.015"), (c.name, y)
+
 
 @pytest.mark.asyncio
 @pytest.mark.integration
@@ -870,6 +915,45 @@ async def test_elliot_baymeadows_rebuilt_in_the_app(session: AsyncSession) -> No
 @pytest.mark.integration
 async def test_evergreen_heights_rebuilt_in_the_app(session: AsyncSession) -> None:
     await _check(session, EVERGREEN)
+
+
+@pytest.mark.asyncio
+@pytest.mark.integration
+async def test_evergreen_fee_on_calendar_years_is_not_how_the_projection_steps(
+    session: AsyncSession,
+) -> None:
+    """The memorandum says the Project Administrator's $275,000 grows 3%
+    "for the first ten fiscal years" (pdf 19), and the Borrower's fiscal
+    year ends December 31 (pdf 16). Entered with the fee stepping each
+    January 1 (FOLLOWUPS 405b), bond year 1 (October 2026 to September 2027)
+    has three months at $275,000 and nine at $283,250. The projection does
+    not step that way: from year 4 its fees row is the loan-year figure
+    exactly (300,500, 309,515, ... 348,362), as the rebuild above enters it,
+    and its years 2 and 3 (295,620 and 279,378 against 283,250 and 291,748)
+    are a $12,370 shift that nets to nothing, which no step rule makes (the
+    Project Administrator Agreement runs in one-year terms from the bonds'
+    issue, pdf 19). So the rebuild keeps the loan years."""
+    c = dataclasses.replace(EVERGREEN, fee_calendar_steps=True)
+    ids = await _seed(session, c)
+    a = await session.get(CapitalModule, ids["a"])
+    assert a.source["leftover_cash_first_month"] == "2026-10"
+    fee_years = [D(x) for x in a.source["leftover_cash_fee_paid"]["by_year"]]
+    years, row = c.printed_fees
+
+    def due(year: int) -> Decimal:
+        # Each month's twelfth of the calendar year's fee, in cents.
+        total = D(0)
+        for m in range(12 * (year - 1), 12 * year):
+            step = (9 + m) // 12
+            total += (D(c.fee_annual) * D("1.03") ** min(step, 10) / 12).quantize(CENT)
+        return total
+
+    for year in years:
+        # Paid in full once the early shortfall is made up, on calendar steps.
+        assert abs(fee_years[year - 1] - due(year)) <= 1, year
+        # $6,000 to $8,000 a year over the printed row: further from it.
+        assert D("6000") < fee_years[year - 1] - row[year - 1] < D("8000"), year
+    assert abs(due(4) - D("307261")) <= 1
 
 
 @pytest.mark.asyncio
