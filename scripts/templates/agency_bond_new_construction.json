@@ -130,19 +130,20 @@
         "source": {
           "hold_term_years": 12,
           "auto_size": true,
-          "interest_rate_pct": 7.5,
+          "interest_rate_pct": 10,
           "finance_cost_pct": 0,
           "tax_status": "tax_exempt",
           "leftover_cash": {
             "share_pct": 75,
-            "share_of": "pool"
+            "share_of": "pool",
+            "compounds": true
           },
           "reserve_returned_at_payoff": true,
           "reserve_fund": {
             "months": 24,
             "pays_interest": true
           },
-          "placeholder_note": "The rate, the 75% share of leftover cash and the 24 months of interest raised up front are placeholders. These bonds are issued in full at closing and charged interest from the first month; the interest raised with them pays it while the building goes up and leases (set the months to the deal's schedule). The amount is whatever the costs still need after the senior bonds."
+          "placeholder_note": "The rate is a placeholder: 10% a year with unpaid interest compounding, a starting figure from five real closings (10% compounding on four, 8% compounding on one). Replace it with the real terms. The 75% share of leftover cash and the 24 months of interest raised up front are placeholders too. These bonds are issued in full at closing and charged interest from the first month; the interest raised with them pays it while the building goes up and leases (set the months to the deal's schedule). The amount is whatever the costs still need after the senior bonds."
         },
         "carry": {
           "carry_type": "io_only"
