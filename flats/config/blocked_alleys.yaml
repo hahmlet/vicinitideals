@@ -1,0 +1,57 @@
+# Portland lots whose only way in is a mapped alley no car can get through: RED at the
+# assign step (flats/ingest/blocked_alley.py). Steph 2026-12-27: "Red" (rulings.yaml
+# 2026-12-27-blocked-alley-red; FOLLOWUPS 545).
+#
+# Portland sends a lot on an alley to it for all its vehicle access
+# (or/multnomah/portland/33.266/33.266.120.txt#L33-L34). A person read each of these on
+# the aerials where the lot's own drive would leave. By lot and not by alley block: a
+# block was not walked from end to end, and the next lot on it may meet a stretch in use. The 58 lots the photos could
+# not settle are not here and keep their colour. A lot comes off when its alley is open.
+#
+#   lots:
+#     "<TLID, spelled as the lot table spells it>": "<what was seen in the alley>"
+lots:
+  "1N1E06CA  -00900": "trees, hedge, lawn, garden or a shed fill the alley where the drive would leave"
+  "1N1E06DB  -06700": "trees, hedge, lawn, garden or a shed fill the alley where the drive would leave"
+  "1N1E07AD  -09800": "trees, hedge, lawn, garden or a shed fill the alley where the drive would leave"
+  "1N1E07CD  -03900": "trees, hedge, lawn, garden or a shed fill the alley where the drive would leave"
+  "1N1E08AC  -03900": "trees, hedge, lawn, garden or a shed fill the alley where the drive would leave"
+  "1N1E08BD  -00400": "trees, hedge, lawn, garden or a shed fill the alley where the drive would leave"
+  "1N1E08CA  -04400": "trees, hedge, lawn, garden or a shed fill the alley where the drive would leave"
+  "1N1E08CA  -14900": "trees, hedge, lawn, garden or a shed fill the alley where the drive would leave"
+  "1N1E08DA  -03500": "trees, hedge, lawn, garden or a shed fill the alley where the drive would leave"
+  "1N1E08DA  -07300": "trees, hedge, lawn, garden or a shed fill the alley where the drive would leave"
+  "1N1E08DB  -07600": "trees, hedge, lawn, garden or a shed fill the alley where the drive would leave"
+  "1N1E08DB  -10500": "trees, hedge, lawn, garden or a shed fill the alley where the drive would leave"
+  "1N1E13CA  -08600": "trees, hedge, lawn, garden or a shed fill the alley where the drive would leave"
+  "1N1E13CB  -05200": "trees, hedge, lawn, garden or a shed fill the alley where the drive would leave"
+  "1N1E13CB  -09400": "trees, hedge, lawn, garden or a shed fill the alley where the drive would leave"
+  "1N1E13CC  -10300": "trees, hedge, lawn, garden or a shed fill the alley where the drive would leave"
+  "1N1E13CC  -13900": "trees, hedge, lawn, garden or a shed fill the alley where the drive would leave"
+  "1N1E14AB  -11300": "trees, hedge, lawn, garden or a shed fill the alley where the drive would leave"
+  "1N1E14AD  -23000": "trees, hedge, lawn, garden or a shed fill the alley where the drive would leave"
+  "1N1E14AD  -23100": "trees, hedge, lawn, garden or a shed fill the alley where the drive would leave"
+  "1N1E15BC  -05800": "trees, hedge, lawn, garden or a shed fill the alley where the drive would leave"
+  "1N1E16AB  -01700": "trees, hedge, lawn, garden or a shed fill the alley where the drive would leave"
+  "1N1E16BA  -00300": "trees, hedge, lawn, garden or a shed fill the alley where the drive would leave"
+  "1N1E17BB  -10000": "trees, hedge, lawn, garden or a shed fill the alley where the drive would leave"
+  "1N1E17BB  -10300": "trees, hedge, lawn, garden or a shed fill the alley where the drive would leave"
+  "1N1E24BC  -20800": "trees, hedge, lawn, garden or a shed fill the alley where the drive would leave"
+  "1N1W01BB  -01900": "trees, hedge, lawn, garden or a shed fill the alley where the drive would leave"
+  "1N1W01BC  -12100": "trees, hedge, lawn, garden or a shed fill the alley where the drive would leave"
+  "1N1W01DC  -01100": "trees, hedge, lawn, garden or a shed fill the alley where the drive would leave"
+  "1N2E32BC  -04800": "a 10 ft grass strip between fences, no wheel tracks, no curb cut at the west street, a tree or shrub bed at the mouth (2024 and 2025 photos)"
+  "1S2E04BA  -15900": "fenced grass strip, no wheel tracks, no curb cut at 88th Ave, a tree over the west part (summer and winter 2024 photos)"
+  "1S2E07CC  -01700": "trees, hedge, lawn, garden or a shed fill the alley where the drive would leave"
+  "1S2E08CA  -18200": "trees, hedge, lawn, garden or a shed fill the alley where the drive would leave"
+  "1S2E08CC  -00700": "trees, hedge, lawn, garden or a shed fill the alley where the drive would leave"
+  "1S2E16CB  -14200": "trees, hedge, lawn, garden or a shed fill the alley where the drive would leave"
+  "1S2E16CB  -18100": "trees, hedge, lawn, garden or a shed fill the alley where the drive would leave"
+  "1S2E17BB  -07000": "trees, hedge, lawn, garden or a shed fill the alley where the drive would leave"
+  "1S2E17CA  -04200": "trees, hedge, lawn, garden or a shed fill the alley where the drive would leave"
+  "1S2E17CC  -07800": "trees, hedge, lawn, garden or a shed fill the alley where the drive would leave"
+  "1S2E18AC  -08300": "trees, hedge, lawn, garden or a shed fill the alley where the drive would leave"
+  "1S2E18AC  -13000": "trees, hedge, lawn, garden or a shed fill the alley where the drive would leave"
+  "1S2E18AD  -04000": "trees, hedge, lawn, garden or a shed fill the alley where the drive would leave"
+  "1S2E18AD  -04700": "trees, hedge, lawn, garden or a shed fill the alley where the drive would leave"
+  "1S2E18AD  -09000": "trees, hedge, lawn, garden or a shed fill the alley where the drive would leave"

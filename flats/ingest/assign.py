@@ -47,7 +47,12 @@ for each lot it cannot colour, why:
   its answer stands but is held YELLOW (``CEMETERY_ON_LOT``);
 * **shop ground** (:mod:`flats.ingest.retail_land`, FOLLOWUPS 543: OpenStreetMap's
   ``landuse=retail``) over half the lot or more holds its answer YELLOW
-  (``RETAIL_LAND``) until a person has looked at what stands there;
+  (``RETAIL_LAND``) until a person has looked at what stands there; a **car
+  business** is held (``GROUND_CLEANUP``), and a **small shop** is held
+  (``SHOP_VALUE_IN_BUSINESS``) unless the county's values put the worth in the land
+  or the building is mainly homes;
+* a lot whose only way in is a **mapped alley no car can get through** is RED
+  (:mod:`flats.ingest.blocked_alley`, ``ALLEY_BLOCKED``);
 * a **measured lot the county roll values at $0** in a block that is not new,
   or that the state values: held YELLOW, it may be common or utility land
   (``MAY_BE_COMMON_LAND``, :func:`flats.geom.roll.unsold_hold`);
@@ -604,6 +609,7 @@ def assign(
     lot_map: Path | None = None,
     cemeteries: Path | None = None,
     retail_land: Path | None = None,
+    shop_marks_dir: Path | None = None,
 ) -> dict[str, Any]:
     """Join the bridge run to the normalized lot table; returns ``meta.json``'s content.
 
@@ -624,7 +630,8 @@ def assign(
     YELLOW until it is measured again.
     ``cemeteries`` is :mod:`flats.ingest.cemetery`'s layer; the committed one
     ``flats/config/cemetery.yaml`` names is read when none is given.
-    ``retail_land`` is :mod:`flats.ingest.retail_land`'s layer, on the same terms.
+    ``retail_land`` is :mod:`flats.ingest.retail_land`'s layer, on the same terms, and
+    ``shop_marks_dir`` its marks'.
     """
     import pandas as pd
 
@@ -649,6 +656,7 @@ def assign(
 
     columns = ["county", "tlid", "juris_city", "jurisdiction", "zone", "zone_raw", "area_sqft", "gate", "rules_layer", "inside_ugb"]
     columns += [c for c in ROLL_COLUMNS if c not in columns]
+    columns.append("STATECLASS")  # retail_land: a house, or an apartment building with a shop in it
     import pyarrow.parquet as pq
 
     present = set(pq.read_schema(normalized / "lots.parquet").names)
@@ -865,11 +873,17 @@ def assign(
     from flats.ingest import retail_land as shops
 
     shop_rules = shops.load_rules()
-    both, shops_held = shops.held(both, shops.read(lot_rows, shops.load(retail_land, shop_rules), shop_rules), shop_rules)
-    say(f"shop ground: {len(shops_held):,} lots held YELLOW, a shop or its car park on them or nobody has looked")
+    shop_ground, shop_marks = shops.load(retail_land, shop_rules), shops.load_marks(shop_rules, shop_marks_dir)
+    both, shop_lots = shops.held(both, shops.read(lot_rows, shop_ground, shop_rules, shop_marks), shop_rules)
+    say("shops: " + ", ".join(f"{k} {len(v):,}" for k, v in shop_lots.items()) + f" (held YELLOW, bar the last two)")
 
     both, reader_held = reader_holds.held(both, reader_holds.load())
     say(f"held by a reader: {len(reader_held):,} lots YELLOW until the item each names is settled")
+
+    from flats.ingest import blocked_alley
+
+    both, alley_red = blocked_alley.red(both, blocked_alley.load())
+    say(f"blocked alley: {len(alley_red):,} lots turned RED, no car can get through the alley they must use")
 
     # Last: no row leaves GREEN, or without a word, whose hose nobody measured.
     both, hose_held, hose_green = hose_unread.held(both)
@@ -907,6 +921,11 @@ def assign(
                 f"their windows cannot be checked without quadfit's {window_check.LOTS}"
             )
         say("windows: NOT CHECKED -- no quadfit lot table to read the street lines from")
+
+    from flats.ingest import county_drive
+
+    both, drive_notes = county_drive.run(both, county_drive.load_rules())
+    say(f"county drive width: {len(drive_notes):,} GREEN lots draw a drive narrower than the county's drawing for four homes (a note)")
 
     # After everything that can turn a lot RED: a note on a RED, never a colour (FOLLOWUPS 557).
     both, waivers = state_waiver.run(both, places, waiver_rules, law_day)
@@ -954,7 +973,10 @@ def assign(
             "roll_held_lots": unsold_held,
             "owner_lifted_lots": sorted(key[1] for key in owned if key not in roll_hits),
             "owner_held_lots": owner_held,
-            "retail_held_lots": shops_held,
+            "retail_held_lots": shop_lots[shops.RETAIL_LAND],
+            "shop_lots": {k: v for k, v in shop_lots.items() if k != shops.RETAIL_LAND},
+            "blocked_alley_lots": alley_red,
+            "county_drive_lots": drive_notes,
             "reader_held_lots": reader_held,
             "recorded_area_held_lots": ground_held,
             "hose_unread_lots": len(hose_held),
@@ -1019,6 +1041,14 @@ def describe(meta: dict[str, Any]) -> list[str]:
         out.append(f"  - PLAN_NEEDS_UNPROVEN_GROUND (held YELLOW, drawn larger than recorded): {len(a['recorded_area_held_lots']):,}")
     if a.get("retail_held_lots"):
         out.append(f"  - RETAIL_LAND (held YELLOW, on ground the map draws as shops): {len(a['retail_held_lots']):,}")
+    for reason, lots in (a.get("shop_lots") or {}).items():
+        if lots:
+            how = "a note" if reason in ("SHOP_BUYOUT", "SHOP_BELOW_HOMES") else "held YELLOW"
+            out.append(f"  - {reason} ({how}, shops and car businesses): {len(lots):,}")
+    if a.get("blocked_alley_lots"):
+        out.append(f"  - ALLEY_BLOCKED (RED, no car can get through the alley): {len(a['blocked_alley_lots']):,}")
+    if a.get("county_drive_lots"):
+        out.append(f"  - COUNTY_DRIVE_WIDTH (a note, Clackamas County's drawing for four homes): {len(a['county_drive_lots']):,}")
     if a.get("reader_held_lots"):
         out.append(f"  - READER_HOLD (held YELLOW, a person read the plan): {len(a['reader_held_lots']):,}")
     if a.get("state_waiver"):

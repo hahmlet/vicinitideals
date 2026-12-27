@@ -1,0 +1,14 @@
+{
+  "label": "OpenStreetMap shops, and amenities open to customers",
+  "url": "https://overpass-api.de/api/interpreter",
+  "licence": "Open Database License 1.0, (c) OpenStreetMap contributors",
+  "fetched_at": "2026-12-27T21:33:51+00:00",
+  "srid": 2913,
+  "bbox_4326": [
+    -123.49,
+    44.88,
+    -121.65,
+    45.86
+  ],
+  "kept": 19813
+}

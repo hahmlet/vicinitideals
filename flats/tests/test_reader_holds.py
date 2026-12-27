@@ -44,5 +44,22 @@ def test_a_hold_nobody_can_settle_is_refused(tmp_path: Path, said: str) -> None:
         reader_holds.load(_list(tmp_path, f'lots:\n  "1N1E01AA  -00100": {said}\n'))
 
 
-def test_the_committed_list_loads() -> None:
+def test_a_settled_hold_names_its_ruling_and_nothing_else_will_do(tmp_path: Path) -> None:
+    """FOLLOWUPS 533: Steph has answered, so the lot waits on no item."""
+    said = '{ruling: 2026-12-27-deep-sewer-easement-yellow, why: "a sewer tunnel"}'
+    words = reader_holds.load(_list(tmp_path, f'lots:\n  "1N1E01AA  -00100": {said}\n'))["1N1E01AA  -00100"]
+    assert "settled, ruling 2026-12-27-deep-sewer-easement-yellow" in words
+
+
+def test_the_committed_list_names_rulings_that_exist() -> None:
+    import yaml
+
+    from flats import rulings
+
     assert isinstance(reader_holds.load(), dict)
+    rows = yaml.safe_load(reader_holds.CONFIG.read_text(encoding="utf-8"))["lots"]
+    ruled = {t: r["ruling"] for t, r in rows.items() if "ruling" in r}
+    assert {"1N1E07AC  -06000", "1N1E07CA  -05900", "1N1E07BD  -04900"} <= set(ruled)
+    assert set(ruled.values()) <= {r.id for r in rulings.load()}
+    # A lot ruled RED is not also held YELLOW: the bank in San Rafael Center (Steph 2026-12-27).
+    assert "1N2E26CC  -04300" not in rows

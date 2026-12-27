@@ -5,7 +5,8 @@ wrong, or cannot settle, must not go out GREEN, and a fix to the screen takes a
 new scan. ``flats/config/reader_holds.yaml`` names such lots, each with the
 item that will settle it; the assign step holds them YELLOW
 (:func:`flats.ingest.holds.held`), so a RED row is left alone and no lot ever
-gains a colour here.
+gains a colour here. A lot Steph ruled YELLOW names the ruling instead of an item:
+it is settled, and stays.
 """
 
 from __future__ import annotations
@@ -25,14 +26,15 @@ FLAG = "READER-HOLD"
 
 def load(path: Path = CONFIG) -> dict[str, str]:
     """TLID -> the flag's words. A lot without an item or a reason is refused:
-    a hold nobody can settle would stand for ever."""
+    a hold nobody can settle would stand for ever. One a ruling settled names that."""
     out: dict[str, str] = {}
     for tlid, said in (yaml.safe_load(path.read_text(encoding="utf-8")).get("lots") or {}).items():
         why = str((said or {}).get("why") or "").strip()
-        item = (said or {}).get("item")
-        if not why or not isinstance(item, int):
-            raise ValueError(f"{path.name}: {tlid!r} needs a why and an item")
-        out[str(tlid).rstrip()] = f"a person read this lot's plan: {why} (FOLLOWUPS {item})"
+        item, ruling = (said or {}).get("item"), (said or {}).get("ruling")
+        if not why or isinstance(item, int) == bool(ruling):
+            raise ValueError(f"{path.name}: {tlid!r} needs a why and an item, or a why and a ruling")
+        by = f"settled, ruling {ruling}" if ruling else f"FOLLOWUPS {item}"
+        out[str(tlid).rstrip()] = f"a person read this lot's plan: {why} ({by})"
     return out
 
 

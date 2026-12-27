@@ -435,8 +435,42 @@ def test_a_green_on_a_shops_ground_goes_out_yellow(world, tmp_path):
     assert meta["assign"]["retail_held_lots"] == [MEASURED]
     assert "RETAIL_LAND (held YELLOW" in (world["out"] / "summary.md").read_text(encoding="utf-8")
 
+    # A car business off all shop ground (Steph 2026-12-27).
+    marks = tmp_path / "marks"
+    marks.mkdir()
+    at = {"source": "osm:node/1", "name": "Hill Tires", "tags": "shop=tyres"}
+    pd.DataFrame([{**at, "wkb": shapely.to_wkb(shapely.box(0, 0, 100, 100).centroid)}]).to_parquet(marks / retail_land.MARKS)
+    meta = assign(world["normalized"], world["bridge"], world["out"], shop_marks_dir=marks)
+    ours = pd.read_parquet(world["out"] / "lots.parquet").query("TLID == @MEASURED")
+    assert "yellow" in set(ours["colour"]) and "green" not in set(ours["colour"])
+    assert meta["assign"]["shop_lots"][retail_land.CLEANUP] == [MEASURED] and meta["assign"]["retail_held_lots"] == []
+    assert "GROUND_CLEANUP (held YELLOW" in (world["out"] / "summary.md").read_text(encoding="utf-8")
+
+    # A cafe worth less than its building is held; below apartments (the lot table's own
+    # county class) it is a note.
+    pd.DataFrame([{**at, "tags": "amenity=cafe", "wkb": shapely.to_wkb(shapely.Point(50, 50))}]).to_parquet(marks / retail_land.MARKS)
+    for county_class, colour, reason in (("201", "yellow", retail_land.SHOP_VALUE), ("701", "green", retail_land.SHOP_HOMES)):
+        pd.DataFrame(
+            lots.to_dict("list") | {"LANDVAL": [1e5] * len(lots), "BLDGVAL": [9e5] * len(lots), "BLDGSQFT": [4e3] * len(lots), "STATECLASS": [county_class] * len(lots)}
+        ).to_parquet(world["normalized"] / "lots.parquet", index=False)
+        meta = assign(world["normalized"], world["bridge"], world["out"], shop_marks_dir=marks)
+        assert meta["assign"]["shop_lots"][reason] == [MEASURED]
+        assert colour in set(pd.read_parquet(world["out"] / "lots.parquet").query("TLID == @MEASURED")["colour"])
+
     with pytest.raises(SystemExit, match="no lot was checked for a shop's ground"):
         assign(world["normalized"], world["bridge"], world["out"], retail_land=tmp_path / "none")
+
+
+def test_a_lot_on_a_blocked_alley_goes_out_red(world, monkeypatch):
+    """FOLLOWUPS 545: Steph, 2026-12-27, "Red"."""
+    from flats.ingest import blocked_alley
+
+    monkeypatch.setattr(blocked_alley, "load", lambda: {MEASURED: "trees fill it"})
+    meta = assign(world["normalized"], world["bridge"], world["out"])
+    ours = pd.read_parquet(world["out"] / "lots.parquet").query("TLID == @MEASURED")
+    assert set(ours["colour"]) == {"red"} and all("ALLEY_BLOCKED" in r for r in ours["reasons"])
+    assert meta["assign"]["blocked_alley_lots"] == [MEASURED]
+    assert "ALLEY_BLOCKED (RED" in (world["out"] / "summary.md").read_text(encoding="utf-8")
 
 
 def test_a_street_end_green_cannot_go_out_with_its_windows_unasked(world: dict[str, Path]) -> None:

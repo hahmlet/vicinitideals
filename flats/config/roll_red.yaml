@@ -125,6 +125,189 @@ tiers:
       - {county: multnomah, tlid: "1N2E33AA  -00800", why: "OpenStreetMap (way 419607403: Gateway Center, 32.2 acres of shops)"}
       - {county: clackamas, tlid: "32E05C 00100", why: "OpenStreetMap (relation 20414888: Hilltop Shopping Center, 23.3 acres of shops)"}
       - {county: clackamas, tlid: "12E28BC06101", why: "OpenStreetMap (way 182779127: Johnson Creek Crossing, 30.2 acres of shops)"}
+      # FOLLOWUPS 553: lots YELLOW in rel34, half or more on ground named as one center of 2
+      # acres or more with 3 shops or more, most of them not car businesses, main streets left
+      # out. A lot inside a center with an owner of its own is part of it (Steph 2026-12-27 on
+      # the bank at San Rafael Center, "I'm going to go with no"; rulings.yaml
+      # 2026-12-27-own-lot-inside-a-shopping-centre-red). The 72 doubtful ones were looked at
+      # on the aerial, and 14 left YELLOW: bare ground, a street, an office, or across a road
+      # from the shops (names: rulings.yaml).
+      - {county: clackamas, tlid: "32E09BA00100", why: "OpenStreetMap (way 474107429: Berry Hill Shopping Center, 20.6 acres of shops)"}
+      - {county: clackamas, tlid: "32E09BA00400", why: "OpenStreetMap (way 474107429: Berry Hill Shopping Center, 20.6 acres of shops)"}
+      - {county: clackamas, tlid: "32E09BA00600", why: "OpenStreetMap (way 474107429: Berry Hill Shopping Center, 20.6 acres of shops)"}
+      - {county: clackamas, tlid: "32E09BA00700", why: "OpenStreetMap (way 474107429: Berry Hill Shopping Center, 20.6 acres of shops)"}
+      - {county: clackamas, tlid: "32E09BA00800", why: "OpenStreetMap (way 474107429: Berry Hill Shopping Center, 20.6 acres of shops)"}
+      - {county: clackamas, tlid: "22E04B 02700", why: "OpenStreetMap (way 33650202: Clackamas Promenade, 42.1 acres of shops)"}
+      - {county: clackamas, tlid: "22E04B 02800", why: "OpenStreetMap (way 33650202: Clackamas Promenade, 42.1 acres of shops)"}
+      - {county: clackamas, tlid: "22E04B 03200", why: "OpenStreetMap (way 33650202: Clackamas Promenade, 42.1 acres of shops)"}
+      - {county: clackamas, tlid: "22E04B 03300", why: "OpenStreetMap (way 33650202: Clackamas Promenade, 42.1 acres of shops)"}
+      - {county: clackamas, tlid: "22E04B 03400", why: "OpenStreetMap (way 33650202: Clackamas Promenade, 42.1 acres of shops)"}
+      - {county: clackamas, tlid: "22E04B 03500", why: "OpenStreetMap (way 33650202: Clackamas Promenade, 42.1 acres of shops)"}
+      - {county: clackamas, tlid: "12E33BC01400", why: "OpenStreetMap (way 552077341: Clackamas Square, 12.6 acres of shops)"}
+      - {county: clackamas, tlid: "12E33BC01700", why: "OpenStreetMap (way 552077341: Clackamas Square, 12.6 acres of shops)"}
+      - {county: clackamas, tlid: "21E01CA02900", why: "OpenStreetMap (way 655503745: Courtney Plaza, 3.7 acres of shops)"}
+      - {county: clackamas, tlid: "21E01CA03000", why: "OpenStreetMap (way 655503745: Courtney Plaza, 3.7 acres of shops)"}
+      - {county: clackamas, tlid: "22E20  01200", why: "OpenStreetMap (way 580970541: Gladstone Crossing, 7.3 acres of shops)"}
+      - {county: clackamas, tlid: "22E20  01300", why: "OpenStreetMap (way 580970541: Gladstone Crossing, 7.3 acres of shops)"}
+      - {county: clackamas, tlid: "22E09DC00500", why: "OpenStreetMap (way 533100642: Greenhouse Square, 6.9 acres of shops)"}
+      - {county: clackamas, tlid: "22E09DC00501", why: "OpenStreetMap (way 533100642: Greenhouse Square, 6.9 acres of shops)"}
+      - {county: clackamas, tlid: "22E09DC00802", why: "OpenStreetMap (way 533100642: Greenhouse Square, 6.9 acres of shops)"}
+      - {county: clackamas, tlid: "32E05C 00101", why: "OpenStreetMap (relation 20414888: Hilltop Shopping Center, 23.3 acres of shops)"}
+      - {county: clackamas, tlid: "32E05C 01100", why: "OpenStreetMap (relation 20414888: Hilltop Shopping Center, 23.3 acres of shops)"}
+      - {county: clackamas, tlid: "32E05C 01200", why: "OpenStreetMap (relation 20414888: Hilltop Shopping Center, 23.3 acres of shops)"}
+      - {county: clackamas, tlid: "32E05C 01300", why: "OpenStreetMap (relation 20414888: Hilltop Shopping Center, 23.3 acres of shops)"}
+      - {county: clackamas, tlid: "32E05C 01400", why: "OpenStreetMap (relation 20414888: Hilltop Shopping Center, 23.3 acres of shops)"}
+      - {county: clackamas, tlid: "32E05C 01500", why: "OpenStreetMap (relation 20414888: Hilltop Shopping Center, 23.3 acres of shops)"}
+      - {county: clackamas, tlid: "12E28BC01800", why: "OpenStreetMap (way 182779127: Johnson Creek Crossing, 30.2 acres of shops)"}
+      - {county: clackamas, tlid: "12E28BC02500", why: "OpenStreetMap (way 182779127: Johnson Creek Crossing, 30.2 acres of shops)"}
+      - {county: clackamas, tlid: "12E28BC02590", why: "OpenStreetMap (way 182779127: Johnson Creek Crossing, 30.2 acres of shops)"}
+      - {county: clackamas, tlid: "12E28BC06190", why: "OpenStreetMap (way 182779127: Johnson Creek Crossing, 30.2 acres of shops)"}
+      - {county: clackamas, tlid: "12E28CB03300", why: "OpenStreetMap (way 182779127: Johnson Creek Crossing, 30.2 acres of shops)"}
+      - {county: clackamas, tlid: "12E28CB03400", why: "OpenStreetMap (way 182779127: Johnson Creek Crossing, 30.2 acres of shops)"}
+      - {county: clackamas, tlid: "12E28CB03500", why: "OpenStreetMap (way 182779127: Johnson Creek Crossing, 30.2 acres of shops)"}
+      - {county: clackamas, tlid: "12E30CC08300", why: "OpenStreetMap (way 608687708: King Road Shopping Center, 6.3 acres of shops)"}
+      - {county: clackamas, tlid: "12E30CC08500", why: "OpenStreetMap (way 608687708: King Road Shopping Center, 6.3 acres of shops)"}
+      - {county: clackamas, tlid: "12E30CC08600", why: "OpenStreetMap (way 608687708: King Road Shopping Center, 6.3 acres of shops)"}
+      - {county: clackamas, tlid: "12E30CC08700", why: "OpenStreetMap (way 608687708: King Road Shopping Center, 6.3 acres of shops)"}
+      - {county: clackamas, tlid: "32E08AD01800", why: "OpenStreetMap (way 1132713970: O.C. Point, 2.8 acres of shops)"}
+      - {county: clackamas, tlid: "21E12BD00104", why: "OpenStreetMap (way 439833771: Oak Grove Center, 7.5 acres of shops)"}
+      - {county: clackamas, tlid: "21E12BD00105", why: "OpenStreetMap (way 439833771: Oak Grove Center, 7.5 acres of shops)"}
+      - {county: clackamas, tlid: "21E12BD00106", why: "OpenStreetMap (way 439833771: Oak Grove Center, 7.5 acres of shops)"}
+      - {county: clackamas, tlid: "21E12BD00107", why: "OpenStreetMap (way 439833771: Oak Grove Center, 7.5 acres of shops)"}
+      - {county: clackamas, tlid: "21E12BD00108", why: "OpenStreetMap (way 439833771: Oak Grove Center, 7.5 acres of shops)"}
+      - {county: clackamas, tlid: "22E29  01800", why: "OpenStreetMap (relation 20980664: Oregon City Shopping Center, 17.1 acres of shops)"}
+      - {county: clackamas, tlid: "12E32AD00100", why: "OpenStreetMap (way 497911835: Ross Center, 10.3 acres of shops)"}
+      - {county: clackamas, tlid: "12E32AD03702", why: "OpenStreetMap (way 497911835: Ross Center, 10.3 acres of shops)"}
+      - {county: clackamas, tlid: "32E05D 01200", why: "OpenStreetMap (way 500541141: South Ridge Center, 14.6 acres of shops)"}
+      - {county: clackamas, tlid: "32E05D 01206", why: "OpenStreetMap (way 500541141: South Ridge Center, 14.6 acres of shops)"}
+      - {county: clackamas, tlid: "32E05D 01209", why: "OpenStreetMap (way 500541141: South Ridge Center, 14.6 acres of shops)"}
+      - {county: clackamas, tlid: "32E05D 01211", why: "OpenStreetMap (way 500541141: South Ridge Center, 14.6 acres of shops)"}
+      - {county: clackamas, tlid: "12E29DD04000", why: "OpenStreetMap (way 552077307: Southgate Center, 4.3 acres of shops)"}
+      - {county: clackamas, tlid: "12E33DD01302", why: "OpenStreetMap (way 1132453283: Sunnyside Plaza, 2.5 acres of shops)"}
+      - {county: multnomah, tlid: "1S3E06CC  -02903", why: "OpenStreetMap (way 475413693: Division Crossing, 10.5 acres of shops)"}
+      - {county: multnomah, tlid: "1S2E09CB  -08801", why: "OpenStreetMap (way 93292071: Eastport Plaza, 44.4 acres of shops)"}
+      - {county: multnomah, tlid: "1S2E09CC  -00101", why: "OpenStreetMap (way 93292071: Eastport Plaza, 44.4 acres of shops)"}
+      - {county: multnomah, tlid: "1S2E09CC  -00102", why: "OpenStreetMap (way 93292071: Eastport Plaza, 44.4 acres of shops)"}
+      - {county: multnomah, tlid: "1S2E09CC  -00107", why: "OpenStreetMap (way 93292071: Eastport Plaza, 44.4 acres of shops)"}
+      - {county: multnomah, tlid: "1S2E09CC  -00108", why: "OpenStreetMap (way 93292071: Eastport Plaza, 44.4 acres of shops)"}
+      - {county: multnomah, tlid: "1S2E09CC  -00109", why: "OpenStreetMap (way 93292071: Eastport Plaza, 44.4 acres of shops)"}
+      - {county: multnomah, tlid: "1S2E09CC  -04500", why: "OpenStreetMap (way 93292071: Eastport Plaza, 44.4 acres of shops)"}
+      - {county: multnomah, tlid: "1S2E09CC  -04600", why: "OpenStreetMap (way 93292071: Eastport Plaza, 44.4 acres of shops)"}
+      - {county: multnomah, tlid: "1S2E09CC  -04700", why: "OpenStreetMap (way 93292071: Eastport Plaza, 44.4 acres of shops)"}
+      - {county: multnomah, tlid: "1S2E17AD  -00600", why: "OpenStreetMap (way 479824245: Emmert International Marketplace, 6.7 acres of shops)"}
+      - {county: multnomah, tlid: "1S2E17AD  -00700", why: "OpenStreetMap (way 479824245: Emmert International Marketplace, 6.7 acres of shops)"}
+      - {county: multnomah, tlid: "1N1E23DC  -19900", why: "OpenStreetMap (way 409632703: Fremont Place, 2.8 acres of shops)"}
+      - {county: multnomah, tlid: "1N2E33AA  -00101", why: "OpenStreetMap (way 419607403: Gateway Center, 32.2 acres of shops)"}
+      - {county: multnomah, tlid: "1N2E34DA  -00101", why: "OpenStreetMap (way 500320880: Glisan Street Station, 17.6 acres of shops)"}
+      - {county: multnomah, tlid: "1N2E34DA  -00102", why: "OpenStreetMap (way 500320880: Glisan Street Station, 17.6 acres of shops)"}
+      - {county: multnomah, tlid: "1N2E34DA  -00106", why: "OpenStreetMap (way 500320880: Glisan Street Station, 17.6 acres of shops)"}
+      - {county: multnomah, tlid: "2N1E34C   -00604", why: "OpenStreetMap (way 388358951: Harbor Shops, 6.4 acres of shops)"}
+      - {county: multnomah, tlid: "2N1E34C   -00605", why: "OpenStreetMap (way 388358951: Harbor Shops, 6.4 acres of shops)"}
+      - {county: multnomah, tlid: "2N1E33    -00100", why: "OpenStreetMap (way 388356704: Jantzen Beach Center, 75.7 acres of shops)"}
+      - {county: multnomah, tlid: "2N1E33D   -00600", why: "OpenStreetMap (way 388356704: Jantzen Beach Center, 75.7 acres of shops)"}
+      - {county: multnomah, tlid: "1S1E22BD  -00101", why: "OpenStreetMap (way 317022801: Macadam Village, 2.2 acres of shops)"}
+      - {county: multnomah, tlid: "1S2E04A   -01604", why: "OpenStreetMap (way 405001735: Mall 205, 35.5 acres of shops)"}
+      - {county: multnomah, tlid: "1S3E07CD  -01400", why: "OpenStreetMap (way 558341720: Meadowland Center, 14.6 acres of shops)"}
+      - {county: multnomah, tlid: "1S3E07CD  -01500", why: "OpenStreetMap (way 558341720: Meadowland Center, 14.6 acres of shops)"}
+      - {county: multnomah, tlid: "1S3E07CD  -01600", why: "OpenStreetMap (way 558341720: Meadowland Center, 14.6 acres of shops)"}
+      - {county: multnomah, tlid: "1S3E07CD  -01700", why: "OpenStreetMap (way 558341720: Meadowland Center, 14.6 acres of shops)"}
+      - {county: multnomah, tlid: "1S3E07CD  -01800", why: "OpenStreetMap (way 558341720: Meadowland Center, 14.6 acres of shops)"}
+      - {county: multnomah, tlid: "1S3E07CD  -01900", why: "OpenStreetMap (way 558341720: Meadowland Center, 14.6 acres of shops)"}
+      - {county: multnomah, tlid: "1S3E07CD  -02200", why: "OpenStreetMap (way 558341720: Meadowland Center, 14.6 acres of shops)"}
+      - {county: multnomah, tlid: "1N2E35BC  -05999", why: "OpenStreetMap (way 500320869: Menlo Park Plaza, 9.7 acres of shops)"}
+      - {county: multnomah, tlid: "1N2E35BC  -06104", why: "OpenStreetMap (way 500320869: Menlo Park Plaza, 9.7 acres of shops)"}
+      - {county: multnomah, tlid: "1S2E11BB  -06700", why: "OpenStreetMap (way 1207896672: Midway Plaza, 3.6 acres of shops)"}
+      - {county: multnomah, tlid: "1S2E11BB  -07000", why: "OpenStreetMap (way 1207896672: Midway Plaza, 3.6 acres of shops)"}
+      - {county: multnomah, tlid: "1S1E12DB  -00300", why: "OpenStreetMap (way 421432987: Powell Center, 2.9 acres of shops)"}
+      - {county: multnomah, tlid: "1S2E08AD  -12900", why: "OpenStreetMap (way 424620717: Powell Street Station, 9.1 acres of shops)"}
+      - {county: multnomah, tlid: "1N2E29BA  -00202", why: "OpenStreetMap (way 498995295: Rose City Center, 4.8 acres of shops)"}
+      - {county: multnomah, tlid: "1N2E26CC  -04300", why: "OpenStreetMap (way 482071365: San Rafael Center, 14.1 acres of shops)"}
+      - {county: multnomah, tlid: "1N2E23DA  -01000", why: "OpenStreetMap (way 1128109025: Sandy Plaza, 2.1 acres of shops)"}
+      - {county: multnomah, tlid: "1S2E18CB  -09500", why: "OpenStreetMap (way 459788607: Woodstock Shopping Center, 8.2 acres of shops)"}
+      - {county: multnomah, tlid: "1S2E18CB  -09501", why: "OpenStreetMap (way 459788607: Woodstock Shopping Center, 8.2 acres of shops)"}
+      - {county: multnomah, tlid: "1S2E18CB  -14000", why: "OpenStreetMap (way 459788607: Woodstock Shopping Center, 8.2 acres of shops)"}
+      - {county: multnomah, tlid: "1S2E18CB  -14100", why: "OpenStreetMap (way 459788607: Woodstock Shopping Center, 8.2 acres of shops)"}
+      - {county: multnomah, tlid: "1S2E18CB  -14200", why: "OpenStreetMap (way 459788607: Woodstock Shopping Center, 8.2 acres of shops)"}
+      - {county: washington, tlid: "1S114AD02500", why: "OpenStreetMap (way 440447634: Apple Way Corner, 4.3 acres of shops)"}
+      - {county: washington, tlid: "1S114AD02700", why: "OpenStreetMap (way 440447634: Apple Way Corner, 4.3 acres of shops)"}
+      - {county: washington, tlid: "1S113BC01000", why: "OpenStreetMap (way 1174496692: Apple Way Market, 3.0 acres of shops)"}
+      - {county: washington, tlid: "1S109DD00108", why: "OpenStreetMap (way 441375542: Beaver Creek Village, 2.3 acres of shops)"}
+      - {county: washington, tlid: "1S109DD00110", why: "OpenStreetMap (way 441375542: Beaver Creek Village, 2.3 acres of shops)"}
+      - {county: washington, tlid: "1S115AB01101", why: "OpenStreetMap (way 31697976: Beaverton Town Square, 37.4 acres of shops)"}
+      - {county: washington, tlid: "1S115AB01200", why: "OpenStreetMap (way 31697976: Beaverton Town Square, 37.4 acres of shops)"}
+      - {county: washington, tlid: "1S115AB01300", why: "OpenStreetMap (way 31697976: Beaverton Town Square, 37.4 acres of shops)"}
+      - {county: washington, tlid: "1S115AB01500", why: "OpenStreetMap (way 31697976: Beaverton Town Square, 37.4 acres of shops)"}
+      - {county: washington, tlid: "1S115BA00300", why: "OpenStreetMap (way 31697976: Beaverton Town Square, 37.4 acres of shops)"}
+      - {county: washington, tlid: "1S115BA01401", why: "OpenStreetMap (way 31697976: Beaverton Town Square, 37.4 acres of shops)"}
+      - {county: washington, tlid: "1S115BA02000", why: "OpenStreetMap (way 31697976: Beaverton Town Square, 37.4 acres of shops)"}
+      - {county: washington, tlid: "1S110DC00100", why: "OpenStreetMap (way 317891767: Canyon Crossroads, 7.7 acres of shops)"}
+      - {county: washington, tlid: "1S110DC00302", why: "OpenStreetMap (way 317891767: Canyon Crossroads, 7.7 acres of shops)"}
+      - {county: washington, tlid: "1S110CD00900", why: "OpenStreetMap (way 178251857: Canyon Place, 12.4 acres of shops)"}
+      - {county: washington, tlid: "1S110CD01300", why: "OpenStreetMap (way 454416910: Canyon Town Center, 5.7 acres of shops)"}
+      - {county: washington, tlid: "1S110CD01301", why: "OpenStreetMap (way 454416910: Canyon Town Center, 5.7 acres of shops)"}
+      - {county: washington, tlid: "1S115BB00200", why: "OpenStreetMap (way 454416910: Canyon Town Center, 5.7 acres of shops)"}
+      - {county: washington, tlid: "1S1090000200", why: "OpenStreetMap (relation 13389187: Cedar Hills Crossing, 70.5 acres of shops)"}
+      - {county: washington, tlid: "1S109AD01600", why: "OpenStreetMap (relation 13389187: Cedar Hills Crossing, 70.5 acres of shops)"}
+      - {county: washington, tlid: "1S109AD03400", why: "OpenStreetMap (relation 13389187: Cedar Hills Crossing, 70.5 acres of shops)"}
+      - {county: washington, tlid: "1S109AD03500", why: "OpenStreetMap (relation 13389187: Cedar Hills Crossing, 70.5 acres of shops)"}
+      - {county: washington, tlid: "1S109AD03600", why: "OpenStreetMap (relation 13389187: Cedar Hills Crossing, 70.5 acres of shops)"}
+      - {county: washington, tlid: "1S109DB00200", why: "OpenStreetMap (relation 13389187: Cedar Hills Crossing, 70.5 acres of shops)"}
+      - {county: washington, tlid: "1S109DB00300", why: "OpenStreetMap (relation 13389187: Cedar Hills Crossing, 70.5 acres of shops)"}
+      - {county: washington, tlid: "1S109DC00100", why: "OpenStreetMap (relation 13389187: Cedar Hills Crossing, 70.5 acres of shops)"}
+      - {county: washington, tlid: "1N226C000500", why: "OpenStreetMap (way 431313170: Crossroads at Orenco Station, 55.0 acres of shops)"}
+      - {county: washington, tlid: "1N226C000600", why: "OpenStreetMap (way 431313170: Crossroads at Orenco Station, 55.0 acres of shops)"}
+      - {county: washington, tlid: "1N226CC09500", why: "OpenStreetMap (way 431313170: Crossroads at Orenco Station, 55.0 acres of shops)"}
+      - {county: washington, tlid: "1N226CC09600", why: "OpenStreetMap (way 431313170: Crossroads at Orenco Station, 55.0 acres of shops)"}
+      - {county: washington, tlid: "1N226CC09700", why: "OpenStreetMap (way 431313170: Crossroads at Orenco Station, 55.0 acres of shops)"}
+      - {county: washington, tlid: "1N226CC09900", why: "OpenStreetMap (way 431313170: Crossroads at Orenco Station, 55.0 acres of shops)"}
+      - {county: washington, tlid: "1N226CD00500", why: "OpenStreetMap (way 431313170: Crossroads at Orenco Station, 55.0 acres of shops)"}
+      - {county: washington, tlid: "1N226CD00600", why: "OpenStreetMap (way 431313170: Crossroads at Orenco Station, 55.0 acres of shops)"}
+      - {county: washington, tlid: "1N226CD00700", why: "OpenStreetMap (way 431313170: Crossroads at Orenco Station, 55.0 acres of shops)"}
+      - {county: washington, tlid: "1N226CD00800", why: "OpenStreetMap (way 431313170: Crossroads at Orenco Station, 55.0 acres of shops)"}
+      - {county: washington, tlid: "1N226CD00900", why: "OpenStreetMap (way 431313170: Crossroads at Orenco Station, 55.0 acres of shops)"}
+      - {county: washington, tlid: "1N226CD01000", why: "OpenStreetMap (way 431313170: Crossroads at Orenco Station, 55.0 acres of shops)"}
+      - {county: washington, tlid: "1S124DB01100", why: "OpenStreetMap (way 758756830: Garden Home Marketplace, 5.6 acres of shops)"}
+      - {county: washington, tlid: "1S109AA09800", why: "OpenStreetMap (way 184532270: Glider Ridge, 4.5 acres of shops)"}
+      - {county: washington, tlid: "1S109AA09900", why: "OpenStreetMap (way 184532270: Glider Ridge, 4.5 acres of shops)"}
+      - {county: washington, tlid: "1S109DD03100", why: "OpenStreetMap (way 32943339: Hall Street Center, 3.7 acres of shops)"}
+      - {county: washington, tlid: "1S121BB16100", why: "OpenStreetMap (way 490598488: Hyland Hills, 9.2 acres of shops)"}
+      - {county: washington, tlid: "1S121BB16200", why: "OpenStreetMap (way 490598488: Hyland Hills, 9.2 acres of shops)"}
+      - {county: washington, tlid: "1S121BB16700", why: "OpenStreetMap (way 490598488: Hyland Hills, 9.2 acres of shops)"}
+      - {county: washington, tlid: "1S121BB16800", why: "OpenStreetMap (way 490598488: Hyland Hills, 9.2 acres of shops)"}
+      - {county: washington, tlid: "1S120AA00103", why: "OpenStreetMap (way 490598489: Murray Crossing, 3.1 acres of shops)"}
+      - {county: washington, tlid: "1S120AA00201", why: "OpenStreetMap (way 490598489: Murray Crossing, 3.1 acres of shops)"}
+      - {county: washington, tlid: "1S132DA00900", why: "OpenStreetMap (way 181190813: Murray Scholls Town Center, 21.0 acres of shops)"}
+      - {county: washington, tlid: "1S132DA01000", why: "OpenStreetMap (way 181190813: Murray Scholls Town Center, 21.0 acres of shops)"}
+      - {county: washington, tlid: "1S132AD00300", why: "OpenStreetMap (way 181190823: Murrayhill Marketplace, 12.5 acres of shops)"}
+      - {county: washington, tlid: "2S124A003000", why: "OpenStreetMap (way 418198696: Nyberg Rivers, 27.8 acres of shops)"}
+      - {county: washington, tlid: "2S124A003100", why: "OpenStreetMap (way 418198696: Nyberg Rivers, 27.8 acres of shops)"}
+      - {county: washington, tlid: "2S124B001602", why: "OpenStreetMap (way 418198696: Nyberg Rivers, 27.8 acres of shops)"}
+      - {county: washington, tlid: "2S124B002000", why: "OpenStreetMap (way 418198696: Nyberg Rivers, 27.8 acres of shops)"}
+      - {county: washington, tlid: "2N331CC04100", why: "OpenStreetMap (way 152263679: Oak Village Shopping Center, 4.6 acres of shops)"}
+      - {county: washington, tlid: "2N331CC04200", why: "OpenStreetMap (way 152263679: Oak Village Shopping Center, 4.6 acres of shops)"}
+      - {county: washington, tlid: "1S103A001600", why: "OpenStreetMap (way 37679767: Peterkort Towne Square, 16.3 acres of shops)"}
+      - {county: washington, tlid: "1S126BC00200", why: "OpenStreetMap (way 412602805: Progress Plaza, 5.6 acres of shops)"}
+      - {county: washington, tlid: "2S105AA02301", why: "OpenStreetMap (way 186839823: Progress Ridge Townsquare, 14.4 acres of shops)"}
+      - {county: washington, tlid: "1S126BC00300", why: "OpenStreetMap (way 412840915: Progress Square, 2.5 acres of shops)"}
+      - {county: washington, tlid: "2S105AA03200", why: "OpenStreetMap (way 454770801: Shoppes at Progress Ridge, 6.4 acres of shops)"}
+      - {county: washington, tlid: "2S105AA03300", why: "OpenStreetMap (way 454770801: Shoppes at Progress Ridge, 6.4 acres of shops)"}
+      - {county: washington, tlid: "2S105AA03500", why: "OpenStreetMap (way 454770801: Shoppes at Progress Ridge, 6.4 acres of shops)"}
+      - {county: washington, tlid: "1S120CC00200", why: "OpenStreetMap (way 441715419: Summercrest Plaza, 2.4 acres of shops)"}
+      - {county: washington, tlid: "2S105BC07700", why: "OpenStreetMap (way 1050797470: The Village at Scholls, 3.3 acres of shops)"}
+      - {county: washington, tlid: "1N134CC01300", why: "OpenStreetMap (way 353145054: Timberland Town Center, 7.4 acres of shops)"}
+      - {county: washington, tlid: "1N134CC01400", why: "OpenStreetMap (way 353145054: Timberland Town Center, 7.4 acres of shops)"}
+      - {county: washington, tlid: "1S114AC00100", why: "OpenStreetMap (way 429001059: Valley Plaza, 14.3 acres of shops)"}
+      - {county: washington, tlid: "1S114AC00200", why: "OpenStreetMap (way 429001059: Valley Plaza, 14.3 acres of shops)"}
+      - {county: washington, tlid: "1S114AC01700", why: "OpenStreetMap (way 429001059: Valley Plaza, 14.3 acres of shops)"}
+      - {county: washington, tlid: "1S109AD02600", why: "OpenStreetMap (way 32943267: Walker Center, 8.5 acres of shops)"}
+      - {county: washington, tlid: "1S109AD02800", why: "OpenStreetMap (way 32943267: Walker Center, 8.5 acres of shops)"}
+      - {county: washington, tlid: "1S105BA01100", why: "OpenStreetMap (way 27592097: Walker Road Fred Meyer Shopping Center, 17.3 acres of shops)"}
+      - {county: washington, tlid: "1S105BA01200", why: "OpenStreetMap (way 52974928: Waterhouse Commons, 8.6 acres of shops)"}
+      - {county: washington, tlid: "1S105BA01300", why: "OpenStreetMap (way 52974928: Waterhouse Commons, 8.6 acres of shops)"}
+      - {county: washington, tlid: "1S105BA01401", why: "OpenStreetMap (way 52974928: Waterhouse Commons, 8.6 acres of shops)"}
+      - {county: washington, tlid: "1S105BA01600", why: "OpenStreetMap (way 52974928: Waterhouse Commons, 8.6 acres of shops)"}
+      - {county: washington, tlid: "1S105BA01700", why: "OpenStreetMap (way 52974928: Waterhouse Commons, 8.6 acres of shops)"}
+      - {county: washington, tlid: "1S105BA02000", why: "OpenStreetMap (way 52974928: Waterhouse Commons, 8.6 acres of shops)"}
   public_use:
     # A public body's building or ground still in use is RED (Steph
     # 2026-12-24, FOLLOWUPS 506; rulings.yaml

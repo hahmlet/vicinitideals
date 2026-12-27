@@ -300,6 +300,9 @@ def test_new_houses_do_not_spare_a_tract_or_public_land() -> None:
         ("multnomah", "1N2E33AA  -00800", {}, "shopping_centre"),
         ("clackamas", "32E05C 00100", {}, "shopping_centre"),
         ("clackamas", "12E28BC06101", {}, "shopping_centre"),
+        # A bank on its own lot in a centre (Steph 2026-12-27), and a road strip behind one: not in it.
+        ("multnomah", "1N2E26CC  -04300", {}, "shopping_centre"),
+        ("multnomah", "2N1E33D   -00100", {}, None),
         ("washington", "1N333DD90001", {"PROP_CODE": "221"}, "public_use"),
         ("clackamas", "21E23DC04800", {"PROP_CODE": "100", "LANDVAL": 277_243.0, "TOTALVAL": 277_243.0}, "public_ground"),
         ("multnomah", "1S1E26AB  -01400", {}, None),  # a school that rents: held YELLOW
