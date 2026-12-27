@@ -66,6 +66,8 @@ def test_a_lot_nobody_looked_at_is_held_and_a_red_one_is_left_alone():
         ("min_share: 0.5", "min_share: 0", "not a share"),
         ("unread: {answer: hold", "unread: {answer: clear", "nobody has looked at is held"),
         ("vacant: {answer: clear", "vacant: {answer: green", "hold or clear"),
+        ("small: hold", "small: green", "need hold or clear"),
+        ("small: hold", "smal: clear", "hold or clear"),  # a kind left with no answer
         ("kind: a, saw: x", "kind: b, saw: x", "no known kind"),
         ("kind: a, saw: x", "kind: unread, saw: x", "no known kind"),
         ("kind: a, saw: x", "kind: vacant", "without saying"),
@@ -73,7 +75,7 @@ def test_a_lot_nobody_looked_at_is_held_and_a_red_one_is_left_alone():
 )
 def test_a_config_that_could_open_a_lot_by_mistake_is_refused(tmp_path, was, now, said):
     text = (
-        "min_share: 0.5\nlayer: x\nkinds:\n  unread: {answer: hold, words: w}\n  a: {answer: hold, words: w}\n"
+        "min_share: 0.5\nlayer: x\nasked: {small: hold}\nkinds:\n  unread: {answer: hold, words: w}\n  a: {answer: small, words: w}\n"
         "  vacant: {answer: clear, words: w}\nlooked:\n  - {county: c, tlid: T, kind: a, saw: x}\n"
     )
     path = tmp_path / "retail_land.yaml"
@@ -82,6 +84,29 @@ def test_a_config_that_could_open_a_lot_by_mistake_is_refused(tmp_path, was, now
     path.write_text(text.replace(was, now), encoding="utf-8")
     with pytest.raises(ValueError, match=said):
         shops.load_rules(path)
+
+
+def test_the_groups_steph_has_not_answered_are_held_and_switch_one_by_one(tmp_path):
+    """One word clears small shops or car businesses; no big store, car park shops
+    share or doubtful building goes with them (FOLLOWUPS 543)."""
+    text, line = shops.CONFIG.read_text(encoding="utf-8"), "\nasked: {small_shop: hold, car_business: hold}\n"
+    assert line in text
+
+    def cleared(answer):
+        path = tmp_path / "retail_land.yaml"
+        path.write_text(text.replace(line, f"\nasked: {answer}\n"), encoding="utf-8")
+        return {k for k, v in shops.load_rules(path).kinds.items() if v.answer == shops.CLEAR}
+
+    today = {"vacant", "not_a_shop"}
+    assert {k for k, v in shops.load_rules().kinds.items() if v.answer == shops.CLEAR} == today
+    assert cleared("{small_shop: clear, car_business: hold}") == today | {"strip", "one_shop"}
+    assert cleared("{small_shop: clear, car_business: clear}") == today | {"strip", "one_shop", "car_business"}
+    kind = {t: k for (_, t), (k, _) in shops.load_rules().looked.items()}
+    # A lone supermarket's car park, a lot of a 2.9 acre plaza, an animal clinic, a closed garage.
+    assert [kind[t] for t in ("1N2E19DA  -11501", "1N2E32DD  -00500", "1S2E16CB  -04300", "1S2E16BB  -13800")] == [
+        "big_store", "shared", "unclear", "unclear",
+    ]
+    assert kind["1N2E22BB  -04100"] == kind["1S2E01BB  -08200"] == "not_a_shop"  # a truck yard, an empty warehouse
 
 
 def test_the_pull_keeps_shop_ground_only():

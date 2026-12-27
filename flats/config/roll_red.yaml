@@ -104,7 +104,8 @@ tiers:
     # Garden Home Marketplace). landuse=retail also covers single stores, so it
     # is not read as a rule: these are the GREENs of run 158 at least half on
     # ground OpenStreetMap names as one centre, of 2 acres or more, with several
-    # shops on it. Read 2026-12-25. Shop ground with no such name is held YELLOW by
+    # shops on it, read 2026-12-25, and three such lots that rel34 lifted from RED to
+    # YELLOW, read 2026-12-26. Shop ground with no such name is held YELLOW by
     # retail_land.yaml (FOLLOWUPS 543), where 1N2E35BC -03800 went 2026-12-26: a
     # fenced storage yard beside Menlo Park Plaza, not its car park.
     enabled: true
@@ -121,6 +122,9 @@ tiers:
       - {county: multnomah, tlid: "1S2E18CB  -13900", why: "OpenStreetMap (way 459788607: Woodstock Shopping Center, 8.2 acres of shops)"}
       - {county: multnomah, tlid: "1S3E07CD  -02100", why: "OpenStreetMap (way 558341720: Meadowland Center, 14.6 acres of shops)"}
       - {county: multnomah, tlid: "2N1E34C   -00606", why: "OpenStreetMap (way 388358951: Harbor Shops, 6.4 acres of shops)"}
+      - {county: multnomah, tlid: "1N2E33AA  -00800", why: "OpenStreetMap (way 419607403: Gateway Center, 32.2 acres of shops)"}
+      - {county: clackamas, tlid: "32E05C 00100", why: "OpenStreetMap (relation 20414888: Hilltop Shopping Center, 23.3 acres of shops)"}
+      - {county: clackamas, tlid: "12E28BC06101", why: "OpenStreetMap (way 182779127: Johnson Creek Crossing, 30.2 acres of shops)"}
   public_use:
     # A public body's building or ground still in use is RED (Steph
     # 2026-12-24, FOLLOWUPS 506; rulings.yaml
@@ -186,6 +190,7 @@ tiers:
       - {county: washington, tlid: "1N301DB06800", why: "owner of record (City of North Plains) and OpenStreetMap (way 322143544: city hall)"}
       - {county: washington, tlid: "1N301DB06802", why: "owner of record (City of North Plains) and OpenStreetMap (way 322143545: the public library)"}
       - {county: washington, tlid: "1N333DD05000", why: "owner of record (City of Cornelius) and OpenStreetMap (way 317136634: the Civic Center: city hall, and a fire station)"}
+      - {county: washington, tlid: "1N333DD90001", why: "owner of record (City of Cornelius) and OpenStreetMap (node 13710607186: the public library)"}
       - {county: washington, tlid: "1N436B004300", why: "owner of record (Oregon Department of Forestry) and OpenStreetMap (way 1429393893: its offices and yard)"}
       - {county: washington, tlid: "1N436B004400", why: "owner of record (Oregon Department of Forestry) and OpenStreetMap (way 1429393893: its offices and yard)"}
       - {county: washington, tlid: "1S1080002500", why: "owner of record (TriMet) and OpenStreetMap (way 51190751: the light-rail line and its park-and-ride)"}
@@ -204,6 +209,16 @@ tiers:
       - {county: washington, tlid: "2S131CB11500", why: "owner of record (City of Sherwood) and OpenStreetMap (way 32490514: the city's recreation center)"}
       - {county: washington, tlid: "2S132BC05300", why: "owner of record (City of Sherwood) and OpenStreetMap (way 353116443: the Heritage Center, a museum)"}
       - {county: washington, tlid: "2S132BD06900", why: "owner of record (City of Sherwood) and OpenStreetMap (way 32334085: the public library and city hall)"}
+  public_ground:
+    # Bare land a public body owns is RED (Steph 2026-10-06: "municipal, parks";
+    # rulings.yaml 2026-10-06-institutional-land-red). public_land and
+    # public_owner below read it off Washington's codes and Multnomah's list;
+    # Clackamas's roll marks neither, so there owner_record.py holds the lot
+    # YELLOW until a person reads it, and it is named here.
+    enabled: true
+    words: public land
+    lots:
+      - {county: clackamas, tlid: "21E23DC04800", why: "owner of record (City of West Linn, read 2026-12-26), no building on the roll, and the aerial (a wooded strip behind houses)"}
   public_land:
     enabled: true
     # code: 920 school, 930 cemetery, 940 city, 950 county, 960 state,

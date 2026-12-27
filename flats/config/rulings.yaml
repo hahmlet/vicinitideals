@@ -13284,10 +13284,13 @@
     keeps what it measured. YELLOW until Steph answers: a small strip of shops, a
     single shop or restaurant on its own lot, and a car business (car lot, garage,
     fuel station, car wash).
+    Held whatever that answer is: a supermarket or big store with its own large car
+    park, a car park several shops share, and a building nobody could tell is a shop.
   effect: >-
     RETAIL_LAND, flag RETAIL-LAND, put on at the assign step, so no re-scan. Read on
     every run, so a lot that turns GREEN on shop ground later is held until somebody
-    looks. FOLLOWUPS 543.
+    looks. Steph's answer is one word for each group, `asked` in retail_land.yaml.
+    FOLLOWUPS 543.
   source: coordinator call 2026-12-26 (lane retail-land-543, FOLLOWUPS 543)
   encoded_in:
     - flats/config/retail_land.yaml

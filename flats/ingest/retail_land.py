@@ -84,7 +84,11 @@ def load_rules(path: Path = CONFIG) -> Rules:
     share = float(doc["min_share"])
     if not 0 < share <= 1:
         raise ValueError(f"{path.name}: min_share {share} is not a share")
-    kinds = {k: Kind(v["answer"], str(v["words"]).strip()) for k, v in doc["kinds"].items()}
+    # The groups Steph has not answered, each switched by its one word.
+    asked = doc.get("asked") or {}
+    if bad := sorted(k for k, v in asked.items() if v not in (HOLD, CLEAR)):
+        raise ValueError(f"{path.name}: asked {bad} need hold or clear")
+    kinds = {k: Kind(asked.get(v["answer"], v["answer"]), str(v["words"]).strip()) for k, v in doc["kinds"].items()}
     if bad := sorted(k for k, v in kinds.items() if v.answer not in (HOLD, CLEAR) or not v.words):
         raise ValueError(f"{path.name}: {bad} need an answer (hold or clear) and words")
     if kinds[UNREAD].answer != HOLD:
