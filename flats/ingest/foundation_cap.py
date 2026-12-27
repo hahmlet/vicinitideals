@@ -249,7 +249,7 @@ UNREAD_WORDS = "foundation: not measured (no building drawn to read the doors of
 #: ground: 1N128CD08400 read YELLOW or RED by how many lots its worker had
 #: screened before it (FOLLOWUPS 310).
 _CACHE: dict[Any, dict[str, Any]] = {}
-_CACHE_MAX = 512
+_CACHE_MAX = 4096
 _DEMS: dict[int, tuple[Any, Any]] = {}
 #: The ground along this lot's street lines (:func:`_street_ground`); one lot's
 #: only, as :data:`_CACHE`.
@@ -576,6 +576,13 @@ def _terrain_key(terrain: Any) -> Any:
     return (tiles, coarse) if tiles or coarse is not None else Itself(terrain)
 
 
+def _make_room(held: dict[Any, Any]) -> None:
+    """Drop the oldest of ``held`` where it is full. Emptying it whole lost
+    what a slow lot asks again: 32E05D 00209 measured half its plans twice."""
+    while len(held) >= _CACHE_MAX:
+        held.pop(next(iter(held)))
+
+
 def forget() -> None:
     """Empty the facts kept so far: called before each lot, so nothing a lot
     reads can turn on which lots its worker screened first (FOLLOWUPS 310).
@@ -608,8 +615,7 @@ def _placed(
     key = (json.dumps((ring, court, lane)), tuple(streets), _terrain_key(terrain), Itself(s),
            None if lot is None else lot.wkb, lower_in, tuple(sorted(asked.items())))
     if (got := _PLACED.get(key)) is None:
-        if len(_PLACED) >= _CACHE_MAX:
-            _PLACED.clear()
+        _make_room(_PLACED)
         got = _PLACED[key] = place.place(
             ring, streets, dem_of(terrain), s, court=court, lane=lane, lot=lot, lower_in=lower_in, **asked)
     return got
@@ -728,8 +734,7 @@ def facts_for(
                 read, key=lambda e: (_ENTRANCE_WORST.get((e or {}).get("state"), 0), (e or {}).get("height_in") or 0.0))
         if exposure is not None:
             facts["exposure"] = exposure_rules.exposure_facts(methods[c.best], exposure)
-    if len(_CACHE) >= _CACHE_MAX:
-        _CACHE.clear()
+    _make_room(_CACHE)
     _CACHE[key] = facts
     return facts
 

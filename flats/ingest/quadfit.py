@@ -289,6 +289,7 @@ from flats.ingest import (
     drive_bends,
     drive_elsewhere,
     each_reading,
+    edge_clear,
     either_street,
     far_doors,
     front_max_place,
@@ -2343,6 +2344,9 @@ class QuadfitLot:
     #: which sets it on the second screen of a lot whose plan stands on it);
     #: "": not at all, the plan is read against it at the end.
     utility_closed: str = ""
+    #: Whether the other side of :attr:`drawn_edges` is closed to the plan
+    #: (:func:`flats.ingest.edge_clear.closed`, FOLLOWUPS 508).
+    edges_closed: bool = False
     #: The street ends near the lot (:mod:`flats.geom.stub_end`); empty on a
     #: cul-de-sac lot and where nobody measured them.
     stub_ends: tuple[StubRay, ...] = ()
@@ -3175,7 +3179,7 @@ def envelope_for(
         fallback, lot.facts.envelope_rear_ft, "quadfit", ground=on_lot, yards_read=False
     )
     if lot.lot_geom is None or lot.edges is None or lot.edges.tier is Tier.landlocked:
-        return clear_of_utility.room(lot, quadfit)
+        return _off_closed(lot, quadfit)
     edges = dedicated(lot.edges, rules, lot.zone)
     split = rear_off_alley(lot.edges)
     part = alleyed is not None and part_rear_alley(lot)
@@ -3186,7 +3190,7 @@ def envelope_for(
         depth_rear_ft=depth_rear_ft,
     )
     if setbacks is None:
-        return clear_of_utility.room(lot, quadfit)
+        return _off_closed(lot, quadfit)
     # A utility easement the code forbids building on, assumed along every
     # street line where Steph's ruling reaches the lot (FOLLOWUPS 43).
     setbacks = easement.floored(setbacks, lot.facts.easement_street_ft)
@@ -3227,7 +3231,7 @@ def envelope_for(
         # Only the rear is in doubt, and the court's ground takes no rear:
         # it is cut from the front and side yards these rules do resolve
         # (FOLLOWUPS 33(c)), not the whole lot.
-        return clear_of_utility.room(lot, dataclasses.replace(
+        return _off_closed(lot, dataclasses.replace(
             quadfit, ground=lot.searches.ground(lot.lot_geom, edges, _open_rear(setbacks, strip), less=taken),
             yards_read=True,
         ))
@@ -3263,7 +3267,13 @@ def envelope_for(
             _open_rear(setbacks, strip), side_ft=strip, side_larger_ft=None, larger_side=None
         )
         side_ground = lot.searches.ground(lot.lot_geom, edges, opened, less=taken)
-    return clear_of_utility.room(lot, Envelope(geom, cut, "flats", setbacks, ground, side_ground=side_ground))
+    return _off_closed(lot, Envelope(geom, cut, "flats", setbacks, ground, side_ground=side_ground))
+
+
+def _off_closed(lot: QuadfitLot, env: Envelope) -> Envelope:
+    """``env`` less the ground closed to this screen's plan: under a pipe or a
+    power line, and across a traced district's line."""
+    return edge_clear.room(lot, clear_of_utility.room(lot, env))
 
 
 def _open_rear(setbacks: Setbacks, strip: float) -> Setbacks:
@@ -12378,7 +12388,12 @@ def screen_lot(
     The very last asks where the plan all of that kept stands: on a public pipe
     or at a power line, the lot is all of it once more with that ground closed
     to the building, and is held YELLOW where no plan stands clear
-    (:func:`flats.ingest.clear_of_utility.checked`)."""
+    (:func:`flats.ingest.clear_of_utility.checked`).
+
+    Just before it, a lot YELLOW on a plan that stands across a traced
+    district's line is all of it once more with the piece across that line
+    closed, taken only where GREEN off it
+    (:func:`flats.ingest.edge_clear.checked`, FOLLOWUPS 508)."""
     def finished(some: Sequence[Design], here: QuadfitLot = lot) -> list[Screened]:
         return _finished(
             here, some, rules=rules, policy=policy, relief=relief, step_deg=step_deg,
@@ -12429,6 +12444,7 @@ def screen_lot(
         )), None)
 
     got = door_end.checked(lot, designs, got, again=closed, roads=roads)
+    got = edge_clear.checked(lot, designs, got, again=closed, shown=shown_drawing)
     return clear_of_utility.checked(lot, designs, got, again=closed, shown=shown_drawing)
 
 
@@ -12541,7 +12557,7 @@ def _finished(
         steps=lambda: steps_elsewhere.Steps(
             doors=_doors_read, clears=lambda s, here: _spot_holds_clear(s, here, policy=policy, relief=relief),
             end=lambda s, here: _end_read(s, here, roads, policy=policy, relief=relief),
-            ground=steps_elsewhere.Ground(terrain, lot.lot_geom),
+            ground=steps_elsewhere.Ground.of(terrain, lot),
         ),
     )
     # And a GREEN whose drive bends over the lot, or meets the street at a
@@ -22445,6 +22461,7 @@ def terrain_at(raw: Path) -> Any:
     return inputs_held.stand_in(Terrain(dem, coarse, state=state), dem, coarse, state)
 
 
+@flag_plan.read_once()
 def _work_chunk(rows: list[dict[str, Any]]) -> list[dict[str, Any]]:
     out: list[dict[str, Any]] = []
     for row in rows:

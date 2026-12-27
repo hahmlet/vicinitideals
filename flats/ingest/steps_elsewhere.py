@@ -64,6 +64,7 @@ from collections.abc import Callable, Iterable, Sequence
 from types import SimpleNamespace
 from typing import Any
 
+from flats.fit.searches import Itself, exact, kept
 from flats.fit.slope import FINE
 from flats.foundation import settings as foundation_settings
 from flats.designs.model import StairRoom
@@ -107,6 +108,10 @@ LATTICE_IN = 6.0
 GRID_IN = 1.5
 
 
+#: The spots whose worst door is kept, on one lot's ground.
+SPOTS_KEPT = 50_000
+
+
 # --- the ground ---------------------------------------------------------------
 
 
@@ -124,6 +129,7 @@ class Ground:
         self._z: Any = None
         dem = fc.dem_of(terrain)
         self._lot = lot
+        self._worst: dict[Any, float | None] = {}
         if dem is not None and lot is not None and not lot.is_empty:
             z_of, source, _cell = dem.z_reader(list(lot.minimum_rotated_rectangle.exterior.coords))
             if source in FINE:
@@ -136,6 +142,14 @@ class Ground:
         #: The highest the worst door may stand: over that it is RED, not held
         #: near the cap.
         self.most_in = float(s.cap_in + s.near_cap_in)
+
+    @classmethod
+    def of(cls, terrain: Any, lot: Any) -> Ground:
+        """The ground of ``lot`` (:class:`flats.ingest.quadfit.QuadfitLot`),
+        one for all that is screened of it."""
+        shape = lot.lot_geom
+        return kept(lot, "steps ground", (Itself(terrain), None if shape is None else exact(shape)),
+                    lambda: cls(terrain, shape))
 
     def _worst_in(self, middles: Any, along: Any) -> Any:
         """The worst door above the ground, inches, of the building with its
@@ -165,11 +179,18 @@ class Ground:
 
         if self._z is None:
             return None
+        # A slow lot reads the same few thousand spots over and over.
+        key = (tuple((float(p[0]), float(p[1])) for p in ring[:4]), lowered.ACTIVE.get())
+        if key in self._worst:
+            return self._worst[key]
         at = np.asarray(ring, dtype=float)[:4, :2]
         sides = np.diff(at, axis=0)
         side = sides[int(np.argmax(np.hypot(*sides.T)))]
         worst = float(self._worst_in(at.mean(axis=0)[None], side / np.hypot(*side))[0])
-        return None if np.isnan(worst) else worst
+        if len(self._worst) >= SPOTS_KEPT:
+            self._worst.clear()
+        self._worst[key] = None if np.isnan(worst) else worst
+        return self._worst[key]
 
     def clears(self, ring: Sequence[Sequence[float]]) -> bool:
         """Whether that building may have every door within the cap; True where

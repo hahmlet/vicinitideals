@@ -36,6 +36,8 @@ proposed values (``status: pending``), as the plan says.
 
 from __future__ import annotations
 
+import contextlib
+import contextvars
 import enum
 import json
 import re
@@ -43,7 +45,7 @@ from dataclasses import dataclass, field
 from datetime import date
 from functools import lru_cache
 from pathlib import Path
-from typing import Any, Iterable, Mapping, Sequence
+from typing import Any, Iterable, Iterator, Mapping, Sequence
 
 import yaml
 from pydantic import BaseModel, ConfigDict, Field, model_validator
@@ -295,12 +297,35 @@ def load_rules(path: Path = COLOUR_PATH) -> ColourRules:
     return _load_rules_cached(str(path), path.stat().st_mtime_ns)
 
 
+#: What :func:`registry` and :func:`colour_rules` read while a chunk of lots is
+#: screened; None outside :func:`read_once`.
+_HELD: contextvars.ContextVar[dict[str, Any] | None] = contextvars.ContextVar("flag_files", default=None)
+
+
+@contextlib.contextmanager
+def read_once() -> Iterator[None]:
+    """The two files as they were first read, for a run of lots: a slow lot asks
+    for them some hundred thousand times, and even looking whether they changed
+    was a twentieth of its time."""
+    token = _HELD.set({})
+    try:
+        yield
+    finally:
+        _HELD.reset(token)
+
+
 def registry() -> Registry:
-    return load_registry()
+    held = _HELD.get()
+    if held is None:
+        return load_registry()
+    return held.get("registry") or held.setdefault("registry", load_registry())
 
 
 def colour_rules() -> ColourRules:
-    return load_rules()
+    held = _HELD.get()
+    if held is None:
+        return load_rules()
+    return held.get("rules") or held.setdefault("rules", load_rules())
 
 
 # --- a person's decision, written into the files --------------------------

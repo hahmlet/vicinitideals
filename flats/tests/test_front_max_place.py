@@ -456,3 +456,32 @@ def test_a_missed_minimum_density_beside_it_does_not_keep_it_red() -> None:
     got = quadfit.front_max_held(_S(screening=red, signed=red)).signed
     assert got.colour is Colour.yellow and fp.UNTRIED in {f.code for f in got.flags}
     assert check(got, "min_density_du_per_acre").verdict is Verdict.fails
+
+
+def test_the_same_ground_is_swept_once_and_other_ground_afresh(monkeypatch) -> None:
+    """32E05D 00209 swept one ground for each of thousands of plans (rel35)."""
+    from flats.fit.searches import Searches
+
+    swept = []
+    real = fp._nowhere
+    monkeypatch.setattr(fp, "_nowhere", lambda *a: swept.append(a) or real(*a))
+    held = Searches()
+
+    def plan(env, rule=RM, *, stalls: int = 4):
+        s = _plan(env, rule, stalls=stalls)
+        s.lot.searches = held
+        return s
+
+    near, far = box(10, 10, 190, 190), box(10, 40, 190, 190)
+    for _ in range(3):
+        assert not fp.no_place(plan(near), _owed(SOUTH)) and fp.no_place(plan(far), _owed(SOUTH))
+    assert len(swept) == 2
+    # Each thing the answer rests on asks again.
+    fp.no_place(plan(near), _owed(EAST))
+    fp.no_place(plan(near), _owed(SOUTH, EAST))
+    fp.no_place(plan(near), _owed(SOUTH, EAST, every=False))
+    fp.no_place(plan(near, {**RM, "setback_front_max_ft": 12}), _owed(SOUTH))
+    fp.no_place(plan(near, {**RM, "setback_front_max_facade_pct": 60}), _owed(SOUTH))
+    fp.no_place(plan(near, stalls=0), _owed(SOUTH))
+    fp.no_place(plan(near), _owed(SOUTH), far)
+    assert len(swept) == 9
