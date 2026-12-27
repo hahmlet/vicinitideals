@@ -2,7 +2,7 @@
 
 **Tags:** [Claude] [Steph: raised it 12-26; no go yet] [scan: YES -- toward green, large]
 
-**Status:** NEW 12-26: sized and first law read, nothing built; decide with 548 after the January clean-up.
+**Status:** Steph asked 12-27 what it unlocks that the end-on building does not. Shape test only, upper limits: with parking about 12,300 REDs fit this and no single building with parking (1,700 at or under $100k a home); without parking about 48,400 fit this and not the end-on (4,100), and 27,300 the other way round. Script: scratch cmp.py over dd.pkl and fit.pkl. Nothing built; after the January clean-up.
 
 Steph 12-26: some southern cities allow double deep buildings: 2 homes facing the street, 2 behind with no street exposure, a courtyard or parking pad between, driveway up the side.
 
