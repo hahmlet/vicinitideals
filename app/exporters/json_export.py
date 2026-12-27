@@ -13,6 +13,7 @@ from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy.orm import selectinload
 
+from app.models.cashflow import OperationalOutputs
 from app.models.deal import Scenario
 from app.models.project import Opportunity, Project, ProjectCategory, ProjectSource, ProjectStatus
 from app.schemas.capital import (
@@ -135,7 +136,6 @@ async def export_deal_model_json(session: AsyncSession, model_id: UUID) -> dict[
                 selectinload(Project.milestones),
                 selectinload(Project.opportunity),
             ),
-            selectinload(Scenario.operational_outputs),
             selectinload(Scenario.cash_flows),
             selectinload(Scenario.capital_modules),
             selectinload(Scenario.waterfall_tiers),
@@ -166,7 +166,29 @@ async def export_deal_model_json(session: AsyncSession, model_id: UUID) -> dict[
     ) if model.projects else None
 
     operational_inputs = _dump_optional(OperationalInputsRead, default_project.operational_inputs if default_project else None)
-    outputs = _dump_optional(OperationalOutputsRead, model.operational_outputs)
+    # The default property's results row, like the inputs and lines above:
+    # a deal stores one row per property, and the scenario's single-row
+    # ``operational_outputs`` link handed back whichever came first
+    # (FOLLOWUPS 403). A deal's only row is its own.
+    output_rows = list(
+        (
+            await session.execute(
+                select(OperationalOutputs).where(OperationalOutputs.scenario_id == model.id)
+            )
+        ).scalars()
+    )
+    default_outputs = (
+        output_rows[0]
+        if len(output_rows) == 1
+        else next(
+            (
+                row for row in output_rows
+                if default_project is not None and row.project_id == default_project.id
+            ),
+            None,
+        )
+    )
+    outputs = _dump_optional(OperationalOutputsRead, default_outputs)
     income_streams = [
         IncomeStreamRead.model_validate(stream).model_dump(mode="json")
         for stream in sorted(default_project.income_streams if default_project else [], key=lambda item: (item.label or "", str(item.id)))

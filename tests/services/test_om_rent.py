@@ -258,6 +258,8 @@ def test_ford_street_keeps_the_rent_roll_and_adds_the_difference_as_other_income
     om_checks.note_rent_gap(checks, said)
     assert by["rent_roll"].outcome == "ties"
     assert "adds the $8,061 difference as the other-income line" in by["rent_roll"].detail
+    # Steph 12-26: it is rent, so the deal's vacancy comes off it.
+    assert "the deal's vacancy comes off it" in by["rent_roll"].detail
     # Made, not printed: never counted as the statement's other income.
     assert other_income_total(fields, [*lines, line]) == other_income_total(fields, lines) == 41275
 
@@ -328,3 +330,12 @@ def test_a_unit_with_no_rent_to_keep_makes_no_line():
 
     units = [_unit("2/1", 10, "$1,500"), OmLine(kind="unit", parts=["2/1", "1", "900", "", ""])]
     assert rent_gap([_f("gross_rent", "$100,000")], units) == (None, "")
+
+
+def test_the_rent_difference_line_is_known_by_its_mark_or_its_label():
+    """Steph 12-26 "Yes, take vacancy off it": the build gives this line the
+    rent's vacancy, so it must know the line apart from other income."""
+    from app.services.om_rent import GAP_ABOVE, GAP_BELOW, RENT_GAP, is_rent_gap
+
+    assert is_rent_gap(RENT_GAP, "Anything") and is_rent_gap("", GAP_ABOVE) and is_rent_gap(label=GAP_BELOW)
+    assert not is_rent_gap("", "Parking") and not is_rent_gap(None, None)

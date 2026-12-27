@@ -37,6 +37,7 @@ from app.models.opportunity import OPPORTUNITY_PROPERTY_TYPES, Opportunity, Oppo
 from app.models.org import Organization, User
 from app.models.project import Project
 from app.models.scraped_listing import ScrapedListing
+from app.services.deal_figures import deal_figures_by_scenario, figures as deal_figures
 from app.settings.resolver import resolve_dev_fee_config
 from app.api.routers.ui_helpers import (
     _apply_org_scope,
@@ -54,7 +55,6 @@ from app.api.routers.ui_helpers import (
     _seed_milestones,
     _STATUS_DISPLAY,
     _TYPE_DISPLAY,
-    levered_irr,
     templates,
 )
 
@@ -65,27 +65,11 @@ router = APIRouter(include_in_schema=False, dependencies=[Depends(require_own_de
 # ---------------------------------------------------------------------------
 
 
-def _levered_profit(noi: float | None, dscr: float | None) -> float | None:
-    """Annual stabilized profit = NOI − annual operation debt service.
-
-    The engine defines ``DSCR = stabilized NOI / annual operation debt
-    service`` (cashflow.py), so debt carry = NOI / DSCR. DSCR is None when a
-    scenario carries no operating debt (carry = 0 → profit = NOI); a
-    non-positive DSCR leaves profit undefined.
-    """
-    if noi is None:
-        return None
-    if dscr is None:
-        return noi
-    if dscr > 0:
-        return noi - noi / dscr
-    return None
-
-
-def _build_deal_row(deal: Deal) -> dict:
+def _build_deal_row(deal: Deal, figures: dict | None = None) -> dict:
+    """One row of the deals list; ``figures`` from ``deal_figures_by_scenario``."""
     scenario = _primary_scenario(deal)
     opp = _first_opportunity(deal)
-    outputs = scenario.operational_outputs if scenario else None
+    figures = figures or deal_figures(None)
     status_key = str(opp.status.value if opp and hasattr(opp.status, "value") else (opp.status if opp else "active"))
     status_display, status_badge = _STATUS_DISPLAY.get(status_key, ("Unknown", "badge-gray"))
     type_key = str(scenario.project_type.value if scenario and hasattr(scenario.project_type, "value") else (scenario.project_type if scenario else ""))
@@ -100,13 +84,11 @@ def _build_deal_row(deal: Deal) -> dict:
         "primary_model_id": str(scenario.id) if scenario else None,
         "address": _deal_address(deal),
         "building_description": _deal_building_description(deal),
-        "noi": float(outputs.noi_stabilized) if outputs and outputs.noi_stabilized is not None else None,
-        "profit": _levered_profit(
-            float(outputs.noi_stabilized) if outputs and outputs.noi_stabilized is not None else None,
-            float(outputs.dscr) if outputs and outputs.dscr is not None else None,
-        ),
-        "irr": levered_irr(outputs)[0],
-        "no_equity": levered_irr(outputs)[1],
+        "noi": figures["noi"],
+        "profit": figures["profit"],
+        "irr": figures["irr"],
+        "no_equity": figures["no_equity"],
+        "equity_required": figures["equity_required"],
         "equity_multiple": None,  # TODO: load from SensitivityResult (needs join)
         "last_updated_fmt": _fmt_day(deal.created_at) if deal.created_at else None,
     }
@@ -236,7 +218,6 @@ async def _build_deal_rows(session: DBSession, loaded_deals: list[Deal]) -> list
     Gap data is loaded in one batched pass keyed by primary-scenario id so the
     deals list stays a fixed number of queries regardless of row count.
     """
-    rows = [_build_deal_row(d) for d in loaded_deals]
     scn_of_row: list[UUID | None] = []
     scn_ids: list[UUID] = []
     for d in loaded_deals:
@@ -245,6 +226,11 @@ async def _build_deal_rows(session: DBSession, loaded_deals: list[Deal]) -> list
         scn_of_row.append(sid)
         if sid is not None:
             scn_ids.append(sid)
+    figures = await deal_figures_by_scenario(session, scn_ids)
+    rows = [
+        _build_deal_row(d, figures.get(sid) if sid is not None else None)
+        for d, sid in zip(loaded_deals, scn_of_row)
+    ]
     gap_map = await _gap_adj_by_scenario(session, scn_ids)
     for row, sid in zip(rows, scn_of_row):
         info = gap_map.get(sid) if sid is not None else None
@@ -279,7 +265,6 @@ async def _load_deals(
             selectinload(Deal.scenarios)
                 .selectinload(Scenario.projects)
                 .selectinload(Project.opportunity),
-            selectinload(Deal.scenarios).selectinload(Scenario.operational_outputs),
         )
         .order_by(Deal.created_at.desc())
     )
@@ -480,11 +465,8 @@ async def deals_page(
     avg_irr = sum(irr_values) / len(irr_values) if irr_values else None
     equity_values = [d["noi"] for d in deals if d.get("noi") is not None]  # use NOI as pipeline proxy
     # pipeline_value = total equity required across deals with outputs
-    equity_req_values: list[float] = []
-    for loaded_deal in loaded_deals:
-        scenario = _primary_scenario(loaded_deal)
-        if scenario and scenario.operational_outputs and scenario.operational_outputs.equity_required is not None:
-            equity_req_values.append(float(scenario.operational_outputs.equity_required))
+    # (each deal's whole equity, every property, not its first property's).
+    equity_req_values = [d["equity_required"] for d in deals if d["equity_required"] is not None]
     pipeline_value = sum(equity_req_values) if equity_req_values else None
 
     return templates.TemplateResponse(
@@ -828,7 +810,6 @@ async def deal_detail(
         Deal,
         deal_id,
         options=[
-            selectinload(Deal.scenarios).selectinload(Scenario.operational_outputs),
             selectinload(Deal.scenarios).selectinload(Scenario.projects).selectinload(Project.milestones),
             selectinload(Deal.scenarios).selectinload(Scenario.projects).selectinload(Project.opportunity),
         ],
@@ -842,10 +823,12 @@ async def deal_detail(
 
     opportunity = _first_opportunity(deal)
 
-    # Financial models (Scenarios) for this Deal
+    # Financial models (Scenarios) for this Deal, each with its whole deal's
+    # figures (every property's, not the first property's: FOLLOWUPS 403).
+    figures_by_scn = await deal_figures_by_scenario(session, [s.id for s in deal.scenarios])
     models = []
     for scenario in deal.scenarios:
-        out = scenario.operational_outputs
+        fig = figures_by_scn[scenario.id]
         type_key = str(scenario.project_type.value if hasattr(scenario.project_type, "value") else scenario.project_type)
         first_proj = scenario.projects[0] if scenario.projects else None
         models.append({
@@ -856,10 +839,10 @@ async def deal_detail(
             "type_display": _TYPE_DISPLAY.get(type_key, type_key),
             "project_name": first_proj.name if first_proj else "—",
             "project_id": str(first_proj.id) if first_proj else None,
-            "noi": float(out.noi_stabilized) if out and out.noi_stabilized is not None else None,
-            "irr": levered_irr(out)[0],
-            "no_equity": levered_irr(out)[1],
-            "equity_required": float(out.equity_required) if out and out.equity_required is not None else None,
+            "noi": fig["noi"],
+            "irr": fig["irr"],
+            "no_equity": fig["no_equity"],
+            "equity_required": fig["equity_required"],
             "created_at_fmt": _fmt_day(scenario.created_at) if scenario.created_at else None,
         })
     models.sort(key=lambda m: (0 if m["is_active"] else 1, -m["version"]))

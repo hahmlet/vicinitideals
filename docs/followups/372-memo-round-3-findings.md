@@ -74,8 +74,11 @@ Built (commit `01f83f57d`, `app/services/om_rent.py` `rent_gap`):
   rule, unchanged), when a unit has no rent at all, or for another set of numbers (fitted to its
   own rent as before). A vacant unit the statement leaves out keeps its market rent (12-14 rule).
 - The rent roll check then says the difference was added as that line instead of flagging it.
-- The line is not counted as the statement's other income; like other income it is not
-  reduced by vacancy. Applies to new OM reads and builds; existing deals are not changed.
+- The line is not counted as the statement's other income. Steph 12-26 ("Yes, take vacancy
+  off it"): it is rent, so the deal's vacancy comes off it as off the unit rents (the build and
+  the OM merge give it the rent's Stabilized Occupancy, 95% by default; printed other income
+  stays at 100%). Applies to new OM reads and builds; no production deal carried the line on
+  12-26, so nothing existing needed changing.
 
 Ford Street through the bond templates: before, deal NOI (month 1 x 12) $357,880 against the
 OM's $372,085; after, $365,941 (both templates; the
@@ -84,4 +87,4 @@ deal's way: the deal now reads $2,106 above it, because the statement takes its 
 full $574,020 before the loss to lease, while the deal takes 5% on the rent roll's rent and none
 on the difference line (other income is not reduced by vacancy).
 
-**12-23 live:** released (6ce2507d6); deals-list/portfolio returns checked on production by `tests/e2e/test_deals_list_irr.py` (passed). Open only: Steph may want 5% vacancy applied to the rent-difference line too (Ford Street then reads ~$1,700 above the OM instead of ~$2,100); offered, not asked as a blocker.
+**12-23 live:** released (6ce2507d6); deals-list/portfolio returns checked on production by `tests/e2e/test_deals_list_irr.py` (passed). Steph 12-26 answered the vacancy question: yes, vacancy comes off the rent-difference line (built on finance/rent-gap-vacancy; Ford Street then reads ~$1,700 above the OM instead of ~$2,100).

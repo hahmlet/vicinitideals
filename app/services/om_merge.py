@@ -792,13 +792,18 @@ class _Book:
                 "in_place_rent_per_unit": float(om.amount),
             }]
             return
+        from app.services.om_rent import is_rent_gap
+
         try:
             stype = IncomeStreamType(om.kind)
         except ValueError:
             stype = IncomeStreamType.other
+        # Other income stays whole; the rent-difference line is rent and
+        # takes the rent's vacancy (Steph 12-26).
+        occupancy = self.occupancy if is_rent_gap(label=om.name) else Decimal("100")
         self.session.add(IncomeStream(
             label=om.name, stream_type=stype, amount_fixed_monthly=round(om.amount / 12, 2),
-            stabilized_occupancy_pct=Decimal("100"), **common,
+            stabilized_occupancy_pct=occupancy, **common,
         ))
 
 

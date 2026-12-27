@@ -18,7 +18,8 @@ import pytest
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.api.routers.ui_deals_pipeline import _gap_adj_by_scenario, _levered_profit
+from app.api.routers.ui_deals_pipeline import _gap_adj_by_scenario
+from app.services.deal_figures import levered_profit as _levered_profit
 from app.models.capital import CapitalModule, CapitalModuleProject
 from app.models.deal import UseLine, UseLinePhase
 from app.models.project import Project

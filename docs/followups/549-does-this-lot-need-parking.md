@@ -2,7 +2,7 @@
 
 **Tags:** [Claude] [Steph: street parking alone for 4 homes?] [scan: NO]
 
-**Status:** TRIAL DONE 12-26 (report ../vicinitideals-worktrees/parking-need-549/report.md): an aerial-photo count can say "room nearby", never "full"; 82 to 98 percent of 300 Portland lots have room for 4 more cars. Next: check driveways on about 100 outer block sides, then a Portland run. Steph: is street parking alone good enough for 4 homes (asked 12-26).
+**Status:** All-Portland run STARTED 12-26 on the PC (67,093 block sides, about 16 hours, resumable; report ../vicinitideals-worktrees/parking-need-549/report.md). Own car counter built from an Apache-licensed start (DINOv2) and cars marked by hand: 2 percent short overall on 180 unseen block sides, St Johns 16 percent short. Space rule: one car per 36 ft of curb, half on narrow roads. A two-block walk under 30 percent full reads as room (45 percent failed its check: 12 of 150 were really 85 percent full); about 68 percent of 300 sample lots then have room for 4 more cars (estimate). Answers only room or not known. Photo: early 2024, daytime; the city states no use terms. Steph: is street parking alone good enough for 4 homes (asked 12-26).
 
 Steph 12-26 asked whether this can be known systematically (walkability score, street parking supply, a metric of our own, others' work).
 

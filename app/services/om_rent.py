@@ -227,6 +227,13 @@ GAP_ABOVE = "Rent difference (statement above the rent roll)"
 GAP_BELOW = "Loss to lease (statement below the rent roll)"
 
 
+def is_rent_gap(made: object = "", label: object = "") -> bool:
+    """The rent-difference line, by its mark or its label. It is rent, so the
+    deal's vacancy comes off it as off the unit rents (Steph 12-26: "Yes,
+    take vacancy off it"), not left whole like other income."""
+    return made == RENT_GAP or str(label or "").strip() in (GAP_ABOVE, GAP_BELOW)
+
+
 def statement_rent(fields: Sequence[Any]) -> tuple[Decimal, Decimal] | None:
     """The statement's gross rent and what it takes off it besides vacancy
     (loss to lease, concessions), or None without a gross rent."""
@@ -251,6 +258,8 @@ def rent_gap(fields: Sequence[Any], lines: Sequence[Any]) -> tuple[Any, str]:
     rents are printed as ranges (their own rule), or when a unit has no rent
     to keep (it is not ticked; a line would count its rent twice once typed).
     A vacant unit the statement leaves out keeps the rent rule 2 gave it.
+    The line is rent: the deal's vacancy comes off it as off the units'
+    rents (Steph 12-26, ``is_rent_gap``).
     """
     from app.services.om_reader import OmLine  # noqa: PLC0415
 
@@ -284,7 +293,8 @@ def rent_gap(fields: Sequence[Any], lines: Sequence[Any]) -> tuple[Any, str]:
     said = (f"The rent roll comes to {_money(year)} a year; the statement's rent is {rent}. "
             f"The deal keeps the rent roll's rents and adds the {_money(abs(gap))} difference as "
             f"the other-income line “{label}”"
-            + (", a negative amount." if gap < 0 else "."))
+            + (", a negative amount" if gap < 0 else "")
+            + "; the deal's vacancy comes off it as off the rents.")
     return line, said
 
 

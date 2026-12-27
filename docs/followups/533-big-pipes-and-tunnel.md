@@ -2,7 +2,7 @@
 
 [Claude] [Steph: one question] [scan: YES -- few lots, toward YELLOW]
 
-**Status:** Parts 1 and 3 BUILT 12-25, merged in flats/rel33 (9 Portland GREENs sit inside the new clearance). Part 2, the deep tunnel under three lots, waits on Steph; held YELLOW.
+**Status:** LIVE 12-26 (run 160, rel33 f1cd1e0b5): parts 1 and 3. Part 2, the deep tunnel under three lots, waits on Steph; held YELLOW.
 
 1. **Pipe size.** `util_water_portland` in flats/config/utility_ground.yaml keeps 1 ft from the centre line at every size.
    1S2E12DA  -04400 stands about 0.8 ft over a 50 inch main. Use half of MAINSIZE plus 1 ft. The reader ran it on all

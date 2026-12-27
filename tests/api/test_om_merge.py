@@ -416,3 +416,26 @@ async def test_a_reserve_line_moves_to_the_per_unit_reserve(session):
     await session.refresh(user)
     text = (await _call(session, user, "GET", f"/ui/deals/email/{again.id}/merge", {})).text
     assert not any("reserve" in k for k in _ticks(text))
+
+
+async def test_a_merged_rent_difference_line_takes_the_rents_vacancy(session):
+    """Steph 12-26 "Yes, take vacancy off it": the OM's rent-difference line
+    (om_rent.rent_gap) is rent, so it comes in at the rent's occupancy;
+    printed other income stays at 100%."""
+    from app.services.om_rent import GAP_ABOVE
+
+    org, user, opp, _scen, project, _first = await _deal(session)
+    new = await _new_om(session, org, income=[(GAP_ABOVE, 8061.0), ("Laundry", 1200.0)])
+    url = f"/ui/deals/email/{new.id}/merge"
+    page = (await _call(session, user, "GET", url, {})).text
+    take = [k for k in _ticks(page) if k.startswith("income:")]
+    assert len(take) == 2, _ticks(page)
+    pid = project.id
+    done = await _call(session, user, "POST", url, {}, data={
+        "opp": str(opp.id), "project": str(pid), "seen": _seen(page), "take": take})
+    assert done.status_code == 303, done.text
+    session.expire_all()
+    occ = {s.label: s.stabilized_occupancy_pct for s in (await session.execute(
+        select(IncomeStream).where(IncomeStream.project_id == pid))).scalars()}
+    assert occ[GAP_ABOVE] == Decimal(95)  # the organization's occupancy, as new rent gets
+    assert occ["Laundry"] == Decimal(100)

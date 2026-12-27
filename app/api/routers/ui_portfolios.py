@@ -29,9 +29,9 @@ from app.api.routers.ui_helpers import (
     _get_counts,
     _get_user,
     _primary_scenario,
-    levered_irr,
     templates,
 )
+from app.services.deal_figures import deal_figures_by_scenario, figures as deal_figures
 
 router = APIRouter(include_in_schema=False, dependencies=[Depends(require_own_deal)])
 
@@ -54,14 +54,18 @@ async def portfolios_page(
             selectinload(Portfolio.portfolio_projects)
                 .selectinload(PortfolioProject.opportunity),
             selectinload(Portfolio.portfolio_projects)
-                .selectinload(PortfolioProject.scenario)
-                .selectinload(Scenario.operational_outputs),
+                .selectinload(PortfolioProject.scenario),
         )
         .order_by(Portfolio.created_at.desc())
     )
     portfolios_stmt = _apply_org_scope(portfolios_stmt, user, Portfolio)
     portfolios_result = await session.execute(portfolios_stmt)
     portfolios = list(portfolios_result.scalars().unique())
+
+    # Each deal's whole return (every property's: FOLLOWUPS 403), one batch.
+    figures_by_scn = await deal_figures_by_scenario(session, list({
+        pp.scenario_id for p in portfolios for pp in p.portfolio_projects if pp.scenario
+    }))
 
     # Build summary row per portfolio
     portfolio_rows = []
@@ -71,7 +75,7 @@ async def portfolios_page(
         irr_values = [
             irr for pp in p.portfolio_projects
             if pp.scenario
-            and (irr := levered_irr(pp.scenario.operational_outputs)[0]) is not None
+            and (irr := figures_by_scn[pp.scenario_id]["irr"]) is not None
         ]
         avg_irr = sum(irr_values) / len(irr_values) if irr_values else None
         portfolio_rows.append({
@@ -167,8 +171,7 @@ async def portfolio_detail(
             selectinload(Portfolio.portfolio_projects)
                 .selectinload(PortfolioProject.opportunity),
             selectinload(Portfolio.portfolio_projects)
-                .selectinload(PortfolioProject.scenario)
-                .selectinload(Scenario.operational_outputs),
+                .selectinload(PortfolioProject.scenario),
         ],
     )
     if portfolio is None:
@@ -178,19 +181,23 @@ async def portfolio_detail(
         if user_org_id is None or portfolio.org_id != user_org_id:
             return HTMLResponse("<p class='text-muted'>Portfolio not found.</p>", status_code=404)
 
-    # Build deal summary rows
+    # Build deal summary rows: each deal's whole figures (every property's,
+    # not its first property's: FOLLOWUPS 403).
+    figures_by_scn = await deal_figures_by_scenario(session, list({
+        pp.scenario_id for pp in portfolio.portfolio_projects if pp.scenario
+    }))
     deal_rows = []
     for pp in portfolio.portfolio_projects:
-        out = pp.scenario.operational_outputs if pp.scenario else None
+        fig = figures_by_scn[pp.scenario_id] if pp.scenario else deal_figures(None)
         deal_rows.append({
             "opportunity_id": str(pp.project_id),
             "opportunity_name": pp.opportunity.name if pp.opportunity else "—",
             "scenario_id": str(pp.scenario_id) if pp.scenario_id else None,
             "scenario_name": pp.scenario.name if pp.scenario else None,
-            "noi": float(out.noi_stabilized) if out and out.noi_stabilized is not None else None,
-            "irr": levered_irr(out)[0],
-            "no_equity": levered_irr(out)[1],
-            "equity_required": float(out.equity_required) if out and out.equity_required is not None else None,
+            "noi": fig["noi"],
+            "irr": fig["irr"],
+            "no_equity": fig["no_equity"],
+            "equity_required": fig["equity_required"],
         })
 
     # Build Gantt — find Deals whose scenarios/projects reference these opportunity IDs

@@ -1291,17 +1291,23 @@ def _om_line_result(form: Any, prefix: str = "") -> dict | None:
             # RUBS, laundry, parking...: a flat monthly income line in the
             # builder's import step (FOLLOWUPS 268), not a unit type. The
             # rent-difference line (Steph 12-23) is negative when the rent
-            # roll comes to more than the statement's rent.
+            # roll comes to more than the statement's rent. It is rent, so it
+            # keeps its mark: the deal's vacancy comes off it (Steph 12-26).
+            from app.services.om_rent import RENT_GAP, is_rent_gap  # noqa: PLC0415
+
             label = str(form.get(f"{path}__label") or "").strip()
             amount = num(f"{path}__amount")
             if not label or not amount:
                 continue
             stype = str(form.get(f"{path}__type") or "other")
-            units.append({
+            row = {
                 "name": label[:120], "count": 0, "avg_sqft": 0.0,
                 "avg_monthly_rent": round(amount / 12, 2), "confidence": 1.0,
                 "mode": "flat", "stream_type": stype if stype in _OM_INCOME_TYPES else "other",
-            })
+            }
+            if is_rent_gap(form.get(f"{path}__made"), label):
+                row["made"] = RENT_GAP
+            units.append(row)
         else:
             label = str(form.get(f"{path}__label") or "").strip()
             if not label:

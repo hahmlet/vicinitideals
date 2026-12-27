@@ -2,6 +2,6 @@
 
 **Tags:** [Claude] [scan: NO]
 
-**Status:** LIVE 12-25 (run 158, rel32 e6c258b10): 22 lots held, each naming the item that settles it.
+**Status:** LIVE 12-26 (run 160, rel33 f1cd1e0b5): 164 lots held, each naming the item that settles it. After rel34's assign, drop the settled ones (rel34-drop-holds.py, table rel34-holds.tsv).
 
 flats/config/reader_holds.yaml names each lot, its item and why; assign.py turns a listed GREEN YELLOW (READER_HOLD). Cuts out a re-scan when a reader finds a wrong GREEN late. Lots: 398, 504, 505, 506, 507, 336, 331.
