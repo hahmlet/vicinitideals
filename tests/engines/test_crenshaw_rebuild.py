@@ -52,14 +52,21 @@ investment earnings ($28,806 a year at 3.77%) are in Available Cash Flow, as
 the projection counts them, so B-1's printed coverage matches; B-2's printed
 paydown schedule (pdf 39) from cash flow ahead of Series C, B-2 redeemed
 first from the Surplus Fund; overdue B-1 and B-2 interest at the Default
-Rate, the coupon plus 2% (pdf 114, 144). Still different, on purpose: the
-indenture's Project Administrator fee sits behind B-1 and ahead of B-2,
-while the projection pays its $20,000 nonprofit fee and its asset manager
-fee from the borrower's 25%; so at the printed figures B-2 is short of its
-interest in years 1-3 and its paydown lags (2,135,000 still owed in year 6,
-printed 1,655,000), and Series C is paid nothing before the sale. The second
-test enters the fee where the projection has it and follows the printed B-2
-rows. The projection releases no reserves at the end, and none is entered.
+Rate, the coupon plus 2% (pdf 114, 144). Since FOLLOWUPS 405b the senior
+loan's coverage counts the reserves' earnings too, as the projection's
+"Senior DSCR" row does (1.77x in year 2; 1.74x without them).
+
+The indenture and the projection pay the fees differently, and each is
+entered in its own test. The indenture puts the Project Administrator fee
+behind B-1 and ahead of B-2 (Revenue Fund (4)); entered that way B-2 is
+short of its interest in years 1-3 and its paydown lags (2,135,000 still
+owed in year 6, printed 1,655,000; 1,903,630 in year 9, printed 1,010,000),
+and Series C is paid nothing before the sale. The projection pays its fees,
+the Non Profit Member's $20,000 and the Asset Manager's rest of $75,000
+growing 3%, from the borrower's 25% (FOLLOWUPS 405b: a fee paid from the
+owner's part): the second test enters them so and follows the printed B-2
+rows, and the borrower's remaining cash is the printed row to the dollar.
+The projection releases no reserves at the end, and none is entered.
 
 Known differences: the document's first coupon covers a short period (Dec 5
 to June 1); the app pays a full six months. The closing month earns no rent
@@ -326,6 +333,14 @@ CRENSHAW_PROJECTION = Projection(
     junior_interest=[423863] + [428625] * 9,           # B-1
     dscr=["1.39", "1.45", "1.55", "1.65", "1.76", "1.87", "1.98", "1.65", "1.77", "1.89"],
 )
+# The projection's senior coverage: (NOI + investment earnings) over the
+# senior bonds' interest with Freddie's fees, their sinking fund and the
+# Conventional Loan (pdf 99).
+SENIOR_DSCR_PRINTED = ["1.74", "1.77", "1.82", "1.88", "1.93", "1.99", "2.05", "1.70", "1.76",
+                       "1.81"]
+# The borrower's cash after the fees it pays from its 25% (pdf 99).
+BORROWER_LEFT_PRINTED = [121156, 130238, 142146, 154411, 167044, 180056, 193459, 142835, 157544,
+                         171517]
 # The projection's coverage of B-1 and B-2 together (the Coverage Test's):
 # B-2 interest falls from year 3 with its paydown schedule.
 B2_PRINTED_INTEREST = [190015, 192150, 191250, 186525, 177300, 162900, 142875, 120825,
@@ -334,6 +349,10 @@ B_DSCR_PRINTED = ["0.96", "1.00", "1.07", "1.15", "1.24", "1.35", "1.49", "1.28"
 
 
 async def _seed(session: AsyncSession, admin_fee_in_share: bool = True) -> dict:
+    """The closing as the indenture has it (``admin_fee_in_share``: the
+    Project Administrator fee behind B-1, ahead of B-2), or as the
+    projection has it (False: the fees from the borrower's 25%, FOLLOWUPS
+    405b, and B-2's first interest from its Capitalized Interest Account)."""
     org, user = await seed_org(session)
     opp = await seed_opportunity(session, org, user, name="4252 Crenshaw rebuild")
     dm, inputs, income, admin_line = await seed_deal_model_with_financials(session, opp, user)
@@ -354,6 +373,8 @@ async def _seed(session: AsyncSession, admin_fee_in_share: bool = True) -> dict:
         dm.id, "Senior Credit Enhanced Bonds", 1, SENIOR, D("3.75"), amort_term_years=4,
         # Freddie's limits on the whole stack (Guide 28.1(e), 28.2(e)).
         tax_status="tax_exempt", financing_group="Freddie Mac",
+        # Its coverage laid out by bond year (the projection's "Senior DSCR").
+        dscr_test="every_year",
         stack_tests={"taxable_share_max_pct": 25, "combined_dscr_min": 1.10,
                      "combined_ltv_max_pct": 100},
         # Freddie's credit enhancement + servicing as the projection has it.
@@ -398,11 +419,19 @@ async def _seed(session: AsyncSession, admin_fee_in_share: bool = True) -> dict:
         dm.id, "Mezzanine Series B-1", 3, B1, B1_RATE, carry={"carry_type": "pi"},
         issue_price_pct=98.225,
         leftover_cash={**POOL, "pays": "interest", "compounds": True, "overdue_spread_pct": 2,
+                       # The projection's Senior DSCR counts the earnings too
+                       # (pdf 99; FOLLOWUPS 405b).
                        "reserves": {"amount": str(sum(D(USES[k]) for k in HELD_RESERVES)),
-                                    "earnings_rate_pct": 3.77},
-                       **({"fee_after": {
+                                    "earnings_rate_pct": 3.77, "counts_in_senior_coverage": True},
+                       "fee_after": ({
                            "label": "Project Administrator fee", "annual_amount": 55000,
-                           "growth_pct": 3, "cumulative": True}} if admin_fee_in_share else {})},
+                           "growth_pct": 3, "cumulative": True} if admin_fee_in_share else {
+                           # The projection's fees from the borrower's 25% (pdf 99):
+                           # the Non Profit Member's $20,000 and the Asset Manager's
+                           # rest of $75,000 growing 3%, after every junior bond.
+                           "label": "Non Profit Member and Asset Manager fees",
+                           "annual_amount": 75000, "growth_pct": 3, "cumulative": True,
+                           "from_owner_share": True})},
     )
     b2 = _loan(dm.id, "Mezzanine Series B-2", 4, B2, B2_RATE, carry={"carry_type": "pi"},
                leftover_cash={**POOL, "pays": "interest", "compounds": True,
@@ -564,6 +593,28 @@ async def test_4252_crenshaw_rebuilt_in_the_app(session: AsyncSession) -> None:
     for year in range(10):
         assert abs(sum(issuer[p] for p in range(12 * year + 1, 12 * year + 13)) - D("18012.50")) < D("0.05")
 
+    # ── FOLLOWUPS 405b: the senior coverage counts the reserves' earnings ──
+    # The senior loan's coverage by bond year runs on NOI plus the reserves'
+    # earnings ($2,400.51 a month: 3.77% of $764,087.22), as the
+    # projection's Senior DSCR does; the stack check's coverage too.
+    monthly = (sum(D(USES[k]) for k in HELD_RESERVES) * D("0.0377") / 12).quantize(CENT)
+    cov = {r["year"]: r for r in senior_mod.source["coverage_by_year"]}
+    assert sorted(cov) == list(range(1, 11))
+    for y in range(1, 11):
+        assert abs(D(cov[y]["noi"]) - by_year(rows, "noi", y) - 12 * monthly) <= 1, y
+    assert stack["reserve_earnings"] == str((12 * monthly).quantize(D("1")))
+    # Read against the print: its NOI has the issuer fee inside (the
+    # engine charges it as the senior's fee), its senior debt service is
+    # the bonds' payments with Freddie's fees plus the Conventional Loan's.
+    for y in range(2, 10):
+        months = range(12 * (y - 1) + 1, 12 * y + 1)
+        senior_ds = senior_year[y - 1] + sum((fee[p] for p in months), D("0"))
+        total_ds = senior_ds + sum((conv(p) for p in months), D("0"))
+        noi_print = D(cov[y]["noi"]) - sum((issuer[p] for p in months), D("0"))
+        assert abs(noi_print / total_ds - D(SENIOR_DSCR_PRINTED[y - 1])) <= D("0.006"), y
+        # Without the earnings it reads 0.026x to 0.022x under the print.
+        assert (noi_print - 12 * monthly) / total_ds < D(SENIOR_DSCR_PRINTED[y - 1]) - D("0.015"), y
+
     # ── LOM pdf 99: the memorandum's projection, read back ──────────────────
     check_projection(CRENSHAW_PROJECTION, rows, D("0.75"), earnings_entered=True)
     b_year = B1 * B1_RATE / 100 + B2 * B2_RATE / 100           # $620,775
@@ -636,12 +687,15 @@ B2_PRINTED_BALANCE = [2135000, 2135000, 2095000, 2005000, 1860000, 1655000, 1380
 async def test_crenshaw_b2_follows_its_printed_schedule_with_the_fee_where_the_projection_has_it(
     session: AsyncSession,
 ) -> None:
-    """The projection pays the administrator from the borrower's 25%, not
-    ahead of B-2 as the indenture does, and pays B-2's first interest from
-    its Capitalized Interest Account. Entered that way, B-2's Minimum
-    Amortization (FOLLOWUPS 401 rule 2) follows the printed B-2 rows: its
-    balance falls on the schedule, its interest with it, and the combined
-    Series B coverage is the printed one.
+    """The projection pays its fees from the borrower's 25%, not ahead of
+    B-2 as the indenture does, and pays B-2's first interest from its
+    Capitalized Interest Account. Entered that way (the fees with FOLLOWUPS
+    405b's "paid from the owner's part"), B-2's Minimum Amortization
+    (FOLLOWUPS 401 rule 2) follows the printed B-2 rows: its balance falls
+    on the schedule, its interest with it, and the combined Series B
+    coverage is the printed one. The fees, $75,000 growing 3%, are paid in
+    full each year after every junior bond, and what the borrower has left
+    is the printed row to the dollar (years 2 to 9).
 
     Known difference: the engine's first year is twelve full months of
     interest (the print's first coupon runs Dec 5 to Jun 1, and its year 1
@@ -674,3 +728,27 @@ async def test_crenshaw_b2_follows_its_printed_schedule_with_the_fee_where_the_p
         months = range(12 * (year - 1) + 1, 12 * year + 1)
         assert sum((paid_b2.get(p, D("0")) for p in months), D("0")) > sum(
             (replay[p][1][0] for p in months), D("0")), year
+    # Against the indenture's order (the test above, 1,903,630 owed after
+    # year 9) the fees out of the share bring B-2 to within $26,000 of the
+    # printed 1,010,000.
+    assert replay[108][1][1] - B2_PRINTED_BALANCE[8] < 26000
+
+    # The fees from the borrower's 25%, paid in full every year.
+    b1_mod = await session.get(CapitalModule, ids["b1"])
+    fees = b1_mod.source["leftover_cash_fee_paid"]
+    assert fees["label"] == "Non Profit Member and Asset Manager fees"
+    for year in range(1, 11):
+        # (twelve monthly installments in cents: within a dollar)
+        assert abs(D(fees["by_year"][year - 1]) - D("75000") * ADMIN_GROWTH ** (year - 1)) <= 1, year
+    # The juniors take 75% at most; the fees and the borrower share the rest,
+    # and the borrower keeps the printed amount.
+    paid = {k: await _paid(session, dm_id, ids[k]) for k in ("b1", "b2", "c", "equity")}
+    by_period = {r.period: r for r in rows}
+    for year in range(2, 10):
+        months = range(12 * (year - 1) + 1, 12 * year + 1)
+        left = sum((D(str(by_period[p].net_cash_flow)) for p in months), D("0"))
+        juniors = sum((paid[k].get(p, 0) for k in ("b1", "b2", "c") for p in months), D("0"))
+        owner = sum((paid["equity"].get(p, 0) for p in months), D("0"))
+        assert juniors <= left * D("0.75") + 1, year
+        assert abs(owner + D(fees["by_year"][year - 1]) - left * D("0.25")) <= 1, year
+        assert abs(owner - BORROWER_LEFT_PRINTED[year - 1]) <= 5, year

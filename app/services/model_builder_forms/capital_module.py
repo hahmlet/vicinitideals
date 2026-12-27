@@ -902,7 +902,8 @@ async def save_capital_module(
             # Engine-written coverage outputs survive an edit until the next compute.
             for _k in ("coverage_by_year", "dscr_binding_year", "fund_cap_excess", "loan_cost",
                        "underwriting_noi", "sizing_summary", "refi_test_result",
-                       "leftover_cash_fee_paid", "leftover_cash_deposit_paid", "stack_test_result",
+                       "leftover_cash_fee_paid", "leftover_cash_deposit_paid", "leftover_cash_first_month",
+                       "stack_test_result",
                        "results_by_project", "issue_summary", "conversion_result",
                        "tax_check_result", "variable_rate_result"):
                 if (row.source or {}).get(_k) is not None and _k not in source_d:

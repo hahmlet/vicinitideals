@@ -28,6 +28,7 @@ from app.engines.equity_flows import (
     interest_base,
     junior_accrue,
     junior_month_end,
+    junior_owner_fees,
     junior_pay,
     leftover_cash_terms,
     surplus_redemption,
@@ -119,13 +120,16 @@ class LeftoverPool:
     the tier being applied (cash that left without being a distribution).
     ``surplus`` = the loans the share's leftover pays down (FOLLOWUPS 401),
     in stack order, redeemed in the tier ``surplus_tier`` (the last tier
-    paying a leftover-cash loan)."""
+    paying a leftover-cash loan). ``owner_fees`` = the loans with a fee paid
+    from the owner's part (FOLLOWUPS 405b), paid in that tier after the
+    redemptions."""
 
     start: Decimal = ZERO
     taken: Decimal = ZERO
     tier_fees: Decimal = ZERO
     surplus: list = field(default_factory=list)
     surplus_tier: UUID | None = None
+    owner_fees: list = field(default_factory=list)
 
 
 async def compute_waterfall(
@@ -226,8 +230,14 @@ async def compute_waterfall(
         (st for st in module_states if st.leftover is not None and st.leftover.surplus),
         key=lambda st: (getattr(st.module, "stack_position", 0) or 0, st.module.label or ""),
     )
+    # Loans with a fee paid from the owner's part (FOLLOWUPS 405b), paid
+    # in that same last tier once every junior is paid.
+    _owner_fee_states = sorted(
+        (st for st in module_states if st.leftover is not None and st.leftover.owner_fees),
+        key=lambda st: (getattr(st.module, "stack_position", 0) or 0, st.module.label or ""),
+    )
     _surplus_tier_id = None
-    if _surplus_states:
+    if _surplus_states or _owner_fee_states:
         for _tier in waterfall_tiers:
             if _enum_value(_tier.tier_type) != WaterfallTierType.debt_service.value:
                 continue
@@ -348,7 +358,7 @@ async def compute_waterfall(
 
         # The period's leftover cash before any junior loan is paid from it.
         _pool = LeftoverPool(start=max(available_cash, ZERO), surplus=_surplus_states,
-                             surplus_tier=_surplus_tier_id)
+                             surplus_tier=_surplus_tier_id, owner_fees=_owner_fee_states)
 
         for tier in waterfall_tiers:
             if (
@@ -1818,6 +1828,26 @@ def _apply_tier_distribution(
                 allocations[state.module.id] = _q(allocations.get(state.module.id, ZERO) + extra)
                 pool.taken = _q(pool.taken + extra)
                 remaining = _q(remaining - extra)
+        if (pool is not None and pool.owner_fees and tier.id == pool.surplus_tier
+                and phase_name != PeriodType.exit.value):
+            # Then the fees paid from the owner's part (FOLLOWUPS 405b), out
+            # of whatever is left, no share limit: cash that leaves the deal.
+            for state in pool.owner_fees:
+                parts = [_q(x) for x in junior_owner_fees(state.book, state.leftover, remaining)]
+                paid = sum(parts, ZERO)
+                if paid <= ZERO:
+                    continue
+                remaining = _q(remaining - paid)
+                pool.tier_fees = _q(pool.tier_fees + paid)
+                if fees_paid is not None:
+                    by_period = fees_paid.setdefault(state.module.id, {})
+                    by_period[period] = by_period.get(period, ZERO) + paid
+                while len(state.fee_paid_by_period) < len(parts):
+                    state.fee_paid_by_period.append({})
+                for k, part in enumerate(parts):
+                    if part > ZERO:
+                        state.fee_paid_by_period[k][period] = (
+                            state.fee_paid_by_period[k].get(period, ZERO) + part)
         return allocations
 
     if tier_type == WaterfallTierType.pref_return.value:
