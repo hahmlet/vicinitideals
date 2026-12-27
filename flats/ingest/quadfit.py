@@ -12335,7 +12335,7 @@ def _held_long() -> dict[str, list[int]]:
     """TRIAL ONLY (187): the directions each listed lot's building may stand at."""
     global _HELD
     if _HELD is None:
-        _HELD = json.loads((Path(__file__).resolve().parents[2] / "trial_held.json").read_text(encoding="utf-8"))
+        _HELD = json.loads((Path(__file__).resolve().parents[1] / "config" / "trial_held.json").read_text(encoding="utf-8"))
     return _HELD
 
 
