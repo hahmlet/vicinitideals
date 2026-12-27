@@ -168,3 +168,23 @@ def test_the_batch_screens_the_other_places(green, monkeypatch) -> None:  # noqa
 def _yellow(view):
     flag = flag_plan.Flag(FLAG, flag_plan.LOT, quadfit.HOME_DOOR_REASON, source="one door")
     return dataclasses.replace(view, triage=Triage.yellow, flags=(*view.flags, flag), reasons=(*view.reasons, quadfit.HOME_DOOR_REASON))
+
+
+@pytest.mark.parametrize("held", [False, True])
+def test_a_lot_with_no_measured_line_is_screened_and_never_green(green, monkeypatch, held) -> None:  # noqa: F811
+    """Release 35's first scan stopped on 12E31AB18300, 1S3E11BD  -02400 and
+    31E32DD02000: no lot line, so no street for the doors."""
+    s = dataclasses.replace(green, lot=dataclasses.replace(green.lot, edges=None))
+    if held:  # on its doors already: there is no street to turn the building to
+        s = dataclasses.replace(s, signed=_yellow(s.signed), screening=_yellow(s.screening))
+    monkeypatch.setattr(quadfit, "screen_lot", lambda lot, designs, **kw: [s])
+    monkeypatch.setattr(quadfit, "lot_from_row", lambda *a: s.lot)
+    monkeypatch.setattr(quadfit, "with_steep", lambda lot, terrain: lot)
+    monkeypatch.setattr(quadfit, "_WORKER", {
+        "rules": type("R", (), {"layers": {}})(), "corridors": {}, "designs": [s.design],
+        "policy": None, "relief": None, "step_deg": 1.0})
+    row = quadfit._work_chunk([{}])[0]
+    said = [f for f in json.loads(row["flags"]) if f["code"] == quadfit.NO_LINES_FLAG]
+    assert row["colour"] == "yellow"
+    assert [f["source"] for f in said] == ([] if held else [quadfit.NO_LINES_SOURCE])
+    assert held or "FACT_UNOBSERVED" in row["if_signed_reasons"]
