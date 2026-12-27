@@ -1,39 +1,69 @@
-# Ground OpenStreetMap draws as shops, landuse=retail (FOLLOWUPS 543). Read by
+# Shops, car businesses and the ground they stand on (FOLLOWUPS 543). Read by
 # flats/ingest/retail_land.py on every assign, against the lot table.
 #
 # Steph ruled malls and shopping centres RED (2026-10-06). A centre OpenStreetMap
-# names is RED by name in roll_red.yaml (shopping_centre). Every other lot at
-# least half on shop ground is held YELLOW here until somebody looks at it, and a
-# lot looked at is held or cleared by its kind (rulings.yaml
-# 2026-12-26-shop-ground-is-held-coordinator-call).
-#
-# STEPH'S OPEN QUESTION is the `asked` line below: is a small strip of shops or a
-# single shop on its own lot (small_shop), or a car business (car_business), a
-# "shopping center"? If not, turn that word to `clear` and its lots go back to what
-# they measured. If so, they are RED and belong in roll_red.yaml. A big store and a
-# car park several shops share stay held whatever that line says.
+# names is RED by name in roll_red.yaml (shopping_centre). Of the rest she said on
+# 2026-12-27 (rulings.yaml):
+#   small shops   "Small shop falls in the category of 'if the value of the
+#                 acquisition is in the land and not the business' then yes."
+#                 -> strip and one_shop are judged on `land_value` below.
+#   car business  "Car businesses no due to environmental remediation risk."
+#                 -> held YELLOW, whatever the land is worth.
+# A big store, a car park several shops share, a doubtful building and shop ground
+# nobody has looked at stay held YELLOW.
 version: 1
 
-# The committed pull: retail_land.parquet and retail_land.json (address, date and
-# licence). Re-pulled with the county refresh, row 7d.
+# The committed pulls, each with its .json (address, date and licence). Re-pulled
+# with the county refresh, row 7d, into one directory.
 layer: data/flats/retail_land/2026-12-26
+# The shops and car businesses the map marks, one by one: most stand on ground it
+# does not draw as shop ground. A lot still GREEN with one on it is asked the same
+# two questions; a house (county class 1xx) with a shop marked is not a shop.
+marks: data/flats/retail_land/2026-12-27
 
 # The share of the lot on shop ground, the institutional ruling's own measure.
 min_share: 0.5
 
-# THE SWITCH, one word for each group Steph has not answered.
-asked: {small_shop: hold, car_business: hold}
+# When the value is "in the land and not the business". THE COORDINATOR'S TEST, not
+# Steph's: the county values the land at least as high as the building (half of the
+# two together), and the shop is not a large going concern, read as more than
+# 10,000 sq ft of building. A value the county does not hold is a no (YELLOW).
+land_value: {min_land_share: 0.5, max_building_sqft: 10000}
 
-# answer: hold = YELLOW; clear = the lot keeps what it measured; a word of `asked`
-# = what that line says.
+# The marks that mean the ground may need cleaning up. Dry cleaners are our reading
+# of Steph's reason (solvent in the ground), not her words.
+cleanup_tags:
+  - shop=car
+  - shop=car_repair
+  - shop=car_parts
+  - shop=tyres
+  - shop=motorcycle
+  - shop=motorcycle_repair
+  - shop=truck
+  - shop=truck_repair
+  - shop=trailer
+  - shop=trailers
+  - shop=caravan
+  - shop=boat
+  - shop=boat_repair
+  - shop=fuel
+  - shop=gas
+  - amenity=fuel
+  - amenity=car_wash
+  - amenity=car_rental
+  - amenity=vehicle_inspection
+  - shop=dry_cleaning
+
+# answer: hold = YELLOW; clear = the lot keeps what it measured; land_value = the
+# test above; cleanup = YELLOW for ground that may need cleaning up.
 kinds:
   unread: {answer: hold, words: "the map draws this lot as shop ground, and nobody has looked at whether a working shop or its car park stands on it"}
   centre: {answer: hold, words: "the ground or car park of a working shopping center"}
   shared: {answer: hold, words: "one of several shops around a car park they share"}
   big_store: {answer: hold, words: "a supermarket or other big store, or its own large car park, in use"}
-  strip: {answer: small_shop, words: "a small strip of shops, or its car park, in use; whether that is a shopping center (RED) is not answered"}
-  one_shop: {answer: small_shop, words: "one shop or restaurant, or its car park, in use; whether that is a shopping center (RED) is not answered"}
-  car_business: {answer: car_business, words: "a car lot, garage, fuel station or car wash in use; whether that is a shopping center (RED) is not answered"}
+  strip: {answer: land_value, words: "a small strip of shops, or its car park, in use"}
+  one_shop: {answer: land_value, words: "one shop or restaurant, or its car park, in use"}
+  car_business: {answer: cleanup, words: "a car lot, garage, fuel station or car wash"}
   unclear: {answer: hold, words: "a business building inside the shop ground; whether it counts as a shop is not settled"}
   yard: {answer: hold, words: "a storage yard inside the outline of a shopping center"}
   not_a_shop: {answer: clear, words: "what stands here is not a shop"}
@@ -42,7 +72,8 @@ kinds:
 # Every GREEN of run 158 at least half on shop ground, read 2026-12-26 on the
 # 2024 aerials (the doubtful ones on the March 2026 photo too), with the shops
 # OpenStreetMap marks and the county's use code. `saw` starts with the county's
-# address.
+# address. `with` names the other tax lots of the same shop, for a lot that is only
+# its car park: they are bought together, so their values are added up.
 looked:
   - {county: multnomah, tlid: "1N2E23CB  -10300", kind: centre, saw: "4110 NE 122ND AVE, 7-Eleven and other shops on one car park"}
   - {county: multnomah, tlid: "1N1E22AA  -10900", kind: centre, saw: "W/ 5015-5055 NE M L KING BLVD, the marked car park of the shops at 5015 to 5055, full of cars"}
@@ -87,10 +118,10 @@ looked:
   - {county: multnomah, tlid: "1N2E32AD  -13500", kind: strip, saw: "7831-7839 NE GLISAN ST, Metro by T-Mobile, Speedy Market & Deli"}
   - {county: multnomah, tlid: "1N2E32DD  -00500", kind: shared, saw: "8135 SE ASH ST, Little Saigon Noodle & Grill"}
   - {county: multnomah, tlid: "1S2E04CD  -04900", kind: shared, saw: "2440 SE 89TH AVE"}
-  - {county: multnomah, tlid: "1S2E08DA  -14100", kind: strip, saw: "3905 WI/ SE 82ND AVE, food carts"}
+  - {county: multnomah, tlid: "1S2E08DA  -14100", kind: strip, saw: "3905 WI/ SE 82ND AVE, food carts", with: ["1S2E08DD  -00100"]}
   - {county: multnomah, tlid: "1S2E08DD  -00100", kind: strip, saw: "3905 SE 82ND AVE, food carts"}
   - {county: multnomah, tlid: "1S1E13DD  -00100", kind: one_shop, saw: "4030 SE WOODSTOCK BLVD, Woodstock Wine & Deli"}
-  - {county: multnomah, tlid: "1S2E21BB  -08700", kind: one_shop, saw: "6514 WI/ SE 82ND AVE, the marked car park of the shop next door"}
+  - {county: multnomah, tlid: "1S2E21BB  -08700", kind: one_shop, saw: "6514 WI/ SE 82ND AVE, the marked car park of the shop next door", with: ["1S2E21BB  -08800", "1S2E21BB  -10300", "1S2E21BB  -10400", "1S2E21BB  -10500", "1S2E21BB  -10600"]}
   - {county: multnomah, tlid: "1S2E16CC  -12200", kind: one_shop, saw: "6130 WI/ SE 82ND AVE, one shop and its marked car park"}
   - {county: multnomah, tlid: "1S2E16BB  -16000", kind: car_business, saw: "8226 SE LIEBE ST"}
   - {county: multnomah, tlid: "1S2E16BC  -03000", kind: one_shop, saw: "5028 SE 82ND AVE, 82nd Street Bar & Grill"}
@@ -129,13 +160,13 @@ looked:
   - {county: multnomah, tlid: "1S2E01BB  -08200", kind: not_a_shop, saw: "14410 SE STARK ST, an old warehouse, its yard fenced and cleared on the 2026 photo; sold June 2025"}
   - {county: multnomah, tlid: "1S2E01BB  -08100", kind: one_shop, saw: "14508-14510 SE STARK ST, Franz Bakery Outlet"}
   - {county: multnomah, tlid: "1S1E18AC  -02000", kind: one_shop, saw: "5482 SW BEAVERTON HILLSDALE HWY, Dutch Bros. Coffee"}
-  - {county: multnomah, tlid: "1N2E22AC  -01100", kind: one_shop, saw: "11205 NE SANDY BLVD, Baxter Auto Parts"}
+  - {county: multnomah, tlid: "1N2E22AC  -01100", kind: car_business, saw: "11205 NE SANDY BLVD, Baxter Auto Parts"}
   - {county: multnomah, tlid: "1N1E13CD  -21400", kind: one_shop, saw: "3275 NE KILLINGSWORTH ST, Mud Bay"}
   - {county: multnomah, tlid: "1N1E15DD  -00100", kind: one_shop, saw: "5949 NE M L KING BLVD, Popeyes"}
-  - {county: multnomah, tlid: "1N2E30AD  -14600", kind: one_shop, saw: "5830 WI/ NE ALAMEDA ST, a marked car park, full of cars"}
+  - {county: multnomah, tlid: "1N2E30AD  -14600", kind: one_shop, saw: "5830 WI/ NE ALAMEDA ST, a marked car park, full of cars", with: ["1N2E30AD  -14700"]}
   - {county: multnomah, tlid: "1S3E06CD  -05600", kind: one_shop, saw: "16721 SE DIVISION ST, China Hut"}
   - {county: multnomah, tlid: "1S2E12BA  -03700", kind: one_shop, saw: "14836 SE DIVISION ST, Carl's Jr."}
-  - {county: multnomah, tlid: "1S2E12BA  -03800", kind: one_shop, saw: "14836 WI/ SE DIVISION ST"}
+  - {county: multnomah, tlid: "1S2E12BA  -03800", kind: one_shop, saw: "14836 WI/ SE DIVISION ST", with: ["1S2E12BA  -03700"]}
   - {county: multnomah, tlid: "1S2E02DC  -07200", kind: one_shop, saw: "13511 SE DIVISION ST, Foxys"}
   - {county: multnomah, tlid: "1S2E03CD  -07100", kind: one_shop, saw: "10949 SE DIVISION ST, Truax Builders Supply"}
   - {county: multnomah, tlid: "1S2E03CD  -03100", kind: one_shop, saw: "11003 SE DIVISION ST, Kyoto Sushi"}
@@ -176,7 +207,7 @@ looked:
   - {county: multnomah, tlid: "1S2E16CC  -12400", kind: car_business, saw: "6214 SE 82ND AVE"}
   - {county: multnomah, tlid: "1S2E16CC  -11700", kind: car_business, saw: "8230 SE WOODSTOCK BLVD, Caliber Collision"}
   - {county: multnomah, tlid: "1N2E23CB  -10000", kind: car_business, saw: "4224 NE 122ND AVE, Chevron, ExtraMile"}
-  - {county: multnomah, tlid: "1S2E16BB  -13800", kind: unclear, saw: "8218 SE HOLGATE BLVD, a closed garage or fuel site, fenced and empty on the 2026 photo"}
+  - {county: multnomah, tlid: "1S2E16BB  -13800", kind: car_business, saw: "8218 SE HOLGATE BLVD, a closed garage or fuel site, fenced and empty on the 2026 photo"}
   - {county: multnomah, tlid: "1S2E16BC  -02700", kind: car_business, saw: "5020 SE 82ND AVE, Washman"}
   - {county: multnomah, tlid: "1S2E16BB  -15700", kind: car_business, saw: "4860 SE 82ND AVE, Pacific Pride"}
   - {county: multnomah, tlid: "1N2E33CB  -09100", kind: car_business, saw: "20 NE 82ND AVE, Cars To Go"}

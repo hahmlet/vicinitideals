@@ -1,11 +1,12 @@
 # Lots a person read before a release and would not call GREEN, held YELLOW at
 # the assign step (flats/ingest/reader_holds.py) until the fault is fixed or the
 # question answered (FOLLOWUPS 503). A stopgap, never a rule: each lot names the
-# item that will settle it, and is taken off here when that ships. It can only
-# take a GREEN away.
+# item that will settle it, and is taken off here when that ships -- or the ruling
+# that made it YELLOW for good. It can only take a GREEN away.
 #
 #   lots:
 #     "<TLID, spelled as the lot table spells it>": {item: <FOLLOWUPS number>, why: "<what the reader found>"}
+#     "<TLID>": {ruling: <rulings.yaml id>, why: "<what is so of it>"}
 # Read 2026-12-24 before the rel29b release (rel29b.*.read.md, outside git).
 lots:
   # Left after rel32 (its lanes settle the other 568): nothing merged answers these.
@@ -18,9 +19,9 @@ lots:
   # Found by the rel32 readers, 2026-12-25 (rel32.*.read.md, outside git).
   "1N1E36CD  -18100": {item: 518, why: "the drive climbs 29 to 31.7 percent depending on where it is read; the line is 30"}
   "1S2E12DA  -04400": {item: 533, why: "the building stands about 0.8 ft over a 50 inch city water main"}
-  "1N1E07AC  -06000": {item: 533, why: "the building stands on a city sewer easement over a deep tunnel; the city's paper has not been read"}
-  "1N1E07CA  -05900": {item: 533, why: "the building stands on a city sewer easement over a deep tunnel; the city's paper has not been read"}
-  "1N1E07BD  -04900": {item: 533, why: "the building stands on a city sewer easement over a deep tunnel; the city's paper has not been read"}
+  "1N1E07AC  -06000": {ruling: 2026-12-27-deep-sewer-easement-yellow, why: "it stands on a city sewer easement, over a deep sewer tunnel. Portland lets nothing be built on such ground until the city agrees in writing (17.32.030)"}
+  "1N1E07CA  -05900": {ruling: 2026-12-27-deep-sewer-easement-yellow, why: "it stands on a city sewer easement, over a deep sewer tunnel. Portland lets nothing be built on such ground until the city agrees in writing (17.32.030)"}
+  "1N1E07BD  -04900": {ruling: 2026-12-27-deep-sewer-easement-yellow, why: "it stands on a city sewer easement, over a deep sewer tunnel. Portland lets nothing be built on such ground until the city agrees in writing (17.32.030)"}
   "1N3E33DC  -07400": {item: 532, why: "drive and doors on Ankeny St (Gresham), not built beside the lot: no road on OpenStreetMap (nearest 160 ft), woods on the aerial"}
   "1S3E09AA  -00400": {item: 532, why: "drive and doors on 8th St (Gresham), not built beside the lot: no road on OpenStreetMap (nearest 68 ft), trees on the aerial"}
   "1S121BA00600": {item: 506, why: "a K-12 school works on this lot: Valor Christian School International gives 13600 SW Allen Blvd, this lot's address, on its own website (valorschool.org), and web school listings agree. A school's land is RED, a church's school too (rulings 2026-10-06-institutional-land-red and 2026-10-06-church-school-is-school); the map outline names only the church, so the screen never saw the school. Expected RED, or YELLOW until looked at"}
@@ -77,57 +78,12 @@ lots:
   "1N2E35BC  -05400": {item: 546, why: "doubtful: unbuilt street at the drive: Hoyt St ends in brush at the drive."}
   "1S2E12CA  -14500": {item: 546, why: "doubtful: unbuilt street at the drive: About 50 ft of wooded strip lies between the lot and the paving of 148th Ave. Also fronts Bush St."}
   "22E21CD01000": {item: 546, why: "doubtful: unbuilt street at the drive: Ames St is one narrow gravel lane here."}
-  "1N1E06CA  -00900": {item: 545, why: "question: mapped alley not open on the ground: Trees, hedge, lawn, garden or a shed fill the alley where the drive would leave."}
-  "1N1E06DB  -06700": {item: 545, why: "question: mapped alley not open on the ground: Trees, hedge, lawn, garden or a shed fill the alley where the drive would leave."}
-  "1N1E07AD  -09800": {item: 545, why: "question: mapped alley not open on the ground: Trees, hedge, lawn, garden or a shed fill the alley where the drive would leave."}
-  "1N1E07CD  -03900": {item: 545, why: "question: mapped alley not open on the ground: Trees, hedge, lawn, garden or a shed fill the alley where the drive would leave."}
-  "1N1E08AC  -03900": {item: 545, why: "question: mapped alley not open on the ground: Trees, hedge, lawn, garden or a shed fill the alley where the drive would leave."}
-  "1N1E08BD  -00400": {item: 545, why: "question: mapped alley not open on the ground: Trees, hedge, lawn, garden or a shed fill the alley where the drive would leave."}
-  "1N1E08CA  -04400": {item: 545, why: "question: mapped alley not open on the ground: Trees, hedge, lawn, garden or a shed fill the alley where the drive would leave."}
-  "1N1E08CA  -14900": {item: 545, why: "question: mapped alley not open on the ground: Trees, hedge, lawn, garden or a shed fill the alley where the drive would leave."}
-  "1N1E08DA  -03500": {item: 545, why: "question: mapped alley not open on the ground: Trees, hedge, lawn, garden or a shed fill the alley where the drive would leave."}
-  "1N1E08DA  -07300": {item: 545, why: "question: mapped alley not open on the ground: Trees, hedge, lawn, garden or a shed fill the alley where the drive would leave."}
-  "1N1E08DB  -07600": {item: 545, why: "question: mapped alley not open on the ground: Trees, hedge, lawn, garden or a shed fill the alley where the drive would leave."}
-  "1N1E08DB  -10500": {item: 545, why: "question: mapped alley not open on the ground: Trees, hedge, lawn, garden or a shed fill the alley where the drive would leave."}
-  "1N1E13CA  -08600": {item: 545, why: "question: mapped alley not open on the ground: Trees, hedge, lawn, garden or a shed fill the alley where the drive would leave."}
-  "1N1E13CB  -05200": {item: 545, why: "question: mapped alley not open on the ground: Trees, hedge, lawn, garden or a shed fill the alley where the drive would leave."}
-  "1N1E13CB  -09400": {item: 545, why: "question: mapped alley not open on the ground: Trees, hedge, lawn, garden or a shed fill the alley where the drive would leave."}
-  "1N1E13CC  -10300": {item: 545, why: "question: mapped alley not open on the ground: Trees, hedge, lawn, garden or a shed fill the alley where the drive would leave."}
-  "1N1E13CC  -13900": {item: 545, why: "question: mapped alley not open on the ground: Trees, hedge, lawn, garden or a shed fill the alley where the drive would leave."}
-  "1N1E14AB  -11300": {item: 545, why: "question: mapped alley not open on the ground: Trees, hedge, lawn, garden or a shed fill the alley where the drive would leave."}
-  "1N1E14AD  -23000": {item: 545, why: "question: mapped alley not open on the ground: Trees, hedge, lawn, garden or a shed fill the alley where the drive would leave."}
-  "1N1E14AD  -23100": {item: 545, why: "question: mapped alley not open on the ground: Trees, hedge, lawn, garden or a shed fill the alley where the drive would leave."}
-  "1N1E15BC  -05800": {item: 545, why: "question: mapped alley not open on the ground: Trees, hedge, lawn, garden or a shed fill the alley where the drive would leave."}
-  "1N1E16AB  -01700": {item: 545, why: "question: mapped alley not open on the ground: Trees, hedge, lawn, garden or a shed fill the alley where the drive would leave."}
-  "1N1E16BA  -00300": {item: 545, why: "question: mapped alley not open on the ground: Trees, hedge, lawn, garden or a shed fill the alley where the drive would leave."}
-  "1N1E17BB  -10000": {item: 545, why: "question: mapped alley not open on the ground: Trees, hedge, lawn, garden or a shed fill the alley where the drive would leave."}
-  "1N1E17BB  -10300": {item: 545, why: "question: mapped alley not open on the ground: Trees, hedge, lawn, garden or a shed fill the alley where the drive would leave."}
-  "1N1E24BC  -20800": {item: 545, why: "question: mapped alley not open on the ground: Trees, hedge, lawn, garden or a shed fill the alley where the drive would leave."}
-  "1N1W01BB  -01900": {item: 545, why: "question: mapped alley not open on the ground: Trees, hedge, lawn, garden or a shed fill the alley where the drive would leave."}
-  "1N1W01BC  -12100": {item: 545, why: "question: mapped alley not open on the ground: Trees, hedge, lawn, garden or a shed fill the alley where the drive would leave."}
-  "1N1W01DC  -01100": {item: 545, why: "question: mapped alley not open on the ground: Trees, hedge, lawn, garden or a shed fill the alley where the drive would leave."}
-  "1S2E07CC  -01700": {item: 545, why: "question: mapped alley not open on the ground: Trees, hedge, lawn, garden or a shed fill the alley where the drive would leave."}
-  "1S2E08CA  -18200": {item: 545, why: "question: mapped alley not open on the ground: Trees, hedge, lawn, garden or a shed fill the alley where the drive would leave."}
-  "1S2E08CC  -00700": {item: 545, why: "question: mapped alley not open on the ground: Trees, hedge, lawn, garden or a shed fill the alley where the drive would leave."}
-  "1S2E16CB  -14200": {item: 545, why: "question: mapped alley not open on the ground: Trees, hedge, lawn, garden or a shed fill the alley where the drive would leave."}
-  "1S2E16CB  -18100": {item: 545, why: "question: mapped alley not open on the ground: Trees, hedge, lawn, garden or a shed fill the alley where the drive would leave."}
-  "1S2E17BB  -07000": {item: 545, why: "question: mapped alley not open on the ground: Trees, hedge, lawn, garden or a shed fill the alley where the drive would leave."}
-  "1S2E17CA  -04200": {item: 545, why: "question: mapped alley not open on the ground: Trees, hedge, lawn, garden or a shed fill the alley where the drive would leave."}
-  "1S2E17CC  -07800": {item: 545, why: "question: mapped alley not open on the ground: Trees, hedge, lawn, garden or a shed fill the alley where the drive would leave."}
-  "1S2E18AC  -08300": {item: 545, why: "question: mapped alley not open on the ground: Trees, hedge, lawn, garden or a shed fill the alley where the drive would leave."}
-  "1S2E18AC  -13000": {item: 545, why: "question: mapped alley not open on the ground: Trees, hedge, lawn, garden or a shed fill the alley where the drive would leave."}
-  "1S2E18AD  -04000": {item: 545, why: "question: mapped alley not open on the ground: Trees, hedge, lawn, garden or a shed fill the alley where the drive would leave."}
-  "1S2E18AD  -04700": {item: 545, why: "question: mapped alley not open on the ground: Trees, hedge, lawn, garden or a shed fill the alley where the drive would leave."}
-  "1S2E18AD  -09000": {item: 545, why: "question: mapped alley not open on the ground: Trees, hedge, lawn, garden or a shed fill the alley where the drive would leave."}
   "1N1E15AD  -11700": {item: 546, why: "doubtful: school or preschool use: Play yard with sand and tyres behind the building, under the parking: looks like day care."}
   "1S1E23CA  -06500": {item: 546, why: "doubtful: school or preschool use: St. Agatha church (OpenStreetMap) with a playground on the lot; a parish school is thought to be nearby. Check whether the school uses this lot."}
   "1S2E18DB  -11300": {item: 546, why: "doubtful: school or preschool use: Fenced play yard of Sunstone Montessori Preschool (OpenStreetMap)."}
   "1N2E34AB  -00100": {item: 546, why: "doubtful: mast on the lot: A single-pole mast stands at the east edge of the plan or its parking."}
   "1S2E11AC  -04300": {item: 546, why: "doubtful: the unnamed lane is three driveway strips owned by the three house lots behind; the lot also fronts 134th Ave"}
-  "1N2E26CC  -04300": {item: 543, why: "a bank that owns its own building and lot inside San Rafael Center. Steph ruled shopping centers RED; whether a separately owned lot inside one counts is not answered"}
   # Found by the rel34 readers, 2026-12-26 (rel34.*.read.md, outside git).
   "1N225BA01200": {item: 546, why: "doubtful: the neighbour's cars (1N225BA01300) use the same pavement: one paved drive off Chemult Pl lies across the shared line, and the building leaves 5.7 ft of it here plus about 12.5 ft on the neighbour's side, about 18 ft where cars turn out of their carport; a recorded shared-drive easement or its absence settles it"}
-  "1S2E04BA  -15900": {item: 545, why: "the only drive uses the mapped alley behind, not open on the ground: fenced grass strip, no wheel tracks, no curb cut at 88th Ave, a tree over the west part (summer and winter 2024 photos)"}
   # Found by the rel35 readers, 2026-12-26 and 27 (rel35*.read.md, outside git).
-  "1N2E32BC  -04800": {item: 545, why: "the only drive uses the mapped alley behind, not open on the ground: a 10 ft grass strip between fences, no wheel tracks, no curb cut at the west street, a tree or shrub bed at the mouth (2024 and 2025 photos)"}
   "22E19CA01102": {item: 546, why: "doubtful: the drive along its south-east side is the only way out for the house behind (22E19CA01101, 19503 SE Kay St, built 2019, no street of its own), and the plan parks cars on it (2024 photo and a second aerial); a recorded easement settles it"}

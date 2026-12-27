@@ -12901,7 +12901,10 @@
     strip of shops.
   effect: >-
     Read lot by lot: roll_red.yaml private_school and shopping_centre (RED),
-    reader_holds.yaml (YELLOW). FOLLOWUPS 536 and 540.
+    reader_holds.yaml (YELLOW). FOLLOWUPS 536 and 540. ANSWERED 2026-12-27: the small
+    strip of shops by 2026-12-27-small-shop-if-the-value-is-in-the-land, and a lot in a
+    center with an owner of its own by 2026-12-27-own-lot-inside-a-shopping-centre-red.
+    The rest of this entry stands.
   source: coordinator call 2026-12-25 (lane gravel-540, FOLLOWUPS 536 and 540)
   encoded_in:
     - flats/config/roll_red.yaml
@@ -13293,8 +13296,9 @@
   effect: >-
     RETAIL_LAND, flag RETAIL-LAND, put on at the assign step, so no re-scan. Read on
     every run, so a lot that turns GREEN on shop ground later is held until somebody
-    looks. Steph's answer is one word for each group, `asked` in retail_land.yaml.
-    FOLLOWUPS 543.
+    looks. FOLLOWUPS 543. ANSWERED 2026-12-27: the parts "YELLOW until Steph answers"
+    are closed by 2026-12-27-small-shop-if-the-value-is-in-the-land and
+    2026-12-27-car-business-stays-yellow. The rest of this entry stands.
   source: coordinator call 2026-12-26 (lane retail-land-543, FOLLOWUPS 543)
   encoded_in:
     - flats/config/retail_land.yaml
@@ -13473,3 +13477,184 @@
   encoded_in:
     - flats/config/building_glass.yaml
     - flats/config/window_rules.yaml
+
+# --- The other answers of 2026-12-27, comments on the start-here page (lane answers-1227) ---
+
+- id: 2026-12-27-small-shop-if-the-value-is-in-the-land
+  kind: ruling
+  date: 2026-12-27
+  scope: {}
+  question: >-
+    A small strip of shops, or one shop or restaurant on its own lot, stands on a lot our
+    building fits. Do we count the lot as buildable?
+  ruling: >-
+    Steph: "Small shop falls in the category of 'if the value of the acquisition is in the
+    land and not the business' then yes."
+    COORDINATOR'S TEST for that, not her words; she may overrule: the county values the
+    land at least as high as the building, and the building is no more than 10,000 sq ft,
+    so the shop is not a large going concern. Where the county holds no value for the land
+    or for the building, the answer is no.
+  effect: >-
+    A lot that passes keeps the colour it measured, with a note that buying it means buying
+    out a working shop (SHOP_BUYOUT). One that fails is YELLOW (SHOP_VALUE_IN_BUSINESS). It
+    is asked of the strips and single shops a person has looked at, and of any lot still
+    GREEN with a shop marked on it on OpenStreetMap, whether or not the map draws shop
+    ground there. A house by the county's class with a shop marked at it is not asked. The
+    county values the building, not the business, so the test is a stand-in. A big store, a
+    car park several shops share and a building nobody could tell is a shop stay YELLOW
+    (2026-12-26-shop-ground-is-held-coordinator-call). FOLLOWUPS 543.
+  source: Steph 2026-12-27, a comment on the start-here page (FOLLOWUPS 543)
+  encoded_in:
+    - flats/config/retail_land.yaml
+    - flats/ingest/retail_land.py
+    - flats/ingest/assign.py
+
+- id: 2026-12-27-car-business-stays-yellow
+  kind: ruling
+  date: 2026-12-27
+  scope: {}
+  question: >-
+    A car business (car lot, garage, fuel station, car wash) stands on a lot our building
+    fits. Do we count the lot as buildable?
+  ruling: >-
+    Steph: "Car businesses no due to environmental remediation risk."
+  effect: >-
+    YELLOW, never GREEN, whatever the land is worth: the ground may be contaminated and
+    need cleaning up (GROUND_CLEANUP). It reaches a lot a person has looked at, and any lot
+    still GREEN with a car business marked on it on OpenStreetMap. YELLOW and not RED is the
+    coordinator's reading of "no": the building fits and the zoning allows it. Two more
+    readings of the coordinator's lane, not her words: a parts store or tire shop counts as
+    a car business, and a dry cleaner is held for the same reason (solvent in the ground).
+    FOLLOWUPS 543.
+  source: Steph 2026-12-27, a comment on the start-here page (FOLLOWUPS 543)
+  encoded_in:
+    - flats/config/retail_land.yaml
+    - flats/ingest/retail_land.py
+    - flats/ingest/assign.py
+
+- id: 2026-12-27-own-lot-inside-a-shopping-centre-red
+  kind: ruling
+  date: 2026-12-27
+  scope: {}
+  question: >-
+    A bank owns its own lot inside San Rafael Center (1N2E26CC  -04300, Portland). Is it
+    buildable, or part of the shopping center?
+  ruling: >-
+    Steph: "I'm going to go with no."
+  effect: >-
+    A lot inside a shopping center is part of it, RED, whoever owns it
+    (2026-10-06-institutional-land-red). With that settled, the rule waiting on it was
+    built (FOLLOWUPS 553, a coordinator's rule): a lot at least half on ground OpenStreetMap
+    names as one center of 2 acres or more, with 3 shops or more, most of them not car
+    businesses, main streets left out, is on the RED list by name. 176 of the 190 lots it
+    found, at 65 centers, went on, the bank among them. Fourteen are not plainly inside a
+    center on the aerial and stay YELLOW: 1S109AD04100, 1S109AC15201, 21E01CA03100,
+    1S3E07CD  -02000, 2N331CC04201, 2N1E33D   -00100, 1S115BA01200, 2N1E33D   -00200,
+    1N226C000400, 1N226CC09400, 1S132DA00701, 1S105BA01500, 22E04B 05300 and
+    1N2E35BC  -03800.
+  source: Steph 2026-12-27, a comment on the start-here page (FOLLOWUPS 543 and 553)
+  encoded_in:
+    - flats/config/roll_red.yaml
+
+- id: 2026-12-27-blocked-alley-red
+  kind: ruling
+  date: 2026-12-27
+  scope: {county: multnomah, city: portland}
+  question: >-
+    Some lots reach their parking only by a rear alley, and the alley is overgrown, fenced
+    or never built, so a car cannot get through. What colour?
+  ruling: >-
+    Steph: "Red."
+  effect: >-
+    The 44 lots a person read as having a blocked alley are RED (ALLEY_BLOCKED). Portland
+    makes a lot on an alley take all its parking and vehicle access from the alley
+    (or/multnomah/portland/33.266/33.266.120.txt#L33-L34), so the street is no way round.
+    Kept by lot and not by alley: each alley was read only where that lot's drive leaves it.
+    The alleys nobody could tell from the photo keep their colour and their note, and a lot
+    drawn from a blocked alley later is not caught until it is read. FOLLOWUPS 545.
+  source: Steph 2026-12-27, a comment on the start-here page (FOLLOWUPS 545)
+  encoded_in:
+    - flats/config/blocked_alleys.yaml
+    - flats/ingest/blocked_alley.py
+    - flats/ingest/assign.py
+
+- id: 2026-12-27-deep-sewer-easement-yellow
+  kind: ruling
+  date: 2026-12-27
+  scope:
+    county: multnomah
+    city: portland
+    tlids: ["1N1E07AC  -06000", "1N1E07CA  -05900", "1N1E07BD  -04900"]
+  question: >-
+    Three Portland lots stand on a city sewer easement over a sewer tunnel 50 ft or more
+    down. GREEN with a note, or YELLOW until the easement paper is read?
+  ruling: >-
+    Steph: "Yellow with a note."
+  effect: >-
+    The three lots are YELLOW and the note says why: nothing may be built on such ground
+    until the city agrees in writing (or/multnomah/portland/17.32.030.txt). Held by name;
+    the question is closed. FOLLOWUPS 533.
+  source: Steph 2026-12-27, a comment on the start-here page (FOLLOWUPS 533)
+  encoded_in:
+    - flats/config/reader_holds.yaml
+
+- id: 2026-12-27-clackamas-drive-like-a-house
+  kind: ruling
+  date: 2026-12-27
+  scope: {county: clackamas, city: _unincorporated}
+  question: >-
+    Clackamas County's driveway drawing asks for a 20 ft drive once four homes share it, and
+    12 ft for up to three. State law says four homes in one building must be treated like a
+    single house, which would make it 12 ft. We found nothing from the county agreeing.
+    Rely on the state law, or hold the lots that only work with 12 ft?
+  ruling: >-
+    Steph: "Treat like home."
+  effect: >-
+    The house standard governs: a residential drive is 12 ft at the least
+    (or/clackamas/_unincorporated/roadway.230.txt#L39), not the 20 ft Drawing R100 prints
+    for 4 homes or more (roadway.r100.txt#L40-L42), because a city or county must hold four
+    homes to a house's access standard (OAR 660-046-0220(2)(e)(E)) and its design standards
+    may not grow with the number of homes (660-046-0225(1)(c)). No colour moves. A GREEN lot
+    whose drive is drawn under 20 ft wide carries a note naming the county's 20 ft
+    (COUNTY_DRIVE_WIDTH), and says so where a trial found no 20 ft drive fits. Never under
+    12 ft: 2026-11-10-portland-driveway-9ft does not travel here. FOLLOWUPS 350.
+  source: Steph 2026-12-27, a comment on the start-here page (FOLLOWUPS 350)
+  encoded_in:
+    - flats/config/county_drive.yaml
+    - flats/ingest/county_drive.py
+    - flats/ingest/assign.py
+
+- id: 2026-12-27-clackamas-drive-in-a-side-yard-allowed
+  kind: ruling
+  date: 2026-12-27
+  scope: {county: clackamas, city: _unincorporated}
+  question: >-
+    Clackamas County's code does not say whether a driveway may run through the side yard.
+    May ours?
+  ruling: >-
+    Steph: "Yes."
+    COORDINATOR'S READING, not her words: the drive stays at least 2 ft from the property
+    line, from the county's own driveway drawings (D600, D650, and D400 note 3;
+    2026-12-23-clackamas-drive-2ft-whole-drive).
+  effect: >-
+    In unincorporated Clackamas County a drive in the side yard no longer makes a lot YELLOW
+    by itself. That narrows 2026-11-05-side-yard-parking-silent-codes there, for the drive
+    alone: parking in a side yard, and every other place with a silent code, stay as that
+    ruling has them. Built apart, on branch flats/clackamas-drive-351, which adds
+    encoded_in; it needs lots screened again. FOLLOWUPS 351.
+  source: Steph 2026-12-27, a comment on the start-here page (FOLLOWUPS 351)
+
+- id: 2026-12-27-parking-count-moves-no-colour
+  kind: ruling
+  date: 2026-12-27
+  scope: {county: multnomah, city: portland}
+  question: >-
+    We can count the free street parking around a Portland lot. May a lot rest on street
+    parking alone, and change colour on that count?
+  ruling: >-
+    Steph: "I'm not ready to change color due to parking. Our parking availability index is
+    in the weak evidence category for now. I want to get parking studies out."
+  effect: >-
+    No lot changes colour on the street parking count until Steph says so. The count may be
+    kept and shown as information. Parking on the lot is judged as before. FOLLOWUPS 549.
+  source: Steph 2026-12-27, a comment on the start-here page (FOLLOWUPS 549)

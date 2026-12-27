@@ -5,6 +5,7 @@ from __future__ import annotations
 
 import dataclasses
 import json
+import re
 
 import pandas as pd
 import pytest
@@ -42,7 +43,7 @@ def test_a_lot_looked_at_says_what_was_seen_and_empty_land_is_not_held():
     frame = pd.DataFrame([_row("A  -1", "green")])
     for kind, colour in [("vacant", "green"), ("not_a_shop", "green"), ("one_shop", "yellow"), ("centre", "yellow")]:
         got, lots = shops.held(frame, {KEY: _one(LOT, looked=(kind, "seen"))}, RULES)
-        assert list(got["colour"]) == [colour] and lots == ([KEY[1]] if colour == "yellow" else [])
+        assert list(got["colour"]) == [colour] and sum(lots.values(), []) == ([KEY[1]] if colour == "yellow" else [])
 
 
 def _row(tlid, colour):
@@ -55,7 +56,7 @@ def _row(tlid, colour):
 def test_a_lot_nobody_looked_at_is_held_and_a_red_one_is_left_alone():
     frame = pd.DataFrame([_row("A  -1", "green"), _row("A  -1", "red"), _row("A  -2", "green")])
     got, lots = shops.held(frame, {KEY: _one(LOT)}, RULES)
-    assert lots == ["A  -1"] and list(got["colour"]) == ["yellow", "red", "green"]
+    assert lots[shops.RETAIL_LAND] == ["A  -1"] and list(got["colour"]) == ["yellow", "red", "green"]
     assert list(got["reasons"]) == [shops.RETAIL_LAND, "", ""]
     assert json.loads(got["flags"].iloc[0])[0]["code"] == shops.FLAG
 
@@ -65,9 +66,12 @@ def test_a_lot_nobody_looked_at_is_held_and_a_red_one_is_left_alone():
     [
         ("min_share: 0.5", "min_share: 0", "not a share"),
         ("unread: {answer: hold", "unread: {answer: clear", "nobody has looked at is held"),
-        ("vacant: {answer: clear", "vacant: {answer: green", "hold or clear"),
-        ("small: hold", "small: green", "need hold or clear"),
-        ("small: hold", "smal: clear", "hold or clear"),  # a kind left with no answer
+        ("vacant: {answer: clear", "vacant: {answer: green", "need an answer"),
+        ("min_land_share: 0.5", "min_land_share: 0.4", "worth at least the building"),
+        ("max_building_sqft: 9", "max_building_sqft: 0", "worth at least the building"),
+        ("kind: a, saw: x", "kind: a, saw: x, with: []", "names no other lot"),
+        ("kind: a, saw: x", "kind: a, saw: x, with: [T]", "names no other lot"),
+        ("kind: a, saw: x", "kind: vacant, saw: x, with: [U]", "not judged on value"),
         ("kind: a, saw: x", "kind: b, saw: x", "no known kind"),
         ("kind: a, saw: x", "kind: unread, saw: x", "no known kind"),
         ("kind: a, saw: x", "kind: vacant", "without saying"),
@@ -75,7 +79,8 @@ def test_a_lot_nobody_looked_at_is_held_and_a_red_one_is_left_alone():
 )
 def test_a_config_that_could_open_a_lot_by_mistake_is_refused(tmp_path, was, now, said):
     text = (
-        "min_share: 0.5\nlayer: x\nasked: {small: hold}\nkinds:\n  unread: {answer: hold, words: w}\n  a: {answer: small, words: w}\n"
+        "min_share: 0.5\nlayer: x\nmarks: y\ncleanup_tags: [shop=car]\nland_value: {min_land_share: 0.5, max_building_sqft: 9}\n"
+        "kinds:\n  unread: {answer: hold, words: w}\n  a: {answer: land_value, words: w}\n"
         "  vacant: {answer: clear, words: w}\nlooked:\n  - {county: c, tlid: T, kind: a, saw: x}\n"
     )
     path = tmp_path / "retail_land.yaml"
@@ -86,27 +91,121 @@ def test_a_config_that_could_open_a_lot_by_mistake_is_refused(tmp_path, was, now
         shops.load_rules(path)
 
 
-def test_the_groups_steph_has_not_answered_are_held_and_switch_one_by_one(tmp_path):
-    """One word clears small shops or car businesses; no big store, car park shops
-    share or doubtful building goes with them (FOLLOWUPS 543)."""
-    text, line = shops.CONFIG.read_text(encoding="utf-8"), "\nasked: {small_shop: hold, car_business: hold}\n"
-    assert line in text
-
-    def cleared(answer):
-        path = tmp_path / "retail_land.yaml"
-        path.write_text(text.replace(line, f"\nasked: {answer}\n"), encoding="utf-8")
-        return {k for k, v in shops.load_rules(path).kinds.items() if v.answer == shops.CLEAR}
-
-    today = {"vacant", "not_a_shop"}
-    assert {k for k, v in shops.load_rules().kinds.items() if v.answer == shops.CLEAR} == today
-    assert cleared("{small_shop: clear, car_business: hold}") == today | {"strip", "one_shop"}
-    assert cleared("{small_shop: clear, car_business: clear}") == today | {"strip", "one_shop", "car_business"}
-    kind = {t: k for (_, t), (k, _) in shops.load_rules().looked.items()}
-    # A lone supermarket's car park, a lot of a 2.9 acre plaza, an animal clinic, a closed garage.
-    assert [kind[t] for t in ("1N2E19DA  -11501", "1N2E32DD  -00500", "1S2E16CB  -04300", "1S2E16BB  -13800")] == [
-        "big_store", "shared", "unclear", "unclear",
+def test_the_answers_steph_gave_and_what_stays_held():
+    """Steph 2026-12-27: a small shop is judged on where its value is; a car business is
+    never cleared. No big store, shared car park or doubtful building goes with them."""
+    rules = shops.load_rules()
+    by = {a: {k for k, v in rules.kinds.items() if v.answer == a} for a in (shops.CLEAR, shops.VALUE, shops.DIRTY, shops.HOLD)}
+    assert by[shops.CLEAR] == {"vacant", "not_a_shop"} and by[shops.VALUE] == {"strip", "one_shop"}
+    assert by[shops.DIRTY] == {"car_business"} and {"unread", "centre", "shared", "big_store", "unclear", "yard"} == by[shops.HOLD]
+    assert (rules.value.min_land_share, rules.value.max_building_sqft) == (0.5, 10_000)
+    kind = {t: k for (_, t), (k, _) in rules.looked.items()}
+    # A lone supermarket's car park, a lot of a 2.9 acre plaza, an animal clinic, a closed
+    # garage, a parts store.
+    assert [kind[t] for t in ("1N2E19DA  -11501", "1N2E32DD  -00500", "1S2E16CB  -04300", "1S2E16BB  -13800", "1N2E22AC  -01100")] == [
+        "big_store", "shared", "unclear", "car_business", "car_business",
     ]
     assert kind["1N2E22BB  -04100"] == kind["1S2E01BB  -08200"] == "not_a_shop"  # a truck yard, an empty warehouse
+
+
+ROLL = {"LANDVAL": 300_000.0, "BLDGVAL": 200_000.0, "BLDGSQFT": 2_000.0, "STATECLASS": "201"}
+
+
+@pytest.mark.parametrize(
+    ("over", "yes", "said"),
+    [
+        ({}, True, "land at $300,000 and the building at $200,000"),
+        ({"BLDGVAL": 300_000.0}, True, "$300,000"),  # as much in the land as in the building
+        ({"BLDGVAL": 300_001.0}, False, "$300,001"),
+        ({"BLDGSQFT": 10_001.0}, False, "a large business"),
+        ({"footprint_sqft": 10_001.0}, False, "a large business"),  # the building seen is bigger than the roll's
+        ({"BLDGVAL": 0.0}, False, "does not value or measure"),  # it stands there and nobody valued it
+        ({"BLDGSQFT": None}, False, "does not value or measure"),
+        ({"LANDVAL": 0.0}, False, "no land or building value"),
+        ({"LANDVAL": None}, False, "no land or building value"),
+        ({"BLDGVAL": float("nan")}, False, "no land or building value"),
+        ({"BLDGVAL": 0.0, "BLDGSQFT": 0.0}, False, "no building stands on it"),  # a car park alone: whose?
+    ],
+)
+def test_the_value_is_in_the_land_only_where_the_county_says_so(over, yes, said):
+    got, words = shops.value_answer([{**ROLL, **over}], RULES)
+    assert got is yes and said in words
+
+
+def test_a_shop_on_two_lots_is_judged_whole():
+    """A car park beside its shop reads as all land: the shop's building is on the next lot."""
+    park = {"LANDVAL": 100_000.0, "BLDGVAL": 0.0, "BLDGSQFT": 0.0}
+    assert shops.value_answer([park, ROLL], RULES)[0] is True
+    assert shops.value_answer([park, {**ROLL, "BLDGVAL": 900_000.0}], RULES)[0] is False
+    assert shops.value_answer([park, None], RULES)[0] is False  # the other lot is not on the roll
+
+    here = {"county": KEY[0], "tlid": KEY[1], "wkb": shapely.to_wkb(LOT), **park}
+    shop = {"county": KEY[0], "tlid": "A  -2", "wkb": shapely.to_wkb(shapely.box(100, 0, 200, 100)), **ROLL}
+    rules = dataclasses.replace(RULES, looked={KEY: ("one_shop", "its car park")}, joined={KEY: ("A  -2",)})
+    assert shops.read([here, shop], [], rules)[KEY].reason == shops.SHOP_BUYOUT
+    assert shops.read([here], [], rules)[KEY].reason == shops.SHOP_VALUE
+
+
+def _marked(*marks, looked=None, **over):
+    """The reading of a lot with ``marks`` (x, dirty) on it, off all shop ground."""
+    rules = dataclasses.replace(RULES, looked={KEY: looked} if looked else {})
+    row = {"county": KEY[0], "tlid": KEY[1], "wkb": shapely.to_wkb(LOT), **ROLL, **over}
+    return shops.read([row], [], rules, [shops.Mark(shapely.Point(x, 50), "Ann's", dirty) for x, dirty in marks]).get(KEY)
+
+
+def test_a_shop_the_map_marks_is_asked_and_a_house_with_one_is_not():
+    assert _marked((50, False)).reason == shops.SHOP_BUYOUT and "Ann's" in _marked((50, False)).said
+    assert _marked((50, False), BLDGVAL=900_000.0).reason == shops.SHOP_VALUE
+    assert _marked((150, False)) is None and _marked() is None  # next door; nothing marked
+    assert _marked((50, False), STATECLASS="101") is None  # a business run from home
+
+
+def test_a_car_business_is_held_whatever_the_land_is_worth():
+    """Steph 2026-12-27: "Car businesses no due to environmental remediation risk"."""
+    assert _marked((50, True)).reason == _marked((50, True), STATECLASS="101").reason == shops.CLEANUP
+    assert _marked((50, False), (60, True)).reason == shops.CLEANUP
+    assert _marked(looked=("car_business", "a garage")).reason == shops.CLEANUP
+    assert _marked((50, True), looked=("one_shop", "three units")).reason == shops.CLEANUP  # a cleaner in the strip
+    tags = shops.load_rules().cleanup_tags
+    assert {"shop=car_repair", "amenity=fuel", "amenity=car_wash", "shop=dry_cleaning"} <= tags
+
+
+def test_an_outline_that_grazes_the_lot_is_the_next_lots_shop():
+    def got(box):
+        row = {"county": KEY[0], "tlid": KEY[1], "wkb": shapely.to_wkb(LOT), **ROLL}
+        return shops.read([row], [], RULES, [shops.Mark(shapely.box(*box), "S", False)]).get(KEY)
+
+    assert got((95, 0, 200, 20)) is None
+    assert got((60, 0, 130, 20)) is not None  # most of the shop
+    assert got((70, 0, 400, 100)) is not None  # 30% of the lot under a bigger shop
+
+
+def test_a_mark_is_asked_of_a_green_alone_and_a_cleared_shop_carries_the_note():
+    value, note, dirty = _marked((50, False), BLDGVAL=900_000.0), _marked((50, False)), _marked((50, True))
+    frame = pd.DataFrame([_row("A  -1", "green")])
+    for reading, colour, reason in [(value, "yellow", shops.SHOP_VALUE), (note, "green", shops.SHOP_BUYOUT), (dirty, "yellow", shops.CLEANUP)]:
+        got, lots = shops.held(frame, {KEY: reading}, RULES)
+        assert list(got["colour"]) == [colour] and lots[reason] == [KEY[1]]
+        assert [f["code"] for f in json.loads(got["flags"].iloc[0])] == [shops.FLAGS[reason]]
+    for colour in ("yellow", "red"):
+        got, lots = shops.held(pd.DataFrame([_row("A  -1", colour)]), {KEY: value}, RULES)
+        assert list(got["colour"]) == [colour] and not any(lots.values()) and not got["reasons"].iloc[0]
+
+
+def test_the_marks_pull_keeps_what_is_open_and_the_committed_ones_name_every_car_business():
+    def geo(**props):
+        return {"geometry": shapely.geometry.mapping(shapely.Point(1, 1)), "properties": {"osm": "node/1", **props}}
+
+    rows = shops.marks_of([geo(shop="bakery;tyres"), geo(shop="vacant"), geo(amenity="fuel", shop="no"), geo(amenity="school"), geo()])
+    assert [r["tags"] for r in rows] == ["shop=bakery;shop=tyres", "amenity=fuel"]
+
+    rules = shops.load_rules()
+    meta = json.loads((shops.ROOT / rules.marks / shops.MARKS).with_suffix(".json").read_text(encoding="utf-8"))
+    raw = pd.read_parquet(shops.ROOT / rules.marks / shops.MARKS)
+    assert meta["kept"] == len(raw) > 15_000 and "Open Database" in meta["licence"]
+    seen = {t for tags in raw["tags"] for t in tags.split(";")}
+    carlike = {t for t in seen if re.search(r"car(_|$)|tyre|motor|truck|fuel|gas$|trailer|vehicle|auto|boat|caravan|dry_clean", t)}
+    assert carlike <= rules.cleanup_tags, sorted(carlike - rules.cleanup_tags)
 
 
 def test_the_pull_keeps_shop_ground_only():
@@ -128,6 +227,8 @@ def test_an_empty_pull_writes_nothing_and_a_missing_layer_stops_the_run(tmp_path
     assert not (tmp_path / "out").exists()
     with pytest.raises(SystemExit, match="no lot was checked for a shop's ground"):
         shops.load(tmp_path)
+    with pytest.raises(SystemExit, match="no lot was checked for a shop or a car business"):
+        shops.load_marks(RULES, tmp_path)
 
 
 def test_the_committed_layer_says_where_it_came_from_and_holds_the_named_centres():
