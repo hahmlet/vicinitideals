@@ -4,7 +4,7 @@ Kept short by the agent. Last updated 2026-12-27, 4:15 AM PT. Older items: [HUMA
 
 ## Waiting on your answer
 
-1. **Extra windows: is it a yes, from you, in the FLATS chat?** The factory agent says you agreed to: a larger upstairs front window in every home (about $620 a building); one more upstairs window in the side-door wall (about $430); five windows in the far end wall, corner lots only, only where nothing else works (about $3,130). With all three about 95% of today's green lots meet the window rules. No lot turns green on them until you confirm and the factory says it is in the design.
+1. **Two more window changes: yes or no?** You confirmed the larger upstairs front window on 2026-12-27. Still open: one more upstairs window in the side-door wall (about $430 a building); five windows in the far end wall, corner lots only, only where nothing else works (about $3,130). With all three about 95% of today's green lots meet the window rules. No lot turns green on them until you confirm and the factory says they are in the design.
 2. **"If a place doesn't say how to count windows, use the State rule": yes?** Also passed on by the factory agent. No lot changes colour.
 3. **Parking: may four homes rely on street parking alone in Portland,** where the evening count shows room nearby? Pick: yes, with a note. Suburbs later. 1,431 red lots that pass the Oregon Homes tests before trees are red only because we insist on four spaces on the lot.
 4. **Shops and car lots:** should small shops and car businesses count as buildable again (about 130 lots back to green), with big stores and shared car parks staying yellow? Pick: yes.
@@ -18,6 +18,7 @@ Kept short by the agent. Last updated 2026-12-27, 4:15 AM PT. Older items: [HUMA
 
 ## Decided 2026-12-27
 
+- One larger upstairs front window in every home (about $620 a building): yes.
 - Side-door building approved. Two separate buildings: set aside.
 - Land price: $100,000 a home, as a filter, never a colour.
 - Lots red only on a roof, porch or wall-offset rule the city must waive: stay red, with a flag.
