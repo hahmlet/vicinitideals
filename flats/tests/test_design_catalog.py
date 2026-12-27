@@ -56,8 +56,9 @@ def test_all_three_counties_are_catalogued(catalog: dict) -> None:
 def test_nothing_that_screens_reads_the_catalog() -> None:
     # The catalog changes no lot's colour (rulings.yaml
     # 2026-10-14-unchecked-design-details): only its own module and the tests
-    # may name it.
-    allowed = {ROOT / "flats" / "encode" / "design_catalog.py"}
+    # may name it, and the window table for the architect, which no screen reads
+    # (2026-12-27, FOLLOWUPS 560).
+    allowed = {ROOT / "flats" / "encode" / name for name in ("design_catalog.py", "window_needs.py")}
     readers = [
         p.relative_to(ROOT).as_posix()
         for p in (ROOT / "flats").rglob("*.py")

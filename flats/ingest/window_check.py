@@ -9,8 +9,9 @@ street lines (quadfit's ``s4_lots.parquet``). No scan is needed.
 
 * ``flats/config/window_rules.yaml``: each place's share, the walls it reaches
   and what counts, cited.
-* ``flats/config/building_glass.yaml``: the glass of both our buildings, wall by
-  wall. A design change is one line there.
+* ``flats/config/building_glass.yaml``: the sizes and the glass of both our
+  buildings, wall by wall, for each design. A design change is one line there. A
+  design with no block there is not judged: it is never read off another's walls.
 
 **What it does to a lot.** While ``colour`` in the rules says ``note``, a lot
 that misses carries a flag and keeps its colour. Whether a miss holds a lot
@@ -150,7 +151,8 @@ class Glass:
 
 
 def buildings(doc: Mapping[str, Any]) -> dict[str, Glass]:
-    """The buildings of :data:`NEEDS`, of the loaded ``building_glass.yaml``."""
+    """The buildings of :data:`NEEDS`, of one design of ``building_glass.yaml`` with
+    the file's ``windows`` and ``doors``."""
     homes = int(doc["homes"])
     side, end = float(doc["home_width_in"]) * homes, float(doc["end_width_in"])
     wide = {"front": side, "back": side, "stair_end": end, "plumbing_end": end}
@@ -190,8 +192,15 @@ def buildings(doc: Mapping[str, Any]) -> dict[str, Glass]:
     return out
 
 
-def load_glass(path: Path = GLASS) -> dict[str, Glass]:
-    return buildings(yaml.safe_load(path.read_text(encoding="utf-8")))
+#: design (as an assign row names it) -> its buildings.
+Designs = Mapping[str, Mapping[str, Glass]]
+
+
+def load_glass(path: Path = GLASS) -> dict[str, dict[str, Glass]]:
+    """Every design the file holds sizes and windows for."""
+    doc = yaml.safe_load(path.read_text(encoding="utf-8"))
+    shared = {"windows": doc["windows"], "doors": doc["doors"]}
+    return {str(name): buildings({**row, **shared}) for name, row in doc["designs"].items()}
 
 
 # --- the rules -------------------------------------------------------------------
@@ -551,6 +560,8 @@ def _fix(clears: Sequence[str]) -> str:
 #: Reads the bare foundation of a plan: its frame and assign row in, ft by wall
 #: out, or None where no ground is held.
 Ground = Callable[[Frame, Mapping[str, Any]], "dict[str, float] | None"]
+#: How far a drawn building's sides may be from the foundation model's own, ft.
+FOOTPRINT_FT = 0.5
 #: ``flats.foundation.measure``'s names for the outside walls.
 MEASURED = {"front": "front", "back": "back", "left end": "stair_end", "right end": "plumbing_end"}
 
@@ -568,6 +579,9 @@ def bare_ground(dem: Any) -> Ground:
     gx, gy = place.grid_xy(s)
 
     def read(fr: Frame, row: Mapping[str, Any]) -> dict[str, float] | None:
+        drawn = math.dist(fr.fl, fr.fr), math.dist(fr.fl, fr.bl)
+        if any(abs(a - b) > FOOTPRINT_FT for a, b in zip(drawn, s.box_ft, strict=True)):
+            return None  # the grid is one building's: another size has no reading of its own
         cap = json.loads(row.get("foundation_cap") or "{}") or {}
         pts = fr.world(gx.ravel(), gy.ravel(), s.length_ft, s.width_ft, s.box_ft)
         ring = [fr.fl, fr.fr, fr.br, fr.bl, fr.fl]
@@ -657,11 +671,13 @@ def by_side_door(row: Mapping[str, Any]) -> bool:
 
 
 def check(
-    row: Mapping[str, Any], lot: Mapping[str, Any] | None, rules: Rules, glass: Mapping[str, Glass],
+    row: Mapping[str, Any], lot: Mapping[str, Any] | None, rules: Rules, designs: Designs,
     ground: Ground | None = None,
 ) -> Answer:
     """The building drawn on an assign ``row`` -- the standard one, or the
-    side-door one where the drawing says so -- against the place's rule.
+    side-door one where the drawing says so -- against the place's rule. The sizes
+    and windows are those ``designs`` holds for the row's own design, and a design
+    it does not hold is not judged.
     ``ground`` is :func:`bare_ground`'s; without it the bare foundation is a
     cautious stand-in."""
     rule = rules.of(row.get("layer_id"), row.get("zone"))
@@ -676,6 +692,9 @@ def check(
         return Answer("no_rule", rule.none, rule)
     if "flag_lot" in rule.exempt and (seen.get("pdx_flag_lot") or seen.get("flag_lot")):
         return Answer("no_rule", "a flag lot is let off", rule)
+    glass = designs.get(str(row.get("design")))
+    if glass is None:
+        return Answer("unmeasured", f"no sizes or windows are held for the design {row.get('design')}", rule)
     pose, why = posed(row, lot, rules)
     if pose is None:
         return Answer("unmeasured", why, rule)
@@ -800,7 +819,7 @@ def noted(frame_: Any, notes: Mapping[Any, tuple[str, str]], code: str = FLAG) -
 
 
 def run(
-    frame_: Any, streets: Mapping[str, Mapping[str, Any]], rules: Rules, glass: Mapping[str, Glass],
+    frame_: Any, streets: Mapping[str, Mapping[str, Any]], rules: Rules, designs: Designs,
     ground: Ground | None = None,
 ) -> tuple[Any, dict[str, Any]]:
     """Every GREEN row of the assign ``frame_`` checked: a miss is noted, or held
@@ -819,7 +838,7 @@ def run(
     for i in frame_.index[frame_["colour"] == "green"] if len(frame_) else ():
         row = frame_.loc[i].to_dict()
         row = {k: v if isinstance(v, str) else None for k, v in row.items()}
-        a = check(row, streets.get(str(row["TLID"]).rstrip()), rules, glass, ground)
+        a = check(row, streets.get(str(row["TLID"]).rstrip()), rules, designs, ground)
         place = counts.setdefault(a.rule.id if a.rule else f"{row['layer_id']} {row['zone']}", {})
         place[a.state] = place.get(a.state, 0) + 1
         if a.near and a.rule:

@@ -18,7 +18,8 @@ pytestmark = pytest.mark.unit
 
 #: With the side-door building alone approved. The file's own list is read by one test, so
 #: approving more glass there changes that test and no other.
-RULES, GLASS = dataclasses.replace(w.load_rules(), approved=frozenset({w.SIDE_DOOR})), w.load_glass()
+RULES, GLASS = dataclasses.replace(w.load_rules(), approved=frozenset({w.SIDE_DOOR})), w.load_glass()["pod80x25@3"]
+DESIGNS = w.load_glass()
 PDX, WASHCO = ("or/multnomah/portland", "R5"), ("or/washington/_unincorporated", "R-5")
 # A 100 x 120 lot, the street on the south; anticlockwise from the south west.
 SOUTH, EAST, NORTH, WEST = [0, 0, 100, 0], [100, 0, 100, 120], [100, 120, 0, 120], [0, 120, 0, 0]
@@ -47,7 +48,7 @@ def _flat(ft=0.0, **by):
 
 
 def _ask(lot, ground=_flat(), **kw):
-    return w.check(_row(**kw), lot, RULES, GLASS, ground)
+    return w.check(_row(**kw), lot, RULES, DESIGNS, ground)
 
 
 # --- the files ---------------------------------------------------------------------
@@ -123,11 +124,44 @@ def test_only_what_steph_agreed_and_the_design_holds_is_approved():
         (lambda d: d["buildings"]["standard"]["back"][0].update(homes=5), "more homes"),
     ],
 )
-def test_a_building_file_that_cannot_be_read_stops_the_run(change, said):
+def test_a_building_file_that_cannot_be_read_stops_the_run(tmp_path, change, said):
     doc = yaml.safe_load(w.GLASS.read_text(encoding="utf-8"))
-    change(doc)
+    change(doc["designs"]["pod80x25@3"])
+    (tmp_path / "g.yaml").write_text(yaml.safe_dump(doc), encoding="utf-8")
     with pytest.raises(ValueError, match=said):
-        w.buildings(doc)
+        w.load_glass(tmp_path / "g.yaml")
+
+
+# --- one design at a time (FOLLOWUPS 560) --------------------------------------------
+
+
+@pytest.mark.parametrize("design", ["pod84x28@1", "pod80x25@4", None])
+def test_a_design_with_no_sizes_held_is_not_judged(design):
+    lot = _lot(SOUTH)
+    assert _ask(lot).state == "passes"
+    a = w.check({**_row(), "design": design}, lot, RULES, DESIGNS, _flat())
+    assert a.state == "unmeasured" and a.clears == () and f"no sizes or windows are held for the design {design}" in w.said(a)
+    # A place that asks for no window needs no sizes.
+    assert w.check({**_row(place=("or/clackamas/canby", "R-1")), "design": design}, lot, RULES, DESIGNS).state == "no_rule"
+
+
+def test_a_design_nobody_sized_is_noted_and_a_side_door_one_is_held():
+    looks = {"wall": [], "looks": [-1, 0], "others_look": [0, -1]}
+    rows = [{**_row(), "design": "pod84x28@1"}, {**_row(end_door=looks), "design": "pod84x28@1", "TLID": "A  -2"}]
+    got, said = w.run(pd.DataFrame(rows), {t: _lot(SOUTH, WEST) for t in ("A  -1", "A  -2")}, RULES, DESIGNS, _flat())
+    assert list(got["colour"]) == ["green", "yellow"] and said["held"] == ["A  -2"]
+    assert json.loads(got["flags"][0])[0]["by"] == w.WINDOWS_UNCHECKED
+
+
+def test_each_design_is_judged_on_its_own_walls(tmp_path):
+    doc = yaml.safe_load(w.GLASS.read_text(encoding="utf-8"))
+    taller = {**doc["designs"]["pod80x25@3"], "wall_height_in": 300.0}
+    (tmp_path / "g.yaml").write_text(yaml.safe_dump({**doc, "designs": {**doc["designs"], "tall@1": taller}}), encoding="utf-8")
+    both = w.load_glass(tmp_path / "g.yaml")
+    lot = _lot(SOUTH, EAST)
+    old, tall = (w.check({**_row(), "design": d}, lot, RULES, both, _flat()) for d in ("pod80x25@3", "tall@1"))
+    assert old == w.check(_row(), lot, RULES, DESIGNS, _flat())
+    assert tall.short[-1].owes == pytest.approx(old.short[-1].owes * 300 / 223.7)
 
 
 # --- which wall --------------------------------------------------------------------
@@ -238,11 +272,18 @@ def test_three_places_only_draw_the_foundation_as_wall_and_say_where_that_was_se
 
 def test_ground_that_was_not_read_is_the_worst_door_all_round_and_18_inches_at_least():
     row = _row()
-    a = w.check(row, _lot(SOUTH, EAST), RULES, GLASS)
+    a = w.check(row, _lot(SOUTH, EAST), RULES, DESIGNS)
     assert a.guessed and set(a.at.bare.values()) == {1.5} and "was not read" in w.said(a)
     row["foundation_cap"] = json.dumps({**json.loads(row["foundation_cap"]), "height_in": 30.0})
-    assert set(w.check(row, _lot(SOUTH, EAST), RULES, GLASS).at.bare.values()) == {2.5}
+    assert set(w.check(row, _lot(SOUTH, EAST), RULES, DESIGNS).at.bare.values()) == {2.5}
     assert w.ground_at(None) is None and w.ground_at("no/such/place") is None
+
+
+def test_the_ground_of_a_building_of_another_size_is_not_read_off_ours():
+    read = w.bare_ground(_Slope())
+    row = _row(ring=[[10, 10], [94, 10], [94, 38], [10, 38], [10, 10]])
+    fr = w.posed(row, _lot(SOUTH), RULES)[0][0]
+    assert read(fr, row) is None
 
 
 class _Slope:
@@ -305,7 +346,7 @@ def test_a_place_nobody_has_read_or_a_lot_with_no_lines_never_passes():
 def test_a_miss_is_noted_and_keeps_its_colour_until_the_switch_is_thrown():
     frame = pd.DataFrame([_row(), {**_row(colour="red"), "TLID": "A  -2"}, {**_row(), "TLID": "A  -3"}])
     lots = {"A  -1": _lot(SOUTH, EAST), "A  -2": _lot(SOUTH, EAST), "A  -3": _lot(SOUTH, WEST)}
-    got, said = w.run(frame, lots, RULES, GLASS, _flat())
+    got, said = w.run(frame, lots, RULES, DESIGNS, _flat())
     assert list(got["colour"]) == ["green", "red", "green"] and list(got["reasons"]) == ["", "", ""]
     flag = lambda i: [(f["code"], f["by"]) for f in json.loads(got["flags"][i])]  # noqa: E731
     assert flag(0) == [(w.FLAG, w.WINDOWS_FAR_END)] and flag(1) == [] and flag(2) == [(w.FLAG, w.WINDOWS_SIDE_DOOR)]
@@ -314,11 +355,11 @@ def test_a_miss_is_noted_and_keeps_its_colour_until_the_switch_is_thrown():
     assert said["fixes"] == {w.WINDOWS_FAR_END: 1, w.WINDOWS_SIDE_DOOR: 1}
 
     # Held: only the miss no approved building clears. The side-door building is approved.
-    got, said = w.run(frame, lots, dataclasses.replace(RULES, colour=w.HOLD), GLASS, _flat())
+    got, said = w.run(frame, lots, dataclasses.replace(RULES, colour=w.HOLD), DESIGNS, _flat())
     assert list(got["colour"]) == ["yellow", "red", "green"] and list(got["reasons"]) == [w.WINDOWS_FAR_END, "", ""]
     assert said["held"] == ["A  -1"]
     every = dataclasses.replace(RULES, colour=w.HOLD, approved=RULES.approved | set(w.FAR_ENDS))
-    assert list(w.run(frame, lots, every, GLASS, _flat())[0]["colour"]) == ["green", "red", "green"]
+    assert list(w.run(frame, lots, every, DESIGNS, _flat())[0]["colour"]) == ["green", "red", "green"]
 
 
 def test_one_more_window_in_home_1s_end_fixes_a_street_end_on_bare_foundation():
@@ -349,7 +390,7 @@ def test_a_lot_that_needs_more_front_and_far_end_glass_passes_only_with_both():
 
     def colour(*more):
         rules = dataclasses.replace(RULES, colour=w.HOLD, approved=RULES.approved | set(more))
-        return w.run(frame, {"A  -1": lot}, rules, GLASS, ground)[0]["colour"][0]
+        return w.run(frame, {"A  -1": lot}, rules, DESIGNS, ground)[0]["colour"][0]
 
     assert [colour(), colour("front_70"), colour("far_end_ab"), colour("front_70", "far_end_ab")] == ["yellow"] * 3 + ["green"]
     front = _ask(_lot(SOUTH), ground, place=CLACK)
@@ -368,14 +409,14 @@ def test_end_windows_come_last_the_fewer_first_and_only_where_two_streets_are_fa
     assert "far_end_a" not in " ".join(_ask(_lot(SOUTH, EAST)).clears).replace("far_end_ab", "")
     # Every change that leaves the end blank is named before one that does not.
     every = dataclasses.replace(RULES, approved=RULES.approved | set(w.OPTIONS))
-    west = w.check(_row(), _lot(SOUTH, WEST), every, GLASS, _flat())
+    west = w.check(_row(), _lot(SOUTH, WEST), every, DESIGNS, _flat())
     far = [bool(w._asks(c) & set(w.FAR_ENDS)) for c in west.clears]
     assert west.clears[0] == w.SIDE_DOOR and True in far and far == sorted(far)
     # One street, and the last home's end is what faces it: never.
-    one = w.check(_row(rule="toward_parking"), _lot(EAST), every, GLASS, _flat(2.5))
+    one = w.check(_row(rule="toward_parking"), _lot(EAST), every, DESIGNS, _flat(2.5))
     assert one.at.street == ("plumbing_end",) and not any("far_end" in c for c in one.clears)
     assert "other street" not in w.said(one)
-    none = w.check(_row(rule="toward_parking"), _lot(EAST), every, GLASS, _flat(0.0, plumbing_end=10.0))
+    none = w.check(_row(rule="toward_parking"), _lot(EAST), every, DESIGNS, _flat(0.0, plumbing_end=10.0))
     assert none.clears == () and none.by == w.WINDOWS_SHORT
 
 
@@ -401,7 +442,7 @@ def test_a_wall_near_what_it_owes_on_glass_says_it_rests_on_the_estimate_and_mov
     assert "by a margin that rests on" in w.said(_ask(_lot(SOUTH, WEST), place=CLACK))
     frame = pd.DataFrame([_row(place=CLACK), {**_row(place=CLACK), "TLID": "A  -2"}])
     lots = {"A  -1": _lot(SOUTH), "A  -2": _lot(SOUTH, EAST)}
-    got, said = w.run(frame, lots, RULES, GLASS, _flat(1.0))
+    got, said = w.run(frame, lots, RULES, DESIGNS, _flat(1.0))
     codes = [[(f["code"], f["by"]) for f in json.loads(x)] for x in got["flags"]]
     assert codes[0] == [(w.NEAR_FLAG, w.WINDOWS_ESTIMATE)] and codes[1][1] == codes[0][0] and codes[1][0][0] == w.FLAG
     assert list(got["colour"]) == ["green", "green"] and said["near"] == {"clackamas-county": {"passes": 1, "misses": 1}}
@@ -412,7 +453,7 @@ def test_an_approved_change_is_named_before_a_smaller_one_that_is_not():
     lot = _lot(SOUTH, EAST)
     assert _ask(lot, place=WASHCO).clears[0] == "far_end_a"
     rules = dataclasses.replace(RULES, approved=RULES.approved | {"far_end_ab"})
-    a = w.check(_row(place=WASHCO), lot, rules, GLASS, _flat())
+    a = w.check(_row(place=WASHCO), lot, rules, DESIGNS, _flat())
     assert a.clears[0] == "far_end_ab" and "Two upstairs and three downstairs windows in the far end wall fix it" in w.said(a)
 
 
@@ -420,9 +461,9 @@ def test_once_approved_more_glass_opens_a_side_door_lot_where_it_stands_and_a_tu
     end = {"wall": [], "looks": [-1, 0], "others_look": [0, -1]}
     frame = pd.DataFrame([_row(place=CLACK, end_door=end), {**_row(place=CLACK, end_door=end), "TLID": "A  -2"}])
     lots = {"A  -1": _lot(WEST), "A  -2": _lot(EAST)}  # the second is answered only by turning the door to the street
-    assert w.run(frame, lots, RULES, GLASS, _flat(2.5))[1]["held"] == ["A  -1", "A  -2"]
+    assert w.run(frame, lots, RULES, DESIGNS, _flat(2.5))[1]["held"] == ["A  -1", "A  -2"]
     more = dataclasses.replace(RULES, approved=RULES.approved | {"stair_end_4"})
-    got, said = w.run(frame, lots, more, GLASS, _flat(2.5))
+    got, said = w.run(frame, lots, more, DESIGNS, _flat(2.5))
     assert said["held"] == ["A  -2"] and got["colour"][0] == "green"
     assert "one more window in home 1's end wall fixes it" in json.loads(got["flags"][0])[0]["source"]
 
@@ -455,7 +496,7 @@ def _side_door_lots():
 
 def test_a_lot_green_only_through_the_side_door_is_held_where_it_misses():
     frame, lots, ground = _side_door_lots()
-    got, said = w.run(frame, lots, RULES, GLASS, ground)
+    got, said = w.run(frame, lots, RULES, DESIGNS, ground)
     assert list(got["colour"]) == ["green", "yellow", "yellow", "yellow", "yellow", "green"]
     assert list(got["reasons"][:4]) == ["", w.WINDOWS_FAR_END, w.WINDOWS_BARE_BASE, w.WINDOWS_UNCHECKED]
     assert got["reasons"][4] and got["reasons"][5] == ""
@@ -469,12 +510,12 @@ def test_a_lot_green_only_through_the_side_door_is_held_where_it_misses():
 
 def test_the_side_door_line_turns_on_its_own():
     frame, lots, ground = _side_door_lots()
-    got, said = w.run(frame, lots, dataclasses.replace(RULES, side_door_only=w.NOTE), GLASS, ground)
+    got, said = w.run(frame, lots, dataclasses.replace(RULES, side_door_only=w.NOTE), DESIGNS, ground)
     assert set(got["colour"]) == {"green"} and said["held"] == []
     assert [len(json.loads(x)) for x in got["flags"]] == [0, 1, 1, 1, 1, 1]
     # The general switch holds the standard building's miss alone.
     only = dataclasses.replace(RULES, side_door_only=w.NOTE, colour=w.HOLD)
-    assert w.run(frame, lots, only, GLASS, ground)[1]["held"] == ["A  -6"]
+    assert w.run(frame, lots, only, DESIGNS, ground)[1]["held"] == ["A  -6"]
 
 
 def test_a_side_door_green_is_found_off_its_drawing():
@@ -486,7 +527,7 @@ def test_a_side_door_green_is_found_off_its_drawing():
 
 def test_a_lot_that_passes_is_left_alone():
     frame = pd.DataFrame([_row()])
-    got, said = w.run(frame, {"A  -1": _lot(SOUTH)}, RULES, GLASS, _flat())
+    got, said = w.run(frame, {"A  -1": _lot(SOUTH)}, RULES, DESIGNS, _flat())
     assert got["flags"][0] == "[]" and said["lots"] == []
 
 

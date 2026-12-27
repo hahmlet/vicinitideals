@@ -1,0 +1,193 @@
+# Window rules we have read that the lot check does NOT ask (FOLLOWUPS 560).
+#
+# Read by flats/encode/window_needs.py beside window_rules.yaml, to say what a
+# building would owe if it went to these places too. No lot is judged by this file.
+# Every row points at its row of design_catalog.yaml (`from`), which holds the cite
+# and the code's words; the figures here are the ones printed there.
+#
+# Every `glazing` row of the catalog is in exactly one of the three lists below
+# (flats/tests/test_window_needs.py), so a rule read and left out cannot go unsaid.
+#
+# VOCABULARY: window_rules.yaml's, and
+#   walls   front | back | ends (each end wall) | each (all four), whatever they face;
+#           end_street: an end wall that faces a street
+#   of      upper: the wall above the ground floor
+#   door    none: no door counts
+#           any_glazed: the whole of any door with glass in it
+#   at_least_sqft   a flat figure in place of a share
+#   every_ft        one window for each this many ft of wall, on each floor
+# A place that does not say how a window is measured is read by its glass (`unsaid`),
+# and whether bare foundation is wall was not looked for here: it is counted, unless
+# the row says `base: not_wall` and cites it.
+
+shares:
+  - id: portland-ex-ci1
+    owes:
+      - {from: "or/multnomah/portland:33.140.265.E", walls: street, share: 0.15, window: frame, door: slab}
+      - {from: "or/multnomah/portland:33.120.232.C", walls: street, share: 0.15, window: frame, door: slab}
+    note: "the EX and CI1 zones; the houses' own words"
+  - id: portland-conservation-districts
+    owes: [{from: "or/multnomah/portland:33.218.100.J", walls: street, share: 0.15, window: frame, door: none}]
+    note: "windows alone, no door; and each window as tall as it is wide or taller"
+  - id: portland-gateway-hollywood
+    owes:
+      - {from: "or/multnomah/portland:33.526.300", walls: street, of: upper, share: 0.15, window: frame, door: none}
+      - {from: "or/multnomah/portland:33.536.230.D", walls: street, of: upper, share: 0.15, window: frame, door: none}
+    note: "only the walls facing homes across a street, within 50 ft"
+  - id: fairview
+    owes:
+      - {from: "or/multnomah/fairview:19.30.040.D", walls: street, share: 0.15, window: unsaid, door: slab}
+      - {from: "or/multnomah/fairview:19.30.050.C", walls: street, share: 0.15, window: unsaid, door: slab}
+  - id: wood-village-homes
+    owes:
+      - {from: "or/multnomah/wood-village:210.375.B.2.a", walls: street, share: 0.20, window: unsaid, door: slab}
+      - {from: "or/multnomah/wood-village:220.355.B.2.a", walls: street, share: 0.20, window: unsaid, door: slab}
+    note: "these zones ban a flat roof, so the building is refused there whatever its windows"
+  - id: wood-village-town-center
+    owes: [{from: "or/multnomah/wood-village:235.440:table-235-5:transparency", walls: street, of: ground, share: 0.60, window: unsaid, door: glass}]
+    note: "50 percent on lesser streets; most of it 2 to 10 ft up. The zone is refused for the ground floor's height"
+  - id: washington-county-north-bethany
+    owes:
+      - {from: "or/washington/_unincorporated:390-20.3.B.1", walls: door_street, share: 0.10, window: unsaid, door: slab}
+      - {from: "or/washington/_unincorporated:390-20.3.C.1.b.1", walls: street, of: ground, share: 0.15, window: unsaid, door: none}
+      - {from: "or/washington/_unincorporated:390-20.3.C.1.b.1", walls: street, of: upper, share: 0.10, window: unsaid, door: none}
+  - id: washington-county-north-bethany-kaiser-road
+    owes:
+      - {from: "or/washington/_unincorporated:NBSP-ASC2.transparency", walls: street, of: ground, share: 0.25, window: unsaid, door: glass}
+      - {from: "or/washington/_unincorporated:NBSP-ASC2.transparency", walls: street, of: upper, share: 0.20, window: unsaid, door: none}
+  - id: washington-county-transit-homes
+    owes: [{from: "or/washington/_unincorporated:431-5.3.B.4", walls: street, of: ground, share: 0.20, window: unsaid, door: slab}]
+    note: "TO:R24-40 and TO:R40-80; only a wall within 20 ft of a pedestrian street or shared open space"
+  - id: beaverton-downtown
+    owes:
+      - {from: "or/washington/beaverton:70.20.10.4.S5", walls: street, of: ground, share: 0.25, window: unsaid, door: glass}
+      - {from: "or/washington/beaverton:70.20.10.4.S5", walls: street, share: 0.25, window: unsaid, door: glass}
+      - {from: "or/washington/beaverton:70.20.10.4.S6", walls: not_street, share: 0.20, window: unsaid, door: glass}
+      - {from: "or/washington/beaverton:70.20.10.4.S7", walls: not_street, of: ground, share: 0.20, window: unsaid, door: glass}
+  - id: durham-bpo
+    owes: [{from: "or/washington/durham:3.6.2.1", walls: street, share: 0.50, window: unsaid, door: glass}]
+    note: "and the glass at least 5 ft high; only in a business park development of 3 acres or more"
+  - id: hillsboro-amberglen
+    owes: [{from: "or/washington/hillsboro:12.64.840.C", walls: street, of: ground, share: 0.35, window: unsaid, door: none}]
+    note: "and windows along 60 percent of the ground floor's length, which is not worked out here"
+  - id: south-hillsboro
+    owes:
+      - {from: "or/washington/hillsboro:12.65.710.D.2.a", walls: door_street, share: 0.25, window: unsaid, door: slab_if_glazed}
+      - {from: "or/washington/hillsboro:12.65.710.D.2.a", walls: door_street, of: ground, share: 0.20, window: unsaid, door: slab_if_glazed}
+      - {from: "or/washington/hillsboro:12.65.710.D.2.b", walls: ends, share: 0.08, window: unsaid, door: any_glazed}
+      - {from: "or/washington/hillsboro:12.65.710.D.2.b", walls: ends, share: 0.20, together: true, window: unsaid, door: any_glazed}
+      - {from: "or/washington/hillsboro:12.65.710.D.2.c", walls: back, share: 0.25, window: unsaid, door: any_glazed}
+  - id: south-hillsboro-active-use-street
+    owes: [{from: "or/washington/hillsboro:12.65.850.D.5", walls: street, of: ground, share: 0.50, window: unsaid, door: none}]
+    note: "60 percent on an Active Use 1 street; and windows along 60 or 70 percent of the length, which is not worked out here"
+  - id: king-city
+    owes: [{from: "or/washington/king-city:16.84.050:windows", walls: street, of: ground, at_least_sqft: 20, window: glass, door: none}]
+    note: "sills no higher than 4 ft"
+  - id: king-city-kingston-terrace
+    owes: [{from: "or/washington/king-city:16.114.060.D.2", walls: street, at_least_sqft: 20, window: unsaid, door: slab}]
+  - id: tigard
+    owes: [{from: "or/washington/tigard:18.280.040.L", walls: street, share: 0.12, window: glass, door: slab}]
+    note: "each home's own street wall"
+  - id: tigard-river-terrace
+    owes: [{from: "or/washington/tigard:18.640.070.E.2", walls: street, share: 0.12, window: frame, door: slab}]
+  - id: tigard-downtown
+    owes:
+      - {from: "or/washington/tigard:18.650.080.A.2.c:first", walls: street, of: ground, share: 0.30, window: glass, door: glass}
+      - {from: "or/washington/tigard:18.650.080.A.2.c:upper", walls: street, of: upper, share: 0.30, window: glass, door: none}
+  - id: tigard-triangle
+    owes:
+      - {from: "or/washington/tigard:18.660.080.E:first", walls: street, of: ground, share: 0.30, window: glass, door: glass}
+      - {from: "or/washington/tigard:18.660.080.E:upper", walls: street, of: upper, share: 0.20, window: glass, door: none}
+  - id: clackamas-county-fuller-road
+    owes: [{from: "or/clackamas/_unincorporated:1005.09.K.4", walls: street, share: 0.20, window: unsaid, door: none}]
+  - id: estacada-downtown
+    owes:
+      - {from: "or/clackamas/estacada:16.26.050.G.1", walls: street, of: ground, share: 0.50, window: unsaid, door: glass}
+      - {from: "or/clackamas/estacada:16.26.050.G.1", walls: street, of: upper, share: 0.40, window: unsaid, door: none}
+  - id: gladstone-portland-avenue
+    owes: [{from: "or/clackamas/gladstone:17.18.050.3.b", walls: street, of: ground, share: 0.25, window: unsaid, door: none}]
+  - id: gladstone-downtown
+    owes:
+      - {from: "or/clackamas/gladstone:17.21.070.3.a:street", walls: street, of: ground, share: 0.60, window: unsaid, door: none}
+      - {from: "or/clackamas/gladstone:17.21.070.3.a:parking", walls: not_street, of: ground, share: 0.40, window: unsaid, door: none}
+    note: "the 40 percent is for a wall facing parking"
+  - id: happy-valley
+    owes: [{from: "or/clackamas/happy-valley:16.44.120.B.1", walls: street, share: 0.15, window: unsaid, door: slab}]
+  - id: oregon-city-concept-plan-areas
+    owes:
+      - {from: "or/clackamas/oregon-city:17.22.080:one-per-15ft", walls: each, every_ft: 15}
+      - {from: "or/clackamas/oregon-city:17.21.080:one-per-15ft", walls: each, every_ft: 15}
+    note: "South End and Park Place: a count of windows, not an area"
+  - id: tualatin
+    owes:
+      - {from: "or/clackamas/tualatin:73A.030.1.a", walls: front, share: 0.12, window: unsaid, door: none}
+      - {from: "or/clackamas/tualatin:73A.030.2.a", walls: back, share: 0.12, window: unsaid, door: none}
+      - {from: "or/clackamas/tualatin:73A.030.3", walls: end_street, share: 0.08, window: unsaid, door: none}
+    base: not_wall
+    base_cite: flats/provenance/docs/or/clackamas/tualatin/31/31.060.txt#L218
+    base_quote: "A wall plane means all vertical surfaces on one side of a structure from the base of the main floor level up"
+    note: "less with more wall features than it asks: 10 or 8 percent in front, 10 at the back, 6 on a street end"
+
+# Rows of the catalog that say what a rule of window_rules.yaml already asks.
+held:
+  portland-houses: ["or/multnomah/portland:33.110.235.C"]
+  multnomah-pockets: ["or/multnomah/_unincorporated:33.110.235.C"]
+  gresham:
+    - "or/multnomah/gresham:4.1152.B.5.S9.a"
+    - "or/multnomah/gresham:4.1152.B.5.S9.b"
+    - "or/multnomah/gresham:4.1252.B.5.S13.a"
+    - "or/multnomah/gresham:4.1252.B.5.S13.b"
+    - "or/multnomah/gresham:7.0420.I.1"
+    - "or/multnomah/gresham:7.0420.I.2"
+    - "or/multnomah/gresham:7.0431.I.1"
+    - "or/multnomah/gresham:7.0431.I.2"
+    - "or/multnomah/gresham:7.0512.B.5.S10.a"
+    - "or/multnomah/gresham:7.0512.B.5.S10.b"
+  troutdale: ["or/multnomah/troutdale:8.120.C.3", "or/multnomah/troutdale:8.130.C.3"]
+  washington-county:
+    - "or/washington/_unincorporated:430-84.3.B.2.a"
+    - "or/washington/_unincorporated:430-84.3.B.2.b"
+  beaverton: ["or/washington/beaverton:60.05.60.2.S3"]
+  hillsboro: ["or/washington/hillsboro:12.50.710.C.2"]
+  sherwood: ["or/washington/sherwood:16.14.010.C", "or/washington/sherwood:16.14.010.C:side"]
+  clackamas-county: ["or/clackamas/_unincorporated:845.02.A", "or/clackamas/_unincorporated:845.03.D"]
+  milwaukie: ["or/clackamas/milwaukie:19.505.1.C.2", "or/clackamas/milwaukie:19.505.5.C.2"]
+  wilsonville: ["or/clackamas/wilsonville:4.113.14.D.2"]
+
+# Read, and NOT worked out: what it is, and why. `grows`: it asks more of a bigger building.
+listed:
+  - {from: "or/multnomah/fairview:19.140.100", grows: true, why: "Village Commercial: glass along 50 percent of the ground floor's length and over 25 percent of the wall's first 9 ft; a length and a band, not a floor"}
+  - {from: "or/multnomah/portland:33.526.290", grows: true, why: "Gateway: a ground-floor band 2 to 10 ft up; whether a fourplex is let off is not settled"}
+  - {from: "or/multnomah/portland:33.562.240.C", grows: true, why: "Northwest district near a main street: 15 percent of the wall above 9 ft, a band and not a floor"}
+  - {from: "or/multnomah/portland:33.420.QR6", grows: true, why: "15 percent of a wall within 10 ft of an outdoor common area; our lots have none"}
+  - {from: "or/multnomah/portland:33.595.275.E", grows: true, why: "15 percent of a wall within 10 ft of an outdoor common area; our lots have none"}
+  - {from: "or/washington/_unincorporated:392-9.2", grows: true, why: "North Bethany and Cedar Mill centers (NMU, CCMU): 25 percent of the wall up to 14 ft and 20 percent above it, bands and not floors"}
+  - {from: "or/washington/_unincorporated:431-5.3.B.3", grows: true, why: "TO:BUS: 50 percent of the area and 75 percent of the length of the first 10 ft, a shop front"}
+  - {from: "or/washington/beaverton:60.05.15.8.A", grows: true, why: "commercial and mixed-use zones: 30 percent of the band 2 to 10 ft up, on every wall seen from a street, path or park"}
+  - {from: "or/washington/beaverton:60.05.15.8.A.4-5", grows: true, why: "CM-CS and CM-HDR: 50 percent (35 on a second street) of the same band"}
+  - {from: "or/washington/hillsboro:12.50.710.C.2:open-space", grows: true, why: "a wall facing shared open space owes what a street wall owes in Hillsboro: read it as a street"}
+  - {from: "or/clackamas/wilsonville:4.113.14.E.3", grows: true, why: "townhouses: a wall facing a private drive or a public path owes 15 percent too: read it as a street"}
+  - {from: "or/clackamas/wilsonville:4.113.14.C.2.e", grows: true, why: "a way to owe less (12.5, 10 or, on a side lot line, 5 percent) by adding design features"}
+  - {from: "or/clackamas/tualatin:73A.030.1.a.i-ii", grows: true, why: "a way to owe less in front (10 or 8 percent) by adding wall features"}
+  - {from: "or/washington/cornelius:18.75.065.E", grows: false, why: "commercial and mixed-use buildings only"}
+  - {from: "or/washington/cornelius:18.100.070.A:glazing", grows: false, why: "choices off a list, no share"}
+  - {from: "or/multnomah/gresham:4.1152.B.5.S7", grows: false, why: "how deep a window sits, no share"}
+  - {from: "or/multnomah/gresham:4.1152.B.5.S8", grows: false, why: "kinds of window, no share"}
+  - {from: "or/multnomah/gresham:4.1252.B.5.S11", grows: false, why: "how deep a window sits, no share"}
+  - {from: "or/multnomah/gresham:4.1252.B.5.S12", grows: false, why: "kinds of window, no share"}
+  - {from: "or/multnomah/gresham:4.1252.B.5.S14", grows: false, why: "a window over each walkway, no share"}
+  - {from: "or/multnomah/gresham:7.0512.B.5.S8", grows: false, why: "kinds of window, no share"}
+  - {from: "or/multnomah/gresham:7.0512.B.5.S9", grows: false, why: "how deep a window sits, no share"}
+  - {from: "or/clackamas/_unincorporated:1005.03.F.2", grows: false, why: "windows are to be frequent; no figure is printed"}
+  - {from: "or/clackamas/_unincorporated:1005.03.H.1", grows: false, why: "which way the glass should look; no figure is printed"}
+  # Not in the catalog's window list, and about windows or blank walls all the same.
+  - {from: "or/clackamas/_unincorporated:T315-3:blank-wall", grows: false, why: "VR45 and VR57: no street wall may be blank; any window answers it, and a blank end wall on a corner fails it"}
+  - {from: "or/washington/beaverton:60.05.15.1.D", grows: true, why: "no blank stretch over 150 sq ft on a street or shared-court wall that a 10 by 15 ft box fits in: a longer or taller wall needs its windows spread"}
+  - {from: "or/washington/beaverton:60.05.15.1.B", grows: true, why: "30 percent of a street wall in windows, doors or built features"}
+  - {from: "or/washington/beaverton:70.20.10.4.S11", grows: true, why: "no more than 40 ft of ground floor between doors and windows; our end walls are under that"}
+  - {from: "or/washington/_unincorporated:431-5.3.B.11.f", grows: false, why: "transit zones: a wall on a pedestrian route is not to be blank; no figure is printed"}
+  - {from: "or/washington/hillsboro:12.64.840.D", grows: false, why: "no blank street wall; choices off a list"}
+  - {from: "or/multnomah/portland:33.420.C1", grows: false, why: "30 percent windows and doors in the 25 ft nearest a corner, one of two choices, and only within 5 ft of both streets"}
+  - {from: "or/clackamas/milwaukie:19.505.1.C.1", grows: true, why: "not a window rule: over 60 ft of street frontage, one porch, balcony, bay or recess for every 30 ft"}
+  - {from: "or/multnomah/portland:33.120.220.D.2.j", grows: false, why: "a home's windows stand 5 ft off a side or back line: a limit on where end windows can go"}
+  - {from: "or/multnomah/portland:33.130.215.B.2.c", grows: false, why: "the same 5 ft beside commercial and industrial lots"}
