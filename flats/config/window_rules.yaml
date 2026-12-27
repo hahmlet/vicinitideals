@@ -24,8 +24,8 @@ side_door_only: hold
 # 2026-12-27 (rulings.yaml 2026-12-27-street-end-front-door). Steph agreed to front_70
 # (rulings.yaml 2026-12-27-larger-upstairs-front-window) and to stair_end_4 (rulings.yaml
 # 2026-12-27-more-end-windows), and the factory has both in the design (Factory-Sim main
-# 02f7d5ba, 2026-12-27). far_end_ab, agreed in the same ruling, is NOT here until the
-# factory's main design holds it. far_end_a was not put to Steph. Adding one here is the whole
+# 02f7d5ba, 2026-12-27). far_end_ab is agreed in the same ruling: five windows, built
+# by the factory and not in its main yet on 2026-12-27. far_end_a was not put to Steph. Adding one here is the whole
 # change: a lot it clears, alone or with the others listed, is then never held.
 #
 # Two limits stand on all of them. The side-door building keeps a lot GREEN where it was
@@ -33,7 +33,7 @@ side_door_only: hold
 # (flats/ingest/end_door_swap.py), and a plan turned end for end never does: its doors
 # would stand on ground nobody measured. Windows in the far end wall are offered only on
 # a true corner, by the place's own test as the screen reads it (`corner_lot`).
-approved: [side_door, front_70, stair_end_4]
+approved: [side_door, front_70, stair_end_4, far_end_ab]
 
 # A wall faces a street where the way it looks out is within this many degrees of
 # the way a street lot line of the lot looks out. Portland prints 45 (33.910
@@ -127,7 +127,7 @@ rules:
     layer: or/multnomah/portland
     zones: [CM1, CM2, CM3, CE, CR, CX]
     not_where: [pdx_gateway_min_far, pdx_hollywood_min_far, pdx_nw_min_far_cm2, pdx_nw_min_far_cm3]
-    none: "a fourplex owes neither window share of 33.130.230 (rulings.yaml 2026-11-12-portland-commercial-windows-fourplex-exempt). The Gateway, Hollywood and Northwest plan districts print a share of their own for upper floors facing homes: a lot there is not judged"
+    none: "a fourplex owes neither window share of 33.130.230 (rulings.yaml 2026-11-12-portland-commercial-windows-fourplex-exempt). Not judged in three plan districts. Gateway: every ground-level street wall 'must meet the Ground Floor Window requirements of the CX zone' (33.526.txt#L566-L568), and it does not say whether the CX zone's fourplex exemption comes with them. Hollywood and Northwest: a share of their own for upper floors facing homes"
     ruling: 2026-11-12-portland-commercial-windows-fourplex-exempt
   - id: multnomah-pockets
     layer: or/multnomah/_unincorporated
@@ -181,7 +181,7 @@ rules:
     quote: "A minimum of 15 percent of the area of all public or private street-facing façades shall include windows or entrance doors."
   - id: forest-grove-town-center
     layer: or/washington/forest-grove
-    zones: [CC]
+    zones: [TCC, TCT]                # not CC, which is Community Commercial (fgdc.art3.txt#L847-L854)
     unread: "the town centre's own window and door shares are measured between 2 and 10 ft above the sidewalk (fgdc.art8.txt#L2435-L2438): this check does not measure that band"
   - id: forest-grove
     layer: or/washington/forest-grove

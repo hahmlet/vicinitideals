@@ -13493,7 +13493,8 @@
     design (Factory-Sim 02f7d5ba). far_end_ab (two 60x60 and one 36x60 downstairs, one
     60x60 and one 36x60 upstairs, in the last home's end wall) is agreed on a true corner
     only, by the place's own corner test, and is named only where nothing else tried
-    works; it goes under `approved` when the factory's design holds it. far_end_a (its
+    works; it is under `approved` too, and the factory has built it but on 2026-12-27 did
+    not have it in its main design yet. far_end_a (its
     upstairs pair alone) was not asked and stays off.
   source: Steph 2026-12-27, a comment on the start-here page (FOLLOWUPS 187)
   encoded_in:
