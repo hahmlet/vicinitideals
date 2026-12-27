@@ -13787,3 +13787,19 @@
     - flats/ingest/window_check.py
     - flats/ingest/end_door_swap.py
     - flats/config/state_waiver.yaml
+- id: 2026-12-27-no-back-wall-windows
+  kind: ruling
+  date: 2026-12-27
+  scope: {}
+  question: >-
+    Should every building's back wall have enough windows to face a street? About three
+    large windows a home in back instead of one small one.
+  ruling: >-
+    Steph: "No to back wall windows."
+  effect: >-
+    The back wall stays as designed. A GREEN lot whose back faces a street and has less
+    window than its place asks goes YELLOW under 2026-12-27-window-miss-turns-yellow
+    (35 of run 164's GREENs; 9 miss on the back alone). No back-wall option is offered.
+  source: Steph 2026-12-27, in chat (FOLLOWUPS 560)
+  encoded_in:
+    - flats/config/window_rules.yaml
