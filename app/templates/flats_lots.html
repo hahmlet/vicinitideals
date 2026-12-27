@@ -80,6 +80,15 @@
         {% endfor %}
       </select>
     </label>
+    <label style="display:flex;flex-direction:column;gap:2px;font-size:12px" class="muted"
+           title="A green lot whose drawn plan has too little window on a wall facing a street, by what would fix it. A note only: it changes no lot's colour.">Windows
+      <select name="windows" id="windows-filter">
+        <option value="" {% if not windows %}selected{% endif %}>Any</option>
+        {% for key, words in windows_choices %}
+          <option value="{{ key }}" {% if key == windows %}selected{% endif %}>{{ words }}</option>
+        {% endfor %}
+      </select>
+    </label>
     <label style="display:flex;flex-direction:column;gap:2px;font-size:12px" class="muted">Address or lot number
       <input type="text" name="q" value="{{ q }}" placeholder="2833 SE 71ST or 1S2E08BA" style="width:220px">
     </label>
@@ -117,12 +126,12 @@
     </label>
     <input type="hidden" name="colour" value="{{ colour }}">
     <button class="btn btn-sm btn-primary" type="submit">Show</button>
-    {% if jurisdiction or zone or q or colour or design or tight or form or occupancy or church or hold or nearby or price_on or cheapest_first %}
+    {% if jurisdiction or zone or q or colour or design or tight or form or occupancy or church or hold or nearby or windows or price_on or cheapest_first %}
       <a class="btn btn-sm btn-secondary" href="/flats/lots?run={{ run.id }}">Clear</a>
     {% endif %}
   </form>
 
-  {% set base_query = "run=" ~ run.id ~ "&jurisdiction=" ~ (jurisdiction|urlencode) ~ "&zone=" ~ (zone|urlencode) ~ "&design=" ~ (design|urlencode) ~ "&q=" ~ (q|urlencode) ~ ("&ppu=1" if price_on else "") ~ "&ppu_max=" ~ price_ceiling ~ "&pod=" ~ price_pod ~ "&road=" ~ price_road ~ ("&sort=ppu" if cheapest_first else "") ~ ("&tight=1" if tight else "") ~ ("&form=" ~ form if form else "") ~ ("&occupancy=" ~ occupancy if occupancy else "") ~ ("&church=1" if church else "") ~ ("&hold=1" if hold else "") ~ ("&nearby=1" if nearby else "") %}
+  {% set base_query = "run=" ~ run.id ~ "&jurisdiction=" ~ (jurisdiction|urlencode) ~ "&zone=" ~ (zone|urlencode) ~ "&design=" ~ (design|urlencode) ~ "&q=" ~ (q|urlencode) ~ ("&ppu=1" if price_on else "") ~ "&ppu_max=" ~ price_ceiling ~ "&pod=" ~ price_pod ~ "&road=" ~ price_road ~ ("&sort=ppu" if cheapest_first else "") ~ ("&tight=1" if tight else "") ~ ("&form=" ~ form if form else "") ~ ("&occupancy=" ~ occupancy if occupancy else "") ~ ("&church=1" if church else "") ~ ("&hold=1" if hold else "") ~ ("&nearby=1" if nearby else "") ~ ("&windows=" ~ windows if windows else "") %}
 
   {% if (church or hold) and not church_read %}
   <div class="alert alert-muted" id="church-not-read">Church land has not been read for this copy of the county, so no lot is tagged and none is on hold.</div>

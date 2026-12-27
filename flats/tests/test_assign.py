@@ -418,3 +418,20 @@ def test_a_green_on_a_shops_ground_goes_out_yellow(world, tmp_path):
 
     with pytest.raises(SystemExit, match="no lot was checked for a shop's ground"):
         assign(world["normalized"], world["bridge"], world["out"], retail_land=tmp_path / "none")
+
+
+def test_a_street_end_green_cannot_go_out_with_its_windows_unasked(world: dict[str, Path]) -> None:
+    """FOLLOWUPS 187: the window check alone holds a side-door plan short of glass."""
+    end = {"building": [[0, 0], [25, 0], [25, 80], [0, 80], [0, 0]],
+           "end_door": {"wall": [[0, 0], [25, 0]], "looks": [0, -1], "others_look": [1, 0]}}
+    path = world["bridge"] / "lots.parquet"
+    rows = pd.read_parquet(path).astype({"drawing": object})
+    rows.at[0, "drawing"] = json.dumps(end)
+    rows.to_parquet(path, index=False)
+    with pytest.raises(ValueError, match=r"home 1's door on the street end \(" + MEASURED):
+        assign(world["normalized"], world["bridge"], world["out"])
+    # With the lot table it is asked, and held where the street lines are not known.
+    pd.DataFrame([{"TLID": MEASURED, "edges_json": None, "street_kind_json": None}]).astype("string").to_parquet(
+        world["quadfit"] / "s4_lots.parquet")
+    meta = assign(world["normalized"], world["bridge"], world["out"], quadfit_dir=world["quadfit"])
+    assert meta["assign"]["windows"]["held"] == [MEASURED]
