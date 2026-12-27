@@ -849,6 +849,19 @@ async def test_a_lot_short_of_window_says_which_wall_and_what_fixes_it_and_is_fo
         assert ("1S2E08BA  -09500" in got.split('id="lot-table"', 1)[-1]) is found, choice
         assert "1N1E29DD  -05600" not in got.split('id="lot-table"', 1)[-1]
         assert re.search(rf"windows={choice}(&amp;|&)colour=green", got)
+
+    # Held for it (a lot that works through the side-door building alone): the page says
+    # so, and the same filter finds it.
+    for r in (await session.execute(select(FlatsLotResult).where(FlatsLotResult.lot_id == lot.id))).scalars():
+        flag = {**r.checks["flags"][0], "code": "WINDOWS-HELD", "by": "WINDOWS_HOME1_END", "severity": 4}
+        r.checks = {**r.checks, "flags": [flag], "colour": "yellow"}
+    await session.commit()
+    page = (await client.get("/flats/lots/multnomah/1S2E08BA%20%20-09500")).text
+    said = page.split('data-flag="WINDOWS-HELD"', 1)[1].split("</li>", 1)[0]
+    assert "Too little window for the code on" in said and "holds it at yellow" in said
+    for choice, found in (("short", True), ("home-1-end", True), ("far-end", False)):
+        got = (await client.get(f"/flats/lots?windows={choice}")).text
+        assert ("1S2E08BA  -09500" in got.split('id="lot-table"', 1)[-1]) is found, choice
     assert "1N1E29DD  -05600" in (await client.get("/flats/lots?windows=nonsense")).text
 
 

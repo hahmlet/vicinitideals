@@ -2126,7 +2126,7 @@ types:
     approved_on: null
     raised_from: [GROUND_CLOSE_NOTED]
   WINDOWS-SHORT:
-    description: "A wall of our building that faces a street, as the plan is drawn, has less window and door than the place's code asks of it, or the place's window rule could not be judged. A note only while window_rules.yaml says `colour: note`: whether a miss holds a lot is Steph's decision (FOLLOWUPS 187)"
+    description: "A wall of our building that faces a street, as the plan is drawn, has less window and door than the place's code asks of it, or the place's window rule could not be judged. A note only: the colour does not move (FOLLOWUPS 187; the switch is window_rules.yaml `colour`, Steph's decision)"
     kind: categorical
     risk: possible
     severity: 1
@@ -2139,7 +2139,22 @@ types:
     status: pending
     approved_by: null
     approved_on: null
-    raised_from: [WINDOWS_SHORT, WINDOWS_SIDE_DOOR, WINDOWS_FAR_END, WINDOWS_BARE_BASE, WINDOWS_UNCHECKED]
+    raised_from: [WINDOWS_SHORT, WINDOWS_SIDE_DOOR, WINDOWS_HOME1_END, WINDOWS_FAR_END, WINDOWS_BARE_BASE, WINDOWS_UNCHECKED]
+  WINDOWS-HELD:
+    description: "A wall of our building that faces a street, as the plan is drawn, has less window and door than the place's code asks of it, or the place's window rule could not be judged, and the lot is held for it: today only a lot that works through the side-door building alone (FOLLOWUPS 187; window_rules.yaml `side_door_only`, coordinator call 2026-12-27 until Steph decides; `colour` for every other lot)"
+    kind: categorical
+    risk: possible
+    severity: 4
+    absorbs: null
+    resolution: document_review
+    scope: per_lot
+    key: [lot]
+    path: "Put more window in the wall named, or have the city say how it measures the wall"
+    priority: next
+    status: pending
+    approved_by: null
+    approved_on: null
+    raised_from: [WINDOWS_SHORT, WINDOWS_SIDE_DOOR, WINDOWS_HOME1_END, WINDOWS_FAR_END, WINDOWS_BARE_BASE, WINDOWS_UNCHECKED]
   STREET-CLIMB-STEEP:
     description: "The way in to the plan's parking climbs or falls more than 30 percent and 4 ft or more on the lot itself, on the gentlest drive any plan tried allows: RED (FOLLOWUPS 518; Steph 2026-12-24 'over 30% is red with flag', rulings.yaml 2026-12-24-street-to-parking-climb)"
     kind: categorical

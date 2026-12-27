@@ -15,7 +15,9 @@ street lines (quadfit's ``s4_lots.parquet``). No scan is needed.
 **What it does to a lot.** While ``colour`` in the rules says ``note``, a lot
 that misses carries a flag and keeps its colour. Whether a miss holds a lot
 YELLOW is Steph's decision: the word ``hold`` does it, and then for the misses no
-``approved`` building option clears.
+``approved`` building option clears. A lot GREEN only through the side-door
+building has a switch of its own, ``side_door_only``: on ``hold``, one that misses
+as drawn is YELLOW.
 
 **The bare foundation** (:func:`bare_ground`). A wall's area runs down to the
 ground where the place says so (``base``), so each GREEN's ground is read again,
@@ -23,8 +25,9 @@ at the plan's own floor. Where the code does not say, it is counted, and a plan
 that misses for nothing else says so.
 
 **What is tried for a lot that misses** (:func:`tries`): the plan turned end for
-end, the side-door building (home 1's front door on its outside end), windows in
-the last home's outside end (three, then four), and both, each either way round. Those need no new
+end, the side-door building (home 1's front door on its outside end), that building with one more
+window in that end, windows in the last home's outside end (three, then four),
+and the side-door building with those, each either way round. They need no new
 search: the building covers the same ground. The building facing the lot's other
 street does need one and is not tried.
 """
@@ -49,12 +52,14 @@ GLASS = ROOT / "flats" / "config" / "building_glass.yaml"
 #: Quadfit's lot table, where the street lines are.
 LOTS = "s4_lots.parquet"
 #: The flag's reasons, by what would fix it: nothing tried, the side-door
-#: building (or only turning the plan), windows in the far end wall; or it has
-#: enough unless the bare foundation counts; or not judged.
+#: building (or only turning the plan), one more window in home 1's end, windows in
+#: the far end wall; or it has enough unless the bare foundation counts; or not judged.
 WINDOWS_SHORT, WINDOWS_SIDE_DOOR = "WINDOWS_SHORT", "WINDOWS_SIDE_DOOR"
-WINDOWS_FAR_END, WINDOWS_BARE_BASE = "WINDOWS_FAR_END", "WINDOWS_BARE_BASE"
+WINDOWS_HOME1_END, WINDOWS_FAR_END = "WINDOWS_HOME1_END", "WINDOWS_FAR_END"
+WINDOWS_BARE_BASE = "WINDOWS_BARE_BASE"
 WINDOWS_UNCHECKED = "WINDOWS_UNCHECKED"
-FLAG = "WINDOWS-SHORT"
+#: The flag of a miss that is a note, and of one that holds the lot.
+FLAG, HELD_FLAG = "WINDOWS-SHORT", "WINDOWS-HELD"
 NOTE, HOLD = "note", "hold"
 
 WALLS = ("front", "back", "stair_end", "plumbing_end")
@@ -70,10 +75,13 @@ DOOR = ("slab", "slab_if_glazed", "glass")
 STANDARD, SIDE_DOOR = "standard", "side_door"
 #: Windows in the last home's outside end, the fewer first.
 FAR_ENDS = ("far_end_3", "far_end_4")
+#: One more window in home 1's outside end: the side-door building alone has any there.
+HOME1_END = "stair_end_4"
+OPTIONS = (HOME1_END, *FAR_ENDS)
 #: What each building asks of Steph beyond the standard one, the least change first.
 NEEDS: dict[str, frozenset[str]] = {
     STANDARD: frozenset(), SIDE_DOOR: frozenset({SIDE_DOOR}), **{f: frozenset({f}) for f in FAR_ENDS},
-    **{f"{SIDE_DOOR}+{f}": frozenset({SIDE_DOOR, f}) for f in FAR_ENDS},
+    **{f"{SIDE_DOOR}+{f}": frozenset({SIDE_DOOR, f}) for f in OPTIONS},
 }
 COUNTED, UNSAID = "counted", "unsaid"
 SQIN = 144.0
@@ -120,8 +128,8 @@ def buildings(doc: Mapping[str, Any]) -> dict[str, Glass]:
     side, end = float(doc["home_width_in"]) * homes, float(doc["end_width_in"])
     wide = {"front": side, "back": side, "stair_end": end, "plumbing_end": end}
     known = {**doc["windows"], **doc["doors"]}
-    if set(doc["buildings"]) != {STANDARD, SIDE_DOOR} or set(doc["options"]) != set(FAR_ENDS):
-        raise ValueError(f"the buildings are {STANDARD} and {SIDE_DOOR}, and the options {', '.join(FAR_ENDS)}")
+    if set(doc["buildings"]) != {STANDARD, SIDE_DOOR} or set(doc["options"]) != set(OPTIONS):
+        raise ValueError(f"the buildings are {STANDARD} and {SIDE_DOOR}, and the options {', '.join(OPTIONS)}")
     every = {}
     for name, asks in NEEDS.items():
         every[name] = dict(doc["buildings"][SIDE_DOOR if SIDE_DOOR in asks else STANDARD])
@@ -195,6 +203,8 @@ class Rules:
     #: The building options Steph has approved: a miss one of them clears is
     #: never held.
     approved: frozenset[str] = frozenset()
+    #: NOTE or HOLD, for a lot GREEN only through the side-door building.
+    side_door_only: str = HOLD
 
     def of(self, layer: str | None, zone: str | None) -> Rule | None:
         for r in self.rules:
@@ -233,14 +243,16 @@ def load_rules(path: Path = RULES) -> Rules:
     doc = yaml.safe_load(path.read_text(encoding="utf-8"))
     if doc["colour"] not in (NOTE, HOLD):
         raise ValueError(f"{path.name}: colour is {NOTE} or {HOLD}")
+    if doc["side_door_only"] not in (NOTE, HOLD):
+        raise ValueError(f"{path.name}: side_door_only is {NOTE} or {HOLD}")
     rules = tuple(_rule(r) for r in doc["rules"])
     if len({r.id for r in rules}) != len(rules):
         raise ValueError(f"{path.name}: an id is used twice")
-    if bad := set(doc["approved"]) - {SIDE_DOOR, *FAR_ENDS}:
+    if bad := set(doc["approved"]) - {SIDE_DOOR, *OPTIONS}:
         raise ValueError(f"{path.name}: {sorted(bad)} is no building option")
     return Rules(
         doc["colour"], float(doc["facing_deg"]), float(doc["facing_min_ft"]), frozenset(doc["not_a_street"]), rules,
-        frozenset(doc["approved"]),
+        frozenset(doc["approved"]), doc["side_door_only"],
     )
 
 
@@ -433,6 +445,8 @@ class Answer:
         if self.unless_bare:
             return WINDOWS_BARE_BASE
         for c in (self.clears or self.clears_unless_bare)[:1]:
+            if HOME1_END in _asks(c):
+                return WINDOWS_HOME1_END
             return WINDOWS_FAR_END if _asks(c) & set(FAR_ENDS) else WINDOWS_SIDE_DOOR
         return WINDOWS_SHORT
 
@@ -447,6 +461,7 @@ FIXES = {
     SIDE_DOOR: "the side-door building fixes it",
     FAR_ENDS[0]: "three windows in the far end wall fix it",
     FAR_ENDS[1]: "four windows in the far end wall fix it",
+    f"{SIDE_DOOR}+{HOME1_END}": "the side-door building with one more window in home 1's end wall fixes it",
     f"{SIDE_DOOR}+{FAR_ENDS[0]}": "the side-door building with three windows in the far end wall fixes it",
     f"{SIDE_DOOR}+{FAR_ENDS[1]}": "the side-door building with four windows in the far end wall fixes it",
 }
@@ -560,6 +575,13 @@ def posed(row: Mapping[str, Any], lot: Mapping[str, Any] | None, rules: Rules) -
     return (fr, at), ""
 
 
+def by_side_door(row: Mapping[str, Any]) -> bool:
+    """Whether the plan drawn on an assign ``row`` has home 1's front door on the
+    street end. The screen tries that only on a lot with no GREEN without it
+    (:mod:`flats.ingest.end_door`), so such a GREEN rests on that building."""
+    return bool((json.loads(row.get("drawing") or "{}") or {}).get(END_DOOR))
+
+
 def check(
     row: Mapping[str, Any], lot: Mapping[str, Any] | None, rules: Rules, glass: Mapping[str, Glass],
     ground: Ground | None = None,
@@ -586,7 +608,7 @@ def check(
     fr, at = pose
     bare, read = _bare(fr, row, ground)
     at = replace(at, bare=bare)
-    drawn = SIDE_DOOR if (json.loads(row["drawing"]) or {}).get(END_DOOR) else STANDARD
+    drawn = SIDE_DOOR if by_side_door(row) else STANDARD
     short = misses(rule, glass[drawn], at)
     if not short:
         return Answer("passes", "", rule, at, guessed=not read)
@@ -615,10 +637,14 @@ def said(a: Answer) -> str:
         words += f". It has enough if {BARE}"
     if a.clears:
         words += f". {_fix(a.clears).capitalize()}"
-    elif a.clears_unless_bare and not a.unless_bare:
+    less = a.clears_unless_bare[:1] if not a.unless_bare else ()
+    if less and (not a.clears or len(_asks(less[0])) < len(_asks(a.clears[0]))):
         words += f". {_fix(a.clears_unless_bare).capitalize()} if {BARE}"
-    elif not a.unless_bare:
-        words += ". Neither the side-door building nor windows in the far end wall fixes it"
+    elif not a.clears and not a.unless_bare:
+        words += (
+            ". Nothing tried fixes it: not the side-door building, one more window in home 1's end, "
+            "or windows in the far end wall"
+        )
     if a.rule and a.rule.cite:
         words += f" ({a.rule.cite})"
     return words
@@ -642,6 +668,15 @@ def street_table(quadfit_dir: Path, tlids: Iterable[str]) -> dict[str, dict[str,
             r = {**r, "edges_json": None}  # one number, two lots: neither is judged
         got[key] = r
     return got
+
+
+def side_door_greens(frame_: Any) -> list[str]:
+    """The lots GREEN on a plan with home 1's door on the street end."""
+    if not len(frame_):
+        return []
+    green = frame_[frame_["colour"] == "green"]
+    return sorted(str(t).rstrip() for t, d in zip(green["TLID"], green["drawing"], strict=True)
+                  if isinstance(d, str) and by_side_door({"drawing": d}))
 
 
 def noted(frame_: Any, notes: Mapping[Any, tuple[str, str]]) -> Any:
@@ -668,8 +703,10 @@ def run(
     ground: Ground | None = None,
 ) -> tuple[Any, dict[str, Any]]:
     """Every GREEN row of the assign ``frame_`` checked: a miss is noted, or held
-    YELLOW where the rules say so and no approved building option clears it. And
-    the count, by place, and of what would fix the misses."""
+    YELLOW where the rules say so and no approved building option clears it. A plan
+    with home 1's door on the street end follows ``side_door_only`` instead, and is
+    held for any miss as drawn. And the count, by place, and of what would fix the
+    misses."""
     from flats.ingest.holds import held
 
     counts: dict[str, dict[str, int]] = {}
@@ -684,16 +721,21 @@ def run(
         place[a.state] = place.get(a.state, 0) + 1
         if a.state in ("misses", "unmeasured", "unread"):
             fixes[a.by] = fixes.get(a.by, 0) + 1
-            if rules.colour == HOLD and not a.cleared_by(rules.approved):
+            if by_side_door(row):
+                keep = rules.side_door_only == NOTE
+            else:
+                keep = rules.colour == NOTE or a.cleared_by(rules.approved)
+            if not keep:
                 hold.setdefault(a.by, {})[str(row["TLID"]).rstrip()] = said(a)
             else:
                 notes[i] = (a.by, said(a))
     lots = {str(frame_.at[i, "TLID"]).rstrip() for i in notes}.union(*hold.values())
     frame_ = noted(frame_, notes)
     for by, words in sorted(hold.items()):
-        frame_, _ = held(frame_, words, FLAG, by)
+        frame_, _ = held(frame_, words, HELD_FLAG, by)
     return frame_, {
-        "colour": rules.colour, "by_place": dict(sorted(counts.items())), "fixes": dict(sorted(fixes.items())),
+        "colour": rules.colour, "side_door_only": rules.side_door_only,
+        "by_place": dict(sorted(counts.items())), "fixes": dict(sorted(fixes.items())),
         "held": sorted(set().union(*hold.values())), "lots": sorted(lots),
     }
 

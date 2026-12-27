@@ -7,10 +7,18 @@
 # colour. `colour: hold` holds it YELLOW. Whether a miss moves a lot is Steph's
 # decision; until she makes it this stays `note`.
 colour: note
+# THE SIDE-DOOR SWITCH, on its own. A lot is GREEN only through the side-door
+# building (home 1's front door on the street end, FOLLOWUPS 179) where its plan is
+# drawn with that door. `hold`: such a lot that misses a share as drawn, or cannot
+# be judged, is YELLOW, whatever else would clear it; a miss that rests only on bare
+# foundation the code does not mention holds too, and says so. `note`: the flag
+# alone. Every other GREEN follows `colour`. The coordinator's call of 2026-12-27,
+# until Steph decides.
+side_door_only: hold
 # The building options Steph has approved (building_glass.yaml): under `hold`, a miss
 # one of them clears keeps its colour. The side-door building: 2026-12-27
 # (rulings.yaml 2026-12-27-street-end-front-door). Windows in the far end wall
-# (far_end_3, far_end_4) are not approved.
+# (far_end_3, far_end_4) and one more in home 1's end (stair_end_4) are not approved.
 approved: [side_door]
 
 # A wall faces a street where the way it looks out is within this many degrees of

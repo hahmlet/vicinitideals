@@ -886,8 +886,15 @@ def assign(
             both, window_check.street_table(quadfit_dir, green), window_rules, window_check.load_glass(),
             window_check.ground_at(meta.get("dem")),
         )
-        say(f"windows: {len(windows['lots']):,} GREEN lots miss their place's window rule or were not judged ({window_rules.colour})")
+        say(f"windows: {len(windows['lots']):,} GREEN lots miss their place's window rule or were not judged "
+            f"({window_rules.colour}; side-door plans {window_rules.side_door_only}); {len(windows['held']):,} held YELLOW")
     else:
+        # A street-end GREEN rests on this check alone, so one cannot go unasked.
+        if "drawing" in both and (unasked := window_check.side_door_greens(both)):
+            raise ValueError(
+                f"{len(unasked):,} lots are GREEN only with home 1's door on the street end ({unasked[0]}, ...), and "
+                f"their windows cannot be checked without quadfit's {window_check.LOTS}"
+            )
         say("windows: NOT CHECKED -- no quadfit lot table to read the street lines from")
 
     church_lots = None

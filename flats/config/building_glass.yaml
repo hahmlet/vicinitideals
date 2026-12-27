@@ -59,7 +59,13 @@ buildings:
 # least change first. Which of them count is window_rules.yaml `approved`.
 #   far_end_3, far_end_4   three, or four, windows in the last home's outside end.
 #             Factory, 2026-12-27: they fit. Not an option until Steph says so.
+#   stair_end_4   one more 36x60 upstairs in home 1's outside end, on the side-door
+#             building only. Factory, 2026-12-27: it fits (a 60x60 in place of the
+#             ground-floor window does not, the stair crosses it).
 options:
+  stair_end_4:
+    stair_end:
+      - {homes: 1, ground: [w36x60, front], upper: [w60x60, w60x60, w36x60]}
   far_end_3:
     plumbing_end:
       - {homes: 1, ground: [w60x60], upper: [w60x60, w60x60]}
