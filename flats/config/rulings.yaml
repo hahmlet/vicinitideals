@@ -888,7 +888,10 @@
   ruling: >-
     Measurable design details we do not check do not block green -- the pod
     can be adapted to them.
-  effect: An unchecked measurable design standard does not hold a lot off GREEN.
+  effect: >-
+    An unchecked measurable design standard does not hold a lot off GREEN. Narrowed for
+    the share of window a place asks of a wall, and for nothing else, by
+    2026-12-27-window-miss-turns-yellow: that is checked, and a miss is YELLOW.
   source: Steph 2026-10-14 (memory feedback_rulings_2026_10_14.md)
 
 - id: 2026-10-14-split-zones
@@ -13467,9 +13470,109 @@
     upstairs front window (option front_70: about 70.3 sq ft of glass a home on the front,
     against 60.9 as drawn). Home 1 of the side-door building already has two. In the design since
     Factory-Sim main 02f7d5ba (2026-12-27), so the option is under `approved` in
-    window_rules.yaml. NOT agreed: the extra window in the side-door wall (stair_end_4) and
-    any window in the far end wall (far_end_a, far_end_ab). FOLLOWUPS 187.
+    window_rules.yaml. The end walls' windows were asked apart
+    (2026-12-27-more-end-windows). FOLLOWUPS 187.
   source: Steph 2026-12-27, to the coordinator, who passed it on (FOLLOWUPS 187)
   encoded_in:
     - flats/config/building_glass.yaml
     - flats/config/window_rules.yaml
+# --- The window answers of 2026-12-27 (FOLLOWUPS 187, lane windows-answers-1227) ---
+- id: 2026-12-27-more-end-windows
+  kind: ruling
+  date: 2026-12-27
+  scope: {}
+  question: >-
+    Two more window changes: yes or no? One more upstairs window in the side-door wall;
+    and five windows in the far end wall, on corner lots only, only where nothing else
+    works.
+  ruling: >-
+    Steph: "Yes to both."
+  effect: >-
+    stair_end_4 (a third upstairs window, 36x60, in home 1's end wall of the side-door
+    building) is under `approved` in window_rules.yaml: the factory has it in its main
+    design (Factory-Sim 02f7d5ba). far_end_ab (two 60x60 and one 36x60 downstairs, one
+    60x60 and one 36x60 upstairs, in the last home's end wall) is agreed on a true corner
+    only, by the place's own corner test, and is named only where nothing else tried
+    works; it goes under `approved` when the factory's design holds it. far_end_a (its
+    upstairs pair alone) was not asked and stays off.
+  source: Steph 2026-12-27, a comment on the start-here page (FOLLOWUPS 187)
+  encoded_in:
+    - flats/config/window_rules.yaml
+    - flats/config/building_glass.yaml
+    - flats/ingest/window_check.py
+- id: 2026-12-27-silent-window-count-is-glass-washington-county
+  kind: ruling
+  date: 2026-12-27
+  scope:
+    county: washington
+    city: _unincorporated
+  question: >-
+    If a place doesn't say how to count windows, use the State rule (glass only)?
+    Washington County, Clackamas County, Beaverton.
+  ruling: >-
+    Steph: "Yes."
+  effect: >-
+    Washington County counts a window at its glass, the smaller figure, and that is
+    settled: no longer an open reading.
+    Whether bare foundation is part of the wall was not
+    asked; it is still counted, as the place's own figure draws it. Multnomah County's
+    pockets do not say either and were not asked about; they are read the same way.
+  source: Steph 2026-12-27, a comment on the start-here page (FOLLOWUPS 187)
+  encoded_in:
+    - flats/config/window_rules.yaml
+- id: 2026-12-27-silent-window-count-is-glass-clackamas-county
+  kind: ruling
+  date: 2026-12-27
+  scope:
+    county: clackamas
+    city: _unincorporated
+  question: >-
+    If a place doesn't say how to count windows, use the State rule (glass only)?
+    Washington County, Clackamas County, Beaverton.
+  ruling: >-
+    Steph: "Yes."
+  effect: >-
+    Clackamas County counts a window at its glass, the smaller figure, and that is
+    settled: no longer an open reading.
+  source: Steph 2026-12-27, a comment on the start-here page (FOLLOWUPS 187)
+  encoded_in:
+    - flats/config/window_rules.yaml
+- id: 2026-12-27-silent-window-count-is-glass-beaverton
+  kind: ruling
+  date: 2026-12-27
+  scope:
+    county: washington
+    city: beaverton
+  question: >-
+    If a place doesn't say how to count windows, use the State rule (glass only)?
+    Washington County, Clackamas County, Beaverton.
+  ruling: >-
+    Steph: "Yes."
+  effect: >-
+    Beaverton counts a window at its glass, the smaller figure, and that is
+    settled: no longer an open reading.
+  source: Steph 2026-12-27, a comment on the start-here page (FOLLOWUPS 187)
+  encoded_in:
+    - flats/config/window_rules.yaml
+- id: 2026-12-27-window-miss-turns-yellow
+  kind: ruling
+  date: 2026-12-27
+  scope: {}
+  question: When a lot misses on windows, should it turn yellow?
+  ruling: >-
+    Steph: "Yes."
+  effect: >-
+    A GREEN lot whose drawn building has less window than its place asks on a wall the
+    rule reaches, and that no building Steph has approved is shown to clear, is YELLOW and
+    names the wall, what is there and what is asked. Never RED. A lot whose rule is unread
+    or whose plan cannot be judged is not a miss: it keeps its colour, says so, and is
+    counted. Where Oregon's SB 1537 makes the city lower the share on request (section
+    38(5)(g)) and that would cure it, the lot says so and stays YELLOW. NARROWS
+    2026-10-14-unchecked-design-details, for window share only: every other design detail
+    we do not check still does not block GREEN.
+  source: Steph 2026-12-27, a comment on the start-here page (FOLLOWUPS 187)
+  encoded_in:
+    - flats/config/window_rules.yaml
+    - flats/ingest/window_check.py
+    - flats/ingest/end_door_swap.py
+    - flats/config/state_waiver.yaml

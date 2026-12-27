@@ -138,3 +138,14 @@ def test_a_city_cannot_be_both_reached_and_exempt(tmp_path):
     path.write_text(text, encoding="utf-8")
     with pytest.raises(ValueError, match="both reached and exempt"):
         w.load_rules(path)
+
+
+def test_the_window_share_is_named_where_the_law_reaches_the_lot():
+    said = w.window_words(_row(colour="green"), HILLSBORO, RULES, DAY)
+    assert "by up to 30% and to no less than 12% of the wall, and at that share the building has enough." in said
+    assert "The lot stays yellow" in said and "doors" not in said
+    assert "if its doors count as window, which the law does not say" in w.window_words(_row(), HILLSBORO, RULES, DAY, True)
+    # Not outside a city, on a lot too big for 17 homes an acre, before the law is live, or after it ends.
+    assert w.window_words(_row(), "or/washington/_unincorporated", RULES, DAY) == ""
+    assert w.window_words(_row(lot_sqft=20000.0), HILLSBORO, RULES, DAY) == ""
+    assert w.window_words(_row(), HILLSBORO, RULES, date(2032, 1, 3)) == ""

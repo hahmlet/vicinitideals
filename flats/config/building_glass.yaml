@@ -73,13 +73,15 @@ designs:
     #   stair_end_4   one more 36x60 upstairs in home 1's outside end, on the side-door
     #                 building only (80.8 by glass). Factory, 2026-12-27: it fits (a
     #                 60x60 in place of the ground-floor window does not, the stair
-    #                 crosses it).
+    #                 crosses it). In the design (Factory-Sim main 02f7d5ba), and Steph
+    #                 agreed to it (rulings.yaml 2026-12-27-more-end-windows).
     #   far_end_a     the last home's outside end: one 60x60 and one 36x60 upstairs,
     #                 nothing downstairs (30.4 by glass, 40 by openings).
     #   far_end_ab    the same, and two 60x60 and one 36x60 downstairs (80.7 and 105):
-    #                 five windows (Factory, 2026-12-27). No more fits upstairs.
-    #                 Both only on a lot with walls on two streets or more, and only
-    #                 where nothing else tried works.
+    #                 five windows (Factory, 2026-12-27: built, not yet in its main).
+    #                 No more fits upstairs. Steph agreed to it (the same ruling) on
+    #                 corner lots, only where nothing else works.
+    #                 Both only on a true corner, and only where nothing else tried works.
     options:
       front_70:
         standard:
