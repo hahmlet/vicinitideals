@@ -656,6 +656,7 @@ def assign(
 
     columns = ["county", "tlid", "juris_city", "jurisdiction", "zone", "zone_raw", "area_sqft", "gate", "rules_layer", "inside_ugb"]
     columns += [c for c in ROLL_COLUMNS if c not in columns]
+    columns.append("STATECLASS")  # retail_land: a house, or an apartment building with a shop in it
     import pyarrow.parquet as pq
 
     present = set(pq.read_schema(normalized / "lots.parquet").names)

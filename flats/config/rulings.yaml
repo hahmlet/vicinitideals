@@ -13332,152 +13332,6 @@
     - flats/geom/drive_ground.py
     - flats/ingest/others_ground.py
     - flats/ingest/quadfit.py
-- id: 2026-12-27-street-end-front-door
-  kind: ruling
-  date: 2026-12-27
-  scope: {}
-  question: >-
-    About 19,600 lots fit the building only end-on to the street, its front
-    doors to a side yard, where the code wants a front door facing the street.
-    May the end home have a front door on the 25 ft end wall facing the street?
-  ruling: >-
-    "Side door entrance is approved." The facts Steph gave with it, 2026-12-26:
-    the end door is easy on home 1 only, counting left to right. So the building
-    is handed: seen from the street the other three front doors face right, and
-    the plan is never mirrored. The factory's answers, 2026-12-27, for a trial
-    product: the door stands near the building's back corner, so on the left
-    seen from the street (71.9 in from that corner to its centre, a 36 in leaf);
-    it has some glass; it opens into the kitchen, open to dining and living; and
-    home 1 then has no back door, one outside door being allowed.
-  effect: >-
-    Replaces 2026-11-08-no-porch-end-door (its no-porch half stands: the
-    building has no porch) and 2026-11-10-side-door-fit-yellow. A lot held for
-    its side door is screened once more, whole, with home 1's front door on the
-    street end, its steps in the front yard and the other three front doors on
-    the right; GREEN where that plan passes everything. The door's place is one
-    line of foundation.yaml. FOLLOWUPS 179.
-  source: >-
-    Steph 2026-12-27 and 2026-12-26 (chat), docs/followups/179; the factory's
-    answers of 2026-12-27 through the coordinator
-  encoded_in:
-    - flats/config/foundation.yaml
-    - flats/config/end_door.yaml
-    - flats/rules/end_door.py
-    - flats/ingest/end_door.py
-    - flats/ingest/quadfit.py
-    - flats/score/screen.py
-    - flats/foundation/doors.py
-- id: 2026-12-27-where-one-end-door-is-enough-coordinator-call
-  kind: ruling
-  date: 2026-12-27
-  scope: {}
-  question: >-
-    Where does one front door on the street end meet a place's own street-door
-    rule, and what about the windows many places want on that wall?
-  ruling: >-
-    COORDINATOR CALL 2026-12-27, not a Steph ruling; Steph may overrule. Only
-    where the place's stored text is met by one street-facing entrance on the
-    building. Townhouses on their own lots never pass: each home needs its own.
-    A text that wants more (each street-facing home's door, a named street, an
-    entry of set width, more glass than the factory's end wall has),
-    is unclear, or is unread stays YELLOW with the reason. So does one that
-    wants a set number of listed design features on the street end: the
-    factory's wall has only trim and board and batten siding. Portland's
-    apartment and commercial zones measure the door from the building's longest
-    wall on a street, which on a corner lot is the 80 ft side. Where that side
-    is the building's back, the end door is 7.6 ft from it, within the 8 ft;
-    where it is the front, the other three front doors must face that street.
-    Clackamas County's door into "a common room" is met by the open kitchen,
-    dining and living room. The glass a place asks of the wall
-    is not read here but by the window check (FOLLOWUPS 187), against the
-    factory's own figure (15.2 percent, the whole door counted).
-  effect: >-
-    flats/config/end_door.yaml, one entry a place, each citing the stored text.
-    The lane worked the places from it: Portland's homes, apartment and
-    commercial zones, Multnomah County's pockets, Washington County's middle
-    housing, Beaverton RMA to RMC, Clackamas County, Troutdale and Forest Grove
-    pass; Oregon City, Milwaukie, Fairview, Sherwood and Wilsonville (listed
-    design features), Gresham (17 percent glass), Hillsboro, the town center and
-    transit districts, downtown Beaverton and Milwaukie, Tigard, Canby and Wood
-    Village are held. FOLLOWUPS 179.
-  source: coordinator call 2026-12-27 (lane side-door-179, FOLLOWUPS 179)
-  encoded_in:
-    - flats/config/end_door.yaml
-    - flats/rules/end_door.py
-- id: 2026-12-27-vacant-means-no-economic-value
-  kind: ruling
-  date: 2026-12-27
-  scope: {}
-  question: >-
-    What does "vacant" mean on the Lots page? The building map calls a lot vacant
-    where it draws no building, and that takes in parking lots, yards and grounds
-    in use as well as bare ground.
-  ruling: >-
-    Steph: "'Vacant' basically means 'no economic value'; an empty parking lot still
-    meets that. A parking lot where they would sell it for downtown skyrise prices
-    doesn't."
-    Read as: vacant means nothing on the lot is worth paying for. Bare ground, a
-    parking lot, a storage yard and a derelict shed are vacant. A standing useful
-    building, homes built or being built, and a playground or park in use are not. A
-    parking lot counts only while its price holds, and that price is the nearby land
-    sales figure, not the county's; where the two disagree the page says "price
-    doubtful". A car park serving the building beside it is still vacant and says
-    "used by the building next door".
-  effect: >-
-    A label and a filter, never a colour. A lot the records cannot settle says
-    "vacant, not confirmed", never vacant. On any other vacant lot the county's value
-    stays the figure and the nearby sales stand beside it. FOLLOWUPS 550.
-  source: Steph 2026-12-27 (FOLLOWUPS 550)
-  encoded_in:
-    - flats/ingest/vacant.py
-    - scripts/flats_vacant_lots.py
-    - app/services/flats_price.py
-- id: 2026-12-27-state-waiver-red-with-a-flag
-  kind: ruling
-  date: 2026-12-27
-  scope: {}
-  question: >-
-    Oregon law (SB 1537, 2024, to January 2, 2032) makes a city waive a roof slope,
-    porch or wall-offset rule when a housing project asks. What colour is a lot that
-    fails only such a rule?
-  ruling: >-
-    Steph: "Red with a flag."
-  effect: >-
-    The lot stays RED and carries a flag that says what fails, that the city must
-    waive it on request, and that asking costs a request (about $3,600 in Portland);
-    the Lots page can list them. It covers roof forms (section 38(5)(c)), porches and
-    balconies (38(5)(h)(C)) and wall offsets (38(5)(h)(D)), in the cities the state has
-    not exempted, on a lot small enough for four homes to make the law's density. It
-    does NOT cover the law's cuts to setbacks, lot size, lot width, coverage or open
-    space: a lot that misses one of those is a plain RED. 2026-10-02-no-variances
-    stands. Two West Linn R-5 lots fail a historic district's roof rule, which the law
-    neither names nor leaves out: their flag says unclear. FOLLOWUPS 557.
-  source: Steph 2026-12-27, in chat with the coordinator (FOLLOWUPS 557)
-  encoded_in:
-    - flats/config/state_waiver.yaml
-    - flats/ingest/state_waiver.py
-    - flats/ingest/assign.py
-- id: 2026-12-27-larger-upstairs-front-window
-  kind: ruling
-  date: 2026-12-27
-  scope: {}
-  question: >-
-    Many places ask for more window on a wall that faces a street than the building
-    has. May one of each home's two upstairs front windows grow from 36x60 to 60x60?
-  ruling: >-
-    Steph: "Agreed larger window."
-  effect: >-
-    Every home, in the standard building and in the side-door building, gets one 60x60
-    upstairs front window (option front_70: about 70.3 sq ft of glass a home on the front,
-    against 60.9 as drawn). Home 1 of the side-door building already has two. In the design since
-    Factory-Sim main 02f7d5ba (2026-12-27), so the option is under `approved` in
-    window_rules.yaml. NOT agreed: the extra window in the side-door wall (stair_end_4) and
-    any window in the far end wall (far_end_a, far_end_ab). FOLLOWUPS 187.
-  source: Steph 2026-12-27, to the coordinator, who passed it on (FOLLOWUPS 187)
-  encoded_in:
-    - flats/config/building_glass.yaml
-    - flats/config/window_rules.yaml
-
 # --- The other answers of 2026-12-27, comments on the start-here page (lane answers-1227) ---
 
 - id: 2026-12-27-small-shop-if-the-value-is-in-the-land
@@ -13681,3 +13535,151 @@
     No lot changes colour on the street parking count until Steph says so. The count may be
     kept and shown as information. Parking on the lot is judged as before. FOLLOWUPS 549.
   source: Steph 2026-12-27, a comment on the start-here page (FOLLOWUPS 549)
+
+# --- end of lane answers-1227 ---
+
+- id: 2026-12-27-street-end-front-door
+  kind: ruling
+  date: 2026-12-27
+  scope: {}
+  question: >-
+    About 19,600 lots fit the building only end-on to the street, its front
+    doors to a side yard, where the code wants a front door facing the street.
+    May the end home have a front door on the 25 ft end wall facing the street?
+  ruling: >-
+    "Side door entrance is approved." The facts Steph gave with it, 2026-12-26:
+    the end door is easy on home 1 only, counting left to right. So the building
+    is handed: seen from the street the other three front doors face right, and
+    the plan is never mirrored. The factory's answers, 2026-12-27, for a trial
+    product: the door stands near the building's back corner, so on the left
+    seen from the street (71.9 in from that corner to its centre, a 36 in leaf);
+    it has some glass; it opens into the kitchen, open to dining and living; and
+    home 1 then has no back door, one outside door being allowed.
+  effect: >-
+    Replaces 2026-11-08-no-porch-end-door (its no-porch half stands: the
+    building has no porch) and 2026-11-10-side-door-fit-yellow. A lot held for
+    its side door is screened once more, whole, with home 1's front door on the
+    street end, its steps in the front yard and the other three front doors on
+    the right; GREEN where that plan passes everything. The door's place is one
+    line of foundation.yaml. FOLLOWUPS 179.
+  source: >-
+    Steph 2026-12-27 and 2026-12-26 (chat), docs/followups/179; the factory's
+    answers of 2026-12-27 through the coordinator
+  encoded_in:
+    - flats/config/foundation.yaml
+    - flats/config/end_door.yaml
+    - flats/rules/end_door.py
+    - flats/ingest/end_door.py
+    - flats/ingest/quadfit.py
+    - flats/score/screen.py
+    - flats/foundation/doors.py
+- id: 2026-12-27-where-one-end-door-is-enough-coordinator-call
+  kind: ruling
+  date: 2026-12-27
+  scope: {}
+  question: >-
+    Where does one front door on the street end meet a place's own street-door
+    rule, and what about the windows many places want on that wall?
+  ruling: >-
+    COORDINATOR CALL 2026-12-27, not a Steph ruling; Steph may overrule. Only
+    where the place's stored text is met by one street-facing entrance on the
+    building. Townhouses on their own lots never pass: each home needs its own.
+    A text that wants more (each street-facing home's door, a named street, an
+    entry of set width, more glass than the factory's end wall has),
+    is unclear, or is unread stays YELLOW with the reason. So does one that
+    wants a set number of listed design features on the street end: the
+    factory's wall has only trim and board and batten siding. Portland's
+    apartment and commercial zones measure the door from the building's longest
+    wall on a street, which on a corner lot is the 80 ft side. Where that side
+    is the building's back, the end door is 7.6 ft from it, within the 8 ft;
+    where it is the front, the other three front doors must face that street.
+    Clackamas County's door into "a common room" is met by the open kitchen,
+    dining and living room. The glass a place asks of the wall
+    is not read here but by the window check (FOLLOWUPS 187), against the
+    factory's own figure (15.2 percent, the whole door counted).
+  effect: >-
+    flats/config/end_door.yaml, one entry a place, each citing the stored text.
+    The lane worked the places from it: Portland's homes, apartment and
+    commercial zones, Multnomah County's pockets, Washington County's middle
+    housing, Beaverton RMA to RMC, Clackamas County, Troutdale and Forest Grove
+    pass; Oregon City, Milwaukie, Fairview, Sherwood and Wilsonville (listed
+    design features), Gresham (17 percent glass), Hillsboro, the town center and
+    transit districts, downtown Beaverton and Milwaukie, Tigard, Canby and Wood
+    Village are held. FOLLOWUPS 179.
+  source: coordinator call 2026-12-27 (lane side-door-179, FOLLOWUPS 179)
+  encoded_in:
+    - flats/config/end_door.yaml
+    - flats/rules/end_door.py
+- id: 2026-12-27-vacant-means-no-economic-value
+  kind: ruling
+  date: 2026-12-27
+  scope: {}
+  question: >-
+    What does "vacant" mean on the Lots page? The building map calls a lot vacant
+    where it draws no building, and that takes in parking lots, yards and grounds
+    in use as well as bare ground.
+  ruling: >-
+    Steph: "'Vacant' basically means 'no economic value'; an empty parking lot still
+    meets that. A parking lot where they would sell it for downtown skyrise prices
+    doesn't."
+    Read as: vacant means nothing on the lot is worth paying for. Bare ground, a
+    parking lot, a storage yard and a derelict shed are vacant. A standing useful
+    building, homes built or being built, and a playground or park in use are not. A
+    parking lot counts only while its price holds, and that price is the nearby land
+    sales figure, not the county's; where the two disagree the page says "price
+    doubtful". A car park serving the building beside it is still vacant and says
+    "used by the building next door".
+  effect: >-
+    A label and a filter, never a colour. A lot the records cannot settle says
+    "vacant, not confirmed", never vacant. On any other vacant lot the county's value
+    stays the figure and the nearby sales stand beside it. FOLLOWUPS 550.
+  source: Steph 2026-12-27 (FOLLOWUPS 550)
+  encoded_in:
+    - flats/ingest/vacant.py
+    - scripts/flats_vacant_lots.py
+    - app/services/flats_price.py
+- id: 2026-12-27-state-waiver-red-with-a-flag
+  kind: ruling
+  date: 2026-12-27
+  scope: {}
+  question: >-
+    Oregon law (SB 1537, 2024, to January 2, 2032) makes a city waive a roof slope,
+    porch or wall-offset rule when a housing project asks. What colour is a lot that
+    fails only such a rule?
+  ruling: >-
+    Steph: "Red with a flag."
+  effect: >-
+    The lot stays RED and carries a flag that says what fails, that the city must
+    waive it on request, and that asking costs a request (about $3,600 in Portland);
+    the Lots page can list them. It covers roof forms (section 38(5)(c)), porches and
+    balconies (38(5)(h)(C)) and wall offsets (38(5)(h)(D)), in the cities the state has
+    not exempted, on a lot small enough for four homes to make the law's density. It
+    does NOT cover the law's cuts to setbacks, lot size, lot width, coverage or open
+    space: a lot that misses one of those is a plain RED. 2026-10-02-no-variances
+    stands. Two West Linn R-5 lots fail a historic district's roof rule, which the law
+    neither names nor leaves out: their flag says unclear. FOLLOWUPS 557.
+  source: Steph 2026-12-27, in chat with the coordinator (FOLLOWUPS 557)
+  encoded_in:
+    - flats/config/state_waiver.yaml
+    - flats/ingest/state_waiver.py
+    - flats/ingest/assign.py
+- id: 2026-12-27-larger-upstairs-front-window
+  kind: ruling
+  date: 2026-12-27
+  scope: {}
+  question: >-
+    Many places ask for more window on a wall that faces a street than the building
+    has. May one of each home's two upstairs front windows grow from 36x60 to 60x60?
+  ruling: >-
+    Steph: "Agreed larger window."
+  effect: >-
+    Every home, in the standard building and in the side-door building, gets one 60x60
+    upstairs front window (option front_70: about 70.3 sq ft of glass a home on the front,
+    against 60.9 as drawn). Home 1 of the side-door building already has two. In the design since
+    Factory-Sim main 02f7d5ba (2026-12-27), so the option is under `approved` in
+    window_rules.yaml. NOT agreed: the extra window in the side-door wall (stair_end_4) and
+    any window in the far end wall (far_end_a, far_end_ab). FOLLOWUPS 187.
+  source: Steph 2026-12-27, to the coordinator, who passed it on (FOLLOWUPS 187)
+  encoded_in:
+    - flats/config/building_glass.yaml
+    - flats/config/window_rules.yaml

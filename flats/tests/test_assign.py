@@ -446,6 +446,17 @@ def test_a_green_on_a_shops_ground_goes_out_yellow(world, tmp_path):
     assert meta["assign"]["shop_lots"][retail_land.CLEANUP] == [MEASURED] and meta["assign"]["retail_held_lots"] == []
     assert "GROUND_CLEANUP (held YELLOW" in (world["out"] / "summary.md").read_text(encoding="utf-8")
 
+    # A cafe worth less than its building is held; below apartments (the lot table's own
+    # county class) it is a note.
+    pd.DataFrame([{**at, "tags": "amenity=cafe", "wkb": shapely.to_wkb(shapely.Point(50, 50))}]).to_parquet(marks / retail_land.MARKS)
+    for county_class, colour, reason in (("201", "yellow", retail_land.SHOP_VALUE), ("701", "green", retail_land.SHOP_HOMES)):
+        pd.DataFrame(
+            lots.to_dict("list") | {"LANDVAL": [1e5] * len(lots), "BLDGVAL": [9e5] * len(lots), "BLDGSQFT": [4e3] * len(lots), "STATECLASS": [county_class] * len(lots)}
+        ).to_parquet(world["normalized"] / "lots.parquet", index=False)
+        meta = assign(world["normalized"], world["bridge"], world["out"], shop_marks_dir=marks)
+        assert meta["assign"]["shop_lots"][reason] == [MEASURED]
+        assert colour in set(pd.read_parquet(world["out"] / "lots.parquet").query("TLID == @MEASURED")["colour"])
+
     with pytest.raises(SystemExit, match="no lot was checked for a shop's ground"):
         assign(world["normalized"], world["bridge"], world["out"], retail_land=tmp_path / "none")
 
