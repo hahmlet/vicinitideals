@@ -13428,3 +13428,28 @@
     - flats/ingest/vacant.py
     - scripts/flats_vacant_lots.py
     - app/services/flats_price.py
+- id: 2026-12-27-state-waiver-red-with-a-flag
+  kind: ruling
+  date: 2026-12-27
+  scope: {}
+  question: >-
+    Oregon law (SB 1537, 2024, to January 2, 2032) makes a city waive a roof slope,
+    porch or wall-offset rule when a housing project asks. What colour is a lot that
+    fails only such a rule?
+  ruling: >-
+    Steph: "Red with a flag."
+  effect: >-
+    The lot stays RED and carries a flag that says what fails, that the city must
+    waive it on request, and that asking costs a request (about $3,600 in Portland);
+    the Lots page can list them. It covers roof forms (section 38(5)(c)), porches and
+    balconies (38(5)(h)(C)) and wall offsets (38(5)(h)(D)), in the cities the state has
+    not exempted, on a lot small enough for four homes to make the law's density. It
+    does NOT cover the law's cuts to setbacks, lot size, lot width, coverage or open
+    space: a lot that misses one of those is a plain RED. 2026-10-02-no-variances
+    stands. Two West Linn R-5 lots fail a historic district's roof rule, which the law
+    neither names nor leaves out: their flag says unclear. FOLLOWUPS 557.
+  source: Steph 2026-12-27, in chat with the coordinator (FOLLOWUPS 557)
+  encoded_in:
+    - flats/config/state_waiver.yaml
+    - flats/ingest/state_waiver.py
+    - flats/ingest/assign.py

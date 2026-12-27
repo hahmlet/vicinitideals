@@ -2963,6 +2963,11 @@ _REASON_WORDS = {
     "WINDOWS_BARE_BASE": "every wall facing a street has enough window unless bare foundation counts as wall, which the code's words do not say",
     "WINDOWS_ESTIMATE": "a wall facing a street has within 5 percent of the window the code asks for, so the answer rests on the factory's estimate of the glass",
     "WINDOWS_UNCHECKED": "the building's windows could not be checked against the place's rule",
+    "STATE_WAIVER_ROOF": "only a roof slope rule makes this lot red, and state law makes the city waive it when asked, which costs a request — the lot stays red",
+    "STATE_WAIVER_PORCH": "only a front porch rule makes this lot red, and state law makes the city waive it when asked, which costs a request — the lot stays red",
+    "STATE_WAIVER_OFFSET": "only a rule that the front wall steps back every few homes makes this lot red, and state law makes the city waive it when asked, which costs a request — the lot stays red",
+    "STATE_WAIVER_SEVERAL": "only design rules on the roof, porch or front wall make this lot red, and state law makes the city waive them when asked, which costs a request — the lot stays red",
+    "STATE_WAIVER_UNCLEAR": "only a design rule makes this lot red, and whether state law makes the city waive that one is not settled",
     "RULE_UNVERIFIED": "a rule this rests on has not been signed",
     "RELIEF_UNCONFIRMED": "the exception it would ask for has not been read",
     "SUSPECT_CONDO_UNKNOWN_AREA": "condominium interest; parcel area is not known",
@@ -3773,9 +3778,10 @@ def _flag_rows(checks: Mapping[str, Any], cite_of: CiteOf | None = None) -> list
         what = kind.description if kind is not None else code.replace("-", " ").lower()
         if code == "RESOURCE-PERMIT":
             what = _resource_words(what, str(f.get("key") or ""))
-        if code in (*_WINDOWS_FLAGS, _WINDOWS_NEAR) and f.get("source"):
-            # Which wall, how far short and what fixes it (FOLLOWUPS 187). The
-            # rule's own passage, in brackets at the end, is shown below them.
+        if code in (*_WINDOWS_FLAGS, _WINDOWS_NEAR, *_WAIVER_FLAGS) and f.get("source"):
+            # Which wall, how far short and what fixes it (FOLLOWUPS 187); which
+            # design rule and what asking takes (FOLLOWUPS 557). A rule's
+            # own passage, in brackets at the end, is shown below them.
             said = str(f["source"]).rpartition(" (flats/")[0] or str(f["source"])
             what = said[:1].upper() + said[1:]
         out.append(
@@ -4553,6 +4559,18 @@ _WINDOWS_CHOICES = {
     "estimate": ("Enough or not, within 5% on the glass estimate", "WINDOWS_ESTIMATE"),
 }
 
+#: A RED lot that misses only a design rule the city must waive on request
+#: (:mod:`flats.ingest.state_waiver`, FOLLOWUPS 557): a filter, never a colour.
+_WAIVER_FLAGS = ("STATE-WAIVER", "STATE-WAIVER-UNCLEAR")
+_WAIVER_CHOICES: dict[str, tuple[str, dict[str, str]]] = {
+    "yes": ("Red only on a rule the city must waive", {"code": "STATE-WAIVER"}),
+    "roof": ("The roof's slope", {"code": "STATE-WAIVER", "by": "STATE_WAIVER_ROOF"}),
+    "porch": ("A front porch", {"code": "STATE-WAIVER", "by": "STATE_WAIVER_PORCH"}),
+    "offset": ("A front wall that steps back", {"code": "STATE-WAIVER", "by": "STATE_WAIVER_OFFSET"}),
+    "several": ("More than one of these", {"code": "STATE-WAIVER", "by": "STATE_WAIVER_SEVERAL"}),
+    "unclear": ("Not settled whether it must", {"code": "STATE-WAIVER-UNCLEAR"}),
+}
+
 
 def _lots_ctx(
     runs: list[FlatsRun],
@@ -4573,6 +4591,7 @@ def _lots_ctx(
     hold: bool = False,
     nearby: bool = False,
     windows: str = "",
+    waiver: str = "",
 ) -> dict[str, Any]:
     cities = sorted(
         ((layer_id, layer.label) for layer_id, layer in _layers().items()), key=lambda kv: kv[1]
@@ -4601,6 +4620,8 @@ def _lots_ctx(
         "nearby": nearby,
         "windows": windows if windows in _WINDOWS_CHOICES else "",
         "windows_choices": [(key, words) for key, (words, _by) in _WINDOWS_CHOICES.items()],
+        "waiver": waiver if waiver in _WAIVER_CHOICES else "",
+        "waiver_choices": [(key, words) for key, (words, _flag) in _WAIVER_CHOICES.items()],
         "hold_words": scan_sleep.HOLD_WORDS,
         "hold_why": scan_sleep.HOLD_WHY,
         "page": page,
@@ -4864,6 +4885,7 @@ async def flats_lots(
     hold: str = Query(""),
     nearby: str = Query(""),
     windows: str = Query(""),
+    waiver: str = Query(""),
     run: int | None = Query(None),
     page: int = Query(1, ge=1, le=100000),
 ) -> HTMLResponse:
@@ -4881,7 +4903,7 @@ async def flats_lots(
             runs, chosen, jurisdiction=jurisdiction, zone=zone, colour=colour, design=design, q=q,
             tight=tight_only, page=page, price=price, cheapest_first=cheapest, form=form,
             occupancy=occupancy, church=church == "1", hold=hold == "1", nearby=nearby == "1",
-            windows=windows,
+            windows=windows, waiver=waiver,
         ),
         "refresh": await _refresh(session),
         "counts": {"verdict": {}, "if_signed": {}, "lots": 0},
@@ -4930,6 +4952,14 @@ async def flats_lots(
         if picked:
             short = short.where(FlatsLotResult.design_key == picked)
         conditions.append(lot_id_col.in_(short))
+    if waiver in _WAIVER_CHOICES:
+        waivable = select(FlatsLotResult.lot_id).where(
+            FlatsLotResult.run_id == chosen.id,
+            FlatsLotResult.checks["flags"].contains([_WAIVER_CHOICES[waiver][1]]),
+        )
+        if picked:
+            waivable = waivable.where(FlatsLotResult.design_key == picked)
+        conditions.append(lot_id_col.in_(waivable))
     if form in _FORM_CHOICES:
         has_rows = (
             await session.execute(select(FlatsLotWorksAs.lot_id).where(FlatsLotWorksAs.run_id == chosen.id).limit(1))

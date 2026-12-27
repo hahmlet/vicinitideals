@@ -879,6 +879,40 @@ async def test_a_lot_short_of_window_says_which_wall_and_what_fixes_it_and_is_fo
     assert "1N1E29DD  -05600" in (await client.get("/flats/lots?windows=nonsense")).text
 
 
+async def test_a_red_lot_the_city_must_waive_on_request_stays_red_says_so_and_is_found_by_it(
+    client: AsyncClient, session: AsyncSession
+):
+    # FOLLOWUPS 557, Steph 2026-12-27: "Red with a flag".
+    await _login(client, session)
+    await _seed(session)
+    words = ("The only thing that makes this lot red is a design rule: the code asks for a roof slope of at least 4 in 12 "
+             "(ours is flat). Oregon law (SB 1537) says the city must waive it on request.")
+    lot = (await session.execute(select(FlatsLot).where(FlatsLot.tlid == "1S2E08BA  -09500"))).scalar_one()
+    rows = (await session.execute(select(FlatsLotResult).where(FlatsLotResult.lot_id == lot.id))).scalars().all()
+    bind = {"check": "roof_pitch", "observed": 0.0, "threshold": 4.0, "shortfall": 4.0}
+
+    async def flagged(code: str, by: str) -> str:
+        for r in rows:
+            flag = {"code": code, "key": lot.tlid, "by": by, "source": words, "severity": 1}
+            r.checks = {**r.checks, "flags": [flag], "binds": [bind], "colour": "red"}
+        await session.commit()
+        return (await client.get("/flats/lots/multnomah/1S2E08BA%20%20-09500")).text
+
+    async def found(choice: str) -> bool:
+        got = (await client.get(f"/flats/lots?waiver={choice}")).text
+        table = got.split('id="lot-table"', 1)[-1]
+        assert re.search(rf"waiver={choice}(&amp;|&)colour=red", got) and "1N1E29DD  -05600" not in table
+        return "1S2E08BA  -09500" in table
+
+    page = await flagged("STATE-WAIVER", "STATE_WAIVER_ROOF")
+    said = page.split('data-flag="STATE-WAIVER"', 1)[1].split("</li>", 1)[0]
+    assert "says the city must waive it on request" in said and "too small to change the colour" in said
+    assert [c for c in ("yes", "roof", "porch", "offset", "several", "unclear") if await found(c)] == ["yes", "roof"]
+    await flagged("STATE-WAIVER-UNCLEAR", "STATE_WAIVER_UNCLEAR")
+    assert [c for c in ("yes", "roof", "unclear") if await found(c)] == ["unclear"]
+    assert "1N1E29DD  -05600" in (await client.get("/flats/lots?waiver=nonsense")).text
+
+
 async def test_a_tight_fit_seating_none_exactly_says_the_cars_sit_in_the_margin(
     client: AsyncClient, session: AsyncSession
 ):
