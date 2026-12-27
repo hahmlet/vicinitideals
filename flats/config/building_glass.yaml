@@ -68,8 +68,8 @@ buildings:
 #                 crosses it).
 #   far_end_a     the last home's outside end: one 60x60 and one 36x60 upstairs,
 #                 nothing downstairs (30.4 by glass, 40 by openings).
-#   far_end_ab    the same and two 60x60 downstairs (70.2 and 90). No more fits
-#                 upstairs (Factory, 2026-12-27), so this is the most that end holds.
+#   far_end_ab    the same, and two 60x60 and one 36x60 downstairs (80.7 and 105):
+#                 five windows (Factory, 2026-12-27). No more fits upstairs.
 #                 Both only on a lot with walls on two streets or more, and only
 #                 where nothing else tried works.
 options:
@@ -92,4 +92,4 @@ options:
   far_end_ab:
     either:
       plumbing_end:
-        - {homes: 1, ground: [w60x60, w60x60], upper: [w60x60, w36x60]}
+        - {homes: 1, ground: [w60x60, w60x60, w36x60], upper: [w60x60, w36x60]}

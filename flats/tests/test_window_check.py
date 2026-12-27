@@ -87,7 +87,7 @@ def test_the_building_carries_factorys_figures():
     assert std.has("back", window="glass", door="slab") == pytest.approx(42)  # a back door is no entrance
     assert side.has("stair_end", window="glass", door="slab") == pytest.approx(70.3)
     far = {b: GLASS[b].has("plumbing_end", window="frame", door="slab") for b in (w.STANDARD, w.SIDE_DOOR, *w.FAR_ENDS)}
-    assert far == pytest.approx({w.STANDARD: 0, w.SIDE_DOOR: 0, "far_end_a": 39.3, "far_end_ab": 88.5})  # blank till Steph approves
+    assert far == pytest.approx({w.STANDARD: 0, w.SIDE_DOOR: 0, "far_end_a": 39.3, "far_end_ab": 103.2})  # blank till Steph approves
     more = GLASS["side_door+stair_end_4"]  # one more 36x60: enough up to 3.1 ft of bare foundation at 15 percent
     assert more.has("stair_end", window="glass", door="slab") == pytest.approx(80.8)
     assert (80.8 / 0.15 - more.area["stair_end"]) / more.wide_ft["stair_end"] == pytest.approx(3.1, abs=0.05)
@@ -103,8 +103,8 @@ def test_the_options_stand_together_on_either_building():
     assert len(w.NEEDS) == 18 and "stair_end_4" not in w.NEEDS and "far_end_a+far_end_ab" not in w.NEEDS
     assert glass("front_70") == [281.2, 0, 0]  # 70.3 a home
     assert glass("side_door+front_70") == [270.6, 70.3, 0]  # home 1 has its two already, and no door in front
-    assert glass("front_70+far_end_ab") == [281.2, 0, 70.2]
-    assert glass("side_door+front_70+stair_end_4+far_end_ab") == [270.6, 80.8, 70.2]
+    assert glass("front_70+far_end_ab") == [281.2, 0, 80.7]
+    assert glass("side_door+front_70+stair_end_4+far_end_ab") == [270.6, 80.8, 80.7]
     assert glass("far_end_a") == [243.6, 0, 30.4]
 
 
@@ -143,7 +143,7 @@ def test_the_last_homes_end_is_on_the_right_seen_from_the_street():
     assert a.state == "misses" and a.at.street == ("front", "plumbing_end")
     assert [(m.walls, round(m.short, 1)) for m in a.short] == [(("plumbing_end",), 69.2)]
     assert a.clears[0] == "far_end_ab" and a.by == w.WINDOWS_FAR_END and not a.cleared_by(RULES.approved)
-    assert "Two upstairs and two downstairs windows in the far end wall fix it" in w.said(a)
+    assert "Two upstairs and three downstairs windows in the far end wall fix it" in w.said(a)
     a = _ask(_lot(SOUTH, WEST))
     assert a.at.street == ("front", "stair_end") and a.clears[0] == w.SIDE_DOOR
     assert a.by == w.WINDOWS_SIDE_DOOR and a.cleared_by(RULES.approved)
@@ -194,10 +194,10 @@ def test_a_plan_drawn_with_the_side_door_is_that_building():
 
 
 def test_bare_foundation_is_wall_and_a_foot_of_it_costs_three_and_a_half_square_feet():
-    # Portland: 24.6 ft of end wall, 15 percent of each foot: both floors of windows carry 5.2 ft of it.
+    # Portland: 24.6 ft of end wall, 15 percent of each foot: both floors of windows carry 9.1 ft of it.
     corner = _lot(SOUTH, EAST)
-    assert _ask(corner, _flat(5.1)).clears[0] == "far_end_ab"
-    assert _ask(corner, _flat(5.4)).clears == ()
+    assert _ask(corner, _flat(0.0, plumbing_end=9.0)).clears[0] == "far_end_ab"
+    assert _ask(corner, _flat(9.3)).clears == ()
     assert _ask(corner, _flat(1.3)).short[0].owes == pytest.approx(0.15 * (461.33 + 1.3 * 24.74), abs=0.05)
     # The side entrance carries 3.9 ft; the front 6.2, so an inside lot passes on any floor.
     assert w.SIDE_DOOR in _ask(_lot(SOUTH, WEST), _flat(3.9)).clears
@@ -343,7 +343,7 @@ def test_a_lot_that_needs_more_front_and_far_end_glass_passes_only_with_both():
     assert [m.walls for m in a.short] == [("front",), ("plumbing_end",)]
     assert a.clears[0] == "front_70+far_end_ab" and all({"front_70", "far_end_ab"} <= w.NEEDS[c] for c in a.clears)
     assert a.by == w.WINDOWS_SEVERAL
-    assert "A bigger upstairs front window in each home and two upstairs and two downstairs windows in the far end wall fix it" in w.said(a)
+    assert "A bigger upstairs front window in each home and two upstairs and three downstairs windows in the far end wall fix it" in w.said(a)
     frame = pd.DataFrame([_row(place=CLACK)])
 
     def colour(*more):
@@ -378,10 +378,14 @@ def test_end_windows_come_last_the_fewer_first_and_only_where_two_streets_are_fa
     assert none.clears == () and none.by == w.WINDOWS_SHORT
 
 
-def test_where_the_slab_alone_shows_the_fullest_far_end_falls_short():
-    # Clackamas County, 8 in of slab edge: 71.7 sq ft owed, and the far end holds 70.2 at most.
-    a = _ask(_lot(SOUTH, EAST), _flat(8 / 12), place=CLACK)
-    assert a.clears == () and a.clears_unless_bare[0] == "far_end_ab" and a.short[-1].owes == pytest.approx(71.7, abs=0.05)
+def test_five_far_end_windows_carry_the_slab_edge_and_three_feet_of_foundation():
+    # Clackamas County: 8 in of slab edge owes 71.7 sq ft, 3 ft owes 80.3; five windows hold 80.7 of glass.
+    lot = _lot(SOUTH, EAST)
+    a = _ask(lot, _flat(8 / 12), place=CLACK)
+    assert a.clears[0] == "far_end_ab" and a.by == w.WINDOWS_FAR_END
+    assert "Two upstairs and three downstairs windows in the far end wall fix it" in w.said(a)
+    assert _ask(lot, _flat(0.0, plumbing_end=3.0), place=CLACK).clears[0] == "far_end_ab"
+    assert _ask(lot, _flat(0.0, plumbing_end=3.2), place=CLACK).clears == ()
 
 
 def test_a_wall_near_what_it_owes_on_glass_says_it_rests_on_the_estimate_and_moves_no_colour():
@@ -408,7 +412,7 @@ def test_an_approved_change_is_named_before_a_smaller_one_that_is_not():
     assert _ask(lot, place=WASHCO).clears[0] == "far_end_a"
     rules = dataclasses.replace(RULES, approved=RULES.approved | {"far_end_ab"})
     a = w.check(_row(place=WASHCO), lot, rules, GLASS, _flat())
-    assert a.clears[0] == "far_end_ab" and "Two upstairs and two downstairs windows in the far end wall fix it" in w.said(a)
+    assert a.clears[0] == "far_end_ab" and "Two upstairs and three downstairs windows in the far end wall fix it" in w.said(a)
 
 
 def test_once_approved_more_glass_opens_a_side_door_lot_where_it_stands_and_a_turn_does_not():

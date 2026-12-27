@@ -831,7 +831,7 @@ async def test_a_lot_short_of_window_says_which_wall_and_what_fixes_it_and_is_fo
     await _login(client, session)
     await _seed(session)
     words = ("too little window for the code on the last home's end (right, seen from the front): 0 sq ft of the 74 "
-             "asked, 74 short. Two upstairs and two downstairs windows in the far end wall fix it "
+             "asked, 74 short. Two upstairs and three downstairs windows in the far end wall fix it "
              "(flats/provenance/docs/or/multnomah/portland/33.110/33.110.235.txt#L14)")
     lot = (await session.execute(select(FlatsLot).where(FlatsLot.tlid == "1S2E08BA  -09500"))).scalar_one()
     for r in (await session.execute(select(FlatsLotResult).where(FlatsLotResult.lot_id == lot.id))).scalars():
@@ -842,7 +842,7 @@ async def test_a_lot_short_of_window_says_which_wall_and_what_fixes_it_and_is_fo
     page = (await client.get("/flats/lots/multnomah/1S2E08BA%20%20-09500")).text
     said = page.split('data-flag="WINDOWS-SHORT"', 1)[1].split("</li>", 1)[0]
     assert "Too little window for the code on the last home&#39;s end" in said
-    assert "Two upstairs and two downstairs windows in the far end wall fix it" in said and "too small to change the colour" in said
+    assert "Two upstairs and three downstairs windows in the far end wall fix it" in said and "too small to change the colour" in said
 
     for choice, found in (("short", True), ("far-end", True), ("side-door", False), ("neither", False), ("foundation", False), ("estimate", False)):
         got = (await client.get(f"/flats/lots?windows={choice}")).text
