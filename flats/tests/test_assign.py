@@ -358,6 +358,25 @@ def test_a_green_that_needs_ground_the_county_does_not_record_is_held(world, mon
     assert len(green) and all("RETAIL_LAND" in r for r in green["reasons"]) and set(green["colour"]) == {"yellow"}
 
 
+def test_a_red_on_a_roof_rule_alone_goes_out_red_with_the_state_waiver_flag(world):
+    """FOLLOWUPS 557: read after every step that colours a lot, so the flag never moves
+    one. Under the law the run applied: from the day the state's law ends, no flag."""
+    roof = {"check": "roof_pitch", "observed": 0.0, "threshold": 4.0, "shortfall": 4.0}
+    rows = pd.read_parquet(world["bridge"] / "lots.parquet").astype({"binds": object, "colour": object})
+    ours = rows["TLID"] == MEASURED
+    rows.loc[ours, "colour"], rows.loc[ours, "binds"] = "red", json.dumps([roof])
+    rows.to_parquet(world["bridge"] / "lots.parquet", index=False)
+    meta = assign(world["normalized"], world["bridge"], world["out"])
+    assert meta["assign"]["state_waiver"] == {"lots": {"STATE_WAIVER_ROOF": [MEASURED]}, "by_city": {"or/multnomah/portland": 1}}
+    out = pd.read_parquet(world["out"] / "lots.parquet").query("TLID == @MEASURED")
+    assert set(out["colour"]) == {"red"} and all('"STATE-WAIVER"' in f for f in out["flags"])
+    assert "still RED): STATE_WAIVER_ROOF 1" in (world["out"] / "summary.md").read_text(encoding="utf-8")
+
+    bridge = json.loads((world["bridge"] / "meta.json").read_text(encoding="utf-8"))
+    (world["bridge"] / "meta.json").write_text(json.dumps({**bridge, "law_on": "2032-01-02"}), encoding="utf-8")
+    assert assign(world["normalized"], world["bridge"], world["out"])["assign"]["state_waiver"]["lots"] == {}
+
+
 def test_a_cemetery_is_red_and_graves_on_part_of_a_lot_hold_it(world, tmp_path):
     """FOLLOWUPS 347: read against the lot table on every run, so a GREEN the
     screen gave a graveyard goes out RED, and one with graves on a part of it

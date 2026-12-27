@@ -2185,6 +2185,36 @@ types:
     approved_by: null
     approved_on: null
     raised_from: [WINDOWS_ESTIMATE]
+  STATE-WAIVER:
+    description: "The only thing that makes this lot red is a design rule about the roof's shape, a porch, or a front wall that steps back, and Oregon law (SB 1537, to January 2, 2032) makes the city waive such a rule when a housing project asks. The lot stays red, and asking costs a request (about $3,600 in Portland)"
+    kind: categorical
+    risk: possible
+    severity: 1
+    absorbs: null
+    resolution: document_review
+    scope: per_lot
+    key: [lot]
+    path: "Ask the city for the exception with the permit, once the lot is worth the fee"
+    priority: later
+    status: pending
+    approved_by: null
+    approved_on: null
+    raised_from: [STATE_WAIVER_ROOF, STATE_WAIVER_PORCH, STATE_WAIVER_OFFSET, STATE_WAIVER_SEVERAL]
+  STATE-WAIVER-UNCLEAR:
+    description: "The only thing that makes this lot red is a design rule, and it is not settled whether Oregon's law on design exceptions (SB 1537, to January 2, 2032) makes the city waive this one. The lot stays red"
+    kind: categorical
+    risk: possible
+    severity: 1
+    absorbs: null
+    resolution: document_review
+    scope: per_lot
+    key: [lot]
+    path: "Read whether the law reaches a historic district's design rules"
+    priority: later
+    status: pending
+    approved_by: null
+    approved_on: null
+    raised_from: [STATE_WAIVER_UNCLEAR]
   STREET-CLIMB-STEEP:
     description: "The way in to the plan's parking climbs or falls more than 30 percent and 4 ft or more on the lot itself, on the gentlest drive any plan tried allows: RED (FOLLOWUPS 518; Steph 2026-12-24 'over 30% is red with flag', rulings.yaml 2026-12-24-street-to-parking-climb)"
     kind: categorical

@@ -3220,6 +3220,15 @@ async def test_portland_overlay_reasons_are_said_in_words() -> None:
         assert check in _CHECK_WORDS, check
 
 
+async def test_state_waiver_reasons_are_said_in_words() -> None:
+    """FOLLOWUPS 557: a RED the city must waive on request reads as a sentence."""
+    from app.api.routers.ui_flats import _REASON_WORDS
+    from flats.ingest import state_waiver
+
+    for code in state_waiver.REASONS:
+        assert "makes this lot red" in _REASON_WORDS[code] or "make this lot red" in _REASON_WORDS[code]
+
+
 async def test_historic_list_reasons_are_said_in_words() -> None:
     """FOLLOWUPS 87: a listed landmark outside Portland, and a listing not yet
     settled, read as sentences, never as their codes."""

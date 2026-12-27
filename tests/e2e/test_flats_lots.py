@@ -368,3 +368,22 @@ def test_the_windows_filter_finds_a_lot_that_says_which_wall_and_keeps_the_other
     said = page.locator("[data-flag='WINDOWS-SHORT'], [data-flag='WINDOWS-HELD']").first
     expect(said).to_be_visible()
     expect(said).to_contain_text("window")
+
+
+def test_the_state_waiver_filter_finds_red_lots_that_say_the_city_must_waive_the_rule(
+    logged_in_page: Page, base_url: str
+) -> None:
+    """FOLLOWUPS 557: the filter lists lots that stay red and say what the city must waive."""
+    page = logged_in_page
+    page.goto(f"{base_url}/flats/lots")
+    if page.get_by_text("No completed run has been loaded").count():
+        pytest.skip("no run loaded on this instance")
+    page.locator("#waiver-filter").select_option("yes")
+    page.get_by_role("button", name="Show").click()
+    expect(page.locator("#waiver-filter")).to_have_value("yes")
+    page.locator("a[href*='colour=red']").first.click()
+    expect(page.locator("#waiver-filter")).to_have_value("yes")
+    if page.get_by_text("No lots match.").count():
+        pytest.skip("this run was assigned before the state's waiver was read")
+    page.locator("#lot-table tbody tr td a").first.click()
+    expect(page.locator("[data-flag='STATE-WAIVER']").first).to_contain_text("must waive it on request")

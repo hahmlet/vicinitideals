@@ -1,0 +1,78 @@
+# The roof, porch and wall-offset rules a city must waive when asked (FOLLOWUPS 557).
+#
+# Read by flats/ingest/state_waiver.py at the assign step. It puts a flag on a lot
+# that is RED only on such a rule and never moves a colour: Steph, 2026-12-27, "Red
+# with a flag" (rulings.yaml 2026-12-27-state-waiver-red-with-a-flag).
+#
+# The law: SB 1537, Oregon Laws 2024 chapter 110 section 38, printed after ORS 197A
+# (https://www.oregonlegislature.gov/bills_laws/ors/ors197A.html), amended by Oregon
+# Laws 2025 chapter 38 section 48. "A local government shall grant a request" for the
+# adjustments it lists. Read 2026-12-27; the text is not in the code library.
+#
+# Its cuts to setbacks, lot size, lot width, coverage and open space (section 38(4))
+# are NOT here. The ruling does not reach them, and a lot that misses one gets no flag.
+
+# Repealed on this day (Oregon Laws 2024 chapter 110 section 43): no flag from then on.
+ends: 2032-01-02
+
+# The screen's checks the law waives in full. `kind` picks the words and the filter.
+checks:
+  roof_pitch: {kind: roof, law: "s.38(5)(c), roof forms and materials"}
+  front_porch_gap_ft: {kind: porch, law: "s.38(5)(h)(C), balconies and porches"}
+  front_porch_sqft: {kind: porch, law: "s.38(5)(h)(C), balconies and porches"}
+  front_porch_depth_ft: {kind: porch, law: "s.38(5)(h)(C), balconies and porches"}
+  townhouse_offset: {kind: offset, law: "s.38(5)(h)(D), recesses and offsets"}
+
+# The density the law asks (section 38(2) by section 55(3)(a)(C)), as the most ground
+# four homes may stand on: 43,560 x 4 / homes per net acre. The net acre leaves out
+# streets and protected ground; the lot's whole area is used, which asks more.
+homes_per_net_acre: {metro: 17, outside: 6}  # outside Metro, a city of 2,500 to 29,999
+
+# Cities the law reaches: no exemption, by the state's list (DLCD, "City Application
+# Status", edited 2026-11-17). Unincorporated land is never reached (section 38(2)).
+cities:
+  or/multnomah/portland: metro       # exemption denied 2025-05-30
+  or/multnomah/gresham: metro
+  or/multnomah/fairview: metro
+  or/multnomah/troutdale: metro
+  or/multnomah/wood-village: metro
+  or/multnomah/maywood-park: metro
+  or/washington/beaverton: metro
+  or/washington/cornelius: metro
+  or/washington/durham: metro
+  or/washington/forest-grove: metro
+  or/washington/hillsboro: metro
+  or/washington/king-city: metro
+  or/washington/sherwood: metro      # exemption denied 2026-01-20
+  or/washington/tigard: metro
+  or/clackamas/gladstone: metro
+  or/clackamas/johnson-city: metro
+  or/clackamas/rivergrove: metro
+  or/clackamas/west-linn: metro
+  or/clackamas/wilsonville: metro
+  or/clackamas/canby: outside
+  or/clackamas/estacada: outside
+  or/clackamas/molalla: outside
+
+# Exempt cities, and the day the state granted it (section 39): they decide by their
+# own tests, so nothing is guaranteed and no lot there is flagged.
+exempt:
+  or/clackamas/sandy: 2025-05-22
+  or/clackamas/tualatin: 2025-06-12
+  or/clackamas/lake-oswego: 2025-07-16
+  or/clackamas/milwaukie: 2025-08-07
+  or/clackamas/oregon-city: 2025-10-16
+  or/clackamas/happy-valley: 2026-01-22
+
+# What asking costs, where it was read. Portland: a Type I staff review, and only the
+# applicant may appeal (the city's slides on SB 1537).
+fees:
+  or/multnomah/portland: 3586
+
+# Rules the law may not reach. The flag says it is not settled.
+unclear:
+  - jurisdiction: or/clackamas/west-linn
+    zones: [R-5]
+    checks: [roof_pitch]
+    why: "the roof rule is the historic district's, and the law neither names historic rules nor leaves them out"
+    doc: or/clackamas/west-linn/25/25.070.txt#L94-L95

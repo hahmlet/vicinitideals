@@ -897,6 +897,16 @@ def assign(
             )
         say("windows: NOT CHECKED -- no quadfit lot table to read the street lines from")
 
+    # After everything that can turn a lot RED: a note on a RED, never a colour (FOLLOWUPS 557).
+    from datetime import date
+
+    from flats.ingest import state_waiver
+    from flats.rules.loader import law_on
+
+    law_day = date.fromisoformat(meta["law_on"]) if meta.get("law_on") else law_on()
+    both, waivers = state_waiver.run(both, state_waiver.places_of(lot_rows), state_waiver.load_rules(), law_day)
+    say(f"state waiver: {sum(map(len, waivers['lots'].values())):,} RED lots miss only a design rule the city must waive on request")
+
     church_lots = None
     if church is not None:
         from flats.ingest.church import keys as church_keys
@@ -945,6 +955,7 @@ def assign(
             "hose_unread_lots": len(hose_held),
             "hose_unread_were_green": hose_green,
             "windows": windows,
+            "state_waiver": waivers,
             "church_lots": church_lots,
             "ruled_red_were_scanned": ruled_measured,
             "lot_map_date": lot_map_meta.get("map_date"),
@@ -1005,6 +1016,11 @@ def describe(meta: dict[str, Any]) -> list[str]:
         out.append(f"  - RETAIL_LAND (held YELLOW, on ground the map draws as shops): {len(a['retail_held_lots']):,}")
     if a.get("reader_held_lots"):
         out.append(f"  - READER_HOLD (held YELLOW, a person read the plan): {len(a['reader_held_lots']):,}")
+    if a.get("state_waiver"):
+        out.append(
+            "- RED only on a roof, porch or wall-offset rule the city must waive on request (a note, still RED): "
+            + (", ".join(f"{k} {len(v):,}" for k, v in a["state_waiver"]["lots"].items()) or "none")
+        )
     if a.get("roll_by_tier"):
         out.append(
             "  - COUNTY_ROLL_RED, by tier (red, out of the scan): "
