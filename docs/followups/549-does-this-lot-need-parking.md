@@ -29,3 +29,5 @@ Biggest doubt: evening = midday photo x 1.13. At Gresham 165th's x 1.8 the 37,30
 If Steph says yes: add a no-stall variant with a note, on the side-door screen, and re-screen the parking-only reds with room (a lot-by-lot run; the 3,000 sample is not a list).
 
 **STEPH 2026-12-27 (start-here page):** "I'm not ready to change color due to parking. Our parking availability index is in the weak evidence category for now. I want to get parking studies out." So no colour from the count; published studies being gathered (../vicinitideals-worktrees/parking-studies-1227/). Building: report only.
+
+**Studies gathered 12-27** (../vicinitideals-worktrees/parking-studies-1227/report.md): evening over midday in inner Portland 0.88 to 1.34 by area (2012, 2015, 2022, 2025 studies), so our 1.13 is inside what was counted; outside Portland 1.14 to 1.76 from three places (Milwaukie, Tualatin, Gresham), so 1.8 is at the cautious end. No same-street midday and overnight count on house streets found for Hillsboro, Beaverton, Tigard, West Linn, Happy Valley, Lake Oswego or county land. Permit portals not searched case by case; click steps for Steph in the report.
