@@ -20,7 +20,7 @@ from typing import Any
 from sqlalchemy import Numeric, and_, case, cast, func, literal, or_
 from sqlalchemy.sql.elements import ColumnElement
 
-from app.models.flats import FlatsLotPrice
+from app.models.flats import FlatsLotPrice, FlatsLotVacant
 from flats.rules.fields import SQFT_PER_ACRE
 from flats.score.price import PriceSettings
 
@@ -60,12 +60,31 @@ def pods_column(cfg: PriceSettings, colour_rank: ColumnElement[Any]) -> ColumnEl
     )
 
 
-def per_home_column(cfg: PriceSettings, pods: ColumnElement[Any]) -> ColumnElement[Any]:
+def amount_column() -> ColumnElement[Any]:
+    """The price the page uses: the county's, except on a vacant parking lot
+    with a nearby-sales figure (:data:`flats.score.price.NEARBY_LAND_SALES`).
+    The caller outer-joins ``flats.lot_vacant``."""
+    return case(
+        (and_(FlatsLotVacant.parking.is_(True), FlatsLotVacant.near_amount > 0), FlatsLotVacant.near_amount),
+        else_=FlatsLotPrice.amount,
+    )
+
+
+def per_home_column(
+    cfg: PriceSettings, pods: ColumnElement[Any], amount: ColumnElement[Any] | None = None
+) -> ColumnElement[Any]:
     """Price per home; NULL when there is no price or no pod fits."""
-    return case((pods > 0, FlatsLotPrice.amount / (pods * cfg.homes_per_pod)), else_=None)
+    price = FlatsLotPrice.amount if amount is None else amount
+    return case((pods > 0, price / (pods * cfg.homes_per_pod)), else_=None)
 
 
-def within(per_home: ColumnElement[Any], pods: ColumnElement[Any], ceiling: Decimal) -> ColumnElement[Any]:
+def within(
+    per_home: ColumnElement[Any],
+    pods: ColumnElement[Any],
+    ceiling: Decimal,
+    amount: ColumnElement[Any] | None = None,
+) -> ColumnElement[Any]:
     """The filter: at or under ``ceiling`` per home. A lot with no price is
     kept (never hidden by the default); a lot no pod fits on is not."""
-    return or_(per_home <= ceiling, and_(FlatsLotPrice.amount.is_(None), pods > 0))
+    price = FlatsLotPrice.amount if amount is None else amount
+    return or_(per_home <= ceiling, and_(price.is_(None), pods > 0))

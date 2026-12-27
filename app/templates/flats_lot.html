@@ -77,6 +77,17 @@
         {% elif pr.homes %}No county value on file for this lot.{% endif %}
         Never changes the colour.
       </span>
+      {% if pr.nearby %}
+      <div id="lot-nearby" data-agrees="{{ pr.nearby.agrees|string|lower }}" style="font-size:12px;margin-top:2px">
+        <span class="muted">Nearby land sales say</span> ${{ "{:,.0f}".format(pr.nearby.amount) }}{% if pr.nearby_per_home %} (${{ "{:,.0f}".format(pr.nearby_per_home) }} a home){% endif %}<span class="muted">, likely between ${{ "{:,.0f}".format(pr.nearby.low) }} and ${{ "{:,.0f}".format(pr.nearby.high) }}: {{ pr.nearby.count }} lots sold about {{ "%.1f"|format(pr.nearby.miles) }} miles away, the newest in {{ pr.nearby.as_of }}.</span>
+        {% if pr.nearby.agrees %}<span class="badge badge-gray">agrees with the county's value</span>
+        {% elif pr.check_asking %}{% if pr.doubtful %}<span class="badge badge-orange">price doubtful</span> {% endif %}Disagrees with the county's ${{ "{:,.0f}".format(pr.county_amount or 0) }}: check the asking price.{% endif %}
+      </div>
+      {% elif pr.doubtful %}
+      <div id="lot-nearby" style="font-size:12px;margin-top:2px"><span class="badge badge-orange">price doubtful</span> The county values parking lots far too low, and too few lots sold nearby to check: check the asking price.</div>
+      {% endif %}
+      {# A live listing's asking price shows here once something fills it (FOLLOWUPS 556). #}
+      {% if pr.asking %}<div id="lot-asking" style="font-size:12px;margin-top:2px"><span class="muted">Asking price</span> ${{ "{:,.0f}".format(pr.asking.amount) }}</div>{% endif %}
     </div>
     {% if quadfit.triage %}
     <div>
@@ -304,8 +315,9 @@
       <div id="lot-occupancy" style="margin-top:12px;font-size:12px">
         <strong>What stands there</strong>
         {% if occupancy %}
-          <span class="badge badge-gray" data-occupancy="{{ occupancy.label }}">{{ occupancy.short }}</span>
-          <div style="margin-top:4px">{{ occupancy.words }}.</div>
+          <span class="badge badge-gray" data-occupancy="{{ occupancy.label }}"{% if occupancy.vacancy %} data-vacancy="{{ occupancy.vacancy.status }}"{% endif %}>{{ occupancy.vacancy.short if occupancy.vacancy else occupancy.short }}</span>
+          <div style="margin-top:4px">{{ occupancy.vacancy.words if occupancy.vacancy else occupancy.words }}.</div>
+          {% if occupancy.vacancy %}<div class="muted" style="margin-top:2px">Why: {{ occupancy.vacancy.reason_words }}.{% if occupancy.vacancy.parking %} A parking lot or yard{% if occupancy.vacancy.next_door %}, used by the building next door{% endif %}.{% endif %}</div>{% endif %}
           {% if occupancy.disagreement %}<div class="muted" style="margin-top:2px">Why unclear: {{ occupancy.disagreement_words }}.</div>{% endif %}
           <table class="data-table" style="font-size:12px;margin-top:4px">
             <tbody>

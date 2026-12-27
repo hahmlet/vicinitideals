@@ -29,7 +29,7 @@ def test_the_filter_is_offered_with_every_label(logged_in_page: Page, base_url: 
     picker = page.locator("#occupancy-filter")
     expect(picker).to_be_visible()
     values = picker.locator("option").evaluate_all("els => els.map(e => e.value)")
-    assert values == ["", "vacant", "teardown", "house", "larger", "unclear"]
+    assert values == ["", "vacant", "vacant_unconfirmed", "not_vacant", "teardown", "house", "larger", "unclear"]
 
 
 def test_a_filtered_lot_opens_to_the_same_label_and_its_colour_is_untouched(
@@ -55,6 +55,7 @@ def test_a_filtered_lot_opens_to_the_same_label_and_its_colour_is_untouched(
     block = page.locator("#lot-occupancy")
     expect(block).to_be_visible()
     expect(block.locator("[data-occupancy]")).to_have_attribute("data-occupancy", "vacant")
+    expect(block.locator("[data-occupancy]")).to_have_attribute("data-vacancy", "vacant")
     expect(block).to_contain_text("never changes the lot")
     # The colour block is still there and says what it said without the label.
     expect(page.locator("#lot-verdict")).to_be_visible()
@@ -64,3 +65,20 @@ def test_a_filtered_lot_opens_to_the_same_label_and_its_colour_is_untouched(
     report = page.request.get(f"{base_url}/api/flats/lot/{county_tlid}").json()
     assert report["occupancy"]["label"] == "vacant"
     assert report["occupancy"]["never_a_colour"] is True
+
+
+def test_the_nearby_sales_filter_keeps_lots_whose_price_is_backed(logged_in_page: Page, base_url: str) -> None:
+    page = logged_in_page
+    page.goto(f"{base_url}/flats/lots")
+    if page.get_by_text("No completed run has been loaded").count():
+        pytest.skip("no run loaded on this instance")
+
+    page.locator("#nearby-filter").check()
+    page.get_by_role("button", name="Show").click()
+    page.wait_for_url(re.compile(r"nearby=1"))
+    expect(page.locator("#nearby-filter")).to_be_checked()
+    if page.get_by_text("No lots match.").count():
+        pytest.skip("no vacant-lot check loaded on the copy in use")
+    page.locator("#lot-table tbody tr").first.locator("td a").first.click()
+    expect(page.locator("#lot-nearby")).to_have_attribute("data-agrees", "true")
+    expect(page.locator("#lot-nearby")).to_contain_text("lots sold")

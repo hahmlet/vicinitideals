@@ -13324,3 +13324,31 @@
     - flats/geom/drive_ground.py
     - flats/ingest/others_ground.py
     - flats/ingest/quadfit.py
+- id: 2026-12-27-vacant-means-no-economic-value
+  kind: ruling
+  date: 2026-12-27
+  scope: {}
+  question: >-
+    What does "vacant" mean on the Lots page? The building map calls a lot vacant
+    where it draws no building, and that takes in parking lots, yards and grounds
+    in use as well as bare ground.
+  ruling: >-
+    Steph: "'Vacant' basically means 'no economic value'; an empty parking lot still
+    meets that. A parking lot where they would sell it for downtown skyrise prices
+    doesn't."
+    Read as: vacant means nothing on the lot is worth paying for. Bare ground, a
+    parking lot, a storage yard and a derelict shed are vacant. A standing useful
+    building, homes built or being built, and a playground or park in use are not. A
+    parking lot counts only while its price holds, and that price is the nearby land
+    sales figure, not the county's; where the two disagree the page says "price
+    doubtful". A car park serving the building beside it is still vacant and says
+    "used by the building next door".
+  effect: >-
+    A label and a filter, never a colour. A lot the records cannot settle says
+    "vacant, not confirmed", never vacant. On any other vacant lot the county's value
+    stays the figure and the nearby sales stand beside it. FOLLOWUPS 550.
+  source: Steph 2026-12-27 (FOLLOWUPS 550)
+  encoded_in:
+    - flats/ingest/vacant.py
+    - scripts/flats_vacant_lots.py
+    - app/services/flats_price.py

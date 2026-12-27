@@ -115,6 +115,17 @@ PRICE_SOURCES: tuple[PriceSource, ...] = (
 )
 
 
+#: Vacant parking lots only (FOLLOWUPS 550): the county values a parking lot far
+#: under what it would sell for, so land sales near it stand in. The caller puts
+#: the figure under ``nearby_sales`` and passes this ahead of the county roll.
+NEARBY_LAND_SALES = PriceSource(
+    name="Nearby land sales",
+    amount_path=("nearby_sales", "amount"),
+    as_of_path=("nearby_sales", "as_of"),
+    basis="empty lots and teardowns sold near this parking lot",
+)
+
+
 @dataclass(frozen=True)
 class PriceQuote:
     amount: Decimal
