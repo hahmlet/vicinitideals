@@ -1,6 +1,6 @@
 # Steph: start here
 
-Kept short by the agent. Last updated 2026-12-27, 1:30 PM PT. Phone copy (update it with this file): https://claude.ai/artifact/Ftvnnaq1vdX7fGVAXJySeq. Older items: [HUMAN_TODO.md](HUMAN_TODO.md).
+Kept short by the agent. Last updated 2026-12-27, 3 PM PT. Phone copy (update it with this file): https://claude.ai/artifact/Ftvnnaq1vdX7fGVAXJySeq. Older items: [HUMAN_TODO.md](HUMAN_TODO.md).
 
 ## Where things stand
 
@@ -11,7 +11,7 @@ Kept short by the agent. Last updated 2026-12-27, 1:30 PM PT. Phone copy (update
 
 ## Waiting on your answer
 
-1. **Should every building's back wall have enough windows to face a street?** It would mean about three large windows a home in back instead of one small one. Only 36 of 5,956 green lots checked need it. Pick: no; leave the back as it is and let those lots turn yellow.
+Nothing right now.
 
 ## For you to do, when you like
 
@@ -26,6 +26,7 @@ Kept short by the agent. Last updated 2026-12-27, 1:30 PM PT. Phone copy (update
 - One more upstairs window in the side-door wall, and five windows in the far end wall (corner lots only, only where nothing else works): yes.
 - Where a place doesn't say how to count windows (Washington County, Clackamas County, Beaverton): use the State rule, glass only.
 - A lot that misses on windows turns yellow.
+- The back wall stays as it is. A lot where the back faces a street and misses on windows turns yellow (about 35 lots).
 - Street parking: no colour changes. The evidence is too weak until real parking studies back it up.
 - Car businesses: not green, because of possible ground contamination. Held yellow.
 - Small shops: green only where the value is in the land, not the business. My test: the county values the land at least as much as the building.
