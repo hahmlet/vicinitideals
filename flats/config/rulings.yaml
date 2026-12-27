@@ -13465,9 +13465,9 @@
   effect: >-
     Every home, in the standard building and in the side-door building, gets one 60x60
     upstairs front window (option front_70: about 70.3 sq ft of glass a home on the front,
-    against 60.9 as drawn). Home 1 of the side-door building already has two. No lot moves yet: the
-    option joins `approved` in window_rules.yaml only once the factory says the window is
-    in the design. NOT agreed: the extra window in the side-door wall (stair_end_4) and
+    against 60.9 as drawn). Home 1 of the side-door building already has two. In the design since
+    Factory-Sim main 02f7d5ba (2026-12-27), so the option is under `approved` in
+    window_rules.yaml. NOT agreed: the extra window in the side-door wall (stair_end_4) and
     any window in the far end wall (far_end_a, far_end_ab). FOLLOWUPS 187.
   source: Steph 2026-12-27, to the coordinator, who passed it on (FOLLOWUPS 187)
   encoded_in:

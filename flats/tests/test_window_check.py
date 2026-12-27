@@ -108,8 +108,9 @@ def test_the_options_stand_together_on_either_building():
     assert glass("far_end_a") == [243.6, 0, 30.4]
 
 
-def test_only_the_side_door_building_is_approved():
-    assert w.load_rules().approved == {w.SIDE_DOOR}
+def test_only_what_steph_agreed_and_the_design_holds_is_approved():
+    # The extra side-door window and the far end wall's windows are not agreed.
+    assert w.load_rules().approved == {w.SIDE_DOOR, w.FRONT}
 
 
 @pytest.mark.parametrize(

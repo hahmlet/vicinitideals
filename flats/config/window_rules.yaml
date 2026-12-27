@@ -19,10 +19,10 @@ side_door_only: hold
 # The building options Steph has approved and the design holds (building_glass.yaml):
 # under `hold`, a miss one of them clears keeps its colour. The side-door building:
 # 2026-12-27 (rulings.yaml 2026-12-27-street-end-front-door). Steph agreed to front_70
-# (rulings.yaml 2026-12-27-larger-upstairs-front-window); it waits for the factory to say
-# it is in the design. stair_end_4, far_end_a and far_end_ab are not agreed. Adding one here is
+# (rulings.yaml 2026-12-27-larger-upstairs-front-window) and the factory has it in the
+# design (Factory-Sim main 02f7d5ba, 2026-12-27). stair_end_4, far_end_a and far_end_ab are not agreed. Adding one here is
 # the whole change: a lot it clears, alone or with the others listed, is then never held.
-approved: [side_door]
+approved: [side_door, front_70]
 
 # A wall faces a street where the way it looks out is within this many degrees of
 # the way a street lot line of the lot looks out. Portland prints 45 (33.910
