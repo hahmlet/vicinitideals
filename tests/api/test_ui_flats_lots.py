@@ -831,7 +831,7 @@ async def test_a_lot_short_of_window_says_which_wall_and_what_fixes_it_and_is_fo
     await _login(client, session)
     await _seed(session)
     words = ("too little window for the code on the last home's end (right, seen from the front): 0 sq ft of the 74 "
-             "asked, 74 short. Three windows in the far end wall fix it "
+             "asked, 74 short. Two upstairs and two downstairs windows in the far end wall fix it "
              "(flats/provenance/docs/or/multnomah/portland/33.110/33.110.235.txt#L14)")
     lot = (await session.execute(select(FlatsLot).where(FlatsLot.tlid == "1S2E08BA  -09500"))).scalar_one()
     for r in (await session.execute(select(FlatsLotResult).where(FlatsLotResult.lot_id == lot.id))).scalars():
@@ -842,24 +842,38 @@ async def test_a_lot_short_of_window_says_which_wall_and_what_fixes_it_and_is_fo
     page = (await client.get("/flats/lots/multnomah/1S2E08BA%20%20-09500")).text
     said = page.split('data-flag="WINDOWS-SHORT"', 1)[1].split("</li>", 1)[0]
     assert "Too little window for the code on the last home&#39;s end" in said
-    assert "Three windows in the far end wall fix it" in said and "too small to change the colour" in said
+    assert "Two upstairs and two downstairs windows in the far end wall fix it" in said and "too small to change the colour" in said
 
-    for choice, found in (("short", True), ("far-end", True), ("side-door", False), ("neither", False), ("foundation", False)):
+    for choice, found in (("short", True), ("far-end", True), ("side-door", False), ("neither", False), ("foundation", False), ("estimate", False)):
         got = (await client.get(f"/flats/lots?windows={choice}")).text
         assert ("1S2E08BA  -09500" in got.split('id="lot-table"', 1)[-1]) is found, choice
         assert "1N1E29DD  -05600" not in got.split('id="lot-table"', 1)[-1]
         assert re.search(rf"windows={choice}(&amp;|&)colour=green", got)
 
+    # Enough or not, within the glass estimate: its own filter, and not counted as short.
+    held = {"code": "WINDOWS-NEAR", "key": lot.tlid, "by": "WINDOWS_ESTIMATE", "severity": 1,
+            "source": "enough window by a small margin. This rests on the factory's glass estimate: the front, 243.6 sq ft "
+                      "of the 239.9 asked (flats/provenance/docs/or/multnomah/portland/33.110/33.110.235.txt#L14)"}
+    rows = (await session.execute(select(FlatsLotResult).where(FlatsLotResult.lot_id == lot.id))).scalars().all()
+    for r in rows:
+        r.checks = {**r.checks, "flags": [held]}
+    await session.commit()
+    page = (await client.get("/flats/lots/multnomah/1S2E08BA%20%20-09500")).text
+    assert "rests on the factory&#39;s glass estimate: the front, 243.6 sq ft" in page
+    for choice, found in (("estimate", True), ("short", False)):
+        got = (await client.get(f"/flats/lots?windows={choice}")).text
+        assert ("1S2E08BA  -09500" in got.split('id="lot-table"', 1)[-1]) is found, choice
+
     # Held for it (a lot that works through the side-door building alone): the page says
     # so, and the same filter finds it.
     for r in (await session.execute(select(FlatsLotResult).where(FlatsLotResult.lot_id == lot.id))).scalars():
-        flag = {**r.checks["flags"][0], "code": "WINDOWS-HELD", "by": "WINDOWS_HOME1_END", "severity": 4}
+        flag = {**r.checks["flags"][0], "code": "WINDOWS-HELD", "by": "WINDOWS_HOME1_END", "source": words, "severity": 4}
         r.checks = {**r.checks, "flags": [flag], "colour": "yellow"}
     await session.commit()
     page = (await client.get("/flats/lots/multnomah/1S2E08BA%20%20-09500")).text
     said = page.split('data-flag="WINDOWS-HELD"', 1)[1].split("</li>", 1)[0]
     assert "Too little window for the code on" in said and "holds it at yellow" in said
-    for choice, found in (("short", True), ("home-1-end", True), ("far-end", False)):
+    for choice, found in (("short", True), ("home-1-end", True), ("far-end", False), ("front", False), ("several", False)):
         got = (await client.get(f"/flats/lots?windows={choice}")).text
         assert ("1S2E08BA  -09500" in got.split('id="lot-table"', 1)[-1]) is found, choice
     assert "1N1E29DD  -05600" in (await client.get("/flats/lots?windows=nonsense")).text

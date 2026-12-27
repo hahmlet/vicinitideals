@@ -2952,11 +2952,14 @@ _VERDICT_WORDS = {
 
 #: Reason codes, said to somebody who will not open ``flats/score/screen.py``.
 _REASON_WORDS = {
-    "WINDOWS_SHORT": "a wall facing a street has less window than the code asks for, and nothing tried fixes it: not the side-door building, one more window in home 1's end, or windows in the far end wall",
+    "WINDOWS_SHORT": "a wall facing a street has less window than the code asks for, and nothing tried fixes it: not the side-door building, and not more glass in the front, home 1's end or the far end wall",
+    "WINDOWS_FRONT": "a wall facing a street has less window than the code asks for: each home needs a bigger upstairs front window",
     "WINDOWS_HOME1_END": "a wall facing a street has less window than the code asks for: it needs one more window in home 1's end wall",
     "WINDOWS_SIDE_DOOR": "a wall facing a street has less window than the code asks for: the side-door building, or the plan turned end for end, fixes it",
     "WINDOWS_FAR_END": "a wall facing a street has less window than the code asks for: it needs windows in the far end wall",
+    "WINDOWS_SEVERAL": "a wall facing a street has less window than the code asks for: it needs more glass in two walls or more at once, and the lot's flag says which",
     "WINDOWS_BARE_BASE": "every wall facing a street has enough window unless bare foundation counts as wall, which the code's words do not say",
+    "WINDOWS_ESTIMATE": "a wall facing a street has within 5 percent of the window the code asks for, so the answer rests on the factory's estimate of the glass",
     "WINDOWS_UNCHECKED": "the building's windows could not be checked against the place's rule",
     "RULE_UNVERIFIED": "a rule this rests on has not been signed",
     "RELIEF_UNCONFIRMED": "the exception it would ask for has not been read",
@@ -3714,7 +3717,7 @@ def _flag_rows(checks: Mapping[str, Any], cite_of: CiteOf | None = None) -> list
         what = kind.description if kind is not None else code.replace("-", " ").lower()
         if code == "RESOURCE-PERMIT":
             what = _resource_words(what, str(f.get("key") or ""))
-        if code in _WINDOWS_FLAGS and f.get("source"):
+        if code in (*_WINDOWS_FLAGS, _WINDOWS_NEAR) and f.get("source"):
             # Which wall, how far short and what fixes it (FOLLOWUPS 187). The
             # rule's own passage, in brackets at the end, is shown below them.
             said = str(f["source"]).rpartition(" (flats/")[0] or str(f["source"])
@@ -4425,13 +4428,17 @@ def _run_card(run: FlatsRun) -> dict[str, Any]:
 #: The windows flag, and the lots page's choices by what would fix it
 #: (:mod:`flats.ingest.window_check`, FOLLOWUPS 187): a filter, never a colour.
 _WINDOWS_FLAGS = ("WINDOWS-SHORT", "WINDOWS-HELD")  # a note on the lot, and a hold
+_WINDOWS_NEAR = "WINDOWS-NEAR"  # enough or not, by a margin inside the glass estimate
 _WINDOWS_CHOICES = {
     "short": ("Any wall short of window", None),
     "side-door": ("The side-door building fixes it", "WINDOWS_SIDE_DOOR"),
     "far-end": ("Needs windows in the far end wall", "WINDOWS_FAR_END"),
+    "front": ("Needs a bigger front window in each home", "WINDOWS_FRONT"),
     "home-1-end": ("Needs one more window in home 1's end wall", "WINDOWS_HOME1_END"),
+    "several": ("Needs more glass in two walls or more", "WINDOWS_SEVERAL"),
     "neither": ("None of these fixes it", "WINDOWS_SHORT"),
     "foundation": ("Short only if bare foundation counts", "WINDOWS_BARE_BASE"),
+    "estimate": ("Enough or not, within 5% on the glass estimate", "WINDOWS_ESTIMATE"),
 }
 
 
@@ -4791,7 +4798,9 @@ async def flats_lots(
         conditions.append(lot_id_col.in_(flagged))
     if windows in _WINDOWS_CHOICES:
         by = _WINDOWS_CHOICES[windows][1]
-        flagged_by = [{"code": code, **({"by": by} if by else {})} for code in _WINDOWS_FLAGS]
+        flagged_by = [{"code": code, **({"by": by} if by else {})} for code in (*_WINDOWS_FLAGS, _WINDOWS_NEAR)]
+        if by is None:
+            flagged_by = flagged_by[: len(_WINDOWS_FLAGS)]
         short = select(FlatsLotResult.lot_id).where(
             FlatsLotResult.run_id == chosen.id,
             or_(*(FlatsLotResult.checks["flags"].contains([flag]) for flag in flagged_by)),

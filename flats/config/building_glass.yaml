@@ -55,20 +55,41 @@ buildings:
       - {homes: 1, ground: [w36x60, front], upper: [w60x60, w60x60]}
     plumbing_end: []
 
-# Changes to either building nobody has decided on, tried on a lot that misses, the
-# least change first. Which of them count is window_rules.yaml `approved`.
-#   far_end_3, far_end_4   three, or four, windows in the last home's outside end.
-#             Factory, 2026-12-27: they fit. Not an option until Steph says so.
+# Changes to a building, tried on a lot that misses, alone and together, windows
+# in the far end wall last. Which of them count is window_rules.yaml `approved`: one not listed
+# there is an idea, not a building we have. Each names the building it is drawn on
+# (`either`: the same on both) and the walls it redraws.
+#   front_70      every home: one of the two upstairs front windows 36x60 becomes
+#                 60x60 (70.3 sq ft a home by glass, 60.9 as drawn). Home 1 of the
+#                 side-door building has two already.
 #   stair_end_4   one more 36x60 upstairs in home 1's outside end, on the side-door
-#             building only. Factory, 2026-12-27: it fits (a 60x60 in place of the
-#             ground-floor window does not, the stair crosses it).
+#                 building only (80.8 by glass). Factory, 2026-12-27: it fits (a
+#                 60x60 in place of the ground-floor window does not, the stair
+#                 crosses it).
+#   far_end_a     the last home's outside end: one 60x60 and one 36x60 upstairs,
+#                 nothing downstairs (30.4 by glass, 40 by openings).
+#   far_end_ab    the same and two 60x60 downstairs (70.2 and 90). No more fits
+#                 upstairs (Factory, 2026-12-27), so this is the most that end holds.
+#                 Both only on a lot with walls on two streets or more, and only
+#                 where nothing else tried works.
 options:
+  front_70:
+    standard:
+      front:
+        - {homes: 4, ground: [w60x60, front], upper: [w60x60, w36x60]}
+    side_door:
+      front:
+        - {homes: 1, ground: [w60x60], upper: [w60x60, w60x60]}
+        - {homes: 3, ground: [w60x60, front], upper: [w60x60, w36x60]}
   stair_end_4:
-    stair_end:
-      - {homes: 1, ground: [w36x60, front], upper: [w60x60, w60x60, w36x60]}
-  far_end_3:
-    plumbing_end:
-      - {homes: 1, ground: [w60x60], upper: [w60x60, w60x60]}
-  far_end_4:
-    plumbing_end:
-      - {homes: 1, ground: [w36x60], upper: [w60x60, w60x60, w60x60]}
+    side_door:
+      stair_end:
+        - {homes: 1, ground: [w36x60, front], upper: [w60x60, w60x60, w36x60]}
+  far_end_a:
+    either:
+      plumbing_end:
+        - {homes: 1, ground: [], upper: [w60x60, w36x60]}
+  far_end_ab:
+    either:
+      plumbing_end:
+        - {homes: 1, ground: [w60x60, w60x60], upper: [w60x60, w36x60]}

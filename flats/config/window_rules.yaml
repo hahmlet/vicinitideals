@@ -9,16 +9,18 @@
 colour: note
 # THE SIDE-DOOR SWITCH, on its own. A lot is GREEN only through the side-door
 # building (home 1's front door on the street end, FOLLOWUPS 179) where its plan is
-# drawn with that door. `hold`: such a lot that misses a share as drawn, or cannot
-# be judged, is YELLOW, whatever else would clear it; a miss that rests only on bare
+# drawn with that door. `hold`: such a lot that misses a share as it stands, or
+# cannot be judged, is YELLOW unless more glass listed under `approved` clears it
+# where it stands (turning the plan does not count); a miss that rests only on bare
 # foundation the code does not mention holds too, and says so. `note`: the flag
 # alone. Every other GREEN follows `colour`. The coordinator's call of 2026-12-27,
 # until Steph decides.
 side_door_only: hold
 # The building options Steph has approved (building_glass.yaml): under `hold`, a miss
 # one of them clears keeps its colour. The side-door building: 2026-12-27
-# (rulings.yaml 2026-12-27-street-end-front-door). Windows in the far end wall
-# (far_end_3, far_end_4) and one more in home 1's end (stair_end_4) are not approved.
+# (rulings.yaml 2026-12-27-street-end-front-door). More glass
+# (front_70, stair_end_4, far_end_a, far_end_ab) is not approved. Adding one here is
+# the whole change: a lot it clears, alone or with the others listed, is then never held.
 approved: [side_door]
 
 # A wall faces a street where the way it looks out is within this many degrees of
@@ -29,6 +31,10 @@ facing_deg: 45
 # Street line that must face the wall, in all (ft): a shorter piece is a corner
 # cut or a survey jog, not a street the wall faces. Ours, no code prints it.
 facing_min_ft: 5
+# A wall whose rule counts GLASS and that has within this share of what it owes, over
+# or under, rests on the factory's estimate of the glass: the lot says so and can be
+# found by it (WINDOWS-NEAR). No colour comes from it.
+glass_estimate_within: 0.05
 # Lines in a street's bearing that no wall is measured to (the street_kind of the
 # lot table). A private drive, and a drive nobody has settled, count as a street:
 # the cautious answer.

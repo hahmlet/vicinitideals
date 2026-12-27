@@ -17,7 +17,7 @@ that misses carries a flag and keeps its colour. Whether a miss holds a lot
 YELLOW is Steph's decision: the word ``hold`` does it, and then for the misses no
 ``approved`` building option clears. A lot GREEN only through the side-door
 building has a switch of its own, ``side_door_only``: on ``hold``, one that misses
-as drawn is YELLOW.
+where it stands is YELLOW.
 
 **The bare foundation** (:func:`bare_ground`). A wall's area runs down to the
 ground where the place says so (``base``), so each GREEN's ground is read again,
@@ -25,11 +25,15 @@ at the plan's own floor. Where the code does not say, it is counted, and a plan
 that misses for nothing else says so.
 
 **What is tried for a lot that misses** (:func:`tries`): the plan turned end for
-end, the side-door building (home 1's front door on its outside end), that building with one more
-window in that end, windows in the last home's outside end (three, then four),
-and the side-door building with those, each either way round. They need no new
-search: the building covers the same ground. The building facing the lot's other
-street does need one and is not tried.
+end, the side-door building (home 1's front door on its outside end), and either with more glass --
+a bigger window in each home's front, one more in home 1's end, and, only where
+nothing else tried works on a lot with walls on two streets or more, windows in the
+last home's outside end -- alone and together, each either way round. They need no
+new search: the building covers the same ground. The building facing the lot's other
+street does need one and is not tried; the flag says so.
+
+**The glass is an estimate.** A wall counted by its glass that has nearly what it
+owes, over or under (``glass_estimate_within``), carries a second flag and no colour.
 """
 
 from __future__ import annotations
@@ -38,6 +42,7 @@ import json
 import math
 from collections.abc import Callable, Iterable, Mapping, Sequence
 from dataclasses import dataclass, field, replace
+from itertools import combinations
 from pathlib import Path
 from typing import Any
 
@@ -52,14 +57,18 @@ GLASS = ROOT / "flats" / "config" / "building_glass.yaml"
 #: Quadfit's lot table, where the street lines are.
 LOTS = "s4_lots.parquet"
 #: The flag's reasons, by what would fix it: nothing tried, the side-door
-#: building (or only turning the plan), one more window in home 1's end, windows in
-#: the far end wall; or it has enough unless the bare foundation counts; or not judged.
+#: building (or only turning the plan), more glass in the front, home 1's end or the
+#: far end wall, or in several of them at once; or it has enough unless the bare foundation counts; or not judged.
 WINDOWS_SHORT, WINDOWS_SIDE_DOOR = "WINDOWS_SHORT", "WINDOWS_SIDE_DOOR"
 WINDOWS_HOME1_END, WINDOWS_FAR_END = "WINDOWS_HOME1_END", "WINDOWS_FAR_END"
+WINDOWS_FRONT, WINDOWS_SEVERAL = "WINDOWS_FRONT", "WINDOWS_SEVERAL"
 WINDOWS_BARE_BASE = "WINDOWS_BARE_BASE"
+#: A wall within ``glass_estimate_within`` of what it owes, pass or miss.
+WINDOWS_ESTIMATE = "WINDOWS_ESTIMATE"
 WINDOWS_UNCHECKED = "WINDOWS_UNCHECKED"
-#: The flag of a miss that is a note, and of one that holds the lot.
-FLAG, HELD_FLAG = "WINDOWS-SHORT", "WINDOWS-HELD"
+#: The flag of a miss that is a note, of one that holds the lot, and of a wall
+#: whose answer rests on the glass estimate.
+FLAG, HELD_FLAG, NEAR_FLAG = "WINDOWS-SHORT", "WINDOWS-HELD", "WINDOWS-NEAR"
 NOTE, HOLD = "note", "hold"
 
 WALLS = ("front", "back", "stair_end", "plumbing_end")
@@ -73,16 +82,34 @@ GROUPS = ("street", "front_street", "side_street", "door_street", "other_street"
 WINDOW = ("frame", "glass", "unsaid")
 DOOR = ("slab", "slab_if_glazed", "glass")
 STANDARD, SIDE_DOOR = "standard", "side_door"
-#: Windows in the last home's outside end, the fewer first.
-FAR_ENDS = ("far_end_3", "far_end_4")
+#: Windows in the last home's outside end, the fewer first: upstairs only, then both floors.
+FAR_ENDS = ("far_end_a", "far_end_ab")
 #: One more window in home 1's outside end: the side-door building alone has any there.
 HOME1_END = "stair_end_4"
-OPTIONS = (HOME1_END, *FAR_ENDS)
+#: One upstairs window in each home's front made 60x60.
+FRONT = "front_70"
+OPTIONS = (FRONT, HOME1_END, *FAR_ENDS)
+
+
+def _every() -> dict[str, frozenset[str]]:
+    """Either building with every set of options that can stand on it together: one
+    window more in home 1's end is the side-door building's, and the far end has
+    upstairs windows only or both floors'."""
+    got: dict[str, frozenset[str]] = {}
+    for n in range(len(OPTIONS) + 1):
+        for more in combinations(OPTIONS, n):
+            if set(FAR_ENDS) <= set(more):
+                continue
+            for base in (STANDARD, SIDE_DOOR):
+                if HOME1_END in more and base == STANDARD:
+                    continue
+                asks = (SIDE_DOOR, *more) if base == SIDE_DOOR else more
+                got["+".join(asks) or STANDARD] = frozenset(asks)
+    return got
+
+
 #: What each building asks of Steph beyond the standard one, the least change first.
-NEEDS: dict[str, frozenset[str]] = {
-    STANDARD: frozenset(), SIDE_DOOR: frozenset({SIDE_DOOR}), **{f: frozenset({f}) for f in FAR_ENDS},
-    **{f"{SIDE_DOOR}+{f}": frozenset({SIDE_DOOR, f}) for f in OPTIONS},
-}
+NEEDS = _every()
 COUNTED, UNSAID, DRAWN = "counted", "unsaid", "drawn"
 SQIN = 144.0
 #: A wall is short only past this many sq ft: under it is the sums' own rounding.
@@ -132,9 +159,13 @@ def buildings(doc: Mapping[str, Any]) -> dict[str, Glass]:
         raise ValueError(f"the buildings are {STANDARD} and {SIDE_DOOR}, and the options {', '.join(OPTIONS)}")
     every = {}
     for name, asks in NEEDS.items():
-        every[name] = dict(doc["buildings"][SIDE_DOOR if SIDE_DOOR in asks else STANDARD])
-        for option in asks - {SIDE_DOOR}:
-            every[name].update(doc["options"][option])
+        base = SIDE_DOOR if SIDE_DOOR in asks else STANDARD
+        every[name] = dict(doc["buildings"][base])
+        for option in sorted(asks - {SIDE_DOOR}):
+            drawn = doc["options"][option]
+            if base not in drawn and "either" not in drawn:
+                raise ValueError(f"{option}: not drawn on the {base} building")
+            every[name].update(drawn.get(base) or drawn["either"])
     out = {}
     for name, walls in every.items():
         if set(walls) != set(WALLS):
@@ -206,6 +237,8 @@ class Rules:
     approved: frozenset[str] = frozenset()
     #: NOTE or HOLD, for a lot GREEN only through the side-door building.
     side_door_only: str = HOLD
+    #: How near what it owes a wall counted by glass rests on the glass estimate.
+    near: float = 0.05
 
     def of(self, layer: str | None, zone: str | None) -> Rule | None:
         for r in self.rules:
@@ -255,7 +288,7 @@ def load_rules(path: Path = RULES) -> Rules:
         raise ValueError(f"{path.name}: {sorted(bad)} is no building option")
     return Rules(
         doc["colour"], float(doc["facing_deg"]), float(doc["facing_min_ft"]), frozenset(doc["not_a_street"]), rules,
-        frozenset(doc["approved"]), doc["side_door_only"],
+        frozenset(doc["approved"]), doc["side_door_only"], float(doc["glass_estimate_within"]),
     )
 
 
@@ -372,9 +405,9 @@ class Miss:
         return f"{where}: {self.has:.0f} sq ft of the {self.owes:.0f} asked, {self.short:.0f} short"
 
 
-def misses(rule: Rule, glass: Glass, at: Stand) -> list[Miss]:
-    """Each wall (or walls taken together) of ``glass`` standing ``at`` that has
-    less than ``rule`` asks."""
+def owed(rule: Rule, glass: Glass, at: Stand) -> list[tuple[Owe, Miss]]:
+    """Each wall (or walls taken together) of ``glass`` standing ``at`` that
+    ``rule`` reaches: what it has and what it owes, short or not."""
     out = []
     for o in rule.owes:
         walls = at.group(o.walls)
@@ -385,9 +418,19 @@ def misses(rule: Rule, glass: Glass, at: Stand) -> list[Miss]:
         for ws in ([walls] if o.together and walls else [(w,) for w in walls]):
             has = sum(glass.has(w, window=o.window, door=o.door, ground=o.ground) for w in ws)
             owes = o.share * sum(area[w] for w in ws)
-            if owes - has > TIE_SQFT:
-                out.append(Miss(ws, has, owes, o.ground))
+            out.append((o, Miss(ws, has, owes, o.ground)))
     return out
+
+
+def misses(rule: Rule, glass: Glass, at: Stand) -> list[Miss]:
+    """The walls that have less than ``rule`` asks."""
+    return [m for _, m in owed(rule, glass, at) if m.short > TIE_SQFT]
+
+
+def nearly(rule: Rule, glass: Glass, at: Stand, within: float) -> tuple[Miss, ...]:
+    """The walls counted by their glass that have within ``within`` of what they
+    owe, over or under: the answer there rests on the factory's glass estimate."""
+    return tuple(m for o, m in owed(rule, glass, at) if o.window != "frame" and abs(m.short) <= within * m.owes)
 
 
 TURNED = "turned"
@@ -398,24 +441,35 @@ DOORS_TO_STREET = "entrance_faces_street"
 
 
 def tries(
-    rule: Rule, glass: Mapping[str, Glass], at: Stand, *, door_to_street: bool, drawn: str = STANDARD
+    rule: Rule, glass: Mapping[str, Glass], at: Stand, *, door_to_street: bool, drawn: str = STANDARD,
+    approved: frozenset[str] = frozenset(),
 ) -> list[str]:
     """The changes with no new search that clear ``rule`` on a plan standing
-    ``at``, a building of :data:`NEEDS` or one with ``_turned``, the least change
-    first. ``door_to_street``: the code makes a main entrance face a street, so a
-    plan with none there is no answer. ``drawn``: the building the plan already
-    has."""
+    ``at``, a building of :data:`NEEDS` or one with ``_turned``: those that ask for
+    no more than is ``approved``, then the rest. In each, the order Steph set
+    (2026-12-27): the drawn building, that plan turned, the other building, and
+    windows in the last home's end only after all of those, and never on a lot with
+    walls on one street. ``door_to_street``: the code makes a main entrance face a
+    street, so a plan with none there is no answer. ``drawn``: the building the plan
+    already has."""
+    def order(change: tuple[str, bool]) -> tuple[Any, ...]:
+        name, turned = change
+        asks = NEEDS[name]
+        far = max((FAR_ENDS.index(o) + 1 for o in asks & set(FAR_ENDS)), default=0)
+        return (not asks <= approved, far, (SIDE_DOOR in asks) != (drawn == SIDE_DOOR), turned, len(asks))
+
     out = []
-    for name in sorted(NEEDS, key=lambda n: len(NEEDS[n] ^ NEEDS[drawn])):
-        for turned in (False, True):
-            if name == drawn and not turned:
-                continue
-            s = at.turned() if turned else at
-            doors = {"front"} | ({"stair_end"} if SIDE_DOOR in NEEDS[name] else set())
-            if door_to_street and not doors & set(s.street):
-                continue
-            if not misses(rule, glass[name], s):
-                out.append(TURNED if name == STANDARD and turned else name + ("_turned" if turned else ""))
+    for name, turned in sorted(((n, t) for n in NEEDS for t in (False, True)), key=order):
+        if name == drawn and not turned:
+            continue
+        if len(at.street) < 2 and NEEDS[name] & set(FAR_ENDS):
+            continue
+        s = at.turned() if turned else at
+        doors = {"front"} | ({"stair_end"} if SIDE_DOOR in NEEDS[name] else set())
+        if door_to_street and not doors & set(s.street):
+            continue
+        if not misses(rule, glass[name], s):
+            out.append(TURNED if name == STANDARD and turned else name + ("_turned" if turned else ""))
     return out
 
 
@@ -435,10 +489,19 @@ class Answer:
     clears_unless_bare: tuple[str, ...] = ()
     #: The ground was not read: the bare foundation is a cautious stand-in.
     guessed: bool = False
+    #: The walls, as drawn, whose answer rests on the glass estimate; and whether
+    #: the fix named first leaves one.
+    near: tuple[Miss, ...] = ()
+    fix_near: bool = False
 
-    def cleared_by(self, approved: Iterable[str]) -> bool:
-        """Whether a building that asks for no more than ``approved`` clears it."""
-        return any(_asks(c) <= frozenset(approved) for c in self.clears)
+    def cleared_by(self, approved: Iterable[str], *, where_it_stands: bool = False) -> bool:
+        """Whether a building that asks for no more than ``approved`` clears it;
+        ``where_it_stands``: with home 1's door where it is drawn, on the street end."""
+        return any(
+            _asks(c) <= frozenset(approved)
+            and not (where_it_stands and (c == TURNED or c.endswith("_turned") or SIDE_DOOR not in _asks(c)))
+            for c in self.clears
+        )
 
     @property
     def by(self) -> str:
@@ -448,9 +511,10 @@ class Answer:
         if self.unless_bare:
             return WINDOWS_BARE_BASE
         for c in (self.clears or self.clears_unless_bare)[:1]:
-            if HOME1_END in _asks(c):
-                return WINDOWS_HOME1_END
-            return WINDOWS_FAR_END if _asks(c) & set(FAR_ENDS) else WINDOWS_SIDE_DOOR
+            more = sorted(_asks(c) - {SIDE_DOOR})
+            if len(more) > 1:
+                return WINDOWS_SEVERAL
+            return BY.get(more[0], WINDOWS_FAR_END) if more else WINDOWS_SIDE_DOOR
         return WINDOWS_SHORT
 
 
@@ -458,15 +522,12 @@ def _asks(change: str) -> frozenset[str]:
     return NEEDS.get(change.removesuffix("_turned"), frozenset())
 
 
-FIXES = {
-    STANDARD: "the standard building fixes it",
-    TURNED: "turning the plan end for end fixes it",
-    SIDE_DOOR: "the side-door building fixes it",
-    FAR_ENDS[0]: "three windows in the far end wall fix it",
-    FAR_ENDS[1]: "four windows in the far end wall fix it",
-    f"{SIDE_DOOR}+{HOME1_END}": "the side-door building with one more window in home 1's end wall fixes it",
-    f"{SIDE_DOOR}+{FAR_ENDS[0]}": "the side-door building with three windows in the far end wall fixes it",
-    f"{SIDE_DOOR}+{FAR_ENDS[1]}": "the side-door building with four windows in the far end wall fixes it",
+BY = {FRONT: WINDOWS_FRONT, HOME1_END: WINDOWS_HOME1_END}
+MORE = {
+    FRONT: "a bigger upstairs front window in each home",
+    HOME1_END: "one more window in home 1's end wall",
+    FAR_ENDS[0]: "two upstairs windows in the far end wall",
+    FAR_ENDS[1]: "two upstairs and two downstairs windows in the far end wall",
 }
 
 
@@ -474,7 +535,17 @@ def _fix(clears: Sequence[str]) -> str:
     """The least change's words (:func:`tries` lists it first)."""
     first = clears[0]
     turned = first != TURNED and first.endswith("_turned")
-    return FIXES[first.removesuffix("_turned")] + (", the plan turned end for end" if turned else "")
+    asks = _asks(first)
+    more = " and ".join(MORE[o] for o in OPTIONS if o in asks)
+    if first == TURNED:
+        words = "turning the plan end for end fixes it"
+    elif SIDE_DOOR in asks:
+        words = "the side-door building" + (f" with {more}" if more else "") + " fixes it"
+    elif more:
+        words = f"{more} {'fixes' if asks == {FRONT} else 'fix'} it"
+    else:
+        words = "the standard building fixes it"
+    return words + (", the plan turned end for end" if turned else "")
 
 
 #: Reads the bare foundation of a plan: its frame and assign row in, ft by wall
@@ -613,23 +684,40 @@ def check(
     at = replace(at, bare=bare)
     drawn = SIDE_DOOR if by_side_door(row) else STANDARD
     short = misses(rule, glass[drawn], at)
+    near = nearly(rule, glass[drawn], at, rules.near)
     if not short:
-        return Answer("passes", "", rule, at, guessed=not read)
+        return Answer("passes", "", rule, at, guessed=not read, near=near)
     cap = json.loads(row.get("foundation_cap") or "{}") or {}
     to_street = drawn == SIDE_DOOR or cap.get("door_face_rule") == DOORS_TO_STREET
-    clears = tuple(tries(rule, glass, at, drawn=drawn, door_to_street=to_street))
+    clears = tuple(tries(rule, glass, at, drawn=drawn, door_to_street=to_street, approved=rules.approved))
     unless, more = False, ()
     if rule.base in (UNSAID, DRAWN):
         left_out = replace(at, bare={})
         unless = not misses(rule, glass[drawn], left_out)
-        more = tuple(tries(rule, glass, left_out, drawn=drawn, door_to_street=to_street))
-    return Answer("misses", "", rule, at, tuple(short), clears, unless, more, not read)
+        more = tuple(tries(rule, glass, left_out, drawn=drawn, door_to_street=to_street, approved=rules.approved))
+    fix_near = bool(clears) and bool(nearly(
+        rule, glass[STANDARD if clears[0] == TURNED else clears[0].removesuffix("_turned")],
+        at.turned() if clears[0].endswith(TURNED) else at, rules.near,
+    ))
+    return Answer("misses", "", rule, at, tuple(short), clears, unless, more, not read, near, fix_near)
 
 
 BARE = {
     UNSAID: "bare foundation is not counted as wall, and the code does not say",
     DRAWN: "bare foundation is not counted as wall: the code's figure counts it, its words do not say",
 }
+
+
+def _estimate(a: Answer) -> str:
+    walls = "; ".join(f"{' and '.join(WORDS[w] for w in m.walls)}, {m.has:.1f} sq ft of the {m.owes:.1f} asked" for m in a.near)
+    return f"This rests on the factory's glass estimate: {walls}"
+
+
+def estimated(a: Answer) -> str:
+    """The words of the flag on a lot whose answer rests on the glass estimate."""
+    says = "enough window by a small margin" if a.state == "passes" else "too little window by a small margin on a wall"
+    cite = f" ({a.rule.cite})" if a.rule and a.rule.cite else ""
+    return f"{says}. {_estimate(a)}{cite}"
 
 
 def said(a: Answer) -> str:
@@ -644,14 +732,20 @@ def said(a: Answer) -> str:
         words += f". It has enough if {bare}"
     if a.clears:
         words += f". {_fix(a.clears).capitalize()}"
+        if a.fix_near:
+            words += ", by a margin that rests on the factory's glass estimate"
     less = a.clears_unless_bare[:1] if not a.unless_bare else ()
     if less and (not a.clears or len(_asks(less[0])) < len(_asks(a.clears[0]))):
         words += f". {_fix(a.clears_unless_bare).capitalize()} if {bare}"
     elif not a.clears and not a.unless_bare:
         words += (
-            ". Nothing tried fixes it: not the side-door building, one more window in home 1's end, "
-            "or windows in the far end wall"
+            ". Nothing tried fixes it: not the side-door building, and not more glass in the front, "
+            "home 1's end or the far end wall"
         )
+    if a.at and len(a.at.street) > 1 and not (a.clears and not _asks(a.clears[0]) & set(FAR_ENDS)):
+        words += ". The building fronting the lot's other street was not tried"
+    if a.near:
+        words += f". {_estimate(a)}"
     if a.rule and a.rule.cite:
         words += f" ({a.rule.cite})"
     return words
@@ -686,7 +780,7 @@ def side_door_greens(frame_: Any) -> list[str]:
                   if isinstance(d, str) and by_side_door({"drawing": d}))
 
 
-def noted(frame_: Any, notes: Mapping[Any, tuple[str, str]]) -> Any:
+def noted(frame_: Any, notes: Mapping[Any, tuple[str, str]], code: str = FLAG) -> Any:
     """``frame_`` with the flag added to each row of ``notes`` (index -> reason, words).
     Nothing else changes: not the colour, not the reasons."""
     from flats.score import cites
@@ -698,7 +792,7 @@ def noted(frame_: Any, notes: Mapping[Any, tuple[str, str]]) -> Any:
     frame_["flags"] = frame_["flags"].astype(object)
     for i, (by, words) in notes.items():
         parts = {"lot": str(frame_.at[i, "TLID"]).rstrip(), "design": frame_.at[i, "design"]}
-        flag = flag_plan.make(FLAG, by, parts, source=words)
+        flag = flag_plan.make(code, by, parts, source=words)
         flag_plan.validate([flag])
         flags = json.loads(frame_.at[i, "flags"] or "[]") + json.loads(flag_plan.dumps(cites.cited([flag])))
         frame_.at[i, "flags"] = json.dumps(flags, separators=(",", ":"))
@@ -712,7 +806,7 @@ def run(
     """Every GREEN row of the assign ``frame_`` checked: a miss is noted, or held
     YELLOW where the rules say so and no approved building option clears it. A plan
     with home 1's door on the street end follows ``side_door_only`` instead, and is
-    held for any miss as drawn. And the count, by place, and of what would fix the
+    held for a miss no approved glass clears where it stands. And the count, by place, and of what would fix the
     misses."""
     from flats.ingest.holds import held
 
@@ -720,16 +814,22 @@ def run(
     notes: dict[Any, tuple[str, str]] = {}
     hold: dict[str, dict[str, str]] = {}
     fixes: dict[str, int] = {}
+    near: dict[Any, tuple[str, str]] = {}
+    near_counts: dict[str, dict[str, int]] = {}
     for i in frame_.index[frame_["colour"] == "green"] if len(frame_) else ():
         row = frame_.loc[i].to_dict()
         row = {k: v if isinstance(v, str) else None for k, v in row.items()}
         a = check(row, streets.get(str(row["TLID"]).rstrip()), rules, glass, ground)
         place = counts.setdefault(a.rule.id if a.rule else f"{row['layer_id']} {row['zone']}", {})
         place[a.state] = place.get(a.state, 0) + 1
+        if a.near and a.rule:
+            near[i] = (WINDOWS_ESTIMATE, estimated(a))
+            here = near_counts.setdefault(a.rule.id, {})
+            here[a.state] = here.get(a.state, 0) + 1
         if a.state in ("misses", "unmeasured", "unread"):
             fixes[a.by] = fixes.get(a.by, 0) + 1
             if by_side_door(row):
-                keep = rules.side_door_only == NOTE
+                keep = rules.side_door_only == NOTE or a.cleared_by(rules.approved, where_it_stands=True)
             else:
                 keep = rules.colour == NOTE or a.cleared_by(rules.approved)
             if not keep:
@@ -737,13 +837,13 @@ def run(
             else:
                 notes[i] = (a.by, said(a))
     lots = {str(frame_.at[i, "TLID"]).rstrip() for i in notes}.union(*hold.values())
-    frame_ = noted(frame_, notes)
+    frame_ = noted(noted(frame_, notes), near, NEAR_FLAG)
     for by, words in sorted(hold.items()):
         frame_, _ = held(frame_, words, HELD_FLAG, by)
     return frame_, {
         "colour": rules.colour, "side_door_only": rules.side_door_only,
         "by_place": dict(sorted(counts.items())), "fixes": dict(sorted(fixes.items())),
-        "held": sorted(set().union(*hold.values())), "lots": sorted(lots),
+        "held": sorted(set().union(*hold.values())), "lots": sorted(lots), "near": dict(sorted(near_counts.items())),
     }
 
 
