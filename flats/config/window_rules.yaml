@@ -16,10 +16,11 @@ colour: note
 # alone. Every other GREEN follows `colour`. The coordinator's call of 2026-12-27,
 # until Steph decides.
 side_door_only: hold
-# The building options Steph has approved (building_glass.yaml): under `hold`, a miss
-# one of them clears keeps its colour. The side-door building: 2026-12-27
-# (rulings.yaml 2026-12-27-street-end-front-door). More glass
-# (front_70, stair_end_4, far_end_a, far_end_ab) is not approved. Adding one here is
+# The building options Steph has approved and the design holds (building_glass.yaml):
+# under `hold`, a miss one of them clears keeps its colour. The side-door building:
+# 2026-12-27 (rulings.yaml 2026-12-27-street-end-front-door). Steph agreed to front_70
+# (rulings.yaml 2026-12-27-larger-upstairs-front-window); it waits for the factory to say
+# it is in the design. stair_end_4, far_end_a and far_end_ab are not agreed. Adding one here is
 # the whole change: a lot it clears, alone or with the others listed, is then never held.
 approved: [side_door]
 
