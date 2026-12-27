@@ -1135,7 +1135,7 @@ def _row_plan(lines, *, rules=None, court=None, forms=None):
         for x1, y1, x2, y2 in lines
     )
     lot = SimpleNamespace(
-        edges=SimpleNamespace(edges=edges), front_bearings=(90.0,), facts=SimpleNamespace(entrance_side_fit=None),
+        edges=SimpleNamespace(edges=edges), front_bearings=(90.0,), facts=SimpleNamespace(entrance_side_fit=None, end_door=False),
         lot_geom=shapely.box(-50.0, -60.0, 200.0, 300.0), jurisdiction="beaverton",
     )
     return SimpleNamespace(

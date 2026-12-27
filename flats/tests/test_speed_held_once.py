@@ -90,7 +90,8 @@ def test_a_spot_is_read_off_the_ground_once_for_each_floor(monkeypatch) -> None:
         def z_reader(self, ring, *, coarse: bool = False):
             return (lambda pts: read.append(1) or np.asarray(pts)[:, 1] * 0.1), "dem_1m", 1.0
 
-    terrain, lot = Plane(), SimpleNamespace(lot_geom=shapely.box(0, 0, 200, 200), searches=Searches())
+    terrain, facts = Plane(), SimpleNamespace(end_door=False)
+    lot = SimpleNamespace(lot_geom=shapely.box(0, 0, 200, 200), searches=Searches(), facts=facts)
     ground = se.Ground.of(terrain, lot)
     assert se.Ground.of(terrain, lot) is ground and se.Ground.of(Plane(), lot) is not ground
     ring = [[60, 60], [140, 60], [140, 85], [60, 85], [60, 60]]
