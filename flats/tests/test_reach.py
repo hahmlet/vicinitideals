@@ -240,6 +240,8 @@ def test_no_screen_code_reads_a_ledger_field() -> None:
             continue
         for node in ast.walk(ast.parse(path.read_text(encoding="utf-8"))):
             if isinstance(node, ast.Attribute) and node.attr in reach.LEDGER_FIELDS:
+                if ast.unparse(node) == "end_doors.words":
+                    continue  # a function of rules/end_door.py, not a place's ledger; the rest of screen.py stays watched
                 seen.setdefault(node.attr, set()).add(rel)
     assert seen.get("crossrefs", set()) == set()
     assert seen.get("readings", set()) <= {"foundation/rows.py"}  # a soil measure's readings
