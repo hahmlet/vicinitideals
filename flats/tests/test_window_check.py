@@ -16,7 +16,9 @@ from flats.ingest import window_check as w
 
 pytestmark = pytest.mark.unit
 
-RULES, GLASS = w.load_rules(), w.load_glass()
+#: With the side-door building alone approved. The file's own list is read by one test, so
+#: approving more glass there changes that test and no other.
+RULES, GLASS = dataclasses.replace(w.load_rules(), approved=frozenset({w.SIDE_DOOR})), w.load_glass()
 PDX, WASHCO = ("or/multnomah/portland", "R5"), ("or/washington/_unincorporated", "R-5")
 # A 100 x 120 lot, the street on the south; anticlockwise from the south west.
 SOUTH, EAST, NORTH, WEST = [0, 0, 100, 0], [100, 0, 100, 120], [100, 120, 0, 120], [0, 120, 0, 0]
@@ -107,7 +109,7 @@ def test_the_options_stand_together_on_either_building():
 
 
 def test_only_the_side_door_building_is_approved():
-    assert RULES.approved == {w.SIDE_DOOR}
+    assert w.load_rules().approved == {w.SIDE_DOOR}
 
 
 @pytest.mark.parametrize(
