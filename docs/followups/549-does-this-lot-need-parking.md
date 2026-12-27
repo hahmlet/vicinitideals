@@ -2,7 +2,7 @@
 
 **Tags:** [Claude] [Steph: street parking alone for 4 homes?] [scan: NO]
 
-**Status:** All-Portland run about half done 12-27 (34,000 of 67,000 block sides). Steph 12-27 asked for the other counties: photo sources and a test on night counts in Milwaukie, Gresham, Tualatin are being prepared. Own counter 2 percent short overall, St Johns 16 percent short; a walk under 30 percent full reads as room. Waits on Steph: is street parking alone good enough for 4 homes.
+**Status:** All-Portland count DONE 12-27 (67,093 block sides, 194,411 lots). Suburb count running, due 12-28 midday, hints only. Waits on Steph: is street parking alone good enough for 4 homes.
 
 Steph 12-26 asked whether this can be known systematically (walkability score, street parking supply, a metric of our own, others' work).
 
@@ -23,3 +23,11 @@ Use: within about two blocks take the counted figure; elsewhere use the studies 
 **Free sources checked 12-26:** RLIS aerial photos every year 2013 to 2025, streets, sidewalks, bus stops (no pavement edge or hydrant layer); PBOT signs 196,064 (code and arrow), permit zones 22, curbs, paving; OpenStreetMap parking tags on about 3 percent of Portland streets, 3 of 3,700 in Gresham; no public CDS feed found; San Francisco's census used 17 ft a car (test 17, 20, 22).
 
 **Steph, 12-26: the street's build is not the question, a place to park is.** "Can someone park their car nearby?" A bad street with room beats a good street without. So curb, paving and sidewalk never score; they only bound how many cars fit, and gravel shoulders where people park count. The answer is free spaces within a short walk of the door at night. Exception: permit zones our owners could join. Mapillary (Steph: near complete in Multnomah, good in Washington, poor in Clackamas) shows cars on the street with a date and time.
+
+**Portland result, 12-27** (../vicinitideals-worktrees/parking-need-549/report.md, final/portland_lots.csv; outside git). Room for 4 more evening cars within 400 ft: GREEN 2,832 of 4,333, YELLOW 10,539 of 15,998, all 115,083 of 194,411. RED only because of parking: about 56,600 (1,093 of 3,000 random reds, rel35b screen with no stalls), about 37,300 with room; all turn YELLOW, none GREEN. Of the 1,093: 567 wait only on the front doors not facing the street (the side-door building, 179, not in that screen), 197 only on driveway spacing not read (check: a building with no stalls needs no driveway, so this may be an artefact). Room and land at or under $400,000: 116 of 3,000, about 6,000 lots; 10 of the 116 are bare or teardown.
+Biggest doubt: evening = midday photo x 1.13. At Gresham 165th's x 1.8 the 37,300 falls to about 19,200. Eye check: 34 of 40 clear, 5 doubtful, 1 wrong (narrow or tree-covered streets).
+If Steph says yes: add a no-stall variant with a note, on the side-door screen, and re-screen the parking-only reds with room (a lot-by-lot run; the 3,000 sample is not a list).
+
+**STEPH 2026-12-27 (start-here page):** "I'm not ready to change color due to parking. Our parking availability index is in the weak evidence category for now. I want to get parking studies out." So no colour from the count; published studies being gathered (../vicinitideals-worktrees/parking-studies-1227/). Building: report only.
+
+**Studies gathered 12-27** (../vicinitideals-worktrees/parking-studies-1227/report.md): evening over midday in inner Portland 0.88 to 1.34 by area (2012, 2015, 2022, 2025 studies), so our 1.13 is inside what was counted; outside Portland 1.14 to 1.76 from three places (Milwaukie, Tualatin, Gresham), so 1.8 is at the cautious end. No same-street midday and overnight count on house streets found for Hillsboro, Beaverton, Tigard, West Linn, Happy Valley, Lake Oswego or county land. Permit portals not searched case by case; click steps for Steph in the report.

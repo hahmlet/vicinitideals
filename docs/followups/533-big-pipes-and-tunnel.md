@@ -13,3 +13,5 @@
    paper is read? Held YELLOW meanwhile (coordinator call).
 3. **No pipe map, no note.** The 22 batch lots outside Portland have no water or storm map and 4 Portland lots lie past the water map's
    edge; no flag says so. Add a note (no colour).
+
+**STEPH 2026-12-27 (start-here page):** "Yellow with a note": the three lots over the deep tunnel stay YELLOW, question closed. Building: flats/answers-1227.
