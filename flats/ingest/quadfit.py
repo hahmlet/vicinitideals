@@ -12331,7 +12331,31 @@ def other_form_finished(
     return {**written, "forms": json.dumps(forms, separators=(",", ":")) if forms is not None else None}
 
 
-def screen_lot(
+def _held_long() -> dict[str, list[int]]:
+    """TRIAL ONLY (187): the directions each listed lot's building may stand at."""
+    global _HELD
+    if _HELD is None:
+        _HELD = json.loads((Path(__file__).resolve().parents[2] / "trial_held.json").read_text(encoding="utf-8"))
+    return _HELD
+
+
+_HELD: dict[str, list[int]] | None = None
+
+
+def screen_lot(lot: QuadfitLot, *args: Any, **kwargs: Any) -> list[Screened]:
+    from flats.fit.rectangle import HELD_LONG
+
+    held = _held_long().get(lot.tlid) or _held_long().get(lot.tlid.rstrip())
+    if held is None:
+        raise RuntimeError(f"trial 187 lists no directions for {lot.tlid!r}")
+    token = HELD_LONG.set(frozenset(held))
+    try:
+        return _screen_lot_untried(lot, *args, **kwargs)
+    finally:
+        HELD_LONG.reset(token)
+
+
+def _screen_lot_untried(
     lot: QuadfitLot,
     designs: Sequence[Design],
     *,

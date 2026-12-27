@@ -454,6 +454,7 @@ def with_plans(rows: Sequence[dict[str, Any]], path: Path | None) -> int:
     Put on after the rows' marks are written (:func:`flats.ingest.batch.
     write_row_marks`): a plan is where to look on a lot that reads worse, not
     something measured of the lot, and :func:`due` lists what it can move."""
+    path = None  # TRIAL ONLY (187): a past plan may stand a way the lot is not held to
     plans = read(path) if path is not None else {}
     for tlid, designs in found().items() if path is not None else ():
         mine = plans.setdefault(tlid, {})

@@ -65,6 +65,10 @@ def only_orientation(way: Orientation) -> Iterator[None]:
         _ONLY.reset(token)
 
 
+#: TRIAL ONLY (187): the whole degrees the long side may run at, or None.
+HELD_LONG: contextvars.ContextVar[frozenset[int] | None] = contextvars.ContextVar("held_long", default=None)
+
+
 def orientation_held() -> Orientation | None:
     """The way round :func:`only_orientation` holds, None where both are open."""
     return _ONLY.get()
@@ -324,9 +328,9 @@ class Fitter:
         """The angles ``orientation`` may be searched at under :meth:`facing`
         (of ``angles``, or this Fitter's own); ``angles`` itself (None: all)
         where nothing binds the doors."""
-        if self.doors is None:
+        if self.doors is None and HELD_LONG.get() is None:
             return None if angles is None else tuple(angles)
-        bearings, tol = self.doors
+        bearings, tol = self.doors or ((0.0,), 180.0)
         turn = 0.0 if orientation is Orientation.width_facing else 90.0
         pool = self.angles if angles is None else tuple(angles)
 
@@ -334,7 +338,11 @@ class Fitter:
             return any(bearing_delta(x, b) <= tol + 1e-6 for b in bearings)
 
         if (orientation, pool) not in self._doors_at:
-            self._doors_at[orientation, pool] = tuple(a for a in pool if near(a + turn))
+            held = HELD_LONG.get()
+            self._doors_at[orientation, pool] = tuple(
+                a for a in pool if near(a + turn)
+                and (held is None or any(bearing_delta(a + turn, h) <= 0.5 for h in held))
+            )
         return self._doors_at[orientation, pool]
 
     def _at(self, angles: Iterable[float] | None) -> Sweep:
@@ -486,6 +494,8 @@ class Fitter:
         if self.doors is not None:
             # The doors bound to a street (:meth:`facing`): an orientation
             # no angle stands that way is not searched at all.
+            options = [o for o in options if self.door_angles(o[0])] or options[:1]
+        elif HELD_LONG.get() is not None:
             options = [o for o in options if self.door_angles(o[0])] or options[:1]
         for orientation, across_ft, d_ft in options:
             angles = self.door_angles(orientation)
@@ -737,7 +747,7 @@ class Fitter:
         if allow_flip and width_ft != depth_ft:
             options.append((Orientation.depth_facing, depth_ft, width_ft))
         options = _held_only(options)
-        if self.doors is not None:
+        if self.doors is not None or HELD_LONG.get() is not None:
             options = [o for o in options if self.door_angles(o[0])]
         if skip:
             options = [o for o in options if o[0] not in skip]
