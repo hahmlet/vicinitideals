@@ -19,9 +19,9 @@ from httpx import AsyncClient
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.api.routers.ui_deals_pipeline import (
-    _deal_figures_by_scenario,
-    _levered_profit,
+from app.services.deal_figures import (
+    deal_figures_by_scenario as _deal_figures_by_scenario,
+    levered_profit as _levered_profit,
 )
 from app.api.routers.ui_helpers import _fmt_currency, _fmt_currency_m, _fmt_irr
 from app.engines.cashflow import compute_cash_flows

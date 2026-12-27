@@ -8,8 +8,8 @@ its loan nearly pays for in full really can return 272% (CI, 2026-12-24:
 $17,441 of equity in a $1.07M deal).
 
 A deal with several properties shows the whole deal's return on the deals
-list: the "Combined Levered IRR" its Underwriting tab shows, not one
-property's (FOLLOWUPS 400).
+list (FOLLOWUPS 400), its deal page and the portfolio pages (FOLLOWUPS 403):
+the "Combined Levered IRR" its Underwriting tab shows, not one property's.
 
 Run:
     E2E_BASE_URL=https://viciniti.deals uv run pytest tests/e2e/test_deals_list_irr.py -m e2e -v
@@ -45,8 +45,9 @@ def _check_rows(
     """Each row's return equals its model's stored one; the figures shown.
 
     ``deal_level``: a deal with several properties must show the whole
-    deal's return, as its Underwriting tab does (the deals list). Without it
-    (portfolio pages) any one property's stored return is accepted there.
+    deal's return, as its Underwriting tab does (the deals list and the
+    portfolio pages). Without it any one property's stored return is
+    accepted there.
     """
     shown = []
     combined_rows = []
@@ -131,8 +132,54 @@ def test_portfolio_returns_read_as_stored(logged_in_page, base_url):
         rows = []
         if page.locator('a[href^="/models/"]').count():
             rows = page.evaluate(_ROWS_JS, ["IRR", "tbody tr", 'a[href^="/models/"]'])
-        shown = _check_rows(page, base_url, rows)
+        shown = _check_rows(page, base_url, rows, deal_level=True)
         match = re.search(r"avg irr\s+(-?[\d.]+)%", card["text"], re.I)
         assert bool(match) == bool(shown), f"{card['text']!r}: deals show {shown}"
         if match:
             assert float(match.group(1)) == pytest.approx(sum(shown) / len(shown), abs=0.056)
+
+
+# Each deals-list row: its deal page and primary model.
+_DEALS_JS = """() => [...document.querySelectorAll('#deals-tbody tr')].map(tr => ({
+    name: tr.children[0].innerText.trim(),
+    deal: ((tr.getAttribute('onclick') || '').match(/\\/deals\\/([0-9a-f-]{36})/) || [])[1] || '',
+    href: tr.querySelector('a.primary-model')?.getAttribute('href') || '',
+}))"""
+
+
+def test_deal_page_returns_are_the_whole_deals(logged_in_page, base_url):
+    """The deal page's models table shows each model's whole-deal return:
+    a deal with several properties its Underwriting tab's Combined Levered
+    IRR, a one-property deal its stored return (FOLLOWUPS 403)."""
+    page = logged_in_page
+    _open(page, f"{base_url}/deals")
+    deals = page.evaluate(_DEALS_JS)
+    singles = 0
+    for deal in deals:
+        match = _MODEL_HREF.search(deal["href"])
+        if not deal["deal"] or not match:
+            continue
+        model_id = match.group(1)
+        api = f"{base_url}/api/models/{model_id}"
+        several = len(page.request.get(f"{api}/project-opportunities").json()) > 1
+        if several:
+            expected = _combined_irr(page, base_url, model_id)
+        else:
+            if singles >= 3:  # a few one-property deals are enough
+                continue
+            singles += 1
+            value = (page.request.get(f"{api}/outputs").json() or {}).get("project_irr_levered")
+            expected = None if value is None else float(value)
+        _open(page, f"{base_url}/deals/{deal['deal']}")
+        pill = page.locator(
+            f".model-row[onclick*='{model_id}'] .metric-pill", has_text="IRR (L)"
+        )
+        shown = _pct(pill.locator(".metric-value").inner_text()) if pill.count() else None
+        if shown is None:
+            # No return shown, or "No equity in" (stored 0): none to compare.
+            assert not expected, f"{deal['name']}: deal page shows none, expected {expected}%"
+            continue
+        assert expected is not None and shown == pytest.approx(expected, abs=0.0051), (
+            f"{deal['name']}: the deal page shows {shown}%, expected {expected}%"
+            f" ({'Combined Levered IRR' if several else 'stored'})"
+        )

@@ -24,6 +24,8 @@ from app.models.opportunity import Opportunity
 from app.models.org import User
 from app.models.project import Project
 from app.models.scraped_listing import ScrapedListing
+# One home for the deal-figure helpers (FOLLOWUPS 403); kept importable here.
+from app.services.deal_figures import levered_irr as levered_irr
 
 
 # ---------------------------------------------------------------------------
@@ -81,25 +83,6 @@ def _fmt_irr(value: object) -> str:
         return f"{float(value):.2f}%"
     except (TypeError, ValueError):
         return "—"
-
-
-def levered_irr(outputs: object) -> tuple[float | None, bool]:
-    """(levered IRR in percent or None, whether no equity goes in).
-
-    A deal the loans and grants fund in full (a bond deal) has no equity
-    return to measure; the engine stores 0 for it. The model builder shows
-    "No equity in" there; the deals list, deal page and portfolio pages
-    showed "0.00%" and counted the 0 in their averages (memo round 3).
-    Same test as the builder's stat card.
-    """
-    if outputs is None:
-        return None, False
-    irr = getattr(outputs, "project_irr_levered", None)
-    unlevered = getattr(outputs, "project_irr_unlevered", None)
-    equity = getattr(outputs, "equity_required", None)
-    if not irr and unlevered and float(equity or 0) < 1:
-        return None, True
-    return (float(irr) if irr is not None else None), False
 
 
 def _fmt_multiple(value: object) -> str:

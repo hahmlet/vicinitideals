@@ -8,7 +8,6 @@ from uuid import UUID
 from fastapi import APIRouter, Depends, HTTPException, Query, status
 from pydantic import BaseModel
 from sqlalchemy import and_, func, or_, select
-from sqlalchemy.orm import selectinload
 
 from app.api.deps import CurrentUserId, DBSession, OrgLimit, VerifiedUserId, require_own_deal
 from app.models.capital import CapitalModule
@@ -39,7 +38,6 @@ async def _resolve_project_deal_model(
     # Find Scenarios via Projects that reference this Opportunity
     stmt = (
         select(Scenario)
-        .options(selectinload(Scenario.operational_outputs))
         .join(Project, Project.scenario_id == Scenario.id)
         .where(Project.opportunity_id == project_id)
         .order_by(Scenario.is_active.desc(), Scenario.version.desc(), Scenario.created_at.desc())
@@ -53,6 +51,30 @@ async def _resolve_project_deal_model(
 
     active_model = next((model for model in models if model.is_active), None)
     return active_model or models[0]
+
+
+async def _property_outputs(
+    session: DBSession, deal_id: UUID, opportunity_id: UUID
+) -> OperationalOutputs | None:
+    """The results row of this opportunity's property in the deal.
+
+    A deal stores one OperationalOutputs row per property (migration 0051);
+    the scenario's single-row ``operational_outputs`` link handed back
+    whichever came first (FOLLOWUPS 403). A deal's only row is its own; with
+    several, the earliest property on this opportunity, and none if no
+    property is on it.
+    """
+    rows = (
+        await session.execute(
+            select(OperationalOutputs, Project.opportunity_id)
+            .outerjoin(Project, Project.id == OperationalOutputs.project_id)
+            .where(OperationalOutputs.scenario_id == deal_id)
+            .order_by(Project.created_at.asc())
+        )
+    ).all()
+    if len(rows) == 1:
+        return rows[0][0]
+    return next((row for row, opp_id in rows if opp_id == opportunity_id), None)
 
 
 async def _count_line_items(
@@ -213,7 +235,9 @@ async def get_project_summary(
         "expense_line_count": expense_line_count,
         "capital_module_count": capital_module_count,
         "outputs": _serialize_project_outputs(
-            deal_model.operational_outputs if deal_model is not None else None
+            await _property_outputs(session, deal_model.id, project_id)
+            if deal_model is not None
+            else None
         ),
     }
 

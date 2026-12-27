@@ -19,6 +19,7 @@ from app.models.project import Project
 from app.models.org import Organization
 from app.models.portfolio import GanttEntry, GanttPhase, Portfolio, PortfolioProject
 from app.schemas.portfolio import GanttEntryRead, PortfolioCreate, PortfolioRead
+from app.services.deal_figures import deal_outputs_by_scenario
 
 router = APIRouter(tags=["portfolios"], dependencies=[Depends(require_own_deal)])
 
@@ -139,11 +140,22 @@ async def get_portfolio_summary(portfolio_id: UUID, session: DBSession) -> dict[
     total_noi_stabilized = ZERO
     project_rollups: list[dict[str, Any]] = []
 
-    for portfolio_project in portfolio_projects:
+    deal_models = [
+        await _resolve_portfolio_deal_model(session, portfolio_project)
+        for portfolio_project in portfolio_projects
+    ]
+    # Each deal's whole results, every property's (FOLLOWUPS 403): a scenario
+    # holds one outputs row per property; a one-property deal keeps its own.
+    deal_outputs = await deal_outputs_by_scenario(
+        session, list({m.id for m in deal_models if m is not None})
+    )
+
+    for portfolio_project, deal_model in zip(portfolio_projects, deal_models):
         total_capital += _decimal_or_zero(portfolio_project.capital_contribution)
 
-        deal_model = await _resolve_portfolio_deal_model(session, portfolio_project)
-        outputs = deal_model.operational_outputs if deal_model is not None else None
+        outputs = deal_outputs[deal_model.id] if deal_model is not None else None
+        if outputs is not None and not outputs.rows:
+            outputs = None  # not computed yet
 
         total_project_cost += _decimal_or_zero(
             outputs.total_project_cost if outputs is not None else None
@@ -266,7 +278,6 @@ async def _load_portfolio_projects(
         .options(
             selectinload(PortfolioProject.opportunity),
             selectinload(PortfolioProject.scenario).selectinload(Scenario.projects).selectinload(Project.operational_inputs),
-            selectinload(PortfolioProject.scenario).selectinload(Scenario.operational_outputs),
         )
         .where(PortfolioProject.portfolio_id == portfolio_id)
         .order_by(PortfolioProject.project_id.asc())
@@ -286,7 +297,6 @@ async def _resolve_portfolio_deal_model(
         select(Scenario)
         .options(
             selectinload(Scenario.projects).selectinload(Project.operational_inputs),
-            selectinload(Scenario.operational_outputs),
         )
         .join(Project, Project.scenario_id == Scenario.id)
         .join(Deal, Deal.id == Scenario.deal_id)
