@@ -12454,12 +12454,8 @@ def screen_lot(
     And a lot all of that leaves held for a street-facing door, in a place whose
     text takes one front door on the street end of the building, is all of it
     once more with that door on it (:func:`flats.ingest.end_door.checked`,
-    FOLLOWUPS 179).
-
-    And a lot all of that leaves held for a street-facing door, in a place whose
-    text takes one front door on the street end of the building, is all of it
-    once more with that door on it (:func:`flats.ingest.end_door.checked`,
     FOLLOWUPS 179)."""
+
     def finished(some: Sequence[Design], here: QuadfitLot = lot) -> list[Screened]:
         return _finished(
             here, some, rules=rules, policy=policy, relief=relief, step_deg=step_deg,
