@@ -6,7 +6,9 @@ not to wait for Factory's speed-ups (which still go on). How it works: [factory-
   cleared the laptop within 7 s and the job was requeued and finished right.
 - 12-25 evening: treehouse is Factory's full time (`yields` false). Chrome, FreeCAD, Node and matching letters on all
   three (`tools.sh`); all 149 browser and FreeCAD tests pass on treehouse. FLATS trials cleared all three in seconds.
-- Left: (1) read the log of the first full scan's hand-back (rel33, laptop and predator); (2) a timed trial of side-by-side use of the laptops during a scan (slowdown under ~5%); (3) PC to
+- 12-26: first full scan read in the laptop and predator journals: no overlap. No Factory job started on either after
+  12-25 17:35, so a running job being cleared off is proven by the 12-25 trials, not by this scan.
+- Left: (2) a timed trial of side-by-side use of the laptops during a scan (slowdown under ~5%); (3) PC to
   Linux only if FLATS should borrow it; (4) drop Factory's work on the PC to almost nothing while gaming (suggested to
   Steph; the yes to 60% did not mention it).
 
