@@ -20,7 +20,7 @@ def test_the_defaults_are_the_rulings():
     assert CFG.road_share_pct == 25
     assert CFG.road_from_pods == 3
     assert CFG.homes_per_pod == 4
-    assert CFG.default_per_home_max == 30000
+    assert CFG.default_per_home_max == 100_000
 
 
 def test_a_one_pod_lot_takes_no_road_share_and_is_not_an_estimate():

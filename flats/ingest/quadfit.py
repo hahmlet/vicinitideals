@@ -289,6 +289,7 @@ from flats.ingest import (
     drive_bends,
     drive_elsewhere,
     each_reading,
+    edge_clear,
     either_street,
     far_doors,
     front_max_place,
@@ -2343,6 +2344,9 @@ class QuadfitLot:
     #: which sets it on the second screen of a lot whose plan stands on it);
     #: "": not at all, the plan is read against it at the end.
     utility_closed: str = ""
+    #: Whether the other side of :attr:`drawn_edges` is closed to the plan
+    #: (:func:`flats.ingest.edge_clear.closed`, FOLLOWUPS 508).
+    edges_closed: bool = False
     #: The street ends near the lot (:mod:`flats.geom.stub_end`); empty on a
     #: cul-de-sac lot and where nobody measured them.
     stub_ends: tuple[StubRay, ...] = ()
@@ -3175,7 +3179,7 @@ def envelope_for(
         fallback, lot.facts.envelope_rear_ft, "quadfit", ground=on_lot, yards_read=False
     )
     if lot.lot_geom is None or lot.edges is None or lot.edges.tier is Tier.landlocked:
-        return clear_of_utility.room(lot, quadfit)
+        return _off_closed(lot, quadfit)
     edges = dedicated(lot.edges, rules, lot.zone)
     split = rear_off_alley(lot.edges)
     part = alleyed is not None and part_rear_alley(lot)
@@ -3186,7 +3190,7 @@ def envelope_for(
         depth_rear_ft=depth_rear_ft,
     )
     if setbacks is None:
-        return clear_of_utility.room(lot, quadfit)
+        return _off_closed(lot, quadfit)
     # A utility easement the code forbids building on, assumed along every
     # street line where Steph's ruling reaches the lot (FOLLOWUPS 43).
     setbacks = easement.floored(setbacks, lot.facts.easement_street_ft)
@@ -3227,7 +3231,7 @@ def envelope_for(
         # Only the rear is in doubt, and the court's ground takes no rear:
         # it is cut from the front and side yards these rules do resolve
         # (FOLLOWUPS 33(c)), not the whole lot.
-        return clear_of_utility.room(lot, dataclasses.replace(
+        return _off_closed(lot, dataclasses.replace(
             quadfit, ground=lot.searches.ground(lot.lot_geom, edges, _open_rear(setbacks, strip), less=taken),
             yards_read=True,
         ))
@@ -3263,7 +3267,13 @@ def envelope_for(
             _open_rear(setbacks, strip), side_ft=strip, side_larger_ft=None, larger_side=None
         )
         side_ground = lot.searches.ground(lot.lot_geom, edges, opened, less=taken)
-    return clear_of_utility.room(lot, Envelope(geom, cut, "flats", setbacks, ground, side_ground=side_ground))
+    return _off_closed(lot, Envelope(geom, cut, "flats", setbacks, ground, side_ground=side_ground))
+
+
+def _off_closed(lot: QuadfitLot, env: Envelope) -> Envelope:
+    """``env`` less the ground closed to this screen's plan: under a pipe or a
+    power line, and across a traced district's line."""
+    return edge_clear.room(lot, clear_of_utility.room(lot, env))
 
 
 def _open_rear(setbacks: Setbacks, strip: float) -> Setbacks:
@@ -12075,6 +12085,35 @@ HOME_DOOR_FLAG = "TOWNHOUSE-DOOR-OFF-STREET"
 HOME_DOOR_REASON = "TOWNHOUSE_DOOR_OFF_STREET"
 
 
+def _out_of_green(s: Screened, flag: flag_plan.Flag, reason: str) -> Screened:
+    """``s`` YELLOW with ``flag`` in each view that shows it GREEN."""
+    def ask(x: Any) -> Any:
+        if not flag_plan.view_green(x):
+            return x
+        return dataclasses.replace(
+            x, triage=Triage.yellow if x.triage is Triage.green else x.triage, flags=(*x.flags, flag),
+            reasons=x.reasons if reason in x.reasons else (*x.reasons, reason),
+        )
+
+    return dataclasses.replace(s, screening=ask(s.screening), signed=ask(s.signed))
+
+
+#: What a lot with no measured lot line is held with, and why.
+NO_LINES_FLAG = "ENTRANCE-DRAWN"
+NO_LINES_SOURCE = "no lot line of this lot is measured, so nothing shows its front doors face a street"
+
+
+def lines_known_checked(s: Screened) -> Screened:
+    """``s`` held out of GREEN where the lot has no measured lot line: no street
+    is known to it, so nothing shows the front doors face one (12E31AB18300,
+    release 35's first scan). No other colour moves."""
+    if s.lot.edges is not None or not flag_plan.shown_green(s):
+        return s
+    parts = {"lot": flag_plan.LOT, "design": s.design.key}
+    flag = flag_plan.make(NO_LINES_FLAG, "FACT_UNOBSERVED", parts, source=NO_LINES_SOURCE)
+    return _out_of_green(s, flag, "FACT_UNOBSERVED")
+
+
 def home_doors_checked(s: Screened) -> Screened:
     """``s`` held out of GREEN where it works as four townhouses only and the
     drawn plan stands fewer than all four front doors toward the street its
@@ -12096,16 +12135,7 @@ def home_doors_checked(s: Screened) -> Screened:
         source=f"as drawn, {short} of the {TOWNHOUSE_HOMES} homes' front doors do not have the street in front of them, and the lot works "
         f"only as townhouses, whose doors must each face it ({EACH_TOWNHOUSE_ENTRY[quote.split('#', 1)[0]]})",
     )
-
-    def ask(x: Any) -> Any:
-        if not flag_plan.view_green(x):
-            return x
-        return dataclasses.replace(
-            x, triage=Triage.yellow if x.triage is Triage.green else x.triage, flags=(*x.flags, flag),
-            reasons=x.reasons if HOME_DOOR_REASON in x.reasons else (*x.reasons, HOME_DOOR_REASON),
-        )
-
-    return dataclasses.replace(s, screening=ask(s.screening), signed=ask(s.signed))
+    return _out_of_green(s, flag, HOME_DOOR_REASON)
 
 
 #: Whether :func:`townhouse_checked` screens the townhouses as well.
@@ -12378,7 +12408,12 @@ def screen_lot(
     The very last asks where the plan all of that kept stands: on a public pipe
     or at a power line, the lot is all of it once more with that ground closed
     to the building, and is held YELLOW where no plan stands clear
-    (:func:`flats.ingest.clear_of_utility.checked`)."""
+    (:func:`flats.ingest.clear_of_utility.checked`).
+
+    Just before it, a lot YELLOW on a plan that stands across a traced
+    district's line is all of it once more with the piece across that line
+    closed, taken only where GREEN off it
+    (:func:`flats.ingest.edge_clear.checked`, FOLLOWUPS 508)."""
     def finished(some: Sequence[Design], here: QuadfitLot = lot) -> list[Screened]:
         return _finished(
             here, some, rules=rules, policy=policy, relief=relief, step_deg=step_deg,
@@ -12429,6 +12464,7 @@ def screen_lot(
         )), None)
 
     got = door_end.checked(lot, designs, got, again=closed, roads=roads)
+    got = edge_clear.checked(lot, designs, got, again=closed, shown=shown_drawing)
     return clear_of_utility.checked(lot, designs, got, again=closed, shown=shown_drawing)
 
 
@@ -12541,7 +12577,7 @@ def _finished(
         steps=lambda: steps_elsewhere.Steps(
             doors=_doors_read, clears=lambda s, here: _spot_holds_clear(s, here, policy=policy, relief=relief),
             end=lambda s, here: _end_read(s, here, roads, policy=policy, relief=relief),
-            ground=steps_elsewhere.Ground(terrain, lot.lot_geom),
+            ground=steps_elsewhere.Ground.of(terrain, lot),
         ),
     )
     # And a GREEN whose drive bends over the lot, or meets the street at a
@@ -22445,6 +22481,7 @@ def terrain_at(raw: Path) -> Any:
     return inputs_held.stand_in(Terrain(dem, coarse, state=state), dem, coarse, state)
 
 
+@flag_plan.read_once()
 def _work_chunk(rows: list[dict[str, Any]]) -> list[dict[str, Any]]:
     out: list[dict[str, Any]] = []
     for row in rows:
@@ -22481,8 +22518,11 @@ def _work_chunk(rows: list[dict[str, Any]]) -> list[dict[str, Any]]:
         def last(s: Screened) -> Screened:
             # And one GREEN on a street the city's paving record does not hold
             # (FOLLOWUPS 532), or on townhouses whose doors do not all face the
-            # street (FOLLOWUPS 519): asked last, of the plan the row shows.
-            return home_doors_checked(street_paved.checked(_missed_held(s, missed), _WORKER.get("street_edges")))
+            # street (FOLLOWUPS 519), or on a lot no line of which is measured:
+            # asked last, of the plan the row shows.
+            return home_doors_checked(lines_known_checked(
+                street_paved.checked(_missed_held(s, missed), _WORKER.get("street_edges"))
+            ))
 
         def alone(s: Screened, design: Design) -> Screened:
             # On the floor its own plan stands on (FOLLOWUPS 528).
@@ -22502,7 +22542,9 @@ def _work_chunk(rows: list[dict[str, Any]]) -> list[dict[str, Any]]:
                 (one,) = lower_floor.stood_as(s, known_plan._afresh(lot, Work()), [asked], strips)
                 return last(one)
 
-            streets = [(e.x1, e.y1, e.x2, e.y2) for e in _door_streets(s.lot.edges)]
+            # No line measured: no street to turn the building to.
+            lines = () if s.lot.edges is None else _door_streets(s.lot.edges)
+            streets = [(e.x1, e.y1, e.x2, e.y2) for e in lines]
             return door_plans.tried(last(s), design, HOME_DOOR_FLAG, streets, townhouse_doors, TOWNHOUSE_HOMES, there)
 
         answers = []

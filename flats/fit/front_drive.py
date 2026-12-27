@@ -56,6 +56,7 @@ nothing is classified and every run is kept, as before.
 
 from __future__ import annotations
 
+import dataclasses
 import functools
 import heapq
 import math
@@ -379,6 +380,7 @@ def routed(
     width_ft: float | None = None,
     keep_ft: float = 0.0,
     avoid: BaseGeometry | None = None,
+    barred: Iterable[BaseGeometry] = (),
     shift: float = 0.0,
 ) -> BaseGeometry | None:
     """A drive routed as :func:`_route` routes one (drive-strip-firsttry,
@@ -388,7 +390,8 @@ def routed(
     passes there), half its width plus ``keep_ft`` off every lot line that
     is not a street (a planted strip the plan draws in, Washington County
     CDC 407-6.4), and half its width off ``avoid`` (the precast steps at the
-    doors) outside the parking. None
+    doors) and each of ``barred`` (ground of the lot itself, the same for every
+    plan on it) outside the parking. None
     where no such route reaches a street line, nothing fitting is drawn, or
     no street line is known. The answer is a candidate: the caller measures
     the shape it gets (the raster is half a foot a cell, or coarser on a
@@ -400,11 +403,12 @@ def routed(
         return None
     building, lane, court = (tuple(map(tuple, plan.get(k) or ())) for k in ("building", "lane", "court"))
     return _routed(
-        building, lane, court, lot, tuple(map(tuple, lines)), tuple(map(tuple, streets)), width_ft, keep_ft, avoid, shift
+        building, lane, court, lot, tuple(map(tuple, lines)), tuple(map(tuple, streets)), width_ft, keep_ft, avoid,
+        tuple(barred), shift,
     )
 
 
-@functools.lru_cache(maxsize=256)
+@functools.lru_cache(maxsize=2048)
 def _routed(
     building_ring: tuple[Any, ...],
     lane_ring: tuple[Any, ...],
@@ -415,6 +419,7 @@ def _routed(
     width_ft: float | None,
     keep_ft: float,
     avoid: BaseGeometry | None,
+    barred: tuple[BaseGeometry, ...],
     shift: float,
 ) -> BaseGeometry | None:
     """:func:`routed` of one plan's rings; read of these alone."""
@@ -433,7 +438,7 @@ def _routed(
     wide = _width(lane, building) or (width_ft if width_ft and width_ft > 0 else DRIVE_FT)
     parking = shapely.union_all([g for g in (lane, court) if g is not None])
     return _route(
-        parking, building, land, street_lines, wide, keep_ft=keep_ft, avoid=avoid, strict=True, shift=shift
+        parking, building, land, street_lines, wide, keep_ft=keep_ft, avoid=avoid, barred=barred, strict=True, shift=shift
     )
 
 
@@ -567,6 +572,76 @@ def _side_fed(
     return [got for strip, mouth in candidates if (got := _run(strip, mouth, ang, o, land)) is not None]
 
 
+@dataclasses.dataclass(frozen=True)
+class _Cells:
+    """The raster of one lot (:func:`_route`): each cell's middle, whether it
+    is on the lot, and the points of those that are. Read, never written."""
+
+    x: np.ndarray
+    y: np.ndarray
+    wide: int
+    on: np.ndarray
+    here: np.ndarray
+    points: np.ndarray
+
+    def within(self, geom: BaseGeometry, reach: float) -> np.ndarray:
+        """The cells on the lot no more than ``reach`` from ``geom``. How far
+        is not asked: measuring every cell of a big lot against broken ground
+        took two seconds a drive, and 1N1E27BA -03500 asks for hundreds."""
+        out = np.zeros(len(self.x), dtype=bool)
+        shapely.prepare(geom)
+        out[self.here] = shapely.dwithin(geom, self.points, reach)
+        return out
+
+    def nearer(self, geom: BaseGeometry, reach: float) -> np.ndarray:
+        """The cells on the lot less than ``reach`` from ``geom``."""
+        return self.within(geom, math.nextafter(reach, -math.inf))
+
+
+@functools.lru_cache(maxsize=4)
+def _cells(land: BaseGeometry, res: float, start: float) -> _Cells | None:
+    """The raster of ``land``, one for every drive sought on it: a lot asks
+    for thousands (32E05D 00209), and only the plan differs."""
+    x0, y0, x1, y1 = land.bounds
+    xs, ys = np.arange(x0 + start, x1, res), np.arange(y0 + start, y1, res)
+    if not len(xs) or not len(ys):
+        return None
+    gx, gy = np.meshgrid(xs, ys)
+    x, y = gx.ravel(), gy.ravel()
+    shapely.prepare(land)
+    on = shapely.contains_xy(land, x, y)
+    # Nothing is asked of a cell off the lot: neither its distances nor its cost.
+    here = np.flatnonzero(on)
+    return _Cells(x, y, len(xs), on, here, shapely.points(x[here], y[here]))
+
+
+@functools.lru_cache(maxsize=16)
+def _lines_from(
+    land: BaseGeometry, streets: tuple[LineString, ...], res: float, start: float, reach: float
+) -> tuple[np.ndarray, np.ndarray]:
+    """How far each cell of :func:`_cells` is from the lot lines that are not
+    streets (past ``reach``, no matter how far), and which are on a street's."""
+    cells = _cells(land, res, start)
+    assert cells is not None
+    street = shapely.union_all(list(streets))
+    walls = land.boundary.difference(street.buffer(TOL_FT))
+    clear = np.full(len(cells.x), np.inf)
+    if not walls.is_empty:
+        by = cells.within(walls, reach)[cells.here]
+        clear[cells.here[by]] = shapely.distance(cells.points[by], walls)
+    return clear, cells.within(street, res)
+
+
+@functools.lru_cache(maxsize=32)
+def _barred_from(land: BaseGeometry, res: float, start: float, off: BaseGeometry, reach: float) -> np.ndarray:
+    """The cells of :func:`_cells` nearer than ``reach`` to ``off``."""
+    cells = _cells(land, res, start)
+    assert cells is not None
+    if off.is_empty:
+        return np.zeros(len(cells.x), dtype=bool)
+    return cells.nearer(off, reach)
+
+
 def _route(
     parking: BaseGeometry,
     building: BaseGeometry,
@@ -576,13 +651,14 @@ def _route(
     *,
     keep_ft: float = 0.0,
     avoid: BaseGeometry | None = None,
+    barred: Sequence[BaseGeometry] = (),
     strict: bool = False,
     shift: float = 0.0,
 ) -> BaseGeometry | None:
     """The drive, ``wide`` across, from ``parking`` to a street line over
     ``land``, or None where none fits. ``keep_ft``, ``avoid`` and ``strict``
     hold it harder (:func:`routed`): its centre that much further off the
-    lot lines that are not streets, half its width off ``avoid`` outside the
+    lot lines that are not streets, half its width off ``avoid`` and ``barred`` outside the
     parking, and (``strict``) none of :data:`TOL_FT`'s slack off the lines
     or the building.
 
@@ -604,45 +680,19 @@ def _route(
         else max(1.0, max(x1 - x0, y1 - y0) / ROUTE_CELLS)
     )
     start = res * ((0.5 + shift) % 1.0)
-    xs = np.arange(x0 + start, x1, res)
-    ys = np.arange(y0 + start, y1, res)
-    if not len(xs) or not len(ys):
+    cells = _cells(land, res, start)
+    if cells is None:
         return None
-    gx, gy = np.meshgrid(xs, ys)
-    flat_x, flat_y = gx.ravel(), gy.ravel()
-    shapely.prepare(land)
-    on = shapely.contains_xy(land, flat_x, flat_y)
-    # Nothing is asked of a cell off the lot: neither its distances here nor
-    # its cost below.
-    here = np.flatnonzero(on)
-    pts = shapely.points(flat_x[here], flat_y[here])
-
-    def within(geom: BaseGeometry, reach: float) -> np.ndarray:
-        """The cells on the lot no more than ``reach`` from ``geom``. How far
-        is not asked: measuring every cell of a big lot against broken ground
-        took two seconds a drive, and 1N1E27BA -03500 asks for hundreds."""
-        out = np.zeros(len(flat_x), dtype=bool)
-        shapely.prepare(geom)
-        out[here] = shapely.dwithin(geom, pts, reach)
-        return out
-
-    def nearer(geom: BaseGeometry, reach: float) -> np.ndarray:
-        """The cells on the lot less than ``reach`` from ``geom``."""
-        return within(geom, math.nextafter(reach, -math.inf))
-
-    street = shapely.union_all(list(streets))
-    walls = land.boundary.difference(street.buffer(TOL_FT))
-    # Past the room the drive keeps and the spare it likes, no matter how far.
-    clear = np.full(len(flat_x), np.inf)
-    if not walls.is_empty:
-        by = within(walls, half + max(keep_ft, PREFER_CLEAR_FT))[here]
-        clear[here[by]] = shapely.distance(pts[by], walls)
+    flat_x, flat_y, on = cells.x, cells.y, cells.on
+    clear, to_street = _lines_from(land, tuple(streets), res, start, half + max(keep_ft, PREFER_CLEAR_FT))
     shapely.prepare(parking)
     inside = shapely.contains_xy(parking, flat_x, flat_y) & on
     slack = 0.0 if strict else TOL_FT
-    ok = on & (clear >= half + keep_ft - slack) & ~nearer(building, half - slack)
+    ok = on & (clear >= half + keep_ft - slack) & ~cells.nearer(building, half - slack)
     if avoid is not None and not avoid.is_empty:
-        ok &= inside | ~nearer(avoid, half)
+        ok &= inside | ~cells.nearer(avoid, half)
+    for off in barred:
+        ok &= inside | ~_barred_from(land, res, start, off, half)
     # The drive leaves from where the parking holds its whole width; a lane
     # drawn narrower than the drive, or hard on a line, still starts it.
     paved = inside & ok
@@ -651,20 +701,20 @@ def _route(
         ok = ok | inside
     # The drive's centre comes onto the street line: its end spans the line
     # across its whole width, clear of the lines either side.
-    target = ok & within(street, res)
+    target = ok & to_street
     if not paved.any() or not target.any():
         return None
     spare = np.clip((half + PREFER_CLEAR_FT - clear) / PREFER_CLEAR_FT, 0.0, 1.0)
     weight = np.where(inside, 1.0, 1.0 + CROWD_COST * spare)
-    cells = [(float(flat_x[i]), float(flat_y[i])) for i in _cheapest(paved, target, ok, weight, len(xs), res)]
-    if not cells:
+    way = [(float(flat_x[i]), float(flat_y[i])) for i in _cheapest(paved, target, ok, weight, cells.wide, res)]
+    if not way:
         return None
     # Strict (:func:`routed`): the cells' own path, uncut, so no corner is
     # shaved closer to the building than the cells were held.
     path = (
-        shapely.Point(cells[0])
-        if len(cells) < 2
-        else LineString(cells) if strict else LineString(cells).simplify(res / 2.0)
+        shapely.Point(way[0])
+        if len(way) < 2
+        else LineString(way) if strict else LineString(way).simplify(res / 2.0)
     )
     drive = path.buffer(half).intersection(land)
     return None if drive.is_empty else drive

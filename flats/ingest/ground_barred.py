@@ -31,10 +31,9 @@ The run from the parking to its street where the row draws none is
 from __future__ import annotations
 
 import dataclasses
+import functools
 from collections.abc import Callable, Mapping
 from typing import Any
-
-from shapely import union_all
 
 from flats.fit import front_drive
 from flats.fit.kept_plan import polygon
@@ -102,15 +101,19 @@ def over(s: Any, lot: Any) -> tuple[tuple[str, str, float], ...]:
     return tuple(out)
 
 
+@functools.lru_cache(maxsize=16)
+def _grown(ground: Any, off_ft: float) -> Any:
+    """A lot's barred ground, grown once for every drive sought past it."""
+    return ground.buffer(off_ft)
+
+
 def routed_clear(plan: Mapping[str, Any], lot: Any, *, avoid: Any | None = None, **how: Any) -> Any | None:
     """:func:`flats.fit.front_drive.routed` of ``plan`` on ``lot``, kept off
     the barred ground too; where no such route is, the one it finds without."""
     ground = tuple(barred(lot).values())
     for off_ft in (ROUTE_OFF_FT, 0.0) if ground else ():
-        off = [g.buffer(off_ft) for g in ground]
-        clear = front_drive.routed(
-            plan, lot.lot_geom, avoid=union_all([*off, *([] if avoid is None else [avoid])]), **how
-        )
+        off = tuple(_grown(g, off_ft) for g in ground)
+        clear = front_drive.routed(plan, lot.lot_geom, avoid=avoid, barred=off, **how)
         if clear is not None:
             return clear
     return front_drive.routed(plan, lot.lot_geom, avoid=avoid, **how)

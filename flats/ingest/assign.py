@@ -668,7 +668,7 @@ def assign(
 
     from flats.geom.institutional import load_rules as institutional_rules
     from flats.geom import owner_record
-    from flats.ingest import owner_holds, reader_holds, recorded_area
+    from flats.ingest import hose_unread, owner_holds, reader_holds, recorded_area
     from flats.ingest.institutional import by_lot, lift, lifted
 
     institutional = institutional or (Path(meta["institutional"]) if meta.get("institutional") else None)
@@ -871,6 +871,10 @@ def assign(
     both, reader_held = reader_holds.held(both, reader_holds.load())
     say(f"held by a reader: {len(reader_held):,} lots YELLOW until the item each names is settled")
 
+    # Last: no row leaves GREEN, or without a word, whose hose nobody measured.
+    both, hose_held, hose_green = hose_unread.held(both)
+    say(f"fire hose: {len(hose_held):,} YELLOW lots say it was not measured; {len(hose_green):,} of them were GREEN")
+
     church_lots = None
     if church is not None:
         from flats.ingest.church import keys as church_keys
@@ -916,6 +920,8 @@ def assign(
             "retail_held_lots": shops_held,
             "reader_held_lots": reader_held,
             "recorded_area_held_lots": ground_held,
+            "hose_unread_lots": len(hose_held),
+            "hose_unread_were_green": hose_green,
             "church_lots": church_lots,
             "ruled_red_were_scanned": ruled_measured,
             "lot_map_date": lot_map_meta.get("map_date"),

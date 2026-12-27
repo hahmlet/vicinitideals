@@ -108,6 +108,7 @@ and the estimate it was started under (``need_gb``).
 
 from __future__ import annotations
 
+import gc
 import hashlib
 import json
 import math
@@ -199,6 +200,9 @@ PARENT_TRIM_SECONDS = 60.0
 #: A worker whose lot peaked above this hands its freed heap back after it,
 #: or the high-water of that lot would stay resident for the rest of the run.
 TRIM_MB = 1024.0
+#: A worker whose lot peaked above this collects what it left first: three lots
+#: in a row were booked at 12 GB for the first of them (2026-12-26).
+COLLECT_MB = 2048.0
 
 #: Chunks per worker the costs are cut to: the finer, the shorter the tail
 #: a run ends on (its last chunks are its cheapest lots).
@@ -978,6 +982,10 @@ def screen_one(
         rss = max(0.0, rss - shared_mb)
     acres = _acres(row)
     if (peak is not None and peak >= TRIM_MB) or (peak is None and acres >= 1.0):
+        if peak is not None and peak >= COLLECT_MB:
+            # A lot and its searches name each other, so they stand until they
+            # are collected, and the next lots would be booked at their size.
+            gc.collect()
         _trim()
     for record in records:
         record["_row"] = index

@@ -63,7 +63,12 @@ def test_the_template_files_hold_the_five_closings_figures(name) -> None:
     assert _fee(senior["source"]) == 0.93
     assert "five real closings" in senior["source"]["placeholder_note"]
     if name == "agency_bond_new_construction":
-        return                       # no taxable loan, and its junior is not the sponsor's
+        # No taxable loan; its junior bonds took the same 10% compounding on
+        # 12-27 (scripts/nc_junior_bond_10.py, tests/api/test_nc_junior_bond_10.py).
+        junior = mods["Subordinate bonds"]["source"]
+        assert junior["interest_rate_pct"] == 10 and junior["leftover_cash"]["compounds"] is True
+        assert "five real closings" in junior["placeholder_note"]
+        return
     sponsor = mods[SPONSOR]["source"]
     assert sponsor["interest_rate_pct"] == 10 and sponsor["leftover_cash"]["compounds"] is True
     taxable = mods[TAXABLE]

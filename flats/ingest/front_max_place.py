@@ -41,6 +41,7 @@ import numpy as np
 import shapely
 from shapely import affinity
 
+from flats.fit.searches import exact, kept
 from flats.score import flags as flag_plan
 from flats.score.paper import court_across
 from flats.score.screen import (
@@ -333,7 +334,25 @@ def no_place(s: Any, owed: Owed | None, ground: Any = None) -> bool:
     line = float(cap) + FRONT_MAX_DRAWN_TOL_FT + RASTER_FT
     foot = s.design.footprint
     court = parked(s)
-    land = shapely.union_all([g for g in (env, ground if ground is not None else s.lot.lot_geom) if g is not None])
+    ground = ground if ground is not None else s.lot.lot_geom
+    # Asked again of every plan the search stands on the same ground, and
+    # nothing of where that plan stands is read: worked out once a ground.
+    key = (
+        exact(env), exact(ground), tuple(x.tobytes() for x in owed.streets), owed.every, owed.slack_ft,
+        share, line, foot.width_ft, foot.depth_ft, court,
+    )
+    return kept(
+        s.lot, "front max place", key,
+        lambda: _nowhere(env, ground, owed, share, line, foot.width_ft, foot.depth_ft, court),
+    )
+
+
+def _nowhere(
+    env: Any, ground: Any, owed: Owed, share: float, line: float, wide: float, high: float,
+    court: tuple[float, float] | None,
+) -> bool:
+    """:func:`no_place`, swept over the ground."""
+    land = shapely.union_all([g for g in (env, ground) if g is not None])
     span = max(land.bounds[2] - land.bounds[0], land.bounds[3] - land.bounds[1]) * math.sqrt(2.0)
     cell = max(CELL_FT, span / CELLS_MAX)
     slop = SLOP_FT + cell / 2.0
@@ -344,7 +363,6 @@ def no_place(s: Any, owed: Owed | None, ground: Any = None) -> bool:
         for segs in owed.streets for x1, y1, x2, y2, _ in segs if math.hypot(x2 - x1, y2 - y1) >= 10.0
     ]
     sweep: Sequence[float] = [*dict.fromkeys(round(a, 1) for a in own), *np.arange(0.0, 90.0, STEP_DEG)]
-    wide, high = foot.width_ft, foot.depth_ft
     for deg in sweep:
         e, g = (affinity.rotate(x, -deg, origin=origin) for x in (env, land))
         minx, miny, maxx, maxy = g.union(e).bounds

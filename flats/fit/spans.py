@@ -25,7 +25,9 @@ last is a stack of grids: the same methods answer one grid or a whole sweep.
 from __future__ import annotations
 
 import math
+from collections import OrderedDict
 from typing import Any, Callable, Sequence
+from weakref import ref
 
 import numpy as np
 import shapely
@@ -34,6 +36,12 @@ import shapely
 FAR = 1 << 29
 #: Widths a :class:`Bits` grid remembers its rows at.
 WIDTHS_KEPT = 3
+#: Bytes of those joined rows held at once by every grid there is. A lot's
+#: searches are counted by their cells alone, and these are thirty times as many:
+#: on a half acre at an eighth of a foot two gigabytes a screen, five screens of
+#: it held together (1S102BD03800, 2026-12-26, twelve in all). Past it the rows
+#: asked longest ago go, and are joined again if they are asked again.
+WIDES_BYTES = 512_000_000
 #: Words of :class:`Bits` worked on together: what a processor's cache holds.
 BLOCK_WORDS = 1 << 16
 #: ``_LOW[n]`` is a word with its ``n`` lowest bits set.
@@ -311,10 +319,40 @@ class Runs(Rows):
         return Bits(_span_bits(self.x[0], -self.x[1], _words(self.cols)), self.cols)
 
 
+class _Wides:
+    """The joined rows every :class:`Bits` holds, the one asked longest ago
+    first, no more than :data:`WIDES_BYTES` of them."""
+
+    def __init__(self) -> None:
+        self._held: OrderedDict[int, tuple[ref[Bits], ref[Bits], int, int]] = OrderedDict()
+        self.size = 0
+
+    def asked(self, of: Bits, w: int, at: Bits) -> None:
+        """``of`` was asked its cells ``w`` in a row, and answered from
+        ``at``."""
+        word, size = id(at), at.x.nbytes * len(at._levels)
+        got = self._held.pop(word, None)
+        self.size += size - (got[3] if got else 0)
+        self._held[word] = (*(got[:2] if got else (ref(of), ref(at, lambda _: self._gone(word)))), w, size)
+        while self.size > WIDES_BYTES and len(self._held) > 1:
+            _word, (of_ref, _at, wide, less) = self._held.popitem(last=False)
+            self.size -= less
+            held = of_ref()
+            if held is not None:
+                held._wides.pop(wide, None)
+
+    def _gone(self, word: int) -> None:
+        got = self._held.pop(word, None)
+        self.size -= got[3] if got else 0
+
+
+_WIDES = _Wides()
+
+
 class Bits(Rows):
     """Bit ``c % 64`` of ``x[c // 64]`` is a row's cell ``c``."""
 
-    __slots__ = ("_wides",)
+    __slots__ = ("_wides", "__weakref__")
     join = np.bitwise_and
 
     def __init__(self, x: np.ndarray, cols: int) -> None:
@@ -349,7 +387,9 @@ class Bits(Rows):
             if len(self._wides) >= WIDTHS_KEPT:
                 del self._wides[next(iter(self._wides))]
         self._wides[w] = at
-        return Starts(at.over(d), True)
+        got = Starts(at.over(d), True)
+        _WIDES.asked(self, w, at)
+        return got
 
     @staticmethod
     def _held(x: np.ndarray) -> np.ndarray:

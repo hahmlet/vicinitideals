@@ -22,6 +22,7 @@ import shapely
 from shapely import affinity
 
 from flats.designs.model import Orientation
+from flats.fit import spans
 from flats.fit.raster import EDGE_EPS, MIN_PART_SQFT, rasterize_all
 from flats.fit.rectangle import Fitter, only_orientation
 from flats.fit.spans import Bits, Runs
@@ -261,3 +262,25 @@ def test_a_real_lot_is_read_as_it_is_corner_by_corner(at):
             assert (ends is None) == (_windows(cells, d, w) is None)
             if ends is not None and not over:
                 assert np.array_equal(ends[0], _windows(cells, d, w))
+
+
+def test_the_joined_rows_held_are_bounded_over_every_grid(monkeypatch) -> None:
+    """1S102BD03800 (2026-12-26): counted by their cells, five screens' grids
+    held 10 GB of them."""
+    held = spans._Wides()
+    monkeypatch.setattr(spans, "_WIDES", held)
+    rng = np.random.default_rng(3)
+    cells = [rng.random((60, 200)) > 0.02 for _ in range(6)]
+    asks = [(d, w) for w in (3, 5, 8) for d in (2, 9, 17)]
+    want = [[Bits.of(c).starts(d, w).x.copy() for d, w in asks] for c in cells]
+    assert held.size == 0 and not held._held  # gone with their grids
+    monkeypatch.setattr(spans, "WIDES_BYTES", 60_000)
+    grids = [Bits.of(c) for c in cells]
+    for _round in range(2):
+        for grid, answers in zip(grids, want):
+            for (d, w), answer in zip(asks, answers):
+                assert (grid.starts(d, w).x == answer).all()
+                kept = [at for g in grids for at in g._wides.values()]
+                assert held.size == sum(at.x.nbytes * len(at._levels) for at in kept) <= 60_000
+    del grids, grid, kept
+    assert held.size == 0

@@ -166,6 +166,7 @@
           <th>Verdict</th>
           <th>If signed</th>
           <th class="col-right" title="County value / homes the lot could hold. A label; it never changes the colour.">Price per home</th>
+          <th class="col-right" title="The county's last recorded sale of this lot: shown, not used in the price per home. One deed can cover several lots, so the amount may be for more than this one.">Last sale</th>
           <th>Per design</th>
           <th>County map says</th>
         </tr>
@@ -187,6 +188,10 @@
               title="{{ lot.price.pods }} pod(s), {{ lot.price.homes }} homes{% if lot.price.source %}; {{ lot.price.source }}, {{ lot.price.as_of }}{% endif %}">
             {{ lot.price.text }}{% if lot.price.estimate and lot.price.per_home is not none %} <span class="badge badge-orange" title="More than one pod: new roads or a land division may need a review.">ESTIMATE</span>{% endif %}
             {% if lot.price.homes %}<div class="muted" style="font-size:11px">{{ lot.price.homes }} homes</div>{% endif %}
+            {% if lot.price.source %}<div class="muted ppu-source" style="font-size:11px">{{ lot.price.source }}</div>{% endif %}
+          </td>
+          <td class="col-right sale-cell" style="font-size:12px">
+            {% if lot.price.last_sale %}${{ "{:,.0f}".format(lot.price.last_sale.amount) }}{% if lot.price.last_sale.month %}<div class="muted" style="font-size:11px">{{ lot.price.last_sale.month }}</div>{% endif %}{% else %}<span class="muted">—</span>{% endif %}
           </td>
           <td style="font-size:12px">
             {% for r in lot.results %}
