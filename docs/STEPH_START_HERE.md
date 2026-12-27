@@ -1,17 +1,17 @@
 # Steph: start here
 
-Kept short by the agent. Last updated 2026-12-27, 3 PM PT. Phone copy (update it with this file): https://claude.ai/artifact/Ftvnnaq1vdX7fGVAXJySeq. Older items: [HUMAN_TODO.md](HUMAN_TODO.md).
+Kept short by the agent. Last updated 2026-12-27, 4 PM PT. Phone copy (update it with this file): https://claude.ai/artifact/Ftvnnaq1vdX7fGVAXJySeq. Older items: [HUMAN_TODO.md](HUMAN_TODO.md).
 
 ## Where things stand
 
 - **Live now:** 6,995 green lots, 37,870 yellow, 542,950 red.
-- **Next release:** the side-door building, plus your answers of December 27. About 6,570 more lots turn green on the side door so far, with 70% of the recheck back. Later checks, windows included, will hold some of them, and a share is read by eye before it goes live.
+- **Next release:** the side-door building, plus your answers of December 27. It would take green lots to 15,123 with the five-window end wall, fewer without it. The new ones are being checked and a share read by eye before it goes live.
 - **The release after:** driveways in side yards in Clackamas County (about 286 lots; they need a recheck).
 - **Also running:** the search for published parking studies, and the suburb street-parking count (due December 28, information only).
 
 ## Waiting on your answer
 
-Nothing right now.
+1. **Should the price per home count only the one building we've shown fits?** Today the Lots page divides the land price by how many homes the lot's size could hold, so a 15,000 sq ft lot is priced over 8 homes. We've only shown that one building of 4 fits. Of the 8,820 new green lots coming, 5,169 are at or under $100,000 a home that way, but only 1,240 with one building. Pick: yes, one building, with the other figure beside it. No colour changes.
 
 ## For you to do, when you like
 
