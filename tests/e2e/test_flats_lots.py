@@ -342,3 +342,29 @@ def test_a_lot_page_says_when_a_rear_alley_stops_short(
     expect(row).to_contain_text(" ft of ")
     expect(row).to_contain_text("%")
     expect(row).to_contain_text("only the covered stretch counts as alley")
+
+
+def test_the_windows_filter_finds_a_lot_that_says_which_wall_and_keeps_the_other_filters(
+    logged_in_page: Page, base_url: str
+) -> None:
+    """FOLLOWUPS 187: "Any wall short of window" lists lots whose own page says
+    so, and the colour buttons keep it beside the nearby-sales tick (550)."""
+    page = logged_in_page
+    page.goto(f"{base_url}/flats/lots")
+    if page.get_by_text("No completed run has been loaded").count():
+        pytest.skip("no run loaded on this instance")
+    page.locator("#windows-filter").select_option("short")
+    page.locator("#nearby-filter").check()
+    page.get_by_role("button", name="Show").click()
+    expect(page.locator("#windows-filter")).to_have_value("short")
+    page.locator("a[href*='colour=green']").first.click()
+    expect(page.locator("#windows-filter")).to_have_value("short")
+    expect(page.locator("#nearby-filter")).to_be_checked()
+
+    page.goto(f"{base_url}/flats/lots?windows=short")
+    if page.get_by_text("No lots match.").count():
+        pytest.skip("this run was assigned before the windows were checked")
+    page.locator("#lot-table tbody tr td a").first.click()
+    said = page.locator("[data-flag='WINDOWS-SHORT'], [data-flag='WINDOWS-HELD']").first
+    expect(said).to_be_visible()
+    expect(said).to_contain_text("window")
