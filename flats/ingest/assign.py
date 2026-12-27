@@ -875,19 +875,30 @@ def assign(
     both, hose_held, hose_green = hose_unread.held(both)
     say(f"fire hose: {len(hose_held):,} YELLOW lots say it was not measured; {len(hose_green):,} of them were GREEN")
 
-    # After every hold: it asks only what is still GREEN (FOLLOWUPS 187).
-    from flats.ingest import window_check
+    from datetime import date
 
+    from flats.ingest import state_waiver, window_check
+    from flats.rules.loader import law_on
+
+    law_day = date.fromisoformat(meta["law_on"]) if meta.get("law_on") else law_on()
+    places, waiver_rules = state_waiver.places_of(lot_rows), state_waiver.load_rules()
+
+    # After every hold: it asks only what is still GREEN (FOLLOWUPS 187).
     windows: dict[str, Any] | None = None
     if quadfit_dir is not None and (quadfit_dir / window_check.LOTS).is_file():
         green = {str(t).rstrip() for t in both.loc[both["colour"] == "green", "TLID"]}
         window_rules = window_check.load_rules()
         both, windows = window_check.run(
             both, window_check.street_table(quadfit_dir, green), window_rules, window_check.load_glass(),
-            window_check.ground_at(meta.get("dem")),
+            window_check.ground_at(meta.get("dem")), window_check.swap_at(meta.get("dem")), waiver_rules.windows,
+            lambda row, doors, on: state_waiver.window_words(
+                row, places.get(str(row["TLID"]).rstrip()), waiver_rules, law_day, doors, on),
         )
         say(f"windows: {len(windows['lots']):,} GREEN lots miss their place's window rule or were not judged "
-            f"({window_rules.colour}; side-door plans {window_rules.side_door_only}); {len(windows['held']):,} held YELLOW")
+            f"({window_rules.colour}; side-door plans {window_rules.side_door_only}); {len(windows['held']):,} held YELLOW "
+            f"({', '.join(f'{k} {v:,}' for k, v in windows['held_by_place'].items()) or 'none'})")
+        for why, lots_ in windows["not_judged"].items():
+            say(f"windows: {len(lots_):,} not judged, {why}")
     else:
         # A street-end GREEN rests on this check alone, so one cannot go unasked.
         if "drawing" in both and (unasked := window_check.side_door_greens(both)):
@@ -898,13 +909,7 @@ def assign(
         say("windows: NOT CHECKED -- no quadfit lot table to read the street lines from")
 
     # After everything that can turn a lot RED: a note on a RED, never a colour (FOLLOWUPS 557).
-    from datetime import date
-
-    from flats.ingest import state_waiver
-    from flats.rules.loader import law_on
-
-    law_day = date.fromisoformat(meta["law_on"]) if meta.get("law_on") else law_on()
-    both, waivers = state_waiver.run(both, state_waiver.places_of(lot_rows), state_waiver.load_rules(), law_day)
+    both, waivers = state_waiver.run(both, places, waiver_rules, law_day)
     say(f"state waiver: {sum(map(len, waivers['lots'].values())):,} RED lots miss only a design rule the city must waive on request")
 
     church_lots = None
