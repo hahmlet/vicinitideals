@@ -19,3 +19,5 @@ Standing rule meanwhile: 2026-10-14, design details not checked do not block GRE
 **Building depth and the end wall (12-27, factory's glass estimate 80.7 sq ft; end wall only, fit of a deeper building not tested):** of the 856 end-glass GREENs, 856 hold at 25 ft outside depth, 808 at 26 ft, 679 at 28 ft. Limits: 37 / 23 / 1 in of foundation showing; the factory's counted wall is taller at depth (18.6 / 19.0 / 19.3 ft). Of the 169 judged at 15 percent on glass alone, 121 hold at 26 ft, none at 28.
 
 **Before any deeper building is screened:** `building_glass.yaml` holds one wall height, floor height and end width, and the check never looks at which design a lot was screened on, so a deeper building could pass wrongly. Set sizes and windows per design, read the ground on that design's footprint, and refuse to judge a design with no sizes.
+
+**STEPH 2026-12-27 (start-here page):** "Yes to both" windows (third side-door window; five end-wall windows on corners, only where nothing else works); "Yes" to the State rule, glass only, where Washington Co, Clackamas Co and Beaverton are silent; "Yes": a window miss turns a lot YELLOW. Building: flats/windows-answers-1227.

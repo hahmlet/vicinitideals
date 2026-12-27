@@ -9,3 +9,5 @@
 **Waiting on:** the factory's wall sizes and windows at each size (asked 12-27). 78 ft wide is its narrowest. Design changes need Steph's yes.
 
 **Test:** the 5,956 judged lots answer exactly as before; table cites match window_rules.yaml.
+
+**12-27:** table BUILT for the factory's 31 sizes (flats/window-needs-560 229e924af, not merged): one set per size meets every place judged but Gresham. Open: ground-floor heights and sill heights from the factory; Steph: should the back wall be good enough to face a street (36 of 5,956 lots)? Pick: no.
