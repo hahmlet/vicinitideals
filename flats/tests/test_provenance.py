@@ -528,3 +528,23 @@ def test_a_layers_documents_are_the_ones_layer_of_files_under_it(layer: str) -> 
     # and not the proof copy they were cut from.
     store = ProvenanceStore()
     assert store.documents_of(layer) == [p for p in store.documents() if store.layer_of(p) == layer]
+
+
+def test_a_frozen_process_lists_the_store_once(tmp_path, monkeypatch) -> None:
+    """The web server's store cannot change under it (FOLLOWUPS 559)."""
+    from flats.provenance import sections, store as store_module
+
+    monkeypatch.setattr(store_module, "_FROZEN", None)  # and put back after
+    asked: list[int] = []
+    monkeypatch.setattr(sections, "_read_splits", lambda _s: asked.append(1) or {})
+    here = ProvenanceStore(tmp_path)
+    sections.splits(here), sections.splits(here)
+    assert len(asked) == 2  # not frozen: the disk is read every time
+
+    store_module.freeze()
+    sections.splits(here), sections.splits(here)
+    assert len(asked) == 3
+    with store_module.frozen():
+        sections.splits(here)
+    sections.splits(here)
+    assert len(asked) == 3  # a batch inside it neither forgets nor ends it

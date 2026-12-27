@@ -131,7 +131,7 @@ from flats.rules.fields import FIELDS
 from flats.rules.net_area import SHOWN as net_area_shown
 from flats.rules.ledger import CoverageRow, read_coverage
 from flats.score import price as price_calc
-from flats.rules.loader import MIN_RULING, law_on
+from flats.rules.loader import MIN_RULING, law_on, load_rules
 from flats.rules.model import (
     CROSSREF_OUTCOMES,
     CROSSREF_WORK,
@@ -232,6 +232,16 @@ def _layers() -> dict[str, Layer]:
 
 
 @lru_cache(maxsize=1)
+def _read_layers() -> dict[str, Layer]:
+    """The rule files as written, no trust applied: what the work queues read.
+
+    Parsing them takes over 2 s on the server, and the hand-off did it twice
+    an open.
+    """
+    return load_rules()
+
+
+@lru_cache(maxsize=1)
 def _store() -> ProvenanceStore:
     return ProvenanceStore()
 
@@ -277,8 +287,8 @@ def warm_reading() -> None:
     """
     try:
         _reading_tally()
-        feed(store=_store(), ruled=True)
-        word_orders()
+        feed(store=_store(), ruled=True, layers=_read_layers())
+        word_orders(_read_layers())
     except Exception:  # noqa: BLE001 — warming is best effort
         pass
 
@@ -1646,14 +1656,18 @@ async def flats_feedback(
         reading_orders, _layers(), _store(), overrides=await _reading_inbox(session)
     )
     scanned = await run_in_threadpool(
-        feed, store=_store(), ruled=True, overrides=await _inbox_rulings(session)
+        feed,
+        store=_store(),
+        ruled=True,
+        layers=_read_layers(),
+        overrides=await _inbox_rulings(session),
     )
     ordered_fetches = [c for c in scanned if c.outcome in CROSSREF_WORK]
     # Word rulings order work of a fourth kind, and the loudest of it: "this
     # city measures it differently" says numbers already in production were
     # read against the wrong thing.
     ordered_words = await run_in_threadpool(
-        word_orders, overrides=await _word_inbox(session)
+        word_orders, _read_layers(), overrides=await _word_inbox(session)
     )
     return templates.TemplateResponse(
         request,

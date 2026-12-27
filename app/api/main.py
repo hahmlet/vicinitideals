@@ -702,7 +702,10 @@ def create_app() -> FastAPI:
         from app.api.routers.ui_flats_check import warm
         from app.api.routers.ui_flats_code import warm as warm_code
         from flats.provenance import spelling
+        from flats.provenance.store import freeze
 
+        # Before any thread asks the store anything.
+        freeze()
         threading.Thread(target=warm, name="flats-check-warm", daemon=True).start()
         threading.Thread(target=warm_reading, name="flats-reading-warm", daemon=True).start()
         threading.Thread(target=warm_code, name="flats-code-warm", daemon=True).start()
