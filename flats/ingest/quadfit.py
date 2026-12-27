@@ -291,6 +291,7 @@ from flats.ingest import (
     each_reading,
     edge_clear,
     either_street,
+    end_door,
     far_doors,
     front_max_place,
     ground_barred,
@@ -5039,17 +5040,20 @@ def front_doors(
     None where nothing ties the doors to the front: another rule, no front
     named, a design whose door face is not stated (the screen keeps the
     worse front for it instead), or the side-door search, whose doors face
-    a side yard and which is held out of GREEN already (:func:`side_doors`).
+    a side yard and which is held out of GREEN already (:func:`side_doors`) --
+    unless a front door stands on the building's street end, which then faces
+    that front (:mod:`flats.ingest.end_door`).
     ``streets`` is the lot's edges as the streets lie (``here.edges`` where
     not given)."""
-    if design.door_face != "width" or here.facts.entrance_side_fit is not None:
+    end = here.facts.end_door
+    if design.door_face != "width" or here.facts.entrance_side_fit is not None and not end:
         return None
     return entrance_doors(
         front_lot_line_rule(rules),
         front,
         door_bearings(here, streets),
         here.front_bearings,
-        door_limit(rules, design),
+        door_rule(rules, design) if end else door_limit(rules, design),
     )
 
 
@@ -5134,6 +5138,24 @@ def _doors_face_a_street(
     streets the doors may face, so where the only one lies across the court it
     is the nearest there is (1S113DB01400, a private road by its end and
     Dogwood Ln 70 ft off past the cars; FOLLOWUPS 531)."""
+    if len({tuple(p) for p in ring}) < 3:
+        return False
+    return bool(walls_facing(ring, _door_walls(ring, width_ft), lines, tol_deg, runs, reach_ft, court, first=True))
+
+
+def walls_facing(
+    ring: Sequence[Sequence[float]],
+    walls: Sequence[tuple[tuple[float, ...], tuple[float, ...]]],
+    lines: Sequence[tuple[float, float, float, float]],
+    tol_deg: float,
+    runs: Sequence[Sequence[tuple[float, float]]] = (),
+    reach_ft: float = DOOR_STREET_REACH_FT,
+    court: Sequence[Sequence[float]] | None = None,
+    *,
+    first: bool = False,
+) -> list[tuple[tuple[float, ...], tuple[float, ...]]]:
+    """Which of the drawn building ``ring``'s ``walls`` face the street
+    (:func:`_doors_face_a_street`); the first found alone where ``first``."""
     from shapely.geometry import LineString, Polygon
 
     pts = [tuple(p) for p in ring]
@@ -5141,8 +5163,8 @@ def _doors_face_a_street(
         pts = pts[:-1]
     runs = [tuple(r) for r in runs if len(r) >= 2]
     if len(pts) < 3 or not (lines or runs):
-        return False
-    walls = _door_walls(pts, width_ft)
+        return []
+    got: list[tuple[tuple[float, ...], tuple[float, ...]]] = []
     past = door_far.ground(court)
     streets = [LineString(((x1, y1), (x2, y2))) for x1, y1, x2, y2 in lines]
     bends = [LineString(r) for r in runs]
@@ -5153,12 +5175,13 @@ def _doors_face_a_street(
         wall = LineString((a, b))
         turn = _door_turn(tol_deg)
         near = door_far.joined((a, b), lines, turn, nearest + reach_ft)
-        if door_far.ahead_ft((a, b), centre, near, turn, _BAND_FT, past) >= DOOR_LINE_MIN_FT:
-            return True
-        for run in runs:
-            if _run_faced((a, b), centre, run, tol_deg, nearest + reach_ft, past):
-                return True
-    return False
+        if door_far.ahead_ft((a, b), centre, near, turn, _BAND_FT, past) >= DOOR_LINE_MIN_FT or any(
+            _run_faced((a, b), centre, run, tol_deg, nearest + reach_ft, past) for run in runs
+        ):
+            got.append((a, b))
+            if first:
+                break
+    return got
 
 
 def _door_faces(
@@ -5259,9 +5282,15 @@ def drawn_door_turned(s: "Screened", drawing: Mapping[str, Any] | None = None) -
     (:func:`flats.geom.door_far.open_ahead`): with nothing asked of the ground
     between, rows were GREEN whose doors look at the street over their own
     parking court (1S135AD00100, 58 ft off Pine St; FOLLOWUPS 531). The drawn
-    court is no ground any plan's doors face a street over."""
+    court is no ground any plan's doors face a street over.
+
+    With a front door on the building's street end (FOLLOWUPS 179) it is that
+    end the drawing is read for (:func:`flats.ingest.end_door.wall_of`)."""
     if s.design.door_face != "width":
         return False
+    if end_door.stands(s):
+        plan = s.drawing if drawing is None else drawing
+        return bool(plan and plan.get("fits")) and end_door.wall_of(s, plan) is None
     limit, far = door_limit(s.rules, s.design), False
     if limit is None:
         # A townhouse row keeps to the front, which may be a line its doors
@@ -8300,7 +8329,14 @@ def _aisle_on(
     fitter = fitters[key]
     limit = door_limit(got, design)
     tied = front_doors(here, got, design, front, streets)
-    if tied is not None:
+    if here.facts.end_door:
+        # A front door on the street end (FOLLOWUPS 179): every fit stands the
+        # building end-on, that end within the code's angle of a street it may
+        # face -- the front alone, where the front is the street it faces.
+        ways, turn = tied or (door_bearings(here, streets), door_rule(got, design))
+        if turn is not None:
+            fitter = fitter.facing([b + 90.0 for b in ways], turn)
+    elif tied is not None:
         # The front is the street the building faces (FOLLOWUPS 233): every
         # fit on this plan stands the door face toward the street it took
         # as the front, never the other.
@@ -12413,7 +12449,17 @@ def screen_lot(
     Just before it, a lot YELLOW on a plan that stands across a traced
     district's line is all of it once more with the piece across that line
     closed, taken only where GREEN off it
-    (:func:`flats.ingest.edge_clear.checked`, FOLLOWUPS 508)."""
+    (:func:`flats.ingest.edge_clear.checked`, FOLLOWUPS 508).
+
+    And a lot all of that leaves held for a street-facing door, in a place whose
+    text takes one front door on the street end of the building, is all of it
+    once more with that door on it (:func:`flats.ingest.end_door.checked`,
+    FOLLOWUPS 179).
+
+    And a lot all of that leaves held for a street-facing door, in a place whose
+    text takes one front door on the street end of the building, is all of it
+    once more with that door on it (:func:`flats.ingest.end_door.checked`,
+    FOLLOWUPS 179)."""
     def finished(some: Sequence[Design], here: QuadfitLot = lot) -> list[Screened]:
         return _finished(
             here, some, rules=rules, policy=policy, relief=relief, step_deg=step_deg,
@@ -12465,7 +12511,13 @@ def screen_lot(
 
     got = door_end.checked(lot, designs, got, again=closed, roads=roads)
     got = edge_clear.checked(lot, designs, got, again=closed, shown=shown_drawing)
-    return clear_of_utility.checked(lot, designs, got, again=closed, shown=shown_drawing)
+    got = clear_of_utility.checked(lot, designs, got, again=closed, shown=shown_drawing)
+
+    def end_on(here: QuadfitLot, design: Design) -> Screened | None:
+        with doors_to_the_side():
+            return closed(here, design)
+
+    return end_door.checked(lot, designs, got, again=end_on)
 
 
 def _finished(

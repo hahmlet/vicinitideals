@@ -220,7 +220,8 @@ def test_a_lot_that_faces_the_street_only_on_the_nine_foot_drive_is_green(
     the 9 ft drive fits it facing the street, and nothing else fails."""
     wide = _screen(trusted, policies, jurisdiction, "R5", 95.0, 110.0, narrow=False)
     assert wide.signed.colour is Colour.yellow
-    assert SIDE_DOOR in _codes(wide)
+    # Turned sideways, now with a front door on its street end (FOLLOWUPS 179).
+    assert "END-DOOR" in _codes(wide)
     s = _screen(trusted, policies, jurisdiction, "R5", 95.0, 110.0)
     assert s.signed.colour is Colour.green
     assert SIDE_DOOR not in _codes(s)

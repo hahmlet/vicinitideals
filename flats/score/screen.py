@@ -71,6 +71,7 @@ from flats.fit.slope import FT_PER_M, ONE_M, STATE_1M
 from flats.fit.slope import load_rules as slope_rules
 from flats.geom.edges import Tier as GeometryTier
 from flats.geom.durham_apron import DURHAM_APRON_MIN_CLEARANCE_FT
+from flats.rules import end_door as end_doors
 from flats.rules.conditions import CONDITIONS, Tier
 from flats.rules.fields import REQUIRED_FIELDS, SQFT_PER_ACRE
 from flats.rules.net_area import net_span
@@ -363,8 +364,17 @@ CLOSER_LOOK_STEEP_COARSE = "CLOSER_LOOK_STEEP_COARSE"
 #: its door face toward one, and it fits turned sideways, its doors to a side
 #: yard (:attr:`LotFacts.entrance_side_fit`). Steph 2026-11-10 (rulings.yaml
 #: ``2026-11-10-side-door-fit-yellow``): YELLOW, "needs a street-facing end
-#: door (design change)" -- never GREEN, not RED on this ground alone.
+#: door (design change)" -- never GREEN, not RED on this ground alone. Since
+#: Steph 2026-12-27 (``2026-12-27-street-end-front-door``) the design has that
+#: door: held only where the place's text is not met by it
+#: (:mod:`flats.rules.end_door`) or no plan with it was found to pass.
 CLOSER_LOOK_ENTRANCE_SIDE = "CLOSER_LOOK_ENTRANCE_SIDE"
+#: The building stands end-on to the street with its front door on the street
+#: end (:attr:`LotFacts.end_door`), where the place's text takes one front door
+#: on the building: a note of the design the plan rests on (Steph 2026-12-27).
+#: The colour does not move. The windows a place asks of that wall are the
+#: window check's (FOLLOWUPS 187).
+END_DOOR = "END_DOOR"
 #: The lot lies in more than one zoning district and its plan stands on
 #: another's ground, where the city's code has no rule that puts the whole lot
 #: in one (:func:`flats.ingest.quadfit.split_zone_checked`, FOLLOWUPS 76(b)).
@@ -2537,6 +2547,12 @@ class LotFacts:
     #: the flag ENTRANCE-SIDE-DOOR reports. Holds the lot out of GREEN
     #: (:data:`CLOSER_LOOK_ENTRANCE_SIDE`). None on every other screen.
     entrance_side_fit: tuple[float, float] | None = None
+    #: That second search stands a front door on the building's street end
+    #: (:mod:`flats.ingest.end_door`; Steph 2026-12-27): the building is end-on,
+    #: the end home's front door on its 25 ft wall. Passes the street-door rule
+    #: where the place's text takes one front door on the building
+    #: (:func:`flats.rules.end_door.read`), held YELLOW elsewhere.
+    end_door: bool = False
     #: The lot area the road strips take where the code states a distance to
     #: the street's centre line (:func:`flats.geom.dedication.strip_sqft`,
     #: FOLLOWUPS 77). The minimum lot area and the coverage cap are measured
@@ -3991,7 +4007,7 @@ def _checks(
     if (
         stood.fits
         and lot.entrance_drawn_turned
-        and drawn_door_limit(rules, design) is not None
+        and (drawn_door_limit(rules, design) is not None or lot.end_door)
     ):
         unmeasured.add(ENTRANCE_DRAWN)
     # The street they face (FOLLOWUPS 153 round 2): where the code names
@@ -5941,7 +5957,7 @@ def screen(
         closer = (*closer, CLOSER_LOOK_RESOURCE)
     if lot.steep_unconfirmed:
         closer = (*closer, CLOSER_LOOK_STEEP_COARSE)
-    if lot.entrance_side_fit is not None:
+    if lot.entrance_side_fit is not None and not _end_door(rules, lot, design).passes:
         closer = (*closer, CLOSER_LOOK_ENTRANCE_SIDE)
     if roof_elements_owed(rules, design) is not None:
         closer = (*closer, CLOSER_LOOK_ROOF_ELEMENTS)
@@ -7391,6 +7407,20 @@ def _flagged(
     return tuple(out.values())
 
 
+#: Why a plan whose place takes a street-end front door is held all the same:
+#: the search with that door on it found none that passes.
+END_DOOR_NO_PLAN = ("the place takes one front door on the street end of the building, and no plan with that door "
+                    "was found that passes every other check")
+
+
+def _end_door(rules: ZoneResolution, lot: LotFacts, design: Design) -> end_doors.Answer:
+    """Whether the front door on the building's street end meets the zone's
+    street-door rule, on a lot searched with one (:attr:`LotFacts.end_door`);
+    never on one that was not."""
+    got = end_doors.read(rules, design, corner=lot.corner)
+    return got if lot.end_door or not got.passes else end_doors.Answer(why=END_DOOR_NO_PLAN)
+
+
 def _cite(rules: ZoneResolution, field: str | None) -> str:
     r = rules.values.get(field) if field else None
     return r.prov.cite if r is not None and r.prov is not None else ""
@@ -7740,14 +7770,23 @@ def _account(
              source=STATE_1M if lot.site_grade_source == STATE_1M else ONE_M)
     if lot.entrance_side_fit is not None:
         # The street-facing miss, reported honestly: the fit the code's
-        # entrance standard allows, against what it needed (Steph 2026-11-10).
+        # entrance standard allows, against what it needed (Steph 2026-11-10);
+        # or, with a front door on the street end, the text that takes it.
         observed, threshold = lot.entrance_side_fit
-        flag(
-            "ENTRANCE-SIDE-DOOR",
-            CLOSER_LOOK_ENTRANCE_SIDE,
-            bounds=(min(observed, threshold), max(observed, threshold)),
-            source=_cite(rules, "entrance_faces_street"),
-        )
+        end = _end_door(rules, lot, design)
+        if end.place is not None:
+            flag(
+                "END-DOOR",
+                END_DOOR,
+                source=end_doors.words(end.place),
+            )
+        else:
+            flag(
+                "ENTRANCE-SIDE-DOOR",
+                CLOSER_LOOK_ENTRANCE_SIDE,
+                bounds=(min(observed, threshold), max(observed, threshold)),
+                source=f"{end.why} -- {_cite(rules, 'entrance_faces_street')}",
+            )
     if review is not None:
         # ORS 197A.400 reaching the lot turns the review's yellow into a
         # record below the yellow line (Steph 2026-10-15).
@@ -8080,6 +8119,7 @@ __all__ = [
     "CLOSER_LOOK_ROOF_GARDEN",
     "CLOSER_LOOK_STEEP_COARSE",
     "CLOSER_LOOK_ENTRANCE_SIDE",
+    "END_DOOR",
     "CLOSER_LOOK_ROOF_BOOK",
     "CLOSER_LOOK_ROOF_ELEMENTS",
     "CLOSER_LOOK_REVIEW_CONDITIONS",

@@ -171,11 +171,13 @@ def up_door(ground: Ground, level: float, face: str, x: float, y: float, s: Sett
     """The steps up from one door's landing, or None where the ground beyond the
     dig is no higher than the dug level. The landing is dug to the wall, so the
     steps end there or, where they run farther, where they end."""
-    sign = -1.0 if y <= 0 else 1.0
+    from flats.foundation.measure import door_out
+
+    ox, oy = door_out(face)
     out_in = s.lower_out_ft * 12.0
 
     def rise(run_in: float) -> float:
-        return (ground(x, y + sign * run_in / 12.0) - level) * 12.0
+        return (ground(x + ox * run_in / 12.0, y + oy * run_in / 12.0) - level) * 12.0
 
     if rise(out_in) <= s.lower_wall_min_in + s.tolerance_in:
         return None

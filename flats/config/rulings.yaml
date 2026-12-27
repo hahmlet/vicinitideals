@@ -3233,6 +3233,7 @@
     to 45 degrees cannot be met by a 90-degree turn. FOLLOWUPS 153.
   source: Steph 2026-11-08 (chat), docs/followups/153-entrance-orientation.md
   encoded_in: [flats/rules/fields.py, flats/score/paper.py]
+  superseded_by: 2026-12-27-street-end-front-door
 - id: 2026-11-10-side-door-fit-yellow
   kind: ruling
   date: 2026-11-10
@@ -3254,6 +3255,7 @@
     not RED on this ground alone. FOLLOWUPS 177.
   source: Steph 2026-11-10 (chat), docs/followups/177-door-rule-green-loss.md
   encoded_in: [flats/score/paper.py, flats/ingest/quadfit.py, flats/score/screen.py, flats/config/flags.yaml]
+  superseded_by: 2026-12-27-street-end-front-door
 - id: 2026-11-10-hillsboro-corner-side-parking-yellow
   kind: ruling
   date: 2026-11-10
@@ -12434,7 +12436,9 @@
   effect: >-
     flats/ingest/side_door_steps.py screens a finished RED on the steps alone
     once more, whole, with the doors free, and takes it only where it is YELLOW
-    with nothing missed (ENTRANCE-SIDE-DOOR).
+    with nothing missed (ENTRANCE-SIDE-DOOR). Since
+    2026-12-27-street-end-front-door that plan is asked once more with a front
+    door on its street end, and may then be GREEN.
   source: coordinator call 2026-12-24 (lane harsh-red-399, FOLLOWUPS 399)
   encoded_in:
     - flats/ingest/side_door_steps.py
@@ -13324,3 +13328,60 @@
     - flats/geom/drive_ground.py
     - flats/ingest/others_ground.py
     - flats/ingest/quadfit.py
+- id: 2026-12-27-street-end-front-door
+  kind: ruling
+  date: 2026-12-27
+  scope: {}
+  question: >-
+    About 19,600 lots fit the building only end-on to the street, its front
+    doors to a side yard, where the code wants a front door facing the street.
+    May the end home have a front door on the 25 ft end wall facing the street?
+  ruling: >-
+    "Side door entrance is approved." The facts Steph gave with it, 2026-12-26:
+    the end door is easy on home 1 only, counting left to right. So the building
+    is handed: seen from the street the other three front doors face right, and
+    the plan is never mirrored.
+  effect: >-
+    Replaces 2026-11-08-no-porch-end-door (its no-porch half stands: the
+    building has no porch) and 2026-11-10-side-door-fit-yellow. A lot held for
+    its side door is screened once more, whole, with home 1's front door on the
+    street end, its steps in the front yard and the other three front doors on
+    the right; GREEN where that plan passes everything. FOLLOWUPS 179.
+  source: Steph 2026-12-27 and 2026-12-26 (chat), docs/followups/179
+  encoded_in:
+    - flats/config/end_door.yaml
+    - flats/rules/end_door.py
+    - flats/ingest/end_door.py
+    - flats/ingest/quadfit.py
+    - flats/score/screen.py
+    - flats/foundation/doors.py
+- id: 2026-12-27-where-one-end-door-is-enough-coordinator-call
+  kind: ruling
+  date: 2026-12-27
+  scope: {}
+  question: >-
+    Where does one front door on the street end meet a place's own street-door
+    rule, and what about the windows many places want on that wall?
+  ruling: >-
+    COORDINATOR CALL 2026-12-27, not a Steph ruling; Steph may overrule. Only
+    where the place's stored text is met by one street-facing entrance on the
+    building. Townhouses on their own lots never pass: each home needs its own.
+    A text that wants more (each street-facing home's door, a named street, an
+    entry of set width, more glass than the factory's end wall has),
+    is unclear, or is unread stays YELLOW with the reason. A place that measures
+    the door from the building's longest wall on a street is held on a corner
+    lot, where that wall is the 80 ft side. The glass a place asks of the wall
+    is not read here but by the window check (FOLLOWUPS 187), against the
+    factory's own figure (15.2 percent, the whole door counted).
+  effect: >-
+    flats/config/end_door.yaml, one entry a place, each citing the stored text.
+    The lane worked the places from it: Portland's homes, apartment and
+    commercial zones, Multnomah County's pockets, Washington County's middle
+    housing, Beaverton RMA to RMC, Clackamas County, Milwaukie, Troutdale,
+    Fairview, Oregon City, Wilsonville, Forest Grove and Sherwood
+    pass; Gresham (17 percent glass), Hillsboro, the town center and transit districts, downtown Beaverton
+    and Milwaukie, Tigard, Canby and Wood Village are held. FOLLOWUPS 179.
+  source: coordinator call 2026-12-27 (lane side-door-179, FOLLOWUPS 179)
+  encoded_in:
+    - flats/config/end_door.yaml
+    - flats/rules/end_door.py

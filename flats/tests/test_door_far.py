@@ -480,7 +480,7 @@ def test_a_townhouse_row_slid_past_the_streets_end_is_held() -> None:
         ring = [(x, y), (x + 80.0, y), (x + 80.0, y + 25.0), (x, y + 25.0), (x, y)]
         lot = SimpleNamespace(
             edges=SimpleNamespace(edges=(street,)), front_bearings=(90.0,),
-            facts=SimpleNamespace(entrance_side_fit=None), lot_geom=shapely.box(-50.0, 0.0, 200.0, 300.0),
+            facts=SimpleNamespace(entrance_side_fit=None, end_door=False), lot_geom=shapely.box(-50.0, 0.0, 200.0, 300.0),
         )
         plan = SimpleNamespace(
             design=design, rules=rules, lot=lot, screened_on=None, front_deg=None,
@@ -523,7 +523,7 @@ def _turned(court=None, *, row=True, lane=None, building=ROW, lines=(SOUTH_ST,),
         for x1, y1, x2, y2 in lines
     )
     here = SimpleNamespace(
-        edges=SimpleNamespace(edges=edges), front_bearings=(90.0,), facts=SimpleNamespace(entrance_side_fit=None),
+        edges=SimpleNamespace(edges=edges), front_bearings=(90.0,), facts=SimpleNamespace(entrance_side_fit=None, end_door=False),
         lot_geom=lot or shapely.box(-50.0, 0.0, 200.0, 300.0),
     )
     assert (door_limit(rules, design) is None) == row

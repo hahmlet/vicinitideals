@@ -125,11 +125,31 @@ def door_points(s: Settings) -> list[tuple[str, float, float]]:
     """The eight doors: the four front doors (on y = 0) then the four back
     doors (on y = width), each left to right. y = 0 is the face the door-face
     rule gave the front doors; the caller turns the frame so that it is
-    (:func:`flats.foundation.doors.choose`)."""
+    (:func:`flats.foundation.doors.choose`).
+
+    With a front door on the street end (``street_end_door``) home 1, the first
+    from the left, has that door in place of its one on the front: in the
+    middle of the end wall at x = 0, an assumption until the plan is drawn."""
+    first = [(STREET_END, 0.0, s.width_ft / 2.0)] if s.street_end_door else []
     return [
-        *(("front", x, 0.0) for x in s.door_x_front_ft),
+        *first,
+        *(("front", x, 0.0) for x in (s.door_x_front_ft[1:] if first else s.door_x_front_ft)),
         *(("back", x, s.width_ft) for x in s.door_x_back_ft),
     ]
+
+
+#: The face of the door on the building's street end (x = 0 in the model).
+STREET_END = "street end"
+
+
+def door_out(face: str) -> tuple[float, float]:
+    """The direction straight out of a door on ``face``, in the model."""
+    return {"front": (0.0, -1.0), "back": (0.0, 1.0), STREET_END: (-1.0, 0.0)}[face]
+
+
+def door_at(face: str, x: float, s: Settings) -> tuple[float, float]:
+    """Where the door ``x`` along on ``face`` stands, in the model."""
+    return {"front": (x, 0.0), "back": (x, s.width_ft), STREET_END: (0.0, s.width_ft / 2.0)}[face]
 
 
 def out_steps(s: Settings) -> int:
@@ -335,13 +355,13 @@ def _fall(ground: Ground, s: Settings) -> tuple[float, float]:
 
 def _door(ground: Ground, top: float, face: str, x: float, y: float, s: Settings) -> DoorMeasure:
     """One door: its drop, its out-line (FD8 2d) and its guard box's lowest ground."""
-    out = -1.0 if y <= 0 else 1.0
+    ox, oy = door_out(face)
     step = s.station_ft
-    line = tuple((top - ground(x, y + out * i * step)) * 12 for i in range(1, out_steps(s) + 1))
+    line = tuple((top - ground(x + ox * i * step, y + oy * i * step)) * 12 for i in range(1, out_steps(s) + 1))
     nb = max(1, round(s.guard_box_out_ft / step))
     ns = max(1, round(s.guard_box_side_ft / step))
     box = max(
-        (top - ground(x + j * step, y + out * i * step)) * 12
+        (top - ground(x + ox * i * step - oy * j * step, y + oy * i * step + ox * j * step)) * 12
         for i in range(nb + 1)
         for j in range(-ns, ns + 1)
     )

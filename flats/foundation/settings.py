@@ -397,6 +397,10 @@ class Settings:
     # prices and labels
     prices: dict[str, Price] = field(compare=False)
     sources: dict[str, str] = field(compare=False)
+    #: Home 1's front door stands on the building's street end, not on its long
+    #: front (Steph 2026-12-27, rulings.yaml 2026-12-27-street-end-front-door):
+    #: a plan's own, never read from the file (:func:`end_door`).
+    street_end_door: bool = False
 
     def replace(self, **changes: Any) -> Settings:
         """A copy with some settings changed (a test, a sensitivity run)."""
@@ -508,3 +512,9 @@ def parse(doc: dict[str, Any]) -> Settings:
 def load(path: Path = PATH) -> Settings:
     """The settings file, validated whole (cached per path)."""
     return parse(yaml.safe_load(Path(path).read_text(encoding="utf-8")))
+
+
+@lru_cache(maxsize=4)
+def end_door(path: Path = PATH) -> Settings:
+    """:func:`load` with home 1's front door on the building's street end."""
+    return load(path).replace(street_end_door=True)

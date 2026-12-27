@@ -16,6 +16,12 @@ decides the step count at each one. rulings.yaml
 
 A tie at 2 or 3 keeps the street side. Pure geometry: no number is set here.
 
+A building standing end-on to the street with home 1's front door on its street
+end (rulings.yaml ``2026-12-27-street-end-front-door``) has no choice of face:
+home 1 is the first from the left along the front, so the front is the long
+side on the right as seen from the street, and the plan is never mirrored
+(:data:`STREET_END`).
+
 Never a colour by itself; :mod:`flats.ingest.foundation_cap` reads the result.
 """
 
@@ -35,9 +41,13 @@ PARKING = "toward_parking"
 LANE = "toward_lane"
 OPEN_LOT = "more_open_lot"
 STREET_DEFAULT = "street_side"
-RULES = (REQUIRED, PARKING, LANE, OPEN_LOT, STREET_DEFAULT)
+#: The front face that puts home 1, whose front door is on the street end, there.
+STREET_END = "street_end"
+RULES = (STREET_END, REQUIRED, PARKING, LANE, OPEN_LOT, STREET_DEFAULT)
 
 WORDS = {
+    STREET_END: "home 1's front door is on the street end, and the other three face right as seen from the street "
+                "(Steph 2026-12-27)",
     REQUIRED: "the front doors face the street: the zone requires the main entrance to",
     PARKING: "the front doors face the drawn parking court (Steph 2026-11-20)",
     LANE: "the front doors face the drawn drive lane (Steph 2026-11-20)",
@@ -103,9 +113,14 @@ def choose(
     court: Sequence[Sequence[float]] | None = None,
     lane: Sequence[Sequence[float]] | None = None,
     lot: Any = None,
+    end: tuple[float, float] | None = None,
 ) -> tuple[bool, str]:
     """``(turned, rule)``: whether the front doors go on the frame's back face
-    (so :meth:`Frame.turned` is the frame to measure in), and why."""
+    (so :meth:`Frame.turned` is the frame to measure in), and why. ``end`` is
+    the way the building's street end looks, where a front door stands on it."""
+    if end is not None:
+        # The left end of the front (x = 0, home 1's) is the street end.
+        return (fr.fl[0] - fr.fr[0]) * end[0] + (fr.fl[1] - fr.fr[1]) * end[1] < 0.0, STREET_END
     if required:
         return False, REQUIRED
     for ring, rule in ((court, PARKING), (lane, LANE)):
@@ -123,6 +138,21 @@ def choose(
     return False, STREET_DEFAULT
 
 
+def street_end(ring: Sequence[Sequence[float]], streets: Sequence[Sequence[float]]) -> tuple[float, float] | None:
+    """The way the end of the building ``ring`` nearer the ``streets`` looks,
+    for a record measured from a stored drawing; the screen reads it off the
+    street the end faces (:func:`flats.ingest.end_door.wall_of`)."""
+    from flats.foundation.frame import _dist_to_lines, frame
+
+    if not streets:
+        return None
+    fr = frame(ring, [tuple(ln[:4]) for ln in streets])
+    ends = [((fr.fl, fr.bl), (fr.fr, fr.br)), ((fr.fr, fr.br), (fr.fl, fr.bl))]
+    mids = [tuple(((a[0] + b[0]) / 2, (a[1] + b[1]) / 2) for a, b in pair) for pair in ends]
+    here, there = min(mids, key=lambda m: _dist_to_lines(*m[0], [tuple(ln[:4]) for ln in streets]))
+    return here[0] - there[0], here[1] - there[1]
+
+
 def entrance_required(rules: Any, entrance_side_fit: Any = None) -> bool:
     """The zone requires the main entrance to face the street and the drawing
     keeps it there (a side-door fit, FOLLOWUPS 177, stands its doors to a side
@@ -134,4 +164,4 @@ def entrance_required(rules: Any, entrance_side_fit: Any = None) -> bool:
     return got in ("required", "required_named", "required_transit") and not entrance_side_fit
 
 
-__all__ = ["AWAY", "RULES", "STREET", "WORDS", "choose", "entrance_required"]
+__all__ = ["AWAY", "RULES", "STREET", "STREET_END", "WORDS", "choose", "entrance_required", "street_end"]

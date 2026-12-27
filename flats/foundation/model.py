@@ -36,6 +36,7 @@ from flats.foundation import lowered as lowering
 from flats.foundation.ground import Ground
 from flats.foundation.lowered import UpDoor
 from flats.foundation.measure import (
+    STREET_END,
     DoorMeasure,
     LineMeasure,
     Measured,
@@ -348,7 +349,11 @@ def door_results(m: Measured, floor_above_high_in: float, s: Settings) -> tuple[
 def door_name(d: DoorResult, doors) -> str:
     """'front door 2': the second front door from the left, as the plan reads."""
     same = [x for x in doors if x.face == d.face]
-    return f"{d.face} door {same.index(d) + 1}"
+    if d.face == STREET_END:
+        return "front door 1, on the street end"
+    # Home 1's front door stands on the street end: the front's first is home 2's.
+    first = 2 if d.face == "front" and any(x.face == STREET_END for x in doors) else 1
+    return f"{d.face} door {same.index(d) + first}"
 
 
 def up_door_name(up: UpDoor, doors) -> str:

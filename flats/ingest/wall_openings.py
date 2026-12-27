@@ -50,6 +50,7 @@ from typing import Any, Callable, Iterable, Sequence
 from shapely.geometry import MultiLineString, Polygon
 
 from flats.geom.edges import Edge, EdgeClass
+from flats.ingest import end_door
 
 #: Feet between the rays cast out of each wall; each wall's two ends are
 #: always cast.
@@ -148,21 +149,30 @@ def _door_walls(
     return doors or walls
 
 
+#: How squarely (cosine) a wall looks the way the street end does to be it.
+_LOOKS = 0.99
+
+
 def gap_ft(
     ring: list[list[float]],
     edges: Iterable[Edge],
     streets: Iterable[Edge] = (),
     door_ft: float | None = None,
+    end: tuple[float, float] | None = None,
 ) -> float:
     """The nearest distance, square out of any wall of the building ``ring``
-    (only the walls ``door_ft`` long, where given: :func:`_door_walls`), to a
+    (only the walls ``door_ft`` long, where given: :func:`_door_walls`, and the
+    one looking ``end``, the street end with a front door on it), to a
     side or rear lot line that ray meets first; :data:`RAY_REACH_FT` where no
     such line is that near."""
     edges = tuple(edges)
     street_keys = frozenset((e.x1, e.y1, e.x2, e.y2) for e in streets)
     interior = [_interior(e, street_keys) for e in edges]
     best = RAY_REACH_FT
-    for x1, y1, x2, y2, nx, ny in _door_walls(ring, door_ft):
+    walls = _door_walls(ring, door_ft)
+    if door_ft is not None and end is not None:
+        walls = [*walls, *(w for w in _walls(ring) if w not in walls and w[4] * end[0] + w[5] * end[1] > _LOOKS)]
+    for x1, y1, x2, y2, nx, ny in walls:
         length = math.hypot(x2 - x1, y2 - y1)
         n = max(1, math.ceil(length / RAY_STEP_FT))
         for k in range(n + 1):
@@ -195,7 +205,7 @@ def wall_opening_gap(s: Any) -> float | None:
     edges = getattr(s.lot, "edges", None)
     if not (drawing.get("fits") and ring and len(ring) >= 4) or edges is None:
         return None
-    return gap_ft(ring, edges.edges, _street_edges(s), door_wall_ft(s))
+    return gap_ft(ring, edges.edges, _street_edges(s), door_wall_ft(s), end_door.looks(s))
 
 
 def door_wall_ft(s: Any) -> float | None:
@@ -264,7 +274,7 @@ def _elsewhere(
 
     def keep(at: Any, drawn: dict[str, Any]) -> bool:
         ring = drawn.get("building")
-        return bool(ring) and gap_ft(ring, edges, streets, door_ft) >= floor
+        return bool(ring) and gap_ft(ring, edges, streets, door_ft, end_door.looks(s, drawn)) >= floor
 
     return stood_elsewhere(
         s, lot, fitter, terrain, keep, rules=rules, policy=policy, relief=relief,
