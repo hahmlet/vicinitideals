@@ -1,0 +1,252 @@
+# What Portland asks of EIGHT homes on one lot: two buildings of four, in the
+# apartment and commercial zones (FOLLOWUPS 561, Steph 2026-12-27). Read by
+# flats/score/second_building.py, and only by the second-building pass. Normal
+# screening never opens this file, and no lot's colour rests on it.
+#
+# A rule already held in the zone's own rules file (floor area, coverage,
+# landscaping, setbacks, heights, separation from streets) is not repeated here:
+# the pass measures it over BOTH buildings. This file holds what changes, or is
+# only asked, at five homes or more.
+#
+# `cite` is path#Lnn under flats/provenance/docs/, `quote` is words that stand on
+# those lines (flats/tests/test_second_building_rules.py checks every one).
+# `judgement: true` marks a number this lane chose, always the stricter reading.
+# Anything not read keeps the lot at four homes.
+
+place: or/multnomah/portland
+homes: 8
+
+# --- which lots may be tried ------------------------------------------------
+type:
+  says: two buildings of four on one undivided lot are a multi-dwelling development, allowed in every zone below
+  cites:
+    - {cite: "or/multnomah/portland/33.910.definitions.txt#L1142-L1145", quote: "Multi-Dwelling Development. Except for cottage clusters, a grouping of individual"}
+    - {cite: "or/multnomah/portland/33.120.txt#L394", quote: "Multi-Dwelling Development              Yes             Yes          Yes              Yes"}
+    - {cite: "or/multnomah/portland/33.120.txt#L804-L805", quote: "no maximum density for any other multi-dwelling zone"}
+
+# Outdoor area per home, in square feet, on lots up to / over `outdoor_step_sqft`.
+zones:
+  RM1: {group: multi_dwelling, outdoor_sqft: [48, 48]}
+  RM2: {group: multi_dwelling, outdoor_sqft: [48, 48]}
+  RM3: {group: multi_dwelling, outdoor_sqft: [36, 48]}
+  RM4: {group: multi_dwelling, outdoor_sqft: [36, 48]}
+  CM1: {group: commercial, outdoor_sqft: [36, 48]}
+  CM2: {group: commercial, outdoor_sqft: [36, 48]}
+  CM3: {group: commercial, outdoor_sqft: [36, 48]}
+  CE: {group: commercial, outdoor_sqft: [36, 48]}
+
+# Zoning-map letters that change nothing here at eight homes. Any other letter
+# on the lot keeps it at four (`keeps_four`).
+overlays_clear:
+  h:
+    says: aircraft landing overlay; in these zones the base zone's own height limit governs
+    cite: "or/multnomah/portland/33.400.txt#L36-L38"
+    quote: "structures are regulated by the base zone height limits"
+
+# Plan districts read for eight homes. Any other keeps the lot at four.
+plan_districts_clear:
+  JC:
+    says: Johnson Creek; its 50 percent hard-surface limit is measured over both buildings
+    cite: "or/multnomah/portland/33.537.txt#L323-L325,L384-L386"
+    quote: "No more than 50 percent of any site may be developed in impervious"
+  GL:
+    says: Glendoveer; its rules reach only R7 land
+    cite: "or/multnomah/portland/33.530.txt#L20-L22"
+    quote: "apply only to areas zoned R7"
+
+# --- the numbers at eight homes ----------------------------------------------
+numbers:
+  outdoor_step_sqft:
+    value: 20000
+    says: above this lot size more outdoor area is asked per home, and in the RM zones shared area too
+    cites:
+      - {cite: "or/multnomah/portland/33.120.txt#L1525-L1529", quote: "feet or less in total area, at least 36 square feet of outdoor area is required per"}
+      - {cite: "or/multnomah/portland/33.120.txt#L1522-L1523", quote: "at least 48 square feet of"}
+      - {cite: "or/multnomah/portland/33.130.txt#L1194-L1198", quote: "at least 36 square feet of"}
+  outdoor_square_ft:
+    value: [4, 6]
+    says: a private outdoor area holds a 4 by 6 ft rectangle
+    cites:
+      - {cite: "or/multnomah/portland/33.120.txt#L1546-L1548", quote: "4-foot x 6-foot square will fit"}
+      - {cite: "or/multnomah/portland/33.130.txt#L1205-L1207", quote: "4-foot by 6-foot dimension will fit"}
+  common_area_pct:
+    value: 10
+    says: RM lots over 20,000 sq ft keep a tenth of the lot as shared outdoor area
+    zones: multi_dwelling
+    cites:
+      - {cite: "or/multnomah/portland/33.120.txt#L1530-L1534", quote: "percent of total site area must be provided as common area"}
+  common_area_min_sqft:
+    value: 500
+    says: each shared outdoor area is at least this big
+    cites:
+      - {cite: "or/multnomah/portland/33.120.txt#L1565-L1568", quote: "at least 500 square feet in area and must measure"}
+  common_area_min_side_ft:
+    value: 20
+    says: and at least this wide in all directions, within this many feet of a home's entrance
+    cites:
+      - {cite: "or/multnomah/portland/33.120.txt#L1565-L1568", quote: "at least 20 feet in all directions"}
+  separation_ft:
+    value: 10
+    says: open ground kept between the two buildings
+    judgement: true  # the zoning distance binds only within 30 ft of a street; kept everywhere
+    cites:
+      - {cite: "or/multnomah/portland/33.120/33.120.230.txt#L5-L6", quote: "must be separated by a minimum of 10 feet"}
+      - {cite: "or/orsc.2023.summary-of-amendments.txt#L1-L4,L37", quote: "each detached dwelling shall comply independently with Table R302.1"}
+  separation_at_street_ft:
+    value: 20
+    says: in the commercial zones, where both buildings stand within 20 ft of a street
+    zones: commercial
+    cites:
+      - {cite: "or/multnomah/portland/33.130.txt#L1075-L1078", quote: "feet. The portions of buildings subject to this standard must be separated by a minimum of"}
+  driveway_min_ft:
+    value: 10
+    says: narrowest driveway for eight homes, only on a Local Service Traffic street with 10 stalls or fewer, driven out forwards
+    cites:
+      - {cite: "or/multnomah/portland/trn-10.40.txt#L178-L186", quote: "The required driveway width may be reduced to as narrow as 10 feet if:"}
+      - {cite: "or/multnomah/portland/trn-10.40.txt#L188-L202", quote: "The required driveway width may be reduced to 10 feet if:"}
+  driveway_busier_ft:
+    value: 20
+    says: on any other street; not tried, so those lots stay at four
+    cites:
+      - {cite: "or/multnomah/portland/trn-10.40.txt#L178", quote: "width between 20 feet and 24 feet is allowed"}
+  driveway_max_stalls:
+    value: 10
+    says: the most stalls the 10 ft driveway may serve
+    cites:
+      - {cite: "or/multnomah/portland/trn-10.40.txt#L182", quote: "10 or fewer parking spaces"}
+  driveways_apart_ft:
+    value: 100
+    says: two driveways on one street stand this far apart, centre to centre
+    cites:
+      - {cite: "or/multnomah/portland/trn-10.40.txt#L72", quote: "a minimum of 100 feet separate the centerlines of those driveways"}
+  parking_max_per_home:
+    value: 1.35
+    says: the most stalls a home, so 10 stalls for eight homes
+    cites:
+      - {cite: "or/multnomah/portland/33.266/33.266.115.txt#L44", quote: "No maximum, except 1.35"}
+  aisle_ft:
+    value: 20
+    says: aisle behind a straight-in stall
+    cites:
+      - {cite: "or/multnomah/portland/33.266/33.266.130.txt#L131", quote: "20 ft.          20 ft.           16 ft."}
+  parking_edge_ft:
+    value: 5
+    says: planted strip between parking or a drive and every lot line; the fence in its place is only for five stalls or fewer
+    cites:
+      - {cite: "or/multnomah/portland/33.266/33.266.130.txt#L191-L211", quote: "5 ft. of L3"}
+      - {cite: "or/multnomah/portland/33.266/33.266.130.txt#L199", quote: "Sites containing 5 or fewer parking spaces"}
+  parking_paved_max_pct:
+    value: 30
+    says: the most of an RM lot that parking and drives may cover
+    zones: multi_dwelling
+    cites:
+      - {cite: "or/multnomah/portland/33.266/33.266.130.txt#L46-L47", quote: "No more than 30 percent of total site area may be paved or used for surface parking and driveways"}
+  parking_frontage_max_pct:
+    value: 40
+    says: the most of a street frontage parking and drives may take
+    judgement: true  # printed for one street in the RM zones, 50 percent on a transit street in the commercial zones; asked here on every street in both
+    cites:
+      - {cite: "or/multnomah/portland/33.266/33.266.130.txt#L36-L44", quote: "No more than 40 percent of the frontage on a street may be used for vehicle areas"}
+  front_yard_paved_max_pct:
+    value: 40
+    says: the most of the ground between the front lot line and the nearest building that may be paved
+    cites:
+      - {cite: "or/multnomah/portland/33.266/33.266.120.txt#L20", quote: "No more than 40 percent of the land area between the front lot line and the front building line"}
+      - {cite: "or/multnomah/portland/33.910.definitions.txt#L97-L98", quote: "closest portion of a building on the site"}
+  side_street_yard_paved_max_pct:
+    value: 20
+    says: the same on a corner lot's side street
+    cites:
+      - {cite: "or/multnomah/portland/33.266/33.266.120.txt#L22", quote: "no more than 20 percent of the land area between the side street lot line"}
+  street_front_near_pct:
+    value: 50
+    says: share of the two buildings' street faces, taken together, that must stand within the zone's farthest front setback
+    cites:
+      - {cite: "or/multnomah/portland/33.120.txt#L1101-L1104", quote: "paragraph apply to the combined ground level, street-facing facades of all"}
+      - {cite: "or/multnomah/portland/33.130.txt#L908-L910", quote: "paragraph apply to the combined ground level, street-facing facades of all of the"}
+  walk_ft:
+    value: 4
+    says: walk joining both buildings and the street, 5 to 20 homes
+    zones: multi_dwelling
+    cites:
+      - {cite: "or/multnomah/portland/33.120/33.120.255.txt#L28-L35", quote: "sites with 5 to 20 units must be at least 4 feet wide"}
+  walk_commercial_ft:
+    value: 6
+    says: the same in the commercial zones
+    zones: commercial
+    cites:
+      - {cite: "or/multnomah/portland/33.130.txt#L1471-L1474", quote: "The circulation system must be hard-surfaced and be at least 6 feet wide"}
+  walk_branch_ft:
+    value: 3
+    says: a stretch of walk that serves four homes or fewer
+    cites:
+      - {cite: "or/multnomah/portland/33.120/33.120.255.txt#L35", quote: "only to an entrance providing access to up to 4 units may be 3 feet wide"}
+      - {cite: "or/multnomah/portland/33.130.txt#L1472-L1474", quote: "provide access to no more than 4 units may be 3 feet"}
+  walk_detour_ft:
+    value: 20
+    says: the walk from a building's entrance to the street is at most this much longer than straight, or a fifth longer if that is less
+    cites:
+      - {cite: "or/multnomah/portland/33.120/33.120.255.txt#L15-L16", quote: "The connection may not be more than 20 feet longer or 120 percent"}
+      - {cite: "or/multnomah/portland/33.130.txt#L1436-L1440", quote: "not be more than 20 feet longer or 120 percent of the straight line"}
+  walk_detour_pct:
+    value: 20
+    cites:
+      - {cite: "or/multnomah/portland/33.120/33.120.255.txt#L16", quote: "120 percent of the straight line distance, whichever is less"}
+    says: see walk_detour_ft
+  bike_rack_ft:
+    value: [4, 11]
+    says: ground for the two visitor bicycle spaces, 6 ft of bicycle and 5 ft to turn it; the homes' own bicycles stand inside
+    judgement: true  # one rack for the lot is printed; the pass finds ground for it by each building
+    cites:
+      - {cite: "or/multnomah/portland/33.266.txt#L850-L851", quote: "2, or 1 per 20 units"}
+      - {cite: "or/multnomah/portland/33.266.txt#L1006-L1012", quote: "Standard Bicycle            6 ft.              2 ft."}
+      - {cite: "or/multnomah/portland/33.266.txt#L1158-L1160", quote: "Sites containing residential development with 12 or fewer dwelling units"}
+  hose_ft:
+    value: 155
+    says: hose from the fire truck's road to every ground-floor wall of both buildings, each building in the other's way
+    judgement: true  # the code prints 150; 155 is Steph's, rulings.yaml 2026-11-21 (the building's depth allowance)
+    cites:
+      - {cite: "or/ofc.2025.applications-guide.txt#L135-L138", quote: "within 150 feet of all portions of the exterior wall of the first story of the building"}
+
+# --- read, and nothing changes at eight ---------------------------------------
+unchanged:
+  - {what: "sprinklers: neither asked nor credited; no hose relief", cite: "or/ofc.2025.applications-guide.txt#L135-L138", quote: "an approved route"}
+  - {what: "charger conduit: only where one building has five homes or more", cite: "or/multnomah/portland/33.266.txt#L96-L97", quote: "In buildings with five or more dwelling units"}
+  - {what: "truck loading space: over 20 homes in one building", cite: "or/multnomah/portland/33.266.txt#L1291-L1302", quote: "dwelling units in a building located on a site whose only street frontage is on a"}
+  - {what: "transportation plan: over 10 homes in one building", cite: "or/multnomah/portland/33.266.txt#L1362-L1366", quote: "required when new development includes a building with more than 10 dwelling units"}
+  - {what: "parking-lot planters and solar: over 21,780 sq ft of parking", cite: "or/multnomah/portland/33.266/33.266.130.txt#L144", quote: "at least 21,780 square feet"}
+  - {what: "trees: a fee may stand in for keeping or planting them, whatever the count; the planting share falls at five homes", cite: "or/multnomah/portland/11.50.txt#L170-L171,L202", quote: "Multi Dwelling Residential           20 percent of site"}
+  - {what: "accessible stalls: set by the state building code; none for two-storey homes without a lift (settled earlier)", cite: "or/multnomah/portland/33.266/33.266.130.txt#L109-L115", quote: "through the Oregon Structural Specialty Code"}
+  - {what: "stormwater from parking: chapter 17.38, the same whatever the count", cite: "or/multnomah/portland/33.266/33.266.130.txt#L91-L93", quote: "Stormwater runoff from parking lots is regulated by the Bureau of Environmental Services"}
+
+# --- what keeps a lot at four homes -------------------------------------------
+# reason: plain words for the page and the report.
+keeps_four:
+  zone_not_covered: {says: "the check covers Portland's apartment and commercial zones only"}
+  design_review:
+    says: "the design overlay asks more of five homes or more"
+    cite: "or/multnomah/portland/33.420.txt#L80-L86"
+    quote: "There will be no more than four dwelling units total on the site"
+    overlays: [d]
+    zones: [RX, CX]
+  noise_overlay: {says: "the airport noise rules are not held", overlays: [x]}
+  main_street: {says: "the main street overlay was not read for eight homes", overlays: [m]}
+  overlay_unread: {says: "a zoning overlay here was not read for eight homes"}
+  plan_district_unread: {says: "this plan district was not read for eight homes"}
+  map_unread: {says: "the zoning map could not be read for this lot"}
+  two_zones: {says: "the lot lies in more than one zone"}
+  busier_street: {says: "eight homes need a 20 ft driveway on a street busier than a local one, which was not tried"}
+  street_unread: {says: "how busy the street is could not be read"}
+  first_building: {says: "the first building does not fit under the rules for eight homes"}
+  second_building: {says: "no room for a second building with its parking"}
+  both_together: {says: "each building fits alone, but not the two together"}
+  not_green: {says: "the lot is not green for four homes"}
+
+# --- silent or not read --------------------------------------------------------
+unread:
+  - "Which parking section governs two fourplexes on one lot (33.266.120 names fourplexes, 33.266.130 everything else) is not said. Both are met, the stricter each time."
+  - "33.248 (what an L1, L2 or L3 planted strip holds) is not in the library. Only its printed depth is kept."
+  - "33.470 (airport noise) is not in the library. Lots under it stay at four."
+  - "33.595 Map 595-4's maximum floor areas above one half are not held. West Portland lots stay at four."
+  - "The city's rules for shared rubbish containers at five homes or more are not held. Each home keeps its own cans, behind the screen 33.120.250 and 33.130.235 ask of any home."
+  - "Plan districts other than Johnson Creek and Glendoveer were not read for eight homes: Lombard, Albina, North Cully, West Portland, North Interstate, Division Street, Hollywood, St Johns, East Corridor, Gateway."
