@@ -160,51 +160,16 @@ lots:
   "1S2E15DD  -02100": {item: 562, why: "what may be the only way to a street for 1S2E15DD  -02301 runs on this lot and is not measured: about 10 to 11 ft inside the south line. SE Carlton St lane (private) is the way to 12108, 12127, 12130 and 12136 SE Carlton; the drawn building is 10 to 11.5 ft from the line, no margin until measured"}
   "32E07AB03800": {item: 562, why: "what may be the only way to a street for 32E07AB03200 runs on this lot and is not measured: about 12 to 14 ft along the north-west side. Asphalt strip from the street to the shop door on the lot behind (no home there), under the drawn building and court; probably one owner, but no sale record on either lot shows it"}
   # Alleys two readers have not both called blocked or both called open (2026-12-27).
-  "1N1E06CA  -00900": {item: 545, why: "whether a car can get through its alley is being looked at a second time; the first look saw: trees and brush"}
-  "1N1E06CA  -05900": {item: 545, why: "whether a car can get through its alley is being looked at a second time; the first look saw: garden beds and steps at the west end, trees and brush to the east"}
-  "1N1E06DB  -06700": {item: 545, why: "whether a car can get through its alley is being looked at a second time; the first look saw: shed, trees and brush"}
-  "1N1E07AD  -09800": {item: 545, why: "whether a car can get through its alley is being looked at a second time; the first look saw: mown grass lane, clear, no wheel tracks"}
-  "1N1E07CD  -03900": {item: 545, why: "whether a car can get through its alley is being looked at a second time; the first look saw: gravel, paved or driven lane"}
-  "1N1E08AC  -03900": {item: 545, why: "whether a car can get through its alley is being looked at a second time; the first look saw: mown grass lane, clear, no wheel tracks"}
-  "1N1E08BD  -00400": {item: 545, why: "whether a car can get through its alley is being looked at a second time; the first look saw: sheds, fences, trees and garden beds"}
-  "1N1E08CA  -04400": {item: 545, why: "whether a car can get through its alley is being looked at a second time; the first look saw: the lot's own shed and fenced garden"}
-  "1N1E08CA  -14900": {item: 545, why: "whether a car can get through its alley is being looked at a second time; the first look saw: gravel, paved or driven lane"}
-  "1N1E08CC  -04100": {item: 545, why: "whether a car can get through its alley is being looked at a second time; the first look saw: hedges and brush"}
-  "1N1E08DA  -03500": {item: 545, why: "whether a car can get through its alley is being looked at a second time; the first look saw: garden shrubs and trees"}
-  "1N1E08DA  -07300": {item: 545, why: "whether a car can get through its alley is being looked at a second time; the first look saw: shed, trees and stored goods"}
-  "1N1E08DB  -07600": {item: 545, why: "whether a car can get through its alley is being looked at a second time; the first look saw: mown grass lane, clear, no wheel tracks"}
-  "1N1E08DB  -10500": {item: 545, why: "whether a car can get through its alley is being looked at a second time; the first look saw: gravel, paved or driven lane"}
-  "1N1E13CA  -08600": {item: 545, why: "whether a car can get through its alley is being looked at a second time; the first look saw: gravel, paved or driven lane"}
-  "1N1E13CB  -05200": {item: 545, why: "whether a car can get through its alley is being looked at a second time; the first look saw: mown grass lane, clear, no wheel tracks"}
-  "1N1E13CB  -09400": {item: 545, why: "whether a car can get through its alley is being looked at a second time; the first look saw: hedge and brush"}
-  "1N1E13CC  -10300": {item: 545, why: "whether a car can get through its alley is being looked at a second time; the first look saw: gravel, paved or driven lane"}
-  "1N1E13CC  -13900": {item: 545, why: "whether a car can get through its alley is being looked at a second time; the first look saw: driven grass, dirt or gravel"}
-  "1N1E14AB  -11300": {item: 545, why: "whether a car can get through its alley is being looked at a second time; the first look saw: hedge, fence, sheds, garden beds and trees"}
-  "1N1E14AD  -23000": {item: 545, why: "whether a car can get through its alley is being looked at a second time; the first look saw: hedge, fence, sheds, garden beds and trees"}
-  "1N1E14AD  -23100": {item: 545, why: "whether a car can get through its alley is being looked at a second time; the first look saw: hedge, fence, sheds, garden beds and trees"}
-  "1N1E15BC  -05800": {item: 545, why: "whether a car can get through its alley is being looked at a second time; the first look saw: gravel, paved or driven lane"}
-  "1N1E16AB  -01700": {item: 545, why: "whether a car can get through its alley is being looked at a second time; the first look saw: trees and brush"}
-  "1N1E16AB  -18900": {item: 545, why: "whether a car can get through its alley is being looked at a second time; the first look saw: blackberry brush"}
-  "1N1E16BA  -00300": {item: 545, why: "whether a car can get through its alley is being looked at a second time; the first look saw: hedges, trees and parked cars"}
-  "1N1E17BB  -10000": {item: 545, why: "whether a car can get through its alley is being looked at a second time; the first look saw: mown grass lane, clear, no wheel tracks"}
-  "1N1E17BB  -10300": {item: 545, why: "whether a car can get through its alley is being looked at a second time; the first look saw: conifers and shrubs"}
-  "1N1E24BC  -20800": {item: 545, why: "whether a car can get through its alley is being looked at a second time; the first look saw: gravel, paved or driven lane"}
-  "1N1W01BB  -01900": {item: 545, why: "whether a car can get through its alley is being looked at a second time; the first look saw: gravel, paved or driven lane"}
-  "1N1W01BC  -12100": {item: 545, why: "whether a car can get through its alley is being looked at a second time; the first look saw: tree canopy hides the ground"}
-  "1N1W01DC  -01100": {item: 545, why: "whether a car can get through its alley is being looked at a second time; the first look saw: conifer, rocks and shrubs"}
-  "1N2E32BC  -04800": {item: 545, why: "whether a car can get through its alley is being looked at a second time; the first look saw: mown grass lane, clear, no wheel tracks"}
-  "1S2E04BA  -15900": {item: 545, why: "whether a car can get through its alley is being looked at a second time; the first look saw: gravel, paved or driven lane"}
-  "1S2E07CC  -01700": {item: 545, why: "whether a car can get through its alley is being looked at a second time; the first look saw: gravel, paved or driven lane"}
-  "1S2E08CA  -18200": {item: 545, why: "whether a car can get through its alley is being looked at a second time; the first look saw: mown grass lane, clear, no wheel tracks"}
-  "1S2E08CC  -00700": {item: 545, why: "whether a car can get through its alley is being looked at a second time; the first look saw: mown grass lane, clear, no wheel tracks"}
-  "1S2E16CB  -14200": {item: 545, why: "whether a car can get through its alley is being looked at a second time; the first look saw: mown grass lane, clear, no wheel tracks"}
-  "1S2E16CB  -18100": {item: 545, why: "whether a car can get through its alley is being looked at a second time; the first look saw: mown grass lane, clear, no wheel tracks"}
-  "1S2E17BB  -07000": {item: 545, why: "whether a car can get through its alley is being looked at a second time; the first look saw: gravel, paved or driven lane"}
-  "1S2E17CA  -04200": {item: 545, why: "whether a car can get through its alley is being looked at a second time; the first look saw: tree canopy hides the ground"}
-  "1S2E17CC  -07800": {item: 545, why: "whether a car can get through its alley is being looked at a second time; the first look saw: driven grass, dirt or gravel"}
-  "1S2E18AC  -08300": {item: 545, why: "whether a car can get through its alley is being looked at a second time; the first look saw: tree canopy hides the ground"}
-  "1S2E18AC  -13000": {item: 545, why: "whether a car can get through its alley is being looked at a second time; the first look saw: driven grass, dirt or gravel"}
-  "1S2E18AD  -04000": {item: 545, why: "whether a car can get through its alley is being looked at a second time; the first look saw: mown grass lane, clear, no wheel tracks"}
-  "1S2E18AD  -04700": {item: 545, why: "whether a car can get through its alley is being looked at a second time; the first look saw: tree canopy hides the ground"}
-  "1S2E18AD  -09000": {item: 545, why: "whether a car can get through its alley is being looked at a second time; the first look saw: driven grass, dirt or gravel"}
-  "1S2E18AD  -14200": {item: 545, why: "whether a car can get through its alley is being looked at a second time; the first look saw: evergreen trees fill the alley from the west street, a fence crosses it to the east"}
+  "1N1E06CA  -00900": {item: 545, why: "two readers do not agree that a car can get through its alley. One: blocked, trees and brush. The other: cannot tell, Trees hide the alley behind the lot; grass is seen from the west street for about 100 ft and again from about 80 ft east of the lot"}
+  "1N1E08AC  -03900": {item: 545, why: "two readers do not agree that a car can get through its alley. One: open, mown grass lane, clear, no wheel tracks. The other: blocked, This lot's own sheds, fence, planting and patio take nearly the whole alley from its west corner to the street; west of it is a fenced yard. Only the owner's own things are in the way on the street side"}
+  "1N1E08CA  -14900": {item: 545, why: "two readers do not agree that a car can get through its alley. One: open, gravel, paved or driven lane. The other: cannot tell, Grass from the east street, gravel from the west; ivy or brush lies over the lane beside the lot in summer and shade hides it in winter"}
+  "1N1E08DB  -07600": {item: 545, why: "two readers do not agree that a car can get through its alley. One: open, mown grass lane, clear, no wheel tracks. The other: blocked, The corner lot's fence takes about half the width from the east street, then a small shed and shrubs; a building roof stands in it behind the lot by summer 2025"}
+  "1N1E16AB  -01700": {item: 545, why: "two readers do not agree that a car can get through its alley. One: blocked, trees and brush. The other: open, Clear lane from the west street to the parking behind the building"}
+  "1N1E17BB  -10300": {item: 545, why: "two readers do not agree that a car can get through its alley. One: blocked, conifers and shrubs. The other: open, Lawn from the west street to the lot's first 20 ft or so; trees cover the rest"}
+  "1N1W01BC  -12100": {item: 545, why: "two readers do not agree that a car can get through its alley. One: cannot tell, tree canopy hides the ground. The other: cannot tell, Ground shows clear in winter patches but trees hide the street end; brush further east"}
+  "1S2E16CB  -14200": {item: 545, why: "two readers do not agree that a car can get through its alley. One: open, mown grass lane, clear, no wheel tracks. The other: cannot tell, The street end is clear for about 20 ft of the lot; shrubs cover the lane behind the rest in summer, but winter shows a strip beside them"}
+  "1S2E17CA  -04200": {item: 545, why: "two readers do not agree that a car can get through its alley. One: cannot tell, tree canopy hides the ground. The other: cannot tell, A big evergreen hides the street end; this lot's garage stands about 7 ft into the alley, about 12 ft of lawn is left; gardens and sheds close it to the east"}
+  "1S2E18AC  -08300": {item: 545, why: "two readers do not agree that a car can get through its alley. One: cannot tell, tree canopy hides the ground. The other: cannot tell, Good track from the west stops in deep shade about 75 ft short of the lot; trees hide the east street end"}
+  "1S2E18AD  -04700": {item: 545, why: "two readers do not agree that a car can get through its alley. One: cannot tell, tree canopy hides the ground. The other: cannot tell, Trees cover it from the west street and past the lot; clear only further east"}
+  "1S2E18AD  -09000": {item: 545, why: "two readers do not agree that a car can get through its alley. One: open, driven grass, dirt or gravel. The other: blocked, A neighbour's fenced yard and shed take most of the width from the west street; fences cross it and garden beds stand in it to the east"}
+  "1S2E18AD  -14200": {item: 545, why: "two readers do not agree that a car can get through its alley. One: blocked, evergreen trees fill the alley from the west street, a fence crosses it to the east. The other: cannot tell, Fences and a shed cross it to the east; dense trees hide the way from the west street"}

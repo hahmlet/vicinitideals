@@ -13476,7 +13476,8 @@
     Steph's Red (2026-12-27-blocked-alley-red) is for an alley a car cannot get through:
     trees, a hedge, a fence, a shed. The note is ALLEY_SURFACE and never moves a colour; it
     also goes on the lots whose alley trees hide. Listed by name in blocked_alleys.yaml, the
-    ones two readers differ on in reader_holds.yaml. FOLLOWUPS 545.
+    ones two readers differ on, or neither could see, in reader_holds.yaml. Of the first 44
+    lots 11 stay RED, 21 came off with the note and 12 are held. FOLLOWUPS 545.
   source: coordinator call 2026-12-27 (lane rel36-holds, FOLLOWUPS 545)
   encoded_in:
     - flats/config/blocked_alleys.yaml

@@ -68,7 +68,7 @@ def test_a_lot_cannot_be_blocked_and_noted(tmp_path: Path) -> None:
 
 def test_the_committed_lists_are_portlands_and_a_blocked_lot_is_not_also_held() -> None:
     lots, notes, holds = blocked_alley.load(), blocked_alley.load(part="notes"), reader_holds.load()
-    assert len(lots) >= 60 and len(notes) >= 50 and all(t[:2] in ("1N", "1S", "2N") for t in lots)
+    assert (len(lots), len(notes)) == (76, 64) and all(t[:2] in ("1N", "1S", "2N") for t in lots)
     assert not set(lots) & set(holds)
-    # Every lot of the first list is somewhere: blocked, noted as open, or held.
-    assert all(t in lots or t in notes or t in holds for t in ("1N1E06CA  -00900", "1S2E18AD  -04700", "1N1E08DA  -03500"))
+    # The first list, read again by two people: both blocked, both open, and the two did not agree.
+    assert "1N1E08BD  -00400" in lots and "1S2E07CC  -01700" in notes and "1N1E08AC  -03900" in holds
