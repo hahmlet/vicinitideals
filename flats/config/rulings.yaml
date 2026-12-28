@@ -13887,15 +13887,19 @@
   scope: {}
   question: >-
     Does a preschool or day care count as a school, so that its land is RED like a school's?
+    And does a school or preschool that only rents rooms in someone else's building, often a
+    church, make that lot RED too?
   ruling: >-
     "Preschool day care school". A preschool, a kindergarten or a day care counts as a
     school, and a school's land is RED (2026-10-06-institutional-land-red); a church's own
-    preschool is a school too (2026-10-06-church-school-is-school). COORDINATOR READINGS of
-    2026-12-27, not Steph's words; she may overrule. (1) A licensed day care run in
-    somebody's home is a house, not a school, and is left as it is. (2) One that rents rooms
-    in someone else's building stays YELLOW, because Steph has not answered whether a school
-    that rents makes the ground a school's; where it plainly has the whole building, RED.
-    (3) A car park or side lot beside one, and one not shown to be open, stays YELLOW.
+    preschool is a school too (2026-10-06-church-school-is-school).
+    A school or preschool that only rents rooms in someone else's building, often a church,
+    stays YELLOW: Steph's answer to our second question, the same day. A school in its own
+    building stays RED. COORDINATOR READINGS of 2026-12-27, not Steph's words; she may
+    overrule. (1) A licensed day care run in somebody's home is a house, not a school, and is
+    left as it is. (2) One that rents but plainly has the whole building is not renting
+    rooms: RED. (3) A car park or side lot beside one, and one not shown to be open, stays
+    YELLOW.
   effect: >-
     Read lot by lot, never by a map mark alone: roll_red.yaml preschool (RED) and
     reader_holds.yaml (YELLOW, FOLLOWUPS 536). The lots with one on OpenStreetMap, on the
