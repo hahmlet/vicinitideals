@@ -24,11 +24,12 @@ say() { echo "$(date -u +%T) $*"; }
 stop() { say "STOP $*"; exit 1; }
 H() { if [ -n "${PRINT:-}" ]; then echo "server> $1" >&2; else ssh -n -o BatchMode=yes -o ServerAliveInterval=30 "$HOST" "cd $APP && $1"; fi; }
 for f in "$FP" "$HOLD" "$SUMS" "$W/$TAG-green-ok.txt"; do [ -s "$f" ] || stop "$f is missing or empty"; done
-mkdir -p "$L"
+mkdir -p "$L"; [ -n "${PRINT:-}" ] || rm -f "$L/run_id.txt"
 
 free=$(H "df -BG --output=avail / | tail -1 | tr -dc 0-9")
-have=$(H "md5sum data/flats/bridge/$TAG/* | sed 's# .*/# #' | sort")
-want=$(tr -d '\r' < "$SUMS" | sed 's# .*/# #' | sort)
+sums() { tr -d '\r' | awk 'NF { n = $NF; sub(/.*[\/*]/, "", n); print $1, n }' | sort; }  # md5 and file name, however it was spaced
+have=$(H "md5sum data/flats/bridge/$TAG/*" | sums)
+want=$(sums < "$SUMS")
 if [ -z "${PRINT:-}" ]; then
   say "disk free $free GB"; [ "${free:-0}" -ge "$ROOM" ] || stop "under $ROOM GB free"
   [ -n "$have" ] && [ "$have" = "$want" ] || stop "checksums differ:"$'\n'"$have"$'\n'"$want"

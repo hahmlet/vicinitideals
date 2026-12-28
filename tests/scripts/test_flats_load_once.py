@@ -261,8 +261,13 @@ async def test_a_load_that_should_not_start_does_not(tmp_path: Path, session: As
         await session.execute(text("SELECT pg_advisory_unlock(hashtext('flats_load_once'))"))
         await session.commit()
 
-    done = await load_once(bundle, _test_db_url, snapshot_id=copy, from_run=from_run, expected=GOOD)
+    reports = tmp_path / "reports"
+    ask = {"snapshot_id": copy, "from_run": from_run, "expected": GOOD, "reports": reports}
+    done = await load_once(bundle, _test_db_url, **ask)
     assert done["committed"] is True
+    kept = {p.name: p.read_bytes() for p in reports.iterdir()}
+    assert (await load_once(bundle, _test_db_url, **ask))["committed"] is False
+    assert {p.name: p.read_bytes() for p in reports.iterdir()} == kept, "a refusal wiped the record of the run that is loaded"
     assert await why() == f"this bundle is already loaded, as run {done['run_id']} (candidate); nothing to load again"
 
 

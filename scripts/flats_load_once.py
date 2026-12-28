@@ -261,10 +261,9 @@ async def load_once(
 
     if reports is not None:
         reports.mkdir(parents=True, exist_ok=True)
-        for name in ("report.json", "drift.md", "moves.csv"):  # an earlier try's must not be read as this one's
-            (reports / name).unlink(missing_ok=True)
     engine = create_async_engine(db_url.replace("postgresql://", "postgresql+asyncpg://", 1), poolclass=NullPool)
     drift_page: str | None = None
+    started = False  # a load refused at the door leaves the last one's reports alone
     try:
         # One session, one connection, one transaction: the loader's raw
         # asyncpg calls and the drift report's queries see the same unsaved rows.
@@ -300,6 +299,9 @@ async def load_once(
                 for key in run["design_keys"]:
                     catalog.get(key)
 
+                started = True
+                for name in ("report.json", "drift.md", "moves.csv") if reports is not None else ():
+                    (reports / name).unlink(missing_ok=True)  # an earlier try's must not be read as this one's
                 try:
                     await _write(
                         conn, bundle, run, catalog, report,
@@ -354,7 +356,8 @@ async def load_once(
                 report["stopped"] = exc.reasons
     finally:
         await engine.dispose()
-    _write_reports(reports, report, drift_page)
+    if started:
+        _write_reports(reports, report, drift_page)
     report.pop("_move_lines", None)
     return report
 
@@ -418,7 +421,7 @@ def main(argv: list[str] | None = None) -> int:
         )
     except Stop as exc:
         report = {"committed": False, "stopped": exc.reasons}
-    print(json.dumps(report, indent=2, default=str))
+    print(json.dumps(report, indent=2, default=str), flush=True)  # before the verdict, in a log that takes both
     if report["stopped"]:
         print("NOTHING LOADED. " + "\n  ".join(["Stopped on:", *report["stopped"]]), file=sys.stderr)
         return 1
