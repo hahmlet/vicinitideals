@@ -161,6 +161,10 @@ def named_lines(s: Any) -> tuple[Line, ...]:
     if access == "lowest_class":
         low = min(r for _, r in chains if r is not None)
         chains = [(c, r) for c, r in chains if r == low]
+    elif access is None and s.fit.beside:
+        # The code names none: the aisle beside the building is entered off
+        # the front, as the screen charged it.
+        return tuple(ln for c, _ in chains for ln in _chain_lines(c) if ln not in side)
     elif access != "any":
         return ()
     on = [line for c, _ in chains for line in _chain_lines(c)]
@@ -511,15 +515,17 @@ def mouth_open(s: Any, drawn: dict[str, Any] | None, drive: Any = None) -> bool:
     the drive drawn to it (``drive``, else the drawing's own): the drive, with
     the court, covers one of the ways :func:`_mouth_ways` asks for as far as
     it runs. True where the plan's court is not fed at its end or any place
-    along its aisle serves; False where one is asked for and no drive is
-    drawn, but for a court that runs on past its row as far as the ledger's
-    own (:meth:`flats.ingest.court_mouth.Needs.runs_on`). A plan with a lane is asked only of a ``drive`` given: its lane is
-    the turning ledger's own (:mod:`flats.score.turns`)."""
+    along its aisle serves. A court beside the building is fed at the end
+    nearest the street (FOLLOWUPS 573). False where one is asked for and no
+    drive is drawn, but for a court that runs on past its row as far as the
+    ledger's own (:meth:`flats.ingest.court_mouth.Needs.runs_on`). A plan with
+    a lane is asked only of a ``drive`` given: its lane is the turning
+    ledger's own (:mod:`flats.score.turns`)."""
     ring, parked = (drawn or {}).get("building"), (drawn or {}).get("court")
     if not (drawn and drawn.get("fits") and ring and parked) or min(len(ring), len(parked)) < 4:
         return True
     drive = drive or (None if drawn.get("lane") else drawn.get(KEY))
-    if not drive and (drawn.get("lane") or not side_fed(s)):
+    if not drive and (drawn.get("lane") or not (side_fed(s) or s.fit.beside)):
         return True
     site = Site(s)
     if site.mouth is None:

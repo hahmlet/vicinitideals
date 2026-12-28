@@ -429,6 +429,9 @@ def test_a_court_beside_the_building_has_to_reach_the_street(corpus, monkeypatch
     # reason now -- no drive reaches the street from the court at the back of
     # the L (ACCESS-DRIVE-NO-STREET, YELLOW); held off for the counterfactual.
     monkeypatch.setattr(quadfit, "drive_street_checked", lambda s, *a, **k: s)
+    # 2026-12-28 (FOLLOWUPS 573): and the drive into the court beside the
+    # building is asked; none was found for this fixture's row of six.
+    monkeypatch.setattr(quadfit, "court_mouth_checked", lambda s, *a, **k: s)
     (loose,) = screen_lot(lot(), [pod()], **kw)
     assert loose.fit.beside is True and loose.signed.triage.value == "green"
 

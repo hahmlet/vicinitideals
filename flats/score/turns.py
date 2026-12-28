@@ -73,6 +73,12 @@ given room the same three ways, each alone (never the mixed fix,
 :func:`mixed_wanted`). Until then nobody asked, and an end-on court exactly
 the row's width read GREEN on that silence.
 
+**A court beside the building** (FOLLOWUPS 573, 2026-12-28) is one more of
+these: its aisle runs in from the street and ends blind at the row's far end.
+Until then nobody asked it either. Its shape is drawn by
+:func:`flats.score.paper.side_courts`, and the drive it is given is held to
+the same places along the aisle (:mod:`flats.score.drive_mouth`).
+
 **A lane outboard of its court** (``inset_ft``; FOLLOWUPS 351). Where a place
 lets the drive alone into the side yard, the row and the aisle begin at the
 setback line and the lane's outer edge stands that far outside them
@@ -88,9 +94,8 @@ foot less, and flush (:func:`insets`). A lane so far outside that what meets
 the aisle is narrower than the car serves none, and needs no search.
 
 **What it does not ask.** A court fed from an alley behind it (the row backs
-into it, or meets it along the row), a court beside the building (its aisle
-runs straight to the street), the column along a side alley, and the seats
-past the charged floor that the screen reports beside the colour
+into it, or meets it along the row), the column along a side alley (its cars
+back straight into the alley), and the seats past the charged floor that the screen reports beside the colour
 (:attr:`flats.score.screen.Screening.stalls_seated`).
 """
 
@@ -467,14 +472,18 @@ def end_fed_shapes(design: object, rules: object) -> set[Shape]:
     """The courts fed at their end this design draws in this zone: off the
     side street of a corner lot, and into a side alley, wherever the code
     sends the driveway that way (:func:`flats.score.paper.side_street_fed`,
-    :func:`flats.score.paper.alley_fed`)."""
-    from flats.score.paper import Alley, court_across
+    :func:`flats.score.paper.alley_fed`), and beside the building
+    (:func:`flats.score.paper.side_court`)."""
+    from flats.score.paper import Alley, court_across, side_courts
 
     out: set[Shape] = set()
     for alley, corner in ((None, True), (Alley(at_rear=False, at_side=True), False)):
         got = court_across(design, rules, alley, corner=corner, turning=False)  # type: ignore[arg-type]
         if got.turn_shape is not None and not got.turn_shape.lane_ft:
             out.add(got.turn_shape)
+    for corner in (False, True):
+        beside = side_courts(design, rules, None, corner=corner, frontage_ft=math.inf)  # type: ignore[arg-type]
+        out |= {court.turn_shape for court in beside if court.turn_shape is not None}
     return out
 
 
