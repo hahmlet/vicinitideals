@@ -229,6 +229,15 @@ class ZoneResolution:
     #: corner (FOLLOWUPS 191; read by
     #: :func:`flats.score.screen._home_lots`). None everywhere else.
     interior: "ZoneResolution | None" = None
+    #: How far off a side lot line the drive lane is kept, where the screen
+    #: stands it in a side yard the code says nothing about (FOLLOWUPS 351;
+    #: set by :class:`flats.ingest.silent_drive.LaneAt` alone). None everywhere
+    #: else: no code is resolved to it.
+    lane_gap_ft: float | None = None
+    #: The most feet further into a side yard than the parking court the drive
+    #: lane is let, where a code would let it more (FOLLOWUPS 563; set by
+    #: :class:`flats.ingest.lane_in_line.Over` alone). None: as far as the code.
+    lane_past_court_ft: float | None = None
 
     @property
     def trusted(self) -> bool:

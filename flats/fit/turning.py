@@ -330,7 +330,13 @@ class Court:
     leaves by -- and nowhere else: not the standoff, not the yard beside the
     aisle. The far end is the same dead end the lane's court has (and
     ``extra_ft`` runs the aisle past it). The standoff is no ground the car
-    uses here, so the ledger holds these courts at ``gap_ft`` 0."""
+    uses here, so the ledger holds these courts at ``gap_ft`` 0.
+
+    **A lane outboard of the court** (``inset_ft``; FOLLOWUPS 351). Where the
+    lane alone may stand in the side yard, its outer edge is that far outside
+    the row's and the aisle's near end: the car turns into the aisle across
+    the rest of the lane's width, and nothing past the lane's end is paved in
+    the yard."""
 
     stalls: int = 4
     stall_w_ft: float = 9.0
@@ -340,10 +346,11 @@ class Court:
     lane_ft: float = 12.0
     lane_len_ft: float = 36.0
     extra_ft: float = 0.0
+    inset_ft: float = 0.0
 
     def stall(self, i: int) -> BaseGeometry:
         """Stall ``i``, counted from the lane's end of the row."""
-        right = self.lane_ft - i * self.stall_w_ft
+        right = self.lane_ft - self.inset_ft - i * self.stall_w_ft
         y = self.gap_ft + self.aisle_ft
         return shapely.box(right - self.stall_w_ft, y, right, y + self.stall_d_ft)
 
@@ -355,12 +362,13 @@ class Court:
 
     def ground(self, i: int) -> BaseGeometry:
         """Where the car may be while stall ``i`` is its own and the rest are taken."""
-        left = self.lane_ft - self.stalls * self.stall_w_ft - self.extra_ft
+        near = self.lane_ft - self.inset_ft
+        left = near - self.stalls * self.stall_w_ft - self.extra_ft
         if self.end_fed:
             aisle = shapely.box(left, self.gap_ft, END_RUN_FT, self.gap_ft + self.aisle_ft)
             return shapely.union_all([aisle, self.stall(i)])
         lane = shapely.box(0.0, -self.lane_len_ft, self.lane_ft, self.gap_ft)
-        aisle = shapely.box(min(left, 0.0), self.gap_ft, self.lane_ft, self.gap_ft + self.aisle_ft)
+        aisle = shapely.box(min(left, 0.0), self.gap_ft, near, self.gap_ft + self.aisle_ft)
         return shapely.union_all([lane, aisle, self.stall(i)])
 
     def street_end(self) -> Pose:

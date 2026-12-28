@@ -13553,6 +13553,9 @@
     ruling has them. Built apart, on branch flats/clackamas-drive-351, which adds
     encoded_in; it needs lots screened again. FOLLOWUPS 351.
   source: Steph 2026-12-27, a comment on the start-here page (FOLLOWUPS 351)
+  encoded_in:
+    - flats/config/side_yard_silent.yaml
+    - flats/ingest/silent_drive.py
 
 - id: 2026-12-27-parking-count-moves-no-colour
   kind: ruling

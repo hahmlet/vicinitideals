@@ -240,7 +240,7 @@ def needs(s: Any, gap_ft: float) -> Needs | None:
     across = court_across(s.design, s.rules, facts.alley, corner=facts.corner)
     if not across.stalls or not isinstance(across.turn_shape, Shape):
         return None
-    shape = across.turn_shape._replace(lane_ft=0.0, gap_ft=0.0)
+    shape = across.turn_shape._replace(lane_ft=0.0, gap_ft=0.0, inset_ft=0.0)
     works = fixes(shape)
     return Needs(
         shape=shape, pitch_ft=across.stall_ft - across.fix.stall_ft, ends_ft=across.island_ends_ft,

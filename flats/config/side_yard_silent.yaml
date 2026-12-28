@@ -17,4 +17,26 @@
 # `reach` is what the answer covers: `lane` (the drive only) or
 # `lane_and_court` (the drive and the parking). How near the drive may come to
 # the property line is a figure of its own, in driveway_lot_line.yaml.
-places: {}
+#
+# Or a yes to the drive at a distance off the line, which settles nothing by
+# itself: `gaps_ft` are the distances a plan may stand its drive at inside the
+# side setback, tried widest first after a plan clear of it, and only a plan
+# drawn that far off, its parking out of the side yard, and passing everything
+# there is GREEN, with the note DRIVE-IN-SIDE-YARD (flats/ingest/
+# silent_drive.py, FOLLOWUPS 351). `quote` is where the least of them is
+# printed. `reach` is `lane`: a yes to the parking has no such distance.
+places:
+  or/clackamas/_unincorporated:
+    # Steph 2026-12-27, asked "Clackamas County, a driveway in the side yard
+    # where the code says nothing: allow it?": "Yes". 2 ft is the county's own
+    # figure for a driveway off a property line (driveway_lot_line.yaml); 3 ft
+    # is a step the search tries first, no figure of the code's.
+    reach: lane
+    gaps_ft: [3, 2]
+    ruling: 2026-12-27-clackamas-drive-in-a-side-yard-allowed
+    cite: >-
+      Clackamas County Roadway Standard Drawings D600 and D650: "Driveways
+      shall have a minimum separation of 2 ft from the property line."; D400
+      note 3: "No portion of a driveway shall be permitted within 2 feet of a
+      property line"
+    quote: "or/clackamas/_unincorporated/roadway.d650.txt#L20-L22"

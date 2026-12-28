@@ -41,7 +41,7 @@ from typing import TYPE_CHECKING
 
 from flats.designs.model import Design, Orientation, ParkingConfig, Plat
 from flats.geom.edges import bearing_delta
-from flats.score.turns import AS_DRAWN, Fix, Shape, Unsearched, fixes
+from flats.score.turns import AS_DRAWN, UNSEARCHED, Fix, Shape, Unsearched, fixes
 from flats.score import two_rows as _two_rows
 
 if TYPE_CHECKING:  # pragma: no cover - typing only
@@ -801,9 +801,31 @@ def side_yard_answers() -> dict[str, str]:
 
     out: dict[str, str] = {}
     for place, body in (yaml.safe_load(SIDE_YARD_SILENT.read_text("utf-8")).get("places") or {}).items():
-        if set(body) != {"reach", "ruling"} or body["reach"] not in _SIDE_YARD_REACH[1:]:
+        if set(body) - {"gaps_ft", "cite", "quote"} != {"reach", "ruling"} or body["reach"] not in _SIDE_YARD_REACH[1:]:
             raise ValueError(f"{SIDE_YARD_SILENT.name}: {place}: a reach (lane, lane_and_court) and its ruling")
+        if "gaps_ft" in body:
+            continue  # answered at a distance off the line: :func:`side_yard_gaps`
         out[str(place)] = str(body["reach"])
+    return out
+
+
+@functools.lru_cache(maxsize=1)
+def side_yard_gaps() -> dict[str, tuple[tuple[float, ...], str]]:
+    """Layer id to how far off the side line a ruling lets the drive stand in a
+    silent code's side yard, the widest first, and that ruling's id
+    (:data:`SIDE_YARD_SILENT`, ``gaps_ft``; FOLLOWUPS 351). The silence itself
+    is not settled there: only a plan drawn that far off, with its parking out
+    of the side yard, is (:mod:`flats.ingest.silent_drive`)."""
+    import yaml
+
+    out: dict[str, tuple[tuple[float, ...], str]] = {}
+    for place, body in (yaml.safe_load(SIDE_YARD_SILENT.read_text("utf-8")).get("places") or {}).items():
+        if "gaps_ft" not in body:
+            continue
+        gaps = tuple(sorted((float(g) for g in body["gaps_ft"]), reverse=True))
+        if body["reach"] != "lane" or not gaps or gaps[-1] <= 0 or not body.get("quote"):
+            raise ValueError(f"{SIDE_YARD_SILENT.name}: {place}: gaps_ft is the lane's alone, over 0, with its quote")
+        out[str(place)] = (gaps, str(body["ruling"]))
     return out
 
 
@@ -811,8 +833,8 @@ def side_yard_stated_mode(rules: "ZoneResolution") -> str:
     """The allowed reach that needs no doubt: what the code states (absent
     means silence), or what a ruling answered for the place."""
     allowed = side_yard_mode(rules)
-    if allowed == "none":
-        return "none"
+    if allowed == "none" or getattr(rules, "lane_gap_ft", None) is not None:
+        return allowed  # nothing past the drive's own answered distance is let in
     stated = rules.get("parking_side_yard_stated")
     rank = _SIDE_YARD_REACH.index
     settled = max(
@@ -826,16 +848,21 @@ def side_yard_stated_mode(rules: "ZoneResolution") -> str:
 def _side_yard_clearance_ft(rules: "ZoneResolution", *, lane: bool = False) -> float:
     """The side setback available to parking after the lot-line strip; for
     the drive ``lane``, the whole setback where the strip names the parking
-    spaces only (:func:`strip_reaches_lane`)."""
+    spaces only (:func:`strip_reaches_lane`), and no further past the court's
+    than :attr:`ZoneResolution.lane_past_court_ft` where that is set."""
+    if lane and (past := getattr(rules, "lane_past_court_ft", None)) is not None:
+        court = _side_yard_clearance_ft(rules) if side_yard_mode(rules) == "lane_and_court" else 0.0
+        return min(court + past, _side_yard_clearance_ft(dataclasses.replace(rules, lane_past_court_ft=None), lane=True))
     side = _number(rules, "setback_side_ft")
     total = _number(rules, "setback_side_total_ft")
     if total is not None:
         side = max(side or 0.0, total / 2)
     if side is None:
         return 0.0
-    if lane and not strip_reaches_lane(rules):
-        return side
-    return max(0.0, side - lot_line_buffer_ft(rules))
+    kept = 0.0 if lane and not strip_reaches_lane(rules) else lot_line_buffer_ft(rules)
+    if lane:
+        kept = max(kept, getattr(rules, "lane_gap_ft", None) or 0.0)
+    return max(0.0, side - kept)
 
 
 def strip_reaches_lane(rules: "ZoneResolution") -> bool:
@@ -867,6 +894,27 @@ def side_yard_court_overlap_ft(
     if corner or side_yard_mode(rules) != "lane_and_court" or lane_ft == 0:
         return 0.0
     return min(max(0.0, court_ft), _side_yard_clearance_ft(rules))
+
+
+def lane_inset_ft(rules: "ZoneResolution", lane_ft: float, *, corner: bool = False) -> float:
+    """How far the lane's outer edge stands outside the near end of the court
+    it feeds: what the code lets the lane into the side yard past what it lets
+    the parking. 0 where it lets both in as far, or neither: a court flush with
+    its lane.
+
+    A code that lets the drive alone into the side yard (Hillsboro's townhouse
+    lots, CDC 12.50.350.C.1), or that keeps the parking spaces and not the drive
+    off the lot line (Beaverton EDM 210.21.N.4, Gladstone 17.48.040(2)(e),
+    Estacada 16.76.010 (9)), draws such a court. The most it can be: a court
+    wider than the building and its lane is drawn past the setback line less,
+    or not at all."""
+    if not lane_ft:
+        return 0.0
+    return max(
+        0.0,
+        side_yard_lane_overlap_ft(rules, lane_ft, corner=corner)
+        - side_yard_court_overlap_ft(rules, math.inf, lane_ft=lane_ft, corner=corner),
+    )
 
 
 def rear_kept_clear_ft(
@@ -1683,11 +1731,17 @@ def _court_across(
         # Fed at its end, the standoff is no ground the car uses (no lane
         # crosses it): the shape is held at gap 0, lane 0
         # (:attr:`flats.fit.turning.Court.end_fed`).
-        shape = Shape(stalls, bare, deep, aisle, lane, gap if lane else 0.0)
+        # A lane let further into the side yard than the parking stands outside
+        # the row's near end (FOLLOWUPS 351, 563): the car is asked that court.
+        # Whole feet, up (:func:`flats.score.turns.insets`).
+        beside = lane + (_number(rules, "driveway_walkway_ft") or 0.0) if lane else 0.0
+        inset = float(math.ceil(lane_inset_ft(rules, beside, corner=corner) - 1e-6))
+        shape = Shape(stalls, bare, deep, aisle, lane, gap if lane else 0.0, inset)
         if two:
             shape = _two_rows.TwoShape(far, near, bare, deep, aisle, lane, gap)
         if turning:
-            found = _two_rows.fixes(shape) if two else fixes(shape)
+            # Two rows beside a lane outside them were never asked of the car.
+            found = fixes(shape) if not two else UNSEARCHED if inset else _two_rows.fixes(shape)
             if isinstance(found, Unsearched):
                 turns = None
             elif not found:

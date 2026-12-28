@@ -110,12 +110,14 @@ LEDGER = Path(__file__).resolve().parents[1] / "config" / "court_lane_end.json"
 
 
 def key_of(court: Court) -> str:
-    """Stalls, stall width and depth, aisle, standoff, lane, and the ground
-    past the row's far end."""
+    """Stalls, stall width and depth, aisle, standoff, lane, the ground past
+    the row's far end, and how far the lane stands outside its near end where it
+    does."""
     return "|".join(
         f"{v:g}"
         for v in (
-            court.stalls, court.stall_w_ft, court.stall_d_ft, court.aisle_ft, court.gap_ft, court.lane_ft, court.extra_ft
+            court.stalls, court.stall_w_ft, court.stall_d_ft, court.aisle_ft, court.gap_ft, court.lane_ft, court.extra_ft,
+            *((court.inset_ft,) if court.inset_ft else ()),
         )
     )
 
