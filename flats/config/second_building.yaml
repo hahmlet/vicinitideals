@@ -228,6 +228,13 @@ vehicle_area_any_street:
 
 # When a fire truck may pull into the car park's own drive, so the hose to the
 # rear building starts there. Asked only where the street alone does not reach.
+# Portland's own guide lets a parking lot's lane be the fire road. Its figures
+# (45 ft outside turn, 15 percent, 300 ft dead end) are looser than the state
+# guide's below; the stricter are kept.
+fire_truck_drive_allowed:
+  says: a parking lot's own lane may be the fire truck's road
+  cite: "or/multnomah/portland/pfr.2021.access-guide.txt#L98-L99"
+  quote: "Access shall consist of roadways, public and private streets, fire lanes, parking lot lanes"
 fire_truck_drive:
   width_ft:
     value: 20
