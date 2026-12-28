@@ -3875,6 +3875,12 @@ zones:
       value: 50
       cite: Tigard CDC 18.650.070.B.1, a parking area on the side may not exceed 50% of the total frontage of the site
       quote: "or/washington/tigard/18.650/18.650.070.txt#L40-L45"
+    # "If located on the side": a court behind the building is not held to it
+    # (FOLLOWUPS 562).
+    parking_area_frontage_any_street:
+      value: false
+      cite: Tigard CDC 18.650.070.B.1, the share is a standard for a parking area located on the side of the building, not for one at its rear
+      quote: "or/washington/tigard/18.650/18.650.070.txt#L40-L45"
     parking_street_setback_ft:
       value: 10
       cite: Tigard CDC 18.650.070.B.2, parking areas set back a minimum of 10 feet from a street property line

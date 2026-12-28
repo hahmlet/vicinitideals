@@ -3156,8 +3156,10 @@ rules:
   text: Windows in the walls of dwelling units must be setback a minimum of 5 feet from a lot line that
     abuts a C, E, I, or CI zoned lot. Windows of dwelling units that also have other windows facing a
     street lot line or facing a dedicated open space that is at least 10 feet in depth
-  pod_today: meets
-  note: Every pod unit has street-facing windows, so the exemption covers it.
+  pod_today: open
+  note: Along the street every home has a window facing it, so the exemption covers the pod. End-on,
+    homes 2 to 4 have none; their long walls are held 5 ft off such a line (flats/ingest/home_windows.py,
+    FOLLOWUPS 562).
 - id: or/multnomah/portland:33.218.100.K
   jurisdiction: or/multnomah/portland
   district: Conservation districts (33.218 community design standards)

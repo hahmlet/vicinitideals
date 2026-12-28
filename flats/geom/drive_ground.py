@@ -12,7 +12,12 @@ photos, is the rule here (coordinator call, rulings.yaml
 ``2026-12-26-drive-lands-on-a-street-coordinator-call``). A drive may leave
 over a point of a street line where the ground just outside is
 
-* no tax lot at all: the right-of-way;
+* no tax lot at all: the right-of-way. But a private lane's tract is often on
+  no tax lot map we hold, and reads the same. Where the nearest street is a
+  lane with no name, the public street is past :data:`STRIP_FT` and the county
+  draws no road parcel there, it is that lane, and only a lot the roll gives a
+  share of a tract (:mod:`flats.ingest.tract_shares`) may use it (FOLLOWUPS
+  562: 1N2E22CC  -02801 left over the tract of the plat next door);
 * a tax lot the **public street** runs in, that nobody could build on: the
   county gives it no value, or a public body holds it. Or the street's
   centreline runs along the lot line itself (:data:`ALONG_FT`): an old lot is
@@ -106,9 +111,13 @@ class Ground:
     types: Any
     #: Each tax lot's address on the county's roll, by TLID.
     addresses: Mapping[str, str]
+    #: The county's road and river parcels (``-STR``, ``ROADS``), a tree, and
+    #: the TLIDs of the lots with a share of a private tract.
+    road_tree: Any = None
+    shares: frozenset[str] = frozenset()
 
 
-def load(fabric: Path, roads: Path) -> Ground:
+def load(fabric: Path, roads: Path, shares: frozenset[str] = frozenset()) -> Ground:
     """:class:`Ground` off the taxlot fabric (s1_lots) and the street map
     (s1_streets, with its alleys)."""
     import pandas as pd
@@ -118,7 +127,9 @@ def load(fabric: Path, roads: Path) -> Ground:
     from flats.ingest.normalize import NOT_A_TAXLOT_RE
 
     f = pd.read_parquet(fabric, columns=["TLID", "PROP_CODE", "SITEADDR", *roll.VALUE_FIELDS, "wkb"])
-    f = f[~f["TLID"].astype(str).str.rstrip().str.contains(NOT_A_TAXLOT_RE)]
+    off_roll = f["TLID"].astype(str).str.rstrip().str.contains(NOT_A_TAXLOT_RE)
+    road_tree = shapely.STRtree(shapely.from_wkb(f.loc[off_roll, "wkb"].to_numpy()))
+    f = f[~off_roll]
     zero = np.ones(len(f), dtype=bool)
     for c in roll.VALUE_FIELDS:
         # No value on the roll is no price either: a street's own ground is
@@ -133,7 +144,10 @@ def load(fabric: Path, roads: Path) -> Ground:
     keep = ~np.isin(types, list(ALLEY_TYPES))
     ways = shapely.from_wkb(s["wkb"].to_numpy()[keep])
     names, suffixes = (s[c].fillna("").astype(str).str.strip().str.upper().to_numpy()[keep] for c in ("name", "ftype"))
-    return Ground(polys, shapely.STRtree(polys), zero | public, ways, shapely.STRtree(ways), names, suffixes, types[keep], addresses)
+    return Ground(
+        polys, shapely.STRtree(polys), zero | public, ways, shapely.STRtree(ways), names, suffixes, types[keep],
+        addresses, road_tree, shares,
+    )
 
 
 def addressed(address: Any, name: str, suffix: str = "") -> bool:
@@ -149,7 +163,25 @@ def addressed(address: Any, name: str, suffix: str = "") -> bool:
     return not suffix or said not in KNOWN_SUFFIXES or said == SUFFIXES.get(suffix, suffix)
 
 
-def _why(x: float, y: float, own: Any, inside: Any, outside: Sequence[Any], address: Any, g: Ground) -> str:
+def _unmapped_lane(p: Any, outside: Sequence[Any], g: Ground) -> bool:
+    """Whether ground on no tax lot is a private lane's, not a street's
+    (module docstring)."""
+    import shapely
+
+    near = g.way_tree.query(p, predicate="dwithin", distance=REACH_FT)
+    if not len(near):
+        return False
+    far = shapely.distance(g.ways[near], p)
+    private = np.isin(g.types[near], list(PRIVATE_TYPES))
+    k = int(np.argmin(far))
+    if not private[k] or g.names[near[k]] or bool((far[~private] <= STRIP_FT).any()):
+        return False
+    return g.road_tree is None or not any(len(g.road_tree.query(q, predicate="intersects")) for q in outside)
+
+
+def _why(
+    x: float, y: float, own: Any, inside: Any, outside: Sequence[Any], address: Any, g: Ground, share: bool = False,
+) -> str:
     """Why a drive may not leave the lot at ``(x, y)`` of its line; "" where
     it may. ``own`` is the lot, ``outside`` the points looked at."""
     import shapely
@@ -162,9 +194,9 @@ def _why(x: float, y: float, own: Any, inside: Any, outside: Sequence[Any], addr
                 break
         if on is not None:
             break
-    if on is None:
-        return ""
     p = shapely.Point(x, y)
+    if on is None:
+        return LANE if not share and _unmapped_lane(p, outside, g) else ""
     near = g.way_tree.query(p, predicate="dwithin", distance=REACH_FT)
     if not len(near):
         return ""
@@ -191,10 +223,13 @@ def _why(x: float, y: float, own: Any, inside: Any, outside: Sequence[Any], addr
     return STRIP if g.nobodys[on] else LOT
 
 
-def barred(edges: Sequence[Sequence[Any]], kinds: Sequence[Any] | None, lot: Any, address: Any, g: Ground) -> list[list[Any]]:
+def barred(
+    edges: Sequence[Sequence[Any]], kinds: Sequence[Any] | None, lot: Any, address: Any, g: Ground, share: bool = False,
+) -> list[list[Any]]:
     """The stretches of one lot's street lines (s4 ``edges_json``, with
     ``street_kind_json``) a drive may not leave over, and why; none where the
-    lot has no other street (module docstring)."""
+    lot has no other street (module docstring). ``share``: whether the roll
+    gives the lot a share of a private tract."""
     import shapely
 
     from flats.geom.private_street import outward
@@ -219,7 +254,7 @@ def barred(edges: Sequence[Sequence[Any]], kinds: Sequence[Any] | None, lot: Any
             t = (END_FT + (k + 0.5) * (length - 2 * END_FT) / n) / length
             x, y = x1 + (x2 - x1) * t, y1 + (y2 - y1) * t
             inside = shapely.Point(x - nx * SELF_FT, y - ny * SELF_FT)
-            why = _why(x, y, lot, inside, [shapely.Point(x + nx * d, y + ny * d) for d in PROBES_FT], address, g)
+            why = _why(x, y, lot, inside, [shapely.Point(x + nx * d, y + ny * d) for d in PROBES_FT], address, g, share)
             if not why:
                 open_ft += (b - a) * length
                 run = None

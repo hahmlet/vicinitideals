@@ -4008,6 +4008,13 @@ zones:
       value: 40
       cite: Canby CMC 16.41.050 (A)(4)(b)(3), parking and maneuvering areas, including accessways and driveways, must not exceed 40 percent of a lot frontage in the TC and CC subareas
       quote: "or/clackamas/canby/16.41/16.41.050.txt#L90-L91,L97"
+    # Printed under "Side of building parking areas" alone (L90-L91): a court
+    # between the building and a side lot line, which the screen holds to it
+    # on the way in. A court behind the building is not one (FOLLOWUPS 562).
+    parking_area_frontage_any_street:
+      value: false
+      cite: Canby CMC 16.41.050 (A)(4)(b), the share is a standard for parking between a building and an interior lot line that is not a rear lot line, not for parking behind the building
+      quote: "or/clackamas/canby/16.41/16.41.050.txt#L90-L91,L97"
     setback_rear_ft:
       value: 20
       cite: Canby CMC 16.20.030 (D)(2), rear yard twenty feet for two-story building components (R-2, by 16.41.030 (A))

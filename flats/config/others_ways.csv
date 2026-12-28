@@ -421,3 +421,50 @@ tlid,status,kind,x1,y1,x2,y2,depth_ft,path,width_ft,serves,source,seen,note
 1N3E31CD  -00900,likely,neighbour_drive,,,,,,,,,Esri World Imagery (FOLLOWUPS 546),2026-12-26,"gravel drive through the middle of the lot to the yard and building behind; traced by eye only, and nothing shows whether that lot has another way in"
 1S2E23AB  -03300,measured,neighbour_drive,7682411.32,665356.42,7682118.16,665362.88,15,,,,Esri World Imagery (FOLLOWUPS 546),2026-12-26,"paved drive inside the south line, a fence on its far side"
 22E19BA02200,likely,neighbour_drive,,,,,,,,,Esri World Imagery (FOLLOWUPS 546),2026-12-26,"the paved drive of the house east runs out over the lot, under trees"
+1N2E22BC  -10300,measured,neighbour_drive,7675813.20,695529.70,7675713.20,695532.30,18,,,1N2E22BC -09400,PortlandMaps Summer 2025 aerial,2026-12-27,the pavement is about 13 ft wide
+1N2E22CB  -07600,measured,neighbour_drive,7676078.40,694577.60,7676070.60,694277.70,8,,,1N2E22CB -07700,PortlandMaps Summer 2025 aerial,2026-12-27,gravel; the neighbour's own 7 ft strip is filled by a hedge
+1N2E35DB  -07100,measured,neighbour_drive,7683054.90,683500.80,7682899.90,683502.60,16,,,1N2E35DB -07200,PortlandMaps Summer 2025 aerial,2026-12-27,gravel; the neighbour meets the street only across a 2 ft reserve strip
+1N2E36AB  -02201,measured,neighbour_drive,7689195.40,686046.80,7689311.00,686037.40,13,,,1N2E36AB -02202,PortlandMaps Summer 2025 aerial,2026-12-27,read at 12.5 ft; shared by 1121 and 1117 NE 157th
+1S2E01DC  -03000,measured,neighbour_drive,7688676.00,677644.10,7688781.40,677641.00,18,,,1S2E01DC -02900,PortlandMaps Summer 2025 aerial,2026-12-27,"gravel, read at 15 to 18 ft"
+1S2E15BB  -07700,measured,neighbour_drive,7674904.50,670064.70,7674704.50,670065.60,4,,,1S2E15BC -04404,PortlandMaps Summer 2025 aerial,2026-12-27,"2 ft over the line, 4 at the back; the neighbour's own strip is 7 ft"
+1S2E15BB  -09200,measured,private_road,7674600.40,670229.00,7674546.60,670230.70,23,,,SE Liebe St,PortlandMaps Summer 2025 aerial,2026-12-27,
+1S2E15BB  -08100,measured,private_road,7674657.80,670227.20,7674706.60,670225.80,12,,,SE Liebe St,PortlandMaps Summer 2025 aerial,2026-12-27,read at 11 to 12 ft
+1S2E21CC  -03400,measured,neighbour_drive,7669676.20,661649.20,7669680.60,661799.40,15,,,1S2E21CC -03800,PortlandMaps Summer 2025 aerial,2026-12-27,
+1S3E07DB  -03700,measured,neighbour_drive,,,,,,7693809.2 672589.1; 7693805.7 672453.3,13,1S3E07DB -03800,PortlandMaps Summer 2025 aerial,2026-12-27,"gravel, between about 9 and 22 ft inside the east line, to a lot with no building"
+21E12BC01301,measured,neighbour_drive,7653253.00,643902.00,7653384.00,643898.40,20,,,21E12BC01304,PortlandMaps Summer 2025 aerial,2026-12-27,
+22E07BD10800,measured,private_road,7660186.40,643046.60,7660228.80,643004.00,12,,,SE Aldona Ct,PortlandMaps Summer 2025 aerial,2026-12-27,"about 8 ft of pavement, 12 at the ramp"
+1S2E15DD  -01700,measured,private_road,7679325.70,666742.00,7679225.70,666744.80,11,,,SE Carlton St,PortlandMaps Summer 2025 aerial,2026-12-27,read at 10 to 11 ft
+1S2E15DD  -02000,measured,private_road,7679475.60,666737.70,7679375.60,666740.60,11,,,SE Carlton St,PortlandMaps Summer 2025 aerial,2026-12-27,read at 10 to 11 ft
+1S2E15DD  -02100,measured,private_road,7679581.30,666734.70,7679475.60,666737.70,11,,,SE Carlton St,PortlandMaps Summer 2025 aerial,2026-12-27,read at 10 to 11 ft
+32E07AB03800,measured,neighbour_drive,7659915.10,614030.80,7660019.40,614141.40,14,,,32E07AB03200,PortlandMaps Summer 2025 aerial,2026-12-27,read at 12 to 14 ft; to the shop door on the lot behind
+1N2E36AD  -05400,measured,neighbour_drive,7689920.00,685436.00,7689795.40,685446.20,12,,,1N2E36AD -05300,PortlandMaps Summer 2025 aerial,2026-12-27,
+1S2E14BD  -01400,measured,neighbour_drive,7681147.40,669571.90,7680983.70,669577.60,18,,,1S2E14BD -01500,PortlandMaps Summer 2025 aerial,2026-12-27,
+1S3E19CC  -00700,measured,neighbour_drive,7689877.30,661607.50,7690523.30,661602.60,20,,,1S3E19CC -00500,PortlandMaps Summer 2025 aerial,2026-12-27,the paving stops about halfway back
+21E12CA02100,measured,neighbour_drive,7653955.40,642251.00,7653832.40,642420.50,14,,,21E12CA02200,PortlandMaps Summer 2025 aerial,2026-12-27,
+1S113AC01503,measured,neighbour_drive,7624275.30,670460.00,7624114.40,670469.50,4,,,1S113DB00300,PortlandMaps Summer 2025 aerial,2026-12-27,the water tanks drive clips the south-west corner only
+1N2E19BB  -06100,measured,neighbour_drive,,,,,,7659588.0 697730.0; 7659650.0 697730.0,28,1N2E19BB -06000,PortlandMaps Summer 2025 aerial,2026-12-27,paved turning ground behind the plan; the neighbour also has its own 8 ft strip
+1S2E11DB  -07500,measured,neighbour_drive,,,,,,7682727.0 673512.0; 7682666.0 673512.0,14,1S2E11DB -07400,PortlandMaps Summer 2025 aerial,2026-12-27,dirt track across the rear to a vacant lot
+22E18CD03600,measured,neighbour_drive,,,,,,7658560.0 635948.0; 7658580.0 635971.0; 7658606.0 635992.0; 7658635.0 636008.0; 7658668.0 636018.0; 7658690.0 636024.0,18,22E18CD03501,PortlandMaps Summer 2025 aerial,2026-12-27,the drive bends away from the lot line
+1S124DC05402,clear,neighbour_drive,,,,,,,,1S124DC05403,PortlandMaps Summer 2025 aerial,2026-12-27,one property: same sale as the lot behind and one building over the line
+1S105AD06600,clear,neighbour_drive,,,,,,,,1S105AD06300,PortlandMaps Summer 2025 aerial,2026-12-27,one apartment complex: same sale as the lot behind
+1S2E20AA  -07600,clear,neighbour_drive,,,,,,,,1S2E20AA -07500,PortlandMaps Summer 2025 aerial,2026-12-27,one property: the lot behind carries this street address; if ever sold apart the drive is about 10 ft along the west line and the drawn building stands 10.0 ft from it
+22E17CC01000,clear,neighbour_drive,,,,,,,,22E17CC01002,PortlandMaps Summer 2025 aerial,2026-12-27,no drive seen across the lot; stored things and trees along the south-west side
+21E02DC06003,measured,neighbour_drive,7650427.70,646564.30,7650501.70,646562.40,27,,,21E02DC06002,PortlandMaps Summer 2025 aerial,2026-12-27,also 21E02DC06001; SE Teddy Ln
+22E01CC06604,measured,neighbour_drive,7684445.70,644964.40,7684447.00,645026.70,24,,,22E01CC15500,PortlandMaps Summer 2025 aerial,2026-12-27,also 22E01CC15400 15300 06603 06605; SE Christenson Ct
+21E12AD06000,measured,neighbour_drive,7657692.80,643534.60,7657628.10,643602.40,24,,,21E12AD06001,PortlandMaps Summer 2025 aerial,2026-12-27,
+21E11DA03705,measured,neighbour_drive,7652087.50,642501.20,7652209.00,642589.10,25,,,21E11DA03701,PortlandMaps Summer 2025 aerial,2026-12-27,also 21E11DA03702 03703
+21E11AD02003,measured,neighbour_drive,7651697.30,644362.30,7651762.30,644360.90,26,,,21E11AD02001,PortlandMaps Summer 2025 aerial,2026-12-27,also 21E11AD02002; Pappasloss Ct
+22E18DA01501,measured,neighbour_drive,7661995.50,637000.50,7661933.90,636942.50,15,,,22E18DA01503,PortlandMaps Summer 2025 aerial,2026-12-27,
+22E07DC02207,measured,private_road,7661316.20,641018.10,7661241.30,640948.10,12,,,SE Byron Court,PortlandMaps Summer 2025 aerial,2026-12-27,serves 22E07DC02202 02203 02206 02208
+21E11AD02900,measured,private_road,7651459.60,644368.00,7651359.60,644370.60,11,,,SE Rosebrier Court,PortlandMaps Summer 2025 aerial,2026-12-27,serves 21E11AD03000 03100 03200
+21E13AD01002,measured,private_road,7656634.30,638202.80,7656724.80,638259.50,15,,,SE Heron Glen Way,PortlandMaps Summer 2025 aerial,2026-12-27,serves 21E13AD01003 01004 01006
+21E13AD01002,measured,private_road,,,,,,7656721.8 638257.6; 7656745.7 638219.5,7,SE Heron Glen Way,PortlandMaps Summer 2025 aerial,2026-12-27,serves 21E13AD01003 01004 01006
+22E03DD00708,measured,private_road,7678315.10,645412.20,7678313.00,645333.00,13,,,SE Amberlyn Court,PortlandMaps Summer 2025 aerial,2026-12-27,serves 22E03DD00707
+21E01DB03301,measured,neighbour_drive,,,,,,7655775.6 648089.5; 7655824.6 648089.5; 7655877.5 648088.8,14,21E01DB03300,PortlandMaps Summer 2025 aerial,2026-12-27,
+22E07AB02500,measured,neighbour_drive,7660433.90,645270.20,7660509.30,645340.90,10,,,22E07AB02501,PortlandMaps Summer 2025 aerial,2026-12-27,the paving in use covers about 10 ft of this lot; the neighbour has its own strip of about 12 ft beside it
+22E19BD00800,measured,neighbour_drive,,,,,,7658511.4 633166.4; 7658555.4 633166.4,17,22E19BD00903,PortlandMaps Summer 2025 aerial,2026-12-27,SE Gary Ln turns across the north corner; serves others too
+21E12BB07100,measured,neighbour_drive,7652549.20,644696.50,7652404.10,644700.00,10,,,21E12BB07001,PortlandMaps Summer 2025 aerial,2026-12-27,"shared paving; the neighbour has its own 11 ft strip, narrowed by a wall"
+12E30DA11900,measured,neighbour_drive,,,,,,7663075.8 657851.7; 7663128.0 657845.4; 7663175.5 657846.4; 7663210.4 657849.2; 7663242.0 657851.1; 7663262.6 657845.4; 7663266.8 657826.4,14,12E30DA11801,PortlandMaps Summer 2025 aerial,2026-12-27,small rear lot used as one yard with this one; no sale record to prove one property
+21E11DB00700,measured,neighbour_drive,,,,,,7651011.0 642595.8; 7651019.2 642544.3; 7651073.2 642433.7,12,21E11DB00400,PortlandMaps Summer 2025 aerial,2026-12-27,"upper part under trees, its width there is assumed"
+22E07BC06700,measured,neighbour_drive,7658602.60,643068.30,7658528.70,643001.00,22,,,22E07BC06701,PortlandMaps Summer 2025 aerial,2026-12-27,
+22E18DB04501,measured,private_road,7660800.00,636657.80,7660876.60,636579.30,7,,,SE Hymie Way,PortlandMaps Summer 2025 aerial,2026-12-27,serves 22E18DB04504 and others

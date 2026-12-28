@@ -851,6 +851,17 @@ def assign(
     else:
         say("newest lot map: NONE GIVEN -- no GREEN was checked against a lot map newer than the one it was measured on")
 
+    # Portland's own map is ahead of the region's: the lots it has moved since.
+    from flats.ingest import city_outline
+    from flats.ingest.lot_map import held as hold_on_map
+
+    city_moved, city_read = city_outline.load()
+    city_moved = city_outline.still_old(city_moved, frame)
+    frame, city_held = hold_on_map(
+        frame, city_moved, {t: str(rows[0].get("county")) for t, rows in by_tlid.items() if len(rows) == 1}, city_read
+    )
+    say(f"the city's own lot map ({city_read}): {len(city_held):,} more GREEN lots held, their outline has changed")
+
     # Measured lots only: a lot no scan has measured is not GREEN, and once
     # it is measured this reads it on the same run.
     unsold = {
@@ -888,6 +899,9 @@ def assign(
     both, alley_red = blocked_alley.red(both, blocked_alley.load())
     both, alley_noted = blocked_alley.noted(both, blocked_alley.load(part="notes"))
     say(f"blocked alley: {len(alley_red):,} lots turned RED, no car can get through the alley they must use; {len(alley_noted):,} carry a note on theirs")
+    alley_unread = blocked_alley.unread(both, blocked_alley.seen())
+    say(f"alleys nobody has read: {len(alley_unread):,} GREEN lots on one, to look at before they go live"
+        + (f" (the first: {', '.join(alley_unread[:20])})" if alley_unread else ""))
 
     # Last: no row leaves GREEN, or without a word, whose hose nobody measured.
     both, hose_held, hose_green = hose_unread.held(both)
@@ -981,6 +995,7 @@ def assign(
             "shop_lots": {k: v for k, v in shop_lots.items() if k != shops.RETAIL_LAND},
             "blocked_alley_lots": alley_red,
             "alley_noted_lots": alley_noted,
+            "alley_unread_lots": alley_unread,
             "county_drive_lots": drive_notes,
             "reader_held_lots": reader_held,
             "recorded_area_held_lots": ground_held,
@@ -993,6 +1008,8 @@ def assign(
             "lot_map_date": lot_map_meta.get("map_date"),
             "lot_map_held": dict(sorted(Counter(outline_held.values()).items())),
             "lot_map_held_lots": sorted(outline_held),
+            "city_map_date": city_read,
+            "city_map_held_lots": sorted(city_held),
             "pocket_zone_disagrees": len(disagree),
             "measured_not_in_lots": len(measured_not_in_lots),
             "measured_not_in_lots_examples": measured_not_in_lots[:20],
@@ -1056,6 +1073,8 @@ def describe(meta: dict[str, Any]) -> list[str]:
         out.append(f"  - ALLEY_BLOCKED (RED, no car can get through the alley): {len(a['blocked_alley_lots']):,}")
     if a.get("alley_noted_lots"):
         out.append(f"  - ALLEY_SURFACE (a note, the alley is not paved or could not be seen): {len(a['alley_noted_lots']):,}")
+    if a.get("alley_unread_lots"):
+        out.append(f"  - ALLEY NOT READ (GREEN, look before it goes live; all are in alley_unread_lots): {len(a['alley_unread_lots']):,}")
     if a.get("county_drive_lots"):
         out.append(f"  - COUNTY_DRIVE_WIDTH (a note, Clackamas County's drawing for four homes): {len(a['county_drive_lots']):,}")
     if a.get("reader_held_lots"):
@@ -1082,6 +1101,8 @@ def describe(meta: dict[str, Any]) -> list[str]:
             if a["lot_map_date"]
             else "- GREEN lots NOT checked against a newer county lot map (no --lot-map given)"
         )
+    if a.get("city_map_held_lots"):
+        out.append(f"- GREEN lots held on Portland's own lot map ({a['city_map_date']}): {len(a['city_map_held_lots']):,}")
     if a["measured_not_in_lots"]:
         out.append(f"- measured but not in the snapshot's lot table (kept from quadfit's record): {a['measured_not_in_lots']:,}")
     if meta.get("new_zones"):

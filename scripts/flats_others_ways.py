@@ -22,6 +22,24 @@ it, and pavement that spills over a lot line from a road centred outside it.
 
     python scripts/flats_others_ways.py <taxlots.geojson> <rlis_streets.geojson> \\
         <osm_roads.geojson> <s4_lots.parquet>
+
+**The reading list** (``--look``, FOLLOWUPS 562). The three signals above miss a
+drive no map draws: the rel36 reading found nine GREENs drawn over one. With
+``--look`` the script reads the lots of an assigned table instead and writes
+``flats/config/others_ways_look.csv``: every GREEN lot within 3 ft of a neighbour,
+built or not, that has less than 12 ft of line of its own on a mapped street,
+road, alley or service way. Most such pairs are clear, so the list turns no lot
+YELLOW; it says which aerials to look at before a release. A pair marked
+``clear`` in that file was looked at and is not asked again, and a lot with a row
+in ``others_ways.csv`` is not asked at all. That no way is mapped never clears a
+pair, nor does a strip of the neighbour's own under 8 ft, which a car runs over.
+
+It leaves out condominium units and a neighbour that is the same property (same
+street address, or the same sale). Two lots under one building are listed: no
+building outline is read here.
+
+    python scripts/flats_others_ways.py <taxlots.geojson> <rlis_streets.geojson> \\
+        <osm_roads.geojson> <assigned lots.parquet> --look [--seen 2026-12-27]
 """
 
 from __future__ import annotations
@@ -29,8 +47,10 @@ from __future__ import annotations
 import argparse
 import csv
 import json
+import re
 from collections import defaultdict
 from collections.abc import Iterator
+from datetime import date
 from pathlib import Path
 from typing import Any
 
@@ -40,7 +60,12 @@ import shapely
 from shapely.geometry import shape
 from shapely.strtree import STRtree
 
-OUT = Path(__file__).resolve().parents[1] / "flats" / "config" / "others_ways_likely.csv"
+_CONFIG = Path(__file__).resolve().parents[1] / "flats" / "config"
+OUT = _CONFIG / "others_ways_likely.csv"
+#: The lots looked at, and the reading list ``--look`` writes.
+TABLE = _CONFIG / "others_ways.csv"
+LOOK = _CONFIG / "others_ways_look.csv"
+LOOK_FIELDS = ("tlid", "neighbour", "contact_ft", "signal", "status", "seen", "note")
 #: RLIS street types on private ground: a private road, a private drive.
 PRIVATE = ("1700", "1800")
 #: OSM ways that carry a car to a building.
@@ -54,6 +79,21 @@ OPEN_FT = 12.0
 INSIDE_FT = 20.0
 #: How far from a neighbour the way that serves it is followed, feet.
 REACH_FT = 500.0
+#: How near a GREEN lot a neighbour is asked about, and how near a mapped street
+#: its open line must lie to be a way out, feet.
+NEAR_FT = 60.0
+#: A neighbour this near the GREEN lot may drive over it, feet.
+TOUCH_FT = 3.0
+#: A parcel whose mean width is under this is a reserve strip, another's ground, feet.
+STRIP_FT = 6.0
+#: The lots worth asking about, square feet.
+ASKED_SQFT = (800.0, 1_000_000.0)
+#: A strip of its own narrower than this is one the car runs over, feet.
+OWN_DRIVE_FT = 8.0
+#: RLIS types no lot opens on: freeways and their ramps.
+FREEWAY = ("111", "112", "115", "116", "117", "118")
+#: OSM ways a lot may open on.
+OPENS = (*STREETS, "tertiary", "secondary", "primary", "trunk", "service")
 
 
 def features(path: str) -> Iterator[tuple[dict[str, Any], Any]]:
@@ -71,7 +111,7 @@ class Maps:
     """The taxlots and the ways, indexed."""
 
     def __init__(self, taxlots: str, streets: str, osm: str) -> None:
-        tlid, ground, road, built = [], [], [], []
+        tlid, ground, road, built, asked = [], [], [], [], []
         for p, g in features(taxlots):
             t = p.get("TLID") or ""
             if t.endswith("STR"):
@@ -80,11 +120,18 @@ class Maps:
             ground.append(g)
             road.append(t.endswith(("ROW", "ROADS", "-RD")) or not (p.get("SITEADDR") or float(p.get("LANDVAL") or 0)))
             built.append(float(p.get("BLDGVAL") or 0) >= BUILT)
+            sale = (p.get("SALEDATE"), p.get("SALEPRICE")) if p.get("SALEDATE") and p.get("SALEPRICE") else None
+            asked.append((" ".join((p.get("SITEADDR") or "").split()), sale, bool(p.get("BLDGSQFT"))))
         self.tlid = tlid
         self.lots = shapely.make_valid(np.array(ground, dtype=object))
         self.road = np.array(road)
         self.built = np.array(built)
+        #: Each lot's address, last sale and whether a floor area is on record.
+        self.asked = asked
+        self.row = np.array([t.endswith(("ROW", "ROADS", "-RD")) for t in tlid], dtype=bool)
         self.area = shapely.area(self.lots)
+        around = np.maximum(shapely.length(self.lots), 1.0)
+        self.strip = ~self.row & (2 * self.area / around < STRIP_FT)
         self.tree = STRtree(self.lots)
         self.at: dict[str, int] = {}
         for i, t in enumerate(tlid):
@@ -115,6 +162,38 @@ class Maps:
             if edge.length < OPEN_FT:
                 out.append(int(i))
         return out
+
+    def shutting(self, i: int) -> list[int]:
+        """The lots beside lot ``i`` that are nobody's road: a reserve strip is
+        one, a tract with no address is not."""
+        return [
+            int(k)
+            for k in self.tree.query(self.lots[i], predicate="dwithin", distance=TOUCH_FT)
+            if k != i and not self.row[k] and (self.strip[k] or not self.road[k])
+            and shapely.intersection(self.lots[k], self.lots[i]).area < 0.5 * self.area[i]
+        ]
+
+    def contact(self, i: int, streets: STRtree) -> float:
+        """The longest single piece of lot ``i``'s line that no other lot closes
+        and a mapped street runs by, feet."""
+        edge = self.lots[i].boundary
+        beside = self.shutting(i)
+        if beside:
+            edge = edge.difference(shapely.union_all([shapely.buffer(self.lots[k], 1.5) for k in beside]))
+        if edge.is_empty:
+            return 0.0
+        merged = shapely.line_merge(edge) if edge.geom_type == "MultiLineString" else edge
+        # 1.5 ft of each end went with the neighbours' buffers.
+        return max(
+            (g.length + 3.0 for g in getattr(merged, "geoms", [merged])
+             if len(streets.query(g, predicate="dwithin", distance=NEAR_FT))),
+            default=0.0,
+        )
+
+    def same_property(self, i: int, j: int) -> bool:
+        """Whether two lots share a street address or were sold in one sale."""
+        (a, sale_a, _), (b, sale_b, _) = self.asked[i], self.asked[j]
+        return bool(a and a == b) or bool(sale_a and sale_a == sale_b)
 
     def carriers(self, i: int) -> tuple[bool, list[int]]:
         """Whether a mapped way takes lot ``i`` to a road, and the lots it
@@ -155,6 +234,85 @@ class Maps:
 def _on_a_street(edges: list[Any], kinds: list[Any]) -> bool:
     kinds = kinds if len(kinds) == len(edges) else [None] * len(edges)
     return any(e[4] == "F" and k in ("street", None) for e, k in zip(edges, kinds))
+
+
+def condominium(tlid: str) -> bool:
+    """A unit's own number: 70000 and up, where a lot's stops short of it."""
+    got = re.search(r"(\d{5})$", tlid)
+    return got is not None and int(got[1]) >= 70_000
+
+
+def to_look(maps: Maps, green: set[str], streets: STRtree, answered: set[str]) -> dict[tuple[str, str], tuple[float, str]]:
+    """``{(green lot, neighbour): (the neighbour's own street contact, signal)}``."""
+    ours = {maps.at[t] for t in green if t in maps.at}
+    near: set[int] = set()
+    for i in ours:
+        near.update(int(j) for j in maps.tree.query(maps.lots[i], predicate="dwithin", distance=NEAR_FT))
+    low, high = ASKED_SQFT
+    out: dict[tuple[str, str], tuple[float, str]] = {}
+    for j in sorted(near):
+        if maps.row[j] or maps.strip[j] or not low < maps.area[j] < high or condominium(maps.tlid[j]):
+            continue
+        if maps.road[j] and not maps.asked[j][2]:
+            continue
+        contact = maps.contact(j, streets)
+        if contact >= OPEN_FT:
+            continue
+        beside = set(maps.shutting(j))
+        mapped, need = maps.carriers(j)
+        only = [k for k in beside if not maps.strip[k] and maps.contact(k, streets) >= OPEN_FT]
+        for k in ours & (beside | set(need)):
+            if maps.tlid[k] in answered or maps.same_property(k, j):
+                continue
+            signal = "a mapped way crosses the lot to it" if k in need else (
+                "the only lot between it and a street" if only == [k] else
+                "it has a strip of its own too narrow for a car" if 0 < contact < OWN_DRIVE_FT else
+                "a way is mapped, it may run elsewhere" if mapped else "no way is mapped to it"
+            )
+            out[maps.tlid[k], maps.tlid[j]] = (contact, signal)
+    return out
+
+
+def looked(path: Path) -> dict[tuple[str, str], dict[str, str]]:
+    """The pairs of a reading list somebody has answered."""
+    if not path.exists():
+        return {}
+    with path.open(encoding="utf-8", newline="") as src:
+        rows = csv.DictReader(line for line in src if not line.startswith("#"))
+        return {(r["tlid"], r["neighbour"]): r for r in rows if r["status"] != "look"}
+
+
+def write_look(path: Path, done: dict[tuple[str, str], dict[str, str]], asked: dict[tuple[str, str], tuple[float, str]],
+               seen: str) -> int:
+    """The answered pairs as they stand and the rest to look at; how many."""
+    rows = dict(done)
+    for pair, (contact, signal) in asked.items():
+        if pair not in done:
+            rows[pair] = dict(zip(LOOK_FIELDS, (*pair, f"{contact:.1f}", signal, "look", seen, "")))
+    with path.open("w", encoding="utf-8", newline="\n") as out:
+        out.write("# GREEN lots beside a neighbour with under 12 ft of street of its own (FOLLOWUPS 562).\n")
+        out.write("# Written by scripts/flats_others_ways.py --look, which keeps every answered row. A reading\n")
+        out.write("# list: it colours nothing. Look at the aerial, then either set status to clear with a note,\n")
+        out.write("# or put a measured or likely row for the lot in others_ways.csv.\n")
+        w = csv.DictWriter(out, LOOK_FIELDS, lineterminator="\n")
+        w.writeheader()
+        w.writerows(rows[pair] for pair in sorted(rows))
+    return len(rows) - len(done)
+
+
+def main_look(taxlots: str, streets: str, osm: str, lots: str, seen: str, out: Path = LOOK) -> None:
+    held = pq.read_table(lots, columns=["TLID", "colour"]).to_pydict()
+    green = {t for t, c in zip(held["TLID"], held["colour"]) if c == "green"}
+    with TABLE.open(encoding="utf-8", newline="") as src:
+        answered = {r["tlid"] for r in csv.DictReader(line for line in src if not line.startswith("#"))}
+    maps = Maps(taxlots, streets, osm)
+    opens = [g for p, g in features(streets)
+             if (t := str(p.get("TYPE"))).startswith("1180") or not t.startswith(FREEWAY)]
+    opens += [g for p, g in features(osm) if p["fclass"] in OPENS]
+    print(f"{len(green):,} GREEN lots, {len(maps.tlid):,} taxlots, {len(opens):,} streets and ways", flush=True)
+    asked = to_look(maps, green, STRtree(np.array(opens, dtype=object)), answered)
+    new = write_look(out, looked(out), asked, seen)
+    print(f"{len(asked):,} pairs, {len({a for a, _ in asked}):,} GREEN lots; {new:,} pairs to look at", flush=True)
 
 
 def main(taxlots: str, streets: str, osm: str, s4: str) -> None:
@@ -220,4 +378,11 @@ if __name__ == "__main__":
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     for name in ("taxlots", "streets", "osm", "s4"):
         ap.add_argument(name)
-    main(*vars(ap.parse_args()).values())
+    ap.add_argument("--look", action="store_true", help="write the reading list; s4 is then an assigned lots.parquet")
+    ap.add_argument("--seen", default=str(date.today()), help="the date put on the rows (with --look)")
+    ap.add_argument("--out", type=Path, default=LOOK, help="where the reading list goes (with --look)")
+    a = ap.parse_args()
+    if a.look:
+        main_look(a.taxlots, a.streets, a.osm, a.s4, a.seen, a.out)
+    else:
+        main(a.taxlots, a.streets, a.osm, a.s4)
