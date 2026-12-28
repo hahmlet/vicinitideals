@@ -52,7 +52,7 @@ from flats.fit import kept_plan
 from flats.fit.searches import exact, kept
 from flats.geom.pdx_plan_parking import SIDE_SLIVER_FT
 from flats.geom.street_class import FRONT_ACCESS
-from flats.ingest import pdx_behind, side_drive
+from flats.ingest import cap_waits, pdx_behind, side_drive
 from flats.score.paper import alley_fed, court_across, court_depth, lane_inset_ft
 from flats.score.turns import AS_DRAWN
 
@@ -492,8 +492,9 @@ def candidates(
     street_off_ft: float = 0.0,
 ) -> Found:
     """The placements that could keep every cap, by an estimate that reads
-    each street as its longest line or line by line, whichever gives the
-    court less of it: best first, taken in turn from each way
+    each street as its longest line, or in the second screen of
+    :mod:`flats.ingest.cap_waits` line by line where that gives the court
+    less of it: best first, taken in turn from each way
     of standing the two (the frame, the building's turn, the wall, the way
     in). ``ground`` is where a court may stand past the envelope (the rear
     yard, :class:`flats.fit.rectangle.Fitter`'s), ``named`` the street lines a
@@ -526,13 +527,14 @@ def candidates(
             return Found(whole=False)
     named = tuple(ln for ln in (side_drive.named_lines(s) if named is None else named) if math.hypot(ln[2] - ln[0], ln[3] - ln[1]) >= side_drive._width(s))
     turns = tuple(pdx_behind._bearings(s, (*lines, *(st.past for st in streets if st.past is not None))))
+    by_line = cap_waits.on()
     # Each foundation and each way the screen is run asks for the same ones.
     key = (
         exact(env), exact(paving), exact(lot), tuple(map(tuple, ring)), tuple(streets), front_max_ft, named, turns,
-        tuple(found), lane_off_ft,
+        tuple(found), lane_off_ft, by_line,
     )
     return kept(
-        s.lot, "cap layouts", key, lambda: _placements(env, paving, lot, ring, streets, front_max_ft, named, turns, found, lane_off_ft)
+        s.lot, "cap layouts", key, lambda: _placements(env, paving, lot, ring, streets, front_max_ft, named, turns, found, lane_off_ft, by_line)
     )
 
 
@@ -547,6 +549,7 @@ def _placements(
     turns: Sequence[float],
     found: Sequence[Court],
     lane_off_ft: float = 0.0,
+    by_line: bool = False,
 ) -> Found:
     """:func:`candidates`' placements, the building ``ring``'s size, of
     exactly these."""
@@ -612,7 +615,7 @@ def _placements(
                     # What of the court the building does not stand in front of.
                     hid = np.clip(np.minimum(c_hi, b_hi[at]) - np.maximum(c_lo, b_lo[at]), 0.0, None)
                     faced = np.where(ahead, c_hi - c_lo, c_hi - c_lo - hid)
-                    if st.share_pct is not None or st.run_ft is not None:
+                    if by_line and (st.share_pct is not None or st.run_ft is not None):
                         faced = np.minimum(faced, _faced(*pieces, cxs, cys, at))
                     if st.share_pct is not None:
                         ok &= faced <= st.share_pct / 100.0 * length * FACED_SPARE

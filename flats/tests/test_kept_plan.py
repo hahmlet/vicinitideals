@@ -418,7 +418,10 @@ def test_a_lot_on_two_streets_waits_too(corpus) -> None:  # noqa: F811
     two = _screen(corpus, "oregon_city", "R-5", (x0, y0), 140.0, 200.0, "through")
     assert len(q.street_chains(two.street_edges)) == 2
     s = dataclasses.replace(s, street_edges=two.street_edges)
-    waiting = q.cap_deferred(s, **_policies())
+    # Only in the second screen: the first is as it was.
+    assert q.cap_deferred(s, **_policies()) is s
+    with q.cap_waits.waiting():
+        waiting = q.cap_deferred(s, **_policies())
     assert waiting.cap_first == tuple(getattr(s.facts, name) for name in q._CAP_FACTS)
     # Waiting is no answer: the check comes back, read on the drawing kept.
     assert not q._frontage_missed(waiting.signed)

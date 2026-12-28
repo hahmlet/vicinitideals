@@ -24,7 +24,7 @@ shapely = pytest.importorskip("shapely")
 from flats.fit.rectangle import Fit  # noqa: E402
 from flats.geom import driveway_spacing as ds  # noqa: E402
 from flats.geom.edges import EdgeClass  # noqa: E402
-from flats.ingest import cap_layouts, side_drive  # noqa: E402
+from flats.ingest import cap_layouts, cap_waits, side_drive  # noqa: E402
 from flats.ingest import quadfit as q  # noqa: E402
 from flats.score.flags import Colour  # noqa: E402
 from flats.score.screen import Triage  # noqa: E402
@@ -39,6 +39,13 @@ from flats.tests.test_side_drive import policies  # noqa: E402,F401  (fixture)
 pytestmark = pytest.mark.unit
 
 UNTRIED = "MEASURE-PARKING-LAYOUT"
+
+
+@pytest.fixture
+def second():
+    """Inside the second screen (:mod:`flats.ingest.cap_waits`)."""
+    with cap_waits.waiting():
+        yield
 
 
 def _codes(screening) -> set[str]:
@@ -182,7 +189,10 @@ def test_the_driveway_off_a_courts_end_is_not_its_parking(over, monkeypatch) -> 
 def test_a_free_standing_court_is_a_question_and_never_a_plan(over, corpus, monkeypatch, keeps) -> None:  # noqa: F811
     small = _shallower(over, 100.0)
     monkeypatch.setattr(cap_layouts, "loose_keeps", lambda *a, **k: keeps)
-    got = _placed(small, corpus)
+    # The first screen never asks.
+    assert _placed(small, corpus) is small
+    with cap_waits.waiting():
+        got = _placed(small, corpus)
     if not keeps:
         assert got is small and got.signed.colour is Colour.red
         return
@@ -235,10 +245,15 @@ def test_a_lane_held_at_the_end_looks_for_less_paving_first(over, corpus, monkey
     monkeypatch.setattr(q, "kept_facts", lambda s: s.facts)
     monkeypatch.setattr(q, "_green_once_bounded", lambda s: True)
     monkeypatch.setattr(q, "cap_layout_placed", lambda s, *a, **k: asked.append(s) or s)
-    for past in (False, True):
-        monkeypatch.setattr(q, "_drive_past_cap", lambda s, lot, _p=past: _p)
+    def ask(past: bool) -> int:
+        monkeypatch.setattr(q, "_drive_past_cap", lambda s, lot: past)
         q.frontage_placed(fine, fine.lot, SimpleNamespace(), None, rules=corpus, **_policies(), step_deg=30.0, roads=None)
-    assert len(asked) == 1
+        return len(asked)
+
+    assert ask(True) == 0
+    with cap_waits.waiting():
+        assert ask(False) == 0
+        assert ask(True) == 1
 
 
 def test_a_zone_for_townhouses_alone_shows_what_they_miss() -> None:
