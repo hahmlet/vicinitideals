@@ -66,6 +66,14 @@ POLE_TEST_BUFFER_FT = -7.5
 MIN_EDGE_FT = 1.0
 
 
+#: :attr:`Edge.street_rank` of a street line only a public footpath makes one
+#: (s4 ``street_kind_json`` ``path``): above every class of every map, so that
+#: whatever sends the car to the quieter street sends it to the other one.
+#: Nobody drives in off a footpath, and no traffic map gives it a class
+#: (rulings.yaml ``2026-12-28-footpath-is-nothing``).
+FOOT_RANK = 99
+
+
 class EdgeClass(str, enum.Enum):
     """Which setback governs an edge."""
 
@@ -239,6 +247,12 @@ class Edge:
     #: private drive, that is the street"). True -- the default, and
     #: the answer on every line s4 recorded no kind for -- as before.
     door_street: bool = True
+
+    @property
+    def foot(self) -> bool:
+        """A street line only a public footpath makes one (:data:`FOOT_RANK`):
+        the code's street yards are owed on it, and no car comes in over it."""
+        return self.street_rank == FOOT_RANK
 
 
 @dataclass(frozen=True, slots=True)

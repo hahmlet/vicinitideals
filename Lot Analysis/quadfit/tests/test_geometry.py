@@ -2582,6 +2582,28 @@ def test_a_wider_strip_is_still_an_unbuilt_street(wide):
     assert _ground_kinds(r) == {("F", "unbuilt")}
 
 
+@pytest.mark.parametrize("wide", [10, 20, 50])
+def test_a_public_footpaths_strip_is_a_street_line_of_its_own_kind(wide):
+    """1S2E02BB -04800: an alley's width, but the city's street map draws a
+    footpath along it. A street line for the yards; `path` says no car uses it."""
+    lots = [shapely.box(100, 0, 400, 300), _WEST, shapely.box(-300, 300 + wide, 400, 500)]
+    rows = [_ROW, shapely.box(-300, 300, 400, 300 + wide)]
+    known = _known(path=frozenset({"X"}))
+    r = _classify_ground(_DEEP, [_SOUTH], lots, rows, unbuilt=True, known=known, tlid="X  ")
+    assert _ground_kinds(r) == {("F", "path")}
+    r = _classify_ground(_DEEP, [_SOUTH], lots, rows, unbuilt=True, known=known, tlid="Y")
+    assert ("F", "path") not in _ground_kinds(r)
+
+
+def test_a_footpath_behind_another_owners_strip_is_not_beside_the_lot():
+    """1S2E15AA -04400: a tax lot 3 ft wide stands between the lot and the path."""
+    strip = shapely.box(-300, 300, 400, 303)
+    lots = [shapely.box(100, 0, 400, 300), _WEST, strip, shapely.box(-300, 320, 400, 500)]
+    rows = [_ROW, shapely.box(-300, 303, 400, 320)]
+    r = _classify_ground(_DEEP, [_SOUTH], lots, rows, unbuilt=True, known=_known(path=frozenset({"X"})), tlid="X")
+    assert _ground_kinds(r) == set()
+
+
 def test_a_railroads_or_a_trails_land_is_no_street_and_its_line_an_ordinary_one():
     """11E26AB01200: the track in a 60 ft strip behind the lot. The line keeps
     the yard it had: it is not the lot's ground and no way in."""
@@ -2741,5 +2763,5 @@ def test_the_strips_read_by_hand_say_what_and_why():
     from s4_edges import GROUND_READ_PATH
 
     rows = list(csv.DictReader(GROUND_READ_PATH.open(encoding="utf-8", newline="")))
-    assert rows and all(r["is"] in ("rail", "unbuilt", "piece") and "read 20" in r["why"] for r in rows)
+    assert rows and all(r["is"] in ("rail", "unbuilt", "piece", "path") and "read 20" in r["why"] for r in rows)
     assert len({r["tlid"] for r in rows}) == len(rows)

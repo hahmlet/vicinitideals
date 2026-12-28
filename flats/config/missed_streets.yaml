@@ -6,3 +6,16 @@
 #   ignore: it is no street; the lot is screened on its map lines alone.
 # Steph 2026-12-24 (rulings.yaml 2026-12-24-unbuilt-street-strip-is-a-street).
 unbuilt: yellow
+# A strip the city's own street map records as a public footpath, by city
+# (rulings.yaml 2026-12-28-footpath-is-nothing; FOLLOWUPS 572). It is never a
+# car's way in and never an alley.
+#   street: the city's code calls a way for walkers a street. The lot is screened
+#           with that line a street line for its yards and without it, and is
+#           GREEN, with a note, where both are; else YELLOW.
+#   ignore: the code does not: the lot is screened on its map lines alone.
+# A city not named here is read as `street`.
+path:
+  or/multnomah/portland:
+    as: street
+    cite: PCC 33.910.030, Street, a right-of-way intended for motor vehicle, pedestrian or bicycle travel
+    quote: "or/multnomah/portland/33.910/33.910.030.txt#L998-L999"

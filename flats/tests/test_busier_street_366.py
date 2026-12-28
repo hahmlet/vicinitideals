@@ -221,3 +221,26 @@ def test_two_streets_whose_lines_do_not_touch_are_two(corpus, policies, ranks, n
         assert sure is None
         return
     assert (bs.WRONG not in quadfit.drive_spot_missed(s, s.lot, sure, highways=False)) is clear
+
+
+@pytest.mark.parametrize("access", ["lowest_class", "any", "side"])
+@pytest.mark.parametrize("real", [None, 0, 5])
+def test_no_drive_is_let_in_off_a_footpath_in_any_place(corpus, policies, access, real) -> None:  # noqa: F811
+    """Steph 2026-12-28: a public footpath is no way in for a car."""
+    from flats.geom.edges import FOOT_RANK
+
+    s = _plan(corpus, policies, lane_x=10, at=BOTH)
+    on = _streets(s, FOOT_RANK, real, access=access)
+    assert _held(quadfit.drive_spot_checked(on, on.lot))
+    on = _streets(s, real, FOOT_RANK, access=access)
+    lets = bs.lets(on, on.lot)
+    assert bs.WRONG not in quadfit.drive_spot_missed(on, on.lot, lets, highways=False)
+
+
+def test_a_street_of_no_class_beside_a_footpath_alone_is_the_quietest() -> None:
+    from flats.geom.edges import FOOT_RANK
+    from flats.tests.test_street_class import corner
+
+    for real, read in ((None, bs.LOWEST), (3, 3)):
+        assert quadfit.street_line_ranks(corner(real, FOOT_RANK)[0]) == (read, FOOT_RANK)
+    assert quadfit.street_line_ranks(corner(None, 3)[0]) == (None, 3)
