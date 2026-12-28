@@ -9,7 +9,7 @@ Kept short by the agent. Last updated 2026-12-28, 9 AM PT. Phone copy (update it
 - **Parking not proven on about 2,285 Portland greens:** the ones with the building end-on to the street and one row of stalls beside it. The parking lane as drawn is too short for a car to turn. The fix is built: about 96% should stay green with a longer lane, and about 95 lots turn yellow.
 - **Next release:** that parking fix, front steps that stood on private roads, and the footpath rule. Its scan takes 2 to 3 hours.
 - **Skip for now:** 1S2E15DD -02100 (SE Carlton St) shows green but turns yellow in the next release.
-- **After that:** the check for a second building of four on Portland lots. In the first trial, 7 of 60 lots had room for 8 homes.
+- **After that:** the check for a second building of four on Portland lots. In the trial, 6 of 60 lots had room for 8 homes.
 - **Also running:** the suburb street-parking count (due by December 29, information only).
 
 ## Waiting on your answer
