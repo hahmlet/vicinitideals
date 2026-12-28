@@ -97,7 +97,7 @@
       <span class="muted" style="font-size:12px">
         {% if quadfit.binding_constraint %}bound by {{ quadfit.binding_constraint }}{% endif %}
         {% if quadfit.policy_exclusion %}excluded: {{ quadfit.policy_exclusion }}{% endif %}
-        {% if quadfit.stalls_provided is not none %}· {{ quadfit.stalls_provided }} cars{% if quadfit.parking_tier %} ({{ quadfit.parking_tier }}){% endif %}{% endif %}
+        {% if quadfit.stalls_provided is not none %}· {{ quadfit.stalls_provided }} cars{% if quadfit.parking_tier %} ({{ quadfit.parking_tier }}){% endif %}{% elif quadfit.parking_unread %}· parking not worked out{% endif %}
         {% if quadfit.layout_method %}· {{ quadfit.layout_method }}{% endif %}
       </span>
     </div>
