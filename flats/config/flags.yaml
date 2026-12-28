@@ -6027,6 +6027,52 @@ types:
     approved_by: null
     approved_on: null
     raised_from: [SHOP_BELOW_HOMES]
+  CAR-PARK-IN-USE:
+    description: "The building next door, an office, a church or homes, uses this lot as its car park. A parking lot counts as vacant land, so it keeps its colour"
+    kind: categorical
+    risk: possible
+    severity: 1
+    absorbs: null
+    resolution: per_lot_review
+    scope: per_lot
+    key: [lot]
+    path: "Who owns it, and whether the building next door must keep the parking, asked when the lot is priced"
+    priority: later
+    status: pending
+    approved_by: null
+    approved_on: null
+    raised_from: [CAR_PARK_IN_USE]
+  BUILDING-IN-USE:
+    description: "An office, a church or another working building that is not a shop stands on this lot. Existing buildings do not change a colour"
+    kind: categorical
+    risk: possible
+    severity: 1
+    absorbs: null
+    resolution: per_lot_review
+    scope: per_lot
+    key: [lot]
+    path: "The price has to cover the building and its use, asked when the lot is priced"
+    priority: later
+    status: pending
+    approved_by: null
+    approved_on: null
+    raised_from: [BUILDING_IN_USE]
+  # FOLLOWUPS 545: raised by flats.ingest.blocked_alley at assign. A note, never a colour.
+  ALLEY-SURFACE:
+    description: "The lot's only way in is a mapped alley that a person read on the aerials as open but not paved, or could not see for the trees"
+    kind: categorical
+    risk: possible
+    severity: 1
+    absorbs: null
+    resolution: per_lot_review
+    scope: per_lot
+    key: [lot]
+    path: "Drive the alley from the street to the lot"
+    priority: later
+    status: pending
+    approved_by: null
+    approved_on: null
+    raised_from: [ALLEY_SURFACE]
   # FOLLOWUPS 350: raised by flats.ingest.county_drive at assign, on a GREEN lot. A note, never a colour.
   COUNTY-DRIVE-WIDTH:
     description: "The plan's drive is the width the county asks of a house (12 ft); a county drawing shows 20 ft for a private drive serving four homes or more. State law holds four homes to the house's standard"

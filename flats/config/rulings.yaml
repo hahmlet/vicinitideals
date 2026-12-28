@@ -13446,7 +13446,9 @@
   ruling: >-
     Steph: "Red."
   effect: >-
-    The 44 lots a person read as having a blocked alley are RED (ALLEY_BLOCKED). Portland
+    The lots whose alley was read as blocked are RED (ALLEY_BLOCKED), by name. The first 44
+    were read again by two people, and stay RED only where both say blocked
+    (2026-12-27-mown-grass-alley-is-open-coordinator-call). Portland
     makes a lot on an alley take all its parking and vehicle access from the alley
     (or/multnomah/portland/33.266/33.266.120.txt#L33-L34), so the street is no way round.
     Kept by lot and not by alley: each alley was read only where that lot's drive leaves it.
@@ -13457,6 +13459,29 @@
     - flats/config/blocked_alleys.yaml
     - flats/ingest/blocked_alley.py
     - flats/ingest/assign.py
+
+- id: 2026-12-27-mown-grass-alley-is-open-coordinator-call
+  kind: ruling
+  date: 2026-12-27
+  scope: {county: multnomah, city: portland}
+  question: >-
+    A mapped alley is mown grass with nothing standing in it and no paving. Is it blocked?
+    And what is a lot whose alley two readers see differently?
+  ruling: >-
+    COORDINATOR CALL 2026-12-27, not a Steph ruling; Steph may overrule. A mown grass lane a
+    car can drive is open, for lots read before and lots read now. Where two readers both say
+    blocked the lot is RED; where both say open it keeps what it measured, with a note on the
+    alley's surface; anything else is held YELLOW.
+  effect: >-
+    Steph's Red (2026-12-27-blocked-alley-red) is for an alley a car cannot get through:
+    trees, a hedge, a fence, a shed. The note is ALLEY_SURFACE and never moves a colour; it
+    also goes on the lots whose alley trees hide. Listed by name in blocked_alleys.yaml, the
+    ones two readers differ on in reader_holds.yaml. FOLLOWUPS 545.
+  source: coordinator call 2026-12-27 (lane rel36-holds, FOLLOWUPS 545)
+  encoded_in:
+    - flats/config/blocked_alleys.yaml
+    - flats/config/reader_holds.yaml
+    - flats/ingest/blocked_alley.py
 
 - id: 2026-12-27-deep-sewer-easement-yellow
   kind: ruling
@@ -13803,3 +13828,47 @@
   source: Steph 2026-12-27, in chat (FOLLOWUPS 560)
   encoded_in:
     - flats/config/window_rules.yaml
+
+- id: 2026-12-27-car-park-of-the-building-next-door-coordinator-call
+  kind: ruling
+  date: 2026-12-27
+  scope: {}
+  question: >-
+    A lot is the car park of a working building on the next lot, or an office or a church
+    stands on it, and no map marks a shop. Does the lot keep its colour?
+  ruling: >-
+    COORDINATOR CALL 2026-12-27, not a Steph ruling; Steph may overrule. It turns on
+    whether a shop uses it. A shop's car park stays YELLOW, as the car park several shops
+    share does (2026-12-26-shop-ground-is-held-coordinator-call), and so does one whose
+    building nobody could name. A car park of an office, a church or homes stays GREEN
+    with a note: Steph counts a parking lot as vacant land
+    (2026-12-27-vacant-means-no-economic-value). An office or a church on the lot stays
+    GREEN with a note (2026-10-14-existing-buildings-stay-green).
+  effect: >-
+    Notes CAR_PARK_IN_USE and BUILDING_IN_USE, never a colour; RETAIL_LAND holds the
+    shops' car parks and the unnamed ones. Lots a person looked at, by name. A car
+    business or dry cleaner the map marks on such a lot still holds it. FOLLOWUPS 543, 562.
+  source: coordinator call 2026-12-27 (lane rel36-holds, FOLLOWUPS 562)
+  encoded_in:
+    - flats/config/retail_land.yaml
+    - flats/ingest/retail_land.py
+
+- id: 2026-12-27-former-gas-station-yellow-coordinator-call
+  kind: ruling
+  date: 2026-12-27
+  scope: {}
+  question: >-
+    A food shop works in what was a gas station. Is it judged as a small shop, or held for
+    clean-up like a car business?
+  ruling: >-
+    COORDINATOR CALL 2026-12-27, not a Steph ruling; Steph is being asked. YELLOW, for her
+    reason on car businesses ("environmental remediation risk"): the tanks stood in this
+    ground, whatever works there now (2026-12-27-car-business-stays-yellow).
+  effect: >-
+    Three lots are held (GROUND_CLEANUP): 1N1E15BD  -10800, 1N2E19AA  -00400 and
+    1S2E02BC  -05300, named in flats/config/retail_land.yaml. No list of former gas
+    stations is read, so others are not found. FOLLOWUPS 543, 562.
+  source: coordinator call 2026-12-27 (lane rel36-holds, FOLLOWUPS 562)
+  encoded_in:
+    - flats/config/retail_land.yaml
+    - flats/ingest/retail_land.py

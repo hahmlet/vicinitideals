@@ -5,7 +5,8 @@ some alleys the city maps are trees, hedge, lawn or a shed on the ground. Steph,
 2026-12-27, asked what colour such a lot is: "Red". A person read each lot of
 ``flats/config/blocked_alleys.yaml`` where its own drive would leave, so the list is
 by lot and not by alley: the next lot on the same alley may meet a stretch cars use.
-A lot the photos could not settle is not on it and keeps its colour.
+A lot the photos could not settle is not on it: it keeps its colour, and says so, as a
+lot does whose alley is open but only grass (``notes``).
 
 The measurements stay on the row; the colour, its reason and one miss are what change.
 """
@@ -21,17 +22,38 @@ import yaml
 
 CONFIG = Path(__file__).resolve().parents[1] / "config" / "blocked_alleys.yaml"
 ALLEY_BLOCKED = "ALLEY_BLOCKED"
+#: The note, and its flag. It never moves a colour.
+ALLEY_SURFACE = "ALLEY_SURFACE"
+FLAG = "ALLEY-SURFACE"
 COLUMNS = ("colour", "triage", "if_signed", "reasons", "if_signed_reasons", "binds", "forms")
 
 
-def load(path: Path = CONFIG) -> dict[str, str]:
-    """TLID -> what a person saw in its alley."""
+def load(path: Path = CONFIG, part: str = "lots") -> dict[str, str]:
+    """TLID -> what a person saw in its alley: the blocked ``lots``, or the ``notes``."""
     out: dict[str, str] = {}
-    for tlid, saw in (yaml.safe_load(path.read_text(encoding="utf-8")).get("lots") or {}).items():
+    doc = yaml.safe_load(path.read_text(encoding="utf-8"))
+    if both := set(doc.get("lots") or {}) & set(doc.get("notes") or {}):
+        raise ValueError(f"{path.name}: {sorted(both)} are both blocked and not")
+    for tlid, saw in (doc.get(part) or {}).items():
         if not str(saw or "").strip():
             raise ValueError(f"{path.name}: {tlid!r} does not say what was seen in the alley")
         out[str(tlid).rstrip()] = str(saw).strip()
     return out
+
+
+def noted(frame: Any, notes: Mapping[str, str]) -> tuple[Any, list[str]]:
+    """The assign ``frame`` with what was seen in the alley on every row of a listed lot
+    that is not RED, and those lots."""
+    from flats.ingest.window_check import noted as put
+
+    if not len(frame):
+        return frame, []
+    own = {
+        i: (ALLEY_SURFACE, f"the alley this lot takes its cars in from: {notes[t]}")
+        for i, t in frame["TLID"].map(lambda t: str(t).rstrip()).items()
+        if t in notes and frame.at[i, "colour"] != "red"
+    }
+    return put(frame, own, FLAG), sorted({str(frame.at[i, "TLID"]).rstrip() for i in own})
 
 
 def red(frame: Any, lots: Mapping[str, str]) -> tuple[Any, list[str]]:

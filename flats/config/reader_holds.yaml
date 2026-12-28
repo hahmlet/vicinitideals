@@ -87,3 +87,107 @@ lots:
   "1N225BA01200": {item: 546, why: "doubtful: the neighbour's cars (1N225BA01300) use the same pavement: one paved drive off Chemult Pl lies across the shared line, and the building leaves 5.7 ft of it here plus about 12.5 ft on the neighbour's side, about 18 ft where cars turn out of their carport; a recorded shared-drive easement or its absence settles it"}
   # Found by the rel35 readers, 2026-12-26 and 27 (rel35*.read.md, outside git).
   "22E19CA01102": {item: 546, why: "doubtful: the drive along its south-east side is the only way out for the house behind (22E19CA01101, 19503 SE Kay St, built 2019, no street of its own), and the plan parks cars on it (2024 photo and a second aerial); a recorded easement settles it"}
+  # Found by the rel36 readers, 2026-12-27 (rel36.batch*.read.md, outside git): each cause was looked for over all 8,820 new GREENs.
+  "1N2E32AD  -19300": {item: 562, why: "the windows of homes 2 to 4 stand 3.5 ft from the line of a commercial lot; Portland asks 5 ft (33.130.txt#L853-L859)"}
+  "1S2E11CB  -04400": {item: 562, why: "the windows of homes 2 to 4 stand 3.1 ft from the line of a commercial lot; Portland asks 5 ft (33.130.txt#L853-L859)"}
+  "1S2E07DB  -10600": {item: 562, why: "the windows of homes 2 to 4 stand 3.4 ft from the line of a commercial lot; Portland asks 5 ft (33.130.txt#L853-L859)"}
+  "1S2E11CB  -04600": {item: 562, why: "the windows of homes 2 to 4 stand 4.8 ft from the line of a commercial lot; Portland asks 5 ft (33.130.txt#L853-L859)"}
+  "1S2E07DD  -10600": {item: 562, why: "overhead wires run over the drawn building and parking on the 2025 photo, on no map we hold; the paved lot may also be the way from Foster to the car park behind"}
+  "1N436BC12200": {item: 562, why: "the drawn parking takes 55 percent of the street front (the 5 ft strip for the steps not counted); Forest Grove allows 50 (17.8.710.txt#L151-L153)"}
+  "1N436BC11200": {item: 562, why: "the drawn parking takes over 52 (63 with the part behind the building) percent of the street front (the 5 ft strip for the steps not counted); Forest Grove allows 50 (17.8.710.txt#L151-L153)"}
+  "1S2E10AB  -03700": {item: 562, why: "the car park and the way in of the new apartments next door, whose paving runs about 7 ft over the line; a recorded easement settles it"}
+  "1N1E22DB  -14000": {item: 562, why: "the plan shows no drive from the alley to its parking, so the way in was never checked"}
+  "1N2E35DB  -07100": {item: 562, why: "the gravel drive to the lot behind (1N2E35DB  -07200, no other way to a street) runs about 7 ft under the drawn lane and parking"}
+  "1S2E08DB  -04800": {item: 562, why: "our outline is older than the city's: the city now shows 8,395 sq ft, not 9,944, and the front of the drawn building stands in the new street strip"}
+  "1S2E08DB  -04900": {item: 562, why: "our outline is older than the city's: the city now shows 7,408 sq ft, not 8,507; about 135 ft of depth is left and the plan needs about 141"}
+  "1S2E17CB  -17100": {item: 562, why: "our outline is older than the city's: the lot was split and is now 40 by 120 ft, 4,803 sq ft"}
+  "1S3E07AC  -04000": {item: 562, why: "our outline is older than the city's: 10 ft was taken for SE 174th, so the building would stand about 5.5 ft back where 15 is needed"}
+  "1N2E22CA  -10700": {item: 562, why: "its drive leaves over a private lane (Tract A of D W Estates) the lot's own deed description gives it no share in; it has its own front on NE Skidmore St, so a new plan should bring it back"}
+  "1S2E11CA  -09100": {item: 562, why: "its drive leaves over a private lane (Tract A of Partition Plat 1996-115) the lot's own deed description gives it no share in; it has its own front on SE Bush St, so a new plan should bring it back"}
+  "1S2E11DA  -10901": {item: 562, why: "its drive leaves over a private lane (Tract A of Center Court) the lot's own deed description gives it no share in; it has its own front on SE Center St, so a new plan should bring it back"}
+  "1N2E22CC  -08400": {item: 562, why: "its drive leaves over a private lane (Tract A of Cara-Katy) the lot's own deed description gives it no share in; it has its own front on NE Beech St, so a new plan should bring it back"}
+  "1N2E22CC  -03200": {item: 562, why: "its drive leaves over a private lane (Tract A of Culp Estates) the lot's own deed description gives it no share in; it has its own front on NE Beech St, so a new plan should bring it back"}
+  "1N2E22CC  -02801": {item: 562, why: "its drive leaves over a private lane (Tract A of Culp Estates) the lot's own deed description gives it no share in; it has its own front on NE Beech St, so a new plan should bring it back"}
+  "1S117BB02501": {item: 562, why: "a worn track down its west side is the only way seen to the lot behind (1S117BB02500, no street), and the drawn parking covers it"}
+  "1S2E16BC  -08000": {item: 562, why: "this lot is a marked drive with fire-lane curbs into the apartments behind (1S2E16BC  -04500), and the plan closes it; whether they need it is not known"}
+  "1S3E07AB  -08300": {item: 536, why: "Pixie Child Care, a day care from 6 weeks to 12 years, works here. Steph ruled schools RED; whether a preschool or kindergarten counts as one is not answered"}
+  "1N1W12AB  -10400": {item: 536, why: "The Montessori House of St Johns, a preschool and kindergarten, works here. Steph ruled schools RED; whether a preschool or kindergarten counts as one is not answered"}
+  "1S1E24AD  -11600": {item: 536, why: "Holy Family parish's office, beside its school's playground; whether the school uses the lot is not shown. A school's land is RED, so this must be known first"}
+  "1N2E36CA  -10800": {item: 562, why: "the drawn parking and lane take 25 percent of the rear yard; Portland allows half here (33.120.220.txt#L25-L33)"}
+  "1S2E10CA  -03000": {item: 562, why: "the drawn parking and lane take 25 percent of the rear yard; Portland allows half here (33.120.220.txt#L25-L33)"}
+  "1S2E12BA  -03900": {item: 562, why: "the drawn parking and lane take 54.3 percent of the rear yard; Portland allows half here (33.120.220.txt#L25-L33)"}
+  "1N2E36DA  -00200": {item: 562, why: "the drawn parking and lane take 51.8 percent of the rear yard; Portland allows half here (33.120.220.txt#L25-L33)"}
+  "1S2E09CA  -04300": {item: 562, why: "the drawn parking and lane take 51.2 percent of the rear yard; Portland allows half here (33.120.220.txt#L25-L33)"}
+  "1S2E09BC  -10600": {item: 562, why: "the drawn parking and lane take 51.3 percent of the rear yard; Portland allows half here (33.120.220.txt#L25-L33)"}
+  "1N2E36CB  -07000": {item: 562, why: "the drawn parking and lane take 58.2 percent of the rear yard; Portland allows half here (33.120.220.txt#L25-L33)"}
+  "1S2E11BC  -01700": {item: 562, why: "the drawn parking and lane take 52.0 percent of the rear yard; Portland allows half here (33.120.220.txt#L25-L33)"}
+  "1S2E21CB  -00600": {item: 562, why: "the drawn parking and lane take 55.6 percent of the rear yard; Portland allows half here (33.120.220.txt#L25-L33)"}
+  "1S2E09BC  -10700": {item: 562, why: "the drawn parking and lane take 51.2 percent of the rear yard; Portland allows half here (33.120.220.txt#L25-L33)"}
+  "1S2E10CD  -05300": {item: 562, why: "the drawn parking and lane take 50.1 percent of the rear yard; Portland allows half here (33.120.220.txt#L25-L33)"}
+  "1S2E10AD  -06400": {item: 562, why: "the drawn parking and lane take 59.2 percent of the rear yard; Portland allows half here (33.120.220.txt#L25-L33)"}
+  "1S2E20DA  -04500": {item: 562, why: "the drawn parking and lane take 50.2 percent of the rear yard; Portland allows half here (33.120.220.txt#L25-L33)"}
+  "1S2E03DA  -00400": {item: 562, why: "the drawn parking and lane take 51.4 percent of the rear yard; Portland allows half here (33.120.220.txt#L25-L33)"}
+  "1S2E02DC  -07100": {item: 562, why: "the drawn parking and lane take 51.7 percent of the rear yard; Portland allows half here (33.120.220.txt#L25-L33)"}
+  "1N2E34AC  -10300": {item: 562, why: "the drawn parking and lane take 55.8 percent of the rear yard; Portland allows half here (33.120.220.txt#L25-L33)"}
+  "1N2E36DA  -04200": {item: 562, why: "the drawn parking and lane take 53.5 percent of the rear yard; Portland allows half here (33.120.220.txt#L25-L33)"}
+  "1S2E09BC  -10800": {item: 562, why: "the drawn parking and lane take 51.4 percent of the rear yard; Portland allows half here (33.120.220.txt#L25-L33)"}
+  "1N2E22AC  -02700": {item: 562, why: "the drawn parking and lane take 52.9 percent of the rear yard; Portland allows half here (33.120.220.txt#L25-L33)"}
+  "1S2E09BC  -10900": {item: 562, why: "the drawn parking and lane take 52.5 percent of the rear yard; Portland allows half here (33.120.220.txt#L25-L33)"}
+  "1N2E22BC  -09100": {item: 562, why: "the drawn parking and lane take 54.0 percent of the rear yard; Portland allows half here (33.120.220.txt#L25-L33)"}
+  "1S2E10CD  -05500": {item: 562, why: "the drawn parking and lane take 50.8 percent of the rear yard; Portland allows half here (33.120.220.txt#L25-L33)"}
+  "1S2E12BD  -08500": {item: 562, why: "the drawn parking and lane take 50.7 percent of the rear yard; Portland allows half here (33.120.220.txt#L25-L33)"}
+  "1N2E35DB  -00200": {item: 562, why: "the drawn parking and lane take 58.0 percent of the rear yard; Portland allows half here (33.120.220.txt#L25-L33)"}
+  "1N2E22BC  -09200": {item: 562, why: "the drawn parking and lane take 51.8 percent of the rear yard; Portland allows half here (33.120.220.txt#L25-L33)"}
+  "1N2E19BA  -00300": {item: 562, why: "the drawn parking and lane take 56.0 percent of the rear yard; Portland allows half here (33.120.220.txt#L25-L33)"}
+  "1S2E10AD  -09200": {item: 562, why: "the drawn parking and lane take 58.1 percent of the rear yard; Portland allows half here (33.120.220.txt#L25-L33)"}
+  "1S2E02CB  -09600": {item: 562, why: "the drawn parking and lane take 52.4 percent of the rear yard; Portland allows half here (33.120.220.txt#L25-L33)"}
+  "1N2E22DD  -04000": {item: 562, why: "the drawn parking and lane take 57.4 percent of the rear yard; Portland allows half here (33.120.220.txt#L25-L33)"}
+  # Alleys two readers have not both called blocked or both called open (2026-12-27).
+  "1N1E06CA  -00900": {item: 545, why: "whether a car can get through its alley is being looked at a second time; the first look saw: trees and brush"}
+  "1N1E06CA  -05900": {item: 545, why: "whether a car can get through its alley is being looked at a second time; the first look saw: garden beds and steps at the west end, trees and brush to the east"}
+  "1N1E06DB  -06700": {item: 545, why: "whether a car can get through its alley is being looked at a second time; the first look saw: shed, trees and brush"}
+  "1N1E07AD  -09800": {item: 545, why: "whether a car can get through its alley is being looked at a second time; the first look saw: mown grass lane, clear, no wheel tracks"}
+  "1N1E07CD  -03900": {item: 545, why: "whether a car can get through its alley is being looked at a second time; the first look saw: gravel, paved or driven lane"}
+  "1N1E08AC  -03900": {item: 545, why: "whether a car can get through its alley is being looked at a second time; the first look saw: mown grass lane, clear, no wheel tracks"}
+  "1N1E08BD  -00400": {item: 545, why: "whether a car can get through its alley is being looked at a second time; the first look saw: sheds, fences, trees and garden beds"}
+  "1N1E08CA  -04400": {item: 545, why: "whether a car can get through its alley is being looked at a second time; the first look saw: the lot's own shed and fenced garden"}
+  "1N1E08CA  -14900": {item: 545, why: "whether a car can get through its alley is being looked at a second time; the first look saw: gravel, paved or driven lane"}
+  "1N1E08CC  -04100": {item: 545, why: "whether a car can get through its alley is being looked at a second time; the first look saw: hedges and brush"}
+  "1N1E08DA  -03500": {item: 545, why: "whether a car can get through its alley is being looked at a second time; the first look saw: garden shrubs and trees"}
+  "1N1E08DA  -07300": {item: 545, why: "whether a car can get through its alley is being looked at a second time; the first look saw: shed, trees and stored goods"}
+  "1N1E08DB  -07600": {item: 545, why: "whether a car can get through its alley is being looked at a second time; the first look saw: mown grass lane, clear, no wheel tracks"}
+  "1N1E08DB  -10500": {item: 545, why: "whether a car can get through its alley is being looked at a second time; the first look saw: gravel, paved or driven lane"}
+  "1N1E13CA  -08600": {item: 545, why: "whether a car can get through its alley is being looked at a second time; the first look saw: gravel, paved or driven lane"}
+  "1N1E13CB  -05200": {item: 545, why: "whether a car can get through its alley is being looked at a second time; the first look saw: mown grass lane, clear, no wheel tracks"}
+  "1N1E13CB  -09400": {item: 545, why: "whether a car can get through its alley is being looked at a second time; the first look saw: hedge and brush"}
+  "1N1E13CC  -10300": {item: 545, why: "whether a car can get through its alley is being looked at a second time; the first look saw: gravel, paved or driven lane"}
+  "1N1E13CC  -13900": {item: 545, why: "whether a car can get through its alley is being looked at a second time; the first look saw: driven grass, dirt or gravel"}
+  "1N1E14AB  -11300": {item: 545, why: "whether a car can get through its alley is being looked at a second time; the first look saw: hedge, fence, sheds, garden beds and trees"}
+  "1N1E14AD  -23000": {item: 545, why: "whether a car can get through its alley is being looked at a second time; the first look saw: hedge, fence, sheds, garden beds and trees"}
+  "1N1E14AD  -23100": {item: 545, why: "whether a car can get through its alley is being looked at a second time; the first look saw: hedge, fence, sheds, garden beds and trees"}
+  "1N1E15BC  -05800": {item: 545, why: "whether a car can get through its alley is being looked at a second time; the first look saw: gravel, paved or driven lane"}
+  "1N1E16AB  -01700": {item: 545, why: "whether a car can get through its alley is being looked at a second time; the first look saw: trees and brush"}
+  "1N1E16AB  -18900": {item: 545, why: "whether a car can get through its alley is being looked at a second time; the first look saw: blackberry brush"}
+  "1N1E16BA  -00300": {item: 545, why: "whether a car can get through its alley is being looked at a second time; the first look saw: hedges, trees and parked cars"}
+  "1N1E17BB  -10000": {item: 545, why: "whether a car can get through its alley is being looked at a second time; the first look saw: mown grass lane, clear, no wheel tracks"}
+  "1N1E17BB  -10300": {item: 545, why: "whether a car can get through its alley is being looked at a second time; the first look saw: conifers and shrubs"}
+  "1N1E24BC  -20800": {item: 545, why: "whether a car can get through its alley is being looked at a second time; the first look saw: gravel, paved or driven lane"}
+  "1N1W01BB  -01900": {item: 545, why: "whether a car can get through its alley is being looked at a second time; the first look saw: gravel, paved or driven lane"}
+  "1N1W01BC  -12100": {item: 545, why: "whether a car can get through its alley is being looked at a second time; the first look saw: tree canopy hides the ground"}
+  "1N1W01DC  -01100": {item: 545, why: "whether a car can get through its alley is being looked at a second time; the first look saw: conifer, rocks and shrubs"}
+  "1N2E32BC  -04800": {item: 545, why: "whether a car can get through its alley is being looked at a second time; the first look saw: mown grass lane, clear, no wheel tracks"}
+  "1S2E04BA  -15900": {item: 545, why: "whether a car can get through its alley is being looked at a second time; the first look saw: gravel, paved or driven lane"}
+  "1S2E07CC  -01700": {item: 545, why: "whether a car can get through its alley is being looked at a second time; the first look saw: gravel, paved or driven lane"}
+  "1S2E08CA  -18200": {item: 545, why: "whether a car can get through its alley is being looked at a second time; the first look saw: mown grass lane, clear, no wheel tracks"}
+  "1S2E08CC  -00700": {item: 545, why: "whether a car can get through its alley is being looked at a second time; the first look saw: mown grass lane, clear, no wheel tracks"}
+  "1S2E16CB  -14200": {item: 545, why: "whether a car can get through its alley is being looked at a second time; the first look saw: mown grass lane, clear, no wheel tracks"}
+  "1S2E16CB  -18100": {item: 545, why: "whether a car can get through its alley is being looked at a second time; the first look saw: mown grass lane, clear, no wheel tracks"}
+  "1S2E17BB  -07000": {item: 545, why: "whether a car can get through its alley is being looked at a second time; the first look saw: gravel, paved or driven lane"}
+  "1S2E17CA  -04200": {item: 545, why: "whether a car can get through its alley is being looked at a second time; the first look saw: tree canopy hides the ground"}
+  "1S2E17CC  -07800": {item: 545, why: "whether a car can get through its alley is being looked at a second time; the first look saw: driven grass, dirt or gravel"}
+  "1S2E18AC  -08300": {item: 545, why: "whether a car can get through its alley is being looked at a second time; the first look saw: tree canopy hides the ground"}
+  "1S2E18AC  -13000": {item: 545, why: "whether a car can get through its alley is being looked at a second time; the first look saw: driven grass, dirt or gravel"}
+  "1S2E18AD  -04000": {item: 545, why: "whether a car can get through its alley is being looked at a second time; the first look saw: mown grass lane, clear, no wheel tracks"}
+  "1S2E18AD  -04700": {item: 545, why: "whether a car can get through its alley is being looked at a second time; the first look saw: tree canopy hides the ground"}
+  "1S2E18AD  -09000": {item: 545, why: "whether a car can get through its alley is being looked at a second time; the first look saw: driven grass, dirt or gravel"}
+  "1S2E18AD  -14200": {item: 545, why: "whether a car can get through its alley is being looked at a second time; the first look saw: evergreen trees fill the alley from the west street, a fence crosses it to the east"}

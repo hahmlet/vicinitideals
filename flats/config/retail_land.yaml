@@ -63,7 +63,8 @@ cleanup_tags:
   - shop=dry_cleaning
 
 # answer: hold = YELLOW; clear = the lot keeps what it measured; land_value = the
-# test above; cleanup = YELLOW for ground that may need cleaning up.
+# test above; cleanup = YELLOW for ground that may need cleaning up; car_park_note and
+# building_note = the lot keeps what it measured and says what stands on it.
 kinds:
   unread: {answer: hold, words: "the map draws this lot as shop ground, and nobody has looked at whether a working shop or its car park stands on it"}
   centre: {answer: hold, words: "the ground or car park of a working shopping center"}
@@ -72,7 +73,15 @@ kinds:
   strip: {answer: land_value, words: "a small strip of shops, or its car park, in use"}
   one_shop: {answer: land_value, words: "one shop or restaurant, or its car park, in use"}
   car_business: {answer: cleanup, words: "a car lot, garage, fuel station or car wash"}
-  unclear: {answer: hold, words: "a business building inside the shop ground; whether it counts as a shop is not settled"}
+  unclear: {answer: hold, words: "a business building; whether it counts as a shop is not settled"}
+  # A coordinator's reading of 2026-12-27 (rulings.yaml 2026-12-27-car-park-of-the-building-next-door-coordinator-call).
+  shop_car_park: {answer: hold, words: "the car park of a working shop next door"}
+  car_park_unknown: {answer: hold, words: "a car park in use, and what it serves is not settled: it may be a shop"}
+  car_park: {answer: car_park_note, words: "used by the building next door as its car park"}
+  office: {answer: building_note, words: "a working office, church or clinic, not a shop"}
+  # rulings.yaml 2026-12-27-former-gas-station-yellow-coordinator-call.
+  old_fuel: {answer: cleanup, words: "a food shop on what was a gas station"}
+  cars_unclear: {answer: cleanup, words: "vehicles kept on the lot, which may be a car business"}
   yard: {answer: hold, words: "a storage yard inside the outline of a shopping center"}
   not_a_shop: {answer: clear, words: "what stands here is not a shop"}
   vacant: {answer: clear, words: "empty land"}
@@ -126,7 +135,7 @@ looked:
   - {county: multnomah, tlid: "1N2E32AD  -13500", kind: strip, saw: "7831-7839 NE GLISAN ST, Metro by T-Mobile, Speedy Market & Deli"}
   - {county: multnomah, tlid: "1N2E32DD  -00500", kind: shared, saw: "8135 SE ASH ST, Little Saigon Noodle & Grill"}
   - {county: multnomah, tlid: "1S2E04CD  -04900", kind: shared, saw: "2440 SE 89TH AVE"}
-  - {county: multnomah, tlid: "1S2E08DA  -14100", kind: strip, saw: "3905 WI/ SE 82ND AVE, food carts", with: ["1S2E08DD  -00100"]}
+  - {county: multnomah, tlid: "1S2E08DA  -14100", kind: shop_car_park, saw: "3905 WI/ SE 82ND AVE, the car park of the food carts at 3905"}
   - {county: multnomah, tlid: "1S2E08DD  -00100", kind: strip, saw: "3905 SE 82ND AVE, food carts"}
   - {county: multnomah, tlid: "1S1E13DD  -00100", kind: one_shop, saw: "4030 SE WOODSTOCK BLVD, Woodstock Wine & Deli"}
   - {county: multnomah, tlid: "1S2E21BB  -08700", kind: one_shop, saw: "6514 WI/ SE 82ND AVE, the marked car park of the shop next door", with: ["1S2E21BB  -08800", "1S2E21BB  -10300", "1S2E21BB  -10400", "1S2E21BB  -10500", "1S2E21BB  -10600"]}
@@ -179,10 +188,10 @@ looked:
   - {county: multnomah, tlid: "1S2E03CD  -07100", kind: one_shop, saw: "10949 SE DIVISION ST, Truax Builders Supply"}
   - {county: multnomah, tlid: "1S2E03CD  -03100", kind: one_shop, saw: "11003 SE DIVISION ST, Kyoto Sushi"}
   - {county: multnomah, tlid: "1S2E03DD  -07400", kind: one_shop, saw: "2411 SE 122ND AVE, Sunny Sushi"}
-  - {county: multnomah, tlid: "1S2E02BC  -05300", kind: one_shop, saw: "1600 SE 122ND AVE, Domino's"}
+  - {county: multnomah, tlid: "1S2E02BC  -05300", kind: old_fuel, saw: "1600 SE 122ND AVE, Domino's"}
   - {county: multnomah, tlid: "1S2E04BA  -00100", kind: one_shop, saw: "515 SE 92ND AVE, 7-Eleven"}
   - {county: multnomah, tlid: "1N1E15BD  -09100", kind: one_shop, saw: "809 N ROSA PARKS WAY, The E-Bike Store"}
-  - {county: multnomah, tlid: "1N1E15BD  -10800", kind: one_shop, saw: "729 N ROSA PARKS WAY, Civic Food Mart"}
+  - {county: multnomah, tlid: "1N1E15BD  -10800", kind: old_fuel, saw: "729 N ROSA PARKS WAY, Civic Food Mart"}
   - {county: multnomah, tlid: "1S2E08DA  -11500", kind: one_shop, saw: "3737 SE 82ND AVE, Black Bear Diner"}
   - {county: multnomah, tlid: "1N1W01DA  -13300", kind: one_shop, saw: "8109 N FESSENDEN ST, Shamrock Market"}
   - {county: multnomah, tlid: "1S2E08BD  -06800", kind: one_shop, saw: "7115 SE POWELL BLVD, 7-Eleven"}
@@ -236,7 +245,7 @@ looked:
   - {county: multnomah, tlid: "1N2E32DD  -00100", kind: car_business, saw: "9 SE 82ND AVE, ExtraMile, Chevron"}
   - {county: multnomah, tlid: "1N2E32AD  -21200", kind: car_business, saw: "611 NE 82ND AVE, Shell, Jacksons"}
   - {county: multnomah, tlid: "1N2E21AD  -14800", kind: car_business, saw: "4513 NE 102ND AVE, Chevron, ExtraMile"}
-  - {county: multnomah, tlid: "1N2E19AA  -00400", kind: one_shop, saw: "6010 NE KILLINGSWORTH ST, Best Food Mart"}
+  - {county: multnomah, tlid: "1N2E19AA  -00400", kind: old_fuel, saw: "6010 NE KILLINGSWORTH ST, Best Food Mart"}
   - {county: multnomah, tlid: "1S2E16AB  -04400", kind: car_business, saw: "9220 SE HOLGATE BLVD, ampm, Arco"}
   - {county: multnomah, tlid: "1N1E15DD  -00400", kind: car_business, saw: "5829 WI/ NE M L KING BLVD, Jacksons Food Store, Shell"}
   - {county: multnomah, tlid: "1S2E02BB  -01700", kind: car_business, saw: "750 S/ SE 122ND AVE"}
@@ -261,3 +270,63 @@ looked:
   - {county: multnomah, tlid: "1S2E01CC  -05600", kind: not_a_shop, saw: "14601 SE DIVISION ST, a Planned Parenthood clinic in its own building"}
   - {county: multnomah, tlid: "1S1E12CA  -07200", kind: vacant, saw: "3314 SE POWELL BLVD, bare ground, no pavement or car on it on the photos of 2024 and March 2026; the county calls it vacant"}
   - {county: multnomah, tlid: "1N2E23DA  -00800", kind: vacant, saw: "4290 NE 141ST DR, open gravel with two small sheds and a few parked vehicles, no shop on it on the photos of 2024 and March 2026; the county calls it vacant"}
+  # rel36's new GREENs in the county's commercial and vacant classes, read 2026-12-27 on the 2025 aerials: no map marks these.
+  - {county: multnomah, tlid: "1N1E06CD  -01800", kind: car_business, saw: "6903 N FESSENDEN ST, a car business on the 2025 photo"}
+  - {county: multnomah, tlid: "1N2E36CC  -04300", kind: car_business, saw: "14325 SE STARK ST, a car business on the 2025 photo"}
+  - {county: multnomah, tlid: "1S2E01AB  -00200", kind: car_business, saw: "15570 SE STARK ST, a car business on the 2025 photo"}
+  - {county: multnomah, tlid: "1S2E14CC  -04600", kind: car_business, saw: "12327-12335 SE FOSTER RD, a car business, about 40 cars on the 2025 photo"}
+  - {county: multnomah, tlid: "1S2E14CC  -07500", kind: car_business, saw: "6438 SE 122ND AVE, a car business on the 2025 photo"}
+  - {county: multnomah, tlid: "1S3E07BA  -00200", kind: car_business, saw: "17108 WI/ SE DIVISION ST, a working RV repair yard on the 2025 photo"}
+  - {county: multnomah, tlid: "1S3E07BA  -00300", kind: car_business, saw: "17108 SE DIVISION ST, the RV repair shop of the yard beside it on the 2025 photo"}
+  - {county: multnomah, tlid: "1N2E34AB  -00300", kind: cars_unclear, saw: "11424 NE HALSEY ST, a shop building and a row of cars on the 2025 photo; not named anywhere"}
+  - {county: multnomah, tlid: "1N2E36DB  -00300", kind: cars_unclear, saw: "15620 NE GLISAN ST, two buildings with trucks and cars between them on the 2025 photo"}
+  - {county: multnomah, tlid: "1S2E04CD  -05400", kind: cars_unclear, saw: "8965 SE DIVISION ST, a house and a paved yard with vehicles on the 2025 photo"}
+  - {county: multnomah, tlid: "1N2E22AD  -02802", kind: cars_unclear, saw: "NE SANDY BLVD, a fenced gravel yard with vehicles, trailers and a shed beside a yard full of cars on the 2025 photo"}
+  - {county: multnomah, tlid: "1S2E10AA  -01000", kind: strip, saw: "2801-2813 SE 122ND AVE, a row of small units on one car park"}
+  - {county: multnomah, tlid: "1S3E07AB  -12100", kind: strip, saw: "17214 SE DIVISION ST, a row of small units on one car park"}
+  - {county: multnomah, tlid: "1N1E22CB  -11200", kind: unclear, saw: "4027 N INTERSTATE AVE, a large business building"}
+  - {county: multnomah, tlid: "1N2E21AD  -14400", kind: unclear, saw: "4611 NE 102ND AVE"}
+  - {county: multnomah, tlid: "1N2E32AD  -19300", kind: unclear, saw: "8101 WI/ NE GLISAN ST"}
+  - {county: multnomah, tlid: "1N2E34AD  -06600", kind: unclear, saw: "11765 NE GLISAN ST"}
+  - {county: multnomah, tlid: "1S2E03AA  -10300", kind: unclear, saw: "1133 SE 122ND AVE, an office-like building with its own car park"}
+  - {county: multnomah, tlid: "1S2E10BB  -02300", kind: unclear, saw: "10340 SE DIVISION ST"}
+  - {county: multnomah, tlid: "1S2E14BC  -10000", kind: unclear, saw: "5410 SE 122ND AVE"}
+  - {county: multnomah, tlid: "1S2E14DC  -04000", kind: unclear, saw: "13230 SE FOSTER RD, a house-like building"}
+  - {county: multnomah, tlid: "1S2E15DD  -02600", kind: unclear, saw: "12113 SE FOSTER RD, a large old house with a car park behind"}
+  - {county: multnomah, tlid: "1S2E18DB  -12300", kind: unclear, saw: "5603-5607 SE WOODSTOCK BLVD, a warehouse-like building over most of the lot"}
+  - {county: multnomah, tlid: "1S3E06DC  -07400", kind: unclear, saw: "17221 SE DIVISION ST, a clinic-like building with a long car park"}
+  - {county: multnomah, tlid: "1N1E05CC  -05700", kind: unclear, saw: "9825 N PORTSMOUTH AVE, a house-like building"}
+  - {county: multnomah, tlid: "1N1W01DC  -10100", kind: unclear, saw: "8325 N CENTRAL ST, a hall-like building"}
+  - {county: multnomah, tlid: "1S2E02AB  -09700", kind: office, saw: "13232 SE STARK ST, insurance and law offices"}
+  - {county: multnomah, tlid: "1S2E10BA  -03500", kind: office, saw: "10726 SE DIVISION ST, the office of a landscaping company"}
+  - {county: multnomah, tlid: "1S2E14DC  -00900", kind: office, saw: "6056 SE 136TH AVE, Family Pentecostal Church"}
+  - {county: multnomah, tlid: "1S3E07BA  -00700", kind: office, saw: "2600 SE 170TH AVE, Lambert House, a day health center for older adults"}
+  - {county: multnomah, tlid: "1S2E17CA  -15300", kind: office, saw: "7119 SE KNIGHT ST, a 1923 church building, rented to a church month to month and listed for sale"}
+  - {county: multnomah, tlid: "1N1E22BD  -11900", kind: shop_car_park, saw: "4631-4637 WI/ N ALBINA AVE, the car park of Albina Press and a clinic"}
+  - {county: multnomah, tlid: "1S2E06BB  -13200", kind: shop_car_park, saw: "4320 W/ SE BELMONT ST, the car park of Movie Madness"}
+  - {county: multnomah, tlid: "1S2E09BA  -00500", kind: shop_car_park, saw: "9018 SE DIVISION ST, the car park and a greenhouse of Portland Nursery"}
+  - {county: multnomah, tlid: "1N2E34AD  -01300", kind: shop_car_park, saw: "12017 WI/ NE GLISAN ST, the car park of the Taco Bell at 12017"}
+  - {county: multnomah, tlid: "1N2E34AD  -01400", kind: shop_car_park, saw: "12017 WI/ NE GLISAN ST, the car park of the Taco Bell at 12017"}
+  - {county: multnomah, tlid: "1S2E09BA  -01100", kind: car_park_unknown, saw: "8948 WI/ SE DIVISION ST, the car park of the building at 8948, not named anywhere"}
+  - {county: multnomah, tlid: "1S2E16CA  -13500", kind: car_park_unknown, saw: "8835 WI/ SE WOODSTOCK BLVD, part of the car park of the building at 8815, not named anywhere"}
+  - {county: multnomah, tlid: "1S1E02BD  -10000", kind: car_park_unknown, saw: "1309 WI/ SE HAWTHORNE BLVD, a marked car park in use beside a food cart court and shops"}
+  - {county: multnomah, tlid: "1N1E15DD  -13500", kind: car_park, saw: "5775 WI/ NE M L KING BLVD, the car park of an empty former bank, listed for sale"}
+  - {county: multnomah, tlid: "1N1E16BD  -09200", kind: car_park, saw: "2823 WI/ N ROSA PARKS WAY, Northminster Presbyterian Church"}
+  - {county: multnomah, tlid: "1N1E22AC  -00900", kind: car_park, saw: "4822 N VANCOUVER AVE, Berean Baptist Church"}
+  - {county: multnomah, tlid: "1N1E22AC  -01000", kind: car_park, saw: "4822 WI/ N VANCOUVER AVE, Berean Baptist Church"}
+  - {county: multnomah, tlid: "1N1E26BC  -08900", kind: car_park, saw: "2766 WI/ NE M L KING BLVD, Open Signal, a community media center"}
+  - {county: multnomah, tlid: "1N2E21AD  -14600", kind: car_park, saw: "10029 WI/ NE PRESCOTT ST, Saint Rita Catholic Church (10029 NE Prescott)"}
+  - {county: multnomah, tlid: "1N2E22AC  -03500", kind: car_park, saw: "11229 WI/ NE PRESCOTT ST, the church at 11229"}
+  - {county: multnomah, tlid: "1N2E32DA  -09600", kind: car_park, saw: "7600 WI/ NE GLISAN ST, Highland Christian Center (7600 NE Glisan)"}
+  - {county: multnomah, tlid: "1N2E34BC  -09700", kind: car_park, saw: "10401 WI/ NE GLISAN ST, Glisan Street Baptist Church (10401 NE Glisan)"}
+  - {county: multnomah, tlid: "1N2E36CA  -00300", kind: car_park, saw: "15150 WI/ NE GLISAN ST, a Seventh-day Adventist church"}
+  - {county: multnomah, tlid: "1S1E01CA  -10200", kind: car_park, saw: "1975 WI/ SE 30TH AVE, a church of the Latter-day Saints"}
+  - {county: multnomah, tlid: "1S1E01DA  -06100", kind: car_park, saw: "1844 WI/ SE CESAR E CHAVEZ BLVD, Central Church of Christ"}
+  - {county: multnomah, tlid: "1S2E03DD  -07700", kind: car_park, saw: "2410 WI/ SE 121ST AVE, an apartment building"}
+  - {county: multnomah, tlid: "1S2E10BB  -03500", kind: car_park, saw: "10224 WI/ SE DIVISION ST, Calvary Temple"}
+  - {county: multnomah, tlid: "1S2E11BA  -00700", kind: car_park, saw: "2546 WI/ SE 131ST AVE, Midway Christian Church"}
+  - {county: multnomah, tlid: "1S2E14DC  -00800", kind: car_park, saw: "6030 WI/ SE 136TH AVE, Family Pentecostal Church"}
+  - {county: multnomah, tlid: "1S2E17BB  -14100", kind: car_park, saw: "4803 WI/ SE 64TH AVE, Iglesia Ni Cristo"}
+  - {county: multnomah, tlid: "1N2E27BC  -05500", kind: car_park, saw: "2930 NE 102ND AVE, the Kingdom Hall of Jehovah's Witnesses"}
+  - {county: multnomah, tlid: "1N2E27BC  -05700", kind: car_park, saw: "2930 NE 102ND AVE, the Kingdom Hall of Jehovah's Witnesses"}
+  - {county: multnomah, tlid: "1N2E22AC  -05800", kind: car_park, saw: "4647-4653 WI/ NE 115TH AVE, the apartments to the north park on part of it"}

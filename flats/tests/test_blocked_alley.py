@@ -51,7 +51,24 @@ def test_a_lot_with_nothing_seen_is_refused(tmp_path: Path) -> None:
         blocked_alley.load(path)
 
 
-def test_the_committed_list_is_portlands_44_and_none_is_also_held() -> None:
-    lots = blocked_alley.load()
-    assert len(lots) == 44 and all(t[:2] in ("1N", "1S", "2N") for t in lots)
-    assert not set(lots) & set(reader_holds.load())
+def test_a_note_on_the_alley_moves_no_colour_and_leaves_a_red_row_alone() -> None:
+    frame, lots = blocked_alley.noted(_frame(), {LOT: "open, but not paved: mown grass"})
+    assert lots == [LOT] and list(frame["colour"]) == ["yellow", "red", "green"]
+    said = json.loads(frame.loc[0, "flags"])
+    assert [f["code"] for f in said] == [blocked_alley.FLAG] and "mown grass" in json.dumps(said)
+    assert list(frame["flags"])[1:] == ["[]", "[]"] and list(frame["reasons"]) == list(_frame()["reasons"])
+
+
+def test_a_lot_cannot_be_blocked_and_noted(tmp_path: Path) -> None:
+    path = tmp_path / "blocked_alleys.yaml"
+    path.write_text(f'lots:\n  "{LOT}": "a shed"\nnotes:\n  "{LOT}": "grass"\n', encoding="utf-8")
+    with pytest.raises(ValueError, match="both blocked and not"):
+        blocked_alley.load(path)
+
+
+def test_the_committed_lists_are_portlands_and_a_blocked_lot_is_not_also_held() -> None:
+    lots, notes, holds = blocked_alley.load(), blocked_alley.load(part="notes"), reader_holds.load()
+    assert len(lots) >= 60 and len(notes) >= 50 and all(t[:2] in ("1N", "1S", "2N") for t in lots)
+    assert not set(lots) & set(holds)
+    # Every lot of the first list is somewhere: blocked, noted as open, or held.
+    assert all(t in lots or t in notes or t in holds for t in ("1N1E06CA  -00900", "1S2E18AD  -04700", "1N1E08DA  -03500"))

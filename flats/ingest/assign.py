@@ -50,9 +50,12 @@ for each lot it cannot colour, why:
   (``RETAIL_LAND``) until a person has looked at what stands there; a **car
   business** is held (``GROUND_CLEANUP``), and a **small shop** is held
   (``SHOP_VALUE_IN_BUSINESS``) unless the county's values put the worth in the land
-  or the building is mainly homes;
+  or the building is mainly homes; a **car park** an office, church or homes next
+  door use, and an office or church on the lot, are notes (``CAR_PARK_IN_USE``,
+  ``BUILDING_IN_USE``);
 * a lot whose only way in is a **mapped alley no car can get through** is RED
-  (:mod:`flats.ingest.blocked_alley`, ``ALLEY_BLOCKED``);
+  (:mod:`flats.ingest.blocked_alley`, ``ALLEY_BLOCKED``); one whose alley is only
+  grass, or could not be seen, carries a note (``ALLEY_SURFACE``);
 * a **measured lot the county roll values at $0** in a block that is not new,
   or that the state values: held YELLOW, it may be common or utility land
   (``MAY_BE_COMMON_LAND``, :func:`flats.geom.roll.unsold_hold`);
@@ -875,7 +878,7 @@ def assign(
     shop_rules = shops.load_rules()
     shop_ground, shop_marks = shops.load(retail_land, shop_rules), shops.load_marks(shop_rules, shop_marks_dir)
     both, shop_lots = shops.held(both, shops.read(lot_rows, shop_ground, shop_rules, shop_marks), shop_rules)
-    say("shops: " + ", ".join(f"{k} {len(v):,}" for k, v in shop_lots.items()) + f" (held YELLOW, bar the last two)")
+    say("shops: " + ", ".join(f"{k} {len(v):,}" for k, v in shop_lots.items()) + " (held YELLOW, bar the last four, which are notes)")
 
     both, reader_held = reader_holds.held(both, reader_holds.load())
     say(f"held by a reader: {len(reader_held):,} lots YELLOW until the item each names is settled")
@@ -883,7 +886,8 @@ def assign(
     from flats.ingest import blocked_alley
 
     both, alley_red = blocked_alley.red(both, blocked_alley.load())
-    say(f"blocked alley: {len(alley_red):,} lots turned RED, no car can get through the alley they must use")
+    both, alley_noted = blocked_alley.noted(both, blocked_alley.load(part="notes"))
+    say(f"blocked alley: {len(alley_red):,} lots turned RED, no car can get through the alley they must use; {len(alley_noted):,} carry a note on theirs")
 
     # Last: no row leaves GREEN, or without a word, whose hose nobody measured.
     both, hose_held, hose_green = hose_unread.held(both)
@@ -976,6 +980,7 @@ def assign(
             "retail_held_lots": shop_lots[shops.RETAIL_LAND],
             "shop_lots": {k: v for k, v in shop_lots.items() if k != shops.RETAIL_LAND},
             "blocked_alley_lots": alley_red,
+            "alley_noted_lots": alley_noted,
             "county_drive_lots": drive_notes,
             "reader_held_lots": reader_held,
             "recorded_area_held_lots": ground_held,
@@ -1004,6 +1009,8 @@ def assign(
 
 
 def describe(meta: dict[str, Any]) -> list[str]:
+    from flats.ingest.retail_land import NOTES as shop_notes
+
     a = meta["assign"]
     out = [f"# Every lot answered ({meta.get('snapshot_date') or 'undated'}): {meta['lots']:,} lots, {meta['rows']:,} rows", ""]
     out.append(f"- measured and screened: {a['measured']:,}")
@@ -1043,10 +1050,12 @@ def describe(meta: dict[str, Any]) -> list[str]:
         out.append(f"  - RETAIL_LAND (held YELLOW, on ground the map draws as shops): {len(a['retail_held_lots']):,}")
     for reason, lots in (a.get("shop_lots") or {}).items():
         if lots:
-            how = "a note" if reason in ("SHOP_BUYOUT", "SHOP_BELOW_HOMES") else "held YELLOW"
+            how = "a note" if reason in shop_notes else "held YELLOW"
             out.append(f"  - {reason} ({how}, shops and car businesses): {len(lots):,}")
     if a.get("blocked_alley_lots"):
         out.append(f"  - ALLEY_BLOCKED (RED, no car can get through the alley): {len(a['blocked_alley_lots']):,}")
+    if a.get("alley_noted_lots"):
+        out.append(f"  - ALLEY_SURFACE (a note, the alley is not paved or could not be seen): {len(a['alley_noted_lots']):,}")
     if a.get("county_drive_lots"):
         out.append(f"  - COUNTY_DRIVE_WIDTH (a note, Clackamas County's drawing for four homes): {len(a['county_drive_lots']):,}")
     if a.get("reader_held_lots"):

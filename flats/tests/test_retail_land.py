@@ -76,13 +76,14 @@ def test_a_lot_nobody_looked_at_is_held_and_a_red_one_is_left_alone():
         ("kind: a, saw: x", "kind: b, saw: x", "no known kind"),
         ("kind: a, saw: x", "kind: unread, saw: x", "no known kind"),
         ("kind: a, saw: x", "kind: vacant", "without saying"),
+        ("kind: a, saw: x", "kind: note", "without saying"),
     ],
 )
 def test_a_config_that_could_open_a_lot_by_mistake_is_refused(tmp_path, was, now, said):
     text = (
         "min_share: 0.5\nlayer: x\nmarks: y\nhomes_class: 7\ncleanup_tags: [shop=car]\nland_value: {min_land_share: 0.5, max_building_sqft: 9}\n"
         "kinds:\n  unread: {answer: hold, words: w}\n  a: {answer: land_value, words: w}\n"
-        "  vacant: {answer: clear, words: w}\nlooked:\n  - {county: c, tlid: T, kind: a, saw: x}\n"
+        "  note: {answer: car_park_note, words: w}\n  vacant: {answer: clear, words: w}\nlooked:\n  - {county: c, tlid: T, kind: a, saw: x}\n"
     )
     path = tmp_path / "retail_land.yaml"
     path.write_text(text, encoding="utf-8")
@@ -98,7 +99,9 @@ def test_the_answers_steph_gave_and_what_stays_held():
     rules = shops.load_rules()
     by = {a: {k for k, v in rules.kinds.items() if v.answer == a} for a in (shops.CLEAR, shops.VALUE, shops.DIRTY, shops.HOLD)}
     assert by[shops.CLEAR] == {"vacant", "not_a_shop"} and by[shops.VALUE] == {"strip", "one_shop"}
-    assert by[shops.DIRTY] == {"car_business"} and {"unread", "centre", "shared", "big_store", "unclear", "yard"} == by[shops.HOLD]
+    assert by[shops.DIRTY] == {"car_business", "old_fuel", "cars_unclear"}
+    assert by[shops.HOLD] == {"unread", "centre", "shared", "big_store", "unclear", "yard", "shop_car_park", "car_park_unknown"}
+    assert {k for k, v in rules.kinds.items() if v.answer in (shops.PARK_NOTE, shops.BUILDING_NOTE)} == {"car_park", "office"}
     assert (rules.value.min_land_share, rules.value.max_building_sqft) == (0.5, 10_000)
     kind = {t: k for (_, t), (k, _) in rules.looked.items()}
     # A lone supermarket's car park, a lot of a 2.9 acre plaza, an animal clinic, a closed
@@ -185,6 +188,29 @@ def test_a_car_business_is_held_whatever_the_land_is_worth():
     assert _marked((50, True), looked=("one_shop", "three units")).reason == shops.CLEANUP  # a cleaner in the strip
     tags = shops.load_rules().cleanup_tags
     assert {"shop=car_repair", "amenity=fuel", "amenity=car_wash", "shop=dry_cleaning"} <= tags
+
+
+@pytest.mark.parametrize(
+    ("kind", "colour", "reason"),
+    [
+        ("car_park", "green", shops.CAR_PARK),
+        ("office", "green", shops.BUILDING),
+        ("shop_car_park", "yellow", shops.RETAIL_LAND),
+        ("car_park_unknown", "yellow", shops.RETAIL_LAND),
+        ("old_fuel", "yellow", shops.CLEANUP),
+        ("cars_unclear", "yellow", shops.CLEANUP),
+    ],
+)
+def test_a_car_park_is_held_only_where_a_shop_uses_it_or_may(kind, colour, reason):
+    """The coordinator's calls of 2026-12-27: a church's or an office's car park keeps its
+    colour with a note, a shop's does not, and an old gas station is held for clean-up."""
+    reading = _marked(looked=(kind, "seen"))
+    assert reading.reason == reason and "OpenStreetMap" not in reading.said  # no shop ground is drawn there
+    got, lots = shops.held(pd.DataFrame([_row("A  -1", "green")]), {KEY: reading}, RULES)
+    assert list(got["colour"]) == [colour] and lots[reason] == [KEY[1]]
+    assert [f["code"] for f in json.loads(got["flags"].iloc[0])] == [shops.FLAGS[reason]]
+    if colour == "green":  # a garage the map marks there still holds it
+        assert _marked((50, True), looked=(kind, "seen")).reason == shops.CLEANUP
 
 
 def test_an_outline_that_grazes_the_lot_is_the_next_lots_shop():

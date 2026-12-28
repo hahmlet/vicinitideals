@@ -18,7 +18,13 @@ county values the land at least as high as the building and the building is not 
 large one; it is held where it does not, or where the values are not known
 (:func:`value_answer`). **A car business** is held: "no due to environmental
 remediation risk". A dry cleaner carries the same risk and is held with them (our
-reading of her reason, not her words).
+reading of her reason, not her words), and so is a food shop on what was a gas station.
+
+**A car park in use, and a building that is not a shop** (the coordinator's reading,
+2026-12-27). A working shop's car park is held. One that serves an office, a church or
+homes next door keeps what it measured with a note, and so does a lot an office or a
+church stands on: Steph counts a parking lot as vacant land, and existing buildings
+stay green.
 
 Most shops stand on ground the map does not draw as shop ground, so the shops and
 car businesses OpenStreetMap marks are held too (``shop_marks.parquet``), and a lot
@@ -67,15 +73,21 @@ CLEANUP = "GROUND_CLEANUP"
 SHOP_VALUE = "SHOP_VALUE_IN_BUSINESS"
 SHOP_BUYOUT = "SHOP_BUYOUT"
 SHOP_HOMES = "SHOP_BELOW_HOMES"
+CAR_PARK = "CAR_PARK_IN_USE"
+BUILDING = "BUILDING_IN_USE"
 #: reason -> flag.
 FLAGS = {
     RETAIL_LAND: FLAG, CLEANUP: "GROUND-CLEANUP", SHOP_VALUE: "SHOP-VALUE", SHOP_BUYOUT: "SHOP-BUYOUT", SHOP_HOMES: "SHOP-BELOW-HOMES",
+    CAR_PARK: "CAR-PARK-IN-USE", BUILDING: "BUILDING-IN-USE",
 }
 #: The notes: they never move a colour.
-NOTES = (SHOP_BUYOUT, SHOP_HOMES)
+NOTES = (SHOP_BUYOUT, SHOP_HOMES, CAR_PARK, BUILDING)
 #: What a kind does to a lot: held; keeps what it measured; held for ground that
-#: may need cleaning up; judged on its land value.
+#: may need cleaning up; judged on its land value; keeps what it measured, and says
+#: that the building next door parks on it, or what works in the building on it.
 HOLD, CLEAR, DIRTY, VALUE = "hold", "clear", "cleanup", "land_value"
+PARK_NOTE, BUILDING_NOTE = "car_park_note", "building_note"
+ANSWERS = (HOLD, CLEAR, DIRTY, VALUE, PARK_NOTE, BUILDING_NOTE)
 #: What a lot nobody has looked at is.
 UNREAD = "unread"
 
@@ -158,8 +170,8 @@ def load_rules(path: Path = CONFIG) -> Rules:
     if not 0.5 <= value.min_land_share <= 1 or value.max_building_sqft <= 0:
         raise ValueError(f"{path.name}: {value} does not ask that the land be worth at least the building")
     kinds = {k: Kind(v["answer"], str(v["words"]).strip()) for k, v in doc["kinds"].items()}
-    if bad := sorted(k for k, v in kinds.items() if v.answer not in (HOLD, CLEAR, DIRTY, VALUE) or not v.words):
-        raise ValueError(f"{path.name}: {bad} need an answer (hold, clear, cleanup or land_value) and words")
+    if bad := sorted(k for k, v in kinds.items() if v.answer not in ANSWERS or not v.words):
+        raise ValueError(f"{path.name}: {bad} need an answer ({', '.join(ANSWERS)}) and words")
     if kinds[UNREAD].answer != HOLD:
         raise ValueError(f"{path.name}: a lot nobody has looked at is held")
     homes = str(doc["homes_class"])
@@ -172,7 +184,7 @@ def load_rules(path: Path = CONFIG) -> Rules:
         if key in looked or row["kind"] not in kinds or row["kind"] == UNREAD:
             raise ValueError(f"{path.name}: {key} is listed twice or as no known kind")
         looked[key] = (row["kind"], str(row.get("saw") or "").strip())
-        if kinds[row["kind"]].answer == CLEAR and not looked[key][1]:
+        if kinds[row["kind"]].answer in (CLEAR, PARK_NOTE, BUILDING_NOTE) and not looked[key][1]:
             raise ValueError(f"{path.name}: {key} is cleared without saying what was seen")
         if "with" in row:
             joined[key] = tuple(str(t).rstrip() for t in row["with"])
@@ -397,11 +409,14 @@ def read(
             continue
         name = next((layer[j][2] for j in at if layer[j][2]), None)
         said = f"{rules.kinds[kind].words}{f': {saw}' if saw else ''}"
-        said += f" (OpenStreetMap draws {share:.0%} of the lot as shop ground{f', {name}' if name else ''})"
+        if share:
+            said += f" (OpenStreetMap draws {share:.0%} of the lot as shop ground{f', {name}' if name else ''})"
         answer = rules.kinds[kind].answer
-        reason = {HOLD: RETAIL_LAND, CLEAR: None, DIRTY: CLEANUP}.get(answer)
+        reason = {HOLD: RETAIL_LAND, CLEAR: None, DIRTY: CLEANUP, PARK_NOTE: CAR_PARK, BUILDING_NOTE: BUILDING}.get(answer)
+        dirty = sorted({m.name or "one with no name" for m in here if m.dirty})
+        if answer in (PARK_NOTE, BUILDING_NOTE) and dirty:
+            reason, said = CLEANUP, f"{said}; the map marks a car business or dry cleaner on it: {', '.join(dirty)}"
         if answer == VALUE:
-            dirty = sorted({m.name or "one with no name" for m in here if m.dirty})
             if dirty:
                 reason, said = CLEANUP, f"{said}; the map marks a car business or dry cleaner on it: {', '.join(dirty)}"
             elif mostly_homes(row, rules):
@@ -432,7 +447,7 @@ def _of_marks(row: Mapping[str, Any], share: float, here: Sequence[Mark], rules:
 
 def held(frame: Any, readings: Mapping[tuple[str, str], Reading], rules: Rules) -> tuple[Any, dict[str, list[str]]]:
     """The assign ``frame`` with every such lot that is not RED held YELLOW, bar the
-    ones cleared, and a note on each cleared shop and each shop below homes; and the lots under each reason.
+    ones cleared, and a note on each lot whose reading is one (``NOTES``); and the lots under each reason.
     A lot read off a mark alone is asked only while it is GREEN: a YELLOW one meets
     the question on the day its other reasons go."""
     green = {str(t).rstrip() for t in frame.loc[frame["colour"] == "green", "TLID"]} if len(frame) else set()
