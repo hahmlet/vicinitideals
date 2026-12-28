@@ -2741,5 +2741,5 @@ def test_the_strips_read_by_hand_say_what_and_why():
     from s4_edges import GROUND_READ_PATH
 
     rows = list(csv.DictReader(GROUND_READ_PATH.open(encoding="utf-8", newline="")))
-    assert rows and all(r["is"] in ("rail", "unbuilt", "piece") and "read 20" in r["why"] for r in rows)
+    assert rows and all(r["is"] in ("rail", "unbuilt", "piece", "path") and "read 20" in r["why"] for r in rows)
     assert len({r["tlid"] for r in rows}) == len(rows)

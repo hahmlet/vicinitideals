@@ -176,6 +176,7 @@ from flats.geom.drawn import (
 )
 from flats.geom.edges import (
     BEARING_CLUSTER_TOL_DEG,
+    FOOT_RANK,
     Edge,
     EdgeClass,
     LotEdges,
@@ -2538,7 +2539,11 @@ def lot_edges(
                 off_corridor=bool(off_line),
                 on_scenic=bool(scenic_line),
                 across_clear=bool(clear_line) and letter == STREET_CLASS,
-                street_rank=int(rank) if rank is not None and letter == STREET_CLASS else None,
+                street_rank=(
+                    None if letter != STREET_CLASS
+                    else FOOT_RANK if kind == PATH_KIND
+                    else None if rank is None else int(rank)
+                ),
                 through_rank=(
                     int(end_rank_) if end_rank_ is not None and letter == STREET_CLASS else None
                 ),
@@ -3359,6 +3364,26 @@ DOUBTFUL_STREET_KINDS: frozenset[str] = frozenset({"drive_on_lot", "drive_off_lo
 #: ... and every street edge only a private road or drive makes, the lot's
 #: own or not.
 DRIVE_STREET_KINDS: frozenset[str] = DOUBTFUL_STREET_KINDS | {"drive"}
+
+
+#: s4's ``street_kind_json`` value for a street line only a public footpath
+#: makes one (``ground_read.csv`` ``path``): a street for the yards where the
+#: code says so, and no way in for a car (:attr:`flats.geom.edges.Edge.foot`).
+PATH_KIND = missed_streets.PATH
+
+
+def _car_lines(row: Mapping[str, Any]) -> Any:
+    """The row's ``edges_json`` with a footpath's lines read as ordinary lot
+    lines: what a driveway standard is asked of (rulings.yaml
+    ``2026-12-28-footpath-is-nothing``)."""
+    kinds = _street_kinds(row) or []
+    raw = row.get("edges_json")
+    if PATH_KIND not in kinds:
+        return raw
+    edges = json.loads(raw or "[]")
+    if len(edges) != len(kinds):
+        return raw
+    return json.dumps([[*e[:4], "S", *e[5:]] if k == PATH_KIND else e for e, k in zip(edges, kinds)])
 
 
 def _street_kinds(row: Mapping[str, Any]) -> list[Any] | None:
@@ -6152,7 +6177,7 @@ def with_driveway_spacing(
         # own answer, and the distances a drive on it keeps, for a plan whose
         # drive has a place (:mod:`flats.ingest.side_drive`).
         classed: list[Any] = []
-        own = read(row.get("edges_json"), row.get("front_bearings_json"), classed)
+        own = read(_car_lines(row), row.get("front_bearings_json"), classed)
         # A street line the corner's lowest-class rule has no rank for takes
         # the class just read (FOLLOWUPS 359).
         ranks = None
@@ -11622,6 +11647,13 @@ def _strip_worse(first: Screened, second: Screened) -> Screened:
         kept = dataclasses.replace(
             kept, screening=_street_unconfirmed(kept.screening), signed=_street_unconfirmed(kept.signed)
         )
+    if first.lot.strip_reading == missed_streets.PATH and _shown_green(kept):
+        # Every search is done: the drive as it is shown, once more.
+        on = kept.screened_on or first.lot
+        streets = dataclasses.replace(on, edges=first.lot.edges)
+        lets = busier_street.lets(kept, streets)
+        wrong = drive_spot_missed(kept, streets, lets, highways=False) if lets is not None else ()
+        kept = busier_street.hold(kept, wrong) if busier_street.WRONG in wrong else missed_streets.noted(kept)
     if first.lot.strip_reading in missed_streets.DOUBTS and _shown_green(second):
         kept = missed_streets.flagged(kept, first.lot.strip_reading)
     return kept
@@ -20713,7 +20745,9 @@ def street_line_ranks(edges: LotEdges | None) -> tuple[int | None, ...]:
     from the street lines' own ranks (:attr:`flats.geom.edges.Edge.street_rank`,
     the city's TSP map). None on a street whose lines read two classes, or
     whose read lines cover less than :data:`RANKED_SHARE` of it: unranked,
-    never the quieter reading. :attr:`flats.score.screen.LotFacts.street_line_ranks`."""
+    never the quieter reading. A street of no class beside a public footpath
+    alone is the lowest there is: a footpath takes no car
+    (:attr:`flats.geom.edges.Edge.foot`). :attr:`flats.score.screen.LotFacts.street_line_ranks`."""
     if edges is None:
         return ()
     out: list[int | None] = []
@@ -20726,6 +20760,8 @@ def street_line_ranks(edges: LotEdges | None) -> tuple[int | None, ...]:
             out.append(next(iter(ranks)))
         else:
             out.append(None)
+    if FOOT_RANK in out and sum(r != FOOT_RANK for r in out) == 1:
+        out = [busier_street.LOWEST if r is None else r for r in out]
     return tuple(out)
 
 

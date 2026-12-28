@@ -102,10 +102,11 @@ def unbarred(e: Edge, place: Place | None) -> bool:
     (:attr:`Edge.across_clear`), or the city's traffic map ranks its street
     above Local Service (:attr:`Place.local_rank`; Portland 33.910.030, a
     Local Service Street is a Local Service Traffic Street in the TSP).
-    An unranked street is not cleared: the tight side."""
+    An unranked street is not cleared, nor a public footpath, which no traffic
+    map ranks: the tight side."""
     if e.across_clear:
         return True
-    if place is None or place.local_rank is None or e.street_rank is None:
+    if place is None or place.local_rank is None or e.street_rank is None or e.foot:
         return False
     return e.street_rank > place.local_rank
 

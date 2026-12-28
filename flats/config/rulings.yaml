@@ -12819,8 +12819,10 @@
   effect: >-
     Lot Analysis/quadfit/s4_edges.py _what_ground sorts the ground,
     flats/config/ground_read.csv names the railroad strips read by hand, the
-    narrow strips the city's own street map calls a path or a street with no road
-    on it (no alley, so an unbuilt street), and the short street pieces, and the
+    narrow strips the city's own street map calls a street with no road on it (no
+    alley, so an unbuilt street), the ones it calls a public footpath (answered by
+    2026-12-28-footpath-is-nothing: neither an alley nor an unbuilt street), and
+    the short street pieces, and the
     lots are still read both ways, the worse answer kept, so letting a strip go
     never makes a GREEN of a lot that is not GREEN on the map's own lines. In
     Cornelius an alley line owes the 5 ft side yard, not the 10 ft of a street
@@ -13948,3 +13950,52 @@
     - flats/config/price.yaml
     - flats/score/price.py
     - app/services/flats_price.py
+
+- id: 2026-12-28-footpath-is-nothing
+  kind: ruling
+  date: 2026-12-28
+  scope: {}
+  question: >-
+    A strip beside the lot is known to be a public footpath: the city's own street
+    map says so, and nobody drives on it. Is it a street, an alley, or nothing?
+  ruling: >-
+    Steph: "footpaths aren't anything from a zoning law so I think we just treat
+    them as nothing?" COORDINATOR'S NARROWING, the same day, not Steph's words;
+    Steph may overrule: a footpath never makes a lot YELLOW by itself, and is never
+    an alley or a car's way in. But where the city's code counts a way for walkers
+    as a street, the plan keeps the yards the code asks from a street there,
+    building and parking alike, and another plan is looked for where the drawn one
+    does not. All kept: GREEN with a short note. Not kept by any plan found:
+    YELLOW, saying so, never RED for the path alone. Where a city's code does not
+    count one as a street it is ignored. A strip whose use nobody has read stays
+    as it was.
+  effect: >-
+    Portland counts one: a street is "A right-of-way that is intended for motor
+    vehicle, pedestrian or bicycle travel" (or/multnomah/portland/33.910/33.910.030.txt#L998),
+    and its right-of-way includes a pedestrian connection (#L835-L836). So the line
+    is a street lot line (#L553-L557) and is screened as one beside the reading
+    without it: the street side or front yard (33.110.220, 33.120.220, 33.130.215),
+    no parking or drive between the building and that street or in its yard
+    (33.266/33.266.120.txt#L13-L27), 15 percent windows on each wall facing it
+    (33.110/33.110.235.txt#L14, 33.120/33.120.232.txt#L17), a corner lot and its
+    front, the shorter street line (#L494-L498, #L535-L539). The main entrance may
+    face either street, the owner's choice (33.110/33.110.230.txt#L11,
+    33.120/33.120.231.txt#L12-L19). The lot's own street is its maintained frontage.
+    No car comes in over it: the drive goes to the street of the lowest TRAFFIC
+    class, and only "streets that allow motor vehicles" have one
+    (tsp-traffic-classifications.txt#L175-L177), so the lot's real street is the
+    only one compared. A lot is on the list only where Portland's street map (type
+    3100, Path) draws the footpath along the whole of every such strip beside it.
+    flats/config/missed_streets.yaml holds each city's answer; one not named is
+    read as counting it. FOLLOWUPS 572.
+  source: Steph 2026-12-28 (chat, via the coordinator), narrowed by the coordinator the same day
+  encoded_in:
+    - Lot Analysis/quadfit/s4_edges.py
+    - flats/config/ground_read.csv
+    - flats/config/missed_streets.yaml
+    - flats/config/missed_streets.jsonl
+    - flats/ingest/missed_streets.py
+    - flats/geom/edges.py
+    - flats/geom/street_class.py
+    - flats/ingest/busier_street.py
+    - flats/ingest/quadfit.py
