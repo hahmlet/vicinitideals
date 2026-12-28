@@ -930,8 +930,7 @@ def said(a: Answer) -> str:
 # --- at the assign step ----------------------------------------------------------
 
 
-#: A lot's other reading, where nobody has settled which is right: the lines of the
-#: lot table as it stands (:func:`street_table`).
+#: A lot's other reading, where nobody has settled which is right (:func:`street_table`).
 AGAIN = "again"
 #: The kinds of missed line that are known to be street line. Beside any other the
 #: lot table's own lines are asked of as well.
@@ -941,7 +940,8 @@ SURE = frozenset({missed_streets.STREET, missed_streets.JOG, missed_streets.FOOT
 def street_table(quadfit_dir: Path, tlids: Iterable[str]) -> dict[str, dict[str, Any]]:
     """The street lines of ``tlids`` the screen read: quadfit's lot table with the
     lines it misses laid over it (:mod:`flats.ingest.strip_lines`, FOLLOWUPS 582), and
-    under :data:`AGAIN` the table's own where the two are not settled."""
+    under :data:`AGAIN` the lot's other lines where the two are not settled: the
+    table's own, or the ones with the street behind another owner's strip."""
     import pandas as pd
     import pyarrow.parquet as pq
 
@@ -960,14 +960,16 @@ def street_table(quadfit_dir: Path, tlids: Iterable[str]) -> dict[str, dict[str,
     if not got:
         return got
     plain = pd.DataFrame(list(got.values()), dtype=object)
-    laid = strip_lines.apply(plain).astype(object)
-    laid = laid.where(laid.notna(), None)
-    for key, was, new in zip(got, plain.to_dict("records"), laid.to_dict("records"), strict=True):
-        if new["edges_json"] == was["edges_json"] and new["street_kind_json"] == was["street_kind_json"]:
+    laid, opened = strip_lines.both(plain)
+    laid = laid.astype(object)
+    laid = strip_lines.fold(laid.where(laid.notna(), None).to_dict("records"), opened)
+    for key, new in zip(got, laid, strict=True):
+        other = new.get(strip_lines.OPEN)
+        if not other or all(new[c] == other[c] for c in ("edges_json", "street_kind_json")):
             continue
-        got[key] = {c: new[c] for c in was}
+        got[key] = {c: new[c] for c in plain.columns}
         if new.get(missed_streets.KIND) not in SURE:
-            got[key][AGAIN] = was
+            got[key][AGAIN] = {c: other[c] for c in plain.columns}
     return got
 
 

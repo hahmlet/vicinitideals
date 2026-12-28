@@ -38,6 +38,22 @@ def test_a_lot_read_with_its_street_carries_both_rows():
     assert not any(r.get(ms.MARK) for r in rows)
 
 
+def test_a_street_behind_a_strip_is_the_second_reading_and_s4s_lines_the_lots():
+    """1S2E15AB  -01600: the city's 3 ft lot across the end of SE 116th (FOLLOWUPS 591)."""
+    frame = _frame().assign(edges_json=[NEW] * 3)
+    readings = _street(A, {"edges_json": OLD, "frontage_ft": 300.0}, ms.STRIP)
+    assert sl.apply(frame, readings)["edges_json"].tolist() == [NEW] * 3
+    got, opened = sl.both(frame, readings)
+    rows = sl.fold(got.astype(object).where(got.notna(), None).to_dict("records"), opened)
+    assert len(rows) == 3 and rows[0]["edges_json"] == NEW and rows[0]["frontage_ft"] == 200.0
+    assert rows[0][sl.OPEN]["edges_json"] == OLD and rows[0][sl.OPEN]["frontage_ft"] == 300.0
+    assert not any(r.get(ms.KIND) or r.get(ms.MARK) for r in rows)  # a strip like any other from here on
+    # On other lines, or with no reading, it is marked: never GREEN.
+    for left in (_street(A, {"edges_json": OLD}, ms.STRIP, was=OLD), _street(A, None, ms.STRIP)):
+        got, opened = sl.both(frame, left)
+        assert opened == 0 and got[ms.MARK].tolist() == [ms.STRIP, None, None]
+
+
 def test_a_lot_with_no_reading_and_one_of_other_lines_are_marked():
     """Unlike a strip's: a street known to be missed is not forgotten because
     the map was drawn again."""
@@ -108,6 +124,24 @@ def test_build_reads_the_lots_given_a_reading_and_marks_the_rest():
         {"tlid": A, "kind": "street", "was": sl.lines_key(NEW), "columns": {"frontage_ft": 300.0, "edges_json": OLD}},
         {"tlid": B, "kind": "unbuilt"},
         {"tlid": "Z", "kind": "unbuilt"},
+    ]
+
+
+def test_a_strip_beside_other_missed_ground_is_read_neither_way():
+    old = _frame().assign(edges_json=[NEW] * 3)
+    new = old.assign(edges_json=[OLD] * 3, open_ground_json=['["street","strip",null]', '[null,"strip"]', '["street"]'])
+    got = ms.build(old, {A: ms.STREET, B: ms.STRIP, C: ms.STREET}, new)
+    assert [(r["kind"], "columns" in r) for r in got] == [("street", False), ("strip", True), ("street", True)]
+
+
+#: Lots whose missed street lies behind another owner's thin parcel (FOLLOWUPS 591).
+BEHIND_A_STRIP = ("1S2E15AB  -01600", "1S2E14CA  -00200", "1S2E15AA  -06800", "1S2E11CA  -05600", "1S2E19AA  -00900")
+
+
+def test_no_street_behind_a_strip_is_the_lots_own():
+    got = ms.load()
+    assert [(t, got[t]["kind"], got[t]["columns"] is None) for t in BEHIND_A_STRIP] == [
+        (t, ms.STRIP, False) for t in BEHIND_A_STRIP
     ]
 
 
@@ -182,7 +216,7 @@ def test_a_drive_onto_a_strip_nothing_shows_built_is_not_green(green, required):
 
 
 def test_every_kind_has_its_place_in_the_order():
-    assert set(ms.ORDER) == set(ms.DOUBTS) == {ms.STREET, ms.UNBUILT, ms.ALLEY, ms.EITHER, ms.FOOTPATH, ms.JOG}
+    assert set(ms.ORDER) == set(ms.DOUBTS) == {ms.STREET, ms.UNBUILT, ms.ALLEY, ms.EITHER, ms.FOOTPATH, ms.JOG, ms.STRIP}
 
 
 #: The lots a person held YELLOW for a narrow public strip or a short street piece (FOLLOWUPS 572).

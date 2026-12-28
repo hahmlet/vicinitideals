@@ -1911,9 +1911,13 @@ def _open_ground(x1: float, y1: float, x2: float, y2: float, outward: float,
       one at its end, each or None. The street seen from a jog is often the
       very one it steps (1S2E11AC -01300: SE 136th): that is a jog too.
 
-    Another owner's strip (`_thin`) is looked past (1S2E14CA -00200: 131st
-    Ave ends 3 ft short of the line). A run behind one counts only where the
-    street is seen.
+    * ``strip`` -- any of these where another owner's strip (`_thin`) lies
+      between the line and the ground on most of the run (`STRIP_MIN_FT` of
+      the two feet outside it, as `_strip_mid`; FOLLOWUPS 591). The lot does
+      not touch that street (rulings.yaml
+      2026-12-23-strip-between-lot-and-street), and is read with the line and
+      without it. 1S2E15AB -01600: a 3 ft lot of the city's across the whole
+      end of SE 116th. 1S2E14CA -00200: the same at the end of 131st Ave.
     """
     from shapely.geometry import LineString, Point
     from shapely.ops import nearest_points
@@ -1958,8 +1962,10 @@ def _open_ground(x1: float, y1: float, x2: float, y2: float, outward: float,
 
             depths.append(stopped(LineString([p, (p.x + OPEN_GROUND_REACH_FT * nx, p.y + OPEN_GROUND_REACH_FT * ny)])))
             out_2ft = Point(p.x + NEIGHBOUR_OFFSET_FT * nx, p.y + NEIGHBOUR_OFFSET_FT * ny)
+            off = LineString([inside, out_2ft])
             strip += any(lot_private[j] and _thin(lot_geoms[j]) and not lot_geoms[j].contains(inside)
-                         for j in lot_tree.query(out_2ft, predicate="within"))
+                         and off.intersection(lot_geoms[j]).length >= STRIP_MIN_FT
+                         for j in lot_tree.query(off, predicate="intersects"))
             drawn += any(not lot_private[j] and (lot_barrier is None or not lot_barrier[j])
                          for j in lot_tree.query(out_2ft, predicate="within"))
             for j in ground_tree.query(p, predicate="dwithin", distance=OPEN_GROUND_REACH_FT):
@@ -1977,8 +1983,6 @@ def _open_ground(x1: float, y1: float, x2: float, y2: float, outward: float,
                                                else STREET_ACROSS_MIN_FT - TAXLOT_OFF_FT):
             continue
         kind = "street" if best is not None and best[1] >= OPEN_GROUND_SQUARE_COS else "unbuilt"
-        if kind == "unbuilt" and strip >= ALLEY_SAMPLES_MIN_HIT:
-            continue
         if known is not None:
             def private(p) -> bool:
                 return any(lot_private[j] for j in lot_tree.query(p, predicate="within")) or bool(
@@ -2020,7 +2024,7 @@ def _open_ground(x1: float, y1: float, x2: float, y2: float, outward: float,
                 kind = "path"
             if kind is None:
                 continue
-        out.append((a, b, kind))
+        out.append((a, b, "strip" if strip >= ALLEY_SAMPLES_MIN_HIT else kind))
     return out
 
 
@@ -3502,7 +3506,7 @@ def main() -> None:
     # that found the alley (1) or did not (0); null on every other edge.
     lots["alley_cover_json"] = [json.dumps(r["alley_cover"]) for r in results]
 
-    # Parallel to edges_json: ``street``, ``unbuilt``, ``path`` or ``jog`` on a line only
+    # Parallel to edges_json: ``street``, ``unbuilt``, ``path``, ``strip`` or ``jog`` on a line only
     # the public ground along it made a street line, ``alley`` on one it made
     # an alley line (`_open_ground`, `_what_ground`).
     lots["open_ground_json"] = [json.dumps(r.get("open_ground") or [None] * len(r["edges"])) for r in results]
