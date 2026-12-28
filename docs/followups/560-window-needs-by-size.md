@@ -13,3 +13,5 @@
 **12-27:** table BUILT for the factory's 31 sizes (flats/window-needs-560 229e924af, not merged): one set per size meets every place judged but Gresham. Open: ground-floor heights and sill heights from the factory; Steph: should the back wall be good enough to face a street (36 of 5,956 lots)? Pick: no.
 
 **STEPH 2026-12-27:** "No to back wall windows." The back wall stays; the 35 GREENs whose back faces a street and misses go YELLOW (9 miss on the back alone).
+
+**12-28, relayed by the factory session (not said to FLATS directly):** Steph set the deepest building at 28 ft outside in all three versions; range 78 ft to about 97 ft 8 in wide, 25 to 28 ft deep. Checked on live run 170: all 15,177 GREENs were screened at 80 x 25 ft only, so none relies on a deeper building, and none is proven at 26 to 28 ft. The screen stays at 80 x 25.
