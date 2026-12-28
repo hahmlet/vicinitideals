@@ -57,7 +57,7 @@ from app.api.routers.ui_flats import (
     _value_rows,
 )
 from app.api.routers.ui_helpers import _base_ctx, _get_counts, _get_user, templates
-from app.models.flats import FlatsDocumentReadthrough, FlatsLot, FlatsPageCheck, FlatsRuleSignature
+from app.models.flats import FlatsDocumentReadthrough, FlatsLot, FlatsLotBest, FlatsPageCheck, FlatsRuleSignature
 from flats.encode import dispositions, footnotes, readiness
 from flats.provenance import books, pages as page_map, sheet
 from flats.rules import conditions
@@ -145,7 +145,7 @@ _SIGNED = "verified"
 # --- which numbers can be checked -------------------------------------------
 
 
-@lru_cache(maxsize=512)
+@lru_cache(maxsize=None)
 def _web_only(document: str) -> bool:
     """Whether this document is published as a web page rather than a book."""
     try:
@@ -606,13 +606,23 @@ async def _colours_by_layer(session: DBSession) -> tuple[int | None, dict[str, d
         return None, {}
     if run.id in _COLOUR_COUNTS:
         return run.id, _COLOUR_COUNTS[run.id]
-    best = _best(run.id, None)
-    stmt = (
-        select(FlatsLot.jurisdiction, best.c.colour, func.count())
-        .select_from(best)
-        .join(FlatsLot, FlatsLot.id == best.c.lot_id)
-        .group_by(FlatsLot.jurisdiction, best.c.colour)
-    )
+    # The stored table where the run has one, as on the Lots page: grouping every
+    # result of a run took seconds on the first opening after a deploy.
+    filled = (await session.execute(select(FlatsLotBest.lot_id).where(FlatsLotBest.run_id == run.id).limit(1))).first()
+    if filled is not None:
+        stmt = (
+            select(FlatsLotBest.jurisdiction, FlatsLotBest.best_colour, func.count())
+            .where(FlatsLotBest.run_id == run.id)
+            .group_by(FlatsLotBest.jurisdiction, FlatsLotBest.best_colour)
+        )
+    else:
+        best = _best(run.id, None)
+        stmt = (
+            select(FlatsLot.jurisdiction, best.c.colour, func.count())
+            .select_from(best)
+            .join(FlatsLot, FlatsLot.id == best.c.lot_id)
+            .group_by(FlatsLot.jurisdiction, best.c.colour)
+        )
     out: dict[str, dict[str, int]] = defaultdict(lambda: {c: 0 for c in _COLOURS})
     try:
         async with session.begin_nested():
@@ -786,10 +796,18 @@ def _single(row: dict[str, Any]) -> bool:
     return not row.get("two_source") and not (parent is not None and parent.get("two_source"))
 
 
-@lru_cache(maxsize=512)
-def _census(document: str) -> footnotes.Census:
-    """The footnote census of one stored document, read once per process."""
-    return footnotes.census("\n".join(sheet.lines_of(_store(), document)), doc=document)
+@lru_cache(maxsize=None)
+def _note_blocks(document: str) -> tuple[footnotes.Block, ...]:
+    """The notes blocks of one stored document, read once per process.
+
+    No limit on how many are kept: the index asks for every cited document in
+    turn, about 700 of them, and a cache of 512 dropped each one before it was
+    asked for again, so every opening of /flats/check read them all afresh
+    (FOLLOWUPS 571). The blocks alone, not the whole census, whose markers are
+    most of its cost and are not read here.
+    """
+    lines = "\n".join(sheet.lines_of(_store(), document)).splitlines()
+    return tuple(footnotes._blocks(lines) + footnotes._declared(lines, document))
 
 
 def _in_note(document: str, quote: str) -> str:
@@ -803,7 +821,7 @@ def _in_note(document: str, quote: str) -> str:
     if not document or "#L" not in quote:
         return ""
     try:
-        blocks = _census(document).blocks
+        blocks = _note_blocks(document)
     except Exception:  # noqa: BLE001 — no census is no note
         return ""
     marks = set()
@@ -1193,6 +1211,9 @@ def warm() -> None:
         _layers()
         _known_documents()
         dispositions.rulings()
+        # The index's own rows, before the heavier walk a card needs.
+        for layer in _layers().values():
+            _rows(layer, set())
         _by_document()
     except Exception:  # noqa: BLE001 — warming is best effort
         pass

@@ -80,7 +80,9 @@ def test_a_key_todays_config_does_not_reproduce_says_so() -> None:
         _cite_resolver(LOT, RUN),
     )
     assert f["cite"]["same_as_run"] is False
-    assert "today's rules" in f["cite"]["note"] and "run 7" in f["cite"]["note"] and "000000" in f["cite"]["note"]
+    # Said in words on the page; the run's key and our code's number are no reader's business (FOLLOWUPS 571).
+    assert f["cite"]["note"] == "this reference has been updated since the lot was last screened"
+    assert f["cite"]["key"] == "000000"
     # Without a lot to re-read it against, a bare key shows nothing.
     [g] = _flag_rows({"flags": [{"code": "SEWER-UNMEASURED", "key": "lot", "by": "TEST", "cite": "000000"}]})
     assert g["cite"] is None
