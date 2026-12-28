@@ -92,6 +92,7 @@ def quoted(ref: str) -> str:
         ("or/multnomah/fairview", "R-6", "50 percent of the property street frontage"),
         ("or/multnomah/troutdale", "MDR", "fifty percent (50%) of the street frontage"),
         ("or/clackamas/sandy", "R-2", "50 percent of the frontage of any public street"),
+        ("or/washington/forest-grove", "R-7", "50% of the street"),
     ],
 )
 def test_the_half_frontage_cap_is_read_on_any_street(
@@ -103,6 +104,31 @@ def test_the_half_frontage_cap_is_read_on_any_street(
     assert any_street.value is True
     assert words in quoted(any_street.prov.quote)
     assert words in quoted(got["parking_area_max_frontage_pct"].prov.quote)
+
+
+def test_a_cap_always_says_which_streets_it_is_read_on(corpus: RuleSet) -> None:
+    """Forest Grove held the cap and not the switch, so nobody measured its
+    side streets (FOLLOWUPS 562)."""
+    for name, layer in corpus.layers.items():
+        for zone in layer.zones:
+            got = corpus.resolve(name, zone).values
+            if "parking_area_max_frontage_pct" in got:
+                assert "parking_area_frontage_any_street" in got, (name, zone)
+
+
+@pytest.mark.parametrize(
+    ("layer", "zone", "words"),
+    [
+        ("or/clackamas/canby", "C-1", "between a building and an interior lot line that is not a rear lot line"),
+        ("or/washington/tigard", "MU-CBD", "If located on the side"),
+    ],
+)
+def test_a_cap_on_side_parking_alone_is_not_read_behind_the_building(
+    corpus: RuleSet, layer: str, zone: str, words: str
+) -> None:
+    held = corpus.resolve(layer, zone).values["parking_area_frontage_any_street"]
+    assert held.value is False
+    assert words in quoted(held.prov.quote)
 
 
 def test_oregon_city_caps_the_front_yard_not_every_street(corpus: RuleSet) -> None:
