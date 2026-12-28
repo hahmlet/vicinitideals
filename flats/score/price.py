@@ -9,7 +9,10 @@ flexes with the market, so the page shows it and lets a person filter on it.
 "Price per home should show the largest unit count that fits [per lot] as
 green" (Steph 2026-12-27, FOLLOWUPS 561). FLATS places one building of
 ``homes_shown`` homes and has never placed a second, so that is the count on
-every lot, however large. A lot's area is never turned into a number of homes.
+every lot, however large: "our current best estimate". The filter, the sort and
+the count use this price alone. The most a lot's size could hold, "the
+theoretical maximum", is worked out in :mod:`flats.score.homes_per_lot` and shown
+beside it.
 
 On a GREEN lot the homes are shown to fit; on a YELLOW one the price holds only
 if they do. A RED or unknown lot is priced over the same homes for comparison,
@@ -51,6 +54,9 @@ def as_decimal(value: Any) -> Decimal | None:
 class PriceSettings:
     homes_shown: int
     pod_sqft: Decimal
+    road_share_pct: Decimal
+    road_from_pods: int
+    pod_floor_sqft: Decimal
     default_per_home_max: Decimal
 
 
@@ -60,6 +66,9 @@ def settings() -> PriceSettings:
     return PriceSettings(
         homes_shown=int(raw["homes_shown"]),
         pod_sqft=Decimal(str(raw["pod_sqft"])),
+        road_share_pct=Decimal(str(raw["road_share_pct"])),
+        road_from_pods=int(raw["road_from_pods"]),
+        pod_floor_sqft=Decimal(str(raw["pod_floor_sqft"])),
         default_per_home_max=Decimal(str(raw["default_per_home_max"])),
     )
 

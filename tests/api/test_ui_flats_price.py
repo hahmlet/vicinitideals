@@ -4,8 +4,8 @@ Held here: the stored price columns (``flats.lot_prices``) are filled from a
 lot's facts and its zone's density limits; the SQL form of the arithmetic
 (which the filter and the sort run over the whole county copy, on those stored
 columns) answers exactly what the Python form (which labels each row) answers;
-the price is over the homes shown to fit, never over what the lot's size might
-hold; the filter keeps lots with no price; the colour
+the price is over the homes shown to fit; what the lot's size might hold is a
+second number beside it that no filter or sort reads; the filter keeps lots with no price; the colour
 never moves; and a query that runs past its clock gives a "too slow" page, not
 a hang.
 """
@@ -89,7 +89,7 @@ async def test_the_lots_page_shows_a_price_per_home_for_every_lot(client: AsyncC
     assert len(cells) == 4
     cell = {t: page.text.split(t, 1)[1].split("ppu-cell", 1)[1].split("</td>", 1)[0] for t in (A, B)}
     # A, green: one building of four, though its size could hold more: $600,000 / 4.
-    assert "$150,000" in cell[A] and "over the 4 homes shown to fit" in cell[A]
+    assert "$150,000" in cell[A] and "best estimate, over the 4 homes shown to fit" in cell[A]
     # B, yellow: $100,000 / 4, and only if the building works there.
     assert "$25,000" in cell[B] and "if 4 homes work here" in cell[B]
     # C: no county value -> says so, never a zero.
@@ -145,8 +145,8 @@ async def test_the_filter_keeps_cheap_lots_and_lots_with_no_price_and_never_chan
 async def test_the_price_is_over_the_homes_shown_to_fit_however_big_the_lot_is(
     client: AsyncClient, session: AsyncSession
 ):
-    """FOLLOWUPS 561: a lot's size is never turned into a number of homes, and
-    an old link that sets the old pod size changes nothing."""
+    """FOLLOWUPS 561: the main price, its filter and its sort never use the lot's
+    size, and an old link that sets the old pod size changes nothing."""
     await _login(client, session)
     await _seed(session)
     await _priced(session)
@@ -157,12 +157,52 @@ async def test_the_price_is_over_the_homes_shown_to_fit_however_big_the_lot_is(
 
     for url in ("/flats/lots", "/flats/lots?pod=2500&road=0"):
         row = (await client.get(url)).text.split(A, 1)[1].split("</tr>", 1)[0]
-        assert "$150,000" in row and "over the 4 homes shown to fit" in row
+        assert "$150,000" in row and "best estimate, over the 4 homes shown to fit" in row
     kept = await client.get("/flats/lots?ppu=1&ppu_max=149999")
     assert set(_rows(kept.text)) == {B, C}
 
     text = (await client.get("/flats/lots?sort=ppu")).text
     assert text.index(B) < text.index(A) < text.index(C)  # $25,000, $150,000, then no price last
+
+
+async def test_the_theoretical_maximum_is_shown_beside_the_price_and_never_filters(
+    client: AsyncClient, session: AsyncSession
+):
+    """Steph 2026-12-27, FOLLOWUPS 561: 3701 SE Van Water St's numbers."""
+    await _login(client, session)
+    await _seed(session)
+    await _priced(session)
+    lot = (await session.execute(select(FlatsLot).where(FlatsLot.tlid == A))).scalar_one()
+
+    async def shown(zone: str, area: float) -> tuple[str, str, dict]:
+        lot.zone, lot.area_sqft = zone, area
+        lot.facts = {**lot.facts, "assessor": {"total_value": 514_189}}
+        await session.commit()
+        await _refresh(session)
+        await session.commit()
+        row = (await client.get("/flats/lots")).text.split(A, 1)[1].split("</tr>", 1)[0]
+        page = (await client.get("/flats/lots/multnomah/1S2E08BA%20%20-09500")).text
+        report = (await client.get("/api/flats/lot/multnomah/1S2E08BA%20%20-09500")).json()
+        return row, page.split('id="lot-price"', 1)[1].split("lot-price-how", 1)[0], report["price"]
+
+    row, page, price = await shown("R7", 15_195)
+    assert "$128,547" in row and "$64,274" in row and row.index("$128,547") < row.index("$64,274")
+    assert "$128,547" in page and "$64,274" in page
+    for text_ in (row, page):
+        assert "best estimate, over the 4 homes shown to fit" in text_
+        assert "heoretical maximum" in text_ and "could hold 8 homes if the land is divided, not checked" in text_
+    assert round(price["per_home"]) == 128_547 and price["homes"] == 4
+    assert round(price["maximum"]["per_home"]) == 64_274 and price["maximum"]["homes"] == 8
+    # The filter reads the best estimate: a ceiling between the two leaves the lot out.
+    assert A not in (await client.get("/flats/lots?ppu=1&ppu_max=100000")).text
+    assert A in (await client.get("/flats/lots?ppu=1&ppu_max=130000")).text
+
+    row, page, price = await shown("R7", 13_000)  # too small for two lots of 7,000
+    assert "heoretical maximum" not in row + page and price["maximum"] is None
+    row, page, _ = await shown("RM2", 15_195)
+    assert "floor area limit only, not checked" in row and "buildings may cover was left out" in page
+    row, page, _ = await shown("EX", 15_195)  # allowed homes, but no one-lot limit read
+    assert "Zoning limit not read" in row and "Zoning limit not read" in page
 
 
 async def test_a_tree_mark_turns_the_words_yellow_with_the_lot(client: AsyncClient, session: AsyncSession):
@@ -194,7 +234,8 @@ async def test_a_red_lot_is_priced_for_comparison_only(client: AsyncClient, sess
         page = (await client.get("/flats/lots/multnomah/1S2E08BA%20%20-09500")).text
         return page.split('id="lot-price"', 1)[1].split("lot-price-how", 1)[0]
 
-    assert "$150,000" in await block() and "for comparison only: 4 homes do not work here today" in await block()
+    assert "$150,000" in await block() and "heoretical maximum" not in await block()
+    assert "for comparison only: 4 homes do not work here today" in await block()
     lot.area_sqft = 3_000
     await session.commit()
     assert "fewer than 4 homes" in await block() and "$" not in await block()
@@ -211,7 +252,7 @@ async def test_the_lot_page_shows_the_label_its_source_and_as_of_and_the_last_sa
     body = page.text.split('id="lot-price"', 1)[1].split("lot-verdict", 1)[0]
 
     assert "$150,000" in body
-    assert "over the 4 homes shown to fit" in body
+    assert "best estimate, over the 4 homes shown to fit" in body
     assert "Only one building has been tried here" in body
     assert "County real market value" in body
     assert "RLIS 2026_08 release" in body

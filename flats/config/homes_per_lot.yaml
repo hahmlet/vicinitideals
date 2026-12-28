@@ -1,0 +1,182 @@
+# The most homes each zone lets stand on ONE lot, for the "theoretical maximum"
+# beside a lot's price per home (FOLLOWUPS 561, Steph 2026-12-27). Read by
+# flats/score/homes_per_lot.py. It never changes a colour, the main price, or the
+# Lots page filter, and nothing here is loaded into the database.
+#
+# A zone with no row has not been read for this: the page says "zoning limit not
+# read". Never add a row without a cite. Each row has one limit:
+#   homes         a printed count for one lot, by right.
+#   per_acre      homes per acre. Where the code measures net acres the lot's whole
+#                 area is used, so the count can only be high, as a maximum should be.
+#   floor_area    the code sets no limit on homes, only on floor area. The ratio is
+#                 the zone's own max_far, held in its rules file.
+#   divided: true the limit is only reached with a lot for each home.
+# land_per_lot    zone: land the code asks for each new lot of four homes, the larger
+#                 of the smallest four-home lot and the zone's land-division density.
+#                 Absent where that was not read; then the one-lot limit stands.
+# Affordable-housing and other bonuses, planned developments and conditional uses are
+# left out. Lines are under flats/provenance/docs/.
+
+or/multnomah/portland:
+  - zones: [R2.5, R5, R7, R10, R20]
+    homes: 4
+    cite: "or/multnomah/portland/33.110.txt#L1431-L1438"
+    # Maximum Density C: lots not for attached houses. All above Table 110-7's smallest.
+    land_per_lot: {R2.5: 2500, R5: 5000, R7: 7000, R10: 10000, R20: 20000}
+    land_cite: "or/multnomah/portland/33.610.txt#L54-L59,L159-L178"
+  - zones: [RM1, RM2, RM3, RM4, RX]
+    floor_area: true
+    cite: "or/multnomah/portland/33.120.txt#L804-L805"
+  - zones: [CM1, CM2, CM3, CE, CX]
+    floor_area: true
+    cite: "or/multnomah/portland/33.130.txt#L334,L584-L592"
+
+or/washington/_unincorporated:
+  # More than four on a lot needs a Type II review; not counted.
+  - zones: [R-5]
+    homes: 4
+    cite: "or/washington/_unincorporated/cdc.302.r-5.txt#L252-L256"
+    land_per_lot: {R-5: 7000}
+    land_cite: "or/washington/_unincorporated/cdc.302.r-5.txt#L252-L253,L348"
+  - zones: [R-6]
+    homes: 4
+    cite: "or/washington/_unincorporated/cdc.303.r-6.txt#L255-L259"
+    land_per_lot: {R-6: 7000}
+    land_cite: "or/washington/_unincorporated/cdc.303.r-6.txt#L255-L256,L350"
+  - zones: [R-9]
+    homes: 4
+    cite: "or/washington/_unincorporated/cdc.304.r-9.txt#L261-L265"
+    land_per_lot: {R-9: 7000}
+    land_cite: "or/washington/_unincorporated/cdc.304.r-9.txt#L261-L262,L311"
+  - zones: [R-15]
+    homes: 4
+    cite: "or/washington/_unincorporated/cdc.305.r-15.txt#L258-L262"
+    land_per_lot: {R-15: 7000}
+    land_cite: "or/washington/_unincorporated/cdc.305.r-15.txt#L258-L259,L306"
+  - zones: [R-24]
+    homes: 4
+    cite: "or/washington/_unincorporated/cdc.306.r-24.txt#L244-L250"
+    land_per_lot: {R-24: 7000}
+    land_cite: "or/washington/_unincorporated/cdc.306.r-24.txt#L244-L245,L294"
+  - zones: [R-25+]
+    homes: 4
+    cite: "or/washington/_unincorporated/cdc.307.r-25plus.txt#L250-L254"
+    land_per_lot: {R-25+: 7000}
+    land_cite: "or/washington/_unincorporated/cdc.307.r-25plus.txt#L250-L251,L324"
+
+or/clackamas/_unincorporated:
+  - zones: [R5, R7, R8.5, R10, R15, R20, R30]
+    homes: 4
+    cite: "or/clackamas/_unincorporated/zdo.315.txt#L1102"
+    # District land area, which sets how many lots a site may be cut into; R5's own
+    # 5,000 is under the 7,000 a quadplex lot needs.
+    land_per_lot: {R5: 7000, R7: 7000, R8.5: 8500, R10: 10000, R15: 15000, R20: 20000, R30: 30000}
+    land_cite: "or/clackamas/_unincorporated/zdo.315.txt#L1179-L1187; or/clackamas/_unincorporated/zdo.845.txt#L7"
+
+or/washington/beaverton:
+  - zones: [RMB, RMC]
+    homes: 4
+    cite: "or/washington/beaverton/20.05/20.05.20.txt#L17,L20"
+    land_per_lot: {RMB: 4000, RMC: 5000}
+    land_cite: "or/washington/beaverton/20.05/20.05.15.txt#L16-L18,L24-L25"
+  - zones: [RMA]
+    per_acre: 22
+    cite: "or/washington/beaverton/20.05/20.05.15.txt#L24-L25"
+    land_per_lot: {RMA: 3000}
+    land_cite: "or/washington/beaverton/20.05/20.05.15.txt#L16-L18"
+
+or/washington/hillsboro:
+  - zones: [R-6]
+    homes: 4
+    cite: "or/washington/hillsboro/12.21/12.21.420.txt#L11,L14"
+    land_per_lot: {R-6: 7000}
+    land_cite: "or/washington/hillsboro/12.21/12.21.450.txt#L7-L14,L18"
+  - zones: [R-7]
+    homes: 4
+    cite: "or/washington/hillsboro/12.21/12.21.320.txt#L11,L14"
+    land_per_lot: {R-7: 7000}
+    land_cite: "or/washington/hillsboro/12.21/12.21.350.txt#L7,L13"
+  - zones: [R-8.5]
+    homes: 4
+    cite: "or/washington/hillsboro/12.21/12.21.220.txt#L11,L14"
+    land_per_lot: {R-8.5: 8500}
+    land_cite: "or/washington/hillsboro/12.21/12.21.250.txt#L7,L13"
+  - zones: [R-10]
+    homes: 4
+    cite: "or/washington/hillsboro/12.21/12.21.120.txt#L11,L14"
+    land_per_lot: {R-10: 10000}
+    land_cite: "or/washington/hillsboro/12.21/12.21.150.txt#L7,L15-L16"
+  - zones: [MR-1]
+    per_acre: 16
+    cite: "or/washington/hillsboro/cdc.12.22.multi-dwelling-zones.txt#L288"
+  - zones: [MR-2]
+    per_acre: 21.25
+    cite: "or/washington/hillsboro/cdc.12.22.multi-dwelling-zones.txt#L545"
+  - zones: [SCR-MD]
+    per_acre: 23
+    cite: "or/washington/hillsboro/cdc.12.22.multi-dwelling-zones.txt#L1048"
+
+or/clackamas/oregon-city:
+  # A quadplex counts as one dwelling against density (L4194).
+  - zones: [R-6, R-8, R-10]
+    homes: 4
+    cite: "or/clackamas/oregon-city/17.zoning.txt#L2801-L2803,L4053"
+    land_per_lot: {R-6: 7000, R-8: 8000, R-10: 10000}
+    land_cite: "or/clackamas/oregon-city/17.zoning.txt#L4113-L4119,L4194-L4196"
+  - zones: [R-3.5]
+    homes: 4
+    cite: "or/clackamas/oregon-city/17.zoning.txt#L2801-L2803,L4246,L4290-L4295"
+    land_per_lot: {R-3.5: 7000}
+    land_cite: "or/clackamas/oregon-city/17.zoning.txt#L4313,L4386-L4388"
+
+or/washington/forest-grove:
+  - zones: [R-5, R-7]
+    homes: 4
+    cite: "or/washington/forest-grove/17.3/17.3.120.txt#L46"
+    land_per_lot: {R-5: 7000, R-7: 7000}
+    land_cite: "or/washington/forest-grove/17.3/17.3.130.txt#L7-L13,L42,L53"
+
+or/clackamas/gladstone:
+  - zones: [R7.2]
+    homes: 4
+    cite: "or/clackamas/gladstone/17.10/17.10.050.txt#L62"
+    land_per_lot: {R7.2: 3600}
+    land_cite: "or/clackamas/gladstone/17.10/17.10.050.txt#L10-L11,L64-L65"
+
+or/clackamas/canby:
+  - zones: [R-1.5]
+    homes: 4
+    cite: "or/clackamas/canby/cmc.16.18.010.txt#L11"
+
+or/clackamas/milwaukie:
+  - zones: [R-HD]
+    per_acre: 32
+    cite: "or/clackamas/milwaukie/19.302/19.302.4.txt#L16,L45"
+
+or/clackamas/estacada:
+  - zones: [R-3]
+    per_acre: 30
+    cite: "or/clackamas/estacada/16.24/16.24.040.txt#L22-L23"
+  - zones: [NCR]
+    per_acre: 30
+    cite: "or/clackamas/estacada/16.25/16.25.050.txt#L17"
+
+or/clackamas/west-linn:
+  - zones: [R-3]
+    per_acre: 14.5
+    cite: "or/clackamas/west-linn/05/05.020.txt#L16"
+
+or/washington/sherwood:
+  - zones: [MDRH]
+    per_acre: 11
+    cite: "or/washington/sherwood/sdc.16.12.residential.txt#L78-L80"
+
+or/washington/cornelius:
+  - zones: [R-7]
+    # One home or a duplex to a lot; ours goes as townhouses, a lot for each home.
+    per_acre: 20
+    divided: true
+    cite: "or/washington/cornelius/18.20/18.20.050.txt#L5; or/washington/cornelius/18.20/18.20.040.txt#L11"
+  - zones: [A-2]
+    per_acre: 25
+    cite: "or/washington/cornelius/18.35/18.35.050.txt#L8"

@@ -7,9 +7,16 @@
 #                building has never been placed. Raise it only when one has.
 # pod_sqft       The smallest RED or unknown lot that gets a price per home at
 #                all: one building, its parking and its share of yard.
+# road_share_pct, road_from_pods, pod_floor_sqft
+#                For the "theoretical maximum" only (flats/score/homes_per_lot.py):
+#                what new roads take, from how many buildings (lot area / pod_sqft)
+#                they are taken, and one building's floor area, two storeys of 80 x 25.
 # default_per_home_max
 #                The Lots page filter's starting amount ($ per home). Steph
 #                2026-12-27: "For now, make it $100k per home" (was 30000).
 homes_shown: 4
 pod_sqft: 4500
+road_share_pct: 25
+road_from_pods: 3
+pod_floor_sqft: 4000
 default_per_home_max: 100000

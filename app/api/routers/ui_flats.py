@@ -132,6 +132,7 @@ from flats.rules.fields import FIELDS
 from flats.rules.net_area import SHOWN as net_area_shown
 from flats.rules.ledger import CoverageRow, read_coverage
 from flats.ingest import vacant as vacant_check
+from flats.score import homes_per_lot
 from flats.score import price as price_calc
 from flats.rules.loader import MIN_RULING, law_on, load_rules
 from flats.rules.model import (
@@ -484,6 +485,12 @@ def _ruleset() -> RuleSet:
 def _zone_caps() -> dict[tuple[str, str], price_calc.ZoneCap]:
     """Which zones state a density ceiling, read once through the resolver."""
     return price_calc.zone_caps(_ruleset(), _layers())
+
+
+@lru_cache(maxsize=1)
+def _lot_limits() -> dict[tuple[str, str], homes_per_lot.LotLimit]:
+    """The most homes each zone read so far lets stand on one lot."""
+    return homes_per_lot.lot_limits(_ruleset())
 
 
 def _designs() -> list[Design]:
@@ -4308,7 +4315,7 @@ _MAX_CEILING = Decimal(10) ** 12
 
 #: What a price per home is over, by the colour the lot shows (FOLLOWUPS 561).
 _PRICE_HOMES_WORDS = {
-    "green": "over the {n} homes shown to fit",
+    "green": "best estimate, over the {n} homes shown to fit",
     "yellow": "if {n} homes work here",
     "red": "for comparison only: {n} homes do not work here today",
     "unknown": "for comparison only: this lot has not been checked",
@@ -4320,6 +4327,36 @@ def _price_homes_words(card: Mapping[str, Any]) -> str:
     because a tree mark can turn a GREEN lot YELLOW after it is priced."""
     homes = card["price"]["homes"]
     return _PRICE_HOMES_WORDS[card["colour"]].format(n=homes) if homes else ""
+
+
+#: What the theoretical maximum rests on: the words after its price.
+_MOST_HOMES_WORDS = {
+    homes_per_lot.DIVIDED: "could hold {n} homes if the land is divided, not checked",
+    homes_per_lot.FLOOR: "if {n} homes fit: by lot size and the zone's floor area limit only, not checked",
+    homes_per_lot.ACRE: "if {n} homes fit: by lot size and the zone's homes-per-acre limit only, not checked",
+    homes_per_lot.UNREAD: "if {n} homes fit: by lot size only, not checked. Zoning limit not read, so it may allow fewer",
+}
+
+
+def _theoretical_maximum(
+    lot: FlatsLot, facts: Mapping[str, Any], zone: tuple[str, str], cfg: price_calc.PriceSettings, amount: Decimal | None
+) -> dict[str, Any] | None:
+    """The most homes the lot might hold and the price over them (Steph
+    2026-12-27, FOLLOWUPS 561); ``None`` where that is no more than the homes
+    shown to fit. Shown beside the price per home; no filter or sort reads it."""
+    most = homes_per_lot.most_homes(
+        lot.area_sqft, cfg, limit=_lot_limits().get(zone), cap=_zone_caps().get(zone),
+        net_area_sqft=facts.get("net_area_sqft"),
+    )
+    if most is None:
+        return None
+    return {
+        "homes": most.homes,
+        "per_home": float(amount / most.homes) if amount is not None else None,
+        "words": _MOST_HOMES_WORDS[most.basis].format(n=most.homes),
+        "basis": most.basis,
+        "cite": most.cite,
+    }
 
 
 def _price_params(on: str, ceiling: str) -> dict[str, Any]:
@@ -4376,9 +4413,10 @@ def _price_label(
     if parking and near:
         facts = {**facts, "nearby_sales": near}
         sources = (price_calc.NEARBY_LAND_SALES, *sources)
-    cap = _zone_caps().get((_pocket_of(facts) or lot.jurisdiction, lot.zone or ""))
+    zone = (_pocket_of(facts) or lot.jurisdiction, lot.zone or "")
+    placed = colour <= 1
     got = price_calc.price_per_home(
-        lot.area_sqft, facts, cfg, cap=cap, placed=colour <= 1, county_as_of=as_of, sources=sources
+        lot.area_sqft, facts, cfg, cap=_zone_caps().get(zone), placed=placed, county_as_of=as_of, sources=sources
     )
     if got.per_home is not None:
         text = f"${got.per_home:,.0f}"
@@ -4391,6 +4429,10 @@ def _price_label(
         "text": text,
         "per_home": float(got.per_home) if got.per_home is not None else None,
         "homes": got.homes,
+        # Only beside a building that was placed: a lot where none works has no maximum to offer.
+        "maximum": _theoretical_maximum(lot, facts, zone, cfg, got.quote.amount if got.quote else None)
+        if placed
+        else None,
         "amount": float(got.quote.amount) if got.quote else None,
         "source": got.quote.source if got.quote else "",
         "basis": got.quote.basis if got.quote else "",
