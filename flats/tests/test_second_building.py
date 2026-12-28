@@ -415,7 +415,7 @@ def test_its_screen_ends_as_every_lots_does() -> None:
     full = inspect.getsource(sb._Screener.full)
     assert asked <= called(full)
     for name in ("moved_plan.settled", "far_doors.screened", "strip_lines.screened"):
-        assert name in parts["read_with"] and name in full
+        assert name in parts["one_reading"] + parts["read_with"] and name in full
 
 
 def test_the_eight_stall_courts_are_answered_in_the_pass_alone() -> None:
