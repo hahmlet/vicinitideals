@@ -73,6 +73,11 @@ appear: [factory-helpers.md](factory-helpers.md).
      every 15 minutes). `meta.json` `batch.pool.workers_started_again` counts them;
      `timings.parquet` has `held_mb` and `fresh_mb`. Peaks booked before this are read
      through `batch.old_peak_mb` until each lot is screened again.
+   - **A container has no more free than its host** (`batch.HOST_SPARE_GB`). 137 stands on
+     the Proxmox host beside production; its own `MemAvailable` said 17 GB when the host ran
+     out on 2026-12-28. What it books on is now at most what the host has free less 4 GB.
+     This holds back new lots only: it cannot shrink one that is running, and other jobs on
+     137 do not ask it.
    - **Do not lend the 14 GB laptops more than 8 slots** without `--pool-share`: replays
      with 10 were no faster, as each slot holds about 1 GB before its first lot.
    - **`--pool-share` (off unless given)**: each machine loads the inputs once, in a

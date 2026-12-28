@@ -201,6 +201,12 @@ RESERVE_FLOOR_GB = 1.0
 #: ... and this much more for each heavy chunk in flight.
 RESERVE_PER_HEAVY_GB = 1.0
 
+#: Memory left free on the host a machine is only a part of, in GB, for the others
+#: on it (:func:`host_available_gb`). 137 is a container beside production's: at
+#: 20:39 UTC on 2026-12-28 it said 17 GB free while the host had none left, and the
+#: kernel killed one of its workers (FOLLOWUPS 574).
+HOST_SPARE_GB = 4.0
+
 #: A worker idle this long while every waiting chunk is held is retired, its
 #: memory handed back to the machine (FOLLOWUPS 244).
 RETIRE_AFTER_SECONDS = 60.0
@@ -893,15 +899,60 @@ class HoldLog:
 # --- memory ------------------------------------------------------------------------
 
 
-def available_gb() -> float | None:
-    """Memory free for new work right now (``MemAvailable``), in GB."""
+#: Where the kernel says what it has (a test's own folder).
+_PROC = Path("/proc")
+
+
+def _meminfo_gb() -> dict[str, float]:
+    """``MemTotal`` and ``MemAvailable``, in GB: a container's own, in one."""
+    out: dict[str, float] = {}
     try:
-        for line in Path("/proc/meminfo").read_text(encoding="utf-8").splitlines():
-            if line.startswith("MemAvailable:"):
-                return int(line.split()[1]) / 2**20
+        for line in (_PROC / "meminfo").read_text(encoding="utf-8").splitlines():
+            name, _, rest = line.partition(":")
+            if name in ("MemTotal", "MemAvailable"):
+                out[name] = int(rest.split()[0]) / 2**20
     except (OSError, ValueError, IndexError):
         pass
-    return None
+    return out
+
+
+def _physical_gb() -> float | None:
+    """The memory of the machine itself, in GB, asked of the kernel."""
+    try:
+        return os.sysconf("SC_PHYS_PAGES") * os.sysconf("SC_PAGE_SIZE") / 2**30
+    except (OSError, ValueError, AttributeError):
+        return None
+
+
+def host_available_gb(total_gb: float) -> float | None:
+    """What the host has free for new work, in GB, where this machine of
+    ``total_gb`` is a container on a bigger one; None where it is not, or where
+    that cannot be read. A container's ``MemAvailable`` is what its own limit
+    leaves it, whether the host has it to give or not.
+
+    ``/proc/vmstat`` counts the whole host in a container too. Its free pages,
+    file cache and reclaimable slab are what the kernel's own estimate is made
+    of; a file system's cache of its own (ZFS) is not in it, the cautious side."""
+    whole = _physical_gb()
+    if whole is None or whole <= total_gb * 1.05:
+        return None
+    try:
+        counts = dict(line.split() for line in (_PROC / "vmstat").read_text(encoding="utf-8").splitlines())
+        pages = sum(int(counts[k]) for k in ("nr_free_pages", "nr_active_file", "nr_inactive_file", "nr_slab_reclaimable"))
+        return pages * os.sysconf("SC_PAGE_SIZE") / 2**30
+    except (OSError, ValueError, KeyError, AttributeError):
+        return None
+
+
+def available_gb() -> float | None:
+    """Memory free for new work right now, in GB: ``MemAvailable``, and in a
+    container no more than its host has free beside :data:`HOST_SPARE_GB`."""
+    memory = _meminfo_gb()
+    own = memory.get("MemAvailable")
+    if own is None:
+        return None
+    host = host_available_gb(memory["MemTotal"]) if "MemTotal" in memory else None
+    return own if host is None else max(0.0, min(own, host - HOST_SPARE_GB))
 
 
 def _rss_mb(pid: int | str = "self") -> float | None:

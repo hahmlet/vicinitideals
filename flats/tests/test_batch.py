@@ -1267,3 +1267,23 @@ def test_a_worker_that_has_loaded_keeps_its_maps_out_of_the_collectors_walk(tmp_
         capture_output=True, text=True, check=True, cwd=Path(__file__).resolve().parents[2],
     )
     assert got.stdout.strip() == "True"
+
+
+@pytest.mark.parametrize(("whole", "host_free", "free"), [
+    (94.0, 6.0, 2.0),  # 137 on 2026-12-28: 17 GB free by its own word, the host nearly out
+    (94.0, 3.0, 0.0),  # nothing starts beside what runs
+    (94.0, 40.0, 17.0),  # room on the host: the container's own limit holds
+    (42.0, 6.0, 17.0),  # a machine of its own (a laptop): its own word
+    (None, 6.0, 17.0),
+])
+def test_a_container_has_no_more_free_than_its_host(tmp_path, monkeypatch, whole, host_free, free) -> None:
+    pages = int(host_free * 2**30 / 4096)
+    (tmp_path / "meminfo").write_text(f"MemTotal: {42 * 2**20} kB\nMemFree: 1 kB\nMemAvailable: {17 * 2**20} kB\n")
+    (tmp_path / "vmstat").write_text(
+        f"nr_free_pages {pages - 300}\nnr_active_file 100\nnr_inactive_file 100\nnr_slab_reclaimable 100\nnr_shmem 9\n")
+    monkeypatch.setattr(batch, "_PROC", tmp_path)
+    monkeypatch.setattr(batch, "_physical_gb", lambda: whole)
+    monkeypatch.setattr(batch.os, "sysconf", lambda name: 4096, raising=False)
+    assert batch.available_gb() == pytest.approx(free, abs=0.01)
+    (tmp_path / "vmstat").unlink()  # a host that does not say: as before
+    assert batch.available_gb() == 17.0
