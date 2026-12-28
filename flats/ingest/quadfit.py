@@ -12577,13 +12577,9 @@ def screen_lot(
             in_yard=_in_silent_side_yard,
         )
 
-    def streets(s: Screened) -> int:
-        edges = getattr(s, "street_edges", None) or s.lot.edges
-        return 0 if edges is None else len(street_chains(edges))
-
     return cap_waits.checked(
         lot, designs, whole(lot, designs), again=lambda here, design: next(iter(whole(here, [design])), None),
-        streets=streets,
+        streets=_capped_streets,
     )
 
 
@@ -21549,6 +21545,17 @@ def frontage_placed(
 #: whole chain, at most.
 CAP_DOORS_MAX = 60
 CAP_SCREENED_MAX = 8
+
+
+def _capped_streets(s: Screened) -> int:
+    """How many streets ``s``'s lot has where its zone caps the parking along
+    one; 0 where none is capped."""
+    edges = getattr(s, "street_edges", None) or s.lot.edges
+    if edges is None or all(
+        s.rules.get(name) is None for name in ("parking_area_max_frontage_pct", "parking_area_max_width_ft")
+    ):
+        return 0
+    return len(street_chains(edges))
 
 
 def _cap_streets(s: Screened, *, ruled: bool = True) -> tuple[cap_layouts.Street, ...]:

@@ -48,6 +48,8 @@ def said(colour: str, *checks: str, flags: tuple[str, ...] = (), forms: dict[str
         # On the steps of the plan tried after the cap refused the first.
         (said("red", STEPS), 2, True),
         (said("red", STEPS), 1, False),
+        # A zone with no such cap.
+        (said("red", STEPS), 0, False),
         (said("red", STEPS, "fit_ft"), 2, False),
         # Something no layout answers, in the form shown or in both.
         (said("red", SHARE, "min_lot_area_sqft"), 2, False),

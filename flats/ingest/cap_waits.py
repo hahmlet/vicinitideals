@@ -77,11 +77,11 @@ def _missed(s: Any) -> list[frozenset[str]]:
 
 def worth_trying(s: Any, streets: int) -> bool:
     """Whether another layout might better ``s``, a finished answer on a lot of
-    so many ``streets``: held on the cap; or RED in a form no fixed miss stops,
+    so many ``streets`` a cap reads (none where the zone has no cap): held on the cap; or RED in a form no fixed miss stops,
     on the cap, or on two streets or more on its steps with a plan that fits
     (the cap may have chosen it)."""
     rank = held_plan.rank(s)
-    if rank == held_plan.GREEN:
+    if rank == held_plan.GREEN or not streets:
         return False
     if rank:
         return bool(HELD & {f.code for f in s.signed.flags})

@@ -256,6 +256,12 @@ def test_a_lane_held_at_the_end_looks_for_less_paving_first(over, corpus, monkey
         assert ask(True) == 1
 
 
+def test_only_a_street_the_zone_caps_parking_along_counts(over) -> None:
+    assert q._capped_streets(over) == 1
+    rules_ = SimpleNamespace(get=lambda name: None)
+    assert q._capped_streets(dataclasses.replace(over, rules=rules_)) == 0
+
+
 def test_a_zone_for_townhouses_alone_shows_what_they_miss() -> None:
     def form(colour, *checks):
         return SimpleNamespace(signed=SimpleNamespace(colour=Colour(colour), binds=[SimpleNamespace(check=c) for c in checks]))
