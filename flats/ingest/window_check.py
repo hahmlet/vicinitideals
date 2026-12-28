@@ -39,6 +39,10 @@ last home's outside end -- alone and together, each either way round. They need 
 new search: the building covers the same ground. The building facing the lot's other
 street does need one and is not tried; the flag says so.
 
+**The lines are the ones the screen read** (:func:`street_table`): a jog, a street, an
+unbuilt strip or a footpath the lot map misses faces a wall as much as any other. Where
+nobody has settled whether a line is street line, the plan has to pass both ways.
+
 **The glass is an estimate.** A wall counted by its glass that has nearly what it
 owes, over or under (``glass_estimate_within``), carries a second flag and no colour.
 """
@@ -56,6 +60,7 @@ from typing import Any
 import yaml
 
 from flats.foundation.frame import Frame, frame
+from flats.ingest import missed_streets
 from flats.ingest.end_door_swap import UNREAD, Swap
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -925,9 +930,22 @@ def said(a: Answer) -> str:
 # --- at the assign step ----------------------------------------------------------
 
 
+#: A lot's other reading, where nobody has settled which is right: the lines of the
+#: lot table as it stands (:func:`street_table`).
+AGAIN = "again"
+#: The kinds of missed line that are known to be street line. Beside any other the
+#: lot table's own lines are asked of as well.
+SURE = frozenset({missed_streets.STREET, missed_streets.JOG, missed_streets.FOOTPATH})
+
+
 def street_table(quadfit_dir: Path, tlids: Iterable[str]) -> dict[str, dict[str, Any]]:
-    """The street lines of ``tlids``, of quadfit's lot table."""
+    """The street lines of ``tlids`` the screen read: quadfit's lot table with the
+    lines it misses laid over it (:mod:`flats.ingest.strip_lines`, FOLLOWUPS 582), and
+    under :data:`AGAIN` the table's own where the two are not settled."""
+    import pandas as pd
     import pyarrow.parquet as pq
+
+    from flats.ingest import strip_lines
 
     want = {str(t).rstrip() for t in tlids}
     # The table pads some numbers with spaces, so it is matched here, not filtered.
@@ -939,6 +957,17 @@ def street_table(quadfit_dir: Path, tlids: Iterable[str]) -> dict[str, dict[str,
         if key in got and got[key]["edges_json"] != r["edges_json"]:
             r = {**r, "edges_json": None}  # one number, two lots: neither is judged
         got[key] = r
+    if not got:
+        return got
+    plain = pd.DataFrame(list(got.values()), dtype=object)
+    laid = strip_lines.apply(plain).astype(object)
+    laid = laid.where(laid.notna(), None)
+    for key, was, new in zip(got, plain.to_dict("records"), laid.to_dict("records"), strict=True):
+        if new["edges_json"] == was["edges_json"] and new["street_kind_json"] == was["street_kind_json"]:
+            continue
+        got[key] = {c: new[c] for c in was}
+        if new.get(missed_streets.KIND) not in SURE:
+            got[key][AGAIN] = was
     return got
 
 
@@ -970,6 +999,20 @@ def noted(frame_: Any, notes: Mapping[Any, tuple[str, str]], code: str = FLAG) -
     return frame_
 
 
+def _kept(row: Mapping[str, Any], a: Answer, rules: Rules) -> bool:
+    """Whether a GREEN that misses, or was not judged, keeps its colour with a note."""
+    if by_side_door(row):
+        return rules.side_door_only == NOTE or a.cleared_by(rules.approved)
+    return rules.colour == NOTE or a.state != "misses" or a.cleared_by(rules.approved)
+
+
+def _fails(row: Mapping[str, Any], a: Answer, rules: Rules) -> int:
+    """How much worse one answer of a lot is than another: held, a miss, not judged."""
+    if a.state not in ("misses", "unmeasured", "unread"):
+        return 0
+    return 3 if not _kept(row, a, rules) else 2 if a.state == "misses" else 1
+
+
 def run(
     frame_: Any, streets: Mapping[str, Mapping[str, Any]], rules: Rules, designs: Designs,
     ground: Ground | None = None, swap: Swap | None = None, waiver: Cut | None = None,
@@ -999,7 +1042,11 @@ def run(
         row = {k: v if isinstance(v, str) or (isinstance(v, int | float) and math.isfinite(v)) else None
                for k, v in row.items()}
         tlid = str(row["TLID"]).rstrip()
-        a = check(row, streets.get(tlid), rules, designs, ground, swap, waiver)
+        lot = streets.get(tlid)
+        a = check(row, lot, rules, designs, ground, swap, waiver)
+        # Two readings of the lot's lines: the plan has to pass on both.
+        if lot is not None and lot.get(AGAIN):
+            a = max(a, check(row, lot[AGAIN], rules, designs, ground, swap, waiver), key=lambda x: _fails(row, x, rules))
         here = a.rule.id if a.rule else f"{row['layer_id']} {row['zone']}"
         place = counts.setdefault(here, {})
         place[a.state] = place.get(a.state, 0) + 1
@@ -1011,10 +1058,7 @@ def run(
             unjudged.setdefault(f"{here}: {a.why}", []).append(tlid)
         if a.state in ("misses", "unmeasured", "unread"):
             fixes[a.by] = fixes.get(a.by, 0) + 1
-            if by_side_door(row):
-                keep = rules.side_door_only == NOTE or a.cleared_by(rules.approved)
-            else:
-                keep = rules.colour == NOTE or a.state != "misses" or a.cleared_by(rules.approved)
+            keep = _kept(row, a, rules)
             if keep and rules.colour == HOLD and a.drawn == STANDARD and not replace(a, swap=UNREAD).cleared_by(rules.approved):
                 swaps["shown"] = swaps.get("shown", 0) + 1
             if not keep:
