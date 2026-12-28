@@ -297,6 +297,7 @@ from flats.ingest import (
     ground_barred,
     ground_close,
     held_plan,
+    home_windows,
     hose_yard,
     if_paved,
     known_plan,
@@ -2346,6 +2347,9 @@ class QuadfitLot:
     #: which sets it on the second screen of a lot whose plan stands on it);
     #: "": not at all, the plan is read against it at the end.
     utility_closed: str = ""
+    #: The strip off a commercial neighbour's line closed to the building
+    #: (:func:`flats.ingest.home_windows.closed`, FOLLOWUPS 562); None: not.
+    windows_closed: Any = dataclasses.field(default=None, repr=False)
     #: Whether the other side of :attr:`drawn_edges` is closed to the plan
     #: (:func:`flats.ingest.edge_clear.closed`, FOLLOWUPS 508).
     edges_closed: bool = False
@@ -12452,6 +12456,11 @@ def screen_lot(
     closed, taken only where GREEN off it
     (:func:`flats.ingest.edge_clear.checked`, FOLLOWUPS 508).
 
+    Before that, a Portland commercial plan with homes' windows under 5 ft from a
+    commercial neighbour's line is all of it once more with that strip closed to
+    the building, and is held YELLOW where no plan stands clear
+    (:func:`flats.ingest.home_windows.checked`, FOLLOWUPS 562).
+
     And a lot all of that leaves held for a street-facing door, in a place whose
     text takes one front door on the street end of the building, is all of it
     once more with that door on it (:func:`flats.ingest.end_door.checked`,
@@ -12508,6 +12517,7 @@ def screen_lot(
 
     got = door_end.checked(lot, designs, got, again=closed, roads=roads)
     got = edge_clear.checked(lot, designs, got, again=closed, shown=shown_drawing)
+    got = home_windows.checked(lot, designs, got, again=closed, shown=shown_drawing)
     got = clear_of_utility.checked(lot, designs, got, again=closed, shown=shown_drawing)
 
     def end_on(here: QuadfitLot, design: Design) -> Screened | None:
@@ -15303,6 +15313,12 @@ def _screen_lot_once(
         # The share of a deep rear setback the cars take (Portland's Eastern
         # Pattern Area, PCC 33.120.220.B.2.a), the same way (FOLLOWUPS 562).
         won = rear_half_placed(
+            won, lot, fitter, terrain, rules=rules, policy=policy, relief=relief,
+            step_deg=step_deg, roads=roads,
+        )
+        # An end-on building's long walls 5 ft off a commercial neighbour's line
+        # (PCC 33.130.215.B.2.c), the same way (FOLLOWUPS 562).
+        won = home_windows_placed(
             won, lot, fitter, terrain, rules=rules, policy=policy, relief=relief,
             step_deg=step_deg, roads=roads,
         )
@@ -21162,6 +21178,40 @@ def rear_half_placed(
 
     moved = stood_elsewhere(
         s, lot, fitter, terrain, rear_half.clear, rules=rules, policy=policy, relief=relief,
+        step_deg=step_deg, roads=roads, keep_max=KEEP_MAX,
+    )
+    return s if moved is None else dataclasses.replace(moved, slid=True)
+
+
+def home_windows_placed(
+    s: Screened,
+    lot: QuadfitLot,
+    fitter: Fitter | None,
+    terrain: Any,
+    *,
+    rules: RuleSet,
+    policy: SlackPolicy,
+    relief: ReliefPolicy,
+    step_deg: float,
+    roads: Any,
+) -> Screened:
+    """``s`` stood elsewhere where a long wall with homes' windows is under
+    5 ft from a commercial neighbour's line (:mod:`flats.ingest.home_windows`)
+    and another placement the fit lists keeps clear. Colours nothing: the last
+    look (:func:`flats.ingest.home_windows.checked`) holds what stays near."""
+    if (
+        fitter is None
+        or not home_windows.applies(lot)
+        or not _STRIP_PLACING.get()
+        or not _green_once_bounded(s)
+        or home_windows.clear(s, s.drawing)
+    ):
+        return s
+    from flats.ingest.passing_plan import KEEP_MAX
+    from flats.ingest.wall_openings import stood_elsewhere
+
+    moved = stood_elsewhere(
+        s, lot, fitter, terrain, home_windows.clear, rules=rules, policy=policy, relief=relief,
         step_deg=step_deg, roads=roads, keep_max=KEEP_MAX,
     )
     return s if moved is None else dataclasses.replace(moved, slid=True)

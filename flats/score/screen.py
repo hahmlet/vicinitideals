@@ -511,6 +511,10 @@ CLOSER_LOOK_COURT_MOUTH = "CLOSER_LOOK_COURT_MOUTH"
 #: lets vehicles (Portland 33.120.220.B.2.a), cut to four stalls and at every
 #: other spot too (:mod:`flats.ingest.rear_half`, FOLLOWUPS 562). Never GREEN.
 CLOSER_LOOK_REAR_YARD_SHARE = "CLOSER_LOOK_REAR_YARD_SHARE"
+#: A wall with homes' windows stands under 5 ft from a commercial neighbour's
+#: line at every plan found (Portland 33.130.215.B.2.c,
+#: :mod:`flats.ingest.home_windows`, FOLLOWUPS 562). Never GREEN.
+CLOSER_LOOK_WINDOWS_LINE = "CLOSER_LOOK_WINDOWS_LINE"
 #: No drive as wide as the plan's runs from the drawn parking to a street
 #: line (a street, an alley or a private road a car may come in from) over
 #: the lot, clear of the building: neither the lane run on straight nor any
@@ -8078,6 +8082,7 @@ __all__ = [
     "CLOSER_LOOK_COURT_END",
     "CLOSER_LOOK_COURT_MOUTH",
     "CLOSER_LOOK_REAR_YARD_SHARE",
+    "CLOSER_LOOK_WINDOWS_LINE",
     "CLOSER_LOOK_DRIVE_NO_STREET",
     "CLOSER_LOOK_DRIVE_UNDRAWN",
     "CLOSER_LOOK_DRIVE_BEND",

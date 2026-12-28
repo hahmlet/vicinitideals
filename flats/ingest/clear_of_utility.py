@@ -73,8 +73,12 @@ def closed(lot: Any, way: str) -> Any:
 
 def building_off(lot: Any) -> Any:
     """The ground closed to the building alone, for the lot's
-    :meth:`~flats.fit.searches.Searches.fitter`; None on a lot not :func:`closed`."""
-    return lot.utility.building_off if lot.utility_closed and lot.utility is not None else None
+    :meth:`~flats.fit.searches.Searches.fitter`; None on a lot not :func:`closed`.
+    With it the strip closed for homes' windows
+    (:func:`flats.ingest.home_windows.closed`)."""
+    off = lot.utility.building_off if lot.utility_closed and lot.utility is not None else None
+    strip = getattr(lot, "windows_closed", None)
+    return strip if off is None else off if strip is None else off.union(strip)
 
 
 def room(lot: Any, env: Any) -> Any:

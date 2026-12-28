@@ -2035,6 +2035,21 @@ types:
     approved_by: null
     approved_on: null
     raised_from: [CLOSER_LOOK_COURT_END]
+  WINDOWS-COMMERCIAL-LINE:
+    description: "A long wall holding the windows of homes with none on a street stands under 5 ft from a lot line that abuts a C, E, I or CI lot in Portland's commercial zones (PCC 33.130.215.B.2.c), at every plan found with that strip closed to the building (FOLLOWUPS 562)"
+    kind: categorical
+    risk: possible
+    severity: 4
+    absorbs: null
+    resolution: measurement
+    scope: per_lot
+    key: [lot]
+    path: "Have the windows drawn 5 ft or more from that line in a clear area 12 ft wide, or a 10 ft deep open space dedicated in front of them"
+    priority: next
+    status: pending
+    approved_by: null
+    approved_on: null
+    raised_from: [CLOSER_LOOK_WINDOWS_LINE]
   PARKING-REAR-YARD-SHARE:
     description: "The drawn parking and drive take more than half of the deep rear setback of Portland's Eastern Pattern Area or West Portland's Subdistrict C (PCC 33.120.220.B.2.a, 33.595.270.B.2), with the court cut to the four stalls it is charged and at every other spot the fit lists (FOLLOWUPS 562)"
     kind: categorical
