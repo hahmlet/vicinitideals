@@ -203,6 +203,39 @@ and each helper keeps its own at the same path. Rule 1 stands: these are maps, n
 - `FLATS_KEPT_MAPS=<folder>` names another folder; `--no-cache` keeps none; `FLATS_TRACE=1` turns it off.
 - A reader that opens a new file must state it where it calls `kept.keep`; `test_kept.py` fails if it does not.
 
+## Moving the geometry library (FOLLOWUPS 574)
+
+shapely (and the GEOS in it) works out every measurement, so a scan must run on one version.
+Three things hold that: `pyproject.toml` and `uv.lock` pin it exactly; a run stops before it
+screens when its own library is not the one named in `flats/geom/library.py`; and a pool slot
+whose loaded library, or package list, differs from the driver's is refused. So code of the
+new version cannot screen on an old machine, and machines cannot mix.
+
+The other way round is NOT stopped by code older than that check: once 137 and the helpers
+move, an older release's code would screen on the new library, all machines alike. Finish or
+abandon every run of older code first, and never go on with a half-done one.
+
+Order, with no scan, trial, assign, splice or test gate running anywhere:
+
+1. Hold the trials: `echo shapely > /root/scan_wants` on 137, and wait until
+   `flock -n /root/heavy.lock true` succeeds and no `flats` process is left on 137.
+2. LXC 137: `uv pip install --python /root/code/vicinitideals/.venv/bin/python shapely==2.2.0`
+   (additive: never `uv sync` there). `systemctl restart flats-pool` on 137.
+3. Each helper (pool-laptop, pool-laptop2, treehouse), from 137:
+   `python scripts/pool/sync.py --node NODE --base`, then on the node
+   `bash /root/node.sh venv && systemctl restart flats-pool`. The first writes 137's new
+   package list, the second installs exactly that. A machine that is off is done before it is
+   lent again: until then the stamp refuses it.
+4. LXC 138, the test runner: its environment from the new `uv.lock`.
+5. Steph's PC, the shared `.venv`: `uv pip install --python .venv/Scripts/python.exe shapely==2.2.0`,
+   with no session's tests running. Branches cut before the move still pass on it.
+6. Remove `/root/scan_wants`. Run `pool_trial.sh` on 40 lots of the new code: every slot ready,
+   none REFUSED, `meta.json` `batch.pool.refused` empty.
+7. Merge the branch, gate, scan. Production takes the version from `uv.lock` when its image is
+   built on deploy, after the release's scan.
+
+Back out: the same order with 2.1.2, and the merge reverted.
+
 ## Traps
 
 - **The answer cache keys on the package list.** Ray and the seven packages it brings

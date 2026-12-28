@@ -159,7 +159,7 @@ from flats.geom.corner import (
     two_streets,
 )
 from flats import kept as kept_maps
-from flats.geom import any_front_width, corner_radius, dedication, front_line, row_width
+from flats.geom import any_front_width, corner_radius, dedication, front_line, library, row_width
 from flats.geom import private_street, shared_court
 from flats.geom import springwater
 from flats.geom import pdx_plan_parking
@@ -23385,6 +23385,7 @@ def run(
     if rows_only:
         log(f"bridge: wrote the marks of {len(rows):,} rows to {out / 'rows.parquet'}; nothing screened (--rows-only)")
         return out / "rows.parquet"
+    library.refuse_another()
     known_plans = known_plans if known_plans is not None else known_plan.CURRENT
     log(f"bridge: a past release's plan to look at again on {known_plan.with_plans(rows, known_plans):,} lots ({known_plans})")
     # Which streets a fire truck can stand on, read once for the run

@@ -64,6 +64,7 @@ from dataclasses import dataclass, field, replace
 from pathlib import Path
 from typing import Any, Protocol
 
+from flats.geom import library
 from flats.ingest import batch as batch_mod
 from flats.ingest.batch import Chunk, InFlight, choose
 
@@ -135,7 +136,7 @@ NODE_GONE = re.compile(r"\bnode (?:it was running on )?(?:has died|died|(?:is|wa
 NO_MACHINE = ""
 
 #: The keys of a stamp that must equal the driver's.
-STAMP_KEYS = ("code", "packages", "python", "inputs", "format")
+STAMP_KEYS = ("code", "packages", "geometry", "python", "inputs", "format")
 
 
 # --- stamps -----------------------------------------------------------------------
@@ -149,6 +150,8 @@ def stamp(inputs: Mapping[str, Path | None], *, package: Path | None = None) -> 
         "format": key["format"],
         "code": key["code"],
         "packages": key["packages"],
+        # What is loaded, where "packages" is what is installed (flats.geom.library).
+        "geometry": library.loaded(),
         "python": key["python"],
         "inputs": key["inputs"],
         "machine": socket.gethostname(),

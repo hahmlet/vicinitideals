@@ -85,7 +85,7 @@ tools = [
 # ingest needs and the screen does not. The FLATS web views will run against
 # this set, so it stays installable without rasterio.
 flats = [
-    "shapely>=2.0",
+    "shapely==2.2.0",
     "numpy>=1.26",
     "pyyaml>=6",
     # Oregon codifiers publish zoning chapters as PDF, not HTML — Portland's
@@ -105,7 +105,7 @@ flats = [
 ]
 # Offline geospatial analysis ("Lot Analysis/quadfit") — not used by the app runtime.
 gis = [
-    "shapely>=2.0",
+    "shapely==2.2.0",
     "pyproj>=3.6",
     "numpy>=1.26",
     "pyarrow>=16",
