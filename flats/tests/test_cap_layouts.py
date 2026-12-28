@@ -127,6 +127,130 @@ def test_a_plan_over_nothing_is_left_alone(over, corpus) -> None:  # noqa: F811
         assert _placed(s, corpus) is s
 
 
+# --- the court cut to its row, and standing free (FOLLOWUPS 577) -------------------
+
+
+def _wide_court(s, by: float = 34.0):
+    """``s`` with its court drawn ``by`` ft wider than its row, as a court off
+    a side street is."""
+    ring = shapely.Polygon(s.drawing["court"]).bounds
+    court = shapely.box(ring[0], ring[1], ring[2] + by, ring[3])
+    return dataclasses.replace(s, drawing={**s.drawing, "court": [list(p) for p in court.exterior.coords]})
+
+
+def test_the_court_of_a_plan_is_cut_to_its_row(over) -> None:
+    s = _wide_court(over)
+    building, room = (shapely.Polygon(s.drawing[k]) for k in ("building", "court"))
+    spots = cap_layouts.trimmed(s)
+    along = {round(c.along, 6) for c in cap_layouts.courts(s) if not c.lane_ft}
+    assert spots
+    for spot in spots:
+        ring, parked, lane = spot.rings()
+        court = shapely.Polygon(parked)
+        assert lane is None
+        # The building where it stood, the court as long as a row and inside
+        # the room it was drawn in along the wall.
+        assert shapely.Polygon(ring).symmetric_difference(building).area < 0.5
+        x0, y0, x1, y1 = court.bounds
+        assert any(abs(side - a) < 1e-3 for side in (x1 - x0, y1 - y0) for a in along)
+        assert room.bounds[0] - 0.1 <= x0 and x1 <= room.bounds[2] + 0.1
+        assert court.intersection(building).area < 0.5
+    # What a trimmed plan draws is what is counted: the drive with its row.
+    for at, drawn in cap_layouts.plans(s, spots, lambda at, drawn: True):
+        assert drawn[side_drive.KEY] and not drawn.get("lane")
+        plan_ = q.kept_plan.read(drawn)
+        assert plan_.drive is not None
+
+
+def test_the_driveway_off_a_courts_end_is_not_its_parking(over, monkeypatch) -> None:
+    """Clackamas ZDO 202: a driveway is the ground between a road and a parking
+    area, and a drive aisle is part of the parking area."""
+    building = shapely.Polygon(over.drawing["building"])
+    drive = shapely.box(building.bounds[2] + 1, building.bounds[1], building.bounds[2] + 13, building.bounds[3])
+    asked = []
+    monkeypatch.setattr(q, "_frontage_share", lambda lot, streets, rows, *a: asked.append(rows) or (1.0, 1.0, 1.0, 1.0))
+    plan_, rows, held = q._kept_rows(over)
+    for ring in (None, drive):
+        monkeypatch.setattr(q, "_kept_rows", lambda s, _d=ring: (dataclasses.replace(plan_, drive=_d), rows, held))
+        q.kept_facts(over)
+    assert len(asked) == 2
+    for got in asked:
+        assert all(a.equals(b) for a, b in zip(got, rows))
+
+
+@pytest.mark.parametrize("keeps", [True, False])
+def test_a_free_standing_court_is_a_question_and_never_a_plan(over, corpus, monkeypatch, keeps) -> None:  # noqa: F811
+    small = _shallower(over, 100.0)
+    monkeypatch.setattr(cap_layouts, "loose_keeps", lambda *a, **k: keeps)
+    got = _placed(small, corpus)
+    if not keeps:
+        assert got is small and got.signed.colour is Colour.red
+        return
+    assert got.signed.colour is Colour.yellow and UNTRIED in _codes(got.signed) and got.cap_untried
+    assert got.drawing == small.drawing
+
+
+def test_a_free_standing_court_is_off_the_building_with_a_way_out(over) -> None:
+    asked = []
+    clear = lambda b, c: asked.append((b, c)) or False  # noqa: E731
+    got = cap_layouts.loose_keeps(over, q._cap_streets(over), None, None, clear)
+    assert asked and got is (len(asked) >= cap_layouts.LOOSE_MAX)
+    court = min((c for c in cap_layouts.courts(over) if not c.lane_ft), key=lambda c: (c.along, c.deep))
+    env = over.envelope.geom.buffer(0.5)
+    for building, parked in asked:
+        assert env.covers(building) and env.covers(parked) and building.distance(parked) > 0
+        assert parked.area == pytest.approx(court.along * court.deep, abs=0.1)
+        assert building.area == pytest.approx(shapely.Polygon(over.drawing["building"]).area, abs=0.5)
+    # One that keeps the cap is a yes, and none that stands is a no.
+    assert cap_layouts.loose_keeps(over, q._cap_streets(over), None, None, lambda b, c: True)
+    small = _shallower(over, 100.0)
+    assert not cap_layouts.loose_keeps(small, q._cap_streets(small), None, None, lambda b, c: True)
+
+
+def test_a_layout_left_untried_outlives_another_plans_steps(over, corpus) -> None:  # noqa: F811
+    red = over
+    clean = _placed(over, corpus)
+    assert clean.signed.colour is not Colour.red
+    for untried in (True, False):
+        s = dataclasses.replace(clean, cap_untried=untried)
+        got = q._untried_kept(s, red)
+        # Carried beside the RED, never a GREEN and never without cause.
+        assert got.signed.colour is Colour.red
+        assert (got.spare is not None) is untried
+        if untried:
+            assert got.spare.signed.colour is Colour.yellow and got.spare.screening.colour is not Colour.green
+    # A plan that stands is not touched, nor one whose first plan was RED too.
+    assert q._untried_kept(dataclasses.replace(clean, cap_untried=True), clean) is clean
+    assert q._untried_kept(dataclasses.replace(red, cap_untried=True), red) is red
+
+
+def test_a_lane_held_at_the_end_looks_for_less_paving_first(over, corpus, monkeypatch) -> None:  # noqa: F811
+    """22E19BB03700 (Clackamas): inside its cap by the row, over it with the
+    drive, and YELLOW with a narrower layout nobody asked for."""
+    fine = q._rescreened(over, dataclasses.replace(
+        over.facts, parking_frontage_share_pct=10.0, parking_frontage_run_ft=10.0,
+        parking_frontage_share_most_pct=11.0, parking_frontage_run_most_ft=11.0), **_policies())
+    asked = []
+    monkeypatch.setattr(q, "kept_facts", lambda s: s.facts)
+    monkeypatch.setattr(q, "_green_once_bounded", lambda s: True)
+    monkeypatch.setattr(q, "cap_layout_placed", lambda s, *a, **k: asked.append(s) or s)
+    for past in (False, True):
+        monkeypatch.setattr(q, "_drive_past_cap", lambda s, lot, _p=past: _p)
+        q.frontage_placed(fine, fine.lot, SimpleNamespace(), None, rules=corpus, **_policies(), step_deg=30.0, roads=None)
+    assert len(asked) == 1
+
+
+def test_a_zone_for_townhouses_alone_shows_what_they_miss() -> None:
+    def form(colour, *checks):
+        return SimpleNamespace(signed=SimpleNamespace(colour=Colour(colour), binds=[SimpleNamespace(check=c) for c in checks]))
+
+    one = form("red", "use", "parking_frontage_share")
+    assert q._use_red_alone(one, form("red", "parking_frontage_share"))
+    assert not q._use_red_alone(one, form("red", "use"))
+    assert not q._use_red_alone(form("red", "fit_ft"), form("red", "fit_ft"))
+    assert not q._use_red_alone(one, form("yellow"))
+
+
 # --- the caps, read --------------------------------------------------------
 
 CAPS = {

@@ -410,13 +410,21 @@ def test_a_cap_miss_does_not_keep_the_strips_other_readings_from_a_one_street_lo
     assert not asked
 
 
-def test_a_lot_on_two_streets_does_not_wait(corpus) -> None:  # noqa: F811
+def test_a_lot_on_two_streets_waits_too(corpus) -> None:  # noqa: F811
+    """1S401AA00400 (Forest Grove RMH), a corner: RED on the first placement's
+    share of a street, no other layout asked (FOLLOWUPS 577)."""
     s = _over_the_cap(corpus)
     x0, y0 = OREGON_CITY
     two = _screen(corpus, "oregon_city", "R-5", (x0, y0), 140.0, 200.0, "through")
     assert len(q.street_chains(two.street_edges)) == 2
     s = dataclasses.replace(s, street_edges=two.street_edges)
-    assert q.cap_deferred(s, **_policies()) is s
+    waiting = q.cap_deferred(s, **_policies())
+    assert waiting.cap_first == tuple(getattr(s.facts, name) for name in q._CAP_FACTS)
+    # Waiting is no answer: the check comes back, read on the drawing kept.
+    assert not q._frontage_missed(waiting.signed)
+    back = q.cap_settled(waiting, **_policies())
+    assert back.cap_first is None and back.facts.parking_frontage_share_pct is not None
+    assert any(c.check in q.FRONTAGE_CAPS for c in back.signed.checks)
 
 
 # --- the drive drawn where it was passed -----------------------------------------

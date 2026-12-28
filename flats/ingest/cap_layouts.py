@@ -22,6 +22,11 @@ way in, one of two:
   with one street has, which a corner whose code names the side street was
   never offered with the building along that street.
 
+Past those, :func:`loose_keeps` only asks: whether the building and a court
+standing free of one another, each at any angle, could keep every cap on
+paper. No reader of a drawing knows such a plan, so none is drawn: where one
+keeps them the lot is a question, not a miss (FOLLOWUPS 577).
+
 Each court was seen to turn a car fed that way (:func:`flats.score.paper.
 court_across`), so no court nobody drove is drawn.
 
@@ -43,6 +48,7 @@ import shapely
 from shapely import affinity
 from shapely.geometry import MultiLineString, Polygon
 
+from flats.fit import kept_plan
 from flats.fit.searches import exact, kept
 from flats.geom.pdx_plan_parking import SIDE_SLIVER_FT
 from flats.geom.street_class import FRONT_ACCESS
@@ -69,6 +75,14 @@ AHEAD_FT = 0.1
 FACED_SPARE = 1.15
 #: A street within this of a drive's own direction runs beside it, degrees.
 BESIDE_DEG = 25.0
+#: The angles and the steps :func:`loose_keeps` stands the building and the
+#: court at, degrees and feet, and how far a drive may bend from the court's
+#: aisle to its street.
+LOOSE_TURN_DEG = 15.0
+LOOSE_STEP_FT = 5.0
+LOOSE_BEND_DEG = 60.0
+#: Pairs :func:`loose_keeps` measures exactly before it calls the rest untried.
+LOOSE_MAX = 200
 #: Placements whose drive is looked for, at most, per screen of a lot.
 DRIVES_MAX = 600
 
@@ -203,6 +217,191 @@ def _heads(named: Sequence[Line], turn: float) -> tuple[bool, bool]:
     degrees could cross a line of ``named``: one it does not run beside."""
     off = [abs((math.degrees(math.atan2(y2 - y1, x2 - x1)) - turn + 90.0) % 180.0 - 90.0) for x1, y1, x2, y2 in named]
     return any(d > BESIDE_DEG for d in off), any(d < 90.0 - BESIDE_DEG for d in off)
+
+
+def trimmed(s: Any) -> list[Spot]:
+    """``s``'s own plan with its court cut to the row it holds, against either
+    end of the room the court was drawn in and every few feet between, for a
+    drive straight off its end. The court drawn off a side street is all the
+    room its row may stand in; cut, what is drawn is what is paved, counted
+    and driven on."""
+    plan = kept_plan.read(s.drawing)
+    if plan is None:
+        return []
+    x0, _, x1, _ = plan.court_up.bounds
+    building = plan.building_up.bounds
+    out: list[Spot] = []
+    for court in courts(s):
+        if court.lane_ft or court.along > x1 - x0 + pdx_behind.TOL_FT:
+            continue
+        room = max(x1 - x0 - court.along, 0.0)
+        for at in dict.fromkeys((0.0, room, *np.arange(SLIDE_FT, room, SLIDE_FT).tolist())):
+            left = x0 + at
+            out.append(Spot(pdx_behind.Place(
+                0.0, -plan.turn_deg, building, (left, building[3], left + court.along, building[3] + court.deep), court.fix,
+            )))
+    return out
+
+
+def loose_keeps(
+    s: Any, streets: Sequence[Street], front_max_ft: float | None, ground: Any, clear: Callable[[Any, Any], bool]
+) -> bool:
+    """Whether the building and the smallest court a car was seen to use could
+    stand anywhere on the lot, each at its own angle, with every cap kept
+    (``clear``, asked of the two), a straight strip as wide as a drive from an
+    end of the court's aisle to a street the code lets the drive use, and the
+    ground the zone keeps left. An estimate for a question, not a plan: the
+    strip is not driven, and where there are more pairs than were measured, or
+    none could be laid out, the answer is True."""
+    env = None if s.envelope is None else s.envelope.geom
+    ring = (s.drawing or {}).get("building")
+    found = [c for c in courts(s) if not c.lane_ft]
+    named = [ln for ln in side_drive.named_lines(s) if math.hypot(ln[2] - ln[0], ln[3] - ln[1]) >= side_drive._width(s)]
+    if env is None or env.is_empty or not ring or not found or not named or s.lot.lot_geom is None:
+        return True
+    env, lot = env.buffer(0), s.lot.lot_geom.buffer(0)
+    drawn = (s.drawing or {}).get("court")
+    pave = shapely.union_all([
+        env, *([] if ground is None else [ground.buffer(0)]),
+        *([Polygon(drawn).buffer(0)] if drawn and len(drawn) >= 4 else []),
+    ]).intersection(lot)
+    court = min(found, key=lambda c: (c.along, c.deep))
+    turns = tuple(pdx_behind._bearings(s, [ln for st in streets for ln in st.lines]))
+    key = (exact(env), exact(pave), exact(lot), tuple(map(tuple, ring)), tuple(streets), front_max_ft, tuple(named), turns, court)
+    pairs = kept(
+        s.lot, "cap loose", key,
+        lambda: _loose(env, pave, lot, ring, streets, front_max_ft, named, turns, court, side_drive._width(s)),
+    )
+    for n, (building, parked, strip) in enumerate(pairs):
+        if n >= LOOSE_MAX:
+            return True
+        if clear(building, parked) and pdx_behind.ground_left(s, building, parked.union(strip.intersection(lot))):
+            return True
+    return False
+
+
+def _loose(
+    env: Any,
+    pave: Any,
+    lot: Any,
+    ring: Any,
+    streets: Sequence[Street],
+    front_max_ft: float | None,
+    named: Sequence[Line],
+    turns: Sequence[float],
+    court: Court,
+    drive_ft: float,
+) -> tuple[tuple[Any, Any, Any], ...]:
+    """:func:`loose_keeps`' building, court and strip, of exactly these: no
+    more than one pair past :data:`LOOSE_MAX`."""
+    (ax, ay), (bx, by), (cx, cy) = (p[:2] for p in ring[:3])
+    size = math.hypot(bx - ax, by - ay), math.hypot(cx - bx, cy - by)
+    angles = sorted({round(t % 180.0, 3) for turn in turns for t in (turn, turn + 90.0)}
+                    | set(np.arange(0.0, 180.0, LOOSE_TURN_DEG).tolist()))
+
+    def stood(wide: float, deep: float, room: Any) -> tuple[np.ndarray, np.ndarray]:
+        """The rectangles that stand in ``room``, and each one's angle."""
+        boxes, at = [], []
+        for turn in angles:
+            here = affinity.rotate(room, -turn, origin=(0.0, 0.0)).buffer(pdx_behind.TOL_FT, join_style="mitre")
+            x0, y0, x1, y1 = here.bounds
+            xs, ys = pdx_behind._spots(x0, x1 - wide, LOOSE_STEP_FT), pdx_behind._spots(y0, y1 - deep, LOOSE_STEP_FT)
+            if not len(xs) or not len(ys):
+                continue
+            gx, gy = (g.ravel() for g in np.meshgrid(xs, ys))
+            got = shapely.box(gx, gy, gx + wide, gy + deep)
+            shapely.prepare(here)
+            got = got[shapely.covers(here, got)]
+            if len(got):
+                boxes.append(shapely.transform(got, _turner(turn)))
+                at.append(np.full(len(got), turn))
+        return (np.concatenate(boxes), np.concatenate(at)) if boxes else (np.array([], dtype=object), np.array([]))
+
+    buildings, _ = stood(*size, env)
+    if front_max_ft is not None and len(buildings):
+        front = MultiLineString([[ln[:2], ln[2:]] for st in streets for ln in st.lines])
+        buildings = buildings[shapely.distance(front, buildings) <= front_max_ft]
+    parks, park_at = stood(court.along, court.deep, pave)
+    if not len(buildings) or not len(parks):
+        return ()
+
+    def corners(geoms: np.ndarray) -> tuple[np.ndarray, np.ndarray]:
+        xy = shapely.get_coordinates(geoms).reshape(len(geoms), 5, 2)[:, :4]
+        return xy[..., 0], xy[..., 1]
+
+    bxs, bys = corners(buildings)
+    pxs, pys = corners(parks)
+    sees = []
+    for st in streets:
+        line = _longest(st.lines)
+        x1, y1, x2, y2 = line
+        if math.hypot(x2 - x1, y2 - y1) <= 1.0:
+            continue
+        side = (lot.representative_point().y - y1) * (x2 - x1) - (lot.representative_point().x - x1) * (y2 - y1)
+        way = -1.0 if side < 0 else 1.0
+        sees.append((
+            st, sum(math.hypot(q[2] - q[0], q[3] - q[1]) for q in st.lines),
+            _span(bxs, bys, line, np.full(len(buildings), way)), _span(pxs, pys, line, np.full(len(parks), way)),
+        ))
+    mouths = np.array([
+        [x1 + (x2 - x1) * f, y1 + (y2 - y1) * f]
+        for x1, y1, x2, y2 in named for long in [math.hypot(x2 - x1, y2 - y1)]
+        for f in [d / long for d in np.arange(drive_ft / 2, long - drive_ft / 2 + 0.01, LOOSE_STEP_FT)]
+    ])
+    kerb = MultiLineString([[ln[:2], ln[2:]] for ln in named]).buffer(drive_ft)
+    ground = lot.union(kerb)
+    shapely.prepare(ground)
+    out: list[tuple[Any, Any, Any]] = []
+    for i, parked in enumerate(parks):
+        ok = np.ones(len(buildings), dtype=bool)
+        for st, length, (b_out, b_lo, b_hi), (c_out, c_lo, c_hi) in sees:
+            ahead = c_out[i] < b_out - AHEAD_FT
+            if st.behind:
+                ok &= ~ahead
+            hid = np.clip(np.minimum(c_hi[i], b_hi) - np.maximum(c_lo[i], b_lo), 0.0, None)
+            faced = c_hi[i] - c_lo[i] - np.where(ahead, 0.0, hid)
+            if st.share_pct is not None:
+                ok &= faced <= st.share_pct / 100.0 * length
+            if st.run_ft is not None:
+                ok &= faced <= st.run_ft
+        at = np.flatnonzero(ok)
+        if not len(at):
+            continue
+        at = at[shapely.distance(buildings[at], parked) > 0.0]
+        if not len(at):
+            continue
+        for strip in _strips(parked, float(park_at[i]), court.along, mouths, drive_ft, ground):
+            free = at[shapely.distance(buildings[at], strip) > 0.0]
+            for k in free[:: max(1, len(free) // 3)][:3]:
+                out.append((buildings[k], parked, strip))
+                if len(out) > LOOSE_MAX:
+                    return tuple(out)
+    return tuple(out)
+
+
+def _turner(turn: float) -> Callable[[np.ndarray], np.ndarray]:
+    """What turns coordinates ``turn`` degrees about the origin."""
+    c, n = math.cos(math.radians(turn)), math.sin(math.radians(turn))
+    return lambda xy: np.column_stack((c * xy[:, 0] - n * xy[:, 1], n * xy[:, 0] + c * xy[:, 1]))
+
+
+def _strips(parked: Any, turn: float, along: float, mouths: np.ndarray, drive_ft: float, ground: Any) -> list[Any]:
+    """The nearest straight strip out of each end of ``parked``'s aisle to a
+    place on a street, on ``ground`` the whole way."""
+    out = []
+    way = np.array([math.cos(math.radians(turn)), math.sin(math.radians(turn))])
+    mid = np.array(parked.centroid.coords[0])
+    for sign in (1.0, -1.0):
+        end = mid + sign * way * along / 2.0
+        to = mouths - end
+        far = np.hypot(to[:, 0], to[:, 1])
+        ahead = to @ (sign * way) >= far * math.cos(math.radians(LOOSE_BEND_DEG))
+        for i in sorted(np.flatnonzero(ahead & (far > 0.1)), key=lambda i: far[i])[:12]:
+            strip = shapely.LineString([end, mouths[i]]).buffer(drive_ft / 2.0, cap_style="flat")
+            if ground.covers(strip):
+                out.append(strip)
+                break
+    return out
 
 
 def candidates(
@@ -433,4 +632,4 @@ def plans(
         yield at, drawn
 
 
-__all__ = ["Court", "Found", "Spot", "Street", "candidates", "courts", "plans"]
+__all__ = ["Court", "Found", "Spot", "Street", "candidates", "courts", "loose_keeps", "plans", "trimmed"]

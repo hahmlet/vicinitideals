@@ -273,8 +273,12 @@ def test_a_village_townhouse_lot_passes_and_a_narrow_one_stays_red(corpus, polic
 
     one, got = both(corpus, policies, row("fairview", "VTH", width=60.0), design=pitched(wide()))
     assert got.signed.colour is Colour.red
-    assert got.design.plat is Plat.one_lot
-    assert not land_division(got)
+    # RED both ways: shown as the townhouses, the use the zone does grant
+    # (FOLLOWUPS 577), so the reason read is the width and not the use.
+    assert got.design.plat is Plat.unit_lots
+    assert "use" in {b.check for b in one.signed.binds}
+    assert "use" not in {b.check for b in got.signed.binds}
+    assert land_division(got)  # carried, should a later search open it
     # Neither form works, and the record says why each fails: the use table
     # for the apartment building, the unit-lot width for the townhouses.
     assert got.forms["works_as"] == "neither"
