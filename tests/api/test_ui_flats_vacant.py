@@ -108,7 +108,7 @@ async def test_a_parking_lot_is_priced_off_nearby_sales_in_the_label_the_filter_
 ):
     await _login(client, session)
     run = await _seed(session)
-    await _price(session, A, {"total_value": 600_000})  # $75,000 a home
+    await _price(session, A, {"total_value": 600_000})  # $150,000 a home
     await _price(session, B, {"total_value": 40_000})  # the county: $10,000 a home
     await _refresh(session)
     await _vacant(session, run, B, near=800_000, agrees=False, parking=True, next_door=True)
@@ -117,7 +117,7 @@ async def test_a_parking_lot_is_priced_off_nearby_sales_in_the_label_the_filter_
     row = rows.split(B, 1)[0].rsplit("<tr", 1)[1] + rows.split(B, 1)[1].split("</tr>", 1)[0]
     assert "$200,000" in row and "Nearby land sales" in row and "price doubtful" in row
     assert "used by the building next door" in row and "parking lot" in row
-    capped = await client.get("/flats/lots?ppu=1&ppu_max=100000")
+    capped = await client.get("/flats/lots?ppu=1&ppu_max=150000")
     assert B not in _table(capped.text) and A in _table(capped.text)
     cheapest = _table((await client.get("/flats/lots?sort=ppu")).text)
     assert cheapest.index(A) < cheapest.index(B)

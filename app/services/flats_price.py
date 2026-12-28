@@ -4,10 +4,8 @@ The arithmetic is :mod:`flats.score.price`'s, written a second time as one SQL
 expression over ``flats.lot_prices`` -- plain numbers stored per lot (price,
 area, optional net area, and the zone's unit and density caps) -- so a filter
 can run over the whole county copy (about 1.2 million lots) without reading the
-wide lot row or its JSON. The pod size and road share stay adjustable because
-they are applied here, to the stored numbers. ``tests/api/test_ui_flats_price.py``
-holds this and the Python version to the same answer on edge lots; change them
-together.
+wide lot row or its JSON. ``tests/api/test_ui_flats_price.py`` holds this and
+the Python version to the same answer on edge lots; change them together.
 
 A lot with no ``lot_prices`` row reads as "no price" and unknown area.
 """
@@ -27,16 +25,12 @@ from flats.score.price import PriceSettings
 _NUM = Numeric(20, 6)
 
 
-def pods_column(cfg: PriceSettings, colour_rank: ColumnElement[Any]) -> ColumnElement[Any]:
-    """Pods the lot holds. ``colour_rank`` is the lot's best colour as 0..3
-    (green, yellow, unknown, red); green and yellow keep at least one pod."""
+def homes_column(cfg: PriceSettings, colour_rank: ColumnElement[Any]) -> ColumnElement[Any]:
+    """Homes to price the lot over. ``colour_rank`` is the lot's best colour as
+    0..3 (green, yellow, unknown, red); the screen placed the building on a
+    green or yellow lot, so those always count it."""
     price = FlatsLotPrice
     area = cast(price.area_sqft, _NUM)
-    pod = literal(cfg.pod_sqft, _NUM)
-    road = literal(cfg.road_share_pct / Decimal(100), _NUM)
-    usable = case((area / pod >= cfg.road_from_pods, area * (1 - road)), else_=area)
-    raw = func.floor(usable / pod)
-    # LEAST ignores NULL, so a zone with only one limit is held by that one.
     density_area = case(
         (
             and_(price.cap_du_per_acre_net.is_(True), price.net_area_sqft >= 0),
@@ -44,19 +38,16 @@ def pods_column(cfg: PriceSettings, colour_rank: ColumnElement[Any]) -> ColumnEl
         ),
         else_=area,
     )
+    # LEAST ignores NULL, so a zone with only one limit is held by that one.
     homes_cap = func.least(
         cast(price.cap_du_per_acre, _NUM) * density_area / literal(Decimal(SQFT_PER_ACRE), _NUM),
         area / cast(price.cap_unit_lot_sqft, _NUM),
         cast(price.cap_max_units, _NUM),
     )
-    capped = case(
-        (homes_cap.is_(None), raw),
-        else_=func.least(raw, func.floor(homes_cap / cfg.homes_per_pod)),
-    )
-    pods = case((colour_rank <= 1, func.greatest(capped, 1)), else_=capped)
     return case(
-        (and_(price.area_sqft.is_not(None), price.area_sqft > 0), pods),
-        else_=case((colour_rank <= 1, 1), else_=0),
+        (colour_rank <= 1, cfg.homes_shown),
+        (or_(area.is_(None), area < literal(cfg.pod_sqft, _NUM), homes_cap < cfg.homes_shown), 0),
+        else_=cfg.homes_shown,
     )
 
 
@@ -71,20 +62,20 @@ def amount_column() -> ColumnElement[Any]:
 
 
 def per_home_column(
-    cfg: PriceSettings, pods: ColumnElement[Any], amount: ColumnElement[Any] | None = None
+    homes: ColumnElement[Any], amount: ColumnElement[Any] | None = None
 ) -> ColumnElement[Any]:
-    """Price per home; NULL when there is no price or no pod fits."""
+    """Price per home; NULL when there is no price or no home count."""
     price = FlatsLotPrice.amount if amount is None else amount
-    return case((pods > 0, price / (pods * cfg.homes_per_pod)), else_=None)
+    return case((homes > 0, price / homes), else_=None)
 
 
 def within(
     per_home: ColumnElement[Any],
-    pods: ColumnElement[Any],
+    homes: ColumnElement[Any],
     ceiling: Decimal,
     amount: ColumnElement[Any] | None = None,
 ) -> ColumnElement[Any]:
     """The filter: at or under ``ceiling`` per home. A lot with no price is
-    kept (never hidden by the default); a lot no pod fits on is not."""
+    kept (never hidden by the default); a lot with no home count is not."""
     price = FlatsLotPrice.amount if amount is None else amount
-    return or_(per_home <= ceiling, and_(price.is_(None), pods > 0))
+    return or_(per_home <= ceiling, and_(price.is_(None), homes > 0))

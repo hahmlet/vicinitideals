@@ -49,7 +49,7 @@ def test_every_lot_row_carries_a_price_per_home_and_the_filter_defaults_to_10000
     assert cells.count() == page.locator("#lot-table tbody tr").count()
     for i in range(cells.count()):
         text = cells.nth(i).inner_text()
-        assert _per_home(text) is not None or "no price" in text or "under 1 pod" in text
+        assert _per_home(text) is not None or "no price" in text or "fewer than 4 homes" in text
 
 
 def test_the_filter_keeps_only_lots_at_or_under_the_ceiling_and_never_hides_no_price(
@@ -112,21 +112,38 @@ def test_a_priced_lot_opens_to_a_label_with_its_source_and_as_of(
     expect(page.locator("#lot-verdict")).to_contain_text("green")
 
 
-def test_a_bound_max_units_cap_is_explained_without_changing_the_colour(
-    logged_in_page: Page, base_url: str
-) -> None:
+def test_a_big_green_lot_is_priced_over_the_four_homes_shown_to_fit(logged_in_page: Page, base_url: str) -> None:
+    """FOLLOWUPS 561: the price is over one building of four, however big the lot is."""
     page = logged_in_page
-    page.goto(f"{base_url}/flats/lots?colour=green&sort=ppu")
+    page.goto(f"{base_url}/flats/lots?colour=green")
     _skip_if_empty(page)
-    links = page.locator("#lot-table tbody tr td a")
-    hrefs = [links.nth(i).get_attribute("href") for i in range(min(links.count(), 30))]
-    for href in hrefs:
-        if not href:
-            continue
-        page.goto(f"{base_url}{href}")
-        details = page.locator("#lot-price-how")
-        if "maximum-unit cap" in details.inner_text():
-            expect(details).to_contain_text("held down by the zone's maximum-unit cap")
-            expect(page.locator("#lot-verdict")).to_contain_text("green")
-            return
-    pytest.skip("no green lot on the current Lots page is bound by max_units")
+    expect(page.locator("#ppu-pod")).to_have_count(0)
+
+    rows = page.locator("#lot-table tbody tr")
+    size = page.get_by_role("columnheader", name="Lot size").evaluate("th => th.cellIndex")
+    for i in range(rows.count()):
+        area = re.sub(r"[^\d]", "", rows.nth(i).locator("td").nth(size).inner_text())
+        shown = _per_home(rows.nth(i).locator("td.ppu-cell").inner_text())
+        if area and int(area) >= 9_000 and shown is not None:
+            expect(rows.nth(i).locator(".ppu-homes")).to_have_text("over the 4 homes shown to fit")
+            rows.nth(i).locator("td a").first.click()
+            break
+    else:
+        pytest.skip("no priced green lot of 9,000 sq ft or more on the first page")
+
+    expect(page.locator("#lot-price-homes")).to_have_text("over the 4 homes shown to fit")
+    total = re.search(r"Price \$([\d,]+) from", page.locator("#lot-price-how").inner_text())
+    assert total is not None
+    assert abs(int(total.group(1).replace(",", "")) / 4 - shown) <= 1
+    expect(page.locator("#lot-verdict")).to_contain_text("green")
+
+
+def test_a_yellow_lot_says_the_price_holds_only_if_four_homes_work(logged_in_page: Page, base_url: str) -> None:
+    page = logged_in_page
+    page.goto(f"{base_url}/flats/lots?colour=yellow")
+    _skip_if_empty(page)
+    words = page.locator("#lot-table .ppu-homes")
+    if not words.count():
+        pytest.skip("no priced yellow lot on the first page")
+    for i in range(words.count()):
+        expect(words.nth(i)).to_have_text("if 4 homes work here")

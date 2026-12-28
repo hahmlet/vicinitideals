@@ -4144,15 +4144,13 @@ async def _lot_counts(
     if conditions and not conditions_on_best:
         stmt = stmt.join(FlatsLot, FlatsLot.id == best.c.lot_id).where(*conditions)
     if price is not None and price.get("ceiling") is not None:
-        pods = flats_price.pods_column(price["cfg"], best.c.colour)
+        homes = flats_price.homes_column(price["cfg"], best.c.colour)
         amount = flats_price.amount_column()
         stmt = (
             stmt.outerjoin(FlatsLotPrice, FlatsLotPrice.lot_id == best.c.lot_id)
             .outerjoin(FlatsLotVacant, FlatsLotVacant.lot_id == best.c.lot_id)
             .where(
-                flats_price.within(
-                    flats_price.per_home_column(price["cfg"], pods, amount), pods, price["ceiling"], amount
-                )
+                flats_price.within(flats_price.per_home_column(homes, amount), homes, price["ceiling"], amount)
             )
         )
     stmt = stmt.group_by(best.c.verdict, colour)
@@ -4308,10 +4306,26 @@ def _net_land(lot: FlatsLot) -> list[dict[str, Any]]:
 _MAX_CEILING = Decimal(10) ** 12
 
 
-def _price_params(on: str, ceiling: str, pod: str, road: str) -> dict[str, Any]:
-    """The price-per-home settings a request carries: the county defaults with
-    any override, and the filter's ceiling (applied only when ``on`` is "1")."""
-    cfg = price_calc.settings().adjusted(pod_sqft=pod, road_share_pct=road)
+#: What a price per home is over, by the colour the lot shows (FOLLOWUPS 561).
+_PRICE_HOMES_WORDS = {
+    "green": "over the {n} homes shown to fit",
+    "yellow": "if {n} homes work here",
+    "red": "for comparison only: {n} homes do not work here today",
+    "unknown": "for comparison only: this lot has not been checked",
+}
+
+
+def _price_homes_words(card: Mapping[str, Any]) -> str:
+    """The words beside a lot's price per home. Asked of the finished card,
+    because a tree mark can turn a GREEN lot YELLOW after it is priced."""
+    homes = card["price"]["homes"]
+    return _PRICE_HOMES_WORDS[card["colour"]].format(n=homes) if homes else ""
+
+
+def _price_params(on: str, ceiling: str) -> dict[str, Any]:
+    """The price-per-home filter a request carries: its ceiling (the default
+    where none is given), applied only when ``on`` is "1"."""
+    cfg = price_calc.settings()
     amount = price_calc.as_decimal(ceiling)
     if amount is None or amount <= 0:
         amount = cfg.default_per_home_max
@@ -4363,25 +4377,20 @@ def _price_label(
         facts = {**facts, "nearby_sales": near}
         sources = (price_calc.NEARBY_LAND_SALES, *sources)
     cap = _zone_caps().get((_pocket_of(facts) or lot.jurisdiction, lot.zone or ""))
-    net_area = price_calc.as_decimal(facts.get("net_area_sqft"))
     got = price_calc.price_per_home(
-        lot.area_sqft, facts, cfg, cap=cap, keep_one=colour <= 1, county_as_of=as_of, sources=sources
+        lot.area_sqft, facts, cfg, cap=cap, placed=colour <= 1, county_as_of=as_of, sources=sources
     )
     if got.per_home is not None:
         text = f"${got.per_home:,.0f}"
     elif got.homes == 0:
-        text = "under 1 pod"
+        text = f"fewer than {cfg.homes_shown} homes"
     else:
         text = "no price"
     roll = facts.get("assessor") or {}
     return {
         "text": text,
         "per_home": float(got.per_home) if got.per_home is not None else None,
-        "pods": got.pods,
         "homes": got.homes,
-        "estimate": got.estimate,
-        "roads": got.roads_taken,
-        "capped_by": got.capped_by,
         "amount": float(got.quote.amount) if got.quote else None,
         "source": got.quote.source if got.quote else "",
         "basis": got.quote.basis if got.quote else "",
@@ -4400,14 +4409,6 @@ def _price_label(
         "doubtful": parking and (near is None or near["agrees"] is not True),
         # A live listing's asking price goes here (FOLLOWUPS 556); nothing fills it yet.
         "asking": None,
-        "pod_sqft": float(cfg.pod_sqft),
-        "road_pct": float(cfg.road_share_pct),
-        "density_du_per_acre": float(cap.du_per_acre) if cap and cap.du_per_acre is not None else None,
-        "density_on_net_area": bool(
-            cap and cap.density_on_net_area and net_area is not None and net_area >= 0
-        ),
-        "unit_lot_sqft": float(cap.unit_lot_sqft) if cap and cap.unit_lot_sqft is not None else None,
-        "max_units": float(cap.max_units) if cap and cap.max_units is not None else None,
     }
 
 
@@ -4462,9 +4463,9 @@ async def _lot_rows(
     conditions_on_best: bool = False,
 ) -> list[dict[str, Any]]:
     best = _best(run_id, design, stored=stored, conditions=conditions if conditions_on_best else ())
-    pods = flats_price.pods_column(price["cfg"], best.c.colour)
+    homes = flats_price.homes_column(price["cfg"], best.c.colour)
     amount = flats_price.amount_column()
-    per_home = flats_price.per_home_column(price["cfg"], pods, amount)
+    per_home = flats_price.per_home_column(homes, amount)
     ceiling = price.get("ceiling")
     base = select(best.c.lot_id).select_from(best)
     joined_lots = False
@@ -4483,7 +4484,7 @@ async def _lot_rows(
     if colour in _COLOURS:
         base = base.where(display_colour == _COLOURS.index(colour))
     if ceiling is not None:
-        base = base.where(flats_price.within(per_home, pods, ceiling, amount))
+        base = base.where(flats_price.within(per_home, homes, ceiling, amount))
     if cheapest_first:
         # Cheapest first never reads the wide lot row to sort: the page's
         # fifty ids come off the stored price columns, then the lots are fetched.
@@ -4533,6 +4534,7 @@ async def _lot_rows(
         card = _lot_row(lot, verdict, colour_rank, by_lot.get(lot.id, []), price, vacant.get(lot.id))
         card["vacancy"] = _vacancy(vacant[lot.id]) if lot.id in vacant else None
         _apply_tree_mark(card, next(iter(open_marks.get(lot.id, [])), None))
+        card["price"]["homes_words"] = _price_homes_words(card)
         cards.append(card)
     return cards
 
@@ -4651,8 +4653,7 @@ def _lots_ctx(
         "page": page,
         "price_on": bool(price and price["on"]),
         "price_ceiling": f"{price['ceiling_value']:.0f}" if price else f"{price_calc.settings().default_per_home_max:.0f}",
-        "price_pod": f"{price['cfg'].pod_sqft:.0f}" if price else "4500",
-        "price_road": f"{price['cfg'].road_share_pct:g}" if price else "25",
+        "price_homes": price_calc.settings().homes_shown,
         "cheapest_first": cheapest_first,
         "per_page": _LOTS_PAGE,
         "colours": _COLOURS,
@@ -4900,8 +4901,6 @@ async def flats_lots(
     tight: str = Query(""),
     ppu: str = Query(""),
     ppu_max: str = Query(""),
-    pod: str = Query(""),
-    road: str = Query(""),
     sort: str = Query(""),
     form: str = Query(""),
     occupancy: str = Query(""),
@@ -4919,7 +4918,7 @@ async def flats_lots(
     runs = await _runs(session)
     chosen = _chosen_run(runs, run)
     tight_only = tight == "1"
-    price = _price_params(ppu, ppu_max, pod, road)
+    price = _price_params(ppu, ppu_max)
     cheapest = sort == "ppu"
     ctx = {
         **_base_ctx(user, dedup_count, "flats_lots", conflicts_count=conflicts_count),
@@ -5448,8 +5447,6 @@ async def _lot_view(
     county: str,
     tlid: str,
     chosen: FlatsRun | None,
-    pod: str = "",
-    road: str = "",
     plans: bool = True,
 ) -> tuple[FlatsLot, str | None, float | None, float | None, dict[str, Any]] | None:
     """The lot as the chosen run read it, with its card; None when the lot is
@@ -5486,7 +5483,7 @@ async def _lot_view(
                 r["plan"] = _plan(geojson, r["drawing"])
     ranks = [_COLOURS.index(r["colour"]) if r["colour"] in _COLOURS else len(_COLOURS) for r in results]
     verdicts = [_COLOURS.index(r["verdict"]) if r["verdict"] in _COLOURS else len(_COLOURS) for r in results]
-    price = _price_params("", "", pod, road)
+    price = _price_params("", "")
     price["as_of"] = await _county_as_of(session, lot.snapshot_id)
     card = _lot_row(
         lot, min(verdicts) if verdicts else 2, min(ranks) if ranks else 2, results, price,
@@ -5494,6 +5491,7 @@ async def _lot_view(
     )
     open_marks = await _tree_mark_rows(session, [lot.id], open_only=True)
     _apply_tree_mark(card, next(iter(open_marks.get(lot.id, [])), None))
+    card["price"]["homes_words"] = _price_homes_words(card)
     return lot, geojson, lat, lon, card
 
 
@@ -5513,8 +5511,6 @@ async def flats_lot(
     county: str,
     tlid: str,
     run: int | None = Query(None),
-    pod: str = Query(""),
-    road: str = Query(""),
 ) -> HTMLResponse:
     county, tlid = _no_nul(county), _no_nul(tlid)
     user = await _get_user(session, request)
@@ -5522,7 +5518,7 @@ async def flats_lot(
     runs = await _runs(session)
     chosen = _chosen_run(runs, run)
     refresh = await _refresh(session)
-    view = await _lot_view(session, county, tlid, chosen, pod, road)
+    view = await _lot_view(session, county, tlid, chosen)
     if view is None:
         ctx = {
             **_base_ctx(user, dedup_count, "flats_lots", conflicts_count=conflicts_count),

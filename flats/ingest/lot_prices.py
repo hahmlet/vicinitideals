@@ -12,8 +12,7 @@ slow inputs are worked out once, here, and stored one narrow row per lot:
   homes-per-acre limit is measured on net area; and
 * an optional top-level ``facts.net_area_sqft`` value from the lot.
 
-Pods, homes and price per home then stay plain arithmetic on these numbers, so
-the pod size and the road share remain adjustable per request.
+Price per home then stays plain arithmetic on these numbers.
 
 The loader calls :func:`refresh` after it writes a bundle's lots, and
 ``scripts/flats_backfill_lot_prices.py`` fills a copy that was loaded earlier.
