@@ -1,12 +1,15 @@
 # Steph: start here
 
-Kept short by the agent. Last updated 2026-12-28, 5 AM PT. Phone copy (update it with this file): https://claude.ai/artifact/Ftvnnaq1vdX7fGVAXJySeq. Older items: [HUMAN_TODO.md](HUMAN_TODO.md).
+Kept short by the agent. Last updated 2026-12-28, 9 AM PT. Phone copy (update it with this file): https://claude.ai/artifact/Ftvnnaq1vdX7fGVAXJySeq. Older items: [HUMAN_TODO.md](HUMAN_TODO.md).
 
 ## Where things stand
 
-- **Live now (December 28):** 14,921 green lots, 29,808 yellow, 543,086 red. The two prices per home are on the site. On the morning of December 27 there were 6,995 green; the side-door building added about 8,630.
+- **Live now (December 28):** 15,177 green lots, 29,541 yellow, 543,097 red.
 - **How sure are we?** 615 of the new green lots were read by eye: 588 right, 10 wrong, 17 doubtful. The causes were searched for across all the new ones and those lots held.
-- **Next big release, being scanned now:** driveways in side yards in Clackamas County (about 500 more green lots, 350 to 650), better placement for held lots (about 48 back to green), and checks that turn about 115 green lots yellow: narrow public strips beside a lot (about 60, nearly all in Portland), Portland's front walks, car turns (mostly in Beaverton) and a few neighbours' driveways.
+- **Parking not proven on about 2,285 Portland greens:** the ones with the building end-on to the street and one row of stalls beside it. The parking lane as drawn is too short for a car to turn. The fix is built: about 96% should stay green with a longer lane, and about 95 lots turn yellow.
+- **Next release:** that parking fix, front steps that stood on private roads, and the footpath rule. Its scan takes 2 to 3 hours.
+- **Skip for now:** 1S2E15DD -02100 (SE Carlton St) shows green but turns yellow in the next release.
+- **After that:** the check for a second building of four on Portland lots. In the first trial, 7 of 60 lots had room for 8 homes.
 - **Also running:** the suburb street-parking count (due by December 29, information only).
 
 ## Waiting on your answer
