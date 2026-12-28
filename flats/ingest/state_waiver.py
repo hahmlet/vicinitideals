@@ -60,6 +60,9 @@ class Rules:
     exempt: frozenset[str]
     fees: Mapping[str, float]
     unclear: tuple[Mapping[str, Any], ...]
+    #: The most of a window share a city must give up on request, and the least of the
+    #: wall that must stay window (:mod:`flats.ingest.window_check`).
+    windows: tuple[float, float] = (0.0, 1.0)
 
     def unclear_why(self, place: str, zone: Any, checks: Iterable[str]) -> str | None:
         for u in self.unclear:
@@ -81,6 +84,7 @@ def load_rules(path: Path = CONFIG) -> Rules:
     return Rules(
         raw["ends"], kinds, {city: largest[size] for city, size in raw["cities"].items()},
         frozenset(raw["exempt"]), raw["fees"], tuple(raw["unclear"]),
+        (float(raw["windows"]["most"]), float(raw["windows"]["floor"])),
     )
 
 
@@ -115,10 +119,7 @@ def _open(flags: list[dict[str, Any]]) -> bool:
 def answer(row: Mapping[str, Any], place: str | None, rules: Rules, on: date) -> Answer | None:
     """The flag for one RED assign ``row`` of a lot in ``place`` (its city's layer id), or
     None: another colour, another miss, a place the law does not reach, or too much ground."""
-    if row.get("colour") != "red" or on >= rules.ends or place is None:
-        return None
-    largest, area = rules.largest_sqft.get(place), row.get("lot_sqft")
-    if largest is None or not isinstance(area, (int, float)) or not 0 < area <= largest:
+    if row.get("colour") != "red" or place is None or not _reached(row, place, rules, on):
         return None
     only = [
         (_open(flags), len(binds), form, binds) for form, binds, flags in _views(row)
@@ -132,7 +133,7 @@ def answer(row: Mapping[str, Any], place: str | None, rules: Rules, on: date) ->
     asks = " and ".join(_ASKS[c].format(float(b.get("threshold") or 0)) for c, b in checks.items())
     whose = f", with {_FORMS[form]}," if form in _FORMS else ""
     fails = f"The only thing that makes this lot red{whose} is a design rule: the code asks for {asks}."
-    fee = f"about ${rules.fees[place]:,.0f} in this city" if place in rules.fees else "about $3,600 in Portland; this city's fee was not read"
+    fee = _fee(place, rules)
     ask = (
         f"Asking takes a written request with the permit and a fee ({fee}), and the request must say why, such as cost or "
         f"delay. The lot is inside the city and small enough for the law. Not checked: that the homes add to the housing "
@@ -146,6 +147,36 @@ def answer(row: Mapping[str, Any], place: str | None, rules: Rules, on: date) ->
                       f"on request, but whether it reaches this one is not settled: {why}. {ask}")
     by = _BY_KIND[next(iter(kinds))] if len(kinds) == 1 else STATE_WAIVER_SEVERAL
     return Answer(FLAG, by, f"{fails} Oregon law (SB 1537) says the city must waive it on request. {ask}")
+
+
+def _reached(row: Mapping[str, Any], place: str | None, rules: Rules, on: date) -> bool:
+    """Whether the law reaches four homes on this lot: a city it binds, on or before its
+    last day, and little enough ground."""
+    largest, area = rules.largest_sqft.get(place or ""), row.get("lot_sqft")
+    return on < rules.ends and largest is not None and isinstance(area, int | float) and 0 < area <= largest
+
+
+def window_words(row: Mapping[str, Any], place: str | None, rules: Rules, on: date, only_doors: bool = False,
+                 building: str = "the building") -> str:
+    """What to say of a lot in ``place`` held for its windows, that would have enough at
+    the share the law makes a city allow; "" where the law does not reach it. The lot
+    stays held (Steph, 2026-12-27). ``only_doors``: it has enough only with its doors
+    counted toward the law's 12 percent "as window area". ``building``: which one has it."""
+    if not _reached(row, place, rules, on):
+        return ""
+    most, floor = rules.windows
+    if_doors = " if its doors count as window, which the law does not say" if only_doors else ""
+    return (
+        f"Oregon law (SB 1537) makes the city lower its window share on request, by up to {most:.0%} and to no less than "
+        f"{floor:.0%} of the wall, and at that share {building} has enough{if_doors}. The lot stays yellow: asking takes a written "
+        f"request with the permit and a fee ({_fee(place, rules)})"
+    )
+
+
+def _fee(place: str | None, rules: Rules) -> str:
+    if place in rules.fees:
+        return f"about ${rules.fees[place]:,.0f} in this city"
+    return "about $3,600 in Portland; this city's fee was not read"
 
 
 def places_of(lot_rows: Iterable[Mapping[str, Any]]) -> dict[str, str | None]:

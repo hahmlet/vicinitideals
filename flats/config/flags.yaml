@@ -2141,7 +2141,7 @@ types:
     approved_on: null
     raised_from: [GROUND_CLOSE_NOTED]
   WINDOWS-SHORT:
-    description: "A wall of our building that faces a street, as the plan is drawn, has less window and door than the place's code asks of it, or the place's window rule could not be judged. A note only: the colour does not move (FOLLOWUPS 187; the switch is window_rules.yaml `colour`, Steph's decision)"
+    description: "A wall of our building that faces a street, as the plan is drawn, has less window and door than the place's code asks of it, or the place's window rule could not be judged. A note only, the colour does not move: a building Steph has approved has enough window there, or nobody could judge it (FOLLOWUPS 187; rulings.yaml 2026-12-27-window-miss-turns-yellow)"
     kind: categorical
     risk: possible
     severity: 1
@@ -2156,7 +2156,7 @@ types:
     approved_on: null
     raised_from: [WINDOWS_SHORT, WINDOWS_SIDE_DOOR, WINDOWS_FRONT, WINDOWS_HOME1_END, WINDOWS_FAR_END, WINDOWS_SEVERAL, WINDOWS_BARE_BASE, WINDOWS_UNCHECKED]
   WINDOWS-HELD:
-    description: "A wall of our building that faces a street, as the plan is drawn, has less window and door than the place's code asks of it, or the place's window rule could not be judged, and the lot is held for it: today only a lot that works through the side-door building alone (FOLLOWUPS 187; window_rules.yaml `side_door_only`, coordinator call 2026-12-27 until Steph decides; `colour` for every other lot)"
+    description: "A wall of our building that faces a street, as the plan is drawn, has less window and door than the place's code asks of it, and no building Steph has approved is shown to have enough there, so the lot is YELLOW, never RED for it (Steph, 2026-12-27, rulings.yaml 2026-12-27-window-miss-turns-yellow; FOLLOWUPS 187). A lot that works through the side-door building alone is held too where its windows could not be judged (window_rules.yaml `side_door_only`, coordinator call 2026-12-27)"
     kind: categorical
     risk: possible
     severity: 4
@@ -5973,12 +5973,137 @@ types:
     resolution: per_lot_review
     scope: per_lot
     key: [lot]
-    path: "A person looks at the photo and the shops on the map and lists the lot by what stands there (flats/config/retail_land.yaml); Steph says whether a small strip or a single shop is a shopping center (rulings.yaml 2026-12-26-shop-ground-is-held-coordinator-call)"
+    path: "A person looks at the photo and the shops on the map and lists the lot by what stands there (flats/config/retail_land.yaml); rulings.yaml 2026-12-27-small-shop-if-the-value-is-in-the-land says which stay held"
     priority: later
     status: pending
     approved_by: null
     approved_on: null
     raised_from: [RETAIL_LAND]
+  # FOLLOWUPS 543: the next three are raised by flats.ingest.retail_land at assign.
+  GROUND-CLEANUP:
+    description: "A car business (or a dry cleaner) works on this lot or did: the ground may be contaminated and need cleaning up before homes are built. Steph 2026-12-27: car businesses do not go green"
+    kind: categorical
+    risk: possible
+    severity: 8
+    absorbs: null
+    resolution: document_review
+    scope: per_lot
+    key: [lot]
+    path: "An environmental check of the ground, if the lot is ever worth one (rulings.yaml 2026-12-27-car-business-stays-yellow)"
+    priority: later
+    status: pending
+    approved_by: null
+    approved_on: null
+    raised_from: [GROUND_CLEANUP]
+  # A shop whose value is not shown to be in the land.
+  SHOP-VALUE:
+    description: "A shop or other business works here and its value is in the building and the business, not the land; or the county holds no figure that says. Steph 2026-12-27: a small shop goes green only where the value is in the land"
+    kind: categorical
+    risk: possible
+    severity: 8
+    absorbs: null
+    resolution: per_lot_review
+    scope: per_lot
+    key: [lot]
+    path: "Goes by the county's land and building values at each assign (flats/config/retail_land.yaml, land_value; rulings.yaml 2026-12-27-small-shop-if-the-value-is-in-the-land)"
+    priority: later
+    status: pending
+    approved_by: null
+    approved_on: null
+    raised_from: [SHOP_VALUE_IN_BUSINESS]
+  # A note, never a colour.
+  SHOP-BUYOUT:
+    description: "Buying this lot means buying out a working shop. The county puts most of the value in the land, so it keeps its colour"
+    kind: categorical
+    risk: possible
+    severity: 1
+    absorbs: null
+    resolution: per_lot_review
+    scope: per_lot
+    key: [lot]
+    path: "The price has to cover the shop's lease or its closing, asked when the lot is priced"
+    priority: later
+    status: pending
+    approved_by: null
+    approved_on: null
+    raised_from: [SHOP_BUYOUT]
+  SHOP-BELOW-HOMES:
+    description: "A shop or other business works in an apartment building on this lot. The building is mainly homes, and existing buildings do not change a color"
+    kind: categorical
+    risk: possible
+    severity: 1
+    absorbs: null
+    resolution: per_lot_review
+    scope: per_lot
+    key: [lot]
+    path: "The price has to cover the shop's lease as well as the homes, asked when the lot is priced"
+    priority: later
+    status: pending
+    approved_by: null
+    approved_on: null
+    raised_from: [SHOP_BELOW_HOMES]
+  CAR-PARK-IN-USE:
+    description: "The building next door, an office, a church or homes, uses this lot as its car park. A parking lot counts as vacant land, so it keeps its colour"
+    kind: categorical
+    risk: possible
+    severity: 1
+    absorbs: null
+    resolution: per_lot_review
+    scope: per_lot
+    key: [lot]
+    path: "Who owns it, and whether the building next door must keep the parking, asked when the lot is priced"
+    priority: later
+    status: pending
+    approved_by: null
+    approved_on: null
+    raised_from: [CAR_PARK_IN_USE]
+  BUILDING-IN-USE:
+    description: "An office, a church or another working building that is not a shop stands on this lot. Existing buildings do not change a colour"
+    kind: categorical
+    risk: possible
+    severity: 1
+    absorbs: null
+    resolution: per_lot_review
+    scope: per_lot
+    key: [lot]
+    path: "The price has to cover the building and its use, asked when the lot is priced"
+    priority: later
+    status: pending
+    approved_by: null
+    approved_on: null
+    raised_from: [BUILDING_IN_USE]
+  # FOLLOWUPS 545: raised by flats.ingest.blocked_alley at assign. A note, never a colour.
+  ALLEY-SURFACE:
+    description: "The lot's only way in is a mapped alley that a person read on the aerials as open but not paved, or could not see for the trees"
+    kind: categorical
+    risk: possible
+    severity: 1
+    absorbs: null
+    resolution: per_lot_review
+    scope: per_lot
+    key: [lot]
+    path: "Drive the alley from the street to the lot"
+    priority: later
+    status: pending
+    approved_by: null
+    approved_on: null
+    raised_from: [ALLEY_SURFACE]
+  # FOLLOWUPS 350: raised by flats.ingest.county_drive at assign, on a GREEN lot. A note, never a colour.
+  COUNTY-DRIVE-WIDTH:
+    description: "The plan's drive is the width the county asks of a house (12 ft); a county drawing shows 20 ft for a private drive serving four homes or more. State law holds four homes to the house's standard"
+    kind: categorical
+    risk: possible
+    severity: 1
+    absorbs: null
+    resolution: document_review
+    scope: per_lot
+    key: [lot]
+    path: "Settled for us (Steph 2026-12-27: 'Treat like home'); the county may still ask for the wider drive when a permit is filed"
+    priority: later
+    status: pending
+    approved_by: null
+    approved_on: null
+    raised_from: [COUNTY_DRIVE_WIDTH]
   # FOLLOWUPS 503: raised by flats.ingest.reader_holds at assign, on a lot that is not RED;
   # and by flats.ingest.known_plan on a lot standing on a past plan a person held (538).
   READER-HOLD:
@@ -5990,7 +6115,7 @@ types:
     resolution: per_lot_review
     scope: per_lot
     key: [lot]
-    path: "The item named in the flag fixes the fault or answers the question, and the lot comes off the list (flats/config/reader_holds.yaml)"
+    path: "The item named in the flag fixes the fault or answers the question, and the lot comes off the list (flats/config/reader_holds.yaml); a lot that names a ruling is settled and stays"
     priority: later
     status: pending
     approved_by: null
