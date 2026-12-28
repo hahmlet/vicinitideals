@@ -15,20 +15,45 @@ from __future__ import annotations
 from decimal import Decimal
 from typing import Any
 
-from sqlalchemy import Numeric, and_, case, cast, func, literal, or_
+from sqlalchemy import Numeric, and_, case, cast, func, literal, or_, select
 from sqlalchemy.sql.elements import ColumnElement
 
-from app.models.flats import FlatsLotPrice, FlatsLotVacant
+from app.models.flats import FlatsLotHomes, FlatsLotMark, FlatsLotPrice, FlatsLotVacant
 from flats.rules.fields import SQFT_PER_ACRE
 from flats.score.price import PriceSettings
 
 _NUM = Numeric(20, 6)
 
 
+def proven_homes(row: FlatsLotHomes | None, area_sqft: Any, *, green: bool) -> int | None:
+    """The homes shown to fit on a lot together, or None where nobody looked or
+    the answer no longer stands: the lot must be GREEN today with no open tree
+    mark (``green``), and the size it was when looked at."""
+    if row is None or not green or row.area_sqft is None or area_sqft is None:
+        return None
+    return row.homes if Decimal(str(row.area_sqft)) == Decimal(str(area_sqft)) else None
+
+
+def _proven(colour_rank: ColumnElement[Any]) -> ColumnElement[Any]:
+    """:func:`proven_homes` as SQL: whether the lot's ``lot_homes`` row stands.
+    The caller outer-joins ``flats.lot_homes``."""
+    marked = (
+        select(FlatsLotMark.id)
+        .where(
+            FlatsLotMark.lot_id == FlatsLotHomes.lot_id,
+            FlatsLotMark.kind == "trees",
+            FlatsLotMark.cleared_at.is_(None),
+        )
+        .exists()
+    )
+    return and_(colour_rank == 0, FlatsLotHomes.area_sqft == FlatsLotPrice.area_sqft, ~marked)
+
+
 def homes_column(cfg: PriceSettings, colour_rank: ColumnElement[Any]) -> ColumnElement[Any]:
     """Homes to price the lot over. ``colour_rank`` is the lot's best colour as
     0..3 (green, yellow, unknown, red); the screen placed the building on a
-    green or yellow lot, so those always count it."""
+    green or yellow lot, so those always count it, and a green one counts a
+    second building where one was shown to fit."""
     price = FlatsLotPrice
     area = cast(price.area_sqft, _NUM)
     density_area = case(
@@ -45,6 +70,7 @@ def homes_column(cfg: PriceSettings, colour_rank: ColumnElement[Any]) -> ColumnE
         cast(price.cap_max_units, _NUM),
     )
     return case(
+        (and_(FlatsLotHomes.homes > cfg.homes_shown, _proven(colour_rank)), FlatsLotHomes.homes),
         (colour_rank <= 1, cfg.homes_shown),
         (or_(area.is_(None), area < literal(cfg.pod_sqft, _NUM), homes_cap < cfg.homes_shown), 0),
         else_=cfg.homes_shown,

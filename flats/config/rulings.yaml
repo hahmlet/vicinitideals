@@ -13919,13 +13919,18 @@
   effect: >-
     Two numbers. BEST ESTIMATE, the main price:
     The price is divided by 4, the homes of the one building FLATS places, on every
-    lot whatever its size, until a second building is proven on a lot. A YELLOW lot's
+    lot whatever its size, unless a second building is proven on the lot: then by 8.
+    That is looked for on GREEN lots in Portland's apartment and commercial zones
+    only (Steph 2026-12-27, "yes"), two buildings of four with one shared car park,
+    each passing the whole screen under the rules for eight homes and both measured
+    together. Anything unread or unmeasured stays at 4, and so does a lot that is no
+    longer GREEN, carries an open tree mark, or changed size since. A YELLOW lot's
     price is worded "if 4 homes work here"; a RED or unknown lot's is for comparison
     only. The rest of the ruling it replaces stands: price per home is shown and
     filtered on the Lots page (starting at $100,000 a home) and never changes a
     lot's colour. The filter, the sort and the count use the best estimate only.
     THEORETICAL MAXIMUM, smaller and beside it, on a GREEN or YELLOW lot where it is
-    more than 4 homes: the most the lot could hold by its size (4,500 sq ft a building,
+    more than the best estimate's homes: the most the lot could hold by its size (4,500 sq ft a building,
     25% for roads from 3 buildings), held to what the zone allows on one lot, or to
     what it would allow if the land were divided. It is never checked, and says so; a
     zone whose limit was not read says that too.
@@ -13936,3 +13941,5 @@
     - flats/config/price.yaml
     - flats/score/price.py
     - app/services/flats_price.py
+    - flats/config/second_building.yaml
+    - flats/ingest/second_building.py
