@@ -1,17 +1,17 @@
 # Steph: start here
 
-Kept short by the agent. Last updated 2026-12-28, 3 AM PT. Phone copy (update it with this file): https://claude.ai/artifact/Ftvnnaq1vdX7fGVAXJySeq. Older items: [HUMAN_TODO.md](HUMAN_TODO.md).
+Kept short by the agent. Last updated 2026-12-28, 5 AM PT. Phone copy (update it with this file): https://claude.ai/artifact/Ftvnnaq1vdX7fGVAXJySeq. Older items: [HUMAN_TODO.md](HUMAN_TODO.md).
 
 ## Where things stand
 
 - **Live now (December 28):** 14,921 green lots, 29,808 yellow, 543,086 red. The two prices per home are on the site. On the morning of December 27 there were 6,995 green; the side-door building added about 8,630.
 - **How sure are we?** 615 of the new green lots were read by eye: 588 right, 10 wrong, 17 doubtful. The causes were searched for across all the new ones and those lots held.
-- **Next big release, being scanned now:** driveways in side yards in Clackamas County (about 500 more green lots, 350 to 650), better placement for held lots (about 48 back to green), and three checks that turn about 50 green lots yellow: car turns, mostly in Beaverton, Portland's front walks, and a few neighbours' driveways.
+- **Next big release, being scanned now:** driveways in side yards in Clackamas County (about 500 more green lots, 350 to 650), better placement for held lots (about 48 back to green), and checks that turn about 115 green lots yellow: narrow public strips beside a lot (about 60, nearly all in Portland), Portland's front walks, car turns (mostly in Beaverton) and a few neighbours' driveways.
 - **Also running:** the suburb street-parking count (due by December 29, information only).
 
 ## Waiting on your answer
 
-Nothing right now.
+1. **A narrow public footpath along the side or back of a lot:** ten lots have one on the city's street map, such as 1736 SE 106th Ave. If the building stays as far from the path as it would from a street, is the lot green with a note, or yellow? Pick: yellow. Not urgent; they are set to turn yellow in the next release either way.
 
 ## For you to do, when you like
 
