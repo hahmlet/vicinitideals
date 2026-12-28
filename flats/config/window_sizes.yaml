@@ -1,0 +1,69 @@
+# The building sizes the window needs are worked out for (FOLLOWUPS 560).
+#
+# Read by flats/encode/window_needs.py, with `walls`, the factory's own table beside
+# this file: a row for each wall of each size, both buildings. When the factory sends
+# another, it replaces that file and the tables are run again; a row that disagrees with
+# itself or with the figures below stops the run and is named. Nothing here reaches the
+# lot check, which knows only the designs in building_glass.yaml.
+#
+# FROM the factory by the coordinator, 2026-12-27. The sizes are laid out in its model
+# and nobody has checked them for strength; a new or wider opening in a front or end wall
+# may change the bracing. Every glass area is an estimate.
+walls: window_walls_by_size.csv
+
+# Off a finished size to the framing (Factory-Sim docs/planning/F80-finished-size-spec.md):
+# the skin on each outside face, and the gap between homes. A need is worked out on the
+# finished face, the whole wall a city sees and the larger figure, and by the framing
+# beside it: no code we hold says which one a city measures.
+skin_in: 1.53125
+party_gap_in: 1.25
+homes: 4
+
+# depth (ft) -> slab top to the top of siding, at the roof edge (ft), by depth alone.
+wall_height_ft: {25: 18.6, 26: 19.0, 28: 19.3, 31: 19.6, 34: 20.0, 36.67: 20.3}
+# Slab top to the upstairs floor (in), the ground floor's share of the wall. From the
+# factory, 2026-12-27; 25 ft is building_glass.yaml's own 111.84, which it rounds to 111.8.
+floor_height_in: {25: 111.84, 26: 113.8, 28: 115.8, 31: 117.8, 34: 119.8, 36.67: 121.8}
+# Slab top to the top of the ground-floor walls (in), at every depth: the ceiling.
+ceiling_in: 97.1
+# Sill and head above the slab top (in), rough openings. Upstairs by depth. A door's foot
+# was not given and is taken at the slab.
+heights_in:
+  ground: [22.5, 82.5]
+  door: [0, 82.5]
+  upstairs: {25: [134.3, 194.3], 26: [136.3, 196.3], 28: [138.3, 198.3], 31: [140.3, 200.3], 34: [142.3, 202.3], 36.67: [144.3, 204.3]}
+# Which of a wall's windows are on the ground floor, a home; the rest are upstairs. The
+# factory's word of 2026-12-27, for the sizes it checked. A wall named by no row here has
+# windows on floors nobody has told. `front homes` is an ordinary home.
+floors:
+  - {design: standard, wall: front, ground: {w60x60: 1}, but: {97.65x31: {w36x60: 1}, 97.65x34: {w36x60: 1}, 97.65x36.67: {w36x60: 1}}}
+  - {design: side-door, wall: front homes, ground: {w60x60: 1}, but: {97.65x31: {w36x60: 1}, 97.65x34: {w36x60: 1}, 97.65x36.67: {w36x60: 1}}}
+  - {design: standard, wall: back, ground: {}}
+  - {design: side-door, wall: back, ground: {}}
+  # Home 1 of the side-door building: two 60x60 upstairs and one below. Where it has more
+  # windows than that, only the biggest size was checked: both 36x60 are downstairs.
+  - {design: side-door, wall: front home 1, windows: {w60x60: 3}, ground: {w60x60: 1}}
+  - {design: side-door, wall: front home 1, sizes: [97.65x36.67], ground: {w60x60: 1, w36x60: 2}}
+  - {design: side-door, wall: end wall home 1, depths: [25, 28], ground: {w36x60: 1}}
+  - {design: side-door, wall: end wall home 1, sizes: [79.98x31], ground: {w36x60: 2}}
+  - {design: side-door, wall: end wall home 1, sizes: [97.65x36.67], ground: {w36x60: 1, w60x60: 1}}
+
+# Foundation and slab edge left bare under the siding, along the whole wall. The slab
+# always shows 8 in.
+showing_in: [0, 8, 18, 36]
+# The two the one-window-set table is printed at.
+headline_showing_in: [8, 36]
+
+# Windows not in the factory's table: the last home's end wall, on any size. Steph agreed
+# to them on corner lots (2026-12-27: "Yes to both."); the factory has not yet put them in
+# its main design.
+corner_version:
+  windows: {w60x60: 3, w36x60: 2}
+  ground: {w60x60: 2, w36x60: 1}
+  name: side_door with five far end windows
+# The one size whose windows are known floor by floor: building_glass.yaml's.
+by_floor:
+  size: 79.98x25
+  design: pod80x25@3
+  standard: front_70
+  side_door: side_door+front_70+stair_end_4

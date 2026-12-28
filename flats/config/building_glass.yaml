@@ -1,6 +1,7 @@
 # The glass in our building, wall by wall (FOLLOWUPS 187).
 #
-# Read by flats/ingest/window_check.py. A design change is one line here: swap
+# Read by flats/ingest/window_check.py (the lot check) and
+# flats/encode/window_needs.py (needs by building size). A design change is one line here: swap
 # a window size, or add a row to a wall.
 #
 # FROM: Factory's table, Factory-Sim docs/results/glazing-by-face-2026-12-27.md
