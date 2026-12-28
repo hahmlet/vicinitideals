@@ -62,7 +62,9 @@ write Parquet:
 ``load`` (the api container; asyncpg only)
     Upserts ``records.jsonl.gz`` into ``flats.lot_foundation`` by county + tlid,
     in one transaction. Idempotent: loading the same file again changes nothing
-    but ``loaded_at``. Touches no lot, result, run, colour or flag::
+    but ``loaded_at``. A record filed under a county its lot is not in goes to
+    the lot's own county in the current copy, and so do rows an earlier load
+    left misfiled (``refiled`` / ``moved`` / ``dropped`` in the report). Touches no lot, result, run, colour or flag::
 
         docker compose run --rm api python scripts/flats_foundation.py load \\
             --records /app/data/flats/foundation/<name>/records.jsonl.gz [--dry-run]
@@ -543,15 +545,42 @@ def _rss_mb() -> int:
 
 
 def county_of(layer_id: str | None) -> str | None:
-    """A lot's county from its rules layer id (``<state>/<county>/...``)."""
+    """The county of a lot's RULES, from its layer id (``<state>/<county>/...``).
+    Not always the county the lot lies in: see :func:`roll_counties`."""
     parts = (layer_id or "").split("/")
     return parts[1] if len(parts) > 1 and parts[1] else None
 
 
-def population(assign: Path, colours: set[str], out: Path, batch: int = 20000) -> dict[str, Any]:
+def roll_counties(s4: Path) -> dict[str, str]:
+    """Each lot's own county -- the roll its TLID is on -- from the stage file's
+    county letter, as the site's loader files the lot itself.
+
+    A city can cross a county line: Portland reaches into Clackamas and
+    Washington, Tualatin into Washington. Filed under its rules' county, such a
+    lot's record was one the lot page never found (FOLLOWUPS 581). A lot
+    without the letter is left out, and its rules' county stands."""
+    import pyarrow.parquet as pq
+
+    from scripts.flats_load_bridge import COUNTY_LETTER
+
+    pf = pq.ParquetFile(s4)
+    if "COUNTY" not in pf.schema_arrow.names:
+        return {}
+    tab = pf.read(columns=["TLID", "COUNTY"])
+    out = {}
+    for tlid, letter in zip(tab.column("TLID").to_pylist(), tab.column("COUNTY").to_pylist(), strict=True):
+        county = COUNTY_LETTER.get(str(letter or "").strip().upper()[:1])
+        if county:
+            out[tlid] = county
+    return out
+
+
+def population(assign: Path, colours: set[str], out: Path, batch: int = 20000, *,
+               roll: Mapping[str, str] | None = None) -> dict[str, Any]:
     """Every lot of a run's assign output with a drawn building and one of
-    ``colours``, streamed, in county + TLID order: TLID, county, colour,
-    layer_id, jurisdiction, the drawn ring (JSON) and its hash."""
+    ``colours``, streamed, in county + TLID order: TLID, county (the lot's own,
+    by ``roll``, else its rules'), colour, layer_id, jurisdiction, the drawn
+    ring (JSON) and its hash."""
     import pyarrow as pa
     import pyarrow.parquet as pq
 
@@ -572,7 +601,7 @@ def population(assign: Path, colours: set[str], out: Path, batch: int = 20000) -
             if not ring:
                 n[f"{colour} not drawn"] += 1
                 continue
-            county = county_of(cols["layer_id"][i])
+            county = (roll or {}).get(tlid) or county_of(cols["layer_id"][i])
             n[f"{colour} {county}"] += 1
             drawn = json.loads(d) or {}
             cap = json.loads(cols["foundation_cap"][i] or "null") if "foundation_cap" in cols else None
@@ -1008,7 +1037,7 @@ def measure_lot(p: Mapping[str, Any], row: Mapping[str, Any] | None, src: Source
     soil = src.soil(fp)
     haz = src.hazards(fp, layer_id)
     turn = fin.front_face(fr.fl, fr.fr, fr.bl, fr.br, streets)["front_face_turn_deg"]
-    ins, facts = fin.model_inputs(soil, haz, frost_in=frost_in(layer_id, county),
+    ins, facts = fin.model_inputs(soil, haz, frost_in=frost_in(layer_id, county_of(layer_id) or county),
                                   year=src.years.get((str(county), tlid)), turn_deg=turn)
     m = measure.with_inputs(m, ins)
     held = src.held.get(tlid, False)
@@ -1061,7 +1090,9 @@ def _measure_run(args: argparse.Namespace) -> None:
         run_json.write_text(json.dumps({**want, "measured_at": measured_at}, indent=1), encoding="utf-8")
     pop_path = out / "population.parquet"
     if not pop_path.exists():
-        log("population " + json.dumps(population(Path(args.assign), set(args.colours.split(",")), pop_path)))
+        log("population " + json.dumps(population(
+            Path(args.assign), set(args.colours.split(",")), pop_path,
+            roll=roll_counties(Path(args.quadfit) / "s4_lots.parquet"))))
         pa.default_memory_pool().release_unused()
     pop = pq.read_table(pop_path).to_pylist()
     if args.limit:
@@ -1270,6 +1301,55 @@ ON CONFLICT (county, tlid) DO UPDATE SET
 """
 
 
+#: Rows no lot page can find -- no lot of the current copy has their county and
+#: TLID -- whose TLID is one lot's in another county: moved there, the newest
+#: first, unless that lot already has its record; then they are dropped.
+_MISFILED = """
+WITH copy AS (
+    SELECT l.county, l.tlid FROM flats.lots l
+    JOIN flats.snapshots s ON s.id = l.snapshot_id AND s.status = 'current'
+), misfiled AS (
+    SELECT f.county, f.tlid, f.measured_at FROM flats.lot_foundation f
+    WHERE NOT EXISTS (SELECT 1 FROM copy c WHERE c.county = f.county AND c.tlid = f.tlid)
+), home AS (
+    SELECT m.county, m.tlid, min(c.county) AS own,
+           row_number() OVER (PARTITION BY m.tlid ORDER BY m.measured_at DESC, m.county) AS nth
+    FROM misfiled m JOIN copy c ON c.tlid = m.tlid
+    GROUP BY m.county, m.tlid, m.measured_at HAVING count(*) = 1
+)
+"""
+_MOVE = _MISFILED + """
+UPDATE flats.lot_foundation f
+SET county = h.own, record = jsonb_set(f.record, '{lot,county}', to_jsonb(h.own))
+FROM home h
+WHERE f.county = h.county AND f.tlid = h.tlid AND h.nth = 1
+  AND NOT EXISTS (SELECT 1 FROM flats.lot_foundation o WHERE o.county = h.own AND o.tlid = h.tlid)
+"""
+_DROP = _MISFILED + """
+DELETE FROM flats.lot_foundation f USING home h WHERE f.county = h.county AND f.tlid = h.tlid
+"""
+_OWN_COUNTIES = """
+SELECT l.tlid, array_agg(l.county) AS counties FROM flats.lots l
+JOIN flats.snapshots s ON s.id = l.snapshot_id AND s.status = 'current'
+WHERE l.county = ANY($1::text[]) AND l.tlid = ANY($2::text[])
+GROUP BY l.tlid
+"""
+
+
+async def _refile(conn: Any, docs: list[dict[str, Any]], counties: list[str]) -> int:
+    """Put each record under the county its lot is in, where the current copy
+    holds the TLID in one county only and it is another; how many moved."""
+    own = {r["tlid"]: r["counties"] for r in
+           await conn.fetch(_OWN_COUNTIES, counties, [str(d["lot"].get("tlid")) for d in docs])}
+    moved = 0
+    for doc in docs:
+        have = own.get(doc["lot"].get("tlid")) or []
+        if len(have) == 1 and doc["lot"].get("county") and doc["lot"]["county"] != have[0]:
+            doc["lot"]["county"] = have[0]
+            moved += 1
+    return moved
+
+
 def _load_row(doc: dict[str, Any]) -> tuple[Any, ...]:
     from datetime import datetime
 
@@ -1305,23 +1385,31 @@ async def load(records_path: Path, db_url: str, *, dry_run: bool = False, batch_
         await tx.start()
         try:
             before = await conn.fetchval("SELECT count(*) FROM flats.lot_foundation")
-            batch: list[tuple[Any, ...]] = []
-            read = 0
+            counties = [r["county"] for r in await conn.fetch(
+                "SELECT DISTINCT l.county FROM flats.lots l "
+                "JOIN flats.snapshots s ON s.id = l.snapshot_id AND s.status = 'current'"
+            )]
+            batch: list[dict[str, Any]] = []
+            read = refiled = 0
             for doc in record.read_jsonl(Path(records_path)):
-                batch.append(_load_row(doc))
+                batch.append(doc)
                 read += 1
                 if len(batch) >= batch_size:
-                    await conn.executemany(_UPSERT, batch)
+                    refiled += await _refile(conn, batch, counties)
+                    await conn.executemany(_UPSERT, [_load_row(d) for d in batch])
                     batch = []
             if batch:
-                await conn.executemany(_UPSERT, batch)
+                refiled += await _refile(conn, batch, counties)
+                await conn.executemany(_UPSERT, [_load_row(d) for d in batch])
+            moved = int((await conn.execute(_MOVE)).split()[-1])
+            dropped = int((await conn.execute(_DROP)).split()[-1])
             after = await conn.fetchval("SELECT count(*) FROM flats.lot_foundation")
             in_copy = await conn.fetchval(
                 "SELECT count(*) FROM flats.lot_foundation f "
                 "JOIN flats.lots l ON l.county = f.county AND l.tlid = f.tlid "
                 "JOIN flats.snapshots s ON s.id = l.snapshot_id AND s.status = 'current'"
             )
-            report.update(written=read, new=after - before, rows_in_table=after, in_current_copy=in_copy)
+            report.update(written=read, refiled=refiled, moved=moved, dropped=dropped, new=after - before + dropped, rows_in_table=after, in_current_copy=in_copy)
         except BaseException:
             await tx.rollback()
             raise
