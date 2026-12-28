@@ -570,9 +570,16 @@ def checked(
     *,
     again: Callable[[Any, Any], Any | None],
     shown: Callable[[Any], Any],
+    terrain: Any,
 ) -> list[Any]:
     """``got``, the lot's finished answers, each GREEN with a walk from every
-    front door or stood where it has one, or held (module docstring)."""
+    front door or stood where it has one, or held (module docstring). A screen
+    given no elevation at all asks nothing, as the foundation's check does
+    (:func:`flats.ingest.foundation_cap.checked`); given one, steps nobody
+    measured are held."""
+    if terrain is None:
+        return list(got)
+
     def look(s: Any) -> dict[str, Any] | None:
         return read(s, s.foundation, shown(s.drawing))
 

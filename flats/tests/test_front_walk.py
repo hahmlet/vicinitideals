@@ -287,7 +287,7 @@ def _plan(name):
 def _checked(monkeypatch, got, again=lambda lot, design: None, first="bad"):
     monkeypatch.setattr(fw, "read", lambda s, facts, drawing: got.get(drawing["name"]))
     plan = _plan(first)
-    (out,) = fw.checked(plan.lot, [plan.design], [plan], again=again, shown=lambda d: d)
+    (out,) = fw.checked(plan.lot, [plan.design], [plan], again=again, shown=lambda d: d, terrain=object())
     return plan, out
 
 
@@ -353,7 +353,7 @@ def test_the_room_is_asked_for_where_the_first_search_finds_none(monkeypatch) ->
         return _plan("good" if asked[-1] else "bad")
 
     plan = dataclasses.replace(_plan("bad"), design=design)
-    (out,) = fw.checked(plan.lot, [design], [plan], again=again, shown=lambda d: d)
+    (out,) = fw.checked(plan.lot, [design], [plan], again=again, shown=lambda d: d, terrain=object())
     assert out.drawing["name"] == "good" and [bool(a) for a in asked] == [False, True]
 
 
@@ -367,3 +367,18 @@ def test_the_drive_is_a_note_and_moves_no_colour(monkeypatch) -> None:
 def test_a_plan_that_owes_none_is_left_alone(monkeypatch) -> None:
     plan, out = _checked(monkeypatch, {})
     assert out is plan
+
+
+def test_unmeasured_steps_are_held_only_where_there_is_ground_to_measure_them_on(monkeypatch) -> None:
+    # The made-up lots of older tests have no elevation: neither the
+    # foundation's check nor this one can say anything of them.
+    monkeypatch.setattr(fw, "rule_of", lambda *a: CM)
+    plan = dataclasses.replace(_plan("a"), foundation=None)
+
+    def look(terrain):
+        (out,) = fw.checked(plan.lot, [plan.design], [plan], again=lambda *a: None, shown=lambda d: d, terrain=terrain)
+        return out
+
+    assert look(None) is plan
+    out = look(object())
+    assert CLOSER_LOOK_FRONT_WALK in out.signed.reasons and "not measured" in str(out.signed.flags)

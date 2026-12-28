@@ -12526,7 +12526,7 @@ def screen_lot(
     got = edge_clear.checked(lot, designs, got, again=closed, shown=shown_drawing)
     got = home_windows.checked(lot, designs, got, again=closed, shown=shown_drawing)
     got = clear_of_utility.checked(lot, designs, got, again=closed, shown=shown_drawing)
-    got = front_walk.checked(lot, designs, got, again=closed, shown=shown_drawing)
+    got = front_walk.checked(lot, designs, got, again=closed, shown=shown_drawing, terrain=terrain)
 
     def end_on(here: QuadfitLot, design: Design) -> Screened | None:
         with doors_to_the_side():
