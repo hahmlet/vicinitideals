@@ -8,3 +8,5 @@ The RED list of shopping centres was read by hand from the lots GREEN in run 158
 Possible rule: named ground of 2 acres or more with 3 or more shops, mostly not car businesses, main streets left out: 190 YELLOW lots at 65 centres go RED, no GREEN. List: ../vicinitideals-worktrees/rel34.named-centres.tsv.
 
 **STEPH 2026-12-27 (start-here page):** the San Rafael bank lot is not buildable ("I'm going to go with no"): a separately owned lot inside a centre is part of it, RED; the 190 lots at 65 centres follow, spot-checked. Building: flats/answers-1227.
+
+**LIVE 12-27 (run 166).**

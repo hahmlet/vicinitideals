@@ -7,3 +7,5 @@
    - **Asked Steph 12-23:** rely on state law with a note on the 120 (recommended), or hold them. Exact change for either answer is in the report. Report: ../vicinitideals-worktrees/clackamas-approach-350.report.md (outside git); documents stored on flats/rel29.
 
 **STEPH 2026-12-27 (start-here page):** "Treat like home": the 12 ft house standard governs, the 120 GREENs stay GREEN with a note. Building: flats/answers-1227.
+
+**LIVE 12-27 (run 166).**

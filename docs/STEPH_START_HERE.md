@@ -1,13 +1,13 @@
 # Steph: start here
 
-Kept short by the agent. Last updated 2026-12-27, 5 PM PT. Phone copy (update it with this file): https://claude.ai/artifact/Ftvnnaq1vdX7fGVAXJySeq. Older items: [HUMAN_TODO.md](HUMAN_TODO.md).
+Kept short by the agent. Last updated 2026-12-27, 7 PM PT. Phone copy (update it with this file): https://claude.ai/artifact/Ftvnnaq1vdX7fGVAXJySeq. Older items: [HUMAN_TODO.md](HUMAN_TODO.md).
 
 ## Where things stand
 
-- **Live now:** 6,995 green lots, 37,870 yellow, 542,950 red.
-- **Next release:** the side-door building, plus your answers of December 27. It would take green lots to 15,123 with the five-window end wall, fewer without it. The new ones are being checked and a share read by eye before it goes live.
-- **The release after:** driveways in side yards in Clackamas County (about 286 lots; they need a recheck).
-- **Also running:** the search for published parking studies, and the suburb street-parking count (due December 28, information only).
+- **Live now (December 27, evening):** 14,971 green lots, 29,832 yellow, 543,012 red. This morning there were 6,995 green. The side-door building added about 8,630.
+- **How sure are we?** 615 of the new green lots were read by eye: 588 right, 10 wrong, 17 doubtful. The causes were searched for across all the new ones and those lots held.
+- **Next release:** driveways in side yards in Clackamas County (about 500 more green lots, 350 to 650), better placement for lots held tonight, and a check of car turns in five cities that may take some green away.
+- **Also running:** the suburb street-parking count (due by December 29, information only).
 
 ## Waiting on your answer
 

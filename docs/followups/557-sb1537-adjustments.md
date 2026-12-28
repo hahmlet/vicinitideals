@@ -9,3 +9,5 @@ Until Steph answers nothing is credited. Pick: YELLOW to start ("needs a state-g
 Beside it: our stored OAR 660-046 text is headed "Proposed August 2026"; the filed text (adopted 2026-08-27, corrected 2026-11-17) should replace it before 249's switch-on on 2027-01-01.
 
 Reading by city with lines: ../vicinitideals-worktrees/sb1537-557.handoff.md. The law: 2024 c.110 s.38 (5)(b), (5)(c), (5)(h)(C), (5)(h)(D); no cap stated. A request is needed (Portland: Type I, about $3,600), at most 10 a project. Unclear: West Linn R-5 historic roof (2 lots). Exempt: Oregon City, Milwaukie, Sandy. Design-feature lists of the side-door wall: reached in Wilsonville and very likely Fairview, but those lots are already YELLOW.
+
+**LIVE 12-27 (run 166).**

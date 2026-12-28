@@ -21,3 +21,5 @@ Standing rule meanwhile: 2026-10-14, design details not checked do not block GRE
 **Before any deeper building is screened:** `building_glass.yaml` holds one wall height, floor height and end width, and the check never looks at which design a lot was screened on, so a deeper building could pass wrongly. Set sizes and windows per design, read the ground on that design's footprint, and refuse to judge a design with no sizes.
 
 **STEPH 2026-12-27 (start-here page):** "Yes to both" windows (third side-door window; five end-wall windows on corners, only where nothing else works); "Yes" to the State rule, glass only, where Washington Co, Clackamas Co and Beaverton are silent; "Yes": a window miss turns a lot YELLOW. Building: flats/windows-answers-1227.
+
+**LIVE 12-27 (run 166).**
