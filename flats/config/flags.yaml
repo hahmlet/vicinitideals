@@ -431,7 +431,7 @@ types:
     approved_on: null
     raised_from: [PARKING_STALLS_ASSIGNED]
   PARKING-STRIP-DRAWN:
-    description: "The plan's own sums missed with the planted strip, but the court and drive as drawn stand clear of it: where Steph ruled the strip designed in, and (rel19-fix) where a zone holds the strip unbound and the plan screened without it was RED with it only on where it stood (Beaverton's 6 ft curb, rulings.yaml 2026-12-10-beaverton-parking-curb-owed); and (holds-batch-6) wherever a zone holds the strip as a question and the plan drawn without it stands clear of it on every line the strip is owed along, in Portland line by line (a line abutting only zones of 33.130.215.B.2.a owes none; rulings.yaml 2026-12-19-portland-strip-owed-per-line); a note, the colour unchanged"
+    description: "The plan's own sums missed with the planted strip, but the court and drive as drawn stand clear of it: where Steph ruled the strip designed in, and (rel19-fix) where the strip is an open question in the zone and the plan screened without it was RED with it only on where it stood (Beaverton's 6 ft curb, rulings.yaml 2026-12-10-beaverton-parking-curb-owed); and wherever the strip is an open question in the zone and the plan drawn without it stands clear of it on every line the strip is owed along, in Portland line by line (a line abutting only zones of 33.130.215.B.2.a owes none; rulings.yaml 2026-12-19-portland-strip-owed-per-line); a note, the colour unchanged"
     kind: categorical
     risk: unlikely
     # A note only (rulings.yaml 2026-12-05-planted-strip-designed-in-*): below
@@ -449,7 +449,7 @@ types:
     approved_on: null
     raised_from: [PARKING_STRIP_DRAWN]
   PARKING-STRIP-DRIVE:
-    description: "Where Steph ruled the planted strip designed in, the kept plan's court, lane or drive to the street could not be measured against the strip (the lot's lines or the court not held), or stands inside it by a miss that, together with what the fit itself already misses by and what a door's steps already stand on that paving by, passes the fit's half-foot tolerance; a closer look, never GREEN on it (drive-strip-firsttry 2026-12-12). A miss inside the half foot alone is the note PARKING-STRIP-TIGHT (lost-green-fix 2026-12-17)"
+    description: "Where Steph ruled the planted strip designed in, the kept plan's court, lane or drive to the street could not be measured against the strip (the lot's lines or the court not held), or stands inside it by a miss that, together with what the fit itself already misses by and what a door's steps already stand on that paving by, passes the fit's half-foot tolerance; a closer look, never GREEN on it. A miss inside the half foot alone is a note, not a hold (lost-green-fix 2026-12-17)"
     kind: categorical
     risk: possible
     severity: 4
@@ -464,7 +464,7 @@ types:
     approved_on: null
     raised_from: [CLOSER_LOOK_DRIVE_STRIP]
   PARKING-STRIP-TIGHT:
-    description: "Where Steph ruled the planted strip designed in, the kept plan's court, lane or drive to the street stands inside the strip by half a foot or less, with nothing else leaning on that half foot: inside the tolerance the building's own fit has, so not a failure (coordinator call 2026-12-17, rulings.yaml 2026-12-17-tight-fit-covers-planted-strip, reading onto the strip Steph's 2026-09-25-tight-fit-green, within 6 in either way is GREEN with a flag, and 2026-12-14-steps-inch-not-a-failure; Steph may overrule). A note only, as FIT-TIGHT is: the colour does not move; the survey decides it (lost-green-fix 2026-12-17)."
+    description: "Where Steph ruled the planted strip designed in, the kept plan's court, lane or drive to the street stands inside the strip by half a foot or less, with nothing else leaning on that half foot: inside the tolerance the building's own fit has, so not a failure (coordinator call 2026-12-17, rulings.yaml 2026-12-17-tight-fit-covers-planted-strip, as for the building's own fit, rulings.yaml 2026-09-25-tight-fit-green, within 6 in either way is GREEN with a flag, and 2026-12-14-steps-inch-not-a-failure; Steph may overrule). A note only, as a tight fit is: the colour does not move; the survey decides it (lost-green-fix 2026-12-17)."
     kind: categorical
     risk: possible
     severity: 1
@@ -524,7 +524,7 @@ types:
     approved_on: null
     raised_from: [REAR_COURT_SHORT]
   PARKING-COURT-FRONT-YARD:
-    description: "The drawn parking court stands between the building and a street the code makes a front, or nearer a street lot line than the code's parking setback (parking_street_setback_ft), and no placement tried kept it out of the front yard"
+    description: "The drawn parking court stands between the building and a street the code makes a front, or nearer a street lot line than the code's parking setback, and no placement tried kept it out of the front yard"
     kind: categorical
     risk: likely
     severity: 5
@@ -584,7 +584,7 @@ types:
     approved_on: null
     raised_from: [ALLEY_COURT_OFF_STRETCH]
   PARKING-COURT-GROUND-UNREAD:
-    description: "The envelope is quadfit's and FLATS could not name the yards, so where the parking court may stand was read as the whole lot less the carve"
+    description: "The lot's yards could not be told apart one by one, so where the parking court may stand was read as the whole lot less the ground protected areas take off it"
     kind: categorical
     risk: possible
     severity: 5
@@ -614,7 +614,7 @@ types:
     approved_on: null
     raised_from: [CLOSER_LOOK_PARALLEL_UNREAD]
   PARKING-PARALLEL:
-    description: "A record below the yellow line: the plan kept parks its four stalls parallel along the back of the court, like street parking (Steph 2026-12-13, rulings.yaml 2026-12-13-parallel-stalls-along-back-wall), sized to the code's parallel stall and aisle, each car in and out in four moves with every other stall taken"
+    description: "A note only, the colour does not move: the plan kept parks its four stalls parallel along the back of the court, like street parking (Steph 2026-12-13, rulings.yaml 2026-12-13-parallel-stalls-along-back-wall), sized to the code's parallel stall and aisle, each car in and out in four moves with every other stall taken"
     kind: categorical
     risk: unlikely
     severity: 2
@@ -629,7 +629,7 @@ types:
     approved_on: null
     raised_from: [PARALLEL_COURT_READ]
   PARKING-TWO-ROWS:
-    description: "A record below the yellow line: the plan kept parks its stalls in two facing rows on one aisle behind the building, the screen's last try where one long row did not fit (FOLLOWUPS 282, flats/score/two_rows.py), at the code's stall and aisle, each car in and out in four moves with every other stall taken"
+    description: "A note only, the colour does not move: the plan kept parks its stalls in two facing rows on one aisle behind the building, the screen's last try where one long row did not fit (FOLLOWUPS 282, flats/score/two_rows.py), at the code's stall and aisle, each car in and out in four moves with every other stall taken"
     kind: categorical
     risk: unlikely
     severity: 2
@@ -1100,7 +1100,7 @@ types:
     approved_on: null
     raised_from: [FACT_UNOBSERVED]
   MEASURE-PDX-PLAN-PARKING:
-    description: "In the Gateway or East Corridor plan district, the drawn court, lane or drive stands between the building and a street, or within 250 ft of a MAX centreline (100 ft from a light rail alignment, read from its centreline past the widest a street may be), or nothing was drawn to show it clear: Gateway bars vehicle areas between a primary structure and any street and within 100 ft of a light rail alignment (PCC 33.526.340.C, or/multnomah/portland/33.526.txt#L714-L726); East Corridor bars parking between a primary structure and any street, and on a site fronting a light rail alignment parking within 100 ft of it and driveways from it (PCC 33.521.290.C, or/multnomah/portland/33.521.txt#L302-L308,L313-L338). Another placement, a narrower street or a building between may clear it. Since 2026-12-05 a drive, lane or court beside the building, nearer the street than the building's far face, is between too in Gateway (Steph, rulings.yaml 2026-12-05-gateway-side-drive-is-between; a Gateway lot with one street, no alley and no private road is RED, PDX_PLAN_VEHICLE_AREA, and only lots with another way in keep this hold) and the same in East Corridor for a court and a lane not straight as C.3.b grants (Steph 2026-12-06, 2026-12-06-east-corridor-hollywood-same-as-gateway: one frontage, no alley, no private road is RED there too)"
+    description: "In the Gateway or East Corridor plan district, the drawn court, lane or drive stands between the building and a street, or within 250 ft of a MAX centreline (100 ft from a light rail alignment, read from its centreline past the widest a street may be), or nothing was drawn to show it clear: Gateway bars vehicle areas between a primary structure and any street and within 100 ft of a light rail alignment (PCC 33.526.340.C, or/multnomah/portland/33.526.txt#L714-L726); East Corridor bars parking between a primary structure and any street, and on a site fronting a light rail alignment parking within 100 ft of it and driveways from it (PCC 33.521.290.C, or/multnomah/portland/33.521.txt#L302-L308,L313-L338). Another placement, a narrower street or a building between may clear it. Since 2026-12-05 a drive, lane or court beside the building, nearer the street than the building's far face, is between too in Gateway (Steph, rulings.yaml 2026-12-05-gateway-side-drive-is-between; a Gateway lot with one street, no alley and no private road is RED, and only lots with another way in keep this hold) and the same in East Corridor for a court and a lane not straight as C.3.b grants (Steph 2026-12-06, 2026-12-06-east-corridor-hollywood-same-as-gateway: one frontage, no alley, no private road is RED there too)"
     kind: categorical
     risk: possible
     severity: 5
@@ -1145,7 +1145,7 @@ types:
     approved_on: null
     raised_from: [FACT_UNOBSERVED]
   MEASURE-DRIVE-SETBACK-STREET:
-    description: "The code bars a driveway through the street setback that faces a residential zone across the street unless that street is the lot's only frontage; this lot has more than one street (or its streets were not measured), not every one is read clear across or ranked above a local service street, and the drawn drive lane and court were not measured clear of every street line still barred (no lane drawn, or one comes within the setback; a crossing on or within 100 ft of the lot's own transit street line is free; holds-pdx 2026-12-05, pdx-corner-reads 2026-12-19)"
+    description: "The code bars a driveway through the street setback that faces a residential zone across the street unless that street is the lot's only frontage; this lot has more than one street (or its streets were not measured), not every one is read clear across or ranked above a local service street, and the drawn drive lane and court were not measured clear of every street line still barred (no lane drawn, or one comes within the setback; a crossing on or within 100 ft of the lot's own transit street line is free)"
     kind: categorical
     risk: possible
     severity: 6
@@ -1280,7 +1280,7 @@ types:
     approved_on: null
     raised_from: [FACT_UNOBSERVED]
   MEASURE-FRONT-MAX-STREET:
-    description: "The drawn building stands within the maximum front setback on one reading and beyond it on another: which of the lot's streets the code holds it to, how much of the facade must stand within it, or a sidewalk easement the distance may be measured from decides. Portland commercial lots on parallel streets (a through lot) or on three or more streets owe only the highest-classed street where the transit map settles it (33.130.215.C.2.c, holds-pdx 2026-12-05); a corner still owes both. Where the maps leave no choice of street (Portland RM, RX and CE), a miss fails rather than holds where it is proven (pdx-corner-reads 2026-12-19, amended 2026-12-22; MEASURE-FRONT-MAX-UNTRIED otherwise)"
+    description: "The drawn building stands within the maximum front setback on one reading and beyond it on another: which of the lot's streets the code holds it to, how much of the facade must stand within it, or a sidewalk easement the distance may be measured from decides. Portland commercial lots on parallel streets (a through lot) or on three or more streets owe only the highest-classed street where the transit map settles it (33.130.215.C.2.c); a corner still owes both. Where the maps leave no choice of street (Portland RM, RX and CE), a miss fails rather than holds where it is proven, and is held where it is not"
     kind: categorical
     risk: possible
     severity: 6
@@ -1475,7 +1475,7 @@ types:
     approved_on: null
     raised_from: [FACT_UNOBSERVED]
   END-DOOR:
-    description: "The building stands end-on to the street, home 1's front door on its 25 ft street end, where the place's own text takes one front door on the building (flats/config/end_door.yaml; the source names it). The door stands on home 1 only, counting left to right along the front, near the building's back corner and in place of home 1's front and back doors, so seen from the street the other three front doors face right; the plan is never mirrored, and the drawing's end_door says which end and which way. Steph 2026-12-27 (rulings.yaml 2026-12-27-street-end-front-door): \"Side door entrance is approved.\" A note: the colour does not move"
+    description: "The building stands end-on to the street, home 1's front door on its 25 ft street end, where the place's own text takes one front door on the building (flats/config/end_door.yaml). The door stands on home 1 only, counting left to right along the front, near the building's back corner and in place of home 1's front and back doors, so seen from the street the other three front doors face right; the plan is never mirrored, and the drawing of the lot shows which end the door is on and which way it looks. Steph 2026-12-27 (rulings.yaml 2026-12-27-street-end-front-door): \"Side door entrance is approved.\" A note: the colour does not move"
     kind: categorical
     risk: possible
     severity: 2
@@ -1642,7 +1642,7 @@ types:
     approved_on: null
     raised_from: [CLOSER_LOOK_MIN_FAR]
   DENSITY-USE:
-    description: "The code allows the four homes here only at a minimum density, written into the use permission itself (Estacada EMC 16.26.020 (D)(4): a fourplex 'provided that ... the residential density of the development is not less than sixteen (16) dwelling units per acre'), and one pod on this lot is below it; more homes on the lot could reach it. Not the big-lot DENSITY-MIN flag: the use depends on it (FOLLOWUPS 203). The bounds are the density one pod gives and the density asked"
+    description: "The code allows the four homes here only at a minimum density, written into the use permission itself (Estacada EMC 16.26.020 (D)(4): a fourplex 'provided that ... the residential density of the development is not less than sixteen (16) dwelling units per acre'), and one pod on this lot is below it; more homes on the lot could reach it. The permission to build depends on it, not only the density (FOLLOWUPS 203). The bounds are the density one pod gives and the density asked"
     kind: parametric
     risk: possible
     severity: 3
@@ -1702,7 +1702,7 @@ types:
     approved_on: null
     raised_from: [CLOSER_LOOK_SPLIT_ZONE]
   DISTRICT-EDGE:
-    description: "The lot was answered inside (or outside) a traced district because 90 % or more of it lies on that side, and its building, lane or court stands on the piece across the district's line, where the other side's rules govern and were not read (FOLLOWUPS 188; read as ZONE-SPLIT is, Steph 2026-10-14: \"first check if the city has a rule on this. If no, I would say yellow\")"
+    description: "The lot was answered inside (or outside) a traced district because 90 % or more of it lies on that side, and its building, lane or court stands on the piece across the district's line, where the other side's rules govern and were not read (FOLLOWUPS 188; read as a lot in two zones is, Steph 2026-10-14: \"first check if the city has a rule on this. If no, I would say yellow\")"
     kind: categorical
     risk: possible
     severity: 4
@@ -1732,7 +1732,7 @@ types:
     approved_on: null
     raised_from: [CLOSER_LOOK_PLAN_OFF_LOT]
   MEASURE-PLAN-ON-CARVE:
-    description: "The drawn building, driveway lane or parking court, or the drive from the street to the parking, stands more than half a foot onto ground an overlay carve takes off the lot, or nothing fitting was drawn on a lot a carve touches, or a no-build area touches the lot with no carved ground measured: the lane and court the fit draws into a side setback, and the drive across the front yard, were measured against no carve (carve-overlap, 2026-11-18; FOLLOWUPS 206; Portland River Environmental ruling 2026-11-18-river-e-clear-stays-green asks the building, court and lane clear of it). The source names each carve with no flag of its own on the lot -- River e, Gresham's HSS, Oregon City's NROD, Tualatin's no-build wetland, the FEMA floodway, Title 3 in unincorporated Multnomah -- with what its code asks of a drive across it (flats.rules.resource_overlays.CROSSINGS): none lets one across by right"
+    description: "The drawn building, driveway lane or parking court, or the drive from the street to the parking, stands more than half a foot onto ground a protected area takes off the lot, or nothing fitting was drawn on a lot such an area touches, or a no-build area touches the lot and how much of it was not measured: the lane and court the fit draws into a side setback, and the drive across the front yard, were not measured against that ground (FOLLOWUPS 206; Portland River Environmental ruling 2026-11-18-river-e-clear-stays-green asks the building, court and lane clear of it). The areas read this way are River e, Gresham's HSS, Oregon City's NROD, Tualatin's no-build wetland, the FEMA floodway, and Metro's Title 3 water areas in unincorporated Multnomah: none lets a drive across by right"
     kind: categorical
     risk: possible
     severity: 4
@@ -1747,7 +1747,7 @@ types:
     approved_on: null
     raised_from: [CLOSER_LOOK_PLAN_ON_CARVE]
   MEASURE-PLAN-UNDRAWN:
-    description: "The plan would be GREEN but the drawing kept for it is missing, did not fit, or shows no building or no parking court: the checks that read the drawn plan (the court in a front yard or ahead of a building line, the alley stretch, the turned door, the sight areas, the lot line, the drive) never ran on it (undrawn-greens, 2026-11-30)"
+    description: "The plan would be GREEN but the drawing kept for it is missing, did not fit, or shows no building or no parking court: the checks that read the drawn plan (the court in a front yard or ahead of a building line, the alley stretch, the turned door, the sight areas, the lot line, the drive) never ran on it"
     kind: categorical
     risk: possible
     severity: 4
@@ -1762,7 +1762,7 @@ types:
     approved_on: null
     raised_from: [CLOSER_LOOK_PLAN_UNDRAWN]
   MEASURE-CORNER-RADIUS:
-    description: "The drawn building stands inside its street yard measured from the rounded property line a street corner's curb return dedicates, or the drawn lane or court stands on that dedicated corner, or nothing fitting was drawn on such a corner lot: Milwaukie dedicates right-of-way at intersection corners for the turning radii (MMC 19.708.1.D.3), a 25 or 35 ft curb return (PWS 5.0051), drawn at the narrowest printed width behind the curb (mil-wl-read, 2026-11-29)"
+    description: "The drawn building stands inside its street yard measured from the rounded property line a street corner's curb return dedicates, or the drawn lane or court stands on that dedicated corner, or nothing fitting was drawn on such a corner lot: Milwaukie dedicates right-of-way at intersection corners for the turning radii (MMC 19.708.1.D.3), a 25 or 35 ft curb return (PWS 5.0051), drawn at the narrowest printed width behind the curb"
     kind: categorical
     risk: possible
     severity: 4
@@ -1792,7 +1792,7 @@ types:
     approved_on: null
     raised_from: [CLOSER_LOOK_POCKET_CITY_CODE]
   BACK-LOT-STANDARDS:
-    description: "Every street line of the lot is a private road or drive, so the lot has no frontage on a public street: a back lot in Milwaukie (MMC 19.201, \"a lot that does not have frontage on a public street, typically accessed via an easement over another property\"). MMC 19.504.6.C then asks 20 ft front and rear yards for middle housing, 10 ft side yards, a driveway paved 14 to 20 ft wide and an access easement at least 6 ft wider than the driveway its whole length. The lot was screened on the zone's ordinary yards with the private drive as its street, and the easement is on land nothing measures (lane cards-live-clack, 2026-12-10)."
+    description: "Every street line of the lot is a private road or drive, so the lot has no frontage on a public street: a back lot in Milwaukie (MMC 19.201, \"a lot that does not have frontage on a public street, typically accessed via an easement over another property\"). MMC 19.504.6.C then asks 20 ft front and rear yards for middle housing, 10 ft side yards, a driveway paved 14 to 20 ft wide and an access easement at least 6 ft wider than the driveway its whole length. The lot was screened on the zone's ordinary yards with the private drive as its street, and the easement is on land nothing measures."
     kind: categorical
     risk: possible
     severity: 5
@@ -1868,7 +1868,7 @@ types:
     approved_on: null
     raised_from: [FACT_UNOBSERVED]
   LEVEE-REVIEW-ZONE:
-    description: "The drawn building stands within the drainage districts' 100 ft levee review area along a Columbia River or Columbia Slough levee (Portland Maps PPD_Flood_and_Natural_Resources/13, measured from the levee toe), or no fitting building was drawn on a lot that area reaches: the district (MCDD, now the Urban Flood Safety and Water Quality District) must review development there, and its rules were not read (Steph 2026-11-28, rulings.yaml 2026-11-28-levee-review-zone-yellow)"
+    description: "The drawn building stands within the drainage districts' 100 ft levee review area along a Columbia River or Columbia Slough levee (the Portland Maps levee layer, measured from the levee's foot), or no fitting building was drawn on a lot that area reaches: the district (MCDD, now the Urban Flood Safety and Water Quality District) must review development there, and its rules were not read (Steph 2026-11-28, rulings.yaml 2026-11-28-levee-review-zone-yellow)"
     kind: categorical
     risk: possible
     severity: 5
@@ -1883,7 +1883,7 @@ types:
     approved_on: null
     raised_from: [CLOSER_LOOK_LEVEE_REVIEW]
   MEASURE-LOT-LINE-BUFFER:
-    description: "The drawn building, driveway lane or parking court stands inside a buffer the code owes the neighbour's use along a lot line that is not a street, or may owe where the neighbour was not read: Gresham Table 9.0111(A) owes a 10 ft standard-A buffer from middle housing beside any use but single detached or middle housing, and only plants, fences and walkways may stand in it (9.0100.buffering.txt#L24-L37,L224-L228,L257; FOLLOWUPS 222, fg5 round 5 F1). The neighbour's use is read from its zone (flats/config/lot_line_buffers.yaml), and a public or institutional lot across a line (the roll's public-owner list or the institutional reading) owes the buffer whatever its zone (coordinator 2026-11-28). Multnomah County MR-4 (MCC 39.4990(K), 39/39.4990.txt#L24): an apartment structure keeps a yard equal to its height off any adjacent LR base zone lot line, the building only; read from the neighbour's zone alone, a line wholly into a city's lots owes none (cov-mult 2026-12-05)"
+    description: "The drawn building, driveway lane or parking court stands inside a buffer the code owes the neighbour's use along a lot line that is not a street, or may owe where the neighbour was not read: Gresham Table 9.0111(A) owes a 10 ft standard-A buffer from middle housing beside any use but single detached or middle housing, and only plants, fences and walkways may stand in it (9.0100.buffering.txt#L24-L37,L224-L228,L257; FOLLOWUPS 222, fg5 round 5 F1). The neighbour's use is read from its zone (flats/config/lot_line_buffers.yaml), and a public or institutional lot across a line (the roll's public-owner list or the institutional reading) owes the buffer whatever its zone (coordinator 2026-11-28). Multnomah County MR-4 (MCC 39.4990(K), 39/39.4990.txt#L24): an apartment structure keeps a yard equal to its height off any adjacent LR base zone lot line, the building only; read from the neighbour's zone alone, a line wholly into a city's lots owes none"
     kind: categorical
     risk: possible
     severity: 4
@@ -1898,7 +1898,7 @@ types:
     approved_on: null
     raised_from: [CLOSER_LOOK_LOT_LINE_BUFFER]
   MEASURE-ALLEY-CENTRELINE:
-    description: "The drawn building stands nearer an alley's centreline than Hillsboro 12.50.130 J.1 allows: beside an alley right-of-way under 20 ft wide the setback from the alley's centreline is at least 10 ft, to keep a 20 ft fire access corridor clear (12.50/12.50.130.txt#L114-L115). The centreline is read half the measured width off the lot line, or at the lot line where nothing measured the alley's width (flats/config/plan_clearances.yaml; cards-live-wash 2026-12-10)"
+    description: "The drawn building stands nearer an alley's centreline than Hillsboro 12.50.130 J.1 allows: beside an alley right-of-way under 20 ft wide the setback from the alley's centreline is at least 10 ft, to keep a 20 ft fire access corridor clear (12.50/12.50.130.txt#L114-L115). The centreline is read half the measured width off the lot line, or at the lot line where nothing measured the alley's width (flats/config/plan_clearances.yaml)"
     kind: categorical
     risk: possible
     severity: 4
@@ -1913,7 +1913,7 @@ types:
     approved_on: null
     raised_from: [CLOSER_LOOK_ALLEY_CENTRELINE]
   MEASURE-ENTRANCE-WALKWAY:
-    description: "No 10 ft walkway strip stands before either long wall that may carry the doors, on the lot and off the drawn driveway lane and parking court: Beaverton 60.05.20.7.A asks a walkway internal to the site, 10 ft wide, along the elevation with the primary building entrance, curbed off any parking, in Commercial and Multiple Use zones (60.05/60.05.20.txt#L119,L121-L124). Its relief for a building within 10 ft of the line beside a 10 ft public sidewalk is not measured (flats/config/plan_clearances.yaml; cards-live-wash 2026-12-10)"
+    description: "No 10 ft walkway strip stands before either long wall that may carry the doors, on the lot and off the drawn driveway lane and parking court: Beaverton 60.05.20.7.A asks a walkway internal to the site, 10 ft wide, along the elevation with the primary building entrance, curbed off any parking, in Commercial and Multiple Use zones (60.05/60.05.20.txt#L119,L121-L124). Its relief for a building within 10 ft of the line beside a 10 ft public sidewalk is not measured (flats/config/plan_clearances.yaml)"
     kind: categorical
     risk: possible
     severity: 4
@@ -1928,7 +1928,7 @@ types:
     approved_on: null
     raised_from: [CLOSER_LOOK_ENTRANCE_WALKWAY]
   MEASURE-STREET-THROUGH-LOT:
-    description: "A street centre line (not an alley or a private drive) runs through the lot within 50 ft of the drawn building, driveway lane or parking court: the lot may be cut by a road it does not own, and the plan may stand on its right-of-way (rel11 move read G2, Clackamas 21E11AB01100: WALTER through the lot, 25.8 ft from the court)"
+    description: "A street centre line (not an alley or a private drive) runs through the lot within 50 ft of the drawn building, driveway lane or parking court: the lot may be cut by a road it does not own, and the plan may stand on its right-of-way"
     kind: categorical
     risk: possible
     severity: 4
@@ -1943,7 +1943,7 @@ types:
     approved_on: null
     raised_from: [CLOSER_LOOK_STREET_THROUGH_LOT]
   MEASURE-ROW-WIDTH-UNREAD:
-    description: "The lot's code takes a right-of-way dedication on its street lines at building permit, and one of the lot's street lines has a width no held text or drawing sets: Wilsonville 4.177(.02)C.1 dedicates 'in accordance with the Transportation System Plan', whose Chapter 3 drawings are encoded by class for the city's own streets (drawn: true). A line the city's class map does not read, or on a state (ODOT), county or private road, has an unknown strip, and so is the arterial special setback of (.02)C.3 that turns on it, so the lot is never GREEN (lane pws-gw, coordinator 2026-11-29). Gladstone GMC 17.50.040(1)(a) and Sandy SDC 17.84.50 F.7.f dedicate to the TSP's width by class (Table 16, Table 4) and publish no class map: only a street Metro and OpenStreetMap both call local reads the Local row, and any other line -- a county road, a state highway, a collector or arterial, a private road -- is held the same way (lane dedicate-sandy-glad, 2026-11-30). Forest Grove FGDC 17.8.610 I dedicates to Table 8-7's width by the TSP's class; a line whose class is unread takes the widest, 96 ft, which bounds every street the City owns (Washington County's road-owner layers), so only a county, state, private or unverified road, a street that map does not draw, or the 19th Avenue / Pacific Avenue boulevard couplet holds the lot (fg-street-width, 2026-12-14)"
+    description: "The lot's code takes a right-of-way dedication on its street lines at building permit, and one of the lot's street lines has a width no held text or drawing sets: Wilsonville 4.177(.02)C.1 dedicates 'in accordance with the Transportation System Plan', whose Chapter 3 drawings are encoded by class for the city's own streets and drawn. A line the city's class map does not read, or on a state (ODOT), county or private road, has an unknown strip, and so is the arterial special setback of (.02)C.3 that turns on it, so the lot is never GREEN. Gladstone GMC 17.50.040(1)(a) and Sandy SDC 17.84.50 F.7.f dedicate to the TSP's width by class (Table 16, Table 4) and publish no class map: only a street Metro and OpenStreetMap both call local reads the Local row, and any other line -- a county road, a state highway, a collector or arterial, a private road -- is held the same way. Forest Grove FGDC 17.8.610 I dedicates to Table 8-7's width by the TSP's class; a line whose class is unread takes the widest, 96 ft, which bounds every street the City owns (Washington County's road-owner layers), so only a county, state, private or unverified road, a street that map does not draw, or the 19th Avenue / Pacific Avenue boulevard couplet holds the lot"
     kind: categorical
     risk: possible
     severity: 4
@@ -1976,7 +1976,7 @@ types:
     approved_on: null
     raised_from: [CLOSER_LOOK_ROW_WIDTH_RANGE]
   EDGE-SAG:
-    description: "A record for the bound, below the yellow line: the lot's own line bows inside the traced edge, so its yard strips were widened by that much (FOLLOWUPS 205, gap-fixes Fix 5); on a GREEN, raised only where the drawn plan stands on the lot and its building inside the envelope (rel11 move read G1)"
+    description: "A note only, the colour does not move: the lot's own line bows a little inside the straight edge drawn for it, so its yards were made wider by that much (FOLLOWUPS 205); on a GREEN lot the drawn plan still stands on the lot and its building clear of the yards"
     kind: parametric
     risk: unlikely
     severity: 2
@@ -1991,7 +1991,7 @@ types:
     approved_on: null
     raised_from: [EDGE_SAG_READ]
   DEDICATION-JOG:
-    description: "A record for the bound, below the yellow line: a street line's half-width was read with the street across it where the centreline stood on the lot's side of a jog but off the lot (FOLLOWUPS 158, false-reds-194 Fix C; rel11 move read G1)"
+    description: "A note only, the colour does not move: the street jogs beside this lot, so its centre line stands on the lot's side of the jog though off the lot, and half the street's width was read from the street across it (FOLLOWUPS 158)"
     kind: parametric
     risk: unlikely
     severity: 2
@@ -2051,7 +2051,7 @@ types:
     approved_on: null
     raised_from: [CLOSER_LOOK_COURT_MOUTH]
   ACCESS-DRIVE-NO-STREET:
-    description: "No drive as wide as the plan's lane runs from the drawn parking court or lane to a street, alley or private road line over the lot, clear of the building: neither the lane run on straight nor any route the lot leaves reaches one (a flag lot's pole narrower than the drive, a lane boxed in a corner by a skewed side line), so the parking as drawn has no way in (drive-to-side-line, 2026-12-06). No longer raised since Steph 2026-12-07 (rulings.yaml 2026-12-07-no-drive-as-placed-red): the miss is the failing check DRIVE_NO_STREET, RED"
+    description: "No drive as wide as the plan's lane runs from the drawn parking court or lane to a street, alley or private road line over the lot, clear of the building: neither the lane run on straight nor any route the lot leaves reaches one (a flag lot's pole narrower than the drive, a lane boxed in a corner by a skewed side line), so the parking as drawn has no way in. No longer raised since Steph 2026-12-07 (rulings.yaml 2026-12-07-no-drive-as-placed-red): the miss is RED on its own"
     kind: categorical
     risk: possible
     severity: 4
@@ -2156,7 +2156,7 @@ types:
     approved_on: null
     raised_from: [WINDOWS_SHORT, WINDOWS_SIDE_DOOR, WINDOWS_FRONT, WINDOWS_HOME1_END, WINDOWS_FAR_END, WINDOWS_SEVERAL, WINDOWS_BARE_BASE, WINDOWS_UNCHECKED]
   WINDOWS-HELD:
-    description: "A wall of our building that faces a street, as the plan is drawn, has less window and door than the place's code asks of it, and no building Steph has approved is shown to have enough there, so the lot is YELLOW, never RED for it (Steph, 2026-12-27, rulings.yaml 2026-12-27-window-miss-turns-yellow; FOLLOWUPS 187). A lot that works through the side-door building alone is held too where its windows could not be judged (window_rules.yaml `side_door_only`, coordinator call 2026-12-27)"
+    description: "A wall of our building that faces a street, as the plan is drawn, has less window and door than the place's code asks of it, and no building Steph has approved is shown to have enough there, so the lot is YELLOW, never RED for it (Steph, 2026-12-27, rulings.yaml 2026-12-27-window-miss-turns-yellow; FOLLOWUPS 187). A lot that works through the side-door building alone is held too where its windows could not be judged (coordinator call 2026-12-27)"
     kind: categorical
     risk: possible
     severity: 4
@@ -2171,7 +2171,7 @@ types:
     approved_on: null
     raised_from: [WINDOWS_SHORT, WINDOWS_SIDE_DOOR, WINDOWS_FRONT, WINDOWS_HOME1_END, WINDOWS_FAR_END, WINDOWS_SEVERAL, WINDOWS_BARE_BASE, WINDOWS_UNCHECKED]
   WINDOWS-NEAR:
-    description: "A wall of our building that faces a street, counted by its glass, has within 5 percent of the window and door its place's code asks, over or under: the answer there rests on the factory's estimate of the glass, as no window maker is chosen. A note only, whether the lot has enough or not: no colour comes from it (FOLLOWUPS 187; the share is window_rules.yaml `glass_estimate_within`)"
+    description: "A wall of our building that faces a street, counted by its glass, has within 5 percent of the window and door its place's code asks, over or under: the answer there rests on the factory's estimate of the glass, as no window maker is chosen. A note only, whether the lot has enough or not: no colour comes from it (FOLLOWUPS 187)"
     kind: categorical
     risk: possible
     severity: 1
@@ -2291,7 +2291,7 @@ types:
     approved_on: null
     raised_from: [CLOSER_LOOK_L_COURT_UNDRAWN]
   ACCESS-STREET-SETBACK:
-    description: "The drawn drive lane runs through the 5 ft street setback Portland requires on a street line facing an RF-RM2 or RMP zone across a local service street, on a lot with more than one street frontage; 33.130.215.B.1.b(1) bars vehicle access through that setback unless that street is the site's only frontage (CM2, CM3, CE, CX; FOLLOWUPS 222). The street's TSP class and the exception on or within 100 ft of the lot's own transit street line are read where the city's maps answer them (pdx-corner-reads 2026-12-19); an unread class is taken as local service, and a transit street the lot does not front may still lift the bar, so YELLOW, never RED"
+    description: "The drawn drive lane runs through the 5 ft street setback Portland requires on a street line facing an RF-RM2 or RMP zone across a local service street, on a lot with more than one street frontage; 33.130.215.B.1.b(1) bars vehicle access through that setback unless that street is the site's only frontage (CM2, CM3, CE, CX; FOLLOWUPS 222). The street's TSP class and the exception on or within 100 ft of the lot's own transit street line are read where the city's maps answer them; an unread class is taken as local service, and a transit street the lot does not front may still lift the bar, so YELLOW, never RED"
     kind: categorical
     risk: possible
     severity: 4
@@ -2505,7 +2505,7 @@ types:
     approved_on: null
     raised_from: [PDX_MAIN_STREET_SETBACK]
   PDX-MAIN-STREET-ACTIVE-USE:
-    description: "A lot in Portland's Centers Main Street overlay (\"m\"): PCC 33.415.200 requires, on a site with frontage on a transit street, that 25% of the ground level floor area within 100 ft of that street be a non-residential active use (retail, office, daycare and the like). The four homes have none. Development that includes a residential use is exempt until January 1, 2029 (and 33.415.340's 60% ground floor windows wait for the same day): screened under the law of an earlier day the flag sits below the yellow line and says when the exemption ends; from that day it is a closer look. No map of the city's transit streets is held, so every street is taken as one (FOLLOWUPS 78)."
+    description: "A lot in Portland's Centers Main Street overlay (\"m\"): PCC 33.415.200 requires, on a site with frontage on a transit street, that 25% of the ground level floor area within 100 ft of that street be a non-residential active use (retail, office, daycare and the like). The four homes have none. Development that includes a residential use is exempt until January 1, 2029 (and 33.415.340's 60% ground floor windows wait for the same day): screened under the law of an earlier day the flag is a note only and says when the exemption ends; from that day it is a closer look. No map of the city's transit streets is held, so every street is taken as one (FOLLOWUPS 78)."
     kind: categorical
     risk: possible
     severity: 5
@@ -2610,7 +2610,7 @@ types:
     approved_on: null
     raised_from: [POWER_OVER_PAVING_NOTED]
   PIPE-MAP-NOT-HELD:
-    description: "No water, storm or sewer pipe map measured a GREEN's drawn building: none is held for the lot's place, or the lot lies past the edge of the one that is (more than near_ft in flats/config/utility_ground.yaml from any of its pipes). A note only: the colour does not move (FOLLOWUPS 533)"
+    description: "No water, storm or sewer pipe map measured a GREEN's drawn building: none is held for the lot's place, or the lot lies past the edge of the one that is (too far from any pipe on it for the map to say). A note only: the colour does not move (FOLLOWUPS 533)"
     kind: categorical
     risk: possible
     severity: 1
@@ -2775,7 +2775,7 @@ types:
     approved_on: null
     raised_from: [FOUNDATION_UNMEASURED]
   FOUNDATION-CAP-CLOSE:
-    description: "The best foundation method clears the six-step cap at every door, but its worst door is within 2 in under the 51.5 in cap (FD8 2a). A note only: below the yellow line, so the colour does not move."
+    description: "The best foundation method clears the six-step cap at every door, but its worst door is within 2 in under the 51.5 in cap (FD8 2a). A note only: the colour does not move."
     kind: categorical
     risk: possible
     severity: 1
@@ -2790,7 +2790,7 @@ types:
     approved_on: null
     raised_from: [FOUNDATION_CAP_CLOSE]
   FOUNDATION-STAIR-TIGHT:
-    description: "A door's precast steps land on the parking court, the drive lane, past the lot line or in a required yard by half a foot or less: inside the tolerance the building's own fit has, so not a failure (Steph 2026-12-14, rulings.yaml 2026-12-14-steps-inch-not-a-failure, \"no, missing by about an inch is not a failure\"). A note only, as FIT-TIGHT is: the colour does not move; the survey decides it."
+    description: "A door's precast steps land on the parking court, the drive lane, past the lot line or in a required yard by half a foot or less: inside the tolerance the building's own fit has, so not a failure (Steph 2026-12-14, rulings.yaml 2026-12-14-steps-inch-not-a-failure, \"no, missing by about an inch is not a failure\"). A note only, as a tight fit is: the colour does not move; the survey decides it."
     kind: categorical
     risk: possible
     severity: 1
@@ -2880,7 +2880,7 @@ types:
     approved_on: null
     raised_from: [FOUNDATION_PILES_UNREAD]
   FOUNDATION-EXPOSED-CUT:
-    description: "Gladstone (GMC 17.10.060(5), 17.12.060(5)) lets no more than 12 in of foundation show above grade, on the uphill side where the site slopes and all round where it is level. The screen's slab stands 8 in above the highest ground and is filled under on the low side, so on sloping ground it shows more than 12 in along the uphill wall; set that much into the slope (the code's own 'excavated, backfilled foundation') it meets the limit and leaves a bank under 4 ft, which the screen takes as regrading (rulings.yaml 2026-10-04-ignore-short-banks, read across to a foundation cut by the fg6-leftovers lane 2026-12-12, put to Steph). A note only: the colour does not move."
+    description: "Gladstone (GMC 17.10.060(5), 17.12.060(5)) lets no more than 12 in of foundation show above grade, on the uphill side where the site slopes and all round where it is level. Our slab stands 8 in above the highest ground and is filled under on the low side, so on sloping ground it shows more than 12 in along the uphill wall; set that much into the slope (the code's own 'excavated, backfilled foundation') it meets the limit and leaves a bank under 4 ft, which the screen takes as regrading (rulings.yaml 2026-10-04-ignore-short-banks, read across to a foundation cut by the fg6-leftovers lane 2026-12-12, put to Steph). A note only: the colour does not move."
     kind: categorical
     risk: possible
     severity: 1
@@ -3016,7 +3016,7 @@ types:
     approved_on: null
     raised_from: [PDX_DESIGN_STANDARDS]
   PDX-DESIGN-CORNER:
-    description: "Portland's design standard C1, Corner Features on a Building (Table 420-2, required), may reach the lot: on a corner lot in a neighborhood or town center where the zoning requires no minimum street setback, a main entrance to a lobby or commercial tenant space must stand at the corner or face a corner plaza (33.420.txt#L325-L357), which four townhouses do not have, and a proposal missing it goes to design review (#L232-L233). Steph 2026-12-07 (rulings.yaml 2026-12-07-pdx-design-corner-red): where it surely reaches the lot it is RED (check pdx_design_corner); this flag holds a lot where it may: the lot is cut by a center's outline on the City's adopted centers layer, or in a center of a type the code may mean, the design overlay is taken rather than read (EX), a CX street line may take a civic corridor or across-the-street setback, or the corner is not read."
+    description: "Portland's design standard C1, Corner Features on a Building (Table 420-2, required), may reach the lot: on a corner lot in a neighborhood or town center where the zoning requires no minimum street setback, a main entrance to a lobby or commercial tenant space must stand at the corner or face a corner plaza (33.420.txt#L325-L357), which four townhouses do not have, and a proposal missing it goes to design review (#L232-L233). Steph 2026-12-07 (rulings.yaml 2026-12-07-pdx-design-corner-red): where it surely reaches the lot it is RED; this flag holds a lot where it may: the lot is cut by a center's outline on the City's adopted centers layer, or in a center of a type the code may mean, the design overlay is taken rather than read (EX), a CX street line may take a civic corridor or across-the-street setback, or the corner is not read."
     kind: categorical
     risk: possible
     severity: 5
@@ -3154,7 +3154,7 @@ types:
     approved_on: null
     raised_from: [CLOSER_LOOK_ROOF_CORNICE]
   HEIGHT-AS-MEASURED:
-    description: "The code sets a MINIMUM building height the pod meets only on its overall 20 ft: its structure is 18 ft 4 in above the slab (two 8 ft walls, two 14 in trusses), and the slab's rise above grade, the roofing and any parapet are unstated, while each city measures from its own grade to its own top (Tigard 18.40.040 to the top of the parapet from the highest adjoining ground; Washington County 106-101.1 to the roof surface from the curb or the average grade; Tualatin states no method). Steph 2026-11-12 (rulings.yaml 2026-11-12-height-measured-per-city): not shown met until each definition is read and the slab, roofing and parapet are known. YELLOW with this flag, not RED (the bounds are the structure the pod shows and the floor asked, feet). Since the same day's 2026-11-12-pod-height-19ft-1in-no-parapet a design that states its measured height (pod80x25@3: 19 ft 1 in) is tested on it directly, a floor above it a miss; this flag reaches only a design that states none"
+    description: "The code sets a MINIMUM building height the pod meets only on its overall 20 ft: its structure is 18 ft 4 in above the slab (two 8 ft walls, two 14 in trusses), and the slab's rise above grade, the roofing and any parapet are unstated, while each city measures from its own grade to its own top (Tigard 18.40.040 to the top of the parapet from the highest adjoining ground; Washington County 106-101.1 to the roof surface from the curb or the average grade; Tualatin states no method). Steph 2026-11-12 (rulings.yaml 2026-11-12-height-measured-per-city): not shown met until each definition is read and the slab, roofing and parapet are known. YELLOW with this flag, not RED (the bounds are the structure the pod shows and the floor asked, feet). Since the same day's 2026-11-12-pod-height-19ft-1in-no-parapet a design that states its measured height (the present building: 19 ft 1 in) is tested on it directly, a floor above it a miss; this flag reaches only a design that states none"
     kind: parametric
     risk: possible
     severity: 4
@@ -3184,7 +3184,7 @@ types:
     approved_on: null
     raised_from: [CLOSER_LOOK_ROOF_GARDEN]
   DRIVEWAY-STATE-OVERRIDE:
-    description: "The city's code asks one driveway approach for every N dwelling units (Oregon City 16.12.035.F: every two, which is two for the four-unit pod), and state law overrides it: a Large City may not scale a design standard, driveways included, by the number of dwelling units (OAR 660-046-0225(1)(c), 660-046-0020(4)), so the plan's one shared drive stands. A record of the city's rule, below the yellow line; it returns as DRIVEWAY-SECOND-APPROACH if the override is ever removed"
+    description: "The city's code asks one driveway approach for every N dwelling units (Oregon City 16.12.035.F: every two, which is two for the four-unit pod), and state law overrides it: a Large City may not scale a design standard, driveways included, by the number of dwelling units (OAR 660-046-0225(1)(c), 660-046-0020(4)), so the plan's one shared drive stands. A note of the city's rule only, the colour does not move; the second driveway is an open question again if state law ever changes"
     kind: parametric
     risk: remote
     # Records the override, never holds a green: below the yellow line.
@@ -3215,7 +3215,7 @@ types:
     approved_on: null
     raised_from: [CLOSER_LOOK_RESOURCE]
   REVIEW-CONDITIONS:
-    description: "The pod is taken here only through a review whose standards are clear and measurable but whose decider may add conditions, or whose criteria also weigh judgement words (\"compatible\", \"character\"). The fact says which: `conditions` or `judgement` (the zone's review, named in the citation), or, in Washington County, `buildable_area` (the lot is past the quick Type I review's size limit and four homes miss the district's minimum density) or `standard_plat` (the Type I path needs a lot made by a standard subdivision or partition plat, and the county's legal description for the lot does not show one older than middle housing land divisions: it reads acres or part of a lot, names a middle housing land division or a plat that may postdate them, or was not read; FOLLOWUPS 83), either of which leaves the Type II review, on which the county may add conditions (CDC 207-5). Steph 2026-10-14: \"If it's otherwise clear and measurable, but there is a 'may add conditions', yellow.\" Never red, never green."
+    description: "The pod is taken here only through a review whose standards are clear and measurable but whose decider may add conditions, or whose criteria also weigh judgement words (\"compatible\", \"character\"). That is the zone's own review, named in the citation, or, in Washington County, one of two: the lot is past the quick Type I review's size limit and four homes miss the district's minimum density, or the Type I path needs a lot made by a standard subdivision or partition plat, and the county's legal description for the lot does not show one older than middle housing land divisions: it reads acres or part of a lot, names a middle housing land division or a plat that may postdate them, or was not read (FOLLOWUPS 83); either leaves the Type II review, on which the county may add conditions (CDC 207-5). Steph 2026-10-14: \"If it's otherwise clear and measurable, but there is a 'may add conditions', yellow.\" Never red, never green."
     kind: categorical
     risk: possible
     severity: 5
@@ -3230,7 +3230,7 @@ types:
     approved_on: null
     raised_from: [CLOSER_LOOK_REVIEW_CONDITIONS]
   CLEAR-OBJECTIVE:
-    description: "State law voids the judgement test; the city may refuse at first and an appeal may be needed. The pod's path here was a conditional use, a review decided on judgement words, or a review that may add conditions -- the fact says which (`conditional_use`, `judgement_review`, `conditions`, `judgement`, Washington County's `buildable_area` / `standard_plat`, or `steps_judgement`: a door's steps stand in a required yard only as a code sentence allows on a judgement left to the city, Sherwood 16.60.030.A's open stairways 'when so placed as not to obstruct light and ventilation' -- coordinator call 2026-12-13-steps-judgement-clear-objective, by analogy). ORS 197A.400 lets a city or county apply only clear and objective standards to housing inside an urban growth boundary (East Park v. Salem, LUBA 2022), so the lot is judged on its measured standards alone, and any condition the review adds must itself be clear and objective. Steph 2026-10-15 (FOLLOWUPS 85): GREEN with this flag. Not raised outside a UGB, in the statute's own exceptions (Portland's central city and Gateway, historic areas), for a use the code does not list, or where a measured standard is missed."
+    description: "State law voids the judgement test; the city may refuse at first and an appeal may be needed. The pod's path here was a conditional use, a review decided on judgement words, or a review that may add conditions (or a door's steps stand in a required yard only as a code sentence allows on a judgement left to the city, Sherwood 16.60.030.A's open stairways 'when so placed as not to obstruct light and ventilation' -- coordinator call 2026-12-13-steps-judgement-clear-objective). ORS 197A.400 lets a city or county apply only clear and objective standards to housing inside an urban growth boundary (East Park v. Salem, LUBA 2022), so the lot is judged on its measured standards alone, and any condition the review adds must itself be clear and objective. Steph 2026-10-15 (FOLLOWUPS 85): GREEN with this flag. Not raised outside a UGB, in the statute's own exceptions (Portland's central city and Gateway, historic areas), for a use the code does not list, or where a measured standard is missed."
     kind: categorical
     risk: unlikely
     # Steph 2026-10-15: "the flag sits below the yellow line" -- severity 2,
@@ -3781,7 +3781,7 @@ types:
     approved_on: null
     raised_from: [FACT_UNOBSERVED, FACT_ASSUMED]
   FACT-ABUTS-COOPER-MOUNTAIN-NATURE-PARK:
-    description: "Whether the lot shares a property line with Cooper Mountain Nature Park, where every CM zone asks a 25 ft side or rear yard landscaped as a native plantings buffer (BDC Table 20.22.15 G.6 and note 25, 20.22.15.txt#L58-L61,L195). Read from the park as Metro ORCA and THPRD draw it: a lot within reach is held for a closer look, the 25 ft not charged (wash-gaps-2, 2026-12-05)"
+    description: "Whether the lot shares a property line with Cooper Mountain Nature Park, where every CM zone asks a 25 ft side or rear yard landscaped as a native plantings buffer (BDC Table 20.22.15 G.6 and note 25, 20.22.15.txt#L58-L61,L195). Read from the park as Metro ORCA and THPRD draw it: a lot within reach is held for a closer look, the 25 ft not charged"
     kind: categorical
     risk: possible
     severity: 5
@@ -3796,7 +3796,7 @@ types:
     approved_on: null
     raised_from: [FACT_UNOBSERVED, FACT_ASSUMED]
   FACT-COOPER-MOUNTAIN-RESOURCE-OVERLAY:
-    description: "Whether the lot lies within 25 ft of Beaverton's Cooper Mountain Resource Overlay, where new structures need an exemption or a Resource Overlay application and only work more than 25 ft away is exempt (BDC 60.37.10.1, 60.37.20.1.E, 60.37.25.1.B). Read from the city's overlay layer: a lot within reach is held for a closer look (wash-gaps-2, 2026-12-05)"
+    description: "Whether the lot lies within 25 ft of Beaverton's Cooper Mountain Resource Overlay, where new structures need an exemption or a Resource Overlay application and only work more than 25 ft away is exempt (BDC 60.37.10.1, 60.37.20.1.E, 60.37.25.1.B). Read from the city's overlay layer: a lot within reach is held for a closer look"
     kind: categorical
     risk: possible
     severity: 5
@@ -3811,7 +3811,7 @@ types:
     approved_on: null
     raised_from: [FACT_UNOBSERVED, FACT_ASSUMED]
   FACT-COOPER-MOUNTAIN-PARKS-OVERLAY:
-    description: "Whether the lot includes Beaverton's Cooper Mountain Parks Overlay: there the site's required open space must go inside the overlay first, joined to the overlay open space next door, and be recorded as a separate tract (BDC 20.22.45.4, 20.22.45.txt#L28-L29,L36,L42). Read from the city's overlay layer: a lot that includes or touches it is held for a closer look (coverage wave 1, 2026-12-05; mapped wash-gaps-2)"
+    description: "Whether the lot includes Beaverton's Cooper Mountain Parks Overlay: there the site's required open space must go inside the overlay first, joined to the overlay open space next door, and be recorded as a separate tract (BDC 20.22.45.4, 20.22.45.txt#L28-L29,L36,L42). Read from the city's overlay layer: a lot that includes or touches it is held for a closer look"
     kind: categorical
     risk: possible
     severity: 5
@@ -3826,7 +3826,7 @@ types:
     approved_on: null
     raised_from: [FACT_UNOBSERVED, FACT_ASSUMED]
   FACT-KING-CITY-REGULATING-PLAN-RESERVED:
-    description: "Whether the lot lies on ground King City's Kingston Terrace Regulating Plan reserves in the Town Center for the Municipal Zone (City Hall, library, the pump station site) or for public parks and open space (KCMC 16.114.100.B.2-B.4, 16.114.100.txt#L22-L26,L30-L31). The plan is a picture in the code; its reserves are traced and grown 150 ft for the tracing's uncertainty, and a lot touching that area is held for a closer look (coverage wave 1, wash-gaps-2 2026-12-05)"
+    description: "Whether the lot lies on ground King City's Kingston Terrace Regulating Plan reserves in the Town Center for the Municipal Zone (City Hall, library, the pump station site) or for public parks and open space (KCMC 16.114.100.B.2-B.4, 16.114.100.txt#L22-L26,L30-L31). The plan is a picture in the code; its reserves are traced and grown 150 ft for the tracing's uncertainty, and a lot touching that area is held for a closer look"
     kind: categorical
     risk: possible
     severity: 5
@@ -3886,7 +3886,7 @@ types:
     approved_on: null
     raised_from: [FACT_UNOBSERVED, FACT_ASSUMED]
   FACT-ESTACADA-STREET-WIDENING-UNREAD:
-    description: "Estacada's Downtown (D) zone adds a special street setback where the abutting street is proposed for widening or relocation: the front or street-side minimum 'plus one-half of the ultimate planned street right-of-way width, as measured from the street centerline' (EMC 16.26.040 (C)(4)); which downtown streets the 2024 TSP proposes to widen is not read per street line, so the yard is unknown on every D lot (lane cov-clack-b, 2026-12-05)"
+    description: "Estacada's Downtown (D) zone adds a special street setback where the abutting street is proposed for widening or relocation: the front or street-side minimum 'plus one-half of the ultimate planned street right-of-way width, as measured from the street centerline' (EMC 16.26.040 (C)(4)); which downtown streets the 2024 TSP proposes to widen is not read per street line, so the yard is unknown on every D lot"
     kind: categorical
     risk: possible
     severity: 5
@@ -4141,7 +4141,7 @@ types:
     approved_on: null
     raised_from: [FACT_UNOBSERVED, FACT_ASSUMED]
   FACT-HAPPY-VALLEY-CENTER-OVERLAY:
-    description: "Whether the lot lies inside a Happy Valley center overlay (Pleasant Valley Neighborhood Center or Carver Riverfront Center, HVMC 16.36, 16.37). The answer only carries HAPPY-VALLEY-CENTER-PLAN, below the yellow line (Steph 2026-11-30), so no standard leans on it"
+    description: "Whether the lot lies inside a Happy Valley center overlay (Pleasant Valley Neighborhood Center or Carver Riverfront Center, HVMC 16.36, 16.37). The answer is a note only, the colour does not move (Steph 2026-11-30), so no standard leans on it"
     kind: categorical
     risk: unlikely
     # No standard turns on the fact since 2026-11-30; at worst it carries a
@@ -4713,7 +4713,7 @@ types:
     approved_on: null
     raised_from: [FACT_UNOBSERVED, FACT_ASSUMED]
   FACT-BETHANY-ASC-1:
-    description: "Whether the lot lies in Bethany Community Plan Area of Special Concern 1 (Central Bethany), whose development follows the 1994 Central Bethany Planned Development's conditions of approval. The answer only carries BETHANY-ASC1-PD-CONDITIONS, below the yellow line (Steph 2026-10-30), so no standard leans on it"
+    description: "Whether the lot lies in Bethany Community Plan Area of Special Concern 1 (Central Bethany), whose development follows the 1994 Central Bethany Planned Development's conditions of approval. The answer is a note only, the colour does not move (Steph 2026-10-30), so no standard leans on it"
     kind: categorical
     risk: unlikely
     # No standard turns on the fact; at worst it carries a flag below the line.
@@ -4729,7 +4729,7 @@ types:
     approved_on: null
     raised_from: [FACT_UNOBSERVED, FACT_ASSUMED]
   FACT-HILLSBORO-ACTIVE-USE-STREET:
-    description: "Whether a street line of the Hillsboro lot abuts a South Hillsboro Active Use Street as Figure 12.65.930-A draws it. The answer only carries HILLSBORO-ACTIVE-USE-MAP-ILLUSTRATIVE, below the yellow line (Steph 2026-11-04), so no standard leans on it"
+    description: "Whether a street line of the Hillsboro lot abuts a South Hillsboro Active Use Street as Figure 12.65.930-A draws it. The answer is a note only, the colour does not move (Steph 2026-11-04), so no standard leans on it"
     kind: categorical
     risk: unlikely
     # No standard turns on the fact; at worst it carries a flag below the line.
@@ -5056,7 +5056,7 @@ types:
     approved_on: null
     raised_from: [FACT_UNOBSERVED, FACT_ASSUMED]
   FACT-RALEIGH-HILLS-ASC-U:
-    description: "Whether the lot is Raleigh Hills - Garden Home Community Plan Area of Special Concern U (taxlot 1S123AA00100). The answer only carries RALEIGH-HILLS-ASC-U-CASE-74-96C, below the yellow line; the lot's colour comes from the plan-rule hold (Steph 2026-10-31)"
+    description: "Whether the lot is Raleigh Hills - Garden Home Community Plan Area of Special Concern U (taxlot 1S123AA00100). The answer is a note only; the lot's colour comes from the plan-rule hold (Steph 2026-10-31)"
     kind: categorical
     risk: unlikely
     # No standard turns on the fact; it only carries a flag below the line.
@@ -5133,7 +5133,7 @@ types:
     approved_on: null
     raised_from: [FACT_UNOBSERVED, FACT_ASSUMED]
   FACT-PDX-JOHNSON-CREEK-LAND-DIVISION:
-    description: "Whether the lot lies where a Johnson Creek Basin land-division rule reaches: the South subdistrict's slope-class density (PCC 33.537.140.E) or the Flood Risk Area's limits (33.537.160). Both govern land divisions only, so they reach the pod as four townhouses on unit lots and not as one building on the one lot; on the townhouse form the lot is held under FACT-PDX-JOHNSON-CREEK-UNMEASURED"
+    description: "Whether the lot lies where a Johnson Creek Basin land-division rule reaches: the South subdistrict's slope-class density (PCC 33.537.140.E) or the Flood Risk Area's limits (33.537.160). Both govern land divisions only, so they reach the pod as four townhouses on unit lots and not as one building on the one lot; on the townhouse form the lot is held as one of the district's unmeasured rules"
     kind: categorical
     risk: possible
     severity: 5
@@ -5523,7 +5523,7 @@ types:
     approved_on: null
     raised_from: [FACT_UNOBSERVED, FACT_ASSUMED]
   FACT-PDX-PLAN-DISTRICT-UNMEASURED:
-    description: "Whether the lot lies where a Portland plan district rule reaches the pod that nothing measures: parking and driveway limits against named streets and light rail (East Corridor, Hollywood, Lombard, North Interstate), required building lines, minimum floor area ratios above the pod's, the West Portland Employment Focus Area and quarter-depth rear setback, Macadam's wall-plane setbacks, the Linnton Hillside lot-of-record rule, or Glendoveer's flag-lot standards on an R7 lot whose shape could be a flag lot; and, batch B, parking and access against Gateway streets and light rail and Northwest main streets, minimum floor area ratios in Northwest and Central City, Northwest's 20 percent residential limit, map-only heights below the pod's (Northwest, Columbia South Shore, Central City, Marquam Hill), Sandy Boulevard facade orientation, the Powell Boulevard sound wall, South Auditorium's landscaped street edge, Hayden Island's commercial height step and floor area rules, and York's required non-residential floor area on EX sites (Subdistricts B, D, E and F). Gateway and East Corridor lots are not left on it: their parking rules are measured on the drawn plan (MEASURE-PDX-PLAN-PARKING, 2026-12-05); nor, since pdx-plan-measures-2 (2026-12-05), are Northwest, North Interstate, Hollywood (outside Subdistrict A), Sandy, Hayden Island and Lombard lots whose every held rule is measured on the plan (MEASURE-PDX-PLAN-RULE) or read in the zone file (the Northwest minimum FAR, the North Interstate building lines, Hayden Island's maximum setbacks)"
+    description: "Whether the lot lies where a Portland plan district rule reaches the pod that nothing measures: parking and driveway limits against named streets and light rail (East Corridor, Hollywood, Lombard, North Interstate), required building lines, minimum floor area ratios above the pod's, the West Portland Employment Focus Area and quarter-depth rear setback, Macadam's wall-plane setbacks, the Linnton Hillside lot-of-record rule, or Glendoveer's flag-lot standards on an R7 lot whose shape could be a flag lot; and parking and access against Gateway streets and light rail and Northwest main streets, minimum floor area ratios in Northwest and Central City, Northwest's 20 percent residential limit, map-only heights below the pod's (Northwest, Columbia South Shore, Central City, Marquam Hill), Sandy Boulevard facade orientation, the Powell Boulevard sound wall, South Auditorium's landscaped street edge, Hayden Island's commercial height step and floor area rules, and York's required non-residential floor area on EX sites (Subdistricts B, D, E and F). Gateway and East Corridor lots are not left on it: their parking rules are measured on the drawn plan; nor are Northwest, North Interstate, Hollywood (outside Subdistrict A), Sandy, Hayden Island and Lombard lots whose every held rule is measured on the plan or read in the zone file (the Northwest minimum FAR, the North Interstate building lines, Hayden Island's maximum setbacks)"
     kind: categorical
     risk: possible
     severity: 5
@@ -5570,7 +5570,7 @@ types:
   # 2026-12-06 (wash-408-5): CDC 408-5 off the connectivity maps, modelled on
   # FACT-WASHINGTON-SPECIAL-AREA-STREET. Unobserved, severity 5 holds YELLOW.
   FACT-ABUTS-STUB-STREET:
-    description: "Whether a public street ends at the lot's line, so that it is to be carried on into or through the site (Washington County CDC 408-5.3, 408-6.2 E, 418-2.3): a street connection owed, which fails the pod's parking court (check parking_lot_street, Steph 2026-12-05); unknown where the street's end lies near the lot but not surely on it, or where s1's street ends were not read"
+    description: "Whether a public street ends at the lot's line, so that it is to be carried on into or through the site (Washington County CDC 408-5.3, 408-6.2 E, 418-2.3): a street connection owed, which fails the pod's parking court (Steph 2026-12-05); unknown where the street's end lies near the lot but not surely on it, or where the streets' ends were not read"
     kind: categorical
     risk: possible
     severity: 5
@@ -5585,7 +5585,7 @@ types:
     approved_on: null
     raised_from: [FACT_UNOBSERVED, FACT_ASSUMED]
   FACT-WASHINGTON-PEDESTRIAN-BICYCLE-DISTRICT:
-    description: "Whether the lot lies in a Pedestrian/Bicycle District on the Washington County TSP Pedestrian System map, where CDC 408-6 owes on-site streets for a new parking lot as on the Local Street Connectivity lands (coordinator call 2026-12-06-washco-ped-bike-district-same-as-connectivity-lands): inside is RED (check parking_lot_street); a lot the district's line cuts is held"
+    description: "Whether the lot lies in a Pedestrian/Bicycle District on the Washington County TSP Pedestrian System map, where CDC 408-6 owes on-site streets for a new parking lot as on the Local Street Connectivity lands (coordinator call 2026-12-06-washco-ped-bike-district-same-as-connectivity-lands): inside is RED; a lot the district's line cuts is held"
     kind: categorical
     risk: possible
     severity: 5
@@ -5714,7 +5714,7 @@ types:
     approved_on: null
     raised_from: [JURISDICTION_OFF]
   LOT-OUTSIDE-UGB:
-    description: "The lot lies outside the urban growth boundary, where the screen does not measure (superseded 2026-12-05 by OUTSIDE-UGB; kept so results stored before the next full re-screen still read)"
+    description: "The lot lies outside the urban growth boundary, where nothing is measured"
     kind: categorical
     risk: likely
     severity: 9
@@ -5763,7 +5763,7 @@ types:
     approved_on: null
     raised_from: [JURISDICTION_OFF]
   CITY-CODE-NOT-HELD:
-    description: "The lot's city is not encoded yet: chapters of its code wait on a person saving them (no city carries it since Forest Grove and Molalla were encoded, rel19)"
+    description: "The lot's city is not encoded yet: chapters of its code wait on a person saving them (no city has been in this place since Forest Grove and Molalla were read)"
     kind: categorical
     risk: possible
     severity: 8

@@ -26,7 +26,7 @@ import re
 from collections.abc import Callable
 from datetime import date
 
-__all__ = ["plain", "ruling_label"]
+__all__ = ["leftover_codes", "plain", "ruled_out", "ruling_label"]
 
 _DATE = r"\d{4}-\d{2}-\d{2}"
 #: A ruling id: a date then a hyphenated slug, not inside a longer token
@@ -66,8 +66,65 @@ def ruling_label(key: str | None) -> str:
 
 # --- our references, in the order they are taken --------------------------
 
+#: Who made a call that was not Steph's, as the register opens it.
+_CALLS = {
+    "CALL": "Our working call", "READING": "Our reading", "READINGS": "Our readings", "TEST": "Our test",
+    "CONFIRMED": "Our working call, confirmed", "CORRECTION": "Our correction",
+}
+
+
+def _call(m: re.Match[str]) -> str:
+    words = _CALLS[m.group(1)]
+    opens = not m.string[: m.start()].strip() or m.string[: m.start()].rstrip()[-1] in ".:!?;"
+    return words if opens else words[0].lower() + words[1:]
+
+
+#: A code name a stored note or a ruling carries, in words. One met on the page
+#: and not listed here fails ``tests/api/test_flats_page_codes.py`` (FOLLOWUPS 565).
+_CODES: tuple[tuple[str, str], ...] = (
+    (r"\(parking_lot_line_buffer_binds stays unset\)", ""),
+    (r"\s*\(check \w+_\w+\)", ""),
+    (r",\s*lotdims _CLIP_MAX_FT\b", ""),
+    (r",\s*clear_objective_housing true\b", ""),
+    (r",\s*kenton_required_building_lines\b", ""),
+    (r"[;,:]?\s*memory feedback_\w+", ""),
+    (r"[;,:]?\s*`unless: \[unit_lots\]`", ""),
+    (r"\btakes min_building_height_ft 25\b", "takes a 25 ft minimum building height"),
+    (r"\bclackamas_wqra_nhd\b", "the county's mapped streams"),
+    (r"\bdedicated_sqft\b", "the area given up"),
+    (r"\brow_to_centerline_every_street_width_by_class\b", "the widths printed by street class"),
+    (r'"?\bapplicant_choice\b"?', "the applicant's choice"),
+    (r"`?\bresidential_use:? false\b`?", "not residential"),
+    (r"`?\bstreet_end\b`?", "the street's end"),
+    (r"\bentry's private_class\b", "city's class for a private drive"),
+    (r"\bPBOT_Maintenance\b", "the city's street maintenance map,"),
+    # A place in our code: "flats.geom.corridor.CORRIDOR_REACH_FT".
+    (r"(?:,\s*)?\b(?:flats|quadfit|front_max_place)(?:\.[A-Za-z_]+)+", ""),
+    # Release numbers and the readings made for them.
+    (r"\s*\((?:rel\d+\w*(?:,\s*|\s+and\s+)?)+\)", ""),
+    (r"\bthe rel\d+\w* move read\b", "our reading of the lots that moved"),
+    # A reference number of the map's own, which nobody can look up on the page.
+    (r"\bOpenStreetMap (?:way|relation|node)/\d+", "OpenStreetMap"),
+    (r"\((?:way|relation|node) \d+: ", "("),
+    (r"\bbelow the\s+yellow line\b", "too small to change the colour"),
+    (r"\bper the OpenStreetMap\b", "per OpenStreetMap"),
+    (r",?\s*marked SUSPECT_[A-Z_]+ at intake", ""),
+)
+
 _FOLLOWUP_NUM = r"\d+[A-Za-z]?(?:\([a-z0-9]+\))?"
 _SUBS: tuple[tuple[re.Pattern[str], Callable[[re.Match[str]], str]], ...] = (
+    *((re.compile(a), lambda m, b=b: b) for a, b in _CODES),
+    # "COORDINATOR CALL 2026-12-23 (worker pdx-corner-reads); Steph may overrule."
+    (re.compile(
+        rf"\bCOORDINATOR(?:'S)?\s+({'|'.join(sorted(_CALLS, key=len, reverse=True))})\b(?:\s+{_DATE}(?![\w-]))?"
+        r"(?:\s*\((?:worker|lane)\s+[\w-]+\))?"
+    ), _call),
+    (re.compile(rf"\bLANE READING(?:\s+{_DATE}(?![\w-]))?"), lambda m: "Our reading"),
+    (re.compile(r"\bthe [Cc]oordinator or Steph may overrule\b"), lambda m: "we or Steph may overrule"),
+    # Who did the work: "(lane dedicate-sandy-glad, 2026-11-30)", "as lane clack-transit-trace built it".
+    (re.compile(rf"\s*\((?:{_DATE},?\s+)?(?:proposed by\s+)?(?:worker|lane)\s+[a-z0-9]+(?:-[a-z0-9]+)+(?:,?\s+{_DATE})?\)"), lambda m: ""),
+    (re.compile(r",?\s+as lane [a-z0-9]+(?:-[a-z0-9]+)+ built it"), lambda m: ""),
+    (re.compile(rf"(?<=[(;,])\s*(?:lane\s+)?[a-z][a-z0-9]*(?:-[a-z0-9]+)+,?\s+{_DATE}(?=\s*[,;)])"), lambda m: _mark()),
     # A code library file by its full path: the short form the page uses elsewhere.
     (re.compile(r"(?<![\w/.-])flats/provenance/docs/"), lambda m: ""),
     # A hold that opens with its follow-up number: "534 calls the narrow strip ...".
@@ -122,7 +179,7 @@ _SUBS: tuple[tuple[re.Pattern[str], Callable[[re.Match[str]], str]], ...] = (
 
 #: Words after which a reference is what the sentence points at, so it is
 #: named ("our ruling of ...") rather than dropped.
-_POINTING = ("of", "see", "since", "under", "by", "per", "after", "before", "from", "on", "with")
+_POINTING = ("of", "to", "see", "since", "under", "by", "per", "after", "before", "from", "on", "with")
 
 _TIDY: tuple[tuple[str, str], ...] = (
     (r"\(\s*[,;:]?\s*\)", ""),
@@ -140,6 +197,9 @@ _TIDY: tuple[tuple[str, str], ...] = (
     (r"\(\s*--\s*", "("),
     (r"\s*--\s*--\s*", " -- "),
     (r"[ \t]{2,}", " "),
+    (r"\s*\((?:rel\d+\w*[,\s]*)+\)", ""),
+    (r"\s*\((?:worker|lane) [a-z0-9]+(?:-[a-z0-9]+)+\)", ""),
+    (r"\ba our\b", "our own"),
 )
 
 
@@ -160,6 +220,7 @@ def _named(m: re.Match[str]) -> str:
 
 _TELL = re.compile(
     r"FOLLOWUPS|HUMAN_TODO|rulings?\b|\.yaml|[Cc]oordinator|\bfg\d|\bitem \d|\bSteph\b"
+    r"|_|yellow line|\bOpenStreetMap\b|\bCOORDINATOR\b|\bLANE\b|\blane [a-z]|\bworker\b|\brel\d|\b(?:way|relation|node) \d|-[a-z0-9]+,? \d{4}-"
     r"|^\d{3} calls the |\b(?:flats|app|scripts|docs)/|\.json|\.geojson|\.py\b|" + _KEY
 )
 
@@ -212,3 +273,40 @@ def plain(text: str | None) -> str:
     out = re.sub(r"\s*--\s*$", "", out).strip()
     out = re.sub(r"(?<=[.!?] )our\b", "Our", out)
     return out or str(text)
+
+
+def ruled_out(source: str | None) -> tuple[str, str]:
+    """What the county's records or the map say a lot is, and who says it, off
+    the note of a lot they rule out: ``"a mall or shopping center, per the
+    OpenStreetMap (way 93292071: Eastport Plaza, 44.4 acres of shops)"`` ->
+    ``("a mall or shopping center", "per OpenStreetMap (Eastport Plaza, 44.4
+    acres of shops)")``. Two empty strings where nothing is noted."""
+    text = str(source or "")
+    what, per, who = text.partition(", per the ")
+    if not per:
+        return "", text
+    who = re.sub(
+        r"^(multnomah|clackamas|washington)\b(?= (roll|owner)\b)",
+        lambda m: f"{m.group(1).title()} County" + (" tax" if m.group(2) == "roll" else ""), who,
+    )
+    # "Spring Mountain Christian Academy's campus": a name of its own takes no "the".
+    article = "" if who.startswith("OpenStreetMap") else "the "
+    return what, plain(f"per {article}{who}")
+
+
+#: What only our own working files say: a name with an underscore, a release,
+#: a batch, a numbered fix, a lane or worker, a screening house name, a file of ours.
+_LEFT = re.compile(
+    r"\b\w*[A-Za-z0-9]_\w+|\b_\w+|\b[Ff]ix [A-Z0-9]\b|\bgap-fix\w*|\brel\d+\w*|\bmove read\b|\bbatch\b|\bbatch-\d|\bquadfit\b"
+    r"|\b(?:lane|worker) [a-z]+-[a-z0-9-]+|\bfg\d+|\bpod\d+x\d+|\bFOLLOWUPS\b|\bHUMAN_TODO\b|\b[Cc]oordinator\b|\bCOORDINATOR\b"
+    r"|\bs[1-9](?:'s)? (?:street|read)|[\w-]+\.(?:ya?ml|csv|parquet|py|geojson)\b|\bflats(?:\.\w+)+"
+    r"|\brecord for the bound\b|\bbelow the yellow line\b|\b(?:way|relation) \d{4,}|\b[a-z]+(?:-[a-z0-9]+)+,? \d{4}-\d\d-\d\d"
+)
+#: A page of the code library is a citation: "or/multnomah/portland/33.130.txt#L12".
+_CITED = re.compile(r"[\w./-]+\.(?:txt|html|pdf)(?:#L[\dL,-]+)?|https?://\S+")
+
+
+def leftover_codes(text: str | None) -> list[str]:
+    """Our own code names still in a text the page is about to show: none, or a
+    fault (``tests/api/test_flats_page_codes.py``)."""
+    return [m.group(0) for m in _LEFT.finditer(_CITED.sub(" ", str(text or "")))]

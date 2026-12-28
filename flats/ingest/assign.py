@@ -522,7 +522,7 @@ def pod_proof(lot: dict[str, Any], step: str | None, design_key: str, catalog: A
             round(area),
             round(fp.area_sqft),
             None,
-            source=f"the {design.id} footprint is {fp.width_ft:g} x {fp.depth_ft:g} ft",
+            source=f"the building's footprint is {fp.width_ft:g} x {fp.depth_ft:g} ft",
         )
     short = min(fp.width_ft, fp.depth_ft)
     if step == "too_narrow_20ft" and short >= QUADFIT_NARROW_TEST_FT:

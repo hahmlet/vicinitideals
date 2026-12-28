@@ -86,6 +86,15 @@ WORDS = {
     "stair_end": "home 1's end (left, seen from the front)",
     "plumbing_end": "the last home's end (right, seen from the front)",
 }
+#: The other text a rule's ``not_where`` sends a lot to, in words.
+OTHER_TEXT = {
+    "pdx_gateway_min_far": "Portland's Gateway plan district",
+    "pdx_hollywood_min_far": "Portland's Hollywood plan district",
+    "pdx_nw_min_far_cm2": "Portland's Northwest plan district",
+    "pdx_nw_min_far_cm3": "Portland's Northwest plan district",
+    "south_hillsboro_plan_district": "the South Hillsboro plan district",
+    "hillsboro_downtown_plan_district": "Hillsboro's Downtown plan district",
+}
 GROUPS = ("street", "front_street", "side_street", "door_street", "other_street", "not_street")
 WINDOW = ("frame", "glass", "unsaid")
 DOOR = ("slab", "slab_if_glazed", "glass")
@@ -284,6 +293,8 @@ def _rule(row: Mapping[str, Any]) -> Rule:
         raise ValueError(f"{row['id']}: {DRAWN} says which figure and where it was seen")
     if bad := set(row.get("exempt") or ()) - {"flag_lot"}:
         raise ValueError(f"{row['id']}: nothing tells {sorted(bad)}")
+    if bad := set(row.get("not_where") or ()) - set(OTHER_TEXT):
+        raise ValueError(f"{row['id']}: no words for {sorted(bad)}")
     return Rule(
         str(row["id"]), str(row["layer"]), tuple(map(str, row["zones"])), tuple(owes),
         str(row.get("none") or ""), str(row.get("unread") or ""), tuple(row.get("exempt") or ()),
@@ -418,8 +429,12 @@ class Miss:
         return self.owes - self.has
 
     def text(self) -> str:
-        where = " and ".join(WORDS[w] for w in self.walls) + (", ground floor" if self.ground else "")
-        return f"{where}: {self.has:.0f} sq ft of the {self.owes:.0f} asked, {self.short:.0f} short"
+        # A miss under a square foot keeps its decimal: "244 of the 244 asked, 0 short" says nothing.
+        at = 0 if self.short >= 1 else 1
+        return f"{self.where()}: {self.has:.{at}f} sq ft of the {self.owes:.{at}f} asked, {self.short:.{at}f} short"
+
+    def where(self) -> str:
+        return " and ".join(WORDS[w] for w in self.walls) + (", ground floor" if self.ground else "")
 
 
 def owed(rule: Rule, glass: Glass, at: Stand) -> list[tuple[Owe, Miss]]:
@@ -744,7 +759,7 @@ def check(
         return Answer("unread", rule.unread, rule)
     seen = json.loads(row.get("observed") or "{}") or {}
     if other := [k for k in rule.not_where if seen.get(k)]:
-        return Answer("unread", f"another text governs here ({', '.join(other)})", rule)
+        return Answer("unread", f"another text governs here ({', '.join(dict.fromkeys(OTHER_TEXT[k] for k in other))})", rule)
     if rule.none:
         return Answer("no_rule", rule.none, rule)
     if "flag_lot" in rule.exempt and (seen.get("pdx_flag_lot") or seen.get("flag_lot")):
@@ -834,16 +849,43 @@ BARE = {
 }
 
 
+def _walls(near: Iterable[Miss]) -> str:
+    return "; ".join(f"{m.where()}, {m.has:.1f} sq ft of the {m.owes:.1f} asked" for m in near)
+
+
+def _sides(a: Answer) -> tuple[list[Miss], list[Miss]]:
+    """The walls near the line that fall short of it, and those that make it."""
+    return [m for m in a.near if m.short > TIE_SQFT], [m for m in a.near if m.short <= TIE_SQFT]
+
+
 def _estimate(a: Answer) -> str:
-    walls = "; ".join(f"{' and '.join(WORDS[w] for w in m.walls)}, {m.has:.1f} sq ft of the {m.owes:.1f} asked" for m in a.near)
-    return f"This rests on the factory's glass estimate: {walls}"
+    """Which walls rest on the glass estimate, each said for what it is."""
+    under, over = _sides(a)
+    said = []
+    if under:
+        said.append(f"So small a miss rests on the factory's glass estimate: {_walls(under)}")
+    if over:
+        said.append(f"Enough window, but only narrowly, by the factory's glass estimate: {_walls(over)}")
+    return ". ".join(said)
 
 
 def estimated(a: Answer) -> str:
-    """The words of the flag on a lot whose answer rests on the glass estimate."""
-    says = "enough window by a small margin" if a.state == "passes" else "too little window by a small margin on a wall"
-    cite = f" ({a.rule.cite})" if a.rule and a.rule.cite else ""
-    return f"{says}. {_estimate(a)}{cite}"
+    """The words of the flag on a lot whose answer rests on the glass estimate:
+    the wall that is short by a hair, or the one that has enough by a hair and,
+    where the plan misses all the same, the wall that is truly short."""
+    under, over = _sides(a)
+    if a.state == "passes":
+        words = f"enough window by a small margin. This rests on the factory's glass estimate: {_walls(a.near)}"
+    elif under:
+        words = f"too little window by a small margin on a wall. This rests on the factory's glass estimate: {_walls(under)}"
+        if over:
+            words += f". Enough window, but only narrowly, on: {_walls(over)}"
+    else:
+        words = (
+            f"one wall has enough window, but only by a small margin on the factory's glass estimate: {_walls(over)}. "
+            f"The miss on this lot is another wall's: {'; '.join(m.text() for m in a.short)}"
+        )
+    return words + (f" ({a.rule.cite})" if a.rule and a.rule.cite else "")
 
 
 def said(a: Answer) -> str:
@@ -858,11 +900,11 @@ def said(a: Answer) -> str:
         words += f". It has enough if {bare}"
     if a.clears:
         words += f". {_fix(a.clears).capitalize()}"
+        if a.fix_near:
+            words += ", by a margin that rests on the factory's glass estimate"
         if not a.measured(a.clears[0]):
             why = a.swap if a.drawn == STANDARD and SIDE_DOOR in _asks(a.clears[0]) and a.swap else ""
             words += f", but that was not shown to work here: {why or 'the ground at its doors was not read'}"
-        if a.fix_near:
-            words += ", by a margin that rests on the factory's glass estimate"
     less = a.clears_unless_bare[:1] if not a.unless_bare else ()
     if less and (not a.clears or len(_asks(less[0])) < len(_asks(a.clears[0]))):
         words += f". {_fix(a.clears_unless_bare).capitalize()} if {bare}"

@@ -84,6 +84,7 @@ from app.models.org import MembershipStatus, User
 from app.services import flats_flags as flag_history
 from app.services import flats_foundation
 from app.services import flats_hazards
+from app.services import flats_plain
 from app.services import flats_price
 from app.services import flats_refresh as refresh_service
 from app.services.flats_refresh import refresh_notices
@@ -2906,6 +2907,9 @@ _CHECK_WORDS = {
     "height_ft": "building taller than allowed",
     "stories": "more storeys than allowed",
     "min_height_ft": "building shorter than the minimum",
+    "min_stories": "fewer storeys than the minimum",
+    "min_ground_story_ft": "ground storey lower than the minimum",
+    "min_far": "less floor area than the minimum",
     "roof_pitch": "the district requires a pitched roof and the pod's roof is flat",
     "mass_footprint": "the district caps the footprint under one roof below the pod's",
     "max_units": "more homes than the zone allows here",
@@ -2938,7 +2942,8 @@ _CHECK_WORDS = {
     "building_frontage_share": "the building fills less of the street frontage than the code asks (one pod on a wide lot)",
     "building_frontage_other_share": "the building fills less of the side or far street frontage than the code asks",
     "institutional_share": "institutional land, never a pod site",
-    "roll_red": "the county's tax roll marks it as public land, a tract or common parcel, or a parcel worth $0",
+    # Said where no row names the reason; where one does, :func:`flats_plain.ruled_out` says that reason alone.
+    "roll_red": "the county's records or the map rule it out: public land, a school, a mall or shopping center, common ground, or a parcel the county values at $0",
     "alley_open": "the only way in is the alley behind, and no car can get through it: trees, hedge, lawn or a shed stand in it",
     "outside_ugb": "outside the Portland-area urban growth boundary: state middle-housing and affordability rules do not apply, or (county land in a small town's growth area) do not require the county to allow fourplexes (Steph 2026-12-05)",
     "jurisdiction_off": "the city is switched off and ruled red (Lake Oswego: the Mountain Park covenants; Steph 2026-12-05)",
@@ -2954,6 +2959,16 @@ _CHECK_WORDS = {
     "pdx_historic_review": "a new building here needs Portland's historic resource review, decided on whether it fits the district's character",
     "pdx_design_review": "a new building here needs Portland's design review, decided on the city's design guidelines",
     "pdx_active_use": "the lot is on a Portland transit street in the main street overlay: from 2029 a quarter of the ground floor near the street must be a shop, office or similar, and four homes have none",
+    "front_setback_max_ft": "the building stands farther back from the front street than allowed",
+    "side_setback_max_ft": "the building stands farther from a side lot line than allowed",
+    "street_side_setback_max_ft": "the building stands farther back from the side street than allowed",
+    "street_climb_pct": "too steep to drive in: the ground from the street to the parking climbs more than 30%",
+    "court_turns": "a car cannot be shown to turn into every parking space",
+    "private_open_space_shape": "a private patio narrower than the code asks",
+    "home_lot_area_sqft": "a lot of its own for each home smaller than the minimum",
+    "home_lot_frontage_ft": "a lot of its own for each home with less street frontage than the minimum",
+    "home_lot_width_ft": "a lot of its own for each home narrower than the minimum",
+    "fit_across_ft": "the building and its parking side by side do not fit across the lot",
     "pdx_design_corner": "the lot is a corner lot in a Portland neighborhood or town center under the design overlay, where the corner building needs a lobby or shop entrance at the corner, and four homes have none; Steph ruled this a fail",
 }
 
@@ -3095,7 +3110,7 @@ _REASON_WORDS = {
     "COUNTY_DRIVE_WIDTH": "the plan's driveway is the 12 ft the county asks of a house, and one county drawing shows 20 ft for a private drive serving four homes — state law holds four homes to the house's standard, so this changes no color",
     "READER_HOLD": "a person read this lot's plan before it went live and found something the screen had missed or could not settle — it is held yellow until that is fixed or answered, or for good where the owner has ruled it yellow",
     "PLAN_NEEDS_UNPROVEN_GROUND": "the map draws this lot more than a tenth larger than the area the county records for it, and the plan needs that extra ground, which nobody has shown is the lot's — it is held yellow until the deed or the plat settles where the lot ends",
-    "COUNTY_ROLL_RED": "the county's tax roll rules it out — public land, a tract or common parcel, open space, or a parcel the county values at $0 — red and left out of the scan (churches and charities are still screened)",
+    "COUNTY_ROLL_RED": "the county's records or the map rule it out — public land, a school, a mall or shopping center, a tract or common parcel, open space, or a parcel the county values at $0 — red and left out of the scan (churches and charities are still screened)",
     "STREET_LINE_LIMITED_WAY": "one side of the lot faces a freeway, a ramp or a railroad rather than a street it can use — checked both as a street side and as an ordinary side, and held yellow for a person to look at that side",
     "HOUSING_AUTHORITY_LAND": "a housing authority owns the lot, with no building and no tax on the county's roll — held yellow for a person to decide, not ruled out as other public land is",
     "MINOR_ACCESS_HOMES_UNCOUNTED": "the lot's only street may be one of Gresham's short dead-end streets, which no more than ten homes may use — held yellow until someone counts the homes already on it",
@@ -3295,8 +3310,45 @@ def _said_reason(code: str, colour: str | None = None) -> str:
 
 
 def _check_words(check: str) -> str:
-    """A check name in words, falling back to its lowercase spaced name."""
-    return _CHECK_WORDS.get(check, check.replace("_", " ")).lower()
+    """A check name in words: its own, the reason of the same name, else its
+    lowercase spaced name."""
+    return _CHECK_WORDS.get(check) or _REASON_WORDS.get(check) or check.replace("_", " ").lower()
+
+
+#: The same checks in a word or two, for the lots list ("misses lot size, the fit").
+_CHECK_SHORT = {
+    "fit_ft": "the fit", "fit_across_ft": "the fit across", "use": "homes allowed by the zone", "steep_ground": "steep ground",
+    "site_grade_pct": "slope under the building", "street_climb_pct": "climb to the parking", "mapped_open_space": "mapped open space",
+    "min_lot_area_sqft": "lot size", "min_frontage_ft": "street frontage", "min_lot_width_ft": "lot width",
+    "min_average_lot_width_ft": "average lot width", "min_lot_depth_ft": "lot depth", "max_lot_depth_ratio": "lot depth to width",
+    "home_lot_area_sqft": "size of each home's lot", "home_lot_frontage_ft": "frontage of each home's lot",
+    "home_lot_width_ft": "width of each home's lot", "coverage_pct": "building coverage", "impervious_pct": "paving and roof",
+    "landscaped_pct": "landscaping", "open_space_pct": "open space", "open_space_sqft": "open space", "open_space_shape": "open space width",
+    "private_open_space_shape": "patio width", "far": "floor area", "min_far": "minimum floor area", "height_ft": "height",
+    "stories": "storeys", "min_height_ft": "minimum height", "min_stories": "minimum storeys", "min_ground_story_ft": "ground storey height",
+    "roof_pitch": "pitched roof", "mass_footprint": "footprint under one roof", "max_units": "homes allowed", "min_units": "minimum homes",
+    "density_du_per_acre": "density", "min_density_du_per_acre": "minimum density", "parking_stalls": "parking spaces",
+    "parking_cap": "parking limit", "parking_court": "parking court", "parking_lot_street": "street owed through the parking",
+    "covered_parking": "covered parking", "court_turns": "turning into the parking",
+    "front_setback_max_ft": "distance from the front street", "side_setback_max_ft": "distance from the side line",
+    "street_side_setback_max_ft": "distance from the side street", "fire_access_ft": "fire hose reach",
+    "townhouse_offset": "stepped front wall", "front_porch_sqft": "front porch size", "front_porch_gap_ft": "front porch",
+    "front_porch_depth_ft": "front porch depth", "wall_opening_gap_ft": "doors too near a lot line",
+    "driveway_frontage_share": "driveway width", "parking_frontage_share": "parking along the street",
+    "parking_frontage_width": "parking along the street", "front_yard_vehicle_share": "paving in the front yard",
+    "side_street_yard_vehicle_share": "paving in the side-street yard", "drive_street_setback": "driveway across the street setback",
+    "building_frontage_share": "building along the street", "building_frontage_other_share": "building along the other street",
+    "institutional_share": "institutional land", "roll_red": "ruled out by the county's records or the map",
+    "alley_open": "blocked alley", "outside_ugb": "outside the urban growth boundary", "jurisdiction_off": "city switched off",
+    "pod_footprint_area": "lot smaller than the building", "pod_width": "lot narrower than the building",
+    "pdx_min_far": "minimum floor area", "pdx_protected_resource": "protected historic building", "historic_listed": "historic landmark",
+    "entrance_grade": "entrance too high above the ground", "foundation_steps_cap": "more than six steps at a door",
+    "foundation_stair_room": "no room for the steps", "public_sewer_service": "no public sewer",
+    "pdx_historic_review": "historic review", "pdx_design_review": "design review", "pdx_active_use": "shop on the ground floor",
+    "pdx_design_corner": "shop or lobby at the corner", "DRIVE_NO_STREET": "no way in for the cars", "DRIVE_STRIP": "planted strip",
+    "DRIVEWAY_LOT_LINE": "driveway too near a neighbour", "PDX_PLAN_VEHICLE_AREA": "parking between building and street",
+    "DRIVEWAY_NEAR_INTERSECTION_100FT": "driveway near a corner",
+}
 
 
 def _key_words(key: str) -> str:
@@ -3386,7 +3438,7 @@ def _why(colour: str, ruled: bool, binds: list[dict[str, Any]], flags: list[dict
     (run 65: 807 Portland lots red on slope). Before the colour rule, the
     head is all a row has."""
     if not ruled:
-        return str(head) if head else None
+        return (_CHECK_SHORT.get(str(head)) or str(head).replace("_", " ").lower()) if head else None
     if colour == "red" and binds:
         def share(b: dict[str, Any]) -> float:
             try:
@@ -3394,12 +3446,17 @@ def _why(colour: str, ruled: bool, binds: list[dict[str, Any]], flags: list[dict
             except (KeyError, TypeError, ValueError):
                 return 0.0
 
-        names = list(dict.fromkeys(b["check"].replace("_", " ") for b in sorted(binds, key=share, reverse=True)))
+        names = list(dict.fromkeys(
+            b.get("ruled_out") or _CHECK_SHORT.get(b["check"]) or b["check"].replace("_", " ").lower()
+            for b in sorted(binds, key=share, reverse=True)
+        ))
+        if any(b.get("ruled_out") for b in binds):
+            return "ruled out: " + ", ".join(names)
         return "misses " + ", ".join(names)
     if colour == "yellow":
         held = [f for f in flags if f["counts"]]
         if held:
-            names = list(dict.fromkeys(f["code"].replace("-", " ").lower() for f in held))
+            names = list(dict.fromkeys(re.sub(r"^(?:fact|measure) ", "", f["code"].replace("-", " ").lower()) for f in held))
             return "open: " + ", ".join(names[:2]) + (f" (+{len(names) - 2})" if len(names) > 2 else "")
     return None
 
@@ -3763,15 +3820,17 @@ def _bind_rows(checks: Mapping[str, Any], cite_of: CiteOf | None = None) -> list
     for b in checks.get("binds") or []:
         check = str(b.get("check") or "")
         relief = b.get("relief")
+        what, source = flats_plain.ruled_out(b.get("source")) if check == "roll_red" else ("", b.get("source") or "")
         out.append(
             {
                 "check": check,
-                "words": _check_words(check),
+                "words": f"the lot is {what}" if what else _check_words(check),
+                "ruled_out": what,
                 "observed": b.get("observed"),
                 "threshold": b.get("threshold"),
                 "shortfall": b.get("shortfall"),
                 "units": _units(check),
-                "source": b.get("source") or "",
+                "source": source,
                 "relief": relief.replace("_", " ").replace("+", " and ") if relief else None,
                 "relief_tier": b.get("relief_tier"),
                 "cite": cite_of(b) if cite_of else _cite_view(b.get("cite")),
@@ -4181,6 +4240,14 @@ def _result_card(row: FlatsLotResult, cite_of: CiteOf | None = None) -> dict[str
     screened = checks.get("screened", True)
     fit = (checks.get("fit") or {}) if screened else {}
     binds, flags = _bind_rows(checks, cite_of), _flag_rows(checks, cite_of)
+    # What the county's records or the map say the lot is, in place of the list of what they may say.
+    said = {b["check"]: b["words"] for b in binds if b["ruled_out"]}
+
+    def why(code: str) -> str:
+        if code == "COUNTY_ROLL_RED" and said:
+            return f"{said['roll_red']} — red and left out of the scan (churches and charities are still screened)"
+        return _said_reason(code, colour)
+
     return {
         "design": row.design_key,
         "screened": screened,
@@ -4189,8 +4256,8 @@ def _result_card(row: FlatsLotResult, cite_of: CiteOf | None = None) -> dict[str
         "colour": colour,
         "colour_words": words.get(colour, colour),
         "badge": _BADGE.get(colour, "badge-gray"),
-        "reasons": [_said_reason(x, colour) for x in checks.get("reasons") or []],
-        "colour_reasons": [_said_reason(x, colour) for x in checks.get("if_signed_reasons") or []],
+        "reasons": [why(x) for x in checks.get("reasons") or []],
+        "colour_reasons": [why(x) for x in checks.get("if_signed_reasons") or []],
         # The colour rule's own reasons (FOLLOWUPS 37): what this design
         # misses and what is still open about the site.
         "ruled": ruled,
@@ -4198,13 +4265,13 @@ def _result_card(row: FlatsLotResult, cite_of: CiteOf | None = None) -> dict[str
         "flags": flags,
         "colour_today": _colour_today(checks),
         "head": checks.get("head"),
-        "head_words": _check_words(str(checks.get("head") or "")),
+        "head_words": said.get(str(checks.get("head"))) or _check_words(str(checks.get("head") or "")),
         "why": _why(colour, ruled, binds, flags, checks.get("head")),
         "failing": list(checks.get("failing") or []),
         "unchecked": list(checks.get("unchecked") or []),
         "unchecked_words": [_check_words(str(check)) for check in checks.get("unchecked") or []],
         "binding": list(row.binding or []),
-        "binding_words": [_check_words(str(check)) for check in row.binding or []],
+        "binding_words": [said.get(str(check)) or _check_words(str(check)) for check in row.binding or []],
         "slack_ft": float(row.slack_ft) if row.slack_ft is not None else None,
         "fits": checks.get("fits") if screened else None,
         "fit": fit,

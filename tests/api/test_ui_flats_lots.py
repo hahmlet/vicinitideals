@@ -27,6 +27,7 @@ from httpx import AsyncClient
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
+from app.services.flats_plain import leftover_codes
 from app.models.flats import (
     FlatsDesign,
     FlatsFlagInstance,
@@ -38,6 +39,7 @@ from app.models.flats import (
     FlatsSnapshot,
 )
 from app.api.routers.ui_flats import _LOTS_PAGE, _alley_coverage_rows, _lots_ctx, _said_reason
+from flats.score import flags as flag_plan
 from tests.conftest import seed_org, set_client_auth
 
 pytestmark = pytest.mark.asyncio
@@ -1551,7 +1553,7 @@ async def test_the_list_says_why_a_design_is_red_or_yellow_not_its_tightest_chec
     await _login(client, session)
     run = await _seed(session)
     unruled = (await client.get("/flats/lots")).text.split('id="lot-table"', 1)[1]
-    assert "· coverage_pct" in unruled, "before the colour rule the tightest check is all a row has"
+    assert "· building coverage" in unruled, "before the colour rule the tightest check is all a row has"
 
     await _rule(session, run)
     row = (await session.execute(
@@ -1566,12 +1568,41 @@ async def test_the_list_says_why_a_design_is_red_or_yellow_not_its_tightest_chec
 
     table = (await client.get("/flats/lots")).text.split('id="lot-table"', 1)[1]
     a = table.split("1S2E08BA  -09500", 1)[1].split("</tr>", 1)[0]
-    assert "misses steep ground, coverage pct" in a, "worst miss first, by share of its limit"
-    assert "· coverage_pct" not in a
+    assert "misses steep ground, building coverage" in a, "worst miss first, by share of its limit"
+    assert "· building coverage" not in a
     b = table.split("1N1E29DD  -05600", 1)[1].split("</tr>", 1)[0]
-    assert "open: fact corner lot" in b
+    assert "open: corner lot" in b
     assert "through lot" not in b, "a question the lot clears at its worst reading holds nothing"
-    assert "· fit_ft" not in b and "· coverage_pct" not in b
+    assert "· the fit" not in b and "· building coverage" not in b
+
+
+async def test_a_shopping_centre_reads_as_one_and_no_code_name_reaches_the_page(
+    client: AsyncClient, session: AsyncSession
+):
+    # FOLLOWUPS 565: a mall opened "the county's tax roll marks it as public land ... or a parcel
+    # worth $0", and the flags beside it quoted names out of our own files.
+    await _login(client, session)
+    run = await _seed(session)
+    lot = (await session.execute(select(FlatsLot).where(FlatsLot.tlid == "1S2E08BA  -09500"))).scalar_one()
+    mall = {"check": "roll_red", "source": "a mall or shopping center, per the OpenStreetMap (way 93292071: Eastport Plaza, 44.4 acres of shops)"}
+    flags = [{"code": code, "key": lot.tlid, "by": "TEST"} for code in flag_plan.registry().types]
+    for r in (await session.execute(select(FlatsLotResult).where(
+            FlatsLotResult.lot_id == lot.id, FlatsLotResult.run_id == run.id))).scalars():
+        r.binding = ["roll_red"]
+        r.checks = {**r.checks, "colour": "red", "head": "roll_red", "reasons": ["COUNTY_ROLL_RED"], "binds": [mall], "flags": flags}
+    await session.commit()
+
+    page = (await client.get("/flats/lots/multnomah/1S2E08BA%20%20-09500")).text
+    bind = " ".join(page.split('data-check="roll_red"', 1)[1].split("</li>", 1)[0].split())
+    assert bind.startswith('>the lot is a mall or shopping center <span class="muted">· per OpenStreetMap (Eastport Plaza, 44.4 acres of shops)')
+    assert "public land, a school" not in page and "worth $0" not in page
+    assert "the lot is a mall or shopping center — red and left out of the scan" in page
+    card = page.split('data-check="roll_red"', 1)[1].split("</table>", 1)[0]
+    seen = unescape(re.sub(r"<[^>]+>", " ", card))
+    assert "Side door entrance is approved" in seen and leftover_codes(seen) == []
+
+    row = (await client.get("/flats/lots")).text.split("1S2E08BA  -09500", 1)[1].split("</tr>", 1)[0]
+    assert "ruled out: a mall or shopping center" in row
 
 
 async def test_the_lot_page_says_what_a_red_lot_misses_and_the_path_it_does_not_take(
