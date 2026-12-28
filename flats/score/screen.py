@@ -519,6 +519,13 @@ CLOSER_LOOK_FRONTAGE_LANE = "CLOSER_LOOK_FRONTAGE_LANE"
 #: line at every plan found (Portland 33.130.215.B.2.c,
 #: :mod:`flats.ingest.home_windows`, FOLLOWUPS 562). Never GREEN.
 CLOSER_LOOK_WINDOWS_LINE = "CLOSER_LOOK_WINDOWS_LINE"
+#: The walk Portland asks from the front doors to the street has no clear
+#: ground at any plan found (33.130.240, 33.120.255,
+#: :mod:`flats.ingest.front_walk`, FOLLOWUPS 562). Never GREEN.
+CLOSER_LOOK_FRONT_WALK = "CLOSER_LOOK_FRONT_WALK"
+#: That walk has room only in the drive, which must then be paved in blocks. A
+#: note: the colour does not move.
+FRONT_WALK_IN_DRIVE = "FRONT_WALK_IN_DRIVE"
 #: No drive as wide as the plan's runs from the drawn parking to a street
 #: line (a street, an alley or a private road a car may come in from) over
 #: the lot, clear of the building: neither the lane run on straight nor any
@@ -8087,6 +8094,8 @@ __all__ = [
     "CLOSER_LOOK_COURT_MOUTH",
     "CLOSER_LOOK_REAR_YARD_SHARE",
     "CLOSER_LOOK_WINDOWS_LINE",
+    "CLOSER_LOOK_FRONT_WALK",
+    "FRONT_WALK_IN_DRIVE",
     "CLOSER_LOOK_FRONTAGE_LANE",
     "CLOSER_LOOK_DRIVE_NO_STREET",
     "CLOSER_LOOK_DRIVE_UNDRAWN",

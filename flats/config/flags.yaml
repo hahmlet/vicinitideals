@@ -2050,6 +2050,36 @@ types:
     approved_by: null
     approved_on: null
     raised_from: [CLOSER_LOOK_WINDOWS_LINE]
+  FRONT-DOOR-WALK:
+    description: "The hard walk Portland asks from the front doors to the street (3 ft wide for four homes on one lot, 6 ft where driveway_walkway_ft is held) has no clear ground past the precast steps on the drawn plan, nor at any other placement found (PCC 33.130.240, 33.120.255, 33.140.240; FOLLOWUPS 562)"
+    kind: categorical
+    risk: possible
+    severity: 4
+    absorbs: null
+    resolution: measurement
+    scope: per_lot
+    key: [lot]
+    path: "Have the site plan drawn with the walk on it: steps turned to the side, or the building moved to leave the steps' depth and the walk's width clear"
+    priority: next
+    status: pending
+    approved_by: null
+    approved_on: null
+    raised_from: [CLOSER_LOOK_FRONT_WALK]
+  FRONT-WALK-IN-DRIVE:
+    description: "The walk Portland asks from the front doors to the street has room on the drawn plan only over the drive. The code lets it cross where it is marked by other paving or raised, and run along the drive where 16 stalls or fewer are reached and the whole drive is paved in blocks or bricks (PCC 33.130.240.B.2.b and B.2.d, 33.120.255.B.2.b and B.2.d; FOLLOWUPS 562). A note only: the colour does not move."
+    kind: categorical
+    risk: possible
+    severity: 1
+    absorbs: null
+    resolution: measurement
+    scope: per_lot
+    key: [lot]
+    path: "Price the drive in paving blocks, or the crossing in other paving, or draw the walk beside it"
+    priority: later
+    status: pending
+    approved_by: null
+    approved_on: null
+    raised_from: [FRONT_WALK_IN_DRIVE]
   PARKING-FRONTAGE-LANE:
     description: "The drawn plan's drive runs straight off the court's end and its stalls, with the lane beside the building where that stays paved, take more of a street frontage than the zone lets parking and maneuvering area take (FOLLOWUPS 562)"
     kind: categorical

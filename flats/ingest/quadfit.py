@@ -294,6 +294,7 @@ from flats.ingest import (
     end_door,
     far_doors,
     front_max_place,
+    front_walk,
     ground_barred,
     ground_close,
     held_plan,
@@ -12462,6 +12463,11 @@ def screen_lot(
     the building, and is held YELLOW where no plan stands clear
     (:func:`flats.ingest.home_windows.checked`, FOLLOWUPS 562).
 
+    After the easement, a Portland plan of four homes on one lot with no ground
+    for the walk from its front doors to the street is all of it once more,
+    stood where it has, and is held YELLOW where no plan does
+    (:func:`flats.ingest.front_walk.checked`, FOLLOWUPS 562).
+
     And a lot all of that leaves held for a street-facing door, in a place whose
     text takes one front door on the street end of the building, is all of it
     once more with that door on it (:func:`flats.ingest.end_door.checked`,
@@ -12520,6 +12526,7 @@ def screen_lot(
     got = edge_clear.checked(lot, designs, got, again=closed, shown=shown_drawing)
     got = home_windows.checked(lot, designs, got, again=closed, shown=shown_drawing)
     got = clear_of_utility.checked(lot, designs, got, again=closed, shown=shown_drawing)
+    got = front_walk.checked(lot, designs, got, again=closed, shown=shown_drawing)
 
     def end_on(here: QuadfitLot, design: Design) -> Screened | None:
         with doors_to_the_side():
@@ -15323,6 +15330,12 @@ def _screen_lot_once(
         # An end-on building's long walls 5 ft off a commercial neighbour's line
         # (PCC 33.130.215.B.2.c), the same way (FOLLOWUPS 562).
         won = home_windows_placed(
+            won, lot, fitter, terrain, rules=rules, policy=policy, relief=relief,
+            step_deg=step_deg, roads=roads,
+        )
+        # Only on the second screen of a plan with no ground for its front walk
+        # (Portland 33.130.240, :mod:`flats.ingest.front_walk`; FOLLOWUPS 562).
+        won = front_walk.placed(
             won, lot, fitter, terrain, rules=rules, policy=policy, relief=relief,
             step_deg=step_deg, roads=roads,
         )

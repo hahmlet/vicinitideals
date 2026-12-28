@@ -1,4 +1,4 @@
-"""One flag laid over a plan a check of the screen would not pass."""
+"""One flag laid over a plan by a check of the screen: a hold, or a note."""
 
 from __future__ import annotations
 
@@ -28,4 +28,15 @@ def held(s: Any, code: str, reason: str, words: str) -> Any:
     return dataclasses.replace(s, screening=hold(s.screening), signed=hold(s.signed))
 
 
-__all__ = ["held"]
+def noted(s: Any, code: str, reason: str, words: str) -> Any:
+    """``s`` with the note ``code`` on both its readings, its colours and its
+    reasons as they were."""
+    flag = flag_plan.Flag(code, flag_plan.LOT, reason, source=words)
+
+    def note(x: Any) -> Any:
+        return x if any(f.code == code for f in x.flags) else dataclasses.replace(x, flags=(*x.flags, flag))
+
+    return dataclasses.replace(s, screening=note(s.screening), signed=note(s.signed))
+
+
+__all__ = ["held", "noted"]

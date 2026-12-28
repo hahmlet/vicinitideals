@@ -86,7 +86,7 @@ from flats.foundation import cap as caps
 from flats.foundation import doors as door_face
 from flats.foundation import lowered, measure, model, place, support
 from flats.foundation import settings as foundation_settings
-from flats.ingest import end_door, entrance_grade
+from flats.ingest import end_door, entrance_grade, front_walk
 from flats.ingest import foundation_exposure as exposure_rules
 from flats.ingest import low_wall
 from flats.score import flags as flag_plan
@@ -447,28 +447,7 @@ def stair_room_of(
         off = run_ft if ground.is_empty else max(float(shapely.Point(tuple(p)).distance(ground)) for p in corners)
         return max(off, STAIR_TOL_FT)
 
-    half = UNIT_WIDTH_FT / 2
-    units: list[tuple[str, int, bool, float, Any, Any, Any, Any]] = []
-    asked = [(d.face, d.x_ft, model.door_name(d, r.doors), int(d.units), model.unit_run_in(d.units, s) / 12.0, False)
-             for d in r.doors if d.units]
-    # A door level with the ground outside takes no unit, and still a landing
-    # 36 in deep (ORSC R311.3): paving, so only another's ground stops it.
-    asked += [(d.face, d.x_ft, model.door_name(d, r.doors), 0, s.lower_landing_in / 12.0, False)
-              for d in r.doors if d.units == 0]
-    asked += [(u.face, u.x_ft, model.up_door_name(u, r.doors), int(u.risers), u.run_in / 12.0, True)
-              for u in (low.low.doors if low is not None else ())]
-    for face, x_ft, name, risers, run_ft, up in asked:
-        (x0, y0), (ox, oy) = measure.door_at(face, x_ft, s), measure.door_out(face)
-        across = (-half, half, 0.0)
-        at = [(x0 + abs(oy) * k + ox * run, y0 + abs(ox) * k + oy * run) for run in (0.0, run_ft) for k in across]
-        pts = fr.world([p[0] for p in at], [p[1] for p in at], s.length_ft, s.width_ft, s.box_ft)
-        wall, foot = pts[:3], pts[3:]
-        # The frame stretches the pod's plan onto the drawn ring; the unit
-        # runs its own length out of the wall, in feet on the ground.
-        foot = [w + (f - w) * (run_ft / max(float(((f - w) ** 2).sum()) ** 0.5, 1e-9)) for w, f in zip(wall, foot)]
-        box = shapely.Polygon([tuple(wall[0]), tuple(wall[1]), tuple(foot[1]), tuple(foot[0])])
-        units.append((name, risers, up, run_ft, wall, foot, box,
-                      [shapely.LineString([tuple(wall[i]), tuple(foot[i])]) for i in range(3)]))
+    units = _units(fr, r, s, low)
     dug = low_wall.strip_of(fr, low, s) if low is not None else None
     drive_wide = 0.0
     drive_ring: Any = None
@@ -575,6 +554,55 @@ def stair_room_of(
     return room
 
 
+def _units(
+    fr: Any, r: model.MethodResult, s: Any, low: low_wall.Low | None,
+) -> list[tuple[str, int, bool, float, Any, Any, Any, Any]]:
+    """Each door's step unit where it stands on the ground: the door's name,
+    its risers, whether it goes up from dug ground, how far it runs out, its
+    two corners and its middle at the wall, the same at its foot, the unit's
+    outline and the three lines out."""
+    import shapely
+
+    half = UNIT_WIDTH_FT / 2
+    units: list[tuple[str, int, bool, float, Any, Any, Any, Any]] = []
+    asked = [(d.face, d.x_ft, model.door_name(d, r.doors), int(d.units), model.unit_run_in(d.units, s) / 12.0, False)
+             for d in r.doors if d.units]
+    # A door level with the ground outside takes no unit, and still a landing
+    # 36 in deep (ORSC R311.3): paving, so only another's ground stops it.
+    asked += [(d.face, d.x_ft, model.door_name(d, r.doors), 0, s.lower_landing_in / 12.0, False)
+              for d in r.doors if d.units == 0]
+    asked += [(u.face, u.x_ft, model.up_door_name(u, r.doors), int(u.risers), u.run_in / 12.0, True)
+              for u in (low.low.doors if low is not None else ())]
+    for face, x_ft, name, risers, run_ft, up in asked:
+        (x0, y0), (ox, oy) = measure.door_at(face, x_ft, s), measure.door_out(face)
+        across = (-half, half, 0.0)
+        at = [(x0 + abs(oy) * k + ox * run, y0 + abs(ox) * k + oy * run) for run in (0.0, run_ft) for k in across]
+        pts = fr.world([p[0] for p in at], [p[1] for p in at], s.length_ft, s.width_ft, s.box_ft)
+        wall, foot = pts[:3], pts[3:]
+        # The frame stretches the pod's plan onto the drawn ring; the unit
+        # runs its own length out of the wall, in feet on the ground.
+        foot = [w + (f - w) * (run_ft / max(float(((f - w) ** 2).sum()) ** 0.5, 1e-9)) for w, f in zip(wall, foot)]
+        box = shapely.Polygon([tuple(wall[0]), tuple(wall[1]), tuple(foot[1]), tuple(foot[0])])
+        units.append((name, risers, up, run_ft, wall, foot, box,
+                      [shapely.LineString([tuple(wall[i]), tuple(foot[i])]) for i in range(3)]))
+    return units
+
+
+#: The fact that holds each door's steps where they stand (:func:`steps_of`).
+STEPS = "steps"
+
+
+def steps_of(fr: Any, r: model.MethodResult, s: Any, low: low_wall.Low | None) -> list[dict[str, Any]]:
+    """Each door's step unit as plain facts, for a walk laid from its foot
+    (:mod:`flats.ingest.front_walk`): two corners at the wall, then the two at
+    the foot, a hundredth of a foot."""
+    return [
+        {"door": name, "risers": risers, "run_ft": round(run_ft, 2), **({"up": True} if up else {}),
+         "ring": [[round(float(p[0]), 2), round(float(p[1]), 2)] for p in (wall[0], wall[1], foot[1], foot[0])]}
+        for name, risers, up, run_ft, wall, foot, _box, _lines in _units(fr, r, s, low)
+    ]
+
+
 def _terrain_key(terrain: Any) -> Any:
     """Which elevation models ``terrain`` reads, for the cache key: the same
     lot and drawing on other ground is another answer. One that names none is
@@ -658,6 +686,7 @@ def facts_for(
     paved_miss_ft: float = 0.0,
     wall_ground: low_wall.WallGround | None = None,
     end: tuple[float, float] | None = None,
+    steps: bool = False,
 ) -> dict[str, Any] | None:
     """The cap on one drawn building, as plain facts; None where nothing is drawn.
     ``standoff_ft`` is the clear ground the drawn court keeps off the
@@ -681,7 +710,8 @@ def facts_for(
     (:data:`flats.foundation.lowered.ACTIVE`). ``end`` is the way the
     building's street end looks where home 1's front door stands on it
     (:func:`flats.ingest.end_door.looks`): its steps, and the main entrance's
-    height, are then read at that wall."""
+    height, are then read at that wall. ``steps`` keeps where each door's
+    unit stands (:data:`STEPS`)."""
     ring = _ring_of(drawing)
     if ring is None or terrain is None:
         return None
@@ -694,7 +724,7 @@ def facts_for(
            None if street_yards is None else tuple(street_lines),
            round(fit_miss_ft, 3), round(paved_miss_ft, 3),
            lower_in := lowered.ACTIVE.get(), None if wall_ground is None or not lower_in else wall_ground.key,
-           end)
+           end, steps)
     if key in _CACHE:
         return _CACHE[key]
     s = foundation_settings.load() if end is None else foundation_settings.end_door()
@@ -735,6 +765,8 @@ def facts_for(
         if yards is not None:
             room["yard_rule"] = yard_rule or "none"
         facts = {**base, **c.facts(), "stair_room": room}
+        if steps:
+            facts[STEPS] = steps_of(placed.frame, methods[c.best], s, low)
         if as_group != group:
             facts["piles"] = piles_of(m, c, group, as_group, s)
         if low is not None:
@@ -1131,6 +1163,7 @@ def facts_of(
         paved_miss_ft=paved_miss_of(s),
         wall_ground=wall_ground,
         end=end_door.looks(s),
+        steps=front_walk.asked(s),
     )
 
 
