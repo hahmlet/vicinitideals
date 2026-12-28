@@ -73,8 +73,16 @@ appear: [factory-helpers.md](factory-helpers.md).
      every 15 minutes). `meta.json` `batch.pool.workers_started_again` counts them;
      `timings.parquet` has `held_mb` and `fresh_mb`. Peaks booked before this are read
      through `batch.old_peak_mb` until each lot is screened again.
-   - **Do not lend the 14 GB laptops more than 8 slots**: replays with 10 were no faster,
-     as each slot holds about 1 GB before its first lot.
+   - **Do not lend the 14 GB laptops more than 8 slots** without `--pool-share`: replays
+     with 10 were no faster, as each slot holds about 1 GB before its first lot.
+   - **`--pool-share` (off unless given)**: each machine loads the inputs once, in a
+     process of its own (`flats/ingest/nest.py`), and forks a worker from it for each
+     slot, which then holds about 0.4 GB less (0.45 against 0.87 measured on 137). The
+     elevation files are opened by each worker after its fork, never shared; the shared
+     copy is stamped like a slot; a worker ends with its slot. In replays a scan is 5 to
+     8% shorter on the same slots and about 10% with the laptops at 10; 12 gained no
+     more. How much a laptop slows past 8 slots is assumed there, not measured. Proven
+     on 137 only: prove each machine with `proof.py` before its first use (rule 7).
 6. **Tail copies are cross-checks.** At the end of a run a chunk running 3x its
    booked cost (and 2+ minutes) is started again on an idle machine; the first
    copy is kept, the second compared, and any difference fails the run.

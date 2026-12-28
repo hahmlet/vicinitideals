@@ -22524,10 +22524,34 @@ def _init_worker(
     law_on: str | None = None,
     fire_roads: Path | None = None,
 ) -> None:
-    """Load the corpus, catalog, policies, corridor maps, the street
+    """Load what a process screens with, once: :func:`_load_shared` and the
+    elevation models the slope is read off (:func:`_open_terrain`)."""
+    args = (step_deg, sources, roads, dem, curbs, law_on, fire_roads)
+    _load_shared(*args)
+    _open_terrain(*args)
+
+
+def _open_terrain(
+    step_deg: float, sources: Path | None = None, roads: Path | None = None, dem: Path | None = None, *_: Any
+) -> None:
+    """The part of :func:`_init_worker` that keeps files open, which each
+    process must open for itself."""
+    _WORKER["terrain"] = terrain_at(dem) if dem is not None else None
+
+
+def _load_shared(
+    step_deg: float,
+    sources: Path | None = None,
+    roads: Path | None = None,
+    dem: Path | None = None,
+    curbs: Path | None = None,
+    law_on: str | None = None,
+    fire_roads: Path | None = None,
+) -> None:
+    """Load the corpus, catalog, policies, corridor maps and the street
     centrelines the fire route is measured to (with the curbs and widths
-    of ``curbs``, a snapshot directory) and the elevation models the slope
-    is read off, once per process.
+    of ``curbs``, a snapshot directory): the part of :func:`_init_worker`
+    that leaves no file open, so that forked processes can share one copy.
 
     ``law_on`` is the ISO date whose law the run applies, fixed once when
     the run starts (:func:`run`) so a run that crosses midnight on the day
@@ -22588,12 +22612,27 @@ def _init_worker(
         _WORKER["through_streets"] = street_through.load(roads)
     else:
         _WORKER["through_streets"] = None
-    _WORKER["terrain"] = terrain_at(dem) if dem is not None else None
+
+
+def _load_to_share(*args: Any) -> None:
+    """:func:`_load_shared`, and the big traced areas a worker otherwise reads as
+    its lots first ask for them (some 0.3 GB a worker over a scan; FOLLOWUPS 574)."""
+    from flats.ingest import stream_setback
+
+    _load_shared(*args)
+    for area in (
+        *(load_edged_area(t.file) for t in TRACED), *stream_setback.held(), *_washington_snr(),
+    ):
+        # The index a prepared shape is asked through is built by its first
+        # question: built here, it is shared as well.
+        if not area.is_empty:
+            area.intersects(area.representative_point().buffer(1.0))
 
 
 def _pool_runner(
     address: str, slots: Mapping[str, int], parts_dir: Path, log: Any, *,
     initargs: tuple[Any, ...], inputs: Mapping[str, Path | None], hogs: Sequence[str] | None = None,
+    share: bool = False,
 ) -> Callable[..., Any]:
     """The ``pool`` hook :func:`batch.screen_rows` calls: the run's chunks
     screened on the Ray cluster at ``address`` (:mod:`flats.ingest.pool`).
@@ -22602,7 +22641,9 @@ def _pool_runner(
 
     The hook's ``slots()`` is what the pool's machines offer, for cutting the
     chunks. ``hogs`` names the machines the memory hogs go to (FOLLOWUPS
-    292); None is the driver's own machine, and empty lets any take one."""
+    292); None is the driver's own machine, and empty lets any take one.
+    ``share``: the slots of a machine share one loaded copy of the inputs
+    (:mod:`flats.ingest.nest`)."""
     import flats
     from flats.ingest import pool as pool_mod
     from flats.ingest.trace import ENV as trace_env
@@ -22615,7 +22656,8 @@ def _pool_runner(
     def backend() -> Any:
         if not joined:
             joined.append(pool_mod.RayBackend(
-                address, "flats.ingest.quadfit:_init_worker", initargs, inputs,
+                address, f"flats.ingest.quadfit:{'_load_to_share' if share else '_init_worker'}", initargs, inputs,
+                own="flats.ingest.quadfit:_open_terrain" if share else None,
                 shipped=(6,) if initargs[6] is not None else (), slots_per_node=slots,
                 # Every slot imports the flats package this driver runs, mirrored
                 # to the same path on each machine (scripts/pool/sync.py --code);
@@ -23120,6 +23162,7 @@ def run(
     rows_only: bool = False,
     asleep: Path | None = None,
     pool_hogs: Sequence[str] | None = None,
+    pool_share: bool = False,
 ) -> Path:
     """Screen every lot and write ``lots.parquet``, ``meta.json``, ``summary.md``.
 
@@ -23423,6 +23466,7 @@ def run(
             initargs=(step_deg, sources, roads, dem, curbs, on.isoformat(), fire_roads),
             inputs={"sources": sources, "roads": roads, "dem": dem, "curbs": curbs},
             hogs=pool_hogs,
+            share=pool_share,
         )
     t0 = time.time()
     frame, timings, done = batch.screen_rows(
@@ -23608,6 +23652,11 @@ def main(argv: Sequence[str] | None = None) -> int:
         "machine take them",
     )
     ap.add_argument(
+        "--pool-share", action="store_true",
+        help="with --pool, the slots of a machine share one loaded copy of the inputs, some 0.4 GB less a "
+        "slot (flats.ingest.nest; FOLLOWUPS 320)",
+    )
+    ap.add_argument(
         "--lot-times",
         type=Path,
         help="the standing table of what each lot cost in any earlier run (FOLLOWUPS 286, 287): where this "
@@ -23673,6 +23722,7 @@ def main(argv: Sequence[str] | None = None) -> int:
             rows_only=args.rows_only,
             asleep=args.asleep,
             pool_hogs=None if args.pool_hogs is None else [h for h in args.pool_hogs if h != "any"],
+            pool_share=args.pool_share,
         )
     return 0
 
