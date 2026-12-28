@@ -42,7 +42,7 @@ from typing import TYPE_CHECKING
 from flats.designs.model import Design, Orientation, ParkingConfig, Plat
 from flats.geom.edges import bearing_delta
 from flats.score.turns import AS_DRAWN, UNSEARCHED, Fix, Shape, Unsearched, fixes
-from flats.score import two_rows as _two_rows
+from flats.score import drive_mouth, two_rows as _two_rows
 
 if TYPE_CHECKING:  # pragma: no cover - typing only
     from flats.fit.rectangle import Fit
@@ -1834,6 +1834,17 @@ class Beside:
     walk_ft: float = 0.0
     #: Standards the zone actually supplied.
     from_code: tuple[str, ...] = ()
+    #: The room to turn this court was given, in its sizes above, and every one
+    #: that serves it, as :attr:`Across.fix` and :attr:`Across.fixes`.
+    fix: Fix = AS_DRAWN
+    fixes: tuple[Fix, ...] = ()
+    #: The court as the car was asked it, and whether it can use every stall:
+    #: False where no room serves, None where the car was never asked.
+    turn_shape: Shape | None = None
+    turns: bool | None = True
+    #: Aisle run on past the row at the street end, for a drive narrower than
+    #: the aisle to widen over where the front yard is too short for it.
+    mouth_ft: float = 0.0
 
     @property
     def steps_ft(self) -> float:
@@ -1864,8 +1875,35 @@ def side_court(
     corner: bool = False,
     frontage_ft: float | None = None,
     stalls: int | None = None,
+    fix: Fix | None = None,
 ) -> Beside | None:
-    """The court BESIDE the building, where the code lets one stand there.
+    """The court BESIDE the building given ``fix`` (the room to turn the fit
+    took, :attr:`flats.fit.rectangle.Fit.court_fix`), else the first of
+    :func:`side_courts`; None where the code lets none stand there."""
+    held = _COURTS.get()
+    key = ("beside", id(design), id(rules), alley, corner, frontage_ft, stalls)
+    if held is None or key not in held:
+        got = side_courts(design, rules, alley, corner=corner, frontage_ft=frontage_ft, stalls=stalls)
+        if held is not None:
+            held[key] = (got, design, rules)
+            if len(held) > COURTS_KEPT:
+                del held[next(iter(held))]
+    else:
+        got = held[key][0]
+    return next((court for court in got if court.fix == fix), got[0] if got else None)
+
+
+def side_courts(
+    design: Design,
+    rules: "ZoneResolution",
+    alley: Alley | None = None,
+    *,
+    corner: bool = False,
+    frontage_ft: float | None = None,
+    stalls: int | None = None,
+) -> tuple[Beside, ...]:
+    """The court BESIDE the building, where the code lets one stand there:
+    once for each room to turn that serves it, in the order they are tried.
 
     FOLLOWUPS 4(a), the court's shape. :func:`court_depth` and
     :func:`court_across` charge one arrangement: a row of stalls ACROSS the
@@ -1920,29 +1958,44 @@ def side_court(
       frontage measured is not offered.
 
     ``stalls`` is the count to stand in the row; the charged floor
-    (:func:`court_across`) when omitted.
+    (:func:`court_across`) when omitted. More than the floor is a count
+    reported beside the colour: the car is not asked about it, and the row
+    takes the room the floor's does.
+
+    **Room to turn** (FOLLOWUPS 573). The aisle runs in from the street and
+    ends blind at the row's far end, so it is a court fed at its end like the
+    side street's (:mod:`flats.score.turns`) and is given room the same ways:
+    a wider aisle across the lot, wider stalls or the aisle run on along it.
+    Until 2026-12-28 nobody asked, and 2,268 Portland GREENs stood four cars
+    on a 20 ft aisle exactly their row's length. The least paving first, but
+    of two that serve, one the drive was found to turn in to
+    (:mod:`flats.score.drive_mouth`) before one it was not. Where that drive
+    widens over more than the front yard is deep, the aisle is run on at the
+    street end by the rest (:attr:`Beside.mouth_ft`). Where no room serves, or
+    the car was never asked, the one court returned says so
+    (:attr:`Beside.turns`) and no plan on it is GREEN.
     """
     parking = design.parking
     if not parking.court_depth_ft or parking.config not in _COURT_CONFIGS:
-        return None
+        return ()
     if alley_fed(rules, alley):
-        return None
+        return ()
     if not _settled_false(rules, "parking_side_prohibited"):
-        return None
+        return ()
     used = ["parking_side_prohibited"]
     ban = rules.get("parking_front_prohibited") is True
     if corner:
         if not _settled_false(rules, "parking_front_prohibited"):
-            return None
+            return ()
         if rules.get("corner_access_street") == "side":
-            return None
+            return ()
         used += ["parking_front_prohibited", "corner_access_street"]
     elif ban:
         used.append("parking_front_prohibited")
-    across = court_across(design, rules, alley, corner=corner)
+    across = court_across(design, rules, alley, corner=corner, turning=False)
     count = across.stalls if stalls is None else stalls
     if not count:
-        return None
+        return ()
     gap = parking.building_gap_ft
     stall = parking.stall_depth_ft
     aisle = parking.aisle_ft
@@ -1977,31 +2030,69 @@ def side_court(
     if (street := _number(rules, "parking_street_setback_ft")) is not None:
         front = _yard(rules, "setback_front_ft")
         if front is None:
-            return None
+            return ()
         used.append("parking_street_setback_ft")
         back = max(0.0, street - front)
-    facing = aisle + stall
-    if (cap := _number(rules, "parking_area_max_width_ft")) is not None:
+    width_cap = _number(rules, "parking_area_max_width_ft")
+    if width_cap is not None:
         used.append("parking_area_max_width_ft")
-        if facing > cap:
-            return None
-    if (pct := _number(rules, "parking_area_max_frontage_pct")) is not None:
+    share_cap = _number(rules, "parking_area_max_frontage_pct")
+    if share_cap is not None:
         used.append("parking_area_max_frontage_pct")
-        if frontage_ft is None or facing > pct / 100.0 * frontage_ft:
-            return None
-    return Beside(
-        band_ft=gap + aisle + stall,
-        length_ft=back + count * across.stall_ft + across.island_ends_ft,
-        stalls=count,
-        within_building=ban and not corner,
-        aisle_ft=aisle,
-        drive_ft=drive,
-        stall_depth_ft=stall,
-        stall_ft=across.stall_ft,
-        gap_ft=gap,
-        walk_ft=walk or 0.0,
-        from_code=tuple(used) + tuple(n for n in across.from_code if n not in used),
-    )
+        if frontage_ft is None:
+            return ()
+    bare = parking.stall_width_ft
+    if (stated := _number(rules, "parking_stall_width_ft")) is not None:
+        bare = stated
+    shape = Shape(across.stalls, bare, stall, aisle, 0.0, 0.0)
+    found = fixes(shape)
+    offered: tuple[Fix, ...] = () if isinstance(found, Unsearched) else found
+    if offered and design.stairs is not None and design.stairs.fixes_tried:
+        # FOLLOWUPS 225, as :func:`court_across` reads it.
+        tried = set(map(tuple, design.stairs.fixes_tried))
+        offered = tuple(f for f in offered if tuple(f) not in tried)
+    turns = None if isinstance(found, Unsearched) else bool(offered)
+    lane = drive_width(rules, parking.lane_width_ft)
+    ahead = back + (_yard(rules, "setback_front_ft") or 0.0)
+
+    def widens(fix: Fix) -> float | None:
+        """How far the drive widens to turn in to the court given ``fix``;
+        None where no drive as narrow was found to."""
+        if lane >= aisle + fix.aisle_ft:
+            return 0.0
+        key = (float(shape.stalls), bare + fix.stall_ft, stall, aisle + fix.aisle_ft, fix.dead_end_ft)
+        return min((d.flare_ft for d in drive_mouth.passing(key) if d.drive_ft <= lane), default=None)
+
+    out = []
+    for fix in sorted(offered or (AS_DRAWN,), key=lambda f: widens(f) is None):
+        wide = aisle + fix.aisle_ft
+        if width_cap is not None and wide + stall > width_cap:
+            continue
+        if share_cap is not None and wide + stall > share_cap / 100.0 * (frontage_ft or 0.0):
+            continue
+        mouth = max(0.0, (widens(fix) or 0.0) - ahead)
+        each = across.stall_ft + fix.stall_ft
+        out.append(
+            Beside(
+                band_ft=gap + wide + stall,
+                length_ft=back + mouth + count * each + across.island_ends_ft + fix.dead_end_ft,
+                stalls=count,
+                within_building=ban and not corner,
+                aisle_ft=wide,
+                drive_ft=drive,
+                stall_depth_ft=stall,
+                stall_ft=each,
+                gap_ft=gap,
+                walk_ft=walk or 0.0,
+                from_code=tuple(used) + tuple(n for n in across.from_code if n not in used),
+                fix=fix,
+                fixes=offered,
+                turn_shape=shape,
+                turns=turns,
+                mouth_ft=mouth,
+            )
+        )
+    return tuple(out)
 
 
 def _yard(rules: "ZoneResolution", name: str) -> float | None:

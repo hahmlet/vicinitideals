@@ -11361,11 +11361,15 @@
     the lot the ground keeps the yard of the lot line beyond the way, and lot
     area loses the way alone. A lot RED once its line moved is YELLOW, never
     GREEN, where its plan on the lot as mapped stands clear of the way and that
-    yard (coordinator call 2026-12-28, FOLLOWUPS 568).
+    yard (coordinator call 2026-12-28, FOLLOWUPS 568). The homes' steps and the
+    landings at their doors keep off the strip as the building does, wherever
+    the yard is measured from (FOLLOWUPS 578).
   source: coordinator call 2026-12-23 (lane drive-on-lot-336, FOLLOWUPS 336)
   encoded_in:
     - flats/geom/others_way.py
     - flats/ingest/quadfit.py
+    - flats/ingest/foundation_cap.py
+    - flats/ingest/end_door_swap.py
     - flats/ingest/shared_drive.py
     - flats/ingest/moved_line.py
     - flats/config/others_ways.csv

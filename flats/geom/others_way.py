@@ -671,6 +671,24 @@ def _through(row: Mapping[str, Any], lot: Any, way: Way, place: Place) -> tuple[
     return strip, own
 
 
+def own_ground(tlid: object, lot: Any) -> Any:
+    """The ground of every way measured on ``lot`` as the map draws it, with no
+    yard past it; None where the table holds none. For a check that has the lot
+    and not the bridge's row (:mod:`flats.ingest.end_door_swap`)."""
+    import shapely
+
+    got = []
+    for way in load().get(compact(tlid), ()):
+        if way.status != MEASURED:
+            continue
+        if way.path is not None:
+            got.append(shapely.LineString(way.path).buffer((way.width_ft or 0.0) / 2.0, cap_style="square", join_style="mitre"))
+        else:
+            got.append(band(way.line, lot, way.depth_ft or 0.0))  # type: ignore[arg-type]
+    ground = shapely.union_all(got).intersection(lot) if got else None
+    return None if ground is None or ground.is_empty else ground
+
+
 def _taken_by(row: Mapping[str, Any], lot: Any, way: Way, letters: set[str], place: Place) -> dict[str, Any]:
     """What moving ``way``'s lot line takes off ``row``'s lot, as the row
     carries it: the way's own ground, and that with the yard past it."""
@@ -868,6 +886,7 @@ __all__ = [
     "cut",
     "load",
     "of_row",
+    "own_ground",
     "place_for",
     "places",
     "standing",

@@ -1,0 +1,9 @@
+# 576. A shared drive serving a neighbour that touches a street is not suspected
+
+**Tags:** [Claude] [scan: YES -- possible wrong GREENs]
+
+Found 2026-12-28 reading 1S127CC04900 (Beaverton): a paved drive shared with 1S127CC05000 runs about 13 ft onto the lot and is the only way seen to that lot's rear parking. The finder skips any neighbour that touches a street. It should also suspect one that touches a street but has no driveway of its own to it. 1S127CC08000 and 08100 look the same. To do: size it (duplex and attached rows first), then read or hold.
+
+Sized 2026-12-28 (Alley-Look): 960 suspects, 60 looked at: 1 wrong (1S127CC04900), 2 doubtful (1S1E01DA  -07000, 1S2E08DD  -11900); all held in rel37. Estimate for the 960: roughly 40, anywhere from 5 to 130. 98 sharper suspects being read. Then the fix in scripts/flats_others_ways.py --look: also list a neighbour that touches a street when it has under 8.5 ft beside its house on our side, no 8 ft way of its own to the back, and a garage near the line or a mapped driveway on it, with our plan within 8 ft (14 where a driveway is mapped); treat 'N WI/ street' as the same address as 'N street'. Suspects: 137 /root/rel37_576/suspects.csv.
+
+Read 2026-12-28 (Reader-36-4): 175 more lots, 18 to YELLOW, so 21 in all. The strong sign is one mapped driveway running 15 ft or more on both lots: 9 of 41 wrong or doubtful; without it 0 of 36. Left: (1) finder: test a pair with that sign even if next door touches a street, keep the garage suspects list, treat 'N WI/ street' as the same address; (2) for the 21 held lots take the neighbour's strip off, redraw, re-screen; a same-owner yes/no would settle 1N1E35DB  -05200, 1N2E32DA  -06900, 1S2E15DA  -00600; (3) lot area is overstated on 1S2E03DD  -10001 and maybe 1S2E19AB  -03901 (both GREEN): take the strip off and recheck; (4) 379 lots with a mapped driveway but without the sign are unread.

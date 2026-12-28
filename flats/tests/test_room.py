@@ -220,13 +220,17 @@ def test_a_real_lot_carries_its_room_onto_the_row(corpus) -> None:
     # beside it, along the street.
     from flats.ingest.quadfit import lot_from_row, row_for, screen_lot
     from flats.score import relief, slack
+    from flats.score.screen import CLOSER_LOOK_COURT_MOUTH
     from flats.tests.test_side_court import real_row
 
     lot = lot_from_row(real_row(), corpus.layers)
     (s,) = screen_lot(
         lot, [pod()], rules=corpus, policy=slack.load_policy(), relief=relief.load_policy(), step_deg=1.0
     )
-    assert s.fit.beside and s.signed.colour.value == "green"
+    # YELLOW on one question: nobody found a drive into this fixture's row of
+    # six beside the building (FOLLOWUPS 573).
+    assert s.fit.beside and s.signed.colour.value == "yellow"
+    assert s.signed.reasons == (CLOSER_LOOK_COURT_MOUTH,)
     assert s.room is not None
     # Along is the fit check's own room; end-on, that is the pod's width.
     check = next(c for c in s.signed.checks if c.check == "fit_ft")
