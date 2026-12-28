@@ -105,6 +105,18 @@ def test_steps_keep_off_an_easement_along_the_street():
     assert _ask(FALL, left=9.0) == "" and "into the yard" in _ask(FALL, left=9.0, flags=eight)
 
 
+def test_steps_out_on_somebody_elses_road_are_not(monkeypatch):
+    """FOLLOWUPS 578: a private road along the west line, inside the lot."""
+    from shapely.geometry import box
+
+    assert _ask(FALL, left=15.0) == "" and _ask(_Slope(), left=11.0) == ""
+    monkeypatch.setattr(swap.others_way, "own_ground", lambda tlid, lot: box(X0, Y0, X0 + 10, Y0 + 120))
+    assert "somebody else's road" in _ask(FALL, left=13.0)
+    # Level with the ground: the landing keeps off it too.
+    assert "somebody else's road" in _ask(_Slope(), left=11.0)
+    assert _ask(FALL, left=20.0) == ""
+
+
 def test_ground_that_cannot_be_read_and_a_lowered_floor_are_not_shown():
     assert _ask(_Slope(blank=True)) == _ask(None) == swap.UNREAD
     assert "set lower into the slope" in _ask(FALL, cap={"lowered": {"depth_in": 24}})
