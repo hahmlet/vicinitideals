@@ -11,7 +11,7 @@ Kept short by the agent. Last updated 2026-12-28, 5 AM PT. Phone copy (update it
 
 ## Waiting on your answer
 
-1. **A narrow public footpath along the side or back of a lot:** ten lots have one on the city's street map, such as 1736 SE 106th Ave. If the building stays as far from the path as it would from a street, is the lot green with a note, or yellow? Pick: yellow. Not urgent; they are set to turn yellow in the next release either way.
+Nothing right now.
 
 ## For you to do, when you like
 
@@ -20,6 +20,10 @@ Kept short by the agent. Last updated 2026-12-28, 5 AM PT. Phone copy (update it
   - By our reading, each different footprint is its own plan: rows of 4, 3, 2 and 1 homes would be four plans. Fewer sizes and one fixed set of windows keep it cheaper.
   - The first thing to settle is which of two state routes fits, because walls left open for inspection on site may rule out the factory-building route. You or your architect or engineer can ask plans.prefab@dcbs.oregon.gov.
 - **Oregon Homes (state rule from January 1).** Ask a land-use lawyer, someone who permits fourplexes in Portland or Gresham, and a factory builder or architect with state-approved plans. It changes no colours until you say so. Details: [558](followups/558-oregon-homes-path.md).
+
+## Decided 2026-12-28
+
+- A public footpath beside a lot doesn't make it yellow by itself. Portland's zoning code does count a footpath as a street, so there the building and parking must still keep the usual distance from it.
 
 ## Decided 2026-12-27
 

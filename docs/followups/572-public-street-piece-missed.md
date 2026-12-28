@@ -11,3 +11,5 @@ BUILT 2026-12-28, flats/strips-572 7c3ce4863. Reaches 64 GREEN, 123 YELLOW, 1,98
 **Ask Steph:** ten held lots sit beside a narrow public footpath on the city's street map (e.g. 1736 SE 106th Ave). If the plan keeps a street's yard from the path: GREEN with a note, or YELLOW? Pick: YELLOW, as built.
 
 Possible next: five YELLOW lots on alleys the city maps could go to the two-reader photo check (list in ../vicinitideals-worktrees/strips-572.handoff.md).
+
+**STEPH 2026-12-28:** "footpaths aren't anything from a zoning law so I think we just treat them as nothing?" Portland's code does count a public footpath as a street (33.910.030), so (coordinator): a known footpath never makes a lot YELLOW by itself, but in Portland the plan must keep the street yard from it. Kept: GREEN with a note. Not possible: YELLOW. Told Steph; building for rel38.
