@@ -299,7 +299,20 @@ _RELEASE_LABEL = re.compile(
     r"\brun (\d+) \((?=[^()]*\brel\d|[^()]*quadfit_)[^()]*\)"
     r"|\brel\d+\w* assign(?:, rel\d+\w* inputs|, quadfit_\w+)?(?:, [0-9a-f]{7,40}\b)?"
 )
+#: The foundation model's ground classes, in words; every one of them is in
+#: ``flats.foundation.inputs.GROUND_ORDER``, and the page sweep reads them all.
+_GROUND = {
+    "HAZ-SLIDE": "the landslide maps flag this ground",
+    "HAZ-LIQ": "the earthquake maps flag this ground (it can turn soft in a quake)",
+    "FLOOD": "this ground is in a mapped 100-year flood area",
+}
 _SHOWN: tuple[tuple[re.Pattern[str], str], ...] = (
+    *((re.compile(rf"\bground class {k}: needs its own look"), f"{words}: needs its own look") for k, words in _GROUND.items()),
+    (re.compile(r"\bsoft or swelling ground \(SOFT\)"), "soft ground"),
+    (re.compile(r"\bsoft or swelling ground \(SWELL\)"), "ground that swells when wet"),
+    (re.compile(r"\s*\(#L[\dL,-]*\d\)"), ""),
+    (re.compile(r"\bHAZ-SLIDE\b"), "mapped landslide ground"),
+    (re.compile(r"\bHAZ-LIQ\b"), "mapped liquefaction ground"),
     (re.compile(r"A drive or a parking court under the wires is POWER-LINE-APPROVAL's or POWER-LINE-OVER-PAVING's;"),
      "A drive or a parking court under the wires is a question of its own;"),
     (re.compile(r"\bCLEAR-OBJECTIVE\b"), "clear-objective"),

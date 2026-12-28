@@ -1,10 +1,11 @@
-"""No lot page, list or report answer names a file or a folder of our server (FOLLOWUPS 581).
+"""No lot page, list or report answer names a file or folder of our server, and no page or
+list shows one of our code names (FOLLOWUPS 581).
 
 On run 170 every lot page with the landslide map ended a line with "layer /root/code/...
 /landslide_shallow.tif", and the lot report named our settings and data files throughout.
 The rows here are run 170's own, cut to what is said in words: every county in every
 colour, and one row at least for each reason, flag and file name the run's stored notes
-hold. Beside them stands every source line production holds under the hazard, building,
+hold, with the foundation model under one lot of each ground class. Beside them stands every source line production holds under the hazard, building,
 church, vacancy and soil notes. A link to a file of our public repository, and a link to a
 code page we hold, are meant and are allowed.
 """
@@ -23,6 +24,7 @@ import pytest
 from httpx import AsyncClient
 from sqlalchemy.ext.asyncio import AsyncSession
 
+from app.api.routers import ui_flats as ui
 from app.models.flats import (
     FlatsFlagInstance,
     FlatsHazardLayer,
@@ -37,7 +39,10 @@ from app.models.flats import (
 )
 from app.services.flats_plain import our_codes, shown, without_files
 from flats import rulings
+from flats.foundation.inputs import GROUND_ORDER, UNREAD
 from flats.ingest.hazards import load_registry
+from tests.api.test_flats_lot_page_words import _visible
+from tests.api.test_ui_flats_foundation import _doc, _store
 from tests.api.test_ui_flats_lots import DESIGNS, _box, _login, _seed
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -84,6 +89,30 @@ BANNED = re.compile(
 MEANT = re.compile(r"https://(?![\d.]+[:/])[^\s\"'<>]+|\b\w+\.json\(")
 #: Meant: a file of our public repository, opened by its link.
 OUR_REPO = re.compile(r"https://github\.com/hahmlet/vicinitideals/blob/main/[^\s\"'<>]+")
+
+
+@lru_cache(maxsize=1)
+def _zones() -> frozenset[str]:
+    """Every zone name: the ones the rules read and the ones the rows carry."""
+    known = {z.upper() for layer in ui._layers().values() for z in layer.zones}
+    # Multnomah County's MR-4 is named in a flag's words; no rule of ours holds it.
+    return frozenset({"MR-4"} | known | {str(r[k]).upper() for r in ROWS for k in ("zone", "zone_raw")})
+
+
+#: The foundation model's ground classes, and what stands where one is not read.
+GROUNDS = (*GROUND_ORDER, UNREAD)
+#: Capitals joined by hyphens or underscores: how our classes, flags and reasons are named.
+#: Each opens on a word, so a permit number ("B70-1096") is not one. A ground class
+#: of one word is looked for by name.
+CODE = re.compile(
+    r"(?<![\w/.-])(?:[A-Z]{2,}[A-Z0-9]*(?:[-_][A-Z0-9]+)+|" + "|".join(GROUNDS) + r")(?![\w-]|\.\d)"
+)
+
+
+def _codes(text: str) -> set[str]:
+    """Our code names in ``text``. A zone is not one, nor a run of zones ("RM1-RM3")."""
+    ours, zones = our_codes() | set(GROUNDS), _zones()
+    return {c for c in CODE.findall(text) if c in ours or not (c in zones or set(c.split("-")) <= zones)}
 
 
 def _named(text: str) -> list[str]:
@@ -137,6 +166,11 @@ async def _stored_rows(session: AsyncSession) -> None:
             FlatsLotChurch(lot_id=lot.id, snapshot_id=snapshot, how="outline", source="osm:relation/1"),
             FlatsLotSoil(lot_id=lot.id, snapshot_id=snapshot, mukey="1", area_sqft=100, share=1),
         ])
+    # The foundation model under one lot of each ground class it knows.
+    for row, ground in zip(ROWS, GROUNDS, strict=False):
+        doc = _doc(row["tlid"], ground_class=ground)
+        doc["lot"]["county"] = row["county"]
+        await _store(session, doc)
     # Every flag of the register, open on one lot: its history says each in words.
     session.add_all(
         FlatsFlagInstance(
@@ -155,6 +189,8 @@ def test_the_rows_are_a_spread():
     }
     assert set(HAZARD_SOURCES) == {s.key for s in load_registry().measured()}
     # As stored they do name our files: a sweep of clean rows would prove nothing.
+    assert _codes("ground class HAZ-SLIDE, FACT_UNOBSERVED (SOFT)") == {"HAZ-SLIDE", "FACT_UNOBSERVED", "SOFT"}
+    assert not _codes("zone MUC-2, the RM1-RM3 zones, CDC 431-6.1, OAR 660-012-0440, TRN-10.40, SLIDO-4.5, O-19-09, permit B70-1096")
     assert _named(json.dumps(ROWS)) and len(_named(" ".join(HAZARD_SOURCES.values()))) == 2
 
 
@@ -174,6 +210,8 @@ async def test_no_page_list_or_report_names_a_file_of_ours(
         assert page.status_code == 200, where
         for name in _named(page.text):
             faults.setdefault(f"page: {name}", where)
+        for code in _codes(_visible(page.text)):
+            faults.setdefault(f"page code: {code}", where)
         layers |= set(re.findall(r'data-layer="(\w+)" data-status="(?!not_loaded)', page.text))
         answer = await client.get(f"/api/flats/lot/{where}")
         assert answer.status_code == 200, where
@@ -183,7 +221,7 @@ async def test_no_page_list_or_report_names_a_file_of_ours(
     for query in ("", "?colour=green", "?colour=yellow", "?colour=red", "?q=TEST"):
         listed = await client.get(f"/flats/lots{query}")
         assert listed.status_code == 200, query
-        for name in _named(listed.text):
+        for name in [*_named(listed.text), *_codes(_visible(listed.text))]:
             faults.setdefault(f"list: {name}", query)
     for path in ("/api/flats/lookup?q=TEST", "/api/flats/rulings"):
         for at, text in _strings((await client.get(path)).json()):
@@ -205,6 +243,15 @@ async def test_no_page_list_or_report_names_a_file_of_ours(
 ])
 def test_a_map_is_named_by_its_name_and_date(layer, says):
     assert shown(HAZARD_SOURCES[layer]) == says
+
+
+@pytest.mark.unit
+def test_a_ground_class_is_said_in_words():
+    assert shown("ground class HAZ-SLIDE: needs its own look") == "the landslide maps flag this ground: needs its own look"
+    for ground in GROUNDS:
+        for text in (f"ground class {ground}: needs its own look", f"soft or swelling ground ({ground}): screw piles"):
+            if ground in ("HAZ-SLIDE", "HAZ-LIQ", "FLOOD") if "own look" in text else ground in ("SOFT", "SWELL"):
+                assert not _codes(shown(text)), text
 
 
 @pytest.mark.unit
