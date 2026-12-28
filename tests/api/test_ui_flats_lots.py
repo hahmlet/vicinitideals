@@ -1064,7 +1064,7 @@ async def test_a_lot_the_map_holds_but_nobody_measured_says_why_and_shows_the_ro
     assert "suspect (stacked)" in facts
     assert "SFR" in facts
     assert "None" not in facts
-    assert "Facts read from snapshot" in page.text
+    assert "Facts read from our copy of the county map" in page.text
     # The list page carries it too, as unknown, without a fit it never had.
     listing = await client.get("/flats/lots?q=2841")
     assert "2841 SE 71ST AVE" in listing.text
@@ -1647,7 +1647,7 @@ async def test_the_lot_page_lists_the_open_questions_and_which_hold_it_at_yellow
     assert "severity 0" in through
     # Most severe first.
     assert flags.index("FACT-CORNER-LOT") < flags.index("FACT-THROUGH-LOT")
-    assert "or/multnomah/portland · corner lot" in corner
+    assert "or/multnomah" not in corner  # the page is this lot's: its place and the fact are said once
     # Yellow and nothing changed in the rule since: no recolour warning.
     assert 'id="colour-today-' not in page.text
 

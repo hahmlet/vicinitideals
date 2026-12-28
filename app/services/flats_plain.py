@@ -17,7 +17,8 @@ red`` reads "a review that is essentially judgement is red". Where a ruling
 is what a sentence points at ("read as the regrading of rulings.yaml
 2026-10-04-ignore-short-banks") it becomes "our ruling of 4 Oct 2026".
 
-Pure: no I/O, no app imports, safe on None.
+No app imports, safe on None. :func:`shown` alone reads a file, the flag
+register, once.
 """
 
 from __future__ import annotations
@@ -25,8 +26,9 @@ from __future__ import annotations
 import re
 from collections.abc import Callable
 from datetime import date
+from functools import lru_cache
 
-__all__ = ["held_because", "leftover_codes", "plain", "rolled_measure", "ruled_out", "ruling_label"]
+__all__ = ["held_because", "leftover_codes", "our_codes", "plain", "rolled_measure", "ruled_out", "ruling_label", "shown"]
 
 _DATE = r"\d{4}-\d{2}-\d{2}"
 #: A ruling id: a date then a hyphenated slug, not inside a longer token
@@ -273,6 +275,85 @@ def plain(text: str | None) -> str:
     out = re.sub(r"\s*--\s*$", "", out).strip()
     out = re.sub(r"(?<=[.!?] )our\b", "Our", out)
     return out or str(text)
+
+
+#: A page of the code library by its path: "or/multnomah/portland/33.110/33.110.230.txt#L33-L34".
+_LIBRARY = re.compile(r"(?<![\w/.-])or/((?:[\w.-]+/)*)([\w.-]+?)\.(?:txt|html|pdf)(?:#[Ll][\dLl,-]*\d)?")
+#: A library file named without its place: "12.50/12.50.130.txt#L114", "33.266.120.txt".
+_BARE_LIBRARY = re.compile(r"(?<![\w./:-])(?:[\w.-]+/)*([\w.-]+)\.txt(?:#[Ll][\dLl,-]*\d)?")
+#: The section a library file is named by; the year of an edition is not one.
+_SECTION = re.compile(r"(?<!\w)(?!20\d\d(?!\d))\d[\w-]*(?:\.\d[\w-]*)*")
+#: A place by its rules layer: "or/multnomah/fairview".
+_LAYER = re.compile(r"(?<![\w/.-])or/([\w-]+)/([\w-]+)(?![\w/-]|\.\w)")
+#: A flag's code name: capitals joined by hyphens. Which ones are ours, the register says.
+_CAPS = re.compile(r"(?<![\w-])[A-Z][A-Z0-9]*(?:-[A-Z0-9]+)+(?![\w-])")
+#: A reason's code name: "FACT_UNOBSERVED".
+_SCREAMING = re.compile(r"\b[A-Z]{2,}[A-Z0-9]*(?:_[A-Z0-9]+)+\b")
+#: A release, a run directory of one, or the commit behind it, as a stored label names it:
+#: "rel37 assign, rel34 inputs, 42f27381", "run 128 (rel9 assign, quadfit_rel8)".
+_RELEASE_LABEL = re.compile(
+    r"\brun (\d+) \((?=[^()]*\brel\d|[^()]*quadfit_)[^()]*\)"
+    r"|\brel\d+\w* assign(?:, rel\d+\w* inputs|, quadfit_\w+)?(?:, [0-9a-f]{7,40}\b)?"
+)
+_SHOWN: tuple[tuple[re.Pattern[str], str], ...] = (
+    (re.compile(r"A drive or a parking court under the wires is POWER-LINE-APPROVAL's or POWER-LINE-OVER-PAVING's;"),
+     "A drive or a parking court under the wires is a question of its own;"),
+    (re.compile(r"\bCLEAR-OBJECTIVE\b"), "clear-objective"),
+    (re.compile(r"\bquadfit's\b"), "the county map's"),
+    (re.compile(r"\bquadfit\b"), "the county map"),
+    (re.compile(r"(?<![\w/.-])data/flats/[\w./-]*\w"), "our files"),
+    (re.compile(r"\bFLD_ZONE\b"), "flood zone"),
+    (re.compile(r"\b[Pp]od\d+x\d+@\d+\b"), "this building"),
+    (re.compile(r"\brel\d+\w*"), "an earlier release"),
+)
+
+
+def _place_words(county: str, place: str = "") -> str:
+    if not place or place == "_unincorporated":
+        return f"{county.replace('-', ' ').title()} County"
+    return place.replace("-", " ").title()
+
+
+def _library_words(m: re.Match[str]) -> str:
+    """A library path as a reader would cite it: the place, and its section
+    where the file is named by one."""
+    folders = [p for p in m.group(1).split("/") if p]
+    where = _place_words(*folders[:2]) if folders else "Oregon"
+    section = _SECTION.search(m.group(2))
+    return f"{where} code {section.group(0)}" if section else f"{where} code"
+
+
+def _bare_library_words(m: re.Match[str]) -> str:
+    section = _SECTION.search(m.group(1))
+    return f"section {section.group(0)}" if section else "the code"
+
+
+@lru_cache(maxsize=1)
+def our_codes() -> frozenset[str]:
+    """Every flag's code name, off the register."""
+    from flats.score import flags
+
+    return frozenset(flags.registry().types)
+
+
+def shown(text: str | None) -> str:
+    """:func:`plain`, and every code name, file path and release tag left in
+    the text said in words: what the FLATS templates' ``plain`` filter runs
+    (FOLLOWUPS 581). A code library path reads as a citation, "Gladstone code
+    17.12.060"; the link beside it still opens the page. The JSON API and the
+    stored rows keep the path."""
+    if not text:
+        return ""
+    out = _RELEASE_LABEL.sub(lambda m: f"run {m.group(1)}" if m.group(1) else "the drawn building", str(text))
+    out = plain(out)
+    for pattern, words in _SHOWN:
+        out = pattern.sub(words, out)
+    out = _LIBRARY.sub(_library_words, out)
+    out = _BARE_LIBRARY.sub(_bare_library_words, out)
+    out = _LAYER.sub(lambda m: _place_words(m.group(1), m.group(2)), out)
+    out = _SCREAMING.sub(lambda m: m.group(0).replace("_", " ").lower(), out)
+    ours = our_codes()
+    return _CAPS.sub(lambda m: m.group(0).replace("-", " ").lower() if m.group(0) in ours else m.group(0), out)
 
 
 def ruled_out(source: str | None) -> tuple[str, str]:

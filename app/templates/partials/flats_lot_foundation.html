@@ -14,7 +14,7 @@
     <div class="muted" style="font-size:12px">not measured yet</div>
   {% elif f.status != "priced" %}
     <div style="font-size:12px" data-foundation-remeasure>{{ f.status_words }}</div>
-    <div class="muted" style="font-size:11px;margin-top:4px">{{ f.measured_on_words }}</div>
+    <div class="muted" style="font-size:11px;margin-top:4px">{{ f.measured_on_words|plain }}</div>
   {% else %}
     {% if f.cap %}
     <div style="font-size:13px;margin-bottom:4px" data-foundation-cap="{{ f.cap.state }}">
@@ -91,7 +91,7 @@
     <div class="muted" style="font-size:11px;margin-top:6px" data-foundation-flags>Notes: {% for fl in f.flags %}{{ fl.words }}{% if not loop.last %}; {% endif %}{% endfor %}.</div>
     {% endif %}
     {% if f.precast_words %}<div class="muted" style="font-size:11px;margin-top:6px" data-foundation-precast>{{ f.precast_words }}</div>{% endif %}
-    <div class="muted" style="font-size:11px;margin-top:6px" data-foundation-note>{{ f.note }}</div>
-    <div class="muted" style="font-size:10px;margin-top:2px" data-foundation-measured-on>{{ f.measured_on_words }} Priced with settings {{ f.settings_version }}.</div>
+    <div class="muted" style="font-size:11px;margin-top:6px" data-foundation-note>{{ f.note|plain }}</div>
+    <div class="muted" style="font-size:10px;margin-top:2px" data-foundation-measured-on data-settings="{{ f.settings_version }}">{{ f.measured_on_words|plain }} Priced with today's settings.</div>
   {% endif %}
 </div><!-- end lot-foundation -->

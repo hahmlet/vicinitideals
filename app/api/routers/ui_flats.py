@@ -2708,7 +2708,7 @@ async def flats_words_index(request: Request, session: DBSession) -> HTMLRespons
     user = await _get_user(session, request)
     dedup_count, conflicts_count = await _get_counts(session)
     overrides = await _word_inbox(session)
-    tally = await run_in_threadpool(word_tally, overrides=overrides)
+    tally = await run_in_threadpool(_word_tally, overrides)
     return templates.TemplateResponse(
         request,
         "flats_words_index.html",
@@ -3905,7 +3905,38 @@ def _bind_rows(checks: Mapping[str, Any], cite_of: CiteOf | None = None) -> list
     return out
 
 
-def _flag_rows(checks: Mapping[str, Any], cite_of: CiteOf | None = None) -> list[dict[str, Any]]:
+#: What a flag says on every lot it stands on, where the register's text argues
+#: from one city's code: it was read on lots of all the others (FOLLOWUPS 581).
+_ANY_PLACE_WORDS: dict[str, str] = {
+    "MEASURE-WALL-OPENINGS": "The building code allows no door or window in a wall within 3 ft of a side or rear lot line, and the building's long walls have both; no fitting building was drawn here, so how far its walls would stand from those lines is not measured",
+    "NEIGHBOUR-DRIVEWAY-GAP": "The code here asks a gap between this lot's new driveway and a driveway on the lot next door. The neighbours' driveways are not mapped, so the gap is not checked: look on site. A note; the colour does not move",
+    "FRONT-YARD-AVERAGING": "The code here may set this lot's front yard by the front yards of the homes beside it. Those are not measured, so the front yard asked may be deeper than the one screened. A note; the colour does not move",
+}
+
+
+def _flag_words(code: str, kind: Any) -> str:
+    """What one kind of flag asks, right for the place it is shown in."""
+    if code in _ANY_PLACE_WORDS:
+        return _ANY_PLACE_WORDS[code]
+    return kind.description if kind is not None else code.replace("-", " ").lower()
+
+
+def _key_beyond(code: str, key: str, tlid: str = "") -> str:
+    """What a flag's key says that its lot page does not already: not the lot,
+    the place, the building or, for a site fact, the fact its words just named."""
+    if code.startswith("FACT-"):
+        return ""
+    own = " ".join(tlid.split()).lower()
+    parts = [
+        p for p in (part.strip() for part in key.split(flag_plan.SEP))
+        if p and "@" not in p and "/" not in p and " ".join(p.split()).lower() != own
+    ]
+    return " · ".join(p if re.fullmatch(r"[A-Z0-9.()/-]+", p) else _check_words(p) for p in parts)
+
+
+def _flag_rows(
+    checks: Mapping[str, Any], cite_of: CiteOf | None = None, tlid: str = ""
+) -> list[dict[str, Any]]:
     """The open questions on this design, most severe first, each marked
     with whether it is big enough to hold the colour at yellow under the
     colour rule in force."""
@@ -3924,7 +3955,7 @@ def _flag_rows(checks: Mapping[str, Any], cite_of: CiteOf | None = None) -> list
         severity = f.get("severity")
         if severity is None and kind is not None:
             severity = kind.severity
-        what = kind.description if kind is not None else code.replace("-", " ").lower()
+        what = _flag_words(code, kind)
         if code == "RESOURCE-PERMIT":
             what = _resource_words(what, str(f.get("key") or ""))
         if code in (*_WINDOWS_FLAGS, _WINDOWS_NEAR, *_WAIVER_FLAGS) and f.get("source"):
@@ -3953,6 +3984,7 @@ def _flag_rows(checks: Mapping[str, Any], cite_of: CiteOf | None = None) -> list
                 "code": code,
                 "what": what,
                 "key": _key_words(str(f.get("key") or "")),
+                "beyond": _key_beyond(code, str(f.get("key") or ""), tlid),
                 "severity": severity,
                 "counts": line is not None and severity is not None and severity >= line,
                 "bounds": f.get("bounds"),
@@ -3988,8 +4020,9 @@ async def _flag_history(session: DBSession, county: str, tlid: str) -> list[dict
             {
                 "id": row.id,
                 "code": row.code,
-                "what": kind.description if kind is not None else row.code.replace("-", " ").lower(),
+                "what": _flag_words(row.code, kind),
                 "key": _key_words(row.key),
+                "beyond": _key_beyond(row.code, row.key, tlid),
                 "design": row.design_key,
                 "open": row.status == "open",
                 "severity": row.severity,
@@ -4304,7 +4337,7 @@ async def _lot_counts(
     return {"verdict": verdicts, "if_signed": colours, "lots": sum(colours.values())}
 
 
-def _result_card(row: FlatsLotResult, cite_of: CiteOf | None = None) -> dict[str, Any]:
+def _result_card(row: FlatsLotResult, cite_of: CiteOf | None = None, tlid: str = "") -> dict[str, Any]:
     """One design's answer on one lot, flattened for the template. The verdict
     is the first key and the signed colour the second, on purpose."""
     checks = row.checks or {}
@@ -4318,7 +4351,7 @@ def _result_card(row: FlatsLotResult, cite_of: CiteOf | None = None) -> dict[str
     # missing; the older bridge rows predate the flag and were all screened.
     screened = checks.get("screened", True)
     fit = (checks.get("fit") or {}) if screened else {}
-    binds, flags = _bind_rows(checks, cite_of), _flag_rows(checks, cite_of)
+    binds, flags = _bind_rows(checks, cite_of), _flag_rows(checks, cite_of, tlid)
     # What the county's records or the map say the lot is, in place of the list of what they may say.
     said = {b["check"]: b["words"] for b in binds if b["ruled_out"]}
 
@@ -5665,7 +5698,7 @@ async def _lot_view(
             .order_by(FlatsLotResult.design_key)
         )
         cite_of = _cite_resolver(lot, chosen)
-        results = [_result_card(r, cite_of) for r in rows.scalars()]
+        results = [_result_card(r, cite_of, lot.tlid) for r in rows.scalars()]
         if plans:
             for r in results:
                 r["plan"] = _plan(geojson, r["drawing"])

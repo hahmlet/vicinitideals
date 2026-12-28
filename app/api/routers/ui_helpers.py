@@ -339,8 +339,9 @@ templates.env.filters["multiple"] = _fmt_multiple
 templates.env.filters["number_fmt"] = _fmt_number
 templates.env.filters["urlencode"] = quote_plus
 # FLATS pages: our own working references (FOLLOWUPS items, rulings.yaml keys,
-# coordinator stamps) taken out of flag and reason texts as they are shown.
-templates.env.filters["plain"] = flats_plain.plain
+# coordinator stamps) taken out of flag and reason texts as they are shown, and
+# code names, file paths and release tags said in words.
+templates.env.filters["plain"] = flats_plain.shown
 templates.env.filters["ruling_label"] = flats_plain.ruling_label
 # Cost groups (dev-fee basis buckets) for the debt drawer's funding limit
 # (FOLLOWUPS 250 F).
