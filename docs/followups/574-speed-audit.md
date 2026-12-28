@@ -12,3 +12,5 @@ Offered to Steph, in this order:
 3. Rust, ours: the car search in fit/turning.py `_search` (about 4 of 49 hours, could be 1 to 8; 3 to 5 days). Decide after profiling the lots over 300 s (24% of the time, not measured; the command is in scan.md; run it when 137 is free).
 
 Not worth it: a rewrite in Rust (months, every ruling restated), a Rust geometry library in place of GEOS (edge answers could change), Rust YAML readers (misread 10 to 34 of 128 rule files), tools that skip unchanged tests (blind to rule files).
+
+**STEPH 2026-12-28:** "Do the 4 non rust fixes": one production load with an automatic undo, less memory per worker, the two remembered calculations, shapely 2.2.0. Two agents building, for rel39; each must give exactly today's answers (1,000-lot trial, every column). The ready-made Rust tools (polars, orjson) and the Rust car search are not approved yet.
