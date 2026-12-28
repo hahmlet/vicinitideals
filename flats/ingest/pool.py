@@ -54,6 +54,7 @@ import json
 import os
 import platform
 import re
+import secrets
 import socket
 import sys
 import tempfile
@@ -863,7 +864,7 @@ class _Screener:
             if nest is not None:
                 batch_mod._volunteer()
                 spec = {"init": init, "initargs": initargs, "own": nest["own"], "screen": screen, "inputs": inputs}
-                self._worker, said = nest_mod.join(nest["token"], spec, shipped)
+                self._worker, said = nest_mod.join(nest["token"], spec, shipped, nest["key"])
                 self._worker_pid = said["pid"]
                 self._stamp = stamp({k: Path(v) if v is not None else None for k, v in inputs.items()})
                 for key in stamp_mismatch(self._stamp, said["stamp"]):  # loaded from what is no longer there
@@ -972,7 +973,7 @@ class RayBackend:
         self._inputs = {k: str(v) if v is not None else None for k, v in inputs.items()}
         self._caps = dict(slots_per_node or {})
         self._max = max_slots
-        self._nest = {"token": uuid.uuid4().hex[:16], "own": own} if own is not None else None
+        self._nest = {"token": uuid.uuid4().hex[:16], "key": secrets.token_bytes(32), "own": own} if own is not None else None
         self._handles: dict[str, Any] = {}
         #: object ref -> (slot key, "hello" | "screen")
         self._pending: dict[Any, tuple[str, str]] = {}

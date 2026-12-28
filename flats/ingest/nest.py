@@ -18,6 +18,14 @@ What keeps the answers and the bookkeeping as they were:
   packages, inputs) from what it loaded; the slot works out its own; unless
   the two agree the slot is refused like a machine with other code.
 - **A nest serves one run.** Its folder is named by the run's token.
+- **Only the run's own user can reach it.** Slot and nest hand each other
+  pickles, which run whatever they say, so the folder stands in one of the
+  user's own that nobody else may enter (:func:`nests`), a folder that is not
+  so is refused (:func:`private`), and both ends of the socket prove that they
+  hold the run's random key before either reads a word. The key comes with the
+  slot's arguments and the private spec file, and is in no name, command or log.
+  A slot that is refused fails its set-up, which the pool names in its log; no
+  chunk is ever sent to it.
 - **A worker lives as long as its slot.** The slot's Ray actor holds a socket
   to it. When Ray kills the actor for memory, a thread in the worker sees the
   socket close and ends the worker at once, whatever lot it is on; when the
@@ -39,9 +47,9 @@ import pickle
 import select
 import shutil
 import signal
+import stat
 import subprocess
 import sys
-import tempfile
 import threading
 import time
 import traceback
@@ -65,8 +73,38 @@ def _import(path: str) -> Callable[..., Any]:
     return getattr(importlib.import_module(module), name)
 
 
+def nests() -> Path:
+    """Where this user's nests stand: short, as a socket's path may be some 107
+    characters, and never the temp folder everybody shares."""
+    return Path.home() / ".flats-nest"
+
+
 def folder(token: str) -> Path:
-    return Path(tempfile.gettempdir()) / f"flats-nest-{token}"
+    return nests() / token
+
+
+def private(path: Path) -> Path:
+    """``path``, a folder made here if there is none; refused unless it is a real
+    folder, this user's, and closed to everybody else."""
+    try:
+        path.mkdir(mode=0o700, exist_ok=True)
+    except FileExistsError:
+        pass  # a file or a broken link: refused below
+    held = os.lstat(path)
+    if not stat.S_ISDIR(held.st_mode):
+        raise NestFailed(f"{path} is not a folder of its own; nothing in it is read")
+    if held.st_uid != os.getuid():
+        raise NestFailed(f"{path} belongs to another user ({held.st_uid}); nothing in it is read")
+    if held.st_mode & 0o077:
+        raise NestFailed(f"{path} is open to other users (mode {stat.S_IMODE(held.st_mode):o}); nothing in it is read")
+    return path
+
+
+def _write(path: Path, data: bytes) -> None:
+    """``data`` in a new file only this user may read."""
+    path.unlink(missing_ok=True)
+    with os.fdopen(os.open(path, os.O_CREAT | os.O_EXCL | os.O_WRONLY, 0o600), "wb") as fh:
+        fh.write(data)
 
 
 def open_files(aside: Path) -> list[str]:
@@ -88,23 +126,32 @@ def open_files(aside: Path) -> list[str]:
 # --- the slot's side ---------------------------------------------------------------
 
 
-def join(token: str, spec: Mapping[str, Any], shipped: Mapping[int, tuple[str, bytes, str]]) -> tuple[Any, dict[str, Any]]:
+def join(
+    token: str, spec: Mapping[str, Any], shipped: Mapping[int, tuple[str, bytes, str]], key: bytes
+) -> tuple[Any, dict[str, Any]]:
     """A worker of this machine's nest, starting the nest if there is none:
-    the connection to it, and what it said when ready (``pid``, ``stamp``)."""
+    the connection to it, and what it said when ready (``pid``, ``stamp``).
+    ``key`` is the run's, which a nest of the same run holds as well."""
+    from multiprocessing import AuthenticationError
     from multiprocessing.connection import Client
 
+    if not key:
+        raise NestFailed("a nest is not joined without the run's key")
     home = folder(token)
-    home.mkdir(mode=0o700, exist_ok=True)
     deadline = time.monotonic() + LOAD_SECONDS
     while True:
         try:
-            conn = Client(str(home / "sock"), "AF_UNIX")
+            private(home.parent)
+            private(home)
+            conn = Client(str(home / "sock"), "AF_UNIX", authkey=key)
             kind, said = conn.recv()
+        except AuthenticationError as exc:
+            raise NestFailed(f"the nest in {home} does not hold this run's key") from exc
         except (OSError, EOFError):  # no nest yet, or it ended as we came
             if time.monotonic() > deadline:
                 raise NestFailed(f"no nest on this machine after {LOAD_SECONDS:,.0f}s") from None
             try:
-                _start(home, spec, shipped)
+                _start(home, spec, shipped, key)
             except FileNotFoundError:  # a nest that ended took its folder away meanwhile
                 pass
             time.sleep(0.2)
@@ -114,11 +161,14 @@ def join(token: str, spec: Mapping[str, Any], shipped: Mapping[int, tuple[str, b
         return conn, said
 
 
-def _start(home: Path, spec: Mapping[str, Any], shipped: Mapping[int, tuple[str, bytes, str]]) -> None:
+def _start(
+    home: Path, spec: Mapping[str, Any], shipped: Mapping[int, tuple[str, bytes, str]], key: bytes
+) -> None:
     """Start the nest unless one runs: the nest holds ``lock`` while it lives."""
     import fcntl
 
-    home.mkdir(mode=0o700, exist_ok=True)
+    private(home.parent)
+    private(home)
     failed = home / "failed"
     if failed.exists():
         raise NestFailed(failed.read_text(encoding="utf-8"))
@@ -130,10 +180,10 @@ def _start(home: Path, spec: Mapping[str, Any], shipped: Mapping[int, tuple[str,
             return  # one runs, or is being started
         args = list(spec["initargs"])
         for position, (name, data, _digest) in shipped.items():
-            (home / name).write_bytes(data)
+            _write(home / name, data)
             args[position] = home / name
-        (home / "spec").write_bytes(pickle.dumps({**spec, "initargs": tuple(args),
-                                                  "shipped": {k: (n, d) for k, (n, _, d) in shipped.items()}}))
+        _write(home / "spec", pickle.dumps({**spec, "initargs": tuple(args), "key": key,
+                                            "shipped": {k: (n, d) for k, (n, _, d) in shipped.items()}}))
         # Handed the lock, and away from Ray, which ends a worker's own children with it.
         subprocess.Popen([sys.executable, "-m", "flats.ingest.nest", str(home), str(lock), str(LINGER_SECONDS)],
                          pass_fds=(lock,), stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL,
@@ -151,6 +201,8 @@ def _load(home: Path) -> tuple[dict[str, Any], dict[str, Any]]:
 
     from flats.ingest import pool
 
+    private(home.parent)
+    private(home)
     spec = pickle.loads((home / "spec").read_bytes())
     _import(spec["screen"])
     _import(spec["init"])(*spec["initargs"])
@@ -166,6 +218,7 @@ def _load(home: Path) -> tuple[dict[str, Any], dict[str, Any]]:
 def serve(home: Path, lock: int, linger: float = LINGER_SECONDS) -> None:
     """Load, then fork a worker for each slot that connects, until none is
     left. ``lock`` is held as long as this process, and no worker, lives."""
+    from multiprocessing import AuthenticationError
     from multiprocessing.connection import Listener
 
     try:
@@ -179,7 +232,7 @@ def serve(home: Path, lock: int, linger: float = LINGER_SECONDS) -> None:
     gc.collect()
     gc.freeze()
     (home / "sock").unlink(missing_ok=True)
-    listener = Listener(str(home / "sock"), "AF_UNIX", backlog=64)
+    listener = Listener(str(home / "sock"), "AF_UNIX", backlog=64, authkey=spec["key"])
     sock = listener._listener._socket  # type: ignore[attr-defined]
     workers: set[int] = set()
     last = time.monotonic()
@@ -192,7 +245,7 @@ def serve(home: Path, lock: int, linger: float = LINGER_SECONDS) -> None:
             continue
         try:
             conn = listener.accept()
-        except OSError:
+        except (OSError, EOFError, AuthenticationError):  # gone again, or not of this run
             continue
         pid = os.fork()
         if not pid:

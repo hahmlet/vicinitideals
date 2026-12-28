@@ -79,7 +79,9 @@ appear: [factory-helpers.md](factory-helpers.md).
      process of its own (`flats/ingest/nest.py`), and forks a worker from it for each
      slot, which then holds about 0.4 GB less (0.45 against 0.87 measured on 137). The
      elevation files are opened by each worker after its fork, never shared; the shared
-     copy is stamped like a slot; a worker ends with its slot. In replays a scan is 5 to
+     copy is stamped like a slot; a worker ends with its slot. The two talk through
+     `~/.flats-nest`, which only the run's user may enter, and with a key made for the
+     run; a folder that is open to others, or a link, is refused and the slot fails set-up. In replays a scan is 5 to
      8% shorter on the same slots and about 10% with the laptops at 10; 12 gained no
      more. How much a laptop slows past 8 slots is assumed there, not measured. Proven
      on 137 only: prove each machine with `proof.py` before its first use (rule 7).
