@@ -82,8 +82,8 @@ tiers:
     # a private school, so each lot is read by name (FOLLOWUPS 536): the
     # school's own page gives this lot's address, it teaches some grade from 1
     # to 12, and it or its own church owns the ground (the owner of record). A
-    # school that rents from someone else, or teaches kindergarten at most, is
-    # held YELLOW in reader_holds.yaml. All read 2026-12-25.
+    # school that rents from someone else is held YELLOW in reader_holds.yaml.
+    # All read 2026-12-25.
     enabled: true
     words: a school
     lots:
@@ -96,6 +96,93 @@ tiers:
       - {county: multnomah, tlid: "1S2E04DC  -03100", why: "Grace Lutheran School, to 8th grade (https://www.gracepdx.com/), on its church's lot"}
       - {county: multnomah, tlid: "1S2E07BC  -05901", why: "St Ignatius School (https://www.sispdx.org/), on its parish's lot"}
       - {county: multnomah, tlid: "1S2E16AB  -06500", why: "Portland YouthBuilders, which owns the lot: a school to the high school diploma for ages 17 to 24 (https://pybpdx.org/contact/)"}
+  preschool:
+    # Steph 2026-12-27, "Preschool day care school": a preschool, kindergarten or
+    # day care is a school, and a school's land is RED (rulings.yaml
+    # 2026-12-27-preschool-and-day-care-is-a-school). No map outline or roll marks
+    # one for sure, so each lot was read by name, 2026-12-27: OpenStreetMap, the
+    # public licence and site lists, the school's own page or a directory for the
+    # address, the owner of record, and the 2025 aerial for what stands there.
+    # Here: one on ground it or its own church, company or public body owns, or
+    # with a whole building to itself. One that rents rooms, a car park beside one,
+    # and one not shown to be open are YELLOW in reader_holds.yaml. A day care in
+    # somebody's home is a house and is not here. A few are grade schools the same
+    # search found.
+    enabled: true
+    words: a school, preschool or day care
+    lots:
+      - {county: multnomah, tlid: "1N1E24CC  -11900", why: "ChildRoots Fremont, a day care and preschool with the building to itself (Multnomah County's 2026 child care licence list, CC503010; https://www.childroots.com/)"}
+      - {county: multnomah, tlid: "1S2E02CA  -00200", why: "David Douglas Day Care, which owns the lot (Multnomah County's 2026 child care licence list, CC502981)"}
+      - {county: multnomah, tlid: "1N2E19CB  -02200", why: "Pequenitos, a Spanish day care and preschool, which owns the lot (Preschool for All's 2026 site list, CC504825)"}
+      - {county: multnomah, tlid: "1N3E36BC  -07100", why: "Reynolds Arthur Academy, a public charter school from kindergarten to 5th grade; its school body owns the lot"}
+      - {county: multnomah, tlid: "1N1E08DD  -07400", why: "Escuela Viva's Wabash preschool, with the building to itself (Multnomah County's 2026 child care licence list, CC503707)"}
+      - {county: multnomah, tlid: "1N2E26DC  -07300", why: "Gateway Christian School, preschool to 1st grade (https://www.privateschoolreview.com/gateway-christian-school-profile/97230), on its church's lot"}
+      - {county: multnomah, tlid: "1S1E13DA  -09300", why: "Whole Child Montessori Center, whose owners own the lot (Multnomah County's 2026 child care licence list, CC503965; https://www.wholechildmontessori.org/)"}
+      - {county: multnomah, tlid: "1S2E04DB  -00700", why: "Happy Day Christian Child Care, preschool and kindergarten, on its own ministry's lot (Multnomah County's 2026 child care licence list, CC001250)"}
+      - {county: multnomah, tlid: "1S2E04DB  -00701", why: "the playground and part of the building of Happy Day Christian Child Care next door, same owner (Multnomah County's 2026 child care licence list, CC001250)"}
+      - {county: multnomah, tlid: "1S2E19AD  -11300", why: "Cadence Academy Preschool, with the building to itself (Multnomah County's 2026 child care licence list, CC503552)"}
+      - {county: multnomah, tlid: "1S3E07AB  -08300", why: "Pixie Child Care, a day care center whose owner owns the lot (Multnomah County's 2026 child care licence list, CC052125)"}
+      - {county: multnomah, tlid: "1N1W12AB  -10400", why: "The Montessori House of St Johns, whose own address the lot's owner has (Multnomah County's 2026 child care licence list, CC502469)"}
+      - {county: multnomah, tlid: "1N1E15AD  -11700", why: "Wander in Wonder's MLK preschool, 6505 NE M L King Blvd, with the building and its play yards to itself (CC504612; https://www.wanderinwonderpdx.com/)"}
+      - {county: washington, tlid: "1N133BB06900", why: "Prince of Peace Lutheran School, preschool and kindergarten (https://www.privateschoolreview.com/prince-of-peace-school-profile/97229), on its church's lot"}
+      - {county: multnomah, tlid: "1N3E31AD  -00300", why: "Kids Incorporated Learning Center, with the building to itself (Multnomah County's 2026 child care licence list, CC503034)"}
+      - {county: multnomah, tlid: "1N1E07DA  -02000", why: "Uno Dos Tres Academy St Johns, with the building to itself (Multnomah County's 2026 child care licence list, CC503376)"}
+      - {county: multnomah, tlid: "1N1E15BD  -00116", why: "Albina Head Start's McCormack-Matthews center, which owns the lot (Multnomah County's 2026 child care licence list, CC501195)"}
+      - {county: multnomah, tlid: "1N1E22DA  -12300", why: "Albina Head Start's Carolyn Young Center, which owns the lot (CC052067; https://www.albinahs.org/)"}
+      - {county: multnomah, tlid: "1N1E14AC  -21900", why: "Albina Head Start's Tina Clegg Center, which owns the lot (Multnomah County's 2026 child care licence list, CC000037)"}
+      - {county: multnomah, tlid: "1N1E23AC  -04000", why: "Albina Head Start's Charlotte Lewis and McKinley Burt Center, which owns the lot (Multnomah County's 2026 child care licence list, CC052139)"}
+      - {county: multnomah, tlid: "1N2E19BC  -01600", why: "Pequenitos' 42nd Avenue preschool, which owns the lot (Preschool for All's 2026 site list, CC504811)"}
+      - {county: multnomah, tlid: "1N2E32DB  -04100", why: "IRCO Early Beginnings preschool, which owns the lot (Preschool for All's 2026 site list, CC504728)"}
+      - {county: multnomah, tlid: "1N2E36CC  -01400", why: "Cadence Academy Preschool Gateway, with the building to itself (Multnomah County's 2026 child care licence list, CC503555)"}
+      - {county: multnomah, tlid: "1N2E36CA  -08300", why: "Play School Daycare, a day care center with the building to itself (Multnomah County's 2026 child care licence list, CC000444)"}
+      - {county: multnomah, tlid: "1S1E11AB  -00800", why: "New Day School's campus (https://www.newdayschool.org/), a preschool and kindergarten which owns the lot"}
+      - {county: multnomah, tlid: "1S1E20AA  -00100", why: "The Gan Preschool, on its own synagogue's lot (Multnomah County's 2026 child care licence list, CC501805)"}
+      - {county: multnomah, tlid: "1S1E20AC  -00500", why: "West Hills Learning Center, whose own school company owns the lot (Multnomah County's 2026 child care licence list, CC002213)"}
+      - {county: multnomah, tlid: "1S2E06AA  -14500", why: "Discoveryland Child Development Center, on its own church body's lot (Multnomah County's 2026 child care licence list, CC052503)"}
+      - {county: multnomah, tlid: "1S2E07DD  -08100", why: "the YMCA's Southeast child development center, in the YMCA's own building (Multnomah County's 2026 child care licence list, CC052190)"}
+      - {county: multnomah, tlid: "1S2E17BA  -08700", why: "Bridge City Montessori School, with the building to itself (Multnomah County's 2026 child care licence list, CC503773)"}
+      - {county: multnomah, tlid: "1S2E17BB  -08300", why: "Mt Scott Learning Center, a high school (https://mtscott.org/), which owns the lot"}
+      - {county: multnomah, tlid: "1S3E09CA  -02200", why: "Stepping Stone Day School, with the building to itself (Multnomah County's 2026 child care licence list, CC000927)"}
+      - {county: multnomah, tlid: "1S3E11BB  -04800", why: "KinderCare Gresham, with the building to itself (Multnomah County's 2026 child care licence list, CC000568)"}
+      - {county: multnomah, tlid: "1S3E04DA  -00502", why: "Lupine Community Montessori, a public charter school, which owns the lot (Preschool for All's 2026 site list)"}
+      - {county: multnomah, tlid: "1S3E06AD  -04700", why: "Greater Portland Christian Academy, preschool to 8th grade at least (https://www.privateschoolreview.com/greater-portland-christian-academy-profile), on its church's lot"}
+      - {county: multnomah, tlid: "1N1W12AB  -09100", why: "Children's Relief Nursery, a day care center which owns the lot (Multnomah County's 2026 child care licence list, CC502604)"}
+      - {county: multnomah, tlid: "1S2E11CD  -05800", why: "Early Learning Kingdom, a day care center which owns the lot (Multnomah County's 2026 child care licence list, CC504660)"}
+      - {county: multnomah, tlid: "1S2E11AB  -06100", why: "Volunteers of America's East relief nursery, a day care center which owns the lot (Multnomah County's 2026 child care licence list, CC502579)"}
+      - {county: multnomah, tlid: "1N3E34DC  -01201", why: "Escuela Viva's Stark Street preschool, with the building to itself (Multnomah County's 2026 child care licence list, CC504366)"}
+      - {county: multnomah, tlid: "1N3E26DA  -02401", why: "Harvest Christian Church's own licensed day care center, on its lot (Multnomah County's 2026 child care licence list, CC504509)"}
+      - {county: multnomah, tlid: "1N1E29DD  -12500", why: "Friendly House's own day care center for 160 children, in its own building (Multnomah County's 2026 child care licence list, CC001605)"}
+      - {county: washington, tlid: "1N131BC08100", why: "Kids Incorporated Learning Center, with the building to itself (https://winnie.com/place/kids-incorporated-learning-center-beaverton-2)"}
+      - {county: washington, tlid: "1S205CD03601", why: "Kids Incorporated Learning Center, with the building to itself (https://winnie.com/place/kids-incorporated-learning-center-hillsboro)"}
+      - {county: washington, tlid: "1S109BA03605", why: "ABC Children's Academy, which owns the lot (https://www.abcchildrensacademyllc.com/)"}
+      - {county: washington, tlid: "1S117AD03100", why: "Sunshine Montessori School, with the building to itself (https://winnie.com/place/sunshine-montessori-preschool-kindergarten-beaverton)"}
+      - {county: washington, tlid: "1S120BA01000", why: "Blue Skies and Butterflies, a day care center with the building to itself (CC501734, https://winnie.com/place/blue-skies-and-butterflies-beaverton-2)"}
+      - {county: washington, tlid: "1S129DB07100", why: "Turquoise Learning Tree, a day care center with the building to itself (CC001999, https://winnie.com/place/turquoise-learning-tree-beaverton-2)"}
+      - {county: washington, tlid: "1S132AD00201", why: "A Child's Place Early Learning School, with the building to itself (https://winnie.com/place/a-childs-place-beaverton)"}
+      - {county: washington, tlid: "1S134BB00302", why: "Mari's Little Lambs, a day care center with the building to itself (CC503165, https://winnie.com/place/maris-little-lambs-beaverton-3)"}
+      - {county: washington, tlid: "1S101AB00801", why: "Barnes-Miller Child Development Center, with the building and its two playgrounds to itself (CC052525, https://barnesmillercdc.com/)"}
+      - {county: washington, tlid: "1S109AC15000", why: "Learning Years, a day care center with the building to itself (https://winnie.com/place/learning-years-beaverton)"}
+      - {county: washington, tlid: "1S105BB00800", why: "Safari Kid, a preschool with the building to itself (https://winnie.com/place/safari-kid-beaverton)"}
+      - {county: washington, tlid: "1S103BD00200", why: "Futian International School, a preschool whose company owns the lot (CC504326, https://winnie.com/place/futian-international-school-portland)"}
+      - {county: washington, tlid: "1N121DD05600", why: "The Goddard School, a preschool with the building to itself (https://www.goddardschool.com/schools/or/portland/portland-bethany)"}
+      - {county: washington, tlid: "1S304AD00200", why: "Oregon Child Development Coalition's Jose Pedro Head Start center, which owns the lot (https://www.211info.org/agency/206/4497)"}
+      - {county: washington, tlid: "1S106DD01000", why: "a Beaverton School District building with its school and child care for young parents (https://communityschool.beaverton.k12.or.us/)"}
+      - {county: washington, tlid: "2S126AB03301", why: "Growing With Pride Learning Centers, which has the lot's owner's address (https://winnie.com/place/growing-with-pride-learning-centers-tualatin)"}
+      - {county: washington, tlid: "2S132BA02000", why: "Smockville Montessori, whose school body owns the lot (https://winnie.com/place/smockville-montessori-sherwood)"}
+      - {county: washington, tlid: "1N231BA01600", why: "Calvary Lutheran Preschool, on its church's lot (https://winnie.com/place/calvary-lutheran-preschool-hillsboro)"}
+      - {county: washington, tlid: "1N324DD01900", why: "Zion Lutheran Preschool, on its church's lot (https://zionhillsborooregon.360unite.com/preschool)"}
+      - {county: washington, tlid: "1S208BA00100", why: "Trinity Lutheran Preschool, on its church's lot (https://locator.lcms.org/school/1000498)"}
+      - {county: washington, tlid: "1N235DB00700", why: "Harvest Preschool, on its church's lot (https://winnie.com/place/harvest-preschool-hillsboro)"}
+      - {county: clackamas, tlid: "21E14DD03500", why: "KinderCare West Linn, whose company owns the lot (https://www.kindercare.com/our-centers/center-details/300965/)"}
+      - {county: clackamas, tlid: "12E34CC00900", why: "KinderCare Sunnyside, whose company owns the lot (https://winnie.com/place/sunnyside-kindercare-clackamas-2)"}
+      - {county: clackamas, tlid: "21E13BA00300", why: "Clackamas County Children's Commission's River Road Head Start center, which owns the lot (https://clackcokids.org/location/river-road-center/)"}
+      - {county: clackamas, tlid: "21E11AA03400", why: "Oak Grove Day Care and Preschool, which has the lot's owner's address (CC503827, https://winnie.com/place/oak-grove-preschool-and-daycare-milwaukie)"}
+      - {county: clackamas, tlid: "22E20BC10600", why: "Gladstone School District's building with its teaching preschool, 18905 Portland Ave (the state's 2023-24 list of child care sites)"}
+      - {county: clackamas, tlid: "12E31D 00201", why: "Milwaukie Covenant Preschool, on its church's lot (https://winnie.com/place/milwaukie-covenant-preschool-milwaukie)"}
+      - {county: clackamas, tlid: "11E36DD05800", why: "Milwaukie Lutheran Preschool, on its church's lot (https://winnie.com/place/milwaukie-lutheran-preschool-milwaukie)"}
+      - {county: clackamas, tlid: "12E28DB00400", why: "Beautiful Savior Lutheran Preschool, in its church (https://www.mybslc.com/)"}
+      - {county: clackamas, tlid: "31W22AC13401", why: "Valley Christian Preschool, on its church's lot (https://winnie.com/place/valley-christian-preschool-wilsonville-2)"}
+      - {county: clackamas, tlid: "11E36BB04600", why: "St John the Baptist Catholic School, preschool to 8th grade (https://www.privateschoolreview.com/st-john-the-baptist-catholic-school-profile/97222), on its parish's lot"}
   shopping_centre:
     # Malls and shopping centres are RED (Steph 2026-10-06; the mall category
     # of institutional.yaml). That category asks OpenStreetMap for shop=mall

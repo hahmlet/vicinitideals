@@ -79,7 +79,7 @@ kinds:
   car_park_unknown: {answer: hold, words: "a car park in use, and what it serves is not settled: it may be a shop"}
   car_park: {answer: car_park_note, words: "used by the building next door as its car park"}
   office: {answer: building_note, words: "a working office, church or clinic, not a shop"}
-  # rulings.yaml 2026-12-27-former-gas-station-yellow-coordinator-call.
+  # rulings.yaml 2026-12-27-former-gas-station-yellow.
   old_fuel: {answer: cleanup, words: "a food shop on what was a gas station"}
   cars_unclear: {answer: cleanup, words: "vehicles kept on the lot, which may be a car business"}
   yard: {answer: hold, words: "a storage yard inside the outline of a shopping center"}
