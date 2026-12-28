@@ -44,7 +44,7 @@ def test_the_tiers_steph_ruled_are_on() -> None:
     # common_area and substation: lots read one by one (FOLLOWUPS 389).
     assert on == {
         "common_area": True, "substation": True, "water_tank": True, "public_use": True,
-        "private_school": True, "shopping_centre": True, "public_ground": True,  # read one by one (FOLLOWUPS 536 and 540)
+        "private_school": True, "preschool": True, "shopping_centre": True, "public_ground": True,  # read one by one (FOLLOWUPS 536 and 540)
         "public_land": True, "public_owner": True, "tract": True, "condo_common": True, "open_space": True, "no_address": True,
     }
 
@@ -306,6 +306,14 @@ def test_new_houses_do_not_spare_a_tract_or_public_land() -> None:
         ("washington", "1N333DD90001", {"PROP_CODE": "221"}, "public_use"),
         ("clackamas", "21E23DC04800", {"PROP_CODE": "100", "LANDVAL": 277_243.0, "TOTALVAL": 277_243.0}, "public_ground"),
         ("multnomah", "1S1E26AB  -01400", {}, None),  # a school that rents: held YELLOW
+        # Steph 2026-12-27, "Preschool day care school": a day care that owns its lot, a
+        # preschool with a whole building, a church's own; not one renting a church's rooms,
+        # nor a licensed day care in its owner's house.
+        ("multnomah", "1S2E02CA  -00200", {}, "preschool"),
+        ("multnomah", "1N1E24CC  -11900", {}, "preschool"),
+        ("washington", "1S208BA00100", {}, "preschool"),
+        ("multnomah", "1N1E23CA  -11700", {}, None),
+        ("multnomah", "1N2E30BD  -12100", {}, None),
         ("clackamas", "1N118DA11300", {**ZERO}, None),  # the same number in another county is another lot
     ],
 )

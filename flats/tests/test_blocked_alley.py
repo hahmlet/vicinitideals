@@ -68,7 +68,10 @@ def test_a_lot_cannot_be_blocked_and_noted(tmp_path: Path) -> None:
 
 def test_the_committed_lists_are_portlands_and_a_blocked_lot_is_not_also_held() -> None:
     lots, notes, holds = blocked_alley.load(), blocked_alley.load(part="notes"), reader_holds.load()
-    assert (len(lots), len(notes)) == (76, 64) and all(t[:2] in ("1N", "1S", "2N") for t in lots)
+    assert (len(lots), len(notes)) == (78, 66) and all(t[:2] in ("1N", "1S", "2N") for t in lots)
     assert not set(lots) & set(holds)
     # The first list, read again by two people: both blocked, both open, and the two did not agree.
     assert "1N1E08BD  -00400" in lots and "1S2E07CC  -01700" in notes and "1N1E08AC  -03900" in holds
+    # The strip whose fence panel is gone in summer 2025: near the street open, then held, then RED.
+    assert "1N2E32BC  -05200" in notes and "1N2E32BC  -05300" in holds and "1N2E32BC  -05400" in lots
+    assert "1S2E18AD  -03800" in holds  # open, but 5 to 6 ft clear is not a car's width

@@ -202,7 +202,7 @@ def test_a_car_business_is_held_whatever_the_land_is_worth():
     ],
 )
 def test_a_car_park_is_held_only_where_a_shop_uses_it_or_may(kind, colour, reason):
-    """The coordinator's calls of 2026-12-27: a church's or an office's car park keeps its
+    """The coordinator's calls of 2026-12-27, and Steph's on gas stations: a church's or an office's car park keeps its
     colour with a note, a shop's does not, and an old gas station is held for clean-up."""
     reading = _marked(looked=(kind, "seen"))
     assert reading.reason == reason and "OpenStreetMap" not in reading.said  # no shop ground is drawn there

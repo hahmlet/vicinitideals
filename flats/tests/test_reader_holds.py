@@ -63,3 +63,12 @@ def test_the_committed_list_names_rulings_that_exist() -> None:
     assert set(ruled.values()) <= {r.id for r in rulings.load()}
     # A lot ruled RED is not also held YELLOW: the bank in San Rafael Center (Steph 2026-12-27).
     assert "1N2E26CC  -04300" not in rows
+
+
+def test_no_lot_is_both_red_by_name_and_held() -> None:
+    """A lot ruled RED by name leaves the holds (Steph 2026-12-27, preschools): the hold
+    would say a question is open that she has answered."""
+    from flats.geom import roll
+
+    red = {t for tier in roll.load_rules().tiers for _, t in tier.lots}
+    assert red and not red & set(reader_holds.load())

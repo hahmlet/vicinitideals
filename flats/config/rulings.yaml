@@ -12906,8 +12906,10 @@
     Read lot by lot: roll_red.yaml private_school and shopping_centre (RED),
     reader_holds.yaml (YELLOW). FOLLOWUPS 536 and 540. ANSWERED 2026-12-27: the small
     strip of shops by 2026-12-27-small-shop-if-the-value-is-in-the-land, and a lot in a
-    center with an owner of its own by 2026-12-27-own-lot-inside-a-shopping-centre-red.
-    The rest of this entry stands.
+    center with an owner of its own by 2026-12-27-own-lot-inside-a-shopping-centre-red;
+    a preschool or kindergarten alone by 2026-12-27-preschool-and-day-care-is-a-school (a
+    school, so RED). A school in rooms it rents stays YELLOW until Steph answers. The rest
+    of this entry stands.
   source: coordinator call 2026-12-25 (lane gravel-540, FOLLOWUPS 536 and 540)
   encoded_in:
     - flats/config/roll_red.yaml
@@ -13453,7 +13455,8 @@
     (or/multnomah/portland/33.266/33.266.120.txt#L33-L34), so the street is no way round.
     Kept by lot and not by alley: each alley was read only where that lot's drive leaves it.
     The alleys nobody could tell from the photo keep their colour and their note, and a lot
-    drawn from a blocked alley later is not caught until it is read. FOLLOWUPS 545.
+    drawn from a blocked alley later is not caught until it is read. Every lot GREEN in run
+    166 whose only way in is an alley was read by 2026-12-27. FOLLOWUPS 545.
   source: Steph 2026-12-27, a comment on the start-here page (FOLLOWUPS 545)
   encoded_in:
     - flats/config/blocked_alleys.yaml
@@ -13854,22 +13857,47 @@
     - flats/config/retail_land.yaml
     - flats/ingest/retail_land.py
 
-- id: 2026-12-27-former-gas-station-yellow-coordinator-call
+- id: 2026-12-27-former-gas-station-yellow
   kind: ruling
   date: 2026-12-27
   scope: {}
   question: >-
-    A food shop works in what was a gas station. Is it judged as a small shop, or held for
-    clean-up like a car business?
+    A food shop works in what was a gas station. Does the lot stay YELLOW for the risk that
+    its ground needs cleaning up?
   ruling: >-
-    COORDINATOR CALL 2026-12-27, not a Steph ruling; Steph is being asked. YELLOW, for her
-    reason on car businesses ("environmental remediation risk"): the tanks stood in this
-    ground, whatever works there now (2026-12-27-car-business-stays-yellow).
+    "Gas station yellow". A former gas station stays YELLOW whatever works there now, as a
+    car business does (2026-12-27-car-business-stays-yellow, "environmental remediation
+    risk"). It was a coordinator's call for one day; Steph's answer makes it hers.
   effect: >-
-    Three lots are held (GROUND_CLEANUP): 1N1E15BD  -10800, 1N2E19AA  -00400 and
+    Three lots are YELLOW for good (GROUND_CLEANUP): 1N1E15BD  -10800, 1N2E19AA  -00400 and
     1S2E02BC  -05300, named in flats/config/retail_land.yaml. No list of former gas
     stations is read, so others are not found. FOLLOWUPS 543, 562.
-  source: coordinator call 2026-12-27 (lane rel36-holds, FOLLOWUPS 562)
+  source: Steph 2026-12-27 (answer relayed by the coordinator; lane answers-1227b, FOLLOWUPS 562)
   encoded_in:
     - flats/config/retail_land.yaml
     - flats/ingest/retail_land.py
+
+- id: 2026-12-27-preschool-and-day-care-is-a-school
+  kind: ruling
+  date: 2026-12-27
+  scope: {}
+  question: >-
+    Does a preschool or day care count as a school, so that its land is RED like a school's?
+  ruling: >-
+    "Preschool day care school". A preschool, a kindergarten or a day care counts as a
+    school, and a school's land is RED (2026-10-06-institutional-land-red); a church's own
+    preschool is a school too (2026-10-06-church-school-is-school). COORDINATOR READINGS of
+    2026-12-27, not Steph's words; she may overrule. (1) A licensed day care run in
+    somebody's home is a house, not a school, and is left as it is. (2) One that rents rooms
+    in someone else's building stays YELLOW, because Steph has not answered whether a school
+    that rents makes the ground a school's; where it plainly has the whole building, RED.
+    (3) A car park or side lot beside one, and one not shown to be open, stays YELLOW.
+  effect: >-
+    Read lot by lot, never by a map mark alone: roll_red.yaml preschool (RED) and
+    reader_holds.yaml (YELLOW, FOLLOWUPS 536). The lots with one on OpenStreetMap, on the
+    public licence and site lists, or in the owner's name were read 2026-12-27; one on none
+    of those is not found.
+  source: Steph 2026-12-27 (answer relayed by the coordinator; lane answers-1227b, FOLLOWUPS 536 and 546)
+  encoded_in:
+    - flats/config/roll_red.yaml
+    - flats/config/reader_holds.yaml
