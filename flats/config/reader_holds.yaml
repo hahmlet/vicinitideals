@@ -7,6 +7,7 @@
 #   lots:
 #     "<TLID, spelled as the lot table spells it>": {item: <FOLLOWUPS number>, why: "<what the reader found>"}
 #     "<TLID>": {ruling: <rulings.yaml id>, why: "<what is so of it>"}
+# Either may add cite: ["<stored code path>#L<n>", ...]; `why` is shown on the lot page as written.
 # Read 2026-12-24 before the rel29b release (rel29b.*.read.md, outside git).
 lots:
   # Left after rel32 (its lanes settle the other 568): nothing merged answers these.
@@ -223,3 +224,10 @@ lots:
   "1S114AC00201": {item: 536, why: "Kids Campus, a preschool, is on the map here; whether it has the whole building is not shown. A preschool or day care counts as a school, and a school's land is ruled out; where a school only rents rooms in someone else's building, the lot is yellow"}
   "1S1E15CA  -05400": {item: 536, why: "L'Etoile French Immersion School, a preschool, works here; whether it has the whole building is not shown. A preschool or day care counts as a school, and a school's land is ruled out; where a school only rents rooms in someone else's building, the lot is yellow"}
   "34E20DD00201": {item: 536, why: "Mama Bear, a day care, works here in a building a church owns. A preschool or day care counts as a school, and a school's land is ruled out; where a school only rents rooms in someone else's building, the lot is yellow"}
+  # The front may be on the wrong line where a private lane serves the lot, read 2026-12-28 (FOLLOWUPS 570, 572).
+  # `cite` is the stored code text the reading rests on, kept apart from the words the lot page shows.
+  "21E01DC08803": {item: 570, why: "a second paved drive, the only paved way to the lot behind, crosses this lot and was not taken off the buildable ground, and the drawn building stands about 3 ft from it", cite: ["or/clackamas/_unincorporated/zdo.1007.txt#L121-L125", "or/clackamas/_unincorporated/zdo.202.definitions.txt#L95", "or/clackamas/_unincorporated/zdo.202.definitions.txt#L285"]}
+  "21E01DC08804": {item: 570, why: "cars really enter from the north, so the north line may be the front, and the building would then be too close to the rear line (8.7 ft of the 20 asked)", cite: ["or/clackamas/_unincorporated/zdo.202.definitions.txt#L285", "or/clackamas/_unincorporated/zdo.202.definitions.txt#L303", "or/clackamas/_unincorporated/315/315.04.txt#L1206"]}
+  "1S111DC01400": {item: 570, why: "SW 90th Avenue lies partly on this lot and was not taken off the buildable ground, and the front yard has only half a foot to spare", cite: ["or/washington/_unincorporated/302/302-7.txt#L11", "or/washington/_unincorporated/302/302-7.txt#L13-L14"]}
+  "1N2E34BA  -07300": {item: 572, why: "a public street touches a short piece of the south line, so the front door must answer to it, but the plan's door faces the private lane", cite: ["or/multnomah/portland/33.910/33.910.030.txt#L535-L536", "or/multnomah/portland/33.110/33.110.230.txt#L10", "or/multnomah/portland/33.110/33.110.230.txt#L15-L21"]}
+  "1S1E19DC  -05500": {item: 572, why: "a public street, SW 54th Avenue, touches a short piece of the lot at its north-east corner, so the front door must answer to it, but the plan's door faces the private lane", cite: ["or/multnomah/portland/33.910/33.910.030.txt#L535-L536", "or/multnomah/portland/33.110/33.110.230.txt#L10", "or/multnomah/portland/33.110/33.110.230.txt#L15-L21"]}
