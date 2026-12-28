@@ -8,11 +8,16 @@ by lot and not by alley: the next lot on the same alley may meet a stretch cars 
 A lot the photos could not settle is not on it: it keeps its colour, and says so, as a
 lot does whose alley is open but only grass (``notes``).
 
+A lot nobody has read is the gap: the 577 GREENs a new plan opened in rel36 held 66 on a
+blocked alley. :func:`unread` lists every GREEN on an alley that is in no list here, and
+the assign step prints it, so a release sees which to read first. It moves no colour.
+
 The measurements stay on the row; the colour, its reason and one miss are what change.
 """
 
 from __future__ import annotations
 
+import csv
 import json
 from collections.abc import Mapping
 from pathlib import Path
@@ -21,6 +26,8 @@ from typing import Any
 import yaml
 
 CONFIG = Path(__file__).resolve().parents[1] / "config" / "blocked_alleys.yaml"
+#: The lots whose alley a person read as open.
+OPEN = CONFIG.with_name("alleys_open.csv")
 ALLEY_BLOCKED = "ALLEY_BLOCKED"
 #: The note, and its flag. It never moves a colour.
 ALLEY_SURFACE = "ALLEY_SURFACE"
@@ -39,6 +46,29 @@ def load(path: Path = CONFIG, part: str = "lots") -> dict[str, str]:
             raise ValueError(f"{path.name}: {tlid!r} does not say what was seen in the alley")
         out[str(tlid).rstrip()] = str(saw).strip()
     return out
+
+
+def seen(opened: Path = OPEN) -> set[str]:
+    """Every lot whose alley somebody has read: blocked, noted, open, or held because two
+    readers differ (``reader_holds.yaml``)."""
+    from flats.ingest import reader_holds
+
+    with opened.open(encoding="utf-8", newline="") as src:
+        out = {r["tlid"].rstrip() for r in csv.DictReader(x for x in src if not x.startswith("#"))}
+    return out | set(load()) | set(load(part="notes")) | {str(t).rstrip() for t in reader_holds.load()}
+
+
+def unread(frame: Any, read: set[str]) -> list[str]:
+    """The GREEN lots of the assign ``frame`` on a mapped alley that is in no list."""
+    if not len(frame) or "observed" not in frame:
+        return []
+    out = set()
+    for tlid, facts in frame.loc[frame["colour"] == "green", ["TLID", "observed"]].itertuples(index=False):
+        # A row without its facts is asked about: the alley is not known to be absent.
+        told = json.loads(facts) if isinstance(facts, str) and facts else {}
+        if told.get("abuts_alley", not told) and (t := str(tlid).rstrip()) not in read:
+            out.add(t)
+    return sorted(out)
 
 
 def noted(frame: Any, notes: Mapping[str, str]) -> tuple[Any, list[str]]:

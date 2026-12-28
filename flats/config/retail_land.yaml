@@ -281,6 +281,7 @@ looked:
   - {county: multnomah, tlid: "1N2E34AB  -00300", kind: cars_unclear, saw: "11424 NE HALSEY ST, a shop building and a row of cars on the 2025 photo; not named anywhere"}
   - {county: multnomah, tlid: "1N2E36DB  -00300", kind: cars_unclear, saw: "15620 NE GLISAN ST, two buildings with trucks and cars between them on the 2025 photo"}
   - {county: multnomah, tlid: "1S2E04CD  -05400", kind: cars_unclear, saw: "8965 SE DIVISION ST, a house and a paved yard with vehicles on the 2025 photo"}
+  - {county: multnomah, tlid: "1S2E09DA  -01500", kind: cars_unclear, saw: "3738 SE 101ST AVE, a house with a large shop behind and a paved yard with two box trucks on the 2024 and 2025 photos"}
   - {county: multnomah, tlid: "1N2E22AD  -02802", kind: cars_unclear, saw: "NE SANDY BLVD, a fenced gravel yard with vehicles, trailers and a shed beside a yard full of cars on the 2025 photo"}
   - {county: multnomah, tlid: "1S2E10AA  -01000", kind: strip, saw: "2801-2813 SE 122ND AVE, a row of small units on one car park"}
   - {county: multnomah, tlid: "1S3E07AB  -12100", kind: strip, saw: "17214 SE DIVISION ST, a row of small units on one car park"}

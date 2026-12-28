@@ -888,6 +888,9 @@ def assign(
     both, alley_red = blocked_alley.red(both, blocked_alley.load())
     both, alley_noted = blocked_alley.noted(both, blocked_alley.load(part="notes"))
     say(f"blocked alley: {len(alley_red):,} lots turned RED, no car can get through the alley they must use; {len(alley_noted):,} carry a note on theirs")
+    alley_unread = blocked_alley.unread(both, blocked_alley.seen())
+    say(f"alleys nobody has read: {len(alley_unread):,} GREEN lots on one, to look at before they go live"
+        + (f" (the first: {', '.join(alley_unread[:20])})" if alley_unread else ""))
 
     # Last: no row leaves GREEN, or without a word, whose hose nobody measured.
     both, hose_held, hose_green = hose_unread.held(both)
@@ -981,6 +984,7 @@ def assign(
             "shop_lots": {k: v for k, v in shop_lots.items() if k != shops.RETAIL_LAND},
             "blocked_alley_lots": alley_red,
             "alley_noted_lots": alley_noted,
+            "alley_unread_lots": alley_unread,
             "county_drive_lots": drive_notes,
             "reader_held_lots": reader_held,
             "recorded_area_held_lots": ground_held,
@@ -1056,6 +1060,8 @@ def describe(meta: dict[str, Any]) -> list[str]:
         out.append(f"  - ALLEY_BLOCKED (RED, no car can get through the alley): {len(a['blocked_alley_lots']):,}")
     if a.get("alley_noted_lots"):
         out.append(f"  - ALLEY_SURFACE (a note, the alley is not paved or could not be seen): {len(a['alley_noted_lots']):,}")
+    if a.get("alley_unread_lots"):
+        out.append(f"  - ALLEY NOT READ (GREEN, look before it goes live; all are in alley_unread_lots): {len(a['alley_unread_lots']):,}")
     if a.get("county_drive_lots"):
         out.append(f"  - COUNTY_DRIVE_WIDTH (a note, Clackamas County's drawing for four homes): {len(a['county_drive_lots']):,}")
     if a.get("reader_held_lots"):
