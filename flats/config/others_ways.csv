@@ -52,7 +52,8 @@ tlid,status,kind,x1,y1,x2,y2,depth_ft,path,width_ft,serves,source,seen,note
 21E12AD00200,measured,private_road,7657075.71,644231.67,7657141.05,644141.49,7,,,Diamond Lane,PortlandMaps Winter 2024 and Summer 2025 aerials (FOLLOWUPS 586),2026-12-28,
 22E02CA00511,measured,private_road,7680620.70,647302.81,7680501.75,647350.03,10,,,Nathan Court,PortlandMaps Winter 2024 and Summer 2025 aerials (FOLLOWUPS 586),2026-12-28,a paved bay in the southeast corner runs past the strip
 22E06DC02900,measured,neighbour_drive,7661480.89,646020.11,7661255.35,645807.47,25,,,,PortlandMaps Winter 2024 and Summer 2025 aerials (FOLLOWUPS 586),2026-12-28,
-22E07DC02206,measured,private_road,7661241.31,640948.12,7661166.39,640878.17,11,,,Byron Court,PortlandMaps Winter 2024 and Summer 2025 aerials (FOLLOWUPS 586),2026-12-28,the road's round end runs deeper at the lot's east corner: not in the strip
+22E07DC02206,measured,private_road,7661241.31,640948.12,7661166.39,640878.17,11,,,Byron Court,PortlandMaps Winter 2024 and Summer 2025 aerials (FOLLOWUPS 586),2026-12-28,the road's round end is the next row
+22E07DC02206,measured,private_road,7661166.39,640878.17,7661099.77,640949.52,12,,,Byron Court,PortlandMaps Winter 2024 and Summer 2025 aerials (FOLLOWUPS 586),2026-12-28,the road's round end; it covers only the first 30 ft from the south corner; the whole side taken
 22E17BA00202,measured,private_road,7665273.76,639036.87,7665107.17,638729.21,22,,,Southeast Valley View Road,PortlandMaps Winter 2024 and Summer 2025 aerials (FOLLOWUPS 586),2026-12-28,
 22E17DA00100,measured,private_road,7667654.09,637414.56,7667763.64,637371.71,7,,,Cox Lane,PortlandMaps Winter 2024 and Summer 2025 aerials (FOLLOWUPS 586),2026-12-28,
 22E18DB04502,measured,private_road,7660739.81,636719.45,7660800.04,636657.75,10,,,Hymie Way,PortlandMaps Winter 2024 and Summer 2025 aerials (FOLLOWUPS 586),2026-12-28,
@@ -105,7 +106,14 @@ tlid,status,kind,x1,y1,x2,y2,depth_ft,path,width_ft,serves,source,seen,note
 1N128CB02100,clear,private_road,,,,,,,,,OSIP 2022 aerial,2026-12-23,
 1N128CB02200,clear,private_road,,,,,,,,,OSIP 2022 aerial,2026-12-23,
 1N128CD02900,clear,private_road,,,,,,,,,OSIP 2022 aerial,2026-12-23,
-1N128CD03000,clear,private_road,,,,,,,,,OSIP 2022 aerial,2026-12-23,
+1N128CD03000,measured,private_road,7607766.70,690306.23,7607766.48,690297.02,5.5,,,,PortlandMaps Winter 2024 and Summer 2025 aerials (FOLLOWUPS 586),2026-12-28,read clear on the shifted photo; the road's sidewalk is inside this line
+1N128CD03000,measured,private_road,7607766.48,690297.02,7607766.76,690282.32,5.5,,,,PortlandMaps Winter 2024 and Summer 2025 aerials (FOLLOWUPS 586),2026-12-28,read clear on the shifted photo; the road's sidewalk is inside this line
+1N128CD03000,measured,private_road,7607766.76,690282.32,7607768.28,690267.69,5.5,,,,PortlandMaps Winter 2024 and Summer 2025 aerials (FOLLOWUPS 586),2026-12-28,read clear on the shifted photo; the road's sidewalk is inside this line
+1N128CD03000,measured,private_road,7607768.28,690267.69,7607771.04,690253.24,5.5,,,,PortlandMaps Winter 2024 and Summer 2025 aerials (FOLLOWUPS 586),2026-12-28,read clear on the shifted photo; the road's sidewalk is inside this line
+1N128CD03000,measured,private_road,7607771.04,690253.24,7607774.18,690236.79,5.5,,,,PortlandMaps Winter 2024 and Summer 2025 aerials (FOLLOWUPS 586),2026-12-28,read clear on the shifted photo; the road's sidewalk is inside this line
+1N128CD03000,measured,private_road,7607774.18,690236.79,7607775.91,690220.13,5.5,,,,PortlandMaps Winter 2024 and Summer 2025 aerials (FOLLOWUPS 586),2026-12-28,read clear on the shifted photo; the road's sidewalk is inside this line
+1N128CD03000,measured,private_road,7607775.91,690220.13,7607776.22,690203.38,5.5,,,,PortlandMaps Winter 2024 and Summer 2025 aerials (FOLLOWUPS 586),2026-12-28,read clear on the shifted photo; the road's sidewalk is inside this line
+1N128CD03000,measured,private_road,7607776.22,690203.38,7607775.05,690154.54,5.5,,,,PortlandMaps Winter 2024 and Summer 2025 aerials (FOLLOWUPS 586),2026-12-28,read clear on the shifted photo; the road's sidewalk is inside this line
 1N128CD03100,clear,private_road,,,,,,,,,OSIP 2022 aerial,2026-12-23,
 1N128CD03500,clear,private_road,,,,,,,,,OSIP 2022 aerial,2026-12-23,
 1N128DC00600,clear,private_road,,,,,,,,,OSIP 2022 aerial,2026-12-23,
@@ -343,16 +351,16 @@ tlid,status,kind,x1,y1,x2,y2,depth_ft,path,width_ft,serves,source,seen,note
 1S3E14AA  -00500,clear,neighbour_drive,,,,,,,,,OSIP 2022 aerial,2026-12-23,
 1S3E14AA  -00600,clear,neighbour_drive,,,,,,,,,OSIP 2022 aerial,2026-12-23,
 21E01CC01001,clear,neighbour_drive,,,,,,,,,OSIP 2022 aerial,2026-12-23,
-21E01CC05200,clear,neighbour_drive,,,,,,,,,OSIP 2022 aerial,2026-12-23,
-21E01DB02613,clear,neighbour_drive,,,,,,,,,OSIP 2022 aerial,2026-12-23,
-21E01DB02623,clear,neighbour_drive,,,,,,,,,OSIP 2022 aerial,2026-12-23,
+21E01CC05200,measured,neighbour_drive,7652825.05,646334.43,7652647.97,646338.39,5.5,,,,PortlandMaps Winter 2024 and Summer 2025 aerials (FOLLOWUPS 586),2026-12-28,read clear on the shifted photo; the lane runs up to this lot's fence
+21E01DB02613,measured,neighbour_drive,7656178.82,648272.38,7656078.83,648273.51,5,,,,PortlandMaps Winter 2024 and Summer 2025 aerials (FOLLOWUPS 586),2026-12-28,read clear on the shifted photo; edge seen at 2 to 4 ft in tree shade; the wider figure kept
+21E01DB02623,measured,neighbour_drive,7656176.29,648054.59,7656076.30,648055.72,5,,,,PortlandMaps Winter 2024 and Summer 2025 aerials (FOLLOWUPS 586),2026-12-28,read clear on the shifted photo
 21E01DB02700,clear,neighbour_drive,,,,,,,,,OSIP 2022 aerial,2026-12-23,
 21E01DB03800,clear,neighbour_drive,,,,,,,,,OSIP 2022 aerial,2026-12-23,
 21E01DB07900,clear,neighbour_drive,,,,,,,,,OSIP 2022 aerial,2026-12-23,
 21E01DC01000,clear,neighbour_drive,,,,,,,,,OSIP 2022 aerial,2026-12-23,
 21E01DC08701,clear,neighbour_drive,,,,,,,,,OSIP 2022 aerial,2026-12-23,
 21E02BB02300,clear,neighbour_drive,,,,,,,,,OSIP 2022 aerial,2026-12-23,
-21E02CD05100,clear,private_road,,,,,,,,,OSIP 2022 aerial,2026-12-23,
+21E02CD05100,measured,private_road,7649675.62,646307.70,7649671.68,646147.75,3.5,,,,PortlandMaps Winter 2024 and Summer 2025 aerials (FOLLOWUPS 586),2026-12-28,"read clear on the shifted photo; gravel edge of the road, partly under trees"
 21E02DA00900,clear,neighbour_drive,,,,,,,,,OSIP 2022 aerial,2026-12-23,
 21E02DA01000,clear,neighbour_drive,,,,,,,,,OSIP 2022 aerial,2026-12-23,
 21E07BD00615,clear,neighbour_drive,,,,,,,,,OSIP 2022 aerial,2026-12-23,
@@ -379,7 +387,7 @@ tlid,status,kind,x1,y1,x2,y2,depth_ft,path,width_ft,serves,source,seen,note
 22E08AD05700,clear,neighbour_drive,,,,,,,,,OSIP 2022 aerial,2026-12-23,
 22E08CA02410,clear,neighbour_drive,,,,,,,,,OSIP 2022 aerial,2026-12-23,
 22E09CB05100,clear,neighbour_drive,,,,,,,,,OSIP 2022 aerial,2026-12-23,
-22E09CB05800,clear,private_road,,,,,,,,,OSIP 2022 aerial,2026-12-23,
+22E09CB05800,measured,private_road,7669039.05,641988.49,7668899.23,641995.78,3,,,,PortlandMaps Winter 2024 and Summer 2025 aerials (FOLLOWUPS 586),2026-12-28,"read clear on the shifted photo; loose gravel edge, 0 to 2 ft; the wider figure kept"
 22E17CC07400,clear,neighbour_drive,,,,,,,,,OSIP 2022 aerial,2026-12-23,
 22E17DA00400,clear,neighbour_drive,,,,,,,,,OSIP 2022 aerial,2026-12-23,
 22E18AA00801,clear,neighbour_drive,,,,,,,,,OSIP 2022 aerial,2026-12-23,
