@@ -171,7 +171,7 @@ async def flats_flags(request: Request, session: DBSession) -> HTMLResponse:
     held = await flag_store.open_counts(session)
     for r in rows:
         r["open"] = held.get(r["code"], {})
-    waiting_questions = len(await flag_store.questions(session, answered=False))
+    waiting_questions = await flag_store.waiting_count(session)
     ctx = {
         **_base_ctx(user, dedup_count, "flats_flags", conflicts_count=conflicts_count),
         **_ctx_words(),

@@ -244,6 +244,37 @@ async def test_open_counts_are_lots_by_colour(session: AsyncSession) -> None:
     assert counts == {"FACT-CORNER-LOT": {"yellow": 1, "red": 1}, "FIT-TIGHT": {"yellow": 1}}
 
 
+async def test_open_counts_are_kept_until_the_history_changes(session: AsyncSession) -> None:
+    """The approval page counted 1.9 million rows on every opening (FOLLOWUPS 581)."""
+    from sqlalchemy import event, text
+
+    w = await _world(session)
+    await _run(session, w, 1, {A: ("yellow", [CORNER, tight(A)]), B: ("red", [CORNER])})
+    await flats_flags.sync_instances(session)
+    await session.commit()
+    seen: list[str] = []
+    conn = (await session.connection()).sync_connection
+    event.listen(conn, "before_cursor_execute", lambda c, cur, sql, *a: seen.append(sql))
+
+    async def counted() -> tuple[dict, int]:
+        # The database writes its tallies out when a transaction ends.
+        await session.execute(text("SELECT pg_stat_force_next_flush()"))
+        seen.clear()
+        got = await flats_flags.open_counts(session)
+        return got, sum("DISTINCT" in s for s in seen)
+
+    first, _ = await counted()
+    again, scans = await counted()
+    assert again == first and scans == 0
+    # A row that only clears -- nothing added -- is still a change.
+    await session.execute(text(
+        "UPDATE flats.flag_instances SET status = 'cleared', cleared_run_id = 1, cleared_at = now() WHERE code = 'FIT-TIGHT'"
+    ))
+    await session.execute(text("SELECT pg_stat_force_next_flush()"))
+    await session.commit()
+    assert await flats_flags.open_counts(session) == {"FACT-CORNER-LOT": {"yellow": 1, "red": 1}}
+
+
 async def test_a_question_names_a_registered_type_and_a_key_that_fills_it(session: AsyncSession) -> None:
     with pytest.raises(FlagWriteError, match="not a registered flag type"):
         await flats_flags.ask(session, code="FACT-NOPE", key="x|y", question="Is this a real kind?", by="agent")

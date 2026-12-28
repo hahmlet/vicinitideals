@@ -1,6 +1,6 @@
 """Run the monthly county-source check by hand and write its row.
 
-The same check Celery beat runs on the 3rd of each month
+The same check Celery beat runs from the 3rd of each month until one completes
 (``app.tasks.flats_probe``): every source in ``flats/config/pipeline.yaml``
 asked whether it is still what the copy in use was taken from -- one
 metadata request and one count request per ArcGIS layer, one item request

@@ -44,6 +44,7 @@ from app.api.deps import DBSession
 from app.api.routers.ui_flats import _known_documents, _layers, _page_index, _store
 from app.api.routers.ui_helpers import _base_ctx, _get_counts, _get_user, templates
 from app.models.flats import FlatsTextCorrection
+from app.services.once import once
 from flats.encode import legible
 from flats.encode.readiness import _quoted_parts
 from flats.provenance.marks import Mark
@@ -148,7 +149,7 @@ def _label(layer: str) -> str:
     return layer.rsplit("/", 1)[-1].replace("-", " ").replace("_", " ").title()
 
 
-@lru_cache(maxsize=1)
+@once
 def _library() -> dict[str, Shelf]:
     """Every jurisdiction that holds a stored document, keyed by layer id.
 
@@ -196,7 +197,7 @@ def warm() -> None:
     tables(_store())
 
 
-@lru_cache(maxsize=1)
+@once
 def _readers() -> dict[str, dict[int, tuple[dict[str, str], ...]]]:
     """For every stored document, which encoded values cite each of its lines.
 

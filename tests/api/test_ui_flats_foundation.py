@@ -184,6 +184,39 @@ async def test_the_lot_page_shows_the_panel_beside_the_colour(client: AsyncClien
     assert "not measured yet" in bare.text.split('id="lot-foundation"', 1)[1]
 
 
+async def test_the_loader_files_a_record_under_the_lots_own_county(
+    tmp_path: Path, client: AsyncClient, session: AsyncSession, _test_db_url: str
+):
+    """A record carrying its rules' county, not the lot's, still reaches the lot
+    page; rows an earlier load misfiled are moved, or dropped where the right one
+    is in; a second load changes nothing (FOLLOWUPS 581)."""
+    await _login(client, session)
+    await _seed(session)
+
+    def misfiled(tlid: str) -> dict:
+        doc = _doc(tlid)
+        doc["lot"]["county"] = "clackamas"
+        return doc
+
+    await _store(session, misfiled(A))  # the new file brings A again, so this one goes
+    await _store(session, misfiled(B))  # not in the file: moved to B's own county
+    await _store(session, misfiled("NOT IN THE COPY"))  # no lot to move it to: left alone
+    path = tmp_path / "records.jsonl.gz"
+    record.write_jsonl(path, [misfiled(A)])
+    got = await load(path, _test_db_url)
+    assert (got["written"], got["refiled"], got["moved"], got["dropped"], got["new"]) == (1, 1, 1, 1, 1)
+    again = await load(path, _test_db_url)
+    assert (again["refiled"], again["moved"], again["dropped"], again["new"]) == (1, 0, 0, 0)
+
+    session.expire_all()
+    rows = (await session.execute(select(FlatsLotFoundation))).scalars().all()
+    assert {(r.county, r.tlid, r.record["lot"]["county"]) for r in rows} == {
+        ("multnomah", A, "multnomah"), ("multnomah", B, "multnomah"), ("clackamas", "NOT IN THE COPY", "clackamas"),
+    }
+    page = await client.get(f"/flats/lots/multnomah/{A}")
+    assert 'data-foundation-status="not_measured"' not in page.text
+
+
 async def test_the_loader_upserts_by_county_and_tlid(tmp_path: Path, session: AsyncSession, _test_db_url: str):
     await _seed(session)
     path = tmp_path / "records.jsonl.gz"

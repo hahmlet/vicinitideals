@@ -29,7 +29,7 @@ The page for all of this is **County copy** (`/flats/refresh`).
 | The banner turns red or amber | Read §7; a refresh is usually the fix. |
 | A rules change that needs re-screening anyway | Refresh on that rules commit, so data and rules move together and the drift report can tell them apart. |
 | Steph asks | — |
-| 3rd of every month, 09:00 (Celery beat) | The probe only. It writes one `flats.probes` row; it downloads nothing and changes nothing. |
+| 3rd of every month, 09:00 (Celery beat); any later morning if that one did not complete | The probe only. It writes one `flats.probes` row; it downloads nothing and changes nothing. |
 | The probe says `new_release` on a `transit_*` layer | Re-measure the distance to transit (§4d). TriMet's stops change a few times a year. |
 
 A copy older than 120 days turns the banner red on its own.
@@ -181,7 +181,7 @@ as `scripts/flats_weekly_chain.py` (§4, under the step table).
 | R5 | Drift | 114 | `flats_promote.py drift --from-run <run in use> --to-run N --out /app/data/flats/reports/<date>/drift_run<N>.md` | `report.drift` on the copy names `to_run: N` (the copy's own promotion report moves to `drift_earlier`); "Both runs read the same copy" in the report: the ground explains nothing, every move is `rules`, `code` (the screen's files changed) or `unexplained` |
 | R6 | Read the gate | 114 / browser | `flats_promote.py status`, or the "A re-screen is waiting" section on the copy's card at `/flats/refresh` | eight rows (the six loader checks, `no_drift`, `verdict_drift`; no delta row -- the delta is the copy's) all `ok` → agent promotes; a `??` (warn only, a zone code nobody has ruled on) still lets the agent promote; any `!!` → Steph |
 | R7 | Promote the run | 114 or browser | `flats_promote.py promote --run N --by "agent, standing word 2026-09-19"` (clean) / the **Promote — make run N what the Lots pages show** button, or `--by Steph --override "…"` (warned) | run N `complete` and the Lots pages' default; the run it replaced stays `complete`, reachable by `?run=`, and the card offers **Put run M back** |
-| R8 | Prune superseded runs | 114 | `flats_promote.py prune-runs` (a dry run by default), then `prune-runs --write`, then VACUUM as step 15 and `VACUUM (ANALYZE) flats.lot_works_as` | the newest three complete runs keep their results (Steph, 2026-10-01: "keep the last 3" -- a run is ~0.9 GB and 21 of them filled VM 114's disk); older runs are `retired`, gone from `?run=`, their drift reports kept on the copy; the "Works as" lookup rows of every dropped run are cleared in batches |
+| R8 | Prune superseded runs | 114 | `flats_promote.py prune-runs` (a dry run by default), then `prune-runs --write`, then VACUUM as step 15, `VACUUM (ANALYZE) flats.lot_works_as` and `VACUUM (ANALYZE) flats.lot_best` | the newest three complete runs keep their results (Steph, 2026-10-01: "keep the last 3" -- a run is ~0.9 GB and 21 of them filled VM 114's disk); older runs are `retired`, gone from `?run=`, their drift reports kept on the copy; the lookup rows ("Works as" and best colours) of every dropped run are cleared in batches |
 
 First run under this section: run 12, 2026-09-22 (the neighbour-zone
 measurement 4b25df09 + the envelope-carve fix cfc8c033, screened over

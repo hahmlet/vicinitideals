@@ -78,14 +78,16 @@ celery_app.conf.update(
             "task": "app.tasks.maintenance.purge_test_deals_task",
             "schedule": crontab(hour=8, minute=0),
         },
-        # FLATS county-source check: monthly on the 3rd at 09:00 UTC. Reads
+        # FLATS county-source check: due monthly on the 3rd, asked for daily at
+        # 09:00 UTC so a missed one is made up the next morning (none ran
+        # from 2026-09-20 to 12-28, FOLLOWUPS 581). Reads
         # each county layer's metadata and count and compares them with the
         # copy in use; writes one flats.probes row the Lots pages show as a
         # banner. Warn-only: downloads nothing, changes no data. There is no
         # automatic refresh (HUMAN_TODO 20, Steph 2026-09-19).
         "flats-source-probe-monthly": {
             "task": "app.tasks.flats_probe.flats_probe_task",
-            "schedule": crontab(day_of_month=3, hour=9, minute=0),
+            "schedule": crontab(hour=9, minute=0),
         },
         # FLATS flag history: nightly 10:30 UTC (03:30 Pacific). Opens and
         # clears flats.flag_instances against the run the Lots pages show,

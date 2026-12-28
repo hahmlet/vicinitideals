@@ -32,6 +32,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from app.models.flats import (
     FlatsDesign,
     FlatsLot,
+    FlatsLotBest,
     FlatsLotChange,
     FlatsLotResult,
     FlatsLotWorksAs,
@@ -48,11 +49,13 @@ from app.services.flats_refresh import (
     attach_report,
     blocks,
     candidate_run,
-    clear_works_as,
+    clear_lookup,
     drift,
     drift_markdown,
     facts_moved,
     gate,
+    lookup_leftovers,
+    probe_due,
     promote,
     promote_run,
     prune,
@@ -64,7 +67,6 @@ from app.services.flats_refresh import (
     run_in_use,
     run_probe,
     warns,
-    works_as_leftovers,
 )
 from flats.ingest.acquire import _spec_sha
 from flats.ingest.sources import load_pipeline
@@ -1145,7 +1147,7 @@ async def test_a_dropped_runs_works_as_rows_go_in_batches_and_no_other_runs_do(
 
     # Named outright, a kept, live, waiting or running run still loses nothing.
     for safe in (3, 4, 8, 10, 11):
-        assert await clear_works_as(session, safe, batch=1) == 0
+        assert await clear_lookup(session, "lot_works_as", safe, batch=1) == 0
     assert await held() == everything
 
     # The script: a dry run unless told to write. Run 2 is the one that goes this time.
@@ -1166,13 +1168,72 @@ async def test_a_dropped_runs_works_as_rows_go_in_batches_and_no_other_runs_do(
         await real()
 
     monkeypatch.setattr(session, "commit", counted)
-    assert await clear_works_as(session, 1, batch=1) == each
+    assert await clear_lookup(session, "lot_works_as", 1, batch=1) == each
     monkeypatch.undo()
     assert commits == len(lots) > 1
-    assert [r["run_id"] for r in await works_as_leftovers(session)] == []
+    assert [r["run_id"] for r in await lookup_leftovers(session, "lot_works_as")] == []
     await session.rollback()
 
     assert await flats_promote.main(["--db-url", _test_db_url, "prune-runs", "--write"]) == 0
     assert f"run 2: {each:,} 'Works as' rows cleared" in capsys.readouterr().out
     assert await held() == {r: each for r in (3, 4, 6, 8, 10, 11)}
+
+
+async def test_a_missed_source_check_is_owed_until_one_completes(session: AsyncSession) -> None:
+    """FOLLOWUPS 581: the check of 3 Oct, 3 Nov and 3 Dec 2026 left no row."""
+    def ran(when: str, status: str = "ok") -> FlatsProbe:
+        return FlatsProbe(ran_at=dt.datetime.fromisoformat(when), status=status, findings=[])
+
+    session.add(ran("2026-09-20T11:31:00+00:00"))
+    await session.flush()
+    assert not await probe_due(session, dt.date(2026, 10, 2))
+    assert await probe_due(session, dt.date(2026, 10, 3)) and await probe_due(session, dt.date(2026, 12, 28))
+    session.add(ran("2026-12-29T09:00:00+00:00", "failed"))
+    await session.flush()
+    assert await probe_due(session, dt.date(2026, 12, 30)), "a check that could not complete is still owed"
+    session.add(ran("2026-12-30T09:01:00+00:00"))
+    await session.flush()
+    assert not await probe_due(session, dt.date(2027, 1, 2)) and await probe_due(session, dt.date(2027, 1, 3))
+
+
+async def test_a_dropped_runs_best_colours_go_with_its_results_and_the_kept_runs_stay(
+    session: AsyncSession, tmp_path, capsys, _test_db_url: str
+) -> None:
+    """FOLLOWUPS 580: the best-colour table held 26 runs where the prune keeps 3."""
+    w = await _world(session, tmp_path)
+    await drift(session, from_run=2, to_run=4)
+    await promote(session, w["sept"].id, by="Steph")
+    lots = (await session.execute(select(FlatsLot).where(FlatsLot.snapshot_id == w["sept"].id))).scalars().all()
+    # Run 1: dropped by an earlier prune that left its rows.
+    for run_id, status in ((1, "retired"), (6, "complete"), (8, "complete"), (10, "candidate")):
+        session.add(FlatsRun(id=run_id, status=status, snapshot_id=w["sept"].id, design_keys=list(DESIGNS), counties=[]))
+        await session.flush()
+        if run_id != 1:
+            session.add_all([_result(lot, FlatsRun(id=run_id), DESIGNS[0], "unknown", "green") for lot in lots])
+    await session.flush()
+    for run_id in (1, 2, 4, 6, 8, 10):
+        session.add_all([
+            FlatsLotBest(run_id=run_id, lot_id=lot.id, jurisdiction=lot.jurisdiction, tlid=lot.tlid, best_verdict=0, best_colour=0)
+            for lot in lots
+        ])
+    await session.commit()
+
+    async def held() -> list[int]:
+        got = (await session.execute(select(FlatsLotBest.run_id).distinct().order_by(FlatsLotBest.run_id))).scalars().all()
+        await session.rollback()
+        return list(got)
+
+    assert await flats_promote.main(["--db-url", _test_db_url, "prune-runs"]) == 0
+    assert f"run 1: {len(lots):,} best-colour rows of a dropped run to clear" in capsys.readouterr().out
+    assert await held() == [1, 2, 4, 6, 8, 10], "a dry run deletes nothing"
+
+    assert await flats_promote.main(["--db-url", _test_db_url, "prune-runs", "--write"]) == 0
+    said = capsys.readouterr().out
+    assert f"run 2: {len(lots):,} best-colour rows cleared" in said and "VACUUM (ANALYZE) flats.lot_best" in said
+    # The same runs whose results the prune keeps: the newest three, and the one waiting.
+    assert await held() == [4, 6, 8, 10]
+    kept = (await session.execute(select(FlatsLotResult.run_id).distinct().order_by(FlatsLotResult.run_id))).scalars().all()
+    assert list(kept) == [4, 6, 8, 10]
+    with pytest.raises(ValueError):
+        await clear_lookup(session, "lots", 1)
 

@@ -356,6 +356,24 @@ def test_county_of_and_geojson_reading() -> None:
     assert mod.geojson_head(text) == {"fetched": "2026-11-18", "envelope": "-122.79,45.4"}
 
 
+def test_a_lot_is_filed_under_its_own_county_not_its_rules_county(tmp_path: Path) -> None:
+    """Portland reaches into Clackamas County: 11E25AA01700 was filed under
+    Multnomah, and its page said "not measured yet" (FOLLOWUPS 581)."""
+    pa = pytest.importorskip("pyarrow")
+    pq = pytest.importorskip("pyarrow.parquet")
+    mod = _script()
+    drawn = json.dumps({"building": RING})
+    portland = {"layer_id": "or/multnomah/portland", "jurisdiction": "or/portland", "colour": "green", "drawing": drawn}
+    src, s4 = tmp_path / "lots.parquet", tmp_path / "s4_lots.parquet"
+    pq.write_table(pa.Table.from_pylist([{"TLID": "11E25AA01700", **portland}, {"TLID": "1S2E08BA  -09500", **portland}]), src)
+    pq.write_table(pa.Table.from_pylist([{"TLID": "11E25AA01700", "COUNTY": "C"}, {"TLID": "1S2E08BA  -09500", "COUNTY": None}]), s4)
+    roll = mod.roll_counties(s4)
+    assert roll == {"11E25AA01700": "clackamas"}
+    mod.population(src, {"green"}, tmp_path / "pop.parquet", roll=roll)
+    pop = {p["TLID"]: p["county"] for p in pq.read_table(tmp_path / "pop.parquet").to_pylist()}
+    assert pop == {"11E25AA01700": "clackamas", "1S2E08BA  -09500": "multnomah"}
+
+
 def test_population_keeps_drawn_lots_of_the_colours_asked(tmp_path: Path) -> None:
     pa = pytest.importorskip("pyarrow")
     pq = pytest.importorskip("pyarrow.parquet")

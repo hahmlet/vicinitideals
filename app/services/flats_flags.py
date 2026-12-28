@@ -278,22 +278,58 @@ async def answer(
     return row
 
 
+#: The last count of open flags, and the state of the table it was taken in.
+_OPEN_COUNTS: dict[tuple[Any, ...], dict[str, dict[str, int]]] = {}
+
+#: Moves whenever a row of the history is written: the database's own tallies
+#: of rows added, changed and removed, and the newest row's id.
+_HISTORY_STATE = text(
+    """
+    SELECT pg_stat_get_tuples_inserted(t), pg_stat_get_tuples_updated(t), pg_stat_get_tuples_deleted(t),
+           (SELECT max(id) FROM flats.flag_instances)
+      FROM (SELECT 'flats.flag_instances'::regclass::oid AS t) s
+    """
+)
+
+
 async def open_counts(session: AsyncSession) -> dict[str, dict[str, int]]:
     """Open flags per type, as lots, split by the lot's colour -- the
-    plan's population, counted live rather than stored."""
-    rows = await session.execute(
-        select(
-            FlatsFlagInstance.code,
-            func.coalesce(FlatsFlagInstance.colour, "unknown"),
-            func.count(func.distinct(FlatsFlagInstance.county + "/" + FlatsFlagInstance.tlid)),
-        )
+    plan's population, counted from the history rather than stored.
+
+    The history holds millions of rows and is written once a night, so the
+    count is kept until a row of it changes (the approval page took 8 to 15 s
+    an opening).
+    """
+    state = tuple((await session.execute(_HISTORY_STATE)).one())
+    if state in _OPEN_COUNTS:
+        return {code: dict(by) for code, by in _OPEN_COUNTS[state].items()}
+    # One row per lot first, then the count: a distinct count over the joined
+    # county and lot number took over twice as long.
+    lots = (
+        select(FlatsFlagInstance.code, FlatsFlagInstance.colour, FlatsFlagInstance.county, FlatsFlagInstance.tlid)
         .where(FlatsFlagInstance.status == "open")
-        .group_by(FlatsFlagInstance.code, FlatsFlagInstance.colour)
+        .distinct()
+        .subquery()
     )
+    colour = func.coalesce(lots.c.colour, "unknown").label("shown")
+    rows = await session.execute(select(lots.c.code, colour, func.count()).group_by(lots.c.code, colour))
     out: dict[str, dict[str, int]] = {}
-    for code, colour, n in rows:
-        out.setdefault(code, {})[colour] = int(n)
+    for code, shown, n in rows:
+        out.setdefault(code, {})[shown] = int(n)
+    _OPEN_COUNTS.clear()
+    _OPEN_COUNTS[state] = {code: dict(by) for code, by in out.items()}
     return out
+
+
+async def waiting_count(session: AsyncSession) -> int:
+    """How many questions wait for an answer, without counting each one's lots."""
+    return int(
+        (
+            await session.execute(
+                select(func.count()).select_from(FlatsFlagQuestion).where(FlatsFlagQuestion.answered_at.is_(None))
+            )
+        ).scalar_one()
+    )
 
 
 async def questions(session: AsyncSession, *, answered: bool) -> list[dict[str, Any]]:

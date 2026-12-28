@@ -5,6 +5,7 @@ from __future__ import annotations
 import functools
 import ipaddress
 import logging
+import time
 from pathlib import Path
 from typing import Any
 from uuid import UUID
@@ -692,9 +693,12 @@ def create_app() -> FastAPI:
     from app.api.routers.ui_flats_check import router as ui_flats_check_router
     app.include_router(ui_flats_check_router)
 
-    # Warm the page check's caches off the event loop so the first card is not
-    # a 7 s cold start (the reading landing page's counts take minutes);
-    # startup and the health check do not wait for it.
+    # Warm the FLATS pages' caches off the event loop, so the first opening
+    # after a deploy is not a cold start; startup and the health check do not
+    # wait for it. One thread, the page people open first at the front: four
+    # threads took turns on the one interpreter, so none was ready for over a
+    # minute, and each read the whole rule set for itself (FOLLOWUPS 581).
+    # Every worker process runs this for its own memory.
     def _warm_flats_check() -> None:
         import threading
 
@@ -706,10 +710,18 @@ def create_app() -> FastAPI:
 
         # Before any thread asks the store anything.
         freeze()
-        threading.Thread(target=warm, name="flats-check-warm", daemon=True).start()
-        threading.Thread(target=warm_reading, name="flats-reading-warm", daemon=True).start()
-        threading.Thread(target=warm_code, name="flats-code-warm", daemon=True).start()
-        threading.Thread(target=spelling.warm, name="flats-spelling-warm", daemon=True).start()
+
+        def in_order() -> None:
+            for name, step in (("check", warm), ("code", warm_code), ("reading", warm_reading), ("spelling", spelling.warm)):
+                started = time.monotonic()
+                try:
+                    step()
+                except Exception:  # noqa: BLE001 -- warming is best effort; the page then does the work itself
+                    logger.warning("FLATS start-up warming: %s failed", name, exc_info=True)
+                else:
+                    logger.info("FLATS start-up warming: %s ready in %.1f s", name, time.monotonic() - started)
+
+        threading.Thread(target=in_order, name="flats-warm", daemon=True).start()
 
     app.router.add_event_handler("startup", _warm_flats_check)
 
