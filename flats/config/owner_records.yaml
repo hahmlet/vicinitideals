@@ -47,9 +47,9 @@ lift:
   housing_authority: [roll_public_land, roll_public_owner, roll_no_address, school, park, municipal, pool_plaza]
 
 # A HOLD. A lot nothing else makes RED is held YELLOW where the record says a
-# homeowners' association or a public body owns it, built on or not, or a
-# housing authority owns it BARE: a vacant class, or no building measured
-# (flats/geom/roll.py improved; `built`). A public body's building in use is
+# homeowners' association, a public body or a housing authority owns it, built
+# on or not (Steph 2026-11-18: "housing-authority land is yellow"; until
+# 2026-12-28 only bare housing-authority land was held, FOLLOWUPS 588). A public body's building in use is
 # RED by name (roll_red.yaml public_use); where nothing read tells a building
 # in use from a vacant one or from a house the body owns, the lot is YELLOW
 # (Steph 2026-12-24, rulings.yaml 2026-12-24-public-building-in-use-red).

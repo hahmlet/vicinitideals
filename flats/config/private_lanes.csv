@@ -1,0 +1,153 @@
+# Lanes on private lots looked at on an aerial for a fire truck (FOLLOWUPS 587; read by
+# flats/geom/private_lanes.py, which says what each column does). path: the mapped centreline,
+# "x y; x y" (EPSG:2913, feet), ending at the dead end where turn is given. width_ft: the
+# paving seen, to about a foot; 0 where no made way is there to see. turn: none or room, at the path's last point.
+name,place,path,width_ft,turn,source,seen,note
+SE Carlton St,or/multnomah/portland,7679590.0 666734.5; 7679190.0 666745.8,18,none,PortlandMaps Winter 2024 aerial,2026-12-28,17 to 18 ft where the trees leave it in view
+73rd,or/clackamas/_unincorporated,7666459.5 661106.6; 7666445.3 660386.1,16,,PortlandMaps Winter 2024 aerial,2026-12-28,where the trees leave it in view
+73rd,or/clackamas/_unincorporated,7666446.5 660446.1; 7666445.3 660386.1,,none,PortlandMaps Winter 2024 aerial,2026-12-28,just stops
+Aldona,or/clackamas/_unincorporated,7659891.6 642972.5; 7660053.3 643119.8; 7660068.2 643133.6; 7660077.0 643138.8; 7660085.7 643141.5; 7660092.9 643140.7; 7660100.3 643136.2; 7660108.3 643129.1; 7660141.4 643096.1; 7660233.9 643007.1,0,,PortlandMaps Summer 2024 aerial,2026-12-28,no made way on the ground: trees and brush
+Aldona,or/clackamas/_unincorporated,7660190.7 643048.7; 7660233.9 643007.1,,none,PortlandMaps Winter 2024 aerial,2026-12-28,no made way on the ground
+Briarfield,or/clackamas/_unincorporated,7662863.0 647380.4; 7662860.9 647356.5; 7662860.2 647320.5,,none,PortlandMaps Winter 2024 aerial,2026-12-28,stops at a house drive
+Cedar,or/clackamas/_unincorporated,7651631.7 647021.1; 7651633.2 647081.1,,none,PortlandMaps Winter 2024 aerial,2026-12-28,just stops
+Diamond,or/clackamas/_unincorporated,7656980.4 644364.0; 7657140.5 644144.4,9,,PortlandMaps Winter 2024 aerial,2026-12-28,gravel between hedges
+Diamond,or/clackamas/_unincorporated,7657105.1 644192.9; 7657140.5 644144.4,,none,PortlandMaps Winter 2024 aerial,2026-12-28,stops at a yard
+Down,or/clackamas/_unincorporated,7668453.5 638845.0; 7668538.1 638801.0; 7668594.0 638770.9,20,,PortlandMaps Winter 2024 aerial,2026-12-28,20 to 21 ft
+Down,or/clackamas/_unincorporated,7668506.7 638817.3; 7668453.5 638845.0,,room,PortlandMaps Winter 2024 aerial,2026-12-28,side arm about 25 ft wide and 60 ft long
+Gary,or/clackamas/_unincorporated,7658470.3 633238.3; 7658532.2 633180.6; 7658638.5 633077.7; 7658704.7 633013.4; 7658786.0 632930.5,17,,PortlandMaps Winter 2024 aerial,2026-12-28,gravel
+Hampshire,or/clackamas/_unincorporated,7660871.0 640067.9; 7660872.7 640066.3; 7660912.5 640024.6,,none,PortlandMaps Winter 2024 aerial,2026-12-28,just stops among houses
+Heron Heights,or/clackamas/_unincorporated,7651600.9 649523.1; 7651619.1 649521.2; 7651816.6 649512.1,0,,PortlandMaps Winter 2024 aerial,2026-12-28,no lane on the ground: the mapped line runs through a house and its yard
+Heron Heights,or/clackamas/_unincorporated,7651756.7 649514.9; 7651816.6 649512.1,,none,PortlandMaps Winter 2024 aerial,2026-12-28,no lane on the ground
+Mcallister,or/clackamas/_unincorporated,7653800.3 642874.9; 7653936.0 642682.1,16,,PortlandMaps Winter 2024 aerial,2026-12-28,16 ft of paving; a marked gravel strip beside it is not counted
+Mcallister,or/clackamas/_unincorporated,7653901.5 642731.2; 7653936.0 642682.1,,room,PortlandMaps Winter 2024 aerial,2026-12-28,paved court about 60 ft across
+Nathan,or/clackamas/_unincorporated,7680409.4 647370.6; 7680460.1 647361.5; 7680492.7 647353.2; 7680524.1 647340.8; 7680624.7 647297.0,23,,PortlandMaps Winter 2024 aerial,2026-12-28,
+Nathan,or/clackamas/_unincorporated,7680569.7 647321.0; 7680624.7 647297.0,,room,PortlandMaps Winter 2024 aerial,2026-12-28,paved court
+Niklas,or/clackamas/_unincorporated,7675456.3 651531.0; 7676349.7 651505.0,17,,PortlandMaps Winter 2024 aerial,2026-12-28,17 to 18 ft between walls and hedges
+Olive,or/clackamas/_unincorporated,7656482.3 643062.7; 7656516.5 643013.4,,room,PortlandMaps Winter 2024 aerial,2026-12-28,joins the roads of a site under construction
+Rofini,or/clackamas/_unincorporated,7667232.8 643349.0; 7667227.5 643403.3; 7667227.5 643403.3; 7667227.0 643408.7,,room,PortlandMaps Winter 2024 aerial,2026-12-28,shared court about 75 ft across; the street is wide at its bend too
+Swain,or/clackamas/_unincorporated,7653861.4 642921.3; 7653926.1 642953.0,21,,PortlandMaps Winter 2024 aerial,2026-12-28,
+Todd,or/clackamas/_unincorporated,7668485.7 638453.6; 7668349.6 638176.8; 7668227.5 637938.9,20,,PortlandMaps Summer 2024 aerial,2026-12-28,20 ft or a little more under fallen leaves
+Todd,or/clackamas/_unincorporated,7668254.9 637992.3; 7668227.5 637938.9,,none,PortlandMaps Winter 2024 aerial,2026-12-28,just stops
+Indian Oak,or/clackamas/molalla,7667988.5 546677.8; 7668058.7 547071.1,36,,State of Oregon OSIP 2024 aerial,2026-12-28,
+Indian Oak,or/clackamas/molalla,7667999.0 546736.9; 7667988.5 546677.8,,none,State of Oregon OSIP 2024 aerial,2026-12-28,"slightly wider at its end, no turnaround plain to see"
+Eastfield,or/clackamas/oregon-city,7660959.3 618178.5; 7661308.9 618176.1; 7661353.3 618175.7; 7661366.3 618172.0; 7661375.3 618166.8; 7661382.5 618159.1; 7661387.2 618149.2; 7661388.1 618134.1; 7661386.8 618124.1; 7661311.8 618054.1,17,,PortlandMaps Winter 2024 aerial,2026-12-28,"17 to 18 ft, then a shared gravel court"
+Eastfield,or/clackamas/oregon-city,7661355.7 618095.0; 7661311.8 618054.1,,room,PortlandMaps Winter 2024 aerial,2026-12-28,shared gravel court about 45 by 90 ft
+Gleason,or/clackamas/oregon-city,7663878.4 617800.7; 7663877.2 617740.7,,room,PortlandMaps Winter 2024 aerial,2026-12-28,runs into a parking lot with through aisles
+107th,or/multnomah/portland,7676317.0 693306.4; 7676318.2 693430.3; 7676321.1 693452.2; 7676331.3 693472.7; 7676344.5 693484.4; 7676363.5 693495.4; 7676382.5 693499.1; 7676403.8 693499.1; 7676430.1 693499.1; 7676440.3 693502.0; 7676450.7 693506.2,19,,PortlandMaps Winter 2024 aerial,2026-12-28,18 to 20 ft
+107th,or/multnomah/portland,7676391.9 693499.1; 7676403.8 693499.1; 7676430.1 693499.1; 7676440.3 693502.0; 7676450.7 693506.2,,room,PortlandMaps Winter 2024 aerial,2026-12-28,bulb
+155th,or/multnomah/portland,7688726.5 688301.3; 7688728.9 688361.3,,none,PortlandMaps Winter 2024 aerial,2026-12-28,stops at a fence; the only side room is a private parking yard
+155th,or/multnomah/portland,7688726.5 688301.3; 7688728.9 688361.3,,none,PortlandMaps Winter 2024 aerial,2026-12-28,stops at a fence; the only side room is a private parking yard
+162nd,or/multnomah/portland,7690159.1 672772.9; 7690153.3 672595.5,24,,PortlandMaps Winter 2024 aerial,2026-12-28,the way into Powell Butte Nature Park
+162nd,or/multnomah/portland,7690153.3 672595.5; 7690152.3 672564.3; 7690158.3 672462.5; 7690167.1 672402.5; 7690199.3 672320.4; 7690241.0 672246.5; 7690287.1 672184.6; 7690341.4 672122.0; 7690450.3 672030.5; 7690670.3 671862.0; 7690705.9 671827.9; 7690729.6 671790.7; 7690741.4 671755.8; 7690746.0 671718.1; 7690741.4 671674.9; 7690725.5 671633.5; 7690705.8 671603.6; 7690670.3 671575.5; 7690615.1 671543.0; 7690558.2 671514.7; 7690499.5 671479.6; 7690454.2 671439.4,24,,PortlandMaps Winter 2024 aerial,2026-12-28,the way into Powell Butte Nature Park
+54th,or/multnomah/portland,7629431.3 663175.7; 7629428.6 663063.3; 7629424.8 662902.8,14,,PortlandMaps Winter 2024 aerial,2026-12-28,a gravel track; its edges are not clear
+57th,or/multnomah/portland,7663096.6 695141.5; 7663107.5 695308.0,14,,PortlandMaps Winter 2024 aerial,2026-12-28,a gravel track beside parked cars
+57th,or/multnomah/portland,7663103.6 695248.1; 7663107.5 695308.0,,none,PortlandMaps Winter 2024 aerial,2026-12-28,stops at a yard
+Ashante,or/multnomah/portland,7648759.8 711679.2; 7648847.7 711809.1,17,,PortlandMaps Winter 2024 aerial,2026-12-28,
+Ashante,or/multnomah/portland,7648814.1 711759.4; 7648847.7 711809.1,,none,PortlandMaps Winter 2024 aerial,2026-12-28,stops at a yard
+Liebe,or/multnomah/portland,7674785.1 670224.6; 7674916.3 670221.7,12,,PortlandMaps Winter 2024 aerial,2026-12-28,a gravel lane at its street end
+Liebe,or/multnomah/portland,7674555.2 670229.8; 7674495.2 670231.1,,none,PortlandMaps Winter 2024 aerial,2026-12-28,just stops
+Rhone,or/multnomah/portland,7678384.5 673303.7; 7678324.6 673306.7,,none,PortlandMaps Winter 2024 aerial,2026-12-28,just stops
+Schiller,or/multnomah/portland,7674236.0 670546.4; 7674295.9 670542.9,,none,PortlandMaps Winter 2024 aerial,2026-12-28,a rounded end no wider than the street
+Stephens,or/multnomah/portland,7681262.5 678171.9; 7681264.9 678148.1; 7681266.7 678127.2; 7681267.6 678112.1,,none,PortlandMaps Winter 2024 aerial,2026-12-28,just stops
+Stephens,or/multnomah/portland,7686167.7 678291.9; 7686227.6 678295.7,,none,PortlandMaps Winter 2024 aerial,2026-12-28,just stops at a field
+Wilbur,or/multnomah/portland,7640446.9 707761.5; 7640487.0 707806.1,,room,PortlandMaps Winter 2024 aerial,2026-12-28,cul-de-sac
+Wilbur,or/multnomah/portland,7640446.9 707761.5; 7640487.0 707806.1,,room,PortlandMaps Winter 2024 aerial,2026-12-28,cul-de-sac
+Woodward,or/multnomah/portland,7685988.9 675038.8; 7686048.9 675037.2,,none,PortlandMaps Winter 2024 aerial,2026-12-28,just stops
+133rd,or/washington/_unincorporated,7609202.8 689543.2; 7609221.1 689749.0; 7609238.9 689948.2; 7609254.3 690000.5; 7609280.2 690049.5; 7609311.3 690087.4; 7609356.5 690126.2; 7609379.3 690154.6; 7609395.2 690189.8; 7609401.8 690217.0; 7609402.4 690285.0,27,,PortlandMaps Winter 2024 aerial,2026-12-28,
+133rd,or/washington/_unincorporated,7609208.1 689603.0; 7609202.8 689543.2,,room,PortlandMaps Winter 2024 aerial,2026-12-28,bulb about 60 ft across
+133rd,or/washington/_unincorporated,7609208.1 689603.0; 7609202.8 689543.2,,room,PortlandMaps Winter 2024 aerial,2026-12-28,bulb about 60 ft across
+139th,or/washington/_unincorporated,7607757.9 689964.6; 7607760.5 690036.9; 7607764.1 690194.3; 7607763.0 690218.8; 7607759.2 690241.5; 7607755.3 690268.8; 7607754.0 690290.7; 7607753.5 690313.5; 7607754.1 690334.7,21,,PortlandMaps Winter 2024 aerial,2026-12-28,curb to curb
+139th,or/washington/_unincorporated,7607684.1 692387.7; 7607678.3 692420.5; 7607548.4 692743.7,23,,PortlandMaps Winter 2024 aerial,2026-12-28,
+139th,or/washington/_unincorporated,7607668.3 692445.3; 7607678.3 692420.5; 7607684.1 692387.7,,room,PortlandMaps Winter 2024 aerial,2026-12-28,bulb
+139th,or/washington/_unincorporated,7607760.1 690024.6; 7607757.9 689964.6,,room,PortlandMaps Winter 2024 aerial,2026-12-28,bulb
+151st,or/washington/_unincorporated,7604304.6 683682.8; 7604294.9 683521.0,21,,PortlandMaps Winter 2024 aerial,2026-12-28,
+168th,or/washington/_unincorporated,7599361.6 668268.7; 7599361.6 668253.2; 7599362.9 668226.6; 7599369.4 668207.2; 7599387.6 668186.4; 7599390.2 668173.4; 7599389.3 668086.7,22,,PortlandMaps Summer 2024 aerial,2026-12-28,
+201st,or/washington/_unincorporated,7590547.9 666730.4; 7590547.0 666700.0; 7590545.0 666654.1; 7590543.3 666620.5,17,,PortlandMaps Winter 2024 aerial,2026-12-28,17 ft between the grass and the fence line; 22 ft or more past it
+201st,or/washington/_unincorporated,7590543.3 666620.5; 7590542.5 666603.8; 7590541.0 666570.1; 7590540.5 666527.1; 7590539.0 666490.3; 7590537.0 666458.1; 7590535.5 666431.7; 7590534.5 666390.3; 7590534.0 666344.3; 7590534.2 666334.5,22,,PortlandMaps Winter 2024 aerial,2026-12-28,
+201st,or/washington/_unincorporated,7590546.6 666690.4; 7590547.0 666700.0; 7590548.5 666750.4,,none,PortlandMaps Winter 2024 aerial,2026-12-28,just stops at a house drive
+76th,or/washington/_unincorporated,7623619.2 665202.1; 7623620.9 665262.1,,none,PortlandMaps Winter 2024 aerial,2026-12-28,just stops
+90th,or/washington/_unincorporated,7620275.7 674558.7; 7620272.9 674448.7,9,,PortlandMaps Winter 2024 aerial,2026-12-28,gravel
+90th,or/washington/_unincorporated,7620272.9 674448.7; 7620263.1 674067.5,16,,PortlandMaps Winter 2024 aerial,2026-12-28,"gravel, about 16 ft where it can be seen"
+90th,or/washington/_unincorporated,7619884.3 669755.9; 7619874.0 669536.1,12,,PortlandMaps Winter 2024 aerial,2026-12-28,a gravel lane; past it the mapped line runs over yards
+90th,or/washington/_unincorporated,7619865.8 669363.2; 7619863.0 669303.3,,none,PortlandMaps Winter 2024 aerial,2026-12-28,a house drive
+90th,or/washington/_unincorporated,7620264.6 674127.5; 7620263.1 674067.5,,none,PortlandMaps Winter 2024 aerial,2026-12-28,a house drive
+90th,or/washington/_unincorporated,7620264.6 674127.5; 7620263.1 674067.5,,none,PortlandMaps Winter 2024 aerial,2026-12-28,a house drive
+97th,or/washington/_unincorporated,7618587.5 686857.4; 7618591.1 686927.4,17,,PortlandMaps Winter 2024 aerial,2026-12-28,"curb on one side, open edge on the other"
+97th,or/washington/_unincorporated,7618591.1 686927.4; 7618592.8 686960.9; 7618594.5 686994.4,21,,PortlandMaps Winter 2024 aerial,2026-12-28,
+97th,or/washington/_unincorporated,7618582.0 686659.1; 7618585.5 686817.5,21,,PortlandMaps Winter 2024 aerial,2026-12-28,
+Benham,or/washington/_unincorporated,7625636.3 680794.0; 7625634.8 680793.5; 7625633.3 680793.0; 7625631.8 680792.6; 7625630.3 680792.2; 7625628.2 680791.9; 7625626.8 680791.6; 7625625.3 680791.4; 7625623.8 680791.2; 7625621.8 680791.1; 7625620.3 680791.1; 7625618.8 680791.1; 7625617.3 680791.2; 7625615.3 680791.3; 7625295.5 680801.7,19,,PortlandMaps Winter 2024 aerial,2026-12-28,"about 18 ft of asphalt, 19 to 20 with the gutters"
+Benham,or/washington/_unincorporated,7625576.7 680792.6; 7625615.3 680791.3; 7625617.3 680791.2; 7625618.8 680791.1; 7625620.3 680791.1; 7625621.8 680791.1; 7625623.8 680791.2; 7625625.3 680791.4; 7625626.8 680791.6; 7625628.2 680791.9; 7625630.3 680792.2; 7625631.8 680792.6; 7625633.3 680793.0; 7625634.8 680793.5; 7625636.3 680794.0,,room,PortlandMaps Winter 2024 aerial,2026-12-28,hammerhead
+Bermar,or/washington/_unincorporated,7618860.3 686873.3; 7618585.5 686817.5,13,,PortlandMaps Winter 2024 aerial,2026-12-28,gravel
+Bermar,or/washington/_unincorporated,7618801.5 686861.4; 7618860.3 686873.3,,none,PortlandMaps Winter 2024 aerial,2026-12-28,a fence closes it before the next street
+Bluegrass,or/washington/_unincorporated,7607149.3 693583.3; 7607157.8 693812.1; 7607201.5 693851.2; 7607213.5 693857.3,22,,PortlandMaps Winter 2024 aerial,2026-12-28,
+Bluegrass,or/washington/_unincorporated,7607166.8 693820.2; 7607201.5 693851.2; 7607213.5 693857.3,,room,PortlandMaps Winter 2024 aerial,2026-12-28,loop round an island
+Bridle,or/washington/_unincorporated,7608434.3 692520.0; 7608410.4 692501.0; 7608386.0 692485.2; 7608359.0 692474.6; 7608330.5 692469.9; 7608239.9 692468.9; 7608080.5 692470.3,22,,PortlandMaps Winter 2024 aerial,2026-12-28,
+Bridle,or/washington/_unincorporated,7608385.6 692485.1; 7608386.0 692485.2; 7608410.4 692501.0; 7608434.3 692520.0,,room,PortlandMaps Winter 2024 aerial,2026-12-28,bulb
+Bronson Crest,or/washington/_unincorporated,7607580.5 693434.6; 7607619.7 693457.4; 7607721.3 693513.9; 7607769.6 693551.0; 7607834.1 693597.7; 7607855.1 693639.7; 7607871.2 693689.7; 7607876.1 693741.3; 7607877.7 693826.7; 7607866.4 693854.2; 7607826.1 693878.3; 7607724.5 693880.0; 7607627.7 693883.2; 7607579.3 693862.2; 7607556.8 693833.2; 7607547.1 693802.5; 7607545.5 693762.2; 7607540.6 693728.4; 7607524.5 693676.8; 7607490.6 693609.0; 7607469.8 693551.0,21,,PortlandMaps Winter 2024 aerial,2026-12-28,20 to 22 ft
+Chloe,or/washington/_unincorporated,7595150.9 678143.5; 7594910.0 678158.1; 7594852.8 678161.3,24,,PortlandMaps Winter 2024 aerial,2026-12-28,
+Chloe,or/washington/_unincorporated,7595091.0 678147.1; 7595150.9 678143.5,,none,PortlandMaps Winter 2024 aerial,2026-12-28,just stops
+Circle A,or/washington/_unincorporated,7608096.3 692738.4; 7607959.9 692743.8; 7607914.8 692751.9; 7607872.9 692764.8; 7607833.6 692780.9,21,,PortlandMaps Winter 2024 aerial,2026-12-28,
+Circle A,or/washington/_unincorporated,7608587.9 691361.2; 7608602.0 691401.6; 7608595.7 691456.3; 7608585.5 691509.8; 7608574.1 691551.8; 7608558.8 691603.9; 7608561.3 691647.2; 7608576.6 691698.1; 7608595.7 691750.3; 7608614.8 691792.3; 7608618.6 691830.4; 7608605.9 691852.1; 7608581.7 691868.6; 7608565.1 691876.1,22,,PortlandMaps Winter 2024 aerial,2026-12-28,
+Circle A,or/washington/_unincorporated,7608565.1 691876.1; 7608536.2 691875.6; 7608505.2 691875.6; 7608474.4 691868.9; 7608455.1 691857.5; 7608443.9 691839.3,22,,PortlandMaps Winter 2024 aerial,2026-12-28,
+Circle A,or/washington/_unincorporated,7608565.1 691876.1; 7608594.4 691900.4; 7608621.1 691951.3; 7608636.4 691990.8; 7608644.0 692036.6; 7608640.2 692082.4; 7608651.7 692129.5; 7608673.0 692148.1,22,,PortlandMaps Winter 2024 aerial,2026-12-28,
+Circle A,or/washington/_unincorporated,7608408.2 691367.5; 7608402.3 691402.9; 7608403.5 691444.9; 7608418.8 691484.3; 7608435.4 691530.1; 7608439.2 691586.1; 7608439.2 691631.9; 7608432.8 691677.7; 7608427.7 691724.8; 7608425.2 691771.9; 7608432.8 691812.6; 7608443.9 691839.3,22,,PortlandMaps Winter 2024 aerial,2026-12-28,
+Circle A,or/washington/_unincorporated,7608318.7 691237.4; 7608328.5 691287.1; 7608341.2 691304.9; 7608359.0 691317.6; 7608388.3 691324.0; 7608398.5 691348.2; 7608408.2 691367.5,22,,PortlandMaps Winter 2024 aerial,2026-12-28,
+Circle A,or/washington/_unincorporated,7608587.9 691361.2; 7608616.0 691344.4; 7608656.8 691331.6; 7608702.6 691322.7; 7608771.3 691322.7; 7608815.8 691329.1; 7608834.9 691332.9; 7608836.2 691350.7; 7608834.3 691394.4,22,,PortlandMaps Winter 2024 aerial,2026-12-28,
+Circle A,or/washington/_unincorporated,7608496.4 691350.4; 7608541.0 691352.0; 7608587.9 691361.2,22,,PortlandMaps Winter 2024 aerial,2026-12-28,
+Circle A,or/washington/_unincorporated,7608496.4 691350.4; 7608451.9 691358.4; 7608408.2 691367.5,22,,PortlandMaps Winter 2024 aerial,2026-12-28,
+Circle A,or/washington/_unincorporated,7608080.5 692470.3; 7608096.3 692738.4,22,,PortlandMaps Winter 2024 aerial,2026-12-28,
+Circle A,or/washington/_unincorporated,7607833.6 692780.9; 7607824.5 692808.3; 7607824.5 692840.6; 7607827.7 692872.8; 7607837.4 692897.0; 7607860.0 692926.0; 7607882.5 692956.7; 7607908.3 692984.1; 7607959.9 693034.1; 7607979.3 693059.9; 7607995.4 693097.0; 7608007.9 693125.8,22,,PortlandMaps Winter 2024 aerial,2026-12-28,
+Circle A,or/washington/_unincorporated,7608443.9 691839.3; 7608374.3 691894.0; 7608288.0 691987.7; 7608182.2 692119.6; 7608128.4 692166.2; 7608077.5 692211.2; 7608066.1 692242.9; 7608080.5 692470.3,24,,PortlandMaps Winter 2024 aerial,2026-12-28,
+Countryview,or/washington/_unincorporated,7608809.2 690838.6; 7608769.1 690837.6; 7608759.0 690835.9; 7608742.0 690831.6; 7608717.6 690820.5; 7608698.8 690804.9; 7608683.4 690787.3; 7608674.8 690772.5; 7608667.5 690748.3; 7608638.9 690366.7,24,,PortlandMaps Winter 2024 aerial,2026-12-28,
+Countryview,or/washington/_unincorporated,7608943.9 690356.7; 7608968.0 690700.4; 7608969.1 690731.5; 7608962.2 690767.7; 7608950.4 690787.2; 7608931.6 690807.0; 7608911.3 690820.8; 7608869.2 690834.2; 7608809.2 690838.6,24,,PortlandMaps Winter 2024 aerial,2026-12-28,
+Dozier,or/washington/_unincorporated,7601375.4 645227.4; 7601371.2 645219.1; 7601362.2 645194.7; 7601356.7 645161.9; 7601353.1 645126.3; 7601350.7 645080.0; 7601347.7 645036.0; 7601335.0 644997.5; 7601310.4 644965.6; 7601289.9 644943.9; 7601262.2 644925.2; 7601220.4 644915.3; 7601203.8 644915.9; 7601168.8 644920.8; 7601138.6 644931.0; 7601114.5 644946.7; 7601096.3 644962.4; 7601081.8 644983.6; 7601066.7 645009.6; 7601061.9 645032.5; 7601058.9 645062.7; 7601054.7 645096.5; 7601048.6 645127.4; 7601035.9 645164.8; 7601015.4 645206.5; 7601006.0 645227.8,22,,PortlandMaps Winter 2024 aerial,2026-12-28,curb to curb
+Ellerson,or/washington/_unincorporated,7593383.6 669331.8; 7593203.3 669339.2,27,,PortlandMaps Winter 2024 aerial,2026-12-28,
+Ellerson,or/washington/_unincorporated,7593203.3 669339.2; 7593100.7 669345.4,27,,PortlandMaps Winter 2024 aerial,2026-12-28,
+Fullner,or/washington/_unincorporated,7620222.4 688354.8; 7620223.6 688399.6; 7620223.4 688407.5; 7620223.0 688413.6; 7620222.2 688418.8; 7620220.9 688427.2; 7620216.6 688447.9; 7620215.1 688458.2; 7620214.6 688466.7; 7620218.9 688615.4,15,,PortlandMaps Summer 2024 aerial,2026-12-28,about 15 ft clear beside an overgrown hedge
+Fullner,or/washington/_unincorporated,7620222.8 688414.8; 7620223.0 688413.6; 7620223.4 688407.5; 7620223.6 688399.6; 7620222.4 688354.8,,none,PortlandMaps Winter 2024 aerial,2026-12-28,stops at a house drive
+Grayson,or/washington/_unincorporated,7593203.3 669339.2; 7593197.9 669259.9; 7593191.6 669232.6; 7593181.5 669217.1; 7593178.4 669184.4,22,,PortlandMaps Winter 2024 aerial,2026-12-28,
+Grayson,or/washington/_unincorporated,7593193.5 669241.0; 7593191.6 669232.6; 7593181.5 669217.1; 7593178.4 669184.4,,none,PortlandMaps Winter 2024 aerial,2026-12-28,just stops
+Harvest,or/washington/_unincorporated,7607596.9 691926.1; 7607532.4 691932.5; 7607452.4 691933.1; 7607390.3 691934.7; 7607177.3 691917.5; 7607112.3 691894.3,23,,PortlandMaps Winter 2024 aerial,2026-12-28,
+Harvest,or/washington/_unincorporated,7607112.3 691894.3; 7607013.7 691900.2; 7606914.7 691919.6; 7606856.6 691930.4; 7606807.1 691936.8,23,,PortlandMaps Winter 2024 aerial,2026-12-28,
+Harvest,or/washington/_unincorporated,7606866.5 691928.6; 7606856.6 691930.4; 7606807.1 691936.8,,room,PortlandMaps Winter 2024 aerial,2026-12-28,bulb
+Harvest,or/washington/_unincorporated,7607537.2 691932.0; 7607596.9 691926.1,,room,PortlandMaps Winter 2024 aerial,2026-12-28,bulb
+Hunt Club,or/washington/_unincorporated,7624987.3 665234.1; 7624767.6 665245.1,13,,PortlandMaps Summer 2024 aerial,2026-12-28,13 to 16 ft where the trees leave it in view
+Hunt Club,or/washington/_unincorporated,7624017.6 665282.6; 7623957.7 665285.6,,none,PortlandMaps Summer 2024 aerial,2026-12-28,no turnaround seen; trees
+Jonathon,or/washington/_unincorporated,7608316.3 690370.3; 7608355.8 690917.7,21,,PortlandMaps Winter 2024 aerial,2026-12-28,
+Jonathon,or/washington/_unincorporated,7608351.5 690857.9; 7608355.8 690917.7,,room,PortlandMaps Winter 2024 aerial,2026-12-28,side ways either hand
+Landon,or/washington/_unincorporated,7604139.8 683691.6; 7604107.9 683693.3,18,,PortlandMaps Summer 2024 aerial,2026-12-28,about 18 ft at its closed end; the rest is under trees
+Landon,or/washington/_unincorporated,7604167.8 683690.1; 7604107.9 683693.3,,none,PortlandMaps Summer 2024 aerial,2026-12-28,stops at a wall
+Lariat,or/washington/_unincorporated,7608695.3 692934.1; 7608645.3 692924.4; 7608216.4 692943.8; 7608184.1 692934.1; 7608166.4 692918.0; 7608151.9 692903.5; 7608096.3 692738.4,23,,PortlandMaps Winter 2024 aerial,2026-12-28,
+Lariat,or/washington/_unincorporated,7608636.2 692924.8; 7608645.3 692924.4; 7608695.3 692934.1,,room,PortlandMaps Winter 2024 aerial,2026-12-28,bulb
+Linmere,or/washington/_unincorporated,7607037.0 691389.9; 7607041.7 691428.9; 7607046.0 691794.8; 7607067.5 691848.6; 7607112.3 691894.3,23,,PortlandMaps Winter 2024 aerial,2026-12-28,
+Linmere,or/washington/_unincorporated,7607272.0 691396.7; 7607037.0 691389.9,23,,PortlandMaps Winter 2024 aerial,2026-12-28,
+Linmere,or/washington/_unincorporated,7607188.8 692490.5; 7607232.8 692532.3; 7607292.3 692586.8; 7607355.4 692634.1; 7607418.3 692672.9; 7607493.0 692713.8; 7607526.8 692732.4; 7607548.4 692743.7,23,,PortlandMaps Winter 2024 aerial,2026-12-28,
+Linmere,or/washington/_unincorporated,7607037.0 691389.9; 7606789.9 691388.1,23,,PortlandMaps Winter 2024 aerial,2026-12-28,
+Linmere,or/washington/_unincorporated,7607188.8 692490.5; 7607130.1 692459.8; 7607068.1 692443.3; 7606978.6 692422.1; 7606912.1 692409.2,23,,PortlandMaps Winter 2024 aerial,2026-12-28,
+Linmere,or/washington/_unincorporated,7607548.4 692743.7; 7607605.1 692774.4; 7607655.1 692784.1; 7607698.7 692784.1; 7607737.4 692768.0; 7607769.6 692758.3; 7607800.3 692759.9; 7607833.6 692780.9,20,,PortlandMaps Winter 2024 aerial,2026-12-28,"about 20 ft at the narrowest, 26 elsewhere"
+Linmere,or/washington/_unincorporated,7607112.3 691894.3; 7607132.1 691923.9; 7607145.0 691971.3; 7607166.5 692147.7; 7607207.4 692203.7; 7607218.2 692270.4; 7607226.8 692367.2; 7607209.6 692431.8; 7607188.8 692490.5,23,,PortlandMaps Winter 2024 aerial,2026-12-28,
+Linmere,or/washington/_unincorporated,7606971.0 692420.6; 7606912.1 692409.2,,room,PortlandMaps Winter 2024 aerial,2026-12-28,bulb
+Linmere,or/washington/_unincorporated,7606849.9 691388.5; 7606789.9 691388.1,,room,PortlandMaps Winter 2024 aerial,2026-12-28,bulb
+Scottie,or/washington/_unincorporated,7592584.6 673173.4; 7592559.5 672690.3,20,,PortlandMaps Summer 2024 aerial,2026-12-28,about 20 ft from the hedge to the curb
+Scottie,or/washington/_unincorporated,7592562.6 672750.2; 7592559.5 672690.3,,room,PortlandMaps Winter 2024 aerial,2026-12-28,side street and court
+Sumac,or/washington/_unincorporated,7598750.7 666956.4; 7598605.2 666961.6,18,,PortlandMaps Winter 2024 aerial,2026-12-28,17 to 18 ft
+Sumac,or/washington/_unincorporated,7598690.7 666958.6; 7598750.7 666956.4,,none,PortlandMaps Winter 2024 aerial,2026-12-28,stops at a house yard
+Takena,or/washington/_unincorporated,7595143.1 678290.9; 7595114.5 678290.9; 7595079.5 678293.0; 7595048.5 678298.1; 7595028.0 678305.0; 7595002.5 678308.0; 7594970.0 678308.9; 7594919.5 678310.3; 7594899.7 678311.2,20,,PortlandMaps Winter 2024 aerial,2026-12-28,20 to 21 ft
+Takena,or/washington/_unincorporated,7595083.2 678292.8; 7595114.5 678290.9; 7595143.1 678290.9,,room,PortlandMaps Summer 2024 aerial,2026-12-28,open side arm about 20 ft wide and more than 60 ft long
+Trenton,or/washington/_unincorporated,7604294.9 683521.0; 7604147.4 683527.4,22,,PortlandMaps Winter 2024 aerial,2026-12-28,
+Trenton,or/washington/_unincorporated,7604586.7 683523.2; 7604544.9 683524.7; 7604513.4 683528.4; 7604493.4 683528.4; 7604466.9 683528.4; 7604443.9 683521.9; 7604410.9 683517.4; 7604342.9 683516.4; 7604294.9 683521.0,22,,PortlandMaps Winter 2024 aerial,2026-12-28,
+Wheatfield,or/washington/_unincorporated,7607326.6 690334.5; 7607324.2 690212.4,23,,PortlandMaps Winter 2024 aerial,2026-12-28,curb to curb
+Wheatfield,or/washington/_unincorporated,7607182.3 689654.7; 7607146.7 689655.9; 7607132.9 689657.8; 7607121.3 689661.2; 7607109.9 689667.1; 7607100.6 689673.3; 7607091.7 689681.6; 7607085.4 689690.0; 7607076.7 689706.7; 7607072.2 689722.7; 7607069.9 689739.5; 7607069.2 689757.3; 7607077.4 690097.5; 7607078.8 690112.3; 7607081.8 690125.9; 7607085.9 690137.3; 7607092.7 690149.6; 7607099.5 690158.5; 7607108.7 690167.1; 7607118.3 690174.1; 7607130.0 690179.9; 7607144.7 690184.4; 7607161.9 690187.3; 7607324.2 690212.4,23,,PortlandMaps Winter 2024 aerial,2026-12-28,curb to curb
+Wheatfield,or/washington/_unincorporated,7607324.2 690212.4; 7607313.0 689740.9; 7607311.5 689725.1; 7607308.2 689709.0; 7607302.4 689695.9; 7607294.8 689684.9; 7607284.4 689674.0; 7607271.9 689664.8; 7607256.8 689657.6; 7607242.8 689654.2; 7607230.0 689653.2; 7607182.3 689654.7,23,,PortlandMaps Winter 2024 aerial,2026-12-28,curb to curb
+Zion,or/washington/_unincorporated,7599491.2 668083.8; 7599389.3 668086.7,22,,PortlandMaps Winter 2024 aerial,2026-12-28,
+Zion,or/washington/_unincorporated,7599389.3 668086.7; 7599252.7 668088.1,22,,PortlandMaps Winter 2024 aerial,2026-12-28,
+104th,or/washington/beaverton,7616300.1 665977.2; 7616301.5 666037.2,,room,PortlandMaps Winter 2024 aerial,2026-12-28,joins paved park roads
+54th,or/washington/hillsboro,7580167.7 684938.6; 7580166.0 684716.9; 7580166.3 684506.2,18,,PortlandMaps Winter 2024 aerial,2026-12-28,gravel
+54th,or/washington/hillsboro,7580248.1 684498.0; 7580308.1 684496.8,,none,PortlandMaps Winter 2024 aerial,2026-12-28,just stops
+61st,or/washington/hillsboro,7582042.6 682120.8; 7582039.7 682040.6; 7582039.9 682012.9; 7582042.8 681985.6; 7582047.1 681961.4; 7582048.8 681945.6; 7582043.0 681814.3,23,,PortlandMaps Winter 2024 aerial,2026-12-28,
+61st,or/washington/hillsboro,7582045.6 681874.2; 7582043.0 681814.3,,none,PortlandMaps Winter 2024 aerial,2026-12-28,just stops
+8th,or/washington/hillsboro,7567296.1 682141.9; 7567297.0 682139.5; 7567297.5 682135.1; 7567297.5 682131.4; 7567297.0 682106.5; 7567296.0 682076.9; 7567295.5 682054.4; 7567295.0 682031.7; 7567294.5 682014.9; 7567295.0 681880.3,17,,PortlandMaps Winter 2024 aerial,2026-12-28,
+8th,or/washington/hillsboro,7567294.8 681940.3; 7567295.0 681880.3,,none,PortlandMaps Winter 2024 aerial,2026-12-28,stops at a yard
+Cambrey,or/washington/hillsboro,7566924.0 693930.4; 7567101.7 693913.5; 7567116.5 693911.5; 7567182.6 693896.0; 7567187.7 693895.2; 7567263.0 693897.6; 7567300.5 693907.6,23,,PortlandMaps Winter 2024 aerial,2026-12-28,
+Cambrey,or/washington/hillsboro,7567241.8 693896.9; 7567263.0 693897.6; 7567300.5 693907.6,,room,PortlandMaps Winter 2024 aerial,2026-12-28,cul-de-sac
+Cherry Orchard,or/washington/sherwood,7597690.1 629542.2; 7597686.0 629323.0; 7597685.2 629298.8; 7597681.1 629288.9; 7597672.3 629279.5; 7597660.2 629276.3; 7597622.3 629268.2; 7597615.1 629261.8; 7597611.0 629251.3; 7597604.8 629026.6,22,,PortlandMaps Winter 2024 aerial,2026-12-28,

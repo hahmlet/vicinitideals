@@ -277,7 +277,7 @@ types:
     approved_on: null
     raised_from: [DRIVEWAY_SPACING_UNREAD]
   OWNER-HOUSING-AUTHORITY:
-    description: "A housing authority owns this lot, with no building and no tax on the county's roll: not ruled out as other public land is, and not an ordinary private lot (Steph 2026-11-18: yellow, not red)"
+    description: "A housing authority owns this lot, built or bare: not ruled out as other public land is, and not an ordinary private lot (Steph 2026-11-18: yellow, not red)"
     kind: categorical
     risk: possible
     severity: 5

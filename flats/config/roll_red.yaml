@@ -538,9 +538,9 @@ tiers:
     # Housing Authority of Portland) answers. Steph RULED 2026-11-18
     # (rulings.yaml 2026-11-18-housing-authority-land-yellow): YELLOW, not
     # red. `yellow`: the lot stays in the scan and the screen holds it YELLOW
-    # with a plain reason (HOUSING_AUTHORITY_LAND), on the same test as the
-    # governments' -- bare and untaxed. `red`: public land, as the
-    # governments below. `screened`: like any private lot.
+    # with a plain reason (HOUSING_AUTHORITY_LAND), built or bare, taxed or
+    # not (FOLLOWUPS 588; bare and untaxed alone until 2026-12-28). `red`:
+    # public land, on the governments' test below. `screened`: like any private lot.
     housing_authority: yellow
     # A public school body's land in a campus zone is school land outright,
     # built or bare, taxed or not (2026-11-28, FOLLOWUPS 64 round 5 fg5

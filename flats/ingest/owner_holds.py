@@ -8,7 +8,7 @@ the assign rows, by :func:`flats.ingest.holds.held`: a RED row is left alone.
 * a lot an association owns, or a public body owns bare (``OWNER_NOT_PRIVATE``);
 * a lot a school, hospital, utility or railroad owns, unless it is an ordinary
   one the owner pays tax on (``INSTITUTION_OWNS_LOT``, FOLLOWUPS 506);
-* a housing authority's land, RED taken away or bare
+* a housing authority's land, RED taken away or not, built or bare
   (``HOUSING_AUTHORITY_LAND``, the scan's own reason: a row the scan already
   held for it is not held twice).
 """

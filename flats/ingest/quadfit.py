@@ -948,8 +948,9 @@ S4_COLUMNS: tuple[str, ...] = (
     "LANDUSE",
     "PROP_CODE",
     "BLDGVAL",
-    # And for the housing-authority hold (:func:`with_owner_hold`): bare and
-    # untaxed is read off these two beside PROP_CODE and BLDGVAL.
+    # Read by nothing since the housing-authority hold asks the owner alone
+    # (FOLLOWUPS 588). Kept: every kept answer is filed under its whole row
+    # (flats.ingest.batch.row_digest), so dropping a column loses them all.
     "BLDGSQFT",
     "ASSESSVAL",
 )
@@ -4026,7 +4027,7 @@ def lot_from_row(
         # (FOLLOWUPS 169): clear / blocked / unread, None where no rule.
         driveway_spacing=row.get("driveway_spacing") or None,
         driveway_spacing_why=str(row.get("driveway_spacing_why") or ""),
-        # A housing authority's bare, untaxed lot: held YELLOW (Steph
+        # A housing authority's lot, built or bare: held YELLOW (Steph
         # 2026-11-18, rulings.yaml 2026-11-18-housing-authority-land-yellow).
         owner_hold=str(row.get("owner_hold") or ""),
         minor_access_only=_is_true(row.get("minor_access_only")),
@@ -5956,11 +5957,6 @@ def _durham_apron_clearance_column(
     return out
 
 
-#: What :func:`flats.geom.roll.owner_hold` reads off a row, beside its
-#: county and parcel number.
-OWNER_HOLD_COLUMNS = ("PROP_CODE", "BLDGVAL", "BLDGSQFT", "ASSESSVAL")
-
-
 def _public_beside(row: Mapping[str, Any]) -> Any:
     """The row's :data:`flats.geom.lot_line_buffer.PUBLIC_BESIDE_KEY` as a
     geometry: empty where the bridge found none, None where it measured
@@ -6066,20 +6062,18 @@ def with_private_street(rows: list[dict[str, Any]], fabric: Path) -> int:
 
 
 def with_owner_hold(rows: list[dict[str, Any]]) -> int:
-    """Mark, in place, every row a housing authority owns bare and untaxed
+    """Mark, in place, every row a housing authority owns, built or bare
     (``owner_hold``: the roll's account, off the checked-in owner list of
     flats/config/roll_red.yaml), and say how many. The lot stays in the scan
     and the screen holds it YELLOW (Steph 2026-11-18, rulings.yaml
-    2026-11-18-housing-authority-land-yellow). The county is the row's
-    layer's; a roll value the row lacks is neither taxed nor built, so the
-    hold stands."""
+    2026-11-18-housing-authority-land-yellow; FOLLOWUPS 588). The county is
+    the row's layer's. That list is Multnomah's; the assign step holds the
+    other counties' (:func:`flats.geom.owner_record.not_private`)."""
     rules = load_roll_rules()
     held = 0
     for row in rows:
         layer = (_layer_id(row) or "").split("/")
-        record = {c: row.get(c) for c in OWNER_HOLD_COLUMNS}
-        record.update(county=layer[1] if len(layer) > 1 else "", tlid=row.get("TLID"))
-        why = owner_hold(record, rules)
+        why = owner_hold({"county": layer[1] if len(layer) > 1 else "", "tlid": row.get("TLID")}, rules)
         if why:
             row["owner_hold"] = why
             held += 1
@@ -22660,15 +22654,17 @@ def build_fire_roads(
     import shapely
 
     from flats.fit import fire, fire_roads, narrow_paving
-    from flats.geom import street_surface
+    from flats.geom import private_lanes, street_surface
     from flats.ingest.batch import _input_digest
 
     kept = None
     if keep is not None:
-        code = b"".join(Path(m.__file__).read_bytes() for m in (fire, fire_roads, narrow_paving, street_surface))
+        code = b"".join(Path(m.__file__).read_bytes() for m in (
+            fire, fire_roads, narrow_paving, private_lanes, street_surface,
+        ))
         code += b"".join(p.read_bytes() for p in (
             fire_roads.CONFIG, narrow_paving.AREA, street_surface.AREA, street_surface.SEEN_PATH,
-            street_surface.READ_PATH, street_surface.UPKEEP,
+            street_surface.READ_PATH, street_surface.UPKEEP, private_lanes.TABLE,
         ))
         digest = hashlib.sha256(
             code + "|".join(str(_input_digest(p)) for p in (roads, fabric, curbs)).encode("utf-8")
@@ -22698,10 +22694,13 @@ def build_fire_roads(
     # And the streets the city's own records call gravel or impassable
     # (FOLLOWUPS 540).
     rough = street_surface.Beside.of(edges)
+    # And the dead ends on private lots an aerial was looked at for
+    # (FOLLOWUPS 587); their measured widths are in the thin paving above.
+    ends = private_lanes.Ends()
     by_ft: dict[Any, Any] = dict(fire_roads.build_all(
         lines, kinds, links, polys, private, lengths=ruled.lengths, release=ruled.release,
         row_ft=ruled.row_ft, edges=edges, thin=narrow_paving.thin(edges, fire_roads.MIN_WIDTH_FT, wide=wide),
-        rough=rough,
+        rough=rough, ends=ends,
     ))
     # A place whose fire authority prints a wider road reads a cut of its own
     # at that width (fire_roads.yaml narrow_row.clear_ft_by_layer: Canby's
@@ -22710,7 +22709,7 @@ def build_fire_roads(
         for ft, pieces in fire_roads.build_all(
             lines, kinds, links, polys, private, lengths=fts, release=ruled.release,
             row_ft=row_ft, edges=edges, paved_ft=clear_ft, thin=narrow_paving.thin(edges, clear_ft, wide=wide),
-            rough=rough,
+            rough=rough, ends=ends,
         ).items():
             by_ft[(ft, row_ft)] = pieces
     for ft, pieces in by_ft.items():

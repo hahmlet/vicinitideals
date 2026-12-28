@@ -25,7 +25,9 @@ Wilsonville) and the roads Washington County maintains, held in the repo
 lanes recorded beside it (``UNUSED_FT``) is under 20 ft all the same, and is
 read here: which of the two figures is wrong is not known, and a street that
 may be too narrow is held. Washington's widths only hold a street here; none
-clears one. A street with no record reads as it did.
+clears one. A lane on private lots, which no city records, is read off the aerial
+where it was looked at (:mod:`flats.geom.private_lanes`, FOLLOWUPS 587), and only
+held too. A street with no record reads as it did.
 
 Two records say less than the road is, found on the winter 2024 aerial
 (portlandmaps.com, 2026-12-24), and are not read as thin (:func:`wider`):
@@ -53,7 +55,7 @@ import numpy as np
 import shapely
 from shapely.geometry.base import BaseGeometry
 
-from flats.geom import curbs
+from flats.geom import curbs, private_lanes
 from flats.geom.curbs import WIDTH_REACH_FT, StreetEdges
 from flats.rules.loader import AREAS_ROOT
 
@@ -171,8 +173,9 @@ def thin(
 ) -> StreetEdges:
     """The recorded widths under ``clear_ft``, indexed: those of ``edges``
     (a snapshot's, or None) but the ones ``wide`` (:func:`wider`) says are
-    ``clear_ft`` or more, and ``more`` (Washington County's where None)."""
-    widths = list(_washington() if more is None else more)
+    ``clear_ft`` or more, and ``more`` (Washington County's, and the private
+    lanes' measured, where None)."""
+    widths = list([*_washington(), *private_lanes.widths()] if more is None else more)
     if edges is not None:
         clear = {line for line, ft in wide if ft >= clear_ft}
         widths += [(g, w) for g, w in zip(edges.width_geoms, edges.width_ft) if w < clear_ft and g.wkb not in clear]
