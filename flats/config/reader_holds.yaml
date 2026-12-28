@@ -273,3 +273,6 @@ lots:
   "1S2E19AA  -00900": {item: 582, why: "the building's back wall faces a second street, 50 ft of it. That wall has 59 sq ft of window and the code asks for 234. No change to the building was shown to fix it here", cite: ["or/multnomah/portland/33.110/33.110.235.txt#L14"]}
   "1S2E19AD  -12500": {item: 582, why: "the building's left end wall (seen from the front) faces a second street, 25 ft of it. That wall has no window at all and the code asks for 78 sq ft. No change to the building was shown to fix it here", cite: ["or/multnomah/portland/33.110/33.110.235.txt#L14"]}
   "21E12AA06000": {item: 582, why: "the building's left end wall (seen from the front) faces a strip kept for a street nobody has built, 38 ft of it. That wall has no window at all and the code asks for 74 sq ft. No change to the building was shown to fix it here", cite: ["or/clackamas/_unincorporated/zdo.845.txt#L23"]}
+  # GREEN on the plan of an earlier release, whose parking beside the building was never asked to turn. Asked now, that plan fails and
+  # the ones tried lift the back steps too high; not every parking layout was tried, so it is not RED either (FOLLOWUPS 585, 2026-12-28).
+  "1N1W01AC  -03700": {item: 585, why: "we have not yet found a plan for this lot where cars can turn around and the back steps are still low enough"}
