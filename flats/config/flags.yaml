@@ -2760,7 +2760,7 @@ types:
     approved_on: null
     raised_from: [STREET_MISSED_COUNTED]
   SITE-FOOTPATH-BESIDE:
-    description: "A public footpath runs along one side of the lot, on the city's own street map. Portland's code calls a way for walkers a street (33.910.030), so the drawn plan keeps the yards of a street on that side and no car comes in over it; it works with the path counted and without it. A note only, the colour is not moved. Steph 2026-12-28 (rulings.yaml 2026-12-28-footpath-is-nothing, FOLLOWUPS 572)"
+    description: "A public footpath runs along one side of the lot, on the city's own street map. Portland's code calls a way for walkers a street (33.910.030), so the drawn plan keeps the yards of a street on that side, and no car comes in over it. Its front doors may face the path: the code lets the owner choose the street they face, but for a transit street in the multi-dwelling zones. The lot also has a plan with the path not counted. A note only, the colour is not moved. Steph 2026-12-28 (rulings.yaml 2026-12-28-footpath-is-nothing, FOLLOWUPS 572)"
     kind: categorical
     risk: unlikely
     severity: 1

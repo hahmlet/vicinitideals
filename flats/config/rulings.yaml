@@ -13980,7 +13980,9 @@
     (33.110/33.110.235.txt#L14, 33.120/33.120.232.txt#L17), a corner lot and its
     front, the shorter street line (#L494-L498, #L535-L539). The main entrance may
     face either street, the owner's choice (33.110/33.110.230.txt#L11,
-    33.120/33.120.231.txt#L12-L19). The lot's own street is its maintained frontage.
+    33.130/33.130.250.txt#L14-L17), but the transit street in the multi-dwelling
+    zones where there is one (33.120/33.120.231.txt#L12-L19): so on some of these
+    lots the doors of the plan shown face the path. The lot's own street is its maintained frontage.
     No car comes in over it: the drive goes to the street of the lowest TRAFFIC
     class, and only "streets that allow motor vehicles" have one
     (tsp-traffic-classifications.txt#L175-L177), so the lot's real street is the

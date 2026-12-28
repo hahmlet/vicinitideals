@@ -159,7 +159,8 @@ def noted(s: Any) -> Any:
         PATH_FLAG, flag_plan.LOT, PATH_REASON,
         source=(
             "a public footpath runs along one side of the lot; the plan keeps the yards of a street there and brings "
-            f"no car in off it -- {PATH_RULING}"
+            "no car in off it, its front doors may face it, and the lot has a plan with the path not counted too -- "
+            f"{PATH_RULING}"
         ),
     )
 
