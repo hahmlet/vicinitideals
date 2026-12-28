@@ -442,3 +442,15 @@ def test_the_hold_lifts_on_a_lane_near_the_transit_street(corpus, policies, monk
     assert got.facts.drive_setback_lane_clear is True
     assert not _drive_flags(got)
     assert not flags(access_setback.checked(got))
+
+
+def test_a_footpath_is_never_cleared_as_a_busier_street() -> None:
+    """Its rank stands above every class, but it is not a street the city's
+    map ranks above Local Service: the yard across from housing is owed."""
+    from flats.geom.edges import FOOT_RANK
+
+    place = access_setback.load()[PDX]
+    e = _edge(0, 0, 100, 0, EdgeClass.front)
+    assert place.local_rank is not None
+    assert access_setback.unbarred(dataclasses.replace(e, street_rank=place.local_rank + 1), place)
+    assert not access_setback.unbarred(dataclasses.replace(e, street_rank=FOOT_RANK), place)

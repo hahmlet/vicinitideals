@@ -467,3 +467,27 @@ def test_milwaukie_dedication_reads_only_the_citys_own_streets() -> None:
     truck = CLASS_MAPS["street_route_milwaukie_truck"]
     assert class_rank("Truck Access Street", truck) == class_rank(None, truck) == 0
     assert _kept({}, truck)
+
+
+def test_a_footpath_sends_the_driveway_to_the_real_street_whatever_its_class() -> None:
+    """Steph 2026-12-28: a public footpath is never a way in for a car, and no
+    traffic map gives it a class (1S2E02BB  -04800)."""
+    from flats.geom.corner import name_front
+    from flats.geom.edges import FOOT_RANK
+    from flats.geom.street_class import FRONT_ACCESS, access_record, access_settled, measured_access, unknown_access
+
+    rules = access()
+    for real in (None, 0, 2, 5):
+        # The street named the front: the car comes in off it, read or not.
+        edges, (front, _) = corner(real, FOOT_RANK)
+        named = name_front(edges, front)
+        assert measured_access(rules, named, front).get("corner_access_street") == FRONT_ACCESS
+        assert unknown_access(rules, named, front) is None
+        assert not access_settled(named, front)
+        # The path named the front: the side street takes it.
+        edges, (_, side) = corner(real, FOOT_RANK)
+        named = name_front(edges, side)
+        got = measured_access(rules, named, side)
+        assert got is rules and unknown_access(rules, named, side) is None
+        assert access_settled(named, side)
+        assert access_record(rules, got, named, side)["why"] != "rank_missing"
