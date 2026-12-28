@@ -360,6 +360,58 @@ async def test_a_load_killed_half_way_leaves_nothing_and_pages_read_on_meanwhile
     assert done["committed"] is True, "and nothing it left is in the way of the next"
 
 
+async def test_only_a_lot_the_bundle_changes_is_written_and_every_price_is(
+    tmp_path: Path, session: AsyncSession, _test_db_url: str
+) -> None:
+    bundle, copy, from_run = await _release(tmp_path, session, _test_db_url)
+    # A price a rule has since moved, on the lot the bundle does not change.
+    await session.execute(
+        text("UPDATE flats.lot_prices SET cap_max_units = 99 WHERE lot_id = (SELECT id FROM flats.lots WHERE tlid = :t)"),
+        {"t": LOT_B},
+    )
+    await session.commit()
+
+    report = await load_once(bundle, _test_db_url, snapshot_id=copy, from_run=from_run, expected=GOOD)
+
+    assert report["stopped"] == []
+    assert (report["lots_inserted"], report["lots_updated"], report["lots_unchanged"]) == (0, 1, 1)
+    assert report["lot_prices_written"] == 2
+    by = dict((await session.execute(text("SELECT tlid, updated_run_id FROM flats.lots"))).tuples().all())
+    assert by == {LOT_A: report["run_id"], LOT_B: from_run}
+    stale = await session.execute(text("SELECT count(*) FROM flats.lot_prices WHERE cap_max_units = 99"))
+    assert stale.scalar_one() == 0
+
+
+@pytest.mark.parametrize(
+    "change",
+    [
+        "jurisdiction = 'or/multnomah/gresham'", "zone_raw = 'R7'", "zone = NULL", "site_address = NULL",
+        "area_sqft = area_sqft + 0.1", "condo_verdict = 'suspect'", "facts = facts || '{\"stack_count\": 1.0}'::jsonb",
+        "geom = ST_Translate(geom, 0.001, 0)", "centroid = ST_Translate(centroid, 0.0000001, 0)", "first_seen_run_id = NULL",
+    ],
+    ids=lambda c: c.split(" ")[0],
+)
+async def test_a_row_that_differs_in_any_column_is_written(
+    change: str, tmp_path: Path, session: AsyncSession, _test_db_url: str
+) -> None:
+    """Every column a bundle writes: one left out would keep an old fact on the page for good."""
+    bundle, copy, from_run = await _release(tmp_path, session, _test_db_url)
+    row = text(
+        "SELECT jurisdiction, zone_raw, zone, site_address, area_sqft::text, condo_verdict, facts::text, "
+        "geom::bytea, centroid::bytea FROM flats.lots WHERE tlid = :t"
+    )
+    right = tuple((await session.execute(row, {"t": LOT_B})).one())
+    await session.execute(text(f"UPDATE flats.lots SET {change} WHERE tlid = :t"), {"t": LOT_B})
+    await session.commit()
+
+    report = await load_once(bundle, _test_db_url, snapshot_id=copy, from_run=from_run, expected=GOOD)
+
+    assert (report["stopped"], report["lots_updated"]) == ([], 2)
+    assert tuple((await session.execute(row, {"t": LOT_B})).one()) == right
+    none = await session.execute(text("SELECT count(*) FROM flats.lots WHERE first_seen_run_id IS NULL"))
+    assert none.scalar_one() == 0
+
+
 # --- the command line -------------------------------------------------------
 
 

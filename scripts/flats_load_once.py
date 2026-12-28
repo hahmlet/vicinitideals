@@ -18,7 +18,7 @@ release was packed with::
         --expect-colours green=15177,yellow=29541,red=543097 \\
         --hold-list /app/data/flats/bridge/rel39.expect/hold.txt --expect-holds 337 \\
         [--moves-list /app/data/flats/bridge/rel39.expect/fingerprint.txt] \\
-        [--reports /app/data/flats/reports/rel39] [--dry-run]
+        [--reports /app/data/flats/reports/rel39] [--dry-run] [--rewrite-all-lots]
 
 ``--reports`` keeps ``report.json``, ``drift.md`` and ``moves.csv`` (every lot
 that moved) whether or not the load was saved: after a miss they are all there
@@ -30,6 +30,11 @@ best colour differs between the two runs (green before yellow before red
 before none; the lot number without spaces and hyphens), sorted, each line
 ended by a newline, md5. ``--moves-list`` is that file as packed: the md5 on
 line 1, the lines after it.
+
+A lot row the bundle repeats byte for byte is left as it is (nearly all of
+them: a re-screen reads the same ground); ``--rewrite-all-lots`` writes them
+all, as the old loader does. Prices, results and lookup rows are always
+written for every lot.
 
 ``flats_load_bridge.py load`` (with or without ``--dry-run``) is unchanged and
 is the way back. It is also the way in for a new county copy, which has no run
@@ -229,6 +234,7 @@ async def load_once(
     expected: Expected,
     reports: Path | None = None,
     dry_run: bool = False,
+    rewrite_all_lots: bool = False,
     batch_size: int = 20_000,
 ) -> dict[str, Any]:
     """Load, check, then save or undo. ``report["committed"]`` says which;
@@ -295,7 +301,10 @@ async def load_once(
                     catalog.get(key)
 
                 try:
-                    await _write(conn, bundle, run, catalog, report, snapshot_id=snapshot_id, batch_size=batch_size)
+                    await _write(
+                        conn, bundle, run, catalog, report,
+                        snapshot_id=snapshot_id, batch_size=batch_size, changed_lots_only=not rewrite_all_lots,
+                    )
                 except SystemExit as exc:  # the loader's own refusals
                     raise Stop(str(exc)) from exc
                 lap("write")
@@ -374,6 +383,7 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--moves-list", type=Path, default=None, help="the packed fingerprint file: names the lots a mismatch is about")
     parser.add_argument("--reports", type=Path, default=None, help="directory for report.json, drift.md and moves.csv, saved or not")
     parser.add_argument("--dry-run", action="store_true", help="make every check, then undo the load even if all pass")
+    parser.add_argument("--rewrite-all-lots", action="store_true", help="write every lot row again, not only those the bundle changes")
     parser.add_argument("--db-url", default=None, help="default: app settings' database_url")
     parser.add_argument("--batch-size", type=int, default=20_000)
     args = parser.parse_args(argv)
@@ -402,6 +412,7 @@ def main(argv: list[str] | None = None) -> int:
                 expected=expected,
                 reports=args.reports,
                 dry_run=args.dry_run,
+                rewrite_all_lots=args.rewrite_all_lots,
                 batch_size=args.batch_size,
             )
         )

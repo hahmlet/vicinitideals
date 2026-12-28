@@ -1008,6 +1008,20 @@ def _design_row(design: Design) -> tuple[Any, ...]:
 ANALYZE_LOOKUPS_SQL = "ANALYZE flats.lot_best, flats.lot_works_as"
 
 
+#: The columns a bundle writes on a lot, each as text or bytes, so that a row is
+#: left alone only when it is the same to the last digit (5000 and 5000.0 are
+#: equal numbers and different rows).
+_LOT_AS_STORED = (
+    "{t}.jurisdiction, {t}.zone_raw, {t}.zone, {t}.site_address, {t}.area_sqft::text, "
+    "{t}.condo_verdict, {t}.facts::text, {t}.centroid::bytea, {t}.geom::bytea"
+)
+#: Ends the lots' ``ON CONFLICT DO UPDATE``: rewrite a row only if the bundle changes it.
+LOT_CHANGED_SQL = (
+    f" WHERE flats.lots.first_seen_run_id IS NULL OR ({_LOT_AS_STORED.format(t='flats.lots')}) "
+    f"IS DISTINCT FROM ({_LOT_AS_STORED.format(t='EXCLUDED')})"
+)
+
+
 class _RolledBack(Exception):
     """Raised inside the transaction on a dry run so it never commits."""
 
@@ -1053,9 +1067,17 @@ async def _write(
     *,
     snapshot_id: int,
     batch_size: int,
+    changed_lots_only: bool = False,
 ) -> None:
     """Write one bundle inside the caller's transaction and verify it against
-    the export's own counts; fills ``report``. Commits nothing."""
+    the export's own counts; fills ``report``. Commits nothing.
+
+    ``changed_lots_only`` leaves a lot row the bundle repeats byte for byte as
+    it is: 16 of 587,815 differed between runs 168 and 170. Such a row keeps
+    the ``updated_run_id`` of the run that last changed it. The prices are
+    worked out again for every lot of the copy either way: a rule moves them
+    where the lot did not change.
+    """
     expected = run["counts"]
     snapshot = await conn.fetchrow(
         "SELECT id, snapshot_date, status, counts::text AS counts, report::text AS report "
@@ -1165,7 +1187,7 @@ async def _write(
     if n_lots != expected["lots"]:
         raise SystemExit(f"{LOTS_FILE} has {n_lots} rows, run.json says {expected['lots']}")
     before = await conn.fetchval("SELECT count(*) FROM flats.lots WHERE snapshot_id = $1", snapshot_id)
-    await conn.execute(
+    lots_status = await conn.execute(
         """
         INSERT INTO flats.lots
             (snapshot_id, tlid, county, jurisdiction, zone_raw, zone, site_address, area_sqft,
@@ -1192,16 +1214,20 @@ async def _write(
             facts = EXCLUDED.facts,
             first_seen_run_id = COALESCE(flats.lots.first_seen_run_id, EXCLUDED.first_seen_run_id),
             updated_run_id = EXCLUDED.updated_run_id
-        """,
+        """
+        + (LOT_CHANGED_SQL if changed_lots_only else ""),
         run_id,
         snapshot_id,
     )
     after = await conn.fetchval("SELECT count(*) FROM flats.lots WHERE snapshot_id = $1", snapshot_id)
     report["lots_inserted"] = after - before
     report["lots_updated"] = n_lots - (after - before)
+    if changed_lots_only:
+        report["lots_updated"] = int(lots_status.rsplit(" ", 1)[-1]) - (after - before)
+        report["lots_unchanged"] = n_lots - int(lots_status.rsplit(" ", 1)[-1])
     # The Lots page's price filter reads these stored numbers, not the lot's JSON.
     report["lot_prices_written"] = await lot_prices.refresh(
-        conn, snapshot_id, lot_prices.current_caps(), run_id=run_id
+        conn, snapshot_id, lot_prices.current_caps(), run_id=None if changed_lots_only else run_id
     )
 
     # Results, the same way, joined to the lot ids just written.
@@ -1281,9 +1307,10 @@ async def _write(
         )
     )
     bad_geom = await conn.fetchval(
-        "SELECT count(*) FROM flats.lots WHERE updated_run_id = $1 AND geom IS NOT NULL "
-        "AND (ST_SRID(geom) <> 2913 OR ST_IsEmpty(geom) OR ST_SRID(centroid) <> 4326)",
-        run_id,
+        "SELECT count(*) FROM flats.lots WHERE "
+        + ("snapshot_id = $1" if changed_lots_only else "updated_run_id = $1")
+        + " AND geom IS NOT NULL AND (ST_SRID(geom) <> 2913 OR ST_IsEmpty(geom) OR ST_SRID(centroid) <> 4326)",
+        snapshot_id if changed_lots_only else run_id,
     )
     report["tiers"] = tiers
     report["if_signed"] = signed

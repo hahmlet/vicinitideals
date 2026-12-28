@@ -207,6 +207,10 @@ undoes all of it. Where each check is made:
 - Killed, or its connection gone: undone within seconds (`docker kill
   flats-load-once` cancels one). The space it wrote is dead until the next
   vacuum, as after a dry run.
+- A lot row the bundle repeats byte for byte is not written again, so
+  `lots.updated_run_id` names the run that last CHANGED the lot. Prices,
+  results and the lookup tables are written for every lot.
+  `--rewrite-all-lots` writes every lot row too.
 - After a miss the rows are gone; `report.json`, `drift.md` and `moves.csv` in
   the reports folder say what they held. To look at such a run in the database,
   use the old way.
