@@ -21,6 +21,7 @@ from collections.abc import Callable, Mapping, Sequence
 from typing import Any
 
 from flats.foundation.frame import Frame
+from flats.geom import others_way
 
 #: Reads one plan: its frame, assign row, the lot's ring of lines (``edges_json``)
 #: and its street lines in; "" where the end door is shown to work, else why not.
@@ -76,6 +77,10 @@ def yards(
     others = [LineString([e[:2], e[2:4]]) for e in edges if tuple(e[:4]) not in line]
     kept = [o.buffer(d) for o in others if (d := building.distance(o) - 0.05) > 0]
     open_yard = lot.difference(unary_union(kept)) if kept else lot
+    # Nothing stands on somebody else's road or only driveway (FOLLOWUPS 578).
+    way = others_way.own_ground(row.get("TLID"), lot)
+    if way is not None:
+        open_yard, own = open_yard.difference(way), own.difference(way)
     out = {0: own}
     for risers in range(1, most + 1):
         off = kept_ft(row, risers)
@@ -115,7 +120,8 @@ def reader(terrain: Any) -> Swap:
             classes=(cap.get("ground_class"), cap.get("alt_ground_class")), end=end,
             standoff_ft=float((cap.get("stair_room") or {}).get("standoff_ft") or 0.0),
             yards=ground, yards_key=("swap", *(shape.wkb for shape in ground.values())),
-            yard_rule="swap", drive=None if drive is None else lambda _steps: (drive, 0.0),
+            yard_rule="swap", others=others_way.own_ground(row.get("TLID"), lot),
+            drive=None if drive is None else lambda _steps: (drive, 0.0),
             drive_key=json.dumps(drawing.get("drive")),
         )
         if facts is None or facts["state"] == foundation_cap.UNMEASURED:
@@ -129,6 +135,8 @@ def reader(terrain: Any) -> Swap:
         if here:
             hit = max(here, key=lambda h: h["by_ft"])
             steps = "one step runs" if hit["risers"] == 1 else f"{hit['risers']} steps run"
+            if hit.get(foundation_cap.OTHERS):
+                return f"that door's {steps} {hit['by_ft']:g} ft out on somebody else's road or driveway"
             return f"that door's {steps} {hit['by_ft']:g} ft into the {hit['hits']}"
         return ""
 

@@ -105,3 +105,17 @@ def test_a_hold_lifted_on_a_lot_nobody_screens_again_stops_the_release(tmp_path:
     # A misspelt lot is a lot nobody screens.
     screened.write_text("1N1E01AA -00100\n21E01DC08803\n", encoding="utf-8")
     assert reader_holds.main(ask) == 1
+
+
+def test_the_six_lots_held_for_steps_on_a_private_road_are_the_screens_to_answer() -> None:
+    """Lifted with the check that reads it, so the two leave or stay together (FOLLOWUPS 578)."""
+    import inspect
+
+    from flats.ingest import foundation_cap
+
+    six = {
+        "1S2E15BB  -08100", "1S2E15BB  -09200", "1S2E15DD  -01700", "1S2E15DD  -02000", "1S2E15DD  -02100",
+        "1S2E21CC  -03400",
+    }
+    assert not six & set(reader_holds.load())
+    assert "others" in inspect.signature(foundation_cap.stair_room_of).parameters

@@ -461,7 +461,8 @@ def _square_edges(size=100.0):
 def _screened(jurisdiction, zone, *, setbacks=SB, stairs=None, observed=None):
     lot = shapely.box(0, 0, 100, 100)
     here = SimpleNamespace(lot_geom=lot, edges=_square_edges(), zone=zone, sidewalk_easement_ft=None,
-                           facts=SimpleNamespace(easement_street_ft=None), observed=observed or {}, searches=Searches())
+                           facts=SimpleNamespace(easement_street_ft=None), observed=observed or {}, searches=Searches(),
+                           others_way=SimpleNamespace(off=None))
     env = SimpleNamespace(geom=shapely.box(5, 10, 95, 85), setbacks=setbacks)
     return SimpleNamespace(envelope=env, rules=SimpleNamespace(jurisdiction=jurisdiction, zone=zone),
                            screened_on=None, lot=here, design=SimpleNamespace(stairs=stairs))
