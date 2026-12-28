@@ -206,14 +206,27 @@ def test_a_corner_wants_a_walk_to_its_other_street_unless_the_wall_is_there() ->
 
 
 def test_a_start_a_hair_inside_the_drawn_wall_is_on_the_ground_beside_it() -> None:
-    # 1N2E36DB 04600: a level door a few hundredths inside the wall as drawn.
+    # 1N2E36DB 04600: a level door on the built wall, 0.13 ft inside
+    # the drawn one.
     lot, drawing, steps = _end_on(16.0, risers=0, run=3.0)
     for u in steps:
-        u["ring"] = [[x - 0.05, y] for x, y in u["ring"]]
+        u["ring"] = [[x - 0.13, y] for x, y in u["ring"]]
     assert fw.walk(CM, lot, drawing, steps, STREET)["ok"]
     for u in steps:
-        u["ring"] = [[x - 0.2, y] for x, y in u["ring"]]
+        u["ring"] = [[x - 0.4, y] for x, y in u["ring"]]
     assert not fw.walk(CM, lot, drawing, steps, STREET)["ok"]
+
+
+def test_a_door_on_dug_ground_opens_past_its_steps_up() -> None:
+    # 1N2E31DD 06700: a level door, then two steps up, 5 ft out in all.
+    def plan(east_ft):
+        lot, drawing, steps = _end_on(east_ft, risers=0, run=3.0)
+        up = [{**_step(u["door"], lot.bounds[2] - east_ft, 20 + 20 * n, (1, 0), 2, 5.0), "up": True}
+              for n, u in enumerate(steps)]
+        return lot, drawing, [*steps, *up]
+
+    assert fw.walk(CM, *plan(8.1), STREET)["ok"]
+    assert not fw.walk(CM, *plan(7.5), STREET)["ok"]
 
 
 def test_the_sidewalk_is_measured_from_the_lots_own_edge_where_it_bows_in() -> None:

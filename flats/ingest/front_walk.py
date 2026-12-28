@@ -91,6 +91,9 @@ JOG_FT = 10.0
 BOW_FT = 1.0
 #: Half the tenth the drawing is kept to.
 SNAP_FT = 0.06
+#: The doors stand on the built wall, an eighth of a foot inside the 25 ft the
+#: plan draws: a level door's walk opens at the drawn one.
+WALL_FT = 0.13
 FLAG = "FRONT-DOOR-WALK"
 NOTE = "FRONT-WALK-IN-DRIVE"
 CITES = {
@@ -170,17 +173,19 @@ class Door:
 
 def doors_of(steps: Sequence[Mapping[str, Any]], wide_ft: float) -> list[Door]:
     got = []
+    # A door on dug ground has its steps up out of it: the walk opens past those.
+    dug = {u["door"] for u in steps if u.get("up")}
     for u in steps:
-        if u.get("up"):
-            continue  # the steps up from dug ground: the same door again
+        if u["door"] in dug and not u.get("up"):
+            continue
         (ax, ay), (bx, by), (cx, cy), (dx, dy) = u["ring"]
         at = ((ax + bx) / 2, (ay + by) / 2)
         foot = ((cx + dx) / 2, (cy + dy) / 2)
         run = max(math.dist(at, foot), 1e-9)
         out = ((foot[0] - at[0]) / run, (foot[1] - at[1]) / run)
-        first = (run if u["risers"] else 0.0) + wide_ft / 2
+        first = (run if u["risers"] else WALL_FT) + wide_ft / 2
         starts = [((at[0] + out[0] * first, at[1] + out[1] * first), first)]
-        if u["risers"] == 1:
+        if u["risers"] == 1 and not u.get("up"):
             # One step high all round: stepped off to either side too.
             over = math.dist((ax, ay), (bx, by)) / 2 + wide_ft / 2
             ahead = max(run / 2, wide_ft / 2)
