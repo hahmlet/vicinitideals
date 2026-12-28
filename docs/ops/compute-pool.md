@@ -68,7 +68,7 @@ appear: [factory-helpers.md](factory-helpers.md).
      at 3.3 GB each, most of it what earlier lots had left in their workers). The elevation
      reader keeps 64 MB of blocks a worker (`dem_window.BLOCKS_MB`; its own rule is a
      twentieth of the machine). A lot is booked at what it takes over a fresh worker,
-     and what its worker held before is no room for it. A worker that holds 0.75 GB more
+     and what its worker held before is no room for it. A worker that holds 1.25 GB more
      than when it was new, its chunk done, is started again (`pool.RESTART_GREW_GB`; at most
      every 15 minutes). `meta.json` `batch.pool.workers_started_again` counts them;
      `timings.parquet` has `held_mb` and `fresh_mb`. Peaks booked before this are read

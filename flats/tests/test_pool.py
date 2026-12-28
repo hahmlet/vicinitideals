@@ -1167,7 +1167,7 @@ def hoarding(tmp_path, monkeypatch, lots, *, slots: int, total: float, keeps: fl
 
 
 def test_a_worker_that_has_come_to_hold_too_much_is_started_again(tmp_path, monkeypatch):
-    lots = [(1.2, 400.0)] * 80
+    lots = [(1.2, 400.0)] * 120
     fake, report, said = hoarding(tmp_path, monkeypatch, lots, slots=6, total=13.0, keeps=0.3, restart=True)
     assert report.restarted >= 4 and report.meta()["workers_started_again"] == report.restarted
     assert any("started again" in line for line in said)

@@ -130,7 +130,9 @@ HOG_SPARE = 0.45
 #: A worker that holds this much more than it did when it was fresh, in GB, once
 #: its chunk is done and its freed memory handed back, is started again: what it
 #: keeps is no use to the next lots and keeps other workers idle (FOLLOWUPS 574).
-RESTART_GREW_GB = 0.75
+#: The maps a worker reads as its lots first ask for them come to some 0.7 GB,
+#: and a new worker would only read them again.
+RESTART_GREW_GB = 1.25
 
 #: ... if it has worked this long, in seconds: a new one takes some 30 s to load.
 RESTART_AFTER_SECONDS = 900.0
