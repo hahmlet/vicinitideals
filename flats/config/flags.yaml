@@ -2110,6 +2110,21 @@ types:
     approved_by: null
     approved_on: null
     raised_from: [CLOSER_LOOK_REAR_YARD_SHARE]
+  PARKING-ALLEY-APRON:
+    description: "The stalls back into an alley and stand off its line, and the ground between cannot be paved the whole width of the row (it is not the lot's, or an overlay takes it), or paved it leaves less outdoor area, planting or unpaved street yard than the zone asks (FOLLOWUPS 579)"
+    kind: categorical
+    risk: possible
+    severity: 4
+    absorbs: null
+    resolution: measurement
+    scope: per_lot
+    key: [lot]
+    path: "Have the site plan drawn with the stalls nearer the alley, or the paving behind them shown with the yard and open area that is left"
+    priority: next
+    status: pending
+    approved_by: null
+    approved_on: null
+    raised_from: [CLOSER_LOOK_ALLEY_APRON]
   ACCESS-COURT-MOUTH:
     description: "The parking court is reached straight off a street by a driveway narrower than its aisle, the court is no longer than its row of stalls, and at no place the driveway can meet it, widened as the yard and the code allow, was a car found to get in and out of every stall in four moves (FOLLOWUPS 385)"
     kind: categorical

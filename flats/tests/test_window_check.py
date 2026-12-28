@@ -12,6 +12,7 @@ import pandas as pd
 import pytest
 import yaml
 
+from flats.ingest import strip_lines
 from flats.ingest import window_check as w
 
 pytestmark = pytest.mark.unit
@@ -643,6 +644,48 @@ def test_the_street_table_is_read_by_number_and_a_shared_number_is_not_judged(tm
     got = w.street_table(tmp_path, ["A1", "A  -1"])
     assert got["A1"]["edges_json"] == a["edges_json"] and got["A  -1"]["edges_json"] is None
     assert w.street_table(tmp_path, ["B"]) == {}
+
+
+def _read_again(kind, *streets, plain=SOUTH, **more):
+    """The lot table's row on ``plain`` alone, and the screen's reading of it with ``streets``."""
+    was, new = _lot(plain), _lot(*streets, **more)
+    got = {"was": strip_lines.lines_key(was["edges_json"]), "columns": {c: new[c] for c in ("edges_json", "street_kind_json")}}
+    return was, {"A  -1": {**got, **({"kind": kind} if kind else {})}}
+
+
+@pytest.mark.parametrize("kind", ["jog", "street", "unbuilt", "path", "alley", "either", None])
+def test_the_lines_asked_are_the_ones_the_screen_read(kind, tmp_path, monkeypatch):
+    # FOLLOWUPS 582: the lot table shows the south line alone, and the screen counted the east one too.
+    was, readings = _read_again(kind, SOUTH, EAST)
+    pd.DataFrame([was, {**was, "TLID": "B"}]).to_parquet(tmp_path / w.LOTS)
+    monkeypatch.setattr(strip_lines, "_all", lambda: readings)
+    table = w.street_table(tmp_path, ["A  -1", "B"])
+    got, said = w.run(pd.DataFrame([_row()]), table, HELD, DESIGNS, _flat(), _stands)
+    assert list(got["colour"]) == ["yellow"] and said["held"] == ["A  -1"] and list(got["reasons"]) == [w.WINDOWS_FAR_END]
+    assert table["A  -1"]["edges_json"] == readings["A  -1"]["columns"]["edges_json"]
+    assert (w.AGAIN in table["A  -1"]) == (kind not in ("jog", "street", "path"))
+    assert table["B"] == {**was, "TLID": "B"}  # no reading, no change
+
+
+@pytest.mark.parametrize(("kind", "colour"), [("path", "green"), ("street", "green"), ("unbuilt", "yellow"), (None, "yellow")])
+def test_a_line_nobody_has_settled_has_to_pass_both_ways(kind, colour, tmp_path, monkeypatch):
+    # The lot table's lines miss (two streets), the screen's own pass (one). Taken alone they clear
+    # the plan only where the line is known; in doubt the worse answer stands.
+    was, readings = _read_again(kind, SOUTH)
+    two = _lot(SOUTH, EAST)
+    readings["A  -1"]["was"] = strip_lines.lines_key(two["edges_json"])
+    pd.DataFrame([two]).to_parquet(tmp_path / w.LOTS)
+    monkeypatch.setattr(strip_lines, "_all", lambda: readings)
+    got, _ = w.run(pd.DataFrame([_row()]), w.street_table(tmp_path, ["A  -1"]), HELD, DESIGNS, _flat(), _stands)
+    assert list(got["colour"]) == [colour]
+
+
+def test_a_reading_made_from_other_lines_is_not_laid_over_the_table(tmp_path, monkeypatch):
+    was, readings = _read_again("jog", SOUTH, EAST)
+    readings["A  -1"]["was"] = "another lot map"
+    pd.DataFrame([was]).to_parquet(tmp_path / w.LOTS)
+    monkeypatch.setattr(strip_lines, "_all", lambda: readings)
+    assert w.street_table(tmp_path, ["A  -1"]) == {"A  -1": was}
 
 
 def test_an_estimate_note_quotes_the_wall_that_is_short_and_says_so_when_none_is():

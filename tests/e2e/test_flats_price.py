@@ -112,8 +112,9 @@ def test_a_priced_lot_opens_to_a_label_with_its_source_and_as_of(
     expect(page.locator("#lot-verdict")).to_contain_text("green")
 
 
-def test_a_big_green_lot_is_priced_over_the_four_homes_shown_to_fit(logged_in_page: Page, base_url: str) -> None:
-    """FOLLOWUPS 561: the price is over one building of four, however big the lot is."""
+def test_a_big_green_lot_is_priced_over_the_homes_shown_to_fit(logged_in_page: Page, base_url: str) -> None:
+    """FOLLOWUPS 561: the price is over one building of four, or over
+    eight homes only where a second building was placed beside it."""
     page = logged_in_page
     page.goto(f"{base_url}/flats/lots?colour=green")
     _skip_if_empty(page)
@@ -125,16 +126,22 @@ def test_a_big_green_lot_is_priced_over_the_four_homes_shown_to_fit(logged_in_pa
         area = re.sub(r"[^\d]", "", rows.nth(i).locator("td").nth(size).inner_text())
         shown = _per_home(rows.nth(i).locator("td.ppu-cell").inner_text())
         if area and int(area) >= 9_000 and shown is not None:
-            expect(rows.nth(i).locator(".ppu-homes")).to_have_text("best estimate, over the 4 homes shown to fit")
+            words = rows.nth(i).locator(".ppu-homes").inner_text()
             rows.nth(i).locator("td a").first.click()
             break
     else:
         pytest.skip("no priced green lot of 9,000 sq ft or more on the first page")
 
-    expect(page.locator("#lot-price-homes")).to_have_text("best estimate, over the 4 homes shown to fit")
+    said = re.fullmatch(r"best estimate, over the (4|8) homes shown to fit", words.strip())
+    assert said is not None, words
+    homes = int(said.group(1))
+    expect(page.locator("#lot-price-homes")).to_have_text(words.strip())
+    expect(page.locator("#lot-second-building")).to_contain_text(
+        "Two buildings of four were placed here together" if homes == 8 else "building"
+    )
     total = re.search(r"Price \$([\d,]+) from", page.locator("#lot-price-how").inner_text())
     assert total is not None
-    assert abs(int(total.group(1).replace(",", "")) / 4 - shown) <= 1
+    assert abs(int(total.group(1).replace(",", "")) / homes - shown) <= 1
     expect(page.locator("#lot-verdict")).to_contain_text("green")
 
 

@@ -21,7 +21,7 @@ from sqlalchemy.exc import DBAPIError
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.api.routers import ui_flats
-from app.models.flats import FlatsLot, FlatsLotMark, FlatsLotPrice, FlatsLotResult
+from app.models.flats import FlatsLot, FlatsLotHomes, FlatsLotMark, FlatsLotPrice, FlatsLotResult
 from app.services import flats_price
 from flats.ingest import lot_prices
 from flats.score import price as price_calc
@@ -367,6 +367,9 @@ async def test_sql_and_python_agree_on_homes_and_price_on_edge_lots(session: Asy
     ]
     cfg = price_calc.settings()
     lots = (await session.execute(select(FlatsLot).order_by(FlatsLot.id))).scalars().all()
+    # One lot was shown eight homes at the size it had then (FOLLOWUPS 561).
+    eight = FlatsLotHomes(lot_id=lots[0].id, snapshot_id=lots[0].snapshot_id, homes=8, area_sqft=10_000)
+    session.add(eight)
     seen = set()
     for caps in cap_sets:
         for area in (None, 0, 100, 4499, 4500, 10_000, 17_424, 90_000, 1_000_000):
@@ -386,13 +389,17 @@ async def test_sql_and_python_agree_on_homes_and_price_on_edge_lots(session: Asy
                     columns += [homes, flats_price.per_home_column(homes)]
                 stored = {
                     row[0]: row[1:]
-                    for row in (await session.execute(select(FlatsLotPrice.lot_id, *columns))).all()
+                    for row in (await session.execute(
+                        select(FlatsLotPrice.lot_id, *columns)
+                        .outerjoin(FlatsLotHomes, FlatsLotHomes.lot_id == FlatsLotPrice.lot_id)
+                    )).all()
                 }
                 for lot in lots:
                     cap = caps.get((ui_flats._pocket_of(lot.facts) or lot.jurisdiction, lot.zone or ""))
                     for rank in (0, 1, 2, 3):
                         got_homes, got_per = stored[lot.id][2 * rank : 2 * rank + 2]
-                        want = price_calc.price_per_home(area, lot.facts, cfg, cap=cap, placed=rank <= 1)
+                        proven = flats_price.proven_homes(eight if lot is lots[0] else None, area, green=rank == 0)
+                        want = price_calc.price_per_home(area, lot.facts, cfg, cap=cap, placed=rank <= 1, proven=proven)
                         case = (lot.tlid, area, net, rank, cap)
                         seen.add((rank, want.homes))
                         assert got_homes == want.homes, case
@@ -400,7 +407,7 @@ async def test_sql_and_python_agree_on_homes_and_price_on_edge_lots(session: Asy
                             assert got_per is None, case
                         else:
                             assert abs(Decimal(got_per) - want.per_home) < Decimal("0.01"), case
-    assert seen == {(0, 4), (1, 4), (2, 0), (2, 4), (3, 0), (3, 4)}
+    assert seen == {(0, 4), (0, 8), (1, 4), (2, 0), (2, 4), (3, 0), (3, 4)}
     await session.rollback()
 
 
@@ -408,6 +415,9 @@ async def test_sql_with_no_caps_at_all_is_still_valid(session: AsyncSession):
     await _seed(session)
     await _refresh(session, {})
     homes = flats_price.homes_column(price_calc.settings(), literal(0))
-    got = (await session.execute(select(homes).select_from(FlatsLotPrice).limit(1))).scalar_one()
+    got = (await session.execute(
+        select(homes).select_from(FlatsLotPrice)
+        .outerjoin(FlatsLotHomes, FlatsLotHomes.lot_id == FlatsLotPrice.lot_id).limit(1)
+    )).scalar_one()
     assert got == 4
     await session.rollback()
