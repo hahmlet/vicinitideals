@@ -117,5 +117,7 @@ def test_the_six_lots_held_for_steps_on_a_private_road_are_the_screens_to_answer
         "1S2E15BB  -08100", "1S2E15BB  -09200", "1S2E15DD  -01700", "1S2E15DD  -02000", "1S2E15DD  -02100",
         "1S2E21CC  -03400",
     }
-    assert not six & set(reader_holds.load())
+    held = {tlid: why for tlid, why in reader_holds.load().items() if tlid in six}
+    # Three are held again since 2026-12-28 for other faults (587, 589), never for the steps.
+    assert not [tlid for tlid, why in held.items() if "FOLLOWUPS 578" in why or "step" in why]
     assert "others" in inspect.signature(foundation_cap.stair_room_of).parameters
