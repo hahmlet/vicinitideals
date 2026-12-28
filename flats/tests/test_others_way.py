@@ -183,6 +183,43 @@ def test_the_ground_for_steps_and_the_room_kept_for_them_are_clear_of_the_strip(
         assert got is None if on else got.equals(s.lot.others_way.off)
 
 
+def test_low_steps_stand_in_the_yard_beside_a_way_where_the_place_lets_them(corpus, policies, monkeypatch) -> None:  # noqa: F811
+    """FOLLOWUPS 585, 1S118BD01300: a neighbour's driveway through the lot takes
+    the side yard past it from the building. Washington County lets a deck of
+    30 in. or less into any yard (CDC 418-1.3), so low steps keep off the
+    driveway alone; a place that keeps them out of a yard keeps them out there."""
+    from flats.designs.model import StairRoom
+    from flats.ingest import quadfit
+    from flats.rules import step_projections
+
+    monkeypatch.setattr(ow, "load", lambda *a: {TLID: (_middle(),)})
+    row, _ = _bridged("or/washington/_unincorporated", _middle(), env_setbacks_json=YARDS)
+    way, yard = shapely.box(X0 + 30, Y0, X0 + 50, Y0 + D), shapely.box(X0 + 25, Y0, X0 + 55, Y0 + D)
+    lot = lot_from_row(row, corpus.layers)
+    assert _same(lot.others_way.off, yard)
+    (s,) = screen_lot(lot, [pod()], rules=corpus, policy=policies[0], relief=policies[1], step_deg=30.0)
+    read = step_projections.kept
+
+    def at(place, zone):
+        monkeypatch.setattr(step_projections, "kept", lambda j, z, *a, **k: read(place, zone, *a, **k))
+        ground = quadfit.stair_yards_of(s).ground
+        kept = dataclasses.replace(s, design=s.design.reserving(StairRoom(lot_ft=3.0, yard_risers=1, passes=1)))
+        return {n: g.intersection(yard).area for n, g in ground.items()}, quadfit.stair_lot_of(kept).lot
+
+    got, room = at("or/washington/_unincorporated", "R-24")
+    # Low steps come up to the way on both sides, behind the street's own ground;
+    # a railed unit reads as taller than any figure.
+    assert got[1] == got[2] > 800.0 and room.intersection(way).area < 0.01
+    assert room.intersection(yard).area == pytest.approx(got[1])
+    assert got[0] < 0.01 and got[max(got)] < 0.01
+    # Clackamas keeps a deck 10 ft from a front or rear line; an unread place, the whole yard.
+    for place, zone in ((CLACKAMAS, "R-10"), ("or/nowhere", "R-1")):
+        got, room = at(place, zone)
+        assert max(got.values()) < 0.01 and room.intersection(yard).area < 0.01, place
+    # A landing at a door level with the ground keeps off the way, as off a lot line.
+    assert _same(quadfit.cap_inputs(s)["others"], way)
+
+
 def test_a_ways_own_ground_off_the_table(monkeypatch) -> None:
     lot = shapely.box(X0, Y0, X0 + W, Y0 + D)
     held = {TLID: (_way(),), "A": (_middle(),), "B": (_way(status=ow.CLEAR),)}

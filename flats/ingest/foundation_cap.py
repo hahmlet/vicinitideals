@@ -408,9 +408,10 @@ def stair_room_of(
     four GREENs whose street-end door opened over the sidewalk).
 
     ``others`` is the lot's ground that is somebody else's road or only
-    driveway, where the lot keeps its line (:attr:`flats.geom.others_way.
-    Reading.off`): no step and no landing stands on it, whatever the yard lets
+    driveway, where the lot keeps its line (:func:`flats.geom.others_way.
+    own_ground`): no step and no landing stands on it, whatever the yard lets
     steps do (FOLLOWUPS 578: five GREENs with steps 2 to 3.4 ft out on one).
+    A yard the code runs from its edge is ``yards``' to keep (FOLLOWUPS 585).
     A hit on it is a :data:`YARD` one marked :data:`OTHERS`.
 
     Where every landing is within :data:`STAIR_TIGHT_FT` of clear there is

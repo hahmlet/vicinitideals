@@ -15708,7 +15708,7 @@ def cap_inputs(s: Screened) -> dict[str, Any]:
         street_yards=None if yards is None else yards.street, street_lines=_street_lot_lines(here),
         # Asked only where the floor is set lower into the slope (FOLLOWUPS 528).
         wall_ground=_wall_ground(s, here) if lowered_floor.ACTIVE.get() else None,
-        others=here.others_way.off,
+        others=_way_shut(here, 0.0),
         **drive_inputs(s),
     )
 
@@ -22255,9 +22255,10 @@ def stair_judged(s: Screened, here: QuadfitLot | None = None) -> bool:
 def _stair_setbacks(
     s: Screened, here: QuadfitLot, risers: Iterable[int], *, judged: bool | None = None,
     street_facing: bool = False,
-) -> tuple[Setbacks, tuple[str, ...]] | None:
+) -> tuple[Setbacks, tuple[str, ...], float | None] | None:
     """The setbacks a unit of every count in ``risers`` keeps
-    (:func:`flats.rules.step_projections.setbacks_kept`), and the rows read;
+    (:func:`flats.rules.step_projections.setbacks_kept`), the rows read, and
+    how near somebody else's way it may come (:func:`_steps_by_a_way_ft`);
     None where the envelope was not cut from the resolved setbacks.
     ``judged`` reads the rows that turn on a judgement (None: where
     :func:`stair_judged` says so); ``street_facing``: the unit leads to one
@@ -22285,17 +22286,57 @@ def _stair_setbacks(
             side_ft=max(got.side_ft, strip),
             alley_side_ft=None if got.alley_side_ft is None else max(got.alley_side_ft, strip),
         )
-    return got, k.rows
+    return got, k.rows, _steps_by_a_way_ft(k, env.setbacks)
 
 
-def _stair_ground(s: Screened, here: QuadfitLot, setbacks: Setbacks) -> Any:
+def _steps_by_a_way_ft(k: step_projections.Kept, setbacks: Setbacks) -> float | None:
+    """How near steps read as ``k`` may come to somebody else's road or
+    driveway through the lot, where the code runs a yard from its edge
+    (:func:`flats.geom.others_way._through`): what they keep of the largest
+    yard, whichever line's yard it is there, as every yard the place lets them
+    into. None where the place lets them into any yard not at all, and the
+    ground beside the way stays shut to them as it is to the building.
+
+    Unincorporated Washington lets a ground level deck of 30 in. or less into
+    "any yard regardless of the setback requirements" (CDC 418-1.3), so low
+    steps there keep off the driveway and not the yard past it (FOLLOWUPS 585:
+    1S118BD01300, RED for steps in that yard). Unincorporated Clackamas keeps
+    a deck 10 ft from a front or rear line, so nothing opens there."""
+    if any(not each for y in step_projections.YARDS for each in (k.allowances.get(y) or ((),))):
+        return None
+    front = setbacks.front_ft
+    side = max(setbacks.side_ft, setbacks.side_larger_ft or 0.0)
+    rear = max(setbacks.rear_ft, setbacks.depth_rear_ft or 0.0)
+    street = front if setbacks.street_side_ft is None else setbacks.street_side_ft
+    return max(k.yard_ft(y, v) for y, v in zip(("front", "street_side", "side", "rear"), (front, street, side, rear)))
+
+
+def _way_shut(here: QuadfitLot, near_ft: float | None) -> Any:
+    """Somebody else's road or only driveway where the lot keeps its line, as
+    steps that may come within ``near_ft`` of it are shut out: the way itself
+    and that far past it, never past the yard the code runs from it
+    (:attr:`flats.geom.others_way.Reading.off`), which ``near_ft`` None keeps
+    whole. A place that runs its yards from the lot line has no such yard, and
+    the two are one."""
+    off = here.others_way.off
+    if off is None or near_ft is None or here.lot_geom is None:
+        return off
+    own = others_way.own_ground(here.tlid, here.lot_geom)
+    if own is None:
+        return off
+    shut = off.intersection(own.buffer(near_ft, join_style="mitre") if near_ft > 0 else own)
+    return off if off.area - shut.area < 1.0 else shut
+
+
+def _stair_ground(s: Screened, here: QuadfitLot, setbacks: Setbacks, near_ft: float | None = None) -> Any:
     """The lot cut by ``setbacks``, less somebody else's road or only driveway
-    where the lot keeps its line (:attr:`flats.geom.others_way.Reading.off`):
-    nothing stands on that ground, a step or a low wall either (FOLLOWUPS 578)."""
+    where the lot keeps its line and what of the yard beside it steps keep
+    (:func:`_way_shut`): nothing stands on that ground, a step or a low wall
+    either (FOLLOWUPS 578)."""
     edges = sidewalk_in_strip(
         dedicated(here.edges, s.rules, here.zone), setbacks, s.rules, here.sidewalk_easement_ft
     )
-    return _less_carve(here.searches.ground(here.lot_geom, edges, setbacks, min_part_sqft=0.0), here.others_way.off)
+    return _less_carve(here.searches.ground(here.lot_geom, edges, setbacks, min_part_sqft=0.0), _way_shut(here, near_ft))
 
 
 def stair_yards_of(s: Screened, here: QuadfitLot | None = None) -> StairYards | None:
@@ -22325,11 +22366,11 @@ def stair_yards_of(s: Screened, here: QuadfitLot | None = None) -> StairYards | 
             got = _stair_setbacks(s, here, [n] if n else [], judged=read_judged, street_facing=street_facing)
             if got is None:
                 return None
-            sb, rows = got
+            sb, rows, near = got
             names.extend(rows)
-            key = repr(sb)
+            key = repr(sb) if here.others_way.off is None else f"{sb!r}, {near} ft from the way"
             if key not in cut:
-                cut[key] = _stair_ground(s, here, sb)
+                cut[key] = _stair_ground(s, here, sb, near)
             ground[n] = cut[key]
             read.append(key)
         return ground, names, tuple(read)
@@ -22383,10 +22424,10 @@ def stair_lot_of(s: Screened) -> StairLot | None:
         if env is not None and env.setbacks is not None and here.lot_geom is not None and here.edges is not None:
             got = _stair_setbacks(s, here, range(1, room.yard_risers + 1))
             if got is not None:
-                return StairLot(_stair_ground(s, here, got[0]), room.lot_ft)
+                return StairLot(_stair_ground(s, here, got[0], got[2]), room.lot_ft)
         elif env is not None and env.geom is not None:
             return StairLot(env.geom, room.lot_ft)
-    return StairLot(_less_carve(lot, (s.screened_on or s.lot).others_way.off), room.lot_ft)
+    return StairLot(_less_carve(lot, _way_shut(s.screened_on or s.lot, 0.0)), room.lot_ft)
 
 
 #: A stall band's standing in the choice of front: Steph's ruling of
