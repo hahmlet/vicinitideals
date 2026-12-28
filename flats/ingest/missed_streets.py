@@ -73,7 +73,7 @@ UNBUILT = "unbuilt"
 JOG = "jog"
 ALLEY = "alley"
 EITHER = "either"
-PATH = "path"
+FOOTPATH = "path"
 #: :data:`SWITCH`'s answers for ``unbuilt`` ground: read both ways as a street
 #: is (Steph's rule), or no street at all (its lots are then screened on s4's lines alone).
 BOTH = "yellow"
@@ -92,13 +92,13 @@ DOUBTS = {
     "not show",
     EITHER: "a strip as narrow as an alley runs along another of the lot's lines, and no record says whether it is an "
     "alley or part of a street",
-    PATH: "a public footpath runs along another of the lot's lines: nobody drives in off it, but the city's code calls "
+    FOOTPATH: "a public footpath runs along another of the lot's lines: nobody drives in off it, but the city's code calls "
     "a way for walkers a street, so the yards of a street are owed there",
     JOG: "the lot's own street runs along one more of its lines than its map lines show",
 }
 #: Which kind a lot with several is filed under, first come first: the ones that
 #: hold a plan (:data:`HOLDS_ACCESS`) before any other.
-ORDER = (EITHER, ALLEY, STREET, UNBUILT, PATH, JOG)
+ORDER = (EITHER, ALLEY, STREET, UNBUILT, FOOTPATH, JOG)
 #: The kinds that may be an alley, so no plan is GREEN beside one where the code
 #: sends a lot on an alley to it for all its access.
 HOLDS_ACCESS = frozenset({ALLEY, EITHER})
@@ -139,7 +139,7 @@ def flagged(s: Any, kind: str = UNBUILT) -> Any:
     else:
         code, reason, source = MISSED_FLAG, MISSED_REASON, (
             f"{DOUBTS[kind]}; GREEN on the map's lines alone -- "
-            f"{RULING if kind == STREET else PATH_RULING if kind == PATH else KINDS_RULING}"
+            f"{RULING if kind == STREET else PATH_RULING if kind == FOOTPATH else KINDS_RULING}"
         )
     flag = flag_plan.Flag(code, flag_plan.LOT, reason, source=source)
 
@@ -205,7 +205,7 @@ def _held(path: Path, unbuilt: str) -> Mapping[str, Mapping[str, Any]]:
                 raise ValueError(f"{path}: {got['tlid']} is read twice")
             if got["kind"] == UNBUILT and unbuilt == IGNORE:
                 continue
-            if got["kind"] == PATH and paths_as().get(got.get("place", "")) == IGNORE:
+            if got["kind"] == FOOTPATH and paths_as().get(got.get("place", "")) == IGNORE:
                 continue
             out[got["tlid"]] = {"was": None, "columns": None, **got}
     return out

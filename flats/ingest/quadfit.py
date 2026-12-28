@@ -3369,7 +3369,7 @@ DRIVE_STREET_KINDS: frozenset[str] = DOUBTFUL_STREET_KINDS | {"drive"}
 #: s4's ``street_kind_json`` value for a street line only a public footpath
 #: makes one (``ground_read.csv`` ``path``): a street for the yards where the
 #: code says so, and no way in for a car (:attr:`flats.geom.edges.Edge.foot`).
-PATH_KIND = missed_streets.PATH
+PATH_KIND = missed_streets.FOOTPATH
 
 
 def _car_lines(row: Mapping[str, Any]) -> Any:
@@ -11647,7 +11647,7 @@ def _strip_worse(first: Screened, second: Screened) -> Screened:
         kept = dataclasses.replace(
             kept, screening=_street_unconfirmed(kept.screening), signed=_street_unconfirmed(kept.signed)
         )
-    if first.lot.strip_reading == missed_streets.PATH and _shown_green(kept):
+    if first.lot.strip_reading == missed_streets.FOOTPATH and _shown_green(kept):
         # Every search is done: the drive as it is shown, once more.
         on = kept.screened_on or first.lot
         streets = dataclasses.replace(on, edges=first.lot.edges)
