@@ -11357,12 +11357,17 @@
     leave too little lot, which is RED like any other miss. But a lot RED only
     because its homes may not drive on the neighbour's driveway is YELLOW until
     Steph answers C17 (LOT-READING-UNSETTLED; coordinator call 2026-12-23, lane
-    falls-fix-29), and is never GREEN on it.
+    falls-fix-29), and is never GREEN on it. Beside a way through the middle of
+    the lot the ground keeps the yard of the lot line beyond the way, and lot
+    area loses the way alone. A lot RED once its line moved is YELLOW, never
+    GREEN, where its plan on the lot as mapped stands clear of the way and that
+    yard (coordinator call 2026-12-28, FOLLOWUPS 568).
   source: coordinator call 2026-12-23 (lane drive-on-lot-336, FOLLOWUPS 336)
   encoded_in:
     - flats/geom/others_way.py
     - flats/ingest/quadfit.py
     - flats/ingest/shared_drive.py
+    - flats/ingest/moved_line.py
     - flats/config/others_ways.csv
     - flats/config/others_ways_likely.csv
     - flats/config/others_ways.yaml

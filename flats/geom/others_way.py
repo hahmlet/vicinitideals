@@ -35,6 +35,17 @@ of a lot is ground nothing stands on everywhere; where the code runs a yard
 from the easement, the lot's largest yard goes with it. A place not read takes
 the easement answer, the stricter one.
 
+A way through the middle has two sides, and the ground on each keeps the yard
+of the lot line BEYOND the way, which the way's edge now stands in for: a drive
+along the side line takes the side yard, not the largest on the lot
+(:func:`_through`, FOLLOWUPS 568). Lot area loses the way's ground alone, never
+the yards beside it, which stay the lot's own.
+
+A lot RED once its line has moved is looked at once more on the lot as the map
+draws it, and is YELLOW where that plan stands clear of the way and its yard
+(:mod:`flats.ingest.moved_line`): the bridge keeps the row from before the first
+line moved (:data:`UNCUT_KEY`) and what each one took (:class:`Moved`).
+
 The homes are never assumed to share a neighbour's driveway; a lot RED for want
 of that alone is YELLOW (:mod:`flats.ingest.shared_drive`). A private road
 is different: the right to use it is assumed (Steph 2026-12-05, rulings.yaml
@@ -85,6 +96,12 @@ LOT_LINE = "lot_line"
 #: The row keys the bridge carries.
 ROW_KEY = "others_way_json"
 OFF_KEY = "others_way_off_wkb"
+#: The row as it was before the first lot line moved, its lot sizes those of
+#: the lot after; absent where no line moved.
+UNCUT_KEY = "others_way_uncut"
+#: What a moved line takes off the lot's sizes (:func:`cut`), which the row
+#: from before it is given too: no lot is large enough by its neighbour's drive.
+_SIZES = ("area_sqft", "lot_width_ft", "lot_depth_ft", "frontage_ft", "lot_widths_json")
 #: s4's letter for a street line.
 STREET_CLASS = "F"
 
@@ -104,6 +121,13 @@ TAKEN = "OTHERS-WAY-TAKEN"
 MATCH_FT = 1.0
 #: How far past the line's ends the strip is drawn before the lot clips it.
 _RUN_FT = 2000.0
+#: A lot line crossing a way at more than this many degrees is not beyond it:
+#: it is the line the way comes in or goes out by.
+_CROSSES_DEG = 60.0
+#: How much of a lot line, feet, must lie beside a way to give it its yard.
+_BESIDE_FT = 3.0
+#: How far a way's path is carried past its ends to tell its two sides.
+_REACH_FT = 1000.0
 #: Drawn parts a plan may not stand on the strip with, square feet: the
 #: drawing rounds its rings to a tenth of a foot.
 TOL_SQFT = 2.0
@@ -494,6 +518,7 @@ def with_ways(
         hold: list[str] = []
         taken: list[dict[str, Any]] = []
         off: list[Any] = []
+        uncut: dict[str, Any] | None = None
         for way in ways:
             if way.status == CLEAR:
                 continue
@@ -502,9 +527,9 @@ def with_ways(
                 continue
             lot = shapely.from_wkb(bytes(row["lot_wkb"])) if row.get("lot_wkb") else None
             if lot is not None and way.path is not None:
-                strip = _through(row, lot, way, place)
+                strip, own = _through(row, lot, way, place)
                 if place.area_excludes and row.get("area_sqft"):
-                    row["area_sqft"] = max(0.0, float(row["area_sqft"]) - strip.area)
+                    row["area_sqft"] = max(0.0, float(row["area_sqft"]) - own.area)
                 off.append(strip)
                 taken.append(_mark(way, strip))
                 continue
@@ -514,8 +539,9 @@ def with_ways(
                 hold.append(f"{way.words}: its lot line is not on the map any more, measure it again ({way.source}, {way.seen})")
                 continue
             strict = any(place.datum(str(edges[i][4])) == EASEMENT for i in run)
-            shut = None
+            shut = moved = None
             if strict:
+                before = dict(row)
                 if way.kind == NEIGHBOUR_DRIVE and any(str(edges[i][4]) == STREET_CLASS for i in run):
                     # The neighbour's driveway runs between the lot and its
                     # street: a drive onto the new line opens on it.
@@ -523,36 +549,146 @@ def with_ways(
                 if not cut(row, way, area_excludes=place.area_excludes):
                     hold.append(f"{way.words}: it takes the whole lot as measured ({way.source}, {way.seen})")
                     continue
+                uncut = uncut or before
+                moved = _taken_by(before, lot, way, {str(edges[i][4]) for i in run}, place)
             else:
                 strip = lot.intersection(band(way.line, lot, way.depth_ft or 0.0))  # type: ignore[arg-type]
                 if place.area_excludes and row.get("area_sqft"):
                     row["area_sqft"] = max(0.0, float(row["area_sqft"]) - strip.area)
                 off.append(strip)
-            taken.append(_mark(way, None if strict else off[-1], shut))
+            taken.append(_mark(way, None if strict else off[-1], shut, moved))
         if hold or taken:
             row[ROW_KEY] = json.dumps({"hold": hold, "taken": taken})
         if off:
             row[OFF_KEY] = shapely.to_wkb(shapely.union_all(off))
+        if uncut is not None and not hold:
+            row[UNCUT_KEY] = {**uncut, **{k: row[k] for k in (*_SIZES, ROW_KEY, OFF_KEY) if k in row}}
         counts[LIKELY] += bool(hold)
         counts[MEASURED] += bool(taken)
     return counts
 
 
-def _through(row: Mapping[str, Any], lot: Any, way: Way, place: Place) -> Any:
-    """The strip of a way through the middle of the lot; with the lot's
-    largest yard each side where the code runs any yard from the easement."""
+def _side_yard(row: Mapping[str, Any], way: Way, place: Place, letters: Iterable[str]) -> float:
+    """The yard the ground beside ``way`` keeps from it, where the lot lines of
+    ``letters`` lie beyond: the largest the code runs from the easement among
+    them, and beside a private road at least the front yard, for a lot line on
+    one is a front lot line (or/clackamas/_unincorporated/
+    zdo.202.definitions.txt#L285)."""
+    yards = [_yard_ft(row, c) for c in letters if place.datum(c) == EASEMENT]
+    if way.kind == PRIVATE_ROAD and place.front == EASEMENT:
+        yards.append(_yard_ft(row, STREET_CLASS))
+    return max(yards, default=0.0)
+
+
+def _sides(path: tuple[tuple[float, float], ...]) -> tuple[Any, Any] | None:
+    """The ground on the left of ``path`` and on its right, as far off as
+    :data:`_REACH_FT` and that far past its ends; None where the path carried
+    on meets itself and parts no two sides."""
+    from shapely.geometry import LineString, Point
+    from shapely.ops import split
+
+    wide = LineString(_longer(path, _REACH_FT)).buffer(_REACH_FT, cap_style="flat", join_style="mitre")
+    parts = list(split(wide, LineString(_longer(path, _REACH_FT + 1.0))).geoms)
+    if len(parts) != 2:
+        return None
+    (x1, y1), (x2, y2) = max(zip(path, path[1:]), key=lambda leg: math.dist(*leg))
+    long = math.dist((x1, y1), (x2, y2))
+    beside = Point((x1 + x2) / 2 - (y2 - y1) / long * 0.1, (y1 + y2) / 2 + (x2 - x1) / long * 0.1)
+    if parts[0].contains(beside) == parts[1].contains(beside):
+        return None
+    return (parts[0], parts[1]) if parts[0].contains(beside) else (parts[1], parts[0])
+
+
+def _beyond(path: tuple[tuple[float, float], ...], edges: Iterable[Any], ground: Any) -> set[str]:
+    """The letters of the lot lines lying in ``ground``, one side of ``path``.
+    A line counts where :data:`_BESIDE_FT` of it or more lies there and runs
+    within :data:`_CROSSES_DEG` of the way's direction beside it: the line a
+    drive comes in by, cut across, lies on neither side."""
+    from shapely.geometry import Point
+
+    path = _longer(path, _REACH_FT)
+    legs = [(a, b, math.dist(a, b)) for a, b in zip(path, path[1:])]
+    least = math.cos(math.radians(_CROSSES_DEG))
+    feet: dict[str, float] = {}
+    for e in edges:
+        ax, ay, bx, by = (float(v) for v in e[:4])
+        long = math.dist((ax, ay), (bx, by))
+        n = math.ceil(long)
+        for k in range(n):
+            x, y = ax + (bx - ax) * (k + 0.5) / n, ay + (by - ay) * (k + 0.5) / n
+            near = []
+            for (px, py), (qx, qy), run in legs:
+                ux, uy = (qx - px) / run, (qy - py) / run
+                s = min(max((x - px) * ux + (y - py) * uy, 0.0), run)
+                near.append((math.dist((x, y), (px + ux * s, py + uy * s)), ux, uy))
+            _, ux, uy = min(near)
+            if abs((bx - ax) * ux + (by - ay) * uy) / long >= least and ground.contains(Point(x, y)):
+                feet[str(e[4])] = feet.get(str(e[4]), 0.0) + long / n
+    return {letter for letter, ft in feet.items() if ft >= _BESIDE_FT}
+
+
+def _longer(path: tuple[tuple[float, float], ...], by: float) -> tuple[tuple[float, float], ...]:
+    """``path`` carried straight on ``by`` feet past each end."""
+
+    def on(end: tuple[float, float], back: tuple[float, float]) -> tuple[float, float]:
+        long = math.dist(end, back)
+        return end[0] + (end[0] - back[0]) / long * by, end[1] + (end[1] - back[1]) / long * by
+
+    return (on(path[0], path[1]), *path, on(path[-1], path[-2]))
+
+
+def _through(row: Mapping[str, Any], lot: Any, way: Way, place: Place) -> tuple[Any, Any]:
+    """A way through the middle of the lot: the strip nothing stands on, and
+    the way's own ground, which is all the lot's area loses.
+
+    Where the code runs a yard from the easement the strip is the way and that
+    yard on each side. The ground on one side keeps the yard of the lot lines
+    beyond the way (:func:`_side_yard`), the largest of them where it has more
+    than one there (a way across a corner parts the lot from its front line and
+    its side), and the largest yard on the lot where none is known to lie
+    there or the two sides cannot be told apart."""
     from shapely.geometry import LineString
 
     half = (way.width_ft or 0.0) / 2.0
-    if EASEMENT in (place.front, place.other):
-        half += _yard_ft(row, "")
-    return LineString(way.path).buffer(half, cap_style="square", join_style="mitre").intersection(lot)  # type: ignore[arg-type]
+    path = tuple(p for k, p in enumerate(way.path or ()) if not k or p != way.path[k - 1])  # type: ignore[index]
+    own = LineString(path).buffer(half, cap_style="square", join_style="mitre").intersection(lot)
+    if EASEMENT not in (place.front, place.other):
+        return own, own
+    most = _yard_ft(row, "")
+
+    def wide(yard: float) -> Any:
+        line = LineString(_longer(path, half + most))
+        return line.buffer(half + yard, cap_style="flat", join_style="mitre").intersection(lot)
+
+    sides = _sides(path)
+    if sides is None:
+        return own.union(wide(most)), own
+    edges = json.loads(row.get("edges_json") or "[]")
+    strip = own
+    for ground, across in (sides, sides[::-1]):
+        lines = _beyond(path, edges, across)
+        strip = strip.union(wide(_side_yard(row, way, place, lines) if lines else most).intersection(ground))
+    return strip, own
 
 
-def _mark(way: Way, strip: Any, shut: Any = None) -> dict[str, Any]:
+def _taken_by(row: Mapping[str, Any], lot: Any, way: Way, letters: set[str], place: Place) -> dict[str, Any]:
+    """What moving ``way``'s lot line takes off ``row``'s lot, as the row
+    carries it: the way's own ground, and that with the yard past it."""
+    import shapely
+
+    depth = way.depth_ft or 0.0
+    yard = max([_side_yard(row, way, place, letters), *(_yard_ft(row, c) for c in letters)])
+    return {
+        name: shapely.to_wkb(lot.intersection(band(way.line, lot, ft)), hex=True)  # type: ignore[arg-type]
+        for name, ft in (("strip", depth), ("keep", depth + yard))
+    }
+
+
+def _mark(way: Way, strip: Any, shut: Any = None, moved: Mapping[str, Any] | None = None) -> dict[str, Any]:
     """One strip taken off, as the row carries it; ``strip`` None where the
     lot line moved instead, ``shut`` then the ground beyond the moved line
-    where the lot's own drive would open on a neighbour's driveway."""
+    where the lot's own drive would open on a neighbour's driveway, and
+    ``moved`` what the move took (:func:`_taken_by`)."""
     import shapely
 
     return {
@@ -560,7 +696,20 @@ def _mark(way: Way, strip: Any, shut: Any = None) -> dict[str, Any]:
         "crossable": way.kind == PRIVATE_ROAD,
         "wkb": None if strip is None else shapely.to_wkb(strip, hex=True),
         **({} if shut is None else {"shut": shapely.to_wkb(shut, hex=True)}),
+        **({} if moved is None else {"moved": dict(moved)}),
     }
+
+
+@dataclass(frozen=True, slots=True)
+class Moved:
+    """What one moved lot line took off the lot the map draws."""
+
+    #: The way's own ground, between the old line and the new.
+    strip: Any
+    #: That, and the yard the new line keeps beside it.
+    keep: Any
+    #: The lot's own drive may cross it: a private road, never a neighbour's.
+    crossable: bool
 
 
 @dataclass(frozen=True, slots=True)
@@ -578,6 +727,8 @@ class Reading:
     #: neighbour's driveway, never a private road. Beside it, on a lot whose
     #: street line moved off one, the driveway just past the new line.
     no_drive: Any = None
+    #: Each lot line that moved, on the lot as the map draws it.
+    moved: tuple[Moved, ...] = ()
 
 
 NONE = Reading()
@@ -598,6 +749,11 @@ def of_row(row: Mapping[str, Any]) -> Reading:
         taken=tuple(t["words"] for t in got["taken"]),
         off=shapely.union_all([g for _, g in strips]) if strips else None,
         no_drive=shapely.union_all(shut) if shut else None,
+        moved=tuple(
+            Moved(shapely.from_wkb(m["strip"]), shapely.from_wkb(m["keep"]), bool(t["crossable"]))
+            for t in got["taken"]
+            if (m := t.get("moved"))
+        ),
     )
 
 
@@ -623,7 +779,7 @@ def checked(s: Any, reading: Reading, drives: Callable[[], Iterable[Any]]) -> An
         return s
     why = list(reading.hold)
     if (reading.off is not None or reading.no_drive is not None) and Triage.green.value in shown:
-        why += _standing(s.drawing, reading, drives)
+        why += standing(s.drawing, reading, drives)
     flags: list[flag_plan.Flag] = []
     if why:
         flags.append(
@@ -651,10 +807,10 @@ def checked(s: Any, reading: Reading, drives: Callable[[], Iterable[Any]]) -> An
 def stands_on(plan: Mapping[str, Any] | None, reading: Reading) -> bool:
     """Whether the building, lane or court ``plan`` draws stands on a strip
     measured on this lot; what drives to it is :func:`checked`'s to read."""
-    return reading.off is not None and bool(_standing(plan, reading, lambda: ()))
+    return reading.off is not None and bool(standing(plan, reading, lambda: ()))
 
 
-def _standing(plan: Mapping[str, Any] | None, reading: Reading, drives: Callable[[], Iterable[Any]]) -> list[str]:
+def standing(plan: Mapping[str, Any] | None, reading: Reading, drives: Callable[[], Iterable[Any]]) -> list[str]:
     """What of the drawn plan stands on the strips, in words."""
     from shapely.geometry import Polygon
 
@@ -700,7 +856,9 @@ __all__ = [
     "TABLE",
     "TAKEN",
     "TAKEN_REASON",
+    "UNCUT_KEY",
     "UNSEEN",
+    "Moved",
     "Place",
     "Reading",
     "Way",
@@ -712,5 +870,6 @@ __all__ = [
     "of_row",
     "place_for",
     "places",
+    "standing",
     "with_ways",
 ]

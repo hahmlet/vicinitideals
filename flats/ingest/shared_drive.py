@@ -20,7 +20,9 @@ to the driveway's edge, and there sharing buys nothing: a line a lot takes its
 car across is a front lot line in unincorporated Clackamas
 (or/clackamas/_unincorporated/zdo.202.definitions.txt#L289), so the larger
 front yard comes off as well. The three lots of that kind that go RED were run
-that way (falls-reader-1) and none fits; such a lot keeps its RED. A private road is not asked either: the right
+that way (falls-reader-1) and none fits, so sharing is not asked of such a lot;
+whether its plan stands clear of the way without sharing is
+(:mod:`flats.ingest.moved_line`). A private road is not asked either: the right
 to use one is assumed already.
 """
 

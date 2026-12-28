@@ -307,6 +307,7 @@ from flats.ingest import (
     low_wall,
     lower_floor,
     missed_streets,
+    moved_line,
     moved_plan,
     others_ground,
     passing_plan,
@@ -2186,6 +2187,10 @@ class QuadfitLot:
     #: :mod:`flats.geom.others_way`): why the lot is held, what came off it,
     #: and the strip nothing stands on where the code keeps the lot line.
     others_way: others_way.Reading = others_way.NONE
+    #: This lot with its line where the map draws it, where the line moved to
+    #: the edge of a neighbour's driveway or a private road: asked only of a lot
+    #: RED without it (:func:`moved_line.checked`, FOLLOWUPS 568).
+    uncut: "QuadfitLot | None" = None
     #: The permit flags for the state's 100 ft from a stream, river or lake
     #: held off :attr:`LotFacts.resource_permits` for the plan drawn to settle
     #: (:mod:`flats.ingest.stream_setback`, FOLLOWUPS 349).
@@ -3819,6 +3824,13 @@ def lot_from_row(
             lot_from_row({**row, strip_lines.OPEN: None}, layers, corridors),
             lot_from_row(opened, layers, corridors),
             row.get(missed_streets.KIND) or "",
+        )
+    uncut = row.get(others_way.UNCUT_KEY)
+    if uncut:
+        # Its line moved off a neighbour's driveway (FOLLOWUPS 568).
+        return dataclasses.replace(
+            lot_from_row({**row, others_way.UNCUT_KEY: None}, layers, corridors),
+            uncut=lot_from_row(uncut, layers, corridors),
         )
     bend = read_as_bend(row, layers)
     if bend:
@@ -20128,6 +20140,8 @@ def with_steep(lot: QuadfitLot, terrain: Any) -> QuadfitLot:
     """
     if terrain is None or lot.lot_geom is None:
         return lot
+    if lot.uncut is not None:
+        lot = dataclasses.replace(lot, uncut=with_steep(lot.uncut, terrain))
     ruled = slope_rules()
     got = terrain.steep(
         lot.lot_geom,
@@ -22751,6 +22765,11 @@ def _work_chunk(rows: list[dict[str, Any]]) -> list[dict[str, Any]]:
             streets = [(e.x1, e.y1, e.x2, e.y2) for e in lines]
             return door_plans.tried(last(s), design, HOME_DOOR_FLAG, streets, townhouse_doors, TOWNHOUSE_HOMES, there)
 
+        def on_its_own(here: QuadfitLot, design: Design) -> Screened:
+            # Every search but the past plan's, whose lot this is not.
+            (one,) = strips(known_plan._afresh(here, Work()), [design])
+            return last(one)
+
         answers = []
         # And a lot that reads worse than a past release's plan did is all of
         # that once more where that plan stood (FOLLOWUPS 526).
@@ -22770,6 +22789,9 @@ def _work_chunk(rows: list[dict[str, Any]]) -> list[dict[str, Any]]:
             # And one RED beside a street only an old record calls gravel is read
             # once more as if it were paved (FOLLOWUPS 540).
             s = if_paved.settled(doors_met(s, design), lot, _WORKER.get("roads_if_paved"), paved)
+            # And one RED after its line moved off a neighbour's driveway is
+            # looked at once more on the lot the map draws (FOLLOWUPS 568).
+            s = moved_line.checked(s, lot, placed=STRIP_PLACED, again=on_its_own, drives=lambda f, p: _front_drives(f, f.lot, p))
             answers.append((s, row_for(hose_said(s))))
         # A GREEN lot's townhouses, said to work part way, screened to the end
         # for the record alone, once every row of the lot is written (FOLLOWUPS 369).
