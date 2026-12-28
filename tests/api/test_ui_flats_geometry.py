@@ -241,6 +241,17 @@ def test_the_plan_draws_a_proven_side_street_drive_only_where_there_is_one() -> 
     assert len(plan["drive"][0].split()) == 5
 
 
+def test_a_court_with_its_stalls_against_the_building_draws_what_its_cars_use():
+    """FOLLOWUPS 585: the corner the back steps stand on is not drawn paved."""
+    geojson = json.dumps({"type": "Polygon", "coordinates": [[[0, 0], [100, 0], [100, 100], [0, 100], [0, 0]]]})
+    court = [[10, 30], [60, 30], [60, 73], [10, 73]]
+    used = [[10, 30], [46, 30], [46, 53], [60, 53], [60, 73], [10, 73]]
+    drawing = {"fits": True, "building": [[10, 5], [90, 5], [90, 30], [10, 30]], "court": court}
+    whole, clear = ui._plan(geojson, drawing), ui._plan(geojson, {**drawing, "court_used": used})
+    assert len(whole["court"][0].split()) == 4 and "by_wall" not in whole
+    assert len(clear["court"][0].split()) == 6 and clear["by_wall"] is True
+
+
 def test_outline_and_plan_geometry_golden_outputs_are_stable() -> None:
     for name, (geojson, drawing) in _cases().items():
         outline = ui._outline(geojson)

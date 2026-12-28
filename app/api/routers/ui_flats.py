@@ -5348,7 +5348,9 @@ def _plan(geojson: str | None, drawing: dict[str, Any] | None) -> dict[str, Any]
     # ``drive``: the drive off the side street, where one was proven
     # (:mod:`flats.ingest.side_drive`).
     for name in ("court", "lane", "drive", "room", "building"):
-        ring = drawing.get(name)
+        # A court whose stalls stand against the building draws the ground its
+        # cars use, and leaves the corner its steps stand on (FOLLOWUPS 585).
+        ring = (drawing.get("court_used") if name == "court" else None) or drawing.get(name)
         layers[name] = [ring] if ring and len(ring) >= 3 else []
     if not layers["building"]:
         return None
@@ -5368,6 +5370,8 @@ def _plan(geojson: str | None, drawing: dict[str, Any] | None) -> dict[str, Any]
         **({"parallel": True} if drawing.get("court_kind") == "parallel" else {}),
         # FOLLOWUPS 282: the stalls stand in two facing rows on one aisle.
         **({"two_rows": True} if drawing.get("court_kind") == "two_rows" else {}),
+        # FOLLOWUPS 585.
+        **({"by_wall": True} if drawing.get("court_used") else {}),
         "width": round(width_px),
         "height": round(height_px),
     }

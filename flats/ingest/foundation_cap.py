@@ -711,6 +711,7 @@ def facts_for(
     end: tuple[float, float] | None = None,
     steps: bool = False,
     others: Any = None,
+    court_used: Any = None,
 ) -> dict[str, Any] | None:
     """The cap on one drawn building, as plain facts; None where nothing is drawn.
     ``standoff_ft`` is the clear ground the drawn court keeps off the
@@ -735,7 +736,10 @@ def facts_for(
     building's street end looks where home 1's front door stands on it
     (:func:`flats.ingest.end_door.looks`): its steps, and the main entrance's
     height, are then read at that wall. ``steps`` keeps where each door's
-    unit stands (:data:`STEPS`). ``others`` is :func:`stair_room_of`'s."""
+    unit stands (:data:`STEPS`). ``others`` is :func:`stair_room_of`'s.
+    ``court_used`` is the part of the drawn court its cars use, where that is
+    not all of it (:func:`flats.ingest.side_drive.used_court`): the steps keep
+    off that, and the building is framed against the whole court."""
     ring = _ring_of(drawing)
     if ring is None or terrain is None:
         return None
@@ -748,7 +752,7 @@ def facts_for(
            None if street_yards is None else tuple(street_lines),
            round(fit_miss_ft, 3), round(paved_miss_ft, 3),
            lower_in := lowered.ACTIVE.get(), None if wall_ground is None or not lower_in else wall_ground.key,
-           end, steps, None if others is None else others.wkb)
+           end, steps, None if others is None else others.wkb, json.dumps(court_used))
     if key in _CACHE:
         return _CACHE[key]
     s = foundation_settings.load() if end is None else foundation_settings.end_door()
@@ -782,7 +786,7 @@ def facts_for(
                 below_street=bool(street) and min(z for _, _, z in street) >= m.lowered.natural_high_z)
         if as_group != group:
             c = dataclasses.replace(c, group=group)
-        room = stair_room_of(placed.frame, methods[c.best], s, lot=lot, court=court, lane=lane,
+        room = stair_room_of(placed.frame, methods[c.best], s, lot=lot, court=court_used or court, lane=lane,
                              standoff_ft=standoff_ft, beside=beside, yards=yards, drive=drive, strict_yards=strict_yards,
                              street_yards=street_yards, street_lines=street_lines, fit_miss_ft=fit_miss_ft,
                              paved_miss_ft=paved_miss_ft, low=low, others=others)
@@ -1176,6 +1180,8 @@ def facts_of(
     with no colour applied; None where nothing is drawn or nothing read. A
     plan drawn on the half foot a tight fit is allowed is drawn, and read
     (FOLLOWUPS 530)."""
+    from flats.ingest import quadfit, side_drive
+
     if terrain is None or not s.drawing or _ring_of(s.drawing) is None:
         return None
     if not getattr(s.fit, "fits", False) and not s.drawing.get("fits"):
@@ -1195,6 +1201,7 @@ def facts_of(
         end=end_door.looks(s),
         steps=front_walk.asked(s),
         others=others,
+        court_used=side_drive.used_court(s, s.drawing, quadfit._route_held(s.drawing)),
     )
 
 
@@ -1284,7 +1291,8 @@ def next_room(s: Any) -> StairRoom | None:
     # The court fixes withheld (FOLLOWUPS 225) stay withheld on every pass
     # after the first: dropped, the second pass took the withheld fix again
     # and the other-fixes search re-ran one fix six times (1S124CC07300).
-    return StairRoom(**widened, yard_risers=risers, passes=cur.passes + 1, fixes_tried=cur.fixes_tried)
+    return StairRoom(**widened, yard_risers=risers, passes=cur.passes + 1, fixes_tried=cur.fixes_tried,
+                     by_wall=cur.by_wall)
 
 
 def near_room(s: Any) -> StairRoom | None:
@@ -1319,7 +1327,7 @@ def near_room(s: Any) -> StairRoom | None:
     kept = {k: max(getattr(cur, k), float(need.get(k) or 0.0)) for k in dict.fromkeys(_KEEP.values())}
     return StairRoom(**{k: max(v - STAIR_TIGHT_FT, 0.0) for k, v in kept.items()},
                      yard_risers=max(cur.yard_risers, int(need.get(YARD_RISERS) or 0)),
-                     passes=STAIR_PASSES, short_ft=STAIR_TIGHT_FT)
+                     passes=STAIR_PASSES, short_ft=STAIR_TIGHT_FT, by_wall=cur.by_wall)
 
 
 def unforgiven(s: Any) -> Any | None:

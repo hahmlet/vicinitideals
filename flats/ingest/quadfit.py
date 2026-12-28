@@ -282,6 +282,7 @@ from flats.ingest import (
     clear_of_utility,
     cap_layouts,
     climb,
+    court_mouth,
     court_spot,
     door_end,
     door_plans,
@@ -9988,8 +9989,12 @@ def court_mouth_checked(s: Screened, lot: QuadfitLot) -> Screened:
     the court no longer than its row, and no place along the aisle, widened as
     the code and the yard allow, was found that a car can turn in from. Never
     RED: another court or a drive the city lets run wider may answer it."""
-    if not _shown_green(s) or _mouth_open(s, lot):
-        return s
+    return s if not _shown_green(s) or _mouth_open(s, lot) else _court_mouth_held(s)
+
+
+def _court_mouth_held(s: Screened) -> Screened:
+    """``s`` out of GREEN, its drive not found to serve every stall
+    (:func:`court_mouth_checked`)."""
     flag = flag_plan.Flag(
         COURT_MOUTH, flag_plan.LOT, CLOSER_LOOK_COURT_MOUTH,
         source=(
@@ -15612,7 +15617,27 @@ def _capped(s: Screened, terrain: Any) -> Screened:
     room = (got.foundation or {}).get("stair_room") if isinstance(got.foundation, Mapping) else None
     if used is not None and room and room.get(foundation_cap.STREET_ENTRANCE):
         used.append(True)
-    return _steps_route_shown(got)
+    return _wall_court_shown(got, _steps_route_shown(got))
+
+
+#: The drawing's key for the ground of a court its cars use, where that is not
+#: all of it (:func:`flats.ingest.side_drive.used_court`).
+COURT_USED = "court_used"
+
+
+def _wall_court_shown(read: Screened, s: Screened) -> Screened:
+    """``s``, a plan that stands its stalls against the building for its steps
+    (:func:`flats.ingest.court_mouth.by_wall`; FOLLOWUPS 585), drawn so
+    (:data:`COURT_USED`), and out of GREEN unless the drive it finally draws was
+    found to serve that arrangement (:func:`court_mouth_checked`), from the end
+    its steps were ``read`` for. Any other plan as it came."""
+    if not court_mouth.by_wall(s) or not s.drawing:
+        return s
+    was, now = (side_drive.used_court(x, x.drawing, _route_held(x.drawing)) for x in (read, s))
+    lot = s.screened_on or s.lot
+    if now is None or now != was:
+        return _court_mouth_held(s)
+    return court_mouth_checked(dataclasses.replace(s, drawing={**s.drawing, COURT_USED: now}), lot)
 
 
 def _steps_route_shown(s: Screened) -> Screened:
@@ -16120,6 +16145,7 @@ def _foundation_one(
         got = better(foundation_cap.near_room(cur)) or better(stair_slide.slid_room(
             (cur, first), lambda x: foundation_cap.facts_of(x, terrain=terrain, **cap_inputs(x))
         ))
+        got = got or _against_the_wall(lot, design, first, answer, placed)
         if got is not None:
             return got if _colour_rank(got) == _GREEN_RANK else dataclasses.replace(answer, spare=got)
     return answer
@@ -16209,6 +16235,67 @@ def _other_stair_fixes(
         elif _red(answer) and not _red(got):
             answer = got  # held YELLOW (foundation_cap.shared_only), not RED
     return held or _fixes_noted(answer, tried)
+
+
+def _against_the_wall(
+    lot: QuadfitLot,
+    design: Design,
+    first: Screened,
+    answer: Screened,
+    placed: Callable[[Screened, StairRoom | None], Screened],
+) -> Screened | None:
+    """The plan of ``answer``, RED with steps on the court beside its building,
+    with the stalls stood against the building and the aisle outside them
+    (:attr:`flats.designs.model.StairRoom.by_wall`; FOLLOWUPS 585); None where
+    it is RED so too.
+
+    A court is run on past its row to give the car room to turn (FOLLOWUPS
+    573), and only its aisle is driven there. The steps were read against the
+    whole of it, so six Portland lots were RED on a corner no car uses. Asked
+    last, for a lot otherwise RED: nothing it does moves another. The drive,
+    the turn and the drawing are that arrangement's alone, and it is GREEN only
+    with a drive found to serve it (:func:`_wall_court_shown`)."""
+    room = (answer.foundation or {}).get("stair_room") or {}
+    landed = [*(room.get("hits") or ()), *(room.get("first_hits") or ()), *foundation_cap.stair_hits(first)]
+    if first.fit is None or not first.fit.beside or first.facts is None or not any(
+        h["hits"] == foundation_cap.COURT for h in landed
+    ):
+        return None
+    if not any(f.dead_end_ft for f in _fixes_offered(design, first.rules, first.facts, first.fit)):
+        return None
+    return _courts_beside(lot, design, first, placed, StairRoom(by_wall=True))
+
+
+def _courts_beside(
+    lot: QuadfitLot,
+    design: Design,
+    first: Screened,
+    placed: Callable[[Screened, StairRoom | None], Screened],
+    start: StairRoom,
+) -> Screened | None:
+    """The best not RED of the plan stood on each court beside the building
+    ``start`` leaves it, in the ledger's order, each from the first spot the
+    building fits; None where every one is RED. The first as good as ``first``
+    ends it: none is let read better but one that passes outright."""
+    if design.stairs is not None and design.stairs.spot:
+        return None  # stood on one spot already read door by door
+    best: Screened | None = None
+    tried = list(start.fixes_tried)
+    for _ in range(STAIR_FIX_TRIES):
+        if lot.searches.spent:
+            break
+        last = placed(first, start.model_copy(update={"fixes_tried": tuple(tried)}))
+        if last.fit is None or not last.fit.beside:
+            break
+        got = foundation_cap.reconciled(first, last)
+        if _colour_rank(got) > (0 if best is None else _colour_rank(best)):
+            best = _fixes_noted(got, tried)
+        if best is not None and _colour_rank(best) >= _colour_rank(first):
+            break
+        if (taken := _fix_taken(last)) is None:
+            break
+        tried.append(tuple(taken))
+    return best
 
 
 def _fixes_noted(s: Screened, tried: Sequence[tuple[float, float, float]]) -> Screened:

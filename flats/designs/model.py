@@ -347,6 +347,13 @@ class StairRoom(BaseModel):
     #: 2026-10-03, rulings.yaml ``2026-10-03-dead-end-last-resort``); none
     #: left, the court reads unusable (:func:`flats.score.paper.court_across`).
     fixes_tried: tuple[tuple[float, float, float], ...] = ()
+    #: A court beside the building whose aisle runs on past its row (a dead
+    #: end) is asked for with its stalls against the building and the aisle
+    #: outside them. No car uses the ground past the row on the building's
+    #: side then, and steps may stand there (FOLLOWUPS 585). The drive and the
+    #: car's turn are asked of that arrangement alone
+    #: (:func:`flats.ingest.court_mouth.needs`).
+    by_wall: bool = False
 
 
 class DeliverySpec(BaseModel):
