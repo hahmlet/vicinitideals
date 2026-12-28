@@ -128,7 +128,8 @@ def reader(terrain: Any) -> Swap:
         here = [h for h in (*room["hits"], *room.get("tight", ())) if "street end" in h["door"]]
         if here:
             hit = max(here, key=lambda h: h["by_ft"])
-            return f"that door's {hit['risers']} steps run {hit['by_ft']:g} ft into the {hit['hits']}"
+            steps = "one step runs" if hit["risers"] == 1 else f"{hit['risers']} steps run"
+            return f"that door's {steps} {hit['by_ft']:g} ft into the {hit['hits']}"
         return ""
 
     return read

@@ -643,3 +643,22 @@ def test_the_street_table_is_read_by_number_and_a_shared_number_is_not_judged(tm
     got = w.street_table(tmp_path, ["A1", "A  -1"])
     assert got["A1"]["edges_json"] == a["edges_json"] and got["A  -1"]["edges_json"] is None
     assert w.street_table(tmp_path, ["B"]) == {}
+
+
+def test_an_estimate_note_quotes_the_wall_that_is_short_and_says_so_when_none_is():
+    # FOLLOWUPS 565: "too little window by a small margin ... the front, 244 of the 236 asked".
+    assert w._estimate(_ask(_lot(SOUTH), _flat(1.0), place=CLACK)).startswith("Enough window, but only narrowly")
+    # Front near and enough (243.6 of 235.6); the bare end wall has nothing.
+    a = _ask(_lot(SOUTH, EAST), _flat(1.0), place=CLACK)
+    said = w.estimated(a)
+    assert a.state == "misses" and [m.short < 0 for m in a.near] == [True]
+    assert said.startswith("one wall has enough window, but only by a small margin")
+    assert "The miss on this lot is another wall's: " in said and "too little window by a small margin" not in said
+    # The front itself is the near miss.
+    b = w.estimated(_ask(_lot(SOUTH), _flat(2.5), place=CLACK))
+    assert b.startswith("too little window by a small margin on a wall") and "the front: 243.6" in b.replace("front, ", "front: ")
+
+
+def test_a_miss_under_a_square_foot_keeps_its_decimal():
+    assert w.Miss(("front",), 243.6, 244.1, False).text().endswith("243.6 sq ft of the 244.1 asked, 0.5 short")
+    assert w.Miss(("front",), 200.0, 244.1, False).text().endswith("200 sq ft of the 244 asked, 44 short")
