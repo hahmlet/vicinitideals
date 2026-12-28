@@ -83,6 +83,7 @@ from app.models.flats import (
 from app.models.org import MembershipStatus, User
 from app.services import flats_flags as flag_history
 from app.services import flats_foundation
+from app.services.once import once
 from app.services import flats_hazards
 from app.services import flats_plain
 from app.services import flats_price
@@ -218,7 +219,7 @@ _CAUSE_WORDS = {
 _DEFAULTS = "(layer defaults)"
 
 
-@lru_cache(maxsize=1)
+@once
 def _layers() -> dict[str, Layer]:
     """The whole rule hierarchy, with trust applied, parsed once.
 
@@ -235,7 +236,7 @@ def _layers() -> dict[str, Layer]:
     return load_trusted(strict=False).layers
 
 
-@lru_cache(maxsize=1)
+@once
 def _read_layers() -> dict[str, Layer]:
     """The rule files as written, no trust applied: what the work queues read.
 
@@ -245,12 +246,12 @@ def _read_layers() -> dict[str, Layer]:
     return load_rules()
 
 
-@lru_cache(maxsize=1)
+@once
 def _store() -> ProvenanceStore:
     return ProvenanceStore()
 
 
-@lru_cache(maxsize=1)
+@once
 def _known_documents() -> frozenset[str]:
     """Every document path the provenance store holds.
 
@@ -270,7 +271,7 @@ def _section_files() -> frozenset[str]:
     return _store().section_files()
 
 
-@lru_cache(maxsize=1)
+@once
 def _reading_tally() -> dict[str, tuple[int, int]]:
     """Cards and lines behind each reading queue, for the landing page.
 
@@ -286,8 +287,8 @@ def warm_reading() -> None:
     """Pay the reading pages' cold scans at startup, off the event loop.
 
     The landing counts, the reference ledger and the word scans the hand-off
-    page reads; cold, the hand-off took over 20 s on the server. A failure
-    only means the first open is as slow as it was.
+    page reads; cold, the hand-off took over 20 s on the server. The
+    start-up thread logs a failure: the first open is then as slow as it was.
     """
     try:
         _reading_tally()

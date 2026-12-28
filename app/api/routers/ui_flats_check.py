@@ -25,6 +25,7 @@ from __future__ import annotations
 import json
 import math
 import re
+import threading
 from collections import defaultdict
 from dataclasses import dataclass
 from datetime import datetime, timezone
@@ -58,6 +59,7 @@ from app.api.routers.ui_flats import (
 )
 from app.api.routers.ui_helpers import _base_ctx, _get_counts, _get_user, templates
 from app.models.flats import FlatsDocumentReadthrough, FlatsLot, FlatsLotBest, FlatsPageCheck, FlatsRuleSignature
+from app.services.once import once
 from flats.encode import dispositions, footnotes, readiness
 from flats.provenance import books, pages as page_map, sheet
 from flats.rules import conditions
@@ -691,7 +693,20 @@ def _standing(answer: FlatsPageCheck | None, row: dict[str, Any]) -> FlatsPageCh
 _FIELD_ORDER = {name: n for n, name in enumerate(FIELDS)}
 
 
+#: One lock per jurisdiction: the first reading of its documents is slow, and
+#: the start-up warming and the first page both want it.
+_ROWS_LOCKS: dict[str, Any] = {}
+
+
 def _rows(layer: Layer, signed: set[tuple]) -> list[dict[str, Any]]:
+    """:func:`_read_rows`, one thread at a time for each jurisdiction, so a page
+    opened while the start-up warming runs shares its work instead of doing it
+    over beside it (FOLLOWUPS 581)."""
+    with _ROWS_LOCKS.setdefault(layer.layer, threading.RLock()):
+        return _read_rows(layer, signed)
+
+
+def _read_rows(layer: Layer, signed: set[tuple]) -> list[dict[str, Any]]:
     """Every checkable number in a layer, signed ones first, then by row.
 
     Signed first because those are the numbers the screen trusts: a signed
@@ -1114,7 +1129,7 @@ def _exempt(layer: Layer, row: dict[str, Any]) -> bool:
     return bool(getattr(number, "exempt", False))
 
 
-@lru_cache(maxsize=1)
+@once
 def _by_document() -> dict[str, list[dict[str, Any]]]:
     """Every encoded number in every layer, grouped by the document it cites.
 
@@ -1131,7 +1146,7 @@ def _by_document() -> dict[str, list[dict[str, Any]]]:
     return out
 
 
-@lru_cache(maxsize=1)
+@once
 def _set_aside_by_document() -> dict[str, list[dict[str, str]]]:
     """Every passage read and left out on purpose, grouped by document.
 
@@ -1202,21 +1217,19 @@ def _set_aside_items(only: str | None) -> dict[str, list[dict[str, str]]]:
 def warm() -> None:
     """Fill the per-process caches the first card would otherwise pay for.
 
-    Run from a thread at app startup; a failure only means the first card is
-    as slow as it was.
+    Run from a thread at app startup, which logs a failure: it only means the
+    first card is as slow as it was.
     """
     from flats.encode import dispositions
 
-    try:
-        _layers()
-        _known_documents()
-        dispositions.rulings()
-        # The index's own rows, before the heavier walk a card needs.
-        for layer in _layers().values():
-            _rows(layer, set())
-        _by_document()
-    except Exception:  # noqa: BLE001 — warming is best effort
-        pass
+    _layers()
+    _known_documents()
+    dispositions.rulings()
+    # The index's own rows, in the index's own order, before the heavier walk
+    # a card needs: a page opened meanwhile follows along behind it.
+    for _layer_id, layer in sorted(_layers().items()):
+        _rows(layer, set())
+    _by_document()
 
 
 def _on_page(index: Any, quote: str, page: int) -> bool:
