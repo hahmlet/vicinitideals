@@ -39,7 +39,10 @@ tlid,neighbour,contact_ft,signal,status,seen,note
 1N119BD05600,1N119BD08400,0.0,,clear,2026-12-27,"no building on it and no drive in use across our lot to it, or reached another way"
 1N1E03DA  -00600,1N1E03DA  -01400,0.0,,clear,2026-12-27,"reached another way (own strip, private street, alley or another lot)"
 1N1E03DA  -00900,1N1E03DA  -01400,0.0,,clear,2026-12-27,"reached another way (own strip, private street, alley or another lot)"
+1N1E03DA  -01000,1N1E03DA  -01302,12.0,"a way is mapped, it may run elsewhere",look,2026-12-27,
 1N1E03DA  -01000,1N1E03DA  -01400,0.0,,clear,2026-12-27,"reached another way (own strip, private street, alley or another lot)"
+1N1E03DA  -01100,1N1E03DA  -01302,12.0,"a way is mapped, it may run elsewhere",look,2026-12-27,
+1N1E03DA  -01301,1N1E03DA  -01302,12.0,"a way is mapped, it may run elsewhere",look,2026-12-27,
 1N1E07CB  -05000,1N1E07CB  -04900,0.0,,clear,2026-12-27,"no building on it and no drive in use across our lot to it, or reached another way"
 1N1E08CA  -07700,1N1E08CA  -07304,0.0,,clear,2026-12-27,"reached another way (own strip, private street, alley or another lot)"
 1N1E08DA  -13600,1N1E08DA  -14000,0.0,,clear,2026-12-27,"no building on it and no drive in use across our lot to it, or reached another way"
@@ -151,8 +154,16 @@ tlid,neighbour,contact_ft,signal,status,seen,note
 1N2E18DB  -05800,1N2E18DB  -04500,0.0,,clear,2026-12-27,"no building on it and no drive in use across our lot to it, or reached another way"
 1N2E18DC  -00400,1N2E18DC  -00502,11.6,,clear,2026-12-27,"its own strip to the street, 10 to 12 ft wide; measured on the map, not looked at"
 1N2E18DC  -00700,1N2E18DC  -00502,11.6,,clear,2026-12-27,"its own strip to the street, 10 to 12 ft wide; measured on the map, not looked at"
+1N2E18DC  -11900,1N2E18DC  -10802,12.0,"a way is mapped, it may run elsewhere",look,2026-12-27,
+1N2E18DC  -12000,1N2E18DC  -10802,12.0,"a way is mapped, it may run elsewhere",look,2026-12-27,
 1N2E18DD  -00900,1N2E18DD  -00400,0.0,,clear,2026-12-27,"reached another way (own strip, private street, alley or another lot)"
 1N2E18DD  -01100,1N2E18DD  -00400,0.0,,clear,2026-12-27,"reached another way (own strip, private street, alley or another lot)"
+1N2E18DD  -07400,1N2E18DD  -07500,12.0,"a way is mapped, it may run elsewhere",look,2026-12-27,
+1N2E18DD  -07400,1N2E18DD  -08502,12.0,no way is mapped to it,look,2026-12-27,
+1N2E18DD  -08400,1N2E18DD  -07500,12.0,"a way is mapped, it may run elsewhere",look,2026-12-27,
+1N2E18DD  -08400,1N2E18DD  -08502,12.0,no way is mapped to it,look,2026-12-27,
+1N2E18DD  -08600,1N2E18DD  -07500,12.0,"a way is mapped, it may run elsewhere",look,2026-12-27,
+1N2E18DD  -08600,1N2E18DD  -08502,12.0,no way is mapped to it,look,2026-12-27,
 1N2E18DD  -09600,1N2E18DD  -10200,0.0,,clear,2026-12-27,"reached another way (own strip, private street, alley or another lot)"
 1N2E18DD  -10800,1N2E18DD  -10400,0.0,,clear,2026-12-27,"reached another way (own strip, private street, alley or another lot)"
 1N2E18DD  -10800,1N2E18DD  -10600,0.0,,clear,2026-12-27,"reached another way (own strip, private street, alley or another lot)"
@@ -188,6 +199,12 @@ tlid,neighbour,contact_ft,signal,status,seen,note
 1N2E19BB  -10500,1N2E19BB  -05900,7.5,,clear,2026-12-27,"reached another way (own strip, private street, alley or another lot)"
 1N2E19BB  -10500,1N2E19BB  -06000,7.5,,clear,2026-12-27,"reached another way (own strip, private street, alley or another lot)"
 1N2E19BB  -10600,1N2E19BB  -05900,7.5,,clear,2026-12-27,"reached another way (own strip, private street, alley or another lot)"
+1N2E19BB  -12500,1N2E19BB  -14202,12.0,no way is mapped to it,look,2026-12-27,
+1N2E19BB  -12800,1N2E19BB  -12902,12.0,no way is mapped to it,look,2026-12-27,
+1N2E19BB  -13000,1N2E19BB  -12902,12.0,no way is mapped to it,look,2026-12-27,
+1N2E19BB  -13700,1N2E19BB  -12902,12.0,no way is mapped to it,look,2026-12-27,
+1N2E19BB  -14100,1N2E19BB  -14202,12.0,no way is mapped to it,look,2026-12-27,
+1N2E19BB  -14400,1N2E19BB  -14202,12.0,no way is mapped to it,look,2026-12-27,
 1N2E19BC  -07100,1N2E19BC  -03600,0.0,,clear,2026-12-27,"no building on it and no drive in use across our lot to it, or reached another way"
 1N2E19BC  -07100,1N2E19BC  -07300,0.0,,clear,2026-12-27,"no building on it and no drive in use across our lot to it, or reached another way"
 1N2E19BC  -14400,1N2E19BC  -14516,0.0,,clear,2026-12-27,"no building on it and no drive in use across our lot to it, or reached another way"
@@ -215,6 +232,8 @@ tlid,neighbour,contact_ft,signal,status,seen,note
 1N2E19CC  -15800,1N2E19CC  -16809,0.0,,clear,2026-12-27,"reached another way (own strip, private street, alley or another lot)"
 1N2E19CC  -15800,1N2E19CC  -16810,0.0,,clear,2026-12-27,"reached another way (own strip, private street, alley or another lot)"
 1N2E19CC  -17200,1N2E19CC  -17400,0.0,,clear,2026-12-27,"reached another way (own strip, private street, alley or another lot)"
+1N2E19DA  -00500,1N2E19DA  -00302,12.0,"a way is mapped, it may run elsewhere",look,2026-12-27,
+1N2E19DA  -01600,1N2E19DA  -00302,12.0,"a way is mapped, it may run elsewhere",look,2026-12-27,
 1N2E19DA  -11000,1N2E19DB  -00900,0.0,,clear,2026-12-27,"reached another way (own strip, private street, alley or another lot)"
 1N2E19DB  -10100,1N2E19DB  -11600,10.0,,clear,2026-12-27,"its own strip to the street, 10 to 12 ft wide; measured on the map, not looked at"
 1N2E19DB  -10200,1N2E19DB  -11600,10.0,,clear,2026-12-27,"its own strip to the street, 10 to 12 ft wide; measured on the map, not looked at"
@@ -224,11 +243,16 @@ tlid,neighbour,contact_ft,signal,status,seen,note
 1N2E20AC  -14600,1N2E20AC  -14800,10.0,,clear,2026-12-27,"its own strip to the street, 10 to 12 ft wide"
 1N2E20AC  -15200,1N2E20AC  -14800,10.0,,clear,2026-12-27,"its own strip to the street, 10 to 12 ft wide; measured on the map, not looked at"
 1N2E20AC  -15300,1N2E20AC  -14800,10.0,,clear,2026-12-27,"its own strip to the street, 10 to 12 ft wide; measured on the map, not looked at"
+1N2E20BC  -04600,1N2E20BC  -04502,12.0,"a way is mapped, it may run elsewhere",look,2026-12-27,
 1N2E20BC  -04600,1N2E20BC  -07500,0.0,,clear,2026-12-27,"reached another way (own strip, private street, alley or another lot)"
 1N2E20BC  -04700,1N2E20BC  -07500,0.0,,clear,2026-12-27,"reached another way (own strip, private street, alley or another lot)"
 1N2E20BC  -04900,1N2E20BC  -07500,0.0,,clear,2026-12-27,"reached another way (own strip, private street, alley or another lot)"
+1N2E20BC  -11500,1N2E20BC  -10702,12.0,"a way is mapped, it may run elsewhere",look,2026-12-27,
+1N2E20BC  -11500,1N2E20BC  -10802,12.0,no way is mapped to it,look,2026-12-27,
 1N2E20BD  -02100,1N2E20BD  -03100,10.0,,clear,2026-12-27,"its own strip to the street, 10 to 12 ft wide; measured on the map, not looked at"
 1N2E20BD  -02200,1N2E20BD  -03100,10.0,,clear,2026-12-27,"its own strip to the street, 10 to 12 ft wide; measured on the map, not looked at"
+1N2E20BD  -04200,1N2E20BD  -05202,12.0,"a way is mapped, it may run elsewhere",look,2026-12-27,
+1N2E20BD  -04300,1N2E20BD  -05202,12.0,"a way is mapped, it may run elsewhere",look,2026-12-27,
 1N2E20BD  -12100,1N2E20BD  -12000,9.0,,clear,2026-12-27,"no building on it and no drive in use across our lot to it, or reached another way"
 1N2E20DB  -20500,1N2E20DB  -20300,10.0,,clear,2026-12-27,"its own strip to the street, 10 to 12 ft wide; measured on the map, not looked at"
 1N2E21AD  -06300,1N2E21AD  -06500,0.0,,clear,2026-12-27,"no building on it and no drive in use across our lot to it, or reached another way"
@@ -252,6 +276,9 @@ tlid,neighbour,contact_ft,signal,status,seen,note
 1N2E22CA  -10800,1N2E22CA  -10601,0.0,,clear,2026-12-27,"no building on it and no drive in use across our lot to it, or reached another way"
 1N2E22CA  -12400,1N2E22CA  -12600,10.0,,clear,2026-12-27,"its own strip to the street, 10 to 12 ft wide; measured on the map, not looked at"
 1N2E22CA  -12800,1N2E22CA  -12600,10.0,,clear,2026-12-27,"its own strip to the street, 10 to 12 ft wide; measured on the map, not looked at"
+1N2E22CB  -05100,1N2E22CB  -05402,12.0,no way is mapped to it,look,2026-12-27,
+1N2E22CB  -05500,1N2E22CB  -05402,12.0,no way is mapped to it,look,2026-12-27,
+1N2E22CB  -06300,1N2E22CB  -06402,12.0,"a way is mapped, it may run elsewhere",look,2026-12-27,
 1N2E22CB  -07800,1N2E22CB  -07700,7.0,,clear,2026-12-27,"reached another way (own strip, private street, alley or another lot)"
 1N2E22CB  -08501,1N2E22CB  -08502,11.9,,clear,2026-12-27,"reached another way (own strip, private street, alley or another lot)"
 1N2E22CB  -08601,1N2E22CB  -08502,11.9,,clear,2026-12-27,"reached another way (own strip, private street, alley or another lot)"
@@ -303,6 +330,16 @@ tlid,neighbour,contact_ft,signal,status,seen,note
 1N2E26DD  -00700,1N2E26DD  -00600,10.0,,clear,2026-12-27,"its own strip to the street, 10 to 12 ft wide; measured on the map, not looked at"
 1N2E26DD  -02400,1N2E26DD  -00600,10.0,,clear,2026-12-27,"its own strip to the street, 10 to 12 ft wide; measured on the map, not looked at"
 1N2E26DD  -02500,1N2E26DD  -00600,10.0,,clear,2026-12-27,"its own strip to the street, 10 to 12 ft wide; measured on the map, not looked at"
+1N2E27AC  -02100,1N2E27AC  -01700,12.0,"a way is mapped, it may run elsewhere",look,2026-12-27,
+1N2E27AC  -02200,1N2E27AC  -01700,12.0,"a way is mapped, it may run elsewhere",look,2026-12-27,
+1N2E27AC  -03000,1N2E27AC  -02800,12.0,"a way is mapped, it may run elsewhere",look,2026-12-27,
+1N2E27AC  -03000,1N2E27AC  -03104,12.0,"a way is mapped, it may run elsewhere",look,2026-12-27,
+1N2E27AC  -03200,1N2E27AC  -03104,12.0,"a way is mapped, it may run elsewhere",look,2026-12-27,
+1N2E27AC  -03400,1N2E27AC  -03502,12.0,no way is mapped to it,look,2026-12-27,
+1N2E27AC  -03600,1N2E27AC  -03502,12.0,no way is mapped to it,look,2026-12-27,
+1N2E27AC  -08000,1N2E27AC  -08402,12.0,"a way is mapped, it may run elsewhere",look,2026-12-27,
+1N2E27AC  -08100,1N2E27AC  -08402,12.0,"a way is mapped, it may run elsewhere",look,2026-12-27,
+1N2E27AC  -08401,1N2E27AC  -08402,12.0,"a way is mapped, it may run elsewhere",look,2026-12-27,
 1N2E27AC  -09106,1N2E27AC  -09107,0.0,,clear,2026-12-27,"reached another way (own strip, private street, alley or another lot)"
 1N2E27AD  -15100,1N2E27AD  -11000,0.0,,clear,2026-12-27,"reached another way (own strip, private street, alley or another lot)"
 1N2E27BA  -02400,1N2E27BA  -03400,0.0,,clear,2026-12-27,"no building on it and no drive in use across our lot to it, or reached another way"
@@ -312,15 +349,26 @@ tlid,neighbour,contact_ft,signal,status,seen,note
 1N2E27BB  -03700,1N2E27BB  -05900,0.0,,clear,2026-12-27,"no building on it and no drive in use across our lot to it, or reached another way"
 1N2E27BB  -03800,1N2E27BB  -05900,0.0,,clear,2026-12-27,"no building on it and no drive in use across our lot to it, or reached another way"
 1N2E27BC  -03300,1N2E27BC  -01300,11.3,,clear,2026-12-27,"its own strip to the street, 10 to 12 ft wide; measured on the map, not looked at"
+1N2E27BC  -04401,1N2E27BC  -04402,12.0,no way is mapped to it,look,2026-12-27,
+1N2E27BC  -04500,1N2E27BC  -04402,12.0,no way is mapped to it,look,2026-12-27,
 1N2E27BC  -04500,1N2E27BC  -04600,0.0,,clear,2026-12-27,"reached another way (own strip, private street, alley or another lot)"
 1N2E27BC  -06800,1N2E27BC  -05000,11.0,,clear,2026-12-27,"its own strip to the street, 10 to 12 ft wide; measured on the map, not looked at"
+1N2E27BC  -07500,1N2E27BC  -04402,12.0,no way is mapped to it,look,2026-12-27,
+1N2E27BC  -08100,1N2E27BC  -08202,12.0,"a way is mapped, it may run elsewhere",look,2026-12-27,
+1N2E27BC  -08203,1N2E27BC  -08202,12.0,"a way is mapped, it may run elsewhere",look,2026-12-27,
+1N2E27BC  -08300,1N2E27BC  -08202,12.0,"a way is mapped, it may run elsewhere",look,2026-12-27,
 1N2E27BD  -06400,1N2E27AC  -09107,0.0,,clear,2026-12-27,"reached another way (own strip, private street, alley or another lot)"
 1N2E27BD  -06500,1N2E27AC  -09107,0.0,,clear,2026-12-27,"reached another way (own strip, private street, alley or another lot)"
+1N2E27CA  -01500,1N2E27CA  -01400,12.0,"a way is mapped, it may run elsewhere",look,2026-12-27,
+1N2E27CA  -01700,1N2E27CA  -01400,12.0,"a way is mapped, it may run elsewhere",look,2026-12-27,
 1N2E27CB  -11700,1N2E27CC  -03200,0.0,,clear,2026-12-27,"reached another way (own strip, private street, alley or another lot)"
 1N2E27CB  -12500,1N2E27CB  -12600,0.0,,clear,2026-12-27,"no building on it and no drive in use across our lot to it, or reached another way"
 1N2E27DB  -05800,1N2E27DB  -05700,0.0,,clear,2026-12-27,"no building on it and no drive in use across our lot to it, or reached another way"
 1N2E28BA  -12600,1N2E28BB  -07100,0.0,,clear,2026-12-27,"no building on it and no drive in use across our lot to it, or reached another way"
 1N2E28BD  -12100,1N2E28BD  -12202,11.8,,clear,2026-12-27,"its own strip to the street, 10 to 12 ft wide"
+1N2E28CC  -10300,1N2E28CC  -10202,12.0,no way is mapped to it,look,2026-12-27,
+1N2E28CC  -11200,1N2E28CC  -10202,12.0,no way is mapped to it,look,2026-12-27,
+1N2E28CC  -11300,1N2E28CC  -10202,12.0,no way is mapped to it,look,2026-12-27,
 1N2E28DB  -04200,1N2E28DB  -02900,0.0,,clear,2026-12-27,"no building on it and no drive in use across our lot to it, or reached another way"
 1N2E28DB  -04300,1N2E28DB  -02900,0.0,,clear,2026-12-27,"no building on it and no drive in use across our lot to it, or reached another way"
 1N2E29AB  -23000,1N2E29AB  -23100,10.0,,clear,2026-12-27,"its own strip to the street, 10 to 12 ft wide"
@@ -397,6 +445,8 @@ tlid,neighbour,contact_ft,signal,status,seen,note
 1N2E35DB  -02500,1N2E35DB  -07200,0.0,,clear,2026-12-27,"reached another way (own strip, private street, alley or another lot)"
 1N2E35DB  -05800,1N2E35DB  -06000,0.0,,clear,2026-12-27,"no building on it and no drive in use across our lot to it, or reached another way"
 1N2E35DB  -06100,1N2E35DB  -06000,0.0,,clear,2026-12-27,"no building on it and no drive in use across our lot to it, or reached another way"
+1N2E35DB  -06300,1N2E35DB  -06402,12.0,no way is mapped to it,look,2026-12-27,
+1N2E35DB  -06500,1N2E35DB  -06402,12.0,no way is mapped to it,look,2026-12-27,
 1N2E35DB  -07000,1N2E35DB  -07200,0.0,,clear,2026-12-27,"reached another way (own strip, private street, alley or another lot)"
 1N2E35DC  -01400,1N2E35DC  -01200,0.0,,clear,2026-12-27,"reached another way (own strip, private street, alley or another lot)"
 1N2E36AA  -05100,1N2E36AA  -05200,0.0,,clear,2026-12-27,"no building on it and no drive in use across our lot to it, or reached another way"
@@ -405,8 +455,15 @@ tlid,neighbour,contact_ft,signal,status,seen,note
 1N2E36AC  -00900,1N2E36AC  -04501,0.0,,clear,2026-12-27,"no building on it and no drive in use across our lot to it, or reached another way"
 1N2E36AC  -04400,1N2E36AC  -04501,0.0,,clear,2026-12-27,"no building on it and no drive in use across our lot to it, or reached another way"
 1N2E36AC  -04500,1N2E36AC  -04501,0.0,,clear,2026-12-27,"no building on it and no drive in use across our lot to it, or reached another way"
+1N2E36AC  -04500,1N2E36AC  -04602,12.0,"a way is mapped, it may run elsewhere",look,2026-12-27,
+1N2E36AC  -04601,1N2E36AC  -04602,12.0,"a way is mapped, it may run elsewhere",look,2026-12-27,
+1N2E36AD  -03200,1N2E36AD  -03100,12.0,"a way is mapped, it may run elsewhere",look,2026-12-27,
 1N2E36AD  -05500,1N2E36AD  -05300,0.0,,clear,2026-12-27,"reached another way (own strip, private street, alley or another lot)"
 1N2E36AD  -05500,1N2E36AD  -05600,0.0,,clear,2026-12-27,"reached another way (own strip, private street, alley or another lot)"
+1N2E36AD  -06400,1N2E36AD  -06503,12.0,"a way is mapped, it may run elsewhere",look,2026-12-27,
+1N2E36AD  -07801,1N2E36AD  -07802,12.0,"a way is mapped, it may run elsewhere",look,2026-12-27,
+1N2E36AD  -07900,1N2E36AD  -07802,12.0,"a way is mapped, it may run elsewhere",look,2026-12-27,
+1N2E36AD  -08900,1N2E36AD  -06503,12.0,"a way is mapped, it may run elsewhere",look,2026-12-27,
 1N2E36AD  -09000,1N2E36AD  -06000,0.0,,clear,2026-12-27,"reached another way (own strip, private street, alley or another lot)"
 1N2E36CA  -00100,1N2E36CA  -00200,0.0,,clear,2026-12-27,same property as the land in front
 1N2E36CA  -00300,1N2E36CA  -00200,0.0,,clear,2026-12-27,same property as the land in front
@@ -520,6 +577,7 @@ tlid,neighbour,contact_ft,signal,status,seen,note
 1S1E12AD  -19000,1S1E12AD  -18501,9.8,,clear,2026-12-27,"no building on it and no drive in use across our lot to it, or reached another way"
 1S1E12DA  -09300,1S1E12DA  -09400,0.0,,clear,2026-12-27,"no building on it and no drive in use across our lot to it, or reached another way"
 1S1E12DA  -10300,1S1E12DA  -09400,0.0,,clear,2026-12-27,"no building on it and no drive in use across our lot to it, or reached another way"
+1S1E12DD  -01000,1S1E12DD  -01102,12.0,"a way is mapped, it may run elsewhere",look,2026-12-27,
 1S1E12DD  -12600,1S1E12DD  -12900,10.4,,clear,2026-12-27,"its own strip to the street, 10 to 12 ft wide; measured on the map, not looked at"
 1S1E12DD  -13000,1S1E12DD  -12900,10.4,,clear,2026-12-27,"its own strip to the street, 10 to 12 ft wide; measured on the map, not looked at"
 1S1E12DD  -13700,1S1E12DD  -12900,10.4,,clear,2026-12-27,"its own strip to the street, 10 to 12 ft wide; measured on the map, not looked at"
@@ -634,6 +692,8 @@ tlid,neighbour,contact_ft,signal,status,seen,note
 1S224BB10600,1S224BB05700,0.0,,clear,2026-12-27,"reached another way (own strip, private street, alley or another lot)"
 1S224BC05000,1S224BC04900,7.0,,clear,2026-12-27,"reached another way (own strip, private street, alley or another lot)"
 1S224CA01702,1S224CA20400,10.1,,clear,2026-12-27,"its own strip to the street, 10 to 12 ft wide; measured on the map, not looked at"
+1S2E01AA  -01600,1S2E01AA  -01802,12.0,no way is mapped to it,look,2026-12-27,
+1S2E01AA  -01700,1S2E01AA  -01802,12.0,no way is mapped to it,look,2026-12-27,
 1S2E01AD  -01500,1S2E01AD  -02500,0.0,,clear,2026-12-27,"reached another way (own strip, private street, alley or another lot)"
 1S2E01AD  -01600,1S2E01AD  -02500,0.0,,clear,2026-12-27,"reached another way (own strip, private street, alley or another lot)"
 1S2E01BA  -01200,1S2E01AB  -06300,0.0,,clear,2026-12-27,"no building on it and no drive in use across our lot to it, or reached another way"
@@ -645,18 +705,36 @@ tlid,neighbour,contact_ft,signal,status,seen,note
 1S2E01CB  -10000,1S2E01CC  -11400,0.0,,clear,2026-12-27,"reached another way (own strip, private street, alley or another lot)"
 1S2E01CC  -08800,1S2E01CC  -09300,10.0,,clear,2026-12-27,"its own strip to the street, 10 to 12 ft wide; measured on the map, not looked at"
 1S2E01CC  -09400,1S2E01CC  -09300,10.0,,clear,2026-12-27,"its own strip to the street, 10 to 12 ft wide; measured on the map, not looked at"
+1S2E01CC  -12100,1S2E01CC  -12202,12.0,"a way is mapped, it may run elsewhere",look,2026-12-27,
 1S2E01DA  -08900,1S2E01DA  -08705,11.9,,clear,2026-12-27,"its own strip to the street, 10 to 12 ft wide; measured on the map, not looked at"
 1S2E01DA  -09000,1S2E01DA  -09103,12.0,,clear,2026-12-27,"reached by its own court, tract or wide strip"
+1S2E01DC  -00500,1S2E01DC  -02602,12.0,no way is mapped to it,look,2026-12-27,
+1S2E01DC  -00600,1S2E01DC  -02602,12.0,no way is mapped to it,look,2026-12-27,
+1S2E01DC  -02500,1S2E01DC  -02602,12.0,no way is mapped to it,look,2026-12-27,
+1S2E01DC  -02700,1S2E01DC  -02602,12.0,no way is mapped to it,look,2026-12-27,
 1S2E01DC  -02800,1S2E01DC  -02900,0.0,,clear,2026-12-27,"reached another way (own strip, private street, alley or another lot)"
 1S2E01DC  -03100,1S2E01DC  -02900,0.0,,clear,2026-12-27,"reached another way (own strip, private street, alley or another lot)"
 1S2E01DC  -06001,1S2E01DC  -06002,11.9,,clear,2026-12-27,"its own strip to the street, 10 to 12 ft wide; measured on the map, not looked at"
+1S2E01DC  -06500,1S2E01DC  -08000,12.0,"a way is mapped, it may run elsewhere",look,2026-12-27,
+1S2E01DC  -06500,1S2E01DC  -08100,12.0,"a way is mapped, it may run elsewhere",look,2026-12-27,
+1S2E01DC  -06600,1S2E01DC  -08000,12.0,"a way is mapped, it may run elsewhere",look,2026-12-27,
+1S2E02AA  -01700,1S2E02AA  -02001,12.0,no way is mapped to it,look,2026-12-27,
+1S2E02AA  -02100,1S2E02AA  -02001,12.0,no way is mapped to it,look,2026-12-27,
+1S2E02AA  -02200,1S2E02AA  -02001,12.0,no way is mapped to it,look,2026-12-27,
 1S2E02AA  -07000,1S2E02AA  -06800,0.0,,clear,2026-12-27,"no building on it and no drive in use across our lot to it, or reached another way"
+1S2E02AA  -10500,1S2E02AD  -04403,12.0,no way is mapped to it,look,2026-12-27,
 1S2E02AA  -11600,1S2E02AA  -11500,9.9,,clear,2026-12-27,"reached another way (own strip, private street, alley or another lot)"
 1S2E02AA  -11600,1S2E02AA  -11900,10.0,,clear,2026-12-27,"its own strip to the street, 10 to 12 ft wide; measured on the map, not looked at"
 1S2E02AA  -12000,1S2E02AA  -11900,10.0,,clear,2026-12-27,"its own strip to the street, 10 to 12 ft wide"
+1S2E02AA  -12000,1S2E02AA  -12102,12.0,"a way is mapped, it may run elsewhere",look,2026-12-27,
+1S2E02AA  -12300,1S2E02AA  -12102,12.0,"a way is mapped, it may run elsewhere",look,2026-12-27,
 1S2E02AA  -12800,1S2E02AA  -12600,0.0,,clear,2026-12-27,"reached another way (own strip, private street, alley or another lot)"
+1S2E02AB  -01000,1S2E02AA  -12102,12.0,"a way is mapped, it may run elsewhere",look,2026-12-27,
 1S2E02AB  -01100,1S2E02AA  -11900,10.0,,clear,2026-12-27,"its own strip to the street, 10 to 12 ft wide; measured on the map, not looked at"
+1S2E02AB  -01100,1S2E02AA  -12102,12.0,"a way is mapped, it may run elsewhere",look,2026-12-27,
 1S2E02AC  -07600,1S2E02AC  -07400,11.0,,clear,2026-12-27,"its own strip to the street, 10 to 12 ft wide; measured on the map, not looked at"
+1S2E02AD  -06700,1S2E02AD  -07002,12.0,no way is mapped to it,look,2026-12-27,
+1S2E02AD  -07100,1S2E02AD  -07002,12.0,no way is mapped to it,look,2026-12-27,
 1S2E02AD  -09502,1S2E02AD  -09700,0.0,,clear,2026-12-27,"no building on it and no drive in use across our lot to it, or reached another way"
 1S2E02AD  -09800,1S2E02AD  -09700,0.0,,clear,2026-12-27,"no building on it and no drive in use across our lot to it, or reached another way"
 1S2E02BA  -03100,1S2E02BA  -04300,0.0,,clear,2026-12-27,"no building on it and no drive in use across our lot to it, or reached another way"
@@ -669,6 +747,8 @@ tlid,neighbour,contact_ft,signal,status,seen,note
 1S2E02BA  -09600,1S2E02BA  -10300,0.0,,clear,2026-12-27,same property as the land in front
 1S2E02BA  -09700,1S2E02BA  -10100,0.0,,clear,2026-12-27,"no building on it and no drive in use across our lot to it, or reached another way"
 1S2E02BA  -13000,1S2E02BA  -13200,10.0,,clear,2026-12-27,"its own strip to the street, 10 to 12 ft wide; measured on the map, not looked at"
+1S2E02BD  -01200,1S2E02BD  -01800,12.0,"a way is mapped, it may run elsewhere",look,2026-12-27,
+1S2E02BD  -01900,1S2E02BD  -01800,12.0,"a way is mapped, it may run elsewhere",look,2026-12-27,
 1S2E02BD  -02200,1S2E02BD  -02300,0.0,,clear,2026-12-27,"no building on it and no drive in use across our lot to it, or reached another way"
 1S2E02BD  -02500,1S2E02BD  -02300,0.0,,clear,2026-12-27,"no building on it and no drive in use across our lot to it, or reached another way"
 1S2E02BD  -02500,1S2E02BD  -02400,0.0,,clear,2026-12-27,"no building on it and no drive in use across our lot to it, or reached another way"
@@ -679,6 +759,9 @@ tlid,neighbour,contact_ft,signal,status,seen,note
 1S2E02CA  -10800,1S2E02CA  -10500,0.0,,clear,2026-12-27,"no building on it and no drive in use across our lot to it, or reached another way"
 1S2E02CA  -10800,1S2E02CA  -10600,0.0,,clear,2026-12-27,"no building on it and no drive in use across our lot to it, or reached another way"
 1S2E02CA  -11900,1S2E02CA  -11800,5.0,,clear,2026-12-27,"no building on it and no drive in use across our lot to it, or reached another way"
+1S2E02CB  -08300,1S2E02CB  -10702,12.0,"a way is mapped, it may run elsewhere",look,2026-12-27,
+1S2E02CB  -08400,1S2E02CB  -10702,12.0,"a way is mapped, it may run elsewhere",look,2026-12-27,
+1S2E02CB  -08500,1S2E02CB  -10702,12.0,"a way is mapped, it may run elsewhere",look,2026-12-27,
 1S2E02CB  -08600,1S2E02CB  -08800,0.0,,clear,2026-12-27,"no building on it and no drive in use across our lot to it, or reached another way"
 1S2E02CB  -08700,1S2E02CB  -08800,0.0,,clear,2026-12-27,"no building on it and no drive in use across our lot to it, or reached another way"
 1S2E02CB  -08900,1S2E02CB  -08800,0.0,,clear,2026-12-27,"no building on it and no drive in use across our lot to it, or reached another way"
@@ -686,10 +769,16 @@ tlid,neighbour,contact_ft,signal,status,seen,note
 1S2E02CB  -10300,1S2E02CB  -08800,0.0,,clear,2026-12-27,"no building on it and no drive in use across our lot to it, or reached another way"
 1S2E02CB  -10400,1S2E02CB  -08800,0.0,,clear,2026-12-27,"no building on it and no drive in use across our lot to it, or reached another way"
 1S2E02CB  -10500,1S2E02CB  -08800,0.0,,clear,2026-12-27,"no building on it and no drive in use across our lot to it, or reached another way"
+1S2E02CB  -10800,1S2E02CB  -10702,12.0,"a way is mapped, it may run elsewhere",look,2026-12-27,
+1S2E02CB  -11600,1S2E02CB  -11702,12.0,no way is mapped to it,look,2026-12-27,
+1S2E02CB  -11801,1S2E02CB  -11702,12.0,no way is mapped to it,look,2026-12-27,
+1S2E02CB  -13400,1S2E02CB  -11702,12.0,no way is mapped to it,look,2026-12-27,
 1S2E02CC  -02600,1S2E02CC  -02700,6.0,,clear,2026-12-27,"no building on it and no drive in use across our lot to it, or reached another way"
 1S2E02CC  -02800,1S2E02CC  -02700,6.0,,clear,2026-12-27,"no building on it and no drive in use across our lot to it, or reached another way"
 1S2E02CC  -02900,1S2E02CC  -02700,6.0,,clear,2026-12-27,"no building on it and no drive in use across our lot to it, or reached another way"
+1S2E02CC  -03300,1S2E02CC  -03402,12.0,no way is mapped to it,look,2026-12-27,
 1S2E02CC  -03500,1S2E02CB  -13000,0.0,,clear,2026-12-27,"no building on it and no drive in use across our lot to it, or reached another way"
+1S2E02CC  -03500,1S2E02CC  -03402,12.0,no way is mapped to it,look,2026-12-27,
 1S2E02CC  -07400,1S2E02CD  -10600,0.0,,clear,2026-12-27,"no building on it and no drive in use across our lot to it, or reached another way"
 1S2E02CC  -08500,1S2E02CC  -11700,0.0,,clear,2026-12-27,"reached another way (own strip, private street, alley or another lot)"
 1S2E02CC  -08500,1S2E02CC  -11800,0.0,,clear,2026-12-27,"reached another way (own strip, private street, alley or another lot)"
@@ -702,6 +791,7 @@ tlid,neighbour,contact_ft,signal,status,seen,note
 1S2E02DD  -09500,1S2E02DD  -09800,0.0,,clear,2026-12-27,"reached another way (own strip, private street, alley or another lot)"
 1S2E02DD  -09700,1S2E02DD  -09800,0.0,,clear,2026-12-27,"reached another way (own strip, private street, alley or another lot)"
 1S2E03AC  -02300,1S2E03AC  -02402,11.5,,clear,2026-12-27,"its own strip to the street, 10 to 12 ft wide; measured on the map, not looked at"
+1S2E03AC  -02900,1S2E03AC  -03801,12.0,no way is mapped to it,look,2026-12-27,
 1S2E03AD  -08600,1S2E03AD  -06900,0.0,,clear,2026-12-27,"no building on it and no drive in use across our lot to it, or reached another way"
 1S2E03AD  -08600,1S2E03AD  -08900,0.0,,clear,2026-12-27,"no building on it and no drive in use across our lot to it, or reached another way"
 1S2E03AD  -09200,1S2E03AD  -06800,0.0,,clear,2026-12-27,"no building on it and no drive in use across our lot to it, or reached another way"
@@ -711,6 +801,7 @@ tlid,neighbour,contact_ft,signal,status,seen,note
 1S2E03BD  -04200,1S2E03BD  -03000,0.0,,clear,2026-12-27,same property as the land in front
 1S2E03CD  -01500,1S2E03CD  -01600,0.0,,clear,2026-12-27,"no building on it and no drive in use across our lot to it, or reached another way"
 1S2E03CD  -01500,1S2E03CD  -01800,0.0,,clear,2026-12-27,"reached another way (own strip, private street, alley or another lot)"
+1S2E03CD  -01500,1S2E03CD  -04302,12.0,"a way is mapped, it may run elsewhere",look,2026-12-27,
 1S2E03CD  -02400,1S2E03CD  -02500,0.0,,clear,2026-12-27,same property as the land in front
 1S2E03DA  -00300,1S2E03DA  -00204,0.0,,clear,2026-12-27,"reached another way (own strip, private street, alley or another lot)"
 1S2E03DA  -00300,1S2E03DA  -00205,0.0,,clear,2026-12-27,"reached another way (own strip, private street, alley or another lot)"
@@ -746,9 +837,11 @@ tlid,neighbour,contact_ft,signal,status,seen,note
 1S2E05DA  -06900,1S2E05DA  -06500,0.0,,clear,2026-12-27,"no building on it and no drive in use across our lot to it, or reached another way"
 1S2E05DC  -00500,1S2E05DB  -05200,10.0,,clear,2026-12-27,"its own strip to the street, 10 to 12 ft wide; measured on the map, not looked at"
 1S2E05DC  -00500,1S2E05DB  -05300,0.0,,clear,2026-12-27,"no building on it and no drive in use across our lot to it, or reached another way"
+1S2E05DC  -01700,1S2E05DC  -02701,12.0,no way is mapped to it,look,2026-12-27,
 1S2E05DC  -01900,1S2E05DC  -02005,0.0,,clear,2026-12-27,"reached another way (own strip, private street, alley or another lot)"
 1S2E05DC  -01900,1S2E05DC  -02006,0.0,,clear,2026-12-27,"reached another way (own strip, private street, alley or another lot)"
 1S2E05DC  -01900,1S2E05DC  -02600,10.0,,clear,2026-12-27,"its own strip to the street, 10 to 12 ft wide; measured on the map, not looked at"
+1S2E05DC  -01900,1S2E05DC  -02701,12.0,no way is mapped to it,look,2026-12-27,
 1S2E05DC  -02300,1S2E05DC  -02003,0.0,,clear,2026-12-27,"reached another way (own strip, private street, alley or another lot)"
 1S2E05DC  -02300,1S2E05DC  -02004,0.0,,clear,2026-12-27,"reached another way (own strip, private street, alley or another lot)"
 1S2E05DC  -02300,1S2E05DC  -02600,10.0,,clear,2026-12-27,"its own strip to the street, 10 to 12 ft wide; measured on the map, not looked at"
@@ -769,10 +862,15 @@ tlid,neighbour,contact_ft,signal,status,seen,note
 1S2E07AA  -08301,1S2E07AA  -08400,0.0,,clear,2026-12-27,"no building on it and no drive in use across our lot to it, or reached another way"
 1S2E07AB  -00800,1S2E07AB  -00700,0.0,,clear,2026-12-27,"no building on it and no drive in use across our lot to it, or reached another way"
 1S2E07AB  -05900,1S2E07AB  -06100,10.0,,clear,2026-12-27,"reached another way (own strip, private street, alley or another lot)"
+1S2E07DC  -05900,1S2E07DC  -05202,12.0,"a way is mapped, it may run elsewhere",look,2026-12-27,
 1S2E07DC  -06000,1S2E07DC  -05005,0.0,,clear,2026-12-27,"reached another way (own strip, private street, alley or another lot)"
 1S2E07DC  -06000,1S2E07DC  -05006,0.0,,clear,2026-12-27,"reached another way (own strip, private street, alley or another lot)"
 1S2E07DC  -06100,1S2E07DC  -05005,0.0,,clear,2026-12-27,"reached another way (own strip, private street, alley or another lot)"
 1S2E07DC  -06100,1S2E07DC  -05006,0.0,,clear,2026-12-27,"reached another way (own strip, private street, alley or another lot)"
+1S2E07DC  -09800,1S2E07DC  -09602,12.0,"a way is mapped, it may run elsewhere",look,2026-12-27,
+1S2E07DC  -10000,1S2E07DC  -09602,12.0,"a way is mapped, it may run elsewhere",look,2026-12-27,
+1S2E07DC  -10100,1S2E07DC  -09602,12.0,"a way is mapped, it may run elsewhere",look,2026-12-27,
+1S2E07DC  -10200,1S2E07DC  -09602,12.0,"a way is mapped, it may run elsewhere",look,2026-12-27,
 1S2E07DD  -10200,1S2E07DD  -10302,11.9,,clear,2026-12-27,"its own strip to the street, 10 to 12 ft wide"
 1S2E08AB  -06600,1S2E08AB  -06800,0.0,,clear,2026-12-27,"no building on it and no drive in use across our lot to it, or reached another way"
 1S2E08AC  -06700,1S2E08AC  -06600,0.0,,clear,2026-12-27,"no building on it and no drive in use across our lot to it, or reached another way"
@@ -816,13 +914,24 @@ tlid,neighbour,contact_ft,signal,status,seen,note
 1S2E09AA  -00700,1S2E09AA  -00800,0.0,,clear,2026-12-27,"no building on it and no drive in use across our lot to it, or reached another way"
 1S2E09AA  -07300,1S2E09AA  -07200,0.0,,clear,2026-12-27,"reached another way (own strip, private street, alley or another lot)"
 1S2E09BA  -00700,1S2E09BA  -02000,0.0,,clear,2026-12-27,"no building on it and no drive in use across our lot to it, or reached another way"
+1S2E09BB  -01200,1S2E09BB  -00702,12.0,"a way is mapped, it may run elsewhere",look,2026-12-27,
 1S2E09BC  -02100,1S2E09BC  -02200,0.0,,clear,2026-12-27,same property as the land in front
 1S2E09BC  -02100,1S2E09BC  -03100,0.0,,clear,2026-12-27,"reached another way (own strip, private street, alley or another lot)"
 1S2E09BC  -02600,1S2E09BC  -02200,0.0,,clear,2026-12-27,same property as the land in front
 1S2E09BC  -10600,1S2E09BC  -10400,10.0,,clear,2026-12-27,"its own strip to the street, 10 to 12 ft wide"
+1S2E09BD  -03800,1S2E09BD  -04503,12.0,"a way is mapped, it may run elsewhere",look,2026-12-27,
+1S2E09BD  -03900,1S2E09BD  -04503,12.0,"a way is mapped, it may run elsewhere",look,2026-12-27,
+1S2E09BD  -04000,1S2E09BD  -04503,12.0,"a way is mapped, it may run elsewhere",look,2026-12-27,
 1S2E09CA  -07600,1S2E09CA  -06900,10.5,,clear,2026-12-27,"its own strip to the street, 10 to 12 ft wide; measured on the map, not looked at"
 1S2E09CA  -07700,1S2E09CA  -06900,10.5,,clear,2026-12-27,"its own strip to the street, 10 to 12 ft wide; measured on the map, not looked at"
 1S2E09CA  -07800,1S2E09CA  -06900,10.5,,clear,2026-12-27,"its own strip to the street, 10 to 12 ft wide; measured on the map, not looked at"
+1S2E09DD  -00600,1S2E09DD  -00801,12.0,no way is mapped to it,look,2026-12-27,
+1S2E09DD  -00802,1S2E09DD  -00801,12.0,no way is mapped to it,look,2026-12-27,
+1S2E10AA  -03400,1S2E10AA  -04802,12.0,no way is mapped to it,look,2026-12-27,
+1S2E10AA  -04700,1S2E10AA  -04802,12.0,no way is mapped to it,look,2026-12-27,
+1S2E10AA  -04900,1S2E10AA  -04802,12.0,no way is mapped to it,look,2026-12-27,
+1S2E10AA  -08200,1S2E10AA  -08302,12.0,no way is mapped to it,look,2026-12-27,
+1S2E10AA  -08400,1S2E10AA  -08302,12.0,no way is mapped to it,look,2026-12-27,
 1S2E10AA  -08400,1S2E10AA  -08503,11.9,,clear,2026-12-27,"its own strip to the street, 10 to 12 ft wide; measured on the map, not looked at"
 1S2E10AB  -05200,1S2E10AB  -05000,0.0,,clear,2026-12-27,"no building on it and no drive in use across our lot to it, or reached another way"
 1S2E10AB  -06800,1S2E10AB  -06600,0.0,,clear,2026-12-27,"no building on it and no drive in use across our lot to it, or reached another way"
@@ -847,7 +956,9 @@ tlid,neighbour,contact_ft,signal,status,seen,note
 1S2E10AC  -09000,1S2E10AC  -08200,0.0,,clear,2026-12-27,"no building on it and no drive in use across our lot to it, or reached another way"
 1S2E10AC  -09900,1S2E10AC  -07001,0.0,,clear,2026-12-27,"no building on it and no drive in use across our lot to it, or reached another way"
 1S2E10AD  -08600,1S2E10AD  -08500,0.0,,clear,2026-12-27,same property as the land in front
+1S2E10AD  -08700,1S2E10AD  -10002,12.0,no way is mapped to it,look,2026-12-27,
 1S2E10AD  -10100,1S2E10AD  -08500,0.0,,clear,2026-12-27,same property as the land in front
+1S2E10AD  -10100,1S2E10AD  -10002,12.0,no way is mapped to it,look,2026-12-27,
 1S2E10AD  -10300,1S2E10AD  -08500,0.0,,clear,2026-12-27,same property as the land in front
 1S2E10AD  -11400,1S2E10AC  -01000,0.0,,clear,2026-12-27,"reached another way (own strip, private street, alley or another lot)"
 1S2E10AD  -11600,1S2E10AC  -01000,0.0,,clear,2026-12-27,"reached another way (own strip, private street, alley or another lot)"
@@ -855,39 +966,64 @@ tlid,neighbour,contact_ft,signal,status,seen,note
 1S2E10AD  -11800,1S2E10AC  -01300,0.0,,clear,2026-12-27,"no building on it and no drive in use across our lot to it, or reached another way"
 1S2E10BA  -03500,1S2E10BA  -03700,0.0,,clear,2026-12-27,same property as the land in front
 1S2E10BA  -03901,1S2E10BA  -03700,0.0,,clear,2026-12-27,same property as the land in front
+1S2E10BA  -09300,1S2E10BA  -09402,12.0,no way is mapped to it,look,2026-12-27,
+1S2E10BA  -09500,1S2E10BA  -09402,12.0,no way is mapped to it,look,2026-12-27,
 1S2E10BB  -03400,1S2E09AA  -00800,0.0,,clear,2026-12-27,"no building on it and no drive in use across our lot to it, or reached another way"
 1S2E10BB  -03500,1S2E09AA  -00800,0.0,,clear,2026-12-27,"no building on it and no drive in use across our lot to it, or reached another way"
 1S2E10CA  -02300,1S2E10CA  -02400,0.0,,clear,2026-12-27,"no building on it and no drive in use across our lot to it, or reached another way"
 1S2E10CA  -02500,1S2E10CA  -02400,0.0,,clear,2026-12-27,"no building on it and no drive in use across our lot to it, or reached another way"
+1S2E10CB  -07600,1S2E10CB  -07702,12.0,"a way is mapped, it may run elsewhere",look,2026-12-27,
+1S2E10CB  -07800,1S2E10CB  -07702,12.0,"a way is mapped, it may run elsewhere",look,2026-12-27,
+1S2E10CB  -08800,1S2E10CB  -07702,12.0,"a way is mapped, it may run elsewhere",look,2026-12-27,
+1S2E10CB  -08900,1S2E10CB  -07702,12.0,"a way is mapped, it may run elsewhere",look,2026-12-27,
 1S2E10CC  -09800,1S2E10CC  -10500,0.0,,clear,2026-12-27,"no building on it and no drive in use across our lot to it, or reached another way"
 1S2E10CC  -09900,1S2E10CC  -10500,0.0,,clear,2026-12-27,"no building on it and no drive in use across our lot to it, or reached another way"
 1S2E10CD  -07700,1S2E10CD  -07600,8.2,,clear,2026-12-27,"no building on it and no drive in use across our lot to it, or reached another way"
 1S2E10DA  -04000,1S2E10DA  -04100,6.0,,clear,2026-12-27,"no building on it and no drive in use across our lot to it, or reached another way"
 1S2E10DA  -07200,1S2E10DB  -01700,0.0,,clear,2026-12-27,"no building on it and no drive in use across our lot to it, or reached another way"
 1S2E10DD  -04900,1S2E10DD  -10300,0.0,,clear,2026-12-27,"reached another way (own strip, private street, alley or another lot)"
+1S2E11AA  -05500,1S2E11AA  -05400,12.0,"a way is mapped, it may run elsewhere",look,2026-12-27,
+1S2E11AA  -05900,1S2E11AA  -05802,12.0,"a way is mapped, it may run elsewhere",look,2026-12-27,
+1S2E11AA  -06500,1S2E11AA  -05400,12.0,"a way is mapped, it may run elsewhere",look,2026-12-27,
 1S2E11AA  -09600,1S2E11AA  -08700,0.0,,clear,2026-12-27,"no building on it and no drive in use across our lot to it, or reached another way"
+1S2E11AB  -00100,1S2E11AA  -09902,12.0,"a way is mapped, it may run elsewhere",look,2026-12-27,
+1S2E11AB  -00100,1S2E11AA  -09903,12.0,"a way is mapped, it may run elsewhere",look,2026-12-27,
 1S2E11AB  -00100,1S2E11AB  -00600,4.7,,clear,2026-12-27,"reached another way (own strip, private street, alley or another lot)"
+1S2E11AB  -02800,1S2E11AB  -04101,12.0,"a way is mapped, it may run elsewhere",look,2026-12-27,
 1S2E11AB  -02800,1S2E11AB  -04102,11.7,,clear,2026-12-27,"its own strip to the street, 10 to 12 ft wide; measured on the map, not looked at"
+1S2E11AB  -04200,1S2E11AB  -04101,12.0,"a way is mapped, it may run elsewhere",look,2026-12-27,
 1S2E11AB  -04200,1S2E11AB  -04600,10.0,,clear,2026-12-27,"its own strip to the street, 10 to 12 ft wide; measured on the map, not looked at"
 1S2E11AB  -04800,1S2E11AB  -04600,10.0,,clear,2026-12-27,"its own strip to the street, 10 to 12 ft wide; measured on the map, not looked at"
 1S2E11AB  -04800,1S2E11AB  -04900,10.0,,clear,2026-12-27,"its own strip to the street, 10 to 12 ft wide; measured on the map, not looked at"
 1S2E11AB  -05200,1S2E11AB  -04900,10.0,,clear,2026-12-27,"its own strip to the street, 10 to 12 ft wide; measured on the map, not looked at"
 1S2E11AB  -07700,1S2E11AB  -07701,0.0,,clear,2026-12-27,same property as the land in front
 1S2E11AB  -09000,1S2E11AB  -09100,10.5,,clear,2026-12-27,"its own strip to the street, 10 to 12 ft wide; measured on the map, not looked at"
+1S2E11AC  -00200,1S2E11AB  -02702,12.0,"a way is mapped, it may run elsewhere",look,2026-12-27,
 1S2E11AD  -00100,1S2E11AA  -03301,0.0,,clear,2026-12-27,"no building on it and no drive in use across our lot to it, or reached another way"
 1S2E11AD  -00100,1S2E11AD  -00601,0.0,,clear,2026-12-27,"no building on it and no drive in use across our lot to it, or reached another way"
 1S2E11AD  -00200,1S2E11AD  -00501,0.0,,clear,2026-12-27,"no building on it and no drive in use across our lot to it, or reached another way"
 1S2E11AD  -00200,1S2E11AD  -00601,0.0,,clear,2026-12-27,"no building on it and no drive in use across our lot to it, or reached another way"
 1S2E11AD  -00300,1S2E11AD  -00501,0.0,,clear,2026-12-27,"no building on it and no drive in use across our lot to it, or reached another way"
+1S2E11AD  -04600,1S2E11AD  -04502,12.0,"a way is mapped, it may run elsewhere",look,2026-12-27,
+1S2E11AD  -05900,1S2E11AA  -05400,12.0,"a way is mapped, it may run elsewhere",look,2026-12-27,
+1S2E11AD  -12605,1S2E11AD  -12602,12.0,"a way is mapped, it may run elsewhere",look,2026-12-27,
 1S2E11AD  -12605,1S2E11AD  -12603,0.0,,clear,2026-12-27,"reached another way (own strip, private street, alley or another lot)"
 1S2E11AD  -12605,1S2E11AD  -12604,0.0,,clear,2026-12-27,same property as the land in front
 1S2E11BA  -00600,1S2E11BA  -00500,0.0,,clear,2026-12-27,"no building on it and no drive in use across our lot to it, or reached another way"
 1S2E11BA  -00700,1S2E11BA  -00800,11.8,,clear,2026-12-27,"its own strip to the street, 10 to 12 ft wide; measured on the map, not looked at"
 1S2E11BA  -05400,1S2E11BA  -03700,0.0,,clear,2026-12-27,"no building on it and no drive in use across our lot to it, or reached another way"
 1S2E11BA  -05500,1S2E11BA  -03700,0.0,,clear,2026-12-27,"no building on it and no drive in use across our lot to it, or reached another way"
+1S2E11BA  -08700,1S2E11BA  -07702,12.0,no way is mapped to it,look,2026-12-27,
+1S2E11BA  -08800,1S2E11BA  -07702,12.0,no way is mapped to it,look,2026-12-27,
+1S2E11BA  -08900,1S2E11BA  -07702,12.0,no way is mapped to it,look,2026-12-27,
+1S2E11BA  -10000,1S2E11BD  -08500,12.0,"a way is mapped, it may run elsewhere",look,2026-12-27,
 1S2E11BA  -10700,1S2E11BA  -10602,11.7,,clear,2026-12-27,"its own strip to the street, 10 to 12 ft wide; measured on the map, not looked at"
+1S2E11BA  -10700,1S2E11BA  -10802,12.0,"a way is mapped, it may run elsewhere",look,2026-12-27,
+1S2E11BA  -10900,1S2E11BA  -10802,12.0,"a way is mapped, it may run elsewhere",look,2026-12-27,
 1S2E11CA  -00900,1S2E11CA  -00804,11.1,,clear,2026-12-27,"its own strip to the street, 10 to 12 ft wide; measured on the map, not looked at"
+1S2E11CA  -02300,1S2E11CA  -02402,12.0,no way is mapped to it,look,2026-12-27,
 1S2E11CA  -02300,1S2E11CA  -03500,0.0,,clear,2026-12-27,"reached another way (own strip, private street, alley or another lot)"
+1S2E11CA  -02500,1S2E11CA  -02402,12.0,no way is mapped to it,look,2026-12-27,
 1S2E11CA  -09500,1S2E11CA  -09700,0.0,,clear,2026-12-27,"reached another way (own strip, private street, alley or another lot)"
 1S2E11CA  -09600,1S2E11CA  -09700,0.0,,clear,2026-12-27,"reached another way (own strip, private street, alley or another lot)"
 1S2E11CA  -12400,1S2E11CB  -01900,0.0,,clear,2026-12-27,"reached another way (own strip, private street, alley or another lot)"
@@ -923,6 +1059,7 @@ tlid,neighbour,contact_ft,signal,status,seen,note
 1S2E11DC  -06100,1S2E11DC  -06000,12.0,,clear,2026-12-27,"reached by its own court, tract or wide strip"
 1S2E11DC  -06200,1S2E11DC  -06000,12.0,,clear,2026-12-27,"reached by its own court, tract or wide strip"
 1S2E11DC  -06400,1S2E11DC  -06000,12.0,,clear,2026-12-27,"reached by its own court, tract or wide strip"
+1S2E11DD  -05100,1S2E11DD  -05600,12.0,"a way is mapped, it may run elsewhere",look,2026-12-27,
 1S2E12AB  -07600,1S2E12AB  -07702,11.9,,clear,2026-12-27,"its own strip to the street, 10 to 12 ft wide; measured on the map, not looked at"
 1S2E12AB  -07800,1S2E12AB  -07702,11.9,,clear,2026-12-27,"its own strip to the street, 10 to 12 ft wide"
 1S2E12AB  -07900,1S2E12AB  -08000,0.0,,clear,2026-12-27,"no building on it and no drive in use across our lot to it, or reached another way"
@@ -936,11 +1073,15 @@ tlid,neighbour,contact_ft,signal,status,seen,note
 1S2E12BA  -01000,1S2E12AB  -09602,11.9,,clear,2026-12-27,"its own strip to the street, 10 to 12 ft wide; measured on the map, not looked at"
 1S2E12BA  -01100,1S2E12AB  -09602,11.9,,clear,2026-12-27,"its own strip to the street, 10 to 12 ft wide; measured on the map, not looked at"
 1S2E12BA  -01400,1S2E12AB  -09602,11.9,,clear,2026-12-27,"its own strip to the street, 10 to 12 ft wide"
+1S2E12BA  -02700,1S2E12BA  -02802,12.0,no way is mapped to it,look,2026-12-27,
+1S2E12BA  -02900,1S2E12BA  -02802,12.0,no way is mapped to it,look,2026-12-27,
 1S2E12BA  -03600,1S2E12BA  -04200,0.0,,clear,2026-12-27,"no building on it and no drive in use across our lot to it, or reached another way"
 1S2E12BA  -04000,1S2E12BA  -04200,0.0,,clear,2026-12-27,"no building on it and no drive in use across our lot to it, or reached another way"
 1S2E12BA  -04100,1S2E12BA  -04200,0.0,,clear,2026-12-27,"no building on it and no drive in use across our lot to it, or reached another way"
+1S2E12BC  -08900,1S2E12BD  -09502,12.0,"a way is mapped, it may run elsewhere",look,2026-12-27,
 1S2E12BC  -10500,1S2E12BC  -10604,0.0,,clear,2026-12-27,"reached another way (own strip, private street, alley or another lot)"
 1S2E12CA  -06002,1S2E12CA  -06400,0.0,,clear,2026-12-27,"reached another way (own strip, private street, alley or another lot)"
+1S2E12CA  -10500,1S2E12CA  -10600,12.0,"a way is mapped, it may run elsewhere",look,2026-12-27,
 1S2E12CB  -02000,1S2E12CB  -00700,0.0,,clear,2026-12-27,"reached another way (own strip, private street, alley or another lot)"
 1S2E12CB  -02900,1S2E12BC  -10604,0.0,,clear,2026-12-27,"reached another way (own strip, private street, alley or another lot)"
 1S2E12CB  -03000,1S2E12BC  -10604,0.0,,clear,2026-12-27,"reached another way (own strip, private street, alley or another lot)"
@@ -961,6 +1102,7 @@ tlid,neighbour,contact_ft,signal,status,seen,note
 1S2E12DB  -04700,1S2E12DB  -04800,10.0,,clear,2026-12-27,"its own strip to the street, 10 to 12 ft wide; measured on the map, not looked at"
 1S2E12DB  -05400,1S2E12DB  -04800,10.0,,clear,2026-12-27,"its own strip to the street, 10 to 12 ft wide; measured on the map, not looked at"
 1S2E12DB  -05500,1S2E12DB  -04800,10.0,,clear,2026-12-27,"its own strip to the street, 10 to 12 ft wide; measured on the map, not looked at"
+1S2E12DB  -05900,1S2E12DB  -06001,12.0,"a way is mapped, it may run elsewhere",look,2026-12-27,
 1S2E14AA  -03700,1S2E14AA  -03600,10.0,,clear,2026-12-27,"its own strip to the street, 10 to 12 ft wide; measured on the map, not looked at"
 1S2E14AC  -05400,1S2E14AC  -06101,0.0,,clear,2026-12-27,"reached another way (own strip, private street, alley or another lot)"
 1S2E14AC  -05500,1S2E14AC  -05603,0.0,,clear,2026-12-27,"reached another way (own strip, private street, alley or another lot)"
@@ -968,9 +1110,15 @@ tlid,neighbour,contact_ft,signal,status,seen,note
 1S2E14AC  -06100,1S2E14AC  -06000,0.0,,clear,2026-12-27,"no building on it and no drive in use across our lot to it, or reached another way"
 1S2E14AC  -06100,1S2E14AC  -06101,0.0,,clear,2026-12-27,"reached another way (own strip, private street, alley or another lot)"
 1S2E14AC  -06300,1S2E14AC  -06000,0.0,,clear,2026-12-27,"no building on it and no drive in use across our lot to it, or reached another way"
+1S2E14BC  -04800,1S2E14BC  -04902,12.0,"a way is mapped, it may run elsewhere",look,2026-12-27,
+1S2E14BC  -04901,1S2E14BC  -04902,12.0,"a way is mapped, it may run elsewhere",look,2026-12-27,
 1S2E14BC  -05300,1S2E14BC  -05100,0.0,,clear,2026-12-27,"reached another way (own strip, private street, alley or another lot)"
 1S2E14BC  -07200,1S2E14BC  -07400,0.0,,clear,2026-12-27,"reached another way (own strip, private street, alley or another lot)"
 1S2E14BC  -07500,1S2E14BC  -07400,0.0,,clear,2026-12-27,"reached another way (own strip, private street, alley or another lot)"
+1S2E14BC  -07600,1S2E14BC  -07700,12.0,"a way is mapped, it may run elsewhere",look,2026-12-27,
+1S2E14BC  -07800,1S2E14BC  -07700,12.0,"a way is mapped, it may run elsewhere",look,2026-12-27,
+1S2E14BC  -08900,1S2E14BC  -07700,12.0,"a way is mapped, it may run elsewhere",look,2026-12-27,
+1S2E14BC  -09000,1S2E14BC  -07700,12.0,"a way is mapped, it may run elsewhere",look,2026-12-27,
 1S2E14BD  -01000,1S2E14BD  -01500,0.0,,clear,2026-12-27,"reached another way (own strip, private street, alley or another lot)"
 1S2E14BD  -01700,1S2E14BD  -01500,0.0,,clear,2026-12-27,"reached another way (own strip, private street, alley or another lot)"
 1S2E14CA  -03600,1S2E14CA  -04300,0.0,,clear,2026-12-27,"no building on it and no drive in use across our lot to it, or reached another way"
@@ -994,6 +1142,7 @@ tlid,neighbour,contact_ft,signal,status,seen,note
 1S2E15AA  -06800,1S2E15AB  -01800,0.0,,clear,2026-12-27,"no building on it and no drive in use across our lot to it, or reached another way"
 1S2E15AB  -01700,1S2E15AB  -01800,0.0,,clear,2026-12-27,"no building on it and no drive in use across our lot to it, or reached another way"
 1S2E15AB  -10900,1S2E15AB  -11300,0.0,,clear,2026-12-27,"reached another way (own strip, private street, alley or another lot)"
+1S2E15AC  -07001,1S2E15AC  -07102,12.0,no way is mapped to it,look,2026-12-27,
 1S2E15AC  -10200,1S2E15AC  -10300,0.0,,clear,2026-12-27,"reached another way (own strip, private street, alley or another lot)"
 1S2E15BA  -01300,1S2E15BA  -01402,11.9,,clear,2026-12-27,"reached another way (own strip, private street, alley or another lot)"
 1S2E15BA  -01401,1S2E15BA  -01402,11.9,,clear,2026-12-27,"reached another way (own strip, private street, alley or another lot)"
@@ -1043,6 +1192,9 @@ tlid,neighbour,contact_ft,signal,status,seen,note
 1S2E16AD  -07800,1S2E16AD  -06400,11.9,,clear,2026-12-27,"its own strip to the street, 10 to 12 ft wide; measured on the map, not looked at"
 1S2E16BD  -07000,1S2E16BD  -06900,0.0,,clear,2026-12-27,"no building on it and no drive in use across our lot to it, or reached another way"
 1S2E16BD  -07000,1S2E16BD  -09200,9.9,,clear,2026-12-27,"reached another way (own strip, private street, alley or another lot)"
+1S2E16BD  -07700,1S2E16BD  -08300,12.0,no way is mapped to it,look,2026-12-27,
+1S2E16BD  -09901,1S2E16BD  -10002,12.0,no way is mapped to it,look,2026-12-27,
+1S2E16BD  -10100,1S2E16BD  -10002,12.0,no way is mapped to it,look,2026-12-27,
 1S2E16CA  -01400,1S2E16BD  -09200,9.9,,clear,2026-12-27,"reached another way (own strip, private street, alley or another lot)"
 1S2E16CA  -14300,1S2E16CA  -14500,0.0,,clear,2026-12-27,same property as the land in front
 1S2E16CD  -12700,1S2E16CD  -13103,0.0,,clear,2026-12-27,"reached another way (own strip, private street, alley or another lot)"
@@ -1095,6 +1247,8 @@ tlid,neighbour,contact_ft,signal,status,seen,note
 1S2E18AC  -00600,1S2E18AC  -00501,0.0,,clear,2026-12-27,"no building on it and no drive in use across our lot to it, or reached another way"
 1S2E18AC  -00600,1S2E18AC  -00800,10.0,,clear,2026-12-27,"its own strip to the street, 10 to 12 ft wide; measured on the map, not looked at"
 1S2E18AC  -00700,1S2E18AC  -00800,10.0,,clear,2026-12-27,"its own strip to the street, 10 to 12 ft wide; measured on the map, not looked at"
+1S2E18AC  -01300,1S2E18AC  -01402,12.0,"a way is mapped, it may run elsewhere",look,2026-12-27,
+1S2E18AC  -01500,1S2E18AC  -01402,12.0,"a way is mapped, it may run elsewhere",look,2026-12-27,
 1S2E18AC  -01500,1S2E18AC  -01700,10.0,,clear,2026-12-27,"its own strip to the street, 10 to 12 ft wide; measured on the map, not looked at"
 1S2E18AC  -01500,1S2E18AC  -01800,10.0,,clear,2026-12-27,"its own strip to the street, 10 to 12 ft wide; measured on the map, not looked at"
 1S2E18AC  -02000,1S2E18AC  -01800,10.0,,clear,2026-12-27,"its own strip to the street, 10 to 12 ft wide; measured on the map, not looked at"
@@ -1107,17 +1261,26 @@ tlid,neighbour,contact_ft,signal,status,seen,note
 1S2E18AC  -03000,1S2E18AC  -01800,10.0,,clear,2026-12-27,"its own strip to the street, 10 to 12 ft wide; measured on the map, not looked at"
 1S2E18AC  -03100,1S2E18AC  -01800,10.0,,clear,2026-12-27,"its own strip to the street, 10 to 12 ft wide; measured on the map, not looked at"
 1S2E18AC  -03200,1S2E18AC  -01800,10.0,,clear,2026-12-27,"its own strip to the street, 10 to 12 ft wide; measured on the map, not looked at"
+1S2E18AC  -03300,1S2E18AC  -01402,12.0,"a way is mapped, it may run elsewhere",look,2026-12-27,
 1S2E18AC  -03300,1S2E18AC  -01800,10.0,,clear,2026-12-27,"its own strip to the street, 10 to 12 ft wide; measured on the map, not looked at"
 1S2E18AC  -04000,1S2E18AC  -00501,0.0,,clear,2026-12-27,"no building on it and no drive in use across our lot to it, or reached another way"
 1S2E18AC  -04000,1S2E18AC  -04100,7.0,,clear,2026-12-27,"no building on it and no drive in use across our lot to it, or reached another way"
 1S2E18AD  -01900,1S2E18AD  -01700,10.0,,clear,2026-12-27,"its own strip to the street, 10 to 12 ft wide; measured on the map, not looked at"
+1S2E18AD  -18000,1S2E18AD  -18702,12.0,no way is mapped to it,look,2026-12-27,
 1S2E18AD  -20100,1S2E18AC  -00200,9.9,,clear,2026-12-27,"reached another way (own strip, private street, alley or another lot)"
 1S2E18AD  -20100,1S2E18AC  -04100,7.0,,clear,2026-12-27,"no building on it and no drive in use across our lot to it, or reached another way"
 1S2E18AD  -20100,1S2E18AD  -19800,0.0,,clear,2026-12-27,"no building on it and no drive in use across our lot to it, or reached another way"
 1S2E18AD  -20200,1S2E18AC  -00200,9.9,,clear,2026-12-27,"reached another way (own strip, private street, alley or another lot)"
 1S2E18BB  -16400,1S2E18BB  -16401,11.0,,clear,2026-12-27,"its own strip to the street, 10 to 12 ft wide"
 1S2E18BC  -22900,1S2E18BC  -23100,10.0,,clear,2026-12-27,"its own strip to the street, 10 to 12 ft wide"
+1S2E18BD  -02800,1S2E18BD  -03003,12.0,"a way is mapped, it may run elsewhere",look,2026-12-27,
+1S2E18BD  -02900,1S2E18BD  -03003,12.0,"a way is mapped, it may run elsewhere",look,2026-12-27,
 1S2E18CC  -03400,1S2E18CC  -03302,0.0,,clear,2026-12-27,"reached another way (own strip, private street, alley or another lot)"
+1S2E18DC  -09000,1S2E18DC  -10100,12.0,no way is mapped to it,look,2026-12-27,
+1S2E18DC  -09100,1S2E18DC  -09902,12.0,no way is mapped to it,look,2026-12-27,
+1S2E18DC  -09100,1S2E18DC  -10100,12.0,no way is mapped to it,look,2026-12-27,
+1S2E18DC  -09200,1S2E18DC  -09902,12.0,no way is mapped to it,look,2026-12-27,
+1S2E18DC  -09800,1S2E18DC  -09902,12.0,no way is mapped to it,look,2026-12-27,
 1S2E18DD  -07500,1S2E18DD  -07600,10.0,,clear,2026-12-27,"its own strip to the street, 10 to 12 ft wide; measured on the map, not looked at"
 1S2E18DD  -07700,1S2E18DD  -07600,10.0,,clear,2026-12-27,"its own strip to the street, 10 to 12 ft wide"
 1S2E19AA  -00900,1S2E19AA  -00616,10.1,,clear,2026-12-27,"its own strip to the street, 10 to 12 ft wide; measured on the map, not looked at"
@@ -1132,18 +1295,30 @@ tlid,neighbour,contact_ft,signal,status,seen,note
 1S2E19AD  -12000,1S2E19AD  -12100,10.0,,clear,2026-12-27,"its own strip to the street, 10 to 12 ft wide"
 1S2E19BB  -06500,1S2E19BB  -06700,0.0,,clear,2026-12-27,"no building on it and no drive in use across our lot to it, or reached another way"
 1S2E19BB  -06800,1S2E19BB  -06700,0.0,,clear,2026-12-27,"no building on it and no drive in use across our lot to it, or reached another way"
+1S2E19BB  -13500,1S2E19BA  -07601,12.0,no way is mapped to it,look,2026-12-27,
+1S2E19BB  -13600,1S2E19BA  -07601,12.0,no way is mapped to it,look,2026-12-27,
+1S2E19BB  -13800,1S2E19BA  -07802,12.0,"a way is mapped, it may run elsewhere",look,2026-12-27,
 1S2E19BD  -06100,1S2E19BD  -07004,0.0,,clear,2026-12-27,"reached another way (own strip, private street, alley or another lot)"
 1S2E19CD  -03700,1S2E19CD  -03900,0.0,,clear,2026-12-27,"no building on it and no drive in use across our lot to it, or reached another way"
 1S2E19DA  -08700,1S2E19DD  -00700,0.0,,clear,2026-12-27,"no building on it and no drive in use across our lot to it, or reached another way"
 1S2E19DA  -08800,1S2E19DD  -00700,0.0,,clear,2026-12-27,"no building on it and no drive in use across our lot to it, or reached another way"
+1S2E19DA  -10100,1S2E19DD  -09304,12.0,"a way is mapped, it may run elsewhere",look,2026-12-27,
+1S2E19DA  -10200,1S2E19DD  -09304,12.0,"a way is mapped, it may run elsewhere",look,2026-12-27,
+1S2E19DA  -10300,1S2E19DD  -09304,12.0,"a way is mapped, it may run elsewhere",look,2026-12-27,
 1S2E19DC  -01400,1S2E19DC  -01503,0.0,,clear,2026-12-27,"no building on it and no drive in use across our lot to it, or reached another way"
 1S2E19DC  -02100,1S2E19DC  -01503,0.0,,clear,2026-12-27,"no building on it and no drive in use across our lot to it, or reached another way"
+1S2E19DC  -05700,1S2E19DC  -06502,12.0,"a way is mapped, it may run elsewhere",look,2026-12-27,
+1S2E19DC  -06100,1S2E19DC  -06502,12.0,"a way is mapped, it may run elsewhere",look,2026-12-27,
+1S2E19DC  -06501,1S2E19DC  -06502,12.0,"a way is mapped, it may run elsewhere",look,2026-12-27,
 1S2E19DD  -01800,1S2E19DD  -02502,11.7,,clear,2026-12-27,"its own strip to the street, 10 to 12 ft wide; measured on the map, not looked at"
 1S2E19DD  -01900,1S2E19DD  -02502,11.7,,clear,2026-12-27,"its own strip to the street, 10 to 12 ft wide; measured on the map, not looked at"
 1S2E19DD  -02200,1S2E19DD  -02502,11.7,,clear,2026-12-27,"its own strip to the street, 10 to 12 ft wide; measured on the map, not looked at"
 1S2E19DD  -02300,1S2E19DD  -02502,11.7,,clear,2026-12-27,"its own strip to the street, 10 to 12 ft wide; measured on the map, not looked at"
 1S2E19DD  -02400,1S2E19DD  -02502,11.7,,clear,2026-12-27,"its own strip to the street, 10 to 12 ft wide; measured on the map, not looked at"
 1S2E19DD  -07400,1S2E19DD  -07300,0.0,,clear,2026-12-27,same property as the land in front
+1S2E19DD  -09200,1S2E19DD  -09304,12.0,"a way is mapped, it may run elsewhere",look,2026-12-27,
+1S2E19DD  -09400,1S2E19DD  -09303,12.0,"a way is mapped, it may run elsewhere",look,2026-12-27,
+1S2E19DD  -09400,1S2E19DD  -09304,12.0,"a way is mapped, it may run elsewhere",look,2026-12-27,
 1S2E20AA  -03400,1S2E20AA  -02800,0.0,,clear,2026-12-27,same property as the land in front
 1S2E20AA  -03500,1S2E20AA  -02800,0.0,,clear,2026-12-27,same property as the land in front
 1S2E20AA  -07200,1S2E20AA  -07500,0.0,,clear,2026-12-27,same property as the land in front
@@ -1153,6 +1328,8 @@ tlid,neighbour,contact_ft,signal,status,seen,note
 1S2E20AB  -10200,1S2E20AB  -09500,0.0,,clear,2026-12-27,"reached another way (own strip, private street, alley or another lot)"
 1S2E20AB  -10200,1S2E20AB  -09600,0.0,,clear,2026-12-27,"reached another way (own strip, private street, alley or another lot)"
 1S2E20AB  -10400,1S2E20AB  -09500,0.0,,clear,2026-12-27,"reached another way (own strip, private street, alley or another lot)"
+1S2E20AC  -02200,1S2E20AC  -03104,12.0,no way is mapped to it,look,2026-12-27,
+1S2E20AC  -09000,1S2E20AC  -07703,12.0,"a way is mapped, it may run elsewhere",look,2026-12-27,
 1S2E20AD  -01800,1S2E20AD  -01600,0.0,,clear,2026-12-27,"no building on it and no drive in use across our lot to it, or reached another way"
 1S2E20BB  -09400,1S2E20BB  -10904,0.0,,clear,2026-12-27,"reached another way (own strip, private street, alley or another lot)"
 1S2E20BB  -11000,1S2E20BB  -10903,0.0,,clear,2026-12-27,"reached another way (own strip, private street, alley or another lot)"
@@ -1174,6 +1351,7 @@ tlid,neighbour,contact_ft,signal,status,seen,note
 1S2E20CA  -01400,1S2E20CA  -01700,0.0,,clear,2026-12-27,"reached another way (own strip, private street, alley or another lot)"
 1S2E20CA  -03304,1S2E20CA  -04300,0.0,,clear,2026-12-27,"reached another way (own strip, private street, alley or another lot)"
 1S2E20CA  -06600,1S2E20CA  -04300,0.0,,clear,2026-12-27,"reached another way (own strip, private street, alley or another lot)"
+1S2E20CA  -07000,1S2E20CA  -07202,12.0,no way is mapped to it,look,2026-12-27,
 1S2E20CA  -14700,1S2E20CA  -14500,0.0,,clear,2026-12-27,"reached another way (own strip, private street, alley or another lot)"
 1S2E20CA  -14700,1S2E20CA  -14600,0.0,,clear,2026-12-27,"no building on it and no drive in use across our lot to it, or reached another way"
 1S2E20CA  -14800,1S2E20CA  -14500,0.0,,clear,2026-12-27,"reached another way (own strip, private street, alley or another lot)"
@@ -1204,6 +1382,7 @@ tlid,neighbour,contact_ft,signal,status,seen,note
 1S2E21CA  -03600,1S2E21CA  -03700,10.0,,clear,2026-12-27,"its own strip to the street, 10 to 12 ft wide; measured on the map, not looked at"
 1S2E21CA  -03900,1S2E21CA  -03700,10.0,,clear,2026-12-27,"its own strip to the street, 10 to 12 ft wide; measured on the map, not looked at"
 1S2E21CB  -00600,1S2E21CB  -00500,9.2,,clear,2026-12-27,"no building on it and no drive in use across our lot to it, or reached another way"
+1S2E21CC  -02800,1S2E21CC  -04202,12.0,no way is mapped to it,look,2026-12-27,
 1S2E21CC  -07200,1S2E21CC  -07100,10.0,,clear,2026-12-27,"its own strip to the street, 10 to 12 ft wide"
 1S2E21DC  -04200,1S2E21DC  -04300,9.9,,clear,2026-12-27,"reached another way (own strip, private street, alley or another lot)"
 1S2E21DC  -04700,1S2E21DC  -04900,0.0,,clear,2026-12-27,"no building on it and no drive in use across our lot to it, or reached another way"
@@ -1221,6 +1400,9 @@ tlid,neighbour,contact_ft,signal,status,seen,note
 1S3E06BC  -03400,1S3E06BC  -04400,0.0,,clear,2026-12-27,"reached another way (own strip, private street, alley or another lot)"
 1S3E06BC  -03500,1S3E06BC  -04400,0.0,,clear,2026-12-27,"reached another way (own strip, private street, alley or another lot)"
 1S3E06BC  -03800,1S3E06BC  -04400,0.0,,clear,2026-12-27,"reached another way (own strip, private street, alley or another lot)"
+1S3E06CA  -02000,1S3E06DB  -09500,12.0,"a way is mapped, it may run elsewhere",look,2026-12-27,
+1S3E06CA  -02600,1S3E06CA  -06000,12.0,"a way is mapped, it may run elsewhere",look,2026-12-27,
+1S3E06CA  -02700,1S3E06CA  -06000,12.0,"a way is mapped, it may run elsewhere",look,2026-12-27,
 1S3E06CA  -08800,1S3E06CA  -10000,0.0,,clear,2026-12-27,"reached another way (own strip, private street, alley or another lot)"
 1S3E06CA  -08900,1S3E06CA  -10000,0.0,,clear,2026-12-27,"reached another way (own strip, private street, alley or another lot)"
 1S3E06CA  -09000,1S3E06CA  -10000,0.0,,clear,2026-12-27,"reached another way (own strip, private street, alley or another lot)"
@@ -1228,6 +1410,7 @@ tlid,neighbour,contact_ft,signal,status,seen,note
 1S3E06CA  -09500,1S3E06CA  -10000,0.0,,clear,2026-12-27,"reached another way (own strip, private street, alley or another lot)"
 1S3E06CA  -09600,1S3E06CA  -10000,0.0,,clear,2026-12-27,"reached another way (own strip, private street, alley or another lot)"
 1S3E06CB  -07700,1S3E06CA  -10000,0.0,,clear,2026-12-27,"reached another way (own strip, private street, alley or another lot)"
+1S3E06DB  -09400,1S3E06DB  -09500,12.0,"a way is mapped, it may run elsewhere",look,2026-12-27,
 1S3E06DC  -05900,1S3E06DC  -04603,0.0,,clear,2026-12-27,"reached another way (own strip, private street, alley or another lot)"
 1S3E07BA  -01600,1S3E07BA  -01500,10.0,,clear,2026-12-27,"its own strip to the street, 10 to 12 ft wide; measured on the map, not looked at"
 1S3E07BA  -02100,1S3E07BA  -01800,10.0,,clear,2026-12-27,"its own strip to the street, 10 to 12 ft wide; measured on the map, not looked at"
@@ -1237,6 +1420,8 @@ tlid,neighbour,contact_ft,signal,status,seen,note
 1S3E07BC  -13600,1S3E07CB  -09301,0.0,,clear,2026-12-27,"no building on it and no drive in use across our lot to it, or reached another way"
 1S3E07CA  -10200,1S3E07CA  -10300,0.0,,clear,2026-12-27,"no building on it and no drive in use across our lot to it, or reached another way"
 1S3E07CA  -10500,1S3E07CA  -10300,0.0,,clear,2026-12-27,"no building on it and no drive in use across our lot to it, or reached another way"
+1S3E07CB  -08601,1S3E07CB  -08602,12.0,"a way is mapped, it may run elsewhere",look,2026-12-27,
+1S3E07CB  -08700,1S3E07CB  -08602,12.0,"a way is mapped, it may run elsewhere",look,2026-12-27,
 1S3E07CB  -10800,1S3E07CB  -11000,0.0,,clear,2026-12-27,"no building on it and no drive in use across our lot to it, or reached another way"
 1S3E07CB  -10900,1S3E07CB  -11000,0.0,,clear,2026-12-27,"no building on it and no drive in use across our lot to it, or reached another way"
 1S3E07CB  -12100,1S3E07CB  -11000,0.0,,clear,2026-12-27,"no building on it and no drive in use across our lot to it, or reached another way"
@@ -1252,6 +1437,7 @@ tlid,neighbour,contact_ft,signal,status,seen,note
 1S3E07DB  -03900,1S3E07DB  -04000,8.0,,clear,2026-12-27,"reached another way (own strip, private street, alley or another lot)"
 1S3E19CC  -00601,1S3E19CC  -00500,0.0,,clear,2026-12-27,"reached another way (own strip, private street, alley or another lot)"
 21E01AC02400,21E01AC02590,0.0,,clear,2026-12-27,"no building on it and no drive in use across our lot to it, or reached another way"
+21E01CC05300,21E01CC05401,12.0,"a way is mapped, it may run elsewhere",look,2026-12-27,
 21E01DB03400,21E01DB02612,0.0,,clear,2026-12-27,"reached another way (own strip, private street, alley or another lot)"
 21E01DB03400,21E01DB02621,0.0,,clear,2026-12-27,"reached another way (own strip, private street, alley or another lot)"
 21E01DB03400,21E01DB03300,0.0,,clear,2026-12-27,"reached another way (own strip, private street, alley or another lot)"
