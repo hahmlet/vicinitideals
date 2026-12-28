@@ -31,6 +31,20 @@ Corridor and Gateway ask the commercial zones' rule of every zone in them
 walk in the drive (33.140.240, ``33.140/33.140.240.txt#L29-L37``): the zones that
 hold ``driveway_walkway_ft``.
 
+Outside Portland (FOLLOWUPS 567, :func:`_elsewhere`):
+
+* Beaverton asks one main entrance of a house or of middle housing to be joined
+  to one street by a hard way 5 ft wide, "including a driveway"
+  (``washington/beaverton/60.55/60.55.25.txt#L45-L50``): any front door, any
+  length, over the drive or not, and no note for it. Its commercial, mixed-use
+  and multi-dwelling zones ask more (60.05.20.7.A: 10 ft along the wall with
+  the entrances; 60.55.25.10.B: every entrance joined): **not measured**, so
+  nothing there is GREEN.
+* Wilsonville joins every main entrance to the parking and the street, 5 ft
+  wide and off the drive (4.154, ``clackamas/wilsonville/4/4.154.txt#L8-L17``).
+* Clackamas County asks Section 1005's walks of four homes in every zone but
+  the nine of Table 1001-1's middle housing rows: not measured there either.
+
 Laid on the plan as drawn. The walk starts at the foot of each door's precast
 steps, where the foundation check stands them (:func:`flats.ingest.
 foundation_cap.steps_of`), or on a level door's own landing, and runs over the
@@ -96,10 +110,23 @@ SNAP_FT = 0.06
 WALL_FT = 0.13
 FLAG = "FRONT-DOOR-WALK"
 NOTE = "FRONT-WALK-IN-DRIVE"
+BEAVERTON = "or/washington/beaverton"
+WILSONVILLE = "or/clackamas/wilsonville"
+CLACKAMAS = "or/clackamas/_unincorporated"
+#: Beaverton's zones whose four homes on one lot are middle housing
+#: (``bdc.90.definitions.txt#L781-L790``), and those where row houses are.
+BVT_HOMES = frozenset({"RMA", "RMB", "RMC", "CM-RM"})
+BVT_ROWS = BVT_HOMES | {"MR", "CM-MR"}
+#: Table 1001-1's middle housing rows leave Section 1005 blank in these.
+CLACK_HOMES = frozenset({"R5", "R7", "R8.5", "R10", "R15", "R20", "R30", "VR45", "VR57"})
 CITES = {
     "commercial": "or/multnomah/portland/33.130/33.130.240.txt#L10-L39",
     "multi": "or/multnomah/portland/33.120/33.120.255.txt#L12-L43",
     "employment": "or/multnomah/portland/33.140/33.140.240.txt#L9-L37",
+    "beaverton homes": "or/washington/beaverton/60.55/60.55.25.txt#L45-L50",
+    "beaverton": "or/washington/beaverton/60.05/60.05.20.txt#L119-L128; or/washington/beaverton/60.55/60.55.25.txt#L55-L66",
+    "wilsonville": "or/clackamas/wilsonville/4/4.154.txt#L8-L17",
+    "clackamas": "or/clackamas/_unincorporated/1005/1005.02.txt#L11-L36; or/clackamas/_unincorporated/1001/1001.03.txt#L64-L90",
 }
 #: The fact kept with the foundation's.
 KEY = "front_walk"
@@ -118,6 +145,12 @@ class Rule:
     near_ft: float
     in_drive: bool
     off_homes: bool
+    #: One front door to one street is all, by any way, however long.
+    one: bool = False
+    #: The joined doors reach the parking too.
+    parking: bool = False
+    #: The code asks a walk nobody measures here: never GREEN.
+    unread: bool = False
 
     @property
     def cite(self) -> str:
@@ -130,8 +163,10 @@ def rule_of(lot: Any, rules: Any, design: Any) -> Rule | None:
     from flats.score.paper import townhouse_only
 
     zone = str(lot.zone)
-    if lot.layer_id != LAYER or lot.edges is None or lot.lot_geom is None:
+    if lot.edges is None or lot.lot_geom is None:
         return None
+    if lot.layer_id != LAYER:
+        return _elsewhere(str(lot.layer_id), zone, getattr(design, "plat", None) is Plat.unit_lots or townhouse_only(rules))
     district = str(getattr(lot, "plan_parking", "") or "") in ("EC", "GA")
     if zone not in COMMERCIAL | MULTI | EMPLOYMENT and not district:
         return None
@@ -145,12 +180,27 @@ def rule_of(lot: Any, rules: Any, design: Any) -> Rule | None:
     return Rule("multi", WALK_FT, lot.lot_geom.area > SITE_SQFT, FAR_DOOR_FT, True, False)
 
 
+def _elsewhere(layer: str, zone: str, rows: bool) -> Rule | None:
+    """The walk another place asks (module docstring); ``rows`` for a plan of
+    attached houses, each on its own lot."""
+    if layer == BEAVERTON:
+        if zone in (BVT_ROWS if rows else BVT_HOMES):
+            return Rule("beaverton homes", 5.0, False, 0.0, True, False, one=True)
+        return Rule("beaverton", 10.0, True, 0.0, False, False, unread=True)
+    if layer == WILSONVILLE:
+        return Rule("wilsonville", 5.0, True, 0.0, False, False, parking=True)
+    if layer == CLACKAMAS and zone not in CLACK_HOMES:
+        return Rule("clackamas", 5.0, True, 0.0, False, False, unread=True)
+    return None
+
+
 def asked(s: Any) -> bool:
     """Whether the doors' steps of ``s``'s plan are kept for the walk."""
     lot = getattr(s, "screened_on", None) or getattr(s, "lot", None)
-    if getattr(lot, "layer_id", None) != LAYER:
+    if getattr(lot, "layer_id", None) not in (LAYER, BEAVERTON, WILSONVILLE):
         return False
-    return rule_of(lot, s.rules, s.design) is not None
+    rule = rule_of(lot, s.rules, s.design)
+    return rule is not None and not rule.unread
 
 
 # --- the walk on one plan -----------------------------------------------------------
@@ -341,11 +391,12 @@ def walk(
     doors = doors_of(steps, rule.wide_ft)
     if not any(d.front for d in doors) or not street_lines:
         return {"ok": False, "words": "no front door or street line is read on the plan"}
-    first = _walk_on(rule, lot, lot.difference(shapely.union_all([*solid, paved])), outside, building, doors, street_lines)
+    stalls = _poly(drawing.get("court"))
+    first = _walk_on(rule, lot, lot.difference(shapely.union_all([*solid, paved])), outside, building, doors, street_lines, stalls, standoff_ft)
     if first is None:
         return {"ok": True}
     if rule.in_drive and not paved.is_empty:
-        second = _walk_on(rule, lot, lot.difference(shapely.union_all(solid)), outside, building, doors, street_lines)
+        second = _walk_on(rule, lot, lot.difference(shapely.union_all(solid)), outside, building, doors, street_lines, stalls, standoff_ft)
         if second is None:
             return {"ok": True, "in_drive": True, "words": first}
         first = second
@@ -354,6 +405,7 @@ def walk(
 
 def _walk_on(
     rule: Rule, lot: Any, ground: Any, outside: Any, building: Any, doors: Sequence[Door], street_lines: Sequence[Line],
+    stalls: Any, standoff_ft: float,
 ) -> str | None:
     """What the walk has no room for on ``ground``, in plain words; None
     where it has all."""
@@ -379,6 +431,11 @@ def _walk_on(
         """The door's starts with a way to the street."""
         got = [(*on, ft) for at, ft in d.starts if (on := _into(out, at)) is not None]
         return [(i, at, ft) for i, at, ft in got if not ends[i].is_empty]
+
+    if rule.one:
+        if at_line or any(ways(d) for d in front):
+            return None
+        return f"no front door has a clear way {rule.wide_ft:g} ft wide from its steps to the street"
 
     # One front door's walk to the street, no longer than the code's limit.
     within = building.distance(every) <= NEAR_STREET_FT
@@ -435,6 +492,10 @@ def _walk_on(
         return f"no clear walk {rule.wide_ft:g} ft wide joins the front doors to one another"
     if far and not any(ways(d) for d in far):
         return f"the walk joining the front doors has no way {rule.wide_ft:g} ft wide to the street"
+    if rule.parking and far and not stalls.is_empty:
+        reach = half + max(standoff_ft, 0.0) + NEAR_TOL_FT
+        if not any(own[i].distance(stalls) <= reach for i in set.intersection(*at_part.values())):
+            return f"the walk joining the front doors has no way {rule.wide_ft:g} ft wide to the parking"
     return None
 
 
@@ -474,6 +535,8 @@ def read(s: Any, facts: Mapping[str, Any] | None, drawing: Mapping[str, Any] | N
     rule = rule_of(lot, s.rules, s.design)
     if rule is None:
         return None
+    if rule.unread:
+        return {"ok": False, "words": "the walk this zone asks from the front doors is not measured", "cite": rule.cite}
     steps = (facts or {}).get(STEPS)
     if not steps or not (drawing or {}).get("building"):
         return {"ok": False, "words": "the doors' steps are not measured", "cite": rule.cite}
@@ -491,7 +554,7 @@ def room_for(s: Any, drawing: Mapping[str, Any] | None) -> StairRoom | None:
     lot = getattr(s, "screened_on", None) or s.lot
     rule = rule_of(lot, s.rules, s.design)
     steps = (s.foundation or {}).get(STEPS)
-    if rule is None or not steps or not (drawing or {}).get("building"):
+    if rule is None or rule.unread or not steps or not (drawing or {}).get("building"):
         return None
     doors = [d for d in doors_of(steps, rule.wide_ft) if d.front and "street end" not in d.name]
     if not doors:
@@ -586,7 +649,8 @@ def checked(
     def one(s: Any) -> Any:
         if held_plan.rank(s) != held_plan.GREEN or (at := look(s)) is None:
             return s
-        if not at["ok"] and not _SEARCH.get():
+        rule = rule_of(getattr(s, "screened_on", None) or s.lot, s.rules, s.design)
+        if not at["ok"] and not _SEARCH.get() and not (rule is not None and rule.unread):
             design = next((d for d in designs if d.key == s.design.key), s.design)
             room = room_for(s, shown(s.drawing))
             for ask in (design, *(() if room is None else (design.reserving(room),))):
@@ -597,7 +661,7 @@ def checked(
         s = dataclasses.replace(s, foundation={**(s.foundation or {}), KEY: at})
         from flats.score.screen import CLOSER_LOOK_FRONT_WALK, FRONT_WALK_IN_DRIVE
 
-        if at.get("in_drive"):
+        if at.get("in_drive") and not (rule is not None and rule.one):
             return noted(s, NOTE, FRONT_WALK_IN_DRIVE, f"off the drive, {at['words']} ({at['cite']})")
         if at["ok"]:
             return s

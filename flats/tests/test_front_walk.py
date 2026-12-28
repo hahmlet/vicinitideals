@@ -382,3 +382,75 @@ def test_unmeasured_steps_are_held_only_where_there_is_ground_to_measure_them_on
     assert look(None) is plan
     out = look(object())
     assert CLOSER_LOOK_FRONT_WALK in out.signed.reasons and "not measured" in str(out.signed.flags)
+
+
+# --- outside Portland (FOLLOWUPS 567) -------------------------------------------------
+
+BVT = fw.Rule("beaverton homes", 5.0, False, 0.0, True, False, one=True)
+WIL = fw.Rule("wilsonville", 5.0, True, 0.0, False, False, parking=True)
+
+
+def test_the_other_places_still_say_what_the_module_reads() -> None:
+    at = DOCS / "or"
+    for name, line, words in (
+        ("washington/beaverton/60.55/60.55.25.txt", 45, "Middle Housing"),
+        ("washington/beaverton/60.55/60.55.25.txt", 47, "at least one main entrance"),
+        ("washington/beaverton/60.55/60.55.25.txt", 49, "minimum of 5 feet wide"),
+        ("washington/beaverton/60.55/60.55.25.txt", 50, "including a driveway"),
+        ("washington/beaverton/60.55/60.55.25.txt", 60, "building entrances to one another"),
+        ("clackamas/wilsonville/4/4.154.txt", 12, "all primary building entrances"),
+        ("clackamas/wilsonville/4/4.154.txt", 17, "not less than five feet wide"),
+        ("clackamas/_unincorporated/1001/1001.03.txt", 66, "R-5, R-7, R-8.5, R-10, R-15, R-20, R-30, VR-4/5, and VR-5/7"),
+        ("clackamas/_unincorporated/1001/1001.03.txt", 76, "all other zoning districts"),
+    ):
+        assert words in (at / name).read_text(encoding="utf-8").splitlines()[line - 1], (name, line)
+
+
+@pytest.mark.parametrize("zone, plat, unread", [
+    ("RMC", None, False), ("CM-RM", None, False), ("RMA", Plat.unit_lots, False),
+    ("MR", None, True), ("MR", Plat.unit_lots, False), ("CS", None, True), ("CS", Plat.unit_lots, True),
+])
+def test_beaverton_asks_one_way_of_middle_housing_and_more_elsewhere(zone, plat, unread) -> None:
+    got = _rule(_lot(zone, layer_id=fw.BEAVERTON), plat=plat)
+    assert got.unread is unread and (unread or got == BVT)
+
+
+def test_clackamas_asks_its_walks_only_outside_the_middle_housing_districts() -> None:
+    assert _rule(_lot("R10", layer_id=fw.CLACKAMAS)) is None
+    assert _rule(_lot("MR1", layer_id=fw.CLACKAMAS)).unread
+    assert _rule(_lot("PDR3", layer_id=fw.WILSONVILLE)) == WIL
+
+
+def test_one_way_to_the_street_may_be_long_or_the_drive_itself() -> None:
+    lot, drawing, steps = _end_on(9.0)
+    got = fw.walk(BVT, lot, drawing, steps, STREET)
+    assert got == {"ok": False, "words": "no front door has a clear way 5 ft wide from its steps to the street"}
+    assert fw.walk(BVT, *_end_on(10.0)[:3], STREET) == {"ok": True}
+    lot, drawing, steps = _end_on(16.0, lane=_ring(50, 0, 60, 120))
+    assert fw.walk(BVT, lot, drawing, steps, STREET)["ok"]
+
+
+def test_joined_doors_reach_the_parking_too() -> None:
+    lot, drawing, steps = _end_on(12.0)
+    # Behind the row, open to the side yard the walk runs down; then not.
+    drawing["court"] = _ring(0, 120, 60, 150)
+    assert fw.walk(WIL, lot, drawing, steps, STREET) == {"ok": True}
+    drawing.update(court=_ring(0, 60, 23, 92), lane=_ring(0, 0, 23, 60))
+    lot = box(0, 0, 60, 92)
+    assert "to the parking" in fw.walk(WIL, lot, drawing, steps, STREET)["words"]
+
+
+def test_a_zone_whose_walk_nobody_measures_is_never_green(monkeypatch) -> None:
+    plan = _plan("a")
+    plan = dataclasses.replace(plan, lot=_lot("CS", layer_id=fw.BEAVERTON), foundation=None)
+    monkeypatch.setattr(_Plan, "rules", _Rules(), raising=False)
+    seen = []
+    (out,) = fw.checked(plan.lot, [plan.design], [plan], again=lambda *a: seen.append(a), shown=lambda d: d, terrain=object())
+    assert out.signed.colour is flag_plan.Colour.yellow and not seen
+    assert fw.CITES["beaverton"] in str(out.signed.flags)
+
+
+def test_beavertons_way_over_the_drive_is_no_note(monkeypatch) -> None:
+    monkeypatch.setattr(fw, "rule_of", lambda *a: BVT)
+    _, out = _checked(monkeypatch, {"bad": {"ok": True, "in_drive": True, "words": "x", "cite": ""}})
+    assert out.signed.flags == ()
