@@ -16145,7 +16145,19 @@ def _foundation_one(
         got = better(foundation_cap.near_room(cur)) or better(stair_slide.slid_room(
             (cur, first), lambda x: foundation_cap.facts_of(x, terrain=terrain, **cap_inputs(x))
         ))
-        got = got or _against_the_wall(lot, design, first, answer, placed)
+        if got is not None:
+            return got if _colour_rank(got) == _GREEN_RANK else dataclasses.replace(answer, spare=got)
+    if _red(answer) and not _red(s) and (_stair_red(answer) or _cap_red(answer)):
+        # Every other car park beside the building before the RED stands
+        # (FOLLOWUPS 585), kept the same way.
+        base = s if _red(first) else first
+        got = None
+        for look in (_other_courts, _against_the_wall):
+            found = look(lot, design, base, first, answer, placed)
+            if found is not None and (got is None or _colour_rank(found) > _colour_rank(got)):
+                got = found
+            if got is not None and _colour_rank(got) >= _colour_rank(base):
+                break
         if got is not None:
             return got if _colour_rank(got) == _GREEN_RANK else dataclasses.replace(answer, spare=got)
     return answer
@@ -16165,6 +16177,11 @@ def _stair_red(x: Screened) -> bool:
         for v in (x.signed, x.screening)
         for r in (foundation_cap.STAIR_ROOM, foundation_cap.STAIR_SHARED)
     )
+
+
+def _cap_red(x: Screened) -> bool:
+    """Whether ``x`` is RED with a door over the six-step cap."""
+    return any(b.check == foundation_cap.CHECK for v in (x.signed, x.screening) for b in v.binds)
 
 
 def _fixes_offered(design: Design, rules: ZoneResolution, facts: LotFacts, fit: Fit) -> tuple[Fix, ...]:
@@ -16237,9 +16254,33 @@ def _other_stair_fixes(
     return held or _fixes_noted(answer, tried)
 
 
+def _other_courts(
+    lot: QuadfitLot,
+    design: Design,
+    base: Screened,
+    first: Screened,
+    answer: Screened,
+    placed: Callable[[Screened, StairRoom | None], Screened],
+) -> Screened | None:
+    """The plan of ``answer``, RED on its steps' height or their room, on
+    another court beside its building; None where it is RED on every one
+    (FOLLOWUPS 585).
+
+    The fit takes the first room to turn the lot holds, before anyone reads the
+    steps, and each has its own size: another stands the building elsewhere.
+    :func:`_other_stair_fixes` tries the rest only with room already kept for
+    the first spot's steps, and only where room was what they lacked. Here each
+    starts from the first spot the building fits beside it, and a door over the
+    cap asks too (three Troutdale lots of release 38's trial)."""
+    if first.fit is None or not first.fit.beside or (taken := _fix_taken(first)) is None:
+        return None
+    return _courts_beside(lot, design, base, first, placed, StairRoom(fixes_tried=(tuple(taken),)))
+
+
 def _against_the_wall(
     lot: QuadfitLot,
     design: Design,
+    base: Screened,
     first: Screened,
     answer: Screened,
     placed: Callable[[Screened, StairRoom | None], Screened],
@@ -16263,20 +16304,23 @@ def _against_the_wall(
         return None
     if not any(f.dead_end_ft for f in _fixes_offered(design, first.rules, first.facts, first.fit)):
         return None
-    return _courts_beside(lot, design, first, placed, StairRoom(by_wall=True))
+    return _courts_beside(lot, design, base, first, placed, StairRoom(by_wall=True))
 
 
 def _courts_beside(
     lot: QuadfitLot,
     design: Design,
+    base: Screened,
     first: Screened,
     placed: Callable[[Screened, StairRoom | None], Screened],
     start: StairRoom,
 ) -> Screened | None:
     """The best not RED of the plan stood on each court beside the building
     ``start`` leaves it, in the ledger's order, each from the first spot the
-    building fits; None where every one is RED. The first as good as ``first``
-    ends it: none is let read better but one that passes outright."""
+    building fits; None where every one is RED. ``base`` is what the first plan
+    read before its steps made it RED (``first`` is it with them read): the
+    first as good ends it, for none is let read better but one that passes
+    outright (:func:`flats.ingest.foundation_cap.reconciled`)."""
     if design.stairs is not None and design.stairs.spot:
         return None  # stood on one spot already read door by door
     best: Screened | None = None
@@ -16287,10 +16331,10 @@ def _courts_beside(
         last = placed(first, start.model_copy(update={"fixes_tried": tuple(tried)}))
         if last.fit is None or not last.fit.beside:
             break
-        got = foundation_cap.reconciled(first, last)
+        got = last if _red(last) else foundation_cap.reconciled(base, last)
         if _colour_rank(got) > (0 if best is None else _colour_rank(best)):
             best = _fixes_noted(got, tried)
-        if best is not None and _colour_rank(best) >= _colour_rank(first):
+        if best is not None and _colour_rank(best) >= _colour_rank(base):
             break
         if (taken := _fix_taken(last)) is None:
             break

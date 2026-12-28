@@ -230,3 +230,56 @@ def test_the_arrangement_is_kept_wherever_the_plan_is_stood_again(green) -> None
     assert fc.next_room(s).by_wall and fc.near_room(s).by_wall
     kept = known_plan._room_of({"stair_room": {"kept": StairRoom(by_wall=True).model_dump()}})
     assert kept["by_wall"] is True
+
+
+# --- every other car park beside the building ---------------------------------
+
+STALLS = Fix(stall_ft=0.5, dead_end_ft=10.0)
+
+
+def test_the_next_car_park_is_tried_at_the_first_spot_the_building_fits(green, monkeypatch) -> None:  # noqa: F811
+    """1S3E01DC  -00800: the aisle 2 ft wider was taken, and its steps had no
+    room; the stalls half a foot wider clear them where the building first
+    stands, and were only tried with 3 ft kept for the other spot's steps."""
+    def clears(room, fit):
+        return fit.court_fix == STALLS and not room.flank_ft and not room.by_wall
+
+    out, _ = _screened(monkeypatch, green, clears, offered=(WIDER, STALLS))
+    assert out.signed.colour is flag_plan.Colour.green
+    assert out.fit.court_fix == STALLS and out.design.stairs.fixes_tried == (tuple(WIDER),)
+    assert out.foundation["stair_room"]["fixes_tried"] == [list(WIDER)]
+
+
+def _capped_loop(monkeypatch, green, low, *, offered=(WIDER, STALLS), before=lambda s: s):  # noqa: F811
+    """A lot whose doors stand over the cap but on a court in ``low``."""
+    def cap(s, **kw):
+        s = dataclasses.replace(s, foundation={"state": "fits", "stair_room": {"hits": [], "need": NEED}})
+        if s.fit.court_fix in low:
+            return s
+        bind = flag_plan.Bind(fc.CHECK, 52.0, 48.0, 4.0)
+        over = dataclasses.replace(s.signed, triage=Triage.red, binds=(bind,))
+        return dataclasses.replace(s, signed=over, screening=over)
+
+    _screened(monkeypatch, before(green), lambda room, fit: True, offered=offered)  # its fakes, then this cap
+    monkeypatch.setattr(fc, "checked", cap)
+    s = dataclasses.replace(
+        before(green), fit=dataclasses.replace(green.fit, beside=True, column=False, court_fix=offered[0]))
+    kw = dict(rules=None, policy=None, relief=None, step_deg=30.0, roads=None, terrain=object())
+    (got,) = q.foundation_checked(s.lot, [s.design], [s], **kw)
+    return got
+
+
+def test_doors_over_the_cap_ask_for_the_next_car_park_too(green, monkeypatch) -> None:  # noqa: F811
+    """1N3E36BD  -03200: RED on its steps' height beside the first car park."""
+    got = _capped_loop(monkeypatch, green, {STALLS})
+    assert got.signed.colour is flag_plan.Colour.green and got.fit.court_fix == STALLS
+    got = _capped_loop(monkeypatch, green, set())
+    assert got.signed.colour is flag_plan.Colour.red and got.spare is None
+
+
+def test_a_plan_held_before_its_steps_is_held_on_the_next_car_park_for_the_same(green, monkeypatch) -> None:  # noqa: F811
+    from flats.tests.test_stair_room import _yellow
+
+    got = _capped_loop(monkeypatch, green, {STALLS}, before=_yellow)
+    (got,) = q.spared([got])
+    assert got.signed.colour is flag_plan.Colour.yellow and got.fit.court_fix == STALLS
