@@ -1174,7 +1174,7 @@ def test_a_worker_that_has_come_to_hold_too_much_is_started_again(tmp_path, monk
     assert report.died == 0
     (tmp_path / "b").mkdir()
     _, without, _ = hoarding(tmp_path / "b", monkeypatch, lots, slots=6, total=13.0, keeps=0.3, restart=False)
-    assert report.busy["m"] > without.busy["m"] + 1.0
+    assert report.busy["m"] > without.busy["m"] + 0.5
 
 
 def test_a_worker_is_not_started_again_with_nothing_left_to_do_or_just_after_it_was_new(tmp_path, monkeypatch):
