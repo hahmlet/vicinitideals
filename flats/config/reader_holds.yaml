@@ -356,3 +356,19 @@ lots:
   "22E07DD00243": {item: 573, why: "the four parking spaces beside the building have not been shown to work: as drawn, a car cannot get in and out of every space within a three-point turn"}
   "22E07DD00244": {item: 573, why: "the four parking spaces beside the building have not been shown to work: as drawn, a car cannot get in and out of every space within a three-point turn"}
   "22E19BD03800": {item: 573, why: "the four parking spaces beside the building have not been shown to work: as drawn, a car cannot get in and out of every space within a three-point turn"}
+  # The rest of 576's sharper suspects, read 2026-12-28: a neighbour's way on the lot, not measured (ruling 2026-12-23-others-way-off-the-lot).
+  "1N1E13DC  -04400": {item: 576, why: "one driveway sits across the line with the home next door and is the way to both rear garages; this plan's drive is drawn on it"}
+  "1N1E14DB  -16000": {item: 576, why: "the paved driveway to the garage next door runs about 3 ft onto this lot, and the parking is drawn over about a foot and a half of it"}
+  "1N1W01CD  -13600": {item: 576, why: "the driveway to the rear garage next door uses a strip about 3 to 4 ft wide inside this lot, up to the fence, and the parking and drive are drawn on part of it"}
+  "1N2E32DA  -06800": {item: 576, why: "the home next door appears to reach its paved back yard across this lot's parking lot, where the parking and building are drawn; not settled"}
+  "1S2E07DB  -14500": {item: 576, why: "the home next door has no driveway of its own seen, and a garage roof that sits across the line opens onto this lot's driveway, where the drive and parking are drawn; not settled"}
+  "1S2E19DA  -08900": {item: 576, why: "the only way seen to the shop and rear yard next door is a driveway across the line, about 4 to 5 ft of it on this lot, and this plan's drive is drawn on it"}
+  "1N2E22DD  -04000": {item: 576, why: "one driveway sits across the line with the apartments next door and is the way to their rear parking; this plan's drive is drawn on it"}
+  "1S1E19BB  -04700": {item: 576, why: "the map draws the driveway next door about 6 ft inside this lot, close against the drawn building, and trees hide the ground in every photo; not settled"}
+  "1N1E06DD  -04700": {item: 576, why: "a fenced back lane behind several homes runs through the rear of this lot to the street, and the building and parking are drawn on it"}
+  "1N1E35DB  -05200": {item: 576, why: "the parking behind the house next door is reached only across this lot's parking lot, as far as a photo shows, and the building and parking are drawn on the way in; one owner may hold both lots, which nobody has checked"}
+  "1N2E32DA  -06900": {item: 576, why: "a row of the church's parking spaces next door sits across the line and is reached from this lot's pavement, where the parking is drawn; the church has another entrance, so this is not settled"}
+  "1N2E35DA  -05300": {item: 576, why: "the paved driveway to the house behind sits across the line and bends about 10 ft onto the rear of this lot, where the parking is drawn"}
+  "1N2E36DA  -04500": {item: 576, why: "a driveway from the street crosses this lot into the back of the lot next door, and the building and parking are drawn on it; whether next door needs it is not settled"}
+  "1S2E15DA  -00600": {item: 576, why: "the front driveway of the building next door runs on across this lot to the street, and the building and parking are drawn on it; the other building may be the same property; not settled"}
+  "22E17DA01200": {item: 576, why: "the only driveway seen to the house on the southwest side crosses the rear of this lot, and the corner of the parking is drawn right at its edge; nobody has measured how wide a strip it takes"}
