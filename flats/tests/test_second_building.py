@@ -79,6 +79,31 @@ def test_the_shared_ledgers_are_left_as_they_were(tmp_path: Path) -> None:
     assert not hasattr(TwoRowCourt, "end_fed")
 
 
+def test_the_drives_that_meet_an_eight_stall_court_are_read_by_this_pass_alone(tmp_path: Path) -> None:
+    from flats.score import drive_mouth, turns
+
+    path, key = tmp_path / "eight.json", (8, 9, 18, 99, 0)
+    path.write_text(json.dumps({
+        "turn_ft": turns.TURN_FT,
+        "mouths": [{"court": list(key), "drives": [[12, 7, 10, True], [12, 3, 0, False]]}],
+    }), encoding="utf-8")
+    before = dict(drive_mouth._held())
+    with sb.car_turns(path):
+        # One a car could not use is held, never offered.
+        assert drive_mouth.passing(key) == (drive_mouth.Drive(12.0, 7.0, 10.0),)
+    assert drive_mouth.passing(key) == ()
+    assert drive_mouth._held() == before
+
+
+def test_a_drive_down_the_middle_of_an_eight_stall_court_needs_no_widening() -> None:
+    from flats.score import drive_mouth
+
+    with sb.car_turns():
+        plain = [d for d in drive_mouth.passing((8, 9, 18, 26, 0)) if not d.flare_ft]
+    assert (20.0, 3.0) in {d[:2] for d in plain}
+    assert (20.0, 0.0) not in {d[:2] for d in plain}
+
+
 def test_a_ledger_for_another_car_is_not_read(tmp_path: Path) -> None:
     from flats.score import turns
 

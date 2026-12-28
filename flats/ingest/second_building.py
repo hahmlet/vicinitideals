@@ -173,21 +173,30 @@ def _car_park_rules(n: rules8.EightHomes, drive_ft: float | None) -> dict[str, A
 @contextlib.contextmanager
 def car_turns(path: Path = LEDGER) -> Iterator[None]:
     """The eight-stall courts' own answers to whether a car can use every stall,
-    in reach only while this pass screens a lot. A bent drive into two rows is
+    and off which drives meeting the court's end (``mouths``), in reach only
+    while this pass screens a lot. A bent drive into two rows is
     one nothing can drive a car over (:mod:`flats.fit.drive_bend` reads
     ``end_fed`` off every court, and drives none that says yes): not GREEN."""
     from flats.fit.two_rows import TwoRowCourt
-    from flats.score import turns, two_rows
+    from flats.score import drive_mouth, turns, two_rows
 
     held = json.loads(path.read_text(encoding="utf-8")) if path.is_file() else {}
     if held and held.get("turn_ft") != turns.TURN_FT:
         held = {}
-    added: list[tuple[dict[str, Any], str]] = []
+    mouths = {
+        tuple(map(float, row["court"])): tuple((drive_mouth.Drive(*map(float, d[:3])), bool(d[3])) for d in row["drives"])
+        for row in held.get("mouths", ())
+    }
+    added: list[tuple[dict[Any, Any], Any]] = []
     unread = not hasattr(TwoRowCourt, "end_fed")
     try:
         if unread:
             TwoRowCourt.end_fed = True
-        for ledger, rows in ((turns._LEDGER, held.get("shapes", {})), (two_rows._LEDGER, held.get("two_rows", {}))):
+        for ledger, rows in (
+            (turns._LEDGER, held.get("shapes", {})),
+            (two_rows._LEDGER, held.get("two_rows", {})),
+            (drive_mouth._held(), mouths),
+        ):
             for key, answer in rows.items():
                 if key not in ledger:
                     ledger[key] = answer
