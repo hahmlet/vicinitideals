@@ -1,10 +1,11 @@
-"""Price per home on the Lots page and the lot page (FOLLOWUPS 66).
+"""Price per home on the Lots page and the lot page (FOLLOWUPS 66 and 561).
 
 Held here: the stored price columns (``flats.lot_prices``) are filled from a
 lot's facts and its zone's density limits; the SQL form of the arithmetic
 (which the filter and the sort run over the whole county copy, on those stored
 columns) answers exactly what the Python form (which labels each row) answers;
-the filter keeps lots with no price and drops lots no pod fits; the colour
+the price is over the homes shown to fit; what the lot's size might hold is a
+second number beside it that no filter or sort reads; the filter keeps lots with no price; the colour
 never moves; and a query that runs past its clock gives a "too slow" page, not
 a hang.
 """
@@ -12,7 +13,6 @@ a hang.
 from __future__ import annotations
 
 from decimal import Decimal
-from html import unescape
 
 import pytest
 from httpx import AsyncClient
@@ -21,11 +21,12 @@ from sqlalchemy.exc import DBAPIError
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.api.routers import ui_flats
-from app.models.flats import FlatsLot, FlatsLotPrice
+from app.models.flats import FlatsLot, FlatsLotMark, FlatsLotPrice, FlatsLotResult
 from app.services import flats_price
 from flats.ingest import lot_prices
 from flats.score import price as price_calc
 from tests.api.test_ui_flats_lots import _login, _seed
+from tests.conftest import seed_org
 
 pytestmark = pytest.mark.asyncio
 
@@ -86,10 +87,11 @@ async def test_the_lots_page_shows_a_price_per_home_for_every_lot(client: AsyncC
     assert "Price per home" in page.text
     cells = page.text.split("ppu-cell")
     assert len(cells) == 4
-    # B: one pod = four homes, $100,000 / 4 = $25,000. No estimate on one pod.
-    assert "$25,000" in page.text
-    # A: two pods (after roads) = eight homes, $600,000 / 8 = $75,000, an estimate.
-    assert "$75,000" in page.text and "ESTIMATE" in page.text
+    cell = {t: page.text.split(t, 1)[1].split("ppu-cell", 1)[1].split("</td>", 1)[0] for t in (A, B)}
+    # A, green: one building of four, though its size could hold more: $600,000 / 4.
+    assert "$150,000" in cell[A] and "best estimate, over the 4 homes shown to fit" in cell[A]
+    # B, yellow: $100,000 / 4, and only if the building works there.
+    assert "$25,000" in cell[B] and "if 4 homes work here" in cell[B]
     # C: no county value -> says so, never a zero.
     assert "no price" in page.text
 
@@ -130,29 +132,113 @@ async def test_the_filter_keeps_cheap_lots_and_lots_with_no_price_and_never_chan
     filtered = await client.get("/flats/lots?ppu=1&ppu_max=30000")
 
     assert set(_rows(everything.text)) == {A, B, C}
-    # A ($75,000 a home) is out; B ($25,000) and C (no price) stay.
+    # A ($150,000 a home) is out; B ($25,000) and C (no price) stay.
     assert set(_rows(filtered.text)) == {B, C}
-    # Raising the ceiling brings A back.
-    assert set(_rows((await client.get("/flats/lots?ppu=1&ppu_max=80000")).text)) == {A, B, C}
+    # Raising the ceiling brings A back, at $150,000 and not at the $75,000 its size once gave.
+    assert set(_rows((await client.get("/flats/lots?ppu=1&ppu_max=80000")).text)) == {B, C}
+    assert set(_rows((await client.get("/flats/lots?ppu=1&ppu_max=150000")).text)) == {A, B, C}
     # The colour of a lot that stays is what it was without the filter.
     assert 'id="ppu-on"' in filtered.text
     assert "checked" in filtered.text.split('id="ppu-on"', 1)[1][:80]
 
 
-async def test_an_adjusted_pod_size_changes_the_price_and_the_cheapest_sort_orders_by_it(
+async def test_the_price_is_over_the_homes_shown_to_fit_however_big_the_lot_is(
     client: AsyncClient, session: AsyncSession
 ):
+    """FOLLOWUPS 561: the main price, its filter and its sort never use the lot's
+    size, and an old link that sets the old pod size changes nothing."""
     await _login(client, session)
     await _seed(session)
     await _priced(session)
+    lot = (await session.execute(select(FlatsLot).where(FlatsLot.tlid == A))).scalar_one()
+    lot.area_sqft = 90_000
+    await _refresh(session)
+    await session.commit()
 
-    # A 2,500 sf pod doubles the pods on B? 5,000 / 2,500 = 2 pods = 8 homes -> $12,500.
-    page = await client.get("/flats/lots?pod=2500&road=0")
-    assert "$12,500" in page.text
+    for url in ("/flats/lots", "/flats/lots?pod=2500&road=0"):
+        row = (await client.get(url)).text.split(A, 1)[1].split("</tr>", 1)[0]
+        assert "$150,000" in row and "best estimate, over the 4 homes shown to fit" in row
+    kept = await client.get("/flats/lots?ppu=1&ppu_max=149999")
+    assert set(_rows(kept.text)) == {B, C}
 
-    cheapest = await client.get("/flats/lots?sort=ppu")
-    text = cheapest.text
-    assert text.index(B) < text.index(A) < text.index(C)  # $25,000, $75,000, then no price last
+    text = (await client.get("/flats/lots?sort=ppu")).text
+    assert text.index(B) < text.index(A) < text.index(C)  # $25,000, $150,000, then no price last
+
+
+async def test_the_theoretical_maximum_is_shown_beside_the_price_and_never_filters(
+    client: AsyncClient, session: AsyncSession
+):
+    """Steph 2026-12-27, FOLLOWUPS 561: 3701 SE Van Water St's numbers."""
+    await _login(client, session)
+    await _seed(session)
+    await _priced(session)
+    lot = (await session.execute(select(FlatsLot).where(FlatsLot.tlid == A))).scalar_one()
+
+    async def shown(zone: str, area: float) -> tuple[str, str, dict]:
+        lot.zone, lot.area_sqft = zone, area
+        lot.facts = {**lot.facts, "assessor": {"total_value": 514_189}}
+        await session.commit()
+        await _refresh(session)
+        await session.commit()
+        row = (await client.get("/flats/lots")).text.split(A, 1)[1].split("</tr>", 1)[0]
+        page = (await client.get("/flats/lots/multnomah/1S2E08BA%20%20-09500")).text
+        report = (await client.get("/api/flats/lot/multnomah/1S2E08BA%20%20-09500")).json()
+        return row, page.split('id="lot-price"', 1)[1].split("lot-price-how", 1)[0], report["price"]
+
+    row, page, price = await shown("R7", 15_195)
+    assert "$128,547" in row and "$64,274" in row and row.index("$128,547") < row.index("$64,274")
+    assert "$128,547" in page and "$64,274" in page
+    for text_ in (row, page):
+        assert "best estimate, over the 4 homes shown to fit" in text_
+        assert "heoretical maximum" in text_ and "could hold 8 homes if the land is divided, not checked" in text_
+    assert round(price["per_home"]) == 128_547 and price["homes"] == 4
+    assert round(price["maximum"]["per_home"]) == 64_274 and price["maximum"]["homes"] == 8
+    # The filter reads the best estimate: a ceiling between the two leaves the lot out.
+    assert A not in (await client.get("/flats/lots?ppu=1&ppu_max=100000")).text
+    assert A in (await client.get("/flats/lots?ppu=1&ppu_max=130000")).text
+
+    row, page, price = await shown("R7", 13_000)  # too small for two lots of 7,000
+    assert "heoretical maximum" not in row + page and price["maximum"] is None
+    row, page, _ = await shown("RM2", 15_195)
+    assert "floor area limit only, not checked" in row and "buildings may cover was left out" in page
+    row, page, _ = await shown("EX", 15_195)  # allowed homes, but no one-lot limit read
+    assert "Zoning limit not read" in row and "Zoning limit not read" in page
+
+
+async def test_a_tree_mark_turns_the_words_yellow_with_the_lot(client: AsyncClient, session: AsyncSession):
+    await _login(client, session)
+    await _seed(session)
+    await _priced(session)
+    lot = (await session.execute(select(FlatsLot).where(FlatsLot.tlid == A))).scalar_one()
+    user = (await seed_org(session))[1]
+    session.add(FlatsLotMark(lot_id=lot.id, kind="trees", note="Big oak", created_by=user.id))
+    await session.commit()
+
+    row = (await client.get("/flats/lots")).text.split(A, 1)[1].split("</tr>", 1)[0]
+    page = (await client.get("/flats/lots/multnomah/1S2E08BA%20%20-09500")).text
+    for shown in (row, page.split('id="lot-price"', 1)[1]):
+        assert "if 4 homes work here" in shown and "shown to fit" not in shown
+
+
+async def test_a_red_lot_is_priced_for_comparison_only(client: AsyncClient, session: AsyncSession):
+    await _login(client, session)
+    await _seed(session)
+    await _priced(session)
+    lot = (await session.execute(select(FlatsLot).where(FlatsLot.tlid == A))).scalar_one()
+    for result in (await session.execute(select(FlatsLotResult).where(FlatsLotResult.lot_id == lot.id))).scalars():
+        result.tier = "red"
+        result.checks = {**result.checks, "verdict": "red", "if_signed": "red"}
+    await session.commit()
+
+    async def block() -> str:
+        page = (await client.get("/flats/lots/multnomah/1S2E08BA%20%20-09500")).text
+        return page.split('id="lot-price"', 1)[1].split("lot-price-how", 1)[0]
+
+    assert "$150,000" in await block() and "heoretical maximum" not in await block()
+    assert "for comparison only: 4 homes do not work here today" in await block()
+    lot.area_sqft = 3_000
+    await session.commit()
+    assert "fewer than 4 homes" in await block() and "$" not in await block()
 
 
 async def test_the_lot_page_shows_the_label_its_source_and_as_of_and_the_last_sale(
@@ -165,41 +251,15 @@ async def test_the_lot_page_shows_the_label_its_source_and_as_of_and_the_last_sa
     page = await client.get("/flats/lots/multnomah/1S2E08BA%20%20-09500")
     body = page.text.split('id="lot-price"', 1)[1].split("lot-verdict", 1)[0]
 
-    assert "$75,000" in body
-    assert "ESTIMATE" in body
-    assert "2 pods = 8 homes" in body
+    assert "$150,000" in body
+    assert "best estimate, over the 4 homes shown to fit" in body
+    assert "Only one building has been tried here" in body
     assert "County real market value" in body
     assert "RLIS 2026_08 release" in body
     assert "$250,000" in body and "2019-03-05" in body and "not used" in body
 
     none = await client.get("/flats/lots/clackamas/11E25AB%20%20-00300")
     assert "No county value on file" in none.text
-
-
-async def test_the_lot_page_explains_a_max_units_cap_without_changing_its_colour(
-    client: AsyncClient, session: AsyncSession, monkeypatch: pytest.MonkeyPatch
-):
-    await _login(client, session)
-    await _seed(session)
-    await _price(session, A, {"total_value": 360_000})
-    lot = (await session.execute(select(FlatsLot).where(FlatsLot.tlid == A))).scalar_one()
-    lot.area_sqft = 90_000
-    await session.commit()
-    url = "/flats/lots/multnomah/1S2E08BA%20%20-09500"
-    before = await client.get(url)
-    before_verdict = before.text.split('id="lot-verdict"', 1)[1].split('id="lot-price"', 1)[0]
-    monkeypatch.setattr(
-        ui_flats,
-        "_zone_caps",
-        lambda: {("or/multnomah/portland", "R5"): price_calc.ZoneCap(max_units=Decimal(8))},
-    )
-
-    page = await client.get(url)
-    assert page.status_code == 200
-    assert "2 pods = 8 homes" in page.text
-    assert "held down by the zone's maximum-unit cap (8 homes)" in unescape(page.text)
-    after_verdict = page.text.split('id="lot-verdict"', 1)[1].split('id="lot-price"', 1)[0]
-    assert after_verdict == before_verdict
 
 
 async def test_the_stored_row_carries_the_price_its_source_as_of_area_and_the_zone_caps(session: AsyncSession):
@@ -246,58 +306,6 @@ async def test_the_stored_row_carries_the_price_its_source_as_of_area_and_the_zo
     await session.rollback()
 
 
-async def test_sql_and_python_apply_the_max_units_cap_and_optional_net_density_area(
-    session: AsyncSession,
-):
-    await _seed(session)
-    await _price(session, A, {"total_value": 360_000})
-    await _price(session, B, {"total_value": 360_000}, net_area_sqft=17_424)
-    caps = {
-        ("or/multnomah/portland", "R5"): price_calc.ZoneCap(max_units=Decimal(8)),
-        ("or/multnomah/portland", "R2.5"): price_calc.ZoneCap(
-            du_per_acre=Decimal(10), density_on_net_area=True
-        ),
-    }
-    lots = (await session.execute(select(FlatsLot).where(FlatsLot.tlid.in_((A, B))))).scalars().all()
-    for lot in lots:
-        lot.area_sqft = 90_000
-    await session.flush()
-    await _refresh(session, caps)
-
-    cfg = price_calc.settings()
-    for lot in lots:
-        cap = caps[("or/multnomah/portland", lot.zone or "")]
-        sql_pods = flats_price.pods_column(cfg, literal(2))
-        got = (
-            await session.execute(
-                select(sql_pods).select_from(FlatsLotPrice).where(FlatsLotPrice.lot_id == lot.id)
-            )
-        ).scalar_one()
-        want = price_calc.price_per_home(90_000, lot.facts, cfg, cap=cap).pods
-        assert int(got) == want
-        if lot.tlid == A:
-            assert want == 2
-        else:
-            assert want == 1
-
-    # Without a stored net-area figure, the net-area density keeps its former
-    # gross-area basis: 10 homes/acre on 90,000 sf allows five whole pods.
-    await _price(session, B, {"total_value": 360_000})
-    await _refresh(session, caps)
-    lot_b = next(lot for lot in lots if lot.tlid == B)
-    sql_pods = flats_price.pods_column(cfg, literal(2))
-    got = (
-        await session.execute(
-            select(sql_pods).select_from(FlatsLotPrice).where(FlatsLotPrice.lot_id == lot_b.id)
-        )
-    ).scalar_one()
-    want = price_calc.price_per_home(
-        90_000, lot_b.facts, cfg, cap=caps[("or/multnomah/portland", "R2.5")]
-    ).pods
-    assert int(got) == want == 5
-    await session.rollback()
-
-
 async def test_a_lot_with_no_stored_price_row_reads_as_no_price_and_is_kept_by_the_filter(
     client: AsyncClient, session: AsyncSession
 ):
@@ -309,7 +317,7 @@ async def test_a_lot_with_no_stored_price_row_reads_as_no_price_and_is_kept_by_t
 
     page = await client.get("/flats/lots?ppu=1&ppu_max=1&sort=ppu")
 
-    # Nothing is priced, so a ceiling of $1 hides no lot that a pod fits on.
+    # Nothing is priced, so a ceiling of $1 hides no green or yellow lot.
     assert page.status_code == 200
     assert A in page.text and B in page.text
 
@@ -342,48 +350,64 @@ async def test_the_page_limits_are_set_for_the_request_and_a_timeout_gives_a_too
     assert not ui_flats._timed_out(other)
 
 
-async def test_sql_and_python_agree_on_pods_and_price_on_edge_lots(session: AsyncSession):
+async def test_sql_and_python_agree_on_homes_and_price_on_edge_lots(session: AsyncSession):
     """The filter runs the SQL form over stored columns; labels use Python.
-    Edge areas include the road threshold, exact pod, sliver, missing area,
-    capped zones, and every colour class (green and yellow keep one pod)."""
+    Edge areas include the smallest priced lot, a sliver, a missing area, every
+    kind of zone limit either side of four homes, and every colour class."""
     await _seed(session)
-    caps = {
-        ("or/multnomah/portland", "R5"): price_calc.ZoneCap(du_per_acre=Decimal(10)),
-        ("or/multnomah/portland", "R2.5"): price_calc.ZoneCap(unit_lot_sqft=Decimal(2500)),
-    }
+    portland = "or/multnomah/portland"
+    cap_sets = [
+        {},
+        {(portland, "R5"): price_calc.ZoneCap(du_per_acre=Decimal(10)),
+         (portland, "R2.5"): price_calc.ZoneCap(unit_lot_sqft=Decimal(2500))},
+        {(portland, "R5"): price_calc.ZoneCap(max_units=Decimal(3)),
+         (portland, "R2.5"): price_calc.ZoneCap(du_per_acre=Decimal(10), density_on_net_area=True)},
+        {(portland, "R5"): price_calc.ZoneCap(max_units=Decimal(4), unit_lot_sqft=Decimal(1000)),
+         (portland, "R2.5"): price_calc.ZoneCap(du_per_acre=Decimal(20), max_units=Decimal(8))},
+    ]
     cfg = price_calc.settings()
     lots = (await session.execute(select(FlatsLot).order_by(FlatsLot.id))).scalars().all()
-    areas = [None, 0, 100, 4499, 4500, 9000, 13_499.99, 13_500, 13_973, 20_000, 90_000, 1_000_000]
-    for lot in lots:
-        lot.facts = {**(lot.facts or {}), "assessor": {"total_value": 360_000}}
-    for area in areas:
-        for lot in lots:
-            lot.area_sqft = area
-        await session.flush()
-        await _refresh(session, caps)
-        for lot in lots:
-            for rank in (0, 1, 2, 3):
-                pods = flats_price.pods_column(cfg, literal(rank))
-                per_home = flats_price.per_home_column(cfg, pods)
-                got_pods, got_per = (
-                    await session.execute(
-                        select(pods, per_home).select_from(FlatsLotPrice).where(FlatsLotPrice.lot_id == lot.id)
-                    )
-                ).one()
-                cap = caps.get((ui_flats._pocket_of(lot.facts) or lot.jurisdiction, lot.zone or ""))
-                want = price_calc.price_per_home(area, lot.facts, cfg, cap=cap, keep_one=rank <= 1)
-                assert int(got_pods) == want.pods, (lot.tlid, area, rank)
-                if want.per_home is None:
-                    assert got_per is None, (lot.tlid, area, rank)
-                else:
-                    assert abs(Decimal(got_per) - want.per_home) < Decimal("0.01"), (lot.tlid, area, rank)
+    seen = set()
+    for caps in cap_sets:
+        for area in (None, 0, 100, 4499, 4500, 10_000, 17_424, 90_000, 1_000_000):
+            for net in (None, 0, 17_000, 17_424, 2_000_000):
+                for lot in lots:
+                    lot.area_sqft = area
+                    lot.facts = {
+                        **{k: v for k, v in (lot.facts or {}).items() if k != "net_area_sqft"},
+                        "assessor": {"total_value": 360_000},
+                        **({"net_area_sqft": net} if net is not None else {}),
+                    }
+                await session.flush()
+                await _refresh(session, caps)
+                columns = []
+                for rank in (0, 1, 2, 3):
+                    homes = flats_price.homes_column(cfg, literal(rank))
+                    columns += [homes, flats_price.per_home_column(homes)]
+                stored = {
+                    row[0]: row[1:]
+                    for row in (await session.execute(select(FlatsLotPrice.lot_id, *columns))).all()
+                }
+                for lot in lots:
+                    cap = caps.get((ui_flats._pocket_of(lot.facts) or lot.jurisdiction, lot.zone or ""))
+                    for rank in (0, 1, 2, 3):
+                        got_homes, got_per = stored[lot.id][2 * rank : 2 * rank + 2]
+                        want = price_calc.price_per_home(area, lot.facts, cfg, cap=cap, placed=rank <= 1)
+                        case = (lot.tlid, area, net, rank, cap)
+                        seen.add((rank, want.homes))
+                        assert got_homes == want.homes, case
+                        if want.per_home is None:
+                            assert got_per is None, case
+                        else:
+                            assert abs(Decimal(got_per) - want.per_home) < Decimal("0.01"), case
+    assert seen == {(0, 4), (1, 4), (2, 0), (2, 4), (3, 0), (3, 4)}
     await session.rollback()
 
 
 async def test_sql_with_no_caps_at_all_is_still_valid(session: AsyncSession):
     await _seed(session)
     await _refresh(session, {})
-    pods = flats_price.pods_column(price_calc.settings(), literal(0))
-    got = (await session.execute(select(pods).select_from(FlatsLotPrice).limit(1))).scalar_one()
-    assert int(got) >= 0
+    homes = flats_price.homes_column(price_calc.settings(), literal(0))
+    got = (await session.execute(select(homes).select_from(FlatsLotPrice).limit(1))).scalar_one()
+    assert got == 4
     await session.rollback()

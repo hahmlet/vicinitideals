@@ -790,6 +790,7 @@
   effect: Colour is unchanged; the Lots page carries a price-per-home label and filter.
   source: Steph 2026-10-10, amount 2026-12-27, FOLLOWUPS 66 and 550 (flats/config/price.yaml)
   encoded_in: [flats/config/price.yaml]
+  superseded_by: 2026-12-27-price-over-homes-shown-to-fit
 
 - id: 2026-10-14-existing-buildings-stay-green
   kind: ruling
@@ -13901,3 +13902,37 @@
   encoded_in:
     - flats/config/roll_red.yaml
     - flats/config/reader_holds.yaml
+
+- id: 2026-12-27-price-over-homes-shown-to-fit
+  kind: ruling
+  date: 2026-12-27
+  scope: {}
+  question: >-
+    A lot's price per home was divided by the homes its size might hold, so a 15,000
+    sq ft lot was priced over 8 homes though only one building of 4 had been shown to
+    fit. What should it be divided by?
+  ruling: >-
+    "Price per home should show the largest unit count that fits pernlot as green."
+    Then, seeing both numbers the same day: "Got it, so we're before we just assumed
+    by raw sq ft the maximum a lot could fit and devided it by that. The higher number
+    is our current best estimate, the lower number is the theoretical maximum"
+  effect: >-
+    Two numbers. BEST ESTIMATE, the main price:
+    The price is divided by 4, the homes of the one building FLATS places, on every
+    lot whatever its size, until a second building is proven on a lot. A YELLOW lot's
+    price is worded "if 4 homes work here"; a RED or unknown lot's is for comparison
+    only. The rest of the ruling it replaces stands: price per home is shown and
+    filtered on the Lots page (starting at $100,000 a home) and never changes a
+    lot's colour. The filter, the sort and the count use the best estimate only.
+    THEORETICAL MAXIMUM, smaller and beside it, on a GREEN or YELLOW lot where it is
+    more than 4 homes: the most the lot could hold by its size (4,500 sq ft a building,
+    25% for roads from 3 buildings), held to what the zone allows on one lot, or to
+    what it would allow if the land were divided. It is never checked, and says so; a
+    zone whose limit was not read says that too.
+  source: Steph 2026-12-27, in chat (FOLLOWUPS 561)
+  encoded_in:
+    - flats/config/homes_per_lot.yaml
+    - flats/score/homes_per_lot.py
+    - flats/config/price.yaml
+    - flats/score/price.py
+    - app/services/flats_price.py

@@ -56,7 +56,7 @@ async def test_stored_lot_best_matches_live_counts_and_list_order(
     await _login(client, session)
     run = await _seed(session)
     await _fill(session, run.id)
-    price = {**_price_params("0", "30000", "4500", "25"), "as_of": ""}
+    price = {**_price_params("0", "30000"), "as_of": ""}
 
     live_conditions = _lot_conditions("", "", "", lot=FlatsLot)
     stored_conditions = _lot_conditions("", "", "", lot=FlatsLotBest)
