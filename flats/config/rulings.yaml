@@ -13751,15 +13751,18 @@
     building) is under `approved` in window_rules.yaml: the factory has it in its main
     design (Factory-Sim 02f7d5ba). far_end_ab (two 60x60 and one 36x60 downstairs, one
     60x60 and one 36x60 upstairs, in the last home's end wall) is agreed on a true corner
-    only, by the place's own corner test, and is named only where nothing else tried
-    works; it is under `approved` too, and the factory has built it but on 2026-12-27 did
-    not have it in its main design yet. far_end_a (its
+    only, by the place's own corner test and where two of the lot's street lines really
+    meet (FOLLOWUPS 590: two streets a lot reaches at far ends are no corner; where the
+    place defines none, as in Washington County, the lines have to touch), and is named
+    only where nothing else tried works; it is under `approved` too, and the factory has
+    built it but on 2026-12-27 did not have it in its main design yet. far_end_a (its
     upstairs pair alone) was not asked and stays off.
   source: Steph 2026-12-27, a comment on the start-here page (FOLLOWUPS 187)
   encoded_in:
     - flats/config/window_rules.yaml
     - flats/config/building_glass.yaml
     - flats/ingest/window_check.py
+    - flats/ingest/true_corner.py
 - id: 2026-12-27-silent-window-count-is-glass-washington-county
   kind: ruling
   date: 2026-12-27
