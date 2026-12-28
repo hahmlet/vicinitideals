@@ -18,6 +18,7 @@ from shapely.geometry import LineString, Polygon  # noqa: E402
 
 from flats.fit import drive_bend as db  # noqa: E402
 from flats.fit.turning import Court  # noqa: E402
+from flats.fit.two_rows import TwoRowCourt  # noqa: E402
 from flats.ingest import court_spot, drive_bends, quadfit  # noqa: E402
 from flats.score import flags as flag_plan  # noqa: E402
 from flats.score.screen import CLOSER_LOOK_DRIVE_BEND, DRIVE_BENDS, Triage  # noqa: E402
@@ -90,6 +91,17 @@ def test_what_cannot_be_asked_is_none() -> None:
     assert not db.proven(odd) and db.car_fits(PLAN, EASY, LOT, [SOUTH], odd) is None
     assert db.car_fits(PLAN, EASY, LOT, [], COURT) is None
     assert db.car_fits(PLAN, EASY, LOT, [SOUTH], dataclasses.replace(COURT, lane_ft=0.0)) is None
+
+
+def test_two_facing_rows_off_a_bent_drive_are_not_asked() -> None:
+    """The measure holds one row of stalls, its cars nose away from the
+    building; the near of two rows faces it (FOLLOWUPS 569). None, which keeps
+    the lot off GREEN, by the lane and by the court's far end, straight or
+    bent -- and never a crash."""
+    two = TwoRowCourt(far=5, near=3, aisle_ft=24.0, lane_ft=12.0)
+    far_end = shapely.box(2, 0, 14, 120).union(shapely.box(2, 85, 26, 120))
+    for run, paved in ((EASY, False), (STRAIGHT, False), (HARD, False), (far_end, True)):
+        assert db.car_fits(PLAN, run, LOT, [SOUTH], two, court_paved=paved) is None
 
 
 def test_a_drive_into_the_courts_far_end_is_asked_whole(monkeypatch) -> None:
