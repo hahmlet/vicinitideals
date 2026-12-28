@@ -154,7 +154,7 @@ async def test_commands_dispatch_and_dry_runs_roll_back_without_committing(
     monkeypatch.setattr(flats_promote, "rollback_run", _rollback_run)
     monkeypatch.setattr(flats_promote, "prune", _empty)
     monkeypatch.setattr(flats_promote, "prune_runs", _empty)
-    monkeypatch.setattr(flats_promote, "works_as_leftovers", _empty)
+    monkeypatch.setattr(flats_promote, "lookup_leftovers", _empty)
 
     assert await flats_promote.main(args) == 0
     assert session.commits == 0

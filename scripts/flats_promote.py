@@ -36,7 +36,8 @@ the lot rows of retired copies older than the ``--keep`` most recent, so the
 database holds the copy in use, the one before it, and any candidates;
 ``prune-runs`` drops the results of every complete run but the ``--keep``
 newest (Steph, 2026-10-01: keep the last 3) and retires them, then clears the
-"Works as" lookup rows of every dropped run, earlier ones included, in batches.
+Lots page's lookup rows ("Works as" and best colours) of every dropped run,
+earlier ones included, in batches.
 ``prune-runs`` is a dry run unless ``--write`` is given.
 
 A re-screen of the copy in use (the rules or the screen changed, the ground
@@ -64,20 +65,21 @@ if str(REPO_ROOT) not in sys.path:
 from app.config import settings  # noqa: E402
 from app.models.flats import FlatsRun, FlatsSnapshot  # noqa: E402
 from app.services.flats_refresh import (  # noqa: E402
+    LOOKUP_TABLES,
     PromotionBlocked,
     PromotionError,
     candidate_run,
-    clear_works_as,
+    clear_lookup,
     drift,
     drift_markdown,
     gate,
+    lookup_leftovers,
     promote,
     promote_run,
     prune,
     prune_runs,
     rollback,
     rollback_run,
-    works_as_leftovers,
 )
 
 
@@ -280,21 +282,24 @@ async def _prune_runs(session: AsyncSession, args: argparse.Namespace) -> int:
     for row in pruned:
         print(f"run {row['run_id']} (snapshot {row['snapshot_id']}): {row['results']:,} results dropped, retired")
     # Read with the runs above already retired, so a dry run counts theirs too.
-    leftovers = await works_as_leftovers(session)
-    for row in leftovers:
-        print(f"run {row['run_id']}: {row['rows']:,} 'Works as' rows of a dropped run to clear")
+    leftovers = {table: await lookup_leftovers(session, table) for table in LOOKUP_TABLES}
+    for table, rows in leftovers.items():
+        for row in rows:
+            print(f"run {row['run_id']}: {row['rows']:,} {LOOKUP_TABLES[table]} rows of a dropped run to clear")
     if not args.write:
         await session.rollback()
         print("DRY RUN, rolled back: nothing was deleted. Add --write to do it.")
         return 0
     await session.commit()
-    for row in leftovers:
-        cleared = await clear_works_as(session, row["run_id"])
-        print(f"run {row['run_id']}: {cleared:,} 'Works as' rows cleared")
+    for table, rows in leftovers.items():
+        for row in rows:
+            cleared = await clear_lookup(session, table, row["run_id"])
+            print(f"run {row['run_id']}: {cleared:,} {LOOKUP_TABLES[table]} rows cleared")
     if pruned:
         print("run VACUUM (FULL, ANALYZE) flats.lot_results; to give the space back")
-    if leftovers:
-        print("run VACUUM (ANALYZE) flats.lot_works_as; so the space is used again")
+    for table, rows in leftovers.items():
+        if rows:
+            print(f"run VACUUM (ANALYZE) flats.{table}; so the space is used again")
     return 0
 
 
