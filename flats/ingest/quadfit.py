@@ -15684,6 +15684,7 @@ def cap_inputs(s: Screened) -> dict[str, Any]:
         street_yards=None if yards is None else yards.street, street_lines=_street_lot_lines(here),
         # Asked only where the floor is set lower into the slope (FOLLOWUPS 528).
         wall_ground=_wall_ground(s, here) if lowered_floor.ACTIVE.get() else None,
+        others=here.others_way.off,
         **drive_inputs(s),
     )
 
@@ -15705,7 +15706,7 @@ def _wall_ground(s: Screened, here: QuadfitLot) -> low_wall.WallGround:
     env = s.envelope
     if env is None or env.setbacks is None or here.lot_geom is None or here.edges is None:
         ring = env.geom if env is not None and env.geom is not None else shapely.Polygon()
-        whole = here.lot_geom if here.lot_geom is not None else shapely.Polygon()
+        whole = _less_carve(here.lot_geom, here.others_way.off) if here.lot_geom is not None else shapely.Polygon()
         return low_wall.WallGround(
             rule, ring, ring, whole, (rule.place, "quadfit", ring.wkb, whole.wkb, dug), pipes)
     sb = env.setbacks
@@ -22148,10 +22149,13 @@ def _stair_setbacks(
 
 
 def _stair_ground(s: Screened, here: QuadfitLot, setbacks: Setbacks) -> Any:
+    """The lot cut by ``setbacks``, less somebody else's road or only driveway
+    where the lot keeps its line (:attr:`flats.geom.others_way.Reading.off`):
+    nothing stands on that ground, a step or a low wall either (FOLLOWUPS 578)."""
     edges = sidewalk_in_strip(
         dedicated(here.edges, s.rules, here.zone), setbacks, s.rules, here.sidewalk_easement_ft
     )
-    return here.searches.ground(here.lot_geom, edges, setbacks, min_part_sqft=0.0)
+    return _less_carve(here.searches.ground(here.lot_geom, edges, setbacks, min_part_sqft=0.0), here.others_way.off)
 
 
 def stair_yards_of(s: Screened, here: QuadfitLot | None = None) -> StairYards | None:
@@ -22242,7 +22246,7 @@ def stair_lot_of(s: Screened) -> StairLot | None:
                 return StairLot(_stair_ground(s, here, got[0]), room.lot_ft)
         elif env is not None and env.geom is not None:
             return StairLot(env.geom, room.lot_ft)
-    return StairLot(lot, room.lot_ft)
+    return StairLot(_less_carve(lot, (s.screened_on or s.lot).others_way.off), room.lot_ft)
 
 
 #: A stall band's standing in the choice of front: Steph's ruling of
