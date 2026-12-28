@@ -198,7 +198,7 @@ def both(frame: Any, readings: Mapping[str, Mapping[str, Any]] | None = None) ->
     import pandas as pd
 
     readings = _all() if readings is None else readings
-    if "edges_json" not in frame.columns or not readings:
+    if not len(frame) or "edges_json" not in frame.columns or not readings:
         return frame, 0
     got = apply(frame, readings)
     again = [
