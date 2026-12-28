@@ -382,3 +382,4 @@ def test_unmeasured_steps_are_held_only_where_there_is_ground_to_measure_them_on
     assert look(None) is plan
     out = look(object())
     assert CLOSER_LOOK_FRONT_WALK in out.signed.reasons and "not measured" in str(out.signed.flags)
+    assert out.signed.colour.value == "yellow"

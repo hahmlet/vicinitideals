@@ -2051,7 +2051,7 @@ types:
     approved_on: null
     raised_from: [CLOSER_LOOK_WINDOWS_LINE]
   FRONT-DOOR-WALK:
-    description: "The hard walk Portland asks from the front doors to the street (3 ft wide for four homes on one lot, 6 ft where driveway_walkway_ft is held) has no clear ground past the precast steps on the drawn plan, nor at any other placement found (PCC 33.130.240, 33.120.255, 33.140.240; FOLLOWUPS 562)"
+    description: "The hard walk Portland asks from the front doors to the street (3 ft wide for four homes on one lot, 6 ft in the EX and EG zones and Columbia South Shore) has no clear ground past the precast steps on the drawn plan, nor at any other placement found (PCC 33.130.240, 33.120.255, 33.140.240; FOLLOWUPS 562)"
     kind: categorical
     risk: possible
     severity: 4
