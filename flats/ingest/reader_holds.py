@@ -34,7 +34,9 @@ FLAG = "READER-HOLD"
 
 def load(path: Path = CONFIG) -> dict[str, str]:
     """TLID -> the flag's words. A lot without an item or a reason is refused:
-    a hold nobody can settle would stand for ever. One a ruling settled names that."""
+    a hold nobody can settle would stand for ever. One a ruling settled names that.
+    The code lines a hold cites go in the closing bracket, where
+    :mod:`flats.score.cites` finds them and the lot page links them."""
     out: dict[str, str] = {}
     for tlid, said in (yaml.safe_load(path.read_text(encoding="utf-8")).get("lots") or {}).items():
         why = str((said or {}).get("why") or "").strip()
@@ -42,7 +44,7 @@ def load(path: Path = CONFIG) -> dict[str, str]:
         if not why or isinstance(item, int) == bool(ruling):
             raise ValueError(f"{path.name}: {tlid!r} needs a why and an item, or a why and a ruling")
         by = f"settled, ruling {ruling}" if ruling else f"FOLLOWUPS {item}"
-        out[str(tlid).rstrip()] = f"a person read this lot's plan: {why} ({by})"
+        out[str(tlid).rstrip()] = f"a person read this lot's plan: {why} ({'; '.join([by, *((said or {}).get('cite') or ())])})"
     return out
 
 
