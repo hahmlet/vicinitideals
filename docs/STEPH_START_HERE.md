@@ -1,6 +1,6 @@
 # Steph: start here
 
-Kept short by the agent. Last updated 2026-12-27, 4 PM PT. Phone copy (update it with this file): https://claude.ai/artifact/Ftvnnaq1vdX7fGVAXJySeq. Older items: [HUMAN_TODO.md](HUMAN_TODO.md).
+Kept short by the agent. Last updated 2026-12-27, 5 PM PT. Phone copy (update it with this file): https://claude.ai/artifact/Ftvnnaq1vdX7fGVAXJySeq. Older items: [HUMAN_TODO.md](HUMAN_TODO.md).
 
 ## Where things stand
 
@@ -12,6 +12,7 @@ Kept short by the agent. Last updated 2026-12-27, 4 PM PT. Phone copy (update it
 ## Waiting on your answer
 
 1. **Should the price per home count only the one building we've shown fits?** Today the Lots page divides the land price by how many homes the lot's size could hold, so a 15,000 sq ft lot is priced over 8 homes. We've only shown that one building of 4 fits. Of the 8,820 new green lots coming, 5,169 are at or under $100,000 a home that way, but only 1,240 with one building. Pick: yes, one building, with the other figure beside it. No colour changes.
+2. **A former gas station that is now a food shop:** does the ground clean-up risk still keep it yellow? Three Portland lots look like this in photos. Pick: yes, keep yellow.
 
 ## For you to do, when you like
 
