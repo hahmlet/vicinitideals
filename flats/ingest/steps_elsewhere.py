@@ -30,6 +30,14 @@ flatter spot listed for it may have its steps on the court or the lane. Where
 none cleared, and some failed for that room alone, the same way is screened
 once more with the least of those rooms kept (:func:`room_for`).
 
+A plan with its parking beside the building is moved only to a spot its drive
+is proven from. Where none is, its RED is no proof either: a spot whose steps
+clear and whose drive nobody has proven is a YELLOW (:func:`spot_checked`'s
+last look), and the end of the screen reads that drive as on any plan. And the
+first car park the lot holds is not the only one: where no spot clears beside
+it, each other the ledger offers is looked for the same way
+(:func:`_car_parks`; FOLLOWUPS 585).
+
 A very large lot is searched only as far as :data:`flats.ingest.all_holds.
 SWEPT_MAX` lets one be. A lot holding what no spot answers is screened the
 first way only: at best it turns YELLOW.
@@ -95,6 +103,8 @@ VERIFY_MAX = 12
 #: Searches of one plan (its size, its angle, its court's side) that may find
 #: nothing before the same screen of the lot stops looking for it.
 MISSES_MAX = 2
+#: Other car parks beside the building looked for, at most, on one lot.
+COURTS_MAX = 3
 #: Ways screened with a YELLOW in hand, at most, for a GREEN.
 PAST_YELLOW = 2
 #: How far apart the spots the lot's ground is first read at stand, and how
@@ -350,11 +360,13 @@ def opened(
     run: Callable[[Any, Any], Any | None],
     fronts: Callable[[Any], Sequence[float]],
     fronting: Callable[[Any], contextlib.AbstractContextManager[Any]],
+    courts: Callable[[Any], Sequence[Any]] = lambda s: (),
 ) -> list[Any]:
     """``got`` -- the lot's finished answers -- with each one RED on its steps
     alone taken from the first way that is GREEN there, else the first that is
     YELLOW (module docstring). ``run``, ``fronts`` and ``fronting`` are
-    :func:`flats.ingest.drive_elsewhere.replaced`'s."""
+    :func:`flats.ingest.drive_elsewhere.replaced`'s. ``courts`` lists the car
+    parks beside the building the ledger offers a plan, in its order."""
     out = list(got)
     if getattr(lot, "drive_try", None) is not None:
         return out
@@ -366,9 +378,14 @@ def opened(
         if not asking.ground.holds(way_deg(s)):
             continue
         best: tuple[Colour, Any, dict[str, Any]] | None = None
-        for n, (way, off, named) in enumerate(all_holds.ways(s, fronts(s))):
-            if all_holds.spent(lot) or (n and (not could_be_green(s) or (best is not None and n >= PAST_YELLOW))):
+        ways = all_holds.ways(s, fronts(s))
+        looks = [(n, way, ()) for n, way in enumerate(ways)]
+        looks += [(0, ways[0], tried) for tried in _car_parks(s, courts(s))]
+        for n, (way, off, named), tried in looks:
+            if all_holds.spent(lot) or (tried and best is not None):
                 break
+            if n and (not could_be_green(s) or (best is not None and n >= PAST_YELLOW)):
+                continue
             # (``end`` without ``every``: neither :mod:`flats.ingest.all_holds`
             # nor the drive's own search looks again after this one.)
             how = dataclasses.replace(
@@ -378,6 +395,8 @@ def opened(
             # The design as the lot came with it: room kept for the steps of
             # the first spot is not the next one's.
             bare = s.design.model_copy(update={"stairs": None})
+            if tried:
+                bare = bare.reserving(StairRoom(fixes_tried=tried))
 
             def once(here: Any, design: Any) -> Any | None:
                 how.steps.missed.clear()  # another reading of the lot may hold it
@@ -389,7 +408,7 @@ def opened(
             colours = [_grade(answer, s, lot, by)]
             room = room_for(how.steps.wanted) if colours[0] is None and _over_cap(answer) else None
             if room is not None:
-                design = bare.reserving(room)
+                design = bare.reserving(room.model_copy(update={"fixes_tried": tried}))
                 answer = once(lot, design)
                 colours = [_grade(answer, s, lot, by)]
             if colours[0] is None:
@@ -402,12 +421,26 @@ def opened(
             if not green and answer.signed.colour is Colour.green:
                 continue  # GREEN with both readings, held on one alone
             if green or best is None:
-                best = (Colour.green if green else Colour.yellow, answer, {"way": way, "readings": len(colours)})
+                said = {"way": way, "readings": len(colours), **({"fixes_tried": [list(f) for f in tried]} if tried else {})}
+                best = (Colour.green if green else Colour.yellow, answer, said)
             if green:
                 break
         if best is not None:
             out[i] = _noted(s, *best)
     return out
+
+
+def _car_parks(s: Any, offered: Sequence[Any]) -> list[tuple[tuple[float, ...], ...]]:
+    """For each car park of ``offered`` after the one ``s`` stands beside, those
+    to pass over for the fit to take it (:attr:`flats.designs.model.StairRoom.
+    fixes_tried`)."""
+    if not s.fit.beside or s.fit.court_fix is None:
+        return []
+    fixes = [tuple(f) for f in offered]
+    taken = tuple(s.fit.court_fix)
+    if taken not in fixes:
+        return []
+    return [tuple(fixes[:k]) for k in range(fixes.index(taken) + 1, len(fixes))][:COURTS_MAX]
 
 
 def _noted(first: Any, colour: Colour, answer: Any, said: dict[str, Any]) -> Any:
@@ -425,6 +458,12 @@ def _noted(first: Any, colour: Colour, answer: Any, said: dict[str, Any]) -> Any
         answer, foundation=facts, lot=drive_elsewhere.asked(answer.lot, None),
         screened_on=None if on is None else drive_elsewhere.asked(on, None),
     )
+
+
+def _unproven(at: Any, drawn: dict[str, Any]) -> bool:
+    """A court's way in where none was proven: the end of the screen reads it
+    (:mod:`flats.ingest.court_mouth`), and holds the plan where it finds none."""
+    return True
 
 
 # --- the spot ---------------------------------------------------------------------
@@ -531,7 +570,7 @@ def spot_checked(
         them (:data:`SAMPLED`). Never said of a plan that keeps room for its
         steps: there what fails them is the ground at each, and one far down
         the listing may clear (1S111BC01500)."""
-        if s.design.stairs is not None:
+        if s.design.stairs is not None and s.design.stairs != StairRoom(fixes_tried=s.design.stairs.fixes_tried):
             return False
         half = SAMPLED // 2
         rest = spots[half:]
@@ -552,16 +591,18 @@ def spot_checked(
         if moved is None:
             return None
         at, drawn = kept[0]
-        ask.found.append((form, s.design, tier, at.fit.angle_deg, drawn))
+        ask.found.append((form, s.design, tier, at.fit.angle_deg, drawn, how["way_in"]))
         return dataclasses.replace(moved, door_moved=True)
 
     tiers = ((lot, every, ends_clear), (free, clear, ends_unfailed), (free, unfailed, ends_unfailed))
     known = next((k for k in reversed(ask.found) if k[:2] == (form, s.design)), None)
     if known is not None:
-        _, _, tier, angle, drawn = known
+        _, _, tier, angle, drawn, way_in = known
+        first, how["way_in"] = how["way_in"], way_in
         moved = stood([(dataclasses.replace(s, fit=dataclasses.replace(s.fit, angle_deg=angle)), drawn)], tier)
         if moved is not None:
             return moved
+        how["way_in"] = first
     spots = listed(fitter, lambda at, drawn: True)
     if hopeless(spots):
         spots = []
@@ -578,6 +619,16 @@ def spot_checked(
         # As good where it stands: whatever holds it is no step's.
         if moved is None and not tiers[tier][1](s, s.drawing):
             moved = stood(spots, tier)
+    if moved is None and s.fit.beside and how["way_in"] is None:
+        # No spot its drive is proven from: one whose steps clear all the same
+        # is a YELLOW for its drive, never a RED (FOLLOWUPS 585).
+        how["way_in"] = _unproven
+        spots = listed(fitter, lambda at, drawn: True)
+        if hopeless(spots):
+            spots = []
+        for tier in (1, 2):
+            if moved is None and not tiers[tier][1](s, s.drawing):
+                moved = stood(spots, tier)
     if moved is None:
         ask.missed.append(form)
         return s

@@ -12739,6 +12739,7 @@ def _finished(
             end=lambda s, here: _end_read(s, here, roads, policy=policy, relief=relief),
             ground=steps_elsewhere.Ground.of(terrain, lot),
         ),
+        courts=lambda s: () if s.facts is None else _fixes_offered(s.design, s.rules, s.facts, s.fit),
     )
     # And a GREEN whose drive bends over the lot, or meets the street at a
     # slant where the code prints the angle: the same for a spot with a straight,
@@ -16321,8 +16322,14 @@ def _courts_beside(
     read before its steps made it RED (``first`` is it with them read): the
     first as good ends it, for none is let read better but one that passes
     outright (:func:`flats.ingest.foundation_cap.reconciled`)."""
-    if design.stairs is not None and design.stairs.spot:
-        return None  # stood on one spot already read door by door
+    held = design.stairs
+    if held is not None and held.spot:
+        if not held.spot_any_angle:
+            return None  # stood on one spot already read door by door
+        # Asked for on a past release's spot, where the first court may not
+        # stand and another does (:mod:`flats.ingest.known_plan`).
+        start = held.model_copy(update={"by_wall": held.by_wall or start.by_wall,
+                                        "fixes_tried": (*held.fixes_tried, *start.fixes_tried)})
     best: Screened | None = None
     tried = list(start.fixes_tried)
     for _ in range(STAIR_FIX_TRIES):

@@ -283,3 +283,22 @@ def test_a_plan_held_before_its_steps_is_held_on_the_next_car_park_for_the_same(
     got = _capped_loop(monkeypatch, green, {STALLS}, before=_yellow)
     (got,) = q.spared([got])
     assert got.signed.colour is flag_plan.Colour.yellow and got.fit.court_fix == STALLS
+
+
+def test_a_past_plans_spot_is_asked_of_every_car_park(green, monkeypatch) -> None:  # noqa: F811
+    """1S3E01DC  -00700: asked for where the last release drew it, the first car
+    park slid it off that spot and its steps had no room."""
+    ring = ((0.0, 0.0), (80.0, 0.0), (80.0, 25.0), (0.0, 25.0), (0.0, 0.0))
+    seen: list[StairRoom] = []
+
+    def clears(room, fit):
+        seen.append(room)
+        return fit.court_fix == STALLS
+
+    for loose in (True, False):
+        spot = StairRoom(court_ft=5.0, passes=fc.STAIR_PASSES, spot=ring, spot_any_angle=loose)
+        held = dataclasses.replace(green, design=green.design.reserving(spot))
+        seen.clear()
+        out, _ = _screened(monkeypatch, held, clears, offered=(WIDER, STALLS))
+        assert (out.signed.colour is flag_plan.Colour.green) is loose
+        assert not loose or (seen[-1].spot == ring and seen[-1].court_ft == 5.0 and seen[-1].fixes_tried == (tuple(WIDER),))
