@@ -22741,8 +22741,10 @@ def terrain_at(raw: Path) -> Any:
     (``dem``), the State's lidar where there are none (``dem_state``,
     FOLLOWUPS 501) and the ~10 m model warped beside them (``dem10_utm``)."""
     from flats.fit.slope import Terrain
+    from flats.geom.dem_window import keep_few_blocks
     from flats.ingest import inputs_held
 
+    keep_few_blocks()
     # A tile the copy lacks stands in as one that cannot be read, so its lots
     # are refused, not read off the 10 m model (FOLLOWUPS 339).
     dem, state, coarse = raw / "dem", raw / inputs_held.STATE_DIR, raw / "dem10_utm"

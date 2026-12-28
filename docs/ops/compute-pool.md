@@ -64,6 +64,15 @@ appear: [factory-helpers.md](factory-helpers.md).
      made again (15 to 35 s) when every slot works and another chunk would fit.
      `meta.json` `batch.pool` has `slots_retired`, `slots_made_again` and
      `busy_slots_by_machine`.
+   - **Workers stay small** (FOLLOWUPS 574; rel37 kept 10.1 of 24 at work on lots booked
+     at 3.3 GB each, most of it what earlier lots had left in their workers). The elevation
+     reader keeps 64 MB of blocks a worker (`dem_window.BLOCKS_MB`; its own rule is a
+     twentieth of the machine). A lot is booked at what it takes over a fresh worker,
+     and what its worker held before is no room for it. A worker that holds 0.75 GB more
+     than when it was new, its chunk done, is started again (`pool.RESTART_GREW_GB`; at most
+     every 15 minutes). `meta.json` `batch.pool.workers_started_again` counts them;
+     `timings.parquet` has `held_mb` and `fresh_mb`. Peaks booked before this are read
+     through `batch.old_peak_mb` until each lot is screened again.
    - **Do not lend the 14 GB laptops more than 8 slots**: replays with 10 were no faster,
      as each slot holds about 1 GB before its first lot.
 6. **Tail copies are cross-checks.** At the end of a run a chunk running 3x its

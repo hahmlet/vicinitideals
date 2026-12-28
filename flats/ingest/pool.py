@@ -125,6 +125,14 @@ HOG_GB = 3.5
 #: none with it, for 1 to 2% more time.
 HOG_SPARE = 0.45
 
+#: A worker that holds this much more than it did when it was fresh, in GB, once
+#: its chunk is done and its freed memory handed back, is started again: what it
+#: keeps is no use to the next lots and keeps other workers idle (FOLLOWUPS 574).
+RESTART_GREW_GB = 0.75
+
+#: ... if it has worked this long, in seconds: a new one takes some 30 s to load.
+RESTART_AFTER_SECONDS = 900.0
+
 #: How Ray says that a worker went with its machine. Its words for any worker
 #: that died alone name nodes, dying and being dead as well ("The actor is dead
 #: ... to prevent node deaths by resource contention"), so until FOLLOWUPS 320
@@ -192,6 +200,15 @@ class Slot:
     rss: float = 0.0
     #: ... and what of it is the worker's own, its machine's again when it goes.
     own: float = 0.0
+    #: What its worker held resident when it was set up, before its first lot, in
+    #: GB; None where it did not say. A lot's booked peak is what it reaches on
+    #: such a worker (:func:`batch.lot_peak_mb`).
+    fresh: float | None = None
+    #: What it held beyond that when its chunk was submitted: no part of what the
+    #: chunk's lots may use.
+    over: float = 0.0
+    #: When it became ready.
+    since: float = 0.0
     #: The lots of its chunk it had finished when it last said ...
     finished: int = 0
     #: ... and when the one it is screening was first seen running.
@@ -210,7 +227,8 @@ class Event:
 
     ``kind`` is one of:
 
-    - ``ready``: set up; ``stamp`` and ``free_gb`` filled in.
+    - ``ready``: set up; ``stamp`` and ``free_gb`` filled in, and ``rss`` with
+      what the new worker holds.
     - ``done``: finished its chunk; ``done`` holds ``(index, records,
       timing)`` per lot and ``free_gb`` its machine's free memory after.
     - ``died``: its worker died on a machine that is still there (``text``
@@ -274,6 +292,8 @@ class PoolReport:
     #: Idle slots sent home for their machine's memory, and slots made again.
     retired: int = 0
     made_again: int = 0
+    #: Workers started again because of what they had come to hold.
+    restarted: int = 0
     #: Machine -> slots working on a chunk, on average over the run.
     busy: dict[str, float] = field(default_factory=dict)
 
@@ -288,6 +308,7 @@ class PoolReport:
             "tail_copy_mismatches": self.mismatches,
             "slots_retired": self.retired,
             "slots_made_again": self.made_again,
+            "workers_started_again": self.restarted,
             "busy_slots_by_machine": {m: round(n, 2) for m, n in sorted(self.busy.items())},
         }
 
@@ -406,6 +427,20 @@ def run_pool(
         for slot in backend.grow(refused_nodes, {node: n for node, n in held_back.items() if n > 0}):
             slots[slot.key] = slot
 
+    def start_again(slot: Slot) -> None:
+        """A worker that has come to hold much more than a fresh one ends, now
+        that it is idle and its answers are kept, and another takes its slot."""
+        if not waiting or slot.fresh is None or slot.key not in slots:
+            return
+        if slot.rss - slot.fresh < RESTART_GREW_GB or clock() - slot.since < RESTART_AFTER_SECONDS:
+            return
+        del slots[slot.key]
+        backend.kill(slot)
+        report.restarted += 1
+        log(f"pool: a worker on {slot.machine} held {slot.rss:.1f} GB with nothing to do, {slot.fresh:.1f} GB when "
+            "it was new: it is started again")
+        grow()
+
     def on_event(ev: Event) -> None:
         slot = ev.slot
         if slot.key not in slots:
@@ -441,7 +476,9 @@ def run_pool(
                     if chunk is not None and not others_running(chunk.n) and chunk.n not in kept:
                         requeue(chunk)
                 return
-            slot.ready, slot.idle_since = True, clock()
+            slot.ready, slot.idle_since, slot.since = True, clock(), clock()
+            if ev.rss:
+                slot.rss = slot.fresh = ev.rss
             return
         if ev.kind == "failed":
             log(f"pool: a slot on {slot.machine} could not be set up; its machine is left out:\n{ev.text}")
@@ -481,6 +518,7 @@ def run_pool(
             report.machines[slot.machine] = report.machines.get(slot.machine, 0) + len(ev.done)
             if copy:
                 log(f"pool: the tail copy of chunk {chunk.n} on {slot.machine} finished first")
+            start_again(slot)
             return
         if ev.kind in ("died", "lost"):
             shared = slot.shared
@@ -586,7 +624,8 @@ def run_pool(
         # slot's own holding counts toward the chunk it takes.
         here = [x for x in slots.values() if x.node == node and x.chunk is not None]
         now = clock()
-        busy = [replace(x.chunk.left(x.finished), rss=x.rss,
+        # What a worker held from earlier chunks counts toward no lot's peak.
+        busy = [replace(x.chunk.left(x.finished), rss=max(0.0, x.rss - x.over),
                         left_s=x.chunk.seconds_left(x.finished, now - x.lot_since)) for x in here]
         # A slot still setting up has yet to take its own baseline.
         setting_up = sum(1 for x in slots.values() if x.node == node and not x.ready)
@@ -604,6 +643,11 @@ def run_pool(
             let_by.setdefault(turn, frozenset(x.chunk.n for x in here))
         return None if k is None else offer[k]
 
+    def toward(slot: Slot) -> float:
+        """What an idle slot holds that counts toward the peak of its next lot:
+        no more than a fresh worker does."""
+        return slot.rss if slot.fresh is None else min(slot.rss, slot.fresh)
+
     def dispatch() -> None:
         while waiting:
             idle = [s for s in slots.values() if s.ready and s.chunk is None]
@@ -611,13 +655,13 @@ def run_pool(
                 return
             started = False
             for s in sorted(idle, key=lambda x: x.rss):
-                k = look(s.node, s.rss)
+                k = look(s.node, toward(s))
                 if k is None:
                     continue
                 here = [x for x in slots.values() if x.node == s.node and x.chunk is not None]
                 chunk = waiting.pop(k)
                 s.chunk, s.started, s.copy, s.finished, s.lot_since = chunk, clock(), False, 0, clock()
-                s.shared = bool(here)
+                s.shared, s.over = bool(here), s.rss - toward(s)
                 for x in here:
                     x.shared = True
                 running.setdefault(chunk.n, []).append(s)
@@ -645,11 +689,11 @@ def run_pool(
                         break
                     going.append(s)
                     back += s.own
-                    if look(node, idle[-1].rss, more_gb=back) is not None:
+                    if look(node, toward(idle[-1]), more_gb=back) is not None:
                         break
                 else:
                     going = []
-                if not going or look(node, idle[-1].rss, more_gb=back) is None:
+                if not going or look(node, toward(idle[-1]), more_gb=back) is None:
                     continue
                 for s in going:
                     del slots[s.key]
@@ -695,7 +739,7 @@ def run_pool(
             copied.add(chunk.n)
             target.chunk, target.started, target.copy, target.finished, target.lot_since = chunk, now, True, 0, now
             here = [x for x in slots.values() if x.node == target.node and x.chunk is not None and x is not target]
-            target.shared = bool(here)
+            target.shared, target.over = bool(here), target.rss - toward(target)
             for x in here:
                 x.shared = True
             running[chunk.n].append(target)
@@ -821,6 +865,7 @@ class _Screener:
                 args[position] = _keep(name, data)
             batch_mod._volunteer()
             _import(init)(*args)
+            batch_mod.settle()
             self._stamp = stamp({k: Path(v) if v is not None else None for k, v in inputs.items()})
             if not all(shipped_ok.values()):
                 self._stamp["inputs"] = {"shipped": shipped_ok}
@@ -830,10 +875,11 @@ class _Screener:
     _chunk: int | None = None
     _finished: int = 0
 
-    def hello(self) -> tuple[str | None, dict[str, Any], float | None, str]:
+    def hello(self) -> tuple[str | None, dict[str, Any], float | None, str, float]:
         import ray
 
-        return self._setup_error, self._stamp, batch_mod.available_gb(), ray.get_runtime_context().get_node_id()
+        return (self._setup_error, self._stamp, batch_mod.available_gb(), ray.get_runtime_context().get_node_id(),
+                held_gb()[0])
 
     def screen(
         self, n: int, items: list[tuple[int, Mapping[str, Any]]]
@@ -993,13 +1039,13 @@ class RayBackend:
                 self._forget(key)
                 continue
             if what == "hello":
-                error, theirs, free_gb, node = value
+                error, theirs, free_gb, node, rss = value
                 slot.node = node or slot.node
                 if error:
                     out.append(Event("failed", slot, text=error))
                     self.kill(slot)
                 else:
-                    out.append(Event("ready", slot, stamp=theirs, free_gb=free_gb))
+                    out.append(Event("ready", slot, stamp=theirs, free_gb=free_gb, rss=rss))
             elif what == "meter":
                 free_gb, (rss, own), chunk_n, finished = value
                 out.append(Event("memory", slot, free_gb=free_gb, rss=rss, own=own, chunk_n=chunk_n,
