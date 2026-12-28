@@ -52,7 +52,7 @@ rc=$?
 [ -n "${PRINT:-}" ] && { say "PRINT ended"; exit 0; }
 H "cat /root/${TAG}_load.log" > "$L/load.log" || stop "cannot read the load's log; it may still be running. Look at flats_promote.py status before starting again"
 for f in report.json drift.md moves.csv; do H "cat $R/$f 2>/dev/null" > "$L/$f"; done
-if [ $rc -ne 0 ]; then sed -n '/NOTHING LOADED/,$p' "$L/load.log"; stop "the load did not pass (exit $rc); read $L/load.log"; fi
+if [ $rc -ne 0 ]; then sed -n '/NOTHING LOADED/,$p' "$L/load.log"; stop "the load did not pass (exit $rc); read $L/load.log. No reason in it? Look at flats_promote.py status before starting again"; fi
 tail -1 "$L/load.log"
 [ -n "${DRY:-}" ] && { say "DRY RUN passed; nothing was kept"; exit 0; }
 NEW=$(grep -oE '"run_id": [0-9]+' "$L/load.log" | tail -1 | tr -dc 0-9)
