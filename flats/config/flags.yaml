@@ -2051,7 +2051,7 @@ types:
     approved_on: null
     raised_from: [CLOSER_LOOK_WINDOWS_LINE]
   FRONT-DOOR-WALK:
-    description: "The hard walk Portland asks from the front doors to the street (3 ft wide for four homes on one lot, 6 ft in the EX and EG zones and Columbia South Shore) has no clear ground past the precast steps on the drawn plan, nor at any other placement found (PCC 33.130.240, 33.120.255, 33.140.240; FOLLOWUPS 562)"
+    description: "The hard walk Portland asks from the front doors to the street (3 ft wide for four homes on one lot, 6 ft in the EX and EG zones and Columbia South Shore) has no clear ground past the precast steps on the drawn plan, nor at any other placement found (PCC 33.130.240, 33.120.255, 33.140.240; FOLLOWUPS 562); or Beaverton's 5 ft way from one front door (BDC 60.55.25.10.A) or Wilsonville's 5 ft walk (4.154) has none; or the zone asks a walk nobody measures yet (Beaverton's commercial, mixed-use and multi-dwelling zones, BDC 60.05.20.7.A and 60.55.25.10.B; Clackamas County zones under ZDO 1005.02(D); FOLLOWUPS 567)"
     kind: categorical
     risk: possible
     severity: 4

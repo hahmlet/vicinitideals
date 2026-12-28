@@ -782,7 +782,9 @@ readings:
       sidewalk; nothing holds that depth in front of the pod's entrance face. The 8-stall island
       (L70-L80) is design: the court's rows can be split. Work: 10 ft walkway along the entrance
       face in Beaverton Commercial/Multiple Use zones | adds depth in front of the 80 ft face |
-      toward RED on shallow C/MU lots
+      toward RED on shallow C/MU lots. 2026-12-27 (FOLLOWUPS 567): no live GREEN stands in those
+      zones; until the walk is measured a plan there is held out of GREEN
+      (flats/ingest/front_walk.py).
     fingerprint: 15ab4fcbdb7905ee
   "60.05.25.txt#60.05.25~prose":
     queue: nofield
@@ -1028,10 +1030,15 @@ readings:
     queue: chapter
     outcome: nothing_here
     note: >-
-      card-readings (2026-12-10), credit-reader (not hand-read; a 5% sample of these closings all
-      agreed): Block-length accessways are a connectivity dedication, which an existing lot does
-      not owe. The 5 ft walkways are path design. 'Other development' walkways and transit-stop
-      siting reach commercial and institution buildings.
+      CORRECTED 2026-12-27 (FOLLOWUPS 567, hand-read): 60.55.25.10.A.1-2 asks middle housing, so
+      four homes on one lot in RMA, RMB, RMC and CM-RM, for a hard way 5 ft wide from one main
+      entrance to one street, "including a driveway" (L45-L50). It takes ground beside the steps,
+      so it is laid on the drawn plan and a GREEN with none is stood elsewhere or held YELLOW
+      (flats/ingest/front_walk.py); all 201 live GREENs had it as drawn. 60.55.25.10.B joins every
+      entrance of other development, the multi-dwelling of MR, CM-MR and the commercial and
+      mixed-use zones included (L55-L66; bdc.90.definitions.txt L781-L786): not measured, so no
+      plan there is GREEN. Block-length accessways are a connectivity dedication, which an existing
+      lot does not owe; transit-stop siting (L75) reaches commercial and institution buildings.
       (or/washington/beaverton/60.55/60.55.25.txt#L75 "Commercial and institution buildings at or
       near major transit stops shall provide for pedestrian access")
     fingerprint: 6716ca91c5533d4a
